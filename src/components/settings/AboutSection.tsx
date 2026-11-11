@@ -16,8 +16,6 @@ import { useTranslation } from 'react-i18next';
 import { useBuild } from '../../state/build';
 import { viewAgreement } from '../../state/eula';
 
-import { HardButton } from '../hardware/HardButton';
-
 export function AboutSection() {
   const { t } = useTranslation();
   const build = useBuild((state) => state.info);
@@ -51,9 +49,18 @@ export function AboutSection() {
           the same component as the first-run gate, from the same file — a
           separate viewer would be a second place the agreement can be shown,
           and one of them would eventually be the stale one. */}
-      <HardButton data-testid="about-view-agreement" onClick={viewAgreement}>
-        {t('settings.viewAgreement')}
-      </HardButton>
+      {/* ⛔ THE LAYOUT PASS (TASK-437I): a worded text button, not a long key —
+          About has no main action of its own. */}
+      <div>
+        <button
+          type="button"
+          className="wavelyne-textbutton"
+          data-testid="about-view-agreement"
+          onClick={viewAgreement}
+        >
+          {t('settings.viewAgreement')}
+        </button>
+      </div>
     </div>
   );
 }

@@ -31,7 +31,7 @@ import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw
 import { edit as editorEdit, snapTicks, useEditor } from '../../../state/editor';
 
 import { Toggle } from '../../controls/Toggle';
-import { HardButton } from '../../hardware/HardButton';
+import { IconButton } from '../../kit/IconButton';
 import { stepCount, stepTicksFor } from '../drumgrid/layout';
 import { tracedTick } from '../ticks';
 import {
@@ -405,24 +405,29 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
               ))}
             </select>
 
-            <HardButton
+            {/* ⛔ TASK-437G (the owner: *"everything in the editor"* a small icon): the
+                lane's three acts are icons; the lane itself stays as it is (*"the
+                Automation lanes are great"*). */}
+            <IconButton
+              size="sm"
+              glyph="eraseCurve"
+              label={t('editor.clearAutomation')}
               disabled={lane === undefined}
-              data-testid="auto-clear"
-              title={t('editor.clearAutomation')}
+              testId="auto-clear"
               onClick={() => {
                 void editorEdit({ do: 'removeAutomation', track: view.track, target });
               }}
-            >
-              {t('editor.clearAutomation')}
-            </HardButton>
+            />
 
             {/* ⛔ **Save as Kata…** — TASK-062, FR-023, § F-12. The drawn curve
                 becomes a named shape that can be stamped anywhere, and editing
                 it reaches every stamp. */}
-            <HardButton
+            <IconButton
+              size="sm"
+              glyph="savePreset"
+              label={t('editor.saveKata')}
               disabled={lane === undefined || lane.points.length === 0}
-              data-testid="kata-save"
-              title={t('editor.saveKata')}
+              testId="kata-save"
               onClick={() => {
                 // ⛔ CRA3 — the span the CLIP covers on the timeline, which is
                 // where the lane's points are. `0 … lengthTicks` was the
@@ -440,9 +445,7 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
                   lengthBeats: Math.max(1, view.windowLengthTicks / view.ppq),
                 });
               }}
-            >
-              {t('editor.saveKata')}
-            </HardButton>
+            />
 
             {/* ⛔ **The Kata browser.** Stamping one is a REFERENCE — editing
                 the shape changes every stamp of it, everywhere. */}
@@ -488,16 +491,16 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
             {/* ⛔ **Detach** — § F-12. Turns the stamps into plain points that
                 render identically, for a producer who wants the shape without
                 the link. */}
-            <HardButton
+            <IconButton
+              size="sm"
+              glyph="detach"
+              label={t('editor.detachKata')}
               disabled={(lane?.stamps.length ?? 0) === 0}
-              data-testid="kata-detach"
-              title={t('editor.detachKata')}
+              testId="kata-detach"
               onClick={() => {
                 void editorEdit({ do: 'detachStamps', track: view.track, target });
               }}
-            >
-              {t('editor.detachKata')}
-            </HardButton>
+            />
           </>
         )}
       </div>

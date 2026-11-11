@@ -29,6 +29,7 @@ use serde as _;
 use serde_json as _;
 use synth as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 use std::sync::Arc;
@@ -372,7 +373,7 @@ fn the_quiet_voice_is_stolen_and_the_held_one_is_kept() {
         &[
             // Hard, then let go: 1.5 s later it is 7 % of its level.
             (0, on(60, 1.0)),
-            (4_800, NoteMessage::Off { note: 60 }),
+            (4_800, NoteMessage::off(60)),
             // Held, at half velocity — 880 Hz.
             (9_600, on(72, 0.5)),
             // Needs a voice.
@@ -605,7 +606,7 @@ fn armory_survives_a_note_past_127() {
     }
     let out = play(
         device.as_mut(),
-        &[(0, on(200, 1.0)), (100, NoteMessage::Off { note: 200 })],
+        &[(0, on(200, 1.0)), (100, NoteMessage::off(200))],
         4_800,
     );
     assert!(out.iter().all(|x| x.is_finite()));

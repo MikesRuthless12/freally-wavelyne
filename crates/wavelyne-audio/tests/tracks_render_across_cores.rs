@@ -521,9 +521,27 @@ fn a_light_block_wakes_no_worker_and_a_heavy_one_does() {
     for _ in 0..10 {
         one_block(&mut plan, &mut at, 1_024, &meters);
     }
+    // ⛔ The gate's DECISION, which holds however busy the machine is: no heavy block was kept
+    // on the calling thread.
+    assert_eq!(
+        pool.blocks_here(),
+        40,
+        "⛔ the gate kept a heavy block on the calling thread"
+    );
+    // ⛔ And a worker really renders one. ⚠ Not within ten blocks: a heavy block's lanes go to the
+    // queue, and the calling thread takes back any lane no worker has picked up yet, so on a loaded
+    // machine (two CI runs sharing the cores: 2026-10-31's ci:linux, 2026-11-03's ci:local and
+    // 2026-11-09's ci:linux) the caller can render all of them before a descheduled worker wakes.
+    // A pool whose workers never take a lane still fails here; one that is merely late does not.
+    for _ in 0..2_000 {
+        if pool.lanes_on_workers() > 0 {
+            break;
+        }
+        one_block(&mut plan, &mut at, 1_024, &meters);
+    }
     assert!(
         pool.lanes_on_workers() > 0,
-        "⛔ a heavy block did not wake the pool"
+        "⛔ a heavy block did not wake the pool in 2 010 blocks"
     );
 }
 

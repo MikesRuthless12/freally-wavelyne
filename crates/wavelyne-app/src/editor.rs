@@ -21,10 +21,10 @@ use wavelyne_project::automation::{
     AutomationLane, AutomationMode, AutomationPoint, AutomationTarget,
 };
 use wavelyne_project::id::{ClipId, MidiSourceId, NoteId};
-use wavelyne_project::op::{Edit, NoteField, OpKind, Target, Value};
+use wavelyne_project::op::{Edit, MidiSourceField, NoteField, OpKind, Target, Value};
 use wavelyne_project::pattern::RowPlays;
 use wavelyne_project::project::{Project, Scale, ScaleKind};
-use wavelyne_project::source::Note;
+use wavelyne_project::source::{Note, NoteExpression, FULL_CHANCE, MAX_FINE_CENTS, MAX_NOTE_PAN};
 use wavelyne_project::timeline::{signature_at, ticks_per_bar};
 use wavelyne_project::transform;
 use wavelyne_project::{
@@ -108,6 +108,41 @@ pub struct EditorNote {
     pub pan: i8,
     /// ⛔ **How far off its pitch it is tuned**, in cents — TASK-398C.
     pub fine: i8,
+    /// ⛔ **Its colour, 1–15**, or absent for the first — TASK-437R: the note's MIDI
+    /// channel, as FL Studio's sixteen colour groups are.
+    ///
+    /// ⚠ Absent rather than 0, so every surface that builds a note of its own (the
+    /// rack's steps, a test's fixture) is still a whole note without knowing colours exist.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub colour: Option<u8>,
+    /// ⛔ **How hard it is let go**, 0–127, or absent at MIDI's 64 — TASK-437T.
+    ///
+    /// ⚠ This and the five below are absent at their defaults, for `colour`'s reason: every
+    /// surface that builds a note of its own is still a whole note without knowing them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub release_velocity: Option<u8>,
+    /// ⛔ **A slide note** — TASK-437T (`NoteExpression::slide`), absent when not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub slide: Option<bool>,
+    /// ⛔ **A portamento note** — TASK-437T, absent when not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub portamento: Option<bool>,
+    /// ⛔ **Mod X**, 1–127, or absent at 0 — TASK-437T.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub mod_x: Option<u8>,
+    /// ⛔ **Mod Y**, 1–127, or absent at 0 — TASK-437T.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub mod_y: Option<u8>,
+    /// ⛔ **The group it is in**, or absent for none — TASK-437T (`Note::group`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub group: Option<u32>,
 }
 
 /// ⛔ **A note as the roll draws it — and the rack's steps** (TASK-387B), from
@@ -129,9 +164,20 @@ impl From<&Note> for EditorNote {
             velocity_deviation: note.velocity_deviation,
             pan: note.pan,
             fine: note.fine,
+            colour: (note.channel != 0).then_some(note.channel),
+            release_velocity: (note.release_velocity != DEFAULT_RELEASE)
+                .then_some(note.release_velocity),
+            slide: note.expression.slide.then_some(true),
+            portamento: note.expression.portamento.then_some(true),
+            mod_x: (note.expression.mod_x != 0).then_some(note.expression.mod_x),
+            mod_y: (note.expression.mod_y != 0).then_some(note.expression.mod_y),
+            group: (note.group != 0).then_some(note.group),
         }
     }
 }
+
+/// ⛔ **The release velocity a note is drawn with** — MIDI's own "no particular speed", 64.
+pub const DEFAULT_RELEASE: u8 = 64;
 
 /// ⛔⛔ **ONE NOTE A PRODUCER IS NOT EDITING, DRAWN BEHIND THE ONES THEY ARE** —
 /// B5-1, the first of the eight gaps and the one the owner named first.
@@ -712,6 +758,214 @@ pub enum EditorEdit {
         /// Which set of intervals.
         kind: ScaleKind,
     },
+    /// ⛔⛔ **NOTES PLACED WHOLE, WITH EVERY NUMBER A NOTE CARRIES** — TASK-437R (the
+    /// roll's paste, its paint tool and its colours, at FL Studio's piano roll's bar).
+    ///
+    /// ▶ [`Self::AddNotes`] carries four fields, so a paste built from it would land
+    /// every copied note at full chance, centred, in tune and in the first colour —
+    /// the loss [`Self::DuplicateNotes`] was written against, from a clipboard this
+    /// time, where the originals may be gone (a cut) or in another pattern. ⚠ One
+    /// operation, one press of undo, through the scale lock like every other door.
+    PlaceNotes {
+        /// Which pattern they go in.
+        source: String,
+        /// The notes, whole.
+        notes: Vec<PlacedNote>,
+    },
+    /// ⛔⛔ **NOTES CUT IN TWO WHERE A LINE CROSSES THEM** — TASK-437R (the slice
+    /// tool).
+    ///
+    /// ⚠ The front half keeps the note's identity; the back half is a new note with
+    /// every field of the old one, by construction (`..note.clone()`), so a field
+    /// added to `Note` is carried. A cut on a note's edge or outside it cuts
+    /// nothing. One operation, one press of undo, however many notes the line crossed.
+    SliceNotes {
+        /// Which pattern.
+        source: String,
+        /// Where each note is cut. ⚠ A note named twice is cut at the first.
+        cuts: Vec<NoteCut>,
+    },
+    /// ⛔ **One of a note's own numbers, for several notes at once** — TASK-437R: the
+    /// pan and fine-pitch lanes under the roll, and the colour a selection is given.
+    ///
+    /// ⚠ Clamped rather than refused, like a velocity: a lane dragged past its own
+    /// top asked for the top.
+    SetNoteValues {
+        /// Which pattern.
+        source: String,
+        /// Which number.
+        field: NoteValueField,
+        /// What each note's number is now.
+        values: Vec<NoteValue>,
+    },
+    /// ⛔⛔ **SPACE INSERTED AT A TIME SELECTION** — TASK-437T (FL Studio's piano roll's
+    /// *insert space*): every note starting at or after `at_tick` moves later by
+    /// `length_ticks`, and the pattern grows by as much, so what followed still follows. ⚠ A
+    /// note already sounding across `at_tick` is left as it is. One operation.
+    InsertSpace {
+        /// Which pattern.
+        source: String,
+        /// Where the space opens, in ticks from the start of the source.
+        #[ts(type = "number")]
+        at_tick: u64,
+        /// How long it is. ⚠ At least one tick.
+        #[ts(type = "number")]
+        length_ticks: u64,
+        /// ⛔ **Slice and insert** (FL Studio's): a note sounding across `at_tick` is cut
+        /// there, and its back half moves with what follows. ⚠ Absent, it is left whole.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        slice: Option<bool>,
+    },
+    /// ⛔⛔ **A TIME SELECTION TAKEN OUT** — TASK-437T (*delete space*): every note starting
+    /// inside `[at_tick, at_tick + length_ticks)` goes, every note after moves earlier by the
+    /// length, a note running into it from before is shortened by what it overlapped, and the
+    /// pattern shrinks by the length (never under one bar's worth of what is left). One
+    /// operation.
+    DeleteSpace {
+        /// Which pattern.
+        source: String,
+        /// Where the space starts.
+        #[ts(type = "number")]
+        at_tick: u64,
+        /// How long it is.
+        #[ts(type = "number")]
+        length_ticks: u64,
+    },
+    /// ⛔⛔ **THE NOTES TRIMMED TO A TIME SELECTION** — TASK-437T (*trim*): every note outside
+    /// `[from_tick, to_tick)` goes, and a note across either edge is cut at it. ⚠ The pattern
+    /// keeps its length. One operation.
+    TrimNotes {
+        /// Which pattern.
+        source: String,
+        /// The selection's start.
+        #[ts(type = "number")]
+        from_tick: u64,
+        /// Its end. ⚠ After the start.
+        #[ts(type = "number")]
+        to_tick: u64,
+    },
+}
+
+/// ⛔ **A note placed whole** — TASK-437R, see [`EditorEdit::PlaceNotes`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PlacedNote {
+    /// Where it starts, in ticks from the start of the source.
+    #[ts(type = "number")]
+    pub start_tick: u64,
+    /// How long it lasts. ⚠ At least one tick.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// MIDI pitch, 0–127.
+    pub pitch: u8,
+    /// How hard it was struck, 1–127.
+    pub velocity: u8,
+    /// How often it plays, 0–100 — B5-2.
+    pub chance: u8,
+    /// How far its velocity may wander, 0–127 — B5-3.
+    pub velocity_deviation: u8,
+    /// Where it sits, left to right, −100 to 100 — TASK-398C.
+    pub pan: i8,
+    /// How far off its pitch it is tuned, in cents — TASK-398C.
+    pub fine: i8,
+    /// ⛔ Its colour, 0–15 — the note's MIDI channel (TASK-437R). ⚠ 0 is the first.
+    pub colour: u8,
+    /// ⛔ TASK-437T: how hard it is let go, or MIDI's 64 when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub release_velocity: Option<u8>,
+    /// ⛔ TASK-437T: a slide note — absent, not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub slide: Option<bool>,
+    /// ⛔ TASK-437T: a portamento note — absent, not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub portamento: Option<bool>,
+    /// ⛔ TASK-437T: Mod X, 0–127 — absent, 0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub mod_x: Option<u8>,
+    /// ⛔ TASK-437T: Mod Y, 0–127 — absent, 0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub mod_y: Option<u8>,
+}
+
+/// ⛔ **Where one note is cut** — TASK-437R, see [`EditorEdit::SliceNotes`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct NoteCut {
+    /// Which note.
+    pub note: String,
+    /// The tick it is cut at, in ticks from the start of the source. ⚠ Strictly
+    /// inside the note, or nothing is cut.
+    #[ts(type = "number")]
+    pub at_tick: u64,
+}
+
+/// ⛔ **Which of a note's own numbers** [`EditorEdit::SetNoteValues`] writes — TASK-437R.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum NoteValueField {
+    /// Where it sits, left to right, −100 to 100.
+    Pan,
+    /// How far off its pitch it is tuned, −100 to 100 cents.
+    Fine,
+    /// ⛔ Its colour, 0–15: the note's MIDI channel, as FL Studio's colour groups are.
+    Colour,
+    /// ⛔ TASK-437T: how hard it is let go, 0–127.
+    ReleaseVelocity,
+    /// ⛔ TASK-437T: Mod X, 0–127.
+    ModX,
+    /// ⛔ TASK-437T: Mod Y, 0–127.
+    ModY,
+    /// ⛔ TASK-437T: a slide note, 0 or 1.
+    Slide,
+    /// ⛔ TASK-437T: a portamento note, 0 or 1.
+    Portamento,
+    /// ⛔ TASK-437T: its group, 0 for none.
+    Group,
+}
+
+impl NoteValueField {
+    /// ⛔ The note field it writes, and the range a value is clamped into.
+    const fn field(self) -> (NoteField, i16, i16) {
+        match self {
+            // ⚠ `i16` from `i8` by hand: `From` is not `const`.
+            Self::Pan => (NoteField::Pan, -(MAX_NOTE_PAN as i16), MAX_NOTE_PAN as i16),
+            Self::Fine => (
+                NoteField::Fine,
+                -(MAX_FINE_CENTS as i16),
+                MAX_FINE_CENTS as i16,
+            ),
+            Self::Colour => (NoteField::Channel, 0, MAX_COLOUR as i16),
+            Self::ReleaseVelocity => (NoteField::ReleaseVelocity, 0, 127),
+            Self::ModX => (NoteField::ModX, 0, 127),
+            Self::ModY => (NoteField::ModY, 0, 127),
+            Self::Slide => (NoteField::Slide, 0, 1),
+            Self::Portamento => (NoteField::Portamento, 0, 1),
+            Self::Group => (NoteField::Group, 0, i16::MAX),
+        }
+    }
+}
+
+/// ⛔ **The last of the sixteen colours** — a MIDI channel's range (TASK-437R).
+pub const MAX_COLOUR: u8 = 15;
+
+/// ⛔ **What one note's number becomes** — TASK-437R, see [`EditorEdit::SetNoteValues`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct NoteValue {
+    /// Which note.
+    pub note: String,
+    /// Its number now. ⚠ Clamped into the field's range.
+    pub value: i16,
 }
 
 /// A note to draw.
@@ -977,10 +1231,20 @@ pub enum NoteTransform {
     /// ⛔ Every note reaches the next one on its own pitch.
     Legato,
     /// ⛔ Pulled towards the grid, by `strength`, with `swing`.
+    ///
+    /// ⛔⛔ C10 (488.2): **the grid the roll DRAWS** — the song's bars, the step counted
+    /// from each bar's start (`transform::Grid`), not multiples of the step from the
+    /// pattern's own tick 0.
     Quantize {
-        /// The grid, in ticks.
+        /// The snap's step, in ticks, counted from each bar's start. ⚠ 0 is the bars
+        /// alone (the bar snap: a bar's length is the metre's where the note is).
         #[ts(type = "number")]
         grid: u64,
+        /// ⛔ C10: the song tick the pattern's tick 0 sits at — the open clip's start
+        /// less its window's start, 0 for a rack part. ⚠ `TransformMany` reads each
+        /// clip's own from the project and ignores this.
+        #[ts(type = "number")]
+        offset: i64,
         /// How far towards it, 0.0 to 1.0.
         strength: f64,
         /// How far the odd positions are pushed later, 0.0 to 1.0.
@@ -1035,6 +1299,72 @@ pub enum NoteTransform {
         #[ts(type = "number")]
         gap: u64,
     },
+    /// ⛔⛔ **Every note folded into a range of pitches, by whole octaves** —
+    /// TASK-437R (FL Studio's *Limit*). ⚠ A note keeps its pitch class; where no
+    /// octave of it fits (a range under an octave), it lands on the octave nearest.
+    Limit {
+        /// The lowest pitch kept, 0–127.
+        low: u8,
+        /// The highest, 0–127. ⚠ At or above `low`.
+        high: u8,
+    },
+    /// ⛔ **Every length scaled** — TASK-437R, articulation (staccato, portato).
+    /// ⚠ Never shorter than one tick; the starts stay.
+    ScaleLengths {
+        /// How long, as a percentage of each note's own length, 1–1000.
+        percent: u16,
+    },
+    /// ⛔ **Every length set to one value** — TASK-437R (*discard lengths*: one step).
+    FixLengths {
+        /// The length, in ticks. ⚠ At least one.
+        #[ts(type = "number")]
+        ticks: u64,
+    },
+    /// ⛔ **Every END pulled to the nearest grid line** — TASK-437R. ▶ Quantize moves
+    /// the starts only (on purpose); this is the other half, for a phrase whose
+    /// lengths were played loose. ⚠ A note never ends on or before its start.
+    /// ⛔ C10 (488.2): on the lines the roll draws, as [`NoteTransform::Quantize`].
+    QuantizeEnds {
+        /// The snap's step, in ticks, counted from each bar's start; 0 the bars alone.
+        #[ts(type = "number")]
+        grid: u64,
+        /// ⛔ C10: where the pattern's tick 0 sits on the song — see
+        /// [`NoteTransform::Quantize`]'s.
+        #[ts(type = "number")]
+        offset: i64,
+    },
+    /// ⛔ **Every velocity scaled, then moved** — TASK-437R (FL Studio's *scale
+    /// levels*): louder or softer with the differences between the notes kept.
+    /// ⚠ Clamped into 1–127, so a note never becomes a note-off.
+    ScaleVelocities {
+        /// How much, as a percentage of each velocity, 0–400.
+        percent: u16,
+        /// Then added, −127 to 127.
+        offset: i16,
+    },
+}
+
+impl NoteTransform {
+    /// ⛔ C10 (488.2): **this transform as one clip runs it** — a quantize's grid moved to
+    /// `zero`, the song tick where THAT clip puts its pattern's tick 0. ⚠ What
+    /// `TransformMany` runs per pattern: the page knows only the open clip's place.
+    fn placed_at(&self, zero: i64) -> Self {
+        match *self {
+            Self::Quantize {
+                grid,
+                strength,
+                swing,
+                ..
+            } => Self::Quantize {
+                grid,
+                offset: zero,
+                strength,
+                swing,
+            },
+            Self::QuantizeEnds { grid, .. } => Self::QuantizeEnds { grid, offset: zero },
+            _ => self.clone(),
+        }
+    }
 }
 
 /// ⛔ **Every gesture the audio clip editor makes.**
@@ -2203,9 +2533,7 @@ fn behind_clip(project: &Project, id: ClipId) -> Option<Behind> {
     Some(Behind {
         source: source_id,
         transpose: i32::from(transpose_semis),
-        at: i64::try_from(other.start_tick)
-            .unwrap_or(i64::MAX)
-            .saturating_sub(i64::try_from(other.content_offset_ticks).unwrap_or(0)),
+        at: tick_zero_of(other),
     })
 }
 
@@ -2557,16 +2885,22 @@ fn transformed(
         NoteTransform::Legato => transform::legato(&wanted),
         NoteTransform::Quantize {
             grid,
+            offset,
             strength,
             swing,
         } => {
-            if *grid == 0 {
-                return Err("a quantize needs a grid".to_owned());
-            }
             if !strength.is_finite() || !swing.is_finite() {
                 return Err("a quantize needs real numbers".to_owned());
             }
-            transform::quantize(&wanted, *grid, *strength, *swing)
+            // ⛔⛔ C10 (488.2): ON THE LINES THE ROLL DRAWS — the song's bars, the step from
+            // each bar's start, the pattern's 0 where the clip puts it. ⚠ A grid of 0 is no
+            // longer a refusal: it is the bar snap, the bars alone.
+            transform::quantize_on(
+                &wanted,
+                &drawn_grid(project, *grid, *offset),
+                *strength,
+                *swing,
+            )
         }
         NoteTransform::Humanize {
             timing,
@@ -2606,6 +2940,44 @@ fn transformed(
             transform::chord(&wanted, intervals, author)
         }
         NoteTransform::Glue { gap } => transform::glue(&wanted, *gap),
+        // ⛔⛔ TASK-437R — the tools FL Studio's piano roll has and this one lacked.
+        NoteTransform::Limit { low, high } => {
+            if low > high || *high > 127 {
+                return Err("a range needs its lowest pitch at or below its highest".to_owned());
+            }
+            limited(&wanted, *low, *high)
+        }
+        NoteTransform::ScaleLengths { percent } => {
+            if !(1..=MAX_LENGTH_PERCENT).contains(percent) {
+                return Err(format!(
+                    "a length is scaled by 1 to {MAX_LENGTH_PERCENT} percent"
+                ));
+            }
+            scaled_lengths(&wanted, *percent)
+        }
+        NoteTransform::FixLengths { ticks } => {
+            if *ticks == 0 {
+                return Err("a note needs a length".to_owned());
+            }
+            wanted
+                .iter()
+                .map(|note| Note {
+                    length_ticks: *ticks,
+                    ..note.clone()
+                })
+                .collect()
+        }
+        NoteTransform::QuantizeEnds { grid, offset } => {
+            quantized_ends(&wanted, &drawn_grid(project, *grid, *offset))
+        }
+        NoteTransform::ScaleVelocities { percent, offset } => {
+            if *percent > MAX_LEVEL_PERCENT || !(-127..=127).contains(offset) {
+                return Err(format!(
+                    "a velocity is scaled by 0 to {MAX_LEVEL_PERCENT} percent and moved by up to 127"
+                ));
+            }
+            scaled_velocities(&wanted, *percent, *offset)
+        }
     };
 
     // ⛔⛔ **B5-9 REACHES EVERY TRANSFORM, NOT JUST THE DRAWING.**
@@ -2657,6 +3029,226 @@ fn transformed(
         .collect();
 
     Ok((gone, made))
+}
+
+/// ⛔ The most a length is scaled by — ten times — TASK-437R.
+pub const MAX_LENGTH_PERCENT: u16 = 1000;
+
+/// ⛔ The most a velocity is scaled by — four times — TASK-437R.
+pub const MAX_LEVEL_PERCENT: u16 = 400;
+
+/// ⛔ **Every note into `low..=high` by whole octaves** — TASK-437R's *Limit*.
+fn limited(notes: &[Note], low: u8, high: u8) -> Vec<Note> {
+    notes
+        .iter()
+        .map(|note| Note {
+            pitch: into_range(note.pitch, low, high),
+            ..note.clone()
+        })
+        .collect()
+}
+
+/// ⛔ **The octave of `pitch` nearest the range** — inside it whenever one fits, and
+/// of those the one nearest where the note was (a note already inside stays put).
+///
+/// ⚠ A pitch class, kept: clamping to the range's edge would land a C♯ on a D, a
+/// note nobody wrote. With a range under an octave some pitches have no octave
+/// inside it, and the nearest is the honest answer. ⚠ A tie goes to the lower.
+fn into_range(pitch: u8, low: u8, high: u8) -> u8 {
+    let class = pitch % 12;
+    let distance = |candidate: u8| -> (u8, u8) {
+        // ⚠ At most one of the two is non-zero: below the range, or above it.
+        let outside = low
+            .saturating_sub(candidate)
+            .saturating_add(candidate.saturating_sub(high));
+        (outside, candidate.abs_diff(pitch))
+    };
+    let mut best = pitch;
+    let mut best_distance = (u8::MAX, u8::MAX);
+    let mut candidate = class;
+    loop {
+        let away = distance(candidate);
+        if away < best_distance {
+            best = candidate;
+            best_distance = away;
+        }
+        match candidate.checked_add(12) {
+            Some(next) if next <= 127 => candidate = next,
+            _ => break,
+        }
+    }
+    best
+}
+
+/// ⛔ **Every length as a share of itself** — TASK-437R's articulation.
+fn scaled_lengths(notes: &[Note], percent: u16) -> Vec<Note> {
+    let percent = u64::from(percent);
+    notes
+        .iter()
+        .map(|note| Note {
+            // ⚠ Rounded to the nearer tick, and never zero: the model refuses a
+            // zero-length note.
+            length_ticks: (note.length_ticks.saturating_mul(percent).saturating_add(50) / 100)
+                .max(1),
+            ..note.clone()
+        })
+        .collect()
+}
+
+/// ⛔⛔ C10 (488.2): **the grid the roll draws over a pattern** whose tick 0 sits at song tick
+/// `offset` — the song's metre map, the snap's `step` counted from each bar's start (0: the
+/// bars alone). The one grid both quantizes land on.
+fn drawn_grid(project: &Project, step: u64, offset: i64) -> transform::Grid<'_> {
+    transform::Grid::new(step, offset, project.ppq(), project.time_sig_map())
+}
+
+/// ⛔ **Where the pattern's tick 0 sits on the song in `clip`** — its start less its window's.
+fn tick_zero_of(clip: &Clip) -> i64 {
+    i64::try_from(clip.start_tick)
+        .unwrap_or(i64::MAX)
+        .saturating_sub(i64::try_from(clip.content_offset_ticks).unwrap_or(0))
+}
+
+/// ⛔ **Every end on its nearest grid line**, never on or before the start — TASK-437R.
+///
+/// ⛔⛔ C10 (488.2): the lines [`transform::quantize_on`] lands a START on (each end asked of
+/// it as a start would be, in one walk of the metres), so the two quantizes and the roll's
+/// drawn grid agree. ▶ Counted as multiples of the step from the pattern's own 0, an end
+/// landed off the lines in a clip placed off the step, under the bar snap or in an odd metre.
+fn quantized_ends(notes: &[Note], grid: &transform::Grid<'_>) -> Vec<Note> {
+    let ends: Vec<Note> = notes
+        .iter()
+        .map(|note| Note {
+            start_tick: note.start_tick.saturating_add(note.length_ticks),
+            ..note.clone()
+        })
+        .collect();
+    let lines = transform::quantize_on(&ends, grid, 1.0, 0.0);
+    // ⚠ A note shorter than half a step would round to nothing: it reaches the first line
+    // past its start instead — all of those found together.
+    let short: Vec<&Note> = notes
+        .iter()
+        .zip(&lines)
+        .filter(|(note, end)| end.start_tick <= note.start_tick)
+        .map(|(note, _)| note)
+        .collect();
+    let mut past = lines_past(grid, &short).into_iter();
+    notes
+        .iter()
+        .zip(lines)
+        .map(|(note, end)| {
+            let line = if end.start_tick > note.start_tick {
+                end.start_tick
+            } else {
+                past.next()
+                    .unwrap_or_else(|| note.start_tick.saturating_add(1))
+            };
+            Note {
+                length_ticks: line.saturating_sub(note.start_tick).max(1),
+                ..note.clone()
+            }
+        })
+        .collect()
+}
+
+/// ⚠ **The first line of `grid` past each note's start**, in order.
+///
+/// ⚠ `quantize_on` pulls a tick to its NEARER line, so the line a tick lands on never goes
+/// back as the tick goes on, and every line lands on itself: the first tick whose line is past
+/// the start lands on the first line past it. Found by doubling the reach from the start until
+/// one does, then halving back. ⛔ Every note's search takes its step in the SAME
+/// `quantize_on` call — one walk of the metres a step, a few dozen steps in all, however many
+/// notes (a map may hold thousands of marks; a walk per note per step would be millions).
+fn lines_past(grid: &transform::Grid<'_>, notes: &[&Note]) -> Vec<u64> {
+    /// One note's search: `below` lands on or before its start; `above`, once found, past
+    /// it, on `landed`.
+    struct Search {
+        start: u64,
+        below: u64,
+        reach: u64,
+        above: Option<(u64, u64)>,
+        done: bool,
+    }
+    let mut searches: Vec<Search> = notes
+        .iter()
+        .map(|note| Search {
+            start: note.start_tick,
+            below: note.start_tick,
+            reach: 1,
+            above: None,
+            done: false,
+        })
+        .collect();
+    // ⚠ At most 64 doublings and 64 halvings.
+    for _ in 0..=2 * u64::BITS {
+        let asked: Vec<(usize, u64)> = searches
+            .iter()
+            .enumerate()
+            .filter(|(_, search)| !search.done)
+            .map(|(at, search)| {
+                let tick = match search.above {
+                    None => search.start.saturating_add(search.reach),
+                    Some((above, _)) => search.below + (above - search.below) / 2,
+                };
+                (at, tick)
+            })
+            .collect();
+        if asked.is_empty() {
+            break;
+        }
+        let probes: Vec<Note> = asked
+            .iter()
+            .filter_map(|&(at, tick)| {
+                notes.get(at).map(|note| Note {
+                    start_tick: tick,
+                    ..(*note).clone()
+                })
+            })
+            .collect();
+        let lines = transform::quantize_on(&probes, grid, 1.0, 0.0);
+        for (&(at, tick), line) in asked.iter().zip(&lines) {
+            let Some(search) = searches.get_mut(at) else {
+                continue;
+            };
+            if line.start_tick > search.start {
+                search.above = Some((tick, line.start_tick));
+            } else if search.above.is_none() && tick == u64::MAX {
+                // ⚠ No line past it before the end of time.
+                search.done = true;
+            } else {
+                search.below = tick;
+                search.reach = search.reach.saturating_mul(2);
+            }
+            if let Some((above, _)) = search.above {
+                search.done |= above - search.below <= 1;
+            }
+        }
+    }
+    searches
+        .iter()
+        .map(|search| {
+            search
+                .above
+                .map_or_else(|| search.start.saturating_add(1), |(_, landed)| landed)
+        })
+        .collect()
+}
+
+/// ⛔ **Every velocity scaled, then moved, in 1–127** — TASK-437R's *scale levels*.
+fn scaled_velocities(notes: &[Note], percent: u16, offset: i16) -> Vec<Note> {
+    let percent = i32::from(percent);
+    let offset = i32::from(offset);
+    notes
+        .iter()
+        .map(|note| {
+            let scaled = (i32::from(note.velocity) * percent + 50) / 100 + offset;
+            Note {
+                // ⚠ The clamp keeps it in a byte, so the conversion cannot fail.
+                velocity: u8::try_from(scaled.clamp(1, 127)).unwrap_or(127),
+                ..note.clone()
+            }
+        })
+        .collect()
 }
 
 /// ⛔ **What one clip's contents look like.**
@@ -2793,11 +3385,7 @@ fn view_of(project: &Project, opened: &Opened<'_>, ghost_of: &GhostSource) -> Ed
     let here = Here {
         clip: clip.map(|found| found.id),
         source: source_id,
-        at: clip.map_or(0, |found| {
-            i64::try_from(found.start_tick)
-                .unwrap_or(i64::MAX)
-                .saturating_sub(i64::try_from(found.content_offset_ticks).unwrap_or(0))
-        }),
+        at: clip.map_or(0, tick_zero_of),
     };
     // ⛔ A part has no automation to draw — see `part_view`.
     let automation = if clip.is_some() {
@@ -2978,21 +3566,25 @@ pub fn gesture(
             // records that this project's file already grows linearly with the
             // log; quadrupling a gesture that a producer may repeat all evening
             // is a real cost for nothing. ⚠ That is what the gate asserts.
-            let mut unique: Vec<MidiSourceId> = Vec::new();
+            // ⛔ C10 (488.2): each pattern with where its FIRST chosen clip puts its tick 0
+            // on the song, the grid a quantize of it lands on (`NoteTransform::placed_at`).
+            let mut unique: Vec<(MidiSourceId, i64)> = Vec::new();
             for named in clips {
                 let clip = parse_clip(named)?;
                 // ⚠ **A clip that has gone, or that holds audio, is SKIPPED.**
                 // ▶ A marquee over a mixed selection means the MIDI ones;
                 // refusing the gesture would make a producer undo their own
                 // selection to use the control.
-                let Some(source) = project
-                    .clip(clip)
-                    .and_then(|found| found.content.midi_source())
-                else {
+                let Some((source, zero)) = project.clip(clip).and_then(|found| {
+                    found
+                        .content
+                        .midi_source()
+                        .map(|source| (source, tick_zero_of(found)))
+                }) else {
                     continue;
                 };
-                if !unique.contains(&source) {
-                    unique.push(source);
+                if !unique.iter().any(|(each, _)| *each == source) {
+                    unique.push((source, zero));
                 }
             }
             if unique.is_empty() {
@@ -3001,11 +3593,12 @@ pub fn gesture(
 
             // ⚠ **Every pattern's track in ONE walk over the clips**, not one
             // walk per pattern — see `lock_tracks`.
-            let asked: std::collections::BTreeSet<MidiSourceId> = unique.iter().copied().collect();
+            let asked: std::collections::BTreeSet<MidiSourceId> =
+                unique.iter().map(|(id, _)| *id).collect();
             let locks = lock_tracks(project, |source| asked.contains(&source));
 
             let mut edits: Vec<Edit> = Vec::new();
-            for id in unique {
+            for (id, zero) in unique {
                 // ⚠ **An empty note list per pattern**, always: a selection of
                 // clips means *"all of these, whole"*. The roll's own note
                 // selection belongs to the one clip it has open — which is why
@@ -3017,8 +3610,8 @@ pub fn gesture(
                 // ordinary thing to have — used to refuse all eight, with a
                 // message naming neither the clip nor the seven that were fine.
                 let track = locks.get(&id).copied();
-                let Ok((gone, made)) = transformed(project, author, id, track, &[], transform)
-                else {
+                let here = transform.placed_at(zero);
+                let Ok((gone, made)) = transformed(project, author, id, track, &[], &here) else {
                     continue;
                 };
                 // ⛔ **The bound is on the EDITS, not on the pattern count.**
@@ -3319,6 +3912,16 @@ pub fn gesture(
                 .flatten()
                 .map(|each| Ok((note_id(&each.note)?, each.pitch.min(127))))
                 .collect::<Result<_, EditError>>()?;
+            // ⛔ TASK-437T: **a copy of a group is a NEW group** — each group copied takes the
+            // next free number, so the copies choose and move as one, apart from the originals.
+            let mut regrouped: std::collections::HashMap<u32, u32> =
+                std::collections::HashMap::new();
+            let mut free = pattern
+                .notes
+                .values()
+                .map(|note| note.group)
+                .max()
+                .unwrap_or(0);
             let made = note_ids(notes)?
                 .iter()
                 .map(|each| {
@@ -3344,6 +3947,14 @@ pub fn gesture(
                         pitch: {
                             let pitch = landed.get(each).copied().unwrap_or(note.pitch);
                             locked.map_or(pitch, |on| project.in_key(on, pitch))
+                        },
+                        group: if note.group == 0 {
+                            0
+                        } else {
+                            *regrouped.entry(note.group).or_insert_with(|| {
+                                free = free.saturating_add(1);
+                                free
+                            })
                         },
                         // ⛔ **Everything else, by construction.** See the arm's
                         // documentation for why this is not a field list.
@@ -3420,7 +4031,303 @@ pub fn gesture(
             };
             Ok(ops::set_settings(settings))
         }
+
+        EditorEdit::PlaceNotes { source, notes } => place_gesture(project, author, source, notes),
+
+        EditorEdit::SliceNotes { source, cuts } => slice_gesture(project, source, cuts),
+
+        EditorEdit::SetNoteValues {
+            source,
+            field,
+            values,
+        } => {
+            let id = pattern_id(source)?;
+            if values.is_empty() {
+                return Err("there are no notes to change".to_owned());
+            }
+            let (written, lowest, highest) = field.field();
+            let wanted = values
+                .iter()
+                .map(|each| Ok((note_id(&each.note)?, each.value.clamp(lowest, highest))))
+                .collect::<Result<Vec<_>, EditError>>()?;
+            Ok(ops::set_note_field(id, written, &wanted))
+        }
+
+        EditorEdit::InsertSpace {
+            source,
+            at_tick,
+            length_ticks,
+            slice,
+        } => space_gesture(
+            project,
+            source,
+            *at_tick,
+            *length_ticks,
+            if slice.unwrap_or(false) {
+                Space::SliceInsert
+            } else {
+                Space::Insert
+            },
+        ),
+
+        EditorEdit::DeleteSpace {
+            source,
+            at_tick,
+            length_ticks,
+        } => space_gesture(project, source, *at_tick, *length_ticks, Space::Delete),
+
+        EditorEdit::TrimNotes {
+            source,
+            from_tick,
+            to_tick,
+        } => space_gesture(
+            project,
+            source,
+            *from_tick,
+            to_tick.saturating_sub(*from_tick),
+            Space::Trim,
+        ),
     }
+}
+
+/// ⛔ Which of TASK-437T's three time-selection edits [`space_gesture`] makes.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Space {
+    Insert,
+    SliceInsert,
+    Delete,
+    Trim,
+}
+
+/// ⛔⛔ **[`EditorEdit::InsertSpace`], [`EditorEdit::DeleteSpace`] and
+/// [`EditorEdit::TrimNotes`]: the notes over a time selection, as ONE operation** —
+/// TASK-437T.
+///
+/// ⚠ Each changed note is written whole (`..note.clone()`), so every field a note carries
+/// survives the move by construction; the pattern's length rides in the same operation.
+fn space_gesture(
+    project: &Project,
+    source: &str,
+    at: u64,
+    length: u64,
+    space: Space,
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let id = pattern_id(source)?;
+    let pattern = project
+        .midi_source(id)
+        .ok_or_else(|| "there is no such pattern".to_owned())?;
+    if length == 0 {
+        return Err("the time selection has no length".to_owned());
+    }
+    let end = at.saturating_add(length);
+    let mut gone: Vec<NoteId> = Vec::new();
+    let mut made: Vec<Note> = Vec::new();
+    // ⚠ Where the last note left playing ends, for delete space's floor on the length.
+    let mut last = 0_u64;
+    for note in pattern.notes.values() {
+        let note_end = note.start_tick.saturating_add(note.length_ticks);
+        if space == Space::Delete && note_end <= at {
+            last = last.max(note_end);
+        }
+        match space {
+            Space::Insert | Space::SliceInsert => {
+                if note.start_tick >= at {
+                    made.push(Note {
+                        start_tick: note.start_tick.saturating_add(length),
+                        ..note.clone()
+                    });
+                } else if space == Space::SliceInsert && note_end > at {
+                    // ⚠ Cut where the space opens, its back half moved on with what follows.
+                    let [front, back] = cut_in_two(note, at);
+                    made.push(front);
+                    made.push(Note {
+                        start_tick: end,
+                        ..back
+                    });
+                }
+            }
+            Space::Delete => {
+                if (at..end).contains(&note.start_tick) {
+                    gone.push(note.id);
+                } else if note.start_tick >= end {
+                    made.push(Note {
+                        start_tick: note.start_tick - length,
+                        ..note.clone()
+                    });
+                } else if note_end > at {
+                    // ⚠ From before, into the space: shorter by what it overlapped.
+                    let overlap = note_end.min(end) - at;
+                    made.push(Note {
+                        length_ticks: (note.length_ticks - overlap).max(1),
+                        ..note.clone()
+                    });
+                }
+            }
+            Space::Trim => {
+                if note_end <= at || note.start_tick >= end {
+                    gone.push(note.id);
+                } else if note.start_tick < at || note_end > end {
+                    let start = note.start_tick.max(at);
+                    made.push(Note {
+                        start_tick: start,
+                        length_ticks: note_end.min(end) - start,
+                        ..note.clone()
+                    });
+                }
+            }
+        }
+    }
+    if gone.len() + made.len() > MAX_EDITS_AT_ONCE {
+        return Err(format!(
+            "that is more than {MAX_EDITS_AT_ONCE} notes in one step"
+        ));
+    }
+    let resized = match space {
+        Space::Insert | Space::SliceInsert => Some(pattern.length_ticks.saturating_add(length)),
+        Space::Delete => {
+            // ⚠ Never shorter than what is left playing, nor than one tick.
+            let last = made
+                .iter()
+                .map(|note| note.start_tick.saturating_add(note.length_ticks))
+                .fold(last, u64::max);
+            Some(
+                pattern
+                    .length_ticks
+                    .saturating_sub(length.min(pattern.length_ticks.saturating_sub(at)))
+                    .max(last)
+                    .max(1),
+            )
+        }
+        Space::Trim => None,
+    }
+    .filter(|length| *length != pattern.length_ticks);
+    if gone.is_empty() && made.is_empty() && resized.is_none() {
+        return Err("there are no notes in that time".to_owned());
+    }
+    let (kind, mut edits) = ops::replace_notes(id, &gone, made);
+    if let Some(length) = resized {
+        edits.push(ops::edit(
+            Target::MidiSourceField {
+                id,
+                field: MidiSourceField::LengthTicks,
+            },
+            Value::Ticks(length),
+        ));
+    }
+    Ok((kind, edits))
+}
+
+/// ⛔ **A note cut in two at `at`**, which lies strictly inside it — the front keeps its
+/// identity, the back is a NEW note with every field of the old (`..note.clone()`), so a
+/// field added to `Note` is carried by construction. ⚠ The slice tool's cut and *slice and
+/// insert*'s, one rule.
+fn cut_in_two(note: &Note, at: u64) -> [Note; 2] {
+    let end = note.start_tick.saturating_add(note.length_ticks);
+    [
+        Note {
+            length_ticks: at - note.start_tick,
+            ..note.clone()
+        },
+        Note {
+            id: NoteId::new(),
+            start_tick: at,
+            length_ticks: end - at,
+            ..note.clone()
+        },
+    ]
+}
+
+/// ⛔⛔ **[`EditorEdit::PlaceNotes`]: every field, spelled** — TASK-437R.
+///
+/// ⚠ **A struct literal with every field named and no `..`**, so a field added to
+/// `Note` is a compile error HERE rather than a paste that silently drops it — the
+/// argument `AudioSource::shared` makes. ⚠ Through the scale lock (B5-9), like a draw.
+fn place_gesture(
+    project: &Project,
+    author: AuthorId,
+    source: &str,
+    notes: &[PlacedNote],
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let id = pattern_id(source)?;
+    if notes.is_empty() {
+        return Err("there are no notes to place".to_owned());
+    }
+    if notes.len() > MAX_EDITS_AT_ONCE {
+        return Err(format!(
+            "that is more than {MAX_EDITS_AT_ONCE} notes in one step"
+        ));
+    }
+    let track = track_of_source(project, id);
+    let made = notes
+        .iter()
+        .map(|placed| {
+            let pitch = placed.pitch.min(127);
+            Note {
+                id: NoteId::new(),
+                start_tick: placed.start_tick,
+                length_ticks: placed.length_ticks.max(1),
+                pitch: track.map_or(pitch, |on| project.in_key(on, pitch)),
+                velocity: placed.velocity.clamp(1, 127),
+                release_velocity: placed.release_velocity.unwrap_or(DEFAULT_RELEASE).min(127),
+                channel: placed.colour.min(MAX_COLOUR),
+                chance: placed.chance.min(FULL_CHANCE),
+                velocity_deviation: placed.velocity_deviation.min(127),
+                pan: placed.pan.clamp(-MAX_NOTE_PAN, MAX_NOTE_PAN),
+                fine: placed.fine.clamp(-MAX_FINE_CENTS, MAX_FINE_CENTS),
+                // ⛔ TASK-437T: what it does past its strike, as copied. ⚠ Never its group: a
+                // pasted phrase is not the group it was copied from.
+                expression: NoteExpression {
+                    slide: placed.slide.unwrap_or(false),
+                    portamento: placed.portamento.unwrap_or(false),
+                    mod_x: placed.mod_x.unwrap_or(0).min(127),
+                    mod_y: placed.mod_y.unwrap_or(0).min(127),
+                },
+                group: 0,
+                author,
+            }
+        })
+        .collect::<Vec<Note>>();
+    Ok(ops::add_notes(id, made))
+}
+
+/// ⛔⛔ **[`EditorEdit::SliceNotes`]: each crossed note in two, as one operation** —
+/// TASK-437R.
+fn slice_gesture(
+    project: &Project,
+    source: &str,
+    cuts: &[NoteCut],
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let id = pattern_id(source)?;
+    let pattern = project
+        .midi_source(id)
+        .ok_or_else(|| "there is no such pattern".to_owned())?;
+    if cuts.len() > MAX_EDITS_AT_ONCE / 2 {
+        return Err(format!(
+            "that is more than {} cuts in one step",
+            MAX_EDITS_AT_ONCE / 2
+        ));
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    let mut made: Vec<Note> = Vec::with_capacity(cuts.len() * 2);
+    for cut in cuts {
+        let named = note_id(&cut.note)?;
+        let note = pattern
+            .notes
+            .get(&named)
+            .ok_or_else(|| "one of those notes is not there".to_owned())?;
+        let end = note.start_tick.saturating_add(note.length_ticks);
+        // ⚠ Strictly inside, or there would be a half of no length.
+        if cut.at_tick <= note.start_tick || cut.at_tick >= end || !seen.insert(named) {
+            continue;
+        }
+        made.extend(cut_in_two(note, cut.at_tick));
+    }
+    if made.is_empty() {
+        return Err("the cut crosses no note".to_owned());
+    }
+    // ⚠ `replace_notes` with nothing gone: the front half rewrites its note whole,
+    // the back half is added — one operation.
+    Ok(ops::replace_notes(id, &[], made))
 }
 
 /// ⛔ **Which track's rules apply to an edit of this pattern** — B5-9.
@@ -3627,5 +4534,715 @@ mod tests {
         held.look(None, None);
         assert_eq!(held.clip, None);
         assert_eq!(held.lyric_lane.asked, 1);
+    }
+}
+
+/// ⛔⛔ **THE PIANO ROLL AT FL STUDIO'S PIANO ROLL'S BAR — THE EDITS IT NEEDED** —
+/// TASK-437R: a paste that keeps every number, the slice tool, the pan, fine-pitch and
+/// colour lanes, and the tools menu's Limit, articulation, end-quantize and levels. Each
+/// is ONE operation (one press of undo).
+#[cfg(test)]
+mod roll_parity {
+    use super::*;
+    use wavelyne_project::source::MidiSource;
+    use wavelyne_project::track::{Track, TrackKind};
+
+    pub(super) const BAR: u64 = 3840;
+
+    fn commit(project: &mut Project, gesture: (OpKind, Vec<Edit>), at: i64) {
+        match project.commit(gesture, at) {
+            Ok(Some(_)) => {}
+            other => panic!("the gesture did not commit as one operation: {other:?}"),
+        }
+    }
+
+    /// A pattern holding `notes` (start, length, pitch), on a MIDI track.
+    pub(super) fn session(notes: &[(u64, u64, u8)]) -> (Project, MidiSourceId) {
+        let author = AuthorId::nil();
+        let mut project = Project::new(author, "Roll", 0);
+        commit(
+            &mut project,
+            ops::add_track(Track::new(TrackKind::Midi, "Keys")),
+            1,
+        );
+        let mut pattern = MidiSource::empty("Verse", BAR);
+        let source = pattern.id;
+        for &(start, length, pitch) in notes {
+            let note = ops::note(author, start, length, pitch, 100);
+            pattern.notes.insert(note.id, note);
+        }
+        commit(&mut project, ops::add_midi_source(pattern), 2);
+        (project, source)
+    }
+
+    /// Applies one edit as one operation, or says why it was refused.
+    pub(super) fn apply(project: &mut Project, edit: &EditorEdit) {
+        let gesture = match gesture(project, AuthorId::nil(), edit) {
+            Ok(gesture) => gesture,
+            Err(error) => panic!("the editor refused the edit: {error}"),
+        };
+        commit(project, gesture, 10);
+    }
+
+    /// The pattern's notes, in time order then pitch.
+    pub(super) fn notes_of(project: &Project, source: MidiSourceId) -> Vec<Note> {
+        let mut notes: Vec<Note> = project
+            .midi_source(source)
+            .expect("the pattern is there")
+            .notes
+            .values()
+            .cloned()
+            .collect();
+        notes.sort_by_key(|note| (note.start_tick, note.pitch));
+        notes
+    }
+
+    fn transform_all(project: &mut Project, source: MidiSourceId, transform: NoteTransform) {
+        apply(
+            project,
+            &EditorEdit::Transform {
+                source: source.to_string(),
+                notes: Vec::new(),
+                transform,
+            },
+        );
+    }
+
+    #[test]
+    fn a_paste_places_every_number_a_note_carries_in_one_operation() {
+        let (mut project, source) = session(&[]);
+        let whole = PlacedNote {
+            start_tick: 960,
+            length_ticks: 480,
+            pitch: 64,
+            velocity: 90,
+            chance: 40,
+            velocity_deviation: 7,
+            pan: -30,
+            fine: 12,
+            colour: 3,
+            release_velocity: None,
+            slide: None,
+            portamento: None,
+            mod_x: None,
+            mod_y: None,
+        };
+        apply(
+            &mut project,
+            &EditorEdit::PlaceNotes {
+                source: source.to_string(),
+                notes: vec![
+                    whole.clone(),
+                    // ⚠ Clamped, never refused: past the ends asked for the ends.
+                    PlacedNote {
+                        start_tick: 0,
+                        colour: 40,
+                        pan: 120,
+                        velocity: 0,
+                        chance: 200,
+                        ..whole
+                    },
+                ],
+            },
+        );
+        let notes = notes_of(&project, source);
+        assert_eq!(notes.len(), 2);
+        let [clamped, placed] = [&notes[0], &notes[1]];
+        assert_eq!(
+            (
+                placed.start_tick,
+                placed.length_ticks,
+                placed.pitch,
+                placed.velocity
+            ),
+            (960, 480, 64, 90)
+        );
+        assert_eq!(
+            (
+                placed.chance,
+                placed.velocity_deviation,
+                placed.pan,
+                placed.fine,
+                placed.channel
+            ),
+            (40, 7, -30, 12, 3),
+            "⛔ a pasted note lost a number it was copied with"
+        );
+        assert_eq!(EditorNote::from(placed).colour, Some(3));
+        assert_eq!(
+            (
+                clamped.channel,
+                clamped.pan,
+                clamped.velocity,
+                clamped.chance
+            ),
+            (15, 100, 1, 100)
+        );
+        // ⚠ The first colour is said by saying nothing.
+        assert_eq!(
+            EditorNote::from(&ops::note(AuthorId::nil(), 0, 1, 60, 100)).colour,
+            None
+        );
+    }
+
+    #[test]
+    fn a_slice_cuts_each_crossed_note_in_two_keeping_its_numbers() {
+        let (mut project, source) = session(&[(0, 960, 60), (960, 960, 64)]);
+        let before = notes_of(&project, source);
+        let [first, second] = [&before[0], &before[1]];
+        apply(
+            &mut project,
+            &EditorEdit::SetChances {
+                source: source.to_string(),
+                chances: vec![NoteChance {
+                    note: first.id.to_string(),
+                    chance: 50,
+                }],
+            },
+        );
+        apply(
+            &mut project,
+            &EditorEdit::SliceNotes {
+                source: source.to_string(),
+                cuts: vec![
+                    NoteCut {
+                        note: first.id.to_string(),
+                        at_tick: 240,
+                    },
+                    // ⚠ On its own edge: nothing to cut.
+                    NoteCut {
+                        note: second.id.to_string(),
+                        at_tick: 960,
+                    },
+                ],
+            },
+        );
+        let after = notes_of(&project, source);
+        let spans: Vec<(u64, u64, u8, u8)> = after
+            .iter()
+            .map(|note| (note.start_tick, note.length_ticks, note.pitch, note.chance))
+            .collect();
+        assert_eq!(
+            spans,
+            vec![(0, 240, 60, 50), (240, 720, 60, 50), (960, 960, 64, 100)]
+        );
+        // ⛔ The front half is the same note; the back half a new one.
+        assert_eq!(after[0].id, first.id);
+        assert_ne!(after[1].id, first.id);
+        // ⚠ A cut that crosses nothing is said, not committed.
+        let missed = gesture(
+            &project,
+            AuthorId::nil(),
+            &EditorEdit::SliceNotes {
+                source: source.to_string(),
+                cuts: vec![NoteCut {
+                    note: second.id.to_string(),
+                    at_tick: 5000,
+                }],
+            },
+        );
+        assert!(missed.is_err());
+    }
+
+    #[test]
+    fn the_pan_fine_and_colour_lanes_write_their_numbers_clamped() {
+        let (mut project, source) = session(&[(0, 480, 60)]);
+        let note = notes_of(&project, source)[0].id.to_string();
+        for (field, value) in [
+            (NoteValueField::Pan, -250_i16),
+            (NoteValueField::Fine, 33),
+            (NoteValueField::Colour, 99),
+        ] {
+            apply(
+                &mut project,
+                &EditorEdit::SetNoteValues {
+                    source: source.to_string(),
+                    field,
+                    values: vec![NoteValue {
+                        note: note.clone(),
+                        value,
+                    }],
+                },
+            );
+        }
+        let written = &notes_of(&project, source)[0];
+        assert_eq!((written.pan, written.fine, written.channel), (-100, 33, 15));
+    }
+
+    #[test]
+    fn limit_folds_every_note_into_the_range_by_octaves() {
+        let (mut project, source) = session(&[(0, 480, 84), (480, 480, 30), (960, 480, 62)]);
+        transform_all(
+            &mut project,
+            source,
+            NoteTransform::Limit { low: 48, high: 71 },
+        );
+        let pitches: Vec<u8> = notes_of(&project, source)
+            .iter()
+            .map(|note| note.pitch)
+            .collect();
+        // ⚠ 84 → 72 is out, so 60; 30 → 54; 62 is inside and stays.
+        assert_eq!(pitches, vec![60, 54, 62]);
+        // ⚠ A range under an octave: the octave nearest it.
+        assert_eq!(
+            into_range(61, 64, 67),
+            61,
+            "a C♯ has no octave in E–G; 61 is nearest"
+        );
+        assert_eq!(into_range(76, 64, 67), 64);
+        let refused = gesture(
+            &project,
+            AuthorId::nil(),
+            &EditorEdit::Transform {
+                source: source.to_string(),
+                notes: Vec::new(),
+                transform: NoteTransform::Limit { low: 70, high: 60 },
+            },
+        );
+        assert!(refused.is_err());
+    }
+
+    #[test]
+    fn the_lengths_tools_scale_fix_and_quantize_the_ends() {
+        let (mut project, source) = session(&[(0, 900, 60), (1000, 100, 62)]);
+        transform_all(
+            &mut project,
+            source,
+            NoteTransform::ScaleLengths { percent: 50 },
+        );
+        let lengths = |project: &Project| -> Vec<u64> {
+            notes_of(project, source)
+                .iter()
+                .map(|note| note.length_ticks)
+                .collect()
+        };
+        assert_eq!(lengths(&project), vec![450, 50]);
+        transform_all(
+            &mut project,
+            source,
+            NoteTransform::QuantizeEnds {
+                grid: 240,
+                offset: 0,
+            },
+        );
+        // ⚠ 450 ends at 480; 1000+50 ends nearest 960 — before its start — so the first
+        // line past it, 1200.
+        assert_eq!(lengths(&project), vec![480, 200]);
+        transform_all(
+            &mut project,
+            source,
+            NoteTransform::FixLengths { ticks: 240 },
+        );
+        assert_eq!(lengths(&project), vec![240, 240]);
+        // ⚠ The starts never moved.
+        let starts: Vec<u64> = notes_of(&project, source)
+            .iter()
+            .map(|note| note.start_tick)
+            .collect();
+        assert_eq!(starts, vec![0, 1000]);
+    }
+
+    #[test]
+    fn levels_scale_the_velocities_keeping_them_notes() {
+        let (mut project, source) = session(&[(0, 480, 60), (480, 480, 62)]);
+        transform_all(
+            &mut project,
+            source,
+            NoteTransform::ScaleVelocities {
+                percent: 50,
+                offset: 10,
+            },
+        );
+        let velocities: Vec<u8> = notes_of(&project, source)
+            .iter()
+            .map(|note| note.velocity)
+            .collect();
+        assert_eq!(velocities, vec![60, 60]);
+        transform_all(
+            &mut project,
+            source,
+            NoteTransform::ScaleVelocities {
+                percent: 0,
+                offset: -127,
+            },
+        );
+        // ⚠ Never zero — that would be a note-off.
+        assert!(notes_of(&project, source)
+            .iter()
+            .all(|note| note.velocity == 1));
+    }
+}
+
+/// ⛔⛔ C10 (488.2): **QUANTIZE LANDS ON THE LINES THE ROLL DRAWS.** The roll draws the song's
+/// grid (its metre, the step counted from each bar's start, the pattern's tick 0 where the clip
+/// puts it); Quantize and Quantize ends counted multiples of the step from the pattern's own
+/// tick 0, so in a clip off the step, under the bar snap or in an odd metre they landed notes
+/// between the lines.
+#[cfg(test)]
+mod quantize_drawn {
+    use super::roll_parity::{apply, notes_of, session, BAR};
+    use super::*;
+    use wavelyne_project::project::TimeSigMark;
+
+    /// A 3/4 song (a bar is 2 880) with the pattern holding `notes` placed on bar 1's
+    /// SECOND beat: the pattern's tick 0 is the song's 960, so its drawn lines (song
+    /// 0, 1 920, 2 880, 4 800, 5 760 under the half snap) are the source's −960, 960,
+    /// 1 920, 3 840, 4 800.
+    fn a_waltz_clip_on_beat_two(notes: &[(u64, u64, u8)]) -> (Project, MidiSourceId, ClipId) {
+        let (mut project, source) = session(notes);
+        let track = project.tracks()[0].id;
+        let metre = ops::set_time_sig_map(vec![TimeSigMark {
+            tick: 0,
+            numerator: 3,
+            denominator: 4,
+        }]);
+        assert!(matches!(project.commit(metre, 3), Ok(Some(_))));
+        let place = ops::place_pattern(track, source, 960, BAR, "Verse");
+        let clip = place
+            .1
+            .iter()
+            .find_map(|edit| match edit.target {
+                Target::Clip { id } => Some(id),
+                _ => None,
+            })
+            .expect("a clip");
+        assert!(matches!(project.commit(place, 4), Ok(Some(_))));
+        (project, source, clip)
+    }
+
+    fn quantize(grid: u64, offset: i64) -> NoteTransform {
+        NoteTransform::Quantize {
+            grid,
+            offset,
+            strength: 1.0,
+            swing: 0.0,
+        }
+    }
+
+    fn whole(source: MidiSourceId, transform: NoteTransform) -> EditorEdit {
+        EditorEdit::Transform {
+            source: source.to_string(),
+            notes: Vec::new(),
+            transform,
+        }
+    }
+
+    fn starts(project: &Project, source: MidiSourceId) -> Vec<u64> {
+        notes_of(project, source)
+            .iter()
+            .map(|note| note.start_tick)
+            .collect()
+    }
+
+    fn lengths(project: &Project, source: MidiSourceId) -> Vec<u64> {
+        notes_of(project, source)
+            .iter()
+            .map(|note| note.length_ticks)
+            .collect()
+    }
+
+    #[test]
+    fn a_quantize_in_a_clip_on_beat_two_of_a_waltz_lands_on_the_drawn_lines() {
+        // 100 is the song's 1 060: the drawn lines either side are 0 and 1 920, so 1 920
+        // (the source's 960). Counted from the source's 0, it went to 0 — the song's 960,
+        // no line at all. 2 000 is the song's 2 960, nearest the bar line at 2 880.
+        let (mut project, source, _) = a_waltz_clip_on_beat_two(&[(100, 240, 60), (2000, 240, 62)]);
+        apply(&mut project, &whole(source, quantize(1920, 960)));
+        assert_eq!(
+            starts(&project, source),
+            vec![960, 1920],
+            "⛔ a quantize landed between the lines the roll draws"
+        );
+    }
+
+    #[test]
+    fn the_bar_snap_quantizes_to_the_waltzs_bars() {
+        // ⚠ A grid of 0 is the bars alone: 2 300 is the song's 3 260, in the bar from
+        // 2 880 to 5 760, so the bar line 2 880 (the source's 1 920).
+        let (mut project, source, _) = a_waltz_clip_on_beat_two(&[(2300, 240, 60)]);
+        apply(&mut project, &whole(source, quantize(0, 960)));
+        assert_eq!(starts(&project, source), vec![1920]);
+    }
+
+    #[test]
+    fn quantize_across_clips_reads_each_clips_own_place() {
+        // ⛔ `TransformMany` names clips, so the model knows where each one puts its
+        // pattern; the page's offset (one clip's) is not the others'.
+        let (mut project, source, clip) = a_waltz_clip_on_beat_two(&[(100, 240, 60)]);
+        apply(
+            &mut project,
+            &EditorEdit::TransformMany {
+                clips: vec![clip.to_string()],
+                transform: quantize(1920, 0),
+            },
+        );
+        assert_eq!(starts(&project, source), vec![960]);
+    }
+
+    #[test]
+    fn quantize_ends_lands_each_end_on_the_drawn_lines() {
+        // (0, 1 100) ends at the song's 2 060: nearest 1 920, the source's 960. Counted
+        // from the source's 0 it ended at 1 920 — the song's 2 880, not the nearer line.
+        let (mut project, source, _) = a_waltz_clip_on_beat_two(&[(0, 1100, 60)]);
+        apply(
+            &mut project,
+            &whole(
+                source,
+                NoteTransform::QuantizeEnds {
+                    grid: 1920,
+                    offset: 960,
+                },
+            ),
+        );
+        assert_eq!(lengths(&project, source), vec![960]);
+    }
+
+    #[test]
+    fn quantize_ends_on_the_bars_and_past_a_short_notes_start() {
+        // ⚠ The bars alone. (0, 2 500) ends at the song's 3 460: the bar line 2 880 (the
+        // source's 1 920). (2 000, 100) ends at the song's 3 060, nearest 2 880 — on or
+        // before its start — so it reaches the first line past it: 5 760 (the source's
+        // 4 800).
+        let (mut project, source, _) = a_waltz_clip_on_beat_two(&[(0, 2500, 60), (2000, 100, 62)]);
+        apply(
+            &mut project,
+            &whole(
+                source,
+                NoteTransform::QuantizeEnds {
+                    grid: 0,
+                    offset: 960,
+                },
+            ),
+        );
+        assert_eq!(lengths(&project, source), vec![1920, 2800]);
+    }
+
+    #[test]
+    fn quantize_ends_takes_every_short_note_to_the_next_line_past_its_start() {
+        // ⚠ Several at once, one in a step cut short at the bar line. (1 000, 100) starts at
+        // the song's 1 960, in the cell 1 920–2 880: its end is nearest 1 920, before it, so
+        // 2 880 (the source's 1 920). (2 000, 100) starts at 2 960, in 2 880–4 800: so 4 800
+        // (the source's 3 840). (2 200, 100) starts at 3 160, in the same cell: 4 800 as well.
+        let (mut project, source, _) =
+            a_waltz_clip_on_beat_two(&[(1000, 100, 60), (2000, 100, 62), (2200, 100, 64)]);
+        apply(
+            &mut project,
+            &whole(
+                source,
+                NoteTransform::QuantizeEnds {
+                    grid: 1920,
+                    offset: 960,
+                },
+            ),
+        );
+        assert_eq!(lengths(&project, source), vec![920, 1840, 1640]);
+    }
+}
+
+/// ⛔⛔ **TASK-437T — THE PIANO ROLL'S LAST GAPS AT FL STUDIO'S BAR**: the time selection's
+/// insert space, delete space and trim; a note's release, slide, glide, two mods and group;
+/// and a copied group made a group of its own. Each one operation, one press of undo.
+#[cfg(test)]
+mod roll_gaps {
+    use super::roll_parity::{apply, notes_of, session, BAR};
+    use super::*;
+
+    fn spans(project: &Project, source: MidiSourceId) -> Vec<(u64, u64, u8)> {
+        notes_of(project, source)
+            .iter()
+            .map(|note| (note.start_tick, note.length_ticks, note.pitch))
+            .collect()
+    }
+
+    fn length_of(project: &Project, source: MidiSourceId) -> u64 {
+        project
+            .midi_source(source)
+            .map_or(0, |found| found.length_ticks)
+    }
+
+    #[test]
+    fn insert_space_moves_what_follows_and_grows_the_pattern() {
+        let (mut project, source) = session(&[(0, 240, 60), (960, 240, 62), (1920, 240, 64)]);
+        apply(
+            &mut project,
+            &EditorEdit::InsertSpace {
+                source: source.to_string(),
+                at_tick: 960,
+                length_ticks: 480,
+                slice: None,
+            },
+        );
+        assert_eq!(
+            spans(&project, source),
+            vec![(0, 240, 60), (1440, 240, 62), (2400, 240, 64)]
+        );
+        assert_eq!(length_of(&project, source), BAR + 480);
+    }
+
+    #[test]
+    fn slice_and_insert_cuts_what_crosses_the_space() {
+        let (mut project, source) = session(&[(0, 1_440, 60), (1_920, 240, 64)]);
+        apply(
+            &mut project,
+            &EditorEdit::InsertSpace {
+                source: source.to_string(),
+                at_tick: 960,
+                length_ticks: 480,
+                slice: Some(true),
+            },
+        );
+        // ⚠ The long note cut at the space: its front where it was, its back after the space.
+        assert_eq!(
+            spans(&project, source),
+            vec![(0, 960, 60), (1_440, 480, 60), (2_400, 240, 64)]
+        );
+    }
+
+    #[test]
+    fn delete_space_takes_the_time_out_and_closes_the_gap() {
+        let (mut project, source) = session(&[(0, 1200, 60), (960, 240, 62), (1920, 240, 64)]);
+        apply(
+            &mut project,
+            &EditorEdit::DeleteSpace {
+                source: source.to_string(),
+                at_tick: 960,
+                length_ticks: 480,
+            },
+        );
+        // ⚠ The long note ran 240 ticks into the space: it is that much shorter.
+        assert_eq!(spans(&project, source), vec![(0, 960, 60), (1440, 240, 64)]);
+        assert_eq!(length_of(&project, source), BAR - 480);
+    }
+
+    #[test]
+    fn trim_keeps_only_the_time_selection() {
+        let (mut project, source) = session(&[(0, 480, 60), (960, 960, 62), (3000, 240, 64)]);
+        apply(
+            &mut project,
+            &EditorEdit::TrimNotes {
+                source: source.to_string(),
+                from_tick: 480,
+                to_tick: 1440,
+            },
+        );
+        assert_eq!(spans(&project, source), vec![(960, 480, 62)]);
+        assert_eq!(
+            length_of(&project, source),
+            BAR,
+            "trim keeps the pattern's length"
+        );
+    }
+
+    #[test]
+    fn the_new_numbers_are_written_clamped_and_drawn() {
+        let (mut project, source) = session(&[(0, 240, 60)]);
+        let id = notes_of(&project, source)[0].id.to_string();
+        for (field, value) in [
+            (NoteValueField::ReleaseVelocity, 20),
+            (NoteValueField::ModX, 300),
+            (NoteValueField::ModY, 30),
+            (NoteValueField::Slide, 1),
+            (NoteValueField::Portamento, 5),
+            (NoteValueField::Group, 4),
+        ] {
+            apply(
+                &mut project,
+                &EditorEdit::SetNoteValues {
+                    source: source.to_string(),
+                    field,
+                    values: vec![NoteValue {
+                        note: id.clone(),
+                        value,
+                    }],
+                },
+            );
+        }
+        let drawn = EditorNote::from(&notes_of(&project, source)[0]);
+        assert_eq!(drawn.release_velocity, Some(20));
+        assert_eq!(drawn.mod_x, Some(127), "past the top asked for the top");
+        assert_eq!(drawn.mod_y, Some(30));
+        assert_eq!(drawn.slide, Some(true));
+        assert_eq!(drawn.portamento, Some(true));
+        assert_eq!(drawn.group, Some(4));
+
+        // ⚠ A plain note says none of it.
+        let plain = EditorNote::from(&ops::note(AuthorId::nil(), 0, 240, 60, 100));
+        assert_eq!(
+            (
+                plain.release_velocity,
+                plain.slide,
+                plain.mod_x,
+                plain.group
+            ),
+            (None, None, None, None)
+        );
+    }
+
+    #[test]
+    fn a_copied_group_is_a_new_group_and_a_paste_keeps_the_expression() {
+        let (mut project, source) = session(&[(0, 240, 60), (240, 240, 62)]);
+        let ids: Vec<String> = notes_of(&project, source)
+            .iter()
+            .map(|note| note.id.to_string())
+            .collect();
+        apply(
+            &mut project,
+            &EditorEdit::SetNoteValues {
+                source: source.to_string(),
+                field: NoteValueField::Group,
+                values: ids
+                    .iter()
+                    .map(|note| NoteValue {
+                        note: note.clone(),
+                        value: 1,
+                    })
+                    .collect(),
+            },
+        );
+        apply(
+            &mut project,
+            &EditorEdit::DuplicateNotes {
+                source: source.to_string(),
+                notes: ids.clone(),
+                offset_ticks: 960,
+                pitches: None,
+            },
+        );
+        let groups: Vec<u32> = notes_of(&project, source)
+            .iter()
+            .map(|note| note.group)
+            .collect();
+        assert_eq!(groups, vec![1, 1, 2, 2], "the copies are one new group");
+
+        apply(
+            &mut project,
+            &EditorEdit::PlaceNotes {
+                source: source.to_string(),
+                notes: vec![PlacedNote {
+                    start_tick: 3000,
+                    length_ticks: 240,
+                    pitch: 67,
+                    velocity: 100,
+                    chance: 100,
+                    velocity_deviation: 0,
+                    pan: 0,
+                    fine: 0,
+                    colour: 0,
+                    release_velocity: Some(10),
+                    slide: Some(true),
+                    portamento: None,
+                    mod_x: Some(50),
+                    mod_y: None,
+                }],
+            },
+        );
+        let pasted = notes_of(&project, source)
+            .into_iter()
+            .find(|note| note.start_tick == 3000)
+            .expect("the paste landed");
+        assert_eq!(pasted.release_velocity, 10);
+        assert!(pasted.expression.slide);
+        assert_eq!(pasted.expression.mod_x, 50);
+        assert_eq!(pasted.group, 0, "a paste is in no group");
     }
 }

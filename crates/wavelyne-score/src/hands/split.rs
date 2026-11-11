@@ -11,9 +11,12 @@
 //! fingers reach — [`fingering::playable`]) is out ([`OUT`] a breach, so a Raw
 //! voicing still gets the least-bad split and its leftovers are marked
 //! unreachable); moving the split costs ½ a semitone; a Bass note in the right
-//! hand or a Melody note in the left costs 8; the hands crossed at a slice —
-//! the left holding a key above one of the right's — cost 20. Ties go to the
-//! lower split.
+//! hand or a Melody note in the left costs 8; the chords struck with a key in the
+//! right hand, or the counter with one in the left, cost 3 a slice ([`LEAN`],
+//! TASK-437J: the part's lean, never a note's); the hands crossed at a slice —
+//! the left holding a key above one of the right's — cost half of [`OUT`]
+//! (TASK-437K: never if an uncrossed split can play it). Ties go to the lower
+//! split.
 
 use std::collections::BTreeMap;
 
@@ -27,8 +30,21 @@ use super::{slices, PlanNote, Slice};
 pub const MOVE: f64 = 0.5;
 /// A Bass note in the right hand, or a Melody note in the left.
 pub const WRONG_HAND: f64 = 8.0;
+/// ⛔ **The chords struck with a key in the right hand, or the counter with one in the left** —
+/// once a slice ([`parts_cost`]) — TASK-437J (the owner's parts played together on one piano: the
+/// bassline and the chords lean left, the melody and the counter right). A lean, not a rule: below [`WRONG_HAND`], so a Bass or a Melody note
+/// is placed first; six semitones of moving the split, so a chord either hand can hold goes left
+/// rather than to an idle right, and a counter note between the hands goes right.
+pub const LEAN: f64 = 3.0;
 /// The hands crossed at a slice.
-pub const CROSSING: f64 = 20.0;
+///
+/// ⛔⛔ **More than every choice but an unplayable one** — TASK-437K (the owner, 2026-11-04:
+/// *"it should never cross the hands if at all possible"*). ▶ It was 20: forty semitones of
+/// moving the split, or three melody notes in the left hand, and the planner crossed rather than
+/// pay either. Half of [`OUT`] now: above any split move (88 semitones is 44) and any slice's
+/// wrong hands, below a hand given keys it cannot hold — so the hands cross only when no
+/// uncrossed split can play the slice.
+pub const CROSSING: f64 = OUT / 2.0;
 /// A hand given keys it cannot hold, per key too many or semitone too wide.
 pub const OUT: f64 = 1000.0;
 
@@ -244,18 +260,28 @@ fn local_cost(notes: &[PlanNote], slice: &Slice, held_left: u64, p: usize) -> f6
 }
 
 /// FR-015's part costs for the keys struck at `slice`, split at `at`.
+///
+/// ⛔ TASK-437J's lean is the PART's, paid once a slice — the chords struck with any key in the
+/// right hand, the counter with any key in the left — never a note's. ▶ Per note, a ii–V–I's
+/// chord lost its lowest key to the left hand for one note's saving: the left hand stretched an
+/// octave (bass and chord root, 5 and 1) where it had played the bass alone, and the pose could
+/// not land it (`motion.test.ts`). Once a slice, a chord the left hand can hold whole goes there,
+/// and one it cannot stays whole in the right.
 fn parts_cost(notes: &[PlanNote], slice: &Slice, at: u8) -> f64 {
-    slice
+    let (mut cost, mut chords_right, mut counter_left) = (0.0, false, false);
+    for &n in slice
         .onsets
         .iter()
         .chain(slice.doubles.iter().map(|(d, _)| d))
-        .map(|&n| {
-            let left = notes[n].pitch < at;
-            match notes[n].part {
-                PartKind::Bass if !left => WRONG_HAND,
-                PartKind::Melody if left => WRONG_HAND,
-                _ => 0.0,
-            }
-        })
-        .sum()
+    {
+        let left = notes[n].pitch < at;
+        match notes[n].part {
+            PartKind::Bass if !left => cost += WRONG_HAND,
+            PartKind::Melody if left => cost += WRONG_HAND,
+            PartKind::Chords if !left => chords_right = true,
+            PartKind::Counter if left => counter_left = true,
+            _ => {}
+        }
+    }
+    cost + LEAN * f64::from(u8::from(chords_right) + u8::from(counter_left))
 }

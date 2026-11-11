@@ -16,7 +16,7 @@ scope:
 
 | Surface | Why it matters |
 |---|---|
-| **`.wavelyne` project files** | Arrive by download, by message, from a collaborator. ⚠ **Built and in scope from `v0.2.0`.** The reader never allocates from a length that came out of the file — it parses into slices of the bytes it was given — and every span is checked with `checked_add` against the real file length before anything reads it. ⛔ **And every value is checked once it is parsed, not only every length.** From 2026-09-25 an opened file — and a peer's snapshot, which is the same container — goes through the checks a local edit does: damage that cannot be repaired is refused by name, an out-of-range number is clamped rather than handed to the audio thread, a list out of order is sorted, and you are shown every change that was made. ⚠ Before that, a file carrying an automation value of 1000 played it at +60 dB, and a gain of 1000 dB became infinity on the audio thread |
+| **`.wavelyne` project files** | Arrive by download, by message, from a collaborator. ⚠ **Built and in scope from `v0.2.0`.** The reader never allocates from a length that came out of the file — it parses into slices of the bytes it was given — and every span is checked with `checked_add` against the real file length before anything reads it. ⛔ **And every value is checked once it is parsed, not only every length.** From 2026-09-25 an opened file — and a peer's snapshot, which is the same container — goes through the checks a local edit does: damage that cannot be repaired is refused by name, an out-of-range number is clamped rather than handed to the audio thread, a list out of order is sorted, and you are shown every change that was made. ⚠ Before that, a file carrying an automation value of 1000 played it at +60 dB, and a gain of 1000 dB became infinity on the audio thread. ⛔ **A file's other arrangements and its clip launcher's scenes are held to the same checks** (TASK-437S): at most 128 arrangements, one at most on the timeline, each holding at most 400,000 clips and 16,384 markers, and every clip parked in one checked as a clip on the timeline is — its gain, envelope, pitch moves, DC offset and the sound it plays — before a switch can bring it out; at most 256 scenes, one slot per track each, and a scene's follow action waiting 1 to 64 bars (an opened file's held inside them, and said). A clip a scene names is only ever looked up, never trusted to exist |
 | **The crash-recovery journal** | A sidecar on disk beside your projects, so it is untrusted for the same reasons. ⚠ A journal that ends mid-record is *expected* rather than corrupt: that is what a crash looks like |
 | **Files DROPPED on the window** | ⚠ **In scope from `v0.4.0`.** The operating system hands Wavelyne the paths; the page is told only the file NAMES and what kind they are, and asks for the import by a track and a tick. ⛔ **No path ever crosses from the webview** — the rule `no_command_opens_a_path_from_the_page.rs` enforces, met by giving the drop command no path parameter at all. A dropped file is then read by the same bounded readers below |
 | **Audio files you import** | ⚠ **In scope from `v0.2.0`.** A `.wav` dragged in or picked from a folder was written by somebody else's software, and every length in its header is their number. ⛔ The reader never allocates from one: it walks the file in a fixed buffer, refuses a chunk that claims more bytes than the file holds, and errors rather than panicking on every shape a corrupt file can take. A `data` chunk that runs past the end is **clamped** rather than refused, because that is what an interrupted recording looks like and the audio that is there is still worth having |
@@ -30,8 +30,10 @@ scope:
 | **The command line** | ⚠ **In scope from `v0.2.0`.** Double-clicking a `.wavelyne` hands Wavelyne a path, and so does anything else that can launch a process. ⛔ It is accepted the same way a picker's result is — the operating system launching Wavelyne with a path *is* somebody choosing that file — and the path is then recorded, so the rule below about paths from the interface still holds. Anything that is not an existing file with the right extension is ignored rather than guessed at |
 
 Also in scope: the shared File Explorer's path handling, the plugin sandbox
-boundary, the auto-updater's signature verification, and anything that causes
-Wavelyne to make a network request the user did not initiate.
+boundary, the auto-updater's signature verification, anything that causes
+Wavelyne to make a network request the user did not initiate, and anything
+that lets a device reach MixSir's port without the pairing's key, or at all
+while nobody is sending to a phone.
 
 ⛔ **The plugin sandbox, said exactly.** From Phase 6 every hosted plugin runs in
 a `wavelyne-hostproc` process of its own, with a working directory of its own and
@@ -49,10 +51,11 @@ sandbox that is not there. An escape from a *real* one is what we would have to
 build first for the phrase to mean anything more, and this section will say so
 when it does.
 
-⚠ **The installer carries two more executables, and you should know their
+⚠ **The installer carries three more executables, and you should know their
 names.** From Phase 7 `wavelyne-hostproc.exe` is packaged beside the application as
-a Tauri sidecar, and from Phase 9 `wavelyne-room.exe` is too — so an installed copy
-contains **three** Wavelyne binaries rather than one. ⛔ Before Phase 7 it was in no installer at all — which meant no
+a Tauri sidecar, from Phase 9 `wavelyne-room.exe` is too, and with MixSir
+(TASK-437) `wavelyne-mixsir.exe` — so an installed copy contains **four**
+Wavelyne binaries rather than one. ⛔ Before Phase 7 it was in no installer at all — which meant no
 plugin could load in a released build, and is why the packaging is now asserted
 by a test rather than assumed. If your endpoint protection flags a child process
 spawning from Wavelyne's install directory, that child is this binary, and it is the
@@ -82,6 +85,116 @@ a port** — nothing else on your machine can connect to it, because there is
 nothing to connect to — and it exits the moment Wavelyne does, because the pipe
 closing is its signal to go.
 
+⛔⛔ **The third sidecar, `wavelyne-mixsir` — MixSir, the mix on your phone
+(TASK-437).** It is the one Wavelyne process that listens on
+your network, and these are the limits it keeps:
+
+- ⛔ **It runs only while you are sending to your phone.** *Send to my phone*
+  starts it; *Stop*, pairing again, closing the main window or quitting ends
+  it. No pairing, no process, no open port. Windows Firewall asks about it the
+  first time it listens; that question is about this process and port **7434**.
+- ⚠ **Whoever can reach this computer on port 7434.** It serves plain HTTP on
+  every IPv4 address this computer has, and does not look at where a request
+  comes from: in practice your Wi-Fi or your cable network, and also a VPN or
+  any other network the computer is on, as far as your firewall lets it.
+  Nothing is relayed, uploaded or sent beyond the device that asked, and a
+  phone that leaves the network can no longer reach it.
+- ⚠ **It is not encrypted.** There is no TLS: the key and every byte of audio
+  cross the network in the clear, so anyone who can watch its traffic can hear
+  the song and copy the key. Send to your phone on a network you trust.
+- ⛔ **The QR carries a one-session token**: 32 random bytes from the operating
+  system, handed to the sidecar on its `stdin` (never on its command line) and
+  carried in the address the QR encodes. Everything but the page and its 19
+  built-in files (its stylesheet and pictures) — the list of parts, every file
+  and the stream — is refused without it, with one answer that does not say
+  whether the token was missing or wrong, compared in constant time. ⚠ Anyone
+  who scans or copies the code can hear the song until the pairing ends, so
+  treat it like the room code.
+- ⛔ **Five requests with a wrong token or none end the pairing**, counted
+  together for every device: the sidecar exits, the code is dead, and the panel
+  says *Stopped*. A request for a route that does not exist is refused the same
+  way and costs nothing. ⚠ So any device on the network can also end a pairing
+  with five requests; pairing again makes a new token and kills the old one.
+- ⛔ **It only answers fetches.** Every request but `GET` is refused, and there
+  is no route that writes anything: the phone uploads nothing, and what it keeps
+  it keeps by saving a part to itself.
+- ⛔ **Nothing is persisted.** The token and the audio live in memory for the
+  pairing alone — never written to disk, never logged — and the phone's browser
+  is told not to cache any of it. ⚠ The address, token included, is shown in the
+  panel and goes to the clipboard if you press *Copy the address*, and a phone's
+  browser may keep it in its history; it is dead once the pairing ends.
+- ⛔ **No path crosses the pipe.** Wavelyne renders the song and hands the
+  sidecar samples and part names on its `stdin`; it reads no file, and a
+  request names a part by number, never by a name that could reach a disk.
+- ⛔ **What the phone is given, and nothing else**: the mix and one part for
+  each track that has clips, rendered at the press (16-bit WAV, 192 kbps MP3,
+  and the mix as Opus for *Listen at the desk*), the project's name on the mix
+  and each track's name on its part. No project file, no MIDI, no path and no
+  plugin's state ever reach it. Each part is at most ten minutes, at most 128
+  of them, and a name at most 1,024 bytes — held by the app and checked again by
+  the sidecar before it reads the samples (`wavelyne-mixsir.rs`).
+- ⚠ **One request at a time.** The sidecar reads a request line of at most 8 KiB,
+  gives a reader 5 s and a write 30 s, and answers one connection before the
+  next; a slow or stuck phone cannot hold it open for ever.
+
+⛔⛔ **Wavelyne Retro Record — the last minutes of your input, kept in memory
+(TASK-481–483).** While it is on, it keeps your audio input and your MIDI
+keyboard, so a take you played before pressing record can still be saved. It
+is the one Wavelyne feature that listens all the time, so these are its
+limits:
+
+- ⛔ **Nothing listens until you say so.** Retro Record asks once, before it
+  ever keeps anything, and starts only when you press *Capture* — never by
+  itself, never at launch.
+- ⛔ **Memory only, until you save.** What it holds is in this computer's RAM
+  and nowhere else: no sound is written until you press *Save*, and nothing is
+  ever sent anywhere — Retro Record has no network code at all. A save as a
+  clip on a track writes its audio at once as a WAV into Wavelyne's *Takes*
+  folder, as any recorded take is; a save as a WAV file writes it (with a
+  broadcast-wave timestamp, and a `.mid` beside it when notes were played) into
+  a *Retro Record* folder beside it. The only other file is its settings,
+  `retro.json` — your yes, the length, the format, the input, the foot-switch
+  and the two switches, never sound. The memory it holds is shown as a figure,
+  and the cost of a length is shown before you choose it. Turning *Capture* off
+  keeps what is held until you wipe it.
+- ⛔ **A save writes new files only, all of them or none.** Each name is
+  claimed new (`O_EXCL`) before anything is written, so two saves in the same
+  second never share one, a folder or a link already at a name counts as taken,
+  and the file is written beside it under a temporary name made new the same way
+  and renamed onto its claim: a link planted there is never written through. A
+  save that fails half way removes what it wrote — a wave is never left without
+  the `.mid` it was saved with — and a save with nothing in it is refused, never
+  counted as saved. ⚠ Found by the M7–M10 closeout review (2026-11-08): a name
+  was chosen by asking whether it existed, and the temporary was opened whatever
+  it was.
+- ⛔ **The panic wipe** (*Wipe everything*) zeroes the buffer of every sample
+  held, and with it the hand-over rings between the audio thread and that
+  buffer (the last seconds of input and the last MIDI messages) and the
+  worker's own scratch; it lets the MIDI go and gives the memory back, at once.
+  Taking back your yes, or changing the length, the format or the input, does
+  the same, and the panel says so before you change one. Quitting Wavelyne
+  gives it all back to the operating system; nothing of it outlives the
+  process. ⚠ Until the M7–M10 closeout review (2026-11-08) the rings were let
+  go by their cursors alone, so up to 2.7 seconds of a stereo input and the last
+  4,096 MIDI messages stayed in memory after a wipe.
+- ⛔ **An indicator that cannot be hidden.** While it captures or holds, a light
+  with a word, the time held and the memory it takes is drawn above everything
+  in every Wavelyne window — no setting turns it off.
+- ⛔ **A bounce never feeds it.** It is fed by the live audio callback alone;
+  an export renders offline and cannot reach it
+  (`retro_record_is_never_printed.rs`, `a_bounce_never_feeds_retro_record.rs`).
+- ⚠ **The global hotkey and the tray icon are off by default.** Turned on in
+  *Settings ▸ Recording*, the hotkey registers one key combination with your
+  operating system so a save can be pressed from any program; nothing else is
+  hooked, and no key you type is read. With the switch off, no key is
+  registered with the system: the plugin that registers it is not even loaded
+  until the switch is first turned on, and once loaded it stays until Wavelyne
+  restarts, holding no key. The tray icon only saves or brings the window back.
+- ⚠ **The MIDI foot-switch is off until you choose one.** Once chosen (the
+  sustain pedal, or a controller it learned), it saves whenever Wavelyne has
+  your keyboard's port open — with Wavelyne in the background too — and two
+  presses within 300 ms are one save.
+
 ⚠ **The webview is a boundary too, and it is treated as one.** Wavelyne's interface
 runs in a WebView with a strict CSP and no remote content, but a command it can
 call is a command that must not be persuaded to do something the person at the
@@ -107,7 +220,10 @@ checked before anything touches the disk.** A project file, a peer and the page
 can all carry a path. Every reader of one checks first that it is an absolute
 path on a local drive, **before** any `canonicalize`, `metadata`, `exists` or
 open: the waveform cache, playback, the editors, clip conversion, the preview's
-roots, and the code that sends and receives takes in a room. ▶ On Windows each
+roots, the code that sends and receives takes in a room, and Wavelyne Grain
+Layers asking whether a layer's file is still there (⚠ from the M7–M10 closeout
+review, 2026-11-08: a project with a layer at `\\server\share\x.wav` made that
+request as its face opened). ▶ On Windows each
 of those calls, given `\\server\share\x.wav`, is a network request that the
 operating system authenticates on its own — handing the server your login's
 NetNTLMv2 exchange — so a check made afterwards is made too late. UNC paths,
@@ -128,7 +244,15 @@ link.
 The temporary file carries a random name and is created with `O_EXCL`, so a
 symbolic link planted where it would go is refused rather than followed — which
 matters when projects live on a shared drive, a synced folder, or any directory
-somebody else can write to.
+somebody else can write to. ⚠ **Wavelyne Storm's *Render the three layers***
+(from `v0.16.0`) writes its three WAVs into the folder Settings ▸ Export names
+(or one you pick), named for the track and the layer by the companion export's
+rule, the same way: each through a temporary made new beside it and renamed into
+place, so a link planted at one of those names is replaced, never followed, and
+a failed write leaves nothing behind. ⚠ Found by the M7–M10 closeout review
+(2026-11-08): the layers were written by opening the name, so a link there had
+a layer written into the file it named. ⚠ A file of yours that already has one
+of those names is replaced.
 
 ⚠ **The instrument browser's PACK export takes no path** (from `v0.9.0`,
 TASK-382). Its one-shots go into a folder you pick in the native dialog, and
@@ -335,11 +459,40 @@ one).
   so a match can never say how either person came by the bytes; where it matches
   there is nothing to send; and matching most of a pack does not licence the
   rest.
+- ⛔ **Find Similar's index holds what a sound is, never the sound** (from
+  `v0.16.0`, TASK-484/485). The explorer's *Find Similar* reads every `.wav`,
+  `.wave`, `.mid` and `.midi` under the folders you added to the explorer (and
+  the bundled drum packs) — nothing outside them, never a network path, and no
+  link or junction followed — on background threads of its own. For each file it
+  keeps the path, its modified time and size; BLAKE3 hashes of its bytes and of
+  its decoded audio (a loop: of its notes); its length, channels, rate and bit
+  depth; a loudness envelope, an average spectrum, a coarse spectrogram (102
+  semitone bands every 23 ms, its first 1.5 s, levels only) and hashed pairs and
+  triplets of spectral peaks; a loop's rhythm grid, its first tempo and the lowest
+  key of each onset, in order. ⚠ **No audio is stored**, so no sound in the index can
+  be played back; a loop's lowest keys over its rhythm are an outline of its lowest
+  line, so the index deserves the care of the folders it reads. It is one local
+  file, `find-similar.index` in Wavelyne's data folder, sent nowhere; deleting
+  it costs one re-scan. ⛔ It is read back as untrusted input: versioned, every
+  length bounded and checked against the bytes left before anything is
+  allocated, and refused whole on any mismatch — and so is a loop whose onsets
+  run past the steps its print holds (⚠ found by the M7–M10 closeout review,
+  2026-11-08: one such print, damaged or planted, stopped Find Similar for the
+  session, and again at every launch). A search's reference and an A/B audition's pair are only ever files under
+  folders you picked (`Roots::knows`), and both commands are on the path gate's
+  list (`src-tauri/tests/no_command_opens_a_path_from_the_page.rs`). ⚠ The path
+  it keeps is each file's full path, so the index is a list of your library's
+  file names; a scan you stop keeps what it had read. **Kick and Bass Match**,
+  beside it, keeps nothing: it reads the WAV files of the folder the explorer is
+  showing, each let in through the same record (the path gate's list, below),
+  and its ranking lives only on screen.
 - ⛔⛔ **Wavelyne makes exactly one kind of network request, you have to ask for it,
   and it is shown to you** — new in Phase 9, and it is the one commitment on this
   list that collaboration could have quietly broken. Opening a room contacts a
   **STUN server**, which is how a computer behind a router learns its own public
-  address; nothing else on this list is contacted, ever. ⚠ **Which servers will
+  address; nothing else on this list is contacted, ever. MixSir makes no
+  request at all: it only answers the phone's, on your own network, while you
+  are sending. ⚠ **Which servers will
   be tried is on the room panel before you press anything**, which ones actually
   *answered* is in Settings ▸ Collaboration afterwards — read off the candidates
   that came back rather than echoed from your settings — the list is yours to
@@ -385,6 +538,28 @@ one).
   (`device_sample_load`, TASK-380D) is the one M3 added — read only from the
   folders the browser's preview already keeps. ⚠ *Add samples…* on a sampler's
   face takes no path at all: the files are picked in the system's own dialog.
+  Wavelyne Grain Layers' *put the explorer's previewed file on this layer*
+  (`grain_layers_take`, TASK-466, from `v0.16.0`) is held to the same record, and
+  its *choose a file* takes no path either; so are Kick and Bass Match's kick and
+  basses (`kick_bass_match`, `kick_bass_audition`, TASK-444), explorer rows let in
+  only through the same record before either is decoded.
+- **Wavelyne Grain Layers keeps a layer's audio inside the project when you ask
+  it to** (TASK-466, from `v0.16.0`). ⚠ What changes on disk: a layer you mark
+  *inside the project* is written, at every save, into the `.wavelyne` file
+  itself as one `Audio` chunk — the decoded audio of the file you put on it (two
+  lanes of 32-bit floats) and that file's content hash — so the file grows by
+  about 8 bytes a frame of every marked layer, and a project you send somebody
+  carries those sounds. Nothing is embedded unless you mark it, and unmarking
+  takes it out at the next save. ⚠ What is read: opening a project reads such a
+  chunk from the project file you opened and from nowhere else — no other path
+  on your disk is named by it. ⛔ The chunk is untrusted like the rest of the
+  file: it is refused unless it begins with Grain Layers' own mark and version,
+  claims a rate of at most 768 kHz, and holds exactly the bytes its frame count
+  says — nothing is allocated from that count before it is checked against the
+  bytes really there. ⚠ *Find this file again* walks only the folders you gave
+  the explorer, within relink's bounds (200,000 entries, twelve deep, 64 files
+  hashed), and points the layer at a file only when its bytes hash the same as
+  the one that moved.
 - **Freally's shared crates come in at one tag, never a branch.** The audio
   engine's instruments and their library, the extractor and the note engine
   (`synth`, `freally-library`, `freally-extract`, `engine`) are Freally MIDI

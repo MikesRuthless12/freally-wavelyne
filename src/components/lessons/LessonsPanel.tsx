@@ -34,6 +34,7 @@ import { useTranslation } from 'react-i18next';
 import { useLessons } from '../../score/state/lessons';
 import { startListen } from '../../score/state/listen';
 import { DismissButton } from '../arrangement/StatusBar';
+import { Tabs } from '../kit/Tabs';
 import { Classics } from './Classics';
 import { CourseMap } from './CourseMap';
 import { DrumLesson } from './DrumLesson';
@@ -51,7 +52,9 @@ export type Page = (typeof PAGES)[number];
 export function LessonsPanel() {
   const { t, i18n } = useTranslation();
   const open = useLessons((s) => s.open);
-  const dayOpen = useLessons((s) => s.day !== null);
+  /** ⛔ TASK-437H: WHICH Day is open, if one is — another one opened from the track shows it too. */
+  const dayNumber = useLessons((s) => s.day?.day ?? null);
+  const dayOpen = dayNumber !== null;
   const problem = useLessons((s) => s.problem);
   const [page, setPage] = useState<Page>(() => (dayOpen ? 'today' : 'courses'));
   useLessonClock();
@@ -66,7 +69,7 @@ export function LessonsPanel() {
   // goes back to the courses.
   useEffect(() => {
     setPage(dayOpen ? 'today' : 'courses');
-  }, [dayOpen, open]);
+  }, [dayOpen, dayNumber, open]);
 
   const labels: Record<Page, string> = {
     courses: t('lessonsPanel.tabs.courses'),
@@ -90,26 +93,22 @@ export function LessonsPanel() {
           />
         </div>
       )}
-      <div className="wavelyne-lessons-tabs" role="tablist" aria-label={t('panels.lessons')}>
-        {PAGES.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`lessons-tab-${id}`}
-            aria-selected={page === id}
-            aria-controls="lessons-page"
-            className="wavelyne-lessons-tab"
-            data-testid={`lessons-tab-${id}`}
+      {/* ⛔ TASK-437H: the kit's tab rail (`pages/lessons.md`). */}
+      <div className="wavelyne-lessons-head">
+        <Tabs
+          label={t('panels.lessons')}
+          value={page}
+          onChange={setPage}
+          testId="lessons-tab"
+          tabs={PAGES.map((id) => ({
+            value: id,
+            label: labels[id],
+            panelId: 'lessons-page',
+            id: `lessons-tab-${id}`,
             // ⚠ Today is a Day's: before one is open there is nothing to play.
-            disabled={id === 'today' && !dayOpen}
-            onClick={() => {
-              setPage(id);
-            }}
-          >
-            {labels[id]}
-          </button>
-        ))}
+            disabled: id === 'today' && !dayOpen,
+          }))}
+        />
       </div>
       <div
         id="lessons-page"

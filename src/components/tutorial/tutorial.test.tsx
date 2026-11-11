@@ -121,6 +121,27 @@ describe('⛔⛔ Help ▸ Tutorial opens the walkthrough', () => {
 });
 
 describe('⛔ Back, Next, Esc and ✕', () => {
+  it('⛔⛔ Next is the card’s ONE rendered key; Back and ✕ are the kit’s icons (TASK-437I)', () => {
+    // ⚠ THE LAYOUT PASS (the owner's pick, direction C): one main key per panel.
+    render(<MenuBar />);
+    openFromHelp();
+    const card = screen.getByTestId('tutorial');
+    const keys = card.querySelectorAll('.wavelyne-hard-button');
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).toBe(screen.getByTestId('tutorial-next'));
+    expect(keys[0]).toHaveAttribute('data-primary', 'true');
+    for (const [id, name, glyph] of [
+      ['tutorial-back', i18n.t('tutorial.back'), 'stepLess'],
+      ['tutorial-close', i18n.t('tutorial.close'), 'cancel'],
+    ] as const) {
+      const icon = screen.getByTestId(id);
+      expect(icon, id).toHaveClass('wavelyne-kit-cap');
+      expect(icon, id).toHaveAccessibleName(name);
+      expect(icon, id).toHaveAttribute('data-tip', name);
+      expect(icon.querySelector(`[data-glyph="${glyph}"]`), id).not.toBeNull();
+    }
+  });
+
   it('goes forward and back one step at a time', () => {
     render(<MenuBar />);
     openFromHelp();

@@ -116,11 +116,18 @@ impl NoteEvent {
     /// A note ending.
     #[must_use]
     pub fn off(at_subtick: u64, note: u8) -> Self {
+        Self::off_with(at_subtick, note, 0)
+    }
+
+    /// ⛔ **A note ending at its own release velocity** — TASK-437T: see
+    /// [`Message::NoteOff`]. ⚠ 0 is the release nobody gave.
+    #[must_use]
+    pub fn off_with(at_subtick: u64, note: u8, velocity: u8) -> Self {
         Self {
             at_subtick,
             message: Message::NoteOff {
                 note: note.min(MAX_PITCH),
-                velocity: 0,
+                velocity: velocity.min(MAX_PITCH),
             },
         }
     }
@@ -388,7 +395,9 @@ impl NoteRing {
             }
             Message::Control { .. }
             | Message::PitchBend { .. }
-            | Message::ChannelPressure { .. } => return,
+            | Message::ChannelPressure { .. }
+            | Message::NoteTimbre { .. }
+            | Message::NotePressure { .. } => return,
         };
         let pitch = usize::from(note.min(MAX_PITCH));
         let (word, bit) = (pitch / 32, 1_u32 << (pitch % 32));

@@ -229,7 +229,7 @@ export function LineEditor({ initial, onCommit, label, draft, onDraft }: LineEdi
           spellCheck={false}
           autoComplete="off"
           aria-label={label}
-          title={t('lyrics.typingHint')}
+          data-tip={t('lyrics.typingHint')}
           data-testid="lyric-line-text"
           data-spelling={spelling}
           onChange={(event) => {
@@ -256,7 +256,7 @@ export function LineEditor({ initial, onCommit, label, draft, onDraft }: LineEdi
         <span
           className="wavelyne-lyric-changed"
           role="status"
-          title={t('lyrics.changedUnder', { text: changed })}
+          data-tip={t('lyrics.changedUnder', { text: changed })}
           data-testid="lyric-changed"
         >
           <span className="wavelyne-lyric-changed-text">
@@ -291,7 +291,7 @@ export function LineEditor({ initial, onCommit, label, draft, onDraft }: LineEdi
               className="wavelyne-lyric-offer"
               data-keep="true"
               aria-label={t('score:lyrics.keep', { word: offers.word })}
-              title={t('score:lyrics.keep', { word: offers.word })}
+              data-tip={t('score:lyrics.keep', { word: offers.word })}
               // ⚠ Never takes the focus from the field it is typing into.
               onMouseDown={(event) => {
                 event.preventDefault();

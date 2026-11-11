@@ -23,7 +23,7 @@ import type { ShadowTakes as Shadows } from '../../../bindings/ShadowTakes';
 import { callBackend } from '../../../lib/backend';
 import { edit as arrangementEdit, useArrangement } from '../../../state/arrangement';
 import { useMixer } from '../../../state/mixer';
-import { HardButton } from '../../hardware/HardButton';
+import { IconButton } from '../../kit/IconButton';
 import { megabytes } from './megabytes';
 
 export function ShadowTakes() {
@@ -91,8 +91,12 @@ export function ShadowTakes() {
               {/* ⛔ **Any shadow can be brought back into the comp.** It is the
                   same swipe the take lanes make — one operation, one press of
                   undo — over exactly the take's own span. */}
-              <HardButton
-                data-testid={`shadow-choose-${take.clip}`}
+              {/* ⛔ TASK-437G: the row's acts are small icons. */}
+              <IconButton
+                size="sm"
+                glyph="useTake"
+                label={t('editor.chooseTake')}
+                testId={`shadow-choose-${take.clip}`}
                 onClick={() => {
                   void arrangementEdit({
                     do: 'compSwipe',
@@ -102,9 +106,7 @@ export function ShadowTakes() {
                     lane: take.lane,
                   });
                 }}
-              >
-                {t('editor.chooseTake')}
-              </HardButton>
+              />
 
               {/* ⛔ **The ONLY way a take is ever lost, and it confirms.** */}
               {confirming === take.clip ? (
@@ -112,33 +114,36 @@ export function ShadowTakes() {
                   <span className="wavelyne-shadows-warn" role="status">
                     {t('editor.deleteTakeConfirm')}
                   </span>
-                  <HardButton
-                    data-testid={`shadow-delete-yes-${take.clip}`}
+                  <IconButton
+                    size="sm"
+                    glyph="confirm"
+                    label={t('editor.deleteTakeYes')}
+                    testId={`shadow-delete-yes-${take.clip}`}
                     onClick={() => {
                       setConfirming(null);
                       void arrangementEdit({ do: 'deleteTake', clip: take.clip });
                     }}
-                  >
-                    {t('editor.deleteTakeYes')}
-                  </HardButton>
-                  <HardButton
-                    data-testid={`shadow-delete-no-${take.clip}`}
+                  />
+                  <IconButton
+                    size="sm"
+                    glyph="cancel"
+                    label={t('project.dismiss')}
+                    testId={`shadow-delete-no-${take.clip}`}
                     onClick={() => {
                       setConfirming(null);
                     }}
-                  >
-                    {t('project.dismiss')}
-                  </HardButton>
+                  />
                 </>
               ) : (
-                <HardButton
-                  data-testid={`shadow-delete-${take.clip}`}
+                <IconButton
+                  size="sm"
+                  glyph="trash"
+                  label={t('editor.deleteTake')}
+                  testId={`shadow-delete-${take.clip}`}
                   onClick={() => {
                     setConfirming(take.clip);
                   }}
-                >
-                  {t('editor.deleteTake')}
-                </HardButton>
+                />
               )}
             </li>
           ))}

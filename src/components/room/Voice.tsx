@@ -37,7 +37,8 @@ import {
 
 import type { Consent } from '../../bindings/Consent';
 import { Toggle } from '../controls/Toggle';
-import { HardButton } from '../hardware/HardButton';
+import { IconToggle } from '../kit/IconButton';
+import { Group } from '../kit/Panel';
 
 /** ⛔ The floor the meter draws from. Quieter than this is "nothing". */
 const FLOOR_DB = -60;
@@ -148,50 +149,57 @@ export function Voice({ peers }: { readonly peers: number }) {
         </p>
       ) : null}
 
+      {/*
+        ⛔⛔ **ON OR OFF, SO ICON TOGGLES** — TASK-437I (the owner, 2026-11-04: *"not
+        just a bunch of buttons"*). ⚠ Each is named for what it turns on and wears
+        `aria-pressed` and the LED pip, so its state is said and drawn — the
+        microphone above all, the one control in this product whose state a
+        producer must never misread.
+      */}
       <div className="wavelyne-voice-row">
-        <HardButton
-          data-testid="room-mic"
-          data-on={String(on.voice)}
-          aria-pressed={on.voice}
-          onClick={() => {
-            toggle('voice', on.voice);
-          }}
-        >
-          {on.voice ? t('room.micOff') : t('room.micOn')}
-        </HardButton>
+        <Group label={t('room.layout.media')}>
+          <IconToggle
+            glyph="mic"
+            label={t('room.micOn')}
+            on={on.voice}
+            testId="room-mic"
+            onChange={() => {
+              toggle('voice', on.voice);
+            }}
+          />
 
-        <HardButton
-          data-testid="room-camera"
-          data-on={String(on.camera)}
-          aria-pressed={on.camera}
-          onClick={() => {
-            toggle('camera', on.camera);
-          }}
-        >
-          {on.camera ? t('room.cameraOff') : t('room.cameraOn')}
-        </HardButton>
+          <IconToggle
+            glyph="camera"
+            label={t('room.cameraOn')}
+            on={on.camera}
+            testId="room-camera"
+            onChange={() => {
+              toggle('camera', on.camera);
+            }}
+          />
 
-        {/* ⛔⛔ TASK-111 — the shared screen, or the sentence saying why not.
-            ▶ macOS is out by the owner's decision of 2026-09-09: WKWebView has
-            no display-capture variant and the Cocoa route is private SPI in a
-            notarised binary. ⚠ A button that threw would read as a bug on the
-            producer's machine instead of a limit somebody chose. */}
+          {/* ⛔⛔ TASK-111 — the shared screen, or the sentence saying why not.
+              ▶ macOS is out by the owner's decision of 2026-09-09: WKWebView has
+              no display-capture variant and the Cocoa route is private SPI in a
+              notarised binary. ⚠ A button that threw would read as a bug on the
+              producer's machine instead of a limit somebody chose. */}
+          {IS_APPLE ? null : (
+            <IconToggle
+              glyph="screen"
+              label={t('room.screenOn')}
+              on={on.screen}
+              testId="room-screen"
+              onChange={() => {
+                toggle('screen', on.screen);
+              }}
+            />
+          )}
+        </Group>
         {IS_APPLE ? (
           <span className="wavelyne-voice-outofreach" data-testid="room-screen-out">
             {t('room.screenNotOnMac')}
           </span>
-        ) : (
-          <HardButton
-            data-testid="room-screen"
-            data-on={String(on.screen)}
-            aria-pressed={on.screen}
-            onClick={() => {
-              toggle('screen', on.screen);
-            }}
-          >
-            {on.screen ? t('room.screenOff') : t('room.screenOn')}
-          </HardButton>
-        )}
+        ) : null}
       </div>
 
       {/* ⚠ Only while the microphone is open — a meter over a shut one is a

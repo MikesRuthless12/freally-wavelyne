@@ -192,7 +192,7 @@ export function ExportSection() {
 
       {/* ── What to write ──────────────────────────────────────────── */}
       <fieldset className="wavelyne-field-row" data-testid="export-writes">
-        <legend className="wavelyne-field-label">{t('export.writes')}</legend>
+        <legend className="wavelyne-kit-eng">{t('export.writes')}</legend>
         {(['master', 'stems', 'midi'] as const).map((what) => (
           <label key={what} className="wavelyne-field-inline">
             <input

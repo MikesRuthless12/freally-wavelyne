@@ -36,6 +36,8 @@ use wavelyne_host as _;
 use wavelyne_score as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use serde_json as _;
 use sha2 as _;
@@ -297,6 +299,7 @@ fn section(tick: u64, name: &str) -> Marker {
         tick,
         name: name.to_owned(),
         color: SECTION_COLOR,
+        action: wavelyne_project::project::MarkerAction::None,
     }
 }
 
@@ -825,6 +828,7 @@ fn a_slow_song_past_two_hours_is_refused_and_the_project_stays_editable() {
         tick: 960,
         name: "Mine".to_owned(),
         color: SECTION_COLOR,
+        action: wavelyne_project::project::MarkerAction::None,
     });
     if let Err(error) = project.commit(ops::set_markers(markers), 2) {
         panic!("⛔ after the drop, a marker can no longer be placed: {error}");

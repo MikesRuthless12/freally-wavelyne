@@ -26,6 +26,7 @@ import type { FinalCheckOpen } from '../../bindings/FinalCheckOpen';
 import type { MasterRow } from '../../bindings/MasterRow';
 import type { SpecReport } from '../../bindings/SpecReport';
 import type { StaircaseView } from '../../bindings/StaircaseView';
+import { violations } from '../../test/axe';
 
 const { invoke } = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, args?: unknown, options?: unknown) => Promise<unknown>>(),
@@ -248,6 +249,9 @@ beforeEach(async () => {
   invoke.mockImplementation((command: string, args?: unknown) => {
     const answer = backend(command);
     if (command === 'finalcheck_hear_as') return Promise.resolve((args as { view: unknown }).view);
+    // ⚠ The backend keeps the list it is given and answers with it (TASK-417).
+    if (command === 'finalcheck_destinations')
+      return Promise.resolve({ ...opened().state, destinations: (args as { ids: string[] }).ids });
     return Promise.resolve(answer);
   });
 });
@@ -259,35 +263,83 @@ afterEach(() => {
 
 async function openPanel() {
   render(<FinalCheckPanel />);
-  await screen.findByTestId('finalcheck-destinations');
+  await screen.findByTestId('finalcheck-panel-body');
 }
 
-describe('⛔⛔ TASK-417: a master for each destination', () => {
-  it('draws every destination with its numbers, its sources and the day they were read', async () => {
+describe('⛔⛔ TASK-437C: Final check laid out — four tabs, Masters first', () => {
+  it('opens on Masters, the first of four tabs', async () => {
+    useFinalCheck.setState({ tab: 'masters' });
     await openPanel();
-    const spotify = screen.getByTestId('finalcheck-destination-spotify');
-    expect(spotify.getAttribute('aria-checked')).toBe('true');
-    expect(screen.getByTestId('finalcheck-destination-cd').getAttribute('aria-checked')).toBe(
-      'false',
-    );
+    const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
+    expect(tabs).toEqual(['Masters', 'Speakers', 'Loudness Staircase', 'Spec Gate']);
+    expect(screen.getByRole('tab', { name: 'Masters' }).getAttribute('aria-selected')).toBe('true');
+  });
+});
+
+describe('⛔⛔ TASK-417 / TASK-437C: a master for each destination, from a multi-select', () => {
+  beforeEach(() => {
+    useFinalCheck.setState({ tab: 'masters' });
+  });
+
+  it('the destinations are one multi-select, its box saying what is ticked', async () => {
+    await openPanel();
+    const field = screen.getByTestId('finalcheck-destinations-pick');
+    expect(field.getAttribute('aria-haspopup')).toBe('listbox');
+    expect(field.textContent).toContain('Spotify');
+    expect(field.textContent).not.toContain('CD (Red Book)');
+    fireEvent.click(field);
+    const cd = screen.getByRole('option', { name: /CD \(Red Book\)/ });
+    expect(cd.getAttribute('aria-selected')).toBe('false');
+    expect(cd.textContent).toContain('-10');
+  });
+
+  it('⛔ the table holds only the ticked rows, and follows a tick at once', async () => {
+    await openPanel();
+    expect(screen.getByTestId('finalcheck-row-spotify')).toBeTruthy();
+    expect(screen.queryByTestId('finalcheck-row-cd')).toBeNull();
+    fireEvent.click(screen.getByTestId('finalcheck-destinations-pick'));
+    fireEvent.click(screen.getByRole('option', { name: /CD \(Red Book\)/ }));
+    await waitFor(() => {
+      expect(invoke).toHaveBeenCalledWith('finalcheck_destinations', { ids: ['spotify', 'cd'] });
+    });
+    await screen.findByTestId('finalcheck-row-cd');
+    expect(screen.getByTestId('finalcheck-published-cd').textContent).toBe("Wavelyne's default");
     expect(screen.getByTestId('finalcheck-published-spotify').textContent).toBe(
       "The service's own figure",
     );
-    expect(screen.getByTestId('finalcheck-published-cd').textContent).toBe("Wavelyne's default");
-    expect(screen.getByTestId('finalcheck-destinations').textContent).toContain(
+    expect(screen.getByTestId('finalcheck-row-spotify').textContent).toContain(
       'Read on 2026-11-04 from support.spotify.com',
     );
   });
 
-  it('a tick is remembered at once, in the table order', async () => {
+  it('⛔ All ticks every destination, in the table order', async () => {
     await openPanel();
-    fireEvent.click(screen.getByTestId('finalcheck-destination-cd'));
+    fireEvent.click(screen.getByTestId('finalcheck-destinations-pick'));
+    fireEvent.click(screen.getByTestId('finalcheck-destinations-pick-all'));
     await waitFor(() => {
       expect(invoke).toHaveBeenCalledWith('finalcheck_destinations', { ids: ['spotify', 'cd'] });
     });
   });
 
-  it('exports the masters once and shows each measured from its file, a mark and a word', async () => {
+  it('⛔ Export the masters is the one main key: its count follows the ticks, disabled at none', async () => {
+    await openPanel();
+    const key = screen.getByTestId('finalcheck-export-masters');
+    expect(key.textContent).toContain('(1)');
+    expect(key).not.toBeDisabled();
+    act(() => {
+      useFinalCheck.setState((state) =>
+        state.open === null
+          ? {}
+          : { open: { ...state.open, state: { ...state.open.state, destinations: [] } } },
+      );
+    });
+    expect(screen.getByTestId('finalcheck-export-masters')).toBeDisabled();
+    expect(screen.getByTestId('finalcheck-export-why').textContent).toContain('Tick a destination');
+    // ⛔ One rendered key in the window: Mix it for me is a lesser button.
+    expect(document.querySelectorAll('.wavelyne-hard-button')).toHaveLength(1);
+  });
+
+  it('exports the masters once and shows each measured in its row, a mark and a word', async () => {
     await openPanel();
     fireEvent.click(screen.getByTestId('finalcheck-export-masters'));
     await waitFor(() => {
@@ -296,41 +348,57 @@ describe('⛔⛔ TASK-417: a master for each destination', () => {
     expect(invoke.mock.calls.filter(([command]) => command === 'finalcheck_masters')).toHaveLength(
       1,
     );
-    const row = screen.getByTestId('finalcheck-master-spotify');
+    const row = screen.getByTestId('finalcheck-row-spotify');
     expect(row.textContent).toContain('✓ Meets its row');
     expect(row.textContent).toContain('-14.02 LUFS against a target of -14.0');
   });
 });
 
-describe('⛔⛔ TASK-418: hear it as, and the car and phone checks', () => {
-  it('a speaker key asks the monitor for that speaker; Flat (A) is the A/B', async () => {
+describe('⛔⛔ TASK-418 / TASK-437C: hear it as, a dropdown; and the car and phone checks', () => {
+  it('⛔ Hear it as is a dropdown, Flat first; a speaker chosen asks the monitor for it', async () => {
+    useFinalCheck.setState({ tab: 'speakers' });
     await openPanel();
     expect(screen.getByTestId('finalcheck-approximation').textContent).toContain(
       'never a measurement of any product',
     );
-    fireEvent.click(screen.getByTestId('finalcheck-speaker-phone'));
+    const field = screen.getByTestId('finalcheck-hear-as');
+    expect(field.getAttribute('aria-haspopup')).toBe('listbox');
+    fireEvent.click(field);
+    const names = screen.getAllByRole('option').map((option) => option.textContent);
+    expect(names).toEqual(['Flat', 'Phone', 'Car', 'Laptop', 'Small speaker', 'Earbuds']);
+    fireEvent.click(screen.getByRole('option', { name: 'Phone' }));
     await waitFor(() => {
       expect(invoke).toHaveBeenCalledWith('finalcheck_hear_as', {
         view: { speaker: 'phone', flat: false },
       });
     });
     await waitFor(() => {
-      expect(screen.getByTestId('finalcheck-speaker-phone').getAttribute('aria-pressed')).toBe(
-        'true',
-      );
+      expect(screen.getByTestId('finalcheck-hear-as').textContent).toContain('Phone');
     });
+    // ⛔ The A/B, against flat: an icon toggle beside it.
     fireEvent.click(screen.getByTestId('finalcheck-speaker-flat'));
     await waitFor(() => {
       expect(invoke).toHaveBeenCalledWith('finalcheck_hear_as', {
         view: { speaker: 'phone', flat: true },
       });
     });
-    expect(screen.getByTestId('finalcheck-hearing').textContent).toBe(
-      'Hearing the monitor as it is.',
-    );
+    await waitFor(() => {
+      expect(screen.getByTestId('finalcheck-hearing').textContent).toBe(
+        'Hearing the monitor as it is.',
+      );
+    });
+  });
+
+  it('⛔ 488.2: the A/B toggle’s tooltip names no key — no shortcut flips it (A plays a note)', async () => {
+    useFinalCheck.setState({ tab: 'speakers' });
+    await openPanel();
+    const ab = screen.getByTestId('finalcheck-speaker-flat');
+    expect(ab).toHaveAccessibleName('Compare with flat (A)');
+    expect(ab.getAttribute('data-tip-key')).toBeNull();
   });
 
   it("draws every master's phone and car checks, with what to change", async () => {
+    useFinalCheck.setState({ tab: 'speakers' });
     await openPanel();
     const phone = screen.getByTestId('finalcheck-phone-spotify');
     expect(phone.textContent).toContain('✗ Phone');
@@ -421,3 +489,24 @@ describe('⛔ the report', () => {
     expect(JSON.parse(reportJson(report()))).toEqual(report());
   });
 });
+
+describe.each(['dark', 'light'] as const)(
+  '⛔ TASK-437C: axe over the Final check — %s theme',
+  (theme) => {
+    afterEach(() => {
+      delete document.documentElement.dataset.theme;
+    });
+
+    it('finds nothing on Masters (the list open) and on Speakers', async () => {
+      document.documentElement.dataset.theme = theme;
+      useFinalCheck.setState({ tab: 'masters' });
+      await openPanel();
+      expect(await violations()).toEqual([]);
+      fireEvent.click(screen.getByTestId('finalcheck-destinations-pick'));
+      expect(await violations()).toEqual([]);
+      fireEvent.pointerDown(document.body);
+      fireEvent.click(screen.getByTestId('finalcheck-tab-speakers'));
+      expect(await violations()).toEqual([]);
+    });
+  },
+);

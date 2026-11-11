@@ -73,25 +73,10 @@
   background: var(--chassis-fill);
 }
 
-/* Follow and the lyric lane: the toggle keys (owner, 2026-10-06), at the size
- * the track headers' M, S, R and I take. */
-.wavelyne-arr-toolbar .wavelyne-hard-toggle {
-  --hard-toggle-size: var(--strip-key-size);
-}
-
 .wavelyne-arr-field {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-}
-
-.wavelyne-arr-field select {
-  min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-small);
 }
 
 /* ⚠ The tempo. `font-variant-numeric: tabular-nums` so the field does not
@@ -100,38 +85,126 @@
 .wavelyne-arr-number {
   width: calc(var(--space-8) * var(--ui-scale));
   min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
+  /* ⛔ Direction C (TASK-437I): a recessed display window, its digits lit. */
+  border: 1px solid var(--color-ctl-line);
   border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+  color: var(--color-display-ink);
   font-family: var(--font-mono);
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
 
-/* ⛔ **The metre picker, beside the tempo.** `setTimeSignature` has existed
-   since TASK-051 and nothing in the interface could reach it.
-
-   ⚠ Sized like the number field it sits next to, so the pair reads as one
-   control group rather than as a field and a dropdown that happen to be
-   adjacent. */
-.wavelyne-arr-select {
-  min-width: calc(var(--space-8) * var(--ui-scale));
-  min-height: var(--hit-target-min);
-  color: var(--color-text);
+/* ⛔ The bounce key's count, on its cap (TASK-437I): how many clips a press
+ * turns into audio, never a surprise. */
+.wavelyne-arr-count {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  min-inline-size: 14px;
+  padding-inline: 2px;
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-family: var(--font-mono);
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
+  line-height: 14px;
+  text-align: center;
 }
 
-.wavelyne-arr-tools,
-.wavelyne-arr-zoom {
+/* ⛔⛔ **The arrangement's body: the picker, then the grid** — TASK-437O. */
+.wavelyne-arr-body {
   display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* ⛔ **The picker** — beside the tracks, as narrow as its names allow: the
+ * timeline keeps the room. A chassis column, its list a recessed well. */
+.wavelyne-arr-picker {
+  display: flex;
+  flex: none;
+  flex-direction: column;
   gap: var(--space-1);
+  inline-size: calc(var(--track-header-width) * 0.8);
+  min-height: 0;
+  padding: var(--space-1);
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--chassis-flat);
+}
+
+.wavelyne-arr-picker-empty {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+/* ⛔ The picker's type, unused-only, order and hear (TASK-437S): one wrapping row of kit
+ * controls above the list. */
+.wavelyne-arr-picker-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-arr-picker-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-arr-picker-list:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.wavelyne-arr-picker-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-1);
+  min-height: var(--hit-target-min);
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.wavelyne-arr-picker-option[data-active='true'],
+.wavelyne-arr-picker-option:hover:not(:disabled) {
+  background: var(--color-menu-hover);
+}
+
+/* ⚠ The current entry: green ink and a lit LED — shape as well as colour. */
+.wavelyne-arr-picker-option[aria-selected='true'],
+.wavelyne-arr-picker-option[aria-selected='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-arr-picker-name {
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-arr-picker-detail {
+  grid-column: 2;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
 }
 
 /* ⛔ How long the project is, and what the ceiling is — TASK-045A wants the
@@ -244,8 +317,68 @@
   text-align: start;
 }
 
-.wavelyne-clip-menu > button:hover {
+.wavelyne-clip-menu > button:hover:not(:disabled) {
   background: var(--color-surface-2);
+}
+
+/* ⛔ A choice of one in a menu (TASK-437S: a marker's action) — the fleet's toggle looks: gray
+ * off, white off under the pointer, Freally green on, with or without the pointer. */
+.wavelyne-clip-menu > .wavelyne-menu-radio {
+  color: var(--color-text-2);
+}
+
+.wavelyne-clip-menu > .wavelyne-menu-radio:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-clip-menu > .wavelyne-menu-radio[aria-checked='true'],
+.wavelyne-clip-menu > .wavelyne-menu-radio[aria-checked='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+/* ⛔ A clip's name and colour (TASK-437S): the field over the track header's swatches, in the
+ * menu's glass, at the menu's place. */
+.wavelyne-clip-label {
+  gap: var(--space-2);
+}
+
+.wavelyne-clip-label-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.wavelyne-clip-label-field input {
+  min-height: var(--hit-target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+/* ⚠ Two classes: the glass rule in `modal.css` names the swatch row on its own. */
+.wavelyne-clip-label .wavelyne-clip-label-colours {
+  position: static;
+  flex-wrap: wrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ⚠ "The track's colour": no colour of its own, so a diagonal through the plain chassis. */
+.wavelyne-clip-label-inherit {
+  background: linear-gradient(
+    to top right,
+    var(--color-surface-2) calc(50% - 1px),
+    var(--color-text-2) 50%,
+    var(--color-surface-2) calc(50% + 1px)
+  );
 }
 
 .wavelyne-arr-grid {
@@ -266,10 +399,11 @@
    * closeout): `auto`, so it is the bar's width while the tracks overflow and
    * nothing at all while they fit. */
   grid-template-columns: var(--track-header-width) minmax(0, 1fr) auto;
-  /* ⛔ A third row for the horizontal scrollbar — owner's requirement. It
-   * sits under the timeline and shares its column, so the thumb's travel is
-   * measured against exactly the width the clips are drawn in. */
-  grid-template-rows: var(--ruler-height) minmax(0, 1fr) var(--scrollbar-size);
+  /* ⛔ The zoom bar's row FIRST, above the ruler — TASK-437P (owner,
+   * 2026-11-04: *"a horizontal scrollbar above the arrangement view"*). It
+   * shares the timeline's column, so the thumb's travel is measured against
+   * exactly the width the clips are drawn in. */
+  grid-template-rows: var(--scrollbar-size) var(--ruler-height) minmax(0, 1fr);
 }
 
 /* ⚠ **Every cell names its column**, because a third one now exists: placed by
@@ -291,7 +425,7 @@
 
 .wavelyne-arr-grid > .wavelyne-arr-vscrollbar {
   grid-column: 3;
-  grid-row: -3 / -2;
+  grid-row: -2 / -1;
 }
 
 /* ⛔ **The Lyric Lane opens a fourth row under the ruler** — TASK-118, § F-14.
@@ -305,8 +439,8 @@
 .wavelyne-arr-grid[data-lyrics='true'] {
   min-height: calc(var(--ruler-height) + var(--lyric-lane-height) + var(--scrollbar-size));
   grid-template-rows:
-    var(--ruler-height) var(--lyric-lane-height)
-    minmax(0, 1fr) var(--scrollbar-size);
+    var(--scrollbar-size) var(--ruler-height) var(--lyric-lane-height)
+    minmax(0, 1fr);
 }
 
 /* ⛔ **The Lyric Lane** — TASK-118, FR-025, § F-14. */
@@ -434,10 +568,20 @@
 .wavelyne-arr-scrollbar {
   position: relative;
   overflow: hidden;
-  border-block-start: 1px solid var(--color-border);
+  border-block-end: 1px solid var(--color-border);
   background: var(--chassis-flat);
   /* ⛔ A pointer gesture, so the bar must not be a pannable surface itself. */
   touch-action: none;
+}
+
+/* ⛔ The song's clips, small, under the thumb (TASK-437S): a picture, never a target. */
+.wavelyne-arr-minimap {
+  position: absolute;
+  inset: 2px 0;
+  width: 100%;
+  height: calc(100% - 4px);
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .wavelyne-arr-scrollbar[aria-disabled='true'] .wavelyne-arr-thumb {
@@ -462,8 +606,33 @@
   cursor: grab;
 }
 
-.wavelyne-arr-thumb:hover {
+/* ⛔ The bar is disabled by `aria-disabled` (no project): its thumb and ends take no hover (488.2). */
+.wavelyne-arr-scrollbar:not([aria-disabled='true']) .wavelyne-arr-thumb:hover:not(:disabled) {
   background: var(--color-primary);
+}
+
+/* ⛔ **The zoom bar's two ends** — TASK-437P. Each end of the thumb is a zoom
+ * handle: a grip of two engraved lines, the resize cursor over it. ⚠ Physical
+ * left and right, like the thumb itself (CRA11): the timeline never mirrors. */
+.wavelyne-arr-thumb-end {
+  position: absolute;
+  inset-block: 0;
+  width: 6px;
+  border-radius: var(--radius-control);
+  background: var(--color-ctl-line);
+  cursor: ew-resize;
+}
+
+.wavelyne-arr-thumb-end[data-end='start'] {
+  left: 0;
+}
+
+.wavelyne-arr-thumb-end[data-end='end'] {
+  right: 0;
+}
+
+.wavelyne-arr-scrollbar:not([aria-disabled='true']) .wavelyne-arr-thumb-end:hover:not(:disabled) {
+  background: var(--color-text);
 }
 
 /* ⛔ **The tracks' bar** (`TrackScrollbar`) — the horizontal bar turned on its
@@ -471,7 +640,9 @@
  * a `translateY` from the top. */
 .wavelyne-arr-vscrollbar {
   width: var(--scrollbar-size);
-  border-block-start: 0;
+  /* ⚠ The zoom bar's own rule is under it (it sits above the ruler since
+   * TASK-437P); the tracks' bar has none. */
+  border-block-end: 0;
   border-inline-start: 1px solid var(--color-border);
 }
 
@@ -797,7 +968,7 @@
 }
 
 /* ⚠ A five-pixel edge is a line, not a fill, so it is the green ink. */
-.wavelyne-track-resize:hover {
+.wavelyne-track-resize:hover:not(:disabled) {
   background: var(--color-primary-ink);
 }
 
@@ -806,221 +977,6 @@
  * name or for six buttons but not for both. */
 .wavelyne-track-header[data-short='true'] .wavelyne-track-badge {
   display: none;
-}
-
-/* ⛔ **The piano roll** — TASK-055, FR-021.
-
-   ⚠ It lives in this file rather than one of its own because it shares the
-   arrangement's canvas idiom and its tokens: one surface, one ruler, one grid.
-   A second stylesheet would be a second set of answers about what a grid line
-   is worth. */
-.wavelyne-editor {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-
-.wavelyne-roll-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-  padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.wavelyne-roll-name {
-  overflow: hidden;
-  font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--color-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ⚠ WRAPS: the transforms are the rendered command keys (owner, 2026-10-06),
- * one width for every key, and a key is never shrunk to fit a row. */
-.wavelyne-roll-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-}
-
-.wavelyne-roll-field {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
-}
-
-/* ⛔ **An editor's on/off settings are the rendered switch** (owner,
- * 2026-10-06: Freally Flipcopy's on/off toggles all across the app) — its word
- * beside it at the toolbar's own size, not spread across a Settings row. */
-.wavelyne-roll-tools .wavelyne-toggle-row,
-.wavelyne-auto-head .wavelyne-toggle-row {
-  gap: var(--space-1);
-  padding-block: 0;
-}
-
-.wavelyne-roll-tools .wavelyne-toggle-label,
-.wavelyne-auto-head .wavelyne-toggle-label {
-  color: var(--color-text-2);
-  font-size: var(--text-micro);
-}
-
-.wavelyne-roll-button {
-  min-height: var(--hit-target-min);
-  padding: 0 var(--space-2);
-  font-size: var(--text-micro);
-  color: var(--color-text-2);
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-}
-
-.wavelyne-roll-button:hover {
-  color: var(--color-text);
-  background: var(--color-surface-2);
-}
-
-/* ⚠ Pressed reads the same as Mute, Solo and the metronome do — and stays
- * green under the pointer: the on rule's own `:hover` outranks the white one
- * above (owner, 2026-10-23; TASK-340). */
-.wavelyne-roll-button[aria-pressed='true'],
-.wavelyne-roll-button[aria-pressed='true']:hover:not(:disabled) {
-  color: var(--color-primary-ink);
-  background: var(--color-surface-2);
-  border-color: var(--color-primary-ink);
-}
-
-/* ⛔ **The pencil is a glyph, so it is square** — the text buttons beside it
-   are as wide as their word and this one has no word to be as wide as.
-   ⚠ It inherits `[aria-pressed='true']` above rather than lighting itself,
-   which is what makes "the pencil is on" read the same as "Solo is on". */
-.wavelyne-roll-pencil {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--hit-target-min);
-  padding: 0;
-}
-
-.wavelyne-roll-pencil svg {
-  width: 16px;
-  height: 16px;
-}
-
-.wavelyne-roll-select {
-  min-height: var(--hit-target-min);
-  font-size: var(--text-micro);
-  color: var(--color-text);
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-}
-
-/* ⛔ **The roll takes the height that is left, and the lane does not.** A
-   velocity lane that grew with the window would push the notes off the top of
-   a short editor — and the editor is the region a producer shrinks first. */
-.wavelyne-roll-body {
-  display: flex;
-  /* ⛔⛔ **…AND THE ROLL KEEPS ITS ROOM, AS THE DRUM GRID DOES** — M3's
-   * closeout (2026-10-31). ▶ \`flex: 1; min-height: 0\` let the rigid lanes in
-   * here — automation (197 px), takes (98 px) — take everything at the default
-   * 260 px editor: the notes squeezed to nothing, and the lanes, overflowing
-   * this box, painted over the keyboard under it. ⚠ It never shrinks now: its
-   * own size is an octave of notes (below) and its lanes, and the editor region
-   * scrolls to whatever does not fit — the lanes go under the notes, never over
-   * them. It grows into any room left. */
-  flex: 1 0 auto;
-  flex-direction: column;
-}
-
-/* ⚠ **A zero basis and an octave's floor** — twelve rows at the roll's
- * \`ROW_HEIGHT\` (14 px, \`pianoroll/layout.ts\`; \`layout.holds.test.ts\` holds
- * the two together). The zero basis keeps the canvas's drawn size from ever
- * becoming its own floor. ⚠ The roll's alone: the waveform editor's canvas
- * shares the class and has no lanes beside it. */
-.wavelyne-roll-body > .wavelyne-roll-canvas {
-  flex: 1 1 0px;
-  min-height: calc(12 * 14px);
-}
-
-.wavelyne-roll-canvas {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  cursor: default;
-}
-
-.wavelyne-roll-canvas[data-tool='draw'] {
-  cursor: crosshair;
-}
-
-.wavelyne-roll-canvas[data-tool='erase'] {
-  cursor: not-allowed;
-}
-
-.wavelyne-roll-velocity {
-  position: relative;
-  flex: 0 0 72px;
-  overflow: hidden;
-  cursor: ns-resize;
-  border-top: 1px solid var(--color-border);
-}
-
-.wavelyne-roll-surface {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* ⚠ Same shape as the arrangement's refusal, including the dismiss button —
-   a refusal a producer cannot clear is one that stays on the screen. */
-.wavelyne-editor-problem {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--text-micro);
-  color: var(--color-text);
-  background: var(--color-surface-2);
-  border-bottom: 1px solid var(--color-border);
-}
-
-/* ⛔ **A controller lane** — TASK-055, FR-021. Same fixed height as the
-   velocity lane and for the same reason: lanes that grew with the window would
-   push the notes off the top of a short editor. */
-.wavelyne-roll-cc {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  border-top: 1px solid var(--color-border);
-}
-
-.wavelyne-roll-cc-head {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-1);
-  font-size: var(--text-micro);
-  color: var(--color-text-2);
-}
-
-.wavelyne-roll-cc-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.wavelyne-roll-cc-surface {
-  position: relative;
-  height: 56px;
-  overflow: hidden;
-  cursor: crosshair;
 }
 
 /* ⛔ The drum grid — TASK-057, FR-021.
@@ -1574,7 +1530,7 @@
   width: 100%;
 }
 
-.wavelyne-keys-toggle:hover {
+.wavelyne-keys-toggle:hover:not(:disabled) {
   color: var(--color-text);
   background: var(--color-surface-2);
 }

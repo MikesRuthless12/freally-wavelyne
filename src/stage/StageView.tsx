@@ -94,6 +94,7 @@ import type { MidiWheels } from '../bindings/MidiWheels';
 import { ProgressBar } from '../components/arrangement/ProgressBar';
 import { whenStill } from '../lib/idle';
 import { paints3d } from '../lib/paints3d';
+import { useKeyboardFocus } from '../lib/useKeyboardFocus';
 import { stagePlays } from './plays';
 import { formatChord, useChords } from '../lib/shortcuts';
 import { padsGuide, useLessonGuides } from '../state/lessonGuides';
@@ -180,42 +181,6 @@ function instrumentName(instrument: StageInstrument, t: TFunction): string {
     case 'kit':
       return t('score:drums.by.kit');
   }
-}
-
-/**
- * ⛔⛔ **Whether the focus the stage holds is the keyboard's — told by the press** (TASK-385; the
- * fleet's WebKit rule, Freally Flipcopy's soft keys). A focus that a pointer's press on the stage
- * brought is the press's; any other is the keyboard's. ⛔ **Never `:focus-visible` asked in the
- * focus handler**: WebKit has not set it yet when the focus event runs, so a handler asking it is
- * told no and a Tab never rings.
- *
- * ⚠ The press is forgotten as its gesture ends (its click, or a cancel) and as the focus reads it,
- * so a press that brought no focus — on the stage already focused, or prevented — never takes the
- * next Tab's ring away. ⚠ Captured, so a canvas handler that stops the press (`liveKeys.ts`) still
- * tells it.
- */
-function useKeyboardFocus() {
-  const pressed = useRef(false);
-  const [keyboard, setKeyboard] = useState(false);
-  const forget = () => {
-    pressed.current = false;
-  };
-  const handlers = {
-    onPointerDownCapture: (event: React.PointerEvent<HTMLElement>) => {
-      pressed.current = document.activeElement !== event.currentTarget;
-    },
-    onClickCapture: forget,
-    onPointerCancelCapture: forget,
-    onFocus: (event: React.FocusEvent<HTMLElement>) => {
-      if (event.target !== event.currentTarget) return;
-      setKeyboard(!pressed.current);
-      forget();
-    },
-    onBlur: (event: React.FocusEvent<HTMLElement>) => {
-      if (event.target === event.currentTarget) setKeyboard(false);
-    },
-  };
-  return [keyboard, handlers] as const;
 }
 
 /** ⛔ What stands, as the desk reads it (`sheets/desk.ts`): a guitar's or a bass's asset and strings. */

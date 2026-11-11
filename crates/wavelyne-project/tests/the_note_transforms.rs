@@ -4,10 +4,11 @@
 //! That is the whole reason the roadmap insists generation writes on the grid and
 //! feel is applied after: a test can say *"the snare is on beat 3"* and mean it.
 
-use wavelyne_project::project::{Scale, ScaleKind};
+use wavelyne_project::project::{Scale, ScaleKind, TimeSigMark};
 use wavelyne_project::source::Note;
 use wavelyne_project::transform::{
-    humanize, invert, legato, quantize, reverse, stretch, transpose_to_scale, MAX_STRETCH,
+    humanize, invert, legato, quantize, quantize_on, reverse, stretch, transpose_to_scale, Grid,
+    MAX_STRETCH,
 };
 use wavelyne_project::{AuthorId, NoteId};
 
@@ -37,6 +38,8 @@ fn note(at: u64, length: u64, pitch: u8) -> Note {
         pan: 0,
         fine: 0,
         channel: 0,
+        expression: Default::default(),
+        group: 0,
         author: AuthorId::nil(),
     }
 }
@@ -230,6 +233,52 @@ fn swing_pushes_the_odd_positions_later_and_leaves_the_even_ones() {
     assert!(swung[1].start_tick > BEAT, "the second should be pushed");
     assert!(swung[3].start_tick > BEAT * 3);
     assert_eq!(swung[1].start_tick - BEAT, swung[3].start_tick - BEAT * 3);
+}
+
+/// A metre mark.
+fn metre(tick: u64, numerator: u8, denominator: u8) -> TimeSigMark {
+    TimeSigMark {
+        tick,
+        numerator,
+        denominator,
+    }
+}
+
+/// Where one note lands, quantized at full strength onto the grid the roll draws.
+fn on_the_drawn_grid(at: u64, step: u64, offset: i64, metres: &[TimeSigMark], swing: f64) -> u64 {
+    let grid = Grid::new(step, offset, 960, metres);
+    quantize_on(&[note(at, BEAT, 60)], &grid, 1.0, swing)[0].start_tick
+}
+
+/// ⛔⛔ **R2-12 (488.2): A QUANTIZE LANDS ON THE LINES THE ROLL DRAWS.** ▶ The roll draws the
+/// SONG's grid — its bars from the time signature map, the snap's steps counted from each bar's
+/// start, the source's tick 0 at the clip's place on the song (`pianoroll/grid.ts`) — and the
+/// quantize counted multiples of the step from the source's own tick 0: in a clip placed off the
+/// step, under the bar snap, across a metre change or with triplets in an odd bar, every note
+/// landed between the lines.
+#[test]
+fn a_quantize_lands_on_the_lines_the_roll_draws() {
+    let four = [metre(0, 4, 4)];
+    // A clip placed 100 ticks into the song: the beat lines are at source 860, 1820, ...
+    assert_eq!(on_the_drawn_grid(870, BEAT, 100, &four, 0.0), 860);
+    // The bar snap (no step) in 3/4, a clip on beat 2: the bar line is at source 1920.
+    let three = [metre(0, 3, 4)];
+    assert_eq!(on_the_drawn_grid(1950, 0, 960, &three, 0.0), 1920);
+    // A bar of 7/8, then 4/4: the second bar's beats run from 3360.
+    let changed = [metre(0, 7, 8), metre(3360, 4, 4)];
+    assert_eq!(on_the_drawn_grid(4300, BEAT, 0, &changed, 0.0), 4320);
+    // Eighth triplets in 7/8: counted from each bar's start, so the second bar's first is 3680.
+    let seven = [metre(0, 7, 8)];
+    assert_eq!(on_the_drawn_grid(3670, 320, 0, &seven, 0.0), 3680);
+    // ⛔ And the swing pushes the bar's odd steps, as the roll counts them.
+    assert_eq!(on_the_drawn_grid(480, BEAT, 480, &four, 1.0), 800);
+    assert_eq!(on_the_drawn_grid(1440, BEAT, 480, &four, 1.0), 1440);
+    // ⚠ Before the song's start (a window opened earlier than the clip), the first metre's
+    // bars reach back; and a note never lands before the source's own start.
+    assert_eq!(on_the_drawn_grid(100, BEAT, -960, &four, 0.0), 0);
+    assert_eq!(on_the_drawn_grid(10, BEAT, 100, &four, 0.0), 0);
+    // ⚠ A song with no map is 4/4 from its start; with no offset, the old answer.
+    assert_eq!(on_the_drawn_grid(BEAT - 40, BEAT, 0, &[], 0.0), BEAT);
 }
 
 #[test]

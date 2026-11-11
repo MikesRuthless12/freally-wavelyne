@@ -36,11 +36,14 @@ describe('⛔ the Sheets panel’s toggles (TASK-393/394)', () => {
   for (const toggle of ['.wavelyne-sheets-chip-name', '.wavelyne-sheets-grip']) {
     it(`${toggle}: gray off, white under the pointer`, () => {
       expect(rule(toggle).get('color')).toBe('var(--color-text-2)');
-      expect(rule(`${toggle}:hover`).get('color')).toBe('var(--color-text)');
+      expect(rule(`${toggle}:hover:not(:disabled)`).get('color')).toBe('var(--color-text)');
     });
 
     it(`${toggle}: Freally green on — under the pointer too, by a selector of its own`, () => {
-      const on = rule(`${toggle}[aria-pressed='true']`, `${toggle}[aria-pressed='true']:hover`);
+      const on = rule(
+        `${toggle}[aria-pressed='true']`,
+        `${toggle}[aria-pressed='true']:hover:not(:disabled)`,
+      );
       expect(on.get('color')).toBe('var(--color-primary-ink)');
     });
   }

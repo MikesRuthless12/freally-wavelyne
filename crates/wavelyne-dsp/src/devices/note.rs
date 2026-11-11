@@ -137,7 +137,7 @@ impl Held {
                 velocity,
                 place,
             } => self.press(note, velocity, place),
-            NoteMessage::Off { note } => self.release(note),
+            NoteMessage::Off { note, .. } => self.release(note),
             NoteMessage::AllOff => self.clear(),
             // ⚠ A pedal change sounds no note and lets none up.
             NoteMessage::ChangePedal => {}
@@ -293,12 +293,19 @@ impl Emitted {
         Some(frame)
     }
 
-    /// ⛔ **Let output `note` up at `frame`**, if nothing else holds it.
+    /// ⛔ **Let output `note` up at `frame`**, if nothing else holds it — at no particular
+    /// speed: a note this device ends itself.
     fn off(&mut self, stream: &mut NoteStream<'_>, frame: u32, note: u8) {
+        self.off_with(stream, frame, note, NoteMessage::DEFAULT_RELEASE);
+    }
+
+    /// ⛔ The same, **as fast as the Off it follows was let go** (TASK-437T): a note this
+    /// device moved keeps its release velocity.
+    fn off_with(&mut self, stream: &mut NoteStream<'_>, frame: u32, note: u8, velocity: f32) {
         if self.let_up(note)
             && stream.emit(TimedNote {
                 frame,
-                message: NoteMessage::Off { note },
+                message: NoteMessage::off_with(note, velocity),
             })
         {
             let at = usize::from(note & 0x7f);
@@ -354,26 +361,33 @@ impl Emitted {
     /// passes it through with [`Self::stray`].
     ///
     /// ⚠ A key struck twice is let up by its LAST Off — see
-    /// [`Self::strike`].
-    fn unstrike(&mut self, stream: &mut NoteStream<'_>, frame: u32, input: u8) -> bool {
+    /// [`Self::strike`]. ⚠ `velocity` is the Off's own release (TASK-437T), carried to
+    /// everything it lets up.
+    fn unstrike(
+        &mut self,
+        stream: &mut NoteStream<'_>,
+        frame: u32,
+        input: u8,
+        velocity: f32,
+    ) -> bool {
         let at = usize::from(input & 0x7f);
         if self.strikes[at] == 0 {
             return false;
         }
         self.strikes[at] -= 1;
         if self.strikes[at] == 0 {
-            self.release(stream, frame, input);
+            self.release(stream, frame, input, velocity);
         }
         true
     }
 
     /// Let up everything `input` sounded — never before its own On.
-    fn release(&mut self, stream: &mut NoteStream<'_>, frame: u32, input: u8) {
+    fn release(&mut self, stream: &mut NoteStream<'_>, frame: u32, input: u8, velocity: f32) {
         let at = usize::from(input & 0x7f);
         let frame = frame.max(self.on_at[at]);
         for which in 0..usize::from(self.width[at]) {
             let note = self.to[at][which];
-            self.off(stream, frame, note);
+            self.off_with(stream, frame, note, velocity);
         }
         self.width[at] = 0;
     }
@@ -381,11 +395,11 @@ impl Emitted {
     /// ⚠ **An Off nothing is known about**, passed through at its own pitch —
     /// unless something this device sounded is holding that pitch, which an
     /// unknown Off must not cut.
-    fn stray(&mut self, stream: &mut NoteStream<'_>, frame: u32, note: u8) {
+    fn stray(&mut self, stream: &mut NoteStream<'_>, frame: u32, note: u8, velocity: f32) {
         if self.holders[usize::from(note & 0x7f)] == 0 {
             let _ = stream.emit(TimedNote {
                 frame,
-                message: NoteMessage::Off { note },
+                message: NoteMessage::off_with(note, velocity),
             });
         }
     }
@@ -411,9 +425,9 @@ impl Emitted {
                     None => true,
                 }
             }
-            NoteMessage::Off { note } => {
-                if !self.unstrike(stream, event.frame, note) {
-                    self.stray(stream, event.frame, note);
+            NoteMessage::Off { note, velocity } => {
+                if !self.unstrike(stream, event.frame, note, velocity) {
+                    self.stray(stream, event.frame, note, velocity);
                 }
                 true
             }
@@ -909,7 +923,9 @@ impl StockDevice for Runner {
                     } if latch => {
                         let _ = self.emitted.on(stream, at, note, velocity, place);
                     }
-                    NoteMessage::Off { note } if latch => self.emitted.off(stream, at, note),
+                    NoteMessage::Off { note, velocity } if latch => {
+                        self.emitted.off_with(stream, at, note, velocity);
+                    }
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. }
@@ -1250,7 +1266,7 @@ impl Hold {
         self.active_count -= 1;
         let _ = stream.emit(TimedNote {
             frame,
-            message: NoteMessage::Off { note },
+            message: NoteMessage::off(note),
         });
     }
 }
@@ -1340,7 +1356,7 @@ impl StockDevice for Hold {
                     // to end before the Off that says how long it is, and a
                     // device with no latency cannot know that in time. It ends
                     // at the Off — never later than it was played.
-                    NoteMessage::Off { note } => {
+                    NoteMessage::Off { note, .. } => {
                         let pitch = usize::from(note & 0x7f);
                         if self.holding(note).is_some() && self.remaining[pitch].is_infinite() {
                             let target = (self.age[pitch] * scale).clamp(floor, ceiling);
@@ -1685,7 +1701,9 @@ impl StockDevice for Trail {
                 } = event.message
                 else {
                     match event.message {
-                        NoteMessage::Off { note } => self.emitted.off(stream, at, note),
+                        NoteMessage::Off { note, velocity } => {
+                            self.emitted.off_with(stream, at, note, velocity);
+                        }
                         NoteMessage::AllOff => {
                             self.pending = [None; MAX_TRAIL];
                             self.emitted.clear();
@@ -2111,9 +2129,9 @@ impl StockDevice for Stack {
                 // a pure function of the pitch and the controls; a scale moved
                 // while the key was down then let up C E♭ G under a C E G. What
                 // was sounded is remembered — see `Emitted`.
-                NoteMessage::Off { note } => {
-                    if !self.emitted.unstrike(stream, event.frame, note) {
-                        self.emitted.stray(stream, event.frame, note);
+                NoteMessage::Off { note, velocity } => {
+                    if !self.emitted.unstrike(stream, event.frame, note, velocity) {
+                        self.emitted.stray(stream, event.frame, note, velocity);
                     }
                 }
                 NoteMessage::AllOff => {
@@ -2653,7 +2671,7 @@ impl StockDevice for Turn {
             let mut lowest_struck = u8::MAX;
             while end < count && input[end].frame == frame {
                 match input[end].message {
-                    NoteMessage::Off { note } => {
+                    NoteMessage::Off { note, .. } => {
                         let slot = &mut self.down[usize::from(note & 0x7f)];
                         *slot = slot.saturating_sub(1);
                     }
@@ -2908,7 +2926,9 @@ impl StockDevice for Approach {
                     } => {
                         let _ = self.emitted.on(stream, at, note, velocity, place);
                     }
-                    NoteMessage::Off { note } => self.emitted.off(stream, at, note),
+                    NoteMessage::Off { note, velocity } => {
+                        self.emitted.off_with(stream, at, note, velocity);
+                    }
                     NoteMessage::AllOff => {
                         self.sounding = None;
                         self.emitted.clear();
@@ -3424,7 +3444,7 @@ impl StockDevice for Weave {
                         // is what a chord's dynamic actually is.
                         velocity = velocity.max(hit);
                     }
-                    NoteMessage::Off { note } => self.held.release(note),
+                    NoteMessage::Off { note, .. } => self.held.release(note),
                     NoteMessage::AllOff => all_off = true,
                     // ⚠ Passed on at the end of the run, after any voicing let up
                     // here, so the piano after it damps that too.
@@ -3471,9 +3491,7 @@ impl StockDevice for Weave {
                 for index in 0..self.sounding_count {
                     if !stream.emit(TimedNote {
                         frame,
-                        message: NoteMessage::Off {
-                            note: self.sounding[index],
-                        },
+                        message: NoteMessage::off(self.sounding[index]),
                     }) {
                         break;
                     }
@@ -3503,9 +3521,7 @@ impl StockDevice for Weave {
                 for index in 0..self.sounding_count {
                     if !stream.emit(TimedNote {
                         frame,
-                        message: NoteMessage::Off {
-                            note: self.sounding[index],
-                        },
+                        message: NoteMessage::off(self.sounding[index]),
                     }) {
                         break;
                     }
@@ -3860,7 +3876,7 @@ impl StockDevice for Tread {
                 // the difference between two slots, which is a side effect
                 // rather than a control. ⛔ **Length is applied HERE, on
                 // purpose**, by scaling the gap from the strike.
-                NoteMessage::Off { note } => {
+                NoteMessage::Off { note, velocity } => {
                     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                     let held_by = arrival + shift as u64;
                     let at = match self.struck[..self.struck_count]
@@ -3887,10 +3903,12 @@ impl StockDevice for Tread {
                     // ⛔ **An Off is never lost.** With no room to hold it, it
                     // goes out now — early is a shortened note, dropped is a
                     // stuck one.
-                    if !self.schedule(at, NoteMessage::Off { note }) {
+                    // ⚠ Let go as fast as it was (TASK-437T), whenever it goes.
+                    let off = NoteMessage::off_with(note, velocity);
+                    if !self.schedule(at, off) {
                         let _ = stream.emit(TimedNote {
                             frame: event.frame,
-                            message: NoteMessage::Off { note },
+                            message: off,
                         });
                     }
                 }
@@ -4121,7 +4139,7 @@ impl Revoice {
             if sounding && !shaped.contains(note) {
                 let _ = stream.emit(TimedNote {
                     frame,
-                    message: NoteMessage::Off { note: *note },
+                    message: NoteMessage::off(*note),
                 });
             }
         }
@@ -4444,9 +4462,7 @@ impl StockDevice for Revoice {
                         if self.sounding[index] {
                             let _ = stream.emit(TimedNote {
                                 frame: at,
-                                message: NoteMessage::Off {
-                                    note: self.voicing[index],
-                                },
+                                message: NoteMessage::off(self.voicing[index]),
                             });
                             self.sounding[index] = false;
                         }
@@ -5184,7 +5200,7 @@ impl StockDevice for Press {
                         self.started[slot] = self.now + frame as u64;
                         let _ = stream.emit(event);
                     }
-                    NoteMessage::Off { note } => {
+                    NoteMessage::Off { note, .. } => {
                         if let Some(slot) = self.members.iter().position(|held| *held == Some(note))
                         {
                             self.members[slot] = None;
@@ -5620,7 +5636,7 @@ mod tests {
                     NoteMessage::On { note, .. } => {
                         *sounding.entry(note).or_insert(0_i32) += 1;
                     }
-                    NoteMessage::Off { note } => {
+                    NoteMessage::Off { note, .. } => {
                         *sounding.entry(note).or_insert(0_i32) -= 1;
                     }
                     NoteMessage::AllOff => sounding.clear(),
@@ -5759,14 +5775,14 @@ mod tests {
             on(0, 61, 0.8),
             TimedNote {
                 frame: 100,
-                message: NoteMessage::Off { note: 61 },
+                message: NoteMessage::off(61),
             },
         ];
         let out = run(hone.as_mut(), &input, 512, context());
         let NoteMessage::On { note: started, .. } = out[0].message else {
             panic!("not a note-on");
         };
-        let NoteMessage::Off { note: stopped } = out[1].message else {
+        let NoteMessage::Off { note: stopped, .. } = out[1].message else {
             panic!("not a note-off");
         };
         assert_eq!(started, stopped, "started {started} and stopped {stopped}");
@@ -5805,7 +5821,7 @@ mod tests {
             on(0, 60, 0.8),
             TimedNote {
                 frame: 200,
-                message: NoteMessage::Off { note: 60 },
+                message: NoteMessage::off(60),
             },
         ];
         let out = run(stack.as_mut(), &input, 512, context());
@@ -5813,7 +5829,7 @@ mod tests {
         for note in &out {
             match note.message {
                 NoteMessage::On { note, .. } => *sounding.entry(note).or_insert(0_i32) += 1,
-                NoteMessage::Off { note } => *sounding.entry(note).or_insert(0_i32) -= 1,
+                NoteMessage::Off { note, .. } => *sounding.entry(note).or_insert(0_i32) -= 1,
                 NoteMessage::AllOff => sounding.clear(),
                 // ⚠ A pedal change sounds no note and lets none up.
                 NoteMessage::ChangePedal => {}
@@ -6025,7 +6041,7 @@ mod tests {
                 .iter()
                 .map(|note| TimedNote {
                     frame: 0,
-                    message: NoteMessage::Off { note: *note },
+                    message: NoteMessage::off(*note),
                 })
                 .collect();
             events.extend(chord.iter().map(|note| on(0, *note, 0.8)));
@@ -6222,11 +6238,11 @@ mod tests {
             &[
                 TimedNote {
                     frame: 0,
-                    message: NoteMessage::Off { note: 60 },
+                    message: NoteMessage::off(60),
                 },
                 TimedNote {
                     frame: 0,
-                    message: NoteMessage::Off { note: 64 },
+                    message: NoteMessage::off(64),
                 },
             ],
             256,
@@ -6242,7 +6258,7 @@ mod tests {
             device.as_mut(),
             &[TimedNote {
                 frame: 0,
-                message: NoteMessage::Off { note: 67 },
+                message: NoteMessage::off(67),
             }],
             256,
             context(),
@@ -6250,7 +6266,7 @@ mod tests {
         let mut let_up: Vec<u8> = released
             .iter()
             .filter_map(|event| match event.message {
-                NoteMessage::Off { note } => Some(note),
+                NoteMessage::Off { note, .. } => Some(note),
                 _ => None,
             })
             .collect();
@@ -6660,7 +6676,7 @@ mod tests {
             .iter()
             .map(|note| TimedNote {
                 frame: 0,
-                message: NoteMessage::Off { note: *note },
+                message: NoteMessage::off(*note),
             })
             .collect();
         let _ = run(device.as_mut(), &released, 2_048, context());
@@ -6903,12 +6919,12 @@ mod tests {
 
         let off = [TimedNote {
             frame: 0,
-            message: NoteMessage::Off { note: 60 },
+            message: NoteMessage::off(60),
         }];
         let out = yielded(device.as_mut(), &off, context);
         assert_eq!(
             out[0].message,
-            NoteMessage::Off { note: moved },
+            NoteMessage::off(moved),
             "the off went to {:?} and the on went to {moved}",
             out[0].message
         );
@@ -7372,7 +7388,7 @@ mod tests {
         let swap = [
             TimedNote {
                 frame: 0,
-                message: NoteMessage::Off { note: 60 },
+                message: NoteMessage::off(60),
             },
             press_on(90),
         ];

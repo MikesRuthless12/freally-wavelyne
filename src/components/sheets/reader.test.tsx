@@ -385,14 +385,26 @@ describe('⛔ the pages turn by themselves while the song plays (TASK-394, @shee
 });
 
 describe('⛔ the section navigator (TASK-394, @sheets.navigator)', () => {
-  it('lists the rehearsal marks, and moves the playhead to the one pressed', async () => {
+  // ⛔ THE LAYOUT PASS (TASK-437I): the marks were a row of keys; they are ONE icon that opens
+  // its menu of every section (an action each: the playhead goes there), and the section the
+  // playhead is in is said beside it — not a key lit among keys.
+  it('lists the rehearsal marks in a menu, and moves the playhead to the one chosen', async () => {
     project();
     render(<SheetsPanel />);
     fireEvent.click(screen.getByTestId(`sheets-open-${VOX}`));
     await reading();
-    const nav = screen.getByRole('navigation');
-    const marks = [...nav.querySelectorAll('button')].map((b) => b.textContent);
-    expect(marks).toEqual(['Intro', 'Verse']);
+    const nav = screen.getByRole('navigation', { name: 'Sections' });
+    const opener = screen.getByTestId('sheets-section');
+    expect(nav.contains(opener)).toBe(true);
+    expect(opener.className).toBe('wavelyne-kit-cap');
+    expect(opener.getAttribute('aria-haspopup')).toBe('menu');
+    expect(opener.getAttribute('aria-label')).toBe('Go to a section');
+    act(() => {
+      fireEvent.click(opener);
+    });
+    // Each mark, and the bar it begins on (what the old key's tooltip said).
+    const marks = screen.getAllByRole('menuitem').map((item) => item.textContent);
+    expect(marks).toEqual(['IntroBar 1', 'VerseBar 5']);
     act(() => {
       fireEvent.click(screen.getByTestId('sheets-section-1'));
     });
@@ -400,8 +412,31 @@ describe('⛔ the section navigator (TASK-394, @sheets.navigator)', () => {
     expect(callBackend).toHaveBeenCalledWith('transport_locate', { subticks: 4 * BAR * 65536 });
     expect(Math.round(scoreClock.tick(performance.now()))).toBe(4 * BAR);
     frame();
-    expect(screen.getByTestId('sheets-section-1').getAttribute('aria-current')).toBe('location');
-    expect(screen.getByTestId('sheets-section-0').getAttribute('aria-current')).toBeNull();
+    expect(screen.getByTestId('sheets-section-now').textContent).toBe('Verse');
+    // ⛔ The section the playhead is already in can be chosen again: back to its start.
+    act(() => {
+      fireEvent.click(opener);
+    });
+    act(() => {
+      fireEvent.click(screen.getByTestId('sheets-section-1'));
+    });
+    expect(
+      callBackend.mock.calls.filter(([command]) => command === 'transport_locate'),
+    ).toHaveLength(2);
+  });
+
+  it('⛔ the reader’s bar keeps no long key: back and the sections are icons', async () => {
+    project();
+    render(<SheetsPanel />);
+    fireEvent.click(screen.getByTestId(`sheets-open-${VOX}`));
+    const reader = await reading();
+    const back = screen.getByTestId('sheets-reader-back');
+    expect(back.className).toBe('wavelyne-kit-cap');
+    expect(back.getAttribute('aria-label')).toBe('Back to every sheet (Esc)');
+    expect(back.getAttribute('data-tip')).toBe('Back to every sheet (Esc)');
+    expect(back.hasAttribute('title')).toBe(false);
+    expect(reader.querySelector('.wavelyne-hard-button')).toBeNull();
+    expect(screen.getByTestId('sheets-reader-page').textContent).toMatch(/^Page 1 of \d+$/);
   });
 });
 

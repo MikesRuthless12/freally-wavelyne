@@ -26,10 +26,29 @@
 
 // ⛔⛔ The Final check window's commands — Phase M6, TASK-417–419, TASK-422.
 mod finalcheck;
+// ⛔⛔ Wavelyne Grain Layers — its layers' files, its budget, its embedding and presets, TASK-466.
+mod grain_layers;
 mod hosting;
+// ⛔⛔ MixSir paired — the phone's commands and its sidecar, TASK-437.
+mod phone;
+// ⛔⛔ Wavelyne Retro Record — its commands, its save and its opt-in triggers,
+// TASK-481–483.
+mod retro;
 mod room;
 mod score;
+// ⛔⛔ The explorer's Find Similar — its scan, its search and its A/B audition, TASK-484–485.
+mod similar;
+// ⛔⛔ Wavelyne Storm — its map, its presets and its three layers rendered, TASK-467–469.
+mod storm;
 mod suggest;
+// ⛔⛔ Device wave 1's commands: Kick and Bass Match, and Wavelyne Groove's library and print —
+// TASK-444, TASK-447.
+mod wave1;
+// ⛔⛔ Wavelyne Chord Trigger's pads and library, Wavelyne Glide's lane, and the scan's MIDI
+// switches — TASK-448, TASK-449.
+mod wave1_notes;
+// ⛔⛔ Wavelyne Siren's block and presets, and Wavelyne Dispersion Delay's curve — TASK-461–463.
+mod wave2_siren;
 // ⛔⛔ **THE NATIVE macOS SPLASH — TASK-134A.** It replaces the webview splash on
 // macOS alone, which is what let `macos-private-api` go. Windows and Linux keep
 // the webview one: two implementations of one screen is a real cost and it is
@@ -868,6 +887,9 @@ fn start_playback(app: tauri::AppHandle) {
 
             automate_pass(&audio, &project);
 
+            // ⛔ TASK-437S: the launcher's follow actions and its recorded take.
+            launcher_pass(&audio, &project);
+
             // ⛔⛔ **A CARRIED DEVICE WHOSE NEW CONTROLS MOVED ITS LATENCY** —
             // ST1. The plan was compensated with the latency it had before the
             // swap applied them; the audio thread reads the new figure back,
@@ -1173,6 +1195,40 @@ fn start_audio() -> Audio {
         Arc::new(Mutex::new(wavelyne_app::audio::read().device));
     let chosen_for_thread = Arc::clone(&chosen_device);
     let arm = Arc::new(Arm::default());
+    // ⛔⛔ TASK-481: **Wavelyne Retro Record, on this engine's input** — the
+    // last minutes kept in memory, OFF until the producer presses it on. ⚠ The
+    // input is asked of the device thread's health each time (a reopen changes
+    // it), and the arm of the record tap, for its *while armed* mode. Its MIDI
+    // is the hardware keyboard's, heard at the port's door before it plays.
+    let health_for_retro = Arc::clone(&health);
+    let arm_for_retro = Arc::clone(&arm);
+    let retro = wavelyne_app::retro::RetroRecord::on_this_machine(
+        Arc::clone(&controls),
+        move || {
+            health_for_retro
+                .lock()
+                .map(|health| wavelyne_app::retro::InputHost {
+                    device: health.input_device.clone().filter(|_| health.running),
+                    channels: if health.running {
+                        health.input_channels
+                    } else {
+                        0
+                    },
+                    rate: health.sample_rate,
+                })
+                .unwrap_or_default()
+        },
+        move || arm_for_retro.armed(),
+    );
+    retro.start_worker();
+    let retro_for_midi = Arc::clone(&retro);
+    // ⛔ TASK-448: the same message heard as a switch for Wavelyne Chord Trigger's scan —
+    // atomics only, on the port's thread (`wavelyne_app::scanswitch`).
+    midi_in.listen_raw(move |data| {
+        retro_for_midi.hear_midi(data);
+        wavelyne_app::scanswitch::hear(data);
+    });
+    wavelyne_app::retro::attach(retro);
     // ⚠ Half a second of eight channels at 48 kHz. Big enough that a disk
     // stalling for a few hundred milliseconds costs nothing; small enough that
     // the latency it can hide is bounded.
@@ -2180,10 +2236,7 @@ async fn preview_midi(audio: tauri::State<'_, Audio>, path: String) -> Result<Re
     // on the thread that draws the window. ⛔ In its turn, and not at all once
     // a newer audition has overtaken it (`Auditions::render`).
     let rendered = tauri::async_runtime::spawn_blocking(move || {
-        AUDITIONS.render(ticket, || {
-            let bytes = std::fs::read(&known).ok()?;
-            wavelyne_app::preview::render_midi(&bytes, rate)
-        })
+        AUDITIONS.render(ticket, || midi_preview_of(&known, rate))
     })
     .await
     .map_err(|_| ())?;
@@ -2197,6 +2250,24 @@ async fn preview_midi(audio: tauri::State<'_, Audio>, path: String) -> Result<Re
             )
         },
     ))
+}
+
+/// A `.mid` the explorer previews, read and played through the default instrument at `rate`.
+///
+/// ⛔ VB-5 (488.2): **the read is bounded** — `MAX_MIDI_BYTES`, the cap Find Similar's audition
+/// and scan read through (R7-4). ▶ It was `std::fs::read`, whole: a gigabyte named `.mid` in a
+/// folder the producer picked was a gigabyte in memory on a press of its row.
+fn midi_preview_of(
+    known: &std::path::Path,
+    rate: f64,
+) -> Option<(
+    Vec<f32>,
+    f64,
+    f64,
+    wavelyne_explorer::midi_preview::MidiShape,
+)> {
+    let bytes = wavelyne_explorer::similar::midi::read_bounded(known)?;
+    wavelyne_app::preview::render_midi(&bytes, rate)
 }
 
 /// ⛔⛔ **THE ONE DOOR INTO THE PREVIEW VOICE** — R4-3, M3's closeout
@@ -2598,6 +2669,59 @@ async fn preview_on_track(
         AUDITIONS.render(ticket, || {
             wavelyne_app::preview::hear_phrase(&type_id, None, &phrase, rate)
         })
+    })
+    .await
+    .map_err(|_| ())?;
+    Ok(land_rendered(&audio, ticket, rendered, rate, preview))
+}
+
+/// ⛔⛔ **ONE CLIP, HEARD ALONE** — TASK-437S (FL Studio's playback tool, by function): an audio
+/// clip's samples from where it starts in its file, or a pattern clip's notes through its
+/// track's instrument, into the preview voice — the browser's audition door, never the
+/// transport. ⚠ `null` when the clip has nothing to hear (a blank one, a file that has moved).
+#[tauri::command]
+async fn preview_clip(app: tauri::AppHandle, clip: String) -> Result<Rendered, ()> {
+    preview_audition(&app, |song| {
+        wavelyne_app::clipaudition::clip_audition(song, &clip).ok()
+    })
+    .await
+}
+
+/// ⛔⛔ **A PICKER ENTRY, HEARD FROM THE LIST** — TASK-437S: `clipaudition::palette_audition`
+/// into the preview voice, as [`preview_clip`] does — nothing placed.
+#[tauri::command]
+async fn preview_palette(
+    app: tauri::AppHandle,
+    kind: wavelyne_app::palette::PaletteKind,
+    id: String,
+) -> Result<Rendered, ()> {
+    preview_audition(&app, |song| {
+        wavelyne_app::clipaudition::palette_audition(song, kind, &id).ok()
+    })
+    .await
+}
+
+/// The body of [`preview_clip`] and [`preview_palette`]: the ticket claimed first, the audition
+/// `ask` names read under the session's lock, rendered without it and landed in the preview
+/// voice. ⚠ `ask` answering `None` is `Heard(None)`: nothing to hear.
+async fn preview_audition<F>(app: &tauri::AppHandle, ask: F) -> Result<Rendered, ()>
+where
+    F: FnOnce(&wavelyne_project::Project) -> Option<wavelyne_app::clipaudition::ClipAudition>,
+{
+    use tauri::Manager;
+    let ticket = AUDITIONS.claim();
+    let audio = app.state::<Audio>();
+    let project = app.state::<Project>();
+    let Some(asked) = with_session(&project, |session| ask(session.project()))
+        .ok()
+        .flatten()
+    else {
+        return Ok(Rendered::Heard(None));
+    };
+    let rate = f64::from(session_rate(&audio));
+    let preview = asked.preview();
+    let rendered = tauri::async_runtime::spawn_blocking(move || {
+        AUDITIONS.render(ticket, || asked.render(rate))
     })
     .await
     .map_err(|_| ())?;
@@ -5031,6 +5155,369 @@ fn arrangement_edit(
     })
 }
 
+/// ⛔ **What the arrangement's picker lists** — the rack's patterns, the MIDI
+/// patterns and the audio clips a producer can paint (TASK-437O). Read-only.
+#[tauri::command]
+fn arrangement_palette(
+    project: tauri::State<'_, Project>,
+) -> Result<wavelyne_app::palette::ClipPalette, String> {
+    with_session(&project, |session| {
+        wavelyne_app::palette::palette(session.project())
+    })
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Several arrangements, and the clip launcher — TASK-437S
+//
+// ⛔ The arrangements are project state: every edit one operation through
+// `wavelyne_app::arrangements`. ⛔ A launch is NOT: it is a performance, held
+// beside pattern mode's switch (`Audio::listening`) and heard through the same
+// copy door (`Listening::heard`); only the scenes are saved and undone.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔⛔ **EVERY EDIT OF THE ARRANGEMENTS** — switch, new, copy, rename, delete,
+/// merge. One operation each. ⚠ `first_name` names the project's one
+/// arrangement when it has no entry yet (the page's words: Rust has no locale);
+/// a rename of it gives it that entry first, which is nobody's undo step.
+#[tauri::command]
+fn arrangements_edit(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    edit: wavelyne_app::arrangements::ArrangementsEdit,
+    first_name: Option<String>,
+) -> Result<wavelyne_app::SeamState, String> {
+    let first = first_name.unwrap_or_default();
+    let entry = with_session(&project, |session| {
+        wavelyne_app::arrangements::needs_entry(session.project(), &edit, &first)
+    })?;
+    if let Some(gesture) = entry {
+        commit(&project, gesture)?;
+    }
+    commit_planned(&audio, &project, |session| {
+        let made = wavelyne_app::arrangements::gesture(session.project(), &edit)?;
+        // ⛔ TASK-437S: a switch or a merge more than a room carries is refused
+        // before it is tried, in the producer's language.
+        match wavelyne_app::arrangements::room_refusal(&made, session.sharing()) {
+            Some(refusal) => Err(refusal),
+            None => Ok(made),
+        }
+    })
+}
+
+/// ⛔⛔ **EVERY EDIT OF THE LAUNCHER'S SCENES** — a row made (empty, or
+/// captured from the clips under the playhead), renamed, deleted, a slot
+/// filled or emptied. One operation each, one undo step.
+#[tauri::command]
+fn scenes_edit(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    edit: wavelyne_app::launch::SceneEdit,
+) -> Result<wavelyne_app::SeamState, String> {
+    commit_planned(&audio, &project, |session| {
+        wavelyne_app::launch::scene_gesture(session.project(), &edit)
+    })
+}
+
+/// ⛔ **One change to the performance, on the next boundary** — the body of
+/// every launch command. ⚠ Refused in pattern mode, which plays the open
+/// pattern; the launched tracks' audio is read again from the playhead while
+/// the transport rolls (`Playback::refresh`), so nothing buffered plays past
+/// the boundary.
+fn launch_change(
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    act: impl FnOnce(
+        &wavelyne_project::Project,
+        &mut wavelyne_app::launch::Performance,
+        u64,
+    ) -> Result<Vec<wavelyne_project::TrackId>, String>,
+) -> Result<wavelyne_app::launch::LaunchView, String> {
+    let rolling = audio.controls.state().is_rolling();
+    let playhead = playhead_tick(audio);
+    let (touched, view) = with_session(project, |session| match audio.listening.lock() {
+        Ok(mut listening) => {
+            if listening.mode() == wavelyne_app::patternplay::Mode::Pattern {
+                return Err(
+                    "Switch to Song to launch clips: pattern mode loops the open pattern."
+                        .to_owned(),
+                );
+            }
+            let song = session.project();
+            let lead = if rolling { u64::from(song.ppq()) } else { 0 };
+            let performance = listening.performance_mut();
+            // ⛔ TASK-437S: pressed while it rolls with *Record the performance*
+            // on, a take begins here if none is open, so this press is in it.
+            if rolling {
+                performance.begin_take(playhead);
+            }
+            let at = wavelyne_app::launch::boundary(song, playhead, performance.quantize(), lead);
+            let touched = act(song, performance, at)?;
+            performance.rebuild(song);
+            Ok((touched, performance.view(song, playhead, rolling)))
+        }
+        Err(_) => Err("the transport is in an unknown state after an earlier failure".to_owned()),
+    })??;
+    if rolling {
+        if let Ok(mut playback) = audio.playback.lock() {
+            playback.refresh(&touched);
+        }
+    }
+    // ⛔ The lookahead and the plan follow through the one path from the model
+    // to the engine, as pattern mode's switch does.
+    reproject(audio, project)?;
+    Ok(view)
+}
+
+/// ⛔ **What the launcher draws** — every track's playing and queued clip, and
+/// every scene. Read-only.
+#[tauri::command]
+fn launch_view(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<wavelyne_app::launch::LaunchView, String> {
+    let rolling = audio.controls.state().is_rolling();
+    let playhead = playhead_tick(&audio);
+    with_session(&project, |session| match audio.listening.lock() {
+        Ok(listening) => Ok(listening
+            .performance()
+            .view(session.project(), playhead, rolling)),
+        Err(_) => Err("the transport is in an unknown state after an earlier failure".to_owned()),
+    })?
+}
+
+/// ⛔⛔ **RECORD THE PERFORMANCE, ON OR OFF** — TASK-437S (FL Studio's
+/// performance-mode recording, by function). On while the transport rolls, a
+/// take begins at the playhead (otherwise at the next Play); off, the take
+/// lands on the current arrangement as ONE operation (`launch::take_gesture`).
+/// ⚠ Refused in pattern mode, which plays the open pattern, not the song.
+#[tauri::command]
+fn launch_record(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    on: bool,
+) -> Result<wavelyne_app::launch::LaunchView, String> {
+    let rolling = audio.controls.state().is_rolling();
+    let playhead = playhead_tick(&audio);
+    let ended = match audio.listening.lock() {
+        Ok(mut listening) => {
+            if on && listening.mode() == wavelyne_app::patternplay::Mode::Pattern {
+                return Err(
+                    "Switch to Song to record the performance: pattern mode loops the open \
+                     pattern."
+                        .to_owned(),
+                );
+            }
+            let performance = listening.performance_mut();
+            performance.set_recording(on);
+            if on {
+                if rolling {
+                    performance.begin_take(playhead);
+                }
+                None
+            } else {
+                performance.end_take(playhead)
+            }
+        }
+        Err(_) => {
+            return Err("the transport is in an unknown state after an earlier failure".to_owned())
+        }
+    };
+    land_launcher_take(&audio, &project, ended, !rolling);
+    launch_view(audio, project)
+}
+
+/// ⛔ **A take of the launcher's performance begins where Play starts the
+/// transport** — TASK-437S. ⚠ Only with *Record the performance* on, in song
+/// mode, and when none is open.
+fn begin_launcher_take(audio: &Audio) {
+    let playhead = playhead_tick(audio);
+    if let Ok(mut listening) = audio.listening.lock() {
+        if listening.mode() == wavelyne_app::patternplay::Mode::Song {
+            listening.performance_mut().begin_take(playhead);
+        }
+    }
+}
+
+/// ⛔ **At Stop, the launcher's take lands** — TASK-437S.
+fn end_launcher_take(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) {
+    let playhead = playhead_tick(audio);
+    let ended = audio
+        .listening
+        .lock()
+        .ok()
+        .and_then(|mut listening| listening.performance_mut().end_take(playhead));
+    land_launcher_take(audio, project, ended, true);
+}
+
+/// ⛔⛔ **A RECORDED PERFORMANCE, WRITTEN ONTO THE CURRENT ARRANGEMENT** —
+/// TASK-437S. ONE operation through the session (one undo; refused, as any
+/// step is, in a room past what it carries), what it wrote kept for the
+/// launcher to say. ⚠ Landed at a stop (`stopped`), the launcher hands every
+/// track back to its arrangement, which now holds the take, so Play again
+/// plays what was recorded; landed with the toggle going off while the
+/// transport rolls, the performance plays on.
+fn land_launcher_take(
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    ended: Option<(wavelyne_app::launch::Take, u64)>,
+    stopped: bool,
+) {
+    let Some((take, end)) = ended else {
+        return;
+    };
+    let landed = with_session(project, |session| {
+        let mut landing = wavelyne_app::launch::take_gesture(session.project(), &take, end);
+        let problem = landing.gesture.take().and_then(|gesture| {
+            session
+                .commit(gesture, now_ms())
+                .err()
+                .map(|error| error.to_string())
+        });
+        (landing, problem)
+    });
+    let Ok((landing, problem)) = landed else {
+        return;
+    };
+    let wrote = landing.clips > 0 && problem.is_none();
+    if let Ok(mut listening) = audio.listening.lock() {
+        let performance = listening.performance_mut();
+        if landing.clips > 0 || !landing.locked.is_empty() || problem.is_some() {
+            performance.reported(&landing, problem);
+        }
+        if stopped && wrote {
+            performance.release();
+        }
+    }
+    let _ = reproject(audio, project);
+}
+
+/// ⛔⛔ **THE LAUNCHER'S CLOCK** — TASK-437S, each pass of the playback
+/// worker: a scene's follow action that is due is laid a beat before it is
+/// needed (`Performance::advance`), and a take the transport stopped under on
+/// its own (a marker that stops it, a lesson's cue) lands where it stopped. ⚠
+/// The session is taken only while the launcher has something to watch.
+fn launcher_pass(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) {
+    let busy = audio.listening.lock().is_ok_and(|listening| {
+        listening.mode() == wavelyne_app::patternplay::Mode::Song
+            && listening.performance().wants_pass()
+    });
+    if !busy {
+        return;
+    }
+    let rolling = audio.controls.state().is_rolling();
+    let playhead = playhead_tick(audio);
+    let outcome = with_session(project, |session| match audio.listening.lock() {
+        Ok(mut listening) => {
+            let song = session.project();
+            let lead = u64::from(song.ppq());
+            let performance = listening.performance_mut();
+            let ended = performance.watch(playhead, rolling);
+            let touched = if rolling {
+                performance.advance(song, playhead, lead)
+            } else {
+                Vec::new()
+            };
+            if !touched.is_empty() {
+                performance.rebuild(song);
+            }
+            (touched, ended)
+        }
+        Err(_) => (Vec::new(), None),
+    });
+    let Ok((touched, ended)) = outcome else {
+        return;
+    };
+    if !touched.is_empty() {
+        // ⚠ As a launch does (`launch_change`): the launched tracks' audio is
+        // read again from the playhead, then the one path to the engine.
+        if let Ok(mut playback) = audio.playback.lock() {
+            playback.refresh(&touched);
+        }
+        let _ = reproject(audio, project);
+    }
+    land_launcher_take(audio, project, ended, true);
+}
+
+/// ⛔⛔ **LAUNCHES ONE CLIP ON ONE TRACK**, on the next boundary.
+#[tauri::command]
+fn launch_clip(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    clip: String,
+) -> Result<wavelyne_app::launch::LaunchView, String> {
+    let track = parse_track(&track)?;
+    let clip = parse_clip(&clip)?;
+    launch_change(&audio, &project, |song, performance, at| {
+        if wavelyne_project::arrangements::find_clip(song, clip).is_none() {
+            return Err("that clip is not in this project".to_owned());
+        }
+        performance.launch(track, clip, at);
+        Ok(vec![track])
+    })
+}
+
+/// ⛔⛔ **LAUNCHES A SCENE** — one row, every track on one boundary.
+#[tauri::command]
+fn launch_scene(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    scene: u32,
+) -> Result<wavelyne_app::launch::LaunchView, String> {
+    launch_change(&audio, &project, |song, performance, at| {
+        performance.launch_scene(song, scene as usize, at)?;
+        Ok(song.tracks().iter().map(|track| track.id).collect())
+    })
+}
+
+/// ⛔ **STOPS ONE TRACK, or every track** with `track` `None`, on the next
+/// boundary.
+#[tauri::command]
+fn launch_stop(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: Option<String>,
+) -> Result<wavelyne_app::launch::LaunchView, String> {
+    let track = track.as_deref().map(parse_track).transpose()?;
+    launch_change(&audio, &project, |song, performance, at| match track {
+        Some(one) => {
+            performance.stop(one, at);
+            Ok(vec![one])
+        }
+        None => {
+            performance.stop_all(song, at);
+            Ok(song.tracks().iter().map(|each| each.id).collect())
+        }
+    })
+}
+
+/// ⛔ **BACK TO THE ARRANGEMENT** — every track plays its timeline again from
+/// the next boundary.
+#[tauri::command]
+fn launch_back(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<wavelyne_app::launch::LaunchView, String> {
+    launch_change(&audio, &project, |song, performance, at| {
+        performance.back_to_song(at);
+        Ok(song.tracks().iter().map(|each| each.id).collect())
+    })
+}
+
+/// ⛔ **Where a launch lands** — `bar`, `beat` or `off`. ⚠ The page's choice
+/// for the session, never saved.
+#[tauri::command]
+fn launch_quantize(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    quantize: String,
+) -> Result<wavelyne_app::launch::LaunchView, String> {
+    launch_change(&audio, &project, |_, performance, _| {
+        performance.set_quantize(wavelyne_app::launch::Quantize::from_word(&quantize));
+        Ok(Vec::new())
+    })
+}
+
 /// ⛔ **What is INSIDE one clip** — TASK-055, the piano roll's view.
 ///
 /// ⚠ The arrangement's `clips` answers where a clip sits; this answers what it
@@ -5342,6 +5829,35 @@ fn audio_editor_transients(
     })?
 }
 
+/// ⛔⛔ **WHERE A CHOP CUTS** — TASK-437S (FL Studio's *chop by transients* and *by file
+/// regions*, by function): each audio clip's hits, by the audio editor's own detector, or its
+/// file's cue points and regions, as ticks inside it. ⚠ The page sends them as ONE `cut`, so the
+/// chop is one undo. ⚠ `(async)`: this reads files, as `audio_editor_transients` does.
+///
+/// ⛔ R9-1: **the files are read with the session's lock given back.** Every chosen clip's file
+/// is opened and decoded for its hits (or read for its regions); under the lock, a selection of
+/// long takes held every command and the playback worker for as long as that took. The project
+/// is copied out under the lock, its undo log left behind, and the chop asked of the copy.
+#[tauri::command(async)]
+fn arrangement_chop_points(
+    project: tauri::State<'_, Project>,
+    clips: Vec<String>,
+    by: wavelyne_app::playlist::ChopBy,
+) -> Result<Vec<wavelyne_project::cut::CutAt>, String> {
+    let copy = with_session(&project, |session| session.project().without_history())?;
+    wavelyne_app::playlist::chop_points(&copy, &clips, by)
+}
+
+/// ⛔ **The whole song's clips, coarsely, for the zoom bar's mini preview** — TASK-437S.
+#[tauri::command(async)]
+fn arrangement_overview(
+    project: tauri::State<'_, Project>,
+) -> Result<wavelyne_app::playlist::ArrangementOverview, String> {
+    with_session(&project, |session| {
+        wavelyne_app::playlist::overview(session.project())
+    })
+}
+
 /// ⛔⛔ **A SPAN OF AN AUDIO CLIP MOVED IN PITCH, FORMANTS KEPT** — TASK-412,
 /// FR-120. One undoable operation.
 ///
@@ -5598,6 +6114,14 @@ fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
     }
     let label = panel_label(&region);
 
+    // ⛔ **One panel window opened at a time** — TASK-430A. At launch the
+    // reopening thread ([`reopen_panels`]) and a press on the page can both ask
+    // for the same region; without this the second found a window still being
+    // placed, showed it mid-placing, and the two raced over its size.
+    let _opening = PANEL_OPENING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+
     // ⚠ Already made: show it where it was left, rather than building a
     // second one. This is the whole reason hiding beats destroying.
     if let Some(held) = app.get_webview_window(&label) {
@@ -5635,11 +6159,41 @@ fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
         let _ = window.destroy();
         return Err(CLOSING.to_owned());
     }
-    place_panel_window(&app, &window, &region);
+    let placed = place_panel_window(&app, &window, &region);
     window.show().map_err(|error| error.to_string())?;
     window.set_focus().map_err(|error| error.to_string())?;
+    settle_panel_window(window, placed);
     broadcast_panels(&app);
     Ok(())
+}
+
+/// ⛔ See `panel_detach`: one panel window opened, or shown, at a time.
+static PANEL_OPENING: Mutex<()> = Mutex::new(());
+
+/// ⛔⛔ **A NEW PANEL WINDOW KEEPS THE SIZE IT WAS PLACED AT** — TASK-430A
+/// (carried from M5 and M6's closeout). ▶ On the signed 0.12.0, once in two
+/// probe runs, the third launch brought the Mixer back where it was left but
+/// 100 px taller, and that quit stored 1650×986 physical where every other
+/// run stores 1650×780: the window was sized after `place_panel_window` (a DPI
+/// message's suggested rectangle, the webview's first layout). ⚠ So a moment
+/// after it shows, and once more, its size is read and — if it drifted and is
+/// not maximised — put back (`window::drifted`). Off the command's thread: the
+/// two looks wait, and the window calls run through the event loop.
+fn settle_panel_window(window: WebviewWindow, placed: WindowGeometry) {
+    std::thread::spawn(move || {
+        for wait in [150, 600] {
+            std::thread::sleep(std::time::Duration::from_millis(wait));
+            let Ok(size) = window.inner_size() else {
+                return;
+            };
+            let maximized = window.is_maximized().unwrap_or(false);
+            if let Some((width, height)) =
+                wavelyne_app::window::drifted(placed, size.width, size.height, maximized)
+            {
+                let _ = window.set_size(PhysicalSize::new(width, height));
+            }
+        }
+    });
 }
 
 /// Every display's WORK AREA — the screen less its taskbar — as
@@ -5655,7 +6209,11 @@ fn work_areas(window: &WebviewWindow) -> Vec<DisplayBounds> {
 /// ⛔ **Puts a panel's new window where `window::panel_place` says** — where it
 /// was left if a display still holds it, else beside the main window, cascaded
 /// (TASK-398B). ⚠ Position before size, for `restore_geometry`'s reason.
-fn place_panel_window(app: &tauri::AppHandle, window: &WebviewWindow, region: &str) {
+fn place_panel_window(
+    app: &tauri::AppHandle,
+    window: &WebviewWindow,
+    region: &str,
+) -> WindowGeometry {
     let main = app.get_webview_window(MAIN_WINDOW);
     let main_rect = main
         .as_ref()
@@ -5679,6 +6237,7 @@ fn place_panel_window(app: &tauri::AppHandle, window: &WebviewWindow, region: &s
     if place.maximized {
         let _ = window.maximize();
     }
+    place
 }
 
 /// ⛔ **Saves where a panel's window is** under `panelWindows` — when it hides,
@@ -8449,6 +9008,9 @@ fn meter_clear_clip(audio: tauri::State<'_, Audio>, channel: u32) {
 /// the state it draws is the engine's, one block later.
 #[tauri::command]
 fn transport_play(audio: tauri::State<'_, Audio>) -> wavelyne_app::TransportState {
+    // ⛔ TASK-437S: with *Record the performance* on, the launcher's take
+    // begins where Play starts.
+    begin_launcher_take(&audio);
     audio.controls.play();
     transport_state(&audio)
 }
@@ -8463,12 +9025,15 @@ fn transport_play(audio: tauri::State<'_, Audio>) -> wavelyne_app::TransportStat
 fn transport_stop(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
 ) -> wavelyne_app::TransportState {
     audio.controls.stop();
     // ⚠ In the same command rather than as a second call from the front end.
     // Owner's requirement: recording stops on the press, and a round trip
     // between the two is a round trip of audio nobody asked to keep.
     let _ = stop_take(&app, &audio);
+    // ⛔ TASK-437S: and the launcher's recorded performance lands.
+    end_launcher_take(&audio, &project);
     transport_state(&audio)
 }
 
@@ -8496,6 +9061,8 @@ fn transport_toggle_record(
     if writing {
         audio.controls.stop();
         stop_take(&app, &audio)?;
+        // ⛔ TASK-437S: as Stop does, the launcher's take lands.
+        end_launcher_take(&audio, &project);
     } else {
         // ⛔⛔ **NO TAKE IN PATTERN MODE** — TASK-387C: *"pattern mode is a way
         // of listening, not an edit"*. A take is placed on the song's timeline
@@ -8530,6 +9097,8 @@ fn transport_toggle_record(
             *slot = pressed_on;
         }
         start_take(&audio)?;
+        // ⛔ TASK-437S: as Play does, the launcher's take begins.
+        begin_launcher_take(&audio);
         audio.controls.record();
     }
     Ok(transport_state(&audio))
@@ -10140,15 +10709,6 @@ fn device_set_param(
 ) -> Result<wavelyne_app::ParamChanged, String> {
     let track_id = parse_track(&track)?;
     let device_id = parse_device(&device)?;
-    let seam = commit_planned(&audio, &project, |session| {
-        let found = track_in(session.project(), track_id)?;
-        // ⛔ CRAPP5 — through `panel::set_param`, which completes a device whose
-        // params were never written instead of padding them with zeros (a
-        // factory instrument's Engine 0 is Wavetable).
-        wavelyne_app::panel::set_param(found, device_id, index, value)
-            .ok_or_else(|| "that device does not have that control".to_owned())
-    })?;
-
     // ⛔⛔ **THE PANEL COMES BACK WITH IT, SO A KNOB IS ONE ROUND TRIP.**
     //
     // ▶ Owner report, 2026-09-06: the knobs *"did nothing and it froze my
@@ -10161,8 +10721,14 @@ fn device_set_param(
     // and the readout formatted by it, so a page that patched its own state
     // locally would be the second answer gate 8 exists to prevent. Returning it
     // from here keeps one authority and halves the traffic.
-    let panel = panel_now(&audio, &project, track_id, device_id)?;
-    Ok(wavelyne_app::ParamChanged { seam, panel })
+    commit_with_panel(&audio, &project, track_id, device_id, |session| {
+        let found = track_in(session.project(), track_id)?;
+        // ⛔ CRAPP5 — through `panel::set_param`, which completes a device whose
+        // params were never written instead of padding them with zeros (a
+        // factory instrument's Engine 0 is Wavetable).
+        wavelyne_app::panel::set_param(found, device_id, index, value)
+            .ok_or_else(|| "that device does not have that control".to_owned())
+    })
 }
 
 /// ⛔ **One device on a track, as the project holds it now** — `None` when
@@ -10199,6 +10765,62 @@ fn panel_now(
         .and_then(|found| wavelyne_app::panel::device_panel(&found, rate)))
 }
 
+/// ⛔ **A device's edit, planned and committed ([`commit_planned`]), and its
+/// panel back with it** — one round trip, as a knob's (see `device_set_param`).
+fn commit_with_panel<E>(
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    track: wavelyne_project::TrackId,
+    device: wavelyne_project::id::DeviceId,
+    plan: impl FnOnce(
+        &mut Session,
+    ) -> Result<(wavelyne_project::OpKind, Vec<wavelyne_project::Edit>), E>,
+) -> Result<wavelyne_app::ParamChanged, String>
+where
+    String: From<E>,
+{
+    let seam = commit_planned(audio, project, plan)?;
+    let panel = panel_now(audio, project, track, device)?;
+    Ok(wavelyne_app::ParamChanged { seam, panel })
+}
+
+/// ⛔⛔ **A WRITE BUILT ON A DEVICE'S BLOCK, ASKED AND COMMITTED UNDER ONE HOLD
+/// OF THE SESSION** — F4-1's compare-and-set. `plan` answers `None` when the
+/// device holds another block than the one the write was built on (the quiet
+/// *moved*: nothing written, never a banner), else the one undo step. ⚠ Not
+/// `commit_planned`'s two holds: an undo landing between the check and the
+/// commit would be the very write the check refuses. Answers the panel as the
+/// write left it, or `None` for *moved*.
+fn commit_over(
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    track: wavelyne_project::TrackId,
+    device: wavelyne_project::id::DeviceId,
+    plan: impl FnOnce(
+        &wavelyne_project::track::Track,
+    ) -> Result<
+        Option<(wavelyne_project::OpKind, Vec<wavelyne_project::Edit>)>,
+        String,
+    >,
+) -> Result<Option<wavelyne_app::ParamChanged>, String> {
+    let landed = with_session(project, |session| -> Result<bool, String> {
+        let found = track_in(session.project(), track)?;
+        let Some(gesture) = plan(found)? else {
+            return Ok(false);
+        };
+        session
+            .commit(gesture, now_ms())
+            .map_err(|error| error.to_string())?;
+        Ok(true)
+    })??;
+    if !landed {
+        return Ok(None);
+    }
+    let seam = seam_state(audio, project)?;
+    let panel = panel_now(audio, project, track, device)?;
+    Ok(Some(wavelyne_app::ParamChanged { seam, panel }))
+}
+
 /// ⛔⛔ **Draw one of an instrument's envelope shapes by hand** — TASK-378.
 ///
 /// ⛔ **One gesture, so one undo step**: the device's drawn block and the
@@ -10218,12 +10840,10 @@ fn device_draw_envelope(
 ) -> Result<wavelyne_app::ParamChanged, String> {
     let track_id = parse_track(&track)?;
     let device_id = parse_device(&device)?;
-    let seam = commit_planned(&audio, &project, |session| {
+    commit_with_panel(&audio, &project, track_id, device_id, |session| {
         let found = track_in(session.project(), track_id)?;
         wavelyne_app::panel::draw_envelope(found, device_id, envelope, side, shape.as_ref())
-    })?;
-    let panel = panel_now(&audio, &project, track_id, device_id)?;
-    Ok(wavelyne_app::ParamChanged { seam, panel })
+    })
 }
 
 /// ⛔ **The drum machine's pads, as it plays them** — TASK-380. `None` for a
@@ -10254,8 +10874,8 @@ fn drum_pads_get(
 /// face reads the block again and puts its change on that one
 /// (`drumpads::set_pads_over`).
 ///
-/// ⛔ **Asked and committed under ONE hold of the session**, not
-/// `commit_planned`'s two: an undo landing between the check and the commit
+/// ⛔ **Asked and committed under ONE hold of the session** ([`commit_over`]),
+/// not `commit_planned`'s two: an undo landing between the check and the commit
 /// would be the very write the check refuses.
 #[tauri::command(async)]
 fn drum_pads_set(
@@ -10269,27 +10889,18 @@ fn drum_pads_set(
     use wavelyne_app::drumpads::{PadsAnswer, PadsMoved, PadsPlan};
     let track_id = parse_track(&track)?;
     let device_id = parse_device(&device)?;
-    let landed = with_session(&project, |session| -> Result<bool, String> {
-        let found = track_in(session.project(), track_id)?;
-        match wavelyne_app::drumpads::set_pads_over(found, device_id, &based_on, &pads)? {
-            PadsPlan::Moved => Ok(false),
-            PadsPlan::Edit(gesture) => {
-                session
-                    .commit(gesture, now_ms())
-                    .map_err(|error| error.to_string())?;
-                Ok(true)
-            }
-        }
-    })??;
-    if !landed {
-        return Ok(PadsAnswer::Moved(PadsMoved::NOW));
-    }
-    let seam = seam_state(&audio, &project)?;
-    let panel = panel_now(&audio, &project, track_id, device_id)?;
-    Ok(PadsAnswer::Written(Box::new(wavelyne_app::ParamChanged {
-        seam,
-        panel,
-    })))
+    let written = commit_over(&audio, &project, track_id, device_id, |found| {
+        Ok(
+            match wavelyne_app::drumpads::set_pads_over(found, device_id, &based_on, &pads)? {
+                PadsPlan::Edit(gesture) => Some(gesture),
+                PadsPlan::Moved => None,
+            },
+        )
+    })?;
+    Ok(match written {
+        Some(changed) => PadsAnswer::Written(Box::new(changed)),
+        None => PadsAnswer::Moved(PadsMoved::NOW),
+    })
 }
 
 /// ⛔ **What one of the drum machine's kits has** — the one-shots panel's kit
@@ -11632,6 +12243,35 @@ fn offline_plan_now(
     })
 }
 
+/// ⛔⛔ **A RENDER'S OWN PLUGINS, STARTED — AND THE PAGE SAYS SO WHILE THEY
+/// START** — TASK-368, TASK-368B: a sandbox per plugin, started from what the
+/// session's instances hold now ([`offline_plan_now`]) at `rate`, and closed
+/// when the answer drops. ⚠ Asking each live plugin for its state and starting
+/// a sandbox per plugin can take seconds before the first file, so the export
+/// bar says so meanwhile: set only when there is a plugin to start, and cleared
+/// the moment they have started — before the first file's progress takes over.
+fn start_offline_voices(
+    app: &tauri::AppHandle,
+    plugins: &tauri::State<'_, Plugins>,
+    copy: &wavelyne_project::Project,
+    rate: u32,
+) -> hosting::OfflineVoices {
+    let starting = !hosting::hosted_devices(copy).is_empty();
+    if starting {
+        with_signals(app, |signals| {
+            signals.export_state = wavelyne_audio::meter::export_state::STARTING_PLUGINS;
+        });
+    }
+    let plan = offline_plan_now(plugins, copy);
+    let voices = hosting::OfflineVoices::start(plan, rate, hosting::spawn_offline);
+    if starting {
+        with_signals(app, |signals| {
+            signals.export_state = wavelyne_audio::meter::export_state::NONE;
+        });
+    }
+    voices
+}
+
 /// What [`load_device`] needs to know about a device before it can load it.
 struct Loadable {
     /// Which format the file on **this** machine is.
@@ -11835,28 +12475,10 @@ fn export_companion(
     // started from what the session's instance holds NOW (`offline_plan_now` —
     // asked, not written anywhere), at the export's rate, and closed when
     // `plugins_for_export` drops at the end of this command, whatever happened.
-    // An export that writes no audio starts none.
+    // An export that writes no audio starts none. ⚠ TASK-368B: the export bar
+    // says so while they start (`start_offline_voices`).
     let mut plugins_for_export = if settings.writes.master || settings.writes.stems {
-        // ⛔⛔ **TASK-368B — AND THE PAGE SAYS SO WHILE IT DOES.** Asking each
-        // live plugin for its state and starting a sandbox per plugin can take
-        // seconds before file 1, and the export bar showed nothing for them.
-        // ⚠ Set only when there is a plugin to start, and cleared the moment
-        // they have started — before the first file's progress takes over.
-        let starting = !hosting::hosted_devices(&copy).is_empty();
-        if starting {
-            with_signals(&app, |signals| {
-                signals.export_state = wavelyne_audio::meter::export_state::STARTING_PLUGINS;
-            });
-        }
-        let plan = offline_plan_now(&plugins, &copy);
-        let voices =
-            hosting::OfflineVoices::start(plan, settings.render_rate(), hosting::spawn_offline);
-        if starting {
-            with_signals(&app, |signals| {
-                signals.export_state = wavelyne_audio::meter::export_state::NONE;
-            });
-        }
-        voices
+        start_offline_voices(&app, &plugins, &copy, settings.render_rate())
     } else {
         hosting::OfflineVoices::default()
     };
@@ -12179,6 +12801,8 @@ mod drag_spool {
                 pan: 0,
                 fine: 0,
                 channel: 0,
+                expression: Default::default(),
+                group: 0,
                 author: AuthorId::nil(),
             };
             source.notes.insert(note.id, note);
@@ -12469,6 +13093,8 @@ mod drag_spool {
                 pan: 0,
                 fine: 0,
                 channel: 0,
+                expression: Default::default(),
+                group: 0,
                 author: AuthorId::nil(),
             };
             source.notes.insert(note.id, note);
@@ -13875,6 +14501,9 @@ fn main() {
         // launch trips a firewall prompt on a machine where nobody has ever
         // opened a room. See `room.rs`.
         .manage(room::Room::default())
+        // ⛔ **Nor here** — MixSir's sidecar starts on *Send to my phone* and
+        // nothing else, for the same firewall reason. See `phone.rs`.
+        .manage(phone::Phone::default())
         // ⛔⛔ **THE CAMERA AND MICROPHONE CONSENT** — TASK-109A. ⚠ An `Arc`
         // rather than a plain value: the permission handler installed on the
         // webview outlives this call and has to read the same one the commands
@@ -13999,6 +14628,20 @@ fn main() {
             relay_read,
             room_running,
             room_diagnose,
+            // ⛔⛔ MixSir paired — TASK-437.
+            phone::phone_pair,
+            phone::phone_stop,
+            phone::phone_state,
+            // ⛔⛔ Wavelyne Retro Record — TASK-481–483.
+            retro::retro_status,
+            retro::retro_set,
+            retro::retro_capture,
+            retro::retro_wipe,
+            retro::retro_calibrate,
+            retro::retro_learn,
+            retro::retro_wave,
+            retro::retro_save,
+            retro::retro_triggers,
             sync_sharing,
             sync_outbox,
             sync_admit,
@@ -14069,6 +14712,8 @@ fn main() {
             sound_remove,
             sound_add,
             preview_on_track,
+            preview_clip,
+            preview_palette,
             preview_sound,
             pack_view,
             pack_add,
@@ -14134,6 +14779,18 @@ fn main() {
             arrangement_state,
             arrangement_clips,
             arrangement_edit,
+            arrangement_palette,
+            arrangement_chop_points,
+            arrangement_overview,
+            arrangements_edit,
+            scenes_edit,
+            launch_view,
+            launch_clip,
+            launch_scene,
+            launch_stop,
+            launch_back,
+            launch_quantize,
+            launch_record,
             arrangement_outline,
             editor_view,
             editor_note_on,
@@ -14226,10 +14883,53 @@ fn main() {
             // ⛔ A suggestion on every card and the strip, and *Mix it for me*
             // (Phase M6, TASK-420).
             finalcheck::finalcheck_mix_it,
+            // ⛔ The explorer's Find Similar (Phase M10): the scan, its bar, its cancel,
+            // the search and the A/B audition (TASK-484, TASK-485).
+            similar::find_similar_scan,
+            similar::find_similar_state,
+            similar::find_similar_cancel,
+            similar::find_similar_search,
+            similar::find_similar_audition,
             suggest::device_suggest,
             suggest::device_apply_suggestion,
             suggest::strip_suggest,
             suggest::strip_apply_suggestion,
+            // ⛔ Device wave 1 (Phase M8): the explorer's Kick and Bass Match, and
+            // Wavelyne Groove's library, its own feel and its print (TASK-444, TASK-447).
+            wave1::kick_bass_match,
+            wave1::kick_bass_audition,
+            wave1::groove_library,
+            wave1::groove_feel,
+            wave1::groove_set_custom,
+            wave1::groove_save_current,
+            wave1::groove_print,
+            // ⛔ Wavelyne Chord Trigger's pads and library, Wavelyne Glide's lane, and the
+            // scan's MIDI switches (TASK-448, TASK-449).
+            wave1_notes::chord_trigger_view,
+            wave1_notes::chord_trigger_library_set,
+            wave1_notes::glide_lane_get,
+            wave1_notes::glide_lane_set,
+            wave1_notes::scan_switches,
+            // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
+            storm::storm_view,
+            storm::storm_set_map,
+            storm::storm_presets,
+            storm::storm_apply_preset,
+            storm::storm_render_layers,
+            // ⛔ Wavelyne Siren's block and presets, and Wavelyne Dispersion Delay's curve
+            // (TASK-461–463).
+            wave2_siren::siren_state_get,
+            wave2_siren::siren_state_set,
+            wave2_siren::siren_presets,
+            wave2_siren::siren_preset_apply,
+            wave2_siren::dispersion_curve,
+            // ⛔ Wavelyne Grain Layers' layers (TASK-466).
+            grain_layers::grain_layers_view,
+            grain_layers::grain_layers_pick,
+            grain_layers::grain_layers_take,
+            grain_layers::grain_layers_embed,
+            grain_layers::grain_layers_preset,
+            grain_layers::grain_layers_find,
             // ⛔ Drags out of the DAW — a track, several or the arrangement, as
             // MIDI or audio, through `freally-drag` (TASK-367).
             drag_supported,
@@ -14261,6 +14961,9 @@ fn main() {
             // workers reach their state through the handle; the playback worker
             // needs the *project*, which is managed by now.
             start_playback(app.handle().clone());
+            // ⛔ TASK-483: what a trigger from outside the page saves — the
+            // foot-switch, and the global hotkey and the tray once opted in.
+            retro::install(app.handle());
             // ⛔⛔ **The rendition worker asks whether a clip still needs one
             // before it starts it** (425.2, ER10b), and skips one edited past —
             // a move dragged again, undone, a room peer's stream of moves,
@@ -14464,6 +15167,14 @@ fn main() {
                     // ⛔ TASK-408A: and they go with it, so the application
                     // ends — see `close_panel_windows`.
                     close_panel_windows(&window.app_handle().clone());
+                    // ⛔⛔ TASK-437: and the phone stops being served the moment
+                    // the window goes — not when the process gets round to
+                    // exiting. ⚠ A phone pulling the song off a laptop whose
+                    // DAW the producer closed is the defect `phone.rs` exists
+                    // to make impossible.
+                    if let Some(paired) = window.app_handle().try_state::<phone::Phone>() {
+                        paired.stop();
+                    }
                 }
 
                 // ⛔ **CLOSING A DETACHED PANEL HIDES IT** — TASK-063A, owner's
@@ -14515,6 +15226,12 @@ fn main() {
                     <tauri::AppHandle as tauri::Manager<_>>::try_state::<room::Room>(app)
                 {
                     room.stop();
+                }
+                // ⛔ And MixSir's, for the same reason (TASK-437).
+                if let Some(paired) =
+                    <tauri::AppHandle as tauri::Manager<_>>::try_state::<phone::Phone>(app)
+                {
+                    paired.stop();
                 }
             }
             // ⛔⛔ **AND THE JOURNAL REACHES THE PLATTER ON THE WAY OUT** — RC
@@ -14669,6 +15386,52 @@ mod tests {
         assert!(
             !AUDITIONS.still_wanted(rendering),
             "⛔ a render started before the stop would still load into the voice after it"
+        );
+    }
+
+    /// ⛔⛔ **VB-5 (488.2): THE EXPLORER'S `.mid` PREVIEW NEVER READS A FILE PAST THE BOUND.**
+    /// ▶ R7-4's sibling: a press on a `.mid` row read the file whole (`std::fs::read`), so a
+    /// gigabyte named `.mid` in a folder the producer picked was a gigabyte in memory.
+    #[test]
+    fn a_midi_preview_never_reads_a_file_past_the_bound() {
+        use wavelyne_explorer::smf;
+        let dir = std::env::temp_dir()
+            .join("wavelyne-preview-midi-bound")
+            .join(std::process::id().to_string());
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("a scratch folder");
+        let song = smf::write(&smf::OutSong {
+            ppq: 480,
+            tempo: vec![(0, 120.0)],
+            time_sig: vec![(0, 4, 4)],
+            tracks: vec![smf::OutTrack {
+                name: "loop".to_owned(),
+                notes: vec![smf::OutNote {
+                    start_tick: 0,
+                    length_ticks: 480,
+                    pitch: 60,
+                    velocity: 100,
+                }],
+            }],
+        });
+        let small = dir.join("small.mid");
+        std::fs::write(&small, &song).expect("written");
+        let heard = midi_preview_of(&small, 48_000.0).is_some();
+        // ⚠ The same song and a chunk no reader knows — skipped by the specification — past
+        // the bound.
+        let mut big = song;
+        let pad = wavelyne_explorer::similar::midi::MAX_MIDI_BYTES + 1;
+        big.extend_from_slice(b"XFIL");
+        big.extend_from_slice(&u32::try_from(pad).expect("fits").to_be_bytes());
+        big.resize(big.len() + pad, 0);
+        let huge = dir.join("huge.mid");
+        std::fs::write(&huge, &big).expect("written");
+        let refused = midi_preview_of(&huge, 48_000.0).is_none();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(heard, "a small .mid did not sound");
+        assert!(
+            refused,
+            "⛔ a .mid past the bound was read whole and played"
         );
     }
 

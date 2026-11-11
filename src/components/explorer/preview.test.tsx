@@ -159,9 +159,10 @@ describe('the preview player', () => {
   it('the arrows set a direction and report which one is set', async () => {
     const user = userEvent.setup();
     render(<PreviewPlayer />);
-    // ⚠ Forward is pressed to begin with, because that is what it is doing.
-    expect(screen.getByTestId('preview-forward')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('preview-reverse')).toHaveAttribute('aria-pressed', 'false');
+    // ⚠ Forward is chosen to begin with, because that is what it is doing. ⚠ THE LAYOUT PASS
+    // (TASK-437I): the two arrows are one segmented switch, so each reports `aria-checked`.
+    expect(screen.getByTestId('preview-forward')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('preview-reverse')).toHaveAttribute('aria-checked', 'false');
 
     await user.click(screen.getByTestId('preview-reverse'));
     expect(callBackend).toHaveBeenCalledWith('preview_set_reverse', { reverse: true });
@@ -169,7 +170,7 @@ describe('the preview player', () => {
     act(() => {
       usePreview.setState({ state: state({ reverse: true }) });
     });
-    expect(screen.getByTestId('preview-reverse')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('preview-reverse')).toHaveAttribute('aria-checked', 'true');
   });
 
   it('⛔ says why a sampler is silent rather than offering a dead button', () => {

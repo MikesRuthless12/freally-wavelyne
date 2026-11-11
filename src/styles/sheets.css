@@ -5,7 +5,11 @@
  *
  * - ⛔ **The tray is the panel's top band, never over the view** (owner, 2026-11-02): the full
  *   score's chip, then the tracks' chips scrolling sideways when they outrun it, then the slider
- *   and the PDF and Print keys — which wrap under the chips where the panel is narrow.
+ *   and the PDF and Print icons — which wrap under the chips where the panel is narrow.
+ * - ⛔ **THE LAYOUT PASS** (TASK-437I, direction C): the tray and the reader's bar sit on the
+ *   chassis with a lit edge under them; PDF, Print, Back and the sections are the kit's icons (its
+ *   own `kit.css`); the reader's page and section are a display window. No rendered key: the
+ *   panel is for reading.
  * - ⛔ **Every toggle: gray off, white under the pointer, Freally green on** — under the pointer
  *   too, each on rule with a `:hover` selector of its own so it outranks the hover
  *   (`styles/toggles.test.ts` reads this file; `components/sheets/sheets.css.test.ts` pins it).
@@ -30,7 +34,9 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--kit-chassis);
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
 }
 
 /* ⛔ The tracks' chips: one row, scrolling sideways when full — never wrapping over the sheets. */
@@ -101,13 +107,13 @@
   cursor: pointer;
 }
 
-.wavelyne-sheets-chip-name:hover {
+.wavelyne-sheets-chip-name:hover:not(:disabled) {
   color: var(--color-text);
   background: color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 
 .wavelyne-sheets-chip-name[aria-pressed='true'],
-.wavelyne-sheets-chip-name[aria-pressed='true']:hover {
+.wavelyne-sheets-chip-name[aria-pressed='true']:hover:not(:disabled) {
   color: var(--color-primary-ink);
   background: color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
@@ -150,13 +156,13 @@
   touch-action: none;
 }
 
-.wavelyne-sheets-grip:hover {
+.wavelyne-sheets-grip:hover:not(:disabled) {
   color: var(--color-text);
   border-color: var(--color-text-2);
 }
 
 .wavelyne-sheets-grip[aria-pressed='true'],
-.wavelyne-sheets-grip[aria-pressed='true']:hover {
+.wavelyne-sheets-grip[aria-pressed='true']:hover:not(:disabled) {
   color: var(--color-primary-ink);
   border-color: var(--color-primary-ink);
 }
@@ -171,14 +177,12 @@
 
 .wavelyne-sheets-chip-name:focus-visible,
 .wavelyne-sheets-grip:focus-visible,
-.wavelyne-sheets-card:focus-visible,
-.wavelyne-sheets-reader-back:focus-visible,
-.wavelyne-sheets-section:focus-visible {
+.wavelyne-sheets-card:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
-/* The slider and the PDF and Print keys, at the band's end — under the chips where narrow. */
+/* The slider and the PDF and Print icons, at the band's end — under the chips where narrow. */
 .wavelyne-sheets-tools {
   display: flex;
   flex: none;
@@ -236,7 +240,7 @@
   cursor: pointer;
 }
 
-.wavelyne-sheets-card:hover {
+.wavelyne-sheets-card:hover:not(:disabled) {
   color: var(--color-text);
   border-color: var(--color-text-2);
 }
@@ -295,29 +299,9 @@
   align-items: center;
   gap: var(--space-1) var(--space-2);
   padding: var(--space-1) var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.wavelyne-sheets-reader-back {
-  inline-size: 28px;
-  block-size: 28px;
-  padding: 0;
-  font: inherit;
-  color: var(--color-text-2);
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-
-/* ⚠ Back points the way the reading came from: right to left in Arabic. */
-.wavelyne-sheets-reader-back:dir(rtl) {
-  transform: scaleX(-1);
-}
-
-.wavelyne-sheets-reader-back:hover {
-  color: var(--color-text);
-  border-color: var(--color-text-2);
+  background: var(--kit-chassis);
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
 }
 
 .wavelyne-sheets-reader-name {
@@ -327,44 +311,44 @@
   font-weight: 600;
 }
 
-.wavelyne-sheets-reader-detail,
-.wavelyne-sheets-reader-page {
+.wavelyne-sheets-reader-detail {
   color: var(--color-text-2);
   font-size: var(--text-small);
   white-space: nowrap;
 }
 
-/* ⛔ The section navigator: a list of buttons, the playhead's section marked. */
-.wavelyne-sheets-sections ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* ⛔ The section navigator: ONE icon that opens the menu of every section (THE LAYOUT PASS). */
+.wavelyne-sheets-sections {
+  display: inline-flex;
+  align-items: center;
 }
 
-.wavelyne-sheets-section {
-  min-inline-size: 28px;
-  padding: 2px var(--space-2);
-  font: inherit;
+/* ⛔ The reader's readout — the page it is on, the section the playhead is in: a display window,
+   its figures in the mono stack (direction C's display strip, one line high). */
+.wavelyne-sheets-reader-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 28px;
+  padding-inline: var(--space-2);
+  color: var(--color-display-label);
+  font-family: var(--font-mono);
   font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--color-text-2);
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--color-display-bg);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
 }
 
-.wavelyne-sheets-section:hover {
-  color: var(--color-text);
-  border-color: var(--color-text-2);
-}
-
-.wavelyne-sheets-section[aria-current='location'] {
-  color: var(--color-primary-ink);
-  border-color: var(--color-primary-ink);
+.wavelyne-sheets-reader-section {
+  padding-inline-start: var(--space-2);
+  color: var(--color-display-ink);
+  border-inline-start: 1px solid var(--color-ctl-line);
+  text-shadow: var(--kit-display-glow);
 }
 
 /* A column, not a grid: a grid's rows took a page's height from its content, not its shape. */

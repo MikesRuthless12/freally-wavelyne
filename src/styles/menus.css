@@ -26,7 +26,7 @@
   font-size: var(--text-small);
 }
 
-.wavelyne-menu-button:hover,
+.wavelyne-menu-button:hover:not(:disabled),
 .wavelyne-menu-button[aria-expanded='true'] {
   background: var(--color-surface-2);
   color: var(--color-text);
@@ -227,7 +227,7 @@
   font-size: var(--text-micro);
 }
 
-.wavelyne-recent-action:hover {
+.wavelyne-recent-action:hover:not(:disabled) {
   background: var(--color-surface-2);
   color: var(--color-text);
 }

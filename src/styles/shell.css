@@ -49,7 +49,7 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
-.wavelyne-window-button:hover {
+.wavelyne-window-button:hover:not(:disabled) {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
@@ -57,7 +57,7 @@
 /* ⛔ The one filled hover in the shell. It is also not colour-only meaning: the
  * glyph is an ✕ whether or not the fill is there, and the button carries an
  * `aria-label`. */
-.wavelyne-window-button[data-danger='true']:hover {
+.wavelyne-window-button[data-danger='true']:hover:not(:disabled) {
   background: var(--color-error);
   color: var(--color-bg);
 }
@@ -72,81 +72,18 @@
 }
 
 /* ──────────────────────────────────────────────────────────────────────
- * The panel-glyph row — § F-34's five states.
+ * The panel-glyph row — § F-34's states, since THE LAYOUT PASS (TASK-437I)
+ * the kit's icon toggles (the cap and LED pip of kit.css, in the dense size).
  *
- * ⛔ **On and off differ in background and ring as well as in glyph colour.**
- * Colour alone would leave the row unreadable for anybody who cannot separate
- * purple from grey, which is a large share of the people who cannot see a
- * difference at all — and § F-34 says so explicitly.
- *
- * ⚠ The row is `repeat(auto-fit, minmax(...))` rather than a flex line, which
- * is § F-35's fluid distribution: the buttons share the leftover width instead
- * of leaving it in a gutter at the end.
+ * ⛔ **On and off differ in the pip's shape and the cap's floor as well as in
+ * the glyph's colour** — a hollow ring off, a lit dot on — so the row still
+ * reads for anybody who cannot separate green from grey.
  * ───────────────────────────────────────────────────────────────────── */
 .wavelyne-panel-row {
   display: flex;
   align-items: center;
   gap: var(--space-1);
 }
-
-.wavelyne-panel-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* ⛔ § F-35: hit targets never go below 24 × 24 CSS px, whatever the scale
-   * factor says. This is the floor, written as a floor. */
-  min-width: var(--hit-target-min);
-  min-height: var(--hit-target-min);
-  width: calc(var(--space-6) - var(--space-1));
-  height: calc(var(--titlebar-height) - var(--space-1));
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: transparent;
-  /* OFF — the dim state. */
-  color: var(--color-text-2);
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
-}
-
-/* HOVER — the glyph steps to full text colour and the surface appears. */
-.wavelyne-panel-button:hover {
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
-
-/* ON — lit. Glyph in the brand colour, a raised surface, an inset ring, and
- * the glow at 40 %. Four signals, only one of which is hue.
- *
- * ⚠ **The glyph and the ring are green INK, the glow is the lime** (the
- * Freally UI kit): a glyph is a line and a ring is a line, and the lime is
- * 1.6:1 on the light ground; the glow is light, which is what the lime is for.
- *
- * ⛔ **Gray off, white under the pointer, green on — with the pointer over it
- * or not** (owner, 2026-10-23, every toggle in every Freally app; TASK-340).
- * The `:hover` selector is the on rule's own, so it outranks the hover above
- * rather than tying with it: a region switched on under the pointer turns
- * green there and then (`toggles.test.ts`). */
-.wavelyne-panel-button[aria-pressed='true'],
-.wavelyne-panel-button[aria-pressed='true']:hover:not(:disabled) {
-  background: var(--color-surface-2);
-  border-color: var(--color-primary-ink);
-  box-shadow: var(--glow-primary);
-  color: var(--color-primary-ink);
-}
-
-/* DISABLED — § F-34 says the tooltip must say *why*, which is the component's
- * job; this is only the appearance. */
-.wavelyne-panel-button:disabled {
-  opacity: 0.4;
-}
-
-/* FOCUS — the standard ring, outside the button. ⚠ Unlike the window controls
- * these are not flush with the window's edge, so the ring is not clipped and
- * the default offset is right. */
 
 /* ─────────────────────────────────────────────────────────────────────────
  * THE IDENTITY — name, version and tagline, on the titlebar.
@@ -242,6 +179,26 @@
   white-space: nowrap;
 }
 
+/* ⛔⛔ **THE ENGINE IN A DISPLAY WINDOW** — THE LAYOUT PASS, TASK-437I (the
+ * owner's pick, direction C): while the device runs, its figures sit in a
+ * recessed window, the counts in the display's ink — 18 px, inside the 22 px
+ * strip. ⚠ A non-zero dropout count keeps its warning tone. */
+.wavelyne-status-engine[data-display='true'] {
+  box-sizing: border-box;
+  block-size: 18px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-display-bg);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 55%),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-status-engine[data-display='true'] .wavelyne-status-number:not([data-hot='true']) {
+  color: var(--color-display-ink);
+}
+
 /* ⛔ Monospace for anything that counts. A proportional face changes width as
  * the digits change and the whole line shuffles sideways — the same reason the
  * preview player's time readout is specified as mono. */
@@ -274,18 +231,13 @@
 /* ⛔ § F-35's floor still applies to a control in a 22 px strip: the button
  * overhangs the strip rather than shrinking below a hittable size, exactly as
  * the panel buttons do in a 32 px titlebar. */
-.wavelyne-status-resume {
-  min-height: var(--hit-target-min);
+/* ⚠ THE LAYOUT PASS (TASK-437I): *Resume* is the pass's text button
+ * (`controls.css`), held to the hit-target floor rather than its 28 px. */
+.wavelyne-statusbar .wavelyne-status-resume {
+  min-block-size: var(--hit-target-min);
+  padding-block: 0;
   padding-inline: var(--space-2);
-  border: 1px solid var(--color-warning);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-warning);
   font-size: var(--text-micro);
-}
-
-.wavelyne-status-resume:hover {
-  background: var(--color-surface-2);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

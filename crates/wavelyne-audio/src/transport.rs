@@ -515,7 +515,23 @@ pub struct BlockTimeline {
     /// milliseconds is a legitimate thing to build and the engine has to say it
     /// cannot represent it rather than render three of the eight repeats.
     pub overflowed: bool,
+    /// ⛔⛔ **Did a Skip marker move the playhead in this block?** — TASK-437S.
+    ///
+    /// ▶ Not a wrap: the playback worker reads across a loop it is told of, and
+    /// a skip is one it is not. So the engine publishes it as a JUMP, and the
+    /// worker re-reads its rings from the playhead, as after a rolling locate.
+    pub jumped: bool,
+    /// ⛔ **The frame a Pause marker stopped the transport on** — TASK-437S.
+    /// Every span from it on stands still at the marker, and the engine renders
+    /// it stopped.
+    pub paused_at: Option<usize>,
+    /// Where each span a marker jump cut stopped, in subticks — [`NO_CUT`] for
+    /// every other span. See [`Self::span_end`].
+    cuts: [u64; MAX_SPANS],
 }
+
+/// ⚠ A span no marker jump cut. See [`BlockTimeline::span_end`].
+const NO_CUT: u64 = u64::MAX;
 
 impl Default for BlockTimeline {
     fn default() -> Self {
@@ -526,6 +542,9 @@ impl Default for BlockTimeline {
             click_count: 0,
             wrapped: false,
             overflowed: false,
+            jumped: false,
+            paused_at: None,
+            cuts: [NO_CUT; MAX_SPANS],
         }
     }
 }
@@ -541,6 +560,24 @@ impl BlockTimeline {
     #[must_use]
     pub fn clicks(&self) -> &[Click] {
         &self.clicks[..self.click_count]
+    }
+
+    /// ⛔⛔ **Where span `index` ends on the timeline**, in subticks, with
+    /// `position` the playhead after the block — TASK-437S.
+    ///
+    /// ▶ The next span's start, which after a loop wrap is BEHIND this one's —
+    /// how the plan tells a wrap (`RenderPlan::set_span`). ⛔ But a span a Skip
+    /// marker cut ends where it was cut: handed the landing, the plan would
+    /// drain every note and read every curve across the bars that were skipped.
+    #[must_use]
+    pub fn span_end(&self, index: usize, position: u64) -> u64 {
+        match self.cuts.get(index) {
+            Some(&cut) if cut != NO_CUT => cut,
+            _ => self
+                .spans()
+                .get(index + 1)
+                .map_or(position, |next| next.start_subtick),
+        }
     }
 
     fn push_span(&mut self, span: Span) {
@@ -574,6 +611,178 @@ pub struct LoopRegion {
     pub end: u64,
     /// Is looping on?
     pub enabled: bool,
+}
+
+/// ⛔⛔ **WHAT A TIME MARKER DOES TO THE PLAYHEAD** — TASK-437S, the project's
+/// `MarkerAction` as the transport reads it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MarkAction {
+    /// A label. ⚠ The default.
+    #[default]
+    None,
+    /// Play from the song's start begins here.
+    Start,
+    /// Reaching the next marker — the song's end after the last — goes back here.
+    Loop,
+    /// Reaching this marker goes on to the next one.
+    Skip,
+    /// Reaching this marker stops the transport on it.
+    Pause,
+}
+
+/// ⛔ **What the moving playhead does at a [`Cue`].** Ticks, like
+/// [`LoopRegion`]; the transport converts when it cuts a block.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CueKind {
+    /// Back to `start`, a Loop marker, exactly as the brace wraps: the
+    /// overshoot carried, a new pass.
+    Wrap {
+        /// The Loop marker.
+        start: u64,
+    },
+    /// On to `to`, the marker after a Skip marker.
+    Jump {
+        /// The next marker.
+        to: u64,
+    },
+    /// Stop, on the marker.
+    Pause,
+}
+
+impl CueKind {
+    /// ⛔ Which wins when two fall on one tick: going back first (a Pause on a
+    /// loop's end *"pauses unless the preceding marker is the Loop type"*),
+    /// then going on, then stopping.
+    const fn rank(self) -> u8 {
+        match self {
+            Self::Wrap { .. } => 0,
+            Self::Jump { .. } => 1,
+            Self::Pause => 2,
+        }
+    }
+}
+
+/// One place where the moving playhead does something.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Cue {
+    /// Where, in ticks.
+    pub at: u64,
+    /// What.
+    pub kind: CueKind,
+}
+
+/// ⛔⛔ **THE PROJECT'S TIME MARKERS, COMPILED FOR THE TRANSPORT** — TASK-437S.
+///
+/// ▶ Built off the audio thread (`wavelyne_app::timing::timing_of`) and
+/// carried in [`Timing`], so the callback only binary-searches it. ⚠ One cue a
+/// tick, sorted, the winner already chosen — see [`CueKind::rank`].
+///
+/// ⛔ **The rules the transport keeps** (see [`Transport::advance`]):
+/// - a cue acts when the MOVING playhead reaches it — never where Play was
+///   pressed, nor where a jump or a wrap lands, so Play on a Pause marker plays
+///   on from it;
+/// - nothing acts during a count-in or a take, which run straight on — the
+///   rule [`Transport::active_loop`] already keeps;
+/// - the loop brace, with the playhead inside it, wins: a cue at or past its
+///   end is never reached, and one inside it acts only if it keeps the
+///   playhead inside.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MarkerMap {
+    cues: Vec<Cue>,
+    start: Option<u64>,
+}
+
+impl MarkerMap {
+    /// ⛔ **Compiles `(tick, action)` marks**, in any order. `song_end` is
+    /// where a Loop marker with no marker after it goes back from, in ticks.
+    ///
+    /// ⛔ Off the audio thread: it sorts and allocates.
+    #[must_use]
+    pub fn new(marks: &[(u64, MarkAction)], song_end: u64) -> Self {
+        let mut marks = marks.to_vec();
+        marks.sort_by_key(|&(tick, _)| tick);
+        let start = marks
+            .iter()
+            .find(|&&(_, action)| action == MarkAction::Start)
+            .map(|&(tick, _)| tick);
+
+        // ⚠ Walked a TICK at a time: "the next marker" is the next tick that
+        // carries one, so two markers on one tick are one place.
+        let mut cues = Vec::new();
+        let mut from = 0;
+        while let Some(&(tick, _)) = marks.get(from) {
+            let to = from + marks[from..].partition_point(|&(at, _)| at == tick);
+            let here = |wanted| marks[from..to].iter().any(|&(_, action)| action == wanted);
+            let next = marks.get(to).map(|&(at, _)| at);
+            if here(MarkAction::Loop) {
+                let end = next.unwrap_or(song_end);
+                if end > tick {
+                    cues.push(Cue {
+                        at: end,
+                        kind: CueKind::Wrap { start: tick },
+                    });
+                }
+            }
+            if let (true, Some(next)) = (here(MarkAction::Skip), next) {
+                cues.push(Cue {
+                    at: tick,
+                    kind: CueKind::Jump { to: next },
+                });
+            }
+            if here(MarkAction::Pause) {
+                cues.push(Cue {
+                    at: tick,
+                    kind: CueKind::Pause,
+                });
+            }
+            from = to;
+        }
+        // ⛔ One cue a tick, the winner first — see `CueKind::rank`.
+        cues.sort_by_key(|cue| (cue.at, cue.kind.rank()));
+        cues.dedup_by_key(|cue| cue.at);
+        Self { cues, start }
+    }
+
+    /// Every cue, in order.
+    #[must_use]
+    pub fn cues(&self) -> &[Cue] {
+        &self.cues
+    }
+
+    /// Where Play from the song's start begins, in ticks — the earliest Start
+    /// marker.
+    #[must_use]
+    pub const fn start(&self) -> Option<u64> {
+        self.start
+    }
+
+    /// The cues the playhead has still to reach from `position`, in subticks.
+    /// ⛔ The audio thread: one binary search.
+    fn after(&self, position: u64) -> &[Cue] {
+        let from = self
+            .cues
+            .partition_point(|cue| cue.at.saturating_mul(SUBTICKS_PER_TICK) <= position);
+        &self.cues[from..]
+    }
+}
+
+/// Where a run of [`Transport::advance`] has to stop, in subticks, and what
+/// then.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Stop {
+    at: u64,
+    then: Then,
+}
+
+/// What the playhead does when a run reaches its [`Stop`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Then {
+    /// Back round this region — the brace, or a Loop marker's.
+    Wrap(LoopRegion),
+    /// On to here, in subticks — a Skip marker.
+    Jump { to: u64 },
+    /// Stop on the cue — a Pause marker.
+    Pause,
 }
 
 /// ⛔ **The longest count-in the transport will accept**, in subticks.
@@ -698,6 +907,9 @@ pub struct Timing {
     /// ⚠ `enabled: false` is carried rather than dropped, so switching the loop
     /// off is a change the handover sees — see [`Transport::active_loop`].
     pub loop_region: Option<LoopRegion>,
+    /// ⛔ **The time markers' actions** — TASK-437S. `Vec`-backed, so they
+    /// cross the way the maps do: swapped, never dropped on the audio thread.
+    pub markers: MarkerMap,
 }
 
 /// The transport.
@@ -739,6 +951,8 @@ pub struct Transport {
     /// ⛔⛔ **HOW MANY TIMES THE PLAYHEAD HAS WRAPPED A LOOP** — R1 (review
     /// item 1). Never reset; see [`Transport::laps`].
     laps: u64,
+    /// ⛔ The time markers' actions — TASK-437S. See [`MarkerMap`].
+    markers: MarkerMap,
 }
 
 impl Transport {
@@ -760,6 +974,7 @@ impl Transport {
             record_from: 0,
             pre_roll: 0,
             laps: 0,
+            markers: MarkerMap::default(),
         }
     }
 
@@ -866,6 +1081,8 @@ impl Transport {
             .filter(|region| region.end > region.start);
         timing.loop_region = self.loop_region;
         self.loop_region = arrived;
+        // ⛔ TASK-437S: and the markers, swapped like the maps.
+        std::mem::swap(&mut self.markers, &mut timing.markers);
     }
 
     /// ⛔ **How many seconds are left before recording starts.**
@@ -1041,7 +1258,17 @@ impl Transport {
     /// ⚠ Abandons a count-in that was in flight. Pressing Play during one is
     /// a producer saying *never mind the take*, and a pre-roll left running
     /// would park the playhead for four bars of silent Play.
+    ///
+    /// ⛔ TASK-437S: **Play from the song's start begins at its Start marker** —
+    /// decided here, where the playhead is, so every door that presses Play
+    /// gets it and the engine hears the move as the jump it is. ⚠ Only from a
+    /// standing transport at subtick 0: a placed playhead plays where it is.
     pub fn play(&mut self) {
+        if !self.state.is_rolling() && self.position == 0 {
+            if let Some(start) = self.markers.start() {
+                self.position = start.saturating_mul(SUBTICKS_PER_TICK);
+            }
+        }
         self.state = State::Playing;
         self.remainder = 0.0;
         self.pre_roll = 0;
@@ -1164,12 +1391,10 @@ impl Transport {
             let advance_exact = rate * remaining as f64 + self.remainder;
 
             // Where the run has to stop: the loop end, if we are inside the
-            // region and would cross it.
-            let boundary = self.loop_boundary();
-
-            let (used, wrapped) = match boundary {
-                Some(end) if self.position < end => {
-                    let to_end = end - self.position;
+            // region and would cross it — or, TASK-437S, a marker's cue.
+            let (used, hit) = match self.next_stop() {
+                Some(stop) if self.position < stop.at => {
+                    let to_end = stop.at - self.position;
                     #[allow(clippy::cast_precision_loss)]
                     let to_end_exact = to_end as f64;
                     if to_end_exact <= advance_exact && rate > 0.0 {
@@ -1181,14 +1406,15 @@ impl Transport {
                         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                         let frames_to_end =
                             ((to_end_exact - self.remainder) / rate).ceil() as usize;
-                        (frames_to_end.clamp(1, remaining), true)
+                        (frames_to_end.clamp(1, remaining), Some(stop))
                     } else {
-                        (remaining, false)
+                        (remaining, None)
                     }
                 }
-                _ => (remaining, false),
+                _ => (remaining, None),
             };
 
+            let index = timeline.span_count;
             timeline.push_span(Span {
                 start_frame: cursor,
                 frames: used,
@@ -1206,15 +1432,18 @@ impl Transport {
             self.remainder = moved_exact - moved as f64;
             self.position = self.position.saturating_add(moved);
 
-            if wrapped {
-                if let Some(region) = self.loop_region {
+            match hit {
+                Some(Stop {
+                    then: Then::Wrap(region),
+                    ..
+                }) => {
                     // ⚠ The overshoot is carried into the new position, so the
                     // loop is seamless rather than re-quantised to the loop
                     // start every time round.
                     // ⛔ **Both ends converted to subticks FIRST.** `position`
                     // is in subticks and `LoopRegion` is in ticks — 65 536 of
                     // one to the other — and this arithmetic used to mix them.
-                    // `loop_boundary` converts when it decides *where* to cut
+                    // `next_stop` converts when it decides *where* to cut
                     // the block; this converts when it decides where to land.
                     //
                     // ⚠ **Every loop that did not start at tick 0 jumped to the
@@ -1233,6 +1462,51 @@ impl Transport {
                     // ⛔ R1: the next span is the next pass.
                     self.laps = self.laps.wrapping_add(1);
                 }
+                Some(Stop {
+                    at,
+                    then: Then::Jump { to },
+                }) => {
+                    // ⛔⛔ TASK-437S: **a Skip marker, cut and carried as the
+                    // wrap is** — the overshoot lands past the next marker by
+                    // what it ran past this one, and the span ends where it
+                    // was cut (`BlockTimeline::span_end`).
+                    let overshoot = self.position.saturating_sub(at);
+                    if timeline.span_count > index {
+                        timeline.cuts[index] = at;
+                    }
+                    self.position = to.saturating_add(overshoot);
+                    timeline.jumped = true;
+                    // ⛔⛔ **TWO passes on, not one.** ▶ The note ring steps
+                    // over every event of an earlier pass (`drain_lap`), and
+                    // what the worker pushed ahead is this pass's look-ahead —
+                    // the skipped bars — and, a beat before a brace's end, the
+                    // brace's NEXT pass, stamped one more. Drained here, either
+                    // would play at once on the landing frame. Two on, both are
+                    // over; the worker hears the jump and pushes from the
+                    // landing, as after a rolling locate.
+                    self.laps = self.laps.wrapping_add(2);
+                }
+                Some(Stop {
+                    at,
+                    then: Then::Pause,
+                }) => {
+                    // ⛔⛔ TASK-437S: **a Pause marker stops the transport ON
+                    // it**, and the rest of the block stands still there — a
+                    // stationary span, as a stopped transport renders, which
+                    // the engine renders stopped (`BlockTimeline::paused_at`).
+                    self.position = at;
+                    self.stop();
+                    cursor += used;
+                    timeline.paused_at = Some(cursor);
+                    timeline.push_span(Span {
+                        start_frame: cursor,
+                        frames: frames - cursor,
+                        start_subtick: at,
+                        lap: self.laps,
+                    });
+                    break;
+                }
+                None => {}
             }
 
             cursor += used;
@@ -1403,23 +1677,92 @@ impl Transport {
     /// stamped each note with the wrapped position, so the two takes of one
     /// performance disagreed. Recording now runs straight on past the loop's
     /// end, audio and MIDI alike; the loop still applies to playback.
+    ///
+    /// ⛔⛔ **AND A LOOP MARKER THE PLAYHEAD WILL GO BACK FROM IS A LOOP** —
+    /// TASK-437S. ▶ Reported here, so the engine hands it to the worker (which
+    /// then reads across it seamlessly, as across the brace), to the plan
+    /// (which ends the span before the wrap at its end) and to every hosted
+    /// plugin's cycle — one answer for all of them.
     #[must_use]
     pub fn active_loop(&self) -> Option<LoopRegion> {
-        self.loop_region.filter(|region| {
-            region.enabled && !matches!(self.state, State::CountingIn | State::Recording)
+        if !self.markers_live() {
+            return None;
+        }
+        match self.next_stop() {
+            Some(Stop {
+                then: Then::Wrap(region),
+                ..
+            }) => Some(region),
+            _ => self.loop_region.filter(|region| region.enabled),
+        }
+    }
+
+    /// ⚠ Neither the brace nor a marker acts during a count-in or a take.
+    fn markers_live(&self) -> bool {
+        !matches!(self.state, State::CountingIn | State::Recording)
+    }
+
+    /// ⛔ **Where the moving playhead has to stop its run next, and what then**
+    /// — the brace's end while it is inside it, or the first marker cue that
+    /// acts. ⛔ The audio thread: a binary search and a few steps.
+    fn next_stop(&self) -> Option<Stop> {
+        if !self.markers_live() {
+            return None;
+        }
+        let brace = self.loop_region.filter(|region| region.enabled);
+        let span = brace.map(|region| {
+            (
+                region.start.saturating_mul(SUBTICKS_PER_TICK),
+                region.end.saturating_mul(SUBTICKS_PER_TICK),
+            )
+        });
+        if let Some(stop) = self.next_cue(span) {
+            return Some(stop);
+        }
+        let (region, (start, end)) = brace.zip(span)?;
+        (self.position >= start && self.position < end).then_some(Stop {
+            at: end,
+            then: Then::Wrap(region),
         })
     }
 
-    /// The loop end, if the playhead is inside an enabled region.
-    fn loop_boundary(&self) -> Option<u64> {
-        let region = self.active_loop()?;
-        let start = region.start.saturating_mul(SUBTICKS_PER_TICK);
-        let end = region.end.saturating_mul(SUBTICKS_PER_TICK);
-        if self.position >= start && self.position < end {
-            Some(end)
-        } else {
-            None
+    /// ⛔⛔ **The first marker cue that acts**, given the brace in subticks.
+    ///
+    /// ⛔ **The brace wins.** With the playhead short of its end, a cue at or
+    /// past the end is never reached — the playhead goes round first — and a
+    /// cue reached inside it acts only if it keeps the playhead inside: the
+    /// producer braced those bars to hear them. ⚠ At most two cues are passed
+    /// over that way (the one segment that straddles each end), so this stays
+    /// a few steps on the audio thread however many markers there are.
+    fn next_cue(&self, brace: Option<(u64, u64)>) -> Option<Stop> {
+        for cue in self.markers.after(self.position) {
+            let at = cue.at.saturating_mul(SUBTICKS_PER_TICK);
+            let (then, lands) = match cue.kind {
+                CueKind::Wrap { start } => (
+                    Then::Wrap(LoopRegion {
+                        start,
+                        end: cue.at,
+                        enabled: true,
+                    }),
+                    Some(start.saturating_mul(SUBTICKS_PER_TICK)),
+                ),
+                CueKind::Jump { to } => {
+                    let to = to.saturating_mul(SUBTICKS_PER_TICK);
+                    (Then::Jump { to }, Some(to))
+                }
+                CueKind::Pause => (Then::Pause, None),
+            };
+            if let Some((start, end)) = brace.filter(|&(_, end)| self.position < end) {
+                if at >= end {
+                    return None;
+                }
+                if at > start && lands.is_some_and(|to| !(start..end).contains(&to)) {
+                    continue;
+                }
+            }
+            return Some(Stop { at, then });
         }
+        None
     }
 
     /// Finds every beat crossed in this block and where it landed.
@@ -1443,6 +1786,11 @@ impl Transport {
         let mut spans = [Span::default(); MAX_SPANS];
         let count = timeline.span_count.min(MAX_SPANS);
         spans[..count].copy_from_slice(&timeline.spans[..count]);
+        // ⛔ TASK-437S: **nor the still tail after a Pause marker**, for the
+        // same reason as the parked span — it did not move.
+        let count = timeline.paused_at.map_or(count, |frame| {
+            spans[..count].partition_point(|span| span.start_frame < frame)
+        });
 
         // ⚠ Walked over the spans rather than over the block, so a click after
         // a loop wrap lands on the frame it really falls on.
@@ -1689,7 +2037,8 @@ mod tests {
     /// — so during a count-in a VST 3 got `kCycleActive` and a CLAP got
     /// `IS_LOOP_ACTIVE` while the transport was deliberately not looping.
     ///
-    /// ⚠ `active_loop` is now the one answer, and `loop_boundary` reads it too.
+    /// ⚠ `active_loop` is now the one answer, and `next_stop` keeps the same
+    /// rule (`markers_live`).
     #[test]
     fn a_count_in_is_not_looping_however_enabled_the_loop_is() {
         let mut transport = Transport::new(RATE);
@@ -2256,6 +2605,7 @@ mod tests {
             tempo: TempoMap::new(60.0),
             signatures: TimeSignatureMap::new(TimeSignature::new(7, 8)),
             loop_region: None,
+            markers: MarkerMap::default(),
         };
 
         transport.swap_timing(&mut arrived);
@@ -2283,6 +2633,7 @@ mod tests {
             tempo: TempoMap::new(120.0),
             signatures: TimeSignatureMap::default(),
             loop_region: Some(region),
+            ..Timing::default()
         };
         transport.swap_timing(&mut arrived);
         assert_eq!(transport.loop_region(), Some(region));
@@ -2466,5 +2817,473 @@ mod tests {
         // out is meaningless; not taking the process down is the requirement.
         let covered: usize = timeline.spans().iter().map(|span| span.frames).sum();
         assert_eq!(covered, 512);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // ⛔⛔ TASK-437S — the time markers' actions.
+    // ─────────────────────────────────────────────────────────────────────
+
+    const PER: u64 = SUBTICKS_PER_TICK;
+
+    /// A stopped transport at zero that has taken these markers through the
+    /// timing handover, as the product hands them over.
+    fn marked(marks: &[(u64, MarkAction)], song_end: u64) -> Transport {
+        let mut transport = Transport::new(RATE);
+        let mut arrived = Timing {
+            markers: MarkerMap::new(marks, song_end),
+            ..Timing::default()
+        };
+        transport.swap_timing(&mut arrived);
+        transport
+    }
+
+    /// Subticks one frame moves at 120 BPM and 48 kHz, rounded up.
+    fn one_frame() -> u64 {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frame = TempoMap::default().subticks_per_sample(0, RATE).ceil() as u64;
+        frame
+    }
+
+    fn covers_the_block(timeline: &BlockTimeline, frames: usize) {
+        let mut expected = 0;
+        for span in timeline.spans() {
+            assert_eq!(
+                span.start_frame, expected,
+                "spans do not join: {timeline:?}"
+            );
+            expected += span.frames;
+        }
+        assert_eq!(expected, frames, "the spans do not cover the block");
+    }
+
+    #[test]
+    fn the_markers_compile_into_what_the_moving_playhead_does() {
+        use MarkAction::{Loop, Pause, Skip, Start};
+        // ⚠ Out of order on purpose: the page sends them as they were placed.
+        let map = MarkerMap::new(
+            &[
+                (5_760, Skip),
+                (1_920, Loop),
+                (9_600, MarkAction::None),
+                (3_840, MarkAction::None),
+                (7_680, Pause),
+            ],
+            12_000,
+        );
+        assert_eq!(
+            map.cues(),
+            &[
+                Cue {
+                    at: 3_840,
+                    kind: CueKind::Wrap { start: 1_920 }
+                },
+                Cue {
+                    at: 5_760,
+                    kind: CueKind::Jump { to: 7_680 }
+                },
+                Cue {
+                    at: 7_680,
+                    kind: CueKind::Pause
+                },
+            ]
+        );
+        assert_eq!(map.start(), None);
+
+        // ⛔ The last Loop marker goes back from the song's end — and one at
+        // or past it has nothing to loop.
+        let last = MarkerMap::new(&[(0, MarkAction::None), (3_840, Loop)], 7_680);
+        assert_eq!(
+            last.cues(),
+            &[Cue {
+                at: 7_680,
+                kind: CueKind::Wrap { start: 3_840 }
+            }]
+        );
+        assert!(MarkerMap::new(&[(7_680, Loop)], 7_680).cues().is_empty());
+
+        // ⛔ A loop going back from a tick wins over a Pause or a Skip on it.
+        let pause = MarkerMap::new(&[(0, Loop), (960, Pause)], 4_000);
+        assert_eq!(
+            pause.cues(),
+            &[Cue {
+                at: 960,
+                kind: CueKind::Wrap { start: 0 }
+            }]
+        );
+        let skip = MarkerMap::new(&[(0, Loop), (960, Skip), (1_920, MarkAction::None)], 4_000);
+        assert_eq!(skip.cues()[0].kind, CueKind::Wrap { start: 0 });
+        assert_eq!(skip.cues().len(), 1);
+
+        // ⚠ A Skip with nothing after it has nowhere to go.
+        assert!(MarkerMap::new(&[(960, Skip)], 4_000).cues().is_empty());
+
+        // ⛔ The EARLIEST Start marker wins.
+        let start = MarkerMap::new(&[(3_840, Start), (1_920, Start)], 4_000);
+        assert_eq!(start.start(), Some(1_920));
+        assert!(
+            start.cues().is_empty(),
+            "a Start marker does nothing in passing"
+        );
+    }
+
+    /// ⛔⛔ **A SKIP MARKER JUMPS TO THE NEXT MARKER, ON THE FRAME IT IS
+    /// REACHED** — the block cut there, the overshoot carried, and the cut span
+    /// ending where it was cut.
+    #[test]
+    fn a_skip_marker_jumps_to_the_next_marker_inside_the_block() {
+        let mut transport = marked(&[(960, MarkAction::Skip), (2_880, MarkAction::None)], 0);
+        transport.play();
+        let laps = transport.laps();
+        let mut found = None;
+        for _ in 0..64 {
+            let timeline = transport.advance(512);
+            covers_the_block(&timeline, 512);
+            for span in timeline.spans() {
+                let tick = span.start_subtick / PER;
+                assert!(
+                    !(961..2_880).contains(&tick),
+                    "⛔ a span played the skipped bars at tick {tick}"
+                );
+            }
+            if timeline.jumped {
+                found = Some(timeline);
+                break;
+            }
+        }
+        let Some(timeline) = found else {
+            panic!("⛔ the playhead went straight past the Skip marker");
+        };
+        let spans = timeline.spans();
+        let cut = spans
+            .iter()
+            .position(|span| span.start_subtick >= 2_880 * PER)
+            .expect("a span lands on the next marker");
+        assert!(cut > 0, "the jump did not cut the block: {spans:?}");
+        assert_eq!(
+            timeline.span_end(cut - 1, transport.position()),
+            960 * PER,
+            "⛔ the cut span does not end on the Skip marker"
+        );
+        let landed = spans[cut].start_subtick;
+        assert!(
+            landed < 2_880 * PER + one_frame(),
+            "the overshoot was not carried but invented: {landed}"
+        );
+        assert!(!timeline.wrapped, "a skip is not a loop wrap");
+        assert_eq!(
+            transport.laps(),
+            laps + 2,
+            "⛔ a skip begins a new pass past anything pushed ahead of it"
+        );
+        assert_eq!(spans[cut].lap, laps + 2);
+    }
+
+    /// ⛔⛔ **A LOOP MARKER GOES BACK FROM THE NEXT MARKER AS THE BRACE DOES**
+    /// — and it is the loop the transport reports, so the worker reads across
+    /// it rather than re-reading after it.
+    #[test]
+    fn a_loop_marker_goes_back_from_the_next_marker_as_the_brace_does() {
+        let mut transport = marked(&[(960, MarkAction::Loop), (1_920, MarkAction::None)], 0);
+        // ⚠ 130 BPM, not 120: at 120 BPM and 48 kHz a tick is exactly 25 frames,
+        // so every wrap lands exactly on the marker and a discarded overshoot
+        // would look the same as a carried one.
+        transport.set_tempo(TempoMap::new(130.0));
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frame = transport.tempo().subticks_per_sample(0, RATE).ceil() as u64;
+        transport.play();
+        let mut wraps = 0;
+        let mut landings = Vec::new();
+        for block in 0..400 {
+            let timeline = transport.advance(512);
+            covers_the_block(&timeline, 512);
+            assert!(!timeline.jumped, "a loop marker is a wrap, not a jump");
+            if timeline.wrapped {
+                wraps += 1;
+                // ⚠ Where the wrap LANDED: the span that starts behind the one
+                // before it — or, a wrap on the block's last frame, the playhead.
+                let spans = timeline.spans();
+                let landed = (1..spans.len())
+                    .find(|&at| spans[at].start_subtick < spans[at - 1].start_subtick)
+                    .map_or(transport.position(), |at| spans[at].start_subtick);
+                landings.push(landed);
+            }
+            if transport.position() >= 960 * PER {
+                assert_eq!(
+                    transport.active_loop(),
+                    Some(LoopRegion {
+                        start: 960,
+                        end: 1_920,
+                        enabled: true,
+                    }),
+                    "⛔ block {block}: the marker loop is not the live loop"
+                );
+            }
+            assert!(
+                transport.tick() < 1_920,
+                "⛔ block {block}: the playhead left the marker loop at {}",
+                transport.tick()
+            );
+        }
+        assert!(wraps > 1, "the loop marker never went back: {wraps}");
+        assert_eq!(transport.laps(), wraps, "every pass is counted once");
+        assert!(
+            landings
+                .iter()
+                .all(|at| *at >= 960 * PER && *at < 960 * PER + frame),
+            "a wrap landed somewhere other than the Loop marker: {landings:?}"
+        );
+        assert!(
+            landings.iter().any(|at| *at != landings[0]),
+            "the overshoot is being discarded: {landings:?}"
+        );
+    }
+
+    #[test]
+    fn the_last_loop_marker_goes_back_from_the_songs_end() {
+        let mut transport = marked(&[(0, MarkAction::None), (960, MarkAction::Loop)], 1_920);
+        transport.locate_tick(1_000);
+        transport.play();
+        let mut wrapped = false;
+        for _ in 0..400 {
+            wrapped |= transport.advance(512).wrapped;
+            assert!(
+                (960..1_920).contains(&transport.tick()),
+                "{}",
+                transport.tick()
+            );
+        }
+        assert!(
+            wrapped,
+            "⛔ the song's end never went back to the last Loop marker"
+        );
+    }
+
+    /// ⛔⛔ **A PAUSE MARKER STOPS THE TRANSPORT ON ITSELF**, the rest of the
+    /// block standing still — and Play goes on from it rather than stopping
+    /// again where it already is.
+    #[test]
+    fn a_pause_marker_stops_the_transport_on_it_and_play_goes_on() {
+        let mut transport = marked(&[(960, MarkAction::Pause)], 0);
+        transport.play();
+        let mut found = None;
+        for _ in 0..64 {
+            let timeline = transport.advance(512);
+            covers_the_block(&timeline, 512);
+            if timeline.paused_at.is_some() {
+                found = Some(timeline);
+                break;
+            }
+        }
+        let Some(timeline) = found else {
+            panic!("⛔ the playhead went straight past the Pause marker");
+        };
+        assert_eq!(transport.state(), State::Stopped);
+        assert_eq!(
+            transport.position(),
+            960 * PER,
+            "⛔ the playhead was not left ON the marker"
+        );
+        let frame = timeline.paused_at.unwrap_or(0);
+        for span in timeline
+            .spans()
+            .iter()
+            .filter(|span| span.start_frame >= frame)
+        {
+            assert_eq!(span.start_subtick, 960 * PER, "the tail moved: {span:?}");
+        }
+        assert!(
+            frame > 0 && frame < 512,
+            "the block was not cut: {timeline:?}"
+        );
+
+        transport.play();
+        let _ = transport.advance(512);
+        assert_eq!(
+            transport.state(),
+            State::Playing,
+            "⛔ it paused again on Play"
+        );
+        assert!(transport.position() > 960 * PER, "Play did not go on");
+    }
+
+    /// ⛔ **The stationary tail of a paused block clicks nothing.** Counted as a
+    /// moving span, it would scatter the beat at tick 960 into a block whose
+    /// playhead stopped at 950.
+    #[test]
+    fn the_still_tail_of_a_paused_block_clicks_nothing() {
+        let mut transport = marked(&[(950, MarkAction::Pause)], 0);
+        transport.set_metronome(true);
+        transport.locate_tick(949);
+        transport.play();
+        let timeline = transport.advance(512);
+        assert!(timeline.paused_at.is_some(), "the fixture never paused");
+        assert!(
+            timeline.clicks().is_empty(),
+            "⛔ a stopped playhead clicked: {:?}",
+            timeline.clicks()
+        );
+    }
+
+    #[test]
+    fn a_loop_going_back_from_a_pause_marker_wins() {
+        let mut transport = marked(&[(0, MarkAction::Loop), (960, MarkAction::Pause)], 4_000);
+        transport.play();
+        let mut wrapped = false;
+        for _ in 0..200 {
+            wrapped |= transport.advance(512).wrapped;
+        }
+        assert!(wrapped, "the loop never went back");
+        assert_eq!(
+            transport.state(),
+            State::Playing,
+            "⛔ it paused on the loop's end"
+        );
+    }
+
+    /// ⛔⛔ **PLAY FROM THE SONG'S START BEGINS AT THE START MARKER** — and only
+    /// from the start: anywhere else, Play plays from where the playhead is.
+    #[test]
+    fn play_from_the_songs_start_begins_at_the_start_marker() {
+        let mut transport = marked(&[(3_840, MarkAction::Start), (1_920, MarkAction::Start)], 0);
+        transport.play();
+        assert_eq!(transport.position(), 1_920 * PER, "⛔ Play began at zero");
+
+        transport.stop();
+        transport.locate_tick(100);
+        transport.play();
+        assert_eq!(
+            transport.position(),
+            100 * PER,
+            "Play moved a placed playhead"
+        );
+
+        // ⚠ Stop twice goes home, and home is the song's start.
+        transport.press_stop();
+        transport.press_stop();
+        assert_eq!(transport.position(), 0);
+        transport.play();
+        assert_eq!(transport.position(), 1_920 * PER);
+    }
+
+    /// ⛔⛔ **A TAKE RUNS STRAIGHT ON THROUGH EVERY MARKER** — the rule the loop
+    /// brace already keeps (R1, review item 3): no jump, no stop, no Start, and
+    /// no marker loop reported.
+    #[test]
+    fn a_take_runs_straight_through_every_marker() {
+        let mut transport = marked(
+            &[
+                (0, MarkAction::Start),
+                (100, MarkAction::Loop),
+                (300, MarkAction::Skip),
+                (900, MarkAction::Pause),
+                (2_000, MarkAction::Start),
+            ],
+            4_000,
+        );
+        transport.record();
+        assert_eq!(
+            transport.position(),
+            0,
+            "⛔ Record went to the Start marker"
+        );
+        for _ in 0..64 {
+            let timeline = transport.advance(512);
+            assert!(!timeline.wrapped && !timeline.jumped && timeline.paused_at.is_none());
+            assert!(
+                transport.active_loop().is_none(),
+                "⛔ a take was told it loops"
+            );
+        }
+        assert_eq!(transport.state(), State::Recording);
+        assert!(
+            transport.tick() > 900,
+            "the take stopped at {}",
+            transport.tick()
+        );
+    }
+
+    /// ⛔⛔ **THE LOOP BRACE WINS** while the playhead is inside it: a cue at or
+    /// past its end is never reached, one inside it acts only if it keeps the
+    /// playhead inside.
+    #[test]
+    fn the_loop_brace_wins_at_and_past_its_end() {
+        let brace = |end| {
+            Some(LoopRegion {
+                start: 0,
+                end,
+                enabled: true,
+            })
+        };
+
+        // A Pause ON the brace's end, and a Skip past it: the brace goes round.
+        let mut transport = marked(
+            &[
+                (960, MarkAction::Pause),
+                (1_500, MarkAction::Skip),
+                (2_000, MarkAction::None),
+            ],
+            0,
+        );
+        transport.set_loop(brace(960));
+        transport.play();
+        let mut wrapped = false;
+        for _ in 0..200 {
+            let timeline = transport.advance(512);
+            wrapped |= timeline.wrapped;
+            assert!(timeline.paused_at.is_none() && !timeline.jumped);
+        }
+        assert!(wrapped, "the brace never went round");
+        assert_eq!(transport.state(), State::Playing);
+        assert_eq!(
+            transport.active_loop(),
+            brace(960),
+            "the brace is the live loop"
+        );
+
+        // A Skip inside the brace that would land outside it is not taken.
+        let mut transport = marked(&[(960, MarkAction::Skip), (3_000, MarkAction::None)], 0);
+        transport.set_loop(brace(1_920));
+        transport.play();
+        for _ in 0..400 {
+            assert!(!transport.advance(512).jumped, "⛔ a skip left the brace");
+            assert!(transport.tick() < 1_920);
+        }
+
+        // ⚠ And a Pause inside it acts.
+        let mut transport = marked(&[(960, MarkAction::Pause)], 0);
+        transport.set_loop(brace(1_920));
+        transport.play();
+        for _ in 0..200 {
+            let _ = transport.advance(512);
+        }
+        assert_eq!(
+            transport.state(),
+            State::Stopped,
+            "the Pause inside the brace"
+        );
+        assert_eq!(transport.position(), 960 * PER);
+    }
+
+    /// ⛔ **The markers cross with the timing and the old ones come back out**
+    /// in the box, for the scheduler to free — the rule the maps keep.
+    #[test]
+    fn the_markers_arrive_with_the_timing_without_freeing_anything() {
+        let mut transport = Transport::new(RATE);
+        let map = MarkerMap::new(&[(960, MarkAction::Pause)], 0);
+        let mut arrived = Timing {
+            markers: map.clone(),
+            ..Timing::default()
+        };
+        transport.swap_timing(&mut arrived);
+        assert_eq!(
+            arrived.markers,
+            MarkerMap::default(),
+            "the old map came back out"
+        );
+        transport.play();
+        for _ in 0..64 {
+            let _ = transport.advance(512);
+        }
+        assert_eq!(transport.position(), 960 * PER, "the arrived markers act");
     }
 }

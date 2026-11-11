@@ -254,7 +254,9 @@ describe('⛔ the split, onto the notes', () => {
     await settle();
     const split = screen.getByTestId('lyric-split');
     expect(split).toBeDisabled();
-    expect(split.getAttribute('title')).toBe('2 too many');
+    // ⛔ THE LAYOUT PASS: the icon's tooltip says why (the kit's `data-tip`, never `title`).
+    expect(split.getAttribute('data-tip')).toBe('2 too many');
+    expect(split.getAttribute('aria-label')).toBe('2 too many');
   });
 });
 
@@ -301,6 +303,13 @@ describe('⛔ Rap it: the selected take, timed against the placed syllables', ()
     fireEvent.click(screen.getByTestId('lyric-flow'));
     const rap = screen.getByTestId('flow-rap-it');
     expect(rap).toBeDisabled();
+    // ⛔ THE LAYOUT PASS: *Rap it* is the flow grid's ONE rendered key; closing it is an icon.
+    expect(rap.getAttribute('data-primary')).toBe('true');
+    expect(screen.getByTestId('flow-grid').querySelectorAll('.wavelyne-hard-button')).toHaveLength(
+      1,
+    );
+    expect(screen.getByTestId('flow-close').className).toBe('wavelyne-kit-cap');
+    expect(screen.getByTestId('flow-close').getAttribute('aria-label')).toBe('Close the flow grid');
     act(() => {
       useArrangement.setState({ clips: [take], selection: [CLIP] });
     });

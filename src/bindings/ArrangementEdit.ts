@@ -3,6 +3,7 @@ import type { ClipLanding } from "./ClipLanding";
 import type { CutAt } from "./CutAt";
 import type { FadeCurve } from "./FadeCurve";
 import type { Marker } from "./Marker";
+import type { PaletteKind } from "./PaletteKind";
 import type { TempoMark } from "./TempoMark";
 import type { TimeSigMark } from "./TimeSigMark";
 
@@ -91,6 +92,14 @@ gainDb: number, } | { "do": "setClipMuted",
 clip: string, 
 /**
  * Whether it is muted.
+ */
+muted: boolean, } | { "do": "setClipsMuted", 
+/**
+ * Which clips.
+ */
+clips: Array<string>, 
+/**
+ * Whether they are muted.
  */
 muted: boolean, } | { "do": "setClipFades", 
 /**
@@ -186,7 +195,88 @@ pattern: string,
 /**
  * Where on the timeline.
  */
-startTick: number, } | { "do": "setTrackHeight", 
+startTick: number, } | { "do": "paintClips", 
+/**
+ * What the picker's entry is.
+ */
+kind: PaletteKind, 
+/**
+ * Its id, as the picker lists it.
+ */
+id: string, 
+/**
+ * The lane it is painted on. ⚠ A Pattern Rack pattern's rows have their
+ * own tracks, so it reads only the starts.
+ */
+track: string, 
+/**
+ * Where each copy starts.
+ */
+starts: Array<number>, } | { "do": "mergePatterns", 
+/**
+ * The clips, on one track.
+ */
+clips: Array<string>, } | { "do": "stretchClip", 
+/**
+ * Which clip.
+ */
+clip: string, 
+/**
+ * Where it starts now.
+ */
+startTick: number, 
+/**
+ * How long it is now.
+ */
+lengthTicks: number, } | { "do": "cloneTrack", 
+/**
+ * Which track.
+ */
+track: string, } | { "do": "autoNameTrack", 
+/**
+ * Which track.
+ */
+track: string, } | { "do": "groupClips", 
+/**
+ * The clips, two or more.
+ */
+clips: Array<string>, } | { "do": "ungroupClips", 
+/**
+ * The clips.
+ */
+clips: Array<string>, } | { "do": "moveTrack", 
+/**
+ * Which track.
+ */
+track: string, 
+/**
+ * Which way.
+ */
+step: number, } | { "do": "insertTime", 
+/**
+ * Where the room opens.
+ */
+at: number, 
+/**
+ * How much room.
+ */
+ticks: number, } | { "do": "deleteTime", 
+/**
+ * Where the span starts.
+ */
+from: number, 
+/**
+ * Where it ends.
+ */
+to: number, } | { "do": "setTracksHeight", 
+/**
+ * Which tracks.
+ */
+tracks: Array<string>, 
+/**
+ * How tall, in pixels.
+ */
+height: number, } | { "do": "setTrackHeight", 
 /**
  * Which track.
  */

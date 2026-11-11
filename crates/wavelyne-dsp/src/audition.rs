@@ -244,7 +244,7 @@ pub fn render_sequence(
                 input.push(TimedNote {
                     #[allow(clippy::cast_possible_truncation)]
                     frame: (off - at) as u32,
-                    message: NoteMessage::Off { note: note.note },
+                    message: NoteMessage::off(note.note),
                 });
             }
         }
@@ -484,9 +484,7 @@ pub fn render_device(
             #[allow(clippy::cast_possible_truncation)]
             input.push(TimedNote {
                 frame: (release - at) as u32,
-                message: NoteMessage::Off {
-                    note: audition.note,
-                },
+                message: NoteMessage::off(audition.note),
             });
         }
 

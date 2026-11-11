@@ -1099,6 +1099,41 @@ pub fn stock_device(type_id: &str) -> Option<Device> {
     Some(device)
 }
 
+/// Whether `device` is the stock device `type_id`.
+#[must_use]
+pub(crate) fn is_stock(device: &Device, type_id: &str) -> bool {
+    matches!(&device.kind, DeviceKind::Stock { type_id: held } if held == type_id)
+}
+
+/// The device `device` on `track`, or the sentence that says it is not.
+pub(crate) fn device_in(
+    track: &wavelyne_project::track::Track,
+    device: DeviceId,
+) -> Result<&Device, String> {
+    track
+        .chain
+        .devices
+        .iter()
+        .find(|each| each.id == device)
+        .ok_or_else(|| "that device is not on this track".to_owned())
+}
+
+/// ⛔ **The stock `type_id` device `device` on `track`** — or the sentence that says it is not on
+/// the track, or `not_it` when it is another device.
+pub(crate) fn stock_device_in<'a>(
+    track: &'a wavelyne_project::track::Track,
+    device: DeviceId,
+    type_id: &str,
+    not_it: &str,
+) -> Result<&'a Device, String> {
+    let found = device_in(track, device)?;
+    if is_stock(found, type_id) {
+        Ok(found)
+    } else {
+        Err(not_it.to_owned())
+    }
+}
+
 /// ⛔ **The device an add makes of `uid`**, which the scanned index lists as
 /// `listed` — the plugin itself, or a factory preset's instrument.
 ///

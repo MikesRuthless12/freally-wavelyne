@@ -635,6 +635,7 @@
     "clock": {
       "day": "Questa lezione",
       "days": "Giorni di pratica",
+      "label": "Tempo di pratica",
       "time": "{{d}} g {{h}} h {{m}} min {{s}} s",
       "total": "Tutte le lezioni"
     },
@@ -882,6 +883,15 @@
       "verse-chorus": "strofa–ritornello",
       "verse-chorus-bridge": "strofa–ritornello–ponte",
       "wide": "ben di lato"
+    },
+    "dayLabel": "Giorno {{n}}",
+    "legend": "Cosa significano i segni sui giorni",
+    "legendKind": {
+      "passed": "Superato",
+      "today": "Dove sei",
+      "review": "Ripasso",
+      "checkpoint": "Punto di controllo",
+      "ahead": "Non ancora raggiunto"
     }
   },
   "listen": {
@@ -1122,7 +1132,6 @@
     "samples": "Campioni",
     "save": "Salva PDF",
     "scheme": "Schema delle rime",
-    "short": "PDF",
     "song": "Il brano",
     "suggest": {
       "bass": "basso elettrico, contrabbasso, basso synth, 808",

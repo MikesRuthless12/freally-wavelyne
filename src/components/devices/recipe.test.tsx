@@ -12,6 +12,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import '../../i18n';
+
 import type { RecipePreview } from '../../bindings/RecipePreview';
 
 import { DeviceRecipe } from './DeviceRecipe';
@@ -199,5 +201,56 @@ describe('the recipe control', () => {
     await waitFor(() => expect(screen.getByTestId('device-recipe-line')).toHaveValue(LINE));
     await userEvent.click(screen.getByTestId('device-recipe-copy'));
     expect(screen.getByTestId('device-recipe-line')).toHaveValue(LINE);
+  });
+});
+
+/**
+ * ⛔⛔ **WHAT A LINE LEAVES OUT IS SAID, FOR EVERY DEVICE THAT SAYS SO** — R5-3 of 488.2.
+ *
+ * ▶ Wavelyne Grain Layers answers `factoryLayers` while a factory preset's layers sound under its
+ * slots (TASK-466), and every catalogue has the sentence — but this control knew only three
+ * reasons, so its line was offered as the whole sound: pasted elsewhere, the layers were silence.
+ */
+describe('⛔ what the line leaves out', () => {
+  it.each([
+    ['drawnEnvelope', /drawn/i],
+    ['drumPads', /pads/i],
+    ['sirenPattern', /siren/i],
+    ['factoryLayers', /factory preset's layers/i],
+  ])('⛔ says %s in words beside the line', async (reason, words) => {
+    render(
+      <DeviceRecipe load={loadLine} onPreview={vi.fn()} onApply={vi.fn()} leavesOut={reason} />,
+    );
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    expect((await screen.findByTestId('device-recipe-leaves-out')).textContent).toMatch(words);
+  });
+});
+
+/**
+ * ⛔⛔ **THE RECIPE, LAID OUT** — THE LAYOUT PASS, TASK-437I: *Recipe*, *Copy*
+ * and *What would change* are small named icons; the move itself (*Move 3
+ * controls*) a worded text button. No rendered key is left in it.
+ */
+describe('the recipe, laid out (TASK-437I)', () => {
+  it('⛔ draws its acts as named icons and the move as a text button, no key among them', async () => {
+    const onPreview = vi.fn().mockResolvedValue(preview());
+    const { container } = render(
+      <DeviceRecipe load={loadLine} onPreview={onPreview} onApply={vi.fn()} />,
+    );
+    const open = screen.getByTestId('device-recipe-open');
+    expect(open).toHaveClass('wavelyne-kit-cap');
+    expect(open).toHaveAccessibleName('Recipe');
+    expect(open).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(open);
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByTestId('device-recipe-copy')).toHaveClass('wavelyne-kit-cap');
+    expect(screen.getByTestId('device-recipe-copy')).toHaveAccessibleName('Copy');
+    await userEvent.type(screen.getByTestId('device-recipe-input'), LINE);
+    const look = screen.getByTestId('device-recipe-preview');
+    expect(look).toHaveClass('wavelyne-kit-cap');
+    expect(look).toHaveAccessibleName('What would change');
+    await userEvent.click(look);
+    expect(await screen.findByTestId('device-recipe-apply')).toHaveClass('wavelyne-textbutton');
+    expect(container.querySelectorAll('.wavelyne-hard-button')).toHaveLength(0);
   });
 });

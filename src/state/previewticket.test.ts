@@ -87,7 +87,12 @@ describe('a device preview and a file preview in flight together', () => {
     slowDevice.resolve(false);
     await device;
 
-    expect(usePreview.getState().loaded).toEqual({ label: 'kick.wav', kind: 'file' });
+    // ⚠ The file it plays, with its path (TASK-466: what Grain Layers puts on a layer).
+    expect(usePreview.getState().loaded).toEqual({
+      label: 'kick.wav',
+      kind: 'file',
+      path: 'D:\\kick.wav',
+    });
     expect(usePreview.getState().refusal).toBeNull();
   });
 });

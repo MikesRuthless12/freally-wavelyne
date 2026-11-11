@@ -11,6 +11,8 @@
 //!
 //! - **Four routes.** The page, the manifest, a stem, and the mix. That is the
 //!   whole surface, for ever — § 6's rule is *"one screen, no navigation"*.
+//!   ⚠ **And the stream** (TASK-437, prompt 10): the mix as Ogg Opus at
+//!   `/stream`, behind the secret, for the reference check at the desk.
 //!   ⚠ **Plus the files the page is drawn with** — the Freally hardware renders
 //!   and the UI kit's sheet ([`crate::assets`]) — each one an exact, literal
 //!   path compiled into the binary. Still no directory, still nothing read
@@ -103,6 +105,11 @@ pub enum Route {
         /// Which encoding.
         format: Format,
     },
+    /// ⛔⛔ **The live stream at the desk** — TASK-437, MixSir prompt 10: the
+    /// mix as Ogg Opus ([`crate::stream`]), for a phone's `<audio>`. ⚠ § 0's
+    /// one payoff that needs it is the reference check at the desk; nothing
+    /// else on the page depends on it, and it needs the secret like the stems.
+    Stream,
 }
 
 /// Which encoding a download is asked for in.
@@ -146,6 +153,7 @@ pub fn route(target: &str) -> Option<Route> {
     match path {
         "/" | "/index.html" => Some(Route::Page),
         "/manifest" => Some(Route::Manifest),
+        "/stream" => Some(Route::Stream),
         _ => {
             // ⛔ **A whole-string match against a fixed table** — see
             // [`assets::find`]. Nothing is stripped, decoded or joined to a
@@ -194,7 +202,7 @@ pub fn compiled_in(route: Route) -> Option<(&'static str, &'static [u8])> {
     match route {
         Route::Page => Some((page::CONTENT_TYPE, page::html().as_bytes())),
         Route::Asset(asset) => Some((asset.content_type, asset.bytes)),
-        Route::Manifest | Route::Stem { .. } => None,
+        Route::Manifest | Route::Stem { .. } | Route::Stream => None,
     }
 }
 
@@ -312,9 +320,14 @@ pub const fn status_for(authorised: bool) -> u16 {
 /// ⛔ **Bind to the LAN.**
 ///
 /// ⚠ **`0.0.0.0`, not `127.0.0.1`, and that is the point of the feature** — a
-/// phone is a different device. § 10 records what this costs: macOS notarization
-/// needs `com.apple.security.network.server` and Windows Firewall prompts on
-/// first bind. ⛔ Both are planned rather than discovered from a user report.
+/// phone is a different device. What it costs: Windows Firewall prompts on first
+/// bind, and macOS's application firewall may ask the same where the producer has
+/// it on. ⚠ **No macOS entitlement is needed for it** (C5, 488.2):
+/// `com.apple.security.network.server` is an App Sandbox entitlement and only
+/// gates a SANDBOXED app's listening socket; Wavelyne ships under the hardened
+/// runtime without the App Sandbox (`src-tauri/Entitlements.plist`), and the
+/// hardened runtime has no network entitlement at all. ⛔ Planned rather than
+/// discovered from a user report.
 ///
 /// # Errors
 /// The port is taken, or the platform refused the bind.
@@ -541,6 +554,62 @@ mod tests {
         // constants and can never fail. That it needs no privilege is a property
         // of the value, recorded in `PORT`'s own doc comment.
         assert_eq!(PORT, 7434);
+    }
+
+    #[test]
+    fn the_stream_is_a_route_and_it_needs_the_secret() {
+        // ⛔ TASK-437: the live stream at the desk. ⚠ A session route like the
+        // manifest — the mix is the producer's unreleased song — so it is
+        // refused without the token, and its bytes belong to the sidecar's
+        // session, never to the binary.
+        let stream = route("/stream").expect("⛔ `/stream` is not a route");
+        assert_eq!(route("/stream?t=abc"), Some(stream));
+        assert!(
+            stream.needs_token(),
+            "the stream is served without the secret"
+        );
+        assert!(compiled_in(stream).is_none());
+        for near in ["/stream/", "/stream.ogg", "/streams", "/stream/0"] {
+            assert_eq!(route(near), None, "{near} was accepted as a route");
+        }
+    }
+
+    #[test]
+    fn the_application_pairs_on_this_port_and_reads_these_signals() {
+        // ⛔⛔ **WRITTEN TWICE ON PURPOSE, HELD TO ONE VALUE HERE.** The QR the
+        // application draws carries `PORT`, and it waits for `READY` and reads
+        // the exit codes — but `wavelyne-app` may not depend on this crate
+        // (`src-tauri` must not link the codecs), so `phone.rs` carries its
+        // own copies. ▶ A port changed on one side is a QR that leads nowhere.
+        let file =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../wavelyne-app/src/phone.rs");
+        let phone = std::fs::read_to_string(&file)
+            .unwrap_or_else(|why| panic!("⛔ {} is not there: {why}", file.display()));
+        for line in [
+            format!("pub const PORT: u16 = {PORT};"),
+            format!("pub const READY: &str = \"{}\";", crate::mixsir::READY),
+            format!(
+                "pub const PORT_TAKEN: i32 = {};",
+                crate::mixsir::exit::PORT_TAKEN
+            ),
+            format!(
+                "pub const BAD_PAYLOAD: i32 = {};",
+                crate::mixsir::exit::BAD_PAYLOAD
+            ),
+            format!(
+                "pub const ENCODE_FAILED: i32 = {};",
+                crate::mixsir::exit::ENCODE_FAILED
+            ),
+            format!(
+                "pub const SECRET_BYTES: usize = {};",
+                crate::pair::SECRET_BYTES
+            ),
+        ] {
+            assert!(
+                phone.contains(&line),
+                "⛔ the application's `phone.rs` does not say `{line}`"
+            );
+        }
     }
 
     /// ⛔ **One real request through [`serve_one`], over loopback**, answered

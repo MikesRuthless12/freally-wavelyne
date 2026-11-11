@@ -129,6 +129,10 @@ id_type!(
     LyricTrackId,
     "one lyric track — the words for one vocal, TASK-118, FR-025"
 );
+id_type!(
+    ArrangementId,
+    "one of a project's arrangements — its own timeline of clips and markers, TASK-437S"
+);
 
 // ⚠ **`LaneId` and `TakeLaneId` are still deliberately NOT here**, and both
 // tasks have now been built without them. An automation lane is addressed by its

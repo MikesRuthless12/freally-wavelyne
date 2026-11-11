@@ -21,6 +21,8 @@ import { braceBody, stripComments } from './tokens.parse';
 
 const ARRANGEMENT = stripComments(readFileSync(join(__dirname, 'arrangement.css'), 'utf8'));
 const PREVIEW = stripComments(readFileSync(join(__dirname, 'preview.css'), 'utf8'));
+// ⚠ The editor's rules moved out of `arrangement.css` for THE LAYOUT PASS (TASK-437D).
+const EDITOR = stripComments(readFileSync(join(__dirname, 'editor.css'), 'utf8'));
 const LAYOUT = stripComments(readFileSync(join(__dirname, 'layout.css'), 'utf8'));
 
 /**
@@ -236,13 +238,13 @@ describe('⛔ the piano roll keeps its room in the editor, as the drum grid does
   // them everything: the notes squeezed to nothing at the default 260 px, and
   // the lanes overflowing the body painted over the keyboard under it.
   it('never shrinks its body below the notes’ floor and its lanes: the editor scrolls to them', () => {
-    const body = rule(ARRANGEMENT, '.wavelyne-roll-body');
+    const body = rule(EDITOR, '.wavelyne-roll-body');
     expect(shrinkOf(body), 'the roll is what gives way to its lanes').toBe('0');
     expect(body.get('flex')).toMatch(/^1 /);
   });
 
   it('keeps a floor of notes — an octave of rows at the default zoom', () => {
-    const canvas = rule(ARRANGEMENT, '.wavelyne-roll-body > .wavelyne-roll-canvas');
+    const canvas = rule(EDITOR, '.wavelyne-roll-body > .wavelyne-roll-canvas');
     // ⚠ A zero basis: the canvas's drawn size must never become its own floor.
     expect(canvas.get('flex')).toBe('1 1 0px');
     const floor = /^calc\((\d+) \* (\d+)px\)$/.exec(canvas.get('min-height') ?? '');
@@ -252,7 +254,7 @@ describe('⛔ the piano roll keeps its room in the editor, as the drum grid does
   });
 
   it('⚠ still clips the notes it draws', () => {
-    expect(rule(ARRANGEMENT, '.wavelyne-roll-canvas').get('overflow')).toBe('hidden');
+    expect(rule(EDITOR, '.wavelyne-roll-canvas').get('overflow')).toBe('hidden');
   });
 });
 

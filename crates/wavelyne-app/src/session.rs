@@ -1957,6 +1957,11 @@ impl Session {
                 });
             }
         }
+        // ⛔ TASK-466: Wavelyne Grain Layers' layers marked to travel, written as chunks of the
+        // file (and one no longer marked, left out).
+        self.chunks = crate::grain_layers::chunks_for_save(&self.project, &self.chunks, |device| {
+            crate::samples::decoded_slots(&self.project, device)
+        });
         // ⛔ CRPA20: with every chunk the file held when it was opened — a
         // chunk a newer Wavelyne wrote survives a save here, as its keys do.
         project_io::save_keeping(&self.project, path, &self.unknown_keys, &self.chunks)?;
@@ -2528,6 +2533,9 @@ impl Session {
         self.unknown_keys = opened.unknown_keys;
         // ⛔ CRPA20: every chunk besides the manifest, carried to the next save.
         self.chunks = opened.chunks;
+        // ⛔ TASK-466: Wavelyne Grain Layers' embedded layers, decoded into the cache before
+        // anything asks the disk for their files.
+        let _ = crate::grain_layers::prime(&self.project, &self.chunks, crate::samples::remember);
         // ⛔ CRPA14: `manifest::read` refused structural damage and brought
         // out-of-range values inside their range; each change is named, and the
         // producer is told rather than their mix quietly sounding different.

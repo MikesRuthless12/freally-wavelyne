@@ -524,7 +524,7 @@ pub fn is_panel_window(label: &str, main: &str) -> bool {
 /// [`RUST_OWNED`].
 pub const PANEL_WINDOWS_KEY: &str = "panelWindows";
 
-/// ⛔⛔ **THE EDITOR'S WINDOW, FIRST OPENED: 1360 × 1014 LOGICAL PIXELS.**
+/// ⛔⛔ **THE EDITOR'S WINDOW, FIRST OPENED: 1360 × 928 LOGICAL PIXELS.**
 ///
 /// ▶ Owner, 2026-11-02: it *"FIRST opens tall enough to show the piano roll's
 /// toolbar, two octaves of notes, its automation lane and its take lanes all at
@@ -535,12 +535,14 @@ pub const PANEL_WINDOWS_KEY: &str = "panelWindows";
 /// them fails there and asks for the measurement again.
 ///
 /// ⚠ **1360 wide** because from 1350 the automation lane's head fits one row
-/// (149 px, not 197) and the toolbar is three rows of keys (235 px, not 287) —
-/// and 1360 × 1014 fits the owner's 2560 × 1600 screen at 150 % (a 1707 × 1019
-/// work area) whole.
+/// (149 px, not 197). ⛔ THE LAYOUT PASS (TASK-437D, 2026-11-04): the toolbar is
+/// ONE row of icons (41 px; it was three rows of keys, 235 px) and the rows are
+/// 18 px (were 14), so 1014 became 928 — computed from the stylesheet, and
+/// measured again by the release probe. 1360 × 928 fits the owner's 2560 × 1600
+/// screen at 150 % (a 1707 × 1019 work area) whole.
 pub const EDITOR_WINDOW_WIDTH: u32 = 1360;
 /// See [`EDITOR_WINDOW_WIDTH`].
-pub const EDITOR_WINDOW_HEIGHT: u32 = 1014;
+pub const EDITOR_WINDOW_HEIGHT: u32 = 928;
 
 /// The smallest window a remembered place may have and still be reopened.
 ///
@@ -766,6 +768,24 @@ pub fn panel_place(
         }
         _ => panel_first_place(region, main, work, scale),
     }
+}
+
+/// ⛔ **The size to put back on a panel's window that moved off its place** —
+/// TASK-430A. `placed` is what [`panel_place`] said and the seam set; `width`
+/// and `height` are the window's inner size a moment after it showed. Some
+/// size when it drifted, `None` when it is where it was put or maximised (a
+/// maximised window's size is the display's, not drift).
+#[must_use]
+pub fn drifted(
+    placed: WindowGeometry,
+    width: u32,
+    height: u32,
+    maximized_now: bool,
+) -> Option<(u32, u32)> {
+    if placed.maximized || maximized_now {
+        return None;
+    }
+    (width != placed.width || height != placed.height).then_some((placed.width, placed.height))
 }
 
 /// Where `region`'s window was left, if the document remembers it.
@@ -1723,5 +1743,39 @@ mod tests {
                 "{region}"
             );
         }
+    }
+
+    /// ⛔⛔ **A PANEL'S WINDOW KEEPS THE SIZE IT WAS PLACED AT** — TASK-430A
+    /// (carried from M5 and M6's closeout). ▶ On the signed 0.12.0, once in two
+    /// probe runs, the third launch brought the Mixer back where it was left but
+    /// 100 px taller, and that launch's quit stored 1650×986 where every other
+    /// run stores 1650×780: something sized the window after it was placed. The
+    /// window is settled back to its place, unless it is maximised.
+    #[test]
+    fn a_panel_window_that_drifted_after_its_placing_is_put_back() {
+        let placed = WindowGeometry {
+            x: 100,
+            y: 80,
+            width: 1650,
+            height: 780,
+            maximized: false,
+        };
+        assert_eq!(drifted(placed, 1650, 986, false), Some((1650, 780)));
+        assert_eq!(drifted(placed, 1665, 780, false), Some((1650, 780)));
+        assert_eq!(
+            drifted(placed, 1650, 780, false),
+            None,
+            "a window where it was put stays"
+        );
+        assert_eq!(
+            drifted(placed, 2560, 1500, true),
+            None,
+            "maximised is not drift"
+        );
+        let maximised = WindowGeometry {
+            maximized: true,
+            ..placed
+        };
+        assert_eq!(drifted(maximised, 2560, 1500, false), None);
     }
 }

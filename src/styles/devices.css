@@ -29,9 +29,13 @@
 
 .wavelyne-device-rack-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
+  padding-block-end: var(--space-1);
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
 }
 
 /*
@@ -47,38 +51,12 @@
 }
 
 /*
- * ⛔⛔ **THE RACK'S GROUP AND COLLAPSE** — TASK-340. Collapse is a fold, an
- * `aria-pressed` toggle, and it was an unstyled `<button>`: the same white word
- * collapsed or not, so the one way to see which way it was set was to read the
- * word it flipped to. ▶ Owner, 2026-10-23, for every toggle: gray off, white
- * under the pointer, Freally green on with the pointer over it or not. Group,
- * the action beside it, takes the same gray and white so the header answers
- * the pointer as one. The `:hover` selector is the on rule's own, so it
- * outranks the white one (`toggles.test.ts`).
+ * ⛔⛔ **THE RACK'S HEADER, IN THE LAYOUT PASS'S STYLE** — TASK-437I: the chain's
+ * Save and Recall, then (after a rule) Group and Collapse, all small kit caps
+ * at the header's end — the latency readout takes the room before them.
+ * ⚠ Collapse is an icon toggle, so its on look is the kit's (green, its own
+ * `:hover`), held by `toggles.test.ts`.
  */
-.wavelyne-device-rack-button {
-  min-height: var(--hit-target-min);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-text-2);
-  font-size: var(--text-micro);
-  cursor: pointer;
-}
-
-.wavelyne-device-rack-button:hover:not(:disabled) {
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
-
-.wavelyne-device-rack-button[aria-pressed='true'],
-.wavelyne-device-rack-button[aria-pressed='true']:hover:not(:disabled) {
-  background: var(--color-surface-2);
-  border-color: var(--color-primary-ink);
-  color: var(--color-primary-ink);
-}
-
 /* ⛔ A refused drop, in the words § 2.4a's rule produced. */
 .wavelyne-device-refusal {
   color: var(--color-warning);
@@ -192,7 +170,7 @@
   cursor: grab;
 }
 
-.wavelyne-device-card:hover {
+.wavelyne-device-card:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--color-primary-ink) 45%, var(--color-border));
 }
 
@@ -349,7 +327,7 @@
   min-width: 0;
 }
 
-.wavelyne-device-remove {
+.wavelyne-device-card-actions [data-role='remove'] {
   margin-inline-start: auto;
 }
 
@@ -384,23 +362,14 @@
  * width of the device; so does this.
  */
 .wavelyne-device-card[data-hosted='true'] .wavelyne-device-card-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-1);
   margin-block-start: auto;
 }
 
-/* ⛔ Words and lines in the green are its ink (the Freally UI kit's rule). */
+/* ⛔ A hosted plugin's way into its own window: the worded text button, the
+   card's whole width (THE LAYOUT PASS keeps it worded: on a VST 3's card it is
+   the main event). */
 .wavelyne-device-card[data-hosted='true'] [data-testid^='device-open-'] {
-  grid-column: 1 / -1;
-  padding-block: var(--space-1);
-  border-color: var(--color-primary-ink);
-  color: var(--color-primary-ink);
-  font-weight: 600;
-}
-
-.wavelyne-device-card[data-hosted='true'] [data-testid^='device-open-']:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  flex: 1 0 100%;
 }
 
 /*
@@ -741,16 +710,6 @@
   color: var(--color-text);
   font-family: var(--font-display);
   font-size: var(--text-small);
-}
-
-.wavelyne-device-groupfold {
-  font-size: var(--text-micro);
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  color: var(--color-text-2);
-  cursor: pointer;
-  padding: 0 var(--space-1);
 }
 
 /* ⛔⛔ **THE ON/OFF DOT ON A DEVICE CARD** — owner instruction, 2026-09-04:
@@ -1267,23 +1226,8 @@
 .wavelyne-chain-preset {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   flex-wrap: wrap;
-}
-
-.wavelyne-chain-preset button:not(.wavelyne-hard-button) {
-  font-size: var(--text-micro);
-  color: var(--color-text);
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  padding: var(--space-1) var(--space-2);
-  cursor: pointer;
-}
-
-.wavelyne-chain-preset button:not(.wavelyne-hard-button):disabled {
-  color: var(--color-text-2);
-  cursor: default;
 }
 
 .wavelyne-chain-preset-name {
@@ -1390,7 +1334,6 @@
 }
 
 .wavelyne-envelope-tabs,
-.wavelyne-envelope-sides,
 .wavelyne-envelope-tab {
   display: flex;
   flex-wrap: wrap;
@@ -1398,7 +1341,7 @@
   gap: var(--space-1);
 }
 
-/* ⛔ Which envelope, and which side: segments, so toggles — gray off, white
+/* ⛔ Which envelope: segments, so toggles — gray off, white
  * under the pointer, Freally green on with the pointer over it or not
  * (owner, 2026-10-23). The `:hover` selector is the on rule's own, so it
  * outranks the white one (`toggles.test.ts`). */
@@ -1624,4 +1567,29 @@
 
 .wavelyne-suggestion-arrow:dir(rtl) {
   transform: scaleX(-1);
+}
+
+/* ⛔⛔ **A PANEL'S TOOLS ON ONE ROW** — THE LAYOUT PASS, TASK-437I: *Suggest* and
+ * *Recipe* are small icons side by side; what each one opens (the suggestion,
+ * a refusal, the recipe's lines) joins the row after them, the row's whole
+ * width. ⚠ Each tool's own box gives its parts to the row (`display: contents`),
+ * so the icons sit together whichever of the two is open. */
+.wavelyne-device-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+}
+
+.wavelyne-device-tools > .wavelyne-suggestion,
+.wavelyne-device-tools > .wavelyne-device-recipe {
+  display: contents;
+}
+
+.wavelyne-device-tools .wavelyne-suggestion-refusal,
+.wavelyne-device-tools .wavelyne-suggestion-body,
+.wavelyne-device-tools .wavelyne-device-recipe-body {
+  flex: 1 0 100%;
+  order: 1;
 }

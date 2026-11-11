@@ -635,7 +635,7 @@ impl Plugins for NoVoices {
 ///
 /// ⛔⛔ **EVERY VST 3 AND CLAP IS A MISSING-PLUGIN PLACEHOLDER HERE.** This is
 /// [`render_hosted`] handed `NoVoices`, for a caller that owns no plugin host:
-/// the gates, and [`stems`] — MixSir's card, which has no production caller.
+/// the gates. ⚠ MixSir's render is [`stems_hosted`], with the plugins in it.
 /// ⚠ Every export a producer makes goes through [`render_hosted`] — or, since
 /// TASK-422, [`render_streaming`] — with the plugins in it (TASK-368);
 /// `an_export_carries_its_plugins.rs` reads `companion.rs` to keep it that way.
@@ -1206,42 +1206,65 @@ fn render_into(
     Ok(handed)
 }
 
-/// ⛔⛔ **THE ARRANGED SONG, PER TRACK AND SUMMED.**
+/// ⛔⛔ **THE ARRANGED SONG, PER TRACK AND SUMMED** — [`stems_hosted`] with
+/// nobody's plugins, for the gates: every VST 3 and CLAP is a placeholder.
 ///
-/// The mix is first, then one stem per track that has anything on it.
+/// ⚠ `report` is each render's own parts per thousand, as it always was.
 ///
-/// # ⛔⛔ THIS HAS NO PRODUCTION CALLER, AND SAYING SO IS THE POINT
+/// # Errors
+/// [`BounceError`].
+pub fn stems(
+    project: &Project,
+    mixer: &Mixer,
+    projection: &Projection,
+    sample_rate: u32,
+    report: crate::exporting::Permille<'_>,
+) -> Result<Vec<Stem>, BounceError> {
+    stems_hosted(
+        project,
+        mixer,
+        projection,
+        sample_rate,
+        &mut NoVoices,
+        &|progress| report(progress.permille),
+    )
+}
+
+/// ⛔ **How many parts [`stems_hosted`] renders**: the mix, and one per track
+/// with anything on it — asked before a render, so a song a phone cannot take
+/// is refused before a minute is spent on it.
+#[must_use]
+pub fn stem_count(project: &Project) -> usize {
+    1 + stem_tracks(project).len()
+}
+
+/// ⚠ **Only tracks with something on them.** A stem of an empty track is a
+/// silent file on somebody's phone and a strip on the mixer that does nothing —
+/// and the spec's § 1 says the strip count is *discovered*.
+fn stem_tracks(project: &Project) -> Vec<(TrackId, String)> {
+    project
+        .tracks()
+        .into_iter()
+        .filter(|track| !project.clips_on(track.id).is_empty())
+        .map(|track| (track.id, track.name.clone()))
+        .collect()
+}
+
+/// ⛔⛔ **THE ARRANGED SONG, PER TRACK AND SUMMED, WITH THE PRODUCER'S
+/// PLUGINS IN IT — WHAT A PHONE IS SENT** (MixSir, TASK-437).
 ///
-/// ⚠ **Checked 2026-09-15: only comments and tests name this function.** It is
-/// the input side of MixSir — `wavelyne-link`'s `mixsir`, `pair`, `serve` and
-/// `page` are all built, and so is the `wavelyne-mixsir` sidecar binary — and
-/// the application has no door that spawns it.
+/// The mix is first, then one stem per track that has anything on it. ▶ Its
+/// production caller is `src-tauri`'s `phone_pair`, which hands it
+/// `hosting::OfflineVoices` — an instance of each plugin of the render's own,
+/// started from what the session's holds now (TASK-368's rule), at the phone's
+/// 48 kHz. ⚠ The plugins are rewound before every part ([`render_hosted`]), so
+/// a reverb from the mix never rings into the top of a stem.
 ///
-/// ⛔ **It is NOT dead code to delete, and it is NOT wiring to trust.** Deleting
-/// it would throw away the half of a specified feature that is finished;
-/// pretending it is reachable is how this project's most-repeated defect starts.
-/// ▶ So it is named here, in the function's own header, where the next reader
-/// looking for the export path will land.
-///
-/// ## ⚠ What the door needs, and why a session cannot just build it
-///
-/// `build-mixsir-prompts.md` § 5: *"the QR carries a URL **and** a one-session
-/// secret, and the server refuses anything without it"*, and § 0: *"no app
-/// install — the phone opens a browser; the QR carries a URL."* The secret is
-/// 32 bytes (`pair::SECRET_BYTES`), so the URL is ~90 characters and **nobody
-/// types it into a phone**. ⛔ The gesture is a QR code or it is nothing.
-///
-/// ▶ **There is no QR encoder in this tree**, and both ways of getting one are
-/// an owner's decision rather than a session's:
-///
-/// 1. **A dependency** — a licence review, a `cargo deny` pass and a
-///    `THIRD-PARTY-NOTICES.md` regeneration, during a declared feature freeze.
-/// 2. **Hand-written** — Reed-Solomon over GF(256), version and ECC tables,
-///    module placement and masking. ⚠ It is the kind of code that ships subtly
-///    wrong and is only found by a phone that will not scan.
+/// ⚠ **`report` says *file N of M*** ([`crate::exporting::Bouncing`]), the
+/// numbers the export bar draws — M is [`stem_count`].
 ///
 /// ⚠ `companion::export` is the export a producer actually has, and its header
-/// says why it cannot reuse this: `stems` skips empty tracks and renders a muted
+/// says why it cannot reuse this: this skips empty tracks and renders a muted
 /// one as silence. **The two are not substitutes.**
 ///
 /// ⚠ **The mix is sent even when a producer only wants the stems, and the stems
@@ -1251,64 +1274,52 @@ fn render_into(
 ///
 /// # Errors
 /// [`BounceError`].
-#[allow(clippy::too_many_arguments)]
-pub fn stems(
+pub fn stems_hosted(
     project: &Project,
     mixer: &Mixer,
     projection: &Projection,
     sample_rate: u32,
-    report: crate::exporting::Permille<'_>,
+    plugins: &mut dyn Plugins,
+    report: &dyn Fn(crate::exporting::Bouncing),
 ) -> Result<Vec<Stem>, BounceError> {
-    let mut out = Vec::new();
-
+    let tracks = stem_tracks(project);
+    let files = u32::try_from(tracks.len() + 1).unwrap_or(u32::MAX);
     // ⛔ **The mix first**, because it is the object the phone opens on (§ 6:
-    // *"the mix is the default object"*).
-    out.push(Stem {
-        track: None,
-        name: project.name().to_owned(),
-        samples: render(
+    // *"the mix is the default object"*); then each track soloed through the
+    // same master chain, so the stems sum to the mix.
+    let parts = std::iter::once((None, project.name().to_owned()))
+        .chain(tracks.into_iter().map(|(id, name)| (Some(id), name)));
+
+    let mut out = Vec::new();
+    for (file, (track, name)) in (1..).zip(parts) {
+        let progress = |permille: u32| {
+            report(crate::exporting::Bouncing {
+                file,
+                files,
+                permille,
+            });
+        };
+        let samples = render_hosted(
             project,
             mixer,
             projection,
             sample_rate,
-            None,
+            track,
             Reading::Audible,
-            // ⚠ **No tail here.** `stems` is the session card's render — a
-            // shareable preview, not a delivery — and a card that ran on past
-            // the song would be padding every one of its stems with silence.
-            // The companion export is where `ExportSettings::tail_seconds`
-            // applies.
+            // ⚠ **No tail here.** What the phone receives is the song, and a
+            // part that ran on past it would pad every stem with silence. The
+            // companion export is where `ExportSettings::tail_seconds` applies.
             0,
-            report,
-        )?,
-        sample_rate,
-    });
-
-    for track in project.tracks() {
-        // ⚠ **Only tracks with something on them.** A stem of an empty track is
-        // a silent file on somebody's phone and a strip on the mixer that does
-        // nothing — and the spec's § 1 says the strip count is *discovered*.
-        if project.clips_on(track.id).is_empty() {
-            continue;
-        }
+            plugins,
+            &progress,
+        )?;
         out.push(Stem {
-            track: Some(track.id),
-            name: track.name.clone(),
-            samples: render(
-                project,
-                mixer,
-                projection,
-                sample_rate,
-                Some(track.id),
-                Reading::Audible,
-                // ⚠ No tail, for the reason the mix above has none.
-                0,
-                report,
-            )?,
+            track,
+            name,
+            samples,
             sample_rate,
         });
     }
-
     Ok(out)
 }
 

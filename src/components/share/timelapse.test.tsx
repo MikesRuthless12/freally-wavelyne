@@ -182,6 +182,16 @@ describe('the states a session can be in', () => {
     expect(screen.getByTestId('timelapse-saved').textContent).not.toBe(withoutList);
   });
 
+  it('⛔ TASK-437I: Export is its one rendered key; Close an icon in its bar', () => {
+    open(planned());
+    render(<Timelapse />);
+    const keys = screen.getByRole('dialog').querySelectorAll('.wavelyne-hard-button');
+    expect([...keys].map((key) => key.getAttribute('data-testid'))).toEqual(['timelapse-export']);
+    const close = screen.getByTestId('timelapse-close');
+    expect(close).toHaveClass('wavelyne-kit-cap');
+    expect(close.closest('header')).not.toBeNull();
+  });
+
   it('⛔ SB9 — its three pickers are the styled selector, under the ids they always had', () => {
     // ⚠ They were bare `<select>`s: the platform's unstyled default inside a
     // dialog whose every other control is the product's own.

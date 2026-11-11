@@ -1,0 +1,42 @@
+format_version = 1
+
+[meta]
+id = "half-time-heavy"
+name = "Half-Time Heavy"
+genre = ["rock"]
+reference_bpm = 70
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "Half time: the snare on three well behind, the kick a touch early, the crash late on the one."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.3
+
+[lane.kick]
+offset_ms = [-3, 0, 0, 0, 0, 0, -2, 0, 0, 0, -2, 0, 0, 0, -2, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.snare]
+offset_ms = [0, 0, 0, 0, 18, 0, 0, 0, 22, 0, 0, 0, 18, 0, 0, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.hat_closed]
+offset_ms = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.hat_open]
+offset_ms = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.crash]
+offset_ms = [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

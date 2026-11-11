@@ -278,3 +278,29 @@ describe('UpdatePrompt is a modal, and behaves like one', () => {
     expect(useUpdates.getState().phase.kind).toBe('installing');
   });
 });
+
+describe('⛔ THE LAYOUT PASS (TASK-437I) — one rendered key, the rest worded', () => {
+  const keys = (): Element[] => Array.from(document.querySelectorAll('.wavelyne-hard-button'));
+
+  it('an offer: Install and restart is the ONE rendered key, Not now a text button', () => {
+    useUpdates.setState({ phase: { kind: 'found', offer: OFFER, reason: 'launch' } });
+    render(<UpdatePrompt />);
+    const install = screen.getByTestId('update-prompt-install');
+    expect(keys()).toEqual([install]);
+    expect(install).toHaveAttribute('data-primary', 'true');
+    const notNow = screen.getByTestId('update-prompt-not-now');
+    expect(notNow).toHaveClass('wavelyne-textbutton');
+    expect(notNow).toHaveTextContent('Not now');
+  });
+
+  it('a failure: Close is the ONE rendered key, the one thing left to press', () => {
+    useUpdates.setState({ phase: { kind: 'installing', reason: 'launch' } });
+    render(<UpdatePrompt />);
+    act(() => {
+      useUpdates.setState({ phase: { kind: 'failed', reason: 'disk full' } });
+    });
+    const close = screen.getByTestId('update-prompt-close');
+    expect(keys()).toEqual([close]);
+    expect(close).toHaveAttribute('data-primary', 'true');
+  });
+});

@@ -641,6 +641,7 @@
     "clock": {
       "day": "Ta lekcja",
       "days": "Dni ćwiczeń",
+      "label": "Czas ćwiczeń",
       "time": "{{d}} d {{h}} h {{m}} min {{s}} s",
       "total": "Wszystkie lekcje"
     },
@@ -889,6 +890,15 @@
       "verse-chorus": "zwrotka–refren",
       "verse-chorus-bridge": "zwrotka–refren–mostek",
       "wide": "szeroko na bok"
+    },
+    "dayLabel": "Dzień {{n}}",
+    "legend": "Co oznaczają znaki przy dniach",
+    "legendKind": {
+      "passed": "Zaliczony",
+      "today": "Tu jesteś",
+      "review": "Powtórka",
+      "checkpoint": "Punkt kontrolny",
+      "ahead": "Jeszcze nieosiągnięty"
     }
   },
   "listen": {
@@ -1133,7 +1143,6 @@
     "samples": "Sample",
     "save": "Zapisz PDF",
     "scheme": "Układ rymów",
-    "short": "PDF",
     "song": "Utwór",
     "suggest": {
       "bass": "gitara basowa, kontrabas, bas syntezatorowy, 808",

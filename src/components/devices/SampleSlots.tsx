@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import type { DeviceSampleSlot } from '../../bindings/DeviceSampleSlot';
 import type { SamplesAdded } from '../../bindings/SamplesAdded';
 import { callBackendResult } from '../../lib/backend';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 import { firstOpen, picked } from './samplers';
 import { useDeviceSamples } from './useDeviceSamples';
 
@@ -26,8 +26,13 @@ export function SampleSlots({ track, device }: { track: string; device: string }
   const loaded = slots.filter((slot) => slot.file !== null);
   return (
     <section className="wavelyne-sample-slots" data-testid="sample-slots">
-      <HardButton
-        data-testid="sample-slots-add"
+      {/* ⛔ THE LAYOUT PASS (TASK-437I): *Add samples…* and each slot's ✕ are
+          small named icons. */}
+      <IconButton
+        glyph="importAudio"
+        size="sm"
+        label={t('score:drums.oneShots.add')}
+        testId="sample-slots-add"
         disabled={slots.length === 0}
         onClick={() =>
           void answered(() =>
@@ -40,9 +45,7 @@ export function SampleSlots({ track, device }: { track: string; device: string }
             ),
           )
         }
-      >
-        {t('score:drums.oneShots.add')}
-      </HardButton>
+      />
       {refusal !== undefined && (
         <p className="wavelyne-field-warning" role="alert">
           {refusal}
@@ -57,10 +60,11 @@ export function SampleSlots({ track, device }: { track: string; device: string }
           >
             <span className="wavelyne-sample-slot-number">{slot.slot + 1}</span>
             <span className="wavelyne-sample-slot-name">{slot.file}</span>
-            <HardButton
-              data-testid={`sample-slot-${slot.slot}-off`}
-              title={t('devices.sampleOff', { name: slot.file })}
-              aria-label={t('devices.sampleOff', { name: slot.file })}
+            <IconButton
+              glyph="cancel"
+              size="sm"
+              label={t('devices.sampleOff', { name: slot.file })}
+              testId={`sample-slot-${slot.slot}-off`}
               onClick={() =>
                 void answered(() =>
                   callBackendResult<DeviceSampleSlot[]>('device_sample_clear', {
@@ -70,9 +74,7 @@ export function SampleSlots({ track, device }: { track: string; device: string }
                   }),
                 )
               }
-            >
-              ✕
-            </HardButton>
+            />
           </li>
         ))}
       </ol>

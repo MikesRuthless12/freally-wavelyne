@@ -33,8 +33,8 @@ const root = resolve(here, '..');
 /**
  * ⛔⛔ **EVERY SIDECAR THE BUNDLE CARRIES.**
  *
- * ⚠ **A list, because there are two of them now** — and the second one arrived
- * with TASK-099. A script that staged one and a `tauri.conf.json` that declared
+ * ⚠ **A list, because there are three of them now** — the second arrived with
+ * TASK-099, the third with TASK-437. A script that staged one and a `tauri.conf.json` that declared
  * two is a build that fails on every machine but the one where a stale file
  * happens to be sitting, which is exactly how PR #16 went red on macOS and
  * Linux while `ci:local` was green here.
@@ -49,6 +49,10 @@ const SIDECARS = [
   // separate process because `src-tauri` must not link the codecs that crate
   // carries. See `src-tauri/src/room.rs`.
   { crate: 'wavelyne-link', bin: 'wavelyne-room' },
+  // ⛔ **MixSir's server** — TASK-437. The same crate, the same reason: it binds
+  // the port and links the MP3 and Opus encoders, neither of which the
+  // application may. Started by *Send to my phone* (`src-tauri/src/phone.rs`).
+  { crate: 'wavelyne-link', bin: 'wavelyne-mixsir' },
 ];
 
 /**
@@ -97,9 +101,8 @@ const into = join(root, 'src-tauri', 'binaries');
 mkdirSync(into, { recursive: true });
 
 for (const { crate, bin } of SIDECARS) {
-  // ⚠ **`--bin` as well as `-p`.** `wavelyne-link` has two binaries and building
-  // the whole crate would build MixSir's as well — minutes, every quality-gate
-  // run, for a file nothing here copies.
+  // ⚠ **`--bin` as well as `-p`.** An entry stages one binary, and a crate may
+  // carry more: `wavelyne-link` has two, each its own entry above.
   const args = debug
     ? ['build', '-p', crate, '--bin', bin]
     : ['build', '--release', '-p', crate, '--bin', bin];

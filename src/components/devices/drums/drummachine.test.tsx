@@ -690,3 +690,28 @@ describe('⛔⛔ a gesture re-sent on a moved block (R5C-4)', () => {
     ]);
   });
 });
+
+/**
+ * ⛔⛔ **THE DRUM MACHINE'S KEYS, LAID OUT** — THE LAYOUT PASS, TASK-437I: the
+ * face's long keys (*Reset to the kit's sound*, *Add samples…*) and its text
+ * keys (⤓ put, + layer, ✕ remove a layer) are small named icons now. ⛔ The
+ * knobs, the pads and the kit's picker are untouched.
+ */
+describe('the drum machine’s keys, laid out (TASK-437I)', () => {
+  it('⛔ draws Reset, Add samples…, put and layer as named icons, no rendered key', async () => {
+    await face();
+    const reset = screen.getByTestId('drum-pad-reset');
+    expect(reset).toHaveClass('wavelyne-kit-cap');
+    expect(reset).toHaveAccessibleName("Reset to the kit's sound");
+    const add = screen.getByTestId('drum-oneshots-add');
+    expect(add).toHaveClass('wavelyne-kit-cap');
+    expect(add).toHaveAccessibleName('Add samples…');
+    const put = screen.getByTestId('drum-shot-clap-put');
+    expect(put).toHaveClass('wavelyne-kit-cap');
+    expect(put.getAttribute('aria-label')).toMatch(/^Put /);
+    expect(screen.getByTestId('drum-shot-clap-layer')).toHaveClass('wavelyne-kit-cap');
+    expect(
+      screen.getByTestId('drum-machine-face').querySelectorAll('.wavelyne-hard-button'),
+    ).toHaveLength(0);
+  });
+});

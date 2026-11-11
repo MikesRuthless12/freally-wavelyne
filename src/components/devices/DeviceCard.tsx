@@ -32,7 +32,9 @@ import { useTranslation } from 'react-i18next';
 import type { DeviceCard as DeviceCardData } from '../../bindings/DeviceCard';
 import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
 
+import { Glyph } from '../glyphs/Glyph';
 import { HardToggle } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 import { TrackSourcePicker } from '../mixer/TrackSourcePicker';
 import type { TrackSource } from '../mixer/trackSources';
 import { ParamKnob } from './ParamKnob';
@@ -419,15 +421,20 @@ export function DeviceCardView({
         {/* ⛔ **No `Bypass` here any more** — the dot in the head is the whole
             switch; see its note. What is left in this row are the three acts
             that are NOT the switch: open it, start it again, take it off. */}
+        {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): the acts are small icons, each
+            named and with its tooltip, the sentence that was its \`title\` its
+            description. ⚠ A hosted plugin's *Open* stays a worded button the
+            width of the card: on a VST 3's card it is the way into the real
+            interface, and the owner asked for it to look like one. */}
         <div className="wavelyne-device-card-actions">
           {card.missing ? (
-            <button
-              type="button"
-              data-testid={`device-locate-${card.id}`}
+            <IconButton
+              glyph="folder"
+              size="sm"
+              label={t('devices.locate')}
+              testId={`device-locate-${card.id}`}
               onClick={() => onLocate(card.id)}
-            >
-              {t('devices.locate')}
-            </button>
+            />
           ) : (
             <>
               {/* ⛔⛔ **ONLY WHERE OPENING SHOWS MORE THAN THIS CARD** — see
@@ -437,35 +444,46 @@ export function DeviceCardView({
                   *"it should only have the 'Open' there if you can expand it to
                   a bigger view"*. A greyed button is still a label. */}
               {opensToMore(card) ? (
-                <button
-                  type="button"
-                  data-testid={`device-open-${card.id}`}
-                  onClick={() => onOpenEditor(card.id)}
-                  title={t('devices.open')}
-                >
-                  {t('devices.open')}
-                </button>
+                card.badge === 'STOCK' ? (
+                  <IconButton
+                    glyph="open"
+                    size="sm"
+                    label={t('devices.open')}
+                    testId={`device-open-${card.id}`}
+                    onClick={() => onOpenEditor(card.id)}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    className="wavelyne-textbutton"
+                    data-testid={`device-open-${card.id}`}
+                    onClick={() => onOpenEditor(card.id)}
+                  >
+                    <Glyph name="open" size={16} />
+                    {t('devices.open')}
+                  </button>
+                )
               ) : null}
-              <button
-                type="button"
-                data-testid={`device-reload-${card.id}`}
+              <IconButton
+                glyph="refresh"
+                size="sm"
+                label={t('devices.reload')}
+                description={t('devices.reloadWhy')}
+                testId={`device-reload-${card.id}`}
                 onClick={() => onReload(card.id)}
-                title={t('devices.reloadWhy')}
-              >
-                {t('devices.reload')}
-              </button>
+              />
             </>
           )}
 
-          <button
-            type="button"
-            className="wavelyne-device-remove"
-            data-testid={`device-remove-${card.id}`}
+          <IconButton
+            glyph="trash"
+            size="sm"
+            data-role="remove"
+            label={t('devices.remove')}
+            description={t('devices.removeWhy')}
+            testId={`device-remove-${card.id}`}
             onClick={() => onRemove(card.id)}
-            title={t('devices.removeWhy')}
-          >
-            {t('devices.remove')}
-          </button>
+          />
         </div>
       </div>
     </article>

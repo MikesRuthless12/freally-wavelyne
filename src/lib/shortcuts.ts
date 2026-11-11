@@ -55,6 +55,17 @@ export type ShortcutId =
   // arrangement, the piano roll, the drum grid and the automation lane.
   | 'arrangement.blade'
   | 'arrangement.pointer'
+  // ⛔ FL Studio's playlist letters, by function (TASK-437S, the owner, 2026-11-04).
+  | 'arrangement.draw'
+  | 'arrangement.paint'
+  | 'arrangement.erase'
+  | 'arrangement.mute'
+  | 'arrangement.slip'
+  | 'arrangement.audition'
+  | 'arrangement.copy'
+  | 'arrangement.paste'
+  | 'arrangement.markerPrevious'
+  | 'arrangement.markerNext'
   | 'editor.quantize'
   | 'editor.humanize'
   | 'editor.legato'
@@ -73,6 +84,10 @@ export type ShortcutId =
   | 'editor.octaveDown'
   // ⛔ **Draw mode, the way Ableton has it** — owner instruction, 2026-08-29.
   | 'editor.pencil'
+  // ⛔ TASK-437T: the roll's clipboard, scoped to the roll.
+  | 'editor.copy'
+  | 'editor.cut'
+  | 'editor.paste'
   | 'editor.fold'
   | 'editor.ghosts'
   | 'editor.velocityLane'
@@ -86,6 +101,8 @@ export type ShortcutId =
   // shortcut the Settings list promises and nothing delivers — and the handler
   // in `useShortcuts` lands in the same commit.
   | 'transport.playPause'
+  // ⛔ Wavelyne Retro Record's save — TASK-483: `Mod+Shift+R`.
+  | 'transport.retroSave'
   // ⛔ The stage's cameras (TASK-377): `V` and `Shift+V`, Handscore's — while the stage has the
   // focus (`scope`), where the arrangement's pointer and the roll's velocity lane have nothing to
   // act on.
@@ -139,8 +156,18 @@ export type ShortcutGroup =
  */
 export type ShortcutScope = (typeof SCOPES)[number];
 
-/** Every panel scope, as `data-shortcut-scope` names it. */
-const SCOPES = ['stage', 'sheets'] as const;
+/**
+ * Every panel scope, as `data-shortcut-scope` names it.
+ *
+ * ⛔ TASK-437S: `arrangement` (`Arrangement.tsx`) — FL Studio's tool letters answer only there,
+ * so the roll's pencil keeps `P` everywhere else and the computer keyboard keeps `S`, `D`,
+ * `T` and `C` as notes; and `roll`, the editor's region (by its test id, the selector the
+ * dispatcher already asks), for the roll's own keys.
+ */
+const SCOPES = ['stage', 'sheets', 'roll', 'arrangement'] as const;
+
+/** ⚠ The editor's region, the roll's scope — the selector `useShortcuts` already asks. */
+export const ROLL_REGION = '[data-testid="region-editor"]';
 
 /**
  * ⛔ **The groups that act on an editing surface** — the arrangement's tools, the editor's
@@ -150,6 +177,12 @@ const SCOPES = ['stage', 'sheets'] as const;
  * in the stage too.
  */
 const SURFACE_GROUPS: readonly ShortcutGroup[] = ['arrangement', 'editor'];
+
+/** ⚠ The surfaces a scope's keys may share with, where not [[SURFACE_GROUPS]]. */
+const SURFACES_OF: Partial<Record<ShortcutScope, readonly ShortcutGroup[]>> = {
+  roll: ['arrangement'],
+  arrangement: ['editor'],
+};
 
 /** One action and the keys that reach it. */
 export interface Shortcut {
@@ -272,8 +305,26 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // `B`; `V` is what every DAW gives the pointer, and ⚠ § F-09 also says the
   // tool must never be left selected after a momentary use, so there has to be
   // a key that takes it off.
-  { id: 'arrangement.blade', chord: 'B', group: 'arrangement' },
-  { id: 'arrangement.pointer', chord: 'V', group: 'arrangement' },
+  // ⛔⛔ **AND FL STUDIO'S LETTERS, BY FUNCTION** — TASK-437S (the owner, 2026-11-04): P draw,
+  // B paint, D erase, T mute, S slip, C slice, V select. ⚠ So the blade MOVED from `B` to `C`
+  // (`B` is the paint's). ⛔ **Scoped to the arrangement** — they answer while the focus is in it
+  // (the canvas takes it on a press): `P` is the roll's pencil everywhere else, and the computer
+  // keyboard's `S`, `D`, `T` and `C` stay notes (CRA7: a letter that is a shortcut is the
+  // shortcut's). `Ctrl`+`C`/`V` copy and paste at the playhead; `Alt`+`←`/`→` the
+  // markers (FL's own marker keys are on the number pad, which a laptop has not got).
+  { id: 'arrangement.blade', chord: 'C', group: 'arrangement', scope: 'arrangement' },
+  { id: 'arrangement.pointer', chord: 'V', group: 'arrangement', scope: 'arrangement' },
+  { id: 'arrangement.draw', chord: 'P', group: 'arrangement', scope: 'arrangement' },
+  { id: 'arrangement.paint', chord: 'B', group: 'arrangement', scope: 'arrangement' },
+  { id: 'arrangement.erase', chord: 'D', group: 'arrangement', scope: 'arrangement' },
+  { id: 'arrangement.mute', chord: 'T', group: 'arrangement', scope: 'arrangement' },
+  { id: 'arrangement.slip', chord: 'S', group: 'arrangement', scope: 'arrangement' },
+  // ⚠ `Y`, FL's playback tool's: a pressed clip heard alone.
+  { id: 'arrangement.audition', chord: 'Y', group: 'arrangement', scope: 'arrangement' },
+  { id: 'arrangement.copy', chord: 'Mod+C', group: 'arrangement', scope: 'arrangement' },
+  { id: 'arrangement.paste', chord: 'Mod+V', group: 'arrangement', scope: 'arrangement' },
+  { id: 'arrangement.markerPrevious', chord: 'Alt+ArrowLeft', group: 'arrangement' },
+  { id: 'arrangement.markerNext', chord: 'Alt+ArrowRight', group: 'arrangement' },
   { id: 'arrangement.home', chord: 'Home', group: 'arrangement' },
   { id: 'arrangement.end', chord: 'End', group: 'arrangement' },
 
@@ -321,7 +372,16 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // producer reaches for far more often and has been bound since TASK-061.
   // ⚠ Rebinding it is one line in Settings → Shortcuts for anybody whose hands
   // expect Ableton's; silently moving the blade would not be.
+  // ⛔ TASK-437S: `P` is the arrangement's draw tool too (FL's letter) — while the focus is in
+  // the arrangement (its scope); everywhere else it is still the pencil.
   { id: 'editor.pencil', chord: 'P', group: 'editor' },
+  // ⛔⛔ **THE ROLL'S CLIPBOARD** — TASK-437T (FL Studio's piano roll's Ctrl+C / Ctrl+X / Ctrl+V).
+  // ⛔ **Scoped to the roll** (its region, TASK-437S's `roll` scope): with the focus in the
+  // arrangement, `Ctrl`+`C` / `V` are its clips' (`arrangement.copy` / `paste`, scoped there);
+  // two scopes never overlap, so neither shadows the other.
+  { id: 'editor.copy', chord: 'Mod+C', group: 'editor', scope: 'roll' },
+  { id: 'editor.cut', chord: 'Mod+X', group: 'editor', scope: 'roll' },
+  { id: 'editor.paste', chord: 'Mod+V', group: 'editor', scope: 'roll' },
 
   // ⛔⛔ **THE FIVE ROLL TOGGLES, BOUND 2026-09-16.** ▶ Owner: *"have you updated
   // my keyboard shortcuts for my app and for my docs site lately"*. They had
@@ -358,6 +418,13 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // reader. ⚠ Same class of defect as the `Mod++` chord that was storable,
   // displayable and dead.
   { id: 'transport.playPause', chord: 'Space', group: 'transport' },
+  // ⛔⛔ **WAVELYNE RETRO RECORD'S SAVE** — TASK-483: the last minutes of the input, saved after the
+  // fact. ⚠ `Mod+Shift+R`, chosen against TASK-437S's FL letters (`P` `B` `D` `T` `S` `C`, the
+  // arrangement's alone): R for record, and the two modifiers keep it off every letter a computer
+  // keyboard plays as a note. `Mod+R` is the roll's reverse and `Shift+R` its deviation lane, so it
+  // takes neither. ⛔ The opt-in global hotkey registers THIS chord with the system — one binding,
+  // remapped here, never a second one somewhere else.
+  { id: 'transport.retroSave', chord: 'Mod+Shift+R', group: 'transport' },
 
   // ⛔⛔ **THE STAGE'S CAMERAS — TASK-377, Handscore's own keys.** `V` steps on through what
   // stands' shots — Front, Top, Side, then its hand shots — and `Shift+V` back (a 1.4 s glide, a
@@ -395,17 +462,23 @@ export const SHORTCUTS: readonly Shortcut[] = [
  * (which must answer in the panel too).
  */
 export function mayShare(a: Shortcut, b: Shortcut): boolean {
+  // ⛔ Two scopes never overlap (TASK-437S): the roll's `Ctrl`+`C` and the arrangement's.
+  if (a.scope !== undefined && b.scope !== undefined) return a.scope !== b.scope;
   const [scoped, other] = a.scope !== undefined ? [a, b] : [b, a];
-  return (
-    scoped.scope !== undefined && other.scope === undefined && SURFACE_GROUPS.includes(other.group)
-  );
+  if (scoped.scope === undefined) return false;
+  // ⛔ The roll's keys share only the arrangement's (the editor's act on the roll itself), and
+  // the arrangement's only the editor's (the arrangement's own act on the arrangement).
+  const surfaces = SURFACES_OF[scoped.scope] ?? SURFACE_GROUPS;
+  return surfaces.includes(other.group);
 }
 
 /** The panel scope `target` is inside, if any. */
 function scopeOf(target: EventTarget | null): ShortcutScope | undefined {
   if (!(target instanceof Element)) return undefined;
   const named = target.closest('[data-shortcut-scope]')?.getAttribute('data-shortcut-scope');
-  return SCOPES.find((scope) => scope === named);
+  const scope = SCOPES.find((each) => each === named);
+  if (scope !== undefined) return scope;
+  return target.closest(ROLL_REGION) !== null ? 'roll' : undefined;
 }
 
 /** The chord this action ships with, before any remapping. */

@@ -19,6 +19,7 @@ const RELEASE = {
   'release/freally-wavelyne.exe': 'app',
   'release/wavelyne-hostproc.exe': 'sidecar',
   'release/wavelyne-room.exe': 'sidecar',
+  'release/wavelyne-mixsir.exe': 'sidecar',
   'release/assets/oneshots/kick.wav': 'audio',
   'release/bundle/nsis/Freally Wavelyne_0.7.0_x64-setup.exe': 'installer',
   'release/bundle/nsis/Freally Wavelyne_0.7.0_x64-setup.exe.sig': 'signature',
@@ -78,7 +79,11 @@ const clean = (root, extra = {}) =>
     version: VERSION,
     platform: 'win32',
     formats: ['msi', 'nsis'],
-    sidecars: ['binaries/wavelyne-hostproc', 'binaries/wavelyne-room'],
+    sidecars: [
+      'binaries/wavelyne-hostproc',
+      'binaries/wavelyne-room',
+      'binaries/wavelyne-mixsir',
+    ],
     resources: ['assets/oneshots/*.wav', 'assets/kits/**/*'],
     ...extra,
   });

@@ -18,7 +18,7 @@
  * are the same defect entered from opposite ends.
  */
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -129,8 +129,9 @@ beforeEach(() => {
   vi.mocked(callBackendResult).mockResolvedValue({ value: undefined });
 });
 
+/** ⚠ The rows of the grid (TASK-437I) — a device's name and its actions, each a cell. */
 const deviceRows = (): HTMLElement[] =>
-  within(screen.getByTestId('browser-devices')).getAllByRole('option');
+  within(screen.getByTestId('browser-devices')).getAllByRole('row');
 
 describe('a category lists its devices', () => {
   it('draws a row for every device the backend gave', () => {
@@ -184,6 +185,35 @@ describe('⛔⛔ gate 14 — every device listed can be ADDED to a track', () =>
     });
   });
 
+  it('⛔⛔ every row’s Add is reached from the KEYBOARD, and Enter adds THAT device', () => {
+    // ⛔ TASK-437I: the list is a grid of one tab stop, so its Add keys are no longer tab
+    // stops of their own — and a device only the mouse can add is this gate's defect
+    // entered from the keyboard. ⚠ End from the name is the row's last cell, its Add.
+    inInstruments();
+    render(<Browser />);
+
+    for (const device of DEVICES) {
+      const name = screen.getByTestId(`browser-device-${device.typeId}`);
+      act(() => name.focus());
+      fireEvent.keyDown(name, { key: 'End' });
+      expect(document.activeElement, device.name).toBe(
+        screen.getByTestId(`plugin-add-${device.typeId}`),
+      );
+    }
+
+    const cello = screen.getByTestId('plugin-add-factory.cello');
+    act(() => cello.focus());
+    fireEvent.keyDown(cello, { key: 'Enter' });
+    expect(vi.mocked(callBackendResult)).toHaveBeenCalledWith('device_add', {
+      track: 'track-1',
+      uid: 'factory.cello',
+      at: 0,
+    });
+    expect(
+      vi.mocked(callBackendResult).mock.calls.filter((call) => call[0] === 'device_add'),
+    ).toHaveLength(1);
+  });
+
   it('⛔ a sampler that needs a file is still ADDABLE', () => {
     // ⚠ **"Cannot be previewed" and "cannot be added" are different things**,
     // and conflating them is how a whole class of device becomes unreachable.
@@ -214,7 +244,8 @@ describe('⛔⛔ gate 14 — every device listed can be ADDED to a track', () =>
 
     const add = screen.getByTestId('plugin-add-crucible');
     expect(add).toBeDisabled();
-    expect(add.getAttribute('title')).toBeTruthy();
+    // ⚠ On the kit's tooltip (TASK-437I): its name, and why.
+    expect(add.getAttribute('data-tip')).toBe('Add — Select a track first.');
 
     fireEvent.click(add);
     expect(vi.mocked(callBackendResult)).not.toHaveBeenCalled();

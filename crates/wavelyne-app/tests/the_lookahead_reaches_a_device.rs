@@ -55,6 +55,8 @@ use wavelyne_host as _;
 use wavelyne_score as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use serde_json as _;
 use sha2 as _;
@@ -134,6 +136,7 @@ fn session(markers: &[u64]) -> (Project, TrackId) {
                 tick: *tick,
                 name: "Chorus".to_owned(),
                 color: 0x00FF_FFFF,
+                action: wavelyne_project::project::MarkerAction::None,
             })
             .collect();
         commit(&mut project, ops::set_markers(placed));

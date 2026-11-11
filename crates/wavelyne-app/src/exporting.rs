@@ -108,11 +108,12 @@ pub fn options() -> Options {
 /// ⚠ **A set of flags rather than one choice**, because *"master, stems, MIDI,
 /// **or a combination**"* is the requirement. A producer delivering a mix and
 /// its stems in one pass is the ordinary case, not an unusual one.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
-// ⛔ A switch not written reads as its default — `ExportSettings`' rule (see
-// there, 425.5b), one level further. ⚠ A `//` note, not a doc line: ts-rs
-// copies doc comments into `src/bindings/`.
+// ⛔ A switch not written — or written as the wrong type — reads as its default
+// (`ExportSettings`' rule, see there: 425.5b and TASK-430A), one level further.
+// ⚠ `Deserialize` is written by hand below, field by field. A `//` note, not a
+// doc line: ts-rs copies doc comments into `src/bindings/`.
 #[serde(rename_all = "camelCase", default)]
 pub struct Writes {
     /// The summed mix.
@@ -189,8 +190,14 @@ pub const TARGET_PEAK: f32 = 0.891_250_9;
 /// override per bounce.** That is TASK-097A's shape: the section is where a
 /// producer says what they usually want, not where they say what this one
 /// bounce does.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
+// ⛔⛔ **AND A PART WRITTEN AS THE WRONG TYPE FALLS BACK ALONE** — TASK-430A
+// (carried from 425.5b). ▶ `default` covered a missing part; a number where a
+// string goes (`"folder": 7`) still failed the whole object, and every setting
+// the producer had chosen went back to its default. ⚠ So `Deserialize` is
+// written by hand (`impl Deserialize for ExportSettings`): each part read on
+// its own, a part that does not read being that part's default.
 // ⛔⛔ **A PART NOT WRITTEN READS AS ITS DEFAULT** — the closeout's
 // release-window probe (425.5b). ▶ The page writes only the parts of `export`
 // that moved (`partsChanged`, #15), so a fresh profile that chose a folder
@@ -241,6 +248,56 @@ impl Default for ExportSettings {
             normalise: false,
             tail_seconds: DEFAULT_TAIL_SECONDS,
         }
+    }
+}
+
+/// ⛔ **One part of a stored object, read alone** (TASK-430A): its value when
+/// it reads as `T`, else `fallback` — so one bad part never takes the others.
+fn part<T: serde::de::DeserializeOwned>(
+    object: &serde_json::Map<String, serde_json::Value>,
+    key: &str,
+    fallback: T,
+) -> T {
+    object
+        .get(key)
+        .and_then(|value| T::deserialize(value).ok())
+        .unwrap_or(fallback)
+}
+
+impl<'de> Deserialize<'de> for Writes {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = serde_json::Value::deserialize(deserializer)?;
+        let Some(object) = value.as_object() else {
+            return Ok(Self::default());
+        };
+        let fallback = Self::default();
+        Ok(Self {
+            master: part(object, "master", fallback.master),
+            stems: part(object, "stems", fallback.stems),
+            midi: part(object, "midi", fallback.midi),
+        })
+    }
+}
+
+impl<'de> Deserialize<'de> for ExportSettings {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = serde_json::Value::deserialize(deserializer)?;
+        let Some(object) = value.as_object() else {
+            return Ok(Self::default());
+        };
+        let fallback = Self::default();
+        // ⚠ The keys are the camelCase names `Serialize` writes (`rename_all`).
+        Ok(Self {
+            format: part(object, "format", fallback.format),
+            sample_rate: part(object, "sampleRate", fallback.sample_rate),
+            depth: part(object, "depth", fallback.depth),
+            dither: part(object, "dither", fallback.dither),
+            writes: part(object, "writes", fallback.writes),
+            stem_pattern: part(object, "stemPattern", fallback.stem_pattern),
+            folder: part(object, "folder", fallback.folder),
+            normalise: part(object, "normalise", fallback.normalise),
+            tail_seconds: part(object, "tailSeconds", fallback.tail_seconds),
+        })
     }
 }
 

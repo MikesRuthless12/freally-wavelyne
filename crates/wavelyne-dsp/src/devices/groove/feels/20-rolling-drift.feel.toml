@@ -1,0 +1,30 @@
+format_version = 1
+
+[meta]
+id = "rolling-drift"
+name = "Rolling Drift"
+genre = ["techno"]
+reference_bpm = 132
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "Sixteenth hats drifting along a written curve three milliseconds either side; accents on the eighths."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0
+
+[lane.hat_closed]
+offset_ms = [0, 1, 2.5, 3, 2, 0.5, -1, -2.5, -3, -2, -0.5, 1, 2, 1.5, 0, -1]
+vel_ratio = [1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7]
+
+[lane.hat_open]
+offset_ms = [0, 1, 2.5, 3, 2, 0.5, -1, -2.5, -3, -2, -0.5, 1, 2, 1.5, 0, -1]
+vel_ratio = [1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7, 1, 0.7]

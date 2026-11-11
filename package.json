@@ -1,7 +1,7 @@
 {
   "name": "freally-wavelyne",
   "private": true,
-  "version": "0.12.0",
+  "version": "0.16.0",
   "type": "module",
   "description": "A free, cross-platform DAW where four producers work in the same session at once. No subscription, no account, no server, no AI.",
   "license": "LicenseRef-AllRightsReserved",

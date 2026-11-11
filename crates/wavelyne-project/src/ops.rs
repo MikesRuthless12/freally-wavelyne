@@ -181,6 +181,21 @@ pub fn set_markers(markers: Vec<Marker>) -> Gesture {
     )
 }
 
+/// ⛔ **Replaces the clip groups** — TASK-437S. ⚠ One operation, so grouping and ungrouping
+/// are one undo each.
+#[must_use]
+pub fn set_clip_groups(groups: Vec<crate::project::ClipGroup>) -> Gesture {
+    (
+        OpKind::EditClip,
+        vec![edit(
+            Target::ProjectField {
+                field: ProjectField::ClipGroups,
+            },
+            Value::ClipGroups(groups),
+        )],
+    )
+}
+
 /// Replaces the project's own settings.
 #[must_use]
 pub fn set_settings(settings: ProjectSettings) -> Gesture {
@@ -1046,6 +1061,35 @@ fn tail_of(clip: &Clip, at_tick: u64, id: ClipId) -> Clip {
         ),
         ..clip.clone()
     }
+}
+
+/// ⛔ **The part of a clip inside `[from, to)`**, under a new id — or `None`
+/// when nothing of it is inside.
+///
+/// ⚠ `tail_of` for a cut start and `head_of` for a cut end, so the
+/// content-offset rule, the envelope and the fade ownership stay in the one
+/// place they live (`wavelyne_app::launch` lays the launcher's copies and
+/// carves a recorded take with it).
+#[must_use]
+pub fn window_of(clip: &Clip, from: u64, to: u64) -> Option<Clip> {
+    let start = clip.start_tick.max(from);
+    let end = clip.end_tick().min(to);
+    if end <= start {
+        return None;
+    }
+    let cut = if start > clip.start_tick {
+        tail_of(clip, start, ClipId::new())
+    } else {
+        Clip {
+            id: ClipId::new(),
+            ..clip.clone()
+        }
+    };
+    Some(if end < clip.end_tick() {
+        head_of(&cut, end)
+    } else {
+        cut
+    })
 }
 
 /// ⛔ **Empties a span on one track**, as edits.
@@ -2772,6 +2816,8 @@ pub fn note(author: AuthorId, start_tick: u64, length_ticks: u64, pitch: u8, vel
         velocity_deviation: 0,
         pan: 0,
         fine: 0,
+        expression: Default::default(),
+        group: 0,
         author,
     }
 }

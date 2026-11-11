@@ -71,7 +71,7 @@ import {
 } from '../../state/prompter';
 import { useArrangement, useMixer } from '../../state/seam';
 
-import { HardToggle } from '../hardware/HardButton';
+import { IconButton, IconToggle } from '../kit/IconButton';
 import { Range } from '../hardware/Range';
 import { focusedLine, useLit } from './highlight';
 
@@ -386,7 +386,7 @@ function Stage({
           `.wavelyne-prompter-line` takes the type size and the flip. */}
       <div className="wavelyne-prompter-controls" data-testid="prompter-controls">
         <label className="wavelyne-prompter-control">
-          <span className="wavelyne-prompter-control-name">{t('prompter.size')}</span>
+          <span className="wavelyne-kit-eng">{t('prompter.size')}</span>
           <Range
             min={PROMPTER_MIN_PX}
             max={PROMPTER_MAX_PX}
@@ -400,7 +400,7 @@ function Stage({
           />
         </label>
         <label className="wavelyne-prompter-control">
-          <span className="wavelyne-prompter-control-name">{t('prompter.speed')}</span>
+          <span className="wavelyne-kit-eng">{t('prompter.speed')}</span>
           <Range
             min={0}
             max={PROMPTER_GLIDE_MAX_MS}
@@ -413,45 +413,37 @@ function Stage({
             }}
           />
         </label>
-        {/* ⛔ Mirror and contrast are on or off, so they are the toggle keys
-            (owner, 2026-10-06: Freally Flipcopy's on/off toggles all across
-            the app) — the glyph the legend, the LED the state. */}
-        <HardToggle
-          on={settings.mirror}
+        {/* ⛔ Mirror and contrast are on or off, so they are icon toggles —
+            THE LAYOUT PASS (TASK-437I): the kit's, the glyph the legend and its
+            LED pip the state (gray off, white under the pointer, green on). */}
+        <IconToggle
+          glyph="mirror"
           label={t('prompter.mirror')}
-          title={t('prompter.mirror')}
-          data-testid="prompter-mirror"
-          onClick={() => {
-            setPrompterSettings({ mirror: !settings.mirror });
+          testId="prompter-mirror"
+          on={settings.mirror}
+          onChange={(mirror) => {
+            setPrompterSettings({ mirror });
           }}
-        >
-          ⇄
-        </HardToggle>
-        <HardToggle
-          on={settings.contrast}
+        />
+        <IconToggle
+          glyph="contrast"
           label={t('prompter.contrast')}
-          title={t('prompter.contrast')}
-          data-testid="prompter-contrast"
-          onClick={() => {
-            setPrompterSettings({ contrast: !settings.contrast });
+          testId="prompter-contrast"
+          on={settings.contrast}
+          onChange={(contrast) => {
+            setPrompterSettings({ contrast });
           }}
-        >
-          ◐
-        </HardToggle>
+        />
         {/* ⚠ Only the floating layer closes itself. The detached window's way
             back is `PanelWindow`'s own ⇲, which HIDES it — so it comes back with
             its geometry, its scroll and its type size intact. */}
         {mode === 'floating' && (
-          <button
-            type="button"
-            className="wavelyne-strip-button"
-            aria-label={t('prompter.close')}
-            title={t('prompter.close')}
-            data-testid="prompter-close"
+          <IconButton
+            glyph="cancel"
+            label={t('prompter.close')}
+            testId="prompter-close"
             onClick={dismissFloatingPrompter}
-          >
-            ✕
-          </button>
+          />
         )}
       </div>
     </section>

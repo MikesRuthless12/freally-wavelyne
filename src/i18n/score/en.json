@@ -629,6 +629,7 @@
     "clock": {
       "day": "This lesson",
       "days": "Days practised",
+      "label": "Practice time",
       "time": "{{d}} d {{h}} h {{m}} min {{s}} s",
       "total": "All lessons"
     },
@@ -875,6 +876,15 @@
       "verse-chorus": "verse–chorus",
       "verse-chorus-bridge": "verse–chorus–bridge",
       "wide": "out to the side"
+    },
+    "dayLabel": "Day {{n}}",
+    "legend": "What the marks on the Days mean",
+    "legendKind": {
+      "passed": "Passed",
+      "today": "Where you are",
+      "review": "Review",
+      "checkpoint": "Checkpoint",
+      "ahead": "Not reached yet"
     }
   },
   "listen": {
@@ -1111,7 +1121,6 @@
     "samples": "Samples",
     "save": "Save PDF",
     "scheme": "Rhyme scheme",
-    "short": "PDF",
     "song": "The song",
     "suggest": {
       "bass": "bass guitar, upright bass, synth bass, 808",

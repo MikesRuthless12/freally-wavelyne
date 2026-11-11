@@ -70,10 +70,14 @@ const GROUPED: Readonly<Record<string, string>> = {
   'panel.editor': 'Ctrl</kbd>+<kbd>3</kbd>…<kbd>5',
   'panel.mixer': 'Ctrl</kbd>+<kbd>3</kbd>…<kbd>5',
   'panel.room': 'Ctrl</kbd>+<kbd>3</kbd>…<kbd>5',
-  // ⚠ `B` / `V` — the blade and the pointer share a row, because choosing
-  // between them is one decision.
-  'arrangement.blade': 'B</kbd> / <kbd>V',
-  'arrangement.pointer': 'B</kbd> / <kbd>V',
+  // ⚠ `C` / `V` — the blade and the pointer share a row, because choosing
+  // between them is one decision. ⛔ The blade moved from `B` to `C`, FL Studio's
+  // slice key (TASK-437S); `B` is the paint tool's.
+  'arrangement.blade': 'C</kbd> / <kbd>V',
+  'arrangement.pointer': 'C</kbd> / <kbd>V',
+  // ⚠ The marker jumps share a row: the page writes the arrows, the table `ArrowLeft`.
+  'arrangement.markerPrevious': 'Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→',
+  'arrangement.markerNext': 'Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→',
   // ⚠ `Home` / `End` share a row for the same reason.
   'arrangement.home': 'Home</kbd> / <kbd>End',
   'arrangement.end': 'Home</kbd> / <kbd>End',

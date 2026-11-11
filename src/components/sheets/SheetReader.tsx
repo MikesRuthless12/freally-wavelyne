@@ -16,8 +16,10 @@
  * - ⛔ **Pages turn by themselves while the song plays**: the reader scrolls to keep the line
  *   being played in view, the next one below it — onto the next page when the playhead gets
  *   there — gliding, or cut under reduced motion. *Page n of N* says where it is.
- * - ⛔ **The section navigator**: the sheet's rehearsal marks (`Engraved.columns`' `mark`), a list
- *   of buttons; one pressed moves the playhead to its section, every sheet turning with it.
+ * - ⛔ **The section navigator**: the sheet's rehearsal marks (`Engraved.columns`' `mark`), ONE
+ *   icon that opens their menu (THE LAYOUT PASS, TASK-437I: never a row of keys); one chosen moves
+ *   the playhead to its section, every sheet turning with it, and the section the playhead is in
+ *   is said beside it, in the reader's readout.
  * - Each page is painted at the reader's own width in device pixels from the sheet's one
  *   engraving (`SheetView.pinned`, never engraved twice); only the pages near the playhead and
  *   those in view are painted (a page this wide is megabytes).
@@ -38,6 +40,9 @@ import { scoreClock } from '../../score/state/transport';
 import { locateTick } from '../../state/arrangement';
 import { useReducedMotion } from '../../state/motion';
 import { useMixer } from '../../state/seam';
+import { IconButton } from '../kit/IconButton';
+import { IconMenu } from '../kit/IconMenu';
+import { VRule } from '../kit/Panel';
 import type { Engraving } from './engraving';
 import { soundingAtTick } from './sounding';
 
@@ -97,6 +102,23 @@ function sameIds(a: ReadonlySet<number>, b: ReadonlySet<number>): boolean {
   if (a.size !== b.size) return false;
   for (const id of a) if (!b.has(id)) return false;
   return true;
+}
+
+/**
+ * ⛔ **Back to every sheet** (Esc too): an icon (THE LAYOUT PASS), its name its tooltip. ⚠ Its
+ * arrow turned round right to left, the way the reading came from (`data-mirror`).
+ */
+export function ReaderBack({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <IconButton
+      glyph="back"
+      label={t('reader.back')}
+      data-mirror="rtl"
+      testId="sheets-reader-back"
+      onClick={onClose}
+    />
+  );
 }
 
 export function SheetReader({
@@ -330,52 +352,50 @@ export function SheetReader({
       data-page={current}
     >
       <div className="wavelyne-sheets-reader-bar" data-fluid-row>
-        <button
-          type="button"
-          className="wavelyne-sheets-reader-back"
-          title={t('reader.back')}
-          aria-label={t('reader.back')}
-          data-testid="sheets-reader-back"
-          onClick={onClose}
-        >
-          ←
-        </button>
+        <ReaderBack onClose={onClose} />
         <h3 className="wavelyne-sheets-reader-name">{name}</h3>
         {detail !== undefined && <span className="wavelyne-sheets-reader-detail">{detail}</span>}
-        <span
-          className="wavelyne-sheets-reader-page"
-          role="status"
-          data-testid="sheets-reader-page"
-        >
-          {t('reader.page', { n: current + 1, total: pages })}
-        </span>
         <span className="wavelyne-region-fill" aria-hidden="true" />
         {sections.length > 0 && (
-          <nav className="wavelyne-sheets-sections" aria-label={t('reader.sections')}>
-            <ul>
-              {sections.map((each, i) => (
-                <li key={`${each.tick}-${each.mark}`}>
-                  <button
-                    type="button"
-                    className="wavelyne-sheets-section"
-                    aria-current={section === i ? 'location' : undefined}
-                    title={t('reader.goTo', { section: each.mark, bar: each.bar })}
-                    data-testid={`sheets-section-${i}`}
-                    onClick={() => {
-                      // ⛔ The playhead goes there — every sheet, the stage and the arrangement
-                      // with it — and the reader draws it at once.
-                      scoreClock.jumpTo(each.tick, performance.now());
-                      setSection(i);
-                      void locateTick(each.tick);
-                    }}
-                  >
-                    {each.mark}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <>
+            <nav className="wavelyne-sheets-sections" aria-label={t('reader.sections')}>
+              <IconMenu
+                glyph="marker"
+                label={t('score:tray.section')}
+                testId="sheets-section"
+                items={sections.map((each, i) => ({
+                  id: String(i),
+                  label: each.mark,
+                  // ⚠ Where it begins, beside its name: what the old key's tooltip said.
+                  shortcut: t('score:transport.bar', { n: each.bar }),
+                  onSelect: () => {
+                    // ⛔ The playhead goes there — every sheet, the stage and the arrangement
+                    // with it — and the reader draws it at once.
+                    scoreClock.jumpTo(each.tick, performance.now());
+                    setSection(i);
+                    void locateTick(each.tick);
+                  },
+                }))}
+              />
+            </nav>
+            <VRule />
+          </>
         )}
+        {/* ⛔ The reader's readout: the page it is on, and the section the playhead is in. */}
+        <span className="wavelyne-sheets-reader-readout">
+          <span role="status" data-testid="sheets-reader-page">
+            {t('reader.page', { n: current + 1, total: pages })}
+          </span>
+          {section !== null && sections[section] !== undefined && (
+            <span
+              className="wavelyne-sheets-reader-section"
+              aria-current="location"
+              data-testid="sheets-section-now"
+            >
+              {sections[section].mark}
+            </span>
+          )}
+        </span>
       </div>
       <div ref={scroller} className="wavelyne-sheets-reader-pages">
         {Array.from({ length: pages }, (_, page) => (

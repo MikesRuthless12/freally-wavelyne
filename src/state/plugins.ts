@@ -526,14 +526,23 @@ export function setDeviceParam(
       index,
       value,
     });
-    if (answer === undefined) return;
-    absorb(answer.seam);
-    // ⚠ Only while that device's panel is the one on screen. A reply for a panel
-    // the producer has since closed must not put it back.
-    if (useRack.getState().panelFor === device) {
-      useRack.setState({ panel: answer.panel ?? undefined });
-    }
+    if (answer !== undefined) landParamChanged(device, answer);
   });
+}
+
+/**
+ * ⛔ **A DEVICE'S `ParamChanged`, LANDED**: the seam absorbed, then the rack's panel the
+ * answer's. Every write that turns a device's controls answers this way: a knob, a drawn
+ * envelope, a face's own edit or preset.
+ *
+ * ⚠ The panel only while that device's panel is the one on screen. A reply for a panel the
+ * producer has since closed must not put it back.
+ */
+export function landParamChanged(device: string, answer: ParamChanged): void {
+  absorb(answer.seam);
+  if (useRack.getState().panelFor === device) {
+    useRack.setState({ panel: answer.panel ?? undefined });
+  }
 }
 
 /**
@@ -581,15 +590,12 @@ export function drawDeviceEnvelope(
       return;
     }
     if (answer.value === undefined) return;
-    absorb(answer.value.seam);
-    const rack = useRack.getState();
-    if (drawRefusal !== undefined && rack.refusal === drawRefusal) {
+    // ⚠ Its own refusal taken away first: the rack is all this touches, and `absorb` never does.
+    if (drawRefusal !== undefined && useRack.getState().refusal === drawRefusal) {
       useRack.setState({ refusal: undefined });
     }
     drawRefusal = undefined;
-    if (rack.panelFor === device) {
-      useRack.setState({ panel: answer.value.panel ?? undefined });
-    }
+    landParamChanged(device, answer.value);
   });
 }
 

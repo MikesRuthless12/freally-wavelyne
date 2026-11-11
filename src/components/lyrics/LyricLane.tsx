@@ -65,7 +65,9 @@ import { PrompterView } from './PrompterView';
 import { useLit } from './highlight';
 import { syllablesFor, syllablesOn } from './syllables';
 import { HardButton } from '../hardware/HardButton';
-import { Glyph } from '../glyphs/Glyph';
+import type { GlyphName } from '../glyphs/geometry';
+import { IconButton, IconToggle } from '../kit/IconButton';
+import { VRule } from '../kit/Panel';
 import { openLeadSheet } from '../sheets/reader';
 import './lyrics.css';
 
@@ -161,6 +163,11 @@ export function LyricLane() {
   const [restored, setRestored] = useState<{ opened: number; words: string } | null>(null);
   /** Whether *Remove these lyrics* has been asked once. See the button. */
   const [confirming, setConfirming] = useState(false);
+  /** ⚠ The question in words, focused when it replaces the bin, so the keyboard answers it there. */
+  const asking = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirming) asking.current?.focus();
+  }, [confirming]);
 
   // ⛔⛔ **A DIFFERENT TRACK IS A DIFFERENT SHEET, AND BOTH STATES ARE ABOUT ONE.**
   // ▶ `confirming` and `editing` outlived a track change: arm *Remove* on vocal
@@ -273,16 +280,22 @@ export function LyricLane() {
    */
   const viewToggles: readonly {
     view: keyof CraftView;
-    glyph: string;
+    glyph: GlyphName;
     label: string;
     title: string;
   }[] = [
-    { view: 'stress', glyph: 'ˈ', label: t('lyrics.stress'), title: t('lyrics.stressTitle') },
-    { view: 'rhymes', glyph: '≈', label: t('lyrics.rhymes'), title: t('lyrics.rhymesTitle') },
-    { view: 'flow', glyph: '▦', label: t('lyrics.flow'), title: t('lyrics.flowTitle') },
+    { view: 'stress', glyph: 'stress', label: t('lyrics.stress'), title: t('lyrics.stressTitle') },
+    { view: 'rhymes', glyph: 'rhyme', label: t('lyrics.rhymes'), title: t('lyrics.rhymesTitle') },
+    { view: 'flow', glyph: 'flowGrid', label: t('lyrics.flow'), title: t('lyrics.flowTitle') },
   ];
   const sectionOf = (index: number) =>
     checks?.sections.find((section) => section.first <= index && index <= section.last);
+  /** *Remove these lyrics*, answered: the sheet off the track (one undo). */
+  const unlink = (): void => {
+    setConfirming(false);
+    setEdited(null);
+    void editLyrics(view.track, { kind: 'unlink', confirmed: true });
+  };
 
   /**
    * ⛔⛔ **Whether a line's syllables go on its notes** — TASK-395. Where the
@@ -404,12 +417,17 @@ export function LyricLane() {
           the words are the only thing on screen. */}
       <PrompterView mode="inline" />
 
+      {/* ⛔⛔ **THE LAYOUT PASS — THE LANE'S CONTROLS ARE SMALL ICONS** (TASK-437I; the owner,
+          2026-11-04: *"modern and sleek, not just a bunch of buttons"*). Each is the kit's icon,
+          its name its accessible name and its tooltip, its sentence the status bar's hint; the
+          groups split by rules: the words, the sheet, the file and the lead sheet, the checks.
+          ⛔ The lane's one rendered key is *Add lyrics*, while the vocal has no words. */}
       <div className="wavelyne-lyric-controls">
         {sheet === null ? (
           <HardButton
+            primary
             data-testid="lyric-link"
             aria-label={t('lyrics.start')}
-            title={t('lyrics.start')}
             onClick={() => {
               void editLyrics(view.track, { kind: 'link', name: view.trackName });
             }}
@@ -418,12 +436,11 @@ export function LyricLane() {
           </HardButton>
         ) : (
           <>
-            <button
-              type="button"
-              className="wavelyne-strip-button"
-              data-testid="lyric-add-line"
-              aria-label={t('lyrics.addLine')}
-              title={t('lyrics.addLine')}
+            <IconButton
+              glyph="add"
+              size="sm"
+              label={t('lyrics.addLine')}
+              testId="lyric-add-line"
               onClick={() => {
                 const at = drawn.length === 0 ? 0 : (drawn[drawn.length - 1]?.endTick ?? 0);
                 void editLyrics(view.track, {
@@ -433,9 +450,7 @@ export function LyricLane() {
                   text: t('lyrics.newLine'),
                 });
               }}
-            >
-              ＋
-            </button>
+            />
             {editing !== null && drawn[editing] !== undefined && (
               <>
                 {/* ⛔⛔ TASK-395: **the dictionary's editor** — Tab completes,
@@ -467,31 +482,25 @@ export function LyricLane() {
                     placing reachable today, are one operation and one press of
                     undo each, and are the only version of this that works from a
                     keyboard. */}
-                <button
-                  type="button"
-                  className="wavelyne-strip-button"
-                  data-testid="lyric-nudge-back"
-                  aria-label={t('lyrics.nudgeBack')}
-                  title={t('lyrics.nudgeBack')}
+                <IconButton
+                  glyph="nudgeEarlier"
+                  size="sm"
+                  label={t('lyrics.nudgeBack')}
+                  testId="lyric-nudge-back"
                   disabled={(drawn[editing]?.startTick ?? 0) < NEW_LINE_TICKS}
                   onClick={() => {
                     void nudge(editing, -NEW_LINE_TICKS);
                   }}
-                >
-                  ◀
-                </button>
-                <button
-                  type="button"
-                  className="wavelyne-strip-button"
-                  data-testid="lyric-nudge-on"
-                  aria-label={t('lyrics.nudgeOn')}
-                  title={t('lyrics.nudgeOn')}
+                />
+                <IconButton
+                  glyph="nudgeLater"
+                  size="sm"
+                  label={t('lyrics.nudgeOn')}
+                  testId="lyric-nudge-on"
                   onClick={() => {
                     void nudge(editing, NEW_LINE_TICKS);
                   }}
-                >
-                  ▶
-                </button>
+                />
                 {/* ⛔⛔ **The caller `SplitSyllables` did not have.** § F-14 wants
                     the syllable under the playhead lit, and until this button
                     existed only an enhanced `.lrc` could ever produce one — a
@@ -501,14 +510,14 @@ export function LyricLane() {
                     language-dependent, there is no library for it here, and this
                     ships in eighteen locales; a guess would be wrong in most of
                     them. ⚠ With no hyphens at all it still splits per word, so
-                    it is never a no-op on an imported sheet. */}
-                <button
-                  type="button"
-                  className="wavelyne-strip-button"
-                  data-testid="lyric-split"
+                    it is never a no-op on an imported sheet. ⚠ Its name says
+                    what it does, or — on notes that do not fit — why it cannot. */}
+                <IconButton
+                  glyph="chop"
+                  size="sm"
+                  label={splitTitle(editing)}
+                  testId="lyric-split"
                   data-on-notes={onNotes(editing) ? true : undefined}
-                  aria-label={splitTitle(editing)}
-                  title={splitTitle(editing)}
                   disabled={split(editing).length === 0}
                   onClick={() => {
                     const syllables = split(editing);
@@ -521,49 +530,52 @@ export function LyricLane() {
                       syllables,
                     });
                   }}
-                >
-                  ⁄
-                </button>
-                <button
-                  type="button"
-                  className="wavelyne-strip-button"
-                  data-testid="lyric-remove-line"
-                  aria-label={t('lyrics.removeLine')}
-                  title={t('lyrics.removeLine')}
+                />
+                <IconButton
+                  glyph="cancel"
+                  size="sm"
+                  label={t('lyrics.removeLine')}
+                  testId="lyric-remove-line"
                   onClick={() => {
                     setEdited(null);
                     void editLyrics(view.track, { kind: 'removeLine', line: editing });
                   }}
-                >
-                  ✕
-                </button>
+                />
               </>
             )}
+
+            <VRule />
 
             {/* ⛔⛔ **DELETING THE WHOLE SHEET ASKS TWICE WHEN TAKES POINT AT
                 IT** — § F-14: *"Never lose the lyric a take was cut against."*
                 ⚠ The model refuses an unconfirmed delete with a sentence naming
                 the count, so this cannot be got wrong by forgetting to ask; the
                 two presses are what turn that refusal into an answer a producer
-                can give. Same shape as `ShadowTakes`' *Delete take*. */}
-            <button
-              type="button"
-              className="wavelyne-strip-button"
-              data-testid="lyric-unlink"
-              aria-label={confirming ? t('lyrics.confirmRemove') : t('lyrics.remove')}
-              title={confirming ? t('lyrics.confirmRemove') : t('lyrics.remove')}
-              onClick={() => {
-                if (view.snapshots > 0 && !confirming) {
-                  setConfirming(true);
-                  return;
-                }
-                setConfirming(false);
-                setEdited(null);
-                void editLyrics(view.track, { kind: 'unlink', confirmed: true });
-              }}
-            >
-              {confirming ? t('lyrics.confirmRemove') : '🗑'}
-            </button>
+                can give. Same shape as `ShadowTakes`' *Delete take*. ⚠ The bin,
+                then the question in words (a text button) — focused, so the
+                keyboard answers it where the bin was. */}
+            {confirming ? (
+              <button
+                ref={asking}
+                type="button"
+                className="wavelyne-textbutton"
+                data-testid="lyric-unlink"
+                onClick={unlink}
+              >
+                {t('lyrics.confirmRemove')}
+              </button>
+            ) : (
+              <IconButton
+                glyph="trash"
+                size="sm"
+                label={t('lyrics.remove')}
+                testId="lyric-unlink"
+                onClick={() => {
+                  if (view.snapshots > 0) setConfirming(true);
+                  else unlink();
+                }}
+              />
+            )}
             {/* ⛔⛔ **The caller `SetSnapshot` did not have.** `ops::record_take`
                 stamps the sheet automatically when a recording lands, which is
                 the common case and the one § F-14 actually asks for — but a take
@@ -580,12 +592,11 @@ export function LyricLane() {
                 the count below is the feedback that says which one took. */}
             {picked !== null && (
               <>
-                <button
-                  type="button"
-                  className="wavelyne-strip-button"
-                  data-testid="lyric-snapshot-set"
-                  aria-label={t('lyrics.snapshotSet')}
-                  title={t('lyrics.snapshotSet')}
+                <IconButton
+                  glyph="link"
+                  size="sm"
+                  label={t('lyrics.snapshotSet')}
+                  testId="lyric-snapshot-set"
                   onClick={() => {
                     void editLyrics(view.track, {
                       kind: 'setSnapshot',
@@ -593,15 +604,12 @@ export function LyricLane() {
                       lyrics: sheet.id,
                     });
                   }}
-                >
-                  ⇥
-                </button>
-                <button
-                  type="button"
-                  className="wavelyne-strip-button"
-                  data-testid="lyric-snapshot-clear"
-                  aria-label={t('lyrics.snapshotClear')}
-                  title={t('lyrics.snapshotClear')}
+                />
+                <IconButton
+                  glyph="unlink"
+                  size="sm"
+                  label={t('lyrics.snapshotClear')}
+                  testId="lyric-snapshot-clear"
                   onClick={() => {
                     // ⛔ `null` is the arm's own "clear it" — see `SetSnapshot`'s
                     // `lyrics: Option<String>`. Without this the clearing half of
@@ -613,9 +621,7 @@ export function LyricLane() {
                       lyrics: null,
                     });
                   }}
-                >
-                  ⇤
-                </button>
+                />
               </>
             )}
             {/* ⛔ **How many takes were cut against these words** — the delete
@@ -628,12 +634,13 @@ export function LyricLane() {
           </>
         )}
 
-        <button
-          type="button"
-          className="wavelyne-strip-button"
-          data-testid="lyric-import"
-          aria-label={t('lyrics.import')}
-          title={t('lyrics.import')}
+        <VRule />
+
+        <IconButton
+          glyph="importAudio"
+          size="sm"
+          label={t('lyrics.import')}
+          testId="lyric-import"
           data-hint={t('hints.lyricsImport')}
           onClick={() => {
             // ⚠ The section untimed text spreads across: from where the words
@@ -643,78 +650,72 @@ export function LyricLane() {
             const from = drawn.length === 0 ? 0 : (drawn[drawn.length - 1]?.endTick ?? 0);
             void importLyrics(view.track, from, from + NEW_LINE_TICKS * 8);
           }}
-        >
-          ⇱
-        </button>
+        />
 
         {/* ⛔⛔ **THE LEAD SHEET** — TASK-395 (owner, 2026-11-02: the Lyric Lane is the
             lyrics' home; the sheets show the same words under the notes). The track's
             melody, its words under it and the chord symbols over it, in the Sheets
             panel's reader (`sheets/reader.ts`) — a track with no notes says why there. */}
-        <button
-          type="button"
-          className="wavelyne-strip-button"
-          data-testid="lyric-lead-sheet"
-          aria-label={t('score:sheets.lead')}
-          title={t('reader.leadTitle')}
+        <IconButton
+          glyph="sheets"
+          size="sm"
+          label={t('score:sheets.lead')}
+          description={t('reader.leadTitle')}
+          data-hint={t('reader.leadTitle')}
+          testId="lyric-lead-sheet"
           onClick={() => {
             openLeadSheet(view.track);
           }}
-        >
-          <Glyph name="sheets" size={14} />
-        </button>
+        />
 
         {/* ⛔⛔ **THE LANE'S TOGGLES** — TASK-395. Spelling is this
             machine's (owner, 2026-11-02: on in English, off otherwise);
             Stress, Rhymes and Flow are what the lane shows of the checks.
-            ⛔ The strip's own toggle (`.wavelyne-strip-button`): gray off,
-            white under the pointer, green on — held by `toggles.test.ts`. */}
+            ⛔ The kit's icon toggles (THE LAYOUT PASS): gray off, white under
+            the pointer, green on, an LED pip each — held by `toggles.test.ts`. */}
         {sheet !== null && (
-          <span className="wavelyne-lyric-toggles" role="group" aria-label={t('lyrics.checks')}>
-            <button
-              type="button"
-              className="wavelyne-strip-button"
-              aria-pressed={spelling}
-              aria-label={t('lyrics.spelling')}
-              title={t('lyrics.spellingTitle')}
-              data-testid="lyric-spelling"
-              onClick={() => {
-                setSpelling(!spelling);
-              }}
-            >
-              abc
-            </button>
-            {viewToggles.map(({ view: which, glyph, label, title }) => (
-              <button
-                key={which}
-                type="button"
-                className="wavelyne-strip-button"
-                aria-pressed={checksView[which]}
-                aria-label={label}
-                title={title}
-                data-testid={`lyric-${which}`}
-                onClick={() => {
-                  toggleCraftView(which);
-                }}
-              >
-                {glyph}
-              </button>
-            ))}
-          </span>
+          <>
+            <VRule />
+            <span className="wavelyne-lyric-toggles" role="group" aria-label={t('lyrics.checks')}>
+              <IconToggle
+                glyph="spelling"
+                size="sm"
+                label={t('lyrics.spelling')}
+                description={t('lyrics.spellingTitle')}
+                data-hint={t('lyrics.spellingTitle')}
+                testId="lyric-spelling"
+                on={spelling}
+                onChange={setSpelling}
+              />
+              {viewToggles.map(({ view: which, glyph, label, title }) => (
+                <IconToggle
+                  key={which}
+                  glyph={glyph}
+                  size="sm"
+                  label={label}
+                  description={title}
+                  data-hint={title}
+                  testId={`lyric-${which}`}
+                  on={checksView[which]}
+                  onChange={() => {
+                    toggleCraftView(which);
+                  }}
+                />
+              ))}
+            </span>
+          </>
         )}
         <FlowGrid track={view.track} take={picked} />
 
         {problem !== undefined && (
           <span className="wavelyne-lyric-problem" role="status" data-testid="lyric-problem">
             {problem}
-            <button
-              type="button"
-              className="wavelyne-strip-button"
-              aria-label={t('project.dismiss')}
+            <IconButton
+              glyph="cancel"
+              size="sm"
+              label={t('project.dismiss')}
               onClick={dismissLyricProblem}
-            >
-              ✕
-            </button>
+            />
           </span>
         )}
       </div>

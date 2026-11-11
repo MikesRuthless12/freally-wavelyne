@@ -19,6 +19,7 @@ import i18n from '../../i18n';
 
 import { useFinalCheck } from '../../state/finalcheck';
 import { Destinations } from './Destinations';
+import { FinalCheckFoot } from './FinalCheckFoot';
 
 import type { FinalCheckOpen } from '../../bindings/FinalCheckOpen';
 import type { MixReport } from '../../bindings/MixReport';
@@ -116,13 +117,23 @@ afterEach(() => {
 describe('⛔⛔ TASK-420: Mix it for me', () => {
   it('is offered only with a destination ticked, and says which one the master lands on', () => {
     useFinalCheck.setState({ open: opened([]) });
-    const { unmount } = render(<Destinations />);
+    const { unmount } = render(
+      <>
+        <Destinations />
+        <FinalCheckFoot />
+      </>,
+    );
     expect(screen.getByTestId('finalcheck-mix-it')).toBeDisabled();
     expect(screen.getByTestId('finalcheck-mix-note').textContent).toContain('Tick a destination');
     unmount();
     // ⚠ The table's order decides, not the order of the ticks.
     useFinalCheck.setState({ open: opened(['cd', 'spotify']) });
-    render(<Destinations />);
+    render(
+      <>
+        <Destinations />
+        <FinalCheckFoot />
+      </>,
+    );
     expect(screen.getByTestId('finalcheck-mix-it')).not.toBeDisabled();
     expect(screen.getByTestId('finalcheck-mix-note').textContent).toContain('Spotify');
   });
@@ -134,7 +145,12 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
       return Promise.reject(new Error(`unexpected ${command}`));
     });
     useFinalCheck.setState({ open: opened(['spotify']) });
-    render(<Destinations />);
+    render(
+      <>
+        <Destinations />
+        <FinalCheckFoot />
+      </>,
+    );
     await userEvent.click(screen.getByTestId('finalcheck-mix-it'));
     const lands = await screen.findByTestId('finalcheck-mix-lands');
     expect(lands.getAttribute('data-verdict')).toBe('pass');
@@ -158,7 +174,12 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
     // Tauri rejects with it — a string.
     invoke.mockRejectedValue('{"key":"finalcheck.mixIt.moved","args":{}}');
     useFinalCheck.setState({ open: opened(['spotify']), mix: MIX });
-    render(<Destinations />);
+    render(
+      <>
+        <Destinations />
+        <FinalCheckFoot />
+      </>,
+    );
     await userEvent.click(screen.getByTestId('finalcheck-mix-it'));
     const said = await screen.findByTestId('finalcheck-mix-refused');
     expect(said.textContent).toBe(
@@ -192,7 +213,12 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
         : Promise.resolve(null),
     );
     useFinalCheck.setState({ open: opened(['spotify']) });
-    render(<Destinations />);
+    render(
+      <>
+        <Destinations />
+        <FinalCheckFoot />
+      </>,
+    );
     await userEvent.click(screen.getByTestId('finalcheck-mix-it'));
     const lands = await screen.findByTestId('finalcheck-mix-lands');
     expect(lands.getAttribute('data-verdict')).toBe('fail');

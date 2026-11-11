@@ -13,7 +13,7 @@
  *    which is exactly what makes somebody with a vestibular disorder ill.
  */
 
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -257,5 +257,61 @@ describe('§ F-22: reduced motion is a different tree', () => {
     );
     expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'out');
     expect(screen.getByText('content')).toBeInTheDocument();
+  });
+});
+
+describe('⛔ the mask is on only while the wipe runs (TASK-430A)', () => {
+  // ▶ The Lessons region's wipe kept `data-cut="in"` for as long as the panel
+  // was shown, so its mask — a stacking context — stayed on at rest and
+  // clipped a fixed-position child (the Listen dialog, portalled out for it in
+  // 425.5b; the arrangement's ClipMenu still inside). At rest it is `rest`,
+  // which no mask rule matches.
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('settles to rest once the entry has run, and wipes again on the next show', () => {
+    vi.useFakeTimers();
+    setReducedMotion(false);
+    const { rerender } = render(
+      <Subject show>
+        <p>content</p>
+      </Subject>,
+    );
+    expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'in');
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId('subject'), '⛔ the mask stayed on at rest').toHaveAttribute(
+      'data-cut',
+      'rest',
+    );
+    rerender(
+      <Subject show={false}>
+        <p>content</p>
+      </Subject>,
+    );
+    expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'out');
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    rerender(
+      <Subject show>
+        <p>content</p>
+      </Subject>,
+    );
+    expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'in');
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'rest');
+  });
+
+  it('no mask rule matches a cut at rest', () => {
+    const css = stripComments(readFileSync(join(SRC, 'styles', 'motion.css'), 'utf8'));
+    expect(css).not.toMatch(/data-cut='rest'/);
+    expect(css).toMatch(
+      /\.wavelyne-cut\[data-cut='in'\],\s*\.wavelyne-cut\[data-cut='out'\]\s*\{\s*-webkit-mask-image/,
+    );
   });
 });

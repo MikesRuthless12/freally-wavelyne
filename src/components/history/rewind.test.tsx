@@ -705,3 +705,81 @@ describe('session rewind', () => {
     ).not.toBe(99);
   });
 });
+
+/**
+ * ⛔⛔ **THE STRIP, LAID OUT** — THE LAYOUT PASS, TASK-437I (the owner, 2026-11-04:
+ * *"the whole layout of all panels could be "WAAAAYYYY better"*). Session Rewind
+ * opens from a small icon toggle (its LED lit while open), and once the handle is
+ * released its ONE rendered key is *Return to now*; *Undo to here* and *Branch from
+ * here* are icons with their names as tooltips. Nothing lost: the same test ids,
+ * the same names, the same three actions.
+ */
+describe('the strip, laid out (TASK-437I)', () => {
+  beforeEach(() => {
+    asked.length = 0;
+    moments = [moment(1), moment(2), moment(3)];
+    hold = false;
+    scrubs.length = 0;
+    holdScrubs = false;
+    live = undefined;
+    branchReply = {};
+    clipsReply = undefined;
+    outlineReply = undefined;
+    resetArrangementForTest();
+    resetSeamForTest();
+  });
+
+  /** The rendered keys in the strip. */
+  const keys = (): Element[] => [...document.querySelectorAll('.wavelyne-hard-button')];
+
+  it('⛔ opens from an icon toggle, not a long key — off while closed, on while open', async () => {
+    render(<SessionRewind />);
+    const toggle = screen.getByTestId('rewind-toggle');
+    expect(toggle).toHaveClass('wavelyne-kit-cap');
+    expect(toggle).toHaveAccessibleName('Session Rewind');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle.getAttribute('data-tip')).toBe('Session Rewind');
+    expect(keys()).toHaveLength(0);
+
+    fireEvent.click(toggle);
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-toggle')).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(keys()).toHaveLength(0);
+
+    // ⚠ Pressed again, it closes, as the long key did.
+    fireEvent.click(screen.getByTestId('rewind-toggle'));
+    expect(screen.getByTestId('rewind-toggle')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByTestId('rewind-slider')).toBeNull();
+  });
+
+  it('⛔ once released: ONE rendered key, Return to now; Undo and Branch are named icons', async () => {
+    await open();
+    fireEvent.change(screen.getByTestId('rewind-slider'), { target: { value: '1' } });
+    fireEvent.pointerUp(screen.getByTestId('rewind-slider'));
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-return')).toBeInTheDocument();
+    });
+
+    expect(keys()).toEqual([screen.getByTestId('rewind-return')]);
+    expect(screen.getByTestId('rewind-return')).toHaveAttribute('data-primary', 'true');
+    expect(screen.getByTestId('rewind-return')).toHaveTextContent('Return to now');
+
+    for (const [id, name] of [
+      ['rewind-undo', 'Undo to here'],
+      ['rewind-branch', 'Branch from here'],
+    ] as const) {
+      const icon = screen.getByTestId(id);
+      expect(icon, id).toHaveClass('wavelyne-kit-cap');
+      expect(icon, id).toHaveAccessibleName(name);
+      expect(icon.getAttribute('data-tip'), id).toBe(name);
+    }
+  });
+
+  it('⚠ a moment says what it was through the kit tooltip, not a native title', async () => {
+    await open();
+    const mark = screen.getByTestId('rewind-moment-2');
+    expect(mark.getAttribute('data-tip')).toBe('AddTrack');
+    expect(mark.hasAttribute('title')).toBe(false);
+  });
+});

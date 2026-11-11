@@ -29,6 +29,8 @@ use wavelyne_host as _;
 use wavelyne_score as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
@@ -94,6 +96,7 @@ fn markers(session: &mut Session, at: &[(u64, &str)]) {
             tick: bar * BAR,
             name: name.to_owned(),
             color: 0,
+            action: wavelyne_project::project::MarkerAction::None,
         })
         .collect();
     commit(session, ops::set_markers(markers));

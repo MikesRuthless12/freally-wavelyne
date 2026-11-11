@@ -52,6 +52,8 @@ import { detachPanel } from '../../state/panels';
 import { toggleFloatingPrompter, usePrompter } from '../../state/prompter';
 import { useMixer } from '../../state/seam';
 import { Glyph } from '../glyphs/Glyph';
+import { IconButton, IconToggle } from '../kit/IconButton';
+import { LedWord, VRule, type LedState } from '../kit/Panel';
 
 import { Beat } from './Beat';
 import { CountIn } from './CountIn';
@@ -169,6 +171,9 @@ export function TransportBar() {
 
   const rolling = state === 'playing' || state === 'recording' || state === 'countingIn';
   const capturing = state === 'recording' || state === 'countingIn';
+  // ⚠ The state's LED: lit while it plays, the record red while it captures.
+  const lit: LedState = capturing ? 'stop' : state === 'playing' ? 'on' : 'off';
+  const recordName = capturing ? t('transport.stopRecording') : t('transport.record');
 
   return (
     <section
@@ -176,7 +181,15 @@ export function TransportBar() {
       aria-label={t('transport.label')}
       data-testid="transport"
     >
-      <div className="wavelyne-transport-buttons">
+      {/* ⛔⛔ **THE LAYOUT PASS** — TASK-437I (the owner's pick, direction C):
+          Play, Stop and Record are the transport's own caps, side by side in one
+          recessed well — each its glyph, its name and the kit's tooltip. ⚠ They
+          keep their own class, because Record is red (owner, 2026-08-26) and a
+          kit cap's on look is green; the press acknowledgement is theirs too. */}
+      <div
+        className="wavelyne-transport-buttons wavelyne-kit-well"
+        data-testid="transport-cluster"
+      >
         <button
           type="button"
           className="wavelyne-transport-button"
@@ -185,7 +198,7 @@ export function TransportBar() {
           // same fact a sighted user sees lit.
           aria-pressed={state === 'playing'}
           aria-label={t('transport.play')}
-          title={t('transport.play')}
+          data-tip={t('transport.play')}
           data-hint={t('hints.play')}
           // ⛔ Disabled when no device is open. A transport that rolls with
           // nothing to render is a playhead moving in silence.
@@ -198,14 +211,14 @@ export function TransportBar() {
             void play();
           }}
         >
-          ▶
+          <Glyph name="play" size={16} />
         </button>
         <button
           type="button"
           className="wavelyne-transport-button"
           data-role="stop"
           aria-label={t('transport.stop')}
-          title={t('transport.stop')}
+          data-tip={t('transport.stop')}
           data-hint={t('hints.stop')}
           disabled={!running && !rolling}
           data-pending={pending === 'stopped'}
@@ -214,7 +227,7 @@ export function TransportBar() {
             void stop();
           }}
         >
-          ■
+          <Glyph name="stop" size={16} />
         </button>
         <button
           type="button"
@@ -226,8 +239,8 @@ export function TransportBar() {
           // ⛔ **A toggle.** Pressing it while a take is being written stops
           // that take, so the label has to say which of the two it will do —
           // a button whose name is wrong half the time is worse than no label.
-          aria-label={capturing ? t('transport.stopRecording') : t('transport.record')}
-          title={capturing ? t('transport.stopRecording') : t('transport.record')}
+          aria-label={recordName}
+          data-tip={recordName}
           data-hint={t('hints.record')}
           disabled={!running}
           data-pending={pending === 'recording'}
@@ -243,23 +256,23 @@ export function TransportBar() {
         >
           <span className="wavelyne-transport-dot" aria-hidden="true" />
         </button>
+      </div>
+
+      <VRule />
+
+      <div className="wavelyne-transport-tools">
         {/* ⚠ **Still useful now the arrangement exists.** A take that has been
             recorded but not yet placed on a track is a file, and a producer who
             wants it in another application needs to find it. */}
-        <button
-          type="button"
-          className="wavelyne-transport-button"
-          data-role="takes"
-          aria-label={t('transport.showTakes')}
-          title={t('transport.showTakes')}
+        <IconButton
+          glyph="folder"
+          label={t('transport.showTakes')}
           data-hint={t('hints.showTakes')}
-          data-testid="transport-takes"
+          testId="transport-takes"
           onClick={() => {
             void openTakesFolder();
           }}
-        >
-          …
-        </button>
+        />
 
         {/* ⛔⛔ **THE PROMPTER'S TWO AFFORDANCES, AND THEY LIVE HERE ON
             PURPOSE** — TASK-119, § F-14.
@@ -282,39 +295,29 @@ export function TransportBar() {
 
             ⚠ **Neither is disabled with the engine closed**, unlike Play and
             Record. Reading the words is not making a sound. */}
-        <button
-          type="button"
-          className="wavelyne-transport-button"
-          data-role="prompter"
-          aria-pressed={floating}
-          aria-label={floating ? t('prompter.close') : t('prompter.open')}
-          title={floating ? t('prompter.close') : t('prompter.open')}
+        <IconToggle
+          glyph="lyrics"
+          on={floating}
+          label={floating ? t('prompter.close') : t('prompter.open')}
           data-hint={t('hints.prompter')}
-          data-testid="prompter-float"
-          onClick={toggleFloatingPrompter}
-        >
-          <Glyph name="lyrics" size={16} />
-        </button>
+          testId="prompter-float"
+          onChange={toggleFloatingPrompter}
+        />
         {/* ⛔ **`detach-prompter` is the id `Region` gives every other detachable
             region's button**, and `panels.test.tsx` loops `DETACHABLE_IDS`
             looking for exactly that name. ⚠ Deliberately the same convention:
             the prompter has no `Region` header to carry one, and inventing a
             second name would have taken it out of that loop — which is the one
             gate that can see a region nobody can get out of. */}
-        <button
-          type="button"
-          className="wavelyne-transport-button"
-          data-role="prompter-window"
-          aria-label={t('prompter.window')}
-          title={t('prompter.window')}
+        <IconButton
+          glyph="detach"
+          label={t('prompter.window')}
           data-hint={t('hints.prompterWindow')}
-          data-testid="detach-prompter"
+          testId="detach-prompter"
           onClick={() => {
             void detachPanel('prompter');
           }}
-        >
-          ⇱
-        </button>
+        />
 
         {/* ⛔ **The metronome, which had no control anywhere.** The project
             has carried `settings.metronome` since Phase 3 and
@@ -325,6 +328,8 @@ export function TransportBar() {
         <Beat />
       </div>
 
+      <VRule />
+
       {/* ⛔⛔ **PATTERN / SONG** — TASK-387C, FL Studio's switch: what Play
           plays. Beside the buttons it changes the meaning of. */}
       <ListenSwitch />
@@ -333,8 +338,9 @@ export function TransportBar() {
           `CountIn`. */}
       <CountIn />
 
+      {/* ⚠ An LED word: the LED is never alone, the state is always said. */}
       <output className="wavelyne-transport-state" data-testid="transport-state">
-        {t(`transport.state.${state}`)}
+        <LedWord state={lit}>{t(`transport.state.${state}`)}</LedWord>
       </output>
 
       {/* ⛔ **What Record will capture, said before it is pressed.** ⚠ It
@@ -346,7 +352,11 @@ export function TransportBar() {
         data-armed={armed !== null}
         data-testid="transport-armed"
       >
-        {armed === null ? t('transport.nothingArmed') : t('transport.armedTrack', { track: armed })}
+        <LedWord state={armed === null ? 'off' : 'stop'}>
+          {armed === null
+            ? t('transport.nothingArmed')
+            : t('transport.armedTrack', { track: armed })}
+        </LedWord>
       </output>
 
       {/* ⛔ **Never hidden at zero.** A producer needs to know the drop count is

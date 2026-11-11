@@ -272,6 +272,26 @@ describe('⛔ every chip control reaches the backend (TASK-393, @sheets.tray)', 
     expect(useSheetReader.getState().open).toBe('score');
   });
 
+  it('⛔ PDF and Print are small icons, named, with their tooltips — no long key (TASK-437I)', () => {
+    project();
+    render(<SheetsPanel />);
+    const pdfKey = screen.getByTestId('sheets-pdf');
+    const printKey = screen.getByTestId('sheets-print');
+    for (const [key, name] of [
+      [pdfKey, 'Export to PDF'],
+      [printKey, 'Print every sheet'],
+    ] as const) {
+      expect(key.className).toBe('wavelyne-kit-cap');
+      expect(key.getAttribute('aria-label')).toBe(name);
+      expect(key.getAttribute('data-tip')).toBe(name);
+      expect(key.hasAttribute('title')).toBe(false);
+    }
+    // ⛔ The panel is for reading: it keeps no rendered key at all.
+    expect(screen.getByTestId('sheets-panel').querySelector('.wavelyne-hard-button')).toBeNull();
+    // The chip's M, S and Lock stay the hardware set's LED keys.
+    expect(screen.getByTestId(`sheets-mute-${VOX}`).className).toBe('wavelyne-hard-toggle');
+  });
+
   it('the PDF and Print keys call the PDF’s two doors', async () => {
     project();
     render(<SheetsPanel />);
@@ -296,6 +316,10 @@ describe('⛔ every chip control reaches the backend (TASK-393, @sheets.tray)', 
     const keys = () =>
       ['sheets-pdf', 'sheets-print'].map((id) => screen.getByTestId<HTMLButtonElement>(id));
     expect(keys().map((key) => key.disabled)).toEqual([true, true]);
+    // ⛔ Disabled says why, in its tooltip (THE LAYOUT PASS).
+    expect(screen.getByTestId('sheets-pdf').getAttribute('data-tip')).toBe(
+      'Export to PDF — Getting the sheets ready to print…',
+    );
     act(() => {
       fireEvent.click(screen.getByTestId('sheets-pdf'));
     });

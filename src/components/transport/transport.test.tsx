@@ -383,3 +383,90 @@ describe('the transport', () => {
     expect(readout).toHaveTextContent('2');
   });
 });
+
+/**
+ * ⛔⛔ **THE TRANSPORT BAR, LAID OUT** — THE LAYOUT PASS, TASK-437I (the owner,
+ * 2026-11-04: *"overall adjust the layout for "EVERY" panel so that they are all
+ * modern and sleek"*; his pick, direction C). Play, Stop and Record are the
+ * transport's own caps, each its glyph, its name and the kit's tooltip; the takes
+ * folder and the prompter are the kit's icons; the state and what Record will
+ * capture are LED words. ⚠ No rendered key: the transport never had one (owner,
+ * 2026-10-06: *"do not keep the play stop pause"*), and keeps none.
+ */
+describe('⛔⛔ the transport bar, laid out (TASK-437I)', () => {
+  it('draws Play, Stop and Record as caps: a glyph each, named, and the kit’s tooltip', () => {
+    seed();
+    render(<TransportBar />);
+    const caps: [string, string | null, string][] = [
+      ['transport-play', 'play', 'Play'],
+      ['transport-stop', 'stop', 'Stop'],
+      ['transport-record', null, 'Record'],
+    ];
+    for (const [id, glyph, name] of caps) {
+      const button = screen.getByTestId(id);
+      expect(button, id).toHaveAccessibleName(name);
+      expect(button, id).toHaveAttribute('data-tip', name);
+      expect(button, id).not.toHaveAttribute('title');
+      if (glyph !== null)
+        expect(button.querySelector(`[data-glyph="${glyph}"]`), id).not.toBeNull();
+    }
+    // ⚠ The three sit together in one well, the transport's own.
+    const well = screen.getByTestId('transport-cluster');
+    expect(well).toHaveClass('wavelyne-kit-well');
+    for (const [id] of caps) expect(well).toContainElement(screen.getByTestId(id));
+  });
+
+  it('⛔ the takes folder and the prompter are the kit’s icons, nothing lost', () => {
+    seed();
+    render(<TransportBar />);
+    const takes = screen.getByTestId('transport-takes');
+    expect(takes).toHaveClass('wavelyne-kit-cap');
+    expect(takes.querySelector('[data-glyph="folder"]')).not.toBeNull();
+    expect(takes).toHaveAccessibleName('Show takes');
+    expect(takes).toHaveAttribute('data-hint', 'Open the folder your recordings are written into.');
+
+    const float = screen.getByTestId('prompter-float');
+    expect(float).toHaveClass('wavelyne-kit-cap');
+    expect(float).toHaveAttribute('aria-pressed', 'false');
+    expect(float.querySelector('.wavelyne-kit-pip')).not.toBeNull();
+    expect(float.querySelector('[data-glyph="lyrics"]')).not.toBeNull();
+    expect(float).toHaveAccessibleName('Prompter');
+
+    const away = screen.getByTestId('detach-prompter');
+    expect(away).toHaveClass('wavelyne-kit-cap');
+    expect(away.querySelector('[data-glyph="detach"]')).not.toBeNull();
+    expect(away).toHaveAccessibleName('Prompter in its own window');
+    fireEvent.click(away);
+    expect(posted()).toContain('panel_detach');
+  });
+
+  it('⛔ the metronome keeps its dots, and says its name in the kit’s tooltip', () => {
+    seed();
+    render(<TransportBar />);
+    const metronome = screen.getByTestId('transport-metronome');
+    expect(metronome).toHaveAccessibleName('Metronome');
+    expect(metronome).toHaveAttribute('data-tip', 'Metronome');
+    expect(metronome).not.toHaveAttribute('title');
+  });
+
+  it('says the state and what Record will capture as LED words, never the LED alone', () => {
+    seed();
+    render(<TransportBar />);
+    const led = (id: string) =>
+      screen.getByTestId(id).querySelector('.wavelyne-kit-led')?.getAttribute('data-state');
+    expect(led('transport-state')).toBe('off');
+    expect(screen.getByTestId('transport-state')).toHaveTextContent('Stopped');
+    expect(led('transport-armed')).toBe('off');
+    expect(screen.getByTestId('transport-armed')).toHaveTextContent('No track is armed');
+    seed({ transport: 'playing' });
+    expect(led('transport-state')).toBe('on');
+    seed({ transport: 'recording' });
+    expect(led('transport-state')).toBe('stop');
+  });
+
+  it('⛔ keeps no rendered key: every control in the bar is an icon or a switch', () => {
+    seed();
+    const { container } = render(<TransportBar />);
+    expect(container.querySelector('.wavelyne-hard-button')).toBeNull();
+  });
+});

@@ -597,6 +597,10 @@ fn track_of(target: &Target, tracks: &dyn TrackLookup) -> Scope {
         // performance surface's rule leaking into the writing one.
         | Target::Pattern { .. }
         | Target::Lyrics { .. }
+        // ⛔ TASK-437S: an arrangement spans every track and belongs to none —
+        // switching the room's timeline is not inside a track somebody holds.
+        | Target::Arrangement { .. }
+        | Target::ArrangementName { .. }
         // ⛔ **The room's battle belongs to no track** — CRB5. ⚠ So a confined
         // holder cannot open or close one: running the room is not inside the
         // track they were handed.

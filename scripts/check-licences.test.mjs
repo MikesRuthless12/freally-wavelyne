@@ -57,10 +57,13 @@ function plant(root, files) {
  * the crate it depends on, beside it. ⚠ `allow`: more licences for the
  * plugin's own `deny.toml`; `licenceOf`: each npm package's licence.
  *
+ * ⚠ `devCrate`: a second path crate, `fixture-dev-dep`, that the plugin takes as a
+ * dev-dependency only (C4).
+ *
  * @param {string} root
- * @param {{ allow?: string[], licenceOf?: (index: number) => string }} [options]
+ * @param {{ allow?: string[], licenceOf?: (index: number) => string, devCrate?: boolean }} [options]
  */
-function fixtureTree(root, { allow = [], licenceOf = () => 'MIT' } = {}) {
+function fixtureTree(root, { allow = [], licenceOf = () => 'MIT', devCrate = false } = {}) {
   const packages = { '': { name: 'fixture-plugin', version: '0.1.0', license: 'MIT' } };
   for (let index = 0; index < NPM_PACKAGES; index += 1) {
     packages[`node_modules/${npmName(index)}`] = {
@@ -82,6 +85,20 @@ function fixtureTree(root, { allow = [], licenceOf = () => 'MIT' } = {}) {
       '',
     ].join('\n'),
     'fixture-dep/src/lib.rs': '',
+    ...(devCrate
+      ? {
+          'fixture-dev-dep/Cargo.toml': [
+            '[package]',
+            'name = "fixture-dev-dep"',
+            'version = "0.3.0"',
+            'edition = "2021"',
+            'license = "MIT"',
+            'repository = "https://example.invalid/fixture-dev-dep"',
+            '',
+          ].join('\n'),
+          'fixture-dev-dep/src/lib.rs': '',
+        }
+      : {}),
     'plugin/Cargo.toml': [
       '[package]',
       'name = "fixture-plugin"',
@@ -92,6 +109,9 @@ function fixtureTree(root, { allow = [], licenceOf = () => 'MIT' } = {}) {
       '[dependencies]',
       'fixture-dep = { path = "../fixture-dep" }',
       '',
+      ...(devCrate
+        ? ['[dev-dependencies]', 'fixture-dev-dep = { path = "../fixture-dev-dep" }', '']
+        : []),
     ].join('\n'),
     'plugin/src/lib.rs': '',
     'plugin/Cargo.lock': [
@@ -103,11 +123,13 @@ function fixtureTree(root, { allow = [], licenceOf = () => 'MIT' } = {}) {
       'name = "fixture-dep"',
       'version = "0.2.0"',
       '',
+      ...(devCrate ? ['[[package]]', 'name = "fixture-dev-dep"', 'version = "0.3.0"', ''] : []),
       '[[package]]',
       'name = "fixture-plugin"',
       'version = "0.1.0"',
       'dependencies = [',
       ' "fixture-dep",',
+      ...(devCrate ? [' "fixture-dev-dep",'] : []),
       ']',
       '',
     ].join('\n'),
@@ -265,5 +287,33 @@ ${done.stderr}`,
     expect(done.stderr).toContain(npmName(1));
     expect(done.stderr).toContain('GPL-3.0 — strong copyleft');
     expect(existsSync(at)).toBe(false);
+  });
+
+  it('⛔ C4 (488.2): a crate only a dev-dependency brings in is build tooling, never counted as shipped', () => {
+    // ▶ Every Rust crate was counted as shipping: `rqrr`, a test's QR reader, and the seven
+    // crates only it brings in were in Wavelyne's "667 components ship inside", though
+    // `cargo tree -e normal,build` reaches none of them from what ships.
+    const root = join(scratch, 'dev-only');
+    const withDev = fixtureTree(root, { devCrate: true });
+    const at = join(root, 'out', 'THIRD-PARTY-NOTICES.md');
+    const done = licences([
+      '--for',
+      withDev,
+      '--name',
+      'Fixture Plugin',
+      '--source',
+      'Fixture Plugin@v9.9.9',
+      '--out',
+      at,
+    ]);
+    expect(done.status, `${done.stdout}\n${done.stderr}`).toBe(0);
+    const notices = readFileSync(at, 'utf8');
+    expect(notices).toContain('| fixture-dev-dep *(build only)* | 0.3.0 | MIT |');
+    // ⚠ The negative control: the crate the plugin itself links stays shipped.
+    expect(notices).toContain('| fixture-dep | 0.2.0 | MIT OR Apache-2.0 |');
+    // The two build-only rows: the dev crate and the one dev npm package.
+    expect(notices).toContain(
+      `**${NPM_PACKAGES} components are in Fixture Plugin's dependency graph.** A further 2`,
+    );
   });
 });

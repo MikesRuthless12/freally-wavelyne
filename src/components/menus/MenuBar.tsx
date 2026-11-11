@@ -33,6 +33,7 @@ import { redo, undo, useProject } from '../../state/project';
 import { useMixer } from '../../state/seam';
 import { openTutorial } from '../../state/tutorial';
 import { toggleGrade } from '../../score/state/grade';
+import { openRetro, saveRetroByKey } from '../../retro/state';
 import { freshTrackName } from '../mixer/trackName';
 import { Tutorial } from '../tutorial/Tutorial';
 import { Menu, MenuItem } from './Menu';
@@ -255,6 +256,14 @@ export function MenuBar() {
             </MenuItem>
             <MenuItem onSelect={act(() => setTool('blade'))} testId="menu-blade">
               {t('shortcuts.arrangement.blade')}
+            </MenuItem>
+            {/* ⛔ Wavelyne Retro Record — TASK-481, TASK-483: the panel, and the key's save. */}
+            <hr className="wavelyne-menu-rule" />
+            <MenuItem onSelect={act(openRetro)} testId="menu-retro">
+              {t('retro.open')}
+            </MenuItem>
+            <MenuItem onSelect={act(() => void saveRetroByKey())} testId="menu-retro-save">
+              {t('shortcuts.transport.retroSave')}
             </MenuItem>
           </>
         )}

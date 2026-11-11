@@ -147,6 +147,8 @@ use freally_library as _;
 use wavelyne_host as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use serde_json as _;
 use sha2 as _;

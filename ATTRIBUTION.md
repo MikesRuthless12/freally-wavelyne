@@ -76,6 +76,7 @@ because it says what each component is **for**, which a generated list cannot.
 |---|---|
 | Tauri 2, wry, tao | MIT / Apache-2.0 |
 | `tauri-plugin-single-instance` — TASK-036A, one running Wavelyne | MIT / Apache-2.0. ⚠ **The first `tauri-plugin-*` in the tree.** It brings the `zbus` D-Bus stack in on Linux (MIT) — that is the Linux half of the lock, and `check-denylist.mjs` still passes because D-Bus is not an HTTP client |
+| `tauri-plugin-global-shortcut` and `global-hotkey` — TASK-483, Wavelyne Retro Record's global hotkey; and Tauri's own `tray-icon` feature (`tray-icon`, `libappindicator`, already in the graph) for its tray icon | Apache-2.0 / MIT; on Linux `x11rb` and `xkeysym` (MIT / Apache-2.0) and `gethostname` (Apache-2.0). ⛔ **Both opt-in and off by default** (owner, 2026-11-04): the plugin is not even added to the application until the Settings switch is first turned on, so a producer who never asks has no system-wide key hook. Used from Rust only — its JavaScript bridge needs a capability this application does not grant |
 | React, React DOM | MIT |
 | Vite, Vitest, TypeScript, ESLint, Prettier | MIT / Apache-2.0 |
 | Tailwind CSS | MIT |

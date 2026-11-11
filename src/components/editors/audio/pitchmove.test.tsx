@@ -127,7 +127,7 @@ describe('pitch moves and the stretch, in the audio editor', () => {
     render(<AudioClipEditor />);
     const press = screen.getByTestId('audio-pitch-move');
     expect(press).toHaveProperty('disabled', true);
-    expect(press.getAttribute('title')).toMatch(/span on the waveform/);
+    expect(press.getAttribute('data-tip')).toMatch(/span on the waveform/);
     // A span chosen, the knobs still at zero: still a press that changes no sound.
     act(() => select({ fromTick: 960, toTick: 1920 }));
     expect(screen.getByTestId('audio-pitch-move')).toHaveProperty('disabled', true);

@@ -29,11 +29,12 @@
  * no way to ask. The only mute a producer could reach was the whole track's,
  * which silences every take on it.
  *
- * ⚠ **Three entries added, not seven.** `RenameClip` and `SetClipColor` want a
- * text field and a colour picker, which a `role="menu"` is the wrong container
- * for; `SetClipGain` belongs beside the other clip-level numbers in the audio
- * editor. They are named here so the next reader knows the difference between
- * *not done* and *not thought about*.
+ * ⚠ **Three entries added, not seven.** `SetClipGain` belongs beside the other
+ * clip-level numbers in the audio editor. ⛔ `RenameClip` and `SetClipColor`
+ * arrived with TASK-437S (FL Studio's playlist names and colours a clip): they
+ * want a text field and swatches, which a `role="menu"` is the wrong container
+ * for, so *Name and colour…* swaps the menu for a small dialog of its own
+ * ([[ClipLabel]]) at the same place.
  *
  * ⚠ **It closes on Escape, on a click elsewhere, and on choosing** — a popup
  * that can only be dismissed by choosing something is a trap, and this one sits
@@ -42,11 +43,15 @@
  * position — is `menus/ContextMenu.tsx`, which the explorer's file menu shares.
  */
 
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { edit } from '../../state/arrangement';
 import { clipToAudio, clipToMidi } from '../../state/convert';
 import { importClip } from '../../state/intake';
 import { ContextMenu, type MenuPoint } from '../menus/ContextMenu';
+import { useLayerEscape } from '../motion/useLayerEscape';
+
+import { CLIP_COLOURS, hexOf } from './layout';
 
 /** Which clip was clicked, and where the pointer was. */
 export interface ClipMenuTarget extends MenuPoint {
@@ -82,6 +87,9 @@ export interface ClipMenuTarget extends MenuPoint {
    * that always did nothing is the decorative control § F-34 forbids.
    */
   readonly placements: number;
+  /** ⛔ What it is called and its own colour (`null`: its track's) — TASK-437S's label. */
+  readonly name: string;
+  readonly color: number | null;
 }
 
 interface Props {
@@ -93,8 +101,21 @@ interface Props {
 
 export function ClipMenu({ target, onClose }: Props) {
   const { t } = useTranslation();
+  // ⚠ Which clip's label is open, if any: a new right-click starts at the menu again.
+  const [labelling, setLabelling] = useState<ClipMenuTarget | null>(null);
 
   if (target === null) return null;
+  if (labelling === target) {
+    return (
+      <ClipLabel
+        target={target}
+        onClose={() => {
+          setLabelling(null);
+          onClose();
+        }}
+      />
+    );
+  }
 
   const convert = (): void => {
     // ⚠ **No destination, so the result gets a track of its own** — inside the
@@ -163,6 +184,18 @@ export function ClipMenu({ target, onClose }: Props) {
         {target.muted ? t('convert.clipUnmute') : t('convert.clipMute')}
       </button>
 
+      {/* ⛔ **Its name and colour** (TASK-437S): the dialog takes the menu's place. */}
+      <button
+        type="button"
+        role="menuitem"
+        data-testid="clip-menu-label"
+        onClick={() => {
+          setLabelling(target);
+        }}
+      >
+        {t('arrangement.clipLabel.open')}
+      </button>
+
       {/* ⛔ **Only above one placement** — see `ClipMenuTarget.placements`. */}
       {target.placements > 1 && (
         <button
@@ -198,5 +231,127 @@ export function ClipMenu({ target, onClose }: Props) {
         {t('convert.clearComp')}
       </button>
     </ContextMenu>
+  );
+}
+
+/**
+ * ⛔⛔ **A CLIP'S NAME AND COLOUR** — TASK-437S. A field (Enter or leaving it names the clip) and
+ * the track header's swatches (a press colours it; *The track's colour* gives it back), each ONE
+ * edit. ⚠ Closes as the menu does — on Escape (which keeps the old name), on a press outside
+ * (which keeps the typed one), and on a colour chosen.
+ */
+function ClipLabel({ target, onClose }: { target: ClipMenuTarget; onClose: () => void }) {
+  const { t } = useTranslation();
+  const box = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  useLayerEscape(onClose);
+
+  /** ⚠ The name last sent, so Enter and the blur that may follow it send it once. */
+  const sent = useRef(target.name);
+  /** ⛔ R2-6: Escape drops what was typed — and a blur that follows it must not send it. */
+  const dropped = useRef(false);
+  /** ⚠ Only a real change: an empty name, or the same one, sends nothing. */
+  const name = (): void => {
+    const next = field.current?.value.trim() ?? '';
+    if (dropped.current || next === '' || next === sent.current) return;
+    sent.current = next;
+    void edit({ do: 'renameClip', clip: target.clip, name: next });
+  };
+
+  // ⛔⛔ R2-5 (488.2): the newest `name` and `onClose`, so the effect below runs ONCE. Keyed
+  // on `onClose` — a new function every time the menu redraws — it focused and SELECTED the
+  // field again on each redraw, and the next key typed replaced the name being typed.
+  const latest = useRef({ name, onClose });
+  useEffect(() => {
+    latest.current = { name, onClose };
+  });
+
+  useEffect(() => {
+    field.current?.focus();
+    field.current?.select();
+    const onOutside = (event: PointerEvent): void => {
+      if (box.current?.contains(event.target as Node) === true) return;
+      // ⛔ R2-5: leaving it names the clip — said here, before the close, because an engine
+      // may fire no blur on a field it removes.
+      latest.current.name();
+      latest.current.onClose();
+    };
+    window.addEventListener('pointerdown', onOutside);
+    return () => {
+      window.removeEventListener('pointerdown', onOutside);
+    };
+  }, []);
+  const colour = (color: number | null): void => {
+    void edit({ do: 'setClipColor', clip: target.clip, color });
+    onClose();
+  };
+
+  return (
+    <div
+      ref={box}
+      className="wavelyne-clip-menu wavelyne-clip-label"
+      role="dialog"
+      aria-label={t('arrangement.clipLabel.title', { clip: target.name })}
+      data-testid="clip-label"
+      style={{ left: `${target.x}px`, top: `${target.y}px` }}
+      onContextMenu={(event) => {
+        event.preventDefault();
+      }}
+    >
+      <label className="wavelyne-clip-label-field">
+        <span className="wavelyne-kit-eng">{t('arrangement.clipLabel.name')}</span>
+        <input
+          ref={field}
+          type="text"
+          defaultValue={target.name}
+          maxLength={120}
+          data-testid="clip-label-name"
+          onBlur={name}
+          onKeyDown={(event) => {
+            // ⛔ R2-6 (488.2): the layer's Escape stands aside for a key typed in a field, and
+            // this field has the focus from the moment the dialog opens — so it is heard here.
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              dropped.current = true;
+              onClose();
+              return;
+            }
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            name();
+            onClose();
+          }}
+        />
+      </label>
+      <div
+        className="wavelyne-track-colours wavelyne-clip-label-colours"
+        role="group"
+        aria-label={t('arrangement.clipLabel.colours')}
+      >
+        <button
+          type="button"
+          className="wavelyne-track-swatch wavelyne-clip-label-inherit"
+          aria-label={t('arrangement.clipLabel.trackColour')}
+          data-tip={t('arrangement.clipLabel.trackColour')}
+          data-testid="clip-label-colour-track"
+          onClick={() => {
+            colour(null);
+          }}
+        />
+        {CLIP_COLOURS.map((each, at) => (
+          <button
+            key={each}
+            type="button"
+            className="wavelyne-track-swatch"
+            style={{ background: hexOf(each) }}
+            aria-label={t('arrangement.colourNumber', { number: at + 1 })}
+            data-testid={`clip-label-colour-${String(at + 1)}`}
+            onClick={() => {
+              colour(each);
+            }}
+          />
+        ))}
+      </div>
+    </div>
   );
 }

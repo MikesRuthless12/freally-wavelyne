@@ -635,6 +635,7 @@
     "clock": {
       "day": "Cette leçon",
       "days": "Jours de pratique",
+      "label": "Temps de pratique",
       "time": "{{d}} j {{h}} h {{m}} min {{s}} s",
       "total": "Toutes les leçons"
     },
@@ -882,6 +883,15 @@
       "verse-chorus": "couplet–refrain",
       "verse-chorus-bridge": "couplet–refrain–pont",
       "wide": "loin sur le côté"
+    },
+    "dayLabel": "Jour {{n}}",
+    "legend": "Ce que signifient les marques sur les jours",
+    "legendKind": {
+      "passed": "Réussi",
+      "today": "Là où vous êtes",
+      "review": "Révision",
+      "checkpoint": "Point d’étape",
+      "ahead": "Pas encore atteint"
     }
   },
   "listen": {
@@ -1122,7 +1132,6 @@
     "samples": "Échantillons",
     "save": "Enregistrer le PDF",
     "scheme": "Schéma de rimes",
-    "short": "PDF",
     "song": "Le morceau",
     "suggest": {
       "bass": "basse électrique, contrebasse, basse synthé, 808",

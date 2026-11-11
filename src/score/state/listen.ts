@@ -43,9 +43,7 @@ import {
 import { invoke, refusalOf, type BridgeError, type InvokeArgs } from '../lib/ipc';
 
 export { A4_RANGE, CLOSED } from '../lib/bridge-types';
-
-/** How long exact zeros last before the page says why it may hear nothing (ms, PRD FR-157). */
-export const SILENT_MS = 1500;
+export { SILENT_MS } from '../../lib/silence';
 
 interface ListenStore {
   /** The bridge's last word: the light, the meter, the silence. */

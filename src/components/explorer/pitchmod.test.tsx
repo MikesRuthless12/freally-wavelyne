@@ -149,7 +149,8 @@ describe('the pitch-modulation pill', () => {
     // filtered would hide 157 instruments from a producer who never asked it to.
     render(<Browser />);
     await settle();
-    expect(screen.getByTestId('browser-pitchmod-any')).toHaveAttribute('aria-pressed', 'true');
+    // ⚠ THE LAYOUT PASS (TASK-437I): the pills are one segmented switch, so `aria-checked`.
+    expect(screen.getByTestId('browser-pitchmod-any')).toHaveAttribute('aria-checked', 'true');
     for (const row of DEVICES) {
       expect(screen.getByText(row.name)).toBeInTheDocument();
     }
@@ -188,11 +189,12 @@ describe('the pitch-modulation pill', () => {
     const withPitch = screen.getByTestId('browser-pitchmod-with');
 
     await user.click(withPitch);
-    expect(withPitch).toHaveAttribute('aria-pressed', 'true');
+    expect(withPitch).toHaveAttribute('aria-checked', 'true');
     expect(screen.queryByText('Marimba')).not.toBeInTheDocument();
 
     await user.click(withPitch);
-    expect(withPitch).toHaveAttribute('aria-pressed', 'false');
+    expect(withPitch).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByTestId('browser-pitchmod-any')).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByText('Marimba')).toBeInTheDocument();
   });
 

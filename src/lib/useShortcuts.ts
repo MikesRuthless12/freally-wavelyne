@@ -19,13 +19,31 @@
  */
 
 import { openSessionCard } from '../state/sessionCard';
+import { saveRetroByKey } from '../retro/state';
 import { useEffect } from 'react';
 
-import { actionFor, ROLL_TOGGLES, SHEET_KEYS, type RollToggle } from './shortcuts';
+import { actionFor, ROLL_REGION, ROLL_TOGGLES, SHEET_KEYS, type RollToggle } from './shortcuts';
 import { commandFor, isEditorAction } from '../components/editors/gestures';
-import { runEditorCommand, scrollToEnd, scrollToStart, setTool } from '../state/arrangement';
+import {
+  SUBTICKS_PER_TICK,
+  runEditorCommand,
+  scrollToEnd,
+  scrollToStart,
+  setTool,
+  type Tool,
+} from '../state/arrangement';
+import { canPaste, copySelection, jumpToMarker, pasteAt } from '../state/arrange';
+import { playheadNow } from '../state/meters';
 import { togglePlayback } from '../state/transport';
-import { runRollCommand, togglePencil, toggleRollView } from '../state/editor';
+import {
+  copySelection as copyNotes,
+  cutSelection,
+  pasteNotes,
+  runRollCommand,
+  togglePencil,
+  toggleRollView,
+  useEditor,
+} from '../state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
 import { PANELS, panelIsShown, togglePanel, useSettingsOpen } from '../state/layout';
 import { stepView } from '../stage/views';
@@ -49,6 +67,69 @@ const PROJECT_ACTIONS: Partial<Record<string, () => Promise<void>>> = {
   // ⛔ TASK-121. Without this line the chord is in the table, shows in the
   // shortcut sheet, and does nothing when pressed.
   'project.sessionCard': openSessionCard,
+};
+
+/** Whether `target` is inside the editor's region (the roll's scope). */
+function inRoll(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(ROLL_REGION) !== null;
+}
+
+/** The playhead, in ticks — read at the press. */
+function playheadTick(): number {
+  const now = playheadNow();
+  return now === null ? 0 : now.position / SUBTICKS_PER_TICK;
+}
+
+/** A tool key: the tool chosen, and the key claimed. */
+const toolKey =
+  (tool: Tool): (() => boolean) =>
+  () => {
+    setTool(tool);
+    return true;
+  };
+
+/**
+ * ⛔ **The arrangement's keys, and what each runs** — answering whether it claimed the key.
+ * ⚠ Copy claims `Ctrl`+`C` only with clips selected, and paste only with clips copied: with
+ * nothing to act on, the key is left to the page (a selected sentence still copies).
+ */
+const ARRANGE_KEYS: Partial<Record<string, () => boolean>> = {
+  'arrangement.pointer': toolKey('pointer'),
+  'arrangement.blade': toolKey('blade'),
+  'arrangement.draw': toolKey('draw'),
+  'arrangement.paint': toolKey('paint'),
+  'arrangement.erase': toolKey('erase'),
+  'arrangement.mute': toolKey('mute'),
+  'arrangement.slip': toolKey('slip'),
+  'arrangement.audition': toolKey('audition'),
+  'arrangement.copy': () => copySelection() > 0,
+  'arrangement.paste': () => {
+    if (!canPaste()) return false;
+    void pasteAt(playheadTick());
+    return true;
+  },
+  'arrangement.markerPrevious': () => jumpToMarker(playheadTick(), -1),
+  'arrangement.markerNext': () => jumpToMarker(playheadTick(), 1),
+};
+
+/**
+ * ⛔ **The roll's clipboard keys** — TASK-437T, answering whether each claimed its key. ⚠ As
+ * the arrangement's: with nothing to act on (no note to copy, none chosen to cut, nothing
+ * copied to paste), the key is left to the page.
+ */
+const ROLL_KEYS: Partial<Record<string, () => boolean>> = {
+  // ⚠ Copy reads an empty choice as the whole pattern, as the Edit menu does.
+  'editor.copy': () => copyNotes() > 0,
+  'editor.cut': () => {
+    if (useEditor.getState().selection.length === 0) return false;
+    void cutSelection();
+    return true;
+  },
+  'editor.paste': () => {
+    if (useEditor.getState().clipboard.length === 0) return false;
+    void pasteNotes();
+    return true;
+  },
 };
 
 /** ⛔ The stage's four view keys, and which way each steps (TASK-377, 2026-10-31). */
@@ -118,6 +199,14 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // field's own undo, not the project's — otherwise renaming a track and
       // pressing undo once deletes the track instead of taking back a letter,
       // which is the kind of bug a producer reports as "it ate my session".
+      // ⛔ TASK-483: **Wavelyne Retro Record's save** — in every window; a held key is one save.
+      if (action === 'transport.retroSave') {
+        if (event.repeat) return;
+        event.preventDefault();
+        void saveRetroByKey();
+        return;
+      }
+
       const run = PROJECT_ACTIONS[action];
       if (run !== undefined) {
         event.preventDefault();
@@ -176,11 +265,15 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
         return;
       }
 
-      // ⛔ **The blade, and the way back** — TASK-061, FR-020, § F-09.
-      if (action === 'arrangement.blade' || action === 'arrangement.pointer') {
+      // ⛔ **The arrangement's tools, on FL Studio's letters** — TASK-061's blade and pointer,
+      // TASK-437S's draw, paint, erase, mute and slip; and its copy, paste and marker jumps.
+      // ⚠ `actionFor` answers the letters only with the focus in the arrangement (their scope).
+      // ⛔ TASK-437T: the roll's clipboard — `actionFor` answers them only in the roll's region.
+      // ⚠ Either claims its key only when it acted (see each table).
+      const claim = ROLL_KEYS[action] ?? ARRANGE_KEYS[action];
+      if (claim !== undefined) {
         if (event.defaultPrevented) return;
-        event.preventDefault();
-        setTool(action === 'arrangement.blade' ? 'blade' : 'pointer');
+        if (claim()) event.preventDefault();
         return;
       }
 
@@ -249,8 +342,7 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
         // ⚠ `runRollCommand` answers `false` when nothing is open, so the
         // arrangement still gets the key even with the region showing and
         // empty.
-        const inRoll = document.activeElement?.closest('[data-testid="region-editor"]') != null;
-        if (inRoll && runRollCommand(command)) return;
+        if (inRoll(document.activeElement) && runRollCommand(command)) return;
         runEditorCommand(command);
         return;
       }

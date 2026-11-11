@@ -37,6 +37,28 @@
  * signalling server, so there is nothing that could verify a name; a roster that
  * looked authoritative would be lying about the one thing this feature cannot
  * do. ▶ `room.unverified` says so, once, under the list.
+ *
+ * ## ⛔⛔ Laid out in the pass's style — TASK-437I
+ *
+ * ▶ The owner, 2026-11-04: *"you just need to overall adjust the layout for
+ * "EVERY" panel so that they are all modern and sleek, not just a bunch of
+ * buttons"*. It was a column of long keys; now:
+ *
+ * - **the head** says where the room stands — an LED and its word, never the
+ *   LED alone — and holds the ways out (*Start over*, *Leave the room*) as text
+ *   buttons at its end, where they never scroll away;
+ * - **one rendered key per state**, the act that state is for: idle, *Create a
+ *   room code*; the host's code out — in a room too, for whoever joins next —
+ *   *Let them in*; a failure, *Try again*. A joiner holding their answer, and a
+ *   joiner in a room, have none;
+ * - **the rest is small**: *Join* a text button under its paste box, *Copy* an
+ *   icon beside the code it copies (a tick once copied), and the room's own
+ *   controls — the microphone, the camera, the screen, a peer's silence, Send,
+ *   Hand over, Take back, the battle — icons and icon toggles in `Voice`,
+ *   `Roster`, `Chat`, `Takeover` and `Kumite`;
+ * - **sections** under engraved labels, split by rules.
+ *
+ * ⚠ Nothing lost: every test id, name and handler is the long keys' own.
  */
 
 import { useEffect, useState } from 'react';
@@ -64,6 +86,9 @@ import { Takeover } from './Takeover';
 import { Tiles } from './Tiles';
 import { Voice } from './Voice';
 import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
+import { LedWord, type LedState } from '../kit/Panel';
+import { PhoneSection } from '../share/PhoneSection';
 
 /**
  * ⛔ **A code and its warning, and they are one component so they cannot be
@@ -85,20 +110,40 @@ function Copyable({ code, testId }: { readonly code: string; readonly testId: st
       <p className="wavelyne-room-warning" data-testid={`${testId}-password`}>
         {t('room.password')}
       </p>
-      <output className="wavelyne-room-code" data-testid={testId}>
-        {code}
-      </output>
-      <HardButton
-        data-testid={`${testId}-copy`}
-        onClick={() => {
-          copy(code);
-        }}
-      >
-        {copied ? t('room.copied') : t('room.copy')}
-      </HardButton>
+      {/* ⚠ TASK-437I: the copy is an icon beside the code it copies, a tick
+          once it has. */}
+      <div className="wavelyne-room-codebox">
+        <output className="wavelyne-room-code" data-testid={testId}>
+          {code}
+        </output>
+        <IconButton
+          glyph={copied ? 'confirm' : 'copy'}
+          label={copied ? t('room.copied') : t('room.copy')}
+          testId={`${testId}-copy`}
+          onClick={() => {
+            copy(code);
+          }}
+        />
+      </div>
     </>
   );
 }
+
+/**
+ * ⛔ **Where the room stands, in a word** — TASK-437I. ⚠ A record of literal keys,
+ * not a template: a seventh state must be a compile error here, not a raw key
+ * drawn at the top of the panel (`Roster`'s `LINK_KEYS` rule).
+ */
+type Standing = 'idle' | 'preparing' | 'hosting' | 'answering' | 'failed' | 'inRoom';
+
+const STANDING: Record<Standing, { readonly key: string; readonly led: LedState }> = {
+  idle: { key: 'room.layout.state.idle', led: 'off' },
+  preparing: { key: 'room.layout.state.preparing', led: 'warn' },
+  hosting: { key: 'room.layout.state.hosting', led: 'warn' },
+  answering: { key: 'room.layout.state.answering', led: 'warn' },
+  failed: { key: 'room.layout.state.failed', led: 'stop' },
+  inRoom: { key: 'room.layout.state.inRoom', led: 'on' },
+};
 
 export function RoomPanel() {
   const { t } = useTranslation();
@@ -154,62 +199,147 @@ export function RoomPanel() {
   }, []);
 
   const inRoom = members.length > 1;
+  const standing: Standing = inRoom
+    ? 'inRoom'
+    : phase === 'ready'
+      ? hosting
+        ? 'hosting'
+        : 'answering'
+      : phase;
 
   return (
     <div className="wavelyne-room" data-testid="room-panel">
+      {/* ── The head: where the room stands, and the ways out ───────────── */}
+      <div className="wavelyne-room-head" data-fluid-row>
+        <LedWord state={STANDING[standing].led} testId="room-state">
+          {t(STANDING[standing].key)}
+        </LedWord>
+        <span className="wavelyne-region-fill" aria-hidden="true" />
+        {/*
+          ⛔⛔ **THE WAY BACK, AND WITHOUT IT THE ONLY WAY OUT IS RESTARTING THE
+          APPLICATION** — TASK-116.
+
+          ⚠ **`resetRoom` had exactly ONE caller in the whole tree**: the `failed`
+          block below. ▶ But the join textarea renders only at `idle`, and *Leave*
+          renders only once somebody is actually in the room — so a producer who
+          pressed *Create*, got a code, and then decided to join a friend's room
+          instead was **stranded**: no join field, no Leave, and nothing that
+          returns the panel to `idle`. The same is true of a joiner still waiting
+          at `preparing`.
+
+          ⛔ **Drawn only while nobody else is here.** Once a room has two members
+          this would be a second, quieter *Leave* that skipped the teardown — and
+          two buttons that half do the same thing is how a producer loses a
+          session. ⚠ TASK-437I: a text button in the head, where it never scrolls
+          away.
+        */}
+        {phase !== 'idle' && phase !== 'failed' && !inRoom ? (
+          <button
+            type="button"
+            className="wavelyne-textbutton"
+            data-testid="room-start-over"
+            onClick={() => {
+              // ⛔⛔ **`leaveRoom`, NOT `resetRoom`, AND THE DIFFERENCE IS A TRAP.**
+              //
+              // ⚠ `resetRoom` tidies the STORE. ▶ It does not clear the armed
+              // 15-second connect timers, does not close the half-open
+              // `RTCPeerConnection`s, and does not tell Rust the room is over. So
+              // pressing this at `ready` left the attempt alive: thirteen seconds
+              // later `awaitOpen` fired, found the channel still shut, and forced
+              // the panel to `failed` with a diagnosis for the attempt the
+              // producer had already cancelled — taking the join box away
+              // mid-paste.
+              //
+              // ⛔ `leaveRoom` does all of it, and ends by calling `resetRoom`'s
+              // work anyway.
+              void leaveRoom();
+            }}
+          >
+            {t('room.startOver')}
+          </button>
+        ) : null}
+        {/* ⚠ TASK-437I: in the head, so leaving is never the control that
+            scrolls away under two hundred tracks of Takeover. */}
+        {inRoom ? (
+          <button
+            type="button"
+            className="wavelyne-textbutton"
+            data-testid="room-leave"
+            onClick={() => {
+              void leaveRoom();
+            }}
+          >
+            {t('room.leave')}
+          </button>
+        ) : null}
+      </div>
+
       {/* ── Nothing has been asked for yet ─────────────────────────────── */}
       {phase === 'idle' ? (
         <>
-          <HardButton
-            data-testid="room-make"
-            onClick={() => {
-              void makeRoomCode();
-            }}
-          >
-            {t('room.make')}
-          </HardButton>
+          {/* ⛔ TASK-437I: idle's ONE rendered key — the act this panel is for. */}
+          <section className="wavelyne-room-section">
+            <HardButton
+              primary
+              data-testid="room-make"
+              onClick={() => {
+                void makeRoomCode();
+              }}
+            >
+              {t('room.make')}
+            </HardButton>
+
+            {/*
+              ⚠ **What would be tried, before anything is asked**, and it is the
+              *effective* list rather than the shipped one — a producer who
+              substituted their own STUN server in Settings must see theirs here,
+              or this line is reassurance about something that is not happening.
+            */}
+            <p className="wavelyne-room-servers" data-testid="room-servers">
+              {stun.length === 0
+                ? t('room.contactedNone')
+                : t('room.servers', { servers: stun.join(', ') })}
+            </p>
+          </section>
+
+          <hr className="wavelyne-room-rule" aria-hidden="true" />
 
           {/*
             ⛔⛔ **AND THE OTHER HALF, WHICH TASK-101 DID NOT HAVE.** A panel
             that could only *create* a room is a feature exactly one person in
             any pair can use.
           */}
-          <label className="wavelyne-field-label" htmlFor="room-join">
-            {t('room.join')}
-          </label>
-          <textarea
-            id="room-join"
-            rows={2}
-            spellCheck={false}
-            className="wavelyne-room-paste"
-            placeholder={t('room.joinPlaceholder')}
-            value={pasted}
-            data-testid="room-join"
-            onChange={(event) => {
-              setPasted(event.target.value);
-            }}
-          />
-          <HardButton
-            disabled={pasted.trim() === ''}
-            data-testid="room-join-go"
-            onClick={() => {
-              void joinWithCode(pasted);
-            }}
-          >
-            {t('room.joinAction')}
-          </HardButton>
-
-          {/*
-            ⚠ **What would be tried, before anything is asked**, and it is the
-            *effective* list rather than the shipped one — a producer who
-            substituted their own STUN server in Settings must see theirs here,
-            or this line is reassurance about something that is not happening.
-          */}
-          <p className="wavelyne-room-servers" data-testid="room-servers">
-            {stun.length === 0
-              ? t('room.contactedNone')
-              : t('room.servers', { servers: stun.join(', ') })}
-          </p>
+          <section className="wavelyne-room-section">
+            <label className="wavelyne-kit-eng" htmlFor="room-join">
+              {t('room.join')}
+            </label>
+            <textarea
+              id="room-join"
+              rows={2}
+              spellCheck={false}
+              className="wavelyne-room-paste"
+              placeholder={t('room.joinPlaceholder')}
+              value={pasted}
+              data-testid="room-join"
+              onChange={(event) => {
+                setPasted(event.target.value);
+              }}
+            />
+            {/* ⚠ TASK-437I: a text button — idle's one key is *Create*. */}
+            <div className="wavelyne-room-actions">
+              <button
+                type="button"
+                className="wavelyne-textbutton"
+                disabled={pasted.trim() === ''}
+                data-testid="room-join-go"
+                onClick={() => {
+                  void joinWithCode(pasted);
+                }}
+              >
+                {t('room.joinAction')}
+              </button>
+            </div>
+          </section>
         </>
       ) : null}
 
@@ -228,36 +358,45 @@ export function RoomPanel() {
       {/* ── The host's half: a code out, an answer back ──────────────────── */}
       {phase === 'ready' && hosting && code !== null ? (
         <>
-          <Copyable code={code} testId="room-code" />
-          <p className="wavelyne-room-status">{t('room.sendItOn')}</p>
+          <section className="wavelyne-room-section">
+            <span className="wavelyne-kit-eng">{t('room.layout.yourCode')}</span>
+            <Copyable code={code} testId="room-code" />
+            <p className="wavelyne-room-status">{t('room.sendItOn')}</p>
+          </section>
 
-          <label className="wavelyne-field-label" htmlFor="room-answer">
-            {t('room.awaitAnswer')}
-          </label>
-          <textarea
-            id="room-answer"
-            rows={2}
-            spellCheck={false}
-            className="wavelyne-room-paste"
-            placeholder={t('room.awaitAnswerPlaceholder')}
-            value={theirAnswer}
-            data-testid="room-answer"
-            onChange={(event) => {
-              setTheirAnswer(event.target.value);
-            }}
-          />
-          <HardButton
-            disabled={theirAnswer.trim() === ''}
-            data-testid="room-answer-go"
-            onClick={() => {
-              // ⛔ **The box is NOT cleared here.** ⚠ It used to be, and a
-              // refusal then destroyed the producer's paste as well as saying
-              // nothing — `takeAnswer` clears it itself, on success only.
-              void takeAnswer(theirAnswer);
-            }}
-          >
-            {t('room.awaitAnswerAction')}
-          </HardButton>
+          <hr className="wavelyne-room-rule" aria-hidden="true" />
+
+          <section className="wavelyne-room-section">
+            <label className="wavelyne-kit-eng" htmlFor="room-answer">
+              {t('room.awaitAnswer')}
+            </label>
+            <textarea
+              id="room-answer"
+              rows={2}
+              spellCheck={false}
+              className="wavelyne-room-paste"
+              placeholder={t('room.awaitAnswerPlaceholder')}
+              value={theirAnswer}
+              data-testid="room-answer"
+              onChange={(event) => {
+                setTheirAnswer(event.target.value);
+              }}
+            />
+            {/* ⛔ TASK-437I: this state's ONE rendered key. */}
+            <HardButton
+              primary
+              disabled={theirAnswer.trim() === ''}
+              data-testid="room-answer-go"
+              onClick={() => {
+                // ⛔ **The box is NOT cleared here.** ⚠ It used to be, and a
+                // refusal then destroyed the producer's paste as well as saying
+                // nothing — `takeAnswer` clears it itself, on success only.
+                void takeAnswer(theirAnswer);
+              }}
+            >
+              {t('room.awaitAnswerAction')}
+            </HardButton>
+          </section>
 
           {/*
             ⛔⛔ **A REFUSED ANSWER IS SAID HERE, WHERE THE PASTE WAS MADE.**
@@ -276,12 +415,13 @@ export function RoomPanel() {
 
       {/* ── The joiner's half: their answer, to send back ────────────────── */}
       {phase === 'ready' && !hosting && answerCode !== null ? (
-        <>
+        <section className="wavelyne-room-section">
+          <span className="wavelyne-kit-eng">{t('room.layout.yourAnswer')}</span>
           <p className="wavelyne-room-status" data-testid="room-answer-ready">
             {t('room.answerReady')}
           </p>
           <Copyable code={answerCode} testId="room-answer-code" />
-        </>
+        </section>
       ) : null}
 
       {/*
@@ -311,7 +451,9 @@ export function RoomPanel() {
             returned to a state where a room could be joined without restarting
             the application.
           */}
+          {/* ⛔ TASK-437I: a failure's ONE rendered key. */}
           <HardButton
+            primary
             data-testid="room-retry"
             onClick={() => {
               if (hosting) {
@@ -338,47 +480,6 @@ export function RoomPanel() {
           {t(`room.cause.${diagnosis.cause}`)}
           {diagnosis.turnWouldHelp ? ` ${t('room.turnWouldHelp')}` : ''}
         </p>
-      ) : null}
-
-      {/*
-        ⛔⛔ **THE WAY BACK, AND WITHOUT IT THE ONLY WAY OUT IS RESTARTING THE
-        APPLICATION** — TASK-116.
-
-        ⚠ **`resetRoom` had exactly ONE caller in the whole tree**: the `failed`
-        block above. ▶ But the join textarea renders only at `idle`, and *Leave*
-        renders only once somebody is actually in the room — so a producer who
-        pressed *Create*, got a code, and then decided to join a friend's room
-        instead was **stranded**: no join field, no Leave, and nothing that
-        returns the panel to `idle`. The same is true of a joiner still waiting
-        at `preparing`.
-
-        ⛔ **Drawn only while nobody else is here.** Once a room has two members
-        this would be a second, quieter *Leave* that skipped the teardown — and
-        two buttons that half do the same thing is how a producer loses a
-        session.
-      */}
-      {phase !== 'idle' && phase !== 'failed' && members.length <= 1 ? (
-        <HardButton
-          data-testid="room-start-over"
-          onClick={() => {
-            // ⛔⛔ **`leaveRoom`, NOT `resetRoom`, AND THE DIFFERENCE IS A TRAP.**
-            //
-            // ⚠ `resetRoom` tidies the STORE. ▶ It does not clear the armed
-            // 15-second connect timers, does not close the half-open
-            // `RTCPeerConnection`s, and does not tell Rust the room is over. So
-            // pressing this at `ready` left the attempt alive: thirteen seconds
-            // later `awaitOpen` fired, found the channel still shut, and forced
-            // the panel to `failed` with a diagnosis for the attempt the
-            // producer had already cancelled — taking the join box away
-            // mid-paste.
-            //
-            // ⛔ `leaveRoom` does all of it, and ends by calling `resetRoom`'s
-            // work anyway.
-            void leaveRoom();
-          }}
-        >
-          {t('room.startOver')}
-        </HardButton>
       ) : null}
 
       {/* ⛔⛔ WHICH SERVER WAS CONTACTED, ON SCREEN — § F-07. */}
@@ -475,16 +576,15 @@ export function RoomPanel() {
           */}
           <Kumite members={members} />
           <SplitSheet />
-          <HardButton
-            data-testid="room-leave"
-            onClick={() => {
-              void leaveRoom();
-            }}
-          >
-            {t('room.leave')}
-          </HardButton>
         </>
       ) : null}
+
+      {/*
+        ⛔⛔ **PHONE — MIXSIR PAIRED** (TASK-437). ⚠ Whatever the room is doing:
+        sending the song to your own phone needs no room, and is the share a
+        producer reaches for alone at the desk.
+      */}
+      <PhoneSection />
     </div>
   );
 }

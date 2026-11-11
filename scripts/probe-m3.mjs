@@ -1690,7 +1690,8 @@ async function main() {
       const list = globalThis.document.querySelector('[data-testid="browser-devices"]');
       return {
         drawn: list?.querySelectorAll('[data-virtual-row]').length ?? 0,
-        size: Number(list?.querySelector('[role="option"]')?.getAttribute('aria-setsize') ?? 0),
+        // ⚠ A grid since TASK-437I: the whole list's length is the grid's own `aria-rowcount`.
+        size: Number(list?.getAttribute('aria-rowcount') ?? 0),
       };
     });
     check(
@@ -1699,7 +1700,10 @@ async function main() {
     );
     await win.screenshot({ path: shot(`05-browser-instruments-${first}`), style: NO_CURSOR });
 
-    const firstRow = win.locator('[data-testid="browser-devices"] [role="option"]').first();
+    // ⚠ The first row's name cell — where a click selects and plays the row (TASK-437I's grid).
+    const firstRow = win
+      .locator('[data-testid="browser-devices"] [role="row"] [data-type-id]')
+      .first();
     const heardId = await firstRow.getAttribute('data-type-id');
     const askedFrom = ears.asked.length;
     await firstRow.click();

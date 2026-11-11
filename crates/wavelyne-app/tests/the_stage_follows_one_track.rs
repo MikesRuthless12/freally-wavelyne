@@ -17,7 +17,7 @@
 //! for anything else — or the stage header's `instrument`; a guitar's *Plays*
 //! (`plays`) and a bass guitar's `strings`, each part of the song's id.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use wavelyne_app::clipwindow::placed_notes;
 use wavelyne_app::score::{keys, Bridge};
@@ -41,6 +41,8 @@ use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
@@ -1217,4 +1219,340 @@ fn the_pads_stand_on_the_controllers_layout_and_fingers() {
             "an unknown {layout}/{fingers} was guessed at: {refused}"
         );
     }
+}
+
+// ── ⛔⛔ TASK-437J: the stage plays several parts at once ────────────────────
+
+/// `tracks` as `stage_get`'s `tracks` names them.
+fn ids(tracks: &[TrackId]) -> Vec<String> {
+    tracks.iter().map(ToString::to_string).collect()
+}
+
+/// `stage_get` for `lead`, with the header's *Follow* ticking `ticked`.
+fn follow_ticked(session: &mut Session, lead: TrackId, ticked: &[TrackId]) -> Value {
+    let reply = ask_with(
+        session,
+        Some(json!({ "trackId": lead.to_string(), "tracks": ids(ticked) })),
+    );
+    assert!(
+        reply.get("error").is_none(),
+        "stage_get was refused: {reply}"
+    );
+    reply["ok"].clone()
+}
+
+/// The song's parts by the track each was read from: `label` → `kind`.
+fn kinds_by_label(song: &Value) -> BTreeMap<String, String> {
+    song["arrangement"]["parts"]
+        .as_array()
+        .unwrap_or_else(|| panic!("parts: {song}"))
+        .iter()
+        .map(|part| {
+            (
+                part["label"].as_str().unwrap_or_default().to_owned(),
+                part["kind"].as_str().unwrap_or_default().to_owned(),
+            )
+        })
+        .collect()
+}
+
+/// `(label, kind)` pairs as [`kinds_by_label`] answers them.
+fn kinds(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
+    pairs
+        .iter()
+        .map(|&(label, kind)| (label.to_owned(), kind.to_owned()))
+        .collect()
+}
+
+/// The hands the plan gave each part's notes: `kind` → the hands used.
+fn hands_by_part(song: &Value) -> BTreeMap<String, BTreeSet<String>> {
+    let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for event in song["handPlan"]["events"]
+        .as_array()
+        .unwrap_or_else(|| panic!("a keyboard plan: {song}"))
+    {
+        out.entry(event["part"].as_str().unwrap_or_default().to_owned())
+            .or_default()
+            .insert(event["hand"].as_str().unwrap_or_default().to_owned());
+    }
+    out
+}
+
+/// ⛔ **A band of four for one piano** (the owner: *"select all 4 at the same
+/// time, melody/chords/bassline/counter to play altogether"*), each track named
+/// for its part. ⚠ The bass on the beat and the chords between, as a pianist's
+/// left hand plays them.
+fn band(session: &mut Session) -> [TrackId; 4] {
+    let chords = midi_track(
+        session,
+        "Chords",
+        false,
+        0,
+        &[
+            (960, 48),
+            (960, 52),
+            (960, 55),
+            (2880, 47),
+            (2880, 50),
+            (2880, 55),
+        ],
+    );
+    let melody = midi_track(
+        session,
+        "Melody",
+        false,
+        0,
+        &[(0, 72), (960, 76), (1920, 79), (2880, 76)],
+    );
+    let counter = midi_track(
+        session,
+        "Counter",
+        false,
+        0,
+        &[(480, 67), (1440, 69), (2400, 71)],
+    );
+    let bass = midi_track(session, "Bass", false, 0, &[(0, 36), (1920, 43)]);
+    [chords, melody, counter, bass]
+}
+
+/// ⛔ The four tracks ticked are four parts, each slotted by its name; the
+/// bassline and the chords in the left hand, the melody and the counter in the
+/// right; every note fingered.
+#[test]
+fn the_ticked_tracks_play_together_on_the_piano_each_its_own_part() {
+    let mut session = session();
+    let [chords, melody, counter, bass] = band(&mut session);
+    let answer = follow_ticked(&mut session, melody, &[chords, melody, counter, bass]);
+    let song = &answer["song"];
+    assert_eq!(song["stand"]["kind"], "piano", "{song}");
+    assert_eq!(
+        kinds_by_label(song),
+        kinds(&[
+            ("Bass", "bass"),
+            ("Chords", "chords"),
+            ("Counter", "counter"),
+            ("Melody", "melody"),
+        ]),
+        "⛔ the four ticked tracks were not four parts, each by its name"
+    );
+    let hands = hands_by_part(song);
+    let only = |hand: &str| BTreeSet::from([hand.to_owned()]);
+    assert_eq!(
+        hands.get("bass"),
+        Some(&only("left")),
+        "the bassline: {hands:?}"
+    );
+    assert_eq!(
+        hands.get("chords"),
+        Some(&only("left")),
+        "the chords: {hands:?}"
+    );
+    assert_eq!(
+        hands.get("melody"),
+        Some(&only("right")),
+        "the melody: {hands:?}"
+    );
+    assert_eq!(
+        hands.get("counter"),
+        Some(&only("right")),
+        "the counter: {hands:?}"
+    );
+    let notes: usize = song["arrangement"]["parts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|part| part["notes"].as_array().map_or(0, Vec::len))
+        .sum();
+    assert_eq!(
+        song["handPlan"]["events"].as_array().map(Vec::len),
+        Some(notes),
+        "every note of every part fingered"
+    );
+    assert_eq!(song["handPlan"]["unreachable"], json!([]));
+}
+
+/// ⛔ Unnamed tracks are slotted by where they sit: a track that strikes chords
+/// the Chords, the lowest the Bass, the highest the Melody.
+#[test]
+fn unnamed_tracks_take_their_parts_from_where_they_sit() {
+    let mut session = session();
+    let low = midi_track(&mut session, "Track 1", false, 0, &[(0, 36), (1920, 43)]);
+    let high = midi_track(&mut session, "Track 2", false, 0, &[(0, 72), (960, 76)]);
+    let stabs = midi_track(
+        &mut session,
+        "Track 3",
+        false,
+        0,
+        &[(960, 48), (960, 52), (960, 55), (2880, 47), (2880, 50)],
+    );
+    let answer = follow_ticked(&mut session, high, &[low, high, stabs]);
+    assert_eq!(
+        kinds_by_label(&answer["song"]),
+        kinds(&[
+            ("Track 1", "bass"),
+            ("Track 2", "melody"),
+            ("Track 3", "chords"),
+        ]),
+    );
+}
+
+/// ⛔ Only the ticked tracks play; a drum kit ticked is never a part of the
+/// piano's song; a guitar still plays one part (its *Plays*, Handscore's
+/// FR-063); and with nothing else ticked the song is the one track's, by name.
+#[test]
+fn only_the_ticked_melodic_tracks_join_and_a_neck_plays_one() {
+    let mut session = session();
+    let [chords, melody, counter, bass] = band(&mut session);
+    let kit = midi_track(&mut session, "Beat", true, 0, &BEAT);
+    let two = follow_ticked(&mut session, melody, &[melody, bass, kit]);
+    assert_eq!(
+        kinds_by_label(&two["song"]),
+        kinds(&[("Bass", "bass"), ("Melody", "melody")]),
+        "⛔ an unticked track played, or the kit stood in the piano's song"
+    );
+    assert!(
+        two["song"]["arrangement"]["drums"].is_null(),
+        "no drums on a piano"
+    );
+
+    let alone = follow(&mut session, melody, None);
+    let ticked_alone = follow_ticked(&mut session, melody, &[melody]);
+    assert_eq!(
+        ticked_alone["revision"], alone["revision"],
+        "⛔ one track ticked is the one track's song, by name"
+    );
+    assert_ne!(
+        two["revision"], alone["revision"],
+        "another band is another song"
+    );
+
+    let guitar = ask_with(
+        &mut session,
+        Some(json!({
+            "trackId": chords.to_string(),
+            "instrument": "guitar",
+            "tracks": ids(&[chords, melody, counter, bass]),
+        })),
+    );
+    let parts = guitar["ok"]["song"]["arrangement"]["parts"]
+        .as_array()
+        .unwrap_or_else(|| panic!("a guitar's song: {guitar}"));
+    assert_eq!(parts.len(), 1, "⛔ a guitar plays one part: {guitar}");
+}
+
+/// ⛔ Another ticked track's edit is another song; an id that is not one is
+/// refused, never guessed.
+#[test]
+fn another_ticked_tracks_edit_is_another_song_and_a_bad_id_is_refused() {
+    let mut session = session();
+    let ticked = band(&mut session);
+    let [_, melody, _, bass] = ticked;
+    let before = follow_ticked(&mut session, melody, &ticked);
+    place(&mut session, bass, "More", BAR, &[(0, 38)]);
+    let after = ask_with(
+        &mut session,
+        Some(json!({
+            "trackId": melody.to_string(),
+            "tracks": ids(&ticked),
+            "known": before["revision"],
+        })),
+    );
+    assert_ne!(
+        after["ok"]["revision"], before["revision"],
+        "⛔ the bass's edit was not seen"
+    );
+    assert!(!after["ok"]["song"].is_null(), "a new song is sent");
+
+    let refused = ask_with(
+        &mut session,
+        Some(json!({ "trackId": melody.to_string(), "tracks": ["not a track"] })),
+    );
+    assert!(
+        refused.get("error").is_some(),
+        "a bad id was guessed at: {refused}"
+    );
+}
+
+/// ⛔⛔ R1-1 (488.2): **a lead with no notes takes no part from the tracks that
+/// play.** ▶ The selection leads, and a track just made is empty and selected:
+/// it held one of the four slots, so the fourth ticked track left the stage.
+#[test]
+fn an_empty_lead_leaves_all_four_slots_to_the_tracks_that_play() {
+    let mut session = session();
+    let [chords, melody, counter, bass] = band(&mut session);
+    let new = midi_track(&mut session, "New", false, 0, &[]);
+    let answer = follow_ticked(&mut session, new, &[chords, melody, counter, bass, new]);
+    assert_eq!(
+        kinds_by_label(&answer["song"]),
+        kinds(&[
+            ("Bass", "bass"),
+            ("Chords", "chords"),
+            ("Counter", "counter"),
+            ("Melody", "melody"),
+        ]),
+        "⛔ the empty lead took a slot from a ticked track that plays"
+    );
+}
+
+/// ⛔ R1-1 (488.2): and unnamed, the empty lead took the Chords (an empty
+/// track "strikes" Handscore's default) or, its pitchless middle the lowest,
+/// the Bass — and the track that plays them was slotted elsewhere, its hands
+/// leaning the other way.
+#[test]
+fn an_empty_lead_takes_no_part_by_where_it_sits() {
+    let mut session = session();
+    let low = midi_track(&mut session, "Track 1", false, 0, &[(0, 36), (1920, 43)]);
+    let high = midi_track(&mut session, "Track 2", false, 0, &[(0, 72), (960, 76)]);
+    let stabs = midi_track(
+        &mut session,
+        "Track 3",
+        false,
+        0,
+        &[(960, 48), (960, 52), (960, 55), (2880, 47), (2880, 50)],
+    );
+    let empty = midi_track(&mut session, "Track 4", false, 0, &[]);
+    let answer = follow_ticked(&mut session, empty, &[low, high, stabs, empty]);
+    assert_eq!(
+        kinds_by_label(&answer["song"]),
+        kinds(&[
+            ("Track 1", "bass"),
+            ("Track 2", "melody"),
+            ("Track 3", "chords"),
+        ]),
+        "⛔ the empty lead took the Chords or the Bass from the track that plays it"
+    );
+}
+
+/// ⛔ R1-2 (488.2): ***All* names every MIDI track** (`follow.ts`), so a bound
+/// below the project's own refused a large project outright — the stage dead,
+/// and the page (which keeps what it has on a refusal) told nothing. The bound
+/// is `sheets_get`'s: the project's 200 tracks (FR-013) four times over. ⚠ Past
+/// it, still refused.
+#[test]
+fn every_track_ticked_in_a_large_project_is_still_answered() {
+    let mut session = session();
+    let melody = midi_track(&mut session, "Melody", false, 0, &[(0, 72), (960, 76)]);
+    let bass = midi_track(&mut session, "Bass", false, 0, &[(0, 36)]);
+    let mut ticked = vec![melody, bass];
+    for n in 0..300 {
+        let track = Track::new(TrackKind::Midi, format!("Empty {n}"));
+        ticked.push(track.id);
+        commit(&mut session, ops::add_track(track));
+    }
+    let answer = follow_ticked(&mut session, melody, &ticked);
+    assert_eq!(
+        kinds_by_label(&answer["song"]),
+        kinds(&[("Bass", "bass"), ("Melody", "melody")]),
+        "⛔ every MIDI track ticked was not answered as the band"
+    );
+
+    let past: Vec<String> = (0..1_025).map(|_| TrackId::new().to_string()).collect();
+    let refused = ask_with(
+        &mut session,
+        Some(json!({ "trackId": melody.to_string(), "tracks": past })),
+    );
+    assert!(
+        refused.get("error").is_some(),
+        "a list past the bound was read: {refused}"
+    );
 }

@@ -94,6 +94,7 @@ use serde as _;
 use serde_json as _;
 use synth as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 const RATE: f64 = 48_000.0;
@@ -142,7 +143,7 @@ impl Take {
             Self::Release => (
                 vec![
                     (0, on(root)),
-                    (blocks(0.25), NoteMessage::Off { note: root }),
+                    (blocks(0.25), NoteMessage::off(root)),
                     (blocks(0.5), NoteMessage::ChangePedal),
                 ],
                 blocks(0.75),

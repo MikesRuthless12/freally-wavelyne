@@ -48,6 +48,12 @@ interface PreviewStore {
     readonly label: string;
     readonly kind: 'device' | 'file' | 'midi';
     /**
+     * ⛔ **The file's path, for a file** — TASK-466: what Wavelyne Grain Layers puts on a layer
+     * when asked for "the explorer's previewed file". ⚠ The backend lets it in only through
+     * `Roots::knows` (`grain_layers_take`); the page never names a file it was not shown.
+     */
+    readonly path?: string;
+    /**
      * ⛔⛔ **HOW LONG THE MUSIC IS**, for a `.mid` — shorter than the rendered
      * buffer by the release tail.
      *
@@ -348,8 +354,25 @@ export async function hearInstrument(
 
 /** ⛔ **Sound a file the producer browsed to.** */
 export async function previewFile(path: string, label: string): Promise<void> {
+  await previewSounded(() => callBackend<Sounded>('preview_file', { path }), label, path);
+}
+
+/**
+ * ⛔⛔ **AN AUDITION ANOTHER PANEL ASKS THE VOICE FOR, SHOWN BY THE PLAYER** — what `previewFile`
+ * does for a browsed file, for any command that answers `Sounded` (Find Similar's A, B and A+B).
+ * ⚠ Under the page's ticket like every press (`requested`), so the player's title, waveform and
+ * transport belong to the sound heard (488.2, R7-7: an audition that told the player nothing left
+ * the last file's — or *nothing*, its Stop disabled — over the sound playing).
+ *
+ * `path` is the one file it is, where it is one (Grain Layers takes it); none for a pair.
+ */
+export async function previewSounded(
+  ask: () => Promise<Sounded | undefined>,
+  label: string,
+  path?: string,
+): Promise<void> {
   const ticket = claim();
-  const sounded = await callBackend<Sounded>('preview_file', { path });
+  const sounded = await ask();
   // ⛔ **A newer press has already happened — say nothing.** See `requested`
   // — and the backend's own word for one the page did not number (`isStale`).
   if (!current(ticket) || isStale(sounded)) return;
@@ -357,7 +380,10 @@ export async function previewFile(path: string, label: string): Promise<void> {
     usePreview.setState({ refusal: 'unreadable', loaded: null, shape: EMPTY_SHAPE });
     return;
   }
-  usePreview.setState({ loaded: { label, kind: 'file' }, refusal: null });
+  usePreview.setState({
+    loaded: path === undefined ? { label, kind: 'file' } : { label, kind: 'file', path },
+    refusal: null,
+  });
   await readShape(ticket);
 }
 

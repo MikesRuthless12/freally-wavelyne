@@ -5,7 +5,8 @@
  * **The Sheets panel's top band, never over the view** (owner, 2026-11-02): the full score's chip
  * first — it holds them all, and *Drag all* is its grip — then **a chip per MIDI track that holds
  * notes, in the arrangement's order**, scrolling sideways when they outrun the band; then the
- * Audio ↔ MIDI slider and the PDF and Print keys. Each chip is numbered as the key that opens it
+ * Audio ↔ MIDI slider and the PDF and Print icons (THE LAYOUT PASS, TASK-437I: the panel is for
+ * reading, so it keeps no rendered key). Each chip is numbered as the key that opens it
  * (1–9, `reader.ts`), and its name opens its sheet in the reader — again, back.
  *
  * Each track's chip (owner, 2026-11-02, TASK-390):
@@ -33,7 +34,9 @@ import { pressSolo, setMute } from '../../state/mixer';
 import { useArrangement } from '../../state/seam';
 import { hexOf } from '../arrangement/layout';
 import { PADLOCK } from '../arrangement/LockToggle';
-import { HardButton, HardToggle } from '../hardware/HardButton';
+import { HardToggle } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
+import { Group, VRule } from '../kit/Panel';
 import { BalanceSlider } from './BalanceSlider';
 import type { SheetEntry } from './entries';
 import { DragAllGrip, TrackGrip } from './Grip';
@@ -67,7 +70,7 @@ function ChipName({
       type="button"
       className="wavelyne-sheets-chip-name"
       aria-pressed={open}
-      title={title}
+      data-tip={title}
       data-testid={`sheets-open-${id}`}
       onClick={() => {
         toggleSheet(id);
@@ -113,7 +116,7 @@ function TrackChip({ entry, number, open }: { entry: SheetEntry; number: number;
           data-role="mute"
           on={muted}
           label={t('mixer.mute', { channel: name })}
-          title={t('mixer.mute', { channel: name })}
+          data-tip={t('mixer.mute', { channel: name })}
           data-testid={`sheets-mute-${id}`}
           onClick={() => {
             void setMute(id, !muted);
@@ -125,7 +128,7 @@ function TrackChip({ entry, number, open }: { entry: SheetEntry; number: number;
           data-role="solo"
           on={soloed}
           label={t('mixer.solo', { channel: name })}
-          title={t('mixer.solo', { channel: name })}
+          data-tip={t('mixer.solo', { channel: name })}
           data-testid={`sheets-solo-${id}`}
           onClick={(event) => {
             void pressSolo(id, event.ctrlKey || event.metaKey);
@@ -137,7 +140,7 @@ function TrackChip({ entry, number, open }: { entry: SheetEntry; number: number;
           data-role="lock"
           on={locked}
           label={t('tray.lock', { track: name })}
-          title={t('tray.lock', { track: name })}
+          data-tip={t('tray.lock', { track: name })}
           data-testid={`sheets-lock-${id}`}
           onClick={() => {
             void setTrackLocked(id, !locked);
@@ -151,7 +154,7 @@ function TrackChip({ entry, number, open }: { entry: SheetEntry; number: number;
 }
 
 /**
- * ⛔ The PDF and Print keys: the sheets as a PDF, and printed (TASK-396's `pdf/export.ts`). ⛔ Both
+ * ⛔ The PDF and Print icons: the sheets as a PDF, and printed (TASK-396's `pdf/export.ts`). ⛔ Both
  * wait while either is being made — one pressed here, or asked from the File menu (`pdf/job.ts`'
  * `usePdfJob`) — as the menu's own items do. What it came to is said once, by the job's own line
  * (`PdfStatus`); both doors never reject, and a second press joins the one running.
@@ -159,29 +162,31 @@ function TrackChip({ entry, number, open }: { entry: SheetEntry; number: number;
 function PaperKeys() {
   const { t } = useTranslation();
   const busy = usePdfJob((job) => job.busy);
+  // ⚠ While one is being made (and so both are disabled), the tooltip says so — the job's words.
+  const why = busy === 'print' ? t('pdf.printing') : t('score:pdf.writing');
   return (
-    <>
-      <HardButton
-        title={t('score:pdf.title')}
+    <Group label={t('tray.print')} hideLabel>
+      <IconButton
+        glyph="exportPdf"
+        label={t('score:pdf.title')}
         disabled={busy !== null}
-        data-testid="sheets-pdf"
+        disabledReason={why}
+        testId="sheets-pdf"
         onClick={() => {
           void exportSheetsPdf();
         }}
-      >
-        {t('score:pdf.short')}
-      </HardButton>
-      <HardButton
-        title={t('tray.printTitle')}
+      />
+      <IconButton
+        glyph="print"
+        label={t('tray.printTitle')}
         disabled={busy !== null}
-        data-testid="sheets-print"
+        disabledReason={why}
+        testId="sheets-print"
         onClick={() => {
           void printSheets();
         }}
-      >
-        {t('tray.print')}
-      </HardButton>
-    </>
+      />
+    </Group>
   );
 }
 
@@ -234,6 +239,7 @@ export function SheetTray({
       </div>
       <div className="wavelyne-sheets-tools">
         <BalanceSlider />
+        <VRule />
         <PaperKeys />
       </div>
     </div>

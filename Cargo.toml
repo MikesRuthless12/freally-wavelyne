@@ -34,7 +34,7 @@ members = [
 exclude = ["tools/bake-starts"]
 
 [workspace.package]
-version = "0.12.0"
+version = "0.16.0"
 edition = "2021"
 rust-version = "1.97.1"
 authors = ["Mike Weaver <freallyproducts@gmail.com>"]
@@ -60,6 +60,16 @@ thiserror = "2"
 # the value goes in the file format and on the wire in Phase 9, and changing what
 # it means later is a version break across peers.
 sha2 = "0.10"
+
+# ⛔ **Find Similar's tier-1 hashes** — BLAKE3 of a file's bytes and of its decoded audio, in
+# the explorer's index (Phase M10, TASK-484; Freally Doppel's plan names it). A hundred
+# thousand files are hashed on a scan, and BLAKE3 is several times SHA-256's speed for a hash
+# that only has to tell copies apart. ⚠ Not a security hash here either. Licensed CC0-1.0 OR
+# Apache-2.0 (OR Apache-2.0 WITH LLVM-exception); what it brings with it at 1.8.7 — arrayvec and
+# cpufeatures 0.3 (MIT OR Apache-2.0), constant_time_eq (CC0-1.0 OR MIT-0 OR Apache-2.0), and
+# cc and cfg-if, already here — is every one on `deny.toml`'s allow list. ⚠ `pure`: the Rust
+# implementations only, no C or assembly compiled on any of the five targets.
+blake3 = { version = "1.8", default-features = false, features = ["std", "pure"] }
 
 # ⛔ **The Session Timelapse's container** — TASK-120. An APNG, written here
 # rather than shelling out: FFmpeg is GPL/LGPL and therefore out (§ F-25's Q5),

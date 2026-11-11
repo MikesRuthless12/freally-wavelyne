@@ -159,7 +159,8 @@ describe('⛔⛔ the bundled plugins in the Plugins place', () => {
     const item = screen.getByTestId(`plugin-${TAKELIGHT}`).closest('li');
     if (item === null) throw new Error('the row is not in a list item');
     const keys = within(item).getAllByRole('button');
-    expect(keys.map((key) => key.textContent)).toEqual(['Add']);
+    // ⚠ THE LAYOUT PASS (TASK-437I): Add is the kit's named icon, so its name is its label.
+    expect(keys.map((key) => key.getAttribute('aria-label'))).toEqual(['Add']);
     expect(within(item).queryByRole('button', { name: /generate|copy/i })).toBeNull();
     expect(keys[0]).not.toBeDisabled();
   });

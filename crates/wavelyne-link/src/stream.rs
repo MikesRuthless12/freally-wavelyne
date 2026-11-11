@@ -76,6 +76,10 @@ pub enum StreamError {
     /// The encoder refused, and this is what it said.
     #[error("the opus encoder refused: {0}")]
     Opus(String),
+    /// ⚠ There was nothing to encode — a stream of no audio is refused rather
+    /// than served as a player that opens and plays nothing.
+    #[error("there is no audio to stream")]
+    Empty,
 }
 
 /// ⛔ **A running stream of the master output.**
@@ -136,24 +140,50 @@ impl Stream {
     /// [`Self::pending`] until the next push fills it — see that field for why
     /// dropping the remainder would be a click every block.
     ///
+    /// ⛔ **Whole frames are encoded straight from `interleaved`** (488.2, R7-1): only the
+    /// carried partial frame is topped up, and only what is left over is kept. ▶ Copying the
+    /// whole input into the carry and draining a frame off its front moved everything after
+    /// it per packet — quadratic in a whole song, which [`whole`] pushes at once.
+    ///
     /// # Errors
     /// [`StreamError::Opus`] if a frame would not encode.
     pub fn push(&mut self, interleaved: &[f32]) -> Result<Vec<Vec<u8>>, StreamError> {
-        self.pending.extend_from_slice(interleaved);
         let per_frame = FRAME * self.channels;
         let mut packets = Vec::new();
+        let mut rest = interleaved;
 
-        while self.pending.len() >= per_frame {
-            let mut packet = vec![0_u8; opus_pure::MAX_PACKET_BYTES];
-            let wrote = self
-                .encoder
-                .encode(&self.pending[..per_frame], FRAME, &mut packet)
-                .map_err(|why| StreamError::Opus(format!("{why:?}")))?;
-            packet.truncate(wrote);
-            packets.push(packet);
-            self.pending.drain(..per_frame);
+        if !self.pending.is_empty() {
+            let wanted = (per_frame - self.pending.len()).min(rest.len());
+            self.pending.extend_from_slice(&rest[..wanted]);
+            rest = &rest[wanted..];
+            if self.pending.len() < per_frame {
+                return Ok(packets);
+            }
+            let carried = std::mem::take(&mut self.pending);
+            let encoded = self.encode(&carried);
+            // ⚠ The carry's allocation is kept for the next remainder.
+            self.pending = carried;
+            self.pending.clear();
+            packets.push(encoded?);
         }
+
+        let mut frames = rest.chunks_exact(per_frame);
+        for frame in &mut frames {
+            packets.push(self.encode(frame)?);
+        }
+        self.pending.extend_from_slice(frames.remainder());
         Ok(packets)
+    }
+
+    /// One whole frame, interleaved, as one Opus packet.
+    fn encode(&mut self, frame: &[f32]) -> Result<Vec<u8>, StreamError> {
+        let mut packet = vec![0_u8; opus_pure::MAX_PACKET_BYTES];
+        let wrote = self
+            .encoder
+            .encode(frame, FRAME, &mut packet)
+            .map_err(|why| StreamError::Opus(format!("{why:?}")))?;
+        packet.truncate(wrote);
+        Ok(packet)
     }
 
     /// How many samples are waiting for a whole frame.
@@ -194,6 +224,30 @@ pub fn to_ogg(packets: &[Vec<u8>], channels: u16) -> Result<Vec<u8>, StreamError
         .finish()
         .map_err(|why| StreamError::Opus(format!("{why:?}")))?;
     Ok(cursor.into_inner())
+}
+
+/// ⛔⛔ **THE WHOLE MIX AS ONE OGG OPUS FILE** — TASK-437, the sidecar's
+/// `/stream`: interleaved samples at [`RATE`], encoded and wrapped once.
+///
+/// ⚠ **The last partial frame is padded with silence and sent**, never
+/// dropped — [`Stream::push`] carries a remainder for the next block, and a
+/// whole song has no next block, so without this every play would end up to
+/// 20 ms early.
+///
+/// # Errors
+/// [`StreamError::Empty`] for no samples; [`StreamError::Opus`] if a frame
+/// or the container would not write.
+pub fn whole(interleaved: &[f32], channels: u16) -> Result<Vec<u8>, StreamError> {
+    if interleaved.is_empty() {
+        return Err(StreamError::Empty);
+    }
+    let mut stream = Stream::open(RATE, channels)?;
+    let mut packets = stream.push(interleaved)?;
+    if stream.pending() > 0 {
+        let short = FRAME * stream.channels - stream.pending();
+        packets.extend(stream.push(&vec![0.0; short])?);
+    }
+    to_ogg(&packets, channels)
 }
 
 #[cfg(test)]
@@ -289,6 +343,56 @@ mod tests {
             ogg.len() < raw / 4,
             "the stream is {} bytes against {raw} raw, which is not compression",
             ogg.len()
+        );
+    }
+
+    #[test]
+    fn a_whole_mix_becomes_one_file_a_phone_plays_to_its_last_sample() {
+        // ⛔ TASK-437: the sidecar's `/stream` — the mix, encoded once. ⚠ The
+        // last partial frame is padded and sent, never dropped: a song cut
+        // short by up to 20 ms on every play is the click `push` refuses.
+        let exact = whole(&tone(1.0), 2).expect("a second did not encode");
+        let longer = whole(&tone(1.01), 2).expect("a second and a bit did not encode");
+        for ogg in [&exact, &longer] {
+            assert_eq!(&ogg[0..4], b"OggS");
+            assert!(ogg.windows(8).any(|window| window == b"OpusHead"));
+        }
+        assert!(
+            longer.len() > exact.len(),
+            "⛔ the last {} samples were dropped",
+            tone(1.01).len() - tone(1.0).len()
+        );
+        // ⚠ And a mix is never nothing: an empty one is refused, not served.
+        assert!(whole(&[], 2).is_err());
+    }
+
+    #[test]
+    fn a_whole_song_pushed_at_once_is_never_copied_to_be_encoded() {
+        // ⛔⛔ 488.2 (R7-1): `whole` — the sidecar's `/stream` — hands `push` the entire mix
+        // in one call. ▶ `push` copied it into `pending` and drained one frame off the FRONT
+        // per packet, so every packet moved everything after it: ten minutes of stereo is
+        // 30 000 packets each shifting up to 230 MB, and the one-connection-at-a-time sidecar
+        // answered nothing for minutes on a phone's first *Listen at the desk* — while it held
+        // the song twice. ⚠ Only a partial frame is ever carried.
+        let song = tone(10.0);
+        let mut stream = Stream::open(RATE, 2).expect("did not open");
+        let started = std::time::Instant::now();
+        let packets = stream.push(&song).expect("did not encode");
+        assert_eq!(packets.len(), 500);
+        assert!(
+            stream.pending.capacity() <= FRAME * stream.channels * 2,
+            "⛔ ten seconds were copied whole into the carry ({} samples held) and drained a \
+             frame at a time from the front ({:?})",
+            stream.pending.capacity(),
+            started.elapsed()
+        );
+        // ⚠ And the carry still works across pushes of any size.
+        let mut halves = Stream::open(RATE, 2).expect("did not open");
+        let mut split = halves.push(&song[..1_001]).expect("did not encode");
+        split.extend(halves.push(&song[1_001..]).expect("did not encode"));
+        assert_eq!(
+            split, packets,
+            "the same samples pushed in two parts encoded otherwise"
         );
     }
 

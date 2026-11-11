@@ -760,3 +760,40 @@ html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-har
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* ⛔⛔ **THE TEXT BUTTON** — THE LAYOUT PASS, TASK-437I (`design-system/freally-wavelyne/MASTER.md`
+   § 2): a lesser action that has words, beside or under a panel's one rendered key (*Not now*,
+   *Skip*, *Cancel*). Outlined, 28 px, its words in the green ink. ⛔ Disabled means disabled
+   (TASK-430A): no hover, and the app's capture guard keeps the press from its handler. */
+.wavelyne-textbutton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-block-size: 28px;
+  padding-block: 2px;
+  padding-inline: 10px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-primary-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wavelyne-textbutton:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+}
+
+.wavelyne-textbutton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-textbutton:disabled {
+  cursor: default;
+  opacity: 0.45;
+}

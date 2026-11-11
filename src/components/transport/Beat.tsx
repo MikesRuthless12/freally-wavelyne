@@ -80,7 +80,8 @@ export function Beat() {
       data-role="metronome"
       aria-pressed={on}
       aria-label={t('transport.metronome')}
-      title={t('transport.metronome')}
+      // ⚠ The kit's tooltip (THE LAYOUT PASS, TASK-437I), never the browser's own.
+      data-tip={t('transport.metronome')}
       data-hint={t('hints.metronome')}
       data-testid="transport-metronome"
       onClick={() => {

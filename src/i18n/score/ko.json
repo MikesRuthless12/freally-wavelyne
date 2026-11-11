@@ -623,6 +623,7 @@
     "clock": {
       "day": "이 레슨",
       "days": "연습한 날",
+      "label": "연습 시간",
       "time": "{{d}}일 {{h}}시간 {{m}}분 {{s}}초",
       "total": "모든 레슨"
     },
@@ -868,6 +869,15 @@
       "verse-chorus": "벌스–코러스",
       "verse-chorus-bridge": "벌스–코러스–브리지",
       "wide": "바깥쪽으로 넓게"
+    },
+    "dayLabel": "{{n}}일차",
+    "legend": "각 날의 표시가 뜻하는 것",
+    "legendKind": {
+      "passed": "통과",
+      "today": "현재 위치",
+      "review": "복습",
+      "checkpoint": "체크포인트",
+      "ahead": "아직 도달하지 않음"
     }
   },
   "listen": {
@@ -1100,7 +1110,6 @@
     "samples": "샘플",
     "save": "PDF 저장",
     "scheme": "라임 패턴",
-    "short": "PDF",
     "song": "곡",
     "suggest": {
       "bass": "베이스 기타, 콘트라베이스, 신스 베이스, 808",

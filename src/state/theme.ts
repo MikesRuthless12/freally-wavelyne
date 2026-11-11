@@ -87,8 +87,8 @@ function wear(theme: 'light' | 'dark'): void {
   );
 }
 
-/** The theme `<html>` wears now, as `wear` put it there. */
-function wornTheme(): 'light' | 'dark' {
+/** The theme `<html>` wears now, as `wear` put it there — the canvas's read. */
+export function wornTheme(): 'light' | 'dark' {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }
 

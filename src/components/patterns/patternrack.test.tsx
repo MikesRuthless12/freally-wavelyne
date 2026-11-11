@@ -108,6 +108,7 @@ function aRack(): PatternRackView {
             part: null,
             parts: [{ id: 'source-drums', name: 'Drum part' }],
             steps: null,
+            parked: false,
           },
           {
             track: 'track-vox',
@@ -132,6 +133,7 @@ function aRack(): PatternRackView {
             part: null,
             parts: [],
             steps: null,
+            parked: false,
           },
           {
             track: 'track-bass',
@@ -151,6 +153,7 @@ function aRack(): PatternRackView {
             part: null,
             parts: [],
             steps: null,
+            parked: false,
           },
         ],
         bars: 1,
@@ -451,6 +454,51 @@ describe('⛔ the pattern rack', () => {
     const edit = screen.getByTestId('pattern-row-open-track-drums');
     expect(edit, 'Edit is live over a clip that no longer exists').toBeDisabled();
     expect(edit).toHaveAttribute('title', 'patterns.clipGone');
+  });
+
+  /**
+   * ⛔ C14 (488.2): **a row whose clip is PARKED in another arrangement has no
+   * live Edit either, and says why.** ▶ The row plays and draws its clip (C11),
+   * but the editor opens clips on the timeline only, so Edit answered *"there is
+   * no such clip"*. ⚠ The row's double-click and its steps open through the same
+   * `openRow`, so neither may reach the editor.
+   */
+  it('⛔ a row whose clip is parked in another arrangement has no live Edit, and says why', async () => {
+    const view = aRack();
+    const verse = view.patterns[0];
+    if (verse === undefined) throw new Error('the fixture lost its pattern');
+    reply.view = {
+      ...view,
+      patterns: [
+        {
+          ...verse,
+          rows: verse.rows.map((row) =>
+            row.track === 'track-drums' ? { ...row, parked: true } : row,
+          ),
+        },
+      ],
+    };
+    await open();
+    const edit = screen.getByTestId('pattern-row-open-track-drums');
+    expect(edit, 'Edit is live over a clip parked in another arrangement').toBeDisabled();
+    expect(edit).toHaveAttribute('title', 'patterns.clipParked');
+    asks.length = 0;
+    fireEvent.click(edit);
+    fireEvent.doubleClick(screen.getByTestId('pattern-row-track-drums'));
+    // ⚠ A row on the timeline still opens, with the plain title, and its open is
+    // the point by which a parked row's open would have asked too.
+    const vox = screen.getByTestId('pattern-row-open-track-vox');
+    expect(vox).toBeEnabled();
+    expect(vox).toHaveAttribute('title', 'patterns.edit');
+    fireEvent.click(vox);
+    await waitFor(() => {
+      expect(asks.some((one) => one.name === 'audio_editor_view')).toBe(true);
+    });
+    await new Promise((settle) => setTimeout(settle, 0));
+    expect(
+      asks.filter((one) => one.name === 'editor_view'),
+      'a parked row opened an editor',
+    ).toEqual([]);
   });
 
   /**

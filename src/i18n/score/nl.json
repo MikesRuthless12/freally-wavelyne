@@ -629,6 +629,7 @@
     "clock": {
       "day": "Deze les",
       "days": "Oefendagen",
+      "label": "Oefentijd",
       "time": "{{d}} d {{h}} u {{m}} min {{s}} s",
       "total": "Alle lessen"
     },
@@ -875,6 +876,15 @@
       "verse-chorus": "couplet–refrein",
       "verse-chorus-bridge": "couplet–refrein–brug",
       "wide": "ver opzij"
+    },
+    "dayLabel": "Dag {{n}}",
+    "legend": "Wat de tekens bij de dagen betekenen",
+    "legendKind": {
+      "passed": "Gehaald",
+      "today": "Waar je bent",
+      "review": "Herhaling",
+      "checkpoint": "Controlepunt",
+      "ahead": "Nog niet bereikt"
     }
   },
   "listen": {
@@ -1111,7 +1121,6 @@
     "samples": "Samples",
     "save": "PDF bewaren",
     "scheme": "Rijmschema",
-    "short": "PDF",
     "song": "Het nummer",
     "suggest": {
       "bass": "basgitaar, contrabas, synthbas, 808",

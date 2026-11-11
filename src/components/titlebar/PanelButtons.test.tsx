@@ -84,7 +84,20 @@ describe('the panel button row', () => {
     expect(label).toMatch(/(Ctrl\+1|⌘1)/);
     // The tooltip says the same thing. Two different strings for one button is
     // two things to translate and one of them gets missed.
-    expect(explorer.getAttribute('title')).toBe(label);
+    // ⚠ The kit's tooltip says it (THE LAYOUT PASS, TASK-437I), never the browser's own.
+    expect(explorer.getAttribute('data-tip')).toBe(label);
+    expect(explorer).not.toHaveAttribute('title');
+  });
+
+  it('⛔⛔ each is the kit’s icon toggle: a flush cap, its glyph, and an LED pip (TASK-437I)', () => {
+    render(<PanelButtons />);
+    for (const id of [...PANELS.map((panel) => panel.id), 'settings']) {
+      const button = screen.getByTestId(`panel-button-${id}`);
+      expect(button, id).toHaveClass('wavelyne-kit-cap');
+      expect(button, id).toHaveAttribute('data-size', 'sm');
+      expect(button.querySelector('.wavelyne-kit-pip'), id).not.toBeNull();
+      expect(button.querySelector('[data-glyph]'), id).not.toBeNull();
+    }
   });
 
   it('⛔ the Sheets have a button of their own: its glyph, its name, Mod+7 (TASK-390)', () => {

@@ -1,0 +1,321 @@
+/*
+ * ⛔ Wavelyne Chord Trigger's face — TASK-448. THE LAYOUT PASS's look: groups under engraved
+ * labels split by rules, the pads as the face's own large keys (a cap's gradient in a lit edge),
+ * the editor's grid of caps, a display strip. Logical properties throughout, so Arabic runs right
+ * to left.
+ *
+ * ⛔ FR-040's large targets: a pad is 64 px or more each way (96 px under *Larger targets*, the type
+ * 125 %), every other control of the face 44 px (64 px). `chordtrigger.css.test.ts` holds the sizes.
+ * ⛔ What the scan lights wears `data-scan`: a solid ring on a target or a group, a dashed one on a
+ * group's *back* stop — shape as well as colour.
+ */
+.wavelyne-chordtrigger-face {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-chordtrigger-face[data-large='true'] {
+  font-size: 125%;
+}
+
+.wavelyne-chordtrigger-face > [role='group'] {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.wavelyne-chordtrigger-arm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wavelyne-chordtrigger-play {
+  display: grid;
+  gap: 8px;
+  border-radius: 7px;
+}
+
+.wavelyne-chordtrigger-play:focus {
+  outline: none;
+}
+
+.wavelyne-chordtrigger-play:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-chordtrigger-pads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 9px;
+}
+
+.wavelyne-chordtrigger-pad {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-inline-size: 72px;
+  min-block-size: 64px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 0 rgb(0 0 0 / 28%);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow calc(var(--duration-fast) * 0.65) var(--ease-standard),
+    transform calc(var(--duration-fast) * 0.65) var(--ease-standard);
+}
+
+.wavelyne-chordtrigger-face[data-large='true'] .wavelyne-chordtrigger-pad {
+  min-inline-size: 104px;
+  min-block-size: 96px;
+}
+
+.wavelyne-chordtrigger-pad:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+}
+
+/* ⚠ Sounding: sunk a pixel, its edge the green ink — while held, by any door. */
+.wavelyne-chordtrigger-pad:active:not(:disabled),
+.wavelyne-chordtrigger-pad[data-held='true'] {
+  border-color: var(--color-primary-ink);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 35%);
+  transform: translateY(1px);
+}
+
+.wavelyne-chordtrigger-pad:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.wavelyne-chordtrigger-pad:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-chordtrigger-pad-root {
+  font-family: var(--font-display);
+  font-size: 1.43em;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.wavelyne-chordtrigger-pad-detail {
+  max-inline-size: 12em;
+  font-size: 0.86em;
+  color: var(--color-text-2);
+  text-align: center;
+}
+
+.wavelyne-chordtrigger-pad[data-kind='control'] .wavelyne-chordtrigger-pad-detail {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.wavelyne-chordtrigger-pad-key {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-3);
+}
+
+.wavelyne-chordtrigger-face [data-scan='on'] {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.wavelyne-chordtrigger-face [data-scan='back'] {
+  outline: 3px dashed var(--color-focus);
+  outline-offset: 3px;
+}
+
+.wavelyne-chordtrigger-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.wavelyne-chordtrigger-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wavelyne-chordtrigger-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 9px;
+}
+
+.wavelyne-chordtrigger-slot {
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  min-inline-size: 64px;
+  min-block-size: 44px;
+  padding-block: 4px;
+  padding-inline: 8px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  color: var(--color-text-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.wavelyne-chordtrigger-face[data-large='true'] .wavelyne-chordtrigger-slot {
+  min-inline-size: 88px;
+  min-block-size: 64px;
+}
+
+.wavelyne-chordtrigger-slot:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+  color: var(--color-text);
+}
+
+.wavelyne-chordtrigger-slot[aria-pressed='true'],
+.wavelyne-chordtrigger-slot[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  background: var(--color-cap-latched);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-chordtrigger-slot:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-chordtrigger-slot-n {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.wavelyne-chordtrigger-slot-name {
+  max-inline-size: 9em;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-chordtrigger-name {
+  box-sizing: border-box;
+  inline-size: 16em;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.wavelyne-chordtrigger-face[data-large='true'] .wavelyne-chordtrigger-name {
+  min-block-size: 64px;
+}
+
+.wavelyne-chordtrigger-name:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-chordtrigger-grid {
+  display: grid;
+  gap: 6px;
+  direction: ltr;
+}
+
+.wavelyne-chordtrigger-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+}
+
+/*
+ * ⛔ FR-040: every control of the face is a 44 px target (64 px larger) — the grid's notes, the
+ * library's actions, the access group's toggles, the scan's segments, the dwell and the arm: the
+ * kit's own controls, made bigger here.
+ */
+.wavelyne-chordtrigger-face .wavelyne-kit-cap {
+  inline-size: 44px;
+  block-size: 44px;
+}
+
+.wavelyne-chordtrigger-face[data-large='true'] .wavelyne-kit-cap {
+  inline-size: 64px;
+  block-size: 64px;
+}
+
+.wavelyne-chordtrigger-face .wavelyne-kit-segment,
+.wavelyne-chordtrigger-face .wavelyne-kit-numwin {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.wavelyne-chordtrigger-face[data-large='true'] .wavelyne-kit-segment,
+.wavelyne-chordtrigger-face[data-large='true'] .wavelyne-kit-numwin {
+  min-inline-size: 64px;
+  min-block-size: 64px;
+}
+
+/* The root's own note, ringed, so the grid reads from it. */
+.wavelyne-chordtrigger-row .wavelyne-kit-cap[data-root='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--color-ctl-line-hover),
+    inset 0 1px 0 var(--kit-cap-hi);
+}
+
+.wavelyne-chordtrigger-semi {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-chordtrigger-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.wavelyne-chordtrigger-actions {
+  display: flex;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 9px;
+}
+
+.wavelyne-chordtrigger-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-2);
+}

@@ -65,7 +65,7 @@ fn config() -> serde_json::Value {
 /// TASK-099, and a gate that checked only the first would have let the second
 /// ship the way the first did: declared nowhere, copied by nothing, and failing
 /// with `os error 2` in the release build alone.
-const SIDECARS: [(&str, &str); 2] = [
+const SIDECARS: [(&str, &str); 3] = [
     (
         "wavelyne-hostproc",
         "every VST 3 and CLAP fails in the shipped application with `os error 2`",
@@ -73,6 +73,12 @@ const SIDECARS: [(&str, &str); 2] = [
     (
         "wavelyne-room",
         "no room code can be made or read in the shipped application",
+    ),
+    // ⛔ TASK-437: MixSir's server — the third, and the one PR #16's lesson
+    // was written for in advance.
+    (
+        "wavelyne-mixsir",
+        "Send to my phone refuses in the shipped application: no phone can be paired",
     ),
 ];
 

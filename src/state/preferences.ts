@@ -305,6 +305,22 @@ export function splitMin(id: SplitId): number {
   return id === 'explorer' || id === 'room' || id === 'lessons' ? KEY_COLUMN_MIN : SPLIT_MIN;
 }
 
+/** ⛔ TASK-437D: the editor's lanes' floor — one velocity lane — and their ceiling. */
+export const EDITOR_LANES_MIN = 72;
+/** See [[EDITOR_LANES_MIN]]. */
+export const EDITOR_LANES_MAX = 900;
+
+/** The lanes' height, whole and in its bounds — the splitter's and a stored one's alike. */
+export function clampEditorLanes(height: number): number {
+  return Math.min(EDITOR_LANES_MAX, Math.max(EDITOR_LANES_MIN, Math.round(height)));
+}
+
+/** ⚠ A stored lanes height, in its bounds, or the default. */
+function readLanes(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULTS.editorLanes;
+  return clampEditorLanes(value);
+}
+
 /** How large a region may be dragged, so one panel cannot eat the window. */
 export const SPLIT_MAX = 900;
 
@@ -453,6 +469,14 @@ export interface Preferences {
    * panel shortcut that toggled a thing the producer may not be looking at.
    */
   readonly keyboardOpen: boolean;
+  /**
+   * ⛔⛔ **THE LANES UNDER THE PIANO ROLL'S NOTES, IN PIXELS** — TASK-437D (the owner,
+   * 2026-11-04: *"it's piano roll is too small, the Automation lanes are great"*). The
+   * automation lane, the takes, velocity and the rest sit behind one splitter the
+   * producer drags; the roll takes the rest. Per machine, like every size here.
+   * ⚠ Not a `panelSizes` entry: those name regions, and the lanes are inside one.
+   */
+  readonly editorLanes: number;
   /**
    * ⛔⛔ **THE STAGE'S OWN SETTINGS** — Phase M3, TASK-373: Freally Handscore's
    * key labels (FR-012) and finger numbers (FR-019) — and, TASK-374, a
@@ -984,6 +1008,8 @@ export const DEFAULTS: Preferences = {
   countIn: 'off',
   // ⚠ **Open**, so the board is found. See the field's own note.
   keyboardOpen: true,
+  // ⛔ TASK-437D: the automation lane, a take and its retake, and velocity (340 px).
+  editorLanes: 340,
   // ⚠ **Every key named, no numbers, right-handed, every neck its own wire**: Handscore's
   // defaults. See the field.
   stage: {
@@ -1191,6 +1217,7 @@ export function parsePreferences(raw: unknown): Preferences {
     // hand-edited `"keyboardOpen": "no"` — leaves it open rather than hiding a
     // feature the producer never chose to hide.
     keyboardOpen: source.keyboardOpen !== false,
+    editorLanes: readLanes(source.editorLanes),
     stage: readStage(source.stage),
     // ⚠ **`=== true`**: folded is the default, so a missing key — a document
     // from before the key existed — keeps the room the owner asked for.

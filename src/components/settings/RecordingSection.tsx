@@ -26,15 +26,26 @@
 
 import { useTranslation } from 'react-i18next';
 
+import { formatChord, useChords } from '../../lib/shortcuts';
+import { RETRO_KEY, applyRetroTriggers, refusalOf, useRetro } from '../../retro/state';
 import { COUNT_IN_CHOICES, countInFor } from '../../state/countIn';
 import { usePreferences } from '../../state/preferences';
 import { setCountIn } from '../../state/transport';
 import { Selector } from '../controls/Selector';
+import { Toggle } from '../controls/Toggle';
 
 export function RecordingSection() {
   const { t } = useTranslation();
   const chosen = usePreferences((state) => state.countIn);
   const update = usePreferences((state) => state.update);
+  // ⛔⛔ TASK-483: Retro Record's global hotkey and tray — OPT-IN, OFF BY DEFAULT (owner,
+  // 2026-11-04). The key and a MIDI foot-switch always work inside the window.
+  const hotkey = useRetro((state) => state.status?.settings.globalHotkey ?? false);
+  const tray = useRetro((state) => state.status?.settings.tray ?? false);
+  const known = useRetro((state) => state.status !== null);
+  const problem = useRetro((state) => state.status?.triggerProblem ?? null);
+  // ⚠ Its chord as remapped, redrawn when Settings → Shortcuts changes it.
+  const chord = useChords()[RETRO_KEY];
 
   return (
     <div className="wavelyne-settings-group">
@@ -58,6 +69,29 @@ export function RecordingSection() {
         }}
         testId="count-in"
       />
+      <Toggle
+        label={t('retro.settingsHotkey')}
+        description={t('retro.settingsHotkeyDescription', {
+          chord: formatChord(chord),
+        })}
+        checked={hotkey}
+        disabled={!known}
+        testId="retro-global-hotkey"
+        onChange={(next) => void applyRetroTriggers(next, tray)}
+      />
+      <Toggle
+        label={t('retro.settingsTray')}
+        description={t('retro.settingsTrayDescription')}
+        checked={tray}
+        disabled={!known}
+        testId="retro-tray"
+        onChange={(next) => void applyRetroTriggers(hotkey, next)}
+      />
+      {problem !== null && (
+        <p className="wavelyne-settings-problem" role="status" data-testid="retro-trigger-problem">
+          {refusalOf(problem)}
+        </p>
+      )}
     </div>
   );
 }

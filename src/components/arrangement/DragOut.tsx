@@ -32,6 +32,9 @@ import {
 } from '../../state/dragout';
 import { useArrangement } from '../../state/seam';
 
+import { IconButton, IconToggle } from '../kit/IconButton';
+import { Segmented } from '../kit/Segmented';
+
 import { useDragGesture } from './dragGesture';
 import { percentOf } from './layout';
 import { DismissButton } from './StatusBar';
@@ -68,25 +71,25 @@ export function TrackDragHandle({ track }: { track: ArrangementTrack }) {
     },
   );
   if (!supported) return null;
+  // ⚠ The kit toggle presses through `onChange`; the gesture's own click (a
+  // press that never travelled) is what picks the track.
+  const { onClick: pickIt, ...drag } = handlers;
   return (
-    <button
-      type="button"
-      className="wavelyne-strip-button"
-      data-role="drag"
-      // ⛔ A toggle: picked or not. Gray off, white under the pointer, Freally
-      // green on — the strip button's own rule (`toggles.test.ts`).
-      aria-pressed={picked}
-      aria-label={t('dragout.handle', { track: track.name })}
-      title={t('dragout.handle', { track: track.name })}
+    // ⛔ A toggle: picked or not — the kit's four looks (TASK-437I), a grip.
+    // ⚠ Grab is a cursor that means something, so it stays the system's.
+    <IconToggle
+      label={t('dragout.handle', { track: track.name })}
+      glyph="grip"
+      size="sm"
+      on={picked}
+      onChange={() => {
+        pickIt();
+      }}
       data-hint={t('dragout.hint')}
-      data-testid={`drag-handle-${track.id}`}
-      // ⚠ Grab is a cursor that means something, so it stays the system's
-      // (the fleet cursor gives way to it).
+      testId={`drag-handle-${track.id}`}
       style={{ cursor: 'grab' }}
-      {...handlers}
-    >
-      ⇗
-    </button>
+      {...drag}
+    />
   );
 }
 
@@ -110,45 +113,31 @@ export function DragOutBar({ tracks }: { tracks: readonly ArrangementTrack[] }) 
   );
   if (!supported) return null;
 
-  const choice = (option: DragFormat, label: string) => (
-    <button
-      type="button"
-      className="wavelyne-strip-button"
-      data-role="drag-format"
-      // ⛔ The toggles' rule: the chosen one is lit Freally green.
-      aria-pressed={format === option}
-      title={label}
-      data-hint={t('dragout.formatHint')}
-      data-testid={`drag-format-${option}`}
-      onClick={() => {
-        setDragFormat(option);
-      }}
-    >
-      {label}
-    </button>
-  );
-
   return (
     <>
-      <div className="wavelyne-arr-tools" role="group" aria-label={t('dragout.format')}>
-        {/* ⚠ `mixer.kind.*`: the same two words the headers and the mixer
-            already show for the same two kinds. */}
-        {choice('midi', t('mixer.kind.midi'))}
-        {choice('audio', t('mixer.kind.audio'))}
-        <button
-          type="button"
-          className="wavelyne-strip-button"
-          data-role="drag"
-          aria-label={t('dragout.whole')}
-          title={t('dragout.whole')}
-          data-hint={t('dragout.wholeHint')}
-          data-testid="drag-arrangement"
-          style={{ cursor: 'grab' }}
-          {...handlers}
-        >
-          ⇗
-        </button>
-      </div>
+      {/* ⛔ THE LAYOUT PASS (TASK-437I): one of two is a segmented switch, and
+          the arrangement's handle a cap with a grip. ⚠ `mixer.kind.*`: the same
+          two words the headers and the mixer already show for the two kinds. */}
+      <Segmented<DragFormat>
+        label={t('dragout.format')}
+        value={format}
+        testId="drag-format"
+        hint={t('dragout.formatHint')}
+        onChange={setDragFormat}
+        options={[
+          { value: 'midi', label: t('mixer.kind.midi') },
+          { value: 'audio', label: t('mixer.kind.audio') },
+        ]}
+      />
+      <IconButton
+        label={t('dragout.whole')}
+        glyph="grip"
+        size="sm"
+        data-hint={t('dragout.wholeHint')}
+        testId="drag-arrangement"
+        style={{ cursor: 'grab' }}
+        {...handlers}
+      />
       {phase === 'preparing' && (
         // ⛔ A whole arrangement as audio is seconds of rendering under a held
         // button; without a number it reads as the application having hung.

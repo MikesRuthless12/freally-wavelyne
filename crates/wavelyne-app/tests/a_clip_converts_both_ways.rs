@@ -31,6 +31,8 @@ use wavelyne_host as _;
 use wavelyne_score as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use serde_json as _;
 use sha2 as _;
@@ -595,6 +597,8 @@ fn a_pattern_becomes_a_take_beside_it() {
                 pan: 0,
                 fine: 0,
                 channel: 0,
+                expression: Default::default(),
+                group: 0,
                 author: project.author(),
             },
         );

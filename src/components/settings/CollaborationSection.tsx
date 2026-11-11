@@ -37,6 +37,7 @@ import { MAX_HANDLE_CHARS, usePreferences } from '../../state/preferences';
 import { useRoom } from '../../state/room';
 
 import { Toggle } from '../controls/Toggle';
+import { Glyph } from '../glyphs/Glyph';
 
 /** ⚠ One server per line is the shape a person edits; the store keeps a list. */
 function asLines(servers: readonly string[]): string {
@@ -219,8 +220,10 @@ export function CollaborationSection() {
             >
               {/* ⚠ The glyph is decorative — `data-ok` is what a probe reads,
                   and the label says which fact it is in the producer's own
-                  language. A tick with no name is not an answer. */}
-              <span aria-hidden="true">{ok ? '\u2705' : '\u274c'}</span> {t(key)}
+                  language. A tick with no name is not an answer. \u26d4 THE LAYOUT
+                  PASS (TASK-437I): the family's tick and cross, never an emoji \u2014
+                  told apart by shape as well as colour. */}
+              <Glyph name={ok ? 'confirm' : 'cancel'} size={14} /> {t(key)}
             </li>
           ))}
         </ul>

@@ -26,7 +26,15 @@
 use crate::device::{DeviceSpec, StockDevice};
 
 mod amp;
+/// ⛔ `Wavelyne Bass Unison` — a mono-safe reese (TASK-443).
+mod bass_unison;
 mod character;
+/// ⛔ `Wavelyne Chord Trigger` — one-finger chords (TASK-448). ⚠ Public for its shapes and
+/// presets, which a face or a browser reads.
+pub mod chord_trigger;
+/// ⛔ `Wavelyne Dispersion Delay` — up to 512 all-pass stages into a tape delay (TASK-462). ⚠
+/// Public for its curve, which the face draws from the same design the audio runs.
+pub mod dispersion_delay;
 /// ⛔ `Wavelyne Doubler` — Freally Handscore's doubler (TASK-415).
 mod doubler;
 mod drive;
@@ -39,16 +47,31 @@ mod dynamics;
 pub(crate) use dynamics::gain_reduction_db;
 mod echo;
 mod eq;
+/// ⛔ `Wavelyne Glide` — the 808 slide (TASK-449). ⚠ Public for its lane, curves and presets.
+pub mod glide;
+/// ⛔ `Wavelyne Grain Layers` — samples stacked as rock, read by a drill (TASK-464–466). ⚠ Public
+/// for its column, presets and budget, which the app and the face read.
+pub mod grain_layers;
+/// ⛔ `Wavelyne Groove` and its kit — the named feels (TASK-445–447).
+pub mod groove;
 pub mod instrument;
+/// ⛔ `Wavelyne Kick Carve` — the bass ducked by the kick's own spectrum (TASK-442).
+mod kick_carve;
 mod multiband;
 mod note;
 mod percussion;
 mod resonant;
 mod reverb;
 pub mod sampler;
+/// ⛔ `Wavelyne Siren` — four sirens on a rotor, an alarm pattern and a matrix (TASK-461, TASK-463).
+/// ⚠ Public for its block and its presets, which the app and the face read.
+pub mod siren;
 mod space;
 mod spectral;
 mod stereo;
+/// ⛔ `Wavelyne Storm` — rain, thunder and wind on a storm map (TASK-467–469). ⚠ Public for its
+/// map, presets and layers, which the app and the face read.
+pub mod storm;
 mod time;
 mod timeline;
 mod wash;
@@ -64,6 +87,15 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "strata" => Box::new(multiband::Strata::new(spec)),
         "parry" => Box::new(dynamics::Parry::new(spec)),
         "ducker" => Box::new(ducker::WavelyneDucker::new(spec)),
+        "siren" => Box::new(siren::Siren::new(spec)),
+        "dispersion_delay" => Box::new(dispersion_delay::DispersionDelay::new(spec)),
+        "kick_carve" => Box::new(kick_carve::KickCarve::new(spec)),
+        "bass_unison" => Box::new(bass_unison::BassUnison::new(spec)),
+        "groove" => Box::new(groove::Groove::new(spec)),
+        "groove_kit" => Box::new(groove::GrooveKit::new(spec)),
+        "chord_trigger" => Box::new(chord_trigger::ChordTrigger::new(spec)),
+        "glide" => Box::new(glide::Glide::new(spec)),
+        "grain_layers" => Box::new(grain_layers::GrainLayers::new(spec)),
         "ceiling" => Box::new(dynamics::Ceiling::new(spec)),
         "peen" => Box::new(dynamics::Peen::new(spec)),
         "quench" => Box::new(dynamics::Quench::new(spec)),
@@ -129,6 +161,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "rein" => Box::new(timeline::Rein::new(spec)),
         "muster" => Box::new(instrument::Muster::new(spec)),
         "quiver" => Box::new(instrument::Quiver::new(spec)),
+        "storm" => Box::new(storm::Storm::new(spec)),
         _ => return None,
     })
 }
@@ -168,6 +201,17 @@ pub(crate) fn bound_feedback(sample: f64) -> f64 {
     } else {
         ROOM.mul_add(((magnitude - KNEE) / ROOM).tanh(), KNEE)
             .copysign(sample)
+    }
+}
+
+/// ⚠ **The rate a device prepares at**: the host's, or 48 kHz when the host's is no rate at all
+/// (zero, negative or not finite) — so nothing downstream divides by it.
+#[must_use]
+pub(crate) fn usable_rate(sample_rate: f64) -> f64 {
+    if sample_rate.is_finite() && sample_rate > 0.0 {
+        sample_rate
+    } else {
+        48_000.0
     }
 }
 
@@ -337,9 +381,11 @@ impl Wheels {
             Expression::Pressure { amount } if amount.is_finite() => {
                 self.pressure = amount.clamp(0.0, 1.0);
             }
+            // ⚠ A controller (TASK-449's handshake) moves no wheel an instrument holds.
             Expression::Bend { .. }
             | Expression::Modulation { .. }
-            | Expression::Pressure { .. } => {}
+            | Expression::Pressure { .. }
+            | Expression::Controller { .. } => {}
         }
         false
     }
@@ -642,6 +688,11 @@ impl Smoothed {
     /// `Precision EQ`'s gain past its core's ±24 dB, at unity).
     pub(crate) fn rests_at(&self, value: f64) -> bool {
         self.current == value && self.target == value
+    }
+
+    /// Where it is now, without moving it.
+    pub(crate) const fn now(&self) -> f64 {
+        self.current
     }
 
     /// Advance one SAMPLE and answer where it is.

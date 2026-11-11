@@ -24,7 +24,10 @@ import type { BlockedPlugin } from '../../bindings/BlockedPlugin';
 import { refreshPlugins, startScan, unblock, usePlugins } from '../../state/plugins';
 import { setPreviewFilter, usePreview } from '../../state/preview';
 
+import { IconButton } from '../kit/IconButton';
 import { Browser } from './Browser';
+import { FindSimilar } from './FindSimilar';
+import { KickBassMatch } from './KickBassMatch';
 import { PackRack } from './PackRack';
 import { PreviewPlayer } from './PreviewPlayer';
 
@@ -90,17 +93,19 @@ export function ExplorerPanel() {
             setPreviewFilter(event.target.value);
           }}
         />
-        <button
-          type="button"
-          data-testid="plugins-rescan"
+        {/* ⛔ THE LAYOUT PASS (TASK-437I): an icon, its name its tooltip — and
+            while a scan runs, the tooltip says why it is refused. */}
+        <IconButton
+          glyph="refresh"
+          label={t('plugins.rescan')}
+          description={t('plugins.rescanWhy')}
+          testId="plugins-rescan"
           disabled={scanning !== null}
-          title={scanning === null ? t('plugins.rescanWhy') : t('plugins.alreadyScanning')}
+          disabledReason={t('plugins.alreadyScanning')}
           onClick={() => {
             startScan();
           }}
-        >
-          {t('plugins.rescan')}
-        </button>
+        />
       </header>
 
       {scanning !== null ? (
@@ -170,6 +175,7 @@ export function ExplorerPanel() {
                   </span>
                   <button
                     type="button"
+                    className="wavelyne-textbutton"
                     data-testid={`plugin-unblock-${entry.path}`}
                     onClick={() => {
                       void unblock(entry.path);
@@ -198,6 +204,12 @@ export function ExplorerPanel() {
       {/* ⛔ **PACK, between the browser and the player** — TASK-382: added to
           from any shelf, so outside the destination switch for the same reason
           the player is, and auditioned through the player beneath it. */}
+      {/* ⛔ TASK-444 — Kick and Bass Match: a kick against the folder's basses, auditioned
+          through the player under it, so it is a sibling of the player like PACK. */}
+      <KickBassMatch />
+      {/* ⛔ TASK-484 — Find Similar: a sound or a loop against every folder the explorer
+          knows, its A / B / A+B through the player under it — a sibling of the player too. */}
+      <FindSimilar />
       <PackRack />
       <PreviewPlayer />
     </section>

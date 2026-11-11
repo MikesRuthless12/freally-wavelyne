@@ -1054,6 +1054,20 @@ impl DeviceRack {
         }
     }
 
+    /// ⛔⛔ **How far ahead the stock note device in `slot` wants the arrangement's notes**,
+    /// in frames — TASK-446 (`StockDevice::reads_ahead_frames`). ⚠ 0 for anything else: a
+    /// hosted plugin is handed its block's notes, as every host does.
+    #[must_use]
+    pub fn reads_ahead(&self, slot: usize) -> u32 {
+        match self.devices.get(slot) {
+            Some(Slot::Stock(Stock {
+                device: Some(device),
+                ..
+            })) => device.reads_ahead_frames(),
+            _ => 0,
+        }
+    }
+
     /// ⛔ **The gain reduction the stock device in `slot` reports**, dB (zero
     /// or negative) — TASK-423, the strip compressor's light. `None` for an
     /// empty slot, a hosted device, or one that reduces nothing now.
@@ -1790,7 +1804,7 @@ mod tests {
     }
 
     fn off(frame: u32) -> wavelyne_dsp::device::TimedNote {
-        at(frame, wavelyne_dsp::device::NoteMessage::Off { note: 60 })
+        at(frame, wavelyne_dsp::device::NoteMessage::off(60))
     }
 
     /// ⛔ **An instrument that writes down the frames it is handed.**

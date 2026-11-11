@@ -15,16 +15,10 @@
 
 import { useTranslation } from 'react-i18next';
 
-import { SILENT_MS, useListen } from '../../../score/state/listen';
+import { SILENT_MS, systemOf } from '../../../lib/silence';
+import { useListen } from '../../../score/state/listen';
 import { SILENT_KEYS, type Silence } from './keys';
 import './listen.css';
-
-/** The system the page runs on, as the silence's hint names it. */
-function systemOf(userAgent: string): Silence {
-  if (/Windows/i.test(userAgent)) return 'windows';
-  if (/Mac OS X|Macintosh/i.test(userAgent)) return 'mac';
-  return 'linux';
-}
 
 export function PrivacyNote() {
   const { t } = useTranslation('score');

@@ -59,10 +59,10 @@ import { ProgressBar } from '../../arrangement/ProgressBar';
 import { Knob } from '../../controls/Knob';
 import { NumberField } from '../../controls/NumberField';
 import { Toggle } from '../../controls/Toggle';
-import { HardButton } from '../../hardware/HardButton';
 import { signed } from '../../mixer/pan';
 import { mergeByTick, spanBetween, tracedTick } from '../ticks';
 import { paintWave } from './draw';
+import { IconButton } from '../../kit/IconButton';
 import { gripAt, gripOutcome, xToTick, type WaveGrip } from './layout';
 
 /** How far a wheel notch zooms. ⚠ The arrangement's own factor. */
@@ -500,26 +500,29 @@ export function AudioClipEditor() {
             setCents(Math.round(value));
           }}
         />
-        <HardButton
+        {/* ⛔ TASK-437G: every editor control a small icon (the owner: *"everything in the
+            editor"*). */}
+        <IconButton
+          size="sm"
+          glyph="pitchMove"
+          label={t('editor.pitchMove')}
           disabled={selection === undefined || rendering || (semitones === 0 && cents === 0)}
-          data-testid="audio-pitch-move"
-          title={selection === undefined ? t('editor.pitchMoveHint') : t('editor.pitchMove')}
+          {...(selection === undefined ? { disabledReason: t('editor.pitchMoveHint') } : {})}
+          testId="audio-pitch-move"
           onClick={() => {
             void movePitch(semitones, cents);
           }}
-        >
-          {t('editor.pitchMove')}
-        </HardButton>
-        <HardButton
+        />
+        <IconButton
+          size="sm"
+          glyph="eraseCurve"
+          label={t('editor.pitchClear')}
           disabled={view.pitchMoves.length === 0 || rendering}
-          data-testid="audio-pitch-clear"
-          title={t('editor.pitchClear')}
+          testId="audio-pitch-clear"
           onClick={() => {
             void clearPitchMoves();
           }}
-        >
-          {t('editor.pitchClear')}
-        </HardButton>
+        />
         {view.pitchMoves.length > 0 && (
           <span className="wavelyne-strip-input-label" data-testid="audio-pitch-count">
             {t('editor.pitchMoves', { moves: view.pitchMoves.length })}
@@ -611,26 +614,26 @@ export function AudioClipEditor() {
         {/* ⛔ **Silence is the envelope at zero over a SPAN** — see
             `silence_gesture`. Disabled with nothing selected, because a silence
             of nothing is a press that changes no sound. */}
-        <HardButton
+        <IconButton
+          size="sm"
+          glyph="silence"
+          label={t('editor.silence')}
           disabled={selection === undefined}
-          data-testid="audio-silence"
-          title={t('editor.silence')}
+          testId="audio-silence"
           onClick={() => {
             void silenceSelection();
           }}
-        >
-          {t('editor.silence')}
-        </HardButton>
+        />
 
-        <HardButton
-          data-testid="audio-clear-envelope"
-          title={t('editor.clearEnvelope')}
+        <IconButton
+          size="sm"
+          glyph="eraseCurve"
+          label={t('editor.clearEnvelope')}
+          testId="audio-clear-envelope"
           onClick={() => {
             void audioEdit({ do: 'drawEnvelope', clip: view.clip, points: [] });
           }}
-        >
-          {t('editor.clearEnvelope')}
-        </HardButton>
+        />
 
         <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>

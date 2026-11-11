@@ -248,6 +248,10 @@ const ALONE = [
   // itself, and "a heavy block wakes the pool" and "the pool is free after a panic" read no
   // lane on a worker. The scheduler is a clock too, so it runs alone (1.8 s).
   'tracks_render_across_cores',
+  // ⚠ TASK-437: not a clock but a PORT. It starts the real `wavelyne-mixsir`, which listens
+  // on MixSir's fixed 7434 (the QR carries it), and so does `freally_wavelyne`'s phone test
+  // below — two binaries in two lanes would take the port from each other (about 3 s).
+  'the_sidecar_actually_serves',
 ];
 
 /**
@@ -272,6 +276,11 @@ const ALONE_TESTS = [
   {
     binary: 'wavelyne_host',
     test: 'sandbox::tests::the_live_voice_declares_the_delay_its_signal_really_has',
+  },
+  // ⚠ TASK-437: MixSir's port, not a clock — see `the_sidecar_actually_serves` in ALONE.
+  {
+    binary: 'freally_wavelyne',
+    test: 'phone::tests::a_new_pairing_ends_the_old_and_stop_ends_the_last',
   },
 ];
 

@@ -72,7 +72,7 @@ export function TrackGrip({ trackId, name }: { trackId: string; name: string }) 
       // ⛔ A toggle: picked or not — gray, white under the pointer, Freally green picked.
       aria-pressed={picked}
       aria-label={label}
-      title={label}
+      data-tip={label}
       data-testid={`sheets-grip-${trackId}`}
       {...handlers}
     >
@@ -99,7 +99,7 @@ export function DragAllGrip({ trackIds: ids }: { trackIds: readonly string[] }) 
       className="wavelyne-sheets-grip"
       data-role="all"
       aria-label={t('tray.dragAllTitle')}
-      title={t('tray.dragAllTitle')}
+      data-tip={t('tray.dragAllTitle')}
       data-testid="sheets-drag-all"
       {...handlers}
     >

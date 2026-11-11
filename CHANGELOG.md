@@ -8,6 +8,385 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
+## [0.16.0] — 2026-11-09
+
+**Your mix on a phone, a new look, and ten new devices — there are no downloads
+yet.** Send the mix and every part to a phone on your Wi-Fi from a QR code, to
+mix them there and save them to it as files. Every panel is laid out again, each
+with one main key and small icons, dropdowns and switches for the rest. The
+arrangement gains pattern painting, a zoom bar above the timeline, a key for
+every tool, several arrangements in one project and a clip launcher with scenes;
+the piano roll gains paint, mute and slice tools, notes that slide and glide,
+and a time selection of its own. The stage plays several parts at once, with
+hands that keep from crossing. Ten devices arrive in two waves, from a kick that
+carves its own room out of the bass to a storm drawn on a map. Wavelyne Retro
+Record keeps the last minutes of what you play, so a take you never pressed
+record for can still be saved, and Find Similar ranks the look-alikes of a sound
+across your folders. This one release closes four rungs of the ladder, 0.13.0 to
+0.16.0, under one tag; 0.13.0, 0.14.0 and 0.15.0 have none of their own.
+
+### Added
+
+- **MixSir: your mix on your phone.** In the Room panel, Phone ▸ *Send to my
+  phone* renders the mix and each track that has clips on it, your plugins
+  included, and shows a QR code once it is *Ready on your network*. Scan it with
+  a phone on the same Wi-Fi and the mix opens in its browser, with nothing to
+  install. Every part is loaded onto the phone as the page opens, so it keeps
+  playing with the network off while the page stays open. The phone's mixer has
+  a strip for the mix and for each part, with gain, pan, mute and solo (Play
+  plays the mix; touch a part, or mute the mix, and the parts play instead, as
+  you balance them, never doubled by the mix); any part saves to the phone as a
+  WAV with its gain and pan, or as a 192 kbps MP3 fetched from the desk. *Listen
+  at the desk* plays the mix, streamed in Opus, and saves nothing. The phone
+  hears the song as it was when you pressed: an edit after that needs another
+  send. Songs of up to ten minutes, with up to 127 tracks that have something on
+  them. *Stop*, pairing again, closing the main window or quitting ends it.
+- **A new look on every panel.** Every panel and window is laid out again in one
+  style: matte graphite, controls set in recessed wells, engraved labels, lit
+  dots and display strips for the figures. Each panel keeps its one main action
+  as a rendered key (the editor keeps none, to give the roll the room);
+  everything else is a small icon whose tooltip names it and its shortcut, a
+  dropdown where one of many is picked (with checkboxes where several can be), a
+  segmented switch, or a toggle that is gray when off, white under the pointer
+  and green when on. The knobs, the faders and the automation lanes are as they
+  were, and every word is in all eighteen languages, right to left in Arabic.
+- **Final check, laid out.** Its tabs are Masters, Speakers, Loudness Staircase
+  and Spec Gate, Masters first. The destinations are one dropdown with a
+  checkbox each (and *All*), each with its loudness and its ceiling beside it,
+  and the table shows only the rows you ticked. *Hear it as* is a dropdown with
+  Flat first, still click-free to switch, with an A/B toggle against flat (A).
+  **Export the masters** is the window's one key, and with nothing ticked it
+  says to tick a destination.
+- **The piano roll gets the room.** The editor's toolbar is one row of icons
+  where it was three rows of keys, a clip opens with its rows 18 px tall (they
+  were 14), and the velocity, chance, CC, automation and take lanes sit under
+  one splitter you drag, remembered on this computer. The Editor's window first
+  opens 1360 × 928. The Pattern Rack's editor is the same roll and gets the same
+  room.
+- **Draw, select and erase without changing tools.** Whatever the tool, a
+  right-click or a right-drag erases what it crosses, and Ctrl+drag draws a box,
+  Shift adding to it. A click on empty grid draws a note the snap's length (with
+  notes chosen it clears the choice instead, except under Draw, which always
+  draws). A drag on a note moves it, and its edges, marked `[` and `]` under the
+  pointer, lengthen and shorten it; under Erase, Mute and Slice a press on a
+  note does that tool's work unless Ctrl is held. The tool, one of Select, Draw,
+  Paint, Erase, Mute and Slice, chooses what a plain drag on empty grid does.
+  While a note is dragged, its velocity, chance and deviation bars move with it.
+- **The grid shows the snap.** The roll draws a line at every snap step that is
+  6 px apart or more, triplets as triplets, with alternate bars shaded (or
+  alternate beats, zoomed in). Its bars follow the song's time signatures, so a
+  bar of 3/4 has three beats and a bar of 7/8 seven eighths.
+- **The Lessons panel, laid out.** A course dropdown and a strip of the fifteen
+  courses, each with a ten-segment progress light, the Days you have passed and,
+  for one not begun, what it begins after; then the open course's Days along one
+  track, grouped by week under its sections. Each Day is told apart by its shape
+  as well as its colour (passed, where you are, a review, a checkpoint, not
+  reached yet), the arrow keys move along the track, and *Continue* is the
+  panel's one key.
+- **Settings down the side, and the explorer's lists by keyboard.** Settings'
+  thirteen sections run down the side. In the explorer, the instrument list and
+  My Sounds take ← and → between a row's actions as well as ↑ and ↓ to walk and
+  play (on an instrument's name, ← and → still play it backwards and forwards),
+  with Home, End, Ctrl+Home and Ctrl+End; each list is one tab stop. The family
+  and part filters are dropdowns with checkboxes.
+- **The stage plays several parts at once.** *Follow* is now a dropdown of the
+  project's MIDI tracks with a checkbox each, *All* ticked by default, led by
+  the track you select. On a piano, up to four parts play together, each known
+  by its track's name (melody, chords, bass, counter) or else by where it sits:
+  the bass and the chords lean to the left hand, the melody and the counter to
+  the right. A guitar plays its one *Plays* part and a bass the bass, and a drum
+  track never joins the band. What is ticked lasts the session.
+- **Hands that don't cross.** The piano's hands now cross only when no uncrossed
+  way can play the passage, and a hand with nothing to play rests on its own
+  side of the other.
+- **Paint patterns into the arrangement.** The picker beside the tracks lists
+  the Pattern Rack's patterns, the MIDI patterns and the audio clips, the
+  current one lit; a press picks one and chooses the paint tool. A click on an
+  empty lane drops it at the snap, a drag paints copies end to end around the
+  clips already there, and a right-click or right-drag removes them; each stroke
+  is one undo step. The copies stay linked to their pattern, as a placed pattern
+  always has. Pressing a clip with the pointer, draw or paint tool makes its
+  pattern current, and the picker filters by kind, shows only the unused, sorts,
+  and plays the one you are on with *Hear it*.
+- **The zoom bar above the arrangement.** The scrollbar moves above the ruler:
+  drag its thumb to scroll, drag either end to zoom about the other, and
+  double-click it to fit the song; with the bar focused, the arrow keys scroll
+  and Ctrl+arrows zoom. Under the thumb sits a small picture of the whole song,
+  each track's clips in its colour. The zoom keys and Ctrl+wheel move it too.
+  The wheel over it zooms in and out, and Shift+wheel scrolls.
+- **A key for every tool.** In the arrangement, **P** draws, **B** paints, **D**
+  erases, **T** mutes, **S** slips, **C** cuts with the blade, **V** selects and
+  **Y** auditions: the letters a producer expects. They answer while the
+  arrangement has the focus, so the computer keyboard keeps its notes and the
+  editor its own keys elsewhere. Ctrl+C and Ctrl+V copy the selected clips and
+  paste them at the playhead, and Alt+← and Alt+→ go to the previous and the
+  next marker. Every one can be changed in Settings ▸ Shortcuts.
+- **New tools on the arrangement.** The mute tool mutes or unmutes every clip a
+  stroke crosses; the slip tool slides what plays inside a clip, and on an edge
+  moves that edge with what plays inside sliding along, the other clips left
+  where they are; the audition tool plays a pressed clip alone through the
+  preview, never the transport. Alt and an audio clip's edge stretches it, its
+  pitch kept, from a quarter to four times its length (not a reversed or
+  repeating clip). *Name and colour…* on the clip menu renames and recolours a
+  clip. ⚠ An auditioned clip is heard without its track's effects, and a
+  stretched one at its file's own speed.
+- **The arrange menu, filled out.** Chop at every snap line, at the selected
+  audio's transients or at its file's own cue points and regions; merge a
+  track's selected pattern clips into one pattern; group clips so they move,
+  mute and delete as one, or ungroup them; select every copy of a clip, the
+  muted, the overlapping or the stacked, or invert the selection; copy and
+  paste; mute and unmute the selection; snap the starts to the grid; insert or
+  delete the loop's span of time; make every track small, medium or large; clone
+  a track with its devices, its automation and its clips, name it after its
+  first clip, or move it up or down; zoom to the selection. Each that changes
+  the song is one undo step; choosing, copying and zooming are not. The snap
+  gains 1/32, a sixth of a step and *Clip edges*. ⚠ Deleting a span of time
+  leaves a clip that crosses its edge where it was.
+- **Markers that do something.** Right-click a marker in the ruler and choose
+  what it does: the song starts there when you play from the top (the earliest
+  such marker wins), loops back there from the next marker, skips on to the next
+  marker, or stops there. The ruler's right-click also changes the time
+  signature from any bar, or takes a change off.
+- **Several arrangements in one project.** A dropdown in the arrangement's
+  toolbar switches between them, and its menu makes a new one, copies, renames,
+  deletes, or merges another into the one on screen. Each keeps its own clips,
+  markers and undo steps over the tracks, patterns and mixer they share, and
+  play, bounce and export play the one on screen. Switching to one, making one
+  and copying one are never undo steps. A project from before opens as one
+  arrangement, as it was. ⚠ In a room, a change of arrangement that would send
+  more than 1,024 changes at once (a switch, a merge, a new one, a copy or a
+  delete, about 500 clips) is refused, with a sentence saying so; alone, any
+  size works.
+- **The clip launcher and scenes.** The launcher's key in the arrangement's
+  toolbar shows a grid above the timeline, a column for each audio and MIDI
+  track and a row for each scene. A slot launches its clip, looping, on the next
+  bar, the next beat or at once (a beat ahead while the song plays), one per
+  track, and a launch with the song stopped starts it; a scene launches its
+  whole row; stop one track, stop every track, or go *Back to the arrangement*.
+  The playing slot says *Playing* and a waiting one *Queued*, and the arrow keys
+  and Enter work it. A new scene takes the clips under the playhead, and each
+  scene can follow on after 1 to 64 bars to the next, the previous or the first
+  scene, any other at random, or stop everything. A launch is never an undo
+  step; *Record the performance* writes what you launched into the arrangement
+  where it played, in place of what those tracks had there, as one undo step,
+  and leaves a locked track as it was.
+- **The piano roll's new tools.** **Paint** lays a note in every snap step a
+  drag crosses where none is, **Mute** mutes or unmutes notes (drawn hollow),
+  and **Slice** cuts every note a drag crosses. The **Stamp** menu draws a chord
+  with every click; sixteen note colours, each note named where it fits, and the
+  keyboard down the left chooses every note of its pitch. The **Edit** menu
+  cuts, copies and pastes (Ctrl+X, C and V in the roll), rotates the notes a
+  step, inverts the choice and chooses the muted or the off-beat notes; **More
+  tools** sets lengths to 25, 50, 75 or 150 %, makes every note one step long,
+  snaps the ends to the grid, quantizes halfway or with swing, limits the notes
+  to two octaves, and scales velocities. A **Zoom** menu fits every note or the
+  chosen ones, the playhead runs through the roll, and *Add a lane* gains pan
+  and fine pitch, which Wavelyne's own sample-playing instruments hear and your
+  plugins do not.
+- **Notes that slide, glide and let go.** A release lane gives each note the
+  speed it lets go at, and the One-Shot Sampler, the Multisampler, the Drum
+  Machine, Grain Layers and Siren ring out longer for a slow release and shorter
+  for a fast one; your plugins are told it too. A slide note strikes nothing and
+  bends the track to its own pitch; a glide-in note is struck from the note
+  before and glides home over a sixteenth, or over its own length if that is
+  shorter. Mod X and Mod Y lanes send each note's own mod wheel and pressure as
+  it is struck. Double-click a note for its properties: every number of the
+  chosen notes, typed, *Mixed* where they differ. ⚠ A slide moves the track's
+  pitch wheel, so every note sounding on that track bends with it, and a plugin
+  follows it exactly only within its own bend range. Grain Layers hears Mod X
+  and Mod Y note by note and Siren its Mod Y; every other instrument and your
+  plugins hear them for the whole track. Only those five instruments hear a
+  release speed: the ones built on the shared synth engine take none yet.
+- **Time in the piano roll.** The roll has a ruler of its own: Alt+drag in it
+  chooses a span of time, and the Edit menu inserts space over it (the pattern
+  grows), slices and inserts, deletes it (the pattern shrinks, never past its
+  last note), trims to it, or clears it. Drag in the ruler to hear the notes,
+  turn on *Follow the playhead*, and see the song's markers in the roll (a
+  double-click on the ruler puts one down). Notes can be grouped so they move
+  and delete as one, the snap gains finer steps, note edges and markers, and a
+  CC lane can write an LFO (sine, triangle, square or saw, a bar to a sixteenth,
+  25 to 100 %) as one undo step. ⚠ A CC lane is still drawn and saved but not
+  played: no instrument reads it yet, so the LFO is not heard.
+- **Wavelyne Kick Carve:** the bass turned down only in the slice of the low
+  end the kick is sounding in, and only for as long as it rings there; the
+  bass's harmonics above it never move. Choose the kick in *Sidechain from*.
+  *Spectrum* splits the low end into 24 bands, *Bell* follows the kick's own
+  pitch with one cut; Depth up to 24 dB, Tune-In, Width Q, Follow, Hold, the
+  range, Mid Only, and up to 5 ms of lookahead, its delay compensated across the
+  mix. At a Depth of zero the bass passes bit for bit, only that lookahead
+  later. Eight presets.
+- **Wavelyne Bass Unison:** a saw or an 808 turned into a moving reese, two to
+  eight voices detuned up to 35 cents and turning through all-pass stages,
+  spread wide, while everything under the Crossover (40–300 Hz) is kept mono and
+  left alone, so a club's mono sub and a phone's one speaker hear all of it.
+  Width up to 150 %, Weight, Mix; eight presets, from Classic Reese to Extreme
+  Phase. It reports about 15 ms of latency.
+- **Kick and Bass Match, in the explorer.** In a folder of sounds, choose a kick
+  and press *Rank the basses*: every other WAV in the folder is scored out of
+  100 on interval, roughness, low-end overlap and decay fit, with the retune in
+  cents that puts the kick on the bass's root, fifth or octave. *Hear* plays a
+  bar of four kicks, retuned, over the bass at 120 BPM. It is measurement, with
+  no model, and nothing is kept. ⚠ WAV files only, the first four seconds of
+  each, and 2,000 basses at most.
+- **Wavelyne Groove, and forty feels:** a note device that moves the drums
+  played into it into a named feel, from *Grid Tight* and *Laid-Back Backbeat*
+  to *Loose Drummer*. Blend two feels, set the Depth (up to 200 %) and each
+  lane's own offset and depth, interpolated or snapped. First on a track, it
+  reads the clip's notes ahead, so a note moved early needs no added delay; a
+  key played live, or a Groove later in the chain, waits by its Lookahead. Save
+  feels of your own and recall them, and print the clip open in the editor in a
+  feel, as a new MIDI clip beside it. **Wavelyne Groove Kit** is its partner
+  instrument, twelve synthesized drums that play their patterns in a feel. The
+  forty feels are written here, every number by hand; none is taken from
+  anywhere.
+- **Wavelyne Chord Trigger:** one key plays a whole chord with its bass, voice
+  led to move as little as it can. Three zones (bass, chords and control keys),
+  27 chord shapes and eight of your own built on a three-octave grid,
+  inversions, latch, strum up to 60 ms, twelve presets. Its pads are large (64
+  px, or 96 with *Larger targets*), the number row plays the chords, and it can
+  be played by switch scanning, with one switch or two (a key, or a MIDI note or
+  controller you teach it). ⚠ The pads play the armed track, and the scan's
+  settings last the session.
+- **Wavelyne Glide:** slides for 808 lines. Seven rules choose which notes
+  slide (every note, the offbeats, every few, the short ones, the leaps, the
+  ones marked in its lane, or none), over a Slide Time of 5 ms to 2 s or synced,
+  on one of six curves, with a lane of Slide, Hold and Skip up to four bars long
+  drawn on its face. It bends in 14-bit steps, tells your plugins its bend range
+  (Wavelyne's own instruments need none), and clamps or splits a slide that
+  goes past it. Chord Trigger's bass feeds it. Twelve presets.
+- **Wavelyne Siren:** police wail, air-raid, two-tone and dub sirens on a
+  spinning rotor whose spin-down, 0.2 to 12 seconds, makes the rise and the
+  fall; twelve rotor models, a pitch envelope, glide, an LFO from 0.01 to 40 Hz,
+  Mono, Legato, Poly 8 and Latch, an alarm pattern of 16 to 32 steps, two
+  envelopes, three LFOs, a 16-step sequence and a twelve-slot matrix. Sixty-two
+  presets: sirens, dub, rave stabs, zaps and springs. Its oscillators run at 4×
+  by default, where their aliasing is under −80 dB. ⚠ At 1× it is far higher.
+- **Wavelyne Dispersion Delay:** up to 512 all-pass stages smear a hit across
+  its frequencies into a laser zap (along a line, per octave or a bell, the lows
+  late or the highs), with feedback limited inside its loop and the right side
+  offset from the left; then a tape echo of 1 ms to 2 s with wow, flutter,
+  darkening, saturation and head bump. Its face draws the delay the stages
+  actually make, frequency by frequency, and the stereo field. It adds no
+  latency.
+- **Wavelyne Grain Layers:** up to eight of your samples stacked as rock layers
+  and read by a drill whose depth chooses what sounds; Erosion wears the column
+  away, Fold bends it and Fault cracks it. Sixteen voices, four LFOs, two
+  envelopes and a sixteen-slot matrix, seeded so a render is the same every
+  time, and twelve factory presets whose layers are synthesized in code. Put a
+  file, or the explorer's previewed file, on a layer; *Keep this layer's audio
+  inside the project* carries it in the project file, and *Find this file again
+  in your folders* looks for one that moved. The memory its layers take is
+  shown, up to 1 GiB. Its cross-section is drawn live on Windows, and stands
+  still with reduced motion on, and on macOS and Linux. A note's Mod X moves its
+  drill and its Mod Y goes where *Pressure To* says. ⚠ Its Grain Cap is 16 to 64
+  (48 by default), lower than first planned, so its finest tier stays within its
+  share of the audio thread.
+- **Wavelyne Storm:** rain, thunder and wind made from their physics, so
+  nothing loops and no sample is used. Rain falls on eight surfaces (a tin roof,
+  a window, an umbrella, a deck, leaves, concrete, a puddle, a pond), and
+  thunder arrives as late as its bolt is far. On its storm map you place the
+  listener, up to eight rain zones and up to four lightning bolts you draw. Two
+  macros, Rain and Storm. A key at or above Split runs the weather and lets a
+  drop fall at its pitch; a key below strikes a bolt. The mod wheel brings the
+  storm, CC 11 the rain, CC 74 the wind, and the pitch wheel moves the listener
+  nearer or further. Sixty-two presets, three quality tiers (Draft, Normal,
+  Ultra), and *Render the three layers* writes the rain, the thunder and the
+  wind as three WAV files that add up to the track. Stereo only.
+  **EIGHTY-THREE OF THE EIGHTY-NINE ARE BUILT** now, with thirty-two core
+  effects and every one of the nineteen note devices.
+- **Wavelyne Retro Record: the last minutes, always.** Transport ▸ Wavelyne
+  Retro Record… keeps your audio input (one input or a stereo pair) and your
+  MIDI keyboard in memory: 30 seconds to an hour (five minutes by default), in
+  24-bit, 16-bit or 32-bit float, the memory each length takes shown before you
+  choose it; *Always*, *While playing* or *While armed*. A live waveform shows
+  what is held, newest at the right; drag across it to choose. *Save*, or
+  Ctrl+Shift+R in any Wavelyne window, lands the take as a clip, the audio on
+  the armed audio track and the notes on the armed MIDI track (or a new track),
+  at the bar you played it, or at the playhead if the song was stopped; or as a
+  WAV file stamped with the date and time, a MIDI file beside it. One press
+  saves everything held, or only the last stretch you choose; *Skip silence*
+  shortens long quiet stretches, its gate set 9 dB above the room by *Measure
+  the room*. A MIDI foot-switch (the sustain pedal or one it learns, off until
+  you choose it) saves too, and Settings ▸ Recording adds a global hotkey and a
+  tray icon, both off until you turn them on.
+- **Retro Record asks first, and always shows itself.** It keeps nothing until
+  you say yes, once, and starts only when you press *Capture*. While it captures
+  or holds anything, a light with its word, the time held and the memory it
+  takes stays on top in every Wavelyne window, and nothing hides it. *Wipe
+  everything* clears what it holds at once. A bounce or an export never reaches
+  it, and if the input is silent for a second and a half it says how Windows,
+  macOS or Linux may be blocking the microphone.
+- **Find Similar, in the explorer.** Choose a sound or a MIDI loop in the folder
+  you are in and press *Find similar*: every look-alike in the explorer's
+  folders and the bundled drum packs is ranked out of 100, each with its reason
+  in words (the same file, a re-save, a gain change, a trim, a pitch shift, a
+  stretch, a different tone, the same rhythm). *Hear* plays the reference, the
+  look-alike, or both together lined up. The folders are read in the background
+  when the panel first opens in a session, and only what is new or changed is
+  read again. It is measurement, with no model. ⚠ WAV and MIDI files only; pitch
+  shifts past three semitones and stretches past 12 % are not promised.
+
+### Changed
+
+- **The blade is C now**, where it was B, which paints; its tool is *Cut*. The
+  arrangement's tool letters answer only while the arrangement has the focus:
+  **V** and **C** no longer act from anywhere else, and **P** is the editor's
+  pencil everywhere outside the arrangement.
+- **On macOS, the microphone prompt names Retro Record** among what may listen
+  to your input.
+
+### Security
+
+- **MixSir's server runs only while you are sending to your phone.** It is a
+  process of its own, `wavelyne-mixsir`, started by *Send to my phone* and
+  ended by *Stop*, by pairing again, or by closing Wavelyne. It listens on port
+  7434 for any device that can reach this computer. The QR's address carries a
+  key of 32 random bytes made for that pairing alone: without it, the list of
+  parts, every file and the stream are refused with one answer that never says
+  why, and five requests with a wrong key or none end the pairing. It takes
+  nothing from the phone, reads no file, and writes nothing to disk. ⚠ The
+  connection is plain HTTP, not encrypted: anyone who sees the code, or watches
+  traffic on your Wi-Fi, can hear the song until the pairing ends, so treat it
+  like a room code and send to your phone on a network you trust.
+- **Retro Record keeps what it hears in memory, never on disk, until you save.**
+  Nothing of it is ever sent anywhere. Its settings file, `retro.json`, holds
+  your choices and never sound. *Wipe everything* zeroes the minutes it holds
+  and gives the memory back. The global hotkey registers one key with your
+  operating system, only while its switch is on; no other key you type is read.
+- **Find Similar's index holds what a sound is, never the sound.** It is one
+  file in Wavelyne's data folder: for each sound its full path, size and date,
+  hashes of its bytes and its audio, and coarse measurements of its loudness and
+  spectrum; for a loop its rhythm, its tempo and the lowest note of each onset.
+  No audio is kept in it, and it is read back as untrusted, every length checked
+  before anything is allocated. A search, an audition and Grain Layers' *put the
+  previewed file on this layer* only ever open a file under the folders you
+  added.
+- **A project can carry a layer's audio now, and is checked for it.** A Grain
+  Layers layer kept *inside the project* is written into the project file;
+  opening one reads that audio from the file itself and nowhere else, and a
+  chunk that claims more than it holds is refused before anything is allocated.
+  A project's arrangements and scenes are held to the same limits as its clips.
+
+### Fixed
+
+- **A disabled control does nothing.** On 0.12.0 a greyed-out key could still
+  lift, sink and glow under the pointer. Now a disabled control shows no hover
+  and no press, and nothing it would do is reached, anywhere in the app.
+- **A panel window reopens at the size you left it.** Once in a while the Mixer
+  came back in the right place but 100 px taller; windows now reopen one at a
+  time, and one that grows after it is placed is put back.
+- **The clip menu is no longer cut off.** A panel's opening wipe left its mask
+  on after it had opened, which could clip the arrangement's own clip menu.
+- **One bad value no longer resets every export setting.** A setting of the
+  wrong kind in Settings ▸ Export's saved file set the folder, the format, the
+  depth and the rest back to their defaults; now only that one setting goes
+  back.
+- **Opening another Day goes to Today.** With a Day already open, opening
+  another one from the course stayed where it was.
+- **In the explorer, *Up* is no longer one of the files.** It sat inside the
+  list of files, so the keyboard and a screen reader took it for one; it stands
+  apart from them now.
+
 ## [0.12.0] — 2026-11-04
 
 **Lessons and the studio's own — there are no downloads yet.** Fifteen courses

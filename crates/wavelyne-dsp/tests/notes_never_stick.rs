@@ -26,6 +26,7 @@ use serde as _;
 use serde_json as _;
 use synth as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 use wavelyne_dsp::device::{
@@ -76,7 +77,7 @@ const fn on(frame: u64, note: u8, velocity: f32) -> Event {
 
 /// A note-off.
 const fn off(frame: u64, note: u8) -> Event {
-    (frame, NoteMessage::Off { note })
+    (frame, NoteMessage::off(note))
 }
 
 /// ⛔⛔ **Walk a timeline through a device in blocks of `block`**, the way the
@@ -141,7 +142,7 @@ fn left_sounding(out: &[Event]) -> Vec<u8> {
     for (_, message) in out {
         match *message {
             NoteMessage::On { note, .. } => sounding[usize::from(note)] = true,
-            NoteMessage::Off { note } => sounding[usize::from(note)] = false,
+            NoteMessage::Off { note, .. } => sounding[usize::from(note)] = false,
             NoteMessage::AllOff => sounding = [false; 128],
             // ⚠ A pedal change lets no key up.
             NoteMessage::ChangePedal => {}
@@ -170,7 +171,7 @@ fn ons(out: &[Event]) -> Vec<(u64, u8, f32)> {
 fn offs_of(out: &[Event], pitch: u8) -> Vec<u64> {
     out.iter()
         .filter_map(|(frame, message)| match *message {
-            NoteMessage::Off { note } if note == pitch => Some(*frame),
+            NoteMessage::Off { note, .. } if note == pitch => Some(*frame),
             _ => None,
         })
         .collect()
@@ -677,7 +678,7 @@ fn runner_gate_over_100_lets_notes_overlap() {
     for (_, message) in &out {
         match *message {
             NoteMessage::On { note, .. } => sounding[usize::from(note)] = true,
-            NoteMessage::Off { note } => sounding[usize::from(note)] = false,
+            NoteMessage::Off { note, .. } => sounding[usize::from(note)] = false,
             _ => {}
         }
         most = most.max(sounding.iter().filter(|held| **held).count());
@@ -740,7 +741,7 @@ fn a_pedal_change_is_passed_on_by_every_note_device() {
         let mut device = build(spec.type_id);
         let events = [
             on(0, 60, 0.8),
-            (500, NoteMessage::Off { note: 60 }),
+            (500, NoteMessage::off(60)),
             (1_000, NoteMessage::ChangePedal),
         ];
         let out = render(device.as_mut(), &events, 4_800, 480);

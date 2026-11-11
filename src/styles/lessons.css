@@ -60,49 +60,6 @@
 
 /* ── The tabs ─────────────────────────────────────────────────────────────── */
 
-.wavelyne-lessons-tabs {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3) 0;
-  border-block-end: 1px solid var(--color-border);
-}
-
-.wavelyne-lessons-tab {
-  min-height: var(--hit-target-min);
-  padding: var(--space-1) var(--space-3);
-  border: 0;
-  border-block-end: 2px solid transparent;
-  background: none;
-  color: var(--color-text-2);
-  font: inherit;
-  cursor: pointer;
-  transition:
-    color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
-}
-
-.wavelyne-lessons-tab:hover:not(:disabled) {
-  color: var(--color-text);
-}
-
-.wavelyne-lessons-tab[aria-selected='true'] {
-  border-block-end-color: var(--color-primary-ink);
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.wavelyne-lessons-tab:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.wavelyne-lessons-tab:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
-}
-
 .wavelyne-lessons-body {
   flex: 1;
   min-height: 0;
@@ -154,7 +111,6 @@
 
 /* ── The course map ───────────────────────────────────────────────────────── */
 
-.wavelyne-lessons-courses,
 .wavelyne-lessons-steps,
 .wavelyne-lessons-days,
 .wavelyne-lessons-found,
@@ -168,13 +124,6 @@
   list-style: none;
 }
 
-.wavelyne-lessons-course {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .wavelyne-lessons-continue {
   display: flex;
   flex-direction: column;
@@ -185,34 +134,16 @@
   color: var(--color-text-2);
 }
 
-.wavelyne-lessons-clocks {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.wavelyne-lessons-clock,
 .wavelyne-lessons-row-static {
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
-.wavelyne-lessons-clock-time {
-  color: var(--color-text-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.wavelyne-lessons-courses,
-.wavelyne-lessons-map,
-.wavelyne-lessons-section {
+.wavelyne-lessons-map {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-}
-
-.wavelyne-lessons-week {
-  display: flex;
-  flex-direction: column;
 }
 
 /* A Day, a step, a week: a row of the map, a real button. */
@@ -232,7 +163,7 @@
   cursor: pointer;
 }
 
-.wavelyne-lessons-row:hover {
+.wavelyne-lessons-row:hover:not(:disabled) {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
@@ -258,11 +189,6 @@
   font-style: italic;
 }
 
-.wavelyne-lessons-n {
-  min-width: 3ch;
-  font-variant-numeric: tabular-nums;
-}
-
 .wavelyne-lessons-kind {
   flex: none;
   color: var(--color-text-2);
@@ -276,10 +202,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.wavelyne-lessons-done {
-  color: var(--color-primary-ink);
 }
 
 /* ── The day player ───────────────────────────────────────────────────────── */
@@ -579,4 +501,239 @@
 .wavelyne-lessons-pad[data-wrong] {
   border: 2px dashed var(--color-error);
   color: var(--color-text);
+}
+
+/* ── ⛔⛔ THE LAYOUT PASS — THE JOURNEY TRACK (TASK-437H; `pages/lessons.md`) ────────────────── */
+
+.wavelyne-lessons-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.wavelyne-lessons-pick {
+  display: flex;
+}
+
+/* The courses: a strip of cartridges, scrolled sideways. */
+.wavelyne-lessons-cartridges {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) 0 var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+}
+
+.wavelyne-lessons-cartridge {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 9.5em;
+  padding: var(--space-2);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background-image: var(--kit-brush), var(--kit-chassis-2);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+/* ⚠ The course open now: a green edge and a raise — never colour alone (`aria-current`). */
+.wavelyne-lessons-cartridge[data-here] {
+  border-color: var(--color-primary-ink);
+  box-shadow: var(--kit-raise);
+}
+
+.wavelyne-lessons-cartridge-key {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wavelyne-lessons-cartridge-key:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-lessons-cartridge-key:focus-visible,
+.wavelyne-lessons-node:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-lessons-ledbar {
+  display: flex;
+  gap: 2px;
+}
+
+.wavelyne-lessons-ledbar > i {
+  inline-size: 8px;
+  block-size: 4px;
+  border: 1px solid var(--color-led-ring);
+  border-radius: 1px;
+  background: var(--color-led-off);
+}
+
+.wavelyne-lessons-ledbar > i[data-on] {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+}
+
+.wavelyne-lessons-after {
+  color: var(--color-text-2);
+  font-size: 12px;
+}
+
+/* The Days: the course's sections side by side along one track, scrolled sideways. */
+.wavelyne-lessons-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.wavelyne-lessons-track {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-2);
+  overflow-x: auto;
+}
+
+.wavelyne-lessons-track > .wavelyne-lessons-section {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wavelyne-lessons-milestone {
+  padding-inline-start: 6px;
+  border-inline-start: 2px solid var(--color-primary-ink);
+}
+
+.wavelyne-lessons-weeks {
+  display: flex;
+  gap: 10px;
+}
+
+.wavelyne-lessons-week {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.wavelyne-lessons-week-n {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.wavelyne-lessons-days {
+  display: flex;
+  gap: 4px;
+}
+
+/* ⛔ A Day: a node 24 px across (the target floor), its state a SHAPE as well as a colour. */
+.wavelyne-lessons-node {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: 2px solid var(--color-ctl-line);
+  border-radius: 50%;
+  background: var(--color-led-off);
+  cursor: pointer;
+}
+
+.wavelyne-lessons-node:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+}
+
+/* passed: lit, a tick inside */
+.wavelyne-lessons-node[data-state='passed'] {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+}
+
+.wavelyne-lessons-node[data-state='passed']::after {
+  inline-size: 5px;
+  block-size: 9px;
+  border-block-end: 2px solid var(--color-on-primary);
+  border-inline-end: 2px solid var(--color-on-primary);
+  content: '';
+  transform: translateY(-1px) rotate(45deg);
+}
+
+/* where you are: ringed */
+.wavelyne-lessons-node[data-state='today'] {
+  border-color: var(--color-primary-ink);
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-primary-ink);
+}
+
+/* a review Day: a notch over it */
+.wavelyne-lessons-node[data-review]::before {
+  position: absolute;
+  inset-block-start: -7px;
+  border-inline: 4px solid transparent;
+  border-block-start: 5px solid var(--color-text-2);
+  content: '';
+}
+
+/* a checkpoint: a diamond */
+.wavelyne-lessons-node[data-checkpoint] {
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.85);
+}
+
+/* not reached yet: dashed and dim — it still opens */
+.wavelyne-lessons-node[data-state='ahead'] {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.wavelyne-lessons-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-2);
+  font-size: 12px;
+  list-style: none;
+}
+
+.wavelyne-lessons-legend > li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wavelyne-lessons-legend .wavelyne-lessons-node {
+  inline-size: 14px;
+  block-size: 14px;
+  border-width: 1.5px;
+  cursor: default;
+}
+
+/* The foot: the clocks' display strip, and Continue — the panel's one rendered key. */
+.wavelyne-lessons-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--color-ctl-line);
 }

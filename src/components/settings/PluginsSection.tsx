@@ -34,6 +34,8 @@ import {
   usePlugins,
 } from '../../state/plugins';
 
+import { IconButton } from '../kit/IconButton';
+
 export function PluginsSection() {
   const { t } = useTranslation();
   const state = usePlugins((store) => store.state);
@@ -62,7 +64,21 @@ export function PluginsSection() {
       data-testid="plugin-paths"
       aria-label={t('plugins.paths')}
     >
-      <h3>{t('plugins.paths')}</h3>
+      {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): the heading, and at its end the small
+          icon that adds a folder — its name its tooltip, and while five is the
+          limit the tooltip says so (§ F-34: a disabled control explains itself). */}
+      <div className="wavelyne-settings-head">
+        <h3 className="wavelyne-kit-eng">{t('plugins.paths')}</h3>
+        <IconButton
+          glyph="add"
+          label={t('plugins.addFolder')}
+          description={t('plugins.addFolderWhy')}
+          disabled={full}
+          disabledReason={t('plugins.folderLimit')}
+          testId="plugin-path-add"
+          onClick={() => void addFolder()}
+        />
+      </div>
       <p className="wavelyne-settings-help">{t('plugins.pathsHelp')}</p>
 
       {problem !== undefined ? (
@@ -98,13 +114,13 @@ export function PluginsSection() {
               <span className="wavelyne-plugin-path-missing">{t('plugins.folderMissing')}</span>
             ) : null}
             {folder.source === 'user' ? (
-              <button
-                type="button"
-                data-testid={`plugin-path-remove-${folder.path}`}
+              <IconButton
+                glyph="trash"
+                size="sm"
+                label={t('plugins.removeFolder')}
+                testId={`plugin-path-remove-${folder.path}`}
                 onClick={() => void removeFolder(folder.path)}
-              >
-                {t('plugins.removeFolder')}
-              </button>
+              />
             ) : (
               <span className="wavelyne-plugin-path-standard">{t('plugins.standardFolder')}</span>
             )}
@@ -112,16 +128,6 @@ export function PluginsSection() {
         ))}
       </ul>
 
-      <button
-        type="button"
-        data-testid="plugin-path-add"
-        disabled={full}
-        onClick={() => void addFolder()}
-        // ⛔ § F-34: the disabled state says why, with the number in it.
-        title={full ? t('plugins.folderLimit') : t('plugins.addFolderWhy')}
-      >
-        {t('plugins.addFolder')}
-      </button>
       <p className="wavelyne-settings-help" data-testid="plugin-path-remaining">
         {t('plugins.foldersRemaining', { left: remaining })}
       </p>

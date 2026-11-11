@@ -107,15 +107,16 @@ pub struct Sounding {
 
 /// A small single-producer, single-consumer ring of fixed-width records, each
 /// `W` words. ⚠ Atomics rather than `unsafe`, for `record::SampleRing`'s reason.
+/// ⚠ `pub(crate)`: Retro Record's tap (`retro.rs`) keeps its headers in one too.
 #[derive(Debug)]
-struct Records<const W: usize> {
+pub(crate) struct Records<const W: usize> {
     slots: Box<[[AtomicU64; W]]>,
     head: AtomicUsize,
     tail: AtomicUsize,
 }
 
 impl<const W: usize> Records<W> {
-    fn new(capacity: usize) -> Self {
+    pub(crate) fn new(capacity: usize) -> Self {
         Self {
             slots: (0..capacity)
                 .map(|_| std::array::from_fn(|_| AtomicU64::new(0)))
@@ -127,13 +128,13 @@ impl<const W: usize> Records<W> {
 
     /// Whether one more fits. ⛔ The writer's question: only the reader frees
     /// room, so an answer of yes stays true until the writer pushes.
-    fn has_room(&self) -> bool {
+    pub(crate) fn has_room(&self) -> bool {
         let head = self.head.load(Ordering::Relaxed);
         head.wrapping_sub(self.tail.load(Ordering::Acquire)) < self.slots.len()
     }
 
     /// ⛔ **The audio thread.** One record in; `false` when full.
-    fn push(&self, words: [u64; W]) -> bool {
+    pub(crate) fn push(&self, words: [u64; W]) -> bool {
         if !self.has_room() {
             return false;
         }
@@ -148,7 +149,7 @@ impl<const W: usize> Records<W> {
     }
 
     /// The reader's: the oldest record, taken.
-    fn pop(&self) -> Option<[u64; W]> {
+    pub(crate) fn pop(&self) -> Option<[u64; W]> {
         let tail = self.tail.load(Ordering::Relaxed);
         if tail == self.head.load(Ordering::Acquire) {
             return None;
@@ -160,9 +161,22 @@ impl<const W: usize> Records<W> {
     }
 
     /// The reader's: everything waiting let go.
-    fn clear(&self) {
+    pub(crate) fn clear(&self) {
         self.tail
             .store(self.head.load(Ordering::Acquire), Ordering::Release);
+    }
+
+    /// ⛔ **The reader's: everything waiting let go, and every slot zeroed** — R6-10 (488.2),
+    /// Retro Record's wipe: what the ring held is not left in its memory. ⚠ Only while the writer
+    /// is out of its call and cannot come back into it (`retro::RetroTap::wipe` makes sure): the
+    /// slots are the writer's, and the cursor it moves is left as it is.
+    pub(crate) fn zero(&self) {
+        for slot in &*self.slots {
+            for word in slot {
+                word.store(0, Ordering::Relaxed);
+            }
+        }
+        self.clear();
     }
 }
 

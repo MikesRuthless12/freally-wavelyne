@@ -31,6 +31,8 @@ use wavelyne_host as _;
 use wavelyne_score as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
@@ -246,6 +248,7 @@ fn stresses_rhymes_and_schemes_are_read_from_the_words_a_section_a_marker() {
             tick: 2 * BAR,
             name: "Chorus".into(),
             color: 0,
+            action: wavelyne_project::project::MarkerAction::None,
         }]),
     );
     let read = craft(&mut session, lead);
@@ -327,11 +330,13 @@ fn an_unnamed_marker_opens_no_section() {
                 tick: BAR,
                 name: "   ".into(),
                 color: 0,
+                action: wavelyne_project::project::MarkerAction::None,
             },
             Marker {
                 tick: 2 * BAR,
                 name: " Chorus ".into(),
                 color: 0,
+                action: wavelyne_project::project::MarkerAction::None,
             },
         ]),
     );

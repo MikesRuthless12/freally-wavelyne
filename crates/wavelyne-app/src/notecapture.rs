@@ -37,6 +37,10 @@ pub const MIN_LENGTH_TICKS: u64 = 1;
 /// to the end of the take instead, which is what the producer heard.
 const HELD: u64 = 0;
 
+/// ⛔ **The release velocity of a note nobody said how fast was let go** — MIDI's 64, what
+/// `ops::note` gives a note and what a take's note-off carries when nobody said (R6-7).
+const NEUTRAL_RELEASE: u8 = 64;
+
 /// ⛔⛔ **PAIR THE ON/OFFS INTO NOTES.**
 ///
 /// `captured` is in the order the audio thread wrote it. `from_subtick` is where
@@ -107,8 +111,11 @@ pub fn notes_from(
         let at = tick_of(event.at_subtick);
         match event.message {
             Message::NoteOn { note, velocity, .. } => {
-                // ⛔ **A retrigger closes the first.** See the note above.
-                close(&mut sounding, &mut out, note, at, 0);
+                // ⛔ **A retrigger closes the first.** See the note above. ⛔ VA-2 (488.2): at the
+                // neutral release, MIDI's 64 — nobody said how fast it was let go, and R6-7
+                // keeps that as 64 on every other path. ▶ It closed at 0, so that one note's
+                // release lane read 0.
+                close(&mut sounding, &mut out, note, at, NEUTRAL_RELEASE);
                 sounding.push((note, at, velocity, out.len()));
                 // ⛔ **A note a producer just PLAYED sounds every time**, at the
                 // velocity their hands chose — `ops::note`'s defaults. B5-2 and
@@ -360,6 +367,29 @@ mod tests {
         let mut starts: Vec<u64> = notes.iter().map(|note| note.start_tick).collect();
         starts.sort_unstable();
         assert_eq!(starts, vec![0, 240]);
+    }
+
+    /// ⛔ **VA-2 (488.2): A NOTE CLOSED BY ITS OWN RETRIGGER LETS GO AT THE NEUTRAL.** ▶ The
+    /// retrigger closed the first note with a release velocity of 0, while R6-7 keeps "nobody
+    /// said" as MIDI's 64 everywhere else (a note-off heard, a note held to the take's end): that
+    /// one note's release lane read 0.
+    #[test]
+    fn a_note_closed_by_its_retrigger_lets_go_at_the_neutral_release() {
+        let notes = notes_from(
+            &[on(0, 60, 100), on(240, 60, 110), off(480, 60)],
+            0,
+            0,
+            AuthorId::new(),
+        );
+        let first = notes
+            .iter()
+            .find(|note| note.start_tick == 0)
+            .expect("the first note");
+        assert_eq!(
+            first.release_velocity, 64,
+            "⛔ the note its retrigger closed lets go at {}, not the neutral 64",
+            first.release_velocity
+        );
     }
 
     /// A note-off with no note-on belongs to a note that started before

@@ -3,11 +3,11 @@
  * Freally UI kit's: nothing here names a colour of its own). Imported by
  * `components/finalcheck/FinalCheckPanel.tsx`, so it rides the panel's own lazy chunk.
  *
- * - ⛔ **A column, read top to bottom**: the destinations, the tabs, then the page, which scrolls
- *   on its own. Logical properties throughout, so Arabic lays it out right to left.
- * - ⛔ **Its toggles are the hardware set's** — the destination switches (`Toggle`), the speaker
- *   keys and the A/B (`HardButton`): their own art keeps their lit state, green when on
- *   (`styles/toggles.test.ts`). Nothing here styles a pressed or checked state of its own.
+ * - ⛔ **THE LAYOUT PASS (TASK-437C; the owner's pick, direction C)**: the header (the tab rail
+ *   and *Hear it as*), the page, which scrolls on its own, and the foot (the export's state and
+ *   the window's one rendered key). The destinations and *Hear it as* are the kit's dropdowns,
+ *   the A/B the kit's icon toggle (`kit.css`): nothing here styles a pressed or checked state
+ *   of its own. Logical properties throughout, so Arabic lays it out right to left.
  * - ⛔ The fleet cursor: the hand is asked for here, never inline.
  * - ⛔ Pass and fail are never colour alone: every verdict is a mark and a word; the colour only
  *   agrees with them.
@@ -20,7 +20,7 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   color: var(--color-text);
   font-size: calc(var(--text-small) * var(--ui-type-scale));
 }
@@ -61,22 +61,9 @@
 /* ── The destinations ──────────────────────────────────────────────────── */
 
 .wavelyne-finalcheck-destinations {
-  flex: none;
-  padding: var(--space-2) var(--space-3) var(--space-3);
-  border-block-end: 1px solid var(--color-border);
-}
-
-.wavelyne-finalcheck-rows {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: var(--space-2) var(--space-4);
-  margin: var(--space-2) 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wavelyne-finalcheck-row {
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .wavelyne-finalcheck-badge {
@@ -99,7 +86,7 @@
   cursor: pointer;
 }
 
-.wavelyne-finalcheck-details > summary:hover {
+.wavelyne-finalcheck-details > summary:hover:not(:disabled) {
   color: var(--color-text);
 }
 
@@ -121,49 +108,10 @@
   margin: var(--space-2) 0;
 }
 
-/* ── The tabs ─────────────────────────────────────────────────────────── */
-
-.wavelyne-finalcheck-tabs {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3) 0;
-  border-block-end: 1px solid var(--color-border);
-}
-
-.wavelyne-finalcheck-tab {
-  min-height: var(--hit-target-min);
-  padding: var(--space-1) var(--space-3);
-  border: 0;
-  border-block-end: 2px solid transparent;
-  background: none;
-  color: var(--color-text-2);
-  font: inherit;
-  cursor: pointer;
-  transition:
-    color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
-}
-
-.wavelyne-finalcheck-tab:hover {
-  color: var(--color-text);
-}
-
-.wavelyne-finalcheck-tab[aria-selected='true'] {
-  border-block-end-color: var(--color-primary-ink);
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.wavelyne-finalcheck-tab:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
-}
-
 .wavelyne-finalcheck-body {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
   padding: var(--space-2) var(--space-3) var(--space-4);
 }
 
@@ -179,12 +127,6 @@
   padding: var(--space-2) var(--space-3);
   border-inline-start: 3px solid var(--color-primary);
   background: var(--color-surface-2);
-}
-
-.wavelyne-finalcheck-keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 .wavelyne-finalcheck-advice {
@@ -325,4 +267,75 @@
 
 .wavelyne-finalcheck-mixit [data-verdict='fail'] {
   color: var(--color-error);
+}
+
+/* ── THE LAYOUT PASS (TASK-437C): the header, the pick row, the table's well, the foot ── */
+
+/* ⚠ The kit's panel header (`.wavelyne-kit-panel-head`), held at its height above the page. */
+.wavelyne-finalcheck-head {
+  flex: none;
+}
+
+/* ⚠ In the header and the Speakers tab, the field sits beside its label. */
+.wavelyne-finalcheck-hearas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.wavelyne-finalcheck-hearas .wavelyne-kit-dropdown {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-finalcheck-hearas .wavelyne-kit-selwin {
+  min-inline-size: 10em;
+}
+
+.wavelyne-finalcheck-pickrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.wavelyne-finalcheck-tablewell {
+  margin-block: var(--space-2);
+  padding-inline: var(--space-2);
+  overflow-x: auto;
+}
+
+.wavelyne-finalcheck-tablewell > .wavelyne-finalcheck-table {
+  margin: 0;
+}
+
+.wavelyne-finalcheck-figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wavelyne-finalcheck-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-block-start: 1px solid var(--color-ctl-line);
+  background-image: var(--kit-brush), var(--kit-chassis-2);
+}
+
+.wavelyne-finalcheck-key {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.wavelyne-finalcheck-why {
+  color: var(--color-text-2);
+  font-size: 12px;
 }

@@ -21,7 +21,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -42,6 +42,7 @@ import {
   themeDeclarations,
 } from '../styles/tokens.parse';
 import { resetFollowForTest } from './follow';
+import { kitPick } from '../test/kit';
 import { useLiveStage } from './live';
 import { calls, fakeModule, standHands, told, webgl2 } from './test/fakeStage';
 import { resetViewsForTest, setView } from './views';
@@ -320,22 +321,25 @@ describe('⛔ every control reachable by keyboard, in the header’s order, and 
 
   it('a piano: the track, the instrument, its labels and fingers, the view, then the stage', async () => {
     await standing(STANDS.piano);
+    // ⛔ A segmented switch (TASK-437I) is one stop: its chosen segment.
     expect(await stops()).toEqual([
       'stage-follow',
       'stage-instrument',
-      'stage-labels',
+      'stage-labels-all',
       'stage-finger-numbers',
       'stage-view-shot',
-      'stage-quality',
-      'stage-skin-tone',
+      'stage-quality-auto',
+      'stage-skin-tone-3',
       'stage',
     ]);
-    const named: [string, string][] = [
-      ['stage-follow', 'The MIDI track the stage follows'],
-      ['stage-instrument', 'The instrument the stage shows'],
+    const named: [string, string | RegExp][] = [
+      // ⛔ TASK-437J: the kit's multi-select — its name, then what it holds (*All*).
+      ['stage-follow', 'Follow All'],
+      // ⚠ A kit dropdown is named by its label and what it holds; its fuller words describe it.
+      ['stage-instrument', /^Instrument/],
       ['stage-labels', 'Key labels'],
       ['stage-finger-numbers', 'Finger numbers'],
-      ['stage-view-shot', 'View'],
+      ['stage-view-shot', /^View/],
       ['stage-quality', 'Quality'],
       ['stage-skin-tone', 'Skin tone'],
       ['stage', 'Stage: Grand Piano, following Keys'],
@@ -348,22 +352,22 @@ describe('⛔ every control reachable by keyboard, in the header’s order, and 
     expect(await stops()).toEqual([
       'stage-follow',
       'stage-instrument',
-      'stage-plays',
+      'stage-plays-melody',
       'stage-backing',
       'stage-left-handed',
       'stage-fret-wire',
-      'stage-fret-metal',
+      'stage-fret-metal-nickelSilver',
       'stage-finger-numbers',
       'stage-view-shot',
-      'stage-quality',
-      'stage-skin-tone',
+      'stage-quality-auto',
+      'stage-skin-tone-3',
       'stage',
     ]);
-    const named: [string, string][] = [
+    const named: [string, string | RegExp][] = [
       ['stage-plays', 'Plays'],
       ['stage-backing', 'Backing'],
       ['stage-left-handed', 'Left-handed'],
-      ['stage-fret-wire', 'Fret wire'],
+      ['stage-fret-wire', /^Fret wire/],
       ['stage-fret-metal', 'Material'],
       ['stage', 'Stage: Electric Guitar, following Keys'],
     ];
@@ -376,7 +380,7 @@ describe('⛔ every control reachable by keyboard, in the header’s order, and 
     expect(order.slice(0, 4)).toEqual([
       'stage-follow',
       'stage-instrument',
-      'stage-strings',
+      'stage-strings-5',
       'stage-backing',
     ]);
     expect(screen.getByTestId('stage-strings')).toHaveAccessibleName('Strings');
@@ -389,8 +393,8 @@ describe('⛔ every control reachable by keyboard, in the header’s order, and 
       'stage-instrument',
       'stage-kit-left-handed',
       'stage-view-shot',
-      'stage-quality',
-      'stage-skin-tone',
+      'stage-quality-auto',
+      'stage-skin-tone-3',
       'stage',
     ]);
     expect(screen.getByTestId('stage-kit-left-handed')).toHaveAccessibleName('Left-handed');
@@ -422,7 +426,7 @@ describe('⛔ the stage, named for what it shows', () => {
     expect(screen.getByTestId('stage-canvas')).toHaveAttribute('aria-hidden', 'true');
     // Another piano chosen for the track: the name follows it.
     stands({ kind: 'piano', piano: 'upright' });
-    fireEvent.change(screen.getByTestId('stage-instrument'), { target: { value: 'upright' } });
+    kitPick('stage-instrument', 'upright');
     await waitFor(() => expect(stage).toHaveAccessibleName('Stage: Upright Piano, following Keys'));
     act(() => usePreferences.getState().update({ shortcuts: { 'stage.viewNext': 'N' } }));
     expect(stage).toHaveAccessibleDescription('N and Shift+V change the view.');

@@ -31,7 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { displayName, peerColour } from '../../lib/room/cursor';
 import { useRoom } from '../../state/room';
 import { mutePeer, useCapture } from '../../state/capture';
-import { HardButton } from '../hardware/HardButton';
+import { IconToggle } from '../kit/IconButton';
 
 import type { LinkState } from '../../lib/room/peer';
 import type { Member } from '../../state/room';
@@ -64,7 +64,7 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
         then fail to find — rendering the raw key in the middle of the roster.
         ▶ A label and a digit is correct in all eighteen and needs no rule.
       */}
-      <h3 className="wavelyne-roster-title">
+      <h3 className="wavelyne-kit-eng">
         {t('room.members')} <span className="wavelyne-roster-count">{members.length}</span>
       </h3>
       <ul className="wavelyne-roster-list">
@@ -120,17 +120,21 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
 
               ⚠ Drawn only when there is a voice to silence: index 0 is this
               machine, and a peer sending nothing has no track to disable.
+
+              ⛔ TASK-437I: on or off, so an icon toggle — *Silence*, pressed while
+              they are silenced (the LED pip lit), a flat wave its face.
             */}
             {index > 0 && media.get(member.id)?.voice != null ? (
-              <HardButton
-                data-testid={`room-mute-${member.id}`}
-                aria-pressed={muted.has(member.id)}
-                onClick={() => {
-                  mutePeer(media.get(member.id)?.voice ?? null, member.id, !muted.has(member.id));
+              <IconToggle
+                glyph="silence"
+                size="sm"
+                label={t('room.mutePeer')}
+                on={muted.has(member.id)}
+                testId={`room-mute-${member.id}`}
+                onChange={(silence) => {
+                  mutePeer(media.get(member.id)?.voice ?? null, member.id, silence);
                 }}
-              >
-                {muted.has(member.id) ? t('room.unmutePeer') : t('room.mutePeer')}
-              </HardButton>
+              />
             ) : null}
           </li>
         ))}

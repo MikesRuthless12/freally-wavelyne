@@ -1,21 +1,35 @@
 /**
- * ⛔⛔ **↑/↓ WALK THE DEVICE LIST, AND THE ARRANGEMENT NEVER HEARS THEM** —
- * CRA8.
+ * ⛔⛔ **THE DEVICE LIST IS A GRID, WALKED FROM THE KEYBOARD** — CRA8, then TASK-437I's axe pass.
  *
- * ▶ The device list is a `listbox` whose rows answered only ←/→, though ↑/↓
- * are what every listbox walks with and what the file list next door has done
- * since TASK-091A. The arrows fell through to the window's shortcuts, which
- * read ↑/↓ as *move the selected clips a track up or down* — so a producer
- * walking the instruments with the keyboard rearranged their song instead.
+ * ▶ CRA8: the device list's rows answered only ←/→, though ↑/↓ are what every list walks with and
+ * what the file list next door has done since TASK-091A. The arrows fell through to the window's
+ * shortcuts, which read ↑/↓ as *move the selected clips a track up or down* — so a producer walking
+ * the instruments with the keyboard rearranged their song instead.
+ *
+ * ▶ TASK-437I: the list was a `listbox` whose rows carried their Hear, star, PACK and Add beside the
+ * option, and a listbox may hold only options — axe's `aria-required-children`, which the layout
+ * pass named as its one exception. It is an ARIA grid now (the APG *grid* pattern): each row a
+ * `row`, its name and each of its actions a `gridcell`, the whole list ONE tab stop.
+ *
+ * | Key | On a name | On an action |
+ * |---|---|---|
+ * | ↑ ↓ | the row above or below: selected, played, focus in the same column (CRA8) | the same |
+ * | ← → | ⛔ the owner's binding, kept: ← plays it backwards, → forwards | the cell before or after (mirrored right to left); ← from the first action is the name |
+ * | Home End | the row's first and last cells | the same |
+ * | Ctrl+Home Ctrl+End | the list's first and last rows | the same |
+ * | Enter | plays it, as a click does | presses the action |
+ *
+ * ⚠ **Space stays the transport's** (§ 7, `removal.test.tsx`'s gate 10): a row never takes it.
  */
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { isPressable } from '../../cursor-kit/cursor.js';
 import type { DeviceRow } from '../../bindings/DeviceRow';
 import '../../i18n';
 import { useBrowser } from '../../state/browser';
-import { usePlugins, useRack } from '../../state/plugins';
+import { resetAddGuardForTest, usePlugins, useRack } from '../../state/plugins';
 import { usePreview } from '../../state/preview';
 import { useMixer } from '../../state/seam';
 
@@ -27,7 +41,7 @@ vi.mock('../../lib/backend', () => ({
   callBackendResult: vi.fn(() => Promise.resolve({})),
 }));
 
-const { callBackend } = await import('../../lib/backend');
+const { callBackend, callBackendResult } = await import('../../lib/backend');
 
 function device(name: string): DeviceRow {
   return {
@@ -43,26 +57,76 @@ function device(name: string): DeviceRow {
   };
 }
 
-const DEVICES: readonly DeviceRow[] = [device('Piano'), device('Organ'), device('Clav')];
+/** ⚠ An effect: no voice to hear and not a factory instrument, so no star and no PACK — a ragged row. */
+const VISE: DeviceRow = {
+  typeId: 'vise',
+  name: 'Vise',
+  whatItIs: 'A compressor',
+  domain: 'audioEffect',
+  canHear: false,
+  needsSample: false,
+  pitchMod: false,
+  family: '',
+  roles: [],
+};
+
+const DEVICES: readonly DeviceRow[] = [device('Piano'), device('Organ'), device('Clav'), VISE];
 
 const settle = async (): Promise<void> => {
   await act(async () => {
-    await Promise.resolve();
-    await Promise.resolve();
+    for (let at = 0; at < 4; at += 1) await Promise.resolve();
   });
 };
 
-const row = (name: string): HTMLElement =>
-  screen.getByTestId(`browser-device-factory.${name.toLowerCase()}`);
+const idOf = (who: string): string => (who === 'Vise' ? 'vise' : `factory.${who.toLowerCase()}`);
+
+/** A row's name cell — what a click selects and plays. */
+const name = (who: string): HTMLElement => screen.getByTestId(`browser-device-${idOf(who)}`);
+
+/** ⛔ A row of the grid, by its device's name. */
+function rowOf(who: string): HTMLElement {
+  const row = name(who).closest<HTMLElement>('[role="row"]');
+  if (row === null) throw new Error(`${who} is not in a row of a grid`);
+  return row;
+}
+
+/** The cell holding `element`. */
+function cellOf(element: HTMLElement): HTMLElement {
+  const cell = element.closest<HTMLElement>('[role="gridcell"]');
+  if (cell === null)
+    throw new Error(`${element.dataset['testid'] ?? element.tagName} is in no cell`);
+  return cell;
+}
+
+const focused = (): string | undefined =>
+  document.activeElement instanceof HTMLElement
+    ? document.activeElement.dataset['testid']
+    : undefined;
+
+/** Press `key` where focus is, as a held key would arrive. */
+function press(key: string, options: { ctrlKey?: boolean } = {}): void {
+  const at = document.activeElement;
+  if (!(at instanceof HTMLElement)) throw new Error('nothing holds focus');
+  fireEvent.keyDown(at, { key, ...options });
+}
+
+const sent = (command: string): unknown[] =>
+  [...vi.mocked(callBackend).mock.calls, ...vi.mocked(callBackendResult).mock.calls]
+    .filter(([called]) => called === command)
+    .map(([, args]) => args);
 
 const heard = vi.fn();
 
 beforeEach(() => {
   // ⚠ The browser re-fetches its place on mount — see `pitchmod.test.tsx` —
   // so the rows are SERVED, not only seeded.
+  vi.mocked(callBackend).mockReset();
+  vi.mocked(callBackendResult).mockReset();
   vi.mocked(callBackend).mockImplementation((command: string) =>
     Promise.resolve(command === 'browser_place' ? [...DEVICES] : undefined),
   );
+  vi.mocked(callBackendResult).mockImplementation(() => Promise.resolve({}));
+  resetAddGuardForTest();
   useBrowser.setState({
     home: { places: [], roots: [], kits: [] },
     history: {
@@ -85,27 +149,91 @@ beforeEach(() => {
       drops: [],
     },
   });
-  useMixer.setState({ selected: null });
+  // ⚠ A track to add onto, so every Add is enabled and takes focus — the disabled case sets none.
+  useMixer.setState({ selected: 'track-1', strips: [] });
   heard.mockClear();
   window.addEventListener('keydown', heard);
 });
 
 afterEach(() => {
   window.removeEventListener('keydown', heard);
+  document.documentElement.removeAttribute('dir');
 });
 
-describe('⛔ CRA8 — the device list walks with ↑/↓', () => {
+describe('⛔ TASK-437I — the device list is a grid', () => {
+  it('⛔ rows of cells: the name, then each action its own cell, the row named for its device', async () => {
+    render(<Browser />);
+    await settle();
+
+    const grid = screen.getByTestId('browser-devices');
+    expect(grid).toHaveAttribute('role', 'grid');
+    expect(grid).toHaveAttribute('aria-colcount', '5');
+    expect(within(grid).getAllByRole('row')).toHaveLength(DEVICES.length);
+    expect(within(grid).queryAllByRole('option')).toHaveLength(0);
+
+    const piano = rowOf('Piano');
+    expect(piano).toHaveAccessibleName('Piano');
+    const cells = within(piano).getAllByRole('gridcell');
+    expect(cells.map((cell) => cell.getAttribute('aria-colindex'))).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+    ]);
+    expect(cells[0]).toBe(name('Piano'));
+    expect(cellOf(screen.getByTestId('plugin-preview-factory.piano'))).toBe(cells[1]);
+    expect(cellOf(screen.getByTestId('browser-star-factory.piano'))).toBe(cells[2]);
+    expect(cellOf(screen.getByTestId('browser-pack-factory.piano'))).toBe(cells[3]);
+    expect(cellOf(screen.getByTestId('plugin-add-factory.piano'))).toBe(cells[4]);
+
+    // ⚠ A ragged row keeps its columns' numbers: an effect's Add is still the fifth.
+    expect(
+      within(rowOf('Vise'))
+        .getAllByRole('gridcell')
+        .map((cell) => cell.getAttribute('aria-colindex')),
+    ).toEqual(['1', '5']);
+  });
+
+  it('⛔ ONE tab stop: the walk’s cell, every other cell out of the tab order', async () => {
+    render(<Browser />);
+    await settle();
+    const grid = screen.getByTestId('browser-devices');
+    const stops = (): HTMLElement[] => [...grid.querySelectorAll<HTMLElement>('[tabindex="0"]')];
+
+    // ⚠ Nothing chosen yet: the first row's name.
+    expect(stops()).toEqual([name('Piano')]);
+    for (const button of grid.querySelectorAll('button')) {
+      expect(button, button.dataset['testid']).toHaveAttribute('tabindex', '-1');
+    }
+
+    // ⛔ The stop follows focus — onto a star, which selects nothing.
+    act(() => screen.getByTestId('browser-star-factory.organ').focus());
+    expect(stops()).toEqual([screen.getByTestId('browser-star-factory.organ')]);
+    expect(name('Piano')).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('⛔ the name cell is still a press target for the fleet cursor', async () => {
+    render(<Browser />);
+    await settle();
+    expect(isPressable(name('Organ'))).toBe(true);
+  });
+});
+
+describe('⛔ CRA8 — ↑/↓ walk the rows', () => {
   it('⛔ ↓ selects and focuses the next row, and the window never hears it', async () => {
     render(<Browser />);
     await settle();
     act(() => {
-      row('Piano').focus();
+      name('Piano').focus();
     });
-    fireEvent.keyDown(row('Piano'), { key: 'ArrowDown' });
+    fireEvent.keyDown(name('Piano'), { key: 'ArrowDown' });
     await settle();
 
-    expect(row('Organ')).toHaveAttribute('aria-selected', 'true');
-    expect(document.activeElement).toBe(row('Organ'));
+    expect(rowOf('Organ')).toHaveAttribute('aria-selected', 'true');
+    expect(rowOf('Piano')).toHaveAttribute('aria-selected', 'false');
+    expect(document.activeElement).toBe(name('Organ'));
+    expect(sent('preview_device')).toEqual([{ typeId: 'factory.organ' }]);
     // ⛔ The window's shortcuts read ↓ as "move the selected clips down".
     expect(heard).not.toHaveBeenCalled();
   });
@@ -113,13 +241,158 @@ describe('⛔ CRA8 — the device list walks with ↑/↓', () => {
   it('⛔ ↑ walks back, and stops at the top rather than wrapping', async () => {
     render(<Browser />);
     await settle();
-    fireEvent.keyDown(row('Organ'), { key: 'ArrowUp' });
+    fireEvent.keyDown(name('Organ'), { key: 'ArrowUp' });
     await settle();
-    expect(row('Piano')).toHaveAttribute('aria-selected', 'true');
+    expect(rowOf('Piano')).toHaveAttribute('aria-selected', 'true');
 
-    fireEvent.keyDown(row('Piano'), { key: 'ArrowUp' });
+    fireEvent.keyDown(name('Piano'), { key: 'ArrowUp' });
     await settle();
-    expect(row('Piano')).toHaveAttribute('aria-selected', 'true');
+    expect(rowOf('Piano')).toHaveAttribute('aria-selected', 'true');
     expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('⛔ ↓ from an action lands on the same action of the next row, selecting it and playing it', async () => {
+    render(<Browser />);
+    await settle();
+    act(() => screen.getByTestId('plugin-add-factory.piano').focus());
+    press('ArrowDown');
+    await settle();
+
+    expect(focused()).toBe('plugin-add-factory.organ');
+    expect(rowOf('Organ')).toHaveAttribute('aria-selected', 'true');
+    expect(sent('preview_device')).toEqual([{ typeId: 'factory.organ' }]);
+
+    // ⚠ A row without that column: the star's column lands on the effect's name.
+    act(() => screen.getByTestId('browser-star-factory.clav').focus());
+    press('ArrowDown');
+    await settle();
+    expect(document.activeElement).toBe(name('Vise'));
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('⛔ Ctrl+End reaches the last row’s last cell, Ctrl+Home the first row’s name', async () => {
+    render(<Browser />);
+    await settle();
+    act(() => name('Organ').focus());
+
+    press('End', { ctrlKey: true });
+    await settle();
+    expect(focused()).toBe('plugin-add-vise');
+    expect(rowOf('Vise')).toHaveAttribute('aria-selected', 'true');
+
+    press('Home', { ctrlKey: true });
+    await settle();
+    expect(document.activeElement).toBe(name('Piano'));
+    expect(rowOf('Piano')).toHaveAttribute('aria-selected', 'true');
+    expect(heard).not.toHaveBeenCalled();
+  });
+});
+
+describe('⛔ TASK-437I — a row’s own cells, by the arrows', () => {
+  it('⛔ End from a name reaches its Add; ← walks back through PACK, the star and Hear to the name', async () => {
+    render(<Browser />);
+    await settle();
+    act(() => name('Piano').focus());
+    vi.mocked(callBackend).mockClear();
+
+    press('End');
+    expect(focused()).toBe('plugin-add-factory.piano');
+    press('ArrowLeft');
+    expect(focused()).toBe('browser-pack-factory.piano');
+    press('ArrowLeft');
+    expect(focused()).toBe('browser-star-factory.piano');
+    press('ArrowLeft');
+    expect(focused()).toBe('plugin-preview-factory.piano');
+    press('ArrowLeft');
+    expect(document.activeElement).toBe(name('Piano'));
+    await settle();
+
+    // ⚠ Moving between cells plays nothing — and leaving Hear by ← is not the name's ←.
+    expect(sent('preview_set_reverse')).toEqual([]);
+    expect(sent('preview_device')).toEqual([]);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('⛔ → steps on through the row and stops at its end; Home returns to the name', async () => {
+    render(<Browser />);
+    await settle();
+    act(() => screen.getByTestId('plugin-preview-factory.organ').focus());
+
+    press('ArrowRight');
+    expect(focused()).toBe('browser-star-factory.organ');
+    press('ArrowRight');
+    expect(focused()).toBe('browser-pack-factory.organ');
+    press('ArrowRight');
+    expect(focused()).toBe('plugin-add-factory.organ');
+    press('ArrowRight');
+    expect(focused()).toBe('plugin-add-factory.organ');
+    press('Home');
+    expect(document.activeElement).toBe(name('Organ'));
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('⛔ ← and → on a name still play it backwards and forwards — the owner’s binding — and stay on it', async () => {
+    render(<Browser />);
+    await settle();
+    act(() => name('Clav').focus());
+    vi.mocked(callBackend).mockClear();
+
+    press('ArrowLeft');
+    await settle();
+    expect(sent('preview_set_reverse')).toEqual([{ reverse: true }]);
+    expect(sent('preview_device')).toEqual([{ typeId: 'factory.clav' }]);
+    press('ArrowRight');
+    await settle();
+    expect(sent('preview_set_reverse')).toEqual([{ reverse: true }, { reverse: false }]);
+    expect(document.activeElement).toBe(name('Clav'));
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('⛔ right to left, ← steps on and → steps back', async () => {
+    document.documentElement.setAttribute('dir', 'rtl');
+    render(<Browser />);
+    await settle();
+    act(() => screen.getByTestId('browser-star-factory.piano').focus());
+
+    press('ArrowLeft');
+    expect(focused()).toBe('browser-pack-factory.piano');
+    press('ArrowRight');
+    expect(focused()).toBe('browser-star-factory.piano');
+  });
+
+  it('⛔ Enter on a name plays it, as a click does', async () => {
+    render(<Browser />);
+    await settle();
+    act(() => name('Organ').focus());
+    vi.mocked(callBackend).mockClear();
+
+    press('Enter');
+    await settle();
+    expect(sent('preview_device')).toEqual([{ typeId: 'factory.organ' }]);
+    expect(rowOf('Organ')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('⛔ a disabled Add is reached as its own cell, which says why — and Enter there does nothing', async () => {
+    // ⚠ No track: every Add is disabled, and a disabled button takes no focus.
+    useMixer.setState({ selected: null });
+    render(<Browser />);
+    await settle();
+    act(() => name('Piano').focus());
+
+    press('End');
+    const add = screen.getByTestId('plugin-add-factory.piano');
+    expect(add).toBeDisabled();
+    expect(document.activeElement).toBe(cellOf(add));
+    // ⛔ The kit's tooltip, on keyboard focus: the Add's own words, with why.
+    expect(cellOf(add)).toHaveAttribute('data-tip', add.getAttribute('data-tip') ?? '');
+    expect(cellOf(add)).toHaveAttribute('data-tip', 'Add — Select a track first.');
+    // ⚠ Still ONE tab stop: the cell, never the disabled button inside it as well.
+    expect([
+      ...screen.getByTestId('browser-devices').querySelectorAll<HTMLElement>('[tabindex="0"]'),
+    ]).toEqual([cellOf(add)]);
+
+    press('Enter');
+    await settle();
+    expect(sent('device_add')).toEqual([]);
   });
 });

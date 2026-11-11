@@ -1,0 +1,35 @@
+format_version = 1
+
+[meta]
+id = "dusty-16th-swing"
+name = "Dusty 16th Swing"
+genre = ["lo-fi"]
+reference_bpm = 85
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "Sixteenths swung to 58 percent, the snare late, the hat velocities in a slow wave."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.9
+
+[lane.snare]
+k = 0.3
+offset_ms = [0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.hat_closed]
+offset_ms = [0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24]
+vel_ratio = [1, 0.99, 0.96, 0.91, 0.85, 0.79, 0.74, 0.71, 0.7, 0.71, 0.74, 0.79, 0.85, 0.91, 0.96, 0.99]
+
+[lane.hat_open]
+offset_ms = [0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24, 0, 28.24]
+vel_ratio = [1, 0.99, 0.96, 0.91, 0.85, 0.79, 0.74, 0.71, 0.7, 0.71, 0.74, 0.79, 0.85, 0.91, 0.96, 0.99]

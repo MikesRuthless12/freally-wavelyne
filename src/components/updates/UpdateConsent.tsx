@@ -74,8 +74,11 @@ export function UpdateConsent() {
           {t('updates.askBody')}
         </p>
 
+        {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): *Yes* is the question's ONE rendered
+            key, and *No* a worded text button — a real answer, just a lesser one. */}
         <div className="wavelyne-crash-actions">
           <HardButton
+            primary
             data-testid="update-consent-yes"
             onClick={() => {
               update({ updateCheckAtLaunch: true, updateCheckAsked: true });
@@ -98,14 +101,16 @@ export function UpdateConsent() {
           {/* ⛔ **"No" is recorded, not merely dismissed.** A dialog that closed
               without writing `updateCheckAsked` would ask again next launch,
               which is how a refusal becomes a war of attrition. */}
-          <HardButton
+          <button
+            type="button"
+            className="wavelyne-textbutton"
             data-testid="update-consent-no"
             onClick={() => {
               update({ updateCheckAtLaunch: false, updateCheckAsked: true });
             }}
           >
             {t('updates.askNo')}
-          </HardButton>
+          </button>
         </div>
       </div>
     </div>

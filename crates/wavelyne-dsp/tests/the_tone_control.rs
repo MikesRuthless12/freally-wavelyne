@@ -46,6 +46,7 @@ use wavelyne_studio as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 const RATE: f32 = 48_000.0;

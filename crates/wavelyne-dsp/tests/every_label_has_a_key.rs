@@ -21,6 +21,7 @@ use serde as _;
 use serde_json as _;
 use synth as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 /// Every control label in the roster, with the key it resolves to.
@@ -126,7 +127,25 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         labels().len(),
         // ⚠ 482 → 522 with TASK-378: `Crucible`'s forty envelope controls.
         // (The Granular Wash's one, `Amount`, was already a label.)
-        522,
+        // ⚠ 522 → 574 with device wave 1 (TASK-442–449): fifty-two new labels —
+        // Kick Carve's four, Bass Unison's four, Groove's twenty-eight (its
+        // twelve lanes' offsets and depths among them), Chord Trigger's six and
+        // Glide's ten. Translated into all 17 catalogues in the same change.
+        // ⚠ +17 with Wavelyne Storm (TASK-467–469): Rain, Storm, Storm Curve, Drop
+        // Size, Bubbles, Key Snap, Wind, Gust, Whistle, Flash Rate, Distance, Rumble,
+        // Return Strokes, Terrain Echo, Temperature, Humidity and Quality (its Root,
+        // Scale, Direction, Crackle, Split, Output, Release, Width, Seed and Level were
+        // already labels). Translated into all 17 catalogues in the same change.
+        // ⚠ +8 with Wavelyne Siren and Wavelyne Dispersion Delay (TASK-461, TASK-462): Siren
+        // Type, Rotor, Spin-Down, Glide Mode, Mod Seq Rate, Pattern Rate, Echo Feedback and Echo
+        // Mix (their LFO 2 and 3 and Envelope 2 controls share Wavelyne Grain Layers' labels, and
+        // the rest were already labels). Translated into all 17 catalogues in the same change.
+        // ⚠ +191 with Wavelyne Grain Layers (TASK-464–466): twenty-seven of its own for the
+        // column, its geology, grains, playing and expression (its Quality is Storm's, counted
+        // above; Voices, Attack, Decay, Sustain, Release, Seed and Level were already labels),
+        // twelve a layer × 8, three an LFO × 4, four an envelope × 2 and three a matrix slot × 16.
+        // Translated into all 17 catalogues in the same change.
+        790,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

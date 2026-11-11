@@ -116,4 +116,12 @@ parts: Array<PatternRackClip>,
  * ⛔ **What the steps draw and write** — only on the OPEN pattern's MIDI
  * rows (see [`view`]'s note on why). `None` elsewhere.
  */
-steps: PatternRackSteps | null, };
+steps: PatternRackSteps | null, 
+/**
+ * ⛔ **Its clip is PARKED in another arrangement** — C14 (488.2): the row
+ * plays it (C11), but it is not on this arrangement's timeline, so *Edit*
+ * cannot open it (`editor::view` finds clips on the timeline only). The page
+ * disables *Edit* and says why. `false` for a part, an empty row, and a clip
+ * on the timeline.
+ */
+parked: boolean, };

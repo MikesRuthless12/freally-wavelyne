@@ -1,0 +1,696 @@
+/* ⛔⛔ **THE LAYOUT PASS'S COMPONENTS — DIRECTION C, HARDWARE MODERN** —
+ * TASK-437B (the owner's pick, 2026-11-04; `design-system/freally-wavelyne/
+ * MASTER.md`). Wavelyne's own, beside the kit (`src/ui-kit` is synced and
+ * never edited here): the well, the cap (icon button), the icon toggle and its
+ * LED pip, the segmented switch, the selector window (dropdown) and its list,
+ * the tab rail, the LED word, the display strip, the panel header and group,
+ * the tooltip.
+ *
+ * ⚠ Disabled means disabled (TASK-430A): no hover look (`:not(:disabled)` on
+ * every `:hover`, `disabled.hover.test.ts`), no press look, opacity 0.45.
+ * ⚠ The toggles' four looks (TASK-340, `toggles.test.ts`): gray at rest, white
+ * under the pointer, green on — the on rule with its own `:hover`.
+ * ⚠ Logical properties throughout, so Arabic mirrors. */
+
+/* ── Engraved labels ─────────────────────────────────────────────────────── */
+.wavelyne-kit-eng {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 var(--kit-lit-edge);
+  white-space: nowrap;
+}
+
+/* ── The well: recessed, with the 1 px lit lower edge ────────────────────── */
+.wavelyne-kit-well {
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: var(--color-well);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+/* ── The cap: a flush key that sinks 1 px when pressed ───────────────────── */
+.wavelyne-kit-cap {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 0 rgb(0 0 0 / 28%);
+  color: var(--color-text-2);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow calc(var(--duration-fast) * 0.65) var(--ease-standard),
+    transform calc(var(--duration-fast) * 0.65) var(--ease-standard);
+}
+
+.wavelyne-kit-cap[data-size='sm'] {
+  inline-size: 28px;
+  block-size: 28px;
+}
+
+.wavelyne-kit-cap:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+  color: var(--color-text);
+}
+
+.wavelyne-kit-cap:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 45%);
+  transform: translateY(1px);
+}
+
+/* ⛔ The on rule outranks the hover rule: its own `:hover` (the fleet's rule). */
+.wavelyne-kit-cap[aria-pressed='true'],
+.wavelyne-kit-cap[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  background: var(--color-cap-latched);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 50%),
+    0 1px 0 var(--kit-lit-edge);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-kit-cap:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.wavelyne-kit-cap:focus-visible,
+.wavelyne-kit-selwin:focus-visible,
+.wavelyne-kit-segment:focus-visible,
+.wavelyne-kit-tab:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-kit-cap > svg {
+  inline-size: 18px;
+  block-size: 18px;
+  pointer-events: none;
+}
+
+.wavelyne-kit-cap[data-size='sm'] > svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+/* ⚠ A cap whose glyph points the way the page reads (*Back*): `data-mirror="rtl"` turns it round
+   right to left. */
+.wavelyne-kit-cap[data-mirror='rtl']:dir(rtl) > svg {
+  transform: scaleX(-1);
+}
+
+/* The LED pip on a latching cap: a hollow ring off, a lit dot on — shape and colour. */
+.wavelyne-kit-pip {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  box-sizing: border-box;
+  inline-size: 5px;
+  block-size: 5px;
+  border: 1px solid var(--color-led-ring);
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.wavelyne-kit-cap[aria-pressed='true'] > .wavelyne-kit-pip {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+  box-shadow: var(--kit-led-glow);
+}
+
+/* ── The segmented switch: caps side by side inside a well ───────────────── */
+.wavelyne-kit-segmented {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  padding: 3px;
+}
+
+.wavelyne-kit-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  padding-inline: 10px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-kit-segment[data-icon='true'] {
+  padding-inline: 0;
+  inline-size: 28px;
+}
+
+.wavelyne-kit-segment > svg {
+  inline-size: 16px;
+  block-size: 16px;
+  pointer-events: none;
+}
+
+.wavelyne-kit-segment:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-kit-segment[aria-checked='true'],
+.wavelyne-kit-segment[aria-checked='true']:hover:not(:disabled) {
+  border-color: var(--color-ctl-line);
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 2px rgb(0 0 0 / 30%);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-kit-segment:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* ── The selector window: a dropdown's trigger, in a well ────────────────── */
+.wavelyne-kit-dropdown,
+.wavelyne-kit-field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.wavelyne-kit-selwin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 30px;
+  padding-inline: 10px 6px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-well);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-kit-selwin:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+}
+
+.wavelyne-kit-selwin[aria-expanded='true'] {
+  border-color: var(--color-primary-ink);
+}
+
+.wavelyne-kit-selwin:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.wavelyne-kit-selwin-value {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-kit-selwin-chevron {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  padding-inline-start: 4px;
+  border-inline-start: 1px solid var(--color-ctl-line);
+  color: var(--color-text-2);
+}
+
+.wavelyne-kit-selwin-chevron > svg {
+  inline-size: 12px;
+  block-size: 12px;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-kit-selwin[aria-expanded='true'] .wavelyne-kit-selwin-chevron > svg {
+  transform: rotate(180deg);
+}
+
+.wavelyne-kit-count {
+  min-inline-size: 22px;
+  padding: 3px 6px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+}
+
+.wavelyne-kit-count[data-zero='true'] {
+  border: 1px solid var(--color-ctl-line);
+  background: transparent;
+  color: var(--color-text-2);
+}
+
+/* ── The number field: a number typed, in the same well (TASK-437T) ────────── */
+.wavelyne-kit-numwin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 30px;
+  padding-inline: 10px 8px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-well);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-kit-numwin:hover:not(:disabled):not([data-disabled='true']) {
+  border-color: var(--color-ctl-line-hover);
+}
+
+.wavelyne-kit-numwin:focus-within {
+  border-color: var(--color-primary-ink);
+}
+
+.wavelyne-kit-numwin[data-disabled='true'] {
+  opacity: 0.45;
+}
+
+.wavelyne-kit-number {
+  flex: 1;
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-kit-number::placeholder {
+  color: var(--color-text-2);
+}
+
+.wavelyne-kit-number-unit {
+  flex: none;
+  color: var(--color-text-2);
+  font-size: 12px;
+}
+
+/* ── The list a dropdown or a menu opens: a floating layer ───────────────── */
+.wavelyne-kit-list {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  max-block-size: min(360px, 60vh);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: var(--color-menu-bg);
+  box-shadow: var(--kit-raise);
+  list-style: none;
+  animation: wavelyne-kit-open var(--duration-fast) var(--ease-standard) both;
+}
+
+.wavelyne-kit-list:focus {
+  outline: none;
+}
+
+@keyframes wavelyne-kit-open {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.wavelyne-kit-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 30px;
+  padding-block: 4px;
+  padding-inline: 8px 10px;
+  border-radius: 3px;
+  color: var(--color-text);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wavelyne-kit-option[data-active='true'] {
+  background: var(--color-menu-hover);
+  box-shadow: inset 0 0 0 1px var(--color-focus);
+}
+
+/* ⛔ An option is disabled by `aria-disabled` (an `li` is never `:disabled`): no hover look (488.2). */
+.wavelyne-kit-option:not([aria-disabled='true']):hover:not(:disabled) {
+  background: var(--color-menu-hover);
+}
+
+.wavelyne-kit-option[aria-disabled='true'] {
+  color: var(--color-text-3);
+  cursor: default;
+}
+
+.wavelyne-kit-option-detail {
+  margin-inline-start: auto;
+  padding-inline-start: 16px;
+  color: var(--color-text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-kit-option-key {
+  margin-inline-start: auto;
+  padding-inline-start: 16px;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.wavelyne-kit-tick {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--color-primary-ink);
+  visibility: hidden;
+}
+
+.wavelyne-kit-option[aria-selected='true'] > .wavelyne-kit-tick {
+  visibility: visible;
+}
+
+/* A multi-select's checkbox well, per row. */
+.wavelyne-kit-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 1.5px solid var(--color-ctl-line);
+  border-radius: 3px;
+  background: var(--color-well);
+  color: var(--color-on-primary);
+}
+
+.wavelyne-kit-box > svg {
+  inline-size: 12px;
+  block-size: 12px;
+  visibility: hidden;
+}
+
+.wavelyne-kit-option[aria-selected='true'] > .wavelyne-kit-box,
+.wavelyne-kit-box[data-mixed='true'] {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+}
+
+.wavelyne-kit-option[aria-selected='true'] > .wavelyne-kit-box > svg {
+  visibility: visible;
+}
+
+.wavelyne-kit-box[data-mixed='true']::before {
+  inline-size: 8px;
+  block-size: 2px;
+  background: var(--color-on-primary);
+  content: '';
+}
+
+/* ⚠ *All* is set apart by a rule under it: a listbox holds options only, so no separator row. */
+.wavelyne-kit-option[data-all='true'] {
+  margin-block-end: 4px;
+  border-block-end: 1px solid var(--color-border);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* ── The tab rail: recessed, the chosen tab a raised cap with a lit LED ──── */
+.wavelyne-kit-tabs {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  padding: 3px;
+}
+
+/* ⛔ Down the side (TASK-437I's Settings): a column, each tab full width, its words wrapping
+   before they would overflow (MASTER § 3, rule 9). */
+.wavelyne-kit-tabs[aria-orientation='vertical'] {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wavelyne-kit-tabs[aria-orientation='vertical'] > .wavelyne-kit-tab {
+  justify-content: flex-start;
+  min-block-size: 30px;
+  text-align: start;
+  white-space: normal;
+}
+
+.wavelyne-kit-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 28px;
+  padding-inline: 12px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wavelyne-kit-tab:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-kit-tab[aria-selected='true'] {
+  border-color: var(--color-ctl-line);
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 2px rgb(0 0 0 / 30%);
+  color: var(--color-text);
+}
+
+/* ── LEDs: always with a word or a shape ─────────────────────────────────── */
+.wavelyne-kit-led {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1.5px solid var(--color-led-ring);
+  border-radius: 50%;
+  background: var(--color-led-off);
+}
+
+.wavelyne-kit-led[data-state='on'],
+.wavelyne-kit-tab[aria-selected='true'] > .wavelyne-kit-led {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+  box-shadow: var(--kit-led-glow);
+}
+
+.wavelyne-kit-led[data-state='warn'] {
+  border-color: var(--color-warning);
+  background: var(--color-warning);
+}
+
+.wavelyne-kit-led[data-state='stop'] {
+  border-color: var(--color-error);
+  background: var(--color-error);
+}
+
+.wavelyne-kit-tab > .wavelyne-kit-led {
+  inline-size: 6px;
+  block-size: 6px;
+  border-width: 1px;
+}
+
+.wavelyne-kit-led-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wavelyne-kit-led-word[data-lit='true'] {
+  color: var(--color-text);
+}
+
+/* ── The display strip: a recessed window, tabular figures ───────────────── */
+/* ⛔ 488.6 (owner, 2026-11-09): never one figure over another. A cell that does not fit goes
+ * to the next row, whole; a cell is never squeezed below its label and figure; and only a
+ * cell alone on its row and still wider than the strip breaks its words (styles/
+ * display.fits.test.ts). Each cell draws its rule one pixel before itself and the strip clips
+ * at its edge, so each row's first cell loses its rule. `clip`, not `hidden`: a scroll
+ * container would let a parent flex row shrink the strip below its cells. */
+.wavelyne-kit-display {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  overflow: clip;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 55%),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-kit-display-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  margin-inline-start: -1px;
+  padding-block: 6px;
+  padding-inline: 14px;
+  border-inline-start: 1px solid rgb(128 140 128 / 28%);
+}
+
+.wavelyne-kit-display-label {
+  color: var(--color-display-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.wavelyne-kit-display-value {
+  color: var(--color-display-ink);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-shadow: var(--kit-display-glow);
+}
+
+/* ── The panel header and its groups ─────────────────────────────────────── */
+.wavelyne-kit-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border-block-end: 1px solid var(--color-ctl-line);
+  background-image: var(--kit-brush), var(--kit-chassis);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-kit-panel-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.wavelyne-kit-panel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.wavelyne-kit-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* A toolbar's vertical rule, with its lit edge. */
+.wavelyne-kit-vrule {
+  flex: none;
+  inline-size: 1px;
+  block-size: 22px;
+  margin-inline: 4px;
+  background: var(--color-ctl-line);
+  box-shadow: 1px 0 0 var(--kit-lit-edge);
+}
+
+/* ── The tooltip: its theme inverted; on hover AND on keyboard focus ─────── */
+.wavelyne-kit-tip {
+  position: fixed;
+  z-index: 100;
+  max-inline-size: 280px;
+  padding-block: 5px;
+  padding-inline: 8px;
+  border-radius: 5px;
+  background: var(--color-tip-bg);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+  color: var(--color-tip-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  pointer-events: none;
+  animation: wavelyne-kit-open var(--duration-fast) var(--ease-standard) both;
+}
+
+.wavelyne-kit-tip-key {
+  margin-inline-start: 6px;
+  font-family: var(--font-mono);
+  opacity: 0.85;
+}

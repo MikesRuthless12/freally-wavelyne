@@ -1,0 +1,151 @@
+/*
+ * ⛔⛔ **PHONE — MIXSIR PAIRED** (TASK-437), in the Room panel. Direction C
+ * (`design-system/freally-wavelyne/MASTER.md`): the section's one main key is
+ * the rendered key (`controls.css`), its icon buttons, LED word and engraved
+ * labels are the layout pass's (`kit.css`) — so nothing here restates a
+ * control. What is here is the section's own: its rules, the QR and the
+ * address.
+ *
+ * ⛔⛔ **THE QR IS DARK ON WHITE IN BOTH THEMES.** A camera reads dark modules
+ * on a light ground; a code that followed the dark theme (light on graphite)
+ * is one many phones will not scan. ⚠ So it is drawn with the one pair of
+ * tokens that is the same in both themes — the prompter's high-contrast white
+ * and black (`tokens.css`), 21:1 — and the white ground carries the four-module
+ * quiet zone, which the drawing includes.
+ *
+ * ⚠ Logical properties throughout, so Arabic mirrors; the address and the code
+ * do not (a URL and a QR read the same way in every language).
+ */
+
+.wavelyne-phone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  align-self: stretch;
+  min-width: 0;
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-4);
+  /* ⚠ A rule, not a box in a box (MASTER § 2, the panel's rule). */
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-phone-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  align-self: stretch;
+}
+
+.wavelyne-phone-title {
+  margin: 0;
+  margin-inline-end: auto;
+  color: var(--color-text);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+/* The intro, the reason under the key, the key's secret and the offline line. */
+.wavelyne-phone-note {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-phone-key {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+/* ⛔ A refusal: what to do next, never a silent key. */
+.wavelyne-phone-problem {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--color-error);
+  font-size: var(--text-small);
+}
+
+.wavelyne-phone-pairing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+  align-self: stretch;
+}
+
+/* ⛔ The code: never scaled to the panel, so every module stays whole pixels. */
+.wavelyne-phone-qr {
+  display: block;
+  flex: none;
+  border-radius: var(--radius-control);
+  direction: ltr;
+}
+
+.wavelyne-phone-qr-light {
+  fill: var(--prompter-ink);
+}
+
+.wavelyne-phone-qr-dark {
+  fill: var(--prompter-ground);
+}
+
+.wavelyne-phone-details {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.wavelyne-phone-address {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: stretch;
+  min-width: 0;
+}
+
+/*
+ * ⛔ The address: selectable, monospaced and unbroken in meaning — a phone
+ * that cannot scan can be typed into from it, and a webview with no clipboard
+ * still lets it be selected by hand. ⚠ Left to right in every language.
+ */
+.wavelyne-phone-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+  direction: ltr;
+  unicode-bidi: isolate;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.wavelyne-phone-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-phone-part {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  color: var(--color-text);
+  font-size: var(--text-small);
+}

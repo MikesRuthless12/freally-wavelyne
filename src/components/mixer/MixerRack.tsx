@@ -48,7 +48,9 @@ const KINDS = ['audio', 'midi', 'group'] as const;
 
 import { LoudnessPanel } from './LoudnessPanel';
 import { MaskingRadar } from './MaskingRadar';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton, IconToggle } from '../kit/IconButton';
+import { Group, VRule } from '../kit/Panel';
+import { Segmented } from '../kit/Segmented';
 
 export function MixerRack() {
   const { t } = useTranslation();
@@ -202,116 +204,118 @@ export function MixerRack() {
         )}
       </div>
 
+      {/* ⛔⛔ **THE TOOLBAR, IN THE LAYOUT PASS'S STYLE** — TASK-437I (owner,
+          2026-11-04: *"not just a bunch of buttons and no comboboxes"*). Two
+          groups split by a rule: the tracks (what kind a new one is, a segmented
+          switch; Add and Remove, icons) and what the rack shows (Knobs, Loudness
+          and Radar, icon toggles with their LED pips). ⛔ The Mixer has no one
+          main action, so it keeps no rendered key. */}
       <div className="wavelyne-mixer-actions">
-        <label className="wavelyne-mixer-kind">
-          <span className="wavelyne-strip-input-label">{t('mixer.trackKind')}</span>
-          <select
+        <Group label={t('mixer.layout.tracks')}>
+          <Segmented
+            label={t('mixer.trackKind')}
             value={kind}
-            aria-label={t('mixer.trackKind')}
-            data-hint={t('hints.trackKind')}
-            data-testid="mixer-track-kind"
-            onChange={(event) => {
-              setKind(event.target.value as (typeof KINDS)[number]);
+            options={KINDS.map((option) => ({ value: option, label: t(`mixer.kind.${option}`) }))}
+            onChange={setKind}
+            hint={t('hints.trackKind')}
+            testId="mixer-track-kind"
+          />
+          <IconButton
+            glyph="add"
+            label={t('mixer.addTrack')}
+            testId="mixer-add-track"
+            data-hint={t('hints.addTrack')}
+            onClick={() => {
+              // ⚠ Named by number, which is what every DAW does and what a
+              // producer immediately renames. An untitled strip is one nobody can
+              // refer to out loud in a session.
+              // ⛔ **Past the highest number in use, not the count** — by count,
+              // deleting Track 2 of three made the next one a second "Track 3".
+              // See `freshTrackName`.
+              void addTrack(
+                kind,
+                freshTrackName(
+                  t,
+                  strips.filter((strip) => strip.trackId !== null).map((strip) => strip.name),
+                ),
+              );
             }}
-          >
-            {KINDS.map((option) => (
-              <option key={option} value={option}>
-                {t(`mixer.kind.${option}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+          {/* ⛔ **A button as well as the key.** Delete is the gesture a producer
+              reaches for, and a destructive action that exists only as a keyboard
+              shortcut is one that half the people who need it never find. */}
+          <IconButton
+            glyph="trash"
+            label={t('mixer.removeTrack')}
+            shortcut="Delete"
+            data-role="remove"
+            disabled={selected === null}
+            testId="mixer-remove-track"
+            data-hint={t('hints.removeTrack')}
+            onClick={() => {
+              if (selected !== null) void removeTrack(selected);
+            }}
+          />
+        </Group>
 
-        <HardButton
-          data-testid="mixer-add-track"
-          data-hint={t('hints.addTrack')}
-          onClick={() => {
-            // ⚠ Named by number, which is what every DAW does and what a
-            // producer immediately renames. An untitled strip is one nobody can
-            // refer to out loud in a session.
-            // ⛔ **Past the highest number in use, not the count** — by count,
-            // deleting Track 2 of three made the next one a second "Track 3".
-            // See `freshTrackName`.
-            void addTrack(
-              kind,
-              freshTrackName(
-                t,
-                strips.filter((strip) => strip.trackId !== null).map((strip) => strip.name),
-              ),
-            );
-          }}
-        >
-          {t('mixer.addTrack')}
-        </HardButton>
+        <VRule />
 
-        {/* ⛔ **A button as well as the key.** Delete is the gesture a producer
-            reaches for, and a destructive action that exists only as a keyboard
-            shortcut is one that half the people who need it never find. */}
-        <HardButton
-          data-role="remove"
-          disabled={selected === null}
-          data-testid="mixer-remove-track"
-          data-hint={t('hints.removeTrack')}
-          onClick={() => {
-            if (selected !== null) void removeTrack(selected);
-          }}
-        >
-          {t('mixer.removeTrack')}
-        </HardButton>
+        <Group label={t('mixer.layout.show')}>
+          {/* ⛔⛔ **THE KNOB GRIDS' KEY** (owner, 2026-10-10: *"do i really need all
+              these knobs here on the mixer panels … that's taking up a lot of room
+              for my actual app"*). One toggle for every strip's Low, Mid, High,
+              Room, Echo, Heat and Pitch Mod: off by default, so the rack is faders
+              and meters, and remembered (`Preferences.mixerKnobs`). Folded, the
+              effects keep sounding and following their automation. */}
+          <IconToggle
+            glyph="knobs"
+            label={t('mixer.knobs')}
+            description={t('mixer.knobsHint')}
+            data-hint={t('mixer.knobsHint')}
+            on={knobsShown}
+            testId="mixer-knobs"
+            onChange={(next) => {
+              updatePreferences({ mixerKnobs: next });
+            }}
+          />
 
-        {/* ⛔⛔ **THE KNOB GRIDS' KEY** (owner, 2026-10-10: *"do i really need all
-            these knobs here on the mixer panels … that's taking up a lot of room
-            for my actual app"*). One key for every strip's Low, Mid, High, Room,
-            Echo, Heat and Pitch Mod: off by default, so the rack is faders and
-            meters, and remembered (`Preferences.mixerKnobs`). Folded, the
-            effects keep sounding and following their automation. */}
-        <HardButton
-          aria-pressed={knobsShown}
-          data-testid="mixer-knobs"
-          title={t('mixer.knobsHint')}
-          aria-label={t('mixer.knobs')}
-          onClick={() => {
-            updatePreferences({ mixerKnobs: !knobsShown });
-          }}
-        >
-          {t('mixer.knobs')}
-        </HardButton>
+          {/* ⛔⛔ **THE LOUDNESS PANEL'S AFFORDANCE** — TASK-124, § F-17's
+              "Master strip → Loudness". ⚠ Disabled with no master slot rather than
+              hidden: a session whose master has no meter slot is a real state and
+              saying nothing about it would read as the feature not existing.
+              ⚠ **What it costs is said** — its description and its status-bar
+              line, where its key's tooltip used to say it. */}
+          <IconToggle
+            glyph="loudness"
+            label={t('mixer.loudness')}
+            description={t('mixer.loudnessCost')}
+            data-hint={t('mixer.loudnessCost')}
+            on={loudnessOn}
+            disabled={masterSlot === null}
+            testId="mixer-loudness"
+            onChange={(next) => {
+              if (masterSlot === null) return;
+              void enableLoudness(next, masterSlot);
+            }}
+          />
 
-        {/* ⛔⛔ **THE RADAR'S AFFORDANCE** — TASK-123, § F-16's "Mixer → Radar".
-            ⚠ **Off by default and the label says what it costs.** § F-16: "it
-            costs CPU and the UI says so" — pressing it builds the analysers and
-            starts the audio thread capturing; pressing it again drops both. ⛔ Not
-            a detachable region: the spec says it lives in the mixer, and adding a
-            `DetachableId` would put it in `contentFor` where it does not belong. */}
-        {/* ⛔⛔ **THE LOUDNESS PANEL'S AFFORDANCE** — TASK-124, § F-17's
-            "Master strip → Loudness". ⚠ Disabled with no master slot rather than
-            hidden: a session whose master has no meter slot is a real state and
-            saying nothing about it would read as the feature not existing. */}
-        <HardButton
-          aria-pressed={loudnessOn}
-          disabled={masterSlot === null}
-          data-testid="mixer-loudness"
-          title={t('mixer.loudnessCost')}
-          aria-label={t('mixer.loudness')}
-          onClick={() => {
-            if (masterSlot === null) return;
-            void enableLoudness(!loudnessOn, masterSlot);
-          }}
-        >
-          {t('mixer.loudness')}
-        </HardButton>
-
-        <HardButton
-          aria-pressed={radarOn}
-          data-testid="mixer-radar"
-          title={t('mixer.radarCost')}
-          aria-label={t('mixer.radar')}
-          onClick={() => {
-            void enableMasking(!radarOn);
-          }}
-        >
-          {t('mixer.radar')}
-        </HardButton>
+          {/* ⛔⛔ **THE RADAR'S AFFORDANCE** — TASK-123, § F-16's "Mixer → Radar".
+              ⚠ **Off by default and it says what it costs.** § F-16: "it costs CPU
+              and the UI says so" — pressing it builds the analysers and starts the
+              audio thread capturing; pressing it again drops both. ⛔ Not a
+              detachable region: the spec says it lives in the mixer. */}
+          <IconToggle
+            glyph="radar"
+            label={t('mixer.radar')}
+            description={t('mixer.radarCost')}
+            data-hint={t('mixer.radarCost')}
+            on={radarOn}
+            testId="mixer-radar"
+            onChange={(next) => {
+              void enableMasking(next);
+            }}
+          />
+        </Group>
       </div>
 
       {/* ⛔ The panel itself, mounted by the rack — which is what makes it
@@ -328,15 +332,13 @@ export function MixerRack() {
               lingered under every later action until something else happened to
               succeed. ⚠ The arrangement's copy of this, twenty lines away, has
               always had the button. */}
-          <button
-            type="button"
-            className="wavelyne-strip-button"
-            aria-label={t('project.dismiss')}
-            data-testid="mixer-problem-dismiss"
+          <IconButton
+            glyph="cancel"
+            size="sm"
+            label={t('project.dismiss')}
+            testId="mixer-problem-dismiss"
             onClick={dismissMixerProblem}
-          >
-            ✕
-          </button>
+          />
         </p>
       )}
     </div>

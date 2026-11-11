@@ -13,6 +13,10 @@
  * selected track, in place of its rack, as one undo step (`chain_factory_load`).
  * ⚠ The names are the factory's words and are not translated, like the
  * instruments' and the devices' own; the shelf's label and its key are.
+ *
+ * ⛔ THE LAYOUT PASS (TASK-437I): a chain's *Load* is the kit's small icon on its
+ * row — named, its name its tooltip, and with no track the tooltip says why —
+ * and the devices in order ride on the kit's tooltip, not a native one.
  */
 
 import { useEffect } from 'react';
@@ -20,7 +24,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { ChainRow } from '../../bindings/ChainRow';
 import { loadChain, refreshChains, useChains } from '../../state/chains';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 
 interface Props {
   /** The selected track, which *Load* puts a chain on. */
@@ -58,22 +62,26 @@ export function ChainsPlace({ track, needle }: Props) {
             <span
               className="wavelyne-browser-row"
               data-testid={`chain-${row.id}`}
-              title={order(row)}
+              data-tip={order(row)}
             >
               <span className="wavelyne-browser-name">{row.name}</span>
               <span className="wavelyne-browser-count">{order(row)}</span>
             </span>
-            <HardButton
-              data-testid={`chain-load-${row.id}`}
-              disabled={track === null}
-              title={track === null ? t('plugins.noTrack') : t('chains.loadHint')}
-              data-hint={t('chains.loadHint')}
-              onClick={() => {
-                if (track !== null) void loadChain(track, row.id);
-              }}
-            >
-              {t('chains.load')}
-            </HardButton>
+            <span className="wavelyne-browser-actions" role="group" aria-label={row.name}>
+              <IconButton
+                glyph="add"
+                size="sm"
+                label={t('chains.load')}
+                description={t('chains.loadHint')}
+                testId={`chain-load-${row.id}`}
+                disabled={track === null}
+                disabledReason={t('plugins.noTrack')}
+                data-hint={t('chains.loadHint')}
+                onClick={() => {
+                  if (track !== null) void loadChain(track, row.id);
+                }}
+              />
+            </span>
           </li>
         ))}
     </ul>

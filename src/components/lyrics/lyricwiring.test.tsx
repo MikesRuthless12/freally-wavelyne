@@ -198,8 +198,10 @@ describe('the lyrics toggle in the arrangement toolbar', () => {
     await settle();
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     // ⚠ And it is labelled. The file's own convention: a bare glyph with only an
-    // aria-label costs a sighted producer the feature.
-    expect(toggle.getAttribute('title')).toBeTruthy();
+    // aria-label costs a sighted producer the feature. ⛔ THE LAYOUT PASS
+    // (TASK-437I): the kit's tooltip (`data-tip`, on hover AND on keyboard
+    // focus) is that label now, where `title` showed on hover alone.
+    expect(toggle.getAttribute('data-tip')).toBeTruthy();
     expect(toggle.getAttribute('aria-label')).toBeTruthy();
   });
 

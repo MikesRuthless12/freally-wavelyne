@@ -21,14 +21,16 @@
  * - ⛔ **Fret wire** (the necks that offer it): its profile and its metal, each neck its own, kept
  *   on this machine — a look, never a sound (Handscore's *"and the panel says so"*: the hint).
  *
- * ⚠ Native selects and the kit's switch, as the header's other controls (TASK-373): no three, and
- * nothing of the stage's loaded to draw them.
+ * ⚠ The kit's dropdown, segmented switches and switch, as the header's other controls (TASK-437I):
+ * no three, and nothing of the stage's loaded to draw them.
  */
 
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 
 import { Toggle } from '../components/controls/Toggle';
+import { Dropdown } from '../components/kit/Dropdown';
+import { Segmented } from '../components/kit/Segmented';
 import type { StageStand } from '../score/lib/bridge-types';
 import { useArrangement } from '../state/seam';
 import { backingOn, setBacking } from './backing';
@@ -97,42 +99,32 @@ export function GuitarControls({ trackId, neck }: { trackId: string; neck: Neck 
   return (
     <>
       {!bass && (
-        <label className="wavelyne-strip-input">
-          <span className="wavelyne-strip-input-label">{t('score:picker.plays')}</span>
-          <select
-            value={neck.plays}
-            data-testid="stage-plays"
-            onChange={(event) => {
-              const part = event.target.value;
-              if (isGuitarPart(part)) void choosePlays(trackId, part);
-            }}
-          >
-            {GUITAR_PARTS.map((part) => (
-              <option key={part} value={part}>
-                {partNames[part]}
-              </option>
-            ))}
-          </select>
-        </label>
+        // ⛔ TASK-437I: the kit's segmented switch — three parts, each worth seeing.
+        <Segmented<GuitarPart>
+          label={t('score:picker.plays')}
+          showLabel
+          value={isGuitarPart(neck.plays) ? neck.plays : GUITAR_PARTS[0]}
+          testId="stage-plays"
+          options={GUITAR_PARTS.map((part) => ({ value: part, label: partNames[part] }))}
+          onChange={(part) => void choosePlays(trackId, part)}
+        />
       )}
       {fiveStrings && (
-        <label className="wavelyne-strip-input" title={t('score:settings.strings.note')}>
-          <span className="wavelyne-strip-input-label">{t('score:settings.strings.title')}</span>
-          <select
-            value={neck.strings}
-            data-testid="stage-strings"
-            onChange={(event) => {
-              const strings = BASS_STRINGS.find((n) => String(n) === event.target.value);
-              if (strings !== undefined) void chooseStrings(trackId, strings);
-            }}
-          >
-            {BASS_STRINGS.map((strings) => (
-              <option key={strings} value={strings}>
-                {count.format(strings)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Segmented<string>
+          label={t('score:settings.strings.title')}
+          showLabel
+          tip={t('score:settings.strings.note')}
+          value={String(neck.strings)}
+          testId="stage-strings"
+          options={BASS_STRINGS.map((strings) => ({
+            value: String(strings),
+            label: count.format(strings),
+          }))}
+          onChange={(raw) => {
+            const strings = BASS_STRINGS.find((n) => String(n) === raw);
+            if (strings !== undefined) void chooseStrings(trackId, strings);
+          }}
+        />
       )}
       <Toggle
         label={t('score:picker.backing')}
@@ -150,44 +142,33 @@ export function GuitarControls({ trackId, neck }: { trackId: string; neck: Neck 
       />
       {wireNeck !== null && wire !== null && (
         <>
-          <label className="wavelyne-strip-input" title={t('score:settings.fretWire.note')}>
-            <span className="wavelyne-strip-input-label">
-              {t('score:settings.fretWire.title')}
-            </span>
-            <select
-              value={wire.profile}
-              data-testid="stage-fret-wire"
-              onChange={(event) => {
-                const profile = WIRE_PROFILES.find((known) => known === event.target.value);
-                if (profile !== undefined) setFretWire(wireNeck, { ...wire, profile });
-              }}
-            >
-              {WIRE_PROFILES.map((profile) => (
-                <option key={profile} value={profile}>
-                  {profileNames[profile]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="wavelyne-strip-input" title={t('score:settings.fretWire.note')}>
-            <span className="wavelyne-strip-input-label">
-              {t('score:settings.fretWire.material')}
-            </span>
-            <select
-              value={wire.material}
-              data-testid="stage-fret-metal"
-              onChange={(event) => {
-                const material = WIRE_METALS.find((known) => known === event.target.value);
-                if (material !== undefined) setFretWire(wireNeck, { ...wire, material });
-              }}
-            >
-              {WIRE_METALS.map((material) => (
-                <option key={material} value={material}>
-                  {metalNames[material]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Dropdown<WireProfile>
+            label={t('score:settings.fretWire.title')}
+            description={t('score:settings.fretWire.note')}
+            value={wire.profile}
+            testId="stage-fret-wire"
+            options={WIRE_PROFILES.map((profile) => ({
+              value: profile,
+              label: profileNames[profile],
+            }))}
+            onChange={(profile) => {
+              setFretWire(wireNeck, { ...wire, profile });
+            }}
+          />
+          <Segmented<WireMetal>
+            label={t('score:settings.fretWire.material')}
+            showLabel
+            tip={t('score:settings.fretWire.note')}
+            value={wire.material}
+            testId="stage-fret-metal"
+            options={WIRE_METALS.map((material) => ({
+              value: material,
+              label: metalNames[material],
+            }))}
+            onChange={(material) => {
+              setFretWire(wireNeck, { ...wire, material });
+            }}
+          />
         </>
       )}
     </>

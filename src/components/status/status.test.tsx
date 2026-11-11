@@ -401,3 +401,68 @@ describe('the dropout count', () => {
     expect(button).toHaveAccessibleDescription('Reset the dropout count');
   });
 });
+
+/**
+ * ⛔⛔ **THE STATUS BAR, LAID OUT** — THE LAYOUT PASS, TASK-437I (the owner's
+ * pick, direction C): the engine's figures in a recessed display window, the
+ * device's state an LED word (never the LED alone), the dropout count's reset
+ * said by the kit's tooltip as well as to a screen reader, and *Resume* a text
+ * button — no rendered key in a 22 px strip.
+ */
+describe('⛔⛔ the status bar, laid out (TASK-437I)', () => {
+  afterEach(() => {
+    act(() => {
+      resetAudioForTest();
+    });
+  });
+
+  const seed = (running: boolean) => {
+    act(() => {
+      useAudioStatus.setState({
+        status: {
+          running,
+          failure: running ? null : 'gone',
+          device: 'Scarlett 2i2',
+          sampleRate: 48_000,
+          position: 0,
+          xruns: 2,
+          stopped: !running,
+          inputChannels: 2,
+          transport: 'stopped',
+        },
+      });
+    });
+  };
+
+  it('draws the engine in a display window, its device lit beside an LED', () => {
+    seed(true);
+    render(<StatusBar />);
+    const engine = screen.getByTestId('status-engine');
+    expect(engine).toHaveAttribute('data-display', 'true');
+    const led = engine.querySelector('.wavelyne-kit-led');
+    expect(led?.getAttribute('data-state')).toBe('on');
+    expect(screen.getByTestId('status-device')).toHaveTextContent('Scarlett 2i2');
+  });
+
+  it('⛔ says the reset in the kit’s tooltip and to a screen reader, never the browser’s title', () => {
+    seed(true);
+    render(<StatusBar />);
+    const xruns = screen.getByTestId('status-xruns');
+    expect(xruns).toHaveAttribute('data-tip', 'Reset the dropout count');
+    expect(xruns).not.toHaveAttribute('title');
+    expect(xruns).toHaveAccessibleDescription('Reset the dropout count');
+  });
+
+  it('⛔ a stopped device is a red LED word and a text button to resume it', () => {
+    seed(false);
+    render(<StatusBar />);
+    const failure = screen.getByTestId('status-failure');
+    expect(failure.querySelector('.wavelyne-kit-led')?.getAttribute('data-state')).toBe('stop');
+    expect(failure).toHaveTextContent('Scarlett 2i2 stopped.');
+    const resume = screen.getByTestId('status-resume');
+    expect(resume).toHaveClass('wavelyne-textbutton');
+    expect(resume).toHaveAccessibleName('Resume');
+    const { container } = render(<StatusBar />);
+    expect(container.querySelector('.wavelyne-hard-button')).toBeNull();
+  });
+});

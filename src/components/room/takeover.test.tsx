@@ -102,8 +102,14 @@ describe('the Takeover panel', () => {
     reply['takeover_grant'] = [grant('track-a', 'ada0000000000000')];
     render(<Takeover members={MEMBERS} />);
 
+    // ⛔ TASK-437I: an icon that opens the room's people as a menu — an action
+    // with options — where a native select sat.
     const pick = await screen.findByTestId('room-takeover-pick-track-a');
-    await userEvent.selectOptions(pick, 'ada0000000000000');
+    expect(pick).toHaveClass('wavelyne-kit-cap');
+    expect(pick).toHaveAttribute('aria-haspopup', 'menu');
+    expect(pick).toHaveAccessibleName('room.handTo');
+    await userEvent.click(pick);
+    await userEvent.click(await screen.findByTestId('room-takeover-pick-track-a-ada0000000000000'));
 
     await waitFor(() => {
       const sent = calls.find((call) => call.name === 'takeover_grant');
@@ -121,7 +127,11 @@ describe('the Takeover panel', () => {
     reply['takeover_revoke'] = [];
     render(<Takeover members={MEMBERS} />);
 
-    await userEvent.click(await screen.findByTestId('room-takeover-revoke-track-a'));
+    // ⛔ TASK-437I: a named icon, not a long key.
+    const back = await screen.findByTestId('room-takeover-revoke-track-a');
+    expect(back).toHaveClass('wavelyne-kit-cap');
+    expect(back).toHaveAccessibleName('room.takeBack');
+    await userEvent.click(back);
     await waitFor(() => {
       expect(calls.find((call) => call.name === 'takeover_revoke')?.args).toEqual({
         track: 'track-a',

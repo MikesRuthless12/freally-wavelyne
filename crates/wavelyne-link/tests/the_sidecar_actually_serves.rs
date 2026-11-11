@@ -105,26 +105,64 @@ impl Drop for Sidecar {
     }
 }
 
-/// Start the sidecar with the payload on its `stdin`, and wait for the port.
-fn start(path: &std::path::Path) -> Option<Sidecar> {
+/// ⛔ **How long the sidecar may take to say it is serving.** Encoding two
+/// half-second parts to WAV and MP3 in a debug build is a second or two; this is
+/// the patience of a loaded machine, not a schedule.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// ⛔ **The first line the sidecar writes on `stdout`, or `None` if it closed
+/// the pipe (or said nothing) within [`PATIENCE`].** ⚠ Read on a thread, so a
+/// sidecar that never speaks fails the test instead of hanging it.
+fn first_line(child: &mut Child) -> Option<String> {
+    let stdout = child.stdout.take()?;
+    let (said, heard) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let mut line = String::new();
+        let read = std::io::BufRead::read_line(&mut std::io::BufReader::new(stdout), &mut line);
+        let _ = said.send(read.ok().filter(|count| *count > 0).map(|_| line));
+    });
+    heard.recv_timeout(PATIENCE).ok().flatten()
+}
+
+/// Spawn the sidecar with its pipes and the payload on its `stdin`. ⚠ `stdin`
+/// stays open: its end is the sidecar's exit signal.
+fn spawn(path: &std::path::Path) -> Option<Child> {
     let mut child = Command::new(path)
         .stdin(Stdio::piped())
-        .stdout(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
         .ok()?;
-    child.stdin.as_mut()?.write_all(&payload()).ok()?;
+    // ⚠ A sidecar that refused early may have closed its end already; whether
+    // the payload went is the caller's question, answered by what it says.
+    let _ = child.stdin.as_mut()?.write_all(&payload());
+    Some(child)
+}
 
-    // ⚠ **Poll for the port rather than sleeping a fixed time.** Encoding two
-    // parts to MP3 takes as long as it takes, and a fixed wait is either slow or
-    // flaky on a loaded machine.
-    for _ in 0..200 {
-        if TcpStream::connect(("127.0.0.1", PORT)).is_ok() {
-            return Some(Sidecar(child));
+/// ⛔ **Start the sidecar and wait until it says it is serving** — `ready` on
+/// its `stdout`, the line the application waits for before it shows a QR.
+fn start(path: &std::path::Path) -> Option<Sidecar> {
+    let mut child = spawn(path)?;
+    match first_line(&mut child) {
+        Some(line) if line.trim() == wavelyne_link::mixsir::READY => Some(Sidecar(child)),
+        other => {
+            eprintln!("⛔ the sidecar said {other:?} where `ready` was expected");
+            let _ = child.kill();
+            let _ = child.wait();
+            None
+        }
+    }
+}
+
+/// How the process ended, waiting at most [`PATIENCE`]. `None`: still running.
+fn ended(child: &mut Child) -> Option<std::process::ExitStatus> {
+    let until = std::time::Instant::now() + PATIENCE;
+    while std::time::Instant::now() < until {
+        if let Ok(Some(status)) = child.try_wait() {
+            return Some(status);
         }
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
-    let _ = child.kill();
     None
 }
 
@@ -176,8 +214,11 @@ fn the_shipped_sidecar_binds_serves_and_refuses() {
         return;
     };
     // ⚠ Held to the end of the test: dropping it stops the sidecar.
-    let Some(_sidecar) = start(&path) else {
-        panic!("⛔ the sidecar did not open port {PORT} — it binds nothing, or it exited");
+    let Some(mut sidecar) = start(&path) else {
+        panic!(
+            "⛔ the sidecar never said it was serving on port {PORT} — it binds nothing, \
+             it exited, or it does not say `ready`"
+        );
     };
 
     let secret: String = SECRET.iter().map(|byte| format!("{byte:02x}")).collect();
@@ -260,4 +301,47 @@ fn the_shipped_sidecar_binds_serves_and_refuses() {
         let (status, _) = get(unknown).expect("no answer");
         assert_eq!(status, 403, "{unknown} was answered");
     }
+
+    // ⛔⛔ **THE LIVE STREAM AT THE DESK — TASK-437.** The mix as Ogg Opus, which
+    // a phone's `<audio>` plays; ⚠ behind the secret like every other session
+    // route, so a stranger on the Wi-Fi hears nothing.
+    let (status, _) = get("/stream").expect("no answer");
+    assert_eq!(status, 403, "the stream was served with no token");
+    let (status, head, ogg) = exchange(&format!("/stream?t={secret}")).expect("no answer");
+    assert_eq!(status, 200, "the stream was refused with the secret");
+    assert!(head.contains("Content-Type: audio/ogg\r\n"), "{head}");
+    assert_eq!(&ogg[0..4], b"OggS", "the stream is not an Ogg file");
+    assert!(
+        ogg.windows(8).any(|window| window == b"OpusHead"),
+        "the stream carries no OpusHead, so no player knows what it is"
+    );
+    // ⚠ Encoded once: the second ask is the same bytes, not a second encode.
+    let (_, again) = get(&format!("/stream?t={secret}")).expect("no answer");
+    assert!(
+        again == ogg,
+        "the stream came back different the second time"
+    );
+
+    // ⛔ **A SECOND SIDECAR ON A TAKEN PORT SAYS SO, BY ITS EXIT CODE** — the
+    // application turns it into *another program is using the port* rather than
+    // a QR that leads nowhere. ⚠ While the first one still holds the port.
+    let mut second = spawn(&path).expect("the second sidecar did not start");
+    let said = first_line(&mut second);
+    let status = ended(&mut second).expect("⛔ a sidecar on a taken port kept running");
+    assert_eq!(
+        status.code(),
+        Some(wavelyne_link::mixsir::exit::PORT_TAKEN),
+        "a sidecar on a taken port ended with {status:?}"
+    );
+    assert_eq!(said, None, "a sidecar on a taken port said it was ready");
+
+    // ⛔⛔ **THE PIPE CLOSING IS THE EXIT SIGNAL — WHILE IT SERVES, TOO.** Its
+    // header promises no sidecar outlives the application holding a port open;
+    // the application closing `stdin` is what an exit, a crash or *Stop* does.
+    drop(sidecar.0.stdin.take());
+    assert!(
+        ended(&mut sidecar.0).is_some(),
+        "⛔⛔ the sidecar kept serving after its stdin closed — a phone could go on \
+         pulling the song off a laptop whose DAW has gone"
+    );
 }

@@ -45,7 +45,11 @@
     "active": true,
     "targets": ["msi", "nsis", "dmg", "appimage", "deb"],
     "createUpdaterArtifacts": false,
-    "externalBin": ["binaries/wavelyne-hostproc", "binaries/wavelyne-room"],
+    "externalBin": [
+      "binaries/wavelyne-hostproc",
+      "binaries/wavelyne-room",
+      "binaries/wavelyne-mixsir"
+    ],
     "resources": ["assets/oneshots/*.wav", "assets/kits/**/*"],
     "icon": [
       "icons/32x32.png",

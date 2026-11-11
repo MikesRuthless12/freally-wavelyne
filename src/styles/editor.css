@@ -1,0 +1,343 @@
+/* ⛔⛔ **THE EDITOR — THE PIANO ROLL, ITS TOOLBAR AND ITS LANES** — moved out of
+ * `arrangement.css` for THE LAYOUT PASS (TASK-437D–437G, 2026-11-04), so the editor and the
+ * arrangement are laid out by different hands without one file between them. ⚠ It still shares
+ * the arrangement's canvas idiom and tokens: one grid, one ruler. */
+
+/* ⛔ **The piano roll** — TASK-055, FR-021.
+
+   ⚠ It lives in this file rather than one of its own because it shares the
+   arrangement's canvas idiom and its tokens: one surface, one ruler, one grid.
+   A second stylesheet would be a second set of answers about what a grid line
+   is worth. */
+.wavelyne-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ⛔⛔ **ONE COMPACT ROW** — TASK-437D/437G (the owner: *"it's piano roll is too small"*):
+ * the toolbar is one row of 28 px icons on the chassis, its groups split by rules, so the
+ * roll gets the height it frees. ⚠ It still wraps in a narrow window rather than clip. */
+.wavelyne-roll-tools {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  min-block-size: 40px;
+  padding: 4px 8px;
+  border-block-end: 1px solid var(--color-ctl-line);
+  background-image: var(--kit-brush), var(--kit-chassis);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-roll-name {
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ⚠ WRAPS: the transforms are the rendered command keys (owner, 2026-10-06),
+ * one width for every key, and a key is never shrunk to fit a row. */
+.wavelyne-roll-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.wavelyne-roll-field {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+/* ⛔ **An editor's on/off settings are the rendered switch** (owner,
+ * 2026-10-06: Freally Flipcopy's on/off toggles all across the app) — its word
+ * beside it at the toolbar's own size, not spread across a Settings row. */
+.wavelyne-roll-tools .wavelyne-toggle-row,
+.wavelyne-auto-head .wavelyne-toggle-row {
+  gap: var(--space-1);
+  padding-block: 0;
+}
+
+.wavelyne-roll-tools .wavelyne-toggle-label,
+.wavelyne-auto-head .wavelyne-toggle-label {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+/* ⚠ The editors' remaining text keys wear direction C's flush cap (TASK-437I), until each
+ * becomes an icon of its own. */
+.wavelyne-roll-button {
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-2);
+  cursor: pointer;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 var(--kit-cap-hi);
+}
+
+.wavelyne-roll-button:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-ctl-line-hover);
+}
+
+/* ⚠ Pressed reads the same as Mute, Solo and the metronome do — and stays
+ * green under the pointer: the on rule's own `:hover` outranks the white one
+ * above (owner, 2026-10-23; TASK-340). */
+.wavelyne-roll-button[aria-pressed='true'],
+.wavelyne-roll-button[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+  background: var(--color-cap-latched);
+  border-color: var(--color-primary-ink);
+}
+
+/* ⚠ The editors' remaining native pickers wear direction C's selector window (TASK-437I). */
+.wavelyne-roll-select {
+  min-height: 28px;
+  font-size: 12px;
+  color: var(--color-text);
+  background: var(--color-well);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+/* ⛔ **The roll takes the height that is left, and the lane does not.** A
+   velocity lane that grew with the window would push the notes off the top of
+   a short editor — and the editor is the region a producer shrinks first. */
+.wavelyne-roll-body {
+  display: flex;
+  /* ⛔⛔ **…AND THE ROLL KEEPS ITS ROOM, AS THE DRUM GRID DOES** — M3's
+   * closeout (2026-10-31). ▶ \`flex: 1; min-height: 0\` let the rigid lanes in
+   * here — automation (197 px), takes (98 px) — take everything at the default
+   * 260 px editor: the notes squeezed to nothing, and the lanes, overflowing
+   * this box, painted over the keyboard under it. ⚠ It never shrinks now: its
+   * own size is an octave of notes (below) and its lanes, and the editor region
+   * scrolls to whatever does not fit — the lanes go under the notes, never over
+   * them. It grows into any room left. */
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+/* ⚠ **A zero basis and an octave's floor** — twelve rows at the roll's
+ * \`ROW_HEIGHT\` (14 px, \`pianoroll/layout.ts\`; \`layout.holds.test.ts\` holds
+ * the two together). The zero basis keeps the canvas's drawn size from ever
+ * becoming its own floor. ⚠ The roll's alone: the waveform editor's canvas
+ * shares the class and has no lanes beside it. */
+/* ⛔ TASK-437D: the boundary the lanes are dragged by — a grip that lights green. */
+.wavelyne-roll-split {
+  display: grid;
+  flex: none;
+  place-items: center;
+  block-size: 10px;
+  border-block: 1px solid var(--color-ctl-line);
+  background: var(--color-surface-2);
+  cursor: row-resize;
+}
+
+.wavelyne-roll-split::before {
+  inline-size: 44px;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--color-ctl-line);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+  content: '';
+}
+
+.wavelyne-roll-split:hover:not(:disabled)::before,
+.wavelyne-roll-split:focus-visible::before {
+  background: var(--color-primary-ink);
+}
+
+.wavelyne-roll-split:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ⛔ TASK-437D: the lanes under the notes, in the height their splitter keeps
+ * (`panelSizes.editorLanes`); they scroll inside it rather than push the roll. */
+.wavelyne-roll-lanes {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.wavelyne-roll-body > .wavelyne-roll-canvas {
+  flex: 1 1 0px;
+  min-height: calc(12 * 18px);
+}
+
+.wavelyne-roll-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: default;
+}
+
+.wavelyne-roll-canvas[data-tool='draw'] {
+  cursor: crosshair;
+}
+
+.wavelyne-roll-canvas[data-tool='erase'] {
+  cursor: not-allowed;
+}
+
+/* ⛔ TASK-437R: FL Studio's paint, mute and slice tools, by function — each its own pointer. */
+.wavelyne-roll-canvas[data-tool='paint'] {
+  cursor: crosshair;
+}
+
+.wavelyne-roll-canvas[data-tool='mute'] {
+  cursor: cell;
+}
+
+.wavelyne-roll-canvas[data-tool='slice'] {
+  cursor: col-resize;
+}
+
+/* ⚠ TASK-437R: the toolbar's colour icon wears the colour new notes are drawn in — the first
+ * the theme's note colour, the rest set on it from `pianoroll/colours.ts`, which the roll paints
+ * from too (one table, both themes). */
+.wavelyne-roll-colour {
+  display: inline-flex;
+  color: var(--color-primary);
+}
+
+/* ⛔⛔ **THE BRACKETS OVER A NOTE'S EDGES** — TASK-437E (the owner, 2026-11-04: *"the left
+   side of a note in the piano roll has a "[" and the right side has a "]" cursor so that
+   way you can lengthen and shorten notes"*). The arrangement's trim brackets (owner,
+   2026-09-16), drawn the same way: white over a dark halo, the hotspot on the bracket's
+   stem, `ew-resize` behind each as the safety net. ⚠ Set from `hitTest`, the press's own. */
+.wavelyne-roll-canvas[data-edge='start'] {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M16 5 H9 V19 H16' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.65'/%3E%3Cpath d='M16 5 H9 V19 H16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      9 12,
+    ew-resize;
+}
+
+.wavelyne-roll-canvas[data-edge='end'] {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M8 5 H15 V19 H8' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.65'/%3E%3Cpath d='M8 5 H15 V19 H8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      15 12,
+    ew-resize;
+}
+
+.wavelyne-roll-velocity {
+  position: relative;
+  flex: 0 0 72px;
+  overflow: hidden;
+  cursor: ns-resize;
+  border-top: 1px solid var(--color-border);
+}
+
+.wavelyne-roll-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ⚠ Same shape as the arrangement's refusal, including the dismiss button —
+   a refusal a producer cannot clear is one that stays on the screen. */
+.wavelyne-editor-problem {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ⛔ **A controller lane** — TASK-055, FR-021. Same fixed height as the
+   velocity lane and for the same reason: lanes that grew with the window would
+   push the notes off the top of a short editor. */
+.wavelyne-roll-cc {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+}
+
+.wavelyne-roll-cc-head {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-1);
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+.wavelyne-roll-cc-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-roll-cc-surface {
+  position: relative;
+  height: 56px;
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+/* ⛔⛔ TASK-437T — the roll's ruler: bars, the time selection, the scrub, the markers. */
+.wavelyne-roll-ruler {
+  position: relative;
+  flex: 0 0 20px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
+  cursor: default;
+}
+
+/* ⛔ TASK-437T — a CC lane's LFO: wave, rate, depth, and the key that writes it. */
+.wavelyne-roll-cc-lfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+/* ⛔ TASK-437T — the note properties dialog: every number of the chosen notes, typed. */
+.wavelyne-note-props {
+  width: min(560px, 100%);
+  height: auto;
+  max-height: min(620px, 100%);
+}
+
+.wavelyne-note-props-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+.wavelyne-note-props-name {
+  align-self: end;
+  padding-block-end: 6px;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.wavelyne-note-props-flags {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-4);
+}

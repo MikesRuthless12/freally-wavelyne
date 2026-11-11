@@ -44,7 +44,7 @@ export function BalanceSlider() {
   return (
     <label
       className="wavelyne-sheets-balance"
-      title={t('tray.balanceTitle')}
+      data-tip={t('tray.balanceTitle')}
       data-testid="sheets-balance"
     >
       <span>{t('score:import.mixAudio')}</span>

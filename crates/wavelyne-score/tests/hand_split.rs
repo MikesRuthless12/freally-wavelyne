@@ -210,6 +210,42 @@ fn the_bass_is_the_left_hands_and_the_melody_the_rights() {
     }
 }
 
+/// ⛔ TASK-437J: **the chords lean to the left hand, the counter to the right**
+/// (the owner: the parts played together on one piano). ⚠ A lean, below a wrong
+/// hand: a chord the left hand can hold goes there rather than to an idle right,
+/// and a counter note between the hands goes right rather than stay where the
+/// split was.
+#[test]
+fn the_chords_lean_left_and_the_counter_right() {
+    // A triad alone: either hand holds it, and today the tie went right.
+    let triad = [
+        at(0, PartKind::Chords, 0, 960, 48),
+        at(1, PartKind::Chords, 0, 960, 52),
+        at(2, PartKind::Chords, 0, 960, 55),
+    ];
+    let planned = split(&triad);
+    assert_eq!(
+        planned.hands,
+        vec![Hand::Left; 3],
+        "⛔ a chord either hand can hold went to the right"
+    );
+
+    // A bass at G4 under a melody at C5 holds the split above G4; a counter note
+    // at E4 then sounds alone — staying where the split is puts it in the left.
+    let counter = [
+        at(0, PartKind::Bass, 0, 480, 67),
+        at(1, PartKind::Melody, 0, 480, 72),
+        at(2, PartKind::Counter, 960, 480, 64),
+    ];
+    let planned = split(&counter);
+    assert_eq!(
+        planned.hands[2],
+        Hand::Right,
+        "⛔ the counter stayed in the left hand: {:?}",
+        planned.hands
+    );
+}
+
 /// Every note is played exactly once — the plan's events and its unreachable
 /// notes together cover every id once — in Raw voicing too, where a chord no
 /// hand can hold leaves notes unreachable.
@@ -247,4 +283,97 @@ fn muted_parts_are_not_played_and_a_solo_plays_alone() {
     let p = plan(&a, InstrumentId::default());
     assert_eq!(p.events.len(), 1);
     assert_eq!(p.events[0].part, PartKind::Bass);
+}
+
+/// A note for the lean and crossing tests.
+fn at(id: u32, part: PartKind, start: u32, len: u32, pitch: u8) -> PlanNote {
+    PlanNote {
+        id,
+        part,
+        start,
+        len,
+        pitch,
+        vel: 90,
+    }
+}
+
+/// Whether the hands cross anywhere: a key the left hand holds above one the right holds.
+fn crosses(notes: &[PlanNote], hands: &[Hand]) -> bool {
+    notes.iter().map(|n| n.start).any(|t| {
+        let sounding = move |want: Hand| {
+            notes
+                .iter()
+                .zip(hands)
+                .filter(move |(n, &h)| h == want && n.start <= t && n.end() > t)
+                .map(|(n, _)| n.pitch)
+        };
+        matches!(
+            (sounding(Hand::Left).max(), sounding(Hand::Right).min()),
+            (Some(l), Some(r)) if l > r
+        )
+    })
+}
+
+/// The right hand busy over the bass's onset: five melody keys at tick 0, let go by tick 240,
+/// so the bass struck with them is the left hand's — no hand idle to take it instead.
+fn right_hand_busy_at_the_start(first_id: u32) -> Vec<PlanNote> {
+    [72u8, 74, 76, 77, 79]
+        .iter()
+        .zip(first_id..)
+        .map(|(&pitch, id)| at(id, PartKind::Melody, 0, 240, pitch))
+        .collect()
+}
+
+/// ⛔⛔ **THE HANDS NEVER CROSS IF THEY CAN HELP IT** — TASK-437K (the owner, 2026-11-04, on
+/// the installed 0.12.0: *"it should never cross the hands if at all possible like it did in
+/// image 3"*). ▶ A crossing cost 20 — forty semitones of moving the split, or three melody notes
+/// in the left hand — so the planner crossed rather than pay either. Here the left hand holds a
+/// bass C4 (the right hand busy as it is struck) while four melody notes are struck below it, the
+/// screenshot's shape: a part's notes dipping under another's held key. The right hand taking
+/// them crosses the hands (20, and 4.5 of moving the split); the left hand taking them costs four
+/// wrong-hand notes (32) and crosses nothing — so the old costs crossed, and the new do not.
+#[test]
+fn a_passage_that_crossed_for_the_cost_of_four_wrong_hand_notes_no_longer_crosses() {
+    let mut notes = vec![at(0, PartKind::Bass, 0, 1920, 60)];
+    notes.extend(right_hand_busy_at_the_start(1));
+    notes.extend(
+        [52u8, 53, 55, 57]
+            .iter()
+            .zip(6..)
+            .map(|(&pitch, id)| at(id, PartKind::Melody, 480, 480, pitch)),
+    );
+    notes.sort_by_key(|n| (n.start, n.pitch));
+    let planned = split(&notes);
+    assert!(
+        !crosses(&notes, &planned.hands),
+        "⛔ the hands crossed where an uncrossed split plays it: {:?}",
+        planned.hands
+    );
+}
+
+/// ⛔ TASK-437K: and a passage that cannot be played uncrossed still crosses — a crossing costs
+/// more than every choice but an unplayable one. The left hand holds five bass keys (the right
+/// hand busy as they are struck, so it could take none); a note struck below them is more than
+/// the left can hold, so the right hand takes it, under the left's keys. ⚠ A guard, not a red
+/// test: the old costs crossed here too. It holds the new cost under `OUT`.
+#[test]
+fn a_passage_that_must_cross_still_crosses() {
+    let mut notes: Vec<PlanNote> = [55u8, 57, 59, 61, 63]
+        .iter()
+        .zip(0..)
+        .map(|(&pitch, id)| at(id, PartKind::Bass, 0, 1920, pitch))
+        .collect();
+    notes.extend(right_hand_busy_at_the_start(5));
+    notes.push(at(10, PartKind::Melody, 480, 480, 54));
+    notes.sort_by_key(|n| (n.start, n.pitch));
+    let planned = split(&notes);
+    assert!(
+        crosses(&notes, &planned.hands),
+        "a sixth key was forced into a full hand rather than crossed: {:?}",
+        planned.hands
+    );
+    assert!(
+        planned.cost < wavelyne_score::hands::split::OUT,
+        "it paid for a breach"
+    );
 }

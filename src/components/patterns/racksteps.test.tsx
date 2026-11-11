@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PatternRackRow } from '../../bindings/PatternRackRow';
@@ -139,6 +139,7 @@ function aRow(over: Partial<PatternRackRow>): PatternRackRow {
     lengthTicks: BAR,
     part: 'part-keys',
     parts: [{ id: 'part-keys', name: 'Verse' }],
+    parked: false,
     steps: {
       notes: [],
       truncated: false,
@@ -407,8 +408,15 @@ describe('⛔⛔ TASK-387B — the rack the way FL Studio’s works', () => {
 
   it('⛔ the pattern’s length and step grid are one edit each', async () => {
     await open([aRow({})]);
-    fireEvent.change(screen.getByTestId('pattern-bars'), { target: { value: '4' } });
-    fireEvent.change(screen.getByTestId('pattern-grid'), { target: { value: '8' } });
+    // ⛔ THE LAYOUT PASS (TASK-437I): the bars and the grid are dropdowns now.
+    fireEvent.click(screen.getByTestId('pattern-bars'));
+    fireEvent.click(
+      within(screen.getByTestId('pattern-bars-list')).getByRole('option', { name: '4' }),
+    );
+    fireEvent.click(screen.getByTestId('pattern-grid'));
+    fireEvent.click(
+      within(screen.getByTestId('pattern-grid-list')).getByRole('option', { name: '1/8' }),
+    );
     await waitFor(() => {
       expect(rackEdits()).toHaveLength(2);
     });
@@ -417,14 +425,20 @@ describe('⛔⛔ TASK-387B — the rack the way FL Studio’s works', () => {
       { kind: 'setShape', pattern: 'pattern-1', bars: 1, grid: 8 },
     ]);
     // ⚠ Sixteen bars of 1/32 is 512 steps a row: not offered.
-    const thirtySeconds = [...screen.getByTestId('pattern-grid').querySelectorAll('option')].find(
-      (option) => option.value === '32',
+    // ⚠ The dropdowns' options are read from their open lists (TASK-437I).
+    fireEvent.click(screen.getByTestId('pattern-grid'));
+    const thirtySeconds = within(screen.getByTestId('pattern-grid-list')).getByRole('option', {
+      name: '1/32',
+    });
+    expect(thirtySeconds).not.toHaveAttribute('aria-disabled');
+    fireEvent.keyDown(screen.getByTestId('pattern-grid-list'), { key: 'Escape' });
+    fireEvent.click(screen.getByTestId('pattern-bars'));
+    const sixteenBars = within(screen.getByTestId('pattern-bars-list')).getByRole('option', {
+      name: '16',
+    });
+    expect(sixteenBars, 'sixteen bars of sixteenths is 256 — allowed').not.toHaveAttribute(
+      'aria-disabled',
     );
-    expect(thirtySeconds?.disabled).toBe(false);
-    const sixteenBars = [...screen.getByTestId('pattern-bars').querySelectorAll('option')].find(
-      (option) => option.value === '16',
-    );
-    expect(sixteenBars?.disabled, 'sixteen bars of sixteenths is 256 — allowed').toBe(false);
   });
 
   it('⛔ New pattern takes the OPEN pattern’s rows', async () => {

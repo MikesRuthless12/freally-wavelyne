@@ -26,6 +26,8 @@ import { rememberOpenWindows } from './state/reopen';
 import { checkAtLaunch } from './state/updates';
 import { applyTheme } from './state/theme';
 import { applyMotion, reducedMotion } from './state/motion';
+import { guardDisabled } from './state/disabled';
+import { TooltipLayer } from './components/kit/Tooltip';
 // ⛔ Imported for its registration: another window's language reaches this one.
 import './state/language';
 import { setCountIn } from './state/transport';
@@ -55,6 +57,11 @@ const root = createRoot(container);
 // window's scale (`--ui-scale`) never touches it. A detached panel is this
 // same entry, so it gets the same cursor.
 mountCursor({ reducedMotion });
+
+// ⛔⛔ **DISABLED MEANS DISABLED** — TASK-430A (owner, 2026-11-04): a press on
+// a disabled control reaches no handler, in the capture phase before React's
+// own. Before the first render, so no frame of the app answers one.
+guardDisabled(window);
 
 // ⚠ The read is awaited, the render is not deferred behind anything else. If
 // the preferences cannot be read at all — no backend, a locked file, a browser
@@ -146,6 +153,9 @@ void loadPreferences().then(async () => {
           close button with it. */}
       <ErrorBoundary>
         {region === undefined ? <App /> : <PanelWindow region={region} />}
+        {/* ⛔ TASK-437B: one tooltip layer per window — every icon-only control
+            names itself on hover and on keyboard focus (`kit/Tooltip.tsx`). */}
+        <TooltipLayer />
       </ErrorBoundary>
     </StrictMode>,
   );

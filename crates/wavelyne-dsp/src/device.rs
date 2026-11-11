@@ -599,6 +599,22 @@ impl DeviceSpec {
     pub fn defaults(&self) -> Vec<f64> {
         self.params.iter().map(|param| param.default).collect()
     }
+
+    /// ⛔ **`held` as the device reads it** — each control clamped to its range, and a short
+    /// list (a device saved before it grew a control) completed with the defaults.
+    ///
+    /// ⚠ Allocates: this is a load-time call, not a `process` one.
+    #[must_use]
+    pub fn completed(&self, held: &[f64]) -> Vec<f64> {
+        self.params
+            .iter()
+            .enumerate()
+            .map(|(at, param)| {
+                held.get(at)
+                    .map_or(param.default, |value| param.clamp(*value))
+            })
+            .collect()
+    }
 }
 
 /// ⛔ **What the device knows about the session it is inside.**
@@ -904,6 +920,25 @@ pub struct TimedNote {
 /// not a bar's.
 pub const MAX_BLOCK_NOTES: usize = 256;
 
+/// ⛔⛔ **WHAT THE GRAPH READ AHEAD FOR A NOTE CHAIN'S FIRST DEVICE** — TASK-446, Wavelyne
+/// Groove's clip notes moved early with no latency.
+///
+/// ▶ A plugin is told where the playhead is and never what is ahead of it, so a groove plugin
+/// delays everything by a lookahead to move a note early. Wavelyne's arrangement is already
+/// read ahead by the worker: a device that asks ([`StockDevice::reads_ahead_frames`]) and is
+/// first in its track's note chain is handed the arrangement's notes up to that far past the
+/// block, **at their own frames** (past [`NoteStream::frames`]), and it holds each until it is
+/// due. ⚠ Only the first device: anything after it sees what the one before emitted.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ReadAhead {
+    /// ⛔ How many of the input notes, from the first, are the arrangement's — the rest arrived
+    /// now (a keyboard, a routed part) and are not read ahead. ⚠ Zero for a stream the graph
+    /// said nothing about: a test, or a device later in the chain.
+    pub scheduled: usize,
+    /// How far past this block the arrangement's notes were read, in frames; 0 when not.
+    pub frames: u32,
+}
+
 /// ⛔ **A note device's whole world: what came in, and what it wants heard.**
 ///
 /// ▶ **Why this exists at all.** Before it, `StockDevice::process` could only
@@ -934,6 +969,8 @@ pub struct NoteStream<'a> {
     pub frames: usize,
     /// Where the transport is and what the session is doing.
     pub context: Context<'a>,
+    /// ⛔ What the graph read ahead for this device — see [`ReadAhead`]. Nothing by default.
+    pub ahead: ReadAhead,
 }
 
 impl<'a> NoteStream<'a> {
@@ -951,6 +988,7 @@ impl<'a> NoteStream<'a> {
             overflowed: false,
             frames,
             context,
+            ahead: ReadAhead::default(),
         }
     }
 
@@ -1052,6 +1090,13 @@ pub enum NoteMessage {
     Off {
         /// MIDI note number.
         note: u8,
+        /// ⛔ **How fast it was let go, `0.0 ..= 1.0`** — TASK-437T's release velocity, the
+        /// last hop into the devices. ⚠ [`Self::DEFAULT_RELEASE`] (MIDI's 64) when nobody said:
+        /// every seam into this type turns MIDI's 0 — what a keyboard that senses no release
+        /// sends, and what the arrangement sends for a note left at 64 — into it, so an
+        /// instrument has one neutral, and at it rings exactly as it always did
+        /// ([`release_stretch`]).
+        velocity: f32,
     },
     /// ⛔ **Everything stops.** The playhead moved, so a note that was sounding
     /// has no *off* coming — the stuck note every DAW has shipped at least once.
@@ -1170,6 +1215,19 @@ pub enum Expression {
         /// How hard, `0.0 ..= 1.0`.
         amount: f32,
     },
+    /// ⛔⛔ **A CONTROLLER, AS MIDI'S OWN SEVEN BITS** — TASK-449, Wavelyne Glide's
+    /// bend-range handshake (RPN 0,0: controllers 101, 100, 6 and 38).
+    ///
+    /// ▶ A hosted plugin bends by its own range, so a device that bends by a set range tells
+    /// it the range the way MIDI does. ⚠ Raw seven-bit values, because an RPN's data is a
+    /// number of semitones, not a position. Wavelyne's own instruments take a bend in
+    /// semitones and need no range: to them this is nothing.
+    Controller {
+        /// Which controller, `0 ..= 127`.
+        controller: u8,
+        /// Its value, `0 ..= 127`.
+        value: u8,
+    },
 }
 
 impl NoteMessage {
@@ -1183,7 +1241,7 @@ impl NoteMessage {
     pub const fn note(self) -> Option<u8> {
         match self {
             Self::On { note, .. }
-            | Self::Off { note }
+            | Self::Off { note, .. }
             | Self::Pressure { note, .. }
             | Self::Timbre { note, .. }
             | Self::Bend { note, .. } => Some(note),
@@ -1234,6 +1292,70 @@ impl NoteMessage {
             place: Place::from_note(pan, fine),
         }
     }
+
+    /// ⛔ **The release velocity nobody said** — MIDI's own 64 of 127, the value its spec asks
+    /// of a keyboard that senses no release (TASK-437T). ⚠ The one neutral: at it every
+    /// instrument lets go exactly as it did before a note-off carried a velocity.
+    pub const DEFAULT_RELEASE: f32 = 64.0 / 127.0;
+
+    /// ⛔ **A key let go at no particular speed** — what every note-off a keyboard or a step
+    /// plays is, unless it says otherwise ([`Self::off_with`]).
+    #[must_use]
+    pub const fn off(note: u8) -> Self {
+        Self::Off {
+            note,
+            velocity: Self::DEFAULT_RELEASE,
+        }
+    }
+
+    /// ⛔ **A key let go as fast as `velocity` says**, `0.0 ..= 1.0` (TASK-437T).
+    #[must_use]
+    pub const fn off_with(note: u8, velocity: f32) -> Self {
+        Self::Off { note, velocity }
+    }
+}
+
+/// ⛔⛔ **HOW MUCH LONGER A RELEASE RINGS FOR A KEY LET GO AT `velocity`** — TASK-437T, what the
+/// factory instruments with a release stage do with a note-off's velocity.
+///
+/// ▶ A key let go slowly rings on; one snapped up stops short — as a sampler's release
+/// velocity does everywhere: twice the set release at the slowest lift, half at the fastest,
+/// even in octaves between. ⛔ **Exactly 1.0 at [`NoteMessage::DEFAULT_RELEASE`]**, and for
+/// anything not a number, so a note nobody gave a release renders bit for bit as it did
+/// before (`a_default_release_renders_bit_for_bit_as_before`).
+#[must_use]
+pub fn release_stretch(velocity: f32) -> f32 {
+    if !velocity.is_finite() || velocity == NoteMessage::DEFAULT_RELEASE {
+        return 1.0;
+    }
+    (2.0 * (NoteMessage::DEFAULT_RELEASE - velocity.clamp(0.0, 1.0))).exp2()
+}
+
+/// ⛔⛔ **WHICH OF A NOTE'S OWN EXPRESSIONS AN INSTRUMENT TAKES PER NOTE** — TASK-437T, the
+/// piano roll's per-note Mod X and Mod Y.
+///
+/// ▶ The roll's **Mod X** reaches an instrument that takes it as the note's own
+/// [`NoteMessage::Timbre`], and **Mod Y** as its own [`NoteMessage::Pressure`], each just
+/// after its strike, so a chord's notes each keep theirs. ⛔ **Never both ways on one
+/// instrument**: an axis an instrument does not take goes out as it always did, channel-wide —
+/// the mod wheel and channel pressure at each strike — which is what every other stock
+/// instrument and every hosted plugin reads. Asked by the arrangement's scheduler from the
+/// roster ([`crate::registry::note_axes`]), pinned to each device's own
+/// [`StockDevice::note_axes`] by `note_axes_agree_with_every_device`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct NoteAxes {
+    /// Mod X, as the note's own timbre.
+    pub timbre: bool,
+    /// Mod Y, as the note's own pressure.
+    pub pressure: bool,
+}
+
+impl NoteAxes {
+    /// ⛔ Neither: both lanes go out channel-wide.
+    pub const NONE: Self = Self {
+        timbre: false,
+        pressure: false,
+    };
 }
 
 /// ⛔⛔ **A NOTE'S OWN PAN AND FINE PITCH, STRUCK WITH IT** — TASK-398C, the
@@ -1431,6 +1553,13 @@ pub trait StockDevice: Send {
         self.process(block);
     }
 
+    /// ⛔ **Which of a note's own expressions this instrument takes per note** — TASK-437T.
+    /// See [`NoteAxes`]. ⚠ The default takes neither — the truth about every device that does
+    /// not move one voice by a per-note [`NoteMessage::Timbre`] or [`NoteMessage::Pressure`].
+    fn note_axes(&self) -> NoteAxes {
+        NoteAxes::NONE
+    }
+
     /// ⛔ **The gain reduction being applied right now**, in decibels, or
     /// `None` for a device that does not reduce gain.
     ///
@@ -1460,6 +1589,16 @@ pub trait StockDevice: Send {
     /// bounded by the buffer it is handed — see [`NoteStream::emit`].
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
         stream.pass_through();
+    }
+
+    /// ⛔⛔ **HOW FAR AHEAD OF THE BLOCK THIS NOTE DEVICE WANTS THE ARRANGEMENT'S NOTES**, in
+    /// frames — TASK-446. See [`ReadAhead`].
+    ///
+    /// ⚠ **Zero unless the device says so**, and the graph reads ahead only for the first
+    /// device of a note chain. A device that answers more than zero must hold every note it is
+    /// handed past [`NoteStream::frames`] until it is due — the graph will not hand it again.
+    fn reads_ahead_frames(&self) -> u32 {
+        0
     }
 
     /// ⛔ **How many notes this device has moved or dropped**, or `None` for a

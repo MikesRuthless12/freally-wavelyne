@@ -1,10 +1,11 @@
 /**
  * ⛔⛔ **THE TRACK THE STAGE FOLLOWS** — Phase M3, TASK-372 (PRD FR-092, § 8.10).
  *
- * Handscore's stage held one song. Wavelyne's follows **one MIDI track** of the project: the one
- * the producer picks in the stage's header ([`pickTrack`]), or — the default — the track selected
- * in the arrangement and the mixer ([`followedTrack`]). The bridge's `stage_get` answers that
- * track as the song the stage plays (`crates/wavelyne-app/src/score/stage.rs`): its notes, the
+ * Handscore's stage held one song. Wavelyne's follows **the MIDI tracks the header's *Follow*
+ * ticks** ([`chooseParts`], TASK-437J: *All* by default), led by the track selected in the
+ * arrangement and the mixer while it is ticked, else the first ticked ([`followedTrack`]): what
+ * stands is the lead's, and on a piano the other ticked tracks play with it. The bridge's
+ * `stage_get` answers them as the song the stage plays (`crates/wavelyne-app/src/score/stage.rs`): its notes, the
  * hands' plan made for them, and what stands. This module asks it, keeps the answer as the
  * [`StageInput`] `StageView` plays, and asks again whenever the project changes.
  *
@@ -15,9 +16,9 @@
  * - ⛔ **The feeds start with the stage, and stop with it** ([`watchStage`]), counted, so a
  *   stage that is not on screen asks nothing (`score/mount.ts` waited for exactly this): the
  *   transport into [`scoreClock`], which the stage reads every frame, and the follow above.
- * - ⚠ **The pick is session state**, as the editor's face and the arrangement's zoom are: which
- *   track the producer is watching is not part of the song, and a track's id means nothing in
- *   another project — a pick naming a track that is not there follows the selection again.
+ * - ⚠ **What is ticked is session state**, as the editor's face and the arrangement's zoom are:
+ *   which tracks the producer is watching is not part of the song, and a track's id means nothing
+ *   in another project — a tick naming a track that is not there is dropped.
  * - ⛔ **So is what the header chose for each track** (TASK-373 to TASK-376): the instrument the
  *   stage shows for it — for a drum track, the pad controller or the kit — ([`chooseInstrument`]),
  *   what a guitar plays it as ([`choosePlays`]) and a bass guitar's strings ([`chooseStrings`]) —
@@ -76,18 +77,34 @@ export function useMidiTracks(): readonly FollowableTrack[] {
 }
 
 /**
- * ⛔ **The track the stage follows**: the producer's pick while it is one of the MIDI tracks, else
- * the selected track while it is one, else none — and then the stage asks for one (§ 8.10's
- * *Empty*).
+ * ⛔⛔ **WHAT *FOLLOW* TICKS — TASK-437J** (the owner: *"select all 4 at the same time,
+ * melody/chords/bassline/counter to play altogether for the piano or any instrument"*; his answer:
+ * *tick any parts, All by default*): every MIDI track (`'all'`, the default — so a track added
+ * joins), or the ones ticked.
  */
-export function followedTrack(
-  picked: string | null,
-  selected: string | null,
-  tracks: readonly FollowableTrack[],
-): string | null {
-  const midi = (id: string | null) => id !== null && tracks.some((track) => track.trackId === id);
-  if (midi(picked)) return picked;
-  return midi(selected) ? selected : null;
+export type FollowParts = 'all' | readonly string[];
+
+/**
+ * ⛔ The ticked tracks that are still MIDI tracks, in the arrangement's order. ⚠ Every one ticked
+ * gone (deleted, or another project's) is *All* again, as a pick gone followed the selection
+ * again; nothing ticked is nothing (the producer unticked them all).
+ */
+export function tickedTracks(parts: FollowParts, tracks: readonly FollowableTrack[]): string[] {
+  const ids = tracks.map((track) => track.trackId);
+  if (parts === 'all') return ids;
+  const ticked = ids.filter((id) => parts.includes(id));
+  return ticked.length === 0 && parts.length > 0 ? ids : ticked;
+}
+
+/**
+ * ⛔ **The track the stage follows — the lead** of the `ticked` ([`tickedTracks`]): the selected
+ * track while it is ticked, else the first track ticked, else none — and then the stage asks for
+ * one (§ 8.10's *Empty*). ⚠ What stands is the lead's ([`chooseInstrument`] is for it), and on a
+ * piano the other ticked tracks play with it (`stage.rs`' `band_of`).
+ */
+export function followedTrack(ticked: readonly string[], selected: string | null): string | null {
+  if (selected !== null && ticked.includes(selected)) return selected;
+  return ticked[0] ?? null;
 }
 
 /**
@@ -134,8 +151,8 @@ export const isDrumStand = (id: string): id is DrumStandId =>
 export type StageChoice = StageModelId | DrumStandId;
 
 interface StageFollow {
-  /** ⚠ The producer's pick, or `null`: follow the selected track. Session state (module note). */
-  readonly picked: string | null;
+  /** ⛔ What *Follow* ticks (TASK-437J), *All* by default. Session state (module note). */
+  readonly parts: FollowParts;
   /**
    * ⛔ The instrument the header chose for each track (TASK-373 to TASK-376), by its asset id — or
    * the pads or the kit, for a drum track: absent, its instrument's own. ⚠ Session state, as the
@@ -148,6 +165,8 @@ interface StageFollow {
   readonly strings: Readonly<Record<string, BassStrings>>;
   /** The track asked about. */
   readonly trackId: string | null;
+  /** ⛔ The tracks ticked with it (TASK-437J), asked as `stage_get`'s `tracks` when more than it. */
+  readonly ticked: readonly string[];
   /** What the stage plays for it, or `null` — not answered yet, or nothing to follow. */
   readonly input: StageInput | null;
   /**
@@ -166,10 +185,11 @@ interface StageFollow {
 }
 
 /** What the header chose, per track: kept while the stage follows another. */
-type Chosen = Pick<StageFollow, 'picked' | 'instruments' | 'plays' | 'strings'>;
+type Chosen = Pick<StageFollow, 'parts' | 'instruments' | 'plays' | 'strings'>;
 
 const NOTHING: Omit<StageFollow, keyof Chosen> = {
   trackId: null,
+  ticked: [],
   input: null,
   stand: null,
   revision: null,
@@ -188,7 +208,7 @@ const NOTHING: Omit<StageFollow, keyof Chosen> = {
 const songless = (input: StageInput | null): StageInput | null =>
   input === null || input.song === null ? input : { song: null, instrument: input.instrument };
 
-const NONE_CHOSEN: Chosen = { picked: null, instruments: {}, plays: {}, strings: {} };
+const NONE_CHOSEN: Chosen = { parts: 'all', instruments: {}, plays: {}, strings: {} };
 
 export const useStageFollow = create<StageFollow>(() => ({ ...NONE_CHOSEN, ...NOTHING }));
 
@@ -247,9 +267,12 @@ export function playsOf(stand: StageStand | null): PartKind | null {
   return stand?.kind === 'guitar' ? stand.plays : null;
 }
 
-/** The header's picker: a track to follow, or `null` for the selected one. */
-export function pickTrack(trackId: string | null): void {
-  useStageFollow.setState({ picked: trackId });
+/**
+ * ⛔ **The header's *Follow*: the tracks ticked** (TASK-437J) — `'all'` for every MIDI track, so
+ * one added joins. ⚠ The panel asks for them ([`followTrack`]), as it asks for the lead.
+ */
+export function chooseParts(parts: FollowParts): void {
+  useStageFollow.setState({ parts });
 }
 
 /**
@@ -258,7 +281,7 @@ export function pickTrack(trackId: string | null): void {
  * browser render) keeps what is there: nothing truer is known.
  */
 const asking = coalesced(async () => {
-  const { trackId, revision, instruments, plays, strings } = useStageFollow.getState();
+  const { trackId, ticked, revision, instruments, plays, strings } = useStageFollow.getState();
   if (trackId === null) return;
   const instrument = instruments[trackId];
   const part = plays[trackId];
@@ -278,9 +301,14 @@ const asking = coalesced(async () => {
     // ⛔ TASK-380C: the pad controller's layout and fingers, as the backend keeps them (the bridge
     // reads them only for the pads, so any other stand is answered by name).
     ...(pads === undefined ? {} : { padLayout: pads.layout, padFingers: pads.fingers }),
+    // ⛔ TASK-437J: the tracks ticked with it — only when there are others, so one track's song
+    // is asked as it always was (and answered by name).
+    ...(ticked.some((id) => id !== trackId) ? { tracks: ticked } : {}),
   };
   const answer = await invoke<StageAnswer>('stage_get', args).catch(() => null);
-  if (answer === null || useStageFollow.getState().trackId !== trackId) return;
+  // ⚠ Dropped when the stage moved on: another lead, or other tracks ticked.
+  const now = useStageFollow.getState();
+  if (answer === null || now.trackId !== trackId || now.ticked !== ticked) return;
   if (answer.revision === null) {
     useStageFollow.setState({ input: null, stand: null, revision: null, tooMany: null });
     return;
@@ -320,10 +348,17 @@ export function refreshStage(): Promise<void> {
  * measured twice, the view glided to the piano's Front and back, the header's controls blinked
  * out — for the few milliseconds the answer took.
  */
-export function followTrack(trackId: string | null): Promise<void> {
-  const { trackId: was, input, stand } = useStageFollow.getState();
-  if (trackId === was) return Promise.resolve();
-  useStageFollow.setState({ ...NOTHING, trackId, input: songless(input), stand });
+export function followTrack(trackId: string | null, ticked: readonly string[] = []): Promise<void> {
+  const { trackId: was, ticked: before, input, stand } = useStageFollow.getState();
+  const same = ticked.length === before.length && ticked.every((id, at) => before[at] === id);
+  if (trackId === was && same) return Promise.resolve();
+  useStageFollow.setState(
+    trackId === was
+      ? // ⛔ TASK-437J: the same lead with other tracks ticked — its song plays on until the
+        // bridge answers the new band (nothing to clear: the instrument is the lead's).
+        { ticked }
+      : { ...NOTHING, trackId, ticked, input: songless(input), stand },
+  );
   return trackId === null ? Promise.resolve() : asking.run();
 }
 

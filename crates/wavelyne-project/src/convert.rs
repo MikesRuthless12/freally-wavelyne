@@ -174,6 +174,8 @@ pub fn audio_to_midi(
                 velocity_deviation: 0,
                 pan: 0,
                 fine: 0,
+                expression: Default::default(),
+                group: 0,
                 author: project.author(),
             },
         );

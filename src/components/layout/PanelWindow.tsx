@@ -39,6 +39,8 @@ import { closePanelWindow, dockPanel, regionMeta } from '../../state/layout';
 import { isPoppable, type DetachableId } from '../../state/preferences';
 import { useEulaAccepted } from '../../state/eula';
 import { useShortcuts } from '../../lib/useShortcuts';
+import { RetroIndicator } from '../retro/RetroIndicator';
+import { useRetroBackground } from '../../retro/background';
 
 import { Region } from './Region';
 import { contentFor } from './regionContent';
@@ -63,6 +65,8 @@ export function PanelWindow({ region }: { region: DetachableId }) {
   // panel row and Settings stay with the main window, because they write
   // per-machine preferences only one window draws. See `useShortcuts`.
   useShortcuts(useEulaAccepted(), false);
+  // ⛔ TASK-482: Retro Record's indicator is drawn here too — a panel window must never cover it.
+  useRetroBackground(false);
 
   // ⛔ **There is no `panel === undefined` branch any more, and its absence is
   // the point.** It used to be here, answering a `regionMeta` that could return
@@ -77,6 +81,7 @@ export function PanelWindow({ region }: { region: DetachableId }) {
       data-testid="panel-window"
       data-panel={region}
     >
+      <RetroIndicator />
       <header
         data-testid="panel-titlebar"
         data-hint={t('panels.attachHint')}

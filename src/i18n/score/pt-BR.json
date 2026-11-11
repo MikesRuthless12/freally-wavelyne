@@ -635,6 +635,7 @@
     "clock": {
       "day": "Esta aula",
       "days": "Dias de prática",
+      "label": "Tempo de prática",
       "time": "{{d}} d {{h}} h {{m}} min {{s}} s",
       "total": "Todas as aulas"
     },
@@ -882,6 +883,15 @@
       "verse-chorus": "verso–refrão",
       "verse-chorus-bridge": "verso–refrão–ponte",
       "wide": "bem para um dos lados"
+    },
+    "dayLabel": "Dia {{n}}",
+    "legend": "O que significam as marcas nos dias",
+    "legendKind": {
+      "passed": "Concluído",
+      "today": "Onde você está",
+      "review": "Revisão",
+      "checkpoint": "Ponto de verificação",
+      "ahead": "Ainda não alcançado"
     }
   },
   "listen": {
@@ -1122,7 +1132,6 @@
     "samples": "Amostras",
     "save": "Salvar PDF",
     "scheme": "Esquema de rimas",
-    "short": "PDF",
     "song": "A música",
     "suggest": {
       "bass": "baixo elétrico, contrabaixo, baixo sintetizado, 808",

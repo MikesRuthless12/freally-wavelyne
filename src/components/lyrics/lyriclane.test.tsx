@@ -391,3 +391,73 @@ describe('in a right-to-left language', () => {
     expect(block.style.getPropertyValue('inset-inline-start')).toBe('');
   });
 });
+
+/**
+ * ⛔⛔ **THE LAYOUT PASS — THE LANE'S CONTROLS ARE SMALL ICONS** (TASK-437I; the owner,
+ * 2026-11-04: *"not just a bunch of buttons"*). Every control of the lane is the kit's icon — its
+ * name its accessible name and its tooltip, its test id kept — and the lane's one rendered key is
+ * *Add lyrics*, while the vocal has none.
+ */
+describe('the lane’s layout', () => {
+  /** A control, as the kit draws it. */
+  const cap = (id: string, name: string): HTMLElement => {
+    const control = screen.getByTestId(id);
+    expect(control.className, id).toBe('wavelyne-kit-cap');
+    expect(control.getAttribute('aria-label'), id).toBe(name);
+    expect(control.getAttribute('data-tip'), id).toBeTruthy();
+    expect(control.hasAttribute('title'), id).toBe(false);
+    return control;
+  };
+
+  it('⛔ draws every control as a named icon, the line’s own while one is open', async () => {
+    render(<LyricLane />);
+    await settle();
+    cap('lyric-add-line', 'Add a line');
+    cap('lyric-unlink', 'Remove these lyrics');
+    cap('lyric-import', 'Import a .txt or .lrc lyric file');
+    cap('lyric-lead-sheet', 'Lead sheet');
+    expect(cap('lyric-spelling', 'Spelling').getAttribute('aria-pressed')).toMatch(
+      /^(true|false)$/,
+    );
+    expect(cap('lyric-stress', 'Stress marks').getAttribute('aria-pressed')).toMatch(
+      /^(true|false)$/,
+    );
+    expect(cap('lyric-rhymes', 'Rhymes').getAttribute('aria-pressed')).toMatch(/^(true|false)$/);
+    expect(cap('lyric-flow', 'Flow grid').getAttribute('aria-pressed')).toMatch(/^(true|false)$/);
+    fireEvent.click(screen.getByTestId('lyric-block-0'));
+    await settle();
+    cap('lyric-nudge-back', 'Move this line a bar earlier');
+    cap('lyric-nudge-on', 'Move this line a bar later');
+    cap('lyric-remove-line', 'Remove this line');
+    expect(screen.getByTestId('lyric-split').className).toBe('wavelyne-kit-cap');
+    // ⛔ No rendered key while the vocal has words: the lane is the words.
+    expect(screen.getByTestId('lyric-lane').querySelector('.wavelyne-hard-button')).toBeNull();
+    expect(screen.getByTestId('lyric-lane').querySelector('.wavelyne-strip-button')).toBeNull();
+  });
+
+  it('⛔ asks before removing words takes point at, in words beside the bin', async () => {
+    views = { [TRACK_A]: sheet(TRACK_A, 2), [TRACK_B]: sheet(TRACK_B) };
+    render(<LyricLane />);
+    await settle();
+    fireEvent.click(screen.getByTestId('lyric-unlink'));
+    await settle();
+    const ask = screen.getByTestId('lyric-unlink');
+    expect(ask.className).toBe('wavelyne-textbutton');
+    expect(ask.textContent).toBe('Remove them?');
+    expect(edits()).toEqual([]);
+    fireEvent.click(ask);
+    await settle();
+    expect(edits()).toEqual([{ kind: 'unlink', confirmed: true }]);
+  });
+
+  it('⛔ keeps ONE rendered key, Add lyrics, while the vocal has no words', async () => {
+    views = { [TRACK_A]: { ...sheet(TRACK_A), lyrics: null } };
+    render(<LyricLane />);
+    await settle();
+    const keys = screen.getByTestId('lyric-lane').querySelectorAll('.wavelyne-hard-button');
+    expect(keys).toHaveLength(1);
+    expect(keys[0]?.getAttribute('data-testid')).toBe('lyric-link');
+    expect(keys[0]?.getAttribute('data-primary')).toBe('true');
+    expect(keys[0]?.textContent).toBe('Add lyrics');
+  });
+});

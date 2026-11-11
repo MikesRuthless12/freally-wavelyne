@@ -1073,6 +1073,8 @@ impl Keys {
             Message::NoteOn { .. }
             | Message::NoteOff { .. }
             | Message::Control { .. }
+            | Message::NoteTimbre { .. }
+            | Message::NotePressure { .. }
             | Message::AllNotesOff => return,
         }
         let Some(channel) = self.armed() else {
@@ -1164,7 +1166,11 @@ impl Keys {
             let resting = match message {
                 Message::PitchBend { semitones, .. } => semitones == 0.0,
                 Message::Control { value, .. } | Message::ChannelPressure { value } => value == 0,
-                Message::NoteOn { .. } | Message::NoteOff { .. } | Message::AllNotesOff => true,
+                Message::NoteOn { .. }
+                | Message::NoteOff { .. }
+                | Message::NoteTimbre { .. }
+                | Message::NotePressure { .. }
+                | Message::AllNotesOff => true,
             };
             if !resting {
                 let _ = self.send(channel, message);
@@ -1280,6 +1286,28 @@ pub struct Hearing {
     /// ⛔ **The last note struck, and how many** — TASK-380C, Learn's counter
     /// ([`stamp`]).
     struck: AtomicU32,
+    /// ⛔⛔ **WHAT HEARS EVERY RAW MESSAGE FIRST** — TASK-481: Wavelyne Retro
+    /// Record keeping the port's MIDI, and its foot-switch. ⚠ Set once, before
+    /// a port opens (`MidiIn::listen_raw`), and read without a lock; what it
+    /// runs is atomics only, so the port's thread still never waits.
+    raw: RawSlot,
+}
+
+/// ⛔ **A listener to every raw message a port sends**, on the port's thread.
+pub type RawListener = Box<dyn Fn(&[u8]) + Send + Sync>;
+
+/// The raw listener's slot — which says, when printed, only whether it is set.
+#[derive(Default)]
+struct RawSlot(std::sync::OnceLock<RawListener>);
+
+impl std::fmt::Debug for RawSlot {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        out.write_str(if self.0.get().is_some() {
+            "RawSlot(set)"
+        } else {
+            "RawSlot(empty)"
+        })
+    }
 }
 
 impl Hearing {
@@ -1292,12 +1320,17 @@ impl Hearing {
             filter: Filter::default(),
             notes: AtomicU32::new(0),
             struck: AtomicU32::new(0),
+            raw: RawSlot::default(),
         }
     }
 
     /// ⛔ **One raw message from the port.** See the module header for what is
     /// carried and what is dropped.
     pub fn hear(&self, data: &[u8]) {
+        // ⛔ TASK-481: Retro Record hears it first — kept, never taken away.
+        if let Some(raw) = self.raw.0.get() {
+            raw(data);
+        }
         // ⛔ The pitch wheel's 14 bits become semitones HERE, once, by the
         // door's own bend range (TASK-381). ⚠ `Filter` is `Copy`: no lock, no
         // allocation on `midir`'s thread.
@@ -1339,6 +1372,9 @@ impl Hearing {
             } => self.keys.express(message),
             // ⛔ Dropped — every other controller. See the module header.
             Message::Control { .. } => {}
+            // ⚠ A note's own timbre and pressure are the arrangement's (TASK-437T): `decode`
+            // makes neither.
+            Message::NoteTimbre { .. } | Message::NotePressure { .. } => {}
         }
     }
 
@@ -1545,59 +1581,7 @@ pub fn parse(text: &str) -> MidiSettings {
     let Ok(given) = serde_json::from_str::<serde_json::Value>(text) else {
         return MidiSettings::default();
     };
-    lenient::<MidiSettings>(&given).sanitised()
-}
-
-/// ⛔ **`given` read as a `T`, a field at a time** — `T`'s defaults, with every
-/// field of `given` this build reads the same way laid over them; one it
-/// cannot read keeps its default. ⚠ Objects are followed into, so a bad field
-/// inside `playing` costs that field and not the rest of `playing`; a field
-/// `T` does not have is ignored.
-fn lenient<T>(given: &serde_json::Value) -> T
-where
-    T: Default + Serialize + serde::de::DeserializeOwned,
-{
-    let Ok(mut kept) = serde_json::to_value(T::default()) else {
-        return T::default();
-    };
-    absorb::<T>(&mut kept, &mut String::new(), given);
-    serde_json::from_value(kept).unwrap_or_default()
-}
-
-/// [`lenient`]'s walk: `given`'s fields laid into `kept` at `at` (a JSON
-/// pointer), each kept only if the whole still reads as a `T`.
-fn absorb<T: serde::de::DeserializeOwned>(
-    kept: &mut serde_json::Value,
-    at: &mut String,
-    given: &serde_json::Value,
-) {
-    let serde_json::Value::Object(fields) = given else {
-        return;
-    };
-    for (key, value) in fields {
-        let before = at.len();
-        // ⚠ Escaped, so a key from the file cannot name a path of its own.
-        at.push('/');
-        at.push_str(&key.replace('~', "~0").replace('/', "~1"));
-        match kept.pointer(at) {
-            None => {}
-            Some(current) if current.is_object() && value.is_object() => {
-                absorb::<T>(kept, at, value);
-            }
-            Some(current) => {
-                let was = current.clone();
-                if let Some(slot) = kept.pointer_mut(at) {
-                    *slot = value.clone();
-                }
-                if serde_json::from_value::<T>(kept.clone()).is_err() {
-                    if let Some(slot) = kept.pointer_mut(at) {
-                        *slot = was;
-                    }
-                }
-            }
-        }
-        at.truncate(before);
-    }
+    store::lenient::<MidiSettings>(&given).sanitised()
 }
 
 /// ⛔ **Write the choice back.**
@@ -1708,6 +1692,14 @@ impl MidiIn {
             playing: self.playing.get(),
             pads: self.playing.pads(),
         }
+    }
+
+    /// ⛔ **Every raw message every port sends, heard first by `listener`** —
+    /// Wavelyne Retro Record's MIDI and its foot-switch (TASK-481). Once;
+    /// `false` when a listener was already set. ⚠ It runs on the port's own
+    /// thread: atomics only, never a lock or an allocation.
+    pub fn listen_raw(&self, listener: impl Fn(&[u8]) + Send + Sync + 'static) -> bool {
+        self.hearing.raw.0.set(Box::new(listener)).is_ok()
     }
 
     /// ⛔ **The on-screen keyboard's door**, onto the SAME queue and the SAME

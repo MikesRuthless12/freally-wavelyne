@@ -59,6 +59,8 @@ fn a_note(author: AuthorId) -> Note {
         pan: 0,
         fine: 0,
         channel: 0,
+        expression: Default::default(),
+        group: 0,
         author,
     }
 }

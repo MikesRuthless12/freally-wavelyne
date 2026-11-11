@@ -953,6 +953,7 @@ mod tests {
             tick,
             name: name.to_owned(),
             color: 0,
+            action: wavelyne_project::project::MarkerAction::None,
         }
     }
 

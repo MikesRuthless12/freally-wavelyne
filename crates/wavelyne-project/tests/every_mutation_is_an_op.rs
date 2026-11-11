@@ -256,6 +256,12 @@ const ALLOWED: &[(&str, &str)] = &[
 /// ⛔ `Project` is deliberately absent, and that is the point of this list.
 const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     "Note",
+    // ⛔ TASK-437T: a part of a `Note`'s value (its slide, glide and two mods), reached only
+    // through a note the project hands out behind `&`, and written only by `NoteField` edits.
+    "NoteExpression",
+    // ⛔ TASK-437S: a group of clips, a value carried by `Value::ClipGroups` and reached only
+    // behind `Project::clip_groups`' shared reference; written only by `ops::set_clip_groups`.
+    "ClipGroup",
     "CcLane",
     "CcPoint",
     "MidiSource",
@@ -413,6 +419,12 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     "Scale",
     "Marker",
     "Scene",
+    // ⚠ TASK-437S: one arrangement — a name and its parked clips and markers.
+    // It rides in the project's own list and is written through `apply` against
+    // `Target::Arrangement` (a switch, a delete) and `Target::ArrangementName`
+    // (a rename); it is reachable only behind a shared reference. See
+    // `arrangements`.
+    "Arrangement",
     "ProjectSettings",
     "Operation",
     "Edit",

@@ -49,7 +49,7 @@ import { Knob } from '../../controls/Knob';
 import { DrumMapPanel } from './DrumMapPanel';
 import { useResting } from './resting';
 import { Toggle } from '../../controls/Toggle';
-import { HardButton, HardToggle } from '../../hardware/HardButton';
+import { HardToggle } from '../../hardware/HardButton';
 import {
   LANE_HEIGHT,
   MAX_SWING,
@@ -69,6 +69,7 @@ import {
   type Swept,
 } from './layout';
 import { holdMenu, type HeldMenu } from '../../../lib/heldMenu';
+import { IconButton } from '../../kit/IconButton';
 
 /** ⚠ The velocity a cell is filled at. */
 const DEFAULT_VELOCITY = 100;
@@ -502,15 +503,15 @@ export function DrumGrid() {
         {/* ⛔ **Back to the piano roll**, for the same clip. The grid and the roll
             are two views of ONE set of notes — a producer must be able to see
             the same phrase either way without changing anything. */}
-        <HardButton
-          data-testid="drum-as-roll"
-          title={t('editor.asPianoRoll')}
+        <IconButton
+          size="sm"
+          glyph="pianoRoll"
+          label={t('editor.asPianoRoll')}
+          testId="drum-as-roll"
           onClick={() => {
             void editorEdit({ do: 'setDrumKit', track: view.track, on: false });
           }}
-        >
-          {t('editor.asPianoRoll')}
-        </HardButton>
+        />
 
         <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>

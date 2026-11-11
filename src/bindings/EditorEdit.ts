@@ -6,12 +6,16 @@ import type { DrumMap } from "./DrumMap";
 import type { EditorCcPoint } from "./EditorCcPoint";
 import type { NewNote } from "./NewNote";
 import type { NoteChance } from "./NoteChance";
+import type { NoteCut } from "./NoteCut";
 import type { NoteDeviation } from "./NoteDeviation";
 import type { NoteLength } from "./NoteLength";
 import type { NoteMove } from "./NoteMove";
 import type { NotePitch } from "./NotePitch";
 import type { NoteTransform } from "./NoteTransform";
+import type { NoteValue } from "./NoteValue";
+import type { NoteValueField } from "./NoteValueField";
 import type { NoteVelocity } from "./NoteVelocity";
+import type { PlacedNote } from "./PlacedNote";
 import type { ScaleKind } from "./ScaleKind";
 import type { Stamp } from "./Stamp";
 
@@ -316,4 +320,73 @@ root: number,
 /**
  * Which set of intervals.
  */
-kind: ScaleKind, };
+kind: ScaleKind, } | { "do": "placeNotes", 
+/**
+ * Which pattern they go in.
+ */
+source: string, 
+/**
+ * The notes, whole.
+ */
+notes: Array<PlacedNote>, } | { "do": "sliceNotes", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Where each note is cut. ⚠ A note named twice is cut at the first.
+ */
+cuts: Array<NoteCut>, } | { "do": "setNoteValues", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Which number.
+ */
+field: NoteValueField, 
+/**
+ * What each note's number is now.
+ */
+values: Array<NoteValue>, } | { "do": "insertSpace", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Where the space opens, in ticks from the start of the source.
+ */
+atTick: number, 
+/**
+ * How long it is. ⚠ At least one tick.
+ */
+lengthTicks: number, 
+/**
+ * ⛔ **Slice and insert** (FL Studio's): a note sounding across `at_tick` is cut
+ * there, and its back half moves with what follows. ⚠ Absent, it is left whole.
+ */
+slice?: boolean, } | { "do": "deleteSpace", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Where the space starts.
+ */
+atTick: number, 
+/**
+ * How long it is.
+ */
+lengthTicks: number, } | { "do": "trimNotes", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * The selection's start.
+ */
+fromTick: number, 
+/**
+ * Its end. ⚠ After the start.
+ */
+toTick: number, };

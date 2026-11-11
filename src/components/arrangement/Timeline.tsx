@@ -29,6 +29,7 @@ import {
   edit,
   dropFiles,
   keepPlayheadInView,
+  landOnEvents,
   locateTick,
   reloadClips,
   selectClips,
@@ -36,7 +37,9 @@ import {
   setGestureInFlight,
   snapTick,
   toggleClip,
+  type Tool,
 } from '../../state/arrangement';
+import { auditionClip, isGrouped, stopAudition } from '../../state/arrange';
 import { angleOf, crossfadeMs, planCut } from '../editors/blade/stroke';
 import { afterMarquee } from '../editors/gestures';
 import { openEditorFor } from '../editors/routing';
@@ -47,6 +50,7 @@ import { takeEnvelope } from '../../state/takeScope';
 import { selectStrip } from '../../state/mixer';
 import { useArrangement, useMixer } from '../../state/seam';
 import { useTransport } from '../../state/transport';
+import { currentItem, followClip, paintAt, paintsOn, strokeStarts } from '../../state/picker';
 
 import { THRESHOLD_PX } from '../../lib/pointerDrag';
 import { useWheel } from '../../lib/useWheel';
@@ -81,8 +85,30 @@ type Gesture =
   // ground on an audio track, which becomes the blank clip a take is recorded
   // into and the punch range the recorder may not write past.
   | { kind: 'draw'; x0: number; y0: number; x1: number; row: Row }
+  // ⛔ **THE PAINT** — TASK-437O. The picker's current entry, copied end to end
+  // from the press towards the pointer; `starts` is what the release commits.
+  | { kind: 'paint'; row: Row; anchor: number; starts: readonly number[] }
+  // ⛔ **THE SWEEP** — TASK-437O/437Q. A right-drag with the paint tool, or any
+  // drag with the erase tool, takes away every clip it crosses; the mute tool
+  // mutes them (or unmutes, the opposite of the first it touched). One edit.
+  | { kind: 'sweep'; mode: 'erase' | 'mute'; ids: readonly string[]; muted: boolean }
+  // ⛔ **SLIP** — TASK-437Q. The content slides inside the clip, its edges held.
+  | { kind: 'slip'; clip: ArrangementClip; fromTick: number; deltaTicks: number }
+  // ⛔ **AUDITION** — TASK-437S (FL's playback tool): the pressed clip sounds until the release.
+  | { kind: 'audition' }
   | {
-      kind: 'move' | 'copy' | 'trim-start' | 'trim-end' | 'fade-in' | 'fade-out';
+      // ⛔ TASK-437S: `ripple-*` is the slip tool on an edge, `stretch-*` an Alt-dragged one.
+      kind:
+        | 'move'
+        | 'copy'
+        | 'trim-start'
+        | 'trim-end'
+        | 'fade-in'
+        | 'fade-out'
+        | 'ripple-start'
+        | 'ripple-end'
+        | 'stretch-start'
+        | 'stretch-end';
       hit: Hit;
       /** Where the pointer went down, in ticks. */
       fromTick: number;
@@ -107,7 +133,11 @@ function movesClips(g: Gesture): g is Extract<Gesture, { hit: Hit }> {
     g.kind !== 'marquee' &&
     g.kind !== 'scrub' &&
     g.kind !== 'blade' &&
-    g.kind !== 'draw'
+    g.kind !== 'draw' &&
+    g.kind !== 'paint' &&
+    g.kind !== 'sweep' &&
+    g.kind !== 'slip' &&
+    g.kind !== 'audition'
   );
 }
 
@@ -181,7 +211,63 @@ function previewed(
       return { ...clip, fadeInTicks: fadeInAfter(clip, g.deltaTicks) };
     case 'fade-out':
       return { ...clip, fadeOutTicks: fadeOutAfter(clip, g.deltaTicks) };
+    case 'ripple-start':
+    case 'ripple-end':
+      return { ...clip, ...rippled(clip, g.kind, g.deltaTicks) };
+    case 'stretch-start':
+    case 'stretch-end':
+      return { ...clip, ...stretched(clip, g.kind, g.deltaTicks) };
   }
+}
+
+/**
+ * ⛔⛔ **RIPPLE: ONE EDGE MOVES, THE MATERIAL AT IT IS KEPT, THE CONTENT SLIPS AT THE OTHER** —
+ * TASK-437S (FL Studio's slip tool on an edge, by function). The start moved keeps the offset
+ * (the content moves with the start, the end cuts or reveals); the end moved moves the offset
+ * with it (the content moves with the end), ⚠ never before the start of the material. The
+ * preview and the commit both call this.
+ */
+function rippled(
+  clip: ArrangementClip,
+  kind: 'ripple-start' | 'ripple-end',
+  deltaTicks: number,
+): Pick<ArrangementClip, 'startTick' | 'lengthTicks' | 'contentOffsetTicks'> {
+  if (kind === 'ripple-start') {
+    return { ...startMoved(clip, deltaTicks), contentOffsetTicks: clip.contentOffsetTicks };
+  }
+  const delta = Math.max(1 - clip.lengthTicks, Math.min(deltaTicks, clip.contentOffsetTicks));
+  return {
+    startTick: clip.startTick,
+    lengthTicks: clip.lengthTicks + delta,
+    contentOffsetTicks: clip.contentOffsetTicks - delta,
+  };
+}
+
+/**
+ * ⛔ **The span a stretched clip is given** (TASK-437S): the dragged edge moves, the other holds;
+ * the material is fitted to it by Rust's warp (`ArrangementEdit::StretchClip`).
+ */
+function stretched(
+  clip: ArrangementClip,
+  kind: 'stretch-start' | 'stretch-end',
+  deltaTicks: number,
+): Pick<ArrangementClip, 'startTick' | 'lengthTicks'> {
+  if (kind === 'stretch-end') {
+    return { startTick: clip.startTick, lengthTicks: Math.max(1, clip.lengthTicks + deltaTicks) };
+  }
+  return startMoved(clip, deltaTicks);
+}
+
+/**
+ * The span a clip has with its start moved by `deltaTicks` and its end held — never before the
+ * timeline's start, never past its own end (a tick of it is always left).
+ */
+function startMoved(
+  clip: ArrangementClip,
+  deltaTicks: number,
+): Pick<ArrangementClip, 'startTick' | 'lengthTicks'> {
+  const delta = Math.max(-clip.startTick, Math.min(deltaTicks, clip.lengthTicks - 1));
+  return { startTick: clip.startTick + delta, lengthTicks: clip.lengthTicks - delta };
 }
 
 /**
@@ -209,6 +295,139 @@ function trimmedStart(
     lengthTicks: clip.lengthTicks - delta,
     contentOffsetTicks: clip.contentOffsetTicks + delta,
   };
+}
+
+/**
+ * ⛔ **What a sweep or a slip shows while the hand is down** — the clips it has
+ * crossed gone (erase) or muted the way the release will leave them (mute), or
+ * the slipped clip's content moved. ⚠ The release commits exactly this.
+ */
+function swept(
+  g: Extract<Gesture, { kind: 'sweep' | 'slip' }>,
+  clips: readonly ArrangementClip[],
+): readonly ArrangementClip[] {
+  if (g.kind === 'slip') {
+    return clips.map((clip) =>
+      clip.id === g.clip.id ? { ...clip, contentOffsetTicks: slipped(g.clip, g.deltaTicks) } : clip,
+    );
+  }
+  const crossed = new Set(g.ids);
+  return g.mode === 'erase'
+    ? clips.filter((clip) => !crossed.has(clip.id))
+    : clips.map((clip) => (crossed.has(clip.id) ? { ...clip, muted: g.muted } : clip));
+}
+
+/** ⛔ Where a slip leaves the content: dragged right, the content moves right. */
+function slipped(clip: ArrangementClip, deltaTicks: number): number {
+  return Math.max(0, clip.contentOffsetTicks - deltaTicks);
+}
+
+/**
+ * ⛔ **The lanes a paint stroke lands on**: the pressed one, or — for a Pattern
+ * Rack pattern — every row's own track (TASK-437O).
+ */
+function strokeRows(row: Row, rows: readonly Row[]): readonly Row[] {
+  const item = currentItem();
+  if (item?.kind !== 'rack') return [row];
+  const tracks = new Set(item.tracks);
+  return rows.filter((each) => tracks.has(each.track.id));
+}
+
+/** The copies a paint stroke would place, as canvas rectangles. */
+function ghostsOf(
+  g: Extract<Gesture, { kind: 'paint' }>,
+  rows: readonly Row[],
+  scrollTicks: number,
+  scrollY: number,
+  pixelsPerTick: number,
+): { x0: number; x1: number; top: number; height: number }[] {
+  const length = currentItem()?.lengthTicks ?? 0;
+  return strokeRows(g.row, rows).flatMap((row) =>
+    g.starts.map((start) => ({
+      x0: (start - scrollTicks) * pixelsPerTick,
+      x1: (start + length - scrollTicks) * pixelsPerTick,
+      top: row.top - scrollY,
+      height: row.height,
+    })),
+  );
+}
+
+/**
+ * ⚠ The spans already taken on the lanes a stroke lands on, so it paints
+ * around them (`strokeStarts`). The main lane only: an alternate take is not
+ * in the way of a new part.
+ */
+function takenOn(lanes: readonly Row[], clips: readonly ArrangementClip[]): [number, number][] {
+  const tracks = new Set(lanes.map((row) => row.track.id));
+  return clips
+    .filter((clip) => tracks.has(clip.trackId) && clip.takeLane === 0)
+    .map((clip) => [clip.startTick, clip.startTick + clip.lengthTicks]);
+}
+
+/**
+ * ⛔ **How far a drag moves with the *events* snap** (TASK-437S): a move lands its start or its
+ * end on another clip's edge, a trim its own edge — or `undefined`, and the grid decides.
+ */
+function eventsDelta(
+  g: Extract<Gesture, { hit: Hit }>,
+  nowTick: number,
+  moving: ReadonlySet<string>,
+): number | undefined {
+  const clip = g.hit.clip;
+  const travel = nowTick - g.fromTick;
+  const end = clip.startTick + clip.lengthTicks;
+  switch (g.kind) {
+    case 'move':
+    case 'copy': {
+      const at = landOnEvents(clip.startTick + travel, clip.lengthTicks, moving);
+      return at === undefined ? undefined : at - clip.startTick;
+    }
+    case 'trim-start':
+    case 'ripple-start':
+    case 'stretch-start': {
+      const at = landOnEvents(clip.startTick + travel, 0, moving);
+      return at === undefined ? undefined : at - clip.startTick;
+    }
+    case 'trim-end':
+    case 'ripple-end':
+    case 'stretch-end': {
+      const at = landOnEvents(end + travel, 0, moving);
+      return at === undefined ? undefined : at - end;
+    }
+    default:
+      return undefined;
+  }
+}
+
+/** ⛔ What a press on an edge does: a trim, a ripple (the slip tool) or a stretch (`Alt`). */
+function edgeKind(hit: Hit, tool: Tool, altKey: boolean): Extract<Gesture, { hit: Hit }>['kind'] {
+  if (hit.kind === 'body') return 'move';
+  if (hit.kind !== 'trim-start' && hit.kind !== 'trim-end') return hit.kind;
+  const start = hit.kind === 'trim-start';
+  if (tool === 'slip') return start ? 'ripple-start' : 'ripple-end';
+  if (altKey && hit.clip.content === 'audio') return start ? 'stretch-start' : 'stretch-end';
+  return hit.kind;
+}
+
+/**
+ * ⛔ **A clip and the rest of its group** (TASK-437S) — the loaded clips that share its group,
+ * itself first; a clip in no group is alone.
+ */
+function withGroup(clip: ArrangementClip, clips: readonly ArrangementClip[]): string[] {
+  if (!isGrouped(clip)) return [clip.id];
+  return [
+    clip.id,
+    ...clips
+      .filter((other) => other.group === clip.group && other.id !== clip.id)
+      .map((other) => other.id),
+  ];
+}
+
+/** ⛔ The snap cell a press falls in: its start, as a paint drops there. */
+function cellStart(tick: number): number {
+  const { grid, from } = gridAt(tick);
+  if (!(grid > 0)) return Math.max(0, Math.round(tick));
+  return Math.max(0, from + Math.floor((tick - from) / grid) * grid);
 }
 
 export function Timeline() {
@@ -422,7 +641,9 @@ export function Timeline() {
             const moving = new Set(movingOf(g, selected, clips).map((clip) => clip.id));
             return clips.map((clip) => previewed(g, clip, moving));
           })()
-        : clips,
+        : g.kind === 'sweep' || g.kind === 'slip'
+          ? swept(g, clips)
+          : clips,
       bars,
       beats,
       outlines,
@@ -448,6 +669,8 @@ export function Timeline() {
         g.kind === 'draw'
           ? { x0: g.x0, x1: g.x1, top: g.row.top - scrollY, height: g.row.height }
           : null,
+      // ⛔ A paint stroke's copies, on every lane they land on (TASK-437O).
+      ghosts: g.kind === 'paint' ? ghostsOf(g, rows, scrollTicks, scrollY, pixelsPerTick) : [],
       // ⛔ **The blade stroke, with the fade its angle is asking for** —
       // TASK-061. § F-09 asks for the readout to be LIVE: a producer choosing a
       // slope by eye needs the number while they are choosing it.
@@ -556,11 +779,91 @@ export function Timeline() {
     //
     // ⚠ `button` is 0 for the primary button, 1 for the middle and 2 for the
     // right — and it is `-1` for a pointer that moved with none of them down.
+    // ⛔⛔ **THE RIGHT BUTTON REMOVES, WITH THE PAINT AND ERASE TOOLS** —
+    // TASK-437O. ⚠ `Shift` keeps it the clip menu's, as the roll's right-click
+    // (TASK-437E): the menu is never out of reach.
+    if (event.button === 2 && (tool === 'paint' || tool === 'erase') && !event.shiftKey) {
+      if (view === undefined) return;
+      const { x, y } = local(event);
+      const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setGesture({
+        kind: 'sweep',
+        mode: 'erase',
+        // ⛔ R2-7 (488.2): a grouped clip brings its group, as the left button's erase does.
+        ids: hit === null ? [] : withGroup(hit.clip, clips),
+        muted: false,
+      });
+      return;
+    }
     if (event.button !== 0) return;
     if (view === undefined) return;
     const { x, y } = local(event);
     const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
     event.currentTarget.setPointerCapture(event.pointerId);
+
+    // ⛔ **The erase and mute tools sweep** — whatever the press and the drag
+    // cross (TASK-437Q). ⚠ The mute stroke sets every clip it crosses to the
+    // opposite of the first one, so a stroke is one look, never a checkerboard.
+    if (tool === 'erase' || tool === 'mute') {
+      setGesture({
+        kind: 'sweep',
+        mode: tool,
+        // ⛔ A grouped clip brings its group (TASK-437S).
+        ids: hit === null ? [] : withGroup(hit.clip, clips),
+        muted: hit === null ? true : !hit.clip.muted,
+      });
+      return;
+    }
+
+    // ⛔ **Audition** (TASK-437S, FL's playback tool): the pressed clip, alone, until the release.
+    if (tool === 'audition') {
+      if (hit !== null) {
+        auditionClip(hit.clip.id);
+        setGesture({ kind: 'audition' });
+      }
+      return;
+    }
+
+    // ⛔ **Slip**: a drag in a clip's body moves its content, never its edges.
+    if (tool === 'slip' && hit !== null && hit.kind === 'body') {
+      setGesture({
+        kind: 'slip',
+        clip: hit.clip,
+        fromTick: xToTick(x, scrollTicks, pixelsPerTick),
+        deltaTicks: 0,
+      });
+      return;
+    }
+
+    // ⛔⛔ **THE PAINT, ON EMPTY GROUND** — TASK-437O. A press on a clip is
+    // still a move or a trim, so what was painted can be put right.
+    if (tool === 'paint' && hit === null) {
+      const item = currentItem();
+      const row = rowAt(rows, y, scrollY);
+      if (item !== undefined && row !== null) {
+        if (!paintsOn(item, row.track.kind)) {
+          // ⚠ Said, not silently ignored: a press that does nothing is a tool
+          // that looks broken.
+          useArrangement.setState({
+            problem: t(
+              item.kind === 'audio' ? 'arrangement.paintAudioOnly' : 'arrangement.paintMidiOnly',
+            ),
+          });
+          setGesture({ kind: 'none' });
+          return;
+        }
+        const anchor = cellStart(xToTick(x, scrollTicks, pixelsPerTick));
+        const taken = takenOn(strokeRows(row, rows), clips);
+        setGesture({
+          kind: 'paint',
+          row,
+          anchor,
+          starts: strokeStarts(anchor, anchor, item.lengthTicks, taken),
+        });
+        return;
+      }
+    }
 
     // ⚠ **The blade starts anywhere**, including on empty ground: a stroke
     // that had to begin on a clip could not be drawn from above the first one.
@@ -594,15 +897,22 @@ export function Timeline() {
     }
 
     selectStrip(hit.row.track.id);
+    // ⛔ **The picker follows the clip pressed** (TASK-437Q, FL's *select from
+    // playlist*): pick a part by pressing a copy of it, then paint more.
+    followClip(hit.clip.sourceId);
+    // ⛔ A grouped clip is pressed with its group (TASK-437S): a drag moves it, Delete takes it.
+    const members = withGroup(hit.clip, clips);
     if (event.shiftKey || event.ctrlKey || event.metaKey) {
-      if (event.shiftKey) toggleClip(hit.clip.id);
+      if (event.shiftKey) members.forEach(toggleClip);
     } else if (!selection.includes(hit.clip.id)) {
-      selectClips([hit.clip.id]);
+      selectClips(members);
     }
 
     const fromTick = xToTick(x, scrollTicks, pixelsPerTick);
-    // ⚠ `Alt` copies rather than moves, which is where every DAW puts it.
-    const kind = hit.kind === 'body' ? (event.altKey ? 'copy' : 'move') : hit.kind;
+    // ⚠ `Alt` copies rather than moves, which is where every DAW puts it. ⛔ TASK-437S: on an
+    // edge, the slip tool ripples and `Alt` stretches an audio clip.
+    const kind =
+      hit.kind === 'body' ? (event.altKey ? 'copy' : 'move') : edgeKind(hit, tool, event.altKey);
     setGesture({ kind, hit, fromTick, deltaTicks: 0, row: hit.row });
   };
 
@@ -660,7 +970,30 @@ export function Timeline() {
       setGesture({ ...g, x1: x });
       return;
     }
-    if (g.kind === 'scrub') return;
+    if (g.kind === 'scrub' || g.kind === 'audition') return;
+    if (g.kind === 'paint') {
+      const item = currentItem();
+      if (item === undefined) return;
+      const taken = takenOn(strokeRows(g.row, rows), clips);
+      const pointer = xToTick(x, scrollTicks, pixelsPerTick);
+      setGesture({ ...g, starts: strokeStarts(g.anchor, pointer, item.lengthTicks, taken) });
+      return;
+    }
+    if (g.kind === 'sweep') {
+      const crossed = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
+      if (crossed !== null && !g.ids.includes(crossed.clip.id)) {
+        const joining = withGroup(crossed.clip, clips).filter((id) => !g.ids.includes(id));
+        setGesture({ ...g, ids: [...g.ids, ...joining] });
+      }
+      return;
+    }
+    if (g.kind === 'slip') {
+      // ⚠ By the snap, like every other drag here; `Off` slides freely.
+      const raw = xToTick(x, scrollTicks, pixelsPerTick) - g.fromTick;
+      const { grid } = gridAt(g.clip.startTick);
+      setGesture({ ...g, deltaTicks: grid > 0 ? Math.round(raw / grid) * grid : Math.round(raw) });
+      return;
+    }
 
     const nowTick = xToTick(x, scrollTicks, pixelsPerTick);
     // ⛔ **One function, shared with the commit** — see `layout.landedTick`.
@@ -669,7 +1002,10 @@ export function Timeline() {
     const row = rowAt(rows, y, scrollY);
     setGesture({
       ...g,
-      deltaTicks: landed - anchor,
+      // ⛔ The *events* snap (TASK-437S) lands an edge on another clip's; else the grid.
+      deltaTicks:
+        eventsDelta(g, nowTick, new Set(movingOf(g, selected, clips).map((each) => each.id))) ??
+        landed - anchor,
       row: row ?? g.row,
     });
   };
@@ -724,6 +1060,41 @@ export function Timeline() {
         track: g.row.track.id,
         startTick: Math.max(0, from),
         lengthTicks: length,
+      });
+      return;
+    }
+
+    if (g.kind === 'paint') {
+      // ⛔ The whole stroke, one edit (TASK-437O).
+      if (g.starts.length > 0) void paintAt(g.row.track.id, g.starts);
+      return;
+    }
+
+    if (g.kind === 'sweep') {
+      if (g.ids.length === 0) return;
+      if (g.mode === 'erase') {
+        const gone = new Set(g.ids);
+        selectClips(selection.filter((id) => !gone.has(id)));
+        void edit({ do: 'removeClips', clips: [...g.ids] });
+      } else {
+        void edit({ do: 'setClipsMuted', clips: [...g.ids], muted: g.muted });
+      }
+      return;
+    }
+
+    if (g.kind === 'audition') {
+      stopAudition();
+      return;
+    }
+
+    if (g.kind === 'slip') {
+      if (g.deltaTicks === 0) return;
+      void edit({
+        do: 'trimClip',
+        clip: g.clip.id,
+        startTick: g.clip.startTick,
+        lengthTicks: g.clip.lengthTicks,
+        contentOffsetTicks: slipped(g.clip, g.deltaTicks),
       });
       return;
     }
@@ -797,6 +1168,22 @@ export function Timeline() {
         });
         break;
       }
+      case 'ripple-start':
+      case 'ripple-end':
+        void edit({
+          do: 'trimClip',
+          clip: g.hit.clip.id,
+          ...rippled(g.hit.clip, g.kind, g.deltaTicks),
+        });
+        break;
+      case 'stretch-start':
+      case 'stretch-end':
+        void edit({
+          do: 'stretchClip',
+          clip: g.hit.clip.id,
+          ...stretched(g.hit.clip, g.kind, g.deltaTicks),
+        });
+        break;
       case 'fade-in':
       case 'fade-out': {
         const clip = g.hit.clip;
@@ -892,6 +1279,9 @@ export function Timeline() {
   const onContextMenu = (event: React.MouseEvent<HTMLDivElement>): void => {
     event.preventDefault();
     if (view === undefined) return;
+    // ⛔ With the paint and erase tools the right button REMOVES (TASK-437O);
+    // `Shift`+right-click is the menu there.
+    if ((tool === 'paint' || tool === 'erase') && !event.shiftKey) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const hit = hitTest(
       clips,
@@ -923,6 +1313,8 @@ export function Timeline() {
             toTick: hit.clip.startTick + hit.clip.lengthTicks,
             muted: hit.clip.muted,
             placements: hit.clip.placements,
+            name: hit.clip.name,
+            color: hit.clip.color,
             // ⚠ Client pixels: the menu's layer is fixed to the viewport, so
             // there is no scroll arithmetic between the press and the popup.
             x: event.clientX,
@@ -1031,6 +1423,7 @@ export function Timeline() {
           // or drew exactly as if the producer had let go there, and a cancelled
           // press on empty ground located the playhead. ⚠ Nothing is sent: the
           // gesture is dropped and the capture handed back.
+          if (gesture.current.kind === 'audition') stopAudition();
           setGesture({ kind: 'none' });
           const element = event.currentTarget;
           if (element.hasPointerCapture(event.pointerId)) {

@@ -57,6 +57,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use wavelyne_project::arrangements::find_clip;
 use wavelyne_project::clip::{Clip, ClipContent};
 use wavelyne_project::id::{MidiSourceId, PatternId, TrackId};
 use wavelyne_project::op::{Edit, MidiSourceField, NoteField, OpKind, Target, Value};
@@ -201,6 +202,12 @@ pub struct PatternRackRow {
     /// ⛔ **What the steps draw and write** — only on the OPEN pattern's MIDI
     /// rows (see [`view`]'s note on why). `None` elsewhere.
     pub steps: Option<PatternRackSteps>,
+    /// ⛔ **Its clip is PARKED in another arrangement** — C14 (488.2): the row
+    /// plays it (C11), but it is not on this arrangement's timeline, so *Edit*
+    /// cannot open it (`editor::view` finds clips on the timeline only). The page
+    /// disables *Edit* and says why. `false` for a part, an empty row, and a clip
+    /// on the timeline.
+    pub parked: bool,
 }
 
 /// ⛔⛔ **WHAT ONE ROW'S STEPS NEED** — TASK-387B.
@@ -603,10 +610,14 @@ fn row_view(
     let plays = row.plays(project);
     // ⛔ And a row whose CLIP is gone draws as a row with no clip, not as a
     // nameless clip `Edit` cannot open (`PatternRow::plays` drops it).
+    // ⛔ C11 (488.2): one parked in another arrangement is not gone — the row
+    // plays it, so it draws it.
     let clip = match plays {
-        RowPlays::Clip(id) => project.clip(id),
+        RowPlays::Clip(id) => find_clip(project, id),
         _ => None,
     };
+    // ⚠ C14: the row's clip when it is parked, off this arrangement's timeline.
+    let parked = clip.filter(|held| project.clip(held.id).is_none());
     let part = match plays {
         RowPlays::Part(id) => project.midi_source(id),
         _ => None,
@@ -635,14 +646,23 @@ fn row_view(
         choices: if midi {
             Vec::new()
         } else {
-            project
+            let mut choices: Vec<PatternRackClip> = project
                 .clips_on(row.track)
                 .iter()
                 .map(|found| PatternRackClip {
                     id: found.id.to_string(),
                     name: found.name.clone(),
                 })
-                .collect()
+                .collect();
+            // ⚠ C11: the row's own clip, parked in another arrangement, is still
+            // what its picker shows it playing.
+            if let Some(held) = parked {
+                choices.push(PatternRackClip {
+                    id: held.id.to_string(),
+                    name: held.name.clone(),
+                });
+            }
+            choices
         },
         // ⚠ Both read off what the row plays, so they cannot disagree with
         // what the strip above them draws.
@@ -657,6 +677,7 @@ fn row_view(
             Vec::new()
         },
         steps: (stepping && midi).then(|| steps_of(project, row, track, source, shape)),
+        parked: parked.is_some(),
     })
 }
 
@@ -894,7 +915,8 @@ pub fn shape_of(project: &Project, pattern: &Pattern) -> Shape {
             .iter()
             .filter_map(|row| match row.plays(project) {
                 RowPlays::Part(id) => project.midi_source(id).map(|found| found.length_ticks),
-                RowPlays::Clip(id) => project.clip(id).map(|found| found.length_ticks),
+                // ⛔ C11: wherever it is parked.
+                RowPlays::Clip(id) => find_clip(project, id).map(|found| found.length_ticks),
                 RowPlays::Nothing => None,
             })
             .max()
@@ -1663,6 +1685,20 @@ pub(crate) fn place(
     pattern: &str,
     start_tick: u64,
 ) -> Result<(OpKind, Vec<Edit>), EditError> {
+    place_many(project, pattern, &[start_tick])
+}
+
+/// ⛔⛔ **[`place`] at every start of a painted stroke, as ONE operation** —
+/// TASK-437O (the arrangement's picker, `palette::paint`). ⚠ A row with nothing
+/// yet gets ONE new part, and every copy points at it — never a part per copy.
+///
+/// # Errors
+/// As [`place`].
+pub(crate) fn place_many(
+    project: &Project,
+    pattern: &str,
+    starts: &[u64],
+) -> Result<(OpKind, Vec<Edit>), EditError> {
     let mut found = a_pattern(project, pattern)?;
     let length = shape_of(project, &found).length_ticks;
     let mut parts = Vec::new();
@@ -1700,13 +1736,19 @@ pub(crate) fn place(
                     source,
                     length_ticks: length,
                 };
-                clips.extend(ops::add_clip(part_clip(project, &part, start_tick, &found.name)).1);
+                for &start_tick in starts {
+                    clips.extend(
+                        ops::add_clip(part_clip(project, &part, start_tick, &found.name)).1,
+                    );
+                }
             }
             TrackKind::Audio => {
                 // ⚠ The owner's call (2026-10-31): an audio row is placed too,
                 // as a new clip on the SAME samples; with nothing, skipped.
-                if let Some(clip) = audio_row_clip(project, &row, start_tick) {
-                    clips.extend(ops::add_clip(clip).1);
+                for &start_tick in starts {
+                    if let Some(clip) = audio_row_clip(project, &row, start_tick) {
+                        clips.extend(ops::add_clip(clip).1);
+                    }
                 }
             }
             _ => {}
@@ -1747,9 +1789,8 @@ fn audio_row_clip(project: &Project, row: &PatternRow, start_tick: u64) -> Optio
     let RowPlays::Clip(clip) = row.plays(project) else {
         return None;
     };
-    let held = project
-        .clip(clip)
-        .filter(|held| held.content.audio_source().is_some())?;
+    // ⛔ C11 (488.2): a clip parked in another arrangement is still the row's samples.
+    let held = find_clip(project, clip).filter(|held| held.content.audio_source().is_some())?;
     Some(Clip {
         id: wavelyne_project::ClipId::new(),
         track_id: row.track,
@@ -2715,6 +2756,223 @@ mod tests {
         assert_eq!(row.part, None);
         assert_eq!(row.source.as_deref(), Some(source_id.to_string().as_str()));
         assert!(row.steps.is_some(), "its steps read the clip's notes");
+    }
+
+    /// ⛔⛔ C11 (488.2): **A ROW WHOSE CLIP IS PARKED IN ANOTHER ARRANGEMENT STILL PLAYS IT.**
+    /// ▶ A rack row's clip was looked up on the timeline only: after a switch of
+    /// arrangement a row bound to a clip the first one holds drew empty, pattern mode
+    /// played nothing for it, and *Place pattern* gave the MIDI row a NEW EMPTY part —
+    /// so back in the first arrangement the row played nothing there either.
+    #[test]
+    fn a_row_whose_clip_is_parked_in_another_arrangement_still_plays_it() {
+        use wavelyne_project::arrangements;
+        let Rack {
+            mut project,
+            keys,
+            vox,
+            vox_clip,
+            ..
+        } = a_rack();
+        let mut riff = MidiSource::empty("Riff", BAR * 2);
+        let note = ops::note(AuthorId::nil(), 0, 240, 60, 100);
+        riff.notes.insert(note.id, note);
+        let riff_id = riff.id;
+        landed(&mut project, ops::add_midi_source(riff), 5);
+        let place = ops::place_pattern(keys, riff_id, 0, BAR * 2, "Riff");
+        let clip = place
+            .1
+            .iter()
+            .find_map(|edit| match edit.target {
+                Target::Clip { id } => Some(id),
+                _ => None,
+            })
+            .expect("a clip");
+        landed(&mut project, place, 6);
+        // ⚠ Rows from before parts (a clip each), and a length "not said": its longest row's.
+        let mut old = Pattern::new("Old");
+        old.bars = 0;
+        old.rows.push(PatternRow {
+            clip: Some(clip),
+            ..PatternRow::new(keys)
+        });
+        old.rows.push(PatternRow {
+            clip: Some(vox_clip),
+            ..PatternRow::new(vox)
+        });
+        let id = old.id;
+        landed(&mut project, ops::add_pattern(old), 7);
+        let bound = row_of(&project, id, keys);
+
+        // A second arrangement on the timeline: both clips are parked in the first.
+        let made = arrangements::add(&project, "Live", "Album").expect("a second arrangement");
+        landed(&mut project, made, 8);
+        assert!(
+            project.clip(clip).is_none() && project.clip(vox_clip).is_none(),
+            "the fixture parks the clips"
+        );
+
+        // ⛔ The rack draws what each row plays, and the pattern its longest row's length.
+        assert_eq!(bound.plays(&project), RowPlays::Clip(clip));
+        let drawn = view(&project, Some(id));
+        let pattern = &drawn.patterns[0];
+        assert_eq!(
+            pattern.bars, 2,
+            "⛔ the pattern's length lost its parked row"
+        );
+        assert_eq!(
+            pattern.rows[0].source.as_deref(),
+            Some(riff_id.to_string().as_str()),
+            "⛔ the MIDI row draws empty"
+        );
+        assert_eq!(pattern.rows[0].clip_name.as_deref(), Some("Riff"));
+        assert_eq!(pattern.rows[1].clip_name.as_deref(), Some("Take"));
+        assert!(
+            pattern.rows[1]
+                .choices
+                .iter()
+                .any(|choice| choice.id == vox_clip.to_string()),
+            "⛔ the audio row's picker does not hold the clip it plays"
+        );
+
+        // ⛔ Pattern mode plays both rows.
+        let playing = placements(&project, &the_pattern(&project, id), 0);
+        assert!(
+            playing
+                .iter()
+                .any(|each| each.content.midi_source() == Some(riff_id)),
+            "⛔ pattern mode plays nothing for the MIDI row: {playing:?}"
+        );
+        assert!(
+            playing
+                .iter()
+                .any(|each| each.track_id == vox && each.content.audio_source().is_some()),
+            "⛔ pattern mode plays nothing for the audio row"
+        );
+
+        // ⛔ Place pattern places the row's notes and leaves the row as it was.
+        place_it(&mut project, id, 0, 9);
+        assert_eq!(
+            row_of(&project, id, keys),
+            bound,
+            "⛔ Place pattern rewrote the row onto a new empty part"
+        );
+        assert!(project
+            .clips_on(keys)
+            .iter()
+            .any(|each| each.content.midi_source() == Some(riff_id)));
+        assert!(
+            project
+                .clips_on(vox)
+                .iter()
+                .any(|each| each.content.audio_source().is_some()),
+            "⛔ Place pattern left the audio row out"
+        );
+
+        // ⛔ And back in the first arrangement the row plays its clip, as it always did.
+        let album = arrangements::list(&project)
+            .iter()
+            .find(|entry| entry.name == "Album")
+            .map(|entry| entry.id)
+            .expect("the first arrangement");
+        let back = arrangements::switch_to(&project, album).expect("the switch back");
+        landed(&mut project, back, 10);
+        assert_eq!(
+            row_of(&project, id, keys).plays(&project),
+            RowPlays::Clip(clip)
+        );
+        assert_eq!(row_of(&project, id, keys).source(&project), Some(riff_id));
+    }
+
+    /// ⛔ C14 (488.2): **A ROW WHOSE CLIP IS PARKED SAYS SO.** ▶ After C11 such a
+    /// row draws its clip, so the page's *Edit* was live, but *Edit* opens the
+    /// clip by id and the editor finds clips on the timeline only: it answered
+    /// *"there is no such clip"*. The view now says which rows are parked, and a
+    /// part, an empty row and a clip on the timeline never are.
+    #[test]
+    fn a_row_whose_clip_is_parked_says_it_is_parked() {
+        use wavelyne_project::arrangements;
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            vox,
+            vox_clip,
+        } = a_rack();
+        let riff = MidiSource::empty("Riff", BAR);
+        let riff_id = riff.id;
+        landed(&mut project, ops::add_midi_source(riff), 5);
+        let place = ops::place_pattern(keys, riff_id, 0, BAR, "Riff");
+        let clip = place
+            .1
+            .iter()
+            .find_map(|edit| match edit.target {
+                Target::Clip { id } => Some(id),
+                _ => None,
+            })
+            .expect("a clip");
+        landed(&mut project, place, 6);
+        let groove = MidiSource::empty("Groove", BAR);
+        let groove_id = groove.id;
+        landed(&mut project, ops::add_midi_source(groove), 7);
+        // Two rows that play a clip each (from before parts), and one that plays a part.
+        let mut old = Pattern::new("Old");
+        old.rows.push(PatternRow {
+            clip: Some(clip),
+            ..PatternRow::new(keys)
+        });
+        old.rows.push(PatternRow {
+            clip: Some(vox_clip),
+            ..PatternRow::new(vox)
+        });
+        old.rows.push(PatternRow {
+            part: Some(groove_id),
+            ..PatternRow::new(drums)
+        });
+        let id = old.id;
+        landed(&mut project, ops::add_pattern(old), 8);
+        let parked = |project: &Project| -> Vec<(String, bool)> {
+            view(project, Some(id)).patterns[0]
+                .rows
+                .iter()
+                .map(|row| (row.name.clone(), row.parked))
+                .collect()
+        };
+        let none = vec![
+            ("Keys".to_owned(), false),
+            ("Vox".to_owned(), false),
+            ("Drums".to_owned(), false),
+        ];
+        assert_eq!(parked(&project), none, "nothing is parked on the timeline");
+
+        // A second arrangement on the timeline: both clips are parked in the first.
+        let made = arrangements::add(&project, "Live", "Album").expect("a second arrangement");
+        landed(&mut project, made, 9);
+        assert!(project.clip(clip).is_none() && project.clip(vox_clip).is_none());
+        assert_eq!(
+            parked(&project),
+            vec![
+                ("Keys".to_owned(), true),
+                ("Vox".to_owned(), true),
+                ("Drums".to_owned(), false),
+            ],
+            "⛔ a row whose clip is parked does not say so (a part never is)"
+        );
+        let drawn = view(&project, Some(id));
+        assert_eq!(
+            drawn.patterns[0].rows[0].clip.as_deref(),
+            Some(clip.to_string().as_str()),
+            "the parked row still draws its clip (C11)"
+        );
+
+        // ⛔ Back in the first arrangement, nothing is parked.
+        let album = arrangements::list(&project)
+            .iter()
+            .find(|entry| entry.name == "Album")
+            .map(|entry| entry.id)
+            .expect("the first arrangement");
+        let back = arrangements::switch_to(&project, album).expect("the switch back");
+        landed(&mut project, back, 10);
+        assert_eq!(parked(&project), none, "the switch back still says parked");
     }
 
     /// ⛔ **The pattern's swing reaches every part, in one step.**

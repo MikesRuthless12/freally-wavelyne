@@ -143,6 +143,31 @@ describe('⛔⛔ TASK-387C — the Pattern / Song switch', () => {
     expect(song).toHaveAttribute('data-hint', 'hints.listenSong');
   });
 
+  it('⛔⛔ is a segmented switch in a well, and the arrows move along it (TASK-437I)', () => {
+    // ⚠ THE LAYOUT PASS: direction C's segmented switch — the pair side by side
+    // in a recessed well, `aria-pressed` per cap (MASTER.md § 2), the arrows
+    // moving between them, mirrored right to left; Enter or Space throws it.
+    render(<TransportBar />);
+    const group = screen.getByTestId('transport-listen');
+    expect(group).toHaveClass('wavelyne-kit-well');
+    const pattern = screen.getByTestId('transport-listen-pattern');
+    const song = screen.getByTestId('transport-listen-song');
+    pattern.focus();
+    fireEvent.keyDown(pattern, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(song);
+    fireEvent.keyDown(song, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(pattern);
+    // ⚠ Moving is not throwing: nothing is sent until a press.
+    expect(asked('transport_listen')).toEqual([]);
+    document.documentElement.dir = 'rtl';
+    try {
+      fireEvent.keyDown(pattern, { key: 'ArrowLeft' });
+      expect(document.activeElement).toBe(song);
+    } finally {
+      document.documentElement.dir = 'ltr';
+    }
+  });
+
   it('⛔⛔ Pattern sends the rack’s open pattern to Rust, and draws Rust’s answer', async () => {
     render(<TransportBar />);
     fireEvent.click(screen.getByTestId('transport-listen-pattern'));

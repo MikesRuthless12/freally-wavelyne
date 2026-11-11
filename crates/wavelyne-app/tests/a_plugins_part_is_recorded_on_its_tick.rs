@@ -48,6 +48,8 @@ use wavelyne_host as _;
 use wavelyne_score as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use serde_json as _;
 use sha2 as _;
@@ -103,7 +105,7 @@ impl ForeignDevice for Generator {
             }),
             1 => self.pending.push(TimedNote {
                 frame: MADE_AT,
-                message: NoteMessage::Off { note: PITCH },
+                message: NoteMessage::off(PITCH),
             }),
             _ => {}
         }

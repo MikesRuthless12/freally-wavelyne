@@ -34,6 +34,8 @@ use wavelyne_host as _;
 use wavelyne_score as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
@@ -67,6 +69,8 @@ fn note(start_tick: u64, length_ticks: u64, pitch: u8, velocity: u8) -> Note {
         pan: 0,
         fine: 0,
         channel: 0,
+        expression: Default::default(),
+        group: 0,
         author: AuthorId::nil(),
     }
 }

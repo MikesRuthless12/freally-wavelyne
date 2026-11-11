@@ -30,6 +30,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -248,6 +249,22 @@ function sharedFleet() {
   return shared;
 }
 
+/**
+ * ⛔ **A fleet of its own, for a case that changes one: a COPY of the shared fleet.** The same
+ * repositories, so the same commits, and the lock pins them exactly as it pins the shared one.
+ *
+ * ▶ 2026-11-10 (0.16.0's closeout): the three cases that changed a fleet each made a new one, a
+ * dozen `git` runs, 0.9–1.0 s alone. Under the whole suite at below-normal priority on half the
+ * CPU those runs crawled past vitest's five seconds, and the cases timed out on three runs in a
+ * row. A copy is a few files, so they no longer wait on `git` at all.
+ */
+function ownFleet() {
+  const { fleet, lock } = sharedFleet();
+  const copy = scratch('fleet');
+  cpSync(fleet, copy, { recursive: true });
+  return { fleet: copy, lock: structuredClone(lock) };
+}
+
 /** Every notices file of `pin` with the bytes it must have, by its name. */
 function noticesBodies(pin) {
   return pin.name === BUILT_HERE
@@ -284,9 +301,8 @@ describe('⛔ staging takes the release builds as they are, and the gate holds e
   });
 
   it('⛔⛔ carries each plugin’s notices, from its repo at its pin, and MIDI Master’s ATTRIBUTION.md beside the ones generated for it', () => {
-    const fleet = scratch('fleet');
+    const { fleet, lock } = ownFleet();
     const stage = join(scratch('stage'), 'bundled-plugins');
-    const lock = releasesOf(fleet, {});
     // ⚠ Each repository moves on after its tag: the stage must still take the pin's.
     for (const name of BUNDLED_NAMES) {
       for (const file of ['THIRD-PARTY-NOTICES.md', 'ATTRIBUTION.md'])
@@ -315,10 +331,9 @@ describe('⛔ staging takes the release builds as they are, and the gate holds e
   });
 
   it('⛔ a release folder that changed since the lock was written fails the gate, by file', () => {
-    const fleet = scratch('fleet');
+    const { fleet, lock } = ownFleet();
     const root = wavelyneIn(fleet);
     const stage = join(scratch('stage'), 'bundled-plugins');
-    const lock = releasesOf(fleet, {});
     const [takelight] = stagePlan({ lock, fleet, stage, root }).filter(
       (copy) => copy.path === 'Freally Takelight.clap',
     );
@@ -331,8 +346,7 @@ describe('⛔ staging takes the release builds as they are, and the gate holds e
   });
 
   it('⛔ names the file when a release folder is gone', () => {
-    const fleet = scratch('fleet');
-    const lock = releasesOf(fleet, {});
+    const { fleet, lock } = ownFleet();
     rmSync(join(fleet, 'Freally Flipcopy'), { recursive: true, force: true });
     expect(() =>
       stagePins({ lock, fleet, stage: join(scratch('stage'), 'x'), root: wavelyneIn(fleet) }),

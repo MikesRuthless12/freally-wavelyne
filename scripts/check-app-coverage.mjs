@@ -104,6 +104,14 @@ export const AREAS = [
   // master for each destination, the car and phone checks, *hear it as*, the
   // Loudness Staircase and the Spec Gate, each named as its Verify names it.
   'master',
+  // ⚠ Phase M7, TASK-437 (2026-11-04): MixSir — the mix on a phone from a QR,
+  // named as its Verify names it (`@mixsir.pair`).
+  'mixsir',
+  // ⚠ Phases M7 to M10, TASK-488.5a (2026-11-08): THE LAYOUT PASS's components and its
+  // disabled sweep (`@kit.components`, `@kit.disabled`), and clip launch with scenes
+  // (`@launch.clips` …), each named as its task's Verify names it.
+  'kit',
+  'launch',
 ];
 
 /**

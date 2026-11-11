@@ -338,3 +338,35 @@ fn the_committed_config_does_not_demand_a_signing_key() {
          outside the project has."
     );
 }
+
+#[test]
+fn the_verifier_driven_here_is_the_one_the_updater_ships() {
+    // ⛔ C12 (488.2): every test above drives `minisign-verify` as THE updater's verifier. That
+    // holds only while the dev-dependency resolves to the very version `tauri-plugin-updater`
+    // links: on 0.16.0's lock the plugin had moved to 0.3.0 while the pin here still said
+    // "0.2", so these tests drove 0.2.5 and proved nothing about the shipped algorithm. One
+    // version in the lock, or the pin has drifted.
+    let lock = fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("Cargo.lock"),
+    )
+    .expect("the workspace's Cargo.lock");
+    let versions: Vec<&str> = lock
+        .split("[[package]]")
+        .filter(|entry| entry.contains("\nname = \"minisign-verify\"\n"))
+        .filter_map(|entry| {
+            entry
+                .lines()
+                .find_map(|line| line.strip_prefix("version = \""))
+                .map(|rest| rest.trim_end_matches('"'))
+        })
+        .collect();
+    assert_eq!(
+        versions.len(),
+        1,
+        "⛔ Cargo.lock holds minisign-verify {versions:?}: the dev-dependency in \
+         src-tauri/Cargo.toml no longer resolves to the version tauri-plugin-updater ships, \
+         so these tests drive another verifier. Pin it to the updater's."
+    );
+}

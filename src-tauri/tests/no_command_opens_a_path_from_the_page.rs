@@ -38,7 +38,8 @@
 //! # The rule, stated so a machine can check it
 //!
 //! A command that takes a parameter named `path` **and reaches the disk or the
-//! shell with it** must call `Session::knows` in its own body. ⚠ Everything else
+//! shell with it** must call `Session::knows` in its own body, or a helper of its
+//! own file whose body does (R9-2: `wave1.rs`' `known`). ⚠ Everything else
 //! must take no path at all and reach a native picker instead.
 //!
 //! ⚠ The rule is about reaching the disk, not about the parameter existing:
@@ -116,6 +117,26 @@ const GATED: &[&str] = &[
     // `samples::prepare` scans and decodes it. ⚠ *Add samples…* takes no path:
     // its files come from the system's own dialog.
     "device_sample_load",
+    // ⛔ **TASK-484's Find Similar** (2026-11-04): the reference a search reads,
+    // and the pair an A/B audition decodes, are explorer rows — each let in only
+    // through `Roots::knows`, the record the browser's preview keeps, before
+    // `Reference::of` prints it or `sounded` decodes it. ⚠ Named `file` and
+    // `other_file` so `PATH_NAMES` sees them: a `reference: String` is a path
+    // this gate would never have looked at. Its scan takes no path at all — it
+    // walks `Roots::searchable`, the producer's own folders.
+    "find_similar_search",
+    "find_similar_audition",
+    // ⛔ **TASK-466's Wavelyne Grain Layers** (2026-11-04): the explorer's previewed file put on
+    // a layer. Let in only through `Roots::knows`, as `device_sample_load` lets a pack's file onto
+    // a pad, before `samples::prepare` scans and decodes it. ⚠ Its *Choose a file…* takes no
+    // path (the system's own dialog), and *Find it again* walks `Roots::searchable` alone.
+    "grain_layers_take",
+    // ⛔ **TASK-444's Kick and Bass Match** (2026-11-04), registered LATE — R9-2, 488.2's review:
+    // its kick and basses are explorer rows, each let in only through `Roots::knows` (wave1.rs'
+    // `known`) before `kickbass::rank_files` or `kickbass::audition` decodes it. ⚠ Named `kick`,
+    // `bass` and `basses`, which `PATH_NAMES` did not have, so this gate never looked at either.
+    "kick_bass_match",
+    "kick_bass_audition",
 ];
 
 /// What "acting on a path" looks like in this file.
@@ -191,6 +212,15 @@ const REACHES_THE_DISK: &[&str] = &[
     // neither; this is its marker, written with the helper rather than after
     // a review found it missing.
     "samples::prepare(",
+    // ⛔ **TASK-484's Find Similar reads behind two helpers too**: `Reference::of`
+    // hashes, decodes and prints a sound or a loop, and `sounded` decodes the
+    // A/B pair — written with the commands, so neither hides a read from this list.
+    "Reference::of(",
+    "sounded(",
+    // ⛔ **TASK-444's Kick and Bass Match reads behind two more** (R9-2): `rank_files` decodes the
+    // kick and every bass on a pool, and `audition` decodes the pair it plays.
+    "kickbass::rank_files(",
+    "kickbass::audition(",
 ];
 
 /// Splits one source file into `(name, body)` for every `#[tauri::command]`
@@ -388,6 +418,11 @@ const PATH_NAMES: &[&str] = &[
     "dest:",
     "location:",
     "root:",
+    // ⛔ R9-2: **Kick and Bass Match's files** (TASK-444) — a sound named for what it is, and
+    // read as a file. ⚠ `basses:` is its own entry: `bass:` is not inside it.
+    "kick:",
+    "bass:",
+    "basses:",
 ];
 
 /// ⚠ Whether a parameter list names something that could be a filesystem path.
@@ -419,6 +454,13 @@ fn the_path_selector_sees_more_than_the_word_path() {
     );
     assert!(names_a_path("folder: String"));
     assert!(names_a_path("destination: Option<String>"));
+    // ⛔ R9-2: **Kick and Bass Match's files** (TASK-444) arrive as `kick`, `bass` and
+    // `basses` — explorer rows the page names — and this selector saw none of them.
+    assert!(
+        names_a_path("audio: tauri::State<'_, Audio>, kick: String, basses: Vec<String>"),
+        "⛔ Kick and Bass Match's kick and basses are paths this gate cannot see"
+    );
+    assert!(names_a_path("kick: String, bass: String, cents: f64"));
     // ⚠ **The negative control.** A gate that answered `true` for everything
     // would satisfy every assertion above and flag all fifty commands, which is
     // the version people delete.
@@ -426,10 +468,106 @@ fn the_path_selector_sees_more_than_the_word_path() {
     assert!(!names_a_path("track: String, holder: String"));
 }
 
+/// ⛔ **The helpers in one file that call `knows(` in their own body** — R9-2. `wave1.rs` lets
+/// its kick and basses in through one `known(&audio, &kick)` (`Roots::knows` inside), so a
+/// command that calls such a helper calls `knows` as surely as one that writes it out.
+///
+/// ⚠ Free functions only, read to their closing `}` at the start of a line, and never a command
+/// itself: a command's own `knows(` is read in its own body.
+fn knowing_helpers(source: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut previous = "";
+    let mut lines = source.lines();
+    while let Some(line) = lines.next() {
+        let after = ["fn ", "pub fn ", "pub(crate) fn "]
+            .iter()
+            .find_map(|shape| line.strip_prefix(shape));
+        let command = previous.starts_with("#[tauri::command");
+        previous = line;
+        let Some(after) = after else {
+            continue;
+        };
+        if command {
+            continue;
+        }
+        let Some(name) = after
+            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .next()
+            .filter(|name| !name.is_empty())
+        else {
+            continue;
+        };
+        // ⚠ A body on its own line (`fn x() -> u8 { 1 }`) ends there; any other runs to its `}`.
+        let mut body = String::new();
+        if line.trim_end().ends_with('}') {
+            body.push_str(line);
+        } else {
+            for inner in lines.by_ref() {
+                if inner == "}" {
+                    break;
+                }
+                body.push_str(inner);
+                body.push('\n');
+            }
+        }
+        if body.contains("knows(") {
+            found.push(name.to_owned());
+        }
+    }
+    found
+}
+
+/// Whether `body` calls `helper` — `helper(` with no identifier character in front.
+fn calls(body: &str, helper: &str) -> bool {
+    let needle = format!("{helper}(");
+    body.match_indices(&needle).any(|(at, _)| {
+        !body[..at]
+            .chars()
+            .next_back()
+            .is_some_and(|c| c.is_alphanumeric() || c == '_')
+    })
+}
+
+/// ⛔ **The helper reader, its negative control first** — R9-2. A reader that took every helper
+/// would accept a command whose helper only opens the file.
+#[test]
+fn a_helper_counts_only_when_it_calls_knows() {
+    let source = "fn one() -> u8 { 1 }\n\n\
+                  fn known(audio: &Audio, path: &str) -> Option<PathBuf> {\n    \
+                  audio.roots.knows(path)\n}\n\nfn opened(path: &str) -> File {\n    \
+                  File::open(path)\n}\n\n#[tauri::command]\npub fn guarded(path: String) {\n    \
+                  roots.knows(&path);\n}\n";
+    assert_eq!(
+        knowing_helpers(source),
+        vec!["known".to_owned()],
+        "⛔ a one-line body ran on into the next helper's"
+    );
+    assert!(calls("let kick = known(&audio, &kick)", "known"));
+    assert!(
+        !calls("let kick = unknown(&audio, &kick)", "known"),
+        "⛔ `unknown(` is not a call of `known`"
+    );
+    // ⚠ The real one: wave1.rs' commands reach `knows` through it.
+    let wave1 = sources()
+        .into_iter()
+        .find(|(name, _)| name == "wave1.rs")
+        .expect("⚠ wave1.rs is gone — Kick and Bass Match's commands moved");
+    assert!(knowing_helpers(&wave1.1).contains(&"known".to_owned()));
+}
+
 #[test]
 fn no_command_opens_a_path_the_page_supplied() {
-    // ⛔ Every file's commands ([`sources`]), not `main.rs`'s alone.
-    let all = every_command();
+    // ⛔ Every file's commands ([`sources`]), not `main.rs`'s alone — each with the helpers of
+    // its own file that call `knows` ([`knowing_helpers`]).
+    let all: Vec<(String, String, Vec<String>)> = sources()
+        .iter()
+        .flat_map(|(_, source)| {
+            let knowing = knowing_helpers(source);
+            commands(source)
+                .into_iter()
+                .map(move |(name, body)| (name, body, knowing.clone()))
+        })
+        .collect();
     assert!(
         all.len() > 20,
         "the parser found {} commands, which means it stopped parsing rather than passing",
@@ -437,14 +575,14 @@ fn no_command_opens_a_path_the_page_supplied() {
     );
 
     let mut takes_path = Vec::new();
-    for (name, body) in &all {
+    for (name, body, knowing) in &all {
         let Some(close) = body.find(')') else {
             continue;
         };
         // ⚠ In the parameter list, not anywhere in the body — a local called
         // `path` is fine and is what most of these commands build.
         if names_a_path(&body[..close]) {
-            takes_path.push((name.clone(), body.clone()));
+            takes_path.push((name.clone(), body.clone(), knowing.clone()));
         }
     }
     assert!(
@@ -453,11 +591,13 @@ fn no_command_opens_a_path_the_page_supplied() {
     );
 
     let mut acted = 0_usize;
-    for (name, body) in &takes_path {
+    let mut selected = Vec::new();
+    for (name, body, knowing) in &takes_path {
         if !REACHES_THE_DISK.iter().any(|call| body.contains(call)) {
             continue;
         }
         acted += 1;
+        selected.push(name.as_str());
         assert!(
             GATED.contains(&name.as_str()),
             "⛔ `{name}` takes a `path` from the webview and reaches the disk with it, and it \
@@ -467,15 +607,29 @@ fn no_command_opens_a_path_the_page_supplied() {
              `Session::knows` first and add it to `GATED` here, deliberately."
         );
         assert!(
-            body.contains("knows("),
-            "⛔ `{name}` is listed as gated but never calls `Session::knows`. \
-             The list is not the gate; the call is."
+            body.contains("knows(") || knowing.iter().any(|helper| calls(body, helper)),
+            "⛔ `{name}` is listed as gated but never calls `Session::knows`, nor a helper of \
+             its file that does. The list is not the gate; the call is."
         );
     }
     assert!(
         acted >= 5,
         "only {acted} path-taking commands were found to reach the disk, and there are five \
          — the classifier has stopped matching and this gate is passing by selecting nothing"
+    );
+    // ⛔⛔ **EVERY COMMAND ON THE LIST IS ONE THIS GATE ACTUALLY CHECKED** — R9-2. Kick and Bass
+    // Match's two read the page's paths and the selector saw neither; a name on `GATED` that the
+    // selector does not reach is a command nobody is checking, and the list says otherwise.
+    let unchecked: Vec<&str> = GATED
+        .iter()
+        .copied()
+        .filter(|name| !selected.contains(name))
+        .collect();
+    assert!(
+        unchecked.is_empty(),
+        "⛔ on `GATED` but never selected as taking a path and reaching the disk: {unchecked:?} — \
+         its parameter's name is missing from `PATH_NAMES`, or its disk call from \
+         `REACHES_THE_DISK`, or it is gone and its line should go with it"
     );
 }
 

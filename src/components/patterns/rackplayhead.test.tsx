@@ -84,6 +84,7 @@ function aRow(): PatternRackRow {
     lengthTicks: BAR,
     part: 'part-keys',
     parts: [{ id: 'part-keys', name: 'Verse' }],
+    parked: false,
     steps: {
       notes: [],
       truncated: false,

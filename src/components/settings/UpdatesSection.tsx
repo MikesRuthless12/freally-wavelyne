@@ -37,7 +37,7 @@ import { useBuild } from '../../state/build';
 import { usePreferences } from '../../state/preferences';
 import { checkForUpdates, loadUpdateEndpoint, useUpdates } from '../../state/updates';
 import { Toggle } from '../controls/Toggle';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 import { readableDate } from '../updates/format';
 import { OfferAnswers, OfferDate, OfferNotes, OfferSize } from '../updates/UpdateOffer';
 
@@ -100,22 +100,35 @@ export function UpdatesSection() {
           <span className="wavelyne-field-label">{t('updates.lastChecked')}</span>
           <span className="wavelyne-field-description">{t('updates.lastCheckedHint')}</span>
         </span>
-        <span className="wavelyne-readout" data-testid="updates-last-checked">
-          {/* ⚠ "Never" is the honest answer for a fresh install and it is the
-              one most producers will see, because the toggle below is off. */}
-          {readableDate(lastChecked, 'dateTime') ?? t('updates.never')}
+        <span className="wavelyne-settings-actions">
+          <span className="wavelyne-readout" data-testid="updates-last-checked">
+            {/* ⚠ "Never" is the honest answer for a fresh install and it is the
+                one most producers will see, because the toggle below is off. */}
+            {readableDate(lastChecked, 'dateTime') ?? t('updates.never')}
+          </span>
+          {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): *Check for updates* is a small icon
+            beside the date it moves, its name its tooltip (*Checking…* while it
+            looks) — not a long key. The page's one rendered key is *Install and
+            restart*, and only while there is an update to install. */}
+          <IconButton
+            glyph="refresh"
+            label={phase.kind === 'checking' ? t('updates.checking') : t('updates.check')}
+            testId="updates-check"
+            disabled={busy || !hasBackend()}
+            // ⛔ Disabled says why: no backend to ask, or a check or install under way.
+            disabledReason={
+              !hasBackend()
+                ? t('settings.noBackend')
+                : phase.kind === 'installing'
+                  ? t('updates.installing')
+                  : t('updates.checking')
+            }
+            onClick={() => {
+              void checkForUpdates();
+            }}
+          />
         </span>
       </div>
-
-      <HardButton
-        data-testid="updates-check"
-        disabled={busy || !hasBackend()}
-        onClick={() => {
-          void checkForUpdates();
-        }}
-      >
-        {phase.kind === 'checking' ? t('updates.checking') : t('updates.check')}
-      </HardButton>
 
       {/* ── The opt-in ─────────────────────────────────────────────────── */}
       {/* ⛔ The rendered switch, as every other on/off setting is (owner,

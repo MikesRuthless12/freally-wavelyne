@@ -99,7 +99,11 @@ fn heading<'a>(source: &'a str, name: &str) -> &'a str {
 /// ⚠ And a clip converted to audio (F2-13): it warms its instrument's files
 /// and renders the clip. ⚠ And a clip's rendition (TASK-412, TASK-413): it
 /// reads a whole take and runs the pitch move and the stretch over it.
-const SLOW: [&str; 13] = [
+/// ⚠ And a chop's points (TASK-437S, R9-1): `playlist::chop_points` opens and
+/// decodes every chosen clip's file for its transients, or reads its regions —
+/// a selection of long takes held every command, and the playback worker, for
+/// as long as the disk and the decoder took.
+const SLOW: [&str; 14] = [
     "make_rendition(",
     "rendition::shared(",
     "recipe::of(",
@@ -113,6 +117,7 @@ const SLOW: [&str; 13] = [
     "export_hosted(",
     "dragout::audio(",
     "clipconvert::render(",
+    "chop_points(",
 ];
 
 /// The files the lock gate reads — every `.rs` under `src/`, by its path from

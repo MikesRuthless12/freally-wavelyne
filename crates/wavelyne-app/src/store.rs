@@ -311,6 +311,58 @@ pub(crate) fn update_document_whole_in(
     update_with(dir, name, |path| read_whole(path, most), change)
 }
 
+/// ⛔ **A settings document's `given` read as a `T`, a field at a time** — `T`'s defaults, with
+/// every field of `given` this build reads the same way laid over them; one it cannot read keeps
+/// its default. ⚠ Objects are followed into, so a bad field inside `playing` costs that field and
+/// not the rest of `playing`; a field `T` does not have is ignored. ▶ `midi.json`'s reader
+/// (`midiin::parse`, R4-7) and `retro.json`'s (`retro::RetroSettings::parse`).
+pub(crate) fn lenient<T>(given: &serde_json::Value) -> T
+where
+    T: Default + serde::Serialize + serde::de::DeserializeOwned,
+{
+    let Ok(mut kept) = serde_json::to_value(T::default()) else {
+        return T::default();
+    };
+    absorb::<T>(&mut kept, &mut String::new(), given);
+    serde_json::from_value(kept).unwrap_or_default()
+}
+
+/// [`lenient`]'s walk: `given`'s fields laid into `kept` at `at` (a JSON
+/// pointer), each kept only if the whole still reads as a `T`.
+fn absorb<T: serde::de::DeserializeOwned>(
+    kept: &mut serde_json::Value,
+    at: &mut String,
+    given: &serde_json::Value,
+) {
+    let serde_json::Value::Object(fields) = given else {
+        return;
+    };
+    for (key, value) in fields {
+        let before = at.len();
+        // ⚠ Escaped, so a key from the file cannot name a path of its own.
+        at.push('/');
+        at.push_str(&key.replace('~', "~0").replace('/', "~1"));
+        match kept.pointer(at) {
+            None => {}
+            Some(current) if current.is_object() && value.is_object() => {
+                absorb::<T>(kept, at, value);
+            }
+            Some(current) => {
+                let was = current.clone();
+                if let Some(slot) = kept.pointer_mut(at) {
+                    *slot = value.clone();
+                }
+                if serde_json::from_value::<T>(kept.clone()).is_err() {
+                    if let Some(slot) = kept.pointer_mut(at) {
+                        *slot = was;
+                    }
+                }
+            }
+        }
+        at.truncate(before);
+    }
+}
+
 /// ⛔⛔ **DELEGATED. THERE IS ONE ATOMIC WRITER AND THIS IS NOT IT.**
 ///
 /// ▶ This file used to carry its own `write_atomic`, and it was weaker than

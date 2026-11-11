@@ -28,6 +28,12 @@ ts-rs.workspace = true
 # plays rather than one that vanishes.
 serde_json.workspace = true
 
+# ⛔ **The feels: `.feel.toml`** — Wavelyne Groove's format (TASK-445), the forty
+# factory feels and a producer's own, read as TOML the way a person writes it.
+# ⚠ Already in the graph (the lessons' Days, the drum synth's recipes): no new
+# licence, and nothing on the audio thread — a feel is read when it is chosen.
+toml.workspace = true
+
 # ⛔ **The synth core: Freally MIDI Master's own `synth`, at the workspace's
 # shared tag** (TASK-077, then TASK-312). `Crucible` is a thin host over it and
 # authors no DSP; every sound it makes is this crate's, so that a preset made in

@@ -629,6 +629,7 @@
     "clock": {
       "day": "Bu ders",
       "days": "Çalışma günleri",
+      "label": "Çalışma süresi",
       "time": "{{d}} g {{h}} sa {{m}} dk {{s}} sn",
       "total": "Tüm dersler"
     },
@@ -875,6 +876,15 @@
       "verse-chorus": "kıta–nakarat",
       "verse-chorus-bridge": "kıta–nakarat–köprü",
       "wide": "iyice bir yanda"
+    },
+    "dayLabel": "Gün {{n}}",
+    "legend": "Günlerdeki işaretlerin anlamı",
+    "legendKind": {
+      "passed": "Geçildi",
+      "today": "Bulunduğun yer",
+      "review": "Tekrar",
+      "checkpoint": "Kontrol noktası",
+      "ahead": "Henüz ulaşılmadı"
     }
   },
   "listen": {
@@ -1111,7 +1121,6 @@
     "samples": "Örnekler",
     "save": "PDF'yi kaydet",
     "scheme": "Kafiye düzeni",
-    "short": "PDF",
     "song": "Şarkı",
     "suggest": {
       "bass": "bas gitar, kontrbas, synth bas, 808",

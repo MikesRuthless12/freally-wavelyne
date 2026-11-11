@@ -177,6 +177,9 @@ describe('the Kumite panel', () => {
     reply['kumite_stop'] = { serial: 4 };
     render(<Kumite members={MEMBERS} />);
 
+    // ⛔ TASK-437I: a named icon beside the title, not a long key.
+    expect(screen.getByTestId('room-kumite-stop')).toHaveClass('wavelyne-kit-cap');
+    expect(screen.getByTestId('room-kumite-stop')).toHaveAccessibleName('room.kumiteStop');
     await userEvent.click(screen.getByTestId('room-kumite-stop'));
     await waitFor(() => {
       expect(calls.map((call) => call.name)).toContain('kumite_stop');

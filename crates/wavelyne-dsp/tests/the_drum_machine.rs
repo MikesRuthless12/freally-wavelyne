@@ -39,6 +39,7 @@ use serde as _;
 use serde_json as _;
 use synth as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 const RATE: f64 = 48_000.0;
@@ -68,7 +69,7 @@ fn play(device: &mut dyn StockDevice, hits: &[(usize, u8, f32)], frames: usize) 
                 message: if velocity > 0.0 {
                     NoteMessage::on(note, velocity)
                 } else {
-                    NoteMessage::Off { note }
+                    NoteMessage::off(note)
                 },
             })
             .collect();
@@ -993,7 +994,7 @@ fn a_steps_place_is_its_own_hits() {
     };
     let (_, right) = snare(&[
         (1, placed(38, 0.9, -1.0, 0.0)),
-        (100, NoteMessage::Off { note: 38 }),
+        (100, NoteMessage::off(38)),
         (4_800, on(38, 0.9)),
     ]);
     assert!(
@@ -1008,13 +1009,10 @@ fn a_steps_place_is_its_own_hits() {
 
     // ⛔ And a voice keeps the place it was struck at: a later hit panned the
     // other way does not drag the first one's tail across the field.
-    let (alone, _) = snare(&[
-        (1, placed(38, 0.9, -1.0, 0.0)),
-        (100, NoteMessage::Off { note: 38 }),
-    ]);
+    let (alone, _) = snare(&[(1, placed(38, 0.9, -1.0, 0.0)), (100, NoteMessage::off(38))]);
     let (beside, _) = snare(&[
         (1, placed(38, 0.9, -1.0, 0.0)),
-        (100, NoteMessage::Off { note: 38 }),
+        (100, NoteMessage::off(38)),
         (2_400, placed(38, 0.9, 1.0, 0.0)),
     ]);
     assert!(loudest(&alone[2_400..]) > 0.01, "the snare's tail had gone");

@@ -15,6 +15,11 @@
  * ⚠ **Drawn when there is something to say**: a slot, or an instrument list on
  * screen whose PACK keys could add one. Anywhere else — a folder of samples,
  * the effects — an empty rack is a box about nothing.
+ *
+ * ⛔ THE LAYOUT PASS (TASK-437I): the kit's panel header (its title and count),
+ * *Export* its one main key at the foot, where its action reads last; each slot's
+ * *Swap* and *Remove* the kit's small icons — named, their names their tooltips —
+ * and the instrument a slot came from on the kit's tooltip, not a native one.
  */
 
 import { useTranslation } from 'react-i18next';
@@ -22,7 +27,8 @@ import { useTranslation } from 'react-i18next';
 import { exportPack, playSlot, removeSlot, swapSlot, usePack } from '../../state/pack';
 import { isFactory, useBrowser, viewOf } from '../../state/browser';
 import { HardButton } from '../hardware/HardButton';
-import { CrossMark, SwapMark } from './marks';
+import { IconButton } from '../kit/IconButton';
+import { PanelHeader } from '../kit/Panel';
 
 export function PackRack() {
   const { t, i18n } = useTranslation();
@@ -46,12 +52,11 @@ export function PackRack() {
 
   return (
     <section className="wavelyne-pack" data-testid="pack" aria-label={t('pack.title')}>
-      <h3 className="wavelyne-browser-heading">
-        {t('pack.title')}{' '}
-        <span className="wavelyne-browser-count" data-testid="pack-count">
+      <PanelHeader title={t('pack.title')}>
+        <span className="wavelyne-pack-count" data-testid="pack-count">
           {t('pack.count', { n: view.slots.length, max: view.max })}
         </span>
-      </h3>
+      </PanelHeader>
       {view.slots.length === 0 ? (
         <p className="wavelyne-browser-note" data-testid="pack-empty">
           {t('pack.empty', { max: view.max })}
@@ -67,34 +72,32 @@ export function PackRack() {
                 className="wavelyne-browser-row"
                 data-testid={`pack-play-${index}`}
                 aria-label={t('pack.play', { name: slot.name })}
-                title={slot.instrument}
+                data-tip={slot.instrument}
                 onClick={() => void playSlot(index, slot.name)}
               >
                 <span className="wavelyne-browser-name">{slot.name}</span>
                 <span className="wavelyne-browser-count">{seconds.format(slot.seconds)}</span>
               </button>
-              <button
-                type="button"
-                className="wavelyne-browser-hear"
-                data-testid={`pack-swap-${index}`}
-                aria-label={t('pack.swap', { name: slot.name })}
-                title={t('pack.swap', { name: slot.name })}
-                disabled={busy}
-                onClick={() => void swapSlot(index)}
-              >
-                <SwapMark />
-              </button>
-              <button
-                type="button"
-                className="wavelyne-browser-hear"
-                data-testid={`pack-remove-${index}`}
-                aria-label={t('pack.remove', { name: slot.name })}
-                title={t('pack.remove', { name: slot.name })}
-                disabled={busy}
-                onClick={() => void removeSlot(index)}
-              >
-                <CrossMark />
-              </button>
+              <span className="wavelyne-browser-actions" role="group" aria-label={slot.name}>
+                <IconButton
+                  glyph="reroll"
+                  size="sm"
+                  label={t('pack.swap', { name: slot.name })}
+                  testId={`pack-swap-${index}`}
+                  disabled={busy}
+                  disabledReason={t('pack.rendering')}
+                  onClick={() => void swapSlot(index)}
+                />
+                <IconButton
+                  glyph="cancel"
+                  size="sm"
+                  label={t('pack.remove', { name: slot.name })}
+                  testId={`pack-remove-${index}`}
+                  disabled={busy}
+                  disabledReason={t('pack.rendering')}
+                  onClick={() => void removeSlot(index)}
+                />
+              </span>
             </li>
           ))}
         </ul>
@@ -120,9 +123,10 @@ export function PackRack() {
         </p>
       ) : null}
       <HardButton
+        primary
         data-testid="pack-export"
         disabled={busy || view.slots.length === 0}
-        title={t('pack.exportHint')}
+        data-tip={t('pack.exportHint')}
         data-hint={t('pack.exportHint')}
         onClick={() => void exportPack()}
       >

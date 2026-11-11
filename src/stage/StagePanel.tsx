@@ -5,11 +5,11 @@
  * The region `stage` (`components/layout/regionContent.tsx`): a header with the track the stage
  * follows, and the stage under it, playing that track's notes on Wavelyne's transport.
  *
- * - ⛔ **The picker lists the project's MIDI tracks by name, in the arrangement's order**, after
- *   its default, *the selected track* — the one the arrangement and the mixer have selected
- *   (`follow.ts`' `followedTrack`). ⚠ The mixer's own track picker (`TrackSourcePicker`), so the
- *   two read alike: a native `<select>`, its first option the default.
- * - ⛔ **Empty** (§ 8.10): with no MIDI track to follow — none picked, and the selection not one —
+ * - ⛔⛔ **_Follow_ ticks the project's MIDI tracks, by name, in the arrangement's order** —
+ *   TASK-437J: the kit's multi-select, *All* on top and ticked by default (`follow.ts`'
+ *   `chooseParts`). The selected track leads while it is ticked, else the first ticked
+ *   (`followedTrack`): what stands is its, and on a piano every ticked track plays with it.
+ * - ⛔ **Empty** (§ 8.10): with no MIDI track to follow — none, or none ticked —
  *   it asks for one, and ⚠ no stage is mounted before a track is ever followed, so three is not
  *   fetched for nothing. ⛔ One that has stood is kept, hidden, under the words (R1-2): the next
  *   track followed is drawn on the same stage, never a second WebGL2 context.
@@ -62,20 +62,22 @@
  * track (`stage-arm-hint`).
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Toggle } from '../components/controls/Toggle';
-import { TrackSourcePicker } from '../components/mixer/TrackSourcePicker';
+import { Dropdown, MultiDropdown } from '../components/kit/Dropdown';
+import { Segmented } from '../components/kit/Segmented';
 import { KEY_LABELS, QUALITY_PREFS, type KeyLabels, type QualityPref } from '../score/state/prefs';
 import { useArrangement, useMixer } from '../state/seam';
 import {
   DRUM_STANDS,
   chooseInstrument,
+  chooseParts,
   followTrack,
   followedTrack,
   isDrumStand,
-  pickTrack,
+  tickedTracks,
   useMidiTracks,
   useStageFollow,
   watchStage,
@@ -120,16 +122,17 @@ export function StagePanel() {
   const { t, i18n } = useTranslation();
   const tracks = useMidiTracks();
   const selected = useMixer((state) => state.selected);
-  const picked = useStageFollow((state) => state.picked);
+  const parts = useStageFollow((state) => state.parts);
   const input = useStageFollow((state) => state.input);
   const stand = useStageFollow((state) => state.stand);
   const chosen = useStageFollow((state) => state.instruments);
   const tooMany = useStageFollow((state) => state.tooMany);
   const armed = useArmedTrack();
   const { keyLabels, fingerNumbers, kitLeftHanded, quality, skinTone } = useStageSettings();
-  const trackId = followedTrack(picked, selected, tracks);
-  // ⚠ The pick shown is the pick that holds: one gone from the project reads as the default.
-  const shown = picked !== null && tracks.some((track) => track.trackId === picked) ? picked : null;
+  // ⛔ TASK-437J: the ticked tracks, and the one that leads them. ⚠ Held while neither moves, so a
+  // render is not a new band.
+  const ticked = useMemo(() => tickedTracks(parts, tracks), [parts, tracks]);
+  const trackId = followedTrack(ticked, selected);
   // ⛔ A stage stands for the followed track — unless the bridge refused it (R1-5: past the
   // stage's bound), and then nothing of the stage's is offered, only the word why.
   const standing = trackId !== null && tooMany === null;
@@ -193,59 +196,52 @@ export function StagePanel() {
 
   useEffect(() => watchStage(), []);
   useEffect(() => {
-    void followTrack(trackId);
-  }, [trackId]);
+    void followTrack(trackId, ticked);
+  }, [trackId, ticked]);
 
   return (
     // ⛔ TASK-377: the scope the stage's own keys answer in (`lib/shortcuts.ts`).
     <div className="wavelyne-stage-panel" data-testid="stage-panel" data-shortcut-scope="stage">
       <div className="wavelyne-stage-header" data-fluid-row>
-        <TrackSourcePicker
-          className="wavelyne-strip-input"
+        {/* ⛔ TASK-437J: the tracks the stage plays — every one ticked, kept as *All* so a track
+            added joins. */}
+        <MultiDropdown
           label={t('panels.stageView.follow')}
-          ariaLabel={t('panels.stageView.followLabel')}
-          none={t('panels.stageView.selected')}
-          value={shown}
-          sources={tracks}
-          onChange={pickTrack}
+          description={t('panels.stageView.followTracks')}
+          value={ticked}
+          options={tracks.map((track) => ({ value: track.trackId, label: track.name }))}
+          onChange={(next) => {
+            chooseParts(next.length === tracks.length ? 'all' : next);
+          }}
           testId="stage-follow"
         />
         {trackId !== null && (piano || fretted || drums) && (
-          <label className="wavelyne-strip-input">
-            <span className="wavelyne-strip-input-label">
-              {t('score:settings.sections.instrument')}
-            </span>
-            <select
-              value={chosen[trackId] ?? ''}
-              aria-label={t('panels.stageView.instrumentLabel')}
-              data-testid="stage-instrument"
-              onChange={(event) => {
-                const raw = event.target.value;
-                // ⚠ Only what this track's family offers: anything else is its own again.
-                const drumStand = isDrumStand(raw) ? raw : null;
-                const model = isStageModel(raw) ? raw : null;
-                const chosen: StageChoice | null = drums ? drumStand : model;
-                void chooseInstrument(trackId, chosen);
-              }}
-            >
-              <option value="">{t('panels.stageView.pianoOwn')}</option>
-              {drums
-                ? DRUM_STANDS.map((id) => (
-                    <option key={id} value={id}>
-                      {drumNames[id]}
-                    </option>
-                  ))
-                : FAMILIES.map(({ family, models, names }) => (
-                    <optgroup key={family} label={familyNames[family]}>
-                      {models.map((id) => (
-                        <option key={id} value={id}>
-                          {(names as Readonly<Record<string, string>>)[id]}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-            </select>
-          </label>
+          // ⛔ TASK-437I: the kit's dropdown — each of the thirteen with its family beside it.
+          <Dropdown<string>
+            label={t('score:settings.sections.instrument')}
+            description={t('panels.stageView.instrumentLabel')}
+            value={chosen[trackId] ?? ''}
+            testId="stage-instrument"
+            options={[
+              { value: '', label: t('panels.stageView.pianoOwn') },
+              ...(drums
+                ? DRUM_STANDS.map((id) => ({ value: id, label: drumNames[id] }))
+                : FAMILIES.flatMap(({ family, models, names }) =>
+                    models.map((id) => ({
+                      value: id,
+                      label: (names as Readonly<Record<string, string>>)[id] ?? id,
+                      detail: familyNames[family],
+                    })),
+                  )),
+            ]}
+            onChange={(raw) => {
+              // ⚠ Only what this track's family offers: anything else is its own again.
+              const drumStand = isDrumStand(raw) ? raw : null;
+              const model = isStageModel(raw) ? raw : null;
+              const choice: StageChoice | null = drums ? drumStand : model;
+              void chooseInstrument(trackId, choice);
+            }}
+          />
         )}
         {kit && (
           <Toggle
@@ -260,25 +256,15 @@ export function StagePanel() {
           <GuitarControls trackId={trackId} neck={neck} />
         )}
         {piano && (
-          <label className="wavelyne-strip-input">
-            <span className="wavelyne-strip-input-label">
-              {t('score:settings.keyLabels.label')}
-            </span>
-            <select
-              value={keyLabels}
-              data-testid="stage-labels"
-              onChange={(event) => {
-                const mode = KEY_LABELS.find((known) => known === event.target.value);
-                if (mode !== undefined) setKeyLabels(mode);
-              }}
-            >
-              {KEY_LABELS.map((mode) => (
-                <option key={mode} value={mode}>
-                  {labelNames[mode]}
-                </option>
-              ))}
-            </select>
-          </label>
+          // ⛔ TASK-437I: three short choices, each worth seeing — a segmented switch.
+          <Segmented<KeyLabels>
+            label={t('score:settings.keyLabels.label')}
+            showLabel
+            value={keyLabels}
+            testId="stage-labels"
+            options={KEY_LABELS.map((mode) => ({ value: mode, label: labelNames[mode] }))}
+            onChange={setKeyLabels}
+          />
         )}
         {(piano || fretted) && (
           // ⚠ The fretting fingers' numbers too, on a neck (Handscore's FR-019).
@@ -291,59 +277,35 @@ export function StagePanel() {
         )}
         {standing && (
           <>
-            <label className="wavelyne-strip-input">
-              <span className="wavelyne-strip-input-label">{t('score:view.label')}</span>
-              <select
-                value={view}
-                data-testid="stage-view-shot"
-                onChange={(event) => {
-                  const shot = shots.find((known) => known === event.target.value);
-                  if (shot !== undefined) setView(shot);
-                }}
-              >
-                {shots.map((shot) => (
-                  <option key={shot} value={shot}>
-                    {shotNames[shot]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="wavelyne-strip-input">
-              <span className="wavelyne-strip-input-label">
-                {t('score:settings.quality.label')}
-              </span>
-              <select
-                value={quality}
-                data-testid="stage-quality"
-                onChange={(event) => {
-                  const chosen = QUALITY_PREFS.find((known) => known === event.target.value);
-                  if (chosen !== undefined) setQuality(chosen);
-                }}
-              >
-                {QUALITY_PREFS.map((preset) => (
-                  <option key={preset} value={preset}>
-                    {qualityNames[preset]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="wavelyne-strip-input">
-              <span className="wavelyne-strip-input-label">{t('score:settings.skinTone')}</span>
-              <select
-                value={skinTone}
-                data-testid="stage-skin-tone"
-                onChange={(event) => {
-                  const tone = TONES.find((known) => String(known) === event.target.value);
-                  if (tone !== undefined) setSkinTone(tone);
-                }}
-              >
-                {TONES.map((tone) => (
-                  <option key={tone} value={tone}>
-                    {count.format(tone)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Dropdown<Shot>
+              label={t('score:view.label')}
+              value={view}
+              testId="stage-view-shot"
+              options={shots.map((shot) => ({ value: shot, label: shotNames[shot] }))}
+              onChange={setView}
+            />
+            <Segmented<QualityPref>
+              label={t('score:settings.quality.label')}
+              showLabel
+              value={quality}
+              testId="stage-quality"
+              options={QUALITY_PREFS.map((preset) => ({
+                value: preset,
+                label: qualityNames[preset],
+              }))}
+              onChange={setQuality}
+            />
+            <Segmented<string>
+              label={t('score:settings.skinTone')}
+              showLabel
+              value={String(skinTone)}
+              testId="stage-skin-tone"
+              options={TONES.map((tone) => ({ value: String(tone), label: count.format(tone) }))}
+              onChange={(raw) => {
+                const tone = TONES.find((known) => String(known) === raw);
+                if (tone !== undefined) setSkinTone(tone);
+              }}
+            />
           </>
         )}
         <span className="wavelyne-region-fill" aria-hidden="true" />

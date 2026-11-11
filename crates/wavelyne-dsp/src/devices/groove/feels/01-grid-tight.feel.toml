@@ -1,0 +1,22 @@
+format_version = 1
+
+[meta]
+id = "grid-tight"
+name = "Grid Tight"
+genre = ["utility"]
+reference_bpm = 120
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "Every lane on the grid at its own velocity: the control every other feel is heard against."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0

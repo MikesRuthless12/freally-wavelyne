@@ -27,8 +27,9 @@ import type { SpecTargets } from '../bindings/SpecTargets';
 import type { StaircaseSettings } from '../bindings/StaircaseSettings';
 import type { StaircaseView } from '../bindings/StaircaseView';
 
-/** The window's three tabs, in the owner's order. */
-export const FINAL_CHECK_TABS = ['speakers', 'staircase', 'specgate'] as const;
+/** The window's four tabs, in the owner's order. */
+// ⛔ TASK-437C: Masters first (the destinations, their table and the export), and the default.
+export const FINAL_CHECK_TABS = ['masters', 'speakers', 'staircase', 'specgate'] as const;
 
 /** One of the tabs. */
 export type FinalCheckTab = (typeof FINAL_CHECK_TABS)[number];
@@ -62,7 +63,7 @@ interface FinalCheckStore {
 
 export const useFinalCheck = create<FinalCheckStore>(() => ({
   open: null,
-  tab: 'speakers',
+  tab: 'masters',
   staircase: null,
   report: null,
   mix: null,

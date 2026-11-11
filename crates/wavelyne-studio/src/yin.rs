@@ -78,12 +78,26 @@ impl Yin {
     /// For frames of `window` samples (at least 8) at `sample_rate` (held to 1–768 kHz). A window
     /// under [`window_for`] the rate shortens the longest period looked for to fit.
     pub fn new(sample_rate: f32, window: usize) -> Self {
+        Self::with_range(sample_rate, window, MIN_HZ, MAX_HZ)
+    }
+
+    /// ⛔ **The same detector over another range of pitches** — Wavelyne's TASK-441: the low
+    /// end's kicks and subs sit at 25–320 Hz, under [`MIN_HZ`], and are tracked on a signal
+    /// decimated to a few kilohertz (`crate::lowend`). One YIN, not a second: only the lags it
+    /// looks between move. A range that is not a number, or upside down, is the default one.
+    pub fn with_range(sample_rate: f32, window: usize, min_hz: f32, max_hz: f32) -> Self {
         let sample_rate = rate(sample_rate);
         let window = window.max(8);
+        let (min_hz, max_hz) =
+            if min_hz.is_finite() && max_hz.is_finite() && min_hz > 0.0 && max_hz > min_hz {
+                (min_hz, max_hz)
+            } else {
+                (MIN_HZ, MAX_HZ)
+            };
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let (longest, shortest) = (
-            (sample_rate / MIN_HZ).ceil() as usize,
-            (sample_rate / MAX_HZ).floor() as usize,
+            (sample_rate / min_hz).ceil() as usize,
+            (sample_rate / max_hz).floor() as usize,
         );
         let max_lag = longest.min((window - 1) / 2);
         Self {

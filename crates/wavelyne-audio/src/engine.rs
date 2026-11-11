@@ -96,6 +96,10 @@ pub struct Controls {
     /// calibration's clicks sounded. ⚠ Here for the reason `preview` is: both
     /// threads already hold this. See [`crate::listentap`].
     pub listen: crate::listentap::ListenTap,
+    /// ⛔ **Wavelyne Retro Record's tap** — TASK-481: the input's chosen lanes
+    /// copied into a ring while capture is on, for the application's worker to
+    /// keep. ⚠ Here for the reason `listen` is. See [`crate::retro`].
+    pub retro: crate::retro::RetroTap,
     /// What the UI has asked for. Cleared by the callback when it takes it.
     request: AtomicU8,
     /// Where the UI has asked to go, in subticks. [`NO_LOCATE`] for nothing.
@@ -965,7 +969,7 @@ pub fn render_block(
         // the other two, from the same `transport` — there is exactly one place
         // that may have an opinion about what the transport is doing.
         // ⚠ **`active_loop`, not `loop_region().filter(enabled)`** — the transport
-        // already owns the whole question, count-in included, and `loop_boundary`
+        // already owns the whole question, count-in included, and `next_stop`
         // asks it the same way. Spelling the predicate again here is how a plugin
         // came to be told `IS_LOOP_ACTIVE` during a count-in that never loops.
         let live_loop = transport.active_loop();
@@ -1010,17 +1014,25 @@ pub fn render_block(
     let writing = state_before.is_writing() || handover;
     let not_before = if handover { transport.record_from() } else { 0 };
     let span_writes = |at: usize| writing && (at != 0 || !parked_first);
+    // ⛔⛔ TASK-437S: **a Skip marker moved the playhead, and the worker must
+    // hear it** — it re-reads its rings only on a jump, and reads across only
+    // the loop it is told of. ⚠ A Loop marker is that loop (`active_loop`), and
+    // never a jump.
+    if timeline.jumped {
+        controls.jumped.store(true, Ordering::Relaxed);
+    }
     // ⛔ **Where each span sits on the timeline, in subticks** — TASK-058.
     //
     // ⛔ **Per SPAN, not per block.** A loop wrapping mid-block produces two
     // spans that are not adjacent in time, and a curve read as though they were
     // would sweep backwards through the loop point. The end of each span is the
-    // start of the next, and the end of the last is where the playhead now is.
+    // start of the next, and the end of the last is where the playhead now is —
+    // ⛔ TASK-437S: but one a Skip marker cut ends where it was cut
+    // (`BlockTimeline::span_end`).
     let ends: [u64; crate::transport::MAX_SPANS] = {
         let mut ends = [transport.position(); crate::transport::MAX_SPANS];
-        let spans = timeline.spans();
-        for at in 0..spans.len().saturating_sub(1) {
-            ends[at] = spans[at + 1].start_subtick;
+        for (at, end) in ends.iter_mut().enumerate().take(timeline.spans().len()) {
+            *end = timeline.span_end(at, transport.position());
         }
         ends
     };
@@ -1031,6 +1043,15 @@ pub fn render_block(
         // ⚠ Pushed in before the render, exactly as `set_rolling` is: the
         // transport belongs to this thread and the plan does not.
         if let Some(plan) = audio.current() {
+            // ⛔ TASK-437S: **the tail after a Pause marker renders stopped** —
+            // the edge `set_rolling` turns into note-offs, on the marker's frame
+            // rather than a block late, and no player reads past the marker.
+            if timeline
+                .paused_at
+                .is_some_and(|frame| span.start_frame >= frame)
+            {
+                plan.set_rolling(false);
+            }
             // ⛔⛔ **THE SPAN, AND THE TEMPO, METER AND SECONDS AT ITS START, FROM
             // ONE TICK** — `RenderPlan::place`, the door the bounce goes through
             // too, so the two cannot drift.
@@ -1186,6 +1207,18 @@ pub fn render_block(
         input_channels,
         output,
         output_channels,
+        frames,
+        &timeline,
+        state_before,
+        transport,
+    );
+    // ⛔⛔ **WAVELYNE RETRO RECORD** — TASK-481. The block's input, its chosen
+    // lanes, into Retro Record's ring with where the song was, when capture is on
+    // and its mode allows. ⚠ Here and nowhere else: no offline render calls
+    // `render_block`, so a bounce never feeds it (`retro_record_is_never_printed.rs`).
+    controls.retro.block(
+        input,
+        input_channels,
         frames,
         &timeline,
         state_before,
@@ -2507,6 +2540,83 @@ mod tests {
             harness.controls.position() < 4 * crate::transport::SUBTICKS_PER_TICK,
             "the transport played through the project's loop"
         );
+    }
+
+    /// The harness, with these time markers handed over as `retime` hands them
+    /// — and taken, by one stopped block, before anything is pressed.
+    fn marked(marks: &[(u64, crate::transport::MarkAction)]) -> Harness {
+        let mut harness = harness();
+        harness._timing.publish(Box::new(Timing {
+            markers: crate::transport::MarkerMap::new(marks, 0),
+            ..Timing::default()
+        }));
+        block(&mut harness, 64);
+        harness
+    }
+
+    /// ⛔⛔ **TASK-437S — A SKIP MARKER IS PUBLISHED AS A JUMP.** ▶ The worker
+    /// reads across a loop it is told of and re-reads its rings only on a jump;
+    /// a skip it never heard of would play the skipped bars' audio on.
+    #[test]
+    fn a_skip_marker_is_published_as_a_jump() {
+        use crate::transport::{MarkAction, SUBTICKS_PER_TICK};
+        let mut harness = marked(&[(20, MarkAction::Skip), (1_000, MarkAction::None)]);
+        harness.controls.play();
+        for _ in 0..4 {
+            block(&mut harness, 256);
+        }
+        assert!(
+            harness.controls.position() >= 1_000 * SUBTICKS_PER_TICK,
+            "the playhead never skipped"
+        );
+        assert_eq!(harness.controls.jumps(), 1, "⛔ the skip was not published");
+        for _ in 0..4 {
+            block(&mut harness, 256);
+        }
+        assert_eq!(harness.controls.jumps(), 1, "a quiet block jumped");
+    }
+
+    /// ⛔⛔ **TASK-437S — A LOOP MARKER IS THE LIVE LOOP, AND NOT A JUMP**, so
+    /// the worker reads across it exactly as it reads across the brace.
+    #[test]
+    fn a_loop_marker_is_the_live_loop_and_never_a_jump() {
+        use crate::transport::{MarkAction, SUBTICKS_PER_TICK};
+        let mut harness = marked(&[(0, MarkAction::Loop), (30, MarkAction::None)]);
+        harness.controls.play();
+        for _ in 0..8 {
+            block(&mut harness, 256);
+        }
+        assert_eq!(harness.controls.live_loop(), Some((0, 30)));
+        assert_eq!(
+            harness.controls.jumps(),
+            0,
+            "a marker loop was published as a jump"
+        );
+        assert!(harness.controls.position() < 30 * SUBTICKS_PER_TICK);
+        assert!(
+            harness.controls.laps() >= 2,
+            "the marker loop never went round"
+        );
+    }
+
+    /// ⛔ **TASK-437S — a Pause marker stops the callback on it**, and Play from
+    /// the song's start begins at the Start marker: a jump the worker hears.
+    #[test]
+    fn a_pause_marker_stops_and_a_start_marker_starts() {
+        use crate::transport::{MarkAction, SUBTICKS_PER_TICK};
+        let mut harness = marked(&[(500, MarkAction::Start), (515, MarkAction::Pause)]);
+        harness.controls.play();
+        block(&mut harness, 256);
+        assert_eq!(harness.controls.position() / SUBTICKS_PER_TICK, 510);
+        assert_eq!(
+            harness.controls.jumps(),
+            1,
+            "⛔ Play went to the Start marker unheard"
+        );
+        block(&mut harness, 256);
+        assert_eq!(harness.controls.state(), State::Stopped);
+        assert_eq!(harness.controls.position(), 515 * SUBTICKS_PER_TICK);
+        assert_eq!(harness.controls.jumps(), 1);
     }
 
     /// ⚠ **`observe` answers the published moment and whatever it was asked to

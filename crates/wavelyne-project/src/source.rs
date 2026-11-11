@@ -123,8 +123,91 @@ pub struct Note {
     /// ⚠ `serde(default)`: in tune is what every older note was.
     #[serde(default)]
     pub fine: i8,
+    /// ⛔⛔ **HOW IT IS PLAYED PAST ITS STRIKE** — TASK-437T, FL Studio's piano roll's *slide*
+    /// and *portamento* notes and its per-note *Mod X* / *Mod Y*, by function. See
+    /// [`NoteExpression`].
+    ///
+    /// ⚠ `serde(default)`, and **left out of the file while plain**, so a project written
+    /// before it opens unchanged and one that never uses it saves as it always did
+    /// (FR-010: `SCHEMA_VERSION` does not move).
+    #[serde(default, skip_serializing_if = "NoteExpression::is_plain")]
+    pub expression: NoteExpression,
+    /// ⛔ **The group it is in**, or 0 for none — TASK-437T (FL Studio's *group notes*): the
+    /// notes of one group are chosen, moved and deleted as one. ⚠ A number per pattern, so a
+    /// peer's edit to one note is still one target; `serde(default)` and left out at 0.
+    #[serde(default, skip_serializing_if = "is_ungrouped")]
+    pub group: u32,
     /// Who wrote it.
     pub author: AuthorId,
+}
+
+/// ⛔⛔ **WHAT A NOTE DOES PAST ITS STRIKE** — TASK-437T (FL Studio's piano roll, by
+/// function: its slide and portamento flags and its two per-note modulation values).
+///
+/// ⛔ **Played by the arrangement's scheduler** (`wavelyne_app::playback`), on the track's
+/// own wheels, which every stock instrument and every hosted plugin already hears
+/// (TASK-381): a **portamento** note is struck bent to where the note before it was and
+/// glides home; a **slide** note strikes nothing and bends the note sounding under it to its
+/// own pitch over its length; **Mod X** is the mod wheel and **Mod Y** channel pressure, set
+/// on the note's strike — or, to an instrument that takes them per note
+/// (`wavelyne_dsp::registry::note_axes`: Grain Layers both, Siren Mod Y), the note's own
+/// timbre and pressure just after it, never both ways on one instrument. ⚠ A hosted plugin
+/// hears them channel-wide: `wavelyne_host::Event` has no note expression yet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct NoteExpression {
+    /// ⛔ **A slide note**: it strikes nothing, and bends the note under it to its pitch.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub slide: bool,
+    /// ⛔ **A portamento note**: it glides from the note before it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub portamento: bool,
+    /// ⛔ **Mod X**, 0–127 — the mod wheel at its strike, or its own timbre where the instrument
+    /// takes one. ⚠ 0, at rest, unset.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub mod_x: u8,
+    /// ⛔ **Mod Y**, 0–127 — channel pressure at its strike, or its own pressure where the
+    /// instrument takes one. ⚠ 0 unset.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub mod_y: u8,
+}
+
+impl NoteExpression {
+    /// ⛔ Every note written before TASK-437T: struck plainly, no glide, no modulation.
+    pub const PLAIN: Self = Self {
+        slide: false,
+        portamento: false,
+        mod_x: 0,
+        mod_y: 0,
+    };
+
+    /// Whether it does nothing past its strike — and so is left out of the file.
+    #[must_use]
+    pub fn is_plain(&self) -> bool {
+        *self == Self::PLAIN
+    }
+}
+
+/// ⛔ **The furthest a note's Mod X or Mod Y reaches** — MIDI's seven bits (TASK-437T).
+pub const MAX_NOTE_MOD: u8 = 127;
+
+/// `serde`'s question for a flag left out of the file while off.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+const fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+/// `serde`'s question for a value left out of the file while zero.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+const fn is_zero(value: &u8) -> bool {
+    *value == 0
+}
+
+/// `serde`'s question for a note in no group.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+const fn is_ungrouped(group: &u32) -> bool {
+    *group == 0
 }
 
 /// ⛔ **The furthest a note's pan reaches either side**, in percent — TASK-398C.
@@ -671,6 +754,8 @@ mod tests {
             velocity_deviation: 0,
             pan: 0,
             fine: 0,
+            expression: Default::default(),
+            group: 0,
             author: AuthorId::new(),
         }
     }

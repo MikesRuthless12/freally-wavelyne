@@ -45,6 +45,13 @@
 //! carries enough state to push a line past the target, version 2 can compress
 //! and version 1 still reads.
 //!
+//! ⛔ **Version 2 — the sparse line** (Wavelyne Grain Layers, TASK-464: 199
+//! controls, 673 characters at its defaults as version 1). The payload is only the
+//! controls that differ from their defaults, as `index=value` pairs; every one left
+//! out is its default. ▶ Written ONLY where version 1 would pass the 200-character
+//! target and version 2 is shorter ([`to_recipe`]), so every line any device wrote
+//! before still writes the same, and every version-1 line still reads.
+//!
 //! ## ⚠ What a recipe deliberately cannot carry
 //!
 //! ⛔ *"Never carry a file path, a sample, or anything from the user's machine."*
@@ -64,7 +71,16 @@ const SCHEME: &str = "wavelyne";
 /// ⚠ Bumped only when the *payload* changes shape. A device gaining a control
 /// does not bump it — that is caught by the count check, which is a clearer
 /// error than a version mismatch would be.
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
+
+/// The dense line: every control's value, in panel order.
+const DENSE: u32 = 1;
+
+/// ⛔ The sparse line (version 2): only the controls off their defaults, `index=value`.
+const SPARSE: u32 = 2;
+
+/// § F-18's target for a line, in characters.
+pub const TARGET: usize = 200;
 
 /// ⛔ **The longest line that will be looked at**, in bytes.
 ///
@@ -122,6 +138,14 @@ pub enum RecipeError {
     NotANumber {
         /// Which one.
         at: usize,
+    },
+    /// ⛔ A sparse line naming a control the device does not have, or one twice.
+    #[error("that recipe's setting {at} names no control of {device}, or one already set")]
+    NoSuchSetting {
+        /// Which field.
+        at: usize,
+        /// What the device is called.
+        device: &'static str,
     },
     /// ⛔ The wrong number of settings for that device.
     #[error("that recipe carries {got} settings and {device} has {want}")]
@@ -195,6 +219,9 @@ impl Recipe {
 }
 
 /// ⛔ **A device's settings, as a line somebody can paste into a chat.**
+///
+/// ⛔ Version 1, the dense line, unless it would pass [`TARGET`] and the sparse
+/// line (version 2) is shorter — so a line any device wrote before writes the same.
 #[must_use]
 pub fn to_recipe(device: &dyn StockDevice) -> String {
     let spec = device.spec();
@@ -208,14 +235,36 @@ pub fn to_recipe(device: &dyn StockDevice) -> String {
         // spending eight bytes on every mantissa.
         payload.push_str(&format!("{}", device.param(index)));
     }
-    let mut out = String::from(SCHEME);
-    out.push(':');
-    out.push_str(&format!("{VERSION}"));
-    out.push(':');
-    out.push_str(spec.type_id);
-    out.push(':');
-    out.push_str(&encode(payload.as_bytes()));
-    out
+    let line = |version: u32, body: &str| {
+        format!(
+            "{SCHEME}:{version}:{}:{}",
+            spec.type_id,
+            encode(body.as_bytes())
+        )
+    };
+    let dense = line(DENSE, &payload);
+    if dense.len() <= TARGET {
+        return dense;
+    }
+    // ⛔ Version 2: only what differs from its default — exactly, so a value that
+    // merely prints the same is still written.
+    let mut sparse = String::new();
+    for (index, param) in spec.params.iter().enumerate() {
+        let value = device.param(index);
+        if value.to_bits() == param.default.to_bits() {
+            continue;
+        }
+        if !sparse.is_empty() {
+            sparse.push(',');
+        }
+        sparse.push_str(&format!("{index}={value}"));
+    }
+    let sparse = line(SPARSE, &sparse);
+    if sparse.len() < dense.len() {
+        sparse
+    } else {
+        dense
+    }
 }
 
 /// ⛔ **Read a line somebody pasted.**
@@ -264,7 +313,6 @@ pub fn from_recipe(text: &str) -> Result<Recipe, RecipeError> {
     let payload = core::str::from_utf8(&bytes).map_err(|error| RecipeError::Damaged {
         at: error.valid_up_to(),
     })?;
-
     // ⚠ An empty payload is zero settings, not one empty one — a device with no
     // controls is a real thing and `"".split(',')` yields one item.
     let fields = if payload.is_empty() {
@@ -272,6 +320,10 @@ pub fn from_recipe(text: &str) -> Result<Recipe, RecipeError> {
     } else {
         payload.split(',').count()
     };
+    if version == SPARSE {
+        return sparse_recipe(spec, payload, fields);
+    }
+
     // ⛔ **Counted before anything is pushed.** Parsing first and checking the
     // length afterwards would build a list the size of whatever the line
     // claimed. It is bounded by [`MAX_RECIPE`], so this is tidiness rather than
@@ -287,29 +339,77 @@ pub fn from_recipe(text: &str) -> Result<Recipe, RecipeError> {
     }
 
     let mut values = Vec::with_capacity(spec.params.len());
-    if fields > 0 {
-        for (at, field) in payload.split(',').enumerate() {
-            let value: f64 = field.parse().map_err(|_| RecipeError::NotANumber { at })?;
-            // ⚠ A NaN parses. It must not reach a device, where it would spread
-            // through a filter's state and silence the track for good.
-            if !value.is_finite() {
-                return Err(RecipeError::NotANumber { at });
-            }
-            values.push(value);
-        }
+    for (at, field) in payload.split(',').take(fields).enumerate() {
+        values.push(number(at, field)?);
     }
-    // ⛔ **Checked against the control's own range, and REFUSED rather than
-    // clamped.** A clamp turns a corrupted line into a device that looks right
-    // and sounds wrong, which is the failure a producer cannot diagnose.
     for (param, value) in spec.params.iter().zip(&values) {
-        if *value < param.min || *value > param.max {
-            return Err(RecipeError::OutOfRange {
-                control: param.name,
-                value: *value,
-                min: param.min,
-                max: param.max,
+        in_range(param, *value)?;
+    }
+    Ok(Recipe {
+        type_id: spec.type_id,
+        values,
+    })
+}
+
+/// A field's number. ⚠ A NaN parses. It must not reach a device, where it would
+/// spread through a filter's state and silence the track for good.
+fn number(at: usize, field: &str) -> Result<f64, RecipeError> {
+    let value: f64 = field.parse().map_err(|_| RecipeError::NotANumber { at })?;
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(RecipeError::NotANumber { at })
+    }
+}
+
+/// ⛔ **Checked against the control's own range, and REFUSED rather than
+/// clamped.** A clamp turns a corrupted line into a device that looks right
+/// and sounds wrong, which is the failure a producer cannot diagnose.
+fn in_range(param: &crate::device::ParamSpec, value: f64) -> Result<(), RecipeError> {
+    if value < param.min || value > param.max {
+        return Err(RecipeError::OutOfRange {
+            control: param.name,
+            value,
+            min: param.min,
+            max: param.max,
+        });
+    }
+    Ok(())
+}
+
+/// ⛔ **A version-2 payload read**: every field `index=value`, the index a control
+/// of `spec` and never twice, the value finite and inside its range — refused, never
+/// clamped or guessed — and every control left out its default.
+fn sparse_recipe(
+    spec: &'static crate::device::DeviceSpec,
+    payload: &str,
+    fields: usize,
+) -> Result<Recipe, RecipeError> {
+    // ⛔ Counted before anything is filled: never more fields than controls.
+    if fields > spec.params.len() {
+        return Err(RecipeError::WrongCount {
+            device: spec.name,
+            got: fields,
+            want: spec.params.len(),
+        });
+    }
+    let mut values = spec.defaults();
+    let mut set = vec![false; spec.params.len()];
+    for (at, field) in payload.split(',').take(fields).enumerate() {
+        let (index, value) = field
+            .split_once('=')
+            .ok_or(RecipeError::NotANumber { at })?;
+        let index: usize = index.parse().map_err(|_| RecipeError::NotANumber { at })?;
+        if index >= spec.params.len() || set[index] {
+            return Err(RecipeError::NoSuchSetting {
+                at,
+                device: spec.name,
             });
         }
+        let value = number(at, value)?;
+        in_range(&spec.params[index], value)?;
+        values[index] = value;
+        set[index] = true;
     }
     Ok(Recipe {
         type_id: spec.type_id,
@@ -409,6 +509,65 @@ mod tests {
     }
 
     #[test]
+    fn a_device_past_the_target_writes_the_sparse_line_and_reads_it_back() {
+        // ⛔ TASK-464: Wavelyne Grain Layers' 199 controls at their defaults were 673
+        // characters as version 1; as version 2 they are only what differs.
+        let mut device = registry::build("grain_layers", 48_000.0, 512).expect("built");
+        let line = to_recipe(device.as_ref());
+        assert!(line.starts_with("wavelyne:2:grain_layers:"), "{line}");
+        assert!(line.len() < TARGET, "{line}");
+        let spec = device.spec();
+        for index in [3_usize, 40, 150] {
+            let param = &spec.params[index];
+            device.set_param(index, param.min + (param.max - param.min) * 0.37);
+        }
+        let wanted: Vec<f64> = (0..spec.params.len()).map(|i| device.param(i)).collect();
+        let line = to_recipe(device.as_ref());
+        assert!(line.starts_with("wavelyne:2:"), "{line}");
+        let recipe = from_recipe(&line).expect("reads");
+        assert_eq!(recipe.values, wanted);
+        // ⚠ A small device still writes the dense line it always wrote.
+        let small = registry::build("oxide", 48_000.0, 512).expect("built");
+        assert!(to_recipe(small.as_ref()).starts_with("wavelyne:1:oxide:"));
+    }
+
+    #[test]
+    fn a_sparse_line_naming_no_control_or_one_twice_is_refused() {
+        let sparse = |payload: &str| format!("wavelyne:2:oxide:{}", encode(payload.as_bytes()));
+        let spec = registry::find("oxide").expect("oxide");
+        let count = spec.params.len();
+        assert!(matches!(
+            from_recipe(&sparse(&format!("{count}=0"))),
+            Err(RecipeError::NoSuchSetting { at: 0, .. })
+        ));
+        assert!(matches!(
+            from_recipe(&sparse("0=0.5,0=0.5")),
+            Err(RecipeError::NoSuchSetting { at: 1, .. })
+        ));
+        assert!(matches!(
+            from_recipe(&sparse("0")),
+            Err(RecipeError::NotANumber { at: 0 })
+        ));
+        assert!(matches!(
+            from_recipe(&sparse("0=NaN")),
+            Err(RecipeError::NotANumber { at: 0 })
+        ));
+        assert!(matches!(
+            from_recipe(&sparse("0=1e300")),
+            Err(RecipeError::OutOfRange { .. })
+        ));
+        // ⚠ Nothing set is every control at its default.
+        let defaults = from_recipe(&sparse("")).expect("reads");
+        assert_eq!(
+            defaults.values,
+            spec.params
+                .iter()
+                .map(|param| param.default)
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
     fn every_recipe_fits_in_a_chat_message() {
         // ⛔ **§ F-18's target, measured rather than assumed** — and it is the
         // measurement the module header's deviation from "deflate + base64url"
@@ -424,7 +583,7 @@ mod tests {
                 worst = spec.type_id;
             }
         }
-        assert!(longest < 200, "{worst} needs {longest} characters");
+        assert!(longest < TARGET, "{worst} needs {longest} characters");
     }
 
     #[test]

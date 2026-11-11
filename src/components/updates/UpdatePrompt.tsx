@@ -168,8 +168,11 @@ export function UpdatePrompt() {
             >
               {t('updates.installFailed', { reason: failure })}
             </p>
+            {/* ⛔ THE LAYOUT PASS (TASK-437I): the one thing left to press is the
+                failure's ONE rendered key. */}
             <div className="wavelyne-crash-actions">
               <HardButton
+                primary
                 data-testid="update-prompt-close"
                 onClick={() => {
                   setFailure(null);

@@ -14,32 +14,99 @@
 import { create } from 'zustand';
 
 import type { EditorEdit } from '../bindings/EditorEdit';
+import type { EditorNote } from '../bindings/EditorNote';
 import type { EditorPart } from '../bindings/EditorPart';
+import type { PlacedNote } from '../bindings/PlacedNote';
 import type { EditorView } from '../bindings/EditorView';
 import type { GhostSource } from '../bindings/GhostSource';
 import type { NoteTransform } from '../bindings/NoteTransform';
 import { callBackendResult } from '../lib/backend';
 import { FOUR_FOUR, snapTicks as gridTicks, snapTo } from '../lib/bars';
 import type { RollToggle } from '../lib/shortcuts';
+import type { NoteValueField } from '../bindings/NoteValueField';
+import type { EditorCcPoint } from '../bindings/EditorCcPoint';
 import { commitSeam } from './commit';
-import { useArrangement } from './arrangement';
+import { addMarker, useArrangement } from './arrangement';
 import { refreshAudioEditor } from './audioEditor';
 
 import { duplicateOffset, type EditorCommand } from '../components/editors/gestures';
+import { barAt, stepCell, type Signature } from '../components/editors/pianoroll/grid';
 import {
+  GUTTER_WIDTH,
   MAX_PITCH,
   MAX_ROW_HEIGHT,
   MIN_PITCH,
   MIN_ROW_HEIGHT,
   ROW_HEIGHT,
+  rowOf,
   rowsOf,
 } from '../components/editors/pianoroll/layout';
 
-/** What the roll can be doing with a pointer. */
-export type RollTool = 'select' | 'draw' | 'erase';
+/**
+ * What the roll can be doing with a pointer.
+ *
+ * ⛔ TASK-437R adds FL Studio's three the roll lacked, by function: **paint** (a drag lays a
+ * note in every snap step it crosses), **mute** (a press mutes or unmutes a note, a drag what
+ * it crosses) and **slice** (a drag cuts what it crosses). ⚠ TASK-437E's rule holds for all
+ * six: the tool chooses only what a plain left press does — a right press erases everywhere,
+ * Ctrl+drag is a box, a left-drag on a note moves it (but under Erase, Mute and Slice, whose
+ * whole meaning is the note).
+ */
+export type RollTool = 'select' | 'draw' | 'paint' | 'erase' | 'mute' | 'slice';
 
-/** How far a note is snapped, as a fraction of a bar. */
-export type RollSnap = 'bar' | 'half' | 'quarter' | 'eighth' | 'sixteenth' | 'triplet' | 'off';
+/**
+ * ⛔ **The chords a stamp draws, and the transform's Chord menu offers** — B5-5, TASK-437R:
+ * semitones above the note clicked. ⚠ One table for both, so a "minor" stamped and a "minor"
+ * made of a note are the same chord.
+ */
+export const CHORD_SHAPES = {
+  major: [0, 4, 7],
+  minor: [0, 3, 7],
+  dim: [0, 3, 6],
+  aug: [0, 4, 8],
+  sus4: [0, 5, 7],
+  seventh: [0, 4, 7, 10],
+  minorSeventh: [0, 3, 7, 10],
+  octave: [0, 12],
+} as const satisfies Record<string, readonly number[]>;
+
+/** One of the chords a stamp draws. */
+export type ChordShape = keyof typeof CHORD_SHAPES;
+
+/** ⛔ The colours a note may be — sixteen, the note's MIDI channel (TASK-437R). */
+export const NOTE_COLOURS = 16;
+
+/**
+ * ⛔ **One note on the roll's clipboard** — TASK-437R. Every number a note carries, its start
+ * counted from the start of the bar the earliest copied note sat in, so a phrase that began on
+ * the second beat is pasted on the second beat.
+ */
+export type ClipboardNote = Omit<EditorNote, 'id' | 'colour' | 'group'> & {
+  readonly colour: number;
+};
+
+/**
+ * How far a note is snapped, as a fraction of a bar.
+ *
+ * ⛔ TASK-437T adds FL Studio's finer snaps, by function: a thirty-second and the sixth of a step
+ * (the shared table's, `lib/bars.ts` — TASK-437S added them there, for both surfaces), the sixth
+ * of a beat (a sixteenth triplet, the roll's alone), and two magnets — *events* (the other notes'
+ * edges) and *markers* (the song's) — which pull within [[MAGNET_PX]] and leave the rest to the
+ * zoom's own grid.
+ */
+export type RollSnap =
+  | 'bar'
+  | 'half'
+  | 'quarter'
+  | 'eighth'
+  | 'sixteenth'
+  | 'triplet'
+  | 'thirtysecond'
+  | 'sixthBeat'
+  | 'sixthStep'
+  | 'events'
+  | 'markers'
+  | 'off';
 
 interface EditorState {
   /** What is open, or `undefined` when nothing is. */
@@ -88,6 +155,52 @@ interface EditorState {
    * see `shownCcLanes`. This is only the ones opened to draw something new.
    */
   readonly openCcLanes: readonly number[];
+  /** ⛔ TASK-437R: the colour new notes are drawn in, 0–15 (0 the first). */
+  readonly colour: number;
+  /** ⛔ TASK-437R: the chord a click draws, or `null` for one note. */
+  readonly stamp: ChordShape | null;
+  /** ⛔ TASK-437R: the pan lane under the notes. ⚠ Off by default, like chance's. */
+  readonly panLane: boolean;
+  /** ⛔ TASK-437R: the fine-pitch lane under the notes. ⚠ Off by default. */
+  readonly fineLane: boolean;
+  /**
+   * ⛔ TASK-437R: **the roll's clipboard** — a panel's, never committed, kept across the clips
+   * opened so a phrase copied in one pattern is pasted in another.
+   */
+  readonly clipboard: readonly ClipboardNote[];
+  /** ⛔ TASK-437T: the release-velocity lane. ⚠ Off by default, like chance's. */
+  readonly releaseLane: boolean;
+  /** ⛔ TASK-437T: the Mod X lane. ⚠ Off by default. */
+  readonly modXLane: boolean;
+  /** ⛔ TASK-437T: the Mod Y lane. ⚠ Off by default. */
+  readonly modYLane: boolean;
+  /**
+   * ⛔ TASK-437T: **the time selection in the roll's ruler**, in source ticks, or `null` —
+   * what insert space, delete space and trim act over (and an LFO is written across). ⚠ A
+   * panel's, never committed; cleared when another clip opens.
+   */
+  readonly timeSelection: TimeSelection | null;
+  /** ⛔ TASK-437T: is the note properties dialog open? */
+  readonly propertiesOpen: boolean;
+  /** ⛔ TASK-437T: the CC lanes' LFO — its shape, its rate (in beats) and its depth (%). */
+  readonly lfo: LfoShape;
+}
+
+/** ⛔ TASK-437T: a span of the open source, `from` before `to`, in ticks. */
+export interface TimeSelection {
+  readonly from: number;
+  readonly to: number;
+}
+
+/** ⛔ TASK-437T: the waves a CC lane's LFO draws. */
+export const LFO_WAVES = ['sine', 'triangle', 'square', 'saw'] as const;
+export type LfoWave = (typeof LFO_WAVES)[number];
+
+/** ⛔ TASK-437T: an LFO for a CC lane — its wave, its rate in beats, its depth in percent. */
+export interface LfoShape {
+  readonly wave: LfoWave;
+  readonly beats: number;
+  readonly depth: number;
 }
 
 /** ⚠ Middle C in view, at a zoom where a bar is about 200 px. */
@@ -105,6 +218,26 @@ const OPENING = {
   // ⚠ **Off when a clip opens.** A roll that opened full of somebody else's
   // grey notes would be one a producer turns the feature off in, once.
   ghostOf: { of: 'none' } as GhostSource,
+  // ⛔ TASK-437T: a time selection names ticks of the clip it was drawn in.
+  timeSelection: null as TimeSelection | null,
+  propertiesOpen: false,
+};
+
+/**
+ * ⛔ TASK-437R: what a producer chose that outlives the clip they chose it in — the colour,
+ * the stamp, the two lanes and the clipboard. ⚠ Not in [[OPENING]], so opening the next clip
+ * keeps them, as it keeps the tool a producer had in hand.
+ */
+const KEPT = {
+  colour: 0,
+  stamp: null as ChordShape | null,
+  panLane: false,
+  fineLane: false,
+  clipboard: [] as readonly ClipboardNote[],
+  releaseLane: false,
+  modXLane: false,
+  modYLane: false,
+  lfo: { wave: 'sine', beats: 1, depth: 100 } as LfoShape,
 };
 
 export const useEditor = create<EditorState>(() => ({
@@ -113,6 +246,7 @@ export const useEditor = create<EditorState>(() => ({
   problem: undefined,
   scrollY: 0,
   ...OPENING,
+  ...KEPT,
 }));
 
 /**
@@ -173,6 +307,8 @@ async function open(opening: Opening): Promise<boolean> {
     return false;
   }
   if (value === undefined) return false;
+  // ⚠ R3-4: a clip opened afresh is followed afresh — the last one's hold named its view.
+  rollFollowHeld = false;
   useEditor.setState({
     view: value,
     selection: [],
@@ -334,7 +470,8 @@ export async function runTransform(
       case 'quantize':
         return {
           do: 'quantize' as const,
-          grid: Math.max(1, snapTicks() || view.ppq),
+          // ⚠ A beat with the snap off, which draws no step of its own.
+          ...quantizeGrid(view.ppq),
           strength: FEEL.quantizeStrength,
           swing: FEEL.quantizeSwing,
         };
@@ -544,8 +681,13 @@ export function runRollCommand(command: EditorCommand): boolean {
 
       if (command.steps !== 0) {
         // ⚠ **By the SNAP**, FR-021's *nudge by snap* — and never before the
-        // start of the source, which the model refuses.
-        const step = command.steps * Math.max(1, snapTicks() || 1);
+        // start of the source, which the model refuses. ⛔ VC-4 (488.2): the bar
+        // snap's step is the drawn bars from the earliest chosen note's — a
+        // waltz's bar in 3/4 — never 4/4's.
+        const step =
+          state.snap === 'bar'
+            ? barsFrom(noteSpan(chosen).first, command.steps)
+            : command.steps * Math.max(1, snapTicks() || 1);
         void editNotes((source) => ({
           do: 'moveNotes',
           source,
@@ -666,13 +808,231 @@ export function dismissEditorProblem(): void {
  */
 export function snapTicks(): number {
   const state = useEditor.getState();
-  // ⚠ Zoom is only read by `adaptive`, which the roll does not offer.
-  return gridTicks(state.snap, FOUR_FOUR, state.view?.ppq ?? 960, 0);
+  const ppq = state.view?.ppq ?? 960;
+  switch (state.snap) {
+    // ⛔ TASK-437T: a sixteenth triplet — the roll's alone.
+    case 'sixthBeat':
+      return Math.max(1, Math.round(ppq / 6));
+    // ⛔ TASK-437T: a magnet's grid, where nothing pulls, is the zoom's own.
+    case 'events':
+    case 'markers':
+      return gridTicks('adaptive', FOUR_FOUR, ppq, state.pixelsPerTick);
+    default:
+      // ⚠ Zoom is only read by `adaptive`, which the roll does not offer.
+      return gridTicks(state.snap, FOUR_FOUR, ppq, 0);
+  }
 }
 
-/** A tick, snapped. */
+/**
+ * ⛔ **The step a note is drawn, painted and rotated by** — the snap's, or a sixteenth with the
+ * snap off (a note of no length is no note). ⚠ One rule for the roll's press and its menus.
+ *
+ * ⛔ R3-8 (488.2): with `at`, the bar snap's step is the bar the grid draws THERE — a waltz's
+ * bar is three beats, not 4/4's four.
+ */
+export function snapStep(at?: number): number {
+  const state = useEditor.getState();
+  if (state.snap === 'bar' && at !== undefined) {
+    const bar = barAround(at);
+    return Math.max(1, Math.round(bar.to - bar.from));
+  }
+  const ppq = state.view?.ppq ?? 960;
+  return Math.max(1, snapTicks() || Math.round(ppq / 4));
+}
+
+/**
+ * ⛔⛔ R3-8 (488.2): **THE GRID THE ROLL DRAWS, AS ITS SNAP READS IT** — the song's metre map and
+ * where the open source's tick 0 sits on the song (0 for a rack part), exactly as the roll's
+ * frame hands them to `gridOf`. ▶ TASK-437F made the grid the song's and left the snap counting
+ * 4/4 steps from the source's tick 0, so in a 3/4 song, or in a clip placed off the step, a
+ * note drawn, painted, pasted or rotated landed between the lines drawn for it.
+ */
+function drawnGrid(state: EditorState): {
+  offset: number;
+  ppq: number;
+  signatures: readonly Signature[];
+} {
+  const view = state.view;
+  return {
+    offset: view === undefined ? 0 : (songOffset(view) ?? 0),
+    ppq: view?.ppq ?? 960,
+    signatures: useArrangement.getState().view?.timeSigMap ?? [],
+  };
+}
+
+/**
+ * ⛔ R3-8: **the cell of the drawn grid a source tick is in** — between two of its lines (the
+ * snap's steps counted from each bar's start, the bar snap's whole bars, sixteenths with the
+ * snap off), in source ticks: what a note snaps to an edge of, and a paint stroke fills.
+ */
+export function snapCell(tick: number): { from: number; to: number } {
+  const state = useEditor.getState();
+  const { offset, ppq, signatures } = drawnGrid(state);
+  const cell = stepCell(tick + offset, state.snap === 'bar' ? 0 : snapStep(), ppq, signatures);
+  return { from: cell.from - offset, to: cell.to - offset };
+}
+
+/**
+ * ⛔ R3-8: **the step the roll's grid draws between its bar lines** — the snap's; none for the
+ * bar snap, whose lines ARE the bars (a 4/4 bar's step inside a 5/4 bar would be a line the
+ * snap never lands on), and none with the snap off.
+ */
+export function gridStep(): number {
+  return useEditor.getState().snap === 'bar' ? 0 : snapTicks();
+}
+
+/**
+ * ⛔⛔ C10 (488.2): **THE GRID A QUANTIZE LANDS ON — THE ONE THE ROLL DRAWS.** The snap's step,
+ * counted (by the model) from each bar's start; 0 under the bar snap, the bars alone, each the
+ * metre's where the note is; `offStep` with the snap off. And the song tick the open source's 0
+ * sits at, as the frame draws it (0 for a rack part). ▶ The step alone was counted from the
+ * pattern's own tick 0, so in a clip placed off the step, under the bar snap or in a 3/4 song a
+ * quantize landed notes between the lines drawn for it.
+ */
+export function quantizeGrid(offStep: number): { grid: number; offset: number } {
+  const state = useEditor.getState();
+  return {
+    grid: state.snap === 'bar' ? 0 : Math.max(1, snapTicks() || offStep),
+    offset: drawnGrid(state).offset,
+  };
+}
+
+/** ⛔ R3-8: the bar of the drawn grid a source tick is in, in source ticks. */
+function barAround(tick: number): { from: number; to: number } {
+  const { offset, ppq, signatures } = drawnGrid(useEditor.getState());
+  const bar = barAt(tick + offset, ppq, signatures);
+  return { from: bar.from - offset, to: bar.to - offset };
+}
+
+/** ⛔ TASK-437T: how near, on screen, an edge or a marker pulls — the arrangement's magnet. */
+const MAGNET_PX = 16;
+
+/**
+ * ⛔ TASK-437T: what a magnet snap pulls to, in source ticks — note edges, or the markers.
+ * ⚠ R3-7: `exclude`'s notes left out — what is being dragged is never its own magnet.
+ */
+function magnets(state: EditorState, exclude: ReadonlySet<string> = new Set()): number[] {
+  const view = state.view;
+  if (view === undefined) return [];
+  if (state.snap === 'markers') {
+    const offset = songOffset(view);
+    if (offset === null) return [];
+    return (useArrangement.getState().view?.markers ?? []).map((marker) => marker.tick - offset);
+  }
+  return [
+    0,
+    ...view.notes
+      .filter((note) => !exclude.has(note.id))
+      .flatMap((note) => [note.startTick, note.startTick + note.lengthTicks]),
+  ];
+}
+
+/** Whether the snap is one of the two magnets. */
+function magnetic(state: EditorState): boolean {
+  return state.snap === 'events' || state.snap === 'markers';
+}
+
+/** ⛔ The magnet nearest `tick` within [[MAGNET_PX]] of it, or `undefined`. */
+function nearestMagnet(
+  state: EditorState,
+  tick: number,
+  exclude?: ReadonlySet<string>,
+): number | undefined {
+  const reach = MAGNET_PX / Math.max(state.pixelsPerTick, 1e-9);
+  let best: number | undefined;
+  for (const at of magnets(state, exclude)) {
+    const distance = Math.abs(at - tick);
+    if (distance <= reach && (best === undefined || distance < Math.abs(best - tick))) best = at;
+  }
+  return best;
+}
+
+/**
+ * A tick, snapped — ⛔ TASK-437T: or pulled to the nearest edge or marker by a magnet snap.
+ * ⛔ R3-8 (488.2): to the nearer of the two lines the grid draws around it ([[snapCell]]),
+ * never a 4/4 step counted from the source's start.
+ */
 export function snapTick(tick: number): number {
-  return snapTo(tick, snapTicks());
+  const state = useEditor.getState();
+  if (magnetic(state)) {
+    const best = nearestMagnet(state, tick);
+    if (best !== undefined) return Math.max(0, best);
+  }
+  return gridSnap(tick);
+}
+
+/**
+ * ⛔⛔ VC-1 (488.2): **A TICK ON THE NEARER OF THE TWO LINES THE GRID DRAWS AROUND IT**
+ * ([[snapCell]]) — [[snapTick]] with no magnet: what a dragged note's start (or dragged edge)
+ * lands on when no magnet is in reach. ⚠ Off: the tick itself.
+ */
+export function gridSnap(tick: number): number {
+  if (snapTicks() <= 0) return snapTo(tick, 0);
+  const cell = snapCell(tick);
+  return Math.max(0, Math.round(tick - cell.from < cell.to - tick ? cell.from : cell.to));
+}
+
+/**
+ * ⛔ VC-4 (488.2): **how far `bars` of the drawn grid's bars reach** from the line of the bar
+ * `tick` is in — on for a positive count, back for a negative one: a waltz's bar is three beats,
+ * and a bar across a change of metre is the metre's there.
+ */
+function barsFrom(tick: number, bars: number): number {
+  const home = barAround(tick).from;
+  let line = home;
+  for (let step = 0; step < Math.abs(bars); step += 1) {
+    line = bars > 0 ? barAround(line).to : barAround(line - 1).from;
+  }
+  return line - home;
+}
+
+/**
+ * ⛔ VC-4 (488.2): **the step a note tool takes at the notes it reaches** — the chosen, or every
+ * note — [[snapStep]] at the earliest of them, so the bar snap's step is the bar the grid
+ * draws there (One step in a waltz is a waltz's bar, not 4/4's).
+ */
+export function chosenStep(): number {
+  const notes = chosenNotes(true);
+  return snapStep(notes.length === 0 ? undefined : noteSpan(notes).first);
+}
+
+/**
+ * ⛔⛔ VC-5 (488.2): **how long a note drawn from `start` is** — the snap's step there; but a
+ * step whose line lies BEFORE the source's start (a clip placed mid-bar, or mid-step) is cut
+ * where that step ends, so the note ends on the line the grid draws, as a paint stroke's cell
+ * does. ▶ The whole bar from the source's start crossed the first bar line drawn.
+ */
+export function drawnLength(start: number): number {
+  const step = snapStep(start);
+  // ⚠ With the snap off a note starts where it was pressed, on no line: the step, whole.
+  if (start > 0 || snapTicks() <= 0) return step;
+  const line = snapCell(start).from;
+  return line < 0 ? Math.max(1, Math.round(line + step - start)) : step;
+}
+
+/**
+ * ⛔⛔ R3-7 (488.2): **WHERE A DRAGGED SPAN LANDS WITH A MAGNET SNAP** — its start on a magnet,
+ * or its end flush against one, whichever is nearer; `undefined` with another snap, or with no
+ * magnet in reach (the grid decides then). The arrangement's own rule (`landOnEvents`), which
+ * the roll's magnet is said to be. ▶ A move pulled the POINTER, and counted the dragged notes'
+ * own edges, so a note grabbed by its middle landed off every edge. ⚠ `exclude` is what is
+ * moving; a `length` of zero lands a single edge — a resize.
+ */
+export function landOnMagnet(
+  start: number,
+  length: number,
+  exclude: ReadonlySet<string>,
+): number | undefined {
+  const state = useEditor.getState();
+  if (!magnetic(state)) return undefined;
+  const head = nearestMagnet(state, start, exclude);
+  const tail = length > 0 ? nearestMagnet(state, start + length, exclude) : undefined;
+  if (head === undefined && tail === undefined) return undefined;
+  if (tail === undefined) return Math.max(0, head ?? start);
+  if (head === undefined || Math.abs(tail - (start + length)) < Math.abs(head - start)) {
+    return Math.max(0, tail - length);
+  }
+  return Math.max(0, head);
 }
 
 /** Sets which tool a pointer drives. */
@@ -790,8 +1150,26 @@ export function scrollRollBy(delta: number, max: number): void {
   }));
 }
 
+/**
+ * ⛔⛔ R3-4 (488.2): **THE PRODUCER MOVED THE ROLL'S VIEW — IT IS THEIRS UNTIL THE PLAYHEAD
+ * COMES BACK TO IT.** The arrangement's own latch (`holdFollow` in `state/arrangement.ts`, and
+ * its adversarial review's lesson): without it the roll paged back to the playhead on the very
+ * next frame, so with Follow on nobody could look at, or edit, another part of a pattern while
+ * it played. Set by the producer's scroll and zoom ([[holdRollFollow]]); lifted by the playhead
+ * arriving in their view, by the transport stopping, and by following turned off (so turning
+ * it on again is the re-catch) — never by a clock ([[rollFollow]]). ⚠ A module flag, not store
+ * state: only the roll's frame reads it, and nothing re-renders for it.
+ */
+let rollFollowHeld = false;
+
+/** ⛔ The producer moved the roll's view — see [[rollFollowHeld]]. */
+function holdRollFollow(): void {
+  rollFollowHeld = true;
+}
+
 /** Scrolls it sideways, never before the start of the source. */
 export function scrollRollTicksBy(delta: number): void {
+  holdRollFollow();
   useEditor.setState((state) => ({ scrollTicks: Math.max(0, state.scrollTicks + delta) }));
 }
 
@@ -802,21 +1180,27 @@ export function zoomRows(factor: number): void {
   }));
 }
 
+/** A timeline zoom, kept inside the roll's limits. */
+function zoomInBounds(pixelsPerTick: number): number {
+  return Math.min(2, Math.max(0.002, pixelsPerTick));
+}
+
 /** Zooms the timeline. */
 export function zoomTicks(factor: number): void {
-  useEditor.setState((state) => ({
-    pixelsPerTick: Math.min(2, Math.max(0.002, state.pixelsPerTick * factor)),
-  }));
+  holdRollFollow();
+  useEditor.setState((state) => ({ pixelsPerTick: zoomInBounds(state.pixelsPerTick * factor) }));
 }
 
 /** ⚠ Tests only. */
 export function resetEditorForTest(): void {
+  rollFollowHeld = false;
   useEditor.setState({
     view: undefined,
     selection: [],
     problem: undefined,
     scrollY: 0,
     ...OPENING,
+    ...KEPT,
   });
 }
 
@@ -874,5 +1258,823 @@ export async function copyNotes(
   if (now === undefined || !sameOpen(now, open)) return true;
   const copies = now.notes.filter((note) => !before.has(note.id) && starts.has(note.startTick));
   selectNotes(copies.map((note) => note.id));
+  return true;
+}
+
+// ⛔⛔ ── TASK-437R: THE PIANO ROLL AT FL STUDIO'S PIANO ROLL'S BAR ────────────────────────
+// What the parity table (`docs/product-roadmap.md` › TASK-437R) found missing, by function:
+// the colours, the stamp, the clipboard, mute, the selection tools, the zoom to the notes,
+// the pan and fine-pitch lanes. ⚠ Every note edit below is ONE `edit` — one press of undo.
+
+/** ⛔ A note's colour, 0 for the first — which the wire says by saying nothing. */
+export function colourOf(note: Pick<EditorNote, 'colour'>): number {
+  return note.colour ?? 0;
+}
+
+/**
+ * ⛔ **Muted is a chance of nothing** — B5-2's own reading of it (`ChanceLane`: *"a producer
+ * muting one voice of a phrase without deleting it"*). ⚠ So a muted note is a note the model
+ * already never plays, and the Mute tool is one more door onto a field that is already heard.
+ */
+export function isMuted(note: Pick<EditorNote, 'chance'>): boolean {
+  return note.chance === 0;
+}
+
+/** ⛔ Certain — what unmuting gives back. */
+const FULL_CHANCE = 100;
+
+/**
+ * ⛔ **What a mute gives these notes** — certain again when every one already is muted, none
+ * otherwise. ⚠ The one rule the Mute tool's press, its stroke and its preview all follow.
+ */
+export function muteChance(notes: readonly Pick<EditorNote, 'chance'>[]): number {
+  return notes.every(isMuted) ? FULL_CHANCE : 0;
+}
+
+/** ⛔ A new note's numbers beyond its place — as every note the roll draws is born. */
+export const NEW_NOTE = {
+  velocity: 100,
+  chance: FULL_CHANCE,
+  velocityDeviation: 0,
+  pan: 0,
+  fine: 0,
+} as const satisfies Omit<EditorNote, 'id' | 'startTick' | 'lengthTicks' | 'pitch'>;
+
+/** Chooses the colour new notes are drawn in. ⚠ Clamped into the sixteen. */
+export function setColour(colour: number): void {
+  useEditor.setState({
+    colour: Math.min(NOTE_COLOURS - 1, Math.max(0, Math.round(colour))),
+  });
+}
+
+/** Chooses the chord a click draws, or one note. */
+export function setStamp(stamp: ChordShape | null): void {
+  useEditor.setState({ stamp });
+}
+
+/** Shows or hides the pan lane. */
+export function setPanLane(panLane: boolean): void {
+  useEditor.setState({ panLane });
+}
+
+/** Shows or hides the fine-pitch lane. */
+export function setFineLane(fineLane: boolean): void {
+  useEditor.setState({ fineLane });
+}
+
+/** ⛔ The pitches a click on `pitch` draws: the stamp's chord on it, or the pitch alone. */
+export function stampedOn(pitch: number): number[] {
+  const { stamp } = useEditor.getState();
+  if (stamp === null) return [pitch];
+  return CHORD_SHAPES[stamp].map((step) => pitch + step).filter((each) => each <= MAX_PITCH);
+}
+
+/** A note to draw: where it is. */
+export interface Drawn {
+  readonly startTick: number;
+  readonly lengthTicks: number;
+  readonly pitch: number;
+}
+
+/** ⛔ Every number of a placed note — its own where it has them, a new note's where not. */
+function placedOf(note: Partial<ClipboardNote> & Drawn): PlacedNote {
+  return {
+    startTick: note.startTick,
+    lengthTicks: note.lengthTicks,
+    pitch: note.pitch,
+    velocity: note.velocity ?? NEW_NOTE.velocity,
+    chance: note.chance ?? NEW_NOTE.chance,
+    velocityDeviation: note.velocityDeviation ?? NEW_NOTE.velocityDeviation,
+    pan: note.pan ?? NEW_NOTE.pan,
+    fine: note.fine ?? NEW_NOTE.fine,
+    colour: note.colour ?? 0,
+    // ⛔ TASK-437T: what it does past its strike rides too — never its group (a paste is not
+    // the group it was copied from).
+    ...(note.releaseVelocity === undefined ? {} : { releaseVelocity: note.releaseVelocity }),
+    ...(note.slide === true ? { slide: true } : {}),
+    ...(note.portamento === true ? { portamento: true } : {}),
+    ...(note.modX === undefined ? {} : { modX: note.modX }),
+    ...(note.modY === undefined ? {} : { modY: note.modY }),
+  };
+}
+
+/**
+ * ⛔⛔ **EVERY NOTE THE ROLL DRAWS, THROUGH ONE DOOR** — a click, a drag, a paint stroke, a
+ * stamp. ⚠ In the first colour it is `addNotes`, as it always was; in another, `placeNotes`,
+ * which carries the colour — one edit either way.
+ */
+export async function drawNotes(notes: readonly Drawn[]): Promise<boolean> {
+  if (notes.length === 0) return false;
+  const { colour } = useEditor.getState();
+  if (colour === 0) {
+    return editNotes((source) => ({
+      do: 'addNotes',
+      source,
+      notes: notes.map((note) => ({ ...note, velocity: NEW_NOTE.velocity })),
+    }));
+  }
+  return editNotes((source) => ({
+    do: 'placeNotes',
+    source,
+    notes: notes.map((note) => placedOf({ ...note, colour })),
+  }));
+}
+
+/**
+ * ⛔ Where some notes begin and end: the earliest start and the latest end. ⚠ A fold, not a
+ * spread — a pattern of many thousand notes is more arguments than a call takes.
+ */
+function noteSpan(notes: readonly EditorNote[]): { first: number; last: number } {
+  let first = Infinity;
+  let last = 0;
+  for (const note of notes) {
+    first = Math.min(first, note.startTick);
+    last = Math.max(last, note.startTick + note.lengthTicks);
+  }
+  return { first, last };
+}
+
+/** The chosen notes — or, with none chosen, every one (`whole` says which it may be). */
+function chosenNotes(whole: boolean): EditorNote[] {
+  const { view, selection } = useEditor.getState();
+  if (view === undefined) return [];
+  if (selection.length === 0) return whole ? [...view.notes] : [];
+  const chosen = new Set(selection);
+  return view.notes.filter((note) => chosen.has(note.id));
+}
+
+/**
+ * ⛔ **Copies the chosen notes** — or, with none chosen, the whole pattern (as a transform
+ * reads an empty choice). Answers how many.
+ */
+export function copySelection(): number {
+  const view = useEditor.getState().view;
+  const notes = chosenNotes(true);
+  if (view === undefined || notes.length === 0) return 0;
+  // ⛔ R3-8: from the start of the bar the GRID draws around the earliest — the song's.
+  const from = barAround(noteSpan(notes).first).from;
+  useEditor.setState({
+    clipboard: notes.map((note) => ({
+      ...placedOf({ ...note, colour: colourOf(note) }),
+      startTick: note.startTick - from,
+    })),
+  });
+  return notes.length;
+}
+
+/** ⛔ **Cuts the chosen notes**: copied, then removed in one edit. ⚠ Nothing chosen, nothing cut. */
+export async function cutSelection(): Promise<boolean> {
+  const notes = chosenNotes(false);
+  if (notes.length === 0) return false;
+  copySelection();
+  selectNotes([]);
+  return editNotes((source) => ({
+    do: 'removeNotes',
+    source,
+    notes: notes.map((note) => note.id),
+  }));
+}
+
+/**
+ * ⛔ **Pastes the clipboard at the first bar on screen** (FL Studio's rule), every number
+ * kept, as one edit — and the pasted notes are what is chosen after, the thing a producer
+ * just made being what their next gesture is about.
+ */
+export async function pasteNotes(): Promise<boolean> {
+  const { view, clipboard, scrollTicks } = useEditor.getState();
+  if (view === undefined || clipboard.length === 0) return false;
+  // ⛔ R3-8: the first bar line the grid draws at or after the screen's left edge.
+  const left = Math.max(0, scrollTicks);
+  const bar = barAround(left);
+  const at = Math.round(bar.from >= left ? bar.from : bar.to);
+  const before = new Set(view.notes.map((note) => note.id));
+  const landed = await editNotes((source) => ({
+    do: 'placeNotes',
+    source,
+    notes: clipboard.map((note) => ({ ...placedOf(note), startTick: note.startTick + at })),
+  }));
+  if (!landed) return false;
+  const now = useEditor.getState().view;
+  if (now !== undefined && sameOpen(now, view)) {
+    selectNotes(now.notes.filter((note) => !before.has(note.id)).map((note) => note.id));
+  }
+  return true;
+}
+
+/**
+ * ⛔ **Mutes these notes, or unmutes them when every one already is** — one edit. ⚠ The
+ * chosen notes when none are named. Unmuting gives each its full chance back.
+ */
+export async function toggleMute(ids?: readonly string[]): Promise<boolean> {
+  const { view, selection } = useEditor.getState();
+  const targets = new Set(ids ?? selection);
+  if (view === undefined || targets.size === 0) return false;
+  const notes = view.notes.filter((note) => targets.has(note.id));
+  if (notes.length === 0) return false;
+  const chance = muteChance(notes);
+  return editNotes((source) => ({
+    do: 'setChances',
+    source,
+    chances: notes.map((note) => ({ note: note.id, chance })),
+  }));
+}
+
+/** ⛔ Gives the chosen notes the chosen colour — every note, with none chosen. One edit. */
+export async function colourSelection(): Promise<boolean> {
+  const { colour } = useEditor.getState();
+  return setNoteValues(
+    'colour',
+    chosenNotes(true).map((note) => ({ note: note.id, value: colour })),
+  );
+}
+
+/**
+ * ⛔ **Rotates the chosen notes by snap steps, wrapping inside the bars they fill** (FL
+ * Studio's *rotate*): a note pushed past the last bar comes round to the first. Every note,
+ * with none chosen. ONE `moveNotes` edit. ⚠ Negative rotates left.
+ */
+export async function rotateNotes(steps: number): Promise<boolean> {
+  const view = useEditor.getState().view;
+  const notes = chosenNotes(true);
+  if (view === undefined || notes.length === 0 || steps === 0) return false;
+  const { first, last } = noteSpan(notes);
+  const by = snapStep(first) * steps;
+  // ⛔ R3-8: the bars the GRID draws around them — the song's, whatever its metre; ⚠ never
+  // before the source's start, where a bar straddles it.
+  const from = Math.max(0, barAround(first).from);
+  const span = Math.max(1, Math.round(barAround(Math.max(first, last - 1)).to - from));
+  return editNotes((source) => ({
+    do: 'moveNotes',
+    source,
+    moves: notes.map((note) => ({
+      note: note.id,
+      startTick: from + ((((note.startTick - from + by) % span) + span) % span),
+    })),
+  }));
+}
+
+/** What the selection tools choose. */
+export type SelectWhich = 'invert' | 'colour' | 'muted' | 'offbeat';
+
+/** ⛔ **The selection tools**: the inverse, the chosen colour, the muted, the off-beat. */
+export function selectWhere(which: SelectWhich): void {
+  const { view, selection, colour } = useEditor.getState();
+  if (view === undefined) return;
+  const chosen = new Set(selection);
+  const beat = Math.max(1, view.ppq);
+  const keep = (note: EditorNote): boolean => {
+    switch (which) {
+      case 'invert':
+        return !chosen.has(note.id);
+      case 'colour':
+        return colourOf(note) === colour;
+      case 'muted':
+        return isMuted(note);
+      case 'offbeat':
+        return note.startTick % beat !== 0;
+    }
+  };
+  selectNotes(view.notes.filter(keep).map((note) => note.id));
+}
+
+/** ⛔ The keyboard down the roll's left: every note of a pitch chosen (Shift adds). */
+export function selectPitch(pitch: number, add: boolean): void {
+  const { view, selection } = useEditor.getState();
+  if (view === undefined) return;
+  const of = view.notes.filter((note) => note.pitch === pitch).map((note) => note.id);
+  selectNotes(add ? [...new Set([...selection, ...of])] : of);
+}
+
+/** ⚠ The roll's drawn size, written by the roll each frame, read by the zoom. */
+let surface = { width: 0, height: 0 };
+
+/** The roll tells the zoom how big it is. */
+export function setRollSurface(width: number, height: number): void {
+  surface = { width, height };
+}
+
+/**
+ * ⛔ **Fits the notes on screen** — every one, or the choice — in time and in pitch, with a
+ * little room either side. ⚠ Answers `false` when there is nothing to fit or no roll drawn.
+ */
+export function zoomToNotes(which: 'all' | 'selection'): boolean {
+  const { view, folded } = useEditor.getState();
+  const notes = which === 'all' ? (view?.notes ?? []) : chosenNotes(false);
+  const width = surface.width - GUTTER_WIDTH;
+  if (view === undefined || notes.length === 0 || width <= 0 || surface.height <= 0) return false;
+  const { first, last } = noteSpan(notes);
+  const span = Math.max(last - first, view.ppq);
+  const margin = span * 0.05;
+  const pixelsPerTick = zoomInBounds(width / (span + 2 * margin));
+
+  const rows = rowsOf(view.scale, folded);
+  let top = Infinity;
+  let bottom = -Infinity;
+  for (const note of notes) {
+    const row = rowOf(note.pitch, rows);
+    if (row === -1) continue;
+    top = Math.min(top, row);
+    bottom = Math.max(bottom, row);
+  }
+  const update: Partial<EditorState> = {
+    pixelsPerTick,
+    scrollTicks: Math.max(0, first - margin),
+  };
+  if (Number.isFinite(top)) {
+    // ⚠ A row of room above and below; never past the zoom's limits, and centred.
+    const count = bottom - top + 3;
+    const rowHeight = Math.min(
+      MAX_ROW_HEIGHT,
+      Math.max(MIN_ROW_HEIGHT, Math.floor(surface.height / count)),
+    );
+    const middle = ((top + bottom + 1) / 2) * rowHeight;
+    const most = Math.max(0, rows.length * rowHeight - surface.height);
+    Object.assign(update, {
+      rowHeight,
+      scrollY: Math.min(most, Math.max(0, middle - surface.height / 2)),
+    });
+  }
+  // ⚠ R3-4: a fit is the producer moving the view, as a scroll is.
+  holdRollFollow();
+  useEditor.setState(update);
+  return true;
+}
+
+// ⛔⛔ ── TASK-437T: THE PIANO ROLL'S LAST GAPS AT FL STUDIO'S BAR ──────────────────────────────
+// What 437R's table left: a note's release, slide, glide, two mods and group; the note
+// properties dialog; a time selection in the ruler, and insert space, delete space and trim
+// over it; follow, scrub and the arrangement's markers in the roll; an LFO for a CC lane.
+// ⚠ Every note edit below is ONE `edit` — one press of undo.
+
+/** Shows or hides the release-velocity lane. */
+export function setReleaseLane(releaseLane: boolean): void {
+  useEditor.setState({ releaseLane });
+}
+
+/** Shows or hides the Mod X lane. */
+export function setModXLane(modXLane: boolean): void {
+  useEditor.setState({ modXLane });
+}
+
+/** Shows or hides the Mod Y lane. */
+export function setModYLane(modYLane: boolean): void {
+  useEditor.setState({ modYLane });
+}
+
+/** ⛔ A note's release velocity — MIDI's 64, which the wire says by saying nothing. */
+export function releaseOf(note: Pick<EditorNote, 'releaseVelocity'>): number {
+  return note.releaseVelocity ?? 64;
+}
+
+/**
+ * ⛔ **Sets the time selection** — `from` and `to` in either order, snapped by the caller;
+ * `null`, or one of no length, clears it.
+ */
+export function setTimeSelection(selection: TimeSelection | null): void {
+  if (selection === null) {
+    useEditor.setState({ timeSelection: null });
+    return;
+  }
+  const from = Math.max(0, Math.round(Math.min(selection.from, selection.to)));
+  const to = Math.max(0, Math.round(Math.max(selection.from, selection.to)));
+  useEditor.setState({ timeSelection: to > from ? { from, to } : null });
+}
+
+/** ⛔ The time selection over the chosen notes — the first start to the last end. */
+export function selectTimeOfChosen(): boolean {
+  const notes = chosenNotes(false);
+  if (notes.length === 0) return false;
+  const { first, last } = noteSpan(notes);
+  setTimeSelection({ from: first, to: last });
+  return true;
+}
+
+/** The time selection as the seam's two numbers, or `null` with none. */
+function selectedSpan(): { at: number; length: number } | null {
+  const { timeSelection } = useEditor.getState();
+  if (timeSelection === null) return null;
+  return { at: timeSelection.from, length: timeSelection.to - timeSelection.from };
+}
+
+/**
+ * ⛔ **Insert space** (FL Studio's piano roll, by function): the time selection's length opened
+ * at its start — what follows moves later and the pattern grows. One edit.
+ */
+export async function insertSpace(slice = false): Promise<boolean> {
+  const span = selectedSpan();
+  if (span === null) return false;
+  // ⚠ `slice`: FL Studio's *slice and insert* — a note across the start cut there, its back
+  // half moved on with what follows.
+  return editNotes((source) => ({
+    do: 'insertSpace',
+    source,
+    atTick: span.at,
+    lengthTicks: span.length,
+    ...(slice ? { slice: true } : {}),
+  }));
+}
+
+/**
+ * ⛔ **Delete space**: the time selection taken out — its notes gone, what follows moved back.
+ * One edit; the selection goes with the time it named.
+ */
+export async function deleteSpace(): Promise<boolean> {
+  const span = selectedSpan();
+  if (span === null) return false;
+  const landed = await editNotes((source) => ({
+    do: 'deleteSpace',
+    source,
+    atTick: span.at,
+    lengthTicks: span.length,
+  }));
+  if (landed) setTimeSelection(null);
+  return landed;
+}
+
+/** ⛔ **Trim**: only the time selection's notes kept, cut at its edges. One edit. */
+export async function trimNotes(): Promise<boolean> {
+  const { timeSelection } = useEditor.getState();
+  if (timeSelection === null) return false;
+  return editNotes((source) => ({
+    do: 'trimNotes',
+    source,
+    fromTick: timeSelection.from,
+    toTick: timeSelection.to,
+  }));
+}
+
+/** ⛔ A note's group, or 0 for none. */
+export function groupOf(note: Pick<EditorNote, 'group'>): number {
+  return note.group ?? 0;
+}
+
+/**
+ * ⛔⛔ **A GROUP IS CHOSEN AS ONE** (FL Studio's *group notes*): these notes, and every note in
+ * a group any of them is in. ⚠ The one rule a click, a box and a key press all choose through,
+ * so a move or a delete reaches the whole group because the whole group is chosen.
+ */
+export function withGroups(ids: readonly string[]): string[] {
+  const view = useEditor.getState().view;
+  if (view === undefined || ids.length === 0) return [...ids];
+  const named = new Set(ids);
+  const groups = new Set(
+    view.notes
+      .filter((note) => named.has(note.id) && groupOf(note) !== 0)
+      .map((note) => groupOf(note)),
+  );
+  if (groups.size === 0) return [...ids];
+  const out = [...ids];
+  for (const note of view.notes) {
+    if (!named.has(note.id) && groups.has(groupOf(note))) out.push(note.id);
+  }
+  return out;
+}
+
+/** ⛔ The largest group number the seam takes — `NoteValueField::Group`'s `i16`. */
+const MOST_GROUPS = 32_767;
+
+/** One of a note's own numbers, for these notes — ONE `setNoteValues` edit. */
+export async function setNoteValues(
+  field: NoteValueField,
+  values: readonly { readonly note: string; readonly value: number }[],
+): Promise<boolean> {
+  if (values.length === 0) return false;
+  return editNotes((source) => ({
+    do: 'setNoteValues',
+    source,
+    field,
+    values: values.map((each) => ({ note: each.note, value: Math.round(each.value) })),
+  }));
+}
+
+/**
+ * ⛔ **Groups the chosen notes** — two or more, in the next free group. One edit. ⚠ A note in
+ * another group leaves it for this one.
+ */
+export async function groupSelection(): Promise<boolean> {
+  const view = useEditor.getState().view;
+  const notes = chosenNotes(false);
+  if (view === undefined || notes.length < 2) return false;
+  // ⚠ A fold, not a spread: a pattern of many thousand notes is more arguments than a call takes.
+  const next = Math.min(
+    MOST_GROUPS,
+    view.notes.reduce((most, note) => Math.max(most, groupOf(note)), 0) + 1,
+  );
+  return setNoteValues(
+    'group',
+    notes.map((note) => ({ note: note.id, value: next })),
+  );
+}
+
+/** ⛔ **Ungroups the chosen notes.** One edit. */
+export async function ungroupSelection(): Promise<boolean> {
+  const notes = chosenNotes(false).filter((note) => groupOf(note) !== 0);
+  return setNoteValues(
+    'group',
+    notes.map((note) => ({ note: note.id, value: 0 })),
+  );
+}
+
+/** ⛔ Whether every chosen note is a slide (or a portamento) note — what the menu shows. */
+export function chosenAre(flag: 'slide' | 'portamento'): boolean {
+  const notes = chosenNotes(false);
+  return notes.length > 0 && notes.every((note) => note[flag] === true);
+}
+
+/**
+ * ⛔ **Makes the chosen notes slide (or portamento) notes, or not when every one already is** —
+ * FL Studio's two note flags. One edit.
+ */
+export async function toggleFlag(flag: 'slide' | 'portamento'): Promise<boolean> {
+  const notes = chosenNotes(false);
+  const on = !notes.every((note) => note[flag] === true);
+  return setNoteValues(
+    flag,
+    notes.map((note) => ({ note: note.id, value: on ? 1 : 0 })),
+  );
+}
+
+/** ⛔ Every number the note properties dialog types. */
+export const NOTE_NUMBERS = [
+  'start',
+  'length',
+  'pitch',
+  'velocity',
+  'release',
+  'chance',
+  'deviation',
+  'pan',
+  'fine',
+  'modX',
+  'modY',
+  'colour',
+] as const;
+export type NoteNumber = (typeof NOTE_NUMBERS)[number];
+
+/** ⛔ Each number's range, as the model holds it. ⚠ The colour is shown 1–16. */
+export const NOTE_NUMBER_RANGE: Record<NoteNumber, { min: number; max: number }> = {
+  start: { min: 0, max: 2 ** 31 },
+  length: { min: 1, max: 2 ** 31 },
+  pitch: { min: 0, max: MAX_PITCH },
+  velocity: { min: 1, max: 127 },
+  release: { min: 0, max: 127 },
+  chance: { min: 0, max: 100 },
+  deviation: { min: 0, max: 127 },
+  pan: { min: -100, max: 100 },
+  fine: { min: -100, max: 100 },
+  modX: { min: 0, max: 127 },
+  modY: { min: 0, max: 127 },
+  colour: { min: 1, max: NOTE_COLOURS },
+};
+
+/** ⛔ One number of a note, as the dialog shows it. */
+export function numberOf(note: EditorNote, field: NoteNumber): number {
+  switch (field) {
+    case 'start':
+      return note.startTick;
+    case 'length':
+      return note.lengthTicks;
+    case 'pitch':
+      return note.pitch;
+    case 'velocity':
+      return note.velocity;
+    case 'release':
+      return releaseOf(note);
+    case 'chance':
+      return note.chance;
+    case 'deviation':
+      return note.velocityDeviation;
+    case 'pan':
+      return note.pan;
+    case 'fine':
+      return note.fine;
+    case 'modX':
+      return note.modX ?? 0;
+    case 'modY':
+      return note.modY ?? 0;
+    case 'colour':
+      return colourOf(note) + 1;
+  }
+}
+
+/** ⛔ The chosen notes' number — or `null` when they differ (the dialog's *mixed*). */
+export function sharedNumber(notes: readonly EditorNote[], field: NoteNumber): number | null {
+  const [first, ...rest] = notes;
+  if (first === undefined) return null;
+  const value = numberOf(first, field);
+  return rest.every((note) => numberOf(note, field) === value) ? value : null;
+}
+
+/**
+ * ⛔⛔ **ONE NUMBER TYPED FOR EVERY CHOSEN NOTE** — the note properties dialog's commit, each
+ * through the edit that number already has (a start is a move, a pitch a transpose), ONE edit.
+ */
+export async function setChosenNumber(field: NoteNumber, value: number): Promise<boolean> {
+  const notes = chosenNotes(false);
+  if (notes.length === 0) return false;
+  const { min, max } = NOTE_NUMBER_RANGE[field];
+  const to = Math.min(max, Math.max(min, Math.round(value)));
+  const ids = notes.map((note) => note.id);
+  switch (field) {
+    case 'start':
+      return editNotes((source) => ({
+        do: 'moveNotes',
+        source,
+        moves: ids.map((note) => ({ note, startTick: to })),
+      }));
+    case 'length':
+      return editNotes((source) => ({
+        do: 'setNoteLengths',
+        source,
+        lengths: ids.map((note) => ({ note, lengthTicks: to })),
+      }));
+    case 'pitch':
+      return editNotes((source) => ({
+        do: 'transposeNotes',
+        source,
+        pitches: ids.map((note) => ({ note, pitch: to })),
+      }));
+    case 'velocity':
+      return editNotes((source) => ({
+        do: 'setVelocities',
+        source,
+        velocities: ids.map((note) => ({ note, velocity: to })),
+      }));
+    case 'chance':
+      return editNotes((source) => ({
+        do: 'setChances',
+        source,
+        chances: ids.map((note) => ({ note, chance: to })),
+      }));
+    case 'deviation':
+      return editNotes((source) => ({
+        do: 'setVelocityDeviations',
+        source,
+        deviations: ids.map((note) => ({ note, deviation: to })),
+      }));
+    case 'colour':
+      return setNoteValues(
+        'colour',
+        ids.map((note) => ({ note, value: to - 1 })),
+      );
+    case 'release':
+    case 'pan':
+    case 'fine':
+    case 'modX':
+    case 'modY': {
+      const wire: NoteValueField = field === 'release' ? 'releaseVelocity' : field;
+      return setNoteValues(
+        wire,
+        ids.map((note) => ({ note, value: to })),
+      );
+    }
+  }
+}
+
+/** Opens the note properties dialog — over the chosen notes, so only with some chosen. */
+export function openProperties(): boolean {
+  if (chosenNotes(false).length === 0) return false;
+  useEditor.setState({ propertiesOpen: true });
+  return true;
+}
+
+/** Closes it. */
+export function closeProperties(): void {
+  useEditor.setState({ propertiesOpen: false });
+}
+
+/** Chooses the CC lanes' LFO — its wave, its rate or its depth. */
+export function setLfo(lfo: Partial<LfoShape>): void {
+  useEditor.setState((state) => ({ lfo: { ...state.lfo, ...lfo } }));
+}
+
+/** ⛔ How far apart an LFO's points are written — a sixty-fourth note. */
+function lfoStep(ppq: number): number {
+  return Math.max(1, Math.round(ppq / 16));
+}
+
+/** One LFO wave at a phase (0 to 1), from −1 to 1. */
+function waveAt(wave: LfoWave, phase: number): number {
+  switch (wave) {
+    case 'sine':
+      return Math.sin(phase * 2 * Math.PI);
+    case 'triangle':
+      return phase < 0.25 ? phase * 4 : phase < 0.75 ? 2 - phase * 4 : phase * 4 - 4;
+    case 'square':
+      return phase < 0.5 ? 1 : -1;
+    case 'saw':
+      return phase * 2 - 1;
+  }
+}
+
+/**
+ * ⛔⛔ **AN LFO, AS A CC LANE'S POINTS** — FL Studio's event editor's LFO, by function: `wave`
+ * repeating every `beats`, swinging `depth` per cent of the lane either side of its middle,
+ * from `from` to `to`. ⚠ Pure: the points are what is committed, so what is drawn is played.
+ */
+export function lfoPoints(shape: LfoShape, from: number, to: number, ppq: number): EditorCcPoint[] {
+  const period = Math.max(1, Math.round(ppq * shape.beats));
+  const step = lfoStep(ppq);
+  const reach = (63.5 * Math.min(100, Math.max(0, shape.depth))) / 100;
+  const points: EditorCcPoint[] = [];
+  for (let tick = from; tick <= to; tick += step) {
+    const phase = ((((tick - from) % period) + period) % period) / period;
+    const wave = waveAt(shape.wave, phase);
+    points.push({ tick, value: Math.min(127, Math.max(0, Math.round(63.5 + wave * reach))) });
+  }
+  return points;
+}
+
+/**
+ * ⛔ **Writes the LFO into a CC lane** — over the time selection, or the whole pattern — the
+ * lane's points outside it kept. ONE `setCcLane` edit.
+ */
+export async function writeLfo(controller: number): Promise<boolean> {
+  const { view, timeSelection, lfo } = useEditor.getState();
+  if (view === undefined) return false;
+  const from = timeSelection?.from ?? 0;
+  const to = timeSelection?.to ?? Math.max(1, view.lengthTicks);
+  const kept = (view.ccLanes.find((lane) => lane.controller === controller)?.points ?? []).filter(
+    (point) => point.tick < from || point.tick > to,
+  );
+  const points = [...kept, ...lfoPoints(lfo, from, to, view.ppq)].sort((a, b) => a.tick - b.tick);
+  return editNotes((source) => ({ do: 'setCcLane', source, controller, points }));
+}
+
+/**
+ * ⛔ **Where the roll's view goes to keep the playhead on screen** (TASK-437T: the roll
+ * follows, as the arrangement does): `null` while it is on screen, else a page on with the
+ * playhead a sixteenth in from the left.
+ */
+export function followedScroll(
+  playheadTick: number,
+  scrollTicks: number,
+  spanTicks: number,
+): number | null {
+  if (!(spanTicks > 0)) return null;
+  if (playheadTick >= scrollTicks && playheadTick < scrollTicks + spanTicks) return null;
+  return Math.max(0, playheadTick - spanTicks / 16);
+}
+
+/**
+ * ⛔ **One frame of the roll's following**: where its view goes, or `null` to leave it — the
+ * page [[followedScroll]] answers, unless the producer holds the view ([[rollFollowHeld]]).
+ * `following` is the transport rolling AND the shared Follow on.
+ */
+export function rollFollow(
+  following: boolean,
+  playheadTick: number | null,
+  scrollTicks: number,
+  spanTicks: number,
+): number | null {
+  if (!following) {
+    rollFollowHeld = false;
+    return null;
+  }
+  // ⚠ The song's playhead outside the open clip: nothing to follow, and the hold stays.
+  if (playheadTick === null) return null;
+  const next = followedScroll(playheadTick, scrollTicks, spanTicks);
+  if (next === null) {
+    // ⚠ On screen: the playhead has come back to where they are looking.
+    rollFollowHeld = false;
+    return null;
+  }
+  return rollFollowHeld ? null : next;
+}
+
+/**
+ * ⛔ **The note a scrub sounds at a tick** — the highest of those sounding there, the voice a
+ * line is heard as; `null` over a rest.
+ */
+export function noteAtTick(notes: readonly EditorNote[], tick: number): EditorNote | null {
+  let found: EditorNote | null = null;
+  for (const note of notes) {
+    if (note.startTick <= tick && tick < note.startTick + note.lengthTicks) {
+      if (found === null || note.pitch > found.pitch) found = note;
+    }
+  }
+  return found;
+}
+
+/**
+ * ⛔ **Where the open source's tick 0 sits on the song** — the open clip's start less its
+ * window; `null` for a rack part, which is on no timeline.
+ */
+export function songOffset(view: EditorView): number | null {
+  if (view.clip === null) return null;
+  const placed = useArrangement.getState().clips.find((clip) => clip.id === view.clip);
+  return placed === undefined ? null : placed.startTick - view.windowStartTick;
+}
+
+/**
+ * ⛔ **A marker put on the song from the roll** — at a tick of the open source, moved to the
+ * song (the arrangement's markers, TASK-437Q's). ⚠ `false` for a rack part.
+ */
+export async function addRollMarker(sourceTick: number, name: string): Promise<boolean> {
+  const view = useEditor.getState().view;
+  if (view === undefined) return false;
+  const offset = songOffset(view);
+  if (offset === null) return false;
+  await addMarker(Math.max(0, sourceTick + offset), name);
   return true;
 }

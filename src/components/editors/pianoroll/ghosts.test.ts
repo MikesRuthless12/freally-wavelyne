@@ -136,6 +136,10 @@ function frame(over: Partial<RollFrame> = {}): RollFrame {
     marquee: null,
     windowStartTick: 0,
     windowLengthTicks: 3840,
+    // ⛔ TASK-437F: a 4/4 song, the source at its start; distinct strings per colour.
+    signatures: [{ tick: 0, numerator: 4, denominator: 4 }],
+    offset: 0,
+    grid: { ground: 'ground', bar: 'gridBar', beat: 'gridBeat', step: 'gridStep', shade: 'shade' },
     ...over,
   };
 }

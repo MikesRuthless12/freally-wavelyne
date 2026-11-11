@@ -28,6 +28,8 @@ import {
   type ShortcutId,
 } from '../../lib/shortcuts';
 
+import { IconButton } from '../kit/IconButton';
+
 export function ShortcutsSection() {
   const { t } = useTranslation();
   const chords = useChords();
@@ -104,18 +106,19 @@ export function ShortcutsSection() {
                   </button>
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    className="wavelyne-shortcut-reset"
-                    data-testid={`shortcut-reset-${shortcut.id}`}
+                  {/* ⛔ THE LAYOUT PASS (TASK-437I): a small icon from the family —
+                      the arrow that turns back — never the ↺ character; its name
+                      its tooltip, and why it is disabled when it is. */}
+                  <IconButton
+                    glyph="undo"
+                    size="sm"
+                    testId={`shortcut-reset-${shortcut.id}`}
                     // ⚠ Disabled rather than hidden. A button that appears and
                     // disappears as you edit makes the row jump under the
                     // pointer.
                     disabled={!remapped}
-                    aria-label={t('settings.resetAction', {
-                      action: t(`shortcuts.${shortcut.id}`),
-                    })}
-                    title={t('settings.resetAction', { action: t(`shortcuts.${shortcut.id}`) })}
+                    disabledReason={t('settings.layout.atDefault')}
+                    label={t('settings.resetAction', { action: t(`shortcuts.${shortcut.id}`) })}
                     onClick={() => {
                       // ⛔⛔ **CRB14 — RESET IS REFUSED THE SAME WAY A CAPTURE
                       // IS.** `resetChord` puts the shipped chord back without
@@ -131,9 +134,7 @@ export function ShortcutsSection() {
                       resetChord(shortcut.id);
                       setConflict(null);
                     }}
-                  >
-                    ↺
-                  </button>
+                  />
                 </td>
               </tr>
             );

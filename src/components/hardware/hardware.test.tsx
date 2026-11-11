@@ -205,6 +205,87 @@ describe('the toggle key', () => {
     fireEvent.pointerUp(key);
     expect(TOGGLE.frames[Number(key.getAttribute('data-frame'))]).toBe('on');
   });
+
+  it('⛔ disabled, a press shows nothing and reaches no handler (TASK-430A)', () => {
+    // owner, 2026-11-04: "when a button is disabled, you should not be able to click it whatsoever"
+    const handler = vi.fn();
+    render(
+      <HardToggle
+        data-testid="key"
+        on={false}
+        label="Solo Bassline"
+        disabled
+        onPointerDown={handler}
+        onPointerUp={handler}
+        onClick={handler}
+      >
+        S
+      </HardToggle>,
+    );
+    const key = screen.getByRole('button', { name: 'Solo Bassline' });
+    fireEvent.pointerDown(key);
+    expect(TOGGLE.frames[Number(key.getAttribute('data-frame'))]).toBe('off');
+    fireEvent.pointerUp(key);
+    fireEvent.click(key);
+    expect(handler).not.toHaveBeenCalled();
+  });
+});
+
+describe('a disabled command key (TASK-430A)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    motion(false);
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it('⛔ shows no hover, no press and no bloom, and reaches no handler', () => {
+    const handler = vi.fn();
+    render(
+      <HardButton
+        data-testid="key"
+        disabled
+        onPointerEnter={handler}
+        onPointerDown={handler}
+        onPointerUp={handler}
+        onClick={handler}
+      >
+        Export
+      </HardButton>,
+    );
+    const key = screen.getByTestId('key');
+    fireEvent.pointerEnter(key);
+    expect(frame()).toBe('rest');
+    fireEvent.pointerDown(key, { button: 0 });
+    act(() => {
+      vi.advanceTimersByTime(FRAME_MS * 10);
+    });
+    expect(frame()).toBe('rest');
+    expect(key.getAttribute('data-held')).toBe('false');
+    fireEvent.pointerUp(key);
+    fireEvent.click(key);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('⛔ a key disabled while hovered or held goes back to rest', () => {
+    const { rerender } = render(<HardButton data-testid="key">Export</HardButton>);
+    const key = screen.getByTestId('key');
+    fireEvent.pointerEnter(key);
+    fireEvent.pointerDown(key, { button: 0 });
+    act(() => {
+      vi.advanceTimersByTime(FRAME_MS * 10);
+    });
+    expect(frame()).not.toBe('rest');
+    rerender(
+      <HardButton data-testid="key" disabled>
+        Export
+      </HardButton>,
+    );
+    expect(frame()).toBe('rest');
+    expect(key.getAttribute('data-held')).toBe('false');
+  });
 });
 
 describe('the slider', () => {

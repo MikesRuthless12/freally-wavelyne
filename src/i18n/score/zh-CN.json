@@ -623,6 +623,7 @@
     "clock": {
       "day": "本课",
       "days": "练习天数",
+      "label": "练习时间",
       "time": "{{d}} 天 {{h}} 小时 {{m}} 分 {{s}} 秒",
       "total": "全部课程"
     },
@@ -868,6 +869,15 @@
       "verse-chorus": "主歌–副歌",
       "verse-chorus-bridge": "主歌–副歌–桥段",
       "wide": "大幅偏向一侧"
+    },
+    "dayLabel": "第 {{n}} 天",
+    "legend": "各天标记的含义",
+    "legendKind": {
+      "passed": "已通过",
+      "today": "你所在的位置",
+      "review": "复习",
+      "checkpoint": "检查点",
+      "ahead": "尚未到达"
     }
   },
   "listen": {
@@ -1100,7 +1110,6 @@
     "samples": "采样",
     "save": "保存 PDF",
     "scheme": "押韵格式",
-    "short": "PDF",
     "song": "歌曲",
     "suggest": {
       "bass": "电贝斯、低音提琴、合成贝斯、808",

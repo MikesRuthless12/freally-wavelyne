@@ -215,6 +215,10 @@ impl Project {
                 detail: "its order is empty or names somebody twice, or it cannot run".to_owned(),
             });
         }
+        // ⛔ TASK-437S: every arrangement as its edit is checked, at most one on
+        // the timeline; and the launcher's scenes inside their bounds.
+        self.validate_arrangements()?;
+        self.validate_scenes()?;
         Ok(())
     }
 
@@ -282,6 +286,10 @@ impl Project {
         if order != self.track_order {
             self.track_order = order;
             said.note("the track order did not name every track once".to_owned());
+        }
+        // ⛔ TASK-437S: a scene's follow action waits 1 to 64 bars.
+        if super::timelines::clamp_follow_bars(&mut self.scenes) {
+            said.note("a scene's follow action waited outside 1 to 64 bars".to_owned());
         }
     }
 

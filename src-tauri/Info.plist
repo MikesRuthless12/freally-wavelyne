@@ -29,7 +29,7 @@
 <plist version="1.0">
   <dict>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Freally Wavelyne uses your microphone so the other producers in your session can hear you talk. Your voice goes straight to them and never to a server.</string>
+    <string>Freally Wavelyne uses your microphone so the other producers in your session can hear you talk (your voice goes straight to them and never to a server), and to record what you play: your takes, and Wavelyne Retro Record's last minutes, kept only in this computer's memory until you save them.</string>
 
     <key>NSCameraUsageDescription</key>
     <string>Freally Wavelyne uses your camera so the other producers in your session can see you. Your video goes straight to them and never to a server.</string>

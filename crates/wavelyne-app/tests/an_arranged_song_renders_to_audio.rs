@@ -38,6 +38,8 @@ use wavelyne_host as _;
 use wavelyne_score as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use serde_json as _;
 use sha2 as _;
@@ -63,6 +65,8 @@ fn note(start_tick: u64, length_ticks: u64, pitch: u8) -> Note {
         pan: 0,
         fine: 0,
         channel: 0,
+        expression: Default::default(),
+        group: 0,
         author: AuthorId::nil(),
     }
 }
@@ -342,6 +346,82 @@ fn the_mix_carries_the_project_name_and_a_part_carries_the_tracks() {
     assert_eq!(stems[0].name, "MixSir");
     assert_eq!(stems[1].name, "Part 1");
     assert_eq!(stems[2].name, "Part 2");
+}
+
+/// ⛔ **The plugins a phone's render was handed, counting what it asked of
+/// them** — and hosting nothing, as `NoVoices` does.
+struct Counting {
+    rewinds: usize,
+}
+
+impl wavelyne_audio::mixer::Voices for Counting {
+    fn take(&mut self, _key: [u8; 16]) -> Option<Box<dyn wavelyne_audio::rack::ForeignDevice>> {
+        None
+    }
+}
+
+impl bounce::Plugins for Counting {
+    fn rewind(&mut self) {
+        self.rewinds += 1;
+    }
+
+    fn absent(&self, _key: [u8; 16]) -> Option<String> {
+        None
+    }
+}
+
+#[test]
+fn the_phones_stems_render_with_the_plugins_handed_in_and_say_file_n_of_m() {
+    // ⛔⛔ TASK-437: MixSir's render takes the producer's plugins (TASK-368's
+    // rule: a phone that hears a song without its VST 3s is not hearing the
+    // song), rewinds them before every part so a reverb from the mix never
+    // rings into a stem, and reports *file N of M* — the export bar's numbers.
+    let rig = Rig::new(3, 1);
+    let mut plugins = Counting { rewinds: 0 };
+    let seen = std::cell::RefCell::new(Vec::new());
+    let stems = bounce::stems_hosted(
+        &rig.project,
+        &rig.mixer,
+        &rig.projection,
+        RATE,
+        &mut plugins,
+        &|progress| seen.borrow_mut().push(progress),
+    )
+    .expect("the stems did not render");
+    assert_eq!(stems.len(), 4, "a mix and three parts");
+    assert_eq!(bounce::stem_count(&rig.project), stems.len());
+    assert_eq!(
+        plugins.rewinds,
+        stems.len(),
+        "⛔ a part began with another's tail"
+    );
+
+    let seen = seen.into_inner();
+    let files = u32::try_from(stems.len()).unwrap_or(0);
+    assert!(
+        seen.iter().all(|progress| progress.files == files),
+        "{seen:?}"
+    );
+    let reached: Vec<u32> = seen.iter().map(|progress| progress.file).collect();
+    for file in 1..=files {
+        assert!(
+            reached.contains(&file),
+            "file {file} of {files} was never said: {reached:?}"
+        );
+    }
+    assert!(
+        reached.windows(2).all(|pair| pair[0] <= pair[1]),
+        "{reached:?}"
+    );
+    assert_eq!(seen.last().map(|progress| progress.permille), Some(1_000));
+
+    // ⚠ And `stems` is the same render with nobody's plugins.
+    let mut again = Rig::new(3, 1);
+    let plain = again.stems().expect("the stems did not render");
+    for (one, other) in plain.iter().zip(&stems) {
+        assert_eq!(one.name, other.name);
+        assert!(one.samples == other.samples, "{} changed", one.name);
+    }
 }
 
 #[test]

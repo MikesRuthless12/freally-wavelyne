@@ -786,6 +786,7 @@ fn song_sections(midi: &smf::Song, at: u64, scale: &impl Fn(u64) -> u64) -> Vec<
             tick,
             name: capped(names.join(" · ")),
             color: SECTION_COLOR,
+            action: wavelyne_project::project::MarkerAction::None,
         })
         .collect()
 }

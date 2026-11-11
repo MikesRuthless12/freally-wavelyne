@@ -22,7 +22,8 @@ export const MIN_PITCH = 0;
 export const MAX_PITCH = 127;
 
 /** How tall one pitch row is, in CSS pixels, before zoom. */
-export const ROW_HEIGHT = 14;
+// ⛔ TASK-437D (the owner: *"it's piano roll is too small"*): 14 → 18 px by default.
+export const ROW_HEIGHT = 18;
 
 /** The shortest and tallest a row may be zoomed to. */
 export const MIN_ROW_HEIGHT = 4;

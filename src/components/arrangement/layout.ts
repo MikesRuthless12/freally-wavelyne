@@ -281,6 +281,42 @@ export function percentOf(fraction: number): number {
   return Math.round(Math.min(Math.max(fraction, 0), 1) * 100);
 }
 
+/**
+ * The colours a track or a clip may be given.
+ *
+ * ⚠ **A fixed palette rather than a free picker**, and `tokens.css` says why:
+ * every one of these is checked for contrast in both themes, so a recoloured
+ * project is still readable on somebody else's display. A free picker is how a
+ * producer chooses a colour that is invisible in the light theme. ⛔ One list
+ * for the track header's swatches and the clip menu's (TASK-437S).
+ */
+export const CLIP_COLOURS = [
+  0x00c8_5a5a, 0x00c8_9b5a, 0x00c8_c85a, 0x005a_c86e, 0x005a_9bc8, 0x008b_5ac8, 0x00c8_5a9b,
+  0x0078_8296,
+] as const;
+
+/**
+ * ⛔ **The metres a producer can choose from** — a short list rather than two
+ * number fields: the model refuses a denominator that is not a power of two,
+ * so a free field would be one whose job was to say no. ⚠ A project's own
+ * metre that is not on it is added, never silently redrawn as one that is.
+ * ⛔ One list for the toolbar's song metre and the ruler's mid-song changes.
+ */
+export const STOCK_METRES: readonly string[] = [
+  '4/4',
+  '3/4',
+  '2/4',
+  '6/8',
+  '9/8',
+  '12/8',
+  '5/4',
+  '7/8',
+  '5/8',
+  '2/2',
+  '3/8',
+  '7/4',
+];
+
 /** A colour as `#rrggbb`, from the `0x00RRGGBB` the project stores. */
 export function hexOf(color: number): string {
   return `#${(color & 0xff_ff_ff).toString(16).padStart(6, '0')}`;

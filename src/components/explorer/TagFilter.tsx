@@ -10,13 +10,16 @@
  * ⛔ **Two axes, and the intersection is the feature.** *Plucked* alone is
  * eleven instruments; *Chords* alone is over a hundred; **Plucked + Chords** is
  * the handful a producer actually wants for a strummed harmony part. A single
- * flat tag list cannot express that, which is why there are two rows here and
+ * flat tag list cannot express that, which is why there are two fields here and
  * not one.
  *
- * ⚠ **Drawn as pills, and that is NOT the thing § 3 ruled against.** The
- * categories are *destinations you navigate to*, so a row of pills repeating
- * that choice would be a second control for a decision already made. A filter
- * is the opposite: it narrows what is on screen and leaves you where you are —
+ * ⛔ THE LAYOUT PASS (TASK-437I; the owner, 2026-11-04: *"a dropdown for the
+ * different selections … not buttons for each one"*): each axis is the kit's
+ * **multi-select dropdown** — several of many, ticked in its list, *All* on
+ * top, the closed field summarising what is ticked beside its count — where it
+ * was a row of pills. ⚠ The rule is the pills' own: OR within an axis, AND
+ * between them, and nothing ticked is no narrowing at all. ⚠ Still a filter,
+ * not a place: it narrows what is on screen and leaves you where you are —
  * § 0's own distinction, *"a location is not a filter"*.
  */
 
@@ -24,6 +27,20 @@ import { useTranslation } from 'react-i18next';
 
 import type { Role } from '../../bindings/Role';
 import type { Axes } from '../../bindings/Axes';
+import { MultiDropdown } from '../kit/Dropdown';
+import { IconButton } from '../kit/IconButton';
+
+/**
+ * ⚠ **Each value whose ticking changed**, so the store's one-at-a-time toggles
+ * (`toggleTagFamily`, `toggleTagRole`) carry the dropdown's whole answer — *All*
+ * ticks every one at once.
+ */
+function changed<T>(was: readonly T[], now: readonly T[]): T[] {
+  return [
+    ...was.filter((value) => !now.includes(value)),
+    ...now.filter((value) => !was.includes(value)),
+  ];
+}
 
 export function TagFilter({
   axes,
@@ -47,93 +64,64 @@ export function TagFilter({
   const active = families.length > 0 || roles.length > 0;
 
   // ⚠ Nothing to filter is nothing to draw. A category of effects has no
-  // families and no roles, and two empty rows of pills above it would be a
-  // control that can only ever do nothing.
+  // families and no roles, and two empty fields above it would be a control
+  // that can only ever do nothing.
   if (axes.families.length === 0 && axes.roles.length === 0) return null;
 
   return (
     <div className="wavelyne-tagfilter" data-testid="tag-filter">
       {/*
-        ⛔ **Each axis is its own group with its own name**, because a screen
-        reader meeting eleven pills followed by five more has no way to know it
-        crossed a boundary — and the boundary is the whole point of the feature.
+        ⛔ **Each axis is its own field with its own name**, because the boundary
+        between them is the whole point of the feature.
       */}
       {/* ⚠ **An axis with nothing on it is not drawn** — inside a family's
-          folder (TASK-382) the family axis has nothing to narrow, and a label
-          over no pills is a control that can only do nothing. */}
+          folder (TASK-382) the family axis has nothing to narrow, and a field
+          over no choices is a control that can only do nothing. */}
       {axes.families.length === 0 ? null : (
-        <div
-          className="wavelyne-tagfilter-axis"
-          role="group"
-          aria-label={t('tags.familyAxis')}
-          data-testid="tag-filter-families"
-        >
-          <span className="wavelyne-tagfilter-label">{t('tags.familyAxis')}</span>
-          {axes.families.map((family) => (
-            <button
-              key={family}
-              type="button"
-              className="wavelyne-browser-pill"
-              data-testid={`tag-family-${family}`}
-              // ⚠ `aria-pressed`, so what a sighted producer sees lit is the same
-              // fact a screen reader is told — the rule the pitch-mod pills and
-              // the preview's toggles already follow.
-              aria-pressed={families.includes(family)}
-              onClick={() => {
-                onToggleFamily(family);
-              }}
-            >
-              {/* ⛔ **The taxonomy's own word, untranslated.** A family is a name
-                the crate owns; translating `Plucked` here would make the pill
-                and the roster disagree in seventeen languages. */}
-              {family}
-            </button>
-          ))}
-        </div>
+        <MultiDropdown
+          label={t('tags.familyAxis')}
+          emptyLabel={t('browser.pitchModAny')}
+          testId="tag-filter-families"
+          value={families}
+          // ⛔ **The taxonomy's own word, untranslated.** A family is a name the
+          // crate owns; translating `Plucked` here would make the field and the
+          // roster disagree in seventeen languages.
+          options={axes.families.map((family) => ({ value: family, label: family }))}
+          onChange={(next) => {
+            for (const family of changed(families, next)) onToggleFamily(family);
+          }}
+        />
       )}
 
-      <div
-        className="wavelyne-tagfilter-axis"
-        role="group"
-        aria-label={t('tags.roleAxis')}
-        data-testid="tag-filter-roles"
-      >
-        <span className="wavelyne-tagfilter-label">{t('tags.roleAxis')}</span>
-        {axes.roles.map((row) => (
-          <button
-            key={row.role}
-            type="button"
-            className="wavelyne-browser-pill"
-            data-testid={`tag-role-${row.role}`}
-            aria-pressed={roles.includes(row.role)}
-            onClick={() => {
-              onToggleRole(row.role);
-            }}
-          >
-            {/* ⚠ **A role IS translated**, unlike a family — it is a part of an
-                arrangement, and a producer reads it in their own language. The
-                key comes from Rust so the page never spells one itself. */}
-            {t(row.labelKey)}
-          </button>
-        ))}
-      </div>
+      <MultiDropdown
+        label={t('tags.roleAxis')}
+        emptyLabel={t('browser.pitchModAny')}
+        testId="tag-filter-roles"
+        value={roles}
+        // ⚠ **A role IS translated**, unlike a family — it is a part of an
+        // arrangement, and a producer reads it in their own language. The key
+        // comes from Rust so the page never spells one itself.
+        options={axes.roles.map((row) => ({ value: row.role, label: t(row.labelKey) }))}
+        onChange={(next) => {
+          for (const role of changed(roles, next)) onToggleRole(role);
+        }}
+      />
 
       {/*
         ⛔ **One way out, and it only exists while there is something to clear.**
-        ⚠ A producer who has pressed four pills across two axes should not have
-        to remember and un-press all four — and a Clear that is always there,
-        always enabled and usually a no-op is a control that teaches people to
-        ignore it.
+        ⚠ A producer who has ticked four across two axes should not have to
+        remember and untick all four — and a Clear that is always there, always
+        enabled and usually a no-op is a control that teaches people to ignore it.
+        ⚠ An icon now (TASK-437I), its name its tooltip.
       */}
       {active ? (
-        <button
-          type="button"
-          className="wavelyne-tagfilter-clear"
-          data-testid="tag-filter-clear"
+        <IconButton
+          glyph="cancel"
+          size="sm"
+          label={t('tags.clear')}
+          testId="tag-filter-clear"
           onClick={onClear}
-        >
-          {t('tags.clear')}
-        </button>
+        />
       ) : null}
     </div>
   );

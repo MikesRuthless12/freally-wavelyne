@@ -128,6 +128,24 @@ pub enum OpKind {
     /// suggestion and the master, as ONE operation, so one press of undo puts
     /// the whole mix back. ⚠ Not coalescable.
     MixItForMe,
+    /// ⛔⛔ **Another arrangement became the one on the timeline** — TASK-437S:
+    /// a switch, a new arrangement or a copy of one (`crate::arrangements`).
+    /// ⚠ **Nobody's undo step** (`History::observe`), as a battle is not: a
+    /// switch is where a producer is looking, and `Ctrl+Z` must never flip
+    /// the timeline under them — each arrangement keeps its own steps.
+    SwitchArrangement,
+    /// ⛔ **An arrangement was renamed or deleted** — TASK-437S. An undo step,
+    /// reachable from every arrangement.
+    EditArrangements,
+    /// ⛔ **One arrangement's clips and markers copied into the current one**
+    /// — TASK-437S, FL Studio's merge, by function. One undo step, in the
+    /// arrangement it landed in.
+    MergeArrangements,
+    /// ⛔ **The clip launcher's scenes changed** — TASK-437S: a scene made,
+    /// renamed, deleted, or a slot filled or emptied. ⚠ Launching is NOT an
+    /// operation (TASK-177's open question, answered): it is a performance,
+    /// and the log would fill with it.
+    EditScenes,
 }
 
 impl OpKind {
@@ -181,6 +199,10 @@ impl OpKind {
             Self::EditLyrics => "op.editLyrics",
             Self::ApplySuggestion => "op.applySuggestion",
             Self::MixItForMe => "op.mixItForMe",
+            Self::SwitchArrangement => "op.switchArrangement",
+            Self::EditArrangements => "op.editArrangements",
+            Self::MergeArrangements => "op.mergeArrangements",
+            Self::EditScenes => "op.editScenes",
         }
     }
 }
@@ -264,6 +286,15 @@ pub enum ProjectField {
     MasterChain,
     /// The order tracks are drawn in.
     TrackOrder,
+    /// ⛔ **The clip launcher's scenes**, the whole list — TASK-437S. ⚠ One
+    /// field, as the markers are: a scene is a name and a slot per track, and
+    /// a target per slot would let a peer win half of one row.
+    Scenes,
+    /// ⛔ **Which clips are grouped**, the whole list — TASK-437S (FL Studio's playlist
+    /// *group*, by function: a group moves, mutes and deletes as one). ⚠ One field, as the
+    /// scenes are: a group is a list of clip ids, and a target per group would let a peer win
+    /// half of one.
+    ClipGroups,
 }
 
 /// One scalar field of a track.
@@ -468,6 +499,18 @@ pub enum NoteField {
     Pan,
     /// ⛔ **How far off its pitch it is tuned**, −100 to 100 cents — TASK-398C.
     Fine,
+    /// ⛔ **How hard it is let go**, 0–127 — TASK-437T (the field was always a note's).
+    ReleaseVelocity,
+    /// ⛔ **A slide note**, 0 or 1 — TASK-437T (`NoteExpression::slide`).
+    Slide,
+    /// ⛔ **A portamento note**, 0 or 1 — TASK-437T (`NoteExpression::portamento`).
+    Portamento,
+    /// ⛔ **Mod X**, 0–127 — TASK-437T.
+    ModX,
+    /// ⛔ **Mod Y**, 0–127 — TASK-437T.
+    ModY,
+    /// ⛔ **The group it is in**, 0 for none — TASK-437T (`Note::group`).
+    Group,
 }
 
 /// One scalar field of a pattern.
@@ -755,6 +798,25 @@ pub enum Target {
     /// ⚠ **One target, not one per turn**: the turn order is one decision the
     /// host made, and a peer winning half of it would be a battle nobody chose.
     Battle,
+    /// ⛔⛔ **One of the project's arrangements** — TASK-437S, FL Studio's
+    /// playlist arrangements, by function. See [`crate::arrangements`].
+    ///
+    /// ⚠ The CURRENT one's clips and markers are the project's own (the
+    /// timeline every reader already reads); every other one holds its own,
+    /// parked, in this value. A switch moves them through ordinary clip
+    /// edits — see `arrangements::switch_to`. A [`Value::Absent`] removes it.
+    Arrangement {
+        /// Which arrangement.
+        id: crate::id::ArrangementId,
+    },
+    /// ⛔ **An arrangement's name, and nothing else of it** — TASK-437S.
+    ///
+    /// ⚠ A field of its own, so a rename's undo can never put back the clips
+    /// a switch has since moved: a whole-entry write would carry them.
+    ArrangementName {
+        /// Which arrangement.
+        id: crate::id::ArrangementId,
+    },
 }
 
 impl Target {
@@ -786,6 +848,8 @@ impl Target {
                 Some(Self::MidiSource { id: source })
             }
             Self::NoteField { source, id, .. } => Some(Self::Note { source, id }),
+            // ⛔ TASK-437S: a name sits inside its arrangement.
+            Self::ArrangementName { id } => Some(Self::Arrangement { id }),
             // ⚠ The one scalar in the header that lives INSIDE a compound one:
             // `Tempo` is the first mark of the `TempoMap`.
             Self::ProjectField {
@@ -802,6 +866,7 @@ impl Target {
             | Self::Kata { .. }
             | Self::Pattern { .. }
             | Self::Lyrics { .. }
+            | Self::Arrangement { .. }
             | Self::Battle => None,
         }
     }
@@ -929,6 +994,12 @@ pub enum Value {
     State(#[ts(type = "number[]")] Vec<u8>),
     /// ⛔ The room's battle — see [`Target::Battle`].
     Battle(Box<crate::kumite::Arena>),
+    /// ⛔ One arrangement — see [`Target::Arrangement`]. TASK-437S.
+    Arrangement(Box<crate::arrangements::Arrangement>),
+    /// ⛔ The clip launcher's scenes — see [`ProjectField::Scenes`].
+    Scenes(Vec<crate::project::Scene>),
+    /// ⛔ The clip groups — see [`ProjectField::ClipGroups`].
+    ClipGroups(Vec<crate::project::ClipGroup>),
 }
 
 impl Value {
@@ -1083,6 +1154,13 @@ impl Value {
             // ⚠ TASK-380D: which sources, by id — a source's path is stripped
             // with the source itself, and its bytes never cross.
             | Self::Samples(_)
+            // ⚠ TASK-437S: an arrangement is clips and markers — references and
+            // ticks, the same class as `Clip` above, nothing on a disk — and a
+            // scene is ids and a name.
+            | Self::Arrangement(_)
+            | Self::Scenes(_)
+            // ⚠ TASK-437S: a clip group is clip ids, nothing on a disk.
+            | Self::ClipGroups(_)
             | Self::Settings(_) => self.clone(),
         }
     }
@@ -1508,7 +1586,13 @@ mod tests {
                 // ⛔ TASK-420: a suggestion applied and *Mix it for me* are each
                 // a decision, one press of undo each — never merged.
                 | OpKind::ApplySuggestion
-                | OpKind::MixItForMe => false,
+                | OpKind::MixItForMe
+                // ⛔ TASK-437S: a switch, a rename, a merge and a scene edit are
+                // each one decision.
+                | OpKind::SwitchArrangement
+                | OpKind::EditArrangements
+                | OpKind::MergeArrangements
+                | OpKind::EditScenes => false,
             };
             assert_eq!(
                 kind.coalesces(),
@@ -1523,7 +1607,7 @@ mod tests {
     /// ⚠ A missing entry here would weaken the gate silently, so
     /// `every_kind_is_in_every_kind` counts it against the label keys — which
     /// `label_key`'s own exhaustive match already forces to be complete.
-    const EVERY_KIND: [OpKind; 24] = [
+    const EVERY_KIND: [OpKind; 28] = [
         OpKind::AddPattern,
         OpKind::RemovePattern,
         OpKind::EditPattern,
@@ -1548,6 +1632,10 @@ mod tests {
         OpKind::EditLyrics,
         OpKind::ApplySuggestion,
         OpKind::MixItForMe,
+        OpKind::SwitchArrangement,
+        OpKind::EditArrangements,
+        OpKind::MergeArrangements,
+        OpKind::EditScenes,
     ];
 
     #[test]

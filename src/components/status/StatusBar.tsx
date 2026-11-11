@@ -33,13 +33,14 @@
  * with three interfaces nothing at all.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import logo from '../../assets/status/logo.gif';
 
 import { clearXruns, reopenDevice, useAudioStatus, watchAudio } from '../../state/audio';
 import { useStatusHint, useStatusRegion } from '../../state/status';
+import { LedWord } from '../kit/Panel';
 
 export function StatusBar() {
   const { t } = useTranslation();
@@ -50,6 +51,8 @@ export function StatusBar() {
   // a status bar is most often asked.
   const region = useStatusRegion();
   const status = useAudioStatus((state) => state.status);
+  // ⚠ The reset, said to a screen reader as the count's description.
+  const resetId = useId();
 
   useEffect(() => watchAudio(), []);
   // ⚠ Idle is a **sentence in the catalogue**, not an empty string. A blank
@@ -108,11 +111,21 @@ export function StatusBar() {
       {/* ⚠ Nothing at all outside Tauri, rather than a placeholder. `vite dev`
           and Playwright have no engine, and a greyed-out "—" would be a readout
           about a device that does not exist. */}
+      {/* ⛔⛔ **THE LAYOUT PASS** — TASK-437I (the owner's pick, direction C):
+          the engine's figures in a recessed display window, the device's state
+          an LED word — lit while it runs, red when it stopped — never the LED
+          alone. */}
       {status !== null && (
-        <span className="wavelyne-status-engine" data-testid="status-engine">
+        <span
+          className="wavelyne-status-engine"
+          data-testid="status-engine"
+          data-display={status.running}
+        >
           {status.running ? (
             <>
-              <span data-testid="status-device">{status.device ?? ''}</span>
+              <LedWord state="on">
+                <span data-testid="status-device">{status.device ?? ''}</span>
+              </LedWord>
               {/* ⚠ Monospace, because these digits change and a proportional
                   face makes the whole line shuffle sideways when they do. */}
               <span className="wavelyne-status-number">
@@ -146,9 +159,11 @@ export function StatusBar() {
                 // ⛔ **No `aria-label`: the COUNT is the name** (CRB-a11y). The
                 // label replaced the content, so a screen reader announced what
                 // pressing it does and never how many dropouts there had been.
-                // ⚠ The reset is the `title`, which is what the button is then
-                // DESCRIBED as — the number first, the offer after it.
-                title={t('status.clearXruns')}
+                // ⚠ The reset is what the button is DESCRIBED as — the number
+                // first, the offer after it — and, since THE LAYOUT PASS
+                // (TASK-437I), the kit's tooltip says it, never the browser's title.
+                data-tip={t('status.clearXruns')}
+                aria-describedby={resetId}
                 data-hint={t('status.clearXruns')}
                 onClick={() => {
                   void clearXruns();
@@ -156,18 +171,21 @@ export function StatusBar() {
               >
                 {t('status.xruns', { count: status.xruns })}
               </button>
+              <span id={resetId} className="wavelyne-visually-hidden">
+                {t('status.clearXruns')}
+              </span>
             </>
           ) : (
             <>
               {/* ⛔ TASK-035: the device is NAMED. */}
-              <span data-testid="status-failure">
+              <LedWord state="stop" testId="status-failure">
                 {t('status.deviceStopped', {
                   device: status.device ?? t('status.unknownDevice'),
                 })}
-              </span>
+              </LedWord>
               <button
                 type="button"
-                className="wavelyne-status-resume"
+                className="wavelyne-textbutton wavelyne-status-resume"
                 data-testid="status-resume"
                 data-hint={t('hints.resume')}
                 onClick={() => {

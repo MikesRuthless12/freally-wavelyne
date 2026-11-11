@@ -623,6 +623,7 @@
     "clock": {
       "day": "Pelajaran ini",
       "days": "Hari latihan",
+      "label": "Waktu latihan",
       "time": "{{d}} h {{h}} j {{m}} mnt {{s}} dtk",
       "total": "Semua pelajaran"
     },
@@ -868,6 +869,15 @@
       "verse-chorus": "bait–reff",
       "verse-chorus-bridge": "bait–reff–jembatan",
       "wide": "jauh ke samping"
+    },
+    "dayLabel": "Hari {{n}}",
+    "legend": "Arti tanda pada hari-hari",
+    "legendKind": {
+      "passed": "Lulus",
+      "today": "Posisi Anda",
+      "review": "Ulasan",
+      "checkpoint": "Titik periksa",
+      "ahead": "Belum dicapai"
     }
   },
   "listen": {
@@ -1100,7 +1110,6 @@
     "samples": "Sampel",
     "save": "Simpan PDF",
     "scheme": "Pola rima",
-    "short": "PDF",
     "song": "Lagu",
     "suggest": {
       "bass": "gitar bass, kontrabas, synth bass, 808",

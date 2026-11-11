@@ -38,6 +38,7 @@ use serde as _;
 use serde_json as _;
 use synth as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 use std::sync::Arc;
@@ -127,7 +128,7 @@ fn clip() -> SampleData {
 /// held, and a note after it. ⚠ `36`, `38` and `42` are on `Bench`'s grid.
 fn script() -> Vec<(usize, NoteMessage)> {
     let on = |note: u8, velocity: f32| NoteMessage::on(note, velocity);
-    let off = |note: u8| NoteMessage::Off { note };
+    let off = |note: u8| NoteMessage::off(note);
     vec![
         (100, on(36, 0.9)),
         (700, on(60, 0.8)),

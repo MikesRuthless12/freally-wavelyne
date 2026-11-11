@@ -12,12 +12,15 @@ import {
   BLACK_LENGTH,
   BLACK_RISE,
   BLACK_WIDTH,
+  HIGHEST,
   KEYTOP_HEIGHT,
   KEY_DIP,
+  LOWEST,
   PIVOT_DEPTH,
   WHITE_LENGTH,
   WHITE_PITCH,
   keyboard,
+  place,
 } from '../pianos/keys';
 import {
   contactPoint,
@@ -766,5 +769,139 @@ describe('the hands from above (TASK-066; owner instruction 30)', () => {
       }
     });
     expect(meshes).toBeGreaterThan(0);
+  });
+});
+
+describe('⛔⛔ TASK-437K: the idle hand rests on its own side of the other, never across it', () => {
+  it('a right hand sitting out rests to the right of the left hand playing above where it was', async () => {
+    // ▶ The owner, 2026-11-04, on the installed 0.12.0 (image 3): *"it should never cross the
+    // hands if at all possible"*. The right hand plays low (C4), then sits out four bars while the
+    // left hand plays high (C5–G5): resting where it was, it would rest across the left hand.
+    const hands = await parseHands();
+    const drivers = { right: driver(hands.right), left: driver(hands.left) };
+    const plan = {
+      arrangementId: 'idle',
+      instrument: 'piano',
+      cost: 0,
+      anchors: [
+        { hand: 'right', spanHigh: 64, spanLow: 60, thumbPitch: 60, tick: 0 },
+        { hand: 'left', spanHigh: 79, spanLow: 72, thumbPitch: 79, tick: 960 },
+      ],
+      events: [
+        {
+          finger: 1,
+          hand: 'right',
+          lenTicks: 480,
+          noteId: 0,
+          part: 'melody',
+          pitch: 60,
+          startTick: 0,
+          vel: 84,
+        },
+        ...Array.from({ length: 16 }, (_, i) => ({
+          finger: 5 - (i % 5),
+          hand: 'left',
+          lenTicks: 480,
+          noteId: 100 + i,
+          part: 'bass',
+          pitch: [72, 74, 76, 77, 79][i % 5]!,
+          startTick: 960 + i * 480,
+          vel: 84,
+        })),
+      ],
+    } as unknown as HandPlan;
+    const song = handSong(plan, 120, 960 * 4 * 6, drivers);
+    const ms = msPerTick(120);
+    const report = emptyReport();
+    // Mid-way through the right hand's rest, the left hand playing high.
+    poseHands(song, (960 + 8 * 480) * ms, drivers, report);
+    expect(report.rest.right, 'the right hand is not resting there').toBeGreaterThan(0.5);
+    expect(
+      drivers.right.rig.root.position.x,
+      '⛔ the resting right hand sits across the left hand',
+    ).toBeGreaterThan(drivers.left.rig.root.position.x);
+  });
+
+  /**
+   * ⛔ C3 (488.2): **a resting hand drawn beside the other stays over the keys.** ▶ It was set
+   * 12 cm beside the other hand wherever that was, so with the left hand playing the top octave
+   * the resting right hand was drawn past C8, over nothing — and, mirrored, the left past A0.
+   */
+  async function resting(
+    playing: 'left' | 'right',
+    pitches: readonly number[],
+    rest: number,
+  ): Promise<{ right: number; left: number; rested: number }> {
+    const hands = await parseHands();
+    const drivers = { right: driver(hands.right), left: driver(hands.left) };
+    const idle = playing === 'left' ? 'right' : 'left';
+    // ⚠ The thumb on the highest key for the left hand, on the lowest for the right.
+    const thumbPitch = playing === 'left' ? Math.max(...pitches) : Math.min(...pitches);
+    const plan = {
+      arrangementId: 'edge',
+      instrument: 'piano',
+      cost: 0,
+      anchors: [
+        { hand: idle, spanHigh: rest, spanLow: rest, thumbPitch: rest, tick: 0 },
+        {
+          hand: playing,
+          spanHigh: Math.max(...pitches),
+          spanLow: Math.min(...pitches),
+          thumbPitch,
+          tick: 960,
+        },
+      ],
+      events: [
+        {
+          finger: 1,
+          hand: idle,
+          lenTicks: 480,
+          noteId: 0,
+          part: 'melody',
+          pitch: rest,
+          startTick: 0,
+          vel: 84,
+        },
+        ...Array.from({ length: 16 }, (_, i) => {
+          const pitch = pitches[i % pitches.length]!;
+          const rank = [...pitches].sort((a, b) => a - b).indexOf(pitch);
+          return {
+            // ⚠ Fingers 1 to 5 from the thumb's side: down from the top on the left hand.
+            finger: playing === 'left' ? pitches.length - rank : rank + 1,
+            hand: playing,
+            lenTicks: 480,
+            noteId: 100 + i,
+            part: 'bass',
+            pitch,
+            startTick: 960 + i * 480,
+            vel: 84,
+          };
+        }),
+      ],
+    } as unknown as HandPlan;
+    const song = handSong(plan, 120, 960 * 4 * 6, drivers);
+    const report = emptyReport();
+    poseHands(song, (960 + 8 * 480) * msPerTick(120), drivers, report);
+    return {
+      right: drivers.right.rig.root.position.x,
+      left: drivers.left.rig.root.position.x,
+      rested: report.rest[idle],
+    };
+  }
+
+  it('⛔ a right hand resting beside a left hand in the top octave stays over the keys (C3)', async () => {
+    const at = await resting('left', [101, 103, 105, 107, 108], 60);
+    expect(at.rested, 'the right hand is not resting there').toBeGreaterThan(0.5);
+    expect(at.right, '⛔ the resting right hand is drawn past C8').toBeLessThanOrEqual(
+      place(HIGHEST).x,
+    );
+  });
+
+  it('⛔ a left hand resting beside a right hand in the bottom octave stays over the keys (C3)', async () => {
+    const at = await resting('right', [21, 23, 24, 26, 28], 48);
+    expect(at.rested, 'the left hand is not resting there').toBeGreaterThan(0.5);
+    expect(at.left, '⛔ the resting left hand is drawn past A0').toBeGreaterThanOrEqual(
+      place(LOWEST).x,
+    );
   });
 });

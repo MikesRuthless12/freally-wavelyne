@@ -27,7 +27,7 @@ import { callBackend, hasBackend } from '../../lib/backend';
 import { usePreferences } from '../../state/preferences';
 
 import { Toggle } from '../controls/Toggle';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 
 export function GeneralSection() {
   const { t } = useTranslation();
@@ -120,18 +120,22 @@ export function GeneralSection() {
           <p className="wavelyne-field-description" data-testid="crash-notice-name">
             {latest.name}
           </p>
+          {/* ⛔ THE LAYOUT PASS (TASK-437I): the folder a small icon, its name its
+              tooltip; *Dismiss* a worded text button. No long key. */}
           <div className="wavelyne-crash-actions">
-            <HardButton
-              data-testid="crash-open-folder"
+            <IconButton
+              glyph="folder"
+              label={t('report.openFolder')}
+              testId="crash-open-folder"
               onClick={() => {
                 // ⛔ The operating system's own file manager. Wavelyne opens no
                 // connection and reads nothing it was not asked to.
                 void callBackend('crash_open_folder');
               }}
-            >
-              {t('report.openFolder')}
-            </HardButton>
-            <HardButton
+            />
+            <button
+              type="button"
+              className="wavelyne-textbutton"
               data-testid="crash-dismiss"
               onClick={() => {
                 // ⛔ Against **this** crash, by name. A global "do not show
@@ -140,7 +144,7 @@ export function GeneralSection() {
               }}
             >
               {t('report.dismissNotice')}
-            </HardButton>
+            </button>
           </div>
         </div>
       )}

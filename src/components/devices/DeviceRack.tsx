@@ -19,6 +19,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { DevicePanelView } from '../../bindings/DevicePanelView';
 import { PLUGIN_DRAG_GROUP, type PointerDrag } from '../../lib/pointerDrag';
 import {
   addToGroup,
@@ -59,9 +60,18 @@ import { DeviceCardView } from './DeviceCard';
 import { DevicePanel } from './DevicePanel';
 import { DrumMachineFace } from './drums/DrumMachineFace';
 import { SampleSlots } from './SampleSlots';
+import { DispersionFace } from './DispersionFace';
+import { ChordTriggerFace } from './chordtrigger/ChordTriggerFace';
+import { GlideFace } from './GlideFace';
+import { GrooveFace } from './GrooveFace';
+import { GrainLayersFace } from './grainlayers/GrainLayersFace';
+import { SirenFace } from './SirenFace';
+import { StormFace } from './StormFace';
 import { SAMPLERS } from './samplers';
 import { StripSuggestion } from './StripSuggestion';
-import { HardButton, HardToggle } from '../hardware/HardButton';
+import { HardToggle } from '../hardware/HardButton';
+import { IconButton, IconToggle } from '../kit/IconButton';
+import { VRule } from '../kit/Panel';
 import { useOtherTracks } from '../mixer/trackSources';
 
 export function DeviceRack() {
@@ -216,29 +226,29 @@ export function DeviceRack() {
             ⚠ **Only once two are ticked**, because a group of one is not a
             group — `wavelyne_project::groups` refuses it, and a button that can
             only fail is one this project does not draw. */}
+        {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): Group and Collapse are small icons
+            at the header's end, after a rule — Collapse an icon toggle, lit
+            while the rack is folded. */}
+        {picking.length > 1 || view.cards.length > 0 ? <VRule /> : null}
         {picking.length > 1 ? (
-          <button
-            type="button"
-            className="wavelyne-device-rack-button"
-            data-testid="rack-group"
+          <IconButton
+            glyph="group"
+            label={t('devices.group')}
+            testId="rack-group"
             onClick={() => {
               void groupDevices(on, picking, t('devices.newGroup'));
               setPicking([]);
             }}
-          >
-            {t('devices.group')}
-          </button>
+          />
         ) : null}
         {view.cards.length > 0 ? (
-          <button
-            type="button"
-            className="wavelyne-device-rack-button"
-            data-testid="rack-collapse"
-            aria-pressed={collapsed}
-            onClick={() => setRackCollapsed(!collapsed)}
-          >
-            {collapsed ? t('devices.expand') : t('devices.collapse')}
-          </button>
+          <IconToggle
+            glyph={collapsed ? 'expand' : 'collapse'}
+            label={collapsed ? t('devices.expand') : t('devices.collapse')}
+            on={collapsed}
+            testId="rack-collapse"
+            onChange={(next) => setRackCollapsed(next)}
+          />
         ) : null}
       </header>
 
@@ -321,17 +331,14 @@ export function DeviceRack() {
                         title={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
                         onClick={() => void setGroupEnabled(on, group.id, !group.enabled)}
                       />
-                      <button
-                        type="button"
-                        className="wavelyne-device-groupfold"
-                        data-testid={`group-fold-${group.id}`}
+                      <IconButton
+                        glyph={group.collapsed ? 'expand' : 'collapse'}
+                        size="sm"
+                        label={t('devices.groupCollapse')}
+                        testId={`group-fold-${group.id}`}
                         aria-expanded={!group.collapsed}
-                        aria-label={t('devices.groupCollapse')}
-                        title={t('devices.groupCollapse')}
                         onClick={() => void setGroupCollapsed(on, group.id, !group.collapsed)}
-                      >
-                        {group.collapsed ? '\u203a' : '\u2039'}
-                      </button>
+                      />
                       {/* ⛔⛔ **A GROUP COULD NEVER BE RENAMED, AND IT WAS
                           CREATED WITH A LITERAL TRANSLATION KEY'S VALUE.**
 
@@ -396,9 +403,12 @@ export function DeviceRack() {
                       {picking.some(
                         (id) => view.cards.find((held) => held.id === id)?.group !== group.id,
                       ) ? (
-                        <HardButton
-                          data-testid={`group-add-${group.id}`}
-                          title={t('devices.addToGroupHint')}
+                        <IconButton
+                          glyph="add"
+                          size="sm"
+                          label={t('devices.addToGroup')}
+                          description={t('devices.addToGroupHint')}
+                          testId={`group-add-${group.id}`}
                           onClick={() => {
                             const joining = picking.filter(
                               (id) => view.cards.find((held) => held.id === id)?.group !== group.id,
@@ -410,16 +420,15 @@ export function DeviceRack() {
                               }
                             })();
                           }}
-                        >
-                          {t('devices.addToGroup')}
-                        </HardButton>
+                        />
                       ) : null}
-                      <HardButton
-                        data-testid={`group-ungroup-${group.id}`}
+                      <IconButton
+                        glyph="ungroup"
+                        size="sm"
+                        label={t('devices.ungroup')}
+                        testId={`group-ungroup-${group.id}`}
                         onClick={() => void ungroupDevices(on, group.id)}
-                      >
-                        {t('devices.ungroup')}
-                      </HardButton>
+                      />
                     </div>
                   );
                 })()
@@ -538,18 +547,7 @@ export function DeviceRack() {
                       : undefined
                   }
                 />
-                {/* ⛔ TASK-380 — the drum machine's pads, kit and one-shots, under
-                    its panel (`bench`'s controls are the panel's knobs). */}
-                {panel.typeId === 'bench' ? (
-                  <DrumMachineFace
-                    track={on}
-                    device={card.id}
-                    root={Math.round(panel.params[0]?.value ?? 36)}
-                  />
-                ) : null}
-                {/* ⛔ TASK-380D — a sampler's files: *Add samples…* and each
-                    slot's file, under its panel. */}
-                {SAMPLERS.has(panel.typeId) ? <SampleSlots track={on} device={card.id} /> : null}
+                <DeviceFace track={on} device={card.id} panel={panel} />
               </>
             ) : null}
             <ChainDropTarget
@@ -565,4 +563,94 @@ export function DeviceRack() {
       </ol>
     </section>
   );
+}
+
+/**
+ * ⛔ **A device's own face, under its panel** — what of a device is not a knob, drawn by the
+ * device that has it; nothing for one that has none. ⚠ Each face turns a control through the
+ * same door the panel's knobs do (`setDeviceParam`).
+ */
+function DeviceFace({
+  track,
+  device,
+  panel,
+}: {
+  readonly track: string;
+  readonly device: string;
+  readonly panel: DevicePanelView;
+}) {
+  const onParam = (at: number, value: number) => void setDeviceParam(track, device, at, value);
+  /** A control's value by its id, or `fallback` for one the panel does not hold. */
+  const valueOf = (id: string, fallback: number) =>
+    panel.params.find((param) => param.id === id)?.value ?? fallback;
+  // ⛔ TASK-380D — a sampler's files: *Add samples…* and each slot's file.
+  if (SAMPLERS.has(panel.typeId)) return <SampleSlots track={track} device={device} />;
+  switch (panel.typeId) {
+    // ⛔ TASK-380 — the drum machine's pads, kit and one-shots (`bench`'s controls are the
+    // panel's knobs).
+    case 'bench':
+      return (
+        <DrumMachineFace
+          track={track}
+          device={device}
+          root={Math.round(panel.params[0]?.value ?? 36)}
+        />
+      );
+    // ⛔ TASK-447 — Wavelyne Groove's library, a feel of your own, the print.
+    case 'groove':
+    case 'groove_kit':
+      return (
+        <GrooveFace
+          track={track}
+          device={device}
+          kit={panel.typeId === 'groove_kit'}
+          lookahead={Math.round(panel.params[5]?.value ?? 3)}
+        />
+      );
+    // ⛔ TASK-448 — Wavelyne Chord Trigger's pads, keys, scan and the user's chords.
+    case 'chord_trigger':
+      return (
+        <ChordTriggerFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    // ⛔ TASK-449 — Wavelyne Glide's Slide / Hold / Skip lane.
+    case 'glide':
+      return <GlideFace track={track} device={device} params={panel.params} onParam={onParam} />;
+    // ⛔ TASK-465–466 — Wavelyne Grain Layers' cross-section, its layers' files, its presets and
+    // every one of its controls (the panel's grid stands aside).
+    case 'grain_layers':
+      return (
+        <GrainLayersFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    // ⛔ TASK-461, TASK-463 — Wavelyne Siren's sounds, alarm pattern, sequence and matrix.
+    case 'siren':
+      return (
+        <SirenFace
+          track={track}
+          device={device}
+          steps={Math.round(valueOf('steps', 16))}
+          pattern={valueOf('pattern', 0) >= 1}
+        />
+      );
+    // ⛔ TASK-462 — Wavelyne Dispersion Delay's curve, asked again as any control moves.
+    case 'dispersion_delay':
+      return (
+        <DispersionFace
+          track={track}
+          device={device}
+          stages={Math.round(valueOf('stages', 64))}
+          revision={panel.params.map((param) => param.value).join(',')}
+        />
+      );
+    // ⛔ TASK-467–469 — Wavelyne Storm's map, presets and three layers (its Split is control 20).
+    case 'storm':
+      return (
+        <StormFace
+          track={track}
+          device={device}
+          split={Math.round(panel.params[20]?.value ?? 48)}
+        />
+      );
+    default:
+      return null;
+  }
 }

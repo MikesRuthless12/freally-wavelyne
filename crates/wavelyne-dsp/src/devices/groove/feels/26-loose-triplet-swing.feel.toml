@@ -1,0 +1,31 @@
+format_version = 1
+
+[meta]
+id = "loose-triplet-swing"
+name = "Loose Triplet Swing"
+genre = ["jazz"]
+reference_bpm = 130
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "A looser swing whose skip note wanders from 62 to 70 percent across the bar, the comping snare behind."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 1
+
+[lane.snare]
+k = 0.3
+offset_ms = [0, 0, 0, 12, 0, 0, 0, 16, 0, 0, 0, 10, 0, 0, 0, 14]
+vel_ratio = [1, 1, 1, 0.5, 1, 1, 1, 0.45, 1, 1, 1, 0.5, 1, 1, 1, 0.5]
+
+[lane.ride]
+offset_ms = [0, 0, 55.38, 0, 0, 0, 83.08, 0, 0, 0, 69.23, 0, 0, 0, 92.31, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

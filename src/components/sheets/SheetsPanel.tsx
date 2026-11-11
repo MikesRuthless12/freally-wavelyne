@@ -41,12 +41,11 @@ import {
 } from './engraving';
 import { closeSheet, setSheetOrder, useSheetReader } from './reader';
 import { SheetDesk } from './SheetDesk';
-import { SheetReader } from './SheetReader';
+import { ReaderBack, SheetReader } from './SheetReader';
 import { SheetTray } from './SheetTray';
 
 /** What the reader shows for an entry that cannot be engraved: why, in words. */
 function Why({ children, onClose }: { children: string; onClose: () => void }) {
-  const { t } = useTranslation();
   return (
     <section
       className="wavelyne-sheets-reader"
@@ -55,16 +54,7 @@ function Why({ children, onClose }: { children: string; onClose: () => void }) {
       data-testid="sheets-reader"
     >
       <div className="wavelyne-sheets-reader-bar" data-fluid-row>
-        <button
-          type="button"
-          className="wavelyne-sheets-reader-back"
-          title={t('reader.back')}
-          aria-label={t('reader.back')}
-          data-testid="sheets-reader-back"
-          onClick={onClose}
-        >
-          ←
-        </button>
+        <ReaderBack onClose={onClose} />
       </div>
       <p className="wavelyne-sheets-why" role="status" data-testid="sheets-reader-why">
         {children}

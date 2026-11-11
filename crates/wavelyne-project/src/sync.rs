@@ -541,6 +541,10 @@ const fn is_identity(target: &Target) -> bool {
             | Target::MidiSource { .. }
             | Target::AudioSource { .. }
             | Target::Pattern { .. }
+            // ⛔ TASK-437S: an arrangement is minted, deleted whole, and comes
+            // back only through an undo — a parking switch rewrites it, which
+            // must never cover a peer's delete of it.
+            | Target::Arrangement { .. }
     )
 }
 

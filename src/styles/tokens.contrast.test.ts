@@ -92,6 +92,11 @@ const NON_TEXT = [
   '--peer-3',
   '--peer-4',
   '--blade',
+  // ⛔ The layout pass (TASK-437B): a control's border, under the pointer, and
+  // an LED's ring when it is off — each a state difference, 3:1 on every ground.
+  '--color-ctl-line',
+  '--color-ctl-line-hover',
+  '--color-led-ring',
 ] as const;
 
 /**
@@ -144,6 +149,18 @@ const NOT_TEXT_ON: ReadonlyArray<{
  * still exists.
  */
 const EXEMPT_FROM_CONTRAST = new Set([
+  // ⛔ Wavelyne Grain Layers' rock (TASK-465): the cross-section's own picture — eight rock
+  // families, one a layer, the same in both themes — drawn against one another inside the
+  // column and never read against a ground. ⚠ Never colour alone: the drill's spoken value names
+  // the layer it is in (`grainLayers.drillAt`), and each layer is named in the face's layers panel.
+  '--color-rock-1',
+  '--color-rock-2',
+  '--color-rock-3',
+  '--color-rock-4',
+  '--color-rock-5',
+  '--color-rock-6',
+  '--color-rock-7',
+  '--color-rock-8',
   // Dividers and grid lines. WCAG 1.4.11 covers components and state, not
   // decorative separation — and at 1.2–1.4:1 these are deliberately quiet.
   '--color-border',
@@ -187,6 +204,20 @@ const EXEMPT_FROM_CONTRAST = new Set([
   '--hw-groove',
   // The wordmark's green shoulder: drawn on the wordmark's own face, behind it.
   '--wordmark-shoulder',
+  // ⛔ The layout pass's grounds (TASK-437B): each is drawn under a known few
+  // inks, never every one, so `kit.contrast.test.ts` measures those pairs in
+  // both themes instead of this matrix measuring pairs that never appear.
+  '--color-well',
+  '--color-cap-top',
+  '--color-cap-bot',
+  '--color-cap-latched',
+  '--color-display-bg',
+  '--color-menu-bg',
+  '--color-menu-hover',
+  '--color-led-off',
+  // ⛔ TASK-437F: the piano roll's ground — its bar line measured on it in
+  // `pianoroll/grid.test.ts`, its notes in the roll's own colours.
+  '--roll-ground',
 ]);
 
 function ratio(token: string, ground: string, theme: 'dark' | 'light'): number {

@@ -43,6 +43,7 @@ use serde as _;
 use serde_json as _;
 use synth as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 use wavelyne_dsp::device::{
@@ -385,6 +386,28 @@ fn no_device_makes_a_sound_out_of_silence() {
     }
 }
 
+#[test]
+fn a_device_that_plays_its_own_pattern_is_silent_only_when_stopped() {
+    // ⛔ 488.4 (2026-11-09): gate 3 holds Wavelyne Groove Kit's *Pattern* On to silence with the
+    // transport STOPPED, because rolling it plays its pattern with no notes in. This proves that
+    // exception hides no noise: rolling, the pattern is heard; the stopped half is gate 3 itself.
+    let spec = wavelyne_dsp::registry::find("groove_kit").expect("the kit is on the roster");
+    let pattern = spec
+        .params
+        .iter()
+        .position(|param| param.id == "pattern")
+        .expect("the kit has its Pattern switch");
+    let mut kit = wavelyne_dsp::registry::build("groove_kit", GATE_RATE, 512).expect("it builds");
+    kit.set_param(pattern, 1.0);
+    kit.reset();
+    let rolled = render(kit.as_mut(), &vec![0.0; 48_000], 480);
+    assert!(
+        rolled.iter().any(|sample| *sample != 0.0),
+        "the kit with its pattern on played nothing while the transport rolled"
+    );
+    assert!(wavelyne_dsp::testing::silence_in_silence_out("groove_kit"));
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Gate 4 — determinism, per domain
 // ─────────────────────────────────────────────────────────────────────────────
@@ -589,7 +612,7 @@ fn no_note_device_leaves_a_note_sounding_after_an_all_off() {
         for note in &out {
             match note.message {
                 NoteMessage::On { note, .. } => *sounding.entry(note).or_insert(0_i32) += 1,
-                NoteMessage::Off { note } => *sounding.entry(note).or_insert(0_i32) -= 1,
+                NoteMessage::Off { note, .. } => *sounding.entry(note).or_insert(0_i32) -= 1,
                 NoteMessage::AllOff => sounding.clear(),
                 // ⚠ A pedal change lets no key up.
                 NoteMessage::ChangePedal => {}
@@ -925,7 +948,12 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // ▶ 76 → 77 on 2026-10-31: the Granular Wash (TASK-378), Handscore's Granular.
     // ▶ 77 → 79 on 2026-11-04: Wavelyne Doubler and Wavelyne Ducker (TASK-415,
     // TASK-416), Handscore's studio's doubler and ducker.
-    assert_eq!(registry::ALL.len(), 79, "the roster is not seventy-nine");
+    // ▶ 79 → 85 on 2026-11-04: device wave 1 (TASK-442–449) — Kick Carve, Bass Unison,
+    // Groove, Groove Kit, Chord Trigger and Glide.
+    // ▶ 85 → 86 on 2026-11-04: Wavelyne Storm (TASK-467–469), device wave 2.
+    // ▶ +2 on 2026-11-04: Wavelyne Siren and Wavelyne Dispersion Delay (TASK-461–463).
+    // ▶ +1 on 2026-11-04: Wavelyne Grain Layers (TASK-464–466).
+    assert_eq!(registry::ALL.len(), 89, "the roster is not eighty-nine");
     let built = built();
     assert!(
         built.len() >= 69,

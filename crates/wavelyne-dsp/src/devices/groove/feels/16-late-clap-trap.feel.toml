@@ -1,0 +1,30 @@
+format_version = 1
+
+[meta]
+id = "late-clap-trap"
+name = "Late Clap Trap"
+genre = ["trap"]
+reference_bpm = 140
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "The clap late on the backbeat over an 808 kick a hair early; the hats on the grid."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.2
+
+[lane.kick]
+offset_ms = [-2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.clap]
+offset_ms = [9, 9, 9, 9, 10, 9, 9, 9, 9, 9, 9, 9, 12, 9, 9, 9]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

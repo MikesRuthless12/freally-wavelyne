@@ -177,7 +177,8 @@ describe('⛔ a file in the explorer comes in as parts', () => {
     atHome();
     render(<Browser />);
     const key = screen.getByTestId('browser-import-parts');
-    expect(key.classList.contains('wavelyne-hard-button')).toBe(true);
+    // ⚠ THE LAYOUT PASS (TASK-437I): a text button under the home screen's one key.
+    expect(key.classList.contains('wavelyne-textbutton')).toBe(true);
     expect(key.textContent).toContain('Import as parts…');
     await act(() => {
       fireEvent.click(key);

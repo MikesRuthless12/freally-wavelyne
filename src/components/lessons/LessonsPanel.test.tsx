@@ -16,7 +16,6 @@
  */
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ProjectSummary } from '../../bindings/ProjectSummary';
@@ -28,6 +27,7 @@ import { resetListen, useListen } from '../../score/state/listen';
 import { mockLessons, type LessonsBridge } from '../../score/test/ipc-mock-lessons';
 import { LessonsPanel } from './LessonsPanel';
 import { useProject } from '../../state/seam';
+import { violations } from '../../test/axe';
 import type * as LayoutModule from '../../state/layout';
 import type * as ArrangementModule from '../../state/arrangement';
 import type * as TransportModule from '../../state/transport';
@@ -229,17 +229,7 @@ describe('⛔⛔ the Lessons panel (TASK-401)', () => {
   });
 });
 
-/** axe over `root`, contrast measured elsewhere (`lessons.css.test.ts`): jsdom has no layout. */
-async function violations(root: Element): Promise<string[]> {
-  const result = await axe.run(root, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-    rules: { 'color-contrast': { enabled: false } },
-  });
-  return result.violations.flatMap(({ id, nodes }) =>
-    nodes.map(({ target, failureSummary }) => `${id} at ${target.join(' ')}: ${failureSummary}`),
-  );
-}
-
+// ⚠ axe's contrast is measured elsewhere (`lessons.css.test.ts`): jsdom has no layout.
 describe.each(['dark', 'light'] as const)('⛔ axe over the Lessons panel — %s theme', (theme) => {
   beforeEach(() => {
     document.documentElement.dataset.theme = theme;
@@ -263,5 +253,94 @@ describe.each(['dark', 'light'] as const)('⛔ axe over the Lessons panel — %s
     });
     await waitFor(() => expect(screen.getByTestId('picker-classic-fur-elise')).toBeTruthy());
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe('⛔⛔ TASK-437H: the Lessons panel laid out — a journey track', () => {
+  it('the courses: a strip of cartridges, each a press, each with its LED bar', () => {
+    render(<LessonsPanel />);
+    const strip = screen.getByTestId('lesson-courses');
+    expect(strip.querySelectorAll('.wavelyne-lessons-cartridge')).toHaveLength(15);
+    expect(strip.querySelectorAll('.wavelyne-lessons-ledbar')).toHaveLength(15);
+    // ⛔ No long key left: the cartridges are the panel's own, Continue its one rendered key.
+    expect(strip.querySelectorAll('.wavelyne-hard-button')).toHaveLength(0);
+  });
+
+  it('⛔ every Day a node on one track; the arrows move along it, Home and End to its ends', async () => {
+    await openCourse();
+    fireEvent.click(screen.getByTestId('lessons-tab-courses'));
+    const nodes = document.querySelectorAll('.wavelyne-lessons-track .wavelyne-lessons-node');
+    expect(nodes.length).toBeGreaterThan(7);
+    const first = screen.getByTestId('lesson-day-1');
+    expect(first.getAttribute('aria-label')).toMatch(/^Day 1/);
+    act(() => {
+      first.focus();
+    });
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(screen.getByTestId('lesson-day-2'));
+    fireEvent.keyDown(document.activeElement as Element, { key: 'End' });
+    expect(document.activeElement).toBe(nodes[nodes.length - 1]);
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Home' });
+    expect(document.activeElement).toBe(first);
+    // ⚠ One tab stop on the track, so Tab passes it in one step.
+    expect([...nodes].filter((node) => (node as HTMLElement).tabIndex === 0)).toHaveLength(1);
+  });
+
+  it('a Day opened from the track plays it', async () => {
+    await openCourse();
+    fireEvent.click(screen.getByTestId('lessons-tab-courses'));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('lesson-day-2'));
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('lessons-tab-today').getAttribute('aria-selected')).toBe('true');
+    });
+  });
+
+  /** The course open, no Day open, its place kept at `day`: the map shown. */
+  async function placedAt(day: number) {
+    await openCourse();
+    act(() => {
+      const { course } = useLessons.getState();
+      if (course === null) throw new Error('no course open');
+      useLessons.setState({
+        day: null,
+        course: {
+          ...course,
+          place: { day, step: 0, word: 0, bars: null, tempo: null, hand: null, view: null },
+        },
+      });
+    });
+    fireEvent.click(screen.getByTestId('lessons-tab-courses'));
+  }
+
+  it('⛔ R1-3 (488.2): one tab stop on the track even when the place kept is off it', async () => {
+    // ▶ A place the track does not have (a progress file another version wrote, or one edited by
+    // hand — the store keeps it as read): the one tab stop was that Day's, no node had it, and Tab
+    // passed the whole track by.
+    await placedAt(9999);
+    const nodes = [
+      ...document.querySelectorAll<HTMLElement>('.wavelyne-lessons-track .wavelyne-lessons-node'),
+    ];
+    expect(nodes.filter((node) => node.tabIndex === 0)).toHaveLength(1);
+  });
+
+  it('⛔ R1-4 (488.2): a Day is named for what its shape shows — where you are, a review, a checkpoint', async () => {
+    // ▶ The shapes (a ring, a notch, a diamond) said it to the eye alone: Day 14 is a review and a
+    // checkpoint, and its title (English only) names neither in the learner's words.
+    await placedAt(3);
+    const said = (day: number) =>
+      (screen.getByTestId(`lesson-day-${String(day)}`).getAttribute('aria-label') ?? '').split(
+        ' — ',
+      );
+    expect(screen.getByTestId('lesson-day-14')).toHaveAttribute('data-review', 'true');
+    expect(screen.getByTestId('lesson-day-14')).toHaveAttribute('data-checkpoint', 'true');
+    expect(said(14)).toEqual(expect.arrayContaining(['Review', 'Checkpoint']));
+    expect(screen.getByTestId('lesson-day-3')).toHaveAttribute('data-state', 'today');
+    expect(said(3)).toContain('Where you are');
+    // ⚠ And nothing a Day's shape does not show.
+    expect(said(2)).not.toContain('Where you are');
+    expect(said(2)).not.toContain('Review');
   });
 });

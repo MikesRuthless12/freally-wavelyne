@@ -262,7 +262,7 @@
       "id": "editors.piano-roll",
       "name": "The piano roll: notes drawn, selected, moved, resized, copied and deleted",
       "specs": [],
-      "tasks": ["TASK-055"]
+      "tasks": ["TASK-055", "TASK-437D"]
     },
     {
       "id": "editors.scales",
@@ -310,7 +310,7 @@
       "id": "editors.chord-stamp",
       "name": "The chord stamp",
       "specs": [],
-      "tasks": ["OWNER-B5"]
+      "tasks": ["OWNER-B5", "TASK-437R"]
     },
     {
       "id": "editors.glue",
@@ -371,6 +371,186 @@
       "name": "The macro row: the six knobs above the keyboard",
       "specs": [],
       "tasks": ["TASK-195"]
+    },
+    {
+      "id": "editors.mouse-tools",
+      "name": "Select, Draw and Erase all at once: left-click draws, a drag moves, the right button erases, Ctrl+drag box-selects",
+      "specs": [],
+      "tasks": ["TASK-437E"]
+    },
+    {
+      "id": "editors.note-edges",
+      "name": "A note's edges: the bracket cursor over each, a drag lengthens or shortens it",
+      "specs": [],
+      "tasks": ["TASK-437E"]
+    },
+    {
+      "id": "editors.velocity-follows",
+      "name": "The velocity lane's bar follows a dragged note",
+      "specs": [],
+      "tasks": ["TASK-437E"]
+    },
+    {
+      "id": "editors.snap-grid",
+      "name": "The roll's grid draws the snap chosen, in any metre",
+      "specs": [],
+      "tasks": ["TASK-437F"]
+    },
+    {
+      "id": "editors.icon-toolbar",
+      "name": "The piano roll's icon toolbar: every control named, with its tooltip",
+      "specs": [],
+      "tasks": ["TASK-437G"]
+    },
+    {
+      "id": "editors.paint-tool",
+      "name": "The roll's Paint tool",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.mute-tool",
+      "name": "The roll's Mute tool",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.slice-tool",
+      "name": "The roll's Slice tool",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.keys-choose",
+      "name": "The tool letters choose the roll's tools",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.note-colours",
+      "name": "Note colours: sixteen colour groups, new notes in the chosen one, the notes of a colour chosen",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.clipboard",
+      "name": "The roll's cut, copy and paste",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.rotate",
+      "name": "Rotate the selected notes",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.select-tools",
+      "name": "The roll's selection menu: invert the choice, choose the muted, choose the off-beat",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.zoom-fit",
+      "name": "Zoom the roll to fit its notes",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.pan-fine-lanes",
+      "name": "The pan lane and the fine-pitch lane",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.playhead",
+      "name": "The playhead runs through the roll",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.note-names",
+      "name": "Note names drawn on the notes",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.more-tools",
+      "name": "More note tools: lengths, ends, one step, quantize",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.release-lane",
+      "name": "The release velocity lane",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.mod-lanes",
+      "name": "The modulation lanes",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.slide-portamento",
+      "name": "Slide and portamento notes",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.note-properties",
+      "name": "A note's properties",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.time-selection",
+      "name": "The roll's time selection: insert, slice and insert, delete, trim",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.note-groups",
+      "name": "Note groups",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.scrub",
+      "name": "A drag in the roll's ruler scrubs the song and sounds the note there",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.follow",
+      "name": "The roll follows the playhead",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.finer-snaps",
+      "name": "The roll's finer snaps",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.roll-markers",
+      "name": "The song's markers in the roll",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.cc-lfo",
+      "name": "An LFO written into a CC lane",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.roll-clipboard-keys",
+      "name": "The roll's clipboard keys",
+      "specs": [],
+      "tasks": ["TASK-437T"]
     },
     {
       "id": "record.arm",
@@ -1336,7 +1516,7 @@
       "id": "project.export-settings",
       "name": "Settings → Export, and the progress a long bounce shows",
       "specs": [],
-      "tasks": ["TASK-097A"]
+      "tasks": ["TASK-097A", "TASK-430A"]
     },
     {
       "id": "project.companion-folder",
@@ -1520,9 +1700,9 @@
     },
     {
       "id": "layout.editor-window-size",
-      "name": "The Editor's own window first opens 1360 × 1014 — the piano roll's toolbar, two octaves of notes, its automation lane and two take lanes at once (measured from the real components); docked, it keeps 260 px and scrolls",
+      "name": "The Editor's own window first opens at window.rs' size, 1360 × 928 since THE LAYOUT PASS (1014 before it) — the piano roll's toolbar, two octaves of notes, its automation lane and two take lanes at once (measured from the real components); docked, it keeps 260 px and scrolls",
       "specs": [],
-      "tasks": ["TASK-398B"]
+      "tasks": ["TASK-398B", "TASK-437D"]
     },
     {
       "id": "layout.walkthrough-lends",
@@ -1534,7 +1714,7 @@
       "id": "layout.windows-reopen",
       "name": "The panel windows open at quit reopen at the next launch where they were left, once the main window is up (never under the splash, never before the agreement) and silently; one hidden at quit stays hidden, one docked in since stays docked, one left on a screen that is gone opens on one; the record is written as each window opens and hides (its own ✕ and Alt+F4 too), so a crash keeps it, and never by the walkthrough's borrowing; an older preferences file opens with every window hidden; closing the main window ends the application, its panel windows with it",
       "specs": [],
-      "tasks": ["TASK-408A"]
+      "tasks": ["TASK-408A", "TASK-430A"]
     },
     {
       "id": "sheets.panel",
@@ -1861,6 +2041,240 @@
       "tasks": ["TASK-364", "TASK-353"]
     },
     {
+      "id": "arrange.pattern-paint",
+      "name": "A pattern picked, then placed, painted along a lane or removed in the arrangement",
+      "specs": [],
+      "tasks": ["TASK-437O", "TASK-437Q"]
+    },
+    {
+      "id": "arrange.zoom-bar",
+      "name": "The zoom bar above the arrangement: drag the thumb to scroll, either end to zoom, the wheel to zoom in and out, double-click to fit",
+      "specs": [],
+      "tasks": ["TASK-437P", "TASK-437Q"]
+    },
+    {
+      "id": "arrange.erase-tool",
+      "name": "The Erase tool: a click or a drag deletes clips",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.mute-tool",
+      "name": "The Mute tool: a stroke mutes or unmutes every clip it crosses",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.slip-tool",
+      "name": "The Slip tool: slides a clip's content inside it, by the snap",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.zoom-selection",
+      "name": "Zoom to the selection",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.audition-clip",
+      "name": "The audition tool: a pressed clip heard alone",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.ripple-edit",
+      "name": "Ripple edit: one edge moved, the content slips at the other",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.select-copies",
+      "name": "Select every copy of a clip's source",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.chop",
+      "name": "Chop at every snap line",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.chop-transients",
+      "name": "Chop the selected audio at its transients",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.chop-regions",
+      "name": "Chop the selected audio at its file's regions",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.stretch-edge",
+      "name": "Alt and an audio clip's edge stretches it",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.clip-label",
+      "name": "A clip's name and colour",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.merge-patterns",
+      "name": "Merge the selected pattern clips into one pattern",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.copy-paste",
+      "name": "Copy the selection and paste it at the playhead",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.tool-keys",
+      "name": "The arrangement's tool letters and its copy and paste keys",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.mute-selection",
+      "name": "Mute and unmute the selection",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.quantize-starts",
+      "name": "Snap the selected clips' starts to the grid",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.clip-groups",
+      "name": "Group clips: a group moves, mutes and deletes as one",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.invert-selection",
+      "name": "Invert the selection",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.select-muted",
+      "name": "Select the muted clips",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.select-overlapping",
+      "name": "Select the overlapping clips",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.select-stacked",
+      "name": "Select the stacked clips",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.insert-time",
+      "name": "Insert the loop's length of time",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.delete-time",
+      "name": "Delete the loop's span of time",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.track-sizes",
+      "name": "Every track small, medium or large",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.clone-track",
+      "name": "Clone a track",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.auto-name",
+      "name": "Name a track from what it plays",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.move-track",
+      "name": "Move a track up or down",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.marker-jump",
+      "name": "Jump to the next or previous marker",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.marker-actions",
+      "name": "A marker's actions: loop, song start, skip and pause",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.metre-change",
+      "name": "A time signature from any bar, and the change taken off",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.picker-follows",
+      "name": "Pressing a clip makes its pattern the picked one",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.picker-filters",
+      "name": "The picker's filters: by type, unused only, its order, and hearing an entry",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.snap-events",
+      "name": "Finer snaps and snapping to clip edges",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.zoom-bar-preview",
+      "name": "The song's clips drawn under the zoom bar",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.arrangements",
+      "name": "Several arrangements in one project, the current one played, bounced and exported",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.arrangements-merge",
+      "name": "One arrangement merged into another",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
       "id": "clips.follow-the-project",
       "name": "Every clip edit (the audio editor's, the piano roll's, a landed take) redraws that clip in the same frame, and a fader drag reads no clips",
       "specs": [],
@@ -1919,6 +2333,12 @@
       "name": "Save a sound: the selected MIDI track's instrument with its settings, under a name and a folder, listed in My Sounds by folder, heard through the track's notes, and added to a track as one undo step",
       "specs": [],
       "tasks": ["TASK-382"]
+    },
+    {
+      "id": "browser.grid-keys",
+      "name": "The instrument list and My Sounds walked from the keyboard as grids: one tab stop each; up and down move a row, selecting and playing it, in the column focus is in; left and right step between a row's cells (mirrored right to left), on an instrument's name still playing it backwards and forwards; Home and End the row's ends, with Ctrl the list's; Enter plays a name and presses an action (End then Enter adds); a disabled Add reached as its cell, saying why; each row's place in the whole list said to a reader",
+      "specs": [],
+      "tasks": ["TASK-437I"]
     },
     {
       "id": "browser.chains",
@@ -2014,7 +2434,7 @@
       "id": "stage.follow",
       "name": "The stage follows a MIDI track: the View menu, the titlebar or Mod+6 opens it (hidden at first, a determinate bar while the models load); its header lists the MIDI tracks by name after the selected track; with none it asks for one; a drum kit stands the kit and any other track a piano (`@stage.piano.*`); its keys go down on the track's notes from the playhead, unlooped and through a tempo change",
       "specs": [],
-      "tasks": ["TASK-372"]
+      "tasks": ["TASK-372", "TASK-437J"]
     },
     {
       "id": "stage.scrub",
@@ -2338,7 +2758,7 @@
       "id": "lessons.panel",
       "name": "The Lessons panel: its titlebar button and mortarboard glyph, View ▸ Lessons and Mod+8 (rebindable), hidden by default, a column of its own between the File Explorer and the centre, never a window of its own, loaded the first time it shows; the fifteen courses its first face, each opening its lessons; while a lesson is open a band says the producer's project is set aside, safe, and Back to my project puts it back (lessons_exit); the course map (Continue, the clocks, the sections, weeks and Days), Today (the day player and its lesson bar: Listen, Monitor off by default and kept per course, the privacy light lit exactly while the lesson listens, Input…), History and Classics tabs; a refusal said in the producer's language; every control around the English lesson text in all eighteen languages, right to left in Arabic",
       "specs": [],
-      "tasks": ["TASK-401", "TASK-405"]
+      "tasks": ["TASK-401", "TASK-405", "TASK-437H"]
     },
     {
       "id": "lessons.read-aloud",
@@ -2404,7 +2824,7 @@
       "id": "lessons.arrangement",
       "name": "The Arrangement course (TASK-401, TASK-402): its map and a Day walked — its making step on the arrangement's sections and parts, checked",
       "specs": [],
-      "tasks": ["TASK-401", "TASK-402"]
+      "tasks": ["TASK-401", "TASK-402", "TASK-430A"]
     },
     {
       "id": "lessons.mixing",
@@ -2461,6 +2881,18 @@
       "tasks": ["TASK-401"]
     },
     {
+      "id": "stage.parts",
+      "name": "The stage plays several parts at once: All, or each ticked part alone",
+      "specs": [],
+      "tasks": ["TASK-437J"]
+    },
+    {
+      "id": "stage.piano.hands-uncrossed",
+      "name": "The piano's hands never cross if they can help it",
+      "specs": [],
+      "tasks": ["TASK-437K"]
+    },
+    {
       "id": "lessons.grade",
       "name": "The grade (TASK-406): a take's feedback names the bar, the beat and the fix; a making step's targets said as found, a creative target marked intended passing",
       "specs": [],
@@ -2488,7 +2920,7 @@
       "id": "classics.locked",
       "name": "Only a classic's chords may be dragged out (TASK-408): the melody check locks its melody, counter and bass, and every track a classic lands — as a project or in a lesson's scratch — carries the mark, so every drag-out door (a track's handle, the arrangement's, the Sheets tray's grip and Drag all; MIDI and audio) refuses all but its chords, saying why; the mark saved and reopened, undone and redone with the track; ⛔ 425.2: the mark follows the material — a classic's pattern carries it too, so a clip moved or copied to another track, a group holding a marked part, a track fed its notes through any chain of note routes, a clip converted to audio and back, and the companion export's MIDI all keep the classic in Wavelyne",
       "specs": [],
-      "tasks": ["TASK-408", "TASK-425"]
+      "tasks": ["TASK-408", "TASK-425", "TASK-430A"]
     },
     {
       "id": "passages.play",
@@ -2536,7 +2968,7 @@
       "id": "master.destinations",
       "name": "A master for each destination (TASK-417, FR-125): the Final check window (a titlebar key, View ▸ Final check, a window of its own like the Mixer) lists the platform table's destinations — Spotify, Apple Music, YouTube, Amazon Music, Tidal, Deezer, SoundCloud, CD, a club, EBU R 128, ATSC A/85 — each with its loudness, ceiling and file, whether the figure is the service's own or Wavelyne's default, its sources and the day they were read; the ticked ones remembered; Export the masters makes one per ticked row from the same mix (one render per sample rate), lands each within its tolerance under its ceiling and shows each measured from its file",
       "specs": [],
-      "tasks": ["TASK-417"]
+      "tasks": ["TASK-417", "TASK-437C"]
     },
     {
       "id": "master.checks",
@@ -2548,7 +2980,7 @@
       "id": "master.hear-as",
       "name": "Hear it as (TASK-418, FR-126): the monitor heard as a phone, a car, a laptop, a small speaker or earbuds, level-matched, crossfaded, Flat (A) for the A/B; the approximation said beside the keys; monitoring only — built in the live stream alone, so no export, bounce or master ever carries it",
       "specs": [],
-      "tasks": ["TASK-418"]
+      "tasks": ["TASK-418", "TASK-437C"]
     },
     {
       "id": "master.staircase",
@@ -2573,6 +3005,240 @@
       "name": "Mix it for me (TASK-420, FR-128): one key in the Final check window sets every unlocked, unmuted part's cards to their suggestion and its level by its role, and lands the master on the first ticked destination (a True-Peak Limiter at the end of the master's chain, now heard), as ONE operation — one undo puts the whole mix back; locked tracks left alone; the landing measured and said with a mark and a word; the same song mixes the same way every time; ⛔ 425.2: the project edited while it listened (a fader, an undo, a peer) — it writes nothing and says *The project changed while it was listening* beside its key; a solo never decides where the master lands; the limiter it adds reports its real latency",
       "specs": [],
       "tasks": ["TASK-420", "TASK-425"]
+    },
+    {
+      "id": "mixsir.pair",
+      "name": "MixSir paired (TASK-437, FR-131): Send to my phone in the Room panel renders the mix and a part per track with the producer's own plugins at 48 kHz (file N of M on the export bar), starts the wavelyne-mixsir sidecar on the LAN with a one-session token, and shows the QR (dark on white, a four-module quiet zone, both themes), the address to copy, the parts and an LED word (Rendering…, Ready on your network, Stopped); the phone's page downloads the mix and the stems as WAV and MP3 that play off the network, mixes them (gain, pan, mute, solo) and exports locally; Listen at the desk streams the mix as Ogg Opus, nothing saved; Stop, pairing again, five bad tokens and the main window closing each end it; every refusal a sentence with no path (an empty song, no network, the port taken); the page says nothing of generating (TASK-437N)",
+      "specs": [],
+      "tasks": ["TASK-437"]
+    },
+    {
+      "id": "record.backroll",
+      "name": "Wavelyne Retro Record (TASK-481, FR-144): the device input and MIDI kept in RAM (30 s to 60 min; f32, i24 or i16) with a live waveform, Always / while playing / while armed, the gate at the noise floor + 9 dB and silence skipped; one key saves all, the last N seconds or a selection as a clip on a track at the tick it was played (the armed track, else a new one) or as a broadcast WAV; MIDI captured to a clip; a save while capturing loses no sample",
+      "specs": [],
+      "tasks": ["TASK-481"]
+    },
+    {
+      "id": "record.backroll-indicator",
+      "name": "Retro Record's indicator (TASK-482): an LED word with the time held and the memory, in the main window and every detached panel window, above every modal, never closable while capturing; the input's permission asked once, capture never starting by itself; the memory each length costs shown before it is picked; a bounce never feeds it",
+      "specs": [],
+      "tasks": ["TASK-482"]
+    },
+    {
+      "id": "record.backroll-wipe",
+      "name": "Retro Record's panic wipe (TASK-482): everything held zeroed and its memory given back at once; Save disabled with *Nothing is held yet*",
+      "specs": [],
+      "tasks": ["TASK-482"]
+    },
+    {
+      "id": "record.backroll-triggers",
+      "name": "Retro Record's triggers (TASK-483): the in-app key (Mod+Shift+R) and the Transport menu; a MIDI foot-switch (off, the sustain pedal, or a learned controller; one save a press, debounced); the opt-in global hotkey and tray (Settings ▸ Recording, both off by default) — the real system-wide press a Live-To-Do row",
+      "specs": [],
+      "tasks": ["TASK-483"]
+    },
+    {
+      "id": "explorer.find-similar",
+      "name": "Find Similar in the explorer (TASK-484, FR-146): a sample or a MIDI loop as the reference; the tiers (the file's and its decoded audio's BLAKE3, landmark and ratio hashes, the envelope and waveform checks, a pitch map), MIDI by step-grid edit distance (rotation, x2, x1/2) and IOI DTW; each result a score out of 100 with a plain reason; A, B and A+B auditioned in step by the measured lag",
+      "specs": [],
+      "tasks": ["TASK-484"]
+    },
+    {
+      "id": "perf.doppel-scan",
+      "name": "Find Similar's index (TASK-485): background scans on a worker pool (never the UI or audio threads), the explorer's own index kept fresh (a changed file read again, a deleted one dropped), cancel within a file; 10,000 files cold under 60 s and under 1.5 GB held at 100,000 (a Rust benchmark)",
+      "specs": [],
+      "tasks": ["TASK-485"]
+    },
+    {
+      "id": "devices.kick-carve",
+      "name": "Wavelyne Kick Carve (TASK-442, FR-132): the bass ducked by the kick's own spectrum, the kick a sidechain key, Spectrum and Bell modes, 8 presets; its lookahead held level with the mix (PDC); the key track only read",
+      "specs": [],
+      "tasks": ["TASK-442"]
+    },
+    {
+      "id": "devices.bass-unison",
+      "name": "Wavelyne Bass Unison (TASK-443, FR-133): a mono-safe reese — 2–8 detuned rotating voices over a mono sub under the crossover, 8 presets; the mono fold loses under 1 dB below the crossover",
+      "specs": [],
+      "tasks": ["TASK-443"]
+    },
+    {
+      "id": "explorer.kick-bass-match",
+      "name": "Kick and Bass Match in the explorer (TASK-444, FR-134): a kick and a folder of basses ranked the way a producer would, each with the nearest root, fifth or octave retune in cents, auditioned together; the unreadable listed last",
+      "specs": [],
+      "tasks": ["TASK-444"]
+    },
+    {
+      "id": "perf.kick-bass-match",
+      "name": "Kick and Bass Match within its budget (TASK-444): 2,000 sounds ranked under 90 s on the worker pool",
+      "specs": [],
+      "tasks": ["TASK-444"]
+    },
+    {
+      "id": "devices.groove",
+      "name": "Wavelyne Groove as a note device (TASK-445, TASK-446, FR-135): a named feel moves a clip's notes early or late with no latency (read 80 ms ahead), live input delayed by Lookahead; the 40 feels drafted for the owner's ear",
+      "specs": [],
+      "tasks": ["TASK-445", "TASK-446"]
+    },
+    {
+      "id": "devices.groove-kit",
+      "name": "Wavelyne Groove Kit as an instrument (TASK-446): the kit played in the feel, a clip's early note reaching it early through the full engine path",
+      "specs": [],
+      "tasks": ["TASK-446"]
+    },
+    {
+      "id": "devices.groove-editor",
+      "name": "Wavelyne Groove's face (TASK-447): feel A and B, Blend, Depth, the per-lane offsets and depth, Interpolate or Snap; the user library saved and recalled",
+      "specs": [],
+      "tasks": ["TASK-447"]
+    },
+    {
+      "id": "devices.groove-export",
+      "name": "A feel printed to a MIDI clip (TASK-447): the baked clip plays what the controls played",
+      "specs": [],
+      "tasks": ["TASK-447"]
+    },
+    {
+      "id": "devices.chord-trigger",
+      "name": "Wavelyne Chord Trigger (TASK-448, FR-138): one key, a whole chord with its bass — three zones, 27 shapes and 8 of the user's, latch, strum, nearest-note voice leading, 12 presets; its face's large pads, each a chord-zone or control-zone key played through the on-screen keyboard's own door to the armed track; the top row, the arrows and Enter; one- and two-switch scanning (a key, or a MIDI note or controller, learned); the user's chords built by notes, named, saved as one undo step and recalled",
+      "specs": [],
+      "tasks": ["TASK-448"]
+    },
+    {
+      "id": "devices.glide",
+      "name": "Wavelyne Glide (TASK-449, FR-139): the 808 slide by rule — seven rules, six curves, 14-bit bends landing within a cent, the RPN bend-range handshake, legato, Clamp or Split; its face's 1–4-bar Slide / Hold / Skip lane, each step pressed or keyed through the three, the bars and the step chosen, each step's time, one undo step per edit read back from the device",
+      "specs": [],
+      "tasks": ["TASK-449"]
+    },
+    {
+      "id": "perf.wave1",
+      "name": "Device wave 1 within its budgets (TASK-450): each device's CPU at its heaviest setting under the line, no allocation on its paths, its latency reported",
+      "specs": [],
+      "tasks": ["TASK-450"]
+    },
+    {
+      "id": "devices.siren",
+      "name": "Wavelyne Siren (TASK-461, FR-140): Police Wail, Air-Raid, Two-Tone and Dub; band-limited oscillators at 4×, the rotor's inertia (spin-down 0.2–12 s); Mono, Legato, Poly 8, Latch; the 16–32-step alarm pattern on the transport; two ADSRs, three LFOs, a 16-step sequence and a 12-slot matrix",
+      "specs": [],
+      "tasks": ["TASK-461"]
+    },
+    {
+      "id": "devices.dispersion-delay",
+      "name": "Wavelyne Dispersion Delay (TASK-462): 1–512 dispersive all-pass stages along the drawn curve, feedback limited inside the loop, the stereo offset, the tape delay (1 ms–2 s, wow and flutter); the face drawing the device's own group delay",
+      "specs": [],
+      "tasks": ["TASK-462"]
+    },
+    {
+      "id": "devices.siren-sounds",
+      "name": "Wavelyne Siren's sounds (TASK-463): 62 presets (siren, dub, rave stab, zap, spring) and 12 rotor models, each the same render every time, each one undo",
+      "specs": [],
+      "tasks": ["TASK-463"]
+    },
+    {
+      "id": "devices.grain-layers",
+      "name": "Wavelyne Grain Layers (TASK-464, FR-141): up to 8 sample layers in a grain engine (pitch and time apart; Draft, Normal and High), the drill, Erosion, Uplift, Fold, Fault and Unconformity; 16 voices; four LFOs, two envelopes, a 16-slot matrix; seeded",
+      "specs": [],
+      "tasks": ["TASK-464", "TASK-465", "TASK-466"]
+    },
+    {
+      "id": "devices.grain-layers-face",
+      "name": "Wavelyne Grain Layers' face and expression (TASK-465): the cross-section drawn live (WebGL2; still under WebKit and reduced motion), a slider for the drill; per-note bend, slide-to-drill and pressure from the note-expression lanes",
+      "specs": [],
+      "tasks": ["TASK-465"]
+    },
+    {
+      "id": "perf.grain-layers-face",
+      "name": "The cross-section's scene within its frame (TASK-465): under 1 ms a frame",
+      "specs": [],
+      "tasks": ["TASK-465"]
+    },
+    {
+      "id": "devices.grain-layers-samples",
+      "name": "Wavelyne Grain Layers' samples (TASK-466): taken from the explorer or a file dialog, relinked by hash, embedded in the project's chunks (reopening with the file gone), a 1 GiB budget shown; 12 factory presets from synthesized layers",
+      "specs": [],
+      "tasks": ["TASK-466"]
+    },
+    {
+      "id": "devices.storm",
+      "name": "Wavelyne Storm (TASK-467, FR-142): rain (Marshall–Palmer drops, Poisson arrivals, 8 surfaces, Minnaert bubbles), thunder (a drawn bolt, per-segment delays, ISO 9613-1 absorption) and wind on a storm map (8 zones, 4 bolts, the listener); the Rain and Storm macros; nothing loops, no sample",
+      "specs": [],
+      "tasks": ["TASK-467", "TASK-468"]
+    },
+    {
+      "id": "devices.storm-played",
+      "name": "Wavelyne Storm played (TASK-468): notes drop bubbles or strike bolts; CC 1 the storm, CC 11 the rain, CC 74 the wind, the wheel the listener's distance; its rain, thunder and wind stems rendered (stereo)",
+      "specs": [],
+      "tasks": ["TASK-468"]
+    },
+    {
+      "id": "devices.storm-presets",
+      "name": "Wavelyne Storm's presets and tiers (TASK-469): 62 presets (rain, thunder, full storm); Draft, Normal and Ultra, a tier change allocating nothing; tables built off the audio thread with no dropout",
+      "specs": [],
+      "tasks": ["TASK-469"]
+    },
+    {
+      "id": "perf.wave2",
+      "name": "Device wave 2 within its budgets (TASK-470): Siren, Dispersion Delay, Storm (each tier) and Grain Layers at their heaviest under the line, no allocation on their paths, latency reported",
+      "specs": [],
+      "tasks": ["TASK-470"]
+    },
+    {
+      "id": "perf.wave2-siren",
+      "name": "Wavelyne Siren and Wavelyne Dispersion Delay within their budget (TASK-470): Siren at Poly 8, 4×, every modulation routed; the Dispersion Delay at 512 stages a side, at 48 and 96 kHz and with its controls turned every block; no allocation; latency declared",
+      "specs": [],
+      "tasks": ["TASK-470"]
+    },
+    {
+      "id": "perf.wave2-storm",
+      "name": "Wavelyne Storm within its budget (TASK-470): each tier (Draft, Normal, Ultra) at its heaviest; its tables built off the audio thread with no dropout; a tier change allocating nothing; latency 0",
+      "specs": [],
+      "tasks": ["TASK-470"]
+    },
+    {
+      "id": "perf.wave2-grain-layers",
+      "name": "Wavelyne Grain Layers within its budget (TASK-470): High at its 64-grain ceiling and each tier; the pool full and shedding, a knob turned and the tier changed mid-stream with no allocation; latency 0",
+      "specs": [],
+      "tasks": ["TASK-470"]
+    },
+    {
+      "id": "kit.disabled",
+      "name": "Every disabled control on every screen: no hover look, no action when pressed",
+      "specs": [],
+      "tasks": ["TASK-430A"]
+    },
+    {
+      "id": "kit.components",
+      "name": "The pass's components: icon button, icon toggle, dropdown, multi-select dropdown, segmented switch, tabs, panel header and tooltips",
+      "specs": [],
+      "tasks": ["TASK-437B"]
+    },
+    {
+      "id": "launch.clips",
+      "name": "Clip launch: a clip started on its boundary from its slot",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "launch.scenes",
+      "name": "Scenes: a row of clips launched together",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "launch.stop",
+      "name": "Stopping a track's clip, or every clip, and back to the arrangement",
+      "specs": [],
+      "tasks": ["TASK-437S"]
+    },
+    {
+      "id": "launch.record",
+      "name": "The launches recorded into the arrangement",
+      "specs": [],
+      "tasks": ["TASK-437S"]
+    },
+    {
+      "id": "launch.follow-actions",
+      "name": "A scene's follow action",
+      "specs": [],
+      "tasks": ["TASK-437S"]
     }
   ]
 }

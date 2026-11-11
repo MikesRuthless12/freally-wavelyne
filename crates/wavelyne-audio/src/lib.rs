@@ -44,6 +44,9 @@ pub mod pool;
 pub mod preview;
 pub mod rack;
 pub mod record;
+/// ⛔ Wavelyne Retro Record: the last minutes of the input, kept in memory —
+/// TASK-481.
+pub mod retro;
 pub mod schedule;
 /// ⛔ Samples off the audio thread, for the masking radar — TASK-123.
 pub mod taps;

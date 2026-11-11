@@ -45,6 +45,10 @@ use crate::track::{DeviceChain, Track};
 mod whole;
 pub(crate) use whole::sort_marks;
 
+// ⛔⛔ TASK-437S — the arrangements and the launcher's scenes, inside `apply`.
+mod timelines;
+pub use timelines::MAX_SCENES;
+
 // ⛔ S-1 — what a peer's removal of samples costs, counted.
 #[cfg(test)]
 mod removal_cost;
@@ -185,7 +189,66 @@ pub struct Marker {
     pub name: String,
     /// Its colour.
     pub color: u32,
+    /// ⛔ **What the transport does when it gets here** — TASK-437S.
+    ///
+    /// ⚠ Not written when it is [`MarkerAction::None`], and `serde(default)`,
+    /// so a `.wavelyne` written before it — and every marker that is only a
+    /// label — is the same bytes it always was. Optional on the page's side, so
+    /// a marker built as `{ tick, name, color }` still type-checks.
+    #[serde(default, skip_serializing_if = "MarkerAction::is_none")]
+    #[ts(as = "Option<MarkerAction>", optional)]
+    pub action: MarkerAction,
 }
+
+/// ⛔⛔ **WHAT A TIME MARKER DOES TO THE PLAYHEAD** — TASK-437S.
+///
+/// ▶ The transport reads these through `wavelyne_app::timing::timing_of`; a
+/// take never acts on one, and the loop brace wins while the playhead is
+/// inside it (see `wavelyne_audio::transport::MarkerMap`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum MarkerAction {
+    /// A label, and nothing else. ⚠ The default.
+    #[default]
+    None,
+    /// Play pressed at the song's start begins here instead. The earliest one
+    /// wins.
+    Start,
+    /// Reaching the next marker — or the song's end, after the last — goes
+    /// back to this one, seamlessly, as the loop brace does.
+    Loop,
+    /// Reaching this marker goes on to the next one. Nothing after it, no jump.
+    Skip,
+    /// Reaching this marker stops the transport on it — unless a loop goes
+    /// back from the same tick, which wins.
+    Pause,
+}
+
+impl MarkerAction {
+    /// Is this marker only a label?
+    #[must_use]
+    pub const fn is_none(&self) -> bool {
+        matches!(self, Self::None)
+    }
+}
+
+/// ⛔⛔ **CLIPS THAT MOVE, MUTE AND DELETE AS ONE** — TASK-437S (FL Studio's playlist *group*,
+/// by function). A press on any of them selects them all; the page does the rest with the
+/// selection it already moves, mutes and deletes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ClipGroup {
+    /// The clips in it. ⚠ A clip deleted since is simply no longer found.
+    pub clips: Vec<ClipId>,
+}
+
+/// ⚠ The most clip groups a project may carry, and the most clips one may hold — a bound
+/// against a hostile file, not a product rule.
+pub const MAX_CLIP_GROUPS: usize = 4_096;
+/// See [`MAX_CLIP_GROUPS`].
+pub const MAX_GROUP_CLIPS: usize = 4_096;
 
 /// A row of the clip launcher.
 ///
@@ -200,6 +263,47 @@ pub struct Scene {
     pub name: String,
     /// Which clip sits in each track's slot.
     pub slots: Vec<(TrackId, Option<ClipId>)>,
+    /// ⛔ **What the launcher does once this scene has played
+    /// [`Self::follow_bars`] bars** — TASK-437S's follow actions. ⚠
+    /// `serde(default)`: a scene saved before them follows nothing.
+    #[serde(default)]
+    pub follow: FollowAction,
+    /// After how many bars, [`MIN_FOLLOW_BARS`]–[`MAX_FOLLOW_BARS`]. ⚠ One for a
+    /// scene saved before them.
+    #[serde(default = "one_follow_bar")]
+    pub follow_bars: u32,
+}
+
+/// ⛔ **What a launched scene does after its bars** — TASK-437S (FL Studio's
+/// performance mode and a session view's follow actions, by function).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum FollowAction {
+    /// It plays on.
+    #[default]
+    None,
+    /// The scene below it launches (after the last, the first).
+    Next,
+    /// The scene above it launches (before the first, the last).
+    Previous,
+    /// The first scene launches.
+    First,
+    /// Another scene, chosen at random, launches.
+    Any,
+    /// Every track stops.
+    Stop,
+}
+
+/// The fewest bars a follow action waits.
+pub const MIN_FOLLOW_BARS: u32 = 1;
+/// The most bars a follow action waits.
+pub const MAX_FOLLOW_BARS: u32 = 64;
+
+/// [`Scene::follow_bars`]' default — a named function, as `serde(default = …)`
+/// takes a path.
+const fn one_follow_bar() -> u32 {
+    MIN_FOLLOW_BARS
 }
 
 /// ⛔ **Which notes belong**, for the piano roll to highlight and fold — FR-021.
@@ -646,6 +750,10 @@ pub struct Project {
     audio_sources: BTreeMap<AudioSourceId, AudioSource>,
     master_chain: DeviceChain,
     scenes: Vec<Scene>,
+    /// ⛔ **Which clips move, mute and delete as one** — TASK-437S. ⚠ `serde(default)` so a
+    /// `.wavelyne` written before it opens.
+    #[serde(default)]
+    clip_groups: Vec<ClipGroup>,
     /// ⛔ **The saved automation shapes** — TASK-062, FR-023.
     ///
     /// ⛔ **On the PROJECT, not on a track.** A Kata is stamped onto any lane of
@@ -742,6 +850,15 @@ pub struct Project {
     #[serde(default)]
     #[ts(type = "number")]
     length_ticks: u64,
+    /// ⛔⛔ **THE ARRANGEMENTS** — TASK-437S, see [`crate::arrangements`]. The
+    /// current one's clips and markers are this project's own; every other
+    /// one's are parked in its entry.
+    ///
+    /// ⚠ `serde(default)`: a `.wavelyne` written before it opens as ONE
+    /// arrangement, exactly as it was — no schema bump (FR-010). ⛔ Always
+    /// written, never skipped when empty: see [`Self::battle`].
+    #[serde(default)]
+    arrangements: Vec<crate::arrangements::Arrangement>,
     log: OperationLog,
     /// ⛔ **Which clips sit on which track, in tick order.**
     ///
@@ -843,11 +960,28 @@ impl ClipIndex {
         track.order.insert((clip.start_tick, clip.id));
         *track.lengths.entry(clip.length_ticks).or_insert(0) += 1;
         *self.ends.entry(clip.end_tick()).or_insert(0) += 1;
+        self.count_sources(clip);
+    }
+
+    /// ⛔ **What a clip plays, counted per source** — a clip on the timeline,
+    /// or one parked in an arrangement (TASK-437S, `timelines`): so a pattern
+    /// or a set of samples either plays is never removed from under it.
+    fn count_sources(&mut self, clip: &Clip) {
         if let Some(source) = clip.content.midi_source() {
             *self.by_source.entry(source).or_insert(0) += 1;
         }
         if let Some(source) = clip.content.audio_source() {
             *self.by_audio.entry(source).or_insert(0) += 1;
+        }
+    }
+
+    /// [`Self::count_sources`] taken back.
+    fn release_sources(&mut self, clip: &Clip) {
+        if let Some(source) = clip.content.midi_source() {
+            Self::release(&mut self.by_source, source);
+        }
+        if let Some(source) = clip.content.audio_source() {
+            Self::release(&mut self.by_audio, source);
         }
     }
 
@@ -874,12 +1008,7 @@ impl ClipIndex {
             return;
         }
         Self::release(&mut self.ends, clip.end_tick());
-        if let Some(source) = clip.content.midi_source() {
-            Self::release(&mut self.by_source, source);
-        }
-        if let Some(source) = clip.content.audio_source() {
-            Self::release(&mut self.by_audio, source);
-        }
+        self.release_sources(clip);
         let Some(track) = self.by_track.get_mut(&clip.track_id) else {
             return;
         };
@@ -926,6 +1055,7 @@ impl Project {
             audio_sources: BTreeMap::new(),
             master_chain: DeviceChain::default(),
             scenes: Vec::new(),
+            clip_groups: Vec::new(),
             katas: Vec::new(),
             patterns: Vec::new(),
             lyrics: Vec::new(),
@@ -948,6 +1078,8 @@ impl Project {
                     curve: TempoCurve::Instant,
                 }],
             ),
+            // ⚠ TASK-437S: one arrangement, with no list until a second.
+            arrangements: Vec::new(),
             log: OperationLog::new(author),
             index: ClipIndex::default(),
         }
@@ -1292,6 +1424,8 @@ impl Project {
         for clip in self.clips.values() {
             index.insert(clip);
         }
+        // ⛔ TASK-437S: and what every parked arrangement's clips play.
+        self.index_parked(&mut index);
         self.index = index;
     }
 
@@ -1353,6 +1487,7 @@ impl Project {
             audio_sources: BTreeMap::new(),
             master_chain: self.master_chain.to_listen(),
             scenes: Vec::new(),
+            clip_groups: Vec::new(),
             katas: Vec::new(),
             patterns: Vec::new(),
             lyrics: Vec::new(),
@@ -1366,6 +1501,8 @@ impl Project {
             // session's — and carried so the copy says what the song says.
             audio_midi_balance: self.audio_midi_balance,
             length_ticks: self.length_ticks,
+            // ⚠ TASK-437S: a copy plays what it is given, never another timeline.
+            arrangements: Vec::new(),
             // ⚠ Nobody's log: nothing is ever committed to this copy.
             log: OperationLog::new(AuthorId::nil()),
             index: ClipIndex::default(),
@@ -1437,6 +1574,7 @@ impl Project {
             audio_sources: self.audio_sources.clone(),
             master_chain: self.master_chain.clone(),
             scenes: self.scenes.clone(),
+            clip_groups: self.clip_groups.clone(),
             katas: self.katas.clone(),
             patterns: self.patterns.clone(),
             lyrics: self.lyrics.clone(),
@@ -1448,6 +1586,7 @@ impl Project {
             master_granular: self.master_granular,
             audio_midi_balance: self.audio_midi_balance,
             length_ticks: self.length_ticks,
+            arrangements: self.arrangements.clone(),
             // ⛔ The one field left behind.
             log: OperationLog::new(self.log.author()),
             index: self.index.clone(),
@@ -1613,6 +1752,12 @@ impl Project {
     #[must_use]
     pub fn scenes(&self) -> &[Scene] {
         &self.scenes
+    }
+
+    /// ⛔ The clip groups — TASK-437S.
+    #[must_use]
+    pub fn clip_groups(&self) -> &[ClipGroup] {
+        &self.clip_groups
     }
 
     /// The project's own settings.
@@ -1799,6 +1944,8 @@ impl Project {
         // ⛔ TASK-393A: which tracks a lock could guard — see `Staged::check_lock`.
         if locks {
             staged.locking(&operation.edits);
+            // ⛔ TASK-437S: a switch parks clips, it does not change them.
+            staged.parking = Staged::switches(&operation.edits);
         }
         for edit in &operation.edits {
             // ⛔⛔ **A BATTLE NAMES ITS OWN WRITER AS HOST** — CRB5.
@@ -2267,6 +2414,9 @@ impl Project {
                 .and_then(|pattern| pattern.notes.get(id))
                 .map_or(Value::Absent, |note| read_note_field(note, *field)),
             Target::Battle => boxed(self.battle.as_ref(), Value::Battle),
+            // ⛔ TASK-437S — see `timelines`.
+            Target::Arrangement { id } => self.read_arrangement(*id),
+            Target::ArrangementName { id } => self.read_arrangement_name(*id),
         }
     }
 
@@ -2303,7 +2453,9 @@ impl Project {
             Target::Kata { id } => self.kata(*id).is_some(),
             Target::Lyrics { id } => self.lyric_track(*id).is_some(),
             Target::Battle => self.battle.is_some(),
-            Target::TrackField { .. }
+            Target::Arrangement { id } => self.arrangements.iter().any(|each| each.id == *id),
+            Target::ArrangementName { .. }
+            | Target::TrackField { .. }
             | Target::DeviceParam { .. }
             | Target::ClipField { .. }
             | Target::MidiSourceField { .. }
@@ -2334,6 +2486,8 @@ impl Project {
             ProjectField::Settings => Value::Settings(Box::new(self.settings.clone())),
             ProjectField::MasterChain => Value::Chain(Box::new(self.master_chain.clone())),
             ProjectField::TrackOrder => Value::TrackOrder(self.track_order.clone()),
+            ProjectField::Scenes => Value::Scenes(self.scenes.clone()),
+            ProjectField::ClipGroups => Value::ClipGroups(self.clip_groups.clone()),
         }
     }
 
@@ -2503,6 +2657,10 @@ impl Project {
                 };
                 displaced.map_or(Value::Absent, |arena| Value::Battle(Box::new(arena)))
             }
+
+            // ⛔⛔ TASK-437S — an arrangement whole, or its name; see `timelines`.
+            Target::Arrangement { id } => self.write_arrangement(*id, &edit.after),
+            Target::ArrangementName { id } => self.write_arrangement_name(*id, &edit.after),
 
             Target::Track { id } => match &edit.after {
                 Value::Absent => {
@@ -3019,6 +3177,22 @@ impl Project {
                 }
                 Value::TrackOrder(previous)
             }
+            // ⛔ TASK-437S: the launcher's scenes, swapped whole as the markers are.
+            ProjectField::Scenes => {
+                let previous = std::mem::take(&mut self.scenes);
+                if let Value::Scenes(scenes) = after {
+                    self.scenes.clone_from(scenes);
+                }
+                Value::Scenes(previous)
+            }
+            // ⛔ TASK-437S: the clip groups, swapped whole as the scenes are.
+            ProjectField::ClipGroups => {
+                let previous = std::mem::take(&mut self.clip_groups);
+                if let Value::ClipGroups(groups) = after {
+                    self.clip_groups.clone_from(groups);
+                }
+                Value::ClipGroups(previous)
+            }
         }
     }
 }
@@ -3499,11 +3673,19 @@ struct Staged<'a> {
     /// asks, from the project as the operation found it: a clip cannot be put
     /// on or taken off a locked track by this operation without being refused.
     played_by: std::cell::OnceCell<BTreeMap<MidiSourceId, Vec<TrackId>>>,
+    /// ⛔ TASK-437S: the arrangements this operation writes — `Some(current)`,
+    /// or `None` for one it removes. See `timelines`.
+    arrangements: BTreeMap<crate::id::ArrangementId, Option<bool>>,
+    /// ⛔ TASK-437S: this operation is a switch, whose clip edits park and
+    /// unpark rather than change a clip — a lock does not refuse them.
+    parking: bool,
 }
 
 impl<'a> Staged<'a> {
     fn new(project: &'a Project) -> Self {
         Self {
+            arrangements: BTreeMap::new(),
+            parking: false,
             mending: false,
             project,
             tracks: BTreeMap::new(),
@@ -3647,6 +3829,8 @@ impl<'a> Staged<'a> {
         // fader, a knob, a rename) passes without the tracks being walked.
         match (&edit.target, &edit.after) {
             (Target::Track { id }, Value::Absent) => self.refuse_if_locked(*id),
+            // ⛔ TASK-437S: a switch's clips are parked and unparked, unchanged.
+            (Target::Clip { .. }, _) if self.parking => Ok(()),
             (Target::Clip { id }, after) => {
                 if let Some(track) = self.clip_track(*id) {
                     self.refuse_if_locked(track)?;
@@ -4241,6 +4425,8 @@ impl<'a> Staged<'a> {
                 let real = self.project.lyrics.iter().any(|held| held.id == *id);
                 self.lists.lyrics.stage(*id, real, !after.is_absent());
             }
+            // ⛔ TASK-437S: which arrangements stand, and which is current.
+            (Target::Arrangement { id }, after) => self.absorb_arrangement(*id, after),
             // ⛔ TASK-393A: a lock or an unlock guards the edits after it.
             (
                 Target::TrackField {
@@ -4492,8 +4678,19 @@ impl<'a> Staged<'a> {
                 Ok(())
             }
 
+            // ⛔ TASK-437S: the arrangement on the timeline is never deleted.
+            (Target::Arrangement { id }, Value::Absent) => self.check_arrangement_removal(*id),
+
             // Any other removal is allowed; the target simply may not be there.
             (_, Value::Absent) => Ok(()),
+
+            // ⛔⛔ TASK-437S — an arrangement whole, or its name; see `timelines`.
+            (Target::Arrangement { id }, Value::Arrangement(entry)) => {
+                self.check_arrangement(*id, entry)
+            }
+            (Target::ArrangementName { id }, Value::Text(name)) => {
+                self.check_arrangement_name(*id, name)
+            }
 
             // ⛔⛔ **A TRACK ORDER NAMING A TRACK THAT IS NOT HERE IS NO LONGER
             // REFUSED** — CRPA2, RC review of 2026-09-24.
@@ -4967,20 +5164,13 @@ impl<'a> Staged<'a> {
     /// edit to the clip — refusing the file for it would lose their project.
     fn check_clip(&self, id: ClipId, clip: &Clip, ceiling: bool) -> Result<(), ApplyError> {
         check_identity(id, clip.id, "clip")?;
-        check_name(&clip.name)?;
-        check_span(clip.start_tick, clip.length_ticks, "clip")?;
-        // ⛔ **The gain, like the track arm's.** It was missing, and a
-        // whole-clip value from a hostile file could carry a
-        // non-finite one straight past validation — and playback turns
-        // it into the multiplier on every sample of the clip.
-        check_gain(clip.gain_db)?;
         // ⛔ A clip cannot be placed past the end of representable
         // time, and "the end of time" is two hours — see
         // `check_inside_timeline`.
         if ceiling {
             self.check_inside_timeline(clip.end_tick())?;
         }
-        self.require_clip_source(clip)?;
+        self.check_clip_body(clip)?;
         // ⛔ **And the track it says it is on has to exist.** The arm
         // validated identity, name, span, gain, the ceiling and the
         // source, and never this — so a clip could be written onto a
@@ -4992,7 +5182,21 @@ impl<'a> Staged<'a> {
         // `arrangement::edit` parses a track id from the front end
         // without an existence check, so a stale drop target made
         // dragged clips vanish. Found by the Phase Gate review.
-        self.require_track(clip.track_id)?;
+        self.require_track(clip.track_id)
+    }
+
+    /// ⛔ **Everything about a clip that holds wherever it is** — on the
+    /// timeline, or parked in an arrangement (TASK-437S): [`Self::check_clip`]
+    /// without the id it is filed under, the ceiling and its track.
+    fn check_clip_body(&self, clip: &Clip) -> Result<(), ApplyError> {
+        check_name(&clip.name)?;
+        check_span(clip.start_tick, clip.length_ticks, "clip")?;
+        // ⛔ **The gain, like the track arm's.** It was missing, and a
+        // whole-clip value from a hostile file could carry a
+        // non-finite one straight past validation — and playback turns
+        // it into the multiplier on every sample of the clip.
+        check_gain(clip.gain_db)?;
+        self.require_clip_source(clip)?;
         // ⛔ **And the gain envelope, for the reason the gain itself is
         // checked** — TASK-055A. A whole-clip value from a hostile file
         // can carry a non-finite gain, a million points, or an envelope
@@ -5698,6 +5902,9 @@ fn value_name(value: &Value) -> &'static str {
         Value::Params(_) => "a device's controls",
         Value::State(_) => "a device's own data",
         Value::Battle(_) => "a battle",
+        Value::Arrangement(_) => "an arrangement",
+        Value::Scenes(_) => "the launcher's scenes",
+        Value::ClipGroups(_) => "the clip groups",
     }
 }
 
@@ -5880,6 +6087,15 @@ fn check_note(note: &Note) -> Result<(), ApplyError> {
             detail: format!("{} cents, and the range is -100..=100", note.fine),
         });
     }
+    // ⛔ TASK-437T: the two mods, from a peer or a file.
+    if note.expression.mod_x > crate::source::MAX_NOTE_MOD
+        || note.expression.mod_y > crate::source::MAX_NOTE_MOD
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "a note's Mod X or Mod Y".to_owned(),
+            detail: "past 127, and MIDI stops there".to_owned(),
+        });
+    }
     Ok(())
 }
 
@@ -5925,6 +6141,24 @@ fn check_project_field(field: ProjectField, value: &Value) -> Result<(), ApplyEr
         // ⛔ The master chain's devices get the same checks a track's do —
         // CRPA14: a `NaN` control on the master is a `NaN` on every sample.
         (ProjectField::MasterChain, Value::Chain(chain)) => check_chain(chain, TrackId::nil()),
+        // ⛔ TASK-437S: the launcher's scenes, inside their bounds.
+        (ProjectField::Scenes, Value::Scenes(scenes)) => timelines::check_scenes(scenes),
+        // ⛔ TASK-437S: the clip groups, inside their bounds.
+        (ProjectField::ClipGroups, Value::ClipGroups(groups)) => {
+            if groups.len() > MAX_CLIP_GROUPS
+                || groups
+                    .iter()
+                    .any(|group| group.clips.len() > MAX_GROUP_CLIPS)
+            {
+                return Err(ApplyError::OutOfRange {
+                    what: "the clip groups".to_owned(),
+                    detail: format!(
+                        "at most {MAX_CLIP_GROUPS} groups of at most {MAX_GROUP_CLIPS} clips"
+                    ),
+                });
+            }
+            Ok(())
+        }
         (field, value) => Err(wrong(&format!("{field:?}"), value)),
     }
 }
@@ -6132,6 +6366,39 @@ fn check_note_field(note: &Note, field: NoteField, value: &Value) -> Result<(), 
                 detail: format!("{cents} cents, and the range is -100..=100"),
             })?;
         }
+        // ⛔ TASK-437T's six — a missing arm refuses every edit at runtime and compiles.
+        (NoteField::ReleaseVelocity, Value::Int(release)) => {
+            candidate.release_velocity = seven_bits(*release, "a release velocity")?;
+        }
+        (NoteField::Slide | NoteField::Portamento, Value::Int(flag)) => {
+            let on = match flag {
+                0 => false,
+                1 => true,
+                _ => {
+                    return Err(ApplyError::OutOfRange {
+                        what: format!("a note's {field:?}"),
+                        detail: format!("{flag}, and it is 0 or 1"),
+                    })
+                }
+            };
+            if field == NoteField::Slide {
+                candidate.expression.slide = on;
+            } else {
+                candidate.expression.portamento = on;
+            }
+        }
+        (NoteField::ModX, Value::Int(amount)) => {
+            candidate.expression.mod_x = seven_bits(*amount, "a note's Mod X")?;
+        }
+        (NoteField::ModY, Value::Int(amount)) => {
+            candidate.expression.mod_y = seven_bits(*amount, "a note's Mod Y")?;
+        }
+        (NoteField::Group, Value::Int(group)) => {
+            candidate.group = u32::try_from(*group).map_err(|_| ApplyError::OutOfRange {
+                what: "a note's group".to_owned(),
+                detail: format!("{group}, and a group is a whole number from 0"),
+            })?;
+        }
         (field, value) => return Err(wrong(&format!("{field:?}"), value)),
     }
     // ⚠ Checked as a whole note rather than field by field, so a length change
@@ -6314,7 +6581,42 @@ fn write_note_field(note: &mut Note, field: NoteField, after: &Value) -> Value {
         NoteField::VelocityDeviation => byte(&mut note.velocity_deviation, after),
         NoteField::Pan => signed_byte(&mut note.pan, after),
         NoteField::Fine => signed_byte(&mut note.fine, after),
+        // ⛔ TASK-437T's six.
+        NoteField::ReleaseVelocity => byte(&mut note.release_velocity, after),
+        NoteField::Slide => int_flag(&mut note.expression.slide, after),
+        NoteField::Portamento => int_flag(&mut note.expression.portamento, after),
+        NoteField::ModX => byte(&mut note.expression.mod_x, after),
+        NoteField::ModY => byte(&mut note.expression.mod_y, after),
+        NoteField::Group => {
+            let previous = note.group;
+            if let Some(group) = after.as_int().and_then(|value| u32::try_from(value).ok()) {
+                note.group = group;
+            }
+            Value::Int(i64::from(previous))
+        }
     }
+}
+
+/// ⛔ **A value in MIDI's seven bits**, or refused — TASK-437T's release velocity and mods.
+fn seven_bits(value: i64, what: &str) -> Result<u8, ApplyError> {
+    u8::try_from(value)
+        .ok()
+        .filter(|byte| *byte <= crate::source::MAX_NOTE_MOD)
+        .ok_or_else(|| ApplyError::OutOfRange {
+            what: what.to_owned(),
+            detail: format!("{value}, and the range is 0..=127"),
+        })
+}
+
+/// ⛔ **A flag a note field carries as 0 or 1** — TASK-437T's slide and portamento, so every
+/// note field is one `Value::Int` (`ops::set_note_field`). ⚠ Anything but 0 or 1 is refused
+/// at `check_note_field`, before this.
+fn int_flag(slot: &mut bool, after: &Value) -> Value {
+    let previous = *slot;
+    if let Some(value) = after.as_int() {
+        *slot = value != 0;
+    }
+    Value::Int(i64::from(previous))
 }
 
 /// ⛔ **A track field as a value** — the shape [`write_track_field`] hands back
@@ -6388,6 +6690,12 @@ fn read_note_field(note: &Note, field: NoteField) -> Value {
         NoteField::VelocityDeviation => Value::Int(i64::from(note.velocity_deviation)),
         NoteField::Pan => Value::Int(i64::from(note.pan)),
         NoteField::Fine => Value::Int(i64::from(note.fine)),
+        NoteField::ReleaseVelocity => Value::Int(i64::from(note.release_velocity)),
+        NoteField::Slide => Value::Int(i64::from(note.expression.slide)),
+        NoteField::Portamento => Value::Int(i64::from(note.expression.portamento)),
+        NoteField::ModX => Value::Int(i64::from(note.expression.mod_x)),
+        NoteField::ModY => Value::Int(i64::from(note.expression.mod_y)),
+        NoteField::Group => Value::Int(i64::from(note.group)),
     }
 }
 

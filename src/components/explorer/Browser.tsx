@@ -57,13 +57,27 @@ import { addToPack, refreshPack, usePack } from '../../state/pack';
 import { useRoom } from '../../state/room';
 import { useMixer } from '../../state/seam';
 import { refreshSoundbook, toggleStar, useSoundbook } from '../../state/soundbook';
+import { IconButton, IconToggle } from '../kit/IconButton';
+import { tipOf } from '../kit/layer';
+import { Segmented } from '../kit/Segmented';
 import { IntakeMenu, type IntakeMenuTarget } from './IntakeMenu';
 import { LocationBar } from './LocationBar';
-import { PackMark, StarMark } from './marks';
 import { ChainsPlace } from './ChainsPlace';
+import { GridCell } from './GridCell';
 import { PlaceFolders } from './PlaceFolders';
 import { SoundsPlace } from './SoundsPlace';
 import { TagFilter } from './TagFilter';
+import {
+  cellAt,
+  focusCell,
+  focusColumn,
+  gridKeyDown,
+  holding,
+  NAME_COL,
+  tabIndexAt,
+  tabStop,
+  type HeldCell,
+} from './grid';
 import { current, foldersOf } from './navigation';
 import { useVirtualRows } from './virtualRows';
 import { HardButton } from '../hardware/HardButton';
@@ -145,6 +159,32 @@ function PitchModMark({ label }: { label: string }) {
       />
     </svg>
   );
+}
+
+/**
+ * ⛔⛔ **THE INSTRUMENT LIST'S COLUMNS** — TASK-437I's axe pass: the list is an ARIA grid
+ * (`grid.ts`), its name and each action a cell, numbered the same in every row.
+ *
+ * ⚠ **One answer for the drawing and the walk.** A row draws exactly the cells `columnsOf` names,
+ * and ↑/↓ ask it of rows the virtual window has not drawn — so an effect (no voice: no Hear) and
+ * somebody else's plugin (no star, no PACK) are ragged rows the arrows and the eyes agree about.
+ */
+const COL = { name: NAME_COL, hear: 2, star: 3, pack: 4, add: 5 } as const;
+
+/** ⚠ The grid's columns, said to a reader as `aria-colcount`. */
+const COLUMN_COUNT = 5;
+
+/** ⛔ The columns `device`'s row has, ascending. */
+function columnsOf(device: DeviceRow): number[] {
+  // ⚠ Only where there is something to hear (an effect has no voice); a sampler keeps its ▶,
+  // whose refusal — *load a sample* — is a real answer. The star and PACK are the factory's.
+  const factory = isFactory(device.typeId);
+  return [
+    COL.name,
+    ...(device.canHear || device.needsSample ? [COL.hear] : []),
+    ...(factory ? [COL.star, COL.pack] : []),
+    COL.add,
+  ];
 }
 
 /**
@@ -237,7 +277,7 @@ export function Browser() {
           className="wavelyne-browser-pack"
           data-testid="browser-root-pack"
           data-verdict={verdict}
-          title={label}
+          data-tip={label}
         >
           {label}
         </span>
@@ -279,10 +319,11 @@ export function Browser() {
   // arrow plays it forward when you click on it, and you should be able to
   // select the instrument to be able to do that as well"*.
   //
-  // ⚠ **The list is a listbox, not a set of buttons.** Clicking a name selects
-  // it; ↑ and ↓ move that selection; → plays it forwards and ← backwards. That
-  // is what makes a browser of a hundred and ninety-seven instruments something
-  // you can work through with one hand.
+  // ⚠ **The list is a grid of rows, not a set of buttons** (TASK-437I; it was a
+  // listbox until its rows' actions became cells). Clicking a name selects it;
+  // ↑ and ↓ move that selection; on a name → plays it forwards and ← backwards.
+  // That is what makes a browser of a hundred and ninety-seven instruments
+  // something you can work through with one hand.
   const [selected, setSelected] = useState<string | null>(null);
 
   /**
@@ -656,42 +697,29 @@ export function Browser() {
   const pitchModFilter = narrowing(
     devices.some((device) => device.pitchMod),
     () => (
-      <div
-        className="wavelyne-browser-pills"
-        role="group"
-        aria-label={t('browser.pitchModLabel')}
-        data-testid="browser-pitchmod-pills"
-      >
-        <button
-          type="button"
-          className="wavelyne-browser-pill"
-          data-testid="browser-pitchmod-any"
-          aria-pressed={pitchMod === null}
-          onClick={() => setPitchModFilter(null)}
-        >
-          {t('browser.pitchModAny')}
-        </button>
-        <button
-          type="button"
-          className="wavelyne-browser-pill"
-          data-testid="browser-pitchmod-with"
-          aria-pressed={pitchMod === true}
-          /* ⚠ Pressing the pill that is already down clears it. That is the
+      // ⛔ THE LAYOUT PASS (TASK-437I): one of three short choices, so the
+      // kit's segmented switch — a radio group, the arrows moving and choosing —
+      // where it was three pills. ⚠ The segments keep the pills' test ids.
+      <div className="wavelyne-browser-pills" data-testid="browser-pitchmod-pills">
+        <Segmented
+          label={t('browser.pitchModLabel')}
+          testId="browser-pitchmod"
+          value={pitchMod === null ? 'any' : pitchMod ? 'with' : 'without'}
+          options={[
+            { value: 'any', label: t('browser.pitchModAny') },
+            { value: 'with', label: t('browser.withPitchMod') },
+            { value: 'without', label: t('browser.withoutPitchMod') },
+          ]}
+          onChange={(chosen) => {
+            setPitchModFilter(chosen === 'any' ? null : chosen === 'with');
+          }}
+          /* ⚠ Pressing the half that is already chosen clears it. That is the
              other product's gesture, and a producer who has used it already has
              it in their hands. */
-          onClick={() => setPitchModFilter(pitchMod === true ? null : true)}
-        >
-          {t('browser.withPitchMod')}
-        </button>
-        <button
-          type="button"
-          className="wavelyne-browser-pill"
-          data-testid="browser-pitchmod-without"
-          aria-pressed={pitchMod === false}
-          onClick={() => setPitchModFilter(pitchMod === false ? null : false)}
-        >
-          {t('browser.withoutPitchMod')}
-        </button>
+          onReselect={() => {
+            setPitchModFilter(null);
+          }}
+        />
       </div>
     ),
     (device) => keepPitchMod(device.pitchMod),
@@ -808,24 +836,47 @@ export function Browser() {
   // place or the folder changes — see `useVirtualRows`.
   const listKey = view.kind === 'place' ? `${view.place}/${view.folder ?? ''}` : view.kind;
   /**
-   * ⛔ **The row whose span or key holds focus**, by its type id — the rest of
-   * R5-3 (round two of M3's closeout review). ⚠ A star, PACK or Add key takes
-   * focus without selecting its row, so the selected row alone was not enough.
+   * ⛔ **The cell the walk holds** — the row by its type id, and the column —
+   * the rest of R5-3 (round two of M3's closeout review), and since TASK-437I
+   * the grid's one tab stop. ⚠ A star, PACK or Add takes focus without
+   * selecting its row, so the selected row alone was not enough.
+   *
+   * ⛔ F3P-7, round three: **never let go of on a blur.** ▶ It was a row
+   * holding focus, cleared when focus left it — and the window losing focus
+   * blurs its element with nothing to go to: scrolled from another app, the row
+   * left the document, and back in the window ↑/↓ reached its shortcuts (CRA8
+   * again). ⚠ Held until another cell takes focus, it is also where Tab comes
+   * back to.
    */
-  const [focusedRow, setFocusedRow] = useState<string | null>(null);
-  // ⛔ R5-3: the selected row and the row holding focus are drawn wherever the
-  // panel is scrolled, so focus — and the walk's keys — never leaves the document.
-  const keptRows = [selected, focusedRow].flatMap((typeId) =>
+  const [held, setHeld] = useState<HeldCell | null>(null);
+  // ⛔ R5-3: the selected row and the row the walk holds are drawn wherever the
+  // panel is scrolled, so focus — and the walk's keys, and the grid's tab stop —
+  // never leaves the document.
+  const keptRows = [selected, held?.key ?? null].flatMap((typeId) =>
     typeId === null ? [] : [shownDevices.findIndex((device) => device.typeId === typeId)],
   );
   const win = useVirtualRows(deviceList, shownDevices.length, listKey, keptRows);
 
   /**
-   * ⛔ **The row a keyboard walk wants focused** once it is drawn. ⚠ With the
-   * list virtualised the next row may not be in the document yet: the walk
-   * scrolls it into the window and the row takes focus as it arrives.
+   * ⛔⛔ **THE GRID'S ONE TAB STOP** (TASK-437I) — the cell the walk holds, else
+   * the selected name, else the first drawn row's; every other cell `-1`.
    */
-  const focusWanted = useRef<string | null>(null);
+  const stop = tabStop(
+    held,
+    selected,
+    win.rows.flatMap(({ index }) => {
+      const device = shownDevices[index];
+      return device === undefined ? [] : [{ key: device.typeId, cols: columnsOf(device) }];
+    }),
+  );
+  const tabOf = (typeId: string, col: number) => tabIndexAt(stop, typeId, col);
+
+  /**
+   * ⛔ **The cell a keyboard walk wants focused** once its row is drawn. ⚠ With
+   * the list virtualised the next row may not be in the document yet: the walk
+   * scrolls it into the window and the row's cell takes focus as it arrives.
+   */
+  const focusWanted = useRef<HeldCell | null>(null);
 
   /** ⛔ The MIDI track whose notes an audition plays, or `null` — see `hearInstrument`. */
   const midiTrack = lane === 'midi' ? track : null;
@@ -855,6 +906,83 @@ export function Browser() {
     settleHover();
     hovered.current = null;
     void hearInstrument(device, midiTrack);
+  };
+
+  /**
+   * ⛔⛔ **WHERE FOCUS IS, THE GRID HOLDS** (TASK-437I) — one handler on the
+   * list, not one per row. ⚠ A name taking focus selects it and plays nothing:
+   * focus arrives from Tab and the arrows as well as the mouse, and the key or
+   * the click that brought it already decides what plays — a preview fired from
+   * here too is the *"every `.wav` playing twice per arrow press"* defect
+   * TASK-091 records. ⚠ An action taking focus selects nothing (R5-3).
+   */
+  const holdDevice = (event: React.FocusEvent<HTMLElement>) => {
+    const at = cellAt(event.target);
+    const device = at === null ? undefined : shownDevices[at.row];
+    if (at === null || device === undefined) return;
+    setHeld(holding(device.typeId, at.col));
+    if (at.col === COL.name) setSelected(device.typeId);
+  };
+
+  /**
+   * ⛔⛔ **THE GRID'S KEYS** — TASK-437I, the APG *grid* pattern over CRA8's walk.
+   *
+   * - **↑/↓ walk the list** (CRA8): the row above or below is selected AND
+   *   played, focus follows it in the column it was in, it stops at the ends
+   *   rather than wrapping, and `stopPropagation` keeps the arrangement from
+   *   hearing a key this list took. ⛔ **Over the list, not the drawn rows**
+   *   (TASK-382): virtualised, the next row may not be in the document yet, so
+   *   the walk brings it into the window and it takes focus as it arrives.
+   * - ⛔⛔ **← and → on a NAME are the owner's**: *"left arrow plays the
+   *   instrument backwards and right arrow plays it forward"*. The direction is
+   *   set *before* the play, or the first ← plays forwards and only the second
+   *   reverses. On an action they step between the row's cells (mirrored right
+   *   to left), and ← from the first action is the name again.
+   * - **Home/End** the row's first and last cells — End from a name is its Add
+   *   — and with Ctrl the list's first and last rows, walked as ↑/↓ walk.
+   * - **Enter** plays a name, as a click does, and presses an action.
+   * - ⚠ **Space stays the transport's** (§ 7): the pane's own handler, above.
+   *
+   * ⚠ Enter, the steps along a row and the stops at the ends are the grid's
+   * own (`gridKeyDown`, shared with My Sounds); the name's ←/→ and what
+   * arriving on a row means are this list's.
+   */
+  const walkDevices = (event: React.KeyboardEvent<HTMLElement>) => {
+    const at = cellAt(event.target);
+    const device = at === null ? undefined : shownDevices[at.row];
+    if (at === null || device === undefined) return;
+
+    if (at.col === COL.name && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+      event.preventDefault();
+      event.stopPropagation();
+      const reverse = event.key === 'ArrowLeft';
+      void previewSetReverse(reverse).then(() => hear(device));
+      return;
+    }
+
+    gridKeyDown(
+      event,
+      at,
+      shownDevices.length,
+      (row) => {
+        const each = shownDevices[row];
+        return each === undefined ? [COL.name] : columnsOf(each);
+      },
+      () => {
+        setSelected(device.typeId);
+        hear(device);
+      },
+      (to, grid) => {
+        const next = shownDevices[to.row];
+        if (next === undefined) return;
+        setSelected(next.typeId);
+        setHeld({ key: next.typeId, col: to.col });
+        win.reveal(to.row);
+        // ⚠ Focus follows the selection now if the row is drawn, or as it arrives.
+        if (!focusCell(grid, to)) focusWanted.current = { key: next.typeId, col: to.col };
+        hear(next);
+      },
+    );
   };
 
   return (
@@ -968,8 +1096,10 @@ export function Browser() {
 
           <h3 className="wavelyne-browser-heading">{t('folders.title')}</h3>
 
-          {/* ⛔ **Add folder, then the folders by NAME below it.** */}
+          {/* ⛔ **Add folder, then the folders by NAME below it.** ⚠ THE LAYOUT
+              PASS (TASK-437I): the home screen's one main key. */}
           <HardButton
+            primary
             data-testid="browser-add-folder"
             data-hint={t('hints.foldersPick')}
             onClick={() => void addFolder()}
@@ -997,8 +1127,9 @@ export function Browser() {
                   // do — and a disabled control cannot be right-clicked.
                   data-available={root.available}
                   // ⚠ The path on the tooltip, for two folders sharing a name.
-                  // The row itself shows the name only.
-                  title={root.path}
+                  // The row itself shows the name only. (The kit's tooltip —
+                  // TASK-437I — on hover and on keyboard focus.)
+                  data-tip={root.path}
                   onClick={() => void go({ kind: 'folder', path: root.path })}
                   // ⛔ *"Right-click a folder, or press Delete, to stop browsing
                   //    it."* Both, because a producer reaches for whichever is
@@ -1061,14 +1192,18 @@ export function Browser() {
               own picker, for any of the six audio formats or a `.mid`: the
               folders list WAV and MIDI only (what the preview decodes), so this
               is the door an MP3, a FLAC, an AIFF, an M4A or an OGG comes in by.
-              A row's own right-click is the other. */}
-          <HardButton
+              A row's own right-click is the other. ⚠ THE LAYOUT PASS
+              (TASK-437I): a text button — a lesser action that has words —
+              under the home screen's one key. */}
+          <button
+            type="button"
+            className="wavelyne-textbutton wavelyne-browser-intake"
             data-testid="browser-import-parts"
             data-hint={t('intake.pickHint')}
             onClick={() => void importPicked()}
           >
             {t('intake.pick')}
-          </HardButton>
+          </button>
         </div>
       ) : view.kind === 'place' && view.place === 'drumPacks' ? (
         /* ⛔⛔ **THE DRUM PACKS** — owner instruction, 2026-09-02: *"don't forget
@@ -1095,7 +1230,7 @@ export function Browser() {
                   className="wavelyne-browser-row"
                   data-kind="folder"
                   data-testid={`browser-kit-${kit.id}`}
-                  title={kit.path}
+                  data-tip={kit.path}
                   onClick={() => void go({ kind: 'folder', path: kit.path })}
                 >
                   <span className="wavelyne-browser-name">{kit.name}</span>
@@ -1164,17 +1299,22 @@ export function Browser() {
                       <span className="wavelyne-browser-name">{row.name}</span>
                       <span className="wavelyne-browser-count">{descriptor.identity.vendor}</span>
                     </span>
-                    <HardButton
-                      data-testid={`plugin-add-${descriptor.identity.uid}`}
-                      // ⚠ Marked as its row is, so the walkthrough rings only
-                      // the Add of Wavelyne's own copy (`TutorialTarget.bundled`).
-                      data-bundled={shown === 'stock' ? 'true' : undefined}
-                      disabled={track === null}
-                      title={track === null ? t('plugins.noTrack') : t('plugins.add')}
-                      onClick={() => add(descriptor.identity.uid)}
-                    >
-                      {t('plugins.add')}
-                    </HardButton>
+                    <span className="wavelyne-browser-actions" role="group" aria-label={row.name}>
+                      {/* ⛔ THE LAYOUT PASS (TASK-437I): a row's Add is an icon, its
+                          name its tooltip, and with no track the tooltip says why. */}
+                      <IconButton
+                        glyph="add"
+                        size="sm"
+                        label={t('plugins.add')}
+                        testId={`plugin-add-${descriptor.identity.uid}`}
+                        // ⚠ Marked as its row is, so the walkthrough rings only
+                        // the Add of Wavelyne's own copy (`TutorialTarget.bundled`).
+                        data-bundled={shown === 'stock' ? 'true' : undefined}
+                        disabled={track === null}
+                        disabledReason={t('plugins.noTrack')}
+                        onClick={() => add(descriptor.identity.uid)}
+                      />
+                    </span>
                   </li>
                 );
               })}
@@ -1271,14 +1411,22 @@ export function Browser() {
                 className="wavelyne-browser-list"
                 data-composite-rows
                 data-testid="browser-devices"
-                role="listbox"
+                // ⛔⛔ **A GRID** (TASK-437I): a row's actions are its own cells,
+                // where a listbox could hold only options — see `grid.ts`. ⚠ The
+                // count is the WHOLE list's, every row numbered in it, so a reader
+                // hears *row 212 of 350* with a screenful drawn.
+                role="grid"
                 aria-label={where}
+                aria-rowcount={shownDevices.length}
+                aria-colcount={COLUMN_COUNT}
+                onFocus={holdDevice}
+                onKeyDown={walkDevices}
               >
                 {/* ⛔ **Virtualised** (TASK-382): the rows in view and a few
                     either side, and two spacers standing for the rest so the
                     scrollbar is the whole list's — see `virtualRows.ts`. ⛔ And
-                    the selected row wherever it is (R5-3), with a spacer of
-                    its own between it and the window. */}
+                    the selected row and the row the walk holds wherever they
+                    are (R5-3), each with a spacer between it and the window. */}
                 {win.before > 0 ? (
                   <li
                     className="wavelyne-browser-gap"
@@ -1291,7 +1439,7 @@ export function Browser() {
                 {win.rows.flatMap(({ index, space }) => {
                   const device = shownDevices[index];
                   if (device === undefined) return [];
-                  const factory = isFactory(device.typeId);
+                  const cols = columnsOf(device);
                   const starred = stars.has(device.typeId);
                   const starLabel = t(starred ? 'browser.unstar' : 'browser.star', {
                     name: device.name,
@@ -1309,42 +1457,38 @@ export function Browser() {
                   const row = (
                     <li
                       key={device.typeId}
+                      // ⛔ A row of the grid (TASK-437I): selected, named for its
+                      // device, and numbered in the WHOLE list — not in the
+                      // handful drawn — so a reader is told where it is.
+                      role="row"
+                      aria-rowindex={index + 1}
+                      aria-selected={selected === device.typeId}
+                      aria-label={device.name}
                       data-virtual-row={index}
-                      // ⛔ R5-3's rest: the row holding focus — its span or any
-                      // of its keys — is kept drawn (see `focusedRow`).
-                      onFocus={() => setFocusedRow(device.typeId)}
-                      onBlur={(event) => {
-                        if (event.currentTarget.contains(event.relatedTarget)) return;
-                        // ⛔ F3P-7, round three: **the window losing focus is
-                        // not the row losing it.** ▶ It blurs the focused
-                        // element with nothing to go to, and the row let go
-                        // of its place: scrolled from another app, it left the
-                        // document, and back in the window ↑/↓ reached its
-                        // shortcuts (CRA8 again). ⚠ The element stays the
-                        // active one and is focused again on return.
-                        if (!document.hasFocus()) return;
-                        setFocusedRow((was) => (was === device.typeId ? null : was));
+                      ref={(node) => {
+                        // ⛔ A walk's row takes focus, in the walk's column, as it
+                        // arrives in the window.
+                        const wanted = focusWanted.current;
+                        if (node === null || wanted === null || wanted.key !== device.typeId)
+                          return;
+                        focusWanted.current = null;
+                        focusColumn(node, wanted.col);
                       }}
                     >
                       <span
                         className="wavelyne-browser-row"
                         data-testid={`browser-device-${device.typeId}`}
-                        title={device.whatItIs}
-                        role="option"
-                        aria-selected={selected === device.typeId}
-                        // ⚠ A screen reader is told where this row is in the
-                        // WHOLE list, not in the handful drawn.
-                        aria-posinset={index + 1}
-                        aria-setsize={shownDevices.length}
+                        data-tip={device.whatItIs}
+                        // ⛔ The name's cell — where the walk's keys and a click
+                        // select and play the row.
+                        role="gridcell"
+                        aria-colindex={COL.name}
                         data-selected={selected === device.typeId ? 'true' : undefined}
-                        tabIndex={0}
-                        ref={(node) => {
-                          // ⛔ A walk's row takes focus as it arrives in the window.
-                          if (node !== null && focusWanted.current === device.typeId) {
-                            focusWanted.current = null;
-                            node.focus();
-                          }
-                        }}
+                        tabIndex={tabOf(device.typeId, COL.name)}
+                        // ⛔ The fleet cursor's ring grows over it (a press selects
+                        // and plays the row): a cell is not one of the kit's press
+                        // targets by its role, as an option was.
+                        data-cursor="hover"
                         {...dragMember(PLUGIN_DRAG_GROUP, device.typeId)}
                         onPointerDown={(event) => {
                           settleHover();
@@ -1390,50 +1534,14 @@ export function Browser() {
                         // ⛔ **And with a MIDI track selected it plays the track's
                         // own notes through the row** (TASK-382) — see `hear`.
                         //
-                        // ⚠ **`onFocus` still only selects.** Focus arrives from tab
-                        // and from arrow keys as well as from the mouse, and the key
-                        // handler below already decides what those play — firing a
-                        // preview from here too is the *"every `.wav` playing twice
-                        // per arrow press"* defect TASK-091 records.
+                        // ⚠ **Focus only selects** — the grid's `holdDevice`. Focus
+                        // arrives from tab and from arrow keys as well as from the
+                        // mouse, and the grid's keys already decide what those play.
                         onClick={() => {
                           setSelected(device.typeId);
                           hear(device);
                         }}
-                        onFocus={() => setSelected(device.typeId)}
                         data-type-id={device.typeId}
-                        onKeyDown={(event) => {
-                          // ⚠ **→ forwards, ← backwards**, on whichever row is
-                          // selected. The direction is set *before* the play, or the
-                          // first press of ← plays the clip forwards and only the
-                          // second one reverses it.
-                          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            const reverse = event.key === 'ArrowLeft';
-                            void previewSetReverse(reverse).then(() => hear(device));
-                            return;
-                          }
-                          // ⛔⛔ **↑/↓ WALK THE LIST** — CRA8: the selection moves AND
-                          // plays, focus follows it, it stops at the ends rather than
-                          // wrapping, and `stopPropagation` keeps the arrangement
-                          // from hearing a key this list took.
-                          //
-                          // ⛔ **Over the list, not over the drawn rows** (TASK-382):
-                          // virtualised, the next row may not be in the document
-                          // yet, so the walk brings it into the window and it takes
-                          // focus as it arrives (`focusWanted`).
-                          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            const step = event.key === 'ArrowDown' ? 1 : -1;
-                            const next = shownDevices[index + step];
-                            if (next === undefined) return;
-                            focusWanted.current = next.typeId;
-                            setSelected(next.typeId);
-                            win.reveal(index + step);
-                            hear(next);
-                          }
-                        }}
                       >
                         <span className="wavelyne-browser-name">{device.name}</span>
                         {device.pitchMod ? (
@@ -1445,64 +1553,90 @@ export function Browser() {
                         sampler keeps its ▶ because the refusal it gives is a real
                         answer (*load a sample*) rather than a dead end, but it says
                         so in `data-can-hear`, so a walkthrough looking for a
-                        waveform picks one that has one. */}
-                      {device.canHear || device.needsSample ? (
-                        <button
-                          type="button"
-                          className="wavelyne-browser-hear"
-                          data-can-hear={device.canHear ? 'true' : 'false'}
-                          data-testid={`plugin-preview-${device.typeId}`}
-                          aria-label={t('preview.hear')}
-                          title={t('preview.hear')}
-                          data-hint={t('hints.previewHear')}
-                          onClick={() => hear(device)}
+                        waveform picks one that has one. ⛔ THE LAYOUT PASS (TASK-437I):
+                        the row's four actions are the kit's small icons, each named,
+                        each its name as its tooltip — and (its axe pass) each its own
+                        cell of the grid, the row's name saying whose Add it is. ⚠ This
+                        holder is layout only — no role, no name — so the cells are
+                        the row's own. */}
+                      <span className="wavelyne-browser-actions">
+                        {cols.includes(COL.hear) ? (
+                          <GridCell col={COL.hear} tab={tabOf(device.typeId, COL.hear)}>
+                            <IconButton
+                              glyph="play"
+                              size="sm"
+                              label={t('preview.hear')}
+                              testId={`plugin-preview-${device.typeId}`}
+                              data-can-hear={device.canHear ? 'true' : 'false'}
+                              data-hint={t('hints.previewHear')}
+                              tabIndex={tabOf(device.typeId, COL.hear)}
+                              onClick={() => hear(device)}
+                            />
+                          </GridCell>
+                        ) : null}
+                        {/* ⛔⛔ **THE STAR** — TASK-382. A toggle, so the fleet's look:
+                            gray off, white off under the pointer, Freally green on —
+                            the kit's icon toggle, its LED pip lit while starred. */}
+                        {cols.includes(COL.star) ? (
+                          <GridCell col={COL.star} tab={tabOf(device.typeId, COL.star)}>
+                            <IconToggle
+                              glyph="useTake"
+                              size="sm"
+                              label={starLabel}
+                              testId={`browser-star-${device.typeId}`}
+                              on={starred}
+                              tabIndex={tabOf(device.typeId, COL.star)}
+                              onChange={() => void toggleStar(device.typeId)}
+                            />
+                          </GridCell>
+                        ) : null}
+                        {/* ⛔⛔ **PACK: A ONE-SHOT OF THIS INSTRUMENT INTO THE RACK** —
+                            FR-102A. ⚠ Refused on the button, with the reason on its
+                            tooltip, once the rack holds its twenty-five. */}
+                        {cols.includes(COL.pack) ? (
+                          <GridCell
+                            col={COL.pack}
+                            tab={tabOf(device.typeId, COL.pack)}
+                            disabled={packFull || packBusy}
+                            tip={tipOf(
+                              t('pack.add', { name: device.name }),
+                              true,
+                              packFull ? t('pack.full', { max: packMax }) : t('pack.rendering'),
+                            )}
+                          >
+                            <IconButton
+                              glyph="place"
+                              size="sm"
+                              label={t('pack.add', { name: device.name })}
+                              testId={`browser-pack-${device.typeId}`}
+                              disabled={packFull || packBusy}
+                              disabledReason={
+                                packFull ? t('pack.full', { max: packMax }) : t('pack.rendering')
+                              }
+                              // ⚠ Disabled, it is the cell that takes the stop.
+                              tabIndex={packFull || packBusy ? -1 : tabOf(device.typeId, COL.pack)}
+                              onClick={() => void addToPack(device.typeId)}
+                            />
+                          </GridCell>
+                        ) : null}
+                        <GridCell
+                          col={COL.add}
+                          tab={tabOf(device.typeId, COL.add)}
+                          disabled={track === null}
+                          tip={tipOf(t('plugins.add'), true, t('plugins.noTrack'))}
                         >
-                          ▶
-                        </button>
-                      ) : null}
-                      {/* ⛔⛔ **THE STAR** — TASK-382. A toggle, so the fleet's look:
-                          gray off, white off under the pointer, Freally green on. */}
-                      {factory ? (
-                        <button
-                          type="button"
-                          className="wavelyne-browser-star"
-                          data-testid={`browser-star-${device.typeId}`}
-                          aria-pressed={starred}
-                          aria-label={starLabel}
-                          title={starLabel}
-                          onClick={() => void toggleStar(device.typeId)}
-                        >
-                          <StarMark on={starred} />
-                        </button>
-                      ) : null}
-                      {/* ⛔⛔ **PACK: A ONE-SHOT OF THIS INSTRUMENT INTO THE RACK** —
-                          FR-102A. ⚠ Refused on the button, with the reason on its
-                          title, once the rack holds its twenty-five. */}
-                      {factory ? (
-                        <button
-                          type="button"
-                          className="wavelyne-browser-hear"
-                          data-testid={`browser-pack-${device.typeId}`}
-                          aria-label={t('pack.add', { name: device.name })}
-                          title={
-                            packFull
-                              ? t('pack.full', { max: packMax })
-                              : t('pack.add', { name: device.name })
-                          }
-                          disabled={packFull || packBusy}
-                          onClick={() => void addToPack(device.typeId)}
-                        >
-                          <PackMark />
-                        </button>
-                      ) : null}
-                      <HardButton
-                        data-testid={`plugin-add-${device.typeId}`}
-                        disabled={track === null}
-                        title={track === null ? t('plugins.noTrack') : t('plugins.add')}
-                        onClick={() => add(device.typeId)}
-                      >
-                        {t('plugins.add')}
-                      </HardButton>
+                          <IconButton
+                            glyph="add"
+                            size="sm"
+                            label={t('plugins.add')}
+                            testId={`plugin-add-${device.typeId}`}
+                            disabled={track === null}
+                            disabledReason={t('plugins.noTrack')}
+                            tabIndex={track === null ? -1 : tabOf(device.typeId, COL.add)}
+                            onClick={() => add(device.typeId)}
+                          />
+                        </GridCell>
+                      </span>
                     </li>
                   );
                   return gap === null ? [row] : [gap, row];
@@ -1521,95 +1655,98 @@ export function Browser() {
           )}
         </>
       ) : (
-        <ul
-          className="wavelyne-browser-list"
-          data-composite-rows
-          data-testid="browser-files"
-          // ⛔⛔ **A LISTBOX, BECAUSE TASK-091A DRIVES IT FROM THE KEYBOARD.**
-          //
-          // ▶ *"Keyboard walk with ↑/↓ and ←/→ audition"*, and the owner's
-          // bindings of 2026-08-25 said what the horizontal pair does: **↑/↓
-          // move the selection AND play it, → plays forwards, ← plays
-          // backwards.** ⚠ The device list next door has been a listbox since
-          // the roster landed; the file list was a set of plain buttons with no
-          // selection at all, so a producer could click a sample but never walk
-          // a folder of them.
-          role="listbox"
-          aria-label={t('browser.files')}
-        >
+        <>
+          {/* ⚠ Before the list, never in it: a listbox holds its options and nothing else
+              (axe aria-required-children). */}
           {listing.parent !== null ? (
-            <li>
-              <button
-                type="button"
-                className="wavelyne-browser-row"
-                data-testid="browser-up"
-                onClick={() => void go({ kind: 'folder', path: listing.parent ?? '' })}
-              >
-                <span className="wavelyne-browser-name">{t('folders.up')}</span>
-              </button>
-            </li>
+            <button
+              type="button"
+              className="wavelyne-browser-row"
+              data-testid="browser-up"
+              onClick={() => void go({ kind: 'folder', path: listing.parent ?? '' })}
+            >
+              <span className="wavelyne-browser-name">{t('folders.up')}</span>
+            </button>
           ) : null}
-          {shownFiles.map((entry) => (
-            <li key={entry.path}>
-              <button
-                type="button"
-                className="wavelyne-browser-row"
-                role="option"
-                aria-selected={selectedFile === entry.path}
-                data-selected={selectedFile === entry.path ? 'true' : undefined}
-                // ⚠ **The row says what it is**, and a `.mid` is its own kind
-                // rather than "not a folder" — see `BrowseEntry.kind`.
-                data-kind={entry.kind}
-                ref={(node) => {
-                  if (node === null) fileRows.current.delete(entry.path);
-                  else fileRows.current.set(entry.path, node);
-                }}
-                onFocus={() => {
-                  setSelectedFile(entry.path);
-                }}
-                onKeyDown={(event) => walkFiles(event, entry)}
-                data-testid={
-                  entry.kind === 'folder'
-                    ? 'browser-folder'
-                    : entry.kind === 'midi'
-                      ? 'browser-midi'
-                      : 'browser-file'
-                }
-                title={entry.path}
-                onClick={() => {
-                  // ⛔ **The KIND decides, and it came with the row.** Sniffing
-                  // the path here would be the second place that knows what a
-                  // `.mid` is, and the first one to be wrong about it.
-                  void (entry.kind === 'folder'
-                    ? go({ kind: 'folder', path: entry.path })
-                    : previewEntry(entry));
-                }}
-                // ⛔⛔ **IMPORT AS PARTS** — TASK-362: a file's own menu, by the
-                // pointer or by the menu key (which fires this too, at no
-                // pointer — so the menu opens at the row). ⚠ Always swallowed
-                // over a row, so WebView2's own menu never opens here.
-                onContextMenu={(event) => {
-                  event.preventDefault();
-                  if (entry.kind === 'folder') return;
-                  const row = event.currentTarget.getBoundingClientRect();
-                  const keyed = event.clientX === 0 && event.clientY === 0;
-                  setIntakeAt({
-                    entry,
-                    x: keyed ? row.left : event.clientX,
-                    y: keyed ? row.bottom : event.clientY,
-                  });
-                }}
-              >
-                <span className="wavelyne-browser-name">{entry.name}</span>
-                {entry.kind === 'folder' ? (
-                  <span className="wavelyne-browser-chevron" aria-hidden="true">
-                    ›
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
+          <ul
+            className="wavelyne-browser-list"
+            data-composite-rows
+            data-testid="browser-files"
+            // ⛔⛔ **A LISTBOX, BECAUSE TASK-091A DRIVES IT FROM THE KEYBOARD.**
+            //
+            // ▶ *"Keyboard walk with ↑/↓ and ←/→ audition"*, and the owner's
+            // bindings of 2026-08-25 said what the horizontal pair does: **↑/↓
+            // move the selection AND play it, → plays forwards, ← plays
+            // backwards.** ⚠ The device list next door was a listbox from the
+            // day the roster landed (a grid since TASK-437I, its rows' actions
+            // its cells); the file list was a set of plain buttons with no
+            // selection at all, so a producer could click a sample but never walk
+            // a folder of them. ⚠ It stays a listbox: its rows carry no actions.
+            role="listbox"
+            aria-label={t('browser.files')}
+          >
+            {shownFiles.map((entry) => (
+              <li key={entry.path} role="presentation">
+                <button
+                  type="button"
+                  className="wavelyne-browser-row"
+                  role="option"
+                  aria-selected={selectedFile === entry.path}
+                  data-selected={selectedFile === entry.path ? 'true' : undefined}
+                  // ⚠ **The row says what it is**, and a `.mid` is its own kind
+                  // rather than "not a folder" — see `BrowseEntry.kind`.
+                  data-kind={entry.kind}
+                  ref={(node) => {
+                    if (node === null) fileRows.current.delete(entry.path);
+                    else fileRows.current.set(entry.path, node);
+                  }}
+                  onFocus={() => {
+                    setSelectedFile(entry.path);
+                  }}
+                  onKeyDown={(event) => walkFiles(event, entry)}
+                  data-testid={
+                    entry.kind === 'folder'
+                      ? 'browser-folder'
+                      : entry.kind === 'midi'
+                        ? 'browser-midi'
+                        : 'browser-file'
+                  }
+                  data-tip={entry.path}
+                  onClick={() => {
+                    // ⛔ **The KIND decides, and it came with the row.** Sniffing
+                    // the path here would be the second place that knows what a
+                    // `.mid` is, and the first one to be wrong about it.
+                    void (entry.kind === 'folder'
+                      ? go({ kind: 'folder', path: entry.path })
+                      : previewEntry(entry));
+                  }}
+                  // ⛔⛔ **IMPORT AS PARTS** — TASK-362: a file's own menu, by the
+                  // pointer or by the menu key (which fires this too, at no
+                  // pointer — so the menu opens at the row). ⚠ Always swallowed
+                  // over a row, so WebView2's own menu never opens here.
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    if (entry.kind === 'folder') return;
+                    const row = event.currentTarget.getBoundingClientRect();
+                    const keyed = event.clientX === 0 && event.clientY === 0;
+                    setIntakeAt({
+                      entry,
+                      x: keyed ? row.left : event.clientX,
+                      y: keyed ? row.bottom : event.clientY,
+                    });
+                  }}
+                >
+                  <span className="wavelyne-browser-name">{entry.name}</span>
+                  {entry.kind === 'folder' ? (
+                    <span className="wavelyne-browser-chevron" aria-hidden="true">
+                      ›
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       <IntakeMenu target={intakeAt} onClose={closeIntake} />
     </section>

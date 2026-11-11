@@ -76,6 +76,8 @@ fn note(at: u64, length: u64, pitch: u8) -> Note {
         pan: 0,
         fine: 0,
         channel: 0,
+        expression: Default::default(),
+        group: 0,
         author: AuthorId::nil(),
     }
 }

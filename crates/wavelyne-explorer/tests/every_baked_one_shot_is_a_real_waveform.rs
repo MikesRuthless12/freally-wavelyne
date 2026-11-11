@@ -42,6 +42,7 @@ use std::path::{Path, PathBuf};
 use wavelyne_explorer::peaks::{decode_peak, scan};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use blake3 as _;
 use serde as _;
 use sha2 as _;
 use ts_rs as _;

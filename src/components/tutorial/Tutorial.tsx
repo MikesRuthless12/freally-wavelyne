@@ -37,6 +37,8 @@ import { useTranslation } from 'react-i18next';
 import { listOf } from '../../i18n/list';
 import { useReducedMotion } from '../../state/motion';
 import { useLayerEscape } from '../motion/useLayerEscape';
+import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 import {
   TUTORIAL_PLUGINS,
   TUTORIAL_STEPS,
@@ -201,20 +203,32 @@ function TutorialLayer() {
           event.stopPropagation();
         }}
       >
+        {/* ⛔⛔ **THE LAYOUT PASS** — TASK-437I (the owner's pick, direction C):
+            the bar holds the count and two small icons — Back and ✕ — and the
+            card's ONE rendered key is Next, at its foot. */}
         <div className="wavelyne-float-bar">
           <span className="wavelyne-tutorial-count" data-testid="tutorial-count">
             {t('tutorial.step', { step: at + 1, steps: TUTORIAL_STEPS.length })}
           </span>
-          <button
-            type="button"
-            className="wavelyne-strip-button"
-            aria-label={t('tutorial.close')}
-            title={t('tutorial.close')}
-            data-testid="tutorial-close"
-            onClick={closeTutorial}
-          >
-            ✕
-          </button>
+          <span className="wavelyne-tutorial-icons">
+            {/* ⚠ Back points the way the page reads: mirrored right to left. */}
+            <IconButton
+              glyph="stepLess"
+              size="sm"
+              label={t('tutorial.back')}
+              data-mirror="rtl"
+              testId="tutorial-back"
+              disabled={at === 0}
+              onClick={previousStep}
+            />
+            <IconButton
+              glyph="cancel"
+              size="sm"
+              label={t('tutorial.close')}
+              testId="tutorial-close"
+              onClick={closeTutorial}
+            />
+          </span>
         </div>
         <h3 id={titleId} className="wavelyne-float-title" data-testid="tutorial-title">
           {t(step.title)}
@@ -228,24 +242,9 @@ function TutorialLayer() {
           {shown.say === null ? '' : t(shown.say, { name })}
         </p>
         <div className="wavelyne-tutorial-actions">
-          <button
-            type="button"
-            className="wavelyne-strip-button"
-            data-testid="tutorial-back"
-            disabled={at === 0}
-            onClick={previousStep}
-          >
-            {t('tutorial.back')}
-          </button>
-          <button
-            ref={next}
-            type="button"
-            className="wavelyne-strip-button"
-            data-testid="tutorial-next"
-            onClick={nextStep}
-          >
+          <HardButton ref={next} primary data-testid="tutorial-next" onClick={nextStep}>
             {last ? t('tutorial.finish') : t('tutorial.next')}
-          </button>
+          </HardButton>
         </div>
       </div>
     </>

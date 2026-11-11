@@ -23,10 +23,13 @@ import { totalHeight, type Row } from './layout';
  * a `deltaY` of `3` means three lines and not three pixels. Treating that as
  * pixels makes the whole surface scroll by almost nothing.
  */
-const PIXELS_PER_LINE = 16;
+export const PIXELS_PER_LINE = 16;
 
-/** How much one zoom notch multiplies by. ⚠ Proportional, so it is logarithmic. */
-const ZOOM_STEP = 1.18;
+/**
+ * How much one zoom notch multiplies by. ⚠ Proportional, so it is logarithmic.
+ * ⛔ One step for the canvas's Ctrl+wheel and the zoom bar's wheel (488.6).
+ */
+export const ZOOM_STEP = 1.18;
 
 /** Where a wheel landed, in the terms the arithmetic needs. */
 export interface WheelPlace {

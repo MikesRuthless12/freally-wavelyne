@@ -623,6 +623,7 @@
     "clock": {
       "day": "このレッスン",
       "days": "練習した日数",
+      "label": "練習時間",
       "time": "{{d}}日 {{h}}時間 {{m}}分 {{s}}秒",
       "total": "すべてのレッスン"
     },
@@ -868,6 +869,15 @@
       "verse-chorus": "Aメロ–サビ",
       "verse-chorus-bridge": "Aメロ–サビ–ブリッジ",
       "wide": "左右の端寄り"
+    },
+    "dayLabel": "{{n}}日目",
+    "legend": "各日の印の意味",
+    "legendKind": {
+      "passed": "合格",
+      "today": "現在地",
+      "review": "復習",
+      "checkpoint": "チェックポイント",
+      "ahead": "まだ到達していない"
     }
   },
   "listen": {
@@ -1100,7 +1110,6 @@
     "samples": "サンプル",
     "save": "PDFを保存",
     "scheme": "押韻パターン",
-    "short": "PDF",
     "song": "曲",
     "suggest": {
       "bass": "ベースギター、ウッドベース、シンセベース、808",

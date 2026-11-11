@@ -143,8 +143,9 @@ describe('§ 3 — folders are listed by name, with the path only as a title', (
     const names = roots.map((r) => r.querySelector('.wavelyne-browser-name')?.textContent);
     expect(names).toEqual(['Orchid', 'Splice']);
     // ⛔ The path is a string that pushes every row off a 280px rail. It rides
-    // on the title, for the case where two folders share a name.
-    expect(roots[0]).toHaveAttribute('title', 'D:\\Packs\\Soundlab — Orchid');
+    // on the tooltip — the kit's, TASK-437I — for two folders that share a name.
+    expect(roots[0]).toHaveAttribute('data-tip', 'D:\\Packs\\Soundlab — Orchid');
+    expect(roots[0]).not.toHaveAttribute('title');
     expect(roots[0]?.textContent).not.toContain('Soundlab');
   });
 });

@@ -24,7 +24,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 
 export interface ChainPresetMenuProps {
   /** ⚠ Whether there is anything to save. A rack with no devices has nothing. */
@@ -60,17 +60,24 @@ export function ChainPresetMenu({ hasDevices, onSave, onRecall }: ChainPresetMen
   }
 
   return (
-    <div className="wavelyne-chain-preset">
-      <HardButton
+    // ⛔⛔ THE LAYOUT PASS (TASK-437I): the rack header's chain group — Save
+    // (it opens the name field) and Recall as small named icons, the name
+    // field's Save a tick. ⚠ A group named *Chain*, so the two read as one.
+    <div className="wavelyne-chain-preset" role="group" aria-label={t('devices.layout.chain')}>
+      <IconButton
+        glyph="savePreset"
+        label={t('devices.chainSave')}
         disabled={!hasDevices}
+        aria-expanded={naming}
         onClick={() => setNaming(!naming)}
-        data-testid="chain-preset-save-open"
-      >
-        {t('devices.chainSave')}
-      </HardButton>
-      <HardButton onClick={() => void recall()} data-testid="chain-preset-recall">
-        {t('devices.chainRecall')}
-      </HardButton>
+        testId="chain-preset-save-open"
+      />
+      <IconButton
+        glyph="folder"
+        label={t('devices.chainRecall')}
+        onClick={() => void recall()}
+        testId="chain-preset-recall"
+      />
 
       {naming && (
         <span className="wavelyne-chain-preset-name">
@@ -80,15 +87,20 @@ export function ChainPresetMenu({ hasDevices, onSave, onRecall }: ChainPresetMen
             aria-label={t('devices.chainName')}
             placeholder={t('devices.chainName')}
             onChange={(event) => setName(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              // ⚠ Enter does what the tick beside it does, now the key is small.
+              if (event.key === 'Enter' && name.trim() !== '') void save();
+            }}
             data-testid="chain-preset-name"
           />
-          <HardButton
+          <IconButton
+            glyph="confirm"
+            size="sm"
+            label={t('devices.chainSaveConfirm')}
             disabled={name.trim() === ''}
             onClick={() => void save()}
-            data-testid="chain-preset-save"
-          >
-            {t('devices.chainSaveConfirm')}
-          </HardButton>
+            testId="chain-preset-save"
+          />
         </span>
       )}
 

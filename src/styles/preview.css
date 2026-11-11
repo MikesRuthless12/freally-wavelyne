@@ -117,7 +117,7 @@
   width: 100%;
 }
 
-.wavelyne-browser-row:hover {
+.wavelyne-browser-row:hover:not(:disabled) {
   background: var(--color-surface-2);
 }
 
@@ -148,22 +148,26 @@
   color: var(--color-text-2);
 }
 
-/* ⚠ The audition ▶ only: *Add* is the rendered command key now (owner,
- * 2026-10-06), drawn by `HardButton` and styled by nothing here. */
-.wavelyne-browser-hear {
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: 2px;
-  color: var(--color-text-2);
-  cursor: default;
+/* ⛔ **A row's actions** — THE LAYOUT PASS (TASK-437I): the audition, the star,
+ * PACK, *Add*, *Load*, *Swap* and *Remove* are the kit's small caps
+ * (`kit.css`), side by side at the row's end, 4 px apart (MASTER § 2), never
+ * squeezed. */
+.wavelyne-browser-actions {
+  display: inline-flex;
   flex: 0 0 auto;
-  font-size: var(--text-micro, 0.75rem);
-  padding: 0.1rem 0.3rem;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
 }
 
-.wavelyne-browser-hear:hover {
-  border-color: var(--color-primary-ink);
-  color: var(--color-text);
+/* ⛔ **An action's cell** in the instrument list's and My Sounds' grids (TASK-437I's axe pass):
+ * exactly its cap's box — a flex box, so the cap is a flex item and no line box adds a
+ * descender's gap under it — the 4 px between caps still the holder's. ⚠ Where its cap is
+ * disabled the cell takes focus in its place, and wears the app's focus ring. */
+.wavelyne-browser-cell {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
 }
 
 .wavelyne-browser-note {
@@ -240,9 +244,14 @@
 .wavelyne-preview-wave {
   position: relative;
   height: 56px;
-  border: 1px solid var(--color-border);
-  border-radius: 2px;
-  background: var(--color-surface-2);
+  /* ⛔ THE LAYOUT PASS (TASK-437I): a recessed well — its floor, the control
+     line, the well's inner shadow and the lit edge under it. */
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: var(--color-well);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
   overflow: hidden;
   /* ⚠ The crosshair is the only thing that says "click anywhere to play from
    * there" before a producer tries it. */
@@ -333,47 +342,27 @@
   gap: var(--space-1, 0.25rem);
 }
 
-.wavelyne-preview-button {
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: 2px;
-  /* ⛔ Gray at rest (owner, 2026-10-23; TASK-340): three of this row are
-   * toggles, and an off toggle is gray. It was the full text colour — white —
-   * so Loop off looked like Loop under the pointer. Play and Stop take the same
-   * gray, so the row answers the pointer as one. */
-  color: var(--color-text-2);
-  cursor: pointer;
-  font-size: var(--text-small, 0.8125rem);
-  /* ⚠ A square that is at least the pointer target the shell uses everywhere
-   * else. Four of these sit in a row in a narrow panel. */
-  min-height: 1.75rem;
-  min-width: 1.75rem;
+/* ⛔ THE LAYOUT PASS (TASK-437I): the transport is the kit's — Play/Pause and
+ * Stop its caps, the direction its segmented switch, Loop its icon toggle (the
+ * fleet's four looks, `kit.css`) — and the time sits in a recessed display
+ * window: the display's floor and ink, its glow in the dark theme only. */
+.wavelyne-preview-display {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-block-size: 28px;
+  padding-inline: 10px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 55%),
+    0 1px 0 var(--kit-lit-edge);
 }
 
-/* ⛔ White under the pointer, and never green: a green edge on an off toggle
- * under the pointer read as on, which is the one thing it is not. */
-.wavelyne-preview-button:hover:not(:disabled) {
-  border-color: var(--color-text-2);
-  color: var(--color-text);
-}
-
-/* ⛔ **A pressed toggle has to look pressed.** The loop button and the two
- * direction buttons all report state through `aria-pressed`, and a sighted
- * producer needs the same information the screen reader gets. ⚠ The face is the
- * lime, its edge the green ink, and the glyph on it the kit's ink on green.
- * ⛔ The `:hover` selector is the on rule's own, so it outranks the white one
- * above: pressed under the pointer stays green (TASK-340). */
-.wavelyne-preview-button[aria-pressed='true'],
-.wavelyne-preview-button[aria-pressed='true']:hover:not(:disabled) {
-  background: var(--color-primary);
-  border-color: var(--color-primary-ink);
-  color: var(--color-on-primary);
-}
-
-.wavelyne-preview-button:disabled {
-  color: var(--color-text-2);
-  cursor: default;
-  opacity: 0.6;
+.wavelyne-preview-display > .wavelyne-preview-time {
+  color: var(--color-display-ink);
+  text-shadow: var(--kit-display-glow);
 }
 
 /*
@@ -451,54 +440,14 @@
  * `tokens.css`, so the pill and the mark follow the three-state theme without a
  * second definition per theme — which is how a one-sided edit ships a control
  * that is invisible in light mode. */
+/* ⛔ THE LAYOUT PASS (TASK-437I): the three pills are the kit's segmented
+ * switch now (Any · Pitch mod · No pitch mod, `kit.css`); this holds its place. */
 .wavelyne-browser-pills {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1, 0.25rem);
   margin-bottom: var(--space-1, 0.25rem);
   min-width: 0;
-}
-
-.wavelyne-browser-pill {
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  /* ⚠ Fully round, which is what makes it read as a *pill* rather than as
-     another of the square buttons in this rail. */
-  border-radius: 999px;
-  color: var(--color-text-2);
-  cursor: default;
-  font: inherit;
-  font-size: var(--text-micro, 0.75rem);
-  padding: 0.1rem 0.5rem;
-  white-space: nowrap;
-}
-
-/* ⛔ A chip is a toggle: white under the pointer, and never green there (owner,
- * 2026-10-23; TASK-340). Its edge was the green ink, so an off chip under the
- * pointer read as a chip switched on. */
-.wavelyne-browser-pill:hover {
-  border-color: var(--color-text-2);
-  color: var(--color-text);
-}
-
-/* ⛔ **Pressed is a state, not a hover.** `aria-pressed` is the source of truth
- * for both the screen reader and the paint, so the two cannot disagree — a
- * `data-active` beside it would be a second answer to the same question.
- * ⛔ And it stays green under the pointer: the `:hover` selector is the on
- * rule's own, so it outranks the white one above (TASK-340). */
-.wavelyne-browser-pill[aria-pressed='true'],
-.wavelyne-browser-pill[aria-pressed='true']:hover {
-  background: var(--color-primary);
-  /* ⚠ The edge is a line, so the green ink: it is what gives a lime pill an
-     outline on the light ground at all. */
-  border-color: var(--color-primary-ink);
-  /* ⛔ **`--color-on-primary`, the Freally UI kit's ink on a green fill.** This
-     was `--color-bg`, which answered the question while Wavelyne's light
-     primary was a dark green; the kit's lime is the same in both themes, so
-     the light ground on it would be 1.6:1. The preview player's pressed
-     buttons and the number on a curve band's lime handle (`devices.css`) take
-     the same token. */
-  color: var(--color-on-primary);
 }
 
 /* ⛔ **The mark is inline SVG and takes the row's colour** — `∿` (U+223F) is
@@ -512,7 +461,7 @@
 }
 
 /* ⚠ The mark is a glyph drawn in `currentColor`, so the green ink. */
-.wavelyne-browser-row:hover .wavelyne-browser-pitchmod,
+.wavelyne-browser-row:hover:not(:disabled) .wavelyne-browser-pitchmod,
 .wavelyne-browser-row[data-selected='true'] .wavelyne-browser-pitchmod {
   color: var(--color-primary-ink);
 }
@@ -533,10 +482,11 @@
  * thing a producer does here is *scan a list*. Card, not tile. */
 /* ⚠ The panel's own face (`--chassis-flat`), grain and all: a card in a list is
    the panel's material with an edge round it, never a flat patch on the grain.
-   ⛔ *Add* is the rendered command key (owner, 2026-10-06), one width for every
-   key and wider than the rail leaves beside a name — so the card WRAPS: the name
-   on its own line, the ▶ and the key under it. A key is never shrunk to fit. */
-.wavelyne-browser-list li:has(> .wavelyne-hard-button) {
+   ⛔ THE LAYOUT PASS (TASK-437I): its actions are small caps now, not the
+   rendered key, and sit beside the name; where the rail is too narrow for both
+   the card still WRAPS — the name on its own line, the caps under it. A cap is
+   never shrunk to fit. */
+.wavelyne-browser-list li:has(> .wavelyne-browser-actions) {
   flex-wrap: wrap;
   background: var(--chassis-flat);
   border: 1px solid var(--color-border);
@@ -545,25 +495,27 @@
   padding: 0.15rem 0.25rem;
 }
 
-.wavelyne-browser-list li:has(> .wavelyne-hard-button):hover {
+.wavelyne-browser-list li:has(> .wavelyne-browser-actions):hover:not(:disabled) {
   border-color: var(--color-primary-ink);
 }
 
-/* the name takes what the line has left, so the ▶ stays beside it and only the
-   key moves down.
+/* the name takes what the line has left, so the caps stay beside it and only
+   move down when they must.
    ⛔ And never less than room for a name (the M2 probe's screenshots,
    2026-10-30): with `min-width: 0` the row could always shrink to nothing, so
    the line never wrapped and the Plugins place showed a badge and an ADD per
    row, the three bundled plugins indistinguishable. A floor in characters,
    held to the card's own width (§ F-35: no fixed pixels). */
-.wavelyne-browser-list li:has(> .wavelyne-hard-button) > .wavelyne-browser-row {
+.wavelyne-browser-list li:has(> .wavelyne-browser-actions) > .wavelyne-browser-row {
   flex: 1 1 0;
   min-width: min(100%, 14ch);
 }
 
 /* ⚠ The row inside a card must not repeat the card's own hover fill — two
    surfaces reacting to one pointer reads as a rendering fault. */
-.wavelyne-browser-list li:has(> .wavelyne-hard-button) .wavelyne-browser-row:hover {
+.wavelyne-browser-list
+  li:has(> .wavelyne-browser-actions)
+  .wavelyne-browser-row:hover:not(:disabled) {
   background: none;
 }
 
@@ -594,15 +546,25 @@
 .wavelyne-browser-heading {
   background: var(--chassis-flat);
   color: var(--color-text-2);
-  font-size: var(--text-micro, 0.6875rem);
+  /* ⛔ THE LAYOUT PASS (TASK-437I): an engraved label (MASTER § 1, Type) — 12 px,
+     600, wide caps, the lit edge under the letters. */
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   margin: 0;
   padding: 0.35rem 0.3rem 0.2rem;
   position: sticky;
+  text-shadow: 0 1px 0 var(--kit-lit-edge);
   text-transform: uppercase;
   top: 0;
   z-index: 1;
+}
+
+/* ⚠ *Import as parts…*, the home screen's text button (TASK-437I): its own
+   width at the list's foot, never stretched across the rail. */
+.wavelyne-browser-intake {
+  align-self: flex-start;
+  margin-block-start: var(--space-2, 0.5rem);
 }
 
 /*
@@ -667,50 +629,17 @@
  * ▶ *"Brass, Woodwind, etc., to filter them all, but I also need stuff like
  * 'Melody', 'Chords', etc. to filter them further."*
  *
- * ⚠ **Two rows, and the gap between them is the feature.** Eleven family pills
- * and five role pills flowing into one wrapped block would read as sixteen of
- * the same thing — and the whole point is that pressing one from each row means
- * something different from pressing two from either. */
+ * ⚠ **Two fields, each named by its engraved label, and the boundary between
+ * them is the feature.** THE LAYOUT PASS (TASK-437I) made each axis the kit's
+ * multi-select dropdown, where it was a row of pills; *Clear filters* is a small
+ * cap beside them, drawn only while there is something to clear. They wrap in a
+ * narrow rail rather than squeeze. */
 .wavelyne-tagfilter {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1, 0.25rem);
-  padding-block: var(--space-1, 0.25rem);
-}
-
-.wavelyne-tagfilter-axis {
-  align-items: center;
+  align-items: flex-end;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1, 0.25rem);
-}
-
-/* ⚠ The axis name sits with its pills rather than above them, so a narrow
- * panel wraps the pills under their own label instead of under the other
- * axis's. */
-.wavelyne-tagfilter-label {
-  color: var(--color-text-2);
-  font-size: var(--text-small, 0.8125rem);
-  /* ⚠ Logical, so it is the leading edge in RTL too. */
-  margin-inline-end: var(--space-1, 0.25rem);
-}
-
-/* ⚠ **Only drawn while there is something to clear** — see `TagFilter`. It is
- * a link rather than a fifth pill, because it is not a filter and must not
- * read as one. */
-.wavelyne-tagfilter-clear {
-  align-self: flex-start;
-  background: none;
-  border: none;
-  color: var(--color-text-2);
-  cursor: pointer;
-  font-size: var(--text-small, 0.8125rem);
-  padding: 0;
-  text-decoration: underline;
-}
-
-.wavelyne-tagfilter-clear:hover {
-  color: var(--color-text);
+  gap: var(--space-2, 0.5rem);
+  padding-block: var(--space-1, 0.25rem);
 }
 
 /* ⛔ **The indexing bar — TASK-092, and it is DETERMINATE.**
@@ -744,46 +673,12 @@
  * virtualised rows, with search and stars"*, *save a sound*, and PACK. Every
  * colour through the kit's tokens, so both themes are one rule. */
 
-/* ⛔ **The small marks** — inline SVG in `currentColor` (see `marks.tsx`), one
- * size, never squeezing a name. */
-.wavelyne-browser-mark {
-  display: block;
-  flex: 0 0 auto;
-  height: 0.75rem;
-  width: 0.75rem;
-}
-
 /* ⛔⛔ **THE STAR IS A TOGGLE, SO IT LOOKS LIKE EVERY TOGGLE** (owner,
  * 2026-10-23, TASK-340): gray off, white off under the pointer, Freally green
- * on — with the pointer over it or not. ⚠ The on rule has its own `:hover`
- * selector, so it outranks the white one and a star switched on under the
- * pointer turns green there and then. */
-.wavelyne-browser-star {
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  color: var(--color-text-2);
-  cursor: default;
-  flex: 0 0 auto;
-  padding: 0.1rem 0.2rem;
-}
-
-.wavelyne-browser-star:hover {
-  color: var(--color-text);
-}
-
-.wavelyne-browser-star[aria-pressed='true'],
-.wavelyne-browser-star[aria-pressed='true']:hover:not(:disabled) {
-  color: var(--color-primary-ink);
-}
-
-/* ⚠ A PACK key the full rack refuses says so by its title; it greys like any
- * disabled control rather than vanishing, so the row does not reflow. */
-.wavelyne-browser-hear:disabled {
-  border-color: var(--color-border);
-  color: var(--color-text-2);
-  opacity: 0.45;
-}
+ * on. ⚠ THE LAYOUT PASS (TASK-437I): it is the kit's icon toggle now (the
+ * family's star, its LED pip lit while starred), so its four looks are the
+ * kit's own (`kit.css`, held by `toggles.test.ts`). A PACK cap the full rack
+ * refuses greys as every disabled cap does, and says why on its tooltip. */
 
 /* ⛔ **A virtual list's spacer** — the height of the rows it stands for, and
  * nothing a pointer or a reader can meet. */
@@ -807,6 +702,15 @@
 .wavelyne-sounds-save input {
   flex: 1 1 8rem;
   min-width: 0;
+}
+
+/* ⚠ PACK's count beside its title (TASK-437I): tabular figures, never squeezed. */
+.wavelyne-pack-count {
+  color: var(--color-text-2);
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ⛔ **PACK** — a section of the panel between the browser and the player,

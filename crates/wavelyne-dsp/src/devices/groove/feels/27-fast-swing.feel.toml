@@ -1,0 +1,30 @@
+format_version = 1
+
+[meta]
+id = "fast-swing"
+name = "Fast Swing"
+genre = ["jazz"]
+reference_bpm = 200
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "A fast swing flattened toward straight, the kick feathered almost out of hearing."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.6
+
+[lane.kick]
+offset_ms = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+vel_ratio = [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4]
+
+[lane.ride]
+offset_ms = [0, 0, 24, 0, 0, 0, 24, 0, 0, 0, 24, 0, 0, 0, 24, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

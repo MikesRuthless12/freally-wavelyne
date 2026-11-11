@@ -658,6 +658,25 @@ impl Span {
         }
     }
 
+    /// ⛔ **Where a subtick falls, past this block if it is** — TASK-446, a note read ahead
+    /// for a device that holds it until it is due. ⚠ Clamped only below: the block's own notes
+    /// land where [`Self::frame_of`] puts them, and one past the end keeps its distance.
+    fn frame_past(self, at_subtick: u64) -> u32 {
+        if self.width <= 0.0 || self.length <= 0.0 {
+            return 0;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let into = at_subtick.saturating_sub(self.from) as f64;
+        let frame = (into / self.width * self.length).max(0.0);
+        if frame < self.length {
+            return self.frame_of(at_subtick);
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        {
+            frame.min(f64::from(u32::MAX)) as u32
+        }
+    }
+
     /// ⛔ **Where a frame falls on the timeline**, as a subtick. The inverse.
     fn subtick_of(self, frame: u32) -> u64 {
         if self.length <= 0.0 {
@@ -687,6 +706,18 @@ fn velocity_of(wire: u8) -> f32 {
     f32::from(wire) / 127.0
 }
 
+/// ⛔ **A release velocity as the devices take it** — TASK-437T, the last hop. ⚠ MIDI's 0 is
+/// nobody saying (most keyboards sense no release, and the arrangement sends a note left at 64
+/// as 0 — `wavelyne_app::playback::released`), so it is the devices' one neutral,
+/// [`wavelyne_dsp::device::NoteMessage::DEFAULT_RELEASE`]; 64 lands on the same number.
+fn release_of(wire: u8) -> f32 {
+    if wire == 0 {
+        wavelyne_dsp::device::NoteMessage::DEFAULT_RELEASE
+    } else {
+        velocity_of(wire.min(127))
+    }
+}
+
 /// ⛔ **A MIDI message as a device hears it**, or `None` for one no device can
 /// act on — the one conversion both the arrangement's notes and the ones played
 /// by hand go through.
@@ -700,12 +731,16 @@ fn velocity_of(wire: u8) -> f32 {
 /// [`wavelyne_dsp::device::NoteMessage::Channel`] now — see
 /// [`wavelyne_dsp::device::Expression`] for why channel-wide rather than per
 /// note. ⚠ The sustain pedal's lift is
-/// [`wavelyne_dsp::device::NoteMessage::ChangePedal`], and every other
-/// controller is still DROPPED rather than mapped onto something.
+/// [`wavelyne_dsp::device::NoteMessage::ChangePedal`]; CC 11 and CC 74 pass as
+/// [`wavelyne_dsp::device::Expression::Controller`] (TASK-468, Wavelyne Storm's rain and
+/// wind); and every other controller is still DROPPED rather than mapped onto something.
 ///
 /// ⛔ **A note-on keeps its own pan and fine pitch** — TASK-398C, the Pattern
 /// Rack's graph: percent and cents here, `Place` on the device's side
 /// (`Place::from_note`, the one conversion).
+///
+/// ⛔ **A note-off keeps its release velocity, and a note its own timbre and pressure** —
+/// TASK-437T: see [`release_of`], and the arms below.
 fn note_message(message: crate::midi::Message) -> Option<wavelyne_dsp::device::NoteMessage> {
     match message {
         crate::midi::Message::NoteOn {
@@ -719,8 +754,24 @@ fn note_message(message: crate::midi::Message) -> Option<wavelyne_dsp::device::N
             pan,
             fine,
         )),
-        crate::midi::Message::NoteOff { note, .. } => {
-            Some(wavelyne_dsp::device::NoteMessage::Off { note })
+        // ⛔ TASK-437T: let go as fast as it says — see `release_of`.
+        crate::midi::Message::NoteOff { note, velocity } => Some(
+            wavelyne_dsp::device::NoteMessage::off_with(note, release_of(velocity)),
+        ),
+        // ⛔⛔ TASK-437T: **a note's own timbre and pressure** — the roll's Mod X and Mod Y, which
+        // the scheduler sends this way only to an instrument that takes them per note
+        // (`wavelyne_dsp::registry::note_axes`), just after the note's strike.
+        crate::midi::Message::NoteTimbre { note, value } => {
+            Some(wavelyne_dsp::device::NoteMessage::Timbre {
+                note,
+                amount: velocity_of(value.min(127)),
+            })
+        }
+        crate::midi::Message::NotePressure { note, value } => {
+            Some(wavelyne_dsp::device::NoteMessage::Pressure {
+                note,
+                amount: velocity_of(value.min(127)),
+            })
         }
         crate::midi::Message::AllNotesOff => Some(wavelyne_dsp::device::NoteMessage::AllOff),
         // ⛔ **The sustain pedal lifted is a pedal change** — the one
@@ -758,6 +809,15 @@ fn note_message(message: crate::midi::Message) -> Option<wavelyne_dsp::device::N
                 },
             ))
         }
+        // ⛔ TASK-468: **the expression pedal (CC 11) and the brightness controller (CC 74)** —
+        // Wavelyne Storm's rain and wind — as MIDI's own seven bits. ⚠ An instrument that does
+        // not read them hears nothing; a hosted plugin hears the controllers they are.
+        crate::midi::Message::Control {
+            controller: controller @ (11 | 74),
+            value,
+        } => Some(wavelyne_dsp::device::NoteMessage::Channel(
+            wavelyne_dsp::device::Expression::Controller { controller, value },
+        )),
         crate::midi::Message::Control { .. } => None,
     }
 }
@@ -768,6 +828,42 @@ fn wire_velocity(unit: f32) -> u8 {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     {
         (unit * 127.0).clamp(0.0, 127.0) as u8
+    }
+}
+
+/// ⛔ **A note the armed track heard, as its take keeps it** — `None` for anything that is not a
+/// note (`NoteCapture::push` would refuse it, and a refusal counted as a drop would report a
+/// loss that never happened).
+fn captured_message(message: wavelyne_dsp::device::NoteMessage) -> Option<crate::midi::Message> {
+    match message {
+        // ⚠ Back to 0–127, which is what a clip stores — see `wire_velocity`. A take records a
+        // key as it was played: centred and in tune.
+        wavelyne_dsp::device::NoteMessage::On { note, velocity, .. } => {
+            Some(crate::midi::Message::note_on(note, wire_velocity(velocity)))
+        }
+        // ⛔ R6-7 (488.2): let go as it was heard — see `wire_release`. It wrote 0, so a take's
+        // release lane read 0 and a release a routed part gave was lost.
+        wavelyne_dsp::device::NoteMessage::Off { note, velocity } => {
+            Some(crate::midi::Message::NoteOff {
+                note,
+                velocity: wire_release(velocity),
+            })
+        }
+        _ => None,
+    }
+}
+
+/// ⛔ **A release velocity as a clip keeps it** — R6-7 (488.2), [`release_of`]'s inverse: the
+/// release nobody gave as MIDI's 64 (what a drawn note holds, and what the door reads as the
+/// one neutral), anything else its nearest seven bits — ⚠ never 0, which the door reads as
+/// nobody saying.
+fn wire_release(unit: f32) -> u8 {
+    if !unit.is_finite() || unit == wavelyne_dsp::device::NoteMessage::DEFAULT_RELEASE {
+        return 64;
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    {
+        (unit.clamp(0.0, 1.0) * 127.0).round().max(1.0) as u8
     }
 }
 
@@ -4304,6 +4400,16 @@ impl<'a> Stage<'a> {
                 // see below — so the drain is bounded to what is left.
                 let lead = usize::from(self.moment.stop_notes);
                 let mut taken = 0;
+                // ⛔⛔ **HOW FAR AHEAD THE CHAIN'S FIRST DEVICE WANTS THE CLIPS** — TASK-446,
+                // Wavelyne Groove moving a clip's note early with no latency. ⚠ Zero for
+                // every other chain, which drains exactly as it always did.
+                let read_ahead = if note_chain.1 > 0 {
+                    self.note_chain
+                        .get(note_chain.0 as usize)
+                        .map_or(0, |&first| self.rack.reads_ahead(first as usize))
+                } else {
+                    0
+                };
                 if self.moment.rolling {
                     if let Some(bank) = self.banks.notes.as_deref() {
                         if let Some(ring) = bank.ring(slot as usize) {
@@ -4322,8 +4428,15 @@ impl<'a> Stage<'a> {
                             // thread may never do.
                             // ⛔ CRPA4: a span that wraps a loop stops just
                             // short of the loop's end — see `span_wraps`.
+                            // ⛔ TASK-446: and on past it by the read-ahead — never across a
+                            // wrap, whose next pass is not this one's (`drain_lap` keeps the
+                            // laps apart).
                             let until = if self.moment.span_wraps {
                                 self.moment.span_to.saturating_sub(1)
+                            } else if read_ahead > 0 {
+                                self.moment
+                                    .span_to
+                                    .saturating_add(span.subticks_in(read_ahead))
                             } else {
                                 self.moment.span_to
                             };
@@ -4396,10 +4509,13 @@ impl<'a> Stage<'a> {
                     let Some(message) = note_message(event.message) else {
                         continue;
                     };
-                    self.kit.timed[merged] = wavelyne_dsp::device::TimedNote {
-                        frame: span.frame_of(event.at_subtick),
-                        message,
+                    // ⚠ A note read ahead keeps its own frame, past the block (TASK-446).
+                    let frame = if read_ahead > 0 {
+                        span.frame_past(event.at_subtick)
+                    } else {
+                        span.frame_of(event.at_subtick)
                     };
+                    self.kit.timed[merged] = wavelyne_dsp::device::TimedNote { frame, message };
                     merged += 1;
                 }
 
@@ -4510,23 +4626,9 @@ impl<'a> Stage<'a> {
                         // arriving, they are already in the arrangement.
                         for index in from_input..merged {
                             let note = self.kit.timed[index];
-                            let message = match note.message {
-                                // ⚠ Back to 0–127, which is what a clip stores
-                                // — see `wire_velocity`. A take records a key
-                                // as it was played: centred and in tune.
-                                wavelyne_dsp::device::NoteMessage::On {
-                                    note, velocity, ..
-                                } => crate::midi::Message::note_on(note, wire_velocity(velocity)),
-                                wavelyne_dsp::device::NoteMessage::Off { note } => {
-                                    crate::midi::Message::NoteOff { note, velocity: 0 }
-                                }
-                                // ⚠ Everything else is not a note and
-                                // `NoteCapture::push` would refuse it
-                                // anyway. Skipped here so the refusal is
-                                // not counted as a DROP, which would make
-                                // the take report a loss that never
-                                // happened.
-                                _ => continue,
+                            // ⚠ See `captured_message`: anything not a note is skipped.
+                            let Some(message) = captured_message(note.message) else {
+                                continue;
                             };
                             // ⛔⛔ TASK-361: **a routed note is put back on
                             // the block it was MADE for.** A hosted plugin
@@ -4595,8 +4697,13 @@ impl<'a> Stage<'a> {
                         // inside it and drops the rest. ⚠ The take has
                         // already read its copy, so a routed note keeps
                         // the frame it was made at there.
-                        for note in &mut carried[..note_count] {
-                            *note = crate::rack::inside(*note, frames);
+                        // ⛔ TASK-446: but not the first, when it read ahead: its clip
+                        // notes keep their frames past the block, and it holds them.
+                        let ahead = step == 0 && read_ahead > 0;
+                        if !ahead {
+                            for note in &mut carried[..note_count] {
+                                *note = crate::rack::inside(*note, frames);
+                            }
                         }
                         let mut stream = wavelyne_dsp::device::NoteStream::new(
                             &carried[..note_count],
@@ -4604,6 +4711,12 @@ impl<'a> Stage<'a> {
                             frames,
                             context,
                         );
+                        if ahead {
+                            stream.ahead = wavelyne_dsp::device::ReadAhead {
+                                scheduled: from_input.min(note_count),
+                                frames: read_ahead,
+                            };
+                        }
                         // ⚠ `device_scratch` is free until the instrument
                         // below runs — the silence a hosted note device is
                         // run on, for the block's own length.
@@ -5085,7 +5198,8 @@ mod tests {
     /// modulation, and nothing else a controller says reaches a device.** A
     /// piano that rings a released note out is damped by the lift
     /// (`NoteMessage::ChangePedal`); the pedal going down is held at the door
-    /// (`midiin`), and every other controller is still dropped.
+    /// (`midiin`), and every other controller is still dropped (CC 11 and CC 74 are
+    /// Wavelyne Storm's, TASK-468: the test below).
     #[test]
     fn the_pedal_lifted_is_a_pedal_change_and_no_other_controller_reaches_a_device() {
         use wavelyne_dsp::device::{Expression, NoteMessage};
@@ -5097,10 +5211,140 @@ mod tests {
         );
         assert_eq!(note_message(control(64, 64)), None);
         assert_eq!(note_message(control(64, 127)), None);
-        assert_eq!(note_message(control(74, 0)), None);
+        assert_eq!(note_message(control(10, 0)), None);
         assert_eq!(
             note_message(control(1, 127)),
             Some(NoteMessage::Channel(Expression::Modulation { amount: 1.0 }))
+        );
+    }
+
+    /// ⛔⛔ **CC 11 AND CC 74 REACH A DEVICE AS THEMSELVES** — TASK-468: Wavelyne Storm plays
+    /// its rain on the expression pedal (CC 11) and its wind on the brightness controller (CC 74),
+    /// so the door passes the two on as MIDI's own seven bits; a hosted plugin hears them as the
+    /// controllers they are. ⚠ Every other controller is still dropped.
+    #[test]
+    fn the_expression_and_brightness_controllers_reach_a_device_as_themselves() {
+        use wavelyne_dsp::device::{Expression, NoteMessage};
+        let control = |controller, value| crate::midi::Message::Control { controller, value };
+        for (controller, value) in [(11, 0), (11, 127), (74, 64), (74, 3)] {
+            assert_eq!(
+                note_message(control(controller, value)),
+                Some(NoteMessage::Channel(Expression::Controller {
+                    controller,
+                    value
+                })),
+                "CC {controller} at {value}"
+            );
+        }
+        for controller in [7, 10, 71, 91] {
+            assert_eq!(
+                note_message(control(controller, 90)),
+                None,
+                "CC {controller}"
+            );
+        }
+    }
+
+    /// ⛔⛔ **A NOTE-OFF'S VELOCITY REACHES A DEVICE** — TASK-437T, the last hop: `0.0 ..= 1.0`,
+    /// once, and MIDI's 0 (nobody said) and 64 both the one neutral the instruments ring
+    /// exactly as before at.
+    #[test]
+    fn a_note_offs_velocity_reaches_a_device_and_nobody_saying_is_the_default() {
+        use wavelyne_dsp::device::NoteMessage;
+        let off = |velocity| crate::midi::Message::NoteOff { note: 62, velocity };
+        assert_eq!(
+            note_message(off(20)),
+            Some(NoteMessage::off_with(62, 20.0 / 127.0)),
+            "⛔ the release velocity was dropped at the device seam"
+        );
+        assert_eq!(note_message(off(127)), Some(NoteMessage::off_with(62, 1.0)));
+        assert_eq!(
+            note_message(off(1)),
+            Some(NoteMessage::off_with(62, 1.0 / 127.0))
+        );
+        for unsaid in [0, 64] {
+            assert_eq!(
+                note_message(off(unsaid)),
+                Some(NoteMessage::off(62)),
+                "MIDI's {unsaid} is the release nobody gave"
+            );
+        }
+    }
+
+    /// ⛔⛔ **R6-7 (488.2): A TAKE KEEPS THE RELEASE IT HEARD** — the inverse of the door above.
+    /// ▶ The armed track's capture wrote every note-off at velocity 0, so a recorded note's
+    /// release lane read 0 (a note held to the take's end read 64, the default), and a release a
+    /// routed part or a note device gave was thrown away. ⚠ The release nobody gave is MIDI's
+    /// 64, what a drawn note holds; a real lift at 0.0 is the slowest the wire says, never 0.
+    #[test]
+    fn a_take_keeps_the_release_velocity_it_heard() {
+        use wavelyne_dsp::device::NoteMessage;
+        let off = |velocity| Some(crate::midi::Message::NoteOff { note: 62, velocity });
+        assert_eq!(
+            captured_message(NoteMessage::off(62)),
+            off(64),
+            "⛔ the release nobody gave was kept as 0, not MIDI's 64"
+        );
+        assert_eq!(
+            captured_message(NoteMessage::off_with(62, 20.0 / 127.0)),
+            off(20),
+            "⛔ the release velocity heard was dropped from the take"
+        );
+        assert_eq!(captured_message(NoteMessage::off_with(62, 1.0)), off(127));
+        assert_eq!(captured_message(NoteMessage::off_with(62, 0.0)), off(1));
+        assert_eq!(
+            captured_message(NoteMessage::off_with(62, f32::NAN)),
+            off(64)
+        );
+        // ⚠ And it is the door's inverse, every 7-bit value but the two that mean nobody.
+        for wire in (1..=127_u8).filter(|wire| *wire != 64) {
+            let heard = note_message(crate::midi::Message::NoteOff {
+                note: 62,
+                velocity: wire,
+            })
+            .expect("a note-off reaches a device");
+            assert_eq!(captured_message(heard), off(wire), "MIDI's {wire}");
+        }
+        assert_eq!(
+            captured_message(NoteMessage::on(62, 100.0 / 127.0)),
+            Some(crate::midi::Message::note_on(62, 100))
+        );
+        assert_eq!(captured_message(NoteMessage::AllOff), None);
+    }
+
+    /// ⛔⛔ **A NOTE'S OWN TIMBRE AND PRESSURE REACH ITS OWN VOICE** — TASK-437T: the roll's
+    /// per-note Mod X and Mod Y, for an instrument that takes them, as that note's
+    /// `NoteMessage::Timbre` and `NoteMessage::Pressure` — never the track's wheels.
+    #[test]
+    fn a_notes_own_timbre_and_pressure_reach_a_device_as_that_notes() {
+        use wavelyne_dsp::device::NoteMessage;
+        assert_eq!(
+            note_message(crate::midi::Message::NoteTimbre {
+                note: 61,
+                value: 127
+            }),
+            Some(NoteMessage::Timbre {
+                note: 61,
+                amount: 1.0
+            })
+        );
+        assert_eq!(
+            note_message(crate::midi::Message::NoteTimbre { note: 60, value: 0 }),
+            Some(NoteMessage::Timbre {
+                note: 60,
+                amount: 0.0
+            }),
+            "a note at rest says so, as its own"
+        );
+        assert_eq!(
+            note_message(crate::midi::Message::NotePressure {
+                note: 64,
+                value: 127
+            }),
+            Some(NoteMessage::Pressure {
+                note: 64,
+                amount: 1.0
+            })
         );
     }
 

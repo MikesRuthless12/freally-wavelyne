@@ -13,6 +13,13 @@
  * now*, *Undo to here*, *Branch from here* — and the drag itself commits none of
  * them. A scrub that quietly rewound a session would be the most frightening
  * gesture in the product.
+ *
+ * ⛔⛔ **LAID OUT IN THE PASS'S STYLE** — TASK-437I (the owner, 2026-11-04: *"the
+ * whole layout of all panels could be "WAAAAYYYY better"*): the strip opens from
+ * an icon toggle (its LED lit while open) beside its engraved name; once the
+ * handle is released, *Undo to here* and *Branch from here* are icons and
+ * **Return to now** is the strip's ONE rendered key, at the end of its head —
+ * the safe way out reads last.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -32,6 +39,7 @@ import { undoTo, useProject } from '../../state/project';
 import { stop } from '../../state/transport';
 import { HardButton } from '../hardware/HardButton';
 import { Range } from '../hardware/Range';
+import { IconButton, IconToggle } from '../kit/IconButton';
 import { hueOf } from './hueOf';
 
 /**
@@ -195,21 +203,43 @@ export function SessionRewind() {
     void refreshArrangement();
   };
 
-  if (!open) {
-    return (
-      <div className="wavelyne-rewind" data-testid="session-rewind">
-        <HardButton
-          aria-expanded={false}
-          data-testid="rewind-toggle"
-          onClick={() => {
+  /**
+   * ⛔ **The way in and out, an icon toggle** (TASK-437I): lit while the strip is
+   * open. ⚠ Its engraved name beside it is drawn, not said — the toggle carries
+   * the name, so a screen reader hears it once.
+   */
+  const toggle = (
+    <>
+      <IconToggle
+        glyph="rewind"
+        size="sm"
+        label={t('history.sessionRewind')}
+        on={open}
+        testId="rewind-toggle"
+        onChange={(opening) => {
+          if (opening) {
             // ⚠ Opening is the one place the strip starts from *"Reading…"*; a
             // refresh while open keeps what is drawn (SB3).
             setReading('asking');
             setOpen(true);
-          }}
-        >
-          {t('history.sessionRewind')}
-        </HardButton>
+          } else {
+            returnToNow();
+            setOpen(false);
+          }
+        }}
+      />
+      <span className="wavelyne-kit-eng" aria-hidden="true">
+        {t('history.sessionRewind')}
+      </span>
+    </>
+  );
+
+  if (!open) {
+    return (
+      <div className="wavelyne-rewind" data-testid="session-rewind">
+        <div data-fluid-row className="wavelyne-rewind-head">
+          {toggle}
+        </div>
       </div>
     );
   }
@@ -217,16 +247,7 @@ export function SessionRewind() {
   return (
     <div className="wavelyne-rewind" data-testid="session-rewind">
       <div data-fluid-row className="wavelyne-rewind-head">
-        <HardButton
-          aria-expanded
-          data-testid="rewind-toggle"
-          onClick={() => {
-            returnToNow();
-            setOpen(false);
-          }}
-        >
-          {t('history.sessionRewind')}
-        </HardButton>
+        {toggle}
 
         <span className="wavelyne-rewind-count" data-testid="rewind-count">
           {/* ⛔ The count is only the truth once the read has settled. */}
@@ -235,23 +256,26 @@ export function SessionRewind() {
             : t('history.reading')}
         </span>
 
+        <span className="wavelyne-region-fill" aria-hidden="true" />
+
         {/* ⛔ **The three actions § F-10 names**, and none of them happens on
             release. A scrub that quietly rewound a session would be the most
-            frightening gesture in the product. */}
+            frightening gesture in the product. ⚠ TASK-437I: Undo and Branch are
+            icons; *Return to now*, the safe way out, is the ONE rendered key and
+            reads last. */}
         {choice === 'chosen' && at !== null && (
           <>
-            <HardButton data-testid="rewind-return" onClick={returnToNow}>
-              {t('history.returnToNow')}
-            </HardButton>
-
             {/* ⛔⛔ **CRB10 — UNDO TO HERE, FOR REAL.** ▶ This ran ONE ordinary
                 undo whichever moment the handle was on, and was then disabled.
                 ⚠ `project_undo_to` undoes this producer's operations newer than
                 the moment, each an ordinary undo on the redo stack — § F-10's
                 *"a normal undo, redoable"* — and a peer's work in between stays,
                 because undo never reaches into somebody else's edits. */}
-            <HardButton
-              data-testid="rewind-undo"
+            <IconButton
+              glyph="undo"
+              size="sm"
+              label={t('history.undoToHere')}
+              testId="rewind-undo"
               onClick={() => {
                 const target = at;
                 // ⚠ Back to now FIRST, then the undo's answer: the other order
@@ -264,12 +288,13 @@ export function SessionRewind() {
                   setProblem(refused ?? t('history.noEngine'));
                 });
               }}
-            >
-              {t('history.undoToHere')}
-            </HardButton>
+            />
 
-            <HardButton
-              data-testid="rewind-branch"
+            <IconButton
+              glyph="branch"
+              size="sm"
+              label={t('history.branchFromHere')}
+              testId="rewind-branch"
               onClick={() => {
                 setProblem(null);
                 void callBackendResult<SeamState>('session_branch', {
@@ -301,13 +326,13 @@ export function SessionRewind() {
                   void projectChanged(value);
                 });
               }}
-            >
-              {t('history.branchFromHere')}
+            />
+
+            <HardButton primary data-testid="rewind-return" onClick={returnToNow}>
+              {t('history.returnToNow')}
             </HardButton>
           </>
         )}
-
-        <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
       {problem !== null && (
@@ -381,7 +406,8 @@ export function SessionRewind() {
                     ? undefined
                     : ({ '--rewind-hue': hueOf(moment.author) } as React.CSSProperties)
                 }
-                title={moment.kind}
+                // ⚠ What it was, through the window's one tooltip layer (TASK-437I).
+                data-tip={moment.kind}
               />
             ))}
           </div>

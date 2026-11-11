@@ -246,3 +246,20 @@ describe('⛔ the slots follow the project', () => {
     expect(screen.queryByTestId('sample-slot-0')).toBeNull();
   });
 });
+
+/**
+ * ⛔⛔ **A SAMPLER'S FILES, LAID OUT** — THE LAYOUT PASS, TASK-437I: *Add
+ * samples…* and each slot's ✕ are small named icons now, no rendered key left.
+ */
+describe('a sampler’s files, laid out (TASK-437I)', () => {
+  it('⛔ adds from a named icon, and takes a file off from a named icon', async () => {
+    await shown();
+    const add = screen.getByTestId('sample-slots-add');
+    expect(add).toHaveClass('wavelyne-kit-cap');
+    expect(add).toHaveAccessibleName('Add samples…');
+    const off = screen.getByTestId('sample-slot-0-off');
+    expect(off).toHaveClass('wavelyne-kit-cap');
+    expect(off).toHaveAccessibleName('Take Kick A off this slot');
+    expect(document.querySelectorAll('.wavelyne-hard-button')).toHaveLength(0);
+  });
+});

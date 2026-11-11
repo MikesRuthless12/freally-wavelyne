@@ -25,6 +25,7 @@ use wavelyne_studio as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 const RATE: f64 = 48_000.0;
@@ -83,7 +84,7 @@ fn released_c4(type_id: &str, pedal: bool) -> Vec<f64> {
     let mut device = build(type_id);
     let mut events = vec![
         (0, NoteMessage::on(60, 0.8)),
-        (blocks(0.5), NoteMessage::Off { note: 60 }),
+        (blocks(0.5), NoteMessage::off(60)),
     ];
     if pedal {
         events.push((blocks(1.0), NoteMessage::ChangePedal));

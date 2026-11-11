@@ -635,6 +635,7 @@
     "clock": {
       "day": "Esta lección",
       "days": "Días de práctica",
+      "label": "Tiempo de práctica",
       "time": "{{d}} d {{h}} h {{m}} min {{s}} s",
       "total": "Todas las lecciones"
     },
@@ -882,6 +883,15 @@
       "verse-chorus": "estrofa–estribillo",
       "verse-chorus-bridge": "estrofa–estribillo–puente",
       "wide": "bien abierto a un lado"
+    },
+    "dayLabel": "Día {{n}}",
+    "legend": "Qué significan las marcas de los días",
+    "legendKind": {
+      "passed": "Superado",
+      "today": "Dónde estás",
+      "review": "Repaso",
+      "checkpoint": "Punto de control",
+      "ahead": "Aún no alcanzado"
     }
   },
   "listen": {
@@ -1122,7 +1132,6 @@
     "samples": "Muestras",
     "save": "Guardar PDF",
     "scheme": "Esquema de rima",
-    "short": "PDF",
     "song": "La canción",
     "suggest": {
       "bass": "bajo eléctrico, contrabajo, bajo sintetizado, 808",

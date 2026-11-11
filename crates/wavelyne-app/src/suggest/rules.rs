@@ -132,6 +132,10 @@ const JOBS: &[(&str, Job)] = &[
     ("baffle", Job::Matched),
     ("amp", Job::Matched),
     ("gild", Job::Matched),
+    // ⛔ Device wave 2 (TASK-462): the dispersion delay has an output of its own, so it is matched
+    // like the colour above. ⚠ Not the delay's rule: its `feedback` is the dispersion ladder's (the
+    // echo's is `echo_feedback`), so that rule would turn the wrong knob.
+    ("dispersion_delay", Job::Matched),
     // Matters of taste, with no level of their own to match: nothing to measure.
     ("granular", Job::Taste),
     ("shoal", Job::Taste),
@@ -144,6 +148,11 @@ const JOBS: &[(&str, Job)] = &[
     ("cleave", Job::Taste),
     ("strand", Job::Taste),
     ("skywave", Job::Taste),
+    // ⛔ Device wave 1 (TASK-442, TASK-443): the kick carve's depth is how much the bass gives way
+    // to a kick (no threshold, so not the ducker's rule), and the bass unison's voices and width a
+    // sound chosen — neither has an output of its own to match.
+    ("kick_carve", Job::Taste),
+    ("bass_unison", Job::Taste),
 ];
 
 /// The rule [`JOBS`] names for `type_id`, if it names one.

@@ -178,25 +178,33 @@ impl PatternRow {
     /// ⚠ The part, else the clip, else nothing. ▶ A part or a clip the project
     /// no longer has counts as nothing — the S1 rule (`Project::check`'s pattern
     /// arm): a row naming what is gone is kept and is inert.
+    ///
+    /// ⛔⛔ C11 (488.2): **a clip ANYWHERE in the project** — on the timeline, or
+    /// parked in another arrangement ([`crate::arrangements::find_clip`]). ▶ Looked
+    /// up on the timeline only, a row bound to a clip the first arrangement holds
+    /// drew empty and played nothing after a switch, and *Place pattern* gave it a
+    /// new empty part — so it played nothing back in the first one either.
     #[must_use]
     pub fn plays(&self, project: &crate::Project) -> RowPlays {
         if let Some(part) = self.part.filter(|id| project.midi_source(*id).is_some()) {
             return RowPlays::Part(part);
         }
-        match self.clip.filter(|id| project.clip(*id).is_some()) {
+        match self
+            .clip
+            .filter(|id| crate::arrangements::find_clip(project, *id).is_some())
+        {
             Some(clip) => RowPlays::Clip(clip),
             None => RowPlays::Nothing,
         }
     }
 
     /// ⛔ **The notes this row plays, if it plays notes** — its part, or the
-    /// source of its MIDI clip.
+    /// source of its MIDI clip (wherever the clip is parked, C11).
     #[must_use]
     pub fn source(&self, project: &crate::Project) -> Option<MidiSourceId> {
         match self.plays(project) {
             RowPlays::Part(part) => Some(part),
-            RowPlays::Clip(clip) => project
-                .clip(clip)
+            RowPlays::Clip(clip) => crate::arrangements::find_clip(project, clip)
                 .and_then(|found| found.content.midi_source()),
             RowPlays::Nothing => None,
         }

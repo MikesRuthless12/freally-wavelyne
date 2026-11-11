@@ -34,6 +34,9 @@ import { CutSweep } from './components/motion/Cut';
 import { StatusBar } from './components/status/StatusBar';
 import { useStatusHints } from './components/status/hints';
 import { Titlebar } from './components/titlebar/Titlebar';
+import { RetroIndicator } from './components/retro/RetroIndicator';
+import { RetroRecord } from './components/retro/RetroRecord';
+import { useRetroBackground } from './retro/background';
 import { useShortcuts } from './lib/useShortcuts';
 import { closeAgreement, useAgreementOpen, useEulaAccepted } from './state/eula';
 import { usePreferences } from './state/preferences';
@@ -77,6 +80,8 @@ export default function App() {
   // producer has not answered yet owns the window.
   const asked = usePreferences((state) => state.updateCheckAsked);
   useShortcuts(accepted && asked);
+  // ⛔ TASK-481–483: Retro Record's status, and its opt-in triggers — this window owns them.
+  useRetroBackground(true);
 
   return (
     <div className="flex h-full flex-col">
@@ -125,6 +130,8 @@ export default function App() {
           same reason: a dialog nobody renders is a feature nobody can reach,
           which is this project's signature defect. */}
         <Timelapse />
+        {/* ⛔ Wavelyne Retro Record's panel — TASK-481. */}
+        <RetroRecord />
 
         <AppFrame />
 
@@ -134,6 +141,9 @@ export default function App() {
           squeezed by a splitter drag and would stop short of both edges. */}
         <StatusBar />
       </ErrorBoundary>
+      {/* ⛔⛔ **Retro Record's indicator, outside every boundary and above every layer** —
+          TASK-482: while it captures or holds, it cannot be hidden. */}
+      <RetroIndicator />
     </div>
   );
 }

@@ -22,8 +22,11 @@
  * inherits the rest.
  */
 
+import { act } from '@testing-library/react';
+
 import type { EditorNote } from '../bindings/EditorNote';
 import type { EditorView } from '../bindings/EditorView';
+import { GUTTER_WIDTH, ROW_HEIGHT, rowOf, rowsOf } from '../components/editors/pianoroll/layout';
 
 // ⚠ **Not a second `FIXTURE_PPQ`.** ▶ `src/test/arrangement.ts` already exports
 // one; two sibling fixture modules exporting the same name with the same value
@@ -94,4 +97,42 @@ export function fixtureNote(over: Partial<EditorNote> = {}): EditorNote {
     fine: 0,
     ...over,
   };
+}
+
+// ⛔ **THE ROLL, AS ITS TESTS DRIVE IT** (TASK-437E, 437R, 437T): the zoom every roll test
+// opens at, where a pitch and a tick are drawn on it, the box jsdom never lays out, and the
+// turns an edit takes to land. ⚠ Each was copied into every file that drove the roll.
+
+/** The zoom a roll test opens at: a tenth of a pixel a tick. */
+export const ROLL_PIXELS_PER_TICK = 0.1;
+
+/** The middle of `pitch`'s row, in client pixels, on an unscrolled, unfolded roll in C major. */
+export const rowY = (pitch: number): number =>
+  rowOf(pitch, rowsOf({ root: 0, kind: 'major' }, false)) * ROW_HEIGHT + ROW_HEIGHT / 2;
+
+/** Where `tick` is drawn, in client pixels, at [[ROLL_PIXELS_PER_TICK]] and no scroll. */
+export const tickX = (tick: number): number => GUTTER_WIDTH + tick * ROLL_PIXELS_PER_TICK;
+
+/** `element`, given a box 2 000 pixels wide and `height` tall at the origin. */
+export function sized(element: HTMLElement, height = 3_000): HTMLElement {
+  element.getBoundingClientRect = () =>
+    ({
+      left: 0,
+      top: 0,
+      width: 2_000,
+      height,
+      right: 2_000,
+      bottom: height,
+      x: 0,
+      y: 0,
+    }) as DOMRect;
+  return element;
+}
+
+/** Runs `run` inside `act`, then lets ten microtask turns pass so the edit it began lands. */
+export async function settle(run: () => void | Promise<unknown> = () => undefined): Promise<void> {
+  await act(async () => {
+    await run();
+    for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
+  });
 }

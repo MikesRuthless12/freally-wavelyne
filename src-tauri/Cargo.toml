@@ -44,7 +44,13 @@ tauri-build = { version = "2", features = [] }
 # Standing decision 0: the App Store sandbox forbids loading arbitrary
 # third-party dynamic libraries from user locations, which is exactly what VST3
 # and CLAP hosting is.
-tauri = { version = "2", features = [] }
+#
+# ⛔⛔ **`tray-icon` — TASK-483, Wavelyne Retro Record's tray, OPT-IN and off by
+# default** (owner, 2026-11-04). ⚠ No new crate: `tray-icon` and its
+# `libappindicator` were already in `Cargo.lock` and in
+# `THIRD-PARTY-NOTICES.md` (MIT OR Apache-2.0). The icon exists only while its
+# Settings switch is on (`src/retro.rs`).
+tauri = { version = "2", features = ["tray-icon"] }
 wavelyne-app.workspace = true
 
 # ⚠ The engine, for the meter protocol and the transport commands.
@@ -144,6 +150,16 @@ tauri-plugin-dialog = { version = "2", default-features = false, features = ["xd
 # without either.
 tauri-plugin-updater = "2"
 
+# ⛔⛔ **RETRO RECORD'S GLOBAL HOTKEY — TASK-483, OPT-IN AND OFF BY DEFAULT**
+# (owner, 2026-11-04: *"a Settings switch"*). Apache-2.0 OR MIT, like every
+# `tauri-plugin-*` here; it brings `global-hotkey` (Apache-2.0 OR MIT) and, on
+# Linux, `x11rb`/`xkeysym` (MIT OR Apache-2.0). ⛔ **Used from Rust only, and not
+# even added to the application until the switch is first turned on**
+# (`src/retro.rs`'s `set_hotkey`): a producer who never asks has no system-wide
+# key hook at all. Its JavaScript bridge needs a capability this application
+# does not grant.
+tauri-plugin-global-shortcut = "2"
+
 # ⚠ **No longer test-only.** The plugin scan's folders and its cache are two
 # JSON documents beside the preferences — Phase 6 — and `Plugins::restored`
 # reads them at launch. The tests that read `tauri.conf.json` still use it too.
@@ -164,6 +180,15 @@ ts-rs.workspace = true
 # names and bytes, so that crate tests without this dependency's Windows half
 # (see the workspace manifest's note on it).
 freally-drag.workspace = true
+
+# ⛔⛔ **MIXSIR'S ONE-SESSION SECRET — TASK-437.** 32 bytes from the operating
+# system's own random source (`ProcessPrng` on Windows, `getrandom(2)` on
+# Linux, `getentropy` on macOS), handed to the `wavelyne-mixsir` sidecar and
+# put in the QR (`build-mixsir-prompts.md` § 5). MIT OR Apache-2.0, and not new
+# to the graph: 0.3 is already in `Cargo.lock` through Tauri's own tree. ⚠ The
+# application decides what "random" means, in one place — the sidecar takes the
+# bytes it is given (`pair::Pairing::open`).
+getrandom = "0.3"
 
 # ── ⛔⛔ THE CAMERA AND MICROPHONE PERMISSION PLUMBING — TASK-109A ────────────
 #
@@ -257,7 +282,9 @@ webkit2gtk = { version = "2.0", features = ["v2_40"] }
 # ⚠ **Zero new nodes in the graph.** `tauri-plugin-updater` already resolves it
 # — the same argument the Win32 bindings above carry — so `deny.toml`,
 # `THIRD-PARTY-NOTICES.md` and `credits.generated.json` are untouched by it.
-minisign-verify = "0.2"
+# ⚠ Pinned to the version the plugin links (C12, 488.2): `updater_signature.rs`
+# fails the moment the lock holds two.
+minisign-verify = "0.3"
 # ⛔ **The comparator the updater plugin itself uses**, so
 # `an_rc_install_is_offered_stable.rs` asks the real ordering whether an
 # installed `1.0.0-rc` is offered this build (TASK-155). ⚠ Zero new nodes, for

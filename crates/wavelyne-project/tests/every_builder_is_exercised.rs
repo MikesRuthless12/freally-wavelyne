@@ -193,6 +193,7 @@ fn every_project_builder_reaches_the_project() {
         tick: BAR * 4,
         name: "Drop".to_owned(),
         color: 0x00FF_0055,
+        action: wavelyne_project::project::MarkerAction::None,
     }];
     commit(&mut f.project, ops::set_markers(markers.clone()), 15);
     assert_eq!(f.project.markers(), markers.as_slice());

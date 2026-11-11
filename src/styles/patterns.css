@@ -287,7 +287,7 @@ button.wavelyne-pattern-row-name:focus-visible {
   gap: var(--space-2);
 }
 
-.wavelyne-pattern-plus-list .wavelyne-combobox-option:hover,
+.wavelyne-pattern-plus-list .wavelyne-combobox-option:hover:not(:disabled),
 .wavelyne-pattern-plus-list .wavelyne-combobox-option:focus-visible {
   background: var(--color-surface);
 }
@@ -592,7 +592,7 @@ button.wavelyne-pattern-row-name:focus-visible {
   border-radius: 2px;
 }
 
-.wavelyne-pattern-grip:hover {
+.wavelyne-pattern-grip:hover:not(:disabled) {
   background: var(--color-text);
 }
 
@@ -620,7 +620,7 @@ button.wavelyne-pattern-row-name:focus-visible {
   border-radius: var(--radius-control);
 }
 
-.wavelyne-pattern-preview:hover {
+.wavelyne-pattern-preview:hover:not(:disabled) {
   border-color: var(--color-text);
 }
 

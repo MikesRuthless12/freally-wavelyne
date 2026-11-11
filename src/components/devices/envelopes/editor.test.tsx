@@ -22,6 +22,7 @@ import type { PanelParam } from '../../../bindings/PanelParam';
 import type { ShapeView } from '../../../bindings/ShapeView';
 import { callBackendResult } from '../../../lib/backend';
 import { resetSendLatestForTest } from '../../../lib/sendLatest';
+import { panelParam } from '../../../test/devices';
 import { drawDeviceEnvelope, useRack } from '../../../state/plugins';
 import { DevicePanel } from '../DevicePanel';
 
@@ -42,25 +43,13 @@ const backend = vi.mocked(callBackendResult);
 const KINDS = ['amp', 'filter', 'pitch', 'pan'] as const;
 const SHAPES = ['Init', 'Pluck', 'Pad', 'Swell', 'Gate', 'Bounce', 'Drawn'];
 
-/** One control, as the backend lists it. */
+/** One control, as the backend lists it: a selector's unit `choice`, a knob's `percent`, from 0. */
 function param(id: string, value: number, choices: string[] = []): PanelParam {
-  return {
-    id,
-    name: id,
-    labelKey: id,
+  return panelParam(id, value, choices, {
     unit: choices.length > 0 ? 'choice' : 'percent',
-    min: 0,
     max: choices.length > 0 ? choices.length - 1 : 1,
     default: 0,
-    taper: 'linear',
-    decimals: 0,
-    choices,
-    value,
-    travel: 0,
-    readout: String(value),
-    readoutFine: String(value),
-    detent: null,
-  };
+  });
 }
 
 /** A few unrelated controls first, so an index is never an envelope's place in a list of its own. */
@@ -362,12 +351,14 @@ describe('⛔ drawing an envelope by hand', () => {
   it('⛔ the segments say which envelope and which side are chosen, as toggles', async () => {
     editor();
     expect(screen.getByTestId('envelope-tab-amp')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('envelope-side-a')).toHaveAttribute('aria-pressed', 'true');
+    // ⛔ THE LAYOUT PASS (TASK-437I): A and B are a segmented switch, its radios checked.
+    expect(screen.getByTestId('envelope-side-a')).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(screen.getByTestId('envelope-tab-pan'));
     await userEvent.click(screen.getByTestId('envelope-side-b'));
     expect(screen.getByTestId('envelope-tab-amp')).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByTestId('envelope-tab-pan')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('envelope-side-b')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('envelope-side-b')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('envelope-side-a')).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByTestId('envelope-curve-pan')).toBeInTheDocument();
   });
 
@@ -472,5 +463,28 @@ describe('⛔ drawing an envelope by hand', () => {
     backend.mockResolvedValueOnce({ value: { seam: {}, panel: panel() } });
     await drawDeviceEnvelope('track-1', 'dev-1', 0, 0, INIT);
     expect(useRack.getState().refusal).toBeUndefined();
+  });
+});
+
+/**
+ * ⛔⛔ **THE ENVELOPE EDITOR'S BAR, LAID OUT** — THE LAYOUT PASS, TASK-437I:
+ * *Reset* and the zoom's − and + are small named icons, A and B a segmented
+ * switch. ⛔ The curve, its points and every knob are untouched.
+ */
+describe('the envelope editor’s bar, laid out (TASK-437I)', () => {
+  it('⛔ draws Reset and the zoom as named icons, and A/B as a segmented switch', async () => {
+    editor();
+    for (const id of ['envelope-reset', 'envelope-zoom-out', 'envelope-zoom-in']) {
+      expect(screen.getByTestId(id), id).toHaveClass('wavelyne-kit-cap');
+    }
+    expect(screen.getByTestId('envelope-reset')).toHaveAccessibleName('Reset');
+    expect(screen.getByTestId('envelope-zoom-in')).toHaveAccessibleName('Zoom in');
+    expect(screen.getByTestId('envelope-zoom-out')).toHaveAccessibleName('Zoom out');
+    expect(screen.getByTestId('envelope-side-a')).toHaveAttribute('role', 'radio');
+    await userEvent.click(screen.getByTestId('envelope-zoom-in'));
+    expect(screen.getByTestId('envelope-zoom-out')).toBeEnabled();
+    expect(
+      screen.getByTestId('envelope-editor').querySelectorAll('.wavelyne-hard-button'),
+    ).toHaveLength(0);
   });
 });

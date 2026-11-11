@@ -16,19 +16,21 @@ import { resetPreferencesForTest } from '../state/preferences';
 import { setKitLeftHanded } from './settings';
 import {
   chooseInstrument,
+  chooseParts,
   choosePlays,
   chooseStrings,
   followTrack,
   followedTrack,
   instrumentFor,
   midiTracks,
-  pickTrack,
   playsOf,
   refreshStage,
   resetFollowForTest,
   stageSongOf,
+  tickedTracks,
   useStageFollow,
   watchStage,
+  type FollowParts,
 } from './follow';
 
 const { invoke, follows } = vi.hoisted(() => ({
@@ -92,21 +94,37 @@ describe('which track the stage follows', () => {
     ]);
   });
 
-  it('is the pick while it is a MIDI track, else the selected track, else none', () => {
-    expect(followedTrack('d', 'k', tracks)).toBe('d');
-    // ⚠ The pick is gone (deleted, or another project's): the selection again.
-    expect(followedTrack('gone', 'k', tracks)).toBe('k');
-    expect(followedTrack(null, 'k', tracks)).toBe('k');
-    // The selection is not a MIDI track: nothing to follow, so the stage asks for one.
-    expect(followedTrack(null, 'a', tracks)).toBeNull();
-    expect(followedTrack(null, null, tracks)).toBeNull();
+  it('⛔ ticks every MIDI track by default, and the ones ticked once chosen (TASK-437J)', () => {
+    expect(tickedTracks('all', tracks)).toEqual(['k', 'd']);
+    expect(tickedTracks(['d'], tracks)).toEqual(['d']);
+    // ⚠ In the arrangement's order, and a tick for a track not there (deleted, another
+    // project's) dropped.
+    expect(tickedTracks(['d', 'gone', 'k'], tracks)).toEqual(['k', 'd']);
+    expect(tickedTracks([], tracks)).toEqual([]);
+    // ⚠ Every one ticked gone: All again, as a pick gone followed the selection again.
+    expect(tickedTracks(['gone'], tracks)).toEqual(['k', 'd']);
   });
 
-  it('keeps the pick for the session', () => {
-    pickTrack('d');
-    expect(useStageFollow.getState().picked).toBe('d');
-    pickTrack(null);
-    expect(useStageFollow.getState().picked).toBeNull();
+  it('⛔ is led by the selected track while it is ticked, else the first ticked, else none', () => {
+    const lead = (parts: FollowParts, selected: string | null, from = tracks) =>
+      followedTrack(tickedTracks(parts, from), selected);
+    expect(lead('all', 'd')).toBe('d');
+    expect(lead('all', 'k')).toBe('k');
+    // The selection is not a MIDI track, or not ticked: the first ticked leads.
+    expect(lead('all', 'a')).toBe('k');
+    expect(lead('all', null)).toBe('k');
+    expect(lead(['d'], 'k')).toBe('d');
+    // Nothing ticked, or no MIDI track: nothing to follow, so the stage asks for one.
+    expect(lead([], 'k')).toBeNull();
+    expect(lead('all', 'k', [])).toBeNull();
+  });
+
+  it('keeps what is ticked for the session, All by default', () => {
+    expect(useStageFollow.getState().parts).toBe('all');
+    chooseParts(['d']);
+    expect(useStageFollow.getState().parts).toEqual(['d']);
+    chooseParts('all');
+    expect(useStageFollow.getState().parts).toBe('all');
   });
 });
 
@@ -231,6 +249,50 @@ describe('⛔ asking the bridge', () => {
     invoke.mockReturnValueOnce(new Promise(() => {}));
     void followTrack('d');
     expect(useStageFollow.getState().tooMany).toBeNull();
+  });
+
+  it('⛔ asks for the tracks ticked with the lead, and only when there are others (TASK-437J)', async () => {
+    invoke.mockResolvedValueOnce(song('4'));
+    await followTrack('k', ['k']);
+    // One ticked: the one track's song, asked as it always was.
+    expect(asks().at(-1)).toEqual(['stage_get', { trackId: 'k' }]);
+    invoke.mockResolvedValueOnce(song('5'));
+    await followTrack('k', ['k', 'd', 'm']);
+    expect(asks().at(-1)).toEqual([
+      'stage_get',
+      { trackId: 'k', known: '4', tracks: ['k', 'd', 'm'] },
+    ]);
+    // ⚠ The same lead: its song stands on until the band's is answered, then the band's.
+    expect(useStageFollow.getState().revision).toBe('5');
+    // The same band again asks nothing.
+    await followTrack('k', ['k', 'd', 'm']);
+    expect(asks()).toHaveLength(2);
+  });
+
+  it('⛔ drops an answer for a band it no longer plays (TASK-437J)', async () => {
+    invoke.mockResolvedValueOnce(song('4'));
+    await followTrack('k', ['k']);
+    let release: (value: StageAnswer) => void = () => undefined;
+    invoke.mockImplementationOnce(
+      () =>
+        new Promise<StageAnswer>((resolve) => {
+          release = resolve;
+        }),
+    );
+    invoke.mockResolvedValueOnce(song('6'));
+    // ⚠ Every revision the stage was given, so a stale band's song shown for a moment is seen.
+    const given: (string | null)[] = [];
+    const stop = useStageFollow.subscribe((state, before) => {
+      if (state.revision !== before.revision) given.push(state.revision);
+    });
+    const first = followTrack('k', ['k', 'd']);
+    const second = followTrack('k', ['k', 'm']);
+    release(song('5'));
+    await Promise.all([first, second]);
+    stop();
+    expect(given).toEqual(['6']);
+    expect(useStageFollow.getState().ticked).toEqual(['k', 'm']);
+    expect(asks().at(-1)?.[1]).toMatchObject({ tracks: ['k', 'm'] });
   });
 
   it('keeps what it has when the bridge cannot be reached', async () => {

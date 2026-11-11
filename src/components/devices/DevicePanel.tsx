@@ -35,6 +35,7 @@ import { bandsOf } from './bands';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
 import { EnvelopeEditor, type EnvelopeEditorProps } from './envelopes/EnvelopeEditor';
+import { OWN_CONTROLS } from './ownControls';
 import { ParamKnob } from './ParamKnob';
 import { SuggestionKey, type SuggestionKeyProps } from './Suggestion';
 
@@ -189,23 +190,30 @@ export function DevicePanel({
       {/* ⛔⛔ TASK-420: **the card's suggestion**, under its live picture — the
           picture shows the sound, the suggestion says what to do about it. Each
           move reads in the device's own words and readouts. */}
-      {suggest !== undefined && (
-        <SuggestionKey
-          {...suggest}
-          describe={(change) => ({
-            label: t(`controlLabels.${change.labelKey}`, { defaultValue: change.name }),
-            from: change.fromText,
-            to: change.toText,
-          })}
-          testId={`device-suggest-${panel.typeId}`}
-        />
+      {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): the panel's tools — *Suggest* and
+          *Recipe* — are small icons on ONE row, what each opens under them
+          (\`devices.css\`: each tool's parts join the row). */}
+      {(suggest !== undefined || recipe !== undefined) && (
+        <div className="wavelyne-device-tools">
+          {suggest !== undefined && (
+            <SuggestionKey
+              {...suggest}
+              describe={(change) => ({
+                label: t(`controlLabels.${change.labelKey}`, { defaultValue: change.name }),
+                from: change.fromText,
+                to: change.toText,
+              })}
+              testId={`device-suggest-${panel.typeId}`}
+            />
+          )}
+          {/* ⛔ **Above the controls and below the picture**, because a recipe is
+              about the whole device rather than any one knob. */}
+          {recipe !== undefined && <DeviceRecipe {...recipe} leavesOut={panel.recipeLeavesOut} />}
+        </div>
       )}
-      {/* ⛔ **Above the controls and below the picture**, because a recipe is
-          about the whole device rather than any one knob. */}
-      {recipe !== undefined && <DeviceRecipe {...recipe} leavesOut={panel.recipeLeavesOut} />}
       {panel.params.length === 0 ? (
         <p className="wavelyne-region-empty">{t('devices.noControls')}</p>
-      ) : (
+      ) : OWN_CONTROLS.has(panel.typeId) ? null : (
         <div className="wavelyne-device-grid">
           {panel.params.map((param, index) => (
             <div className="wavelyne-device-cell" key={param.id}>

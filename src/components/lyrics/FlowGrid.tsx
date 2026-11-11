@@ -30,6 +30,7 @@ import type { LyricCraft } from '../../bindings/LyricCraft';
 import type { RappedTake } from '../../bindings/RappedTake';
 import { closeFlow, rapIt, useLyricCraft } from '../../lyrics/craft';
 import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 import { signed } from '../mixer/pan';
 
 import { cellsPerBar, pocketText, rhymeName } from './checks';
@@ -168,10 +169,12 @@ export function FlowGrid({ track, take }: { track: string; take: string | null }
             {t('score:songTools.prosody', { percent: prosody.percent })}
           </span>
         )}
+        {/* ⛔ THE LAYOUT PASS (TASK-437I): *Rap it* is the flow grid's ONE rendered key. */}
         {sung && (
           <HardButton
+            primary
             data-testid="flow-rap-it"
-            title={take === null ? t('lyrics.rapPick') : t('lyrics.rapTitle')}
+            data-tip={take === null ? t('lyrics.rapPick') : t('lyrics.rapTitle')}
             aria-label={take === null ? t('lyrics.rapPick') : t('lyrics.rapTitle')}
             disabled={take === null || rapping}
             onClick={() => {
@@ -200,16 +203,14 @@ export function FlowGrid({ track, take }: { track: string; take: string | null }
             {rapProblem}
           </span>
         )}
-        <button
-          type="button"
-          className="wavelyne-strip-button"
-          aria-label={t('lyrics.flowClose')}
-          title={t('lyrics.flowClose')}
-          data-testid="flow-close"
+        <IconButton
+          glyph="cancel"
+          size="sm"
+          label={t('lyrics.flowClose')}
+          shortcut="Esc"
+          testId="flow-close"
           onClick={closeFlow}
-        >
-          ✕
-        </button>
+        />
       </header>
       {sung ? (
         <Rows craft={craft} rapped={rapped} />

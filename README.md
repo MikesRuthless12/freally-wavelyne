@@ -15,12 +15,26 @@ Windows · macOS · Linux
 ---
 
 > **Status: Wavelyne is growing into a larger free DAW, rung by rung.**
-> `v0.12.0` brings **lessons and the studio's own**: a Lessons panel with
+> `v0.16.0` brings **your mix on a phone, a new look and ten new devices**:
+> MixSir sends the mix and every part to a phone on your Wi-Fi from a QR code,
+> to keep there as files; every panel is laid out again with one main key and
+> small icons, dropdowns and switches for the rest; the arrangement gains
+> pattern painting, a zoom bar, a key for every tool, several arrangements in
+> one project and a clip launcher with scenes; the piano roll gains paint, mute
+> and slice tools, notes that slide and glide, and a time selection; and the
+> stage plays several parts at once. The new devices run from Wavelyne Kick
+> Carve and Wavelyne Bass Unison for the low end, Wavelyne Groove's forty
+> feels, Wavelyne Chord Trigger and Wavelyne Glide, to Wavelyne Siren,
+> Wavelyne Dispersion Delay, Wavelyne Grain Layers and Wavelyne Storm.
+> Wavelyne Retro Record keeps the last minutes of what you play, in memory
+> until you save, and the File Explorer gains Find Similar and Kick and Bass
+> Match.
+> `v0.12.0` brought **lessons and the studio's own**: a Lessons panel with
 > fifteen courses that show you how on the stage and then listen as you play,
 > through your own audio input, recording nothing; and a Final check window
 > that exports a master for each destination together, checks each as a phone
 > and a car would play it, and holds a file to a delivery spec. Beside them
-> come pitch moves and a pitch-keeping stretch on audio clips, every device
+> came pitch moves and a pitch-keeping stretch on audio clips, every device
 > face drawn live, a doubler and a ducker keyed by another track, Granular and
 > a compressor on every mixer strip, *Suggest* on every effect card and *Mix it
 > for me*.
@@ -77,12 +91,14 @@ Windows · macOS · Linux
 > (`scripts/check-denylist.mjs`), not left as a promise.
 >
 > **It does not phone home.** No telemetry, no analytics, no crash reporting.
-> There are exactly three occasions on which Wavelyne uses the network and you
+> There are exactly four occasions on which Wavelyne uses the network and you
 > started every one of them: a collaboration session you opened, the STUN lookup
-> that establishes it, and an update check you pressed — or one at launch, if you
-> switched that on, which is **off by default**. The update check asks for one
-> static file and sends nothing about you or your machine, every update is
-> signed, and none is installed without your choice.
+> that establishes it, an update check you pressed — or one at launch, if you
+> switched that on, which is **off by default** — and MixSir, which serves your
+> mix to a phone on your own network only while you are sending it. The update
+> check asks for one static file and sends nothing about you or your machine,
+> every update is signed, and none is installed without your choice. MixSir
+> contacts nothing beyond your network and takes nothing from the phone.
 >
 > **Documentation:** the site is in [`docs/`](docs/), built by the Freally site
 > kit and published to [freallyproducts.com/freally-wavelyne](https://freallyproducts.com/freally-wavelyne/)
@@ -131,6 +147,21 @@ them is a single press of undo** however many clips it touched. The playhead is
 drawn from the position the audio thread actually reached and never predicts it.
 The arrangement and the project are the two halves of the `v0.2.0` rung.
 
+**Done — the arrangement, with every tool.** Pick a pattern or a clip in the
+picker beside the tracks and paint it along a lane, linked copies end to end; a
+zoom bar above the timeline scrolls and zooms, with a picture of the whole song
+under its thumb. Every tool has its letter — **P** draw, **B** paint, **D**
+erase, **T** mute, **S** slip, **C** cut, **V** select, **Y** audition — and
+the arrange menu chops at the grid, at transients or at a file's own regions,
+merges and groups clips, clones tracks, and inserts or deletes time, each one
+press of undo. A marker can start the song, loop, skip or stop it. ⛔ **Several
+arrangements live in one project**, each with its own clips, markers and undo
+steps over the tracks and mixer they share, and **a clip launcher** above the
+timeline plays clips and scenes on the bar, follows one scene with another, and
+records what you launched back into the arrangement. ⚠ In a room, a change of
+arrangement that would send more than 1,024 changes at once (about 500 clips) is
+refused and says why.
+
 ⚠ **And the mixer is part of the project now.** A fader move, a mute, a solo, an
 arm and a rename all go into the operation log, into the file and into the crash
 journal — because a track is a project entity and the mixer is a projection of
@@ -138,7 +169,13 @@ it, in one direction.
 
 **Done — the editors.** The piano roll, the drum grid, the automation lane and
 the waveform editor, all sharing one set of gestures. Clips play: the arrangement
-you build is one you can hear.
+you build is one you can hear. The piano roll erases with a right-drag and
+boxes with `Ctrl` whatever the tool, shows the snap on its grid, and has paint,
+mute and slice tools, chord stamps, sixteen note colours, release, pan, fine-pitch and per-note
+mod lanes, slide and glide-in notes, a properties dialog for every number of a
+note, and a ruler of its own for a time selection, scrubbing and the song's
+markers. ⚠ Per-note Mod X and Mod Y reach Wavelyne Grain Layers and Wavelyne
+Siren note by note; every other instrument hears them for the whole track.
 
 **Done — plugin hosting.** Wavelyne loads the **VST 3 and CLAP** plugins you already
 own, each in a **process of its own**, and it scans for them without ever making
@@ -148,12 +185,18 @@ reorder, remove and open it. Plugin-delay compensation is graph-wide and is
 proved by a null test — the same signal through a latency-reporting device and
 around it, cancelling to silence.
 
-**Done — its own devices.** **Seventy-three of a roster of seventy-nine**, and all
+**Done — its own devices.** **Eighty-three of a roster of eighty-nine**, and all
 thirty-two of the core effects: the equalisers, the compressors, the drives and
 amplifiers (Freally Handscore's guitar amp among them), the delays, the reverbs, the modulation,
-a doubler that prints the same every time and a ducker keyed by another track, **every one of the sixteen
-note devices**, three modelled drum voices, a four-operator FM synth, five
-samplers and a section of up to twelve players from one part. Every panel is drawn from the
+a doubler that prints the same every time and a ducker keyed by another track, **every one of the nineteen
+note devices** (Wavelyne Groove with its forty feels, Wavelyne Chord Trigger and
+Wavelyne Glide among them), three modelled drum voices, a four-operator FM synth, five
+samplers and a section of up to twelve players from one part. Beside them: Wavelyne Kick
+Carve, which turns the bass down only where and while the kick sounds; Wavelyne Bass
+Unison, a reese whose sub stays mono; Wavelyne Dispersion Delay, up to 512 all-pass
+stages and a tape echo; and four new instruments — Wavelyne Siren on a spinning rotor,
+Wavelyne Grain Layers reading your samples as rock layers, Wavelyne Storm's rain,
+thunder and wind made from their physics, and Wavelyne Groove Kit. Every panel is drawn from the
 device's own description, so the readout on the knob is the number the DSP is
 using rather than a second one that agrees most of the time. **A device's
 settings copy as one line you can paste into a chat**, and a whole rack — stock
@@ -176,6 +219,15 @@ navigate: back to the categories, forward into the folder you were last in. The
 filter searches what a device *is* as well as what it is called, so `compressor`
 finds `Vise`. ⚠ *Plugins* means the plugins **you** installed — Wavelyne's own live
 in their own places, as they do in Ableton.
+
+**Done — find the sound you mean.** **Kick and Bass Match** takes a kick and ranks
+every other WAV in the folder against it out of 100 — interval, roughness, low-end
+overlap and decay fit — with the retune in cents and a bar of the pair to hear.
+**Find Similar** takes a sound or a MIDI loop and ranks its look-alikes across every
+folder the explorer knows, each with its reason in words: a re-save, a gain change, a
+trim, a pitch shift, a stretch, a different tone, the same rhythm. Both are
+measurement, not a model. ⚠ WAV and MIDI files only, and Find Similar promises
+nothing past three semitones of pitch or 12 % of stretch.
 
 ⛔ **Six of them do something no plugin can**, because a plugin cannot see the
 arrangement it is inside or the seed the project was rolled from. Three read the
@@ -344,6 +396,31 @@ and **Mix it for me** sets the whole mix and lands the master on the first
 destination ticked — each one undo step, by rule and measurement, never a
 model.
 
+**Done — the mix on your phone (MixSir).** *Send to my phone*, in the Room
+panel, renders the mix and each part and shows a QR code. A phone on the same
+Wi-Fi opens it in its browser, with nothing to install, and loads every part as
+the page opens, so it plays on with the network off while the page stays open:
+a strip for each, with gain, pan, mute and solo, any part saved to the phone as
+a WAV (with its strip's gain and pan) or an MP3, and the mix streamed at the
+desk. ⚠ The phone hears the song as it was when you pressed, up to ten minutes
+of it, and the connection is your own network's plain HTTP behind a one-pairing
+key — see [`SECURITY.md`](SECURITY.md).
+
+**Done — Wavelyne Retro Record.** The last minutes of your audio input and
+your MIDI keyboard, held in memory, so the take you played before pressing
+record can still be saved: as a clip on a track at the bar you played it, or as
+a WAV with its date and time. One key (`Ctrl+Shift+R`), a MIDI foot-switch,
+and — off until you turn them on — a global hotkey and a tray icon. It asks
+before it keeps anything and shows a light that cannot be hidden while it does;
+what it holds, and what it never does, is in [Privacy](#privacy-and-how-to-check-it-rather-than-trust-it).
+
+**Done — a new look on every panel.** Every panel and window laid out again in
+one style, each with one main key and small icons, dropdowns, checklists,
+switches and toggles for the rest; the knobs, faders and automation lanes as
+they were, every word in all eighteen languages. The stage plays several parts
+at once, a piano's bass and chords in the left hand and the melody in the right,
+and its hands cross only where nothing else can play the passage.
+
 ⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
 with no controls at all**, and every one has a written reason in the changelog
 rather than a shrug. Four of them need to see something a device cannot: what
@@ -355,8 +432,9 @@ Explorer's job (`Folder Kit`). One plays external hardware over a MIDI port, and
 Wavelyne has MIDI input but no MIDI output yet (`Hardware Instrument`).
 Converting a pattern on a track whose sampler has no file in it is **refused by
 name** rather than handed back as silence. A moved or stretched audio clip is
-still drawn as its file, not as the sound that plays. The ladder is in the
-changelog.
+still drawn as its file, not as the sound that plays. A song sent to a phone
+is the song as it was when it was sent, and an edit after that needs another
+send. The ladder is in the changelog.
 
 ## What it is
 
@@ -379,11 +457,17 @@ nothing anybody can switch off.
 **The DAW**
 - Arrangement view with unlimited audio and MIDI tracks, clips drawn from their
   own content, automation lanes, comping, groups, markers, tempo and
-  time-signature maps
+  time-signature maps — patterns painted along a lane, a zoom bar above the
+  timeline, a key for every tool, and **several arrangements in one project**
+- **A clip launcher with scenes** above the timeline: clips launched on the bar
+  or the beat, scenes that follow one another, and the performance recorded
+  back into the arrangement in one undo step
 - A piano roll measured against FL Studio's and Ableton's — ~90 scales with
   highlighting, snapping and folding, ghost notes from any other clip, a
   velocity lane with per-note handles, and a playable keyboard where one key
-  plays a whole chord
+  plays a whole chord; paint, mute and slice tools, chord stamps, note colours,
+  slide and glide-in notes, release and per-note mod lanes, and a time
+  selection to insert, delete and trim
 - Mixer rack with realistic faders, green→yellow→red metering, true-peak and
   LUFS on the master, and a masking view that is arithmetic rather than a model;
   every strip has Low, Mid, High, Room, Echo, Heat, Pitch Mod and Granular
@@ -393,9 +477,15 @@ nothing anybody can switch off.
   the file is never touched
 - **VST3 and CLAP hosting, out of process** — a plugin that crashes greys out a
   device instead of losing your session
-- **Seventy-three of its own instruments and effects**, including **Freally
+- **Eighty-three of its own instruments and effects**, including **Freally
   Secretarium**, with panels that draw the curve the device is applying —
   measured against the audio to a tenth of a decibel, not sketched
+- **Wavelyne Kick Carve and Wavelyne Bass Unison** for the low end, **Wavelyne
+  Groove** with forty named feels, **Wavelyne Chord Trigger** (a whole chord from
+  one key, playable by switch scanning) and **Wavelyne Glide** for 808 slides
+- **Wavelyne Siren, Wavelyne Dispersion Delay, Wavelyne Grain Layers and
+  Wavelyne Storm** — a siren on a spinning rotor, a laser-zap delay, your samples
+  read as rock layers, and rain, thunder and wind made from their physics
 - **Recipe strings**: a device's settings as one line you can paste into a chat,
   and a whole rack saved as a file that still loads on a machine missing one of
   its plugins
@@ -405,6 +495,13 @@ nothing anybody can switch off.
   straight out of Explorer or Finder onto the timeline** — MIDI onto MIDI
   tracks, audio onto audio tracks, the wrong kind refused rather than silently
   given a lane of its own
+- **Find Similar and Kick and Bass Match** in the explorer — a sound's
+  look-alikes across your folders, each with its reason, and every bass in a
+  folder ranked against a kick
+- **Wavelyne Retro Record** — the last minutes of your input and your MIDI
+  keyboard, kept in memory, saved after the fact as a clip where you played it
+- **MixSir** — the mix and every part on your phone from a QR code, mixed
+  there, and any part saved to the phone as a file
 - **A face per device, drawn live.** A compressor shows what it is taking off as
   it takes it; an equaliser draws its curve over the sound passing through — and
   devices you group together carry **one** switch for the whole group
@@ -511,11 +608,13 @@ Every claim on this page is a property of the build, not a setting:
 | Claim | What enforces it |
 |---|---|
 | No AI, no model, no inference | `scripts/check-denylist.mjs` fails the build on any ML runtime or model file |
-| Nothing phones home | The same script walks the dependency graph: **no HTTP client is reachable from any Wavelyne component** except the collaboration sidecar |
+| Nothing phones home | The same script walks the dependency graph: **no HTTP client is reachable from any Wavelyne component** except `wavelyne-link`, the one network crate, which builds the collaboration sidecar and MixSir's phone sidecar |
 | Every dependency free and permissively licensed | `deny.toml` and `scripts/check-licences.mjs`. GPL and LGPL are denied; an unreadable licence is a **failure**, not a warning |
 | Both themes, 18 languages, WCAG 2.1 AA | A contrast test over every token pair in both themes, and an 18 × 2 screenshot sweep in CI |
 | A plugin cannot take the DAW down with it | Every hosted plugin runs in a `wavelyne-hostproc` process of its own. ⛔ The application binary does not even *link* a plugin loader — that lives behind a feature only the sandbox turns on, so the process you run cannot open somebody else's shared library at all |
 | Live listening keeps no sound | The `listen-private` CI gate (`scripts/check-listen-private.mjs`) fails the build if listening's code — the detectors, the engine's tap or the bridge — reaches for the file system, a sound file, an encoder or a take, if the bridge names any file but `listen.json`, or if the lessons' page opens the browser's own microphone or records it. `crates/wavelyne-app/tests/listening_keeps_nothing.rs` runs a whole listening session — the tuner, a lesson hearing notes, a calibration kept — with the data and temporary folders pointed at empty ones, and finds the temporary folder still empty and one file in the data folder: `listen.json`, under 8 KB, with no list in it longer than 16 values |
+| Retro Record never reaches an export, and keeps nothing before your yes | `crates/wavelyne-audio/tests/retro_record_is_never_printed.rs` holds its buffer to one feeder, the live audio callback, and finds no offline renderer that names it; `crates/wavelyne-app/tests/a_bounce_never_feeds_retro_record.rs` exports a song three times while it captures and finds each export bit-identical to one made without it, and the buffer holding exactly the input. `retro::tests::nothing_is_captured_before_the_producer_says_yes` and `the_wipe_gives_the_memory_back` hold the consent and the wipe; `a_wipe_leaves_nothing_in_the_hand_over_rings` (in `wavelyne-audio`) and `the_wipe_leaves_nothing_in_the_workers_scratch` find nothing of the input left between the audio thread and the buffer after a wipe; `a_link_planted_at_the_temporary_is_never_written_through` and `a_save_that_fails_half_way_leaves_no_file_of_itself` hold a save to new files of its own, all or none |
+| Find Similar's index holds no sound | `crates/wavelyne-explorer/src/similar/store.rs` writes and reads the one index file (what it keeps of a sound is measurements and hashes, never samples), and its tests refuse a truncated, foreign or hostile index whole before anything is reserved; nothing in the explorer crate opens a socket |
 
 **Live listening in lessons.** When a lesson listens to you, or you use the
 tuner or calibrate your input, Wavelyne hears the input of the audio device
@@ -529,6 +628,65 @@ course's Monitor switch, and each input's measured latency in milliseconds.
 That is numbers and names, never sound. *Monitor*, off by default, plays your
 input through the lesson's own track so you can hear yourself; it records
 nothing either.
+
+**Wavelyne Retro Record.** Retro Record keeps the last minutes of your input —
+the audio device's input (one input or a stereo pair) and your MIDI keyboard —
+so you can save something you played before you pressed record. It asks once
+before it keeps anything, and it listens only after you press *Capture*, never
+by itself and never at launch; a light that cannot be hidden stays on screen in
+every Wavelyne window while it captures or holds anything, with the time held
+and the memory it takes. **What it holds is in your computer's memory only,
+until you save**: 30 seconds to an hour of it (five minutes unless you choose),
+the newest replacing the oldest, and no sound is written to disk on its own or
+ever sent anywhere — Retro Record has no network code at all. Turning *Capture*
+off keeps what is held until you wipe it or quit. *Save* writes only the part
+you chose: as a clip on a track, its audio written at once as a WAV into
+Wavelyne's *Takes* folder like any recorded take, or as a WAV file (with a
+MIDI file beside it when you played notes) into a *Retro Record* folder beside
+it, stamped with the local date and time. Each file is made new under a name
+nothing else holds, so a save never writes over a file of yours, and one that
+fails half way leaves none of its files behind. *Wipe everything* zeroes the
+minutes it holds, and the few seconds still on their way from the audio thread
+with them, lets the MIDI go and gives the memory back at once; taking back your
+yes, or changing the length, the format or the input, does the same. Nothing of
+it outlives quitting Wavelyne: the memory goes back to the operating system.
+Its settings file, `retro.json`, holds your choices — your yes, the length, the
+format, the input, the foot-switch, the two switches — never sound. The global
+hotkey and the tray icon are off until you turn them on in *Settings ▸
+Recording*; the hotkey then registers one key combination with your operating
+system and reads no other key. A bounce never reaches it:
+`crates/wavelyne-audio/tests/retro_record_is_never_printed.rs` holds the code
+to one feeder, the live callback, and
+`crates/wavelyne-app/tests/a_bounce_never_feeds_retro_record.rs` exports a
+song while capturing and finds the buffer holding exactly the input.
+
+**MixSir, the mix on your phone.** Only while you are sending to your phone, a
+process of its own, `wavelyne-mixsir`, serves your song on port 7434 to any
+device that can reach this computer on that port. What it serves is the mix and
+one part for each track that has clips on it, rendered when you pressed *Send
+to my phone* (as 16-bit WAV, as 192 kbps MP3 and, for *Listen at the desk*, as
+Opus), with the project's name on the mix and each track's name on its part —
+and nothing else: no project file, no MIDI, no file path, no plugin's state.
+Everything but the page and its pictures needs the key in the QR's address, 32
+random bytes made for that pairing alone, never written to disk; five requests
+with a wrong key or none end the pairing. The phone sends nothing back — the
+server answers only requests to fetch — and the phone keeps a part only when you
+save it there. ⚠ The connection is plain HTTP on your own network, not
+encrypted, and the key is in the address: anyone who has the code, or can watch
+your Wi-Fi's traffic, can hear the song until you press *Stop*, pair again or
+quit. Treat the code like a room code.
+
+**Find Similar and Kick and Bass Match.** Find Similar keeps one index file,
+`find-similar.index`, in Wavelyne's data folder on this computer, built in the
+background from the WAV and MIDI files under the folders you gave the explorer
+and the bundled drum packs. For each file it holds the file's full path, size
+and date, and hashes of its bytes and of its decoded audio (a loop's: of its
+notes). For a sound it adds its length, channels, rate and depth and coarse
+measurements of its loudness and spectrum, and **no audio**: nothing in it can
+be played back. For a MIDI loop it adds the loop's rhythm, its tempo, and the
+lowest note of each onset, in order. It is sent nowhere, and deleting it costs
+one re-read of your folders. Kick and Bass Match keeps nothing at all: its
+ranking lives only on screen.
 
 The component list in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) is
 generated from the actual dependency graph on every build, so it cannot drift

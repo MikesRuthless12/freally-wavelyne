@@ -61,14 +61,29 @@ const EXIT_TOKEN: Readonly<Record<CutKind, string>> = {
   modal: '--duration-modal-close',
 };
 
+/** The token the entry of each kind runs on — the mask comes off when it ends. */
+const ENTRY_TOKEN: Readonly<Record<CutKind, string>> = {
+  moment: '--duration-cut',
+  panel: '--duration-panel-show',
+  modal: '--duration-modal-open',
+};
+
 /** What the cut is doing to an element right now. */
 export interface CutState {
   /** Is the element still on screen? `false` once the exit has finished. */
   readonly rendered: boolean;
   /** The class that carries the animation — `wavelyne-cut` or `wavelyne-fade`. */
   readonly className: 'wavelyne-cut' | 'wavelyne-fade';
-  /** Which way it is going. */
-  readonly direction: 'in' | 'out';
+  /**
+   * Which way it is going — or `rest`, shown and still.
+   *
+   * ⛔⛔ **`rest` once the entry has run** — TASK-430A (carried from 425.5b).
+   * ▶ It was `in` for as long as the element was shown, so `motion.css` kept
+   * the wipe's `mask-image` on at rest: a stacking context that clipped a
+   * fixed-position child (the Lessons region's Listen dialog, portalled out for
+   * it; the arrangement's ClipMenu still inside). No mask rule matches `rest`.
+   */
+  readonly direction: 'in' | 'out' | 'rest';
 }
 
 /**
@@ -87,6 +102,7 @@ export interface CutState {
 export function useCut(show: boolean, kind: CutKind = 'moment'): CutState {
   const reduced = useReducedMotion();
   const [leaving, setLeaving] = useState(false);
+  const [entering, setEntering] = useState(show);
   const everShown = useRef(show);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -95,8 +111,21 @@ export function useCut(show: boolean, kind: CutKind = 'moment'): CutState {
     if (show) {
       everShown.current = true;
       setLeaving(false);
-      return;
+      setEntering(true);
+      // ⛔ The mask on only while the wipe runs (TASK-430A): `rest` when the
+      // entry ends — the longer of the wipe and the reduced-motion fade, so
+      // neither is cut short.
+      timer.current = setTimeout(
+        () => {
+          setEntering(false);
+        },
+        Math.max(cutDurationMs(ENTRY_TOKEN[kind]), cutDurationMs('--duration-fast')),
+      );
+      return () => {
+        clearTimeout(timer.current);
+      };
     }
+    setEntering(false);
     // ⚠ Nothing to animate out of if it was never in. Without this an element
     // that starts hidden mounts, plays an exit, and unmounts — on every launch.
     if (!everShown.current) return;
@@ -130,7 +159,7 @@ export function useCut(show: boolean, kind: CutKind = 'moment'): CutState {
     // motion is a different path, and `motion.css` has no reduced variant of
     // `.wavelyne-cut` — so the mask layer cannot be mounted-but-not-animated.
     className: reduced ? 'wavelyne-fade' : 'wavelyne-cut',
-    direction: show ? 'in' : 'out',
+    direction: show ? (entering ? 'in' : 'rest') : 'out',
     // ⚠ **The kind is not handed back.** Each element that cuts writes its own
     // as a literal on its wipe — `data-panel-cut` on a region, `data-modal-cut`
     // on Settings — which `motion.css` times by; a flag carried out of here was

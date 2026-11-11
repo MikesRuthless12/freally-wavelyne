@@ -26,6 +26,33 @@
 use crate::encode::{self, EncodeError};
 use crate::serve::Format;
 
+/// ⛔⛔ **WHAT THE SIDECAR SAYS ON `stdout` ONCE IT IS SERVING** — TASK-437.
+///
+/// ▶ The application shows the QR only after this line. ⚠ Polling the port
+/// instead would answer *something is listening*, which is also true of
+/// another program holding 7434 while this sidecar exited — a QR that leads a
+/// phone to a stranger's server. One line, written after the bind and the
+/// encode, and nothing else is ever written there.
+///
+/// ⚠ **Mirrored in `wavelyne-app/src/phone.rs`** (the application may not
+/// depend on this crate), and `serve.rs`'s tests read that file to hold the two
+/// to one value.
+pub const READY: &str = "ready";
+
+/// ⛔ **How the sidecar ends, by its exit code**, so the application can say
+/// *why* in a sentence without reading `stderr` (which it inherits and never
+/// parses). ⚠ Zero is an ordinary end: `stdin` closed, or a pairing that
+/// closed itself after five bad tokens.
+pub mod exit {
+    /// ⛔ Port 7434 is taken, or the platform refused the bind.
+    pub const PORT_TAKEN: i32 = 2;
+    /// ⚠ The framed stems were malformed or out of bounds — a framing bug on
+    /// one side, never anything a producer did.
+    pub const BAD_PAYLOAD: i32 = 3;
+    /// The stems would not encode.
+    pub const ENCODE_FAILED: i32 = 4;
+}
+
 /// ⛔ **One part, as the phone is told about it.**
 ///
 /// ⚠ **Sizes are in the manifest**, because § 6 requires the page to say

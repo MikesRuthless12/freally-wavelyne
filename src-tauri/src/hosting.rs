@@ -1305,15 +1305,16 @@ fn as_event(note: &wavelyne_dsp::device::TimedNote) -> Option<Event> {
             key: note,
             velocity: f64::from(velocity),
         }),
-        // ⚠ **Release velocity 0.0**, because Wavelyne's own note-off carries
-        // none. ⛔ Not 1.0: a plugin that maps release velocity to a release
-        // time would give every note the longest tail it has, which is audible
-        // and wrong in one direction rather than neutral.
-        wavelyne_dsp::device::NoteMessage::Off { note } => Some(Event::NoteOff {
+        // ⛔⛔ **The release velocity, as CLAP and VST 3 both take it: `0.0 ..= 1.0`** —
+        // TASK-437T (`wavelyne_host` hands the number to each format's own note-off). ⚠ A
+        // release nobody gave goes out as it always did, at 0.0 — what a plugin hears from
+        // every keyboard that senses no release. ⛔ Not MIDI's 64, nor 1.0: a plugin that maps
+        // release velocity to a release time would hear a lift nobody made.
+        wavelyne_dsp::device::NoteMessage::Off { note, velocity } => Some(Event::NoteOff {
             sample_offset,
             channel: 0,
             key: note,
-            velocity: 0.0,
+            velocity: plugin_release(velocity),
         }),
         // ⛔⛔ **THE TRACK'S WHEELS, AS EVERY PLUGIN READS A KEYBOARD'S** —
         // TASK-381: MIDI's pitch-bend at the wheel's own place (the plugin
@@ -1337,6 +1338,16 @@ fn as_event(note: &wavelyne_dsp::device::TimedNote) -> Option<Event> {
                 channel: 0,
                 value: f64::from(amount),
             },
+            // ⛔ TASK-449: Wavelyne Glide's bend-range handshake (RPN 0,0), as MIDI's own
+            // controllers — the seven bits back exactly (`Event::midi_bytes` rounds ×127).
+            wavelyne_dsp::device::Expression::Controller { controller, value } => {
+                Event::Controller {
+                    sample_offset,
+                    channel: 0,
+                    controller: controller & 0x7F,
+                    value: f64::from(value.min(127)) / 127.0,
+                }
+            }
         }),
         // ⚠ Everything else — per-note pressure, timbre, all-off — has no
         // lossless event yet. ⛔ Dropped rather than approximated: a per-note
@@ -1382,14 +1393,39 @@ fn as_note(event: &Event) -> Option<wavelyne_dsp::device::TimedNote> {
             message: wavelyne_dsp::device::NoteMessage::on(key, unit_velocity(velocity)),
         }),
         Event::NoteOff {
-            sample_offset, key, ..
+            sample_offset,
+            key,
+            velocity,
+            ..
         } if key <= MAX_KEY => Some(wavelyne_dsp::device::TimedNote {
             frame: sample_offset,
-            // ⚠ The release velocity is dropped, because there is nowhere in
-            // Wavelyne's note type to keep it. See `as_event` for the other end.
-            message: wavelyne_dsp::device::NoteMessage::Off { note: key },
+            // ⛔ TASK-437T: its release velocity kept — see [`engine_release`].
+            message: wavelyne_dsp::device::NoteMessage::off_with(key, engine_release(velocity)),
         }),
         _ => None,
+    }
+}
+
+/// ⛔ **The engine's release velocity as a plugin's note-off takes it** — TASK-437T. ⚠ The
+/// release nobody gave (`NoteMessage::DEFAULT_RELEASE`) is 0.0, as it always went out; anything
+/// not a number, nothing.
+fn plugin_release(velocity: f32) -> f64 {
+    if velocity == wavelyne_dsp::device::NoteMessage::DEFAULT_RELEASE || !velocity.is_finite() {
+        0.0
+    } else {
+        f64::from(velocity.clamp(0.0, 1.0))
+    }
+}
+
+/// ⛔ **A plugin's release velocity as the engine's** — TASK-437T, [`plugin_release`]'s
+/// inverse. ⚠ Untrusted, like its note-on's: a 0.0 (what nearly every plugin sends), anything
+/// below it and a NaN are the release nobody gave; past 1.0 is the fastest.
+#[allow(clippy::cast_possible_truncation)]
+fn engine_release(velocity: f64) -> f32 {
+    if velocity > 0.0 {
+        velocity.min(1.0) as f32
+    } else {
+        wavelyne_dsp::device::NoteMessage::DEFAULT_RELEASE
     }
 }
 
@@ -1398,7 +1434,7 @@ fn as_note(event: &Event) -> Option<wavelyne_dsp::device::TimedNote> {
 /// zero: a note the plugin plainly sent is heard and recorded, and a
 /// zero-velocity note-on is a release to a clip (`capture`'s `wire_velocity`
 /// writes it as 0) — so a −0.5, a −∞ or a 0 is the softest note MIDI has (the
-/// review of B-2). A note-off carries no velocity here at all.
+/// review of B-2). A note-off's velocity is [`engine_release`]'s.
 #[allow(clippy::cast_possible_truncation)]
 fn unit_velocity(velocity: f64) -> f32 {
     /// The softest note-on there is: velocity 1 of 127.
@@ -2249,6 +2285,56 @@ mod tests {
                 channel: 0,
                 value: 0.25,
             })
+        );
+    }
+
+    /// ⛔⛔ **A NOTE-OFF'S VELOCITY REACHES A HOSTED PLUGIN, AND COMES BACK FROM ONE** —
+    /// TASK-437T. CLAP's and VST 3's note-off both take `0.0 ..= 1.0`; `wavelyne_host` hands
+    /// the number to each as its own event (`clap_event_note::velocity`, `NoteOffEvent::velocity`).
+    /// ⚠ A release nobody gave goes out as it always did, at 0.0 — not MIDI's 64, which a
+    /// plugin mapping release to a tail would hear as a real lift — and a plugin's own 0.0 comes
+    /// back as the release nobody gave.
+    #[test]
+    fn a_note_offs_velocity_reaches_a_plugin_and_a_plugins_comes_back() {
+        use wavelyne_dsp::device::{NoteMessage, TimedNote};
+        use wavelyne_host::device::Event;
+        let at = |message| TimedNote { frame: 9, message };
+        let off = |velocity: f64| Event::NoteOff {
+            sample_offset: 9,
+            channel: 0,
+            key: 62,
+            velocity,
+        };
+        assert_eq!(
+            super::as_event(&at(NoteMessage::off_with(62, 20.0 / 127.0))),
+            Some(off(f64::from(20.0_f32 / 127.0))),
+            "⛔ the release velocity did not reach the plugin"
+        );
+        assert_eq!(
+            super::as_event(&at(NoteMessage::off_with(62, 1.0))),
+            Some(off(1.0))
+        );
+        assert_eq!(
+            super::as_event(&at(NoteMessage::off(62))),
+            Some(off(0.0)),
+            "a release nobody gave goes out as it always did"
+        );
+        assert_eq!(
+            super::as_note(&off(0.25)).map(|note| note.message),
+            Some(NoteMessage::off_with(62, 0.25)),
+            "⛔ a plugin's release velocity was dropped on its way in"
+        );
+        for unsaid in [0.0, -1.0, f64::NAN] {
+            assert_eq!(
+                super::as_note(&off(unsaid)).map(|note| note.message),
+                Some(NoteMessage::off(62)),
+                "a plugin's {unsaid} is the release nobody gave"
+            );
+        }
+        assert_eq!(
+            super::as_note(&off(3.0)).map(|note| note.message),
+            Some(NoteMessage::off_with(62, 1.0)),
+            "past the fastest is the fastest"
         );
     }
 
@@ -4560,15 +4646,24 @@ mod tests {
                 .join("\n")
         };
         let body = body_of("export_companion");
+        for needle in ["start_offline_voices(", "companion::export_hosted("] {
+            assert!(
+                body.contains(needle),
+                "⛔ `export_companion` never calls `{needle}` — the export renders without the \
+                 producer's plugins"
+            );
+        }
+        // ⚠ The start is shared with the phone's render (`start_offline_voices`): its own plugins,
+        // started from the plan.
+        let start = body_of("start_offline_voices");
         for needle in [
             "offline_plan_now(",
             "hosting::OfflineVoices::start(",
             "hosting::spawn_offline",
-            "companion::export_hosted(",
         ] {
             assert!(
-                body.contains(needle),
-                "⛔ `export_companion` never calls `{needle}` — the export renders without the \
+                start.contains(needle),
+                "⛔ `start_offline_voices` never calls `{needle}` — the export renders without the \
                  producer's plugins"
             );
         }

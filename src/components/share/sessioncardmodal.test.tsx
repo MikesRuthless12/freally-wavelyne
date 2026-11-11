@@ -107,6 +107,19 @@ describe('the session card is a modal, and behaves like one', () => {
     expect(document.activeElement).toBe(first);
   });
 
+  it('⛔ TASK-437I: Save is its one rendered key; Copy an icon beside it, Close an icon in its bar', () => {
+    openWithFacts();
+    render(<SessionCard />);
+    const keys = screen.getByRole('dialog').querySelectorAll('.wavelyne-hard-button');
+    expect([...keys].map((key) => key.getAttribute('data-testid'))).toEqual(['session-card-save']);
+    expect(screen.getByTestId('session-card-copy')).toHaveClass('wavelyne-kit-cap');
+    // ⚠ This file renders without the catalogues: a name is its key.
+    expect(screen.getByTestId('session-card-copy')).toHaveAccessibleName('sessionCard.copy');
+    const close = screen.getByTestId('session-card-close');
+    expect(close).toHaveClass('wavelyne-kit-cap');
+    expect(close.closest('header')).not.toBeNull();
+  });
+
   it('⚠ the three actions are real buttons, not bare text', () => {
     openWithFacts();
     render(<SessionCard />);

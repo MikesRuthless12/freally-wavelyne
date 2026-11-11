@@ -106,6 +106,8 @@ const FLAT_IN = 0.014;
 const MAX_PRONATION = 12 * DEG;
 /** Two hands closer than this (wrist to wrist, m) are crossing: one goes over. */
 const CROSS_GAP = 0.08;
+/** ⛔ TASK-437K: how far beside the other a resting hand sits — clear of crossing (m). */
+const REST_BESIDE = CROSS_GAP + 0.04;
 /** How high and how far in a crossing hand passes over the other. */
 const CROSS_LIFT = 0.055;
 const CROSS_IN = 0.03;
@@ -123,6 +125,14 @@ export const PLAYING_LANES: Lanes = {
   ring: 0.0105,
   little: 0.0295,
 };
+
+/**
+ * ⛔ C3 (488.2): the farthest a resting hand is drawn beside the other — where it would play the
+ * keyboard's last key with its little finger (C8 for the right hand, A0 for the left), so it is
+ * never drawn past the keys.
+ */
+const REST_HIGHEST = place(HIGHEST).x - PLAYING_LANES.little;
+const REST_LOWEST = place(LOWEST).x + PLAYING_LANES.little;
 
 /**
  * Where a finger (the thumb, if `thumb`) meets key `pitch` (stage
@@ -1165,8 +1175,18 @@ export function poseHands(
 ): void {
   placeAt(song.right, t, right);
   placeAt(song.left, t, left);
+  // ⛔⛔ TASK-437K (the owner, 2026-11-04: *"it should never cross the hands if at all possible"*):
+  // a hand at rest sits on its own side of the other — drawn there as it lifts, eased by its rest
+  // — never left across it where its last position happened to be.
+  const restRight = restAt(song.right, t);
+  const restLeft = restAt(song.left, t);
+  // ⛔ C3 (488.2): and never past the keyboard — at most where it would play the last key.
+  const besideRight = Math.min(left[0]! + REST_BESIDE, REST_HIGHEST);
+  right[0] = right[0]! + Math.max(0, besideRight - right[0]!) * restRight;
+  const besideLeft = Math.max(right[0] - REST_BESIDE, REST_LOWEST);
+  left[0] = left[0]! - Math.max(0, left[0]! - besideLeft) * restLeft;
   // Crossing (owner instruction 49): the hand that moved last goes over.
-  const gap = right[0]! - left[0]!;
+  const gap = right[0] - left[0];
   const crossing = Math.min(1, Math.max(0, (CROSS_GAP - gap) / 0.03));
   const eased = crossing * crossing * (3 - 2 * crossing);
   const rightOver = lastMove(song.right, t) >= lastMove(song.left, t);
@@ -1174,7 +1194,7 @@ export function poseHands(
     const place3 = side === 'right' ? right : left;
     const over = side === 'right' ? rightOver : !rightOver;
     const lift = over ? CROSS_LIFT * eased : 0;
-    const rest = restAt(song[side], t);
+    const rest = side === 'right' ? restRight : restLeft;
     if (report) {
       report.lift[side] = lift;
       report.rest[side] = rest;

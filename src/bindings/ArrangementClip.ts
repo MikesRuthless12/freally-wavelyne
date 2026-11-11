@@ -94,4 +94,9 @@ takeLane: number,
  * ⚠ **An opaque token: compare it, never order it.** Absent for a blank
  * clip, which has no source to ask about.
  */
-sourceRevision?: string, };
+sourceRevision?: string, 
+/**
+ * ⛔⛔ **WHICH GROUP IT MOVES, MUTES AND DELETES WITH** — TASK-437S: its place in the
+ * project's clip groups, or none. ⚠ Optional on the page's side, as `locked` is.
+ */
+group?: number, };

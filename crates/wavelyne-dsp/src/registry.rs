@@ -7924,6 +7924,1241 @@ const DUCKER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// ⛔ `Wavelyne Kick Carve`'s controls, in panel order — TASK-442, FR-133 (Freally Lowend's
+/// plan's controls under plain names). ⚠ The four the card leads with are the four a producer
+/// reaches for: how deep, where (sub to punch), how long, and the hold.
+const KICK_CARVE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "depth",
+        "Depth",
+        Unit::Decibels,
+        0.0,
+        24.0,
+        9.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "tune",
+        "Tune-In",
+        Unit::Percent,
+        0.0,
+        100.0,
+        30.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "follow",
+        "Follow",
+        Unit::Percent,
+        25.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "hold",
+        "Hold",
+        Unit::Milliseconds,
+        0.0,
+        20.0,
+        5.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("mode", "Mode", &["Spectrum", "Bell"], 0.0),
+    ParamSpec::new(
+        "width",
+        "Width Q",
+        Unit::None,
+        0.7,
+        8.0,
+        3.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "range_low",
+        "Range Low",
+        Unit::Hertz,
+        20.0,
+        400.0,
+        20.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "range_high",
+        "Range High",
+        Unit::Hertz,
+        20.0,
+        400.0,
+        400.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "lookahead",
+        "Lookahead",
+        Unit::Milliseconds,
+        0.0,
+        5.0,
+        1.5,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("mid_only", "Mid Only", &["Off", "On"], 0.0),
+];
+
+/// ⛔ `Wavelyne Bass Unison`'s controls, in panel order — TASK-443, FR-134 (Freally
+/// Lowend's plan's controls under plain names). ⚠ Sync's divisions are bars and beats, not a
+/// delay's: a rotation is slow.
+const BASS_UNISON_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        2.0,
+        8.0,
+        4.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "detune",
+        "Detune",
+        Unit::Cents,
+        0.0,
+        35.0,
+        18.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "rate",
+        "Rate",
+        Unit::Hertz,
+        0.02,
+        10.0,
+        0.25,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::choice(
+        "sync",
+        "Sync",
+        &[
+            "Free", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars", "16 bars",
+        ],
+        0.0,
+    ),
+    ParamSpec::new(
+        "stages",
+        "Stages",
+        Unit::Count,
+        4.0,
+        12.0,
+        8.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "rotation",
+        "Rotation Depth",
+        Unit::Percent,
+        0.0,
+        100.0,
+        60.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover",
+        "Crossover",
+        Unit::Hertz,
+        40.0,
+        300.0,
+        120.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "width",
+        "Width",
+        Unit::Percent,
+        0.0,
+        150.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "weight",
+        "Weight",
+        Unit::Decibels,
+        0.0,
+        18.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("low_detune", "Low Detune", &["Off", "On"], 0.0),
+    ParamSpec::choice("guard", "Mono Guard", &["Off", "On"], 1.0),
+];
+
+/// ⛔⛔ **THE FORTY FEELS, AND CUSTOM** — Wavelyne Groove's and the Groove Kit's Feel A and
+/// Feel B (TASK-445). ⚠ In the factory library's order (`crate::groove::FACTORY`), held to it
+/// by `groove`'s tests; `Custom` is the device's own feel, edited on its face and kept with it.
+pub(crate) const FEEL_CHOICES: &[&str] = &[
+    "Grid Tight",
+    "Laid-Back Backbeat",
+    "Pushed Backbeat",
+    "Pocket Eighths",
+    "Driving Eighths",
+    "Half-Time Heavy",
+    "Sixteenth Funk Pocket",
+    "Behind-the-Beat Soul",
+    "Ahead Funk Push",
+    "Dragged Clap Soul",
+    "Gospel Sway",
+    "Wobble Neo",
+    "Lazy Boom Bap",
+    "Lo-Fi Stagger",
+    "Trap Roll Rush",
+    "Late Clap Trap",
+    "Dusty 16th Swing",
+    "Half-Swing Boom",
+    "Steady Four",
+    "Rolling Drift",
+    "Deep House Swing",
+    "Breakbeat Rush",
+    "Two-Step Skip",
+    "Machine Wobble",
+    "Medium Swing",
+    "Loose Triplet Swing",
+    "Fast Swing",
+    "Blues Shuffle",
+    "Half-Time Shuffle",
+    "Brush Ballad Drift",
+    "Tresillo Lean",
+    "Late One Drop",
+    "Skank Lean",
+    "Triplet Roll 12/8",
+    "Punk Rush",
+    "Gallop Double Kick",
+    "Doom Drag",
+    "Slow Ballad Sway",
+    "Heavy Dub Drag",
+    "Loose Drummer",
+    "Custom",
+];
+
+/// A lane's offset, `-60 ..= 60` ms.
+const fn lane_offset(id: &'static str, name: &'static str) -> ParamSpec {
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Milliseconds,
+        -60.0,
+        60.0,
+        0.0,
+        Taper::Linear,
+        1,
+    )
+}
+
+/// A lane's depth, `0 ..= 200` %.
+const fn lane_depth(id: &'static str, name: &'static str) -> ParamSpec {
+    ParamSpec::new(id, name, Unit::Percent, 0.0, 200.0, 100.0, Taper::Linear, 0)
+}
+
+/// ⛔ `Wavelyne Groove`'s controls, in panel order — TASK-446 (Freally Feel's plan, its
+/// FR-004–FR-007). ⚠ The lanes' offsets and depths are controls, so each is automated and
+/// carried by a recipe line like any knob; the twelve lanes are `crate::groove::LANES`' order.
+const GROOVE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("feel_a", "Feel A", FEEL_CHOICES, 1.0),
+    ParamSpec::choice("feel_b", "Feel B", FEEL_CHOICES, 0.0),
+    ParamSpec::new(
+        "blend",
+        "Blend",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "depth",
+        "Depth",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("between", "Between Steps", &["Snap", "Interpolate"], 1.0),
+    ParamSpec::choice(
+        "lookahead",
+        "Lookahead",
+        &["0 ms", "5 ms", "10 ms", "20 ms", "40 ms", "80 ms"],
+        3.0,
+    ),
+    lane_offset("kick_offset", "Kick Offset"),
+    lane_offset("snare_offset", "Snare Offset"),
+    lane_offset("clap_offset", "Clap Offset"),
+    lane_offset("rim_offset", "Rim Offset"),
+    lane_offset("closed_hat_offset", "Closed Hat Offset"),
+    lane_offset("open_hat_offset", "Open Hat Offset"),
+    lane_offset("ride_offset", "Ride Offset"),
+    lane_offset("crash_offset", "Crash Offset"),
+    lane_offset("low_tom_offset", "Low Tom Offset"),
+    lane_offset("mid_tom_offset", "Mid Tom Offset"),
+    lane_offset("high_tom_offset", "High Tom Offset"),
+    lane_offset("percussion_offset", "Percussion Offset"),
+    lane_depth("kick_depth", "Kick Depth"),
+    lane_depth("snare_depth", "Snare Depth"),
+    lane_depth("clap_depth", "Clap Depth"),
+    lane_depth("rim_depth", "Rim Depth"),
+    lane_depth("closed_hat_depth", "Closed Hat Depth"),
+    lane_depth("open_hat_depth", "Open Hat Depth"),
+    lane_depth("ride_depth", "Ride Depth"),
+    lane_depth("crash_depth", "Crash Depth"),
+    lane_depth("low_tom_depth", "Low Tom Depth"),
+    lane_depth("mid_tom_depth", "Mid Tom Depth"),
+    lane_depth("high_tom_depth", "High Tom Depth"),
+    lane_depth("percussion_depth", "Percussion Depth"),
+];
+
+/// ⛔ `Wavelyne Groove Kit`'s controls — TASK-446: its own pattern played in a feel, and its
+/// level. ⚠ Its pattern is its own, so it reads ahead of the playhead and plays a feel's early
+/// notes early with no latency at all.
+const GROOVE_KIT_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "pattern",
+        "Pattern",
+        &[
+            "Off",
+            "Backbeat",
+            "Half-Time",
+            "Four on the Floor",
+            "Boom Bap",
+            "Shuffle",
+            "Two-Step",
+            "Sixteenths",
+        ],
+        0.0,
+    ),
+    ParamSpec::choice("feel_a", "Feel A", FEEL_CHOICES, 1.0),
+    ParamSpec::choice("feel_b", "Feel B", FEEL_CHOICES, 0.0),
+    ParamSpec::new(
+        "blend",
+        "Blend",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "depth",
+        "Depth",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -24.0,
+        6.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// ⛔ `Wavelyne Chord Trigger`'s controls — TASK-448 (Freally Playmaker's plan, its
+/// FR-001–FR-006). ⚠ The shapes are `chord_trigger::SHAPES`' order, then the eight of the
+/// device's own library.
+const CHORD_TRIGGER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "map",
+        "Chord Map",
+        &["Chromatic", "Major Key", "Minor Key"],
+        1.0,
+    ),
+    ParamSpec::choice("root", "Root", ROOTS, 0.0),
+    ParamSpec::choice(
+        "shape",
+        "Shape",
+        &[
+            "Major",
+            "Minor",
+            "Diminished",
+            "Augmented",
+            "Sus2",
+            "Sus4",
+            "Power",
+            "Major 6",
+            "Minor 6",
+            "Major 7",
+            "Minor 7",
+            "Dominant 7",
+            "Half-Diminished",
+            "Diminished 7",
+            "Minor-Major 7",
+            "Add 9",
+            "Major 9",
+            "Minor 9",
+            "Dominant 9",
+            "Spread Major",
+            "Spread Minor",
+            "Major 7 Drop 2",
+            "Minor 7 Drop 2",
+            "Dominant 7 Drop 2",
+            "Major 7 Drop 3",
+            "Minor 7 Drop 3",
+            "Dominant 7 Drop 3",
+            "User 1",
+            "User 2",
+            "User 3",
+            "User 4",
+            "User 5",
+            "User 6",
+            "User 7",
+            "User 8",
+        ],
+        0.0,
+    ),
+    ParamSpec::choice(
+        "inversion",
+        "Inversion",
+        &["Voice-Led", "Root Position", "1st", "2nd", "3rd"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "register",
+        "Register",
+        Unit::None,
+        36.0,
+        84.0,
+        60.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("bass", "Bass Note", &["Off", "On"], 1.0),
+    ParamSpec::new(
+        "bass_octave",
+        "Bass Octave",
+        Unit::Count,
+        0.0,
+        4.0,
+        2.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("latch", "Latch", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "strum",
+        "Strum",
+        Unit::Milliseconds,
+        0.0,
+        60.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("direction", "Direction", &["Up", "Down", "Alternate"], 0.0),
+    ParamSpec::new(
+        "bass_split",
+        "Bass Split",
+        Unit::None,
+        0.0,
+        127.0,
+        48.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "control_split",
+        "Control Split",
+        Unit::None,
+        0.0,
+        127.0,
+        96.0,
+        Taper::Stepped,
+        0,
+    ),
+];
+
+/// ⛔ `Wavelyne Glide`'s controls — TASK-449 (Freally Playmaker's plan, its FR-010–FR-016).
+const GLIDE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "rule",
+        "Slide On",
+        &[
+            "Every Note",
+            "Every Offbeat Note",
+            "Every Nth Note",
+            "Notes Shorter Than",
+            "Leaps Of",
+            "Marked In The Lane",
+            "Never",
+        ],
+        1.0,
+    ),
+    ParamSpec::new(
+        "every",
+        "Every",
+        Unit::Count,
+        2.0,
+        8.0,
+        2.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "shorter",
+        "Shorter Than",
+        Unit::Milliseconds,
+        20.0,
+        1_000.0,
+        250.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "leap",
+        "Leap",
+        Unit::Semitones,
+        1.0,
+        24.0,
+        3.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "time",
+        "Slide Time",
+        Unit::Milliseconds,
+        5.0,
+        2_000.0,
+        120.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice(
+        "sync",
+        "Sync",
+        &["Free", "1/64", "1/32", "1/16", "1/8", "1/4", "1/2", "1 bar"],
+        0.0,
+    ),
+    ParamSpec::choice(
+        "curve",
+        "Curve",
+        &[
+            "Linear",
+            "Ease In",
+            "Ease Out",
+            "S-Curve",
+            "Exponential",
+            "Bézier",
+        ],
+        3.0,
+    ),
+    ParamSpec::new(
+        "bend_range",
+        "Bend Range",
+        Unit::Semitones,
+        1.0,
+        48.0,
+        12.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("handshake", "Handshake", &["RPN", "Manual"], 0.0),
+    ParamSpec::choice("legato", "Legato", &["Off", "On"], 1.0),
+    ParamSpec::choice("past", "Past the Range", &["Clamp", "Split"], 0.0),
+    ParamSpec::new(
+        "lane_bars",
+        "Lane Bars",
+        Unit::Count,
+        1.0,
+        4.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("lane_grid", "Lane Grid", &["1/16", "1/8", "1/4"], 0.0),
+    // ⚠ Notes under the split are the line that slides; those at or above it pass — so a
+    // chord from Wavelyne Chord Trigger keeps its voices while its bass glides.
+    ParamSpec::new(
+        "split",
+        "Split",
+        Unit::None,
+        0.0,
+        127.0,
+        60.0,
+        Taper::Stepped,
+        0,
+    ),
+];
+
+/// A Storm control in `0 ..= 100` %.
+const fn storm_percent(id: &'static str, name: &'static str, default: f64) -> ParamSpec {
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Percent,
+        0.0,
+        100.0,
+        default,
+        Taper::Linear,
+        0,
+    )
+}
+
+/// ⛔⛔ `Wavelyne Storm`'s controls — Phase M9, TASK-467–469 (Freally Downpour's plan, its
+/// FR-001–FR-025), in panel order; `devices::storm::controls` names each index and a test holds
+/// the two together. ⚠ **Rain** and **Storm** are the two macros (the plan's Downpour and Storm);
+/// **Output** is the render option (the full storm, or its rain, thunder or wind alone, TASK-460's
+/// answer); **Quality** is Draft, Normal or Ultra.
+const STORM_PARAMS: &[ParamSpec] = &[
+    storm_percent("rain", "Rain", 40.0),
+    storm_percent("storm", "Storm", 0.0),
+    ParamSpec::choice(
+        "storm_curve",
+        "Storm Curve",
+        &["Even", "Slow Build", "Fast Build", "S-Curve"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "drop_size",
+        "Drop Size",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    storm_percent("bubbles", "Bubbles", 50.0),
+    ParamSpec::choice("root", "Root", ROOTS, 0.0),
+    ParamSpec::choice(
+        "scale",
+        "Scale",
+        &[
+            "Chromatic",
+            "Major",
+            "Minor",
+            "Major Pentatonic",
+            "Minor Pentatonic",
+            "Dorian",
+            "Whole Tone",
+        ],
+        1.0,
+    ),
+    storm_percent("key_snap", "Key Snap", 0.0),
+    storm_percent("wind", "Wind", 20.0),
+    ParamSpec::new(
+        "direction",
+        "Direction",
+        Unit::Degrees,
+        0.0,
+        359.0,
+        270.0,
+        Taper::Linear,
+        0,
+    ),
+    storm_percent("gust", "Gust", 40.0),
+    storm_percent("whistle", "Whistle", 20.0),
+    ParamSpec::new(
+        "flash_rate",
+        "Flash Rate",
+        Unit::Count,
+        0.0,
+        30.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "distance",
+        "Distance",
+        Unit::Percent,
+        10.0,
+        400.0,
+        100.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    storm_percent("rumble", "Rumble", 70.0),
+    storm_percent("crackle", "Crackle", 60.0),
+    ParamSpec::new(
+        "strokes",
+        "Return Strokes",
+        Unit::Count,
+        1.0,
+        6.0,
+        2.0,
+        Taper::Stepped,
+        0,
+    ),
+    storm_percent("echo", "Terrain Echo", 40.0),
+    ParamSpec::new(
+        "temperature",
+        "Temperature",
+        Unit::Degrees,
+        -20.0,
+        40.0,
+        15.0,
+        Taper::Linear,
+        0,
+    ),
+    storm_percent("humidity", "Humidity", 70.0),
+    ParamSpec::new(
+        "split",
+        "Split",
+        Unit::None,
+        0.0,
+        127.0,
+        48.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "layer",
+        "Output",
+        &["Full Storm", "Rain", "Thunder", "Wind"],
+        0.0,
+    ),
+    ParamSpec::choice("quality", "Quality", &["Draft", "Normal", "Ultra"], 1.0),
+    ParamSpec::new(
+        "release",
+        "Release",
+        Unit::Seconds,
+        0.05,
+        10.0,
+        0.4,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "width",
+        "Width",
+        Unit::Percent,
+        0.0,
+        150.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "seed",
+        "Seed",
+        Unit::Count,
+        0.0,
+        9_999.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -24.0,
+        6.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// ⛔⛔ `Wavelyne Siren`'s controls — Phase M9, TASK-461 (Freally Klaxon's plan, its FR-001–FR-014),
+/// in panel order; `devices::siren::controls` names each index and a test holds the two together.
+/// ⚠ The six the card leads with are the siren: its type, its shape, how far and how fast it
+/// sweeps, its rotor and how long that rotor takes to spin down. The pattern, the sequence and the
+/// matrix are the device's own block (`devices::siren::state`), edited on its face.
+const SIREN_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("type", "Siren Type", &crate::devices::siren::TYPES, 0.0),
+    ParamSpec::choice("shape", "Shape", &crate::devices::siren::SHAPES, 1.0),
+    ParamSpec::new(
+        "range",
+        "Range",
+        Unit::Semitones,
+        0.0,
+        48.0,
+        12.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "rate",
+        "LFO Rate",
+        Unit::Hertz,
+        0.01,
+        40.0,
+        0.4,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::choice("rotor", "Rotor", &crate::devices::siren::ROTOR_CHOICES, 1.0),
+    ParamSpec::new(
+        "spin_down",
+        "Spin-Down",
+        Unit::Seconds,
+        0.2,
+        12.0,
+        2.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::choice("mode", "Mode", &crate::devices::siren::MODES, 0.0),
+    ParamSpec::new(
+        "glide",
+        "Glide",
+        Unit::Milliseconds,
+        0.0,
+        5_000.0,
+        60.0,
+        Taper::Squared,
+        0,
+    ),
+    ParamSpec::choice(
+        "glide_mode",
+        "Glide Mode",
+        &crate::devices::siren::GLIDE_MODES,
+        0.0,
+    ),
+    ParamSpec::choice(
+        "lfo_shape",
+        "LFO Shape",
+        &crate::devices::siren::LFO_SHAPES,
+        1.0,
+    ),
+    ParamSpec::choice("sync", "Sync", &crate::devices::siren::LFO_SYNCS, 0.0),
+    ParamSpec::new(
+        "interval",
+        "Interval",
+        Unit::Semitones,
+        1.0,
+        12.0,
+        5.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "pitch_env",
+        "Pitch Env",
+        Unit::Semitones,
+        -48.0,
+        48.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "pitch_env_time",
+        "Pitch Env Time",
+        Unit::Milliseconds,
+        0.1,
+        10_000.0,
+        150.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "attack",
+        "Attack",
+        Unit::Milliseconds,
+        0.5,
+        5_000.0,
+        5.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "decay",
+        "Decay",
+        Unit::Milliseconds,
+        1.0,
+        10_000.0,
+        400.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "sustain",
+        "Sustain",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "release",
+        "Release",
+        Unit::Milliseconds,
+        5.0,
+        10_000.0,
+        600.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "env2_attack",
+        "Envelope 2 Attack",
+        Unit::Milliseconds,
+        0.5,
+        5_000.0,
+        200.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "env2_decay",
+        "Envelope 2 Decay",
+        Unit::Milliseconds,
+        1.0,
+        10_000.0,
+        800.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "env2_sustain",
+        "Envelope 2 Sustain",
+        Unit::Percent,
+        0.0,
+        100.0,
+        40.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "env2_release",
+        "Envelope 2 Release",
+        Unit::Milliseconds,
+        5.0,
+        10_000.0,
+        800.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "lfo2_rate",
+        "LFO 2 Rate",
+        Unit::Hertz,
+        0.01,
+        40.0,
+        0.2,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::choice(
+        "lfo2_shape",
+        "LFO 2 Shape",
+        &crate::devices::siren::LFO_SHAPES,
+        0.0,
+    ),
+    ParamSpec::new(
+        "lfo3_rate",
+        "LFO 3 Rate",
+        Unit::Hertz,
+        0.01,
+        40.0,
+        6.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::choice(
+        "lfo3_shape",
+        "LFO 3 Shape",
+        &crate::devices::siren::LFO_SHAPES,
+        5.0,
+    ),
+    ParamSpec::choice(
+        "mod_seq_rate",
+        "Mod Seq Rate",
+        &crate::devices::siren::MOD_SEQ_RATES,
+        1.0,
+    ),
+    ParamSpec::choice("pattern", "Pattern", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "steps",
+        "Steps",
+        Unit::Count,
+        16.0,
+        32.0,
+        16.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "pattern_rate",
+        "Pattern Rate",
+        &crate::devices::siren::PATTERN_RATES,
+        3.0,
+    ),
+    ParamSpec::new(
+        "swing",
+        "Swing",
+        Unit::Percent,
+        0.0,
+        75.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "tone",
+        "Tone",
+        Unit::Hertz,
+        200.0,
+        20_000.0,
+        12_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "velocity",
+        "Velocity",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "oversampling",
+        "Oversampling",
+        &crate::devices::siren::OVERSAMPLINGS,
+        2.0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// ⛔⛔ `Wavelyne Dispersion Delay`'s controls — Phase M9, TASK-462 (Freally Klaxon's plan, its
+/// FR-005–FR-008), in panel order; `devices::dispersion_delay::controls` names each index. ⚠ The
+/// ladder first (its stages, its curve, its band and its feedback), then the tape.
+const DISPERSION_DELAY_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "stages",
+        "Stages",
+        Unit::Count,
+        1.0,
+        512.0,
+        64.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "curve",
+        "Curve",
+        &crate::devices::dispersion_delay::design::CURVES,
+        0.0,
+    ),
+    ParamSpec::choice(
+        "direction",
+        "Direction",
+        &crate::devices::dispersion_delay::design::DIRECTIONS,
+        0.0,
+    ),
+    ParamSpec::new(
+        "low",
+        "Low Frequency",
+        Unit::Hertz,
+        20.0,
+        2_000.0,
+        80.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "high",
+        "High Frequency",
+        Unit::Hertz,
+        200.0,
+        20_000.0,
+        6_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "feedback",
+        "Feedback",
+        Unit::Percent,
+        0.0,
+        98.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "damping",
+        "Damping",
+        Unit::Hertz,
+        500.0,
+        20_000.0,
+        9_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "stereo_offset",
+        "Stereo Offset",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        15.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "time",
+        "Time",
+        Unit::Milliseconds,
+        1.0,
+        2_000.0,
+        375.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice("sync", "Sync", SYNC_DIVISIONS, 0.0),
+    ParamSpec::new(
+        "echo_feedback",
+        "Echo Feedback",
+        Unit::Percent,
+        0.0,
+        100.0,
+        35.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "wow",
+        "Wow",
+        Unit::Percent,
+        0.0,
+        100.0,
+        15.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "flutter",
+        "Flutter",
+        Unit::Percent,
+        0.0,
+        100.0,
+        10.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "hf_loss",
+        "HF Loss",
+        Unit::Hertz,
+        1_000.0,
+        20_000.0,
+        7_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "saturation",
+        "Saturation",
+        Unit::Decibels,
+        0.0,
+        18.0,
+        3.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "head_bump",
+        "Head Bump",
+        Unit::Decibels,
+        0.0,
+        6.0,
+        1.5,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "spread",
+        "Spread",
+        Unit::Milliseconds,
+        0.0,
+        50.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "echo_mix",
+        "Echo Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        35.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -24.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
 /// ⛔ **Every stock device Wavelyne ships.** § 5 gate 11 counts this.
 ///
 /// ## ⛔⛔ WHAT AN EFFECT IS CALLED — OWNER'S RULE, 2026-09-05
@@ -8591,6 +9826,48 @@ pub const ALL: &[DeviceSpec] = &[
         samples: &[],
         audition: None,
     },
+    // ⛔⛔ **Device wave 1's low end** — Phase M8 (TASK-442, TASK-443): Freally Lowend's two
+    // modules as Wavelyne's own, under the plain names the owner chose (2026-11-04). ⚠ Signature
+    // devices: nothing else on the roster ducks by a kick's spectrum or keeps a reese's sub mono.
+    DeviceSpec {
+        type_id: "kick_carve",
+        name: "Wavelyne Kick Carve",
+        what_it_is: "sidechain spectral ducker: the bass cut only where and while the kick sounds",
+        domain: Domain::Audio,
+        category: Category::Signature,
+        status: Status::Built,
+        params: KICK_CARVE_PARAMS,
+        face: Face::showing(Visual::GainReduction, 4),
+        samples: &[],
+        audition: None,
+    },
+    DeviceSpec {
+        type_id: "bass_unison",
+        name: "Wavelyne Bass Unison",
+        what_it_is: "mono-safe reese maker: detuned rotating voices over a mono sub",
+        domain: Domain::Audio,
+        category: Category::Signature,
+        status: Status::Built,
+        params: BASS_UNISON_PARAMS,
+        face: Face::showing(Visual::StereoField, 4),
+        samples: &[],
+        audition: None,
+    },
+    // ⛔⛔ **Device wave 2's dispersion delay** — Phase M9 (TASK-462): Freally Klaxon's LADDER and
+    // its tape delay as one effect of Wavelyne's own, under the owner's plain name (2026-11-04).
+    // ⚠ A signature device: nothing else on the roster smears a sound in time by frequency.
+    DeviceSpec {
+        type_id: "dispersion_delay",
+        name: "Wavelyne Dispersion Delay",
+        what_it_is: "dispersion and tape delay: up to 512 all-pass stages smear a hit into a laser zap, then echo it",
+        domain: Domain::Audio,
+        category: Category::Signature,
+        status: Status::Built,
+        params: DISPERSION_DELAY_PARAMS,
+        face: Face::wide(Visual::StereoField, 6),
+        samples: &[],
+        audition: None,
+    },
     DeviceSpec {
         type_id: "runner",
         name: "Step Arpeggiator",
@@ -8780,6 +10057,45 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: PRESS_PARAMS,
         face: Face::compact(3),
+        samples: &[],
+        audition: None,
+    },
+    // ⛔⛔ **Device wave 1's groove and hand** — Phase M8 (TASK-446, TASK-448, TASK-449):
+    // Freally Feel's named feels and Freally Playmaker's two stages as note devices, under the
+    // owner's plain names.
+    DeviceSpec {
+        type_id: "groove",
+        name: "Wavelyne Groove",
+        what_it_is: "groove and feel: re-times drums into a named feel, blended and scaled",
+        domain: Domain::Note,
+        category: Category::NoteEffect,
+        status: Status::Built,
+        params: GROOVE_PARAMS,
+        face: Face::wide(Visual::None, 4),
+        samples: &[],
+        audition: None,
+    },
+    DeviceSpec {
+        type_id: "chord_trigger",
+        name: "Wavelyne Chord Trigger",
+        what_it_is: "one-finger chords: a key plays a voice-led chord with its bass",
+        domain: Domain::Note,
+        category: Category::NoteEffect,
+        status: Status::Built,
+        params: CHORD_TRIGGER_PARAMS,
+        face: Face::wide(Visual::None, 4),
+        samples: &[],
+        audition: None,
+    },
+    DeviceSpec {
+        type_id: "glide",
+        name: "Wavelyne Glide",
+        what_it_is: "slide for 808 bass lines: pitch-bend glides between notes by rule",
+        domain: Domain::Note,
+        category: Category::NoteEffect,
+        status: Status::Built,
+        params: GLIDE_PARAMS,
+        face: Face::wide(Visual::None, 4),
         samples: &[],
         audition: None,
     },
@@ -9015,6 +10331,84 @@ pub const ALL: &[DeviceSpec] = &[
         samples: &[],
         audition: None,
     },
+    // ⛔ **Wavelyne Groove's own kit** — TASK-446: twelve synthesized lanes (no sample), and
+    // its own patterns played in a feel.
+    DeviceSpec {
+        type_id: "groove_kit",
+        name: "Wavelyne Groove Kit",
+        what_it_is: "twelve-lane synthesized drum kit that plays its patterns in a named feel",
+        domain: Domain::Instrument,
+        category: Category::Instrument,
+        status: Status::Built,
+        params: GROOVE_KIT_PARAMS,
+        face: Face::showing(Visual::None, 4),
+        samples: &[],
+        // ⚠ The snare: what a feel moves first, and a sound with a body and a tail.
+        audition: Some(Audition {
+            note: 38,
+            velocity: 104,
+            hold_ms: 60,
+            tail_ms: 640,
+        }),
+    },
+    // ⛔⛔ **Device wave 2's grain layers** — Phase M9 (TASK-464–466): Freally Stratum's granular
+    // column as Wavelyne's own instrument, under the owner's plain name. ⚠ Silent until a
+    // factory preset or a file is on a layer, as a sampler is — so no audition.
+    DeviceSpec {
+        type_id: "grain_layers",
+        name: "Wavelyne Grain Layers",
+        what_it_is: "granular sampler that stacks your samples as rock layers and reads them with a drill",
+        domain: Domain::Instrument,
+        category: Category::Instrument,
+        status: Status::Built,
+        params: crate::devices::grain_layers::controls::PARAMS,
+        face: Face::wide(Visual::None, 3),
+        samples: crate::devices::grain_layers::controls::SAMPLE_SLOTS,
+        audition: None,
+    },
+    // ⛔⛔ **Device wave 2's storm** — Phase M9 (TASK-467–469): Freally Downpour's procedural
+    // weather as Wavelyne's own instrument, under the owner's plain name. ⚠ No sample: every drop,
+    // bubble, crack and gust is synthesized from its physics, on the storm map it keeps as its own
+    // data.
+    DeviceSpec {
+        type_id: "storm",
+        name: "Wavelyne Storm",
+        what_it_is: "procedural rain, thunder and wind from their physics, drawn on a storm map",
+        domain: Domain::Instrument,
+        category: Category::Instrument,
+        status: Status::Built,
+        params: STORM_PARAMS,
+        face: Face::wide(Visual::None, 4),
+        samples: &[],
+        // ⚠ A weather key held: the rain and wind come in, one drop falls at E4's pitch, and the
+        // storm goes out over its Release.
+        audition: Some(Audition {
+            note: 64,
+            velocity: 100,
+            hold_ms: 2_400,
+            tail_ms: 1_100,
+        }),
+    },
+    // ⛔⛔ **Device wave 2's siren** — Phase M9 (TASK-461, TASK-463): Freally Klaxon's siren as
+    // Wavelyne's own instrument, under the owner's plain name (2026-11-04).
+    DeviceSpec {
+        type_id: "siren",
+        name: "Wavelyne Siren",
+        what_it_is: "siren and alarm synth: police wail, air-raid, two-tone and dub sirens on a spinning rotor",
+        domain: Domain::Instrument,
+        category: Category::Instrument,
+        status: Status::Built,
+        params: SIREN_PARAMS,
+        face: Face::wide(Visual::Spectrum, 6),
+        samples: &[],
+        // ⚠ A police wail held two seconds: the rotor spins up under it, and falls when it is let go.
+        audition: Some(Audition {
+            note: 72,
+            velocity: 100,
+            hold_ms: 2_000,
+            tail_ms: 1_000,
+        }),
+    },
 ];
 
 /// The roster size § 1 of `build-stock-plugins-prompts.md` states in public.
@@ -9032,7 +10426,17 @@ pub const ALL: &[DeviceSpec] = &[
 /// ▶ 77 → 79 on 2026-11-04: Wavelyne Doubler and Wavelyne Ducker, Freally
 /// Handscore's studio's doubler and ducker, made devices in Phase M6 (TASK-415,
 /// TASK-416).
-pub const ROSTER_SIZE: usize = 79;
+///
+/// ▶ 79 → 85 on 2026-11-04: device wave 1 (Phase M8) — Wavelyne Kick Carve,
+/// Bass Unison, Groove, Groove Kit, Chord Trigger and Glide (TASK-442–449).
+///
+/// ▶ 85 → 86 on 2026-11-04: Wavelyne Storm, device wave 2 (Phase M9, TASK-467–469).
+///
+/// ▶ +2 on 2026-11-04: Wavelyne Siren and Wavelyne Dispersion Delay, device wave 2 (Phase M9,
+/// TASK-461–463).
+///
+/// ▶ +1 on 2026-11-04: Wavelyne Grain Layers, device wave 2 (Phase M9, TASK-464–466).
+pub const ROSTER_SIZE: usize = 89;
 
 /// ⛔⛔ **THE DEVICES WITH A SIDE-CHAIN INPUT** — TASK-416.
 ///
@@ -9042,13 +10446,46 @@ pub const ROSTER_SIZE: usize = 79;
 /// [`StockDevice::takes_key`] by `takes_key_agrees_with_every_device`, so a
 /// keyed device added without its line here is a red gate rather than a ducker
 /// that never hears its key.
-const KEYED: &[&str] = &["ducker"];
+const KEYED: &[&str] = &["ducker", "kick_carve"];
 
 /// ⛔ **Whether the device `type_id` names has a side-chain input** — answered
 /// from the roster, without building one. See [`KEYED`].
 #[must_use]
 pub fn takes_key(type_id: &str) -> bool {
     KEYED.contains(&type_id)
+}
+
+/// ⛔⛔ **THE INSTRUMENTS THAT TAKE A NOTE'S OWN EXPRESSION** — TASK-437T, the roll's per-note
+/// Mod X and Mod Y. ⚠ Read where no device is built — the arrangement's scheduler choosing,
+/// per track, between a note's own timbre and pressure and the channel's mod wheel and
+/// pressure — and pinned to each device's [`StockDevice::note_axes`] by
+/// `note_axes_agree_with_every_device`. Grain Layers moves a voice's slide and pressure;
+/// Siren a voice's pressure (it has no timbre to move).
+const NOTE_AXES: &[(&str, crate::device::NoteAxes)] = &[
+    (
+        "grain_layers",
+        crate::device::NoteAxes {
+            timbre: true,
+            pressure: true,
+        },
+    ),
+    (
+        "siren",
+        crate::device::NoteAxes {
+            timbre: false,
+            pressure: true,
+        },
+    ),
+];
+
+/// ⛔ **Which of a note's own expressions the device `type_id` names takes per note** —
+/// answered from the roster, without building one. See [`NOTE_AXES`].
+#[must_use]
+pub fn note_axes(type_id: &str) -> crate::device::NoteAxes {
+    NOTE_AXES
+        .iter()
+        .find(|(id, _)| *id == type_id)
+        .map_or(crate::device::NoteAxes::NONE, |(_, axes)| *axes)
 }
 
 /// The device with this `type_id`, or `None`.
@@ -9416,8 +10853,40 @@ mod buildable {
         }
         // ⚠ The presence half: a roster where nothing took a key would pass the
         // loop above with both answers `false`.
-        assert_eq!(keyed, ["ducker"]);
+        assert_eq!(keyed, ["ducker", "kick_carve"]);
         assert!(!super::takes_key("not-a-device"));
+    }
+
+    /// ⛔ TASK-437T: the roster's per-note expression table is each device's own answer.
+    #[test]
+    fn note_axes_agree_with_every_device() {
+        let mut expressive = Vec::new();
+        for spec in ALL {
+            let Some(device) = build(spec.type_id, 48_000.0, 512) else {
+                assert_eq!(
+                    super::note_axes(spec.type_id),
+                    crate::device::NoteAxes::NONE,
+                    "{} takes per-note expression and builds nothing",
+                    spec.type_id
+                );
+                continue;
+            };
+            assert_eq!(
+                super::note_axes(spec.type_id),
+                device.note_axes(),
+                "the roster and {} disagree about its per-note expression",
+                spec.type_id
+            );
+            if device.note_axes() != crate::device::NoteAxes::NONE {
+                expressive.push(spec.type_id);
+            }
+        }
+        // ⚠ The presence half.
+        assert_eq!(expressive, ["grain_layers", "siren"]);
+        assert_eq!(
+            super::note_axes("not-a-device"),
+            crate::device::NoteAxes::NONE
+        );
     }
 
     /// ⛔ **The negative control.** Without this, an `is_buildable` that simply
@@ -9448,10 +10917,16 @@ mod tests {
         // ▶ 28 → 29 core effects with the Guitar Amp (TASK-379).
         // ▶ 29 → 30 with the Granular Wash (TASK-378).
         // ▶ 30 → 32 with Wavelyne Doubler and Wavelyne Ducker (TASK-415, TASK-416).
+        // ▶ Device wave 1 (TASK-442–449): two signature devices (Kick Carve, Bass
+        // Unison), three note devices (Groove, Chord Trigger, Glide) and the Groove Kit.
         assert_eq!(in_category(Category::CoreEffect).count(), 32);
-        assert_eq!(in_category(Category::Signature).count(), 17);
-        assert_eq!(in_category(Category::NoteEffect).count(), 16);
-        assert_eq!(in_category(Category::Instrument).count(), 14);
+        // ▶ Device wave 2 (TASK-462): Wavelyne Dispersion Delay, a signature device.
+        assert_eq!(in_category(Category::Signature).count(), 20);
+        assert_eq!(in_category(Category::NoteEffect).count(), 19);
+        // ▶ Device wave 2 (TASK-467–469): Wavelyne Storm, an instrument.
+        // ▶ Device wave 2 (TASK-461): Wavelyne Siren, an instrument.
+        // ▶ Device wave 2 (TASK-464–466): Wavelyne Grain Layers, an instrument.
+        assert_eq!(in_category(Category::Instrument).count(), 18);
     }
 
     #[test]

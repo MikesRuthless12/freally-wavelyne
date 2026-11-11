@@ -195,7 +195,9 @@ describe('where a scan looks', () => {
     render(<PluginsSection />);
     const add = screen.getByTestId('plugin-path-add');
     expect(add).toBeDisabled();
-    expect((add.getAttribute('title') ?? '').toLowerCase()).toContain('five');
+    // ⛔ THE LAYOUT PASS (TASK-437I): a small icon now, so the reason is its
+    // tooltip (the kit's `data-tip`), not a `title`.
+    expect((add.getAttribute('data-tip') ?? '').toLowerCase()).toContain('five');
   });
 
   it('says how many of your own folders are left', () => {
@@ -463,7 +465,8 @@ describe('the plugins tab', () => {
     render(<ExplorerPanel />);
     const rescan = screen.getByTestId('plugins-rescan');
     expect(rescan).toBeDisabled();
-    expect(rescan.getAttribute('title') ?? '').not.toBe('');
+    // ⚠ On the kit's tooltip (TASK-437I): its name, and why.
+    expect(rescan.getAttribute('data-tip') ?? '').toContain('already running');
   });
 
   it('⛔ shows a blocked plugin with what happened and a way back', () => {
@@ -516,7 +519,7 @@ describe('the plugins tab', () => {
     await openPlugins();
     const add = await screen.findByTestId('plugin-add-org.surge.xt');
     expect(add).toBeDisabled();
-    expect(add.getAttribute('title') ?? '').not.toBe('');
+    expect(add.getAttribute('data-tip') ?? '').toContain('Select a track first');
   });
 
   it('adds a plugin onto the end of the selected track’s chain', async () => {
@@ -790,7 +793,11 @@ describe('the plugins tab', () => {
 
     const row = await screen.findByTestId('browser-device-bowed.0');
     fireEvent.click(row);
-    expect(row, 'clicking a name does not select it').toHaveAttribute('aria-selected', 'true');
+    // ⚠ The selection is the grid row's (TASK-437I); the name is the cell the keys are heard on.
+    expect(row.closest('[role="row"]'), 'clicking a name does not select it').toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
 
     vi.mocked(callBackend).mockClear();
     fireEvent.keyDown(row, { key: 'ArrowLeft' });

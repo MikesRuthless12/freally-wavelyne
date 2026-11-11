@@ -22,6 +22,7 @@ import { callBackend, hasBackend } from '../../lib/backend';
 import { useCopyText } from '../controls/useCopyText';
 import { useModalKeys, useModalSound } from '../motion/useModal';
 import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 
 /**
  * ⛔⛔ **Where a report is sent: the Freally contact, by e-mail.** The owner,
@@ -191,28 +192,33 @@ export function ReportDialog({
               back from Rust there is no redactor, and a *Copy* button over the
               raw error is exactly the leak this dialog promises not to be. The
               dismiss button below stays, so the user is never stuck. */}
+          {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): the three things a producer can do
+              with the report are small icons — each named, its name its tooltip,
+              the whole sentence its description — and *Back to work* is the
+              dialog's ONE rendered key. */}
           {report !== null && (
-            <>
-              <HardButton
-                data-testid="report-copy"
-                // ⚠ The key says it short, so it fits one key width in every
-                // language; the whole sentence is its hint.
-                title={t('report.copyHint')}
+            <span className="wavelyne-report-actions">
+              <IconButton
+                glyph="copy"
+                label={t('report.copy')}
+                description={t('report.copyHint')}
+                testId="report-copy"
                 onClick={copy}
-              >
-                {t('report.copy')}
-              </HardButton>
-              <HardButton data-testid="report-save" onClick={save}>
-                {t('report.save')}
-              </HardButton>
-              <HardButton
-                data-testid="report-email"
-                title={t('report.emailHint', { address: REPORT_ADDRESS })}
+              />
+              <IconButton
+                glyph="importAudio"
+                label={t('report.save')}
+                testId="report-save"
+                onClick={save}
+              />
+              <IconButton
+                glyph="send"
+                label={t('report.email')}
+                description={t('report.emailHint', { address: REPORT_ADDRESS })}
+                testId="report-email"
                 onClick={email}
-              >
-                {t('report.email')}
-              </HardButton>
-            </>
+              />
+            </span>
           )}
           <HardButton primary data-testid="report-dismiss" onClick={onDismiss}>
             {t('report.dismiss')}

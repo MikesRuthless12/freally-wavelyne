@@ -5,10 +5,11 @@
  * proves a producer can reach any of it. These are about what the store SENDS.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EditorView } from '../bindings/EditorView';
 import { commandFor } from '../components/editors/gestures';
+import { emptyView } from '../test/arrangement';
 import { emptyClip, fixtureNote } from '../test/editor';
 import { useArrangement } from './arrangement';
 import {
@@ -103,14 +104,15 @@ describe('the note transforms', () => {
         do: 'transform',
         source: 'pattern-1',
         notes: [],
-        transform: { do: 'quantize', grid: 960, strength: 1, swing: 0 },
+        transform: { do: 'quantize', grid: 960, offset: 0, strength: 1, swing: 0 },
       },
     ]);
   });
 
   it('⛔ never sends a grid of zero, even with the snap off', async () => {
-    // ⛔ The seam refuses a grid of zero, so "snap off" would make Quantize a
-    // button that always failed. A quarter note is the honest fallback.
+    // ⛔ A grid of zero is the bar snap's, the bars alone (C10), so "snap off"
+    // would make Quantize a bar quantize nobody chose. A quarter note is the
+    // honest fallback.
     open();
     setSnap('off');
     await runTransform('quantize');
@@ -271,5 +273,80 @@ describe('B5-8 — when a transform reaches several clips', () => {
     expect(sent).toEqual([
       { do: 'transform', source: 'pattern-1', notes: [], transform: { do: 'reverse' } },
     ]);
+  });
+});
+
+// ⛔⛔ C10 (488.2): **QUANTIZE ASKS FOR THE GRID THE ROLL DRAWS.** The roll draws the song's
+// bars, the snap's step counted from each bar's start, the pattern's tick 0 where the clip puts
+// it; a quantize that sent the step alone was counted from the pattern's own tick 0, so in a
+// clip off the step, under the bar snap or in a 3/4 song it landed notes between the lines.
+describe('C10 — a quantize carries the drawn grid: its step and where the clip sits', () => {
+  /** The open clip, placed on bar 1's second beat of a 3/4 song. */
+  function aWaltzClipOnBeatTwo(): EditorView {
+    const view = open();
+    useArrangement.setState({
+      selection: [],
+      clips: [
+        {
+          id: 'clip-1',
+          trackId: 'track-1',
+          startTick: 960,
+          lengthTicks: 3_840,
+          contentOffsetTicks: 0,
+          name: 'Verse',
+          color: null,
+          muted: false,
+          gainDb: 0,
+          loopEnabled: false,
+          fadeInTicks: 0,
+          fadeOutTicks: 0,
+          content: 'midi',
+          sourceId: 'pattern-1',
+          transposeSemis: 0,
+          placements: 1,
+          takeLane: 0,
+        },
+      ],
+      view: emptyView({ timeSigMap: [{ tick: 0, numerator: 3, denominator: 4 }] }),
+    } as never);
+    return view;
+  }
+
+  beforeEach(() => {
+    sent.length = 0;
+    resetEditorForTest();
+  });
+
+  afterEach(() => {
+    useArrangement.setState({ selection: [], clips: [], view: undefined } as never);
+  });
+
+  it('⛔ the snap’s step, and the song tick the clip puts the pattern’s 0 at', async () => {
+    aWaltzClipOnBeatTwo();
+    setSnap('half');
+    await runTransform('quantize');
+    expect(sent).toEqual([
+      {
+        do: 'transform',
+        source: 'pattern-1',
+        notes: [],
+        transform: { do: 'quantize', grid: 1_920, offset: 960, strength: 1, swing: 0 },
+      },
+    ]);
+  });
+
+  it('⛔ the bar snap sends a grid of 0 — the bars alone, each the metre’s where it is', async () => {
+    aWaltzClipOnBeatTwo();
+    setSnap('bar');
+    await runTransform('quantize');
+    expect(sent[0]).toMatchObject({ transform: { do: 'quantize', grid: 0, offset: 960 } });
+  });
+
+  it('a rack part, on no timeline, sits at 0', async () => {
+    const view = aWaltzClipOnBeatTwo();
+    useEditor.setState({ view: { ...view, clip: null } });
+    setSnap('half');
+    await runTransform('quantize');
+    expect(sent[0]).toMatchObject({ transform: { do: 'quantize', grid: 1_920, offset: 0 } });
   });
 });

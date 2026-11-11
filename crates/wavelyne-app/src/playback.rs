@@ -366,6 +366,296 @@ enum OnTick {
     Strike(u8),
 }
 
+// ⛔⛔ ── TASK-437T: WHAT A NOTE DOES PAST ITS STRIKE ─────────────────────────────────────────
+// FL Studio's piano roll's slide and portamento notes, its per-note Mod X / Mod Y, and the
+// release velocity a note always had and never sent — on the track's own wheels, which every
+// stock instrument and every hosted plugin already hears (TASK-381); Mod X and Mod Y as the
+// note's own timbre and pressure to an instrument that takes them per note ([`note_axes_of`]).
+// See `wavelyne_project::source::NoteExpression`. ⚠ The planning side, never the audio
+// thread: what is built here is pushed into the ring like every other event.
+
+/// ⛔ **What a clip's notes ask of the track's wheels** — asked once per clip, so a pattern
+/// that never uses an expression sends exactly what it always sent.
+#[derive(Clone, Copy, Debug, Default)]
+struct Expressive {
+    /// A note glides or slides: the bend is the clip's, and every other strike starts unbent.
+    bends: bool,
+    /// A note carries a Mod X: every strike sets the mod wheel to its own.
+    mod_x: bool,
+    /// A note carries a Mod Y: every strike sets channel pressure to its own.
+    mod_y: bool,
+}
+
+impl Expressive {
+    fn of(all: &[crate::clipwindow::PlacedNote<'_>]) -> Self {
+        all.iter().fold(Self::default(), |found, placed| {
+            let expression = placed.note.expression;
+            Self {
+                bends: found.bends || expression.slide || expression.portamento,
+                mod_x: found.mod_x || expression.mod_x != 0,
+                mod_y: found.mod_y || expression.mod_y != 0,
+            }
+        })
+    }
+}
+
+/// ⛔ **How long a portamento note takes to glide home** — a sixteenth, or the note when it is
+/// shorter (FL Studio's slide time is its channel's; a pattern has no channel settings).
+const GLIDE_TICKS: u64 = wavelyne_project::project::PPQ as u64 / 4;
+
+/// ⛔ **How many steps a glide or a slide is drawn in** — enough that a bend of an octave moves
+/// under a semitone a step, few enough that a bar of slides does not fill a block's ring.
+const RAMP_STEPS: u64 = 16;
+
+/// ⛔ **The least range a scheduled bend is said in** — MIDI's own default and the MIDI door's
+/// (`Filter::bend_range`). ⚠ The ring carries a bend as MIDI's fourteen bits over its range, so
+/// a ramp is said in the range that holds its widest point ([`range_for`]): a stock instrument
+/// reads the semitones and is exact; a hosted plugin bends by its OWN range, and is exact for a
+/// glide inside it (two semitones at its default).
+const BEND_RANGE: u8 = 2;
+
+/// ⛔ The range that holds a bend of `semitones`, never under [`BEND_RANGE`].
+fn range_for(semitones: f32) -> u8 {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let wide = semitones.abs().ceil().min(127.0) as u8;
+    wide.max(BEND_RANGE)
+}
+
+/// A bend of the track's wheel to `semitones`, at a subtick, said in `range`.
+fn bend_at(at_subtick: u64, semitones: f32, range: u8) -> NoteEvent {
+    NoteEvent {
+        at_subtick,
+        message: wavelyne_audio::midi::Message::PitchBend { semitones, range },
+    }
+}
+
+/// ⛔ **A ramp of the wheel from `start` to `end` semitones across `[from, to]`**, its points
+/// pushed only where they fall inside the window (`window`) — so a ramp longer than a
+/// look-ahead goes out a piece a pass, each point exactly once.
+fn ramp(
+    keyed: &mut Vec<(OnTick, NoteEvent)>,
+    key: OnTick,
+    (from, to): (u64, u64),
+    (start, end): (f32, f32),
+    window: (u64, u64),
+) {
+    let span = to.saturating_sub(from);
+    let steps = RAMP_STEPS.min(span).max(1);
+    // ⚠ One range for the whole ramp, so a plugin's wheel moves evenly.
+    let range = range_for(start.abs().max(end.abs()));
+    for step in 0..=steps {
+        let at = from + span * step / steps;
+        if !(window.0..window.1).contains(&at) {
+            continue;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let share = step as f32 / steps as f32;
+        keyed.push((key, bend_at(at, start + (end - start) * share, range)));
+    }
+}
+
+/// ⚠ One occurrence of one note: a looping clip places the same note once a lap.
+fn same(a: &crate::clipwindow::PlacedNote<'_>, b: &crate::clipwindow::PlacedNote<'_>) -> bool {
+    std::ptr::eq(a.note, b.note) && a.on_tick == b.on_tick
+}
+
+/// Semitones from one pitch to another.
+fn interval(from: u8, to: u8) -> f32 {
+    f32::from(i16::from(to) - i16::from(from))
+}
+
+/// ⛔ **The note a slide bends, or a glide comes from**: of the clip's notes that strike (no
+/// slide), the latest to start — under `placed` (still sounding at its start) for a slide,
+/// strictly before it for a glide. ⚠ Ties go to the highest, the voice a line is heard as.
+fn note_before<'a>(
+    all: &'a [crate::clipwindow::PlacedNote<'a>],
+    placed: &crate::clipwindow::PlacedNote<'_>,
+    under: bool,
+) -> Option<&'a crate::clipwindow::PlacedNote<'a>> {
+    all.iter()
+        .filter(|other| !other.note.expression.slide && !same(other, placed))
+        .filter(|other| {
+            if under {
+                other.on_tick <= placed.on_tick && placed.on_tick < other.off_tick
+            } else {
+                other.on_tick < placed.on_tick
+            }
+        })
+        .max_by_key(|other| (other.on_tick, other.pitch))
+}
+
+/// ⛔⛔ **A SLIDE'S BEND, OR A GLIDE'S** — TASK-437T.
+///
+/// - **A slide** bends the note under it from where the slide before it left the wheel (or
+///   from home) to its own pitch, across its own length; the last slide over a note puts the
+///   wheel home when that note lets go. A slide over nothing does nothing.
+/// - **A portamento note** is struck bent to where the note before it was and glides home over
+///   [`GLIDE_TICKS`] (or its length). ⚠ The strike's own point is pushed here, before the
+///   strike is (the sort is stable), so the note starts where the last one was.
+fn glide_events(
+    all: &[crate::clipwindow::PlacedNote<'_>],
+    placed: &crate::clipwindow::PlacedNote<'_>,
+    window: (u64, u64),
+    keyed: &mut Vec<(OnTick, NoteEvent)>,
+) {
+    const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+    let expression = placed.note.expression;
+    if expression.slide {
+        let Some(base) = note_before(all, placed, true) else {
+            return;
+        };
+        // ⚠ The slides over the same note, in order: where the one before this left the wheel.
+        let over = |other: &&crate::clipwindow::PlacedNote<'_>| {
+            other.note.expression.slide
+                && !same(other, placed)
+                && base.on_tick <= other.on_tick
+                && other.on_tick < base.off_tick
+        };
+        let before = all
+            .iter()
+            .filter(over)
+            .filter(|other| other.on_tick < placed.on_tick)
+            .max_by_key(|other| other.on_tick);
+        let start = before.map_or(0.0, |other| interval(base.pitch, other.pitch));
+        ramp(
+            keyed,
+            OnTick::Strike(base.pitch),
+            (placed.on_tick * PER, placed.off_tick * PER),
+            (start, interval(base.pitch, placed.pitch)),
+            window,
+        );
+        let last = !all
+            .iter()
+            .filter(over)
+            .any(|other| other.on_tick > placed.on_tick);
+        let home = base.off_tick * PER;
+        if last && (window.0..window.1).contains(&home) {
+            keyed.push((OnTick::Release(base.pitch), bend_at(home, 0.0, BEND_RANGE)));
+        }
+        return;
+    }
+    if expression.portamento {
+        if let Some(from) = note_before(all, placed, false) {
+            let glide = GLIDE_TICKS.min(placed.off_tick - placed.on_tick);
+            ramp(
+                keyed,
+                OnTick::Strike(placed.pitch),
+                (placed.on_tick * PER, (placed.on_tick + glide) * PER),
+                (interval(placed.pitch, from.pitch), 0.0),
+                window,
+            );
+        } else if (window.0..window.1).contains(&(placed.on_tick * PER)) {
+            // ⚠ Nothing before it to glide from: struck home, as any other strike.
+            keyed.push((
+                OnTick::Strike(placed.pitch),
+                bend_at(placed.on_tick * PER, 0.0, BEND_RANGE),
+            ));
+        }
+    }
+}
+
+/// ⛔⛔ **WHICH OF A NOTE'S OWN MODS THIS TRACK'S INSTRUMENT TAKES PER NOTE** — TASK-437T: a
+/// stock instrument's own answer from the roster (`wavelyne_dsp::registry::note_axes`: Grain
+/// Layers both, Siren pressure). ⚠ A hosted plugin takes neither: `wavelyne_host::Event` has no
+/// note expression yet, so it reads both off its MIDI wheels, as every plugin does.
+fn note_axes_of(track: &wavelyne_project::track::Track) -> wavelyne_dsp::device::NoteAxes {
+    match crate::clipconvert::instrument_of(track).map(|device| &device.kind) {
+        Some(wavelyne_project::track::DeviceKind::Stock { type_id }) => {
+            wavelyne_dsp::registry::note_axes(type_id)
+        }
+        _ => wavelyne_dsp::device::NoteAxes::NONE,
+    }
+}
+
+/// ⛔ **What a strike sets on the wheels, pushed just before it** — TASK-437T: in a clip whose
+/// notes glide or slide, an ordinary strike starts home (so a slide stopped halfway never bends
+/// the next note); Mod X is the mod wheel and Mod Y channel pressure, each note its own — save
+/// the ones the instrument takes per note (`axes`), which [`owned_events`] sends instead.
+fn strike_events(
+    (expressive, axes): (&Expressive, wavelyne_dsp::device::NoteAxes),
+    note: &wavelyne_project::source::Note,
+    on: u64,
+    key: OnTick,
+    keyed: &mut Vec<(OnTick, NoteEvent)>,
+) {
+    if expressive.bends && !note.expression.portamento {
+        keyed.push((key, bend_at(on, 0.0, BEND_RANGE)));
+    }
+    if expressive.mod_x && !axes.timbre {
+        keyed.push((
+            key,
+            NoteEvent {
+                at_subtick: on,
+                message: wavelyne_audio::midi::Message::Control {
+                    controller: wavelyne_audio::live::MOD_WHEEL,
+                    value: note.expression.mod_x.min(127),
+                },
+            },
+        ));
+    }
+    if expressive.mod_y && !axes.pressure {
+        keyed.push((
+            key,
+            NoteEvent {
+                at_subtick: on,
+                message: wavelyne_audio::midi::Message::ChannelPressure {
+                    value: note.expression.mod_y.min(127),
+                },
+            },
+        ));
+    }
+}
+
+/// ⛔⛔ **A NOTE'S OWN MOD X AND MOD Y, PUSHED JUST AFTER ITS STRIKE** — TASK-437T, for an
+/// instrument that takes them per note (`axes`): the note's own timbre and pressure, so a chord's
+/// notes each keep theirs and no held note is moved. ⚠ After the strike on its subtick (the sort
+/// is stable), so the voice they belong to exists; every strike of a clip that uses one says its
+/// own, at rest included — as the wheels do.
+fn owned_events(
+    (expressive, axes): (&Expressive, wavelyne_dsp::device::NoteAxes),
+    note: &wavelyne_project::source::Note,
+    (on, pitch): (u64, u8),
+    key: OnTick,
+    keyed: &mut Vec<(OnTick, NoteEvent)>,
+) {
+    if expressive.mod_x && axes.timbre {
+        keyed.push((
+            key,
+            NoteEvent {
+                at_subtick: on,
+                message: wavelyne_audio::midi::Message::NoteTimbre {
+                    note: pitch,
+                    value: note.expression.mod_x.min(127),
+                },
+            },
+        ));
+    }
+    if expressive.mod_y && axes.pressure {
+        keyed.push((
+            key,
+            NoteEvent {
+                at_subtick: on,
+                message: wavelyne_audio::midi::Message::NotePressure {
+                    note: pitch,
+                    value: note.expression.mod_y.min(127),
+                },
+            },
+        ));
+    }
+}
+
+/// ⛔ **A note let go, as hard as it says** — TASK-437T. ⚠ A note at MIDI's 64 (every note
+/// nobody gave a release) goes out as it always did, at 0: `hosting`'s neutral note-off, so
+/// a plugin that maps release to a tail is not handed one nobody asked for.
+fn released(off: u64, pitch: u8, note: &wavelyne_project::source::Note) -> NoteEvent {
+    let velocity = if note.release_velocity == crate::editor::DEFAULT_RELEASE {
+        0
+    } else {
+        note.release_velocity
+    };
+    NoteEvent::off_with(off, pitch, velocity)
+}
+
 /// ⛔ **Whether the heard project still places a note that holds `held`**: a
 /// note on this track striking the same key at the same subtick, playing on
 /// this pass (`key`, its `pass_key`), **with its OFF at or after `from`**,
@@ -701,6 +991,19 @@ impl Playback {
         // `plan`, from the position it passes.
         for stream in &mut self.streams {
             stream.fresh = true;
+        }
+    }
+
+    /// ⛔⛔ **RE-READS THESE TRACKS' AUDIO FROM THE PLAYHEAD** at the next
+    /// [`Self::follow`] — TASK-437S, the clip launcher: a launch changes what a
+    /// track plays from a boundary that may be inside the audio it has already
+    /// read ahead. ⚠ Only these streams: every other track keeps its buffer,
+    /// so a launch on one track never drops a moment of another.
+    pub fn refresh(&mut self, tracks: &[TrackId]) {
+        for stream in &mut self.streams {
+            if tracks.contains(&stream.track) {
+                stream.fresh = true;
+            }
         }
     }
 
@@ -1092,9 +1395,12 @@ impl Playback {
                 // exists to undo, one layer up.
                 // ⛔ R4-9: the lanes speak only while the track is a kit —
                 // `clipwindow::kit_lanes`, what the roll draws.
-                let lanes: &[wavelyne_project::track::DrumLane] = project
-                    .track(stream.track)
-                    .map_or(&[], crate::clipwindow::kit_lanes);
+                let track = project.track(stream.track);
+                let lanes: &[wavelyne_project::track::DrumLane] =
+                    track.map_or(&[], crate::clipwindow::kit_lanes);
+                // ⛔ TASK-437T: which of a note's own mods its instrument takes per note — asked
+                // once per stream, as the lanes are. See [`note_axes_of`].
+                let axes = track.map_or(wavelyne_dsp::device::NoteAxes::NONE, note_axes_of);
                 // ⛔ **One tick earlier than the window, because a note's OFF can
                 // be the last thing a clip does.** A note that runs to its clip's
                 // end has its *off* at exactly `end_tick` — and a clip that ends
@@ -1115,9 +1421,27 @@ impl Playback {
                     // deliberately: this emits an OFF as well as an ON, and an off's
                     // time is not its note's start. Sorting the finished events by
                     // subtick is the only order that is right.
-                    for placed in crate::clipwindow::placed_notes(project, clip) {
+                    // ⛔ TASK-437T: the clip's notes gathered once, for the notes that glide
+                    // from the note before them or slide the note under them.
+                    let all: Vec<crate::clipwindow::PlacedNote<'_>> =
+                        crate::clipwindow::placed_notes(project, clip).collect();
+                    let expressive = Expressive::of(&all);
+                    for placed in &all {
                         let (note, pitch) = (placed.note, placed.pitch);
                         let (on, off) = (placed.on_tick * PER, placed.off_tick * PER);
+                        // ⛔⛔ **TASK-437T — A SLIDE STRIKES NOTHING; A GLIDE RAMPS.** Before the
+                        // early-out below, because a ramp's points fall in windows its note's
+                        // own on and off may not. ⚠ Asked by the same chance and lane as a
+                        // strike, so a slide that never plays bends nothing.
+                        if expressive.bends
+                            && note.plays_at(on, note_pass)
+                            && wavelyne_project::track::kit_plays(lanes, pitch)
+                        {
+                            glide_events(&all, placed, (from, to), &mut keyed);
+                        }
+                        if note.expression.slide {
+                            continue;
+                        }
                         // ⚠ **An early-out only, and it has to agree with the two
                         // checks below.** It used to be `off <= from || on >= to`,
                         // which was the old whole-note-pair rule — and it skipped
@@ -1206,6 +1530,10 @@ impl Playback {
                             // pitch, ON its strike** — the Pattern Rack's graph
                             // draws them and the owner asked for them HEARD
                             // (2026-11-02).
+                            // ⛔ TASK-437T: and on the same subtick, BEFORE it (the sort is
+                            // stable), the wheels its strike sets — see [`strike_events`].
+                            let wheels = (&expressive, axes);
+                            strike_events(wheels, note, on, OnTick::Strike(pitch), &mut keyed);
                             keyed.push((
                                 OnTick::Strike(pitch),
                                 NoteEvent::on_with(
@@ -1216,6 +1544,14 @@ impl Playback {
                                     note.fine,
                                 ),
                             ));
+                            // ⛔ TASK-437T: and just after it, its own mods — see [`owned_events`].
+                            owned_events(
+                                wheels,
+                                note,
+                                (on, pitch),
+                                OnTick::Strike(pitch),
+                                &mut keyed,
+                            );
                         }
                         // ⛔ R5B-2: a strike whose OFF is in a later window is
                         // remembered until that OFF goes out.
@@ -1224,7 +1560,8 @@ impl Playback {
                             struck.push(held);
                         }
                         if (from..to).contains(&off) {
-                            keyed.push((OnTick::Release(pitch), NoteEvent::off(off, pitch)));
+                            // ⛔ TASK-437T: let go as hard as it says — see [`released`].
+                            keyed.push((OnTick::Release(pitch), released(off, pitch, note)));
                             ended.push(held);
                         }
                     }
@@ -1363,38 +1700,7 @@ impl Playback {
         let seconds = from_frame as f64 / f64::from(self.sample_rate);
         let tick = wavelyne_project::timeline::tick_at(seconds, ppq, tempo);
 
-        // ⛔ **THE COMP DECIDES WHICH TAKE IS HEARD** — TASK-059.
-        //
-        // ⛔ **A comp is a list of CHOICES, not a copy.** Every take stays where
-        // it was recorded; what changes is which lane this tick plays. A track
-        // whose comp says nothing about this tick plays whatever is here in the
-        // ordinary way, which is what every session that has never been comped
-        // is. See `takes::comp_at`.
-        //
-        // ⚠ `comp_at` is the ONE answer, and the arrangement's take lanes draw
-        // from it too — § 5.
-        let chosen = project
-            .track(stream.track)
-            .and_then(|track| wavelyne_project::takes::comp_at(&track.comp, tick));
-
-        // ⚠ A one-tick window: what is playing *now*. The clip's own end
-        // decides how much of this chunk it covers.
-        // ⛔ **With nothing chosen, the LOWEST lane plays** — TASK-060.
-        //
-        // ⛔ A producer who cleared the comp over stacked takes must hear the
-        // same take every time. Taking whichever the index happened to return
-        // first would make what is heard depend on map order — and a shadow
-        // take could surface without anybody choosing it, which is exactly what
-        // F-13 says must never happen.
-        let covering = project
-            .clips_between(stream.track, tick, tick.saturating_add(1))
-            .into_iter()
-            .filter(|clip| {
-                !clip.muted
-                    && matches!(clip.content, ClipContent::Audio { .. })
-                    && chosen.is_none_or(|lane| clip.take_lane == lane)
-            })
-            .min_by_key(|clip| clip.take_lane);
+        let (chosen, covering) = heard_take(project, stream.track, tick);
 
         let Some(clip) = covering else {
             return Wanted {
@@ -2302,6 +2608,42 @@ pub fn frame_of_subtick(project: &Project, subtick: u64, rate: u32) -> u64 {
     )]
     let frame = ((here + (next - here) * within) * f64::from(rate)).max(0.0) as u64;
     frame
+}
+
+/// ⛔⛔ **WHICH TAKE IS HEARD ON `track` AT `tick`** — the comp's choice of
+/// lane there, and the audio clip it plays. The planner's one answer
+/// (`plan_one`), and what the clip launcher's tests ask of a performance
+/// (TASK-437S) — § 5, never a second reader.
+///
+/// ⛔ **THE COMP DECIDES WHICH TAKE IS HEARD** — TASK-059. A comp is a list of
+/// CHOICES, not a copy: every take stays where it was recorded; what changes is
+/// which lane this tick plays. A track whose comp says nothing about this tick
+/// plays whatever is here in the ordinary way, which is what every session
+/// that has never been comped is. See `takes::comp_at` — the ONE answer, and
+/// the arrangement's take lanes draw from it too.
+///
+/// ⛔ **With nothing chosen, the LOWEST lane plays** — TASK-060. A producer who
+/// cleared the comp over stacked takes must hear the same take every time.
+/// Taking whichever the index happened to return first would make what is
+/// heard depend on map order — and a shadow take could surface without anybody
+/// choosing it, which is exactly what F-13 says must never happen. ⚠ A
+/// one-tick window: what is playing *now*; the clip's own end decides how much
+/// of a chunk it covers.
+#[must_use]
+pub fn heard_take(project: &Project, track: TrackId, tick: u64) -> (Option<u32>, Option<&Clip>) {
+    let chosen = project
+        .track(track)
+        .and_then(|held| wavelyne_project::takes::comp_at(&held.comp, tick));
+    let covering = project
+        .clips_between(track, tick, tick.saturating_add(1))
+        .into_iter()
+        .filter(|clip| {
+            !clip.muted
+                && matches!(clip.content, ClipContent::Audio { .. })
+                && chosen.is_none_or(|lane| clip.take_lane == lane)
+        })
+        .min_by_key(|clip| clip.take_lane);
+    (chosen, covering)
 }
 
 /// ⚠ **Where a stream is on the timeline, fraction included** — see
@@ -4393,5 +4735,330 @@ mod tests {
             24_018
         );
         assert_eq!(frame_of_subtick(&project, 960 * PER, 48_000), 24_000);
+    }
+}
+
+/// ⛔⛔ **TASK-437T — A NOTE'S SLIDE, GLIDE, MODS AND RELEASE ARE PLAYED.** The scheduler's half
+/// of FL Studio's piano roll's note properties, heard on the track's wheels.
+#[cfg(test)]
+mod expression_plays {
+    use super::*;
+    use wavelyne_audio::midi::Message;
+    use wavelyne_project::track::{Track, TrackKind};
+    use wavelyne_project::{ops, AuthorId};
+
+    const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+
+    /// A part of `notes` placed at bar one on a MIDI track; its events over the bar, planned
+    /// in one window or a beat at a time.
+    fn played(notes: Vec<wavelyne_project::source::Note>, by_beat: bool) -> Vec<NoteEvent> {
+        played_on(None, notes, by_beat)
+    }
+
+    /// The same, on a track whose instrument is the stock device `instrument`.
+    fn played_on(
+        instrument: Option<&str>,
+        notes: Vec<wavelyne_project::source::Note>,
+        by_beat: bool,
+    ) -> Vec<NoteEvent> {
+        let mut project = Project::new(AuthorId::nil(), "Slides", 0);
+        let mut track = Track::new(TrackKind::Midi, "Bass");
+        if let Some(type_id) = instrument {
+            track
+                .chain
+                .devices
+                .push(crate::plugins::stock_device(type_id).expect("a stock instrument"));
+        }
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let mut source = wavelyne_project::source::MidiSource::empty("Line", 3_840);
+        for note in notes {
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 2)
+            .expect("commits")
+            .expect("applies");
+        project
+            .commit(ops::place_pattern(id, source_id, 0, 3_840, "Line"), 3)
+            .expect("commits")
+            .expect("applies");
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let bank = NoteBank::new(worker.slots_needed());
+        worker.seek_notes(&bank, 0);
+        if by_beat {
+            for beat in 0..4 {
+                worker.plan_notes(&project, &bank, beat * 960 * PER, (beat + 1) * 960 * PER);
+            }
+        } else {
+            worker.plan_notes(&project, &bank, 0, 3_840 * PER);
+        }
+        let slot = worker.slot_of(id).expect("has a slot") as usize;
+        let ring = bank.ring(slot).expect("has a ring");
+        let mut events = [NoteEvent::off(0, 0); 256];
+        let taken = ring.drain_until(u64::MAX, &mut events);
+        events[..taken].to_vec()
+    }
+
+    fn bends(events: &[NoteEvent]) -> Vec<(u64, f32)> {
+        events
+            .iter()
+            .filter_map(|event| match event.message {
+                Message::PitchBend { semitones, .. } => Some((event.at_subtick / PER, semitones)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn line() -> Vec<wavelyne_project::source::Note> {
+        let author = AuthorId::nil();
+        let held = ops::note(author, 0, 1_440, 60, 100);
+        // ⚠ Across the second beat's line, so a beat-at-a-time plan splits its ramp.
+        let mut slide = ops::note(author, 840, 240, 64, 100);
+        slide.expression.slide = true;
+        let mut glide = ops::note(author, 1_920, 480, 67, 100);
+        glide.expression.portamento = true;
+        let mut last = ops::note(author, 2_880, 240, 62, 100);
+        last.release_velocity = 20;
+        last.expression.mod_x = 100;
+        last.expression.mod_y = 40;
+        vec![held, slide, glide, last]
+    }
+
+    #[test]
+    fn a_slide_strikes_nothing_and_bends_the_note_under_it() {
+        let events = played(line(), false);
+        assert!(
+            !events.iter().any(|event| matches!(
+                event.message,
+                Message::NoteOn { note: 64, .. } | Message::NoteOff { note: 64, .. }
+            )),
+            "⛔ a slide note was struck: {events:?}"
+        );
+        let bent = bends(&events);
+        // ⚠ Home at the slide's start, a major third up at its end, home again when the note
+        // under it lets go.
+        // ⚠ Near, not equal: a bend crosses the ring as MIDI's fourteen bits.
+        let at = |tick: u64| {
+            bent.iter()
+                .find(|(when, _)| *when == tick)
+                .map_or(f32::NAN, |&(_, semitones)| semitones)
+        };
+        assert!(at(840).abs() < 0.01, "{bent:?}");
+        assert!(
+            (at(1_080) - 4.0).abs() < 0.01,
+            "the slide did not reach its pitch: {bent:?}"
+        );
+        assert!(
+            at(1_440).abs() < 0.01,
+            "the wheel was not put home: {bent:?}"
+        );
+        let rising: Vec<f32> = bent
+            .iter()
+            .filter(|(at, _)| (840..=1_080).contains(at))
+            .map(|&(_, semitones)| semitones)
+            .collect();
+        assert!(
+            rising.windows(2).all(|pair| pair[0] <= pair[1]) && rising.len() > 2,
+            "⛔ a slide is a ramp, not a jump: {rising:?}"
+        );
+    }
+
+    #[test]
+    fn a_portamento_note_is_struck_where_the_last_note_was_and_glides_home() {
+        let events = played(line(), false);
+        let strike = events
+            .iter()
+            .position(|event| matches!(event.message, Message::NoteOn { note: 67, .. }))
+            .expect("the glide is struck");
+        // ⚠ The last bend before the strike, on its subtick: a fifth below, where the note
+        // before it was.
+        let struck_bent = events[..strike]
+            .iter()
+            .rev()
+            .take_while(|event| event.at_subtick == 1_920 * PER)
+            .find_map(|event| match event.message {
+                Message::PitchBend { semitones, .. } => Some(semitones),
+                _ => None,
+            });
+        assert!(
+            struck_bent.is_some_and(|semitones| (semitones + 7.0).abs() < 0.01),
+            "⛔ the glide was not struck bent to the note before it: {struck_bent:?}"
+        );
+        assert!(
+            bends(&events)
+                .iter()
+                .any(|&(at, semitones)| at == 1_920 + GLIDE_TICKS && semitones.abs() < 0.01),
+            "the glide never came home"
+        );
+    }
+
+    #[test]
+    fn the_mods_go_out_on_each_strike_and_the_release_on_its_off() {
+        let events = played(line(), false);
+        let strike = events
+            .iter()
+            .position(|event| matches!(event.message, Message::NoteOn { note: 62, .. }))
+            .expect("the last note is struck");
+        let before: Vec<Message> = events[..strike]
+            .iter()
+            .filter(|event| event.at_subtick == 2_880 * PER)
+            .map(|event| event.message)
+            .collect();
+        assert!(
+            before.contains(&Message::Control {
+                controller: wavelyne_audio::live::MOD_WHEEL,
+                value: 100
+            }),
+            "⛔ Mod X did not reach the mod wheel: {before:?}"
+        );
+        assert!(
+            before.contains(&Message::ChannelPressure { value: 40 }),
+            "⛔ Mod Y did not reach channel pressure: {before:?}"
+        );
+        // ⚠ Every note of the clip says its own: the first is struck at rest.
+        assert!(events.contains(&NoteEvent {
+            at_subtick: 0,
+            message: Message::Control {
+                controller: wavelyne_audio::live::MOD_WHEEL,
+                value: 0
+            }
+        }));
+        assert!(
+            events.contains(&NoteEvent {
+                at_subtick: 3_120 * PER,
+                message: Message::NoteOff {
+                    note: 62,
+                    velocity: 20
+                }
+            }),
+            "⛔ the release velocity did not go out: {events:?}"
+        );
+        // ⚠ A note at MIDI's 64 lets go as it always did.
+        assert!(events.contains(&NoteEvent::off(1_440 * PER, 60)));
+    }
+
+    /// ⛔⛔ **TASK-437T: A NOTE'S OWN MOD X AND MOD Y, TO AN INSTRUMENT THAT TAKES THEM** — as the
+    /// note's own timbre and pressure just after its strike (`wavelyne_dsp::registry::
+    /// note_axes`), and never the channel's wheels as well; an axis it does not take goes out
+    /// channel-wide as before.
+    #[test]
+    fn a_notes_own_mods_go_to_an_instrument_that_takes_them_and_the_wheels_to_the_rest() {
+        let own_after_strike = |events: &[NoteEvent], pitch: u8| -> Vec<Message> {
+            let strike = events
+                .iter()
+                .position(
+                    |event| matches!(event.message, Message::NoteOn { note, .. } if note == pitch),
+                )
+                .expect("struck");
+            let at = events[strike].at_subtick;
+            events[strike + 1..]
+                .iter()
+                .take_while(|event| event.at_subtick == at)
+                .map(|event| event.message)
+                .collect()
+        };
+        let wheel = |events: &[NoteEvent]| {
+            events.iter().any(|event| {
+                matches!(
+                    event.message,
+                    Message::Control {
+                        controller: wavelyne_audio::live::MOD_WHEEL,
+                        ..
+                    }
+                )
+            })
+        };
+        let channel_pressure = |events: &[NoteEvent]| {
+            events
+                .iter()
+                .any(|event| matches!(event.message, Message::ChannelPressure { .. }))
+        };
+
+        // ⛔ Grain Layers takes both: each note its own, the wheels never touched.
+        let grains = played_on(Some("grain_layers"), line(), false);
+        let after = own_after_strike(&grains, 62);
+        assert!(
+            after.contains(&Message::NoteTimbre {
+                note: 62,
+                value: 100
+            }) && after.contains(&Message::NotePressure {
+                note: 62,
+                value: 40
+            }),
+            "⛔ Mod X and Mod Y did not reach the note as its own: {after:?}"
+        );
+        assert!(
+            own_after_strike(&grains, 60).contains(&Message::NoteTimbre { note: 60, value: 0 }),
+            "⚠ every note of the clip says its own: the first at rest"
+        );
+        assert!(
+            !wheel(&grains) && !channel_pressure(&grains),
+            "⛔ both ways on one instrument: {grains:?}"
+        );
+
+        // ⛔ Siren takes pressure alone: Mod Y its own, Mod X still the mod wheel.
+        let siren = played_on(Some("siren"), line(), false);
+        assert!(
+            own_after_strike(&siren, 62).contains(&Message::NotePressure {
+                note: 62,
+                value: 40
+            })
+        );
+        assert!(wheel(&siren) && !channel_pressure(&siren), "{siren:?}");
+        assert!(
+            !siren
+                .iter()
+                .any(|event| matches!(event.message, Message::NoteTimbre { .. })),
+            "a timbre to an instrument with none to move"
+        );
+
+        // ⛔ The fallback unchanged: an instrument that takes neither hears exactly what a track
+        // with none did. ⚠ The same notes both times: two events of one key on one subtick (a
+        // slide's wheel home and the off under it) fall in their notes' id order.
+        let notes = line();
+        assert_eq!(
+            played_on(Some("flint"), notes.clone(), false),
+            played(notes, false)
+        );
+    }
+
+    #[test]
+    fn a_ramp_planned_a_beat_at_a_time_goes_out_once() {
+        let whole = played(line(), false);
+        let beats = played(line(), true);
+        assert!(bends(&whole).len() > 2, "⛔ nothing bent at all");
+        assert_eq!(
+            bends(&whole),
+            bends(&beats),
+            "⛔ a ramp across two windows went out twice"
+        );
+    }
+
+    #[test]
+    fn a_plain_pattern_sends_nothing_new() {
+        let author = AuthorId::nil();
+        let events = played(
+            vec![
+                ops::note(author, 0, 240, 60, 100),
+                ops::note(author, 960, 240, 62, 100),
+            ],
+            false,
+        );
+        assert_eq!(
+            events,
+            vec![
+                NoteEvent::on(0, 60, 100),
+                NoteEvent::off(240 * PER, 60),
+                NoteEvent::on(960 * PER, 62, 100),
+                NoteEvent::off(1_200 * PER, 62),
+            ]
+        );
     }
 }

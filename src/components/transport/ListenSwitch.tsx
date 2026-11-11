@@ -19,9 +19,11 @@
  * starts too — R5C-2: a rack in a window of its own has no transport bar.
  */
 
+import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listenTo, useListening, useListeningSwitch, type ListenMode } from '../../state/listening';
+import { pageIsRtl } from '../kit/layer';
 
 export function ListenSwitch() {
   const { t } = useTranslation();
@@ -41,39 +43,59 @@ export function ListenSwitch() {
     void listenTo(side);
   };
 
+  /**
+   * ⛔ **THE LAYOUT PASS** — TASK-437I: a segmented switch, `aria-pressed` per
+   * cap (MASTER.md § 2). The arrows move between the two, mirrored right to
+   * left; moving is not throwing — Enter or Space does that, as on any button.
+   */
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const rtl = pageIsRtl();
+    const forward = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+    const back = event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
+    if (!forward && !back) return;
+    const sides = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button')];
+    const at = sides.indexOf(event.target as HTMLButtonElement);
+    if (at < 0) return;
+    event.preventDefault();
+    sides[(at + (forward ? 1 : sides.length - 1)) % sides.length]?.focus();
+  };
+
   return (
-    <div
-      role="group"
-      className="wavelyne-transport-listen"
-      aria-label={t('transport.listen.label')}
-      data-testid="transport-listen"
-    >
-      <button
-        type="button"
-        className="wavelyne-transport-button"
-        data-role="listen-pattern"
-        aria-pressed={mode === 'pattern'}
-        data-hint={t('hints.listenPattern')}
-        data-testid="transport-listen-pattern"
-        onClick={() => {
-          press('pattern');
-        }}
+    <>
+      <div
+        role="group"
+        className="wavelyne-transport-listen wavelyne-kit-well"
+        aria-label={t('transport.listen.label')}
+        data-testid="transport-listen"
+        onKeyDown={onKeyDown}
       >
-        {t('transport.listen.pattern')}
-      </button>
-      <button
-        type="button"
-        className="wavelyne-transport-button"
-        data-role="listen-song"
-        aria-pressed={mode === 'song'}
-        data-hint={t('hints.listenSong')}
-        data-testid="transport-listen-song"
-        onClick={() => {
-          press('song');
-        }}
-      >
-        {t('transport.listen.song')}
-      </button>
+        <button
+          type="button"
+          className="wavelyne-transport-button"
+          data-role="listen-pattern"
+          aria-pressed={mode === 'pattern'}
+          data-hint={t('hints.listenPattern')}
+          data-testid="transport-listen-pattern"
+          onClick={() => {
+            press('pattern');
+          }}
+        >
+          {t('transport.listen.pattern')}
+        </button>
+        <button
+          type="button"
+          className="wavelyne-transport-button"
+          data-role="listen-song"
+          aria-pressed={mode === 'song'}
+          data-hint={t('hints.listenSong')}
+          data-testid="transport-listen-song"
+          onClick={() => {
+            press('song');
+          }}
+        >
+          {t('transport.listen.song')}
+        </button>
+      </div>
       {/* ⛔ A refusal is a sentence, never a switch that silently stays put. */}
       {problem !== null && (
         <output
@@ -84,6 +106,6 @@ export function ListenSwitch() {
           {problem}
         </output>
       )}
-    </div>
+    </>
   );
 }

@@ -15,14 +15,18 @@ import type { StageAnswer, StageStand } from '../score/lib/bridge-types';
 import type * as TransportModule from '../score/state/transport';
 import { resetPreferencesForTest, usePreferences } from '../state/preferences';
 import { useArrangement, useMixer } from '../state/seam';
-import { refreshStage, resetFollowForTest } from './follow';
+import { chooseParts, refreshStage, resetFollowForTest } from './follow';
 import { resetViewsForTest, useStageShot } from './views';
 import type { StageInput } from './input';
 import { StagePanel } from './StagePanel';
+import { kitDetails, kitOptions, kitPick, kitValue } from '../test/kit';
 
+// ⚠ Unanswered, `stage_get` is the bridge's *nothing to follow*: since TASK-437J ticks every track
+// by default, a panel rendered with nothing selected still asks for the first, and an `undefined`
+// answer was an unhandled rejection in the next test.
 const { invoke } = vi.hoisted(() => ({
-  invoke: vi.fn((_command: string, _args?: Record<string, unknown>): Promise<unknown> =>
-    Promise.resolve(undefined),
+  invoke: vi.fn((command: string, _args?: Record<string, unknown>): Promise<unknown> =>
+    Promise.resolve(command === 'stage_get' ? { revision: null, song: null } : undefined),
   ),
 }));
 vi.mock('../score/lib/ipc', () => ({ invoke }));
@@ -111,6 +115,9 @@ const answer = (revision: string, stand: StageStand): StageAnswer => ({
 const asked = () =>
   invoke.mock.calls.filter(([command]) => command === 'stage_get').map(([, args]) => args);
 
+/** ⛔ TASK-437J: the default project's two MIDI tracks, both ticked (*All*), asked with the lead. */
+const BAND = ['k', 'd'];
+
 beforeEach(() => {
   invoke.mockReset();
   solos.length = 0;
@@ -130,19 +137,51 @@ beforeEach(() => {
 });
 
 describe('⛔ the stage panel (TASK-372)', () => {
-  it('lists the MIDI tracks alone, by name, in the arrangement’s order, after the selection', () => {
+  it('⛔ ticks the MIDI tracks alone, by name, in the arrangement’s order, All on top and ticked (TASK-437J)', () => {
     render(<StagePanel />);
     const picker = screen.getByTestId('stage-follow');
-    expect(picker).toHaveAccessibleName('The MIDI track the stage follows');
-    expect(
-      within(picker)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['The selected track', 'Keys', 'Drums']);
+    expect(picker).toHaveAccessibleName(/^Follow/);
+    expect(picker).toHaveAttribute(
+      'aria-description',
+      'The MIDI tracks the stage plays together — the selected one leads',
+    );
+    expect(picker).toHaveTextContent('All');
+    fireEvent.click(picker);
+    const rows = within(screen.getByTestId('stage-follow-list')).getAllByRole('option');
+    expect(rows.map((row) => [row.textContent, row.getAttribute('aria-selected')])).toEqual([
+      ['All', 'true'],
+      ['Keys', 'true'],
+      ['Drums', 'true'],
+    ]);
+  });
+
+  it('⛔ plays every ticked track with the lead, and the lead alone when it is the only one (TASK-437J)', async () => {
+    invoke.mockResolvedValue(answer('5', { kind: 'piano', piano: 'grand' }));
+    useMixer.setState({ selected: 'k' });
+    render(<StagePanel />);
+    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', tracks: BAND }));
+    kitPick('stage-follow', 'd');
+    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', known: '5' }));
+    expect(screen.getByTestId('stage-follow')).toHaveTextContent('Keys');
+    // Both again is All again, so a track added joins.
+    kitPick('stage-follow', 'd');
+    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', known: '5', tracks: BAND }));
+    expect(screen.getByTestId('stage-follow')).toHaveTextContent('All');
+    act(() => {
+      project([
+        ['k', 'midi', 'Keys'],
+        ['d', 'midi', 'Drums', true],
+        ['n', 'midi', 'New'],
+      ]);
+    });
+    await waitFor(() =>
+      expect(asked().at(-1)).toEqual({ trackId: 'k', known: '5', tracks: ['k', 'd', 'n'] }),
+    );
   });
 
   it('asks for a MIDI track when there is none to follow, and loads no stage', () => {
-    // The selection is an audio track: nothing a stage can play.
+    // No MIDI track: nothing a stage can play.
+    project([['a', 'audio', 'Vox']]);
     useMixer.setState({ selected: 'a' });
     render(<StagePanel />);
     const empty = screen.getByTestId('stage-empty');
@@ -152,16 +191,37 @@ describe('⛔ the stage panel (TASK-372)', () => {
     expect(asked()).toEqual([]);
   });
 
+  it('⛔ follows nothing while nothing is ticked (TASK-437J)', () => {
+    chooseParts([]);
+    useMixer.setState({ selected: 'k' });
+    render(<StagePanel />);
+    expect(screen.getByTestId('stage-empty')).toHaveTextContent('No MIDI track to follow');
+    expect(screen.getByTestId('stage-follow')).toHaveTextContent('None');
+    expect(asked()).toEqual([]);
+  });
+
+  it('⛔ an audio track selected leaves the first ticked track leading (TASK-437J)', async () => {
+    invoke.mockResolvedValue(answer('5', { kind: 'piano', piano: 'grand' }));
+    useMixer.setState({ selected: 'a' });
+    render(<StagePanel />);
+    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', tracks: BAND }));
+    expect(screen.queryByTestId('stage-empty')).toBeNull();
+  });
+
   it('⛔ keeps its stage while it follows nothing, so a track followed again makes no second one (R1-2)', async () => {
     invoke.mockResolvedValue(answer('5', { kind: 'piano', piano: 'grand' }));
     useMixer.setState({ selected: 'k' });
     render(<StagePanel />);
     await waitFor(() => expect(screen.getByTestId('stage-view')).toHaveAttribute('data-song', '5'));
-    // The audio track selected: nothing to follow — said where the stage was, which stays.
-    act(() => useMixer.setState({ selected: 'a' }));
+    // Every track unticked: nothing to follow — said where the stage was, which stays.
+    act(() => {
+      chooseParts([]);
+    });
     expect(screen.getByTestId('stage-empty')).toBeVisible();
     expect(screen.getByTestId('stage-view')).not.toBeVisible();
-    act(() => useMixer.setState({ selected: 'k' }));
+    act(() => {
+      chooseParts('all');
+    });
     await waitFor(() => expect(screen.getByTestId('stage-view')).toBeVisible());
     expect(screen.queryByTestId('stage-empty')).toBeNull();
     // ⛔ One stage — one WebGL2 context — all along.
@@ -188,7 +248,7 @@ describe('⛔ the stage panel (TASK-372)', () => {
     );
     view.instruments.length = 0;
     act(() => useMixer.setState({ selected: 'm' }));
-    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'm' }));
+    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'm', tracks: ['k', 'm'] }));
     // Until the bridge answers: the guitar stands on, and its song — the other track's — is gone.
     expect(screen.getByTestId('stage-view')).toHaveAttribute('data-instrument', guitar);
     expect(screen.getByTestId('stage-view')).toHaveAttribute('data-song', '');
@@ -214,13 +274,17 @@ describe('⛔ the stage panel (TASK-372)', () => {
     await waitFor(() => expect(screen.getByTestId('stage-view')).toHaveAttribute('data-song', '5'));
     // ⚠ From the input standing now.
     view.inputs.splice(0, view.inputs.length - 1);
-    // The audio track selected: the song goes, the piano stays.
-    act(() => useMixer.setState({ selected: 'a' }));
+    // Every track unticked: the song goes, the piano stays.
+    act(() => {
+      chooseParts([]);
+    });
     expect(view.inputs, 'the song was not taken away').toHaveLength(2);
     // The piano's track again, its answer still out: nothing to tell the stage yet.
     invoke.mockImplementationOnce(() => new Promise<StageAnswer>(() => undefined));
-    act(() => useMixer.setState({ selected: 'k' }));
-    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k' }));
+    act(() => {
+      chooseParts('all');
+    });
+    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', tracks: BAND }));
     expect(view.inputs, 'the songless piano was handed over again, and stood again').toHaveLength(
       2,
     );
@@ -262,7 +326,7 @@ describe('⛔ the stage panel (TASK-372)', () => {
     useMixer.setState({ selected: 'k' });
     render(<StagePanel />);
     await waitFor(() => expect(screen.getByTestId('stage-view')).toHaveAttribute('data-song', '5'));
-    expect(asked()).toEqual([{ trackId: 'k' }]);
+    expect(asked()).toEqual([{ trackId: 'k', tracks: BAND }]);
     expect(screen.getByTestId('stage-view')).toHaveAttribute(
       'data-instrument',
       JSON.stringify({ kind: 'piano', piano: 'grand' }),
@@ -273,14 +337,15 @@ describe('⛔ the stage panel (TASK-372)', () => {
     invoke.mockResolvedValue(answer('8', { kind: 'kit', leftHanded: false }));
     useMixer.setState({ selected: null });
     render(<StagePanel />);
-    fireEvent.change(screen.getByTestId('stage-follow'), { target: { value: 'd' } });
+    // ⛔ TASK-437J: the drums alone ticked lead.
+    kitPick('stage-follow', 'k');
     await waitFor(() =>
       expect(screen.getByTestId('stage-view')).toHaveAttribute(
         'data-instrument',
         JSON.stringify({ kind: 'kit', leftHanded: false }),
       ),
     );
-    expect(asked()).toEqual([{ trackId: 'd' }]);
+    expect(asked().at(-1)).toEqual({ trackId: 'd' });
   });
 
   it('⛔ offers the thirteen over the instrument’s own, by family, and asks the bridge for the one chosen (TASK-373 to TASK-375)', async () => {
@@ -288,12 +353,9 @@ describe('⛔ the stage panel (TASK-372)', () => {
     useMixer.setState({ selected: 'k' });
     render(<StagePanel />);
     const picker = await screen.findByTestId('stage-instrument');
-    expect(picker).toHaveAccessibleName('The instrument the stage shows');
-    expect(
-      within(picker)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual([
+    expect(picker).toHaveAccessibleName(/^Instrument/);
+    expect(picker).toHaveAttribute('aria-description', 'The instrument the stage shows');
+    expect(kitOptions('stage-instrument')[0]).toEqual([
       "The track's instrument",
       'Grand Piano',
       'Acoustic Piano',
@@ -309,16 +371,23 @@ describe('⛔ the stage panel (TASK-372)', () => {
       'Slap Bass',
       'Upright Bass',
     ]);
-    expect(
-      within(picker)
-        .getAllByRole('group')
-        .map((group) => group.getAttribute('label')),
-    ).toEqual(['Pianos', 'Guitars', 'Basses']);
-    expect(picker).toHaveValue('');
+    // ⛔ Each by its family, beside it (the native select's groups, TASK-437I).
+    expect(kitDetails('stage-instrument')).toEqual([
+      '',
+      ...Array<string>(4).fill('Pianos'),
+      ...Array<string>(6).fill('Guitars'),
+      ...Array<string>(3).fill('Basses'),
+    ]);
+    expect(kitValue('stage-instrument')).toBe('');
     invoke.mockResolvedValue(answer('6', { kind: 'piano', piano: 'upright' }));
-    fireEvent.change(picker, { target: { value: 'upright' } });
+    kitPick('stage-instrument', 'upright');
     await waitFor(() =>
-      expect(asked().at(-1)).toEqual({ trackId: 'k', known: '5', instrument: 'upright' }),
+      expect(asked().at(-1)).toEqual({
+        trackId: 'k',
+        known: '5',
+        instrument: 'upright',
+        tracks: BAND,
+      }),
     );
     await waitFor(() =>
       expect(screen.getByTestId('stage-view')).toHaveAttribute(
@@ -326,10 +395,10 @@ describe('⛔ the stage panel (TASK-372)', () => {
         JSON.stringify({ kind: 'piano', piano: 'upright' }),
       ),
     );
-    expect(screen.getByTestId('stage-instrument')).toHaveValue('upright');
+    expect(kitValue('stage-instrument')).toBe('upright');
     // Back to the instrument's own.
-    fireEvent.change(screen.getByTestId('stage-instrument'), { target: { value: '' } });
-    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', known: '6' }));
+    kitPick('stage-instrument', '');
+    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', known: '6', tracks: BAND }));
   });
 
   it('⛔ sets the key labels and the finger numbers on this machine (TASK-373)', async () => {
@@ -338,13 +407,9 @@ describe('⛔ the stage panel (TASK-372)', () => {
     render(<StagePanel />);
     const labels = await screen.findByTestId('stage-labels');
     expect(labels).toHaveAccessibleName('Key labels');
-    expect(
-      within(labels)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['All keys', 'White keys', 'Off']);
-    expect(labels).toHaveValue('all');
-    fireEvent.change(labels, { target: { value: 'white' } });
+    expect(kitOptions('stage-labels')[0]).toEqual(['All keys', 'White keys', 'Off']);
+    expect(kitValue('stage-labels')).toBe('all');
+    kitPick('stage-labels', 'white');
     expect(usePreferences.getState().stage.keyLabels).toBe('white');
     const numbers = screen.getByTestId('stage-finger-numbers');
     expect(numbers).toHaveAttribute('role', 'switch');
@@ -411,17 +476,18 @@ describe('⛔ the stage panel (TASK-372)', () => {
     expect(screen.queryByTestId('stage-arm-hint')).toBeNull();
   });
 
-  it('follows the selection again when the picked track leaves the project', async () => {
+  it('⛔ follows them all again when every ticked track leaves the project (TASK-437J)', async () => {
     invoke.mockResolvedValue(answer('5', { kind: 'piano', piano: 'grand' }));
     useMixer.setState({ selected: 'k' });
     render(<StagePanel />);
-    fireEvent.change(screen.getByTestId('stage-follow'), { target: { value: 'd' } });
-    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'd' }));
+    kitPick('stage-follow', 'k');
+    await waitFor(() => expect(asked().at(-1)).toMatchObject({ trackId: 'd' }));
     act(() => {
       project([['k', 'midi', 'Keys']]);
     });
-    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k' }));
-    expect(screen.getByTestId('stage-follow')).toHaveValue('');
+    await waitFor(() => expect(asked().at(-1)).toMatchObject({ trackId: 'k' }));
+    expect(asked().at(-1)).not.toHaveProperty('tracks');
+    expect(screen.getByTestId('stage-follow')).toHaveTextContent('Keys');
   });
 });
 
@@ -469,18 +535,14 @@ describe('⛔ a guitar’s and a bass’s controls (TASK-374, TASK-375)', () => 
     });
     const plays = screen.getByTestId('stage-plays');
     expect(plays).toHaveAccessibleName('Plays');
-    expect(
-      within(plays)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['Chords', 'Melody', 'Counter']);
-    expect(plays).toHaveValue('melody');
+    expect(kitOptions('stage-plays')[0]).toEqual(['Chords', 'Melody', 'Counter']);
+    expect(kitValue('stage-plays')).toBe('melody');
     invoke.mockResolvedValue(answer('6', neck('electric', 'electric', 'counter', 6)));
-    fireEvent.change(plays, { target: { value: 'counter' } });
+    kitPick('stage-plays', 'counter');
     await waitFor(() =>
-      expect(asked().at(-1)).toEqual({ trackId: 'k', known: '5', plays: 'counter' }),
+      expect(asked().at(-1)).toEqual({ trackId: 'k', known: '5', plays: 'counter', tracks: BAND }),
     );
-    await waitFor(() => expect(screen.getByTestId('stage-plays')).toHaveValue('counter'));
+    await waitFor(() => expect(kitValue('stage-plays')).toBe('counter'));
     // ⚠ No key labels on a neck; the finger numbers are its fretting hand's.
     expect(screen.queryByTestId('stage-labels')).toBeNull();
     expect(screen.getByTestId('stage-finger-numbers')).toBeInTheDocument();
@@ -493,14 +555,16 @@ describe('⛔ a guitar’s and a bass’s controls (TASK-374, TASK-375)', () => 
     expect(screen.queryByTestId('stage-plays')).toBeNull();
     const strings = screen.getByTestId('stage-strings');
     expect(strings).toHaveAccessibleName('Strings');
-    expect(strings).toHaveValue('4');
+    expect(kitValue('stage-strings')).toBe('4');
     invoke.mockResolvedValue(answer('7', neck('pluckBass', 'pluckBass5', 'bass', 5)));
-    fireEvent.change(strings, { target: { value: '5' } });
-    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', known: '5', strings: 5 }));
-    await waitFor(() => expect(screen.getByTestId('stage-strings')).toHaveValue('5'));
+    kitPick('stage-strings', '5');
+    await waitFor(() =>
+      expect(asked().at(-1)).toEqual({ trackId: 'k', known: '5', strings: 5, tracks: BAND }),
+    );
+    await waitFor(() => expect(kitValue('stage-strings')).toBe('5'));
     // ⚠ Four again is no choice at all: the bridge's default.
-    fireEvent.change(screen.getByTestId('stage-strings'), { target: { value: '4' } });
-    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', known: '7' }));
+    kitPick('stage-strings', '4');
+    await waitFor(() => expect(asked().at(-1)).toEqual({ trackId: 'k', known: '7', tracks: BAND }));
   });
 
   it('offers the upright neither Plays nor strings, nor fret wire: it is fretless', async () => {
@@ -529,23 +593,22 @@ describe('⛔ a guitar’s and a bass’s controls (TASK-374, TASK-375)', () => 
     await standing(neck('distortion', 'rock', 'chords', 6));
     const profile = screen.getByTestId('stage-fret-wire');
     const metal = screen.getByTestId('stage-fret-metal');
-    expect(profile).toHaveAccessibleName('Fret wire');
+    expect(profile).toHaveAccessibleName(/^Fret wire/);
     expect(metal).toHaveAccessibleName('Material');
-    expect(profile).toHaveValue('jumbo');
-    expect(metal).toHaveValue('nickelSilver');
-    expect(
-      within(profile)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['Vintage', 'Narrow-tall', 'Medium-jumbo', 'Jumbo']);
-    fireEvent.change(profile, { target: { value: 'narrowTall' } });
-    fireEvent.change(screen.getByTestId('stage-fret-metal'), {
-      target: { value: 'stainlessSteel' },
-    });
+    expect(kitValue('stage-fret-wire')).toBe('jumbo');
+    expect(kitValue('stage-fret-metal')).toBe('nickelSilver');
+    expect(kitOptions('stage-fret-wire')[0]).toEqual([
+      'Vintage',
+      'Narrow-tall',
+      'Medium-jumbo',
+      'Jumbo',
+    ]);
+    kitPick('stage-fret-wire', 'narrowTall');
+    kitPick('stage-fret-metal', 'stainlessSteel');
     expect(usePreferences.getState().stage.fretWire).toEqual({
       rock: { profile: 'narrowTall', material: 'stainlessSteel' },
     });
-    expect(screen.getByTestId('stage-fret-wire')).toHaveValue('narrowTall');
+    expect(kitValue('stage-fret-wire')).toBe('narrowTall');
   });
 
   it('⛔ is Backing as the mixer’s own solo: off solos the followed track alone, on lets it go', async () => {
@@ -596,18 +659,23 @@ describe('⛔ the drums (TASK-376)', () => {
     useMixer.setState({ selected: 'd' });
     render(<StagePanel />);
     const picker = await screen.findByTestId('stage-instrument');
-    expect(picker).toHaveAccessibleName('The instrument the stage shows');
+    expect(picker).toHaveAttribute('aria-description', 'The instrument the stage shows');
     // ⚠ Drums are played by pads or by a drummer: never by the thirteen.
-    expect(
-      within(picker)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(["The track's instrument", 'Pad controller', 'Drum kit']);
-    expect(picker).toHaveValue('');
+    expect(kitOptions('stage-instrument')[0]).toEqual([
+      "The track's instrument",
+      'Pad controller',
+      'Drum kit',
+    ]);
+    expect(kitValue('stage-instrument')).toBe('');
     invoke.mockResolvedValue(answer('9', { kind: 'pads', notes: PAD_NOTES }));
-    fireEvent.change(picker, { target: { value: 'pads' } });
+    kitPick('stage-instrument', 'pads');
     await waitFor(() =>
-      expect(asked().at(-1)).toEqual({ trackId: 'd', known: '8', instrument: 'pads' }),
+      expect(asked().at(-1)).toEqual({
+        trackId: 'd',
+        known: '8',
+        instrument: 'pads',
+        tracks: BAND,
+      }),
     );
     await waitFor(() =>
       expect(screen.getByTestId('stage-view')).toHaveAttribute(
@@ -615,7 +683,7 @@ describe('⛔ the drums (TASK-376)', () => {
         JSON.stringify({ kind: 'pads', notes: PAD_NOTES }),
       ),
     );
-    expect(screen.getByTestId('stage-instrument')).toHaveValue('pads');
+    expect(kitValue('stage-instrument')).toBe('pads');
   });
 
   it('⛔ seats a left-handed drummer on this machine, and asks the bridge for the mirrored kit', async () => {
@@ -659,12 +727,6 @@ describe('⛔ the drums (TASK-376)', () => {
 });
 
 describe('⛔ the cameras, the quality and the skin (TASK-377)', () => {
-  /** The options of `testId`'s select: their words, then their values. */
-  const options = (testId: string) => {
-    const all = within(screen.getByTestId(testId)).getAllByRole<HTMLOptionElement>('option');
-    return [all.map((option) => option.textContent), all.map((option) => option.value)];
-  };
-
   it('⛔ is the scope the stage’s own keys answer in', () => {
     render(<StagePanel />);
     expect(screen.getByTestId('stage-panel')).toHaveAttribute('data-shortcut-scope', 'stage');
@@ -675,18 +737,18 @@ describe('⛔ the cameras, the quality and the skin (TASK-377)', () => {
     useMixer.setState({ selected: 'k' });
     render(<StagePanel />);
     const view = await screen.findByTestId('stage-view-shot');
-    expect(view).toHaveAccessibleName('View');
-    expect(options('stage-view-shot')[0]).toEqual([
+    expect(view).toHaveAccessibleName(/^View/);
+    expect(kitOptions('stage-view-shot')[0]).toEqual([
       'Front',
       'Top',
       'Side',
       'Left hand',
       'Right hand',
     ]);
-    expect(view).toHaveValue('front');
-    fireEvent.change(view, { target: { value: 'rightHand' } });
+    expect(kitValue('stage-view-shot')).toBe('front');
+    kitPick('stage-view-shot', 'rightHand');
     expect(useStageShot.getState().view).toBe('rightHand');
-    expect(screen.getByTestId('stage-view-shot')).toHaveValue('rightHand');
+    expect(kitValue('stage-view-shot')).toBe('rightHand');
   });
 
   it('offers the kit its hands and feet, and shows a piano’s hand shot there as Front', async () => {
@@ -695,9 +757,9 @@ describe('⛔ the cameras, the quality and the skin (TASK-377)', () => {
     act(() => useStageShot.setState({ view: 'leftHand' }));
     render(<StagePanel />);
     await waitFor(() =>
-      expect(options('stage-view-shot')[1]).toEqual(['front', 'top', 'side', 'hands', 'feet']),
+      expect(kitOptions('stage-view-shot')[1]).toEqual(['front', 'top', 'side', 'hands', 'feet']),
     );
-    expect(screen.getByTestId('stage-view-shot')).toHaveValue('front');
+    expect(kitValue('stage-view-shot')).toBe('front');
   });
 
   it('⛔ sets the quality and the skin tone on this machine', async () => {
@@ -706,17 +768,17 @@ describe('⛔ the cameras, the quality and the skin (TASK-377)', () => {
     render(<StagePanel />);
     const quality = await screen.findByTestId('stage-quality');
     expect(quality).toHaveAccessibleName('Quality');
-    expect(options('stage-quality')).toEqual([
+    expect(kitOptions('stage-quality')).toEqual([
       ['Auto', 'High', 'Medium', 'Low'],
       ['auto', 'high', 'medium', 'low'],
     ]);
-    expect(quality).toHaveValue('auto');
-    fireEvent.change(quality, { target: { value: 'medium' } });
+    expect(kitValue('stage-quality')).toBe('auto');
+    kitPick('stage-quality', 'medium');
     const skin = screen.getByTestId('stage-skin-tone');
     expect(skin).toHaveAccessibleName('Skin tone');
-    expect(options('stage-skin-tone')[1]).toEqual(['1', '2', '3', '4', '5', '6']);
-    expect(skin).toHaveValue('3');
-    fireEvent.change(skin, { target: { value: '5' } });
+    expect(kitOptions('stage-skin-tone')[1]).toEqual(['1', '2', '3', '4', '5', '6']);
+    expect(kitValue('stage-skin-tone')).toBe('3');
+    kitPick('stage-skin-tone', '5');
     expect(usePreferences.getState().stage).toMatchObject({ quality: 'medium', skinTone: 5 });
   });
 });

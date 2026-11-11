@@ -24,6 +24,7 @@ use std::path::{Path, PathBuf};
 use wavelyne_explorer::pack::{self, Verdict};
 
 // ⚠ Workspace dependencies this test binary does not use directly.
+use blake3 as _;
 use serde as _;
 use sha2 as _;
 use ts_rs as _;

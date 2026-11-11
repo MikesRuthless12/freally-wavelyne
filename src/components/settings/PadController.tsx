@@ -20,7 +20,7 @@ import type { MidiStruck } from '../../bindings/MidiStruck';
 import { callBackend } from '../../lib/backend';
 import { setMidiPads } from '../../state/midi';
 import { Selector } from '../controls/Selector';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 import { asking, begin, heard, type Learning } from './padLearn';
 
 /** How often the counter is read while Learn asks. */
@@ -119,7 +119,7 @@ export function PadController({ pads }: { pads: MidiPads }) {
 
   return (
     <fieldset className="wavelyne-settings-section" data-testid="midi-pads">
-      <legend className="wavelyne-field-label">{t('midi.pads')}</legend>
+      <legend className="wavelyne-kit-eng">{t('midi.pads')}</legend>
       <p className="wavelyne-field-description">{t('midi.padsDescription')}</p>
       <Selector
         label={t('score:pads.layout')}
@@ -150,19 +150,28 @@ export function PadController({ pads }: { pads: MidiPads }) {
           button as Cancel — and Cancel, still focused, became a disabled
           Forget when Learn ended. */}
       {learning === null ? (
-        <div key="keys">
-          <HardButton ref={learnKey} data-testid="midi-pads-learn" onClick={() => void start()}>
+        // ⛔ THE LAYOUT PASS (TASK-437I): *Learn* a worded text button, *Forget*
+        // a small icon (disabled with nothing learned, its tooltip saying so).
+        <div key="keys" className="wavelyne-settings-actions">
+          <button
+            ref={learnKey}
+            type="button"
+            className="wavelyne-textbutton"
+            data-testid="midi-pads-learn"
+            onClick={() => void start()}
+          >
             {t('score:pads.learn')}
-          </HardButton>
-          <HardButton
-            data-testid="midi-pads-forget"
+          </button>
+          <IconButton
+            glyph="trash"
+            label={t('score:pads.forget')}
+            testId="midi-pads-forget"
             disabled={pads.learned === null}
+            disabledReason={t('midi.notLearned')}
             onClick={() => {
               void setMidiPads({ ...pads, learned: null });
             }}
-          >
-            {t('score:pads.forget')}
-          </HardButton>
+          />
         </div>
       ) : (
         <div key="learning">
@@ -179,9 +188,15 @@ export function PadController({ pads }: { pads: MidiPads }) {
                     })
                   : t('score:pads.learnAsk', { n: asking(learning) })}
           </p>
-          <HardButton ref={cancelKey} data-testid="midi-pads-cancel" onClick={() => put(null)}>
+          <button
+            ref={cancelKey}
+            type="button"
+            className="wavelyne-textbutton"
+            data-testid="midi-pads-cancel"
+            onClick={() => put(null)}
+          >
             {t('score:pads.learnCancel')}
-          </HardButton>
+          </button>
         </div>
       )}
     </fieldset>

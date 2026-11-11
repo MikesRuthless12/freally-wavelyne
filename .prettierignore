@@ -14,6 +14,9 @@ src/assets/credits.generated.json
 # (TASK-401A); `--check` there holds them byte for byte to the bake.
 crates/wavelyne-score/data/lesson-starts/
 THIRD-PARTY-NOTICES.md
+# ⛔ Written by `wavelyne-dsp`'s `the_faces_column_is_the_one_a_voice_is_solved_with` and held
+# by it byte for byte (TASK-465): formatting it would turn that gate red on a tree nobody changed.
+src/components/devices/grainlayers/section.fixture.json
 # ts-rs writes these from the Rust structs on every `cargo test export_bindings`.
 # Formatting them would make `check-bindings.mjs` report drift on a tree nobody
 # changed, every time — the gate would cry wolf until somebody turned it off.
@@ -25,6 +28,12 @@ src/bindings
 # nobody reviewed. `docs/` is also where every private planning document lives.
 *.md
 docs/
+
+# ⛔ Claude Code's per-project folder: settings and skills installed on this machine and kept
+# out of git (`.git/info/exclude` holds `/.claude/skills/`), e.g. the UI/UX Pro Max skill's
+# catalogues. Not the product's files, so never the product's formatting (488.4, 2026-11-09:
+# the skill, installed after the last green run, turned this gate red with 15 of its files).
+.claude/
 
 # ⛔ Reticle's own directory — machine-written runtime state: session journals and
 # per-machine counters, rewritten by the daemon on every run. Formatting them is a

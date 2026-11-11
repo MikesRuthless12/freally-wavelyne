@@ -1077,3 +1077,84 @@ describe('honest master metering', () => {
     expect(screen.getByTestId('loudness-lra').textContent).toBe('—');
   });
 });
+
+/**
+ * ⛔⛔ **THE MIXER'S TOOLBAR, IN THE LAYOUT PASS'S STYLE** — TASK-437I (owner,
+ * 2026-11-04: *"not just a bunch of buttons and no comboboxes or anything like
+ * that"*). Its five long keys are small icons now — Add and Remove a track, and
+ * the Knobs, Loudness and Radar toggles with their LED pips — and the kind of
+ * track a segmented switch. ⛔ The Mixer has no one main action, so it keeps no
+ * rendered key; the strips' knobs, faders and M/S/R/I keys are untouched.
+ */
+describe('the mixer toolbar, laid out (TASK-437I)', () => {
+  it('⛔ draws no rendered key at all, and every action as a small named icon', () => {
+    const { container } = render(<MixerRack />);
+    seed([
+      strip({ id: 4 }),
+      strip({ id: 0, trackId: null, kind: 'master', name: 'Master', meter: 0 }),
+    ]);
+    expect(container.querySelectorAll('.wavelyne-hard-button')).toHaveLength(0);
+    for (const id of [
+      'mixer-add-track',
+      'mixer-remove-track',
+      'mixer-knobs',
+      'mixer-loudness',
+      'mixer-radar',
+    ]) {
+      expect(screen.getByTestId(id), id).toHaveClass('wavelyne-kit-cap');
+    }
+    // ⚠ Each one's name is what its key used to say, and so is its tooltip.
+    expect(screen.getByRole('button', { name: 'Add track' })).toHaveAttribute(
+      'data-tip',
+      'Add track',
+    );
+    expect(screen.getByRole('button', { name: 'Remove track' })).toBeInTheDocument();
+    // ⛔ The status bar's line still comes from the control.
+    expect(screen.getByTestId('mixer-add-track').getAttribute('data-hint')).not.toBe('');
+  });
+
+  it('⛔ draws Knobs, Loudness and Radar as icon toggles with an LED pip, and says what each costs', () => {
+    render(<MixerRack />);
+    seed([
+      strip({ id: 4 }),
+      strip({ id: 0, trackId: null, kind: 'master', name: 'Master', meter: 0 }),
+    ]);
+    for (const id of ['mixer-knobs', 'mixer-loudness', 'mixer-radar']) {
+      const toggle = screen.getByTestId(id);
+      // ⚠ Pressed or not as the stores say (the panels above leave theirs running).
+      expect(toggle, id).toHaveAttribute('aria-pressed');
+      expect(toggle.querySelector('.wavelyne-kit-pip'), id).not.toBeNull();
+    }
+    // ⛔ The sentence that was the key's `title` is its description and its status-bar line.
+    expect(screen.getByRole('button', { name: 'Loudness' })).toHaveAccessibleDescription(
+      /Costs CPU/,
+    );
+    expect(screen.getByTestId('mixer-radar').getAttribute('data-hint')).toMatch(/Costs CPU/);
+    expect(screen.getByTestId('mixer-knobs').getAttribute('data-hint')).toMatch(
+      /faders and meters/,
+    );
+  });
+
+  it('⛔ picks the kind of a new track on a segmented switch, and Add makes that kind', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 0, trackId: null, kind: 'master' })]);
+    const kind = screen.getByRole('radiogroup', { name: 'Kind' });
+    expect(screen.getByRole('radio', { name: 'Audio' })).toHaveAttribute('aria-checked', 'true');
+    expect(kind.querySelectorAll('[role="radio"]')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('radio', { name: 'MIDI' }));
+    expect(screen.getByRole('radio', { name: 'MIDI' })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByTestId('mixer-add-track'));
+    expect(callBackend).toHaveBeenCalledWith('mixer_add_track', { kind: 'midi', name: 'Track 1' });
+  });
+
+  it('⛔ keeps Remove disabled with nothing selected, and the problem’s dismiss an icon', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4 })]);
+    expect(screen.getByTestId('mixer-remove-track')).toBeDisabled();
+    act(() => {
+      useMixer.setState({ problem: 'The master cannot be removed.' });
+    });
+    expect(screen.getByTestId('mixer-problem-dismiss')).toHaveClass('wavelyne-kit-cap');
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
+  });
+});

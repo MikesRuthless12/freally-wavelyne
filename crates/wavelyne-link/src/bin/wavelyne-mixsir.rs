@@ -28,7 +28,10 @@
 //!
 //! **Standard input, once, then the socket.** The application renders the song
 //! (`wavelyne_app::bounce`), writes a tiny framed manifest and the raw samples to
-//! this process's `stdin`, and this process encodes and serves them.
+//! this process's `stdin`, and this process encodes and serves them. ⚠ It binds
+//! the port before it reads a sample, and says `ready` on `stdout` once it is
+//! serving (`mixsir::READY`) — the application shows the QR only then — and an
+//! early end says why by its exit code (`mixsir::exit`).
 //!
 //! ⛔ **Nothing is read from disk and no path crosses the boundary.** The
 //! application already refuses to open a path the page supplied; handing this
@@ -38,15 +41,17 @@
 //! ## ⛔ The pipe closing is the exit signal
 //!
 //! Exactly as `wavelyne-hostproc` documents: if Wavelyne dies, this process's `stdin`
-//! reaches end-of-file and it goes away. **There is no orphaned sidecar holding
+//! reaches end-of-file and it goes away — ⚠ while it encodes and while it
+//! serves, through a thread that does nothing but wait for that end (TASK-437). **There is no orphaned sidecar holding
 //! a port open after the DAW has gone**, and no way for a phone to keep pulling
 //! a song off a laptop whose owner has closed the application.
 
 use std::io::{Read, Write};
 
-use wavelyne_link::mixsir::Delivery;
+use wavelyne_link::mixsir::{self, Delivery};
 use wavelyne_link::pair::{Pairing, SECRET_BYTES};
 use wavelyne_link::serve::{self, Route};
+use wavelyne_link::stream;
 
 // ⚠ A binary in this crate links the whole crate's dependency list.
 use miniz_oxide as _;
@@ -71,10 +76,10 @@ fn main() {
     }
     let mut pairing = Pairing::open(secret);
 
-    let Some(delivery) = read_stems(&mut stdin) else {
-        return;
-    };
-
+    // ⛔ **The port first, before a sample is read** (TASK-437): a port another
+    // program holds is said at once — by the exit code the application turns
+    // into a sentence — rather than after the whole song has crossed the pipe
+    // and been encoded twice for nothing.
     let Ok(listener) = serve::bind() else {
         // ⛔ **The port is taken, or the platform refused.** ⚠ Reported on
         // `stderr`, which the application inherits — § 10 already records that
@@ -86,10 +91,53 @@ fn main() {
             "⛔ MixSir could not bind port {} — another program may be using it.",
             serve::PORT
         );
-        return;
+        std::process::exit(mixsir::exit::PORT_TAKEN);
     };
 
+    let Some(parts) = read_stems(&mut stdin) else {
+        std::process::exit(mixsir::exit::BAD_PAYLOAD);
+    };
+
+    // ⛔⛔ **AND FROM HERE ON, THE PIPE CLOSING ENDS THE PROCESS** — TASK-437.
+    // ▶ The header always promised it; nothing read `stdin` after the stems,
+    // so a sidecar went on serving the song after the application closed its
+    // end — on *Stop*, on a quit, after a crash. ⚠ A thread of its own, so the
+    // encode and the serving loop never have to look; the lock is let go first.
+    drop(stdin);
+    std::thread::spawn(|| {
+        let mut input = std::io::stdin();
+        let mut ignored = [0_u8; 256];
+        loop {
+            match input.read(&mut ignored) {
+                Ok(0) | Err(_) => std::process::exit(0),
+                Ok(_) => {}
+            }
+        }
+    });
+
+    // ⚠ Encoded once, here, so a phone asking for the same stem twice does not
+    // make a producer wait twice. See `Delivery`.
+    let Ok(delivery) = Delivery::encode(&parts, 2, 48_000) else {
+        std::process::exit(mixsir::exit::ENCODE_FAILED);
+    };
+    // ⚠ Only the mix is kept past the encode — the one part the stream plays.
+    let mut mix = parts
+        .into_iter()
+        .find(|(_, mix, _)| *mix)
+        .map(|(_, _, samples)| samples);
+
     let manifest = delivery.manifest().to_json();
+
+    // ⛔⛔ **THE ONE LINE ON `stdout`: SERVING.** The application shows the QR
+    // only after it, so a phone is never sent to a port that is not answering
+    // (or that answers as somebody else). See `mixsir::READY`.
+    let mut out = std::io::stdout();
+    let _ = writeln!(out, "{}", mixsir::READY).and_then(|()| out.flush());
+
+    // ⛔ **The stream, encoded once, on the first ask** — TASK-437. ⚠ Lazily,
+    // because § 0 makes it the bonus: a producer who only downloads never pays
+    // for an Opus encode. The mix's samples are let go the moment it is done.
+    let mut ogg: Option<Vec<u8>> = None;
 
     for incoming in listener.incoming() {
         let Ok(mut stream) = incoming else { continue };
@@ -114,6 +162,15 @@ fn main() {
             Route::Stem { index, format } => delivery
                 .bytes(index, format)
                 .map(|(kind, bytes)| (kind.to_owned(), bytes.to_vec())),
+            Route::Stream => {
+                if ogg.is_none() {
+                    ogg = mix
+                        .take()
+                        .and_then(|samples| stream::whole(&samples, 2).ok());
+                }
+                ogg.as_ref()
+                    .map(|bytes| (stream::CONTENT_TYPE.to_owned(), bytes.clone()))
+            }
         });
         if served.is_err() {
             // ⚠ One bad connection is not a reason to stop serving the others.
@@ -139,7 +196,15 @@ fn main() {
 /// project's rule for anything arriving over a boundary. The application is
 /// trusted, but a framing bug on either side must be a refusal rather than a
 /// multi-gigabyte `Vec`.
-fn read_stems(stdin: &mut impl Read) -> Option<Delivery> {
+///
+/// ⚠ **Written twice on purpose**: the application's writer is
+/// `wavelyne_app::phone::write_payload`, which may not import this crate, and
+/// its tests decode with a copy of this reader — bounds and all — while
+/// `the_sidecar_actually_serves` drives this one with an independent writer.
+///
+/// `None` for a malformed payload; otherwise each part as `(name, is_mix,
+/// interleaved samples)`.
+fn read_stems(stdin: &mut impl Read) -> Option<Vec<(String, bool, Vec<f32>)>> {
     /// ⚠ A track name. Anything longer is a framing error.
     const MAX_NAME: u32 = 1024;
     /// ⚠ Ten minutes of stereo at 48 kHz, which is `bounce::MAX_SONG_FRAMES`.
@@ -192,7 +257,5 @@ fn read_stems(stdin: &mut impl Read) -> Option<Delivery> {
     if parts.is_empty() {
         return None;
     }
-    // ⚠ Encoded once, here, so a phone asking for the same stem twice does not
-    // make a producer wait twice. See `Delivery`.
-    Delivery::encode(&parts, 2, 48_000).ok()
+    Some(parts)
 }

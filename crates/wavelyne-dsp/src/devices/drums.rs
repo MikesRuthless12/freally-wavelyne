@@ -1104,7 +1104,7 @@ impl StockDevice for DrumMachine {
                     // ⚠ **A pad honours its note-off**, into its envelope's
                     // release — four seconds by default, so the sample's own
                     // decay is what is heard and a staccato part is not cut.
-                    NoteMessage::Off { note } => self.pool.note_off(note),
+                    NoteMessage::Off { note, velocity } => self.pool.note_off_with(note, velocity),
                     // ⛔ **Faded, not reset and not released**: a stop is every
                     // hand lifted, and a pad's four-second release is there so
                     // a held note does not cut its sample short — not so a stop

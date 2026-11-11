@@ -52,6 +52,8 @@ import type { PatternRackPattern } from '../../bindings/PatternRackPattern';
 import type { PatternRackRow } from '../../bindings/PatternRackRow';
 import type { MeterSnapshot } from '../../lib/meterBridge';
 import { Glyph } from '../glyphs/Glyph';
+import { Dropdown } from '../kit/Dropdown';
+import { IconButton } from '../kit/IconButton';
 import { PatternChooser } from './PatternChooser';
 import { RackSteps } from './RackSteps';
 import { SUBTICKS_PER_TICK, edit as arrangementEdit } from '../../state/arrangement';
@@ -233,6 +235,9 @@ function Strip({ row }: { readonly row: PatternRackRow }) {
  * waveform to edit and no pattern to draw notes in.
  */
 function openRow(row: PatternRackRow): void {
+  // ⛔ C14 (488.2): the row's double-click and its steps open through here too,
+  // so a row Edit refuses (a parked clip) opens nothing by any of the three.
+  if (!canOpen(row)) return;
   // ⛔⛔ TASK-387B: **a row's PART opens at once** — there is no clip, so the
   // router is handed the notes and the row's track (`content: 'part'`).
   if (row.part !== null) {
@@ -243,9 +248,23 @@ function openRow(row: PatternRackRow): void {
   void openEditorFor({ id: row.clip, content: row.clipContent, drumKit: row.drumKit });
 }
 
-/** ⛔ Whether a row has anything to open — its part, or a clip that is still there. */
+/**
+ * ⛔ Whether a row has anything to open — its part, or a clip that is still
+ * there. ⚠ C14 (488.2): not a clip PARKED in another arrangement, which the row
+ * plays (C11) but the editor cannot open: it opens clips on the timeline only.
+ */
 function canOpen(row: PatternRackRow): boolean {
+  if (row.parked) return false;
   return row.part !== null || (row.clip !== null && row.clipContent !== null);
+}
+
+/** ⛔ Why a row's Edit is off, when it is; else the key's own name. */
+function editTitle(t: ReturnType<typeof useTranslation>['t'], row: PatternRackRow): string {
+  if (row.parked) return t('patterns.clipParked');
+  if (row.part === null && row.clip !== null && row.clipContent === null) {
+    return t('patterns.clipGone');
+  }
+  return t('patterns.edit');
 }
 
 /**
@@ -500,16 +519,13 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                 {/* ⛔⛔ **THROUGH THE ROUTER** — `components/editors/routing.ts`
                     decides which editor a row opens (the roll, the grid for a
                     kit, the waveform for audio). ⚠ Disabled with nothing in the
-                    row, and — with the reason — when its clip was DELETED. */}
+                    row, and — with the reason — when its clip was DELETED or
+                    is PARKED in another arrangement (C14). */}
                 <button
                   type="button"
                   className="wavelyne-roll-button wavelyne-pattern-tool"
                   disabled={!canOpen(row)}
-                  title={
-                    row.part === null && row.clip !== null && row.clipContent === null
-                      ? t('patterns.clipGone')
-                      : t('patterns.edit')
-                  }
+                  title={editTitle(t, row)}
                   data-testid={`pattern-row-open-${row.track}`}
                   aria-label={t('patterns.openRow', { name: row.name })}
                   onClick={() => {
@@ -607,20 +623,17 @@ function StepCount({ pattern }: { readonly pattern: PatternRackPattern }) {
   };
   return (
     <span className="wavelyne-roll-field wavelyne-pattern-stepcount">
-      <span className="wavelyne-strip-input-label">{t('patterns.steps')}</span>
-      <button
-        type="button"
-        className="wavelyne-roll-button"
-        data-testid="pattern-steps-less"
-        aria-label={t('patterns.fewerSteps')}
-        title={t('patterns.fewerSteps')}
+      <span className="wavelyne-kit-eng">{t('patterns.steps')}</span>
+      <IconButton
+        label={t('patterns.fewerSteps')}
+        glyph="stepLess"
+        size="sm"
+        testId="pattern-steps-less"
         disabled={pattern.steps <= 1}
         onClick={() => {
           send(pattern.steps - 1);
         }}
-      >
-        −
-      </button>
+      />
       <input
         className="wavelyne-pattern-stepcount-field"
         type="number"
@@ -645,19 +658,16 @@ function StepCount({ pattern }: { readonly pattern: PatternRackPattern }) {
           else send(typed);
         }}
       />
-      <button
-        type="button"
-        className="wavelyne-roll-button"
-        data-testid="pattern-steps-more"
-        aria-label={t('patterns.moreSteps')}
-        title={t('patterns.moreSteps')}
+      <IconButton
+        label={t('patterns.moreSteps')}
+        glyph="stepMore"
+        size="sm"
+        testId="pattern-steps-more"
         disabled={pattern.steps >= pattern.maxSteps}
         onClick={() => {
           send(pattern.steps + 1);
         }}
-      >
-        +
-      </button>
+      />
     </span>
   );
 }
@@ -677,46 +687,47 @@ function Shape({ pattern, ppq }: { readonly pattern: PatternRackPattern; readonl
   const shape = (bars: number, grid: number): void => {
     void editPatternRack({ kind: 'setShape', pattern: pattern.id, bars, grid });
   };
+  // ⛔ THE LAYOUT PASS (TASK-437I): one of many is a dropdown, each with its
+  // engraved label beside it. ⚠ A choice that would draw too many steps is
+  // offered disabled, as the `<select>` offered it.
   return (
     <>
-      <label className="wavelyne-roll-field">
-        <span className="wavelyne-strip-input-label">{t('patterns.bars')}</span>
-        <select
-          className="wavelyne-roll-select"
-          data-testid="pattern-bars"
-          value={String(pattern.bars)}
-          onChange={(event) => shape(Number(event.target.value), pattern.grid)}
-        >
-          {Array.from({ length: MAX_BARS }, (_, at) => at + 1).map((bars) => (
-            <option
-              key={bars}
-              value={String(bars)}
-              disabled={stepsOf(bars, pattern.grid) > MAX_STEPS}
-            >
-              {bars}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="wavelyne-roll-field">
-        <span className="wavelyne-strip-input-label">{t('patterns.grid')}</span>
-        <select
-          className="wavelyne-roll-select"
-          data-testid="pattern-grid"
-          value={String(pattern.grid)}
-          onChange={(event) => shape(pattern.bars, Number(event.target.value))}
-        >
-          {GRIDS.map((grid) => (
-            <option
-              key={grid}
-              value={String(grid)}
-              disabled={stepsOf(pattern.bars, grid) > MAX_STEPS}
-            >
-              {`1/${grid}`}
-            </option>
-          ))}
-        </select>
-      </label>
+      <span className="wavelyne-kit-eng" aria-hidden="true">
+        {t('patterns.bars')}
+      </span>
+      <Dropdown
+        label={t('patterns.bars')}
+        hideLabel
+        width="4.5em"
+        testId="pattern-bars"
+        value={String(pattern.bars)}
+        options={Array.from({ length: MAX_BARS }, (_, at) => at + 1).map((bars) => ({
+          value: String(bars),
+          label: String(bars),
+          disabled: stepsOf(bars, pattern.grid) > MAX_STEPS,
+        }))}
+        onChange={(chosen) => {
+          shape(Number(chosen), pattern.grid);
+        }}
+      />
+      <span className="wavelyne-kit-eng" aria-hidden="true">
+        {t('patterns.grid')}
+      </span>
+      <Dropdown
+        label={t('patterns.grid')}
+        hideLabel
+        width="5em"
+        testId="pattern-grid"
+        value={String(pattern.grid)}
+        options={GRIDS.map((grid) => ({
+          value: String(grid),
+          label: `1/${grid}`,
+          disabled: stepsOf(pattern.bars, grid) > MAX_STEPS,
+        }))}
+        onChange={(chosen) => {
+          shape(pattern.bars, Number(chosen));
+        }}
+      />
     </>
   );
 }
@@ -861,16 +872,18 @@ export function PatternRack() {
             free. */}
         <PatternChooser patterns={view.patterns} open={open} onOpen={openPattern} />
 
-        <HardButton
-          data-testid="pattern-add"
+        {/* ⛔ THE LAYOUT PASS (TASK-437I): *Place pattern* is the rack's one
+            rendered key; adding, renaming and removing are icon caps. */}
+        <IconButton
+          label={t('patterns.add')}
+          glyph="addPattern"
+          size="sm"
+          testId="pattern-add"
           disabled={view.patterns.length >= view.maxPatterns}
           onClick={() => {
             void addPattern(freshName(t, view.patterns));
           }}
-        >
-          <Glyph name="patterns" size={12} />
-          {t('patterns.add')}
-        </HardButton>
+        />
 
         {current !== null && (
           <>
@@ -891,25 +904,24 @@ export function PatternRack() {
             >
               {t('patterns.placeAll')}
             </HardButton>
-            <HardButton
-              data-testid="pattern-rename"
+            <IconButton
+              label={t('patterns.rename')}
+              glyph="rename"
+              size="sm"
+              testId="pattern-rename"
               onClick={() => {
                 setRenaming(current.name);
               }}
-            >
-              {t('patterns.rename')}
-            </HardButton>
-            <button
-              type="button"
-              className="wavelyne-roll-button"
-              data-testid="pattern-remove"
-              aria-label={t('patterns.removeNamed', { name: current.name })}
+            />
+            <IconButton
+              label={t('patterns.removeNamed', { name: current.name })}
+              glyph="cancel"
+              size="sm"
+              testId="pattern-remove"
               onClick={() => {
                 void editPatternRack({ kind: 'removePattern', pattern: current.id });
               }}
-            >
-              ✕
-            </button>
+            />
           </>
         )}
         {/* ⛔ **The slack goes HERE** — § F-35's seamless stretch, and the

@@ -173,7 +173,7 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
   color: var(--color-text-2);
 }
 
-.wavelyne-modal-close:hover {
+.wavelyne-modal-close:hover:not(:disabled) {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
@@ -185,54 +185,29 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
 }
 
 /* ── The section list ──────────────────────────────────────────────────────*/
+/*
+ * ⛔⛔ **THE KIT'S RAIL, LAID DOWN THE SIDE** — THE LAYOUT PASS, TASK-437I
+ * (`design-system/freally-wavelyne/MASTER.md` § 2, *Tabs*). The rail inside
+ * the nav is the kit's `Tabs` (`.wavelyne-kit-tabs`, `.wavelyne-kit-well`; each
+ * section an `.wavelyne-kit-tab`, the chosen one a raised cap with a lit LED:
+ * shape as well as colour), laid down the side by its own `aria-orientation`
+ * because thirteen sections in eighteen languages do not fit across the dialog.
+ * Only its place is Settings' own.
+ */
 .wavelyne-settings-nav {
   display: flex;
   overflow-y: auto;
-  width: calc(var(--space-8) * 3);
+  inline-size: calc(var(--space-8) * 3);
   flex: none;
   flex-direction: column;
-  padding: var(--space-2);
-  gap: 2px;
-  border-inline-end: 1px solid var(--color-border);
-  /* ⚠ A shade of the ground laid over the glass, not the ground itself: an
-   * opaque column would be a solid slab down one side of a glass dialog. */
-  background: color-mix(in srgb, var(--color-bg) 45%, transparent);
+  align-self: stretch;
+  margin: var(--space-2);
+  margin-inline-end: 0;
 }
 
-.wavelyne-settings-tab {
-  min-height: var(--hit-target-min);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-text-2);
-  /* ⚠ `start`, not `left`. RTL is real. */
-  text-align: start;
-  font-size: calc(var(--text-small) * var(--ui-type-scale));
-}
-
-.wavelyne-settings-tab:hover {
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
-
-/* ⛔ The selected section differs in background AND in a leading rule, not in
- * colour alone.
- *
- * ⛔⛔ **THE TEXT IS GREEN INK, NEVER THE BRAND FILL — A WCAG AA RULE SINCE
- * 2026-09-15, TASK-143.** ▶ The brand colour on a raised surface as a SENTENCE
- * was found by axe in a rendered window: the token gate tests tokens, and this
- * is a pairing.
- *
- * ⛔ **Now the Freally UI kit's rule** (owner, 2026-10-06): `--color-primary` is
- * the lime in both themes, a fill and a glow and never ink — 1.6:1 on the light
- * ground. Green words and lines are `--color-primary-ink`, which the kit holds
- * to AA on every surface in both themes; the leading rule is a line, so it is
- * the ink as well. */
-.wavelyne-settings-tab[aria-selected='true'] {
-  background: var(--color-surface-2);
-  box-shadow: inset 2px 0 0 var(--color-primary-ink);
-  color: var(--color-primary-ink);
+/* The kit's rail fills its place (its column and its tabs are the kit's). */
+.wavelyne-settings-nav > .wavelyne-kit-tabs {
+  flex: 1 0 auto;
 }
 
 .wavelyne-settings-panel {
@@ -259,6 +234,45 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
+}
+
+/*
+ * ⛔⛔ **A HEADING OR A LINE, AND ITS SMALL ICONS AT THE END** — THE LAYOUT PASS,
+ * TASK-437I (`MASTER.md` § 3, rule 4): *Add folder…* at the end of Plugins'
+ * heading, *Refresh* at the end of the MIDI input's line. The words take the
+ * room and wrap; the icons keep theirs.
+ */
+.wavelyne-settings-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.wavelyne-settings-head > :first-child {
+  min-inline-size: 0;
+  flex: 1;
+  margin: 0;
+}
+
+/* ⚠ A run of lesser actions: icons and worded text buttons side by side. */
+.wavelyne-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ⛔ A group's engraved label (`.wavelyne-kit-eng`) wraps inside Settings rather
+ * than running out of the panel in a long language (MASTER § 3, rule 9). */
+.wavelyne-settings-panel .wavelyne-kit-eng {
+  white-space: normal;
+}
+
+/* ⛔ What this machine can do: the family's tick or cross before each fact, in
+ * the row's own colour, sitting on the line. */
+.wavelyne-settings-panel .wavelyne-can-row > svg {
+  vertical-align: -2px;
 }
 
 /*
@@ -336,19 +350,6 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
   border-color: var(--color-primary-ink);
   box-shadow: var(--glow-primary);
   color: var(--color-primary-ink);
-}
-
-.wavelyne-shortcut-reset {
-  min-width: var(--hit-target-min);
-  min-height: var(--hit-target-min);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-text-2);
-}
-
-.wavelyne-shortcut-reset:disabled {
-  opacity: 0.3;
 }
 
 .wavelyne-shortcut-conflict {
@@ -518,6 +519,15 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
   border-top: 1px solid var(--color-border);
 }
 
+/* ⛔⛔ **THE REPORT'S THREE ICONS** — THE LAYOUT PASS, TASK-437I: *Copy*, *Save a
+ * copy* and *Email it* side by side, 4 px apart (MASTER § 2, the cap), before
+ * the dialog's one rendered key. */
+.wavelyne-report-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 /* ───────────────────────────────────────────────────────────────────
  * The crash notice in Settings → General.
  *
@@ -539,6 +549,7 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
 .wavelyne-crash-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 }
 

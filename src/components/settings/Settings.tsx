@@ -17,11 +17,14 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formatChord } from '../../lib/shortcuts';
 import { useSettingsOpen } from '../../state/layout';
 
 import type { SettingsSectionId } from '../../state/layout';
 import { useModalKeys, useModalSound } from '../motion/useModal';
 import { useCut } from '../motion/useCut';
+import { IconButton } from '../kit/IconButton';
+import { Tabs } from '../kit/Tabs';
 
 import { AboutSection } from './AboutSection';
 import { AudioSection } from './AudioSection';
@@ -142,38 +145,40 @@ export function Settings() {
       <header data-fluid-row className="wavelyne-modal-header">
         <h2 className="wavelyne-modal-title">{t('settings.title')}</h2>
         <span className="wavelyne-region-fill" aria-hidden="true" />
-        <button
-          type="button"
-          className="wavelyne-modal-close"
-          aria-label={t('settings.close')}
-          title={t('settings.close')}
-          data-testid="settings-close"
+        {/* ⛔ A small icon, its name and its shortcut its tooltip (THE LAYOUT PASS). */}
+        <IconButton
+          glyph="cancel"
+          label={t('settings.close')}
+          shortcut={formatChord('Escape')}
+          testId="settings-close"
           onClick={onClose}
-        >
-          ✕
-        </button>
+        />
       </header>
 
       <div className="wavelyne-modal-body">
         {/* ⚠ `tablist`, so a screen reader announces "5 of 10" rather than
-                reading ten unrelated buttons. */}
-        <nav role="tablist" aria-orientation="vertical" className="wavelyne-settings-nav">
-          {SECTIONS.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              role="tab"
-              aria-selected={section === entry.id}
-              data-testid={`settings-tab-${entry.id}`}
-              className="wavelyne-settings-tab"
-              onClick={() => {
-                setSection(entry.id);
-              }}
-            >
-              {t(entry.labelKey)}
-            </button>
-          ))}
-        </nav>
+                reading ten unrelated buttons. ⛔⛔ THE LAYOUT PASS (TASK-437I): the
+                kit's recessed rail, the chosen section a raised cap with a lit
+                LED — shape as well as colour — laid down the side
+                (`orientation="vertical"`: one tab stop, Up and Down moving AND
+                choosing, Home and End to its ends), because thirteen sections in
+                eighteen languages would not fit across. ⚠ Only its place is
+                Settings' own (`.wavelyne-settings-nav`). */}
+        <div className="wavelyne-settings-nav">
+          <Tabs
+            label={t('settings.title')}
+            orientation="vertical"
+            value={section}
+            testId="settings-tab"
+            tabs={SECTIONS.map((entry) => ({
+              value: entry.id,
+              label: t(entry.labelKey),
+              panelId: 'settings-tabpanel',
+              id: `settings-tab-${entry.id}`,
+            }))}
+            onChange={setSection}
+          />
+        </div>
 
         {/*
           ⛔⛔ **`tabIndex={0}` BECAUSE THIS SCROLLS** — WCAG 2.1.1, TASK-143.
@@ -190,6 +195,7 @@ export function Settings() {
         */}
         <div
           role="tabpanel"
+          id="settings-tabpanel"
           tabIndex={0}
           aria-label={t(active.labelKey)}
           data-testid={`settings-panel-${section}`}

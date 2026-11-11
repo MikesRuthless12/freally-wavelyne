@@ -1,24 +1,25 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1020,
+    "total": 1039,
     "byLicence": {
-      "MIT": 748,
-      "Apache-2.0": 112,
+      "MIT": 760,
+      "Apache-2.0": 115,
       "BSD-3-Clause": 11,
       "0BSD": 2,
       "Unlicense": 13,
+      "CC0-1.0": 3,
       "BSD-3-Clause AND MIT": 1,
-      "Zlib": 20,
+      "Zlib": 21,
       "MPL-2.0": 33,
       "Apache-2.0 AND MIT": 1,
-      "CC0-1.0": 1,
       "LicenseRef-AllRightsReserved": 13,
       "Unicode-3.0": 18,
       "ISC": 20,
       "Apache-2.0 WITH LLVM-exception": 6,
       "BSD-2-Clause": 12,
       "Apache-2.0 AND ISC": 1,
+      "MIT AND ISC": 1,
       "MIT AND Unicode-3.0": 1,
       "CDLA-Permissive-2.0": 1,
       "MIT-0": 1,
@@ -152,6 +153,18 @@
     },
     {
       "kind": "crate",
+      "name": "allocator-api2",
+      "version": "0.2.21",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Zakarum <zaq.dev@icloud.com>"
+      ],
+      "url": "https://github.com/zakarumych/allocator-api2",
+      "dev": true
+    },
+    {
+      "kind": "crate",
       "name": "alsa",
       "version": "0.9.1",
       "licence": "Apache-2.0/MIT",
@@ -197,6 +210,17 @@
     },
     {
       "kind": "crate",
+      "name": "arrayvec",
+      "version": "0.7.8",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "bluss"
+      ],
+      "url": "https://github.com/bluss/arrayvec"
+    },
+    {
+      "kind": "crate",
       "name": "ashpd",
       "version": "0.11.1",
       "licence": "MIT",
@@ -233,7 +257,7 @@
     {
       "kind": "crate",
       "name": "async-executor",
-      "version": "1.14.0",
+      "version": "1.14.1",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -455,6 +479,18 @@
         "The Rust Project Developers"
       ],
       "url": "https://github.com/bitflags/bitflags"
+    },
+    {
+      "kind": "crate",
+      "name": "blake3",
+      "version": "1.8.7",
+      "licence": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+      "taken": "CC0-1.0",
+      "authors": [
+        "Jack O'Connor <oconnor663@gmail.com>",
+        "Samuel Neves"
+      ],
+      "url": "https://github.com/BLAKE3-team/BLAKE3"
     },
     {
       "kind": "crate",
@@ -810,6 +846,17 @@
     },
     {
       "kind": "crate",
+      "name": "constant_time_eq",
+      "version": "0.4.2",
+      "licence": "CC0-1.0 OR MIT-0 OR Apache-2.0",
+      "taken": "CC0-1.0",
+      "authors": [
+        "Cesar Eduardo Barros <cesarb@cesarb.eti.br>"
+      ],
+      "url": "https://github.com/cesarb/constant_time_eq"
+    },
+    {
+      "kind": "crate",
       "name": "cookie",
       "version": "0.18.2",
       "licence": "MIT OR Apache-2.0",
@@ -935,6 +982,17 @@
       "kind": "crate",
       "name": "cpufeatures",
       "version": "0.2.17",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "RustCrypto Developers"
+      ],
+      "url": "https://github.com/RustCrypto/utils"
+    },
+    {
+      "kind": "crate",
+      "name": "cpufeatures",
+      "version": "0.3.1",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
@@ -1598,6 +1656,18 @@
     {
       "kind": "crate",
       "name": "foldhash",
+      "version": "0.1.5",
+      "licence": "Zlib",
+      "taken": "Zlib",
+      "authors": [
+        "Orson Peters <orsonpeters@gmail.com>"
+      ],
+      "url": "https://github.com/orlp/foldhash",
+      "dev": true
+    },
+    {
+      "kind": "crate",
+      "name": "foldhash",
       "version": "0.2.0",
       "licence": "Zlib",
       "taken": "Zlib",
@@ -1791,6 +1861,42 @@
     },
     {
       "kind": "crate",
+      "name": "g2gen",
+      "version": "1.2.2",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "WanzenBug <moritz@wanzenbug.xyz>"
+      ],
+      "url": "https://github.com/WanzenBug/g2p",
+      "dev": true
+    },
+    {
+      "kind": "crate",
+      "name": "g2p",
+      "version": "1.2.2",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "WanzenBug <moritz@wanzenbug.xyz>"
+      ],
+      "url": "https://github.com/WanzenBug/g2p",
+      "dev": true
+    },
+    {
+      "kind": "crate",
+      "name": "g2poly",
+      "version": "1.2.2",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "WanzenBug <moritz@wanzenbug.xyz>"
+      ],
+      "url": "https://github.com/WanzenBug/g2p",
+      "dev": true
+    },
+    {
+      "kind": "crate",
       "name": "gdk",
       "version": "0.18.2",
       "licence": "MIT",
@@ -1877,6 +1983,17 @@
         "Aaron Trent <novacrazy@gmail.com>"
       ],
       "url": "https://github.com/fizyk20/generic-array.git"
+    },
+    {
+      "kind": "crate",
+      "name": "gethostname",
+      "version": "1.1.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Sebastian Wiesner <sebastian@swsnr.de>"
+      ],
+      "url": "https://codeberg.org/swsnr/gethostname.rs.git"
     },
     {
       "kind": "crate",
@@ -1979,6 +2096,15 @@
     },
     {
       "kind": "crate",
+      "name": "global-hotkey",
+      "version": "0.8.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://github.com/tauri-apps/global-hotkey"
+    },
+    {
+      "kind": "crate",
       "name": "gobject-sys",
       "version": "0.18.0",
       "licence": "MIT",
@@ -2042,6 +2168,18 @@
         "Amanieu d'Antras <amanieu@gmail.com>"
       ],
       "url": "https://github.com/rust-lang/hashbrown"
+    },
+    {
+      "kind": "crate",
+      "name": "hashbrown",
+      "version": "0.15.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Amanieu d'Antras <amanieu@gmail.com>"
+      ],
+      "url": "https://github.com/rust-lang/hashbrown",
+      "dev": true
     },
     {
       "kind": "crate",
@@ -2617,6 +2755,17 @@
     {
       "kind": "crate",
       "name": "keyboard-types",
+      "version": "0.7.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Pyfisch <pyfisch@posteo.org>"
+      ],
+      "url": "https://github.com/pyfisch/keyboard-types"
+    },
+    {
+      "kind": "crate",
+      "name": "keyboard-types",
       "version": "0.8.3",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
@@ -2767,6 +2916,18 @@
     },
     {
       "kind": "crate",
+      "name": "lru",
+      "version": "0.12.5",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Jerome Froelich <jeromefroelic@hotmail.com>"
+      ],
+      "url": "https://github.com/jeromefroe/lru-rs.git",
+      "dev": true
+    },
+    {
+      "kind": "crate",
       "name": "mach2",
       "version": "0.4.3",
       "licence": "BSD-2-Clause OR MIT OR Apache-2.0",
@@ -2862,17 +3023,6 @@
         "Alex Huszagh <ahuszagh@gmail.com>"
       ],
       "url": "https://github.com/Alexhuszagh/minimal-lexical"
-    },
-    {
-      "kind": "crate",
-      "name": "minisign-verify",
-      "version": "0.2.5",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [
-        "Frank Denis <github@pureftpd.org>"
-      ],
-      "url": "https://github.com/jedisct1/rust-minisign-verify"
     },
     {
       "kind": "crate",
@@ -3662,6 +3812,17 @@
     },
     {
       "kind": "crate",
+      "name": "qrcode",
+      "version": "0.14.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "kennytm <kennytm@gmail.com>"
+      ],
+      "url": "https://github.com/kennytm/qrcode-rust"
+    },
+    {
+      "kind": "crate",
       "name": "quick-xml",
       "version": "0.41.0",
       "licence": "MIT",
@@ -3887,6 +4048,18 @@
       "taken": "Apache-2.0 AND ISC",
       "authors": [],
       "url": "https://github.com/briansmith/ring"
+    },
+    {
+      "kind": "crate",
+      "name": "rqrr",
+      "version": "0.9.3",
+      "licence": "(MIT OR Apache-2.0) AND ISC",
+      "taken": "MIT AND ISC",
+      "authors": [
+        "WanzenBug <moritz@wanzenbug.xyz>"
+      ],
+      "url": "https://github.com/WanzenBug/rqrr",
+      "dev": true
     },
     {
       "kind": "crate",
@@ -4898,6 +5071,17 @@
       "kind": "crate",
       "name": "tauri-plugin-fs",
       "version": "2.5.1",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Tauri Programme within The Commons Conservancy"
+      ],
+      "url": "https://github.com/tauri-apps/plugins-workspace"
+    },
+    {
+      "kind": "crate",
+      "name": "tauri-plugin-global-shortcut",
+      "version": "2.4.1",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -6549,6 +6733,32 @@
     },
     {
       "kind": "crate",
+      "name": "x11rb",
+      "version": "0.13.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Uli Schlachter <psychon@znc.in>",
+        "Eduardo Sánchez Muñoz <eduardosm-dev@e64.io>",
+        "notgull <jtnunley01@gmail.com>"
+      ],
+      "url": "https://github.com/psychon/x11rb"
+    },
+    {
+      "kind": "crate",
+      "name": "x11rb-protocol",
+      "version": "0.13.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Uli Schlachter <psychon@znc.in>",
+        "Eduardo Sánchez Muñoz <eduardosm-dev@e64.io>",
+        "notgull <jtnunley01@gmail.com>"
+      ],
+      "url": "https://github.com/psychon/x11rb"
+    },
+    {
+      "kind": "crate",
       "name": "xattr",
       "version": "1.6.1",
       "licence": "MIT OR Apache-2.0",
@@ -6557,6 +6767,17 @@
         "Steven Allen <steven@stebalien.com>"
       ],
       "url": "https://github.com/Stebalien/xattr"
+    },
+    {
+      "kind": "crate",
+      "name": "xkeysym",
+      "version": "0.2.1",
+      "licence": "MIT OR Apache-2.0 OR Zlib",
+      "taken": "MIT",
+      "authors": [
+        "John Nunley <jtnunley01@gmail.com>"
+      ],
+      "url": "https://github.com/notgull/xkeysym"
     },
     {
       "kind": "crate",

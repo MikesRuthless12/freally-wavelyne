@@ -21,12 +21,20 @@
 //! meters read a shared-memory ring instead, from Phase 2.
 
 pub mod arrangement;
+/// ⛔⛔ The arrangement picker's edits: several arrangements, and merging them — TASK-437S.
+pub mod arrangements;
 pub mod audio;
 /// ⛔ Which audition owns the preview voice — TASK-382, R4-3.
 pub mod auditions;
 pub mod bounce;
+/// ⛔ The civil calendar from a day count — one copy for every date the app writes.
+pub(crate) mod calendar;
 /// ⛔ The factory chains — a whole rack, ready, on the browser's shelf — TASK-374A.
 pub mod chains;
+/// ⛔ Wavelyne Chord Trigger's library and pads, and Wavelyne Glide's lane — TASK-448, TASK-449.
+pub mod chordglide;
+/// ⛔ One clip heard alone through the preview voice — TASK-437S (FL's playback tool).
+pub mod clipaudition;
 /// ⛔ Turning a clip into the other kind, on real samples — TASK-099A.
 pub mod clipconvert;
 /// ⛔ Where a clip's window over its source begins — one answer, two readers.
@@ -52,9 +60,19 @@ pub mod external;
 /// ⛔⛔ The Final check window's backend — Phase M6, TASK-417–419: a master for
 /// each destination, the Loudness Staircase and the Spec Gate.
 pub mod finalcheck;
+/// ⛔ Wavelyne Grain Layers' files: its budget, its presets, a moved file found again and a
+/// layer embedded in the project's chunks (TASK-466).
+pub mod grain_layers;
+/// ⛔ Wavelyne Groove's library of feels and its print to a MIDI clip (TASK-447).
+pub mod groove;
 /// ⛔ Freally Handscore's intake: an audio or MIDI file's melody, chords and
 /// bass, brought in as MIDI tracks — TASK-362.
 pub mod intake;
+/// ⛔ Kick and Bass Match, the explorer's panel — a kick against a folder of basses, read on a
+/// pool and ranked (TASK-444).
+pub mod kickbass;
+/// ⛔⛔ The clip launcher: clips launched on the beat, scenes in rows — TASK-437S.
+pub mod launch;
 /// ⛔ Honest master metering and the platform table — TASK-124.
 pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
@@ -68,23 +86,36 @@ pub mod notecapture;
 /// ⛔ PACK — up to 25 one-shots from any of the 1,648 instruments, auditioned,
 /// swapped and exported — TASK-382, FR-102A.
 pub mod pack;
+/// ⛔ The arrangement's picker and its paint — TASK-437O.
+pub mod palette;
 pub mod panel;
 /// ⛔ Pattern mode — the open pattern looped without placing it, FL Studio's
 /// PAT/SONG switch — TASK-387C.
 pub mod patternplay;
 pub mod patternrack;
+/// ⛔ MixSir's application half — the pairing URL, the QR and the sidecar's
+/// framing — TASK-437, FR-131.
+pub mod phone;
 pub mod playback;
+/// ⛔ FL Studio's playlist operations the arrangement lacked — merge, stretch, clone — TASK-437S.
+pub mod playlist;
 pub mod plugins;
 pub mod prefs;
 pub mod preview;
 pub mod recipe;
+/// ⛔ The keyed refusal the page says in the producer's language.
+pub mod refusal;
 pub mod relink;
 /// ⛔ A moved or stretched clip's rendition, made off the audio thread and kept
 /// on disk — TASK-412, TASK-413.
 pub mod rendition;
+/// ⛔ Wavelyne Retro Record's worker, settings and saves — TASK-481–483.
+pub mod retro;
 /// ⛔ The samplers' files: put on a slot, decoded once, handed to the device —
 /// TASK-380D.
 pub mod samples;
+/// ⛔ A MIDI note or controller heard as a switch for Chord Trigger's scan — TASK-448.
+pub mod scanswitch;
 /// ⛔ Freally Handscore's bridge, behind one Tauri command — TASK-351.
 pub mod score;
 pub mod session;
@@ -92,14 +123,22 @@ pub mod session;
 pub mod sessioncard;
 /// ⛔ The sheets' PDF, saved where the producer chooses and nowhere else — TASK-396.
 pub mod sheetpdf;
+/// ⛔ Wavelyne Siren's block and presets, and Wavelyne Dispersion Delay's curve — TASK-461–463.
+pub mod siren;
 /// ⛔ A whole song dropped onto the arrangement, and each part's sound — TASK-361C/D.
 pub mod smf_import;
 /// ⛔ The producer's stars and saved sounds, for the instrument browser — TASK-382.
 pub mod soundbook;
+/// ⛔ Time opened and closed across the whole song, and the track size
+/// presets — TASK-437Q.
+pub mod spans;
 /// ⛔ A render kept on disk, not in memory, for an export that must see the whole
 /// song first — TASK-422.
 pub mod spool;
 pub mod store;
+/// ⛔⛔ Wavelyne Storm's map, presets and three layers as its face edits and renders them —
+/// TASK-467–469.
+pub mod storm;
 /// ⛔⛔ A suggestion on every card, and *Mix it for me* — TASK-420 (FR-128): by rule and
 /// measurement, no model; each applied as one `Operation`.
 pub mod suggest;

@@ -128,6 +128,9 @@ pub struct Listening {
     /// ⚠ Where the song's playhead stood when pattern mode began, in subticks
     /// — where *Song* puts it back.
     song_at: u64,
+    /// ⛔⛔ **THE CLIP LAUNCHER** — TASK-437S (`crate::launch`): in song mode,
+    /// what Play plays is the song with every launched track's clips replaced.
+    performance: crate::launch::Performance,
 }
 
 /// The copy, and what it is a copy of.
@@ -212,6 +215,9 @@ impl Listening {
     /// switch has just asked for is not undone.
     #[must_use = "a playhead past the loop's end never wraps: locate it"]
     pub fn refresh(&mut self, project: &Project, playhead: u64) -> Option<u64> {
+        // ⛔ TASK-437S: the launcher's copy, from the project as it now is.
+        self.performance.prune(playhead / SUBTICKS_PER_TICK);
+        self.performance.rebuild(project);
         self.rebuild(project);
         let length = subticks_of(self.copy.as_ref()?.length_ticks);
         (playhead >= length).then_some(playhead % length)
@@ -237,10 +243,27 @@ impl Listening {
         };
     }
 
-    /// ⛔⛔ **WHAT PLAY PLAYS**: the copy in pattern mode, the song otherwise.
+    /// ⛔⛔ **WHAT PLAY PLAYS**: the copy in pattern mode; in song mode the
+    /// launcher's performance while a clip is launched (TASK-437S), the song
+    /// otherwise.
     #[must_use]
     pub fn heard<'a>(&'a self, song: &'a Project) -> &'a Project {
-        self.copy.as_ref().map_or(song, |heard| &heard.project)
+        self.copy
+            .as_ref()
+            .map_or_else(|| self.performance.heard(song), |heard| &heard.project)
+    }
+
+    /// ⛔ **The clip launcher** — TASK-437S.
+    #[must_use]
+    pub const fn performance(&self) -> &crate::launch::Performance {
+        &self.performance
+    }
+
+    /// ⛔ **The clip launcher, to launch on** — TASK-437S. ⚠ The caller
+    /// rebuilds it ([`crate::launch::Performance::rebuild`]) under the same
+    /// lock.
+    pub fn performance_mut(&mut self) -> &mut crate::launch::Performance {
+        &mut self.performance
     }
 
     /// Which side the switch is on.

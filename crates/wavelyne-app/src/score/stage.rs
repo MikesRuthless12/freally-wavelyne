@@ -63,6 +63,13 @@
 //! planned outside the lock instead: the bridge reads the session it is
 //! handed, and a bounded plan is Handscore's own cost.
 //!
+//! ⛔⛔ **Several parts at once — TASK-437J:** the header's *Follow* ticks tracks
+//! (`stage_get`'s `tracks`, *All* by default). On a piano, the ticked melodic
+//! tracks besides the followed one play with it as one song ([`band_of`]): up to
+//! four, each a part by its name, else by where it sits ([`parts_of`]), the hands
+//! planned over them all. ⚠ A guitar or a bass plays its one part as before, and
+//! drums are the drums alone. One track ticked is the one track's song, by name.
+//!
 //! ⛔ **The pianos — TASK-373:** a melodic track stands the piano its
 //! instrument is ([`own_instrument`]: the factory library's Grand, Acoustic,
 //! Upright and Honky-Tonk Pianos, the grand for any other), or the one the
@@ -809,6 +816,194 @@ struct Follow {
     /// ⛔ TASK-380C: its fingers (`one-index` … `full`).
     #[serde(default)]
     pad_fingers: Option<PadFingers>,
+    /// ⛔ TASK-437J: the tracks the header's *Follow* ticks ([`band_of`]). Absent, the one
+    /// track's song, as before.
+    #[serde(default)]
+    tracks: Option<Vec<String>>,
+}
+
+/// ⛔ The most track ids `tracks` may name — a bound on what one question makes the bridge read.
+/// ⚠ Not near the four the stage plays: *All* names every MIDI track (`follow.ts`), so it is
+/// `sheets_get`'s own, the project's 200 tracks (FR-013) four times over. ▶ R1-2 (488.2): it was
+/// 256, and a project past that many MIDI tracks was refused outright, the stage dead.
+const MOST_TICKED: usize = 1_024;
+
+/// ⛔ `tracks` as ids — every one a track id, at most [`MOST_TICKED`], ⚠ else refused.
+fn ticked_tracks(asked: Option<&[String]>) -> Result<Vec<TrackId>, ()> {
+    let Some(asked) = asked else {
+        return Ok(Vec::new());
+    };
+    if asked.len() > MOST_TICKED {
+        return Err(());
+    }
+    asked
+        .iter()
+        .map(|id| TrackId::parse(id).ok_or(()))
+        .collect()
+}
+
+/// One track of the band and its notes.
+type Member<'p> = (&'p Track, Vec<Placed>);
+
+/// ⛔⛔ **THE OTHER TRACKS THAT PLAY WITH THE LEAD — TASK-437J** (the owner: *"select all 4 at
+/// the same time, melody/chords/bassline/counter to play altogether for the piano"*): the
+/// melodic MIDI tracks `ticked` names besides `lead`, in the arrangement's order, each with its
+/// notes on the piano's keys — ⚠ the empty ones left out, and as many as the four parts hold
+/// beside the lead (rule 1: a fifth track is not on stage) — ⛔ all four when the lead plays
+/// nothing (`lead_plays`, R1-1: an empty lead is no part, [`band_song`]). ⛔ A drum track is never
+/// one ([`drums_stand`]: its pitches are voices, not keys).
+fn band_of<'p>(
+    project: &'p Project,
+    lead: &Track,
+    lead_plays: bool,
+    ticked: &[TrackId],
+) -> Vec<Member<'p>> {
+    project
+        .tracks()
+        .into_iter()
+        .filter(|track| {
+            track.id != lead.id
+                && track.kind == TrackKind::Midi
+                && ticked.contains(&track.id)
+                && drums_stand(track, None).is_none()
+        })
+        .map(|track| (track, notes_on(project, track, &PIANO)))
+        .filter(|(_, notes)| !notes.is_empty())
+        .take(KINDS.len() - usize::from(lead_plays))
+        .collect()
+}
+
+/// ⛔ **The part a track's name says it is**, if it says one: the producer's own word for it
+/// (and MIDI Master's, whose drags name each track for its part). ⚠ The counter first, so a
+/// *counter melody* is not the Melody; English words, as the factory's and MIDI Master's names are.
+fn named_part(name: &str) -> Option<PartKind> {
+    let name = name.to_lowercase();
+    let says = |words: &[&str]| words.iter().any(|word| name.contains(word));
+    if says(&["counter", "harmony"]) {
+        Some(PartKind::Counter)
+    } else if says(&["bass", "808", "sub"]) {
+        Some(PartKind::Bass)
+    } else if says(&["chord", "keys", "pad", "stab"]) {
+        Some(PartKind::Chords)
+    } else if says(&["melody", "lead", "vocal", "vox", "topline", "hook"]) {
+        Some(PartKind::Melody)
+    } else {
+        None
+    }
+}
+
+/// A track's middle: the mean of its pitches (0 for none).
+fn middle_of(notes: &[Placed]) -> f64 {
+    if notes.is_empty() {
+        return 0.0;
+    }
+    notes
+        .iter()
+        .map(|&(_, _, pitch, _)| f64::from(pitch))
+        .sum::<f64>()
+        / notes.len() as f64
+}
+
+/// Middle C: a lone track left to place goes to the Bass below it, the Melody from it.
+const MIDDLE_C: f64 = 60.0;
+
+/// ⛔⛔ **EACH TRACK'S PART — TASK-437J**: by its name first ([`named_part`]), else by where it
+/// sits — a track that strikes chords the Chords ([`chords_or_line`]), then the lowest the Bass
+/// and the highest the Melody, the rest the Counter — one of each part, so a slot taken passes the
+/// track to the next free one. ⚠ In the order given, so the answer never depends on anything else.
+fn parts_of(band: &[Member<'_>]) -> Vec<PartKind> {
+    let mut kinds: Vec<Option<PartKind>> = vec![None; band.len()];
+    let taken = |kinds: &[Option<PartKind>], kind: PartKind| kinds.contains(&Some(kind));
+    for (at, (track, _)) in band.iter().enumerate() {
+        if let Some(kind) = named_part(&track.name).filter(|&kind| !taken(&kinds, kind)) {
+            kinds[at] = Some(kind);
+        }
+    }
+    for (at, (_, notes)) in band.iter().enumerate() {
+        if kinds[at].is_none()
+            && !taken(&kinds, PartKind::Chords)
+            && chords_or_line(notes) == PartKind::Chords
+        {
+            kinds[at] = Some(PartKind::Chords);
+        }
+    }
+    // Where a low track looks for a free part, and a high one.
+    const LOW: [PartKind; 4] = [
+        PartKind::Bass,
+        PartKind::Counter,
+        PartKind::Chords,
+        PartKind::Melody,
+    ];
+    const HIGH: [PartKind; 4] = [
+        PartKind::Melody,
+        PartKind::Counter,
+        PartKind::Chords,
+        PartKind::Bass,
+    ];
+    let middles: Vec<f64> = band.iter().map(|(_, notes)| middle_of(notes)).collect();
+    let mut rest: Vec<usize> = (0..band.len()).filter(|&at| kinds[at].is_none()).collect();
+    // ⚠ Stable: tracks of one middle keep the order given.
+    rest.sort_by(|&a, &b| middles[a].total_cmp(&middles[b]));
+    // The lowest left takes the Bass while it is free, else the highest left the Melody; a lone
+    // track left goes by which side of Middle C it sits.
+    loop {
+        let (at, wants) = match rest[..] {
+            [] => break,
+            [only] if middles[only] < MIDDLE_C => (only, LOW),
+            [only] => (only, HIGH),
+            [lowest, ..] if !taken(&kinds, PartKind::Bass) => (lowest, LOW),
+            [.., highest] => (highest, HIGH),
+        };
+        rest.retain(|&other| other != at);
+        kinds[at] = wants.into_iter().find(|&kind| !taken(&kinds, kind));
+    }
+    // ⚠ Never None: four tracks at most, and four parts.
+    kinds
+        .into_iter()
+        .map(|kind| kind.unwrap_or(PartKind::Counter))
+        .collect()
+}
+
+/// ⛔⛔ **THE BAND AS ONE SONG — TASK-437J**: `lead` and the ticked tracks beside it, each a part
+/// ([`parts_of`]) in the sheet's order, in a song from the first bar to the last note's of any
+/// (rule 4), named `id`. ⛔ Refused before anything is planned when any part is past the stage's
+/// bound (R1-5: [`MAX_NOTES`] a part) — the most a part holds is what is said.
+///
+/// ⛔ **A lead that plays nothing is no part** — R1-1 (488.2), as an empty ticked track is none
+/// ([`band_of`]). ▶ A track just made is empty, and selected it leads: as a part it held one of
+/// the four slots, and [`parts_of`] gave it the Chords (an empty track "strikes" Handscore's
+/// default) or the Bass (its pitchless middle the lowest), so the track that plays one was slotted
+/// elsewhere, its hands leaning the other way.
+fn band_song(
+    project: &Project,
+    lead: Member<'_>,
+    others: Vec<Member<'_>>,
+    id: u64,
+) -> Result<Arrangement, TooMany> {
+    let band: Vec<Member<'_>> = std::iter::once(lead)
+        .filter(|(_, notes)| !notes.is_empty())
+        .chain(others)
+        .collect();
+    if let Some(notes) = band
+        .iter()
+        .map(|(_, notes)| notes.len())
+        .max()
+        .filter(|&notes| notes > MAX_NOTES)
+    {
+        return Err(TooMany {
+            notes,
+            most: MAX_NOTES,
+        });
+    }
+    let kinds = parts_of(&band);
+    let span = span_of(project, band.iter().flat_map(|(_, notes)| notes));
+    let mut parts: Vec<Part> = band
+        .into_iter()
+        .zip(kinds)
+        .map(|((track, notes), kind)| part_of(track, kind, notes, span.ticks))
+        .collect();
+    parts.sort_by_key(|part| KINDS.iter().position(|&kind| kind == part.kind));
+    Ok(arrangement_of(project, id, &span, parts, None))
 }
 
 /// The pad controller and the studio kit, as the page asks for them.
@@ -852,8 +1047,11 @@ fn chosen_strings(asked: Option<u8>) -> Result<u8, ()> {
 }
 
 /// ⛔⛔ **`stage_get { trackId, known?, instrument?, plays?, strings?,
-/// leftHanded?, padLayout?, padFingers? }` — the song the stage plays for one
-/// MIDI track** (see the module note).
+/// leftHanded?, padLayout?, padFingers?, tracks? }` — the song the stage plays for one
+/// MIDI track** (see the module note) — ⛔ **and, on a piano, for the tracks ticked
+/// with it** (TASK-437J, `tracks`: [`band_of`], [`band_song`]): each a part, the hands
+/// planned over them all, so the bassline and the chords lean left and the melody and
+/// the counter right (`hands::split::LEAN`).
 ///
 /// Answers `{ revision, song }`: `song` is `{ arrangement, handPlan, stand }`,
 /// and `revision` its id — ⛔ **`song` is `null` when `known` is already that
@@ -874,6 +1072,7 @@ pub(super) fn follow(reading: &Reading<'_>, args: Option<&Value>) -> Result<Valu
     let chosen = chosen_instrument(asked.instrument.as_deref()).map_err(|()| refused())?;
     let plays = chosen_part(asked.plays).map_err(|()| refused())?;
     let strings = chosen_strings(asked.strings).map_err(|()| refused())?;
+    let ticked = ticked_tracks(asked.tracks.as_deref()).map_err(|()| refused())?;
     let pads = pad_controller(asked.pad_layout, asked.pad_fingers);
     let project = reading.session.project();
     let Some(track) = project
@@ -891,14 +1090,25 @@ pub(super) fn follow(reading: &Reading<'_>, args: Option<&Value>) -> Result<Valu
         pads,
     };
     let playing = playing(stand, player, &notes);
-    let revision = revision_of(project, track, (stand, playing), &notes);
+    // ⛔ TASK-437J: on a piano, the other tracks ticked play with this one — a neck plays its one
+    // part (its *Plays*, Handscore's FR-063), and the drums are the drums alone.
+    let band = match stand {
+        Stand::Piano(_) => band_of(project, track, !notes.is_empty(), &ticked),
+        Stand::Fretted(_) | Stand::Pads | Stand::Kit => Vec::new(),
+    };
+    let revision = revision_of(project, track, (stand, playing), &notes, &band);
     let named = revision.to_string();
     if asked.known.as_deref() == Some(named.as_str()) {
         return Ok(json!({ "revision": named, "song": null }));
     }
     // ⛔⛔ R1-5 (the M3 review): past the stage's bound, nothing planned
     // ([`song_of`]). Named like a song, so the page holds it.
-    let mut arrangement = match song_of(project, track, stand, playing.part, notes, revision) {
+    let song = if band.is_empty() {
+        song_of(project, track, stand, playing.part, notes, revision)
+    } else {
+        band_song(project, (track, notes), band, revision)
+    };
+    let mut arrangement = match song {
         Ok(arrangement) => arrangement,
         Err(too_many) => {
             return Ok(json!({ "revision": named, "song": null, "tooMany": too_many }));
@@ -952,12 +1162,24 @@ pub(super) fn follow(reading: &Reading<'_>, args: Option<&Value>) -> Result<Valu
 ///
 /// ⚠ `DefaultHasher::new()` is SipHash with fixed keys: the same input is the
 /// same id within a build, which is all the page compares it within.
-fn revision_of(project: &Project, track: &Track, stand: (Stand, Playing), notes: &[Placed]) -> u64 {
+fn revision_of(
+    project: &Project,
+    track: &Track,
+    stand: (Stand, Playing),
+    notes: &[Placed],
+    band: &[Member<'_>],
+) -> u64 {
     // ⛔ The pads are planned on the controller's layout and fingers (TASK-380C):
     // they ride in `Playing`, hashed with the stand, so another layout is
     // another song.
     let mut hash = revision_hasher(project, track, stand, notes);
     (track.muted, track.soloed).hash(&mut hash);
+    // ⛔ TASK-437J: each track playing with it, what its part is made from — its notes, its name
+    // (which slots it), its mute and solo. ⚠ Nothing added for none, so one track's song keeps
+    // its id.
+    for (other, notes) in band {
+        (other.id, notes, &other.name, other.muted, other.soloed).hash(&mut hash);
+    }
     hash.finish()
 }
 

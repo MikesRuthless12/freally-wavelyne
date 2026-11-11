@@ -21,8 +21,8 @@
 
 use std::collections::HashMap;
 
-use crate::id::{AuthorId, OpId};
-use crate::op::Operation;
+use crate::id::{ArrangementId, AuthorId, OpId};
+use crate::op::{Operation, Value};
 use crate::project::{ApplyError, Project};
 
 /// What an undo or a redo did.
@@ -53,6 +53,73 @@ pub struct History {
     /// *"Undo to here"* read a change redone after the moment as older than
     /// it and left it standing. See [`Self::stood_since`].
     since: HashMap<OpId, u64>,
+    /// ⛔⛔ **WHICH ARRANGEMENT EACH STEP WAS MADE IN** — TASK-437S. See
+    /// [`Scope`]. ⚠ Keyed by the step that stands (an edit) or by the undo
+    /// that reversed it, so a redo is scoped as its undo was.
+    scopes: HashMap<OpId, Scope>,
+    /// ⛔ The arrangement on the timeline, as the switches observed say —
+    /// `None` until the first switch.
+    current: Option<ArrangementId>,
+    /// ⛔ The arrangement the first switch left — where every step observed
+    /// before any switch was made.
+    first: Option<ArrangementId>,
+}
+
+/// ⛔⛔ **WHERE AN UNDO STEP BELONGS** — TASK-437S: each arrangement keeps its
+/// own steps.
+///
+/// ▶ A step that changes clips or markers changed ONE arrangement's timeline,
+/// and undoing it from another would change something the producer cannot
+/// see. ⚠ Everything else — tracks, the mixer, patterns, sources, the
+/// arrangements' names, scenes — is shared by every arrangement, and undoes
+/// from any of them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Scope {
+    /// Reachable from every arrangement.
+    Shared,
+    /// Made in this arrangement — `None` before the first switch observed,
+    /// which is [`History::first`]'s.
+    In(Option<ArrangementId>),
+}
+
+/// ⛔ **Whether an operation is a switch of arrangement** — nobody's undo step.
+fn is_switch(operation: &Operation) -> bool {
+    operation.kind == crate::op::OpKind::SwitchArrangement
+}
+
+/// ⛔ **Where a switch went, and where it came from**: the arrangement it put
+/// on the timeline, and the one it took off (a new entry parked from the
+/// timeline, for a project's first switch).
+fn switch_ends(operation: &Operation) -> (Option<ArrangementId>, Option<ArrangementId>) {
+    let mut from = None;
+    let mut to = None;
+    for edit in &operation.edits {
+        let crate::op::Target::Arrangement { id } = edit.target else {
+            continue;
+        };
+        let was_on = matches!(&edit.before, Value::Arrangement(entry) if entry.current);
+        match &edit.after {
+            Value::Arrangement(entry) if entry.current => to = Some(id),
+            Value::Arrangement(_) if was_on || edit.before.is_absent() => from = Some(id),
+            _ => {}
+        }
+    }
+    (from, to)
+}
+
+/// ⛔ **Whether a step changed one arrangement's timeline** — its clips or its
+/// markers.
+fn touches_a_timeline(operation: &Operation) -> bool {
+    operation.edits.iter().any(|edit| {
+        matches!(
+            edit.target,
+            crate::op::Target::Clip { .. }
+                | crate::op::Target::ClipField { .. }
+                | crate::op::Target::ProjectField {
+                    field: crate::op::ProjectField::Markers
+                }
+        )
+    })
 }
 
 impl History {
@@ -81,6 +148,20 @@ impl History {
     /// 3. an undo **of an undo** — that is a redo, so the original edit stands
     ///    again and there is nothing left to redo.
     pub fn observe(&mut self, operation: &Operation) {
+        // ⛔⛔ **A SWITCH OF ARRANGEMENT IS NOBODY'S UNDO STEP** — TASK-437S. It
+        // is where the producer is looking: `Ctrl+Z` must never flip the
+        // timeline under them. ⚠ It moves which arrangement's steps the stacks
+        // answer with, and nothing else.
+        if is_switch(operation) {
+            let (from, to) = switch_ends(operation);
+            if self.first.is_none() && self.current.is_none() {
+                self.first = from.or(to);
+            }
+            if to.is_some() {
+                self.current = to;
+            }
+            return;
+        }
         // ⛔⛔ **A BATTLE IS NOBODY'S UNDO STEP** — F1, final review of
         // 2026-09-25 (B #2).
         //
@@ -129,6 +210,14 @@ impl History {
             return;
         }
         self.by_id.insert(operation.id, operation.clone());
+        // ⛔ TASK-437S: a step belongs where it was made; an undo (and a redo)
+        // where the step it reversed was.
+        let scope = match operation.undoes {
+            Some(reversed) => self.scopes.get(&reversed).copied().unwrap_or(Scope::Shared),
+            None if touches_a_timeline(operation) => Scope::In(self.current),
+            None => Scope::Shared,
+        };
+        self.scopes.insert(operation.id, scope);
 
         let Some(reversed) = operation.undoes else {
             self.standing
@@ -165,39 +254,75 @@ impl History {
         }
     }
 
-    /// Whether this author has anything to undo.
+    /// ⛔⛔ **Whether a step can be undone or redone from the arrangement on
+    /// the timeline** — TASK-437S: a shared step from any, an arrangement's
+    /// own only from it. ⚠ Every step is reachable while the history has seen
+    /// one arrangement only.
+    fn reachable(&self, id: OpId) -> bool {
+        match self.scopes.get(&id) {
+            None | Some(Scope::Shared) => true,
+            Some(Scope::In(made)) => {
+                let made = made.or(self.first);
+                made.is_none() || self.current.is_none() || made == self.current
+            }
+        }
+    }
+
+    /// Whether this author has anything to undo — in the arrangement on the
+    /// timeline (TASK-437S).
     #[must_use]
     pub fn can_undo(&self, author: AuthorId) -> bool {
-        self.standing
-            .get(&author)
-            .is_some_and(|ids| !ids.is_empty())
+        self.peek_undo(author).is_some()
     }
 
-    /// Whether this author has anything to redo.
+    /// Whether this author has anything to redo — in the arrangement on the
+    /// timeline (TASK-437S).
     #[must_use]
     pub fn can_redo(&self, author: AuthorId) -> bool {
-        self.undone.get(&author).is_some_and(|ids| !ids.is_empty())
+        self.peek_redo(author).is_some()
     }
 
-    /// How deep this author's undo stack is. ⚠ Unlimited — FR-012.
+    /// How many of this author's steps on `stack` the arrangement on the
+    /// timeline reaches (TASK-437S).
+    fn depth(&self, stack: &HashMap<AuthorId, Vec<OpId>>, author: AuthorId) -> usize {
+        stack.get(&author).map_or(0, |ids| {
+            ids.iter().filter(|id| self.reachable(**id)).count()
+        })
+    }
+
+    /// The newest of this author's steps on `stack` that the arrangement on
+    /// the timeline reaches (TASK-437S).
+    fn newest(&self, stack: &HashMap<AuthorId, Vec<OpId>>, author: AuthorId) -> Option<&Operation> {
+        let id = stack
+            .get(&author)?
+            .iter()
+            .rev()
+            .find(|id| self.reachable(**id))?;
+        self.by_id.get(id)
+    }
+
+    /// How deep this author's undo stack is, in the arrangement on the
+    /// timeline. ⚠ Unlimited — FR-012.
     #[must_use]
     pub fn undo_depth(&self, author: AuthorId) -> usize {
-        self.standing.get(&author).map_or(0, Vec::len)
+        self.depth(&self.standing, author)
     }
 
-    /// How deep this author's redo stack is.
+    /// How deep this author's redo stack is, in the arrangement on the
+    /// timeline.
     #[must_use]
     pub fn redo_depth(&self, author: AuthorId) -> usize {
-        self.undone.get(&author).map_or(0, Vec::len)
+        self.depth(&self.undone, author)
     }
 
     /// The operation the next undo would reverse, without doing it.
     ///
-    /// ⚠ What the *Edit* menu reads to show *"Undo Move notes"*.
+    /// ⚠ What the *Edit* menu reads to show *"Undo Move notes"*. ⛔ TASK-437S:
+    /// the newest step that belongs to the arrangement on the timeline, or to
+    /// every arrangement — never one made in another.
     #[must_use]
     pub fn peek_undo(&self, author: AuthorId) -> Option<&Operation> {
-        let id = self.standing.get(&author)?.last()?;
-        self.by_id.get(id)
+        self.newest(&self.standing, author)
     }
 
     /// ⛔ **The stamp an operation last began to stand at** — S1, review of
@@ -213,8 +338,8 @@ impl History {
     /// The operation the next redo would restore, without doing it.
     #[must_use]
     pub fn peek_redo(&self, author: AuthorId) -> Option<&Operation> {
-        let id = self.undone.get(&author)?.last()?;
-        self.by_id.get(id)
+        // ⛔ TASK-437S: as `peek_undo` — the arrangement on the timeline's.
+        self.newest(&self.undone, author)
     }
 
     /// ⛔ **Undoes this author's last operation. Never anybody else's.**

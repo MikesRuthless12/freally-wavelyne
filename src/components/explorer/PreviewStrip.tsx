@@ -162,7 +162,10 @@ export function PreviewStrip({
       onPointerMove={scrub}
       onPointerUp={endScrub}
       onPointerCancel={endScrub}
-      role="presentation"
+      // ⚠ A picture of the sound, named (TASK-437I's axe pass): `presentation`
+      // with a name is a contradiction axe refuses. The seek is the pointer's;
+      // the keyboard has the transport beneath it.
+      role="img"
       aria-label={label}
     >
       {clip !== undefined && clip.notes.length > 0 ? (

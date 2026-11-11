@@ -374,6 +374,17 @@ describe('the four controls', () => {
     await mount(<PanelWindow region="prompter" />);
     const stage = () => screen.getByTestId('prompter-view');
     expect(stage()).toHaveAttribute('data-mirror', 'false');
+    // ⛔ THE LAYOUT PASS (TASK-437I): the two are the kit's icon toggles, named, an LED pip each.
+    for (const [id, name] of [
+      ['prompter-mirror', 'Mirror'],
+      ['prompter-contrast', 'High contrast'],
+    ] as const) {
+      const toggle = screen.getByTestId(id);
+      expect(toggle.className).toBe('wavelyne-kit-cap');
+      expect(toggle.getAttribute('aria-label')).toBe(name);
+      expect(toggle.getAttribute('aria-pressed')).toBe('false');
+      expect(toggle.querySelector('.wavelyne-kit-pip')).not.toBeNull();
+    }
 
     fireEvent.click(screen.getByTestId('prompter-mirror'));
     await settle();
@@ -384,6 +395,8 @@ describe('the four controls', () => {
     await settle();
     expect(stage()).toHaveAttribute('data-contrast', 'true');
     expect(stage()).toHaveAttribute('data-mirror', 'true');
+    expect(screen.getByTestId('prompter-mirror').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('prompter-contrast').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('⛔ the scroll speed is a TRANSITION, and it is bounded', async () => {

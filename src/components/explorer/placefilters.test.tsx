@@ -41,6 +41,7 @@ import type { DeviceRow } from '../../bindings/DeviceRow';
 import type { Home } from '../../bindings/Home';
 import { resetBrowserForTest } from '../../state/browser';
 import { resetPreviewForTest } from '../../state/preview';
+import { kitPick, kitTicked } from '../../test/kit';
 
 import { Browser } from './Browser';
 
@@ -389,7 +390,7 @@ const settle = async (): Promise<void> => {
  */
 const shown = (): string[] =>
   within(screen.getByTestId('browser-devices'))
-    .queryAllByRole('option')
+    .queryAllByRole('row')
     .map((row) => row.querySelector('.wavelyne-browser-name')?.textContent?.trim() ?? '');
 
 /** The number the home screen prints beside a place. */
@@ -418,7 +419,7 @@ async function withBothFiltersSetInInstruments(
 
   // ⚠ Both controls, because the report is reproduced by *either* of them and
   // the fix has to cover both predicates rather than whichever one was noticed.
-  await user.click(screen.getByTestId('tag-family-Plucked'));
+  kitPick('tag-filter-families', 'Plucked');
   await user.click(screen.getByTestId('browser-pitchmod-with'));
 
   // ⛔ The pills genuinely narrow where they are drawn — otherwise everything
@@ -493,8 +494,8 @@ describe('⛔⛔ a filter with no visible control does not act', () => {
     await goVia(user, 'midiEffects');
     await goVia(user, 'instruments');
 
-    expect(screen.getByTestId('tag-family-Plucked')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('browser-pitchmod-with')).toHaveAttribute('aria-pressed', 'true');
+    expect(kitTicked('tag-filter-families')).toContain('Plucked');
+    expect(screen.getByTestId('browser-pitchmod-with')).toHaveAttribute('aria-checked', 'true');
     expect(shown()).toEqual(['Harp', 'Guitar']);
   });
 });
@@ -508,7 +509,7 @@ describe('⚠ and each control still narrows where it IS drawn', () => {
     await settle();
 
     expect(shown()).toHaveLength(INSTRUMENTS.length);
-    await user.click(screen.getByTestId('tag-family-Percussion'));
+    kitPick('tag-filter-families', 'Percussion');
     expect(shown()).toEqual(['Cabasa']);
   });
 
@@ -559,7 +560,7 @@ describe('⛔⛔ a Factory Expansion shelf keeps its pills, and they narrow it',
     // ⛔ **The control came with the producer**, because the shelf has something
     // for it to say. This is the assertion a place-name test fails.
     expect(screen.getByTestId('tag-filter')).toBeInTheDocument();
-    expect(screen.getByTestId('tag-family-Plucked')).toHaveAttribute('aria-pressed', 'true');
+    expect(kitTicked('tag-filter-families')).toContain('Plucked');
 
     // ⛔ **And it acted.** The shelf's two Plucked rows, not all seven — and not
     // the instruments' Harp and Guitar, which live in a different place.
@@ -579,13 +580,13 @@ describe('⛔⛔ a Factory Expansion shelf keeps its pills, and they narrow it',
 
     await user.click(screen.getByTestId('browser-place-instruments'));
     await settle();
-    await user.click(screen.getByTestId('tag-family-Percussion'));
+    kitPick('tag-filter-families', 'Percussion');
     expect(shown()).toEqual(['Cabasa']);
 
     await goVia(user, 'expansion');
 
     expect(shown()).toEqual([]);
-    expect(screen.getByTestId('tag-family-Percussion')).toHaveAttribute('aria-pressed', 'true');
+    expect(kitTicked('tag-filter-families')).toContain('Percussion');
 
     await user.click(screen.getByTestId('tag-filter-clear'));
     expect(shown()).toEqual(EXPANSION.map((row) => row.name));

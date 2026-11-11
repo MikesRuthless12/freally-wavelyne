@@ -19,7 +19,7 @@
 //! from the same gesture, and would make every test about it a coin toss. The
 //! seed comes in; the same seed gives the same notes on every machine, for ever.
 
-use crate::project::Scale;
+use crate::project::{Scale, TimeSigMark};
 use crate::source::Note;
 
 /// The most a note may be stretched or squeezed in one gesture.
@@ -176,6 +176,151 @@ pub fn quantize(notes: &[Note], grid: u64, strength: f64, swing: f64) -> Vec<Not
         .map(|note| Note {
             start_tick: pulled(note.start_tick, grid, strength, swing),
             ..note.clone()
+        })
+        .collect()
+}
+
+/// ⛔⛔ **THE GRID THE PIANO ROLL DRAWS, AS A TRANSFORM READS IT** — R2-12 (488.2).
+///
+/// ▶ The roll draws the SONG's grid (`src/components/editors/pianoroll/grid.ts`, `spansOf` and
+/// `stepCell`): bars from the time signature map — the first mark's metre from the song's
+/// start, and back before it; a mark that falls mid-bar taking over at the NEXT bar line, as the
+/// ruler counts (`barsBetween`) — the snap's steps counted from each bar's start, the last cut
+/// short at the next bar line, and the source's tick 0 at `offset` on the song (the clip's start
+/// less its window's; 0 for a rack part). ⚠ [`quantize`] counts multiples of one step from the
+/// source's own tick 0, which is this grid only for a source placed on a multiple of the step
+/// in a song whose every bar is one: in a clip placed off the step, under the bar snap, across a
+/// metre change or with triplets in an odd bar, it landed every note between the lines.
+#[derive(Clone, Copy, Debug)]
+pub struct Grid<'a> {
+    /// The snap's step, in ticks, counted from each bar's start; 0 for the bars alone.
+    step: u64,
+    /// The song tick the source's tick 0 sits at.
+    offset: i64,
+    /// The project's ticks per quarter note.
+    ppq: u32,
+    /// The song's time signature map.
+    metres: &'a [TimeSigMark],
+}
+
+impl<'a> Grid<'a> {
+    /// The grid of a source whose tick 0 sits at song tick `offset`.
+    #[must_use]
+    pub const fn new(step: u64, offset: i64, ppq: u32, metres: &'a [TimeSigMark]) -> Self {
+        Self {
+            step,
+            offset,
+            ppq,
+            metres,
+        }
+    }
+
+    /// ⚠ Each metre's run of whole bars, in song ticks — `(begins, ends, bar)`, the last
+    /// reaching on for ever — walked ONCE per transform, as the roll's `spansOf` walks it. A
+    /// run of no bars (a mark on the very line the run before began) is left out, as the
+    /// roll's `spanAt` passes over it.
+    fn spans(&self) -> Vec<(i128, i128, i128)> {
+        const FOUR_FOUR: [TimeSigMark; 1] = [TimeSigMark {
+            tick: 0,
+            numerator: 4,
+            denominator: 4,
+        }];
+        let marks: &[TimeSigMark] = if self.metres.is_empty() {
+            &FOUR_FOUR
+        } else {
+            self.metres
+        };
+        let mut spans = Vec::with_capacity(marks.len());
+        let mut begins: i128 = 0;
+        for (at, mark) in marks.iter().enumerate() {
+            let bar = i128::from(crate::timeline::ticks_per_bar(*mark, self.ppq)).max(1);
+            let ends = marks.get(at + 1).map_or(i128::MAX, |next| {
+                // ⚠ The bar in progress at the mark finishes first: the next whole bar line.
+                let into = (i128::from(next.tick) - begins).max(0);
+                begins + (into / bar + i128::from(into % bar != 0)) * bar
+            });
+            if ends > begins {
+                spans.push((begins, ends, bar));
+            }
+            begins = ends;
+        }
+        spans
+    }
+
+    /// ⛔ **The line `tick` (a source tick) is pulled to**, in song ticks — the nearer edge of
+    /// the cell it is in (a tie goes later, as [`quantize`]'s does) — and whether it is an ODD
+    /// step of its bar, which a swing pushes. ⚠ The next bar's line is its step 0: even.
+    fn nearest(&self, spans: &[(i128, i128, i128)], tick: u64) -> (i128, bool) {
+        let song = i128::from(tick) + i128::from(self.offset);
+        let at = spans
+            .partition_point(|(_, ends, _)| *ends <= song)
+            .min(spans.len().saturating_sub(1));
+        let Some(&(begins, _, bar)) = spans.get(at) else {
+            return (song, false);
+        };
+        let from = begins + (song - begins).div_euclid(bar) * bar;
+        let to = from + bar;
+        let step = if self.step == 0 {
+            bar
+        } else {
+            i128::from(self.step).min(bar)
+        };
+        let index = (song - from) / step;
+        let before = from + index * step;
+        let after = (before + step).min(to);
+        if song - before >= after - song {
+            (after, after < to && (index + 1) % 2 == 1)
+        } else {
+            (before, index % 2 == 1)
+        }
+    }
+}
+
+/// ⛔⛔ **[`quantize`] ONTO THE LINES THE ROLL DRAWS** — R2-12 (488.2): the same strength and
+/// swing (see [`quantize`]), the lines [`Grid`]'s. ⚠ A note never lands before the source's own
+/// start; a strength or a swing that is not a number moves nothing.
+#[must_use]
+pub fn quantize_on(notes: &[Note], grid: &Grid<'_>, strength: f64, swing: f64) -> Vec<Note> {
+    let strength = if strength.is_finite() {
+        strength.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let swing = if swing.is_finite() {
+        swing.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let spans = grid.spans();
+    let offset = i128::from(grid.offset);
+    notes
+        .iter()
+        .map(|note| {
+            let (line, odd) = grid.nearest(&spans, note.start_tick);
+            let step = if grid.step == 0 {
+                0
+            } else {
+                i128::from(grid.step)
+            };
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            let push = if odd {
+                (step as f64 * swing / 3.0) as i128
+            } else {
+                0
+            };
+            let target = line + push - offset;
+            let here = i128::from(note.start_tick);
+            // ⚠ Partway there from where the note was, as `pulled` reckons it.
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            let moved = if strength >= 1.0 {
+                target
+            } else {
+                ((here as f64) + ((target - here) as f64) * strength).max(0.0) as i128
+            };
+            Note {
+                start_tick: u64::try_from(moved.max(0)).unwrap_or(u64::MAX),
+                ..note.clone()
+            }
         })
         .collect()
 }

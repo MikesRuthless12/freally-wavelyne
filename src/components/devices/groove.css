@@ -1,0 +1,32 @@
+/*
+ * ⛔ Wavelyne Groove's face — TASK-447. THE LAYOUT PASS's look: groups split by rules, the
+ * notes in the muted ink, one main key at the foot. Logical properties throughout.
+ */
+.wavelyne-groove-face {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-groove-name {
+  min-block-size: 30px;
+  inline-size: 12em;
+  padding-inline: 8px;
+}
+
+.wavelyne-groove-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-2);
+}
+
+.wavelyne-groove-main {
+  display: grid;
+  gap: 4px;
+  flex-basis: 100%;
+}

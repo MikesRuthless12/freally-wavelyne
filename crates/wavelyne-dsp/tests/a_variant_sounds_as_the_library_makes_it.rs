@@ -39,6 +39,7 @@ use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use serde as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 const RATE: f64 = 48_000.0;
@@ -154,7 +155,7 @@ impl Take {
             Self::Release => (
                 vec![
                     (0, on(root)),
-                    (blocks(0.25), NoteMessage::Off { note: root }),
+                    (blocks(0.25), NoteMessage::off(root)),
                     (blocks(0.5), NoteMessage::ChangePedal),
                 ],
                 blocks(0.75),
@@ -211,7 +212,7 @@ fn library_render(engine: &mut SynthEngine, root: u8, take: Take) -> Vec<f64> {
         for (_, message) in events.iter().filter(|(at, _)| *at == index) {
             match *message {
                 NoteMessage::On { note, velocity, .. } => engine.note_on(note, velocity),
-                NoteMessage::Off { note } => engine.note_off(note),
+                NoteMessage::Off { note, .. } => engine.note_off(note),
                 NoteMessage::ChangePedal => engine.change_pedal(),
                 other => panic!("⛔ the takes play no {other:?}"),
             }

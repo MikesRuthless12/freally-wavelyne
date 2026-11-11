@@ -41,7 +41,9 @@ import type { ShapeView } from '../../../bindings/ShapeView';
 import { parseTyped } from '../../controls/gesture';
 import { Selector } from '../../controls/Selector';
 import { Toggle } from '../../controls/Toggle';
-import { HardButton, HardToggle } from '../../hardware/HardButton';
+import { HardToggle } from '../../hardware/HardButton';
+import { IconButton } from '../../kit/IconButton';
+import { Segmented } from '../../kit/Segmented';
 
 import { Curve } from './Curve';
 import {
@@ -212,26 +214,17 @@ export function EnvelopeEditor({ name, traces, params, onParam, onDraw }: Envelo
             );
           })}
         </div>
-        <div className="wavelyne-envelope-sides" role="group">
-          <button
-            type="button"
-            className="wavelyne-envelope-pick"
-            aria-pressed={side === 0}
-            data-testid="envelope-side-a"
-            onClick={() => pick(which, 0)}
-          >
-            A
-          </button>
-          <button
-            type="button"
-            className="wavelyne-envelope-pick"
-            aria-pressed={side === 1}
-            data-testid="envelope-side-b"
-            onClick={() => pick(which, 1)}
-          >
-            B
-          </button>
-        </div>
+        {/* ⛔ THE LAYOUT PASS (TASK-437I): A and B, one of two, a segmented switch. */}
+        <Segmented<'a' | 'b'>
+          label={t('score:envelope.morph')}
+          value={side === 0 ? 'a' : 'b'}
+          options={[
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+          ]}
+          onChange={(next) => pick(which, next === 'a' ? 0 : 1)}
+          testId="envelope-side"
+        />
       </div>
 
       <div className="wavelyne-envelope-bar">
@@ -258,40 +251,39 @@ export function EnvelopeEditor({ name, traces, params, onParam, onDraw }: Envelo
             testId="envelope-start"
           />
         )}
-        <HardButton
-          data-testid="envelope-reset"
+        <IconButton
+          glyph="eraseCurve"
+          size="sm"
+          label={t('score:envelope.reset')}
+          testId="envelope-reset"
           onClick={() => {
             setMoving(null);
             setSelected(null);
             void onDraw(which, side, null);
           }}
-        >
-          {t('score:envelope.reset')}
-        </HardButton>
+        />
         <Toggle
           label={t('score:envelope.snap')}
           checked={snap}
           onChange={setSnap}
           testId="envelope-snap"
         />
-        <HardButton
-          aria-label={t('score:envelope.zoomOut')}
-          title={t('score:envelope.zoomOut')}
+        <IconButton
+          glyph="zoomOut"
+          size="sm"
+          label={t('score:envelope.zoomOut')}
           disabled={zoom <= ZOOM_MIN}
           onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z / 2))}
-          data-testid="envelope-zoom-out"
-        >
-          −
-        </HardButton>
-        <HardButton
-          aria-label={t('score:envelope.zoomIn')}
-          title={t('score:envelope.zoomIn')}
+          testId="envelope-zoom-out"
+        />
+        <IconButton
+          glyph="zoomIn"
+          size="sm"
+          label={t('score:envelope.zoomIn')}
           disabled={zoom >= ZOOM_MAX}
           onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z * 2))}
-          data-testid="envelope-zoom-in"
-        >
-          +
-        </HardButton>
+          testId="envelope-zoom-in"
+        />
       </div>
 
       <Curve

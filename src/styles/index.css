@@ -18,7 +18,9 @@
 @import './shell.css';
 @import './layout.css';
 @import './controls.css';
+@import './kit.css';
 @import './arrangement.css';
+@import './editor.css';
 @import './devices.css';
 @import './explorer.css';
 @import './modal.css';

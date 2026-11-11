@@ -43,6 +43,7 @@ import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 import { useModalKeys, useModalSound } from '../motion/useModal';
 import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 
 /**
  * ⛔ **A record, not a template literal.** An eighth chapter cause must be a
@@ -129,6 +130,14 @@ export function Timelapse() {
         <header className="wavelyne-modal-header" data-fluid-row>
           <h2 className="wavelyne-modal-title">{t('timelapse.title')}</h2>
           <span className="wavelyne-region-fill" aria-hidden="true" />
+          {/* ⛔ TASK-437I: Close an icon in the dialog's bar; Export the one key. */}
+          <IconButton
+            label={t('timelapse.close')}
+            glyph="cancel"
+            size="sm"
+            testId="timelapse-close"
+            onClick={closeTimelapse}
+          />
         </header>
 
         <div className="wavelyne-card-body">
@@ -274,9 +283,6 @@ export function Timelapse() {
             }}
           >
             {t('timelapse.export')}
-          </HardButton>
-          <HardButton data-testid="timelapse-close" onClick={closeTimelapse}>
-            {t('timelapse.close')}
           </HardButton>
         </footer>
       </div>

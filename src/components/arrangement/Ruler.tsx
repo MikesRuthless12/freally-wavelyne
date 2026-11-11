@@ -44,6 +44,10 @@ import { useLiveStage } from '../../stage/live';
 
 import { prepareCanvas, readPalette, type Palette } from './draw';
 import { hexOf, tickToX, xToTick } from './layout';
+import { RulerMenu, type RulerMenuTarget } from './RulerMenu';
+
+/** ⛔ How near a right-click must fall to a marker to be about it (TASK-437S), in pixels. */
+const MARKER_GRAB = 6;
 
 /** How wide the end-marker handle is, in pixels. */
 const END_GRAB = 10;
@@ -209,6 +213,11 @@ export function Ruler() {
   // on no pointer move at all.
   const staged = useLiveStage((state) => state.stage !== null);
   const [hover, setHover] = useState<StagePreviewProps | null>(null);
+  // ⛔ TASK-437S: what was right-clicked — a metre change, a marker's action.
+  const [menu, setMenu] = useState<RulerMenuTarget | null>(null);
+  const closeMenu = useCallback(() => {
+    setMenu(null);
+  }, []);
   // ⛔ **The playhead is never subscribed to here.** The canvas reads it inside
   // the frame (`playheadNow`), and the slider's `aria-valuenow` is written
   // straight from each snapshot. ⚠ A subscription re-rendered the whole ruler
@@ -295,6 +304,15 @@ export function Ruler() {
       ctx.globalAlpha = 1;
     }
 
+    // ⛔ The metre changes mid-song (TASK-437S), each named where it starts.
+    ctx.fillStyle = colours.textMuted;
+    for (const mark of view.timeSigMap.slice(1)) {
+      const x = Math.round(tickToX(mark.tick, scrollTicks, pixelsPerTick));
+      if (x < -40 || x > width) continue;
+      ctx.fillRect(x, height - 6, 1, 6);
+      ctx.fillText(`${String(mark.numerator)}/${String(mark.denominator)}`, x + 3, height - 2);
+    }
+
     // Markers.
     for (const marker of view.markers) {
       const x = Math.round(tickToX(marker.tick, scrollTicks, pixelsPerTick));
@@ -366,13 +384,14 @@ export function Ruler() {
     };
   }, []);
 
-  const at = (event: React.PointerEvent<HTMLDivElement>): number => {
+  const at = (event: React.MouseEvent<HTMLDivElement>): number => {
     const rect = event.currentTarget.getBoundingClientRect();
     return event.clientX - rect.left;
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
-    if (view === undefined) return;
+    // ⚠ The left button only: the right one is the ruler's menu (TASK-437S), never a locate.
+    if (view === undefined || event.button !== 0) return;
     const x = at(event);
     event.currentTarget.setPointerCapture(event.pointerId);
     const tick = Math.max(0, xToTick(x, scrollTicks, pixelsPerTick));
@@ -560,6 +579,30 @@ export function Ruler() {
     void locateTick(Math.max(0, target));
   };
 
+  /**
+   * ⛔⛔ **A RIGHT-CLICK OPENS THE RULER'S MENU** — TASK-437S: a metre change from the bar under
+   * the pointer, and the action of a marker under it. ⚠ The bar line at or before the pointer,
+   * counted through the map, so a change lands on a line the producer can see.
+   */
+  const onContextMenu = (event: React.MouseEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    if (view === undefined) return;
+    const x = at(event);
+    const tick = Math.max(0, xToTick(x, scrollTicks, pixelsPerTick));
+    const line = barsBetween(0, tick + 1, view.ppq, view.timeSigMap).at(-1) ?? { tick: 0, bar: 1 };
+    const marker = view.markers.find(
+      (each) => Math.abs(tickToX(each.tick, scrollTicks, pixelsPerTick) - x) <= MARKER_GRAB,
+    );
+    setMenu({
+      x: event.clientX,
+      y: event.clientY,
+      tick: line.tick,
+      bar: line.bar,
+      changeHere: line.tick > 0 && view.timeSigMap.some((mark) => mark.tick === line.tick),
+      marker,
+    });
+  };
+
   return (
     <div
       ref={box}
@@ -586,9 +629,11 @@ export function Ruler() {
         setHover(null);
       }}
       onKeyDown={onKeyDown}
+      onContextMenu={onContextMenu}
     >
       <canvas ref={canvas} className="wavelyne-arr-surface" />
       {staged && hover !== null && <StagePreview {...hover} />}
+      <RulerMenu target={menu} onClose={closeMenu} />
     </div>
   );
 }

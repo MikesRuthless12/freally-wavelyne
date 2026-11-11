@@ -26,9 +26,16 @@ axis: number | null, } | { "do": "reverse" } | { "do": "stretch",
  */
 factor: number, } | { "do": "legato" } | { "do": "quantize", 
 /**
- * The grid, in ticks.
+ * The snap's step, in ticks, counted from each bar's start. ⚠ 0 is the bars
+ * alone (the bar snap: a bar's length is the metre's where the note is).
  */
 grid: number, 
+/**
+ * ⛔ C10: the song tick the pattern's tick 0 sits at — the open clip's start
+ * less its window's start, 0 for a rack part. ⚠ `TransformMany` reads each
+ * clip's own from the project and ignores this.
+ */
+offset: number, 
 /**
  * How far towards it, 0.0 to 1.0.
  */
@@ -72,4 +79,37 @@ intervals: Array<number>, } | { "do": "glue",
 /**
  * How wide a gap still counts as touching, in ticks.
  */
-gap: number, };
+gap: number, } | { "do": "limit", 
+/**
+ * The lowest pitch kept, 0–127.
+ */
+low: number, 
+/**
+ * The highest, 0–127. ⚠ At or above `low`.
+ */
+high: number, } | { "do": "scaleLengths", 
+/**
+ * How long, as a percentage of each note's own length, 1–1000.
+ */
+percent: number, } | { "do": "fixLengths", 
+/**
+ * The length, in ticks. ⚠ At least one.
+ */
+ticks: number, } | { "do": "quantizeEnds", 
+/**
+ * The snap's step, in ticks, counted from each bar's start; 0 the bars alone.
+ */
+grid: number, 
+/**
+ * ⛔ C10: where the pattern's tick 0 sits on the song — see
+ * [`NoteTransform::Quantize`]'s.
+ */
+offset: number, } | { "do": "scaleVelocities", 
+/**
+ * How much, as a percentage of each velocity, 0–400.
+ */
+percent: number, 
+/**
+ * Then added, −127 to 127.
+ */
+offset: number, };

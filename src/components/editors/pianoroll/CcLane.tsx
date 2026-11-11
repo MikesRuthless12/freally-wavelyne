@@ -18,11 +18,33 @@ import { useTranslation } from 'react-i18next';
 
 import type { EditorCcPoint } from '../../../bindings/EditorCcPoint';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
-import { editNotes, removeCcLane, useEditor } from '../../../state/editor';
+import {
+  LFO_WAVES,
+  editNotes,
+  removeCcLane,
+  setLfo,
+  useEditor,
+  writeLfo,
+  type LfoWave,
+} from '../../../state/editor';
+import { Dropdown } from '../../kit/Dropdown';
+import { IconButton } from '../../kit/IconButton';
 
 import { mergeByTick, tracedTick } from '../ticks';
 import { ccName } from './ccName';
 import { GUTTER_WIDTH, tickToX, xToTick, type TimeAxis } from './layout';
+
+/** ⛔ TASK-437T: the LFO's rates, as note values (named by `editor.snaps`). */
+const LFO_RATES = [
+  { key: 'bar', beats: 4 },
+  { key: 'half', beats: 2 },
+  { key: 'quarter', beats: 1 },
+  { key: 'eighth', beats: 0.5 },
+  { key: 'sixteenth', beats: 0.25 },
+] as const;
+
+/** ⛔ TASK-437T: the LFO's depths, in per cent of the lane. */
+const LFO_DEPTHS = [25, 50, 75, 100] as const;
 
 interface Props {
   /** Which controller this lane carries. */
@@ -39,6 +61,9 @@ export function CcLane({ controller }: Props) {
   const dragging = useRef(false);
 
   const view = useEditor((state) => state.view);
+  // ⛔ TASK-437T: the lanes' LFO — one choice for every lane, as a stamp is.
+  const lfo = useEditor((state) => state.lfo);
+  const spanned = useEditor((state) => state.timeSelection !== null);
   const scrollTicks = useEditor((state) => state.scrollTicks);
   const pixelsPerTick = useEditor((state) => state.pixelsPerTick);
 
@@ -165,6 +190,62 @@ export function CcLane({ controller }: Props) {
           data-testid={`roll-cc-unplayed-${controller}`}
         >
           {t('editor.ccNotPlayed')}
+        </span>
+        {/* ⛔⛔ TASK-437T — AN LFO FOR THE LANE (FL Studio's event editor has one): its wave,
+            its rate in notes and its depth, written as points over the time selection (or the
+            whole pattern) — ONE edit. */}
+        <span className="wavelyne-roll-cc-lfo" role="group" aria-label={t('editor.lfo.label')}>
+          <Dropdown
+            label={t('editor.lfo.wave')}
+            hideLabel
+            value={lfo.wave}
+            width="7em"
+            testId={`roll-cc-lfo-wave-${controller}`}
+            options={LFO_WAVES.map((wave) => ({
+              value: wave,
+              label: t(`editor.lfo.waves.${wave}`),
+            }))}
+            onChange={(wave: LfoWave) => {
+              setLfo({ wave });
+            }}
+          />
+          <Dropdown
+            label={t('editor.lfo.rate')}
+            hideLabel
+            value={String(lfo.beats)}
+            width="6.5em"
+            testId={`roll-cc-lfo-rate-${controller}`}
+            options={LFO_RATES.map((each) => ({
+              value: String(each.beats),
+              label: t(`editor.snaps.${each.key}`),
+            }))}
+            onChange={(beats) => {
+              setLfo({ beats: Number(beats) });
+            }}
+          />
+          <Dropdown
+            label={t('editor.lfo.depth')}
+            hideLabel
+            value={String(lfo.depth)}
+            width="5.5em"
+            testId={`roll-cc-lfo-depth-${controller}`}
+            options={LFO_DEPTHS.map((depth) => ({
+              value: String(depth),
+              label: t('editor.lfo.depthPercent', { percent: depth }),
+            }))}
+            onChange={(depth) => {
+              setLfo({ depth: Number(depth) });
+            }}
+          />
+          <IconButton
+            size="sm"
+            glyph="lfo"
+            label={t(spanned ? 'editor.lfo.writeSpan' : 'editor.lfo.write')}
+            testId={`roll-cc-lfo-${controller}`}
+            onClick={() => {
+              void writeLfo(controller);
+            }}
+          />
         </span>
         <button
           type="button"

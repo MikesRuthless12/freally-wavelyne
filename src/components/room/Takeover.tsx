@@ -52,7 +52,8 @@ import { useArrangement } from '../../state/arrangement';
 import { give, holderOf, refreshGrants, takeBack, useTakeover } from '../../state/takeover';
 
 import type { Member } from '../../state/room';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
+import { IconMenu } from '../kit/IconMenu';
 
 export function Takeover({ members }: { readonly members: readonly Member[] }) {
   const { t } = useTranslation();
@@ -110,7 +111,7 @@ export function Takeover({ members }: { readonly members: readonly Member[] }) {
         for (const grant of grants) void takeBack(grant.track);
       }}
     >
-      <h3 className="wavelyne-takeover-title">{t('room.takeover')}</h3>
+      <h3 className="wavelyne-kit-eng">{t('room.takeover')}</h3>
       {/*
         ⛔ **What the key does, said before it is needed.** ⚠ A panic key nobody
         knows about is not a panic key.
@@ -132,27 +133,26 @@ export function Takeover({ members }: { readonly members: readonly Member[] }) {
               <span className="wavelyne-takeover-track">{track.name}</span>
               {holder === null ? (
                 /*
-                  ⚠ **A select rather than a button per peer.** A four-person
-                  room over two hundred tracks is eight hundred buttons, and
-                  FR-013's project is exactly that size.
+                  ⚠ **One control per track, never a button per peer.** A
+                  four-person room over two hundred tracks is eight hundred
+                  buttons, and FR-013's project is exactly that size.
+                  ⛔ TASK-437I: an action with options, so an icon that opens the
+                  room's people as a menu (`role="menu"`), where a native select
+                  sat — named for the track, its name its tooltip.
                 */
-                <select
-                  className="wavelyne-takeover-pick"
-                  data-testid={`room-takeover-pick-${track.id}`}
-                  aria-label={t('room.handTo', { track: track.name })}
-                  value=""
-                  onChange={(event) => {
-                    if (event.target.value === '') return;
-                    void give(track.id, event.target.value);
-                  }}
-                >
-                  <option value="">{t('room.handOver')}</option>
-                  {others.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {displayName(member)}
-                    </option>
-                  ))}
-                </select>
+                <IconMenu
+                  glyph="handOver"
+                  size="sm"
+                  label={t('room.handTo', { track: track.name })}
+                  testId={`room-takeover-pick-${track.id}`}
+                  items={others.map((member) => ({
+                    id: member.id,
+                    label: displayName(member),
+                    onSelect: () => {
+                      void give(track.id, member.id);
+                    },
+                  }))}
+                />
               ) : (
                 <>
                   <span
@@ -169,14 +169,16 @@ export function Takeover({ members }: { readonly members: readonly Member[] }) {
                   <span className="wavelyne-takeover-holder">
                     {held === undefined ? t('room.someone') : displayName(held)}
                   </span>
-                  <HardButton
-                    data-testid={`room-takeover-revoke-${track.id}`}
+                  {/* ⚠ TASK-437I: a named icon, an arrow turning back. */}
+                  <IconButton
+                    glyph="undo"
+                    size="sm"
+                    label={t('room.takeBack')}
+                    testId={`room-takeover-revoke-${track.id}`}
                     onClick={() => {
                       void takeBack(track.id);
                     }}
-                  >
-                    {t('room.takeBack')}
-                  </HardButton>
+                  />
                 </>
               )}
             </li>

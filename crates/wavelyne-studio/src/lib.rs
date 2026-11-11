@@ -58,8 +58,14 @@ pub mod checks;
 pub mod doubler;
 pub mod ducker;
 pub mod eq;
+/// ⛔ What the explorer's Kick and Bass Match ranks by (Wavelyne's TASK-444): a kick and a
+/// bass measured, scored out of 100, and the retune in cents. Offline.
+pub mod kickbass;
 pub mod lens;
 pub mod loudness;
+/// ⛔ The low-end core (Wavelyne's TASK-441): the 24-band filterbank, its T20 decays, the
+/// onset and the low pitch — what Kick Carve and the explorer's Kick and Bass Match read.
+pub mod lowend;
 pub mod pitch;
 /// ⛔ Pitch-preserving stretch (Wavelyne's TASK-413): WSOLA, offline.
 pub mod stretch;

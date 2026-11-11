@@ -60,7 +60,7 @@ import {
 import { previewFile } from '../../../state/preview';
 import { Knob } from '../../controls/Knob';
 import { Selector } from '../../controls/Selector';
-import { HardButton } from '../../hardware/HardButton';
+import { IconButton } from '../../kit/IconButton';
 import { whenOpenPanelFollows } from '../openPanel';
 import { picked } from '../samplers';
 import { useDeviceSamples, type SlotsAnswer } from '../useDeviceSamples';
@@ -300,13 +300,16 @@ export function DrumMachineFace({ track, device, root }: DrumMachineFaceProps) {
             >
               {t('drums.pad.modes.roundRobin')}
             </button>
-            <HardButton
-              data-testid="drum-pad-reset"
+            {/* ⛔ THE LAYOUT PASS (TASK-437I): the face's keys are small named
+                icons — reset, add samples, put, layer, remove a layer. */}
+            <IconButton
+              glyph="undo"
+              size="sm"
+              label={t('drums.pad.reset')}
+              testId="drum-pad-reset"
               disabled={padIn(pads, selected) === undefined}
               onClick={() => write((block) => resetPad(block, selected))}
-            >
-              {t('drums.pad.reset')}
-            </HardButton>
+            />
           </div>
           {pad.layers.length === 0 ? (
             <p className="wavelyne-drums-note">{t('drums.pad.shaped')}: —</p>
@@ -339,14 +342,14 @@ export function DrumMachineFace({ track, device, root }: DrumMachineFaceProps) {
                   >
                     {t('drums.pad.normalise')}
                   </button>
-                  <HardButton
-                    data-testid={`drum-layer-${at}-remove`}
-                    title={t('drums.pad.removeLayer')}
+                  <IconButton
+                    glyph="cancel"
+                    size="sm"
+                    label={t('drums.pad.removeLayer')}
+                    testId={`drum-layer-${at}-remove`}
                     // ⛔ R5C-4: the layer drawn here, found by what it is.
                     onClick={() => write((block) => withoutLayer(block, selected, at, layer))}
-                  >
-                    ✕
-                  </HardButton>
+                  />
                 </li>
               ))}
             </ol>
@@ -440,9 +443,12 @@ export function DrumMachineFace({ track, device, root }: DrumMachineFaceProps) {
         >
           <h4 className="wavelyne-drums-editor-title">{t('drums.oneShots.title')}</h4>
           {/* ⛔ TASK-380D: the producer's own files, onto the selected pad. */}
-          <HardButton
-            data-testid="drum-oneshots-add"
-            title={t('drums.oneShots.yours')}
+          <IconButton
+            glyph="importAudio"
+            size="sm"
+            label={t('drums.oneShots.add')}
+            description={t('drums.oneShots.yours')}
+            testId="drum-oneshots-add"
             onClick={() =>
               void onPad(() =>
                 picked(
@@ -454,9 +460,7 @@ export function DrumMachineFace({ track, device, root }: DrumMachineFaceProps) {
                 ),
               )
             }
-          >
-            {t('drums.oneShots.add')}
-          </HardButton>
+          />
           {samples.refusal !== undefined && (
             <p className="wavelyne-drums-machine-refusal" role="alert">
               {samples.refusal}
@@ -485,27 +489,25 @@ export function DrumMachineFace({ track, device, root }: DrumMachineFaceProps) {
                         >
                           {name}
                         </button>
-                        <HardButton
-                          data-testid={`drum-shot-${sound.id}-put`}
-                          title={putLabel}
-                          aria-label={putLabel}
+                        <IconButton
+                          glyph="place"
+                          size="sm"
+                          label={putLabel}
+                          testId={`drum-shot-${sound.id}-put`}
                           onClick={() =>
                             write((block) => putSound(block, selected, kit, sound.id, false))
                           }
-                        >
-                          ⤓
-                        </HardButton>
-                        <HardButton
-                          data-testid={`drum-shot-${sound.id}-layer`}
+                        />
+                        <IconButton
+                          glyph="add"
+                          size="sm"
+                          label={layerLabel}
+                          testId={`drum-shot-${sound.id}-layer`}
                           disabled={pad.layers.length >= MAX_LAYERS}
-                          title={layerLabel}
-                          aria-label={layerLabel}
                           onClick={() =>
                             write((block) => putSound(block, selected, kit, sound.id, true))
                           }
-                        >
-                          +
-                        </HardButton>
+                        />
                       </li>
                     );
                   })}
@@ -556,10 +558,11 @@ export function DrumMachineFace({ track, device, root }: DrumMachineFaceProps) {
                           >
                             {entry.name}
                           </button>
-                          <HardButton
-                            data-testid={`drum-pack-shot-${entry.name}-put`}
-                            title={putLabel}
-                            aria-label={putLabel}
+                          <IconButton
+                            glyph="place"
+                            size="sm"
+                            label={putLabel}
+                            testId={`drum-pack-shot-${entry.name}-put`}
                             onClick={() =>
                               void onPad(() =>
                                 callBackendResult<DeviceSampleSlot[]>('device_sample_load', {
@@ -570,9 +573,7 @@ export function DrumMachineFace({ track, device, root }: DrumMachineFaceProps) {
                                 }),
                               )
                             }
-                          >
-                            ⤓
-                          </HardButton>
+                          />
                         </li>
                       );
                     })}

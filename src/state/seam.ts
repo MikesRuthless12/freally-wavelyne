@@ -104,8 +104,24 @@ export const useMixer = create<MixerStore>(() => ({
 
 // ── The arrangement ─────────────────────────────────────────────────────────
 
-/** Which gesture the pointer performs on the canvas. */
-export const TOOLS = ['pointer', 'blade', 'draw'] as const;
+/**
+ * Which gesture the pointer performs on the canvas.
+ *
+ * ⛔ `paint`, `erase`, `mute` and `slip` joined at TASK-437O/437Q (FL Studio's
+ * playlist tools, by function): paint the picker's entry, take clips away, mute
+ * them, slide a clip's content. ⚠ Appended, so the first three keep their order. ⛔ `audition`
+ * joined at TASK-437S: FL's playback tool, a pressed clip heard alone.
+ */
+export const TOOLS = [
+  'pointer',
+  'blade',
+  'draw',
+  'paint',
+  'erase',
+  'mute',
+  'slip',
+  'audition',
+] as const;
 export type Tool = (typeof TOOLS)[number];
 
 export interface ArrangementStore {

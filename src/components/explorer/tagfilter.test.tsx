@@ -24,6 +24,7 @@ import type { Home } from '../../bindings/Home';
 import type { Role } from '../../bindings/Role';
 import { resetBrowserForTest, useBrowser } from '../../state/browser';
 import { keepTagged, resetPreviewForTest, usePreview } from '../../state/preview';
+import { kitOptions, kitPick, kitTicked } from '../../test/kit';
 
 vi.mock('../../lib/backend', () => ({
   // ⚠ The real module exports this; a mock that omits it throws
@@ -166,7 +167,7 @@ beforeEach(() => {
  */
 const shown = (): string[] =>
   within(screen.getByTestId('browser-devices'))
-    .getAllByRole('option')
+    .getAllByRole('row')
     .map((row) => row.querySelector('.wavelyne-browser-name')?.textContent?.trim() ?? '');
 
 describe('the filter is drawn where it can do something', () => {
@@ -201,15 +202,13 @@ describe('the filter is drawn where it can do something', () => {
   });
 
   it('draws every family and every role', () => {
+    // ⚠ THE LAYOUT PASS (TASK-437I): each axis is the kit's multi-select dropdown, its
+    // choices in its list.
     inInstruments();
     render(<Browser />);
 
-    for (const family of AXES.families) {
-      expect(screen.getByTestId(`tag-family-${family}`)).toBeTruthy();
-    }
-    for (const row of AXES.roles) {
-      expect(screen.getByTestId(`tag-role-${row.role}`)).toBeTruthy();
-    }
+    expect(kitOptions('tag-filter-families')[1]).toEqual(AXES.families);
+    expect(kitOptions('tag-filter-roles')[1]).toEqual(AXES.roles.map((row) => row.role));
   });
 
   it('⛔ a family is the taxonomy’s own word and a role is TRANSLATED', () => {
@@ -218,9 +217,11 @@ describe('the filter is drawn where it can do something', () => {
     inInstruments();
     render(<Browser />);
 
-    expect(screen.getByTestId('tag-family-Plucked').textContent).toBe('Plucked');
-    expect(screen.getByTestId('tag-role-bassline').textContent).toBe('Bassline');
-    expect(screen.getByTestId('tag-role-bassline').textContent).not.toContain('roles.');
+    const [families] = kitOptions('tag-filter-families');
+    const [roles, values] = kitOptions('tag-filter-roles');
+    expect(families).toContain('Plucked');
+    expect(roles[values.indexOf('bassline')]).toBe('Bassline');
+    for (const role of roles) expect(role).not.toContain('roles.');
   });
 });
 
@@ -238,7 +239,7 @@ describe('⛔⛔ OR within an axis, AND between them', () => {
     inInstruments();
     render(<Browser />);
 
-    fireEvent.click(screen.getByTestId('tag-family-Plucked'));
+    kitPick('tag-filter-families', 'Plucked');
 
     expect(shown()).toEqual(['Harp', 'Guitar']);
   });
@@ -249,12 +250,29 @@ describe('⛔⛔ OR within an axis, AND between them', () => {
     inInstruments();
     render(<Browser />);
 
-    fireEvent.click(screen.getByTestId('tag-family-Bass'));
+    kitPick('tag-filter-families', 'Bass');
     const one = shown().length;
-    fireEvent.click(screen.getByTestId('tag-family-Keys'));
+    kitPick('tag-filter-families', 'Keys');
 
     expect(shown().length).toBeGreaterThan(one);
     expect(shown()).toEqual(['Sub Bass', 'Piano']);
+  });
+
+  it('⚠ All ticks every family at once, and lifting it unticks every one (TASK-437I)', () => {
+    // ⚠ The kit's multi-select dropdown has *All* on top; the store toggles one family at a
+    // time, so the field hands it every family whose ticking changed.
+    inInstruments();
+    render(<Browser />);
+
+    kitPick('tag-filter-families', 'Bass');
+    fireEvent.click(screen.getByTestId('tag-filter-families-all'));
+    expect(kitTicked('tag-filter-families')).toEqual(AXES.families);
+    expect(usePreview.getState().families).toHaveLength(AXES.families.length);
+    expect(shown()).toHaveLength(DEVICES.length);
+
+    fireEvent.click(screen.getByTestId('tag-filter-families-all'));
+    expect(kitTicked('tag-filter-families')).toEqual([]);
+    expect(usePreview.getState().families).toEqual([]);
   });
 
   it('⛔⛔ family AND role INTERSECT — this is the feature', () => {
@@ -263,8 +281,8 @@ describe('⛔⛔ OR within an axis, AND between them', () => {
     inInstruments();
     render(<Browser />);
 
-    fireEvent.click(screen.getByTestId('tag-family-Plucked'));
-    fireEvent.click(screen.getByTestId('tag-role-chords'));
+    kitPick('tag-filter-families', 'Plucked');
+    kitPick('tag-filter-roles', 'chords');
 
     // ⛔ Harp serves chords; Guitar (same family) does not; Piano serves chords
     // but is a different family. Only the intersection survives.
@@ -275,28 +293,27 @@ describe('⛔⛔ OR within an axis, AND between them', () => {
     inInstruments();
     render(<Browser />);
 
-    fireEvent.click(screen.getByTestId('tag-family-Plucked'));
+    kitPick('tag-filter-families', 'Plucked');
     const familyOnly = shown().length;
-    fireEvent.click(screen.getByTestId('tag-family-Plucked'));
-    fireEvent.click(screen.getByTestId('tag-role-chords'));
+    kitPick('tag-filter-families', 'Plucked');
+    kitPick('tag-filter-roles', 'chords');
     const roleOnly = shown().length;
-    fireEvent.click(screen.getByTestId('tag-family-Plucked'));
+    kitPick('tag-filter-families', 'Plucked');
     const both = shown().length;
 
     expect(both).toBeLessThan(familyOnly);
     expect(both).toBeLessThan(roleOnly);
   });
 
-  it('pressing a pill that is down lifts it', () => {
+  it('ticking a family that is ticked unticks it', () => {
     inInstruments();
     render(<Browser />);
 
-    const plucked = screen.getByTestId('tag-family-Plucked');
-    fireEvent.click(plucked);
-    expect(plucked).toHaveAttribute('aria-pressed', 'true');
+    kitPick('tag-filter-families', 'Plucked');
+    expect(kitTicked('tag-filter-families')).toEqual(['Plucked']);
 
-    fireEvent.click(plucked);
-    expect(plucked).toHaveAttribute('aria-pressed', 'false');
+    kitPick('tag-filter-families', 'Plucked');
+    expect(kitTicked('tag-filter-families')).toEqual([]);
     expect(shown()).toHaveLength(DEVICES.length);
   });
 
@@ -306,8 +323,8 @@ describe('⛔⛔ OR within an axis, AND between them', () => {
 
     expect(screen.queryByTestId('tag-filter-clear')).toBeNull();
 
-    fireEvent.click(screen.getByTestId('tag-family-Plucked'));
-    fireEvent.click(screen.getByTestId('tag-role-chords'));
+    kitPick('tag-filter-families', 'Plucked');
+    kitPick('tag-filter-roles', 'chords');
     fireEvent.click(screen.getByTestId('tag-filter-clear'));
 
     expect(shown()).toHaveLength(DEVICES.length);
@@ -318,11 +335,11 @@ describe('⛔⛔ OR within an axis, AND between them', () => {
     inInstruments();
     render(<Browser />);
 
-    fireEvent.click(screen.getByTestId('tag-family-Bass'));
-    fireEvent.click(screen.getByTestId('tag-role-chords'));
+    kitPick('tag-filter-families', 'Bass');
+    kitPick('tag-filter-roles', 'chords');
 
     // ⚠ A sub-bass does not serve chords. Zero rows is the honest answer.
-    expect(within(screen.getByTestId('browser-devices')).queryAllByRole('option')).toHaveLength(0);
+    expect(within(screen.getByTestId('browser-devices')).queryAllByRole('row')).toHaveLength(0);
   });
 });
 

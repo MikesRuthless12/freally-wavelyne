@@ -233,18 +233,19 @@ describe('⛔ a track’s drag handle', () => {
 });
 
 describe('⛔ the toolbar’s drag-out controls', () => {
-  it('⛔ MIDI or audio is a pair of toggles, one lit', () => {
+  it('⛔ MIDI or audio is a segmented switch, one chosen', () => {
     render(<DragOutBar tracks={TRACKS} />);
     const midi = screen.getByTestId('drag-format-midi');
     const audio = screen.getByTestId('drag-format-audio');
-    expect(midi).toHaveAttribute('aria-pressed', 'true');
-    expect(audio).toHaveAttribute('aria-pressed', 'false');
+    // ⛔ THE LAYOUT PASS (TASK-437I): one of two is a segmented switch — radios.
+    expect(midi).toHaveAttribute('aria-checked', 'true');
+    expect(audio).toHaveAttribute('aria-checked', 'false');
 
     fireEvent.click(audio);
 
     expect(useDragOut.getState().format).toBe('audio');
-    expect(midi).toHaveAttribute('aria-pressed', 'false');
-    expect(audio).toHaveAttribute('aria-pressed', 'true');
+    expect(midi).toHaveAttribute('aria-checked', 'false');
+    expect(audio).toHaveAttribute('aria-checked', 'true');
   });
 
   it('⛔ the arrangement’s handle drags the whole arrangement', async () => {

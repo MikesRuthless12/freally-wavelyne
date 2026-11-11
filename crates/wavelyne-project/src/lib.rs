@@ -28,6 +28,8 @@
 //! disk, [`io`] puts it on the file system and [`template`] decides what a new
 //! session opens with. [`journal`] is what makes a crash cost nothing.
 
+/// ⛔⛔ Several arrangements in one project, and merging them — TASK-437S.
+pub mod arrangements;
 pub mod automation;
 pub mod chain;
 pub mod chain_preset;
@@ -69,8 +71,8 @@ pub mod transform;
 pub use clip::{Clip, ClipContent};
 pub use history::History;
 pub use id::{
-    AudioSourceId, AuthorId, BranchId, ClipId, KataId, LyricTrackId, MidiSourceId, NoteId, OpId,
-    TrackId,
+    ArrangementId, AudioSourceId, AuthorId, BranchId, ClipId, KataId, LyricTrackId, MidiSourceId,
+    NoteId, OpId, TrackId,
 };
 pub use length::MAX_LENGTH_MINUTES;
 pub use log::OperationLog;

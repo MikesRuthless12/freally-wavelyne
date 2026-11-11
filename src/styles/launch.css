@@ -1,0 +1,170 @@
+/*
+ * ⛔⛔ THE CLIP LAUNCHER — TASK-437S (`components/launch/Launcher.tsx`), in
+ * direction C (`design-system/freally-wavelyne/MASTER.md`): a well of slots,
+ * the playing one lit Freally green with its word, a queued one with a warn
+ * LED and its word. Original work — no other program's look.
+ *
+ * ⚠ Logical properties throughout, so Arabic runs right to left.
+ */
+
+.wavelyne-launcher {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-block-size: 38vh;
+  padding: var(--space-1);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--chassis-flat);
+}
+
+.wavelyne-launcher-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-launcher-empty {
+  margin: 0;
+  padding: var(--space-1);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-launcher-scroll {
+  min-block-size: 0;
+  overflow: auto;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-launcher-grid {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: var(--text-small);
+}
+
+.wavelyne-launcher-corner,
+.wavelyne-launcher-track,
+.wavelyne-launcher-scene {
+  padding: 2px var(--space-1);
+  color: var(--color-text-2);
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.wavelyne-launcher-track {
+  min-inline-size: 7.5em;
+  border-block-start: 3px solid var(--color-ctl-line);
+}
+
+.wavelyne-launcher-track-name {
+  display: block;
+  overflow: hidden;
+  max-inline-size: 10em;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+}
+
+.wavelyne-launcher-track-state {
+  margin-inline-end: var(--space-1);
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+.wavelyne-launcher-scene {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-launcher-scene-name {
+  overflow: hidden;
+  max-inline-size: 9em;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+}
+
+.wavelyne-launcher-rename,
+.wavelyne-arr-rename {
+  inline-size: 9em;
+  min-block-size: var(--hit-target-min);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: var(--color-well);
+  font: inherit;
+}
+
+.wavelyne-launcher-rename:focus,
+.wavelyne-arr-rename:focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-launcher-cell {
+  padding: 0;
+  white-space: nowrap;
+}
+
+.wavelyne-launcher-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  inline-size: 8em;
+  min-block-size: var(--hit-target-min);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-ctl-line);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  font: inherit;
+  text-align: start;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-launcher-slot[data-empty='true'] {
+  color: var(--color-text-2);
+  background: transparent;
+}
+
+.wavelyne-launcher-slot:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+}
+
+.wavelyne-launcher-slot:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ⛔ Playing: Freally green, and its word beside it — never the signal colour. */
+.wavelyne-launcher-slot[data-state='playing'],
+.wavelyne-launcher-slot[data-state='playing']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-launcher-slot[data-state='queued'] {
+  border-style: dashed;
+  border-color: var(--color-warning);
+}
+
+.wavelyne-launcher-slot-name {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+}
+
+.wavelyne-launcher-slot-state {
+  color: inherit;
+  font-size: var(--text-micro);
+  font-weight: 600;
+}

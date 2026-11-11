@@ -423,4 +423,80 @@ mod tests {
         );
         assert_eq!(export_settings_in(Some("{}")), ExportSettings::default());
     }
+
+    /// ⛔⛔ **ONE WRONG-TYPED FIELD FALLS BACK ALONE** — TASK-430A (carried
+    /// from 425.5b). ▶ A number where a string goes (`"folder": 7`) failed the
+    /// whole `ExportSettings` to its defaults, so one bad field lost the folder,
+    /// the format, the rate and every switch the producer had chosen. Each
+    /// field falls back on its own; the rest are read as written.
+    #[test]
+    fn one_wrong_typed_field_resets_only_itself() {
+        use crate::exporting::{ExportSettings, Writes};
+
+        let one_bad = r#"{"export":{"folder":7,"depth":16,"format":"flac","normalise":true}}"#;
+        assert_eq!(
+            export_settings_in(Some(one_bad)),
+            ExportSettings {
+                depth: 16,
+                format: "flac".to_owned(),
+                normalise: true,
+                ..ExportSettings::default()
+            },
+            "⛔ one wrong-typed field reset every export setting"
+        );
+
+        // ⚠ One level further: a wrong-typed switch inside `writes` keeps the others.
+        let bad_switch = r#"{"export":{"folder":"x","writes":{"stems":"no","midi":false}}}"#;
+        assert_eq!(
+            export_settings_in(Some(bad_switch)),
+            ExportSettings {
+                folder: "x".to_owned(),
+                writes: Writes {
+                    midi: false,
+                    ..Writes::default()
+                },
+                ..ExportSettings::default()
+            }
+        );
+
+        // ⚠ `writes` itself the wrong shape: its default, the rest kept.
+        let bad_writes = r#"{"export":{"folder":"x","writes":[1,2]}}"#;
+        assert_eq!(
+            export_settings_in(Some(bad_writes)),
+            ExportSettings {
+                folder: "x".to_owned(),
+                ..ExportSettings::default()
+            }
+        );
+
+        // ⛔ The hand-written reader's keys are `Serialize`'s: every part, moved
+        // off its default, comes back as itself.
+        let every = ExportSettings {
+            format: "flac".to_owned(),
+            sample_rate: 96_000,
+            depth: 16,
+            dither: true,
+            writes: Writes {
+                master: false,
+                stems: true,
+                midi: false,
+            },
+            stem_pattern: "{track}".to_owned(),
+            folder: "y".to_owned(),
+            normalise: true,
+            tail_seconds: 5.5,
+        };
+        let text = serde_json::json!({ "export": every }).to_string();
+        assert_eq!(
+            export_settings_in(Some(&text)),
+            every,
+            "⛔ a key read is not the key written"
+        );
+
+        // ⚠ And `export` not an object at all is every default, as before.
+        assert_eq!(
+            export_settings_in(Some(r#"{"export":"x"}"#)),
+            ExportSettings::default()
+        );
+    }
 }

@@ -27,6 +27,7 @@ import type { WhyKind } from '../../bindings/WhyKind';
 import { figure } from '../../finalcheck/report';
 import type { Suggested } from '../../state/suggest';
 import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 
 /** How a control of this card reads: its label, and its readout of a value. */
 export interface Described {
@@ -159,9 +160,15 @@ export function SuggestionBox({
             {t('suggest.apply')}
           </HardButton>
         )}
-        <HardButton onClick={onDismiss} data-testid={`${testId}-dismiss`}>
+        {/* ⚠ THE LAYOUT PASS (TASK-437I): a lesser act, worded — Apply is the one key. */}
+        <button
+          type="button"
+          className="wavelyne-textbutton"
+          onClick={onDismiss}
+          data-testid={`${testId}-dismiss`}
+        >
           {t('suggest.dismiss')}
-        </HardButton>
+        </button>
       </div>
     </div>
   );
@@ -202,17 +209,21 @@ export function SuggestionKey({ measure, apply, describe, label, testId }: Sugge
 
   return (
     <section className="wavelyne-suggestion" data-testid={testId}>
-      <HardButton
+      {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): a small named icon, a wand — its name
+          what the key said (*Listening…* while it measures), its why the
+          description its tooltip used to carry. */}
+      <IconButton
+        glyph="suggest"
+        size="sm"
+        label={listening ? t('suggest.listening') : (label ?? t('suggest.suggest'))}
+        description={t('suggest.why')}
         disabled={listening}
         aria-busy={listening}
-        title={t('suggest.why')}
         onClick={() => {
           void ask();
         }}
-        data-testid={`${testId}-ask`}
-      >
-        {listening ? t('suggest.listening') : (label ?? t('suggest.suggest'))}
-      </HardButton>
+        testId={`${testId}-ask`}
+      />
       {refusal !== undefined && (
         <p className="wavelyne-suggestion-refusal" role="alert" data-testid={`${testId}-refusal`}>
           {refusal}

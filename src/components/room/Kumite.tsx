@@ -29,7 +29,7 @@ import { startBattle, stopBattle, useKumite, whenBattleAnswers } from '../../sta
 import { useRoom } from '../../state/room';
 
 import type { Member } from '../../state/room';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 
 // ⚠ A battle command answers with the whole seam, like every other edit —
 // `state/kumite.ts` cannot import the seam, so the landing is handed to it here.
@@ -90,7 +90,43 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
 
   return (
     <div className="wavelyne-kumite" data-testid="room-kumite">
-      <h3 className="wavelyne-kumite-title">{t('room.kumite')}</h3>
+      {/* ⛔ TASK-437I: the title, and the battle's one act beside it as a named
+          icon — start one, or end the one running. */}
+      <div className="wavelyne-room-sectionhead">
+        <h3 className="wavelyne-kit-eng">{t('room.kumite')}</h3>
+        {running ? (
+          <IconButton
+            glyph="cancel"
+            size="sm"
+            label={t('room.kumiteStop')}
+            testId="room-kumite-stop"
+            onClick={() => {
+              void stopBattle();
+            }}
+          />
+        ) : (
+          <IconButton
+            glyph="battle"
+            size="sm"
+            label={t('room.kumiteStart')}
+            testId="room-kumite-start"
+            onClick={() => {
+              // ⛔ **The roster order IS the turn order**, and it is fixed for
+              // the whole battle — see `state/kumite.ts`. ⚠ Everybody in the
+              // room, this machine included: the host battles too. `me` is how
+              // Rust knows which channel is this producer.
+              if (me === null) return;
+              void startBattle(
+                members.map((member) => member.id),
+                me,
+                0,
+                BARS_PER_TURN,
+                ROUNDS,
+              );
+            }}
+          />
+        )}
+      </div>
 
       {running ? (
         <>
@@ -138,40 +174,11 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
               );
             })}
           </ol>
-          <HardButton
-            data-testid="room-kumite-stop"
-            onClick={() => {
-              void stopBattle();
-            }}
-          >
-            {t('room.kumiteStop')}
-          </HardButton>
         </>
       ) : (
-        <>
-          <p className="wavelyne-kumite-hint" data-testid="room-kumite-hint">
-            {t('room.kumiteHint', { bars: BARS_PER_TURN, rounds: ROUNDS })}
-          </p>
-          <HardButton
-            data-testid="room-kumite-start"
-            onClick={() => {
-              // ⛔ **The roster order IS the turn order**, and it is fixed for
-              // the whole battle — see `state/kumite.ts`. ⚠ Everybody in the
-              // room, this machine included: the host battles too. `me` is how
-              // Rust knows which channel is this producer.
-              if (me === null) return;
-              void startBattle(
-                members.map((member) => member.id),
-                me,
-                0,
-                BARS_PER_TURN,
-                ROUNDS,
-              );
-            }}
-          >
-            {t('room.kumiteStart')}
-          </HardButton>
-        </>
+        <p className="wavelyne-kumite-hint" data-testid="room-kumite-hint">
+          {t('room.kumiteHint', { bars: BARS_PER_TURN, rounds: ROUNDS })}
+        </p>
       )}
 
       {problem === null ? null : (

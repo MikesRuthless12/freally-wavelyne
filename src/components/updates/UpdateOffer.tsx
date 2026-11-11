@@ -90,8 +90,11 @@ export function OfferNotes({ offer, testId }: OfferLineProps) {
 export function OfferAnswers({ testId }: { readonly testId: string }) {
   const { t } = useTranslation();
   return (
+    // ⛔⛔ THE LAYOUT PASS (TASK-437I): *Install and restart* is the offer's ONE
+    // rendered key, and *Not now* a worded text button beside it.
     <div className="wavelyne-crash-actions">
       <HardButton
+        primary
         data-testid={`${testId}-install`}
         onClick={() => {
           void installUpdate();
@@ -99,14 +102,16 @@ export function OfferAnswers({ testId }: { readonly testId: string }) {
       >
         {t('updates.install')}
       </HardButton>
-      <HardButton
+      <button
+        type="button"
+        className="wavelyne-textbutton"
         data-testid={`${testId}-not-now`}
         onClick={() => {
           useUpdates.setState({ phase: { kind: 'idle' } });
         }}
       >
         {t('updates.notNow')}
-      </HardButton>
+      </button>
     </div>
   );
 }

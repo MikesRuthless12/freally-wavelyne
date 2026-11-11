@@ -27,14 +27,19 @@ import {
   useSettingsOpen,
 } from '../../state/layout';
 
-import { Glyph } from '../glyphs/Glyph';
 import type { GlyphName } from '../glyphs/geometry';
+import { IconToggle } from '../kit/IconButton';
 
 /**
  * One image button.
  *
  * ⚠ `pressed` rather than a boolean called `active`: the word is the ARIA
  * state, and naming the prop after it is what stops the two drifting apart.
+ *
+ * ⛔⛔ **THE KIT'S ICON TOGGLE** — THE LAYOUT PASS, TASK-437I (the owner's pick,
+ * direction C): a flush cap with an LED pip — a hollow ring off, a lit dot on —
+ * in the titlebar's dense size, its tooltip the kit's. ⚠ The accessible name
+ * still carries the chord, as § F-34 asks.
  */
 function ImageButton({
   glyph,
@@ -71,30 +76,22 @@ function ImageButton({
   // alike. Two different labels for the same button is two things to translate
   // and one of them will be missed.
   const description = `${label} · ${formatChord(chord)}`;
-  // ⛔ The disabled tooltip replaces the name entirely rather than sitting
-  // beside it: "why is this greyed out" is the only question a user has about a
-  // control they cannot press, and the name is already in the glyph they
-  // recognise.
-  const title = disabledReason ?? description;
-  // ⛔ The same substitution as the tooltip's, for the same reason: "why is
-  // this greyed out" is the only question a user has about a control they
-  // cannot press, and answering it with what the button would have done is
-  // answering a question nobody asked.
+  // ⛔ "Why is this greyed out" is the only question a user has about a control
+  // they cannot press: the kit's tooltip says it beside the name, and the
+  // status line says it instead of what the button would have done.
   const line = disabledReason ?? hint;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={pressed}
-      aria-label={description}
-      title={title}
+    <IconToggle
+      glyph={glyph}
+      label={description}
+      size="sm"
+      on={pressed}
+      onChange={onClick}
       data-hint={line}
       disabled={disabledReason !== undefined}
-      data-testid={testId}
-      className="wavelyne-panel-button"
-    >
-      <Glyph name={glyph} size={18} />
-    </button>
+      disabledReason={disabledReason}
+      testId={testId}
+    />
   );
 }
 

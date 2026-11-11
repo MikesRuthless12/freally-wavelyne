@@ -19,6 +19,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { prepareCanvas } from '../../arrangement/draw';
+import { PIXELS_PER_LINE } from '../../arrangement/wheel';
 import {
   afterClick,
   afterMarquee,
@@ -29,22 +30,52 @@ import {
   type Motion,
 } from '../gestures';
 import {
+  NEW_NOTE,
   copyNotes,
+  drawNotes,
+  drawnLength,
   editNotes,
+  gridSnap,
+  muteChance,
   scrollRollBy,
   scrollRollTicksBy,
   selectNotes,
+  selectPitch,
+  setRollSurface,
+  gridStep,
+  snapCell,
   snapTick,
-  snapTicks,
+  stampedOn,
+  toggleMute,
   useEditor,
   zoomRows,
+  // ⛔ TASK-437T
+  landOnMagnet,
+  rollFollow,
+  openProperties,
+  withGroups,
   zoomTicks,
+  type Drawn,
 } from '../../../state/editor';
 
 import { useWheel } from '../../../lib/useWheel';
 import { silence, sound } from '../../../state/audition';
+import { playheadNow } from '../../../state/meters';
 
-import { paintRoll, readRollPalette, type RollPalette } from './draw';
+import type { EditorNote } from '../../../bindings/EditorNote';
+import { THRESHOLD_PX } from '../gestures/pointer';
+
+import {
+  paintRoll,
+  readRollGrid,
+  readRollPalette,
+  rollPlayhead,
+  type RollGrid,
+  type RollPalette,
+} from './draw';
+import { SUBTICKS_PER_TICK, useArrangement, useFollowPlayhead } from '../../../state/arrangement';
+import { pressOf } from './press';
+import { clearRollPreview, previewNotes, setRollPreview, type RollPreview } from './preview';
 import {
   GUTTER_WIDTH,
   hitTest,
@@ -57,16 +88,70 @@ import {
   type RollLayout,
 } from './layout';
 
-/** ⚠ How many CSS pixels one line of wheel travel is worth. See `Timeline`. */
-const PIXELS_PER_LINE = 16;
+/** A point in the surface's pixels, the gutter taken off. */
+type Point = { x: number; y: number };
+
+/** ⛔ TASK-437E: a press the roll runs itself rather than through `PointerGesture`. */
+type Held =
+  | { kind: 'draw'; from: Point; to: Point; dragging: boolean }
+  | {
+      kind: 'sweep';
+      from: Point;
+      last: Point;
+      swept: Set<string>;
+      dragging: boolean;
+      /** The Erase tool's left press: released unmoved, it is a click (it draws). */
+      clickDraws?: boolean;
+      /** ⛔ TASK-437R: the Mute tool's sweep mutes what it crosses rather than erasing it. */
+      mutes?: boolean;
+    }
+  | { kind: 'box-click'; from: Point }
+  /** ⛔ TASK-437R: a paint stroke — a note in every snap step crossed, by where it starts. */
+  | { kind: 'paint'; from: Point; last: Point; cells: Map<string, Drawn>; dragging: boolean }
+  /** ⛔ TASK-437R: a slice — the line drawn, cut where it crosses notes. */
+  | { kind: 'slice'; from: Point; to: Point; dragging: boolean };
+
+/** ⛔ What a grab drag would do — the preview's and the commit's one answer. */
+type Plan =
+  | {
+      kind: 'lengths';
+      lengths: { note: string; startTick?: number; lengthTicks: number }[];
+    }
+  | {
+      kind: 'move' | 'copy';
+      deltaTicks: number;
+      rowsMoved: number;
+      landedPitch: (pitch: number) => number;
+      moves: { note: string; startTick: number; pitch: number }[];
+    };
+
+/**
+ * ⛔ **Every point along a line, at most `spacing` px apart, both ends included** — so a fast
+ * stroke (a paint, a sweep, a slice) skips nothing it crossed.
+ */
+function along(
+  from: Point,
+  to: Point,
+  spacing: number,
+  visit: (x: number, y: number) => void,
+): void {
+  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / spacing));
+  for (let i = 0; i <= steps; i += 1) {
+    visit(from.x + ((to.x - from.x) * i) / steps, from.y + ((to.y - from.y) * i) / steps);
+  }
+}
 
 export function PianoRoll() {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<RollPalette | null>(null);
+  /** ⛔ TASK-437F: the roll's own grid colours, re-read with the theme like the palette. */
+  const grid = useRef<RollGrid | null>(null);
   const gesture = useRef(new PointerGesture());
   const motion = useRef<Motion | null>(null);
+  /** ⛔ TASK-437E: a draw-drag, an erase sweep, or Select's press on empty grid. */
+  const held = useRef<Held | null>(null);
 
   const view = useEditor((state) => state.view);
   const selection = useEditor((state) => state.selection);
@@ -76,6 +161,8 @@ export function PianoRoll() {
   const pixelsPerTick = useEditor((state) => state.pixelsPerTick);
   const folded = useEditor((state) => state.folded);
   const tool = useEditor((state) => state.tool);
+  /** ⛔ TASK-437T: the ruler's time selection, washed over the grid. */
+  const timeSelection = useEditor((state) => state.timeSelection);
 
   // ⚠ **The rows in a memo of their own**, so scrolling and zooming keep the
   // same list — and with it the pitch→row table `rowOf` builds for that list.
@@ -98,7 +185,7 @@ export function PianoRoll() {
   const selected = useMemo(() => new Set(selection), [selection]);
 
   /** Where a pointer is, in surface pixels with the gutter taken off. */
-  const local = (event: React.PointerEvent): { x: number; y: number } => {
+  const local = (event: React.MouseEvent): Point => {
     const rect = event.currentTarget.getBoundingClientRect();
     return { x: event.clientX - rect.left - GUTTER_WIDTH, y: event.clientY - rect.top };
   };
@@ -110,7 +197,49 @@ export function PianoRoll() {
     const prepared = prepareCanvas(element, holder);
     if (prepared === null) return;
     const { ctx, width, height } = prepared;
+    // ⛔ TASK-437R: the zoom to the notes fits them into what is drawn.
+    setRollSurface(width, height);
     if (palette.current === null) palette.current = readRollPalette(holder);
+    if (grid.current === null) grid.current = readRollGrid(holder);
+    // ⛔ TASK-437F: the bar is the metre's — the song's map, moved to this source: its
+    // tick 0 sits at the open clip's start less its window (a rack part sits at 0).
+    const arrangement = useArrangement.getState();
+    const placed =
+      view.clip === null ? undefined : arrangement.clips.find((clip) => clip.id === view.clip);
+    const offset = placed === undefined ? 0 : placed.startTick - view.windowStartTick;
+    // ⛔ TASK-437R: the playhead, read in the frame (never subscribed to — React must not
+    // re-render sixty times a second for a moving line), moved to this source.
+    const now = playheadNow();
+    const playheadTick =
+      now === null
+        ? null
+        : rollPlayhead(view, now.position / SUBTICKS_PER_TICK, placed?.lengthTicks);
+    // ⛔⛔ TASK-437T — **THE ROLL FOLLOWS THE PLAYHEAD**, by the arrangement's own Follow (one
+    // preference for both): rolling, with the playhead off the roll's screen, the view pages to
+    // it. ⚠ Never under a press in flight — a gesture is measured against the scroll it began on.
+    // ⛔ R3-4: and never over the producer's own scroll — `rollFollow` keeps the arrangement's
+    // latch: the view they moved is theirs until the playhead comes back to it. ⚠ The view as
+    // the STORE has it, never this frame's `layout`: a frame queued before React re-rendered
+    // for a wheel notch would read the old scroll, find the playhead on it, and lift the hold.
+    const rolling = now !== null && (now.state === 'playing' || now.state === 'recording');
+    const shown = useEditor.getState();
+    const next = rollFollow(
+      rolling && useFollowPlayhead.getState().following,
+      playheadTick,
+      shown.scrollTicks,
+      (width - GUTTER_WIDTH) / Math.max(shown.pixelsPerTick, 1e-9),
+    );
+    if (next !== null && held.current === null && !gesture.current.active) {
+      useEditor.setState({ scrollTicks: next });
+    }
+    const mine = held.current;
+    const slice =
+      mine !== null && mine.kind === 'slice' && mine.dragging
+        ? {
+            from: { x: mine.from.x + GUTTER_WIDTH, y: mine.from.y },
+            to: { x: mine.to.x + GUTTER_WIDTH, y: mine.to.y },
+          }
+        : null;
 
     const drag = motion.current;
     const marquee =
@@ -126,7 +255,8 @@ export function PianoRoll() {
       palette: palette.current,
       width,
       height,
-      notes: view.notes,
+      // ⛔ TASK-437E: in flight, the notes where they are going (`preview.ts`).
+      notes: previewNotes(view.notes),
       // ⛔ **B5-1.** ⚠ Straight off the view — the roll never assembles its own
       // list of somebody else's notes. See `EditorView::ghosts`.
       ghosts: view.ghosts,
@@ -134,12 +264,24 @@ export function PianoRoll() {
       scale: view.scale,
       lengthTicks: view.lengthTicks,
       ppq: view.ppq,
-      gridTicks: snapTicks(),
+      // ⛔ R3-8: the steps the snap lands on, and only those.
+      gridTicks: gridStep(),
+      signatures: arrangement.view?.timeSigMap ?? [],
+      offset,
+      grid: grid.current,
       marquee,
       windowStartTick: view.windowStartTick,
       windowLengthTicks: view.windowLengthTicks,
+      playheadTick,
+      slice,
+      timeSelection,
+      // ⛔ TASK-437T: the song's markers, moved to this source (none for a rack part).
+      markers:
+        placed === undefined
+          ? []
+          : (arrangement.view?.markers ?? []).map((marker) => ({ tick: marker.tick - offset })),
     });
-  }, [view, selected, layout]);
+  }, [view, selected, layout, timeSelection]);
 
   // ⛔ One loop for the surface, like the arrangement's — a gesture in flight
   // moves every frame whether or not React re-renders.
@@ -170,6 +312,7 @@ export function PianoRoll() {
   useEffect(() => {
     const observer = new MutationObserver(() => {
       palette.current = null;
+      grid.current = null;
     });
     observer.observe(document.documentElement, {
       attributes: true,
@@ -218,134 +361,59 @@ export function PianoRoll() {
 
   if (view === undefined) return null;
 
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
-    const { x, y } = local(event);
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const hit = x < 0 ? null : hitTest(view.notes, x, y, layout);
-
-    // ⛔ **The eraser removes on the press**, like the arrangement's blade cuts
-    // on the press: a tool whose whole job is one action should not need a
-    // release to do it.
-    if (tool === 'erase' && hit !== null) {
-      const doomed = targetsOf(hit.note.id, selection);
-      selectNotes([]);
-      void editNotes((source) => ({ do: 'removeNotes', source, notes: [...doomed] }));
-      return;
-    }
-
-    // ⛔ **Draw puts a note where you pressed**, one grid step long.
-    if (tool === 'draw' && hit === null && x >= 0) {
-      const pitch = yToPitch(y, layout);
-      if (pitch === null) return;
-      const start = Math.max(0, snapTick(xToTick(x, layout)));
-      const length = Math.max(1, snapTicks() || Math.round(view.ppq / 4));
-      void editNotes((source) => ({
-        do: 'addNotes',
-        source,
-        notes: [{ startTick: start, lengthTicks: length, pitch, velocity: 100 }],
-      }));
-      return;
-    }
-
-    if (hit !== null) {
-      selectNotes(afterClick(hit.note.id, selection, event.shiftKey));
-      // ⛔⛔ **B5-7 — the press sounds the note.** ▶ Owner, 2026-09-16: *"when
-      // you click a 'midi note' in the piano roll that it plays that clip until
-      // you let up or until the end of the note"*.
-      //
-      // ⚠ **The LEFT button only.** A right-click opens a menu and a middle
-      // press pans; a note sounding under either would be one a producer cannot
-      // connect to anything they did.
-      //
-      // ⚠ **Nothing here knows whether a drag is coming**, and it cannot: a
-      // drag is a press plus movement. So it sounds now and `onPointerMove`
-      // cuts it the moment the gesture latches — which is the owner's second
-      // instruction, *"if you start dragging the note up or down … it stops
-      // playing the midi note"*.
-      // ⛔ TASK-387B: a Pattern Rack row's part has no clip, and sounds through
-      // its row's track.
-      if (event.button === 0) {
-        sound(view.clip ?? { source: view.sourceId, track: view.track }, hit.note.id);
-      }
-    } else if (!event.shiftKey) {
-      selectNotes([]);
-    }
-
-    gesture.current.down({ x, y }, hit === null ? null : { id: hit.note.id, part: hit.part }, {
-      ...NO_MODIFIERS,
-      mod: event.ctrlKey || event.metaKey,
-      shift: event.shiftKey,
-      alt: event.altKey,
-      middle: event.button === 1,
-    });
-    motion.current = null;
-  };
-
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
-    if (!gesture.current.active) return;
-    const { x, y } = local(event);
-    motion.current = gesture.current.move({ x, y });
-    // ⛔ **B5-7: a drag is not an audition.** ▶ Owner, 2026-09-16: *"if you
-    // start dragging the note up or down … it stops playing the midi note"*.
-    // ⚠ `dragging` is LATCHED by `PointerGesture`, so this fires once at the
-    // threshold and then keeps calling a `silence()` that has nothing to do.
-    if (motion.current?.dragging === true) silence();
-  };
-
-  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
-    // ⛔ **B5-7 — *"until you let up"*.** ⚠ First thing in the handler, before
-    // any of the branches below can return early: a release that took an
-    // early-out would leave the note sounding for ever.
-    silence();
-    const { x, y } = local(event);
-    const ended = gesture.current.up({ x, y });
-    motion.current = null;
-    if (ended === null) return;
-
-    if (ended.kind === 'marquee') {
-      if (!ended.dragging) return;
-      const rect = marqueeRect(ended);
-      const caught = notesInBox(view.notes, rect, layout);
-      selectNotes(afterMarquee(caught, selection, event.shiftKey));
-      return;
-    }
-    if (!ended.dragging || ended.grab === null) return;
-
+  /**
+   * ⛔⛔ **WHAT A GRAB DRAG WOULD DO** — one plan for the preview (each move) and the
+   * commit (the release), so what is drawn in flight is what lands. `null` when it
+   * changes nothing.
+   */
+  const planOf = (ended: Motion): Plan | null => {
+    if (ended.grab === null) return null;
     const grabbed = view.notes.find((note) => note.id === ended.grab?.id);
-    if (grabbed === undefined) return;
+    if (grabbed === undefined) return null;
     const moving = new Set(targetsOf(grabbed.id, selection));
     const chosen = view.notes.filter((note) => moving.has(note.id));
-
+    const travel = xToTick(ended.to.x, layout) - xToTick(ended.from.x, layout);
+    /**
+     * ⛔ R3-7: with a magnet snap, the GRABBED note's start — or its end, or the edge being
+     * dragged — lands on the magnet (`landOnMagnet`, the arrangement's rule), never on its own
+     * edges. ⛔ VC-1 (488.2): otherwise, and with no magnet in reach, that same anchor lands on
+     * the grid drawn (`gridSnap`) — the arrangement's `landedTick(anchor, …)`. ▶ The pointer's
+     * two snapped places were subtracted: pulled to a magnet, or to the dragged note's own
+     * edges, and blind to R3-8's uneven cells, so a note landed on no line.
+     */
+    const landed = (start: number, length: number): number | undefined => {
+      const at = landOnMagnet(start + travel, length, moving);
+      return at === undefined ? undefined : at - start;
+    };
+    const grabbedEnd = grabbed.startTick + grabbed.lengthTicks;
+    const anchor = ended.kind === 'resize-end' ? grabbedEnd : grabbed.startTick;
+    const resizing = ended.kind === 'resize-end' || ended.kind === 'resize-start';
     const deltaTicks =
-      snapTick(xToTick(ended.to.x, layout)) - snapTick(xToTick(ended.from.x, layout));
+      landed(anchor, resizing ? 0 : grabbed.lengthTicks) ?? gridSnap(anchor + travel) - anchor;
 
     if (ended.kind === 'resize-end') {
-      // ⛔⛔ IB1 — **the end edge changes the LENGTH, and only the length.** ▶ It
-      // used to send `moveNotes` with every start unchanged — an undo step that
-      // changed nothing — because `EditorEdit` had no edit that set a length.
-      // ⚠ Never shorter than one tick: an edge dragged past the other one asked
-      // for the shortest note, not for none.
-      if (deltaTicks === 0) return;
-      const lengths = chosen.map((note) => ({
-        note: note.id,
-        lengthTicks: Math.max(1, note.lengthTicks + deltaTicks),
-      }));
-      void editNotes((source) => ({ do: 'setNoteLengths', source, lengths }));
-      return;
+      // ⛔⛔ IB1 — **the end edge changes the LENGTH, and only the length.** ⚠ Never
+      // shorter than one tick: an edge dragged past the other asked for the shortest note.
+      if (deltaTicks === 0) return null;
+      return {
+        kind: 'lengths',
+        lengths: chosen.map((note) => ({
+          note: note.id,
+          lengthTicks: Math.max(1, note.lengthTicks + deltaTicks),
+        })),
+      };
     }
     if (ended.kind === 'resize-start') {
-      // ⛔⛔ IB1 — **the start edge moves the START, and the end stays put.** It
-      // used to re-time the whole note. ⚠ One edit for both halves, so one
-      // press of undo; the start is kept inside the source and a tick short of
-      // the end.
-      if (deltaTicks === 0) return;
-      const lengths = chosen.map((note) => {
-        const end = note.startTick + note.lengthTicks;
-        const startTick = Math.min(end - 1, Math.max(0, note.startTick + deltaTicks));
-        return { note: note.id, startTick, lengthTicks: end - startTick };
-      });
-      void editNotes((source) => ({ do: 'setNoteLengths', source, lengths }));
-      return;
+      // ⛔⛔ IB1 — **the start edge moves the START, and the end stays put.**
+      if (deltaTicks === 0) return null;
+      return {
+        kind: 'lengths',
+        lengths: chosen.map((note) => {
+          const end = note.startTick + note.lengthTicks;
+          const startTick = Math.min(end - 1, Math.max(0, note.startTick + deltaTicks));
+          return { note: note.id, startTick, lengthTicks: end - startTick };
+        }),
+      };
     }
 
     // A move or a copy: the pitch changes with the row, the start with the tick.
@@ -361,43 +429,443 @@ export function PianoRoll() {
       if (at === -1) return pitch;
       return layout.rows[Math.min(Math.max(0, at + rowsMoved), layout.rows.length - 1)] ?? pitch;
     };
+    if (deltaTicks === 0 && rowsMoved === 0) return null;
+    return {
+      kind: ended.kind === 'copy' ? 'copy' : 'move',
+      deltaTicks,
+      rowsMoved,
+      landedPitch,
+      moves: chosen.map((note) => ({
+        note: note.id,
+        startTick: Math.max(0, note.startTick + deltaTicks),
+        pitch: landedPitch(note.pitch),
+      })),
+    };
+  };
 
-    if (ended.kind === 'copy') {
-      // ⛔⛔ **A COPY-DRAG COPIES** — CRA4. ▶ This branch did not exist: a
-      // `Ctrl`/`Alt`-drag fell through to the move below and the phrase a
-      // producer meant to keep was moved away. See `copyNotes`.
-      if (deltaTicks === 0 && rowsMoved === 0) return;
-      void copyNotes(
-        chosen.map((note) => note.id),
-        deltaTicks,
-        landedPitch,
+  /** ⛔ The preview of a plan — see `preview.ts`. */
+  const previewOf = (plan: Plan | null): RollPreview | null => {
+    if (plan === null) return null;
+    if (plan.kind === 'lengths') {
+      return {
+        moved: new Map(
+          plan.lengths.map((each) => [
+            each.note,
+            {
+              ...(each.startTick === undefined ? {} : { startTick: each.startTick }),
+              lengthTicks: each.lengthTicks,
+            },
+          ]),
+        ),
+      };
+    }
+    const placed = plan.moves.map(
+      (each) => [each.note, { startTick: each.startTick, pitch: each.pitch }] as const,
+    );
+    return plan.kind === 'copy'
+      ? { copies: placed.map(([of, to]) => ({ of, to })) }
+      : { moved: new Map(placed) };
+  };
+
+  /** ⛔ A click on empty grid: it draws the snap's length — or, under Select and Erase
+   *  with notes chosen, clears the choice instead (the Draw tool always draws). */
+  const clickEmpty = (x: number, y: number, drawsAlways: boolean): void => {
+    if (!drawsAlways && selection.length > 0) {
+      selectNotes([]);
+      return;
+    }
+    const pitch = yToPitch(y, layout);
+    if (pitch === null) return;
+    const start = Math.max(0, snapTick(xToTick(x, layout)));
+    // ⚠ R3-8: the step THERE — with the bar snap, the bar the grid draws from that line.
+    // ⛔ VC-5: one begun before the source's start ends on its line (`drawnLength`).
+    const length = drawnLength(start);
+    // ⛔ TASK-437R: the stamp's chord on the pitch clicked, in the chosen colour — one edit.
+    void drawNotes(
+      stampedOn(pitch).map((each) => ({ startTick: start, lengthTicks: length, pitch: each })),
+    );
+  };
+
+  /**
+   * ⛔ TASK-437R: the paint stroke's cell under a point — a snap step where nothing is.
+   * ⛔ R3-8: the cell the GRID draws there ([[snapCell]]), from one of its lines to the next.
+   */
+  const paintAt = (cells: Map<string, Drawn>, x: number, y: number): void => {
+    if (x < 0) return;
+    const pitch = yToPitch(y, layout);
+    if (pitch === null) return;
+    const cell = snapCell(Math.max(0, xToTick(x, layout)));
+    // ⚠ A cell that straddles the source's start begins at it.
+    const start = Math.max(0, Math.round(cell.from));
+    const step = Math.max(1, Math.round(cell.to) - start);
+    for (const each of stampedOn(pitch)) {
+      const key = `${String(start)}:${String(each)}`;
+      if (cells.has(key)) continue;
+      // ⚠ Never over a note already there: a stroke across a written phrase fills its gaps.
+      const taken = view.notes.some(
+        (note) =>
+          note.pitch === each &&
+          note.startTick <= start &&
+          start < note.startTick + note.lengthTicks,
       );
+      if (!taken) cells.set(key, { startTick: start, lengthTicks: step, pitch: each });
+    }
+  };
+
+  /** ⛔ The paint cells between two points. */
+  const paintBetween = (cells: Map<string, Drawn>, from: Point, to: Point): void => {
+    along(from, to, 4, (x, y) => {
+      paintAt(cells, x, y);
+    });
+  };
+
+  /** ⛔ The paint stroke as notes, in time order. */
+  const paintedOf = (cells: Map<string, Drawn>): Drawn[] =>
+    [...cells.values()].sort((a, b) => a.startTick - b.startTick || a.pitch - b.pitch);
+
+  /** ⛔ The paint stroke as the roll and its lanes draw it in flight. */
+  const previewPainted = (cells: Map<string, Drawn>): EditorNote[] => {
+    const colour = useEditor.getState().colour;
+    return paintedOf(cells).map((each, at) => ({
+      ...NEW_NOTE,
+      ...each,
+      id: `paint:${String(at)}`,
+      ...(colour === 0 ? {} : { colour }),
+    }));
+  };
+
+  /** ⛔ What a mute stroke will give the notes it crossed — `toggleMute`'s own rule. */
+  const mutedPreview = (swept: ReadonlySet<string>): Map<string, number> => {
+    const crossedNotes = view.notes.filter((note) => swept.has(note.id));
+    const chance = muteChance(crossedNotes);
+    return new Map(crossedNotes.map((note) => [note.id, chance]));
+  };
+
+  /**
+   * ⛔ TASK-437R: **where a slice from `from` to `to` cuts** — each note the line crosses,
+   * once, at the snapped tick where it first crosses it; strictly inside the note, or no cut.
+   */
+  const cutsAlong = (from: Point, to: Point): { note: string; atTick: number }[] => {
+    const cuts = new Map<string, number>();
+    along(from, to, 2, (x, y) => {
+      if (x < 0) return;
+      const hit = hitTest(view.notes, x, y, layout);
+      if (hit === null || cuts.has(hit.note.id)) return;
+      const at = Math.round(snapTick(xToTick(x, layout)));
+      if (at > hit.note.startTick && at < hit.note.startTick + hit.note.lengthTicks) {
+        cuts.set(hit.note.id, at);
+      }
+    });
+    return [...cuts.entries()].map(([note, atTick]) => ({ note, atTick }));
+  };
+
+  /** ⛔ The note a draw-drag from `from` to `to` would make. */
+  const drawnBetween = (from: Point, to: Point): Drawn | null => {
+    const pitch = yToPitch(from.y, layout);
+    if (pitch === null) return null;
+    const a = Math.max(0, snapTick(xToTick(from.x, layout)));
+    const b = Math.max(0, snapTick(xToTick(to.x, layout)));
+    const startTick = Math.min(a, b);
+    // ⛔ VC-5: never shorter than the step a click draws there (`drawnLength`).
+    return { startTick, lengthTicks: Math.max(drawnLength(startTick), Math.abs(b - a)), pitch };
+  };
+
+  /** ⛔ The notes a sweep crosses between two points. */
+  const crossed = (into: Set<string>, from: Point, to: Point): void => {
+    along(from, to, 4, (x, y) => {
+      if (x < 0) return;
+      const hit = hitTest(view.notes, x, y, layout);
+      if (hit !== null) into.add(hit.note.id);
+    });
+  };
+
+  /**
+   * ⛔ TASK-437T: **a click chooses a note's whole group** (FL Studio's *group notes*); a
+   * Shift-click that lets the note go lets its group go with it.
+   */
+  const chosenAfterClick = (id: string, shift: boolean): string[] => {
+    const next = afterClick(id, selection, shift);
+    if (next.includes(id)) return withGroups(next);
+    const mates = new Set(withGroups([id]));
+    return next.filter((each) => !mates.has(each));
+  };
+
+  /**
+   * ⛔ The brackets: `[` over a note's start edge, `]` over its end (owner, 2026-11-04) —
+   * only where a left press would GRAB the note (`pressOf`, the press's own table). ⚠ R3-1:
+   * Erase, Mute and Slice make a left press on a note their own (it erases, mutes, cuts),
+   * so a bracket under them promised a resize the press never made; with Ctrl held, a
+   * press grabs under every tool, and the brackets show.
+   */
+  const showEdge = (element: HTMLElement, x: number, y: number, mod: boolean): void => {
+    const grabs = pressOf(tool, true, 0, { mod, shift: false }).kind === 'grab';
+    const hit = x < 0 || !grabs ? null : hitTest(view.notes, x, y, layout);
+    const edge = hit === null || hit.part === 'body' ? null : hit.part;
+    if (edge === null) element.removeAttribute('data-edge');
+    else element.setAttribute('data-edge', edge);
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const { x, y } = local(event);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const hit = x < 0 ? null : hitTest(view.notes, x, y, layout);
+    const press = pressOf(
+      tool,
+      hit !== null,
+      event.button,
+      {
+        mod: event.ctrlKey || event.metaKey,
+        shift: event.shiftKey,
+      },
+      x < 0,
+    );
+    motion.current = null;
+    held.current = null;
+
+    switch (press.kind) {
+      case 'none':
+        return;
+      case 'keys': {
+        // ⛔ TASK-437R: a key chooses every note of its pitch (Shift adds) — never a draw.
+        const pitch = yToPitch(y, layout);
+        if (pitch !== null) selectPitch(pitch, event.shiftKey);
+        return;
+      }
+      case 'mute-note': {
+        // ⛔ TASK-437R: the Mute tool mutes the note — or the whole choice it is in.
+        if (hit === null) return;
+        void toggleMute(targetsOf(hit.note.id, selection));
+        return;
+      }
+      case 'slice':
+        held.current = { kind: 'slice', from: { x, y }, to: { x, y }, dragging: false };
+        return;
+      case 'erase-note': {
+        // ⛔ The eraser removes on the press, like the arrangement's blade cuts on it.
+        if (hit === null) return;
+        const doomed = targetsOf(hit.note.id, selection);
+        selectNotes([]);
+        void editNotes((source) => ({ do: 'removeNotes', source, notes: [...doomed] }));
+        return;
+      }
+      case 'sweep': {
+        // ⛔ A right press (or the Erase tool's left drag) erases what it crosses.
+        const swept = new Set<string>();
+        if (hit !== null) swept.add(hit.note.id);
+        held.current = { kind: 'sweep', from: { x, y }, last: { x, y }, swept, dragging: false };
+        setRollPreview({ erased: swept });
+        return;
+      }
+      case 'empty': {
+        if (press.drag === 'draw') {
+          held.current = { kind: 'draw', from: { x, y }, to: { x, y }, dragging: false };
+          return;
+        }
+        if (press.drag === 'paint') {
+          // ⛔ TASK-437R: the stroke starts with the cell pressed.
+          const cells = new Map<string, Drawn>();
+          paintAt(cells, x, y);
+          held.current = { kind: 'paint', from: { x, y }, last: { x, y }, cells, dragging: false };
+          setRollPreview({ painted: previewPainted(cells) });
+          return;
+        }
+        if (press.drag === 'sweep' || press.drag === 'mute') {
+          held.current = {
+            kind: 'sweep',
+            from: { x, y },
+            last: { x, y },
+            swept: new Set(),
+            dragging: false,
+            clickDraws: true,
+            mutes: press.drag === 'mute',
+          };
+          return;
+        }
+        // ⚠ Select: a box — and, released where it was pressed, a click.
+        held.current = { kind: 'box-click', from: { x, y } };
+        gesture.current.down({ x, y }, null, { ...NO_MODIFIERS, shift: event.shiftKey });
+        return;
+      }
+      case 'box':
+        gesture.current.down({ x, y }, null, { ...NO_MODIFIERS, mod: true, shift: event.shiftKey });
+        return;
+      case 'grab': {
+        if (hit === null) return;
+        selectNotes(chosenAfterClick(hit.note.id, event.shiftKey));
+        // ⛔⛔ **B5-7 — the press sounds the note** (owner, 2026-09-16: *"when you click a
+        // 'midi note' in the piano roll that it plays that clip until you let up or until
+        // the end of the note"*). ⚠ The LEFT button only; a drag cuts it (below).
+        // ⛔ TASK-387B: a Pattern Rack row's part sounds through its row's track.
+        if (event.button === 0) {
+          sound(view.clip ?? { source: view.sourceId, track: view.track }, hit.note.id);
+        }
+        gesture.current.down(
+          { x, y },
+          { id: hit.note.id, part: hit.part },
+          {
+            ...NO_MODIFIERS,
+            mod: event.ctrlKey || event.metaKey,
+            shift: event.shiftKey,
+            alt: event.altKey,
+            middle: event.button === 1,
+          },
+        );
+        return;
+      }
+    }
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const { x, y } = local(event);
+    const mine = held.current;
+    if (mine !== null && mine.kind !== 'box-click') {
+      if (!mine.dragging && Math.hypot(x - mine.from.x, y - mine.from.y) >= THRESHOLD_PX) {
+        mine.dragging = true;
+      }
+      if (mine.kind === 'draw') {
+        mine.to = { x, y };
+        const note = mine.dragging ? drawnBetween(mine.from, mine.to) : null;
+        setRollPreview(note === null ? null : { drawn: { ...NEW_NOTE, ...note, id: 'drawing' } });
+      } else if (mine.kind === 'paint') {
+        paintBetween(mine.cells, mine.last, { x, y });
+        mine.last = { x, y };
+        setRollPreview({ painted: previewPainted(mine.cells) });
+      } else if (mine.kind === 'slice') {
+        // ⚠ The line is drawn by the frame, from the held press.
+        mine.to = { x, y };
+      } else {
+        crossed(mine.swept, mine.last, { x, y });
+        mine.last = { x, y };
+        setRollPreview(
+          mine.mutes === true ? { muted: mutedPreview(mine.swept) } : { erased: mine.swept },
+        );
+      }
+      return;
+    }
+    if (!gesture.current.active) {
+      // ⛔ No press in flight: the brackets follow the pointer over the edges.
+      showEdge(event.currentTarget, x, y, event.ctrlKey || event.metaKey);
+      return;
+    }
+    motion.current = gesture.current.move({ x, y });
+    // ⛔ **B5-7: a drag is not an audition** (owner: *"if you start dragging the note up or
+    // down … it stops playing the midi note"*). ⚠ `dragging` is latched.
+    if (motion.current?.dragging === true) {
+      silence();
+      // ⛔ TASK-437E: the notes — and their lanes' bars — drawn where they are going.
+      if (motion.current.grab !== null) setRollPreview(previewOf(planOf(motion.current)));
+    }
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
+    // ⛔ **B5-7 — *"until you let up"*.** ⚠ First, before any branch can return early.
+    silence();
+    clearRollPreview();
+    const { x, y } = local(event);
+    const mine = held.current;
+    held.current = null;
+
+    if (mine !== null && mine.kind === 'draw') {
+      if (!mine.dragging) {
+        // ⚠ R3-5: where it was PRESSED — a release under the threshold is still that click.
+        clickEmpty(mine.from.x, mine.from.y, true);
+        return;
+      }
+      const note = drawnBetween(mine.from, { x, y });
+      if (note === null) return;
+      // ⛔ TASK-437R: the stamp and the colour ride on a drawn note too.
+      void drawNotes(stampedOn(note.pitch).map((pitch) => ({ ...note, pitch })));
+      return;
+    }
+    if (mine !== null && mine.kind === 'paint') {
+      // ⛔ TASK-437R: the whole stroke, ONE edit.
+      paintBetween(mine.cells, mine.last, { x, y });
+      void drawNotes(paintedOf(mine.cells));
+      return;
+    }
+    if (mine !== null && mine.kind === 'slice') {
+      // ⛔ TASK-437R: a drag cuts what its line crossed; a click on a note cuts it there, and
+      // a click on empty grid draws (TASK-437E: a click draws, whatever the tool).
+      const to = mine.dragging ? { x, y } : mine.from;
+      const cuts = cutsAlong(mine.from, to);
+      if (cuts.length > 0) {
+        void editNotes((source) => ({ do: 'sliceNotes', source, cuts }));
+        return;
+      }
+      if (!mine.dragging && hitTest(view.notes, mine.from.x, mine.from.y, layout) === null) {
+        clickEmpty(mine.from.x, mine.from.y, false);
+      }
+      return;
+    }
+    if (mine !== null && mine.kind === 'sweep') {
+      crossed(mine.swept, mine.last, { x, y });
+      if (mine.clickDraws === true && !mine.dragging) {
+        clickEmpty(mine.from.x, mine.from.y, false);
+        return;
+      }
+      if (mine.swept.size === 0) return;
+      if (mine.mutes === true) {
+        // ⛔ TASK-437R: the Mute tool's stroke — every note crossed muted (or unmuted).
+        void toggleMute([...mine.swept]);
+        return;
+      }
+      selectNotes(selection.filter((id) => !mine.swept.has(id)));
+      void editNotes((source) => ({ do: 'removeNotes', source, notes: [...mine.swept] }));
       return;
     }
 
-    if (deltaTicks !== 0) {
-      // ⛔⛔ CRA15 — **a diagonal move is ONE edit.** It was `moveNotes` then
-      // `transposeNotes`, and the first press of undo left the notes at the new
-      // time on the old pitch — a state the producer never made. The pitch now
-      // rides on each move.
+    const ended = gesture.current.up({ x, y });
+    motion.current = null;
+    if (ended === null) return;
+
+    if (ended.kind === 'marquee') {
+      if (!ended.dragging) {
+        // ⚠ Select's plain click on empty grid draws (or clears the choice).
+        // ⚠ R3-5: at the press, as every other click on the roll is.
+        if (mine !== null && mine.kind === 'box-click') clickEmpty(mine.from.x, mine.from.y, false);
+        return;
+      }
+      const rect = marqueeRect(ended);
+      const caught = notesInBox(view.notes, rect, layout);
+      // ⛔ TASK-437T: a box that catches one note of a group catches the group.
+      selectNotes(withGroups(afterMarquee(withGroups(caught), selection, event.shiftKey)));
+      return;
+    }
+    if (!ended.dragging) return;
+    const plan = planOf(ended);
+    if (plan === null) return;
+
+    if (plan.kind === 'lengths') {
+      void editNotes((source) => ({ do: 'setNoteLengths', source, lengths: plan.lengths }));
+      return;
+    }
+    if (plan.kind === 'copy') {
+      // ⛔⛔ **A COPY-DRAG COPIES** — CRA4. See `copyNotes`.
+      void copyNotes(
+        plan.moves.map((each) => each.note),
+        plan.deltaTicks,
+        plan.landedPitch,
+      );
+      return;
+    }
+    if (plan.deltaTicks !== 0) {
+      // ⛔⛔ CRA15 — **a diagonal move is ONE edit**: the pitch rides on each move.
       void editNotes((source) => ({
         do: 'moveNotes',
         source,
-        moves: chosen.map((note) => ({
-          note: note.id,
-          startTick: Math.max(0, note.startTick + deltaTicks),
-          ...(rowsMoved !== 0 ? { pitch: landedPitch(note.pitch) } : {}),
+        moves: plan.moves.map((each) => ({
+          note: each.note,
+          startTick: each.startTick,
+          ...(plan.rowsMoved !== 0 ? { pitch: each.pitch } : {}),
         })),
       }));
       return;
     }
-    if (rowsMoved !== 0) {
-      void editNotes((source) => ({
-        do: 'transposeNotes',
-        source,
-        pitches: chosen.map((note) => ({ note: note.id, pitch: landedPitch(note.pitch) })),
-      }));
-    }
+    void editNotes((source) => ({
+      do: 'transposeNotes',
+      source,
+      pitches: plan.moves.map((each) => ({ note: each.note, pitch: each.pitch })),
+    }));
   };
 
   return (
@@ -413,10 +881,30 @@ export function PianoRoll() {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      // ⛔ TASK-437E: the right button erases here; the page's menu never opens over it.
+      onContextMenu={(event) => {
+        event.preventDefault();
+      }}
+      // ⛔ TASK-437T: a double-click on a note opens its properties (FL Studio's piano roll),
+      // the note (and its group) chosen first when it was not.
+      onDoubleClick={(event) => {
+        const { x, y } = local(event);
+        const hit = x < 0 ? null : hitTest(view.notes, x, y, layout);
+        if (hit === null) return;
+        if (!selected.has(hit.note.id)) selectNotes(withGroups([hit.note.id]));
+        openProperties();
+      }}
+      onPointerLeave={(event) => {
+        if (!gesture.current.active && held.current === null) {
+          event.currentTarget.removeAttribute('data-edge');
+        }
+      }}
       onPointerCancel={() => {
         // ⛔ A cancelled gesture changes nothing — the OS took the pointer.
         gesture.current.cancel();
         motion.current = null;
+        held.current = null;
+        clearRollPreview();
         // ⛔ **The OS took the pointer, so no `pointerup` is coming.** Without
         // this the note sounds until its own length runs out — and on a long
         // note that is the stuck note B5-7's cap exists to bound.

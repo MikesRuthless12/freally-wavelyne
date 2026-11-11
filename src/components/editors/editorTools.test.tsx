@@ -63,7 +63,7 @@ describe("the editor's toolbar", () => {
     // sample does, so this is the same operation the audio editor sends.
     open();
     render(<Editor />);
-    expect(screen.getByTestId('roll-loop').getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByTestId('roll-loop').getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(screen.getByTestId('roll-loop'));
     expect(sent).toEqual([{ do: 'setRepeat', clip: 'clip-1', on: true }]);
   });
@@ -82,7 +82,7 @@ describe("the editor's toolbar", () => {
   it('⚠ and off again, rather than only ever on', () => {
     open({ looping: true });
     render(<Editor />);
-    expect(screen.getByTestId('roll-loop').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('roll-loop').getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByTestId('roll-loop'));
     expect(sent).toEqual([{ do: 'setRepeat', clip: 'clip-1', on: false }]);
   });
@@ -120,16 +120,18 @@ describe("the editor's toolbar", () => {
     // by a press that looks like it disarmed one.
     open();
     render(<Editor />);
-    const pencil = screen.getByTestId('roll-pencil');
-    expect(pencil.getAttribute('aria-pressed')).toBe('false');
+    // ⛔ THE LAYOUT PASS (TASK-437G): the pencil is the Draw segment of the tools,
+    // a radio — on is `aria-checked` — that turns drawing off when pressed again.
+    const pencil = screen.getByTestId('roll-tool-draw');
+    expect(pencil.getAttribute('aria-checked')).toBe('false');
 
     fireEvent.click(pencil);
     expect(useEditor.getState().tool).toBe('draw');
-    expect(screen.getByTestId('roll-pencil').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('roll-tool-draw').getAttribute('aria-checked')).toBe('true');
 
-    fireEvent.click(screen.getByTestId('roll-pencil'));
+    fireEvent.click(screen.getByTestId('roll-tool-draw'));
     expect(useEditor.getState().tool).toBe('select');
-    expect(screen.getByTestId('roll-pencil').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('roll-tool-draw').getAttribute('aria-checked')).toBe('false');
   });
 
   it('⚠ turning the pencil off from the ERASER still lands on select', () => {
@@ -139,11 +141,11 @@ describe("the editor's toolbar", () => {
     open();
     render(<Editor />);
     fireEvent.click(screen.getByTestId('roll-tool-erase'));
-    expect(screen.getByTestId('roll-pencil').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('roll-tool-draw').getAttribute('aria-checked')).toBe('false');
 
-    fireEvent.click(screen.getByTestId('roll-pencil'));
+    fireEvent.click(screen.getByTestId('roll-tool-draw'));
     expect(useEditor.getState().tool).toBe('draw');
-    fireEvent.click(screen.getByTestId('roll-pencil'));
+    fireEvent.click(screen.getByTestId('roll-tool-draw'));
     expect(useEditor.getState().tool).toBe('select');
   });
 
@@ -153,6 +155,6 @@ describe("the editor's toolbar", () => {
     // `useChords`, by rebinding and looking at the button.
     open();
     render(<Editor />);
-    expect(screen.getByTestId('roll-pencil').getAttribute('aria-keyshortcuts')).toBe('P');
+    expect(screen.getByTestId('roll-tool-draw').getAttribute('aria-keyshortcuts')).toBe('P');
   });
 });

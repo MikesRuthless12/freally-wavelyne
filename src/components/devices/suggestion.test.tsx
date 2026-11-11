@@ -256,7 +256,9 @@ describe("⛔ TASK-420: the strip's knobs, suggested", () => {
     suggestStrip.mockResolvedValue(strip);
     applyStripSuggestion.mockResolvedValue(true);
     render(<StripSuggestion track="track-1" />);
-    expect(screen.getByTestId('strip-suggest-ask').textContent).toContain("strip's knobs");
+    // ⛔ THE LAYOUT PASS (TASK-437I): a small named icon, its name what the key said.
+    expect(screen.getByTestId('strip-suggest-ask')).toHaveClass('wavelyne-kit-cap');
+    expect(screen.getByTestId('strip-suggest-ask')).toHaveAccessibleName(/strip's knobs/);
     await userEvent.click(screen.getByTestId('strip-suggest-ask'));
     expect(suggestStrip).toHaveBeenCalledWith('track-1');
     const low = await screen.findByTestId('strip-suggest-change-eqLowDb');
@@ -270,5 +272,29 @@ describe("⛔ TASK-420: the strip's knobs, suggested", () => {
     );
     await userEvent.click(screen.getByTestId('strip-suggest-apply'));
     expect(applyStripSuggestion).toHaveBeenCalledWith('track-1', strip);
+  });
+});
+
+/**
+ * ⛔⛔ **THE SUGGESTION, LAID OUT** — THE LAYOUT PASS, TASK-437I. *Suggest* is a
+ * small named icon (a wand), *Listening…* while it measures; *Dismiss* is a
+ * worded text button; ⛔ *Apply* stays the card's ONE rendered key.
+ */
+describe('the suggestion, laid out (TASK-437I)', () => {
+  it('⛔ asks from a named icon, dismisses from a text button, and applies from the one key', async () => {
+    const measure = vi.fn().mockResolvedValue(resonance());
+    render(
+      <SuggestionKey measure={measure} apply={vi.fn()} describe={describeDevice} testId="s" />,
+    );
+    const ask = screen.getByTestId('s-ask');
+    expect(ask).toHaveClass('wavelyne-kit-cap');
+    expect(ask).toHaveAccessibleName('Suggest');
+    expect(ask).toHaveAccessibleDescription(/Nothing changes until you press Apply/);
+    await userEvent.click(ask);
+    await screen.findByTestId('s-body');
+    expect(screen.getByTestId('s-dismiss')).toHaveClass('wavelyne-textbutton');
+    expect(screen.getByTestId('s-apply')).toHaveClass('wavelyne-hard-button');
+    expect(screen.getByTestId('s-apply')).toHaveAttribute('data-primary', 'true');
+    expect(document.querySelectorAll('.wavelyne-hard-button')).toHaveLength(1);
   });
 });

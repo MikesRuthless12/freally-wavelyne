@@ -109,9 +109,22 @@ function usePress() {
     };
   }, [held]);
 
+  /**
+   * ⛔ **A key disabled mid-hover or mid-press goes back to rest** (TASK-430A):
+   * its timers stopped, the cap up, nothing held.
+   */
+  const reset = () => {
+    clear();
+    hover.current = false;
+    down.current = false;
+    setHeld(false);
+    setFrame('rest');
+  };
+
   return {
     frame,
     held,
+    reset,
     down: () => {
       down.current = true;
       setHeld(true);
@@ -145,7 +158,16 @@ function usePress() {
  */
 export function HardButton({ children, primary, ...rest }: Props) {
   const press = usePress();
-  const row = rowPosition(frameRow(press.frame));
+  const disabled = rest.disabled === true;
+  // ⛔ Disabled while hovered or held: back to rest, at once (TASK-430A).
+  const resetting = useRef(press.reset);
+  resetting.current = press.reset;
+  useEffect(() => {
+    if (disabled) resetting.current();
+  }, [disabled]);
+  // ⛔ A disabled key is drawn at rest whatever its press state says.
+  const shown = disabled ? 'rest' : press.frame;
+  const row = rowPosition(frameRow(shown));
   const image = art(BUTTON.atlas);
   return (
     <button
@@ -157,33 +179,49 @@ export function HardButton({ children, primary, ...rest }: Props) {
       // place that needs to arrange keys styles its own container.
       className="wavelyne-hard-button"
       data-primary={primary === true ? true : undefined}
-      data-frame={press.frame}
-      data-held={press.held}
+      data-frame={shown}
+      data-held={disabled ? false : press.held}
+      // ⛔⛔ **DISABLED MEANS DISABLED** (owner, 2026-11-04: *"when a button is
+      // disabled, you should not be able to click it whatsoever"*). Chromium
+      // and WebView2 hand a disabled button its pointer events (only `click`
+      // is withheld), so every handler here asks first: no lift, no press, no
+      // bloom, and none of the caller's handlers reached.
       onPointerEnter={(e) => {
+        if (disabled) return;
         press.enter();
         rest.onPointerEnter?.(e);
       }}
       onPointerLeave={(e) => {
+        if (disabled) return;
         press.leave();
         rest.onPointerLeave?.(e);
       }}
       onPointerDown={(e) => {
+        if (disabled) return;
         if (e.button === 0) press.down();
         rest.onPointerDown?.(e);
       }}
       onPointerUp={(e) => {
+        if (disabled) return;
         press.up();
         rest.onPointerUp?.(e);
       }}
       onPointerCancel={(e) => {
+        if (disabled) return;
         press.up();
         rest.onPointerCancel?.(e);
       }}
+      onClick={(e) => {
+        if (disabled) return;
+        rest.onClick?.(e);
+      }}
       onKeyDown={(e) => {
+        if (disabled) return;
         if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) press.down();
         rest.onKeyDown?.(e);
       }}
       onKeyUp={(e) => {
+        if (disabled) return;
         if (e.key === 'Enter' || e.key === ' ') press.up();
         rest.onKeyUp?.(e);
       }}
@@ -231,7 +269,9 @@ export function HardToggle({
   children?: ReactNode;
 }) {
   const [pressed, setPressed] = useState(false);
-  const frame = toggleFrame(on, pressed);
+  const disabled = rest.disabled === true;
+  // ⛔ A disabled toggle is drawn unpressed, whatever a press began (TASK-430A).
+  const frame = toggleFrame(on, pressed && !disabled);
   return (
     <button
       type="button"
@@ -245,17 +285,26 @@ export function HardToggle({
         backgroundImage: art(TOGGLE.atlas),
         backgroundPosition: `${(frame * 100) / (TOGGLE.cols - 1)}% 0%`,
       }}
+      // ⛔⛔ DISABLED MEANS DISABLED — see `HardButton`: a disabled button
+      // still receives pointer events in Chromium, so each handler asks first.
       onPointerDown={(e) => {
+        if (disabled) return;
         setPressed(true);
         rest.onPointerDown?.(e);
       }}
       onPointerUp={(e) => {
+        if (disabled) return;
         setPressed(false);
         rest.onPointerUp?.(e);
       }}
       onPointerLeave={(e) => {
         setPressed(false);
+        if (disabled) return;
         rest.onPointerLeave?.(e);
+      }}
+      onClick={(e) => {
+        if (disabled) return;
+        rest.onClick?.(e);
       }}
     >
       <span className="wavelyne-hard-toggle-label">{children}</span>

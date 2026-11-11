@@ -89,6 +89,13 @@ png.workspace = true
 # linked through `wavelyne-explorer` and `wavelyne-score`.
 sha2.workspace = true
 
+# ⛔⛔ **MIXSIR'S QR CODE** — TASK-437 (owner, 2026-10-28, TASK-301 (d): the
+# `qrcode` crate). MIT OR Apache-2.0. ⚠ `default-features = false`: no image
+# encoder and no SVG writer — the page draws the modules itself (`phone::Qr`),
+# so the only thing linked is the encoder (Reed–Solomon, the version tables,
+# masking), the part that ships subtly wrong when it is hand-written.
+qrcode = { version = "0.14", default-features = false }
+
 # ⛔⛔ **MIDI MASTER'S OWN SIDE OF A SONG DRAG, FOR ONE TEST** — TASK-400B,
 # the render test TASK-387A and TASK-398A carried:
 # `tests/a_midi_master_song_drag_sounds_the_same_here.rs`. ⚠ Dev-dependencies
@@ -109,6 +116,11 @@ engine.workspace = true
 freally-library.workspace = true
 # The engine MIDI Master renders that patch on (`synth::SynthEngine`).
 synth.workspace = true
+# ⛔ **A QR READER THAT IS NOT THE QR WRITER** — TASK-437: `phone.rs`'s test
+# draws the pairing QR as the page does and reads it back to the exact URL.
+# MIT OR Apache-2.0; ⚠ `default-features = false`, so no `image` crate — the
+# test hands it greyscale pixels.
+rqrr = { version = "0.9", default-features = false }
 
 [lints]
 workspace = true

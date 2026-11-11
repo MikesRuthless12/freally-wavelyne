@@ -297,12 +297,11 @@ describe('⛔ the stage’s own keys, while it has the focus (TASK-377)', () => 
     return event;
   }
 
-  it('⛔ V steps the stage’s view in the stage, and is the pointer everywhere else', () => {
+  it('⛔ V steps the stage’s view in the stage, and is nobody’s outside it and the arrangement', () => {
     const control = inStage();
     expect(actionFor(pressedOn(control, { key: 'v', code: 'KeyV' }))).toBe('stage.viewNext');
-    expect(actionFor(pressedOn(document.body, { key: 'v', code: 'KeyV' }))).toBe(
-      'arrangement.pointer',
-    );
+    // ⛔ TASK-437S: the pointer's V answers with the focus in the arrangement (arrangekeys.test.tsx).
+    expect(actionFor(pressedOn(document.body, { key: 'v', code: 'KeyV' }))).toBeUndefined();
     control.parentElement!.remove();
   });
 

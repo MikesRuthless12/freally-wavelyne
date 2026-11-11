@@ -107,8 +107,9 @@ describe('gate 8 — a folder is its NAME, and the path is only a title', () => 
     // ⚠ The name, not the path — *"folder NAMES, never paths"*, § 3.
     expect(orchid.textContent).toContain('Orchid');
     expect(orchid.textContent).not.toContain('D:\\Packs');
-    // ⛔ And the path stays reachable, for two folders that share a name.
-    expect(orchid.getAttribute('title')).toBe(ORCHID);
+    // ⛔ And the path stays reachable, for two folders that share a name — on the
+    // kit's tooltip (TASK-437I).
+    expect(orchid.getAttribute('data-tip')).toBe(ORCHID);
   });
 
   it('⛔ an unplugged drive keeps its place and is marked with a WORD', () => {

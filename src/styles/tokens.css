@@ -516,6 +516,93 @@
    * its own 24 px target and overhangs the strip, exactly as the panel buttons
    * do in a 32 px titlebar. */
   --statusbar-height: 22px;
+
+  /* ⛔⛔ **THE LAYOUT PASS — DIRECTION C, HARDWARE MODERN** — TASK-437A/B (the
+   * owner's pick, 2026-11-04; `design-system/freally-wavelyne/MASTER.md`).
+   * Matte graphite (brushed aluminium in light), controls in recessed wells
+   * with a 1 px lit lower edge, flush caps, LED dots, display windows. ⚠ Each
+   * colour has its light twin below (`--light-*`), mapped in the light block;
+   * the pairs each is drawn in are measured by `kit.contrast.test.ts`. */
+  --color-ctl-line: #636e66; /* a control's border: ≥ 3:1 on every ground */
+  --color-ctl-line-hover: var(--color-text-2);
+  --color-well: #0b0f0b; /* a recessed well's floor */
+  --color-cap-top: #20271f; /* a flush cap's gradient, top … */
+  --color-cap-bot: #171c16; /* … and foot */
+  --color-cap-latched: #0f130e; /* a latched (on) cap's floor */
+  --color-display-bg: #040604; /* a display window */
+  --color-display-ink: var(--color-primary);
+  --color-display-label: var(--color-text-2);
+  --color-led-off: #1e2620;
+  --color-led-ring: var(--color-ctl-line);
+  --color-menu-bg: #161c16;
+  --color-menu-hover: #222b22;
+  /* ⚠ A tooltip is its theme inverted: the ink and ground of the page swapped. */
+  --color-tip-bg: var(--color-text);
+  --color-tip-ink: var(--color-bg);
+  --kit-lit-edge: rgb(255 255 255 / 7.5%);
+  --kit-well-shadow: inset 0 1px 3px rgb(0 0 0 / 75%), inset 0 0 0 1px rgb(0 0 0 / 25%);
+  --kit-cap-hi: rgb(255 255 255 / 6%);
+  --kit-raise:
+    0 1px 0 rgb(255 255 255 / 4%) inset, 0 8px 24px rgb(0 0 0 / 55%), 0 1px 2px rgb(0 0 0 / 60%);
+  --kit-display-glow: 0 0 6px rgb(121 217 32 / 45%);
+  --kit-led-glow: 0 0 6px rgb(121 217 32 / 75%), 0 0 1px rgb(121 217 32 / 100%);
+  --kit-chassis: linear-gradient(180deg, #151a15 0%, #121712 100%);
+  --kit-chassis-2: linear-gradient(180deg, #1b221b 0%, #171d17 100%);
+  /* ⚠ Light only: brushed aluminium, hairlines far below text contrast. */
+  --kit-brush: none;
+  /* ⛔ TASK-437F: the piano roll's own ground and grid (`pages/editor.md`) — the bar line
+   * at 3:1 on the ground in both themes (`pianoroll/grid.test.ts`), the beat and the
+   * snap's step lines tiers below it, alternate bars shaded. */
+  --roll-ground: #0e120e;
+  --roll-grid-bar: rgb(232 234 240 / 46%);
+  --roll-grid-beat: rgb(232 234 240 / 22%);
+  --roll-grid-step: rgb(232 234 240 / 12%);
+  --roll-bar-shade: rgb(255 255 255 / 3%);
+  --light-roll-ground: #f5f7f2;
+  --light-roll-grid-bar: rgb(17 22 17 / 52%);
+  --light-roll-grid-beat: rgb(17 22 17 / 25%);
+  --light-roll-grid-step: rgb(17 22 17 / 13%);
+  --light-roll-bar-shade: rgb(17 22 17 / 3.5%);
+  --light-ctl-line: #7a8479;
+  --light-ctl-line-hover: #3a4339;
+  --light-well: #dfe5da;
+  --light-cap-top: #fdfefc;
+  --light-cap-bot: #e6eae3;
+  --light-cap-latched: #e3e9de;
+  --light-display-bg: #cdd6c1;
+  --light-display-ink: #1c4204;
+  --light-display-label: #3c4639;
+  --light-led-off: #d3dacd;
+  --light-led-ring: #6f7a6c;
+  --light-menu-bg: #fbfcfa;
+  --light-menu-hover: #e6ece1;
+  --light-kit-lit-edge: rgb(255 255 255 / 95%);
+  --light-kit-well-shadow: inset 0 1px 3px rgb(40 52 38 / 32%), inset 0 0 0 1px rgb(40 52 38 / 6%);
+  --light-kit-cap-hi: rgb(255 255 255 / 100%);
+  --light-kit-raise:
+    0 1px 0 rgb(255 255 255 / 100%) inset, 0 10px 28px rgb(40 52 38 / 18%),
+    0 1px 2px rgb(40 52 38 / 22%);
+  --light-kit-display-glow: none;
+  --light-kit-led-glow: 0 0 0 1px #2d6a06, 0 0 5px rgb(108 200 26 / 65%);
+  --light-kit-chassis: linear-gradient(180deg, #fbfcfa 0%, #f2f5ef 100%);
+  --light-kit-chassis-2: linear-gradient(180deg, #eef1eb 0%, #e5e9e1 100%);
+  --light-kit-brush: repeating-linear-gradient(
+    0deg,
+    rgb(255 255 255 / 0%) 0 1px,
+    rgb(60 72 58 / 2.2%) 1px 2px,
+    rgb(255 255 255 / 35%) 2px 3px
+  );
+
+  /* ⛔ Wavelyne Grain Layers' rock (TASK-465): the plan's strata palette, one family a layer,
+     top to bottom — content, the same in both themes, framed by each theme's ground. */
+  --color-rock-1: #c79a62;
+  --color-rock-2: #5c5148;
+  --color-rock-3: #d8cfb8;
+  --color-rock-4: #3d4650;
+  --color-rock-5: #b5782f;
+  --color-rock-6: #efe9da;
+  --color-rock-7: #8c3b22;
+  --color-rock-8: #6f7f55;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -548,6 +635,34 @@
   --hw-art-toggle_atlas: var(--light-hw-art-toggle_atlas);
   --switch-lit: var(--light-switch-lit);
   --switch-unlit: var(--light-switch-unlit);
+  /* ⛔ The layout pass's direction C (TASK-437B): see the dark block. */
+  --color-ctl-line: var(--light-ctl-line);
+  --color-ctl-line-hover: var(--light-ctl-line-hover);
+  --color-well: var(--light-well);
+  --color-cap-top: var(--light-cap-top);
+  --color-cap-bot: var(--light-cap-bot);
+  --color-cap-latched: var(--light-cap-latched);
+  --color-display-bg: var(--light-display-bg);
+  --color-display-ink: var(--light-display-ink);
+  --color-display-label: var(--light-display-label);
+  --color-led-off: var(--light-led-off);
+  --color-led-ring: var(--light-led-ring);
+  --color-menu-bg: var(--light-menu-bg);
+  --color-menu-hover: var(--light-menu-hover);
+  --kit-lit-edge: var(--light-kit-lit-edge);
+  --kit-well-shadow: var(--light-kit-well-shadow);
+  --kit-cap-hi: var(--light-kit-cap-hi);
+  --kit-raise: var(--light-kit-raise);
+  --kit-display-glow: var(--light-kit-display-glow);
+  --kit-led-glow: var(--light-kit-led-glow);
+  --kit-chassis: var(--light-kit-chassis);
+  --kit-chassis-2: var(--light-kit-chassis-2);
+  --kit-brush: var(--light-kit-brush);
+  --roll-ground: var(--light-roll-ground);
+  --roll-grid-bar: var(--light-roll-grid-bar);
+  --roll-grid-beat: var(--light-roll-grid-beat);
+  --roll-grid-step: var(--light-roll-grid-step);
+  --roll-bar-shade: var(--light-roll-bar-shade);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

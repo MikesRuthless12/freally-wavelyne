@@ -30,7 +30,7 @@ use ts_rs::TS;
 
 use wavelyne_project::clip::{Fade, FadeCurve};
 use wavelyne_project::id::{ClipId, MidiSourceId, TrackId};
-use wavelyne_project::op::{Edit, OpKind, Operation, Target};
+use wavelyne_project::op::{Edit, OpKind, Operation, ProjectField, Target};
 use wavelyne_project::ops;
 use wavelyne_project::project::{Marker, ProjectSettings, TimeSigMark};
 use wavelyne_project::track::TrackKind;
@@ -177,6 +177,11 @@ pub struct ArrangementClip {
     /// clip, which has no source to ask about.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub source_revision: String,
+    /// ⛔⛔ **WHICH GROUP IT MOVES, MUTES AND DELETES WITH** — TASK-437S: its place in the
+    /// project's clip groups, or none. ⚠ Optional on the page's side, as `locked` is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub group: Option<u32>,
 }
 
 /// What the arrangement needs to draw a frame that is not clips.
@@ -253,6 +258,12 @@ pub struct ArrangementView {
     #[ts(optional)]
     #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
     pub battle: Option<BattleView>,
+    /// ⛔⛔ **THE ARRANGEMENTS, AS THE PICKER DRAWS THEM** — TASK-437S. ⚠
+    /// Empty for a project that has only ever had one; optional on the page's
+    /// side, as `locked` is.
+    #[serde(default, skip_deserializing)]
+    #[ts(as = "Option<Vec<crate::arrangements::ArrangementEntry>>", optional)]
+    pub arrangements: Vec<crate::arrangements::ArrangementEntry>,
 }
 
 /// ⛔ **A running battle, as the panel draws it** — CRB5.
@@ -412,6 +423,15 @@ pub enum ArrangementEdit {
         /// Whether it is muted.
         muted: bool,
     },
+    /// ⛔ **Mutes or unmutes many clips as ONE step** — the mute tool's stroke
+    /// (TASK-437Q), and the selection's *Mute* and *Unmute*. One undo for the
+    /// lot, where a [`Self::SetClipMuted`] per clip would be one each.
+    SetClipsMuted {
+        /// Which clips.
+        clips: Vec<String>,
+        /// Whether they are muted.
+        muted: bool,
+    },
     /// Drags a fade from a clip's top corner.
     SetClipFades {
         /// Which clip.
@@ -535,6 +555,99 @@ pub enum ArrangementEdit {
         /// Where on the timeline.
         #[ts(type = "number")]
         start_tick: u64,
+    },
+    /// ⛔⛔ **PAINT: THE PICKED ITEM, COPIED END TO END ALONG A LANE** —
+    /// TASK-437O (owner, 2026-11-04: *"the patterns you can click and put into
+    /// the actual arrangement view like you can in FL Studio"*). A click is one
+    /// start, a stroke many — ⛔ one operation either way, so one undo takes the
+    /// whole stroke back. What each kind places is `palette::paint`'s.
+    PaintClips {
+        /// What the picker's entry is.
+        kind: crate::palette::PaletteKind,
+        /// Its id, as the picker lists it.
+        id: String,
+        /// The lane it is painted on. ⚠ A Pattern Rack pattern's rows have their
+        /// own tracks, so it reads only the starts.
+        track: String,
+        /// Where each copy starts.
+        #[ts(type = "Array<number>")]
+        starts: Vec<u64>,
+    },
+    /// ⛔⛔ **MERGE: PATTERN CLIPS INTO ONE NEW PATTERN** — TASK-437S (FL's *merge pattern
+    /// clips*). See `playlist::merge_patterns`.
+    MergePatterns {
+        /// The clips, on one track.
+        clips: Vec<String>,
+    },
+    /// ⛔⛔ **STRETCH: AN AUDIO CLIP'S EDGE DRAGGED, ITS MATERIAL FITTED** — TASK-437S (FL's
+    /// stretch mode, by function). See `playlist::stretch_clip`.
+    StretchClip {
+        /// Which clip.
+        clip: String,
+        /// Where it starts now.
+        #[ts(type = "number")]
+        start_tick: u64,
+        /// How long it is now.
+        #[ts(type = "number")]
+        length_ticks: u64,
+    },
+    /// ⛔ **A track cloned with its device chain and clips** — TASK-437S. See
+    /// `playlist::clone_track`.
+    CloneTrack {
+        /// Which track.
+        track: String,
+    },
+    /// ⛔ **A track named after its first clip** — TASK-437S (FL's *auto name*).
+    AutoNameTrack {
+        /// Which track.
+        track: String,
+    },
+    /// ⛔⛔ **CLIPS GROUPED** — TASK-437S (FL's *group*): they move, mute and delete as one.
+    GroupClips {
+        /// The clips, two or more.
+        clips: Vec<String>,
+    },
+    /// ⛔ **Their groups undone** — every group one of them is in.
+    UngroupClips {
+        /// The clips.
+        clips: Vec<String>,
+    },
+    /// ⛔ **A track moved up (−1) or down (+1) past its neighbour** — TASK-437S.
+    MoveTrack {
+        /// Which track.
+        track: String,
+        /// Which way.
+        step: i32,
+    },
+    /// ⛔⛔ **OPENS TIME ACROSS THE WHOLE SONG** — TASK-437Q (FL Studio's *insert
+    /// space*, by function): every clip and marker at or after `at` moves later
+    /// by `ticks`, as one step. See `spans::insert_time`.
+    InsertTime {
+        /// Where the room opens.
+        #[ts(type = "number")]
+        at: u64,
+        /// How much room.
+        #[ts(type = "number")]
+        ticks: u64,
+    },
+    /// ⛔⛔ **TAKES A SPAN OUT OF THE SONG** — TASK-437Q (*delete space*): what is
+    /// wholly inside goes, what is after closes up, as one step. See
+    /// `spans::delete_time`.
+    DeleteTime {
+        /// Where the span starts.
+        #[ts(type = "number")]
+        from: u64,
+        /// Where it ends.
+        #[ts(type = "number")]
+        to: u64,
+    },
+    /// ⛔ **Every named track at one height, as one step** — TASK-437Q's size
+    /// presets.
+    SetTracksHeight {
+        /// Which tracks.
+        tracks: Vec<String>,
+        /// How tall, in pixels.
+        height: u32,
     },
     /// Drags a track's bottom edge.
     SetTrackHeight {
@@ -771,6 +884,16 @@ pub fn gesture(
         ArrangementEdit::SetClipMuted { clip, muted } => {
             Ok(ops::set_clip_muted(clip_id(clip)?, *muted))
         }
+        ArrangementEdit::SetClipsMuted { clips, muted } => {
+            if clips.is_empty() {
+                return Err("there are no clips to mute".to_owned());
+            }
+            let mut edits = Vec::new();
+            for clip in clips {
+                edits.extend(ops::set_clip_muted(clip_id(clip)?, *muted).1);
+            }
+            Ok((OpKind::EditClip, edits))
+        }
         ArrangementEdit::SetClipFades {
             clip,
             fade_in_ticks,
@@ -819,6 +942,27 @@ pub fn gesture(
             pattern,
             start_tick,
         } => crate::patternrack::place(project, pattern, *start_tick),
+        ArrangementEdit::PaintClips {
+            kind,
+            id,
+            track,
+            starts,
+        } => crate::palette::paint(project, *kind, id, track, starts),
+        ArrangementEdit::MergePatterns { clips } => crate::playlist::merge_patterns(project, clips),
+        ArrangementEdit::StretchClip {
+            clip,
+            start_tick,
+            length_ticks,
+        } => crate::playlist::stretch_clip(project, clip, *start_tick, *length_ticks),
+        ArrangementEdit::CloneTrack { track } => crate::playlist::clone_track(project, track),
+        ArrangementEdit::AutoNameTrack { track } => {
+            crate::playlist::auto_name_track(project, track)
+        }
+        ArrangementEdit::GroupClips { clips } => crate::playlist::group_clips(project, clips),
+        ArrangementEdit::UngroupClips { clips } => crate::playlist::ungroup_clips(project, clips),
+        ArrangementEdit::MoveTrack { track, step } => {
+            crate::playlist::move_track(project, track, *step)
+        }
         ArrangementEdit::PlacePattern {
             track,
             start_tick,
@@ -867,6 +1011,13 @@ pub fn gesture(
                 ops::place_pattern(id, source_id, *start_tick, *length_ticks, name);
             edits.append(&mut placed);
             Ok((OpKind::AddClip, edits))
+        }
+        ArrangementEdit::InsertTime { at, ticks } => {
+            crate::spans::insert_time(project, *at, *ticks)
+        }
+        ArrangementEdit::DeleteTime { from, to } => crate::spans::delete_time(project, *from, *to),
+        ArrangementEdit::SetTracksHeight { tracks, height } => {
+            crate::spans::set_tracks_height(tracks, *height)
         }
         ArrangementEdit::SetTrackHeight { track, height } => {
             Ok(ops::set_track_height(track_id(track)?, *height))
@@ -1051,6 +1202,7 @@ pub fn view_at(project: &Project, clip_revision: String) -> ArrangementView {
             host: arena.host,
             seats: arena.schedule(),
         }),
+        arrangements: crate::arrangements::entries(project),
     }
 }
 
@@ -1214,16 +1366,28 @@ const fn redraws_a_clip(target: &Target) -> bool {
         // ⚠ TASK-378: a device's drawn shapes name no clip either.
         | Target::DeviceState { .. }
         // ⚠ TASK-380D: nor do the files a sampler plays.
-        | Target::DeviceSamples { .. }
+        | Target::DeviceSamples { .. } => false,
+        // ⛔ R2-8 (488.2): the clip groups ARE drawn with every clip
+        // (`ArrangementClip::group`): a press, a sweep and Delete take a
+        // clip's group from it, so a group or an ungroup is a clip change.
+        Target::ProjectField {
+            field: ProjectField::ClipGroups,
+        } => true,
         // ⚠ The header (tempo, metre, loop, markers, length, master) is in the
         // view too; the rack, the lyric sheets, the shapes, the branches and the
         // battle name clips without changing one.
-        | Target::ProjectField { .. }
+        Target::ProjectField { .. }
         | Target::Pattern { .. }
         | Target::Lyrics { .. }
         | Target::Kata { .. }
         | Target::Branch { .. }
         | Target::Battle => false,
+        // ⛔ TASK-437S: a switch moves clips through clip edits of its own, and
+        // the clips an arrangement holds parked are not drawn — but the page's
+        // list of arrangements (and a merge's source) reads them, so a write
+        // to one is a change to what the arrangement draws.
+        Target::Arrangement { .. } => true,
+        Target::ArrangementName { .. } => false,
     }
 }
 
@@ -1238,6 +1402,16 @@ pub fn clips(project: &Project, tracks: &[TrackId], from: u64, to: u64) -> Vec<A
     // ⚠ Each source fingerprinted once, however many clips share it: a pattern
     // placed thirty-two times is read once.
     let mut revisions: BTreeMap<String, String> = BTreeMap::new();
+    // ⛔ TASK-437S: which group each grouped clip is in, read once.
+    let groups: BTreeMap<ClipId, u32> = project
+        .clip_groups()
+        .iter()
+        .enumerate()
+        .flat_map(|(at, group)| {
+            let at = u32::try_from(at).unwrap_or(u32::MAX);
+            group.clips.iter().map(move |clip| (*clip, at))
+        })
+        .collect();
     for track in tracks {
         for clip in project.clips_between(*track, from, to) {
             let content = content_word(&clip.content);
@@ -1285,6 +1459,7 @@ pub fn clips(project: &Project, tracks: &[TrackId], from: u64, to: u64) -> Vec<A
                     .map_or(1, |id| project.placements_of(id) as u32),
                 take_lane: clip.take_lane,
                 source_revision,
+                group: groups.get(&clip.id).copied(),
             });
         }
     }
@@ -1746,6 +1921,7 @@ mod tests {
                     tick: BAR,
                     name: "Drop".to_owned(),
                     color: 0x00FF_0055,
+                    action: wavelyne_project::project::MarkerAction::None,
                 }],
             },
             11,
@@ -2158,6 +2334,7 @@ mod tests {
                     tick: BAR * 2,
                     name: "Drop".to_owned(),
                     color: 0x00FF_0055,
+                    action: wavelyne_project::project::MarkerAction::None,
                 }],
             },
             42,
@@ -2387,5 +2564,87 @@ mod tests {
         // `undo_and_redo_reach_the_project_through_the_seam` already proves the
         // log undoes what it is given — asserting it again here would be a
         // second opinion about the log rather than a fact about the seed.
+    }
+
+    /// ⛔⛔ **R2-8 (488.2): A GROUP OR AN UNGROUP MOVES THE CLIP REVISION.** ▶ It changes
+    /// what every clip in it draws with ([`ArrangementClip::group`]), and the page reads its
+    /// clip window again only when the revision moves: `ProjectField::ClipGroups` fell in the
+    /// header's `false`, so after *Group* a press still took one clip, and after *Ungroup* a
+    /// press, the erase and mute sweeps and Delete still took the whole old group.
+    #[test]
+    fn a_group_made_in_one_arrangement_step_moves_the_clip_revision() {
+        let (mut project, track, first, source) = session();
+        let placed = project
+            .commit(ops::place_pattern(track, source, BAR, BAR, "Verse 2"), 4)
+            .unwrap()
+            .unwrap();
+        let second = placed
+            .edits
+            .iter()
+            .find_map(|edit| match &edit.after {
+                wavelyne_project::Value::Clip(clip) => Some(clip.id),
+                _ => None,
+            })
+            .expect("a clip");
+        let clips = vec![first.to_string(), second.to_string()];
+        let before = clip_revision(&project);
+        run(
+            &mut project,
+            &ArrangementEdit::GroupClips {
+                clips: clips.clone(),
+            },
+            5,
+        );
+        let grouped = clip_revision(&project);
+        assert_ne!(
+            grouped, before,
+            "⛔⛔ a group left the clip revision where it was"
+        );
+        run(&mut project, &ArrangementEdit::UngroupClips { clips }, 6);
+        assert_ne!(
+            clip_revision(&project),
+            grouped,
+            "⛔⛔ an ungroup left the clip revision where it was"
+        );
+    }
+
+    /// ⛔ **The mute tool's stroke is ONE step** — TASK-437Q: every clip it
+    /// crossed muted together, so one undo unmutes them all.
+    #[test]
+    fn a_mute_stroke_mutes_every_clip_it_crossed_in_one_step() {
+        let (mut project, track, first, source) = session();
+        let placed = project
+            .commit(ops::place_pattern(track, source, BAR, BAR, "Verse 2"), 4)
+            .unwrap()
+            .unwrap();
+        let second = placed
+            .edits
+            .iter()
+            .find_map(|edit| match &edit.after {
+                wavelyne_project::Value::Clip(clip) => Some(clip.id),
+                _ => None,
+            })
+            .expect("a clip");
+        let before = project.log().len();
+        run(
+            &mut project,
+            &ArrangementEdit::SetClipsMuted {
+                clips: vec![first.to_string(), second.to_string()],
+                muted: true,
+            },
+            5,
+        );
+        assert_eq!(project.log().len(), before + 1, "one stroke, one operation");
+        for clip in [first, second] {
+            assert!(project.clip(clip).expect("the clip").muted);
+        }
+        assert!(gesture(
+            &project,
+            &ArrangementEdit::SetClipsMuted {
+                clips: Vec::new(),
+                muted: true
+            }
+        )
+        .is_err());
     }
 }

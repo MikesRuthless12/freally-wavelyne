@@ -45,6 +45,8 @@ use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
@@ -241,11 +243,13 @@ fn the_maps_come_whole_and_a_track_is_its_notes_where_its_clips_play_them() {
                 tick: 0,
                 name: "Verse".into(),
                 color: 1,
+                action: wavelyne_project::project::MarkerAction::None,
             },
             Marker {
                 tick: BAR,
                 name: "Chorus".into(),
                 color: 2,
+                action: wavelyne_project::project::MarkerAction::None,
             },
         ]),
     );

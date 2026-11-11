@@ -37,6 +37,7 @@ function aRow(stepping: boolean): PatternRackRow {
     lengthTicks: 3840,
     part: 'part-keys',
     parts: [{ id: 'part-keys', name: 'Verse' }],
+    parked: false,
     steps: stepping
       ? {
           notes: [],

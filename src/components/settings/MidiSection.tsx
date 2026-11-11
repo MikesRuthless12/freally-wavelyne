@@ -44,7 +44,7 @@ import {
 import { NumberField } from '../controls/NumberField';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 import { PadController } from './PadController';
 
 /**
@@ -147,8 +147,21 @@ export function MidiSection() {
   return (
     <div className="wavelyne-settings-group">
       <fieldset className="wavelyne-settings-section" data-testid="midi-ports" disabled={busy}>
-        <legend className="wavelyne-field-label">{t('midi.input')}</legend>
-        <p className="wavelyne-field-description">{t('midi.inputDescription')}</p>
+        <legend className="wavelyne-kit-eng">{t('midi.input')}</legend>
+        {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): *Refresh* is a small icon beside the
+            list it looks again for, its name its tooltip — not a long key at the
+            page's foot. */}
+        <div className="wavelyne-settings-head">
+          <p className="wavelyne-field-description">{t('midi.inputDescription')}</p>
+          <IconButton
+            glyph="refresh"
+            label={t('midi.refresh')}
+            testId="midi-refresh"
+            onClick={() => {
+              void refreshMidiPorts();
+            }}
+          />
+        </div>
         <label className="wavelyne-field-inline">
           <input
             type="radio"
@@ -259,7 +272,7 @@ export function MidiSection() {
           port is chosen: a producer sets these before plugging in as often as
           after, and the backend keeps them either way. */}
       <fieldset className="wavelyne-settings-section" data-testid="midi-playing">
-        <legend className="wavelyne-field-label">{t('midi.playing')}</legend>
+        <legend className="wavelyne-kit-eng">{t('midi.playing')}</legend>
         <p className="wavelyne-field-description">{t('midi.playingDescription')}</p>
         <NumberField
           label={t('midi.transpose')}
@@ -321,17 +334,6 @@ export function MidiSection() {
           fingers. ⚠ Drawn whatever is armed: they apply while the armed track
           plays a drum machine, and are set before as often as during. */}
       <PadController pads={status.pads} />
-
-      <div>
-        <HardButton
-          data-testid="midi-refresh"
-          onClick={() => {
-            void refreshMidiPorts();
-          }}
-        >
-          {t('midi.refresh')}
-        </HardButton>
-      </div>
     </div>
   );
 }

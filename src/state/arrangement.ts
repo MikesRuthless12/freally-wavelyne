@@ -23,6 +23,7 @@ import { create } from 'zustand';
 import type { Admitted } from '../bindings/Admitted';
 import type { ArrangementClip } from '../bindings/ArrangementClip';
 import type { ArrangementEdit } from '../bindings/ArrangementEdit';
+import type { MarkerAction } from '../bindings/MarkerAction';
 import type { PatternOutline } from '../bindings/PatternOutline';
 import type { Peaks } from '../bindings/Peaks';
 import type { SeamState } from '../bindings/SeamState';
@@ -255,9 +256,10 @@ function reloadForChange(): Promise<void> {
 
 /**
  * ⚠ **Where every arrangement gesture shows a refusal — one function, not an
- * arrow per call**, because `commitSeam` keeps its ordering per `refuse`.
+ * arrow per call**, because `commitSeam` keeps its ordering per `refuse`. ⛔ The
+ * arrangement picker's edits (`state/arrangements.ts`) show theirs here too.
  */
-function refuseArrangement(problem: string | undefined): void {
+export function refuseArrangement(problem: string | undefined): void {
   useArrangement.setState({ problem });
 }
 
@@ -512,6 +514,9 @@ export async function peaksFor(source: string): Promise<Peaks | undefined> {
   return found;
 }
 
+/** ⛔ How much one press of a zoom key multiplies by — the toolbar's and the zoom bar's. */
+export const KEY_ZOOM_STEP = 1.4;
+
 /**
  * ⛔ **Zoom, anchored under the pointer.**
  *
@@ -530,6 +535,31 @@ export function zoomAt(factor: number, pointerX: number): void {
   const tickUnder = state.scrollTicks + pointerX / before;
   const scrollTicks = Math.max(0, tickUnder - pointerX / after);
   useArrangement.setState({ pixelsPerTick: after, scrollTicks });
+  void reloadClips();
+}
+
+/**
+ * ⛔⛔ **THE VIEW SET TO A SPAN, ONE END HELD** — TASK-437P, the zoom bar's ends.
+ *
+ * ▶ Owner, 2026-11-04: *"a horizontal scrollbar above the arrangement view that
+ * you can click and scroll into to enlarge and retract the size of the
+ * arrangement view's zoom"*. A drag of the thumb's right end zooms about its
+ * left (`keep: 'start'`), of its left end about its right (`keep: 'end'`).
+ * ⚠ Clamped to the zoom's range, and the HELD end stays put when it clamps —
+ * an end that reached the floor stops, it does not drag the other one with it.
+ */
+export function setViewSpan(fromTick: number, toTick: number, keep: 'start' | 'end'): void {
+  const span = Math.max(1, toTick - fromTick);
+  const pixelsPerTick = Math.min(
+    MAX_PIXELS_PER_TICK,
+    Math.max(MIN_PIXELS_PER_TICK, canvasWidth / span),
+  );
+  const scrollTicks =
+    keep === 'start' ? Math.max(0, fromTick) : Math.max(0, toTick - canvasWidth / pixelsPerTick);
+  const state = useArrangement.getState();
+  if (state.pixelsPerTick === pixelsPerTick && state.scrollTicks === scrollTicks) return;
+  holdFollow();
+  useArrangement.setState({ pixelsPerTick, scrollTicks });
   void reloadClips();
 }
 
@@ -981,10 +1011,70 @@ export function gridAt(atTick: number): Grid {
   };
 }
 
-/** A tick, snapped to the grid in force **where it lands**. */
+/**
+ * A tick, snapped to the grid in force **where it lands** — ⛔ or, with the *events* snap
+ * (TASK-437S), to another clip's edge within [[EVENT_MAGNET_PX]] of it.
+ */
 export function snapTick(tick: number): number {
+  const state = useArrangement.getState();
+  if (state.snap === 'events') {
+    const edge = nearestEdge(tick, eventEdges(), EVENT_MAGNET_PX / state.pixelsPerTick);
+    if (edge !== undefined) return edge;
+  }
   const { grid, from } = gridAt(tick);
   return snapWithin(tick, grid, from);
+}
+
+/**
+ * ⛔ **How near an edge pulls, on screen, in the *events* snap** — FL Studio's *snap to events*,
+ * by function: a magnet, never a jump across the song to the nearest clip. Past it, the grid.
+ */
+const EVENT_MAGNET_PX = 16;
+
+/** The loaded clips' edges and the timeline's start, sorted — `exclude`'s clips left out. */
+function eventEdges(exclude: ReadonlySet<string> = new Set()): number[] {
+  const edges = new Set<number>([0]);
+  for (const clip of useArrangement.getState().clips) {
+    if (exclude.has(clip.id)) continue;
+    edges.add(clip.startTick);
+    edges.add(clip.startTick + clip.lengthTicks);
+  }
+  return [...edges].sort((left, right) => left - right);
+}
+
+/** The edge nearest `tick` within `reach` ticks, or `undefined`. */
+function nearestEdge(tick: number, edges: readonly number[], reach: number): number | undefined {
+  let best: number | undefined;
+  for (const edge of edges) {
+    const distance = Math.abs(edge - tick);
+    if (distance <= reach && (best === undefined || distance < Math.abs(best - tick))) best = edge;
+  }
+  return best;
+}
+
+/**
+ * ⛔⛔ **WHERE A DRAGGED SPAN LANDS WITH THE *EVENTS* SNAP** — its start on an edge, or its end
+ * flush against one, whichever is nearer; `undefined` when the snap is another, or no edge is
+ * within the magnet (the grid decides then). ⚠ `exclude` is what is moving: a clip is never its
+ * own magnet. A `length` of zero lands a single edge — a trim.
+ */
+export function landOnEvents(
+  start: number,
+  length: number,
+  exclude: ReadonlySet<string>,
+): number | undefined {
+  const state = useArrangement.getState();
+  if (state.snap !== 'events') return undefined;
+  const edges = eventEdges(exclude);
+  const reach = EVENT_MAGNET_PX / state.pixelsPerTick;
+  const head = nearestEdge(start, edges, reach);
+  const tail = length > 0 ? nearestEdge(start + length, edges, reach) : undefined;
+  if (head === undefined && tail === undefined) return undefined;
+  if (tail === undefined) return head;
+  if (head === undefined || Math.abs(tail - (start + length)) < Math.abs(head - start)) {
+    return Math.max(0, tail - length);
+  }
+  return head;
 }
 
 /**
@@ -1228,6 +1318,22 @@ export async function dropFiles(track: string | null, startTick: number): Promis
 }
 
 /**
+ * ⛔ **The next number to name something by** — the highest trailing number in
+ * `names` (and at least `floor`) plus one, not the count: one taken away must
+ * not make the next one's name a duplicate, and one renamed by hand does not
+ * reset the sequence. One rule for the markers, the arrangements and the
+ * launcher's scenes.
+ */
+export function nextNumber(names: Iterable<string>, floor = 0): number {
+  let highest = floor;
+  for (const name of names) {
+    const found = /(\d+)\s*$/u.exec(name);
+    if (found !== null) highest = Math.max(highest, Number(found[1]));
+  }
+  return highest + 1;
+}
+
+/**
  * Puts a marker on the timeline.
  *
  * ⚠ **The whole set is replaced**, because that is the shape the model's one
@@ -1242,6 +1348,21 @@ export async function addMarker(tick: number, name: string): Promise<void> {
     { tick: Math.max(0, Math.round(tick)), name, color: 0x00fb_bf24 },
   ].sort((left, right) => left.tick - right.tick);
   await edit({ do: 'setMarkers', markers });
+}
+
+/**
+ * ⛔⛔ **WHAT THE TRANSPORT DOES ON REACHING A MARKER** — TASK-437S (FL Studio's time-marker
+ * actions, by function): `start` is where Play from the song's start begins, `loop` returns to
+ * it from the next marker, `skip` jumps on to the next, `pause` stops there. One `setMarkers`
+ * edit; the engine acts on it (`wavelyne_audio::transport`).
+ */
+export async function setMarkerAction(tick: number, action: MarkerAction): Promise<boolean> {
+  const view = useArrangement.getState().view;
+  if (view === undefined || !view.markers.some((marker) => marker.tick === tick)) return false;
+  return edit({
+    do: 'setMarkers',
+    markers: view.markers.map((marker) => (marker.tick === tick ? { ...marker, action } : marker)),
+  });
 }
 
 /** Takes a marker off the timeline. */
@@ -1277,6 +1398,34 @@ export async function setTimeSignature(numerator: number, denominator: number): 
       ? [{ tick: 0, numerator, denominator }]
       : view.timeSigMap.map((mark, at) => (at === 0 ? { ...mark, numerator, denominator } : mark));
   await edit({ do: 'setTimeSigMap', map });
+}
+
+/**
+ * ⛔⛔ **A METRE CHANGE MID-SONG** — TASK-437S (FL Studio's time-signature marker, by function):
+ * `numerator`/`denominator` from `tick` on, one `setTimeSigMap` edit. ⚠ A mark already at that
+ * tick is replaced; the map stays in tick order, its first mark at zero (the toolbar's).
+ */
+export async function setMetreAt(
+  tick: number,
+  numerator: number,
+  denominator: number,
+): Promise<boolean> {
+  const view = useArrangement.getState().view;
+  if (view === undefined) return false;
+  const at = Math.max(0, Math.round(tick));
+  const map = [
+    ...view.timeSigMap.filter((mark) => mark.tick !== at),
+    { tick: at, numerator, denominator },
+  ].sort((left, right) => left.tick - right.tick);
+  return edit({ do: 'setTimeSigMap', map });
+}
+
+/** ⛔ **Takes the metre change at `tick` off** — never the first mark, which is the song's own. */
+export async function removeMetreAt(tick: number): Promise<boolean> {
+  const view = useArrangement.getState().view;
+  if (view === undefined || tick <= 0) return false;
+  if (!view.timeSigMap.some((mark) => mark.tick === tick)) return false;
+  return edit({ do: 'setTimeSigMap', map: view.timeSigMap.filter((mark) => mark.tick !== tick) });
 }
 
 /**

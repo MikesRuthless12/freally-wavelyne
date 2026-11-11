@@ -130,6 +130,9 @@ const PRESERVED = new Set<string>([
   // language — "CC" is the MIDI standard's own abbreviation and the number is a
   // number. Translating it would invent a name no producer could look up.
   'editor.ccNumbered',
+  // ⚠ **"+3"**: a multi-select's closed box counting the rest it does not name (TASK-437B) — a
+  // sign and a number, the same in all eighteen.
+  'kit.more',
 
   // ── The score namespace: Handscore's catalogues (TASK-354) ─────────────────
   //
@@ -146,8 +149,25 @@ const PRESERVED = new Set<string>([
   // ⚠ A name, not a word. The same in all eighteen.
   'score:listen.tuner.a4',
   'score:import.mixParts',
-  'score:pdf.short',
   'score:lessons.word.aaba',
+  // ⛔ TASK-481: **Wavelyne Retro Record is a product name**, the same in all eighteen — the
+  // panel's title, its menu item (the title and an ellipsis) and the tray icon's tooltip.
+  'retro.title',
+  'retro.open',
+  'retro.tray.tooltip',
+  // ⛔ TASK-461: Wavelyne Siren's face. **Dub is a genre's own name** (reggae's dub, called so in
+  // every language, written in each script's letters where it has its own), and **an LFO is an
+  // LFO** in every studio — the matrix's three are named as the panel's LFO controls are.
+  'siren.kinds.dub',
+  'siren.sources.lfo1',
+  'siren.sources.lfo2',
+  'siren.sources.lfo3',
+  // ⛔ TASK-448: Wavelyne Chord Trigger's face. **A pad's name is its root's letter, then the
+  // device's own word for the chord** (the Shape control's, which the panel writes as the device
+  // names it), in that order in every language; and **a user slot is named as the Shape control
+  // names it** — *User 1* to *User 8* — so the slot on the face is the choice on the panel.
+  'chordTrigger.padName',
+  'chordTrigger.slot',
 ]);
 
 /**
@@ -158,6 +178,15 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ── Final check's layout (TASK-437C) ─────────────────────────────────────
+  //
+  // "Masters" is the studio's word in French, Dutch and Brazilian Portuguese (les masters, de
+  // masters, os masters); "Source" is the French word; "Target" the Indonesian; "File" the
+  // Italian computing word.
+  'finalcheck.layout.tabMasters': ['fr', 'nl', 'pt-BR'],
+  'finalcheck.layout.colSource': ['fr'],
+  'finalcheck.layout.colTarget': ['id'],
+  'finalcheck.layout.colFile': ['it'],
   // ── The strip's Echo knob ────────────────────────────────────────────────
   //
   // ⛔ Freally Flipcopy's own translations, taken as they are (owner,
@@ -207,6 +236,14 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // interfaces print it). ⚠ Everywhere else both sides are translated.
   'transport.listen.pattern': ['de', 'it', 'pl', 'tr', 'vi'],
   'transport.listen.song': ['de'],
+  // ⛔ TASK-437S: **`Arrangement` is the word** in German (the DAW word —
+  // Cubase's, FL's and Ableton's German interfaces print it), in French (the
+  // ordinary French noun) and in Dutch (the ordinary Dutch noun). ⚠ Only the
+  // name itself, its numbered default and the launcher's word for a track on
+  // its timeline; every sentence around them is translated.
+  'arrangements.label': ['de', 'fr', 'nl'],
+  'arrangements.numbered': ['de', 'fr', 'nl'],
+  'launch.state.song': ['de', 'fr', 'nl'],
   // ⛔ **`Repitch` IS THE DAW WORD** — the tape-machine behaviour, where pitch
   // follows speed. ⚠ Ableton prints *Repitch* in its German, French, Spanish,
   // Italian, Dutch and Polish interfaces, and a `Neu tonhöhen` or a `Ponowna
@@ -527,6 +564,43 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.treble': ['id', 'vi'],
   'controlLabels.velocity': ['de', 'es', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'controlLabels.wow': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  // ── Wavelyne Grain Layers (TASK-464–466) ────────────────────────────────
+  //
+  // ⛔ Each the same reason as the lone word it is built on, registered above: "Kernel" and
+  // "Erosion" are the German words; "Rate" is the German control's word (`controlLabels.rate`)
+  // and "Sync" every Latin-script language's (`controlLabels.sync`), so "LFO 1 Rate" and
+  // "LFO 1 Sync" read as English does; "Source" is the French word (`finalcheck.layout.colSource`),
+  // so "Mod 1 Source" too. ⚠ Every other language and every other label of the device is checked.
+  'controlLabels.kernel': ['de'],
+  'controlLabels.erosion': ['de'],
+  'controlLabels.lFO1Rate': ['de'],
+  'controlLabels.lFO2Rate': ['de'],
+  'controlLabels.lFO3Rate': ['de'],
+  'controlLabels.lFO4Rate': ['de'],
+  'controlLabels.lFO1Sync': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.lFO2Sync': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.lFO3Sync': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.lFO4Sync': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.mod1Source': ['fr'],
+  'controlLabels.mod2Source': ['fr'],
+  'controlLabels.mod3Source': ['fr'],
+  'controlLabels.mod4Source': ['fr'],
+  'controlLabels.mod5Source': ['fr'],
+  'controlLabels.mod6Source': ['fr'],
+  'controlLabels.mod7Source': ['fr'],
+  'controlLabels.mod8Source': ['fr'],
+  'controlLabels.mod9Source': ['fr'],
+  'controlLabels.mod10Source': ['fr'],
+  'controlLabels.mod11Source': ['fr'],
+  'controlLabels.mod12Source': ['fr'],
+  'controlLabels.mod13Source': ['fr'],
+  'controlLabels.mod14Source': ['fr'],
+  'controlLabels.mod15Source': ['fr'],
+  'controlLabels.mod16Source': ['fr'],
+  // ⚠ The face's three group names that are the French words themselves.
+  'grainLayers.grains': ['fr'],
+  'grainLayers.expression': ['fr'],
+  'grainLayers.modulation': ['fr'],
   // ⚠ French spells "moment"/"moments" exactly as English does, and Dutch the
   // singular (its plural is `momenten`).
   'history.moments_one': ['fr', 'nl'],
@@ -685,6 +759,8 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'snap.quarter': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
   'snap.eighth': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
   'snap.sixteenth': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
+  // ⚠ And the thirty-second FL Studio's snap offers (TASK-437S), the same numeral.
+  'snap.thirtysecond': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
   // ⛔⛔ **`Sus4` IS A CHORD SYMBOL, NOT A WORD** — B5-5. ▶ It is written
   // exactly this way on every lead sheet, in every chord chart and in every DAW,
   // in every one of these languages. ⚠ Translating it into something a musician
@@ -1039,7 +1115,7 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⛔ A song's parts as the staircase names them: *Intro*, *Bridge* and
   // *Outro* are the studio words in German and Dutch, as `score:song.kind`
   // above already has them. French says *Destination*, *Section* and *Source*;
-  // Indonesian says *Target*; Italian producers say *Loudness*.
+  // Indonesian says *Target*.
   'finalcheck.staircase.kind.intro': ['de', 'nl'],
   'finalcheck.staircase.kind.bridge': ['de'],
   'finalcheck.staircase.kind.outro': ['de', 'nl'],
@@ -1048,7 +1124,30 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'finalcheck.report.source': ['fr'],
   'finalcheck.spec.target': ['id'],
   'finalcheck.report.target': ['id'],
-  'finalcheck.masters.loudness': ['it'],
+  // ── Wavelyne Retro Record (TASK-481) ────────────────────────────────────
+  //
+  // "Controller" is the German, Italian and Dutch studio word for a MIDI controller; Indonesian
+  // takes "Input" and "Level" as its own words for an interface's input and a signal's level.
+  'retro.footswitchLearned': ['de', 'it', 'nl'],
+  'retro.level': ['id'],
+  'retro.input': ['id'],
+  'retro.inputOne': ['id'],
+  // ── Wavelyne Storm (TASK-467) ───────────────────────────────────────────
+  //
+  // "Wind" is the German and the Dutch word for wind; "zone" is the French and the Dutch word for
+  // a zone, so a zone's name reads the same in both.
+  'controlLabels.wind': ['de', 'nl'],
+  'storm.zone': ['fr', 'nl'],
+  // ── Wavelyne Siren (TASK-461) ───────────────────────────────────────────
+  //
+  // "Rotor" is the German, Spanish, French, Indonesian, Dutch, Brazilian Portuguese and Turkish
+  // word for a rotor. "Envelope" is the Indonesian, Dutch, Brazilian Portuguese and Vietnamese
+  // studio word (as their Pitch Envelope controls already say), and "Velocity" is the studio word
+  // the catalogues already use for `controlLabels.velocity`, in the same nine languages.
+  'controlLabels.rotor': ['de', 'es', 'fr', 'id', 'nl', 'pt-BR', 'tr'],
+  'siren.sources.env1': ['id', 'nl', 'pt-BR', 'vi'],
+  'siren.sources.env2': ['id', 'nl', 'pt-BR', 'vi'],
+  'siren.sources.velocity': ['de', 'es', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
 };
 
 /**
@@ -1314,7 +1413,37 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // the heading over a producer's effects.
   'devices.groups': ['note', 'instrument', 'audio'],
   'editor.tools': ['select', 'draw', 'erase'],
-  'editor.snaps': ['bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
+  // ⛔ TASK-437T: and the roll's own finer snap and its two magnets (`RollToolbar`'s `SNAPS`;
+  // the thirty-second and the sixth of a step are the shared table's, said by `snap.*`).
+  'editor.snaps': [
+    'bar',
+    'half',
+    'quarter',
+    'eighth',
+    'sixteenth',
+    'triplet',
+    'sixthBeat',
+    'events',
+    'markers',
+    'off',
+  ],
+  // ⛔ TASK-437T: `CcLane` draws `` t(`editor.lfo.waves.${wave}`) `` for each of `LFO_WAVES`.
+  'editor.lfo.waves': ['sine', 'triangle', 'square', 'saw'],
+  // ⛔ TASK-437T: `NoteProperties` labels each of `NOTE_NUMBERS` `` t(`editor.props.${field}`) ``.
+  'editor.props': [
+    'start',
+    'length',
+    'pitch',
+    'velocity',
+    'release',
+    'chance',
+    'deviation',
+    'pan',
+    'fine',
+    'modX',
+    'modY',
+    'colour',
+  ],
   // ⛔⛔ **WHAT IS DRAWN BEHIND THE NOTES** — B5-1. `Editor.tsx` draws
   // `` t(`editor.ghostModes.${mode}`) `` for each of `GHOST_MODES`. ⚠ The two
   // here are that whole array; a third mode added there without a translation
@@ -1371,9 +1500,43 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   'editor.autoTools': ['draw', 'pencil', 'line', 'curve'],
   'editor.automationModes': ['read', 'write', 'latch', 'touch', 'off'],
   // The arrangement's snap picker. ⚠ Every member, for the same reason.
-  snap: ['adaptive', 'bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
-  // The arrangement's tool row.
-  tool: ['pointer', 'blade', 'draw'],
+  // ⛔ TASK-437S: FL Studio's finer snaps and its snap to events joined the one table.
+  snap: [
+    'adaptive',
+    'bar',
+    'half',
+    'quarter',
+    'eighth',
+    'sixteenth',
+    'triplet',
+    'thirtysecond',
+    'sixthStep',
+    'events',
+    'off',
+  ],
+  // ⛔ TASK-437S, the clip launcher (`launch/Launcher.tsx`): where a launch
+  // lands (Rust's `launch::Quantize::word`), what a track plays now
+  // (`Plays::word`), and a slot's state (`state/launch.ts`'s `slotState`, its
+  // `idle` drawn with no word).
+  'launch.on': ['bar', 'beat', 'off'],
+  'launch.state': ['song', 'clip', 'silence'],
+  'launch.slot': ['playing', 'queued'],
+  // ⛔ TASK-437S's second round: a scene's follow action (Rust's
+  // `project::FollowAction`, serde's camelCase words; `state/launch.ts`'s
+  // `FOLLOW`), the scene row's dropdown.
+  'launch.follow': ['none', 'next', 'previous', 'first', 'any', 'stop'],
+  // The arrangement's tool row. ⛔ Paint, erase, mute and slip joined at
+  // TASK-437O/437Q.
+  tool: ['pointer', 'blade', 'draw', 'paint', 'erase', 'mute', 'slip', 'audition'],
+  // ⛔ The arrangement's picker: what kind each entry is (TASK-437O).
+  'arrangement.pickerKind': ['rack', 'pattern', 'audio'],
+  // ⛔ The arrange menu's track size presets (TASK-437Q).
+  'arrangement.arrange.size': ['small', 'medium', 'large'],
+  // ⛔ TASK-437S: the picker's type and order dropdowns, and a marker's actions in the ruler's
+  // menu — each the whole list the control offers.
+  'arrangement.pickerFilters': ['all', 'rack', 'pattern', 'audio'],
+  'arrangement.pickerSorts': ['project', 'name', 'length', 'uses'],
+  'arrangement.rulerMenu.action': ['none', 'start', 'loop', 'skip', 'pause'],
   // Settings → Recording's count-in picker. ⛔ The list IS the owner's
   // requirement — off, 3–5 seconds, or 1–4 bars — so every member is named.
   countIn: ['off', 'seconds-3', 'seconds-4', 'seconds-5', 'bars-1', 'bars-2', 'bars-3', 'bars-4'],
@@ -1402,6 +1565,8 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   ],
   'score:lessons.section': ['beginner', 'elementary', 'intermediate'],
   'score:lessons.level': ['beginner', 'elementary', 'intermediate'],
+  // ⛔ TASK-437H: the course map's legend, one per mark a Day can carry.
+  'score:lessons.legendKind': ['passed', 'today', 'review', 'checkpoint', 'ahead'],
   'score:lessons.kind': [
     'read',
     'watch',
@@ -1599,6 +1764,34 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   ],
   'finalcheck.report.save': ['html', 'json', 'pdf'],
   'finalcheck.spec': ['target', 'tolerance', 'max'],
+  // ⛔ TASK-467–469 — Wavelyne Storm's eight surfaces (`StormSurface`) and its presets' three
+  // kinds, each a word on its face (`StormFace.tsx`).
+  'storm.surfaces': [
+    'leaf',
+    'tinRoof',
+    'puddle',
+    'window',
+    'umbrella',
+    'woodDeck',
+    'concrete',
+    'pond',
+  ],
+  'storm.kinds': ['rain', 'thunder', 'fullStorm'],
+  // ⛔ TASK-448 — Wavelyne Chord Trigger's control-zone keys (`ChordControl`), its editor's three
+  // rows of notes, and the scan's switches (`SwitchRole`), each a word on its face.
+  'chordTrigger.controls': [
+    'voiceLed',
+    'rootPosition',
+    'first',
+    'second',
+    'third',
+    'latch',
+    'letGo',
+  ],
+  'chordTrigger.rows': ['0', '1', '2'],
+  'chordTrigger.switches': ['single', 'next', 'select'],
+  // ⛔ TASK-449 — Wavelyne Glide's three lane steps (`LaneStep`), each said on its step.
+  'glide.steps': ['slide', 'hold', 'skip'],
   // ⛔ TASK-420 — a suggestion's reasons (`WhyKind`) and the roles a track is
   // heard as (`Role`), each a sentence or a word in `Suggestion.tsx`.
   'suggest.reason': [
@@ -1646,6 +1839,57 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'pad',
     'effects',
     'other',
+  ],
+  // ⛔ TASK-481: **Retro Record's refusals** (`retro/state.ts`'s `refusalOf`): the backend sends
+  // `retro.<name>`, and the page says `retro.refused.<name>` — every name in `REFUSALS`.
+  'retro.refused': [
+    'notConsented',
+    'nothingHeld',
+    'nothingInRange',
+    'overwritten',
+    'noFolder',
+    'notWritten',
+    'notLanded',
+    'unavailable',
+    'noWorker',
+    'rateChanged',
+    'outOfMemory',
+    'rate',
+    'notRemembered',
+    'hotkeyUnavailable',
+    'hotkeyUnreadable',
+    'hotkeyTaken',
+    'trayUnavailable',
+  ],
+  // ⛔ **Wavelyne Siren's face** — TASK-461, TASK-463 (`SirenFace.tsx`): a sound's kind beside its
+  // name, and the matrix's sources and destinations (`SirenSource`, `SirenDestination`).
+  'siren.kinds': ['siren', 'dub', 'raveStab', 'zap', 'spring'],
+  'siren.sources': [
+    'none',
+    'lfo1',
+    'lfo2',
+    'lfo3',
+    'env1',
+    'env2',
+    'modSeq',
+    'velocity',
+    'modWheel',
+    'pressure',
+    'key',
+    'random',
+  ],
+  'siren.destinations': [
+    'none',
+    'pitch',
+    'range',
+    'interval',
+    'lfo1Rate',
+    'lfo2Rate',
+    'lfo3Rate',
+    'tone',
+    'level',
+    'spinDown',
+    'pitchEnv',
   ],
 };
 

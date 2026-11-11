@@ -26,6 +26,7 @@ import { prepareCanvas } from '../../arrangement/draw';
 import { useEditor } from '../../../state/editor';
 
 import { readRollPalette, type RollPalette } from './draw';
+import { previewNotes } from './preview';
 import { GUTTER_WIDTH, tickToX, type TimeAxis } from './layout';
 
 /** How wide one bar is drawn. */
@@ -100,12 +101,27 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
     ctx.fillStyle = colours.border;
     ctx.fillRect(GUTTER_WIDTH - 1, 0, 1, height);
 
-    for (const note of view.notes) {
-      const value = pending.current.get(note.id) ?? read(note);
+    // ⛔ TASK-437E (the owner: *"the velocity for that note should follow where the note is
+    // dragged to"*): the bars of the notes in flight, where the notes are going.
+    // ⛔ TASK-437R: a lane either side of zero (pan, fine pitch) draws from its middle line.
+    const bipolar = min < 0;
+    if (bipolar) {
+      ctx.fillStyle = colours.border;
+      ctx.fillRect(GUTTER_WIDTH, Math.round(height / 2), width - GUTTER_WIDTH, 1);
+    }
+    for (const note of previewNotes(view.notes)) {
       const x = GUTTER_WIDTH + tickToX(note.startTick, layout);
       if (x < GUTTER_WIDTH - BAR_WIDTH || x > width) continue;
-      const tall = (Math.min(max, Math.max(min, value)) / max) * (height - 4);
+      const value = Math.min(max, Math.max(min, pending.current.get(note.id) ?? read(note)));
       ctx.fillStyle = chosen.has(note.id) ? colours.signal : colours.primary;
+      if (bipolar) {
+        const middle = height / 2;
+        const reach = (value / Math.max(max, -min)) * (middle - 2);
+        // ⚠ One pixel at the middle for a centred note, as a zero bar draws below.
+        ctx.fillRect(x, middle - Math.max(0, reach), BAR_WIDTH, Math.max(1, Math.abs(reach)));
+        continue;
+      }
+      const tall = (value / max) * (height - 4);
       // ⚠ **A zero-valued bar still draws one pixel.** A chance of 0 or a
       // deviation of 0 is a real setting, and a lane that drew nothing for it
       // would be indistinguishable from a lane with no note there at all.
@@ -147,9 +163,15 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
 
   if (view === undefined) return null;
 
-  /** The value a y is worth, in this lane's own range. */
-  const valueAt = (y: number, height: number): number =>
-    Math.min(max, Math.max(min, Math.round(((height - y) / Math.max(1, height)) * max)));
+  /**
+   * The value a y is worth, in this lane's own range. ⛔ TASK-437R: a lane either side of
+   * zero runs from its floor at the bottom to its top at the top, zero in the middle.
+   */
+  const valueAt = (y: number, height: number): number => {
+    const share = (height - y) / Math.max(1, height);
+    const raw = min < 0 ? min + share * (max - min) : share * max;
+    return Math.min(max, Math.max(min, Math.round(raw)));
+  };
 
   const paint = (event: React.PointerEvent<HTMLDivElement>): void => {
     const rect = event.currentTarget.getBoundingClientRect();

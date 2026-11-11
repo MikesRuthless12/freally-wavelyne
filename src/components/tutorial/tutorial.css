@@ -77,15 +77,18 @@
   display: none;
 }
 
-.wavelyne-tutorial-actions {
+/* ⛔⛔ THE LAYOUT PASS (TASK-437I): Back and ✕ are small icons in the bar, and
+ * the card's ONE rendered key, Next, sits at its foot — the app's one key
+ * width, which the card's 320 px holds. */
+.wavelyne-tutorial-icons {
   display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-1);
 }
 
-.wavelyne-tutorial-actions .wavelyne-strip-button {
-  padding-inline: var(--space-3);
-  font-size: var(--text-small);
+.wavelyne-tutorial-actions {
+  display: flex;
+  justify-content: center;
 }
 
 /* ✓ beside Help ▸ Tutorial once it has been finished — a mark, never a lock. */

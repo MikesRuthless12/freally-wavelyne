@@ -74,6 +74,13 @@ const sent = (command: string): unknown[] =>
     .filter(([name]) => name === command)
     .map(([, args]) => args);
 
+/** ⛔ A row of the grid (TASK-437I), by its device's type id. */
+function rowOf(typeId: string): HTMLElement {
+  const row = screen.getByTestId(`browser-device-${typeId}`).closest<HTMLElement>('[role="row"]');
+  if (row === null) throw new Error(`${typeId} is not in a row of a grid`);
+  return row;
+}
+
 function at(view: Destination): void {
   useBrowser.setState({
     history: { entries: [{ kind: 'categories' }, view], cursor: 1 },
@@ -150,13 +157,16 @@ describe('⛔ FR-102 — all 1,648 instruments, in virtualised rows', () => {
     await settle();
 
     const list = screen.getByTestId('browser-devices');
-    const drawn = within(list).getAllByRole('option');
+    const drawn = within(list).getAllByRole('row');
     // ⛔ A virtualised list draws what is in view, never every row.
     expect(drawn.length).toBeGreaterThan(5);
     expect(drawn.length).toBeLessThan(60);
-    // ⚠ …and still says how long the list is, and where each row sits in it.
-    expect(drawn[0]).toHaveAttribute('aria-setsize', '1648');
-    expect(drawn[0]).toHaveAttribute('aria-posinset', '1');
+    // ⚠ …and still says how long the list is, and where each row sits in it — the grid's
+    // own count and index (TASK-437I), every row numbered in the WHOLE list.
+    expect(list).toHaveAttribute('aria-rowcount', '1648');
+    expect(drawn.map((row) => row.getAttribute('aria-rowindex'))).toEqual(
+      drawn.map((_, at) => String(at + 1)),
+    );
     // ⚠ The rows not drawn are stood for by space, so the scrollbar is the whole list's.
     expect(screen.getByTestId('browser-gap-after')).toBeInTheDocument();
     expect(list.querySelectorAll('li[data-virtual-row]').length).toBe(drawn.length);
@@ -169,9 +179,16 @@ describe('⛔ FR-102 — all 1,648 instruments, in virtualised rows', () => {
     await settle();
     const { setPreviewFilter } = await import('../../state/preview');
     act(() => setPreviewFilter('Instrument 1647'));
-    const drawn = within(screen.getByTestId('browser-devices')).getAllByRole('option');
+    const list = screen.getByTestId('browser-devices');
+    const drawn = within(list).getAllByRole('row');
     expect(drawn).toHaveLength(1);
-    expect(drawn[0]).toHaveAttribute('data-type-id', 'factory.instrument1647');
+    expect(drawn[0]?.querySelector('[data-type-id]')).toHaveAttribute(
+      'data-type-id',
+      'factory.instrument1647',
+    );
+    // ⚠ The count a reader is told is the narrowed list's, and the one row is its first.
+    expect(list).toHaveAttribute('aria-rowcount', '1');
+    expect(drawn[0]).toHaveAttribute('aria-rowindex', '1');
   });
 });
 
@@ -202,8 +219,9 @@ describe('⛔ FR-102 — the window follows the panel’s own scroller', () => {
     fireEvent.scroll(panel);
     await settle();
 
-    const first = within(list).getAllByRole('option')[0];
-    expect(Number(first?.getAttribute('aria-posinset'))).toBeGreaterThan(150);
+    const first = within(list).getAllByRole('row')[0];
+    expect(Number(first?.getAttribute('aria-rowindex'))).toBeGreaterThan(150);
+    expect(list).toHaveAttribute('aria-rowcount', '1648');
     expect(screen.getByTestId('browser-gap-before')).toBeInTheDocument();
   });
 
@@ -230,7 +248,7 @@ describe('⛔ FR-102 — the window follows the panel’s own scroller', () => {
 
     const top = screen.getByTestId('browser-device-factory.instrument0');
     act(() => top.focus());
-    expect(top).toHaveAttribute('aria-selected', 'true');
+    expect(rowOf('factory.instrument0')).toHaveAttribute('aria-selected', 'true');
 
     // ⚠ The panel scrolled two hundred rows down — by the wheel, not the keys.
     const list = screen.getByTestId('browser-devices');
@@ -245,10 +263,7 @@ describe('⛔ FR-102 — the window follows the panel’s own scroller', () => {
     ).toBe('factory.instrument0');
     fireEvent.keyDown(focused ?? document.body, { key: 'ArrowDown' });
     await settle();
-    expect(screen.getByTestId('browser-device-factory.instrument1')).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(rowOf('factory.instrument1')).toHaveAttribute('aria-selected', 'true');
     expect(document.activeElement?.getAttribute('data-type-id')).toBe('factory.instrument1');
   });
 
@@ -275,10 +290,7 @@ describe('⛔ FR-102 — the window follows the panel’s own scroller', () => {
     act(() => screen.getByTestId('browser-device-factory.instrument0').focus());
     const star = screen.getByTestId('browser-star-factory.instrument5');
     act(() => star.focus());
-    expect(screen.getByTestId('browser-device-factory.instrument5')).toHaveAttribute(
-      'aria-selected',
-      'false',
-    );
+    expect(rowOf('factory.instrument5')).toHaveAttribute('aria-selected', 'false');
 
     const list = screen.getByTestId('browser-devices');
     list.getBoundingClientRect = () => ({ top: -56 * 200 }) as DOMRect;
@@ -289,10 +301,46 @@ describe('⛔ FR-102 — the window follows the panel’s own scroller', () => {
       document.activeElement?.getAttribute('data-testid'),
       'the row holding focus left the document and took focus with it',
     ).toBe('browser-star-factory.instrument5');
-    expect(screen.getByTestId('browser-device-factory.instrument0')).toHaveAttribute(
-      'aria-selected',
-      'true',
+    expect(rowOf('factory.instrument0')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  // ⛔ TASK-437I: the grid is ONE tab stop — the cell the walk last held. ▶ A stop on a row that
+  // left the document is no stop at all: Tab would pass over the whole list. So the row the walk
+  // holds is kept drawn wherever the panel is scrolled, as the selected one is (R5-3).
+  it('⛔ the grid’s one tab stop stays in the document when its row is scrolled away', async () => {
+    served = LIBRARY;
+    const { go } = await import('../../state/browser');
+    render(
+      <div data-testid="panel" style={{ overflowY: 'auto' }}>
+        <button type="button" data-testid="elsewhere">
+          elsewhere
+        </button>
+        <Browser />
+      </div>,
     );
+    await settle();
+    const panel = screen.getByTestId('panel');
+    Object.defineProperty(panel, 'clientHeight', { configurable: true, value: 560 });
+    await act(async () => {
+      await go({ kind: 'place', place: 'starred' });
+    });
+    await settle();
+
+    act(() => screen.getByTestId('browser-star-factory.instrument5').focus());
+    // ⚠ Focus leaves the list for the rest of the window, as a Tab away does.
+    act(() => screen.getByTestId('elsewhere').focus());
+
+    const list = screen.getByTestId('browser-devices');
+    list.getBoundingClientRect = () => ({ top: -56 * 200 }) as DOMRect;
+    fireEvent.scroll(panel);
+    await settle();
+
+    const stops = [...list.querySelectorAll<HTMLElement>('[tabindex="0"]')];
+    expect(
+      stops.map((stop) => stop.dataset['testid']),
+      'the list lost its tab stop',
+    ).toEqual(['browser-star-factory.instrument5']);
+    expect(rowOf('factory.instrument5')).toHaveAttribute('aria-rowindex', '6');
   });
 
   // ⛔ F3P-7, M3's closeout round three (2026-10-31). ▶ The row let go of its place on any
@@ -355,11 +403,10 @@ describe('⛔ FR-102 — folders: a shelf opens into its families', () => {
       place: 'instruments',
       folder: 'Keys',
     });
-    const drawn = within(screen.getByTestId('browser-devices')).getAllByRole('option');
-    expect(drawn.map((each) => each.getAttribute('data-type-id'))).toEqual([
-      'factory.instrument0',
-      'factory.instrument2',
-    ]);
+    const drawn = within(screen.getByTestId('browser-devices')).getAllByRole('row');
+    expect(
+      drawn.map((each) => each.querySelector('[data-type-id]')?.getAttribute('data-type-id')),
+    ).toEqual(['factory.instrument0', 'factory.instrument2']);
     // ⚠ Inside a folder the bar names it, and there are no folders to open.
     expect(screen.getByTestId('explorer-location')).toHaveTextContent('Keys');
     expect(screen.queryByTestId('browser-families')).not.toBeInTheDocument();
@@ -673,7 +720,7 @@ describe('⛔ FR-102A — PACK', () => {
     expect(screen.queryByTestId('pack-slot-1')).not.toBeInTheDocument();
   });
 
-  it('⚠ a full rack refuses on the key, with the reason on its title', async () => {
+  it('⚠ a full rack refuses on the key, with the reason on its tooltip', async () => {
     pack = {
       slots: Array.from({ length: 25 }, (_, at) => ({
         typeId: `factory.instrument${at}`,
@@ -688,7 +735,7 @@ describe('⛔ FR-102A — PACK', () => {
     await settle();
     const key = screen.getByTestId('browser-pack-factory.instrument0');
     expect(key).toBeDisabled();
-    expect(key.getAttribute('title')).toContain('25');
+    expect(key.getAttribute('data-tip')).toContain('25');
   });
 });
 

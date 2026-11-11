@@ -180,16 +180,20 @@ describe('a toggle that is on', () => {
     // finding these, every assertion below passes over nothing.
     expect(onRules.length).toBeGreaterThan(8);
     for (const known of [
-      'wavelyne-panel-button',
+      // ⚠ THE LAYOUT PASS (TASK-437I): the titlebar's regions are the kit's icon toggles now —
+      // its cap, which every icon toggle of the pass wears.
+      'wavelyne-kit-cap',
       'wavelyne-strip-button',
       'wavelyne-transport-button',
       'wavelyne-transport-beat',
       'wavelyne-roll-button',
       'wavelyne-drums-cell',
-      'wavelyne-preview-button',
-      'wavelyne-browser-pill',
-      'wavelyne-device-rack-button',
-      // ⛔ TASK-378, stage 2: the envelope editor's envelope and A/B segments
+      // ⚠ THE LAYOUT PASS (TASK-437I): the preview's Loop and the browser's star are the kit's icon
+      // toggles now (its cap above); the preview's direction and the pitch-mod pills its segmented
+      // switch, the family and part pills its multi-select dropdowns — no class of their own here.
+      // ⚠ THE LAYOUT PASS (TASK-437I): the rack's Collapse is the kit's icon toggle now, its cap
+      // above; the envelope editor's A/B the kit's segmented switch (its envelopes stay below).
+      // ⛔ TASK-378, stage 2: the envelope editor's envelope segments
       'wavelyne-envelope-pick',
       // ⚠ Phase M5's lessons' switches (Read Aloud, Listen, Monitor, Show me's Loop) are the
       // hardware set's rendered switch, `wavelyne-toggle` (ART above), since 425.2 — no class of

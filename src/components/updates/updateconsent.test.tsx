@@ -171,3 +171,17 @@ describe('UpdateConsent is a modal, and behaves like one', () => {
     expect(usePreferences.getState().updateCheckAsked).toBe(false);
   });
 });
+
+describe('⛔ THE LAYOUT PASS (TASK-437I) — one rendered key, the other answer worded', () => {
+  it('Yes is the ONE rendered key, No a text button, both still answers', () => {
+    render(<UpdateConsent />);
+    const yes = screen.getByTestId('update-consent-yes');
+    expect(Array.from(document.querySelectorAll('.wavelyne-hard-button'))).toEqual([yes]);
+    expect(yes).toHaveAttribute('data-primary', 'true');
+    const no = screen.getByTestId('update-consent-no');
+    expect(no).toHaveClass('wavelyne-textbutton');
+    fireEvent.click(no);
+    expect(usePreferences.getState().updateCheckAsked).toBe(true);
+    expect(usePreferences.getState().updateCheckAtLaunch).toBe(false);
+  });
+});

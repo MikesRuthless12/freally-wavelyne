@@ -37,7 +37,8 @@ import { setArmed } from '../../state/transport';
 import { Glyph } from '../glyphs/Glyph';
 
 import { TrackDragHandle } from './DragOut';
-import { clampTrackHeight, hexOf } from './layout';
+import { CLIP_COLOURS, clampTrackHeight, hexOf } from './layout';
+import { IconButton } from '../kit/IconButton';
 import { LockToggle } from './LockToggle';
 import { HardToggle } from '../hardware/HardButton';
 
@@ -52,19 +53,6 @@ const KIND_LABEL: Record<string, 'mixer.kind.audio' | 'mixer.kind.midi' | 'mixer
   midi: 'mixer.kind.midi',
   group: 'mixer.kind.group',
 };
-
-/**
- * The colours a track may be recoloured to.
- *
- * ⚠ **A fixed palette rather than a free picker**, and `tokens.css` says why:
- * every one of these is checked for contrast in both themes, so a recoloured
- * project is still readable on somebody else's display. A free picker is how a
- * producer chooses a colour that is invisible in the light theme.
- */
-const COLOURS = [
-  0x00c8_5a5a, 0x00c8_9b5a, 0x00c8_c85a, 0x005a_c86e, 0x005a_9bc8, 0x008b_5ac8, 0x00c8_5a9b,
-  0x0078_8296,
-];
 
 export function TrackHeader({
   track,
@@ -304,46 +292,45 @@ export function TrackHeader({
             >
               I
             </HardToggle>
-            <button
-              type="button"
-              className="wavelyne-strip-button"
-              data-role="colour"
+            {/* ⛔ THE LAYOUT PASS (TASK-437I): the colour and the remove are the
+                kit's icon caps; M, S, R and I stay the hardware set's keys,
+                the same four the mixer's strips carry. */}
+            <IconButton
+              label={t('arrangement.recolour', { track: track.name })}
+              glyph="colour"
+              size="sm"
               aria-expanded={picking}
-              aria-label={t('arrangement.recolour', { track: track.name })}
               data-hint={t('hints.trackColour')}
-              data-testid={`track-colour-${track.id}`}
+              testId={`track-colour-${track.id}`}
               onClick={() => {
                 setPicking((open) => !open);
               }}
-            >
-              ●
-            </button>
-            <button
-              type="button"
-              className="wavelyne-strip-button"
-              data-role="remove"
-              aria-label={t('mixer.removeTrackNamed', { track: track.name })}
+            />
+            <IconButton
+              label={t('mixer.removeTrackNamed', { track: track.name })}
+              glyph="cancel"
+              size="sm"
               data-hint={t('hints.removeTrack')}
-              data-testid={`track-remove-${track.id}`}
+              testId={`track-remove-${track.id}`}
               onClick={() => {
                 void removeTrack(track.id);
               }}
-            >
-              ✕
-            </button>
+            />
           </div>
         )}
       </div>
 
       {picking && (
         <div className="wavelyne-track-colours" role="group" aria-label={t('arrangement.colours')}>
-          {COLOURS.map((colour) => (
+          {CLIP_COLOURS.map((colour) => (
             <button
               key={colour}
               type="button"
               className="wavelyne-track-swatch"
               style={{ background: hexOf(colour) }}
-              aria-label={t('arrangement.colourNumber', { number: COLOURS.indexOf(colour) + 1 })}
+              aria-label={t('arrangement.colourNumber', {
+                number: CLIP_COLOURS.indexOf(colour) + 1,
+              })}
               onClick={() => {
                 setPicking(false);
                 void edit({ do: 'setTrackColor', track: track.id, color: colour });

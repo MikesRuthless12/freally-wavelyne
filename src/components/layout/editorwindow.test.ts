@@ -64,10 +64,18 @@ const MEASURED = {
   regionBorder: 2,
   /** The region's header — glyph and name. */
   regionHeader: 28,
-  /** The editor's Clip / Device rack tabs. */
-  editorTabs: 24,
-  /** The piano roll's toolbar: three rows of keys at this width. */
-  toolbar: 235,
+  /**
+   * The editor's Clip / Device rack tabs — ⛔ THE LAYOUT PASS (TASK-437D): the kit's tab
+   * rail, 28 px tabs in a 3 px well with its border. ⚠ From the stylesheet; the release
+   * probe measures it.
+   */
+  editorTabs: 36,
+  /**
+   * The piano roll's toolbar — ⛔ TASK-437D/437G: ONE row of icons, 40 px and its rule
+   * (it was three rows of keys, 235 px). ⚠ From the stylesheet; the release probe
+   * measures it.
+   */
+  toolbar: 41,
   /** The automation lane: its head on one row (from 1350 wide) and its 96 px surface. */
   automation: 149,
   /** The take lanes' own row, above its lanes. */
@@ -106,7 +114,7 @@ const sum = (): number =>
 
 describe('⛔⛔ the editor’s window opens tall enough for all of it (TASK-398B)', () => {
   it('⛔ is the measured sum: toolbar, two octaves, automation lane, take lanes', () => {
-    expect(Math.ceil(sum())).toBe(1014);
+    expect(Math.ceil(sum())).toBe(928);
     expect(rustConst('EDITOR_WINDOW_HEIGHT'), 'window.rs opens the editor at another height').toBe(
       Math.ceil(sum()),
     );
@@ -127,11 +135,12 @@ describe('⛔⛔ the editor’s window opens tall enough for all of it (TASK-398
     const root = declarationsIn(readTokensCss(), ':root');
     const kit = themeDeclarations('dark');
     const arrangement = stripComments(
-      readFileSync(join(ROOT, 'src', 'styles', 'arrangement.css'), 'utf8'),
+      readFileSync(join(ROOT, 'src', 'styles', 'arrangement.css'), 'utf8') +
+        readFileSync(join(ROOT, 'src', 'styles', 'editor.css'), 'utf8'),
     );
 
     it('the roll’s rows and the take lanes', () => {
-      expect(ROW_HEIGHT).toBe(14);
+      expect(ROW_HEIGHT).toBe(18);
       expect(LANE_HEIGHT).toBe(44);
     });
 

@@ -40,10 +40,21 @@ pub fn render_stereo(
     right: &[f64],
     block: usize,
 ) -> (Vec<f64>, Vec<f64>) {
+    render_stereo_in(device, left, right, block, true)
+}
+
+/// [`render_stereo`] with the transport rolling or stopped, as `rolling` says.
+fn render_stereo_in(
+    device: &mut dyn StockDevice,
+    left: &[f64],
+    right: &[f64],
+    block: usize,
+    rolling: bool,
+) -> (Vec<f64>, Vec<f64>) {
     let frames = left.len().min(right.len());
     let context = Context {
         sample_rate: GATE_RATE,
-        rolling: true,
+        rolling,
         ..Context::default()
     };
     let block = block.max(1);
@@ -245,6 +256,34 @@ pub fn measure_db_at_level(
     level::to_db(measured / amplitude)
 }
 
+/// ⛔ **One preset line, parsed, applied to a freshly built `type_id` and written back as
+/// itself** — the round trip every device's preset test makes. `name` labels a failure.
+///
+/// # Panics
+/// When the line does not parse, the device does not build, the recipe does not apply, or it
+/// does not write back as the same line.
+pub fn assert_preset_round_trips(type_id: &str, name: &str, line: &str) {
+    let recipe = crate::preset::from_recipe(line).unwrap_or_else(|error| panic!("{name}: {error}"));
+    let Some(mut device) = registry::build(type_id, GATE_RATE, 512) else {
+        panic!("{name}: {type_id} does not build");
+    };
+    recipe
+        .apply(device.as_mut())
+        .unwrap_or_else(|error| panic!("{name}: {error}"));
+    assert_eq!(crate::preset::to_recipe(device.as_ref()), line, "{name}");
+}
+
+/// ⛔ **The devices that play a pattern of their own while the transport rolls**, by type and
+/// the switch that turns it on: the one exception [`silence_in_silence_out`] makes, and only for
+/// that switch's on values (488.4).
+const PLAYS_ITS_OWN_PATTERN: &[(&str, &str)] = &[("groove_kit", "pattern")];
+
+fn plays_its_own_pattern(type_id: &str, param: &str) -> bool {
+    PLAYS_ITS_OWN_PATTERN
+        .iter()
+        .any(|&(device, switch)| device == type_id && switch == param)
+}
+
 /// ⛔ **Silence in, silence out** — over every parameter's extremes.
 ///
 /// ▶ **The check that catches a device making noise from nothing**: an
@@ -283,7 +322,14 @@ pub fn silence_in_silence_out(type_id: &str) -> bool {
         for value in [param.min, param.default, param.max] {
             device.set_param(index, value);
             device.reset();
-            let output = render(device.as_mut(), &silence, 64);
+            // ⛔ 488.4 (2026-11-09): a device that PLAYS ITS OWN PATTERN while the transport rolls
+            // (Wavelyne Groove Kit's *Pattern* On) is meant to sound with no notes in: that is the
+            // pattern playing, not noise from nothing. This gate passed it only while a bug dropped
+            // the pattern's first notes on Play (VB-7). So with its pattern on it is held to the
+            // property it really has: silent with the transport STOPPED. Every other setting of it,
+            // and every other device, still renders rolling.
+            let rolling = !(value > 0.0 && plays_its_own_pattern(type_id, param.id));
+            let (output, _) = render_stereo_in(device.as_mut(), &silence, &silence, 64, rolling);
             if output
                 .iter()
                 .any(|sample| !sample.is_finite() || *sample != 0.0)

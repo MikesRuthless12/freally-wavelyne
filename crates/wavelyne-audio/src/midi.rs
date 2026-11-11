@@ -88,6 +88,25 @@ pub enum Message {
         /// 0–127.
         value: u8,
     },
+    /// ⛔⛔ **ONE NOTE'S OWN TIMBRE**, 0–127 — TASK-437T: the piano roll's Mod X, for an
+    /// instrument that takes it per note (`wavelyne_dsp::registry::note_axes`), just after the
+    /// note's strike. ⚠ The arrangement's alone: MIDI 1.0 has no per-note timbre (MPE spends a
+    /// channel a note on it), so [`decode`] makes none.
+    NoteTimbre {
+        /// Which sounding note, 0–127.
+        note: u8,
+        /// 0–127, 0 at rest.
+        value: u8,
+    },
+    /// ⛔⛔ **ONE NOTE'S OWN PRESSURE**, 0–127 — TASK-437T: the roll's Mod Y, the same way. ⚠ The
+    /// arrangement's alone too: a keyboard's polyphonic aftertouch is still refused at
+    /// [`decode`].
+    NotePressure {
+        /// Which sounding note, 0–127.
+        note: u8,
+        /// 0–127.
+        value: u8,
+    },
     /// ⛔ **Everything sounding stops, now.**
     ///
     /// ⛔ **A real MIDI message and a real panic button.** Controllers 120
@@ -413,6 +432,8 @@ pub(crate) fn pack(event: Event) -> u64 {
         Message::PitchBend { semitones, range } => (3, u64::from(bend_bits(semitones, range))),
         Message::AllNotesOff => (4, 0),
         Message::ChannelPressure { value } => (5, u64::from(value)),
+        Message::NoteTimbre { note, value } => (6, u64::from(note) << 8 | u64::from(value)),
+        Message::NotePressure { note, value } => (7, u64::from(note) << 8 | u64::from(value)),
     };
     u64::from(event.frame) << 40 | kind << 32 | payload
 }
@@ -443,6 +464,8 @@ pub(crate) fn unpack(word: u64) -> Event {
         3 => bend_from_bits(u32::try_from(payload).unwrap_or(0)),
         4 => Message::AllNotesOff,
         5 => Message::ChannelPressure { value: b },
+        6 => Message::NoteTimbre { note: a, value: b },
+        7 => Message::NotePressure { note: a, value: b },
         _ => Message::NoteOff {
             note: a,
             velocity: b,
@@ -1180,6 +1203,38 @@ mod tests {
         assert_eq!(
             decode(&[0x90, 60, 100], &Filter::default()),
             Ok(Message::note_on(60, 100))
+        );
+    }
+
+    #[test]
+    fn a_notes_own_timbre_and_pressure_and_its_release_cross_a_word_exactly() {
+        // ⛔ TASK-437T: the roll's per-note Mod X and Mod Y, and a note-off's release velocity,
+        // ride the scheduler's ring as they went in.
+        for message in [
+            Message::NoteTimbre { note: 0, value: 0 },
+            Message::NoteTimbre {
+                note: 127,
+                value: 127,
+            },
+            Message::NotePressure {
+                note: 61,
+                value: 40,
+            },
+            Message::NoteOff {
+                note: 62,
+                velocity: 20,
+            },
+        ] {
+            let event = Event {
+                frame: 4_095,
+                message,
+            };
+            assert_eq!(unpack(pack(event)), event, "{event:?} did not cross");
+        }
+        // ⚠ And no cable makes one: polyphonic aftertouch is still refused.
+        assert_eq!(
+            decode(&[0xA0, 60, 100], &Filter::default()),
+            Err(Rejected::NotHandled)
         );
     }
 

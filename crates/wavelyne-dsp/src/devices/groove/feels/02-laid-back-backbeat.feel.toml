@@ -1,0 +1,38 @@
+format_version = 1
+
+[meta]
+id = "laid-back-backbeat"
+name = "Laid-Back Backbeat"
+genre = ["pop", "rock", "soul"]
+reference_bpm = 90
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "The snare settles behind the beat, two a little later than four; the kick sits on it; the hats lean late; ghosts at half level."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.4
+
+[lane.kick]
+offset_ms = [-2, 0, 1, 0, 0, 0, 1, 0, 2, 0, 3, 0, 0, 0, 2, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.snare]
+offset_ms = [0, 0, 0, 0, 20, 0, 0, 12, 0, 0, 12, 0, 16, 0, 0, 12]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 0.5, 1, 1, 1, 1, 0.5]
+
+[lane.hat_closed]
+offset_ms = [4, 7, 5, 7, 4, 7, 6, 8, 4, 7, 5, 7, 4, 7, 6, 8]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.hat_open]
+offset_ms = [4, 7, 5, 7, 4, 7, 6, 8, 4, 7, 5, 7, 4, 7, 6, 8]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

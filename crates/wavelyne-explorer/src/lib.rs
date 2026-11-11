@@ -17,7 +17,9 @@ pub mod midi_preview;
 pub mod onsets;
 pub mod pack;
 pub mod peaks;
+pub mod regions;
 pub mod resample;
+pub mod similar;
 pub mod smf;
 pub mod stream;
 

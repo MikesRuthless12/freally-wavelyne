@@ -228,7 +228,7 @@
   cursor: pointer;
 }
 
-.wavelyne-region-detach:hover {
+.wavelyne-region-detach:hover:not(:disabled) {
   border-color: var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-text);
@@ -326,7 +326,7 @@
   cursor: row-resize;
 }
 
-.wavelyne-splitter:hover,
+.wavelyne-splitter:hover:not(:disabled),
 .wavelyne-splitter:focus-visible {
   background-color: var(--color-primary-ink);
 }
@@ -663,75 +663,125 @@
   font-size: var(--text-micro);
 }
 
+/* ⛔⛔ **A strip's and a card's pickers, as the layout pass's selector window** —
+ * TASK-437I. ⚠ Still the platform's own `<select>` (its keyboard, its list, its
+ * `aria-invalid` for an input the device lacks), restyled around: the well's
+ * floor, the control line, the window's radius, its label engraved above. */
+.wavelyne-strip .wavelyne-strip-input select,
+.wavelyne-device-sidechain select {
+  min-block-size: 28px;
+  padding-inline: var(--space-1);
+  border-color: var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-well);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.wavelyne-strip .wavelyne-strip-input select:hover:not(:disabled),
+.wavelyne-device-sidechain select:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+}
+
+.wavelyne-strip .wavelyne-strip-input select:focus-visible,
+.wavelyne-device-sidechain select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-strip .wavelyne-strip-input-label,
+.wavelyne-device-sidechain .wavelyne-strip-input-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
 /* ⚠ The region name reads as context rather than as the sentence, so it is
  * dimmer and set apart — the hint is what the eye should land on. */
 .wavelyne-status-region {
   flex: none;
-  padding-right: var(--space-2);
-  border-right: 1px solid var(--color-border);
-  margin-right: var(--space-2);
+  padding-inline-end: var(--space-2);
+  border-inline-end: 1px solid var(--color-border);
+  margin-inline-end: var(--space-2);
   color: var(--color-text-2);
   font-size: var(--text-small);
   white-space: nowrap;
 }
 
+/* ⛔⛔ **THE TRANSPORT BAR, LAID OUT** — THE LAYOUT PASS, TASK-437I (the owner's
+ * pick, direction C; `design-system/freally-wavelyne/MASTER.md`). On the
+ * chassis, a lit edge under it: Play, Stop and Record side by side in ONE
+ * recessed well; the takes folder, the prompter and the metronome as caps;
+ * Pattern / Song a segmented switch in a well of its own; the state and what
+ * Record will capture as LED words. The groups are split by the kit's rule.
+ * ⚠ On a narrow window it wraps, never overflows. ⚠ No rendered key: the
+ * transport never had one (owner, 2026-10-06), and keeps none. */
 .wavelyne-transport {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--kit-chassis);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
 }
 
 .wavelyne-transport-buttons {
   display: flex;
   gap: var(--space-1);
+  padding: 3px;
 }
 
-/* ⛔⛔ **PATTERN / SONG** — TASK-387C, FL Studio's switch. Two transport
- * buttons joined into one control, so they read as one choice rather than two
- * commands. ⚠ Their look is the transport's toggles' (gray off, white under the
- * pointer, Freally green on, its own `:hover`) — no second rule for it. */
-.wavelyne-transport-listen {
+.wavelyne-transport-tools {
   display: flex;
   align-items: center;
-}
-
-.wavelyne-transport-listen > .wavelyne-transport-button {
-  padding: 0 var(--space-2);
-  font-size: var(--text-small);
-}
-
-.wavelyne-transport-listen > .wavelyne-transport-button:first-child {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.wavelyne-transport-listen > .wavelyne-transport-button + .wavelyne-transport-button {
-  margin-left: -1px;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-
-/* ⚠ The pressed side's green border sits over its neighbour's gray one. */
-.wavelyne-transport-listen > .wavelyne-transport-button[aria-pressed='true'] {
-  position: relative;
+  gap: var(--space-1);
 }
 
 /* ⛔ § F-35's floor again: a transport button is the one a producer hits
- * without looking, so it never shrinks below the minimum hit target. */
+ * without looking, so it never shrinks below the minimum hit target — here a
+ * 30 px flush cap that sinks when pressed (the kit's cap, drawn by the
+ * transport's own class because Record is red). */
 .wavelyne-transport-button {
-  min-width: var(--hit-target-min);
-  min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 30px;
+  min-block-size: 30px;
+  padding: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 0 rgb(0 0 0 / 28%);
   color: var(--color-text-2);
+  font: inherit;
+  cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-transport-button > svg {
+  inline-size: 16px;
+  block-size: 16px;
+  pointer-events: none;
+}
+
+/* ⚠ The cap sinks: an inner shadow, no transform (none under reduced motion). */
+.wavelyne-transport-button:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 45%);
 }
 
 /* ⚠ A disabled transport is dimmed, never hidden. A button that disappears
@@ -755,14 +805,57 @@
  * whatever their specificity — and the on rule's own `:hover` selector
  * outranks the hover, so Play pressed under the pointer stays green. */
 .wavelyne-transport-button:not([data-role='record']):hover:not(:disabled) {
-  background: var(--color-surface-2);
+  border-color: var(--color-ctl-line-hover);
   color: var(--color-text);
 }
 
 .wavelyne-transport-button:not([data-role='record'])[aria-pressed='true'],
 .wavelyne-transport-button:not([data-role='record'])[aria-pressed='true']:hover:not(:disabled) {
-  background: var(--color-surface-2);
+  background: var(--color-cap-latched);
   border-color: var(--color-primary-ink);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 50%),
+    0 1px 0 var(--kit-lit-edge);
+  color: var(--color-primary-ink);
+}
+
+/* ⛔⛔ **PATTERN / SONG** — TASK-387C, FL Studio's switch; since TASK-437I a
+ * segmented switch: two caps side by side in a recessed well, the pressed one
+ * raised and green (`aria-pressed` per cap, MASTER.md § 2), the other flush with
+ * the well's floor. ⚠ After the transport's own rules, so it draws over them;
+ * the on rule keeps its own `:hover` (TASK-340). */
+.wavelyne-transport-listen {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+}
+
+.wavelyne-transport-listen > .wavelyne-transport-button {
+  min-block-size: 28px;
+  padding-inline: 10px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wavelyne-transport-listen > .wavelyne-transport-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.wavelyne-transport-listen > .wavelyne-transport-button[aria-pressed='true'],
+.wavelyne-transport-listen
+  > .wavelyne-transport-button[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-ctl-line);
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 2px rgb(0 0 0 / 30%);
   color: var(--color-primary-ink);
 }
 
@@ -809,10 +902,11 @@
  * PRESS, never a claim about the engine, which is what `aria-pressed` and the
  * state readout carry. See `TransportBar.tsx`. */
 .wavelyne-transport-button[data-pending='true'] {
-  background: var(--color-surface-2);
+  background: var(--color-cap-latched);
   box-shadow: inset 0 0 0 1px var(--color-primary-ink);
 }
 
+/* ⚠ An LED word (the kit's): the LED lit while it plays, red while it captures. */
 .wavelyne-transport-state {
   font-size: var(--text-micro);
   color: var(--color-text-2);
@@ -827,10 +921,6 @@
   color: var(--color-text-2);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.wavelyne-transport-armed[data-armed='true'] {
-  color: var(--color-error);
 }
 
 /* ⛔ **The count-in, big enough to catch out of the corner of an eye.**
@@ -867,28 +957,36 @@
    conductor's hand rather than a light blinking.
 
    ⚠ `data-beat` is written by the frame loop and read here, so the swap costs
-   no React render. See `Beat`. */
+   no React render. See `Beat`.
+
+   ⚠ THE LAYOUT PASS (TASK-437I): a flush cap like its neighbours, wide enough
+   for the dots and the letter. */
 .wavelyne-transport-beat {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: calc(var(--hit-target-min) * 2);
-  min-height: var(--hit-target-min);
-  padding: 0 6px;
+  box-sizing: border-box;
+  min-inline-size: calc(var(--hit-target-min) * 2);
+  min-block-size: 30px;
+  padding-block: 0;
+  padding-inline: 6px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 0 rgb(0 0 0 / 28%);
   color: var(--color-text-2);
   cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
 }
 
-.wavelyne-transport-beat:hover {
+.wavelyne-transport-beat:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
   color: var(--color-text);
-  background: var(--color-surface-2);
 }
 
 /* ⚠ It reads as ON at a glance, like Mute and Solo do — and stays green under
@@ -897,7 +995,7 @@
 .wavelyne-transport-beat[aria-pressed='true'],
 .wavelyne-transport-beat[aria-pressed='true']:hover:not(:disabled) {
   color: var(--color-primary-ink);
-  background: var(--color-surface-2);
+  background: var(--color-cap-latched);
   border-color: var(--color-primary-ink);
 }
 
@@ -960,32 +1058,22 @@
   overflow-wrap: anywhere;
 }
 
-/* ⚠ The rack's own row of actions, so *Add* and *Remove* sit together rather
- * than one being a button and the other only a keyboard shortcut. */
+/* ⛔⛔ **The rack's toolbar, in the layout pass's style** — TASK-437I: the
+ * tracks (the kind, a segmented switch; Add and Remove, icons) and what the
+ * rack shows (Knobs, Loudness, Radar, icon toggles), split by a rule, on the
+ * chassis with a lit edge above. ⚠ On a narrow window the groups wrap, never
+ * overflow. */
 .wavelyne-mixer-actions {
   display: flex;
   flex: none;
-  /* ⚠ Four keys of one width: on a narrow window they wrap, never overflow. */
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  padding-block: var(--space-1);
   padding-inline: var(--space-2);
-}
-
-.wavelyne-mixer-kind {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.wavelyne-mixer-kind select {
-  min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--well-bg);
-  box-shadow: var(--well-shadow);
-  color: var(--color-text);
-  font-size: var(--text-small);
+  border-block-start: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 var(--kit-lit-edge);
+  background: var(--kit-chassis);
 }
 
 /* ⚠ A refusal from the rack, in the producer's words — "a track cannot be

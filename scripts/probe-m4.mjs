@@ -67,6 +67,7 @@ import {
   shows,
 } from './lib/probe-window.mjs';
 import { ROOT } from './lib/files.mjs';
+import { editorWindowSize, editorWindowVerdict } from './lib/probe-layout.mjs';
 import { staleExeProblem } from './lib/release-inputs.mjs';
 import { driveShippedApp, ownersProfile, scratchProfile, shippedExe } from './lib/shipped-app.mjs';
 
@@ -77,6 +78,10 @@ const BOOT_MS = 120_000;
 /** PRD § 7: the cold start. */
 const COLD_MS = 3000;
 const NO_CURSOR = readFileSync(join(ROOT, 'e2e', 'screenshot.css'), 'utf8');
+/** ⛔ The size the Editor's window first opens at, as `window.rs` says (R9-4). */
+const EDITOR_WINDOW = editorWindowSize(
+  readFileSync(join(ROOT, 'crates', 'wavelyne-app', 'src', 'window.rs'), 'utf8'),
+);
 
 // ── The song ───────────────────────────────────────────────────────────────
 const PPQ = 960;
@@ -630,8 +635,8 @@ async function poppedWindows(win) {
     if (!each) return false;
     const beside = each.x >= main.x + main.width - 16 || each.x + each.width <= main.x + 16;
     const below = each.y >= main.y + 20;
-    // ⚠ The Editor's 1014 px cannot sit below the titlebar of a maximised window on a 1019 px work
-    // area (TASK-398B's measured size): it rises as far as it must and no further.
+    // ⚠ An Editor taller than the room below a maximised window's titlebar (TASK-398B's measured
+    // size, on a 1019 px work area) rises as far as it must and no further.
     const risesOnlyAsFarAsItMust = each.y + each.height >= work.height - 8;
     return !(beside || below || risesOnlyAsFarAsItMust);
   });
@@ -640,13 +645,13 @@ async function poppedWindows(win) {
     astray.length === 0,
     `main ${JSON.stringify(main)}; ${astray.map((id) => `${id} ${JSON.stringify(opened[id])}`).join(' · ')}`,
   );
-  const editor = opened.editor;
+  // ⛔ R9-4: the size `window.rs` opens it at, read from the source the app is built from — never a
+  // number written here (THE LAYOUT PASS made 1014 into 928, and this check kept 1014).
+  const sized = editorWindowVerdict(opened.editor, work, EDITOR_WINDOW);
   check(
-    '@layout.editor-window-size: the Editor’s window opens 1360 × 1014, or the work area where that is smaller',
-    editor != null &&
-      Math.abs(editor.width - Math.min(1360, work.width)) <= 24 &&
-      Math.abs(editor.height - Math.min(1014, work.height)) <= 24,
-    `${editor?.width} × ${editor?.height}, work area ${work.width} × ${work.height}`,
+    '@layout.editor-window-size: the Editor’s window opens at window.rs’ size, or the work area where that is smaller',
+    sized.ok,
+    sized.why,
   );
 
   // ✕ hides; the key opens it again where it was; ⇲ docks it; ⇱ pops it out.
@@ -1143,8 +1148,10 @@ async function reader(win, tracks) {
     [...turned].join(', '),
   );
   await win.screenshot({ path: shot('11-reader'), style: NO_CURSOR });
-  // ⛔ The navigator: the Bridge's mark moves the playhead to its section.
-  const marks = await win.locator('[data-testid^="sheets-section-"]').count();
+  // ⛔ The navigator: the Bridge's mark moves the playhead to its section. ⚠ THE LAYOUT PASS
+  // (TASK-437I): the marks are a menu behind one icon, opened first.
+  await win.getByTestId('sheets-section').click();
+  const marks = await win.locator('[data-testid^="sheets-section-"][role="menuitem"]').count();
   if (marks >= 3) await win.getByTestId('sheets-section-2').click();
   const jumped = await poll(
     () => readerSays(win),

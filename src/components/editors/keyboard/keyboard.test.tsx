@@ -315,17 +315,17 @@ describe('⛔ CRA7 — a letter that is a shortcut is the shortcut’s', () => {
   it('⛔ with the dispatcher FIRST, the key does not also play a note', async () => {
     window.addEventListener('keydown', dispatcher);
     await board();
-    fireEvent.keyDown(document.body, { key: 'b', code: 'KeyB' });
-    expect(ran).toEqual(['arrangement.blade']);
+    fireEvent.keyDown(document.body, { key: 'f', code: 'KeyF' });
+    expect(ran).toEqual(['editor.fold']);
     expect(played()).toEqual([]);
   });
 
   it('⛔ with the board FIRST, the shortcut still runs', async () => {
     await board();
     window.addEventListener('keydown', dispatcher);
-    fireEvent.keyDown(document.body, { key: 'b', code: 'KeyB' });
+    fireEvent.keyDown(document.body, { key: 'f', code: 'KeyF' });
     expect(stoodDown).toEqual([]);
-    expect(ran).toEqual(['arrangement.blade']);
+    expect(ran).toEqual(['editor.fold']);
     expect(played()).toEqual([]);
   });
 

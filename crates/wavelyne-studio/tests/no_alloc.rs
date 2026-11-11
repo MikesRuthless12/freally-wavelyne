@@ -344,6 +344,34 @@ fn the_pitch_detector_never_allocates() {
     }
 }
 
+/// ⛔ **The low-end core (Wavelyne's TASK-441) never allocates** — the bank, the decays, the
+/// onset and the pitch, tracked, at every rate, across a kick's whole ring.
+#[test]
+fn the_low_end_core_never_allocates() {
+    use wavelyne_studio::lowend::LowEnd;
+    for rate in RATES {
+        let mut core = LowEnd::new(f64::from(rate));
+        core.set_pitch(true);
+        let kick = |n: usize| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (n % 24_000) as f64 / f64::from(rate);
+            0.8 * (std::f64::consts::TAU * 55.0 * t).sin() * (-t / 0.1).exp()
+        };
+        // ⚠ Warmed for a moment outside the window.
+        for n in 0..1_000 {
+            black_box(core.tick(kick(n)));
+        }
+        let made = armed(|| {
+            for n in 1_000..60_000 {
+                black_box(core.tick(kick(n)));
+            }
+            black_box(core.pitch.pitch());
+            black_box(core.decay.t20_ms(5));
+        });
+        assert_eq!(made, (0, 0), "(allocations, frees) at {rate} Hz");
+    }
+}
+
 /// ⛔ **The counter counts.** Without this, a `#[global_allocator]` that stops being registered
 /// turns both tests above into green tests of nothing.
 #[test]

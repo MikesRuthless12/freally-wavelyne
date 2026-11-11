@@ -1164,9 +1164,16 @@ impl Pool {
     /// ⚠ Every one, not the first: a layered instrument sounds two voices for
     /// one key and releasing one of them holds the other for ever.
     pub fn note_off(&mut self, note: u8) {
+        self.note_off_with(note, crate::device::NoteMessage::DEFAULT_RELEASE);
+    }
+
+    /// ⛔ **Let a note up as fast as `velocity` says** — TASK-437T: its release
+    /// [`crate::device::release_stretch`] times as long, exactly as before at the default.
+    pub fn note_off_with(&mut self, note: u8, velocity: f32) {
+        let stretch = crate::device::release_stretch(velocity);
         for voice in &mut self.voices {
             if voice.active && voice.note == note {
-                voice.run.release(&voice.envelope);
+                voice.run.release_by(&voice.envelope, stretch);
             }
         }
     }

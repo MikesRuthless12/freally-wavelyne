@@ -29,7 +29,7 @@ import { useTranslation } from 'react-i18next';
 import { useCopyText } from '../controls/useCopyText';
 
 import type { RecipePreview } from '../../bindings/RecipePreview';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 
 export interface DeviceRecipeProps {
   /**
@@ -106,17 +106,28 @@ export function DeviceRecipe({ load, onPreview, onApply, leavesOut }: DeviceReci
       ? t('devices.recipeLeavesOut.drawnEnvelope')
       : leavesOut === 'drumPads'
         ? t('devices.recipeLeavesOut.drumPads')
-        : undefined;
+        : // ⛔ TASK-461: Wavelyne Siren's pattern, sequence and matrix, its own block.
+          leavesOut === 'sirenPattern'
+          ? t('devices.recipeLeavesOut.sirenPattern')
+          : // ⛔ R5-3 (488.2): Wavelyne Grain Layers' factory preset's layers (TASK-466) —
+            // said nowhere until then, so the line was offered as the whole sound.
+            leavesOut === 'factoryLayers'
+            ? t('devices.recipeLeavesOut.factoryLayers')
+            : undefined;
 
   return (
     <div className="wavelyne-device-recipe">
-      <HardButton
+      {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): *Recipe*, *Copy* and *What would
+          change* are small named icons (a link: the one line a producer
+          trades); the move itself a worded text button. */}
+      <IconButton
+        glyph="link"
+        size="sm"
+        label={t('devices.recipe')}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        data-testid="device-recipe-open"
-      >
-        {t('devices.recipe')}
-      </HardButton>
+        testId="device-recipe-open"
+      />
 
       {open && (
         <div className="wavelyne-device-recipe-body">
@@ -131,14 +142,15 @@ export function DeviceRecipe({ load, onPreview, onApply, leavesOut }: DeviceReci
               data-testid="device-recipe-line"
               onFocus={(event) => event.currentTarget.select()}
             />
-            <HardButton
+            <IconButton
+              glyph={copied ? 'confirm' : 'copy'}
+              size="sm"
+              label={copied ? t('devices.recipeCopied') : t('devices.recipeCopy')}
               onClick={() => {
                 if (recipe !== undefined) copy(recipe);
               }}
-              data-testid="device-recipe-copy"
-            >
-              {copied ? t('devices.recipeCopied') : t('devices.recipeCopy')}
-            </HardButton>
+              testId="device-recipe-copy"
+            />
           </label>
           {leftOut !== undefined && (
             <p
@@ -165,13 +177,14 @@ export function DeviceRecipe({ load, onPreview, onApply, leavesOut }: DeviceReci
               }}
               data-testid="device-recipe-input"
             />
-            <HardButton
+            <IconButton
+              glyph="compare"
+              size="sm"
+              label={t('devices.recipePreview')}
               disabled={pasted.trim() === ''}
               onClick={() => void look()}
-              data-testid="device-recipe-preview"
-            >
-              {t('devices.recipePreview')}
-            </HardButton>
+              testId="device-recipe-preview"
+            />
           </label>
 
           {/* ⛔ The refusal is the backend's own sentence — it names what is
@@ -210,9 +223,14 @@ export function DeviceRecipe({ load, onPreview, onApply, leavesOut }: DeviceReci
                       </li>
                     ))}
                   </ul>
-                  <HardButton onClick={() => void apply()} data-testid="device-recipe-apply">
+                  <button
+                    type="button"
+                    className="wavelyne-textbutton"
+                    onClick={() => void apply()}
+                    data-testid="device-recipe-apply"
+                  >
                     {t('devices.recipeApply', { count: moved.length })}
-                  </HardButton>
+                  </button>
                 </>
               )}
             </div>

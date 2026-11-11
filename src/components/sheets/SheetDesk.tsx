@@ -69,7 +69,7 @@ export function SheetDesk({
               type="button"
               className="wavelyne-sheets-card"
               aria-label={label}
-              title={label}
+              data-tip={label}
               data-testid={`sheets-card-${entry.id}`}
               onClick={() => {
                 openSheet(entry.id);

@@ -2,11 +2,11 @@
  * ⛔⛔ **THE LANE'S FOUR TOGGLES: GRAY OFF, WHITE UNDER THE POINTER, GREEN ON** — TASK-395
  * (Spelling, Stress, Rhymes, Flow), the owner's rule for every Freally toggle (TASK-340).
  *
- * ⛔ They wear the strip's own toggle, `.wavelyne-strip-button` — the look the lead-sheet button
- * beside them wears, and the one `src/styles/toggles.test.ts` holds by name — never a toggle
- * family of the lane's own (M4's `/simplify`, 2026-11-02: it had one, a fifth selector set the
- * rule had to be pinned on). This pins both halves: the four are strip buttons, and the lane's
- * stylesheet draws no toggle state of its own that could outrank the strip's.
+ * ⛔ THE LAYOUT PASS (TASK-437I): they are the kit's icon toggles (`IconToggle`, an LED pip each),
+ * whose four looks `kit.css` draws and `src/styles/toggles.test.ts` holds — never a toggle family
+ * of the lane's own (M4's `/simplify`, 2026-11-02: it had one, a fifth selector set the rule had to
+ * be pinned on), and no longer the strip's text buttons. This pins both halves: the four are the
+ * kit's toggles, and the lane's stylesheet draws no toggle state of its own that could outrank them.
  */
 
 import { readFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ import { stripComments } from '../../styles/tokens.parse';
 
 const LANE = readFileSync(join(__dirname, 'LyricLane.tsx'), 'utf8');
 const CSS = stripComments(readFileSync(join(__dirname, 'lyrics.css'), 'utf8'));
-const STRIP = stripComments(readFileSync(join(__dirname, '../../styles/layout.css'), 'utf8'));
+const KIT = stripComments(readFileSync(join(__dirname, '../../styles/kit.css'), 'utf8'));
 
 /** The declarations of the rule whose selector list is exactly `selectors`, at a line's start. */
 function rule(css: string, selectors: string): string {
@@ -28,13 +28,16 @@ function rule(css: string, selectors: string): string {
 }
 
 describe('⛔ the Lyric Lane’s toggles', () => {
-  it('are the strip’s own toggle, every one of the four', () => {
-    // ⚠ Spelling by itself, the three views from one table: two `aria-pressed` buttons in the
-    // source, both strip buttons.
-    const pressed = [...LANE.matchAll(/<button\b[^>]*?aria-pressed=[^>]*>/gs)].map((m) => m[0]);
-    expect(pressed).toHaveLength(2);
-    for (const button of pressed) expect(button).toContain('className="wavelyne-strip-button"');
-    for (const id of ['lyric-spelling', 'lyric-${which}']) expect(LANE).toContain(id);
+  it('are the kit’s icon toggles, every one of the four', () => {
+    // ⚠ Spelling by itself, the three views from one table: two `IconToggle`s in the source.
+    const toggles = [...LANE.matchAll(/<IconToggle\b[^>]*?>/gs)].map((m) => m[0]);
+    expect(toggles).toHaveLength(2);
+    for (const id of ['testId="lyric-spelling"', 'testId={`lyric-${which}`}']) {
+      expect(LANE).toContain(id);
+    }
+    // ⛔ No hand-made toggle is left in the lane: no raw `aria-pressed` button, no strip button.
+    expect(LANE).not.toMatch(/<button\b[^>]*?aria-pressed=/s);
+    expect(LANE).not.toContain('wavelyne-strip-button');
     expect(LANE).not.toContain('wavelyne-lyric-toggle"');
   });
 
@@ -43,16 +46,13 @@ describe('⛔ the Lyric Lane’s toggles', () => {
     expect(CSS).not.toMatch(/\.wavelyne-lyric-toggle(?!s)\b/);
   });
 
-  it('are gray at rest, white under the pointer, green while on — the strip’s rules', () => {
-    expect(rule(STRIP, '.wavelyne-strip-button')).toMatch(/\bcolor: var\(--color-text-2\);/);
-    expect(rule(STRIP, '.wavelyne-strip-button:hover:not(:disabled)')).toMatch(
-      /\bcolor: var\(--color-text\);/,
+  it('are gray at rest, white under the pointer, green while on — the kit’s rules', () => {
+    expect(rule(KIT, '.wavelyne-kit-cap')).toMatch(/\bcolor: var\(--color-text-2\);/);
+    expect(KIT).toMatch(
+      /\.wavelyne-kit-cap:hover:not\(:disabled\)[^{]*\{[^}]*color: var\(--color-text\);/,
     );
-    const on = rule(
-      STRIP,
-      ".wavelyne-strip-button[aria-pressed='true'],\n.wavelyne-strip-button[aria-pressed='true']:hover:not(:disabled)",
+    expect(KIT).toMatch(
+      /\.wavelyne-kit-cap\[aria-pressed='true'\][^{]*\.wavelyne-kit-cap\[aria-pressed='true'\]:hover:not\(:disabled\)[^{]*\{[^}]*color: var\(--color-primary-ink\);/s,
     );
-    expect(on).toMatch(/\bcolor: var\(--color-primary-ink\);/);
-    expect(on).not.toMatch(/--color-signal|--color-warning/);
   });
 });

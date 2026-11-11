@@ -78,7 +78,10 @@ describe('⛔⛔ the lessons’ switches are the hardware set’s (TASK-400, TAS
   });
 
   it('asks for the hand in the stylesheet', () => {
-    expect(rule('.wavelyne-lessons-tab').get('cursor')).toBe('pointer');
+    // ⚠ TASK-437H: the tabs are the kit's rail (`kit.css` asks for its hand); the course
+    // cartridges and the Days' nodes are the panel's own press targets.
+    expect(rule('.wavelyne-lessons-cartridge-key').get('cursor')).toBe('pointer');
+    expect(rule('.wavelyne-lessons-node').get('cursor')).toBe('pointer');
     expect(rule('.wavelyne-lessons-row').get('cursor')).toBe('pointer');
   });
 });

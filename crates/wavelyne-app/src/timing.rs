@@ -22,9 +22,10 @@
 //! project's tracks. Nothing here reads the engine back.
 
 use wavelyne_audio::transport::{
-    LoopRegion, TempoMap, TempoPoint, TimeSignature, TimeSignatureMap, Timing, MAX_BPM, MIN_BPM,
+    LoopRegion, MarkAction, MarkerMap, TempoMap, TempoPoint, TimeSignature, TimeSignatureMap,
+    Timing, MAX_BPM, MIN_BPM,
 };
-use wavelyne_project::project::{Project, TempoCurve, TimeSigMark};
+use wavelyne_project::project::{MarkerAction, Project, TempoCurve, TimeSigMark};
 
 /// ⛔ **Both sides count 960 ticks to the quarter, and this is where that is
 /// checked.**
@@ -46,7 +47,35 @@ pub fn timing_of(project: &Project) -> Timing {
         tempo: tempo_of(project),
         signatures: signatures_of(project),
         loop_region: Some(loop_of(project)),
+        markers: markers_of(project),
     }
+}
+
+/// ⛔⛔ **THE TIME MARKERS' ACTIONS** — TASK-437S, compiled here, off the audio
+/// thread, so the callback only searches them. Ticks, as the brace crosses;
+/// the transport converts to subticks where it cuts a block.
+///
+/// ⛔ **The song's end is where its content ends** — `content_end_tick`, the
+/// end a bounce renders to — and that is where a Loop marker with no marker
+/// after it goes back from. ⚠ Not `length_ticks`: that is the ruler's extent,
+/// five minutes on a project nobody has dragged, and a last Loop marker would
+/// play minutes of silence before going round.
+fn markers_of(project: &Project) -> MarkerMap {
+    let marks: Vec<(u64, MarkAction)> = project
+        .markers()
+        .iter()
+        .map(|marker| {
+            let action = match marker.action {
+                MarkerAction::None => MarkAction::None,
+                MarkerAction::Start => MarkAction::Start,
+                MarkerAction::Loop => MarkAction::Loop,
+                MarkerAction::Skip => MarkAction::Skip,
+                MarkerAction::Pause => MarkAction::Pause,
+            };
+            (marker.tick, action)
+        })
+        .collect();
+    MarkerMap::new(&marks, project.content_end_tick())
 }
 
 /// ⛔⛔ **THE LOOP BRACE, WHICH HAD NO CROSSING AT ALL.**
@@ -284,6 +313,74 @@ mod tests {
         commit(&mut project, ops::set_loop(1_920, 7_680, false));
         let off = timing_of(&project).loop_region;
         assert_eq!(off.map(|region| region.enabled), Some(false));
+    }
+
+    /// ⛔⛔ **TASK-437S — THE MARKERS' ACTIONS CROSS WITH THE TIMING**, the last
+    /// Loop marker going back from the song's end: where its last clip ends.
+    #[test]
+    fn the_markers_actions_cross_with_the_timing() {
+        use wavelyne_audio::transport::{Cue, CueKind};
+        use wavelyne_project::project::Marker;
+        use wavelyne_project::source::MidiSource;
+        use wavelyne_project::track::{Track, TrackKind};
+
+        const BAR: u64 = 3_840;
+        let mark = |tick, action| Marker {
+            tick,
+            name: "Part".to_owned(),
+            color: 0,
+            action,
+        };
+        let mut project = project();
+        let labels = vec![mark(0, MarkerAction::None), mark(BAR, MarkerAction::None)];
+        commit(&mut project, ops::set_markers(labels));
+        assert_eq!(
+            timing_of(&project).markers,
+            MarkerMap::default(),
+            "a project of labels hands the transport nothing to do"
+        );
+
+        // ⚠ The song runs to bar 9: one clip, bar 1 to bar 9.
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let id = track.id;
+        commit(&mut project, ops::add_track(track));
+        let source = MidiSource::empty("Hook", BAR);
+        let source_id = source.id;
+        commit(&mut project, ops::add_midi_source(source));
+        commit(
+            &mut project,
+            ops::place_pattern(id, source_id, 0, 8 * BAR, "Hook"),
+        );
+        commit(
+            &mut project,
+            ops::set_markers(vec![
+                mark(4 * BAR, MarkerAction::Loop),
+                mark(0, MarkerAction::None),
+                mark(BAR / 2, MarkerAction::Start),
+                mark(BAR, MarkerAction::Skip),
+                mark(2 * BAR, MarkerAction::Pause),
+            ]),
+        );
+        let timing = timing_of(&project);
+        assert_eq!(timing.markers.start(), Some(BAR / 2));
+        assert_eq!(
+            timing.markers.cues(),
+            &[
+                Cue {
+                    at: BAR,
+                    kind: CueKind::Jump { to: 2 * BAR }
+                },
+                Cue {
+                    at: 2 * BAR,
+                    kind: CueKind::Pause
+                },
+                Cue {
+                    at: 8 * BAR,
+                    kind: CueKind::Wrap { start: 4 * BAR }
+                },
+            ],
+            "⛔ the markers' actions never reached the engine"
+        );
     }
 
     #[test]

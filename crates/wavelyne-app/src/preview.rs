@@ -517,23 +517,46 @@ pub fn track_phrase(
     from_tick: u64,
 ) -> Option<Phrase> {
     use wavelyne_project::track::TrackKind;
-    const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
 
     let found = project.track(track)?;
     if found.kind != TrackKind::Midi {
         return None;
     }
-    // ⚠ (on, off, pitch, velocity), in project ticks, as the track plays them.
-    let mut placed: Vec<(u64, u64, u8, u8)> = project
-        .clips_on(track)
-        .into_iter()
-        .flat_map(|clip| crate::clipwindow::placed_notes(project, clip))
-        // ⛔ The kit's lanes as playback hears them: a muted one silent, and a
-        // soloed one silencing the rest (TASK-380A, `kit_plays`) — while the
-        // track is a kit (R4-9, `clipwindow::kit_lanes`).
-        .filter(|placed| {
-            wavelyne_project::track::kit_plays(crate::clipwindow::kit_lanes(found), placed.pitch)
-        })
+    let placed = notes_as_heard(
+        crate::clipwindow::kit_lanes(found),
+        project
+            .clips_on(track)
+            .into_iter()
+            .flat_map(|clip| crate::clipwindow::placed_notes(project, clip)),
+    );
+    // ⛔ From the first note at or after the playhead; past the last, from the
+    // track's first note — a playhead parked at the end of a song still hears
+    // the part rather than silence.
+    let start = placed
+        .iter()
+        .find(|note| note.0 >= from_tick)
+        .or_else(|| placed.first())?
+        .0;
+    phrase_from(
+        project,
+        start,
+        placed.into_iter().filter(|note| note.0 >= start),
+        PHRASE_SECONDS,
+    )
+}
+
+/// ⛔ **Placed notes as a track's first pass plays them** — `(on, off, pitch, velocity)` in
+/// project ticks, sorted. ⚠ The kit's lanes as playback hears them: a muted one silent, and a
+/// soloed one silencing the rest (TASK-380A, `kit_plays`) — `lanes` is empty unless the track is
+/// a kit (R4-9, `clipwindow::kit_lanes`); each note's chance and velocity deviation are asked at
+/// the coordinate `playback` uses on its first pass.
+pub(crate) fn notes_as_heard<'a>(
+    lanes: &[wavelyne_project::track::DrumLane],
+    placed: impl Iterator<Item = crate::clipwindow::PlacedNote<'a>>,
+) -> Vec<(u64, u64, u8, u8)> {
+    const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+    let mut heard: Vec<(u64, u64, u8, u8)> = placed
+        .filter(|placed| wavelyne_project::track::kit_plays(lanes, placed.pitch))
         .filter(|placed| placed.note.plays_at(placed.on_tick.saturating_mul(PER), 0))
         .map(|placed| {
             (
@@ -544,27 +567,30 @@ pub fn track_phrase(
             )
         })
         .collect();
-    placed.sort_unstable();
-    // ⛔ From the first note at or after the playhead; past the last, from the
-    // track's first note — a playhead parked at the end of a song still hears
-    // the part rather than silence.
-    let start = placed
-        .iter()
-        .find(|note| note.0 >= from_tick)
-        .or_else(|| placed.first())?
-        .0;
-    let origin = project.seconds_at(start);
+    heard.sort_unstable();
+    heard
+}
+
+/// ⛔ **Notes `(on, off, pitch, velocity)` in project ticks, in the order given, as a phrase in
+/// seconds from `origin_tick`** — cut at `cap_seconds` and [`MAX_PHRASE_NOTES`]. `None` when none
+/// is left.
+pub(crate) fn phrase_from(
+    project: &wavelyne_project::project::Project,
+    origin_tick: u64,
+    placed: impl IntoIterator<Item = (u64, u64, u8, u8)>,
+    cap_seconds: f64,
+) -> Option<Phrase> {
+    let origin = project.seconds_at(origin_tick);
     let mut notes = Vec::new();
     let mut seconds = 0.0_f64;
-    for &(on, off, pitch, velocity) in placed.iter().filter(|note| note.0 >= start) {
+    for (on, off, pitch, velocity) in placed {
         let at = project.seconds_at(on) - origin;
-        if at >= PHRASE_SECONDS || notes.len() >= MAX_PHRASE_NOTES {
+        if at >= cap_seconds || notes.len() >= MAX_PHRASE_NOTES {
             break;
         }
         // ⚠ A note that runs past the phrase is let go at its end, so the
         // render stops where the phrase does and its tail is the release.
-        let hold = (project.seconds_at(off) - origin).min(PHRASE_SECONDS) - at;
-        let hold = hold.max(0.001);
+        let hold = ((project.seconds_at(off) - origin).min(cap_seconds) - at).max(0.001);
         seconds = seconds.max(at + hold);
         notes.push(wavelyne_dsp::secretarium::NoteEvent {
             at,
@@ -2674,6 +2700,8 @@ mod tests {
                     velocity_deviation: 0,
                     pan: 0,
                     fine: 0,
+                    expression: Default::default(),
+                    group: 0,
                     author: project.author(),
                 },
             );

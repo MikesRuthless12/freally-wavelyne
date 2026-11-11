@@ -184,8 +184,9 @@ test.describe('the panel button row', () => {
 
     expect(japanese).not.toBe(english);
     expect(japanese).toContain('ファイル');
-    // The tooltip and the accessible name stay the same string.
-    await expect(button(page, 'explorer')).toHaveAttribute('title', japanese ?? '');
+    // The tooltip and the accessible name stay the same string — the kit's tooltip
+    // since THE LAYOUT PASS (TASK-437I), never the browser's own `title`.
+    await expect(button(page, 'explorer')).toHaveAttribute('data-tip', japanese ?? '');
   });
 
   test('is reachable and operable from the keyboard alone', async ({ page }) => {

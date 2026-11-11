@@ -8,6 +8,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { useLessons } from '../../score/state/lessons';
+import { Display } from '../kit/Panel';
 
 /** Seconds as days, hours, minutes and seconds. */
 function dhms(seconds: number): { d: number; h: number; m: number; s: number } {
@@ -24,23 +25,30 @@ export function Clocks({ day }: { day: number | null }) {
   const { t } = useTranslation();
   const clocks = useLessons((s) => s.course?.clocks ?? null);
   if (!clocks) return null;
-  const perDay = day === null ? null : (clocks.perDay[day] ?? 0);
-  const row = (label: string, seconds: number, id: string) => (
-    <div className="wavelyne-lessons-clock" data-testid={id}>
-      <span>{label}</span>
-      <span className="wavelyne-lessons-clock-time">
-        {t('score:lessons.clock.time', dhms(seconds))}
-      </span>
-    </div>
-  );
+  const time = (seconds: number) => t('score:lessons.clock.time', dhms(seconds));
+  // ⛔ TASK-437H: the clocks in the kit's display strip — a recessed window, tabular figures.
+  // ⛔ C1 (488.2): the strip named for what it holds, never for one of its clocks.
   return (
-    <div className="wavelyne-lessons-clocks" data-testid="lesson-clocks">
-      {perDay !== null && row(t('score:lessons.clock.day'), perDay, 'clock-day')}
-      {row(t('score:lessons.clock.total'), clocks.total, 'clock-total')}
-      <div className="wavelyne-lessons-clock" data-testid="clock-days">
-        <span>{t('score:lessons.clock.days')}</span>
-        <span className="wavelyne-lessons-clock-time">{clocks.daysPractised.length}</span>
-      </div>
-    </div>
+    <Display
+      label={t('score:lessons.clock.label')}
+      testId="lesson-clocks"
+      readouts={[
+        ...(day === null
+          ? []
+          : [
+              {
+                label: t('score:lessons.clock.day'),
+                value: time(clocks.perDay[day] ?? 0),
+                testId: 'clock-day',
+              },
+            ]),
+        { label: t('score:lessons.clock.total'), value: time(clocks.total), testId: 'clock-total' },
+        {
+          label: t('score:lessons.clock.days'),
+          value: String(clocks.daysPractised.length),
+          testId: 'clock-days',
+        },
+      ]}
+    />
   );
 }

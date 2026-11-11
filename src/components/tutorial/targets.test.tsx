@@ -84,6 +84,10 @@ function drawnIn(file: string): { readonly whole: Set<string>; readonly prefixes
   for (const match of source.matchAll(/(?:data-testid|testId)=(?:"([^"]+)"|\{`([^`]*)`\})/g)) {
     if (match[1] !== undefined) whole.add(match[1]);
     if (match[2] !== undefined) prefixes.add(match[2].split('${')[0] ?? '');
+    // ⚠ THE LAYOUT PASS (TASK-437I): the kit's `Tabs`, `Segmented` and dropdowns
+    // draw their parts as `${testId}-${value}` (the editor's `editor-tab-rack`),
+    // so a kit component's `testId="x"` draws every `x-…` too.
+    if (match[1] !== undefined && /\btestId=/.test(match[0])) prefixes.add(`${match[1]}-`);
   }
   // ⚠ A menu's button is `${id}-menu-button`, drawn by `Menu` for each
   // `<Menu id="…">` its caller writes.

@@ -1081,7 +1081,7 @@ impl StockDevice for Crucible {
                 // pitch and a pan per voice, but plays only while an envelope
                 // is on.
                 NoteMessage::On { note, velocity, .. } => self.strike(note, velocity, bpm),
-                NoteMessage::Off { note } => {
+                NoteMessage::Off { note, .. } => {
                     if let Some(engine) = self.engine.as_mut() {
                         engine.note_off(note);
                     }
@@ -1404,7 +1404,10 @@ impl StockDevice for Flint {
                             self.pool.note_on(&strike);
                         }
                     }
-                    NoteMessage::Off { note } => self.pool.note_off(note),
+                    NoteMessage::Off { note, velocity } => {
+                        // ⛔ TASK-437T: as fast as it was let go.
+                        self.pool.note_off_with(note, velocity);
+                    }
                     NoteMessage::AllOff => self.pool.all_off(),
                     // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
                     NoteMessage::ChangePedal => {}
@@ -2781,7 +2784,10 @@ impl StockDevice for Armory {
                             }
                         }
                     }
-                    NoteMessage::Off { note } => self.pool.note_off(note),
+                    NoteMessage::Off { note, velocity } => {
+                        // ⛔ TASK-437T: as fast as it was let go.
+                        self.pool.note_off_with(note, velocity);
+                    }
                     NoteMessage::AllOff => self.pool.all_off(),
                     // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
                     NoteMessage::ChangePedal => {}
@@ -3260,7 +3266,7 @@ impl StockDevice for Muster {
                     // ⚠ Its own pan and fine pitch (TASK-398C) are not heard:
                     // see `Crucible::process` for what it would take.
                     NoteMessage::On { note, velocity, .. } => engine.note_on(note, velocity),
-                    NoteMessage::Off { note } => engine.note_off(note),
+                    NoteMessage::Off { note, .. } => engine.note_off(note),
                     NoteMessage::AllOff => engine.all_notes_off(),
                     NoteMessage::ChangePedal => engine.change_pedal(),
                     // ⚠ The imported engine has no per-note expression input.
@@ -3593,7 +3599,7 @@ impl StockDevice for Quiver {
                     // otherwise leave the note sounding for ever — and that
                     // edit is exactly what a producer does while auditioning a
                     // split.
-                    NoteMessage::Off { note } => engine.note_off(note),
+                    NoteMessage::Off { note, .. } => engine.note_off(note),
                     NoteMessage::AllOff => engine.all_notes_off(),
                     // ⚠ A pedal change, like an off, goes to every chain.
                     NoteMessage::ChangePedal => engine.change_pedal(),

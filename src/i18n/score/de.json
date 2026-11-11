@@ -629,6 +629,7 @@
     "clock": {
       "day": "Diese Lektion",
       "days": "Übungstage",
+      "label": "Übungszeit",
       "time": "{{d}} T {{h}} Std {{m}} Min {{s}} s",
       "total": "Alle Lektionen"
     },
@@ -875,6 +876,15 @@
       "verse-chorus": "Strophe–Refrain",
       "verse-chorus-bridge": "Strophe–Refrain–Bridge",
       "wide": "weit außen"
+    },
+    "dayLabel": "Tag {{n}}",
+    "legend": "Was die Zeichen an den Tagen bedeuten",
+    "legendKind": {
+      "passed": "Bestanden",
+      "today": "Wo du bist",
+      "review": "Wiederholung",
+      "checkpoint": "Prüfpunkt",
+      "ahead": "Noch nicht erreicht"
     }
   },
   "listen": {
@@ -1111,7 +1121,6 @@
     "samples": "Samples",
     "save": "PDF sichern",
     "scheme": "Reimschema",
-    "short": "PDF",
     "song": "Der Song",
     "suggest": {
       "bass": "E-Bass, Kontrabass, Synth-Bass, 808",

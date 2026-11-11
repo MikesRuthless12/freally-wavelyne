@@ -134,7 +134,7 @@ describe('the sample pack badge', () => {
     show([badge(MINE, 'same')]);
 
     const rows = screen.getAllByTestId('browser-root');
-    const other = rows.find((row) => row.getAttribute('title') === ALSO);
+    const other = rows.find((row) => row.getAttribute('data-tip') === ALSO);
     expect(other, 'the second folder is on screen').toBeDefined();
     expect(other?.querySelector('[data-testid="browser-root-pack"]')).toBeNull();
   });

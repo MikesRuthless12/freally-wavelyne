@@ -623,6 +623,7 @@
     "clock": {
       "day": "Bài học này",
       "days": "Số ngày luyện tập",
+      "label": "Thời gian luyện tập",
       "time": "{{d}} ngày {{h}} giờ {{m}} phút {{s}} giây",
       "total": "Tất cả bài học"
     },
@@ -868,6 +869,15 @@
       "verse-chorus": "phiên khúc–điệp khúc",
       "verse-chorus-bridge": "phiên khúc–điệp khúc–đoạn chuyển",
       "wide": "ra hẳn một bên"
+    },
+    "dayLabel": "Ngày {{n}}",
+    "legend": "Ý nghĩa các dấu trên các ngày",
+    "legendKind": {
+      "passed": "Đã qua",
+      "today": "Bạn đang ở đây",
+      "review": "Ôn tập",
+      "checkpoint": "Điểm kiểm tra",
+      "ahead": "Chưa tới"
     }
   },
   "listen": {
@@ -1100,7 +1110,6 @@
     "samples": "Mẫu âm",
     "save": "Lưu PDF",
     "scheme": "Sơ đồ vần",
-    "short": "PDF",
     "song": "Bài hát",
     "suggest": {
       "bass": "guitar bass, contrabass, synth bass, 808",

@@ -194,6 +194,10 @@ main { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   padding: 10px 12px; color: var(--color-text-2); font-size: 13px;
   border-top: 1px solid var(--color-border);
 }
+/* ⚠ The stream's row: under the parts, because it is the bonus (§ 0). */
+#desk-row { padding: 0 12px 12px; }
+#listen { display: inline-flex; align-items: center; gap: 8px; }
+#listen svg { flex: none; }
 /* ⛔ A STALL SHOWS AS A STALL — § 6. Never silence that looks like a bug. */
 #status[data-busy='true'] { color: var(--color-primary-ink); }
 #status[data-error='true'] { color: var(--color-error); }
@@ -449,6 +453,22 @@ applyTheme();
   </button>
 </header>
 <main id="strips"></main>
+<!-- ⛔⛔ THE LIVE STREAM AT THE DESK (TASK-437, prompt 10). § 0: the download
+     is the product and the stream is the bonus, so it sits under the parts,
+     not above them: the mix, streamed, for hearing it on the phone's speaker
+     at the desk. ⚠ Nothing is saved; it stops working off this Wi-Fi, and the
+     files above do not. A transport control, so the plain icon button. -->
+<div id="desk-row">
+  <button id="listen" type="button" class="icon-button" aria-pressed="false" disabled
+          title="Listen at the desk: the mix, streamed. Nothing is saved.">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"
+         fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9.5h3l4.5-3.5v12L7 14.5H4z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M17.5 6.5a7.5 7.5 0 0 1 0 11"/>
+    </svg>
+    <span class="icon-label">Listen at the desk</span>
+  </button>
+  <audio id="desk" preload="none"></audio>
+</div>
 <div id="status" role="status" aria-live="polite">Connecting…</div>
 <script>
 'use strict';
@@ -715,7 +735,7 @@ function stripFor(part, index) {
     knob('Pan', 0, -1, 1, 0.05, (v) => {
       const at = Math.round(Math.abs(v) * 100);
       return at === 0 ? 'C' : (v < 0 ? 'L' : 'R') + at;
-    }, (v) => { part.pan = v; if (part.panner) part.panner.pan.value = v; }),
+    }, (v) => { part.pan = v; if (part.panner) part.panner.pan.value = v; applyGains(); }),
   );
 
   // ⚠ SAY WHAT THE FILE IS BEFORE IT IS SAVED — § 6.
@@ -739,14 +759,30 @@ function stripFor(part, index) {
   return el;
 }
 
-/** ⛔ Solo wins over mute, as it does in the host. */
+/**
+ * ⛔⛔ WHICH STRIPS ARE HEARD — the mix OR its stems, never both (488.2, R7-8).
+ * § 7: the mix is the stems at unity, so the two together are the song twice
+ * over itself, and a stem's knob moves a copy the mix drowns. ▶ The mix is the
+ * default object (§ 6): heard while the stems are as they came. Touch a stem —
+ * mute, solo, gain or pan — and the stems are what play, balanced; the mix
+ * muted is the stems at unity, the mix soloed the mix alone. ⛔ Among the
+ * stems, solo wins over mute, as it does in the host.
+ */
+function heard(parts) {
+  const mix = parts.find((p) => p.mix);
+  const stems = parts.filter((p) => !p.mix);
+  const touched = stems.some((p) => p.muted || p.soloed || p.gainDb !== 0 || p.pan !== 0);
+  const onStems = mix === undefined || (!mix.soloed && (mix.muted || touched));
+  const anySolo = stems.some((p) => p.soloed);
+  return parts.map((p) => (p.mix ? !onStems : onStems && (anySolo ? p.soloed : !p.muted)));
+}
+
 function applyGains() {
-  const anySolo = parts.some((p) => p.soloed);
-  for (const p of parts) {
-    const audible = anySolo ? p.soloed : !p.muted;
+  const audible = heard(parts);
+  parts.forEach((p, at) => {
     const linear = p.gainDb <= -60 ? 0 : Math.pow(10, p.gainDb / 20);
-    if (p.gain) p.gain.gain.value = audible ? linear : 0;
-  }
+    if (p.gain) p.gain.gain.value = audible[at] ? linear : 0;
+  });
 }
 
 async function ask(path) {
@@ -783,6 +819,9 @@ async function load() {
     // the sheet still draws from the sidecar while it is here.
     try { await holdArt(); } catch (e) { /* drawn from the sidecar instead */ }
     const manifest = await (await ask('/manifest')).json();
+    // ⚠ The secret worked, so the stream can be asked for — while the stems
+    // are still arriving, if the producer wants to hear it now.
+    document.getElementById('listen').disabled = false;
     for (let i = 0; i < manifest.parts.length; i++) {
       const part = manifest.parts[i];
       say('Loading ' + part.name + ' (' + (i + 1) + ' of ' + manifest.parts.length + ')…', 'busy');
@@ -804,12 +843,16 @@ const PLAY = '▶︎';   // ⚠ text presentation: never an emoji
 const STOP = '■';
 const playKey = document.getElementById('play');
 const playLabel = playKey.querySelector('.icon-label');
+/** The phone's own mixer, stopped. */
+function stopMixer() {
+  if (!playing) return;
+  for (const p of parts) { try { p.source.stop(); } catch (e) {} }
+  playing = false; playKey.setAttribute('aria-pressed', 'false'); playLabel.textContent = PLAY;
+}
 playKey.onclick = async () => {
-  if (playing) {
-    for (const p of parts) { try { p.source.stop(); } catch (e) {} }
-    playing = false; playKey.setAttribute('aria-pressed', 'false'); playLabel.textContent = PLAY;
-    return;
-  }
+  if (playing) { stopMixer(); return; }
+  // ⚠ One sound at a time: the stream at the desk stops for the mixer.
+  stopDesk();
   await ctx.resume();
   startedAt = ctx.currentTime + 0.05;
   for (const p of parts) {
@@ -821,6 +864,46 @@ playKey.onclick = async () => {
   }
   applyGains();
   playing = true; playKey.setAttribute('aria-pressed', 'true'); playLabel.textContent = STOP;
+};
+
+// ⛔⛔ LISTEN AT THE DESK — TASK-437. The mix from `/stream` (Ogg Opus, behind
+// the secret like every stem), played in the page's <audio>. ⚠ Held in memory
+// and played from there, never pointed at the address: the sidecar answers one
+// request at a time and no byte ranges, which some phones' players insist on.
+// ⛔ Nothing is saved — the downloads above are the product (§ 0).
+const desk = document.getElementById('desk');
+const deskKey = document.getElementById('listen');
+let deskHeld = null;
+/** The stream, stopped. */
+function stopDesk() {
+  desk.pause();
+  deskKey.setAttribute('aria-pressed', 'false');
+}
+desk.onended = stopDesk;
+deskKey.onclick = async () => {
+  if (deskKey.getAttribute('aria-pressed') === 'true') { stopDesk(); say('Stopped listening.'); return; }
+  // ⚠ One sound at a time: the phone's own mixer stops for the stream.
+  stopMixer();
+  try {
+    if (deskHeld === null) {
+      say('Fetching the stream…', 'busy');
+      deskHeld = URL.createObjectURL(await (await ask('/stream')).blob());
+      desk.src = deskHeld;
+    }
+    await desk.play();
+    deskKey.setAttribute('aria-pressed', 'true');
+    say('Listening at the desk. Nothing is saved.');
+  } catch (e) {
+    stopDesk();
+    // ⚠ A phone may refuse to play once the fetch has taken its time (the tap's
+    // permission to start sound lapses on some). The stream is held by then, so
+    // a second tap plays it at once.
+    if (deskHeld !== null && e && e.name === 'NotAllowedError') {
+      say('The stream is here. Tap Listen at the desk again to hear it.');
+    } else {
+      say('Could not play the stream. Check you are on the same Wi-Fi as the desk.', 'error');
+    }
+  }
 };
 
 /**
@@ -1111,12 +1194,14 @@ mod tests {
             .expect("the page has no body");
         assert_eq!(
             markup.matches("<button").count(),
-            2,
+            3,
             "a button outside the family's set"
         );
         assert!(markup.contains(r#"<button id="theme" type="button" class="switch""#));
-        // ⛔ The transport stays a plain icon button (owner, 2026-10-06).
+        // ⛔ The transport stays a plain icon button (owner, 2026-10-06) — and
+        // so does the stream at the desk (TASK-437), which is transport too.
         assert!(markup.contains(r#"<button id="play" type="button" class="icon-button""#));
+        assert!(markup.contains(r#"<button id="listen" type="button" class="icon-button""#));
         assert_eq!(page.matches("document.createElement('button')").count(), 2);
         assert!(page.contains("b.className = 'key';"));
         assert!(page.contains("b.className = 'toggle-key';"));
@@ -1288,9 +1373,55 @@ mod tests {
     }
 
     #[test]
-    fn solo_wins_over_mute_as_it_does_in_the_host() {
+    fn the_desk_stream_is_heard_and_never_saved() {
+        // ⛔⛔ TASK-437: **the live stream at the desk** — the one payoff § 0
+        // says needs it (the reference check), and only that: the mix from
+        // `/stream`, behind the secret, played in an `<audio>`. ⚠ Nothing in
+        // its handler makes a file: the downloads stay the product.
         let page = html();
-        assert!(page.contains("const anySolo = parts.some"));
+        assert!(page.contains(r#"<audio id="desk""#), "there is no player");
+        let listen = page
+            .split("const deskKey")
+            .nth(1)
+            .expect("⛔ there is no Listen at the desk control");
+        let handler = &listen[..listen.find("\n};").expect("an unclosed handler")];
+        assert!(handler.contains("ask('/stream')"), "{handler}");
+        for saving in ["a.download", "save(", "OfflineAudioContext"] {
+            assert!(
+                !handler.contains(saving),
+                "⛔ listening at the desk saves something ({saving})"
+            );
+        }
+        assert!(page.contains("Listen at the desk"));
+        // ⚠ One sound at a time: listening stops the phone's own mixer, and
+        // the mixer stops the stream.
+        assert!(handler.contains("stopMixer()"), "{handler}");
+        let play = page
+            .split("playKey.onclick")
+            .nth(1)
+            .expect("no play handler");
+        assert!(play[..play.find("\n};").unwrap_or(play.len())].contains("stopDesk()"));
+    }
+
+    #[test]
+    fn the_page_says_nothing_of_generating() {
+        // ⛔⛔ TASK-437N (owner, 2026-11-04): the phone asking the bundled MIDI
+        // Master to generate is CARRIED — no command door into the hosted plugin
+        // exists — so until it does the page says nothing of it. ⚠ A control
+        // that promised it would be a button that does nothing.
+        let page = html().to_lowercase();
+        for word in ["generat", "midi master", "/generate"] {
+            assert!(!page.contains(word), "⛔ the phone page mentions `{word}`");
+        }
+    }
+
+    #[test]
+    fn solo_wins_over_mute_as_it_does_in_the_host() {
+        // ⚠ Among the stems: the mix is their alternative, never a strip under
+        // them (488.2, R7-8 — `src/phone/mixsirpage.test.ts` runs this script).
+        let page = html();
+        assert!(page.contains("const anySolo = stems.some"));
         assert!(page.contains("anySolo ? p.soloed : !p.muted"));
+        assert!(page.contains("const audible = heard(parts);"));
     }
 }

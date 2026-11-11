@@ -39,6 +39,7 @@ import { CARD_HEIGHT, CARD_WIDTH, drawSessionCard, fitsOnCard } from './drawCard
 
 import type { Card, Labels, Palette } from './drawCard';
 import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 import { Toggle } from '../controls/Toggle';
 
 /**
@@ -211,6 +212,14 @@ export function SessionCard() {
             </span>
           ) : null}
           <span className="wavelyne-region-fill" aria-hidden="true" />
+          {/* ⛔ TASK-437I: Close an icon in the dialog's bar. */}
+          <IconButton
+            label={t('sessionCard.close')}
+            glyph="cancel"
+            size="sm"
+            testId="session-card-close"
+            onClick={closeSessionCard}
+          />
         </header>
 
         <div className="wavelyne-card-body">
@@ -287,12 +296,14 @@ export function SessionCard() {
           >
             {t('sessionCard.save')}
           </HardButton>
-          <HardButton data-testid="session-card-copy" disabled={facts === null} onClick={copy}>
-            {t('sessionCard.copy')}
-          </HardButton>
-          <HardButton data-testid="session-card-close" onClick={closeSessionCard}>
-            {t('sessionCard.close')}
-          </HardButton>
+          {/* ⛔ TASK-437I: Save is the card's one key; Copy an icon beside it. */}
+          <IconButton
+            label={t('sessionCard.copy')}
+            glyph="copy"
+            testId="session-card-copy"
+            disabled={facts === null}
+            onClick={copy}
+          />
         </footer>
       </div>
     </div>

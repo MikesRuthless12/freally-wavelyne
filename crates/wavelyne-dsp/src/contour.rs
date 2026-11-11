@@ -619,8 +619,18 @@ impl EnvRun {
 
     /// The key let go.
     pub fn release(&mut self, env: &Envelope) {
+        self.release_by(env, 1.0);
+    }
+
+    /// ⛔ **The key let go, its release `stretch` times as long** — TASK-437T, a note-off's
+    /// velocity (`crate::device::release_stretch`). ⚠ Every segment from here on is paced
+    /// by it; at exactly 1.0 the pace is not touched, so it is [`Self::release`] to the bit.
+    pub fn release_by(&mut self, env: &Envelope, stretch: f32) {
         if !self.held {
             return;
+        }
+        if stretch.is_finite() && stretch > 0.0 && stretch != 1.0 {
+            self.pace *= stretch;
         }
         self.held = false;
         let p = Pace {

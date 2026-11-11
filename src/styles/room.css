@@ -1,9 +1,11 @@
 /*
  * The room panel — TASK-101.
  *
- * ⚠ **Seven classes, and six of them are one rule each.** The panel is a column
- * of short paragraphs and two buttons; the buttons are the rendered keys (`HardButton`), which
- * `controls.css` already owns, so nothing here restates a control.
+ * ⚠ **Nothing here restates a control.** The panel is a column of short
+ * paragraphs and sections; its one rendered key per state (`HardButton`) is
+ * `controls.css`'s, its text buttons (`.wavelyne-textbutton`) too, and its icons,
+ * icon toggles and LED word are the kit's (`kit.css`) — THE LAYOUT PASS,
+ * TASK-437I.
  *
  * ⛔ **No `--color-error` on the warning.** It is not an error — the code is
  * working exactly as designed, and the sentence is telling a producer what the
@@ -18,6 +20,69 @@
   gap: var(--space-3);
   padding: var(--space-4);
   min-width: 0;
+}
+
+/*
+ * ⛔⛔ **THE LAYOUT PASS — TASK-437I** (the owner, 2026-11-04: *"modern and
+ * sleek, not just a bunch of buttons"*; `design-system/freally-wavelyne/MASTER.md`).
+ *
+ * - **The head**: where the room stands, an LED and its word, and the ways out
+ *   (*Start over*, *Leave the room*) at its end, on a rule with its lit edge.
+ * - **A section**: an engraved label over what it holds; sections split by a
+ *   rule, never boxed inside the panel's own box.
+ */
+.wavelyne-room-head {
+  align-items: center;
+  align-self: stretch;
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-block-size: 30px;
+  padding-block-end: var(--space-2);
+}
+
+.wavelyne-room-section {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A rule between sections, with its lit edge (MASTER § 2: *never boxes in boxes*). */
+.wavelyne-room-rule {
+  align-self: stretch;
+  block-size: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+/* ⚠ The code and the icon that copies it, side by side; the code wraps beside it. */
+.wavelyne-room-codebox {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A paste box's lesser act, at its end (*Join*). */
+.wavelyne-room-actions {
+  align-self: stretch;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* A section's engraved title and the one act beside it (Kumite's start or end). */
+.wavelyne-room-sectionhead {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
 }
 
 /* "Preparing your code…" and the sentence saying why. */
@@ -65,6 +130,8 @@
  * it: the code reads as something held in the panel, not printed on it.
  */
 .wavelyne-room-code {
+  flex: 1 1 auto;
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: var(--text-small);
   color: var(--color-text);
@@ -149,13 +216,6 @@
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-}
-
-.wavelyne-roster-title {
-  color: var(--color-text-2);
-  font-size: var(--text-small);
-  font-weight: 600;
-  margin: 0;
 }
 
 .wavelyne-roster-count {
@@ -527,14 +587,10 @@
 /* ⛔ The button says what it IS, not only what it does — a lit microphone is
    the one control in this product whose state a producer must never misread.
 
-   ⛔⛔ **And the rendered key is what lights it now, so nothing here paints
-   it.** The microphone, camera and screen buttons became the playbook's
-   rendered keys (`HardButton`, owner, 2026-10-06), whose own `aria-pressed`
-   state lights the label in green ink (`controls.css`); its word flips from
-   *on* to *off* with it. ⚠ The lime fill this rule laid on the button would
-   now be a lime rectangle round a rendered key, with the label in the ground
-   colour on it — the kit's rule is that lime is a fill behind
-   `--color-on-primary`, never behind a picture of a key. */
+   ⛔⛔ **And the kit's icon toggle is what lights it, so nothing here paints
+   it.** The microphone, camera and screen are icon toggles (THE LAYOUT PASS,
+   TASK-437I): `aria-pressed`, the LED pip lit and the glyph in green ink when
+   on — the fleet's four looks, in `kit.css`. */
 
 /* ⚠ Live and not-live are the same size and position, so the line does not
    jump under a producer's eye while they hold a key. */
@@ -571,14 +627,9 @@
  * whether or not somebody is sending voice. A control that appeared mid-row
  * would shuffle every name across the moment a peer unmuted.
  *
- * ⛔ It is the rendered command key (owner, 2026-10-06), one width for every
- * key — so the row WRAPS rather than shrinking it, and the key's own
- * `aria-pressed` state lights its label: silenced reads as ON, not as absent. */
-.wavelyne-roster-row:has(> .wavelyne-hard-button) {
-  flex-wrap: wrap;
-}
-
-.wavelyne-roster-row > .wavelyne-hard-button {
+ * ⛔ An icon toggle (THE LAYOUT PASS, TASK-437I): its own `aria-pressed` and LED
+ * pip light it, so silenced reads as ON, not as absent. */
+.wavelyne-roster-row > .wavelyne-kit-cap {
   margin-inline-start: auto;
 }
 
@@ -685,13 +736,6 @@
   min-width: 0;
 }
 
-.wavelyne-takeover-title {
-  color: var(--color-text-2);
-  font-size: var(--text-small);
-  font-weight: 600;
-  margin: 0;
-}
-
 .wavelyne-takeover-hint {
   color: var(--color-text-2);
   font-size: var(--text-small);
@@ -753,16 +797,6 @@
   white-space: nowrap;
 }
 
-.wavelyne-takeover-pick {
-  background: var(--well-bg);
-  box-shadow: var(--well-shadow);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  color: var(--color-text);
-  font-size: var(--text-small);
-  max-inline-size: 11ch;
-}
-
 /*
  * ⚠ The panel carries `tabIndex` so its `Escape` handler can be reached — see
  * `Takeover.tsx`. ⛔ A focusable element with no focus ring is a keyboard trap
@@ -786,13 +820,6 @@
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-}
-
-.wavelyne-kumite-title {
-  color: var(--color-text-2);
-  font-size: var(--text-small);
-  font-weight: 600;
-  margin: 0;
 }
 
 /*

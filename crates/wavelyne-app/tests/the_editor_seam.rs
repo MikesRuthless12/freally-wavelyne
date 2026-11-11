@@ -24,6 +24,8 @@ use wavelyne_host as _;
 use wavelyne_score as _;
 use wavelyne_studio as _;
 use png as _;
+use qrcode as _;
+use rqrr as _;
 use serde as _;
 use serde_json as _;
 use sha2 as _;
@@ -506,20 +508,24 @@ fn a_transform_naming_a_note_that_is_not_there_is_refused() {
 
 #[test]
 fn a_transform_with_arguments_that_mean_nothing_is_refused() {
-    // ⛔ These cross the seam, so they are untrusted input. A grid of zero, a
-    // stretch of zero and a `NaN` strength are each a gesture that cannot be
-    // carried out, and a refusal names it rather than silently doing nothing.
+    // ⛔ These cross the seam, so they are untrusted input. A stretch of zero
+    // and a `NaN` strength or swing are each a gesture that cannot be carried
+    // out, and a refusal names it rather than silently doing nothing.
+    // ⚠ C10 (488.2): a quantize grid of zero is no longer one of them — it is
+    // the bar snap, the bars alone (`a_quantize_grid_of_zero_is_the_bars`).
     let (project, source, _) = session();
     for transform in [
         NoteTransform::Quantize {
-            grid: 0,
-            strength: 1.0,
+            grid: 480,
+            offset: 0,
+            strength: f64::NAN,
             swing: 0.0,
         },
         NoteTransform::Quantize {
             grid: 480,
-            strength: f64::NAN,
-            swing: 0.0,
+            offset: 0,
+            strength: 1.0,
+            swing: f64::INFINITY,
         },
         NoteTransform::Stretch { factor: 0.0 },
         NoteTransform::Stretch {
@@ -540,6 +546,35 @@ fn a_transform_with_arguments_that_mean_nothing_is_refused() {
             "{transform:?} should have been refused"
         );
     }
+}
+
+#[test]
+fn a_quantize_grid_of_zero_is_the_bars() {
+    // ⛔ C10 (488.2): the bar snap sends a grid of 0, the bars alone — a bar
+    // being the metre's where the note is — so the notes at 0 and 960, both
+    // before half a 4/4 bar, land on bar 1's line. It is not a refusal.
+    let (mut project, source, clip) = session();
+    apply(
+        &mut project,
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: Vec::new(),
+            transform: NoteTransform::Quantize {
+                grid: 0,
+                offset: 0,
+                strength: 1.0,
+                swing: 0.0,
+            },
+        },
+        10,
+    );
+    let view = editor::view(&project, &clip, &editor::GhostSource::None).expect("the clip opens");
+    let starts: Vec<u64> = view.notes.iter().map(|note| note.start_tick).collect();
+    assert_eq!(
+        starts,
+        vec![0, 0],
+        "both notes are before half a bar: bar 1"
+    );
 }
 
 #[test]

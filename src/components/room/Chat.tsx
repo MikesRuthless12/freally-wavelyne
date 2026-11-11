@@ -29,7 +29,7 @@ import { useTranslation } from 'react-i18next';
 import { useRoom } from '../../state/room';
 import type { Member } from '../../state/room';
 import { displayName, peerColour } from '../../lib/room/cursor';
-import { HardButton } from '../hardware/HardButton';
+import { IconButton } from '../kit/IconButton';
 
 /**
  * ⛔ **The longest message this will send.**
@@ -139,9 +139,15 @@ export function Chat({
             event.stopPropagation();
           }}
         />
-        <HardButton disabled={draft.trim() === ''} data-testid="room-chat-send" onClick={send}>
-          {t('room.chatSend')}
-        </HardButton>
+        {/* ⚠ TASK-437I: a named icon, not a long key — Enter sends as well. */}
+        <IconButton
+          glyph="send"
+          size="sm"
+          label={t('room.chatSend')}
+          disabled={draft.trim() === ''}
+          testId="room-chat-send"
+          onClick={send}
+        />
       </div>
 
       {/* ⛔ TASK-107's third claim, said where somebody typing can read it. */}

@@ -42,6 +42,7 @@ use wavelyne_studio as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;
+use toml as _;
 use ts_rs as _;
 
 const RATE: f64 = 48_000.0;
@@ -91,7 +92,7 @@ fn on(note: u8, velocity: f32) -> TimedNote {
 fn off(note: u8) -> TimedNote {
     TimedNote {
         frame: 0,
-        message: NoteMessage::Off { note },
+        message: NoteMessage::off(note),
     }
 }
 

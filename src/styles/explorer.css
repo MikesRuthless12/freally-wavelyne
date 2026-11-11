@@ -21,41 +21,61 @@
   background: var(--chassis-flat);
 }
 
-.wavelyne-explorer-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-body);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.wavelyne-explorer-arrow:hover:not(:disabled) {
-  background: var(--color-surface);
-  border-color: var(--color-primary-ink);
-}
-
-/* ⛔ **Disabled, not hidden** — § 2 rule 4. It stays in place and stays the same
-   size, so the name between the arrows never shifts when an end is reached. */
-.wavelyne-explorer-arrow:disabled {
-  color: var(--color-text-2);
-  cursor: default;
-}
-
+/* ⛔ THE LAYOUT PASS (TASK-437I): the arrows are the kit's small caps (`kit.css`)
+   — disabled, not hidden, at the ends (§ 2 rule 4), the same size either way, so
+   the name between them never shifts. The name sits in a recessed window: the
+   well's floor and line, its inner shadow and lit edge; cut short with an
+   ellipsis, the whole of it on the kit's tooltip. */
 .wavelyne-explorer-where {
+  display: block;
   min-inline-size: 0;
+  min-block-size: 28px;
+  box-sizing: border-box;
+  padding-block: 5px;
+  padding-inline: 10px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-well);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
   font-size: var(--text-small);
-  color: var(--color-text-2);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+/* ⛔ **The explorer's typed fields, in the kit's well** (TASK-437I) — the filter
+   over every list, and My Sounds' name and folder: the selector window's floor,
+   line and radius, the focus ring the kit's. */
+.wavelyne-plugins-head input[type='search'],
+.wavelyne-sounds-save input {
+  box-sizing: border-box;
+  min-block-size: 28px;
+  padding-inline: 10px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-well);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.wavelyne-plugins-head input[type='search']:hover:not(:disabled),
+.wavelyne-sounds-save input:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+}
+
+.wavelyne-plugins-head input[type='search']:focus-visible,
+.wavelyne-sounds-save input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* ⛔⛔ **THE LANE CANNOT USE THESE, AND SAYS SO** — owner, 2026-09-04.

@@ -95,6 +95,11 @@ export interface Frame {
    */
   readonly drawing: { x0: number; x1: number; top: number; height: number } | null;
   /**
+   * ⛔ **The copies a paint stroke would place** — TASK-437O. Drawn as the
+   * pencil's span is, since each is about to become a clip. Absent, none.
+   */
+  readonly ghosts?: readonly { x0: number; x1: number; top: number; height: number }[];
+  /**
    * ⛔ **The blade stroke being drawn** — TASK-061, FR-020.
    *
    * ⚠ With the fade the stroke's angle is asking for, in milliseconds. § F-09
@@ -849,8 +854,16 @@ function paintBlade(ctx: CanvasRenderingContext2D, frame: Frame): void {
  * these two must not be confused at a glance.
  */
 function paintDrawing(ctx: CanvasRenderingContext2D, frame: Frame): void {
-  const span = frame.drawing;
-  if (span === null) return;
+  if (frame.drawing !== null) paintSpan(ctx, frame, frame.drawing);
+  for (const ghost of frame.ghosts ?? []) paintSpan(ctx, frame, ghost);
+}
+
+/** One span about to become a clip: the pencil's, or a paint stroke's copy. */
+function paintSpan(
+  ctx: CanvasRenderingContext2D,
+  frame: Frame,
+  span: { x0: number; x1: number; top: number; height: number },
+): void {
   const x = Math.min(span.x0, span.x1);
   const w = Math.abs(span.x1 - span.x0);
   if (w < 1) return;

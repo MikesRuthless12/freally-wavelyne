@@ -451,6 +451,7 @@ function rustDependencies() {
     PLUGIN === undefined ? undefined : { root: PLUGIN.tree, locked: true },
   );
   const members = new Set(metadata.workspace_members);
+  const shipped = shippedCrates(metadata);
   return metadata.packages
     .filter((p) => !members.has(p.id))
     .map((p) => ({
@@ -460,7 +461,39 @@ function rustDependencies() {
       licence: p.license ?? (p.license_file != null ? 'LicenseRef-file' : undefined),
       authors: p.authors ?? [],
       url: p.repository ?? `https://crates.io/crates/${p.name}`,
+      ...(shipped.has(p.id) ? {} : { dev: true }),
     }));
+}
+
+/**
+ * ⛔⛔ **THE CRATES WHAT SHIPS REACHES** — C4 (488.2): every package the workspace's members
+ * reach through normal and build edges (`cargo tree -e normal,build --target all`'s graph), so
+ * a crate only a dev-dependency brings in — a test's QR reader and the seven crates under it —
+ * is marked *(build only)* and never counted in what ships, as the npm half's `dev` is. ⚠ Build
+ * dependencies count as shipped, on the side of naming too much: their output is compiled in.
+ * ⛔ A graph with no resolve is a failure, never "everything ships" in silence.
+ *
+ * @returns {Set<string>} the package ids reached
+ */
+function shippedCrates(metadata) {
+  const shipped = new Set();
+  if (metadata.resolve === null || metadata.resolve === undefined) {
+    fail('cargo metadata answered no resolve graph, so what ships cannot be told from the rest');
+    return shipped;
+  }
+  const nodes = new Map(metadata.resolve.nodes.map((node) => [node.id, node]));
+  const stack = [...metadata.workspace_members];
+  while (stack.length > 0) {
+    const id = stack.pop();
+    if (shipped.has(id)) continue;
+    shipped.add(id);
+    for (const dep of nodes.get(id)?.deps ?? []) {
+      // ⚠ An edge with no kinds named is cargo's older shape: a normal one.
+      const kinds = dep.dep_kinds ?? [{ kind: null }];
+      if (kinds.some((each) => each.kind !== 'dev')) stack.push(dep.pkg);
+    }
+  }
+  return shipped;
 }
 
 // ── The npm half ────────────────────────────────────────────────────────────

@@ -1,0 +1,38 @@
+format_version = 1
+
+[meta]
+id = "tresillo-lean"
+name = "Tresillo Lean"
+genre = ["latin"]
+reference_bpm = 104
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "The tresillo's syncopations leaning late in the kick and the rim; the hats a little behind."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.5
+
+[lane.kick]
+offset_ms = [0, 0, 0, 6, 0, 0, 8, 0, 0, 0, 6, 0, 5, 0, 0, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.rim]
+offset_ms = [0, 0, 0, 6, 0, 0, 8, 0, 0, 0, 6, 0, 5, 0, 0, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.hat_closed]
+offset_ms = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.hat_open]
+offset_ms = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

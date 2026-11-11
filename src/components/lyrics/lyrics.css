@@ -101,7 +101,7 @@
   cursor: pointer;
 }
 
-.wavelyne-lyric-offer:hover {
+.wavelyne-lyric-offer:hover:not(:disabled) {
   color: var(--color-text);
 }
 
@@ -214,9 +214,10 @@
 
 /* ── The lane's toggles ───────────────────────────────────────────────── */
 
-/* ⛔ The group only: each toggle is the strip's own `.wavelyne-strip-button`
- * (gray off, white under the pointer, green on — `layout.css`, held by
- * `toggles.test.ts`), never a look of the lane's (M4's `/simplify`). */
+/* ⛔ The group only: each toggle is the kit's icon toggle (THE LAYOUT PASS,
+ * TASK-437I: gray off, white under the pointer, green on, an LED pip —
+ * `kit.css`, held by `toggles.test.ts`), never a look of the lane's (M4's
+ * `/simplify`). */
 .wavelyne-lyric-toggles {
   display: inline-flex;
   flex-shrink: 0;
@@ -245,18 +246,24 @@
   color: var(--color-text);
 }
 
+/* ⛔ THE LAYOUT PASS (TASK-437I, direction C): the head on the chassis, a lit edge under it;
+ * *Rap it* the grid's one rendered key, the close the kit's icon. */
 .wavelyne-flow-head {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
   padding: var(--space-1) var(--space-2);
   border-block-end: 1px solid var(--color-border);
+  background: var(--kit-chassis);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
 }
 
 .wavelyne-flow-title {
   margin: 0;
   flex: 1;
-  font-size: var(--text-small);
+  font-size: var(--text-body);
+  font-weight: 600;
 }
 
 .wavelyne-flow-pocket,
