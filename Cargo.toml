@@ -21,6 +21,7 @@ members = [
   "crates/wavelyne-amp",
   "crates/wavelyne-studio",
   "crates/wavelyne-score",
+  "crates/wavelyne-wavetable",
   "tools/drumsynth",
   "tools/listensynth",
 ]
@@ -183,6 +184,9 @@ wavelyne-amp = { path = "crates/wavelyne-amp" }
 # Final check window, and the monitor's *hear it as* lens (TASK-417–419). Ours;
 # no dependency of its own.
 wavelyne-studio = { path = "crates/wavelyne-studio" }
+# ⛔ Wavelyne Wavetable's engine (Phase M14, TASK-661): no dependencies of its own; the device in
+# `wavelyne-dsp` hosts it.
+wavelyne-wavetable = { path = "crates/wavelyne-wavetable" }
 
 # ── Lints ──────────────────────────────────────────────────────────────────
 # Set once here and inherited by every member with `[lints] workspace = true`,
