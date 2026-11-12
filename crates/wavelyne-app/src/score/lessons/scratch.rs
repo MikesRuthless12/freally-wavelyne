@@ -413,13 +413,13 @@ pub(super) fn strip_of(name: &str) -> Option<SongPart> {
     .find_map(|(word, part)| name.contains(word).then_some(part))
 }
 
-/// The Studio Compressor's type id (`wavelyne_dsp::registry`).
-const COMPRESSOR: &str = "vise";
+/// The Wavelyne Compressor's type id (`wavelyne_dsp::registry`).
+const COMPRESSOR: &str = "compressor";
 
 /// ⛔ **The scratch project's mix, strip by strip**, as a mixing lesson checks
 /// it — Wavelyne's own mixer read as Handscore's strips: each part's track
 /// (by [`strip_of`]), its fader and pan, its strip's three EQ bands and its
-/// room and echo sends, its compressor (a Studio Compressor on its chain,
+/// room and echo sends, its compressor (an Wavelyne Compressor on its chain,
 /// switched on), its mute.
 pub(super) fn strips(project: &Project) -> Vec<(SongPart, StripState)> {
     project

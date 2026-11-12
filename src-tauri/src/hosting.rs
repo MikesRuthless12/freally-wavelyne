@@ -120,6 +120,12 @@ pub struct HostedSandbox {
     /// small lock, never held across anything slow, so a reconcile can read it
     /// while a spawn holds the entry. `None` until a sandbox has been spawned.
     kind: Mutex<Option<DeviceKind>>,
+    /// ⛔⛔ **THE PROCESS THE PLUGIN RUNS IN, AND THE PLUGIN'S NAME** — TASK-638:
+    /// the performance meter names each sandbox's CPU and memory by the plugin
+    /// it hosts. ⚠ Its own small lock, set in the same hold of [`Self::lock`]
+    /// that puts the sandbox in, and read by the meter's worker WITHOUT that
+    /// lock — which a slow spawn may hold for seconds.
+    process: Mutex<Option<(u32, String)>>,
 }
 
 impl HostedSandbox {
@@ -146,6 +152,26 @@ impl HostedSandbox {
     #[must_use]
     pub fn loaded_as(&self) -> Option<DeviceKind> {
         self.kind().clone()
+    }
+
+    /// ⛔ TASK-638: the sandbox put in this entry runs in process `pid`, and
+    /// hosts the plugin called `name` — called with [`Self::lock`] held, as the
+    /// sandbox goes in. ⚠ A sandbox with no process (shut down) clears it.
+    pub fn runs_in(&self, pid: Option<u32>, name: String) {
+        let mut process = self
+            .process
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        *process = pid.map(|pid| (pid, name));
+    }
+
+    /// ⛔ TASK-638: the process the plugin runs in and its name, or `None`.
+    #[must_use]
+    pub fn process(&self) -> Option<(u32, String)> {
+        self.process
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
     }
 
     /// ⛔ The plugin refused the state it was handed — see
@@ -201,6 +227,22 @@ pub fn entry_of(map: &SandboxMap, device: DeviceId) -> Option<Arc<HostedSandbox>
             .entry(device)
             .or_insert_with(|| Arc::new(HostedSandbox::new())),
     ))
+}
+
+/// ⛔⛔ **EVERY LOADED PLUGIN'S PROCESS, NAMED BY THE PLUGIN** — TASK-638, the
+/// performance meter. ⚠ The map held for a moment, and no entry's own lock
+/// taken at all — only each entry's small [`HostedSandbox::process`] word.
+#[must_use]
+pub fn processes(map: &SandboxMap) -> Vec<(u32, String)> {
+    let entries: Vec<Arc<HostedSandbox>> = match map.lock() {
+        Ok(hosted) => hosted.values().cloned().collect(),
+        Err(_) => return Vec::new(),
+    };
+    entries
+        .iter()
+        .filter(|entry| !entry.is_retired())
+        .filter_map(|entry| entry.process())
+        .collect()
 }
 
 /// ⛔ **This device's entry, out of the map and marked retired** — the first
@@ -2829,6 +2871,32 @@ mod tests {
     /// refused for another plugin used to be taken and DROPPED. It now stays
     /// parked for its own plugin, so a device a peer swapped away and back
     /// gets its sound back — and each plugin a device has been keeps its own.
+    /// ⛔⛔ **THE METER NAMES EACH SANDBOX WITHOUT ITS LOCK** — TASK-638. A
+    /// slow spawn holds an entry's lock for seconds; the performance meter's
+    /// worker must read the process beside it, never wait on it — and a
+    /// device that was removed is not Wavelyne's to count any more.
+    #[test]
+    fn the_meter_reads_each_sandboxes_process_without_waiting_on_it() {
+        let map: SandboxMap = Mutex::new(HashMap::new());
+        let loading = DeviceId::new();
+        let removed = DeviceId::new();
+        let (Some(entry), Some(gone)) = (entry_of(&map, loading), entry_of(&map, removed)) else {
+            panic!("the entries are made");
+        };
+        entry.runs_in(Some(4_242), "Pro Reverb".to_owned());
+        gone.runs_in(Some(5_353), "Old Delay".to_owned());
+        gone.mark_retired();
+        // ⚠ The entry's own lock held, as a spawn would hold it.
+        let held = entry.lock();
+        assert_eq!(processes(&map), [(4_242, "Pro Reverb".to_owned())]);
+        drop(held);
+        entry.runs_in(None, "Pro Reverb".to_owned());
+        assert!(
+            processes(&map).is_empty(),
+            "⛔ a sandbox shut down is still counted"
+        );
+    }
+
     #[test]
     fn a_parked_state_is_handed_only_to_the_plugin_it_came_from() {
         let parked = Parked::new();
@@ -3005,7 +3073,7 @@ mod tests {
         let hosted_id = hosted.id;
         let hosted_kind = hosted.kind.clone();
         let stock = device(DeviceKind::Stock {
-            type_id: "vise".to_owned(),
+            type_id: "compressor".to_owned(),
         });
         let mut track = Track::new(wavelyne_project::track::TrackKind::Audio, "Vocal");
         let track_id = track.id;

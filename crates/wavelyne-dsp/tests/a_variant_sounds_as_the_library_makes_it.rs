@@ -226,7 +226,7 @@ fn library_render(engine: &mut SynthEngine, root: u8, take: Take) -> Vec<f64> {
     out
 }
 
-/// ⚠ **Whether `Crucible`'s panel, at its defaults, leaves this patch exactly
+/// ⚠ **Whether `Wavelyne Modelled Synth`'s panel, at its defaults, leaves this patch exactly
 /// as the library made it.** At zero the macro row ADDS nothing to reverb,
 /// delay, drive, the bowed vibrato or a wavetable patch's own LFO 1 → pitch
 /// route (TASK-361J, 2026-10-30; it used to switch that route off). ⚠ Only a
@@ -261,7 +261,7 @@ fn a_variant_renders_what_the_library_renders_to_the_bit() {
     for variant in &picked {
         assert!(
             the_panel_leaves_it_alone(&variant.library_patch()),
-            "⛔ {} is a patch Crucible's panel changes at its defaults — pick another",
+            "⛔ {} is a patch Wavelyne Modelled Synth's panel changes at its defaults — pick another",
             variant.id()
         );
     }
@@ -341,7 +341,7 @@ fn carries_its_own_vibrato(patch: &Patch) -> bool {
 
 #[test]
 fn a_preset_s_own_vibrato_plays_as_the_library_plays_it() {
-    // ⛔⛔ **TASK-361J** (owner, 2026-10-30: *"Fix it now"*). Crucible's Pitch
+    // ⛔⛔ **TASK-361J** (owner, 2026-10-30: *"Fix it now"*). Wavelyne Modelled Synth's Pitch
     // macro at its default of zero switched off the LFO 1 → pitch route a
     // wavetable preset ships with, so every factory preset carrying the
     // library's vibrato played without it here and with it in MIDI Master —
@@ -424,7 +424,7 @@ fn every_instrument_s_variants_install_the_library_s_own_patch() {
     // in three variants that each change something different — the patch
     // `registry::build` installs for the variant's id is the one
     // `PresetId::build` makes, compared as data, every field. ⚠ No engine is
-    // built: a patch is microseconds, a primed `Crucible` is over a second.
+    // built: a patch is microseconds, a primed `Wavelyne Modelled Synth` is over a second.
     let mut wrong = Vec::new();
     for row in secretarium::catalogue() {
         for (genre, variation, articulation, tone) in [(1, 7, 0, 0), (0, 0, 3, 0), (9, 23, 13, 9)] {
@@ -483,7 +483,7 @@ fn a_pizzicato_is_built_on_the_engine_it_plays_on() {
         .params
         .iter()
         .position(|param| param.id == "engine")
-        .unwrap_or_else(|| panic!("⛔ Crucible has no engine selector"));
+        .unwrap_or_else(|| panic!("⛔ Wavelyne Modelled Synth has no engine selector"));
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let at = device.param(selector) as usize;
     assert_eq!(

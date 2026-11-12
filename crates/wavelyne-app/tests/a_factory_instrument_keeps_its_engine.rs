@@ -2,7 +2,7 @@
 //! IA5 / CRAPP5 / SP4 / CRAPP15.
 //!
 //! ▶ The 1,648 factory instruments (`factory.cello` …) are not `registry::ALL`
-//! entries: `registry::build` resolves them onto `Crucible`'s spec with an
+//! entries: `registry::build` resolves them onto `Wavelyne Modelled Synth`'s spec with an
 //! authored patch installed, and the Engine selector set to the patch's engine.
 //! Three things only asked `registry::find`, which misses every one of them:
 //!
@@ -11,7 +11,7 @@
 //!   default wavetable synth. Undo put back only the one knob.
 //! - `device_panel` answered `None`, so neither the rack panel nor the macro row
 //!   above the keyboard (`ArmedPanel`) existed for any of them.
-//! - a recipe of one said `crucible`, so it could not be pasted back onto the
+//! - a recipe of one said `modelled_synth`, so it could not be pasted back onto the
 //!   instrument it came from.
 
 use wavelyne_app::panel::{device_panel, ArmedPanel};
@@ -43,6 +43,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -186,7 +187,7 @@ fn a_factory_instrument_has_a_panel_and_a_macro_row() {
 #[test]
 fn a_factory_instrument_added_before_the_fix_still_reads_its_engine() {
     // ⚠ A project saved with EMPTY params: the panel reads what a freshly built
-    // one holds, not Crucible's Wavetable default.
+    // one holds, not Wavelyne Modelled Synth's Wavetable default.
     let mut device = added(CELLO);
     device.params.clear();
     let panel = device_panel(&device, 48_000).expect("a panel");
@@ -200,7 +201,7 @@ fn a_factory_instrument_added_before_the_fix_still_reads_its_engine() {
 
 #[test]
 fn a_factory_instruments_recipe_names_the_instrument_and_pastes_back() {
-    // ⛔ CRAPP15 — the recipe said `crucible`, so pasting it onto the Cello it
+    // ⛔ CRAPP15 — the recipe said `modelled_synth`, so pasting it onto the Cello it
     // was copied from was refused as a recipe for another device.
     let device = added(CELLO);
     let line = wavelyne_app::recipe::of(&device).expect("a stock device has a recipe");
@@ -465,15 +466,15 @@ fn a_peers_rename_and_knob_survive_a_first_knob_drag_and_the_room_converges() {
 /// ⛔⛔ **EVERY FACTORY INSTRUMENT IS SEEDED ON THE ENGINE ITS PATCH IS PINNED
 /// TO** — review of 2026-09-25 (item 4).
 ///
-/// ▶ `Crucible::factory` sets the Engine selector from `patch_for(row).engine`
+/// ▶ `ModelledSynth::factory` sets the Engine selector from `patch_for(row).engine`
 /// and installs the patch only while the selector agrees with it; `defaults_of`
 /// answered from the catalogue's `row.engine`. Any row where the two disagree
 /// is added with a selector that UN-PINS its own patch — a fresh Cello-shaped
 /// add that plays a default engine. `secretarium`'s own gate checks 24 rows.
-/// ⚠ Every row, and without building a `Crucible`: a patch is cheap.
+/// ⚠ Every row, and without building an `Wavelyne Modelled Synth`: a patch is cheap.
 #[test]
 fn every_factory_instrument_is_seeded_on_the_engine_its_patch_is_pinned_to() {
-    let Some(spec) = wavelyne_dsp::registry::find("crucible") else {
+    let Some(spec) = wavelyne_dsp::registry::find("modelled_synth") else {
         panic!("crucible is not in the roster");
     };
     let Some(selector) = spec.params.iter().position(|param| param.id == "engine") else {

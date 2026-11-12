@@ -4,7 +4,7 @@
  * ▶ Found by reading, 2026-09-24. `previewFile` and `previewMidi` claim the
  * ticket that makes a slow answer lose to a later press — TASK-091's first
  * recorded bug — and `previewDevice` did not. So a slow `.wav` in flight when
- * the producer clicked *Crucible* landed afterwards and put the file's label and
+ * the producer clicked *Wavelyne Modelled Synth* landed afterwards and put the file's label and
  * waveform over the instrument that was actually sounding.
  */
 
@@ -60,13 +60,19 @@ describe('a device preview and a file preview in flight together', () => {
     });
 
     const file = previewFile('D:\\kick.wav', 'kick.wav');
-    await previewDevice('stock.crucible', 'Crucible');
-    expect(usePreview.getState().loaded).toEqual({ label: 'Crucible', kind: 'device' });
+    await previewDevice('stock.modelled_synth', 'Wavelyne Modelled Synth');
+    expect(usePreview.getState().loaded).toEqual({
+      label: 'Wavelyne Modelled Synth',
+      kind: 'device',
+    });
 
     slowFile.resolve(true);
     await file;
 
-    expect(usePreview.getState().loaded).toEqual({ label: 'Crucible', kind: 'device' });
+    expect(usePreview.getState().loaded).toEqual({
+      label: 'Wavelyne Modelled Synth',
+      kind: 'device',
+    });
     // ⚠ And the waveform is still the device's, not the file's.
     expect(usePreview.getState().shape.seconds).toBe(1);
   });
@@ -80,7 +86,7 @@ describe('a device preview and a file preview in flight together', () => {
       return Promise.resolve(undefined);
     });
 
-    const device = previewDevice('stock.crucible', 'Crucible');
+    const device = previewDevice('stock.modelled_synth', 'Wavelyne Modelled Synth');
     await previewFile('D:\\kick.wav', 'kick.wav');
 
     // ⚠ Refused, even: a late "no voice" must not wipe the file that is playing.

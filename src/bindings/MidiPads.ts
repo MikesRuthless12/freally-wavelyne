@@ -4,7 +4,7 @@
  * ⛔⛔ **THE PAD CONTROLLER** — TASK-380C (Freally Handscore's FR-138 and
  * the finger planner's inputs), in `midi.json` beside the port.
  *
- * ⛔ **While the armed track's instrument is a drum machine** (`bench`), a
+ * ⛔ **While the armed track's instrument is a drum machine** (`drum_machine`), a
  * controller's note is its PAD — by the map **Learned** in Settings ▸ MIDI,
  * else the common default, 36 the bottom-left pad up to 51
  * (`padmap::device_pad`) — and it plays the note the **layout** gives that

@@ -105,6 +105,20 @@ qrcode = { version = "0.14", default-features = false }
 # re-exports what it needs).
 # ⚠ An integration test links every dependency of its package, dev ones too,
 # so every test target here names these three with `use … as _;`.
+# ⛔⛔ **THE MACHINE'S OWN FIGURES — TASK-638, the titlebar's performance meter.**
+# Wavelyne's CPU and memory (the app and every process it started) against the
+# machine's, each thread's load, and memory used, available and committed, on
+# Windows, macOS and Linux. MIT. ⚠ **Chosen over the platform's own calls**
+# because on Windows and macOS every one of those is FFI, and each would be a new
+# `unsafe` site — which only the owner approves (`Cargo.toml`'s registry); this
+# crate makes the same calls and is tested on all three by its authors.
+# ⚠ `default-features = false` and `system` only: no disks, no networks, no
+# components, no GPUs, no users. It brings two crates: `ntapi` (MIT OR
+# Apache-2.0) on Windows and `objc2-io-kit` (Zlib OR Apache-2.0 OR MIT) on macOS;
+# `windows` 0.62, `winapi`, `libc`, `memchr` and `objc2-core-foundation` are
+# already in the graph. See `src/perf.rs`.
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+
 [dev-dependencies]
 # The `.mid` a Song Mode drag writes, by MIDI Master's own writer
 # (`engine::midi::song_to_smf_with_carriers`, its part carriers, its reader of

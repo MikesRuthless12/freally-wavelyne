@@ -4,7 +4,7 @@
 //! and for the whole of Phase 7 none of them ever did.**
 //! `wavelyne_dsp::device::Lookahead` — *"a plugin is told where the playhead is and
 //! never what is ahead of it"* — was filled in by nothing. `graph.rs` built its
-//! `Context` with `..Context::default()`, so `Waypoint`, `Guard` and `Lantern`
+//! `Context` with `..Context::default()`, so `Wavelyne Section Compressor`, `Wavelyne Smart Gate` and `Wavelyne Ducking Delay`
 //! read `next_section_ticks: None` every block for ever. In the shipped
 //! application they were an ordinary compressor, gate and delay with a Look
 //! Ahead control that moved a number reaching nothing.
@@ -26,7 +26,7 @@
 //! # What this walks
 //!
 //! ```text
-//!   wavelyne_project: a marker, a clip and a Waypoint, committed as Operations
+//!   wavelyne_project: a marker, a clip and an Wavelyne Section Compressor, committed as Operations
 //!     → wavelyne_app::mixer::arrangement_index: the project's future, per channel
 //!       → wavelyne_audio::graph::RenderPlan::set_arrangement
 //!         → Context::lookahead, on the audio thread
@@ -61,6 +61,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -85,15 +86,15 @@ fn commit(
     }
 }
 
-/// A `Waypoint` at its defaults.
-fn waypoint() -> Device {
-    let Some(spec) = wavelyne_dsp::registry::find("waypoint") else {
-        panic!("the roster has no `waypoint`");
+/// An `Wavelyne Section Compressor` at its defaults.
+fn section_compressor() -> Device {
+    let Some(spec) = wavelyne_dsp::registry::find("section_compressor") else {
+        panic!("the roster has no `section_compressor`");
     };
     Device {
         id: DeviceId::new(),
         kind: DeviceKind::Stock {
-            type_id: "waypoint".to_owned(),
+            type_id: "section_compressor".to_owned(),
         },
         domain: Domain::Audio,
         enabled: true,
@@ -106,11 +107,11 @@ fn waypoint() -> Device {
     }
 }
 
-/// A project with one audio track carrying a `Waypoint`, and `markers` on it.
+/// A project with one audio track carrying an `Wavelyne Section Compressor`, and `markers` on it.
 fn session(markers: &[u64]) -> (Project, TrackId) {
     let mut project = Project::new(AuthorId::nil(), "Lookahead", 0);
     let mut track = Track::new(TrackKind::Audio, "Vocal");
-    // ⛔ **The track has to be HEARING something**, or `Waypoint` is handed
+    // ⛔ **The track has to be HEARING something**, or `Wavelyne Section Compressor` is handed
     // silence and both renders are silent for a reason that has nothing to do
     // with the arrangement. Monitoring device input 0 puts a `Capture` node in
     // the graph, which is where this test's tone comes in.
@@ -123,7 +124,7 @@ fn session(markers: &[u64]) -> (Project, TrackId) {
         panic!("the track is not in the project");
     };
     let mut chain = found.chain.clone();
-    chain.devices.push(waypoint());
+    chain.devices.push(section_compressor());
     match wavelyne_project::chain::replace_chain(found, chain) {
         Ok(gesture) => commit(&mut project, gesture),
         Err(refusal) => panic!("the chain was refused: {refusal}"),
@@ -168,7 +169,7 @@ fn render(project: &Project, at_tick: u64, with_index: bool) -> Vec<f32> {
     let from = at_tick * SUBTICKS_PER_TICK;
     plan.set_span(from, from + SUBTICKS_PER_TICK);
 
-    // ⚠ A steady tone well over `Waypoint`'s threshold, so there is gain
+    // ⚠ A steady tone well over `Wavelyne Section Compressor`'s threshold, so there is gain
     // reduction to move. A quiet input would leave the device doing nothing and
     // the two renders identical for a reason that has nothing to do with the
     // lookahead.
@@ -204,7 +205,7 @@ fn distance(a: &[f32], b: &[f32]) -> f32 {
 
 #[test]
 fn a_device_hears_the_section_that_is_coming_and_did_not_before() {
-    // ⛔⛔ **THE GATE.** A marker two bars ahead, and `Waypoint` is inside its
+    // ⛔⛔ **THE GATE.** A marker two bars ahead, and `Wavelyne Section Compressor` is inside its
     // approach — so the same audio through the same plan must come out
     // DIFFERENTLY once the arrangement is attached.
     //

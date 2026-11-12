@@ -28,7 +28,7 @@
 //!
 //! ⚠ **First order, and the honest limit is stated.** A second-order scheme
 //! buys perhaps another 6 dB and needs two history samples and a second
-//! antiderivative per shape. Measured against `Shear`'s 90 dB gate at 16×,
+//! antiderivative per shape. Measured against `Wavelyne Clipper`'s 90 dB gate at 16×,
 //! first order plus [`crate::oversample`] clears it with margin, so the second
 //! order is not bought.
 

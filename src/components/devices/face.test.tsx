@@ -58,8 +58,8 @@ function param(id: string): PanelParam {
 function panelFor(face: Face, curve: { hz: number; db: number }[] = []) {
   return {
     id: 'device-1',
-    typeId: 'whetstone',
-    name: 'Whetstone',
+    typeId: 'eq',
+    name: 'Wavelyne EQ',
     whatItIs: 'an equaliser',
     latencySamples: 0,
     latencyMs: 0,
@@ -79,7 +79,7 @@ describe('the face a device declared', () => {
     const { unmount } = render(
       <DeviceFace
         face={EQ}
-        name="Whetstone"
+        name="Wavelyne EQ"
         curve={[
           { hz: 100, db: 3 },
           { hz: 1_000, db: -3 },
@@ -91,14 +91,14 @@ describe('the face a device declared', () => {
     );
     // ⚠ The curve renderer is `DeviceCurve`, which draws on a calibrated axis
     // shared with the analyser — one curve renderer, not two.
-    expect(screen.queryByRole('img', { name: /Whetstone/ })).not.toBeNull();
+    expect(screen.queryByRole('img', { name: /Wavelyne EQ/ })).not.toBeNull();
     expect(screen.queryByTestId('face-gain-reduction')).toBeNull();
     unmount();
 
     render(
       <DeviceFace
         face={LIMITER}
-        name="Ceiling"
+        name="Wavelyne Limiter"
         curve={[]}
         reductionDb={-4}
         correlation={null}
@@ -106,7 +106,7 @@ describe('the face a device declared', () => {
       />,
     );
     expect(screen.queryByTestId('face-gain-reduction')).not.toBeNull();
-    expect(screen.queryByRole('img', { name: /Ceiling curve|response/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /Wavelyne Limiter curve|response/ })).toBeNull();
   });
 
   it('⛔ the reduction is a number as well as a bar', () => {
@@ -116,7 +116,7 @@ describe('the face a device declared', () => {
     render(
       <DeviceFace
         face={LIMITER}
-        name="Ceiling"
+        name="Wavelyne Limiter"
         curve={[]}
         reductionDb={-4.25}
         correlation={null}
@@ -133,7 +133,7 @@ describe('the face a device declared', () => {
     const { container } = render(
       <DeviceFace
         face={LIMITER}
-        name="Ceiling"
+        name="Wavelyne Limiter"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -147,7 +147,7 @@ describe('the face a device declared', () => {
     const { container } = render(
       <DeviceFace
         face={NOTE}
-        name="Runner"
+        name="Wavelyne Arpeggiator"
         curve={[]}
         reductionDb={-4}
         correlation={0.2}
@@ -161,7 +161,7 @@ describe('the face a device declared', () => {
     render(
       <DeviceFace
         face={IMAGER}
-        name="Shoal"
+        name="Wavelyne Chorus"
         curve={[]}
         reductionDb={null}
         correlation={-0.5}
@@ -180,7 +180,7 @@ describe('⛔⛔ the panel honours the declaration', () => {
     render(
       <DevicePanel panel={panelFor(LIMITER)} enabled onBypass={() => {}} onParam={() => {}} />,
     );
-    expect(screen.getByTestId('device-panel-whetstone').dataset.width).toBe('normal');
+    expect(screen.getByTestId('device-panel-eq').dataset.width).toBe('normal');
     expect(screen.queryByTestId('face-gain-reduction')).not.toBeNull();
   });
 
@@ -188,11 +188,11 @@ describe('⛔⛔ the panel honours the declaration', () => {
     const { unmount } = render(
       <DevicePanel panel={panelFor(EQ)} enabled onBypass={() => {}} onParam={() => {}} />,
     );
-    expect(screen.getByTestId('device-panel-whetstone').dataset.width).toBe('wide');
+    expect(screen.getByTestId('device-panel-eq').dataset.width).toBe('wide');
     unmount();
 
     render(<DevicePanel panel={panelFor(NOTE)} enabled onBypass={() => {}} onParam={() => {}} />);
-    expect(screen.getByTestId('device-panel-whetstone').dataset.width).toBe('compact');
+    expect(screen.getByTestId('device-panel-eq').dataset.width).toBe('compact');
   });
 });
 
@@ -213,7 +213,7 @@ describe('⛔⛔ the transfer curve — what the device does to a signal', () =>
     render(
       <DeviceFace
         face={SATURATOR}
-        name="Fold"
+        name="Wavelyne Wavefolder"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -235,7 +235,7 @@ describe('⛔⛔ the transfer curve — what the device does to a signal', () =>
     render(
       <DeviceFace
         face={SATURATOR}
-        name="Fold"
+        name="Wavelyne Wavefolder"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -251,7 +251,7 @@ describe('⛔⛔ the transfer curve — what the device does to a signal', () =>
     render(
       <DeviceFace
         face={SATURATOR}
-        name="Fold"
+        name="Wavelyne Wavefolder"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -271,7 +271,7 @@ describe('⛔⛔ the transfer curve — what the device does to a signal', () =>
     render(
       <DeviceFace
         face={SATURATOR}
-        name="Fold"
+        name="Wavelyne Wavefolder"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -288,7 +288,7 @@ describe('⛔⛔ the transfer curve — what the device does to a signal', () =>
     render(
       <DeviceFace
         face={LIMITER}
-        name="Ceiling"
+        name="Wavelyne Limiter"
         curve={[]}
         reductionDb={-4}
         correlation={null}

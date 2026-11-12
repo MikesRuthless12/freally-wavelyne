@@ -353,7 +353,7 @@ const WAVES = [
 /** ⛔ One of each older family beside the waves, for the rack's faces (TASK-437I). */
 const FAMILIES = [
   { uid: 'factory.grandpiano', name: 'factory instrument' },
-  { uid: 'whetstone', name: 'stock effect' },
+  { uid: 'eq', name: 'stock effect' },
   { uid: 'doubler', name: 'studio device' },
 ];
 

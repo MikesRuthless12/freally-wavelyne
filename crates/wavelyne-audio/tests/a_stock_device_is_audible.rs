@@ -121,11 +121,11 @@ fn settled_peak(signal: &[f32]) -> f32 {
 
 #[test]
 fn a_device_on_a_track_changes_the_audio() {
-    // ⛔ **The one that matters.** `Hilt` with an 18 dB low-shelf cut at 600 Hz,
+    // ⛔ **The one that matters.** `Wavelyne Channel Strip` with an 18 dB low-shelf cut at 600 Hz,
     // on a 100 Hz tone: if the device runs, the tone is most of the way gone.
     let mut mixer = session(vec![StockSlot {
-        type_id: "hilt".to_owned(),
-        // low shelf gain, low shelf frequency — see `wavelyne_dsp` `Hilt`'s panel
+        type_id: "channel_strip".to_owned(),
+        // low shelf gain, low shelf frequency — see `wavelyne_dsp` `Wavelyne Channel Strip`'s panel
         // order, which its own test pins to the registry.
         params: vec![16.0, -18.0, 600.0],
         state: Vec::new(),
@@ -169,7 +169,7 @@ fn a_device_on_a_track_changes_the_audio() {
 fn the_plan_reports_what_is_in_its_rack() {
     let mixer = session(vec![
         StockSlot {
-            type_id: "hilt".to_owned(),
+            type_id: "channel_strip".to_owned(),
             params: Vec::new(),
             state: Vec::new(),
             samples: Vec::new(),
@@ -177,7 +177,7 @@ fn the_plan_reports_what_is_in_its_rack() {
         }
         .into(),
         StockSlot {
-            type_id: "vise".to_owned(),
+            type_id: "compressor".to_owned(),
             params: Vec::new(),
             state: Vec::new(),
             samples: Vec::new(),
@@ -188,7 +188,7 @@ fn the_plan_reports_what_is_in_its_rack() {
     let plan = mixer
         .to_graph(MAX_BLOCK_FRAMES, &mut NoVoices)
         .expect("builds");
-    assert_eq!(plan.device_type_ids(), ["hilt", "vise"]);
+    assert_eq!(plan.device_type_ids(), ["channel_strip", "compressor"]);
     assert!((plan.sample_rate() - RATE).abs() < f64::EPSILON);
 }
 
@@ -199,7 +199,7 @@ fn a_declared_device_leaves_the_audio_path_alone_rather_than_silencing_it() {
     // which is what a naive "insert a node whatever happens" would give.
     //
     // ⛔ **The declared device is looked up rather than named.** This test used
-    // to say "chamber", and it broke the day `Chamber` was written — a test
+    // to say "reverb", and it broke the day `Wavelyne Reverb` was written — a test
     // failing for being right. Asking the roster keeps it meaning the same thing
     // until the last device is built, and then it fails honestly.
     let Some(type_id) = wavelyne_dsp::registry::ALL
@@ -242,7 +242,7 @@ fn a_device_name_this_build_does_not_have_is_not_a_broken_plan() {
 
 #[test]
 fn a_devices_declared_latency_reaches_the_compensation() {
-    // ⛔ **Phase Gate 6's defect, in the shape it would take here.** `Shear` at
+    // ⛔ **Phase Gate 6's defect, in the shape it would take here.** `Wavelyne Clipper` at
     // its default oversampling declares a latency; the graph must build a
     // `Delay` line to level the other tracks against it, and the number must
     // be the one the device reported rather than a zero nobody wrote back.
@@ -252,7 +252,7 @@ fn a_devices_declared_latency_reaches_the_compensation() {
     let clean = mixer.add(ChannelKind::Track, "Clean");
     let _ = clean;
     mixer.get_mut(driven).expect("a track").chain = vec![StockSlot {
-        type_id: "shear".to_owned(),
+        type_id: "clipper".to_owned(),
         params: Vec::new(),
         state: Vec::new(),
         samples: Vec::new(),
@@ -260,7 +260,7 @@ fn a_devices_declared_latency_reaches_the_compensation() {
     }
     .into()];
 
-    let declared = wavelyne_dsp::registry::build("shear", RATE, MAX_BLOCK_FRAMES)
+    let declared = wavelyne_dsp::registry::build("clipper", RATE, MAX_BLOCK_FRAMES)
         .expect("built")
         .latency_samples();
     assert!(declared > 0, "the fixture device is not latent");
@@ -350,7 +350,7 @@ fn a_device_processes_both_lanes_and_not_only_the_left() {
     let mixer = monitored(
         0.0,
         vec![StockSlot {
-            type_id: "hilt".to_owned(),
+            type_id: "channel_strip".to_owned(),
             // A 600 Hz high-pass, so a constant input comes out at nothing.
             params: vec![600.0],
             state: Vec::new(),

@@ -63,7 +63,7 @@ fn keys() -> Mixer {
             strip.notes = Some(0);
             strip.instrument = Some(
                 StockSlot {
-                    type_id: "crucible".to_owned(),
+                    type_id: "modelled_synth".to_owned(),
                     params: Vec::new(),
                     state: Vec::new(),
                     samples: Vec::new(),

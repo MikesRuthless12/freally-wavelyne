@@ -1,4 +1,4 @@
-//! ⛔⛔ **FREALLY HANDSCORE'S VOICE LAYER, AS `Crucible`'S PER-VOICE PATH** —
+//! ⛔⛔ **FREALLY HANDSCORE'S VOICE LAYER, AS `Wavelyne Modelled Synth`'S PER-VOICE PATH** —
 //! TASK-378 (Handscore's PRD FR-090; its owner's instruction 108: *"the
 //! envelopes run on Handscore's own per-voice layer"*).
 //!
@@ -20,7 +20,7 @@
 //! ⛔ **With every envelope off it IS the engine, bit for bit** —
 //! `with_every_envelope_off_it_is_the_engine_bit_for_bit` below, on four
 //! factory instruments. That is the proof it is not a sound of its own: it is
-//! `Crucible` with hands on each voice.
+//! `Wavelyne Modelled Synth` with hands on each voice.
 //!
 //! ## ⚠ What changed on the way in, and why
 //!
@@ -31,7 +31,7 @@
 //! - ⛔ **The track's wheels reach it** (TASK-381): the pitch wheel's bend is
 //!   added to the pitch envelope's, and the mod wheel is the voice's own. Mod
 //!   wheel and pressure on the Pitch macro need nothing here: they are written
-//!   into the patch (`Crucible::apply_macros`), which both paths read.
+//!   into the patch (`ModelledSynth::apply_macros`), which both paths read.
 //!
 //! ⛔ **The audio thread allocates nothing here**: every voice is built and
 //! primed in [`VoiceLayer::new`] or [`VoiceLayer::prime`], both off it, and
@@ -122,7 +122,7 @@ struct Shaped {
     velocity: f32,
 }
 
-/// ⛔ **One `Crucible`'s voice layer.**
+/// ⛔ **One `Wavelyne Modelled Synth`'s voice layer.**
 pub struct VoiceLayer {
     voices: Vec<Voice>,
     /// The engine its voices were built and primed for (see [`Self::plays`]).
@@ -181,7 +181,7 @@ impl VoiceLayer {
     }
 
     /// ⛔ **Not the audio thread**: every voice built for `patch`'s engine — a
-    /// `Crucible` whose Engine control moved calls this where it loads the
+    /// `Wavelyne Modelled Synth` whose Engine control moved calls this where it loads the
     /// engine.
     pub fn prime(&mut self, patch: &Patch) {
         for voice in &mut self.voices {

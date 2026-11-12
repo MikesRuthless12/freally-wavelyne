@@ -57,7 +57,7 @@ const ID = 'device-1';
  * One control on a card, shaped as `card_knobs` produces them.
  *
  * ⛔ **`at` is the DEVICE's index and does not start at 0**, because
- * `card_knobs` skips choices — `Vise` opens with a circuit selector.
+ * `card_knobs` skips choices — `Wavelyne Compressor` opens with a circuit selector.
  */
 function knob(at: number, id: string, name: string): CardKnob {
   return {
@@ -83,7 +83,7 @@ function knob(at: number, id: string, name: string): CardKnob {
 }
 
 /**
- * ⚠ **A declared, built stock device by default** — `Vise`, the Studio
+ * ⚠ **A declared, built stock device by default** — `Wavelyne Compressor`, the Studio
  * Compressor: `Face::showing(Visual::GainReduction, 4)`, eight controls, four of
  * them on its card. A fixture that defaulted to a device with nothing behind it
  * would make the interesting case the easy one.
@@ -91,7 +91,7 @@ function knob(at: number, id: string, name: string): CardKnob {
 function card(overrides: Partial<DeviceCardData> = {}): DeviceCardData {
   return {
     id: ID,
-    name: 'Vise',
+    name: 'Wavelyne Compressor',
     vendor: '',
     badge: 'STOCK',
     domain: 'audio',
@@ -214,8 +214,8 @@ describe('⛔ the Bypass button is gone and the dot is the whole switch', () => 
 function panelOf(): DevicePanelView {
   return {
     id: ID,
-    typeId: 'vise',
-    name: 'Vise',
+    typeId: 'compressor',
+    name: 'Wavelyne Compressor',
     whatItIs: 'clean compressor, four modelled circuits',
     latencySamples: 0,
     latencyMs: 0,
@@ -241,7 +241,7 @@ function openPanel(enabled: boolean) {
 
 /** The panel's chassis, so nothing outside it is ever counted. */
 function thePanel(): HTMLElement {
-  return screen.getByTestId('device-panel-vise');
+  return screen.getByTestId('device-panel-compressor');
 }
 
 describe("⛔ the open panel's header carries the same one dot", () => {
@@ -314,9 +314,9 @@ describe('⛔ Open is offered only where opening shows more than the card', () =
   it('a built stock device opens, because its panel carries the rest of it', () => {
     // ⛔⛔ **AND THIS IS THE COMMON CASE, DELIBERATELY.** The roster was counted:
     // not one of the sixty-nine built devices has a card that is the whole view
-    // — the narrowest is `Crucible` at 3 controls against 2 on the card — so
+    // — the narrowest is `Wavelyne Modelled Synth` at 3 controls against 2 on the card — so
     // every audio and note effect a producer can add keeps its `Open`. Taking it
-    // off them would put `Press`'s other seventeen controls out of reach, and an
+    // off them would put `Wavelyne MPE Shaper`'s other seventeen controls out of reach, and an
     // unreachable control is worse than a spurious label.
     show();
     expect(hasOpen()).toBe(true);
@@ -327,16 +327,20 @@ describe('⛔ Open is offered only where opening shows more than the card', () =
     // explicit `if spec.params.is_empty() { return None }` — and it answers
     // `None` for a type_id it has no spec for at all. Both shapes reach the card
     // as an EMPTY `knobs`, because `card_knobs` reads the very same spec.
-    // ⚠ This is not hypothetical: the six `Status::Declared` devices — `Quarry`,
-    // `Herald`, `Bevel`, `Outpost`, `Ember`, `Salvage` — are exactly this, and
+    // ⚠ This is not hypothetical: the six `Status::Declared` devices — `Wavelyne Frequency Carve`,
+    // `Wavelyne Reverse Reverb`, `Wavelyne Chain Morph`, `Wavelyne Hardware`, `Wavelyne Track Replay`, `Wavelyne Folder Kit` — are exactly this, and
     // `Open` on one of them opened nothing at all.
-    show({ name: 'Quarry', knobs: [], face: { visual: 'eqCurve', width: 'wide', headline: 3 } });
+    show({
+      name: 'Wavelyne Frequency Carve',
+      knobs: [],
+      face: { visual: 'eqCurve', width: 'wide', headline: 3 },
+    });
     expect(hasOpen()).toBe(false);
     // ⚠ And nothing is left disabled in its place: § F-34 asks a disabled
     // control to explain itself, and the owner's answer is not to draw one.
     expect(within(theCard()).queryByRole('button', { name: /open/i })).toBeNull();
     // ⚠ The card itself does not disappear — FR-042 § 12.
-    expect(theCard().textContent ?? '').toContain('Quarry');
+    expect(theCard().textContent ?? '').toContain('Wavelyne Frequency Carve');
   });
 
   it('⛔⛔ a DECLARED PICTURE neither earns Open nor takes it away', () => {
@@ -353,8 +357,8 @@ describe('⛔ Open is offered only where opening shows more than the card', () =
     //     there would be no panel to draw the meter on.
     // (iii) The other direction is the one that would have been a real
     //     regression: deciding on the visual *negatively* takes `Open` off the
-    //     forty-nine devices that declare no drawable picture, `Press` and
-    //     `Yield` among them, and puts twenty controls out of reach.
+    //     forty-nine devices that declare no drawable picture, `Wavelyne MPE Shaper` and
+    //     `Wavelyne Range Avoid` among them, and puts twenty controls out of reach.
     for (const visual of ['scope', 'transferCurve', 'spectrum', 'gainReduction'] as const) {
       const undrawable = show({ knobs: [], face: { visual, width: 'compact', headline: 3 } });
       expect(hasOpen()).toBe(false);

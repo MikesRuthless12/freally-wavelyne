@@ -29,7 +29,7 @@ vi.mock('../../lib/backend', () => ({
 function card(overrides: Partial<DeviceCardData> = {}): DeviceCardData {
   return {
     id: 'device-1',
-    name: 'Ceiling',
+    name: 'Wavelyne Limiter',
     vendor: '',
     badge: 'STOCK',
     domain: 'audio',

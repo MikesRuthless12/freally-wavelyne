@@ -64,7 +64,7 @@
 //! for nothing.
 //!
 //! ⛔ **An INSTRUMENT's controls are never moved on the audio thread.** Four of
-//! them (`crucible`, `armory`, `muster`, `quiver`) rebuild an engine, a zone
+//! them (`modelled_synth`, `multisampler`, `section_player`, `instrument_rack`) rebuild an engine, a zone
 //! map or a player inside `set_param` and say so — *"off the audio thread"*. So
 //! an instrument whose controls changed is built fresh, off the thread, exactly
 //! as before; one whose controls did NOT change (a fader move, an automation
@@ -776,6 +776,25 @@ impl DeviceRack {
                 Slot::Foreign { .. } => "",
             })
             .collect()
+    }
+
+    /// ⛔ **What the producer calls the device in `slot`** — TASK-638, the
+    /// performance meter's heaviest devices: a stock device's name off its own
+    /// spec (its `type_id` while the slot holds no device), a hosted plugin's
+    /// own name. `None` for a slot the rack does not have. ⚠ Off the audio
+    /// thread: this allocates. ⛔ Never through the registry: the crate has one
+    /// door to it (`one_door_to_a_stock_device.rs`), and the device in hand
+    /// already knows its name.
+    #[must_use]
+    pub fn label(&self, slot: usize) -> Option<String> {
+        self.devices.get(slot).map(|held| match held {
+            Slot::Stock(stock) => stock
+                .device
+                .as_ref()
+                .map_or(stock.type_id, |device| device.spec().name)
+                .to_owned(),
+            Slot::Foreign { device, .. } => device.name().to_owned(),
+        })
     }
 
     /// ⛔ **Add a device and answer its slot.** Off the audio thread.
@@ -1559,7 +1578,7 @@ mod tests {
     #[test]
     fn a_stock_device_leaves_the_event_list_empty() {
         let mut rack = DeviceRack::new();
-        let device = wavelyne_dsp::registry::build("hilt", 48_000.0, 128).expect("built");
+        let device = wavelyne_dsp::registry::build("channel_strip", 48_000.0, 128).expect("built");
         let slot = rack.push(device) as usize;
 
         let mut samples = [0.0_f64; 8];
@@ -1577,8 +1596,8 @@ mod tests {
         // `NodeKind::Device { slot }` does not know which kind it points at,
         // so a mixed rack must number them in one sequence.
         let mut rack = DeviceRack::new();
-        let stock =
-            rack.push(wavelyne_dsp::registry::build("hilt", 48_000.0, 128).expect("built"));
+        let stock = rack
+            .push(wavelyne_dsp::registry::build("channel_strip", 48_000.0, 128).expect("built"));
         let foreign = rack.push_foreign(Box::new(Stub {
             blocks: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
             latency: 0,
@@ -1711,13 +1730,16 @@ mod tests {
     fn a_rack_reports_what_is_in_it_in_order() {
         let mut rack = DeviceRack::new();
         assert!(rack.is_empty());
-        for type_id in ["hilt", "vise", "relay"] {
+        for type_id in ["channel_strip", "compressor", "delay"] {
             let device = wavelyne_dsp::registry::build(type_id, 48_000.0, 128).expect("built");
             rack.push(device);
         }
         assert_eq!(rack.len(), 3);
-        assert_eq!(rack.type_ids(), ["hilt", "vise", "relay"]);
-        assert_eq!(format!("{rack:?}"), r#"["hilt", "vise", "relay"]"#);
+        assert_eq!(rack.type_ids(), ["channel_strip", "compressor", "delay"]);
+        assert_eq!(
+            format!("{rack:?}"),
+            r#"["channel_strip", "compressor", "delay"]"#
+        );
     }
 
     #[test]
@@ -1734,7 +1756,8 @@ mod tests {
     fn a_device_in_the_rack_actually_processes() {
         // ⛔ The point of the whole module: audio in, changed audio out.
         let mut rack = DeviceRack::new();
-        let mut device = wavelyne_dsp::registry::build("hilt", 48_000.0, 128).expect("built");
+        let mut device =
+            wavelyne_dsp::registry::build("channel_strip", 48_000.0, 128).expect("built");
         // A big low shelf cut, so silence is not the only possible answer.
         device.set_param(1, -18.0);
         device.set_param(2, 600.0);
@@ -1919,7 +1942,7 @@ mod tests {
     /// in 10 ms — so whether a note sounded, and whether it stopped, can be
     /// heard.
     fn a_held_sampler() -> Box<dyn wavelyne_dsp::device::StockDevice> {
-        let Some(mut device) = wavelyne_dsp::registry::build("flint", 48_000.0, 512) else {
+        let Some(mut device) = wavelyne_dsp::registry::build("sampler", 48_000.0, 512) else {
             panic!("the sampler is not in this build");
         };
         let lane: Vec<f32> = (0..48_000)

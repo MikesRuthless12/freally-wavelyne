@@ -8,7 +8,7 @@
 //!
 //! ⛔ **Why this exists at all.** Previewing used to build the whole modelled
 //! instrument and render it live, on the UI thread. Measured in release at
-//! 48 kHz: `Muster` **8,886 ms**, `Quiver` **5,238 ms**. Clicking ▶ froze the
+//! 48 kHz: `Wavelyne Section Player` **8,886 ms**, `Wavelyne Instrument Rack` **5,238 ms**. Clicking ▶ froze the
 //! application for nine seconds and clicking again queued another nine — which
 //! is what the owner reported as *"the instruments load really slow"* and *"it
 //! eventually crashes the app"*. A baked clip is a file read: milliseconds, and
@@ -55,8 +55,8 @@ const RATE: f32 = 44_100.0;
 
 /// ⛔ **Every clip peaks at the same place**, so choosing between two
 /// instruments is choosing between their sounds and not their gain staging.
-/// ⚠ This is also what covers the uncalibrated percussion voices — `Skin` is
-/// +34 dBFS raw and `Sideband` −26, and a browser that loud is unusable.
+/// ⚠ This is also what covers the uncalibrated percussion voices — `Wavelyne Drums` is
+/// +34 dBFS raw and `Wavelyne FM Percussion` −26, and a browser that loud is unusable.
 const PEAK: f32 = 0.891; // −1 dBFS.
 
 /// ⛔⛔ **HOW LONG EACH INSTRUMENT IS HELD AND LEFT TO RING — THE IMPORT'S

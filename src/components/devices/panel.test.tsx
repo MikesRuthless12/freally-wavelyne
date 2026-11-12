@@ -49,8 +49,8 @@ function param(over: Partial<PanelParam>): PanelParam {
 function panelOf(params: readonly PanelParam[]): DevicePanelView {
   return {
     id: 'device-1',
-    typeId: 'vise',
-    name: 'Vise',
+    typeId: 'compressor',
+    name: 'Wavelyne Compressor',
     whatItIs: 'clean compressor, four modelled circuits',
     latencySamples: 0,
     latencyMs: 0,
@@ -63,10 +63,10 @@ function panelOf(params: readonly PanelParam[]): DevicePanelView {
     curve: [],
     reductionDb: 0,
     correlation: null,
-    // ⚠ A compressor moves no notes — `Yield` is the one device that does.
+    // ⚠ A compressor moves no notes — `Wavelyne Range Avoid` is the one device that does.
     transfer: [],
     movedNotes: null,
-    // ⚠ And it refuses none — `Press` is the one that can.
+    // ⚠ And it refuses none — `Wavelyne MPE Shaper` is the one that can.
     voiceOverflow: null,
   };
 }
@@ -205,6 +205,6 @@ describe('the panel', () => {
         onParam={() => {}}
       />,
     );
-    expect(screen.getByTestId('device-panel-vise')).toHaveAttribute('data-enabled', 'false');
+    expect(screen.getByTestId('device-panel-compressor')).toHaveAttribute('data-enabled', 'false');
   });
 });

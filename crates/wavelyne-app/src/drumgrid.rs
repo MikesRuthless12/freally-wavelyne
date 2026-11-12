@@ -128,14 +128,14 @@ pub fn machine_of(project: &Project, track: &Track) -> Option<EditorDrumMachine>
     })
 }
 
-/// The drum machine's Root Note control (`Bench`'s index 0, kept).
+/// The drum machine's Root Note control (`Wavelyne Drum Machine`'s index 0, kept).
 const ROOT: usize = 0;
 /// How many pads.
 const PADS: usize = 16;
 /// The highest Choke group (the control's range, 0–15).
 const MAX_CHOKE: u8 = 15;
 
-/// ⛔ **Pad `pad`'s Choke control** — `Bench`'s indices, which the machine
+/// ⛔ **Pad `pad`'s Choke control** — `Wavelyne Drum Machine`'s indices, which the machine
 /// keeps: Root, Choke Fade, Level, sixteen Levels, then sixteen Chokes. ⚠ The
 /// test below holds it to the registry's `choke1`…`choke16`.
 const fn choke_index(pad: usize) -> usize {
@@ -406,10 +406,10 @@ mod tests {
         );
     }
 
-    /// ⚠ `choke_index` and `ROOT` are `Bench`'s indices: held to the registry.
+    /// ⚠ `choke_index` and `ROOT` are `Wavelyne Drum Machine`'s indices: held to the registry.
     #[test]
     fn the_pad_controls_are_the_registrys() {
-        let spec = wavelyne_dsp::registry::find(crate::drumpads::TYPE_ID).expect("bench");
+        let spec = wavelyne_dsp::registry::find(crate::drumpads::TYPE_ID).expect("drum_machine");
         assert_eq!(spec.params[ROOT].id, "root");
         for pad in 0..PADS {
             assert_eq!(

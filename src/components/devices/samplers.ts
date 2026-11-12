@@ -6,7 +6,12 @@ import type { DeviceSampleSlot } from '../../bindings/DeviceSampleSlot';
 import type { SamplesAdded } from '../../bindings/SamplesAdded';
 
 /** ⛔ The samplers whose faces carry their files (the drum machine's are its pads'). */
-export const SAMPLERS: ReadonlySet<string> = new Set(['flint', 'armory', 'hammer', 'filings']);
+export const SAMPLERS: ReadonlySet<string> = new Set([
+  'sampler',
+  'multisampler',
+  'drum_sampler',
+  'granular_player',
+]);
 
 /** The first slot a pick fills: the first empty one, else the first. */
 export function firstOpen(slots: readonly DeviceSampleSlot[]): number {

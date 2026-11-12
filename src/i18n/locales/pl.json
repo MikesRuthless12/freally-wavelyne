@@ -2428,6 +2428,16 @@
     "viewAgreement": "Zobacz umowę",
     "layout": {
       "atDefault": "To już jest domyślny skrót."
+    },
+    "perfMeter": "Wskaźnik wydajności",
+    "perfMeterDescription": "Wartości audio, procesora i pamięci na pasku tytułu, na lewo od przycisków paneli.",
+    "perfFigures": {
+      "audio": "Wartość audio",
+      "audioDescription": "Jak blisko terminu pracuje wątek audio.",
+      "cpu": "Wartość procesora",
+      "cpuDescription": "Udział Wavelyne w procesorze wobec całego komputera.",
+      "ram": "Wartość pamięci",
+      "ramDescription": "Pamięć Wavelyne wobec tego, co komputer ma w użyciu i zainstalowane."
     }
   },
   "shortcuts": {
@@ -3078,7 +3088,7 @@
       "leftAlone": "Zostawione bez zmian: {{names}}",
       "levels": "Poziom każdej partii według jej roli",
       "making": "Miksowanie…",
-      "master": "Na mastrze: limiter szczytów rzeczywistych na {{ceiling}} dBTP z {{gain}} dB na wejściu, potem suwak mastera na {{fader}} dB.",
+      "master": "Na mastrze: Wavelyne Limiter na {{ceiling}} dBTP z {{gain}} dB na wejściu, potem suwak mastera na {{fader}} dB.",
       "misses": "Master osiąga {{lufs}} LUFS ze szczytami {{peak}} dBTP, nie trafiając w {{target}} LUFS dla {{name}} w granicach {{tolerance}} LU poniżej {{ceiling}} dBTP: miks potrzebuje więcej limitowania, niż limiter może dać.",
       "moved": "Projekt zmienił się podczas słuchania — naciśnij ponownie Zmiksuj to za mnie.",
       "noTick": "Najpierw zaznacz miejsce docelowe: Zmiksuj to za mnie ląduje master na pierwszym zaznaczonym.",
@@ -3694,5 +3704,60 @@
     "noSubs": "W tym projekcie nie ma jeszcze Wavelyne Sub",
     "insertPair": "Wstaw parę",
     "insertPairHint": "Wavelyne Sub, a po nim połączony z nim Wavelyne Width, na wybranej ścieżce"
+  },
+  "perf": {
+    "label": "Wydajność",
+    "cpu": "CPU",
+    "ram": "RAM",
+    "ramOf": "{{app}} / {{used}} z {{total}}",
+    "open": "Szczegóły wydajności",
+    "hints": {
+      "rate": "Urządzenie audio działa z częstotliwością {{rate}}, w blokach po {{frames}} próbek — każdy po {{ms}}.",
+      "rateOnly": "Urządzenie audio działa z częstotliwością {{rate}}.",
+      "idle": "Żadne urządzenie audio nie działa, więc nie ma jeszcze czego mierzyć.",
+      "audio": "Wątek audio: czas, jaki zajmuje blok, w stosunku do jego własnej długości, w ostatniej sekundzie — średnio {{mean}}, najdłużej {{peak}}. Przy 100 % blok się spóźnia i słychać przerwę.",
+      "late": "Spóźnione bloki w ostatniej sekundzie: {{late}}.",
+      "cpu": "Udział Wavelyne w procesorze (aplikacja, piaskownice wtyczek i procesy pomocnicze): {{app}}, wobec {{machine}} całego komputera, na {{threads}} wątkach.",
+      "ram": "Pamięć Wavelyne (aplikacja, piaskownice wtyczek i procesy pomocnicze): {{app}}, wobec tego, co komputer ma w użyciu: {{used}} z {{total}}.",
+      "open": "Otwiera szczegóły: wątek audio, ostatnią minutę, każdy proces, najcięższe ścieżki i urządzenia oraz komputer."
+    },
+    "detail": {
+      "reads": "Wartości pokazują",
+      "readsWhy": "Czy wartości na pasku tytułu to średnia z ostatniej sekundy, czy jej szczyt: najdłuższy blok sekundy oraz najwyższe obciążenie procesora i pamięci z ostatniej minuty.",
+      "mean": "Średnia",
+      "peak": "Szczyt",
+      "audioThread": "Wątek audio",
+      "meanBlock": "Średni blok",
+      "peakBlock": "Najdłuższy blok",
+      "budget": "Budżet na blok",
+      "late": "Spóźnione bloki, ostatnia sekunda",
+      "xruns": "Przerwy od wyzerowania",
+      "buffer": "Bufor",
+      "samples": "Próbki: {{frames}}",
+      "rate": "Częstotliwość próbkowania",
+      "latency": "Opóźnienie wtyczek",
+      "noAudio": "Żadne urządzenie audio nie działa.",
+      "history": "Ostatnie 60 sekund",
+      "machine": "Ten komputer",
+      "processes": "Procesy",
+      "process": "Proces",
+      "plugin": "{{name}} (piaskownica wtyczki)",
+      "pluginUnnamed": "Piaskownica wtyczki",
+      "interface": "Interfejs (widok WWW)",
+      "mixsir": "Serwer telefonu (MixSir)",
+      "room": "Połączenie Pokoju",
+      "heaviest": "Najcięższe w wątku audio",
+      "timed": "Mierzone przez sam silnik, tylko gdy te szczegóły są otwarte.",
+      "measuring": "Pomiar…",
+      "on": "na ścieżce {{track}}",
+      "threads": "Obciążenie na wątek",
+      "thread": "Wątek {{n}}: {{load}}",
+      "memUsed": "W użyciu",
+      "memAvailable": "Dostępna",
+      "memCommitted": "Przydzielona",
+      "memInstalled": "Zainstalowana",
+      "under": "mniej niż {{total}}",
+      "notKept": "ten system jej nie prowadzi"
+    }
   }
 }

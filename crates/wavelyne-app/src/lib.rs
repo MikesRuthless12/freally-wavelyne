@@ -99,6 +99,9 @@ pub mod panel;
 /// PAT/SONG switch — TASK-387C.
 pub mod patternplay;
 pub mod patternrack;
+/// ⛔ The titlebar's performance meter: the audio thread, Wavelyne's CPU and
+/// memory against the machine's, and the heaviest tracks — TASK-638.
+pub mod perf;
 /// ⛔ MixSir's application half — the pairing URL, the QR and the sidecar's
 /// framing — TASK-437, FR-131.
 pub mod phone;
@@ -332,6 +335,9 @@ pub struct AudioLoad {
     /// How many took longer than their own length — each a block the device
     /// was handed late.
     pub late: u32,
+    /// ⛔ TASK-638: **the buffer, as it really arrives** — the window's mean
+    /// block, in frames. The performance meter's *48 kHz · 256*.
+    pub frames: u32,
 }
 
 impl From<wavelyne_audio::engine::LoadReading> for AudioLoad {
@@ -342,6 +348,7 @@ impl From<wavelyne_audio::engine::LoadReading> for AudioLoad {
             budget_us: reading.budget_us,
             blocks: reading.blocks,
             late: reading.late,
+            frames: reading.frames,
         }
     }
 }

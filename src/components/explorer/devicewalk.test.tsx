@@ -59,8 +59,8 @@ function device(name: string): DeviceRow {
 
 /** ⚠ An effect: no voice to hear and not a factory instrument, so no star and no PACK — a ragged row. */
 const VISE: DeviceRow = {
-  typeId: 'vise',
-  name: 'Vise',
+  typeId: 'compressor',
+  name: 'Wavelyne Compressor',
   whatItIs: 'A compressor',
   domain: 'audioEffect',
   canHear: false,
@@ -78,7 +78,8 @@ const settle = async (): Promise<void> => {
   });
 };
 
-const idOf = (who: string): string => (who === 'Vise' ? 'vise' : `factory.${who.toLowerCase()}`);
+const idOf = (who: string): string =>
+  who === 'Wavelyne Compressor' ? 'compressor' : `factory.${who.toLowerCase()}`;
 
 /** A row's name cell — what a click selects and plays. */
 const name = (who: string): HTMLElement => screen.getByTestId(`browser-device-${idOf(who)}`);
@@ -190,7 +191,7 @@ describe('⛔ TASK-437I — the device list is a grid', () => {
 
     // ⚠ A ragged row keeps its columns' numbers: an effect's Add is still the fifth.
     expect(
-      within(rowOf('Vise'))
+      within(rowOf('Wavelyne Compressor'))
         .getAllByRole('gridcell')
         .map((cell) => cell.getAttribute('aria-colindex')),
     ).toEqual(['1', '5']);
@@ -267,7 +268,7 @@ describe('⛔ CRA8 — ↑/↓ walk the rows', () => {
     act(() => screen.getByTestId('browser-star-factory.clav').focus());
     press('ArrowDown');
     await settle();
-    expect(document.activeElement).toBe(name('Vise'));
+    expect(document.activeElement).toBe(name('Wavelyne Compressor'));
     expect(heard).not.toHaveBeenCalled();
   });
 
@@ -278,8 +279,8 @@ describe('⛔ CRA8 — ↑/↓ walk the rows', () => {
 
     press('End', { ctrlKey: true });
     await settle();
-    expect(focused()).toBe('plugin-add-vise');
-    expect(rowOf('Vise')).toHaveAttribute('aria-selected', 'true');
+    expect(focused()).toBe('plugin-add-compressor');
+    expect(rowOf('Wavelyne Compressor')).toHaveAttribute('aria-selected', 'true');
 
     press('Home', { ctrlKey: true });
     await settle();

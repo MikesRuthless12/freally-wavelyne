@@ -11,7 +11,7 @@
 //!
 //! ⛔ **[`DelayLine::read`] is fifth-order Lagrange and it is accurate to about
 //! −45 dB at 8 kHz. That is measured, and it is not the −100 dB the build
-//! spec's `Comb` row asks for.** Fifth-order Lagrange cannot reach −100 dB at a
+//! spec's `Wavelyne Flanger` row asks for.** Fifth-order Lagrange cannot reach −100 dB at a
 //! third of Nyquist — no six-tap kernel can, and a spec claiming otherwise is
 //! claiming an interpolator nobody has. Rather than shorten the algorithm
 //! quietly, both numbers are here:
@@ -19,9 +19,9 @@
 //! | Head | Taps | Error at 8 kHz | For |
 //! |---|--:|--:|---|
 //! | [`DelayLine::read`] | 6 | about −45 dB | Every tap that is not asked to null |
-//! | [`DelayLine::read_sinc`] | 32 | below −100 dB | `Relay`'s moving read |
+//! | [`DelayLine::read_sinc`] | 32 | below −100 dB | `Wavelyne Delay`'s moving read |
 //!
-//! ⚠ **`Comb` is NOT on the sinc head**, whatever the build spec's row asks of
+//! ⚠ **`Wavelyne Flanger` is NOT on the sinc head**, whatever the build spec's row asks of
 //! it: it reads through [`DelayLine::read`], so its through-zero null is the
 //! Lagrange head's −45 dB, not the −100 dB in the table.
 //!
@@ -121,8 +121,8 @@ impl DelayLine {
     ///
     /// ▶ Each read solves six Lagrange weights — thirty multiplies and thirty
     /// divides — and a line read at a length that does not move (every FDN
-    /// tank at a Modulation of zero: the strip's Room, `Coil`, `Vault`,
-    /// `Baffle`) asks for the same six every frame. Sixteen lines of the
+    /// tank at a Modulation of zero: the strip's Room, `Wavelyne Spring`, `Wavelyne Room`,
+    /// `Wavelyne Cabinet`) asks for the same six every frame. Sixteen lines of the
     /// strip's Room were 64 µs of its 170 a block (TASK-424's profile). ⛔
     /// **Bit for bit `read`**: the weights are solved by the same arithmetic in
     /// the same order and summed as `read` sums them
@@ -201,7 +201,7 @@ impl DelayLine {
     ///
     /// ▶ Each of `read_sinc`'s 32 taps solves a `sin` and a Kaiser window (a
     /// Bessel series), so one read is about a thousand transcendental steps —
-    /// and `Relay` reads twice a frame, a channel: 611 µs of a 2,667 µs block
+    /// and `Wavelyne Delay` reads twice a frame, a channel: 611 µs of a 2,667 µs block
     /// on the reference laptop, a quarter of the audio thread's whole period
     /// for one delay (TASK-424's profile; TASK-411 measured it 300× the
     /// studio's delay). ⚠ Every weight is a function of the read's FRACTION
@@ -404,7 +404,7 @@ fn weighted_sum(weights: &[f64; 6], taps: &[f64; 6]) -> f64 {
 /// The buckets are **not** simulated one at a time. What is modelled is the
 /// aggregate: a fractional delay set by the clock, the two filters the clock
 /// forces, the compounded transfer loss, the compander and the clock's own
-/// whine. ⛔ So `Spool` and `Shoal` warble, darken with length and breathe —
+/// whine. ⛔ So `Wavelyne Tape Echo` and `Wavelyne Chorus` warble, darken with length and breathe —
 /// but a per-bucket charge simulation would also give the odd-harmonic
 /// distortion of the transfer itself, and that is not here.
 #[derive(Clone, Debug)]
@@ -538,7 +538,7 @@ impl Bucket {
     /// `(delay_samples, gain)`, summed.
     ///
     /// ▶ **CRD15.** A multi-head bucket echo is one line with several taps,
-    /// and `Spool` used to call [`Self::process`] once per head — which WROTE
+    /// and `Wavelyne Tape Echo` used to call [`Self::process`] once per head — which WROTE
     /// the line once per head, advancing it three times a sample: the "100 ms"
     /// echo came back at a third of that. Here the line is written once and
     /// read at every tap. ⚠ The loss, the whine, the reconstruction filters and
@@ -660,7 +660,7 @@ impl AllPass {
     /// One sample through.
     ///
     /// ⚠ **A whole-sample delay skips the Lagrange kernel** — every one of
-    /// `Relay`'s diffusers, and the reverbs' at 48 kHz. See
+    /// `Wavelyne Delay`'s diffusers, and the reverbs' at 48 kHz. See
     /// [`DelayLine::read_whole`], which answers what [`DelayLine::read`] would
     /// have to the bit.
     pub fn process(&mut self, input: f64) -> f64 {
@@ -903,7 +903,7 @@ mod tests {
 
     #[test]
     fn the_clock_whine_stays_where_it_was_set() {
-        // ⛔ § 2's acceptance for `Spool`: **the clock whine at least 70 dB
+        // ⛔ § 2's acceptance for `Wavelyne Tape Echo`: **the clock whine at least 70 dB
         // down**. ⚠ It is injected before the reconstruction filter, which is
         // where it happens in the part — so the filter attenuates it further,
         // and this asserts the floor rather than an exact level.
@@ -988,7 +988,7 @@ mod tests {
 
     #[test]
     fn the_lagrange_head_is_about_forty_five_decibels_and_says_so() {
-        // ⛔ **The honest number.** The build spec's `Comb` row asks for
+        // ⛔ **The honest number.** The build spec's `Wavelyne Flanger` row asks for
         // −100 dB at 8 kHz; a six-tap Lagrange kernel gives about −45, and no
         // six-tap kernel gives more. Written down as a measurement rather than
         // left as a claim nothing checks — `read_sinc` is the head for the
@@ -1005,7 +1005,7 @@ mod tests {
 
     #[test]
     fn the_sinc_head_reaches_the_hundred_decibels_the_null_needs() {
-        // ⛔ `Relay`'s moving read needs this. ⚠ `Comb` does not run on it —
+        // ⛔ `Wavelyne Delay`'s moving read needs this. ⚠ `Wavelyne Flanger` does not run on it —
         // see the module header.
         let error = interpolation_error_db(8_000.0, true);
         assert!(error < -100.0, "the sinc head measured {error:.1} dBFS");
@@ -1222,7 +1222,7 @@ mod tests {
 
     #[test]
     fn a_sinc_read_transposed_two_octaves_keeps_its_aliasing_under_the_floor() {
-        // ⛔ `Flint`'s realism gate: −96 dBFS on a 1 kHz sine at +24 semitones.
+        // ⛔ `Wavelyne Sampler`'s realism gate: −96 dBFS on a 1 kHz sine at +24 semitones.
         let length = 200_000;
         let source: Vec<f32> = (0..length)
             .map(|n| {

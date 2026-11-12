@@ -2,7 +2,7 @@
  * ⛔⛔ **AN INSTRUMENT'S ENVELOPES ON ITS FACE** — TASK-378.
  *
  * ▶ The traces come from the backend (`wavelyne_dsp::contour::trace`, read
- * from the saved controls); this holds the seam: a `Crucible` panel whose face
+ * from the saved controls); this holds the seam: an `Wavelyne Modelled Synth` panel whose face
  * is `envelope` draws each envelope that is on, names it in words with its
  * length, draws nothing for one that is off, and nothing at all when none is.
  */
@@ -95,8 +95,8 @@ describe('the envelope face', () => {
   it('is what a Crucible panel shows above its controls', () => {
     const panel: DevicePanelView = {
       id: 'device-1',
-      typeId: 'crucible',
-      name: 'Modelled Synth',
+      typeId: 'modelled_synth',
+      name: 'Wavelyne Modelled Synth',
       whatItIs: 'front panel for the modelled synthesis engines',
       latencySamples: 0,
       latencyMs: 0,

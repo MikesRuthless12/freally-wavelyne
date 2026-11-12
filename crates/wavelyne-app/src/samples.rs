@@ -2,7 +2,7 @@
 //!
 //! ▶ Found by TASK-380's measurement (2026-10-31): no op set `Device.samples`,
 //! nothing outside the tests called `StockDevice::load_sample`, and no UI
-//! assigned a file — so Flint, Armory, Hammer, Filings and the drum machine's
+//! assigned a file — so Wavelyne Sampler, Wavelyne Multisampler, Wavelyne Drum Sampler, Wavelyne Granular Player and the drum machine's
 //! own pads were counted as built and had never sounded a file in the app.
 //!
 //! This is the app's half of the path a file takes to a sampler:
@@ -1100,19 +1100,19 @@ mod tests {
     }
 
     /// ⛔⛔ **A FILE ASSIGNED IN THE APP REACHES EACH SAMPLER AND SOUNDS**:
-    /// Flint, Armory, Hammer and Filings, each silent before. The file goes
+    /// Wavelyne Sampler, Wavelyne Multisampler, Wavelyne Drum Sampler and Wavelyne Granular Player, each silent before. The file goes
     /// through the app's own door (`prepare`, `assign_gesture`, the project's
     /// op) and comes back through the decode the projection hands the rack.
     #[test]
     fn a_file_assigned_in_the_app_sounds_in_every_sampler() {
         let path = tone("tone", 24_000);
-        // ⚠ Armory's first slot is its lowest zone's first alternate (eight key
+        // ⚠ Wavelyne Multisampler's first slot is its lowest zone's first alternate (eight key
         // bands across the keyboard by default), so it is struck there.
         for (type_id, note) in [
-            ("flint", 60),
-            ("armory", 8),
-            ("hammer", 60),
-            ("filings", 60),
+            ("sampler", 60),
+            ("multisampler", 8),
+            ("drum_sampler", 60),
+            ("granular_player", 60),
         ] {
             let (mut project, track, device) = with(type_id);
             let silent = heard(type_id, &[], note);
@@ -1144,7 +1144,7 @@ mod tests {
     #[test]
     fn a_file_on_a_drum_machine_pad_is_what_the_pad_plays() {
         let path = tone("pad", 24_000);
-        let (mut project, track, device) = with("bench");
+        let (mut project, track, device) = with("drum_machine");
         let file = prepare(&path).unwrap_or_else(|error| panic!("{error}"));
         let (id, decoded) = file.kept();
         let gesture = assign_gesture(&project, track, device, 0, vec![file])
@@ -1155,8 +1155,8 @@ mod tests {
         remember(id, decoded);
         let machine = held(&project, track, device);
         let slots = decoded_slots(&project, &machine);
-        let kit = heard("bench", &[], 36);
-        let filed = heard("bench", &slots, 36);
+        let kit = heard("drum_machine", &[], 36);
+        let filed = heard("drum_machine", &slots, 36);
         assert!(filed > 0.01, "the pad is silent with its file");
         assert!(
             (filed - kit).abs() > 1e-3,
@@ -1166,11 +1166,11 @@ mod tests {
         assert_eq!(view[0].file.as_deref(), Some("wavelyne-380d-pad"));
     }
 
-    /// A Flint with the file at `path` on its slot, committed. ⚠ The tests
+    /// An Wavelyne Sampler with the file at `path` on its slot, committed. ⚠ The tests
     /// that use it hold a cache of their own, cold — as a project opened from
     /// disk finds the app's.
-    fn flint_with(path: &Path) -> (Project, TrackId, DeviceId, AudioSourceId) {
-        let (mut project, track, device) = with("flint");
+    fn sampler_with(path: &Path) -> (Project, TrackId, DeviceId, AudioSourceId) {
+        let (mut project, track, device) = with("sampler");
         let file = prepare(path).unwrap_or_else(|error| panic!("{error}"));
         let id = file.source.id;
         let gesture = assign_gesture(&project, track, device, 0, vec![file])
@@ -1190,12 +1190,12 @@ mod tests {
     #[test]
     fn a_cold_file_is_silent_until_it_is_warmed_off_the_lock() {
         let path = tone("cold", 4_800);
-        let (project, track, device, _) = flint_with(&path);
+        let (project, track, device, _) = sampler_with(&path);
         let cache = SampleCache::default();
-        let flint = held(&project, track, device);
+        let sampler = held(&project, track, device);
         assert!(
             cache
-                .decoded_slots(&project, &flint)
+                .decoded_slots(&project, &sampler)
                 .first()
                 .is_some_and(Option::is_none),
             "⛔ the projection decoded a file — under the session's, the mixer's and \
@@ -1206,7 +1206,7 @@ mod tests {
         assert!(cache.warm(&wanted), "the file did not decode");
         assert!(
             cache
-                .decoded_slots(&project, &flint)
+                .decoded_slots(&project, &sampler)
                 .first()
                 .is_some_and(Option::is_some),
             "⛔ warmed, and still silent"
@@ -1226,7 +1226,7 @@ mod tests {
     #[test]
     fn a_file_another_pass_warmed_still_asks_for_a_plan() {
         let path = tone("raced", 4_800);
-        let (project, ..) = flint_with(&path);
+        let (project, ..) = sampler_with(&path);
         let cache = SampleCache::default();
         // ⚠ What the plan that found it cold handed the worker.
         let asked = cache.wanted(&project);
@@ -1249,7 +1249,7 @@ mod tests {
     #[test]
     fn a_file_that_could_not_be_read_is_tried_again_when_it_comes_back() {
         let path = tone("back", 4_800);
-        let (project, ..) = flint_with(&path);
+        let (project, ..) = sampler_with(&path);
         let cache = SampleCache::default();
         if let Err(error) = std::fs::remove_file(&path) {
             panic!("the fixture did not go: {error}");
@@ -1272,7 +1272,7 @@ mod tests {
     #[test]
     fn a_file_no_device_plays_is_let_go() {
         let path = tone("gone", 4_800);
-        let (mut project, track, device, id) = flint_with(&path);
+        let (mut project, track, device, id) = sampler_with(&path);
         let cache = SampleCache::default();
         assert!(
             cache.warm(&cache.wanted(&project)),
@@ -1303,7 +1303,7 @@ mod tests {
     #[test]
     fn a_gesture_that_never_landed_leaves_nothing_in_the_cache() {
         let path = tone("refused", 4_800);
-        let (project, track, device) = with("flint");
+        let (project, track, device) = with("sampler");
         let file = prepare(&path).unwrap_or_else(|error| panic!("{error}"));
         let id = file.source.id;
         let _never_committed = assign_gesture(&project, track, device, 0, vec![file])
@@ -1319,13 +1319,13 @@ mod tests {
     /// dropped, and a bad device or slot was found only after the dialog.
     #[test]
     fn add_samples_knows_its_room_before_the_dialog() {
-        let (project, track, device) = with("flint");
+        let (project, track, device) = with("sampler");
         assert_eq!(
             room(&project, track, device, 0),
             Ok(1),
-            "⛔ Flint has one slot"
+            "⛔ Wavelyne Sampler has one slot"
         );
-        let (bench, kit, machine) = with("bench");
+        let (bench, kit, machine) = with("drum_machine");
         assert_eq!(
             room(&bench, kit, machine, 14),
             Ok(2),
@@ -1335,9 +1335,9 @@ mod tests {
             room(&bench, kit, machine, 16).is_err(),
             "⛔ a slot past the last"
         );
-        let (effect, track, vise) = with("vise");
+        let (effect, track, compressor) = with("compressor");
         assert!(
-            room(&effect, track, vise, 0).is_err(),
+            room(&effect, track, compressor, 0).is_err(),
             "⛔ a device that plays no files"
         );
         assert_eq!(left_off(0), None);
@@ -1364,7 +1364,7 @@ mod tests {
     #[test]
     fn a_file_on_a_slot_is_one_step_and_clears_in_one() {
         let path = tone("step", 4_800);
-        let (mut project, track, device) = with("flint");
+        let (mut project, track, device) = with("sampler");
         let file = prepare(&path).unwrap_or_else(|error| panic!("{error}"));
         let (_, edits) = assign_gesture(&project, track, device, 0, vec![file])
             .unwrap_or_else(|error| panic!("{error}"));
@@ -1385,7 +1385,7 @@ mod tests {
         let again = prepare(&path).unwrap_or_else(|error| panic!("{error}"));
         assert!(
             assign_gesture(&project, track, device, 9, vec![again]).is_err(),
-            "a slot past the one Flint has"
+            "a slot past the one Wavelyne Sampler has"
         );
     }
 }

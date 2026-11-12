@@ -26,7 +26,7 @@
 //!
 //! ## ▶ Six stereo devices were BLOCKED, and none of them is any more
 //!
-//! `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` are stereo devices,
+//! `Wavelyne Utility`, `Wavelyne Reverb`, `Wavelyne Plate`, `Wavelyne Spring`, `Wavelyne Chorus` and `Wavelyne Room` are stereo devices,
 //! and the render graph used to have no stereo node: every node held one buffer
 //! and the pan law was applied once, at the master. Running two independent mono
 //! instances would have given a widener that cannot widen and a correlation
@@ -34,7 +34,7 @@
 //! looked like them.
 //!
 //! ⛔ **Phase 7's stereo pass removed that, five of the six are built, and the
-//! test that pinned them has been deleted.** `Vault` is `Declared` for the same
+//! test that pinned them has been deleted.** `Wavelyne Room` is `Declared` for the same
 //! reason as every other unwritten device — nobody has written it — and no
 //! comment anywhere should still say otherwise. ⚠ A blocker that is gone and a
 //! note that still names it is how a roster starts lying about itself, which is
@@ -49,7 +49,7 @@ use crate::face::{Face, Visual};
 use crate::sample::SampleSlot;
 
 /// whetstone's controls, in panel order.
-const WHETSTONE_PARAMS: &[ParamSpec] = &[
+const EQ_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "shape1",
         "Band 1 Shape",
@@ -236,7 +236,7 @@ const WHETSTONE_PARAMS: &[ParamSpec] = &[
 ];
 
 /// hilt's controls, in panel order.
-const HILT_PARAMS: &[ParamSpec] = &[
+const CHANNEL_STRIP_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "high_pass",
         "High Pass",
@@ -350,7 +350,7 @@ const HILT_PARAMS: &[ParamSpec] = &[
 ];
 
 /// vise's controls, in panel order.
-const VISE_PARAMS: &[ParamSpec] = &[
+const COMPRESSOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
         "Threshold",
@@ -447,7 +447,7 @@ const VISE_PARAMS: &[ParamSpec] = &[
 ];
 
 /// weld's controls, in panel order.
-const WELD_PARAMS: &[ParamSpec] = &[
+const BUS_COMPRESSOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
         "Threshold",
@@ -528,7 +528,7 @@ const WELD_PARAMS: &[ParamSpec] = &[
 ];
 
 /// parry's controls, in panel order.
-const PARRY_PARAMS: &[ParamSpec] = &[
+const GATE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
         "Threshold",
@@ -653,7 +653,7 @@ const PARRY_PARAMS: &[ParamSpec] = &[
 ];
 
 /// ceiling's controls, in panel order.
-const CEILING_PARAMS: &[ParamSpec] = &[
+const LIMITER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "ceiling",
         "Ceiling",
@@ -705,7 +705,7 @@ const CEILING_PARAMS: &[ParamSpec] = &[
 ];
 
 /// shear's controls, in panel order.
-const SHEAR_PARAMS: &[ParamSpec] = &[
+const CLIPPER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "drive",
         "Drive",
@@ -763,7 +763,7 @@ const SHEAR_PARAMS: &[ParamSpec] = &[
 ];
 
 /// peen's controls, in panel order.
-const PEEN_PARAMS: &[ParamSpec] = &[
+const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "attack",
         "Attack",
@@ -839,7 +839,7 @@ const PEEN_PARAMS: &[ParamSpec] = &[
 ];
 
 /// quench's controls, in panel order.
-const QUENCH_PARAMS: &[ParamSpec] = &[
+const DE_ESSER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
         "Threshold",
@@ -925,7 +925,7 @@ const QUENCH_PARAMS: &[ParamSpec] = &[
 ];
 
 /// triode's controls, in panel order.
-const TRIODE_PARAMS: &[ParamSpec] = &[
+const TUBE_SATURATOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "drive",
         "Drive",
@@ -981,7 +981,7 @@ const TRIODE_PARAMS: &[ParamSpec] = &[
 ];
 
 /// rasp's controls, in panel order.
-const RASP_PARAMS: &[ParamSpec] = &[
+const DRIVE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "drive",
         "Drive",
@@ -1063,7 +1063,7 @@ const RASP_PARAMS: &[ParamSpec] = &[
 ];
 
 /// fold's controls, in panel order.
-const FOLD_PARAMS: &[ParamSpec] = &[
+const WAVEFOLDER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "folds",
         "Folds",
@@ -1148,7 +1148,7 @@ const FOLD_PARAMS: &[ParamSpec] = &[
 ];
 
 /// relay's controls, in panel order.
-const RELAY_PARAMS: &[ParamSpec] = &[
+const DELAY_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "time",
         "Time",
@@ -1239,7 +1239,7 @@ const RELAY_PARAMS: &[ParamSpec] = &[
 ];
 
 /// veer's controls, in panel order.
-const VEER_PARAMS: &[ParamSpec] = &[
+const PHASER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "stages",
         "Stages",
@@ -1333,7 +1333,7 @@ const VEER_PARAMS: &[ParamSpec] = &[
 ];
 
 /// edge's controls, in panel order.
-const EDGE_PARAMS: &[ParamSpec] = &[
+const FILTER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "cutoff",
         "Cutoff",
@@ -1468,7 +1468,7 @@ const EDGE_PARAMS: &[ParamSpec] = &[
 /// with no owner controls in front of it.
 ///
 /// ⚠ **And a `; then` arm for controls that come AFTER the row** — TASK-378's
-/// envelopes on `Crucible`. ⛔ A saved project stores a control by its index, so
+/// envelopes on `Wavelyne Modelled Synth`. ⛔ A saved project stores a control by its index, so
 /// a control added to an instrument that already shipped goes after everything
 /// it had, and the row is part of what it had.
 macro_rules! with_macro_row {
@@ -1538,7 +1538,7 @@ pub const MACRO_COUNT: usize = MACRO_PARAMS.len();
 /// ⛔ **The thirteen engines the imported synth has**, in `EngineKind::ALL`'s
 /// order.
 ///
-/// ⚠ **One list, two devices.** `Crucible` and `Muster` both select an engine,
+/// ⚠ **One list, two devices.** `Wavelyne Modelled Synth` and `Wavelyne Section Player` both select an engine,
 /// and two copies of these names would be two chances for the selectors to
 /// disagree about what index `9` is — which is a device that plays the wrong
 /// instrument and no test that could tell.
@@ -1566,7 +1566,7 @@ const ENGINE_NAMES: &[&str] = &[
 /// runtime's list so the two cannot drift.
 const SHAPE_CHOICES: &[&str] = &["Init", "Pluck", "Pad", "Swell", "Gate", "Bounce", "Drawn"];
 
-/// ⛔ **One of `Crucible`'s envelope controls** — TASK-378. `$field` picks
+/// ⛔ **One of `Wavelyne Modelled Synth`'s envelope controls** — TASK-378. `$field` picks
 /// which of the ten; `$key` and `$name` say which envelope.
 ///
 /// ⚠ A macro because each of the four envelopes has the same ten controls,
@@ -1675,7 +1675,7 @@ macro_rules! envelope_param {
     };
 }
 
-/// ⛔⛔ **`Crucible`'s controls**: its own three, the macro row, then — since
+/// ⛔⛔ **`Wavelyne Modelled Synth`'s controls**: its own three, the macro row, then — since
 /// TASK-378 — Freally Handscore's envelopes: Volume, Filter, Pitch and Pan,
 /// ten controls each, in `devices::instrument::crucible`'s order.
 ///
@@ -1686,7 +1686,7 @@ macro_rules! envelope_param {
 ///
 /// ⚠ **Every envelope is off by default**, and off is the engine exactly as it
 /// was — the 4,983 factory renders of `the_factory_sounds_the_same` cannot move.
-const CRUCIBLE_PARAMS: &[ParamSpec] = with_macro_row![
+const MODELLED_SYNTH_PARAMS: &[ParamSpec] = with_macro_row![
     ParamSpec::choice("engine", "Engine", ENGINE_NAMES, 0.0),
     ParamSpec::new(
         "glide",
@@ -1751,7 +1751,7 @@ const CRUCIBLE_PARAMS: &[ParamSpec] = with_macro_row![
     envelope_param!(trigger, "pan", "Pan"),
 ];
 
-/// `Strata`'s controls: three crossovers, then a block of seven per band, then
+/// `Wavelyne Multiband`'s controls: three crossovers, then a block of seven per band, then
 /// the two global ones.
 ///
 /// ⛔ **The per-band blocks are seven wide and `devices::multiband::band_base`
@@ -1762,7 +1762,7 @@ const CRUCIBLE_PARAMS: &[ParamSpec] = with_macro_row![
 /// ⚠ **Ratio Up defaults to 1:1**, which is off. Upward compression is the half
 /// of this device that flatters a mix and ruins one, and a producer who opens it
 /// should hear their own signal until they ask for something else.
-const STRATA_PARAMS: &[ParamSpec] = &[
+const MULTIBAND_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "crossover_1",
         "Crossover 1",
@@ -1854,7 +1854,7 @@ const STRATA_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("band1_state", "Low", STRATA_STATES, 0.0),
+    ParamSpec::choice("band1_state", "Low", MULTIBAND_STATES, 0.0),
     // ── Band 2, Low Mid ───────────────────────────────────────────
     ParamSpec::new(
         "band2_threshold",
@@ -1916,7 +1916,7 @@ const STRATA_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("band2_state", "Low Mid", STRATA_STATES, 0.0),
+    ParamSpec::choice("band2_state", "Low Mid", MULTIBAND_STATES, 0.0),
     // ── Band 3, High Mid ───────────────────────────────────────────
     ParamSpec::new(
         "band3_threshold",
@@ -1978,7 +1978,7 @@ const STRATA_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("band3_state", "High Mid", STRATA_STATES, 0.0),
+    ParamSpec::choice("band3_state", "High Mid", MULTIBAND_STATES, 0.0),
     // ── Band 4, High ───────────────────────────────────────────
     ParamSpec::new(
         "band4_threshold",
@@ -2040,7 +2040,7 @@ const STRATA_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("band4_state", "High", STRATA_STATES, 0.0),
+    ParamSpec::choice("band4_state", "High", MULTIBAND_STATES, 0.0),
     ParamSpec::new(
         "mix",
         "Mix",
@@ -2063,27 +2063,27 @@ const STRATA_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// What a `Strata` band's state selector offers.
+/// What an `Wavelyne Multiband` band's state selector offers.
 ///
 /// ⚠ **Not a switch**, so `Params::on` is not what reads it — and "Off" is not
 /// one of the three, because a band is never off: it is heard, silenced, or the
 /// only one heard.
-const STRATA_STATES: &[&str] = &["Normal", "Mute", "Solo"];
+const MULTIBAND_STATES: &[&str] = &["Normal", "Mute", "Solo"];
 
 /// ⛔ **The sync divisions every tempo-locked device in the crate offers.**
 ///
-/// ⚠ **One table, so a dotted eighth is a dotted eighth.** `Relay`, `Spool`,
-/// `Sparks`, `Comb` and `Veer` all read it; two copies would be two delays on
+/// ⚠ **One table, so a dotted eighth is a dotted eighth.** `Wavelyne Delay`, `Wavelyne Tape Echo`,
+/// `Wavelyne Pitch Delay`, `Wavelyne Flanger` and `Wavelyne Phaser` all read it; two copies would be two delays on
 /// the same division drifting apart, which a producer finds by ear and cannot
 /// explain. `devices::echo::DIVISIONS` holds the numbers these labels name.
 const SYNC_DIVISIONS: &[&str] = &["Free", "1/16", "1/8T", "1/8", "1/4T", "1/4", "1/2", "1 bar"];
 
-/// `Spool`'s controls, in panel order.
+/// `Wavelyne Tape Echo`'s controls, in panel order.
 ///
 /// ⚠ **Stages is only meaningful when Medium is BBD**, and it stays on the panel
 /// on tape rather than vanishing: a control that appears and disappears as
 /// another moves is a panel a producer cannot learn.
-const SPOOL_PARAMS: &[ParamSpec] = &[
+const TAPE_ECHO_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "time",
         "Time",
@@ -2161,12 +2161,12 @@ const SPOOL_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Sparks`'s controls, in panel order.
+/// `Wavelyne Pitch Delay`'s controls, in panel order.
 ///
 /// ⚠ **Pitch is in semitones and Spread is in cents**, which is not an
 /// inconsistency: one is a musical interval a producer chooses and the other is
 /// a scatter they do not want to think about in twelfths.
-const SPARKS_PARAMS: &[ParamSpec] = &[
+const PITCH_DELAY_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "time",
         "Time",
@@ -2280,18 +2280,18 @@ const SPARKS_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Granular Wash`'s one control — TASK-378.
+/// `Wavelyne Granular Wash`'s one control — TASK-378.
 ///
 /// ⛔ **One knob, because that is what Handscore's Granular IS** (its FR-089:
 /// *"One knob … turning it raises, together, a grain cloud … feedback echoes,
 /// a diffusing wash and stereo width"*). The cloud's size, density, reach and
 /// shimmer move together on one curve by design; splitting them onto knobs of
-/// their own would be `Pitch Delay` again.
+/// their own would be `Wavelyne Pitch Delay` again.
 ///
 /// ⚠ **50 % by default, where Handscore's was 0.** A knob on every strip has
 /// to start out of the way; a device a producer has just added should already
 /// sound like what they added.
-const GRANULAR_PARAMS: &[ParamSpec] = &[ParamSpec::new(
+const GRANULAR_WASH_PARAMS: &[ParamSpec] = &[ParamSpec::new(
     "amount",
     "Amount",
     Unit::Percent,
@@ -2302,12 +2302,12 @@ const GRANULAR_PARAMS: &[ParamSpec] = &[ParamSpec::new(
     0,
 )];
 
-/// `Comb`'s controls, in panel order.
+/// `Wavelyne Flanger`'s controls, in panel order.
 ///
 /// ⚠ **Feedback is signed.** A flanger's notches move to the odd harmonics when
 /// the feedback is inverted, which is a different sound rather than the same
 /// sound backwards — so the control runs through zero rather than from it.
-const COMB_PARAMS: &[ParamSpec] = &[
+const FLANGER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "delay",
         "Delay",
@@ -2402,8 +2402,8 @@ const COMB_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Shoal`'s controls, in panel order.
-const SHOAL_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Chorus`'s controls, in panel order.
+const CHORUS_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("voices", "Voices", &["1", "2", "3", "4", "5", "6"], 2.0),
     ParamSpec::new(
         "rate",
@@ -2511,8 +2511,8 @@ const ONE_TO_SIXTEEN: &[&str] = &[
     "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
 ];
 
-/// `Runner`'s controls, in panel order.
-const RUNNER_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Arpeggiator`'s controls, in panel order.
+const ARPEGGIATOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("rate", "Rate", NOTE_LENGTHS, 6.0),
     ParamSpec::choice(
         "mode",
@@ -2558,12 +2558,12 @@ const RUNNER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("latch", "Latch", &["Off", "On"], 0.0),
 ];
 
-/// `Weight`'s controls, in panel order.
+/// `Wavelyne Velocity`'s controls, in panel order.
 ///
 /// ⚠ **Everything is in VELOCITY UNITS, not decibels.** A producer shaping a
 /// part thinks in the numbers the piano roll shows them; converting to decibels
 /// and back would put a threshold of "64" somewhere nobody can find.
-const WEIGHT_PARAMS: &[ParamSpec] = &[
+const VELOCITY_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "gain",
         "Gain",
@@ -2626,8 +2626,8 @@ const WEIGHT_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Hold`'s controls, in panel order.
-const HOLD_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Note Length`'s controls, in panel order.
+const NOTE_LENGTH_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("mode", "Mode", &["Fixed", "Beats", "Scale"], 0.0),
     ParamSpec::new(
         "length",
@@ -2672,12 +2672,12 @@ const HOLD_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Scatter`'s controls, in panel order.
+/// `Wavelyne Randomizer`'s controls, in panel order.
 ///
 /// ⛔ **Each axis draws from its own stream** — see `devices::note`. Re-rolling
 /// the pitch leaves the timing byte-identical, which is what makes this usable
 /// to fix one thing.
-const SCATTER_PARAMS: &[ParamSpec] = &[
+const RANDOMIZER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "pitch",
         "Pitch Amount",
@@ -2730,8 +2730,8 @@ const SCATTER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Trail`'s controls, in panel order.
-const TRAIL_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Note Echo`'s controls, in panel order.
+const NOTE_ECHO_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("time", "Time", NOTE_LENGTHS, 6.0),
     ParamSpec::choice("repeats", "Repeats", ONE_TO_SIXTEEN, 3.0),
     ParamSpec::new(
@@ -2766,7 +2766,7 @@ const TRAIL_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// ⛔ **The twelve roots, and the scales `Hone` and `Stack` share.**
+/// ⛔ **The twelve roots, and the scales `Wavelyne Scale` and `Wavelyne Chord Builder` share.**
 ///
 /// ⚠ **One list, because two devices that disagreed about what Dorian is would
 /// correct a part into a scale the piano roll does not draw.**
@@ -2788,12 +2788,12 @@ const SCALE_NAMES: &[&str] = &[
     "Chromatic",
 ];
 
-/// `Hone`'s controls, in panel order.
+/// `Wavelyne Scale`'s controls, in panel order.
 ///
 /// ⚠ **The key comes from THIS DEVICE**, not from the project. § 2 offers a
 /// project-key and a chord-track source as well; neither is built, because a
 /// device cannot see the project — see `devices::note`.
-const HONE_PARAMS: &[ParamSpec] = &[
+const SCALE_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("root", "Root", ROOTS, 0.0),
     ParamSpec::choice("scale", "Scale", SCALE_NAMES, 0.0),
     ParamSpec::choice("direction", "Direction", &["Nearest", "Up", "Down"], 0.0),
@@ -2810,12 +2810,12 @@ const HONE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Stack`'s controls, in panel order.
-const STACK_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Chord Builder`'s controls, in panel order.
+const CHORD_BUILDER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("root", "Root", ROOTS, 0.0),
     ParamSpec::choice("scale", "Scale", SCALE_NAMES, 0.0),
     // ⚠ **Degrees, not intervals.** A third above C in C major is E and above D
-    // is F — four semitones and three. See `devices::note::Stack::voices`.
+    // is F — four semitones and three. See `devices::note::ChordBuilder::voices`.
     ParamSpec::choice(
         "degrees",
         "Degrees",
@@ -2841,13 +2841,13 @@ const STACK_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Hand`'s controls, in panel order.
+/// `Wavelyne Humanizer`'s controls, in panel order.
 ///
 /// ⚠ **The timing mean defaults NEGATIVE**, because a player commits before the
 /// beat rather than after it — § 2 names −4 ms — and because a note device
 /// declares no latency, so early is the only direction it can move within a
 /// block.
-const HAND_PARAMS: &[ParamSpec] = &[
+const HUMANIZER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "amount",
         "Amount",
@@ -2910,8 +2910,8 @@ const HAND_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Rake`'s controls, in panel order.
-const RAKE_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Strummer`'s controls, in panel order.
+const STRUMMER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("stroke", "Stroke", &["Down", "Up", "Alternate"], 0.0),
     ParamSpec::new(
         "spread",
@@ -2951,11 +2951,11 @@ const RAKE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Turn`'s controls, in panel order.
+/// `Wavelyne Phrase Mutate`'s controls, in panel order.
 ///
 /// ⛔ **The same seed and the same phrase give the same result** — § 2 asks for
 /// it by name. A mutator a producer cannot get back to is one nobody will touch.
-const TURN_PARAMS: &[ParamSpec] = &[
+const PHRASE_MUTATE_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("folds", "Folds", ONE_TO_SIX, 0.0),
     ParamSpec::new(
         "strength",
@@ -3000,12 +3000,12 @@ const TURN_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Approach`'s controls, in panel order.
+/// `Wavelyne Fill Builder`'s controls, in panel order.
 ///
 /// ⚠ **The pitches come from what is HELD**, not from the incoming section's
-/// chord — see `devices::note::Approach` for why. The boundary itself is real:
+/// chord — see `devices::note::FillBuilder` for why. The boundary itself is real:
 /// it comes from `Lookahead::next_section_ticks`, which the engine computes.
-const APPROACH_PARAMS: &[ParamSpec] = &[
+const FILL_BUILDER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "length",
         "Length",
@@ -3049,15 +3049,15 @@ const APPROACH_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Weave`'s controls, in panel order.
+/// `Wavelyne Voice Leading`'s controls, in panel order.
 ///
-/// ⛔ **No `Lookahead` control, and the spec asks for one.** § 2.3 gives `Weave`
+/// ⛔ **No `Lookahead` control, and the spec asks for one.** § 2.3 gives `Wavelyne Voice Leading`
 /// *"Lookahead (1-4 chords)"*, which reads the project's **chord track** two
 /// changes ahead. [`crate::device::Context`] carries the tempo, the playhead and
 /// four look-ahead figures; it does not carry a chord track, and a knob that
 /// moved a number reaching nothing is the control-less feature this project has
 /// now found five of. ⚠ It arrives with the chord track, not before it.
-const WEAVE_PARAMS: &[ParamSpec] = &[
+const VOICE_LEADING_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "voices",
         "Voices",
@@ -3120,15 +3120,15 @@ const WEAVE_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("bass", "Bass Independent", &["Off", "On"], 1.0),
 ];
 
-/// `Tread`'s controls, in panel order.
+/// `Wavelyne Groove Extract`'s controls, in panel order.
 ///
-/// ⛔ **No `Source Clip` picker, and the spec asks for one.** § 2.3 has `Tread`
+/// ⛔ **No `Source Clip` picker, and the spec asks for one.** § 2.3 has `Wavelyne Groove Extract`
 /// measure a take *"in a source clip on any track"*; a device is handed a note
 /// stream and a [`crate::device::Context`], neither of which can reach another
 /// track's clip. ⚠ **`Capture` is what survives, and it is the better half
 /// anyway**: the spec lists it as a control in its own right, and capturing what
 /// is actually playing through the device needs no picker at all.
-const TREAD_PARAMS: &[ParamSpec] = &[
+const GROOVE_EXTRACT_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "grid",
         "Grid",
@@ -3199,13 +3199,13 @@ const TREAD_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("invert", "Invert", &["Off", "On"], 0.0),
 ];
 
-/// `Revoice`'s controls, in panel order.
+/// `Wavelyne Auto Comp`'s controls, in panel order.
 ///
 /// ⛔ **No `Follow Chord Track`, and the spec asks for one** — the same absence
-/// `Weave` has and for the same reason. ⚠ What `Revoice` needs to do its job is
+/// `Wavelyne Voice Leading` has and for the same reason. ⚠ What `Wavelyne Auto Comp` needs to do its job is
 /// **the chord that is held**, which it is given; following a written chord
 /// track is the part that waits.
-const REVOICE_PARAMS: &[ParamSpec] = &[
+const AUTO_COMP_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "family",
         "Family",
@@ -3305,7 +3305,7 @@ const REVOICE_PARAMS: &[ParamSpec] = &[
 /// draws one drop target the same way everywhere.
 const ONE_SAMPLE: &[SampleSlot] = &[SampleSlot::new("sample", "Sample")];
 
-/// `Flint`'s controls, in panel order.
+/// `Wavelyne Sampler`'s controls, in panel order.
 ///
 /// ⛔ **Start and End are PERCENTAGES, and § 2 says milliseconds.** A control's
 /// range is fixed when the device is compiled and a sample's length is not known
@@ -3319,8 +3319,8 @@ const ONE_SAMPLE: &[SampleSlot] = &[SampleSlot::new("sample", "Sample")];
 /// omissions.** Warp is § 2's *"preallocated phase vocoder"* — real work, and a
 /// two-entry selector whose second entry did nothing would be the control-less
 /// feature this project has found five of. Slice to Pads is a gesture that
-/// writes into `Bench`, not a number this device holds.
-const FLINT_PARAMS: &[ParamSpec] = &[
+/// writes into `Wavelyne Drum Machine`, not a number this device holds.
+const SAMPLER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "start",
         "Start",
@@ -3429,12 +3429,12 @@ const FLINT_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Hammer`'s controls, in panel order.
+/// `Wavelyne Drum Sampler`'s controls, in panel order.
 ///
 /// ⚠ **One sample, one voice, retriggered** — § 2. Everything here is about the
 /// single hit rather than about polyphony, which is what makes it a drum
-/// sampler rather than a small `Flint`.
-const HAMMER_PARAMS: &[ParamSpec] = &[
+/// sampler rather than a small `Wavelyne Sampler`.
+const DRUM_SAMPLER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "start",
         "Start",
@@ -3568,8 +3568,8 @@ const HAMMER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// ⛔ **`Bench`'s sixteen pads**, one drop target each.
-const BENCH_SLOTS: &[SampleSlot] = &[
+/// ⛔ **`Wavelyne Drum Machine`'s sixteen pads**, one drop target each.
+const DRUM_MACHINE_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("pad1", "Pad 1"),
     SampleSlot::new("pad2", "Pad 2"),
     SampleSlot::new("pad3", "Pad 3"),
@@ -3588,7 +3588,7 @@ const BENCH_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("pad16", "Pad 16"),
 ];
 
-/// `Bench`'s controls, in panel order.
+/// `Wavelyne Drum Machine`'s controls, in panel order.
 ///
 /// ⛔⛔ **THE PER-PAD CONTROLS ARE REAL PARAMETERS, AND THAT IS FORCED.**
 ///
@@ -3614,7 +3614,7 @@ const BENCH_SLOTS: &[SampleSlot] = &[
 /// keeps and the rack hands over, and a pad's mute and solo are the drum grid's
 /// lanes. ⛔ The sends still belong on a pad's own mixer strip once a pad can
 /// have one; they are named here rather than quietly dropped.
-const BENCH_PARAMS: &[ParamSpec] = &[
+const DRUM_MACHINE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "root",
         "Root Note",
@@ -3973,7 +3973,7 @@ const BENCH_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Rein`'s controls, in panel order.
+/// `Wavelyne MIDI Modulator`'s controls, in panel order.
 ///
 /// ⛔⛔ **§ 2 LISTS A `Pressure Depth %` AND THIS DOES NOT HAVE ONE.**
 ///
@@ -3985,10 +3985,10 @@ const BENCH_PARAMS: &[ParamSpec] = &[
 /// deliberately would be worse than shipping one control fewer.
 ///
 /// ⚠ **It comes back when the model does.** `NoteMessage::Pressure` exists as
-/// of `Press`, so the DSP seam is there; what is missing is the *stored* note.
+/// of `Wavelyne MPE Shaper`, so the DSP seam is there; what is missing is the *stored* note.
 /// When the project model records pressure, this control is one entry and one
-/// term in `Rein::asked_for`.
-const REIN_PARAMS: &[ParamSpec] = &[
+/// term in `MidiModulator::asked_for`.
+const MIDI_MODULATOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "source",
         "Source Track",
@@ -4060,7 +4060,7 @@ const REIN_PARAMS: &[ParamSpec] = &[
         0,
     ),
     // ⚠ **`Off` first**, which `Params::on` requires of every control that
-    // offers it — see `ReinTarget::of`. ⛔ The defaults move with it: `Target A`
+    // offers it — see `MidiModulatorTarget::of`. ⛔ The defaults move with it: `Target A`
     // is the cutoff, `Target B` is off.
     ParamSpec::choice(
         "target_a",
@@ -4086,13 +4086,13 @@ const REIN_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Ply`'s controls, in panel order.
+/// `Wavelyne Harmony`'s controls, in panel order.
 ///
 /// ⚠ **`Source Track` is a channel number, not a picker.** Same reason
-/// `Yield`'s watch slots are: a device's parameters are a flat `Vec<f64>` and a
+/// `Wavelyne Range Avoid`'s watch slots are: a device's parameters are a flat `Vec<f64>` and a
 /// track reference has to survive being saved, pasted into a chain preset and
 /// automated. `0` is "no track", which is the setting a producer starts from.
-const PLY_PARAMS: &[ParamSpec] = &[
+const HARMONY_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "source",
         "Source Track",
@@ -4119,7 +4119,7 @@ const PLY_PARAMS: &[ParamSpec] = &[
         &["Chord Tones", "Octaves", "Thirds"],
         0.0,
     ),
-    // ⚠ **`Lookahead`, one word**, because `Yield` already spells it that way
+    // ⚠ **`Lookahead`, one word**, because `Wavelyne Range Avoid` already spells it that way
     // and `two_labels_that_mean_the_same_thing_are_spelled_the_same` is right
     // to refuse two spellings of one idea — they would be two catalog keys and
     // a translator would have no way to know they were the same control.
@@ -4195,7 +4195,7 @@ const PLY_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Press`'s controls, in panel order.
+/// `Wavelyne MPE Shaper`'s controls, in panel order.
 ///
 /// ⛔⛔ **A "BREAKPOINT CURVE" IS FOUR NUMBERED CONTROLS.**
 ///
@@ -4206,10 +4206,10 @@ const PLY_PARAMS: &[ParamSpec] = &[
 /// a producer reaches for — a swell, a fall, a hump, a dip — and each one can
 /// be automated on its own, which a dragged curve could not be.
 ///
-/// ⚠ **The defaults are flat**, so a `Press` dropped into a chain passes the
+/// ⚠ **The defaults are flat**, so an `Wavelyne MPE Shaper` dropped into a chain passes the
 /// performance through at the level the curve names rather than shaping it
 /// before anybody has touched it.
-const PRESS_PARAMS: &[ParamSpec] = &[
+const MPE_SHAPER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "pressure1",
         "Pressure 1",
@@ -4402,7 +4402,7 @@ const PRESS_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Yield`'s controls, in panel order.
+/// `Wavelyne Range Avoid`'s controls, in panel order.
 ///
 /// ⛔⛔ **`Watch Tracks` IS EIGHT SLOTS, NOT A MULTI-SELECT.**
 ///
@@ -4416,7 +4416,7 @@ const PRESS_PARAMS: &[ParamSpec] = &[
 /// ⚠ **Eight, because that is a full arrangement's worth of things to dodge.**
 /// A part that has to stay clear of nine other tracks has a mix problem no
 /// note device can solve.
-const YIELD_PARAMS: &[ParamSpec] = &[
+const RANGE_AVOID_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "watch1",
         "Watch 1",
@@ -4515,7 +4515,7 @@ const YIELD_PARAMS: &[ParamSpec] = &[
     ),
     ParamSpec::choice("priority", "Priority", &["Yield", "Hold"], 0.0),
     // ⚠ **`All` by default**, because it is the setting that does what the
-    // device is for. See `Yield::process_notes` for what the three mean.
+    // device is for. See `RangeAvoid::process_notes` for what the three mean.
     ParamSpec::choice(
         "protected",
         "Voices Protected",
@@ -4559,14 +4559,14 @@ const YIELD_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("report", "Report", &["Off", "On"], 0.0),
 ];
 
-/// `Sift`'s controls, in panel order.
+/// `Wavelyne Noise Reduction`'s controls, in panel order.
 ///
 /// ⚠ **`Learn` is a toggle, not a button.** § 2 describes it as *"marks
 /// region"*, and in a DAW the region a producer marks is the one that plays
 /// while the control is armed: arm it, run the transport over the silence
 /// between takes, disarm it. A momentary button would have to name a region in
 /// a parameter list that is a flat `Vec<f64>`, and a region is not a number.
-const SIFT_PARAMS: &[ParamSpec] = &[
+const NOISE_REDUCTION_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("learn", "Learn", &["Off", "On"], 0.0),
     ParamSpec::new(
         "reduction",
@@ -4610,7 +4610,7 @@ const SIFT_PARAMS: &[ParamSpec] = &[
     ),
     // ⛔ **Neutral at its minimum**, which is where it starts: a denoiser
     // should subtract what it measured until a producer tells it not to. See
-    // `Sift::process` for why a control with no off position was wrong.
+    // `NoiseReduction::process` for why a control with no off position was wrong.
     ParamSpec::new(
         "bias",
         "Bias",
@@ -4654,7 +4654,7 @@ const SIFT_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// ⛔⛔ **`Armory`'s SIXTY-FOUR SLOTS** — eight zones of eight alternates.
+/// ⛔⛔ **`Wavelyne Multisampler`'s SIXTY-FOUR SLOTS** — eight zones of eight alternates.
 ///
 /// ▶ **Eight, because `Round Robin` goes to eight.** A control whose top value
 /// has no slot behind it is a control that does nothing at its own maximum,
@@ -4664,7 +4664,7 @@ const SIFT_PARAMS: &[ParamSpec] = &[
 /// multisample library looks like, and a kit with one sample in `Zone 1 RR 1`
 /// and nothing else still plays — every empty slot is silent rather than an
 /// error, because `SampleRack` answers `None` and `strike` declines.
-const ARMORY_SLOTS: &[SampleSlot] = &[
+const MULTISAMPLER_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("z1r1", "Zone 1 RR 1"),
     SampleSlot::new("z1r2", "Zone 1 RR 2"),
     SampleSlot::new("z1r3", "Zone 1 RR 3"),
@@ -4731,7 +4731,7 @@ const ARMORY_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("z8r8", "Zone 8 RR 8"),
 ];
 
-/// `Armory`'s controls, in panel order.
+/// `Wavelyne Multisampler`'s controls, in panel order.
 ///
 /// ⚠ **`Zone Map`, `Key Range` and `Velocity Range` are three controls, not
 /// twenty-four.** § 2 names them in the singular, and that is the right shape
@@ -4739,7 +4739,7 @@ const ARMORY_SLOTS: &[SampleSlot] = &[
 /// zone, they would be what a preset carried, and reordering the zones would
 /// silently repoint every one of them. The layout picks how the eight zones
 /// divide the range; the range says how far they reach.
-const ARMORY_PARAMS: &[ParamSpec] = &[
+const MULTISAMPLER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "zone_map",
         "Zone Map",
@@ -4928,7 +4928,7 @@ const ARMORY_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Quiver`'s controls, in panel order.
+/// `Wavelyne Instrument Rack`'s controls, in panel order.
 ///
 /// ⛔⛔ **A CHAIN HOSTS AN ENGINE, NOT AN ARBITRARY DEVICE.**
 ///
@@ -4937,13 +4937,13 @@ const ARMORY_PARAMS: &[ParamSpec] = &[
 /// that can hold a rack recurses, and a device's parameters are a flat
 /// `Vec<f64>` — a nested chain's controls would have to live somewhere, and
 /// there is nowhere. ⚠ A chain holds one of the thirteen engines the imported
-/// synth has, which is what `Crucible` and `Muster` also mean by "instrument".
+/// synth has, which is what `Wavelyne Modelled Synth` and `Wavelyne Section Player` also mean by "instrument".
 ///
 /// ⚠ **Only chain 1 is audible at its defaults**, spanning the whole keyboard
 /// at unity; the other seven are at −60 dB with an empty zone. A rack that
 /// opened with eight instruments stacked would be a device nobody could hear
 /// their way out of.
-const QUIVER_PARAMS: &[ParamSpec] = &[
+const INSTRUMENT_RACK_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("chain1_engine", "Chain 1 Engine", ENGINE_NAMES, 0.0),
     ParamSpec::new(
         "chain1_key_low",
@@ -5256,14 +5256,14 @@ const QUIVER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Muster`'s controls, in panel order.
+/// `Wavelyne Section Player`'s controls, in panel order.
 ///
-/// ⚠ **No `Re-roll` button**, for the reason `Filings` gives: a re-roll is a
+/// ⚠ **No `Re-roll` button**, for the reason `Wavelyne Granular Player` gives: a re-roll is a
 /// seed change, `Seed` is that control, and moving it is the re-roll — which is
 /// also what makes it one undoable operation rather than a render nobody can
 /// get back.
-const MUSTER_PARAMS: &[ParamSpec] = &[
-    // ⚠ The same selector `Crucible` has, over the same thirteen engines.
+const SECTION_PLAYER_PARAMS: &[ParamSpec] = &[
+    // ⚠ The same selector `Wavelyne Modelled Synth` has, over the same thirteen engines.
     ParamSpec::choice("engine", "Engine", ENGINE_NAMES, 0.0),
     ParamSpec::new(
         "players",
@@ -5367,17 +5367,17 @@ const MUSTER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// ⛔ **`Filings`'s source** — one clip, rate-converted by the read head.
-const FILINGS_SLOT: &[SampleSlot] = &[SampleSlot::new("source", "Source")];
+/// ⛔ **`Wavelyne Granular Player`'s source** — one clip, rate-converted by the read head.
+const GRANULAR_PLAYER_SLOT: &[SampleSlot] = &[SampleSlot::new("source", "Source")];
 
-/// `Filings`'s controls, in panel order.
+/// `Wavelyne Granular Player`'s controls, in panel order.
 ///
 /// ⚠ **No `Re-roll` button.** § 2 lists one, and a re-roll is a *seed change* —
 /// `Seed` is the control and moving it is the re-roll, which is also what makes
 /// it one undoable operation rather than a render nobody can get back. A button
 /// that set a random seed would need a generator this crate deliberately does
 /// not have.
-const FILINGS_PARAMS: &[ParamSpec] = &[
+const GRANULAR_PLAYER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "position",
         "Position",
@@ -5487,14 +5487,14 @@ const FILINGS_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Skin`'s controls, in panel order.
+/// `Wavelyne Drums`'s controls, in panel order.
 ///
 /// ⚠ **One device, four voices**, because a kick and a tom are the same
 /// membrane with different numbers — see `devices::percussion`. The Wire control
 /// does nothing on a kick and the panel says which model is selected, which is
 /// the honest way round: a control that is inert in one mode is better than four
 /// devices that share nine-tenths of their code.
-const SKIN_PARAMS: &[ParamSpec] = &[
+const DRUMS_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("model", "Model", &["Kick", "Snare", "Tom", "Clap"], 0.0),
     ParamSpec::new(
         "tune",
@@ -5608,8 +5608,8 @@ const SKIN_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Bronze`'s controls, in panel order.
-const BRONZE_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Cymbals`'s controls, in panel order.
+const CYMBALS_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("model", "Model", &["Hi-Hat", "Cymbal", "Clang"], 0.0),
     ParamSpec::new(
         "size",
@@ -5724,12 +5724,12 @@ const BRONZE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Sideband`'s controls, in panel order.
+/// `Wavelyne FM Percussion`'s controls, in panel order.
 ///
 /// ⚠ **Feedback is capped below unity in the DSP as well as here.** A
 /// self-modulating operator at 1.0 is a noise generator that never comes back,
 /// and a control that could reach it is a control that can break the session.
-const SIDEBAND_PARAMS: &[ParamSpec] = &[
+const FM_PERCUSSION_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "algorithm",
         "Algorithm",
@@ -5888,13 +5888,13 @@ const SIDEBAND_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Waypoint`'s controls, in panel order.
+/// `Wavelyne Section Compressor`'s controls, in panel order.
 ///
 /// ⛔ **Look Ahead is in BARS and costs nothing.** It reads the arrangement's
 /// structure, not its audio — see `devices::timeline`, which is explicit that
 /// the difference between those two is the difference between an advantage and
 /// a latency.
-const WAYPOINT_PARAMS: &[ParamSpec] = &[
+const SECTION_COMPRESSOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
         "Threshold",
@@ -5997,12 +5997,12 @@ const WAYPOINT_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Guard`'s controls, in panel order.
+/// `Wavelyne Smart Gate`'s controls, in panel order.
 ///
 /// ⚠ **The Key Source the specification names is not here.** A device cannot see
 /// another track, so a gate keyed from one cannot be offered — and an inert
 /// selector would be worse than an absent one.
-const GUARD_PARAMS: &[ParamSpec] = &[
+const SMART_GATE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
         "Threshold",
@@ -6110,8 +6110,8 @@ const GUARD_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Lantern`'s controls, in panel order.
-const LANTERN_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Ducking Delay`'s controls, in panel order.
+const DUCKING_DELAY_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "time",
         "Time",
@@ -6198,13 +6198,13 @@ const LANTERN_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Gild`'s controls, in panel order.
+/// `Wavelyne Saturator`'s controls, in panel order.
 ///
 /// ⛔ **Four harmonics, dialled independently.** A waveshaper gives whatever mix
 /// falls out of its curve and the only control anybody has over it is "more".
 /// See `devices::character`, where the Chebyshev basis that makes this possible
 /// is explained.
-const GILD_PARAMS: &[ParamSpec] = &[
+const SATURATOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "drive",
         "Drive",
@@ -6307,8 +6307,8 @@ const GILD_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Wear`'s controls, in panel order.
-const WEAR_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Lo-Fi`'s controls, in panel order.
+const LO_FI_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("medium", "Medium", &["Tape", "Vinyl", "Converter"], 0.0),
     ParamSpec::new("age", "Age", Unit::None, 0.0, 40.0, 12.0, Taper::Linear, 0),
     ParamSpec::new(
@@ -6384,12 +6384,12 @@ const WEAR_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Feint`'s controls, in panel order.
+/// `Wavelyne Stutter`'s controls, in panel order.
 ///
 /// ⛔ **There is no Seed control here, and that is deliberate.** The seed is the
 /// project's — `Context::seed` — so re-rolling is one undoable operation on the
 /// session rather than a number on a panel that a preset would carry with it.
-const FEINT_PARAMS: &[ParamSpec] = &[
+const STUTTER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "density",
         "Density",
@@ -6459,13 +6459,13 @@ const FEINT_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Skywave`'s controls, in panel order.
+/// `Wavelyne Radio`'s controls, in panel order.
 ///
 /// ⚠ **The Band selector § 2 names is not here.** A band is a carrier frequency
 /// and a propagation model, and what changes between them is the numbers these
 /// controls already carry — a selector that only moved them would be a preset
 /// with a different shape.
-const SKYWAVE_PARAMS: &[ParamSpec] = &[
+const RADIO_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "bandwidth",
         "Bandwidth",
@@ -6558,13 +6558,13 @@ const SKYWAVE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Toll`'s controls, in panel order.
+/// `Wavelyne Resonator`'s controls, in panel order.
 ///
 /// ⛔ **Five objects, five modal series.** A bar, a plate, a tube, a membrane and
 /// a bell ring at genuinely different ratios — see `devices::space`, which has
 /// the series and says where each comes from. A device that used one series for
 /// all five would be one object with a selector on it.
-const TOLL_PARAMS: &[ParamSpec] = &[
+const RESONATOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "object",
         "Object",
@@ -6665,13 +6665,13 @@ const TOLL_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Vault`'s controls, in panel order.
+/// `Wavelyne Room`'s controls, in panel order.
 ///
 /// ⛔ **A room in METRES, not a preset name.** The three dimensions decide the
 /// early reflections' delays and gains, the tank's line lengths and the decay
 /// the surfaces allow — change the ceiling and the sound changes, because the
 /// ceiling is in the arithmetic. See `devices::space`.
-const VAULT_PARAMS: &[ParamSpec] = &[
+const ROOM_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "length",
         "Length",
@@ -6785,12 +6785,12 @@ const VAULT_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Cleave`'s controls, in panel order.
+/// `Wavelyne Transient Split`'s controls, in panel order.
 ///
 /// ⚠ **The two median windows are not controls.** § 2 names 9 frames and 17
 /// bins, and a median over a window a producer could move would need a sort per
 /// bin per frame. What the controls scale is how the score is *used*.
-const CLEAVE_PARAMS: &[ParamSpec] = &[
+const TRANSIENT_SPLIT_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "split",
         "Split",
@@ -6854,8 +6854,8 @@ const CLEAVE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Strand`'s controls, in panel order.
-const STRAND_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Resynth`'s controls, in panel order.
+const RESYNTH_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "partials",
         "Partials",
@@ -6934,12 +6934,12 @@ const STRAND_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Oxide`'s controls, in panel order.
+/// `Wavelyne Tape`'s controls, in panel order.
 ///
 /// ⚠ **Speed is a selector and not a knob**, because a transport has three
 /// capstan speeds and not a continuum. It moves the head bump and the gap loss
 /// together — see `devices::amp`, where both are derived from it.
-const OXIDE_PARAMS: &[ParamSpec] = &[
+const TAPE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "input",
         "Input",
@@ -7031,12 +7031,12 @@ const OXIDE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Furnace`'s controls, in panel order.
+/// `Wavelyne Amp Head`'s controls, in panel order.
 ///
 /// ⚠ **The tone controls run 0 to 1, not in decibels**, because that is what a
 /// passive stack's pots are: positions on a network, not gains. A stack at noon
 /// is not flat — see `STACK_SCOOP_DB` in `devices::amp`.
-const FURNACE_PARAMS: &[ParamSpec] = &[
+const AMP_HEAD_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "gain",
         "Gain",
@@ -7105,12 +7105,12 @@ const FURNACE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Baffle`'s controls, in panel order.
+/// `Wavelyne Cabinet`'s controls, in panel order.
 ///
 /// ⛔ **There is not an impulse response anywhere in it**, which is the claim on
 /// the roster and is literally true — see `devices::amp`. Every control here
 /// moves a coefficient rather than picking a file.
-const BAFFLE_PARAMS: &[ParamSpec] = &[
+const CABINET_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "driver_size",
         "Driver Size",
@@ -7210,7 +7210,7 @@ const BAFFLE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Guitar Amp`'s controls, in panel order — TASK-379.
+/// `Wavelyne Guitar Amp`'s controls, in panel order — TASK-379.
 ///
 /// ⛔ **What Freally Handscore's amp has, and nothing it does not.** Its two
 /// voicings ARE its two settings — the Overdriven Guitar's crunch and the
@@ -7225,7 +7225,7 @@ const BAFFLE_PARAMS: &[ParamSpec] = &[
 /// the Input cut by about 17 dB — 16–17 LU down in all, which a +12 dB Output
 /// could not make up (`wavelyne-app`'s `the_rock_guitars_are_a_ready_chain.rs`). ⚠
 /// The default stays 0 dB, so the amp still sounds as it did until it is turned.
-const AMP_PARAMS: &[ParamSpec] = &[
+const GUITAR_AMP_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("model", "Model", &["Crunch", "High Gain"], 0.0),
     ParamSpec::new(
         "input",
@@ -7249,13 +7249,13 @@ const AMP_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Chamber`'s controls, in panel order.
+/// `Wavelyne Reverb`'s controls, in panel order.
 ///
 /// ⚠ **Size is in metres and Decay is in seconds, and they are not the same
 /// control.** A big room with a short decay is a treated live room; a small one
 /// with a long decay is a plate. Reverbs that fold the two into one knob can
 /// only make the diagonal.
-const CHAMBER_PARAMS: &[ParamSpec] = &[
+const REVERB_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "size",
         "Size",
@@ -7369,11 +7369,11 @@ const CHAMBER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Foil`'s controls, in panel order.
+/// `Wavelyne Plate`'s controls, in panel order.
 ///
 /// ⚠ **No Low Decay control**, and that is deliberate rather than an omission:
 /// a plate's bass does not ring longer than its top. See `devices::reverb`.
-const FOIL_PARAMS: &[ParamSpec] = &[
+const PLATE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "tension",
         "Tension",
@@ -7486,8 +7486,8 @@ const FOIL_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Coil`'s controls, in panel order.
-const COIL_PARAMS: &[ParamSpec] = &[
+/// `Wavelyne Spring`'s controls, in panel order.
+const SPRING_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("springs", "Springs", &["1", "2", "3"], 2.0),
     ParamSpec::new(
         "tension",
@@ -7591,14 +7591,14 @@ const COIL_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Temper`'s controls, in panel order.
+/// `Wavelyne Program EQ`'s controls, in panel order.
 ///
 /// ⛔ **Boost and Cut are both positive numbers**, and that is the panel a
 /// passive program equaliser has: you turn the boost up and you turn the cut up,
 /// and what you get is not their difference. See `TEMPER_CUT_SPREAD` for why.
 /// ⚠ A cut control that went negative would read as a boost with a minus sign,
 /// which is the one thing this device is not.
-const TEMPER_PARAMS: &[ParamSpec] = &[
+const PROGRAM_EQ_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "low_boost",
         "Low Boost",
@@ -7619,7 +7619,7 @@ const TEMPER_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("low_freq", "Low Frequency", TEMPER_LOW_LABELS, 3.0),
+    ParamSpec::choice("low_freq", "Low Frequency", PROGRAM_EQ_LOW_LABELS, 3.0),
     ParamSpec::new(
         "bandwidth",
         "Bandwidth",
@@ -7640,7 +7640,7 @@ const TEMPER_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("boost_band", "Boost Band", TEMPER_BOOST_LABELS, 4.0),
+    ParamSpec::choice("boost_band", "Boost Band", PROGRAM_EQ_BOOST_LABELS, 4.0),
     ParamSpec::new(
         "high_cut",
         "High Cut",
@@ -7654,7 +7654,7 @@ const TEMPER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "high_cut_freq",
         "High Cut Frequency",
-        TEMPER_CUT_LABELS,
+        PROGRAM_EQ_CUT_LABELS,
         1.0,
     ),
     ParamSpec::new(
@@ -7668,7 +7668,7 @@ const TEMPER_PARAMS: &[ParamSpec] = &[
         1,
     ),
     // ⚠ **Not a switch**, so `Params::on` is not what reads it — it is a
-    // genuine either/or over two bases, like `Vise`'s topology.
+    // genuine either/or over two bases, like `Wavelyne Compressor`'s topology.
     ParamSpec::choice("mid_side", "Processing", &["Left/Right", "Mid/Side"], 0.0),
     ParamSpec::new(
         "output",
@@ -7682,26 +7682,26 @@ const TEMPER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// The labels on `Temper`'s low-frequency selector.
+/// The labels on `Wavelyne Program EQ`'s low-frequency selector.
 ///
 /// ⚠ **The labels and the frequencies they name are two lists**, and
 /// `the_selector_labels_name_the_frequencies_the_dsp_uses` asserts they agree.
 /// A device whose panel says 60 Hz and whose filter sits at 100 is one nobody
 /// can find by ear.
-const TEMPER_LOW_LABELS: &[&str] = &["20 Hz", "30 Hz", "60 Hz", "100 Hz"];
+const PROGRAM_EQ_LOW_LABELS: &[&str] = &["20 Hz", "30 Hz", "60 Hz", "100 Hz"];
 /// The labels on its high-boost selector.
-const TEMPER_BOOST_LABELS: &[&str] = &[
+const PROGRAM_EQ_BOOST_LABELS: &[&str] = &[
     "3 kHz", "4 kHz", "5 kHz", "8 kHz", "10 kHz", "12 kHz", "16 kHz",
 ];
 /// The labels on its high-cut selector.
-const TEMPER_CUT_LABELS: &[&str] = &["5 kHz", "10 kHz", "20 kHz"];
+const PROGRAM_EQ_CUT_LABELS: &[&str] = &["5 kHz", "10 kHz", "20 kHz"];
 
-/// `Stance`'s controls, in panel order.
+/// `Wavelyne Utility`'s controls, in panel order.
 ///
 /// ⚠ **Balance is not a pan and Width is not a balance**, and the three sit
 /// beside each other on the panel because a producer reaches for whichever one
 /// matches the problem. See `crate::level::balance_gains`.
-const STANCE_PARAMS: &[ParamSpec] = &[
+const UTILITY_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "gain",
         "Gain",
@@ -7733,7 +7733,7 @@ const STANCE_PARAMS: &[ParamSpec] = &[
         0,
     ),
     // ⛔ **The minimum IS off**, and the panel says so by saying 20 Hz: there
-    // is nothing on a record below it to fold. See `Stance::folding`, which
+    // is nothing on a record below it to fold. See `Utility::folding`, which
     // skips the crossover there rather than running an all-pass for nothing.
     ParamSpec::new(
         "mono_below",
@@ -9446,126 +9446,119 @@ const DISPERSION_DELAY_PARAMS: &[ParamSpec] = &[
 
 /// ⛔ **Every stock device Wavelyne ships.** § 5 gate 11 counts this.
 ///
-/// ## ⛔⛔ WHAT AN EFFECT IS CALLED — OWNER'S RULE, 2026-09-05
+/// ## ⛔⛔ WHAT A DEVICE IS CALLED — OWNER'S RULE, 2026-11-12
 ///
-/// ▶ *"you were supposed to rename the audio/midi effects to regular names,
-/// just not the same as Ableton/FL Studio."*
+/// ▶ *"do not call my eq Whetstone...give it normal names like Wavelyne EQ or
+/// whatever, the same with all my other plugins"*.
 ///
-/// All 61 effects — the 28 core, the 17 signature and the 16 note devices —
-/// carry an **ordinary descriptive name**: `Plate Reverb`, `De-Esser`,
-/// `Step Arpeggiator`. They were one-word Wavelyne nouns (`Foil`, `Quench`,
-/// `Runner`), which read well and told a producer nothing: somebody hunting for
-/// a de-esser could not find one by looking.
+/// Every stock device is **`Wavelyne <plain name>`**: `Wavelyne EQ`,
+/// `Wavelyne Compressor`, `Wavelyne Plate`, `Wavelyne Arpeggiator`. ▶ The
+/// first rename (2026-09-05) gave the effects descriptive names (`Precision EQ`,
+/// `Studio Compressor`) and left their codenames (`Whetstone`, `Vise`) in the
+/// ids; this one names every device the way the newest ones already were
+/// (`Wavelyne Sub`, `Wavelyne Width`), and its id the same plain words
+/// (`eq`, `compressor`, `plate`, `arpeggiator`).
 ///
-/// ⚠ **Two rules, and the second is what makes it work.**
+/// ⚠ **Two rules still hold.**
 ///
 /// 1. **Say what it is.** A name a producer can search for beats a name with
-///    character, because a rack of sixty-one characters is a rack nobody reads.
-/// 2. ⛔ **Never the competitor's exact device name.** Ableton calls its plate
-///    `Reverb`, its arpeggiator `Arpeggiator`, its clipper-adjacent limiter
-///    `Limiter`, its glue `Glue Compressor`, its grain delay `Grain Delay`. So
-///    Wavelyne's are `Plate Reverb`, `Step Arpeggiator`, `True-Peak Limiter`,
-///    `Bus Compressor` and `Pitch Delay` — the same category, named
-///    independently. The distinction is the owner's, and it is also the one
-///    `scripts/check-product-names.mjs` exists to keep: describing the same kind
-///    of device is fair, wearing somebody else's product name is not.
+///    character, because a rack of codenames is a rack nobody reads.
+/// 2. ⛔ **Never the competitor's exact device name.** `Wavelyne` in front is
+///    what makes a plain category word ours rather than somebody's product,
+///    and `scripts/check-clean-room.mjs` holds every name against the
+///    never-use marks (`Wavelyne Harmony`, not a harmonizer's trade name).
 ///
-/// ⛔⛔ **THE `type_id` DID NOT CHANGE, AND MUST NOT.** A `type_id` goes into a
-/// `.wavelyne` file and into every saved chain preset; `name` is only ever drawn.
-/// So a project saved when this device was called `Whetstone` opens on
-/// `Precision EQ` with its automation, its settings and its place in the chain
-/// intact — and a rename that touched `type_id` would silently empty every rack
-/// a producer has saved.
-///
-/// ⚠ **The 14 instruments kept their names on purpose.** The owner's instruction
-/// names the audio and MIDI effects, and an instrument is not looked up by
-/// category the way a compressor is — nobody searches a browser for "the
-/// wavetable one".
+/// ⛔⛔ **THE IDS CHANGED TOO, AND EVERY OLD ONE STILL OPENS.** A `type_id` goes
+/// into a `.wavelyne` file, a chain preset and a recipe line, so a project saved
+/// with `whetstone` must open on `eq` with its automation, its settings and its
+/// place in the chain intact. [`crate::renamed`] is the one table of old ids;
+/// every reader that takes an id from outside the running app asks it, and
+/// nothing on this roster keeps an old one (`no_old_id_is_still_on_the_roster`).
 ///
 /// ⚠ In roster order: the 28 core effects, the 17 signature devices, the 16
 /// note devices, then the 14 instrument devices — which is the order § 1's
 /// table counts them in, so a reader can check one against the other.
 pub const ALL: &[DeviceSpec] = &[
     DeviceSpec {
-        type_id: "whetstone",
-        name: "Precision EQ",
+        type_id: "eq",
+        name: "Wavelyne EQ",
         what_it_is: "surgical parametric EQ with live analyser",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: WHETSTONE_PARAMS,
+        params: EQ_PARAMS,
         face: Face::wide(Visual::EqCurve, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "hilt",
-        name: "Four-Band EQ",
+        type_id: "channel_strip",
+        name: "Wavelyne Channel Strip",
         what_it_is: "fast four-band channel-strip EQ",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: HILT_PARAMS,
+        params: CHANNEL_STRIP_PARAMS,
         face: Face::showing(Visual::EqCurve, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "temper",
-        name: "Program EQ",
+        type_id: "program_eq",
+        name: "Wavelyne Program EQ",
         what_it_is: "passive-style program EQ",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: TEMPER_PARAMS,
+        params: PROGRAM_EQ_PARAMS,
         face: Face::showing(Visual::EqCurve, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "vise",
-        name: "Studio Compressor",
+        type_id: "compressor",
+        name: "Wavelyne Compressor",
         what_it_is: "clean compressor, four modelled circuits",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: VISE_PARAMS,
+        params: COMPRESSOR_PARAMS,
         face: Face::showing(Visual::GainReduction, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "weld",
-        name: "Bus Compressor",
+        type_id: "bus_compressor",
+        name: "Wavelyne Bus Compressor",
         what_it_is: "bus glue compressor",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: WELD_PARAMS,
+        params: BUS_COMPRESSOR_PARAMS,
         face: Face::showing(Visual::GainReduction, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "strata",
-        name: "Multiband Compressor",
+        type_id: "multiband",
+        name: "Wavelyne Multiband",
         what_it_is: "four-band multiband dynamics",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: STRATA_PARAMS,
+        params: MULTIBAND_PARAMS,
         face: Face::wide(Visual::GainReduction, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "parry",
-        name: "Noise Gate",
+        type_id: "gate",
+        name: "Wavelyne Gate",
         what_it_is: "expander and noise gate",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: PARRY_PARAMS,
+        params: GATE_PARAMS,
         face: Face::showing(Visual::GainReduction, 4),
         samples: &[],
         audition: None,
@@ -9574,8 +9567,8 @@ pub const ALL: &[DeviceSpec] = &[
     // (FR-124), Freally Handscore's sidechain ducker, and the first stock device
     // with a side-chain input ([`takes_key`]): another track, named on its card
     // (*Sidechain from*), turns this one down while it plays. ⚠ A device of its
-    // own because nothing on the roster took an outside key — `Studio
-    // Compressor`, `Bus Compressor` and `Noise Gate` listen to their own input
+    // own because nothing on the roster took an outside key — `Wavelyne
+    // Compressor`, `Wavelyne Bus Compressor` and `Wavelyne Gate` listen to their own input
     // through a filter — and the flagship plan keeps it the keyed one
     // (`build-prompts-guide.md` § F-43: *"M6's sidechain ducker stays the keyed
     // compressor"*). ⛔ Named by *THE FLAGSHIP STANDARD*'s rule for a new device.
@@ -9592,109 +9585,109 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "ceiling",
-        name: "True-Peak Limiter",
+        type_id: "limiter",
+        name: "Wavelyne Limiter",
         what_it_is: "true-peak limiter that reports what it costs",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: CEILING_PARAMS,
+        params: LIMITER_PARAMS,
         face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "shear",
-        name: "Clipper",
+        type_id: "clipper",
+        name: "Wavelyne Clipper",
         what_it_is: "oversampled clipper, selectable knee",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: SHEAR_PARAMS,
+        params: CLIPPER_PARAMS,
         face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "peen",
-        name: "Transient Shaper",
+        type_id: "transient_shaper",
+        name: "Wavelyne Transient Shaper",
         what_it_is: "transient shaper, attack and sustain",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: PEEN_PARAMS,
+        params: TRANSIENT_SHAPER_PARAMS,
         face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "quench",
-        name: "De-Esser",
+        type_id: "de_esser",
+        name: "Wavelyne De-Esser",
         what_it_is: "de-esser with sibilance detector",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: QUENCH_PARAMS,
+        params: DE_ESSER_PARAMS,
         face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "triode",
-        name: "Tube Saturator",
+        type_id: "tube_saturator",
+        name: "Wavelyne Tube Saturator",
         what_it_is: "valve saturation stage",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: TRIODE_PARAMS,
+        params: TUBE_SATURATOR_PARAMS,
         face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "oxide",
-        name: "Tape Saturator",
+        type_id: "tape",
+        name: "Wavelyne Tape",
         what_it_is: "tape saturation and machine model",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: OXIDE_PARAMS,
+        params: TAPE_PARAMS,
         face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "rasp",
-        name: "Transistor Drive",
+        type_id: "drive",
+        name: "Wavelyne Drive",
         what_it_is: "transistor and diode drive stage",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: RASP_PARAMS,
+        params: DRIVE_PARAMS,
         face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "fold",
-        name: "Wavefolder",
+        type_id: "wavefolder",
+        name: "Wavelyne Wavefolder",
         what_it_is: "wavefolder and harmonic multiplier",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: FOLD_PARAMS,
+        params: WAVEFOLDER_PARAMS,
         face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "furnace",
-        name: "Amp Head",
+        type_id: "amp_head",
+        name: "Wavelyne Amp Head",
         what_it_is: "valve amplifier head",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: FURNACE_PARAMS,
+        params: AMP_HEAD_PARAMS,
         // ⛔ **Its tone stack, not a transfer curve** — TASK-387's review: a
         // 50 Hz probe under its triodes' 28 Hz high-passes, through three
         // inverting stages and the stack's phase, drew a FALLING line spanning
@@ -9705,29 +9698,29 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "baffle",
-        name: "Speaker Cabinet",
+        type_id: "cabinet",
+        name: "Wavelyne Cabinet",
         what_it_is: "modelled speaker cabinet, no impulse responses",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: BAFFLE_PARAMS,
+        params: CABINET_PARAMS,
         face: Face::showing(Visual::EqCurve, 3),
         samples: &[],
         audition: None,
     },
     // ⛔ **The seventy-sixth, and the first to arrive with the merge** — Freally
-    // Handscore's amp (`wavelyne-amp`), TASK-379. ⚠ Beside `Furnace` and
-    // `Baffle` rather than instead of them: see `devices::amp::GuitarAmp` for
+    // Handscore's amp (`wavelyne-amp`), TASK-379. ⚠ Beside `Wavelyne Amp Head` and
+    // `Wavelyne Cabinet` rather than instead of them: see `devices::amp::GuitarAmp` for
     // what each is for, measured.
     DeviceSpec {
-        type_id: "amp",
-        name: "Guitar Amp",
+        type_id: "guitar_amp",
+        name: "Wavelyne Guitar Amp",
         what_it_is: "guitar amp and 4x12 cabinet: rock crunch and high gain",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: AMP_PARAMS,
+        params: GUITAR_AMP_PARAMS,
         // ⛔ **The amp's tone** — TASK-387's review (R2-4): its transfer curve,
         // measured under its own high-passes, was a flat line. See
         // `GuitarAmp::curve_db_at`.
@@ -9736,101 +9729,101 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "relay",
-        name: "Digital Delay",
+        type_id: "delay",
+        name: "Wavelyne Delay",
         what_it_is: "clean tempo-synced digital delay",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: RELAY_PARAMS,
+        params: DELAY_PARAMS,
         face: Face::showing(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "spool",
-        name: "Tape Echo",
+        type_id: "tape_echo",
+        name: "Wavelyne Tape Echo",
         what_it_is: "modelled tape and bucket-brigade echo",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: SPOOL_PARAMS,
+        params: TAPE_ECHO_PARAMS,
         face: Face::showing(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "sparks",
-        name: "Pitch Delay",
+        type_id: "pitch_delay",
+        name: "Wavelyne Pitch Delay",
         what_it_is: "granular pitched delay",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: SPARKS_PARAMS,
+        params: PITCH_DELAY_PARAMS,
         face: Face::showing(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
     // ⛔ **The seventy-seventh, and the second to arrive with the merge** —
-    // Freally Handscore's Granular knob (TASK-378). ⚠ Beside `Pitch Delay` and
+    // Freally Handscore's Granular knob (TASK-378). ⚠ Beside `Wavelyne Pitch Delay` and
     // the strip's `Pitch Mod` rather than instead of them: see `crate::granular`
     // for what each is for, measured.
     DeviceSpec {
-        type_id: "granular",
-        name: "Granular Wash",
+        type_id: "granular_wash",
+        name: "Wavelyne Granular Wash",
         what_it_is: "one-knob grain cloud with octave shimmer and echo wash",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: GRANULAR_PARAMS,
+        params: GRANULAR_WASH_PARAMS,
         face: Face::showing(Visual::StereoField, 1),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "chamber",
-        name: "Hall Reverb",
+        type_id: "reverb",
+        name: "Wavelyne Reverb",
         what_it_is: "algorithmic room and hall reverb",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: CHAMBER_PARAMS,
+        params: REVERB_PARAMS,
         face: Face::showing(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "foil",
-        name: "Plate Reverb",
+        type_id: "plate",
+        name: "Wavelyne Plate",
         what_it_is: "modelled plate reverb",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: FOIL_PARAMS,
+        params: PLATE_PARAMS,
         face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "coil",
-        name: "Spring Reverb",
+        type_id: "spring",
+        name: "Wavelyne Spring",
         what_it_is: "modelled spring reverb tank",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: COIL_PARAMS,
+        params: SPRING_PARAMS,
         face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "shoal",
-        name: "Ensemble Chorus",
+        type_id: "chorus",
+        name: "Wavelyne Chorus",
         what_it_is: "bucket-brigade chorus and ensemble",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: SHOAL_PARAMS,
+        params: CHORUS_PARAMS,
         face: Face::showing(Visual::StereoField, 3),
         samples: &[],
         audition: None,
@@ -9838,14 +9831,14 @@ pub const ALL: &[DeviceSpec] = &[
     // ⛔⛔ **The seventy-eighth: Wavelyne Doubler** — Phase M6's TASK-415
     // (FR-123), Freally Handscore's doubler: a part sung again by up to four
     // voices just behind it, each drifting a few cents and milliseconds its own
-    // seeded way, spread across the field. ⚠ **Beside `Ensemble Chorus`, not
+    // seeded way, spread across the field. ⚠ **Beside `Wavelyne Chorus`, not
     // inside it, because they are different jobs**: the chorus cycles every voice
     // through a fixed 12 ms centre on a periodic LFO (0.02–8 Hz, its depth in
     // milliseconds, no pitch set in cents, no delay control); the doubler sets
     // each voice 5–40 ms behind and drifts it slowly (0.1–0.68 Hz) to an exact
     // detune in cents, from a seed — the double-tracked part, not the shimmer.
     // The flagship register keeps both (`build-prompts-guide.md` § F-40: *the
-    // doubler (TASK-415), `Shoal`*). ⛔ Named by *THE FLAGSHIP STANDARD*'s rule
+    // doubler (TASK-415), `Wavelyne Chorus`*). ⛔ Named by *THE FLAGSHIP STANDARD*'s rule
     // for a new device.
     DeviceSpec {
         type_id: "doubler",
@@ -9860,68 +9853,68 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "veer",
-        name: "Analog Phaser",
+        type_id: "phaser",
+        name: "Wavelyne Phaser",
         what_it_is: "phaser on modelled all-pass stages",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: VEER_PARAMS,
+        params: PHASER_PARAMS,
         face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "comb",
-        name: "Through-Zero Flanger",
+        type_id: "flanger",
+        name: "Wavelyne Flanger",
         what_it_is: "through-zero flanger",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: COMB_PARAMS,
+        params: FLANGER_PARAMS,
         face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "edge",
-        name: "Resonant Filter",
+        type_id: "filter",
+        name: "Wavelyne Filter",
         what_it_is: "self-oscillating multimode filter",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: EDGE_PARAMS,
+        params: FILTER_PARAMS,
         face: Face::showing(Visual::EqCurve, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "stance",
-        name: "Gain and Width",
+        type_id: "utility",
+        name: "Wavelyne Utility",
         what_it_is: "gain, width and mono-fold utility",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
-        params: STANCE_PARAMS,
+        params: UTILITY_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "waypoint",
-        name: "Section Compressor",
+        type_id: "section_compressor",
+        name: "Wavelyne Section Compressor",
         what_it_is: "compressor that moves before the section changes",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: WAYPOINT_PARAMS,
+        params: SECTION_COMPRESSOR_PARAMS,
         face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "quarry",
-        name: "Frequency Carve",
+        type_id: "frequency_carve",
+        name: "Wavelyne Frequency Carve",
         what_it_is: "automatic frequency carving between tracks that collide",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -9932,8 +9925,8 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "herald",
-        name: "Reverse Reverb",
+        type_id: "reverse_reverb",
+        name: "Wavelyne Reverse Reverb",
         what_it_is: "reverse tail built from what plays next",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -9944,116 +9937,116 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "guard",
-        name: "Smart Gate",
+        type_id: "smart_gate",
+        name: "Wavelyne Smart Gate",
         what_it_is: "gate that knows when sound should exist",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: GUARD_PARAMS,
+        params: SMART_GATE_PARAMS,
         face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "rein",
-        name: "MIDI Modulator",
+        type_id: "midi_modulator",
+        name: "Wavelyne MIDI Modulator",
         what_it_is: "effect performed by a MIDI clip, not an LFO",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: REIN_PARAMS,
+        params: MIDI_MODULATOR_PARAMS,
         face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "ply",
-        name: "Chord Harmonizer",
+        type_id: "harmony",
+        name: "Wavelyne Harmony",
         what_it_is: "harmonizer that follows the song's actual chords",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: PLY_PARAMS,
+        params: HARMONY_PARAMS,
         face: Face::PLAIN,
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "feint",
-        name: "Stutter",
+        type_id: "stutter",
+        name: "Wavelyne Stutter",
         what_it_is: "stutter and glitch that re-rolls identically",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: FEINT_PARAMS,
+        params: STUTTER_PARAMS,
         face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "wear",
-        name: "Tape and Vinyl Age",
+        type_id: "lo_fi",
+        name: "Wavelyne Lo-Fi",
         what_it_is: "tape, vinyl and converter aging, repeatably",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: WEAR_PARAMS,
+        params: LO_FI_PARAMS,
         face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "lantern",
-        name: "Ducking Delay",
+        type_id: "ducking_delay",
+        name: "Wavelyne Ducking Delay",
         what_it_is: "delay that clears itself before the drop",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: LANTERN_PARAMS,
+        params: DUCKING_DELAY_PARAMS,
         face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "toll",
-        name: "Struck Resonator",
+        type_id: "resonator",
+        name: "Wavelyne Resonator",
         what_it_is: "any sound made to ring like a struck object",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: TOLL_PARAMS,
+        params: RESONATOR_PARAMS,
         face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "cleave",
-        name: "Transient Split",
+        type_id: "transient_split",
+        name: "Wavelyne Transient Split",
         what_it_is: "splits hits from tone, processes each apart",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: CLEAVE_PARAMS,
+        params: TRANSIENT_SPLIT_PARAMS,
         face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "strand",
-        name: "Partial Resynth",
+        type_id: "resynth",
+        name: "Wavelyne Resynth",
         what_it_is: "rebuilds a sound from its tracked partials",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: STRAND_PARAMS,
+        params: RESYNTH_PARAMS,
         face: Face::wide(Visual::Spectrum, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "bevel",
-        name: "Chain Morph",
+        type_id: "chain_morph",
+        name: "Wavelyne Chain Morph",
         what_it_is: "morphs between two full effect chains",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -10064,49 +10057,49 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "vault",
-        name: "Room Designer",
+        type_id: "room",
+        name: "Wavelyne Room",
         what_it_is: "reverb computed from a room you build",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: VAULT_PARAMS,
+        params: ROOM_PARAMS,
         face: Face::wide(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "sift",
-        name: "Noise Reduction",
+        type_id: "noise_reduction",
+        name: "Wavelyne Noise Reduction",
         what_it_is: "broadband noise removal profiled from your own timeline",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: SIFT_PARAMS,
+        params: NOISE_REDUCTION_PARAMS,
         face: Face::wide(Visual::Spectrum, 3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "gild",
-        name: "Harmonic Saturator",
+        type_id: "saturator",
+        name: "Wavelyne Saturator",
         what_it_is: "saturation where you choose the harmonics",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: GILD_PARAMS,
+        params: SATURATOR_PARAMS,
         face: Face::wide(Visual::TransferCurve, 4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "skywave",
-        name: "Shortwave Radio",
+        type_id: "radio",
+        name: "Wavelyne Radio",
         what_it_is: "shortwave transmission, fading and all",
         domain: Domain::Audio,
         category: Category::Signature,
         status: Status::Built,
-        params: SKYWAVE_PARAMS,
+        params: RADIO_PARAMS,
         face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
@@ -10155,8 +10148,8 @@ pub const ALL: &[DeviceSpec] = &[
     },
     // ⛔⛔ **The low-end pair** — Phase M11 (TASK-605–610), the first devices built under THE
     // FLAGSHIP STANDARD: two devices linked by one crossover (PRD FR-195–FR-197). ⚠ Signature
-    // devices, as the waves' were: nothing on the roster generated a sub, and `Gain and Width`
-    // (Stance) is the utility while this is the band widener (TASK-600 (c) shares its algorithm).
+    // devices, as the waves' were: nothing on the roster generated a sub, and `Wavelyne Utility`
+    // (Wavelyne Utility) is the utility while this is the band widener (TASK-600 (c) shares its algorithm).
     DeviceSpec {
         type_id: "sub",
         name: "Wavelyne Sub",
@@ -10182,193 +10175,193 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "runner",
-        name: "Step Arpeggiator",
+        type_id: "arpeggiator",
+        name: "Wavelyne Arpeggiator",
         what_it_is: "arpeggiator with a step-sequenced pattern lane",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: RUNNER_PARAMS,
+        params: ARPEGGIATOR_PARAMS,
         face: Face::compact(4),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "stack",
-        name: "Chord Builder",
+        type_id: "chord_builder",
+        name: "Wavelyne Chord Builder",
         what_it_is: "chord builder that stacks in the project key",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: STACK_PARAMS,
+        params: CHORD_BUILDER_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "hone",
-        name: "Scale Correct",
+        type_id: "scale",
+        name: "Wavelyne Scale",
         what_it_is: "scale corrector sharing the piano roll's scale",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: HONE_PARAMS,
+        params: SCALE_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "weight",
-        name: "Velocity Shaper",
+        type_id: "velocity",
+        name: "Wavelyne Velocity",
         what_it_is: "velocity shaper — scale, compress, curve, randomise",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: WEIGHT_PARAMS,
+        params: VELOCITY_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "hold",
-        name: "Note Duration",
+        type_id: "note_length",
+        name: "Wavelyne Note Length",
         what_it_is: "note length device with legato and gate modes",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: HOLD_PARAMS,
+        params: NOTE_LENGTH_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "scatter",
-        name: "Randomizer",
+        type_id: "randomizer",
+        name: "Wavelyne Randomizer",
         what_it_is: "seeded randomiser over pitch, velocity and timing",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: SCATTER_PARAMS,
+        params: RANDOMIZER_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "trail",
-        name: "Note Delay",
+        type_id: "note_echo",
+        name: "Wavelyne Note Echo",
         what_it_is: "note delay and echo with decay",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: TRAIL_PARAMS,
+        params: NOTE_ECHO_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "hand",
-        name: "Humanizer",
+        type_id: "humanizer",
+        name: "Wavelyne Humanizer",
         what_it_is: "humaniser with real player timing distributions",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: HAND_PARAMS,
+        params: HUMANIZER_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "weave",
-        name: "Voice Leading",
+        type_id: "voice_leading",
+        name: "Wavelyne Voice Leading",
         what_it_is: "voice leading between chords by part-writing rules",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: WEAVE_PARAMS,
+        params: VOICE_LEADING_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "yield",
-        name: "Range Avoid",
+        type_id: "range_avoid",
+        name: "Wavelyne Range Avoid",
         what_it_is: "keeps a part clear of another track's register",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: YIELD_PARAMS,
+        params: RANGE_AVOID_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "approach",
-        name: "Fill Builder",
+        type_id: "fill_builder",
+        name: "Wavelyne Fill Builder",
         what_it_is: "builds a fill into the next section boundary",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: APPROACH_PARAMS,
+        params: FILL_BUILDER_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "tread",
-        name: "Groove Extract",
+        type_id: "groove_extract",
+        name: "Wavelyne Groove Extract",
         what_it_is: "extracts groove from a played take, applies it",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: TREAD_PARAMS,
+        params: GROOVE_EXTRACT_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "rake",
-        name: "Chord Strummer",
+        type_id: "strummer",
+        name: "Wavelyne Strummer",
         what_it_is: "strum and roll with real hand timing",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: RAKE_PARAMS,
+        params: STRUMMER_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "revoice",
-        name: "Auto Comp",
+        type_id: "auto_comp",
+        name: "Wavelyne Auto Comp",
         what_it_is: "turns a held chord into an instrument's comping pattern",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: REVOICE_PARAMS,
+        params: AUTO_COMP_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "turn",
-        name: "Phrase Mutate",
+        type_id: "phrase_mutate",
+        name: "Wavelyne Phrase Mutate",
         what_it_is: "mutates a phrase, re-rolls identically from seed",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: TURN_PARAMS,
+        params: PHRASE_MUTATE_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
     },
     DeviceSpec {
-        type_id: "press",
-        name: "MPE Shaper",
+        type_id: "mpe_shaper",
+        name: "Wavelyne MPE Shaper",
         what_it_is: "MPE shaper for pressure, slide and glide",
         domain: Domain::Note,
         category: Category::NoteEffect,
         status: Status::Built,
-        params: PRESS_PARAMS,
+        params: MPE_SHAPER_PARAMS,
         face: Face::compact(3),
         samples: &[],
         audition: None,
@@ -10413,13 +10406,13 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "crucible",
-        name: "Modelled Synth",
+        type_id: "modelled_synth",
+        name: "Wavelyne Modelled Synth",
         what_it_is: "front panel for the modelled synthesis engines",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: CRUCIBLE_PARAMS,
+        params: MODELLED_SYNTH_PARAMS,
         // ⛔ TASK-378: its envelopes, as the runtime that plays them runs them.
         face: Face::wide(Visual::Envelope, 4),
         samples: &[],
@@ -10434,27 +10427,27 @@ pub const ALL: &[DeviceSpec] = &[
         }),
     },
     DeviceSpec {
-        type_id: "flint",
-        name: "One-Shot Sampler",
+        type_id: "sampler",
+        name: "Wavelyne Sampler",
         what_it_is: "fast one-shot and loop sampler for one sample",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: FLINT_PARAMS,
+        params: SAMPLER_PARAMS,
         face: Face::wide(Visual::None, 4),
         samples: ONE_SAMPLE,
         audition: None,
     },
     DeviceSpec {
-        type_id: "armory",
-        name: "Multisampler",
+        type_id: "multisampler",
+        name: "Wavelyne Multisampler",
         what_it_is: "multisample instrument with key and velocity zones",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: ARMORY_PARAMS,
+        params: MULTISAMPLER_PARAMS,
         face: Face::wide(Visual::None, 4),
-        samples: ARMORY_SLOTS,
+        samples: MULTISAMPLER_SLOTS,
         audition: None,
     },
     DeviceSpec {
@@ -10462,15 +10455,15 @@ pub const ALL: &[DeviceSpec] = &[
         // merged in place of the Pad Grid under the Pad Grid's `type_id` and
         // controls, so a project that saved one opens on this. See
         // `devices::drums`.
-        type_id: "bench",
-        name: "Drum Machine",
+        type_id: "drum_machine",
+        name: "Wavelyne Drum Machine",
         what_it_is: "sixteen-pad drum machine with its own layered kits",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: BENCH_PARAMS,
+        params: DRUM_MACHINE_PARAMS,
         face: Face::wide(Visual::None, 4),
-        samples: BENCH_SLOTS,
+        samples: DRUM_MACHINE_SLOTS,
         // ⚠ **It sounds with nothing loaded** — its kits are its own — so it
         // demonstrates itself, as the samplers cannot: C1 on Sub, the kick,
         // struck and let ring. ⚠ Two seconds, because Sub's kick is the 808's
@@ -10484,25 +10477,25 @@ pub const ALL: &[DeviceSpec] = &[
         }),
     },
     DeviceSpec {
-        type_id: "hammer",
-        name: "Percussion Sampler",
+        type_id: "drum_sampler",
+        name: "Wavelyne Drum Sampler",
         what_it_is: "single-pad drum sampler with pitch, drive and envelopes",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: HAMMER_PARAMS,
+        params: DRUM_SAMPLER_PARAMS,
         face: Face::showing(Visual::None, 4),
         samples: ONE_SAMPLE,
         audition: None,
     },
     DeviceSpec {
-        type_id: "skin",
-        name: "Modelled Drums",
+        type_id: "drums",
+        name: "Wavelyne Drums",
         what_it_is: "modelled kick, snare, tom and clap voices",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: SKIN_PARAMS,
+        params: DRUMS_PARAMS,
         face: Face::showing(Visual::None, 4),
         samples: &[],
         // ⚠ C1 and hit hard, on the Kick model it opens on. The hold is 40 ms
@@ -10516,17 +10509,17 @@ pub const ALL: &[DeviceSpec] = &[
         }),
     },
     DeviceSpec {
-        type_id: "bronze",
-        name: "Modelled Cymbals",
+        type_id: "cymbals",
+        name: "Wavelyne Cymbals",
         what_it_is: "modelled hi-hat, cymbal and metallic clang voices",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: BRONZE_PARAMS,
+        params: CYMBALS_PARAMS,
         face: Face::showing(Visual::None, 4),
         samples: &[],
         // ⚠ F#1 is where a closed hat sits on a GM map, and the Hi-Hat model is
-        // what Bronze opens on. Half a second is longer than the sound: the
+        // what Wavelyne Cymbals opens on. Half a second is longer than the sound: the
         // point is to hear it stop cleanly.
         audition: Some(Audition {
             note: 42,
@@ -10536,13 +10529,13 @@ pub const ALL: &[DeviceSpec] = &[
         }),
     },
     DeviceSpec {
-        type_id: "sideband",
-        name: "FM Percussion",
+        type_id: "fm_percussion",
+        name: "Wavelyne FM Percussion",
         what_it_is: "FM percussion voice for bells and metal hits",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: SIDEBAND_PARAMS,
+        params: FM_PERCUSSION_PARAMS,
         face: Face::showing(Visual::None, 4),
         samples: &[],
         // ⚠ **Struck and let go, then left to ring for two and a half seconds.**
@@ -10556,13 +10549,13 @@ pub const ALL: &[DeviceSpec] = &[
         }),
     },
     DeviceSpec {
-        type_id: "quiver",
-        name: "Layer Rack",
+        type_id: "instrument_rack",
+        name: "Wavelyne Instrument Rack",
         what_it_is: "layer, split and macro-map instruments in one rack",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: QUIVER_PARAMS,
+        params: INSTRUMENT_RACK_PARAMS,
         face: Face::wide(Visual::None, 4),
         samples: &[],
         // C3, held. ⚠ Only chain one sounds at the defaults — the other seven
@@ -10576,8 +10569,8 @@ pub const ALL: &[DeviceSpec] = &[
         }),
     },
     DeviceSpec {
-        type_id: "outpost",
-        name: "Hardware Instrument",
+        type_id: "hardware",
+        name: "Wavelyne Hardware",
         what_it_is: "plays external hardware over MIDI, latency aligned",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -10588,8 +10581,8 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "ember",
-        name: "Track Replay",
+        type_id: "track_replay",
+        name: "Wavelyne Track Replay",
         what_it_is: "plays back what this track just played",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -10600,25 +10593,25 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
-        type_id: "filings",
-        name: "Granular Player",
+        type_id: "granular_player",
+        name: "Wavelyne Granular Player",
         what_it_is: "granular player fed by any timeline clip",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: FILINGS_PARAMS,
+        params: GRANULAR_PLAYER_PARAMS,
         face: Face::wide(Visual::None, 4),
-        samples: FILINGS_SLOT,
+        samples: GRANULAR_PLAYER_SLOT,
         audition: None,
     },
     DeviceSpec {
-        type_id: "muster",
-        name: "Section Player",
+        type_id: "section_player",
+        name: "Wavelyne Section Player",
         what_it_is: "turns one part into a section of players",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
-        params: MUSTER_PARAMS,
+        params: SECTION_PLAYER_PARAMS,
         face: Face::wide(Visual::None, 4),
         samples: &[],
         // ⛔ **The longest in the table, and it has to be.** A section of
@@ -10633,8 +10626,8 @@ pub const ALL: &[DeviceSpec] = &[
         }),
     },
     DeviceSpec {
-        type_id: "salvage",
-        name: "Folder Kit",
+        type_id: "folder_kit",
+        name: "Wavelyne Folder Kit",
         what_it_is: "builds a drum kit from your own folders",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -10730,10 +10723,10 @@ pub const ALL: &[DeviceSpec] = &[
 /// legacy shelf — see that file's § 1, which is the only place the comparison
 /// is written down.
 ///
-/// ▶ 75 → 76 on 2026-10-30: the Guitar Amp, Freally Handscore's amp, merged in
+/// ▶ 75 → 76 on 2026-10-30: the Wavelyne Guitar Amp, Freally Handscore's amp, merged in
 /// Phase M3 (TASK-379).
 ///
-/// ▶ 76 → 77 on 2026-10-31: the Granular Wash, Freally Handscore's Granular
+/// ▶ 76 → 77 on 2026-10-31: the Wavelyne Granular Wash, Freally Handscore's Granular
 /// knob, merged in Phase M3 (TASK-378).
 ///
 /// ▶ 77 → 79 on 2026-11-04: Wavelyne Doubler and Wavelyne Ducker, Freally
@@ -10814,6 +10807,22 @@ pub fn find(type_id: &str) -> Option<&'static DeviceSpec> {
     ALL.iter().find(|spec| spec.type_id == type_id)
 }
 
+/// ⛔ **The id a renamed stock device has now, for the id it was saved under** —
+/// the 2026-11-12 rename ([`crate::renamed`]). `None` for an id that was never
+/// renamed.
+#[must_use]
+pub fn renamed_type_id(old: &str) -> Option<&'static str> {
+    crate::renamed::renamed_type_id(old)
+}
+
+/// ⛔ **The id to look `id` up by**: its new name when it was renamed, itself
+/// otherwise. ⚠ For a reader taking an id from outside the running app — a file,
+/// a pasted line, a peer — never for [`find`] itself, which knows only today's ids.
+#[must_use]
+pub fn canonical_type_id(id: &str) -> &str {
+    crate::renamed::canonical_type_id(id)
+}
+
 /// ⛔ **How many devices actually make a sound.**
 ///
 /// This is the number that goes in the README, the CHANGELOG and the docs site.
@@ -10848,7 +10857,7 @@ pub fn in_category(category: Category) -> impl Iterator<Item = &'static DeviceSp
 ///
 /// ⛔ **This exists because `is_rendered` asked the question with
 /// `build(..).is_some()`.** That constructs the whole instrument — for a factory
-/// id, a `Crucible` with its patch, primed across all 32 voices — reads whether
+/// id, an `Wavelyne Modelled Synth` with its patch, primed across all 32 voices — reads whether
 /// the `Option` is `Some`, and drops it. ⚠ Measured in the shipped 0.5.5 build:
 /// **1,143 ms**, inside `Projection::apply`, which runs on **every
 /// reprojection** — so every edit and every polling command paid it. That is the
@@ -10864,7 +10873,7 @@ pub fn in_category(category: Category) -> impl Iterator<Item = &'static DeviceSp
 pub fn is_buildable(type_id: &str) -> bool {
     // ⚠ Same order as `build`: the factory library first, then the roster.
     if crate::secretarium::find(type_id).is_some() {
-        return find("crucible").is_some_and(|spec| spec.status == Status::Built);
+        return find("modelled_synth").is_some_and(|spec| spec.status == Status::Built);
     }
     find(type_id).is_some_and(|spec| spec.status == Status::Built)
 }
@@ -10890,7 +10899,7 @@ pub fn build(type_id: &str, sample_rate: f64, max_block: usize) -> Option<Box<dy
     // ▶ `factory.cello` is `Cello`. They are not `ALL` entries — 248 more specs
     // would put 248 more devices through a gate suite that builds each one at
     // four block sizes, for devices that differ only by the patch they load. ⚠
-    // They share `Crucible`'s controls, because that is exactly what they are:
+    // They share `Wavelyne Modelled Synth`'s controls, because that is exactly what they are:
     // the same imported engine with an authored patch installed.
     //
     // ⛔ **And every other preset of theirs** — TASK-361I. `factory.cello@3.5.0.0`
@@ -10898,8 +10907,8 @@ pub fn build(type_id: &str, sample_rate: f64, max_block: usize) -> Option<Box<dy
     // and `patch_for` builds it: the same branch, the same one door, so
     // `is_buildable` mirrors it with no case of its own.
     if let Some(instrument) = crate::secretarium::find(type_id) {
-        let spec = find("crucible")?;
-        let mut device = Box::new(crate::devices::instrument::Crucible::factory(
+        let spec = find("modelled_synth")?;
+        let mut device = Box::new(crate::devices::instrument::ModelledSynth::factory(
             spec,
             crate::secretarium::patch_for(instrument),
         )) as Box<dyn StockDevice>;
@@ -10979,15 +10988,15 @@ mod face_tests {
                 .map(|spec| spec.face)
                 .unwrap_or(Face::PLAIN)
         };
-        assert_eq!(face("whetstone").visual, Visual::EqCurve);
-        assert_eq!(face("ceiling").visual, Visual::GainReduction);
+        assert_eq!(face("eq").visual, Visual::EqCurve);
+        assert_eq!(face("limiter").visual, Visual::GainReduction);
         assert_ne!(
-            face("whetstone").visual,
-            face("ceiling").visual,
+            face("eq").visual,
+            face("limiter").visual,
             "the EQ and the limiter drew the same face"
         );
         // ⚠ And a saturator is neither of those two.
-        assert_eq!(face("triode").visual, Visual::TransferCurve);
+        assert_eq!(face("tube_saturator").visual, Visual::TransferCurve);
     }
 
     /// ⛔ **A HEADLINE THAT DOES NOT FIT IS A CARD DRAWING NOTHING.**
@@ -11072,7 +11081,7 @@ mod buildable {
     }
 
     /// ⛔ **And about the factory library**, which `build` resolves down a
-    /// different branch — through `secretarium::find` onto `crucible`. ⚠ A
+    /// different branch — through `secretarium::find` onto `modelled_synth`. ⚠ A
     /// handful rather than all 248: each one constructs a primed synth, and a
     /// gate that takes six minutes is a gate that gets skipped. The branch is
     /// what is under test, not each patch.
@@ -11091,14 +11100,14 @@ mod buildable {
     /// ⛔⛔ **EVERY FACTORY INSTRUMENT HAS CRUCIBLE'S LATENCY.**
     ///
     /// ▶ `wavelyne_app::plugins::latency_of_stock` gives all 248 of them one
-    /// cache slot, on the grounds that they ARE a `Crucible` with a patch
+    /// cache slot, on the grounds that they ARE an `Wavelyne Modelled Synth` with a patch
     /// installed. ⚠ This is the evidence for that, and the alarm if it stops
     /// being true: a patch that one day adds lookahead would make the shared
     /// answer wrong, and a wrong latency is a track that drifts against every
     /// other one — silent, gradual, and very hard to trace back to here.
     #[test]
     fn every_factory_instrument_has_crucibles_latency() {
-        let crucible = build("crucible", 48_000.0, 512)
+        let modelled_synth = build("modelled_synth", 48_000.0, 512)
             .map(|device| device.latency_samples())
             .expect("crucible builds");
         // ⚠ A sample rather than all 248: each one primes 32 voices, and a gate
@@ -11110,7 +11119,7 @@ mod buildable {
                 .map(|device| device.latency_samples())
                 .expect("a factory instrument builds");
             assert_eq!(
-                mine, crucible,
+                mine, modelled_synth,
                 "{id} does not have crucible's latency, so the shared cache slot in                  wavelyne_app::plugins::latency_of_stock is now wrong"
             );
         }
@@ -11230,8 +11239,8 @@ mod tests {
 
     #[test]
     fn the_four_categories_add_up_the_way_the_table_counts_them() {
-        // ▶ 28 → 29 core effects with the Guitar Amp (TASK-379).
-        // ▶ 29 → 30 with the Granular Wash (TASK-378).
+        // ▶ 28 → 29 core effects with the Wavelyne Guitar Amp (TASK-379).
+        // ▶ 29 → 30 with the Wavelyne Granular Wash (TASK-378).
         // ▶ 30 → 32 with Wavelyne Doubler and Wavelyne Ducker (TASK-415, TASK-416).
         // ▶ Device wave 1 (TASK-442–449): two signature devices (Kick Carve, Bass
         // Unison), three note devices (Groove, Chord Trigger, Glide) and the Groove Kit.
@@ -11282,7 +11291,7 @@ mod tests {
                 spec.name
             );
             // ⚠ A phrase, not a sentence — it is browser copy, not prose.
-            // ⛔ An acronym is allowed to start it: `Press` is an "MPE
+            // ⛔ An acronym is allowed to start it: `Wavelyne MPE Shaper` is an "MPE
             // shaper", and lower-casing that to satisfy a test would make the
             // browser worse to read in order to make the rule simpler.
             let first_word = spec
@@ -11309,17 +11318,17 @@ mod tests {
                 .find(|spec| spec.what_it_is.contains(needle))
                 .map(|spec| spec.name)
         };
-        assert_eq!(search("compressor"), Some("Studio Compressor"));
-        assert_eq!(search("EQ"), Some("Precision EQ"));
-        assert_eq!(search("limiter"), Some("True-Peak Limiter"));
-        assert_eq!(search("arpeggiator"), Some("Step Arpeggiator"));
+        assert_eq!(search("compressor"), Some("Wavelyne Compressor"));
+        assert_eq!(search("EQ"), Some("Wavelyne EQ"));
+        assert_eq!(search("limiter"), Some("Wavelyne Limiter"));
+        assert_eq!(search("arpeggiator"), Some("Wavelyne Arpeggiator"));
 
         // ⛔⛔ **AND THE NAME NOW FINDS IT TOO — owner's rule, 2026-09-05.**
         //
         // ▶ *"rename the audio/midi effects to regular names"*. The search text
         // existed because the NAMES said nothing: a producer hunting for a
         // de-esser had to hope somebody had written "de-esser" in the blurb of a
-        // device called `Quench`. ⚠ These assert the point of the rename — the
+        // device called `Wavelyne De-Esser`. ⚠ These assert the point of the rename — the
         // name a producer types is the name they read — and they are what would
         // go red if a device drifted back to a word that only means something to
         // whoever chose it.
@@ -11328,10 +11337,10 @@ mod tests {
                 .find(|spec| spec.name.to_lowercase().contains(needle))
                 .map(|spec| spec.name)
         };
-        assert_eq!(by_name("de-esser"), Some("De-Esser"));
-        assert_eq!(by_name("plate"), Some("Plate Reverb"));
-        assert_eq!(by_name("arpeggiator"), Some("Step Arpeggiator"));
-        assert_eq!(by_name("humaniz"), Some("Humanizer"));
+        assert_eq!(by_name("de-esser"), Some("Wavelyne De-Esser"));
+        assert_eq!(by_name("plate"), Some("Wavelyne Plate"));
+        assert_eq!(by_name("arpeggiator"), Some("Wavelyne Arpeggiator"));
+        assert_eq!(by_name("humaniz"), Some("Wavelyne Humanizer"));
     }
 
     #[test]
@@ -11463,7 +11472,7 @@ mod tests {
         // device: "a panel that only exposes what a wavetable needs makes the
         // other 36 unreachable." The selector's labels come from the import, so
         // it cannot claim an engine the crate does not have — nor miss one.
-        let spec = find("crucible").expect("in the roster");
+        let spec = find("modelled_synth").expect("in the roster");
         let engine = &spec.params[0];
         assert_eq!(engine.id, "engine");
         assert_eq!(

@@ -15,7 +15,7 @@
 //! `dragout::audio` — from a mixer projected while the file was cold, exactly
 //! as `main.rs` would snapshot it, and reads the files back off the disk.
 //!
-//! ⚠ **Cold as a project opened from disk is**: the file is put on Flint
+//! ⚠ **Cold as a project opened from disk is**: the file is put on Wavelyne Sampler
 //! through the app's own door (`prepare`, `assign_gesture`, one commit), and
 //! the cache is never told — the app restarted, and the project names a file
 //! nothing has decoded. ⚠ Each test its own file and its own source, and
@@ -49,6 +49,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -96,21 +97,21 @@ fn tone(name: &str) -> std::path::PathBuf {
     path
 }
 
-/// A project with one MIDI track playing Flint, a bar of middle C on every
-/// beat, and the file at `path` on Flint's slot — put there through the app's
+/// A project with one MIDI track playing Wavelyne Sampler, a bar of middle C on every
+/// beat, and the file at `path` on Wavelyne Sampler's slot — put there through the app's
 /// own door, one undo step, and NEVER handed to the cache: the project as it
 /// opens from disk. Answers the track and the file's source.
-fn cold_flint(path: &std::path::Path) -> (Project, TrackId, AudioSourceId) {
+fn cold_sampler(path: &std::path::Path) -> (Project, TrackId, AudioSourceId) {
     let mut project = Project::new(AuthorId::nil(), "Cold", 0);
     let mut track = Track::new(TrackKind::Midi, "Flint");
     let device = Device {
         id: DeviceId::new(),
         kind: DeviceKind::Stock {
-            type_id: "flint".to_owned(),
+            type_id: "sampler".to_owned(),
         },
         domain: Domain::Instrument,
         enabled: true,
-        params: wavelyne_app::panel::defaults_of("flint"),
+        params: wavelyne_app::panel::defaults_of("sampler"),
         group: None,
         preset_name: None,
         state: Vec::new(),
@@ -155,16 +156,16 @@ fn cold_session(project: &Project, track: TrackId, file: AudioSourceId) -> (Mixe
     let mut mixer = Mixer::new();
     let mut projection = Projection::new();
     projection.apply(project, &mut mixer);
-    let flint = projection
+    let sampler = projection
         .channel_of(track)
         .and_then(|channel| mixer.get(channel))
         .and_then(|strip| strip.instrument.clone());
-    match flint {
+    match sampler {
         Some(ChainSlot::Stock(slot)) => assert!(
             slot.samples.iter().all(Option::is_none),
             "the projection decoded the file under the session's lock (R4-1)"
         ),
-        other => panic!("Flint is not on its strip: {other:?}"),
+        other => panic!("Wavelyne Sampler is not on its strip: {other:?}"),
     }
     (mixer, projection)
 }
@@ -181,7 +182,7 @@ fn peak_of(path: &std::path::Path) -> f32 {
 #[test]
 fn an_export_started_before_the_sample_worker_hears_the_sampler() {
     let path = tone("export");
-    let (project, track, file) = cold_flint(&path);
+    let (project, track, file) = cold_sampler(&path);
     let (mixer, projection) = cold_session(&project, track, file);
     let into = std::env::temp_dir().join(format!("wavelyne-cold-export-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&into);
@@ -201,12 +202,15 @@ fn an_export_started_before_the_sample_worker_hears_the_sampler() {
     let stems = wavs(&into.join("stems"));
     assert_eq!(mixes.len(), 1, "one mix in the folder: {mixes:?}");
     assert_eq!(stems.len(), 1, "one stem: {stems:?}");
-    for (what, path) in [("the mix", &mixes[0]), ("Flint's stem", &stems[0])] {
+    for (what, path) in [
+        ("the mix", &mixes[0]),
+        ("Wavelyne Sampler's stem", &stems[0]),
+    ] {
         let peak = peak_of(path);
         assert!(
             peak > 0.01,
             "⛔ {what} is silent (peak {peak}): an export started before the sample worker \
-             had decoded Flint's file rendered the sampler from the session's cold mixer"
+             had decoded Wavelyne Sampler's file rendered the sampler from the session's cold mixer"
         );
     }
     let _ = std::fs::remove_dir_all(&into);
@@ -217,7 +221,7 @@ fn an_export_started_before_the_sample_worker_hears_the_sampler() {
 #[test]
 fn an_audio_drag_picked_up_before_the_sample_worker_hears_the_sampler() {
     let path = tone("drag");
-    let (project, track, file) = cold_flint(&path);
+    let (project, track, file) = cold_sampler(&path);
     let (mixer, projection) = cold_session(&project, track, file);
     let files = dragout::audio(
         dragout::Session {
@@ -242,6 +246,6 @@ fn an_audio_drag_picked_up_before_the_sample_worker_hears_the_sampler() {
     assert!(
         peak > 0.01,
         "⛔ the dragged file is silent (peak {peak}): a drag picked up before the sample \
-         worker had decoded Flint's file rendered the sampler from the session's cold mixer"
+         worker had decoded Wavelyne Sampler's file rendered the sampler from the session's cold mixer"
     );
 }

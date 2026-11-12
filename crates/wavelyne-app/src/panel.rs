@@ -119,7 +119,7 @@ pub struct LevelPoint {
     pub output_db: f64,
 }
 
-/// ⛔⛔ **ONE OF `Crucible`'S ENVELOPES, AS A VOICE RUNS IT** — TASK-378, what
+/// ⛔⛔ **ONE OF `Wavelyne Modelled Synth`'S ENVELOPES, AS A VOICE RUNS IT** — TASK-378, what
 /// the `envelope` face draws.
 ///
 /// ▶ **Run, not drawn**: `wavelyne_dsp::contour::trace` steps the very
@@ -266,14 +266,14 @@ impl ShapeView {
 /// How many moments a trace is read at.
 const TRACE_POINTS: usize = 160;
 
-/// The kinds, in `Crucible`'s order.
+/// The kinds, in `Wavelyne Modelled Synth`'s order.
 const ENVELOPE_KINDS: [&str; wavelyne_dsp::voicelayer::ENVELOPES] =
     ["amp", "filter", "pitch", "pan"];
 
 /// ⛔ **The traces for a device that draws them**, from its saved controls and
 /// its drawn block.
 fn envelope_traces(params: &[f64], state: &[u8]) -> Vec<EnvelopeTrace> {
-    wavelyne_dsp::devices::instrument::crucible_envelopes(params, state)
+    wavelyne_dsp::devices::instrument::modelled_synth_envelopes(params, state)
         .iter()
         .zip(ENVELOPE_KINDS)
         .map(|(envelope, kind)| {
@@ -498,7 +498,7 @@ pub struct DevicePanelView {
     #[ts(type = "number | null")]
     pub voice_overflow: Option<u32>,
     /// ⛔ **Its envelopes, each as a voice runs it** — TASK-378, for a device
-    /// whose face is `envelope` (`Crucible` and every factory instrument).
+    /// whose face is `envelope` (`Wavelyne Modelled Synth` and every factory instrument).
     ///
     /// ⚠ Optional across the seam rather than an empty list on every other
     /// device's panel: seventy-six faces have nothing to say here.
@@ -672,7 +672,7 @@ fn pitch_mod_of(device: &Device) -> bool {
 ///
 /// ▶ IA5 / SP4. `registry::find` knows the 75 device specs; the 1,648 factory
 /// instruments are not among them — `registry::build` resolves `factory.cello`
-/// through `secretarium::find` onto **`Crucible`'s** spec with a patch
+/// through `secretarium::find` onto **`Wavelyne Modelled Synth`'s** spec with a patch
 /// installed. ⛔ `device_panel` asked `find` alone, so every factory instrument
 /// had no panel and the macro row above the keyboard (`ArmedPanel`) was `None`
 /// for all of them.
@@ -683,13 +683,13 @@ fn pitch_mod_of(device: &Device) -> bool {
 pub fn spec_of(type_id: &str) -> Option<&'static DeviceSpec> {
     wavelyne_dsp::registry::find(type_id).or_else(|| {
         wavelyne_dsp::secretarium::find(type_id)
-            .and_then(|_| wavelyne_dsp::registry::find("crucible"))
+            .and_then(|_| wavelyne_dsp::registry::find("modelled_synth"))
     })
 }
 
 /// ⛔⛔ **EVERY CONTROL'S VALUE ON A FRESHLY BUILT DEVICE** — CRAPP5 / IA5.
 ///
-/// ▶ **A factory instrument is not at its spec's defaults.** `Crucible::factory`
+/// ▶ **A factory instrument is not at its spec's defaults.** `ModelledSynth::factory`
 /// sets the Engine selector to the patch's own engine — a Cello is `Bowed`, not
 /// `Wavetable` — and the patch is only installed while that selector still
 /// agrees with it. ⛔ A Cello added with EMPTY params had its first knob turn
@@ -697,9 +697,9 @@ pub fn spec_of(type_id: &str) -> Option<&'static DeviceSpec> {
 /// default Wavetable, and undo put back only the one knob it had turned.
 ///
 /// ⚠ **Answered from the spec and the catalogue, never by building one.** A
-/// `Crucible` costs about 1.6 s to prime; the answer is the spec's defaults
+/// `Wavelyne Modelled Synth` costs about 1.6 s to prime; the answer is the spec's defaults
 /// with the Engine selector at the instrument's engine, which is exactly what
-/// `Crucible::factory` writes. `defaults_are_what_a_built_device_holds` below
+/// `ModelledSynth::factory` writes. `defaults_are_what_a_built_device_holds` below
 /// builds real ones and holds the two together.
 #[must_use]
 pub fn defaults_of(type_id: &str) -> Vec<f64> {
@@ -772,19 +772,19 @@ pub fn set_param(
 /// ⛔⛔ **WHETHER THIS PANEL NEEDS A DEVICE BUILT TO DRAW IT** — SP4.
 ///
 /// ▶ `device_panel` built a whole device on every knob move, under the session
-/// lock — for a factory instrument that is a primed `Crucible`, about 1.6 s, per
+/// lock — for a factory instrument that is a primed `Wavelyne Modelled Synth`, about 1.6 s, per
 /// pointermove. ⚠ **An INSTRUMENT that declares no picture skips the build**:
 /// its panel is its controls, which come from the spec, and no instrument
 /// reports a curve, a reduction, a correlation or a note count. Every effect and
 /// note device is still built — a build costs them microseconds, and some report
-/// a trace their `Face` does not name (`stance`'s correlation, for one).
+/// a trace their `Face` does not name (`utility`'s correlation, for one).
 ///
 /// ⛔ Pinned by `skipping_the_build_changes_no_panel`, which builds every device
 /// in the roster and asserts that where this says *no*, a build would have
 /// added nothing.
 fn needs_a_build(spec: &DeviceSpec) -> bool {
     // ⚠ An envelope face is drawn from the controls through the runtime, with
-    // no device built (`envelope_traces`) — building a `Crucible` to draw one
+    // no device built (`envelope_traces`) — building an `Wavelyne Modelled Synth` to draw one
     // would be SP4's second of synthesis for nothing.
     spec.domain != wavelyne_dsp::device::Domain::Instrument
         || !matches!(
@@ -989,7 +989,7 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
         // ⛔ **The device's own declaration** — TASK-101. The panel draws the
         // picture this names; it does not decide one from the category.
         face: spec.face,
-        // ⚠ A factory instrument is `Cello`, not `Modelled Synth` — the same
+        // ⚠ A factory instrument is `Cello`, not `Wavelyne Modelled Synth` — the same
         // name the rack card and the browser give it.
         name: crate::plugins::device_name(&device.kind),
         what_it_is: wavelyne_dsp::secretarium::find(type_id).map_or_else(
@@ -1013,7 +1013,7 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
         envelopes: draws_envelopes.then(|| envelope_traces(&device.params, &device.state)),
         recipe_leaves_out: draws_envelopes
             .then(|| {
-                wavelyne_dsp::devices::instrument::crucible_recipe_leaves_out(
+                wavelyne_dsp::devices::instrument::modelled_synth_recipe_leaves_out(
                     &device.params,
                     &device.state,
                 )
@@ -1059,11 +1059,19 @@ mod tests {
     /// recorded eighteen times. This is the call.
     #[test]
     fn a_saturators_panel_carries_the_transfer_curve_it_was_measured_to_apply() {
-        // ⚠ R2-4, M3's closeout (2026-10-31): the Guitar Amp (`amp`) and the
-        // Amp Head (`furnace`) left this list. Measured with a 50 Hz tone under
+        // ⚠ R2-4, M3's closeout (2026-10-31): the Wavelyne Guitar Amp (`amp`) and the
+        // Wavelyne Amp Head (`amp_head`) left this list. Measured with a 50 Hz tone under
         // their own high-passes and cabinet, both drew a nearly flat line, so
         // they declare `Visual::EqCurve` now and carry their EQ — held below.
-        for id in ["shear", "triode", "oxide", "rasp", "fold", "wear", "gild"] {
+        for id in [
+            "clipper",
+            "tube_saturator",
+            "tape",
+            "drive",
+            "wavefolder",
+            "lo_fi",
+            "saturator",
+        ] {
             let Some(view) = device_panel_at(&stock(id)) else {
                 panic!("{id} built no panel")
             };
@@ -1089,7 +1097,7 @@ mod tests {
             );
         }
         // ⛔ R2-4: the two amps draw their EQ, and their panels carry it.
-        for id in ["furnace", "amp"] {
+        for id in ["amp_head", "guitar_amp"] {
             let Some(view) = device_panel_at(&stock(id)) else {
                 panic!("{id} built no panel")
             };
@@ -1110,7 +1118,7 @@ mod tests {
     /// § 3.5 forbids arriving by a different door.
     #[test]
     fn a_device_that_declared_no_transfer_curve_carries_none() {
-        let Some(view) = device_panel_at(&stock("vise")) else {
+        let Some(view) = device_panel_at(&stock("compressor")) else {
             panic!("vise built no panel")
         };
         assert_ne!(view.face.visual, wavelyne_dsp::face::Visual::TransferCurve);
@@ -1189,9 +1197,9 @@ mod tests {
                 spec.type_id
             );
         }
-        let mut harder = stock("vise");
+        let mut harder = stock("compressor");
         harder.params = vec![-6.0];
-        let kept = device_panel(&stock("vise"), RATE).and_then(|view| view.levels);
+        let kept = device_panel(&stock("compressor"), RATE).and_then(|view| view.levels);
         assert!(kept.is_some(), "the compressor's curve");
         assert_ne!(
             device_panel(&harder, RATE).and_then(|view| view.levels),
@@ -1204,8 +1212,8 @@ mod tests {
     /// a face that is not a gain reduction carries none.
     #[test]
     fn a_compressor_carries_its_level_curve_and_an_eq_does_not() {
-        let vise = device_panel_at(&stock("vise")).expect("a panel");
-        let levels = vise
+        let compressor = device_panel_at(&stock("compressor")).expect("a panel");
+        let levels = compressor
             .levels
             .expect("⛔ the compressor's card has no level curve");
         assert_eq!(levels.len(), 13);
@@ -1217,7 +1225,7 @@ mod tests {
             "0 dBFS through the default compressor came out at {:.1} dBFS",
             loudest.output_db
         );
-        for type_id in ["whetstone", "triode", "doubler", "relay"] {
+        for type_id in ["eq", "tube_saturator", "doubler", "delay"] {
             let view = device_panel_at(&stock(type_id)).expect("a panel");
             assert!(view.levels.is_none(), "{type_id} carried a level curve");
         }
@@ -1225,10 +1233,10 @@ mod tests {
 
     #[test]
     fn a_built_device_has_a_panel_with_every_control_on_it() {
-        let panel = device_panel_at(&stock("vise")).expect("a panel");
-        let spec = wavelyne_dsp::registry::find("vise").expect("in the roster");
+        let panel = device_panel_at(&stock("compressor")).expect("a panel");
+        let spec = wavelyne_dsp::registry::find("compressor").expect("in the roster");
         assert_eq!(panel.params.len(), spec.params.len());
-        assert_eq!(panel.name, "Studio Compressor");
+        assert_eq!(panel.name, "Wavelyne Compressor");
         for (drawn, declared) in panel.params.iter().zip(spec.params) {
             assert_eq!(drawn.id, declared.id);
         }
@@ -1238,7 +1246,7 @@ mod tests {
     fn the_readout_is_the_dsps_own_and_not_a_second_formatter() {
         // ⛔ GATE 8. The panel is handed the string the DSP's formatter made,
         // so there is no second answer to drift from the first.
-        let panel = device_panel_at(&stock("vise")).expect("a panel");
+        let panel = device_panel_at(&stock("compressor")).expect("a panel");
         let threshold = &panel.params[0];
         assert_eq!(threshold.id, "threshold");
         assert_eq!(threshold.readout, "-18.0 dB");
@@ -1249,7 +1257,7 @@ mod tests {
     fn a_control_gains_a_decimal_place_under_fine() {
         // ⛔ § 3.3: "the readout gains a decimal place so the producer can see
         // the precision they just bought."
-        let panel = device_panel_at(&stock("vise")).expect("a panel");
+        let panel = device_panel_at(&stock("compressor")).expect("a panel");
         let threshold = &panel.params[0];
         assert_eq!(threshold.readout, "-18.0 dB");
         assert_eq!(threshold.readout_fine, "-18.00 dB");
@@ -1259,13 +1267,13 @@ mod tests {
     fn a_control_resists_where_a_producer_needs_to_find_a_place_by_feel() {
         // ⚠ A bipolar gain centres; a threshold that defaults away from its
         // ends still has a place worth finding; a selector has neither.
-        let peen = device_panel_at(&stock("peen")).expect("a panel");
-        let attack = &peen.params[0];
+        let transient_shaper = device_panel_at(&stock("transient_shaper")).expect("a panel");
+        let attack = &transient_shaper.params[0];
         assert_eq!(attack.id, "attack");
         assert_eq!(attack.detent, Some(0.0));
 
-        let vise = device_panel_at(&stock("vise")).expect("a panel");
-        let cell = vise
+        let compressor = device_panel_at(&stock("compressor")).expect("a panel");
+        let cell = compressor
             .params
             .iter()
             .find(|param| param.id == "cell")
@@ -1274,7 +1282,7 @@ mod tests {
 
         // ⚠ A Mix control defaults to 100 %, which is its maximum: there is
         // nothing above it to come back from, so it does not resist.
-        let mix = vise
+        let mix = compressor
             .params
             .iter()
             .find(|param| param.id == "mix")
@@ -1284,7 +1292,7 @@ mod tests {
 
     #[test]
     fn a_selector_reads_its_label_rather_than_its_number() {
-        let panel = device_panel_at(&stock("vise")).expect("a panel");
+        let panel = device_panel_at(&stock("compressor")).expect("a panel");
         let cell = panel
             .params
             .iter()
@@ -1301,7 +1309,7 @@ mod tests {
         // ⚠ A frequency knob is logarithmic. Its default at 1 kHz on a 20 Hz to
         // 20 kHz range sits just past halfway, not at 5 % — which is what a
         // panel computing `(value - min) / (max - min)` would draw.
-        let panel = device_panel_at(&stock("whetstone")).expect("a panel");
+        let panel = device_panel_at(&stock("eq")).expect("a panel");
         let freq = panel
             .params
             .iter()
@@ -1319,8 +1327,8 @@ mod tests {
     #[test]
     fn a_device_whose_parameters_were_never_written_reads_its_defaults() {
         // ⚠ A project from before Phase 7.
-        let panel = device_panel_at(&stock("hilt")).expect("a panel");
-        let spec = wavelyne_dsp::registry::find("hilt").expect("in the roster");
+        let panel = device_panel_at(&stock("channel_strip")).expect("a panel");
+        let spec = wavelyne_dsp::registry::find("channel_strip").expect("in the roster");
         for (drawn, declared) in panel.params.iter().zip(spec.params) {
             assert!(
                 (drawn.value - declared.default).abs() < f64::EPSILON,
@@ -1334,10 +1342,10 @@ mod tests {
     fn a_saved_value_out_of_range_is_clamped_and_the_readout_says_so() {
         // ⛔ § 3.3: "clamping happens once, at the edge, and the readout
         // reflects it."
-        let mut device = stock("hilt");
+        let mut device = stock("channel_strip");
         device.params = vec![1e9];
         let panel = device_panel_at(&device).expect("a panel");
-        let spec = wavelyne_dsp::registry::find("hilt").expect("in the roster");
+        let spec = wavelyne_dsp::registry::find("channel_strip").expect("in the roster");
         assert!((panel.params[0].value - spec.params[0].max).abs() < f64::EPSILON);
         assert!((panel.params[0].travel - 1.0).abs() < f64::EPSILON);
     }
@@ -1349,7 +1357,7 @@ mod tests {
         // function the DSP measures against real audio — rather than from a
         // TypeScript twin of the filter design, which would be a second answer
         // to one question.
-        let mut device = stock("hilt");
+        let mut device = stock("channel_strip");
         // Low shelf at +12 dB, which is control index 1.
         device.params = vec![16.0, 12.0, 100.0];
         let view = device_panel_at(&device).expect("hilt draws a panel");
@@ -1374,7 +1382,7 @@ mod tests {
     fn the_curve_is_on_the_axis_a_spectrum_would_be_drawn_on() {
         // ⛔ **Two pictures of one thing have to line up.** They can only share
         // axes if they share a sampling, so both come from `fft::axis_hz`.
-        let view = device_panel_at(&stock("whetstone")).expect("draws a panel");
+        let view = device_panel_at(&stock("eq")).expect("draws a panel");
         for (index, point) in view.curve.iter().enumerate() {
             let expected = wavelyne_dsp::fft::axis_hz(index);
             assert!(
@@ -1393,7 +1401,7 @@ mod tests {
         // ⚠ An empty curve is "this device has no response to show"; a flat one
         // is "this device does nothing", and they are different claims. A
         // compressor is the first and a bypassed equaliser is the second.
-        let view = device_panel_at(&stock("vise")).expect("vise draws a panel");
+        let view = device_panel_at(&stock("compressor")).expect("vise draws a panel");
         assert!(view.curve.is_empty(), "a compressor drew a frequency curve");
         assert!(
             view.reduction_db.is_some(),
@@ -1407,7 +1415,7 @@ mod tests {
         // The rack already draws a named placeholder, which says more.
         //
         // ⛔ **The declared device is looked up rather than named.** This test
-        // used to say "chamber", and it broke the day `Chamber` was written —
+        // used to say "reverb", and it broke the day `Wavelyne Reverb` was written —
         // which is a test failing for being right. It now asks the roster for
         // something still declared, so it goes on meaning the same thing until
         // the last of the seventy-five is built and then fails honestly.
@@ -1426,7 +1434,7 @@ mod tests {
 
     #[test]
     fn a_hosted_plugin_has_no_panel_here_because_it_has_its_own_window() {
-        let mut device = stock("vise");
+        let mut device = stock("compressor");
         device.kind = DeviceKind::Clap {
             identity: wavelyne_project::track::PluginIdentity {
                 uid: "com.example.thing".to_owned(),
@@ -1449,7 +1457,7 @@ mod tests {
         // ⛔ Every device at its defaults AND with every control moved off
         // them, and a factory instrument on every engine the library uses.
         // ⚠ A factory instrument at its defaults only: each costs a primed
-        // `Crucible`, and a moved Engine selector is the roster's crucible again.
+        // `Wavelyne Modelled Synth`, and a moved Engine selector is the roster's crucible again.
         let factory = one_factory_instrument_per_engine();
         let roster = wavelyne_dsp::registry::ALL
             .iter()
@@ -1488,7 +1496,7 @@ mod tests {
     }
 
     /// ⚠ One factory instrument for each engine the library puts them on —
-    /// building a `Crucible` is the expensive part, and the ENGINE is what
+    /// building an `Wavelyne Modelled Synth` is the expensive part, and the ENGINE is what
     /// `defaults_of` and a build could disagree about.
     fn one_factory_instrument_per_engine() -> Vec<String> {
         let mut seen: Vec<&'static str> = Vec::new();
@@ -1517,7 +1525,7 @@ mod tests {
             type_ids.len()
         );
         type_ids.extend(["factory.cello".to_owned(), "factory.subbass".to_owned()]);
-        type_ids.push("hilt".to_owned());
+        type_ids.push("channel_strip".to_owned());
         for type_id in &type_ids {
             let built = wavelyne_dsp::registry::build(type_id, 48_000.0, 512).expect("builds");
             let held: Vec<f64> = (0..built.spec().params.len())
@@ -1529,13 +1537,13 @@ mod tests {
     }
 
     /// ⛔ **IA5 — a factory instrument has a panel**, and never builds a
-    /// `Crucible` to draw it.
+    /// `Wavelyne Modelled Synth` to draw it.
     #[test]
     fn a_factory_instrument_draws_its_panel_without_being_built() {
         let spec = spec_of("factory.cello").expect("resolves onto crucible");
         assert!(
             !needs_a_build(spec),
-            "an instrument panel would prime a Crucible"
+            "an instrument panel would prime an Wavelyne Modelled Synth"
         );
         let panel = device_panel_at(&stock("factory.cello")).expect("⛔ no panel for a factory id");
         assert_eq!(panel.params.len(), spec.params.len());
@@ -1546,7 +1554,7 @@ mod tests {
     /// a device whose face is not `envelope` carries none.
     #[test]
     fn a_crucibles_panel_carries_its_envelopes_as_the_runtime_runs_them() {
-        let spec = spec_of("crucible").expect("in the roster");
+        let spec = spec_of("modelled_synth").expect("in the roster");
         let at = |id: &str| spec.index_of(id).expect("a control");
         let mut device = stock("factory.cello");
         device.params = spec.defaults();
@@ -1566,11 +1574,11 @@ mod tests {
             "and is gone well before the end"
         );
         // ⚠ Untouched controls read as the defaults: every envelope off.
-        let fresh = device_panel_at(&stock("crucible")).expect("a panel");
+        let fresh = device_panel_at(&stock("modelled_synth")).expect("a panel");
         assert!(fresh
             .envelopes
             .is_some_and(|traces| traces.iter().all(|trace| !trace.on)));
-        let eq = device_panel_at(&stock("whetstone")).expect("a panel");
+        let eq = device_panel_at(&stock("eq")).expect("a panel");
         assert!(eq.envelopes.is_none(), "an EQ drew envelopes");
     }
 
@@ -1584,8 +1592,8 @@ mod tests {
         use wavelyne_project::op::{Target, Value};
         let mut track =
             wavelyne_project::track::Track::new(wavelyne_project::TrackKind::Midi, "Keys");
-        let synth = stock("crucible");
-        let eq = stock("whetstone");
+        let synth = stock("modelled_synth");
+        let eq = stock("eq");
         let (synth_id, eq_id) = (synth.id, eq.id);
         track.chain.devices.push(synth);
         track.chain.devices.push(eq);
@@ -1602,7 +1610,7 @@ mod tests {
         assert!(
             matches!(edits[0].target, Target::DeviceState { device, .. } if device == synth_id)
         );
-        let shape_b = spec_of("crucible")
+        let shape_b = spec_of("modelled_synth")
             .and_then(|spec| spec.index_of("env_filter_shape_b"))
             .expect("the control");
         let last = edits.last().expect("an edit");
@@ -1613,8 +1621,8 @@ mod tests {
         );
 
         // ⚠ The device as the gesture leaves it, drawn on the panel.
-        let mut drawn = stock("crucible");
-        drawn.params = spec_of("crucible").expect("in the roster").defaults();
+        let mut drawn = stock("modelled_synth");
+        drawn.params = spec_of("modelled_synth").expect("in the roster").defaults();
         drawn.params[shape_b] = wavelyne_dsp::contour::DRAWN as f64;
         drawn.state = state;
         let panel = device_panel_at(&drawn).expect("a panel");
@@ -1624,7 +1632,7 @@ mod tests {
             "⛔ the panel does not show the drawn shape"
         );
         assert_eq!(panel.recipe_leaves_out.as_deref(), Some("drawnEnvelope"));
-        assert!(device_panel_at(&stock("crucible"))
+        assert!(device_panel_at(&stock("modelled_synth"))
             .and_then(|p| p.recipe_leaves_out)
             .is_none());
 
@@ -1687,7 +1695,7 @@ mod milliseconds {
         Device {
             id: DeviceId::new(),
             kind: DeviceKind::Stock {
-                type_id: "shear".to_owned(),
+                type_id: "clipper".to_owned(),
             },
             domain: Domain::Audio,
             enabled: true,

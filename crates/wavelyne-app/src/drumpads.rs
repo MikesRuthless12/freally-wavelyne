@@ -1,6 +1,6 @@
 //! ⛔⛔ **THE DRUM MACHINE'S PADS, AS ITS FACE SEES AND EDITS THEM** — TASK-380.
 //!
-//! The machine (`bench`, `wavelyne_dsp::devices::drums`) keeps a pad's sound —
+//! The machine (`drum_machine`, `wavelyne_dsp::devices::drums`) keeps a pad's sound —
 //! its layers, envelope, tune, filter and pan — in its own data, the block
 //! `StockDevice::load_state` reads ([`PadsJson`]). This is the face's half:
 //!
@@ -32,7 +32,7 @@ use wavelyne_project::ops::Gesture;
 use wavelyne_project::track::{Device, DeviceKind, Track};
 
 /// The drum machine's `type_id` — the Pad Grid's, kept (TASK-380).
-pub const TYPE_ID: &str = "bench";
+pub const TYPE_ID: &str = "drum_machine";
 
 /// ⛔ **The pads block `device` holds**, or `None` for a device that is not a
 /// drum machine. ⚠ A block that cannot be read is the defaults, exactly as the
@@ -201,7 +201,7 @@ static AUDITIONED: [AtomicBool; drumkits::KITS.len()] =
 /// copy, not a render, so it need not wait for the auditions' renderer
 /// (`auditions::Auditions::ready`, F2-3 of M3's closeout round two). ▶ Every
 /// kit sound took the renderer's turn, and so waited behind whatever render
-/// held it (a stale hover's `Crucible` build, ~1.6 s) for a kit rendered long
+/// held it (a stale hover's `Wavelyne Modelled Synth` build, ~1.6 s) for a kit rendered long
 /// before. ⚠ Answers without waiting, and only for a kit an audition has seen:
 /// a kit the drum machine itself rendered first (`drumkits::kit_at`) answers
 /// `false` until its first audition, which then waits its turn once — slower

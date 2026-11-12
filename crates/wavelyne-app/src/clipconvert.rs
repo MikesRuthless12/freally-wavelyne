@@ -23,7 +23,7 @@
 //! sampler with a file loaded and a modelled synth are the same case: the chain
 //! grammar `Note* Instrument? Audio*` means there is at most one, and it is the
 //! thing the notes reach. ⚠ A render that walked the chain looking for a *synth*
-//! would refuse `Flint`, `Armory`, `Hammer` and `Bench` — which is the case a
+//! would refuse `Wavelyne Sampler`, `Wavelyne Multisampler`, `Wavelyne Drum Sampler` and `Wavelyne Drum Machine` — which is the case a
 //! producer most often means by *"turn this into audio"*.
 //!
 //! ⚠ **It falls back to `preview::MIDI_DEFAULT_INSTRUMENT` only when the slot is
@@ -581,7 +581,7 @@ pub struct RenderedClip {
     /// ⛔ **Which instrument made the sound**, so the product can say so.
     pub voice: Voice,
     /// ⚠ **The audio effects it went through, in chain order.** Named rather
-    /// than counted: *"through Crucible, Ravine and Vault"* is a sentence a
+    /// than counted: *"through Wavelyne Modelled Synth, Ravine and Wavelyne Room"* is a sentence a
     /// producer can check against their own rack.
     pub effects: Vec<String>,
 }
@@ -596,12 +596,12 @@ pub struct RenderedClip {
 /// refuses such a device only when none of its slots holds a decoded file
 /// (F2-13, M3's closeout round two). ▶ This said *"nothing in this build loads
 /// one"* — true until TASK-380D put files on the slots — and every sampler was
-/// refused by type, a Flint playing a file included. ⚠ Refusing by name is
+/// refused by type, an Wavelyne Sampler playing a file included. ⚠ Refusing by name is
 /// still the honest answer for an empty one; rendering it would hand back two
 /// seconds of silence with no way to tell why.
 ///
 /// ⚠ **A device that takes a file but has sounds of its own does not need
-/// one** — the drum machine (`bench`, TASK-380), whose kits are built in. Its
+/// one** — the drum machine (`drum_machine`, TASK-380), whose kits are built in. Its
 /// spec says so the way every self-sounding device does: it can demonstrate
 /// itself (`DeviceSpec::audition`).
 #[must_use]
@@ -637,7 +637,7 @@ pub fn needs_sample(type_id: &str) -> bool {
 ///
 /// ⛔⛔ **EVERY DEVICE AS THE LIVE RACK HANDS IT OVER** (F2-13, M3's closeout
 /// round two): its controls, its own data — a drum machine's pads, a
-/// `Crucible`'s drawn envelopes — and its files, warmed here if no plan has
+/// `Wavelyne Modelled Synth`'s drawn envelopes — and its files, warmed here if no plan has
 /// yet (`samples::warmed_slots`). ▶ It was built from its controls alone: a
 /// drum machine converted with the default kit, a drawn envelope at the
 /// device's starting shape, and `clips_to_audio` then deletes the MIDI.
@@ -656,7 +656,7 @@ pub fn render(
 
     // ⛔⛔ **WHAT THE CLIP IS, BEFORE WHAT THE TRACK HOLDS.** The first draft
     // asked `needs_sample` first, so right-clicking an **audio** clip on a track
-    // carrying `Flint` answered *"flint has no sample loaded"* — a sentence about
+    // carrying `Wavelyne Sampler` answered *"flint has no sample loaded"* — a sentence about
     // the instrument, in answer to a question about the clip. ⚠ The gate for the
     // wrong kind used a track with no instrument, so it passed either way.
     // ▶ Found by `/code-review`.
@@ -870,7 +870,7 @@ fn render_notes(
 /// ⛔⛔ **`held` IS THE DEVICE, NOT ITS TYPE.** The first draft took a `type_id`
 /// and looked the settings up by searching the chain for it — which is the same
 /// answer only while a track holds **at most one** device of each kind. ▶ Two
-/// `Vault` reverbs on one track, set differently, would both have been rendered
+/// `Wavelyne Room` reverbs on one track, set differently, would both have been rendered
 /// with the first one's settings, and nothing on screen would have said so.
 /// Found by the simplification pass, not by a gate.
 ///
@@ -879,7 +879,7 @@ fn render_notes(
 ///
 /// ⛔⛔ **ITS OWN DATA AND ITS FILES TOO** (F2-13), in the live rack's order
 /// (`graph::rack_keyed`): controls, data, files, then settled. ▶ It was the
-/// controls alone — a drum machine's shaped pads and a `Crucible`'s drawn
+/// controls alone — a drum machine's shaped pads and an `Wavelyne Modelled Synth`'s drawn
 /// envelopes never reached the render, nor a sampler's file.
 fn built(
     held: Option<&wavelyne_project::track::Device>,
@@ -949,19 +949,19 @@ mod tests {
     #[test]
     fn a_track_with_an_instrument_renders_through_it() {
         let mut track = Track::new(TrackKind::Midi, "Keys");
-        track.chain.devices.push(instrument("crucible"));
-        assert_eq!(voice_for(&track), Voice::Track("crucible".to_owned()));
+        track.chain.devices.push(instrument("modelled_synth"));
+        assert_eq!(voice_for(&track), Voice::Track("modelled_synth".to_owned()));
     }
 
     #[test]
     fn the_drum_machine_needs_no_file_and_a_sampler_does() {
-        // ⛔ TASK-380: the drum machine (`bench`) takes a file on a pad, and its
+        // ⛔ TASK-380: the drum machine (`drum_machine`) takes a file on a pad, and its
         // kits are its own — a clip on it renders, as a modelled drum's does.
         assert!(
-            !needs_sample("bench"),
+            !needs_sample("drum_machine"),
             "the drum machine was refused for want of a file"
         );
-        for sampler in ["flint", "armory", "hammer", "filings"] {
+        for sampler in ["sampler", "multisampler", "drum_sampler", "granular_player"] {
             assert!(needs_sample(sampler), "{sampler} would render silence");
         }
     }
@@ -981,8 +981,8 @@ mod tests {
     #[test]
     fn a_sampler_is_the_tracks_voice_like_any_other_instrument() {
         let mut track = Track::new(TrackKind::Midi, "Kit");
-        track.chain.devices.push(instrument("flint"));
-        assert_eq!(voice_for(&track), Voice::Track("flint".to_owned()));
+        track.chain.devices.push(instrument("sampler"));
+        assert_eq!(voice_for(&track), Voice::Track("sampler".to_owned()));
     }
 
     #[test]
@@ -1015,7 +1015,7 @@ mod tests {
     fn a_midi_clip_renders_to_audible_samples() {
         let mut project = Project::new(AuthorId::new(), "Convert", 0);
         let mut track = Track::new(TrackKind::Midi, "Keys");
-        track.chain.devices.push(instrument("crucible"));
+        track.chain.devices.push(instrument("modelled_synth"));
         let track_id = track.id;
         project
             .commit(ops::add_track(track), 0)
@@ -1057,7 +1057,7 @@ mod tests {
             Ok(made) => made,
             Err(refusal) => panic!("it renders: {}", refusal.message()),
         };
-        assert_eq!(made.voice, Voice::Track("crucible".to_owned()));
+        assert_eq!(made.voice, Voice::Track("modelled_synth".to_owned()));
         let peak = made.samples.iter().fold(0.0_f32, |top, s| top.max(s.abs()));
         assert!(peak > 0.0, "the render was silent");
         assert!(
@@ -1150,7 +1150,7 @@ mod tests {
     fn one_note_on(pitch: u8, build: impl FnOnce(&mut Track)) -> (Project, ClipId, TrackId) {
         let mut project = Project::new(AuthorId::new(), "Convert", 0);
         let mut track = Track::new(TrackKind::Midi, "Keys");
-        track.chain.devices.push(instrument("crucible"));
+        track.chain.devices.push(instrument("modelled_synth"));
         build(&mut track);
         let track_id = track.id;
         project
@@ -1211,10 +1211,10 @@ mod tests {
     #[test]
     fn the_audio_effects_after_the_instrument_are_in_the_render() {
         let dry = rendered(|_| {});
-        let wet = rendered(|track| track.chain.devices.push(effect("vault")));
+        let wet = rendered(|track| track.chain.devices.push(effect("room")));
 
         assert!(dry.effects.is_empty());
-        assert_eq!(wet.effects, vec!["vault".to_owned()]);
+        assert_eq!(wet.effects, vec!["room".to_owned()]);
         assert_eq!(
             dry.samples.len(),
             wet.samples.len(),
@@ -1237,7 +1237,7 @@ mod tests {
     fn a_switched_off_effect_is_not_in_the_render() {
         let dry = rendered(|_| {});
         let off = rendered(|track| {
-            let mut device = effect("vault");
+            let mut device = effect("room");
             device.enabled = false;
             track.chain.devices.push(device);
         });
@@ -1259,7 +1259,7 @@ mod tests {
                 enabled: false,
                 collapsed: false,
             };
-            let mut device = effect("vault");
+            let mut device = effect("room");
             // ⚠ The device itself is still ENABLED. What silences it is the
             // group, and a render reading only `Device.enabled` would put the
             // reverb back on.
@@ -1278,16 +1278,19 @@ mod tests {
     #[test]
     fn the_effects_are_named_in_the_order_they_ran() {
         let made = rendered(|track| {
-            track.chain.devices.push(effect("vault"));
-            track.chain.devices.push(effect("gild"));
+            track.chain.devices.push(effect("room"));
+            track.chain.devices.push(effect("saturator"));
         });
-        assert_eq!(made.effects, vec!["vault".to_owned(), "gild".to_owned()]);
+        assert_eq!(
+            made.effects,
+            vec!["room".to_owned(), "saturator".to_owned()]
+        );
     }
 
     /// ⛔⛔ **TWO DEVICES OF THE SAME KIND ON ONE TRACK KEEP THEIR OWN SETTINGS.**
     ///
     /// ▶ **The first draft got this wrong and no gate could see it.** `built`
-    /// took a `type_id` and searched the chain for it, so the *second* `Vault`
+    /// took a `type_id` and searched the chain for it, so the *second* `Wavelyne Room`
     /// was rendered with the *first* one's controls — a producer with two
     /// reverbs set differently would have heard one of them twice, with nothing
     /// on screen to say so. Found by the simplification pass.
@@ -1297,19 +1300,19 @@ mod tests {
     #[test]
     fn two_devices_of_one_kind_keep_their_own_settings() {
         let plain = rendered(|track| {
-            track.chain.devices.push(effect("vault"));
-            track.chain.devices.push(effect("vault"));
+            track.chain.devices.push(effect("room"));
+            track.chain.devices.push(effect("room"));
         });
         let moved = rendered(|track| {
-            track.chain.devices.push(effect("vault"));
-            let mut second = effect("vault");
+            track.chain.devices.push(effect("room"));
+            let mut second = effect("room");
             // ⚠ Every control at one end of its range, so whichever one this
             // device has, the sound is not the default one.
             second.params = vec![1.0; 16];
             track.chain.devices.push(second);
         });
 
-        assert_eq!(plain.effects, vec!["vault".to_owned(), "vault".to_owned()]);
+        assert_eq!(plain.effects, vec!["room".to_owned(), "room".to_owned()]);
         assert_eq!(plain.samples.len(), moved.samples.len());
         let worst = plain
             .samples
@@ -1318,7 +1321,7 @@ mod tests {
             .fold(0.0_f32, |worst, (a, b)| worst.max((a - b).abs()));
         assert!(
             worst > 1e-4,
-            "the second Vault was rendered with the first one's settings"
+            "the second Wavelyne Room was rendered with the first one's settings"
         );
     }
 
@@ -1331,11 +1334,11 @@ mod tests {
     fn a_sampler_refuses_by_name_rather_than_rendering_silence() {
         let (project, clip, track_id) = one_note(|track| {
             track.chain.devices.clear();
-            track.chain.devices.push(instrument("flint"));
+            track.chain.devices.push(instrument("sampler"));
         });
         assert_eq!(
             render(&project, clip, track_id, 48_000.0),
-            Err(RenderRefusal::NeedsSample("flint".to_owned()))
+            Err(RenderRefusal::NeedsSample("sampler".to_owned()))
         );
     }
 
@@ -1406,19 +1409,22 @@ mod tests {
     /// built the instrument from its controls alone and never handed it its
     /// files, and `needs_sample` refused every sampler by type — *"nothing in
     /// this build loads one"*, true until TASK-380D put files on the slots. A
-    /// Flint playing a file was refused as if it had none.
+    /// Wavelyne Sampler playing a file was refused as if it had none.
     #[test]
     fn a_sampler_with_a_file_converts_through_it() {
-        let file = tone("flint");
+        let file = tone("sampler");
         let (mut project, clip, track_id) = one_note(|track| {
             track.chain.devices.clear();
-            track.chain.devices.push(instrument("flint"));
+            track.chain.devices.push(instrument("sampler"));
         });
         with_file(&mut project, track_id, &file);
         let made = render(&project, clip, track_id, 48_000.0);
         let _ = std::fs::remove_file(&file);
         let made = made.unwrap_or_else(|refusal| {
-            panic!("⛔ a Flint with a file was refused: {}", refusal.message())
+            panic!(
+                "⛔ an Wavelyne Sampler with a file was refused: {}",
+                refusal.message()
+            )
         });
         let loudest = made
             .samples
@@ -1428,7 +1434,7 @@ mod tests {
             .fold(0.0, f32::max);
         assert!(
             loudest > 0.01,
-            "⛔ the Flint's file is silent in the render: {loudest}"
+            "⛔ the Wavelyne Sampler's file is silent in the render: {loudest}"
         );
     }
 
@@ -1440,7 +1446,7 @@ mod tests {
     fn a_drum_machine_converts_with_its_pads_and_their_files() {
         let machine = |track: &mut Track| {
             track.chain.devices.clear();
-            track.chain.devices.push(instrument("bench"));
+            track.chain.devices.push(instrument("drum_machine"));
         };
         let kit = {
             let (project, clip, track_id) = one_note_on(36, machine);
@@ -1511,7 +1517,7 @@ mod tests {
     fn a_steps_own_pan_and_fine_pitch_are_in_the_conversion() {
         let machine = |track: &mut Track| {
             track.chain.devices.clear();
-            track.chain.devices.push(instrument("bench"));
+            track.chain.devices.push(instrument("drum_machine"));
         };
         let converted = |pan: i8, fine: i8| {
             let (mut project, clip, track_id) = one_note_on(38, machine);
@@ -1562,12 +1568,12 @@ mod tests {
     /// device's starting shape.
     #[test]
     fn a_drawn_envelope_is_in_the_render() {
-        let spec = crate::panel::spec_of("crucible").expect("in the roster");
+        let spec = crate::panel::spec_of("modelled_synth").expect("in the roster");
         let at = |id: &str| spec.index_of(id).expect("a control");
         let quarter = crate::panel::ShapeView::of(&wavelyne_dsp::contour::Shape::dahdsr(
             0.0, 1.0, 0.0, 1.0, 0.25, 50.0,
         ));
-        let mut synth = instrument("crucible");
+        let mut synth = instrument("modelled_synth");
         synth.params = spec.defaults();
         synth.params[at("env_amp_on")] = 1.0;
         let mut holder = Track::new(TrackKind::Midi, "Keys");
@@ -1611,7 +1617,7 @@ mod tests {
     #[test]
     fn a_switched_off_instrument_is_not_the_tracks_voice() {
         let mut track = Track::new(TrackKind::Midi, "Keys");
-        let mut device = instrument("crucible");
+        let mut device = instrument("modelled_synth");
         device.enabled = false;
         track.chain.devices.push(device);
 
@@ -1632,7 +1638,7 @@ mod tests {
             enabled: false,
             collapsed: false,
         };
-        let mut device = instrument("crucible");
+        let mut device = instrument("modelled_synth");
         device.group = Some(group.id);
         track.device_groups.push(group);
         track.chain.devices.push(device);
@@ -1652,7 +1658,7 @@ mod tests {
     fn a_track_with_no_instrument_still_renders_its_effects() {
         let made = rendered(|track| {
             track.chain.devices.clear();
-            track.chain.devices.push(effect("vault"));
+            track.chain.devices.push(effect("room"));
         });
 
         assert!(
@@ -1661,7 +1667,7 @@ mod tests {
         );
         assert_eq!(
             made.effects,
-            vec!["vault".to_owned()],
+            vec!["room".to_owned()],
             "the reverb was dropped because the slot was empty"
         );
     }
@@ -1669,7 +1675,7 @@ mod tests {
     /// ⛔⛔ **AN AUDIO CLIP IS THE WRONG KIND EVEN ON A SAMPLER TRACK.**
     ///
     /// ▶ **Found by `/code-review`.** `needs_sample` was asked before the clip's
-    /// kind, so right-clicking an audio clip on a `Flint` track answered *"flint
+    /// kind, so right-clicking an audio clip on an `Wavelyne Sampler` track answered *"flint
     /// has no sample loaded"* — a sentence about the instrument, in answer to a
     /// question about the clip. ⚠ The existing wrong-kind gate uses a track with
     /// no instrument, so it passed either way.
@@ -1677,7 +1683,7 @@ mod tests {
     fn an_audio_clip_on_a_sampler_track_is_refused_for_being_audio() {
         let mut project = Project::new(AuthorId::new(), "Convert", 0);
         let mut track = Track::new(TrackKind::Audio, "Take");
-        track.chain.devices.push(instrument("flint"));
+        track.chain.devices.push(instrument("sampler"));
         let track_id = track.id;
         project.commit(ops::add_track(track), 0).expect("addable");
 
@@ -1723,7 +1729,7 @@ mod tests {
             RenderRefusal::NotThere,
             RenderRefusal::WrongKind,
             RenderRefusal::Empty,
-            RenderRefusal::NeedsSample("flint".to_owned()),
+            RenderRefusal::NeedsSample("sampler".to_owned()),
             RenderRefusal::NotBuilt("nowhere".to_owned()),
         ];
         let mut seen: Vec<String> = Vec::new();

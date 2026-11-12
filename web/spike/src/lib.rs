@@ -22,7 +22,7 @@ use wavelyne_dsp::device::{Block, Context, NoteMessage, TimedNote};
 
 /// ⛔ **The instrument under test.**
 ///
-/// ⚠ **A modelled `Crucible` instrument, not a sampler**, because the question
+/// ⚠ **A modelled `Wavelyne Modelled Synth` instrument, not a sampler**, because the question
 /// is whether the *synthesis* runs — a sampler would mostly measure memory
 /// bandwidth. `factory.grandpiano` is one of the two most expensive engines on
 /// the roster, which is the honest test.

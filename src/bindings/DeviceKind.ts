@@ -6,7 +6,10 @@ import type { PluginIdentity } from "./PluginIdentity";
  */
 export type DeviceKind = { "kind": "stock", 
 /**
- * Which one.
+ * Which one. ⛔ **Read through the rename table** (`crate::renamed`,
+ * by `current_type_id`): a file, a template, a chain preset or a
+ * peer's operation written before 2026-11-12 names `whetstone`, and it
+ * is read as `eq` — so it is saved back as `eq` too.
  */
 typeId: string, } | { "kind": "vst3", 
 /**

@@ -58,6 +58,12 @@ pub mod pattern;
 /// a room has, and the validator could not see it until this existed.
 pub mod peer;
 pub mod project;
+/// ⛔⛔ **THE STOCK DEVICES' OLD IDS** — the 2026-11-12 rename's one table, read
+/// as a module of this crate from the file `wavelyne-dsp` keeps it in, so the
+/// project file's reader ([`track::DeviceKind`]) and the registry can never
+/// disagree about what `whetstone` is now.
+#[path = "../../wavelyne-dsp/src/renamed.rs"]
+pub mod renamed;
 pub mod rewind;
 pub mod source;
 pub mod sync;

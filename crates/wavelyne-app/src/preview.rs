@@ -323,7 +323,7 @@ pub fn write_roots(roots: &Roots) {
 /// what 'default' means."* This is that place.
 ///
 /// ⛔ **From the roster, never a second synth shipped for the browser** — the
-/// rule `Crucible` follows: *"there is no Wavelyne instrument-DSP work and there
+/// rule `Wavelyne Modelled Synth` follows: *"there is no Wavelyne instrument-DSP work and there
 /// must never be."* `factory.grandpiano` is one of the factory library's 248,
 /// built through `registry::build` like any other device.
 ///
@@ -786,7 +786,7 @@ fn factory_row(i: &wavelyne_dsp::secretarium::Instrument) -> DeviceRow {
 /// sixty-four effects and note devices that have no voice at all and never
 /// will. ⚠ Showing a play button on all seventy-five means sixty-four buttons
 /// that refuse, and a refusal message that has to guess which refusal it is —
-/// which is exactly what shipped for one build: clicking `Whetstone`, a
+/// which is exactly what shipped for one build: clicking `Wavelyne EQ`, a
 /// compressor, answered *"this instrument is silent until you load a sample
 /// into it"*.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, TS)]
@@ -1054,8 +1054,8 @@ impl Place {
             // instrument. See `devices_in`.
             Self::Expansion | Self::Expansion2 | Self::Expansion3 | Self::Expansion4 => false,
             // ⚠ Two of Wavelyne's four categories, deliberately. A producer
-            // looking for a compressor does not know or care that `Vise` is
-            // "core" and `Feint` is "signature".
+            // looking for a compressor does not know or care that `Wavelyne Compressor` is
+            // "core" and `Wavelyne Stutter` is "signature".
             Self::AudioEffects => {
                 matches!(category, Category::CoreEffect | Category::Signature)
             }
@@ -1387,8 +1387,8 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
     //
     // ⛔ **All one hundred and ninety-seven were already compiled in and nothing
     // listed them.** MIDI Master's shared `synth` (pinned at `shared-v25`)
-    // began as Secretarium's `havoc_dsp`; the browser showed eleven devices with invented names (`Quiver`,
-    // `Muster`, `Crucible`) and not one Violin, Tuba or Rhodes. ⚠ The sixth
+    // began as Secretarium's `havoc_dsp`; the browser showed eleven devices with invented names (`Wavelyne Instrument Rack`,
+    // `Wavelyne Section Player`, `Wavelyne Modelled Synth`) and not one Violin, Tuba or Rhodes. ⚠ The sixth
     // instance in this project of a mechanism that is correct with nothing
     // calling it — see `wavelyne_dsp::secretarium`.
     //
@@ -1451,8 +1451,8 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
             }
         })
         .collect();
-    // ⚠ By name, case-insensitively: a list sorted by byte value puts `Vise`
-    // before `armory`, which is not a list anybody can scan.
+    // ⚠ By name, case-insensitively: a list sorted by byte value puts `Wavelyne Compressor`
+    // before `multisampler`, which is not a list anybody can scan.
     // ⚠ **Cached**, because `sort_by_key` calls the key function on every
     // comparison — a fresh `String` per comparison, `O(n log n)` allocations
     // over a list that can be six hundred long. `sort_by_cached_key` computes
@@ -1776,7 +1776,7 @@ mod tests {
             // ⛔ **Wavelyne's own devices are in this index too**, and they are
             // already listed under Instruments and Audio Effects. Showing them
             // here as well would put one device in two places.
-            one("stock", "Precision EQ", PluginFormat::Stock),
+            one("stock", "Wavelyne EQ", PluginFormat::Stock),
             one("a", "Aurora", PluginFormat::Clap),
         ];
 
@@ -2553,7 +2553,7 @@ mod tests {
         // Signature devices that are BUILT, by their own ids. If a rename moves
         // one, this fails loudly and is corrected - which is cheaper than a
         // predicate that quietly agrees with itself.
-        for signature in ["waypoint", "guard"] {
+        for signature in ["section_compressor", "smart_gate"] {
             assert!(
                 listed.iter().any(|id| id == signature),
                 "{signature} is a signature device and Audio Effects does not list it, so a producer looking for it has nowhere to look"
@@ -2562,11 +2562,11 @@ mod tests {
 
         // A DECLARED DEVICE IS DELIBERATELY ABSENT, AND THAT IS ALSO THE GATE.
         //
-        // `quarry` and `herald` are signature devices this build cannot make.
+        // `frequency_carve` and `reverse_reverb` are signature devices this build cannot make.
         // Listing them would be a row whose Add button refuses - which is
         // exactly the shape of section 9 gate 14, arriving from the other
         // direction. Written down because it looks like the bug above.
-        for declared in ["quarry", "herald"] {
+        for declared in ["frequency_carve", "reverse_reverb"] {
             assert!(
                 !listed.iter().any(|id| id == declared),
                 "{declared} is declared rather than built, and the browser is offering it"
@@ -2576,7 +2576,7 @@ mod tests {
         // And the core effects are still there beside them - the two categories
         // share the name rather than one replacing the other.
         assert!(
-            listed.iter().any(|id| id == "vise"),
+            listed.iter().any(|id| id == "compressor"),
             "Audio Effects lost the core effects while gaining the signature ones"
         );
     }
@@ -2864,7 +2864,7 @@ mod tests {
             .expect("⛔ a saved sound on its own played nothing");
         assert!(peak(&alone) > 0.1);
         assert!(
-            hear_alone("vise", &[], 48_000.0).is_none(),
+            hear_alone("compressor", &[], 48_000.0).is_none(),
             "an effect has no note to play"
         );
     }

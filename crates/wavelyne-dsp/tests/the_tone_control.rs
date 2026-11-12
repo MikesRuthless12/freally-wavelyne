@@ -12,7 +12,7 @@
 //! on.** MIDI Master's `synth/tests/tone_control.rs` (five tests, written from
 //! this file's findings) holds the rate change, the clamp and a poisoned patch.
 //! It does not hold **the bypass promise** — `patch.rs`'s *"every field at its
-//! default must be EXACTLY bypass"*, which is what keeps every Crucible
+//! default must be EXACTLY bypass"*, which is what keeps every Wavelyne Modelled Synth
 //! instrument the sound its patch was authored as — nor the bands' shapes, the
 //! project file that predates the EQ, the declared ranges or `reset`. A gate
 //! that exists only in the other repository is one this repository does not

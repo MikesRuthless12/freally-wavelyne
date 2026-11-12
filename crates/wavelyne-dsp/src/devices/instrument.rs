@@ -1,4 +1,4 @@
-//! `Crucible` — the front panel for the modelled synthesis engines.
+//! `Wavelyne Modelled Synth` — the front panel for the modelled synthesis engines.
 //!
 //! ⛔ **A THIN HOST OVER AN IMPORTED CRATE, AND IT AUTHORS NO DSP.**
 //! `docs/product-roadmap.md` TASK-077: *"Wavelyne lifts this crate ONCE and gets
@@ -10,7 +10,7 @@
 //! ## ⚠ Two honest limits, both forced by something outside this file
 //!
 //! 1. **Thirteen engines, not thirty-seven.** The build spec describes
-//!    `Crucible` as the panel for 37 engines over 975 instruments — that is
+//!    `Wavelyne Modelled Synth` as the panel for 37 engines over 975 instruments — that is
 //!    Freally MIDI Master's Phase 4.8, which has not landed. TASK-077 says what
 //!    to do: *"import what exists and do not wait … what must never happen is
 //!    Wavelyne authoring the missing ones itself to get ahead."* The panel binds
@@ -48,7 +48,7 @@ use crate::voicelayer::{VoiceLayer, ENVELOPES};
 ///
 /// ⚠ **Read from the crate rather than written down**, so it widens by itself
 /// when the upstream does — and so nothing in this product can claim a number
-/// the import does not have. `registry`'s own test asserts `Crucible`'s
+/// the import does not have. `registry`'s own test asserts `Wavelyne Modelled Synth`'s
 /// selector reaches exactly this many.
 #[must_use]
 pub fn engine_count() -> usize {
@@ -64,9 +64,9 @@ pub fn engine_count() -> usize {
 /// milliseconds of it is the shared synth's `WavetableSet::factory()`: ten
 /// wavetables summed from ~1,024 harmonics over 2,048 samples for 62 frames
 /// (~115 million `sin()` calls) and ~740 FFTs for their mips — the same tables
-/// in every engine, built again by each, 5.76 MB apiece. `Muster::new` built
-/// twelve that its `prepare` threw away, `Quiver::new` eight and
-/// `Crucible::new` one, so eight sections took 153 s to build and a new section
+/// in every engine, built again by each, 5.76 MB apiece. `SectionPlayer::new` built
+/// twelve that its `prepare` threw away, `InstrumentRack::new` eight and
+/// `ModelledSynth::new` one, so eight sections took 153 s to build and a new section
 /// track played nothing for nineteen seconds.
 ///
 /// ⚠ **So a device builds an engine only where one will sound** — in `prepare`
@@ -158,15 +158,15 @@ mod tally {
     }
 }
 
-/// `Crucible` — the panel for the modelled engines.
-pub struct Crucible {
+/// `Wavelyne Modelled Synth` — the panel for the modelled engines.
+pub struct ModelledSynth {
     /// Its controls.
     params: Params,
     /// ⛔ The imported crate. Every sound is its.
     ///
     /// ⚠ **`None` until `prepare`** — TASK-384B. An engine is half a second to
     /// build ([`fresh_engine`]), and the one `new` used to build was thrown
-    /// away by the `prepare` that always follows it, so every `Crucible` and
+    /// away by the `prepare` that always follows it, so every `Wavelyne Modelled Synth` and
     /// every factory instrument paid for two. Nothing before `prepare` can
     /// sound, so nothing before it needs one: a control set earlier is applied
     /// to the engine `prepare` builds.
@@ -183,7 +183,7 @@ pub struct Crucible {
     /// ⛔⛔ **WHICH FACTORY INSTRUMENT THIS DEVICE *IS*, IF IT IS ONE — AS A
     /// WHOLE PATCH.**
     ///
-    /// ▶ `Crucible` on its own selects an engine and gets that engine's
+    /// ▶ `Wavelyne Modelled Synth` on its own selects an engine and gets that engine's
     /// **default** kind, so every bowed instrument came out a `Violin`. Pinning
     /// `(Bowed, 2)` fixed that and was still not the instrument: the *Cello* a
     /// producer hears in `Freally MIDI Master` is `PresetId::build()` — the
@@ -192,7 +192,7 @@ pub struct Crucible {
     /// all: a `SubBass` or a `WarmPad` **is** its patch, so a pin that could
     /// only carry two integers could not represent one.
     ///
-    /// ⚠ **Boxed**, because a `Patch` is large and every `Crucible` would
+    /// ⚠ **Boxed**, because a `Patch` is large and every `Wavelyne Modelled Synth` would
     /// otherwise carry one inline whether or not it is a factory instrument.
     ///
     /// ⚠ **Cleared the moment the Engine control is turned**, because a patch
@@ -258,7 +258,7 @@ pub struct Crucible {
 /// the wheel is. ⚠ The mod wheel reaches whatever a patch routes from
 /// `ModSource::ModWheel`; channel pressure has no source in the engine's
 /// matrix, so it reaches the engine only where a device gives it one (the
-/// vibrato of `Crucible`'s Pitch macro).
+/// vibrato of `Wavelyne Modelled Synth`'s Pitch macro).
 fn wheel_engine(engine: &mut SynthEngine, wheels: Wheels) {
     engine.set_pitch_bend(wheels.bend);
     engine.set_mod_wheel(wheels.modulation);
@@ -285,8 +285,8 @@ struct Authored {
     lfo_pitch: f32,
 }
 
-/// `Crucible`'s control indices, in panel order.
-mod crucible {
+/// `Wavelyne Modelled Synth`'s control indices, in panel order.
+mod modelled_synth {
     /// Which of the imported engines.
     pub(super) const ENGINE: usize = 0;
     /// Portamento.
@@ -341,7 +341,7 @@ mod crucible {
     pub(super) const COUNT: usize = ENVELOPE_BASE + super::ENVELOPES * STRIDE;
 }
 
-/// ⛔⛔ **`Crucible`'s four envelopes, from its controls** — TASK-378. The one
+/// ⛔⛔ **`Wavelyne Modelled Synth`'s four envelopes, from its controls** — TASK-378. The one
 /// door from a list of control values to what the voices run: the device
 /// reads its own through it, and the panel reads a saved device's through it
 /// to draw the face (`contour::trace`), so the picture and the sound cannot
@@ -352,12 +352,12 @@ mod crucible {
 /// the device's drawn block; one that cannot be read is no drawing, as it is
 /// to the device.
 #[must_use]
-pub fn crucible_envelopes(params: &[f64], state: &[u8]) -> [Envelope; ENVELOPES] {
+pub fn modelled_synth_envelopes(params: &[f64], state: &[u8]) -> [Envelope; ENVELOPES] {
     let drawn = decode_drawn(state).unwrap_or([[None; 2]; ENVELOPES]);
     envelopes_from(&drawn, saved_controls(params))
 }
 
-/// ⛔ **Saved `Crucible` controls as the device holds them**, by index: the
+/// ⛔ **Saved `Wavelyne Modelled Synth` controls as the device holds them**, by index: the
 /// saved value — or, past a short list's end, the control's default — clamped
 /// by its [`crate::device::ParamSpec`], as `Params::set` clamps it.
 ///
@@ -365,7 +365,7 @@ pub fn crucible_envelopes(params: &[f64], state: &[u8]) -> [Envelope; ENVELOPES]
 /// read a saved control as it stood, so a corrupt project's Shape of 99 was
 /// *Drawn* to the device (clamped there) and nothing to the panel.
 fn saved_controls(params: &[f64]) -> impl Fn(usize) -> f64 + '_ {
-    let spec = crate::registry::find("crucible");
+    let spec = crate::registry::find("modelled_synth");
     move |index| {
         let param = spec.and_then(|spec| spec.params.get(index));
         let value = params
@@ -377,13 +377,13 @@ fn saved_controls(params: &[f64]) -> impl Fn(usize) -> f64 + '_ {
     }
 }
 
-/// ⛔⛔ **WHAT A RECIPE LINE OF THIS `Crucible` WOULD LEAVE OUT** — the panel's
+/// ⛔⛔ **WHAT A RECIPE LINE OF THIS `Wavelyne Modelled Synth` WOULD LEAVE OUT** — the panel's
 /// door to `StockDevice::recipe_leaves_out`, from saved controls and the drawn
 /// block, with no device built (SP4). The device answers through the same
 /// [`drawn_in_use`], and reads its controls clamped — so does this
 /// ([`saved_controls`]).
 #[must_use]
-pub fn crucible_recipe_leaves_out(params: &[f64], state: &[u8]) -> Option<&'static str> {
+pub fn modelled_synth_recipe_leaves_out(params: &[f64], state: &[u8]) -> Option<&'static str> {
     let drawn = decode_drawn(state).unwrap_or([[None; 2]; ENVELOPES]);
     drawn_in_use(&drawn, saved_controls(params)).then_some("drawnEnvelope")
 }
@@ -392,14 +392,14 @@ pub fn crucible_recipe_leaves_out(params: &[f64], state: &[u8]) -> Option<&'stat
 /// the one thing a recipe line cannot carry.
 fn drawn_in_use(drawn: &Drawn, get: impl Fn(usize) -> f64) -> bool {
     (0..ENVELOPES).any(|k| {
-        [crucible::SHAPE_A, crucible::SHAPE_B]
+        [modelled_synth::SHAPE_A, modelled_synth::SHAPE_B]
             .iter()
             .enumerate()
             .any(|(side, field)| {
-                let at = get(crucible::ENVELOPE_BASE + k * crucible::STRIDE + field);
+                let at = get(modelled_synth::ENVELOPE_BASE + k * modelled_synth::STRIDE + field);
                 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                 let chosen = at.round().max(0.0) as usize;
-                chosen == crucible::DRAWN && drawn[k][side].is_some()
+                chosen == modelled_synth::DRAWN && drawn[k][side].is_some()
             })
     })
 }
@@ -411,13 +411,14 @@ fn drawn_in_use(drawn: &Drawn, get: impl Fn(usize) -> f64) -> bool {
 /// line carries no drawing (`recipe_leaves_out` says so when it is copied).
 fn envelopes_from(drawn: &Drawn, get: impl Fn(usize) -> f64) -> [Envelope; ENVELOPES] {
     std::array::from_fn(|k| {
-        let at = |field: usize| get(crucible::ENVELOPE_BASE + k * crucible::STRIDE + field);
+        let at =
+            |field: usize| get(modelled_synth::ENVELOPE_BASE + k * modelled_synth::STRIDE + field);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let index = |field: usize| at(field).round().max(0.0) as usize;
         let shape = |field: usize| {
-            let side = usize::from(field == crucible::SHAPE_B);
+            let side = usize::from(field == modelled_synth::SHAPE_B);
             match index(field) {
-                crucible::DRAWN => drawn[k][side].unwrap_or_else(|| Starting::Init.shape()),
+                modelled_synth::DRAWN => drawn[k][side].unwrap_or_else(|| Starting::Init.shape()),
                 chosen => Starting::at(chosen).unwrap_or(Starting::Init).shape(),
             }
         };
@@ -425,16 +426,16 @@ fn envelopes_from(drawn: &Drawn, get: impl Fn(usize) -> f64) -> [Envelope; ENVEL
         let unit = |field: usize| (at(field) / 100.0) as f32;
         #[allow(clippy::cast_possible_truncation)]
         Envelope {
-            on: index(crucible::ON) >= 1,
-            depth: unit(crucible::DEPTH),
-            a: shape(crucible::SHAPE_A),
-            b: shape(crucible::SHAPE_B),
-            morph: unit(crucible::MORPH),
-            sync: index(crucible::SYNC) >= 1,
-            velocity: unit(crucible::VELOCITY),
-            key: unit(crucible::KEY),
-            trigger: Trigger::from_index(index(crucible::TRIGGER)),
-            scale: at(crucible::SCALE) as f32,
+            on: index(modelled_synth::ON) >= 1,
+            depth: unit(modelled_synth::DEPTH),
+            a: shape(modelled_synth::SHAPE_A),
+            b: shape(modelled_synth::SHAPE_B),
+            morph: unit(modelled_synth::MORPH),
+            sync: index(modelled_synth::SYNC) >= 1,
+            velocity: unit(modelled_synth::VELOCITY),
+            key: unit(modelled_synth::KEY),
+            trigger: Trigger::from_index(index(modelled_synth::TRIGGER)),
+            scale: at(modelled_synth::SCALE) as f32,
         }
     })
 }
@@ -515,7 +516,7 @@ fn bar_lines(
     count
 }
 
-impl Crucible {
+impl ModelledSynth {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -524,7 +525,7 @@ impl Crucible {
             engine: None,
             left: Vec::new(),
             right: Vec::new(),
-            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            // ⛔ SD13: per SAMPLE, in seconds — see `ModelledSynth::process`.
             output: Smoothed::glide(1.0),
             loaded: usize::MAX,
             pinned: None,
@@ -553,13 +554,13 @@ impl Crucible {
             .position(|kind| *kind == patch.engine)
             .unwrap_or(0);
         #[allow(clippy::cast_precision_loss)]
-        device.params.set(crucible::ENGINE, at as f64);
+        device.params.set(modelled_synth::ENGINE, at as f64);
         device.pinned = Some(Box::new(patch));
         device
     }
 }
 
-impl Crucible {
+impl ModelledSynth {
     /// ⛔⛔ **SELECT THE ENGINE — AND NEVER FROM `process`.**
     ///
     /// ▶ **This used to run on the audio thread**, guarded by `wanted !=
@@ -577,7 +578,7 @@ impl Crucible {
     /// ⚠ Called from `prepare` too, because preparing rebuilds the engine from
     /// scratch and would otherwise forget which one was chosen.
     fn load_engine(&mut self) {
-        let wanted = self.params.index_at(crucible::ENGINE);
+        let wanted = self.params.index_at(modelled_synth::ENGINE);
         if wanted == self.loaded {
             return;
         }
@@ -650,9 +651,9 @@ impl Crucible {
     /// of step with the panel. Four float writes is nothing beside a block of
     /// synthesis.
     fn apply_macros(&mut self) {
-        let reverb = self.params.get(crucible::REVERB) / 100.0;
-        let delay = self.params.get(crucible::DELAY) / 100.0;
-        let drive = self.params.get(crucible::DRIVE) / 100.0;
+        let reverb = self.params.get(modelled_synth::REVERB) / 100.0;
+        let delay = self.params.get(modelled_synth::DELAY) / 100.0;
+        let drive = self.params.get(modelled_synth::DRIVE) / 100.0;
         // ⛔⛔ **THE MOD WHEEL AND CHANNEL PRESSURE ARE THE PITCH MACRO'S HAND**
         // — TASK-381. No factory patch routes `ModSource::ModWheel` to
         // anything, so the wheel alone (`wheel_engine`) moved nothing a
@@ -661,7 +662,7 @@ impl Crucible {
         // the two, added to the knob, so neither doubles the other and a knob
         // already up keeps its floor.
         let hand = f64::from(self.wheels.modulation.max(self.wheels.pressure));
-        let pitch = (self.params.get(crucible::PITCH) / 100.0 + hand).min(1.0);
+        let pitch = (self.params.get(modelled_synth::PITCH) / 100.0 + hand).min(1.0);
 
         let Some(engine) = self.engine.as_mut() else {
             return;
@@ -874,7 +875,7 @@ impl Crucible {
     /// knob on keeps the matrix it shipped with, rather than gaining a route at
     /// zero that its own editor would then show.
     fn route_pitch(&mut self) {
-        let pitch = self.params.get(crucible::PITCH);
+        let pitch = self.params.get(modelled_synth::PITCH);
         // ⚠ No engine yet: `prepare` builds one and routes it from here.
         let Some(engine) = self.engine.as_mut() else {
             return;
@@ -910,7 +911,7 @@ impl Crucible {
     }
 }
 
-impl StockDevice for Crucible {
+impl StockDevice for ModelledSynth {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -931,7 +932,7 @@ impl StockDevice for Crucible {
         self.loaded = usize::MAX;
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(crucible::OUTPUT)));
+            .jump(level::from_db(self.params.get(modelled_synth::OUTPUT)));
         self.load_engine();
         self.route_pitch();
         // ⛔ TASK-378: the layer rebuilt at this rate, if an envelope is on.
@@ -946,16 +947,16 @@ impl StockDevice for Crucible {
         self.params.set(index, value);
         // ⛔ **The engine is chosen HERE, off the audio thread.** See
         // `load_engine`; it is a no-op unless the selector actually moved.
-        if index == crucible::ENGINE {
+        if index == modelled_synth::ENGINE {
             self.load_engine();
         }
         // ⛔ And the Pitch macro's route is made here — see `route_pitch`.
-        if matches!(index, crucible::ENGINE | crucible::PITCH) {
+        if matches!(index, modelled_synth::ENGINE | modelled_synth::PITCH) {
             self.route_pitch();
         }
         // ⛔ TASK-378: an envelope's control — resolved here, and the layer
         // built here the first time one is switched on, off the audio thread.
-        if index >= crucible::ENVELOPE_BASE {
+        if index >= modelled_synth::ENVELOPE_BASE {
             self.resolve_envelopes();
             self.make_layer();
         }
@@ -963,7 +964,7 @@ impl StockDevice for Crucible {
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(crucible::OUTPUT)));
+            .jump(level::from_db(self.params.get(modelled_synth::OUTPUT)));
     }
 
     fn param(&self, index: usize) -> f64 {
@@ -1031,7 +1032,7 @@ impl StockDevice for Crucible {
 
         // ⚠ Glide is the patch's too, so the panel moves what the crate reads.
         #[allow(clippy::cast_possible_truncation)]
-        let glide = (self.params.get(crucible::GLIDE) / 1_000.0) as f32;
+        let glide = (self.params.get(modelled_synth::GLIDE) / 1_000.0) as f32;
         engine.patch_mut().glide = glide;
 
         // ⛔⛔ **THE MACRO ROW, INTO THE ENGINE'S OWN PARAMETERS.**
@@ -1131,7 +1132,7 @@ impl StockDevice for Crucible {
         }
 
         self.output
-            .set(level::from_db(self.params.get(crucible::OUTPUT)));
+            .set(level::from_db(self.params.get(modelled_synth::OUTPUT)));
         // ▶ **The engine's own stereo pair, kept as a pair.**
         //
         // ⛔⛔ **SD13: THE OUTPUT GLIDES PER SAMPLE, IN SECONDS.** It was the
@@ -1160,7 +1161,7 @@ impl StockDevice for Crucible {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Flint
+// Wavelyne Sampler
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// ⛔ **The pitch a sample is assumed to have been recorded at.**
@@ -1170,8 +1171,8 @@ impl StockDevice for Crucible {
 /// device cannot disagree with another about which key a kit is in.
 const UNITY_NOTE: f64 = 60.0;
 
-/// `Flint`'s control indices, in panel order.
-mod flint {
+/// `Wavelyne Sampler`'s control indices, in panel order.
+mod sampler_device {
     /// Where in the sample it starts.
     pub(super) const START: usize = 0;
     /// Where it ends.
@@ -1205,8 +1206,8 @@ mod flint {
 /// many of them may sound — so moving the control never allocates.
 const MAX_SAMPLER_VOICES: usize = 64;
 
-/// `Flint` — one sample, played as an instrument.
-pub(crate) struct Flint {
+/// `Wavelyne Sampler` — one sample, played as an instrument.
+pub(crate) struct Sampler {
     /// Its controls.
     params: Params,
     /// The sample, or nothing.
@@ -1221,7 +1222,7 @@ pub(crate) struct Flint {
     sample_rate: f64,
 }
 
-impl Flint {
+impl Sampler {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -1229,7 +1230,7 @@ impl Flint {
             rack: SampleRack::new(spec.samples.len()),
             pool: sampler::Pool::new(MAX_SAMPLER_VOICES, 48_000.0),
             wheels: Wheels::default(),
-            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            // ⛔ SD13: per SAMPLE, in seconds — see `ModelledSynth::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
@@ -1245,8 +1246,8 @@ impl Flint {
             return None;
         }
 
-        let start = frames * (self.params.get(flint::START) / 100.0);
-        let end = frames * (self.params.get(flint::END) / 100.0);
+        let start = frames * (self.params.get(sampler_device::START) / 100.0);
+        let end = frames * (self.params.get(sampler_device::END) / 100.0);
         // ⚠ An End dragged below Start is not an error and not swapped — it is
         // clamped to leave at least one frame, so the device sounds a click
         // rather than refusing to play. Swapping would give a producer a
@@ -1257,16 +1258,16 @@ impl Flint {
         // sample in a 48 kHz session plays at pitch and a transposed one is
         // resampled exactly once. See `SampleData::native_ratio`.
         let semitones = f64::from(note) - UNITY_NOTE
-            + self.params.get(flint::TRANSPOSE)
-            + self.params.get(flint::DETUNE) / 100.0;
+            + self.params.get(sampler_device::TRANSPOSE)
+            + self.params.get(sampler_device::DETUNE) / 100.0;
         let step = data.native_ratio(self.sample_rate) * (semitones / 12.0).exp2();
 
-        let mode = match self.params.index_at(flint::LOOP_MODE) {
+        let mode = match self.params.index_at(sampler_device::LOOP_MODE) {
             1 => sampler::LoopMode::Forward,
             2 => sampler::LoopMode::PingPong,
             _ => sampler::LoopMode::OneShot,
         };
-        let cutoff = self.params.get(flint::CUTOFF);
+        let cutoff = self.params.get(sampler_device::CUTOFF);
         let filter = if cutoff >= 19_900.0 {
             // ⚠ A filter at the top of its range is not applied at all rather
             // than applied and inaudible — one fewer state variable per voice
@@ -1276,9 +1277,9 @@ impl Flint {
             Some(sampler::VoiceFilter {
                 kind: sampler::FilterKind::Low,
                 hz: cutoff,
-                q: resonance_q(self.params.get(flint::RESONANCE)),
-                // ⚠ `Flint` has no filter-envelope control, so its cutoff is
-                // fixed for the life of the note. `Armory` is where the amount
+                q: resonance_q(self.params.get(sampler_device::RESONANCE)),
+                // ⚠ `Wavelyne Sampler` has no filter-envelope control, so its cutoff is
+                // fixed for the life of the note. `Wavelyne Multisampler` is where the amount
                 // is a knob.
                 env_octaves: 0.0,
             })
@@ -1292,8 +1293,8 @@ impl Flint {
             // ⚠ One zone, so the whole layer.
             gain: 1.0,
             step,
-            // ⚠ `Flint` is a melodic sampler: a pitch envelope belongs to a
-            // drum, and `Hammer` is where it is.
+            // ⚠ `Wavelyne Sampler` is a melodic sampler: a pitch envelope belongs to a
+            // drum, and `Wavelyne Drum Sampler` is where it is.
             pitch_env_semitones: 0.0,
             pitch_env_s: 0.0,
             start,
@@ -1301,13 +1302,13 @@ impl Flint {
             loop_to: end,
             mode,
             envelope: AdsrSettings {
-                attack_s: self.params.get(flint::ATTACK) / 1_000.0,
+                attack_s: self.params.get(sampler_device::ATTACK) / 1_000.0,
                 // ⚠ A sampler sustains at full: the sample's own shape is the
                 // decay, and an envelope that ducked under it would fight the
                 // recording.
                 decay_s: 0.0,
                 sustain: 1.0,
-                release_s: self.params.get(flint::RELEASE) / 1_000.0,
+                release_s: self.params.get(sampler_device::RELEASE) / 1_000.0,
             },
             filter,
             choke: 0,
@@ -1328,7 +1329,7 @@ pub(crate) fn resonance_q(percent: f64) -> f64 {
     core::f64::consts::FRAC_1_SQRT_2 + travel * 7.0
 }
 
-impl StockDevice for Flint {
+impl StockDevice for Sampler {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -1338,12 +1339,12 @@ impl StockDevice for Flint {
         self.pool.prepare(MAX_SAMPLER_VOICES, sample_rate);
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(flint::LEVEL)));
+            .jump(level::from_db(self.params.get(sampler_device::LEVEL)));
     }
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(flint::LEVEL)));
+            .jump(level::from_db(self.params.get(sampler_device::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -1379,11 +1380,11 @@ impl StockDevice for Flint {
             return;
         }
         self.output
-            .set(level::from_db(self.params.get(flint::LEVEL)));
+            .set(level::from_db(self.params.get(sampler_device::LEVEL)));
         // ⛔ **The Voices control moves the LIMIT, never the allocation.** The
         // pool was sized at `prepare`; turning this knob must not allocate.
         self.pool
-            .set_limit(self.params.index_at(flint::VOICES).max(1));
+            .set_limit(self.params.index_at(sampler_device::VOICES).max(1));
 
         let mut next = 0;
         let [out_left, out_right] = &mut block.lanes;
@@ -1438,8 +1439,8 @@ impl StockDevice for Flint {
 // Hammer
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Hammer`'s control indices, in panel order.
-mod hammer {
+/// `Wavelyne Drum Sampler`'s control indices, in panel order.
+mod drum_sampler {
     /// Where in the sample it starts.
     pub(super) const START: usize = 0;
     /// Coarse tuning.
@@ -1471,7 +1472,7 @@ mod hammer {
     pub(super) const COUNT: usize = LEVEL + 1;
 }
 
-/// ⛔ **How far `Hammer` oversamples its drive.**
+/// ⛔ **How far `Wavelyne Drum Sampler` oversamples its drive.**
 ///
 /// ▶ § 2's figure is *"at full drive, intermodulation products folding back
 /// below 20 kHz sit 80 dB down"*, and a static waveshaper at the session rate
@@ -1479,8 +1480,8 @@ mod hammer {
 /// construction. Four times, with the crate's own polyphase half-bands.
 const HAMMER_OVERSAMPLE: usize = 4;
 
-/// `Hammer` — one pad, one voice, hit hard.
-pub(crate) struct Hammer {
+/// `Wavelyne Drum Sampler` — one pad, one voice, hit hard.
+pub(crate) struct DrumSampler {
     /// Its controls.
     params: Params,
     /// The sample, or nothing.
@@ -1497,7 +1498,7 @@ pub(crate) struct Hammer {
     /// One block of scratch for the drive, sized at `prepare`.
     scratch: Vec<f64>,
     /// ⛔⛔ **WHERE THE HIT IS, AFTER THE DRIVE** — TASK-398C, its note's own
-    /// pan. ▶ `Hammer` drives one sound in mono and pans it after, so the
+    /// pan. ▶ `Wavelyne Drum Sampler` drives one sound in mono and pans it after, so the
     /// distortion does not wander across the image; a voice's own balance
     /// would be summed back to mono at the drive's door and lost. ⚠ One hit
     /// at a time (CRD18), so the hit's pan IS the device's, moved: `Pan` plus
@@ -1571,7 +1572,7 @@ impl HitPan {
     }
 }
 
-impl Hammer {
+impl DrumSampler {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -1587,14 +1588,14 @@ impl Hammer {
             scratch: Vec::new(),
             hit_pan: HitPan::default(),
             pans: Vec::new(),
-            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            // ⛔ SD13: per SAMPLE, in seconds — see `ModelledSynth::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
 }
 
-impl StockDevice for Hammer {
+impl StockDevice for DrumSampler {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -1615,12 +1616,12 @@ impl StockDevice for Hammer {
         self.shaper.reset();
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(hammer::LEVEL)));
+            .jump(level::from_db(self.params.get(drum_sampler::LEVEL)));
     }
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(hammer::LEVEL)));
+            .jump(level::from_db(self.params.get(drum_sampler::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -1640,7 +1641,7 @@ impl StockDevice for Hammer {
         // ⚠ **The oversampler's, and only when the drive is up.** Its half-band
         // filters are linear phase and cost real samples; declaring them when
         // the stage is bypassed would pull the track early for nothing.
-        if self.params.get(hammer::DRIVE) <= 0.0 {
+        if self.params.get(drum_sampler::DRIVE) <= 0.0 {
             return 0;
         }
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -1661,11 +1662,11 @@ impl StockDevice for Hammer {
             return;
         }
         self.output
-            .set(level::from_db(self.params.get(hammer::LEVEL)));
+            .set(level::from_db(self.params.get(drum_sampler::LEVEL)));
 
-        let drive = level::from_db(self.params.get(hammer::DRIVE));
-        let driven = self.params.get(hammer::DRIVE) > 0.0;
-        let pan = self.params.get(hammer::PAN) / 100.0;
+        let drive = level::from_db(self.params.get(drum_sampler::DRIVE));
+        let driven = self.params.get(drum_sampler::DRIVE) > 0.0;
+        let pan = self.params.get(drum_sampler::PAN) / 100.0;
         // ⛔ **Where the hit stood when the block began** — EFF#14 of the M4
         // review: a block no glide or strike moves it in is panned ONCE, as it
         // was before a hit had a pan of its own; `moved` turns on the per-frame
@@ -1688,18 +1689,18 @@ impl StockDevice for Hammer {
                         if let Some(data) = self.rack.get(0) {
                             #[allow(clippy::cast_precision_loss)]
                             let length = data.frames() as f64;
-                            let start = length * (self.params.get(hammer::START) / 100.0);
+                            let start = length * (self.params.get(drum_sampler::START) / 100.0);
                             // ⚠ **The pitch follows the note as well as the
                             // control**, so a drum pad played up the keyboard is
                             // tuned — which is what a producer expects from a
                             // one-shot on a MIDI track.
                             let semitones =
-                                f64::from(note) - UNITY_NOTE + self.params.get(hammer::PITCH);
+                                f64::from(note) - UNITY_NOTE + self.params.get(drum_sampler::PITCH);
                             let step =
                                 data.native_ratio(self.sample_rate) * (semitones / 12.0).exp2();
-                            let cutoff = self.params.get(hammer::CUTOFF);
-                            let q = resonance_q(self.params.get(hammer::RESONANCE));
-                            let kind = match self.params.index_at(hammer::FILTER_TYPE) {
+                            let cutoff = self.params.get(drum_sampler::CUTOFF);
+                            let q = resonance_q(self.params.get(drum_sampler::RESONANCE));
+                            let kind = match self.params.index_at(drum_sampler::FILTER_TYPE) {
                                 0 | 3 => sampler::FilterKind::High,
                                 2 => sampler::FilterKind::Band,
                                 _ => sampler::FilterKind::Low,
@@ -1715,21 +1716,21 @@ impl StockDevice for Hammer {
                                 // ⛔ **The pitch envelope — what makes a kick a
                                 // kick.** The head starts this many semitones
                                 // above the tuned rate and settles to it.
-                                pitch_env_semitones: self.params.get(hammer::PITCH_ENV),
-                                pitch_env_s: self.params.get(hammer::PITCH_TIME) / 1_000.0,
+                                pitch_env_semitones: self.params.get(drum_sampler::PITCH_ENV),
+                                pitch_env_s: self.params.get(drum_sampler::PITCH_TIME) / 1_000.0,
                                 start,
                                 loop_from: 0.0,
                                 loop_to: 0.0,
                                 mode: sampler::LoopMode::OneShot,
                                 envelope: AdsrSettings {
-                                    attack_s: self.params.get(hammer::ATTACK) / 1_000.0,
+                                    attack_s: self.params.get(drum_sampler::ATTACK) / 1_000.0,
                                     // ⛔ **Attack, HOLD, decay.** The plateau is
                                     // the scheduled release above; the sustain
                                     // is full so the hold is actually flat, and
                                     // `Decay` is what takes it down afterwards.
                                     decay_s: 0.0,
                                     sustain: 1.0,
-                                    release_s: self.params.get(hammer::DECAY) / 1_000.0,
+                                    release_s: self.params.get(drum_sampler::DECAY) / 1_000.0,
                                 },
                                 // ⛔⛔ **CRD8: THE HOLD IS THE VOICE'S, AND IT
                                 // STARTS WHEN THE ATTACK ENDS.** It used to be
@@ -1738,9 +1739,9 @@ impl StockDevice for Hammer {
                                 // release ran from a closed envelope and the
                                 // drum was silent, and a short hold cut a slow
                                 // attack off halfway up. See `Voice::hold`.
-                                hold_s: Some(self.params.get(hammer::HOLD) / 1_000.0),
+                                hold_s: Some(self.params.get(drum_sampler::HOLD) / 1_000.0),
                                 filter: if cutoff >= 19_900.0
-                                    && self.params.index_at(hammer::FILTER_TYPE) == 1
+                                    && self.params.index_at(drum_sampler::FILTER_TYPE) == 1
                                 {
                                     None
                                 } else {
@@ -1748,8 +1749,8 @@ impl StockDevice for Hammer {
                                         kind,
                                         hz: cutoff,
                                         q,
-                                        // ⚠ `Hammer`'s filter is fixed for the
-                                        // life of a hit; `Armory` is where the
+                                        // ⚠ `Wavelyne Drum Sampler`'s filter is fixed for the
+                                        // life of a hit; `Wavelyne Multisampler` is where the
                                         // envelope amount is a knob.
                                         env_octaves: 0.0,
                                     })
@@ -1856,11 +1857,11 @@ impl StockDevice for Hammer {
 // same `type_id` and controls: `devices::drums`.
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Filings
+// Wavelyne Granular Player
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Filings`'s control indices, in panel order.
-mod filings {
+/// `Wavelyne Granular Player`'s control indices, in panel order.
+mod granular_player {
     /// Where in the source the cloud sits.
     pub(super) const POSITION: usize = 0;
     /// How far grains scatter around it.
@@ -1912,8 +1913,8 @@ struct Grain {
     active: bool,
 }
 
-/// `Filings` — a cloud of grains from one clip.
-pub(crate) struct Filings {
+/// `Wavelyne Granular Player` — a cloud of grains from one clip.
+pub(crate) struct GranularPlayer {
     /// Its controls.
     params: Params,
     /// The source, or nothing.
@@ -1955,7 +1956,7 @@ pub(crate) struct Filings {
     sample_rate: f64,
 }
 
-impl Filings {
+impl GranularPlayer {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -1972,7 +1973,7 @@ impl Filings {
             ],
             filtered: false,
             wheels: Wheels::default(),
-            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            // ⛔ SD13: per SAMPLE, in seconds — see `ModelledSynth::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
@@ -2053,12 +2054,12 @@ impl Filings {
         // ⛔ **In the SOURCE's frames** — CRD18. The head and every grain's
         // position are source frames; scaling the spray by the session's rate
         // made it reach 8.8 % too far on a 44.1 kHz clip and twice as far on a
-        // 24 kHz one. See `Armory::strike` for the same slip.
-        let spray = self.params.get(filings::SPRAY) * data.source_rate() / 1_000.0;
-        let size = self.params.get(filings::SIZE) * self.sample_rate / 1_000.0;
-        let semitones = self.params.get(filings::PITCH);
-        let cents = self.params.get(filings::PITCH_SPRAY);
-        let pan_spray = self.params.get(filings::PAN_SPRAY) / 100.0;
+        // 24 kHz one. See `Multisampler::strike` for the same slip.
+        let spray = self.params.get(granular_player::SPRAY) * data.source_rate() / 1_000.0;
+        let size = self.params.get(granular_player::SIZE) * self.sample_rate / 1_000.0;
+        let semitones = self.params.get(granular_player::PITCH);
+        let cents = self.params.get(granular_player::PITCH_SPRAY);
+        let pan_spray = self.params.get(granular_player::PAN_SPRAY) / 100.0;
 
         // ⛔ **Every scatter comes from the ONE seeded stream**, in a fixed
         // order, so the same seed draws the same cloud on every machine.
@@ -2083,7 +2084,7 @@ impl Filings {
     }
 }
 
-impl StockDevice for Filings {
+impl StockDevice for GranularPlayer {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -2098,12 +2099,12 @@ impl StockDevice for Filings {
         self.filter[1].set(Band::low_pass(20_000.0, 0.707), sample_rate);
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(filings::LEVEL)));
+            .jump(level::from_db(self.params.get(granular_player::LEVEL)));
     }
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(filings::LEVEL)));
+            .jump(level::from_db(self.params.get(granular_player::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -2143,9 +2144,9 @@ impl StockDevice for Filings {
         // ⛔ **Seeded from the project and this device's own number.** One
         // re-rolls every seeded device together, the other re-rolls just this
         // cloud — see `ProjectSettings::seed`. ⛔ SD17: only when that seed
-        // CHANGES — see `Filings::seeded`.
+        // CHANGES — see `GranularPlayer::seeded`.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let own = self.params.get(filings::SEED) as u64;
+        let own = self.params.get(granular_player::SEED) as u64;
         let seed = block.context.seed ^ own;
         if self.seeded != Some(seed) {
             self.dice = rng::stream(seed, "grain");
@@ -2153,9 +2154,9 @@ impl StockDevice for Filings {
         }
 
         self.output
-            .set(level::from_db(self.params.get(filings::LEVEL)));
+            .set(level::from_db(self.params.get(granular_player::LEVEL)));
 
-        let cutoff = self.params.get(filings::CUTOFF);
+        let cutoff = self.params.get(granular_player::CUTOFF);
         self.filtered = cutoff < 19_900.0;
         if self.filtered {
             let band = Band::low_pass(cutoff, core::f64::consts::FRAC_1_SQRT_2);
@@ -2163,10 +2164,10 @@ impl StockDevice for Filings {
             self.filter[1].set(band, self.sample_rate);
         }
 
-        let density = self.params.get(filings::DENSITY).max(1.0);
+        let density = self.params.get(granular_player::DENSITY).max(1.0);
         let per_grain = self.sample_rate / density;
-        let shape = self.params.index_at(filings::WINDOW);
-        let frozen = self.params.on(filings::FREEZE);
+        let shape = self.params.index_at(granular_player::WINDOW);
+        let frozen = self.params.on(granular_player::FREEZE);
 
         // ⛔⛔ **§ 2's *"grain envelopes sum to UNITY"*, and unity is the hard
         // half of that sentence.**
@@ -2180,14 +2181,15 @@ impl StockDevice for Filings {
         // do not touch, and the sum dips to silence between them — that gappy
         // sound *is* what a sparse cloud is, and multiplying it up would only
         // make the gaps louder on either side. So the normaliser stops at 1.0.
-        let grain_frames = (self.params.get(filings::SIZE) * self.sample_rate / 1_000.0).max(2.0);
+        let grain_frames =
+            (self.params.get(granular_player::SIZE) * self.sample_rate / 1_000.0).max(2.0);
         let overlap = grain_frames / per_grain;
         let normalise = (1.0 / (Self::window_mean(shape) * overlap)).min(1.0);
 
         // ⚠ Where the cloud reads from, as a fraction of the source. ⛔ Frozen
         // means the head does NOT advance — which is what makes a grain cloud a
         // texture rather than a slow playback.
-        let position = self.params.get(filings::POSITION) / 100.0;
+        let position = self.params.get(granular_player::POSITION) / 100.0;
         let length = self.rack.get(0).map_or(0.0, |data| {
             #[allow(clippy::cast_precision_loss)]
             let frames = data.frames() as f64;
@@ -2286,11 +2288,11 @@ impl StockDevice for Filings {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Armory
+// Wavelyne Multisampler
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Armory`'s control indices, in panel order.
-mod armory {
+/// `Wavelyne Multisampler`'s control indices, in panel order.
+mod multisampler {
     /// How the zones are laid out.
     pub(super) const ZONE_MAP: usize = 0;
     /// The lowest key the map covers.
@@ -2331,14 +2333,14 @@ mod armory {
     pub(super) const COUNT: usize = LEVEL + 1;
 }
 
-/// ⛔ **How many zones `Armory` has.** ⚠ Eight, in every layout — what changes
+/// ⛔ **How many zones `Wavelyne Multisampler` has.** ⚠ Eight, in every layout — what changes
 /// is whether they are eight key bands, eight velocity layers, or four by two.
-const ARMORY_ZONES: usize = 8;
+const MULTISAMPLER_ZONES: usize = 8;
 
 /// ⛔ **How many alternates each zone holds.** § 2's *"Round Robin 1-8"* is the
 /// count a producer dials; this is the number of slots that have to exist for
 /// the maximum to mean anything.
-const ARMORY_ROUND_ROBINS: usize = 8;
+const MULTISAMPLER_ROUND_ROBINS: usize = 8;
 
 /// ⛔ **How wide the key-by-velocity table is**, in each axis.
 ///
@@ -2347,7 +2349,7 @@ const ARMORY_ROUND_ROBINS: usize = 8;
 /// per note asking each one whether it contains the note — is O(zones) with a
 /// branch per zone, on the audio thread, at exactly the moment a producer is
 /// playing a chord.
-const ARMORY_AXIS: usize = 128;
+const MULTISAMPLER_AXIS: usize = 128;
 
 /// ⛔ **What the table holds at one key and velocity.**
 ///
@@ -2369,8 +2371,8 @@ struct Cell {
     mix: f32,
 }
 
-/// `Armory` — a multisample instrument with key and velocity zones.
-pub(crate) struct Armory {
+/// `Wavelyne Multisampler` — a multisample instrument with key and velocity zones.
+pub(crate) struct Multisampler {
     /// Its controls.
     params: Params,
     /// The zone slots — eight zones of eight alternates.
@@ -2382,7 +2384,7 @@ pub(crate) struct Armory {
     /// ⛔ The flat map, `[key][velocity]`, rebuilt when the layout moves.
     map: Box<[Cell]>,
     /// ⛔ Where each zone's round robin has got to.
-    cursor: [u8; ARMORY_ZONES],
+    cursor: [u8; MULTISAMPLER_ZONES],
     /// How many key bands and velocity layers the current layout has.
     bands: (usize, usize),
     /// Output, smoothed.
@@ -2391,7 +2393,7 @@ pub(crate) struct Armory {
     sample_rate: f64,
 }
 
-impl Armory {
+impl Multisampler {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         let mut made = Self {
@@ -2402,10 +2404,10 @@ impl Armory {
             // ⛔ **Allocated once, here, and never again.** `process` only ever
             // indexes it — § 2's *"zero allocation across 10,000 blocks with 64
             // voices sounding"*.
-            map: vec![Cell::default(); ARMORY_AXIS * ARMORY_AXIS].into_boxed_slice(),
-            cursor: [0; ARMORY_ZONES],
-            bands: (ARMORY_ZONES, 1),
-            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            map: vec![Cell::default(); MULTISAMPLER_AXIS * MULTISAMPLER_AXIS].into_boxed_slice(),
+            cursor: [0; MULTISAMPLER_ZONES],
+            bands: (MULTISAMPLER_ZONES, 1),
+            // ⛔ SD13: per SAMPLE, in seconds — see `ModelledSynth::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         };
@@ -2415,13 +2417,13 @@ impl Armory {
 
     /// ⛔ **How many key bands and velocity layers this layout has.**
     fn layout(&self) -> (usize, usize) {
-        match self.params.index_at(armory::ZONE_MAP) {
+        match self.params.index_at(multisampler::ZONE_MAP) {
             // Eight velocity layers, one band of keys.
-            1 => (1, ARMORY_ZONES),
+            1 => (1, MULTISAMPLER_ZONES),
             // Four key bands, two velocity layers.
             2 => (4, 2),
             // Eight key bands.
-            _ => (ARMORY_ZONES, 1),
+            _ => (MULTISAMPLER_ZONES, 1),
         }
     }
 
@@ -2480,19 +2482,19 @@ impl Armory {
     fn rebuild_map(&mut self) {
         self.bands = self.layout();
         let (key_bands, vel_bands) = self.bands;
-        let key_low = self.params.get(armory::KEY_LOW);
-        let key_high = self.params.get(armory::KEY_HIGH);
-        let vel_low = self.params.get(armory::VEL_LOW) / 100.0;
-        let vel_high = self.params.get(armory::VEL_HIGH) / 100.0;
-        let xfade = (self.params.get(armory::XFADE) / 100.0).clamp(0.0, 1.0);
+        let key_low = self.params.get(multisampler::KEY_LOW);
+        let key_high = self.params.get(multisampler::KEY_HIGH);
+        let vel_low = self.params.get(multisampler::VEL_LOW) / 100.0;
+        let vel_high = self.params.get(multisampler::VEL_HIGH) / 100.0;
+        let xfade = (self.params.get(multisampler::XFADE) / 100.0).clamp(0.0, 1.0);
 
-        for key in 0..ARMORY_AXIS {
+        for key in 0..MULTISAMPLER_AXIS {
             #[allow(clippy::cast_precision_loss)]
             let key_travel = Self::travel(key as f64, key_low, key_high);
-            for velocity in 0..ARMORY_AXIS {
+            for velocity in 0..MULTISAMPLER_AXIS {
                 #[allow(clippy::cast_precision_loss)]
                 let vel_travel = Self::travel(
-                    velocity as f64 / (ARMORY_AXIS as f64 - 1.0),
+                    velocity as f64 / (MULTISAMPLER_AXIS as f64 - 1.0),
                     vel_low,
                     vel_high,
                 );
@@ -2518,7 +2520,7 @@ impl Armory {
                 // layer are contiguous.
                 let zone = |key_band: usize, vel_band: usize| -> u8 {
                     #[allow(clippy::cast_possible_truncation)]
-                    let index = (vel_band * key_bands + key_band).min(ARMORY_ZONES - 1) as u8;
+                    let index = (vel_band * key_bands + key_band).min(MULTISAMPLER_ZONES - 1) as u8;
                     index
                 };
                 let (a, b, u) = if key_u > 0.0 {
@@ -2537,14 +2539,14 @@ impl Armory {
 
                 #[allow(clippy::cast_possible_truncation)]
                 let mix = (u * core::f64::consts::FRAC_PI_2).sin() as f32;
-                self.map[key * ARMORY_AXIS + velocity] = Cell { a, b, mix };
+                self.map[key * MULTISAMPLER_AXIS + velocity] = Cell { a, b, mix };
             }
         }
     }
 
     /// ⛔ **The key a zone's sample is assumed to have been recorded at.**
     ///
-    /// ▶ **The centre of its own range.** `Armory` has no per-zone root note
+    /// ▶ **The centre of its own range.** `Wavelyne Multisampler` has no per-zone root note
     /// control — § 2 does not list one — so the convention has to be something
     /// a producer can predict, and "the middle of the band you dropped it on"
     /// is the one every multisample library is already built around. ⚠ A zone
@@ -2552,8 +2554,8 @@ impl Armory {
     /// which is why the default `Key Low`/`Key High` cover it.
     fn zone_root(&self, zone: usize) -> f64 {
         let (key_bands, _) = self.bands;
-        let key_low = self.params.get(armory::KEY_LOW);
-        let key_high = self.params.get(armory::KEY_HIGH);
+        let key_low = self.params.get(multisampler::KEY_LOW);
+        let key_high = self.params.get(multisampler::KEY_HIGH);
         let band = zone % key_bands.max(1);
         #[allow(clippy::cast_precision_loss)]
         let width = (key_high - key_low) / key_bands.max(1) as f64;
@@ -2570,15 +2572,16 @@ impl Armory {
     /// mechanical-sounding artefact round robins exist to remove.
     fn next_alternate(&mut self, zone: usize) -> usize {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let count = (self.params.get(armory::ROUND_ROBIN) as usize).clamp(1, ARMORY_ROUND_ROBINS);
+        let count = (self.params.get(multisampler::ROUND_ROBIN) as usize)
+            .clamp(1, MULTISAMPLER_ROUND_ROBINS);
         let Some(cursor) = self.cursor.get_mut(zone) else {
-            return zone * ARMORY_ROUND_ROBINS;
+            return zone * MULTISAMPLER_ROUND_ROBINS;
         };
         let taken = usize::from(*cursor) % count;
         #[allow(clippy::cast_possible_truncation)]
         let next = ((taken + 1) % count) as u8;
         *cursor = next;
-        zone * ARMORY_ROUND_ROBINS + taken
+        zone * MULTISAMPLER_ROUND_ROBINS + taken
     }
 
     /// ⛔ **How this device wants one layer of a note struck** — where its
@@ -2608,15 +2611,15 @@ impl Armory {
         // modulation offsets the sinc read phase rather than re-reading from
         // disk"*. ⚠ It is a position in the arena that is already in memory;
         // nothing goes back to the file.
-        let start_ms = self.params.get(armory::START)
-            + self.params.get(armory::START_MOD) * f64::from(velocity);
+        let start_ms = self.params.get(multisampler::START)
+            + self.params.get(multisampler::START_MOD) * f64::from(velocity);
         // ⛔ **In the SAMPLE's frames** — CRD18. The start is a place in the
         // file, and the file's frames are at the file's rate: scaled by the
         // session's, a 44.1 kHz multisample started 8.8 % too far in.
         let start = (start_ms * data.source_rate() / 1_000.0).clamp(0.0, frames - 2.0);
 
-        let cutoff = self.params.get(armory::CUTOFF);
-        let filter_env = self.params.get(armory::FILTER_ENV) / 100.0;
+        let cutoff = self.params.get(multisampler::CUTOFF);
+        let filter_env = self.params.get(multisampler::FILTER_ENV) / 100.0;
         let filter = if cutoff >= 19_900.0 && filter_env <= 0.0 {
             // ⚠ A filter at the top of its range with no envelope is not
             // applied at all rather than applied and inaudible — one fewer
@@ -2626,7 +2629,7 @@ impl Armory {
             Some(sampler::VoiceFilter {
                 kind: sampler::FilterKind::Low,
                 hz: cutoff,
-                q: resonance_q(self.params.get(armory::RESONANCE)),
+                q: resonance_q(self.params.get(multisampler::RESONANCE)),
                 // ⚠ **Five octaves at full**, which takes a cutoff of 200 Hz to
                 // above 6 kHz — the range a sampler's filter envelope is
                 // expected to cover — and stays inside Nyquist from anywhere on
@@ -2642,7 +2645,7 @@ impl Armory {
             velocity: f64::from(velocity),
             gain,
             step,
-            pitch_env_semitones: self.params.get(armory::PITCH_ENV),
+            pitch_env_semitones: self.params.get(multisampler::PITCH_ENV),
             // ⚠ A fixed sweep time rather than a control: § 2 lists `Pitch Env
             // st` and no time beside it, and 40 ms is the length that reads as
             // a bite on a struck sample rather than as a glide.
@@ -2652,10 +2655,10 @@ impl Armory {
             loop_to: 0.0,
             mode: sampler::LoopMode::OneShot,
             envelope: AdsrSettings {
-                attack_s: self.params.get(armory::ATTACK) / 1_000.0,
-                decay_s: self.params.get(armory::DECAY) / 1_000.0,
-                sustain: self.params.get(armory::SUSTAIN) / 100.0,
-                release_s: self.params.get(armory::RELEASE) / 1_000.0,
+                attack_s: self.params.get(multisampler::ATTACK) / 1_000.0,
+                decay_s: self.params.get(multisampler::DECAY) / 1_000.0,
+                sustain: self.params.get(multisampler::SUSTAIN) / 100.0,
+                release_s: self.params.get(multisampler::RELEASE) / 1_000.0,
             },
             filter,
             choke: 0,
@@ -2666,7 +2669,7 @@ impl Armory {
     }
 }
 
-impl StockDevice for Armory {
+impl StockDevice for Multisampler {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -2674,16 +2677,16 @@ impl StockDevice for Armory {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.pool.prepare(MAX_SAMPLER_VOICES, sample_rate);
-        self.cursor = [0; ARMORY_ZONES];
+        self.cursor = [0; MULTISAMPLER_ZONES];
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(armory::LEVEL)));
+            .jump(level::from_db(self.params.get(multisampler::LEVEL)));
         self.rebuild_map();
     }
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(armory::LEVEL)));
+            .jump(level::from_db(self.params.get(multisampler::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -2694,12 +2697,12 @@ impl StockDevice for Armory {
         // table for the previous layout.
         if matches!(
             index,
-            armory::ZONE_MAP
-                | armory::KEY_LOW
-                | armory::KEY_HIGH
-                | armory::VEL_LOW
-                | armory::VEL_HIGH
-                | armory::XFADE
+            multisampler::ZONE_MAP
+                | multisampler::KEY_LOW
+                | multisampler::KEY_HIGH
+                | multisampler::VEL_LOW
+                | multisampler::VEL_HIGH
+                | multisampler::XFADE
         ) {
             self.rebuild_map();
         }
@@ -2721,7 +2724,7 @@ impl StockDevice for Armory {
 
     fn reset(&mut self) {
         self.pool.reset();
-        self.cursor = [0; ARMORY_ZONES];
+        self.cursor = [0; MULTISAMPLER_ZONES];
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -2731,10 +2734,10 @@ impl StockDevice for Armory {
         }
 
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let voices = (self.params.get(armory::VOICES) as usize).clamp(1, MAX_SAMPLER_VOICES);
+        let voices = (self.params.get(multisampler::VOICES) as usize).clamp(1, MAX_SAMPLER_VOICES);
         self.pool.set_limit(voices);
         self.output
-            .set(level::from_db(self.params.get(armory::LEVEL)));
+            .set(level::from_db(self.params.get(multisampler::LEVEL)));
 
         let mut next_note = 0;
         let [out_left, out_right] = &mut block.lanes;
@@ -2747,7 +2750,7 @@ impl StockDevice for Armory {
                     // 255 and the map is 128 keys: it indexed past the end and
                     // panicked on the audio thread. A transposing note device
                     // or a corrupt file is all it takes.
-                    NoteMessage::On { note, .. } if usize::from(note) >= ARMORY_AXIS => {}
+                    NoteMessage::On { note, .. } if usize::from(note) >= MULTISAMPLER_AXIS => {}
                     NoteMessage::On {
                         note,
                         velocity,
@@ -2757,10 +2760,10 @@ impl StockDevice for Armory {
                         // O(1)"* — the arithmetic that decided this was done
                         // when the panel moved.
                         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                        let level = (f64::from(velocity) * (ARMORY_AXIS as f64 - 1.0))
-                            .clamp(0.0, ARMORY_AXIS as f64 - 1.0)
+                        let level = (f64::from(velocity) * (MULTISAMPLER_AXIS as f64 - 1.0))
+                            .clamp(0.0, MULTISAMPLER_AXIS as f64 - 1.0)
                             as usize;
-                        let cell = self.map[usize::from(note) * ARMORY_AXIS + level];
+                        let cell = self.map[usize::from(note) * MULTISAMPLER_AXIS + level];
 
                         // ⛔ **Equal power.** `mix` is the sine of the crossfade
                         // position, so the two gains are a sine and a cosine and
@@ -2815,17 +2818,17 @@ impl StockDevice for Armory {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Muster
+// Wavelyne Section Player
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Muster`'s control indices, in panel order.
-mod muster {
+/// `Wavelyne Section Player`'s control indices, in panel order.
+mod section_player {
     /// ⛔⛔ **WHICH INSTRUMENT THE SECTION PLAYS.**
     ///
-    /// ▶ § 2 says `Muster` *"wraps one instrument"* and does not list a control
+    /// ▶ § 2 says `Wavelyne Section Player` *"wraps one instrument"* and does not list a control
     /// for choosing it — so the first version wrapped whatever the synth's
     /// default patch happened to be, and a section device that can only play
-    /// one sound is not a section device. ⚠ It is `Crucible`'s selector, over
+    /// one sound is not a section device. ⚠ It is `Wavelyne Modelled Synth`'s selector, over
     /// the same thirteen engines, so a producer who knows one knows the other.
     pub(super) const ENGINE: usize = 0;
     /// How many players are in the section.
@@ -2854,14 +2857,14 @@ mod muster {
 }
 
 /// ⛔ **How many players a section can have** — § 2's *"two to twelve"*.
-const MUSTER_PLAYERS: usize = 12;
+const SECTION_PLAYER_PLAYERS: usize = 12;
 
 /// ⛔ **The longest a player can be held back**, in milliseconds — the top of
 /// `Timing Spread`, and what the delay rings are sized for.
-const MUSTER_MAX_TIMING_MS: f64 = 60.0;
+const SECTION_PLAYER_MAX_TIMING_MS: f64 = 60.0;
 
 /// One player of the section.
-struct MusterPlayer {
+struct SectionPlayerVoice {
     /// Its own copy of the instrument — ⛔ **`None` until it will sound.**
     ///
     /// ⚠ Built for the current engine and rate by `prepare` for the players
@@ -2880,7 +2883,7 @@ struct MusterPlayer {
     /// Its own attack offset, in seconds.
     attack: f32,
     /// ⛔ **The attack its patch was built with**, which the offset is ADDED
-    /// to — see `Muster::process` for the `max` it replaced.
+    /// to — see `SectionPlayer::process` for the `max` it replaced.
     authored_attack: f32,
     /// Where it sits in the image.
     pan: (f64, f64),
@@ -2895,13 +2898,13 @@ struct MusterPlayer {
     right: Vec<f32>,
 }
 
-/// `Muster` — one part played by a section.
-pub(crate) struct Muster {
+/// `Wavelyne Section Player` — one part played by a section.
+pub(crate) struct SectionPlayer {
     /// Its controls.
     params: Params,
     /// Up to [`MUSTER_PLAYERS`] of them; only those `Players` has reached hold
-    /// an engine (see `MusterPlayer::engine`).
-    players: Vec<MusterPlayer>,
+    /// an engine (see `SectionPlayerVoice::engine`).
+    players: Vec<SectionPlayerVoice>,
     /// ⛔ Which draw the offsets came from, so a change re-draws once.
     drawn: Option<(u64, u64)>,
     /// ⛔ The track's wheels — TASK-381, every player's.
@@ -2912,13 +2915,13 @@ pub(crate) struct Muster {
     sample_rate: f64,
 }
 
-impl Muster {
+impl SectionPlayer {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            players: (0..MUSTER_PLAYERS)
-                .map(|_| MusterPlayer {
+            players: (0..SECTION_PLAYER_PLAYERS)
+                .map(|_| SectionPlayerVoice {
                     engine: None,
                     late: 0,
                     detune: 0.0,
@@ -2938,7 +2941,7 @@ impl Muster {
                 .collect(),
             drawn: None,
             wheels: Wheels::default(),
-            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            // ⛔ SD13: per SAMPLE, in seconds — see `ModelledSynth::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
@@ -2956,21 +2959,21 @@ impl Muster {
     /// generator and touches twelve engines.
     fn draw(&mut self, project_seed: u64) {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let own = self.params.get(muster::SEED) as u64;
+        let own = self.params.get(section_player::SEED) as u64;
         if self.drawn == Some((project_seed, own)) {
             return;
         }
         self.drawn = Some((project_seed, own));
 
-        let timing_ms = self.params.get(muster::TIMING);
-        let tune_cents = self.params.get(muster::TUNE);
-        let level_db = self.params.get(muster::LEVEL_SPREAD);
-        let attack_ms = self.params.get(muster::ATTACK_SPREAD);
-        let width = self.params.get(muster::WIDTH) / 100.0;
-        let curve = self.params.get(muster::CURVE) / 100.0;
+        let timing_ms = self.params.get(section_player::TIMING);
+        let tune_cents = self.params.get(section_player::TUNE);
+        let level_db = self.params.get(section_player::LEVEL_SPREAD);
+        let attack_ms = self.params.get(section_player::ATTACK_SPREAD);
+        let width = self.params.get(section_player::WIDTH) / 100.0;
+        let curve = self.params.get(section_player::CURVE) / 100.0;
 
         // ⛔ **One stream, drawn in a fixed order**, so the same seed gives the
-        // same section on every machine — the same rule `Filings` follows.
+        // same section on every machine — the same rule `Wavelyne Granular Player` follows.
         let mut dice = rng::stream(project_seed ^ own, "section");
         // ⛔ **The fan spans the players that SOUND, not the pool.** It was
         // spread across all twelve slots whatever `Players` said, so a section
@@ -2979,7 +2982,8 @@ impl Muster {
         // still drawn, in the same order, so a player's offsets do not depend
         // on which draw comes first.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let count = (self.params.get(muster::PLAYERS) as usize).clamp(2, self.players.len());
+        let count =
+            (self.params.get(section_player::PLAYERS) as usize).clamp(2, self.players.len());
         for (index, player) in self.players.iter_mut().enumerate() {
             // ⚠ **The first player is the reference.** A section where every
             // player is late has no anchor, and the part a producer wrote would
@@ -3025,7 +3029,7 @@ impl Muster {
     }
 }
 
-impl StockDevice for Muster {
+impl StockDevice for SectionPlayer {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -3033,11 +3037,11 @@ impl StockDevice for Muster {
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let room = (MUSTER_MAX_TIMING_MS * sample_rate / 1_000.0).ceil() as usize + 2;
+        let room = (SECTION_PLAYER_MAX_TIMING_MS * sample_rate / 1_000.0).ceil() as usize + 2;
         #[allow(clippy::cast_possible_truncation)]
         let rate = sample_rate as f32;
         let kind = EngineKind::ALL
-            .get(self.params.index_at(muster::ENGINE))
+            .get(self.params.index_at(section_player::ENGINE))
             .copied()
             .unwrap_or(EngineKind::Wavetable);
         // ⛔⛔ **ONLY THE PLAYERS THAT WILL SOUND.**
@@ -3047,7 +3051,7 @@ impl StockDevice for Muster {
         // made the gate suite, which builds this device eighty-eight times,
         // stall for minutes. ⚠ And a producer running four players was paying
         // three times over for engines that never rendered a sample.
-        // ⛔ TASK-384B found `new` still paying it: see `MusterPlayer::engine`.
+        // ⛔ TASK-384B found `new` still paying it: see `SectionPlayerVoice::engine`.
         //
         // ⚠ **The rest are built when `Players` rises**, in `set_param`, which
         // runs while the render graph is being assembled — never in the
@@ -3056,9 +3060,10 @@ impl StockDevice for Muster {
         // ⛔ **Side by side** (TASK-384B): a section waits about one engine's
         // time rather than one per player — see `fresh_engines`, which also
         // primes each one's voices here, off the audio thread
-        // (`SynthEngine::prime`, and `Crucible` for what it cost not to).
+        // (`SynthEngine::prime`, and `Wavelyne Modelled Synth` for what it cost not to).
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let wanted = (self.params.get(muster::PLAYERS) as usize).clamp(2, MUSTER_PLAYERS);
+        let wanted =
+            (self.params.get(section_player::PLAYERS) as usize).clamp(2, SECTION_PLAYER_PLAYERS);
         let mut engines = fresh_engines(rate, kind, wanted).into_iter();
         for player in &mut self.players {
             // ⚠ A player past `Players` keeps no engine: the `set_param` that
@@ -3077,21 +3082,21 @@ impl StockDevice for Muster {
         self.draw(0);
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(muster::LEVEL)));
+            .jump(level::from_db(self.params.get(section_player::LEVEL)));
     }
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(muster::LEVEL)));
+            .jump(level::from_db(self.params.get(section_player::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
         self.params.set(index, value);
         // ⛔ **The engine is chosen HERE, off the audio thread**, and every
-        // player's voices are primed with it — see `Crucible::load_engine` for
+        // player's voices are primed with it — see `ModelledSynth::load_engine` for
         // what doing this in the callback cost.
-        if index == muster::ENGINE {
-            let wanted = self.params.index_at(muster::ENGINE);
+        if index == section_player::ENGINE {
+            let wanted = self.params.index_at(section_player::ENGINE);
             if let Some(kind) = EngineKind::ALL.get(wanted) {
                 // ⚠ **Only the players that are built.** A dormant one is
                 // built for the new engine by the loop below if `Players` ever
@@ -3109,19 +3114,20 @@ impl StockDevice for Muster {
         }
         // ⛔ **And any player the new setting needs is BUILT here**, off the
         // audio thread — see `prepare`.
-        if matches!(index, muster::PLAYERS | muster::ENGINE) {
+        if matches!(index, section_player::PLAYERS | section_player::ENGINE) {
             let rate = self.sample_rate;
             #[allow(clippy::cast_possible_truncation)]
             let rate32 = rate as f32;
             let kind = EngineKind::ALL
-                .get(self.params.index_at(muster::ENGINE))
+                .get(self.params.index_at(section_player::ENGINE))
                 .copied()
                 .unwrap_or(EngineKind::Wavetable);
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let wanted = (self.params.get(muster::PLAYERS) as usize).clamp(2, MUSTER_PLAYERS);
+            let wanted = (self.params.get(section_player::PLAYERS) as usize)
+                .clamp(2, SECTION_PLAYER_PLAYERS);
             // ⚠ A player already playing this engine keeps its own; the rest
             // are built together, side by side (TASK-384B, `fresh_engines`).
-            let plays_it = |player: &MusterPlayer| {
+            let plays_it = |player: &SectionPlayerVoice| {
                 player
                     .engine
                     .as_ref()
@@ -3150,14 +3156,14 @@ impl StockDevice for Muster {
         // callback reading offsets for the previous setting.
         if matches!(
             index,
-            muster::PLAYERS
-                | muster::TIMING
-                | muster::TUNE
-                | muster::LEVEL_SPREAD
-                | muster::ATTACK_SPREAD
-                | muster::WIDTH
-                | muster::SEED
-                | muster::CURVE
+            section_player::PLAYERS
+                | section_player::TIMING
+                | section_player::TUNE
+                | section_player::LEVEL_SPREAD
+                | section_player::ATTACK_SPREAD
+                | section_player::WIDTH
+                | section_player::SEED
+                | section_player::CURVE
         ) {
             self.drawn = None;
             self.draw(0);
@@ -3171,13 +3177,13 @@ impl StockDevice for Muster {
     fn latency_samples(&self) -> u32 {
         // ⚠ **None.** A player is held *back*, which is a delay inside the
         // section rather than a delay of the section: the first player is the
-        // reference and it is never late. See `Muster::draw`.
+        // reference and it is never late. See `SectionPlayer::draw`.
         0
     }
 
     fn reset(&mut self) {
         for player in &mut self.players {
-            // ⛔ **Emptied, not released** — see `Crucible::reset`. ⚠ Only a
+            // ⛔ **Emptied, not released** — see `ModelledSynth::reset`. ⚠ Only a
             // player that has an engine worth emptying: a dormant one never
             // rendered, and rebuilding its reverb is work for nothing.
             if let Some(engine) = player.engine.as_mut() {
@@ -3200,11 +3206,12 @@ impl StockDevice for Muster {
         self.draw(block.context.seed);
 
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let players = (self.params.get(muster::PLAYERS) as usize).clamp(2, MUSTER_PLAYERS);
+        let players =
+            (self.params.get(section_player::PLAYERS) as usize).clamp(2, SECTION_PLAYER_PLAYERS);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let voices = (self.params.get(muster::VOICES) as usize).clamp(1, 64);
+        let voices = (self.params.get(section_player::VOICES) as usize).clamp(1, 64);
         self.output
-            .set(level::from_db(self.params.get(muster::LEVEL)));
+            .set(level::from_db(self.params.get(section_player::LEVEL)));
 
         // ⛔ **Every player gets the same notes, detuned and delayed its own
         // way.** ⚠ The detune is applied to the patch rather than to the note,
@@ -3264,7 +3271,7 @@ impl StockDevice for Muster {
                 }
                 match note.message {
                     // ⚠ Its own pan and fine pitch (TASK-398C) are not heard:
-                    // see `Crucible::process` for what it would take.
+                    // see `ModelledSynth::process` for what it would take.
                     NoteMessage::On { note, velocity, .. } => engine.note_on(note, velocity),
                     NoteMessage::Off { note, .. } => engine.note_off(note),
                     NoteMessage::AllOff => engine.all_notes_off(),
@@ -3323,7 +3330,7 @@ impl StockDevice for Muster {
                 left += heard_left * player.gain * player.pan.0;
                 right += heard_right * player.gain * player.pan.1;
             }
-            // ⛔ SD13: per sample — see `Crucible::process`.
+            // ⛔ SD13: per sample — see `ModelledSynth::process`.
             let output = self.output.advance();
             out_left[index] = left * share * output;
             out_right[index] = right * share * output;
@@ -3332,11 +3339,11 @@ impl StockDevice for Muster {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Quiver
+// Wavelyne Instrument Rack
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Quiver`'s control indices, in panel order.
-mod quiver {
+/// `Wavelyne Instrument Rack`'s control indices, in panel order.
+mod instrument_rack {
     /// How many chains it has.
     pub(super) const CHAINS: usize = 8;
     /// Which engine chain *n* plays. ⚠ Four controls a chain, interleaved.
@@ -3360,9 +3367,9 @@ mod quiver {
 }
 
 /// One chain of the rack.
-struct QuiverChain {
+struct InstrumentRackChain {
     /// The instrument it plays — ⛔ **`None` until it can sound.** ⚠ A chain
-    /// that cannot sound never gets one — see `Quiver::load_engines`. ⛔ Nor
+    /// that cannot sound never gets one — see `InstrumentRack::load_engines`. ⛔ Nor
     /// does `new` build one (TASK-384B): it built all eight, which `prepare`
     /// then set aside, so a rack whose one audible chain plays paid for nine
     /// engines. See [`fresh_engine`].
@@ -3374,13 +3381,13 @@ struct QuiverChain {
     right: Vec<f32>,
 }
 
-/// `Quiver` — layer and split instruments in one rack.
-pub(crate) struct Quiver {
+/// `Wavelyne Instrument Rack` — layer and split instruments in one rack.
+pub(crate) struct InstrumentRack {
     /// Its controls.
     params: Params,
-    /// Up to [`quiver::CHAINS`] of them; only those that can sound hold an
-    /// engine (see `QuiverChain::engine`).
-    chains: Vec<QuiverChain>,
+    /// Up to [`instrument_rack::CHAINS`] of them; only those that can sound hold an
+    /// engine (see `InstrumentRackChain::engine`).
+    chains: Vec<InstrumentRackChain>,
     /// ⛔ The track's wheels — TASK-381, every chain's.
     wheels: Wheels,
     /// Output, smoothed.
@@ -3389,13 +3396,13 @@ pub(crate) struct Quiver {
     sample_rate: f64,
 }
 
-impl Quiver {
+impl InstrumentRack {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            chains: (0..quiver::CHAINS)
-                .map(|_| QuiverChain {
+            chains: (0..instrument_rack::CHAINS)
+                .map(|_| InstrumentRackChain {
                     engine: None,
                     loaded: usize::MAX,
                     left: vec![0.0; 1],
@@ -3403,7 +3410,7 @@ impl Quiver {
                 })
                 .collect(),
             wheels: Wheels::default(),
-            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            // ⛔ SD13: per SAMPLE, in seconds — see `ModelledSynth::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
@@ -3425,12 +3432,12 @@ impl Quiver {
         #[allow(clippy::cast_possible_truncation)]
         let rate = self.sample_rate as f32;
         for index in 0..self.chains.len() {
-            let first = quiver::CHAIN + index * quiver::PER_CHAIN;
-            let wanted = self.params.index_at(first + quiver::OF_ENGINE);
+            let first = instrument_rack::CHAIN + index * instrument_rack::PER_CHAIN;
+            let wanted = self.params.index_at(first + instrument_rack::OF_ENGINE);
             // ⚠ Silent and empty is the default for seven of the eight.
-            let audible = self.params.get(first + quiver::OF_GAIN) > -60.0
-                && self.params.get(first + quiver::OF_KEY_HIGH)
-                    > self.params.get(first + quiver::OF_KEY_LOW);
+            let audible = self.params.get(first + instrument_rack::OF_GAIN) > -60.0
+                && self.params.get(first + instrument_rack::OF_KEY_HIGH)
+                    > self.params.get(first + instrument_rack::OF_KEY_LOW);
             let chain = &mut self.chains[index];
             if !audible || wanted == chain.loaded {
                 continue;
@@ -3457,10 +3464,10 @@ impl Quiver {
     /// instruments are uncorrelated, so their powers add; a linear fade between
     /// them dips 3 dB in the middle, which is the hole every naïve split has.
     fn zone_gain(&self, index: usize, note: u8) -> f64 {
-        let first = quiver::CHAIN + index * quiver::PER_CHAIN;
-        let low = self.params.get(first + quiver::OF_KEY_LOW);
-        let high = self.params.get(first + quiver::OF_KEY_HIGH);
-        let fade = self.params.get(quiver::FADE);
+        let first = instrument_rack::CHAIN + index * instrument_rack::PER_CHAIN;
+        let low = self.params.get(first + instrument_rack::OF_KEY_LOW);
+        let high = self.params.get(first + instrument_rack::OF_KEY_HIGH);
+        let fade = self.params.get(instrument_rack::FADE);
         let note = f64::from(note);
 
         // ⚠ **Half-open**, so two zones that meet at a key do not both claim
@@ -3482,7 +3489,7 @@ impl Quiver {
     }
 }
 
-impl StockDevice for Quiver {
+impl StockDevice for InstrumentRack {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -3500,19 +3507,19 @@ impl StockDevice for Quiver {
         self.load_engines();
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(quiver::LEVEL)));
+            .jump(level::from_db(self.params.get(instrument_rack::LEVEL)));
     }
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(quiver::LEVEL)));
+            .jump(level::from_db(self.params.get(instrument_rack::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
         self.params.set(index, value);
         // ⛔ **The engines are chosen HERE, off the audio thread** — and any of
         // a chain's four controls can make it audible, so all four re-consider.
-        if index < quiver::FADE {
+        if index < instrument_rack::FADE {
             self.load_engines();
         }
     }
@@ -3526,7 +3533,7 @@ impl StockDevice for Quiver {
     }
 
     fn reset(&mut self) {
-        // ⛔ **Emptied, not released** — see `Crucible::reset`. ⚠ Only the
+        // ⛔ **Emptied, not released** — see `ModelledSynth::reset`. ⚠ Only the
         // chains that have an engine: an unbuilt one never rendered.
         for engine in self
             .chains
@@ -3543,9 +3550,9 @@ impl StockDevice for Quiver {
             return;
         }
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let voices = (self.params.get(quiver::VOICES) as usize).clamp(1, 64);
+        let voices = (self.params.get(instrument_rack::VOICES) as usize).clamp(1, 64);
         self.output
-            .set(level::from_db(self.params.get(quiver::LEVEL)));
+            .set(level::from_db(self.params.get(instrument_rack::LEVEL)));
 
         let take = frames.min(self.chains[0].left.len());
         for index in 0..self.chains.len() {
@@ -3586,7 +3593,7 @@ impl StockDevice for Quiver {
                 };
                 match note.message {
                     // ⚠ Its own pan and fine pitch (TASK-398C) are not heard:
-                    // see `Crucible::process` for what it would take.
+                    // see `ModelledSynth::process` for what it would take.
                     NoteMessage::On { note, velocity, .. } => {
                         if gain > 0.0 {
                             #[allow(clippy::cast_possible_truncation)]
@@ -3630,9 +3637,9 @@ impl StockDevice for Quiver {
 
         // ⚠ Each chain's gain, once a block — eight `powf` a frame for controls
         // that cannot move inside one.
-        let gains: [f64; quiver::CHAINS] = core::array::from_fn(|index| {
-            let first = quiver::CHAIN + index * quiver::PER_CHAIN;
-            level::from_db(self.params.get(first + quiver::OF_GAIN))
+        let gains: [f64; instrument_rack::CHAINS] = core::array::from_fn(|index| {
+            let first = instrument_rack::CHAIN + index * instrument_rack::PER_CHAIN;
+            level::from_db(self.params.get(first + instrument_rack::OF_GAIN))
         });
         let [out_left, out_right] = &mut block.lanes;
         for frame in 0..take {
@@ -3642,7 +3649,7 @@ impl StockDevice for Quiver {
                 left += f64::from(chain.left[frame]) * gain;
                 right += f64::from(chain.right[frame]) * gain;
             }
-            // ⛔ SD13: per sample — see `Crucible::process`.
+            // ⛔ SD13: per sample — see `ModelledSynth::process`.
             let output = self.output.advance();
             out_left[frame] = left * output;
             out_right[frame] = right * output;
@@ -3703,7 +3710,7 @@ mod tests {
 
     #[test]
     fn the_index_constants_name_the_controls_the_registry_has() {
-        let spec = registry::find("crucible").expect("in the roster");
+        let spec = registry::find("modelled_synth").expect("in the roster");
         let ids = [
             "engine",
             "glide",
@@ -3725,48 +3732,48 @@ mod tests {
             .flat_map(|key| fields.iter().map(move |field| format!("env_{key}_{field}")))
             .collect();
         assert_eq!(spec.params.len(), ids.len() + envelopes.len());
-        assert_eq!(spec.params.len(), crucible::COUNT);
+        assert_eq!(spec.params.len(), modelled_synth::COUNT);
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
         }
         for (offset, id) in envelopes.iter().enumerate() {
             assert_eq!(
-                spec.params[crucible::ENVELOPE_BASE + offset].id,
+                spec.params[modelled_synth::ENVELOPE_BASE + offset].id,
                 id.as_str(),
                 "at {offset} past the row"
             );
         }
         for (field, at) in [
-            ("on", crucible::ON),
-            ("depth", crucible::DEPTH),
-            ("shape_a", crucible::SHAPE_A),
-            ("shape_b", crucible::SHAPE_B),
-            ("morph", crucible::MORPH),
-            ("scale", crucible::SCALE),
-            ("velocity", crucible::VELOCITY),
-            ("key", crucible::KEY),
-            ("sync", crucible::SYNC),
-            ("trigger", crucible::TRIGGER),
+            ("on", modelled_synth::ON),
+            ("depth", modelled_synth::DEPTH),
+            ("shape_a", modelled_synth::SHAPE_A),
+            ("shape_b", modelled_synth::SHAPE_B),
+            ("morph", modelled_synth::MORPH),
+            ("scale", modelled_synth::SCALE),
+            ("velocity", modelled_synth::VELOCITY),
+            ("key", modelled_synth::KEY),
+            ("sync", modelled_synth::SYNC),
+            ("trigger", modelled_synth::TRIGGER),
         ] {
             assert_eq!(fields[at], field, "{field} is not at {at}");
         }
         // ⚠ A shape selector offers the runtime's starting shapes, in its
         // order, and then *Drawn*.
-        let shape_a = &spec.params[crucible::ENVELOPE_BASE + crucible::SHAPE_A];
+        let shape_a = &spec.params[modelled_synth::ENVELOPE_BASE + modelled_synth::SHAPE_A];
         assert_eq!(
-            &shape_a.choices[..crucible::DRAWN],
+            &shape_a.choices[..modelled_synth::DRAWN],
             &crate::contour::Starting::NAMES[..]
         );
-        assert_eq!(shape_a.choices.get(crucible::DRAWN), Some(&"Drawn"));
-        assert_eq!(shape_a.choices.len(), crucible::DRAWN + 1);
+        assert_eq!(shape_a.choices.get(modelled_synth::DRAWN), Some(&"Drawn"));
+        assert_eq!(shape_a.choices.len(), modelled_synth::DRAWN + 1);
 
         // ⛔ **Every device in this module, and the COUNT is the whole point.**
         // A device reads its controls by index on the audio thread; reordering
         // a panel without moving the constants points the cutoff knob at the
         // resonance, which is a device that works and is wrong.
         for (type_id, count, first, last) in [
-            ("flint", flint::COUNT, "start", "level"),
-            ("hammer", hammer::COUNT, "start", "level"),
+            ("sampler", sampler_device::COUNT, "start", "level"),
+            ("drum_sampler", drum_sampler::COUNT, "start", "level"),
         ] {
             let spec = registry::find(type_id).expect("in the roster");
             assert_eq!(spec.params.len(), count, "{type_id} control count");
@@ -3776,7 +3783,7 @@ mod tests {
             // nothing can give a sound to.
             assert!(!spec.samples.is_empty(), "{type_id} has no sample slot");
         }
-        // ⚠ `bench`, the drum machine since TASK-380, holds its own indices in
+        // ⚠ `drum_machine`, the drum machine since TASK-380, holds its own indices in
         // `devices::drums`.
     }
 
@@ -3785,8 +3792,8 @@ mod tests {
         // ⛔ TASK-192's warning, as a gate: "a panel that only exposes what a
         // wavetable needs makes the other 36 unreachable." The selector's
         // range is the imported crate's own count, so it cannot be short.
-        let spec = registry::find("crucible").expect("in the roster");
-        let engine = &spec.params[crucible::ENGINE];
+        let spec = registry::find("modelled_synth").expect("in the roster");
+        let engine = &spec.params[modelled_synth::ENGINE];
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let reachable = (engine.max - engine.min).round() as usize + 1;
         assert_eq!(
@@ -3803,7 +3810,7 @@ mod tests {
         // ⛔ **"What calls this?"** at the largest scale in the product: 33k
         // lines of imported DSP that never render a note would be the
         // mechanism-with-no-caller defect at its most expensive.
-        let mut device = registry::build("crucible", GATE_RATE, 256).expect("built");
+        let mut device = registry::build("modelled_synth", GATE_RATE, 256).expect("built");
 
         let quiet = play(device.as_mut(), &[], 4_096);
         assert!(
@@ -3829,7 +3836,7 @@ mod tests {
         // ⛔ The reason the block is split at each note. A note placed 200
         // frames in must leave the first 200 silent — otherwise every note in
         // the product is up to a block early, which on a hi-hat is a flam.
-        let mut device = registry::build("crucible", GATE_RATE, 256).expect("built");
+        let mut device = registry::build("modelled_synth", GATE_RATE, 256).expect("built");
         let played = play(
             device.as_mut(),
             &[TimedNote {
@@ -3855,7 +3862,7 @@ mod tests {
         // an all-off is a DECAYING TAIL — which is right, and is what a real
         // instrument does when you lift your hands. Demanding silence would
         // have meant flushing a reverb on every seek, which is a click.
-        let mut device = registry::build("crucible", GATE_RATE, 256).expect("built");
+        let mut device = registry::build("modelled_synth", GATE_RATE, 256).expect("built");
         let sounding = play(
             device.as_mut(),
             &[TimedNote {
@@ -3911,8 +3918,8 @@ mod tests {
         // belongs — and the poke started being overwritten on the first block.
         // ⛔ Turning `Reverb` up is what a producer actually does, and the
         // patch's own reverb ships at `width: 1.0`, so it is a genuine pair.
-        let mut device = registry::build("crucible", GATE_RATE, 256).expect("built");
-        device.set_param(crucible::MACRO, 50.0);
+        let mut device = registry::build("modelled_synth", GATE_RATE, 256).expect("built");
+        device.set_param(modelled_synth::MACRO, 50.0);
         let (left, right) = play_stereo(
             device.as_mut(),
             &[TimedNote {
@@ -3939,8 +3946,8 @@ mod tests {
         // reachable from the panel and silent — or worse, a NaN — would be
         // found by a producer rather than by a test.
         for index in 0..engine_count() {
-            let mut device = registry::build("crucible", GATE_RATE, 256).expect("built");
-            device.set_param(crucible::ENGINE, index as f64);
+            let mut device = registry::build("modelled_synth", GATE_RATE, 256).expect("built");
+            device.set_param(modelled_synth::ENGINE, index as f64);
             let played = play(
                 device.as_mut(),
                 &[TimedNote {
@@ -3964,7 +3971,7 @@ mod tests {
     }
 
     // ───────────────────────────────────────────────────────────────────────
-    // ⛔ Flint and Hammer — § 2's realism gates
+    // ⛔ Wavelyne Sampler and Wavelyne Drum Sampler — § 2's realism gates
     // ───────────────────────────────────────────────────────────────────────
 
     /// ⛔ **A source with content near its own Nyquist**, which is what makes a
@@ -4026,19 +4033,19 @@ mod tests {
     }
 
     #[test]
-    fn flint_transposed_two_octaves_does_not_fold_its_own_source() {
-        // ⛔⛔ **§ 2'S REALISM GATE for `Flint`** — *"aliasing floor at or below
+    fn sampler_transposed_two_octaves_does_not_fold_its_own_source() {
+        // ⛔⛔ **§ 2'S REALISM GATE for `Wavelyne Sampler`** — *"aliasing floor at or below
         // −96 dBFS on a 1 kHz sine transposed +24 st."*
         //
         // ▶ Read at 4×, the source's 1 kHz partial becomes 4 kHz and its 9 kHz
         // partial would become 36 kHz — above Nyquist, so it folds to 12 kHz
         // unless the read head band-limits to the rate it is reading at.
-        let mut device = registry::build("flint", GATE_RATE, 512).expect("built");
+        let mut device = registry::build("sampler", GATE_RATE, 512).expect("built");
         device.load_sample(0, Some(folding_source(1 << 17)));
         // ⚠ Loop it, so the render is a steady tone rather than a one-shot that
         // ends part-way through the analysis window.
-        device.set_param(flint::LOOP_MODE, 1.0);
-        device.set_param(flint::ATTACK, 0.0);
+        device.set_param(sampler_device::LOOP_MODE, 1.0);
+        device.set_param(sampler_device::ATTACK, 0.0);
 
         // +24 semitones above the unity note.
         let played = play(device.as_mut(), &[hit(84, 1.0)], 1 << 14);
@@ -4064,28 +4071,28 @@ mod tests {
         // the presence half: the same content through an UNSCALED head folds at
         // about −10 dB.
         //
-        // ▶ **So what this asserts is that `Flint` USES that head**, which is
+        // ▶ **So what this asserts is that `Wavelyne Sampler` USES that head**, which is
         // the device-level question. −80 dB is comfortably inside what this
         // window can resolve and seventy decibels below what a naive
         // interpolator gives.
         let worst = worst_other_bin(settled, 4_000.0, 8);
         assert!(
             worst < -80.0,
-            "a fold at {worst:.1} dB — `Flint` is not reading through the band-limited head"
+            "a fold at {worst:.1} dB — `Wavelyne Sampler` is not reading through the band-limited head"
         );
     }
 
     #[test]
-    fn flint_with_no_sample_is_silent_and_never_panics() {
+    fn sampler_with_no_sample_is_silent_and_never_panics() {
         // ⚠ The ordinary state of a sampler a producer has just added. A device
         // that panicked here would take the audio thread with it.
-        let mut device = registry::build("flint", GATE_RATE, 512).expect("built");
+        let mut device = registry::build("sampler", GATE_RATE, 512).expect("built");
         let played = play(device.as_mut(), &[hit(60, 1.0)], 4_096);
         assert!(played.iter().all(|sample| sample.abs() < f64::EPSILON));
     }
 
     #[test]
-    fn flint_plays_a_44_1_sample_at_pitch_in_a_48_session() {
+    fn sampler_plays_a_44_1_sample_at_pitch_in_a_48_session() {
         // ⛔ **The rate and the transposition are ONE ratio**, so a sample
         // recorded at 44.1 kHz plays at its own pitch rather than 8.8 % sharp.
         // ⚠ The failure this catches sounds like a slightly out-of-tune kit and
@@ -4102,10 +4109,10 @@ mod tests {
             .collect();
         let data = Arc::new(SampleData::from_lanes(lane.clone(), lane, 44_100.0));
 
-        let mut device = registry::build("flint", GATE_RATE, 512).expect("built");
+        let mut device = registry::build("sampler", GATE_RATE, 512).expect("built");
         device.load_sample(0, Some(data));
-        device.set_param(flint::LOOP_MODE, 1.0);
-        device.set_param(flint::ATTACK, 0.0);
+        device.set_param(sampler_device::LOOP_MODE, 1.0);
+        device.set_param(sampler_device::ATTACK, 0.0);
 
         let played = play(device.as_mut(), &[hit(60, 1.0)], 1 << 14);
         let settled = &played[2_048..10_240];
@@ -4118,8 +4125,8 @@ mod tests {
     }
 
     #[test]
-    fn hammer_retriggers_without_a_click() {
-        // ⛔⛔ **§ 2'S REALISM GATE for `Hammer`** — *"retrigger click at or
+    fn drum_sampler_retriggers_without_a_click() {
+        // ⛔⛔ **§ 2'S REALISM GATE for `Wavelyne Drum Sampler`** — *"retrigger click at or
         // below −72 dBFS peak against the running tail."*
         //
         // ▶ One voice retriggered from sample zero is a step from wherever the
@@ -4142,11 +4149,11 @@ mod tests {
         let lane = vec![0.7_f32; frames];
         let data = Arc::new(SampleData::from_lanes(lane.clone(), lane, GATE_RATE));
         let pad = || {
-            let mut device = registry::build("hammer", GATE_RATE, 512).expect("built");
+            let mut device = registry::build("drum_sampler", GATE_RATE, 512).expect("built");
             device.load_sample(0, Some(Arc::clone(&data)));
-            device.set_param(hammer::ATTACK, 0.0);
-            device.set_param(hammer::HOLD, 1_000.0);
-            device.set_param(hammer::DECAY, 1_000.0);
+            device.set_param(drum_sampler::ATTACK, 0.0);
+            device.set_param(drum_sampler::HOLD, 1_000.0);
+            device.set_param(drum_sampler::DECAY, 1_000.0);
             device
         };
 
@@ -4186,12 +4193,12 @@ mod tests {
     }
 
     #[test]
-    fn hammer_declares_its_oversampler_only_when_it_is_driving() {
+    fn drum_sampler_declares_its_oversampler_only_when_it_is_driving() {
         // ⚠ The half-band filters cost real samples. Declaring them while the
         // stage is bypassed pulls the whole track early for nothing.
-        let mut device = registry::build("hammer", GATE_RATE, 512).expect("built");
+        let mut device = registry::build("drum_sampler", GATE_RATE, 512).expect("built");
         assert_eq!(device.latency_samples(), 0, "undriven, it delays nothing");
-        device.set_param(hammer::DRIVE, 24.0);
+        device.set_param(drum_sampler::DRIVE, 24.0);
         assert!(
             device.latency_samples() > 0,
             "driven, it runs an oversampler and must say so"
@@ -4199,18 +4206,18 @@ mod tests {
     }
 
     #[test]
-    fn hammer_pans_its_pad_without_moving_the_drive_across_the_image() {
+    fn drum_sampler_pans_its_pad_without_moving_the_drive_across_the_image() {
         // ⛔ A pad is ONE sound. Driving the two channels independently makes
         // the distortion wander as the level moves, which is a stereo image a
         // producer cannot mix.
         let frames = 1 << 14;
         let lane = vec![0.5_f32; frames];
         let data = Arc::new(SampleData::from_lanes(lane.clone(), lane, GATE_RATE));
-        let mut device = registry::build("hammer", GATE_RATE, 512).expect("built");
+        let mut device = registry::build("drum_sampler", GATE_RATE, 512).expect("built");
         device.load_sample(0, Some(data));
-        device.set_param(hammer::ATTACK, 0.0);
-        device.set_param(hammer::HOLD, 500.0);
-        device.set_param(hammer::PAN, 100.0);
+        device.set_param(drum_sampler::ATTACK, 0.0);
+        device.set_param(drum_sampler::HOLD, 500.0);
+        device.set_param(drum_sampler::PAN, 100.0);
 
         let (left, right) = play_stereo(device.as_mut(), &[hit(60, 1.0)], 4_096);
         let energy = |lane: &[f64]| lane.iter().map(|x| x * x).sum::<f64>();
@@ -4224,10 +4231,10 @@ mod tests {
     // ⛔ The macro row — owner instruction, 2026-08-29
     // ───────────────────────────────────────────────────────────────────────
 
-    /// A `Crucible` on `engine`, with one macro at `percent`.
+    /// An `Wavelyne Modelled Synth` on `engine`, with one macro at `percent`.
     fn with_macro(engine: f64, which: usize, percent: f64) -> Box<dyn StockDevice> {
-        let mut device = registry::build("crucible", GATE_RATE, 512).expect("built");
-        device.set_param(crucible::ENGINE, engine);
+        let mut device = registry::build("modelled_synth", GATE_RATE, 512).expect("built");
+        device.set_param(modelled_synth::ENGINE, engine);
         device.set_param(which, percent);
         // ⚠ One block, so `apply_macros` has actually run: the row is written
         // into the patch from `process`, not from `set_param`.
@@ -4246,17 +4253,17 @@ mod tests {
         // ⚠ Asserted on the PATCH, which is the engine's own single source of
         // truth, rather than on the audio: a macro at 12 % is a real change the
         // ear would argue about and a field comparison would not.
-        let quiet = registry::build("crucible", GATE_RATE, 512).expect("built");
+        let quiet = registry::build("modelled_synth", GATE_RATE, 512).expect("built");
         assert!(
-            quiet.param(crucible::REVERB).abs() < f64::EPSILON,
+            quiet.param(modelled_synth::REVERB).abs() < f64::EPSILON,
             "the row should start at zero, or 'it changed' proves nothing"
         );
 
         for (which, name) in [
-            (crucible::REVERB, "reverb"),
-            (crucible::DELAY, "delay"),
-            (crucible::DRIVE, "drive"),
-            (crucible::PITCH, "pitch"),
+            (modelled_synth::REVERB, "reverb"),
+            (modelled_synth::DELAY, "delay"),
+            (modelled_synth::DRIVE, "drive"),
+            (modelled_synth::PITCH, "pitch"),
         ] {
             let device = with_macro(0.0, which, 100.0);
             assert!(
@@ -4272,21 +4279,21 @@ mod tests {
         // would answer a turned knob with SILENCE** — which reads as a broken
         // control rather than a bypassed stage. ⚠ This is the half that is easy
         // to leave out, because setting `mix` alone compiles and looks right.
-        let device = with_macro(0.0, crucible::REVERB, 80.0);
+        let device = with_macro(0.0, modelled_synth::REVERB, 80.0);
         // ⚠ Read back through the device's own parameter, then measured in the
         // audio: a reverb that is on makes a tail, and a tail is the only proof
         // that does not reach inside the engine.
-        assert!((device.param(crucible::REVERB) - 80.0).abs() < 1e-9);
+        assert!((device.param(modelled_synth::REVERB) - 80.0).abs() < 1e-9);
 
         let dry = {
-            let mut d = registry::build("crucible", GATE_RATE, 512).expect("built");
-            d.set_param(crucible::ENGINE, 0.0);
+            let mut d = registry::build("modelled_synth", GATE_RATE, 512).expect("built");
+            d.set_param(modelled_synth::ENGINE, 0.0);
             play(d.as_mut(), &[hit(60, 1.0)], 16_384)
         };
         let wet = {
-            let mut d = registry::build("crucible", GATE_RATE, 512).expect("built");
-            d.set_param(crucible::ENGINE, 0.0);
-            d.set_param(crucible::REVERB, 100.0);
+            let mut d = registry::build("modelled_synth", GATE_RATE, 512).expect("built");
+            d.set_param(modelled_synth::ENGINE, 0.0);
+            d.set_param(modelled_synth::REVERB, 100.0);
             play(d.as_mut(), &[hit(60, 1.0)], 16_384)
         };
         let energy = |signal: &[f64]| signal.iter().map(|x| x * x).sum::<f64>();
@@ -4311,9 +4318,9 @@ mod tests {
         // vibrato is a slow pitch movement, so a held note rendered with the
         // macro at full has to differ from the same note with it at zero.
         let render = |percent: f64| -> Vec<f64> {
-            let mut device = registry::build("crucible", GATE_RATE, 512).expect("built");
-            device.set_param(crucible::ENGINE, 3.0);
-            device.set_param(crucible::PITCH, percent);
+            let mut device = registry::build("modelled_synth", GATE_RATE, 512).expect("built");
+            device.set_param(modelled_synth::ENGINE, 3.0);
+            device.set_param(modelled_synth::PITCH, percent);
             // ⚠ Long enough for the vibrato's own delay to pass — `bowed.rs`
             // gives it one, because *"players never start with it"*.
             play(device.as_mut(), &[hit(60, 1.0)], 48_000)
@@ -4340,12 +4347,12 @@ mod tests {
         // ⛔ A device reads its controls BY INDEX on the audio thread. If the
         // row's constants and the registry's order ever disagree, `Reverb`
         // silently drives the drive.
-        let spec = registry::find("crucible").expect("in the roster");
+        let spec = registry::find("modelled_synth").expect("in the roster");
         let row = ["macro_reverb", "macro_delay", "macro_drive", "macro_pitch"];
-        assert_eq!(spec.params.len(), crucible::COUNT);
+        assert_eq!(spec.params.len(), modelled_synth::COUNT);
         for (offset, id) in row.iter().enumerate() {
             assert_eq!(
-                spec.params[crucible::MACRO + offset].id,
+                spec.params[modelled_synth::MACRO + offset].id,
                 *id,
                 "the row is out of order at {offset}"
             );
@@ -4360,7 +4367,7 @@ mod tests {
 
     /// ⛔ **A source for the cloud** — `frames` of a steady 1.0 in both lanes.
     ///
-    /// ▶ **DC on purpose.** `Filings`'s claim is about *envelopes*, and against
+    /// ▶ **DC on purpose.** `Wavelyne Granular Player`'s claim is about *envelopes*, and against
     /// a constant source the output IS the sum of the grain windows: no source
     /// content to confuse a flatness measurement with.
     fn flat_source(frames: usize) -> Arc<SampleData> {
@@ -4368,9 +4375,9 @@ mod tests {
         Arc::new(SampleData::from_lanes(lane.clone(), lane, GATE_RATE))
     }
 
-    /// A `Filings` with `source` loaded and nothing else changed.
+    /// An `Wavelyne Granular Player` with `source` loaded and nothing else changed.
     fn cloud(source: Arc<SampleData>) -> Box<dyn StockDevice> {
-        let mut device = registry::build("filings", GATE_RATE, 256).expect("built");
+        let mut device = registry::build("granular_player", GATE_RATE, 256).expect("built");
         device.load_sample(0, Some(source));
         device
     }
@@ -4379,7 +4386,7 @@ mod tests {
     fn filingss_index_constants_name_the_controls_the_registry_has() {
         // ⛔ A device reads its controls by index on the audio thread. Reorder
         // the panel without moving the constants and `Density` drives `Pitch`.
-        let spec = registry::find("filings").expect("in the roster");
+        let spec = registry::find("granular_player").expect("in the roster");
         let ids = [
             "position",
             "spray",
@@ -4394,7 +4401,7 @@ mod tests {
             "seed",
             "level",
         ];
-        assert_eq!(spec.params.len(), filings::COUNT);
+        assert_eq!(spec.params.len(), granular_player::COUNT);
         assert_eq!(spec.params.len(), ids.len());
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
@@ -4415,10 +4422,10 @@ mod tests {
         // bits, not a tolerance.
         let render = |seed: f64| -> Vec<u64> {
             let mut device = cloud(flat_source(1 << 16));
-            device.set_param(filings::SEED, seed);
-            device.set_param(filings::SPRAY, 500.0);
-            device.set_param(filings::PITCH_SPRAY, 400.0);
-            device.set_param(filings::PAN_SPRAY, 100.0);
+            device.set_param(granular_player::SEED, seed);
+            device.set_param(granular_player::SPRAY, 500.0);
+            device.set_param(granular_player::PITCH_SPRAY, 400.0);
+            device.set_param(granular_player::PAN_SPRAY, 100.0);
             play(device.as_mut(), &[], 24_000)
                 .iter()
                 .map(|x| x.to_bits())
@@ -4450,7 +4457,7 @@ mod tests {
         // rewind cannot drift — and `process` does NOT, which is SD17: see
         // `filingss_spray_scatters_every_grain_and_not_the_whole_cloud`.
         let mut device = cloud(flat_source(1 << 16));
-        device.set_param(filings::SPRAY, 500.0);
+        device.set_param(granular_player::SPRAY, 500.0);
         let first = play(device.as_mut(), &[], 8_192);
         device.reset();
         let second = play(device.as_mut(), &[], 8_192);
@@ -4490,12 +4497,12 @@ mod tests {
         const UNITY: f64 = core::f64::consts::FRAC_1_SQRT_2;
         let measure = |shape: f64, density: f64, size: f64| -> (f64, f64) {
             let mut device = cloud(flat_source(1 << 17));
-            device.set_param(filings::DENSITY, density);
-            device.set_param(filings::SIZE, size);
-            device.set_param(filings::WINDOW, shape);
+            device.set_param(granular_player::DENSITY, density);
+            device.set_param(granular_player::SIZE, size);
+            device.set_param(granular_player::WINDOW, shape);
             // ⚠ No scatter: spray would move each grain to a different part of
             // the source, which is a different measurement.
-            device.set_param(filings::SPRAY, 0.0);
+            device.set_param(granular_player::SPRAY, 0.0);
             let out = play(device.as_mut(), &[], 32_768);
             // ⚠ Past the fill: the longest grain here plus a margin.
             let settled = &out[9_600..];
@@ -4527,7 +4534,7 @@ mod tests {
         // that rendered a flat 0.7071 would produce — a normaliser applied to
         // silence, or to a stuck sample. So the same measurement has to MOVE
         // when the source does.
-        let mut ramping = registry::build("filings", GATE_RATE, 256).expect("built");
+        let mut ramping = registry::build("granular_player", GATE_RATE, 256).expect("built");
         #[allow(clippy::cast_precision_loss)]
         let lane: Vec<f32> = (0..1 << 17).map(|n| n as f32 / 131_072.0).collect();
         ramping.load_sample(
@@ -4546,8 +4553,8 @@ mod tests {
         // arithmetic, not by a normaliser — so the presence half measured
         // nothing. At 50 % the ramp's own level is unmistakable, and the
         // assertion below is unchanged.
-        ramping.set_param(filings::SPRAY, 0.0);
-        ramping.set_param(filings::POSITION, 50.0);
+        ramping.set_param(granular_player::SPRAY, 0.0);
+        ramping.set_param(granular_player::POSITION, 50.0);
         let sloped = play(ramping.as_mut(), &[], 32_768);
         let top = sloped[9_600..].iter().fold(0.0_f64, |t, x| t.max(x.abs()));
         assert!(
@@ -4596,12 +4603,12 @@ mod tests {
         let source = Arc::new(SampleData::from_lanes(lane.clone(), lane, GATE_RATE));
 
         let mut moving = cloud(Arc::clone(&source));
-        moving.set_param(filings::SIZE, 20.0);
-        moving.set_param(filings::SPRAY, 0.0);
+        moving.set_param(granular_player::SIZE, 20.0);
+        moving.set_param(granular_player::SPRAY, 0.0);
         let mut frozen = cloud(source);
-        frozen.set_param(filings::SIZE, 20.0);
-        frozen.set_param(filings::SPRAY, 0.0);
-        frozen.set_param(filings::FREEZE, 1.0);
+        frozen.set_param(granular_player::SIZE, 20.0);
+        frozen.set_param(granular_player::SPRAY, 0.0);
+        frozen.set_param(granular_player::FREEZE, 1.0);
 
         // ⚠ The head is driven by `Position`, which both devices are told to
         // sweep. The frozen one must not follow.
@@ -4609,8 +4616,8 @@ mod tests {
         let mut held = Vec::new();
         for step in 0..8 {
             let percent = f64::from(step) * 10.0;
-            moving.set_param(filings::POSITION, percent);
-            frozen.set_param(filings::POSITION, percent);
+            moving.set_param(granular_player::POSITION, percent);
+            frozen.set_param(granular_player::POSITION, percent);
             moved.push(play(moving.as_mut(), &[], 2_048));
             held.push(play(frozen.as_mut(), &[], 2_048));
         }
@@ -4639,8 +4646,8 @@ mod tests {
         const UNITY: f64 = core::f64::consts::FRAC_1_SQRT_2;
         let render = |density: f64, size: f64| -> f64 {
             let mut device = cloud(flat_source(1 << 17));
-            device.set_param(filings::DENSITY, density);
-            device.set_param(filings::SIZE, size);
+            device.set_param(granular_player::DENSITY, density);
+            device.set_param(granular_player::SIZE, size);
             let out = play(device.as_mut(), &[], 48_000);
             out.iter().fold(0.0_f64, |top, x| top.max(x.abs()))
         };
@@ -4678,8 +4685,8 @@ mod tests {
         // ⛔ The ordinary state — a producer drops the device in before they
         // pick a sample. It must be silent, not a burst of whatever was in the
         // buffer.
-        let mut device = registry::build("filings", GATE_RATE, 256).expect("built");
-        device.set_param(filings::DENSITY, 200.0);
+        let mut device = registry::build("granular_player", GATE_RATE, 256).expect("built");
+        device.set_param(granular_player::DENSITY, 200.0);
         let out = play(device.as_mut(), &[], 8_192);
         assert!(
             out.iter().all(|x| x.abs() < 1e-12),
@@ -4694,12 +4701,12 @@ mod tests {
     /// every render before it and every measurement is of the pile rather than
     /// the hit. A sampled one-shot is what this instrument is usually loaded
     /// with anyway.
-    fn armory() -> Box<dyn StockDevice> {
-        let mut device = registry::build("armory", GATE_RATE, 256).expect("built");
-        device.set_param(armory::ATTACK, 0.0);
-        device.set_param(armory::DECAY, 20.0);
-        device.set_param(armory::SUSTAIN, 0.0);
-        device.set_param(armory::RELEASE, 5.0);
+    fn multisampler() -> Box<dyn StockDevice> {
+        let mut device = registry::build("multisampler", GATE_RATE, 256).expect("built");
+        device.set_param(multisampler::ATTACK, 0.0);
+        device.set_param(multisampler::DECAY, 20.0);
+        device.set_param(multisampler::SUSTAIN, 0.0);
+        device.set_param(multisampler::RELEASE, 5.0);
         device
     }
 
@@ -4748,7 +4755,7 @@ mod tests {
     #[test]
     fn armorys_index_constants_name_the_controls_the_registry_has() {
         // ⛔ A device reads its controls by index on the audio thread.
-        let spec = registry::find("armory").expect("in the roster");
+        let spec = registry::find("multisampler").expect("in the roster");
         let ids = [
             "zone_map",
             "key_low",
@@ -4770,7 +4777,7 @@ mod tests {
             "voices",
             "level",
         ];
-        assert_eq!(spec.params.len(), armory::COUNT);
+        assert_eq!(spec.params.len(), multisampler::COUNT);
         assert_eq!(spec.params.len(), ids.len());
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
@@ -4780,10 +4787,13 @@ mod tests {
         // `Round Robin` goes to eight and there are eight zones, so anything
         // less than sixty-four is a control that stops working part-way up its
         // own range.
-        assert_eq!(spec.samples.len(), ARMORY_ZONES * ARMORY_ROUND_ROBINS);
-        let top = spec.params[armory::ROUND_ROBIN].max;
+        assert_eq!(
+            spec.samples.len(),
+            MULTISAMPLER_ZONES * MULTISAMPLER_ROUND_ROBINS
+        );
+        let top = spec.params[multisampler::ROUND_ROBIN].max;
         #[allow(clippy::cast_precision_loss)]
-        let alternates = ARMORY_ROUND_ROBINS as f64;
+        let alternates = MULTISAMPLER_ROUND_ROBINS as f64;
         assert!(
             (top - alternates).abs() < f64::EPSILON,
             "Round Robin goes to {top} and there are {alternates} slots a zone"
@@ -4801,10 +4811,10 @@ mod tests {
         // sample retriggered on every hit, which no drummer has ever produced.
         // ⚠ So the gate is not "the alternates differ" (that is the library's
         // doing) but "eight consecutive hits are eight DIFFERENT alternates".
-        let mut device = armory();
-        device.set_param(armory::ROUND_ROBIN, 8.0);
+        let mut device = multisampler();
+        device.set_param(multisampler::ROUND_ROBIN, 8.0);
         // ⚠ Velocity layers, struck softly, so every hit lands in zone 0.
-        device.set_param(armory::ZONE_MAP, 1.0);
+        device.set_param(multisampler::ZONE_MAP, 1.0);
         round_robin_kit(device.as_mut(), 0);
 
         let mut levels = Vec::new();
@@ -4827,9 +4837,9 @@ mod tests {
         // ⛔ **The presence half.** With `Round Robin` at one, every hit MUST be
         // the same alternate — otherwise the gate above would pass against a
         // device that picked a slot at random.
-        let mut fixed = armory();
-        fixed.set_param(armory::ROUND_ROBIN, 1.0);
-        fixed.set_param(armory::ZONE_MAP, 1.0);
+        let mut fixed = multisampler();
+        fixed.set_param(multisampler::ROUND_ROBIN, 1.0);
+        fixed.set_param(multisampler::ZONE_MAP, 1.0);
         round_robin_kit(fixed.as_mut(), 0);
         let once = rms(&play(fixed.as_mut(), &[hit(60, 0.05)], 4_096));
         let again = rms(&play(fixed.as_mut(), &[hit(60, 0.05)], 4_096));
@@ -4846,11 +4856,11 @@ mod tests {
         // different set of alternates and a held part sounds unsteady. ⚠ Each
         // note here lands in its own key band, so each band's cursor must move
         // by exactly one.
-        let mut device = armory();
-        device.set_param(armory::ROUND_ROBIN, 8.0);
+        let mut device = multisampler();
+        device.set_param(multisampler::ROUND_ROBIN, 8.0);
         // ⚠ Eight key bands across the whole keyboard: sixteen keys each.
-        device.set_param(armory::ZONE_MAP, 0.0);
-        for zone in 0..ARMORY_ZONES {
+        device.set_param(multisampler::ZONE_MAP, 0.0);
+        for zone in 0..MULTISAMPLER_ZONES {
             round_robin_kit(device.as_mut(), zone);
         }
 
@@ -4888,16 +4898,16 @@ mod tests {
         // semitones, and resampling noise changes its RMS by more than the
         // tenth of a decibel under test — the measurement would be of the
         // interpolator.
-        let mut device = armory();
-        device.set_param(armory::ZONE_MAP, 1.0);
-        device.set_param(armory::XFADE, 100.0);
-        device.set_param(armory::ROUND_ROBIN, 1.0);
-        device.set_param(armory::DECAY, 200.0);
-        device.set_param(armory::SUSTAIN, 100.0);
+        let mut device = multisampler();
+        device.set_param(multisampler::ZONE_MAP, 1.0);
+        device.set_param(multisampler::XFADE, 100.0);
+        device.set_param(multisampler::ROUND_ROBIN, 1.0);
+        device.set_param(multisampler::DECAY, 200.0);
+        device.set_param(multisampler::SUSTAIN, 100.0);
 
         // ⛔ **Different noise in every zone**, from a fixed seed so the gate is
         // repeatable.
-        for zone in 0..ARMORY_ZONES {
+        for zone in 0..MULTISAMPLER_ZONES {
             let mut dice = rng::stream(zone as u64, "zone");
             let lane: Vec<f32> = (0..16_384)
                 .map(|_| {
@@ -4948,7 +4958,7 @@ mod tests {
         // every seam, because two uncorrelated zones of the same nominal level
         // are not the same signal. Without this, a device that ignored the map
         // and always played zone 0 would pass the gate above perfectly.
-        device.set_param(armory::XFADE, 0.0);
+        device.set_param(multisampler::XFADE, 0.0);
         let mut hard = Vec::new();
         for step in 25..=127_u32 {
             #[allow(clippy::cast_possible_truncation)]
@@ -4975,15 +4985,15 @@ mod tests {
         // moved a number the voice never read is this project's most-found
         // defect.
         let render = |amount: f64| -> Vec<f64> {
-            let mut device = registry::build("armory", GATE_RATE, 256).expect("built");
+            let mut device = registry::build("multisampler", GATE_RATE, 256).expect("built");
             // ⚠ Velocity layers struck softly, so the note lands in zone 0 —
             // the one the fixture fills.
-            device.set_param(armory::ZONE_MAP, 1.0);
-            device.set_param(armory::CUTOFF, 60.0);
-            device.set_param(armory::FILTER_ENV, amount);
-            device.set_param(armory::ATTACK, 50.0);
-            device.set_param(armory::DECAY, 400.0);
-            device.set_param(armory::SUSTAIN, 0.0);
+            device.set_param(multisampler::ZONE_MAP, 1.0);
+            device.set_param(multisampler::CUTOFF, 60.0);
+            device.set_param(multisampler::FILTER_ENV, amount);
+            device.set_param(multisampler::ATTACK, 50.0);
+            device.set_param(multisampler::DECAY, 400.0);
+            device.set_param(multisampler::SUSTAIN, 0.0);
             round_robin_kit(device.as_mut(), 0);
             play(device.as_mut(), &[hit(60, 0.05)], 8_192)
         };
@@ -5000,10 +5010,10 @@ mod tests {
     }
 
     #[test]
-    fn an_armory_with_no_samples_is_silent_rather_than_noisy() {
+    fn a_multisampler_with_no_samples_is_silent_rather_than_noisy() {
         // ⛔ The ordinary state — the device is in the rack before a library is
         // loaded. Sixty-four empty slots must be silence, not a panic.
-        let mut device = armory();
+        let mut device = multisampler();
         let notes: Vec<TimedNote> = (0..16_u8).map(|n| hit(n * 8, 1.0)).collect();
         let out = play(device.as_mut(), &notes, 4_096);
         assert!(out.iter().all(|x| x.abs() < 1e-12), "an empty rack sounded");
@@ -5018,10 +5028,10 @@ mod tests {
         //
         // ⚠ Measured through the sound: each zone holds a clip of a different
         // level, and moving `Key High` moves which one a note lands in.
-        let mut device = armory();
-        device.set_param(armory::ZONE_MAP, 0.0);
-        device.set_param(armory::ROUND_ROBIN, 1.0);
-        for zone in 0..ARMORY_ZONES {
+        let mut device = multisampler();
+        device.set_param(multisampler::ZONE_MAP, 0.0);
+        device.set_param(multisampler::ROUND_ROBIN, 1.0);
+        for zone in 0..MULTISAMPLER_ZONES {
             #[allow(clippy::cast_precision_loss)]
             let amplitude = 0.1 + 0.1 * zone as f64;
             let lane: Vec<f32> = (0..8_192)
@@ -5048,7 +5058,7 @@ mod tests {
         device.reset();
         // ⛔ Now the map ends at note 8, so note 8 is in the TOP band — a
         // different zone, a different level.
-        device.set_param(armory::KEY_HIGH, 8.0);
+        device.set_param(multisampler::KEY_HIGH, 8.0);
         let high = rms(&play(device.as_mut(), &[hit(8, 1.0)], 4_096));
         assert!(
             high > low * 2.0,
@@ -5059,7 +5069,7 @@ mod tests {
 
     #[test]
     fn musters_index_constants_name_the_controls_the_registry_has() {
-        let spec = registry::find("muster").expect("in the roster");
+        let spec = registry::find("section_player").expect("in the roster");
         let ids = [
             "engine",
             "players",
@@ -5073,15 +5083,15 @@ mod tests {
             "voices",
             "level",
         ];
-        assert_eq!(spec.params.len(), muster::COUNT);
+        assert_eq!(spec.params.len(), section_player::COUNT);
         assert_eq!(spec.params.len(), ids.len());
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
         }
         // ⛔ Twelve is the top, and the pool is sized for it.
         #[allow(clippy::cast_precision_loss)]
-        let top = MUSTER_PLAYERS as f64;
-        assert!((spec.params[muster::PLAYERS].max - top).abs() < f64::EPSILON);
+        let top = SECTION_PLAYER_PLAYERS as f64;
+        assert!((spec.params[section_player::PLAYERS].max - top).abs() < f64::EPSILON);
     }
 
     #[test]
@@ -5091,9 +5101,9 @@ mod tests {
         // section that drifted between renders would mean a bounce did not
         // match what the producer approved.
         let render = |seed: f64| -> Vec<u64> {
-            let mut device = registry::build("muster", GATE_RATE, 256).expect("built");
-            device.set_param(muster::SEED, seed);
-            device.set_param(muster::PLAYERS, 12.0);
+            let mut device = registry::build("section_player", GATE_RATE, 256).expect("built");
+            device.set_param(section_player::SEED, seed);
+            device.set_param(section_player::PLAYERS, 12.0);
             play(device.as_mut(), &[hit(60, 0.9)], 12_000)
                 .iter()
                 .map(|x| x.to_bits())
@@ -5127,18 +5137,24 @@ mod tests {
         // above 2 kHz, so a correlation up there is measuring the high-pass
         // ringing on a signal that is not present. § 2's figure is about a
         // section of instruments, and an instrument with no harmonics is not
-        // one. ⛔ This is also why `Muster` has an `Engine` control at all.
+        // one. ⛔ This is also why `Wavelyne Section Player` has an `Engine` control at all.
         let render = |players: f64, spread: f64| -> Vec<f64> {
-            let mut device = registry::build("muster", GATE_RATE, 256).expect("built");
+            let mut device = registry::build("section_player", GATE_RATE, 256).expect("built");
             // ⚠ String is engine 2 — see `ENGINE_NAMES`.
-            device.set_param(muster::ENGINE, 2.0);
-            device.set_param(muster::PLAYERS, players);
-            device.set_param(muster::TIMING, spread);
-            device.set_param(muster::TUNE, if spread > 0.0 { 8.0 } else { 0.0 });
-            device.set_param(muster::LEVEL_SPREAD, if spread > 0.0 { 2.0 } else { 0.0 });
-            device.set_param(muster::ATTACK_SPREAD, if spread > 0.0 { 20.0 } else { 0.0 });
-            device.set_param(muster::WIDTH, 0.0);
-            device.set_param(muster::SEED, 11.0);
+            device.set_param(section_player::ENGINE, 2.0);
+            device.set_param(section_player::PLAYERS, players);
+            device.set_param(section_player::TIMING, spread);
+            device.set_param(section_player::TUNE, if spread > 0.0 { 8.0 } else { 0.0 });
+            device.set_param(
+                section_player::LEVEL_SPREAD,
+                if spread > 0.0 { 2.0 } else { 0.0 },
+            );
+            device.set_param(
+                section_player::ATTACK_SPREAD,
+                if spread > 0.0 { 20.0 } else { 0.0 },
+            );
+            device.set_param(section_player::WIDTH, 0.0);
+            device.set_param(section_player::SEED, 11.0);
             play(device.as_mut(), &[hit(48, 0.9)], 24_000)
         };
         // ⚠ **A single player** is two players with every spread at zero — the
@@ -5184,34 +5200,34 @@ mod tests {
 
     #[test]
     fn quivers_index_constants_name_the_controls_the_registry_has() {
-        let spec = registry::find("quiver").expect("in the roster");
-        assert_eq!(spec.params.len(), quiver::COUNT);
+        let spec = registry::find("instrument_rack").expect("in the roster");
+        assert_eq!(spec.params.len(), instrument_rack::COUNT);
         // ⛔ Four controls a chain, interleaved — `zone_gain` and
         // `load_engines` both index by `CHAIN + n * PER_CHAIN + offset`, so a
         // reordering here points a key range at a gain.
-        for chain in 0..quiver::CHAINS {
-            let first = quiver::CHAIN + chain * quiver::PER_CHAIN;
+        for chain in 0..instrument_rack::CHAINS {
+            let first = instrument_rack::CHAIN + chain * instrument_rack::PER_CHAIN;
             let number = chain + 1;
             assert_eq!(
-                spec.params[first + quiver::OF_ENGINE].id,
+                spec.params[first + instrument_rack::OF_ENGINE].id,
                 format!("chain{number}_engine")
             );
             assert_eq!(
-                spec.params[first + quiver::OF_KEY_LOW].id,
+                spec.params[first + instrument_rack::OF_KEY_LOW].id,
                 format!("chain{number}_key_low")
             );
             assert_eq!(
-                spec.params[first + quiver::OF_KEY_HIGH].id,
+                spec.params[first + instrument_rack::OF_KEY_HIGH].id,
                 format!("chain{number}_key_high")
             );
             assert_eq!(
-                spec.params[first + quiver::OF_GAIN].id,
+                spec.params[first + instrument_rack::OF_GAIN].id,
                 format!("chain{number}_gain")
             );
         }
-        assert_eq!(spec.params[quiver::FADE].id, "zone_fade");
-        assert_eq!(spec.params[quiver::VOICES].id, "voices");
-        assert_eq!(spec.params[quiver::LEVEL].id, "level");
+        assert_eq!(spec.params[instrument_rack::FADE].id, "zone_fade");
+        assert_eq!(spec.params[instrument_rack::VOICES].id, "voices");
+        assert_eq!(spec.params[instrument_rack::LEVEL].id, "level");
     }
 
     #[test]
@@ -5225,15 +5241,16 @@ mod tests {
         // rather than the audio, because the claim is about the crossfade and
         // two engines rendering different sounds would put their own spectra
         // into the measurement.
-        let mut device = Quiver::new(registry::find("quiver").expect("in the roster"));
+        let mut device =
+            InstrumentRack::new(registry::find("instrument_rack").expect("in the roster"));
         device.prepare(GATE_RATE, 256);
         // ⚠ Two zones meeting at 64, with a full octave of fade.
-        device.set_param(quiver::CHAIN + quiver::OF_KEY_LOW, 0.0);
-        device.set_param(quiver::CHAIN + quiver::OF_KEY_HIGH, 64.0);
-        let second = quiver::CHAIN + quiver::PER_CHAIN;
-        device.set_param(second + quiver::OF_KEY_LOW, 64.0);
-        device.set_param(second + quiver::OF_KEY_HIGH, 128.0);
-        device.set_param(quiver::FADE, 12.0);
+        device.set_param(instrument_rack::CHAIN + instrument_rack::OF_KEY_LOW, 0.0);
+        device.set_param(instrument_rack::CHAIN + instrument_rack::OF_KEY_HIGH, 64.0);
+        let second = instrument_rack::CHAIN + instrument_rack::PER_CHAIN;
+        device.set_param(second + instrument_rack::OF_KEY_LOW, 64.0);
+        device.set_param(second + instrument_rack::OF_KEY_HIGH, 128.0);
+        device.set_param(instrument_rack::FADE, 12.0);
 
         let mut worst = 0.0_f64;
         for note in 52..=76_u8 {
@@ -5267,14 +5284,15 @@ mod tests {
         // zones that meet at a key must not both sound it — the doubled note
         // is 6 dB louder than its neighbours and a producer hears it as a
         // broken key rather than as a split.
-        let mut device = Quiver::new(registry::find("quiver").expect("in the roster"));
+        let mut device =
+            InstrumentRack::new(registry::find("instrument_rack").expect("in the roster"));
         device.prepare(GATE_RATE, 256);
-        device.set_param(quiver::CHAIN + quiver::OF_KEY_LOW, 0.0);
-        device.set_param(quiver::CHAIN + quiver::OF_KEY_HIGH, 64.0);
-        let second = quiver::CHAIN + quiver::PER_CHAIN;
-        device.set_param(second + quiver::OF_KEY_LOW, 64.0);
-        device.set_param(second + quiver::OF_KEY_HIGH, 128.0);
-        device.set_param(quiver::FADE, 0.0);
+        device.set_param(instrument_rack::CHAIN + instrument_rack::OF_KEY_LOW, 0.0);
+        device.set_param(instrument_rack::CHAIN + instrument_rack::OF_KEY_HIGH, 64.0);
+        let second = instrument_rack::CHAIN + instrument_rack::PER_CHAIN;
+        device.set_param(second + instrument_rack::OF_KEY_LOW, 64.0);
+        device.set_param(second + instrument_rack::OF_KEY_HIGH, 128.0);
+        device.set_param(instrument_rack::FADE, 0.0);
 
         assert!(
             device.zone_gain(0, 63) > 0.99,
@@ -5296,11 +5314,11 @@ mod tests {
         // separately"*. ⚠ Measured the way a producer would check it: a chain
         // at −60 dB is inaudible, and turning it up is audible.
         let render = |gain: f64| -> f64 {
-            let mut device = registry::build("quiver", GATE_RATE, 256).expect("built");
-            let second = quiver::CHAIN + quiver::PER_CHAIN;
-            device.set_param(second + quiver::OF_KEY_LOW, 0.0);
-            device.set_param(second + quiver::OF_KEY_HIGH, 128.0);
-            device.set_param(second + quiver::OF_GAIN, gain);
+            let mut device = registry::build("instrument_rack", GATE_RATE, 256).expect("built");
+            let second = instrument_rack::CHAIN + instrument_rack::PER_CHAIN;
+            device.set_param(second + instrument_rack::OF_KEY_LOW, 0.0);
+            device.set_param(second + instrument_rack::OF_KEY_HIGH, 128.0);
+            device.set_param(second + instrument_rack::OF_GAIN, gain);
             let out = play(device.as_mut(), &[hit(60, 0.9)], 8_000);
             out.iter().map(|x| x * x).sum::<f64>()
         };
@@ -5331,9 +5349,9 @@ mod tests {
         // file's frames are at the file's rate. It was multiplied by the
         // session's, so a 44.1 kHz multisample started 8.8 % too far in and a
         // 24 kHz one twice as far.
-        let mut device = Armory::new(registry::find("armory").expect("in the roster"));
+        let mut device = Multisampler::new(registry::find("multisampler").expect("in the roster"));
         device.prepare(GATE_RATE, 256);
-        device.set_param(armory::START, 100.0);
+        device.set_param(multisampler::START, 100.0);
         device.load_sample(0, Some(half_rate_source(96_000)));
         let strike = device
             .strike(0, 0, 60, 1.0, 1.0, Place::CENTRE)
@@ -5347,12 +5365,13 @@ mod tests {
 
     #[test]
     fn filingss_spray_is_counted_in_the_sources_own_frames() {
-        // ⛔ **CRD18, the same slip in `Filings`.** The head and every grain's
+        // ⛔ **CRD18, the same slip in `Wavelyne Granular Player`.** The head and every grain's
         // position are in SOURCE frames; the spray was scaled by the session's
         // rate, so on a 24 kHz clip a 1 s spray reached two seconds.
-        let mut device = Filings::new(registry::find("filings").expect("in the roster"));
+        let mut device =
+            GranularPlayer::new(registry::find("granular_player").expect("in the roster"));
         device.prepare(GATE_RATE, 256);
-        device.set_param(filings::SPRAY, 1_000.0);
+        device.set_param(granular_player::SPRAY, 1_000.0);
         device.load_sample(0, Some(half_rate_source(240_000)));
         device.head = 120_000.0;
         let mut widest = 0.0_f64;
@@ -5385,10 +5404,11 @@ mod tests {
         // test shows in one run both that the fix scatters and that the old
         // code could not.
         let sown = |forget: bool| -> Vec<f64> {
-            let mut device = Filings::new(registry::find("filings").expect("in the roster"));
+            let mut device =
+                GranularPlayer::new(registry::find("granular_player").expect("in the roster"));
             device.prepare(GATE_RATE, 256);
             device.load_sample(0, Some(flat_source(1 << 17)));
-            device.set_param(filings::SPRAY, 500.0);
+            device.set_param(granular_player::SPRAY, 500.0);
             let mut starts: Vec<f64> = Vec::new();
             for _ in 0..60 {
                 if forget {
@@ -5427,11 +5447,12 @@ mod tests {
         // grows, on the audio thread. The allocation gate warms every device up
         // before it arms, so it never saw it. ⚠ The route is now made where
         // the knob moves, and `process` only ever finds it.
-        let mut device = Crucible::new(registry::find("crucible").expect("in the roster"));
+        let mut device =
+            ModelledSynth::new(registry::find("modelled_synth").expect("in the roster"));
         device.prepare(GATE_RATE, 256);
         assert_eq!(engine_of(&device).patch.engine, EngineKind::Wavetable);
-        device.set_param(crucible::PITCH, 50.0);
-        let routed = |device: &Crucible| {
+        device.set_param(modelled_synth::PITCH, 50.0);
+        let routed = |device: &ModelledSynth| {
             engine_of(device).patch.mod_matrix.iter().any(|route| {
                 route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch && route.enabled
             })
@@ -5451,16 +5472,16 @@ mod tests {
         );
     }
 
-    /// The engine a prepared `Crucible` plays — TASK-384B: it has none before.
-    fn engine_of(device: &Crucible) -> &SynthEngine {
+    /// The engine a prepared `Wavelyne Modelled Synth` plays — TASK-384B: it has none before.
+    fn engine_of(device: &ModelledSynth) -> &SynthEngine {
         device
             .engine
             .as_ref()
-            .expect("a prepared Crucible has its engine")
+            .expect("a prepared Wavelyne Modelled Synth has its engine")
     }
 
     /// The engine a built player of a section plays.
-    fn played_by(player: &MusterPlayer) -> &SynthEngine {
+    fn played_by(player: &SectionPlayerVoice) -> &SynthEngine {
         player
             .engine
             .as_ref()
@@ -5490,18 +5511,18 @@ mod tests {
         // ⛔⛔ **TASK-384B: EIGHT SECTIONS TOOK 153 SECONDS TO BUILD.** One
         // engine of the shared synth is half a second or more (see
         // `fresh_engine`), and a section of four built SIXTEEN — twelve in
-        // `new` that `prepare` threw away — while a `Crucible` built two and a
-        // `Quiver` nine. ⚠ Counted rather than timed, so a busy machine cannot
+        // `new` that `prepare` threw away — while an `Wavelyne Modelled Synth` built two and a
+        // `Wavelyne Instrument Rack` nine. ⚠ Counted rather than timed, so a busy machine cannot
         // move it: `tests/a_section_builds_in_a_second.rs` holds the time.
-        let Some(spec) = registry::find("muster") else {
+        let Some(spec) = registry::find("section_player") else {
             panic!("muster is not on the roster");
         };
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let players = spec.params[muster::PLAYERS].default as usize;
-        let (mut section, muster_built) = built_as_the_graph_builds("muster");
-        let (_, crucible_built) = built_as_the_graph_builds("crucible");
-        let (_, quiver_built) = built_as_the_graph_builds("quiver");
-        // ⚠ A factory instrument is a `Crucible` with its patch pinned.
+        let players = spec.params[section_player::PLAYERS].default as usize;
+        let (mut section, section_player_built) = built_as_the_graph_builds("section_player");
+        let (_, modelled_synth_built) = built_as_the_graph_builds("modelled_synth");
+        let (_, instrument_rack_built) = built_as_the_graph_builds("instrument_rack");
+        // ⚠ A factory instrument is an `Wavelyne Modelled Synth` with its patch pinned.
         let Some(instrument) = crate::secretarium::catalogue().first() else {
             panic!("the factory library is empty");
         };
@@ -5510,42 +5531,48 @@ mod tests {
         let factory_built = tally::take();
         assert!(factory.is_some(), "{} could not be built", instrument.id);
         assert_eq!(
-            [muster_built, crucible_built, quiver_built, factory_built],
+            [
+                section_player_built,
+                modelled_synth_built,
+                instrument_rack_built,
+                factory_built
+            ],
             [players, 1, 1, 1],
-            "⛔ engines built for [a section of {players}, a Crucible, a Quiver at its defaults, \
+            "⛔ engines built for [a section of {players}, an Wavelyne Modelled Synth, an Wavelyne Instrument Rack at its defaults, \
              a factory instrument] — each should build the engines it plays and not one more"
         );
 
         // ⚠ Raising `Players` builds the players it adds, and only those.
-        section.set_param(muster::PLAYERS, 12.0);
+        section.set_param(section_player::PLAYERS, 12.0);
         assert_eq!(
             tally::take(),
             12 - players,
             "raising a section to twelve rebuilt players it already had"
         );
         // ⚠ Choosing another engine primes the players it has; it builds none.
-        section.set_param(muster::ENGINE, 3.0);
+        section.set_param(section_player::ENGINE, 3.0);
         assert_eq!(tally::take(), 0, "choosing an engine rebuilt the section");
     }
 
-    /// A `Muster` of `players`, prepared, with its controls as the panel
+    /// An `Wavelyne Section Player` of `players`, prepared, with its controls as the panel
     /// leaves them otherwise.
-    fn section(players: f64) -> Muster {
-        let mut device = Muster::new(registry::find("muster").expect("in the roster"));
-        device.set_param(muster::PLAYERS, players);
+    fn section(players: f64) -> SectionPlayer {
+        let mut device =
+            SectionPlayer::new(registry::find("section_player").expect("in the roster"));
+        device.set_param(section_player::PLAYERS, players);
         device.prepare(GATE_RATE, 256);
         device
     }
 
     #[test]
     fn a_musters_attack_spread_adds_to_the_patch_and_comes_back_down() {
-        // ⛔ **The latent Muster defect: `attack.max(offset)`, every block.**
+        // ⛔ **The latent Wavelyne Section Player defect: `attack.max(offset)`, every block.**
         // A MAX rather than a sum means a patch whose own attack is longer than
         // the offsets gets no spread at all, and a max written back into the
         // same field every block is a ratchet — turning Attack Spread down
         // again never brought a player's attack back.
         let mut device = section(4.0);
-        device.set_param(muster::ATTACK_SPREAD, 200.0);
+        device.set_param(section_player::ATTACK_SPREAD, 200.0);
         let _ = play(&mut device, &[], 256);
         // ⚠ The first player is the reference and takes no offset.
         let authored = played_by(&device.players[0]).patch.amp_env.attack;
@@ -5558,7 +5585,7 @@ mod tests {
                 player.attack
             );
         }
-        device.set_param(muster::ATTACK_SPREAD, 0.0);
+        device.set_param(section_player::ATTACK_SPREAD, 0.0);
         let _ = play(&mut device, &[], 256);
         for (index, player) in device.players.iter().enumerate().take(4) {
             let attack = played_by(player).patch.amp_env.attack;
@@ -5571,13 +5598,13 @@ mod tests {
 
     #[test]
     fn a_small_section_fans_across_the_whole_width() {
-        // ⛔ **The latent Muster defect: dormant players held the fan.** The
+        // ⛔ **The latent Wavelyne Section Player defect: dormant players held the fan.** The
         // offsets were spread across all twelve slots whatever `Players` said,
         // so a section of two put its second player 1/11 of the way across —
         // Width and Timing Spread barely moved a small section at all.
         let mut device = section(2.0);
-        device.set_param(muster::WIDTH, 100.0);
-        device.set_param(muster::TIMING, 60.0);
+        device.set_param(section_player::WIDTH, 100.0);
+        device.set_param(section_player::TIMING, 60.0);
         let (left, right) = level::pan_gains(-1.0);
         let pan = device.players[1].pan;
         assert!(
@@ -5732,34 +5759,38 @@ mod tests {
         /// An instrument, the note it plays, and how it is set.
         type Case = (&'static str, u8, Vec<(usize, f64)>);
         let cases: [Case; 8] = [
-            ("crucible", 69, Vec::new()),
-            ("flint", 60, Vec::new()),
+            ("modelled_synth", 69, Vec::new()),
+            ("sampler", 60, Vec::new()),
             (
-                "hammer",
+                "drum_sampler",
                 60,
                 vec![
-                    (hammer::PITCH_ENV, 0.0),
-                    (hammer::HOLD, 2_000.0),
-                    (hammer::DRIVE, 0.0),
+                    (drum_sampler::PITCH_ENV, 0.0),
+                    (drum_sampler::HOLD, 2_000.0),
+                    (drum_sampler::DRIVE, 0.0),
                 ],
             ),
-            ("bench", 0, Vec::new()),
-            ("armory", 60, Vec::new()),
-            ("filings", 60, vec![(filings::PITCH_SPRAY, 0.0)]),
+            ("drum_machine", 0, Vec::new()),
+            ("multisampler", 60, Vec::new()),
             (
-                "muster",
+                "granular_player",
+                60,
+                vec![(granular_player::PITCH_SPRAY, 0.0)],
+            ),
+            (
+                "section_player",
                 69,
                 vec![
-                    (muster::TUNE, 0.0),
-                    (muster::TIMING, 0.0),
-                    (muster::PLAYERS, 2.0),
+                    (section_player::TUNE, 0.0),
+                    (section_player::TIMING, 0.0),
+                    (section_player::PLAYERS, 2.0),
                 ],
             ),
-            ("quiver", 69, Vec::new()),
+            ("instrument_rack", 69, Vec::new()),
         ];
         let mut wrong = Vec::new();
         for (type_id, note, settings) in cases {
-            let root = if type_id == "bench" {
+            let root = if type_id == "drum_machine" {
                 let device = instrument(type_id, &settings);
                 // ⚠ The drum machine's Root Note, its control 0 (`devices::drums`).
                 u8::try_from(device.param(0) as usize).unwrap_or(0)
@@ -5785,7 +5816,7 @@ mod tests {
     /// when the wheel does — on a sampler's read head, the pool's rate.
     #[test]
     fn a_held_sampler_note_bends_and_comes_back() {
-        let mut device = instrument("flint", &[]);
+        let mut device = instrument("sampler", &[]);
         let struck = [TimedNote {
             frame: 0,
             message: NoteMessage::on(60, 0.8),
@@ -5832,7 +5863,14 @@ mod tests {
             },
         ];
         for type_id in [
-            "crucible", "flint", "hammer", "bench", "armory", "filings", "muster", "quiver",
+            "modelled_synth",
+            "sampler",
+            "drum_sampler",
+            "drum_machine",
+            "multisampler",
+            "granular_player",
+            "section_player",
+            "instrument_rack",
         ] {
             let mut device = instrument(type_id, &[]);
             let heard = play(device.as_mut(), &wheels, 4_096);
@@ -5853,13 +5891,13 @@ mod tests {
     /// that grew the matrix.
     #[test]
     fn the_mod_wheel_never_grows_the_patch_matrix_on_the_audio_thread() {
-        let Some(spec) = registry::find("crucible") else {
+        let Some(spec) = registry::find("modelled_synth") else {
             panic!("crucible is not in the roster");
         };
-        let mut device = Crucible::new(spec);
+        let mut device = ModelledSynth::new(spec);
         device.prepare(GATE_RATE, 256);
         let routed =
-            |device: &Crucible| {
+            |device: &ModelledSynth| {
                 engine_of(device).patch.mod_matrix.iter().any(|route| {
                     route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch
                 })
@@ -5875,7 +5913,7 @@ mod tests {
         device
             .engine
             .as_mut()
-            .expect("a prepared Crucible has its engine")
+            .expect("a prepared Wavelyne Modelled Synth has its engine")
             .patch_mut()
             .mod_matrix
             .shrink_to_fit();
@@ -5892,7 +5930,7 @@ mod tests {
         );
 
         // ⚠ The room `route_pitch` reserves, off the thread, is what it uses.
-        device.set_param(crucible::PITCH, 0.0);
+        device.set_param(modelled_synth::PITCH, 0.0);
         let room = engine_of(&device).patch.mod_matrix.capacity();
         assert!(
             room > engine_of(&device).patch.mod_matrix.len(),
@@ -5908,16 +5946,16 @@ mod tests {
 
     /// The control for envelope `k`'s `field`.
     fn env(k: usize, field: usize) -> usize {
-        crucible::ENVELOPE_BASE + k * crucible::STRIDE + field
+        modelled_synth::ENVELOPE_BASE + k * modelled_synth::STRIDE + field
     }
 
-    /// A `Crucible` at the gate rate, with `settings` applied as a project
+    /// An `Wavelyne Modelled Synth` at the gate rate, with `settings` applied as a project
     /// applies them — after `prepare`, off the audio thread.
-    fn crucible_with(settings: &[(usize, f64)]) -> Crucible {
-        let Some(spec) = registry::find("crucible") else {
+    fn modelled_synth_with(settings: &[(usize, f64)]) -> ModelledSynth {
+        let Some(spec) = registry::find("modelled_synth") else {
             panic!("crucible is not in the roster");
         };
-        let mut device = Crucible::new(spec);
+        let mut device = ModelledSynth::new(spec);
         device.prepare(GATE_RATE, 256);
         for (index, value) in settings {
             device.set_param(*index, *value);
@@ -5995,16 +6033,16 @@ mod tests {
         let mut moved = Vec::new();
         for k in 0..ENVELOPES {
             moved.extend([
-                (env(k, crucible::DEPTH), -40.0),
-                (env(k, crucible::SHAPE_A), 1.0),
-                (env(k, crucible::SHAPE_B), 5.0),
-                (env(k, crucible::MORPH), 60.0),
-                (env(k, crucible::SCALE), 2.0),
-                (env(k, crucible::TRIGGER), 2.0),
+                (env(k, modelled_synth::DEPTH), -40.0),
+                (env(k, modelled_synth::SHAPE_A), 1.0),
+                (env(k, modelled_synth::SHAPE_B), 5.0),
+                (env(k, modelled_synth::MORPH), 60.0),
+                (env(k, modelled_synth::SCALE), 2.0),
+                (env(k, modelled_synth::TRIGGER), 2.0),
             ]);
         }
-        let mut plain = crucible_with(&[]);
-        let mut touched = crucible_with(&moved);
+        let mut plain = modelled_synth_with(&[]);
+        let mut touched = modelled_synth_with(&moved);
         assert!(
             touched.layer.is_none(),
             "a layer was built with every envelope off"
@@ -6029,9 +6067,9 @@ mod tests {
     /// turned on** — never by `process`.
     #[test]
     fn the_layer_is_built_off_the_audio_thread_the_first_time_an_envelope_is_on() {
-        let mut device = crucible_with(&[]);
+        let mut device = modelled_synth_with(&[]);
         assert!(device.layer.is_none());
-        device.set_param(env(2, crucible::ON), 1.0);
+        device.set_param(env(2, modelled_synth::ON), 1.0);
         assert!(
             device.layer.is_some(),
             "the pitch envelope switched on built no layer"
@@ -6047,10 +6085,10 @@ mod tests {
     /// engine's own note sustains, and the note is on the layer.
     #[test]
     fn the_volume_envelope_shapes_the_note() {
-        let mut plain = crucible_with(&[]);
-        let mut plucked = crucible_with(&[
-            (env(0, crucible::ON), 1.0),
-            (env(0, crucible::SHAPE_A), 1.0),
+        let mut plain = modelled_synth_with(&[]);
+        let mut plucked = modelled_synth_with(&[
+            (env(0, modelled_synth::ON), 1.0),
+            (env(0, modelled_synth::SHAPE_A), 1.0),
         ]);
         let held = play(&mut plain, &[struck(60)], 24_000);
         let shaped = play(&mut plucked, &[struck(60)], 24_000);
@@ -6084,10 +6122,10 @@ mod tests {
     #[test]
     fn the_filter_envelope_closes_the_note() {
         let fallen = |note: u8, window: std::ops::Range<usize>| {
-            let mut plain = crucible_with(&[]);
-            let mut closing = crucible_with(&[
-                (env(1, crucible::ON), 1.0),
-                (env(1, crucible::SHAPE_A), 1.0),
+            let mut plain = modelled_synth_with(&[]);
+            let mut closing = modelled_synth_with(&[
+                (env(1, modelled_synth::ON), 1.0),
+                (env(1, modelled_synth::SHAPE_A), 1.0),
             ]);
             let held = play(&mut plain, &[struck(note)], 24_000);
             let shaped = play(&mut closing, &[struck(note)], 24_000);
@@ -6110,11 +6148,11 @@ mod tests {
     /// carries A4 six semitones up once it has risen (24 × 0.25).
     #[test]
     fn the_pitch_envelope_bends_the_note() {
-        let mut plain = crucible_with(&[]);
-        let mut rising = crucible_with(&[
-            (env(2, crucible::ON), 1.0),
-            (env(2, crucible::DEPTH), 25.0),
-            (env(2, crucible::SHAPE_A), 3.0),
+        let mut plain = modelled_synth_with(&[]);
+        let mut rising = modelled_synth_with(&[
+            (env(2, modelled_synth::ON), 1.0),
+            (env(2, modelled_synth::DEPTH), 25.0),
+            (env(2, modelled_synth::SHAPE_A), 3.0),
         ]);
         let held = play(&mut plain, &[struck(69)], 115_200);
         let shaped = play(&mut rising, &[struck(69)], 115_200);
@@ -6132,9 +6170,9 @@ mod tests {
     #[test]
     fn the_pan_envelope_moves_the_note() {
         let side = |depth: f64| {
-            let mut device = crucible_with(&[
-                (env(3, crucible::ON), 1.0),
-                (env(3, crucible::DEPTH), depth),
+            let mut device = modelled_synth_with(&[
+                (env(3, modelled_synth::ON), 1.0),
+                (env(3, modelled_synth::DEPTH), depth),
             ]);
             let (left, right) = play_stereo(&mut device, &[struck(60)], 24_000);
             rms(&right[14_400..24_000]) / rms(&left[14_400..24_000]).max(1e-12)
@@ -6156,10 +6194,10 @@ mod tests {
     #[test]
     fn a_tempo_locked_envelope_follows_the_tempo() {
         let at = |bpm: f64, locked: bool| {
-            let mut device = crucible_with(&[
-                (env(0, crucible::ON), 1.0),
-                (env(0, crucible::SHAPE_A), 2.0),
-                (env(0, crucible::SYNC), if locked { 1.0 } else { 0.0 }),
+            let mut device = modelled_synth_with(&[
+                (env(0, modelled_synth::ON), 1.0),
+                (env(0, modelled_synth::SHAPE_A), 2.0),
+                (env(0, modelled_synth::SYNC), if locked { 1.0 } else { 0.0 }),
             ]);
             let context = Context {
                 sample_rate: GATE_RATE,
@@ -6188,10 +6226,10 @@ mod tests {
     #[test]
     fn a_per_bar_envelope_starts_again_at_each_bar_line() {
         let after = |trigger: f64| {
-            let mut device = crucible_with(&[
-                (env(0, crucible::ON), 1.0),
-                (env(0, crucible::SHAPE_A), 1.0),
-                (env(0, crucible::TRIGGER), trigger),
+            let mut device = modelled_synth_with(&[
+                (env(0, modelled_synth::ON), 1.0),
+                (env(0, modelled_synth::SHAPE_A), 1.0),
+                (env(0, modelled_synth::TRIGGER), trigger),
             ]);
             let context = Context {
                 sample_rate: GATE_RATE,
@@ -6218,7 +6256,7 @@ mod tests {
     /// does on the engine.
     #[test]
     fn a_presets_own_vibrato_plays_on_the_envelopes_path() {
-        let Some(spec) = registry::find("crucible") else {
+        let Some(spec) = registry::find("modelled_synth") else {
             panic!("crucible is not in the roster");
         };
         let found = crate::secretarium::all()
@@ -6240,12 +6278,12 @@ mod tests {
             );
         };
         let run = |shaped: bool| {
-            let mut device = Crucible::factory(spec, patch.clone());
+            let mut device = ModelledSynth::factory(spec, patch.clone());
             device.prepare(GATE_RATE, 256);
             if shaped {
                 // ⚠ The Gate: the level held at one, so only the path changes.
-                device.set_param(env(0, crucible::ON), 1.0);
-                device.set_param(env(0, crucible::SHAPE_A), 4.0);
+                device.set_param(env(0, modelled_synth::ON), 1.0);
+                device.set_param(env(0, modelled_synth::SHAPE_A), 4.0);
             }
             let note = instrument.note;
             let heard = play(&mut device, &[struck(note)], 48_000);
@@ -6274,9 +6312,9 @@ mod tests {
     fn the_wheels_reach_the_envelopes_path() {
         use crate::device::Expression;
         let shaped = || {
-            crucible_with(&[
-                (env(0, crucible::ON), 1.0),
-                (env(0, crucible::SHAPE_A), 4.0),
+            modelled_synth_with(&[
+                (env(0, modelled_synth::ON), 1.0),
+                (env(0, modelled_synth::SHAPE_A), 4.0),
             ])
         };
         // ⚠ Struck under a wheel held at +2.
@@ -6329,26 +6367,35 @@ mod tests {
     /// itself holds after taking the same list.
     #[test]
     fn the_panel_reads_the_envelopes_the_device_runs() {
-        let saved: Vec<f64> = (0..crucible::COUNT)
-            .map(|index| match index.checked_sub(crucible::ENVELOPE_BASE) {
-                Some(offset) if offset % crucible::STRIDE == crucible::ON => 1.0,
-                Some(offset) if offset % crucible::STRIDE == crucible::SHAPE_A => 5.0,
-                Some(offset) if offset % crucible::STRIDE == crucible::DEPTH => 250.0,
-                _ => registry::find("crucible").map_or(0.0, |spec| spec.params[index].default),
-            })
+        let saved: Vec<f64> = (0..modelled_synth::COUNT)
+            .map(
+                |index| match index.checked_sub(modelled_synth::ENVELOPE_BASE) {
+                    Some(offset) if offset % modelled_synth::STRIDE == modelled_synth::ON => 1.0,
+                    Some(offset) if offset % modelled_synth::STRIDE == modelled_synth::SHAPE_A => {
+                        5.0
+                    }
+                    Some(offset) if offset % modelled_synth::STRIDE == modelled_synth::DEPTH => {
+                        250.0
+                    }
+                    _ => registry::find("modelled_synth")
+                        .map_or(0.0, |spec| spec.params[index].default),
+                },
+            )
             .collect();
-        let device = crucible_with(&saved.iter().copied().enumerate().collect::<Vec<_>>());
-        assert_eq!(crucible_envelopes(&saved, &[]), device.envelopes);
+        let device = modelled_synth_with(&saved.iter().copied().enumerate().collect::<Vec<_>>());
+        assert_eq!(modelled_synth_envelopes(&saved, &[]), device.envelopes);
         assert!(
-            crucible_envelopes(&saved, &[])
+            modelled_synth_envelopes(&saved, &[])
                 .iter()
                 .all(|envelope| (envelope.depth - 1.0).abs() < 1e-6),
             "250 % was not held to 100"
         );
         // ⚠ A list from before the envelopes existed: every one off.
-        assert!(crucible_envelopes(&saved[..crucible::ENVELOPE_BASE], &[])
-            .iter()
-            .all(|envelope| !envelope.on));
+        assert!(
+            modelled_synth_envelopes(&saved[..modelled_synth::ENVELOPE_BASE], &[])
+                .iter()
+                .all(|envelope| !envelope.on)
+        );
     }
 
     /// ⛔ **Bar lines fall where the playhead crosses them**, and nowhere while
@@ -6440,9 +6487,9 @@ mod tests {
     #[test]
     fn a_drawn_shape_plays_when_its_shape_control_says_drawn() {
         let level = |choice: f64, state: &[u8]| {
-            let mut device = crucible_with(&[
-                (env(0, crucible::ON), 1.0),
-                (env(0, crucible::SHAPE_A), choice),
+            let mut device = modelled_synth_with(&[
+                (env(0, modelled_synth::ON), 1.0),
+                (env(0, modelled_synth::SHAPE_A), choice),
             ]);
             assert!(device.load_state(state) || state.is_empty());
             let heard = play(&mut device, &[struck(60)], 24_000);
@@ -6450,7 +6497,7 @@ mod tests {
         };
         let block = block_with(0, 0, a_quarter());
         let gate = level(4.0, &[]);
-        let drawn = level(crucible::DRAWN as f64, &block);
+        let drawn = level(modelled_synth::DRAWN as f64, &block);
         let kept = level(0.0, &block);
         assert!(
             (drawn / gate - 0.25).abs() < 0.02,
@@ -6468,9 +6515,12 @@ mod tests {
     /// keeps the drawing it had.
     #[test]
     fn a_block_that_cannot_be_read_leaves_the_drawing_it_had() {
-        let mut device = crucible_with(&[
-            (env(0, crucible::ON), 1.0),
-            (env(0, crucible::SHAPE_A), crucible::DRAWN as f64),
+        let mut device = modelled_synth_with(&[
+            (env(0, modelled_synth::ON), 1.0),
+            (
+                env(0, modelled_synth::SHAPE_A),
+                modelled_synth::DRAWN as f64,
+            ),
         ]);
         assert!(device.load_state(&block_with(0, 0, a_quarter())));
         let had = device.envelopes;
@@ -6489,9 +6539,12 @@ mod tests {
     /// *Drawn* with no drawing plays `Init`.
     #[test]
     fn a_recipe_for_a_drawn_envelope_says_so_rather_than_dropping_it() {
-        let mut device = crucible_with(&[
-            (env(0, crucible::ON), 1.0),
-            (env(0, crucible::SHAPE_A), crucible::DRAWN as f64),
+        let mut device = modelled_synth_with(&[
+            (env(0, modelled_synth::ON), 1.0),
+            (
+                env(0, modelled_synth::SHAPE_A),
+                modelled_synth::DRAWN as f64,
+            ),
         ]);
         assert_eq!(
             device.recipe_leaves_out(),
@@ -6505,27 +6558,27 @@ mod tests {
             Some("drawnEnvelope"),
             "⛔ the recipe would drop the drawing in silence"
         );
-        let saved: Vec<f64> = (0..crucible::COUNT)
+        let saved: Vec<f64> = (0..modelled_synth::COUNT)
             .map(|index| device.param(index))
             .collect();
         assert_eq!(
-            crucible_recipe_leaves_out(&saved, &block),
+            modelled_synth_recipe_leaves_out(&saved, &block),
             Some("drawnEnvelope")
         );
         // ⚠ The line itself is still a line, under the chat's 200 characters.
         let line = crate::preset::to_recipe(&device);
         assert!(line.len() < 200, "{line}");
         let recipe = crate::preset::from_recipe(&line).expect("the line reads back");
-        let mut pasted = crucible_with(&[]);
+        let mut pasted = modelled_synth_with(&[]);
         recipe.apply(&mut pasted).expect("it applies");
-        pasted.set_param(env(0, crucible::ON), 1.0);
+        pasted.set_param(env(0, modelled_synth::ON), 1.0);
         assert_eq!(
             pasted.envelopes[0].a,
             crate::contour::Starting::Init.shape()
         );
         assert_eq!(pasted.recipe_leaves_out(), None);
         // ⚠ A drawing kept but not in use leaves nothing out.
-        device.set_param(env(0, crucible::SHAPE_A), 2.0);
+        device.set_param(env(0, modelled_synth::SHAPE_A), 2.0);
         assert_eq!(device.recipe_leaves_out(), None);
     }
 
@@ -6536,16 +6589,17 @@ mod tests {
     #[test]
     fn the_panels_door_clamps_a_saved_shape_as_the_device_does() {
         let block = block_with(0, 0, a_quarter());
-        let mut saved: Vec<f64> = registry::find("crucible")
+        let mut saved: Vec<f64> = registry::find("modelled_synth")
             .map(|spec| spec.params.iter().map(|param| param.default).collect())
             .unwrap_or_default();
-        saved[env(0, crucible::ON)] = 1.0;
-        saved[env(0, crucible::SHAPE_A)] = 99.0;
-        let mut device = crucible_with(&saved.iter().copied().enumerate().collect::<Vec<_>>());
+        saved[env(0, modelled_synth::ON)] = 1.0;
+        saved[env(0, modelled_synth::SHAPE_A)] = 99.0;
+        let mut device =
+            modelled_synth_with(&saved.iter().copied().enumerate().collect::<Vec<_>>());
         assert!(device.load_state(&block));
         assert_eq!(device.recipe_leaves_out(), Some("drawnEnvelope"));
         assert_eq!(
-            crucible_recipe_leaves_out(&saved, &block),
+            modelled_synth_recipe_leaves_out(&saved, &block),
             device.recipe_leaves_out(),
             "⛔ the panel's door and the device disagree about a Shape of 99"
         );

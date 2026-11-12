@@ -1,8 +1,8 @@
 //! ⛔ **Seeded streams, one per domain** — the rule every generator in this
 //! product already runs under, moved somewhere the devices can reach it.
 //!
-//! ⛔ **Never a shared generator drawn in call order.** `Feint` and `Wear` both
-//! draw noise, and a producer re-rolling `Feint` must not hear `Wear` move.
+//! ⛔ **Never a shared generator drawn in call order.** `Wavelyne Stutter` and `Wavelyne Lo-Fi` both
+//! draw noise, and a producer re-rolling `Wavelyne Stutter` must not hear `Wavelyne Lo-Fi` move.
 //! A shared generator makes that impossible to fix, because the coupling is the
 //! *order of the calls* rather than anything either device can see. So each
 //! device asks for [`stream`] with its own domain string and gets a sequence
@@ -162,8 +162,8 @@ mod tests {
 
     #[test]
     fn re_rolling_one_domain_cannot_move_another() {
-        // ⛔ The property the whole module exists for. `Feint` draws a thousand
-        // times; `Wear` must be exactly where it was.
+        // ⛔ The property the whole module exists for. `Wavelyne Stutter` draws a thousand
+        // times; `Wavelyne Lo-Fi` must be exactly where it was.
         let seed = 7;
         let mut wear_alone = stream(seed, "fx/wear");
         let expected: Vec<u64> = (0..8).map(|_| wear_alone.next_u64()).collect();

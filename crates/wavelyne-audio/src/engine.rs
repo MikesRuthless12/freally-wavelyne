@@ -230,6 +230,11 @@ pub struct Controls {
     epoch: AtomicU64,
     /// ⛔⛔ **How long the callback takes a block** — G-1, see [`BlockLoad`].
     load: BlockLoad,
+    /// ⛔⛔ **WHETHER THE DEVICES ARE TIMED, TRACK BY TRACK** — TASK-638: the
+    /// performance meter's detail is open. Written by the UI thread; read ONCE
+    /// a block by the callback and handed to the plan. See
+    /// [`crate::profile`].
+    profiling: AtomicBool,
     /// ⛔⛔ **WHAT THE MONITOR IS HEARD AS** — Phase M6, TASK-418 (FR-126). The
     /// Final check window's *hear it as* keys and its A/B, written by the UI
     /// thread; the lens that plays them is owned by the live stream's render
@@ -331,6 +336,9 @@ pub struct BlockLoad {
     blocks: AtomicU64,
     /// How many took longer than their own length.
     late: AtomicU64,
+    /// ⛔ TASK-638: the blocks' frames, together — the buffer the device hands
+    /// the callback, as it really arrives.
+    frames: AtomicU64,
     /// ⛔ Odd while a window is being published — see `Controls::observe`.
     /// Zero before the first.
     seq: AtomicU64,
@@ -344,6 +352,8 @@ pub struct BlockLoad {
     shown_blocks: AtomicU64,
     /// Its late ones.
     shown_late: AtomicU64,
+    /// Its mean block, in frames.
+    shown_frames: AtomicU64,
 }
 
 /// ⛔ **One window of [`BlockLoad`]**, as the page reads it — every figure in
@@ -362,6 +372,10 @@ pub struct LoadReading {
     /// How many of them took longer than their own length — each one a block
     /// the device was handed late.
     pub late: u32,
+    /// ⛔ TASK-638: **the buffer, as it really arrives** — the window's mean
+    /// block, in frames, rounded. ⚠ A shared-mode stream may hand over blocks
+    /// of a size nobody asked for, and this is what it handed.
+    pub frames: u32,
 }
 
 impl BlockLoad {
@@ -393,12 +407,17 @@ impl BlockLoad {
             .late
             .load(Ordering::Relaxed)
             .saturating_add(u64::from(took > budget));
+        let total_frames = self
+            .frames
+            .load(Ordering::Relaxed)
+            .saturating_add(u64::try_from(frames).unwrap_or(u64::MAX));
         if budgets < Self::WINDOW_NS {
             self.busy_ns.store(busy, Ordering::Relaxed);
             self.budget_ns.store(budgets, Ordering::Relaxed);
             self.peak_ns.store(peak, Ordering::Relaxed);
             self.blocks.store(blocks, Ordering::Relaxed);
             self.late.store(late, Ordering::Relaxed);
+            self.frames.store(total_frames, Ordering::Relaxed);
             return;
         }
         // ⛔ **A whole window: published under the sequence count**, odd while
@@ -413,6 +432,9 @@ impl BlockLoad {
             .store(budgets / blocks, Ordering::Relaxed);
         self.shown_blocks.store(blocks, Ordering::Relaxed);
         self.shown_late.store(late, Ordering::Relaxed);
+        // ⚠ Rounded to the nearest frame: `blocks` is at least one here.
+        self.shown_frames
+            .store((total_frames + blocks / 2) / blocks, Ordering::Relaxed);
         self.seq.store(seq.wrapping_add(2), Ordering::Release);
         for word in [
             &self.busy_ns,
@@ -420,6 +442,7 @@ impl BlockLoad {
             &self.peak_ns,
             &self.blocks,
             &self.late,
+            &self.frames,
         ] {
             word.store(0, Ordering::Relaxed);
         }
@@ -449,6 +472,8 @@ impl BlockLoad {
                 blocks: u32::try_from(self.shown_blocks.load(Ordering::Relaxed))
                     .unwrap_or(u32::MAX),
                 late: u32::try_from(self.shown_late.load(Ordering::Relaxed)).unwrap_or(u32::MAX),
+                frames: u32::try_from(self.shown_frames.load(Ordering::Relaxed))
+                    .unwrap_or(u32::MAX),
             };
             // ⚠ The reads above must not drift past this check.
             std::sync::atomic::fence(Ordering::Acquire);
@@ -466,6 +491,19 @@ impl Controls {
     #[must_use]
     pub fn load(&self) -> Option<LoadReading> {
         self.load.reading()
+    }
+
+    /// ⛔⛔ **Times the devices, track by track, from the next block** —
+    /// TASK-638, while the performance meter's detail is open; `false` stops
+    /// it. See [`crate::profile`].
+    pub fn set_profiling(&self, on: bool) {
+        self.profiling.store(on, Ordering::Release);
+    }
+
+    /// Whether the devices are being timed.
+    #[must_use]
+    pub fn profiling(&self) -> bool {
+        self.profiling.load(Ordering::Acquire)
     }
 
     /// ⛔ **How many times the playhead has jumped** — a locate, a count-in's
@@ -959,6 +997,10 @@ pub fn render_block(
     // a second opinion about whether a session is playing.
     if let Some(plan) = audio.current() {
         plan.set_rolling(transport.state().is_rolling());
+        // ⛔⛔ TASK-638: **whether this block's devices are timed**, read once
+        // here, beside the rest of what the plan is told per block — so every
+        // span of the block, and every lane of every span, is timed or none.
+        plan.set_profiling(controls.profiling());
         // ⛔⛔ **AND WHETHER IT IS WRITING** — TASK-089, a separate question from
         // rolling — is set PER SPAN below, beside `set_span` (CRPA10): a
         // count-in hands over partway through a block, and a flag taken here,
@@ -2860,6 +2902,7 @@ mod tests {
                 budget_us: 2_666,
                 blocks: 376,
                 late: 1,
+                frames: 128,
             },
             "⛔ the window does not say what its blocks took"
         );
@@ -2889,8 +2932,119 @@ mod tests {
             panic!("⛔ the callback never wrote a load reading");
         };
         assert_eq!((reading.blocks, reading.budget_us), (751, 1_333));
+        // ⛔ TASK-638: and the buffer as it arrived.
+        assert_eq!(reading.frames, 64);
         assert!(reading.peak_us >= reading.mean_us, "{reading:?}");
         assert!(reading.late <= reading.blocks, "{reading:?}");
+    }
+
+    /// ⛔⛔ **THE BUFFER IS WHAT ARRIVED, NOT WHAT WAS ASKED FOR** — TASK-638,
+    /// the meter's *48 kHz · 256*: a shared-mode stream that hands over 441
+    /// and 442 frames by turns reads as their mean, rounded.
+    #[test]
+    fn the_load_reading_says_the_buffer_as_it_arrived() {
+        let load = BlockLoad::default();
+        for at in 0..400 {
+            let frames = if at % 2 == 0 { 441 } else { 442 };
+            load.record(std::time::Duration::from_micros(100), frames, 44_100);
+        }
+        let Some(reading) = load.reading() else {
+            panic!("⛔ a whole window of blocks published nothing");
+        };
+        assert!(
+            reading.frames == 441 || reading.frames == 442,
+            "⛔ the buffer read {} from blocks of 441 and 442",
+            reading.frames
+        );
+    }
+
+    /// ⛔⛔ **THE TIMING FLAG IS READ BY THE CALLBACK, NOT ONLY STORED** —
+    /// TASK-638: off by default and timing nothing; a block rendered with it on
+    /// times the plan's devices into the plan's words, under the track the
+    /// mixer named; and off again, nothing more is timed.
+    #[test]
+    fn the_profiling_flag_reaches_the_plans_devices() {
+        use crate::mixer::{ChannelKind, Mixer, NoVoices, StockSlot};
+        let mut mixer = Mixer::new();
+        mixer.set_sample_rate(48_000.0);
+        let vocals = mixer.add(ChannelKind::Track, "Vocals");
+        if let Some(strip) = mixer.get_mut(vocals) {
+            strip.input = Some(0);
+            strip.monitor = true;
+            strip.chain = vec![StockSlot {
+                type_id: "bus_compressor".to_owned(),
+                params: Vec::new(),
+                state: Vec::new(),
+                samples: Vec::new(),
+                key: None,
+            }
+            .into()];
+        }
+        let plan = mixer
+            .to_graph(MAX_BLOCK_FRAMES, &mut NoVoices)
+            .expect("the plan builds");
+        let profile = plan.profile();
+        assert!(
+            profile.timed().iter().any(|timed| timed.device.is_some()),
+            "⛔ the plan names no timed device: {:?}",
+            profile.timed()
+        );
+        let (scheduler, audio) = schedule::channel();
+        scheduler.publish(Box::new(plan));
+        let (timing_scheduler, timing) = schedule::channel();
+        let mut harness = Harness {
+            audio,
+            timing,
+            transport: Transport::new(48_000),
+            controls: Arc::new(Controls::default()),
+            meters: Arc::new(Meters::new(4)),
+            _scheduler: scheduler,
+            _timing: timing_scheduler,
+            click: crate::click::Metronome::new(),
+        };
+
+        assert!(
+            !harness.controls.profiling(),
+            "⛔ the timing is on before anybody asked"
+        );
+        for _ in 0..8 {
+            let _ = block(&mut harness, 64);
+        }
+        assert_eq!(
+            profile.take(5).frames,
+            0,
+            "⛔ the devices were timed with the detail shut"
+        );
+
+        harness.controls.set_profiling(true);
+        for _ in 0..50 {
+            let _ = block(&mut harness, 64);
+        }
+        let taken = profile.take(5);
+        assert_eq!(
+            taken.frames,
+            50 * 64,
+            "⛔ the timed frames are not the blocks rendered"
+        );
+        let track = taken.tracks.first().expect("the track was timed");
+        assert_eq!(track.name, "Vocals");
+        assert!(
+            track.nanos_per_frame > 0.0,
+            "⛔ the device took no time: {taken:?}"
+        );
+        let device = taken.devices.first().expect("the device was timed");
+        assert_eq!(device.track.as_deref(), Some("Vocals"));
+        assert!(!device.name.is_empty());
+
+        harness.controls.set_profiling(false);
+        for _ in 0..8 {
+            let _ = block(&mut harness, 64);
+        }
+        assert_eq!(
+            profile.take(5).frames,
+            0,
+            "⛔ the timing went on after the detail shut"
+        );
     }
 
     #[test]

@@ -587,9 +587,9 @@ function DeviceFace({
   // ⛔ TASK-380D — a sampler's files: *Add samples…* and each slot's file.
   if (SAMPLERS.has(panel.typeId)) return <SampleSlots track={track} device={device} />;
   switch (panel.typeId) {
-    // ⛔ TASK-380 — the drum machine's pads, kit and one-shots (`bench`'s controls are the
+    // ⛔ TASK-380 — the drum machine's pads, kit and one-shots (`drum_machine`'s controls are the
     // panel's knobs).
-    case 'bench':
+    case 'drum_machine':
       return (
         <DrumMachineFace
           track={track}

@@ -13,11 +13,11 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**658 components ship inside Freally Wavelyne.** A further 381 are build
+**661 components ship inside Freally Wavelyne.** A further 381 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 1039 in total.
+application. 1042 in total.
 
-0BSD: 2 · Apache-2.0: 115 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 13 · MIT: 760 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 21
+0BSD: 2 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 13 · MIT: 761 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
 
 ## Plug-in SDKs (3)
 
@@ -38,7 +38,7 @@ application. 1039 in total.
 | rusty_mp3 | 0.7.0 | Apache-2.0 |
 | rusty_vorbis | 0.1.1 | Apache-2.0 |
 
-## Rust crates (631)
+## Rust crates (634)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -317,6 +317,7 @@ application. 1039 in total.
 | new_debug_unreachable | 1.0.6 | MIT |
 | nix | 0.31.3 | MIT |
 | nom | 7.1.3 | MIT |
+| ntapi | 0.4.3 | Apache-2.0 OR MIT |
 | num_enum | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | num_enum_derive | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | num-complex | 0.4.6 | MIT OR Apache-2.0 |
@@ -336,6 +337,7 @@ application. 1039 in total.
 | objc2-encode | 4.1.0 | MIT |
 | objc2-exception-helper | 0.1.1 | Zlib OR Apache-2.0 OR MIT |
 | objc2-foundation | 0.3.2 | MIT |
+| objc2-io-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-io-surface | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-osa-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-quartz-core | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
@@ -480,6 +482,7 @@ application. 1039 in total.
 | sync_wrapper | 1.0.2 | Apache-2.0 |
 | synstructure | 0.13.2 | MIT |
 | synth | 1.0.0-rc | LicenseRef-AllRightsReserved |
+| sysinfo | 0.40.3 | MIT |
 | system-configuration | 0.7.0 | MIT OR Apache-2.0 |
 | system-configuration-sys | 0.6.0 | MIT OR Apache-2.0 |
 | system-deps | 6.2.2 | MIT OR Apache-2.0 |

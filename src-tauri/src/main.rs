@@ -32,6 +32,9 @@ mod hosting;
 // ⛔⛔ The low-end pair — Wavelyne Sub and Wavelyne Width linked, their factory libraries and
 // Sub's live face, TASK-607, TASK-610–612.
 mod lowend_pair;
+// ⛔⛔ The titlebar's performance meter — its worker, its reading and the detail's timing,
+// TASK-638.
+mod perf;
 // ⛔⛔ MixSir paired — the phone's commands and its sidecar, TASK-437.
 mod phone;
 // ⛔⛔ Wavelyne Retro Record — its commands, its save and its opt-in triggers,
@@ -268,8 +271,8 @@ struct Audio {
     /// ⛔⛔ **RENDERED AUDITIONS, KEPT.**
     ///
     /// ▶ Rendering one is not cheap and the cost is wildly uneven — measured in
-    /// release, at 48 kHz: `Muster` **8,886 ms**, `Quiver` **5,238 ms**,
-    /// `Crucible` **1,006 ms**, while `Bronze`, `Skin` and `Sideband` are 5–8 ms.
+    /// release, at 48 kHz: `Wavelyne Section Player` **8,886 ms**, `Wavelyne Instrument Rack` **5,238 ms**,
+    /// `Wavelyne Modelled Synth` **1,006 ms**, while `Wavelyne Cymbals`, `Wavelyne Drums` and `Wavelyne FM Percussion` are 5–8 ms.
     /// A section of twelve players is twelve voices with their own detuning and
     /// timing, so it costs what twelve instruments cost.
     ///
@@ -417,7 +420,7 @@ struct Audio {
     /// Phase 7's structural advantage.
     ///
     /// ▶ `wavelyne_dsp::device::Lookahead` existed from the start of the phase and
-    /// **nothing ever filled one in**, so `Waypoint`, `Guard` and `Lantern`
+    /// **nothing ever filled one in**, so `Wavelyne Section Compressor`, `Wavelyne Smart Gate` and `Wavelyne Ducking Delay`
     /// read all-`None` every block. ⚠ Beside the players and the notes because
     /// it is the same kind of thing: rebuilt when the project changes, shared
     /// with a plan the audio thread may still be rendering, never shrunk under
@@ -2014,7 +2017,7 @@ struct PreviewHeld {
 
 /// ⛔⛔ **SOUND A STOCK DEVICE THAT IS ON NO TRACK.**
 ///
-/// ▶ The whole point of the browser preview: hearing `Crucible` before deciding
+/// ▶ The whole point of the browser preview: hearing `Wavelyne Modelled Synth` before deciding
 /// to use it. ⚠ Answers `false` when the device cannot demonstrate itself — a
 /// sampler with nothing loaded, or an effect, which has no note to play — and
 /// the panel says which rather than showing a button that does nothing.
@@ -2027,12 +2030,12 @@ struct PreviewHeld {
 ///
 /// | device     | render |
 /// |------------|--------|
-/// | `Muster`   | **8,886 ms** |
-/// | `Quiver`   | **5,238 ms** |
-/// | `Crucible` | 1,006 ms |
-/// | `Bronze`, `Skin`, `Sideband` | 5–8 ms |
+/// | `Wavelyne Section Player`   | **8,886 ms** |
+/// | `Wavelyne Instrument Rack`   | **5,238 ms** |
+/// | `Wavelyne Modelled Synth` | 1,006 ms |
+/// | `Wavelyne Cymbals`, `Wavelyne Drums`, `Wavelyne FM Percussion` | 5–8 ms |
 ///
-/// ⛔ **So clicking ▶ on `Muster` froze the entire application for nine
+/// ⛔ **So clicking ▶ on `Wavelyne Section Player` froze the entire application for nine
 /// seconds, and clicking again queued another nine.** That is what the owner
 /// reported as *"the instruments load really slow"* and *"I keep clicking the
 /// button to play it and it eventually crashes"* — one cause, not two: a
@@ -2541,7 +2544,7 @@ fn browser_star(
 /// session's lock, off the window's thread** (R4-2, M3's closeout). ▶ The line
 /// was made inside `with_session` on the thread that draws the window, and
 /// `recipe::of` BUILDS the instrument to read it back — a second and a half for
-/// a `Crucible` — so the window froze and every other command waited.
+/// an `Wavelyne Modelled Synth` — so the window froze and every other command waited.
 #[tauri::command(async)]
 fn sound_save(
     project: tauri::State<'_, Project>,
@@ -4383,8 +4386,8 @@ fn publish_plan(
     }
     // ⛔⛔ **AND THE ARRANGEMENT, which is the line that makes three devices
     // real.** Without it every plan carried `arrangement: None`, so
-    // `Context::lookahead` was `Lookahead::default()` and `Waypoint`, `Guard`
-    // and `Lantern` were an ordinary compressor, gate and delay. ⚠ It belongs
+    // `Context::lookahead` was `Lookahead::default()` and `Wavelyne Section Compressor`, `Wavelyne Smart Gate`
+    // and `Wavelyne Ducking Delay` were an ordinary compressor, gate and delay. ⚠ It belongs
     // in this function for precisely the reason the function exists: the recipe
     // was written twice once already and the copy was missing three of its five
     // steps.
@@ -4407,6 +4410,10 @@ fn publish_plan(
     // plan and never comes through this door, so an export plays every track
     // at its own fader (`wavelyne_audio::balance`).
     plan.set_balance(Arc::clone(balance));
+    // ⛔⛔ **AND ITS TIMING, FOR THE PERFORMANCE METER** — TASK-638. ⚠ Here for
+    // the reason the function exists: every plan the audio thread plays comes
+    // through this door, so the detail always reads the plan that is playing.
+    perf::published(plan.profile());
     scheduler.publish(Box::new(plan));
 }
 
@@ -10935,8 +10942,8 @@ fn slots_now(
     })?
 }
 
-/// ⛔⛔ **A SAMPLER'S SLOTS AND THE FILES ON THEM** — TASK-380D, what Flint's,
-/// Armory's, Hammer's and Filings' faces and the drum machine's pads show.
+/// ⛔⛔ **A SAMPLER'S SLOTS AND THE FILES ON THEM** — TASK-380D, what Wavelyne Sampler's,
+/// Wavelyne Multisampler's, Wavelyne Drum Sampler's and Wavelyne Granular Player's faces and the drum machine's pads show.
 #[tauri::command(async)]
 fn device_samples(
     project: tauri::State<'_, Project>,
@@ -11085,7 +11092,7 @@ fn device_sample_clear(
 /// ⛔⛔ **A KIT ALREADY RENDERED WAITS FOR NOTHING** (F2-3, M3's closeout
 /// round two). ▶ Every kit sound took the auditions' renderer turn, cached
 /// kit or not, so a click waited behind whatever held it — a stale hover's
-/// `Crucible` build, ~1.6 s — and tied up a runtime thread while it did. ⚠ The
+/// `Wavelyne Modelled Synth` build, ~1.6 s — and tied up a runtime thread while it did. ⚠ The
 /// turn is for rendering a kit; a kit an audition has seen is a copy
 /// (`Auditions::ready`), still checked against a newer audition first.
 #[tauri::command]
@@ -11276,7 +11283,7 @@ fn browser_chains() -> Vec<wavelyne_app::chains::ChainRow> {
 /// hand it devices of its own.
 ///
 /// ⛔ **`async`**: making the chain's instrument asks its latency, which builds
-/// a `Crucible` the first time (see `device_add_now`).
+/// an `Wavelyne Modelled Synth` the first time (see `device_add_now`).
 #[tauri::command(async)]
 fn chain_factory_load(
     app: tauri::AppHandle,
@@ -11812,11 +11819,18 @@ fn load_device(
         // ⛔ F3-3: what it runs, in the same hold that puts it in — so every
         // capture of it says which plugin's state it is (`hosting::capture_one`).
         entry.load_as(loadable.kind.clone());
+        // ⛔ TASK-638: and the process it runs in, by the plugin's own name —
+        // the performance meter's processes, read without this lock.
+        entry.runs_in(fresh.pid(), fresh.descriptor().identity.name.clone());
         *slot = Some(fresh);
     }
     let Some(sandbox) = slot.as_mut() else {
         return Err("the plugin did not start".to_owned());
     };
+    // ⛔ TASK-638: what the producer calls it — the rack's name for it, and so
+    // the performance meter's heaviest devices'. ⚠ Never the device's id: the
+    // rack's own rule (`ForeignDevice::name`).
+    let plugin_name = sandbox.descriptor().identity.name.clone();
 
     // ⛔⛔ **AND ITS AUDIO HALF GOES WHERE THE GRAPH CAN FIND IT.**
     //
@@ -11844,9 +11858,7 @@ fn load_device(
                 drop(
                     voices
                         .entry(device)
-                        .or_insert_with(|| {
-                            Arc::new(hosting::Hosted::new(format!("hosted {device}")))
-                        })
+                        .or_insert_with(|| Arc::new(hosting::Hosted::new(plugin_name)))
                         .install(voice),
                 );
                 installed = true;
@@ -14519,6 +14531,9 @@ fn main() {
         // to a specific version, with its notes and its size in front of them.
         .manage(OfferedUpdate::default())
         .manage(audio)
+        // ⛔ TASK-638: the performance meter's reading and whether its detail is
+        // open — see `perf.rs`.
+        .manage(perf::Perf::default())
         // ⛔ The drag in flight — TASK-049. See `Dropping`.
         .manage(Dropping::default())
         // ⛔ The PACK rack — TASK-382. See `Browsing`.
@@ -14785,6 +14800,8 @@ fn main() {
             audio_status,
             audio_clear_xruns,
             audio_reopen,
+            perf::perf_reading,
+            perf::perf_detail,
             mixer_state,
             mixer_add_track,
             mixer_remove_track,
@@ -15028,6 +15045,9 @@ fn main() {
             // ⛔ The radar's analysis thread. It idles until the panel is opened.
             start_masking(app.handle().clone());
             start_loudness(app.handle().clone());
+            // ⛔ TASK-638: the performance meter's worker. It reads nothing until
+            // the titlebar asks, and nothing while the window is minimised.
+            perf::start(app.handle().clone());
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
                 // ⛔⛔ **THE PERMISSION HANDLER, AND IT MUST BE HERE** —
                 // TASK-109A. ▶ An embedded webview denies `getUserMedia` in
@@ -15070,7 +15090,7 @@ fn main() {
                 //
                 // ▶ Owner, 2026-09-10: *"i would like the additions of
                 // instruments to be as close to instantaneous as possible."*
-                // ⚠ Constructing one `Crucible` costs about 1.6 s, and every
+                // ⚠ Constructing one `Wavelyne Modelled Synth` costs about 1.6 s, and every
                 // add needed its latency. On its own thread, so this is paid
                 // while the producer is still looking at the splash — see
                 // `wavelyne_app::plugins::warm_stock_latency`.

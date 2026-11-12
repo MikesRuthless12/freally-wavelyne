@@ -38,6 +38,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 

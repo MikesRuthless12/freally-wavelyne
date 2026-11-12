@@ -35,6 +35,10 @@ export const BUILD_DIRECTORIES = new Set([
   'playwright-report',
   'test-results',
   'gen', // src-tauri/gen — Tauri regenerates it on every build
+  // ⚠ `.claude/worktrees/<agent>/`: whole other checkouts of this repository that parallel
+  // builder agents work in (M12–M14). Scanning them reports every file twice and their
+  // half-built work as ours; they are git-excluded locally, and the walk skips them too.
+  'worktrees',
 ]);
 
 /** A repo-relative path with forward slashes, on every platform. */

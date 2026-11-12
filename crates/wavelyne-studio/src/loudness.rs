@@ -123,7 +123,7 @@ fn k_weighting(rate: f64) -> [Design; 2] {
 /// magnitude of the sample [`TruePeak::DELAY`] back and of the three points between it and the
 /// next. Built once; pushing never allocates.
 ///
-/// ⛔ **Also `True-Peak Limiter`'s detector, at its Oversample setting** (Wavelyne's TASK-411):
+/// ⛔ **Also `Wavelyne Limiter`'s detector, at its Oversample setting** (Wavelyne's TASK-411):
 /// [`TruePeak::with_factor`] builds the same kernel at 1×, 2× or 8× (the points between two
 /// samples a half, or an eighth apart); 4× is this meter's own, tap for tap, so a limiter set to
 /// 4× or 8× sees every point the meter reads, and holds its ceiling by it.

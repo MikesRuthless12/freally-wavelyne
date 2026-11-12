@@ -73,7 +73,7 @@ pub fn power_to_db(power: f64) -> f64 {
 /// time per-channel pan was wired, and two tests caught it.
 ///
 /// ⚠ **It lives here rather than in `wavelyne_audio::mixer` because two crates
-/// need it**: the render graph pans strips, and `Stance` balances a signal on
+/// need it**: the render graph pans strips, and `Wavelyne Utility` balances a signal on
 /// the audio path. `mixer` delegates. Two implementations of a pan law is two
 /// answers to "what is centre", found by A/B-ing a utility against a fader.
 #[must_use]

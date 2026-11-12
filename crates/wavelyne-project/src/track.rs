@@ -38,6 +38,27 @@ pub enum Domain {
     Audio,
 }
 
+/// ⛔⛔ **A stock device's id as it is read: today's id, whatever it was saved
+/// under** — the 2026-11-12 rename's migration, at the one place every reader
+/// of a [`DeviceKind`] passes through.
+///
+/// ▶ A `.wavelyne` file, its journal, a template, a chain preset and a room
+/// peer's operation all reach a device through this type's `Deserialize`, so
+/// one door here is every one of those doors: an old id becomes the id
+/// [`crate::renamed`] says it has now, and anything else (today's ids, a factory
+/// instrument's `factory.cello`, an id this build never had) passes untouched —
+/// the last still becomes the missing-device placeholder, as it always did.
+fn current_type_id<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let id = String::deserialize(deserializer)?;
+    Ok(match crate::renamed::renamed_type_id(&id) {
+        Some(now) => now.to_owned(),
+        None => id,
+    })
+}
+
 /// What kind of thing a device is.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 // ⛔ `rename_all_fields` as well as `rename_all` — see `clip::ClipContent`.
@@ -50,7 +71,11 @@ pub enum Domain {
 pub enum DeviceKind {
     /// One of Wavelyne's own.
     Stock {
-        /// Which one.
+        /// Which one. ⛔ **Read through the rename table** (`crate::renamed`,
+        /// by `current_type_id`): a file, a template, a chain preset or a
+        /// peer's operation written before 2026-11-12 names `whetstone`, and it
+        /// is read as `eq` — so it is saved back as `eq` too.
+        #[serde(deserialize_with = "current_type_id")]
         type_id: String,
     },
     /// A hosted VST3.
@@ -474,7 +499,7 @@ impl Device {
     ///
     /// ⛔⛔ **A STOCK DEVICE'S STATE IS NOT A BLOB, AND IT TRAVELS** — R3-2, the
     /// M3 review of 2026-10-31. ▶ This cleared `state` for EVERY kind, so once
-    /// TASK-378 gave Crucible drawn envelopes and TASK-380 the drum machine its
+    /// TASK-378 gave Wavelyne Modelled Synth drawn envelopes and TASK-380 the drum machine its
     /// shaped pads, a joining peer heard factory envelopes and unshaped pads,
     /// and a device a peer restored with its whole track or chain lost its
     /// data — while `Target::DeviceState` sent the same block live. ⚠ A stock

@@ -33,7 +33,13 @@ function register() {
         },
         features: [
           { feature: 'a sub', maps: 'Sub 1', status: 'built', test: 'sub::tests::a_sub' },
-          { feature: 'later', maps: 'Stance', status: 'planned', task: 'TASK-633', phase: 'M12' },
+          {
+            feature: 'later',
+            maps: 'Wavelyne Utility',
+            status: 'planned',
+            task: 'TASK-633',
+            phase: 'M12',
+          },
         ],
         deny: ['Reference A'],
       },
@@ -42,15 +48,15 @@ function register() {
         reference: 'Reference B',
         maker: 'Maker B',
         phase: 'M12',
-        devices: ['whetstone'],
+        devices: ['eq'],
         deny: [],
       },
     ],
     hardware: ['SSL'],
     devices: {
       sub: { name: 'Wavelyne Sub', new: true, phase: 'M11', primary: 'ref-a' },
-      whetstone: { phase: 'M12' },
-      coil: {
+      eq: { phase: 'M12' },
+      spring: {
         phase: 'M18',
         median: 'CoreEffect',
         why: 'no reference: its category’s median count',
@@ -59,7 +65,7 @@ function register() {
   };
 }
 
-const ROSTER = ['whetstone', 'coil', 'sub'];
+const ROSTER = ['eq', 'spring', 'sub'];
 const MARKS = new Set(['Reference A', 'SSL']);
 const check = (reg, { roster = ROSTER, closeout = false, presets = 3 } = {}) =>
   problemsOf({ register: reg, roster, marks: MARKS, presetCount: () => presets, closeout });
@@ -71,20 +77,20 @@ describe('check-flagship-register', () => {
   });
 
   it('fails a device on the roster with no row', () => {
-    const problems = check(register(), { roster: [...ROSTER, 'vise'] });
+    const problems = check(register(), { roster: [...ROSTER, 'compressor'] });
     expect(problems).toContainEqual({
       category: 'rows',
-      detail: expect.stringContaining('vise is on the roster'),
+      detail: expect.stringContaining('compressor is on the roster'),
     });
   });
 
   it('fails a device row no reference names and no median answers', () => {
     const reg = register();
-    reg.devices.vise = { phase: 'M12' };
-    const problems = check(reg, { roster: [...ROSTER, 'vise'] });
+    reg.devices.compressor = { phase: 'M12' };
+    const problems = check(reg, { roster: [...ROSTER, 'compressor'] });
     expect(problems).toContainEqual({
       category: 'rows',
-      detail: expect.stringContaining('vise: no reference names it'),
+      detail: expect.stringContaining('compressor: no reference names it'),
     });
   });
 
@@ -158,11 +164,87 @@ describe('check-flagship-register', () => {
   });
 
   it('fails the closing phase’s new device missing from the roster at the closeout', () => {
-    const problems = check(register(), { roster: ['whetstone', 'coil'], closeout: true });
+    const problems = check(register(), { roster: ['eq', 'spring'], closeout: true });
     expect(problems.map((p) => p.detail)).toContain(
       "sub (Wavelyne Sub) is the closing phase's new device and is not on the roster",
     );
-    expect(check(register(), { roster: ['whetstone', 'coil'] })).toEqual([]);
+    expect(check(register(), { roster: ['eq', 'spring'] })).toEqual([]);
+  });
+
+  it('holds every phase a shared closeout closes, from `closingFrom` through `closing`', () => {
+    // ⛔ The owner's TASK-620 answer: M12, M13 and M14 under ONE closeout. The earlier phases'
+    // rows are held to built at it as the last one's are.
+    const reg = register();
+    reg.phases = ['M11', 'M12', 'M13'];
+    reg.closing = 'M13';
+    reg.closingFrom = 'M12';
+    reg.references[1].primary = true;
+    reg.references[1].version = { value: '4', date: '2026-11-12', source: 'the maker’s own page' };
+    reg.references[1].presets = {
+      count: 3,
+      status: 'counted',
+      date: '2026-11-12',
+      source: 'the plugin’s own browser',
+    };
+    reg.references[1].features = [
+      { feature: 'bands', maps: 'Wavelyne EQ', status: 'planned', task: 'TASK-621' },
+    ];
+    const details = check(reg, { closeout: true }).map((p) => p.detail);
+    expect(details).toContain('ref-b · bands: still planned at the closeout (TASK-621)');
+    // ⚠ M11 is before `closingFrom`: its rows are not held again.
+    reg.references[0].features[0] = { feature: 'a sub', maps: 'Sub 1', status: 'planned' };
+    expect(
+      check(reg, { closeout: true }).filter((p) => p.detail.startsWith('ref-a · a sub')),
+    ).toEqual([]);
+    // ⛔ A library short of the earlier phase's primary count fails too.
+    expect(check(reg, { closeout: true, presets: 2 }).map((p) => p.detail)).toContain(
+      "eq's library holds 2 presets; ref-b counts 3",
+    );
+  });
+
+  it('holds a primary row only to the devices it is primary for (`primaryFor`)', () => {
+    // ⚠ One reference can be the bar for one of its devices and a secondary for another (a
+    // modulation suite primary for the flanger, secondary for the chorus and the delay).
+    const reg = register();
+    reg.references[0].devices = ['sub', 'eq'];
+    reg.references[0].primaryFor = ['sub'];
+    const presets = (typeId) => (typeId === 'sub' ? 3 : 1);
+    const problems = problemsOf({
+      register: reg,
+      roster: ROSTER,
+      marks: MARKS,
+      presetCount: presets,
+      closeout: true,
+    });
+    expect(problems.filter((p) => p.detail.includes('library'))).toEqual([]);
+    reg.references[0].primaryFor = ['sub', 'eq'];
+    expect(
+      problemsOf({
+        register: reg,
+        roster: ROSTER,
+        marks: MARKS,
+        presetCount: presets,
+        closeout: true,
+      }).map((p) => p.detail),
+    ).toContain("eq's library holds 1 presets; ref-a counts 3");
+  });
+
+  it('fails a `primaryFor` naming a device its row does not map to', () => {
+    const reg = register();
+    reg.references[0].primaryFor = ['compressor'];
+    expect(check(reg)).toContainEqual({
+      category: 'references',
+      detail: 'ref-a: "primaryFor" names compressor, which the row does not map to',
+    });
+  });
+
+  it('fails a `closingFrom` after `closing` or outside `phases`', () => {
+    const reg = register();
+    reg.closingFrom = 'M12';
+    expect(check(reg)).toContainEqual({
+      category: 'shape',
+      detail: '"closingFrom" is "M12", not one of "phases" at or before "closing"',
+    });
   });
 
   it('reads the roster and a library as the files write them', () => {

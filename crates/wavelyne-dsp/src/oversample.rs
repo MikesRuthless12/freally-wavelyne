@@ -14,7 +14,7 @@
 //! So interpolating by two costs one multiply-accumulate over half the taps for
 //! the odd output samples, and the even ones are a *pure delay* — no arithmetic
 //! at all. That is the whole polyphase trick, it is a factor of four against the
-//! naive convolution, and it is why 16× is affordable inside `Shear`.
+//! naive convolution, and it is why 16× is affordable inside `Wavelyne Clipper`.
 //!
 //! ⛔ **Nothing here allocates after construction.** The delay lines and the
 //! working buffer are sized at `new` from `max_block`, and [`Oversampler::run`]
@@ -73,8 +73,8 @@ struct HalfBand {
     /// had left in the slots it jumped. It came out right only when a block
     /// filled the 128-slot ring exactly, which every test here did (512,
     /// 1 024) and WASAPI's 480- and 441-frame periods do not: every block
-    /// boundary was a glitch in `Shear`, `Triode`, `Rasp`, `Fold`, `Oxide`,
-    /// `Furnace`, `Gild`, `Temper`, `Edge`, a driven `Hammer`, `Ceiling`'s
+    /// boundary was a glitch in `Wavelyne Clipper`, `Wavelyne Tube Saturator`, `Wavelyne Drive`, `Wavelyne Wavefolder`, `Wavelyne Tape`,
+    /// `Wavelyne Amp Head`, `Wavelyne Saturator`, `Wavelyne Program EQ`, `Wavelyne Filter`, a driven `Wavelyne Drum Sampler`, `Wavelyne Limiter`'s
     /// detector and the app's true-peak meter.
     /// `the_round_trip_does_not_depend_on_how_the_host_splits_the_blocks`.
     up_cursor: usize,
@@ -270,9 +270,9 @@ impl Oversampler {
     /// ⛔ **How late the stream `kernel` is handed is**, in samples at the base
     /// rate — the way UP only, half of [`Self::latency_samples`].
     ///
-    /// ▶ For a device that reads the stream inside `kernel` — `Gild` lines the
+    /// ▶ For a device that reads the stream inside `kernel` — `Wavelyne Saturator` lines the
     /// level it measures there up with its dry path by this — and for a voice
-    /// made at the high rate, which only comes DOWN (`Sideband`): the way
+    /// made at the high rate, which only comes DOWN (`Wavelyne FM Percussion`): the way
     /// down is as long as the way up.
     #[must_use]
     pub fn kernel_latency_samples(&self) -> f64 {
@@ -736,9 +736,9 @@ mod tests {
 
     #[test]
     fn the_kernel_hears_the_signal_late_by_the_kernel_latency() {
-        // ⚠ `Gild` delays the level it measures inside the kernel by exactly
+        // ⚠ `Wavelyne Saturator` delays the level it measures inside the kernel by exactly
         // this figure, so it is measured rather than trusted — and at the
-        // host's own period. (Until TASK-411 it was `Ceiling`'s detector, read
+        // host's own period. (Until TASK-411 it was `Wavelyne Limiter`'s detector, read
         // through an `upsample` that went with it.)
         let input: Vec<f64> = (0..4_800)
             .map(|n| {
@@ -853,7 +853,7 @@ mod tests {
         //
         // ⚠ Raising BRANCH_TAPS from 16 to 32 and β from 9 to 10.5 moved this
         // figure by 0.0 dB, which is what says the residue is the clipper's and
-        // not the filter's. `Shear` clears 90 dB by pairing this with
+        // not the filter's. `Wavelyne Clipper` clears 90 dB by pairing this with
         // `shaper::Shaper`; see the test below.
         let naive = clipped_alias_db(16, |over| {
             for sample in over.iter_mut() {
@@ -874,7 +874,7 @@ mod tests {
 
     #[test]
     fn oversampling_with_antiderivative_shaping_clears_ninety_decibels() {
-        // ⛔ `Shear`'s realism gate, against the two primitives that together
+        // ⛔ `Wavelyne Clipper`'s realism gate, against the two primitives that together
         // have to deliver it: aliasing at least 90 dB below the fundamental
         // with a sine driven 12 dB into a hard clip.
         let mut shaper = crate::shaper::Shaper::new(crate::shaper::Curve::HardClip);

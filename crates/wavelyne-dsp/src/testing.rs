@@ -235,7 +235,7 @@ pub fn measure_db_at(device: &mut dyn StockDevice, freq_hz: f64, sample_rate: f6
 /// ⛔ **The same measurement, at a level the caller chooses.**
 ///
 /// ▶ **Level matters, and for a saturating device it matters enormously.**
-/// `Furnace` at its default 18 dB of gain answers −7.97 dB at 80 Hz to a
+/// `Wavelyne Amp Head` at its default 18 dB of gain answers −7.97 dB at 80 Hz to a
 /// −20 dBFS tone and −0.01 dB to a −60 dBFS one, because the first is being
 /// compressed and the second is not. A frequency response is a SMALL-SIGNAL
 /// quantity; measuring one through a valve stage at working level measures the
@@ -303,8 +303,8 @@ pub fn silence_in_silence_out(type_id: &str) -> bool {
     // `set_param` reaches every setting.** Building a device is not part of it.
     // ⚠ The loop used to construct one per (control, value): **two thousand
     // two hundred and ninety-eight constructions** across the roster, and
-    // `SynthEngine::new` takes about a second — `Muster` primes twelve engines,
-    // `Quiver` eight. This one function was **nineteen minutes** of the gate
+    // `SynthEngine::new` takes about a second — `Wavelyne Section Player` primes twelve engines,
+    // `Wavelyne Instrument Rack` eight. This one function was **nineteen minutes** of the gate
     // suite's run, and it was killed rather than finishing.
     //
     // ⚠ **`reset` between settings, and the input is silence throughout**, so

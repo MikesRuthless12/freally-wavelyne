@@ -2,9 +2,10 @@
  * The titlebar Wavelyne draws instead of the operating system's.
  *
  * `prd.md` § 8.2 lays out what lives here — mark, panel buttons, transport,
- * master meter, − □ ✕. This bar carries the menus, the wordmark, the panel
- * buttons and − □ ✕; ⚠ the transport lives in `AppFrame` instead, over the
- * arrangement it drives — see the note there.
+ * master meter, − □ ✕. This bar carries the menus, the wordmark, the
+ * performance meter (TASK-638), the panel buttons and − □ ✕; ⚠ the transport
+ * lives in `AppFrame` instead, over the arrangement it drives — see the note
+ * there.
  *
  * ⛔ **THE DRAG REGION IS THE TITLEBAR MINUS THE INTERACTIVE CONTROLS.** This
  * is the classic bug in every custom titlebar ever written: the drag handler
@@ -24,6 +25,7 @@ import { useBuild } from '../../state/build';
 import { MenuBar } from '../menus/MenuBar';
 
 import { PanelButtons } from './PanelButtons';
+import { PerfMeter } from './PerfMeter';
 import { SpinningWordmark } from './SpinningWordmark';
 import { WindowControls } from './WindowControls';
 import { startWindowDrag } from './windowDrag';
@@ -76,13 +78,20 @@ export function Titlebar() {
           on that selector and would otherwise silently shoot an empty strip. */}
       <MenuBar />
 
-      <span className="flex-1" aria-hidden="true" />
+      {/* ⚠ The two spacers are what the performance meter measures: while
+          either still has width, nothing in the bar is squeezed (TASK-638). */}
+      <span className="flex-1" aria-hidden="true" data-titlebar-spacer />
 
       <span className="wavelyne-identity" data-testid="app-identity">
         <SpinningWordmark version={version} />
       </span>
 
-      <span className="flex-1" aria-hidden="true" />
+      <span className="flex-1" aria-hidden="true" data-titlebar-spacer />
+
+      {/* ⛔⛔ **THE PERFORMANCE METER** — TASK-638 (the owner, 2026-11-12: *"to
+          the left of the toggles"*). Between the right-hand spacer and the
+          panel row, on the bar's ground; only its ▾ leaves the drag region. */}
+      <PerfMeter />
 
       <PanelButtons />
 

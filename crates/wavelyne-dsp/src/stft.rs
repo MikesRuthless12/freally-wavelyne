@@ -1,8 +1,8 @@
 //! ⛔ **The short-time Fourier transform** — analysis, a change, and resynthesis,
 //! written once.
 //!
-//! ▶ **Three devices need the same machine.** `Cleave` scores each bin and routes
-//! it to one of two streams; `Strand` finds peaks and tracks them; the analyser
+//! ▶ **Three devices need the same machine.** `Wavelyne Transient Split` scores each bin and routes
+//! it to one of two streams; `Wavelyne Resynth` finds peaks and tracks them; the analyser
 //! draws what is there. All three need the same four things: a window, a hop, a
 //! transform, and an overlap-add that puts the pieces back together without a
 //! seam. Written three times it would be three different answers to "what is the
@@ -36,8 +36,8 @@ use crate::fft;
 /// ⚠ **1024, and it is a compromise both ways.** Longer resolves frequency
 /// better and time worse: at 4096 a snare's transient is smeared across 85 ms,
 /// which is exactly what a transient splitter must not do. Shorter cannot tell
-/// two partials a semitone apart at the bottom of a bass. § 2 asks `Cleave` for
-/// 1024 and `Sift` for 4096 — **so the frame is a constructor argument**, and
+/// two partials a semitone apart at the bottom of a bass. § 2 asks `Wavelyne Transient Split` for
+/// 1024 and `Wavelyne Noise Reduction` for 4096 — **so the frame is a constructor argument**, and
 /// this is only what [`Stft::new`] picks.
 pub const FRAME: usize = 1024;
 
@@ -235,7 +235,7 @@ impl Stft {
         // frame a caller chose — and so, now, is the Nyquist line.
         //
         // ⛔⛔ **It used to read `FRAME / 2`**, which is Nyquist only for a
-        // 1 024-point frame: at `Sift`'s and `Ply`'s 4 096 it zeroed the
+        // 1 024-point frame: at `Wavelyne Noise Reduction`'s and `Wavelyne Harmony`'s 4 096 it zeroed the
         // imaginary part of bin 512 — a real bin at 6 kHz, in the middle of
         // the band — and left the true Nyquist bin at 2 048 complex, and on a
         // frame under 1 024 it indexed off the end and panicked on the audio
@@ -354,7 +354,7 @@ mod tests {
 
     #[test]
     fn a_bin_can_be_silenced_and_the_rest_survives() {
-        // ⚠ The claim `Cleave` and `Strand` both need: a change to one part of
+        // ⚠ The claim `Wavelyne Transient Split` and `Wavelyne Resynth` both need: a change to one part of
         // the spectrum leaves the other parts alone.
         let frames = 1 << 14;
         let input: Vec<f64> = (0..frames)
@@ -392,7 +392,7 @@ mod tests {
     #[test]
     fn the_mirror_clears_the_nyquist_bin_of_the_frame_it_was_handed() {
         // ⛔⛔ **The Nyquist line read `FRAME / 2` — 512 — whatever the frame.**
-        // ▶ At `Sift`'s and `Ply`'s 4 096 it zeroed the imaginary part of bin
+        // ▶ At `Wavelyne Noise Reduction`'s and `Wavelyne Harmony`'s 4 096 it zeroed the imaginary part of bin
         // 512, a perfectly good bin in the middle of the band, and left the
         // real Nyquist bin at 2 048 complex; below 1 024 it indexed past the
         // end of the slice and panicked on the audio thread.

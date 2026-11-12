@@ -2,13 +2,13 @@
 //! velocity, the last hop: from a note-off's velocity (`NoteMessage::Off::velocity`) into the
 //! factory instruments that have a release stage.
 //!
-//! ▶ **Which, and why.** The samplers on the shared voice pool — the One-Shot Sampler
-//! (`flint`), the Multisampler (`armory`) and the Drum Machine (`bench`), whose pads honour
+//! ▶ **Which, and why.** The samplers on the shared voice pool — the Wavelyne Sampler
+//! (`sampler`), the Multisampler (`multisampler`) and the Wavelyne Drum Machine (`drum_machine`), whose pads honour
 //! their note-off — stretch their amplitude envelope's release; Grain Layers and Siren stretch
-//! their amp ADSR's. ⚠ Not the shared synth's instruments (`crucible`, `muster`, `quiver`):
+//! their amp ADSR's. ⚠ Not the shared synth's instruments (`modelled_synth`, `section_player`, `instrument_rack`):
 //! `SynthEngine::note_off(note)` takes no velocity, and its voices are its own — MIDI Master's
-//! API to widen, never a patch here. Not the modelled one-shots (`hammer`, `skin`, `bronze`,
-//! `sideband`, `groove_kit`): a struck sound ignores its note-off, so it has no release to
+//! API to widen, never a patch here. Not the modelled one-shots (`drum_sampler`, `drums`, `cymbals`,
+//! `fm_percussion`, `groove_kit`): a struck sound ignores its note-off, so it has no release to
 //! stretch. Not Storm: its note-off eases the weather out, which a key's speed does not mean.
 //!
 //! ⛔ **And a release nobody gave sounds exactly as before** — bit for bit against renders
@@ -48,11 +48,11 @@ const LET_GO: usize = 9_600;
 const BLOCK: usize = 128;
 
 /// ⛔ The instruments that take a release velocity, each with the key it is played on (the
-/// Drum Machine's on its grid).
+/// Wavelyne Drum Machine's on its grid).
 const RELEASING: [(&str, u8); 5] = [
-    ("flint", 60),
-    ("armory", 60),
-    ("bench", 36),
+    ("sampler", 60),
+    ("multisampler", 60),
+    ("drum_machine", 36),
     ("grain_layers", 60),
     ("siren", 60),
 ];
@@ -61,9 +61,9 @@ const RELEASING: [(&str, u8); 5] = [
 /// bits, both lanes — recorded on `x86_64-windows` BEFORE `NoteMessage::Off` carried a velocity
 /// (2026-11-05). ⚠ Re-recorded only on purpose, when an instrument's own sound is changed.
 const GOLDENS: [(&str, u64); 5] = [
-    ("flint", 9_472_194_557_142_707_334),
-    ("armory", 12_254_132_355_631_977_560),
-    ("bench", 8_044_821_699_368_500_316),
+    ("sampler", 9_472_194_557_142_707_334),
+    ("multisampler", 12_254_132_355_631_977_560),
+    ("drum_machine", 8_044_821_699_368_500_316),
     ("grain_layers", 945_472_247_662_743_160),
     ("siren", 16_978_913_038_756_882_725),
 ];

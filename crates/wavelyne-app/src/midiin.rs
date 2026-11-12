@@ -241,7 +241,7 @@ impl MidiPlaying {
 /// ⛔⛔ **THE PAD CONTROLLER** — TASK-380C (Freally Handscore's FR-138 and
 /// the finger planner's inputs), in `midi.json` beside the port.
 ///
-/// ⛔ **While the armed track's instrument is a drum machine** (`bench`), a
+/// ⛔ **While the armed track's instrument is a drum machine** (`drum_machine`), a
 /// controller's note is its PAD — by the map **Learned** in Settings ▸ MIDI,
 /// else the common default, 36 the bottom-left pad up to 51
 /// (`padmap::device_pad`) — and it plays the note the **layout** gives that
@@ -677,7 +677,7 @@ enum Sent {
 /// ⛔⛔ **A KEY AND A NOTE ARE TWO THINGS** — TASK-381. Transposed, or a chord,
 /// a key sounds other pitches than its own, so what each KEY struck is kept
 /// ([`Self::struck`]), and its release lets go exactly those — never what the
-/// settings would make of it now (the CRD4 lesson the chord builder `Stack`
+/// settings would make of it now (the CRD4 lesson the chord builder `Wavelyne Chord Builder`
 /// learned first). Per NOTE, how many keys are holding it ([`Self::holders`]):
 /// two chords that share a tone let it go only with the last.
 #[derive(Debug)]
@@ -3460,7 +3460,7 @@ mod tests {
                 strip.notes = Some(0);
                 strip.instrument = Some(
                     StockSlot {
-                        type_id: "skin".to_owned(),
+                        type_id: "drums".to_owned(),
                         params: Vec::new(),
                         state: Vec::new(),
                         samples: Vec::new(),
@@ -3633,7 +3633,7 @@ mod tests {
             track.chain.devices.push(Device {
                 id: wavelyne_project::id::DeviceId::new(),
                 kind: DeviceKind::Stock {
-                    type_id: "crucible".to_owned(),
+                    type_id: "modelled_synth".to_owned(),
                 },
                 domain: Domain::Instrument,
                 enabled: true,
@@ -4033,7 +4033,7 @@ mod tests {
     // ── The track's wheels — TASK-381 ───────────────────────────────────────
     //
     // ⛔⛔ Rendered through the application's own wiring (`Studio`), on a stock
-    // `Crucible`, from the bytes a keyboard sends: the pitch wheel, the mod
+    // `Wavelyne Modelled Synth`, from the bytes a keyboard sends: the pitch wheel, the mod
     // wheel and channel pressure were dropped at this door until TASK-381, and
     // every one of these was red against that.
 
@@ -4081,8 +4081,8 @@ mod tests {
         48_000.0 / period(signal, 70, 140)
     }
 
-    /// One `Crucible` track, armed, and a keyboard plugged into it.
-    fn crucible_studio() -> (Studio, Arc<Bench>, MidiIn) {
+    /// One `Wavelyne Modelled Synth` track, armed, and a keyboard plugged into it.
+    fn modelled_synth_studio() -> (Studio, Arc<Bench>, MidiIn) {
         let (project, ids) = project_of(vec![midi_track("Lead", true)]);
         let mut studio = Studio::new(project);
         studio.arm(ids[0]);
@@ -4104,7 +4104,7 @@ mod tests {
     /// the bytes a keyboard sends, at the door's default range of ±2.
     #[test]
     fn the_pitch_wheel_from_a_keyboard_bends_a_held_note() {
-        let (mut studio, bench, _midi) = crucible_studio();
+        let (mut studio, bench, _midi) = modelled_synth_studio();
         let heard = studio.render(44, false, |block| match block {
             0 => bench.play(&[0x90, 69, 100]),
             // ⚠ Full up: +2 semitones, less one step of the wheel.
@@ -4124,13 +4124,13 @@ mod tests {
     /// ⛔⛔ **A NOTE STRUCK WHILE THE WHEEL IS HELD STARTS BENT.**
     #[test]
     fn a_note_struck_while_the_wheel_is_held_starts_bent() {
-        let (mut reference, bench, _midi) = crucible_studio();
+        let (mut reference, bench, _midi) = modelled_synth_studio();
         let straight = reference.render(22, false, |block| {
             if block == 0 {
                 bench.play(&[0x90, 69, 100]);
             }
         });
-        let (mut studio, bench, _midi) = crucible_studio();
+        let (mut studio, bench, _midi) = modelled_synth_studio();
         let heard = studio.render(22, false, |block| match block {
             // ⚠ Full down — −2 — BEFORE the key.
             0 => bench.play(&[0xE0, 0x00, 0x00]),
@@ -4157,10 +4157,10 @@ mod tests {
         semitones(low, high)
     }
 
-    /// Renders A4 held on `Crucible`, after `before` is sent, and answers the
+    /// Renders A4 held on `Wavelyne Modelled Synth`, after `before` is sent, and answers the
     /// stretch where it has settled.
     fn held_after(before: &[u8]) -> Vec<f32> {
-        let (mut studio, bench, _midi) = crucible_studio();
+        let (mut studio, bench, _midi) = modelled_synth_studio();
         let heard = studio.render(48, false, |block| match block {
             0 => bench.play(before),
             1 => bench.play(&[0x90, 69, 100]),
@@ -4169,7 +4169,7 @@ mod tests {
         blocks(&heard, 12, 44).to_vec()
     }
 
-    /// ⛔⛔ **THE MOD WHEEL REACHES A STOCK INSTRUMENT** — as `Crucible`'s
+    /// ⛔⛔ **THE MOD WHEEL REACHES A STOCK INSTRUMENT** — as `Wavelyne Modelled Synth`'s
     /// vibrato (its Pitch macro's meaning), so a held note's pitch moves.
     #[test]
     fn the_mod_wheel_from_a_keyboard_reaches_a_stock_instrument() {

@@ -8,6 +8,28 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
+## [Unreleased]
+
+### Changed
+
+- **Every stock device is called `Wavelyne <what it is>`.** The EQ is
+  `Wavelyne EQ`, the compressor `Wavelyne Compressor`, the arpeggiator
+  `Wavelyne Arpeggiator`, the reverb `Wavelyne Reverb` — all seventy-seven that
+  still carried an old name (`Precision EQ`, `Studio Compressor`,
+  `Step Arpeggiator`, `Hall Reverb` and the rest) now read the way the newest
+  devices already did. The name is the same in every language.
+- **Projects, chain presets and recipe lines saved before the rename still
+  open.** Each device's saved id changed with its name, and every old one is
+  read as the device it always was, with its settings, its automation and its
+  place in the chain; saving writes the new id.
+- The six devices that are named and greyed keep their reasons, under their new
+  names: `Wavelyne Frequency Carve`, `Wavelyne Reverse Reverb` and
+  `Wavelyne Chain Morph` need to hear what other tracks or other chains sound
+  like; `Wavelyne Track Replay` needs this track's own recorded output;
+  `Wavelyne Folder Kit` needs the producer's sample library, which is the File
+  Explorer's job; and `Wavelyne Hardware` plays external hardware over a MIDI
+  port, which Wavelyne does not have yet.
+
 ## [0.17.0] — 2026-11-12
 
 **The low end, as a pair — there are no downloads yet.** Two new devices made to

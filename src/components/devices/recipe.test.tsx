@@ -18,15 +18,15 @@ import type { RecipePreview } from '../../bindings/RecipePreview';
 
 import { DeviceRecipe } from './DeviceRecipe';
 
-const LINE = 'wavelyne:1:hilt:MTAwLDAuNw';
+const LINE = 'wavelyne:1:channel_strip:MTAwLDAuNw';
 
 /** The device's line, as the rack would fetch it. */
 const loadLine = (): Promise<string | undefined> => Promise.resolve(LINE);
 
 function preview(overrides: Partial<RecipePreview> = {}): RecipePreview {
   return {
-    typeId: 'hilt',
-    name: 'Hilt',
+    typeId: 'channel_strip',
+    name: 'Wavelyne Channel Strip',
     matches: true,
     changes: [
       { name: 'Low Cut', from: '20 Hz', to: '120 Hz', moves: true },
@@ -111,7 +111,10 @@ describe('the recipe control', () => {
       />,
     );
     await userEvent.click(screen.getByTestId('device-recipe-open'));
-    await userEvent.type(screen.getByTestId('device-recipe-input'), 'wavelyne:1:hilt:bad');
+    await userEvent.type(
+      screen.getByTestId('device-recipe-input'),
+      'wavelyne:1:channel_strip:bad',
+    );
     await userEvent.click(screen.getByTestId('device-recipe-preview'));
     expect(await screen.findByTestId('device-recipe-refusal')).toHaveTextContent(said);
     expect(screen.queryByTestId('device-recipe-apply')).toBeNull();
@@ -142,7 +145,9 @@ describe('the recipe control', () => {
     render(
       <DeviceRecipe
         load={loadLine}
-        onPreview={vi.fn().mockResolvedValue(preview({ matches: false, name: 'Temper' }))}
+        onPreview={vi
+          .fn()
+          .mockResolvedValue(preview({ matches: false, name: 'Wavelyne Program EQ' }))}
         onApply={vi.fn()}
       />,
     );

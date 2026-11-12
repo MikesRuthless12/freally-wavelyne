@@ -249,7 +249,7 @@ mod tests {
             .validate("track-1", "factory.nonexistent")
             .is_none());
         assert!(assignable.validate("track-1", "").is_none());
-        assert!(assignable.validate("track-1", "crucible").is_none());
+        assert!(assignable.validate("track-1", "modelled_synth").is_none());
     }
 
     #[test]

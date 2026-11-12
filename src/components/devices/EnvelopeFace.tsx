@@ -1,7 +1,7 @@
 /**
  * ⛔⛔ **AN INSTRUMENT'S ENVELOPES, AS A VOICE RUNS THEM** — TASK-378.
  *
- * ▶ `Crucible`'s Volume, Filter, Pitch and Pan envelopes — Freally Handscore's,
+ * ▶ `Wavelyne Modelled Synth`'s Volume, Filter, Pitch and Pan envelopes — Freally Handscore's,
  * merged. Each line here is `wavelyne_dsp::contour::trace`: the very runtime
  * that plays a note, stepped through one held to its hold point and let go,
  * read from the saved controls by the same door the device reads them through.

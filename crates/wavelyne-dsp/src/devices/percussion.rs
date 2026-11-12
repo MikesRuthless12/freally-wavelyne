@@ -1,9 +1,9 @@
-//! `Skin`, `Bronze` and `Sideband` — the three percussion voices that are
+//! `Wavelyne Drums`, `Wavelyne Cymbals` and `Wavelyne FM Percussion` — the three percussion voices that are
 //! synthesised rather than sampled.
 //!
 //! ⛔ **They are here and the seven samplers are not, and the reason is a
-//! seam.** `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings` and
-//! `Salvage` all play *a file*, and nothing in this crate can be handed one: a
+//! seam.** `Wavelyne Sampler`, `Wavelyne Multisampler`, `Wavelyne Drum Machine`, `Wavelyne Drum Sampler`, `Wavelyne Track Replay`, `Wavelyne Granular Player` and
+//! `Wavelyne Folder Kit` all play *a file*, and nothing in this crate can be handed one: a
 //! `StockDevice` is built from a `type_id` and a list of numbers, and there is
 //! no way to give it a buffer of audio. That is the same shape the note devices
 //! were in before Phase 7 gave them [`crate::device::NoteStream`] — the
@@ -20,12 +20,12 @@
 //! exact for a *linear* object and an approximation the moment one is driven
 //! hard.
 //!
-//! ⚠ **`Skin`'s shell air mode is one resonator, not a cavity solve.** § 2 asks
+//! ⚠ **`Wavelyne Drums`'s shell air mode is one resonator, not a cavity solve.** § 2 asks
 //! for the membrane bank to be *coupled* to the shell; what is built is a shell
 //! mode driven by the same strike and mixed in, which gives the body without the
 //! coupling's own nonlinearity.
 //!
-//! ⚠ **`Bronze`'s mode coupling is amplitude-dependent detune, not a collision
+//! ⚠ **`Wavelyne Cymbals`'s mode coupling is amplitude-dependent detune, not a collision
 //! solve.** A cymbal shimmers because its modes push each other about as it
 //! moves; here a loud strike pulls the partials sharp and they settle back,
 //! which is the audible half of it.
@@ -121,8 +121,8 @@ impl Decay {
 // Skin
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Skin`'s control indices, in panel order.
-mod skin {
+/// `Wavelyne Drums`'s control indices, in panel order.
+mod drums {
     /// Which voice.
     pub(super) const MODEL: usize = 0;
     /// Where the fundamental sits.
@@ -152,7 +152,7 @@ mod skin {
     pub(super) const COUNT: usize = LEVEL + 1;
 }
 
-/// The models `Skin` offers.
+/// The models `Wavelyne Drums` offers.
 const SKIN_KICK: usize = 0;
 /// A snare.
 const SKIN_SNARE: usize = 1;
@@ -172,8 +172,8 @@ const CLAP_BURSTS: usize = 4;
 /// Where those bursts fall, in milliseconds.
 const CLAP_OFFSETS: [f64; CLAP_BURSTS] = [0.0, 9.0, 19.0, 32.0];
 
-/// `Skin` — the modelled kick, snare, tom and clap.
-pub(crate) struct Skin {
+/// `Wavelyne Drums` — the modelled kick, snare, tom and clap.
+pub(crate) struct Drums {
     /// Its controls.
     params: Params,
     /// The membrane.
@@ -205,9 +205,9 @@ pub(crate) struct Skin {
     /// The rate it was prepared at.
     sample_rate: f64,
     /// ⛔ **The membrane's modes, less their frequencies** — laid out once a
-    /// block by [`Skin::prime`]; [`Skin::build`] fills in the frequencies.
+    /// block by [`Drums::prime`]; [`Drums::build`] fills in the frequencies.
     modes: [Mode; MAX_MODES],
-    /// ⛔ Each mode's pole radius, solved once a block — see [`Skin::prime`].
+    /// ⛔ Each mode's pole radius, solved once a block — see [`Drums::prime`].
     radii: [f64; MAX_MODES],
     /// How many membrane modes the model has.
     count: usize,
@@ -218,7 +218,7 @@ pub(crate) struct Skin {
     /// And its pole radius.
     shell_radius: f64,
     /// ⚠ The bend the object was last built at, as bits, or `None` once
-    /// [`Skin::prime`] has laid in new controls.
+    /// [`Drums::prime`] has laid in new controls.
     built_at: Option<u64>,
     /// ⛔ **The track's wheels** — TASK-381. ⚠ A tuned drum: the pitch wheel
     /// re-tunes the object while it rings, on top of its own sweep, which is
@@ -227,7 +227,7 @@ pub(crate) struct Skin {
     wheels: Wheels,
 }
 
-impl Skin {
+impl Drums {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -244,7 +244,7 @@ impl Skin {
             dice: rng::stream(0, "drum/skin"),
             claps: [-1.0; CLAP_BURSTS],
             clap_force: 0.0,
-            // ⛔ SD13: per SAMPLE, in seconds — see `Skin::process`.
+            // ⛔ SD13: per SAMPLE, in seconds — see `Drums::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
             modes: [Mode::default(); MAX_MODES],
@@ -269,9 +269,9 @@ impl Skin {
     /// the pitch does move. ⚠ Every value is the expression `build` used to
     /// evaluate per sample, so the drum is the same to the bit.
     fn prime(&mut self) {
-        let model = self.params.index_at(skin::MODEL);
-        let decay = self.params.get(skin::DECAY);
-        let strike = self.params.get(skin::STRIKE) / 100.0;
+        let model = self.params.index_at(drums::MODEL);
+        let decay = self.params.get(drums::DECAY);
+        let strike = self.params.get(drums::STRIKE) / 100.0;
 
         self.count = match model {
             // ⚠ A kick's high modes are damped by the front head and the
@@ -304,7 +304,7 @@ impl Skin {
             };
             self.radii[index] = pole_radius(decay_s, self.sample_rate);
         }
-        self.tune_hz = self.params.get(skin::TUNE);
+        self.tune_hz = self.params.get(drums::TUNE);
         self.shell_decay = decay * 0.6;
         self.shell_radius = pole_radius(self.shell_decay, self.sample_rate);
         self.built_at = None;
@@ -345,7 +345,7 @@ impl Skin {
     }
 }
 
-impl StockDevice for Skin {
+impl StockDevice for Drums {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -355,13 +355,13 @@ impl StockDevice for Skin {
         self.blocker = DcBlocker::new(15.0, sample_rate);
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(skin::LEVEL)));
+            .jump(level::from_db(self.params.get(drums::LEVEL)));
         self.reset();
     }
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(skin::LEVEL)));
+            .jump(level::from_db(self.params.get(drums::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -396,22 +396,22 @@ impl StockDevice for Skin {
 
     fn process(&mut self, block: &mut Block<'_>) {
         // ⛔ **Seeded from the project**, so a bounce sounds like what was heard.
-        let model = self.params.index_at(skin::MODEL);
-        let hardness = self.params.get(skin::HARDNESS) / 100.0;
-        let noise_db = self.params.get(skin::NOISE);
+        let model = self.params.index_at(drums::MODEL);
+        let hardness = self.params.get(drums::HARDNESS) / 100.0;
+        let noise_db = self.params.get(drums::NOISE);
         let noise_level = if noise_db <= -60.0 {
             0.0
         } else {
             level::from_db(noise_db)
         };
-        let wire = self.params.get(skin::WIRE) / 100.0;
-        let shell_mix = self.params.get(skin::SHELL) / 100.0;
-        let bend_st = self.params.get(skin::BEND);
-        let bend_time = self.params.get(skin::BEND_TIME) / 1_000.0;
-        let decay = self.params.get(skin::DECAY);
-        let drive = level::from_db(self.params.get(skin::DRIVE));
+        let wire = self.params.get(drums::WIRE) / 100.0;
+        let shell_mix = self.params.get(drums::SHELL) / 100.0;
+        let bend_st = self.params.get(drums::BEND);
+        let bend_time = self.params.get(drums::BEND_TIME) / 1_000.0;
+        let decay = self.params.get(drums::DECAY);
+        let drive = level::from_db(self.params.get(drums::DRIVE));
         self.output
-            .set(level::from_db(self.params.get(skin::LEVEL)));
+            .set(level::from_db(self.params.get(drums::LEVEL)));
 
         // ⚠ A hard beater is a short contact — 0.4 ms — and a soft one is 6.
         let contact = (6.0 - hardness * 5.6) / 1_000.0 * self.sample_rate;
@@ -508,7 +508,7 @@ impl StockDevice for Skin {
 
             // ⛔ **The bend retunes the object while it rings.** The modes keep
             // their state, so the drum bends rather than restarting. ⚠ Only the
-            // frequencies are re-solved per sample — see `Skin::prime`.
+            // frequencies are re-solved per sample — see `Drums::prime`.
             // ⚠ The wheel's too, but only while it is off centre or has just
             // come back — at rest nothing here runs that did not run before.
             let bent = self.bend.process();
@@ -573,11 +573,11 @@ impl StockDevice for Skin {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Bronze
+// Wavelyne Cymbals
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Bronze`'s control indices, in panel order.
-mod bronze {
+/// `Wavelyne Cymbals`'s control indices, in panel order.
+mod cymbals {
     /// Which voice.
     pub(super) const MODEL: usize = 0;
     /// How big it is.
@@ -609,8 +609,8 @@ mod bronze {
     pub(super) const COUNT: usize = LEVEL + 1;
 }
 
-/// How many partials `Bronze` runs. ⚠ § 2 asks for sixty-four.
-const BRONZE_PARTIALS: usize = 64;
+/// How many partials `Wavelyne Cymbals` runs. ⚠ § 2 asks for sixty-four.
+const CYMBALS_PARTIALS: usize = 64;
 
 /// The alloys, as (brightness, decay multiplier).
 ///
@@ -618,8 +618,8 @@ const BRONZE_PARTIALS: usize = 64;
 /// Three numbers each, and no claim to be a particular maker's.
 const ALLOYS: [(f64, f64); 3] = [(1.15, 0.8), (1.0, 1.0), (1.25, 1.1)];
 
-/// `Bronze` — the modelled hi-hat, cymbal and clang.
-pub(crate) struct Bronze {
+/// `Wavelyne Cymbals` — the modelled hi-hat, cymbal and clang.
+pub(crate) struct Cymbals {
     /// Its controls.
     params: Params,
     /// The plate.
@@ -645,7 +645,7 @@ pub(crate) struct Bronze {
     /// ulp at a time, and a block start that read the TARGET mid-ramp.
     pedal: f64,
     /// ⛔ **The coupling's current pull**, held between rebuilds and across
-    /// blocks — see `Bronze::process`.
+    /// blocks — see `Cymbals::process`.
     detune: f64,
     /// ⛔ **Frames since the device started**, so the coupling rebuild falls
     /// every 64 frames of the SESSION rather than of each block.
@@ -658,7 +658,7 @@ pub(crate) struct Bronze {
     modes: [Mode; MAX_MODES],
 }
 
-impl Bronze {
+impl Cymbals {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -673,7 +673,7 @@ impl Bronze {
             pedal: 0.0,
             detune: 0.0,
             clock: 0,
-            // ⛔ SD13: per SAMPLE, in seconds — see `Skin::process`.
+            // ⛔ SD13: per SAMPLE, in seconds — see `Drums::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
             modes: [Mode::default(); MAX_MODES],
@@ -681,17 +681,17 @@ impl Bronze {
     }
 
     /// ⛔ **The plate the controls describe.** `detune` is the coupling's pull,
-    /// `pedal` where the pedal is — see `Bronze::pedal`.
+    /// `pedal` where the pedal is — see `Cymbals::pedal`.
     fn build(&mut self, detune: f64, pedal: f64) {
-        let size_cm = self.params.get(bronze::SIZE);
-        let spread = self.params.get(bronze::SPREAD) / 100.0;
+        let size_cm = self.params.get(cymbals::SIZE);
+        let spread = self.params.get(cymbals::SPREAD) / 100.0;
         let (brightness, decay_scale) = ALLOYS
-            .get(self.params.index_at(bronze::ALLOY))
+            .get(self.params.index_at(cymbals::ALLOY))
             .copied()
             .unwrap_or((1.0, 1.0));
-        let decay = self.params.get(bronze::DECAY) * decay_scale;
-        let strike = self.params.get(bronze::STRIKE) / 100.0;
-        let model = self.params.index_at(bronze::MODEL);
+        let decay = self.params.get(cymbals::DECAY) * decay_scale;
+        let strike = self.params.get(cymbals::STRIKE) / 100.0;
+        let model = self.params.index_at(cymbals::MODEL);
 
         // ⛔ **A bigger plate is lower.** The fundamental of a free plate goes as
         // `1/size²` for a fixed thickness; a cymbal is closer to `1/size`
@@ -699,7 +699,7 @@ impl Bronze {
         // at 250 Hz.
         let fundamental = 250.0 * 36.0 / size_cm.max(4.0);
 
-        for index in 0..BRONZE_PARTIALS {
+        for index in 0..CYMBALS_PARTIALS {
             let ratio = plate_ratio(index, spread) * (1.0 + detune);
             // ⛔ **The pedal is what makes a hat a hat.** Closing it clamps the
             // two plates together: the decay collapses and the partials stiffen.
@@ -715,11 +715,11 @@ impl Bronze {
             };
         }
         self.plate
-            .set(&self.modes[..BRONZE_PARTIALS], self.sample_rate);
+            .set(&self.modes[..CYMBALS_PARTIALS], self.sample_rate);
     }
 }
 
-impl StockDevice for Bronze {
+impl StockDevice for Cymbals {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -729,13 +729,13 @@ impl StockDevice for Bronze {
         self.shimmer = OnePole::from_time(0.08, sample_rate);
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(bronze::LEVEL)));
+            .jump(level::from_db(self.params.get(cymbals::LEVEL)));
         self.reset();
     }
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(bronze::LEVEL)));
+            .jump(level::from_db(self.params.get(cymbals::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -764,20 +764,20 @@ impl StockDevice for Bronze {
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let hardness = self.params.get(bronze::STICK) / 100.0;
-        let coupling = self.params.get(bronze::COUPLING) / 100.0;
-        let closure_ms = self.params.get(bronze::CLOSURE);
-        let pedal = self.params.get(bronze::PEDAL) / 100.0;
+        let hardness = self.params.get(cymbals::STICK) / 100.0;
+        let coupling = self.params.get(cymbals::COUPLING) / 100.0;
+        let closure_ms = self.params.get(cymbals::CLOSURE);
+        let pedal = self.params.get(cymbals::PEDAL) / 100.0;
         self.cut.set(
-            Band::high_pass(self.params.get(bronze::HIGH_PASS), FLAT_Q),
+            Band::high_pass(self.params.get(cymbals::HIGH_PASS), FLAT_Q),
             self.sample_rate,
         );
         self.tilt.set(
-            Band::high_shelf(4_000.0, FLAT_Q, self.params.get(bronze::TILT)),
+            Band::high_shelf(4_000.0, FLAT_Q, self.params.get(cymbals::TILT)),
             self.sample_rate,
         );
         self.output
-            .set(level::from_db(self.params.get(bronze::LEVEL)));
+            .set(level::from_db(self.params.get(cymbals::LEVEL)));
 
         // ⛔ **A pedal move takes the time the Closure control says**, and it is
         // real: § 2 asks for the open-to-closed move to complete within 8 ms
@@ -878,7 +878,7 @@ impl StockDevice for Bronze {
             }
             self.clock = self.clock.wrapping_add(1);
 
-            // ⛔ SD13: per sample — see `Skin::process`.
+            // ⛔ SD13: per sample — see `Drums::process`.
             let out = self.tilt.process(self.cut.process(rung)) * self.output.advance();
             left[index] = out;
             right[index] = out;
@@ -887,11 +887,11 @@ impl StockDevice for Bronze {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Sideband
+// Wavelyne FM Percussion
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Sideband`'s control indices, in panel order.
-mod sideband {
+/// `Wavelyne FM Percussion`'s control indices, in panel order.
+mod fm_percussion {
     /// Which algorithm.
     pub(super) const ALGORITHM: usize = 0;
     /// Operator A's ratio.
@@ -910,7 +910,7 @@ mod sideband {
     pub(super) const LEVEL_C: usize = 7;
     /// D's.
     pub(super) const LEVEL_D: usize = 8;
-    /// How much A modulates itself — see `Sideband::process` for why A.
+    /// How much A modulates itself — see `FmPercussion::process` for why A.
     pub(super) const FEEDBACK: usize = 9;
     /// How far the pitch sweeps.
     pub(super) const BEND: usize = 10;
@@ -932,8 +932,8 @@ mod sideband {
 /// How many operators. ⚠ § 2 asks for four.
 const OPERATORS: usize = 4;
 
-/// How many times `Sideband` oversamples.
-const SIDEBAND_OVERSAMPLE: usize = 4;
+/// How many times `Wavelyne FM Percussion` oversamples.
+const FM_PERCUSSION_OVERSAMPLE: usize = 4;
 
 /// ⛔ **The eight algorithms**, as who modulates whom.
 ///
@@ -952,8 +952,8 @@ const ALGORITHMS: [([usize; OPERATORS], u8); 8] = [
     ([4, 0, 4, 4], 0b1101), // one pair and two carriers
 ];
 
-/// `Sideband` — the FM percussion voice.
-pub(crate) struct Sideband {
+/// `Wavelyne FM Percussion` — the FM percussion voice.
+pub(crate) struct FmPercussion {
     /// Its controls.
     params: Params,
     /// Each operator's phase, in cycles.
@@ -984,7 +984,7 @@ pub(crate) struct Sideband {
     sample_rate: f64,
 }
 
-impl Sideband {
+impl FmPercussion {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -995,11 +995,11 @@ impl Sideband {
             attack: 1.0,
             bend: Decay::default(),
             dice: rng::stream(0, "drum/sideband"),
-            oversampler: Oversampler::new(SIDEBAND_OVERSAMPLE, 1),
+            oversampler: Oversampler::new(FM_PERCUSSION_OVERSAMPLE, 1),
             scratch: Vec::new(),
             note: 60.0,
             wheels: Wheels::default(),
-            // ⛔ SD13: per SAMPLE, in seconds — see `Skin::process`.
+            // ⛔ SD13: per SAMPLE, in seconds — see `Drums::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
@@ -1011,24 +1011,24 @@ impl Sideband {
     }
 }
 
-impl StockDevice for Sideband {
+impl StockDevice for FmPercussion {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
 
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
-        self.oversampler = Oversampler::new(SIDEBAND_OVERSAMPLE, max_block.max(1));
+        self.oversampler = Oversampler::new(FM_PERCUSSION_OVERSAMPLE, max_block.max(1));
         self.scratch = vec![0.0; max_block.max(1)];
         self.output.prepare(sample_rate);
         self.output
-            .jump(level::from_db(self.params.get(sideband::LEVEL)));
+            .jump(level::from_db(self.params.get(fm_percussion::LEVEL)));
         self.reset();
     }
 
     fn settle(&mut self) {
         self.output
-            .jump(level::from_db(self.params.get(sideband::LEVEL)));
+            .jump(level::from_db(self.params.get(fm_percussion::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -1061,33 +1061,33 @@ impl StockDevice for Sideband {
 
     fn process(&mut self, block: &mut Block<'_>) {
         let (routing, heard) = ALGORITHMS
-            .get(self.params.index_at(sideband::ALGORITHM))
+            .get(self.params.index_at(fm_percussion::ALGORITHM))
             .copied()
             .unwrap_or(ALGORITHMS[0]);
         let ratios = [
-            self.params.get(sideband::RATIO_A),
-            self.params.get(sideband::RATIO_B),
-            self.params.get(sideband::RATIO_C),
-            self.params.get(sideband::RATIO_D),
+            self.params.get(fm_percussion::RATIO_A),
+            self.params.get(fm_percussion::RATIO_B),
+            self.params.get(fm_percussion::RATIO_C),
+            self.params.get(fm_percussion::RATIO_D),
         ];
         let levels = [
-            level::from_db(self.params.get(sideband::LEVEL_A)),
-            level::from_db(self.params.get(sideband::LEVEL_B)),
-            level::from_db(self.params.get(sideband::LEVEL_C)),
-            level::from_db(self.params.get(sideband::LEVEL_D)),
+            level::from_db(self.params.get(fm_percussion::LEVEL_A)),
+            level::from_db(self.params.get(fm_percussion::LEVEL_B)),
+            level::from_db(self.params.get(fm_percussion::LEVEL_C)),
+            level::from_db(self.params.get(fm_percussion::LEVEL_D)),
         ];
         // ⛔ **Clamped below one, always.** § 2 asks for the feedback loop to
         // stay bounded under 1.0 absolute over a ten-minute sweep, and a
         // self-modulating operator at unity is a noise generator that never
         // comes back.
-        let feedback = (self.params.get(sideband::FEEDBACK) / 100.0).clamp(0.0, 0.95);
-        let noise = level::from_db(self.params.get(sideband::NOISE));
-        let attack_s = self.params.get(sideband::ATTACK) / 1_000.0;
-        let decay_s = self.params.get(sideband::DECAY) / 1_000.0;
-        let bend_st = self.params.get(sideband::BEND);
-        let bend_time = self.params.get(sideband::BEND_TIME) / 1_000.0;
+        let feedback = (self.params.get(fm_percussion::FEEDBACK) / 100.0).clamp(0.0, 0.95);
+        let noise = level::from_db(self.params.get(fm_percussion::NOISE));
+        let attack_s = self.params.get(fm_percussion::ATTACK) / 1_000.0;
+        let decay_s = self.params.get(fm_percussion::DECAY) / 1_000.0;
+        let bend_st = self.params.get(fm_percussion::BEND);
+        let bend_time = self.params.get(fm_percussion::BEND_TIME) / 1_000.0;
         self.output
-            .set(level::from_db(self.params.get(sideband::LEVEL)));
+            .set(level::from_db(self.params.get(fm_percussion::LEVEL)));
 
         // ⛔⛔ **SYNTHESISED AT THE OVERSAMPLED RATE — SD11, EXTENSIONS.**
         //
@@ -1229,7 +1229,7 @@ impl StockDevice for Sideband {
 
         let [left, right] = &mut block.lanes;
         for index in 0..taken {
-            // ⛔ SD13: per sample — see `Skin::process`.
+            // ⛔ SD13: per sample — see `Drums::process`.
             let out = self.scratch[index] * self.output.advance();
             left[index] = out;
             right[index] = out;
@@ -1299,9 +1299,9 @@ mod tests {
     #[test]
     fn the_control_indices_name_the_controls_the_registry_has() {
         for (type_id, count, first) in [
-            ("skin", skin::COUNT, "model"),
-            ("bronze", bronze::COUNT, "model"),
-            ("sideband", sideband::COUNT, "algorithm"),
+            ("drums", drums::COUNT, "model"),
+            ("cymbals", cymbals::COUNT, "model"),
+            ("fm_percussion", fm_percussion::COUNT, "algorithm"),
         ] {
             let spec = registry::find(type_id).expect("in the roster");
             assert_eq!(spec.params.len(), count, "{type_id}");
@@ -1311,7 +1311,7 @@ mod tests {
 
     #[test]
     fn every_voice_makes_a_sound_when_it_is_struck() {
-        for type_id in ["skin", "bronze", "sideband"] {
+        for type_id in ["drums", "cymbals", "fm_percussion"] {
             let mut device = device(type_id);
             let out = strike(device.as_mut(), 48, 24_000);
             let peak = out.iter().fold(0.0_f64, |worst, s| worst.max(s.abs()));
@@ -1329,14 +1329,14 @@ mod tests {
         // ▶ It is the reason the modes are two-pole resonators with the
         // frequency in the coefficient rather than an oscillator with a phase
         // increment somebody rounded.
-        let mut skin = device("skin");
-        skin.set_param(skin::MODEL, 0.0); // kick
-        skin.set_param(skin::TUNE, 55.0);
-        skin.set_param(skin::DECAY, 2.0);
-        skin.set_param(skin::BEND, 0.0);
-        skin.set_param(skin::NOISE, -60.0);
-        skin.set_param(skin::SHELL, 0.0);
-        skin.set_param(skin::DRIVE, 0.0);
+        let mut skin = device("drums");
+        skin.set_param(drums::MODEL, 0.0); // kick
+        skin.set_param(drums::TUNE, 55.0);
+        skin.set_param(drums::DECAY, 2.0);
+        skin.set_param(drums::BEND, 0.0);
+        skin.set_param(drums::NOISE, -60.0);
+        skin.set_param(drums::SHELL, 0.0);
+        skin.set_param(drums::DRIVE, 0.0);
         let out = strike(skin.as_mut(), 36, 96_000);
 
         // ⚠ Measured over the SECOND half, which is where a drift would have
@@ -1368,7 +1368,7 @@ mod tests {
     }
 
     /// The fundamental the decay gate tunes its drum to.
-    const fn skin_tune() -> f64 {
+    const fn drums_tune() -> f64 {
         110.0
     }
 
@@ -1378,13 +1378,13 @@ mod tests {
         // ⚠ The resonator's own gate proves the law; this proves the device
         // hands the law the number from the panel rather than one of its own.
         let tail_at = |seconds: f64| -> f64 {
-            let mut skin = device("skin");
-            skin.set_param(skin::MODEL, 2.0); // tom, whose modes are not damped
-            skin.set_param(skin::TUNE, skin_tune());
-            skin.set_param(skin::DECAY, seconds);
-            skin.set_param(skin::NOISE, -60.0);
-            skin.set_param(skin::BEND, 0.0);
-            skin.set_param(skin::DRIVE, 0.0);
+            let mut skin = device("drums");
+            skin.set_param(drums::MODEL, 2.0); // tom, whose modes are not damped
+            skin.set_param(drums::TUNE, drums_tune());
+            skin.set_param(drums::DECAY, seconds);
+            skin.set_param(drums::NOISE, -60.0);
+            skin.set_param(drums::BEND, 0.0);
+            skin.set_param(drums::DRIVE, 0.0);
             let out = strike(skin.as_mut(), 48, 192_000);
             // ⛔ **The tail's SLOWEST slope, not its average one.**
             //
@@ -1457,7 +1457,7 @@ mod tests {
         // rather than carrying on from wherever it happened to be. A drum that
         // sounded different every time would make a bounce differ from what was
         // heard.
-        for type_id in ["skin", "bronze", "sideband"] {
+        for type_id in ["drums", "cymbals", "fm_percussion"] {
             let mut first = device(type_id);
             let mut second = device(type_id);
             let a = strike(first.as_mut(), 45, 12_000);
@@ -1471,14 +1471,14 @@ mod tests {
         // ⛔ **The fact that makes a drum a drum**, at the device rather than in
         // the table: the second partial of a struck membrane is 1.59 times the
         // first, not twice it.
-        let mut skin = device("skin");
-        skin.set_param(skin::MODEL, 2.0);
-        skin.set_param(skin::TUNE, 100.0);
-        skin.set_param(skin::DECAY, 1.5);
-        skin.set_param(skin::NOISE, -60.0);
-        skin.set_param(skin::BEND, 0.0);
-        skin.set_param(skin::SHELL, 0.0);
-        skin.set_param(skin::DRIVE, 0.0);
+        let mut skin = device("drums");
+        skin.set_param(drums::MODEL, 2.0);
+        skin.set_param(drums::TUNE, 100.0);
+        skin.set_param(drums::DECAY, 1.5);
+        skin.set_param(drums::NOISE, -60.0);
+        skin.set_param(drums::BEND, 0.0);
+        skin.set_param(drums::SHELL, 0.0);
+        skin.set_param(drums::DRIVE, 0.0);
         let out = strike(skin.as_mut(), 48, 48_000);
         let settled = &out[4_800..];
 
@@ -1502,12 +1502,12 @@ mod tests {
         // shortens the tail — a control that moved smoothly and changed nothing
         // would pass a zipper test and fail a producer.
         let tail = |pedal: f64| -> f64 {
-            let mut bronze = device("bronze");
-            bronze.set_param(bronze::MODEL, 0.0); // hat
-            bronze.set_param(bronze::DECAY, 3.0);
-            bronze.set_param(bronze::PEDAL, pedal);
-            bronze.set_param(bronze::COUPLING, 0.0);
-            let out = strike(bronze.as_mut(), 42, 48_000);
+            let mut cymbals = device("cymbals");
+            cymbals.set_param(cymbals::MODEL, 0.0); // hat
+            cymbals.set_param(cymbals::DECAY, 3.0);
+            cymbals.set_param(cymbals::PEDAL, pedal);
+            cymbals.set_param(cymbals::COUPLING, 0.0);
+            let out = strike(cymbals.as_mut(), 42, 48_000);
             out[24_000..]
                 .iter()
                 .fold(0.0_f64, |worst, s| worst.max(s.abs()))
@@ -1535,15 +1535,15 @@ mod tests {
         // eight, so all eight are held to it — and
         // `sidebands_feedback_moves_every_algorithm` proves the knob moves each.
         for algorithm in 0..ALGORITHMS.len() {
-            let mut sideband = device("sideband");
+            let mut fm_percussion = device("fm_percussion");
             #[allow(clippy::cast_precision_loss)]
-            sideband.set_param(sideband::ALGORITHM, algorithm as f64);
-            sideband.set_param(sideband::FEEDBACK, 95.0);
-            sideband.set_param(sideband::LEVEL_A, 0.0);
-            sideband.set_param(sideband::LEVEL_D, 0.0);
-            sideband.set_param(sideband::DECAY, 8_000.0);
-            sideband.set_param(sideband::LEVEL, 0.0);
-            let out = strike(sideband.as_mut(), 60, 480_000);
+            fm_percussion.set_param(fm_percussion::ALGORITHM, algorithm as f64);
+            fm_percussion.set_param(fm_percussion::FEEDBACK, 95.0);
+            fm_percussion.set_param(fm_percussion::LEVEL_A, 0.0);
+            fm_percussion.set_param(fm_percussion::LEVEL_D, 0.0);
+            fm_percussion.set_param(fm_percussion::DECAY, 8_000.0);
+            fm_percussion.set_param(fm_percussion::LEVEL, 0.0);
+            let out = strike(fm_percussion.as_mut(), 60, 480_000);
             let peak = out.iter().fold(0.0_f64, |worst, s| worst.max(s.abs()));
             assert!(
                 peak.is_finite(),
@@ -1561,7 +1561,7 @@ mod tests {
 
     #[test]
     fn none_of_them_makes_a_sound_out_of_silence() {
-        for type_id in ["skin", "bronze", "sideband"] {
+        for type_id in ["drums", "cymbals", "fm_percussion"] {
             assert!(silence_in_silence_out(type_id), "{type_id}");
         }
     }
@@ -1628,16 +1628,22 @@ mod tests {
     /// ⛔⛔ **THE PITCH WHEEL RE-TUNES THE PITCHED DRUMS, AND A CYMBAL IGNORES
     /// IT** — TASK-381. ▶ Measured against the drum TUNED where the wheel puts
     /// it, which is exact where a pitch estimate on an inharmonic drum is not:
-    /// `Skin` bent +2 sounds as `Skin` tuned two semitones up, and `Sideband`
-    /// (FM on the note) bent +2 as the note two semitones up. `Bronze` has no
+    /// `Wavelyne Drums` bent +2 sounds as `Wavelyne Drums` tuned two semitones up, and `Wavelyne FM Percussion`
+    /// (FM on the note) bent +2 as the note two semitones up. `Wavelyne Cymbals` has no
     /// pitch to bend and renders bit for bit the same.
     #[test]
     fn the_wheel_retunes_the_pitched_drums_and_a_cymbal_ignores_it() {
-        let skin = |tune: f64| [(skin::BEND, 0.0), (skin::TUNE, tune), (skin::NOISE, -60.0)];
+        let skin = |tune: f64| {
+            [
+                (drums::BEND, 0.0),
+                (drums::TUNE, tune),
+                (drums::NOISE, -60.0),
+            ]
+        };
         let raised = 200.0 * (2.0_f64 / 12.0).exp2();
-        let bent = struck_after("skin", &skin(200.0), &[wheel(2.0)], 60);
-        let tuned = struck_after("skin", &skin(raised), &[], 60);
-        let straight = struck_after("skin", &skin(200.0), &[], 60);
+        let bent = struck_after("drums", &skin(200.0), &[wheel(2.0)], 60);
+        let tuned = struck_after("drums", &skin(raised), &[], 60);
+        let straight = struck_after("drums", &skin(200.0), &[], 60);
         assert!(
             alike(&bent, &tuned) > 0.999,
             "⛔ Skin bent +2 is not Skin tuned two semitones up: {:.4}",
@@ -1648,17 +1654,17 @@ mod tests {
             "the reference proves nothing: an unbent drum already sounds like it"
         );
 
-        let side = [(sideband::BEND, 0.0), (sideband::NOISE, 0.0)];
-        let bent = struck_after("sideband", &side, &[wheel(2.0)], 60);
-        let up = struck_after("sideband", &side, &[], 62);
+        let side = [(fm_percussion::BEND, 0.0), (fm_percussion::NOISE, 0.0)];
+        let bent = struck_after("fm_percussion", &side, &[wheel(2.0)], 60);
+        let up = struck_after("fm_percussion", &side, &[], 62);
         assert!(
             alike(&bent, &up) > 0.999,
-            "⛔ Sideband's 60 bent +2 is not its 62: {:.4}",
+            "⛔ Wavelyne FM Percussion's 60 bent +2 is not its 62: {:.4}",
             alike(&bent, &up)
         );
 
-        let still = struck_after("bronze", &[], &[], 60);
-        let wheeled = struck_after("bronze", &[], &[wheel(2.0)], 60);
+        let still = struck_after("cymbals", &[], &[], 60);
+        let wheeled = struck_after("cymbals", &[], &[wheel(2.0)], 60);
         assert_eq!(still, wheeled, "⛔ a cymbal was bent by the wheel");
     }
 }

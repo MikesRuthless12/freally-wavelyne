@@ -23,7 +23,7 @@
  *    its tracks with the ruler held on screen; the arm hint;
  * 3. **the instruments** (TASK-373 to TASK-376, TASK-374A): the grand and the
  *    upright by their factory pianos, the steel guitar, the Electric Guitar
- *    into the Guitar Amp as the overdriven guitar, the pluck bass, the drum
+ *    into the Wavelyne Guitar Amp as the overdriven guitar, the pluck bass, the drum
  *    machine's pads and the studio kit — each the bridge's own `stage_get`
  *    answer, named on the stage, with its header's controls — and each control
  *    worked: the four pianos, key labels, finger numbers, Plays, Backing (the
@@ -36,10 +36,10 @@
  *    star and Starred, PACK (its Export and ✕ within the pointer's reach,
  *    Export never pressed), My Sounds, and the Chains shelf's Load and its
  *    undo;
- * 6. **the devices** (TASK-378 to TASK-380): the Guitar Amp's tone curve and
- *    Granular Wash's stereo field, Crucible's envelope editor with an envelope switched on,
- *    the Drum Machine's face, and *Add samples…* on the drum machine and on
- *    Flint (checked, never pressed);
+ * 6. **the devices** (TASK-378 to TASK-380): the Wavelyne Guitar Amp's tone curve and
+ *    Wavelyne Granular Wash's stereo field, Wavelyne Modelled Synth's envelope editor with an envelope switched on,
+ *    the Wavelyne Drum Machine's face, and *Add samples…* on the drum machine and on
+ *    Wavelyne Sampler (checked, never pressed);
  * 7. **the drum grid** (TASK-380A, TASK-380B): drawn inside its room in the
  *    editor; its pad-named rows, velocity lane, Swing written to the pattern,
  *    a row's solo, the Drum Map;
@@ -320,17 +320,17 @@ const SONG_TRACKS = [
   {
     key: 'upright',
     name: 'Upright',
-    devices: ['factory.uprightpiano', 'granular'],
+    devices: ['factory.uprightpiano', 'granular_wash'],
     part: 'melody',
   },
   { key: 'steel', name: 'Steel', devices: ['factory.guitar'], part: 'strum' },
-  { key: 'lead', name: 'Lead', devices: ['factory.electricguitar', 'amp'], part: 'power' },
+  { key: 'lead', name: 'Lead', devices: ['factory.electricguitar', 'guitar_amp'], part: 'power' },
   { key: 'bass', name: 'Bass', devices: ['factory.pluckbass'], part: 'bass' },
-  { key: 'machine', name: 'Machine', devices: ['bench'], part: 'beat', kit: true },
+  { key: 'machine', name: 'Machine', devices: ['drum_machine'], part: 'beat', kit: true },
   { key: 'kit', name: 'Kit', devices: [], part: 'beat', kit: true },
-  // ⚠ No part: Flint has no file until one is given, and this track is where
+  // ⚠ No part: Wavelyne Sampler has no file until one is given, and this track is where
   // the Chains shelf's Load is tried (and undone).
-  { key: 'sampler', name: 'Sampler', devices: ['flint'], part: null },
+  { key: 'sampler', name: 'Sampler', devices: ['sampler'], part: null },
 ];
 
 // ── What each track stands (`src/stage/StagePanel.tsx`, `GuitarControls.tsx`) ──
@@ -1876,7 +1876,7 @@ async function main() {
       'the Chains shelf lists Overdriven Guitar and Distortion Guitar, each with its devices in order',
       overdriven?.name === 'Overdriven Guitar' &&
         distortion?.name === 'Distortion Guitar' &&
-        [overdriven, distortion].every((chain) => chain.devices.includes('Guitar Amp')),
+        [overdriven, distortion].every((chain) => chain.devices.includes('Wavelyne Guitar Amp')),
       chains.map((chain) => `${chain.name}: ${chain.devices.join(' › ')}`).join(' | '),
     );
     if (overdriven !== undefined && !sampling) {
@@ -1921,17 +1921,17 @@ async function main() {
     // ── (6) The devices ───────────────────────────────────────────────────
     section = '(6) the devices';
     await openDevice(win, tracks.lead, (card) => card.domain === 'audio');
-    const ampPanel = await shows(win.getByTestId('device-panel-amp'), 'visible', DEVICE_MS);
+    const ampPanel = await shows(win.getByTestId('device-panel-guitar_amp'), 'visible', DEVICE_MS);
     // ⛔ The amp's face is its TONE since TASK-387 (`Visual::EqCurve` in
     // `registry.rs`: as a transfer curve it drew a line a twentieth of its
     // input's height), drawn by `DeviceCurve` on its panel.
     const toneLine = win
-      .getByTestId('device-panel-amp')
+      .getByTestId('device-panel-guitar_amp')
       .locator('.wavelyne-device-curve-line')
       .first();
     const curve =
       ampPanel && (await toneLine.count()) > 0 ? await toneLine.getAttribute('d') : null;
-    const modelPicker = win.getByTestId('device-panel-amp').getByTestId('param-model');
+    const modelPicker = win.getByTestId('device-panel-guitar_amp').getByTestId('param-model');
     const ampModels =
       ampPanel && (await modelPicker.count()) > 0
         ? await modelPicker.evaluate((select) =>
@@ -1940,18 +1940,18 @@ async function main() {
         : [];
     await win.screenshot({ path: shot(`06-guitar-amp-${first}`), style: NO_CURSOR });
     check(
-      "the Guitar Amp's panel draws its tone curve, its Model Crunch or High Gain",
+      "the Wavelyne Guitar Amp's panel draws its tone curve, its Model Crunch or High Gain",
       ampPanel && (curve?.length ?? 0) > 20 && same(ampModels, ['Crunch', 'High Gain']),
       `${curve === null ? 'no tone curve' : `${curve.length} chars of curve`}; Model: ${ampModels.join(', ') || 'none'}`,
     );
 
     await openDevice(win, tracks.upright, (card) => card.domain === 'audio');
-    const washPanel = win.getByTestId('device-panel-granular');
+    const washPanel = win.getByTestId('device-panel-granular_wash');
     const wash = await shows(washPanel, 'visible', DEVICE_MS);
     const field =
       wash && (await shows(washPanel.getByTestId('face-stereo-field'), 'visible', 5000));
     await win.screenshot({ path: shot(`06-granular-wash-${first}`), style: NO_CURSOR });
-    check("Granular Wash's panel draws its stereo field", wash && field);
+    check("Wavelyne Granular Wash's panel draws its stereo field", wash && field);
 
     await openDevice(win, tracks.grand, (card) => card.domain === 'instrument');
     const envelopes = await shows(win.getByTestId('envelope-editor'), 'visible', DEVICE_MS);
@@ -2002,7 +2002,7 @@ async function main() {
       DEVICE_MS,
     );
     check(
-      `the Drum Machine's face: the kit picker (${kits.join(', ')}), ${pads} pads and ${oneShots} one-shots`,
+      `the Wavelyne Drum Machine's face: the kit picker (${kits.join(', ')}), ${pads} pads and ${oneShots} one-shots`,
       machineFace &&
         ['sub', 'floor', 'neon', 'wire'].every((kit) => kits.includes(kit)) &&
         pads === 16 &&

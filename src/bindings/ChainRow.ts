@@ -15,6 +15,6 @@ name: string,
 /**
  * ⚠ **Its devices, in order, by the names their cards show** — so a
  * producer reads what the chain is before loading it, and the search box
- * finds *Guitar Amp* in it.
+ * finds *Wavelyne Guitar Amp* in it.
  */
 devices: Array<string>, };

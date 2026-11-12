@@ -154,18 +154,18 @@ mod tests {
 
     #[test]
     fn a_compressor_draws_its_threshold_and_ratio() {
-        // ⛔ Studio Compressor at −30 dB, 4:1, a hard knee, no makeup: below the
+        // ⛔ Wavelyne Compressor at −30 dB, 4:1, a hard knee, no makeup: below the
         // threshold the line is unity; 30 dB above it, 3/4 of that is taken.
-        let mut vise = built(
-            "vise",
+        let mut compressor = built(
+            "compressor",
             &[
-                (param("vise", "threshold"), -30.0),
-                (param("vise", "ratio"), 4.0),
-                (param("vise", "knee"), 0.0),
-                (param("vise", "attack"), 1.0),
+                (param("compressor", "threshold"), -30.0),
+                (param("compressor", "ratio"), 4.0),
+                (param("compressor", "knee"), 0.0),
+                (param("compressor", "attack"), 1.0),
             ],
         );
-        let curve = measure(vise.as_mut(), RATE);
+        let curve = measure(compressor.as_mut(), RATE);
         assert_eq!(curve.len(), 13);
         let at = |db: f64| {
             curve
@@ -194,10 +194,10 @@ mod tests {
 
     #[test]
     fn a_gate_draws_its_threshold_against_the_level() {
-        // ⛔ The Noise Gate shut under its threshold and open over it.
+        // ⛔ The Wavelyne Gate shut under its threshold and open over it.
         let threshold = -30.0;
-        let mut parry = built("parry", &[(param("parry", "threshold"), threshold)]);
-        let curve = measure(parry.as_mut(), RATE);
+        let mut gate = built("gate", &[(param("gate", "threshold"), threshold)]);
+        let curve = measure(gate.as_mut(), RATE);
         assert!(!curve.is_empty(), "the gate drew no curve");
         let below = curve
             .iter()
@@ -220,15 +220,15 @@ mod tests {
     #[test]
     fn a_device_a_steady_tone_does_not_move_draws_nothing() {
         // ⚠ A pass-through EQ at rest: a straight line is not information.
-        let mut eq = built("whetstone", &[]);
+        let mut eq = built("eq", &[]);
         assert!(measure(eq.as_mut(), RATE).is_empty());
     }
 
     #[test]
     fn a_rate_that_is_not_one_draws_nothing() {
-        let mut vise = built("vise", &[]);
-        assert!(measure(vise.as_mut(), 0.0).is_empty());
-        assert!(measure(vise.as_mut(), f64::NAN).is_empty());
+        let mut compressor = built("compressor", &[]);
+        assert!(measure(compressor.as_mut(), 0.0).is_empty());
+        assert!(measure(compressor.as_mut(), f64::NAN).is_empty());
     }
 
     /// ⛔ A broken device (425.2, D15): it halves what it is sent — a curve
@@ -240,7 +240,7 @@ mod tests {
 
     impl StockDevice for Poisoned {
         fn spec(&self) -> &'static crate::device::DeviceSpec {
-            registry::find("vise").expect("the Studio Compressor is on the roster")
+            registry::find("compressor").expect("the Wavelyne Compressor is on the roster")
         }
         fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {}
         fn set_param(&mut self, _index: usize, _value: f64) {}

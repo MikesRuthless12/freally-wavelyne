@@ -1,8 +1,8 @@
 //! ⛔⛔ **`Wavelyne Width` — wider than the speakers, and nothing a mono speaker can hear**
 //! (TASK-608, TASK-609, TASK-610; PRD FR-196, FR-197; `build-prompts-guide.md` § F-41).
 //!
-//! A thin host over the studio's mono-safe widener (`wavelyne_studio::widen`, where `Gain and
-//! Width` can take it too: TASK-600 (c)). Three bands on Linkwitz–Riley crossovers, a width
+//! A thin host over the studio's mono-safe widener (`wavelyne_studio::widen`, where `Wavelyne
+//! Utility` can take it too: TASK-600 (c)). Three bands on Linkwitz–Riley crossovers, a width
 //! each from 0 to 200 %, Strength, a solo per band, Stereo / Side / Mid monitoring, level match,
 //! an output and Power. ⛔ **The mono sum is the input's own at every width, Strength and
 //! crossover**: a decorrelated copy of each band's mid is added to one side and taken from the

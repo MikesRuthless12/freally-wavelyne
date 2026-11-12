@@ -7,7 +7,7 @@
 //!
 //! # ⛔ EIGHT DEVICES DECLARED THIS PICTURE AND DREW NOTHING
 //!
-//! `shear`, `triode`, `oxide`, `rasp`, `fold`, `furnace`, `wear` and `gild` all
+//! `clipper`, `tube_saturator`, `tape`, `drive`, `wavefolder`, `amp_head`, `lo_fi` and `saturator` all
 //! carry `Visual::TransferCurve`, and `DeviceFace` answered `null` for every one
 //! of them. ⚠ **That was correct**, and its comment said so: a transfer curve
 //! needs a measurement the build did not take, and *"drawing a plausible shape
@@ -17,7 +17,7 @@
 //! ▶ **So this takes the measurement.** The declaration was already right; only
 //! the tap was missing.
 //!
-//! ⚠ **Seven since TASK-387.** `furnace` and the Guitar Amp (`amp`) declared it
+//! ⚠ **Seven since TASK-387.** `amp_head` and the Wavelyne Guitar Amp (`amp`) declared it
 //! too, and measured here each drew a line a twentieth of its input's height —
 //! the probe sits under their high-passes, and their filters' phase makes the
 //! reading a loop. They draw their tone (`Visual::EqCurve`) instead; a curve
@@ -112,9 +112,9 @@ pub fn measure(device: &mut dyn StockDevice, sample_rate: f64) -> Vec<TransferPo
     // ▶ **The bug this was.** The whole probe — six cycles, 5 760 frames at
     // 48 kHz — went through `process` as ONE block, to a device the panel had
     // built for blocks of 512. Every saturator sizes its scratch and its
-    // oversampler from that number: `Shear`, `Triode`, `Rasp` and `Fold` fell
+    // oversampler from that number: `Wavelyne Clipper`, `Wavelyne Tube Saturator`, `Wavelyne Drive` and `Wavelyne Wavefolder` fell
     // back to running unoversampled and applied Output and Mix to the first
-    // 512 frames only; `Oxide`, `Furnace` and `Gild` passed everything after
+    // 512 frames only; `Wavelyne Tape`, `Wavelyne Amp Head` and `Wavelyne Saturator` passed everything after
     // frame 512 through untouched. The curve is read from frame 4 560 on — so
     // seven of the eight cards drew a code path the product never runs, or the
     // bare probe, rather than the sound. ⚠ And a control the panel had just
@@ -210,10 +210,18 @@ mod tests {
     const RATE: f64 = 48_000.0;
 
     /// ⛔ The devices that declare `Visual::TransferCurve`. ⚠ Seven since
-    /// TASK-387: `furnace` and the Guitar Amp (`amp`, TASK-379) draw their
+    /// TASK-387: `amp_head` and the Wavelyne Guitar Amp (`amp`, TASK-379) draw their
     /// tone instead — measured here, each drew a line a twentieth of its
     /// input's height (`the_curve_rises_with_its_input`).
-    const SATURATORS: [&str; 7] = ["shear", "triode", "oxide", "rasp", "fold", "wear", "gild"];
+    const SATURATORS: [&str; 7] = [
+        "clipper",
+        "tube_saturator",
+        "tape",
+        "drive",
+        "wavefolder",
+        "lo_fi",
+        "saturator",
+    ];
 
     #[test]
     fn every_device_that_declares_a_transfer_curve_now_draws_one() {
@@ -241,7 +249,7 @@ mod tests {
         }
     }
 
-    /// ⚠ `Fold`'s Folds and Drive, by index — see `FOLD_PARAMS`.
+    /// ⚠ `Wavelyne Wavefolder`'s Folds and Drive, by index — see `WAVEFOLDER_PARAMS`.
     const FOLD_FOLDS: usize = 0;
     /// See [`FOLD_FOLDS`].
     const FOLD_DRIVE: usize = 1;
@@ -267,7 +275,7 @@ mod tests {
         // in, so the sine's peak stays inside the linear segment — and the
         // assertion is unchanged for all eight.
         //
-        // ⛔⛔ **R2-4 (TASK-387) TIGHTENED THIS, ON PURPOSE.** ▶ The Guitar Amp
+        // ⛔⛔ **R2-4 (TASK-387) TIGHTENED THIS, ON PURPOSE.** ▶ The Wavelyne Guitar Amp
         // drew a flat line and passed: its curve was measured with a 50 Hz
         // probe, under its 90/150 Hz high-pass and its cabinet's, so its
         // output spanned 0.06 of an input that spans 2 — and a fall of 0.25
@@ -275,7 +283,7 @@ mod tests {
         // least a quarter of what went in, or it is a line that says nothing
         // of the device whatever its slope. And the devices are every one that
         // declares the picture, read from the roster, so a new one is held
-        // the day it arrives. ▶ Tightened, it found a second: `furnace`
+        // the day it arrives. ▶ Tightened, it found a second: `amp_head`
         // spanned 0.09, FALLING (three inverting triodes). Both draw their
         // tone now (`Visual::EqCurve`).
         let mut held = 0_usize;
@@ -287,7 +295,7 @@ mod tests {
             let Some(mut device) = registry::build(id, RATE, 512) else {
                 continue;
             };
-            if id == "fold" {
+            if id == "wavefolder" {
                 device.set_param(FOLD_FOLDS, 1.0);
                 device.set_param(FOLD_DRIVE, -3.0);
             }
@@ -325,7 +333,7 @@ mod tests {
 
     #[test]
     fn a_wavefolder_draws_the_folds_it_makes() {
-        // ⛔ **The other half of the gate above.** ▶ At its defaults `Fold`
+        // ⛔ **The other half of the gate above.** ▶ At its defaults `Wavelyne Wavefolder`
         // drives +6 dB into two folds, and the curve a producer should see
         // turns back on itself where the signal folds. ⚠ A card that drew a
         // plain rising line here would be a measurement reading the wrong
@@ -333,7 +341,7 @@ mod tests {
         //
         // ▶ Counted as reversals of more than 0.3 from the running extreme, so
         // ripple is not a fold.
-        let Some(mut device) = registry::build("fold", RATE, 512) else {
+        let Some(mut device) = registry::build("wavefolder", RATE, 512) else {
             panic!("fold is not in the registry")
         };
         let curve = measure(device.as_mut(), RATE);
@@ -369,7 +377,7 @@ mod tests {
     fn the_input_axis_sweeps_the_whole_range() {
         // ⚠ A curve measured over a tenth of the range would be a straight line
         // whatever the device does, and every assertion above would pass on it.
-        let Some(mut device) = registry::build("fold", RATE, 512) else {
+        let Some(mut device) = registry::build("wavefolder", RATE, 512) else {
             panic!("fold is not in the registry")
         };
         let curve = measure(device.as_mut(), RATE);
@@ -453,8 +461,8 @@ mod tests {
         // six cycles, 5 760 frames at 48 kHz — through `process` as ONE block,
         // to a device the panel built for blocks of 512. Every saturator sizes
         // its scratch and its oversampler from that 512: the drive family ran
-        // the rest unoversampled and skipped its Output and Mix; `Oxide`,
-        // `Furnace` and `Gild` let everything past frame 512 through untouched
+        // the rest unoversampled and skipped its Output and Mix; `Wavelyne Tape`,
+        // `Wavelyne Amp Head` and `Wavelyne Saturator` let everything past frame 512 through untouched
         // — and the curve is read from frame 4 560 on. ⚠ And a control the
         // panel had just set was read mid-glide from its default.
         //
@@ -501,7 +509,7 @@ mod tests {
 
     #[test]
     fn a_nonsense_sample_rate_is_answered_rather_than_panicked_on() {
-        let Some(mut device) = registry::build("fold", RATE, 512) else {
+        let Some(mut device) = registry::build("wavefolder", RATE, 512) else {
             panic!("fold is not in the registry")
         };
         assert!(measure(device.as_mut(), 0.0).is_empty());

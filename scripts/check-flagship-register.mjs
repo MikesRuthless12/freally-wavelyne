@@ -33,7 +33,8 @@
  * 4. for every row of a phase up to `closing`: a version, a feature list and a
  *    preset count **each with a date (YYYY-MM-DD) and a source** — ⛔ *a count
  *    with no date fails*; every feature with a status and what answers it;
- * 5. with `--closeout`, for the closing phase: every feature `built` with the
+ * 5. with `--closeout`, for the closing phase (every phase from `closingFrom`
+ *    through `closing`, when one closeout closes several): every feature `built` with the
  *    test that proves it, or a `gap` / `in-house model` with its reason; every
  *    new device on the roster; every primary reference's count **met** by its
  *    device's factory library.
@@ -127,6 +128,20 @@ export function problemsOf({ register, roster, marks, presetCount, closeout }) {
     fail('shape', `"closing" is ${JSON.stringify(closing)}, not one of "phases"`);
     return problems;
   }
+  // ⛔ **A shared closeout closes several phases** (the owner's TASK-620 answer: M12, M13 and
+  // M14 under one): `closingFrom` names the first, and every phase from it through `closing`
+  // is held at the closeout as one phase alone would be. ⚠ Absent, the closeout closes one.
+  const closingFrom = register.closingFrom ?? closing;
+  const fromAt = phases.indexOf(closingFrom);
+  const toAt = phases.indexOf(closing);
+  if (fromAt === -1 || fromAt > toAt) {
+    fail(
+      'shape',
+      `"closingFrom" is ${JSON.stringify(closingFrom)}, not one of "phases" at or before "closing"`,
+    );
+    return problems;
+  }
+  const closes = new Set(phases.slice(fromAt, toAt + 1));
   const counted = countedIn(register);
 
   const devices = register.devices ?? {};
@@ -144,7 +159,7 @@ export function problemsOf({ register, roster, marks, presetCount, closeout }) {
         'rows',
         `"devices" names ${id}, which is not on the roster (a new one says "new": true)`,
       );
-    } else if (closeout && row.phase === closing) {
+    } else if (closeout && closes.has(row.phase)) {
       fail(
         'closeout',
         `${id} (${row.name ?? id}) is the closing phase's new device and is not on the roster`,
@@ -173,6 +188,11 @@ export function problemsOf({ register, roster, marks, presetCount, closeout }) {
       if (device.startsWith('new:')) continue;
       if (!(device in devices))
         fail('references', `${label} maps to ${device}, which has no row in "devices"`);
+    }
+    for (const device of ref.primaryFor ?? []) {
+      if (!(ref.devices ?? []).includes(device)) {
+        fail('references', `${label}: "primaryFor" names ${device}, which the row does not map to`);
+      }
     }
     if (!Array.isArray(ref.deny))
       fail('denylist', `${label}: "deny" is a list (empty if nothing is distinctive)`);
@@ -235,7 +255,7 @@ export function problemsOf({ register, roster, marks, presetCount, closeout }) {
           `${label} · ${what}: phase ${JSON.stringify(feature.phase)} is not one of "phases"`,
         );
       }
-      if (closeout && due === closing) {
+      if (closeout && closes.has(due)) {
         if (feature.status === 'planned') {
           fail(
             'closeout',
@@ -246,8 +266,10 @@ export function problemsOf({ register, roster, marks, presetCount, closeout }) {
         }
       }
     }
-    if (closeout && ref.phase === closing && ref.primary) {
-      for (const device of ref.devices ?? []) {
+    if (closeout && closes.has(ref.phase) && ref.primary) {
+      // ⚠ A row can be the bar for some of its devices and a secondary for the rest
+      // (`primaryFor`); without it, a primary row is the bar for every device it names.
+      for (const device of ref.primaryFor ?? ref.devices ?? []) {
         const have = presetCount(device);
         const need = ref.presets?.count ?? 0;
         if (have === null)

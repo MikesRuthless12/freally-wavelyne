@@ -1431,7 +1431,7 @@ export async function removeMetreAt(tick: number): Promise<boolean> {
 /**
  * ⛔⛔ **RE-ROLL THE PROJECT'S SEED — the door six devices were waiting for.**
  *
- * ▶ `Feint`, `Wear`, `Filings`, `Muster` and the others draw every random
+ * ▶ `Wavelyne Stutter`, `Wavelyne Lo-Fi`, `Wavelyne Granular Player`, `Wavelyne Section Player` and the others draw every random
  * decision from `rng::stream(project seed ^ their own, domain)`. The seed has
  * been in the model since Phase 3 and **nothing in the interface could change
  * it**, so all six had exactly one behaviour each and no test could see it.

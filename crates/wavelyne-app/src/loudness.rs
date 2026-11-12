@@ -90,7 +90,7 @@ pub const DEFAULT_CEILING_DBTP: f64 = -1.0;
 
 impl LoudnessTarget {
     /// ⛔ **The ceiling a master for this row is limited under**, dBTP: its own,
-    /// or [`DEFAULT_CEILING_DBTP`], held to what the True-Peak Limiter can hold.
+    /// or [`DEFAULT_CEILING_DBTP`], held to what the Wavelyne Limiter can hold.
     /// ⚠ One rule for every master made for a row (TASK-417) — and for *Mix it
     /// for me*'s (TASK-420), so the two land under the same ceiling.
     #[must_use]

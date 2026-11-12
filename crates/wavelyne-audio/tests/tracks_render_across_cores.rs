@@ -29,7 +29,7 @@
 //!
 //! ⚠ The session holds what keeps a track off a lane as well as what puts it
 //! on one, so the trunk and the lanes meet: a stock instrument and a device
-//! chain, a note device (an arpeggiator) and a latent one (`tread`, whose
+//! chain, a note device (an arpeggiator) and a latent one (`groove_extract`, whose
 //! compensation line is lent with its lane), a latent effect, a send to an
 //! effects bus, a group with children, a moving fader, a muted track, a
 //! player, a monitored input (the trunk) and a note route between two tracks
@@ -111,12 +111,12 @@ fn stock(type_id: &str) -> wavelyne_audio::mixer::ChainSlot {
 }
 
 /// ⛔ The session — see the module header for why each strip is there.
-/// ⚠ `synth`: the factory synth (`crucible`) on the two tracks that would
+/// ⚠ `synth`: the factory synth (`modelled_synth`) on the two tracks that would
 /// carry it, which costs seconds to build; FM percussion stands in otherwise.
 fn the_session(synth: bool) -> Mixer {
-    let synth_or = |light: &'static str| if synth { "crucible" } else { light };
-    let lead = synth_or("sideband");
-    let late = synth_or("sideband");
+    let synth_or = |light: &'static str| if synth { "modelled_synth" } else { light };
+    let lead = synth_or("fm_percussion");
+    let late = synth_or("fm_percussion");
     let mut mixer = Mixer::new();
     mixer.set_sample_rate(RATE);
     let effects = mixer.add(ChannelKind::Group, "effects");
@@ -134,7 +134,7 @@ fn the_session(synth: bool) -> Mixer {
     track(&mut mixer, "lead", &|channel, at| {
         channel.notes = Some(at);
         channel.instrument = Some(stock(lead));
-        channel.chain = vec![stock("weld")];
+        channel.chain = vec![stock("bus_compressor")];
         channel.sends = vec![wavelyne_audio::mixer::Send {
             to: effects,
             gain_db: -6.0,
@@ -148,18 +148,18 @@ fn the_session(synth: bool) -> Mixer {
     });
     track(&mut mixer, "arp", &|channel, at| {
         channel.notes = Some(at);
-        channel.instrument = Some(stock("sideband"));
-        channel.notes_chain = vec![stock("runner")];
+        channel.instrument = Some(stock("fm_percussion"));
+        channel.notes_chain = vec![stock("arpeggiator")];
         channel.pan = -0.6;
     });
     track(&mut mixer, "kick", &|channel, at| {
         channel.notes = Some(at);
-        channel.instrument = Some(stock("skin"));
+        channel.instrument = Some(stock("drums"));
         channel.parent = Some(drums);
     });
     track(&mut mixer, "ride", &|channel, at| {
         channel.notes = Some(at);
-        channel.instrument = Some(stock("bronze"));
+        channel.instrument = Some(stock("cymbals"));
         channel.parent = Some(drums);
         channel.mute = true;
     });
@@ -168,17 +168,17 @@ fn the_session(synth: bool) -> Mixer {
         channel.instrument = Some(stock(late));
         // ⛔ A note device that declares latency, so the track's own inputs
         // are levelled by a compensation line inside its lane.
-        channel.notes_chain = vec![stock("tread")];
-        channel.chain = vec![stock("ceiling")];
+        channel.notes_chain = vec![stock("groove_extract")];
+        channel.chain = vec![stock("limiter")];
         channel.pan = 0.4;
     });
     track(&mut mixer, "clip", &|channel, at| {
         channel.player = Some(at);
-        channel.chain = vec![stock("quench")];
+        channel.chain = vec![stock("de_esser")];
     });
     track(&mut mixer, "input", &|channel, at| {
         channel.notes = Some(at);
-        channel.instrument = Some(stock("sideband"));
+        channel.instrument = Some(stock("fm_percussion"));
         // ⚠ A monitored input: `Capture` reads the callback's block, so this
         // track renders on the trunk.
         channel.input = Some(0);
@@ -186,11 +186,11 @@ fn the_session(synth: bool) -> Mixer {
     });
     let source = track(&mut mixer, "source", &|channel, at| {
         channel.notes = Some(at);
-        channel.instrument = Some(stock("skin"));
+        channel.instrument = Some(stock("drums"));
     });
     track(&mut mixer, "follower", &|channel, at| {
         channel.notes = Some(at);
-        channel.instrument = Some(stock("sideband"));
+        channel.instrument = Some(stock("fm_percussion"));
         // ⚠ A note route: source and follower share the plan's note bus, so
         // both render on the trunk.
         channel.notes_from = Some(source);
@@ -208,8 +208,8 @@ fn the_session(synth: bool) -> Mixer {
         .map(|channel| channel.id);
     track(&mut mixer, "pumped", &|channel, at| {
         channel.notes = Some(at);
-        channel.instrument = Some(stock("sideband"));
-        channel.chain = vec![stock("weld"), stock("ducker"), stock("quench")];
+        channel.instrument = Some(stock("fm_percussion"));
+        channel.chain = vec![stock("bus_compressor"), stock("ducker"), stock("de_esser")];
         channel.key_from = kick;
         channel.sends = vec![wavelyne_audio::mixer::Send {
             to: effects,
@@ -219,15 +219,15 @@ fn the_session(synth: bool) -> Mixer {
     });
     track(&mut mixer, "ducked by the input", &|channel, at| {
         channel.notes = Some(at);
-        channel.instrument = Some(stock("skin"));
-        channel.chain = vec![stock("weld"), stock("ducker")];
+        channel.instrument = Some(stock("drums"));
+        channel.chain = vec![stock("bus_compressor"), stock("ducker")];
         channel.key_from = input;
     });
     if let Some(bus) = mixer.get_mut(effects) {
-        bus.chain = vec![stock("chamber")];
+        bus.chain = vec![stock("reverb")];
     }
     if let Some(bus) = mixer.get_mut(drums) {
-        bus.chain = vec![stock("weld")];
+        bus.chain = vec![stock("bus_compressor")];
     }
     mixer
 }
@@ -584,7 +584,7 @@ fn two_clip_lanes() -> RenderPlan {
         let id = mixer.add(ChannelKind::Track, format!("clip {at}"));
         if let Some(channel) = mixer.get_mut(id) {
             channel.player = Some(at);
-            channel.chain = vec![stock("quench")];
+            channel.chain = vec![stock("de_esser")];
         }
     }
     let plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
@@ -751,7 +751,7 @@ fn a_panic_on_the_calling_thread_leaves_the_pool_free_and_every_lane_home() {
     let mut mixer = Mixer::new();
     mixer.set_sample_rate(RATE);
     let mut lanes = Vec::new();
-    for (at, sound) in ["skin", "sideband"].into_iter().enumerate() {
+    for (at, sound) in ["drums", "fm_percussion"].into_iter().enumerate() {
         let id = mixer.add(ChannelKind::Track, sound);
         lanes.push(id.0 as usize);
         if let Some(channel) = mixer.get_mut(id) {

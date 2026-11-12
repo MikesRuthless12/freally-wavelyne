@@ -1,4 +1,4 @@
-//! `Stance` — the gain, width and mono-fold utility.
+//! `Wavelyne Utility` — the gain, width and mono-fold utility.
 //!
 //! ⛔ **A utility must do NOTHING when it is set to nothing**, and that is the
 //! rule this whole module is written around.
@@ -49,8 +49,8 @@ use crate::devices::{Narrowed, Params, Smoothed};
 use crate::filter::{DcBlocker, Hilbert};
 use crate::level::{self, Correlation};
 
-/// `Stance`'s control indices, in panel order.
-pub(crate) mod stance {
+/// `Wavelyne Utility`'s control indices, in panel order.
+pub(crate) mod utility {
     /// Output gain.
     pub(super) const GAIN: usize = 0;
     /// Left/right balance.
@@ -84,8 +84,8 @@ pub(crate) mod stance {
 /// answer for a reason.
 const DC_CORNER_HZ: f64 = 5.0;
 
-/// `Stance` — gain, width and mono fold.
-pub(crate) struct Stance {
+/// `Wavelyne Utility` — gain, width and mono fold.
+pub(crate) struct Utility {
     /// Its controls.
     params: Params,
     /// The phase rotator, one per channel. ⚠ Per channel because it is state.
@@ -118,7 +118,7 @@ pub(crate) struct Stance {
     sample_rate: f64,
 }
 
-impl Stance {
+impl Utility {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -146,11 +146,11 @@ impl Stance {
     /// and an LR crossover left running would put its all-pass sum on the track
     /// for no benefit. The panel reads "20 Hz", which is exactly what it does.
     fn folding(&self) -> bool {
-        let corner = self.params.get(stance::MONO_BELOW);
+        let corner = self.params.get(utility::MONO_BELOW);
         self.params
             .spec()
             .params
-            .get(stance::MONO_BELOW)
+            .get(utility::MONO_BELOW)
             .is_some_and(|param| corner > param.min)
     }
 
@@ -159,14 +159,14 @@ impl Stance {
     #[allow(clippy::cast_possible_truncation)]
     fn core_settings(&self) -> WidthSettings {
         WidthSettings {
-            width: (self.params.get(stance::WIDTH) / 100.0) as f32,
+            width: (self.params.get(utility::WIDTH) / 100.0) as f32,
             bass_mono: self.folding(),
-            bass_hz: self.params.get(stance::MONO_BELOW) as f32,
+            bass_hz: self.params.get(utility::MONO_BELOW) as f32,
         }
     }
 }
 
-impl StockDevice for Stance {
+impl StockDevice for Utility {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -185,7 +185,7 @@ impl StockDevice for Stance {
             self.blockers[channel] = DcBlocker::new(DC_CORNER_HZ, sample_rate);
             self.rotators[channel] = Hilbert::new();
         }
-        self.meter_seconds = self.params.get(stance::METER_TIME) / 1_000.0;
+        self.meter_seconds = self.params.get(utility::METER_TIME) / 1_000.0;
         self.meter = Correlation::new(self.meter_seconds, sample_rate);
         for glide in [
             &mut self.gain,
@@ -201,17 +201,17 @@ impl StockDevice for Stance {
 
     fn settle(&mut self) {
         self.gain
-            .jump(level::from_db(self.params.get(stance::GAIN)));
-        let (left, right) = level::balance_gains(self.params.get(stance::BALANCE));
+            .jump(level::from_db(self.params.get(utility::GAIN)));
+        let (left, right) = level::balance_gains(self.params.get(utility::BALANCE));
         self.balance_left.jump(left);
         self.balance_right.jump(right);
         let settings = self.core_settings();
         self.core.set(&settings);
         self.core.reset();
         self.mid
-            .jump(level::from_db(self.params.get(stance::MID_TRIM)));
+            .jump(level::from_db(self.params.get(utility::MID_TRIM)));
         self.side
-            .jump(level::from_db(self.params.get(stance::SIDE_TRIM)));
+            .jump(level::from_db(self.params.get(utility::SIDE_TRIM)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -239,19 +239,19 @@ impl StockDevice for Stance {
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let swap = self.params.on(stance::SWAP);
+        let swap = self.params.on(utility::SWAP);
         let invert = [
-            self.params.on(stance::INVERT_L),
-            self.params.on(stance::INVERT_R),
+            self.params.on(utility::INVERT_L),
+            self.params.on(utility::INVERT_R),
         ];
-        let degrees = self.params.get(stance::ROTATE);
+        let degrees = self.params.get(utility::ROTATE);
         // ⛔ Skipped, not run at zero — see the module note.
         let rotating = degrees != 0.0;
         let radians = degrees.to_radians();
         // ⚠ The angle is per block, so its `cos` and `sin` are too — they were
         // taken per sample per channel inside `rotate`.
         let (cos, sin) = (radians.cos(), radians.sin());
-        let blocking = self.params.on(stance::DC_FILTER);
+        let blocking = self.params.on(utility::DC_FILTER);
         // ⛔ The width and the fold are the core's (TASK-411): set once a block,
         // glided and cross-faded by it, and the whole stage skipped while it is
         // at rest — so the lanes are never narrowed for a stage doing nothing.
@@ -259,7 +259,7 @@ impl StockDevice for Stance {
         self.core.set(&settings);
         let shaping = !self.core.bypassed();
 
-        let seconds = self.params.get(stance::METER_TIME) / 1_000.0;
+        let seconds = self.params.get(utility::METER_TIME) / 1_000.0;
         if (seconds - self.meter_seconds).abs() > f64::EPSILON {
             self.meter_seconds = seconds;
             // ⚠ A new meter, not a re-poled one: the running means it holds
@@ -268,14 +268,15 @@ impl StockDevice for Stance {
             self.meter = Correlation::new(seconds, self.sample_rate);
         }
 
-        self.gain.set(level::from_db(self.params.get(stance::GAIN)));
-        let (target_left, target_right) = level::balance_gains(self.params.get(stance::BALANCE));
+        self.gain
+            .set(level::from_db(self.params.get(utility::GAIN)));
+        let (target_left, target_right) = level::balance_gains(self.params.get(utility::BALANCE));
         self.balance_left.set(target_left);
         self.balance_right.set(target_right);
         self.mid
-            .set(level::from_db(self.params.get(stance::MID_TRIM)));
+            .set(level::from_db(self.params.get(utility::MID_TRIM)));
         self.side
-            .set(level::from_db(self.params.get(stance::SIDE_TRIM)));
+            .set(level::from_db(self.params.get(utility::SIDE_TRIM)));
 
         let frames = block.frames();
         let [left_lane, right_lane] = &mut block.lanes;
@@ -351,27 +352,27 @@ mod tests {
     use crate::registry;
     use crate::testing::{render_stereo, sine, GATE_RATE};
 
-    /// A `Stance` prepared at the gate rate.
-    fn stance() -> Box<dyn StockDevice> {
-        registry::build("stance", GATE_RATE, 512).expect("stance is built")
+    /// An `Wavelyne Utility` prepared at the gate rate.
+    fn utility() -> Box<dyn StockDevice> {
+        registry::build("utility", GATE_RATE, 512).expect("stance is built")
     }
 
     #[test]
     fn the_control_indices_name_the_controls_the_registry_has() {
-        let spec = registry::find("stance").expect("in the roster");
+        let spec = registry::find("utility").expect("in the roster");
         for (index, id) in [
-            (stance::GAIN, "gain"),
-            (stance::BALANCE, "balance"),
-            (stance::WIDTH, "width"),
-            (stance::MONO_BELOW, "mono_below"),
-            (stance::MID_TRIM, "mid_trim"),
-            (stance::SIDE_TRIM, "side_trim"),
-            (stance::INVERT_L, "invert_l"),
-            (stance::INVERT_R, "invert_r"),
-            (stance::ROTATE, "rotate"),
-            (stance::SWAP, "swap"),
-            (stance::DC_FILTER, "dc_filter"),
-            (stance::METER_TIME, "meter_time"),
+            (utility::GAIN, "gain"),
+            (utility::BALANCE, "balance"),
+            (utility::WIDTH, "width"),
+            (utility::MONO_BELOW, "mono_below"),
+            (utility::MID_TRIM, "mid_trim"),
+            (utility::SIDE_TRIM, "side_trim"),
+            (utility::INVERT_L, "invert_l"),
+            (utility::INVERT_R, "invert_r"),
+            (utility::ROTATE, "rotate"),
+            (utility::SWAP, "swap"),
+            (utility::DC_FILTER, "dc_filter"),
+            (utility::METER_TIME, "meter_time"),
         ] {
             assert_eq!(spec.params[index].id, id, "index {index}");
         }
@@ -379,14 +380,14 @@ mod tests {
     }
 
     #[test]
-    fn at_its_defaults_stance_is_bit_identical() {
+    fn at_its_defaults_utility_is_bit_identical() {
         // ⛔⛔ **THE CLAIM THE WHOLE MODULE IS BUILT AROUND.** Not "close
         // enough" — the same numbers. A utility a producer put on a track to
         // turn it down must not be smearing the phase of everything else with
         // an all-pass nobody asked for.
         let left = sine(220.0, 0.4, 4_096, GATE_RATE);
         let right = sine(3_100.0, 0.3, 4_096, GATE_RATE);
-        let mut device = stance();
+        let mut device = utility();
         let (out_left, out_right) = render_stereo(device.as_mut(), &left, &right, 64);
         assert_eq!(out_left, left, "the left channel was not passed through");
         assert_eq!(out_right, right, "the right channel was not passed through");
@@ -403,8 +404,8 @@ mod tests {
 
         // ⚠ An anti-correlated pair is pure side, so folding it to mono is
         // silence — which is the only unambiguous test of a width control.
-        let mut device = stance();
-        device.set_param(stance::WIDTH, 0.0);
+        let mut device = utility();
+        device.set_param(utility::WIDTH, 0.0);
         let (out_left, out_right) = render_stereo(device.as_mut(), &left, &right, 64);
         // ⚠ The second half, because Width is smoothed: a control dragged from
         // 100 % to 0 slides there over a few blocks rather than stepping, and
@@ -423,8 +424,8 @@ mod tests {
         );
 
         // And at 200 % the side is doubled.
-        let mut wide = stance();
-        wide.set_param(stance::WIDTH, 200.0);
+        let mut wide = utility();
+        wide.set_param(utility::WIDTH, 200.0);
         let (wide_left, _) = render_stereo(wide.as_mut(), &left, &right, 64);
         let peak = wide_left[8_192..]
             .iter()
@@ -446,8 +447,8 @@ mod tests {
         // `measure_db_at`, whose DFT over 13.65 cycles of 40 Hz reads an exact
         // pass-through 0.08 dB off.
         for probe in [40.0, 80.0, 110.0, 120.0, 130.0, 200.0, 1_000.0] {
-            let mut fresh = stance();
-            fresh.set_param(stance::MONO_BELOW, 120.0);
+            let mut fresh = utility();
+            fresh.set_param(utility::MONO_BELOW, 120.0);
             let input = sine(probe, 0.1, 32_768, GATE_RATE);
             let (out_left, out_right) = render_stereo(fresh.as_mut(), &input, &input, 128);
             let moved = out_left
@@ -469,8 +470,8 @@ mod tests {
         // difference between silence and full level.
         let low = sine(50.0, 0.5, 16_384, GATE_RATE);
         let inverted: Vec<f64> = low.iter().map(|sample| -sample).collect();
-        let mut device = stance();
-        device.set_param(stance::MONO_BELOW, 300.0);
+        let mut device = utility();
+        device.set_param(utility::MONO_BELOW, 300.0);
         let (out_left, _) = render_stereo(device.as_mut(), &low, &inverted, 64);
         let peak = out_left[8_192..]
             .iter()
@@ -500,7 +501,7 @@ mod tests {
             .collect::<Vec<f64>>();
 
         for (right, expected) in [(&base, 1.0), (&inverted, -1.0), (&quadrature, 0.0)] {
-            let mut device = stance();
+            let mut device = utility();
             let _ = render_stereo(device.as_mut(), &base, right, 128);
             let reading = device.correlation().expect("stance meters correlation");
             assert!(
@@ -516,8 +517,8 @@ mod tests {
         // for a rotation to buy headroom, and one that moved the level would be
         // a gain with a confusing name.
         for degrees in [45.0, 90.0, 180.0, -120.0] {
-            let mut device = stance();
-            device.set_param(stance::ROTATE, degrees);
+            let mut device = utility();
+            device.set_param(utility::ROTATE, degrees);
             let db = crate::testing::measure_db_at(device.as_mut(), 1_000.0, GATE_RATE);
             assert!(db.abs() < 0.1, "{degrees}° moved the level by {db:.4} dB");
         }
@@ -528,14 +529,14 @@ mod tests {
         let left = sine(300.0, 0.4, 1_024, GATE_RATE);
         let right = sine(900.0, 0.2, 1_024, GATE_RATE);
 
-        let mut swapped = stance();
-        swapped.set_param(stance::SWAP, 1.0);
+        let mut swapped = utility();
+        swapped.set_param(utility::SWAP, 1.0);
         let (out_left, out_right) = render_stereo(swapped.as_mut(), &left, &right, 64);
         assert_eq!(out_left, right);
         assert_eq!(out_right, left);
 
-        let mut inverted = stance();
-        inverted.set_param(stance::INVERT_L, 1.0);
+        let mut inverted = utility();
+        inverted.set_param(utility::INVERT_L, 1.0);
         let (out_left, out_right) = render_stereo(inverted.as_mut(), &left, &right, 64);
         assert!(out_left
             .iter()
@@ -556,7 +557,7 @@ mod tests {
         // here is *exactly* unity, and a tolerance loose enough for the
         // measurement would also pass a −0.05 dB balance law.
         let signal = sine(1_000.0, 0.5, 2_048, GATE_RATE);
-        let mut device = stance();
+        let mut device = utility();
         let (out_left, out_right) = render_stereo(device.as_mut(), &signal, &signal, 64);
         assert_eq!(out_left, signal, "a centred balance touched the left");
         assert_eq!(out_right, signal, "a centred balance touched the right");
@@ -569,8 +570,8 @@ mod tests {
         // right would leave the right side +3 dB up; a balance leaves it
         // exactly where it was.
         let long = sine(1_000.0, 0.5, 16_384, GATE_RATE);
-        let mut hard = stance();
-        hard.set_param(stance::BALANCE, 1.0);
+        let mut hard = utility();
+        hard.set_param(utility::BALANCE, 1.0);
         let (out_left, out_right) = render_stereo(hard.as_mut(), &long, &long, 64);
         // ⚠ The last quarter: `Smoothed` approaches rather than arrives, so a
         // balance dragged hard over slides there. See the width gate above.
@@ -592,14 +593,14 @@ mod tests {
     fn a_width_moved_and_moved_back_is_bit_exact_again() {
         // ⛔ **The bypass asks whether Width IS 1.0**, and a glide back to
         // 1.0 used to stop a few ulps short of it for ever — so once a
-        // producer had touched the control, `Stance` never went transparent
+        // producer had touched the control, `Wavelyne Utility` never went transparent
         // again. See `a_glide_lands_exactly_on_its_target…` in `devices`.
         let left = sine(1_000.0, 0.5, 48_000, GATE_RATE);
         let right = sine(700.0, 0.3, 48_000, GATE_RATE);
-        let mut device = stance();
-        device.set_param(stance::WIDTH, 50.0);
+        let mut device = utility();
+        device.set_param(utility::WIDTH, 50.0);
         let _ = render_stereo(device.as_mut(), &left[..4_800], &right[..4_800], 480);
-        device.set_param(stance::WIDTH, 100.0);
+        device.set_param(utility::WIDTH, 100.0);
         let (out_left, out_right) = render_stereo(device.as_mut(), &left, &right, 480);
         assert!(
             out_left[24_000..] == left[24_000..] && out_right[24_000..] == right[24_000..],
@@ -609,6 +610,6 @@ mod tests {
 
     #[test]
     fn silence_in_silence_out() {
-        assert!(crate::testing::silence_in_silence_out("stance"));
+        assert!(crate::testing::silence_in_silence_out("utility"));
     }
 }

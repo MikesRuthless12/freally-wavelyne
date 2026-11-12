@@ -80,7 +80,7 @@ pub fn preview(text: &str, target: Option<&Device>) -> Result<RecipePreview, Rec
         name: type_id.clone(),
     })?;
     // ⚠ What a freshly built one holds — a factory instrument's engine is not
-    // `Crucible`'s default. See `panel::defaults_of`.
+    // `Wavelyne Modelled Synth`'s default. See `panel::defaults_of`.
     let fresh = crate::panel::defaults_of(&type_id);
 
     let current = target.and_then(|device| match &device.kind {
@@ -134,8 +134,8 @@ pub fn preview(text: &str, target: Option<&Device>) -> Result<RecipePreview, Rec
 ///
 /// ▶ CRAPP15. `preset::from_recipe` knows the 75 roster ids and refuses the rest
 /// by name, and a factory instrument's line — `wavelyne:1:factory.cello:…` —
-/// is one of the rest. ⚠ A factory instrument IS `Crucible` with a patch, so its
-/// settings are Crucible's: the line is read against that spec, with every rule
+/// is one of the rest. ⚠ A factory instrument IS `Wavelyne Modelled Synth` with a patch, so its
+/// settings are Wavelyne Modelled Synth's: the line is read against that spec, with every rule
 /// `from_recipe` enforces, and handed back under the instrument's own id.
 fn read_line(text: &str) -> Result<(String, preset::Recipe), RecipeError> {
     let trimmed = text.trim();
@@ -157,7 +157,7 @@ fn read_line(text: &str) -> Result<(String, preset::Recipe), RecipeError> {
 }
 
 /// ⚠ **The two things `preset::to_recipe` reads — a spec and each control's
-/// value — without building the device.** A factory instrument is a `Crucible`,
+/// value — without building the device.** A factory instrument is an `Wavelyne Modelled Synth`,
 /// and priming one costs about 1.6 s; a recipe is its numbers and nothing else.
 struct Settings {
     spec: &'static DeviceSpec,
@@ -199,10 +199,10 @@ pub fn of(device: &Device) -> Option<String> {
         return None;
     };
     // ⛔⛔ CRAPP15 — **A FACTORY INSTRUMENT'S LINE NAMES THE INSTRUMENT.** Built
-    // through the registry, a Cello IS a `Crucible`, so its line said
-    // `crucible` — and pasting it back onto the Cello it came from was refused
+    // through the registry, a Cello IS an `Wavelyne Modelled Synth`, so its line said
+    // `modelled_synth` — and pasting it back onto the Cello it came from was refused
     // as a recipe for another device, while pasting it onto a track made a
-    // default Crucible rather than a Cello.
+    // default Wavelyne Modelled Synth rather than a Cello.
     if wavelyne_dsp::secretarium::find(type_id).is_some() {
         let spec = crate::panel::spec_of(type_id)?;
         let fresh = crate::panel::defaults_of(type_id);
@@ -304,12 +304,15 @@ mod tests {
     #[test]
     fn a_preview_says_what_moves_and_what_does_not() {
         // ⛔ § F-18: *"a preview of what will change is shown before applying."*
-        let spec = wavelyne_dsp::registry::find("hilt").expect("built");
+        let spec = wavelyne_dsp::registry::find("channel_strip").expect("built");
         let mut values: Vec<f64> = spec.params.iter().map(|p| p.default).collect();
         // ⚠ One control moved, and it must be the only row that says so.
         values[0] = spec.params[0].clamp(spec.params[0].max);
-        let line = recipe_for("hilt", &values);
-        let device = stock("hilt", spec.params.iter().map(|p| p.default).collect());
+        let line = recipe_for("channel_strip", &values);
+        let device = stock(
+            "channel_strip",
+            spec.params.iter().map(|p| p.default).collect(),
+        );
         let view = preview(&line, Some(&device)).expect("reads");
         assert!(view.matches);
         let moved: Vec<&RecipeChange> = view.changes.iter().filter(|c| c.moves).collect();
@@ -324,11 +327,11 @@ mod tests {
         // the device rather than trusted to the signature: a `&Device` cannot be
         // mutated, and this is here so that a later refactor that hands it a
         // `&mut` has something to fail.
-        let spec = wavelyne_dsp::registry::find("hilt").expect("built");
+        let spec = wavelyne_dsp::registry::find("channel_strip").expect("built");
         let before: Vec<f64> = spec.params.iter().map(|p| p.default).collect();
-        let device = stock("hilt", before.clone());
+        let device = stock("channel_strip", before.clone());
         let line = recipe_for(
-            "hilt",
+            "channel_strip",
             &spec.params.iter().map(|p| p.max).collect::<Vec<_>>(),
         );
         let _ = preview(&line, Some(&device)).expect("reads");
@@ -340,18 +343,18 @@ mod tests {
         // ⚠ § F-18: pasting onto a track *creates* the device, so a recipe that
         // does not match what it was dropped on is a thing the panel offers,
         // not an error. It says so with `matches`.
-        let line = recipe_for("temper", &[]);
-        let device = stock("hilt", Vec::new());
+        let line = recipe_for("program_eq", &[]);
+        let device = stock("channel_strip", Vec::new());
         let view = preview(&line, Some(&device)).expect("reads");
         assert!(!view.matches);
-        assert_eq!(view.type_id, "temper");
+        assert_eq!(view.type_id, "program_eq");
     }
 
     #[test]
     fn a_preview_onto_a_bare_track_reads_from_the_defaults() {
-        let spec = wavelyne_dsp::registry::find("hilt").expect("built");
+        let spec = wavelyne_dsp::registry::find("channel_strip").expect("built");
         let line = recipe_for(
-            "hilt",
+            "channel_strip",
             &spec.params.iter().map(|p| p.default).collect::<Vec<_>>(),
         );
         let view = preview(&line, None).expect("reads");
@@ -368,8 +371,8 @@ mod tests {
         // ⛔ A recipe is the control values and nothing else. If the sample rate
         // could reach the line, a sound shared from a 96 kHz session would not
         // be the sound that came back on a 44.1 kHz one.
-        let spec = wavelyne_dsp::registry::find("hilt").expect("built");
-        let device = stock("hilt", spec.params.iter().map(|p| p.max).collect());
+        let spec = wavelyne_dsp::registry::find("channel_strip").expect("built");
+        let device = stock("channel_strip", spec.params.iter().map(|p| p.max).collect());
         let line = of(&device).expect("a stock device has one");
         let read = values_for(&line, &device).expect("reads");
         assert_eq!(read.len(), spec.params.len());
@@ -399,12 +402,12 @@ mod tests {
             latency_samples: 0,
         };
         assert!(of(&device).is_none());
-        assert!(values_for("wavelyne:1:hilt:", &device).is_err());
+        assert!(values_for("wavelyne:1:channel_strip:", &device).is_err());
     }
 
     #[test]
     fn a_damaged_line_is_refused_in_words_rather_than_previewed() {
-        let error = preview("wavelyne:1:hilt:!!!!", None).expect_err("refused");
+        let error = preview("wavelyne:1:channel_strip:!!!!", None).expect_err("refused");
         let said = format!("{error}");
         assert!(said.contains("damaged"), "{said}");
     }

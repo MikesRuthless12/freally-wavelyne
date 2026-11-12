@@ -12,7 +12,7 @@
 //! Four of them randomise something. **A bounce must sound like what was
 //! heard**, so not one of them reaches for a clock or a shared generator: each
 //! draws from [`crate::rng::stream`] under the project's seed and its own
-//! domain, and re-rolling one axis leaves the others byte-identical. `Scatter`
+//! domain, and re-rolling one axis leaves the others byte-identical. `Wavelyne Randomizer`
 //! is explicit about it — three streams, so moving the pitch does not move the
 //! timing.
 //!
@@ -20,12 +20,12 @@
 //!
 //! Five of the sixteen need something the note stream does not carry:
 //!
-//! - `Weave`, `Yield`, `Revoice` and `Tread` read the **project's chord track,
+//! - `Wavelyne Voice Leading`, `Wavelyne Range Avoid`, `Wavelyne Auto Comp` and `Wavelyne Groove Extract` read the **project's chord track,
 //!   the arrangement graph or another clip**. [`crate::device::Context`] carries
 //!   the tempo, the playhead and a look-ahead; it does not carry the project.
-//! - `Press` rewrites **pressure, timbre and pitch bend**, and
+//! - `Wavelyne MPE Shaper` rewrites **pressure, timbre and pitch bend**, and
 //!   [`crate::device::NoteMessage`] has no variant for any of them — the same
-//!   reason `Crucible` has no Bend Range control. It is blocked on the message
+//!   reason `Wavelyne Modelled Synth` has no Bend Range control. It is blocked on the message
 //!   type, not on anybody's time.
 //!
 //! ⛔ Those five are `Declared`, and the reason is written here rather than left
@@ -173,18 +173,18 @@ fn frames_per_beat(context: &Context) -> f64 {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// ⛔ **How many pitches one played key may have sounding at once** — a
-/// seven-voice `Stack` chord struck twice without an Off between, or a key a
+/// seven-voice `Wavelyne Chord Builder` chord struck twice without an Off between, or a key a
 /// one-to-one device saw struck sixteen times.
 const MAX_SOUNDED: usize = 16;
 
 /// ⛔⛔ **WHAT A NOTE DEVICE SOUNDED, KEPT SO EVERY ON GETS ITS OFF AT THE PITCH
 /// THAT WAS ACTUALLY EMITTED** — CRD4 and CRD17.
 ///
-/// ▶ **Five devices got this wrong five ways.** `Scatter` moved an On and
-/// passed its Off through at the pitch that was *played*; `Turn` inverted the
-/// On and carried the Off untouched; `Hone` and `Stack` recomputed the Off
+/// ▶ **Five devices got this wrong five ways.** `Wavelyne Randomizer` moved an On and
+/// passed its Off through at the pitch that was *played*; `Wavelyne Phrase Mutate` inverted the
+/// On and carried the Off untouched; `Wavelyne Scale` and `Wavelyne Chord Builder` recomputed the Off
 /// from the controls as they were *at the Off*, so a control moved while a key
-/// was down sent it somewhere else; `Yield` looked the Off up in a decision
+/// was down sent it somewhere else; `Wavelyne Range Avoid` looked the Off up in a decision
 /// table an exempt note never wrote. Every one of them is a stuck note, and a
 /// stuck note is the one failure a producer cannot work around from a panel.
 /// So what a device emitted is **remembered, per input pitch**, and the Off
@@ -196,8 +196,8 @@ const MAX_SOUNDED: usize = 16;
 /// player's note with its own. `holders` counts, per OUTPUT pitch, how many
 /// things are keeping it down; the Off waits for the last.
 ///
-/// ⚠ **Frames, too.** A device that moves Ons in time (`Scatter`, `Hand`,
-/// `Turn`, `Rake`) could push a short note's On past its own Off, which sorted
+/// ⚠ **Frames, too.** A device that moves Ons in time (`Wavelyne Randomizer`, `Wavelyne Humanizer`,
+/// `Wavelyne Phrase Mutate`, `Wavelyne Strummer`) could push a short note's On past its own Off, which sorted
 /// the Off first and held the note for ever; an Off here is never earlier than
 /// its own On, and an On is never earlier than an Off of its pitch this block.
 ///
@@ -488,7 +488,7 @@ impl Emitted {
 /// ▶ **Seven devices rebuilt their stream at the top of EVERY block.** So
 /// every block drew the same numbers from the start of the stream: the first
 /// note of every block got the same roll, a 480-frame period and a 512-frame
-/// one played two different parts, and `Scatter`'s timing axis at one frame
+/// one played two different parts, and `Wavelyne Randomizer`'s timing axis at one frame
 /// per block was a constant. The stream now starts again only when there is a
 /// reason to: the project's seed changed (a re-roll), or the transport started
 /// rolling — so a pass from the same place plays the same part, which is what
@@ -518,7 +518,7 @@ impl Reseed {
 /// ⛔⛔ **A STEP GRID LOCKED TO THE TRANSPORT** — CRD17's "step clocks ignore
 /// `playhead_ticks`".
 ///
-/// ▶ `Runner`, `Approach` and `Revoice` each counted their own frames from
+/// ▶ `Wavelyne Arpeggiator`, `Wavelyne Fill Builder` and `Wavelyne Auto Comp` each counted their own frames from
 /// wherever the device happened to be built, so a sixteenth-note pattern
 /// started a whole step after play was pressed, sat at an arbitrary phase to
 /// the bar after every locate, and swung whichever steps its private counter
@@ -674,8 +674,8 @@ const NOTE_DIVISIONS: [f64; 9] = [
 // Runner
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Runner`'s control indices, in panel order.
-mod runner {
+/// `Wavelyne Arpeggiator`'s control indices, in panel order.
+mod arpeggiator {
     /// Which division a step lasts.
     pub(super) const RATE: usize = 0;
     /// Which order the held notes are taken in.
@@ -697,7 +697,7 @@ mod runner {
     pub(super) const COUNT: usize = LATCH + 1;
 }
 
-/// The orders `Runner` takes the held notes in.
+/// The orders `Wavelyne Arpeggiator` takes the held notes in.
 const MODE_UP: usize = 0;
 /// Highest first.
 const MODE_DOWN: usize = 1;
@@ -712,10 +712,10 @@ const MODE_RANDOM: usize = 4;
 /// ⛔ **How many pattern notes may overlap.** A 400 % gate on the shortest
 /// swung step reaches seven steps ahead; the eighth slot is the margin, and a
 /// ninth ends the note closest to its own end rather than being refused.
-const RUNNER_OVERLAP: usize = 8;
+const ARPEGGIATOR_OVERLAP: usize = 8;
 
-/// `Runner` — the arpeggiator.
-pub(crate) struct Runner {
+/// `Wavelyne Arpeggiator` — the arpeggiator.
+pub(crate) struct Arpeggiator {
     /// Its controls.
     params: Params,
     /// What is held.
@@ -730,7 +730,7 @@ pub(crate) struct Runner {
     /// ⛔ **What the pattern is sounding, and for how many more frames.**
     /// More than one at once as soon as Gate passes 100 % — CRD17: every
     /// step used to let the previous note up, so Gate above 100 % did nothing.
-    sounding: [(u8, f64); RUNNER_OVERLAP],
+    sounding: [(u8, f64); ARPEGGIATOR_OVERLAP],
     /// How many of [`Self::sounding`] are real.
     sounding_count: usize,
     /// ⛔ What went out, so a pattern note never lets up the latched chord's
@@ -742,7 +742,7 @@ pub(crate) struct Runner {
     reseed: Reseed,
 }
 
-impl Runner {
+impl Arpeggiator {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -750,7 +750,7 @@ impl Runner {
             held: Held::default(),
             clock: StepClock::new(),
             lane: 0,
-            sounding: [(0, 0.0); RUNNER_OVERLAP],
+            sounding: [(0, 0.0); ARPEGGIATOR_OVERLAP],
             sounding_count: 0,
             emitted: Emitted::new(),
             dice: rng::stream(0, "note/runner"),
@@ -770,7 +770,7 @@ impl Runner {
             return None;
         }
         let span = pitches.len() * octaves.max(1);
-        let mode = self.params.index_at(runner::MODE);
+        let mode = self.params.index_at(arpeggiator::MODE);
         let position = match mode {
             MODE_DOWN => span - 1 - index % span,
             MODE_CONVERGE => {
@@ -811,7 +811,7 @@ impl Runner {
     }
 }
 
-impl StockDevice for Runner {
+impl StockDevice for Arpeggiator {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -856,16 +856,16 @@ impl StockDevice for Runner {
         self.clock.begin(&stream.context);
 
         let beats = NOTE_DIVISIONS
-            .get(self.params.index_at(runner::RATE))
+            .get(self.params.index_at(arpeggiator::RATE))
             .copied()
             .unwrap_or(0.25);
         let per_beat = frames_per_beat(&stream.context);
-        let gate = self.params.get(runner::GATE) / 100.0;
-        let swing = self.params.get(runner::SWING) / 100.0;
-        let octaves = self.params.index_at(runner::OCTAVES) + 1;
-        let steps = self.params.index_at(runner::STEPS) + 1;
-        let velocity_scale = self.params.get(runner::VELOCITY) / 100.0;
-        let latch = self.params.on(runner::LATCH);
+        let gate = self.params.get(arpeggiator::GATE) / 100.0;
+        let swing = self.params.get(arpeggiator::SWING) / 100.0;
+        let octaves = self.params.index_at(arpeggiator::OCTAVES) + 1;
+        let steps = self.params.index_at(arpeggiator::STEPS) + 1;
+        let velocity_scale = self.params.get(arpeggiator::VELOCITY) / 100.0;
+        let latch = self.params.on(arpeggiator::LATCH);
 
         // ⛔ **The next step on the transport's grid**, and the device frame
         // it lands on.
@@ -981,7 +981,7 @@ impl StockDevice for Runner {
                     {
                         self.end_note(stream, at, slot);
                     }
-                    if self.sounding_count >= RUNNER_OVERLAP {
+                    if self.sounding_count >= ARPEGGIATOR_OVERLAP {
                         let mut soonest = 0;
                         for slot in 1..self.sounding_count {
                             if self.sounding[slot].1 < self.sounding[soonest].1 {
@@ -1024,8 +1024,8 @@ impl StockDevice for Runner {
 // Weight
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Weight`'s control indices, in panel order.
-mod weight {
+/// `Wavelyne Velocity`'s control indices, in panel order.
+mod velocity {
     /// A flat offset.
     pub(super) const GAIN: usize = 0;
     /// Where the compressor starts.
@@ -1043,8 +1043,8 @@ mod weight {
     pub(super) const COUNT: usize = JITTER + 1;
 }
 
-/// `Weight` — the velocity shaper.
-pub(crate) struct Weight {
+/// `Wavelyne Velocity` — the velocity shaper.
+pub(crate) struct Velocity {
     /// Its controls.
     params: Params,
     /// The jitter's stream.
@@ -1053,7 +1053,7 @@ pub(crate) struct Weight {
     reseed: Reseed,
 }
 
-impl Weight {
+impl Velocity {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -1070,16 +1070,16 @@ impl Weight {
     /// survived it; then the curve; then the jitter last, so the randomness is
     /// not itself compressed into inaudibility.
     fn shape(&mut self, velocity: f64) -> f64 {
-        let gain = self.params.get(weight::GAIN);
-        let threshold = self.params.get(weight::THRESHOLD);
-        let ratio = self.params.get(weight::RATIO).max(1.0);
-        let knee = self.params.get(weight::KNEE);
-        let curve = self.params.get(weight::CURVE);
-        let jitter = self.params.get(weight::JITTER);
+        let gain = self.params.get(velocity::GAIN);
+        let threshold = self.params.get(velocity::THRESHOLD);
+        let ratio = self.params.get(velocity::RATIO).max(1.0);
+        let knee = self.params.get(velocity::KNEE);
+        let curve = self.params.get(velocity::CURVE);
+        let jitter = self.params.get(velocity::JITTER);
 
         let mut value = velocity + gain;
 
-        // ⛔ The same quadratic knee `dynamics.rs` uses — the same FUNCTION, in
+        // ⛔ The same quadratic knee `dynamics/mod.rs` uses — the same FUNCTION, in
         // velocity rather than decibels — so "4:1 with a 12-unit knee" means
         // the shape a producer already knows. ⚠ Below the knee it answers
         // zero, and adding zero is no move.
@@ -1101,7 +1101,7 @@ impl Weight {
     }
 }
 
-impl StockDevice for Weight {
+impl StockDevice for Velocity {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -1175,8 +1175,8 @@ impl StockDevice for Weight {
 // Hold
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Hold`'s control indices, in panel order.
-mod hold {
+/// `Wavelyne Note Length`'s control indices, in panel order.
+mod note_length {
     /// Which law the length comes from.
     pub(super) const MODE: usize = 0;
     /// The absolute length.
@@ -1194,14 +1194,14 @@ mod hold {
     pub(super) const COUNT: usize = MAX + 1;
 }
 
-/// `Hold` — the note-length device.
+/// `Wavelyne Note Length` — the note-length device.
 ///
 /// ⛔⛔ **ONE TIMER PER PITCH, NOT SIXTEEN SLOTS.** A seventeenth note found no
 /// free slot, sounded anyway, and had its Off swallowed like every other —
 /// so it never stopped. A pitch can only be held once, so 128 timers are the
 /// whole set and there is no seventeenth; a key struck again while it is held
 /// restarts its own timer rather than taking a second one.
-pub(crate) struct Hold {
+pub(crate) struct NoteLength {
     /// Its controls.
     params: Params,
     /// Frames until each pitch is let up. ⚠ `f64::INFINITY` while `Scale`
@@ -1216,7 +1216,7 @@ pub(crate) struct Hold {
     active_count: usize,
 }
 
-impl Hold {
+impl NoteLength {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -1230,20 +1230,20 @@ impl Hold {
 
     /// The shortest and longest a note may be, in frames.
     fn bounds(&self, context: &Context) -> (f64, f64) {
-        let floor = self.params.get(hold::MIN) / 1_000.0 * context.sample_rate;
-        let ceiling = self.params.get(hold::MAX) / 1_000.0 * context.sample_rate;
+        let floor = self.params.get(note_length::MIN) / 1_000.0 * context.sample_rate;
+        let ceiling = self.params.get(note_length::MAX) / 1_000.0 * context.sample_rate;
         (floor.min(ceiling), ceiling.max(floor))
     }
 
     /// The length one note should get, in frames, in `Fixed` or `Beats`.
     fn length_frames(&self, context: &Context) -> f64 {
         let per_beat = frames_per_beat(context);
-        let mode = self.params.index_at(hold::MODE);
+        let mode = self.params.index_at(note_length::MODE);
         let frames = if mode == 0 {
-            self.params.get(hold::LENGTH) / 1_000.0 * context.sample_rate
+            self.params.get(note_length::LENGTH) / 1_000.0 * context.sample_rate
         } else {
             NOTE_DIVISIONS
-                .get(self.params.index_at(hold::BEATS))
+                .get(self.params.index_at(note_length::BEATS))
                 .copied()
                 .unwrap_or(0.5)
                 * per_beat
@@ -1271,7 +1271,7 @@ impl Hold {
     }
 }
 
-impl StockDevice for Hold {
+impl StockDevice for NoteLength {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -1301,8 +1301,8 @@ impl StockDevice for Hold {
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
         let length = self.length_frames(&stream.context);
         let (floor, ceiling) = self.bounds(&stream.context);
-        let scale = self.params.get(hold::SCALE) / 100.0;
-        let scaling = self.params.index_at(hold::MODE) == 2;
+        let scale = self.params.get(note_length::SCALE) / 100.0;
+        let scaling = self.params.index_at(note_length::MODE) == 2;
 
         let input = stream.input();
         let mut next_event = 0;
@@ -1427,8 +1427,8 @@ impl StockDevice for Hold {
 // Scatter
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Scatter`'s control indices, in panel order.
-mod scatter {
+/// `Wavelyne Randomizer`'s control indices, in panel order.
+mod randomizer {
     /// How far the pitch may move, in semitones.
     pub(super) const PITCH: usize = 0;
     /// Which way it leans.
@@ -1444,8 +1444,8 @@ mod scatter {
     pub(super) const COUNT: usize = THIN + 1;
 }
 
-/// `Scatter` — the seeded randomiser.
-pub(crate) struct Scatter {
+/// `Wavelyne Randomizer` — the seeded randomiser.
+pub(crate) struct Randomizer {
     /// Its controls.
     params: Params,
     /// ⛔ **Three streams, so re-rolling one axis leaves the others alone.**
@@ -1460,7 +1460,7 @@ pub(crate) struct Scatter {
     emitted: Emitted,
 }
 
-impl Scatter {
+impl Randomizer {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -1474,7 +1474,7 @@ impl Scatter {
     }
 }
 
-impl StockDevice for Scatter {
+impl StockDevice for Randomizer {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -1513,12 +1513,12 @@ impl StockDevice for Scatter {
         }
         self.emitted.begin_block();
 
-        let pitch_amount = self.params.get(scatter::PITCH);
-        let pitch_bias = self.params.get(scatter::PITCH_BIAS) / 100.0;
-        let velocity_amount = self.params.get(scatter::VELOCITY) / 127.0;
-        let timing_ms = self.params.get(scatter::TIMING);
+        let pitch_amount = self.params.get(randomizer::PITCH);
+        let pitch_bias = self.params.get(randomizer::PITCH_BIAS) / 100.0;
+        let velocity_amount = self.params.get(randomizer::VELOCITY) / 127.0;
+        let timing_ms = self.params.get(randomizer::TIMING);
         let timing_frames = timing_ms / 1_000.0 * stream.context.sample_rate;
-        let thin = self.params.get(scatter::THIN) / 100.0;
+        let thin = self.params.get(randomizer::THIN) / 100.0;
 
         let input = stream.input();
         for event in input {
@@ -1566,8 +1566,8 @@ impl StockDevice for Scatter {
 // Trail
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Trail`'s control indices, in panel order.
-mod trail {
+/// `Wavelyne Note Echo`'s control indices, in panel order.
+mod note_echo {
     /// Which division a repeat waits.
     pub(super) const TIME: usize = 0;
     /// How many repeats.
@@ -1583,7 +1583,7 @@ mod trail {
     pub(super) const COUNT: usize = LENGTH + 1;
 }
 
-/// How many repeats `Trail` can have in flight.
+/// How many repeats `Wavelyne Note Echo` can have in flight.
 const MAX_TRAIL: usize = 128;
 
 /// One scheduled repeat.
@@ -1603,8 +1603,8 @@ struct Repeat {
     sounding: bool,
 }
 
-/// `Trail` — the note echo.
-pub(crate) struct Trail {
+/// `Wavelyne Note Echo` — the note echo.
+pub(crate) struct NoteEcho {
     /// Its controls.
     params: Params,
     /// What is in flight. ⛔ Fixed, allocated once.
@@ -1614,7 +1614,7 @@ pub(crate) struct Trail {
     emitted: Emitted,
 }
 
-impl Trail {
+impl NoteEcho {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -1641,7 +1641,7 @@ impl Trail {
     }
 }
 
-impl StockDevice for Trail {
+impl StockDevice for NoteEcho {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -1671,15 +1671,15 @@ impl StockDevice for Trail {
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
         let beats = NOTE_DIVISIONS
-            .get(self.params.index_at(trail::TIME))
+            .get(self.params.index_at(note_echo::TIME))
             .copied()
             .unwrap_or(0.5);
         let spacing = (beats * frames_per_beat(&stream.context)).max(1.0);
-        let repeats = self.params.index_at(trail::REPEATS) + 1;
-        let feedback = self.params.get(trail::FEEDBACK) / 100.0;
-        let interval = self.params.get(trail::INTERVAL);
+        let repeats = self.params.index_at(note_echo::REPEATS) + 1;
+        let feedback = self.params.get(note_echo::FEEDBACK) / 100.0;
+        let interval = self.params.get(note_echo::INTERVAL);
         let length =
-            (self.params.get(trail::LENGTH) / 1_000.0 * stream.context.sample_rate).max(1.0);
+            (self.params.get(note_echo::LENGTH) / 1_000.0 * stream.context.sample_rate).max(1.0);
         self.emitted.begin_block();
 
         let input = stream.input();
@@ -1783,7 +1783,7 @@ impl StockDevice for Trail {
 // The shared scale model
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// ⛔ **The scales `Hone` and `Stack` work in**, as semitone offsets from the
+/// ⛔ **The scales `Wavelyne Scale` and `Wavelyne Chord Builder` work in**, as semitone offsets from the
 /// root.
 ///
 /// ▶ **One table, and it is the ONLY one in the crate.** § 2 asks these devices
@@ -1843,11 +1843,11 @@ fn snap(note: u8, root: usize, scale: usize, upward: bool) -> u8 {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Hone
+// Wavelyne Scale
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Hone`'s control indices, in panel order.
-mod hone {
+/// `Wavelyne Scale`'s control indices, in panel order.
+mod scale {
     /// Which note the scale starts on.
     pub(super) const ROOT: usize = 0;
     /// Which scale.
@@ -1863,15 +1863,15 @@ mod hone {
     pub(super) const COUNT: usize = STRENGTH + 1;
 }
 
-/// `Hone` — the scale corrector.
-pub(crate) struct Hone {
+/// `Wavelyne Scale` — the scale corrector.
+pub(crate) struct Scale {
     /// Its controls.
     params: Params,
     /// ⛔ **What each played note was corrected to**, so its Off follows it.
     emitted: Emitted,
 }
 
-impl Hone {
+impl Scale {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -1882,11 +1882,11 @@ impl Hone {
 
     /// ⛔ **Where `note` goes** under the controls as they are now.
     fn correct(&self, note: u8) -> u8 {
-        let root = self.params.index_at(hone::ROOT);
-        let scale = self.params.index_at(hone::SCALE);
-        let direction = self.params.index_at(hone::DIRECTION);
-        let upward = self.params.index_at(hone::TIE_BREAK) == 0;
-        let strength = self.params.get(hone::STRENGTH) / 100.0;
+        let root = self.params.index_at(scale::ROOT);
+        let scale = self.params.index_at(scale::SCALE);
+        let direction = self.params.index_at(scale::DIRECTION);
+        let upward = self.params.index_at(scale::TIE_BREAK) == 0;
+        let strength = self.params.get(scale::STRENGTH) / 100.0;
         let snapped = snap(note, root, scale, upward);
         // ⚠ **Direction is a veto, not a second snap.** "Up only" means a note
         // that would have to fall stays where it is, rather than being pushed
@@ -1906,7 +1906,7 @@ impl Hone {
     }
 }
 
-impl StockDevice for Hone {
+impl StockDevice for Scale {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -1959,8 +1959,8 @@ impl StockDevice for Hone {
 // Stack
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Stack`'s control indices, in panel order.
-mod stack {
+/// `Wavelyne Chord Builder`'s control indices, in panel order.
+mod chord_builder {
     /// Which note the scale starts on.
     pub(super) const ROOT: usize = 0;
     /// Which scale.
@@ -1978,7 +1978,7 @@ mod stack {
     pub(super) const COUNT: usize = VOICE_LEVEL + 1;
 }
 
-/// ⛔ **How many voices `Stack` can add to one note** — root, third, fifth,
+/// ⛔ **How many voices `Wavelyne Chord Builder` can add to one note** — root, third, fifth,
 /// seventh, ninth, eleventh and thirteenth.
 ///
 /// ⚠ **Seven, and it was six.** The panel offers "13th", which is seven
@@ -1986,8 +1986,8 @@ mod stack {
 /// the one before it (CRD20).
 const MAX_STACK: usize = 7;
 
-/// `Stack` — the chord builder.
-pub(crate) struct Stack {
+/// `Wavelyne Chord Builder` — the chord builder.
+pub(crate) struct ChordBuilder {
     /// Its controls.
     params: Params,
     /// ⛔ **Every voice each played note sounded**, so its Off lets up exactly
@@ -1995,7 +1995,7 @@ pub(crate) struct Stack {
     emitted: Emitted,
 }
 
-impl Stack {
+impl ChordBuilder {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -2011,12 +2011,12 @@ impl Stack {
     /// that added a fixed interval would put a major third on every degree,
     /// which is a device that takes a part out of its own key.
     fn voices(&self, note: u8, out: &mut [u8; MAX_STACK]) -> usize {
-        let root = self.params.index_at(stack::ROOT);
-        let scale = self.params.index_at(stack::SCALE);
+        let root = self.params.index_at(chord_builder::ROOT);
+        let scale = self.params.index_at(chord_builder::SCALE);
         let degrees = SCALES.get(scale).copied().unwrap_or(SCALES[0]);
-        let count = self.params.index_at(stack::DEGREES) + 1;
-        let inversion = self.params.index_at(stack::INVERSION);
-        let spread = self.params.index_at(stack::SPREAD);
+        let count = self.params.index_at(chord_builder::DEGREES) + 1;
+        let inversion = self.params.index_at(chord_builder::INVERSION);
+        let spread = self.params.index_at(chord_builder::SPREAD);
 
         // Which degree of the scale the input note is.
         #[allow(
@@ -2069,7 +2069,7 @@ impl Stack {
     }
 }
 
-impl StockDevice for Stack {
+impl StockDevice for ChordBuilder {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -2095,7 +2095,7 @@ impl StockDevice for Stack {
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
-        let level = self.params.get(stack::VOICE_LEVEL) / 100.0;
+        let level = self.params.get(chord_builder::VOICE_LEVEL) / 100.0;
         let mut voices = [0_u8; MAX_STACK];
         self.emitted.begin_block();
         let input = stream.input();
@@ -2164,8 +2164,8 @@ impl StockDevice for Stack {
 // Hand
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Hand`'s control indices, in panel order.
-mod hand {
+/// `Wavelyne Humanizer`'s control indices, in panel order.
+mod humanizer {
     /// How much of the whole effect is applied.
     pub(super) const AMOUNT: usize = 0;
     /// Where the timing sits on average.
@@ -2183,8 +2183,8 @@ mod hand {
     pub(super) const COUNT: usize = DOWNBEAT + 1;
 }
 
-/// `Hand` — the humaniser.
-pub(crate) struct Hand {
+/// `Wavelyne Humanizer` — the humaniser.
+pub(crate) struct Humanizer {
     /// Its controls.
     params: Params,
     /// The timing's stream.
@@ -2198,7 +2198,7 @@ pub(crate) struct Hand {
     emitted: Emitted,
 }
 
-impl Hand {
+impl Humanizer {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -2214,7 +2214,7 @@ impl Hand {
 /// ⛔⛔ **WHETHER `frame` OF THIS BLOCK IS A BAR'S DOWNBEAT**, from the
 /// transport.
 ///
-/// ▶ `Hand` used to call frame zero of the BLOCK the downbeat — at a 480-frame
+/// ▶ `Wavelyne Humanizer` used to call frame zero of the BLOCK the downbeat — at a 480-frame
 /// period, fifty notes a second that merely happened to open a block were
 /// struck harder, and the real downbeat was not unless it did.
 ///
@@ -2234,7 +2234,7 @@ fn on_downbeat(context: &Context, frame: u32) -> bool {
     into < tolerance || bar - into < tolerance
 }
 
-impl StockDevice for Hand {
+impl StockDevice for Humanizer {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -2274,12 +2274,12 @@ impl StockDevice for Hand {
         }
         self.emitted.begin_block();
 
-        let amount = self.params.get(hand::AMOUNT) / 100.0;
-        let mean_ms = self.params.get(hand::TIMING_MEAN);
-        let sigma_ms = self.params.get(hand::TIMING_SIGMA);
-        let skew = self.params.get(hand::SKEW);
-        let velocity_sigma = self.params.get(hand::VELOCITY_SIGMA) / 127.0;
-        let downbeat = self.params.get(hand::DOWNBEAT) / 127.0;
+        let amount = self.params.get(humanizer::AMOUNT) / 100.0;
+        let mean_ms = self.params.get(humanizer::TIMING_MEAN);
+        let sigma_ms = self.params.get(humanizer::TIMING_SIGMA);
+        let skew = self.params.get(humanizer::SKEW);
+        let velocity_sigma = self.params.get(humanizer::VELOCITY_SIGMA) / 127.0;
+        let downbeat = self.params.get(humanizer::DOWNBEAT) / 127.0;
         let per_ms = stream.context.sample_rate / 1_000.0;
         let context = stream.context;
 
@@ -2343,8 +2343,8 @@ impl StockDevice for Hand {
 // Rake
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Rake`'s control indices, in panel order.
-mod rake {
+/// `Wavelyne Strummer`'s control indices, in panel order.
+mod strummer {
     /// Which way the hand moves.
     pub(super) const STROKE: usize = 0;
     /// How long the whole stroke takes.
@@ -2360,8 +2360,8 @@ mod rake {
     pub(super) const COUNT: usize = GRACE + 1;
 }
 
-/// `Rake` — the strum.
-pub(crate) struct Rake {
+/// `Wavelyne Strummer` — the strum.
+pub(crate) struct Strummer {
     /// Its controls.
     params: Params,
     /// Which way the last stroke went, for Alternate.
@@ -2371,7 +2371,7 @@ pub(crate) struct Rake {
     emitted: Emitted,
 }
 
-impl Rake {
+impl Strummer {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -2382,7 +2382,7 @@ impl Rake {
     }
 }
 
-impl StockDevice for Rake {
+impl StockDevice for Strummer {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -2412,10 +2412,10 @@ impl StockDevice for Rake {
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
         self.emitted.begin_block();
-        let stroke = self.params.index_at(rake::STROKE);
-        let spread_ms = self.params.get(rake::SPREAD);
-        let curve = self.params.index_at(rake::CURVE);
-        let tilt = self.params.get(rake::VELOCITY_TILT) / 127.0;
+        let stroke = self.params.index_at(strummer::STROKE);
+        let spread_ms = self.params.get(strummer::SPREAD);
+        let curve = self.params.index_at(strummer::CURVE);
+        let tilt = self.params.get(strummer::VELOCITY_TILT) / 127.0;
         let per_ms = stream.context.sample_rate / 1_000.0;
         // ⛔ **The stroke starts BEFORE the beat**, which is what a player does:
         // the hand is already moving when the beat arrives, so the middle of the
@@ -2425,7 +2425,7 @@ impl StockDevice for Rake {
         // makes. A chord sitting on frame 0 cannot be pulled earlier — there is
         // no seam that carries an event backwards in time, and a note device
         // declares no latency precisely so that it never has to.
-        let grace = self.params.get(rake::GRACE) * per_ms;
+        let grace = self.params.get(strummer::GRACE) * per_ms;
 
         // ⛔ **A chord is the notes that land on the SAME FRAME.** Anything else
         // is a phrase, and spreading a phrase would be moving notes a producer
@@ -2528,8 +2528,8 @@ impl StockDevice for Rake {
 // Turn
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Turn`'s control indices, in panel order.
-mod turn {
+/// `Wavelyne Phrase Mutate`'s control indices, in panel order.
+mod phrase_mutate {
     /// How many passes.
     pub(super) const FOLDS: usize = 0;
     /// How much of each pass is applied.
@@ -2547,11 +2547,11 @@ mod turn {
     pub(super) const COUNT: usize = THIN + 1;
 }
 
-/// One event of a block, and what `Turn` made of it.
+/// One event of a block, and what `Wavelyne Phrase Mutate` made of it.
 type Turned = (TimedNote, Option<(u32, u8, f32)>);
 
-/// `Turn` — the phrase mutator.
-pub(crate) struct Turn {
+/// `Wavelyne Phrase Mutate` — the phrase mutator.
+pub(crate) struct PhraseMutate {
     /// Its controls.
     params: Params,
     /// The mutation's stream.
@@ -2568,7 +2568,7 @@ pub(crate) struct Turn {
     emitted: Emitted,
 }
 
-impl Turn {
+impl PhraseMutate {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -2593,7 +2593,7 @@ impl Turn {
     }
 }
 
-impl StockDevice for Turn {
+impl StockDevice for PhraseMutate {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -2644,12 +2644,12 @@ impl StockDevice for Turn {
         }
         self.emitted.begin_block();
 
-        let folds = self.params.index_at(turn::FOLDS) + 1;
-        let strength = self.params.get(turn::STRENGTH) / 100.0;
-        let swap = self.params.get(turn::SWAP) / 100.0 * strength;
-        let displace_ms = self.params.get(turn::DISPLACE) * strength;
-        let inverting = self.params.on(turn::INVERT);
-        let thin = self.params.get(turn::THIN) / 100.0 * strength;
+        let folds = self.params.index_at(phrase_mutate::FOLDS) + 1;
+        let strength = self.params.get(phrase_mutate::STRENGTH) / 100.0;
+        let swap = self.params.get(phrase_mutate::SWAP) / 100.0 * strength;
+        let displace_ms = self.params.get(phrase_mutate::DISPLACE) * strength;
+        let inverting = self.params.on(phrase_mutate::INVERT);
+        let thin = self.params.get(phrase_mutate::THIN) / 100.0 * strength;
         let per_ms = stream.context.sample_rate / 1_000.0;
         #[allow(clippy::cast_precision_loss)]
         let last = (stream.frames.max(1) - 1) as f64;
@@ -2777,8 +2777,8 @@ impl StockDevice for Turn {
 // Approach
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Approach`'s control indices, in panel order.
-mod approach {
+/// `Wavelyne Fill Builder`'s control indices, in panel order.
+mod fill_builder {
     /// How long the fill runs, in beats.
     pub(super) const LENGTH: usize = 0;
     /// How dense it starts.
@@ -2794,7 +2794,7 @@ mod approach {
     pub(super) const COUNT: usize = VELOCITY + 1;
 }
 
-/// `Approach` — the fill into the next section.
+/// `Wavelyne Fill Builder` — the fill into the next section.
 ///
 /// ⚠ **The honest limit.** § 2 asks for the pitches to come from *the incoming
 /// section's chord*, which needs the project's chord track. What is built takes
@@ -2802,7 +2802,7 @@ mod approach {
 /// [`crate::device::Lookahead::next_section_ticks`], which the engine does
 /// compute — so the fill arrives in the right place with the right shape, played
 /// on the notes the part is already playing.
-pub(crate) struct Approach {
+pub(crate) struct FillBuilder {
     /// Its controls.
     params: Params,
     /// What is held.
@@ -2820,7 +2820,7 @@ pub(crate) struct Approach {
     emitted: Emitted,
 }
 
-impl Approach {
+impl FillBuilder {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -2835,7 +2835,7 @@ impl Approach {
     }
 }
 
-impl StockDevice for Approach {
+impl StockDevice for FillBuilder {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -2879,14 +2879,14 @@ impl StockDevice for Approach {
         self.clock.begin(&stream.context);
 
         let subdivision = NOTE_DIVISIONS
-            .get(self.params.index_at(approach::SUBDIVISION))
+            .get(self.params.index_at(fill_builder::SUBDIVISION))
             .copied()
             .unwrap_or(0.25);
         let step_frames = (subdivision * frames_per_beat(&stream.context)).max(1.0);
-        let start = self.params.get(approach::DENSITY_START) / 100.0;
-        let end = self.params.get(approach::DENSITY_END) / 100.0;
-        let length_beats = self.params.get(approach::LENGTH) * 4.0;
-        let velocity_scale = self.params.get(approach::VELOCITY) / 100.0;
+        let start = self.params.get(fill_builder::DENSITY_START) / 100.0;
+        let end = self.params.get(fill_builder::DENSITY_END) / 100.0;
+        let length_beats = self.params.get(fill_builder::LENGTH) * 4.0;
+        let velocity_scale = self.params.get(fill_builder::VELOCITY) / 100.0;
         // ⛔ **Where the boundary IS, in beats**, rather than how far away it
         // was at the top of the block. The marker sits on a whole tick, so
         // this is exact — and each step measures its own distance to it, so
@@ -3019,8 +3019,8 @@ impl StockDevice for Approach {
 // Weave
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Weave`'s control indices, in panel order.
-mod weave {
+/// `Wavelyne Voice Leading`'s control indices, in panel order.
+mod voice_leading {
     /// How many parts are being written.
     pub(super) const VOICES: usize = 0;
     /// How hard the rules are applied.
@@ -3046,7 +3046,7 @@ mod weave {
     pub(super) const COUNT: usize = BASS + 1;
 }
 
-/// ⛔ **The most voices `Weave` writes.** § 2.3: *"eight bounded voices"*.
+/// ⛔ **The most voices `Wavelyne Voice Leading` writes.** § 2.3: *"eight bounded voices"*.
 const MAX_VOICES: usize = 8;
 
 /// ⛔ **What a candidate voicing costs**, where lower is better.
@@ -3066,13 +3066,13 @@ type Cost = u32;
 /// motion, small enough that eight of them still fit.
 const FORBIDDEN: Cost = 1 << 24;
 
-/// `Weave` — the voice leader.
+/// `Wavelyne Voice Leading` — the voice leader.
 ///
 /// ⛔⛔ **IT SOLVES AGAINST THE CHORD BEFORE IT, WHICH IS WHAT VOICE LEADING
 /// IS.** A chord device that voiced each chord on its own merits would produce
 /// eight correct chords and no part-writing at all: the rules are about
 /// *motion*, and motion needs two chords.
-pub(crate) struct Weave {
+pub(crate) struct VoiceLeading {
     /// Its controls.
     params: Params,
     /// What is held right now.
@@ -3084,14 +3084,14 @@ pub(crate) struct Weave {
     /// How many of [`Self::previous`] are real.
     previous_count: usize,
     /// ⛔ **What was emitted, so it can be let up.** A voicing is a search
-    /// result rather than a function of the pitch, so unlike `Stack` it cannot
+    /// result rather than a function of the pitch, so unlike `Wavelyne Chord Builder` it cannot
     /// be recomputed at the note-off — the controls may have moved.
     sounding: [u8; MAX_VOICES],
     /// How many of [`Self::sounding`] are real.
     sounding_count: usize,
 }
 
-impl Weave {
+impl VoiceLeading {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -3138,7 +3138,7 @@ impl Weave {
             return 0;
         };
         let root = lowest % 12;
-        let intervals: &[u8] = match self.params.index_at(weave::DOUBLING) {
+        let intervals: &[u8] = match self.params.index_at(voice_leading::DOUBLING) {
             // ⚠ Major before minor, perfect before diminished or augmented —
             // a chord has one third and one fifth, and which it is decides
             // nothing here but which class to look for first.
@@ -3176,12 +3176,12 @@ impl Weave {
     /// ⚠ Allocation-free and branch-light: it runs once per candidate and there
     /// are up to a few thousand candidates per chord.
     fn cost(&self, candidate: &[i16], previous: &[i16]) -> Cost {
-        let motion_weight = self.params.get(weave::MOTION) / 100.0;
-        let common_weight = self.params.get(weave::COMMON_TONE) / 100.0;
-        let rules = self.params.index_at(weave::RULES);
-        let parallels = self.params.index_at(weave::PARALLELS);
-        let leading = self.params.index_at(weave::LEADING) == 0;
-        let bass_free = self.params.on(weave::BASS);
+        let motion_weight = self.params.get(voice_leading::MOTION) / 100.0;
+        let common_weight = self.params.get(voice_leading::COMMON_TONE) / 100.0;
+        let rules = self.params.index_at(voice_leading::RULES);
+        let parallels = self.params.index_at(voice_leading::PARALLELS);
+        let leading = self.params.index_at(voice_leading::LEADING) == 0;
+        let bass_free = self.params.on(voice_leading::BASS);
 
         let mut total: Cost = 0;
 
@@ -3293,8 +3293,8 @@ impl Weave {
     /// voices, well inside § 2.3's *"under 40 microseconds"* and allocating
     /// nothing.
     fn solve(&self, tones: &[u8], voices: usize, out: &mut [i16; MAX_VOICES]) -> usize {
-        let low = i16::try_from(self.params.index_at(weave::RANGE_LOW)).unwrap_or(36);
-        let high = i16::try_from(self.params.index_at(weave::RANGE_HIGH)).unwrap_or(84);
+        let low = i16::try_from(self.params.index_at(voice_leading::RANGE_LOW)).unwrap_or(36);
+        let high = i16::try_from(self.params.index_at(voice_leading::RANGE_HIGH)).unwrap_or(84);
         let (low, high) = if high > low {
             (low, high)
         } else {
@@ -3375,7 +3375,7 @@ impl Weave {
     }
 }
 
-impl StockDevice for Weave {
+impl StockDevice for VoiceLeading {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -3403,7 +3403,10 @@ impl StockDevice for Weave {
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
-        let voices = self.params.index_at(weave::VOICES).clamp(2, MAX_VOICES);
+        let voices = self
+            .params
+            .index_at(voice_leading::VOICES)
+            .clamp(2, MAX_VOICES);
         let mut tones = [0_u8; MAX_VOICES];
         let mut solved = [0_i16; MAX_VOICES];
 
@@ -3544,11 +3547,11 @@ impl StockDevice for Weave {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tread
+// Wavelyne Groove Extract
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Tread`'s control indices, in panel order.
-mod tread {
+/// `Wavelyne Groove Extract`'s control indices, in panel order.
+mod groove_extract {
     /// Which grid onsets are measured against.
     pub(super) const GRID: usize = 0;
     /// Whether it is learning rather than applying.
@@ -3581,7 +3584,7 @@ const MAX_SLOTS: usize = 32;
 /// ⚠ A note is held for at most `Max Shift`, which is a quarter of a second;
 /// 256 events inside that is a chord every millisecond. ⚠ **Overflow is NOT
 /// reported**: a note that finds the queue full is dropped, `schedule` answers
-/// `false` and the caller stops — the same as `Trail`, and nothing counts it.
+/// `false` and the caller stops — the same as `Wavelyne Note Echo`, and nothing counts it.
 /// `tread_reports_an_overflow_rather_than_losing_a_note` fills the queue only
 /// to show the device survives it.
 const MAX_PENDING: usize = 256;
@@ -3607,7 +3610,7 @@ struct Pending {
     message: NoteMessage,
 }
 
-/// `Tread` — the groove that was played, applied to the groove that was not.
+/// `Wavelyne Groove Extract` — the groove that was played, applied to the groove that was not.
 ///
 /// ⛔⛔ **IT DECLARES A LATENCY, AND IT IS THE ONLY NOTE DEVICE HERE THAT
 /// DOES.**
@@ -3625,7 +3628,7 @@ struct Pending {
 /// range and would fail § 2.3's own gate — *"reproduces the source take's
 /// onsets within 0.5 ms mean and 1 ms maximum"* — by a constant of twenty
 /// milliseconds.
-pub(crate) struct Tread {
+pub(crate) struct GrooveExtract {
     /// Its controls.
     params: Params,
     /// ⛔ The groove. Sized here, never grown.
@@ -3656,13 +3659,13 @@ pub(crate) struct Tread {
     sample_rate: f64,
 }
 
-/// The grids `Tread` measures against, in beats.
+/// The grids `Wavelyne Groove Extract` measures against, in beats.
 ///
 /// ⚠ The same table shape every other device here uses, so a producer who sets
 /// a groove to sixteenths and an arpeggiator to sixteenths gets one grid.
-const TREAD_GRIDS: [f64; 6] = [1.0, 0.5, 0.25, 0.125, 1.0 / 3.0, 1.0 / 6.0];
+const GROOVE_EXTRACT_GRIDS: [f64; 6] = [1.0, 0.5, 0.25, 0.125, 1.0 / 3.0, 1.0 / 6.0];
 
-impl Tread {
+impl GrooveExtract {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -3682,20 +3685,22 @@ impl Tread {
 
     /// The grid step, in beats.
     fn grid_beats(&self) -> f64 {
-        TREAD_GRIDS
-            .get(self.params.index_at(tread::GRID))
+        GROOVE_EXTRACT_GRIDS
+            .get(self.params.index_at(groove_extract::GRID))
             .copied()
             .unwrap_or(0.25)
     }
 
     /// How many steps the table is using.
     fn slots(&self) -> usize {
-        self.params.index_at(tread::SLOTS).clamp(1, MAX_SLOTS)
+        self.params
+            .index_at(groove_extract::SLOTS)
+            .clamp(1, MAX_SLOTS)
     }
 
     /// The furthest a note may be moved, in frames.
     fn max_shift_frames(&self) -> f64 {
-        self.params.get(tread::MAX_SHIFT) * self.sample_rate / 1_000.0
+        self.params.get(groove_extract::MAX_SHIFT) * self.sample_rate / 1_000.0
     }
 
     /// ⛔ **Where a note sits on the grid**, as a step index and a deviation.
@@ -3739,7 +3744,7 @@ impl Tread {
     }
 }
 
-impl StockDevice for Tread {
+impl StockDevice for GrooveExtract {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -3787,12 +3792,12 @@ impl StockDevice for Tread {
         #[allow(clippy::cast_precision_loss)]
         let head_beats = stream.context.playhead_ticks as f64 / ppq;
 
-        let capturing = self.params.on(tread::CAPTURE);
-        let timing = self.params.get(tread::TIMING) / 100.0;
-        let velocity_amount = self.params.get(tread::VELOCITY) / 100.0;
-        let quantise = self.params.get(tread::QUANTISE) / 100.0;
-        let length = self.params.get(tread::LENGTH) / 100.0;
-        let invert = if self.params.on(tread::INVERT) {
+        let capturing = self.params.on(groove_extract::CAPTURE);
+        let timing = self.params.get(groove_extract::TIMING) / 100.0;
+        let velocity_amount = self.params.get(groove_extract::VELOCITY) / 100.0;
+        let quantise = self.params.get(groove_extract::QUANTISE) / 100.0;
+        let length = self.params.get(groove_extract::LENGTH) / 100.0;
+        let invert = if self.params.on(groove_extract::INVERT) {
             -1.0
         } else {
             1.0
@@ -3989,11 +3994,11 @@ impl StockDevice for Tread {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Revoice
+// Wavelyne Auto Comp
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Revoice`'s control indices, in panel order.
-mod revoice {
+/// `Wavelyne Auto Comp`'s control indices, in panel order.
+mod auto_comp {
     /// Which instrument's hands are being imitated.
     pub(super) const FAMILY: usize = 0;
     /// Which rhythm template.
@@ -4023,10 +4028,10 @@ mod revoice {
 
 /// ⛔ **How many steps a rhythm template has.** Sixteen — one bar of
 /// sixteenths, which is what a comping pattern is.
-const REVOICE_STEPS: usize = 16;
+const AUTO_COMP_STEPS: usize = 16;
 
 /// ⛔ **How many rhythm templates there are** — § 2.3's *"Pattern (1-24)"*.
-const REVOICE_PATTERNS: usize = 24;
+const AUTO_COMP_PATTERNS: usize = 24;
 
 /// ⛔⛔ **WHAT EACH FAMILY'S HANDS CAN ACTUALLY REACH.**
 ///
@@ -4061,8 +4066,8 @@ const PIANO_HAND_SPAN: i16 = 10;
 /// Which entry of [`FAMILY_LIMITS`] the piano is.
 const FAMILY_PIANO: usize = 1;
 
-/// `Revoice` — a held chord, played the way an instrument would play it.
-pub(crate) struct Revoice {
+/// `Wavelyne Auto Comp` — a held chord, played the way an instrument would play it.
+pub(crate) struct AutoComp {
     /// Its controls.
     params: Params,
     /// What is held right now.
@@ -4086,7 +4091,7 @@ pub(crate) struct Revoice {
     reseed: Reseed,
 }
 
-impl Revoice {
+impl AutoComp {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -4205,14 +4210,14 @@ impl Revoice {
         if tones.is_empty() {
             return 0;
         }
-        let family = self.params.index_at(revoice::FAMILY).min(5);
+        let family = self.params.index_at(auto_comp::FAMILY).min(5);
         let (max_voices, max_span) = FAMILY_LIMITS[family];
         let wanted = self
             .params
-            .index_at(revoice::VOICES)
+            .index_at(auto_comp::VOICES)
             .clamp(2, max_voices.min(MAX_HELD));
-        let shape = self.params.index_at(revoice::SHAPE);
-        let register = i16::try_from(self.params.index_at(revoice::REGISTER)).unwrap_or(48);
+        let shape = self.params.index_at(auto_comp::SHAPE);
+        let register = i16::try_from(self.params.index_at(auto_comp::REGISTER)).unwrap_or(48);
 
         // ⛔ **Stack the pitch classes upward from the register.** The held
         // octaves are what the producer's left hand happened to do; the octaves
@@ -4300,7 +4305,7 @@ impl Revoice {
     }
 }
 
-impl StockDevice for Revoice {
+impl StockDevice for AutoComp {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -4335,7 +4340,7 @@ impl StockDevice for Revoice {
         // `ProjectSettings::seed`. ⛔ SD17: rebuilt when either moves or the
         // transport starts, never per block — see `Reseed`.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let own = self.params.get(revoice::SEED) as u64;
+        let own = self.params.get(auto_comp::SEED) as u64;
         let seed = stream.context.seed ^ own;
         if self.reseed.due(seed, stream.context.rolling) {
             self.dice = rng::stream(seed, "note/revoice");
@@ -4345,15 +4350,15 @@ impl StockDevice for Revoice {
         let per_beat = frames_per_beat(&stream.context);
         // ⚠ A sixteenth, because a template is a bar of them.
         let sixteenth = 0.25;
-        let swing = self.params.get(revoice::SWING) / 100.0;
-        let density = self.params.get(revoice::DENSITY) / 100.0;
+        let swing = self.params.get(auto_comp::SWING) / 100.0;
+        let density = self.params.get(auto_comp::DENSITY) / 100.0;
         let pattern = self
             .params
-            .index_at(revoice::PATTERN)
-            .clamp(1, REVOICE_PATTERNS);
-        let humanise = self.params.get(revoice::HUMANISE) * stream.context.sample_rate / 1_000.0;
-        let accent = self.params.get(revoice::ACCENT) / 127.0;
-        let sustain = self.params.on(revoice::SUSTAIN);
+            .index_at(auto_comp::PATTERN)
+            .clamp(1, AUTO_COMP_PATTERNS);
+        let humanise = self.params.get(auto_comp::HUMANISE) * stream.context.sample_rate / 1_000.0;
+        let accent = self.params.get(auto_comp::ACCENT) / 127.0;
+        let sustain = self.params.on(auto_comp::SUSTAIN);
 
         let start = self.clock.now;
         let mut next = self.clock.first_step(start, sixteenth, swing);
@@ -4432,7 +4437,7 @@ impl StockDevice for Revoice {
             for index in 0..self.voicing_count {
                 if self.due[index] <= global {
                     self.due[index] = u64::MAX;
-                    // ⚠ Centred and in tune: see `Weave`'s voicing.
+                    // ⚠ Centred and in tune: see `Wavelyne Voice Leading`'s voicing.
                     if stream.emit(TimedNote {
                         frame: at,
                         message: NoteMessage::on(self.voicing[index], self.level[index]),
@@ -4446,7 +4451,7 @@ impl StockDevice for Revoice {
             while next_at <= global as i64 {
                 let step = next;
                 // ⛔ Swing pushes the ODD steps of the GRID late, exactly as
-                // `Runner` does — see `onset`.
+                // `Wavelyne Arpeggiator` does — see `onset`.
                 let length =
                     (onset(step + 1, sixteenth, swing) - onset(step, sixteenth, swing)) * per_beat;
                 next += 1;
@@ -4475,7 +4480,7 @@ impl StockDevice for Revoice {
                 // ⚠ **The bar's own step**: sixteen sixteenths from the grid,
                 // so pattern 7 starts on the downbeat of every bar in 4/4.
                 #[allow(clippy::cast_possible_truncation)]
-                let in_bar = (step % REVOICE_STEPS as u64) as usize;
+                let in_bar = (step % AUTO_COMP_STEPS as u64) as usize;
                 let mask = Self::mask(pattern, in_bar);
                 let loud = Self::accented(in_bar);
                 for index in 0..self.voicing_count {
@@ -4525,8 +4530,8 @@ impl StockDevice for Revoice {
 // Yield
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Yield`'s control indices, in panel order.
-mod yielder {
+/// `Wavelyne Range Avoid`'s control indices, in panel order.
+mod range_avoid {
     /// The eight tracks it may watch, by channel number. ⚠ `0` is "none".
     pub(super) const WATCH: usize = 0;
     /// How many of them there are.
@@ -4560,10 +4565,10 @@ mod yielder {
 /// inside that occupied band out by octave, never by semitone, preserving chord
 /// identity"*. A semitone move changes the chord; an octave move changes the
 /// voicing. A part shifted a semitone to dodge a bass note is a wrong note.
-const YIELD_MAX_OCTAVES: i32 = 2;
+const RANGE_AVOID_MAX_OCTAVES: i32 = 2;
 
-/// `Yield` — keeps a part clear of another track's register.
-pub(crate) struct Yield {
+/// `Wavelyne Range Avoid` — keeps a part clear of another track's register.
+pub(crate) struct RangeAvoid {
     /// Its controls.
     params: Params,
     /// ⛔ **Where each pitch was last sent**, so a decision sticks.
@@ -4596,7 +4601,7 @@ pub(crate) struct Yield {
     emitted: Emitted,
 }
 
-impl Yield {
+impl RangeAvoid {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -4623,11 +4628,11 @@ impl Yield {
         // after it — which is the whole reason a DAW-native device can do this
         // and a plugin cannot.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let beats = self.params.get(yielder::LOOKAHEAD).round() as u32;
+        let beats = self.params.get(range_avoid::LOOKAHEAD).round() as u32;
         let mut set = PitchSet::new();
-        for slot in 0..yielder::WATCH_SLOTS {
+        for slot in 0..range_avoid::WATCH_SLOTS {
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let channel = self.params.get(yielder::WATCH + slot) as usize;
+            let channel = self.params.get(range_avoid::WATCH + slot) as usize;
             // ⚠ Zero is "no track", not "channel zero" — channel zero is the
             // master bus and nothing on the roster watches it.
             if channel == 0 {
@@ -4677,7 +4682,7 @@ impl Yield {
             _ => &[1, -1, 2, -2],
         };
         for octaves in directions {
-            if octaves.abs() > YIELD_MAX_OCTAVES {
+            if octaves.abs() > RANGE_AVOID_MAX_OCTAVES {
                 continue;
             }
             let Some(moved) = Self::transpose(note, *octaves) else {
@@ -4706,7 +4711,7 @@ impl Yield {
     }
 }
 
-impl StockDevice for Yield {
+impl StockDevice for RangeAvoid {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -4745,7 +4750,7 @@ impl StockDevice for Yield {
 
     /// ⛔ What `Report` reports. `None` when it is switched off.
     fn moved_notes(&self) -> Option<u32> {
-        self.params.on(yielder::REPORT).then_some(self.moved)
+        self.params.on(range_avoid::REPORT).then_some(self.moved)
     }
 
     fn process(&mut self, _block: &mut Block<'_>) {
@@ -4756,8 +4761,8 @@ impl StockDevice for Yield {
         let context = stream.context;
         // ⛔ **Held**, § 2's `Priority`: a track that holds its ground passes
         // everything through untouched, which is what the *other* track's
-        // `Yield` is reading when it gives way.
-        if self.params.index_at(yielder::PRIORITY) == 1 {
+        // `Wavelyne Range Avoid` is reading when it gives way.
+        if self.params.index_at(range_avoid::PRIORITY) == 1 {
             // ⚠ Re-borrowed per access, exactly as every other device in
             // this module does: `input()` borrows the stream and `emit`
             // needs it mutably.
@@ -4770,7 +4775,7 @@ impl StockDevice for Yield {
 
         // ⛔ **`Update Rate`.** Per block is the responsive setting; per bar
         // holds a decision for as long as the bar a producer is listening to.
-        let occupied = if self.params.index_at(yielder::UPDATE) == 1 {
+        let occupied = if self.params.index_at(range_avoid::UPDATE) == 1 {
             let bar = Self::bar_of(&context);
             if bar != self.cached_bar {
                 self.cached = self.occupied(&context);
@@ -4783,18 +4788,18 @@ impl StockDevice for Yield {
         // ⛔ **The counter is reset when `Report` is off**, so switching it on
         // starts a fresh count rather than showing a number from before the
         // producer was looking.
-        if !self.params.on(yielder::REPORT) {
+        if !self.params.on(range_avoid::REPORT) {
             self.moved = 0;
         }
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let margin = self.params.get(yielder::MARGIN) as u8;
-        let action = self.params.index_at(yielder::ACTION);
-        let protected = self.params.index_at(yielder::PROTECTED);
+        let margin = self.params.get(range_avoid::MARGIN) as u8;
+        let action = self.params.index_at(range_avoid::ACTION);
+        let protected = self.params.index_at(range_avoid::PROTECTED);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let bypass = self.params.get(yielder::BYPASS) as u8;
+        let bypass = self.params.get(range_avoid::BYPASS) as u8;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let hold_frames =
-            (self.params.get(yielder::HYSTERESIS) / 1_000.0 * self.sample_rate) as u32;
+            (self.params.get(range_avoid::HYSTERESIS) / 1_000.0 * self.sample_rate) as u32;
 
         // ⛔ **The frame's own chord, so `Voices Protected` means something.**
         // A root or a top voice is a property of what is sounding together, and
@@ -4845,7 +4850,7 @@ impl StockDevice for Yield {
                     } else {
                         let slot = usize::from(note);
                         // ⛔ **A decision that is still held is re-used**, set
-                        // or no set — see `Yield::decided`.
+                        // or no set — see `RangeAvoid::decided`.
                         let octaves = if self.holding[slot] > 0 {
                             i32::from(self.decided[slot])
                         } else {
@@ -4920,8 +4925,8 @@ impl StockDevice for Yield {
 // Press
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Press`'s control indices, in panel order.
-mod press {
+/// `Wavelyne MPE Shaper`'s control indices, in panel order.
+mod mpe_shaper {
     /// The four breakpoints of the pressure curve.
     pub(super) const PRESSURE: usize = 0;
     /// How many breakpoints a curve has.
@@ -4958,7 +4963,7 @@ mod press {
 /// Either way the master is not a member, so the most notes that can sound at
 /// once with a channel each is fifteen — § 2: *"never emits on more than 15
 /// member channels or on the zone master"*.
-const PRESS_MEMBERS: usize = 15;
+const MPE_SHAPER_MEMBERS: usize = 15;
 
 /// ⛔ **The reference rate a curve is defined at** — § 2's *"resampled at
 /// 200 Hz"*.
@@ -4968,10 +4973,10 @@ const PRESS_MEMBERS: usize = 15;
 /// `the_bend_it_emits_matches_the_curve_within_one_step_of_a_14_bit_bend` sets
 /// the control to it rather than trusting the default to stay put.
 #[cfg(test)]
-const PRESS_REFERENCE_HZ: f64 = 200.0;
+const MPE_SHAPER_REFERENCE_HZ: f64 = 200.0;
 
-/// `Press` — an MPE shaper for pressure, slide and glide.
-pub(crate) struct Press {
+/// `Wavelyne MPE Shaper` — an MPE shaper for pressure, slide and glide.
+pub(crate) struct MpeShaper {
     /// Its controls.
     params: Params,
     /// ⛔ **Which note owns each member channel**, or `None`.
@@ -4980,19 +4985,19 @@ pub(crate) struct Press {
     /// and not which — so a note ending would free "a" channel rather than its
     /// own, and the next note would land on a channel another note was still
     /// bending.
-    members: [Option<u8>; PRESS_MEMBERS],
+    members: [Option<u8>; MPE_SHAPER_MEMBERS],
     /// ⛔ **The device frame each sounding note was struck at**, so its
     /// place in the release shape is measured from its own On — not from the
     /// top of the block it arrived in.
-    started: [u64; PRESS_MEMBERS],
+    started: [u64; MPE_SHAPER_MEMBERS],
     /// Frames this device has processed.
     now: u64,
     /// The last value each member sent, for the smoother.
-    last: [Expression; PRESS_MEMBERS],
+    last: [Expression; MPE_SHAPER_MEMBERS],
     /// ⛔ **How many notes were refused for want of a channel** — § 2's
-    /// `PressVoiceOverflow`.
+    /// `MpeShaperVoiceOverflow`.
     overflow: u32,
-    /// Frames until the next resample. See [`PRESS_REFERENCE_HZ`].
+    /// Frames until the next resample. See [`MPE_SHAPER_REFERENCE_HZ`].
     until_next: f64,
     /// The rate it was prepared at.
     sample_rate: f64,
@@ -5009,15 +5014,15 @@ struct Expression {
     bend: f32,
 }
 
-impl Press {
+impl MpeShaper {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            members: [None; PRESS_MEMBERS],
-            started: [0; PRESS_MEMBERS],
+            members: [None; MPE_SHAPER_MEMBERS],
+            started: [0; MPE_SHAPER_MEMBERS],
             now: 0,
-            last: [Expression::default(); PRESS_MEMBERS],
+            last: [Expression::default(); MPE_SHAPER_MEMBERS],
             overflow: 0,
             until_next: 0.0,
             sample_rate: 48_000.0,
@@ -5034,10 +5039,10 @@ impl Press {
     fn curve(&self, first: usize, travel: f64) -> f64 {
         let travel = travel.clamp(0.0, 1.0);
         #[allow(clippy::cast_precision_loss)]
-        let spans = (press::POINTS - 1) as f64;
+        let spans = (mpe_shaper::POINTS - 1) as f64;
         let position = travel * spans;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let index = (position as usize).min(press::POINTS - 2);
+        let index = (position as usize).min(mpe_shaper::POINTS - 2);
         let fraction = position - position.floor();
         #[allow(clippy::cast_precision_loss)]
         let from = self.params.get(first + index) / 100.0;
@@ -5048,13 +5053,13 @@ impl Press {
     /// ⛔ **Which member channel `note` is on**, claiming one if it is new.
     ///
     /// ⚠ **`None` is an overflow, not a steal.** § 2: *"a 16th simultaneous
-    /// note reports `PressVoiceOverflow` instead of stealing a channel"* —
+    /// note reports `MpeShaperVoiceOverflow` instead of stealing a channel"* —
     /// stealing would put two notes' bends on one channel, and the older note
     /// would jump to the newer one's pitch, which is worse than the note not
     /// sounding.
     fn member_for(&mut self, note: u8) -> Option<usize> {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let allowed = (self.params.get(press::MEMBERS) as usize).clamp(1, PRESS_MEMBERS);
+        let allowed = (self.params.get(mpe_shaper::MEMBERS) as usize).clamp(1, MPE_SHAPER_MEMBERS);
         if let Some(index) = self.members[..allowed]
             .iter()
             .position(|held| *held == Some(note))
@@ -5074,12 +5079,12 @@ impl Press {
     /// note sounding and moves its pitch to the degree, which is what a
     /// fretless instrument does when a player finds the note.
     fn quantise(&self, semitones: f32) -> f32 {
-        match self.params.index_at(press::QUANTISE) {
+        match self.params.index_at(mpe_shaper::QUANTISE) {
             // Chromatic — the nearest semitone.
             1 => semitones.round(),
-            // ⛔ **Scale.** The major row of [`SCALES`] — the one table `Hone`
-            // and `Stack` read, so three devices cannot disagree about what a
-            // major scale is. ⚠ Major because `Press` has no Root or Scale
+            // ⛔ **Scale.** The major row of [`SCALES`] — the one table `Wavelyne Scale`
+            // and `Wavelyne Chord Builder` read, so three devices cannot disagree about what a
+            // major scale is. ⚠ Major because `Wavelyne MPE Shaper` has no Root or Scale
             // control to say otherwise. (This used to carry its own copy, under
             // a note citing a `note::scale` and a `ScaleModel` that do not
             // exist.)
@@ -5102,16 +5107,16 @@ impl Press {
     }
 }
 
-impl StockDevice for Press {
+impl StockDevice for MpeShaper {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
-        self.members = [None; PRESS_MEMBERS];
-        self.started = [0; PRESS_MEMBERS];
-        self.last = [Expression::default(); PRESS_MEMBERS];
+        self.members = [None; MPE_SHAPER_MEMBERS];
+        self.started = [0; MPE_SHAPER_MEMBERS];
+        self.last = [Expression::default(); MPE_SHAPER_MEMBERS];
         self.until_next = 0.0;
         self.overflow = 0;
     }
@@ -5131,9 +5136,9 @@ impl StockDevice for Press {
     }
 
     fn reset(&mut self) {
-        self.members = [None; PRESS_MEMBERS];
-        self.started = [0; PRESS_MEMBERS];
-        self.last = [Expression::default(); PRESS_MEMBERS];
+        self.members = [None; MPE_SHAPER_MEMBERS];
+        self.started = [0; MPE_SHAPER_MEMBERS];
+        self.last = [Expression::default(); MPE_SHAPER_MEMBERS];
         self.until_next = 0.0;
     }
 
@@ -5146,11 +5151,11 @@ impl StockDevice for Press {
     }
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
-        let amount = self.params.get(press::AMOUNT) / 100.0;
-        let range = self.params.get(press::RANGE);
-        let release_s = self.params.get(press::RELEASE) / 1_000.0;
-        let smoothing_s = self.params.get(press::SMOOTHING) / 1_000.0;
-        let rate_hz = self.params.get(press::RATE).max(1.0);
+        let amount = self.params.get(mpe_shaper::AMOUNT) / 100.0;
+        let range = self.params.get(mpe_shaper::RANGE);
+        let release_s = self.params.get(mpe_shaper::RELEASE) / 1_000.0;
+        let smoothing_s = self.params.get(mpe_shaper::SMOOTHING) / 1_000.0;
+        let rate_hz = self.params.get(mpe_shaper::RATE).max(1.0);
         // ⛔ **Smoothed towards the target**, § 2's `Smoothing`. ⚠ A step on a
         // bend is a click on every instrument that reads it.
         let coefficient = if smoothing_s > 0.0 {
@@ -5164,7 +5169,7 @@ impl StockDevice for Press {
         //
         // ▶ § 2: *"resampled at 200 Hz"*. ⚠ A clock rather than once a block,
         // so the rate a producer dials is the rate they get at every buffer
-        // size — the same reason `Filings` sows grains on one.
+        // size — the same reason `Wavelyne Granular Player` sows grains on one.
         let period = self.sample_rate / rate_hz;
 
         // ⛔⛔ **ONE WALK, IN TIME ORDER** — the notes and the resample clock
@@ -5208,7 +5213,7 @@ impl StockDevice for Press {
                         let _ = stream.emit(event);
                     }
                     NoteMessage::AllOff => {
-                        self.members = [None; PRESS_MEMBERS];
+                        self.members = [None; MPE_SHAPER_MEMBERS];
                         let _ = stream.emit(event);
                     }
                     // ⚠ A pedal change passes through as it came.
@@ -5241,7 +5246,7 @@ impl StockDevice for Press {
             }
             self.until_next += period;
 
-            for slot in 0..PRESS_MEMBERS {
+            for slot in 0..MPE_SHAPER_MEMBERS {
                 let Some(note) = self.members[slot] else {
                     continue;
                 };
@@ -5257,12 +5262,12 @@ impl StockDevice for Press {
                     0.0
                 };
 
-                let pressure = self.curve(press::PRESSURE, travel) * amount;
-                let timbre = (self.curve(press::TIMBRE, travel) * 2.0 - 1.0) * amount;
+                let pressure = self.curve(mpe_shaper::PRESSURE, travel) * amount;
+                let timbre = (self.curve(mpe_shaper::TIMBRE, travel) * 2.0 - 1.0) * amount;
                 let bend = self.quantise(
                     #[allow(clippy::cast_possible_truncation)]
                     {
-                        ((self.curve(press::BEND, travel) * 2.0 - 1.0) * range * amount) as f32
+                        ((self.curve(mpe_shaper::BEND, travel) * 2.0 - 1.0) * range * amount) as f32
                     },
                 );
 
@@ -5367,20 +5372,20 @@ mod tests {
     #[test]
     fn the_control_indices_name_the_controls_the_registry_has() {
         for (type_id, count, first) in [
-            ("runner", runner::COUNT, "rate"),
-            ("weight", weight::COUNT, "gain"),
-            ("hold", hold::COUNT, "mode"),
-            ("scatter", scatter::COUNT, "pitch"),
-            ("trail", trail::COUNT, "time"),
-            ("hone", hone::COUNT, "root"),
-            ("stack", stack::COUNT, "root"),
-            ("hand", hand::COUNT, "amount"),
-            ("rake", rake::COUNT, "stroke"),
-            ("turn", turn::COUNT, "folds"),
-            ("approach", approach::COUNT, "length"),
-            ("weave", weave::COUNT, "voices"),
-            ("tread", tread::COUNT, "grid"),
-            ("revoice", revoice::COUNT, "family"),
+            ("arpeggiator", arpeggiator::COUNT, "rate"),
+            ("velocity", velocity::COUNT, "gain"),
+            ("note_length", note_length::COUNT, "mode"),
+            ("randomizer", randomizer::COUNT, "pitch"),
+            ("note_echo", note_echo::COUNT, "time"),
+            ("scale", scale::COUNT, "root"),
+            ("chord_builder", chord_builder::COUNT, "root"),
+            ("humanizer", humanizer::COUNT, "amount"),
+            ("strummer", strummer::COUNT, "stroke"),
+            ("phrase_mutate", phrase_mutate::COUNT, "folds"),
+            ("fill_builder", fill_builder::COUNT, "length"),
+            ("voice_leading", voice_leading::COUNT, "voices"),
+            ("groove_extract", groove_extract::COUNT, "grid"),
+            ("auto_comp", auto_comp::COUNT, "family"),
         ] {
             let spec = registry::find(type_id).expect("in the roster");
             assert_eq!(spec.params.len(), count, "{type_id}");
@@ -5413,9 +5418,9 @@ mod tests {
                 NOTE_DIVISIONS[index]
             );
         }
-        let spec = registry::find("runner").expect("in the roster");
+        let spec = registry::find("arpeggiator").expect("in the roster");
         let labels: Vec<&str> = expected.iter().map(|(label, _)| *label).collect();
-        assert_eq!(spec.params[runner::RATE].choices, labels.as_slice());
+        assert_eq!(spec.params[arpeggiator::RATE].choices, labels.as_slice());
     }
 
     #[test]
@@ -5423,9 +5428,9 @@ mod tests {
         // ⛔ **The trait's default, and the thing sixty devices rely on.** An
         // audio effect that never sees a note must not eat one if it somehow
         // ends up on a note chain.
-        let mut vise = device("vise");
+        let mut compressor = device("compressor");
         let input = [on(0, 60, 0.8), on(100, 64, 0.6)];
-        let out = run(vise.as_mut(), &input, 512, context());
+        let out = run(compressor.as_mut(), &input, 512, context());
         assert_eq!(out.as_slice(), input.as_slice());
     }
 
@@ -5434,9 +5439,9 @@ mod tests {
         // ⛔⛔ **THE CLAIM.** One chord in, a run of single notes out — and
         // the chord itself does NOT pass through, because an arpeggiator that
         // also let the chord sound would play both.
-        let mut runner = device("runner");
-        runner.set_param(runner::RATE, 6.0); // a sixteenth
-        runner.set_param(runner::LATCH, 0.0);
+        let mut runner = device("arpeggiator");
+        runner.set_param(arpeggiator::RATE, 6.0); // a sixteenth
+        runner.set_param(arpeggiator::LATCH, 0.0);
         let input = [on(0, 60, 0.8), on(0, 64, 0.8), on(0, 67, 0.8)];
         // ⚠ A full beat at 120 BPM is 24 000 frames — four sixteenths.
         let out = run(runner.as_mut(), &input, 24_000, context());
@@ -5486,15 +5491,15 @@ mod tests {
     fn an_arpeggiator_with_nothing_held_is_silent() {
         // ⚠ The other half: a device that emitted anything from an empty chord
         // would be playing a note nobody pressed.
-        let mut runner = device("runner");
+        let mut runner = device("arpeggiator");
         let out = run(runner.as_mut(), &[], 24_000, context());
         assert!(out.is_empty(), "{} notes came from nothing", out.len());
     }
 
     #[test]
     fn a_velocity_shaper_shapes_velocity_and_not_pitch() {
-        let mut weight = device("weight");
-        weight.set_param(weight::GAIN, -40.0);
+        let mut weight = device("velocity");
+        weight.set_param(velocity::GAIN, -40.0);
         let input = [on(0, 60, 100.0 / 127.0)];
         let out = run(weight.as_mut(), &input, 512, context());
         assert_eq!(out.len(), 1);
@@ -5514,9 +5519,9 @@ mod tests {
         // ⛔ **1 to 127, always.** A velocity of 0 is a note-off on the wire,
         // so a shaper that produced one would silently delete notes; one over
         // 127 is not representable at all.
-        let mut weight = device("weight");
-        weight.set_param(weight::GAIN, -64.0);
-        weight.set_param(weight::JITTER, 40.0);
+        let mut weight = device("velocity");
+        weight.set_param(velocity::GAIN, -64.0);
+        weight.set_param(velocity::JITTER, 40.0);
         for raw in [1_u8, 20, 64, 100, 127] {
             let input = [on(0, 60, f32::from(raw) / 127.0)];
             let out = run(weight.as_mut(), &input, 512, context());
@@ -5536,15 +5541,15 @@ mod tests {
         let input: Vec<TimedNote> = (0..16)
             .map(|index| on(index * 16, 60 + (index % 5) as u8, 0.7))
             .collect();
-        for type_id in ["weight", "scatter"] {
+        for type_id in ["velocity", "randomizer"] {
             let mut first = device(type_id);
             let mut second = device(type_id);
-            if type_id == "weight" {
-                first.set_param(weight::JITTER, 30.0);
-                second.set_param(weight::JITTER, 30.0);
+            if type_id == "velocity" {
+                first.set_param(velocity::JITTER, 30.0);
+                second.set_param(velocity::JITTER, 30.0);
             } else {
-                first.set_param(scatter::PITCH, 5.0);
-                second.set_param(scatter::PITCH, 5.0);
+                first.set_param(randomizer::PITCH, 5.0);
+                second.set_param(randomizer::PITCH, 5.0);
             }
             let context = Context {
                 seed: 0x5eed,
@@ -5567,14 +5572,14 @@ mod tests {
             ..context()
         };
 
-        let mut quiet = device("scatter");
-        quiet.set_param(scatter::PITCH, 0.0);
-        quiet.set_param(scatter::TIMING, 20.0);
+        let mut quiet = device("randomizer");
+        quiet.set_param(randomizer::PITCH, 0.0);
+        quiet.set_param(randomizer::TIMING, 20.0);
         let without_pitch = run(quiet.as_mut(), &input, 4_096, context);
 
-        let mut loud = device("scatter");
-        loud.set_param(scatter::PITCH, 12.0);
-        loud.set_param(scatter::TIMING, 20.0);
+        let mut loud = device("randomizer");
+        loud.set_param(randomizer::PITCH, 12.0);
+        loud.set_param(randomizer::TIMING, 20.0);
         let with_pitch = run(loud.as_mut(), &input, 4_096, context);
 
         assert_eq!(without_pitch.len(), with_pitch.len());
@@ -5587,11 +5592,11 @@ mod tests {
     fn a_note_echo_repeats_and_the_transposition_compounds() {
         // ⛔ At +7 the third repeat is a fifth above the second, which is what
         // makes a note echo musical rather than a copy.
-        let mut trail = device("trail");
-        trail.set_param(trail::TIME, 6.0); // a sixteenth
-        trail.set_param(trail::REPEATS, 2.0); // three of them
-        trail.set_param(trail::INTERVAL, 7.0);
-        trail.set_param(trail::FEEDBACK, 90.0);
+        let mut trail = device("note_echo");
+        trail.set_param(note_echo::TIME, 6.0); // a sixteenth
+        trail.set_param(note_echo::REPEATS, 2.0); // three of them
+        trail.set_param(note_echo::INTERVAL, 7.0);
+        trail.set_param(note_echo::FEEDBACK, 90.0);
         let out = run(trail.as_mut(), &[on(0, 60, 0.9)], 48_000, context());
 
         let pitches: Vec<u8> = out
@@ -5613,13 +5618,19 @@ mod tests {
         // note-off is a stuck note, and a producer's only recourse is to stop
         // the transport. ⚠ Checked over a long span so the repeats and the
         // gates have somewhere to land.
-        for type_id in ["runner", "trail", "hold", "stack", "approach"] {
+        for type_id in [
+            "arpeggiator",
+            "note_echo",
+            "note_length",
+            "chord_builder",
+            "fill_builder",
+        ] {
             let mut device = device(type_id);
             let input = [on(0, 60, 0.8), on(10, 64, 0.8)];
             // ⚠ **A block, then silence, then an all-off** — which is what the
             // transport actually does. A note still sounding when a block ends
             // is not stuck; it is a note. Measuring one block alone reported
-            // `runner` as leaving 60 down, and it was simply mid-gate.
+            // `arpeggiator` as leaving 60 down, and it was simply mid-gate.
             let mut out = run(device.as_mut(), &input, 96_000, context());
             out.extend(run(
                 device.as_mut(),
@@ -5664,7 +5675,15 @@ mod tests {
     fn what_a_note_device_emits_is_in_order() {
         // ⛔ Everything downstream reads the list in order, and an instrument
         // handed a note-off before its own note-on plays a stuck note.
-        for type_id in ["runner", "trail", "hold", "scatter", "hand", "rake", "turn"] {
+        for type_id in [
+            "arpeggiator",
+            "note_echo",
+            "note_length",
+            "randomizer",
+            "humanizer",
+            "strummer",
+            "phrase_mutate",
+        ] {
             let mut device = device(type_id);
             let input: Vec<TimedNote> = (0..8).map(|index| on(index * 64, 60, 0.8)).collect();
             let out = run(device.as_mut(), &input, 24_000, context());
@@ -5699,9 +5718,9 @@ mod tests {
         assert!(stream.overflowed(), "a full stream said nothing");
     }
 
-    /// `Hone`'s tie-break index, named so the test above reads.
+    /// `Wavelyne Scale`'s tie-break index, named so the test above reads.
     const fn down_tie_break() -> usize {
-        hone::TIE_BREAK
+        scale::TIE_BREAK
     }
 
     #[test]
@@ -5709,8 +5728,8 @@ mod tests {
         // ⛔ *"When two pieces of code can answer the same question, add a test
         // that they agree."* A panel that says Dorian and a table that snaps to
         // Phrygian is a corrector nobody can trust with a take.
-        let spec = registry::find("hone").expect("in the roster");
-        let labels = spec.params[hone::SCALE].choices;
+        let spec = registry::find("scale").expect("in the roster");
+        let labels = spec.params[scale::SCALE].choices;
         assert_eq!(labels.len(), SCALES.len());
         assert_eq!(labels[0], "Major");
         assert_eq!(SCALES[0], &[0, 2, 4, 5, 7, 9, 11]);
@@ -5720,7 +5739,7 @@ mod tests {
         assert_eq!(SCALES[7].len(), 12);
 
         // ⚠ And the twelve roots are twelve.
-        assert_eq!(spec.params[hone::ROOT].choices.len(), 12);
+        assert_eq!(spec.params[scale::ROOT].choices.len(), 12);
     }
 
     #[test]
@@ -5732,10 +5751,10 @@ mod tests {
         // is not decoration. This test used to expect C# → C with the tie
         // broken upward, which is the wrong direction of the rule it was
         // written to check.
-        let mut hone = device("hone");
-        hone.set_param(hone::ROOT, 0.0);
-        hone.set_param(hone::SCALE, 0.0);
-        hone.set_param(hone::TIE_BREAK, 0.0); // up
+        let mut scale = device("scale");
+        scale.set_param(scale::ROOT, 0.0);
+        scale.set_param(scale::SCALE, 0.0);
+        scale.set_param(scale::TIE_BREAK, 0.0); // up
         for (played, expected) in [
             (60_u8, 60_u8), // C stays
             (61, 62),       // C# is a tie; up gives D
@@ -5746,7 +5765,7 @@ mod tests {
             (66, 67),       // F# is a tie; up gives G
             (71, 71),       // B stays
         ] {
-            let out = run(hone.as_mut(), &[on(0, played, 0.8)], 512, context());
+            let out = run(scale.as_mut(), &[on(0, played, 0.8)], 512, context());
             let NoteMessage::On { note, .. } = out[0].message else {
                 panic!("not a note-on");
             };
@@ -5754,7 +5773,7 @@ mod tests {
         }
 
         // ⛔ And the other way, which is what the control is for.
-        let mut down = device("hone");
+        let mut down = device("scale");
         down.set_param(down_tie_break(), 1.0);
         for (played, expected) in [(61_u8, 60_u8), (63, 62), (66, 65)] {
             let out = run(down.as_mut(), &[on(0, played, 0.8)], 512, context());
@@ -5770,7 +5789,7 @@ mod tests {
         // ⛔⛔ **THE STUCK NOTE THIS DEVICE WOULD OTHERWISE MAKE.** If the on is
         // corrected and the off is not, the instrument is told to stop a note
         // it was never told to start — and the one it did start never stops.
-        let mut hone = device("hone");
+        let mut scale = device("scale");
         let input = [
             on(0, 61, 0.8),
             TimedNote {
@@ -5778,7 +5797,7 @@ mod tests {
                 message: NoteMessage::off(61),
             },
         ];
-        let out = run(hone.as_mut(), &input, 512, context());
+        let out = run(scale.as_mut(), &input, 512, context());
         let NoteMessage::On { note: started, .. } = out[0].message else {
             panic!("not a note-on");
         };
@@ -5794,10 +5813,10 @@ mod tests {
         // semitones — and a third above D is F, which is three. A builder that
         // added a fixed interval would put a major third on every degree and
         // take the part out of its own key.
-        let mut stack = device("stack");
-        stack.set_param(stack::ROOT, 0.0);
-        stack.set_param(stack::SCALE, 0.0);
-        stack.set_param(stack::DEGREES, 2.0); // a triad
+        let mut stack = device("chord_builder");
+        stack.set_param(chord_builder::ROOT, 0.0);
+        stack.set_param(chord_builder::SCALE, 0.0);
+        stack.set_param(chord_builder::DEGREES, 2.0); // a triad
 
         let from = |device: &mut dyn StockDevice, root: u8| -> Vec<u8> {
             let out = run(device, &[on(0, root, 0.8)], 512, context());
@@ -5815,8 +5834,8 @@ mod tests {
 
     #[test]
     fn a_chord_builder_lets_up_every_voice_it_sounded() {
-        let mut stack = device("stack");
-        stack.set_param(stack::DEGREES, 3.0); // a seventh
+        let mut stack = device("chord_builder");
+        stack.set_param(chord_builder::DEGREES, 3.0); // a seventh
         let input = [
             on(0, 60, 0.8),
             TimedNote {
@@ -5851,9 +5870,9 @@ mod tests {
     fn a_strum_spreads_a_chord_and_leaves_a_single_note_alone() {
         // ⛔ **A chord is the notes on the same frame.** A phrase is not a
         // chord, and spreading one would move notes a producer placed.
-        let mut rake = device("rake");
-        rake.set_param(rake::SPREAD, 30.0);
-        rake.set_param(rake::STROKE, 0.0); // down: low first
+        let mut rake = device("strummer");
+        rake.set_param(strummer::SPREAD, 30.0);
+        rake.set_param(strummer::STROKE, 0.0); // down: low first
 
         let chord = [on(0, 60, 0.9), on(0, 64, 0.9), on(0, 67, 0.9)];
         let out = run(rake.as_mut(), &chord, 4_096, context());
@@ -5869,8 +5888,8 @@ mod tests {
         };
         assert_eq!(first, 60, "the downstroke started on {first}");
 
-        let mut single = device("rake");
-        single.set_param(rake::SPREAD, 30.0);
+        let mut single = device("strummer");
+        single.set_param(strummer::SPREAD, 30.0);
         let out = run(single.as_mut(), &[on(64, 60, 0.9)], 4_096, context());
         assert_eq!(out[0].frame, 64, "a single note was moved");
     }
@@ -5884,14 +5903,14 @@ mod tests {
         // an unread one.
         let chord = [on(2_000, 60, 0.9), on(2_000, 64, 0.9), on(2_000, 67, 0.9)];
 
-        let mut on_beat = device("rake");
-        on_beat.set_param(rake::SPREAD, 20.0);
-        on_beat.set_param(rake::GRACE, 0.0);
+        let mut on_beat = device("strummer");
+        on_beat.set_param(strummer::SPREAD, 20.0);
+        on_beat.set_param(strummer::GRACE, 0.0);
         let square = run(on_beat.as_mut(), &chord, 8_192, context());
 
-        let mut early = device("rake");
-        early.set_param(rake::SPREAD, 20.0);
-        early.set_param(rake::GRACE, 30.0);
+        let mut early = device("strummer");
+        early.set_param(strummer::SPREAD, 20.0);
+        early.set_param(strummer::GRACE, 30.0);
         let ahead = run(early.as_mut(), &chord, 8_192, context());
 
         assert!(
@@ -5917,18 +5936,18 @@ mod tests {
             seed: 0xabc,
             ..context()
         };
-        let mut first = device("turn");
-        first.set_param(turn::STRENGTH, 100.0);
-        let mut second = device("turn");
-        second.set_param(turn::STRENGTH, 100.0);
+        let mut first = device("phrase_mutate");
+        first.set_param(phrase_mutate::STRENGTH, 100.0);
+        let mut second = device("phrase_mutate");
+        second.set_param(phrase_mutate::STRENGTH, 100.0);
         let a = run(first.as_mut(), &input, 4_096, context);
         let b = run(second.as_mut(), &input, 4_096, context);
         assert_eq!(a, b, "the same seed gave two phrases");
 
         // ⚠ And a different seed gives a different one, or the control is a
         // decoration.
-        let mut third = device("turn");
-        third.set_param(turn::STRENGTH, 100.0);
+        let mut third = device("phrase_mutate");
+        third.set_param(phrase_mutate::STRENGTH, 100.0);
         let c = run(
             third.as_mut(),
             &input,
@@ -5946,9 +5965,9 @@ mod tests {
         // ⛔ **A note moved out of its own block would arrive in the wrong
         // one.** Every note device clamps, because there is no seam that could
         // carry an event backwards in time.
-        let mut hand = device("hand");
-        hand.set_param(hand::TIMING_SIGMA, 40.0);
-        hand.set_param(hand::AMOUNT, 200.0);
+        let mut hand = device("humanizer");
+        hand.set_param(humanizer::TIMING_SIGMA, 40.0);
+        hand.set_param(humanizer::AMOUNT, 200.0);
         let input: Vec<TimedNote> = (0..16).map(|index| on(index * 60, 60, 0.7)).collect();
         let out = run(
             hand.as_mut(),
@@ -5979,15 +5998,15 @@ mod tests {
     fn a_fill_does_nothing_until_a_section_is_in_range() {
         // ⛔ **No boundary in range is most of a song.** A device that filled
         // anyway would be playing over every bar of it.
-        let mut approach = device("approach");
+        let mut approach = device("fill_builder");
         let held = [on(0, 60, 0.8)];
         let quiet = run(approach.as_mut(), &held, 24_000, context());
         assert_eq!(quiet.len(), 1, "a fill arrived with no section ahead");
 
         // ⚠ And a boundary half a beat away, inside the window, does.
-        let mut close = device("approach");
-        close.set_param(approach::DENSITY_START, 100.0);
-        close.set_param(approach::DENSITY_END, 100.0);
+        let mut close = device("fill_builder");
+        close.set_param(fill_builder::DENSITY_START, 100.0);
+        close.set_param(fill_builder::DENSITY_END, 100.0);
         let near = Context {
             lookahead: crate::device::Lookahead {
                 next_section_ticks: Some(480),
@@ -6016,18 +6035,27 @@ mod tests {
         // ⛔ Moving a note in time IS the effect. Delaying the track to undo it
         // would be undoing the device.
         for type_id in [
-            "runner", "weight", "hold", "scatter", "trail", "hone", "stack", "hand", "rake",
-            "turn", "approach",
+            "arpeggiator",
+            "velocity",
+            "note_length",
+            "randomizer",
+            "note_echo",
+            "scale",
+            "chord_builder",
+            "humanizer",
+            "strummer",
+            "phrase_mutate",
+            "fill_builder",
         ] {
             assert_eq!(device(type_id).latency_samples(), 0, "{type_id}");
         }
     }
 
     // ───────────────────────────────────────────────────────────────────────
-    // ⛔ Weave — § 2.3's realism gate
+    // ⛔ Wavelyne Voice Leading — § 2.3's realism gate
     // ───────────────────────────────────────────────────────────────────────
 
-    /// ⛔ **Play a progression through `Weave` and collect each chord's
+    /// ⛔ **Play a progression through `Wavelyne Voice Leading` and collect each chord's
     /// voicing**, low to high.
     ///
     /// ⚠ One block per chord, with the previous chord released first — which is
@@ -6086,7 +6114,7 @@ mod tests {
     }
 
     #[test]
-    fn weave_writes_no_parallel_fifths_or_octaves_at_strict() {
+    fn voice_leading_writes_no_parallel_fifths_or_octaves_at_strict() {
         // ⛔⛔ **§ 2.3'S REALISM GATE.** *"Zero parallel fifths or octaves
         // between adjacent chords across a 10,000-progression corpus at
         // Rules=strict."*
@@ -6094,12 +6122,12 @@ mod tests {
         // ⚠ The corpus is generated rather than written out: ten thousand
         // hand-typed progressions would be a file nobody reads and a coverage
         // nobody can characterise. Every triad on every root, in every order.
-        let mut device = device("weave");
+        let mut device = device("voice_leading");
         // Strict is the default; asserted rather than assumed, because a gate
         // that silently measured "Loose" would pass on a device that only
         // charges for a violation.
         assert!(
-            (device.param(weave::RULES) - 0.0).abs() < f64::EPSILON,
+            (device.param(voice_leading::RULES) - 0.0).abs() < f64::EPSILON,
             "Strict is index 0 and must be the default"
         );
 
@@ -6142,7 +6170,7 @@ mod tests {
             }
         }
         // ⛔ **The presence half.** § 4: *"a gate that asserts an absence passes
-        // trivially against a device that does nothing."* A `Weave` that emitted
+        // trivially against a device that does nothing."* An `Wavelyne Voice Leading` that emitted
         // nothing would have no parallels at all.
         assert!(
             checked >= 2_000,
@@ -6151,7 +6179,7 @@ mod tests {
     }
 
     #[test]
-    fn weave_actually_leads_voices_rather_than_passing_the_chord_through() {
+    fn voice_leading_actually_leads_voices_rather_than_passing_the_chord_through() {
         // ⛔ **The other presence half**, and the one that matters most: a
         // device that echoed its input would pass every rule above, because the
         // input chords are triads and a triad has no parallels with itself.
@@ -6159,7 +6187,7 @@ mod tests {
         // ▶ C major to F major, played in root position both times. A
         // pass-through emits 60/64/67 then 65/69/72 — every voice leaping up.
         // Voice leading holds the common tone C and moves the others by step.
-        let mut device = device("weave");
+        let mut device = device("voice_leading");
         let voicings = progression(device.as_mut(), &[&[60, 64, 67], &[65, 69, 72]]);
         assert_eq!(voicings.len(), 2, "both chords sounded");
 
@@ -6184,13 +6212,13 @@ mod tests {
     }
 
     #[test]
-    fn weave_keeps_every_voice_inside_the_range_it_was_given() {
+    fn voice_leading_keeps_every_voice_inside_the_range_it_was_given() {
         // ⚠ The control that is easiest to write and forget to apply. A voice
         // outside the range is a part the instrument cannot play.
-        let mut device = device("weave");
-        device.set_param(weave::RANGE_LOW, 48.0);
-        device.set_param(weave::RANGE_HIGH, 72.0);
-        device.set_param(weave::VOICES, 4.0);
+        let mut device = device("voice_leading");
+        device.set_param(voice_leading::RANGE_LOW, 48.0);
+        device.set_param(voice_leading::RANGE_HIGH, 72.0);
+        device.set_param(voice_leading::VOICES, 4.0);
 
         let voicings = progression(
             device.as_mut(),
@@ -6208,7 +6236,7 @@ mod tests {
     }
 
     #[test]
-    fn weave_lets_its_voicing_up_when_the_chord_does_and_not_before() {
+    fn voice_leading_lets_its_voicing_up_when_the_chord_does_and_not_before() {
         // ⛔ **A voicing is a search result, so it cannot be recomputed at the
         // note-off** — the controls may have moved. This asserts the device
         // releases exactly what it sounded.
@@ -6216,7 +6244,7 @@ mod tests {
         // ⚠ And that it does NOT re-voice while a chord is being released
         // finger by finger: three note-offs must produce one release, not three
         // re-voicings on the way out.
-        let mut device = device("weave");
+        let mut device = device("voice_leading");
         let pressed = run(
             device.as_mut(),
             &[on(0, 60, 0.8), on(0, 64, 0.8), on(0, 67, 0.8)],
@@ -6277,11 +6305,11 @@ mod tests {
     }
 
     // ───────────────────────────────────────────────────────────────────────
-    // ⛔ Tread — § 2.3's realism gate
+    // ⛔ Wavelyne Groove Extract — § 2.3's realism gate
     // ───────────────────────────────────────────────────────────────────────
 
     /// How many frames each block of the groove gates covers.
-    const TREAD_BLOCK: usize = 512;
+    const GROOVE_EXTRACT_BLOCK: usize = 512;
 
     /// ⛔ **How many blocks the groove gates render.**
     ///
@@ -6290,12 +6318,12 @@ mod tests {
     /// take measures the first note and nothing else — which is exactly
     /// what the first version of these gates did, and it reported one note
     /// out of eight rather than a wrong groove.
-    const TREAD_BLOCKS: usize = 100;
+    const GROOVE_EXTRACT_BLOCKS: usize = 100;
 
-    /// ⛔ **Run a take through `Tread` across many blocks**, answering the
+    /// ⛔ **Run a take through `Wavelyne Groove Extract` across many blocks**, answering the
     /// absolute frame of every note-on that came out.
     ///
-    /// ⚠ **Blocked, and that is the point.** `Tread` holds every note for its
+    /// ⚠ **Blocked, and that is the point.** `Wavelyne Groove Extract` holds every note for its
     /// declared latency, so a single-block test would see almost nothing come
     /// out and would prove that the device does nothing.
     fn groove_through(
@@ -6306,8 +6334,8 @@ mod tests {
         let mut out = Vec::new();
         let ppq = u64::from(context().ppq);
         for block in 0..blocks {
-            let start = (block * TREAD_BLOCK) as u64;
-            let end = start + TREAD_BLOCK as u64;
+            let start = (block * GROOVE_EXTRACT_BLOCK) as u64;
+            let end = start + GROOVE_EXTRACT_BLOCK as u64;
             let input: Vec<TimedNote> = onsets
                 .iter()
                 .filter(|(at, _, _)| *at >= start && *at < end)
@@ -6318,7 +6346,7 @@ mod tests {
                 })
                 .collect();
 
-            // ⚠ The playhead advances with the blocks, because `Tread` places a
+            // ⚠ The playhead advances with the blocks, because `Wavelyne Groove Extract` places a
             // note on the grid from the transport rather than from its own
             // counter — a groove is musical time.
             let mut ctx = context();
@@ -6328,7 +6356,7 @@ mod tests {
             let ticks = (beats * ppq as f64) as u64;
             ctx.playhead_ticks = ticks;
 
-            for event in run(device, &input, TREAD_BLOCK, ctx) {
+            for event in run(device, &input, GROOVE_EXTRACT_BLOCK, ctx) {
                 if matches!(event.message, NoteMessage::On { .. }) {
                     out.push(start + u64::from(event.frame));
                 }
@@ -6338,7 +6366,7 @@ mod tests {
     }
 
     #[test]
-    fn tread_reproduces_the_take_it_captured() {
+    fn groove_extract_reproduces_the_take_it_captured() {
         // ⛔⛔ **§ 2.3'S REALISM GATE.** *"Extract then apply at 100 % onto a
         // quantised copy reproduces the source take's onsets within 0.5 ms mean
         // and 1 ms maximum error."*
@@ -6365,17 +6393,17 @@ mod tests {
         }
 
         // ⛔ Capture the take.
-        let mut device = device("tread");
-        device.set_param(tread::CAPTURE, 1.0);
-        device.set_param(tread::SLOTS, 8.0);
-        let _ = groove_through(device.as_mut(), &take, TREAD_BLOCKS);
+        let mut device = device("groove_extract");
+        device.set_param(groove_extract::CAPTURE, 1.0);
+        device.set_param(groove_extract::SLOTS, 8.0);
+        let _ = groove_through(device.as_mut(), &take, GROOVE_EXTRACT_BLOCKS);
 
         // ⛔ Apply it to the quantised copy.
-        device.set_param(tread::CAPTURE, 0.0);
-        device.set_param(tread::TIMING, 100.0);
-        device.set_param(tread::QUANTISE, 0.0);
+        device.set_param(groove_extract::CAPTURE, 0.0);
+        device.set_param(groove_extract::TIMING, 100.0);
+        device.set_param(groove_extract::QUANTISE, 0.0);
         device.reset();
-        let applied = groove_through(device.as_mut(), &quantised, TREAD_BLOCKS);
+        let applied = groove_through(device.as_mut(), &quantised, GROOVE_EXTRACT_BLOCKS);
 
         assert_eq!(
             applied.len(),
@@ -6408,7 +6436,7 @@ mod tests {
     }
 
     #[test]
-    fn tread_with_nothing_captured_leaves_the_take_alone() {
+    fn groove_extract_with_nothing_captured_leaves_the_take_alone() {
         // ⛔ **The presence half.** § 4: an absence-check passes trivially
         // against a device that does nothing — so this asserts the device is a
         // pure delay until it has learned something, which means the gate above
@@ -6427,8 +6455,8 @@ mod tests {
             })
             .collect();
 
-        let mut device = device("tread");
-        let applied = groove_through(device.as_mut(), &quantised, TREAD_BLOCKS);
+        let mut device = device("groove_extract");
+        let applied = groove_through(device.as_mut(), &quantised, GROOVE_EXTRACT_BLOCKS);
         assert_eq!(applied.len(), quantised.len());
 
         let hold = u64::from(device.latency_samples());
@@ -6442,31 +6470,31 @@ mod tests {
     }
 
     #[test]
-    fn tread_declares_the_hold_it_actually_applies() {
+    fn groove_extract_declares_the_hold_it_actually_applies() {
         // ⛔ **The one note device that declares a latency, so the one that can
         // get it wrong.** A part that is held 60 ms and declares nothing sits
         // 60 ms late against every other track in the mix.
-        let mut device = device("tread");
-        device.set_param(tread::MAX_SHIFT, 100.0);
+        let mut device = device("groove_extract");
+        device.set_param(groove_extract::MAX_SHIFT, 100.0);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let wanted = (100.0 * GATE_RATE / 1_000.0) as u32;
         assert_eq!(device.latency_samples(), wanted);
 
         // ⚠ And it moves with the control, rather than being latched at build.
-        device.set_param(tread::MAX_SHIFT, 0.0);
+        device.set_param(groove_extract::MAX_SHIFT, 0.0);
         assert_eq!(device.latency_samples(), 0);
     }
 
     #[test]
-    fn tread_reports_an_overflow_rather_than_losing_a_note() {
+    fn groove_extract_reports_an_overflow_rather_than_losing_a_note() {
         // ⛔ § 2.3: *"a device that emits notes needs a bounded output buffer
         // and must say when it overflows rather than dropping notes silently."*
         // ⚠ The queue is the bound here, and it is asserted by filling it.
-        let mut device = device("tread");
+        let mut device = device("groove_extract");
         let mut input = Vec::new();
         for index in 0..MAX_BLOCK_NOTES {
             #[allow(clippy::cast_possible_truncation)]
-            let frame = (index % TREAD_BLOCK) as u32;
+            let frame = (index % GROOVE_EXTRACT_BLOCK) as u32;
             input.push(on(frame, 60, 0.8));
         }
         let mut output = vec![
@@ -6476,7 +6504,7 @@ mod tests {
             };
             MAX_BLOCK_NOTES
         ];
-        let mut stream = NoteStream::new(&input, &mut output, TREAD_BLOCK, context());
+        let mut stream = NoteStream::new(&input, &mut output, GROOVE_EXTRACT_BLOCK, context());
         device.process_notes(&mut stream);
         // ⚠ Nothing is emitted on the block the notes arrive — they are all
         // still being held — so what this asserts is that the device survived
@@ -6485,7 +6513,7 @@ mod tests {
     }
 
     // ───────────────────────────────────────────────────────────────────────
-    // ⛔ Revoice — § 2.3's realism gate
+    // ⛔ Wavelyne Auto Comp — § 2.3's realism gate
     // ───────────────────────────────────────────────────────────────────────
 
     /// The sixty chord qualities § 2.3's gate sweeps, as intervals from a root.
@@ -6493,7 +6521,7 @@ mod tests {
     /// ⚠ Twelve roots by five qualities is sixty, which is the figure the spec
     /// names. Triads and sevenths — the shapes a comping instrument actually
     /// plays.
-    const REVOICE_QUALITIES: [&[u8]; 5] = [
+    const AUTO_COMP_QUALITIES: [&[u8]; 5] = [
         &[0, 4, 7],     // major
         &[0, 3, 7],     // minor
         &[0, 4, 7, 10], // dominant seventh
@@ -6501,7 +6529,7 @@ mod tests {
         &[0, 3, 7, 10], // minor seventh
     ];
 
-    /// ⛔ **Every distinct pitch `Revoice` emitted**, over enough blocks for the
+    /// ⛔ **Every distinct pitch `Wavelyne Auto Comp` emitted**, over enough blocks for the
     /// pattern to reach several steps.
     fn comped(device: &mut dyn StockDevice, chord: &[u8]) -> Vec<u8> {
         let mut pitches = Vec::new();
@@ -6524,7 +6552,7 @@ mod tests {
     }
 
     #[test]
-    fn revoice_only_ever_emits_a_shape_the_family_could_hold() {
+    fn auto_comp_only_ever_emits_a_shape_the_family_could_hold() {
         // ⛔⛔ **§ 2.3'S REALISM GATE.** *"Every emitted shape exists in the
         // family's playable table across all 24 patterns by 60 chord qualities:
         // guitar shapes span at most 5 frets and 6 courses, piano shapes at most
@@ -6535,22 +6563,22 @@ mod tests {
         // neck plus the interval between the outer courses.
         let mut sounded = 0_u32;
         for (family, (max_voices, max_span)) in FAMILY_LIMITS.iter().copied().enumerate() {
-            for pattern in 1..=REVOICE_PATTERNS {
+            for pattern in 1..=AUTO_COMP_PATTERNS {
                 for shape in 0..4_usize {
                     for root in 0..12_u8 {
-                        for quality in REVOICE_QUALITIES {
+                        for quality in AUTO_COMP_QUALITIES {
                             let chord: Vec<u8> =
                                 quality.iter().map(|step| 60 + root + step).collect();
-                            let mut device = device("revoice");
+                            let mut device = device("auto_comp");
                             #[allow(clippy::cast_precision_loss)]
-                            device.set_param(revoice::FAMILY, family as f64);
+                            device.set_param(auto_comp::FAMILY, family as f64);
                             #[allow(clippy::cast_precision_loss)]
-                            device.set_param(revoice::PATTERN, pattern as f64);
+                            device.set_param(auto_comp::PATTERN, pattern as f64);
                             #[allow(clippy::cast_precision_loss)]
-                            device.set_param(revoice::SHAPE, shape as f64);
+                            device.set_param(auto_comp::SHAPE, shape as f64);
                             // ⚠ Every step fires, so the sweep sees the whole
                             // template rather than whatever the dice allowed.
-                            device.set_param(revoice::DENSITY, 100.0);
+                            device.set_param(auto_comp::DENSITY, 100.0);
 
                             let pitches = comped(device.as_mut(), &chord);
                             if pitches.is_empty() {
@@ -6588,7 +6616,7 @@ mod tests {
             }
         }
         // ⛔ **The presence half.** § 4: an absence-check passes trivially
-        // against a device that does nothing, and a `Revoice` that emitted
+        // against a device that does nothing, and an `Wavelyne Auto Comp` that emitted
         // nothing would satisfy every span rule above.
         assert!(
             sounded >= 1_000,
@@ -6597,14 +6625,14 @@ mod tests {
     }
 
     #[test]
-    fn revoice_plays_the_chord_that_is_held_and_not_another_one() {
+    fn auto_comp_plays_the_chord_that_is_held_and_not_another_one() {
         // ⛔ The rule underneath the spans: a comping pattern is a voicing of
         // **this** chord. Every pitch it emits has to be one of the chord's own
         // tones, whatever octave the shape put it in.
-        for quality in REVOICE_QUALITIES {
+        for quality in AUTO_COMP_QUALITIES {
             let chord: Vec<u8> = quality.iter().map(|step| 60 + step).collect();
-            let mut device = device("revoice");
-            device.set_param(revoice::DENSITY, 100.0);
+            let mut device = device("auto_comp");
+            device.set_param(auto_comp::DENSITY, 100.0);
             let pitches = comped(device.as_mut(), &chord);
             assert!(!pitches.is_empty(), "nothing sounded for {chord:?}");
             for pitch in &pitches {
@@ -6617,21 +6645,21 @@ mod tests {
     }
 
     #[test]
-    fn revoice_is_the_same_rhythm_for_the_same_pattern_number() {
+    fn auto_comp_is_the_same_rhythm_for_the_same_pattern_number() {
         // ⛔ **A numbered preset that changed between runs would not be one.**
         // The template is a pure function of the pattern number, and this is
         // what makes "pattern 7" mean something a producer can come back to.
         let chord = [60_u8, 64, 67];
         let first = {
-            let mut device = device("revoice");
-            device.set_param(revoice::PATTERN, 7.0);
-            device.set_param(revoice::DENSITY, 100.0);
+            let mut device = device("auto_comp");
+            device.set_param(auto_comp::PATTERN, 7.0);
+            device.set_param(auto_comp::DENSITY, 100.0);
             comped(device.as_mut(), &chord)
         };
         let again = {
-            let mut device = device("revoice");
-            device.set_param(revoice::PATTERN, 7.0);
-            device.set_param(revoice::DENSITY, 100.0);
+            let mut device = device("auto_comp");
+            device.set_param(auto_comp::PATTERN, 7.0);
+            device.set_param(auto_comp::DENSITY, 100.0);
             comped(device.as_mut(), &chord)
         };
         assert_eq!(first, again, "pattern 7 played two different things");
@@ -6640,9 +6668,9 @@ mod tests {
         // control is a decoration. Compared over the emitted FRAMES rather than
         // the pitches, because both patterns voice the same chord.
         let stamps = |pattern: f64| -> Vec<u32> {
-            let mut device = device("revoice");
-            device.set_param(revoice::PATTERN, pattern);
-            device.set_param(revoice::DENSITY, 100.0);
+            let mut device = device("auto_comp");
+            device.set_param(auto_comp::PATTERN, pattern);
+            device.set_param(auto_comp::DENSITY, 100.0);
             let held: Vec<TimedNote> = chord.iter().map(|note| on(0, *note, 0.8)).collect();
             let mut out = Vec::new();
             for block in 0..24 {
@@ -6663,11 +6691,11 @@ mod tests {
     }
 
     #[test]
-    fn revoice_stops_when_the_chord_is_let_go() {
+    fn auto_comp_stops_when_the_chord_is_let_go() {
         // ⛔ A comping device that kept playing after the keys came up is a
         // device a producer cannot stop.
-        let mut device = device("revoice");
-        device.set_param(revoice::DENSITY, 100.0);
+        let mut device = device("auto_comp");
+        device.set_param(auto_comp::DENSITY, 100.0);
         let held = [on(0, 60, 0.8), on(0, 64, 0.8), on(0, 67, 0.8)];
         let _ = run(device.as_mut(), &held, 2_048, context());
         let _ = run(device.as_mut(), &[], 2_048, context());
@@ -6738,22 +6766,22 @@ mod tests {
         stream.written().to_vec()
     }
 
-    /// A `Yield` watching channel 1, with hysteresis off.
+    /// An `Wavelyne Range Avoid` watching channel 1, with hysteresis off.
     ///
     /// ⚠ **Hysteresis off in most gates on purpose.** It exists so a decision
     /// sticks across blocks, and a gate measuring what the device *decides*
     /// must not measure what it decided a block ago; the one gate that is about
     /// hysteresis turns it on.
     fn yielder() -> Box<dyn StockDevice> {
-        let mut device = registry::build("yield", GATE_RATE, 512).expect("built");
-        device.set_param(yielder::WATCH, 1.0);
-        device.set_param(yielder::HYSTERESIS, 0.0);
+        let mut device = registry::build("range_avoid", GATE_RATE, 512).expect("built");
+        device.set_param(range_avoid::WATCH, 1.0);
+        device.set_param(range_avoid::HYSTERESIS, 0.0);
         device
     }
 
     #[test]
     fn yields_index_constants_name_the_controls_the_registry_has() {
-        let spec = registry::find("yield").expect("in the roster");
+        let spec = registry::find("range_avoid").expect("in the roster");
         let ids = [
             "watch1",
             "watch2",
@@ -6773,15 +6801,17 @@ mod tests {
             "bypass",
             "report",
         ];
-        assert_eq!(spec.params.len(), yielder::COUNT);
+        assert_eq!(spec.params.len(), range_avoid::COUNT);
         assert_eq!(spec.params.len(), ids.len());
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
         }
         // ⛔ The eight slots are contiguous and start where the constant says,
         // because `occupied` reads them as `WATCH + slot`.
-        for slot in 0..yielder::WATCH_SLOTS {
-            assert!(spec.params[yielder::WATCH + slot].id.starts_with("watch"));
+        for slot in 0..range_avoid::WATCH_SLOTS {
+            assert!(spec.params[range_avoid::WATCH + slot]
+                .id
+                .starts_with("watch"));
         }
     }
 
@@ -6799,12 +6829,12 @@ mod tests {
         const BARS: usize = 200;
         const MARGIN: u8 = 3;
         let mut device = yielder();
-        device.set_param(yielder::MARGIN, f64::from(MARGIN));
-        device.set_param(yielder::ACTION, 2.0);
+        device.set_param(range_avoid::MARGIN, f64::from(MARGIN));
+        device.set_param(range_avoid::ACTION, 2.0);
         // ⚠ Every voice kept clear, which is what the corpus figure is
         // about; the narrower settings are measured on their own below.
-        device.set_param(yielder::PROTECTED, 2.0);
-        device.set_param(yielder::BYPASS, 127.0);
+        device.set_param(range_avoid::PROTECTED, 2.0);
+        device.set_param(range_avoid::BYPASS, 127.0);
 
         let mut dice = crate::rng::stream(11, "yield/corpus");
         let mut checked = 0_usize;
@@ -6855,8 +6885,8 @@ mod tests {
         // it is the shortcut a naïve implementation takes because it is the
         // smallest move that clears the band.
         let mut device = yielder();
-        device.set_param(yielder::MARGIN, 2.0);
-        device.set_param(yielder::ACTION, 2.0);
+        device.set_param(range_avoid::MARGIN, 2.0);
+        device.set_param(range_avoid::ACTION, 2.0);
         let sounding = [PitchSet::new(), pitches(&[60])];
         let context = watching(&sounding);
 
@@ -6884,7 +6914,7 @@ mod tests {
         // ⛔ **The other half of every gate here.** A device that moved
         // everything an octave would satisfy "never by a semitone" perfectly.
         let mut device = yielder();
-        device.set_param(yielder::MARGIN, 2.0);
+        device.set_param(range_avoid::MARGIN, 2.0);
         let sounding = [PitchSet::new(), pitches(&[60])];
         let context = watching(&sounding);
         let input = [TimedNote {
@@ -6903,7 +6933,7 @@ mod tests {
         // and it would only happen when a watched track was sounding, which is
         // to say only in a real project.
         let mut device = yielder();
-        device.set_param(yielder::MARGIN, 2.0);
+        device.set_param(range_avoid::MARGIN, 2.0);
         let sounding = [PitchSet::new(), pitches(&[60])];
         let context = watching(&sounding);
 
@@ -6943,7 +6973,7 @@ mod tests {
         }];
 
         let mut holding = yielder();
-        holding.set_param(yielder::PRIORITY, 1.0);
+        holding.set_param(range_avoid::PRIORITY, 1.0);
         assert_eq!(
             yielded(holding.as_mut(), &input, context),
             input.to_vec(),
@@ -6951,7 +6981,7 @@ mod tests {
         );
 
         let mut giving = yielder();
-        giving.set_param(yielder::PRIORITY, 0.0);
+        giving.set_param(range_avoid::PRIORITY, 0.0);
         assert_ne!(
             yielded(giving.as_mut(), &input, context),
             input.to_vec(),
@@ -6967,11 +6997,11 @@ mod tests {
         //
         // ⚠ Measured by CHANGING the set under a held decision and finding the
         // decision unchanged.
-        let mut device = registry::build("yield", GATE_RATE, 512).expect("built");
-        device.set_param(yielder::WATCH, 1.0);
-        device.set_param(yielder::MARGIN, 2.0);
+        let mut device = registry::build("range_avoid", GATE_RATE, 512).expect("built");
+        device.set_param(range_avoid::WATCH, 1.0);
+        device.set_param(range_avoid::MARGIN, 2.0);
         // ⚠ 500 ms is 24 000 frames, far more than the 512 a block covers.
-        device.set_param(yielder::HYSTERESIS, 500.0);
+        device.set_param(range_avoid::HYSTERESIS, 500.0);
 
         let input = [TimedNote {
             frame: 0,
@@ -7040,7 +7070,7 @@ mod tests {
 
         // ⚠ And a device watching a channel nobody published moves nothing.
         let mut device = yielder();
-        device.set_param(yielder::WATCH, 7.0);
+        device.set_param(range_avoid::WATCH, 7.0);
         let input = [TimedNote {
             frame: 0,
             message: NoteMessage::on(60, 1.0),
@@ -7073,8 +7103,8 @@ mod tests {
         };
 
         let mut root = yielder();
-        root.set_param(yielder::MARGIN, 1.0);
-        root.set_param(yielder::PROTECTED, 0.0);
+        root.set_param(range_avoid::MARGIN, 1.0);
+        root.set_param(range_avoid::PROTECTED, 0.0);
         assert_eq!(
             moved(root.as_mut()),
             vec![true, false, false],
@@ -7082,8 +7112,8 @@ mod tests {
         );
 
         let mut top = yielder();
-        top.set_param(yielder::MARGIN, 1.0);
-        top.set_param(yielder::PROTECTED, 1.0);
+        top.set_param(range_avoid::MARGIN, 1.0);
+        top.set_param(range_avoid::PROTECTED, 1.0);
         assert_eq!(
             moved(top.as_mut()),
             vec![false, false, true],
@@ -7091,8 +7121,8 @@ mod tests {
         );
 
         let mut all = yielder();
-        all.set_param(yielder::MARGIN, 1.0);
-        all.set_param(yielder::PROTECTED, 2.0);
+        all.set_param(range_avoid::MARGIN, 1.0);
+        all.set_param(range_avoid::PROTECTED, 2.0);
         assert_eq!(
             moved(all.as_mut()),
             vec![true, true, true],
@@ -7137,8 +7167,8 @@ mod tests {
         }];
 
         let mut blind = yielder();
-        blind.set_param(yielder::MARGIN, 1.0);
-        blind.set_param(yielder::LOOKAHEAD, 0.0);
+        blind.set_param(range_avoid::MARGIN, 1.0);
+        blind.set_param(range_avoid::LOOKAHEAD, 0.0);
         assert_eq!(
             yielded(blind.as_mut(), &input, context),
             input.to_vec(),
@@ -7146,8 +7176,8 @@ mod tests {
         );
 
         let mut seeing = yielder();
-        seeing.set_param(yielder::MARGIN, 1.0);
-        seeing.set_param(yielder::LOOKAHEAD, 2.0);
+        seeing.set_param(range_avoid::MARGIN, 1.0);
+        seeing.set_param(range_avoid::LOOKAHEAD, 2.0);
         let out = yielded(seeing.as_mut(), &input, context);
         assert_ne!(
             out,
@@ -7158,8 +7188,8 @@ mod tests {
         // ⚠ And the middle setting reads the middle window: one beat away,
         // nothing is coming, so the note stays.
         let mut middle = yielder();
-        middle.set_param(yielder::MARGIN, 1.0);
-        middle.set_param(yielder::LOOKAHEAD, 1.0);
+        middle.set_param(range_avoid::MARGIN, 1.0);
+        middle.set_param(range_avoid::LOOKAHEAD, 1.0);
         assert_eq!(
             yielded(middle.as_mut(), &input, context),
             input.to_vec(),
@@ -7190,8 +7220,8 @@ mod tests {
         };
 
         let mut per_block = yielder();
-        per_block.set_param(yielder::MARGIN, 1.0);
-        per_block.set_param(yielder::UPDATE, 0.0);
+        per_block.set_param(range_avoid::MARGIN, 1.0);
+        per_block.set_param(range_avoid::UPDATE, 0.0);
         let _ = yielded(per_block.as_mut(), &input, first);
         assert_eq!(
             yielded(per_block.as_mut(), &input, second),
@@ -7200,8 +7230,8 @@ mod tests {
         );
 
         let mut per_bar = yielder();
-        per_bar.set_param(yielder::MARGIN, 1.0);
-        per_bar.set_param(yielder::UPDATE, 1.0);
+        per_bar.set_param(range_avoid::MARGIN, 1.0);
+        per_bar.set_param(range_avoid::UPDATE, 1.0);
         let moved = yielded(per_bar.as_mut(), &input, first);
         assert_ne!(moved, input.to_vec(), "nothing was moved to begin with");
         assert_eq!(
@@ -7236,10 +7266,10 @@ mod tests {
         }];
 
         let mut device = yielder();
-        device.set_param(yielder::MARGIN, 1.0);
+        device.set_param(range_avoid::MARGIN, 1.0);
         assert_eq!(device.moved_notes(), None, "a switched-off Report answered");
 
-        device.set_param(yielder::REPORT, 1.0);
+        device.set_param(range_avoid::REPORT, 1.0);
         for _ in 0..3 {
             let _ = yielded(device.as_mut(), &input, context);
         }
@@ -7254,8 +7284,8 @@ mod tests {
         // blocks against an empty set must count nothing.
         let empty = [PitchSet::new(), PitchSet::new()];
         let mut quiet = yielder();
-        quiet.set_param(yielder::MARGIN, 1.0);
-        quiet.set_param(yielder::REPORT, 1.0);
+        quiet.set_param(range_avoid::MARGIN, 1.0);
+        quiet.set_param(range_avoid::REPORT, 1.0);
         for _ in 0..3 {
             let _ = yielded(quiet.as_mut(), &input, watching(&empty));
         }
@@ -7266,16 +7296,16 @@ mod tests {
         );
     }
 
-    /// ⛔ **`Press` with its curves flat at `level` percent** and no smoothing,
+    /// ⛔ **`Wavelyne MPE Shaper` with its curves flat at `level` percent** and no smoothing,
     /// so a gate measures the curve rather than the smoother.
     fn presser(level: f64) -> Box<dyn StockDevice> {
-        let mut device = registry::build("press", GATE_RATE, 512).expect("built");
-        for point in 0..press::POINTS {
-            device.set_param(press::PRESSURE + point, level);
-            device.set_param(press::TIMBRE + point, level);
-            device.set_param(press::BEND + point, level);
+        let mut device = registry::build("mpe_shaper", GATE_RATE, 512).expect("built");
+        for point in 0..mpe_shaper::POINTS {
+            device.set_param(mpe_shaper::PRESSURE + point, level);
+            device.set_param(mpe_shaper::TIMBRE + point, level);
+            device.set_param(mpe_shaper::BEND + point, level);
         }
-        device.set_param(press::SMOOTHING, 0.0);
+        device.set_param(mpe_shaper::SMOOTHING, 0.0);
         device
     }
 
@@ -7289,7 +7319,7 @@ mod tests {
 
     #[test]
     fn presss_index_constants_name_the_controls_the_registry_has() {
-        let spec = registry::find("press").expect("in the roster");
+        let spec = registry::find("mpe_shaper").expect("in the roster");
         let ids = [
             "pressure1",
             "pressure2",
@@ -7312,7 +7342,7 @@ mod tests {
             "release",
             "amount",
         ];
-        assert_eq!(spec.params.len(), press::COUNT);
+        assert_eq!(spec.params.len(), mpe_shaper::COUNT);
         assert_eq!(spec.params.len(), ids.len());
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
@@ -7321,15 +7351,15 @@ mod tests {
         // accident.** § 2: *"never emits … on the zone master"* — a control
         // that went to sixteen would be offering it.
         #[allow(clippy::cast_precision_loss)]
-        let members = PRESS_MEMBERS as f64;
-        assert!((spec.params[press::MEMBERS].max - members).abs() < f64::EPSILON);
+        let members = MPE_SHAPER_MEMBERS as f64;
+        assert!((spec.params[mpe_shaper::MEMBERS].max - members).abs() < f64::EPSILON);
     }
 
     #[test]
     fn a_sixteenth_note_is_refused_rather_than_stealing_a_channel() {
         // ⛔⛔ **THE REALISM LOCK**, § 2: *"never emits on more than 15 member
         // channels or on the zone master; a 16th simultaneous note reports
-        // `PressVoiceOverflow` instead of stealing a channel"*.
+        // `MpeShaperVoiceOverflow` instead of stealing a channel"*.
         //
         // ▶ **Stealing is the tempting answer and it is the wrong one.** Two
         // notes sharing a member channel share its pitch bend, so the older
@@ -7337,7 +7367,7 @@ mod tests {
         // than a missing one, and the producer would blame the instrument.
         let mut device = presser(50.0);
         let notes: Vec<TimedNote> = (60..76_u8).map(press_on).collect();
-        assert_eq!(notes.len(), PRESS_MEMBERS + 1);
+        assert_eq!(notes.len(), MPE_SHAPER_MEMBERS + 1);
 
         let out = yielded(device.as_mut(), &notes, watching(&[]));
         let sounded: Vec<u8> = out
@@ -7350,7 +7380,7 @@ mod tests {
 
         assert_eq!(
             sounded.len(),
-            PRESS_MEMBERS,
+            MPE_SHAPER_MEMBERS,
             "fifteen channels should have carried fifteen notes"
         );
         assert_eq!(
@@ -7420,16 +7450,16 @@ mod tests {
         // the device's own arithmetic — a gate that called the same function
         // would agree with a wrong answer.
         const RANGE: f64 = 48.0;
-        let mut device = registry::build("press", GATE_RATE, 512).expect("built");
-        device.set_param(press::RANGE, RANGE);
-        device.set_param(press::SMOOTHING, 0.0);
-        device.set_param(press::RATE, PRESS_REFERENCE_HZ);
-        device.set_param(press::RELEASE, 1_000.0);
+        let mut device = registry::build("mpe_shaper", GATE_RATE, 512).expect("built");
+        device.set_param(mpe_shaper::RANGE, RANGE);
+        device.set_param(mpe_shaper::SMOOTHING, 0.0);
+        device.set_param(mpe_shaper::RATE, MPE_SHAPER_REFERENCE_HZ);
+        device.set_param(mpe_shaper::RELEASE, 1_000.0);
         // ⚠ A shape with a corner in it, so a device that ignored the middle
         // points and interpolated end to end would be caught.
         let shape = [0.0, 100.0, 25.0, 75.0];
         for (point, level) in shape.iter().enumerate() {
-            device.set_param(press::BEND + point, *level);
+            device.set_param(mpe_shaper::BEND + point, *level);
         }
 
         let mut emitted: Vec<(u32, f32)> = Vec::new();
@@ -7479,7 +7509,7 @@ mod tests {
         // timbre centred, bend at nothing — so a producer can hear what the
         // device is doing by turning it.
         let mut device = presser(100.0);
-        device.set_param(press::AMOUNT, 0.0);
+        device.set_param(mpe_shaper::AMOUNT, 0.0);
         let out = yielded(device.as_mut(), &[press_on(64)], watching(&[]));
         for event in &out {
             match event.message {
@@ -7517,13 +7547,13 @@ mod tests {
         let held: Vec<u8> = (0..3).map(|_| 64).collect();
         let render = |mode: f64| -> (Vec<f32>, Vec<u8>) {
             let mut device = presser(50.0);
-            device.set_param(press::RANGE, 12.0);
-            device.set_param(press::QUANTISE, mode);
+            device.set_param(mpe_shaper::RANGE, 12.0);
+            device.set_param(mpe_shaper::QUANTISE, mode);
             // ⚠ A curve that lands between semitones on purpose.
-            device.set_param(press::BEND, 62.0);
-            device.set_param(press::BEND + 1, 62.0);
-            device.set_param(press::BEND + 2, 62.0);
-            device.set_param(press::BEND + 3, 62.0);
+            device.set_param(mpe_shaper::BEND, 62.0);
+            device.set_param(mpe_shaper::BEND + 1, 62.0);
+            device.set_param(mpe_shaper::BEND + 2, 62.0);
+            device.set_param(mpe_shaper::BEND + 3, 62.0);
             let out = yielded(device.as_mut(), &[press_on(64)], watching(&[]));
             let bends = out
                 .iter()

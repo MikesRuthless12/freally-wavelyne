@@ -43,6 +43,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -215,7 +216,10 @@ fn song() -> (Session, [TrackId; 3]) {
         "Lead Vox",
         &vocal(),
         -10.0,
-        vec![stock("vise", &[("threshold", -50.0), ("ratio", 10.0)])],
+        vec![stock(
+            "compressor",
+            &[("threshold", -50.0), ("ratio", 10.0)],
+        )],
     );
     (session, [kick, bass, vox])
 }
@@ -367,10 +371,10 @@ fn the_masters_limiter_is_the_one_the_stock_door_makes() {
         .last()
         .expect("a limiter at the end of the master's chain");
     let door =
-        wavelyne_app::plugins::stock_device("ceiling").expect("the True-Peak Limiter is stock");
+        wavelyne_app::plugins::stock_device("limiter").expect("the Wavelyne Limiter is stock");
     assert!(
         door.latency_samples > 0,
-        "the True-Peak Limiter looks ahead"
+        "the Wavelyne Limiter looks ahead"
     );
     assert_eq!(
         limiter.latency_samples, door.latency_samples,
@@ -410,7 +414,7 @@ fn a_card_its_group_switched_off_is_left_as_it_is() {
     let (mut session, [_, _, vox]) = song();
     let held = session.project().track(vox).expect("the vocal").clone();
     let compressor = held.chain.devices[0].id;
-    let eq = stock("hilt", &[]);
+    let eq = stock("channel_strip", &[]);
     let eq_id = eq.id;
     commit(
         &mut session,

@@ -11,11 +11,11 @@
 //!
 //! # ⛔ WHAT THIS GATE CANNOT DO, SAID OUT LOUD
 //!
-//! ⚠ No test can tell *"Modelled Synth"* from *"Pale Hymnal"* by reading it.
+//! ⚠ No test can tell *"Wavelyne Modelled Synth"* from *"Pale Hymnal"* by reading it.
 //! What it **can** do is hold the two lists that a future change would have to
 //! argue with: the fourteen codenames that were retired, and the competitors'
 //! names that must never appear. ▶ A new device called `Anvil` slips past this
-//! file — but a new device called `Simpler`, or a quiet revert of `Crucible`,
+//! file — but a new device called `Simpler`, or a quiet revert of `Wavelyne Modelled Synth`,
 //! does not, and those are the two ways this actually goes wrong.
 
 use wavelyne_dsp::registry;
@@ -44,7 +44,7 @@ const RETIRED: &[&str] = &[
 
 /// ⛔ **Names Ableton Live and FL Studio already own.**
 ///
-/// ⚠ **Compared whole, never as a substring.** *"Multiband Compressor"*
+/// ⚠ **Compared whole, never as a substring.** *"Wavelyne Multiband"*
 /// contains *"Compressor"* and is nobody's product name; a substring rule would
 /// refuse half the roster and be switched off within a week, which is how a gate
 /// stops being one.
@@ -146,7 +146,7 @@ fn the_gate_is_looking_at_a_roster_at_all() {
 #[test]
 fn no_device_carries_a_retired_codename() {
     // ⛔⛔ **THE REVERT GATE.** ▶ The fourteen instruments were forge-themed —
-    // Crucible, Flint, Armory, Hammer, Ember — and the owner asked for names
+    // Wavelyne Modelled Synth, Wavelyne Sampler, Wavelyne Multisampler, Wavelyne Drum Sampler, Wavelyne Track Replay — and the owner asked for names
     // that say what the thing does. ⚠ A revert is otherwise completely silent:
     // the product builds, every test passes, and only a producer opening the
     // browser would see it.
@@ -186,7 +186,7 @@ fn the_competitor_list_would_actually_catch_something() {
         "the competitor list no longer contains what it claims to",
     );
     assert!(
-        !THEIRS.contains(&"Modelled Synth"),
+        !THEIRS.contains(&"Wavelyne Modelled Synth"),
         "the competitor list is matching this product's own names",
     );
 }
@@ -200,8 +200,21 @@ fn every_type_id_that_shipped_is_still_there() {
     // survive in there on purpose. ⚠ These fifteen are the ones the rename
     // touched, so they are the ones worth pinning.
     for wanted in [
-        "crucible", "flint", "armory", "bench", "hammer", "skin", "bronze", "sideband", "quiver",
-        "outpost", "ember", "filings", "muster", "salvage", "rake",
+        "modelled_synth",
+        "sampler",
+        "multisampler",
+        "drum_machine",
+        "drum_sampler",
+        "drums",
+        "cymbals",
+        "fm_percussion",
+        "instrument_rack",
+        "hardware",
+        "track_replay",
+        "granular_player",
+        "section_player",
+        "folder_kit",
+        "strummer",
     ] {
         assert!(
             registry::find(wanted).is_some(),

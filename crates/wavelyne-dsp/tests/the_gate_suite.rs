@@ -25,8 +25,8 @@
 //!   *shape* the same gate protects — four block sizes, every extreme — which
 //!   catches a `Vec::resize` that panics or produces garbage rather than one
 //!   that quietly succeeds.
-//! - **Gate 6** — `Hone` against the piano roll's scale model — needs the
-//!   project model a device cannot see. `Hone` carries its own scale table and
+//! - **Gate 6** — `Wavelyne Scale` against the piano roll's scale model — needs the
+//!   project model a device cannot see. `Wavelyne Scale` carries its own scale table and
 //!   the honest limit is written in `devices::note`.
 //! - **Gates 10 and 11** — trademarks, themes, locales, contrast — run from the
 //!   front end and from `scripts/check-product-names.mjs`, which is where the
@@ -298,10 +298,10 @@ fn every_device_declares_the_delay_it_actually_has() {
     // ## ⛔ Why this does NOT simply compare the declared figure to the peak
     //
     // Because a peak is not a latency, and this suite found two devices that
-    // prove it. `Toll` declares zero and peaks at **1 332** — it is a resonator,
+    // prove it. `Wavelyne Resonator` declares zero and peaks at **1 332** — it is a resonator,
     // and its ring builds after an impulse that went through immediately. Its
     // declaration is right and a peak comparison calls it a 27 ms lie.
-    // `Strand`'s window rings 517 samples **before** its peak, so an onset
+    // `Wavelyne Resynth`'s window rings 517 samples **before** its peak, so an onset
     // comparison calls its honest 1 024 a lie in the other direction.
     //
     // ▶ So both ends are measured and each is asserted for what it can prove:
@@ -414,7 +414,7 @@ fn a_device_that_plays_its_own_pattern_is_silent_only_when_stopped() {
 
 #[test]
 fn every_device_renders_the_same_thing_twice() {
-    // ⛔⛔ **§ 4 GATE 4.** ▶ *"Re-rolling `Feint` must not move `Wear`."* Every
+    // ⛔⛔ **§ 4 GATE 4.** ▶ *"Re-rolling `Wavelyne Stutter` must not move `Wavelyne Lo-Fi`."* Every
     // stream is drawn from `rng::stream(seed, domain)` under the project's seed,
     // never from a shared generator in call order — so two fresh devices on one
     // input agree sample for sample, and a bounce sounds like what was heard.
@@ -457,7 +457,14 @@ fn the_seeded_devices_move_with_the_seed_and_not_with_each_other() {
     // ⚠ `granular` since TASK-378: Handscore's Granular scatters from the
     // project's seed through its own domain. ⚠ `doubler` since TASK-415: its
     // voices drift from the project's seed through `fx/doubler`.
-    for type_id in ["feint", "wear", "skywave", "spool", "granular", "doubler"] {
+    for type_id in [
+        "stutter",
+        "lo_fi",
+        "radio",
+        "tape_echo",
+        "granular_wash",
+        "doubler",
+    ] {
         let Some(spec) = registry::find(type_id) else {
             continue;
         };
@@ -465,7 +472,7 @@ fn the_seeded_devices_move_with_the_seed_and_not_with_each_other() {
 
         let with = |seed: u64| -> Vec<f64> {
             let mut device = registry::build(type_id, GATE_RATE, 512).expect("built");
-            if type_id == "wear" {
+            if type_id == "lo_fi" {
                 device.set_param(2, 120.0); // dropouts, so there is something to differ
                 device.set_param(8, -30.0); // crackle
             }
@@ -522,7 +529,7 @@ fn a_note_device_reports_an_overflow_rather_than_dropping_notes() {
     //
     // ⚠ **Paired with a presence assertion**: a device that emitted nothing
     // would never overflow, so it must first be shown to fill the buffer.
-    let mut runner = registry::build("runner", GATE_RATE, 512).expect("runner is built");
+    let mut runner = registry::build("arpeggiator", GATE_RATE, 512).expect("runner is built");
     // The fastest rate into the most octaves, which is § 4's own case.
     runner.set_param(0, 8.0); // a thirty-second
     runner.set_param(2, 5.0); // six octaves
@@ -554,7 +561,7 @@ fn a_note_device_reports_an_overflow_rather_than_dropping_notes() {
         };
         4
     ];
-    let mut cramped = registry::build("runner", GATE_RATE, 512).expect("built");
+    let mut cramped = registry::build("arpeggiator", GATE_RATE, 512).expect("built");
     cramped.set_param(0, 8.0);
     cramped.set_param(2, 5.0);
     let mut stream = NoteStream::new(&held, &mut output, 48_000, context);
@@ -638,7 +645,7 @@ fn no_note_device_leaves_a_note_sounding_after_an_all_off() {
 /// ▶ **Wow and flutter are not a magnitude response.** They move the read
 /// position, which is frequency modulation, and a steady tone measured at one
 /// frequency loses energy into sidebands rather than to a filter. The loss
-/// grows with frequency — `Oxide` measures **−3.03 dB at 4 kHz** and −0.21 dB at
+/// grows with frequency — `Wavelyne Tape` measures **−3.03 dB at 4 kHz** and −0.21 dB at
 /// 1 kHz at its defaults — so a magnitude comparison at the top of the axis is
 /// measuring the flutter rather than the tape.
 ///
@@ -672,7 +679,7 @@ fn every_curve_a_device_draws_is_the_curve_it_applies() {
     // ## ⛔ The SHAPE is asserted, and the overall level is not. Here is why.
     //
     // ▶ A curve says where a device dips and lifts. Its height on the page is
-    // the device's gain staging, and for `Furnace` that is three triode stages
+    // the device's gain staging, and for `Wavelyne Amp Head` that is three triode stages
     // and a feedback loop whose small-signal slope could only be put in the
     // drawn curve by writing the valve model a second time — in a place nothing
     // holds to the first, which is the defect the "one implementation, one
@@ -681,7 +688,7 @@ fn every_curve_a_device_draws_is_the_curve_it_applies() {
     // decibel of the audio.
     //
     // ⛔ **Measured at −60 dBFS**, because a frequency response is a
-    // small-signal quantity. `Furnace` answers −7.97 dB at 80 Hz to a −20 dBFS
+    // small-signal quantity. `Wavelyne Amp Head` answers −7.97 dB at 80 Hz to a −20 dBFS
     // tone and −0.01 dB to a quiet one; the first number is its compression, not
     // its tone stack.
     const PROBES: [f64; 4] = [80.0, 250.0, 1_000.0, 4_000.0];
@@ -743,21 +750,21 @@ fn a_timeline_device_changes_when_the_structure_does_and_the_audio_does_not() {
     // A device that reads the structure answers differently. A device that
     // claims to and does not answers identically — which is what every plugin in
     // the world is stuck with, and what this gate exists to tell apart.
-    // ⚠ Long enough that a repeat has come back — see the note on `lantern`
+    // ⚠ Long enough that a repeat has come back — see the note on `ducking_delay`
     // below, which is what taught this gate that the length matters.
     let input = signal(LONGEST * 4);
     let with = |type_id: &str, lookahead: Lookahead| -> Vec<f64> {
         let mut device = registry::build(type_id, GATE_RATE, 512).expect("built");
-        if type_id == "waypoint" {
+        if type_id == "section_compressor" {
             device.set_param(0, -6.0); // threshold
             device.set_param(6, -40.0); // landing
             device.set_param(1, 8.0); // ratio
         }
-        if type_id == "guard" {
+        if type_id == "smart_gate" {
             device.set_param(0, -20.0); // threshold
             device.set_param(6, -60.0); // floor
         }
-        if type_id == "lantern" {
+        if type_id == "ducking_delay" {
             device.set_param(1, 85.0); // feedback
             device.set_param(2, 2.0); // flush at the boundary
             device.set_param(8, 100.0); // mix, so the tail is what is heard
@@ -800,17 +807,17 @@ fn a_timeline_device_changes_when_the_structure_does_and_the_audio_does_not() {
     };
 
     // ⚠ Every device § 2.1a claims the advantage for that is built.
-    for type_id in ["waypoint", "guard", "lantern"] {
+    for type_id in ["section_compressor", "smart_gate", "ducking_delay"] {
         let far = with(type_id, Lookahead::default());
         // ⛔ **Not one sample of the audio has changed.** Only the structure.
         let near = with(
             type_id,
             Lookahead {
                 next_section_ticks: Some(480),
-                // ⚠ **A fortieth of a beat — inside `Guard`'s Grid Bias.** It
+                // ⚠ **A fortieth of a beat — inside `Wavelyne Smart Gate`'s Grid Bias.** It
                 // was a quarter of a beat, 125 ms at 120 bpm, against a 20 ms
-                // bias; `Guard` opened for it only because of CRD7, which let
-                // any note in the whole look-ahead hold the gate open. `Guard`
+                // bias; `Wavelyne Smart Gate` opened for it only because of CRD7, which let
+                // any note in the whole look-ahead hold the gate open. `Wavelyne Smart Gate`
                 // is the one device here that reads these two.
                 next_note_ticks: Some(u64::from(Context::default().ppq) / 40),
                 next_clip_ticks: Some(u64::from(Context::default().ppq) / 40),
@@ -835,7 +842,12 @@ fn a_timeline_device_costs_nothing_to_look_ahead() {
     // pays for it; reading the arrangement's *structure* is free. A device that
     // declared latency here would have turned the advantage into the cost it
     // exists to avoid.
-    for type_id in ["waypoint", "guard", "lantern", "approach"] {
+    for type_id in [
+        "section_compressor",
+        "smart_gate",
+        "ducking_delay",
+        "fill_builder",
+    ] {
         let Some(device) = registry::build(type_id, GATE_RATE, 512) else {
             continue;
         };
@@ -903,7 +915,7 @@ fn every_built_device_has_controls_and_every_declared_one_has_none() {
 
 #[test]
 fn no_device_carries_an_impulse_response() {
-    // ⛔⛔ **§ 4 GATE 9.** ▶ *"`Foil`, `Coil`, `Chamber`, `Vault` and `Baffle`
+    // ⛔⛔ **§ 4 GATE 9.** ▶ *"`Wavelyne Plate`, `Wavelyne Spring`, `Wavelyne Reverb`, `Wavelyne Room` and `Wavelyne Cabinet`
     // are the five where a captured IR is the obvious shortcut and all five are
     // models."* An impulse response is a recording of somebody's room or
     // somebody's cabinet, and shipping one is shipping their work.
@@ -913,9 +925,21 @@ fn no_device_carries_an_impulse_response() {
     // nothing modelled here is more than a hundred. A table of that size
     // appearing in this crate is the thing to notice.
     let sources = [
-        include_str!("../src/devices/reverb.rs"),
-        include_str!("../src/devices/space.rs"),
-        include_str!("../src/devices/amp.rs"),
+        include_str!("../src/devices/reverb/mod.rs"),
+        include_str!("../src/devices/reverb/reverb_device.rs"),
+        include_str!("../src/devices/reverb/plate.rs"),
+        include_str!("../src/devices/reverb/spring.rs"),
+        include_str!("../src/devices/reverb/test_util.rs"),
+        include_str!("../src/devices/space/mod.rs"),
+        include_str!("../src/devices/space/resonator.rs"),
+        include_str!("../src/devices/space/room.rs"),
+        include_str!("../src/devices/space/test_util.rs"),
+        include_str!("../src/devices/amp/mod.rs"),
+        include_str!("../src/devices/amp/tape.rs"),
+        include_str!("../src/devices/amp/amp_head.rs"),
+        include_str!("../src/devices/amp/cabinet.rs"),
+        include_str!("../src/devices/amp/guitar_amp.rs"),
+        include_str!("../src/devices/amp/test_util.rs"),
         include_str!("../src/modal.rs"),
         include_str!("../src/fdn.rs"),
     ];
@@ -944,8 +968,8 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // mechanism nothing calls. Every test above iterates `registry::ALL`; this
     // asserts the roster is the size it claims and that the suite is therefore
     // covering all of it.
-    // ▶ 75 → 76 on 2026-10-30: the Guitar Amp (TASK-379), Freally Handscore's amp.
-    // ▶ 76 → 77 on 2026-10-31: the Granular Wash (TASK-378), Handscore's Granular.
+    // ▶ 75 → 76 on 2026-10-30: the Wavelyne Guitar Amp (TASK-379), Freally Handscore's amp.
+    // ▶ 76 → 77 on 2026-10-31: the Wavelyne Granular Wash (TASK-378), Handscore's Granular.
     // ▶ 77 → 79 on 2026-11-04: Wavelyne Doubler and Wavelyne Ducker (TASK-415,
     // TASK-416), Handscore's studio's doubler and ducker.
     // ▶ 79 → 85 on 2026-11-04: device wave 1 (TASK-442–449) — Kick Carve, Bass Unison,

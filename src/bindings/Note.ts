@@ -93,11 +93,11 @@ velocityDeviation: number,
  * ⛔⛔ **HEARD BY THE STOCK INSTRUMENTS THAT PLAY SAMPLES.** It rides on
  * the note's own strike: `wavelyne_audio::midi::Message::NoteOn`'s
  * `pan`, then `wavelyne_dsp::device::Place::pan` on its
- * `NoteMessage::On` — and the Drum Machine, `Flint`, `Armory` and
- * `Hammer` place that strike by it (`sampler::Strike::place`;
- * `Hammer` after its drive). A note effect that moves, stacks or echoes
+ * `NoteMessage::On` — and the Wavelyne Drum Machine, `Wavelyne Sampler`, `Wavelyne Multisampler` and
+ * `Wavelyne Drum Sampler` place that strike by it (`sampler::Strike::place`;
+ * `Wavelyne Drum Sampler` after its drive). A note effect that moves, stacks or echoes
  * the note keeps its place. ⚠ **Not heard**
- * by `Crucible`, `Muster` and `Quiver` — the shared synth's `note_on`
+ * by `Wavelyne Modelled Synth`, `Wavelyne Section Player` and `Wavelyne Instrument Rack` — the shared synth's `note_on`
  * takes no pan — nor by a hosted plugin, which would need CLAP's or VST
  * 3's note expressions (`wavelyne_host::Event` has none; the channel's
  * CC 10 would move every other note). ⚠ A bare `serde(default)` is right

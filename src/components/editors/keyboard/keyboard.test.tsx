@@ -105,8 +105,8 @@ function armed(pitchMod = true): ArmedPanel {
     pan: 0,
     panel: {
       id: 'device-1',
-      typeId: 'crucible',
-      name: 'Crucible',
+      typeId: 'modelled_synth',
+      name: 'Wavelyne Modelled Synth',
       whatItIs: 'The panel for the modelled engines',
       latencySamples: 0,
       latencyMs: 0,

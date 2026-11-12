@@ -1,7 +1,7 @@
 //! ⛔ **The feedback delay network** — the kernel every algorithmic reverb in
 //! Wavelyne is built on, written once.
 //!
-//! ▶ **Why one implementation.** `Chamber`, `Foil`, `Coil` and `Vault` are four
+//! ▶ **Why one implementation.** `Wavelyne Reverb`, `Wavelyne Plate`, `Wavelyne Spring` and `Wavelyne Room` are four
 //! different reverbs and three of them are models of physical objects, but the
 //! machine underneath is the same: a bank of delay lines whose outputs are
 //! mixed back into their inputs by an orthogonal matrix. What makes them
@@ -39,7 +39,7 @@ use crate::filter::{flush_denormal, OnePole};
 /// ⚠ **Sixteen, and it must stay a power of two** — the fast Hadamard transform
 /// is `log₂ N` butterfly passes and there is no such thing as one over a
 /// non-power-of-two. Sixteen is also where echo density stops being countable:
-/// § 2 asks `Chamber` for a thousand echoes per second within 40 ms, and each
+/// § 2 asks `Wavelyne Reverb` for a thousand echoes per second within 40 ms, and each
 /// line feeds every other one every time round.
 pub const LINES: usize = 16;
 
@@ -185,7 +185,7 @@ impl Fdn {
     /// decay TIMES.**
     ///
     /// ▶ **CRD2.** The low band's "ratio" used to be a DC gain of `ratio`
-    /// applied on every pass on top of the decay gain — so at `Chamber`'s
+    /// applied on every pass on top of the decay gain — so at `Wavelyne Reverb`'s
     /// default 1.8 s and Low Decay 1.2, the shortest line gave back
     /// `1.2 × 0.914 = 1.097` of its bass every pass and a bass note ran off to
     /// infinity. A ratio of decay times is, per line, a gain of
@@ -222,7 +222,7 @@ impl Fdn {
     /// "damping off" that ran the filter anyway shortened a 1 s tail to 0.92 s.
     /// The decay control would then be a decay *suggestion*, which is exactly
     /// the defect `the_decay_time_is_the_decay_time` exists to prevent. Skipping
-    /// a stage rather than running it at unity — the same rule `Stance` follows,
+    /// a stage rather than running it at unity — the same rule `Wavelyne Utility` follows,
     /// and here it is the difference between meeting the spec's 5 % and missing
     /// it by 8.
     pub fn set_damping(&mut self, corner_hz: f64, sample_rate: f64) {
@@ -289,7 +289,7 @@ impl Fdn {
         // rows into the left and the odd rows into the right — and a Hadamard's
         // even rows sum to lines 0 and 1 alone, its odd rows to the same two
         // with a sign. The "stereo" tank was `a+b` and `a−b` of two lines out
-        // of sixteen: both sides heard both inputs identically, so `Foil`'s
+        // of sixteen: both sides heard both inputs identically, so `Wavelyne Plate`'s
         // Driver Position (how unequally the sides are fed) did nothing, and
         // fourteen lines' worth of echo density never reached the output.
         // Now each side hears the eight lines its own input feeds, with the
@@ -304,8 +304,8 @@ impl Fdn {
             // ⚠ **No modulation, no `sin`.** Sixteen per frame for a wander of
             // `0 · sin(x)`, which is a signed zero, and a line length plus a
             // signed zero is the line length — every length is at least a few
-            // hundred samples. `Coil`, `Vault` and `Baffle` never modulate, and
-            // `Chamber` and `Foil` do not at a Modulation of zero.
+            // hundred samples. `Wavelyne Spring`, `Wavelyne Room` and `Wavelyne Cabinet` never modulate, and
+            // `Wavelyne Reverb` and `Wavelyne Plate` do not at a Modulation of zero.
             let length = if modulation == 0.0 {
                 self.lengths[index]
             } else {
@@ -491,7 +491,7 @@ mod tests {
 
     #[test]
     fn the_decay_time_is_the_decay_time() {
-        // ⛔⛔ **`Chamber`'s acceptance, on the kernel it is built from**: the
+        // ⛔⛔ **`Wavelyne Reverb`'s acceptance, on the kernel it is built from**: the
         // measured RT60 **within 5 %** of the set value. ▶ It is the one number
         // a producer sets by reading rather than by ear, so a reverb whose "2 s"
         // is 1.4 s is a reverb whose panel lies — and every device that uses
@@ -501,7 +501,7 @@ mod tests {
         // tank is genuinely lumpy.** Each line is attenuated ONCE per traversal,
         // so a 0.2 s decay through 75 ms lines has three steps in it and its
         // envelope is a staircase rather than a curve — which is what a small
-        // room actually sounds like, and why `Chamber` has a Size control at
+        // room actually sounds like, and why `Wavelyne Reverb` has a Size control at
         // all. Measuring a short decay at hall size would be measuring the
         // wrong instrument.
         for (target, size) in [
@@ -593,7 +593,7 @@ mod tests {
         //
         // ▶ The low band's "multiplier" was a DC gain of `ratio` applied on
         // every pass round the loop, ON TOP of the per-line decay gain. At
-        // `Chamber`'s defaults — 1.8 s, Low Decay 1.2 — the shortest line
+        // `Wavelyne Reverb`'s defaults — 1.8 s, Low Decay 1.2 — the shortest line
         // gives back 0.914 of itself a pass, and 1.2 × 0.914 is 1.097: every
         // pass round the tank made the bass LOUDER, and a 100 Hz note ran off
         // to infinity and then to NaN. A ratio has to be applied to the RT60,
@@ -663,7 +663,7 @@ mod tests {
         // ⛔⛔ **CRD15 — THE OUTPUT TAPPED TWO LINES OF SIXTEEN.** Summing the
         // Hadamard's even rows gives back only lines 0 and 1, and the odd rows
         // the same two with a sign — so the "stereo" pair was `a+b` and `a−b`
-        // of two lines, both sides heard both inputs identically, and `Foil`'s
+        // of two lines, both sides heard both inputs identically, and `Wavelyne Plate`'s
         // Driver Position (which sets how much each side is fed) moved
         // nothing. The taps now read every line.
         let mut network = Fdn::new(RATE);

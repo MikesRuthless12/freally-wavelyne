@@ -74,11 +74,11 @@ fn every_declared_audition_actually_makes_a_sound() {
 
 #[test]
 fn the_tail_is_where_the_sound_actually_is_for_a_struck_voice() {
-    // ⛔ **The reason `hold_ms` and `tail_ms` are two numbers.** `Sideband` is
+    // ⛔ **The reason `hold_ms` and `tail_ms` are two numbers.** `Wavelyne FM Percussion` is
     // struck and released in 60 ms and rings for two and a half seconds; if the
     // release cut the voice off, the demonstration would be a click. ⚠ This
     // measures the second half of the buffer, which is entirely tail.
-    let rendered = audition::render("sideband", RATE).expect("built");
+    let rendered = audition::render("fm_percussion", RATE).expect("built");
     let half = rendered.samples.len() / 2;
     let tail_peak = rendered.samples[half..]
         .iter()
@@ -94,10 +94,10 @@ fn a_sampler_with_nothing_loaded_declares_no_audition() {
     // ⛔ **The honest half.** Four instruments cannot sound without a file, and
     // the product says so rather than offering a button that plays nothing.
     //
-    // ⚠ **The drum machine (`bench`, TASK-380) takes a file on a pad and needs
+    // ⚠ **The drum machine (`drum_machine`, TASK-380) takes a file on a pad and needs
     // none**: its kits are its own. So it is held to the other half — it
     // demonstrates itself, audibly, with nothing loaded.
-    let own_sounds = ["bench"];
+    let own_sounds = ["drum_machine"];
     let mut samplers = 0;
     for spec in registry::ALL.iter().filter(|s| s.status == Status::Built) {
         if spec.category != Category::Instrument || spec.samples.is_empty() {
@@ -141,14 +141,14 @@ fn the_percussion_voices_are_not_level_calibrated_and_this_says_so() {
     //
     // | device     | raw peak | dBFS  |
     // |------------|----------|-------|
-    // | `Skin`     |    52.85 |   +34 |
-    // | `Bronze`   |    12.04 |   +21 |
-    // | `Crucible` |     0.31 |   −10 |
-    // | `Muster`   |     0.32 |   −10 |
-    // | `Sideband` |     0.05 |   −26 |
+    // | `Wavelyne Drums`     |    52.85 |   +34 |
+    // | `Wavelyne Cymbals`   |    12.04 |   +21 |
+    // | `Wavelyne Modelled Synth` |     0.31 |   −10 |
+    // | `Wavelyne Section Player`   |     0.32 |   −10 |
+    // | `Wavelyne FM Percussion` |     0.05 |   −26 |
     //
-    // ⚠ **The `Level` trims are applied and working** — `Skin` defaults to
-    // −6 dB and `Bronze` to −9. The modelled voices underneath them are simply
+    // ⚠ **The `Level` trims are applied and working** — `Wavelyne Drums` defaults to
+    // −6 dB and `Wavelyne Cymbals` to −9. The modelled voices underneath them are simply
     // not calibrated, against full scale or against each other.
     //
     // ⛔ **This test asserts the CURRENT state, deliberately.** Retuning three
@@ -157,8 +157,8 @@ fn the_percussion_voices_are_not_level_calibrated_and_this_says_so() {
     // fails, and the failure is the reminder to update the table above and the
     // CHANGELOG entry that quotes it.
     let skin = audition::render_device(
-        registry::build("skin", RATE, 512).expect("built").as_mut(),
-        registry::find("skin")
+        registry::build("drums", RATE, 512).expect("built").as_mut(),
+        registry::find("drums")
             .and_then(|s| s.audition)
             .expect("has one"),
         RATE,

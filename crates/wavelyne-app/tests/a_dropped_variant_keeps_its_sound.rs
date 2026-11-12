@@ -41,6 +41,7 @@ use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -282,7 +283,7 @@ fn a_part_naming_a_variant_lands_on_it_and_is_not_named() {
     // ⛔ **Seeded on the engine its patch plays on.** The Engine selector is
     // the first control, and a cello's own engine — Bowed — would un-pin the
     // Pizzicato's String patch the first time the graph applied it.
-    let Some(spec) = wavelyne_dsp::registry::find("crucible") else {
+    let Some(spec) = wavelyne_dsp::registry::find("modelled_synth") else {
         panic!("crucible is not in the roster");
     };
     let pizz = instrument(&project, "Pizz");

@@ -2394,6 +2394,16 @@
     "viewAgreement": "Overeenkomst bekijken",
     "layout": {
       "atDefault": "Dit is al de standaard."
+    },
+    "perfMeter": "Prestatiemeter",
+    "perfMeterDescription": "De audio-, CPU- en geheugenwaarden in de titelbalk, links van de paneelknoppen.",
+    "perfFigures": {
+      "audio": "Audiowaarde",
+      "audioDescription": "Hoe dicht de audiothread tegen zijn deadline aan draait.",
+      "cpu": "CPU-waarde",
+      "cpuDescription": "Het aandeel van Wavelyne in de processor, tegenover dat van de hele machine.",
+      "ram": "Geheugenwaarde",
+      "ramDescription": "Het geheugen van Wavelyne, tegenover wat de machine in gebruik en geïnstalleerd heeft."
     }
   },
   "shortcuts": {
@@ -3038,7 +3048,7 @@
       "leftAlone": "Gelaten zoals ze waren: {{names}}",
       "levels": "Het niveau van elke partij, naar haar rol",
       "making": "Bezig met mixen…",
-      "master": "Op de master: true-peak-limiter op {{ceiling}} dBTP met {{gain}} dB erin, daarna de masterfader op {{fader}} dB.",
+      "master": "Op de master: Wavelyne Limiter op {{ceiling}} dBTP met {{gain}} dB erin, daarna de masterfader op {{fader}} dB.",
       "misses": "De master haalt {{lufs}} LUFS met pieken op {{peak}} dBTP en mist de {{target}} LUFS van {{name}} binnen {{tolerance}} LU onder {{ceiling}} dBTP: de mix vraagt meer limiting dan de limiter kan geven.",
       "moved": "Het project is veranderd terwijl er werd geluisterd — druk nog een keer op Mix het voor me.",
       "noTick": "Vink eerst een bestemming aan: Mix het voor me laat de master landen op de eerste aangevinkte.",
@@ -3654,5 +3664,60 @@
     "noSubs": "Nog geen Wavelyne Sub in dit project",
     "insertPair": "Het paar invoegen",
     "insertPairHint": "Wavelyne Sub en daarna een gekoppelde Wavelyne Width op het gekozen spoor"
+  },
+  "perf": {
+    "label": "Prestaties",
+    "cpu": "CPU",
+    "ram": "RAM",
+    "ramOf": "{{app}} / {{used}} van {{total}}",
+    "open": "Prestatiedetails",
+    "hints": {
+      "rate": "Het audioapparaat draait op {{rate}}, in blokken van {{frames}} samples: elk {{ms}}.",
+      "rateOnly": "Het audioapparaat draait op {{rate}}.",
+      "idle": "Er draait geen audioapparaat, dus er is nog niets te meten.",
+      "audio": "De audiothread: hoe lang een blok duurt tegenover zijn eigen lengte, over de laatste seconde: gemiddeld {{mean}}, op het langst {{peak}}. Bij 100 % komt een blok te laat en hoor je een onderbreking.",
+      "late": "Te late blokken in de laatste seconde: {{late}}.",
+      "cpu": "Het aandeel van Wavelyne in de processor (de app, de sandboxes van de plug-ins en de hulpprocessen): {{app}}, tegenover {{machine}} voor de hele machine, over {{threads}} threads.",
+      "ram": "Het geheugen van Wavelyne (de app, de sandboxes van de plug-ins en de hulpprocessen): {{app}}, tegenover wat de machine in gebruik heeft: {{used}} van {{total}}.",
+      "open": "Opent de details: de audiothread, de laatste minuut, elk proces, de zwaarste sporen en apparaten, en de machine."
+    },
+    "detail": {
+      "reads": "De waarden tonen",
+      "readsWhy": "Of de waarden in de titelbalk het gemiddelde van de laatste seconde zijn of de piek: het langste blok van de seconde, en de hoogste CPU en het hoogste geheugen van de laatste minuut.",
+      "mean": "Gemiddeld",
+      "peak": "Piek",
+      "audioThread": "Audiothread",
+      "meanBlock": "Gemiddeld blok",
+      "peakBlock": "Langste blok",
+      "budget": "Budget per blok",
+      "late": "Te late blokken, laatste seconde",
+      "xruns": "Onderbrekingen sinds het wissen",
+      "buffer": "Buffer",
+      "samples": "{{frames}} samples",
+      "rate": "Samplefrequentie",
+      "latency": "Latentie van plug-ins",
+      "noAudio": "Er draait geen audioapparaat.",
+      "history": "Laatste 60 seconden",
+      "machine": "Deze machine",
+      "processes": "Processen",
+      "process": "Proces",
+      "plugin": "{{name}} (plug-in-sandbox)",
+      "pluginUnnamed": "Een plug-in-sandbox",
+      "interface": "Interface (webweergave)",
+      "mixsir": "Telefoonserver (MixSir)",
+      "room": "Verbinding van de Ruimte",
+      "heaviest": "Het zwaarst op de audiothread",
+      "timed": "Door de engine zelf gemeten, alleen zolang deze details open zijn.",
+      "measuring": "Meten…",
+      "on": "op {{track}}",
+      "threads": "Belasting per thread",
+      "thread": "Thread {{n}}: {{load}}",
+      "memUsed": "In gebruik",
+      "memAvailable": "Beschikbaar",
+      "memCommitted": "Toegezegd",
+      "memInstalled": "Geïnstalleerd",
+      "under": "minder dan {{total}}",
+      "notKept": "dit systeem houdt dit niet bij"
+    }
   }
 }

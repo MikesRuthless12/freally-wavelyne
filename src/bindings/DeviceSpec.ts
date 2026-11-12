@@ -12,19 +12,17 @@ import type { Status } from "./Status";
  */
 export type DeviceSpec = { 
 /**
- * What `DeviceKind::Stock { type_id }` carries. ⛔ Stable for ever: it is
- * in every `.wavelyne` file that ever used the device.
+ * What `DeviceKind::Stock { type_id }` carries — the key a saved project,
+ * a chain preset and a recipe line store.
  *
- * ⛔⛔ **AND THAT IS WHY FOURTEEN OF THEM STILL READ AS CODENAMES.** ▶ The
- * instruments were renamed on 2026-09-16 at the owner's instruction —
- * *"change all the names for my audio/midi effects plugins to regular
- * names"* — and **only [`Self::name`] moved.** `crucible`, `flint`,
- * `armory`, `hammer`, `skin`, `bronze`, `quiver` and the rest stay exactly
- * as they were, because this string is the key a saved project stores: a
- * producer who opened last week's `.wavelyne` after a `type_id` rename
- * would find every instrument gone, replaced by the missing-device
- * placeholder, with no way back. ⚠ A codename in here is not an oversight
- * to tidy up later; tidying it up is the defect.
+ * ⛔⛔ **RENAMED ONCE, AND EVERY OLD ONE STILL READS.** ▶ The ids were
+ * codenames (`whetstone`, `vise`, `crucible`) until the owner's rename of
+ * 2026-11-12 made them the device's plain name (`eq`, `compressor`,
+ * `modelled_synth`). A project saved before it names the old id, so
+ * [`crate::renamed`] keeps every one of them and every reader that takes an
+ * id from outside the running app asks it: an old id becomes today's, never
+ * the missing-device placeholder. ⚠ A rename that skipped that table would
+ * empty every rack a producer has saved.
  */
 typeId: string, 
 /**
@@ -40,7 +38,7 @@ name: string,
  * `build-audio-midi-prompts.md` § 1: *"the search index over that column is
  * not optional — it is the only thing making an evocative name usable, and
  * shipping the names without it makes the whole set worse than generic
- * ones."* A producer who types "compressor" finds `Vise`.
+ * ones."* A producer who types "compressor" finds `Wavelyne Compressor`.
  */
 whatItIs: string, 
 /**
@@ -77,8 +75,8 @@ params: Array<ParamSpec>,
  *
  * ▶ **A control is a number; a sample is not.** [`ParamSpec`] carries
  * `f64` because the audio thread may not see a `String`, so seven
- * instruments — `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings`,
- * `Salvage` — had a `Sample` row in their spec that no control could
+ * instruments — `Wavelyne Sampler`, `Wavelyne Multisampler`, `Wavelyne Drum Machine`, `Wavelyne Drum Sampler`, `Wavelyne Track Replay`, `Wavelyne Granular Player`,
+ * `Wavelyne Folder Kit` — had a `Sample` row in their spec that no control could
  * express, and were `Declared` for exactly that reason. The panel draws a
  * drop target per slot, the `.wavelyne` file stores a path against the slot's
  * `id`, and the host decodes off-thread and calls
@@ -91,7 +89,7 @@ samples: Array<SampleSlot>,
  *
  * ▶ **A name and a sentence are not a sound.** The browser lists
  * seventy-five devices by an evocative name and a line of plain English,
- * and a producer deciding between `Crucible` and `Muster` cannot hear
+ * and a producer deciding between `Wavelyne Modelled Synth` and `Wavelyne Section Player` cannot hear
  * either without putting one on a track, drawing a note and pressing play.
  * This is the note to play, how hard, and for how long.
  *

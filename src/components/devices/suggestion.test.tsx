@@ -31,7 +31,7 @@ vi.mock('../../state/suggest', () => ({ suggestStrip, applyStripSuggestion }));
 
 const { StripSuggestion } = await import('./StripSuggestion');
 
-/** A Precision EQ's suggestion for a planted 2.5 kHz ring. */
+/** An Wavelyne EQ's suggestion for a planted 2.5 kHz ring. */
 function resonance(): Suggestion {
   return {
     track: 'track-1',

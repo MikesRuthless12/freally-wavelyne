@@ -90,7 +90,7 @@ pub const MAX_PRESET_DEVICES: usize = crate::track::MAX_CHAIN_LENGTH;
 /// ⛔ **The most sample slots one device in a preset may declare.**
 ///
 /// ⚠ A bound against untrusted input, not a product limit. The widest slot list
-/// on the roster is `Bench`'s and `Salvage`'s sixteen pads; sixty-four leaves
+/// on the roster is `Wavelyne Drum Machine`'s and `Wavelyne Folder Kit`'s sixteen pads; sixty-four leaves
 /// room and still refuses a file claiming four billion.
 pub const MAX_PRESET_SAMPLES: usize = 64;
 
@@ -496,9 +496,9 @@ mod tests {
         // reverb is a different sound from a reverb before a compressor.
         let chain = DeviceChain {
             devices: vec![
-                stock("hilt", vec![120.0, 0.7]),
+                stock("channel_strip", vec![120.0, 0.7]),
                 hosted("com.example.comp", "2.1.0", vec![9, 8, 7, 6]),
-                stock("temper", vec![1.0, 2.0, 3.0]),
+                stock("program_eq", vec![1.0, 2.0, 3.0]),
             ],
         };
         let bytes = save("Vocal chain", &chain, &no_samples);
@@ -520,7 +520,7 @@ mod tests {
         // preset would make two racks claim the same device, and every operation
         // that finds a device by id would then find the wrong one.
         let chain = DeviceChain {
-            devices: vec![stock("hilt", vec![1.0])],
+            devices: vec![stock("channel_strip", vec![1.0])],
         };
         let bytes = save("One", &chain, &no_samples);
         let first = load(&bytes, &nothing_installed).expect("loads");
@@ -535,9 +535,9 @@ mod tests {
         // the right order and a placeholder they can point at the file.
         let chain = DeviceChain {
             devices: vec![
-                stock("hilt", vec![1.0]),
+                stock("channel_strip", vec![1.0]),
                 hosted("com.nobody.has.this", "1.0.0", vec![1, 2, 3]),
-                stock("temper", vec![2.0]),
+                stock("program_eq", vec![2.0]),
             ],
         };
         let bytes = save("Shared", &chain, &no_samples);
@@ -635,7 +635,7 @@ mod tests {
                 serde_json::json!({
                     // ⚠ Internally tagged: `DeviceKind` carries its own
                     // `kind` discriminant, which is what `.wavelyne` writes too.
-                    "kind": { "kind": "stock", "typeId": "hilt" },
+                    "kind": { "kind": "stock", "typeId": "channel_strip" },
                     "domain": "audio",
                     "enabled": true,
                 })
@@ -666,7 +666,7 @@ mod tests {
         let good = save(
             "Real",
             &DeviceChain {
-                devices: vec![stock("hilt", vec![1.0])],
+                devices: vec![stock("channel_strip", vec![1.0])],
             },
             &no_samples,
         );

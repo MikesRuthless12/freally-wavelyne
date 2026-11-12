@@ -589,7 +589,7 @@ mod tests {
             "⛔ a swap changed the instrument"
         );
         assert!(
-            render("vise", 48_000.0).is_none(),
+            render("compressor", 48_000.0).is_none(),
             "an effect has no one-shot"
         );
     }

@@ -2,7 +2,7 @@
 //!
 //! ▶ TASK-374's measurement (`wavelyne-dsp`'s `the_rock_guitars_measured.rs`)
 //! found three things wrong with the factory Electric Guitar played into the
-//! Guitar Amp as a producer would first build it: its own delay and reverb go
+//! Wavelyne Guitar Amp as a producer would first build it: its own delay and reverb go
 //! *into* the amp; the string hits the amp near 0 dBFS, so Crunch is saturated
 //! flat (0.2–0.3 dB between a soft and a hard chord); and at 0 dB trims the amped
 //! track is 15–19 dB quieter than the dry guitar. The browser's two factory
@@ -45,6 +45,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -168,15 +169,15 @@ fn steady_db(frames: &[[f64; CHANNELS]]) -> f64 {
     10.0 * power.max(1e-30).log10()
 }
 
-/// The Input trim of `chain`'s Guitar Amp (dB), for a failure's sentence.
+/// The Input trim of `chain`'s Wavelyne Guitar Amp (dB), for a failure's sentence.
 fn amp_input(chain: &DeviceChain) -> f64 {
-    let at = registry::find("amp")
+    let at = registry::find("guitar_amp")
         .and_then(|spec| spec.index_of("input"))
-        .unwrap_or_else(|| panic!("the Guitar Amp has an Input"));
+        .unwrap_or_else(|| panic!("the Wavelyne Guitar Amp has an Input"));
     chain
         .devices
         .iter()
-        .find(|device| matches!(&device.kind, DeviceKind::Stock { type_id } if type_id == "amp"))
+        .find(|device| matches!(&device.kind, DeviceKind::Stock { type_id } if type_id == "guitar_amp"))
         .and_then(|amp| amp.params.get(at).copied())
         .unwrap_or(f64::NAN)
 }
@@ -233,12 +234,14 @@ fn the_guitar_is_the_factory_electric_with_its_own_delay_and_reverb_off() {
             .collect();
         // ⛔ The instrument first, the amp next, the delay and reverb after it.
         assert_eq!(kinds.first(), Some(&DRY_ELECTRIC), "{id}: {kinds:?}");
-        assert_eq!(kinds.get(1), Some(&"amp"), "{id}: {kinds:?}");
+        assert_eq!(kinds.get(1), Some(&"guitar_amp"), "{id}: {kinds:?}");
         let after: Vec<&str> = kinds[2..].to_vec();
-        let echo = after.iter().any(|kind| ["relay", "spool"].contains(kind));
+        let echo = after
+            .iter()
+            .any(|kind| ["delay", "tape_echo"].contains(kind));
         let room = after
             .iter()
-            .any(|kind| ["chamber", "foil", "coil"].contains(kind));
+            .any(|kind| ["reverb", "plate", "spring"].contains(kind));
         assert!(
             echo && room,
             "{id}: no delay and reverb after the amp: {kinds:?}"

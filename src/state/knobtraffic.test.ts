@@ -37,7 +37,7 @@ vi.mock('./seam', () => ({ absorb: vi.fn() }));
 const backend = vi.mocked(callBackend);
 
 /** What the backend answers a knob with. */
-const PANEL = { title: 'Studio Compressor', controls: [] } as never;
+const PANEL = { title: 'Wavelyne Compressor', controls: [] } as never;
 const ANSWER = { seam: {}, panel: PANEL } as never;
 
 describe('⛔ turning a knob', () => {

@@ -140,7 +140,7 @@ impl Coefficients {
     /// ⛔ **The same frequency as a band-pass of `q`, 0 dB at its centre** —
     /// for a band whose width moves every sample while its frequency does
     /// not: one division, where a whole design is a `tan` and a `powf`.
-    /// `De-Esser`'s split band (TASK-411): `x + (g − 1)·band(x)` with the
+    /// `Wavelyne De-Esser`'s split band (TASK-411): `x + (g − 1)·band(x)` with the
     /// band's Q times `√g` is, exactly, the bell of depth `g` it replaced.
     #[must_use]
     pub fn normalised_band_pass(self, q: f64) -> Self {
@@ -250,8 +250,8 @@ impl Band {
         //
         // ⛔ **This is the one filter core in the product** — every EQ band,
         // crossover, damping stage and sidechain high-pass in all 75 devices —
-        // and two of them sweep it PER SAMPLE: `Veer` sets an all-pass every
-        // frame, and `Edge` a state-variable at four times the sample rate.
+        // and two of them sweep it PER SAMPLE: `Wavelyne Phaser` sets an all-pass every
+        // frame, and `Wavelyne Filter` a state-variable at four times the sample rate.
         // Both were paying for an amplitude neither reads.
         //
         // ⚠ 1/40 rather than 1/20: the shelf and bell forms take a *square* of
@@ -652,7 +652,7 @@ pub fn butterworth_q(index: usize, sections: usize) -> f64 {
 /// `sections % 2 == 1`: odd counts invert, even ones must not.
 ///
 /// ⛔ Getting it the wrong way round gives a crossover that sums to a deep
-/// notch at the corner, which is `Strata`'s whole realism gate.
+/// notch at the corner, which is `Wavelyne Multiband`'s whole realism gate.
 #[derive(Clone, Debug, Default)]
 pub struct LinkwitzRiley {
     /// The low half.
@@ -817,7 +817,7 @@ impl Dispersion {
 /// [`Hilbert::process`] at zero degrees is NOT the input — it is an all-pass
 /// version of it. ⛔ A device that offers a rotation control must bypass this
 /// network entirely at zero rather than run it at zero degrees, or a utility
-/// that claims to do nothing is quietly smearing transients. `Stance` does.
+/// that claims to do nothing is quietly smearing transients. `Wavelyne Utility` does.
 ///
 /// ⚠ **The constants here are `a²`, not `a`.** The published design gives `a`;
 /// squaring it is not a detail, because using the published numbers directly
@@ -956,7 +956,7 @@ impl Hilbert {
     /// ⛔ **The same rotation, with its `cos` and `sin` already taken.**
     ///
     /// ⚠ For a caller that rotates every sample by an angle that only moves
-    /// per block — `Stance` — so the two transcendentals are paid once a block
+    /// per block — `Wavelyne Utility` — so the two transcendentals are paid once a block
     /// rather than once a sample per channel. The same arithmetic as
     /// [`Self::rotate`], so the same bits.
     pub fn rotate_by(&mut self, input: f64, cos: f64, sin: f64) -> f64 {
@@ -1271,7 +1271,7 @@ mod tests {
     #[test]
     fn the_group_delay_formula_is_the_group_delay_the_audio_has() {
         // ⛔ *"When two pieces of code can answer the same question, add a test
-        // that they agree."* The formula is what `Coil` designs against and
+        // that they agree."* The formula is what `Wavelyne Spring` designs against and
         // what the gate reads; the audio path is what a producer hears. A
         // formula that drifted from the filter would be a spring whose panel
         // and sound disagree.
@@ -1389,7 +1389,7 @@ mod tests {
 
     #[test]
     fn a_linkwitz_riley_crossover_sums_flat() {
-        // ⛔ `Strata`'s realism gate in miniature: unity bands sum to ±0.01 dB
+        // ⛔ `Wavelyne Multiband`'s realism gate in miniature: unity bands sum to ±0.01 dB
         // across every crossover region. A missing polarity inversion gives a
         // deep notch at the corner instead.
         let mut crossover = LinkwitzRiley::new(1_000.0, 2, RATE);

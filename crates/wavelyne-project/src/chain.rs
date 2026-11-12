@@ -370,7 +370,7 @@ pub fn set_device_state(track: &Track, id: DeviceId, state: Vec<u8>) -> Option<c
     ))
 }
 
-/// ⛔ **The most sample slots a device keeps** — TASK-380D. ⚠ Armory, the
+/// ⛔ **The most sample slots a device keeps** — TASK-380D. ⚠ Wavelyne Multisampler, the
 /// widest, has 64; a `.wavelyne` claiming more is refused, not allocated.
 pub const MAX_DEVICE_SAMPLES: usize = 128;
 

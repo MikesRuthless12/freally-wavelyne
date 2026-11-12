@@ -17,7 +17,7 @@ id: string,
  * ⚠ **The locale key is [`Self::label_key`], and it is derived from THIS
  * rather than from [`Self::id`].** An earlier note here said the key was
  * `device.<type_id>.<id>`, which would have been **525 keys** — one per
- * device per control, so `Gain` on `Vise` and `Gain` on `Temper` were two
+ * device per control, so `Gain` on `Wavelyne Compressor` and `Gain` on `Wavelyne Program EQ` were two
  * strings that had to be translated identically for ever. § 3 is a
  * **control standard**: a label means one thing across the roster, so it
  * gets one key. That is 317.

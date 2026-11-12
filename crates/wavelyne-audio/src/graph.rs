@@ -345,7 +345,7 @@ pub enum NodeKind {
         /// ⛔ **Which channel's future the note chain and the instrument are
         /// told about** — see [`NodeKind::Device::channel`].
         ///
-        /// ⚠ It matters here as much as on an effect: `Guard`'s key source is a
+        /// ⚠ It matters here as much as on an effect: `Wavelyne Smart Gate`'s key source is a
         /// note-on read ahead, and a note device that will one day follow the
         /// chord track needs to know whose chord track.
         channel: u32,
@@ -421,7 +421,7 @@ pub enum NodeKind {
         /// ⛔ **Which channel's future this device is told about**, as an index
         /// into [`crate::arrangement::ArrangementIndex::tracks`].
         ///
-        /// ▶ **This field is what makes `Waypoint`, `Guard` and `Lantern`
+        /// ▶ **This field is what makes `Wavelyne Section Compressor`, `Wavelyne Smart Gate` and `Wavelyne Ducking Delay`
         /// real.** They read `Context::lookahead`, and the graph filled it with
         /// `Lookahead::default()` — all `None` — because a node knew its rack
         /// slot and nothing else. A device cannot be told what is coming on its
@@ -1401,7 +1401,7 @@ impl GraphBuilder {
     ///
     /// ⛔⛔ **A note device's DECLARED latency IS added to the instrument's** —
     /// CRD3. ▶ This said the opposite ("a note moved in time is the effect"),
-    /// and the number was dropped on the floor — so `Tread`, which holds every
+    /// and the number was dropped on the floor — so `Wavelyne Groove Extract`, which holds every
     /// note back by its maximum shift and declares exactly that so the graph
     /// can pull the track forward again, made its whole part play up to 250 ms
     /// late. ⚠ The trait's own contract is *"what the graph has to delay
@@ -1693,11 +1693,36 @@ impl GraphBuilder {
         // ⚠ Shared with every lane rather than copied into each: read-only,
         // and a kilobyte a curve.
         let curves: Arc<[crate::automation::Curve]> = Arc::from(self.curves.as_slice());
+        // ⛔⛔ TASK-638: **the words the timing writes, one per node, sized
+        // here** — and what each timed node is, named while the rack is still
+        // the builder's to read. See [`crate::profile`].
+        let times = Arc::new(crate::profile::StepTimes::new(count));
+        let timed: Arc<[crate::profile::Timed]> = steps
+            .iter()
+            .filter_map(|step| {
+                let (channel, device) = match step.kind {
+                    NodeKind::Device { slot, channel } => (channel, Some(slot)),
+                    NodeKind::Instrument {
+                        device, channel, ..
+                    } => (channel, device),
+                    _ => return None,
+                };
+                Some(crate::profile::Timed {
+                    node: step.node.0,
+                    channel,
+                    device: device.and_then(|slot| self.rack.label(slot as usize)),
+                })
+            })
+            .collect();
         let widest = laned.iter().map(|laned| laned.buffers).max().unwrap_or(0);
         let lanes: Vec<Option<Box<Lane>>> = laned
             .iter()
             .enumerate()
-            .map(|(at, one)| Some(Box::new(self.lane(at, one, &laned, &curves, frames))))
+            .map(|(at, one)| {
+                Some(Box::new(
+                    self.lane(at, one, &laned, &curves, &times, frames),
+                ))
+            })
             .collect();
         // ⛔ TASK-424: how many lanes each waits for, and which wait for it.
         let mut lane_waits: Vec<u32> = Vec::with_capacity(laned.len());
@@ -1818,6 +1843,12 @@ impl GraphBuilder {
             // ⚠ Told by the mixer, which is where the levelling happens — see
             // `RenderPlan::output_latency`.
             output_latency: 0,
+            // ⛔ TASK-638: off until the engine reads the flag on a block; the
+            // channels named by the mixer that built the plan.
+            profiling: false,
+            times,
+            timed,
+            channel_names: Arc::from(Vec::new()),
         })
     }
 
@@ -2037,6 +2068,7 @@ impl GraphBuilder {
         laned: &Laned,
         every: &[Laned],
         curves: &Arc<[crate::automation::Curve]>,
+        times: &Arc<crate::profile::StepTimes>,
         frames: usize,
     ) -> Lane {
         let Laned {
@@ -2149,6 +2181,7 @@ impl GraphBuilder {
             panic: None,
             rendered: true,
             cost: 0,
+            times: Arc::clone(times),
         }
     }
 
@@ -2353,6 +2386,11 @@ pub(crate) struct Moment {
     /// not. ⚠ A `'static` reference, so a lane carries it to a worker as it
     /// carries the rest of the moment: copied, never counted.
     faces: Option<&'static crate::faces::FaceBank>,
+    /// ⛔⛔ **Whether this block's devices are timed** — TASK-638: the
+    /// performance meter's detail is open. ⚠ Read from the engine's flag once
+    /// a block and copied to every lane with the rest, so the trunk and the
+    /// lanes time one block or none of it. See [`crate::profile`].
+    profiling: bool,
 }
 
 /// ⛔ **The plan's note buses, as one step borrows them** — TASK-088C. A lane's
@@ -2395,6 +2433,12 @@ struct Stage<'a> {
     /// `Emit`.
     output: &'a mut [f32],
     output_channels: u16,
+    /// ⛔ TASK-638: where a timed step's time goes — the plan's words, shared
+    /// with every lane. See [`crate::profile`].
+    times: &'a crate::profile::StepTimes,
+    /// ⛔ TASK-638: **when the timed step just before this one ended**, or
+    /// `None` when the step before was not timed — see [`Self::step`].
+    clock: Option<std::time::Instant>,
 }
 
 /// ⛔⛔ **ONE CHANNEL, RENDERED ON WHICHEVER THREAD TAKES IT** — TASK-384A.
@@ -2453,6 +2497,10 @@ pub(crate) struct Lane {
     /// ⛔ What its last block cost, in nanoseconds, wherever it rendered —
     /// what the plan weighs before waking the pool (`PoolOptions::engage`).
     cost: u64,
+    /// ⛔ TASK-638: the plan's per-node times, which its timed steps add to
+    /// while the detail is open. ⚠ A clone of the plan's `Arc`, made at build
+    /// and let go with the plan — never on the audio thread.
+    times: Arc<crate::profile::StepTimes>,
 }
 
 impl core::fmt::Debug for Lane {
@@ -2530,6 +2578,7 @@ impl Lane {
             max_frames,
             rendered,
             cost,
+            times,
             ..
         } = self;
         let mut stage = Stage {
@@ -2553,6 +2602,8 @@ impl Lane {
             input_channels: 0,
             output: &mut [],
             output_channels: 0,
+            times,
+            clock: None,
         };
         // ⛔ TASK-424: what it reads of the lanes before it, from its inbox
         // into the buffers it numbered them.
@@ -2564,7 +2615,7 @@ impl Lane {
             }
         }
         for step in steps.iter() {
-            stage.run(step.kind, &step.inputs, step.output, frames);
+            stage.step(step, frames);
         }
         // ⛔ What it hands outward, out of the scratch it borrowed and into its
         // own, so the scratch can go back to whoever lent it.
@@ -3048,7 +3099,7 @@ pub struct RenderPlan {
     /// ⚠ The rate is fixed for the plan's life — a rate change reopens the
     /// stream and rebuilds — but the tempo is not, so it is set per block by
     /// whoever sets the span. A device that cached a tempo would be the second
-    /// opinion `Relay`'s sync control exists to avoid.
+    /// opinion `Wavelyne Delay`'s sync control exists to avoid.
     sample_rate: f64,
     /// The session tempo at the start of this block.
     tempo_bpm: f64,
@@ -3061,6 +3112,18 @@ pub struct RenderPlan {
     /// ([`crate::schedule::Handover::take_over`]), so a rebuild mid-glide goes
     /// on from where it was rather than jumping.
     balance_now: [f32; 2],
+    /// ⛔⛔ **WHETHER THE DEVICES ARE TIMED THIS BLOCK** — TASK-638, set per
+    /// block by the engine from `Controls::profiling`. See [`crate::profile`].
+    profiling: bool,
+    /// ⛔ TASK-638: **the plan's per-node times**, one word per node, sized at
+    /// build and shared with every lane.
+    times: Arc<crate::profile::StepTimes>,
+    /// ⛔ TASK-638: what each timed node is — its channel and its device's
+    /// name. ⚠ Read by the reader only, never the audio thread.
+    timed: Arc<[crate::profile::Timed]>,
+    /// ⛔ TASK-638: what the mixer that built this plan calls each channel,
+    /// by its place — see [`Self::set_channel_names`].
+    channel_names: Arc<[String]>,
 }
 
 impl RenderPlan {
@@ -3130,7 +3193,7 @@ impl RenderPlan {
     /// Phase 7's structural advantage.
     ///
     /// ▶ Without a call to this, `Context::lookahead` is `Lookahead::default()`
-    /// and `Waypoint`, `Guard` and `Lantern` are ordinary devices with a dead
+    /// and `Wavelyne Section Compressor`, `Wavelyne Smart Gate` and `Wavelyne Ducking Delay` are ordinary devices with a dead
     /// control. `tests/the_lookahead_reaches_a_device.rs` drives the built plan
     /// rather than a hand-made `Context`, because every gate that hand-made one
     /// was green while this was never called.
@@ -3356,6 +3419,34 @@ impl RenderPlan {
             self.stop_notes = true;
         }
         self.rolling = rolling;
+    }
+
+    /// ⛔⛔ **WHETHER THIS BLOCK'S DEVICES ARE TIMED** — TASK-638. ⛔ The
+    /// audio thread, once a block, from `Controls::profiling` — a store, nothing
+    /// else. See [`crate::profile`].
+    pub fn set_profiling(&mut self, on: bool) {
+        self.profiling = on;
+    }
+
+    /// ⛔ **What the mixer calls each channel**, by its place in its list —
+    /// TASK-638, for the detail's heaviest tracks. Off the audio thread, by the
+    /// mixer that built the plan.
+    pub fn set_channel_names(&mut self, names: Vec<String>) {
+        self.channel_names = Arc::from(names);
+    }
+
+    /// ⛔⛔ **THIS PLAN'S TIMING, FOR WHOEVER PUBLISHES IT** — TASK-638. Off the
+    /// audio thread, before the plan is handed over: its words, what each timed
+    /// node is, its channels' names and its output's latency. See
+    /// [`crate::profile::Profile`].
+    #[must_use]
+    pub fn profile(&self) -> crate::profile::Profile {
+        crate::profile::Profile::new(
+            Arc::clone(&self.times),
+            Arc::clone(&self.timed),
+            Arc::clone(&self.channel_names),
+            self.output_latency,
+        )
     }
 
     /// ⛔ **The loop region, in TICKS** — `None` when looping is switched off.
@@ -3652,6 +3743,7 @@ impl RenderPlan {
             max_frames,
             lane_ns_per_frame,
             strip_meters,
+            times,
             ..
         } = self;
         let cap = *max_frames;
@@ -3777,11 +3869,13 @@ impl RenderPlan {
                 input_channels,
                 output,
                 output_channels,
+                times,
+                clock: None,
             };
             for work in trunk.iter() {
                 let (written, meter_slot) = match work {
                     Work::Run(step) => {
-                        stage.run(step.kind, &step.inputs, step.output, frames);
+                        stage.step(step, frames);
                         (step.output, step.meter)
                     }
                     Work::Import {
@@ -3790,6 +3884,9 @@ impl RenderPlan {
                         output,
                         meter,
                     } => {
+                        // ⛔ TASK-638: an import — and any wait for its lane —
+                        // is no device's time.
+                        stage.clock = None;
                         let at = *lane as usize;
                         // ⛔ **A bus waits for its own inputs, never for the
                         // rest**: this lane, until it is home and rendered —
@@ -3825,6 +3922,8 @@ impl RenderPlan {
                 // drawn is the number produced. ⚠ A lane's export is metered
                 // here, where it stood in the one pass — a lane meters nothing.
                 if let Some(slot) = meter_slot {
+                    // ⛔ TASK-638: the metering is no device's time either.
+                    stage.clock = None;
                     // ⚠ Contiguous runs of this step's scratch, so no stride and
                     // no temporary — the buffer is already de-interleaved here,
                     // which is the other reason metering belongs in the plan
@@ -3925,6 +4024,12 @@ impl RenderPlan {
         {
             *lane_ns_per_frame = lane_ns as f64 / frames as f64;
         }
+        // ⛔ TASK-638: and the frames the timed steps were timed over, so the
+        // reader can say what each took a frame — whatever block size a span
+        // or a loop wrap cut. One relaxed add while the detail is open.
+        if moment.profiling {
+            times.rendered(frames);
+        }
         if let Some(pool) = pool {
             pool.release();
         }
@@ -3967,6 +4072,7 @@ impl RenderPlan {
             balance: crate::balance::UNITY,
             // ⚠ None until `process` reads this block's taps.
             faces: None,
+            profiling: self.profiling,
         }
     }
 
@@ -4298,6 +4404,34 @@ impl<'a> Stage<'a> {
                 let narrowed = self.kit.device[lane * frames + frame] as f32;
                 self.buffers[base + lane * self.cap + frame] = narrowed;
             }
+        }
+    }
+
+    /// ⛔⛔ **ONE STEP OF THE PLAN, TIMED WHILE THE DETAIL IS OPEN** — TASK-638.
+    /// The trunk's and every lane's. ⛔ **Allocates nothing.**
+    ///
+    /// ⚠ Off — the ordinary case — one test of the block's flag and nothing
+    /// else. On, a step that runs a device reads the clock after it and adds
+    /// what it took to its node's word ([`crate::profile`]); a copy is never
+    /// timed.
+    ///
+    /// ⚠ **One clock read per device in a chain, not two**: a device straight
+    /// after a timed one starts when that one ended ([`Self::clock`]), and
+    /// anything else between them — a copy, an import — lets the chain go.
+    /// ▶ Measured on the development machine, a read of the clock is about 70 ns
+    /// (`tests/the_track_timing_within_its_budget.rs`), so a strip of four
+    /// devices reads it five times rather than eight.
+    fn step(&mut self, step: &Step, frames: usize) {
+        if self.moment.profiling && crate::profile::is_timed(step.kind) {
+            let started = self.clock.take().unwrap_or_else(std::time::Instant::now);
+            self.run(step.kind, &step.inputs, step.output, frames);
+            let ended = std::time::Instant::now();
+            self.times
+                .add(step.node, ended.saturating_duration_since(started));
+            self.clock = Some(ended);
+        } else {
+            self.clock = None;
+            self.run(step.kind, &step.inputs, step.output, frames);
         }
     }
 
@@ -5132,6 +5266,9 @@ impl crate::schedule::Handover for RenderPlan {
         self.release_notes = old.release_notes;
         self.span_wraps = old.span_wraps;
         self.lap = old.lap;
+        // ⛔ TASK-638: whether the devices are timed, as the engine last said —
+        // a plan swapped in mid-detail goes on timing from its first span.
+        self.profiling = old.profiling;
         // ⛔ TASK-384A: how heavy the lanes were, so the first block of a
         // rebuilt plan is weighed like the last block of the one it replaces —
         // per frame (R3-4), so it holds whatever length that block was.

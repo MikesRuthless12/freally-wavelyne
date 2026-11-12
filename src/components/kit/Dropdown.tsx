@@ -69,8 +69,8 @@ interface Common {
 
 const TYPE_AHEAD_MS = 500;
 
-/** The chevron behind the field's rule. */
-function Chevron() {
+/** The chevron behind the field's rule — and the performance meter's ▾ (TASK-638). */
+export function Chevron() {
   return (
     <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
       <polyline points="2.5,4.5 6,8 9.5,4.5" fill="none" stroke="currentColor" strokeWidth="1.75" />

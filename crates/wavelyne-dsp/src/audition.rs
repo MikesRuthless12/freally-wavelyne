@@ -1,7 +1,7 @@
 //! ⛔⛔ **MAKING A DEVICE SOUND FOR SOMEBODY WHO HAS NOT ADDED IT TO ANYTHING.**
 //!
 //! ▶ **The browser lists seventy-five devices by name and a line of English.**
-//! Deciding between `Crucible` and `Muster` from that means adding one to a
+//! Deciding between `Wavelyne Modelled Synth` and `Wavelyne Section Player` from that means adding one to a
 //! track, drawing a note, pressing play, listening, deleting it, and doing the
 //! same for the other. This renders the device's own
 //! [`Audition`](crate::device::Audition) into a buffer instead.
@@ -82,9 +82,9 @@ impl Rendered {
     /// sample library's preview is level-matched for the same reason.
     ///
     /// ⛔ **It also hides a real defect, so the defect is recorded rather than
-    /// buried.** Measured at 48 kHz on the default settings, `Skin` renders its
-    /// own demonstration at **52.85** — 34 dB *over* full scale — and `Bronze`
-    /// at 12.04, while `Sideband` arrives at 0.05 and the three synth-engine
+    /// buried.** Measured at 48 kHz on the default settings, `Wavelyne Drums` renders its
+    /// own demonstration at **52.85** — 34 dB *over* full scale — and `Wavelyne Cymbals`
+    /// at 12.04, while `Wavelyne FM Percussion` arrives at 0.05 and the three synth-engine
     /// instruments sit around 0.31. The trims are applied and working; the
     /// modelled voices underneath them are simply not calibrated against each
     /// other or against full scale. ⚠ [`Self::raw_peak`] keeps the true number
@@ -455,7 +455,7 @@ pub fn render_device(
     let mut scratch = vec![0.0_f64; SLICE * CHANNELS];
     // ⚠ A note device's output buffer. An instrument writes nothing here —
     // it reads the notes off the block instead — but `process_notes` takes
-    // one, and `Quiver` and `Muster` do pass notes through to their engines.
+    // one, and `Wavelyne Instrument Rack` and `Wavelyne Section Player` do pass notes through to their engines.
     let mut notes_out = vec![
         TimedNote {
             frame: 0,

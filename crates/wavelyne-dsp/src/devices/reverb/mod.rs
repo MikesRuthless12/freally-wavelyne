@@ -1,0 +1,219 @@
+//! `Wavelyne Reverb`, `Wavelyne Plate` and `Wavelyne Spring` — the three reverbs.
+//!
+//! ⛔ **One tank, three instruments.** All three sit on [`crate::fdn::Fdn`], so
+//! "two seconds" means the same two seconds in each — see that module for why
+//! that matters and why the matrix has to be orthogonal. What makes them
+//! different is what happens in front of the tank and what is done to its
+//! output:
+//!
+//! | | in front | in the loop | after |
+//! |---|---|---|---|
+//! | `Wavelyne Reverb` | four diffusion all-passes, pre-delay | damping, low-decay tilt | width, tone |
+//! | `Wavelyne Plate` | dense all-passes at plate spacings | short lines, bright damping | driver/pickup spread |
+//! | `Wavelyne Spring` | a saturating transducer | long dispersive all-pass chains | tank resonance |
+//!
+//! ## ⚠ The honest limit, per § 5 — and it is the same one three times
+//!
+//! § 2 asks for `Wavelyne Plate` to be **several thousand tuned resonators from the
+//! dispersive thin-plate equation** and for `Wavelyne Spring` to be **three tanks of about
+//! 120 dispersive all-pass stages each**. What is built is a feedback delay
+//! network shaped to behave like each: `Wavelyne Plate` with short, dense, bright lines
+//! and no low-decay tilt, `Wavelyne Spring` with a real dispersive all-pass chain in front
+//! of it and a saturating transducer.
+//!
+//! ⛔ **So `Wavelyne Spring` chirps and `Wavelyne Plate` does not build up like a room**, which are
+//! the two things a producer reaches for them for — but neither is a solution of
+//! the physical equation, and `Wavelyne Plate`'s mode spacing is not claimed to follow the
+//! plate law. Said here rather than left for somebody to measure.
+//!
+//! ⚠ **`Wavelyne Spring`'s dispersion IS real** and is gated: a cascade of all-pass stages
+//! has group delay that falls with frequency, which is the chirp that makes a
+//! spring drip. That part is not an impression of a spring; it is the mechanism.
+
+mod plate;
+mod reverb_device;
+mod spring;
+#[cfg(test)]
+mod test_util;
+
+pub(crate) use plate::Plate;
+pub(crate) use reverb_device::Reverb;
+pub(crate) use spring::SpringDevice;
+
+use crate::delay::{AllPass, DelayLine};
+use crate::filter::{Band, Svf};
+
+/// How many input diffusion all-passes each reverb runs.
+const DIFFUSERS: usize = 4;
+
+/// ⛔ **The diffusers' delays, in samples at 48 kHz.**
+///
+/// ⚠ Mutually prime and short — 5 to 12 ms. Their job is to turn a click into a
+/// burst before it reaches the tank, so the first thing a listener hears is not
+/// sixteen discrete taps.
+const DIFFUSER_SAMPLES: [f64; DIFFUSERS] = [241.0, 373.0, 521.0, 683.0];
+
+/// ⛔⛔ **The most pre-delay any of them can hold, in SECONDS — CRD20.**
+///
+/// ▶ It used to be 32 768 samples at every rate: 680 ms at 48 kHz, but 170 ms
+/// at 192 kHz against a control that offers 250 — the top of its travel was
+/// silently clipped. Sized from the rate at `prepare` now, a little past the
+/// longest control, so moving the control cannot allocate.
+pub(super) const MAX_PREDELAY_S: f64 = 0.3;
+
+/// The pre-delay line's length at `sample_rate`, in samples.
+pub(super) fn predelay_capacity(sample_rate: f64) -> usize {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let samples = (MAX_PREDELAY_S * sample_rate).ceil() as usize + 8;
+    samples
+}
+
+/// ⛔ **Everything a reverb needs one of PER CHANNEL** that is not the tank.
+///
+/// ⚠ The tank itself is stereo in and stereo out — see [`Fdn::process`] — so it
+/// is not in here.
+#[derive(Clone, Debug)]
+struct ReverbChannel {
+    /// The input diffusers.
+    diffusers: [AllPass; DIFFUSERS],
+    /// The pre-delay.
+    predelay: DelayLine,
+    /// Low cut and high cut on the wet path.
+    tone: [Svf; 2],
+}
+
+impl ReverbChannel {
+    /// A channel sized for the rate.
+    fn new(sample_rate: f64) -> Self {
+        let scale = sample_rate / 48_000.0;
+        // ⚠ `AllPass` owns a delay line, so it is not `Copy` and `[expr; N]`
+        // will not build an array of them. Built by index instead.
+        let diffusers =
+            core::array::from_fn(|index| AllPass::new(DIFFUSER_SAMPLES[index] * scale, 0.7));
+        Self {
+            diffusers,
+            predelay: DelayLine::new(predelay_capacity(sample_rate)),
+            tone: [Svf::default(); 2],
+        }
+    }
+
+    /// Empty everything.
+    fn reset(&mut self) {
+        for stage in &mut self.diffusers {
+            stage.reset();
+        }
+        self.predelay.reset();
+        for filter in &mut self.tone {
+            filter.reset();
+        }
+    }
+
+    /// How much each diffuser holds back.
+    fn set_diffusion(&mut self, amount: f64) {
+        for stage in &mut self.diffusers {
+            stage.set_gain(amount.clamp(0.0, 0.85));
+        }
+    }
+
+    /// The tone filters on the wet path.
+    fn set_tone(&mut self, low_cut: f64, high_cut: f64, sample_rate: f64) {
+        let q = core::f64::consts::FRAC_1_SQRT_2;
+        self.tone[0].set(Band::high_pass(low_cut, q), sample_rate);
+        self.tone[1].set(Band::low_pass(high_cut, q), sample_rate);
+    }
+
+    /// One sample on its way into the tank: pre-delayed, then diffused.
+    fn feed_tank(&mut self, input: f64, predelay_samples: f64) -> f64 {
+        self.predelay.write(input);
+        let mut signal = self.predelay.read(predelay_samples.max(0.0));
+        for stage in &mut self.diffusers {
+            signal = stage.process(signal);
+        }
+        signal
+    }
+
+    /// One sample out of the tank, through the tone controls.
+    fn out_of_tank(&mut self, input: f64) -> f64 {
+        let mut signal = input;
+        for filter in &mut self.tone {
+            signal = filter.process(signal);
+        }
+        signal
+    }
+}
+
+/// ⛔ **The width matrix every reverb here shares.**
+///
+/// ⚠ At 0 % the two taps are summed, at 100 % they are as the tank made them,
+/// and past that the side is lifted. One function so every reverb panel —
+/// these three and `Wavelyne Room` — agrees about what "width" is.
+pub(super) fn widen(pair: [f64; 2], width: f64) -> [f64; 2] {
+    let mid = (pair[0] + pair[1]) * 0.5;
+    let side = (pair[0] - pair[1]) * 0.5 * width;
+    [mid + side, mid - side]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::test_util::reverb;
+    use super::*;
+    use crate::registry;
+    use crate::testing::{render, silence_in_silence_out, GATE_RATE};
+
+    #[test]
+    fn the_control_indices_name_the_controls_the_registry_has() {
+        let reverb = registry::find("reverb").expect("in the roster");
+        assert_eq!(reverb.params.len(), reverb_device::COUNT);
+        assert_eq!(reverb.params[reverb_device::DECAY].id, "decay");
+        assert_eq!(reverb.params[reverb_device::FREEZE].id, "freeze");
+        assert_eq!(reverb.params[reverb_device::MIX].id, "mix");
+
+        let plate = registry::find("plate").expect("in the roster");
+        assert_eq!(plate.params.len(), plate::COUNT);
+        assert_eq!(plate.params[plate::TENSION].id, "tension");
+        assert_eq!(plate.params[plate::PICKUP_SPREAD].id, "pickup_spread");
+
+        let spring = registry::find("spring").expect("in the roster");
+        assert_eq!(spring.params.len(), spring::COUNT);
+        assert_eq!(spring.params[spring::SPRINGS].id, "springs");
+        assert_eq!(spring.params[spring::DRIP].id, "drip");
+    }
+
+    #[test]
+    fn every_reverb_makes_a_tail_and_it_outlasts_the_sound() {
+        // ⚠ The claim that makes it a reverb at all: something is still there
+        // long after the input stopped.
+        for type_id in ["reverb", "plate", "spring"] {
+            let mut device = reverb(type_id);
+            let mut input = vec![0.0_f64; 48_000];
+            for (index, slot) in input.iter_mut().take(480).enumerate() {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = core::f64::consts::TAU * 700.0 * index as f64 / GATE_RATE;
+                *slot = 0.5 * phase.sin();
+            }
+            let output = render(device.as_mut(), &input, 128);
+            let late = output[24_000..]
+                .iter()
+                .fold(0.0_f64, |worst, sample| worst.max(sample.abs()));
+            assert!(
+                late > 1e-4,
+                "{type_id} had nothing left half a second after the sound stopped: {late}"
+            );
+        }
+    }
+
+    #[test]
+    fn no_reverb_makes_a_sound_out_of_silence() {
+        for type_id in ["reverb", "plate", "spring"] {
+            assert!(silence_in_silence_out(type_id), "{type_id}");
+        }
+    }
+
+    #[test]
+    fn every_reverb_declares_no_latency() {
+        // ⛔ **A pre-delay is not latency** — see `Reverb::latency_samples`.
+        for type_id in ["reverb", "plate", "spring"] {
+            assert_eq!(reverb(type_id).latency_samples(), 0, "{type_id}");
+        }
+    }
+}

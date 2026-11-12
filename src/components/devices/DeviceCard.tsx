@@ -63,16 +63,16 @@ import { ParamKnob } from './ParamKnob';
  * `CARD_KNOBS` = 4). What came back:
  *
  * - **69 devices are `Status::Built`, and NOT ONE of them has a card that is the
- *   whole view.** The narrowest margin is `Crucible` — 3 controls, 2 on the card
- *   — then `Approach`, `Rake`, `Scatter` and `Trail` at 5 against 3. `Press`
- *   declares twenty and shows three; `Yield` seventeen and three.
+ *   whole view.** The narrowest margin is `Wavelyne Modelled Synth` — 3 controls, 2 on the card
+ *   — then `Wavelyne Fill Builder`, `Wavelyne Strummer`, `Wavelyne Randomizer` and `Wavelyne Note Echo` at 5 against 3. `Wavelyne MPE Shaper`
+ *   declares twenty and shows three; `Wavelyne Range Avoid` seventeen and three.
  * - So on the sixteen note effects and the forty-two audio effects the owner was
  *   looking at, **opening genuinely does show more**, and taking `Open` off them
  *   would put real controls out of reach. A spurious label is a nuisance; an
  *   unreachable control is a defect, and this file will not trade the second for
  *   the first.
- * - **6 devices are `Status::Declared`** — `Quarry`, `Herald`, `Bevel`,
- *   `Outpost`, `Ember`, `Salvage`. Their `params` is `&[]`, and
+ * - **6 devices are `Status::Declared`** — `Wavelyne Frequency Carve`, `Wavelyne Reverse Reverb`, `Wavelyne Chain Morph`,
+ *   `Wavelyne Hardware`, `Wavelyne Track Replay`, `Wavelyne Folder Kit`. Their `params` is `&[]`, and
  *   `panel::device_panel` answers `None` for an empty one *by an explicit
  *   guard*. `Open` on one of those opened **nothing at all**.
  *
@@ -82,7 +82,7 @@ import { ParamKnob } from './ParamKnob';
  * *declared and draw nothing* (`StockDevice` has no `transfer_at`, no live FFT
  * tap, no sample tap), so a picture cannot be evidence that opening shows more.
  * And deciding on it *negatively* would be worse: it would take `Open` off the
- * forty-nine devices that declare no drawable visual, `Press` and `Yield` among
+ * forty-nine devices that declare no drawable visual, `Wavelyne MPE Shaper` and `Wavelyne Range Avoid` among
  * them. The picture is read here for neither purpose.
  *
  * ## ⛔ So the signal is THE CONTROLS THE CARD ITSELF WAS GIVEN
@@ -102,8 +102,8 @@ import { ParamKnob } from './ParamKnob';
  * this round does not own Rust, so it is written down rather than added.
  * ⚠ And one more shape this cannot see: a device whose controls were *all*
  * choices would get an empty `knobs` and lose its `Open` wrongly. There is no
- * such device (the fewest knobs any built one puts on its card is one, `Hone`
- * and `Stack`), and `panel_adds` is what would settle that too.
+ * such device (the fewest knobs any built one puts on its card is one, `Wavelyne Scale`
+ * and `Wavelyne Chord Builder`), and `panel_adds` is what would settle that too.
  */
 function opensToMore(card: DeviceCardData): boolean {
   // ⛔ A missing plugin offers *Locate…*; there is nothing on this machine to
@@ -398,7 +398,7 @@ export function DeviceCardView({
                   // ⛔⛔ **`at`, WHICH IS THE DEVICE'S OWN INDEX** — not this
                   //     knob's position on the card. The first draft used the map
                   //     index, and on any device whose panel opens with a mode
-                  //     selector (`Whetstone` does) every knob moved the parameter
+                  //     selector (`Wavelyne EQ` does) every knob moved the parameter
                   //     above the one it was labelled with. The backend carries the
                   //     index for exactly this reason; see `CardKnob`.
                   onParam(card.id, at, value);

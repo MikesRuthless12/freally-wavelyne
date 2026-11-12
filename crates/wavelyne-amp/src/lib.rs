@@ -85,7 +85,7 @@ pub const OVERSAMPLING: usize = FACTOR;
 /// ⚠ **Phase is not latency.** Each clip's antiderivative mean (half an
 /// oversampled sample), the Miller and coupling poles and the cabinet's filters
 /// all move an impulse's peak a little later without delaying anything, and are
-/// not declared — as `Furnace`'s transformer roll-off is not.
+/// not declared — as `Wavelyne Amp Head`'s transformer roll-off is not.
 pub const LATENCY: u32 = ((DELAY_AT_TOP + FACTOR / 2) / FACTOR) as u32;
 
 /// ⛔ **What the built-in 4×12 does to `hz`**, in decibels, at `sample_rate`
@@ -108,7 +108,7 @@ pub fn cabinet_db_at(sample_rate: f32, hz: f64) -> f64 {
 /// amp runs, read as a curve rather than heard, from the same designs
 /// [`Amp::new`] builds them from.
 ///
-/// ▶ **The Guitar Amp's card needed a picture that is the amp.** It drew a
+/// ▶ **The Wavelyne Guitar Amp's card needed a picture that is the amp.** It drew a
 /// transfer curve, measured with a 50 Hz sine — under the 90/150 Hz high-pass
 /// that tightens the lows before the drive and the cabinet's 80 Hz one — so
 /// the card was a flat line a twentieth of the height of what went in. ⚠ An

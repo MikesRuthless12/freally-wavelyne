@@ -14,7 +14,7 @@
 //!    spool on disk (`crate::spool`) and measured as it goes. ⚠ *The same mix*:
 //!    one project, one mixer, one render per rate — never a render per row.
 //! 2. **Its gain found, row by row**: the spool is passed through a gain and
-//!    `True-Peak Limiter` (`ceiling`, the roster's own, its ceiling the row's —
+//!    `Wavelyne Limiter` (`ceiling`, the roster's own, its ceiling the row's —
 //!    since TASK-411 running the studio limiter's detector and hold, which held
 //!    a ceiling by BS.1770's meter where the device's own let 0.08 dB over,
 //!    `wavelyne-dsp/tests/never_two_of_the_same.rs`) and measured
@@ -465,7 +465,7 @@ fn tail_frames(seconds: f64, rate: u32) -> usize {
     frames
 }
 
-/// ⛔⛔ **THE MASTER'S LIMITER IS `True-Peak Limiter`** (`ceiling`) — TASK-411,
+/// ⛔⛔ **THE MASTER'S LIMITER IS `Wavelyne Limiter`** (`ceiling`) — TASK-411,
 /// *never two of the same*. ▶ The masters were made through Handscore's studio
 /// limiter; M6 measured it against the roster's: by BS.1770's own meter the
 /// studio's held a −1 dBTP ceiling and the device let −0.92 dBTP out, and the
@@ -484,8 +484,8 @@ impl Limit {
     /// The limiter for a row's `ceiling` (dBTP) at `rate`.
     fn new(rate: u32, ceiling: f64) -> Result<Self, MasterError> {
         let rate = f64::from(rate);
-        let mut device = wavelyne_dsp::registry::build("ceiling", rate, READ_FRAMES)
-            .ok_or_else(|| std::io::Error::other("the True-Peak Limiter is not built"))?;
+        let mut device = wavelyne_dsp::registry::build("limiter", rate, READ_FRAMES)
+            .ok_or_else(|| std::io::Error::other("the Wavelyne Limiter is not built"))?;
         let spec = device.spec();
         for (id, value) in [("ceiling", ceiling), ("gain", 0.0), ("release", 100.0)] {
             if let Some(index) = spec.params.iter().position(|param| param.id == id) {

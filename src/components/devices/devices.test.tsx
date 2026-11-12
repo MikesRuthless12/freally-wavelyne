@@ -368,10 +368,10 @@ describe('the device rack', () => {
     // whole rule — and a stored grouping would be a second opinion about a
     // structure the chain already enforces.
     show([
-      card(EQ, 'Hone', { domain: 'note' }),
-      card(REVERB, 'Crucible', { domain: 'instrument' }),
-      card('44444444-4444-4444-8444-444444444444', 'Whetstone', { domain: 'audio' }),
-      card('55555555-5555-4555-8555-555555555555', 'Chamber', { domain: 'audio' }),
+      card(EQ, 'Wavelyne Scale', { domain: 'note' }),
+      card(REVERB, 'Wavelyne Modelled Synth', { domain: 'instrument' }),
+      card('44444444-4444-4444-8444-444444444444', 'Wavelyne EQ', { domain: 'audio' }),
+      card('55555555-5555-4555-8555-555555555555', 'Wavelyne Reverb', { domain: 'audio' }),
     ]);
     render(<DeviceRack />);
 

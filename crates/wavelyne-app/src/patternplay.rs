@@ -41,8 +41,8 @@
 //! - **The song's automation does not play** (`Track::to_listen`): it belongs
 //!   to the song's timeline, and a loop on its own is at no place on it. The
 //!   faders stand where the mixer holds them.
-//! - **The lookahead sees one pass**, not the loop's next: a `Guard` or a
-//!   `Yield` near the pattern's end does not see its start coming round.
+//! - **The lookahead sees one pass**, not the loop's next: an `Wavelyne Smart Gate` or a
+//!   `Wavelyne Range Avoid` near the pattern's end does not see its start coming round.
 //! - **Recording is refused** while the switch says *Pattern* (`main.rs`): a
 //!   take is an edit to the song, at a place on the song's timeline.
 

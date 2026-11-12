@@ -195,10 +195,10 @@ fn short_notes(length: u64) -> Vec<Event> {
 // ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
-fn scatter_lets_up_the_pitch_it_moved_a_note_to() {
-    // ⛔ CRD4. Scatter moved the On and passed the Off through at the pitch
+fn randomizer_lets_up_the_pitch_it_moved_a_note_to() {
+    // ⛔ CRD4. Wavelyne Randomizer moved the On and passed the Off through at the pitch
     // that was PLAYED — so the moved note never stopped.
-    let mut scatter = build("scatter");
+    let mut scatter = build("randomizer");
     set(scatter.as_mut(), "pitch", 12.0);
     set(scatter.as_mut(), "timing", 0.0);
     let out = render_with(scatter.as_mut(), &short_notes(400), 48_000, 480, |start| {
@@ -219,10 +219,10 @@ fn scatter_lets_up_the_pitch_it_moved_a_note_to() {
 }
 
 #[test]
-fn turn_lets_up_the_pitch_it_inverted_a_note_to() {
+fn phrase_mutate_lets_up_the_pitch_it_inverted_a_note_to() {
     // ⛔ CRD4. Invert reflected the On about the phrase's lowest note and
     // carried the Off untouched.
-    let mut turn = build("turn");
+    let mut turn = build("phrase_mutate");
     set(turn.as_mut(), "invert", 1.0);
     set(turn.as_mut(), "strength", 100.0);
     set(turn.as_mut(), "swap", 0.0);
@@ -247,11 +247,11 @@ fn turn_lets_up_the_pitch_it_inverted_a_note_to() {
 }
 
 #[test]
-fn turn_inverts_at_every_fold_count() {
+fn phrase_mutate_inverts_at_every_fold_count() {
     // ⛔ An inversion applied once per fold undid itself at every even count:
     // `Invert` did nothing at two, four or six folds.
     for folds in 0..6_u8 {
-        let mut turn = build("turn");
+        let mut turn = build("phrase_mutate");
         set(turn.as_mut(), "folds", f64::from(folds));
         set(turn.as_mut(), "invert", 1.0);
         set(turn.as_mut(), "strength", 100.0);
@@ -269,10 +269,10 @@ fn turn_inverts_at_every_fold_count() {
 }
 
 #[test]
-fn turn_never_swaps_an_off_ahead_of_its_on() {
+fn phrase_mutate_never_swaps_an_off_ahead_of_its_on() {
     // ⛔ Swap exchanged the frames of ANY two neighbours, Offs included — so a
     // note's Off could take the frame before its own On.
-    let mut turn = build("turn");
+    let mut turn = build("phrase_mutate");
     set(turn.as_mut(), "swap", 100.0);
     set(turn.as_mut(), "strength", 100.0);
     set(turn.as_mut(), "displace", 0.0);
@@ -295,22 +295,22 @@ fn turn_never_swaps_an_off_ahead_of_its_on() {
 
 #[test]
 fn a_corrector_lets_up_what_it_sounded_after_its_controls_move() {
-    // ⛔ CRD4. Hone recomputed the Off from the controls as they are NOW; a
+    // ⛔ CRD4. Wavelyne Scale recomputed the Off from the controls as they are NOW; a
     // control moved while the note was down sent the Off somewhere else.
-    let mut hone = build("hone");
-    set(hone.as_mut(), "tie_break", 0.0);
-    let first = render(hone.as_mut(), &[on(10, 61, 0.8)], 480, 480);
-    set(hone.as_mut(), "tie_break", 1.0);
-    let second = render(hone.as_mut(), &[off(10, 61)], 480, 480);
+    let mut scale = build("scale");
+    set(scale.as_mut(), "tie_break", 0.0);
+    let first = render(scale.as_mut(), &[on(10, 61, 0.8)], 480, 480);
+    set(scale.as_mut(), "tie_break", 1.0);
+    let second = render(scale.as_mut(), &[off(10, 61)], 480, 480);
     let out: Vec<Event> = first.into_iter().chain(second).collect();
     assert_eq!(left_sounding(&out), Vec::<u8>::new(), "hone left {out:?}");
 }
 
 #[test]
 fn a_chord_builder_lets_up_what_it_sounded_after_its_controls_move() {
-    // ⛔ CRD4, Stack's half: a C major triad, then the scale is changed to
+    // ⛔ CRD4, Wavelyne Chord Builder's half: a C major triad, then the scale is changed to
     // minor while the key is down — the Off went out for C E♭ G.
-    let mut stack = build("stack");
+    let mut stack = build("chord_builder");
     set(stack.as_mut(), "scale", 0.0);
     set(stack.as_mut(), "degrees", 2.0);
     let first = render(stack.as_mut(), &[on(10, 60, 0.8)], 480, 480);
@@ -321,8 +321,8 @@ fn a_chord_builder_lets_up_what_it_sounded_after_its_controls_move() {
 }
 
 #[test]
-fn yield_lets_up_an_exempt_note_at_its_own_pitch() {
-    // ⛔ CRD17's stale `decided`. A note Yield moved once kept that decision
+fn range_avoid_lets_up_an_exempt_note_at_its_own_pitch() {
+    // ⛔ CRD17's stale `decided`. A note Wavelyne Range Avoid moved once kept that decision
     // in its table; the same pitch played later as an EXEMPT note went out
     // unmoved, and its Off looked the old decision up and went out an octave
     // away.
@@ -331,7 +331,7 @@ fn yield_lets_up_an_exempt_note_at_its_own_pitch() {
         set.insert(60);
         set
     }];
-    let mut device = build("yield");
+    let mut device = build("range_avoid");
     set(device.as_mut(), "watch1", 1.0);
     set(device.as_mut(), "margin", 1.0);
     set(device.as_mut(), "action", 0.0);
@@ -358,7 +358,7 @@ fn yield_lets_up_an_exempt_note_at_its_own_pitch() {
 }
 
 #[test]
-fn yield_per_bar_reads_the_meter_it_is_in() {
+fn range_avoid_per_bar_reads_the_meter_it_is_in() {
     // ⛔ CRD17. `Per Bar` assumed four beats to the bar; in 3/4 bar one starts
     // at 2 880 ticks and the device thought it was still in bar zero.
     let crowded = [PitchSet::new(), {
@@ -367,7 +367,7 @@ fn yield_per_bar_reads_the_meter_it_is_in() {
         set
     }];
     let empty = [PitchSet::new(), PitchSet::new()];
-    let mut device = build("yield");
+    let mut device = build("range_avoid");
     set(device.as_mut(), "watch1", 1.0);
     set(device.as_mut(), "margin", 1.0);
     set(device.as_mut(), "update", 1.0);
@@ -408,16 +408,16 @@ fn yield_per_bar_reads_the_meter_it_is_in() {
 
 #[test]
 fn a_moved_on_never_lands_after_its_own_off() {
-    // ⛔ Scatter, Hand, Turn and Rake move note-ons in time and passed the
+    // ⛔ Wavelyne Randomizer, Wavelyne Humanizer, Wavelyne Phrase Mutate and Wavelyne Strummer move note-ons in time and passed the
     // Offs through where they were — so a short note moved late had its Off
     // BEFORE its On, and the instrument held it for ever.
     let cases: [(&str, &[(&str, f64)]); 4] = [
         (
-            "scatter",
+            "randomizer",
             &[("timing", 20.0), ("pitch", 0.0), ("thin", 0.0)],
         ),
         (
-            "hand",
+            "humanizer",
             &[
                 ("timing_mean", 20.0),
                 ("timing_sigma", 0.0),
@@ -426,7 +426,7 @@ fn a_moved_on_never_lands_after_its_own_off() {
             ],
         ),
         (
-            "turn",
+            "phrase_mutate",
             &[
                 ("displace", 20.0),
                 ("swap", 0.0),
@@ -434,7 +434,7 @@ fn a_moved_on_never_lands_after_its_own_off() {
                 ("strength", 100.0),
             ],
         ),
-        ("rake", &[("spread", 30.0), ("grace", 0.0)]),
+        ("strummer", &[("spread", 30.0), ("grace", 0.0)]),
     ];
     for (type_id, settings) in cases {
         let mut device = build(type_id);
@@ -442,7 +442,7 @@ fn a_moved_on_never_lands_after_its_own_off() {
             set(device.as_mut(), id, *value);
         }
         let mut events = short_notes(60);
-        // ⚠ Rake strums a chord, so it gets one: three notes on one frame,
+        // ⚠ Wavelyne Strummer strums a chord, so it gets one: three notes on one frame,
         // each let up sixty frames later.
         events.extend([
             on(30_000, 48, 0.8),
@@ -469,12 +469,12 @@ fn a_moved_on_never_lands_after_its_own_off() {
 
 #[test]
 fn a_generated_off_never_cuts_a_note_the_player_holds() {
-    // ⛔ CRD17. Trail's repeat at the played pitch, Runner's pattern under a
-    // latched chord and Approach's fill all sound pitches the player is
+    // ⛔ CRD17. Wavelyne Note Echo's repeat at the played pitch, Wavelyne Arpeggiator's pattern under a
+    // latched chord and Wavelyne Fill Builder's fill all sound pitches the player is
     // holding — and their own Offs released the player's note with them.
     let held = [on(0, 60, 0.8), off(40_000, 60)];
 
-    let mut trail = build("trail");
+    let mut trail = build("note_echo");
     set(trail.as_mut(), "interval", 0.0);
     set(trail.as_mut(), "repeats", 1.0);
     set(trail.as_mut(), "time", 6.0);
@@ -485,10 +485,10 @@ fn a_generated_off_never_cuts_a_note_the_player_holds() {
     assert_eq!(
         offs_of(&out, 60),
         vec![40_000],
-        "trail's repeat let the held 60 up early"
+        "Wavelyne Note Echo's repeat let the held 60 up early"
     );
 
-    let mut runner = build("runner");
+    let mut runner = build("arpeggiator");
     set(runner.as_mut(), "latch", 1.0);
     set(runner.as_mut(), "rate", 6.0);
     set(runner.as_mut(), "gate", 50.0);
@@ -500,17 +500,17 @@ fn a_generated_off_never_cuts_a_note_the_player_holds() {
     assert_eq!(
         offs_of(&out, 60),
         vec![40_000],
-        "runner's pattern let the latched 60 up early"
+        "Wavelyne Arpeggiator's pattern let the latched 60 up early"
     );
 }
 
 #[test]
-fn approach_never_cuts_what_is_held_and_never_strands_its_fill() {
+fn fill_builder_never_cuts_what_is_held_and_never_strands_its_fill() {
     // ⛔ CRD4 and CRD17. The fill's countdown ran only while a section was in
     // range and a chord was held, so a fill note started just before either
     // stopped kept a stale countdown that fired later — into a note the
     // player had struck again.
-    let mut approach = build("approach");
+    let mut approach = build("fill_builder");
     set(approach.as_mut(), "density_start", 100.0);
     set(approach.as_mut(), "density_end", 100.0);
     set(approach.as_mut(), "subdivision", 6.0);
@@ -554,14 +554,14 @@ fn approach_never_cuts_what_is_held_and_never_strands_its_fill() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Hold
+// Wavelyne Note Length
 // ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn hold_lets_up_a_seventeenth_note() {
-    // ⛔ Hold tracked sixteen notes; a seventeenth sounded, and its Off was
+    // ⛔ Wavelyne Note Length tracked sixteen notes; a seventeenth sounded, and its Off was
     // swallowed like every other — so it never stopped.
-    let mut hold = build("hold");
+    let mut hold = build("note_length");
     set(hold.as_mut(), "mode", 0.0);
     set(hold.as_mut(), "length", 500.0);
     let mut events = Vec::new();
@@ -580,7 +580,7 @@ fn hold_lets_up_a_seventeenth_note() {
 
 #[test]
 fn hold_scale_is_the_played_length_times_the_scale() {
-    // ⛔ CRD17's Hold Scale. The scaled length ran from the Off rather than
+    // ⛔ CRD17's Wavelyne Note Length Scale. The scaled length ran from the Off rather than
     // the On — so 100 % doubled every note — and a note longer than the
     // Beats length was cut at it whatever Scale said.
     for (played, scale, wanted) in [
@@ -588,7 +588,7 @@ fn hold_scale_is_the_played_length_times_the_scale() {
         (30_000, 100.0, 30_000),
         (4_000, 200.0, 8_000),
     ] {
-        let mut hold = build("hold");
+        let mut hold = build("note_length");
         set(hold.as_mut(), "mode", 2.0);
         set(hold.as_mut(), "scale", scale);
         let out = render(
@@ -608,14 +608,14 @@ fn hold_scale_is_the_played_length_times_the_scale() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Runner
+// Wavelyne Arpeggiator
 // ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn runner_velocity_follows_the_held_note_in_every_octave() {
     // ⛔ The velocity was looked up by the LIFTED pitch, which is not held —
     // so every note above the first octave took the lowest note's velocity.
-    let mut runner = build("runner");
+    let mut runner = build("arpeggiator");
     set(runner.as_mut(), "octaves", 1.0);
     set(runner.as_mut(), "rate", 6.0);
     set(runner.as_mut(), "gate", 50.0);
@@ -646,7 +646,7 @@ fn runner_velocity_follows_the_held_note_in_every_octave() {
 fn runner_swing_follows_the_grid_not_the_lane() {
     // ⛔ CRD17. Swing read the parity of the LANE's step, so with an odd step
     // count two long steps ran back to back and the swing slid off the beat.
-    let mut runner = build("runner");
+    let mut runner = build("arpeggiator");
     set(runner.as_mut(), "rate", 6.0);
     set(runner.as_mut(), "steps", 2.0);
     set(runner.as_mut(), "swing", 50.0);
@@ -668,7 +668,7 @@ fn runner_swing_follows_the_grid_not_the_lane() {
 fn runner_gate_over_100_lets_notes_overlap() {
     // ⛔ CRD17. Every step let the previous note up, so a Gate past 100 % did
     // nothing at all.
-    let mut runner = build("runner");
+    let mut runner = build("arpeggiator");
     set(runner.as_mut(), "rate", 6.0);
     set(runner.as_mut(), "gate", 200.0);
     let events = [on(0, 60, 0.8), on(0, 64, 0.8), on(0, 67, 0.8)];
@@ -694,7 +694,7 @@ fn runner_steps_on_the_transports_grid() {
     // ⛔ CRD17: the step clock counted from wherever the device was built. A
     // quarter-note pattern started at beat 1.5 must strike at beat 2 — frame
     // 12 000 — not a whole step after the block began.
-    let mut runner = build("runner");
+    let mut runner = build("arpeggiator");
     set(runner.as_mut(), "rate", 2.0);
     set(runner.as_mut(), "gate", 50.0);
     let out = render_with(runner.as_mut(), &[on(0, 60, 0.8)], 48_000, 480, |start| {
@@ -710,7 +710,7 @@ fn runner_steps_on_the_transports_grid() {
 
 #[test]
 fn an_all_off_is_passed_on_by_every_note_device() {
-    // ⛔ CRD20. Runner (unlatched) and Revoice consumed the all-off, so a
+    // ⛔ CRD20. Wavelyne Arpeggiator (unlatched) and Wavelyne Auto Comp consumed the all-off, so a
     // device after them never heard that the transport had stopped.
     for spec in registry::ALL {
         if spec.status != Status::Built || spec.domain != Domain::Note {
@@ -755,14 +755,14 @@ fn a_pedal_change_is_passed_on_by_every_note_device() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Hand, Stack, Weave, Revoice, Press, Tread
+// Wavelyne Humanizer, Wavelyne Chord Builder, Wavelyne Voice Leading, Wavelyne Auto Comp, Wavelyne MPE Shaper, Wavelyne Groove Extract
 // ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn hands_downbeat_is_the_bars_and_not_the_blocks() {
     // ⛔ The downbeat was "frame zero of the block", which at a 480-frame
     // period is fifty notes a second that happen to open a block.
-    let mut hand = build("hand");
+    let mut hand = build("humanizer");
     set(hand.as_mut(), "timing_mean", 0.0);
     set(hand.as_mut(), "timing_sigma", 0.0);
     set(hand.as_mut(), "skew", 0.0);
@@ -794,7 +794,7 @@ fn stack_reaches_the_thirteenth_and_the_right_octave() {
     // ⛔ CRD20. Seven voices were asked for at "13th" and six were built; and
     // a note above the scale's last degree was stacked from the root an
     // octave BELOW it.
-    let mut stack = build("stack");
+    let mut stack = build("chord_builder");
     set(stack.as_mut(), "degrees", 6.0);
     let out = render(stack.as_mut(), &[on(0, 60, 0.8)], 480, 480);
     assert_eq!(
@@ -804,7 +804,7 @@ fn stack_reaches_the_thirteenth_and_the_right_octave() {
         ons(&out).len()
     );
 
-    let mut pentatonic = build("stack");
+    let mut pentatonic = build("chord_builder");
     set(pentatonic.as_mut(), "scale", 5.0);
     set(pentatonic.as_mut(), "degrees", 0.0);
     let out = render(pentatonic.as_mut(), &[on(0, 71, 0.8)], 480, 480);
@@ -825,7 +825,7 @@ fn weave_doubles_the_chord_tone_it_is_asked_to() {
     // in the search is the Doubling preference itself — the voicing is then
     // exactly what that control asks for and nothing else.
     for (doubling, name, wanted) in [(0.0, "root", 7_u8), (1.0, "third", 11)] {
-        let mut weave = build("weave");
+        let mut weave = build("voice_leading");
         set(weave.as_mut(), "voices", 4.0);
         set(weave.as_mut(), "rules", 2.0);
         set(weave.as_mut(), "motion", 0.0);
@@ -848,17 +848,17 @@ fn weave_doubles_the_chord_tone_it_is_asked_to() {
 }
 
 #[test]
-fn revoice_velocity_comes_from_the_note_it_voices() {
+fn auto_comp_velocity_comes_from_the_note_it_voices() {
     // ⛔ The velocity was read by VOICE index from a table kept in PITCH
     // order; after Open re-sorted the voicing, G was struck at E's velocity.
-    let mut revoice = build("revoice");
-    set(revoice.as_mut(), "shape", 0.0);
-    set(revoice.as_mut(), "voices", 3.0);
-    set(revoice.as_mut(), "density", 100.0);
-    set(revoice.as_mut(), "humanise", 0.0);
-    set(revoice.as_mut(), "accent", 0.0);
+    let mut auto_comp = build("auto_comp");
+    set(auto_comp.as_mut(), "shape", 0.0);
+    set(auto_comp.as_mut(), "voices", 3.0);
+    set(auto_comp.as_mut(), "density", 100.0);
+    set(auto_comp.as_mut(), "humanise", 0.0);
+    set(auto_comp.as_mut(), "accent", 0.0);
     let chord = [on(0, 60, 0.55), on(0, 64, 0.95), on(0, 67, 0.7)];
-    let out = render(revoice.as_mut(), &chord, 24_000, 480);
+    let out = render(auto_comp.as_mut(), &chord, 24_000, 480);
     let played = ons(&out);
     assert!(!played.is_empty(), "revoice played nothing");
     for (_, note, velocity) in played {
@@ -877,10 +877,10 @@ fn revoice_velocity_comes_from_the_note_it_voices() {
 
 #[test]
 fn press_speaks_in_order_and_never_before_a_note_starts() {
-    // ⛔ Press emitted its note events, THEN its expression — never sorted —
+    // ⛔ Wavelyne MPE Shaper emitted its note events, THEN its expression — never sorted —
     // and claimed a new note's channel at the top of the block, so it bent a
     // note hundreds of frames before the note began.
-    let mut press = build("press");
+    let mut press = build("mpe_shaper");
     let _ = render(press.as_mut(), &[on(0, 60, 0.8)], 480, 480);
     let out = render_with(press.as_mut(), &[on(300, 64, 0.8)], 480, 480, |_| at(0));
     assert!(
@@ -906,12 +906,12 @@ fn press_speaks_in_order_and_never_before_a_note_starts() {
 }
 
 #[test]
-fn tread_keeps_what_it_could_not_emit() {
+fn groove_extract_keeps_what_it_could_not_emit() {
     // ⛔ CRD20. A full output stream stopped the drain — and the queue was
     // then truncated to what had been kept so far, so every note after the
     // first refusal was lost.
-    let mut tread = build("tread");
-    set(tread.as_mut(), "max_shift", 0.0);
+    let mut groove_extract = build("groove_extract");
+    set(groove_extract.as_mut(), "max_shift", 0.0);
     let input: Vec<TimedNote> = (0..8_u8)
         .map(|index| TimedNote {
             frame: u32::from(index) * 10,
@@ -926,9 +926,9 @@ fn tread_keeps_what_it_could_not_emit() {
         4
     ];
     let mut stream = NoteStream::new(&input, &mut cramped, 480, at(0));
-    tread.process_notes(&mut stream);
+    groove_extract.process_notes(&mut stream);
     let first = stream.written().len();
-    let rest = render_with(tread.as_mut(), &[], 480, 480, |_| at(20));
+    let rest = render_with(groove_extract.as_mut(), &[], 480, 480, |_| at(20));
     assert_eq!(
         first + ons(&rest).len(),
         8,
@@ -986,7 +986,7 @@ fn runners_random_order_is_random_at_the_host_period() {
     // ⛔ SD17. The stream was rebuilt at the top of every block, and a
     // sixteenth is longer than a 480-frame block — so every step drew the
     // FIRST number of the stream, and "Random" played one pitch for ever.
-    let mut runner = build("runner");
+    let mut runner = build("arpeggiator");
     set(runner.as_mut(), "mode", 4.0);
     set(runner.as_mut(), "rate", 6.0);
     set(runner.as_mut(), "gate", 50.0);
@@ -1020,9 +1020,9 @@ fn no_note_device_depends_on_how_the_host_splits_the_stream() {
     // every note drew the first number of the stream. The step devices counted
     // their own frames from wherever they were built.
     let settings: [(&str, &[(&str, f64)]); 16] = [
-        ("weight", &[("jitter", 30.0)]),
+        ("velocity", &[("jitter", 30.0)]),
         (
-            "scatter",
+            "randomizer",
             &[
                 ("pitch", 7.0),
                 ("velocity", 20.0),
@@ -1031,7 +1031,7 @@ fn no_note_device_depends_on_how_the_host_splits_the_stream() {
             ],
         ),
         (
-            "hand",
+            "humanizer",
             &[
                 ("timing_mean", 0.0),
                 ("timing_sigma", 0.0),
@@ -1039,7 +1039,7 @@ fn no_note_device_depends_on_how_the_host_splits_the_stream() {
             ],
         ),
         (
-            "turn",
+            "phrase_mutate",
             &[
                 ("thin", 30.0),
                 ("invert", 1.0),
@@ -1049,7 +1049,7 @@ fn no_note_device_depends_on_how_the_host_splits_the_stream() {
             ],
         ),
         (
-            "runner",
+            "arpeggiator",
             &[
                 ("mode", 4.0),
                 ("rate", 6.0),
@@ -1059,26 +1059,26 @@ fn no_note_device_depends_on_how_the_host_splits_the_stream() {
             ],
         ),
         (
-            "revoice",
+            "auto_comp",
             &[("humanise", 30.0), ("density", 70.0), ("swing", 20.0)],
         ),
-        ("trail", &[("repeats", 2.0), ("interval", 7.0)]),
-        ("hold", &[("mode", 0.0), ("length", 300.0)]),
-        ("hone", &[]),
-        ("stack", &[("degrees", 3.0)]),
-        ("weave", &[]),
-        ("tread", &[("max_shift", 20.0)]),
-        ("yield", &[]),
-        ("press", &[]),
-        ("rake", &[("spread", 0.0), ("grace", 0.0)]),
+        ("note_echo", &[("repeats", 2.0), ("interval", 7.0)]),
+        ("note_length", &[("mode", 0.0), ("length", 300.0)]),
+        ("scale", &[]),
+        ("chord_builder", &[("degrees", 3.0)]),
+        ("voice_leading", &[]),
+        ("groove_extract", &[("max_shift", 20.0)]),
+        ("range_avoid", &[]),
+        ("mpe_shaper", &[]),
+        ("strummer", &[("spread", 0.0), ("grace", 0.0)]),
         (
-            "approach",
+            "fill_builder",
             &[("density_start", 50.0), ("density_end", 100.0)],
         ),
     ];
     let events = phrase();
     let total = 96_000;
-    // ⚠ A section at beat three for Approach, which reads nothing else.
+    // ⚠ A section at beat three for Wavelyne Fill Builder, which reads nothing else.
     let context = |start: u64| {
         let ticks = start / PER_TICK;
         Context {

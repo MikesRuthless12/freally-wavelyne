@@ -1,6 +1,6 @@
 //! ⛔⛔ **A STOCK DEVICE'S OWN DATA IS ITS OWN EDIT — one undo step, the
 //! device's grain, and it crosses a room like any other edit** (TASK-378,
-//! stage 2: `Crucible`'s hand-drawn envelopes).
+//! stage 2: `Wavelyne Modelled Synth`'s hand-drawn envelopes).
 //!
 //! ▶ A drawn shape is a list of points and a device's controls are numbers,
 //! so the shapes live in `Device::state`, written through
@@ -52,8 +52,8 @@ fn stock(type_id: &str, domain: Domain, params: Vec<f64>) -> Device {
 fn a_base(author: AuthorId) -> (Project, TrackId, DeviceId, DeviceId) {
     let mut project = Project::new(author, "Drawn", 0);
     let mut track = Track::new(TrackKind::Midi, "Keys");
-    let synth = stock("crucible", Domain::Instrument, vec![0.0, 0.0, 0.0]);
-    let other = stock("vise", Domain::Audio, vec![0.5, 0.5]);
+    let synth = stock("modelled_synth", Domain::Instrument, vec![0.0, 0.0, 0.0]);
+    let other = stock("compressor", Domain::Audio, vec![0.5, 0.5]);
     let (synth_id, other_id) = (synth.id, other.id);
     track.chain.devices.push(synth);
     track.chain.devices.push(other);
@@ -402,7 +402,7 @@ fn hosted(state: &[u8]) -> Device {
 ///
 /// ▶ `Device::shared` cleared `state` for EVERY kind, so a room's snapshot and
 /// every whole track or chain on its way out carried a stock device at its
-/// defaults: a joining peer heard Crucible's factory envelopes where the
+/// defaults: a joining peer heard Wavelyne Modelled Synth's factory envelopes where the
 /// producer had drawn their own, and the drum machine's pads unshaped. ⚠ A
 /// stock device's state is a block this build wrote and reads back whole —
 /// numbers, shapes and kit names, never a path (the samples are
@@ -641,7 +641,7 @@ fn a_whole_track_is_held_to_the_slot_bound_and_its_sources() {
         "⛔ a whole track carried a slot naming a source nobody has"
     );
     let mut master = wavelyne_project::track::DeviceChain::default();
-    let mut sampler = stock("flint", Domain::Audio, Vec::new());
+    let mut sampler = stock("sampler", Domain::Audio, Vec::new());
     sampler.samples = vec![Some(wavelyne_project::id::AudioSourceId::new())];
     master.devices.push(sampler);
     assert!(

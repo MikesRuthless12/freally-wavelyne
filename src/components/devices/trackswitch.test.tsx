@@ -90,8 +90,8 @@ function panel(id: string, typeId: string): DevicePanelView {
 }
 
 const RACKS: Readonly<Record<string, RackView>> = {
-  [KIT]: rack(KIT, [card(MACHINE, 'Drum Machine')]),
-  [KEYS]: rack(KEYS, [card(FLINT, 'Flint')]),
+  [KIT]: rack(KIT, [card(MACHINE, 'Wavelyne Drum Machine')]),
+  [KEYS]: rack(KEYS, [card(FLINT, 'Wavelyne Sampler')]),
 };
 
 /** Every device-and-track question asked, and whether the pair belongs together. */
@@ -154,7 +154,7 @@ async function switchTo(track: string): Promise<void> {
 
 describe('⛔ switching track with a device’s face open', () => {
   it('⛔ the drum machine’s face never asks about its device on the next track', async () => {
-    await openOn(KIT, MACHINE, 'bench');
+    await openOn(KIT, MACHINE, 'drum_machine');
     expect(screen.getByTestId('device-rack')).toBeInTheDocument();
     expect(
       vi.mocked(callBackend).mock.calls.some(([command]) => command === 'device_samples'),
@@ -165,7 +165,7 @@ describe('⛔ switching track with a device’s face open', () => {
   });
 
   it('⛔ nor does a sampler’s slots', async () => {
-    await openOn(KEYS, FLINT, 'flint');
+    await openOn(KEYS, FLINT, 'sampler');
     await switchTo(KIT);
     expect(mismatched()).toEqual([]);
   });

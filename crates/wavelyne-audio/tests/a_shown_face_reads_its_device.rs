@@ -233,10 +233,10 @@ const BAND_1K: usize = 34;
 
 #[test]
 fn a_known_tone_through_an_eq_shows_its_spectrum_and_its_curve() {
-    // ⛔ Precision EQ, band 1 a bell at 1 kHz, +9 dB: a −20 dBFS 1 kHz tone in
+    // ⛔ Wavelyne EQ, band 1 a bell at 1 kHz, +9 dB: a −20 dBFS 1 kHz tone in
     // reads −20 dB at 1 kHz going in and −20 dB + the curve coming out.
     let params = controls(
-        "whetstone",
+        "eq",
         &[
             ("shape1", 2.0),
             ("freq1", 1_000.0),
@@ -245,7 +245,7 @@ fn a_known_tone_through_an_eq_shows_its_spectrum_and_its_curve() {
         ],
     );
     let curve_1k = match wavelyne_dsp::registry::build_with(
-        "whetstone",
+        "eq",
         &params.iter().copied().enumerate().collect::<Vec<_>>(),
         RATE,
         MAX_BLOCK_FRAMES,
@@ -261,7 +261,7 @@ fn a_known_tone_through_an_eq_shows_its_spectrum_and_its_curve() {
     let bank = bank();
     let desk = FaceDesk::new(bank);
     let _ = poll(&desk, 0, NEED_SPECTRUM);
-    let mut plan = plan_of(&one_track(vec![stock("whetstone", params, SHOWN)]));
+    let mut plan = plan_of(&one_track(vec![stock("eq", params, SHOWN)]));
     let taps = Taps::none().with_faces(bank);
     let amplitude = 10_f32.powf(-20.0 / 20.0);
     render(&mut plan, &taps, 0, 64, sine(amplitude, 1_000.0));
@@ -288,7 +288,7 @@ fn a_known_tone_through_an_eq_shows_its_spectrum_and_its_curve() {
 
 #[test]
 fn a_compressor_fed_a_known_level_reports_the_gain_it_took_off() {
-    // ⛔ Studio Compressor at −30 dB, 4:1, a hard knee and a fast attack, fed a
+    // ⛔ Wavelyne Compressor at −30 dB, 4:1, a hard knee and a fast attack, fed a
     // −6 dBFS tone: the face reads exactly what the same compressor, run beside
     // the graph on the same blocks, says it took off.
     let set = [
@@ -297,11 +297,11 @@ fn a_compressor_fed_a_known_level_reports_the_gain_it_took_off() {
         ("knee", 0.0),
         ("attack", 1.0),
     ];
-    let params = controls("vise", &set);
+    let params = controls("compressor", &set);
     let bank = bank();
     let desk = FaceDesk::new(bank);
     let _ = poll(&desk, 0, 0);
-    let mut plan = plan_of(&one_track(vec![stock("vise", params.clone(), SHOWN)]));
+    let mut plan = plan_of(&one_track(vec![stock("compressor", params.clone(), SHOWN)]));
     let taps = Taps::none().with_faces(bank);
     let tone = sine(0.5, 1_000.0);
     let blocks = 200;
@@ -311,7 +311,7 @@ fn a_compressor_fed_a_known_level_reports_the_gain_it_took_off() {
 
     // The twin, the same blocks.
     let Some(mut twin) = wavelyne_dsp::registry::build_with(
-        "vise",
+        "compressor",
         &params.iter().copied().enumerate().collect::<Vec<_>>(),
         RATE,
         MAX_BLOCK_FRAMES,
@@ -469,8 +469,8 @@ fn a_face_nobody_shows_costs_its_device_nothing_but_a_look() {
     // face receives nothing. Then a window asks, and it does.
     let bank = bank();
     let mut plan = plan_of(&one_track(vec![stock(
-        "vise",
-        controls("vise", &[]),
+        "compressor",
+        controls("compressor", &[]),
         SHOWN,
     )]));
     let taps = Taps::none().with_faces(bank);
@@ -498,8 +498,8 @@ fn a_render_that_is_not_the_live_streams_never_draws_into_a_face() {
     let desk = FaceDesk::new(bank);
     let _ = poll(&desk, 0, 0);
     let mut export = plan_of(&one_track(vec![stock(
-        "vise",
-        controls("vise", &[]),
+        "compressor",
+        controls("compressor", &[]),
         SHOWN,
     )]));
     render(&mut export, &Taps::none(), 0, 40, sine(0.5, 440.0));

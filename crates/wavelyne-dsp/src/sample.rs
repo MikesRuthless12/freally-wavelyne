@@ -2,7 +2,7 @@
 //! synthesise.
 //!
 //! ▶ **Seven instruments were `Declared` for want of this and nothing else.**
-//! `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings` and `Salvage` are
+//! `Wavelyne Sampler`, `Wavelyne Multisampler`, `Wavelyne Drum Machine`, `Wavelyne Drum Sampler`, `Wavelyne Track Replay`, `Wavelyne Granular Player` and `Wavelyne Folder Kit` are
 //! all written and all gated; what was missing was a way to give one a sound.
 //! A device is built from a `type_id` and a list of `f64`, and a file path is
 //! neither — [`ParamSpec`](crate::device::ParamSpec) carries numbers because
@@ -26,7 +26,7 @@
 //!
 //! ## ⚠ Rate conversion happens in the READ HEAD, once, and not at load
 //!
-//! ▶ `build-stock-plugins-prompts.md` describes `Flint` as decoding *"and
+//! ▶ `build-stock-plugins-prompts.md` describes `Wavelyne Sampler` as decoding *"and
 //! rate-converting with rubato once at load into an f32 arena"*. **That is one
 //! resampling step too many and this deviates from it deliberately.** A sampler
 //! transposes by reading at a ratio; if the arena were first converted from
@@ -35,7 +35,7 @@
 //! error. [`read_scaled`] folds the two ratios into one read, so a sample plays
 //! at any rate and any pitch through exactly one interpolation.
 //!
-//! ⛔ **And it is the scaling that makes the gate reachable.** `Flint`'s figure
+//! ⛔ **And it is the scaling that makes the gate reachable.** `Wavelyne Sampler`'s figure
 //! is an *"aliasing floor at or below −96 dBFS on a 1 kHz sine transposed
 //! +24 st"*. Reading a fixed-bandwidth sinc kernel at a ratio above 1 does not
 //! band-limit anything — the kernel has to be **stretched by the ratio**, so
@@ -166,8 +166,8 @@ impl SampleData {
         self.source_rate / session_rate
     }
 
-    /// ⛔ **Peak absolute value**, for level-matching a kit — `Salvage`'s
-    /// Level Match and `Armory`'s round-robin gate both need it.
+    /// ⛔ **Peak absolute value**, for level-matching a kit — `Wavelyne Folder Kit`'s
+    /// Level Match and `Wavelyne Multisampler`'s round-robin gate both need it.
     ///
     /// ⚠ Walks the whole arena, so it is a load-time call.
     #[must_use]
@@ -268,8 +268,8 @@ pub fn at_rate(data: &Arc<SampleData>, rate: f64) -> Arc<SampleData> {
 
 /// ⛔ **How many taps the sampler's read head uses**, each side of centre.
 ///
-/// ⚠ Sixteen, so thirty-two in total — the figure `Flint`'s alias gate was
-/// written against and the same one [`crate::delay::sinc_read`] uses. `Hammer`
+/// ⚠ Sixteen, so thirty-two in total — the figure `Wavelyne Sampler`'s alias gate was
+/// written against and the same one [`crate::delay::sinc_read`] uses. `Wavelyne Drum Sampler`
 /// is specified at sixteen points; it gets thirty-two, because a second kernel
 /// would be a second thing to be wrong.
 /// ⚠ **The taps ARE the cost**, and it grows with the ratio: the kernel is
@@ -348,7 +348,7 @@ pub fn read_scaled(source: &[f32], position: f64, ratio: f64) -> f64 {
 /// one position and one ratio, so every tap's weight — a `sin` and a Bessel
 /// series — is the same for both; this solves it once and applies it to each
 /// lane in exactly the order a single read does. The sampler voice and
-/// `Filings` read both lanes of a note at one place, so the second solve was
+/// `Wavelyne Granular Player` read both lanes of a note at one place, so the second solve was
 /// pure waste.
 #[must_use]
 pub fn read_scaled_pair(left: &[f32], right: &[f32], position: f64, ratio: f64) -> (f64, f64) {
@@ -920,7 +920,7 @@ mod tests {
 
     #[test]
     fn the_kernel_scales_so_a_two_octave_transposition_does_not_alias() {
-        // ⛔⛔ THIS IS `Flint`'S GATE, measured on the head rather than on the
+        // ⛔⛔ THIS IS `Wavelyne Sampler`'S GATE, measured on the head rather than on the
         // device, so a failure names the interpolator rather than the sampler.
         //
         // ⚠ **The spec's own wording is a weaker test than it looks.** *"A

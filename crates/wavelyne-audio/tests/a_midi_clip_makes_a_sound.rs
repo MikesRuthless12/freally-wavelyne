@@ -123,7 +123,7 @@ fn peak(signal: &[f32]) -> f32 {
 fn a_note_on_a_track_with_an_instrument_is_heard() {
     // ⛔ **The one that matters, and the one that could not have passed before
     // Phase 7.**
-    let mixer = session(Some("crucible"));
+    let mixer = session(Some("modelled_synth"));
     let heard = render(&mixer, &bank_with_a_note(), 40);
     let level = peak(&heard);
     assert!(level > 0.001, "the note was silent: {level}");
@@ -162,7 +162,7 @@ fn a_stopped_transport_makes_no_sound_from_a_pattern() {
     // ⚠ The rule every generating node in this crate follows: a stopped
     // transport that drained its notes would play a pattern the playhead is not
     // moving through.
-    let mixer = session(Some("crucible"));
+    let mixer = session(Some("modelled_synth"));
     let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
@@ -192,7 +192,7 @@ fn a_stopped_transport_makes_no_sound_from_a_pattern() {
 fn an_instrument_this_build_does_not_have_is_silent_rather_than_broken() {
     // ⚠ A `.wavelyne` file naming an instrument from a later version, or one of
     // the thirteen that are declared and not written.
-    let mixer = session(Some("armory"));
+    let mixer = session(Some("multisampler"));
     let plan = mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices);
     assert!(plan.is_ok(), "a missing instrument broke the plan");
     let heard = render(&mixer, &bank_with_a_note(), 20);
@@ -203,7 +203,7 @@ fn an_instrument_this_build_does_not_have_is_silent_rather_than_broken() {
 fn the_instrument_is_in_the_rack_and_the_effects_are_after_it() {
     // ⛔ § 2.4a's order, as a property of the built plan: the instrument is on
     // the node that drains the notes and the effects are inserts after the sum.
-    let mut mixer = session(Some("crucible"));
+    let mut mixer = session(Some("modelled_synth"));
     let track = mixer
         .channels()
         .iter()
@@ -213,7 +213,7 @@ fn the_instrument_is_in_the_rack_and_the_effects_are_after_it() {
     match mixer.get_mut(track) {
         Some(strip) => {
             strip.chain = vec![StockSlot {
-                type_id: "hilt".to_owned(),
+                type_id: "channel_strip".to_owned(),
                 params: Vec::new(),
                 state: Vec::new(),
                 samples: Vec::new(),
@@ -228,5 +228,5 @@ fn the_instrument_is_in_the_rack_and_the_effects_are_after_it() {
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
     // The instrument is built first, because its node is built first.
-    assert_eq!(plan.device_type_ids(), ["crucible", "hilt"]);
+    assert_eq!(plan.device_type_ids(), ["modelled_synth", "channel_strip"]);
 }

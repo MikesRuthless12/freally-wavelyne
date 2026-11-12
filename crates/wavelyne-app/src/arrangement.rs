@@ -726,8 +726,8 @@ pub enum ArrangementEdit {
     ///
     /// ▶ **`ops::reroll_seed` had no caller, and that is the seventh time.**
     /// The seed is in the model, it rides with the arrangement index, it
-    /// reaches `Context::seed`, and six devices read it — `Feint`, `Wear`,
-    /// `Filings`, `Muster` and the rest. **Nothing could change it.** A seeded
+    /// reaches `Context::seed`, and six devices read it — `Wavelyne Stutter`, `Wavelyne Lo-Fi`,
+    /// `Wavelyne Granular Player`, `Wavelyne Section Player` and the rest. **Nothing could change it.** A seeded
     /// device whose seed is always zero is a device with one behaviour, and
     /// every gate that hand-made a `Context` was green over it.
     ///
@@ -2539,8 +2539,8 @@ mod tests {
         //
         // ▶ `ops::reroll_seed` was written in Phase 3 and **had no caller until
         // 2026-08-30**. Six devices draw every random decision from
-        // `rng::stream(project seed ^ their own, domain)` — `Feint`, `Wear`,
-        // `Filings`, `Muster` among them — so with nothing able to change the
+        // `rng::stream(project seed ^ their own, domain)` — `Wavelyne Stutter`, `Wavelyne Lo-Fi`,
+        // `Wavelyne Granular Player`, `Wavelyne Section Player` among them — so with nothing able to change the
         // seed each of them had exactly one behaviour for the life of a
         // project. ⚠ Every gate that hand-made a `Context` was green over it,
         // because a hand-made context can carry any seed it likes.

@@ -101,7 +101,7 @@ movedNotes: number | null,
 voiceOverflow: number | null, 
 /**
  * ⛔ **Its envelopes, each as a voice runs it** — TASK-378, for a device
- * whose face is `envelope` (`Crucible` and every factory instrument).
+ * whose face is `envelope` (`Wavelyne Modelled Synth` and every factory instrument).
  *
  * ⚠ Optional across the seam rather than an empty list on every other
  * device's panel: seventy-six faces have nothing to say here.

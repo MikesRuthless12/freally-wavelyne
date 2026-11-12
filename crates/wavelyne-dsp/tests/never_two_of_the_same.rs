@@ -16,71 +16,71 @@
 //!
 //! | pair | measure | studio | Wavelyne | verdict |
 //! |---|---|---|---|---|
-//! | `eq` ↔ `Precision EQ` / `Four-Band EQ` | RBJ cookbook, 7 cases (worst dB) | 0.0000 | 0.0000 / 0.0000 | tie |
+//! | `eq` ↔ `Wavelyne EQ` / `Wavelyne Channel Strip` | RBJ cookbook, 7 cases (worst dB) | 0.0000 | 0.0000 / 0.0000 | tie |
 //! | | THD+N, two bells, settled | −181.7 dB | −301.2 dB | tie (both under −120) |
 //! | | a knob jumped while a tone plays: gain 0→+12 dB / 1→2 kHz (energy over 8 kHz) | −64.2 / −69.6 dB | −35.7 / −60.1 dB | **studio** |
 //! | | CPU, four bands | 15.2 µs | 71.7 / 93.4 µs | studio |
 //! | | latency | 0 | 0 | — |
 //! | | | | | **the studio's EQ runs inside both** |
-//! | `deesser` ↔ `De-Esser` | matched at 6.0 dB off the "s": voice under it / between | −0.046 / −0.009 dB | −0.084 / −0.005 dB | tie |
+//! | `deesser` ↔ `Wavelyne De-Esser` | matched at 6.0 dB off the "s": voice under it / between | −0.046 / −0.009 dB | −0.084 / −0.005 dB | tie |
 //! | | a cymbal's top taken (0 is right) | −1.46 dB | −2.07 dB | studio |
 //! | | an "s" out of phase taken | −0.24 dB | 0.00 dB | both miss it |
 //! | | THD+N of a 7 kHz tone being cut | −142.6 dB | −290.5 dB | tie |
 //! | | CPU | 25.1 µs | 104.2 µs (142 split / 68 wide) | studio |
-//! | | | | | **split: its band path inside `De-Esser`, its detector out** |
-//! | `gate` ↔ `Noise Gate` | a burst out of phase (side only) kept | **−80.0 dB (shut)** | −0.02 dB | **Wavelyne** |
+//! | | | | | **split: its band path inside `Wavelyne De-Esser`, its detector out** |
+//! | `gate` ↔ `Wavelyne Gate` | a burst out of phase (side only) kept | **−80.0 dB (shut)** | −0.02 dB | **Wavelyne** |
 //! | | first 2 ms of a burst kept | −0.86 dB | −2.18 dB (1 ms look-ahead), −7.40 (none) | studio |
 //! | | noise taken while closed / chatter | −80.0 dB / 0 | −78.0 dB / 0 | tie |
 //! | | THD+N open | −173.2 dB | −299.4 dB | tie |
 //! | | CPU / latency | 4.9 µs / 0 | 225.9 µs / 48 | studio |
-//! | | | | | **`Noise Gate` kept — split listed** |
-//! | `glue` ↔ `Bus Compressor` | measured ratio (4:1 asked) | 3.886 | 4.000 | **Wavelyne** |
+//! | | | | | **`Wavelyne Gate` kept — split listed** |
+//! | `glue` ↔ `Wavelyne Bus Compressor` | measured ratio (4:1 asked) | 3.886 | 4.000 | **Wavelyne** |
 //! | | THD+N at 100 Hz / 1 kHz, 1 ms attack | −43.6 / −63.4 dB | −50.9 / −87.4 dB | **Wavelyne** |
 //! | | CPU / latency | 24.6 µs / 0 | 42.5 µs / 0 | studio |
-//! | | | | | **`Bus Compressor` kept** |
-//! | `saturation` (Tape) ↔ `Tape Saturator` | alias at 5 / 9.5 kHz, −6 dBFS, high drive | −69.8 / −40.0 dB | −119.4 / −98.3 dB | **Wavelyne** |
-//! | `saturation` (Tube) ↔ `Tube Saturator` | the same | −57.9 / −37.8 dB | −114.0 / −96.8 dB | **Wavelyne** |
-//! | `saturation` (Transistor) ↔ `Transistor Drive` | the same | −51.8 / −37.2 dB | −66.4 / −64.6 dB | **Wavelyne** |
+//! | | | | | **`Wavelyne Bus Compressor` kept** |
+//! | `saturation` (Tape) ↔ `Wavelyne Tape` | alias at 5 / 9.5 kHz, −6 dBFS, high drive | −69.8 / −40.0 dB | −119.4 / −98.3 dB | **Wavelyne** |
+//! | `saturation` (Tube) ↔ `Wavelyne Tube Saturator` | the same | −57.9 / −37.8 dB | −114.0 / −96.8 dB | **Wavelyne** |
+//! | `saturation` (Transistor) ↔ `Wavelyne Drive` | the same | −51.8 / −37.2 dB | −66.4 / −64.6 dB | **Wavelyne** |
 //! | | CPU (Tape, Tube, Transistor) / latency | 152, 224, 181 µs / 74 | 585, 884, 630 µs / 98, 56, 56 | studio / Wavelyne |
 //! | | | | | **all three kept; the studio's saturation and oversampler gone** |
-//! | `limiter` ↔ `True-Peak Limiter` | true peak out of a −1 dBTP ceiling (fs/4 at +6 then music at +9 dBTP), by BS.1770's own 4× meter | **≤ −1.0 (holds)** | **−0.924 (8×), −0.912 (4×): over** | **studio** |
+//! | `limiter` ↔ `Wavelyne Limiter` | true peak out of a −1 dBTP ceiling (fs/4 at +6 then music at +9 dBTP), by BS.1770's own 4× meter | **≤ −1.0 (holds)** | **−0.924 (8×), −0.912 (4×): over** | **studio** |
 //! | | the same, read at 16× | −0.776 dBTP | −0.907 / −0.893 dBTP | Wavelyne |
 //! | | THD+N 6 dB into it, 100 Hz / 1 kHz | −57.1 / −87.3 dB | −49.5 / −112.5 dB | split |
 //! | | CPU / latency | 39.1 µs / 72 | 153.0 µs / 100 (8×) | studio |
-//! | | | | | **the studio's detector and hold inside `True-Peak Limiter` — split listed**; after: −1.020 dBTP by the meter at 4× and 8×, −0.78 / −0.80 at 16×, 56 µs, 72 samples |
+//! | | | | | **the studio's detector and hold inside `Wavelyne Limiter` — split listed**; after: −1.020 dBTP by the meter at 4× and 8×, −0.78 / −0.80 at 16×, 56 µs, 72 samples |
 //! | `loudness` ↔ the LUFS meter | EBU 3341 #1–#5, 3342 #1–#4, 48 and 44.1 kHz (worst LU) | 0.020 | 0.024 | tie |
 //! | | true peak against a 16× reference, 11.997 kHz | +0.086 dB | +0.171 dB | studio |
 //! | | CPU a block / an integrated reading after an hour | 35.9 µs / 0.0 µs | 248.6 µs / 1,773 µs | studio |
 //! | | | | | **the studio's meter is the LUFS meter** |
-//! | `delay` ↔ `Digital Delay` | first echo / repeat ratio | exact / −6.14 dB | exact / −6.14 dB | tie |
+//! | `delay` ↔ `Wavelyne Delay` | first echo / repeat ratio | exact / −6.14 dB | exact / −6.14 dB | tie |
 //! | | a fractional time (12000.5 samples): 10 kHz against 1 kHz | −1.99 dB | +0.00 dB | **Wavelyne** |
 //! | | CPU / latency | 10.1 µs / 0 | 3,038.7 µs / 0 | studio, 300× |
-//! | | | | | **`Digital Delay` kept — split listed** |
-//! | `reverb` ↔ `Hall Reverb` | RT60 in the 1 kHz octave, 2.0 s asked | 1.984 s | 1.986 s | tie |
+//! | | | | | **`Wavelyne Delay` kept — split listed** |
+//! | `reverb` ↔ `Wavelyne Reverb` | RT60 in the 1 kHz octave, 2.0 s asked | 1.984 s | 1.986 s | tie |
 //! | | echo density reaching 0.9 | 73 ms | 65 ms | **Wavelyne** |
 //! | | broadband RT60 (damping at its least) / third-octave spread / IACC | 1.996 s / 0.56 dB / 0.115 | 1.815 s / 1.11 dB / 0.291 | studio |
 //! | | CPU / latency | 83.5 µs / 0 | 541.3 µs / 0 | studio |
-//! | | | | | **`Hall Reverb` kept — split listed** |
-//! | `width` ↔ `Gain and Width` | mono sum kept at 150 % / 0 % | −148.7 / −151.9 dB | exact | tie |
+//! | | | | | **`Wavelyne Reverb` kept — split listed** |
+//! | `width` ↔ `Wavelyne Utility` | mono sum kept at 150 % / 0 % | −148.7 / −151.9 dB | exact | tie |
 //! | | the side at 150 %, the side at 40 / 480 Hz folding at 120 Hz, the mid | exact, −38.28 / −0.034 dB, flat | the same | tie |
 //! | | CPU, 150 % with the fold / latency | 5.6 µs / 0 | 92.5 µs / 0 | studio |
-//! | | | | | **the studio's width and fold run inside `Gain and Width`** |
+//! | | | | | **the studio's width and fold run inside `Wavelyne Utility`** |
 //!
 //! ## What each verdict did
 //!
-//! - **Inside the roster's device now**: the studio's EQ in `Precision EQ` and `Four-Band EQ`
-//!   (`devices::eq`); its width and bass mono in `Gain and Width` (`devices::stereo`, the mid now
-//!   never touched by the fold); its split band in `De-Esser` (`devices::dynamics`, the band's Q
+//! - **Inside the roster's device now**: the studio's EQ in `Wavelyne EQ` and `Wavelyne Channel Strip`
+//!   (`devices::eq`); its width and bass mono in `Wavelyne Utility` (`devices::stereo`, the mid now
+//!   never touched by the fold); its split band in `Wavelyne De-Esser` (`devices::dynamics`, the band's Q
 //!   following the cut so it is exactly the bell it replaced); its limiter's detector (the
 //!   BS.1770 meter's interpolator, at the panel's factor), margin and span-wide hold in
-//!   `True-Peak Limiter` (`devices::dynamics`), which the masters now limit through; its loudness
+//!   `Wavelyne Limiter` (`devices::dynamics`), which the masters now limit through; its loudness
 //!   meter as the Mixer's LUFS meter (`wavelyne-app/src/loudness.rs`).
 //! - **Removed from the studio**: the de-esser, the gate, the glue compressor, the saturation and
 //!   its oversampler, the limiter, the delay and the reverb.
 //! - **Removed from Wavelyne**: `level::LoudnessMeter`, its K-weighting and `filter::Biquad`;
 //!   `analysis::loudness` (its true peak and range); the SVF bands the two EQs ran; the crossover
-//!   `Gain and Width` folded with; the bell `De-Esser` redesigned every sample; the half-band
-//!   oversamplers `True-Peak Limiter` detected with.
+//!   `Wavelyne Utility` folded with; the bell `Wavelyne De-Esser` redesigned every sample; the half-band
+//!   oversamplers `Wavelyne Limiter` detected with.
 //!
 //! ⛔ **The tests below are the verdicts, kept**: each asks the device that stayed what the one
 //! that left could do, and what it beat it at, with the numbers above as the bar. A test that
@@ -263,7 +263,7 @@ fn music(seconds: f64) -> (Vec<f64>, Vec<f64>) {
     (left, right)
 }
 
-// ── EQ: the studio's, inside `Precision EQ` and `Four-Band EQ` ─────────────────────────────────
+// ── EQ: the studio's, inside `Wavelyne EQ` and `Wavelyne Channel Strip` ─────────────────────────────────
 
 #[derive(Clone, Copy, Debug)]
 enum Kind {
@@ -343,8 +343,8 @@ fn worst_against(ir: &[f64], from: f64, expected: &dyn Fn(f64) -> f64) -> f64 {
     worst
 }
 
-/// `Precision EQ` with band 1 as given and the other three flat.
-fn whetstone(kind: Kind, hz: f64, gain: f64, q: f64) -> Box<dyn StockDevice> {
+/// `Wavelyne EQ` with band 1 as given and the other three flat.
+fn eq(kind: Kind, hz: f64, gain: f64, q: f64) -> Box<dyn StockDevice> {
     let shape = match kind {
         Kind::HighPass => 0.0,
         Kind::LowShelf => 1.0,
@@ -353,7 +353,7 @@ fn whetstone(kind: Kind, hz: f64, gain: f64, q: f64) -> Box<dyn StockDevice> {
         Kind::LowPass => 4.0,
     };
     device(
-        "whetstone",
+        "eq",
         &[
             ("shape1", shape),
             ("freq1", hz),
@@ -371,7 +371,7 @@ const FLAT_Q: f64 = std::f64::consts::FRAC_1_SQRT_2;
 /// A device's settings, by control id.
 type Settings = &'static [(&'static str, f64)];
 
-/// One `Four-Band EQ` case: the cookbook kind and corner, gain and Q, and how it is set.
+/// One `Wavelyne Channel Strip` case: the cookbook kind and corner, gain and Q, and how it is set.
 type HiltCase = (Kind, f64, f64, f64, Settings);
 
 /// One saturator: its type id, how it is driven, and the bars at 5 and 9.5 kHz.
@@ -392,16 +392,16 @@ fn the_equalisers_land_on_the_cookbook() {
         (Kind::HighPass, 80.0, 0.0, FLAT_Q),
         (Kind::LowPass, 10_000.0, 0.0, FLAT_Q),
     ] {
-        let (ir, _) = impulse_response(&mut *whetstone(kind, hz, gain, q), 1 << 15);
+        let (ir, _) = impulse_response(&mut *eq(kind, hz, gain, q), 1 << 15);
         let off = worst_against(&ir, 20.0, &|probe| rbj_db(kind, hz, gain, q, probe));
         assert!(
             off < 0.001,
-            "Precision EQ's {kind:?} at {hz} Hz is {off} dB off the cookbook"
+            "Wavelyne EQ's {kind:?} at {hz} Hz is {off} dB off the cookbook"
         );
     }
-    // `Four-Band EQ`: its low-mid bell, its shelves and its high-pass — which is always in, at
+    // `Wavelyne Channel Strip`: its low-mid bell, its shelves and its high-pass — which is always in, at
     // its 16 Hz where a case does not move it, and is part of what is expected.
-    let hilt_cases: [HiltCase; 4] = [
+    let channel_strip_cases: [HiltCase; 4] = [
         (
             Kind::Bell,
             1000.0,
@@ -429,8 +429,8 @@ fn the_equalisers_land_on_the_cookbook() {
         ),
         (Kind::HighPass, 80.0, 0.0, FLAT_Q, &[("high_pass", 80.0)]),
     ];
-    for (kind, hz, gain, q, settings) in hilt_cases {
-        let (ir, _) = impulse_response(&mut *device("hilt", settings), 1 << 15);
+    for (kind, hz, gain, q, settings) in channel_strip_cases {
+        let (ir, _) = impulse_response(&mut *device("channel_strip", settings), 1 << 15);
         let off = worst_against(&ir, 40.0, &|probe| {
             let parked = if matches!(kind, Kind::HighPass) {
                 0.0
@@ -441,13 +441,13 @@ fn the_equalisers_land_on_the_cookbook() {
         });
         assert!(
             off < 0.001,
-            "Four-Band EQ's {kind:?} is {off} dB off the cookbook"
+            "Wavelyne Channel Strip's {kind:?} is {off} dB off the cookbook"
         );
     }
 }
 
 /// ⛔ **A knob moved while a tone plays does not click** — where the studio's EQ won. The SVF
-/// bands `Precision EQ` ran took a new value at a block's edge: a gain jumped from 0 to +12 dB put
+/// bands `Wavelyne EQ` ran took a new value at a block's edge: a gain jumped from 0 to +12 dB put
 /// −35.7 dB over 8 kHz, a frequency jumped an octave −60.1 dB. The studio's glide: −64.2, −69.6.
 #[test]
 fn a_knob_turned_on_the_equaliser_glides_rather_than_clicks() {
@@ -458,7 +458,7 @@ fn a_knob_turned_on_the_equaliser_glides_rather_than_clicks() {
     ] {
         let gain = if id == "gain1" { before } else { 12.0 };
         let freq = if id == "freq1" { before } else { 1000.0 };
-        let mut eq = whetstone(Kind::Bell, freq, gain, 1.0);
+        let mut eq = eq(Kind::Bell, freq, gain, 1.0);
         let input = tone(k, 0.5, 72_000);
         let (mut l, mut r) = (input.clone(), input);
         let at = 48_000;
@@ -476,11 +476,11 @@ fn a_knob_turned_on_the_equaliser_glides_rather_than_clicks() {
         );
     }
     // And the noise floor stays where both had it: far under −120 dB.
-    let (thdn, _) = through(&mut *whetstone(Kind::Bell, 1000.0, 6.0, 1.0), k, 0.5, 4.0);
+    let (thdn, _) = through(&mut *eq(Kind::Bell, 1000.0, 6.0, 1.0), k, 0.5, 4.0);
     assert!(thdn < -150.0, "THD+N {thdn:.1} dB");
 }
 
-// ── De-esser: `De-Esser`'s detector, the studio's split band ───────────────────────────────────
+// ── De-esser: `Wavelyne De-Esser`'s detector, the studio's split band ───────────────────────────────────
 
 /// A voice (150 Hz, harmonics to 3 kHz), "s" bursts (noise round 7 kHz), and the burst mask.
 fn sibilant_voice() -> (Vec<f64>, Vec<f64>, Vec<bool>) {
@@ -535,13 +535,13 @@ fn highs(x: &[f64], mask: &[bool], want: bool) -> f64 {
 
 /// ⛔ **The "s" is taken and the voice left** — what the studio's de-esser did at matched
 /// reduction (6.0 dB off the "s", −0.046 dB under it on the voice, −0.009 between), now with its
-/// split band inside `De-Esser`.
+/// split band inside `Wavelyne De-Esser`.
 #[test]
 fn the_de_esser_takes_the_s_and_leaves_the_voice() {
     let (voice, s, mask) = sibilant_voice();
     let input: Vec<f64> = voice.iter().zip(&s).map(|(v, s)| v + s).collect();
-    let mut quench = device(
-        "quench",
+    let mut de_esser = device(
+        "de_esser",
         &[
             ("threshold", -0.89),
             ("range", 12.0),
@@ -551,7 +551,7 @@ fn the_de_esser_takes_the_s_and_leaves_the_voice() {
         ],
     );
     let (mut l, mut r) = (input.clone(), input.clone());
-    run(&mut *quench, &mut l, &mut r);
+    run(&mut *de_esser, &mut l, &mut r);
     let s_taken = amp_db(highs(&l, &mask, true) / highs(&input, &mask, true));
     let during = amp_db(lows(&l, &mask, true) / lows(&input, &mask, true));
     let between = amp_db(lows(&l, &mask, false) / lows(&input, &mask, false));
@@ -559,7 +559,7 @@ fn the_de_esser_takes_the_s_and_leaves_the_voice() {
         "De-Esser: \"s\" {s_taken:.2} dB, voice under it {during:.3} dB, between {between:.3} dB"
     );
     // ⚠ The studio's fixed band cut narrower here (−4.77 dB); its band's Q follows the cut now,
-    // which is exactly the bell `De-Esser` had (−5.99) — see `devices::dynamics::Quench`.
+    // which is exactly the bell `Wavelyne De-Esser` had (−5.99) — see `devices::dynamics::DeEsser`.
     assert!(s_taken < -5.5, "only {s_taken:.2} dB came off the \"s\"");
     assert!(
         during.abs() < 0.1,
@@ -570,7 +570,7 @@ fn the_de_esser_takes_the_s_and_leaves_the_voice() {
         "the voice moved {between:.3} dB between them"
     );
     let (thdn, _) = through(
-        &mut *device("quench", &[("threshold", -40.0)]),
+        &mut *device("de_esser", &[("threshold", -40.0)]),
         9557,
         0.3,
         1.0,
@@ -581,11 +581,11 @@ fn the_de_esser_takes_the_s_and_leaves_the_voice() {
     );
 }
 
-// ── Gate: `Noise Gate` kept ────────────────────────────────────────────────────────────────────
+// ── Gate: `Wavelyne Gate` kept ────────────────────────────────────────────────────────────────────
 
 /// ⛔ **A part on the side alone opens it** — where the studio's gate failed outright: it heard
 /// the mono sum, so a burst out of phase between the channels (a stereo synth, a wide double) was
-/// shut at −80 dB. `Noise Gate` hears each channel. And it shuts, and holds clean, as the
+/// shut at −80 dB. `Wavelyne Gate` hears each channel. And it shuts, and holds clean, as the
 /// studio's did.
 #[test]
 fn the_noise_gate_opens_on_a_part_out_of_phase_and_shuts_on_the_noise() {
@@ -595,7 +595,7 @@ fn the_noise_gate_opens_on_a_part_out_of_phase_and_shuts_on_the_noise() {
     let (period, on) = (24_000, 7_200);
     let gate = || {
         device(
-            "parry",
+            "gate",
             &[
                 ("threshold", -40.0),
                 ("hysteresis", 6.0),
@@ -645,15 +645,15 @@ fn the_noise_gate_opens_on_a_part_out_of_phase_and_shuts_on_the_noise() {
     );
 }
 
-// ── Glue: `Bus Compressor` kept ────────────────────────────────────────────────────────────────
+// ── Glue: `Wavelyne Bus Compressor` kept ────────────────────────────────────────────────────────────────
 
 /// ⛔ **It compresses at the ratio it says, and cleaner** — the studio's glue measured 3.886 for
 /// 4:1 and −43.6 / −63.4 dB of THD+N at 100 Hz / 1 kHz with a 1 ms attack.
 #[test]
 fn the_bus_compressor_holds_its_ratio_and_stays_clean() {
-    let weld = |threshold: f64, attack: f64| {
+    let bus_compressor = |threshold: f64, attack: f64| {
         device(
-            "weld",
+            "bus_compressor",
             &[
                 ("threshold", threshold),
                 ("ratio", 1.0),
@@ -666,13 +666,13 @@ fn the_bus_compressor_holds_its_ratio_and_stays_clean() {
     let level_out = |peak_db: f64| {
         let x = sine(1000.0, 10f64.powf(peak_db / 20.0), 96_000, RATE);
         let (mut l, mut r) = (x.clone(), x);
-        run(&mut *weld(-30.0, 10.0), &mut l, &mut r);
+        run(&mut *bus_compressor(-30.0, 10.0), &mut l, &mut r);
         amp_db(rms(&l[48_000..]))
     };
     let ratio = 10.0 / (level_out(-2.0) - level_out(-12.0));
     assert!((ratio - 4.0).abs() < 0.05, "4:1 measured {ratio:.3}:1");
-    let (low, _) = through(&mut *weld(-20.0, 1.0), 137, 0.5, 1.0);
-    let (mid, _) = through(&mut *weld(-20.0, 1.0), 1365, 0.5, 1.0);
+    let (low, _) = through(&mut *bus_compressor(-20.0, 1.0), 137, 0.5, 1.0);
+    let (mid, _) = through(&mut *bus_compressor(-20.0, 1.0), 1365, 0.5, 1.0);
     assert!(
         low < -47.0,
         "THD+N at 100 Hz {low:.1} dB (the studio's glue: −43.6)"
@@ -683,7 +683,7 @@ fn the_bus_compressor_holds_its_ratio_and_stays_clean() {
     );
 }
 
-// ── Saturation: `Tape Saturator`, `Tube Saturator`, `Transistor Drive` kept ────────────────────
+// ── Saturation: `Wavelyne Tape`, `Wavelyne Tube Saturator`, `Wavelyne Drive` kept ────────────────────
 
 /// ⛔ **What a hard-driven tone makes that is not a harmonic stays out of the band** — the studio's
 /// saturation, at 4×, let −69.8 / −40.0 dB (Tape), −57.9 / −37.8 (Tube) and −51.8 / −37.2
@@ -692,7 +692,7 @@ fn the_bus_compressor_holds_its_ratio_and_stays_clean() {
 fn the_saturators_keep_their_aliases_out_of_the_band() {
     let cases: [SaturatorCase; 3] = [
         (
-            "oxide",
+            "tape",
             &[
                 ("input", 18.0),
                 ("wow", 0.0),
@@ -702,8 +702,8 @@ fn the_saturators_keep_their_aliases_out_of_the_band() {
             -110.0,
             -93.0,
         ),
-        ("triode", &[("drive", 24.0)], -105.0, -90.0),
-        ("rasp", &[("drive", 24.0)], -60.0, -58.0),
+        ("tube_saturator", &[("drive", 24.0)], -105.0, -90.0),
+        ("drive", &[("drive", 24.0)], -60.0, -58.0),
     ];
     for (type_id, settings, bar_5k, bar_9k) in cases {
         for (k, bar) in [(6827, bar_5k), (12_971, bar_9k)] {
@@ -717,7 +717,7 @@ fn the_saturators_keep_their_aliases_out_of_the_band() {
     }
 }
 
-// ── Limiter: `True-Peak Limiter` kept, and the masters' ────────────────────────────────────────
+// ── Limiter: `Wavelyne Limiter` kept, and the masters' ────────────────────────────────────────
 
 /// An independent 16× true-peak reading: a 64-zero-crossing Blackman-windowed sinc.
 fn true_peak_16x(x: &[f64]) -> f64 {
@@ -755,7 +755,7 @@ fn true_peak_16x(x: &[f64]) -> f64 {
 }
 
 /// ⛔ **No point between the samples goes over the ceiling, by BS.1770's own meter** — the test
-/// the studio's limiter passed and `True-Peak Limiter` failed (−0.924 dBTP at 8×, −0.912 at 4×,
+/// the studio's limiter passed and `Wavelyne Limiter` failed (−0.924 dBTP at 8×, −0.912 at 4×,
 /// out of a −1 dBTP ceiling) until its detector and hold were the studio's. ⚠ Read at 16×, both
 /// go over (−0.78 / −0.80 dBTP now; the old oversampler's −0.91 was nearer) — a finding listed
 /// for the owner, guarded here so it cannot grow.
@@ -771,7 +771,7 @@ fn the_true_peak_limiter_holds_its_ceiling_between_the_samples() {
     right.extend(m.iter().map(|v| -0.8 * v * gain));
     for (oversample, factor) in [(2.0, 4), (3.0, 8)] {
         let mut ceiling = device(
-            "ceiling",
+            "limiter",
             &[
                 ("ceiling", -1.0),
                 ("release", 100.0),
@@ -792,7 +792,7 @@ fn the_true_peak_limiter_holds_its_ceiling_between_the_samples() {
             .unzip();
         let standard = f64::from(measure(&lf, &rf, RATE as f32).true_peak_db);
         println!(
-            "True-Peak Limiter {factor}×: by the meter {standard:.3} dBTP, at 16× {peak:.3} dBTP"
+            "Wavelyne Limiter {factor}×: by the meter {standard:.3} dBTP, at 16× {peak:.3} dBTP"
         );
         assert!(
             standard <= -1.0 + 0.005,
@@ -800,22 +800,22 @@ fn the_true_peak_limiter_holds_its_ceiling_between_the_samples() {
         );
     }
     // ⚠ Under 6 dB of limiting: the studio's detector, now inside, measured −57.1 / −87.3 dB of
-    // THD+N at 100 Hz / 1 kHz where the oversampler `True-Peak Limiter` had measured −49.5 /
+    // THD+N at 100 Hz / 1 kHz where the oversampler `Wavelyne Limiter` had measured −49.5 /
     // −112.5 — the split the Done block lists. The bars are the studio's, kept.
     let level = 10f64.powf(5.0 / 20.0);
     let (low, _) = through(
-        &mut *device("ceiling", &[("ceiling", -1.0), ("release", 100.0)]),
+        &mut *device("limiter", &[("ceiling", -1.0), ("release", 100.0)]),
         137,
         level,
         2.0,
     );
     let (mid, _) = through(
-        &mut *device("ceiling", &[("ceiling", -1.0), ("release", 100.0)]),
+        &mut *device("limiter", &[("ceiling", -1.0), ("release", 100.0)]),
         1365,
         level,
         2.0,
     );
-    println!("True-Peak Limiter THD+N 6 dB into it: 100 Hz {low:.1} dB, 1 kHz {mid:.1} dB");
+    println!("Wavelyne Limiter THD+N 6 dB into it: 100 Hz {low:.1} dB, 1 kHz {mid:.1} dB");
     assert!(
         low < -52.0,
         "a 100 Hz tone came out with THD+N {low:.1} dB (the studio's: −57.1)"
@@ -939,16 +939,16 @@ fn the_lufs_meter_reads_every_ebu_case() {
     assert!(measure(&flat, &flat, RATE as f32).range.abs() < 0.1);
 }
 
-// ── Delay: `Digital Delay` kept ────────────────────────────────────────────────────────────────
+// ── Delay: `Wavelyne Delay` kept ────────────────────────────────────────────────────────────────
 
 /// ⛔ **An echo between two samples keeps its top** — the studio's delay read the line along a
 /// straight line between the samples, so an echo half a sample off lost 1.99 dB at 10 kHz;
-/// `Digital Delay`'s windowed-sinc head keeps it. And its echoes land on their time.
+/// `Wavelyne Delay`'s windowed-sinc head keeps it. And its echoes land on their time.
 #[test]
 fn the_digital_delay_lands_on_its_time_and_keeps_its_top() {
     let relay = |ms: f64| {
         device(
-            "relay",
+            "delay",
             &[
                 ("time", ms),
                 ("sync", 0.0),
@@ -984,7 +984,7 @@ fn the_digital_delay_lands_on_its_time_and_keeps_its_top() {
     );
 }
 
-// ── Reverb: `Hall Reverb` kept ─────────────────────────────────────────────────────────────────
+// ── Reverb: `Wavelyne Reverb` kept ─────────────────────────────────────────────────────────────────
 
 fn rt60(ir: &[f64]) -> f64 {
     let mut edc = vec![0.0; ir.len()];
@@ -1038,11 +1038,11 @@ fn density_ms(ir: &[f64]) -> f64 {
 
 /// ⛔ **It lasts as long as it says and fills in sooner** — a reverb's two test cases. The
 /// studio's read 1.984 s in the 1 kHz octave for 2 s asked and reached full echo density in
-/// 73 ms; `Hall Reverb` 1.986 s and 65 ms.
+/// 73 ms; `Wavelyne Reverb` 1.986 s and 65 ms.
 #[test]
 fn the_hall_reverb_lasts_as_long_as_it_says_and_fills_in_sooner() {
-    let mut chamber = device(
-        "chamber",
+    let mut reverb = device(
+        "reverb",
         &[
             ("decay", 2.0),
             ("predelay", 0.0),
@@ -1056,7 +1056,7 @@ fn the_hall_reverb_lasts_as_long_as_it_says_and_fills_in_sooner() {
     let mut l = vec![0.0; (7.0 * RATE) as usize];
     l[0] = 1.0;
     let mut r = l.clone();
-    run(&mut *chamber, &mut l, &mut r);
+    run(&mut *reverb, &mut l, &mut r);
     let mono: Vec<f64> = l.iter().zip(&r).map(|(a, b)| 0.5 * (a + b)).collect();
     let mut a = Svf::new(Band::band_pass(1000.0, 1.41), RATE);
     let mut b = Svf::new(Band::band_pass(1000.0, 1.41), RATE);
@@ -1073,10 +1073,10 @@ fn the_hall_reverb_lasts_as_long_as_it_says_and_fills_in_sooner() {
     );
 }
 
-// ── Width: the studio's, inside `Gain and Width` ───────────────────────────────────────────────
+// ── Width: the studio's, inside `Wavelyne Utility` ───────────────────────────────────────────────
 
 /// ⛔ **The mono sum is the input's own at every width, and the fold takes the side's lows and
-/// nothing else** — what both did, now the studio's arithmetic inside `Gain and Width`; and since
+/// nothing else** — what both did, now the studio's arithmetic inside `Wavelyne Utility`; and since
 /// the fold no longer runs the mid through a crossover, a centred source comes out as it went in.
 #[test]
 fn gain_and_width_keeps_the_mono_sum_and_folds_only_the_side() {
@@ -1087,9 +1087,9 @@ fn gain_and_width_keeps_the_mono_sum_and_folds_only_the_side() {
         .map(|(a, b)| a - 0.3 * b)
         .collect();
     for width in [150.0, 0.0] {
-        let mut stance = device("stance", &[("width", width)]);
+        let mut utility = device("utility", &[("width", width)]);
         let (mut l, mut r) = (ml.clone(), mr.clone());
-        run(&mut *stance, &mut l, &mut r);
+        run(&mut *utility, &mut l, &mut r);
         let err: Vec<f64> = (0..l.len())
             .map(|n| 0.5 * (l[n] + r[n]) - 0.5 * (ml[n] + mr[n]))
             .collect();
@@ -1097,10 +1097,10 @@ fn gain_and_width_keeps_the_mono_sum_and_folds_only_the_side() {
         assert!(off < -120.0, "at {width} % the mono sum moved {off:.1} dB");
     }
     let side_at = |hz: f64| {
-        let mut stance = device("stance", &[("mono_below", 120.0)]);
+        let mut utility = device("utility", &[("mono_below", 120.0)]);
         let s = sine(hz, 0.5, 96_000, RATE);
         let (mut l, mut r) = (s.clone(), s.iter().map(|v| -v).collect::<Vec<f64>>());
-        run(&mut *stance, &mut l, &mut r);
+        run(&mut *utility, &mut l, &mut r);
         let side: Vec<f64> = l.iter().zip(&r).map(|(a, b)| 0.5 * (a - b)).collect();
         amp_db(rms(&side[48_000..]) / rms(&s[48_000..]))
     };
@@ -1114,9 +1114,9 @@ fn gain_and_width_keeps_the_mono_sum_and_folds_only_the_side() {
         "folding at 120 Hz moved the side at 480 Hz {high:.3} dB"
     );
     let centred = sine(220.0, 0.5, 48_000, RATE);
-    let mut stance = device("stance", &[("mono_below", 300.0)]);
+    let mut utility = device("utility", &[("mono_below", 300.0)]);
     let (mut l, mut r) = (centred.clone(), centred.clone());
-    run(&mut *stance, &mut l, &mut r);
+    run(&mut *utility, &mut l, &mut r);
     let moved = l
         .iter()
         .chain(&r)
@@ -1138,7 +1138,7 @@ fn print_what_the_kept_devices_cost() {
     let blocks = (left.len() / BLOCK) as f64;
     let cases: [(&str, &[(&str, f64)]); 6] = [
         (
-            "whetstone",
+            "eq",
             &[
                 ("shape1", 1.0),
                 ("freq1", 120.0),
@@ -1153,7 +1153,7 @@ fn print_what_the_kept_devices_cost() {
             ],
         ),
         (
-            "hilt",
+            "channel_strip",
             &[
                 ("low_gain", 3.0),
                 ("low_mid_gain", -4.0),
@@ -1161,10 +1161,10 @@ fn print_what_the_kept_devices_cost() {
                 ("high_gain", 2.0),
             ],
         ),
-        ("quench", &[("mode", 0.0)]),
-        ("quench", &[("mode", 1.0)]),
-        ("stance", &[("width", 150.0), ("mono_below", 120.0)]),
-        ("ceiling", &[]),
+        ("de_esser", &[("mode", 0.0)]),
+        ("de_esser", &[("mode", 1.0)]),
+        ("utility", &[("width", 150.0), ("mono_below", 120.0)]),
+        ("limiter", &[]),
     ];
     for (type_id, settings) in cases {
         let mut best = f64::MAX;

@@ -492,7 +492,7 @@ pub struct ProjectSettings {
     /// ▶ **`wavelyne_dsp::device::Context::seed` is documented as *"the project's
     /// seed. Every device that draws noise takes its stream from this and its
     /// own domain"*, and there was nothing to take it from.** Six note devices —
-    /// `Runner`, `Weight`, `Scatter`, `Hand`, `Turn`, `Approach` — call
+    /// `Wavelyne Arpeggiator`, `Wavelyne Velocity`, `Wavelyne Randomizer`, `Wavelyne Humanizer`, `Wavelyne Phrase Mutate`, `Wavelyne Fill Builder` — call
     /// `rng::stream(context.seed, …)`, the graph built its `Context` with
     /// `..Context::default()`, and the field is zero there. Every project
     /// humanised identically, on every machine, for ever.

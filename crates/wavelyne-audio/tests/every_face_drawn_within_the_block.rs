@@ -54,10 +54,17 @@ use wavelyne_audio::taps::Taps;
 const RATE: f64 = 48_000.0;
 const FRAMES: usize = 128;
 const SPAN: u64 = 240;
-const INSTRUMENTS: [&str; 3] = ["crucible", "muster", "armory"];
+const INSTRUMENTS: [&str; 3] = ["modelled_synth", "section_player", "multisampler"];
 const TRACKS_EACH: usize = 8;
 /// The cards, one on each of the first sixteen strips, in turn.
-const CHAIN: [&str; 6] = ["whetstone", "vise", "triode", "doubler", "relay", "chamber"];
+const CHAIN: [&str; 6] = [
+    "eq",
+    "compressor",
+    "tube_saturator",
+    "doubler",
+    "delay",
+    "reverb",
+];
 const WARM: usize = 64;
 const TIMED: usize = 2_000;
 const ROUNDS: usize = 10;

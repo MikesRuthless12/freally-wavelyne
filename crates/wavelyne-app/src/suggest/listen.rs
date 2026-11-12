@@ -257,7 +257,7 @@ mod tests {
     fn a_card_hears_the_devices_ahead_of_it_and_nothing_after() {
         let mut project = Project::new(AuthorId::nil(), "Isolated", 0);
         let mut track = Track::new(TrackKind::Audio, "Vox");
-        let (first, second, third) = (stock("hilt"), stock("vise"), stock("chamber"));
+        let (first, second, third) = (stock("channel_strip"), stock("compressor"), stock("reverb"));
         let ids = (first.id, second.id, third.id);
         track.chain.devices = vec![first, second, third];
         track.gain_db = -9.0;

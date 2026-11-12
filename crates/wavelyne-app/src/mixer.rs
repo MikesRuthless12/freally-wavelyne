@@ -223,7 +223,7 @@ impl Projection {
             // ⛔⛔ **THE MASTER'S CHAIN, HEARD** — TASK-420. ▶ The project has
             // carried a master chain (`ProjectField::MasterChain`) since Phase 0,
             // and nothing projected it: a field no render read. *Mix it for me*
-            // sets the master to land on a destination — a True-Peak Limiter at
+            // sets the master to land on a destination — an Wavelyne Limiter at
             // the end of this chain — so it is the master's inserts now, between
             // its sum and its strip, exactly as a track's chain is between its
             // sum and its knobs. ⚠ Only its enabled audio effects; a placeholder
@@ -904,7 +904,7 @@ fn chain_slot(project: &Project, device: &wavelyne_project::track::Device) -> Ch
         DeviceKind::Stock { type_id } => StockSlot {
             type_id: type_id.clone(),
             params: device.params.clone(),
-            // ⛔ TASK-378: its own data — a `Crucible`'s drawn envelopes.
+            // ⛔ TASK-378: its own data — an `Wavelyne Modelled Synth`'s drawn envelopes.
             state: device.state.clone(),
             // ⛔⛔ TASK-380D: the files a sampler plays, decoded once by the
             // app (`samples::decoded_slots`, the planning thread, never the
@@ -1179,7 +1179,7 @@ pub fn punch_span(project: &Project, track: TrackId, from_tick: u64) -> Option<(
 /// ▶ **This function is what makes Phase 7's headline claim true.**
 /// `wavelyne_dsp::device::Lookahead` — *"a plugin is told where the playhead is
 /// and never what is ahead of it"* — was never filled in by anything, so
-/// `Waypoint`, `Guard` and `Lantern` read all-`None` every block and were an
+/// `Wavelyne Section Compressor`, `Wavelyne Smart Gate` and `Wavelyne Ducking Delay` read all-`None` every block and were an
 /// ordinary compressor, gate and delay with a dead Look Ahead control. ⚠ Every
 /// gate stayed green because every gate hand-built its own `Lookahead`; not one
 /// asked whether a device ever *received* one.
@@ -1217,8 +1217,8 @@ pub fn arrangement_index(
             continue;
         };
 
-        // ⛔⛔ **IA10 — A MUTED CLIP IS NOT AHEAD OF ANYTHING.** `Guard`, `Yield`
-        // and `Rein` read this index, and a muted clip is silent: a gate opened
+        // ⛔⛔ **IA10 — A MUTED CLIP IS NOT AHEAD OF ANYTHING.** `Wavelyne Smart Gate`, `Wavelyne Range Avoid`
+        // and `Wavelyne MIDI Modulator` read this index, and a muted clip is silent: a gate opened
         // for it reacts to music nobody hears. ⚠ Its notes go too, through
         // `clipwindow::placed_notes` below.
         let clips: Vec<&wavelyne_project::clip::Clip> = project
@@ -1230,20 +1230,20 @@ pub fn arrangement_index(
 
         // ⛔ **Note-ONs, in absolute project ticks.** A note lives in a
         // *source*, whose ticks are relative to the pattern; a placement puts it
-        // on the timeline. ⚠ Getting that conversion wrong would make `Guard`
+        // on the timeline. ⚠ Getting that conversion wrong would make `Wavelyne Smart Gate`
         // open at the right offset into the wrong bar.
         let mut note_ons: Vec<u64> = Vec::new();
-        // ⛔⛔ **AND THE SPANS, because `Yield` asks what is SOUNDING.**
+        // ⛔⛔ **AND THE SPANS, because `Wavelyne Range Avoid` asks what is SOUNDING.**
         //
         // ▶ A note-on says a note began; it does not say the note is still
-        // going. § 2 asks `Yield` for *"the pitch set every watched track is
+        // going. § 2 asks `Wavelyne Range Avoid` for *"the pitch set every watched track is
         // sounding"*, which is a question about spans — so both ends of every
         // note are collected here and swept into change points below.
         let mut edges: Vec<(u64, u8, bool)> = Vec::new();
         let mut strikes: Vec<(u64, u8)> = Vec::new();
         for clip in &clips {
             // ⛔⛔ **SP2 / IA10 — THROUGH THE ONE PLACEMENT RULE.** This loop
-            // wrote its own, and it left out the transposition: `Yield` was told
+            // wrote its own, and it left out the transposition: `Wavelyne Range Avoid` was told
             // a clip moved up a fifth was still sounding the pattern's pitch, and
             // ducked against notes nobody played. `clipwindow::placed_notes`
             // applies the trim, the clip's end, the transposition and the mute
@@ -1251,7 +1251,7 @@ pub fn arrangement_index(
             for placed in crate::clipwindow::placed_notes(project, clip) {
                 let (at, note) = (placed.on_tick, placed.note);
                 note_ons.push(at);
-                // ⛔ **The velocity beside the tick**, for `Rein`. ⚠ Kept in
+                // ⛔ **The velocity beside the tick**, for `Wavelyne MIDI Modulator`. ⚠ Kept in
                 // step with `note_ons` below, where the pair is sorted and
                 // deduplicated together — sorting one and not the other would
                 // give every note somebody else's velocity, which is the kind
@@ -1381,7 +1381,7 @@ pub fn arrangement_index(
 /// ⛔ **The mean clip gain across every track at `tick`**, in decibels.
 ///
 /// ⚠ **A level a producer set, not one anything measured.** It moves in the
-/// right direction for the case `Waypoint` exists for — a chorus whose clips are
+/// right direction for the case `Wavelyne Section Compressor` exists for — a chorus whose clips are
 /// pushed up — and says nothing at all about a chorus that is louder because it
 /// was played harder. Stated here rather than left to be discovered from a
 /// compressor that did not move.
@@ -1610,7 +1610,7 @@ mod tests {
                 a_plugin("First", 0),
                 a_device(
                     DeviceKind::Stock {
-                        type_id: "hilt".to_owned(),
+                        type_id: "channel_strip".to_owned(),
                     },
                     Domain::Audio,
                     0,
@@ -1635,7 +1635,7 @@ mod tests {
                 ChainSlot::Stock(stock) => stock.type_id.clone(),
             })
             .collect();
-        assert_eq!(shape, vec!["First", "hilt", "Last"]);
+        assert_eq!(shape, vec!["First", "channel_strip", "Last"]);
     }
 
     /// ⛔⛔ **A HOSTED PLUGIN'S DELAY IS NOT COUNTED TWICE.**
@@ -2697,7 +2697,7 @@ mod tests {
         index.tracks[at].clone()
     }
 
-    /// ⛔⛔ **IA10 — THE LOOKAHEAD HEARS THE TRANSPOSED PITCH.** `Yield` asks what
+    /// ⛔⛔ **IA10 — THE LOOKAHEAD HEARS THE TRANSPOSED PITCH.** `Wavelyne Range Avoid` asks what
     /// a track is sounding; the index answered with the pattern's pitch, not the
     /// placement's, so a clip moved up a fifth ducked against notes it no longer
     /// played.
@@ -2718,8 +2718,8 @@ mod tests {
         );
     }
 
-    /// ⛔⛔ **IA10 — A MUTED CLIP IS NOT AHEAD OF ANYTHING.** `Guard`, `Yield`
-    /// and `Rein` read the index; a muted clip is silent, and a device that
+    /// ⛔⛔ **IA10 — A MUTED CLIP IS NOT AHEAD OF ANYTHING.** `Wavelyne Smart Gate`, `Wavelyne Range Avoid`
+    /// and `Wavelyne MIDI Modulator` read the index; a muted clip is silent, and a device that
     /// opened a gate for it would be reacting to music nobody hears.
     #[test]
     fn the_lookahead_does_not_see_a_muted_clip() {

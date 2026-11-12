@@ -1,4 +1,4 @@
-//! `Strata` — the four-band multiband dynamics processor.
+//! `Wavelyne Multiband` — the four-band multiband dynamics processor.
 //!
 //! ## ⛔ The crossover tree, and the all-pass corrections that make it sum
 //!
@@ -41,7 +41,7 @@
 //! mode's acceptance, and the linear-phase mode is not here. Said out loud
 //! rather than left for a producer to find with a phase meter.
 //!
-//! ## ⛔ One detector per band, both channels — the same rule `dynamics.rs` has
+//! ## ⛔ One detector per band, both channels — the same rule `dynamics/mod.rs` has
 //!
 //! Two independent compressors on a stereo pair move the image every time one
 //! side is louder. So each band's detector is fed the louder of the two
@@ -55,7 +55,7 @@ use crate::envelope::{Detection, Follower};
 use crate::filter::LinkwitzRiley;
 use crate::level;
 
-/// How many bands `Strata` has.
+/// How many bands `Wavelyne Multiband` has.
 pub(crate) const BANDS: usize = 4;
 /// How many crossovers that takes. ⚠ One fewer than the bands, always.
 const CROSSOVERS: usize = BANDS - 1;
@@ -77,8 +77,8 @@ const UPWARD_RANGE_DB: f64 = 40.0;
 ///
 /// ⚠ Fixed rather than a control. Four knee knobs on a panel that already has
 /// twenty-eight is four controls nobody will find, and the curve is
-/// [`gain_reduction_db`] — the same one all six devices in `dynamics.rs` use,
-/// so a band at 4:1 means what `Vise` at 4:1 means.
+/// [`gain_reduction_db`] — the same one all six devices in `dynamics/` use,
+/// so a band at 4:1 means what `Wavelyne Compressor` at 4:1 means.
 const KNEE_DB: f64 = 6.0;
 
 /// ⛔ **The smallest ratio between two crossovers.**
@@ -89,9 +89,9 @@ const KNEE_DB: f64 = 6.0;
 /// go silent.
 const MIN_SPREAD: f64 = 1.05;
 
-/// `Strata`'s global control indices. ⚠ The per-band ones are computed — see
+/// `Wavelyne Multiband`'s global control indices. ⚠ The per-band ones are computed — see
 /// [`band_base`].
-mod strata {
+mod multiband_device {
     /// The first crossover.
     pub(super) const CROSSOVER_1: usize = 0;
     /// The second.
@@ -104,7 +104,7 @@ mod strata {
     pub(super) const MIX: usize = FIRST_BAND + super::BANDS * super::PER_BAND;
     /// Output trim.
     pub(super) const OUTPUT: usize = MIX + 1;
-    /// How many controls `Strata` has in all, from the index arithmetic.
+    /// How many controls `Wavelyne Multiband` has in all, from the index arithmetic.
     ///
     /// ⚠ **Test-only, and that is the point.** Nothing in `process` needs a
     /// count — the roster is the count. It exists so
@@ -135,7 +135,7 @@ mod band {
 
 /// The first control index of `index`'s block.
 pub(crate) const fn band_base(index: usize) -> usize {
-    strata::FIRST_BAND + index * PER_BAND
+    multiband_device::FIRST_BAND + index * PER_BAND
 }
 
 /// What a band's state selector offers, in its own order.
@@ -147,7 +147,7 @@ const STATE_SOLO: usize = 2;
 
 /// ⛔ **Everything the tree needs one of PER CHANNEL.** A filter is state.
 #[derive(Clone, Debug, Default)]
-struct StrataChannel {
+struct MultibandChannel {
     /// The three crossovers, in cascade order.
     splits: [LinkwitzRiley; CROSSOVERS],
     /// ⛔ The all-pass corrections — see the module note. In order: band 1 at
@@ -155,7 +155,7 @@ struct StrataChannel {
     correctors: [LinkwitzRiley; CROSSOVERS],
 }
 
-impl StrataChannel {
+impl MultibandChannel {
     /// Lay the corners in at a rate.
     fn prepare(&mut self, corners: [f64; CROSSOVERS], sample_rate: f64) {
         for (split, corner) in self.splits.iter_mut().zip(corners) {
@@ -221,12 +221,12 @@ struct BandSettings {
     audible: bool,
 }
 
-/// `Strata` — four-band multiband dynamics.
-pub(crate) struct Strata {
+/// `Wavelyne Multiband` — four-band multiband dynamics.
+pub(crate) struct Multiband {
     /// Its controls.
     params: Params,
     /// The tree, one per channel.
-    channels: [StrataChannel; CHANNELS],
+    channels: [MultibandChannel; CHANNELS],
     /// ⛔ One detector per band, **shared across the pair** — see the module
     /// note.
     followers: [Follower; BANDS],
@@ -244,12 +244,12 @@ pub(crate) struct Strata {
     sample_rate: f64,
 }
 
-impl Strata {
+impl Multiband {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            channels: [StrataChannel::default(), StrataChannel::default()],
+            channels: [MultibandChannel::default(), MultibandChannel::default()],
             followers: [Follower::new(Detection::Rms, 0.01, 0.15, 48_000.0); BANDS],
             gains: [Smoothed::glide(1.0); BANDS],
             output: Smoothed::glide(1.0),
@@ -262,11 +262,14 @@ impl Strata {
 
     /// ⛔ **The three corners, in order and never crossing.** See [`MIN_SPREAD`].
     fn corners(&self) -> [f64; CROSSOVERS] {
-        let first = self.params.get(strata::CROSSOVER_1);
-        let second = self.params.get(strata::CROSSOVER_2).max(first * MIN_SPREAD);
+        let first = self.params.get(multiband_device::CROSSOVER_1);
+        let second = self
+            .params
+            .get(multiband_device::CROSSOVER_2)
+            .max(first * MIN_SPREAD);
         let third = self
             .params
-            .get(strata::CROSSOVER_3)
+            .get(multiband_device::CROSSOVER_3)
             .max(second * MIN_SPREAD);
         let ceiling = self.sample_rate * 0.45;
         [first.min(ceiling), second.min(ceiling), third.min(ceiling)]
@@ -330,7 +333,7 @@ impl Strata {
     }
 }
 
-impl StockDevice for Strata {
+impl StockDevice for Multiband {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -368,8 +371,9 @@ impl StockDevice for Strata {
             ));
         }
         self.output
-            .jump(level::from_db(self.params.get(strata::OUTPUT)));
-        self.mix.jump(self.params.get(strata::MIX) / 100.0);
+            .jump(level::from_db(self.params.get(multiband_device::OUTPUT)));
+        self.mix
+            .jump(self.params.get(multiband_device::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -407,8 +411,8 @@ impl StockDevice for Strata {
         }
         let settings = self.settings();
         self.output
-            .set(level::from_db(self.params.get(strata::OUTPUT)));
-        self.mix.set(self.params.get(strata::MIX) / 100.0);
+            .set(level::from_db(self.params.get(multiband_device::OUTPUT)));
+        self.mix.set(self.params.get(multiband_device::MIX) / 100.0);
 
         let mut deepest = 0.0_f64;
         let frames = block.frames();
@@ -468,19 +472,19 @@ mod tests {
     use crate::registry;
     use crate::testing::{measure_db_at, render, silence_in_silence_out, GATE_RATE};
 
-    /// A `Strata` prepared at the gate rate.
-    fn strata() -> Box<dyn StockDevice> {
-        registry::build("strata", GATE_RATE, 512).expect("strata is built")
+    /// An `Wavelyne Multiband` prepared at the gate rate.
+    fn multiband() -> Box<dyn StockDevice> {
+        registry::build("multiband", GATE_RATE, 512).expect("strata is built")
     }
 
-    /// ⛔ **A `Strata` that is provably LINEAR**: every ratio at 1:1, so no band
+    /// ⛔ **An `Wavelyne Multiband` that is provably LINEAR**: every ratio at 1:1, so no band
     /// changes any gain and what is left is the crossover tree alone.
     ///
     /// ⚠ The flatness criterion is about the *tree*. Measuring it through a
     /// device that is also compressing would be measuring two things and
     /// blaming the wrong one.
-    fn linear_strata() -> Box<dyn StockDevice> {
-        let mut device = strata();
+    fn linear_multiband() -> Box<dyn StockDevice> {
+        let mut device = multiband();
         for index in 0..BANDS {
             let base = band_base(index);
             device.set_param(base + band::RATIO_DOWN, 1.0);
@@ -522,17 +526,17 @@ mod tests {
 
     #[test]
     fn the_control_indices_name_the_controls_the_registry_has() {
-        let spec = registry::find("strata").expect("in the roster");
+        let spec = registry::find("multiband").expect("in the roster");
         assert_eq!(
             spec.params.len(),
-            strata::COUNT,
+            multiband_device::COUNT,
             "the roster and the index arithmetic disagree about how many controls Strata has"
         );
-        assert_eq!(spec.params[strata::CROSSOVER_1].id, "crossover_1");
-        assert_eq!(spec.params[strata::CROSSOVER_2].id, "crossover_2");
-        assert_eq!(spec.params[strata::CROSSOVER_3].id, "crossover_3");
-        assert_eq!(spec.params[strata::MIX].id, "mix");
-        assert_eq!(spec.params[strata::OUTPUT].id, "output");
+        assert_eq!(spec.params[multiband_device::CROSSOVER_1].id, "crossover_1");
+        assert_eq!(spec.params[multiband_device::CROSSOVER_2].id, "crossover_2");
+        assert_eq!(spec.params[multiband_device::CROSSOVER_3].id, "crossover_3");
+        assert_eq!(spec.params[multiband_device::MIX].id, "mix");
+        assert_eq!(spec.params[multiband_device::OUTPUT].id, "output");
         for index in 0..BANDS {
             let base = band_base(index);
             let number = index + 1;
@@ -566,7 +570,7 @@ mod tests {
         // corners deliberately: a tree that is wrong is wrong exactly there and
         // perfect everywhere else.
         for probe in CROSSOVER_PROBES {
-            let mut device = linear_strata();
+            let mut device = linear_multiband();
             let db = response_db_at(device.as_mut(), probe);
             assert!(
                 db.abs() < 0.01,
@@ -580,7 +584,7 @@ mod tests {
         // ⚠ **The claim that makes it MULTIband.** A single-band compressor
         // would pull the whole signal down; this has to pull one band down and
         // leave the rest where they were.
-        let mut device = strata();
+        let mut device = multiband();
         // Band 2 spans 120 Hz to 800 Hz — 400 Hz is inside it.
         let base = band_base(1);
         device.set_param(base + band::THRESHOLD, -40.0);
@@ -591,7 +595,7 @@ mod tests {
             "a band 20 dB over an 8:1 threshold only came down {squashed:.2} dB"
         );
 
-        let mut untouched = strata();
+        let mut untouched = multiband();
         untouched.set_param(base + band::THRESHOLD, -40.0);
         untouched.set_param(base + band::RATIO_DOWN, 8.0);
         let elsewhere = measure_db_at(untouched.as_mut(), 9_000.0, GATE_RATE);
@@ -605,7 +609,7 @@ mod tests {
     fn upward_compression_lifts_what_is_under_the_threshold() {
         // ⚠ The half that is easy to leave unwritten, because a downward-only
         // multiband still sounds like a multiband.
-        let mut device = strata();
+        let mut device = multiband();
         let base = band_base(1);
         // ⛔ A threshold well ABOVE a −20 dBFS probe, so the band is under it.
         device.set_param(base + band::THRESHOLD, -6.0);
@@ -622,7 +626,7 @@ mod tests {
         // ⛔ **The floor `UPWARD_RANGE_DB` exists for.** Without it the
         // quietest thing in a band gets the most gain in the mix, which is a
         // noise amplifier with a compressor's panel.
-        let mut device = strata();
+        let mut device = multiband();
         let base = band_base(1);
         device.set_param(base + band::THRESHOLD, 0.0);
         device.set_param(base + band::RATIO_UP, 10.0);
@@ -639,17 +643,17 @@ mod tests {
         // ⚠ A soloed band silences the others; a muted band silences only
         // itself. Getting these the same way round is the bug that makes a
         // solo button a mute button.
-        let mut soloed = strata();
+        let mut soloed = multiband();
         soloed.set_param(band_base(0) + band::STATE, 2.0);
         let inside = measure_db_at(soloed.as_mut(), 40.0, GATE_RATE);
         assert!(inside.abs() < 0.5, "the soloed band moved {inside:.2} dB");
 
-        let mut soloed_elsewhere = strata();
+        let mut soloed_elsewhere = multiband();
         soloed_elsewhere.set_param(band_base(0) + band::STATE, 2.0);
         let outside = measure_db_at(soloed_elsewhere.as_mut(), 9_000.0, GATE_RATE);
         assert!(outside < -40.0, "solo left 9 kHz at {outside:.2} dB");
 
-        let mut muted = strata();
+        let mut muted = multiband();
         muted.set_param(band_base(0) + band::STATE, 1.0);
         let elsewhere = measure_db_at(muted.as_mut(), 9_000.0, GATE_RATE);
         assert!(
@@ -666,8 +670,8 @@ mod tests {
         // the Mix control left 100 %.
         for mix in [0.0, 25.0, 50.0, 75.0] {
             for probe in [110.0, 120.0, 130.0, 790.0, 800.0, 810.0, 5_000.0] {
-                let mut device = linear_strata();
-                device.set_param(strata::MIX, mix);
+                let mut device = linear_multiband();
+                device.set_param(multiband_device::MIX, mix);
                 let db = response_db_at(device.as_mut(), probe);
                 assert!(
                     db.abs() < 0.01,
@@ -681,10 +685,10 @@ mod tests {
     fn crossovers_that_would_cross_are_clamped_rather_than_refused() {
         // ⚠ A producer dragging crossover 2 down past crossover 1 should feel
         // it stop, not have the device go silent or invert a band.
-        let mut device = strata();
-        device.set_param(strata::CROSSOVER_1, 2_000.0);
-        device.set_param(strata::CROSSOVER_2, 100.0);
-        device.set_param(strata::CROSSOVER_3, 50.0);
+        let mut device = multiband();
+        device.set_param(multiband_device::CROSSOVER_1, 2_000.0);
+        device.set_param(multiband_device::CROSSOVER_2, 100.0);
+        device.set_param(multiband_device::CROSSOVER_3, 50.0);
         let db = measure_db_at(device.as_mut(), 1_000.0, GATE_RATE);
         assert!(
             db.abs() < 0.05,
@@ -693,7 +697,7 @@ mod tests {
     }
 
     #[test]
-    fn strata_declares_no_latency_and_answers_immediately() {
+    fn multiband_declares_no_latency_and_answers_immediately() {
         // ⛔ **Zero declared, and the response starts on the sample it was
         // given.** ⚠ It is deliberately NOT asserted that the impulse's *peak*
         // is at zero, which is what `measure_latency` looks for: an LR tree
@@ -701,7 +705,7 @@ mod tests {
         // samples with its largest one a little late. That is phase, not
         // latency, and delaying every other track to compensate for it would be
         // wrong — the same reason an equaliser declares zero.
-        let mut device = linear_strata();
+        let mut device = linear_multiband();
         assert_eq!(device.latency_samples(), 0);
 
         let mut input = vec![0.0_f64; 512];
@@ -715,7 +719,7 @@ mod tests {
     }
 
     #[test]
-    fn strata_makes_no_sound_out_of_silence() {
-        assert!(silence_in_silence_out("strata"));
+    fn multiband_makes_no_sound_out_of_silence() {
+        assert!(silence_in_silence_out("multiband"));
     }
 }

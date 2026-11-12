@@ -5,7 +5,7 @@
 //! ⛔ **What was wrong, in two layers.** The browser listed 197 Secretarium
 //! instruments and `device_add` could not build one of them — the ids were not
 //! in the plugin index, so *Add* on `Violin` answered *"no scanned plugin has
-//! the id bowed.0"*. And underneath that, `Crucible` selected only an
+//! the id bowed.0"*. And underneath that, `Wavelyne Modelled Synth` selected only an
 //! **engine**, so it got that engine's default kind and `Violin`, `Cello` and
 //! `Double Bass` would have been three ids for one sound.
 //!

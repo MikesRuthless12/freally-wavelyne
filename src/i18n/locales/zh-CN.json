@@ -2377,6 +2377,16 @@
     "viewAgreement": "查看协议",
     "layout": {
       "atDefault": "已经是默认设置。"
+    },
+    "perfMeter": "性能表",
+    "perfMeterDescription": "在标题栏面板按钮左侧显示音频、CPU 和内存数值。",
+    "perfFigures": {
+      "audio": "音频数值",
+      "audioDescription": "音频线程离截止时间有多近。",
+      "cpu": "CPU 数值",
+      "cpuDescription": "Wavelyne 占用的处理器份额，与整台机器相比。",
+      "ram": "内存数值",
+      "ramDescription": "Wavelyne 的内存，与机器已用和已安装的内存相比。"
     }
   },
   "shortcuts": {
@@ -3018,7 +3028,7 @@
       "leftAlone": "保持原样：{{names}}",
       "levels": "按角色设置的各声部电平",
       "making": "正在混音…",
-      "master": "母线上：{{ceiling}} dBTP 的真峰值限制器，输入 {{gain}} dB，然后是 {{fader}} dB 的母线推子。",
+      "master": "母线上：{{ceiling}} dBTP 的 Wavelyne Limiter，输入 {{gain}} dB，然后是 {{fader}} dB 的母线推子。",
       "misses": "母带达到 {{lufs}} LUFS，峰值 {{peak}} dBTP，在 {{ceiling}} dBTP 以下未能落在 {{name}} 的 {{target}} LUFS 的 {{tolerance}} LU 以内：这个混音需要的限制超出了限制器能提供的。",
       "moved": "聆听期间项目发生了变化，请再按一次帮我混音。",
       "noTick": "请先勾选一个目的地：帮我混音会把母带落在第一个勾选的目的地上。",
@@ -3634,5 +3644,60 @@
     "noSubs": "此项目中还没有 Wavelyne Sub",
     "insertPair": "插入成对设备",
     "insertPairHint": "在所选轨道上插入 Wavelyne Sub，再插入与之链接的 Wavelyne Width"
+  },
+  "perf": {
+    "label": "性能",
+    "cpu": "CPU",
+    "ram": "内存",
+    "ramOf": "{{app}} / {{used}}（共 {{total}}）",
+    "open": "性能详情",
+    "hints": {
+      "rate": "音频设备以 {{rate}} 运行，每块 {{frames}} 个采样（每块 {{ms}}）。",
+      "rateOnly": "音频设备以 {{rate}} 运行。",
+      "idle": "没有正在运行的音频设备，因此暂时没有可测量的内容。",
+      "audio": "音频线程：处理一块所用的时间与该块自身时长之比（最近一秒）——平均 {{mean}}，最长 {{peak}}。达到 100 % 时块会迟到，你会听到断音。",
+      "late": "最近一秒迟到的块：{{late}}。",
+      "cpu": "Wavelyne（应用、插件沙盒和辅助进程）占用的处理器份额：{{app}}，整台机器为 {{machine}}（共 {{threads}} 个线程）。",
+      "ram": "Wavelyne（应用、插件沙盒和辅助进程）的内存：{{app}}，机器已用 {{used}}（共 {{total}}）。",
+      "open": "打开详情：音频线程、最近一分钟、每个进程、最重的音轨和设备，以及这台机器。"
+    },
+    "detail": {
+      "reads": "数值显示",
+      "readsWhy": "标题栏的数值显示最近一秒的平均值还是峰值：这一秒最长的块，以及最近一分钟最高的 CPU 和内存。",
+      "mean": "平均",
+      "peak": "峰值",
+      "audioThread": "音频线程",
+      "meanBlock": "平均块",
+      "peakBlock": "最长块",
+      "budget": "每块预算",
+      "late": "迟到的块（最近一秒）",
+      "xruns": "清零后的断音",
+      "buffer": "缓冲区",
+      "samples": "{{frames}} 个采样",
+      "rate": "采样率",
+      "latency": "插件延迟",
+      "noAudio": "没有正在运行的音频设备。",
+      "history": "最近 60 秒",
+      "machine": "这台机器",
+      "processes": "进程",
+      "process": "进程",
+      "plugin": "{{name}}（插件沙盒）",
+      "pluginUnnamed": "一个插件沙盒",
+      "interface": "界面（网页视图）",
+      "mixsir": "手机服务器（MixSir）",
+      "room": "房间连接",
+      "heaviest": "音频线程上最重的",
+      "timed": "仅在此详情打开时由引擎自行计时。",
+      "measuring": "正在测量…",
+      "on": "位于 {{track}}",
+      "threads": "每线程负载",
+      "thread": "线程 {{n}}：{{load}}",
+      "memUsed": "已用",
+      "memAvailable": "可用",
+      "memCommitted": "已提交",
+      "memInstalled": "已安装",
+      "under": "低于 {{total}}",
+      "notKept": "此系统不记录"
+    }
   }
 }

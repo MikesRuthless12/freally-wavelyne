@@ -438,7 +438,7 @@ fn a_plugin_kind() -> DeviceKind {
 
 fn a_stock_kind() -> DeviceKind {
     DeviceKind::Stock {
-        type_id: "crucible".to_owned(),
+        type_id: "modelled_synth".to_owned(),
     }
 }
 

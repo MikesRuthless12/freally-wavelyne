@@ -693,7 +693,7 @@ pub enum Target {
         device: DeviceId,
     },
     /// ⛔⛔ **ONE STOCK DEVICE'S OWN DATA — WHAT ITS CONTROLS CANNOT HOLD** —
-    /// TASK-378. `Device::state`: for `Crucible`, the envelope shapes drawn by
+    /// TASK-378. `Device::state`: for `Wavelyne Modelled Synth`, the envelope shapes drawn by
     /// hand (`wavelyne_dsp::contour`'s block).
     ///
     /// ▶ A control is a number and a drawn shape is a list of points; the
@@ -713,7 +713,7 @@ pub enum Target {
     /// ⛔⛔ **THE FILES ONE STOCK DEVICE PLAYS** — TASK-380D: `Device::samples`,
     /// by slot, each an [`AudioSourceId`] in the project (or none).
     ///
-    /// ▶ Until this target, nothing set them — Flint, Armory, Hammer, Filings
+    /// ▶ Until this target, nothing set them — Wavelyne Sampler, Wavelyne Multisampler, Wavelyne Drum Sampler, Wavelyne Granular Player
     /// and the drum machine's pads were counted as built and never sounded a
     /// file in the app. ⚠ The device's grain, like [`Self::DeviceState`]: a
     /// peer's knob or rename on the same track is never overwritten. A

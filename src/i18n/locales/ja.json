@@ -2377,6 +2377,16 @@
     "viewAgreement": "契約を表示",
     "layout": {
       "atDefault": "すでに既定の設定です。"
+    },
+    "perfMeter": "パフォーマンスメーター",
+    "perfMeterDescription": "タイトルバーのパネルボタンの左に、オーディオ・CPU・メモリの値を表示します。",
+    "perfFigures": {
+      "audio": "オーディオの値",
+      "audioDescription": "オーディオスレッドが締め切りにどれだけ近いか。",
+      "cpu": "CPU の値",
+      "cpuDescription": "Wavelyne が使うプロセッサの割合と、マシン全体の割合。",
+      "ram": "メモリの値",
+      "ramDescription": "Wavelyne のメモリと、マシンの使用中・搭載メモリ。"
     }
   },
   "shortcuts": {
@@ -3018,7 +3028,7 @@
       "leftAlone": "そのままにしたトラック: {{names}}",
       "levels": "役割ごとの各パートのレベル",
       "making": "ミックス中…",
-      "master": "マスター: {{ceiling}} dBTP のトゥルーピークリミッター（入力 {{gain}} dB）、続いて {{fader}} dB のマスターフェーダー。",
+      "master": "マスター: {{ceiling}} dBTP の Wavelyne Limiter（入力 {{gain}} dB）、続いて {{fader}} dB のマスターフェーダー。",
       "misses": "マスターは {{lufs}} LUFS、ピーク {{peak}} dBTP で、{{ceiling}} dBTP 以下で {{name}} の {{target}} LUFS に {{tolerance}} LU 以内には届きません。このミックスにはリミッターが出せる以上のリミッティングが必要です。",
       "moved": "聴いている間にプロジェクトが変わりました。もう一度おまかせミックスを押してください。",
       "noTick": "先に配信先にチェックを入れてください。おまかせミックスは最初にチェックした配信先にマスターを着地させます。",
@@ -3634,5 +3644,60 @@
     "noSubs": "このプロジェクトにはまだ Wavelyne Sub がありません",
     "insertPair": "ペアを挿入",
     "insertPairHint": "選択中のトラックに Wavelyne Sub と、それにリンクした Wavelyne Width を挿入"
+  },
+  "perf": {
+    "label": "パフォーマンス",
+    "cpu": "CPU",
+    "ram": "メモリ",
+    "ramOf": "{{app}} / {{used}}（全 {{total}}）",
+    "open": "パフォーマンスの詳細",
+    "hints": {
+      "rate": "オーディオデバイスは {{rate}} で動作し、{{frames}} サンプルのブロックごとに処理します（1 ブロック {{ms}}）。",
+      "rateOnly": "オーディオデバイスは {{rate}} で動作しています。",
+      "idle": "動作中のオーディオデバイスがないため、まだ測るものがありません。",
+      "audio": "オーディオスレッド：1 ブロックの処理時間をそのブロック自体の長さと比べた値（直近 1 秒）— 平均 {{mean}}、最長 {{peak}}。100 % でブロックが遅れ、音切れが聞こえます。",
+      "late": "直近 1 秒で遅れたブロック：{{late}}。",
+      "cpu": "Wavelyne（アプリ、プラグインのサンドボックス、補助プロセス）が使うプロセッサの割合：{{app}}。マシン全体は {{machine}}（{{threads}} スレッド）。",
+      "ram": "Wavelyne（アプリ、プラグインのサンドボックス、補助プロセス）のメモリ：{{app}}。マシンの使用中は {{used}}（全 {{total}}）。",
+      "open": "詳細を開きます：オーディオスレッド、直近 1 分、すべてのプロセス、最も重いトラックとデバイス、そしてマシン。"
+    },
+    "detail": {
+      "reads": "表示する値",
+      "readsWhy": "タイトルバーの値を直近 1 秒の平均にするか、ピーク（その 1 秒で最長のブロックと、直近 1 分で最も高い CPU とメモリ）にするか。",
+      "mean": "平均",
+      "peak": "ピーク",
+      "audioThread": "オーディオスレッド",
+      "meanBlock": "平均ブロック",
+      "peakBlock": "最長ブロック",
+      "budget": "1 ブロックの持ち時間",
+      "late": "遅れたブロック（直近 1 秒）",
+      "xruns": "リセット後のドロップアウト",
+      "buffer": "バッファ",
+      "samples": "{{frames}} サンプル",
+      "rate": "サンプルレート",
+      "latency": "プラグインのレイテンシー",
+      "noAudio": "動作中のオーディオデバイスはありません。",
+      "history": "直近 60 秒",
+      "machine": "このマシン",
+      "processes": "プロセス",
+      "process": "プロセス",
+      "plugin": "{{name}}（プラグインのサンドボックス）",
+      "pluginUnnamed": "プラグインのサンドボックス",
+      "interface": "インターフェース（Web ビュー）",
+      "mixsir": "スマホ用サーバー（MixSir）",
+      "room": "ルームの接続",
+      "heaviest": "オーディオスレッドで最も重いもの",
+      "timed": "この詳細を開いている間だけ、エンジン自身が計測します。",
+      "measuring": "計測中…",
+      "on": "{{track}} 上",
+      "threads": "スレッドごとの負荷",
+      "thread": "スレッド {{n}}：{{load}}",
+      "memUsed": "使用中",
+      "memAvailable": "空き",
+      "memCommitted": "コミット済み",
+      "memInstalled": "搭載",
+      "under": "{{total}} 未満",
+      "notKept": "このシステムでは記録されません"
+    }
   }
 }

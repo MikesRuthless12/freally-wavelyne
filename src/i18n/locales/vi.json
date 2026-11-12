@@ -2377,6 +2377,16 @@
     "viewAgreement": "Xem thoả thuận",
     "layout": {
       "atDefault": "Đây đã là mặc định."
+    },
+    "perfMeter": "Đồng hồ hiệu năng",
+    "perfMeterDescription": "Các con số âm thanh, CPU và bộ nhớ trên thanh tiêu đề, bên trái các nút bảng.",
+    "perfFigures": {
+      "audio": "Con số âm thanh",
+      "audioDescription": "Luồng âm thanh chạy sát hạn chót đến mức nào.",
+      "cpu": "Con số CPU",
+      "cpuDescription": "Phần bộ xử lý Wavelyne dùng, so với cả máy.",
+      "ram": "Con số bộ nhớ",
+      "ramDescription": "Bộ nhớ của Wavelyne, so với phần máy đang dùng và đã lắp."
     }
   },
   "shortcuts": {
@@ -3018,7 +3028,7 @@
       "leftAlone": "Giữ nguyên: {{names}}",
       "levels": "Mức của từng phần, theo vai trò",
       "making": "Đang mix…",
-      "master": "Trên master: bộ giới hạn đỉnh thực ở {{ceiling}} dBTP với {{gain}} dB đầu vào, sau đó fader master ở {{fader}} dB.",
+      "master": "Trên master: Wavelyne Limiter ở {{ceiling}} dBTP với {{gain}} dB đầu vào, sau đó fader master ở {{fader}} dB.",
       "misses": "Master đạt {{lufs}} LUFS với đỉnh {{peak}} dBTP, chưa tới {{target}} LUFS của {{name}} trong vòng {{tolerance}} LU dưới {{ceiling}} dBTP: bản mix cần giới hạn nhiều hơn mức bộ giới hạn có thể cho.",
       "moved": "Dự án đã thay đổi trong lúc đang nghe — hãy nhấn Mix giúp tôi lần nữa.",
       "noTick": "Hãy đánh dấu một nơi phát hành trước: Mix giúp tôi đáp master xuống nơi đầu tiên được đánh dấu.",
@@ -3634,5 +3644,60 @@
     "noSubs": "Dự án này chưa có Wavelyne Sub nào",
     "insertPair": "Chèn cặp",
     "insertPairHint": "Wavelyne Sub, rồi Wavelyne Width liên kết với nó, trên track đã chọn"
+  },
+  "perf": {
+    "label": "Hiệu năng",
+    "cpu": "CPU",
+    "ram": "RAM",
+    "ramOf": "{{app}} / {{used}} trên {{total}}",
+    "open": "Chi tiết hiệu năng",
+    "hints": {
+      "rate": "Thiết bị âm thanh chạy ở {{rate}}, theo khối {{frames}} mẫu — mỗi khối {{ms}}.",
+      "rateOnly": "Thiết bị âm thanh chạy ở {{rate}}.",
+      "idle": "Không có thiết bị âm thanh nào đang chạy, nên chưa có gì để đo.",
+      "audio": "Luồng âm thanh: thời gian một khối cần so với độ dài của chính khối đó, trong giây vừa qua — trung bình {{mean}}, lâu nhất {{peak}}. Ở 100 % một khối bị trễ và bạn nghe thấy tiếng rớt.",
+      "late": "Số khối trễ trong giây vừa qua: {{late}}.",
+      "cpu": "Phần bộ xử lý Wavelyne dùng (ứng dụng, các hộp cát plugin và các tiến trình phụ): {{app}}, so với {{machine}} của cả máy, trên {{threads}} luồng.",
+      "ram": "Bộ nhớ của Wavelyne (ứng dụng, các hộp cát plugin và các tiến trình phụ): {{app}}, so với phần máy đang dùng: {{used}} trên {{total}}.",
+      "open": "Mở phần chi tiết: luồng âm thanh, phút vừa qua, từng tiến trình, các track và thiết bị nặng nhất, và cả máy."
+    },
+    "detail": {
+      "reads": "Các con số hiển thị",
+      "readsWhy": "Các con số trên thanh tiêu đề là trung bình của giây vừa qua hay đỉnh của nó: khối dài nhất trong giây, cùng CPU và bộ nhớ cao nhất trong phút vừa qua.",
+      "mean": "Trung bình",
+      "peak": "Đỉnh",
+      "audioThread": "Luồng âm thanh",
+      "meanBlock": "Khối trung bình",
+      "peakBlock": "Khối dài nhất",
+      "budget": "Ngân sách mỗi khối",
+      "late": "Khối trễ, giây vừa qua",
+      "xruns": "Lần rớt từ khi đặt lại",
+      "buffer": "Bộ đệm",
+      "samples": "{{frames}} mẫu",
+      "rate": "Tần số lấy mẫu",
+      "latency": "Độ trễ plugin",
+      "noAudio": "Không có thiết bị âm thanh nào đang chạy.",
+      "history": "60 giây vừa qua",
+      "machine": "Máy này",
+      "processes": "Tiến trình",
+      "process": "Tiến trình",
+      "plugin": "{{name}} (hộp cát plugin)",
+      "pluginUnnamed": "Một hộp cát plugin",
+      "interface": "Giao diện (khung xem web)",
+      "mixsir": "Máy chủ điện thoại (MixSir)",
+      "room": "Kết nối Phòng",
+      "heaviest": "Nặng nhất trên luồng âm thanh",
+      "timed": "Do chính engine đo, chỉ khi phần chi tiết này đang mở.",
+      "measuring": "Đang đo…",
+      "on": "trên {{track}}",
+      "threads": "Tải mỗi luồng",
+      "thread": "Luồng {{n}}: {{load}}",
+      "memUsed": "Đang dùng",
+      "memAvailable": "Còn trống",
+      "memCommitted": "Đã cam kết",
+      "memInstalled": "Đã lắp",
+      "under": "dưới {{total}}",
+      "notKept": "hệ thống này không ghi nhận"
+    }
   }
 }

@@ -44,8 +44,8 @@ vi.mock('../../lib/backend', () => ({
 }));
 
 const REVERB: DeviceRow = {
-  typeId: 'chamber',
-  name: 'Chamber',
+  typeId: 'reverb',
+  name: 'Wavelyne Reverb',
   whatItIs: 'algorithmic room and hall reverb',
   domain: 'audio',
   canHear: true,
@@ -131,11 +131,11 @@ describe('dragging a device out of the browser', () => {
     inInstruments();
     render(<Browser />);
 
-    dragTo(screen.getByTestId('browser-device-chamber'), 'gap:2');
+    dragTo(screen.getByTestId('browser-device-reverb'), 'gap:2');
 
     const asked = askedToAdd();
     expect(asked, 'the drag reached nothing — TASK-103D all over again').toBeDefined();
-    expect(asked?.uid).toBe('chamber');
+    expect(asked?.uid).toBe('reverb');
     expect(asked?.at).toBe(2);
   });
 
@@ -146,11 +146,11 @@ describe('dragging a device out of the browser', () => {
     inInstruments();
     render(<Browser />);
 
-    const row = screen.getByTestId('browser-device-chamber');
+    const row = screen.getByTestId('browser-device-reverb');
     fireEvent.pointerDown(row, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
     fireEvent.pointerMove(window, { pointerId: 1, clientX: 40, clientY: 40 });
 
-    expect(useRack.getState().picked?.uid).toBe('chamber');
+    expect(useRack.getState().picked?.uid).toBe('reverb');
     expect(useRack.getState().picked?.domain).toBe('audio');
 
     fireEvent.pointerUp(window, { pointerId: 1, clientX: 40, clientY: 40 });
@@ -167,7 +167,7 @@ describe('dragging a device out of the browser', () => {
     inInstruments();
     render(<Browser />);
 
-    dragTo(screen.getByTestId('browser-device-chamber'), 'gap:2');
+    dragTo(screen.getByTestId('browser-device-reverb'), 'gap:2');
 
     expect(askedToAdd()).toBeUndefined();
   });
@@ -177,7 +177,7 @@ describe('dragging a device out of the browser', () => {
     inInstruments();
     render(<Browser />);
 
-    const row = screen.getByTestId('browser-device-chamber');
+    const row = screen.getByTestId('browser-device-reverb');
     fireEvent.pointerDown(row, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
     fireEvent.pointerMove(window, { pointerId: 1, clientX: 40, clientY: 40 });
     fireEvent.pointerUp(window, { pointerId: 1, clientX: 40, clientY: 40 });
@@ -192,7 +192,7 @@ describe('dragging a device out of the browser', () => {
     inInstruments();
     render(<Browser />);
 
-    const row = screen.getByTestId('browser-device-chamber');
+    const row = screen.getByTestId('browser-device-reverb');
     fireEvent.pointerDown(row, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
     fireEvent.pointerUp(row, { pointerId: 1, clientX: 1, clientY: 1 });
 

@@ -42,6 +42,9 @@ pub mod player;
 /// ⛔ The threads a block's lanes render on — TASK-384A.
 pub mod pool;
 pub mod preview;
+/// ⛔ Where the audio thread's time goes, track by track, while the detail is
+/// open — TASK-638.
+pub mod profile;
 pub mod rack;
 pub mod record;
 /// ⛔ Wavelyne Retro Record: the last minutes of the input, kept in memory —

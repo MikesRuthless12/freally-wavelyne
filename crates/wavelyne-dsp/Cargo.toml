@@ -35,7 +35,7 @@ serde_json.workspace = true
 toml.workspace = true
 
 # ⛔ **The synth core: Freally MIDI Master's own `synth`, at the workspace's
-# shared tag** (TASK-077, then TASK-312). `Crucible` is a thin host over it and
+# shared tag** (TASK-077, then TASK-312). `Wavelyne Modelled Synth` is a thin host over it and
 # authors no DSP; every sound it makes is this crate's, so that a preset made in
 # Freally MIDI Master sounds the same here.
 synth.workspace = true
@@ -49,7 +49,7 @@ synth.workspace = true
 # too (the library is built on both); nothing in this crate calls either.
 freally-library.workspace = true
 
-# ⛔ **The Guitar Amp's DSP: Freally Handscore's amp, `wavelyne-amp`** (Phase
+# ⛔ **The Wavelyne Guitar Amp's DSP: Freally Handscore's amp, `wavelyne-amp`** (Phase
 # M1's TASK-316 brought it in; TASK-379 made it a device). `devices::amp`'s
 # `GuitarAmp` is a thin host over it and authors no DSP, so the amp the rock
 # guitars played through in Handscore is the amp here. ⚠ It has no

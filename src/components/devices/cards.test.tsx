@@ -62,7 +62,7 @@ function param(at: number, id: string, name: string): CardKnob {
 function card(over: Partial<DeviceCard> = {}): DeviceCard {
   return {
     id: '22222222-2222-4222-8222-222222222222',
-    name: 'Whetstone',
+    name: 'Wavelyne EQ',
     vendor: '',
     badge: 'STOCK',
     domain: 'audio',
@@ -73,7 +73,7 @@ function card(over: Partial<DeviceCard> = {}): DeviceCard {
     missing: false,
     foundByName: false,
     hasEditor: true,
-    // ⚠ Index 1 and 2, not 0 and 1 — `Whetstone`'s panel opens with a choice.
+    // ⚠ Index 1 and 2, not 0 and 1 — `Wavelyne EQ`'s panel opens with a choice.
     // ⚠ A plain face — TASK-101. A fixture that declared a picture would be
     // ⚠ Ungrouped — TASK-102. A fixture in a group would be asserting about a
     // header this card's test never renders.

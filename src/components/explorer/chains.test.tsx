@@ -31,7 +31,7 @@ vi.mock('../../lib/backend', () => ({
 
 const { callBackend, callBackendResult } = await import('../../lib/backend');
 
-const AFTER = ['Guitar Amp', 'Digital Delay', 'Hall Reverb'];
+const AFTER = ['Wavelyne Guitar Amp', 'Wavelyne Delay', 'Wavelyne Reverb'];
 const SHELF: readonly ChainRow[] = [
   { id: 'overdriven-guitar', name: 'Overdriven Guitar', devices: ['Electric Guitar', ...AFTER] },
   { id: 'distortion-guitar', name: 'Distortion Guitar', devices: ['Electric Guitar', ...AFTER] },
@@ -97,7 +97,7 @@ describe('⛔ TASK-374A — the factory chains', () => {
     );
     // ⛔ The amp, then the delay and the room AFTER it — the point of the chain.
     expect(screen.getByTestId('chain-distortion-guitar')).toHaveTextContent(
-      'Electric Guitar › Guitar Amp › Digital Delay › Hall Reverb',
+      'Electric Guitar › Wavelyne Guitar Amp › Wavelyne Delay › Wavelyne Reverb',
     );
     // ⚠ Nothing to load onto until a track is selected.
     expect(screen.getByTestId('chain-load-overdriven-guitar')).toBeDisabled();
@@ -140,7 +140,7 @@ describe('⛔ TASK-374A — the factory chains', () => {
     act(() => setPreviewFilter('distortion'));
     expect(screen.queryByTestId('chain-overdriven-guitar')).not.toBeInTheDocument();
     expect(screen.getByTestId('chain-distortion-guitar')).toBeInTheDocument();
-    act(() => setPreviewFilter('hall reverb'));
+    act(() => setPreviewFilter('wavelyne reverb'));
     expect(screen.getByTestId('chain-overdriven-guitar')).toBeInTheDocument();
     expect(screen.getByTestId('chain-distortion-guitar')).toBeInTheDocument();
   });

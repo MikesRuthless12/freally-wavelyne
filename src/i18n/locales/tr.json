@@ -2394,6 +2394,16 @@
     "viewAgreement": "Sözleşmeyi görüntüle",
     "layout": {
       "atDefault": "Zaten varsayılan."
+    },
+    "perfMeter": "Performans göstergesi",
+    "perfMeterDescription": "Başlık çubuğunda, panel düğmelerinin solunda ses, CPU ve bellek değerleri.",
+    "perfFigures": {
+      "audio": "Ses değeri",
+      "audioDescription": "Ses iş parçacığının son tarihine ne kadar yakın çalıştığı.",
+      "cpu": "CPU değeri",
+      "cpuDescription": "Wavelyne'in işlemci payı, tüm makineninkine karşı.",
+      "ram": "Bellek değeri",
+      "ramDescription": "Wavelyne'in belleği, makinenin kullandığı ve takılı belleğe karşı."
     }
   },
   "shortcuts": {
@@ -3038,7 +3048,7 @@
       "leftAlone": "Olduğu gibi bırakılanlar: {{names}}",
       "levels": "Her partinin seviyesi, rolüne göre",
       "making": "Miksleniyor…",
-      "master": "Master’da: {{ceiling}} dBTP’de, {{gain}} dB girişli gerçek tepe limiter’ı, ardından {{fader}} dB’de master fader’ı.",
+      "master": "Master’da: {{ceiling}} dBTP’de, {{gain}} dB girişli Wavelyne Limiter’ı, ardından {{fader}} dB’de master fader’ı.",
       "misses": "Master {{lufs}} LUFS’ye ulaşıyor, tepeleri {{peak}} dBTP; {{name}} için {{target}} LUFS’yi {{ceiling}} dBTP altında {{tolerance}} LU içinde tutturamıyor: miks, limiter’ın verebileceğinden fazla sınırlama istiyor.",
       "moved": "Dinleme sürerken proje değişti — Benim için miksle’ye yeniden basın.",
       "noTick": "Önce bir hedef işaretleyin: Benim için miksle, master’ı işaretlenen ilk hedefe indirir.",
@@ -3654,5 +3664,60 @@
     "noSubs": "Bu projede henüz Wavelyne Sub yok",
     "insertPair": "Çifti ekle",
     "insertPairHint": "Seçili parçaya Wavelyne Sub ve ardından ona bağlı Wavelyne Width"
+  },
+  "perf": {
+    "label": "Performans",
+    "cpu": "CPU",
+    "ram": "RAM",
+    "ramOf": "{{app}} / {{used}}, toplam {{total}}",
+    "open": "Performans ayrıntısı",
+    "hints": {
+      "rate": "Ses aygıtı {{rate}} hızında, {{frames}} örneklik bloklarla çalışıyor — her biri {{ms}}.",
+      "rateOnly": "Ses aygıtı {{rate}} hızında çalışıyor.",
+      "idle": "Çalışan bir ses aygıtı yok, bu yüzden henüz ölçülecek bir şey yok.",
+      "audio": "Ses iş parçacığı: bir bloğun sürdüğü zamanın bloğun kendi uzunluğuna oranı, son saniye boyunca — ortalama {{mean}}, en uzunu {{peak}}. %100'de bir blok gecikir ve bir kesinti duyarsınız.",
+      "late": "Son saniyede geciken bloklar: {{late}}.",
+      "cpu": "Wavelyne'in işlemci payı (uygulama, eklenti korumalı alanları ve yardımcı süreçleri): {{app}}; tüm makinenin {{machine}} payına karşı, {{threads}} iş parçacığında.",
+      "ram": "Wavelyne'in belleği (uygulama, eklenti korumalı alanları ve yardımcı süreçleri): {{app}}; makinenin kullandığı belleğe karşı: {{used}}, toplam {{total}}.",
+      "open": "Ayrıntıyı açar: ses iş parçacığı, son dakika, her süreç, en ağır parçalar ve cihazlar ve makine."
+    },
+    "detail": {
+      "reads": "Değerler gösterir",
+      "readsWhy": "Başlık çubuğundaki değerlerin son saniyenin ortalaması mı yoksa tepesi mi olduğu: saniyenin en uzun bloğu ile son dakikanın en yüksek CPU ve bellek değeri.",
+      "mean": "Ortalama",
+      "peak": "Tepe",
+      "audioThread": "Ses iş parçacığı",
+      "meanBlock": "Ortalama blok",
+      "peakBlock": "En uzun blok",
+      "budget": "Blok başına bütçe",
+      "late": "Geciken bloklar, son saniye",
+      "xruns": "Sıfırlamadan bu yana kesintiler",
+      "buffer": "Arabellek",
+      "samples": "{{frames}} örnek",
+      "rate": "Örnekleme hızı",
+      "latency": "Eklenti gecikmesi",
+      "noAudio": "Çalışan bir ses aygıtı yok.",
+      "history": "Son 60 saniye",
+      "machine": "Bu makine",
+      "processes": "Süreçler",
+      "process": "Süreç",
+      "plugin": "{{name}} (eklenti korumalı alanı)",
+      "pluginUnnamed": "Bir eklenti korumalı alanı",
+      "interface": "Arayüz (web görünümü)",
+      "mixsir": "Telefon sunucusu (MixSir)",
+      "room": "Oda bağlantısı",
+      "heaviest": "Ses iş parçacığında en ağır olanlar",
+      "timed": "Yalnızca bu ayrıntı açıkken motorun kendisi tarafından ölçülür.",
+      "measuring": "Ölçülüyor…",
+      "on": "{{track}} üzerinde",
+      "threads": "İş parçacığı başına yük",
+      "thread": "İş parçacığı {{n}}: {{load}}",
+      "memUsed": "Kullanımda",
+      "memAvailable": "Kullanılabilir",
+      "memCommitted": "Ayrılmış",
+      "memInstalled": "Takılı",
+      "under": "{{total}} altında",
+      "notKept": "bu sistem tutmuyor"
+    }
   }
 }

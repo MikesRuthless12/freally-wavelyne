@@ -1152,6 +1152,14 @@ impl Sandbox {
         &self.state
     }
 
+    /// ⛔ **The operating system's id for the process the plugin runs in** —
+    /// TASK-638, so the performance meter can name its CPU and memory by the
+    /// plugin it hosts. `None` once it has been shut down.
+    #[must_use]
+    pub fn pid(&self) -> Option<u32> {
+        self.child.as_ref().map(Child::id)
+    }
+
     /// Ask the child to open a plugin, and take everything it answers with.
     fn load(
         &mut self,

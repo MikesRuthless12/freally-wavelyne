@@ -408,10 +408,10 @@ mod tests {
 
     const RATE: f64 = 48_000.0;
 
-    /// A library of Stance presets — Gain and Width, a device every build has — with `presets`
+    /// A library of Wavelyne Utility presets — Wavelyne Utility, a device every build has — with `presets`
     /// as its `[[preset]]` tables.
-    fn stance_library(presets: &str) -> Library {
-        let text = format!("[library]\ndevice = \"stance\"\ncategory = \"stereo\"\n{presets}");
+    fn utility_library(presets: &str) -> Library {
+        let text = format!("[library]\ndevice = \"utility\"\ncategory = \"stereo\"\n{presets}");
         parse("planted", &text).expect("the planted library parses")
     }
 
@@ -427,7 +427,7 @@ mod tests {
     /// good preset beside them passes.
     #[test]
     fn the_gate_catches_every_planted_failure_and_passes_a_good_preset() {
-        // ⚠ Silent as Stance can be: its gain and its mid trim both at −24 dB and the side gone,
+        // ⚠ Silent as Wavelyne Utility can be: its gain and its mid trim both at −24 dB and the side gone,
         // 48 dB under the phrase — nothing a producer browsing would hear.
         let presets = [
             preset("Good Width", "code:planted", "width = 150.0"),
@@ -446,7 +446,7 @@ mod tests {
             ),
         ]
         .concat();
-        let library = stance_library(&presets);
+        let library = utility_library(&presets);
         let findings = check(&library, RATE);
         let of = |name: &str| -> Vec<&Finding> {
             findings
@@ -494,7 +494,7 @@ mod tests {
     fn an_undescribed_preset_and_a_macro_on_nothing_are_caught() {
         let text = "[[preset]]\nname = \"Bare\"\nprovenance = \"code:planted\"\n\
                     macros = [{ label = \"Ghost\", param = \"no_such_control\" }]\n[preset.set]\n";
-        let library = stance_library(text);
+        let library = utility_library(text);
         let findings = described(&library.presets[0], &library.chain);
         assert!(findings.contains(&Finding::Undescribed { what: "type" }));
         assert!(findings.contains(&Finding::Undescribed { what: "genre" }));
@@ -528,7 +528,7 @@ mod tests {
             preset("Same", "code:planted", "width = 190.0"),
         ]
         .concat();
-        let library = stance_library(&presets);
+        let library = utility_library(&presets);
         let findings = check(&library, RATE);
         assert!(findings.iter().any(|(_, f)| f == &Finding::DuplicateName));
     }

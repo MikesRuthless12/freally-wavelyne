@@ -41,7 +41,7 @@ interface PreviewStore {
    * ⛔ **What is loaded**, so the panel can name it above the waveform.
    *
    * ⚠ Held here rather than derived from a folder listing: an instrument is
-   * not in one at all, and the panel must say *"Crucible"* the same way it says
+   * not in one at all, and the panel must say *"Wavelyne Modelled Synth"* the same way it says
    * *"kick_01.wav"*.
    */
   readonly loaded: {

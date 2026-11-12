@@ -2377,6 +2377,16 @@
     "viewAgreement": "Lihat perjanjian",
     "layout": {
       "atDefault": "Ini sudah bawaannya."
+    },
+    "perfMeter": "Meter performa",
+    "perfMeterDescription": "Angka audio, CPU, dan memori di bilah judul, di kiri tombol panel.",
+    "perfFigures": {
+      "audio": "Angka audio",
+      "audioDescription": "Seberapa dekat thread audio berjalan dengan tenggatnya.",
+      "cpu": "Angka CPU",
+      "cpuDescription": "Bagian prosesor yang dipakai Wavelyne, dibandingkan seluruh mesin.",
+      "ram": "Angka memori",
+      "ramDescription": "Memori Wavelyne, dibandingkan yang dipakai dan terpasang di mesin."
     }
   },
   "shortcuts": {
@@ -3018,7 +3028,7 @@
       "leftAlone": "Dibiarkan seperti semula: {{names}}",
       "levels": "Level tiap bagian, menurut perannya",
       "making": "Sedang mix…",
-      "master": "Di master: True-Peak Limiter pada {{ceiling}} dBTP dengan masukan {{gain}} dB, lalu fader master pada {{fader}} dB.",
+      "master": "Di master: Wavelyne Limiter pada {{ceiling}} dBTP dengan masukan {{gain}} dB, lalu fader master pada {{fader}} dB.",
       "misses": "Master mencapai {{lufs}} LUFS dengan puncak {{peak}} dBTP, belum sampai {{target}} LUFS milik {{name}} dalam {{tolerance}} LU di bawah {{ceiling}} dBTP: mix ini butuh lebih banyak limiting daripada yang bisa diberikan limiter.",
       "moved": "Proyek berubah selagi didengarkan — tekan Mixkan untukku lagi.",
       "noTick": "Centang dulu sebuah tujuan: Mixkan untukku mendaratkan master pada yang pertama dicentang.",
@@ -3634,5 +3644,60 @@
     "noSubs": "Belum ada Wavelyne Sub di proyek ini",
     "insertPair": "Sisipkan pasangan",
     "insertPairHint": "Wavelyne Sub, lalu Wavelyne Width yang tertaut dengannya, di trek yang dipilih"
+  },
+  "perf": {
+    "label": "Performa",
+    "cpu": "CPU",
+    "ram": "RAM",
+    "ramOf": "{{app}} / {{used}} dari {{total}}",
+    "open": "Detail performa",
+    "hints": {
+      "rate": "Perangkat audio berjalan pada {{rate}}, dalam blok berisi {{frames}} sampel — masing-masing {{ms}}.",
+      "rateOnly": "Perangkat audio berjalan pada {{rate}}.",
+      "idle": "Tidak ada perangkat audio yang berjalan, jadi belum ada yang bisa diukur.",
+      "audio": "Thread audio: waktu yang dibutuhkan satu blok dibandingkan panjang blok itu sendiri, selama detik terakhir — rata-rata {{mean}}, paling lama {{peak}}. Pada 100 % sebuah blok terlambat dan Anda mendengar suara putus.",
+      "late": "Blok terlambat dalam detik terakhir: {{late}}.",
+      "cpu": "Bagian prosesor yang dipakai Wavelyne (aplikasi, sandbox plugin, dan proses pendampingnya): {{app}}, dibandingkan {{machine}} untuk seluruh mesin, di {{threads}} thread.",
+      "ram": "Memori Wavelyne (aplikasi, sandbox plugin, dan proses pendampingnya): {{app}}, dibandingkan yang sedang dipakai mesin: {{used}} dari {{total}}.",
+      "open": "Membuka detail: thread audio, menit terakhir, setiap proses, trek dan perangkat terberat, serta mesin."
+    },
+    "detail": {
+      "reads": "Angka menunjukkan",
+      "readsWhy": "Apakah angka di bilah judul adalah rata-rata detik terakhir atau puncaknya: blok terpanjang dalam detik itu, serta CPU dan memori tertinggi dalam menit terakhir.",
+      "mean": "Rata-rata",
+      "peak": "Puncak",
+      "audioThread": "Thread audio",
+      "meanBlock": "Blok rata-rata",
+      "peakBlock": "Blok terpanjang",
+      "budget": "Anggaran per blok",
+      "late": "Blok terlambat, detik terakhir",
+      "xruns": "Putus sejak direset",
+      "buffer": "Buffer",
+      "samples": "{{frames}} sampel",
+      "rate": "Laju sampel",
+      "latency": "Latensi plugin",
+      "noAudio": "Tidak ada perangkat audio yang berjalan.",
+      "history": "60 detik terakhir",
+      "machine": "Mesin ini",
+      "processes": "Proses",
+      "process": "Proses",
+      "plugin": "{{name}} (sandbox plugin)",
+      "pluginUnnamed": "Sebuah sandbox plugin",
+      "interface": "Antarmuka (tampilan web)",
+      "mixsir": "Server ponsel (MixSir)",
+      "room": "Koneksi Ruang",
+      "heaviest": "Terberat di thread audio",
+      "timed": "Diukur oleh mesin audio itu sendiri, hanya selama detail ini terbuka.",
+      "measuring": "Mengukur…",
+      "on": "di {{track}}",
+      "threads": "Beban per thread",
+      "thread": "Thread {{n}}: {{load}}",
+      "memUsed": "Terpakai",
+      "memAvailable": "Tersedia",
+      "memCommitted": "Dikomit",
+      "memInstalled": "Terpasang",
+      "under": "di bawah {{total}}",
+      "notKept": "tidak dicatat oleh sistem ini"
+    }
   }
 }

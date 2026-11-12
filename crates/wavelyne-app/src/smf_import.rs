@@ -3,7 +3,7 @@
 //!
 //! ▶ Owner, 2026-10-28: Freally MIDI Master's Song Mode builds a whole song, and
 //! that song is *dragged onto Wavelyne's arrangement* as tracks and sections.
-//! Owner, 2026-10-29: *"Yes, each part's sound"* — each part lands on Crucible
+//! Owner, 2026-10-29: *"Yes, each part's sound"* — each part lands on Wavelyne Modelled Synth
 //! with MIDI Master's preset for it. ⚠ **The mix (volume, pan) does not come**,
 //! so nothing here reads a CC 7 or a CC 10 as a fader: they land as the
 //! controllers they are, on the part's pattern.
@@ -393,7 +393,7 @@ pub fn device_for(sound: &Sound) -> (Option<Device>, Sound) {
         }
     }
     // ⛔ **The default is the one `.mid` default the product has** —
-    // `preview::MIDI_DEFAULT_INSTRUMENT`, a factory instrument on Crucible,
+    // `preview::MIDI_DEFAULT_INSTRUMENT`, a factory instrument on Wavelyne Modelled Synth,
     // named in exactly one place so the browser's preview of a file and the
     // part it lands as cannot disagree about what "default" sounds like.
     (

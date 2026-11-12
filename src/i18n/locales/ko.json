@@ -2377,6 +2377,16 @@
     "viewAgreement": "계약 보기",
     "layout": {
       "atDefault": "이미 기본값입니다."
+    },
+    "perfMeter": "성능 미터",
+    "perfMeterDescription": "제목 표시줄의 패널 버튼 왼쪽에 오디오, CPU, 메모리 값을 표시합니다.",
+    "perfFigures": {
+      "audio": "오디오 값",
+      "audioDescription": "오디오 스레드가 마감 시간에 얼마나 가깝게 동작하는지.",
+      "cpu": "CPU 값",
+      "cpuDescription": "Wavelyne가 쓰는 프로세서 비율과 기기 전체의 비율.",
+      "ram": "메모리 값",
+      "ramDescription": "Wavelyne의 메모리와 기기에서 사용 중이거나 설치된 메모리."
     }
   },
   "shortcuts": {
@@ -3018,7 +3028,7 @@
       "leftAlone": "그대로 둔 트랙: {{names}}",
       "levels": "역할에 따른 각 파트의 레벨",
       "making": "믹스하는 중…",
-      "master": "마스터: {{ceiling}} dBTP 트루 피크 리미터(입력 {{gain}} dB), 이어서 {{fader}} dB 마스터 페이더.",
+      "master": "마스터: {{ceiling}} dBTP Wavelyne Limiter(입력 {{gain}} dB), 이어서 {{fader}} dB 마스터 페이더.",
       "misses": "마스터는 {{lufs}} LUFS, 피크 {{peak}} dBTP로 {{ceiling}} dBTP 아래에서 {{name}}의 {{target}} LUFS에 {{tolerance}} LU 이내로 닿지 못합니다. 이 믹스에는 리미터가 줄 수 있는 것보다 많은 리미팅이 필요합니다.",
       "moved": "듣는 동안 프로젝트가 바뀌었습니다. 대신 믹스해 줘를 다시 누르세요.",
       "noTick": "먼저 목적지를 체크하세요. 대신 믹스해 줘는 처음 체크한 목적지에 마스터를 착지시킵니다.",
@@ -3634,5 +3644,60 @@
     "noSubs": "이 프로젝트에 아직 Wavelyne Sub가 없습니다",
     "insertPair": "페어 삽입",
     "insertPairHint": "선택한 트랙에 Wavelyne Sub와, 그에 연결된 Wavelyne Width를 삽입"
+  },
+  "perf": {
+    "label": "성능",
+    "cpu": "CPU",
+    "ram": "메모리",
+    "ramOf": "{{app}} / {{used}} (전체 {{total}})",
+    "open": "성능 세부 정보",
+    "hints": {
+      "rate": "오디오 장치가 {{rate}}로 동작하며, {{frames}}샘플 블록 단위로 처리합니다(블록당 {{ms}}).",
+      "rateOnly": "오디오 장치가 {{rate}}로 동작합니다.",
+      "idle": "동작 중인 오디오 장치가 없어 아직 측정할 것이 없습니다.",
+      "audio": "오디오 스레드: 블록 하나를 처리하는 시간을 그 블록 자체의 길이와 비교한 값(최근 1초) — 평균 {{mean}}, 최장 {{peak}}. 100 %가 되면 블록이 늦어 끊김이 들립니다.",
+      "late": "최근 1초 동안 늦은 블록: {{late}}.",
+      "cpu": "Wavelyne(앱, 플러그인 샌드박스, 보조 프로세스)가 쓰는 프로세서 비율: {{app}}. 기기 전체는 {{machine}}({{threads}}개 스레드).",
+      "ram": "Wavelyne(앱, 플러그인 샌드박스, 보조 프로세스)의 메모리: {{app}}. 기기에서 사용 중인 메모리는 {{used}}(전체 {{total}}).",
+      "open": "세부 정보를 엽니다: 오디오 스레드, 최근 1분, 모든 프로세스, 가장 무거운 트랙과 장치, 그리고 기기."
+    },
+    "detail": {
+      "reads": "표시할 값",
+      "readsWhy": "제목 표시줄의 값을 최근 1초의 평균으로 할지, 피크(그 1초의 가장 긴 블록과 최근 1분의 가장 높은 CPU·메모리)로 할지.",
+      "mean": "평균",
+      "peak": "피크",
+      "audioThread": "오디오 스레드",
+      "meanBlock": "평균 블록",
+      "peakBlock": "가장 긴 블록",
+      "budget": "블록당 허용 시간",
+      "late": "늦은 블록(최근 1초)",
+      "xruns": "초기화 후 끊김",
+      "buffer": "버퍼",
+      "samples": "{{frames}}샘플",
+      "rate": "샘플 레이트",
+      "latency": "플러그인 지연",
+      "noAudio": "동작 중인 오디오 장치가 없습니다.",
+      "history": "최근 60초",
+      "machine": "이 기기",
+      "processes": "프로세스",
+      "process": "프로세스",
+      "plugin": "{{name}}(플러그인 샌드박스)",
+      "pluginUnnamed": "플러그인 샌드박스",
+      "interface": "인터페이스(웹 보기)",
+      "mixsir": "휴대폰 서버(MixSir)",
+      "room": "룸 연결",
+      "heaviest": "오디오 스레드에서 가장 무거운 것",
+      "timed": "이 세부 정보가 열려 있는 동안에만 엔진이 직접 측정합니다.",
+      "measuring": "측정 중…",
+      "on": "{{track}}에서",
+      "threads": "스레드별 부하",
+      "thread": "스레드 {{n}}: {{load}}",
+      "memUsed": "사용 중",
+      "memAvailable": "사용 가능",
+      "memCommitted": "커밋됨",
+      "memInstalled": "설치됨",
+      "under": "{{total}} 미만",
+      "notKept": "이 시스템은 기록하지 않음"
+    }
   }
 }

@@ -10,7 +10,7 @@ pub const GLIDE_MS: f32 = 30.0;
 
 /// ⛔ **The glide's one-pole time constant**: a third of [`GLIDE_MS`], so a [`Glide`] has closed
 /// 95 % of its gap in [`GLIDE_MS`]. Public so a host that moves part of a knob outside a
-/// processor (Wavelyne's `Precision EQ`, past its core's ±24 dB) moves it in step (425.2).
+/// processor (Wavelyne's `Wavelyne EQ`, past its core's ±24 dB) moves it in step (425.2).
 pub const GLIDE_TIME_CONSTANT_MS: f32 = GLIDE_MS / 3.0;
 
 /// Decibels as a multiplier; at or below [`FLOOR_DB`] (or not a number), exactly nothing.

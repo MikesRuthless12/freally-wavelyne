@@ -51,6 +51,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -244,7 +245,7 @@ fn the_status_bar_logo_does_not_grow() {
 
 #[test]
 fn the_expensive_warm_up_is_not_on_the_launch_thread() {
-    // ⛔⛔ **Constructing one `Crucible` costs about 1.6 seconds** — more than
+    // ⛔⛔ **Constructing one `Wavelyne Modelled Synth` costs about 1.6 seconds** — more than
     // half the whole cold-start budget — because `SynthEngine::prime` builds all
     // 32 voices so the audio thread never allocates.
     //

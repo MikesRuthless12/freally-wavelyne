@@ -38,6 +38,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -63,12 +64,12 @@ fn stock(type_id: &str, domain: Domain) -> Device {
 #[test]
 fn an_audio_effect_gets_a_card_with_its_own_knobs_on_it() {
     // ⛔ Owner: *"the audio/midi effects should have their own UI cards as
-    // well"*. ⚠ `Whetstone` is the EQ — the first device in AM-B1 — and its
+    // well"*. ⚠ `Wavelyne EQ` is the EQ — the first device in AM-B1 — and its
     // panel order puts its headline controls first, which is why "the first four
     // continuous controls" is the specification's own opinion rather than an
     // arbitrary slice.
     let index = PluginIndex::default();
-    let built = card(&stock("whetstone", Domain::Audio), &index, 48_000);
+    let built = card(&stock("eq", Domain::Audio), &index, 48_000);
 
     assert_eq!(built.badge, "STOCK");
     assert_eq!(built.domain, "audio");
@@ -108,9 +109,9 @@ fn an_audio_effect_gets_a_card_with_its_own_knobs_on_it() {
 
 #[test]
 fn a_note_device_gets_one_too() {
-    // ⛔ The other half of the same instruction. `Runner` is the arpeggiator.
+    // ⛔ The other half of the same instruction. `Wavelyne Arpeggiator` is the arpeggiator.
     let index = PluginIndex::default();
-    let built = card(&stock("runner", Domain::Note), &index, 48_000);
+    let built = card(&stock("arpeggiator", Domain::Note), &index, 48_000);
     assert_eq!(built.domain, "note");
     assert!(
         !built.knobs.is_empty(),
@@ -120,7 +121,7 @@ fn a_note_device_gets_one_too() {
 
 #[test]
 fn a_factory_instrument_gets_one_too() {
-    // ⚠ All 248 route through `Crucible`'s spec, so one is the whole set.
+    // ⚠ All 248 route through `Wavelyne Modelled Synth`'s spec, so one is the whole set.
     let index = PluginIndex::default();
     let built = card(&stock("factory.cello", Domain::Instrument), &index, 48_000);
     assert_eq!(built.domain, "instrument");
@@ -169,12 +170,12 @@ fn a_knob_reads_the_value_the_device_actually_has() {
     // and nothing about it would look wrong.
     //
     // ⛔⛔ **AND IT WRITES THROUGH THE DEVICE'S OWN INDEX**, which is the bug
-    // this test found the first time it ran. `Whetstone`'s panel opens with a
+    // this test found the first time it ran. `Wavelyne EQ`'s panel opens with a
     // *choice*, so its first knob is at index 1 — and the first draft of the
     // card used each knob's position on the card as the parameter index. Every
     // knob moved the parameter above the one it was labelled with.
     let index = PluginIndex::default();
-    let mut tweaked = stock("whetstone", Domain::Audio);
+    let mut tweaked = stock("eq", Domain::Audio);
     let fresh = card(&tweaked, &index, 48_000);
     let first = fresh.knobs.first().expect("no knobs").clone();
 
@@ -220,9 +221,9 @@ fn each_lane_keeps_its_own_cards_and_the_file_remembers_them() {
     let mut vocals = Track::new(TrackKind::Audio, "Vocals");
     // Three on vocals, exactly as the instruction says.
     vocals.chain.devices = vec![
-        stock("whetstone", Domain::Audio),
-        stock("vise", Domain::Audio),
-        stock("chamber", Domain::Audio),
+        stock("eq", Domain::Audio),
+        stock("compressor", Domain::Audio),
+        stock("reverb", Domain::Audio),
     ];
     let vocals_id = vocals.id;
 
@@ -230,7 +231,7 @@ fn each_lane_keeps_its_own_cards_and_the_file_remembers_them() {
     // Two on drums.
     drums.chain.devices = vec![
         stock("factory.acoustickick", Domain::Instrument),
-        stock("hilt", Domain::Audio),
+        stock("channel_strip", Domain::Audio),
     ];
     let drums_id = drums.id;
 
@@ -286,7 +287,7 @@ fn each_lane_keeps_its_own_cards_and_the_file_remembers_them() {
         .collect();
     assert_eq!(
         names,
-        ["Precision EQ", "Studio Compressor", "Hall Reverb"],
+        ["Wavelyne EQ", "Wavelyne Compressor", "Wavelyne Reverb"],
         "order or identity moved"
     );
 }

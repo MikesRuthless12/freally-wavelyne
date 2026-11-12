@@ -44,6 +44,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -862,15 +863,15 @@ fn grand_piano() -> Device {
     }
 }
 
-/// ⚠ `Vise` doing nothing to the level — threshold at the top, 1:1, fully wet,
+/// ⚠ `Wavelyne Compressor` doing nothing to the level — threshold at the top, 1:1, fully wet,
 /// no makeup — but LOOKING AHEAD `lookahead_ms`, which it declares as latency.
 /// Panel order: threshold, ratio, attack, release, knee, cell, topology, sense,
 /// sidechain HPF, look-ahead, mix, makeup.
-fn latent_vise(lookahead_ms: f64) -> Device {
+fn latent_compressor(lookahead_ms: f64) -> Device {
     Device {
         id: wavelyne_project::id::DeviceId::new(),
         kind: DeviceKind::Stock {
-            type_id: "vise".to_owned(),
+            type_id: "compressor".to_owned(),
         },
         domain: Domain::Audio,
         enabled: true,
@@ -957,7 +958,7 @@ fn a_latent_device_does_not_make_the_export_late() {
     let (id, path) = audio_track(&mut project, "latent-clip", 0.5, 1_920, 960);
     let (_, pad) = audio_track(&mut project, "latent-pad", 0.0, 0, 7_680);
     // Five milliseconds of look-ahead: 240 frames at 48 kHz.
-    with_device(&mut project, id, latent_vise(5.0), 5);
+    with_device(&mut project, id, latent_compressor(5.0), 5);
     let mut rig = Rig::wired(project);
     let mix = rig.mix().expect("the mix did not render");
 
@@ -997,7 +998,7 @@ fn a_latent_device_does_not_make_the_export_late() {
 fn automation_on_a_compensated_path_has_no_holes() {
     let mut project = Project::new(AuthorId::nil(), "Delayed Fade", 0);
     let (latent, silent) = audio_track(&mut project, "latent-silence", 0.0, 0, 7_680);
-    with_device(&mut project, latent, latent_vise(5.0), 5);
+    with_device(&mut project, latent, latent_compressor(5.0), 5);
     let (id, path) = audio_track(&mut project, "compensated-tone", 0.5, 0, 7_680);
     let points = vec![
         wavelyne_project::automation::AutomationPoint {
@@ -1356,7 +1357,7 @@ fn a_drum_step_panned_hard_left_is_exported_on_the_left() {
         );
         let mut machine = grand_piano();
         machine.kind = DeviceKind::Stock {
-            type_id: "bench".to_owned(),
+            type_id: "drum_machine".to_owned(),
         };
         with_device(&mut project, id, machine, 4);
         let mut rig = Rig::wired(project);

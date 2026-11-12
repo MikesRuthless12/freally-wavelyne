@@ -25,8 +25,8 @@
 //!    repeated defect.
 //! 3. **A clip that is not normalised**, so choosing between two instruments
 //!    becomes choosing between their gain staging. ⚠ This is the gate that
-//!    covers the uncalibrated percussion voices — `Skin` is +34 dBFS raw and
-//!    `Sideband` −26 — and it is the *only* thing standing between a producer
+//!    covers the uncalibrated percussion voices — `Wavelyne Drums` is +34 dBFS raw and
+//!    `Wavelyne FM Percussion` −26 — and it is the *only* thing standing between a producer
 //!    and a browser that changes volume by 60 dB between adjacent rows.
 //! 4. ⛔ **A waveform the Preview Player cannot draw.** The File Explorer's
 //!    preview strip draws [`wavelyne_explorer::peaks::scan`]'s output, and a clip

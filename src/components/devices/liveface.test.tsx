@@ -111,7 +111,7 @@ describe('a face is shown while it is mounted, and only then', () => {
     const { unmount } = render(
       <DeviceFace
         face={EQ}
-        name="Precision EQ"
+        name="Wavelyne EQ"
         curve={[{ hz: 1_000, db: 3 }]}
         reductionDb={null}
         correlation={null}
@@ -128,7 +128,7 @@ describe('a face is shown while it is mounted, and only then', () => {
     render(
       <DeviceFace
         face={{ visual: 'none', width: 'compact', headline: 3 }}
-        name="Runner"
+        name="Wavelyne Arpeggiator"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -139,7 +139,7 @@ describe('a face is shown while it is mounted, and only then', () => {
     render(
       <DeviceFace
         face={EQ}
-        name="Precision EQ"
+        name="Wavelyne EQ"
         curve={[{ hz: 1_000, db: 3 }]}
         reductionDb={null}
         correlation={null}
@@ -155,7 +155,7 @@ describe('⛔ every face, live', () => {
     render(
       <DeviceFace
         face={EQ}
-        name="Precision EQ"
+        name="Wavelyne EQ"
         curve={[
           { hz: 100, db: 0 },
           { hz: 1_000, db: 9 },
@@ -179,7 +179,7 @@ describe('⛔ every face, live', () => {
     render(
       <DeviceFace
         face={COMPRESSOR}
-        name="Studio Compressor"
+        name="Wavelyne Compressor"
         curve={[]}
         reductionDb={-4.25}
         correlation={null}
@@ -253,7 +253,7 @@ describe('⛔ every face, live', () => {
     render(
       <DeviceFace
         face={COMPRESSOR}
-        name="De-Esser"
+        name="Wavelyne De-Esser"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -279,7 +279,7 @@ describe('⛔ every face, live', () => {
     render(
       <DeviceFace
         face={COMPRESSOR}
-        name="Studio Compressor"
+        name="Wavelyne Compressor"
         curve={[]}
         reductionDb={0}
         correlation={null}
@@ -296,7 +296,7 @@ describe('⛔ every face, live', () => {
     render(
       <DeviceFace
         face={SATURATOR}
-        name="Tube Saturator"
+        name="Wavelyne Tube Saturator"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -348,7 +348,7 @@ describe('⛔ every face, live', () => {
     const { container } = render(
       <DeviceFace
         face={ANALYSER}
-        name="Noise Reduction"
+        name="Wavelyne Noise Reduction"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -368,7 +368,7 @@ describe('⛔ every face, live', () => {
     render(
       <DeviceFace
         face={DELAY}
-        name="Hall Reverb"
+        name="Wavelyne Reverb"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -392,7 +392,7 @@ describe('⛔ every face, live', () => {
     render(
       <DeviceFace
         face={DELAY}
-        name="Digital Delay"
+        name="Wavelyne Delay"
         curve={[]}
         reductionDb={null}
         correlation={null}
@@ -410,7 +410,7 @@ describe('⛔ every face, live', () => {
     render(
       <DeviceFace
         face={COMPRESSOR}
-        name="Studio Compressor"
+        name="Wavelyne Compressor"
         curve={[]}
         reductionDb={-2}
         correlation={null}

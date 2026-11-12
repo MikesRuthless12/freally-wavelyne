@@ -1,5 +1,5 @@
 //! ⛔⛔ **FREALLY HANDSCORE'S ENVELOPES, MERGED** — TASK-378 (Handscore's PRD
-//! FR-090, its TASK-352). What `Crucible`'s four envelopes run on.
+//! FR-090, its TASK-352). What `Wavelyne Modelled Synth`'s four envelopes run on.
 //!
 //! A shape is DAHDSR's corners plus up to [`FREE_POINTS`] free breakpoints —
 //! [`MAX_POINTS`] in all — each segment with its own curve (a bow by tension,
@@ -17,7 +17,7 @@
 //!
 //! - ⛔ **A shape holds its points in a fixed array, never a `Vec`.** Handscore
 //!   built a strip's envelopes off the audio thread and handed them over boxed;
-//!   a `Crucible` resolves its shapes from its own controls, and a shape that
+//!   an `Wavelyne Modelled Synth` resolves its shapes from its own controls, and a shape that
 //!   is `Copy` can be written while the callback holds the old one without an
 //!   allocator anywhere near it.
 //! - ⛔ **Times are milliseconds, always; the tempo lock reads them at 120
@@ -30,7 +30,7 @@
 //!   shows a locked shape's times in beats, which are those milliseconds over
 //!   500.
 //! - The Granular envelope stays behind: Wavelyne's Granular is a device
-//!   after the instrument (`Granular Wash`), and a device cannot hear a voice.
+//!   after the instrument (`Wavelyne Granular Wash`), and a device cannot hear a voice.
 //!
 //! ⛔ **Allocation free and deterministic**: an [`EnvRun`] holds numbers and
 //! borrows its shape, and nothing here draws a random number.
@@ -722,7 +722,7 @@ pub fn trace(env: &Envelope, points: usize) -> Trace {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Drawn shapes — what a `Crucible` keeps beside its controls (TASK-378, stage 2)
+// Drawn shapes — what an `Wavelyne Modelled Synth` keeps beside its controls (TASK-378, stage 2)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// How many envelopes an instrument carries: Volume, Filter, Pitch and Pan.

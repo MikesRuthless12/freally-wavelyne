@@ -52,7 +52,7 @@ describe('⛔ adding a device reveals the rack', () => {
     backend.mockResolvedValue({ value: {} });
 
     expect(useEditorFace.getState().face).toBe('clip');
-    await addDevice('track-1', 'vise', 0);
+    await addDevice('track-1', 'compressor', 0);
 
     expect(useEditorFace.getState().face).toBe('rack');
   });
@@ -63,7 +63,7 @@ describe('⛔ adding a device reveals the rack', () => {
     // the face they just left.
     backend.mockResolvedValue({ error: 'that lane cannot take an instrument' });
 
-    await addDevice('track-1', 'vise', 0);
+    await addDevice('track-1', 'compressor', 0);
 
     expect(useEditorFace.getState().face).toBe('clip');
   });
@@ -75,7 +75,7 @@ describe('⛔ adding a device reveals the rack', () => {
     // it. Nothing had been added.
     backend.mockResolvedValue({});
 
-    await addDevice('track-1', 'vise', 0);
+    await addDevice('track-1', 'compressor', 0);
 
     expect(useEditorFace.getState().face).toBe('clip');
   });
@@ -86,7 +86,7 @@ describe('⛔ adding a device reveals the rack', () => {
     backend.mockResolvedValue({ value: {} });
     showEditorFace('rack');
 
-    await addDevice('track-1', 'weld', 1);
+    await addDevice('track-1', 'bus_compressor', 1);
 
     expect(useEditorFace.getState().face).toBe('rack');
   });

@@ -1206,7 +1206,7 @@ mod tests {
         let (mut session, tracks, devices) = session_with(&[
             ("808", &["sub"]),
             ("Pad", &["width"]),
-            ("Bus", &["ceiling"]),
+            ("Bus", &["limiter"]),
         ]);
         let gesture = link(
             session.project(),

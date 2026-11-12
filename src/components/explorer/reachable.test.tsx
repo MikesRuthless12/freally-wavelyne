@@ -59,8 +59,8 @@ const HOME: Home = {
  */
 const DEVICES: DeviceRow[] = [
   {
-    typeId: 'crucible',
-    name: 'Crucible',
+    typeId: 'modelled_synth',
+    name: 'Wavelyne Modelled Synth',
     whatItIs: 'front panel for the modelled synthesis engines',
     domain: 'instrument',
     canHear: true,
@@ -70,8 +70,8 @@ const DEVICES: DeviceRow[] = [
     roles: ['chords', 'melody'],
   },
   {
-    typeId: 'flint',
-    name: 'Flint',
+    typeId: 'sampler',
+    name: 'Wavelyne Sampler',
     whatItIs: 'fast one-shot and loop sampler for one sample',
     domain: 'instrument',
     canHear: false,
@@ -217,19 +217,19 @@ describe('⛔⛔ gate 14 — every device listed can be ADDED to a track', () =>
   it('⛔ a sampler that needs a file is still ADDABLE', () => {
     // ⚠ **"Cannot be previewed" and "cannot be added" are different things**,
     // and conflating them is how a whole class of device becomes unreachable.
-    // `Flint` has nothing loaded, so it will not sound — and putting it on a
+    // `Wavelyne Sampler` has nothing loaded, so it will not sound — and putting it on a
     // track is exactly how a producer gives it something to load.
     inInstruments();
     render(<Browser />);
 
-    const add = screen.getByTestId('plugin-add-flint');
+    const add = screen.getByTestId('plugin-add-sampler');
     expect(add).not.toBeDisabled();
 
     fireEvent.click(add);
 
     expect(vi.mocked(callBackendResult)).toHaveBeenCalledWith('device_add', {
       track: 'track-1',
-      uid: 'flint',
+      uid: 'sampler',
       at: 0,
     });
   });
@@ -242,7 +242,7 @@ describe('⛔⛔ gate 14 — every device listed can be ADDED to a track', () =>
     useMixer.setState({ selected: null });
     render(<Browser />);
 
-    const add = screen.getByTestId('plugin-add-crucible');
+    const add = screen.getByTestId('plugin-add-modelled_synth');
     expect(add).toBeDisabled();
     // ⚠ On the kit's tooltip (TASK-437I): its name, and why.
     expect(add.getAttribute('data-tip')).toBe('Add — Select a track first.');

@@ -9,7 +9,7 @@
 //! over 10 % fixed before the closeout (FR-073).
 //!
 //! The project: **twenty-four tracks, each its own stock instrument** (eight
-//! each of Crucible, Muster and Armory, the three the factory library feeds),
+//! each of Wavelyne Modelled Synth, Wavelyne Section Player and Wavelyne Multisampler, the three the factory library feeds),
 //! each holding a four-note chord and re-striking it, rendered at 48 kHz in
 //! blocks of 128 frames.
 //!
@@ -77,7 +77,7 @@ const FRAMES: usize = 128;
 /// Subticks per block, so the span advances by something realistic.
 const SPAN: u64 = 240;
 /// The three instruments, eight tracks each.
-const INSTRUMENTS: [&str; 3] = ["crucible", "muster", "armory"];
+const INSTRUMENTS: [&str; 3] = ["modelled_synth", "section_player", "multisampler"];
 const TRACKS_EACH: usize = 8;
 /// Blocks warmed up before the timing, and blocks timed — per mode.
 const WARM: usize = 64;

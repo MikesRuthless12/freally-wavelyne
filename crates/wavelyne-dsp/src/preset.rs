@@ -7,9 +7,9 @@
 //! Wavelyne and has the exact device.
 //!
 //! ```text
-//! wavelyne:1:oxide:MC41LDAsMTUsMSwzLDAuNSwwLjMsMC40LC00OCwyMCwzMCww
-//! │     │ │     └ base64url of the parameter block
-//! │     │ └ device type id
+//! wavelyne:1:tape:MC41LDAsMTUsMSwzLDAuNSwwLjMsMC40LC00OCwyMCwzMCww
+//! │     │ │    └ base64url of the parameter block
+//! │     │ └ device type id (an old one, from before 2026-11-12, still reads)
 //! │     └ recipe format version
 //! └ scheme
 //! ```
@@ -304,9 +304,14 @@ pub fn from_recipe(text: &str) -> Result<Recipe, RecipeError> {
         .next()
         .ok_or(RecipeError::Incomplete { part: "settings" })?;
 
-    // ⛔ **Refused by name rather than guessed at.**
-    let spec = registry::find(name).ok_or_else(|| RecipeError::UnknownDevice {
-        name: name.to_owned(),
+    // ⛔ **Refused by name rather than guessed at.** ⚠ A line written before the
+    // 2026-11-12 rename names its device by the old id (`wavelyne:1:vise:…`),
+    // and it is still that device: the one table of old ids says which
+    // ([`registry::canonical_type_id`]), never a guess.
+    let spec = registry::find(registry::canonical_type_id(name)).ok_or_else(|| {
+        RecipeError::UnknownDevice {
+            name: name.to_owned(),
+        }
     })?;
 
     let bytes = decode(body)?;
@@ -527,14 +532,14 @@ mod tests {
         let recipe = from_recipe(&line).expect("reads");
         assert_eq!(recipe.values, wanted);
         // ⚠ A small device still writes the dense line it always wrote.
-        let small = registry::build("oxide", 48_000.0, 512).expect("built");
-        assert!(to_recipe(small.as_ref()).starts_with("wavelyne:1:oxide:"));
+        let small = registry::build("tape", 48_000.0, 512).expect("built");
+        assert!(to_recipe(small.as_ref()).starts_with("wavelyne:1:tape:"));
     }
 
     #[test]
     fn a_sparse_line_naming_no_control_or_one_twice_is_refused() {
-        let sparse = |payload: &str| format!("wavelyne:2:oxide:{}", encode(payload.as_bytes()));
-        let spec = registry::find("oxide").expect("oxide");
+        let sparse = |payload: &str| format!("wavelyne:2:tape:{}", encode(payload.as_bytes()));
+        let spec = registry::find("tape").expect("tape");
         let count = spec.params.len();
         assert!(matches!(
             from_recipe(&sparse(&format!("{count}=0"))),
@@ -606,7 +611,7 @@ mod tests {
     fn a_line_from_a_newer_wavelyne_says_which_version_it_needs() {
         // ⛔ § F-18: *"never accept a recipe from a newer format version
         // silently — say which version it needs."*
-        let error = from_recipe("wavelyne:9:oxide:MC41").expect_err("refused");
+        let error = from_recipe("wavelyne:9:tape:MC41").expect_err("refused");
         assert_eq!(error, RecipeError::FromTheFuture { found: 9 });
         let said = format!("{error}");
         assert!(said.contains('9') && said.contains("update"), "{said}");
@@ -628,7 +633,7 @@ mod tests {
         // ⛔⛔ **THE ONE A CLAMP WOULD HIDE.** A corrupted line that clamps
         // produces a device that looks right on the panel and sounds wrong, and
         // the producer has no way to tell that is what happened.
-        let spec = registry::find("hilt").expect("hilt is built");
+        let spec = registry::find("channel_strip").expect("the channel strip is built");
         let over = spec.params[0].max + 1.0;
         let payload: Vec<String> = spec
             .params
@@ -642,14 +647,17 @@ mod tests {
                 }
             })
             .collect();
-        let line = format!("wavelyne:1:hilt:{}", encode(payload.join(",").as_bytes()));
+        let line = format!(
+            "wavelyne:1:channel_strip:{}",
+            encode(payload.join(",").as_bytes())
+        );
         let error = from_recipe(&line).expect_err("refused");
         assert!(matches!(error, RecipeError::OutOfRange { .. }), "{error:?}");
     }
 
     #[test]
     fn a_recipe_with_the_wrong_number_of_settings_says_both_numbers() {
-        let line = format!("wavelyne:1:hilt:{}", encode(b"1,2,3"));
+        let line = format!("wavelyne:1:channel_strip:{}", encode(b"1,2,3"));
         let error = from_recipe(&line).expect_err("refused");
         assert!(
             matches!(error, RecipeError::WrongCount { got: 3, .. }),
@@ -659,16 +667,16 @@ mod tests {
 
     #[test]
     fn a_recipe_cannot_be_pasted_onto_another_device() {
-        let hilt = registry::build("hilt", 48_000.0, 512).expect("built");
-        let line = to_recipe(hilt.as_ref());
+        let channel_strip = registry::build("channel_strip", 48_000.0, 512).expect("built");
+        let line = to_recipe(channel_strip.as_ref());
         let recipe = from_recipe(&line).expect("reads");
-        let mut other = registry::build("temper", 48_000.0, 512).expect("built");
+        let mut other = registry::build("program_eq", 48_000.0, 512).expect("built");
         let error = recipe.apply(other.as_mut()).expect_err("refused");
         assert_eq!(
             error,
             RecipeError::WrongDevice {
-                wanted: "hilt",
-                found: "temper"
+                wanted: "channel_strip",
+                found: "program_eq"
             }
         );
     }
@@ -687,25 +695,25 @@ mod tests {
             "wavelyne::",
             "wavelyne:1",
             "wavelyne:1:",
-            "wavelyne:1:hilt",
-            "wavelyne:1:hilt:",
-            "wavelyne:0:hilt:!!!!",
-            "wavelyne:-1:hilt:AAAA",
-            "wavelyne:99999999999999999999:hilt:AAAA",
-            "wavelyne:1:hilt:AAAAAAAAAAAAAAAAAAAA",
-            "wavelyne:1:hilt:====",
-            "wavelyne:1:hilt:\u{0}\u{0}",
+            "wavelyne:1:channel_strip",
+            "wavelyne:1:channel_strip:",
+            "wavelyne:0:channel_strip:!!!!",
+            "wavelyne:-1:channel_strip:AAAA",
+            "wavelyne:99999999999999999999:channel_strip:AAAA",
+            "wavelyne:1:channel_strip:AAAAAAAAAAAAAAAAAAAA",
+            "wavelyne:1:channel_strip:====",
+            "wavelyne:1:channel_strip:\u{0}\u{0}",
             "wavelyne:1::AAAA",
-            "WAVELYNE:1:hilt:AAAA",
-            "wavelyne:1:hilt:AAAA:extra:parts:everywhere",
-            "\u{feff}wavelyne:1:hilt:AAAA",
+            "WAVELYNE:1:channel_strip:AAAA",
+            "wavelyne:1:channel_strip:AAAA:extra:parts:everywhere",
+            "\u{feff}wavelyne:1:channel_strip:AAAA",
         ];
         for line in hostile {
             let _ = from_recipe(line);
         }
         // ⛔ **The length check runs BEFORE any allocation**, so a megabyte of
         // base64 costs nothing but a comparison.
-        let huge = "wavelyne:1:hilt:".to_owned() + &"A".repeat(1 << 20);
+        let huge = "wavelyne:1:channel_strip:".to_owned() + &"A".repeat(1 << 20);
         assert_eq!(
             from_recipe(&huge),
             Err(RecipeError::TooLong { got: huge.len() })
@@ -716,9 +724,12 @@ mod tests {
     fn a_payload_that_decodes_to_nonsense_is_an_error_rather_than_a_number() {
         // ⚠ Valid base64url, the RIGHT NUMBER of fields, and none of them a
         // number — so it is the parse that refuses it rather than the count.
-        let spec = registry::find("hilt").expect("built");
+        let spec = registry::find("channel_strip").expect("built");
         let payload: Vec<String> = spec.params.iter().map(|_| String::from("nope")).collect();
-        let line = format!("wavelyne:1:hilt:{}", encode(payload.join(",").as_bytes()));
+        let line = format!(
+            "wavelyne:1:channel_strip:{}",
+            encode(payload.join(",").as_bytes())
+        );
         assert!(matches!(
             from_recipe(&line),
             Err(RecipeError::NotANumber { .. })
@@ -730,9 +741,12 @@ mod tests {
         // ⛔⛔ **A NaN PARSES**, and one that reached a filter's state would
         // spread through it and silence the track for the rest of the session
         // with nothing on the panel to say why.
-        let spec = registry::find("hilt").expect("built");
+        let spec = registry::find("channel_strip").expect("built");
         let payload: Vec<String> = spec.params.iter().map(|_| String::from("NaN")).collect();
-        let line = format!("wavelyne:1:hilt:{}", encode(payload.join(",").as_bytes()));
+        let line = format!(
+            "wavelyne:1:channel_strip:{}",
+            encode(payload.join(",").as_bytes())
+        );
         assert!(matches!(
             from_recipe(&line),
             Err(RecipeError::NotANumber { .. })

@@ -12,15 +12,15 @@
 //! second 480-frame block, frame 259 of the second 441-frame one, and its own
 //! block at one frame a block.
 //!
-//! ⛔ **What it caught when it was written** (SD13, the Bronze coupling clock):
-//! six instruments — `Crucible`, `Muster`, `Quiver`, `Skin`, `Bronze`,
-//! `Sideband` — stepped their output smoother once per BLOCK, so a saved Level
+//! ⛔ **What it caught when it was written** (SD13, the Wavelyne Cymbals coupling clock):
+//! six instruments — `Wavelyne Modelled Synth`, `Wavelyne Section Player`, `Wavelyne Instrument Rack`, `Wavelyne Drums`, `Wavelyne Cymbals`,
+//! `Wavelyne FM Percussion` — stepped their output smoother once per BLOCK, so a saved Level
 //! came back gliding from the default over four blocks, 40 ms at 480 frames and
-//! 4 samples at one; and `Bronze` rebuilt its coupled plate every 64 frames
+//! 4 samples at one; and `Wavelyne Cymbals` rebuilt its coupled plate every 64 frames
 //! counted from the top of each block and reset the coupling's detune at every
 //! block start.
 //!
-//! ⚠ **What it could NOT catch, said so**: `Filings` re-seeded its generator
+//! ⚠ **What it could NOT catch, said so**: `Wavelyne Granular Player` re-seeded its generator
 //! every block (SD17), and at its default density a block holds at most one
 //! grain — so every grain drew the SAME scatter at every block size, and the
 //! output agreed with itself while Spray did nothing. A property that is
@@ -125,7 +125,7 @@ fn clip() -> SampleData {
 
 /// ⛔ **A performance that crosses every boundary a block can have**: notes on
 /// and off mid-block, a chord struck in one frame, an all-off while notes are
-/// held, and a note after it. ⚠ `36`, `38` and `42` are on `Bench`'s grid.
+/// held, and a note after it. ⚠ `36`, `38` and `42` are on `Wavelyne Drum Machine`'s grid.
 fn script() -> Vec<(usize, NoteMessage)> {
     let on = |note: u8, velocity: f32| NoteMessage::on(note, velocity);
     let off = |note: u8| NoteMessage::off(note);

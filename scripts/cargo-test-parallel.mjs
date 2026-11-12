@@ -257,6 +257,10 @@ const ALONE = [
   'wave_two_grain_layers_within_its_budget',
   'wave_two_storm_within_its_budget',
   'the_pair_within_its_budget',
+  // ⚠ TASK-638: the performance meter's per-track timing, held to 1 % of a 128-frame block — the
+  // timing on against off, block by block on one plan, each block its least over five passes. A
+  // difference of two means of about a microsecond, which a neighbour in the lanes would swamp.
+  'the_track_timing_within_its_budget',
   // ⚠ TASK-437: not a clock but a PORT. It starts the real `wavelyne-mixsir`, which listens
   // on MixSir's fixed 7434 (the QR carries it), and so does `freally_wavelyne`'s phone test
   // below — two binaries in two lanes would take the port from each other (about 3 s).

@@ -1,6 +1,6 @@
 /**
- * ⛔⛔ **A SAMPLER'S FILES** — TASK-380D: *Add samples…* on Flint's, Armory's,
- * Hammer's and Filings' faces fills from the first empty slot, each slot shows
+ * ⛔⛔ **A SAMPLER'S FILES** — TASK-380D: *Add samples…* on Wavelyne Sampler's, Wavelyne Multisampler's,
+ * Wavelyne Drum Sampler's and Wavelyne Granular Player's faces fills from the first empty slot, each slot shows
  * its file and takes it off, and a refusal is said in words.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';

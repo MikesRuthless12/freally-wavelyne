@@ -59,7 +59,7 @@ pub enum Visual {
     /// Where it is, across the stereo field. ⚠ Fed by
     /// `DevicePanelView::correlation`.
     StereoField,
-    /// ⛔ **Its envelopes, each as a voice runs it** — TASK-378, `Crucible`'s
+    /// ⛔ **Its envelopes, each as a voice runs it** — TASK-378, `Wavelyne Modelled Synth`'s
     /// Volume, Filter, Pitch and Pan envelopes. ⚠ Fed by
     /// `DevicePanelView::envelopes`: `crate::contour::trace`, the very runtime
     /// that plays a note, stepped through a held one — never a line drawn from

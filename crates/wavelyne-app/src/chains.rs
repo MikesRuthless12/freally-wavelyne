@@ -6,9 +6,9 @@
 //! Master's clean electric string through Handscore's amp, Crunch and High Gain,
 //! and only then the patch's own delay and reverb (its `plugin/src/amped.rs`: *"a
 //! guitarist's pedals and room come after the amp, never before it"*). Wavelyne
-//! has every part of that — the factory Electric Guitar, the Guitar Amp
+//! has every part of that — the factory Electric Guitar, the Wavelyne Guitar Amp
 //! (TASK-379), a delay and a reverb — and the stage already stands an Electric
-//! Guitar into a switched-on Guitar Amp as the rock guitar (`score::stage`'s
+//! Guitar into a switched-on Wavelyne Guitar Amp as the rock guitar (`score::stage`'s
 //! `through_the_amp`). What it did not have was the chain *assembled*, and the
 //! measurement found three things a producer building it by hand gets wrong:
 //!
@@ -62,7 +62,7 @@
 //!
 //! *Overdriven Guitar* and *Distortion Guitar* are the names Handscore's picker
 //! gave these sounds and the stage's header gives them still; like the factory
-//! instruments' names (*Electric Guitar*) and the devices' (*Guitar Amp*) they
+//! instruments' names (*Electric Guitar*) and the devices' (*Wavelyne Guitar Amp*) they
 //! are drawn as they are in every language. Only the shelf's own label
 //! (`places.chains`) and its button are translated.
 
@@ -76,7 +76,7 @@ use ts_rs::TS;
 /// Natural); this is the same preset in its **Intimate** tone — `freally-library`'s
 /// `tone::apply`: *"Dry and close: strip the space entirely"*, its reverb and
 /// delay switched off. ⚠ The factory's own dry electric, chosen rather than a
-/// switch added to `Crucible`: no instrument's sound and no panel changes for
+/// switch added to `Wavelyne Modelled Synth`: no instrument's sound and no panel changes for
 /// it. The tone also lowers the patch's filter to nine tenths of its cutoff
 /// (14.7 kHz to 13.2 kHz), far above where the amp's cabinet is already −19.6 dB
 /// (8 kHz). Measured dry, it is the signature without its room: the same
@@ -89,10 +89,10 @@ use ts_rs::TS;
 /// patch has neither effect on.
 pub const DRY_ELECTRIC: &str = "factory.electricguitar@0.0.0.6";
 
-/// ⛔ **The Guitar Amp's type id** (TASK-379, `wavelyne_dsp::registry`) — named
+/// ⛔ **The Wavelyne Guitar Amp's type id** (TASK-379, `wavelyne_dsp::registry`) — named
 /// here once: the stage reads a rock guitar through it (`score::stage`) and the
 /// lesson bar's Monitor puts it on (`score::listen::AMP` is this).
-pub(crate) const GUITAR_AMP: &str = "amp";
+pub(crate) const GUITAR_AMP: &str = "guitar_amp";
 
 /// ⛔⛔ **HOW HARD THE STRING HITS THE AMP, IN dB — MEASURED, NOT THE ESTIMATE.**
 ///
@@ -140,21 +140,21 @@ pub struct FactoryChain {
     pub links: &'static [Link],
 }
 
-/// ⛔⛔ **THE DELAY AFTER THE AMP** — the Digital Delay, tempo-locked to an
+/// ⛔⛔ **THE DELAY AFTER THE AMP** — the Wavelyne Delay, tempo-locked to an
 /// eighth, low.
 ///
 /// ▶ Handscore's string (MIDI Master's Electric Guitar, Jazz) carried a delay
 /// authored *off* — a dotted eighth against an eighth, as the library writes
 /// every echo — so its rock guitars were the amp and a room. The roadmap asks
 /// for a delay after the amp as well, so this is one that stays out of the way:
-/// ⚠ the eighth (the Digital Delay has no dotted division) locked to the
+/// ⚠ the eighth (the Wavelyne Delay has no dotted division) locked to the
 /// project's tempo, so the repeats land on the grid of whatever song the chain
 /// is in; 12 % wet with a quarter fed back, a couple of repeats that thicken a
 /// riff rather than echo it; its top cut at 4.5 kHz so they sit behind the
 /// guitar, as an analogue echo's do, and its low cut keeping the cabinet's
 /// thump dry. A producer who wants a lead's echo turns the mix up.
 const DELAY: Link = Link {
-    type_id: "relay",
+    type_id: "delay",
     settings: &[
         Setting::Choice("sync", "1/8"),
         Setting::Value("feedback", 25.0),
@@ -164,17 +164,17 @@ const DELAY: Link = Link {
     ],
 };
 
-/// ⛔⛔ **THE ROOM AFTER THE DELAY** — the Hall Reverb, made small.
+/// ⛔⛔ **THE ROOM AFTER THE DELAY** — the Wavelyne Reverb, made small.
 ///
 /// ▶ Handscore's room was the string's own algorithmic reverb, moved after the
 /// amp: 11 % wet, size 0.59 of the engine's range — a mid-sized room. ⚠ The
-/// Hall Reverb rather than the Plate or the Spring because it is that: a room,
+/// Wavelyne Reverb rather than the Plate or the Spring because it is that: a room,
 /// with its size and decay separate. Eight metres and 1.2 s is a live room a
 /// cabinet is miked in, not a hall, at Handscore's wetness (12 %); 15 ms of
 /// pre-delay keeps the pick clear of it, and its low cut keeps a palm-muted
 /// chug from booming.
 const ROOM: Link = Link {
-    type_id: "chamber",
+    type_id: "reverb",
     settings: &[
         Setting::Value("size", 8.0),
         Setting::Value("decay", 1.2),
@@ -246,7 +246,7 @@ pub struct ChainRow {
     pub name: String,
     /// ⚠ **Its devices, in order, by the names their cards show** — so a
     /// producer reads what the chain is before loading it, and the search box
-    /// finds *Guitar Amp* in it.
+    /// finds *Wavelyne Guitar Amp* in it.
     pub devices: Vec<String>,
 }
 
@@ -386,11 +386,7 @@ mod tests {
         for (id, model) in [("overdriven-guitar", 0.0), ("distortion-guitar", 1.0)] {
             let made: DeviceChain = chain(id).expect("ships");
             let kinds: Vec<&str> = made.devices.iter().filter_map(type_id_of).collect();
-            assert_eq!(
-                kinds,
-                [DRY_ELECTRIC, GUITAR_AMP, "relay", "chamber"],
-                "{id}"
-            );
+            assert_eq!(kinds, [DRY_ELECTRIC, GUITAR_AMP, "delay", "reverb"], "{id}");
             assert_eq!(made.devices[0].domain, Domain::Instrument);
             let amp = &made.devices[1];
             let spec = wavelyne_dsp::registry::find(GUITAR_AMP).expect("stock");
@@ -415,9 +411,9 @@ mod tests {
             rows[0].devices,
             [
                 "Electric Guitar",
-                "Guitar Amp",
-                "Digital Delay",
-                "Hall Reverb"
+                "Wavelyne Guitar Amp",
+                "Wavelyne Delay",
+                "Wavelyne Reverb"
             ]
         );
     }

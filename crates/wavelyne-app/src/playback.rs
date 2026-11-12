@@ -5024,7 +5024,7 @@ mod expression_plays {
         // slide's wheel home and the off under it) fall in their notes' id order.
         let notes = line();
         assert_eq!(
-            played_on(Some("flint"), notes.clone(), false),
+            played_on(Some("sampler"), notes.clone(), false),
             played(notes, false)
         );
     }

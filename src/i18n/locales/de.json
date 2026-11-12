@@ -2394,6 +2394,16 @@
     "viewAgreement": "Vereinbarung ansehen",
     "layout": {
       "atDefault": "Ist bereits der Standard."
+    },
+    "perfMeter": "Leistungsanzeige",
+    "perfMeterDescription": "Die Audio-, CPU- und Speicherwerte in der Titelleiste, links der Panel-Schaltflächen.",
+    "perfFigures": {
+      "audio": "Audio-Wert",
+      "audioDescription": "Wie nah der Audio-Thread an seiner Frist läuft.",
+      "cpu": "CPU-Wert",
+      "cpuDescription": "Oscillates Anteil am Prozessor, gegenüber dem des ganzen Rechners.",
+      "ram": "Speicherwert",
+      "ramDescription": "Oscillates Arbeitsspeicher, gegenüber dem, was der Rechner belegt und eingebaut hat."
     }
   },
   "shortcuts": {
@@ -3038,7 +3048,7 @@
       "leftAlone": "Unverändert gelassen: {{names}}",
       "levels": "Der Pegel jedes Parts, nach seiner Rolle",
       "making": "Wird gemischt…",
-      "master": "Auf dem Master: True-Peak-Limiter bei {{ceiling}} dBTP mit {{gain}} dB Eingang, danach der Masterfader bei {{fader}} dB.",
+      "master": "Auf dem Master: Wavelyne Limiter bei {{ceiling}} dBTP mit {{gain}} dB Eingang, danach der Masterfader bei {{fader}} dB.",
       "misses": "Der Master erreicht {{lufs}} LUFS mit Spitzen bei {{peak}} dBTP und verfehlt {{target}} LUFS von {{name}} innerhalb von {{tolerance}} LU unter {{ceiling}} dBTP: Der Mix braucht mehr Limiting, als der Limiter geben kann.",
       "moved": "Das Projekt hat sich geändert, während es zugehört hat – drücke Mix es für mich noch einmal.",
       "noTick": "Hake zuerst ein Ziel an: Mix es für mich landet den Master auf dem ersten angehakten.",
@@ -3654,5 +3664,60 @@
     "noSubs": "Noch kein Wavelyne Sub in diesem Projekt",
     "insertPair": "Paar einfügen",
     "insertPairHint": "Wavelyne Sub und danach eine damit verknüpfte Wavelyne Width auf der gewählten Spur"
+  },
+  "perf": {
+    "label": "Leistung",
+    "cpu": "CPU",
+    "ram": "RAM",
+    "ramOf": "{{app}} / {{used}} von {{total}}",
+    "open": "Leistungsdetails",
+    "hints": {
+      "rate": "Das Audiogerät läuft mit {{rate}}, in Blöcken von {{frames}} Samples – je {{ms}}.",
+      "rateOnly": "Das Audiogerät läuft mit {{rate}}.",
+      "idle": "Kein Audiogerät läuft, also gibt es noch nichts zu messen.",
+      "audio": "Der Audio-Thread: die Zeit, die ein Block braucht, gemessen an seiner eigenen Länge, über die letzte Sekunde – im Mittel {{mean}}, am längsten {{peak}}. Bei 100 % kommt ein Block zu spät und Sie hören einen Aussetzer.",
+      "late": "Verspätete Blöcke in der letzten Sekunde: {{late}}.",
+      "cpu": "Oscillates Anteil am Prozessor – die App, ihre Plugin-Sandboxen und ihre Hilfsprozesse: {{app}}, gegenüber {{machine}} für den ganzen Rechner, über {{threads}} Threads.",
+      "ram": "Oscillates Arbeitsspeicher – die App, ihre Plugin-Sandboxen und ihre Hilfsprozesse: {{app}}, gegenüber dem, was der Rechner belegt: {{used}} von {{total}}.",
+      "open": "Öffnet die Details: den Audio-Thread, die letzte Minute, jeden Prozess, die schwersten Spuren und Geräte und den Rechner."
+    },
+    "detail": {
+      "reads": "Die Werte zeigen",
+      "readsWhy": "Ob die Werte in der Titelleiste das Mittel der letzten Sekunde zeigen oder ihre Spitze: den längsten Block der Sekunde und die höchste CPU- und Speicherlast der letzten Minute.",
+      "mean": "Mittel",
+      "peak": "Spitze",
+      "audioThread": "Audio-Thread",
+      "meanBlock": "Mittlerer Block",
+      "peakBlock": "Längster Block",
+      "budget": "Budget pro Block",
+      "late": "Verspätete Blöcke, letzte Sekunde",
+      "xruns": "Aussetzer seit dem Zurücksetzen",
+      "buffer": "Puffer",
+      "samples": "{{frames}} Samples",
+      "rate": "Abtastrate",
+      "latency": "Plugin-Latenz",
+      "noAudio": "Kein Audiogerät läuft.",
+      "history": "Letzte 60 Sekunden",
+      "machine": "Dieser Rechner",
+      "processes": "Prozesse",
+      "process": "Prozess",
+      "plugin": "{{name}} (Plugin-Sandbox)",
+      "pluginUnnamed": "Eine Plugin-Sandbox",
+      "interface": "Oberfläche (Web-Ansicht)",
+      "mixsir": "Telefon-Server (MixSir)",
+      "room": "Raum-Verbindung",
+      "heaviest": "Am schwersten im Audio-Thread",
+      "timed": "Von der Engine selbst gemessen, nur solange diese Details offen sind.",
+      "measuring": "Wird gemessen …",
+      "on": "auf {{track}}",
+      "threads": "Last pro Thread",
+      "thread": "Thread {{n}}: {{load}}",
+      "memUsed": "Belegt",
+      "memAvailable": "Verfügbar",
+      "memCommitted": "Zugesichert",
+      "memInstalled": "Eingebaut",
+      "under": "unter {{total}}",
+      "notKept": "von diesem System nicht geführt"
+    }
   }
 }

@@ -21,7 +21,7 @@
 //!   (bars 28–36), and landed through the app's own drop path
 //!   (`smf_import::shape`, `smf_import::land`).
 //! - **Each part on its own instrument**: the drums on the drum machine
-//!   (`bench`, Handscore's own), the chords on `factory.warmpad`, the melody on
+//!   (`drum_machine`, Handscore's own), the chords on `factory.warmpad`, the melody on
 //!   `factory.sawlead`, the counter-line on `factory.violin`, the bass on
 //!   `factory.subbass`.
 //! - **Four vocals** (Handscore's roles: Lead, Double, Harmony, Ad-lib), each an
@@ -29,26 +29,26 @@
 //!   formants, vibrato, breaths between phrases and an "s" at the head of each
 //!   phrase), written as a 48 kHz float WAV and imported.
 //! - ⛔ **On every one of those nine strips, every effect** — eleven devices, in
-//!   this order: *Noise Gate*, *Precision EQ* (−2 dB at 80 Hz, −3 dB at 400 Hz,
-//!   +2 dB at 1.6 kHz, +3 dB above 8 kHz), *De-Esser*, *Studio Compressor*, a
-//!   saturator (*Tube Saturator*, *Tape Saturator* and *Transistor Drive* in
-//!   turn, each driven +6 dB), *Wavelyne Doubler*, *Digital Delay*, *Hall
-//!   Reverb*, *Gain and Width* (130 %), *Bus Compressor* and *Wavelyne Ducker*
+//!   this order: *Wavelyne Gate*, *Wavelyne EQ* (−2 dB at 80 Hz, −3 dB at 400 Hz,
+//!   +2 dB at 1.6 kHz, +3 dB above 8 kHz), *Wavelyne De-Esser*, *Wavelyne Compressor*, a
+//!   saturator (*Wavelyne Tube Saturator*, *Wavelyne Tape* and *Wavelyne Drive* in
+//!   turn, each driven +6 dB), *Wavelyne Doubler*, *Wavelyne Delay*, *Wavelyne
+//!   Reverb*, *Wavelyne Utility* (130 %), *Wavelyne Bus Compressor* and *Wavelyne Ducker*
 //!   (its *Kick Pump* preset) **keyed by the drums** (⚠ but on the drums' own
 //!   strip, which cannot key itself: there it hears no key) — every other
 //!   control at its default. Then **every strip knob on**: Low +2, Mid −2,
 //!   High +2 dB, Room 0.30, Echo 0.25, Heat 0.30, Pitch Mod 0.30, Granular 0.30
 //!   and the strip compressor on at its defaults. Each strip sends −12 dB,
 //!   post-fader, to both returns, and sits at −6 dB.
-//! - **The two returns** (group strips fed only by sends): *Delay*, on Digital
-//!   Delay synced to a quarter, all wet; *Reverb*, on Hall Reverb, all wet —
+//! - **The two returns** (group strips fed only by sends): *Delay*, on Wavelyne
+//!   Delay synced to a quarter, all wet; *Reverb*, on Wavelyne Reverb, all wet —
 //!   each with every strip knob on as well.
-//! - **The master chain with its limiter**: Precision EQ, Bus Compressor, Tape
-//!   Saturator, Gain and Width and True-Peak Limiter (−1 dBTP, 8×), and the
+//! - **The master chain with its limiter**: Wavelyne EQ, Wavelyne Bus Compressor, Wavelyne
+//!   Tape, Wavelyne Utility and Wavelyne Limiter (−1 dBTP, 8×), and the
 //!   master's own Granular at 0.30.
 //! - **Eight cards shown** (TASK-414's faces): the lead vocal's EQ, de-esser and
-//!   compressor, the bass's ducker, the drums' gate, the reverb return's Hall
-//!   Reverb, and the master's Bus Compressor and limiter — polled off the audio
+//!   compressor, the bass's ducker, the drums' gate, the reverb return's Wavelyne
+//!   Reverb, and the master's Wavelyne Bus Compressor and limiter — polled off the audio
 //!   thread every 16 ms, as a window's frame asks for them.
 //!
 //! ## ⛔ The measurement
@@ -106,7 +106,7 @@
 //! knobs → the reverb return → the master chain is about 1.3 ms of DSP one
 //! after another, against the line's 667 µs; and the work itself, 7.3 ms a
 //! block, is over 667 µs on eight threads even if it were all parallel. The
-//! biggest steps on that path are sound-defining — Hall Reverb (150 µs),
+//! biggest steps on that path are sound-defining — Wavelyne Reverb (150 µs),
 //! the strip's Room and Pitch Mod (62 and 38 µs of its 149), the 8×
 //! saturators (105–146 µs) — so the owner decides (see TASK-424's block).
 //! The line is not moved: `the_busiest_studio_holds_prd_7s_line` holds it as
@@ -153,6 +153,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -304,15 +305,19 @@ fn device(type_id: &str, settings: &[(&str, f64)]) -> Device {
 }
 
 /// The saturators the strips take in turn.
-const SATURATORS: [(&str, &str); 3] = [("triode", "drive"), ("oxide", "input"), ("rasp", "drive")];
+const SATURATORS: [(&str, &str); 3] = [
+    ("tube_saturator", "drive"),
+    ("tape", "input"),
+    ("drive", "drive"),
+];
 
 /// ⛔ **Every effect, in a strip's order** — see the module note.
 fn every_effect(strip: usize) -> Vec<Device> {
     let (saturator, drive) = SATURATORS[strip % SATURATORS.len()];
     vec![
-        device("parry", &[]),
+        device("gate", &[]),
         device(
-            "whetstone",
+            "eq",
             &[
                 ("gain1", -2.0),
                 ("gain2", -3.0),
@@ -320,14 +325,14 @@ fn every_effect(strip: usize) -> Vec<Device> {
                 ("gain4", 3.0),
             ],
         ),
-        device("quench", &[]),
-        device("vise", &[]),
+        device("de_esser", &[]),
+        device("compressor", &[]),
         device(saturator, &[(drive, 6.0)]),
         device("doubler", &[]),
-        device("relay", &[]),
-        device("chamber", &[]),
-        device("stance", &[("width", 130.0)]),
-        device("weld", &[]),
+        device("delay", &[]),
+        device("reverb", &[]),
+        device("utility", &[("width", 130.0)]),
+        device("bus_compressor", &[]),
         // Kick Pump: 18 dB deep, 1 ms in, 120 ms back, 20 ms held, a 40 Hz key
         // high-pass.
         device(
@@ -604,8 +609,8 @@ fn the_studio(holds: Holds) -> Studio {
     let mut returns: Vec<TrackId> = Vec::new();
     if holds.returns {
         for (name, effect) in [
-            ("Delay", device("relay", &[("sync", 5.0), ("mix", 100.0)])),
-            ("Reverb", device("chamber", &[("mix", 100.0)])),
+            ("Delay", device("delay", &[("sync", 5.0), ("mix", 100.0)])),
+            ("Reverb", device("reverb", &[("mix", 100.0)])),
         ] {
             let mut track = Track::new(TrackKind::Group, name);
             if name == "Reverb" {
@@ -645,7 +650,7 @@ fn the_studio(holds: Holds) -> Studio {
     for part in parts.iter().filter(|track| track.kind == TrackKind::Midi) {
         let name = part.name.to_lowercase();
         let instrument = if name.contains("drums") {
-            "bench"
+            "drum_machine"
         } else if name.contains("chords") {
             "factory.warmpad"
         } else if name.contains("melody") {
@@ -739,7 +744,7 @@ fn the_studio(holds: Holds) -> Studio {
     if holds.master {
         let chain = vec![
             device(
-                "whetstone",
+                "eq",
                 &[
                     ("gain1", 1.0),
                     ("gain2", -1.0),
@@ -747,10 +752,10 @@ fn the_studio(holds: Holds) -> Studio {
                     ("gain4", 1.5),
                 ],
             ),
-            device("weld", &[]),
-            device("oxide", &[]),
-            device("stance", &[("width", 110.0)]),
-            device("ceiling", &[("ceiling", -1.0)]),
+            device("bus_compressor", &[]),
+            device("tape", &[]),
+            device("utility", &[("width", 110.0)]),
+            device("limiter", &[("ceiling", -1.0)]),
         ];
         cards.push(chain[1].id.to_bytes());
         cards.push(chain[4].id.to_bytes());
@@ -1147,7 +1152,7 @@ fn the_busiest_studio_plays_allocating_nothing_its_cards_inside_the_frame() {
 ///
 /// ⛔ **Out of the `studio-budget` gate while TASK-424 is open** (2026-11-04,
 /// the owner away): measured at 105.7 % on the E-cores, and every way left to
-/// meet it changes the sound (the studio's reverb inside Hall Reverb, the
+/// meet it changes the sound (the studio's reverb inside Wavelyne Reverb, the
 /// saturators at 4×, a slimmer strip Room), which TASK-410's answer — sound
 /// first, then CPU — leaves to the owner. The line is not moved: this test
 /// holds it as written, run by hand
@@ -1389,9 +1394,9 @@ fn where_the_busiest_studio_spends_its_time() {
     };
     let mut seen = std::collections::BTreeSet::new();
     let mut every: Vec<Device> = (0..3).flat_map(every_effect).collect();
-    every.push(device("relay", &[("sync", 5.0), ("mix", 100.0)]));
-    every.push(device("chamber", &[("mix", 100.0)]));
-    every.push(device("ceiling", &[("ceiling", -1.0)]));
+    every.push(device("delay", &[("sync", 5.0), ("mix", 100.0)]));
+    every.push(device("reverb", &[("mix", 100.0)]));
+    every.push(device("limiter", &[("ceiling", -1.0)]));
     for device in every {
         let wavelyne_project::track::DeviceKind::Stock { type_id } = &device.kind else {
             continue;

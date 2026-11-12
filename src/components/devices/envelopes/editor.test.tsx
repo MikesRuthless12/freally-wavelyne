@@ -100,8 +100,8 @@ function traces(a: ShapeView = INIT): EnvelopeTrace[] {
 function panel(overrides: Partial<DevicePanelView> = {}): DevicePanelView {
   return {
     id: 'dev-1',
-    typeId: 'crucible',
-    name: 'Modelled Synth',
+    typeId: 'modelled_synth',
+    name: 'Wavelyne Modelled Synth',
     whatItIs: 'front panel for the modelled synthesis engines',
     latencySamples: 0,
     latencyMs: 0,
@@ -126,7 +126,7 @@ function editor(options: { a?: ShapeView; params?: PanelParam[] } = {}) {
   );
   render(
     <EnvelopeEditor
-      name="Modelled Synth"
+      name="Wavelyne Modelled Synth"
       traces={traces(options.a)}
       params={options.params ?? params()}
       onParam={onParam}
@@ -372,7 +372,7 @@ describe('⛔ drawing an envelope by hand', () => {
     );
     render(
       <EnvelopeEditor
-        name="Modelled Synth"
+        name="Wavelyne Modelled Synth"
         traces={traces()}
         params={params()}
         onParam={() => {}}
@@ -411,7 +411,7 @@ describe('⛔ drawing an envelope by hand', () => {
     );
     expect(screen.getByTestId('envelope-editor')).toBeInTheDocument();
     // ⚠ A device whose face is not `envelope` carries no `envelopes` at all.
-    const effect = panel({ typeId: 'hilt' });
+    const effect = panel({ typeId: 'channel_strip' });
     delete effect.envelopes;
     rerender(
       <DevicePanel
@@ -427,7 +427,7 @@ describe('⛔ drawing an envelope by hand', () => {
 
   it('⛔ says a recipe leaves the drawing out, only when the panel says it does', async () => {
     const recipe = {
-      load: () => Promise.resolve('wavelyne:1:crucible:AA'),
+      load: () => Promise.resolve('wavelyne:1:modelled_synth:AA'),
       onPreview: vi.fn(),
       onApply: vi.fn(),
     };

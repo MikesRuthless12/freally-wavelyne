@@ -147,7 +147,7 @@ function answer(command: string): unknown {
         {
           id: 'overdriven-guitar',
           name: 'Overdriven Guitar',
-          devices: ['Electric Guitar', 'Guitar Amp'],
+          devices: ['Electric Guitar', 'Wavelyne Guitar Amp'],
         },
       ];
     case 'browser_home':
@@ -385,7 +385,7 @@ describe('the browser, state by state (TASK-437I)', () => {
     expectIcon('chain-load-overdriven-guitar', 'Load');
     expect(screen.getByTestId('chain-overdriven-guitar')).toHaveAttribute(
       'data-tip',
-      'Electric Guitar › Guitar Amp',
+      'Electric Guitar › Wavelyne Guitar Amp',
     );
     expect(nativeTitles(screen.getByTestId('browser'))).toEqual([]);
   });

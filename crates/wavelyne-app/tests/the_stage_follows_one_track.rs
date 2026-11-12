@@ -13,7 +13,7 @@
 //!
 //! ⛔ **What stands** (TASK-373 to TASK-375): each of the factory's four
 //! pianos, four guitars and three basses as itself, the Electric Guitar
-//! through a Guitar Amp as the Overdriven or the Distortion Guitar, the grand
+//! through an Wavelyne Guitar Amp as the Overdriven or the Distortion Guitar, the grand
 //! for anything else — or the stage header's `instrument`; a guitar's *Plays*
 //! (`plays`) and a bass guitar's `strings`, each part of the song's id.
 
@@ -46,6 +46,7 @@ use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -633,7 +634,7 @@ fn the_producers_instrument_stands_over_the_tracks() {
 
 // ── The guitars and the basses — TASK-374, TASK-375 ─────────────────────────
 
-/// One Guitar Amp after `track`'s instrument, its Model `model` (0 Crunch, 1
+/// One Wavelyne Guitar Amp after `track`'s instrument, its Model `model` (0 Crunch, 1
 /// High Gain; `None` its default), switched on or off.
 fn guitar_amp(session: &mut Session, track: TrackId, model: Option<f64>, enabled: bool) {
     let Some(on) = session.project().track(track) else {
@@ -641,7 +642,15 @@ fn guitar_amp(session: &mut Session, track: TrackId, model: Option<f64>, enabled
     };
     let at = on.chain.devices.len();
     let params = model.map(|model| vec![model, 0.0, 0.0]).unwrap_or_default();
-    add_stock(session, track, "amp", Domain::Audio, enabled, params, at);
+    add_stock(
+        session,
+        track,
+        "guitar_amp",
+        Domain::Audio,
+        enabled,
+        params,
+        at,
+    );
 }
 
 /// The answer's one part's kind: what the instrument plays the track as.
@@ -737,7 +746,7 @@ fn each_guitar_and_bass_stands_for_its_own_instrument() {
 fn the_electric_through_the_guitar_amp_is_the_overdriven_or_the_distortion_guitar() {
     // ⛔ Handscore's two rock guitars were MIDI Master's electric string through
     // Handscore's amp (owner instruction 126); here they are the factory's
-    // Electric Guitar through the Guitar Amp (TASK-379): Crunch the overdriven,
+    // Electric Guitar through the Wavelyne Guitar Amp (TASK-379): Crunch the overdriven,
     // High Gain the distortion — the rock guitar's model for both.
     for (model, enabled, asset) in [
         (None, true, "overdriven"),
@@ -783,7 +792,7 @@ fn the_electric_through_the_guitar_amp_is_the_overdriven_or_the_distortion_guita
 fn the_browsers_rock_guitar_chains_stand_as_the_rock_guitar() {
     // ⛔ TASK-374A: the browser's two factory chains, loaded as the shelf loads
     // them (`chains::chain`, then `chain::replace_chain`, one gesture) — the
-    // factory Electric Guitar's dry tone into the Guitar Amp, and the delay and
+    // factory Electric Guitar's dry tone into the Wavelyne Guitar Amp, and the delay and
     // the room AFTER the amp. ⚠ Two effects after the amp must not hide it:
     // the stage stands the Overdriven Guitar for Crunch and the Distortion for
     // High Gain, on the rock guitar's model.
@@ -976,12 +985,12 @@ fn a_bass_plays_its_line_on_four_strings_or_five() {
 
 // ── The drums — TASK-376 ─────────────────────────────────────────────────────
 
-/// ⛔ The drum machine (`bench`, TASK-380) in `track`'s instrument slot.
+/// ⛔ The drum machine (`drum_machine`, TASK-380) in `track`'s instrument slot.
 fn drum_machine(session: &mut Session, track: TrackId) {
     add_stock(
         session,
         track,
-        "bench",
+        "drum_machine",
         Domain::Instrument,
         true,
         Vec::new(),

@@ -414,7 +414,7 @@ mod tests {
     fn a_value_out_of_range_or_a_control_it_has_not_got_is_refused_never_clamped() {
         let text = r#"
             [library]
-            device = "stance"
+            device = "utility"
             category = "stereo"
             [[preset]]
             name = "Too Loud"
@@ -441,22 +441,22 @@ mod tests {
             [library]
             device = "two"
             category = "stereo"
-            chain = ["stance", "whetstone"]
+            chain = ["utility", "eq"]
             [[preset]]
             name = "Both"
             provenance = "code:test"
-            [preset.chain.whetstone]
-            [preset.chain.stance]
+            [preset.chain.eq]
+            [preset.chain.utility]
             gain = -3.0
         "#;
         let library = parse("two", text).expect("it parses");
         let parts = &library.presets[0].parts;
-        assert_eq!(parts[0].type_id, "stance");
-        assert_eq!(parts[1].type_id, "whetstone");
+        assert_eq!(parts[0].type_id, "utility");
+        assert_eq!(parts[1].type_id, "eq");
         assert_eq!(parts[0].set, vec![("gain".to_owned(), -3.0)]);
         assert!(parts[1].set.is_empty());
 
-        let stray = text.replace("[preset.chain.whetstone]", "[preset.chain.vise]");
+        let stray = text.replace("[preset.chain.eq]", "[preset.chain.compressor]");
         assert!(matches!(
             parse("two", &stray),
             Err(FactoryError::Malformed { .. })
@@ -465,7 +465,7 @@ mod tests {
 
     #[test]
     fn a_field_this_module_does_not_read_is_refused() {
-        let text = "[library]\ndevice = \"stance\"\ncategory = \"stereo\"\n[[preset]]\nname = \"x\"\nauthor = \"someone\"\n";
+        let text = "[library]\ndevice = \"utility\"\ncategory = \"stereo\"\n[[preset]]\nname = \"x\"\nauthor = \"someone\"\n";
         assert!(matches!(
             parse("t", text),
             Err(FactoryError::Malformed { .. })

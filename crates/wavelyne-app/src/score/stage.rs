@@ -77,7 +77,7 @@
 //!
 //! ⛔⛔ **The guitars and the basses — TASK-374, TASK-375:** the factory's
 //! Guitar, Nylon, Electric and Muted Guitars and its Pluck, Slap and Upright
-//! Basses each stand as themselves, and the Electric Guitar through a Guitar
+//! Basses each stand as themselves, and the Electric Guitar through an Wavelyne Guitar
 //! Amp (TASK-379) is Handscore's rock guitar — Crunch the Overdriven, High Gain
 //! the Distortion Guitar ([`through_the_amp`]). Their hands are the fretted
 //! planner's (`wavelyne_score::frets`), playing the track as one part:
@@ -104,7 +104,7 @@
 //! ⛔⛔ **The drums — TASK-376:** a drum track's hits are the drums, and what
 //! plays them stands ([`drums_stand`]):
 //!
-//! - **the 16-pad controller for the drum machine's track** (`bench`, TASK-380 —
+//! - **the 16-pad controller for the drum machine's track** (`drum_machine`, TASK-380 —
 //!   flagged a drum kit or not: its notes are its pads'), its hits fingered by
 //!   Handscore's finger planner (`hands::plan_pads`, PRD FR-139) on the pads'
 //!   layout ([`pad_controller`], the one seam TASK-380C fills);
@@ -140,7 +140,7 @@ use serde_json::{json, Value};
 
 use super::registry::Reading;
 use super::wire::{no_args, BridgeError};
-// ⛔ The Guitar Amp's type id, named once (`chains`).
+// ⛔ The Wavelyne Guitar Amp's type id, named once (`chains`).
 use crate::chains::GUITAR_AMP;
 use crate::clipconvert::{audible, voice_for};
 use crate::clipwindow::placed_notes;
@@ -474,7 +474,7 @@ fn drums_stand(track: &Track, chosen: Option<Chosen>) -> Option<Stand> {
     })
 }
 
-/// ⛔ Whether `track` sounds through the drum machine (TASK-380's `bench`) —
+/// ⛔ Whether `track` sounds through the drum machine (TASK-380's `drum_machine`) —
 /// its instrument slot's, switched on ([`voice_for`]).
 fn plays_the_drum_machine(track: &Track) -> bool {
     voice_for(track).type_id() == crate::drumpads::TYPE_ID
@@ -520,7 +520,7 @@ const COMMON_PADS: (Layout, PadFingers) = (Layout::Default, PadFingers::Full);
 /// - the factory library's **four pianos**, each as itself (TASK-373);
 /// - its **Guitar, Nylon Guitar, Electric Guitar and Muted Guitar**, and its
 ///   **Pluck, Slap and Upright Basses**, each as itself (TASK-374, TASK-375);
-/// - ⛔ **the Electric Guitar through a Guitar Amp** is Handscore's rock
+/// - ⛔ **the Electric Guitar through an Wavelyne Guitar Amp** is Handscore's rock
 ///   guitar, whose sound was exactly that — [`through_the_amp`].
 ///
 /// ⚠ **The grand for everything else** — an electric piano, a harpsichord, the
@@ -550,7 +550,7 @@ fn own_instrument(track: &Track) -> InstrumentId {
     }
 }
 
-/// The Guitar Amp's control that picks the voicing: `Crunch` (0) or `High Gain` (1).
+/// The Wavelyne Guitar Amp's control that picks the voicing: `Crunch` (0) or `High Gain` (1).
 const AMP_MODEL: &str = "model";
 
 /// ⛔⛔ **THE ELECTRIC GUITAR THROUGH THE GUITAR AMP IS HANDSCORE'S ROCK
@@ -559,7 +559,7 @@ const AMP_MODEL: &str = "model";
 /// ▶ Handscore's Overdriven and Distortion Guitars were MIDI Master's clean
 /// electric string through Handscore's own amp, Crunch and High Gain (its owner
 /// instruction 126; `wavelyne_score::instruments::InstrumentId::amp`). That amp
-/// is Wavelyne's Guitar Amp (TASK-379), so a track whose Electric Guitar plays
+/// is Wavelyne's Wavelyne Guitar Amp (TASK-379), so a track whose Electric Guitar plays
 /// into one IS that sound, and stands the rock guitar: Crunch the Overdriven,
 /// High Gain the Distortion. ⚠ The amp counts only switched on (its group too,
 /// [`audible`]) and after the instrument, where its sound is; its Model as
@@ -1336,18 +1336,19 @@ pub(super) const fn scale_of(kind: ScaleKind) -> Scale {
 mod tests {
     use super::*;
 
-    /// ⛔ The rock guitars read the Guitar Amp's Model by its place — Crunch
+    /// ⛔ The rock guitars read the Wavelyne Guitar Amp's Model by its place — Crunch
     /// first, High Gain second ([`through_the_amp`]) — so a choice renamed or
     /// moved there is the Overdriven and the Distortion Guitar decided again
     /// here, by name.
     #[test]
     fn the_guitar_amps_model_is_crunch_then_high_gain() {
-        let spec = wavelyne_dsp::registry::find(GUITAR_AMP).expect("the Guitar Amp is stock");
+        let spec =
+            wavelyne_dsp::registry::find(GUITAR_AMP).expect("the Wavelyne Guitar Amp is stock");
         let model = spec
             .params
             .iter()
             .find(|param| param.id == AMP_MODEL)
-            .expect("the Guitar Amp has a Model");
+            .expect("the Wavelyne Guitar Amp has a Model");
         assert_eq!(model.choices, ["Crunch", "High Gain"]);
         assert!(model.default < 0.5, "a new amp is the Crunch");
     }

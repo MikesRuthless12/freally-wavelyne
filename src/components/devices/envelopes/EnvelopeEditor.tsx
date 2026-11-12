@@ -2,7 +2,7 @@
  * ⛔⛔ **AN INSTRUMENT'S ENVELOPES, DRAWN BY HAND** — TASK-378, stage 2.
  *
  * ▶ Freally Handscore's envelope editor, merged onto a device instead of a song
- * part: `Crucible`'s Volume, Filter, Pitch and Pan envelopes, each with an A
+ * part: `Wavelyne Modelled Synth`'s Volume, Filter, Pitch and Pan envelopes, each with an A
  * and a B shape. Pick the envelope and the side, then draw on the curve
  * (`Curve`), type the chosen point's numbers, hold a point and loop back to
  * another, or start from one of the starting shapes.
@@ -29,7 +29,7 @@
  * Undo and Redo (Wavelyne's global undo takes each committed draw), the
  * envelope's knobs (depth, time scale, velocity, key, morph, tempo lock and
  * trigger are the panel's controls below, in the grid), and the notice that a
- * hosted plugin shapes its own sound (`Crucible` is Wavelyne's).
+ * hosted plugin shapes its own sound (`Wavelyne Modelled Synth` is Wavelyne's).
  */
 
 import { useId, useState } from 'react';

@@ -47,7 +47,8 @@ const BLOCK: usize = 128;
 
 /// The machine, at its defaults.
 fn machine() -> Box<dyn StockDevice> {
-    registry::build("bench", RATE, BLOCK).unwrap_or_else(|| panic!("the drum machine is not built"))
+    registry::build("drum_machine", RATE, BLOCK)
+        .unwrap_or_else(|| panic!("the drum machine is not built"))
 }
 
 /// `frames` of the machine's left lane, with `hits` (frame, note, velocity 0–1;
@@ -428,7 +429,7 @@ fn burst(rate: f64, seconds: f64, seed: u32) -> Arc<SampleData> {
 /// clock starts.
 fn groove(rate: f64, bend: f32, files: Option<f64>, blocks: usize) -> Vec<f64> {
     const GROOVE_BLOCK: usize = 128;
-    let mut device = registry::build("bench", rate, GROOVE_BLOCK)
+    let mut device = registry::build("drum_machine", rate, GROOVE_BLOCK)
         .unwrap_or_else(|| panic!("the drum machine is not built"));
     if let Some(file_rate) = files {
         for pad in 0..16_u32 {
@@ -741,7 +742,7 @@ fn a_hat_off_the_grid_chokes_only_hats_off_the_grid() {
 /// the graph builds one, and how long that took in seconds.
 fn built_with(files: &[Arc<SampleData>], rate: f64) -> (Box<dyn StockDevice>, f64) {
     let start = Instant::now();
-    let mut device = registry::build("bench", rate, BLOCK)
+    let mut device = registry::build("drum_machine", rate, BLOCK)
         .unwrap_or_else(|| panic!("the drum machine is not built"));
     for (pad, file) in files.iter().enumerate() {
         device.load_sample(pad, Some(Arc::clone(file)));

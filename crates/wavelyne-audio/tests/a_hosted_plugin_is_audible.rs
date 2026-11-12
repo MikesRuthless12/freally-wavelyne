@@ -238,10 +238,10 @@ fn a_hosted_plugin_on_a_track_changes_the_audio() {
 /// `ChainSlot` is one list rather than two.
 #[test]
 fn the_two_kinds_render_in_the_order_they_were_given() {
-    // `Hilt` with an 18 dB low-shelf cut, and a plugin that doubles.
+    // `Wavelyne Channel Strip` with an 18 dB low-shelf cut, and a plugin that doubles.
     let shelf = || {
         StockSlot {
-            type_id: "hilt".to_owned(),
+            type_id: "channel_strip".to_owned(),
             params: Vec::new(),
             state: Vec::new(),
             samples: Vec::new(),
@@ -372,7 +372,7 @@ fn the_plan_holds_a_foreign_slot() {
     );
 
     let stock = match session(vec![StockSlot {
-        type_id: "hilt".to_owned(),
+        type_id: "channel_strip".to_owned(),
         params: Vec::new(),
         state: Vec::new(),
         samples: Vec::new(),

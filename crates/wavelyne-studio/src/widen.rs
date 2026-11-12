@@ -1,6 +1,6 @@
 //! ⛔⛔ **THE MONO-SAFE WIDENER** — Wavelyne's TASK-608 and TASK-609 (PRD FR-196;
-//! `build-prompts-guide.md` § F-41), the core of `Wavelyne Width`, written here so `Gain and
-//! Width` can take it too (TASK-600 (c): one width algorithm, the better kept; M12's TASK-633).
+//! `build-prompts-guide.md` § F-41), the core of `Wavelyne Width`, written here so `Wavelyne
+//! Utility` can take it too (TASK-600 (c): one width algorithm, the better kept; M12's TASK-633).
 //!
 //! ## ⛔ Why the mono sum cannot move
 //!

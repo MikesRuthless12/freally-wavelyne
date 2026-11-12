@@ -471,7 +471,7 @@ fn a_device_named_like_a_strip_cannot_take_its_place() {
         bytes[8] = 0;
         bytes[12..16].copy_from_slice(&vox.0.to_le_bytes());
         vec![StockSlot {
-            type_id: "hilt".to_owned(),
+            type_id: "channel_strip".to_owned(),
             params: vec![20.0],
             state: Vec::new(),
             samples: Vec::new(),

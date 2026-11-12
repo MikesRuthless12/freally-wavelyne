@@ -503,7 +503,7 @@ mod tests {
         // ⚠ A compressor is not in the instrument browser, and a name nothing
         // knows is not guessed at.
         assert!(
-            star(&mut book, "vise", true).is_err(),
+            star(&mut book, "compressor", true).is_err(),
             "⛔ an effect was starred"
         );
         assert!(star(&mut book, "factory.nothing-at-all", true).is_err());
@@ -556,7 +556,7 @@ mod tests {
             "⛔ a line nothing reads"
         );
         // ⛔ A compressor's settings are a recipe, and not a sound.
-        let effect = crate::recipe::of(&stock("vise", Vec::new())).expect("vise has a line");
+        let effect = crate::recipe::of(&stock("compressor", Vec::new())).expect("vise has a line");
         assert!(
             save(&mut book, "Squash", "", &effect).is_err(),
             "⛔ an effect saved as a sound"
@@ -587,12 +587,12 @@ mod tests {
         let line = cello_line();
         let text = serde_json::json!({
             "version": 1,
-            "stars": ["factory.cello", "factory.cello", 7, "vise", "factory.nothing", "factory.flute"],
+            "stars": ["factory.cello", "factory.cello", 7, "compressor", "factory.nothing", "factory.flute"],
             "sounds": [
                 { "id": "s1", "name": "Warm\u{0} Cello", "category": "Strings", "recipe": line },
                 { "id": "s1", "name": "Twice", "category": "", "recipe": line },
                 { "id": "../../x", "name": "Bad id", "category": "", "recipe": line },
-                { "id": "s2", "name": "Bad line", "category": "", "recipe": "wavelyne:1:crucible:!!" },
+                { "id": "s2", "name": "Bad line", "category": "", "recipe": "wavelyne:1:modelled_synth:!!" },
                 { "id": "s3", "name": "", "category": "", "recipe": line },
                 { "id": "s4", "name": 12, "recipe": line },
             ],

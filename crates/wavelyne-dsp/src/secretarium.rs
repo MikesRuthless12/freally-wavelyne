@@ -66,7 +66,7 @@
 //!   (`registry::build`, then the saved controls), so the id is the one thing
 //!   that reaches the patch. A variant in `Device::state` or in a control would
 //!   need every door that builds a device widened to carry it, and a control
-//!   would add a knob to Crucible's panel that turns between every preset the
+//!   would add a knob to Wavelyne Modelled Synth's panel that turns between every preset the
 //!   library has.
 //! - **The instrument by its slug, the rest by MIDI Master's indices.** The
 //!   slug is this file's rule — inserting an instrument must not renumber the
@@ -1245,7 +1245,7 @@ mod tests {
             pitch: 60,
             velocity: 100,
         }];
-        for id in ["vise", "factory.there-is-no-such-device"] {
+        for id in ["compressor", "factory.there-is-no-such-device"] {
             assert!(one_shot(id, RATE).is_none(), "{id} made a one-shot");
             assert!(another_take(id, RATE).is_none(), "{id} swapped");
             assert!(

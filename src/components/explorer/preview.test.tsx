@@ -69,7 +69,7 @@ beforeEach(() => {
     // fields of `usePreview` that **no component read**: `state/browser.ts`
     // owns the folder listing and `DeviceRow.needsSample` owns the second
     // answer. Deleted with them on 2026-09-17.
-    loaded: { label: 'Crucible', kind: 'device' },
+    loaded: { label: 'Wavelyne Modelled Synth', kind: 'device' },
     refusal: null,
   });
 });
@@ -224,20 +224,20 @@ describe('the numbers behind the panel', () => {
     // ⚠ `preview_device` answers `false` rather than throwing, so a caller that
     // ignored the answer would set a title and draw an empty waveform with no
     // explanation at all.
-    // ⚠ **The row says which it is.** `Flint` is a sampler, so the caller
+    // ⚠ **The row says which it is.** `Wavelyne Sampler` is a sampler, so the caller
     // passes `needsSample` — see `DeviceRow`.
     vi.mocked(callBackend).mockResolvedValueOnce(false);
-    await previewDevice('flint', 'Flint', true);
+    await previewDevice('sampler', 'Wavelyne Sampler', true);
     expect(usePreview.getState().refusal).toBe('needsSample');
     expect(usePreview.getState().loaded).toBeNull();
   });
 
   it('⛔ an effect is told it has no voice, not that it needs a sample', async () => {
-    // ▶ **This shipped wrong for one build.** Clicking `Whetstone`, a
+    // ▶ **This shipped wrong for one build.** Clicking `Wavelyne EQ`, a
     // compressor, answered *"this instrument is silent until you load a sample
     // into it"* — which is true of a sampler and nonsense about an effect.
     vi.mocked(callBackend).mockResolvedValueOnce(false);
-    await previewDevice('whetstone', 'Whetstone', false);
+    await previewDevice('eq', 'Wavelyne EQ', false);
     expect(usePreview.getState().refusal).toBe('noVoice');
   });
 });

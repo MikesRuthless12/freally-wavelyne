@@ -44,15 +44,15 @@ pub const MONO_SAFE: f32 = 0.2;
 /// What a device of each kind does — the rule it is read by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Job {
-    /// `Precision EQ`: four free bands.
+    /// `Wavelyne EQ`: four free bands.
     BandEq,
-    /// `Four-Band EQ`: a high-pass, two mid bells sharing a Q, two shelves.
+    /// `Wavelyne Channel Strip`: a high-pass, two mid bells sharing a Q, two shelves.
     ChannelEq,
-    /// `Program EQ`: shelves on stepped frequencies, and an output.
+    /// `Wavelyne Program EQ`: shelves on stepped frequencies, and an output.
     ProgramEq,
     /// A compressor with a continuous ratio.
     Compressor,
-    /// A compressor whose ratio is a selector (`Bus Compressor`).
+    /// A compressor whose ratio is a selector (`Wavelyne Bus Compressor`).
     SteppedCompressor,
     /// A de-esser.
     DeEsser,
@@ -94,44 +94,44 @@ pub enum Job {
 /// not fail for it. ▶ Now every built audio effect is NAMED here, the matters of taste too, and
 /// `every_built_audio_effect_is_named_in_the_table` is red for one that is not.
 const JOBS: &[(&str, Job)] = &[
-    ("whetstone", Job::BandEq),
-    ("hilt", Job::ChannelEq),
-    ("temper", Job::ProgramEq),
-    ("vise", Job::Compressor),
-    ("waypoint", Job::Compressor),
-    ("weld", Job::SteppedCompressor),
-    ("quench", Job::DeEsser),
-    ("parry", Job::Gate),
-    ("guard", Job::Gate),
-    ("ceiling", Job::Limiter),
-    ("shear", Job::Clipper),
-    ("peen", Job::Transient),
-    ("relay", Job::Delay),
-    ("spool", Job::Delay),
-    ("sparks", Job::Delay),
-    ("lantern", Job::NoteDelay),
-    ("chamber", Job::Reverb),
-    ("foil", Job::Reverb),
-    ("coil", Job::Reverb),
-    ("vault", Job::Reverb),
-    ("veer", Job::Sweep),
-    ("comb", Job::Sweep),
-    ("stance", Job::Width),
+    ("eq", Job::BandEq),
+    ("channel_strip", Job::ChannelEq),
+    ("program_eq", Job::ProgramEq),
+    ("compressor", Job::Compressor),
+    ("section_compressor", Job::Compressor),
+    ("bus_compressor", Job::SteppedCompressor),
+    ("de_esser", Job::DeEsser),
+    ("gate", Job::Gate),
+    ("smart_gate", Job::Gate),
+    ("limiter", Job::Limiter),
+    ("clipper", Job::Clipper),
+    ("transient_shaper", Job::Transient),
+    ("delay", Job::Delay),
+    ("tape_echo", Job::Delay),
+    ("pitch_delay", Job::Delay),
+    ("ducking_delay", Job::NoteDelay),
+    ("reverb", Job::Reverb),
+    ("plate", Job::Reverb),
+    ("spring", Job::Reverb),
+    ("room", Job::Reverb),
+    ("phaser", Job::Sweep),
+    ("flanger", Job::Sweep),
+    ("utility", Job::Width),
     ("doubler", Job::Doubler),
     ("ducker", Job::Ducker),
-    ("sift", Job::Denoise),
+    ("noise_reduction", Job::Denoise),
     // Colour with an output of its own: matched in level, so switching it off compares like with
     // like. ⚠ The multiband compressor and the wavefolder among them, as the fallback has always
     // read them.
-    ("strata", Job::Matched),
-    ("triode", Job::Matched),
-    ("oxide", Job::Matched),
-    ("rasp", Job::Matched),
-    ("fold", Job::Matched),
-    ("furnace", Job::Matched),
-    ("baffle", Job::Matched),
-    ("amp", Job::Matched),
-    ("gild", Job::Matched),
+    ("multiband", Job::Matched),
+    ("tube_saturator", Job::Matched),
+    ("tape", Job::Matched),
+    ("drive", Job::Matched),
+    ("wavefolder", Job::Matched),
+    ("amp_head", Job::Matched),
+    ("cabinet", Job::Matched),
+    ("guitar_amp", Job::Matched),
+    ("saturator", Job::Matched),
     // ⛔ Device wave 2 (TASK-462): the dispersion delay has an output of its own, so it is matched
     // like the colour above. ⚠ Not the delay's rule: its `feedback` is the dispersion ladder's (the
     // echo's is `echo_feedback`), so that rule would turn the wrong knob.
@@ -141,17 +141,17 @@ const JOBS: &[(&str, Job)] = &[
     ("sub", Job::Matched),
     ("width", Job::Matched),
     // Matters of taste, with no level of their own to match: nothing to measure.
-    ("granular", Job::Taste),
-    ("shoal", Job::Taste),
-    ("edge", Job::Taste),
-    ("rein", Job::Taste),
-    ("ply", Job::Taste),
-    ("feint", Job::Taste),
-    ("wear", Job::Taste),
-    ("toll", Job::Taste),
-    ("cleave", Job::Taste),
-    ("strand", Job::Taste),
-    ("skywave", Job::Taste),
+    ("granular_wash", Job::Taste),
+    ("chorus", Job::Taste),
+    ("filter", Job::Taste),
+    ("midi_modulator", Job::Taste),
+    ("harmony", Job::Taste),
+    ("stutter", Job::Taste),
+    ("lo_fi", Job::Taste),
+    ("resonator", Job::Taste),
+    ("transient_split", Job::Taste),
+    ("resynth", Job::Taste),
+    ("radio", Job::Taste),
     // ⛔ Device wave 1 (TASK-442, TASK-443): the kick carve's depth is how much the bass gives way
     // to a kick (no threshold, so not the ducker's rule), and the bass unison's voices and width a
     // sound chosen — neither has an output of its own to match.
@@ -606,7 +606,7 @@ fn eq_why(found: &EqMove) -> Why {
     }
 }
 
-/// `Precision EQ`: the move on a free band — a bell near the frequency already, else a bell at
+/// `Wavelyne EQ`: the move on a free band — a bell near the frequency already, else a bell at
 /// 0 dB (band 3, 2, 4, 1 in that order), else band 3; the rumble's low cut on band 1.
 fn band_eq(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
     const BELL: f64 = 2.0;
@@ -649,7 +649,7 @@ fn band_eq(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
     controls.done(vec![why])
 }
 
-/// `Four-Band EQ`: a resonance or mud on the mid bell nearer it (they share a Q), rumble on the
+/// `Wavelyne Channel Strip`: a resonance or mud on the mid bell nearer it (they share a Q), rumble on the
 /// high-pass.
 fn channel_eq(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
     let Some(found) = eq_move(given) else {
@@ -685,7 +685,7 @@ fn label_hz(label: &str) -> Option<f64> {
     })
 }
 
-/// `Program EQ`: rumble on its low cut at the stepped frequency nearest the floor, else its
+/// `Wavelyne Program EQ`: rumble on its low cut at the stepped frequency nearest the floor, else its
 /// output matched.
 fn program_eq(type_id: &str, mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
     if let Some(floor) = given.role.floor_hz() {
@@ -1250,21 +1250,27 @@ mod tests {
             // Every control a rule names is one the device has.
             for (id, needed) in [
                 (
-                    "whetstone",
+                    "eq",
                     &["shape1", "freq1", "gain1", "q1", "shape3", "freq3"][..],
                 ),
                 (
-                    "hilt",
+                    "channel_strip",
                     &["high_pass", "low_mid_gain", "high_mid_freq", "mid_q"][..],
                 ),
-                ("vise", &["threshold", "ratio", "makeup", "mix"][..]),
-                ("weld", &["threshold", "ratio", "makeup", "mix"][..]),
-                ("quench", &["threshold", "frequency", "mix"][..]),
-                ("parry", &["threshold"][..]),
-                ("ceiling", &["ceiling", "gain"][..]),
-                ("stance", &["width", "invert_r", "mono_below", "rotate"][..]),
-                ("relay", &["time", "sync", "feedback"][..]),
-                ("chamber", &["decay", "predelay", "low_cut"][..]),
+                ("compressor", &["threshold", "ratio", "makeup", "mix"][..]),
+                (
+                    "bus_compressor",
+                    &["threshold", "ratio", "makeup", "mix"][..],
+                ),
+                ("de_esser", &["threshold", "frequency", "mix"][..]),
+                ("gate", &["threshold"][..]),
+                ("limiter", &["ceiling", "gain"][..]),
+                (
+                    "utility",
+                    &["width", "invert_r", "mono_below", "rotate"][..],
+                ),
+                ("delay", &["time", "sync", "feedback"][..]),
+                ("reverb", &["decay", "predelay", "low_cut"][..]),
                 ("doubler", &["spread"][..]),
                 ("ducker", &["threshold", "depth"][..]),
             ] {

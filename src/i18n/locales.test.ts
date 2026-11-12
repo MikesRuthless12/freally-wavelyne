@@ -1159,6 +1159,24 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'siren.sources.env1': ['id', 'nl', 'pt-BR', 'vi'],
   'siren.sources.env2': ['id', 'nl', 'pt-BR', 'vi'],
   'siren.sources.velocity': ['de', 'es', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+
+  // ── The titlebar's performance meter (TASK-638) ─────────────────────────
+  //
+  // ⚠ **"CPU" and "RAM" are the acronyms every DAW's meter prints** — Live's,
+  // Cubase's, FL Studio's — in these languages, and the compact line's labels
+  // are those words. ⛔ Not PRESERVED: Russian and Ukrainian write ЦП and
+  // ОЗУ/ОЗП, Arabic and Hindi their own words, and Japanese, Korean and Chinese
+  // say "memory" (メモリ, 메모리, 内存) where English says RAM — and those are
+  // still checked.
+  'perf.cpu': ['de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'tr', 'vi', 'zh-CN'],
+  'perf.ram': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  // ⚠ "Buffer" is the studio's word in Indonesian, Italian, Dutch and Brazilian Portuguese,
+  // taken whole with the audio interface it names; and Dutch says "samples" as English does.
+  'perf.detail.buffer': ['id', 'it', 'nl', 'pt-BR'],
+  'perf.detail.samples': ['nl'],
+  // ⚠ "Thread" is the computing word in German, Indonesian, Italian, Dutch and Brazilian
+  // Portuguese, spelled as English spells it; a number and a percentage follow it.
+  'perf.detail.thread': ['de', 'id', 'it', 'nl', 'pt-BR'],
 };
 
 /**
@@ -1171,6 +1189,16 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // ⛔ TASK-638: Settings ▸ Appearance's switch for each of the performance
+  // meter's three figures, and its line (`AppearanceSection.tsx`).
+  'settings.perfFigures': [
+    'audio',
+    'audioDescription',
+    'cpu',
+    'cpuDescription',
+    'ram',
+    'ramDescription',
+  ],
   // ⛔ **The drum machine's face** — TASK-380 (`DrumMachineFace.tsx`): a kit
   // sound by its id (the four kits share these 27), a pad knob, a filter type,
   // a one-shots group.

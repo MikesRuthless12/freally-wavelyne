@@ -39,14 +39,14 @@
 //! (2026-11-04) applied: *the name stays, the better DSP goes inside*. The table and the tests
 //! that keep each verdict are `wavelyne-dsp/tests/never_two_of_the_same.rs`.
 //!
-//! - **Kept, and now inside the roster's device:** [`eq`] runs `Precision EQ` (`whetstone`) and
-//!   `Four-Band EQ` (`hilt`); [`width`] runs `Gain and Width`'s (`stance`) width and bass mono;
+//! - **Kept, and now inside the roster's device:** [`eq`] runs `Wavelyne EQ` (`eq`) and
+//!   `Wavelyne Channel Strip` (`channel_strip`); [`width`] runs `Wavelyne Utility`'s (`utility`) width and bass mono;
 //!   [`loudness`] is the Mixer's LUFS meter as well as every print's.
-//! - **Gone, the roster's device kept:** the de-esser (`De-Esser` kept its detector and took this
-//!   one's split band), the gate (`Noise Gate`), the glue compressor (`Bus Compressor`), the
-//!   saturation and its oversampler (`Tube Saturator`, `Tape Saturator`, `Transistor Drive`), the
-//!   limiter (`True-Peak Limiter`, which the masters now use), the delay (`Digital Delay`) and the
-//!   reverb (`Hall Reverb`).
+//! - **Gone, the roster's device kept:** the de-esser (`Wavelyne De-Esser` kept its detector and took this
+//!   one's split band), the gate (`Wavelyne Gate`), the glue compressor (`Wavelyne Bus Compressor`), the
+//!   saturation and its oversampler (`Wavelyne Tube Saturator`, `Wavelyne Tape`, `Wavelyne Drive`), the
+//!   limiter (`Wavelyne Limiter`, which the masters now use), the delay (`Wavelyne Delay`) and the
+//!   reverb (`Wavelyne Reverb`).
 
 #![forbid(unsafe_code)]
 

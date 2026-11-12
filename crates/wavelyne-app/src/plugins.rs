@@ -142,7 +142,7 @@ impl PluginScan {
     /// `plugins_state` is the ONLY command the browser panel calls. So
     /// `device_rack`, `device_add` and `locate_for_load` all saw the roster,
     /// five gates in `plugins::browser` called `index()` and passed, and a
-    /// producer typing `vise` into the filter got nothing.
+    /// producer typing `compressor` into the filter got nothing.
     ///
     /// ⚠ **The lesson is which door a gate knocks on.** Every gate that
     /// existed asked `index()`, which was right; nothing asked the thing the
@@ -211,7 +211,7 @@ impl PluginScan {
         let mut index = self.resolvable();
         // ⛔ **Wavelyne's own first**, because they are the ones that are always
         // there — a producer looking for a compressor should not have to scroll
-        // past somebody else's to find `Vise`. ⚠ Then the three bundled ones,
+        // past somebody else's to find `Wavelyne Compressor`. ⚠ Then the three bundled ones,
         // which the browser draws as Wavelyne's own too, before anybody else's
         // — `resolvable` puts them first.
         let mut all = stock_plugins();
@@ -618,7 +618,7 @@ pub struct DeviceCard {
 /// bug.** The first draft sent a bare `Vec<PanelParam>` and the card used each
 /// knob's *position in that list* as the parameter index. That is only correct
 /// while every control before it is also a knob — and [`card_knobs`] skips
-/// choices, so on any device whose panel opens with a mode selector (`Whetstone`
+/// choices, so on any device whose panel opens with a mode selector (`Wavelyne EQ`
 /// opens with one) every knob on the card moved the wrong parameter.
 ///
 /// ▶ Caught by `a_knob_reads_the_value_the_device_actually_has`, which was
@@ -858,7 +858,7 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
 /// ⛔⛔ **THE FACE A DEVICE DECLARED** — TASK-101.
 ///
 /// ⚠ **The same two-step `card_knobs` makes**: the 248 factory instruments are
-/// not device specs — they resolve through `secretarium` onto `Crucible`'s — and
+/// not device specs — they resolve through `secretarium` onto `Wavelyne Modelled Synth`'s — and
 /// a lookup that asked `registry::find` alone came back empty for every one of
 /// them. ▶ That defect cost 248 cards their knobs once already.
 fn card_face(device: &Device) -> wavelyne_dsp::face::Face {
@@ -870,7 +870,7 @@ fn card_face(device: &Device) -> wavelyne_dsp::face::Face {
     wavelyne_dsp::registry::find(type_id)
         .or_else(|| {
             wavelyne_dsp::secretarium::find(type_id)
-                .and_then(|_| wavelyne_dsp::registry::find("crucible"))
+                .and_then(|_| wavelyne_dsp::registry::find("modelled_synth"))
         })
         .map_or_else(wavelyne_dsp::face::Face::default, |spec| spec.face)
 }
@@ -884,7 +884,7 @@ fn card_knobs(device: &Device) -> Vec<CardKnob> {
     //
     // ▶ `registry::find` knows the roster's device specs. The 248 instruments are not
     // among them — `registry::build` resolves `factory.cello` through
-    // `secretarium::find` and hands it **`Crucible`'s** spec with a patch
+    // `secretarium::find` and hands it **`Wavelyne Modelled Synth`'s** spec with a patch
     // installed. A lookup that only asked `find` came back empty for every one
     // of them, so every instrument card drew a name and nothing to turn.
     //
@@ -892,7 +892,7 @@ fn card_knobs(device: &Device) -> Vec<CardKnob> {
     // written out in `registry::build`; this is the read-only half of it.
     let spec = wavelyne_dsp::registry::find(type_id).or_else(|| {
         wavelyne_dsp::secretarium::find(type_id)
-            .and_then(|_| wavelyne_dsp::registry::find("crucible"))
+            .and_then(|_| wavelyne_dsp::registry::find("modelled_synth"))
     });
     let Some(spec) = spec else {
         return Vec::new();
@@ -965,7 +965,7 @@ pub fn device_name(kind: &DeviceKind) -> String {
         // ⛔⛔ **THE DEVICE'S NAME, NOT ITS ID.**
         //
         // ▶ This returned the `type_id`, so every card in every rack was
-        // labelled `whetstone`, `vise`, `factory.cello` — an internal identifier
+        // labelled `eq`, `compressor`, `factory.cello` — an internal identifier
         // in the one place a producer reads to know what is on their track. A
         // hosted plugin beside it showed `Example Reverb` from its own
         // descriptor, so the rack disagreed with itself about what a name is.
@@ -1057,7 +1057,7 @@ pub fn device_from(descriptor: &wavelyne_host::device::DeviceDescriptor) -> Devi
         // ⛔ **Sized to the device's slots and every one empty**, so a sampler
         // added to a track has somewhere to put a sound before it has one. ⚠ A
         // list sized here rather than grown on the first drop means the panel
-        // can draw sixteen pads on a `Bench` a producer has not touched, which
+        // can draw sixteen pads on an `Wavelyne Drum Machine` a producer has not touched, which
         // is what a pad grid IS.
         samples: stock_sample_slots(descriptor),
         preset_name: None,
@@ -1244,7 +1244,7 @@ fn build_stock_plugins() -> Vec<wavelyne_host::scan::ScannedPlugin> {
                 has_editor: false,
                 // ⛔ **What the browser's search is FOR.** Seventy-five
                 // evocative names are worse than seventy-five generic ones
-                // unless a producer who types "compressor" finds `Vise`.
+                // unless a producer who types "compressor" finds `Wavelyne Compressor`.
                 what_it_is: spec.what_it_is.to_owned(),
             },
             // ⚠ A key over nothing: there is no file to have changed, and
@@ -1268,7 +1268,7 @@ fn build_stock_plugins() -> Vec<wavelyne_host::scan::ScannedPlugin> {
 ///
 /// ⚠ **Not in `registry::ALL`, deliberately.** The gate suite builds every
 /// entry there at four block sizes; 1,648 more devices that differ by one integer
-/// would multiply that for nothing. They are one device — `Crucible`, the
+/// would multiply that for nothing. They are one device — `Wavelyne Modelled Synth`, the
 /// imported engine — with the engine *and the kind inside it* pinned, and
 /// `registry::build` dispatches their ids.
 fn secretarium_plugins() -> impl Iterator<Item = wavelyne_host::scan::ScannedPlugin> {
@@ -1324,7 +1324,7 @@ fn stock_defaults(descriptor: &wavelyne_host::device::DeviceDescriptor) -> Vec<f
     // id, so the 1,648 instruments were added with NO params — and the first
     // knob turn `resize`d the list with zeros, writing Engine 0: a Cello became
     // a default Wavetable, and undo put back only the knob. See
-    // `panel::defaults_of`, which answers without priming a `Crucible`.
+    // `panel::defaults_of`, which answers without priming an `Wavelyne Modelled Synth`.
     crate::panel::defaults_of(&descriptor.identity.uid)
 }
 
@@ -1376,11 +1376,11 @@ fn stock_latency(descriptor: &wavelyne_host::device::DeviceDescriptor) -> u32 {
 /// ⛔⛔ **THE 248 FACTORY INSTRUMENTS ARE ONE ANSWER, NOT 248.**
 ///
 /// ⚠ **Because they are one device.** `registry::build` resolves every
-/// `factory.*` id to a `Crucible` with an authored patch installed — the comment
+/// `factory.*` id to an `Wavelyne Modelled Synth` with an authored patch installed — the comment
 /// there says so: *"They are not `ALL` entries … the same imported engine with
 /// an authored patch installed."* A patch chooses oscillators and envelopes; it
 /// does not add lookahead, so the latency of `factory.closedhat606` is the
-/// latency of `crucible`. ⛔ Measured, not assumed, and pinned by
+/// latency of `modelled_synth`. ⛔ Measured, not assumed, and pinned by
 /// `every_factory_instrument_has_crucibles_latency` below — the day a patch can
 /// add a delay, that gate goes red rather than the compensation going quietly
 /// wrong.
@@ -1395,7 +1395,7 @@ fn latency_of_stock(uid: &str) -> u32 {
 
     // ⚠ One key for the whole factory library. See the note above.
     let key = if wavelyne_dsp::secretarium::find(uid).is_some() {
-        "crucible"
+        "modelled_synth"
     } else {
         uid
     };
@@ -1417,7 +1417,7 @@ fn latency_of_stock(uid: &str) -> u32 {
 /// ▶ **Owner, 2026-09-10:** *"i would like the additions of instruments to be as
 /// close to instantaneous as possible."*
 ///
-/// ⚠ **Constructing a `Crucible` costs about 1.6 seconds** — `SynthEngine::prime`
+/// ⚠ **Constructing an `Wavelyne Modelled Synth` costs about 1.6 seconds** — `SynthEngine::prime`
 /// builds all 32 voices so the audio thread never allocates, which is the right
 /// trade and an expensive one. [`latency_of_stock`] needs the answer once; this
 /// asks for it during startup so the producer's first add does not.
@@ -1428,7 +1428,7 @@ fn latency_of_stock(uid: &str) -> u32 {
 /// same answer, and both write the same number.
 pub fn warm_stock_latency() {
     std::thread::spawn(|| {
-        let _ = latency_of_stock("crucible");
+        let _ = latency_of_stock("modelled_synth");
     });
 }
 
@@ -1465,7 +1465,7 @@ mod browser {
         // correct. `PluginsState`, which is what `plugins_state` returns and
         // what the browser panel is drawn from, cloned the raw scan instead —
         // so five green gates sat above a panel with nothing in it, and a
-        // producer typing `vise` into the filter got no result.
+        // producer typing `compressor` into the filter got no result.
         //
         // ⚠ **This one goes through `state()` on purpose.** A gate that knocks
         // on a different door than the user does is a gate that can be green
@@ -1524,11 +1524,13 @@ mod browser {
         let found = index
             .plugins
             .iter()
-            .find(|plugin| plugin.descriptor.identity.uid == "hilt")
-            .expect("Hilt is in the roster");
+            .find(|plugin| plugin.descriptor.identity.uid == "channel_strip")
+            .expect("Wavelyne Channel Strip is in the roster");
         let device = super::device_from(&found.descriptor);
         match &device.kind {
-            wavelyne_project::track::DeviceKind::Stock { type_id } => assert_eq!(type_id, "hilt"),
+            wavelyne_project::track::DeviceKind::Stock { type_id } => {
+                assert_eq!(type_id, "channel_strip")
+            }
             other => panic!("a stock device became {other:?}"),
         }
         // ⚠ And it arrives with its controls, so the first knob move is not a
@@ -1540,7 +1542,7 @@ mod browser {
     fn the_roster_comes_first_and_the_scan_is_not_lost() {
         // ⚠ Wavelyne's own are the ones that are always there; a producer looking
         // for a compressor should not scroll past somebody else's to find
-        // `Vise`. And merging must not drop what the scan found.
+        // `Wavelyne Compressor`. And merging must not drop what the scan found.
         let scanner = bare();
         let index = scanner.index();
         assert_eq!(
@@ -1567,10 +1569,10 @@ mod browser {
     }
 
     #[test]
-    fn a_producer_who_types_compressor_finds_vise() {
+    fn a_producer_who_types_compressor_finds_compressor() {
         // ⛔⛔ **§ 1: *"the search index over that column is not optional — it is
         // the only thing making an evocative name usable, and shipping the names
-        // without it makes the whole set worse than generic ones."*** `Vise` is
+        // without it makes the whole set worse than generic ones."*** `Wavelyne Compressor` is
         // a compressor and nothing about the word says so.
         let index = bare().index();
         let found: Vec<&str> = index
@@ -1585,7 +1587,10 @@ mod browser {
             })
             .map(|plugin| plugin.descriptor.identity.uid.as_str())
             .collect();
-        assert!(found.contains(&"vise"), "typing compressor found {found:?}");
+        assert!(
+            found.contains(&"compressor"),
+            "typing compressor found {found:?}"
+        );
     }
 
     #[test]

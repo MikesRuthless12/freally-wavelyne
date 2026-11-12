@@ -60,7 +60,7 @@ describe('⛔ no backend is not a success', () => {
   it.each([
     ['moveDevice', () => moveDevice('track-1', 'device-1', 2)],
     ['locateDevice', () => locateDevice('track-1', 'device-1')],
-    ['applyDeviceRecipe', () => applyDeviceRecipe('track-1', 'device-1', 'vise gain=3')],
+    ['applyDeviceRecipe', () => applyDeviceRecipe('track-1', 'device-1', 'compressor gain=3')],
   ])('⛔ %s keeps the refusal and reads nothing back', async (_name, gesture) => {
     useRack.setState({ refusal: 'the last thing that was refused' });
 
@@ -73,7 +73,7 @@ describe('⛔ no backend is not a success', () => {
   });
 
   it('⛔ a recipe preview with no backend says so, rather than answering nothing', async () => {
-    const answer = await previewDeviceRecipe('track-1', 'device-1', 'vise gain=3');
+    const answer = await previewDeviceRecipe('track-1', 'device-1', 'compressor gain=3');
 
     // ⚠ The panel draws a string as the refusal and anything else as a preview —
     // `undefined` drew an empty preview of nothing.
@@ -88,7 +88,7 @@ describe('⛔ a recipe that lands clears the refusal about the one that did not'
       Promise.resolve(command === 'device_apply_recipe' ? { value: {} } : { value: null }),
     );
 
-    await applyDeviceRecipe('track-1', 'device-1', 'vise gain=3');
+    await applyDeviceRecipe('track-1', 'device-1', 'compressor gain=3');
 
     expect(useRack.getState().refusal).toBeUndefined();
     expect(asked()).toContain('device_panel');
@@ -99,7 +99,7 @@ describe('⛔ a recipe that lands clears the refusal about the one that did not'
       Promise.resolve({ error: 'that recipe is for another device' }),
     );
 
-    await applyDeviceRecipe('track-1', 'device-1', 'weld mix=1');
+    await applyDeviceRecipe('track-1', 'device-1', 'bus_compressor mix=1');
 
     expect(useRack.getState().refusal).toBe('that recipe is for another device');
   });

@@ -37,6 +37,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -52,7 +53,7 @@ const PPQ: u64 = 960;
 /// ⛔ **A phrase, rendered rather than committed.** Three notes a semitone
 /// apart, each a beat long with a gap, through a stock instrument.
 fn render_a_phrase() -> Vec<f32> {
-    let mut device = match wavelyne_dsp::registry::build("crucible", f64::from(RATE), 512) {
+    let mut device = match wavelyne_dsp::registry::build("modelled_synth", f64::from(RATE), 512) {
         Some(device) => device,
         None => panic!("crucible is in this build"),
     };

@@ -47,7 +47,7 @@
 pub mod analysis;
 pub mod audition;
 pub mod complex;
-/// ⛔ Freally Handscore's envelopes — `Crucible`'s four (TASK-378).
+/// ⛔ Freally Handscore's envelopes — `Wavelyne Modelled Synth`'s four (TASK-378).
 pub mod contour;
 pub mod delay;
 pub mod device;
@@ -68,6 +68,7 @@ pub mod modal;
 pub mod oversample;
 pub mod preset;
 pub mod registry;
+pub mod renamed;
 pub mod ring;
 pub mod rng;
 pub mod sample;
@@ -78,7 +79,7 @@ pub mod stft;
 /// ⛔ The mixer strip's own seven effects — Flipcopy's knob grid.
 pub mod strip;
 pub mod testing;
-/// ⛔ Freally Handscore's voice layer — `Crucible`'s per-voice path (TASK-378).
+/// ⛔ Freally Handscore's voice layer — `Wavelyne Modelled Synth`'s per-voice path (TASK-378).
 pub mod voicelayer;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable

@@ -2,7 +2,7 @@
 //! **EACH PART KEEPS ITS SOUND** — TASK-361D's receiving half.
 //!
 //! ▶ Owner, 2026-10-28/29: Freally MIDI Master's Song Mode song is dragged onto
-//! Wavelyne's arrangement as tracks and sections, each part on Crucible with
+//! Wavelyne's arrangement as tracks and sections, each part on Wavelyne Modelled Synth with
 //! MIDI Master's preset for it.
 //!
 //! ⚠ **Through the file, the way the seam does it**: a type-1 `.mid` this test
@@ -42,6 +42,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -577,7 +578,7 @@ fn a_song_dropped_on_a_midi_track_is_one_clip_there() {
 // ── TASK-361D / TASK-398A, the receiving half (MIDI Master's carrier) ──────────
 
 #[test]
-fn a_part_carrying_its_preset_lands_on_crucible_with_that_preset() {
+fn a_part_carrying_its_preset_lands_on_modelled_synth_with_that_preset() {
     let mut project = a_project();
     let planned = planned(&project, landing("Song", &song_bytes()), Onto::NewTrack, 0);
     commit(&mut project, planned.gesture);

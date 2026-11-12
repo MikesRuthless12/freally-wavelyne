@@ -51,6 +51,7 @@ use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -810,7 +811,7 @@ fn played_day(course: &'static wavelyne_score::lessons::Course) -> Option<(u16, 
     })
 }
 
-/// Whether `track` has the stock Guitar Amp on its chain.
+/// Whether `track` has the stock Wavelyne Guitar Amp on its chain.
 fn amped(track: &wavelyne_project::Track) -> bool {
     track.chain.devices.iter().any(|d| {
         matches!(

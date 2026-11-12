@@ -124,7 +124,7 @@ drumLanes: Array<EditorDrumLane>,
  */
 swing: number, 
 /**
- * ⛔ **The track's drum machine**, when its instrument is one (`bench`)
+ * ⛔ **The track's drum machine**, when its instrument is one (`drum_machine`)
  * — TASK-380A: the grid's rows are named by its pads, and its choke
  * picker writes their Choke controls.
  */

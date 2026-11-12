@@ -808,7 +808,7 @@ mod tests {
                     version: "1.0.0".to_owned(),
                 },
             },
-            ..stock("hilt")
+            ..stock("channel_strip")
         }
     }
 
@@ -843,7 +843,7 @@ mod tests {
         // The vocal: a plugin ahead of the cards, an EQ card, a ducker card, a plugin after them.
         let (ahead, card, ducker, after) = (
             hosted("Tuner"),
-            stock("hilt"),
+            stock("channel_strip"),
             stock("ducker"),
             hosted("Shimmer"),
         );
@@ -919,7 +919,7 @@ mod tests {
         let mut project = Project::new(AuthorId::nil(), "Refused", 0);
         let plugin = hosted("Tuner");
         let mut vox = Track::new(TrackKind::Audio, "Vox");
-        vox.chain.devices = vec![plugin.clone(), stock("hilt")];
+        vox.chain.devices = vec![plugin.clone(), stock("channel_strip")];
         let vox = add(&mut project, vox);
         assert!(matches!(
             devices_heard(&project, vox, Some(DeviceId::new())),

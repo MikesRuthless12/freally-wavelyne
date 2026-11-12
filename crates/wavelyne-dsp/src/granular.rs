@@ -1,5 +1,5 @@
 //! ⛔⛔ **FREALLY HANDSCORE'S GRANULAR, MERGED** — TASK-378 (Handscore's PRD
-//! FR-089, its TASK-351). The core behind `Granular Wash` (`devices::wash`).
+//! FR-089, its TASK-351). The core behind `Wavelyne Granular Wash` (`devices::wash`).
 //!
 //! One macro, 0 to 1: a cloud of grains read from the last seconds of the
 //! sound itself, some an octave up or down (the shimmer), spread across the
@@ -16,10 +16,10 @@
 //!
 //! ## ⛔ Measured against what Wavelyne already had (TASK-378, 2026-10-31)
 //!
-//! Kept beside `Pitch Delay` and the strip's `Pitch Mod`, because the three do
+//! Kept beside `Wavelyne Pitch Delay` and the strip's `Pitch Mod`, because the three do
 //! different jobs. At 100 % this keeps the fundamental (−15 dB) and lays BOTH
 //! octaves round it (880 Hz at −3.6 dB, 220 Hz at −11.6 dB against it) while
-//! a quarter-second note is still sounding five seconds on. `Pitch Delay` can
+//! a quarter-second note is still sounding five seconds on. `Wavelyne Pitch Delay` can
 //! only transpose its whole cloud one way, losing the fundamental (−74 dB at
 //! ±12 st), and costs three times as much; `Pitch Mod` has no octave down
 //! (−73 dB) and is gone in 1.6 s. The numbers, and the assertions that make
@@ -70,7 +70,7 @@ const GLIDE_SECONDS: f32 = 0.030;
 const DOMAIN: &str = "fx/granular";
 
 /// ⛔ **The core's seed for a project seeded `project_seed`** — what
-/// `Granular Wash` reseeds with whenever `Context::seed` changes.
+/// `Wavelyne Granular Wash` reseeds with whenever `Context::seed` changes.
 ///
 /// ⚠ Handscore seeded each strip from the project's seed and the strip; a
 /// device does not know which track it is on, so it is the project's seed
@@ -333,7 +333,7 @@ impl Granular {
     /// glides in from 0 — and the ring written, each sample narrowed as a
     /// lane is narrowed for [`Self::process`] and one that is not a number
     /// kept as silence (R2-6). So turned up, its grains read the recent past
-    /// at once, as `Granular Wash`'s and Handscore's strip's do, rather than
+    /// at once, as `Wavelyne Granular Wash`'s and Handscore's strip's do, rather than
     /// seconds of an empty ring. ⚠ The audio thread: nothing allocated, and
     /// the ring written in runs to its end, so no sample pays a division.
     pub fn listen(&mut self, left: &[f64], right: &[f64]) {

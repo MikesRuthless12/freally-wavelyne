@@ -418,7 +418,7 @@ fn what_leaves_the_note_chain_is_published_too() {
             // how one is used in Live: a device with nothing to voice it,
             // pointed at the tracks that do the voicing.
             strip.notes_chain = vec![StockSlot {
-                type_id: "hilt".to_owned(),
+                type_id: "channel_strip".to_owned(),
                 params: Vec::new(),
                 state: Vec::new(),
                 samples: Vec::new(),

@@ -1,4 +1,4 @@
-//! `Cleave` and `Strand` — the two signature devices that work on a spectrum.
+//! `Wavelyne Transient Split` and `Wavelyne Resynth` — the two signature devices that work on a spectrum.
 //!
 //! ⛔ **Both are late by a whole frame and both declare it.** A frame cannot be
 //! analysed until it has arrived; that is real latency, it is not a choice, and
@@ -6,21 +6,21 @@
 //!
 //! ## ⚠ The honest limits
 //!
-//! - **`Strand` runs at 1024, where § 2 asks for 4096.** The transform is
-//!   shared with `Cleave`, whose transient work needs the shorter window — and
+//! - **`Wavelyne Resynth` runs at 1024, where § 2 asks for 4096.** The transform is
+//!   shared with `Wavelyne Transient Split`, whose transient work needs the shorter window — and
 //!   two frame sizes is two implementations of the overlap-add, which is what
-//!   [`crate::stft`] exists to prevent. So `Strand` resolves partials a
+//!   [`crate::stft`] exists to prevent. So `Wavelyne Resynth` resolves partials a
 //!   semitone apart above about 200 Hz rather than down to the bottom of a bass.
-//! - **`Strand`'s residue is what the tracked partials did not account for**,
+//! - **`Wavelyne Resynth`'s residue is what the tracked partials did not account for**,
 //!   filtered — not a separate stochastic model.
-//! - ⛔ **`Strand` transposes by MOVING BINS, not by a phase vocoder.** § 2 asks
+//! - ⛔ **`Wavelyne Resynth` transposes by MOVING BINS, not by a phase vocoder.** § 2 asks
 //!   for phase-continuous oscillators; what is built writes each partial's
 //!   complex value into a different bin, which shifts the pitch and does not
 //!   keep the phase continuous across frames. So a transposed partial lands on
 //!   the nearest bin centre — 984 Hz for an octave above 500, not 1000 — and it
 //!   is smeared rather than clean. The device is a resynthesiser with a
 //!   character, and the character is that.
-//! - **`Cleave`'s medians are over a fixed 9 frames and 17 bins**, which is what
+//! - **`Wavelyne Transient Split`'s medians are over a fixed 9 frames and 17 bins**, which is what
 //!   § 2 names; the controls scale how the score is *used* rather than the
 //!   window sizes, because a median over a variable window would need a sort per
 //!   bin per frame.
@@ -32,11 +32,11 @@ use crate::level;
 use crate::stft::{Stft, BINS, FRAME};
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Cleave
+// Wavelyne Transient Split
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Cleave`'s control indices, in panel order.
-mod cleave {
+/// `Wavelyne Transient Split`'s control indices, in panel order.
+mod transient_split {
     /// Where the line between the two streams sits.
     pub(super) const SPLIT: usize = 0;
     /// How loud the transient stream is.
@@ -83,8 +83,8 @@ fn median(values: &[f64]) -> f64 {
     best
 }
 
-/// Everything `Cleave` needs one of per channel.
-struct CleaveChannel {
+/// Everything `Wavelyne Transient Split` needs one of per channel.
+struct TransientSplitChannel {
     /// The transform.
     stft: Stft,
     /// ⛔ **The last [`TIME_WINDOW`] frames of magnitude**, as a ring.
@@ -98,11 +98,11 @@ struct CleaveChannel {
     /// The magnitudes of the frame being scored.
     magnitude: [f64; BINS],
     /// ⛔ **The dry, delayed by the frame the wet is late by** — see
-    /// `Cleave::process`.
+    /// `TransientSplit::process`.
     dry: DryPath,
 }
 
-impl CleaveChannel {
+impl TransientSplitChannel {
     /// A channel with everything allocated.
     fn new() -> Self {
         let stft = Stft::new();
@@ -130,17 +130,17 @@ impl CleaveChannel {
     }
 }
 
-/// `Cleave` — splits hits from tone and processes each apart.
-pub(crate) struct Cleave {
+/// `Wavelyne Transient Split` — splits hits from tone and processes each apart.
+pub(crate) struct TransientSplit {
     /// Its controls.
     params: Params,
     /// One of everything per channel.
-    channels: Vec<CleaveChannel>,
+    channels: Vec<TransientSplitChannel>,
     /// Dry/wet, smoothed.
     mix: Smoothed,
 }
 
-impl Cleave {
+impl TransientSplit {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -151,19 +151,21 @@ impl Cleave {
     }
 }
 
-impl StockDevice for Cleave {
+impl StockDevice for TransientSplit {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
-        self.channels = (0..CHANNELS).map(|_| CleaveChannel::new()).collect();
+        self.channels = (0..CHANNELS)
+            .map(|_| TransientSplitChannel::new())
+            .collect();
         self.mix.prepare(sample_rate);
         self.settle();
     }
 
     fn settle(&mut self) {
-        self.mix.jump(self.params.get(cleave::MIX) / 100.0);
+        self.mix.jump(self.params.get(transient_split::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -196,13 +198,13 @@ impl StockDevice for Cleave {
         if self.channels.len() < CHANNELS {
             return;
         }
-        let split = self.params.get(cleave::SPLIT) / 100.0;
-        let transient_gain = level::from_db(self.params.get(cleave::TRANSIENT_GAIN));
-        let tonal_gain = level::from_db(self.params.get(cleave::TONAL_GAIN));
-        let transient_drive = self.params.get(cleave::TRANSIENT_DRIVE) / 100.0;
-        let tonal_drive = self.params.get(cleave::TONAL_DRIVE) / 100.0;
-        let listen = self.params.index_at(cleave::LISTEN);
-        self.mix.set(self.params.get(cleave::MIX) / 100.0);
+        let split = self.params.get(transient_split::SPLIT) / 100.0;
+        let transient_gain = level::from_db(self.params.get(transient_split::TRANSIENT_GAIN));
+        let tonal_gain = level::from_db(self.params.get(transient_split::TONAL_GAIN));
+        let transient_drive = self.params.get(transient_split::TRANSIENT_DRIVE) / 100.0;
+        let tonal_drive = self.params.get(transient_split::TONAL_DRIVE) / 100.0;
+        let listen = self.params.index_at(transient_split::LISTEN);
+        self.mix.set(self.params.get(transient_split::MIX) / 100.0);
         // ⛔ Per SAMPLE (CRD16), and the same ramp for both channels: each
         // channel runs a copy from where the block starts.
         let mix_from = self.mix;
@@ -281,8 +283,8 @@ impl StockDevice for Cleave {
                 // just arrived.** The wet is a whole frame late; mixing it with
                 // the arriving dry was a 1 024-sample comb at every Mix but 0
                 // and 100 — a 1 kHz tone at 50 % came out six decibels down,
-                // with notches every 47 Hz. `Sift` had this right; `Cleave`
-                // and `Strand` did not.
+                // with notches every 47 Hz. `Wavelyne Noise Reduction` had this right; `Wavelyne Transient Split`
+                // and `Wavelyne Resynth` did not.
                 let aligned = state.dry.tick(dry);
                 lane[index] = mix.mul_add(wet - aligned, aligned);
             }
@@ -292,11 +294,11 @@ impl StockDevice for Cleave {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Strand
+// Wavelyne Resynth
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Strand`'s control indices, in panel order.
-mod strand {
+/// `Wavelyne Resynth`'s control indices, in panel order.
+mod resynth {
     /// How many partials are tracked.
     pub(super) const PARTIALS: usize = 0;
     /// How loud a peak has to be to be one.
@@ -318,11 +320,11 @@ mod strand {
     pub(super) const COUNT: usize = MIX + 1;
 }
 
-/// How many partials `Strand` can hold. ⚠ § 2 asks for 128.
+/// How many partials `Wavelyne Resynth` can hold. ⚠ § 2 asks for 128.
 const MAX_PARTIALS: usize = 128;
 
-/// Everything `Strand` needs one of per channel.
-struct StrandChannel {
+/// Everything `Wavelyne Resynth` needs one of per channel.
+struct ResynthChannel {
     /// The transform.
     stft: Stft,
     /// The magnitudes of the frame being analysed.
@@ -334,11 +336,11 @@ struct StrandChannel {
     /// ⛔ The magnitude of the previous frame, for the blur.
     previous: [f64; BINS],
     /// ⛔ **The dry, delayed by the frame the wet is late by** — see
-    /// `Cleave::process`.
+    /// `TransientSplit::process`.
     dry: DryPath,
 }
 
-impl StrandChannel {
+impl ResynthChannel {
     /// A channel with everything allocated.
     fn new() -> Self {
         let stft = Stft::new();
@@ -363,17 +365,17 @@ impl StrandChannel {
     }
 }
 
-/// `Strand` — rebuilds a sound from its tracked partials.
-pub(crate) struct Strand {
+/// `Wavelyne Resynth` — rebuilds a sound from its tracked partials.
+pub(crate) struct Resynth {
     /// Its controls.
     params: Params,
     /// One of everything per channel.
-    channels: Vec<StrandChannel>,
+    channels: Vec<ResynthChannel>,
     /// Dry/wet, smoothed.
     mix: Smoothed,
 }
 
-impl Strand {
+impl Resynth {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
@@ -384,19 +386,19 @@ impl Strand {
     }
 }
 
-impl StockDevice for Strand {
+impl StockDevice for Resynth {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
-        self.channels = (0..CHANNELS).map(|_| StrandChannel::new()).collect();
+        self.channels = (0..CHANNELS).map(|_| ResynthChannel::new()).collect();
         self.mix.prepare(sample_rate);
         self.settle();
     }
 
     fn settle(&mut self) {
-        self.mix.jump(self.params.get(strand::MIX) / 100.0);
+        self.mix.jump(self.params.get(resynth::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -428,7 +430,7 @@ impl StockDevice for Strand {
         if self.channels.len() < CHANNELS {
             return;
         }
-        let wanted = (self.params.index_at(strand::PARTIALS) + 1) * 16;
+        let wanted = (self.params.index_at(resynth::PARTIALS) + 1) * 16;
         let wanted = wanted.min(MAX_PARTIALS);
         // ⛔⛔ **The threshold is in decibels of the SIGNAL.** It used to be
         // compared with the raw transform's magnitude, which for a
@@ -438,14 +440,14 @@ impl StockDevice for Strand {
         // could hear. So the threshold is put into the transform's units.
         #[allow(clippy::cast_precision_loss)]
         let window_gain = FRAME as f64 / 4.0;
-        let threshold = level::from_db(self.params.get(strand::THRESHOLD)) * window_gain;
-        let stretch = self.params.get(strand::STRETCH) / 100.0;
-        let odd_even = self.params.get(strand::ODD_EVEN) / 100.0;
-        let residue = level::from_db(self.params.get(strand::RESIDUE));
-        let pitch = (self.params.get(strand::PITCH) / 12.0).exp2();
-        let blur = self.params.get(strand::BLUR) / 100.0;
-        self.mix.set(self.params.get(strand::MIX) / 100.0);
-        // ⛔ Per SAMPLE (CRD16) — see `Cleave::process`.
+        let threshold = level::from_db(self.params.get(resynth::THRESHOLD)) * window_gain;
+        let stretch = self.params.get(resynth::STRETCH) / 100.0;
+        let odd_even = self.params.get(resynth::ODD_EVEN) / 100.0;
+        let residue = level::from_db(self.params.get(resynth::RESIDUE));
+        let pitch = (self.params.get(resynth::PITCH) / 12.0).exp2();
+        let blur = self.params.get(resynth::BLUR) / 100.0;
+        self.mix.set(self.params.get(resynth::MIX) / 100.0);
+        // ⛔ Per SAMPLE (CRD16) — see `TransientSplit::process`.
         let mix_from = self.mix;
 
         let frames = block.frames();
@@ -562,7 +564,7 @@ impl StockDevice for Strand {
                     }
                     Stft::mirror(spectrum);
                 });
-                // ⛔ Against the dry a frame ago — see `Cleave::process`.
+                // ⛔ Against the dry a frame ago — see `TransientSplit::process`.
                 let aligned = state.dry.tick(dry);
                 lane[index] = mix.mul_add(wet - aligned, aligned);
             }
@@ -572,11 +574,11 @@ impl StockDevice for Strand {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Sift
+// Wavelyne Noise Reduction
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Sift`'s control indices, in panel order.
-mod sift {
+/// `Wavelyne Noise Reduction`'s control indices, in panel order.
+mod noise_reduction {
     /// Whether the noise profile is being learned.
     pub(super) const LEARN: usize = 0;
     /// How far the bed comes down.
@@ -602,33 +604,33 @@ mod sift {
     pub(super) const COUNT: usize = MIX + 1;
 }
 
-/// ⛔ **`Sift`'s frame** — § 2: *"a 4096-point STFT at 1024 hop"*.
+/// ⛔ **`Wavelyne Noise Reduction`'s frame** — § 2: *"a 4096-point STFT at 1024 hop"*.
 ///
-/// ▶ **Longer than `Cleave`'s on purpose.** A noise floor is a *frequency*
+/// ▶ **Longer than `Wavelyne Transient Split`'s on purpose.** A noise floor is a *frequency*
 /// measurement and 4096 resolves it to 12 Hz at 48 kHz, where 1024 resolves it
 /// to 47 — wide enough that a bass note and the hum under it land in the same
 /// bin and the profile learns the note. The 85 ms of time smearing that makes
 /// this wrong for a transient splitter is exactly right here: a noise bed does
 /// not have transients.
-const SIFT_FRAME: usize = 4_096;
+const NOISE_REDUCTION_FRAME: usize = 4_096;
 
 /// How many bins that leaves below and including Nyquist.
-const SIFT_BINS: usize = SIFT_FRAME / 2 + 1;
+const NOISE_REDUCTION_BINS: usize = NOISE_REDUCTION_FRAME / 2 + 1;
 
 /// ⛔ **How many frames the profile averages** — § 2's *"averages 64 frames
 /// into a per-bin noise floor"*. At a 1024 hop that is 1.4 seconds of the
 /// marked region, which is what a producer leaves between takes.
-const SIFT_LEARN_FRAMES: f64 = 64.0;
+const NOISE_REDUCTION_LEARN_FRAMES: f64 = 64.0;
 
 /// ⛔ **The longest median** the `Smoothing` control can ask for.
 ///
 /// ⚠ Sized as a constant because the median sorts **in a fixed array** — a
 /// `Vec` would be an allocation on the audio thread, and a median needs its
 /// values somewhere.
-const SIFT_MEDIAN: usize = 7;
+const NOISE_REDUCTION_MEDIAN: usize = 7;
 
-/// One channel of `Sift`.
-struct SiftChannel {
+/// One channel of `Wavelyne Noise Reduction`.
+struct NoiseReductionChannel {
     /// Its transform.
     stft: Stft,
     /// ⛔ **The learned noise floor**, one magnitude a bin.
@@ -655,7 +657,7 @@ struct SiftChannel {
     /// Where the ring is.
     cursor: usize,
     /// Scratch for the median. ⚠ Fixed, so sorting allocates nothing.
-    sorted: [f64; SIFT_MEDIAN],
+    sorted: [f64; NOISE_REDUCTION_MEDIAN],
     /// ⛔ **The dry signal, delayed by exactly what the transform costs.**
     ///
     /// ▶ **`Delta Listen` is a subtraction, and a subtraction needs both sides
@@ -666,24 +668,24 @@ struct SiftChannel {
     dry: DryPath,
 }
 
-impl SiftChannel {
+impl NoiseReductionChannel {
     /// A channel with everything allocated.
     fn new() -> Self {
         Self {
-            stft: Stft::with_frame(SIFT_FRAME),
-            profile: vec![0.0; SIFT_BINS],
+            stft: Stft::with_frame(NOISE_REDUCTION_FRAME),
+            profile: vec![0.0; NOISE_REDUCTION_BINS],
             learned: 0.0,
-            tracked: vec![0.0; SIFT_BINS],
-            history: vec![1.0; SIFT_BINS * SIFT_MEDIAN],
+            tracked: vec![0.0; NOISE_REDUCTION_BINS],
+            history: vec![1.0; NOISE_REDUCTION_BINS * NOISE_REDUCTION_MEDIAN],
             cursor: 0,
-            sorted: [1.0; SIFT_MEDIAN],
-            dry: DryPath::delayed(SIFT_FRAME),
+            sorted: [1.0; NOISE_REDUCTION_MEDIAN],
+            dry: DryPath::delayed(NOISE_REDUCTION_FRAME),
         }
     }
 }
 
-/// `Sift` — broadband noise removal profiled from the timeline.
-pub(crate) struct Sift {
+/// `Wavelyne Noise Reduction` — broadband noise removal profiled from the timeline.
+pub(crate) struct NoiseReduction {
     /// Its controls.
     params: Params,
     /// Two channels, each with its own profile.
@@ -691,19 +693,21 @@ pub(crate) struct Sift {
     /// ⚠ **Its own, not a shared one.** Hiss on tape is not the same in both
     /// channels, and a profile averaged across them removes the left channel's
     /// noise from the right and leaves a hole where the right's was.
-    channels: Vec<SiftChannel>,
+    channels: Vec<NoiseReductionChannel>,
     /// Dry to wet, smoothed.
     mix: Smoothed,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
 
-impl Sift {
+impl NoiseReduction {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            channels: (0..CHANNELS).map(|_| SiftChannel::new()).collect(),
+            channels: (0..CHANNELS)
+                .map(|_| NoiseReductionChannel::new())
+                .collect(),
             mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
@@ -717,8 +721,8 @@ impl Sift {
     /// had. A median across frames removes a bin that is only occasionally
     /// loud and keeps one that is consistently loud, which is the difference
     /// between noise and signal.
-    fn median(sorted: &mut [f64; SIFT_MEDIAN], count: usize) -> f64 {
-        let count = count.clamp(1, SIFT_MEDIAN);
+    fn median(sorted: &mut [f64; NOISE_REDUCTION_MEDIAN], count: usize) -> f64 {
+        let count = count.clamp(1, NOISE_REDUCTION_MEDIAN);
         // ⚠ Insertion sort: `count` is at most seven and this allocates
         // nothing, which `sort_unstable_by` on a slice also does not — but this
         // way the bound is visible.
@@ -735,7 +739,7 @@ impl Sift {
     }
 }
 
-impl StockDevice for Sift {
+impl StockDevice for NoiseReduction {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -747,13 +751,15 @@ impl StockDevice for Sift {
         // at 44.1 kHz describes the wrong bands at 48. ⚠ `reset` is a transport
         // move and must keep it: losing a learned profile because a producer
         // pressed stop is losing their work.
-        self.channels = (0..CHANNELS).map(|_| SiftChannel::new()).collect();
+        self.channels = (0..CHANNELS)
+            .map(|_| NoiseReductionChannel::new())
+            .collect();
         self.mix.prepare(sample_rate);
         self.settle();
     }
 
     fn settle(&mut self) {
-        self.mix.jump(self.params.get(sift::MIX) / 100.0);
+        self.mix.jump(self.params.get(noise_reduction::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -786,28 +792,31 @@ impl StockDevice for Sift {
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let learning = self.params.on(sift::LEARN);
-        let reduction = level::from_db(-self.params.get(sift::REDUCTION));
-        let oversubtract = self.params.get(sift::OVERSUBTRACT);
-        let floor = level::from_db(self.params.get(sift::FLOOR));
+        let learning = self.params.on(noise_reduction::LEARN);
+        let reduction = level::from_db(-self.params.get(noise_reduction::REDUCTION));
+        let oversubtract = self.params.get(noise_reduction::OVERSUBTRACT);
+        let floor = level::from_db(self.params.get(noise_reduction::FLOOR));
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let smoothing = (self.params.get(sift::SMOOTHING) as usize).clamp(1, SIFT_MEDIAN);
-        let bias = self.params.get(sift::BIAS).max(20.0);
-        let delta = self.params.on(sift::DELTA);
-        self.mix.set(self.params.get(sift::MIX) / 100.0);
-        // ⛔ Per SAMPLE (CRD16) — see `Cleave::process`.
+        let smoothing =
+            (self.params.get(noise_reduction::SMOOTHING) as usize).clamp(1, NOISE_REDUCTION_MEDIAN);
+        let bias = self.params.get(noise_reduction::BIAS).max(20.0);
+        let delta = self.params.on(noise_reduction::DELTA);
+        self.mix.set(self.params.get(noise_reduction::MIX) / 100.0);
+        // ⛔ Per SAMPLE (CRD16) — see `TransientSplit::process`.
         let mix_from = self.mix;
 
         // ⛔ **A hop's worth of time, not a block's.** The gain moves once a
         // frame, so the coefficients are per HOP — a per-sample time constant
         // applied at the hop rate is four times too fast at 75 % overlap.
         #[allow(clippy::cast_precision_loss)]
-        let hop_s = (SIFT_FRAME / 4) as f64 / self.sample_rate;
-        let attack = 1.0 - (-hop_s / (self.params.get(sift::ATTACK) / 1_000.0).max(1e-4)).exp();
-        let release = 1.0 - (-hop_s / (self.params.get(sift::RELEASE) / 1_000.0).max(1e-4)).exp();
+        let hop_s = (NOISE_REDUCTION_FRAME / 4) as f64 / self.sample_rate;
+        let attack =
+            1.0 - (-hop_s / (self.params.get(noise_reduction::ATTACK) / 1_000.0).max(1e-4)).exp();
+        let release =
+            1.0 - (-hop_s / (self.params.get(noise_reduction::RELEASE) / 1_000.0).max(1e-4)).exp();
 
         #[allow(clippy::cast_precision_loss)]
-        let bin_hz = self.sample_rate / SIFT_FRAME as f64;
+        let bin_hz = self.sample_rate / NOISE_REDUCTION_FRAME as f64;
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
@@ -837,9 +846,9 @@ impl StockDevice for Sift {
                     // estimate that keeps following — a running mean over the
                     // last 64 frames.
                     if learning {
-                        *learned = (*learned + 1.0).min(SIFT_LEARN_FRAMES);
+                        *learned = (*learned + 1.0).min(NOISE_REDUCTION_LEARN_FRAMES);
                     }
-                    for bin in 0..SIFT_BINS {
+                    for bin in 0..NOISE_REDUCTION_BINS {
                         let magnitude = spectrum[bin].re.hypot(spectrum[bin].im);
 
                         if learning {
@@ -920,18 +929,19 @@ impl StockDevice for Sift {
 
                         // ⛔ The median across frames, last, so a bin that is
                         // only occasionally loud cannot open the gain on its
-                        // own — see `Sift::median`.
-                        history[*cursor * SIFT_BINS + bin] = wanted;
+                        // own — see `NoiseReduction::median`.
+                        history[*cursor * NOISE_REDUCTION_BINS + bin] = wanted;
                         for (slot, value) in sorted.iter_mut().enumerate().take(smoothing) {
-                            let from = (*cursor + SIFT_MEDIAN - slot) % SIFT_MEDIAN;
-                            *value = history[from * SIFT_BINS + bin];
+                            let from =
+                                (*cursor + NOISE_REDUCTION_MEDIAN - slot) % NOISE_REDUCTION_MEDIAN;
+                            *value = history[from * NOISE_REDUCTION_BINS + bin];
                         }
-                        let gain = Sift::median(sorted, smoothing);
+                        let gain = NoiseReduction::median(sorted, smoothing);
 
                         spectrum[bin] =
                             Complex::new(spectrum[bin].re * gain, spectrum[bin].im * gain);
                     }
-                    *cursor = (*cursor + 1) % SIFT_MEDIAN;
+                    *cursor = (*cursor + 1) % NOISE_REDUCTION_MEDIAN;
                     Stft::mirror(spectrum);
                 });
 
@@ -955,11 +965,11 @@ impl StockDevice for Sift {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Ply
+// Wavelyne Harmony
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `Ply`'s control indices, in panel order.
-mod ply {
+/// `Wavelyne Harmony`'s control indices, in panel order.
+mod harmony {
     /// Which track its chords come from.
     pub(super) const SOURCE: usize = 0;
     /// How many voices it adds.
@@ -985,24 +995,24 @@ mod ply {
     pub(super) const COUNT: usize = MIX + 1;
 }
 
-/// ⛔ **`Ply`'s frame** — § 2's *"a 4096-point phase-locked STFT at 1024 hop"*.
+/// ⛔ **`Wavelyne Harmony`'s frame** — § 2's *"a 4096-point phase-locked STFT at 1024 hop"*.
 ///
 /// ⚠ Long on purpose: a harmoniser has to resolve the partials it is moving,
 /// and at 1024 two partials a semitone apart at the bottom of a bass land in
 /// one bin. The 85 ms of time smearing is what a harmoniser costs.
-const PLY_FRAME: usize = 4_096;
+const HARMONY_FRAME: usize = 4_096;
 
 /// How many bins that leaves below and including Nyquist.
-const PLY_BINS: usize = PLY_FRAME / 2 + 1;
+const HARMONY_BINS: usize = HARMONY_FRAME / 2 + 1;
 
 /// ⛔ **How many voices it can add.** § 2's *"Voices count"*; four is a full
 /// chord above the part that is already there.
-const PLY_VOICES: usize = 4;
+const HARMONY_VOICES: usize = 4;
 
 /// ⛔ **The longest a voice can be held back** — § 2's *"Humanize ms"* goes to
 /// fifty, and the ring is sized for its maximum so the control can be moved
 /// without allocating.
-const PLY_HUMANIZE_MS: f64 = 50.0;
+const HARMONY_HUMANIZE_MS: f64 = 50.0;
 
 /// ⛔ **How many cepstral bands hold the formants** — § 2's *"a 40-band
 /// cepstral envelope"*.
@@ -1015,10 +1025,10 @@ const PLY_HUMANIZE_MS: f64 = 50.0;
 ///
 /// ⚠ Forty quefrency bins at a 4096 frame is a resonance every ~600 Hz, which
 /// is coarse enough to miss the harmonics and fine enough to keep a vowel.
-const PLY_CEPSTRUM: usize = 40;
+const HARMONY_CEPSTRUM: usize = 40;
 
 /// One voice of one channel — a phase vocoder with its own history.
-struct PlyVoice {
+struct HarmonyVoice {
     /// Its transform.
     stft: Stft,
     /// ⛔ The phase each bin had last frame, for the true-frequency estimate.
@@ -1053,20 +1063,20 @@ struct PlyVoice {
     late_cursor: usize,
 }
 
-impl PlyVoice {
+impl HarmonyVoice {
     /// A voice with everything allocated.
     fn new() -> Self {
         Self {
-            stft: Stft::with_frame(PLY_FRAME),
-            last_phase: vec![0.0; PLY_BINS],
-            sum_phase: vec![0.0; PLY_BINS],
-            magnitude: vec![0.0; PLY_BINS],
-            frequency: vec![0.0; PLY_BINS],
-            shifted_magnitude: vec![0.0; PLY_BINS],
-            phase: vec![0.0; PLY_BINS],
-            shifted_phase: vec![0.0; PLY_BINS],
-            envelope: vec![1.0; PLY_BINS],
-            cepstrum: vec![Complex::ZERO; PLY_FRAME],
+            stft: Stft::with_frame(HARMONY_FRAME),
+            last_phase: vec![0.0; HARMONY_BINS],
+            sum_phase: vec![0.0; HARMONY_BINS],
+            magnitude: vec![0.0; HARMONY_BINS],
+            frequency: vec![0.0; HARMONY_BINS],
+            shifted_magnitude: vec![0.0; HARMONY_BINS],
+            phase: vec![0.0; HARMONY_BINS],
+            shifted_phase: vec![0.0; HARMONY_BINS],
+            envelope: vec![1.0; HARMONY_BINS],
+            cepstrum: vec![Complex::ZERO; HARMONY_FRAME],
             // ⚠ At the gate rate this is 2 400 frames; a session at 192 kHz
             // needs four times that, and `prepare` re-sizes it there.
             late: vec![0.0; 1],
@@ -1077,7 +1087,7 @@ impl PlyVoice {
     /// ⛔ **Size the lateness ring for `sample_rate`.** Off the audio thread.
     fn prepare(&mut self, sample_rate: f64) {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let frames = (PLY_HUMANIZE_MS * sample_rate / 1_000.0).ceil() as usize;
+        let frames = (HARMONY_HUMANIZE_MS * sample_rate / 1_000.0).ceil() as usize;
         self.late = vec![0.0; frames.max(1)];
         self.late_cursor = 0;
     }
@@ -1093,12 +1103,12 @@ impl PlyVoice {
     }
 }
 
-/// `Ply` — a harmoniser that follows the song's actual chords.
-pub(crate) struct Ply {
+/// `Wavelyne Harmony` — a harmoniser that follows the song's actual chords.
+pub(crate) struct Harmony {
     /// Its controls.
     params: Params,
     /// Two channels of up to [`PLY_VOICES`] voices.
-    channels: Vec<Vec<PlyVoice>>,
+    channels: Vec<Vec<HarmonyVoice>>,
     /// ⛔ The chord it last chose, so a gate can ask what it read.
     chord: PitchSet,
     /// ⛔⛔ **THE DRY SIGNAL, DELAYED BY WHAT THE TRANSFORM COSTS.**
@@ -1121,16 +1131,16 @@ pub(crate) struct Ply {
     sample_rate: f64,
 }
 
-impl Ply {
+impl Harmony {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
             channels: (0..CHANNELS)
-                .map(|_| (0..PLY_VOICES).map(|_| PlyVoice::new()).collect())
+                .map(|_| (0..HARMONY_VOICES).map(|_| HarmonyVoice::new()).collect())
                 .collect(),
             chord: PitchSet::new(),
-            dry: core::array::from_fn(|_| DryPath::delayed(PLY_FRAME)),
+            dry: core::array::from_fn(|_| DryPath::delayed(HARMONY_FRAME)),
             mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
@@ -1155,13 +1165,13 @@ impl Ply {
     /// actually written at this bar.
     fn chord_of(&self, context: &Context) -> PitchSet {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let source = self.params.get(ply::SOURCE) as usize;
+        let source = self.params.get(harmony::SOURCE) as usize;
         if source == 0 {
             return PitchSet::new();
         }
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let bars = self.params.get(ply::LOOKAHEAD) as u32;
-        // ⚠ A bar is four beats, which is the same assumption `Yield` makes and
+        let bars = self.params.get(harmony::LOOKAHEAD) as u32;
+        // ⚠ A bar is four beats, which is the same assumption `Wavelyne Range Avoid` makes and
         // for the same reason — `Context` carries no time signature.
         context.sounding_within(source, (bars * 4).min(2))
     }
@@ -1191,7 +1201,7 @@ impl Ply {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let first = low as usize;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let last = (high as usize).min(PLY_BINS / HARMONICS);
+        let last = (high as usize).min(HARMONY_BINS / HARMONICS);
         if first >= last {
             return None;
         }
@@ -1204,7 +1214,7 @@ impl Ply {
                 // between two bins still counts towards its own fundamental.
                 let at = bin * harmonic;
                 let here = magnitude[at]
-                    .max(magnitude[(at + 1).min(PLY_BINS - 1)])
+                    .max(magnitude[(at + 1).min(HARMONY_BINS - 1)])
                     .max(magnitude[at.saturating_sub(1)]);
                 product *= here;
             }
@@ -1243,15 +1253,19 @@ impl Ply {
     fn envelope_of(magnitude: &[f64], cepstrum: &mut [Complex], envelope: &mut [f64]) {
         // ⚠ The log spectrum, mirrored, so the cepstrum is real.
         for (bin, slot) in cepstrum.iter_mut().enumerate() {
-            let from = if bin < PLY_BINS { bin } else { PLY_FRAME - bin };
+            let from = if bin < HARMONY_BINS {
+                bin
+            } else {
+                HARMONY_FRAME - bin
+            };
             let value = magnitude.get(from).copied().unwrap_or(0.0).max(1e-12);
             *slot = Complex::new(value.ln(), 0.0);
         }
         crate::fft::transform(cepstrum);
         // ⛔ **The lifter.** Everything above the cut is the harmonic comb.
         for (bin, slot) in cepstrum.iter_mut().enumerate() {
-            let quefrency = bin.min(PLY_FRAME - bin);
-            if quefrency > PLY_CEPSTRUM {
+            let quefrency = bin.min(HARMONY_FRAME - bin);
+            if quefrency > HARMONY_CEPSTRUM {
                 *slot = Complex::ZERO;
             }
         }
@@ -1260,14 +1274,14 @@ impl Ply {
         // reversal; the scale is what matters here and the reversal does not,
         // because the log spectrum is symmetric.
         #[allow(clippy::cast_precision_loss)]
-        let scale = 1.0 / PLY_FRAME as f64;
-        for bin in 0..PLY_BINS {
+        let scale = 1.0 / HARMONY_FRAME as f64;
+        for bin in 0..HARMONY_BINS {
             envelope[bin] = (cepstrum[bin].re * scale).exp().max(1e-12);
         }
     }
 }
 
-impl StockDevice for Ply {
+impl StockDevice for Harmony {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -1288,7 +1302,7 @@ impl StockDevice for Ply {
     }
 
     fn settle(&mut self) {
-        self.mix.jump(self.params.get(ply::MIX) / 100.0);
+        self.mix.jump(self.params.get(harmony::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -1302,7 +1316,7 @@ impl StockDevice for Ply {
     fn latency_samples(&self) -> u32 {
         // ⛔ § 2: *"latency fixed at 4096 samples"*.
         #[allow(clippy::cast_possible_truncation)]
-        let samples = PLY_FRAME as u32;
+        let samples = HARMONY_FRAME as u32;
         samples
     }
 
@@ -1326,28 +1340,28 @@ impl StockDevice for Ply {
         let chord = self.chord_of(&block.context);
         self.chord = chord;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let voices = (self.params.get(ply::VOICES) as usize).clamp(1, PLY_VOICES);
-        let formant_cents = self.params.get(ply::FORMANT);
-        let spread_cents = self.params.get(ply::SPREAD);
-        let low_cut = self.params.get(ply::LOW_CUT);
-        let humanize_ms = self.params.get(ply::HUMANIZE);
-        let pan = self.params.get(ply::PAN) / 100.0;
-        self.mix.set(self.params.get(ply::MIX) / 100.0);
-        // ⛔ Per SAMPLE (CRD16) — see `Cleave::process`.
+        let voices = (self.params.get(harmony::VOICES) as usize).clamp(1, HARMONY_VOICES);
+        let formant_cents = self.params.get(harmony::FORMANT);
+        let spread_cents = self.params.get(harmony::SPREAD);
+        let low_cut = self.params.get(harmony::LOW_CUT);
+        let humanize_ms = self.params.get(harmony::HUMANIZE);
+        let pan = self.params.get(harmony::PAN) / 100.0;
+        self.mix.set(self.params.get(harmony::MIX) / 100.0);
+        // ⛔ Per SAMPLE (CRD16) — see `TransientSplit::process`.
         let mix_from = self.mix;
 
         #[allow(clippy::cast_precision_loss)]
-        let hop = (PLY_FRAME / 4) as f64;
+        let hop = (HARMONY_FRAME / 4) as f64;
         #[allow(clippy::cast_precision_loss)]
-        let bin_hz = self.sample_rate / PLY_FRAME as f64;
-        let expected = core::f64::consts::TAU * hop / PLY_FRAME as f64;
+        let bin_hz = self.sample_rate / HARMONY_FRAME as f64;
+        let expected = core::f64::consts::TAU * hop / HARMONY_FRAME as f64;
 
         // ⛔ **Each voice's lateness and place in the image, once a block.**
         // ⚠ Both depend on the voice and the controls alone — a `pan_gains`
         // (a `sin` and a `cos`) and a lateness were solved per voice per
         // sample, twice over, for numbers that cannot move inside a block.
-        let mut lateness = [0_usize; PLY_VOICES];
-        let mut placed = [(0.0_f64, 0.0_f64); PLY_VOICES];
+        let mut lateness = [0_usize; HARMONY_VOICES];
+        let mut placed = [(0.0_f64, 0.0_f64); HARMONY_VOICES];
         for voice in 0..voices {
             #[allow(
                 clippy::cast_possible_truncation,
@@ -1403,13 +1417,14 @@ impl StockDevice for Ply {
                         // ⛔ **Analysis: magnitude and TRUE frequency.**
                         let mut loudest = 0.0;
                         let mut loudest_bin = 0;
-                        for bin in 0..PLY_BINS {
+                        for bin in 0..HARMONY_BINS {
                             let real = spectrum[bin].re;
                             let imaginary = spectrum[bin].im;
                             let size = real.hypot(imaginary);
                             let phase = imaginary.atan2(real);
                             #[allow(clippy::cast_precision_loss)]
-                            let drift = Ply::wrap(phase - last_phase[bin] - bin as f64 * expected);
+                            let drift =
+                                Harmony::wrap(phase - last_phase[bin] - bin as f64 * expected);
                             last_phase[bin] = phase;
                             phase_of[bin] = phase;
                             magnitude[bin] = size;
@@ -1417,7 +1432,7 @@ impl StockDevice for Ply {
                             #[allow(clippy::cast_precision_loss)]
                             {
                                 frequency[bin] = bin as f64
-                                    + drift * PLY_FRAME as f64 / (core::f64::consts::TAU * hop);
+                                    + drift * HARMONY_FRAME as f64 / (core::f64::consts::TAU * hop);
                             }
                             if size > loudest {
                                 loudest = size;
@@ -1426,16 +1441,16 @@ impl StockDevice for Ply {
                         }
 
                         // ⛔ **The formant envelope, taken BEFORE the shift.**
-                        Ply::envelope_of(magnitude, cepstrum, envelope);
+                        Harmony::envelope_of(magnitude, cepstrum, envelope);
 
                         // ⛔ **What the part is playing.** The fundamental is
                         // found by the harmonic product spectrum — see
-                        // `Ply::fundamental` for why the loudest bin is not it
+                        // `Harmony::fundamental` for why the loudest bin is not it
                         // — and then read at that bin's TRUE frequency, which
                         // is accurate to a fraction of a cent where a bin
                         // centre is four hundred.
                         let root =
-                            Ply::fundamental(magnitude, bin_hz, loudest).unwrap_or(loudest_bin);
+                            Harmony::fundamental(magnitude, bin_hz, loudest).unwrap_or(loudest_bin);
                         #[allow(clippy::cast_precision_loss)]
                         let played_hz = frequency[root].max(0.0) * bin_hz;
                         let played_note = if played_hz > 20.0 {
@@ -1451,7 +1466,7 @@ impl StockDevice for Ply {
                         } else {
                             0.0
                         };
-                        let ratio = match ply_target(params, voice, chord, played_note) {
+                        let ratio = match harmony_target(params, voice, chord, played_note) {
                             Some(note) if played_hz > 20.0 => {
                                 ((note + detune / 100.0 - played_note) / 12.0).exp2()
                             }
@@ -1483,7 +1498,7 @@ impl StockDevice for Ply {
                         // side rather than one: a Hann mainlobe is four bins
                         // wide, so a one-bin test finds two peaks per partial.
                         let mut previous_peak: Option<usize> = None;
-                        for bin in 2..PLY_BINS - 2 {
+                        for bin in 2..HARMONY_BINS - 2 {
                             let size = magnitude[bin];
                             if size <= 0.0
                                 || size < magnitude[bin - 1]
@@ -1502,8 +1517,8 @@ impl StockDevice for Ply {
 
                             // ⚠ The region reaches halfway to each neighbour.
                             let lower = previous_peak.map_or(0, |last| last.midpoint(bin) + 1);
-                            let mut upper = PLY_BINS - 1;
-                            for ahead in bin + 1..PLY_BINS - 2 {
+                            let mut upper = HARMONY_BINS - 1;
+                            for ahead in bin + 1..HARMONY_BINS - 2 {
                                 let size = magnitude[ahead];
                                 if size >= magnitude[ahead - 1]
                                     && size >= magnitude[ahead + 1]
@@ -1521,23 +1536,23 @@ impl StockDevice for Ply {
                             // frequency it was measured at, times the ratio.
                             #[allow(clippy::cast_precision_loss)]
                             let advance = frequency[bin] * ratio * core::f64::consts::TAU * hop
-                                / PLY_FRAME as f64;
+                                / HARMONY_FRAME as f64;
                             #[allow(
                                 clippy::cast_possible_truncation,
                                 clippy::cast_sign_loss,
                                 clippy::cast_precision_loss
                             )]
                             let landing = (bin as f64 * ratio).round() as usize;
-                            if landing >= PLY_BINS {
+                            if landing >= HARMONY_BINS {
                                 continue;
                             }
-                            sum_phase[landing] = Ply::wrap(sum_phase[landing] + advance);
+                            sum_phase[landing] = Harmony::wrap(sum_phase[landing] + advance);
                             let locked = sum_phase[landing];
 
-                            for source in lower..=upper.min(PLY_BINS - 1) {
+                            for source in lower..=upper.min(HARMONY_BINS - 1) {
                                 let offset = source as isize - bin as isize;
                                 let into = landing as isize + offset;
-                                if into < 0 || into as usize >= PLY_BINS {
+                                if into < 0 || into as usize >= HARMONY_BINS {
                                     continue;
                                 }
                                 #[allow(clippy::cast_sign_loss)]
@@ -1551,13 +1566,13 @@ impl StockDevice for Ply {
                                 // ⚠ **Identity locking**: the skirt keeps its
                                 // phase relationship to its own peak.
                                 shifted_phase[into] =
-                                    Ply::wrap(locked + (phase_of[source] - phase_of[bin]));
+                                    Harmony::wrap(locked + (phase_of[source] - phase_of[bin]));
                             }
                         }
 
                         // ⛔ **Synthesis: the envelope goes back on.**
                         let formant = (formant_cents / 1_200.0).exp2();
-                        for bin in 0..PLY_BINS {
+                        for bin in 0..HARMONY_BINS {
                             // ⚠ The envelope is read at a shifted place when the
                             // producer moves the formants, and at the same place
                             // when they do not.
@@ -1566,7 +1581,8 @@ impl StockDevice for Ply {
                                 clippy::cast_sign_loss,
                                 clippy::cast_precision_loss
                             )]
-                            let from = ((bin as f64 / formant).round() as usize).min(PLY_BINS - 1);
+                            let from =
+                                ((bin as f64 / formant).round() as usize).min(HARMONY_BINS - 1);
                             let size = shifted_magnitude[bin] * envelope[from];
                             spectrum[bin] = Complex::new(
                                 size * shifted_phase[bin].cos(),
@@ -1615,12 +1631,12 @@ impl StockDevice for Ply {
     }
 }
 
-/// ⛔ **`Ply::target`, as a free function.**
+/// ⛔ **`Harmony::target`, as a free function.**
 ///
 /// ⚠ The shift happens inside a closure that already holds `&mut` borrows of
 /// half of `self`; a method would need `&self` at the same time. Passing the
 /// parameters is what keeps the borrow checker and the reader both happy.
-fn ply_target(params: &Params, voice: usize, chord: PitchSet, played: f64) -> Option<f64> {
+fn harmony_target(params: &Params, voice: usize, chord: PitchSet, played: f64) -> Option<f64> {
     let mut tones = [0_u8; 12];
     let mut found = 0;
     for note in 0..128_u8 {
@@ -1629,7 +1645,7 @@ fn ply_target(params: &Params, voice: usize, chord: PitchSet, played: f64) -> Op
             found += 1;
         }
     }
-    match params.index_at(ply::INTERVALS) {
+    match params.index_at(harmony::INTERVALS) {
         // ⛔ **Octaves** — the honest answer when no track is nominated.
         1 => {
             #[allow(clippy::cast_precision_loss)]
@@ -1659,8 +1675,8 @@ mod tests {
     #[test]
     fn the_control_indices_name_the_controls_the_registry_has() {
         for (type_id, count, first) in [
-            ("cleave", cleave::COUNT, "split"),
-            ("strand", strand::COUNT, "partials"),
+            ("transient_split", transient_split::COUNT, "split"),
+            ("resynth", resynth::COUNT, "partials"),
         ] {
             let spec = registry::find(type_id).expect("in the roster");
             assert_eq!(spec.params.len(), count, "{type_id}");
@@ -1671,7 +1687,7 @@ mod tests {
     #[test]
     fn a_median_is_the_middle_and_not_the_mean() {
         // ⛔ A mean is dragged by one loud outlier and a median is not, which is
-        // the entire reason `Cleave` uses one: a transient IS an outlier.
+        // the entire reason `Wavelyne Transient Split` uses one: a transient IS an outlier.
         assert!((median(&[1.0, 2.0, 3.0]) - 2.0).abs() < 1e-12);
         assert!((median(&[3.0, 1.0, 2.0]) - 2.0).abs() < 1e-12);
         assert!((median(&[1.0, 2.0, 100.0]) - 2.0).abs() < 1e-12);
@@ -1685,10 +1701,10 @@ mod tests {
         // must survive Tonal-only and vanish under Transient-only.
         let input = sine(1_000.0, 0.5, 1 << 15, GATE_RATE);
         let heard = |listen: f64| -> f64 {
-            let mut cleave = device("cleave");
-            cleave.set_param(cleave::LISTEN, listen);
-            cleave.set_param(cleave::MIX, 100.0);
-            let out = render(cleave.as_mut(), &input, 128);
+            let mut transient_split = device("transient_split");
+            transient_split.set_param(transient_split::LISTEN, listen);
+            transient_split.set_param(transient_split::MIX, 100.0);
+            let out = render(transient_split.as_mut(), &input, 128);
             crate::testing::magnitude_at(&out[FRAME * 8..], 1_000.0, GATE_RATE)
         };
         let tonal = heard(2.0);
@@ -1712,10 +1728,10 @@ mod tests {
             input[FRAME * 4 + at * 4_096] = 1.0;
         }
         let heard = |listen: f64| -> f64 {
-            let mut cleave = device("cleave");
-            cleave.set_param(cleave::LISTEN, listen);
-            cleave.set_param(cleave::MIX, 100.0);
-            let out = render(cleave.as_mut(), &input, 128);
+            let mut transient_split = device("transient_split");
+            transient_split.set_param(transient_split::LISTEN, listen);
+            transient_split.set_param(transient_split::MIX, 100.0);
+            let out = render(transient_split.as_mut(), &input, 128);
             out[FRAME * 6..]
                 .iter()
                 .fold(0.0_f64, |worst, s| worst.max(s.abs()))
@@ -1734,17 +1750,17 @@ mod tests {
 
     #[test]
     fn a_resynthesiser_keeps_the_partials_it_finds() {
-        // ⚠ At its defaults `Strand` should rebuild what it was given rather
+        // ⚠ At its defaults `Wavelyne Resynth` should rebuild what it was given rather
         // than replacing it — a resynthesiser whose neutral setting was a
         // different sound would be one nobody could reach for.
         let input = sine(800.0, 0.5, 1 << 15, GATE_RATE);
-        let mut strand = device("strand");
-        strand.set_param(strand::MIX, 100.0);
-        strand.set_param(strand::PITCH, 0.0);
-        strand.set_param(strand::STRETCH, 0.0);
-        strand.set_param(strand::ODD_EVEN, 0.0);
-        strand.set_param(strand::BLUR, 0.0);
-        let out = render(strand.as_mut(), &input, 128);
+        let mut resynth = device("resynth");
+        resynth.set_param(resynth::MIX, 100.0);
+        resynth.set_param(resynth::PITCH, 0.0);
+        resynth.set_param(resynth::STRETCH, 0.0);
+        resynth.set_param(resynth::ODD_EVEN, 0.0);
+        resynth.set_param(resynth::BLUR, 0.0);
+        let out = render(resynth.as_mut(), &input, 128);
         let kept = crate::testing::magnitude_at(&out[FRAME * 8..], 800.0, GATE_RATE);
         assert!(kept > 0.2, "the partial was lost: {kept}");
     }
@@ -1754,12 +1770,12 @@ mod tests {
         // ⛔ **The partials are MOVED, not filtered.** A device that scaled the
         // bins in place could not transpose at all.
         let input = sine(500.0, 0.5, 1 << 15, GATE_RATE);
-        let mut strand = device("strand");
-        strand.set_param(strand::MIX, 100.0);
-        strand.set_param(strand::PITCH, 12.0);
-        strand.set_param(strand::RESIDUE, -90.0);
-        strand.set_param(strand::BLUR, 0.0);
-        let out = render(strand.as_mut(), &input, 128);
+        let mut resynth = device("resynth");
+        resynth.set_param(resynth::MIX, 100.0);
+        resynth.set_param(resynth::PITCH, 12.0);
+        resynth.set_param(resynth::RESIDUE, -90.0);
+        resynth.set_param(resynth::BLUR, 0.0);
+        let out = render(resynth.as_mut(), &input, 128);
         let settled = &out[FRAME * 8..];
         // ⛔ **Band energy, not a correlation at an exact frequency.** ▶ A bin
         // shift lands a partial on the nearest bin CENTRE — 984 Hz for an
@@ -1795,7 +1811,7 @@ mod tests {
         // ⛔ A frame cannot be analysed until it has arrived. That is not a
         // choice and it is not optional; what would be wrong is not declaring
         // it, which would put the track a frame early against everything else.
-        for type_id in ["cleave", "strand"] {
+        for type_id in ["transient_split", "resynth"] {
             let mut device = device(type_id);
             let declared = device.latency_samples() as usize;
             assert_eq!(declared, FRAME, "{type_id}");
@@ -1809,7 +1825,7 @@ mod tests {
 
     #[test]
     fn neither_makes_a_sound_out_of_silence() {
-        for type_id in ["cleave", "strand"] {
+        for type_id in ["transient_split", "resynth"] {
             assert!(silence_in_silence_out(type_id), "{type_id}");
         }
     }
@@ -1819,22 +1835,22 @@ mod tests {
         // ⛔⛔ **The dry was the sample that had just arrived and the wet was a
         // frame old.** At any Mix but 0 and 100 that is a 1 024-sample comb:
         // a 1 kHz tone at 50 % came out six decibels down, and the notches sat
-        // every 47 Hz across the band. `Sift` got this right with a
-        // `DryPath`; `Cleave` and `Strand` did not have one.
-        for type_id in ["cleave", "strand"] {
+        // every 47 Hz across the band. `Wavelyne Noise Reduction` got this right with a
+        // `DryPath`; `Wavelyne Transient Split` and `Wavelyne Resynth` did not have one.
+        for type_id in ["transient_split", "resynth"] {
             let mut device = device(type_id);
             device.set_param(
-                if type_id == "cleave" {
-                    cleave::MIX
+                if type_id == "transient_split" {
+                    transient_split::MIX
                 } else {
-                    strand::MIX
+                    resynth::MIX
                 },
                 50.0,
             );
-            if type_id == "strand" {
+            if type_id == "resynth" {
                 // ⚠ Residue at unity so the wet is the input too, and the
                 // only thing that can differ is the alignment.
-                device.set_param(strand::RESIDUE, 0.0);
+                device.set_param(resynth::RESIDUE, 0.0);
             }
             let input = sine(1_000.0, 0.5, 1 << 15, GATE_RATE);
             let out = render(device.as_mut(), &input, 480);
@@ -1855,15 +1871,15 @@ mod tests {
         // partials at −108 dBFS, and every control that moved it moved
         // something nobody could hear.
         let run = |amplitude_db: f64| -> f64 {
-            let mut strand = device("strand");
-            strand.set_param(strand::THRESHOLD, -30.0);
-            strand.set_param(strand::RESIDUE, -90.0);
-            strand.set_param(strand::MIX, 100.0);
+            let mut resynth = device("resynth");
+            resynth.set_param(resynth::THRESHOLD, -30.0);
+            resynth.set_param(resynth::RESIDUE, -90.0);
+            resynth.set_param(resynth::MIX, 100.0);
             let amplitude = level::from_db(amplitude_db);
             // ⚠ On a bin centre (bin 22), so the partial is one peak and its
             // two neighbours and nothing leaks past them.
             let input = sine(1_031.25, amplitude, 1 << 15, GATE_RATE);
-            let out = render(strand.as_mut(), &input, 480);
+            let out = render(resynth.as_mut(), &input, 480);
             let kept = crate::testing::magnitude_at(&out[FRAME * 8..], 1_031.25, GATE_RATE);
             level::to_db(kept / amplitude)
         };
@@ -1944,15 +1960,15 @@ mod tests {
     /// device, which is what a producer does: arm `Learn`, play the silence,
     /// disarm, play the take.
     fn sifted(device: &mut dyn StockDevice, bed: &[f64], signal: &[f64]) -> Vec<f64> {
-        device.set_param(sift::LEARN, 1.0);
+        device.set_param(noise_reduction::LEARN, 1.0);
         let _ = crate::testing::render(device, bed, 512);
-        device.set_param(sift::LEARN, 0.0);
+        device.set_param(noise_reduction::LEARN, 0.0);
         crate::testing::render(device, signal, 512)
     }
 
     #[test]
     fn sifts_index_constants_name_the_controls_the_registry_has() {
-        let spec = registry::find("sift").expect("in the roster");
+        let spec = registry::find("noise_reduction").expect("in the roster");
         let ids = [
             "learn",
             "reduction",
@@ -1965,7 +1981,7 @@ mod tests {
             "delta",
             "mix",
         ];
-        assert_eq!(spec.params.len(), sift::COUNT);
+        assert_eq!(spec.params.len(), noise_reduction::COUNT);
         assert_eq!(spec.params.len(), ids.len());
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
@@ -1973,14 +1989,14 @@ mod tests {
     }
 
     #[test]
-    fn sift_declares_exactly_four_thousand_and_ninety_six_samples() {
+    fn noise_reduction_declares_exactly_four_thousand_and_ninety_six_samples() {
         // ⛔⛔ **THE REALISM LOCK**, § 2: *"latency exactly 4096 samples"*.
         //
         // ▶ **Declared AND measured.** A device that reported the right number
         // and delayed by a different one would put every take on the track out
         // of time with the rest of the session, and the graph would compensate
         // for a lie.
-        let mut device = registry::build("sift", GATE_RATE, 512).expect("built");
+        let mut device = registry::build("noise_reduction", GATE_RATE, 512).expect("built");
         assert_eq!(device.latency_samples(), 4_096);
 
         // ⚠ Measured with the device passing audio through untouched: nothing
@@ -1989,7 +2005,7 @@ mod tests {
             crate::testing::measure_latency(device.as_mut(), 1 << 14).expect("an impulse came out");
         let declared = device.latency_samples() as usize;
         assert!(
-            measured.abs_diff(declared) <= SIFT_FRAME / 4,
+            measured.abs_diff(declared) <= NOISE_REDUCTION_FRAME / 4,
             "declared {declared} samples and delayed {measured}"
         );
     }
@@ -2013,8 +2029,8 @@ mod tests {
         // which is what attack and release are FOR — the first version of this
         // gate set both to a millisecond and measured the device with its own
         // mechanism switched off.
-        let mut device = registry::build("sift", GATE_RATE, 512).expect("built");
-        device.set_param(sift::REDUCTION, REDUCTION);
+        let mut device = registry::build("noise_reduction", GATE_RATE, 512).expect("built");
+        device.set_param(noise_reduction::REDUCTION, REDUCTION);
 
         let learn = pink(1 << 18, -40.0, 1);
         let work = pink(1 << 18, -40.0, 2);
@@ -2076,8 +2092,8 @@ mod tests {
         // ▶ **This is the half that makes the other half worth having.** Any
         // device can take 12 dB off a noise bed by turning everything down
         // 12 dB. What a denoiser owes is that the programme comes through.
-        let mut device = registry::build("sift", GATE_RATE, 512).expect("built");
-        device.set_param(sift::REDUCTION, 12.0);
+        let mut device = registry::build("noise_reduction", GATE_RATE, 512).expect("built");
+        device.set_param(noise_reduction::REDUCTION, 12.0);
 
         let learn = pink(1 << 17, -40.0, 3);
         // ⚠ The tone ON TOP of a bed of the same kind, because a tone in pure
@@ -2105,8 +2121,8 @@ mod tests {
         // ⛔ **The presence half of every gate above.** A device that simply
         // attenuated would pass the bed measurement; this is what it cannot
         // pass. With no profile the output is the input, delayed.
-        let mut device = registry::build("sift", GATE_RATE, 512).expect("built");
-        device.set_param(sift::REDUCTION, 48.0);
+        let mut device = registry::build("noise_reduction", GATE_RATE, 512).expect("built");
+        device.set_param(noise_reduction::REDUCTION, 48.0);
         let bed = pink(1 << 16, -40.0, 5);
         let out = crate::testing::render(device.as_mut(), &bed, 512);
         let delay = device.latency_samples() as usize;
@@ -2118,7 +2134,7 @@ mod tests {
             let removed = 20.0 * (before / after.max(1e-18)).log10();
             assert!(
                 removed.abs() <= 0.5,
-                "an unlearned Sift removed {removed:.2} dB at {hz} Hz"
+                "an unlearned Wavelyne Noise Reduction removed {removed:.2} dB at {hz} Hz"
             );
         }
     }
@@ -2129,13 +2145,13 @@ mod tests {
         // useless — a producer uses it to check they are not removing the take.
         // ⚠ So the two must SUM to the delayed dry: what is heard plus what is
         // kept is what arrived.
-        let mut device = registry::build("sift", GATE_RATE, 512).expect("built");
-        device.set_param(sift::REDUCTION, 12.0);
+        let mut device = registry::build("noise_reduction", GATE_RATE, 512).expect("built");
+        device.set_param(noise_reduction::REDUCTION, 12.0);
         let learn = pink(1 << 16, -40.0, 6);
         let work = pink(1 << 16, -40.0, 7);
 
         let kept = sifted(device.as_mut(), &learn, &work);
-        device.set_param(sift::DELTA, 1.0);
+        device.set_param(noise_reduction::DELTA, 1.0);
         let removed = crate::testing::render(device.as_mut(), &work, 512);
 
         // ⚠ Compared over the settled tail, and against the input delayed by
@@ -2161,20 +2177,20 @@ mod tests {
         // frame and crawled up over 64 frames, a second and a half. A short
         // Learn pass learned a bed 20 dB too quiet and removed almost none of
         // it.
-        let spec = registry::find("sift").expect("in the roster");
-        let mut sift = Sift::new(spec);
-        sift.prepare(GATE_RATE, 512);
-        sift.set_param(sift::LEARN, 1.0);
+        let spec = registry::find("noise_reduction").expect("in the roster");
+        let mut noise_reduction = NoiseReduction::new(spec);
+        noise_reduction.prepare(GATE_RATE, 512);
+        noise_reduction.set_param(noise_reduction::LEARN, 1.0);
         // ⚠ Eight frames of a steady 3 kHz tone: well above bin 64, and a
         // mean over eight identical frames is the frame.
-        let input = sine(3_000.0, 0.3, SIFT_FRAME * 3, GATE_RATE);
-        let _ = render(&mut sift, &input, 480);
-        let state = &sift.channels[0];
+        let input = sine(3_000.0, 0.3, NOISE_REDUCTION_FRAME * 3, GATE_RATE);
+        let _ = render(&mut noise_reduction, &input, 480);
+        let state = &noise_reduction.channels[0];
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let bin = (3_000.0 / GATE_RATE * SIFT_FRAME as f64).round() as usize;
+        let bin = (3_000.0 / GATE_RATE * NOISE_REDUCTION_FRAME as f64).round() as usize;
         // ⚠ What one frame of the tone measures at that bin, windowed.
         #[allow(clippy::cast_precision_loss)]
-        let expected = 0.3 * SIFT_FRAME as f64 / 4.0;
+        let expected = 0.3 * NOISE_REDUCTION_FRAME as f64 / 4.0;
         let learned = state.profile[bin];
         assert!(
             (learned / expected - 1.0).abs() < 0.2,
@@ -2196,14 +2212,14 @@ mod tests {
         //
         // ⚠ **And `prepare` MUST throw it away**: a bin means a frequency, and
         // a profile learned at one rate describes the wrong bands at another.
-        let mut device = registry::build("sift", GATE_RATE, 512).expect("built");
-        device.set_param(sift::REDUCTION, 12.0);
+        let mut device = registry::build("noise_reduction", GATE_RATE, 512).expect("built");
+        device.set_param(noise_reduction::REDUCTION, 12.0);
         let learn = pink(1 << 16, -40.0, 8);
         let work = pink(1 << 16, -40.0, 9);
 
-        device.set_param(sift::LEARN, 1.0);
+        device.set_param(noise_reduction::LEARN, 1.0);
         let _ = crate::testing::render(device.as_mut(), &learn, 512);
-        device.set_param(sift::LEARN, 0.0);
+        device.set_param(noise_reduction::LEARN, 0.0);
 
         device.reset();
         let after_stop = crate::testing::render(device.as_mut(), &work, 512);
@@ -2221,7 +2237,7 @@ mod tests {
     }
 
     /// A set holding every pitch in `notes`.
-    fn ply_chord(notes: &[u8]) -> PitchSet {
+    fn harmony_chord(notes: &[u8]) -> PitchSet {
         let mut set = PitchSet::new();
         for note in notes {
             set.insert(*note);
@@ -2412,7 +2428,7 @@ mod tests {
 
     #[test]
     fn plys_index_constants_name_the_controls_the_registry_has() {
-        let spec = registry::find("ply").expect("in the roster");
+        let spec = registry::find("harmony").expect("in the roster");
         let ids = [
             "source",
             "voices",
@@ -2425,7 +2441,7 @@ mod tests {
             "voice_pan",
             "mix",
         ];
-        assert_eq!(spec.params.len(), ply::COUNT);
+        assert_eq!(spec.params.len(), harmony::COUNT);
         assert_eq!(spec.params.len(), ids.len());
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
@@ -2433,9 +2449,9 @@ mod tests {
     }
 
     #[test]
-    fn ply_declares_exactly_four_thousand_and_ninety_six_samples() {
+    fn harmony_declares_exactly_four_thousand_and_ninety_six_samples() {
         // ⛔ § 2: *"latency fixed at 4096 samples"*.
-        let device = registry::build("ply", GATE_RATE, 512).expect("built");
+        let device = registry::build("harmony", GATE_RATE, 512).expect("built");
         assert_eq!(device.latency_samples(), 4_096);
     }
 
@@ -2452,14 +2468,14 @@ mod tests {
         // ⚠ **Measured on the OUTPUT**, with the dry mixed out, so nothing but
         // the shifted voice is in the measurement.
         for (played, target) in [(57.0_f64, 64_u8), (60.0, 67), (64.0, 72)] {
-            let mut device = registry::build("ply", GATE_RATE, 512).expect("built");
-            device.set_param(ply::SOURCE, 1.0);
-            device.set_param(ply::VOICES, 1.0);
-            device.set_param(ply::INTERVALS, 0.0);
-            device.set_param(ply::MIX, 100.0);
-            device.set_param(ply::SPREAD, 0.0);
-            device.set_param(ply::HUMANIZE, 0.0);
-            device.set_param(ply::PAN, 0.0);
+            let mut device = registry::build("harmony", GATE_RATE, 512).expect("built");
+            device.set_param(harmony::SOURCE, 1.0);
+            device.set_param(harmony::VOICES, 1.0);
+            device.set_param(harmony::INTERVALS, 0.0);
+            device.set_param(harmony::MIX, 100.0);
+            device.set_param(harmony::SPREAD, 0.0);
+            device.set_param(harmony::HUMANIZE, 0.0);
+            device.set_param(harmony::PAN, 0.0);
 
             // ⛔ **A pure tone, on purpose.** The claim is about where a
             // voice LANDS, to three cents. A voiced tone has two dozen
@@ -2467,7 +2483,7 @@ mod tests {
             // favour — so a detector reading the loudest would answer a
             // harmonic and the gate would be measuring itself. The formant
             // claim is measured on a voiced tone, below, where it belongs.
-            let sounding = [PitchSet::new(), ply_chord(&[target])];
+            let sounding = [PitchSet::new(), harmony_chord(&[target])];
             let hz = 440.0 * ((played - 69.0) / 12.0).exp2();
             let signal = crate::testing::sine(hz, 0.5, 1 << 17, GATE_RATE);
             let out = harmonised(device.as_mut(), &signal, &sounding);
@@ -2492,15 +2508,15 @@ mod tests {
         // shift and put back after, so the resonances stay where the throat put
         // them.
         let measure = |target: u8| -> f64 {
-            let mut device = registry::build("ply", GATE_RATE, 512).expect("built");
-            device.set_param(ply::SOURCE, 1.0);
-            device.set_param(ply::VOICES, 1.0);
-            device.set_param(ply::MIX, 100.0);
-            device.set_param(ply::SPREAD, 0.0);
-            device.set_param(ply::HUMANIZE, 0.0);
-            device.set_param(ply::PAN, 0.0);
-            device.set_param(ply::LOW_CUT, 20.0);
-            let sounding = [PitchSet::new(), ply_chord(&[target])];
+            let mut device = registry::build("harmony", GATE_RATE, 512).expect("built");
+            device.set_param(harmony::SOURCE, 1.0);
+            device.set_param(harmony::VOICES, 1.0);
+            device.set_param(harmony::MIX, 100.0);
+            device.set_param(harmony::SPREAD, 0.0);
+            device.set_param(harmony::HUMANIZE, 0.0);
+            device.set_param(harmony::PAN, 0.0);
+            device.set_param(harmony::LOW_CUT, 20.0);
+            let sounding = [PitchSet::new(), harmony_chord(&[target])];
             let signal = voiced(60.0, 1 << 17);
             centroid_of(&harmonised(device.as_mut(), &signal, &sounding))
         };
@@ -2531,14 +2547,14 @@ mod tests {
         //
         // ⚠ Measured by CHANGING the chord and finding the shift follow it.
         let render = |target: u8| -> Option<f64> {
-            let mut device = registry::build("ply", GATE_RATE, 512).expect("built");
-            device.set_param(ply::SOURCE, 1.0);
-            device.set_param(ply::VOICES, 1.0);
-            device.set_param(ply::MIX, 100.0);
-            device.set_param(ply::SPREAD, 0.0);
-            device.set_param(ply::HUMANIZE, 0.0);
-            device.set_param(ply::PAN, 0.0);
-            let sounding = [PitchSet::new(), ply_chord(&[target])];
+            let mut device = registry::build("harmony", GATE_RATE, 512).expect("built");
+            device.set_param(harmony::SOURCE, 1.0);
+            device.set_param(harmony::VOICES, 1.0);
+            device.set_param(harmony::MIX, 100.0);
+            device.set_param(harmony::SPREAD, 0.0);
+            device.set_param(harmony::HUMANIZE, 0.0);
+            device.set_param(harmony::PAN, 0.0);
+            let sounding = [PitchSet::new(), harmony_chord(&[target])];
             let signal = crate::testing::sine(261.6256, 0.5, 1 << 17, GATE_RATE);
             pitch_of(&harmonised(device.as_mut(), &signal, &sounding))
         };
@@ -2556,10 +2572,10 @@ mod tests {
         // ⛔ **The presence half.** A silent nominated track means no chord, and
         // a harmoniser with no chord must leave the part alone rather than
         // guess — which is exactly what a key-based harmoniser cannot do.
-        let mut device = registry::build("ply", GATE_RATE, 512).expect("built");
-        device.set_param(ply::SOURCE, 1.0);
-        device.set_param(ply::VOICES, 1.0);
-        device.set_param(ply::MIX, 100.0);
+        let mut device = registry::build("harmony", GATE_RATE, 512).expect("built");
+        device.set_param(harmony::SOURCE, 1.0);
+        device.set_param(harmony::VOICES, 1.0);
+        device.set_param(harmony::MIX, 100.0);
         let silent = [PitchSet::new(), PitchSet::new()];
         let signal = crate::testing::sine(261.6256, 0.5, 1 << 17, GATE_RATE);
         let heard = pitch_of(&harmonised(device.as_mut(), &signal, &silent)).expect("a sound");
@@ -2578,13 +2594,13 @@ mod tests {
         // ⚠ Measured on an impulse, where "when did it arrive" is a question
         // with one answer.
         let onset = |ms: f64| -> usize {
-            let mut device = registry::build("ply", GATE_RATE, 512).expect("built");
-            device.set_param(ply::SOURCE, 0.0);
-            device.set_param(ply::VOICES, 1.0);
-            device.set_param(ply::INTERVALS, 1.0);
-            device.set_param(ply::MIX, 100.0);
-            device.set_param(ply::HUMANIZE, ms);
-            device.set_param(ply::PAN, 0.0);
+            let mut device = registry::build("harmony", GATE_RATE, 512).expect("built");
+            device.set_param(harmony::SOURCE, 0.0);
+            device.set_param(harmony::VOICES, 1.0);
+            device.set_param(harmony::INTERVALS, 1.0);
+            device.set_param(harmony::MIX, 100.0);
+            device.set_param(harmony::HUMANIZE, ms);
+            device.set_param(harmony::PAN, 0.0);
             let mut signal = vec![0.0; 1 << 16];
             signal[1 << 13] = 1.0;
             let out = harmonised(device.as_mut(), &signal, &[]);

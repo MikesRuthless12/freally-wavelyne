@@ -2,7 +2,7 @@
 import type { ShapeView } from "./ShapeView";
 
 /**
- * ⛔⛔ **ONE OF `Crucible`'S ENVELOPES, AS A VOICE RUNS IT** — TASK-378, what
+ * ⛔⛔ **ONE OF `Wavelyne Modelled Synth`'S ENVELOPES, AS A VOICE RUNS IT** — TASK-378, what
  * the `envelope` face draws.
  *
  * ▶ **Run, not drawn**: `wavelyne_dsp::contour::trace` steps the very

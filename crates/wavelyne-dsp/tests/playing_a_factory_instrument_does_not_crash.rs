@@ -4,7 +4,7 @@
 //! instruments"*, then *"unless you did something to it"*.
 //!
 //! ⚠ **A fair question, and this is the answer to the part of it that is about
-//! the code.** `Crucible` changed today: it used to pin `(EngineKind, usize)`
+//! the code.** `Wavelyne Modelled Synth` changed today: it used to pin `(EngineKind, usize)`
 //! and set an engine and a kind index; it now pins a whole authored `Patch` and
 //! installs it. That is a real change to the path a note travels, and
 //! `every_secretarium_instrument_plays` only renders **one note per
@@ -117,7 +117,7 @@ fn assert_finite(samples: &[f64], what: &str) {
 fn a_chord_bigger_than_the_voice_pool_does_not_fault() {
     // ⛔⛔ **THE NINTH NOTE.** `SynthEngine::prime` exists because without it the
     // ninth simultaneous note allocated inside the render callback, in both
-    // products. `Crucible` now installs a whole patch where it used to set two
+    // products. `Wavelyne Modelled Synth` now installs a whole patch where it used to set two
     // fields, and `prime` has to still follow that.
     //
     // ⚠ Sixteen notes at once, which is more than any pool this crate builds.

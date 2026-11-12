@@ -44,7 +44,7 @@ hasEditor: boolean,
  * ▶ `build-audio-midi-prompts.md` § 1: *"the search index over that column
  * is not optional — it is the only thing making an evocative name usable,
  * and shipping the names without it makes the whole set worse than generic
- * ones."* `Vise` is a compressor and nothing about the word says so; a
+ * ones."* `Wavelyne Compressor` is a compressor and nothing about the word says so; a
  * producer who types "compressor" has to find it.
  *
  * ⚠ `serde(default)`, so a plugin cache written before this field existed

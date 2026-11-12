@@ -5,11 +5,11 @@
 //! ▶ **Three things in Wavelyne grain or shimmer a sound**, and the question
 //! was whether Handscore's Granular knob is a fourth of the same:
 //!
-//! - **`Pitch Delay`** (`sparks`), a granular pitched delay with twelve
+//! - **`Wavelyne Pitch Delay`** (`pitch_delay`), a granular pitched delay with twelve
 //!   controls;
 //! - **the strip's `Pitch Mod`** (`synth::pitch_fx`, MIDI Master's), an
 //!   octave-up double, a ten-grain cloud and a room that climbs a fifth;
-//! - **`Granular Player`** (`filings`), an INSTRUMENT that reads a clip — a
+//! - **`Wavelyne Granular Player`** (`granular_player`), an INSTRUMENT that reads a clip — a
 //!   different job from an insert on live sound, so it was not measured.
 //!
 //! ## The measurement (48 kHz, 2026-10-31, the scratch crate of TASK-378)
@@ -24,17 +24,17 @@
 //! |---|---|---|---|---|---|---|
 //! | Granular 50 % | −29.2 | −16.5 | −30.3 | −5.0 | 0.59 | 8.6 |
 //! | Granular 100 % | −19.3 | −3.6 | −11.6 | −15.3 | 0.14 | 15.7 |
-//! | Pitch Delay, defaults | −146 | −111 | −89 | −4.6 | 0.98 | 8.9 |
-//! | Pitch Delay, a wash (1.2 s, 300 ms grains, 75 % back), 0 st | −37.7 | −50.5 | −38.7 | −27.2 | 0.54 | 49.8 |
-//! | Pitch Delay, the same at +12 st | −37.3 | +47.2 | −2.1 | −74.5 | 0.57 | 57.7 |
+//! | Wavelyne Pitch Delay, defaults | −146 | −111 | −89 | −4.6 | 0.98 | 8.9 |
+//! | Wavelyne Pitch Delay, a wash (1.2 s, 300 ms grains, 75 % back), 0 st | −37.7 | −50.5 | −38.7 | −27.2 | 0.54 | 49.8 |
+//! | Wavelyne Pitch Delay, the same at +12 st | −37.3 | +47.2 | −2.1 | −74.5 | 0.57 | 57.7 |
 //! | Pitch Mod 100 % | −93.2 | −24.9 | −73.1 | −4.9 | 0.37 | 21.9 |
 //!
 //! ## ⛔ Why all three are kept
 //!
-//! - **`Granular Wash` is the one that keeps a note and lays both octaves round
-//!   it while it smears it over seconds** — from one knob, at a third of Pitch
+//! - **`Wavelyne Granular Wash` is the one that keeps a note and lays both octaves round
+//!   it while it smears it over seconds** — from one knob, at a third of Wavelyne Pitch
 //!   Delay's cost.
-//! - **`Pitch Delay` is a delay**: tempo-synced, twelve controls, one
+//! - **`Wavelyne Pitch Delay` is a delay**: tempo-synced, twelve controls, one
 //!   transposition at a time. Asked for a wash, it can only move its WHOLE cloud
 //!   up or down an octave, and the note itself goes with it.
 //! - **`Pitch Mod` is the strip's lift**: an octave up and no octave down, and
@@ -290,7 +290,7 @@ fn the_device_carries_the_lanes_and_changes_nothing_on_the_way() {
     // seed the device derives — bit for bit, at a block size that is not the
     // core's piece size.
     let input = golden_input();
-    let mut wash = device("granular", &[("amount", 70.0)]);
+    let mut wash = device("granular_wash", &[("amount", 70.0)]);
     let got = through(wash.as_mut(), &input, 5, 100);
     let mut core = Granular::new(RATE_F32, seed_for(5));
     let (mut left, mut right) = (input.clone(), input);
@@ -307,7 +307,7 @@ fn the_device_carries_the_lanes_and_changes_nothing_on_the_way() {
 #[test]
 fn at_nought_it_is_not_there_and_a_new_seed_re_rolls_it() {
     let input = golden_input();
-    let mut off = device("granular", &[("amount", 0.0)]);
+    let mut off = device("granular_wash", &[("amount", 0.0)]);
     let (left, right) = through(off.as_mut(), &input, 3, 128);
     assert!(
         left.iter()
@@ -316,9 +316,9 @@ fn at_nought_it_is_not_there_and_a_new_seed_re_rolls_it() {
             .all(|(a, b)| a.to_bits() == b.to_bits()),
         "at 0 % the wash touched the signal"
     );
-    let once = through(device("granular", &[]).as_mut(), &input, 3, 128);
-    let twice = through(device("granular", &[]).as_mut(), &input, 3, 128);
-    let other = through(device("granular", &[]).as_mut(), &input, 4, 128);
+    let once = through(device("granular_wash", &[]).as_mut(), &input, 3, 128);
+    let twice = through(device("granular_wash", &[]).as_mut(), &input, 3, 128);
+    let other = through(device("granular_wash", &[]).as_mut(), &input, 4, 128);
     assert_eq!(
         fingerprint(&once.0, &once.1),
         fingerprint(&twice.0, &twice.1),
@@ -337,7 +337,7 @@ fn its_face_reads_the_width_it_makes() {
     // far wider — the measurement the `StereoField` face draws.
     let input = sine(440.0, 1.0, 0.5, 1.0);
     let read = |amount: f64| {
-        let mut wash = device("granular", &[("amount", amount)]);
+        let mut wash = device("granular_wash", &[("amount", amount)]);
         let _ = through(wash.as_mut(), &input, 0, 128);
         wash.correlation().expect("it measures one")
     };
@@ -355,16 +355,16 @@ fn its_face_reads_the_width_it_makes() {
 
 /// ⛔ The three named in `devices::wash`'s doc comment.
 const PRESETS: [(&str, &str, f64); 3] = [
-    ("Haze", "wavelyne:1:granular:MjU", 25.0),
-    ("Wash", "wavelyne:1:granular:NTA", 50.0),
-    ("Drown", "wavelyne:1:granular:MTAw", 100.0),
+    ("Haze", "wavelyne:1:granular_wash:MjU", 25.0),
+    ("Wash", "wavelyne:1:granular_wash:NTA", 50.0),
+    ("Drown", "wavelyne:1:granular_wash:MTAw", 100.0),
 ];
 
 #[test]
 fn haze_wash_and_drown_each_parse_and_are_what_they_say() {
     for (name, line, amount) in PRESETS {
         let recipe = preset::from_recipe(line).unwrap_or_else(|error| panic!("{name}: {error}"));
-        let mut wash = device("granular", &[]);
+        let mut wash = device("granular_wash", &[]);
         recipe
             .apply(wash.as_mut())
             .unwrap_or_else(|error| panic!("{name}: {error}"));
@@ -385,10 +385,10 @@ fn haze_wash_and_drown_each_parse_and_are_what_they_say() {
 // Why the three are kept, as facts
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// ⛔ Pitch Delay set for the nearest it comes to a wash, at `pitch` semitones.
+/// ⛔ Wavelyne Pitch Delay set for the nearest it comes to a wash, at `pitch` semitones.
 fn pitch_delay_wash(pitch: f64) -> Box<dyn StockDevice> {
     device(
-        "sparks",
+        "pitch_delay",
         &[
             ("time", 1_200.0),
             ("grain_size", 300.0),
@@ -416,7 +416,7 @@ fn pitch_mod(amount: f64) -> StripFx {
 fn the_wash_keeps_the_note_and_lays_both_octaves_round_it() {
     let held = sine(440.0, 3.0, 0.5, 3.0);
     let out = through(
-        device("granular", &[("amount", 100.0)]).as_mut(),
+        device("granular_wash", &[("amount", 100.0)]).as_mut(),
         &held,
         0,
         128,
@@ -450,7 +450,7 @@ fn pitch_delay_moves_its_whole_cloud_one_way() {
     let o = octaves(&held, (&out.0, &out.1));
     assert!(
         o.up_db < -30.0,
-        "Pitch Delay at 0 st shimmered: {:.1} dB",
+        "Wavelyne Pitch Delay at 0 st shimmered: {:.1} dB",
         o.up_db
     );
 }
@@ -470,7 +470,7 @@ fn the_strips_pitch_mod_has_no_octave_down_and_dies_away() {
     let burst = sine(440.0, 0.25, 0.5, 3.0);
     let strip = through(&mut pitch_mod(1.0), &burst, 0, 128);
     let wash = through(
-        device("granular", &[("amount", 50.0)]).as_mut(),
+        device("granular_wash", &[("amount", 50.0)]).as_mut(),
         &burst,
         0,
         128,

@@ -3658,7 +3658,7 @@ mod tests {
         let (gesture, named) = new_row(
             &project,
             &verse.to_string(),
-            "Drum Machine",
+            "Wavelyne Drum Machine",
             Some(instrument),
         )
         .unwrap_or_else(|refused| panic!("the + key was refused: {refused}"));
@@ -3666,7 +3666,7 @@ mod tests {
         let track = project
             .tracks()
             .iter()
-            .find(|track| track.name == "Drum Machine")
+            .find(|track| track.name == "Wavelyne Drum Machine")
             .map(|track| (track.id, track.chain.devices.first().map(|first| first.id)))
             .expect("the new track");
         assert_eq!(named, track.0);

@@ -105,7 +105,12 @@ describe('⛔⛔ dragging a handle', () => {
   function withHandles() {
     const onParam = vi.fn<(index: number, value: number) => void>();
     render(
-      <DeviceCurve curve={CURVE} name="Whetstone" bands={bandsOf(EQ_PARAMS)} onParam={onParam} />,
+      <DeviceCurve
+        curve={CURVE}
+        name="Wavelyne EQ"
+        bands={bandsOf(EQ_PARAMS)}
+        onParam={onParam}
+      />,
     );
     const handle = screen.getByTestId('curve-band-1').querySelector('circle');
     if (handle === null) throw new Error('band 1 has no handle');
@@ -136,7 +141,12 @@ describe('⛔⛔ dragging a handle', () => {
 
   it('draws one numbered handle per band', () => {
     render(
-      <DeviceCurve curve={CURVE} name="Whetstone" bands={bandsOf(EQ_PARAMS)} onParam={vi.fn()} />,
+      <DeviceCurve
+        curve={CURVE}
+        name="Wavelyne EQ"
+        bands={bandsOf(EQ_PARAMS)}
+        onParam={vi.fn()}
+      />,
     );
     expect(screen.getByTestId('curve-band-1').textContent).toBe('1');
     expect(screen.getByTestId('curve-band-2').textContent).toBe('2');
@@ -198,12 +208,12 @@ describe('⛔⛔ dragging a handle', () => {
   it('⛔⛔ draws NO handles where nothing can be written', () => {
     // ▶ `DeviceCurve` is rendered in places with no write path. A handle that
     // looks draggable and is not is worse than no handle at all.
-    render(<DeviceCurve curve={CURVE} name="Whetstone" bands={bandsOf(EQ_PARAMS)} />);
+    render(<DeviceCurve curve={CURVE} name="Wavelyne EQ" bands={bandsOf(EQ_PARAMS)} />);
     expect(screen.queryByTestId('curve-band-1')).toBeNull();
   });
 
   it('⚠ and none for a device with no bands', () => {
-    render(<DeviceCurve curve={CURVE} name="Vise" bands={[]} onParam={vi.fn()} />);
+    render(<DeviceCurve curve={CURVE} name="Wavelyne Compressor" bands={[]} onParam={vi.fn()} />);
     expect(screen.queryByTestId('curve-band-1')).toBeNull();
   });
 });

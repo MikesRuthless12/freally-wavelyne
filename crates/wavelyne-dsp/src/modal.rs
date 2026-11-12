@@ -6,7 +6,7 @@
 //! by its shape, each dying at its own rate. That set is the object: a circular
 //! membrane's modes are the Bessel zeros, a thin plate's follow a dispersion
 //! relation, a bar's go as the square of the mode index. Nothing else about the
-//! synthesis differs — which is why `Skin`, `Bronze` and `Toll` share this and
+//! synthesis differs — which is why `Wavelyne Drums`, `Wavelyne Cymbals` and `Wavelyne Resonator` share this and
 //! are told apart by their mode tables.
 //!
 //! ## ⛔ One mode is a two-pole resonator, and it is exact
@@ -15,7 +15,7 @@
 //! `y[n] = 2r·cos(ω)·y[n−1] − r²·y[n−2] + x[n]`, with `r = exp(−1/(τ·fs))`. So a
 //! mode costs two multiplies and two adds per sample, and its **frequency and
 //! decay are exactly what was asked for** rather than approximately — which
-//! matters, because § 2 holds `Skin`'s T60 to 5 % and its fundamental to a cent
+//! matters, because § 2 holds `Wavelyne Drums`'s T60 to 5 % and its fundamental to a cent
 //! over a four-second decay.
 //!
 //! ⚠ **Frequency in the coefficient, not in a table lookup.** A resonator whose
@@ -32,7 +32,7 @@
 
 /// ⛔ **How many modes a bank holds.**
 ///
-/// ⚠ Sixty-four is what § 2 asks `Bronze` for, and a membrane needs
+/// ⚠ Sixty-four is what § 2 asks `Wavelyne Cymbals` for, and a membrane needs
 /// twenty-four. The bank is sized once at its widest so a Model selector cannot
 /// allocate.
 pub const MAX_MODES: usize = 64;
@@ -66,7 +66,7 @@ struct Resonator {
 /// decay a producer set.
 ///
 /// ⚠ **Public because it depends on the decay alone**, and an object retuned
-/// every sample — `Skin`'s pitch sweep — keeps its decays: it solves these once
+/// every sample — `Wavelyne Drums`'s pitch sweep — keeps its decays: it solves these once
 /// a block and hands them to [`Bank::set_solved`] rather than paying a `powf`
 /// per mode per sample for the same numbers.
 #[must_use]
@@ -236,7 +236,7 @@ pub const MEMBRANE_RATIOS: [f64; 24] = [
 /// ▶ **A plate is DISPERSIVE**: its modes go roughly as the square of the mode
 /// number rather than linearly, because bending stiffness makes short waves
 /// travel faster. That is why a cymbal is a wash rather than a chord, and it is
-/// the relation `Bronze`'s Partial Spread control stretches.
+/// the relation `Wavelyne Cymbals`'s Partial Spread control stretches.
 ///
 /// ⚠ `f(n) ∝ n^1.7` is the shape a real cymbal fits far better than `n²`, which
 /// is the ideal plate — a cymbal is curved and tensioned, and both pull the
@@ -256,7 +256,7 @@ mod tests {
 
     #[test]
     fn a_mode_rings_at_the_frequency_it_was_given() {
-        // ⛔⛔ § 2 holds `Skin`'s fundamental to **±1 cent over a four-second
+        // ⛔⛔ § 2 holds `Wavelyne Drums`'s fundamental to **±1 cent over a four-second
         // decay**, and that accuracy lives here: the frequency is in the
         // coefficient rather than in a table, so it is exact.
         for target in [40.0_f64, 220.0, 1_000.0, 6_500.0] {

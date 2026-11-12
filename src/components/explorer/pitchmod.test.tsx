@@ -236,9 +236,9 @@ describe('the pitch-modulation pill', () => {
     // a pill there could only ever answer "none of these". This project refuses
     // controls that can only fail.
     // ⚠ **Both ends, because the browser re-reads on mount** — see `serve`.
-    serve([device('Whetstone', false), device('Vise', false)]);
+    serve([device('Wavelyne EQ', false), device('Wavelyne Compressor', false)]);
     useBrowser.setState({
-      devices: [device('Whetstone', false), device('Vise', false)],
+      devices: [device('Wavelyne EQ', false), device('Wavelyne Compressor', false)],
     });
     render(<Browser />);
     await settle();

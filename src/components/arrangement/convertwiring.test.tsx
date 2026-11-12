@@ -499,7 +499,7 @@ describe('the conversion bar', () => {
           unpitched: 0,
           voice: 'factory.grandpiano',
           voiceIsDefault: true,
-          effects: ['vault'],
+          effects: ['room'],
           seam: null as never,
         },
       });
@@ -511,7 +511,7 @@ describe('the conversion bar', () => {
     // ⚠ **The substitution is SAID**, not merely implied by the name: a render
     // that silently chose a different sound is a bug the producer cannot see.
     expect(voice).not.toBe('factory.grandpiano');
-    expect(screen.getByTestId('convert-effects').textContent ?? '').toContain('vault');
+    expect(screen.getByTestId('convert-effects').textContent ?? '').toContain('room');
   });
 
   it('⚠ shows a refusal as its own sentence, and lets it be dismissed', () => {
@@ -520,12 +520,12 @@ describe('the conversion bar', () => {
         step: null,
         progress: 0,
         result: null,
-        error: 'flint has no sample loaded, so there is nothing for it to play',
+        error: 'sampler has no sample loaded, so there is nothing for it to play',
       });
     });
     render(<ConvertBar />);
 
-    expect(screen.getByTestId('convert-error').textContent ?? '').toContain('flint');
+    expect(screen.getByTestId('convert-error').textContent ?? '').toContain('sampler');
     act(() => {
       fireEvent.click(screen.getByRole('button'));
     });

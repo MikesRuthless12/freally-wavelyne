@@ -79,8 +79,8 @@ fn a_device(domain: Domain, name: &str) -> Device {
 fn session() -> (Project, TrackId, DeviceId, DeviceId) {
     let mut project = Project::new(AuthorId::nil(), "Knobs", 0);
     let mut track = Track::new(TrackKind::Midi, "Lead");
-    let first = a_device(Domain::Instrument, "crucible");
-    let second = a_device(Domain::Audio, "vise");
+    let first = a_device(Domain::Instrument, "modelled_synth");
+    let second = a_device(Domain::Audio, "compressor");
     let (a, b) = (first.id, second.id);
     track.chain.devices.push(first);
     track.chain.devices.push(second);

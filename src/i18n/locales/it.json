@@ -2411,6 +2411,16 @@
     "viewAgreement": "Vedi il contratto",
     "layout": {
       "atDefault": "È già quella predefinita."
+    },
+    "perfMeter": "Indicatore prestazioni",
+    "perfMeterDescription": "I valori di audio, CPU e memoria nella barra del titolo, a sinistra dei pulsanti dei pannelli.",
+    "perfFigures": {
+      "audio": "Valore audio",
+      "audioDescription": "Quanto vicino alla scadenza lavora il thread audio.",
+      "cpu": "Valore CPU",
+      "cpuDescription": "La quota di processore di Wavelyne, contro quella dell'intera macchina.",
+      "ram": "Valore memoria",
+      "ramDescription": "La memoria di Wavelyne, contro quella che la macchina usa e ha installata."
     }
   },
   "shortcuts": {
@@ -3058,7 +3068,7 @@
       "leftAlone": "Lasciate com’erano: {{names}}",
       "levels": "Il livello di ogni parte, secondo il suo ruolo",
       "making": "Mixaggio in corso…",
-      "master": "Sul master: limiter di picco reale a {{ceiling}} dBTP con {{gain}} dB in ingresso, poi il fader master a {{fader}} dB.",
+      "master": "Sul master: Wavelyne Limiter a {{ceiling}} dBTP con {{gain}} dB in ingresso, poi il fader master a {{fader}} dB.",
       "misses": "Il master arriva a {{lufs}} LUFS con picchi a {{peak}} dBTP, senza raggiungere i {{target}} LUFS di {{name}} entro {{tolerance}} LU sotto {{ceiling}} dBTP: il mix chiede più limitazione di quanta il limiter ne possa dare.",
       "moved": "Il progetto è cambiato durante l’ascolto: premi di nuovo Mixalo per me.",
       "noTick": "Spunta prima una destinazione: Mixalo per me fa atterrare il master sulla prima spuntata.",
@@ -3674,5 +3684,60 @@
     "noSubs": "Ancora nessun Wavelyne Sub in questo progetto",
     "insertPair": "Inserisci la coppia",
     "insertPairHint": "Wavelyne Sub e poi Wavelyne Width collegato, sulla traccia selezionata"
+  },
+  "perf": {
+    "label": "Prestazioni",
+    "cpu": "CPU",
+    "ram": "RAM",
+    "ramOf": "{{app}} / {{used}} di {{total}}",
+    "open": "Dettaglio prestazioni",
+    "hints": {
+      "rate": "Il dispositivo audio gira a {{rate}}, in blocchi di {{frames}} campioni: {{ms}} ciascuno.",
+      "rateOnly": "Il dispositivo audio gira a {{rate}}.",
+      "idle": "Nessun dispositivo audio è in funzione, quindi non c'è ancora nulla da misurare.",
+      "audio": "Il thread audio: il tempo che un blocco richiede rispetto alla sua stessa durata, nell'ultimo secondo: {{mean}} in media, {{peak}} al più lungo. Al 100 % un blocco arriva in ritardo e si sente un'interruzione.",
+      "late": "Blocchi in ritardo nell'ultimo secondo: {{late}}.",
+      "cpu": "La quota di processore di Wavelyne (l'app, le sandbox dei plugin e i processi ausiliari): {{app}}, contro {{machine}} dell'intera macchina, su {{threads}} thread.",
+      "ram": "La memoria di Wavelyne (l'app, le sandbox dei plugin e i processi ausiliari): {{app}}, contro quella che la macchina usa: {{used}} di {{total}}.",
+      "open": "Apre il dettaglio: il thread audio, l'ultimo minuto, ogni processo, le tracce e i dispositivi più pesanti, e la macchina."
+    },
+    "detail": {
+      "reads": "I valori mostrano",
+      "readsWhy": "Se i valori della barra del titolo sono la media dell'ultimo secondo o il suo picco: il blocco più lungo del secondo, e la CPU e la memoria più alte dell'ultimo minuto.",
+      "mean": "Media",
+      "peak": "Picco",
+      "audioThread": "Thread audio",
+      "meanBlock": "Blocco medio",
+      "peakBlock": "Blocco più lungo",
+      "budget": "Budget per blocco",
+      "late": "Blocchi in ritardo, ultimo secondo",
+      "xruns": "Interruzioni dall'azzeramento",
+      "buffer": "Buffer",
+      "samples": "{{frames}} campioni",
+      "rate": "Frequenza di campionamento",
+      "latency": "Latenza dei plugin",
+      "noAudio": "Nessun dispositivo audio è in funzione.",
+      "history": "Ultimi 60 secondi",
+      "machine": "Questa macchina",
+      "processes": "Processi",
+      "process": "Processo",
+      "plugin": "{{name}} (sandbox del plugin)",
+      "pluginUnnamed": "Una sandbox di plugin",
+      "interface": "Interfaccia (vista web)",
+      "mixsir": "Server del telefono (MixSir)",
+      "room": "Connessione della Sala",
+      "heaviest": "I più pesanti sul thread audio",
+      "timed": "Misurato dal motore stesso, solo mentre questo dettaglio è aperto.",
+      "measuring": "Misurazione…",
+      "on": "su {{track}}",
+      "threads": "Carico per thread",
+      "thread": "Thread {{n}}: {{load}}",
+      "memUsed": "In uso",
+      "memAvailable": "Disponibile",
+      "memCommitted": "Impegnata",
+      "memInstalled": "Installata",
+      "under": "meno di {{total}}",
+      "notKept": "non registrata da questo sistema"
+    }
   }
 }

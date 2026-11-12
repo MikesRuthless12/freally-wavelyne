@@ -15,7 +15,7 @@
 //! 3. **The master, landed on the first ticked destination** (in the platform table's order): the
 //!    whole mix rendered once to a spool on disk (across the cores, as the masters render it),
 //!    then the same search the masters use
-//!    (`finalcheck::masters::fit`, through the same `True-Peak Limiter` at the row's ceiling) finds
+//!    (`finalcheck::masters::fit`, through the same `Wavelyne Limiter` at the row's ceiling) finds
 //!    the gain; the limiter goes at the end of the master's chain at that gain (a cut is the
 //!    master fader's, after it). ⚠ The masters export still lands every ticked row on its own
 //!    (TASK-417); this is the mix as it plays.
@@ -52,8 +52,8 @@ use super::role::{is_a_part, Role};
 use super::rules::{self, Job};
 use super::{params_edit, rule_for, stock_of, SuggestError};
 
-/// The limiter the master lands through: the roster's `True-Peak Limiter`, as the masters use.
-const LIMITER: &str = "ceiling";
+/// The limiter the master lands through: the roster's `Wavelyne Limiter`, as the masters use.
+const LIMITER: &str = "limiter";
 
 /// ⛔ **One part's level, as *Mix it for me* set it.**
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]

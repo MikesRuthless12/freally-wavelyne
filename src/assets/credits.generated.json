@@ -1,16 +1,16 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1039,
+    "total": 1042,
     "byLicence": {
-      "MIT": 760,
-      "Apache-2.0": 115,
+      "MIT": 761,
+      "Apache-2.0": 116,
       "BSD-3-Clause": 11,
       "0BSD": 2,
       "Unlicense": 13,
       "CC0-1.0": 3,
       "BSD-3-Clause AND MIT": 1,
-      "Zlib": 21,
+      "Zlib": 22,
       "MPL-2.0": 33,
       "Apache-2.0 AND MIT": 1,
       "LicenseRef-AllRightsReserved": 13,
@@ -3159,6 +3159,17 @@
     },
     {
       "kind": "crate",
+      "name": "ntapi",
+      "version": "0.4.3",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "MSxDOS <melcodos@gmail.com>"
+      ],
+      "url": "https://github.com/MSxDOS/ntapi"
+    },
+    {
+      "kind": "crate",
       "name": "num_enum",
       "version": "0.7.6",
       "licence": "BSD-3-Clause OR MIT OR Apache-2.0",
@@ -3347,6 +3358,15 @@
       "version": "0.3.2",
       "licence": "MIT",
       "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/madsmtm/objc2"
+    },
+    {
+      "kind": "crate",
+      "name": "objc2-io-kit",
+      "version": "0.3.2",
+      "licence": "Zlib OR Apache-2.0 OR MIT",
+      "taken": "Zlib",
       "authors": [],
       "url": "https://github.com/madsmtm/objc2"
     },
@@ -4921,6 +4941,17 @@
         "Mike Weaver"
       ],
       "url": "https://github.com/MikesRuthless12/freally-midi-master"
+    },
+    {
+      "kind": "crate",
+      "name": "sysinfo",
+      "version": "0.40.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Guillaume Gomez <guillaume1.gomez@gmail.com>"
+      ],
+      "url": "https://github.com/GuillaumeGomez/sysinfo"
     },
     {
       "kind": "crate",

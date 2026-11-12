@@ -13,7 +13,7 @@
 //!   slope), a bell (`gain_db` at `hz`, `q` its width) or a notch (`q` its width).
 //!
 //! Ranges: 16 Hz–20 kHz (held below Nyquist), ±24 dB, Q 0.1–18; the output ±24 dB. ⚠ From 16 Hz
-//! since Wavelyne's TASK-411, when this became the core of `Four-Band EQ`, whose high-pass
+//! since Wavelyne's TASK-411, when this became the core of `Wavelyne Channel Strip`, whose high-pass
 //! reaches down there (Handscore's card stopped at 20).
 //!
 //! **Turned.** A band's frequency and Q glide in octaves and its gain in decibels, over the
@@ -47,7 +47,7 @@ const BUTTERWORTH_Q: [f32; 2] = [0.541_196_1, 1.306_563];
 const FLAT_Q: f32 = 0.707;
 
 /// ⛔ **How far the output's trim reaches either side of 0 dB** — what [`EqSettings::clamped`]
-/// holds it to. ⚠ Public so a host that asks for more (Wavelyne's `Precision EQ`, whose Output
+/// holds it to. ⚠ Public so a host that asks for more (Wavelyne's `Wavelyne EQ`, whose Output
 /// Trim and auto-gain together can pass it) applies the rest itself, outside, rather than having
 /// it held here in silence (425.2).
 pub const OUTPUT_RANGE_DB: f32 = 24.0;
@@ -208,7 +208,7 @@ pub fn response_db(settings: &EqSettings, hz: f32, sample_rate: f32) -> f32 {
 }
 
 /// ⛔ **The EQ's curve, its sections designed once** — Wavelyne's addition (its 425.1), for a
-/// reader that asks it at many frequencies: `Precision EQ`'s auto-gain reads 31 a block on the
+/// reader that asks it at many frequencies: `Wavelyne EQ`'s auto-gain reads 31 a block on the
 /// audio thread, and a [`response_db`] each designed every band again. ⚠ Read at one frequency it
 /// is [`response_db`] to the bit: the same sections, summed in the same order from the output's
 /// trim. Nothing allocated.
@@ -823,7 +823,7 @@ mod tests {
         assert_eq!(held.bands[0].q, 0.1);
         assert_eq!(held.bands[0].kind, EqKind::Notch);
         assert!(held.bands[0].on);
-        // ⚠ 16 Hz since TASK-411: `Four-Band EQ`'s high-pass reaches it.
+        // ⚠ 16 Hz since TASK-411: `Wavelyne Channel Strip`'s high-pass reaches it.
         assert_eq!(held.bands[5].hz, 16.0);
         assert_eq!(held.bands[6].hz, 20_000.0);
         assert_eq!(held.bands[6].q, 0.707);

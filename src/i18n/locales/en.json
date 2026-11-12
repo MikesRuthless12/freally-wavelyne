@@ -2394,6 +2394,16 @@
     "viewAgreement": "View the agreement",
     "layout": {
       "atDefault": "It is already the default."
+    },
+    "perfMeter": "Performance meter",
+    "perfMeterDescription": "The audio, CPU and memory figures on the titlebar, left of the panel buttons.",
+    "perfFigures": {
+      "audio": "Audio figure",
+      "audioDescription": "How near its deadline the audio thread runs.",
+      "cpu": "CPU figure",
+      "cpuDescription": "Wavelyne's share of the processor, against the whole machine's.",
+      "ram": "Memory figure",
+      "ramDescription": "Wavelyne's memory, against what the machine has in use and installed."
     }
   },
   "shortcuts": {
@@ -3038,7 +3048,7 @@
       "leftAlone": "Left as they were: {{names}}",
       "levels": "Each part's level, by its role",
       "making": "Mixing…",
-      "master": "On the master: True-Peak Limiter at {{ceiling}} dBTP with {{gain}} dB in, then the master fader at {{fader}} dB.",
+      "master": "On the master: Wavelyne Limiter at {{ceiling}} dBTP with {{gain}} dB in, then the master fader at {{fader}} dB.",
       "misses": "The master reaches {{lufs}} LUFS and peaks at {{peak}} dBTP, short of {{name}}'s {{target}} LUFS within {{tolerance}} LU under {{ceiling}} dBTP: the mix needs more limiting than the limiter can give.",
       "moved": "The project changed while it was listening — press Mix it for me again.",
       "noTick": "Tick a destination first: Mix it for me lands the master on the first one ticked.",
@@ -3654,5 +3664,60 @@
     "noSubs": "No Wavelyne Sub in this project yet",
     "insertPair": "Insert the pair",
     "insertPairHint": "Wavelyne Sub, then Wavelyne Width linked to it, on the selected track"
+  },
+  "perf": {
+    "label": "Performance",
+    "cpu": "CPU",
+    "ram": "RAM",
+    "ramOf": "{{app}} / {{used}} of {{total}}",
+    "open": "Performance detail",
+    "hints": {
+      "rate": "The audio device runs at {{rate}}, in blocks of {{frames}} samples — {{ms}} each.",
+      "rateOnly": "The audio device runs at {{rate}}.",
+      "idle": "No audio device is running, so there is nothing to measure yet.",
+      "audio": "The audio thread: the time a block takes against the block's own length, over the last second — {{mean}} on average, {{peak}} at the longest. At 100 % a block is late and you hear a dropout.",
+      "late": "Blocks late in the last second: {{late}}.",
+      "cpu": "Wavelyne's share of the processor — the app, its plugin sandboxes and its helper processes: {{app}}, against the whole machine's {{machine}}, across {{threads}} threads.",
+      "ram": "Wavelyne's memory — the app, its plugin sandboxes and its helper processes: {{app}}, against what the machine has in use: {{used}} of {{total}}.",
+      "open": "Opens the detail: the audio thread, the last minute, every process, the heaviest tracks and devices, and the machine."
+    },
+    "detail": {
+      "reads": "The figures show",
+      "readsWhy": "Whether the titlebar's figures are the last second's mean or its peak: the longest block of the second, and the highest CPU and memory of the last minute.",
+      "mean": "Mean",
+      "peak": "Peak",
+      "audioThread": "Audio thread",
+      "meanBlock": "Mean block",
+      "peakBlock": "Longest block",
+      "budget": "Budget per block",
+      "late": "Late blocks, last second",
+      "xruns": "Dropouts since cleared",
+      "buffer": "Buffer",
+      "samples": "{{frames}} samples",
+      "rate": "Sample rate",
+      "latency": "Plugin latency",
+      "noAudio": "No audio device is running.",
+      "history": "Last 60 seconds",
+      "machine": "This machine",
+      "processes": "Processes",
+      "process": "Process",
+      "plugin": "{{name}} (plugin sandbox)",
+      "pluginUnnamed": "A plugin sandbox",
+      "interface": "Interface (web view)",
+      "mixsir": "Phone server (MixSir)",
+      "room": "Room connection",
+      "heaviest": "Heaviest on the audio thread",
+      "timed": "Timed by the engine itself, only while this detail is open.",
+      "measuring": "Measuring…",
+      "on": "on {{track}}",
+      "threads": "Load per thread",
+      "thread": "Thread {{n}}: {{load}}",
+      "memUsed": "In use",
+      "memAvailable": "Available",
+      "memCommitted": "Committed",
+      "memInstalled": "Installed",
+      "under": "under {{total}}",
+      "notKept": "not kept by this system"
+    }
   }
 }

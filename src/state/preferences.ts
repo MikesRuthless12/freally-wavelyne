@@ -628,6 +628,35 @@ export interface Preferences {
    * sync — a detached window's lane never heard a flip.
    */
   readonly lyricSpelling: boolean | null;
+  /**
+   * ⛔⛔ **THE TITLEBAR'S PERFORMANCE METER** — TASK-638 (the owner, 2026-11-12:
+   * *"put a ram usage/cpu usage/out of total … to the left of the toggles"*).
+   * Settings ▸ Appearance hides it or picks which of its three figures show;
+   * its ▾ detail picks whether the figures are the last second's mean or its
+   * peak, as Live's ▾ does.
+   *
+   * ⚠ **Shown, with all three, the mean, by default** — the owner asked for it
+   * on the bar. Per machine, like every other preference.
+   */
+  readonly perfMeter: PerfMeterPrefs;
+}
+
+/** ⛔ Which of the meter's figures the compact readout shows — TASK-638. */
+export const PERF_FIGURES = ['audio', 'cpu', 'ram'] as const;
+export type PerfFigure = (typeof PERF_FIGURES)[number];
+
+/** ⛔ What the compact figures read: the last second's mean or its peak — TASK-638. */
+export const PERF_READS = ['mean', 'peak'] as const;
+export type PerfRead = (typeof PERF_READS)[number];
+
+/** ⛔ The performance meter's settings — see `Preferences.perfMeter`. */
+export interface PerfMeterPrefs {
+  /** Whether the meter is on the titlebar at all. */
+  readonly show: boolean;
+  /** Which of the three figures it shows. */
+  readonly figures: Readonly<Record<PerfFigure, boolean>>;
+  /** The mean or the peak. */
+  readonly reads: PerfRead;
 }
 
 /**
@@ -1049,6 +1078,8 @@ export const DEFAULTS: Preferences = {
   tutorialFinished: false,
   // ⚠ **No choice made**: the language decides. See the field.
   lyricSpelling: null,
+  // ⛔ TASK-638: **on the bar, all three, the mean** — the owner asked for it there.
+  perfMeter: { show: true, figures: { audio: true, cpu: true, ram: true }, reads: 'mean' },
 };
 
 /** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
@@ -1253,6 +1284,28 @@ export function parsePreferences(raw: unknown): Preferences {
     // ⚠ A yes or a no; anything else — a missing key, a hand-edited `"no"` — is
     // no choice made, and the language decides.
     lyricSpelling: typeof source.lyricSpelling === 'boolean' ? source.lyricSpelling : null,
+    perfMeter: readPerfMeter(source.perfMeter),
+  };
+}
+
+/**
+ * ⛔ **The performance meter's settings from a stored document** — TASK-638.
+ *
+ * ⚠ **`!== false` for each switch**, like `keyboardOpen`: the meter and its three figures are
+ * on by default, so a missing key — a document from before the meter — shows them, and only an
+ * exact `false` hides one. A `reads` the list does not have is the mean.
+ */
+function readPerfMeter(source: unknown): PerfMeterPrefs {
+  if (!isRecord(source)) return DEFAULTS.perfMeter;
+  const figures = isRecord(source.figures) ? source.figures : {};
+  return {
+    show: source.show !== false,
+    figures: {
+      audio: figures.audio !== false,
+      cpu: figures.cpu !== false,
+      ram: figures.ram !== false,
+    },
+    reads: PERF_READS.find((known) => known === source.reads) ?? 'mean',
   };
 }
 

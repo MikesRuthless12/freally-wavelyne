@@ -39,7 +39,7 @@
 //! - The choke is the shared fade, a smoothstep: −96 dB of splatter against the
 //!   −85 dB of Handscore's linear fall.
 //! - Handscore's character bus (Drive, Snap, Tone, Crush) did not come: the
-//!   Transient Shaper, the saturators and an EQ after the machine do its jobs.
+//!   Wavelyne Transient Shaper, the saturators and an EQ after the machine do its jobs.
 //!   Mute and solo are the drum grid's lanes (TASK-380A), so a pad's silence
 //!   has one home.
 
@@ -1145,7 +1145,7 @@ mod tests {
     fn the_pad_grids_controls_are_where_they_were() {
         // ⛔ A project that saved a Pad Grid reads its controls by index: they
         // must be exactly where `Bench` had them.
-        let spec = registry::find("bench").expect("in the roster");
+        let spec = registry::find("drum_machine").expect("in the roster");
         assert_eq!(spec.params.len(), controls::COUNT);
         assert_eq!(spec.params[controls::ROOT].id, "root");
         assert_eq!(spec.params[controls::CHOKE_FADE].id, "choke_fade");
@@ -1163,7 +1163,7 @@ mod tests {
     #[test]
     fn the_hats_choke_each_other_by_default() {
         // ⚠ F#1, G#1 and A#1 at the default root: the kits' hats, group 1.
-        let spec = registry::find("bench").expect("in the roster");
+        let spec = registry::find("drum_machine").expect("in the roster");
         for pad in [6, 8, 10] {
             assert!(
                 (spec.params[controls::PAD_CHOKE + pad].default - 1.0).abs() < f64::EPSILON,
@@ -1181,7 +1181,7 @@ mod tests {
     fn the_kits_groups_off_the_grid_are_past_every_pads() {
         // ⛔ R2-10 (TASK-387): a pad's Choke reaches 15, so an off-grid sound's
         // group (16 and up) can never be a pad's.
-        let spec = registry::find("bench").expect("in the roster");
+        let spec = registry::find("drum_machine").expect("in the roster");
         for pad in 0..PADS {
             let max = spec.params[controls::PAD_CHOKE + pad].max;
             assert!(

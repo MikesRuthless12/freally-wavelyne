@@ -3,7 +3,7 @@
 //!
 //! ▶ Found by TASK-380's measurement: nothing set `Device.samples`, nothing
 //! outside the tests called `load_sample`, and no UI assigned a file — so
-//! Flint, Armory, Hammer, Filings and the drum machine's pads had never
+//! Wavelyne Sampler, Wavelyne Multisampler, Wavelyne Drum Sampler, Wavelyne Granular Player and the drum machine's pads had never
 //! sounded a file in the app. ⚠ So this walks the whole path a producer's file
 //! takes, each step the product's own:
 //!
@@ -45,6 +45,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -173,12 +174,12 @@ fn peak(samples: &[f32]) -> f32 {
 #[test]
 fn a_file_assigned_in_the_app_sounds_in_the_mix_for_every_sampler() {
     let path = tone("tone");
-    // ⚠ Armory's first slot is its lowest zone's first alternate.
+    // ⚠ Wavelyne Multisampler's first slot is its lowest zone's first alternate.
     for (type_id, pitch) in [
-        ("flint", 60),
-        ("armory", 8),
-        ("hammer", 60),
-        ("filings", 60),
+        ("sampler", 60),
+        ("multisampler", 8),
+        ("drum_sampler", 60),
+        ("granular_player", 60),
     ] {
         let (mut project, track, device) = session(type_id, pitch);
         let before = peak(&mix(&project));
@@ -198,7 +199,7 @@ fn a_file_assigned_in_the_app_sounds_in_the_mix_for_every_sampler() {
 #[test]
 fn a_file_on_a_drum_machine_pad_is_what_the_mix_hears() {
     let path = tone("pad");
-    let (mut project, track, device) = session("bench", 36);
+    let (mut project, track, device) = session("drum_machine", 36);
     let kit = mix(&project);
     with_file(&mut project, track, device, &path);
     let filed = mix(&project);

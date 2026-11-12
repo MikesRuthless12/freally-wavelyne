@@ -195,6 +195,8 @@ describe('a toggle that is on', () => {
       // above; the envelope editor's A/B the kit's segmented switch (its envelopes stay below).
       // ⛔ TASK-378, stage 2: the envelope editor's envelope segments
       'wavelyne-envelope-pick',
+      // ⛔ TASK-638: the titlebar performance meter's ▾ — open is on (a drawn `data-on`).
+      'wavelyne-perf-toggle',
       // ⚠ Phase M5's lessons' switches (Read Aloud, Listen, Monitor, Show me's Loop) are the
       // hardware set's rendered switch, `wavelyne-toggle` (ART above), since 425.2 — no class of
       // their own to read here (`components/lessons/lessons.css.test.ts`).

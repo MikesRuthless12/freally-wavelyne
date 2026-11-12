@@ -87,46 +87,46 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
     // it in English on seventeen translated panels. A derived count would pass
     // silently and the drift would reach a producer.
     //
-    // ▶ 319 → 381 on 2026-08-29: `Weave`, `Tread`, `Revoice`, `Flint`, `Hammer`
-    // and `Bench`, whose sixteen pads carry two controls each. All 62 were
+    // ▶ 319 → 381 on 2026-08-29: `Wavelyne Voice Leading`, `Wavelyne Groove Extract`, `Wavelyne Auto Comp`, `Wavelyne Sampler`, `Wavelyne Drum Sampler`
+    // and `Wavelyne Drum Machine`, whose sixteen pads carry two controls each. All 62 were
     // translated into all 17 catalogs in the same commit.
     //
-    // ▶ 383 → 387 on 2026-08-29: `Filings`, whose twelve controls needed four
+    // ▶ 383 → 387 on 2026-08-29: `Wavelyne Granular Player`, whose twelve controls needed four
     // labels the roster did not already have — `Position`, `Pitch Spray`,
     // `Pan Spray` and `Window Shape`. Translated in the same commit.
     //
-    // ▶ 387 → 397 on 2026-08-29: `Armory`, whose nineteen controls needed ten
+    // ▶ 387 → 397 on 2026-08-29: `Wavelyne Multisampler`, whose nineteen controls needed ten
     // — the zone map, its two ranges, the round robin, the crossfade, the two
     // sample-start controls and the filter envelope. Translated in the same
     // commit.
     //
-    // ▶ 397 → 402 on 2026-08-29: `Sift`, whose ten controls needed five —
+    // ▶ 397 → 402 on 2026-08-29: `Wavelyne Noise Reduction`, whose ten controls needed five —
     // `Learn`, `Reduction`, `Oversubtract`, `Spectral Floor` and `Smoothing`.
     // Translated in the same commit.
     //
-    // ▶ 402 → 417 on 2026-08-29: `Yield`, whose seventeen controls needed
+    // ▶ 402 → 417 on 2026-08-29: `Wavelyne Range Avoid`, whose seventeen controls needed
     // fifteen — its eight watch slots and the seven that shape what it does
     // with what they say. Translated in the same commit.
     //
-    // ▶ 417 → 434 on 2026-08-29: `Press`, whose twenty controls needed
+    // ▶ 417 → 434 on 2026-08-29: `Wavelyne MPE Shaper`, whose twenty controls needed
     // seventeen — three four-point curves and the five that shape how they are
     // sent. Translated in the same commit.
     //
-    // ▶ 434 → 439 on 2026-08-29: `Ply`, whose ten controls needed five — its
-    // `Lookahead` is `Yield`'s, spelled the same way on purpose.
+    // ▶ 434 → 439 on 2026-08-29: `Wavelyne Harmony`, whose ten controls needed five — its
+    // `Lookahead` is `Wavelyne Range Avoid`'s, spelled the same way on purpose.
     //
-    // ▶ 439 → 444 on 2026-08-29: `Rein`, whose ten controls needed five.
+    // ▶ 439 → 444 on 2026-08-29: `Wavelyne MIDI Modulator`, whose ten controls needed five.
     //
-    // ▶ 444 → 449 on 2026-08-30: `Muster`, whose eleven controls needed five —
-    // its `Engine` is `Crucible`'s and its `Timing Spread` was already there.
+    // ▶ 444 → 449 on 2026-08-30: `Wavelyne Section Player`, whose eleven controls needed five —
+    // its `Engine` is `Wavelyne Modelled Synth`'s and its `Timing Spread` was already there.
     //
-    // ▶ 449 → 482 on 2026-08-30: `Quiver`, whose thirty-five controls needed
+    // ▶ 449 → 482 on 2026-08-30: `Wavelyne Instrument Rack`, whose thirty-five controls needed
     // thirty-three — eight chains of four, and the zone fade.
     // Translated in the same commit.
     assert_eq!(
         labels().len(),
-        // ⚠ 482 → 522 with TASK-378: `Crucible`'s forty envelope controls.
-        // (The Granular Wash's one, `Amount`, was already a label.)
+        // ⚠ 482 → 522 with TASK-378: `Wavelyne Modelled Synth`'s forty envelope controls.
+        // (The Wavelyne Granular Wash's one, `Amount`, was already a label.)
         // ⚠ 522 → 574 with device wave 1 (TASK-442–449): fifty-two new labels —
         // Kick Carve's four, Bass Unison's four, Groove's twenty-eight (its
         // twelve lanes' offsets and depths among them), Chord Trigger's six and

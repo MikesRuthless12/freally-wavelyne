@@ -1,4 +1,4 @@
-//! `Edge` — the self-oscillating multimode filter.
+//! `Wavelyne Filter` — the self-oscillating multimode filter.
 //!
 //! ⛔ **The saturating element is INSIDE the feedback loop**, which is the whole
 //! difference between a filter that self-oscillates musically and one that
@@ -21,13 +21,13 @@ use crate::level;
 use crate::oversample::Oversampler;
 use crate::shaper::{Curve, Shaper};
 
-/// ⛔ **Everything `Edge` needs one of PER CHANNEL.**
+/// ⛔ **Everything `Wavelyne Filter` needs one of PER CHANNEL.**
 ///
 /// ⚠ The LFO is deliberately NOT in here: one LFO sweeps both channels
 /// together, which is what a filter with a stereo input does. Two free-running
 /// LFOs would drift apart and turn a sweep into a phaser.
 #[derive(Clone, Debug)]
-struct EdgeChannel {
+struct FilterChannel {
     /// The four one-pole sections of the ladder.
     ladder: [f64; 4],
     /// The state-variable topology's filter.
@@ -44,24 +44,24 @@ struct EdgeChannel {
     dry_scratch: Vec<f64>,
 }
 
-/// `Edge` — the filter.
+/// `Wavelyne Filter` — the filter.
 ///
-/// ⚠ **No output trim.** `Edge` has no Output control; there used to be a
+/// ⚠ **No output trim.** `Wavelyne Filter` has no Output control; there used to be a
 /// smoothed gain that was set to 1.0, jumped to 1.0 and advanced to 1.0 every
 /// block, and multiplied every sample by exactly one.
-pub(crate) struct Edge {
+pub(crate) struct Filter {
     /// Its controls.
     params: Params,
     /// One set of state per channel.
-    channels: [EdgeChannel; CHANNELS],
-    /// The LFO's phase, in turns. ⚠ Shared — see [`EdgeChannel`].
+    channels: [FilterChannel; CHANNELS],
+    /// The LFO's phase, in turns. ⚠ Shared — see [`FilterChannel`].
     phase: f64,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
 
-/// `Edge`'s control indices, in panel order.
-mod edge {
+/// `Wavelyne Filter`'s control indices, in panel order.
+mod filter {
     /// Cutoff.
     pub(super) const CUTOFF: usize = 0;
     /// Resonance.
@@ -91,17 +91,17 @@ mod edge {
 /// How many poles each slope setting runs, in the selector's order.
 const POLES: [usize; 3] = [2, 3, 4];
 
-/// `Edge` runs at this factor. ⚠ A resonant nonlinearity is the worst aliaser
+/// `Wavelyne Filter` runs at this factor. ⚠ A resonant nonlinearity is the worst aliaser
 /// in the crate: without oversampling, self-oscillation at 12 kHz folds a
 /// second tone into the mid range.
 const EDGE_FACTOR: usize = 4;
 
-impl Edge {
+impl Filter {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            channels: core::array::from_fn(|_| EdgeChannel {
+            channels: core::array::from_fn(|_| FilterChannel {
                 ladder: [0.0; 4],
                 state_variable: Svf::default(),
                 shaper: Shaper::new(Curve::Tanh),
@@ -116,7 +116,7 @@ impl Edge {
     }
 }
 
-impl StockDevice for Edge {
+impl StockDevice for Filter {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
     }
@@ -166,19 +166,19 @@ impl StockDevice for Edge {
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let cutoff = self.params.get(edge::CUTOFF);
-        let resonance = self.params.get(edge::RESONANCE) / 100.0;
-        let topology = self.params.index_at(edge::TOPOLOGY);
+        let cutoff = self.params.get(filter::CUTOFF);
+        let resonance = self.params.get(filter::RESONANCE) / 100.0;
+        let topology = self.params.index_at(filter::TOPOLOGY);
         let poles = POLES
-            .get(self.params.index_at(edge::SLOPE))
+            .get(self.params.index_at(filter::SLOPE))
             .copied()
             .unwrap_or(4);
-        let mode = self.params.index_at(edge::MODE);
-        let drive = level::from_db(self.params.get(edge::DRIVE));
-        let envelope_amount = self.params.get(edge::ENVELOPE) / 100.0;
-        let lfo_shape = self.params.index_at(edge::LFO_SHAPE);
-        let lfo_rate = self.params.get(edge::LFO_RATE);
-        let mix = self.params.get(edge::MIX) / 100.0;
+        let mode = self.params.index_at(filter::MODE);
+        let drive = level::from_db(self.params.get(filter::DRIVE));
+        let envelope_amount = self.params.get(filter::ENVELOPE) / 100.0;
+        let lfo_shape = self.params.index_at(filter::LFO_SHAPE);
+        let lfo_rate = self.params.get(filter::LFO_RATE);
+        let mix = self.params.get(filter::MIX) / 100.0;
 
         let phase_step = lfo_rate / self.sample_rate;
         #[allow(clippy::cast_precision_loss)]
@@ -189,8 +189,8 @@ impl StockDevice for Edge {
         // times faster than it read, and a 100 ms release let go in 25.
         for channel in &mut self.channels {
             channel.follower.set_times(
-                self.params.get(edge::ATTACK) / 1_000.0,
-                self.params.get(edge::RELEASE) / 1_000.0,
+                self.params.get(filter::ATTACK) / 1_000.0,
+                self.params.get(filter::RELEASE) / 1_000.0,
                 oversample_rate,
             );
         }
@@ -341,7 +341,7 @@ mod tests {
 
     #[test]
     fn the_index_constants_name_the_controls_the_registry_has() {
-        let spec = registry::find("edge").expect("in the roster");
+        let spec = registry::find("filter").expect("in the roster");
         let ids = [
             "cutoff",
             "resonance",
@@ -360,18 +360,18 @@ mod tests {
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
         }
-        assert_eq!(edge::MIX, 11);
+        assert_eq!(filter::MIX, 11);
     }
 
     #[test]
     fn a_low_pass_passes_below_its_cutoff_and_not_above() {
-        let spec = registry::find("edge").expect("in the roster");
+        let spec = registry::find("filter").expect("in the roster");
         let through = |probe: f64| {
-            let mut device = Edge::new(spec);
+            let mut device = Filter::new(spec);
             device.prepare(GATE_RATE, 512);
-            device.set_param(edge::CUTOFF, 1_000.0);
-            device.set_param(edge::RESONANCE, 0.0);
-            device.set_param(edge::LFO_RATE, 0.01);
+            device.set_param(filter::CUTOFF, 1_000.0);
+            device.set_param(filter::RESONANCE, 0.0);
+            device.set_param(filter::LFO_RATE, 0.01);
             let input = sine(probe, 0.2, 32_768, GATE_RATE);
             let output = render(&mut device, &input, 256);
             let settled = &output[16_384..];
@@ -388,13 +388,13 @@ mod tests {
         // ⛔ The saturating element inside the loop is what makes the second
         // half of this true. Without it, high resonance is an amplitude that
         // grows without limit.
-        let spec = registry::find("edge").expect("in the roster");
+        let spec = registry::find("filter").expect("in the roster");
         let at_corner = |resonance: f64| {
-            let mut device = Edge::new(spec);
+            let mut device = Filter::new(spec);
             device.prepare(GATE_RATE, 512);
-            device.set_param(edge::CUTOFF, 1_000.0);
-            device.set_param(edge::RESONANCE, resonance);
-            device.set_param(edge::LFO_RATE, 0.01);
+            device.set_param(filter::CUTOFF, 1_000.0);
+            device.set_param(filter::RESONANCE, resonance);
+            device.set_param(filter::LFO_RATE, 0.01);
             let input = sine(1_000.0, 0.3, 96_000, GATE_RATE);
             let output = render(&mut device, &input, 256);
             let settled = &output[48_000..];
@@ -417,15 +417,15 @@ mod tests {
     fn two_topologies_are_not_one_device() {
         // ⛔ "Two devices in a batch turn out to be the same device → they are,
         // and one of them is wrong." Applied to one device's modes.
-        let spec = registry::find("edge").expect("in the roster");
+        let spec = registry::find("filter").expect("in the roster");
         let render_with = |topology: f64| {
-            let mut device = Edge::new(spec);
+            let mut device = Filter::new(spec);
             device.prepare(GATE_RATE, 512);
-            device.set_param(edge::CUTOFF, 800.0);
-            device.set_param(edge::RESONANCE, 70.0);
-            device.set_param(edge::DRIVE, 12.0);
-            device.set_param(edge::TOPOLOGY, topology);
-            device.set_param(edge::LFO_RATE, 0.01);
+            device.set_param(filter::CUTOFF, 800.0);
+            device.set_param(filter::RESONANCE, 70.0);
+            device.set_param(filter::DRIVE, 12.0);
+            device.set_param(filter::TOPOLOGY, topology);
+            device.set_param(filter::LFO_RATE, 0.01);
             let input = sine(300.0, 0.4, 32_768, GATE_RATE);
             render(&mut device, &input, 256)
         };
@@ -453,11 +453,11 @@ mod tests {
         // would put the track early. What the graph must compensate is the
         // oversampler's, so the measurement is made with the filter opened
         // right up, where its own group delay is a fraction of a sample.
-        let mut device = registry::build("edge", GATE_RATE, 512).expect("built");
-        device.set_param(edge::CUTOFF, 20_000.0);
-        device.set_param(edge::RESONANCE, 0.0);
-        device.set_param(edge::LFO_RATE, 0.01);
-        device.set_param(edge::DRIVE, 0.0);
+        let mut device = registry::build("filter", GATE_RATE, 512).expect("built");
+        device.set_param(filter::CUTOFF, 20_000.0);
+        device.set_param(filter::RESONANCE, 0.0);
+        device.set_param(filter::LFO_RATE, 0.01);
+        device.set_param(filter::DRIVE, 0.0);
         let declared = device.latency_samples() as usize;
         assert!(declared > 0, "an oversampled filter that claims to be free");
         let measured = measure_latency(device.as_mut(), 16_384).expect("it made a sound");
@@ -472,11 +472,11 @@ mod tests {
         // ⛔ **The follower runs inside the 4× kernel and was timed for the
         // base rate** — every Attack and Release on the panel was four times
         // faster than it read. A 100 ms release let go in 25.
-        let spec = registry::find("edge").expect("in the roster");
-        let mut device = Edge::new(spec);
+        let spec = registry::find("filter").expect("in the roster");
+        let mut device = Filter::new(spec);
         device.prepare(GATE_RATE, 512);
-        device.set_param(edge::ATTACK, 1.0);
-        device.set_param(edge::RELEASE, 100.0);
+        device.set_param(filter::ATTACK, 1.0);
+        device.set_param(filter::RELEASE, 100.0);
         let tone = sine(1_000.0, 0.5, 9_600, GATE_RATE);
         let _ = render(&mut device, &tone, 480);
         let _ = render(&mut device, &[0.0; 96], 480);
@@ -492,6 +492,6 @@ mod tests {
 
     #[test]
     fn it_makes_no_sound_out_of_silence() {
-        assert!(silence_in_silence_out("edge"));
+        assert!(silence_in_silence_out("filter"));
     }
 }

@@ -85,13 +85,13 @@ mod width;
 /// ⛔ **The factory.** See [`crate::registry::build`], which is the only caller.
 pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice>> {
     Some(match spec.type_id {
-        "whetstone" => Box::new(eq::Whetstone::new(spec)) as Box<dyn StockDevice>,
-        "hilt" => Box::new(eq::Hilt::new(spec)),
-        "temper" => Box::new(eq::Temper::new(spec)),
-        "vise" => Box::new(dynamics::Vise::new(spec)),
-        "weld" => Box::new(dynamics::Weld::new(spec)),
-        "strata" => Box::new(multiband::Strata::new(spec)),
-        "parry" => Box::new(dynamics::Parry::new(spec)),
+        "eq" => Box::new(eq::EqDevice::new(spec)) as Box<dyn StockDevice>,
+        "channel_strip" => Box::new(eq::ChannelStrip::new(spec)),
+        "program_eq" => Box::new(eq::ProgramEq::new(spec)),
+        "compressor" => Box::new(dynamics::Compressor::new(spec)),
+        "bus_compressor" => Box::new(dynamics::BusCompressor::new(spec)),
+        "multiband" => Box::new(multiband::Multiband::new(spec)),
+        "gate" => Box::new(dynamics::Gate::new(spec)),
         "ducker" => Box::new(ducker::WavelyneDucker::new(spec)),
         "siren" => Box::new(siren::Siren::new(spec)),
         "dispersion_delay" => Box::new(dispersion_delay::DispersionDelay::new(spec)),
@@ -104,71 +104,71 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "chord_trigger" => Box::new(chord_trigger::ChordTrigger::new(spec)),
         "glide" => Box::new(glide::Glide::new(spec)),
         "grain_layers" => Box::new(grain_layers::GrainLayers::new(spec)),
-        "ceiling" => Box::new(dynamics::Ceiling::new(spec)),
-        "peen" => Box::new(dynamics::Peen::new(spec)),
-        "quench" => Box::new(dynamics::Quench::new(spec)),
-        "shear" => Box::new(drive::Shear::new(spec)),
-        "triode" => Box::new(drive::Triode::new(spec)),
-        "rasp" => Box::new(drive::Rasp::new(spec)),
-        "fold" => Box::new(drive::Fold::new(spec)),
-        "relay" => Box::new(time::Relay::new(spec)),
-        "veer" => Box::new(time::Veer::new(spec)),
-        "edge" => Box::new(resonant::Edge::new(spec)),
-        "stance" => Box::new(stereo::Stance::new(spec)),
-        "chamber" => Box::new(reverb::Chamber::new(spec)),
-        "foil" => Box::new(reverb::Foil::new(spec)),
-        "coil" => Box::new(reverb::Coil::new(spec)),
-        "spool" => Box::new(echo::Spool::new(spec)),
-        "sparks" => Box::new(echo::Sparks::new(spec)),
-        "granular" => Box::new(wash::GranularWash::new(spec)),
-        "comb" => Box::new(echo::Comb::new(spec)),
-        "shoal" => Box::new(echo::Shoal::new(spec)),
+        "limiter" => Box::new(dynamics::Limiter::new(spec)),
+        "transient_shaper" => Box::new(dynamics::TransientShaper::new(spec)),
+        "de_esser" => Box::new(dynamics::DeEsser::new(spec)),
+        "clipper" => Box::new(drive::Clipper::new(spec)),
+        "tube_saturator" => Box::new(drive::TubeSaturator::new(spec)),
+        "drive" => Box::new(drive::Drive::new(spec)),
+        "wavefolder" => Box::new(drive::Wavefolder::new(spec)),
+        "delay" => Box::new(time::Delay::new(spec)),
+        "phaser" => Box::new(time::Phaser::new(spec)),
+        "filter" => Box::new(resonant::Filter::new(spec)),
+        "utility" => Box::new(stereo::Utility::new(spec)),
+        "reverb" => Box::new(reverb::Reverb::new(spec)),
+        "plate" => Box::new(reverb::Plate::new(spec)),
+        "spring" => Box::new(reverb::SpringDevice::new(spec)),
+        "tape_echo" => Box::new(echo::TapeEcho::new(spec)),
+        "pitch_delay" => Box::new(echo::PitchDelay::new(spec)),
+        "granular_wash" => Box::new(wash::GranularWash::new(spec)),
+        "flanger" => Box::new(echo::Flanger::new(spec)),
+        "chorus" => Box::new(echo::Chorus::new(spec)),
         "doubler" => Box::new(doubler::WavelyneDoubler::new(spec)),
-        "oxide" => Box::new(amp::Oxide::new(spec)),
-        "furnace" => Box::new(amp::Furnace::new(spec)),
-        "baffle" => Box::new(amp::Baffle::new(spec)),
-        "amp" => Box::new(amp::GuitarAmp::new(spec)),
-        "runner" => Box::new(note::Runner::new(spec)),
-        "weight" => Box::new(note::Weight::new(spec)),
-        "hold" => Box::new(note::Hold::new(spec)),
-        "scatter" => Box::new(note::Scatter::new(spec)),
-        "trail" => Box::new(note::Trail::new(spec)),
-        "hone" => Box::new(note::Hone::new(spec)),
-        "stack" => Box::new(note::Stack::new(spec)),
-        "hand" => Box::new(note::Hand::new(spec)),
-        "rake" => Box::new(note::Rake::new(spec)),
-        "turn" => Box::new(note::Turn::new(spec)),
-        "approach" => Box::new(note::Approach::new(spec)),
-        "weave" => Box::new(note::Weave::new(spec)),
-        "tread" => Box::new(note::Tread::new(spec)),
-        "revoice" => Box::new(note::Revoice::new(spec)),
-        "skin" => Box::new(percussion::Skin::new(spec)),
-        "bronze" => Box::new(percussion::Bronze::new(spec)),
-        "sideband" => Box::new(percussion::Sideband::new(spec)),
-        "waypoint" => Box::new(timeline::Waypoint::new(spec)),
-        "guard" => Box::new(timeline::Guard::new(spec)),
-        "lantern" => Box::new(timeline::Lantern::new(spec)),
-        "gild" => Box::new(character::Gild::new(spec)),
-        "wear" => Box::new(character::Wear::new(spec)),
-        "feint" => Box::new(character::Feint::new(spec)),
-        "skywave" => Box::new(character::Skywave::new(spec)),
-        "toll" => Box::new(space::Toll::new(spec)),
-        "vault" => Box::new(space::Vault::new(spec)),
-        "cleave" => Box::new(spectral::Cleave::new(spec)),
-        "strand" => Box::new(spectral::Strand::new(spec)),
-        "crucible" => Box::new(instrument::Crucible::new(spec)),
-        "flint" => Box::new(instrument::Flint::new(spec)),
-        "hammer" => Box::new(instrument::Hammer::new(spec)),
-        "bench" => Box::new(drums::DrumMachine::new(spec)),
-        "filings" => Box::new(instrument::Filings::new(spec)),
-        "armory" => Box::new(instrument::Armory::new(spec)),
-        "sift" => Box::new(spectral::Sift::new(spec)),
-        "yield" => Box::new(note::Yield::new(spec)),
-        "press" => Box::new(note::Press::new(spec)),
-        "ply" => Box::new(spectral::Ply::new(spec)),
-        "rein" => Box::new(timeline::Rein::new(spec)),
-        "muster" => Box::new(instrument::Muster::new(spec)),
-        "quiver" => Box::new(instrument::Quiver::new(spec)),
+        "tape" => Box::new(amp::Tape::new(spec)),
+        "amp_head" => Box::new(amp::AmpHead::new(spec)),
+        "cabinet" => Box::new(amp::Cabinet::new(spec)),
+        "guitar_amp" => Box::new(amp::GuitarAmp::new(spec)),
+        "arpeggiator" => Box::new(note::Arpeggiator::new(spec)),
+        "velocity" => Box::new(note::Velocity::new(spec)),
+        "note_length" => Box::new(note::NoteLength::new(spec)),
+        "randomizer" => Box::new(note::Randomizer::new(spec)),
+        "note_echo" => Box::new(note::NoteEcho::new(spec)),
+        "scale" => Box::new(note::Scale::new(spec)),
+        "chord_builder" => Box::new(note::ChordBuilder::new(spec)),
+        "humanizer" => Box::new(note::Humanizer::new(spec)),
+        "strummer" => Box::new(note::Strummer::new(spec)),
+        "phrase_mutate" => Box::new(note::PhraseMutate::new(spec)),
+        "fill_builder" => Box::new(note::FillBuilder::new(spec)),
+        "voice_leading" => Box::new(note::VoiceLeading::new(spec)),
+        "groove_extract" => Box::new(note::GrooveExtract::new(spec)),
+        "auto_comp" => Box::new(note::AutoComp::new(spec)),
+        "drums" => Box::new(percussion::Drums::new(spec)),
+        "cymbals" => Box::new(percussion::Cymbals::new(spec)),
+        "fm_percussion" => Box::new(percussion::FmPercussion::new(spec)),
+        "section_compressor" => Box::new(timeline::SectionCompressor::new(spec)),
+        "smart_gate" => Box::new(timeline::SmartGate::new(spec)),
+        "ducking_delay" => Box::new(timeline::DuckingDelay::new(spec)),
+        "saturator" => Box::new(character::Saturator::new(spec)),
+        "lo_fi" => Box::new(character::LoFi::new(spec)),
+        "stutter" => Box::new(character::Stutter::new(spec)),
+        "radio" => Box::new(character::Radio::new(spec)),
+        "resonator" => Box::new(space::Resonator::new(spec)),
+        "room" => Box::new(space::Room::new(spec)),
+        "transient_split" => Box::new(spectral::TransientSplit::new(spec)),
+        "resynth" => Box::new(spectral::Resynth::new(spec)),
+        "modelled_synth" => Box::new(instrument::ModelledSynth::new(spec)),
+        "sampler" => Box::new(instrument::Sampler::new(spec)),
+        "drum_sampler" => Box::new(instrument::DrumSampler::new(spec)),
+        "drum_machine" => Box::new(drums::DrumMachine::new(spec)),
+        "granular_player" => Box::new(instrument::GranularPlayer::new(spec)),
+        "multisampler" => Box::new(instrument::Multisampler::new(spec)),
+        "noise_reduction" => Box::new(spectral::NoiseReduction::new(spec)),
+        "range_avoid" => Box::new(note::RangeAvoid::new(spec)),
+        "mpe_shaper" => Box::new(note::MpeShaper::new(spec)),
+        "harmony" => Box::new(spectral::Harmony::new(spec)),
+        "midi_modulator" => Box::new(timeline::MidiModulator::new(spec)),
+        "section_player" => Box::new(instrument::SectionPlayer::new(spec)),
+        "instrument_rack" => Box::new(instrument::InstrumentRack::new(spec)),
         "storm" => Box::new(storm::Storm::new(spec)),
         _ => return None,
     })
@@ -178,7 +178,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
 /// their Sync selectors' order.
 ///
 /// ⚠ Index 0 is Free, which reads the device's Time control instead. ⛔ **One
-/// table, read by `Relay`, `Spool`, `Sparks` and `Comb`**, because a producer
+/// table, read by `Wavelyne Delay`, `Wavelyne Tape Echo`, `Wavelyne Pitch Delay` and `Wavelyne Flanger`**, because a producer
 /// switching between two delays expects a dotted eighth to be a dotted eighth.
 /// It used to be written out twice — once in `time.rs`, once in `echo.rs` —
 /// each with a comment saying the other was the same table.
@@ -186,7 +186,7 @@ pub(crate) const DIVISIONS: [f64; 8] = [0.0, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.
 
 /// ⛔⛔ **What a feedback loop writes back, bounded — CRD14.**
 ///
-/// ▶ `Relay`'s feedback reaches 110 % and `Shoal`'s fed-back sum used to grow
+/// ▶ `Wavelyne Delay`'s feedback reaches 110 % and `Wavelyne Chorus`'s fed-back sum used to grow
 /// with its voice count, and nothing in either loop stopped it: every pass a
 /// little louder than the last until the line held infinities and then NaN —
 /// and a NaN in a feedback loop never leaves. Below full scale this is the
@@ -227,8 +227,8 @@ pub(crate) fn usable_rate(sample_rate: f64) -> f64 {
 const NARROWED_PIECE: usize = 256;
 
 /// ⛔⛔ **Freally Handscore's `f32` DSP on the graph's `f64` lanes — the one
-/// carrier.** `Granular Wash` (TASK-378), `Precision EQ` and `Four-Band EQ`
-/// and `Gain and Width` (TASK-411), `Wavelyne Doubler` (TASK-415) and the
+/// carrier.** `Wavelyne Granular Wash` (TASK-378), `Wavelyne EQ` and `Wavelyne Channel Strip`
+/// and `Wavelyne Utility` (TASK-411), `Wavelyne Doubler` (TASK-415) and the
 /// strip's Granular (TASK-423) each run an `f32` core, and each carried its
 /// lanes across with its own copy of this loop (425.1's `/simplify`).
 ///
@@ -535,8 +535,8 @@ impl DryPath {
     }
 }
 
-/// ⛔ **A multi-rate wow and flutter generator**, shared by `Spool`, `Oxide`
-/// and `Wear` — ⚠ one per device, advanced once a frame for both channels,
+/// ⛔ **A multi-rate wow and flutter generator**, shared by `Wavelyne Tape Echo`, `Wavelyne Tape`
+/// and `Wavelyne Lo-Fi` — ⚠ one per device, advanced once a frame for both channels,
 /// because both channels ride the same transport.
 ///
 /// ⚠ **One generator, because a machine is a machine.** A tape echo and a tape
@@ -549,7 +549,7 @@ impl DryPath {
 /// what a listener hears as "wow and flutter" is their sum. A single sine gives
 /// a vibrato, which is the sound of an emulation rather than of a machine.
 ///
-/// ⚠ § 2 asks `Spool` for a flutter spectrum peaking at **6 Hz ±0.5** — that is
+/// ⚠ § 2 asks `Wavelyne Tape Echo` for a flutter spectrum peaking at **6 Hz ±0.5** — that is
 /// the second rate below, and it is the one the Flutter control scales.
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Wobble {
@@ -583,7 +583,7 @@ impl Wobble {
     }
 
     /// ⛔ **The same transport running `rate_scale` times as fast** — for a
-    /// medium whose mechanism turns at a different speed (`Wear`'s record
+    /// medium whose mechanism turns at a different speed (`Wavelyne Lo-Fi`'s record
     /// against its tape). At a scale of one this is [`Self::advance`] exactly.
     pub(crate) fn advance_scaled(
         &mut self,
@@ -693,7 +693,7 @@ impl Smoothed {
 
     /// ⛔ **Standing at `value` and going nowhere** — so a caller can leave a
     /// multiply by it out and hand its samples back bit for bit (425.2:
-    /// `Precision EQ`'s gain past its core's ±24 dB, at unity).
+    /// `Wavelyne EQ`'s gain past its core's ±24 dB, at unity).
     pub(crate) fn rests_at(&self, value: f64) -> bool {
         self.current == value && self.target == value
     }
@@ -756,7 +756,7 @@ mod tests {
 
     #[test]
     fn params_clamp_once_on_the_way_in() {
-        let spec = registry::find("vise").expect("in the roster");
+        let spec = registry::find("compressor").expect("in the roster");
         let mut params = Params::new(spec);
         params.set(0, 1_000.0);
         assert!((params.get(0) - spec.params[0].max).abs() < 1e-9);
@@ -767,7 +767,7 @@ mod tests {
     #[test]
     fn an_index_a_device_does_not_have_is_ignored_rather_than_a_panic() {
         // ⚠ It arrives from a `.wavelyne` file written by another version.
-        let spec = registry::find("hilt").expect("in the roster");
+        let spec = registry::find("channel_strip").expect("in the roster");
         let mut params = Params::new(spec);
         params.set(9_999, 1.0);
         assert_eq!(params.get(9_999), 0.0);
@@ -835,7 +835,7 @@ mod tests {
         // ⛔ **A one-pole approaches; it never arrives.** A glide to 1.0 stalls
         // about 120 ulps short, where one more step rounds back to where it
         // was, and a glide to zero sinks into the subnormals and stops at the
-        // smallest one for ever. `Stance`'s bit-exact bypass asks whether its
+        // smallest one for ever. `Wavelyne Utility`'s bit-exact bypass asks whether its
         // Width IS 1.0 — so after a producer moved it and moved it back, the
         // device never went transparent again.
         let mut up = Smoothed::glide(0.0);
@@ -888,7 +888,7 @@ mod tests {
 
     #[test]
     fn the_six_hertz_flutter_answers_to_the_flutter_control() {
-        // ⛔ **§ 2 asks `Spool` for a flutter spectrum peaking at 6 Hz, and the
+        // ⛔ **§ 2 asks `Wavelyne Tape Echo` for a flutter spectrum peaking at 6 Hz, and the
         // doc on `WOBBLE_RATES` says the Flutter control scales it — the code
         // scaled it by Wow.** A producer turning Flutter to zero kept the 6 Hz
         // warble; one turning Wow to zero lost it.
@@ -913,7 +913,7 @@ mod tests {
         // would be inverted, would still work, and would be found by a
         // producer rather than by a test.
         //
-        // ⚠ **Not every two-choice control is a switch.** `Vise`'s topology is
+        // ⚠ **Not every two-choice control is a switch.** `Wavelyne Compressor`'s topology is
         // ["Feed forward", "Feed back"], which is a genuine either/or and not
         // an on/off — so the rule is about the WORD "Off", not about the
         // count. A control that offers "Off" must offer "On" opposite it.
@@ -922,7 +922,7 @@ mod tests {
                 // ⛔ **The invariant `Params::on` actually needs is that
                 // "Off" is at index 0**, because it answers `index >= 1`.
                 // ⚠ It is NOT that the alternative is called "On":
-                // `Parry`'s Listen offers ["Off", "Sidechain"] and `Quench`'s
+                // `Wavelyne Gate`'s Listen offers ["Off", "Sidechain"] and `Wavelyne De-Esser`'s
                 // offers three, and both are correct. Asserting the label
                 // would have been asserting a naming habit rather than the
                 // thing that can break.

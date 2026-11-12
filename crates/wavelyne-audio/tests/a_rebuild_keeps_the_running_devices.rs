@@ -56,12 +56,12 @@ const EQ: [u8; 16] = [2; 16];
 const SYNTH: [u8; 16] = [3; 16];
 const LIMITER: [u8; 16] = [4; 16];
 
-/// A long, fully wet `Chamber` with its wander off, so two runs are identical.
+/// A long, fully wet `Wavelyne Reverb` with its wander off, so two runs are identical.
 /// ⚠ Panel order: size, decay, predelay, diffusion, damping, low decay,
 /// modulation, width, low cut, high cut, freeze, mix.
-fn chamber(mix: f64) -> ChainSlot {
+fn reverb(mix: f64) -> ChainSlot {
     StockSlot {
-        type_id: "chamber".to_owned(),
+        type_id: "reverb".to_owned(),
         params: vec![
             20.0, 4.0, 0.0, 80.0, 8.0, 1.2, 0.0, 100.0, 20.0, 20_000.0, 0.0, mix,
         ],
@@ -72,10 +72,10 @@ fn chamber(mix: f64) -> ChainSlot {
     .into()
 }
 
-/// `Hilt` with a high-pass at `cut` Hz. ⚠ Index 0 is its high-pass.
-fn hilt(cut: f64) -> ChainSlot {
+/// `Wavelyne Channel Strip` with a high-pass at `cut` Hz. ⚠ Index 0 is its high-pass.
+fn channel_strip(cut: f64) -> ChainSlot {
     StockSlot {
-        type_id: "hilt".to_owned(),
+        type_id: "channel_strip".to_owned(),
         params: vec![cut],
         state: Vec::new(),
         samples: Vec::new(),
@@ -112,7 +112,7 @@ impl Rig {
             None => panic!("the channel that was just added is not there"),
         }
         match mixer.get_mut(other) {
-            Some(strip) => strip.chain = vec![hilt(20.0)],
+            Some(strip) => strip.chain = vec![channel_strip(20.0)],
             None => panic!("the channel that was just added is not there"),
         }
         let (scheduler, audio) = schedule::channel();
@@ -199,8 +199,8 @@ fn largest_difference(a: &[f32], b: &[f32]) -> f32 {
 /// ⛔ Plays an impulse into two identical sessions, rebuilds ONE of them with
 /// `edit` half way through the tail, and answers the two tails after it.
 fn tails_across_a_rebuild(edit: impl FnOnce(&mut Rig)) -> (Vec<f32>, Vec<f32>) {
-    let mut still = Rig::new(vec![chamber(100.0)]);
-    let mut rebuilt = Rig::new(vec![chamber(100.0)]);
+    let mut still = Rig::new(vec![reverb(100.0)]);
+    let mut rebuilt = Rig::new(vec![reverb(100.0)]);
     let _ = still.render(&impulse(24));
     let _ = rebuilt.render(&impulse(24));
 
@@ -243,7 +243,7 @@ fn a_reverb_tail_survives_a_knob_on_another_track() {
     // ⛔ (ii) A producer turns an EQ on the bass; the vocal's reverb died.
     let (still, rebuilt) = tails_across_a_rebuild(|rig| {
         let other = rig.other;
-        rig.strip(other).chain = vec![hilt(90.0)];
+        rig.strip(other).chain = vec![channel_strip(90.0)];
     });
     assert_the_tail_survived(&still, &rebuilt, "a knob on an unrelated device");
 }
@@ -281,7 +281,7 @@ fn a_knob_on_the_carried_reverb_reaches_its_output() {
     // (the knob arrived).
     let (still, rebuilt) = tails_across_a_rebuild(|rig| {
         let wet = rig.wet;
-        rig.strip(wet).chain = vec![chamber(30.0)];
+        rig.strip(wet).chain = vec![reverb(30.0)];
     });
     let ratio = energy(&rebuilt) / energy(&still);
     assert!(
@@ -299,8 +299,8 @@ fn a_plan_nobody_heard_still_hands_the_devices_on() {
     // ⛔ Two publishes between two blocks — a fader drag — so the first plan
     // is displaced before the audio thread ever takes it. The second must
     // still take the running reverb over, through the first's claim on it.
-    let mut still = Rig::new(vec![chamber(100.0)]);
-    let mut rebuilt = Rig::new(vec![chamber(100.0)]);
+    let mut still = Rig::new(vec![reverb(100.0)]);
+    let mut rebuilt = Rig::new(vec![reverb(100.0)]);
     let _ = still.render(&impulse(24));
     let _ = rebuilt.render(&impulse(24));
 
@@ -309,9 +309,9 @@ fn a_plan_nobody_heard_still_hands_the_devices_on() {
     // it: built for a plan nobody heard, it must be handed on, not lost.
     let other = rebuilt.other;
     rebuilt.strip(other).chain = vec![
-        hilt(20.0),
+        channel_strip(20.0),
         StockSlot {
-            type_id: "stance".to_owned(),
+            type_id: "utility".to_owned(),
             params: Vec::new(),
             state: Vec::new(),
             samples: Vec::new(),
@@ -339,7 +339,7 @@ fn a_held_note_keeps_sounding_across_a_rebuild() {
     // with no note held, and the pad simply stopped.
     let keyed = |rig: &mut Rig| -> ChannelId {
         let synth: ChainSlot = StockSlot {
-            type_id: "crucible".to_owned(),
+            type_id: "modelled_synth".to_owned(),
             params: Vec::new(),
             state: Vec::new(),
             samples: Vec::new(),
@@ -391,11 +391,11 @@ fn a_carried_devices_new_latency_reaches_the_compensation() {
     // compensated with the latency the device had BEFORE the swap moved the
     // knob; the audio thread reads the new figure back, the scheduler says so,
     // and the next plan compensates the other track by it.
-    let vise = |lookahead_ms: f64| -> ChainSlot {
+    let compressor = |lookahead_ms: f64| -> ChainSlot {
         let mut params: Vec<f64> = vec![-18.0, 4.0, 10.0, 100.0, 6.0, 0.0, 0.0, 0.0, 20.0];
         params.push(lookahead_ms);
         StockSlot {
-            type_id: "vise".to_owned(),
+            type_id: "compressor".to_owned(),
             params,
             state: Vec::new(),
             samples: Vec::new(),
@@ -403,7 +403,7 @@ fn a_carried_devices_new_latency_reaches_the_compensation() {
         }
         .into()
     };
-    let mut rig = Rig::new(vec![vise(1.0)]);
+    let mut rig = Rig::new(vec![compressor(1.0)]);
     let _ = rig.render(&vec![0.0; 2 * FRAMES]);
     let before = rig
         .audio
@@ -416,7 +416,7 @@ fn a_carried_devices_new_latency_reaches_the_compensation() {
     );
 
     let wet = rig.wet;
-    rig.strip(wet).chain = vec![vise(4.0)];
+    rig.strip(wet).chain = vec![compressor(4.0)];
     rig.publish();
     let _ = rig.render(&vec![0.0; FRAMES]);
     assert!(
@@ -443,13 +443,13 @@ fn a_carried_devices_new_latency_reaches_the_compensation() {
 /// The compressor's key.
 const COMPRESSOR: [u8; 16] = [5; 16];
 
-/// `Vise` doing nothing but its MAKEUP: threshold at the top, 1:1, no
+/// `Wavelyne Compressor` doing nothing but its MAKEUP: threshold at the top, 1:1, no
 /// look-ahead, fully wet — so what comes out is the input times the makeup.
 /// ⚠ Panel order: threshold, ratio, attack, release, knee, cell, topology,
 /// sense, sidechain HPF, look-ahead, mix, makeup.
-fn vise(makeup_db: f64) -> ChainSlot {
+fn compressor(makeup_db: f64) -> ChainSlot {
     StockSlot {
-        type_id: "vise".to_owned(),
+        type_id: "compressor".to_owned(),
         params: vec![
             0.0, 1.0, 10.0, 150.0, 0.0, 0.0, 0.0, 2.0, 20.0, 0.0, 100.0, makeup_db,
         ],
@@ -486,12 +486,12 @@ const PLUS_TWELVE: f32 = 3.981_072;
 fn a_freshly_built_device_starts_at_its_saved_makeup() {
     // ⛔⛔ CRD16. A device was built at its DEFAULTS and only then handed the
     // saved controls through `set_param` — which glides, as a dragged knob
-    // must — so a `Vise` saved at +12 dB of makeup came back twelve decibels
+    // must — so an `Wavelyne Compressor` saved at +12 dB of makeup came back twelve decibels
     // low and climbed, on every rebuild that built it. The door now settles it.
     // ⚠ Watched red (2026-09-24) without the settle: "a device saved at +12 dB
     // of makeup played its first cycle at 3.08 dB".
-    let mut loud = Rig::new(vec![vise(12.0)]);
-    let mut flat = Rig::new(vec![vise(0.0)]);
+    let mut loud = Rig::new(vec![compressor(12.0)]);
+    let mut flat = Rig::new(vec![compressor(0.0)]);
     let ratio = first_cycle_peak(&loud.render(&tone(2))) / first_cycle_peak(&flat.render(&tone(2)));
     assert!(
         (ratio - PLUS_TWELVE).abs() < 0.1,
@@ -508,11 +508,11 @@ fn a_device_nobody_heard_starts_at_the_controls_it_was_handed() {
     // has never processed a sample either, so it must START there too.
     // ⚠ Watched red (2026-09-24) without the settle in `rack::hand_on`: "a
     // device handed on unheard played its first cycle at 3.08 dB, not +12".
-    let mut handed = Rig::new(vec![vise(0.0)]);
+    let mut handed = Rig::new(vec![compressor(0.0)]);
     let wet = handed.wet;
-    handed.strip(wet).chain = vec![vise(12.0)];
+    handed.strip(wet).chain = vec![compressor(12.0)];
     handed.publish();
-    let mut flat = Rig::new(vec![vise(0.0)]);
+    let mut flat = Rig::new(vec![compressor(0.0)]);
     let ratio =
         first_cycle_peak(&handed.render(&tone(2))) / first_cycle_peak(&flat.render(&tone(2)));
     assert!(
@@ -531,8 +531,8 @@ fn a_device_nobody_heard_starts_at_the_controls_it_was_handed() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// The reverb, holding `state` as its own data.
-fn chamber_holding(state: &[u8]) -> ChainSlot {
-    match chamber(100.0) {
+fn reverb_holding(state: &[u8]) -> ChainSlot {
+    match reverb(100.0) {
         ChainSlot::Stock(mut stock) => {
             stock.state = state.to_vec();
             ChainSlot::Stock(stock)
@@ -543,8 +543,8 @@ fn chamber_holding(state: &[u8]) -> ChainSlot {
 
 /// Two rigs started from `start`, rung, then one republished after `edit`.
 fn tails_from(start: &[u8], edit: impl FnOnce(&mut Rig)) -> (Vec<f32>, Vec<f32>) {
-    let mut still = Rig::new(vec![chamber_holding(start)]);
-    let mut rebuilt = Rig::new(vec![chamber_holding(start)]);
+    let mut still = Rig::new(vec![reverb_holding(start)]);
+    let mut rebuilt = Rig::new(vec![reverb_holding(start)]);
     let _ = still.render(&impulse(24));
     let _ = rebuilt.render(&impulse(24));
     edit(&mut rebuilt);
@@ -559,7 +559,7 @@ fn a_device_handed_the_same_own_data_again_is_carried() {
     // it: a drawn envelope does not cut a held note at every fader move.
     let (still, rebuilt) = tails_from(b"drawn", |rig| {
         let wet = rig.wet;
-        rig.strip(wet).chain = vec![chamber_holding(b"drawn")];
+        rig.strip(wet).chain = vec![reverb_holding(b"drawn")];
     });
     assert_the_tail_survived(&still, &rebuilt, "the same own data again");
 }
@@ -570,7 +570,7 @@ fn a_device_whose_own_data_changed_is_built_fresh() {
     // new device, built off it and handed the new block (`rack_keyed`).
     let (still, rebuilt) = tails_from(b"drawn", |rig| {
         let wet = rig.wet;
-        rig.strip(wet).chain = vec![chamber_holding(b"redrawn")];
+        rig.strip(wet).chain = vec![reverb_holding(b"redrawn")];
     });
     assert!(energy(&still) > 1e-4, "the fixture's reverb is not ringing");
     assert!(

@@ -1,9 +1,9 @@
 //! ⛔⛔ **A SECTION BUILDS IN UNDER A SECOND, AS THE GRAPH BUILDS IT** —
 //! TASK-384B.
 //!
-//! ▶ Found by TASK-384A's measurement, 2026-10-31: eight `Muster`s took
+//! ▶ Found by TASK-384A's measurement, 2026-10-31: eight `Wavelyne Section Player`s took
 //! **153 s** to build off the audio thread, about **19 s each**, against
-//! 18.5 s for eight `Crucible`s. A new section track, or a plan that builds one
+//! 18.5 s for eight `Wavelyne Modelled Synth`s. A new section track, or a plan that builds one
 //! fresh, played nothing for that long.
 //!
 //! ⛔ **Where it went** (test profile, opt-level 3, a shared i9-13900HX): every
@@ -11,9 +11,9 @@
 //! `WavetableSet::factory()` — ten wavetables summed from ~1,024 harmonics over
 //! 2,048 samples for 62 frames (about 115 million `sin()` calls) and ~740 FFTs
 //! for their band-limited mips, **the same tables in every engine**. One engine
-//! measured 0.5 s on a quiet machine and 1.1–1.3 s on a busy one. `Muster` built
+//! measured 0.5 s on a quiet machine and 1.1–1.3 s on a busy one. `Wavelyne Section Player` built
 //! **sixteen** at its default of four players: twelve in `new` that `prepare`
-//! threw away, then the four it plays. `Crucible` built two, `Quiver` nine.
+//! threw away, then the four it plays. `Wavelyne Modelled Synth` built two, `Wavelyne Instrument Rack` nine.
 //!
 //! ⚠ **What this tree can do, it now does**: a device builds only the engines
 //! that will sound (`devices::instrument`'s own count test), and a section
@@ -115,7 +115,7 @@ fn a_section_builds_in_under_a_second() {
         drop(engine);
         took
     });
-    let section = best(|| as_the_graph_builds("muster"));
+    let section = best(|| as_the_graph_builds("section_player"));
     let budget = if engine * 2 > BUDGET {
         engine * FLOOR_RATIO
     } else {

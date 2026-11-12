@@ -71,18 +71,18 @@
 //! compressor**, then the fader.
 //!
 //! - **Granular** is [`crate::granular::Granular`] — Handscore's own code, the
-//!   core `Granular Wash` runs — on the strip's audio: a grain cloud read from
+//!   core `Wavelyne Granular Wash` runs — on the strip's audio: a grain cloud read from
 //!   the strip's own last seconds, feedback echoes, a diffusing wash and width,
 //!   raised together by one knob. ⛔ At 0 it is not there (the stage is out of
 //!   the path, the same bits) — once its 30 ms glide has landed: it glides in
 //!   and out like every knob here, never a click (425.2). ⛔ Out of the path it
 //!   still LISTENS (425.2, DR4): its ring is written from the strip's audio,
 //!   the block left untouched, so turned up it reads the strip's last seconds
-//!   at once, as `Granular Wash` and Handscore's strip do. Seeded from the
+//!   at once, as `Wavelyne Granular Wash` and Handscore's strip do. Seeded from the
 //!   project and the strip, so a render repeats exactly; nothing allocated on
 //!   the audio thread.
 //! - **The compressor** is Handscore's strip compressor, which was a port of
-//!   `Studio Compressor`'s own (its PRD FR-104: *"Wavelyne's gain computer,
+//!   `Wavelyne Compressor`'s own (its PRD FR-104: *"Wavelyne's gain computer,
 //!   ported"*) — so it is built here from the same parts, never a second
 //!   compressor: [`crate::devices::gain_reduction_db`]'s quadratic knee (6 dB,
 //!   Handscore's), one detector linked across the pair, each channel high-passed
@@ -452,7 +452,7 @@ const MID_HZ: f64 = 1_000.0;
 /// the owner's list is threshold, ratio, attack, release and makeup).
 const COMPRESSOR_KNEE_DB: f64 = 6.0;
 /// Where the compressor's detector is high-passed, so the lows do not duck
-/// everything — Handscore's (and `Studio Compressor`'s lowest) 20 Hz.
+/// everything — Handscore's (and `Wavelyne Compressor`'s lowest) 20 Hz.
 const COMPRESSOR_SIDECHAIN_HZ: f64 = 20.0;
 /// The mid bell's Q.
 const MID_Q: f64 = 0.9;
@@ -621,7 +621,7 @@ pub struct StripFx {
     /// Samples until the coefficients are next brought up to the glide.
     eq_countdown: u32,
 
-    /// ⛔ **Handscore's Granular** (TASK-423) — the core `Granular Wash` runs.
+    /// ⛔ **Handscore's Granular** (TASK-423) — the core `Wavelyne Granular Wash` runs.
     granular: Granular,
     /// The project seed it was last seeded from — `None` until its first
     /// block, so a strip's own salt is in the very first grain.
@@ -645,7 +645,7 @@ pub struct StripFx {
     compressor_on: bool,
     /// Its detector's 20 Hz high-pass, per channel.
     compressor_high_pass: [Svf; 2],
-    /// What it measures — `Hybrid`, as Handscore's (`Studio Compressor`'s)
+    /// What it measures — `Hybrid`, as Handscore's (`Wavelyne Compressor`'s)
     /// RMS body with peak safety.
     compressor_follower: Follower,
     /// The deepest gain reduction of the last block, dB (zero or negative).
@@ -1018,14 +1018,14 @@ impl StripFx {
         }
         // ⛔⛔ 425.2 (DR4): **Granular coming back KEEPS what it heard.** It
         // has listened while it was out (`granular_listen`), so its grains read
-        // the strip's last seconds at once, as `Granular Wash`'s do. ▶ It used
+        // the strip's last seconds at once, as `Wavelyne Granular Wash`'s do. ▶ It used
         // to be emptied here, having never been written at 0: turned up, it
         // read seconds of silence and the part all but dropped out. ⚠ Nothing
         // stale comes back: listening empties its wet side as it goes quiet
         // (R2-5), and its ring is the strip's own recent past.
         if !self.granular_on && self.knobs[GRANULAR].target != 0.0 {
             // ⛔⛔ 425.2: **turned up while the strip plays, it glides in from
-            // 0** — the core's own 30 ms, as `Granular Wash`'s does. ▶ A core
+            // 0** — the core's own 30 ms, as `Wavelyne Granular Wash`'s does. ▶ A core
             // that has listened is at rest at 0 already. One in a strip placed
             // a moment ago has not, and starts where its knob is on its first
             // block — right for a render that begins with the knob up (built,
@@ -1075,7 +1075,7 @@ impl StripFx {
     /// order. ⛔ **At 0, its glide landed, it is out of the path** — the
     /// strip's own bits pass — **and it listens** (425.2, DR4): its ring is
     /// written from what it would have heard, as Handscore's core at 0 and
-    /// `Granular Wash`'s are, so turned up it reads the strip's last seconds
+    /// `Wavelyne Granular Wash`'s are, so turned up it reads the strip's last seconds
     /// at once. ⚠ That listening is a ring write a block on every strip in the
     /// plan, and the ring's pages (4 s a channel, `f32`: about 1.5 MiB at
     /// 48 kHz) are touched as it fills.
@@ -1921,14 +1921,14 @@ mod tests {
 
     /// ⛔⛔ 425.2 follow-up (DR4): **Granular turned up on a running strip
     /// carries the part at once — the first time, and every time after — and
-    /// plays exactly what `Granular Wash`'s core plays.** It reads the strip's
-    /// recent past, as `Granular Wash` and Handscore's strip do. ▶ Its ring
+    /// plays exactly what `Wavelyne Granular Wash`'s core plays.** It reads the strip's
+    /// recent past, as `Wavelyne Granular Wash` and Handscore's strip do. ▶ Its ring
     /// was written only while it was in the path — never at 0, and emptied as
     /// it came back — so turned up, its grains read seconds of silence: the
     /// dry faded over the glide and the wash had nothing to spread (50 to
     /// 550 ms after a 0.5 sine was turned to 1.0: 0.0116 RMS, 30 dB under the
     /// wash it settles at). ⚠ Not the settled level at once: that is the
-    /// core's own build-up from rest, `Granular Wash`'s too — its first grain,
+    /// core's own build-up from rest, `Wavelyne Granular Wash`'s too — its first grain,
     /// spawned with the knob barely moved, sets the next a sixth of a second
     /// off, and its echo builds over seconds. So the floor is within 20 dB of
     /// the settled wash, and the exact proof is the core itself: one that
@@ -2129,7 +2129,7 @@ mod tests {
     }
 
     /// ⛔ **The compressor's static curve, and the light says what it took** —
-    /// Handscore's own cases (its FR-104 tests), on `Studio Compressor`'s gain
+    /// Handscore's own cases (its FR-104 tests), on `Wavelyne Compressor`'s gain
     /// computer: well over the knee a steady tone's level moves a ratio-th of
     /// what its input moves, and the reduction read back is the reduction heard.
     #[test]

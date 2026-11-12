@@ -43,6 +43,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -229,7 +230,7 @@ fn a_suggestion_is_the_same_for_the_same_mix() {
         .zip(sine(2_500.0, 0.3, hiss.len()))
         .map(|(a, b)| a + b)
         .collect();
-    let (project, track, device) = a_part("Keys", &part, &part, stock("whetstone", &[]));
+    let (project, track, device) = a_part("Keys", &part, &part, stock("eq", &[]));
     let first = ask(&project, track, device);
     let second = ask(&project, track, device);
     assert_eq!(first, second, "the same mix, the same suggestion");
@@ -246,7 +247,7 @@ fn an_eq_levels_a_planted_resonance() {
         .zip(sine(2_500.0, 0.3, hiss.len()))
         .map(|(a, b)| a + b)
         .collect();
-    let (mut project, track, device) = a_part("Keys", &part, &part, stock("whetstone", &[]));
+    let (mut project, track, device) = a_part("Keys", &part, &part, stock("eq", &[]));
     let suggestion = ask(&project, track, device);
     let lead = suggestion.reasons.first().expect("a reason");
     assert_eq!(lead.kind, WhyKind::Resonance, "{suggestion:?}");
@@ -293,7 +294,7 @@ fn a_compressor_taking_too_much_is_brought_back_to_its_role() {
         "Lead Vox",
         &part,
         &part,
-        stock("vise", &[("threshold", -50.0), ("ratio", 10.0)]),
+        stock("compressor", &[("threshold", -50.0), ("ratio", 10.0)]),
     );
     let taken = |project: &Project| -> f64 {
         let (left, right) = heard(project, track, Point::Before(device));
@@ -302,13 +303,13 @@ fn a_compressor_taking_too_much_is_brought_back_to_its_role() {
             .and_then(|t| t.chain.devices.iter().find(|d| d.id == device))
             .expect("the device")
             .clone();
-        let spec = wavelyne_dsp::registry::find("vise").expect("vise");
+        let spec = wavelyne_dsp::registry::find("compressor").expect("compressor");
         let mut values = held.params.clone();
         for (id, value) in [("makeup", 0.0), ("mix", 100.0)] {
             let at = spec.params.iter().position(|p| p.id == id).expect("there");
             values[at] = value;
         }
-        let out = rules::run("vise", &values, &left, &right, 120.0, 0).expect("it runs");
+        let out = rules::run("compressor", &values, &left, &right, 120.0, 0).expect("it runs");
         rules::reduction_db((&left, &right), (&out.0, &out.1), 480)
     };
     let before = taken(&project);
@@ -362,7 +363,7 @@ fn a_de_esser_takes_harsh_sibilance_down_and_leaves_the_vowels() {
         "Lead Vox",
         &part,
         &part,
-        stock("quench", &[("frequency", 3_000.0), ("threshold", 0.0)]),
+        stock("de_esser", &[("frequency", 3_000.0), ("threshold", 0.0)]),
     );
     let input = measured(&project, track, Point::Before(device));
     let mask = input.sibilant.clone();
@@ -432,7 +433,7 @@ fn an_out_of_phase_side_is_made_mono_safe() {
     let side: Vec<f32> = noise(SECONDS, 0.18, 26);
     let left: Vec<f32> = mid.iter().zip(&side).map(|(m, s)| m + s).collect();
     let right: Vec<f32> = mid.iter().zip(&side).map(|(m, s)| m - s).collect();
-    let (mut project, track, device) = a_part("Pad", &left, &right, stock("stance", &[]));
+    let (mut project, track, device) = a_part("Pad", &left, &right, stock("utility", &[]));
     let before = measured(&project, track, Point::After(device))
         .stereo
         .correlation();
@@ -454,7 +455,7 @@ fn a_channel_turned_over_is_turned_back() {
     let take = noise(SECONDS, 0.3, 27);
     let left = take.clone();
     let right: Vec<f32> = take.iter().map(|x| -0.9 * x).collect();
-    let (mut project, track, device) = a_part("Guitar", &left, &right, stock("stance", &[]));
+    let (mut project, track, device) = a_part("Guitar", &left, &right, stock("utility", &[]));
     let suggestion = ask(&project, track, device);
     assert_eq!(
         suggestion.reasons[0].kind,
@@ -472,7 +473,7 @@ fn a_channel_turned_over_is_turned_back() {
 fn a_delay_and_a_room_keep_time_with_the_song() {
     let part = dynamic(28);
     // 120 BPM (the project's own): a quarter is 500 ms, a 64th 31 ms, a bar 2 s.
-    let (project, track, device) = a_part("Lead Vox", &part, &part, stock("relay", &[]));
+    let (project, track, device) = a_part("Lead Vox", &part, &part, stock("delay", &[]));
     let echo = ask(&project, track, device);
     assert_eq!(echo.reasons[0].kind, WhyKind::Echo, "{echo:?}");
     let time = echo
@@ -491,7 +492,7 @@ fn a_delay_and_a_room_keep_time_with_the_song() {
         "1/4 is the sixth choice: {sync:?}"
     );
 
-    let (project, track, device) = a_part("Lead Vox", &part, &part, stock("chamber", &[]));
+    let (project, track, device) = a_part("Lead Vox", &part, &part, stock("reverb", &[]));
     let room = ask(&project, track, device);
     assert_eq!(room.reasons[0].kind, WhyKind::Space, "{room:?}");
     let decay = room
@@ -515,7 +516,7 @@ fn the_strip_knobs_cut_a_planted_boom_and_compress_a_vocal_as_one_step() {
     let voice = dynamic(31);
     let hum = sine(60.0, 0.3, voice.len());
     let part: Vec<f32> = voice.iter().zip(&hum).map(|(v, h)| v + h).collect();
-    let (mut project, track, _) = a_part("Lead Vox", &part, &part, stock("hilt", &[]));
+    let (mut project, track, _) = a_part("Lead Vox", &part, &part, stock("channel_strip", &[]));
     let suggestion = suggest::for_strip(
         &project,
         track,
@@ -584,7 +585,7 @@ fn the_strip_knobs_cut_a_planted_boom_and_compress_a_vocal_as_one_step() {
 #[test]
 fn a_matter_of_taste_suggests_nothing_and_says_so() {
     let part = dynamic(29);
-    let (project, track, device) = a_part("Keys", &part, &part, stock("granular", &[]));
+    let (project, track, device) = a_part("Keys", &part, &part, stock("granular_wash", &[]));
     let suggestion = ask(&project, track, device);
     assert_eq!(suggestion.reasons[0].kind, WhyKind::Taste);
     assert!(suggestion.changes.is_empty());
@@ -593,7 +594,7 @@ fn a_matter_of_taste_suggests_nothing_and_says_so() {
 #[test]
 fn a_hosted_plugin_or_a_gone_device_is_refused_in_words() {
     let part = dynamic(30);
-    let (project, track, _) = a_part("Keys", &part, &part, stock("hilt", &[]));
+    let (project, track, _) = a_part("Keys", &part, &part, stock("channel_strip", &[]));
     let refused = suggest::for_device(
         &project,
         track,

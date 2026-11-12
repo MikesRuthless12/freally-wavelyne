@@ -3,7 +3,7 @@
  * TASK-374A.
  *
  * ▶ The rock guitars as a ready chain: *Overdriven Guitar* and *Distortion
- * Guitar*, the factory Electric Guitar dry into the Guitar Amp, then a delay and
+ * Guitar*, the factory Electric Guitar dry into the Wavelyne Guitar Amp, then a delay and
  * a room after the amp (`wavelyne_app::chains`). The stage stands either as the
  * rock guitar.
  *

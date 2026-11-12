@@ -8,7 +8,7 @@ import type { PanelParam } from "./PanelParam";
  * bug.** The first draft sent a bare `Vec<PanelParam>` and the card used each
  * knob's *position in that list* as the parameter index. That is only correct
  * while every control before it is also a knob — and [`card_knobs`] skips
- * choices, so on any device whose panel opens with a mode selector (`Whetstone`
+ * choices, so on any device whose panel opens with a mode selector (`Wavelyne EQ`
  * opens with one) every knob on the card moved the wrong parameter.
  *
  * ▶ Caught by `a_knob_reads_the_value_the_device_actually_has`, which was

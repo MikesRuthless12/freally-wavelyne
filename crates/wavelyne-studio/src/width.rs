@@ -11,7 +11,7 @@
 //!
 //! **Settings.** `width` 0 … 2 (0 mono, 1 the input's own, 2 the side doubled), `bass_mono` on
 //! or off, `bass_hz` 20 … 400 Hz (Handscore's card offered 40 … 300; Wavelyne's TASK-411 made
-//! this the core of `Gain and Width`, whose *Mono Below* reaches both further). The width and the
+//! this the core of `Wavelyne Utility`, whose *Mono Below* reaches both further). The width and the
 //! corner glide; turning bass mono on or off cross-fades the filtered side in over the same glide,
 //! so nothing clicks.
 //!
@@ -139,7 +139,7 @@ impl Width {
     }
 
     /// Bypassed: the width landed on exactly 1 and the bass mono off and landed — so
-    /// [`Processor::process`] hands the block back bit for bit (`Gain and Width` skips the
+    /// [`Processor::process`] hands the block back bit for bit (`Wavelyne Utility` skips the
     /// stage altogether then, so its `f64` lanes are never narrowed).
     pub fn bypassed(&self) -> bool {
         !self.width.moving()

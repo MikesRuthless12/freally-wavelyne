@@ -361,7 +361,7 @@ pub struct EditorView {
     /// ⛔ **The pattern's swing** — TASK-380A: whole percent past straight,
     /// 0–25 (50–75 %). The grid's off-beat sixteenths sit this far late.
     pub swing: u8,
-    /// ⛔ **The track's drum machine**, when its instrument is one (`bench`)
+    /// ⛔ **The track's drum machine**, when its instrument is one (`drum_machine`)
     /// — TASK-380A: the grid's rows are named by its pads, and its choke
     /// picker writes their Choke controls.
     pub drum_machine: Option<crate::drumgrid::EditorDrumMachine>,

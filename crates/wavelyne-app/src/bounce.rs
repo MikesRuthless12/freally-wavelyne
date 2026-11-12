@@ -970,7 +970,7 @@ fn render_into(
     transport.set_signatures(timing.signatures);
     transport.play();
 
-    // ⛔ **The lookahead the devices read** — `Guard`, `Yield`, `Rein` — from
+    // ⛔ **The lookahead the devices read** — `Wavelyne Smart Gate`, `Wavelyne Range Avoid`, `Wavelyne MIDI Modulator` — from
     // the same builder the live path uses, over THIS copy of the mixer: the
     // index is in its channel order.
     let arrangement = Arc::new(crate::mixer::arrangement_index(project, projection, &mixer));

@@ -219,7 +219,7 @@ that you click into, a **Choose folder** button, and the folders you have added
 listed by name; click one and you get its tree. The ← and → above the list
 navigate: back to the categories, forward into the folder you were last in. The
 filter searches what a device *is* as well as what it is called, so `compressor`
-finds `Vise`. ⚠ *Plugins* means the plugins **you** installed — Wavelyne's own live
+finds `Wavelyne Compressor`. ⚠ *Plugins* means the plugins **you** installed — Wavelyne's own live
 in their own places, as they do in Ableton.
 
 **Done — find the sound you mean.** **Kick and Bass Match** takes a kick and ranks
@@ -235,9 +235,9 @@ nothing past three semitones of pitch or 12 % of stretch.
 arrangement it is inside or the seed the project was rolled from. Three read the
 structure, and three re-roll identically from the seed — so a stutter that
 sounded right on the third pass is still there on the fortieth, and a re-roll is
-one undoable step rather than a gamble. `Waypoint` is already holding the chorus when it
-arrives rather than reacting to it. `Guard` opens for a hit two bars before it
-happens. `Lantern` empties a delay *into* the bar line so the tail runs out
+one undoable step rather than a gamble. `Wavelyne Section Compressor` is already holding the chorus when it
+arrives rather than reacting to it. `Wavelyne Smart Gate` opens for a hit two bars before it
+happens. `Wavelyne Ducking Delay` empties a delay *into* the bar line so the tail runs out
 instead of being cut. ▶ Reading two bars of *audio* ahead is latency and every
 producer pays for it; reading the arrangement's *structure* costs nothing, and
 all three declare **zero**.
@@ -426,12 +426,12 @@ and its hands cross only where nothing else can play the passage.
 ⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
 with no controls at all**, and every one has a written reason in the changelog
 rather than a shrug. Four of them need to see something a device cannot: what
-another track *sounds like* rather than what it is playing (`Quarry`), audio
-that has not been rendered yet (`Herald`), a chain of other devices with
-somewhere to keep their controls (`Bevel`), or this track's own recorded output
-(`Track Replay`). One needs the producer's sample library, which is the File
-Explorer's job (`Folder Kit`). One plays external hardware over a MIDI port, and
-Wavelyne has MIDI input but no MIDI output yet (`Hardware Instrument`).
+another track *sounds like* rather than what it is playing (`Wavelyne Frequency Carve`), audio
+that has not been rendered yet (`Wavelyne Reverse Reverb`), a chain of other devices with
+somewhere to keep their controls (`Wavelyne Chain Morph`), or this track's own recorded output
+(`Wavelyne Track Replay`). One needs the producer's sample library, which is the File
+Explorer's job (`Wavelyne Folder Kit`). One plays external hardware over a MIDI port, and
+Wavelyne has MIDI input but no MIDI output yet (`Wavelyne Hardware`).
 Converting a pattern on a track whose sampler has no file in it is **refused by
 name** rather than handed back as silence. A moved or stretched audio clip is
 still drawn as its file, not as the sound that plays. A song sent to a phone

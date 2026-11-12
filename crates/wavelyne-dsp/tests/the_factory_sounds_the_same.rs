@@ -18,10 +18,10 @@
 //!
 //! ## What is rendered
 //!
-//! - **Crucible's catalogue, every row** — the Factory shelf's 248 and the four
+//! - **Wavelyne Modelled Synth's catalogue, every row** — the Factory shelf's 248 and the four
 //!   Factory Expansions' 1,400 — built the way a track builds it
 //!   (`registry::build("factory.<id>")`, the patch `PresetId::build` makes).
-//! - **Muster's players on each of the thirteen engines** — the section device
+//! - **Wavelyne Section Player's players on each of the thirteen engines** — the section device
 //!   plays each engine's own default patch, not a factory preset, so it is a
 //!   second door into the same synth.
 //!
@@ -66,7 +66,7 @@
 //!
 //! - **2026-10-30, TASK-361J** (the owner: *"Fix it now"*): 594 renders, the
 //!   198 wavetable presets that carry the library's own vibrato (an LFO 1 →
-//!   pitch route), three takes each. Crucible's Pitch macro at zero had been
+//!   pitch route), three takes each. Wavelyne Modelled Synth's Pitch macro at zero had been
 //!   switching that route off, so they played without the vibrato they have in
 //!   MIDI Master. Nothing else moved (`a_preset_s_own_vibrato_plays_as_the_
 //!   library_plays_it` holds them to the library's render, to the bit).
@@ -240,19 +240,20 @@ fn subjects() -> Vec<Subject> {
             }),
         ));
     }
-    // ⛔ **Muster's thirteen, by the selector's own labels**, so this file names
+    // ⛔ **Wavelyne Section Player's thirteen, by the selector's own labels**, so this file names
     // no engine itself and widens when the selector does.
-    let muster =
-        registry::find("muster").unwrap_or_else(|| panic!("⛔ Muster is not in the registry"));
-    for (index, engine) in muster.params[0].choices.iter().enumerate() {
+    let section_player = registry::find("section_player")
+        .unwrap_or_else(|| panic!("⛔ Wavelyne Section Player is not in the registry"));
+    for (index, engine) in section_player.params[0].choices.iter().enumerate() {
         #[allow(clippy::cast_precision_loss)]
         let at = index as f64;
         out.push((
             format!("muster.{}", engine.to_lowercase().replace(' ', "-")),
             60,
             Box::new(move || {
-                registry::build_with("muster", &[(0, at)], RATE, BLOCK)
-                    .unwrap_or_else(|| panic!("⛔ Muster could not be built on engine {index}"))
+                registry::build_with("section_player", &[(0, at)], RATE, BLOCK).unwrap_or_else(
+                    || panic!("⛔ Wavelyne Section Player could not be built on engine {index}"),
+                )
             }),
         ));
     }

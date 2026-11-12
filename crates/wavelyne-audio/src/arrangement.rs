@@ -5,7 +5,7 @@
 //! advantage since the phase began — *"a plugin is told where the playhead is
 //! and never what is ahead of it"* — and **nothing in the product ever filled
 //! one in**. `graph.rs` built its [`Context`](wavelyne_dsp::device::Context) with
-//! `..Context::default()`, so `Waypoint`, `Guard` and `Lantern` read
+//! `..Context::default()`, so `Wavelyne Section Compressor`, `Wavelyne Smart Gate` and `Wavelyne Ducking Delay` read
 //! `next_section_ticks: None` every block for ever, and were an ordinary
 //! compressor, gate and delay with a dead Look Ahead control.
 //!
@@ -37,7 +37,7 @@
 //! rendering the next section knows it. What this computes instead is the sum
 //! of the clip gains in that section against the clip gains under the playhead
 //! — ⛔ **a level a producer SET, not a level anything measured** — which moves
-//! in the right direction for the case `Waypoint` exists for (a chorus whose
+//! in the right direction for the case `Wavelyne Section Compressor` exists for (a chorus whose
 //! clips are pushed up) and says nothing at all about a chorus that is louder
 //! because it was played harder. The honest limit is written here rather than
 //! left for somebody to discover from a compressor that did not move.
@@ -63,7 +63,7 @@ pub const MAX_POSITIONS: usize = 4_096;
 pub struct TrackAhead {
     /// Where each clip on this track starts.
     pub clip_starts: Box<[u64]>,
-    /// Where each note on this track begins. ⚠ Note-ONs only: `Guard` opens on
+    /// Where each note on this track begins. ⚠ Note-ONs only: `Wavelyne Smart Gate` opens on
     /// a hit, and a note-off is not one.
     pub note_ons: Box<[u64]>,
     /// ⛔ **How hard each of [`Self::note_ons`] was struck**, 1–127, in the
@@ -78,7 +78,7 @@ pub struct TrackAhead {
     /// ⛔⛔ **WHICH PITCHES THIS TRACK IS SOUNDING, AS A TIMELINE.**
     ///
     /// ▶ **Change points, not notes, and that is what makes the query cheap.**
-    /// § 2 asks `Yield` for *"the pitch set every watched track is sounding"*
+    /// § 2 asks `Wavelyne Range Avoid` for *"the pitch set every watched track is sounding"*
     /// **each block**. Walking a track's notes to find the ones spanning the
     /// playhead is O(notes) on the audio thread, with a branch per note, at the
     /// exact moment a producer is playing a chord. A sorted list of *"from this
@@ -103,8 +103,8 @@ pub struct TrackAhead {
 pub struct ArrangementIndex {
     /// ⛔⛔ **THE PROJECT'S SEED**, and it was always zero.
     ///
-    /// ▶ Six note devices — `Runner`, `Weight`, `Scatter`, `Hand`, `Turn`,
-    /// `Approach` — draw from `rng::stream(context.seed, …)`, and the graph
+    /// ▶ Six note devices — `Wavelyne Arpeggiator`, `Wavelyne Velocity`, `Wavelyne Randomizer`, `Wavelyne Humanizer`, `Wavelyne Phrase Mutate`,
+    /// `Wavelyne Fill Builder` — draw from `rng::stream(context.seed, …)`, and the graph
     /// built its `Context` with `..Context::default()`. **Every project
     /// humanised identically.** There was nothing to pass either: the project
     /// model had no seed at all.
@@ -183,7 +183,7 @@ impl ArrangementIndex {
     /// ⛔⛔ **EVERYTHING THAT SOUNDS BETWEEN `from` AND `to`**, into `into`.
     ///
     /// ▶ **A union across a window, not a snapshot at its end.** § 2 gives
-    /// `Yield` a *"Lookahead (0-2 beats)"*, and what a producer wants from it
+    /// `Wavelyne Range Avoid` a *"Lookahead (0-2 beats)"*, and what a producer wants from it
     /// is *"do not land on anything that is about to start"* — a note that
     /// begins and ends inside the window would be invisible to a snapshot taken
     /// at the far edge.
@@ -371,7 +371,7 @@ fn pulse_of(track: &TrackAhead, playhead: u64, beat_ticks: u64) -> TrackPulse {
 ///
 /// ⚠ **Strictly after, and that is the whole of the boundary rule.** A section
 /// marker exactly under the playhead has been *reached*; reporting it as "zero
-/// ticks away" would make `Lantern` flush its tail on every block for the whole
+/// ticks away" would make `Wavelyne Ducking Delay` flush its tail on every block for the whole
 /// bar it sat on, rather than once as it arrived.
 fn next_at(positions: &[u64], at: u64) -> Option<(usize, u64)> {
     // ⚠ `partition_point` is a binary search and allocates nothing.
@@ -432,7 +432,7 @@ mod tests {
     #[test]
     fn a_marker_exactly_under_the_playhead_has_been_reached_not_approached() {
         // ⛔ Strictly after. A boundary reported as zero ticks away would make
-        // `Lantern` flush its tail on every block of the bar it sat on.
+        // `Wavelyne Ducking Delay` flush its tail on every block of the bar it sat on.
         let index = index();
         let ahead = index.lookahead_at(0, 3_840);
         assert_eq!(ahead.next_section_ticks, Some(15_360 - 3_840));

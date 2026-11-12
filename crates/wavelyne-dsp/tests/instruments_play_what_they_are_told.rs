@@ -4,15 +4,15 @@
 //! shipped instrument, and each one fails on the code it was written against.
 //! They are grouped by what a producer would notice:
 //!
-//! - **A drum that does not sound, or sounds twice.** `Hammer` with Hold at
+//! - **A drum that does not sound, or sounds twice.** `Wavelyne Drum Sampler` with Hold at
 //!   zero rendered silence; a short Hold cut the attack short; a retrigger left
 //!   the previous hit sustaining under the new one, 6 dB up.
-//! - **A stop that clicks.** `Bench` and `Hammer` answered an all-off with a
+//! - **A stop that clicks.** `Wavelyne Drum Machine` and `Wavelyne Drum Sampler` answered an all-off with a
 //!   hard reset; a stolen sampler voice was spliced rather than faded.
-//! - **A control that does nothing.** `Skin`'s clap ignored velocity;
-//!   `Sideband`'s Feedback reached three of its eight algorithms; its
+//! - **A control that does nothing.** `Wavelyne Drums`'s clap ignored velocity;
+//!   `Wavelyne FM Percussion`'s Feedback reached three of its eight algorithms; its
 //!   oversampler filtered a signal that had already aliased.
-//! - **A panic or a tail that should not be there.** `Armory` indexed past its
+//! - **A panic or a tail that should not be there.** `Wavelyne Multisampler` indexed past its
 //!   map on a note above 127; `reset` left the synth engines' tails ringing.
 //!
 //! ⚠ **Every render goes through the same block splitter as the engine**: a
@@ -161,9 +161,9 @@ fn worst_click_db(signal: &[f64]) -> f64 {
 // Hammer — CRD8 and CRD18
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// A `Hammer` over a constant, with its envelope set.
-fn hammer(attack_ms: f64, hold_ms: f64, decay_ms: f64) -> Box<dyn StockDevice> {
-    let mut device = built("hammer");
+/// An `Wavelyne Drum Sampler` over a constant, with its envelope set.
+fn drum_sampler(attack_ms: f64, hold_ms: f64, decay_ms: f64) -> Box<dyn StockDevice> {
+    let mut device = built("drum_sampler");
     device.load_sample(0, Some(dc(0.7, 4 * 48_000)));
     set(device.as_mut(), "attack", attack_ms);
     set(device.as_mut(), "hold", hold_ms);
@@ -172,12 +172,12 @@ fn hammer(attack_ms: f64, hold_ms: f64, decay_ms: f64) -> Box<dyn StockDevice> {
 }
 
 #[test]
-fn a_hammer_with_no_hold_still_sounds() {
+fn a_drum_sampler_with_no_hold_still_sounds() {
     // ⛔⛔ **CRD8.** Hold at zero released the voice in the frame that struck
     // it, BEFORE it rendered — so the release ran from an envelope that had not
     // opened, and the drum was silent. ⚠ Zero is the bottom of the control and
     // exactly what a tight one-shot is set to.
-    let mut device = hammer(0.0, 0.0, 100.0);
+    let mut device = drum_sampler(0.0, 0.0, 100.0);
     let out = play(device.as_mut(), &[(0, on(60, 1.0))], 9_600);
     let loudest = peak(&out[32..]);
     assert!(
@@ -196,7 +196,7 @@ fn a_short_hold_does_not_cut_the_attack_short() {
     // ⛔ **CRD8's other half.** The hold counted from the strike, so a 5 ms
     // hold on a 10 ms attack released the drum at under half its level. ⚠ A
     // hold is the plateau AFTER the attack — it starts when the envelope does.
-    let mut device = hammer(10.0, 5.0, 200.0);
+    let mut device = drum_sampler(10.0, 5.0, 200.0);
     let out = play(device.as_mut(), &[(0, on(60, 1.0))], 9_600);
     let loudest = peak(&out);
     assert!(
@@ -206,14 +206,14 @@ fn a_short_hold_does_not_cut_the_attack_short() {
 }
 
 #[test]
-fn a_retriggered_hammer_does_not_stack_its_hits() {
-    // ⛔⛔ **CRD18.** `Hammer` is one pad, one voice — and the second hit took
+fn a_retriggered_drum_sampler_does_not_stack_its_hits() {
+    // ⛔⛔ **CRD18.** `Wavelyne Drum Sampler` is one pad, one voice — and the second hit took
     // the pool's second voice while the first went on sustaining under it, its
     // release never scheduled because the hold counter had been handed to the
     // new note. Two hits of a constant summed to twice it: +6 dB for as long as
     // the sample lasted.
     for second in [60_u8, 62] {
-        let mut device = hammer(0.0, 1_000.0, 1_000.0);
+        let mut device = drum_sampler(0.0, 1_000.0, 1_000.0);
         let out = play(
             device.as_mut(),
             &[(0, on(60, 1.0)), (4_800, on(second, 1.0))],
@@ -231,7 +231,7 @@ fn a_retriggered_hammer_does_not_stack_its_hits() {
 }
 
 #[test]
-fn a_retriggered_hammer_fades_its_running_tail_without_a_click() {
+fn a_retriggered_drum_sampler_fades_its_running_tail_without_a_click() {
     // ⛔⛔ **§ 2'S REALISM GATE, MEASURED AGAINST THE TAIL IT NAMES** — *"retrigger
     // click at or below −72 dBFS peak against the running tail."*
     //
@@ -242,8 +242,8 @@ fn a_retriggered_hammer_fades_its_running_tail_without_a_click() {
     // the second hit alone, is exactly what the first hit did when the second
     // arrived.
     let script = [(0, on(60, 1.0)), (4_800, on(60, 1.0))];
-    let mut both = hammer(0.0, 1_000.0, 1_000.0);
-    let mut alone = hammer(0.0, 1_000.0, 1_000.0);
+    let mut both = drum_sampler(0.0, 1_000.0, 1_000.0);
+    let mut alone = drum_sampler(0.0, 1_000.0, 1_000.0);
     let with = play(both.as_mut(), &script, 9_600);
     let without = play(alone.as_mut(), &script[1..], 9_600);
     let tail: Vec<f64> = with.iter().zip(&without).map(|(a, b)| a - b).collect();
@@ -267,11 +267,11 @@ fn a_retriggered_hammer_fades_its_running_tail_without_a_click() {
 
 #[test]
 fn an_all_off_releases_a_drum_sampler_rather_than_cutting_it() {
-    // ⛔ **An all-off is a transport stop, and a stop is not a panic.** `Bench`
-    // and `Hammer` answered it with `reset` — every voice dead in one sample,
+    // ⛔ **An all-off is a transport stop, and a stop is not a panic.** `Wavelyne Drum Machine`
+    // and `Wavelyne Drum Sampler` answered it with `reset` — every voice dead in one sample,
     // which is a click at full level on every stop and every locate. `Pool` has
     // `all_off` for exactly this; everything else here already used it.
-    let mut hammer = hammer(0.0, 1_000.0, 200.0);
+    let mut hammer = drum_sampler(0.0, 1_000.0, 200.0);
     let out = play(
         hammer.as_mut(),
         &[(0, on(60, 1.0)), (4_800, NoteMessage::AllOff)],
@@ -294,7 +294,7 @@ fn an_all_off_releases_a_drum_sampler_rather_than_cutting_it() {
         out[28_000]
     );
 
-    let mut bench = built("bench");
+    let mut bench = built("drum_machine");
     bench.load_sample(0, Some(dc(0.7, 4 * 48_000)));
     let out = play(
         bench.as_mut(),
@@ -327,18 +327,18 @@ fn an_all_off_releases_a_drum_sampler_rather_than_cutting_it() {
 fn a_stolen_voice_fades_out_under_the_new_note() {
     // ⛔⛔ **CRD12.** With every voice busy, the new note took the victim's
     // voice and re-initialised it in place: the old sound stopped in one
-    // sample. The tail is measured the same way as `Hammer`'s, as the render
+    // sample. The tail is measured the same way as `Wavelyne Drum Sampler`'s, as the render
     // with both notes minus the new note alone.
-    let flint = || {
-        let mut device = built("flint");
+    let sampler = || {
+        let mut device = built("sampler");
         device.load_sample(0, Some(dc(0.7, 4 * 48_000)));
         set(device.as_mut(), "voices", 1.0);
         set(device.as_mut(), "attack", 0.0);
         device
     };
     let script = [(0, on(60, 1.0)), (4_800, on(67, 1.0))];
-    let with = play(flint().as_mut(), &script, 9_600);
-    let without = play(flint().as_mut(), &script[1..], 9_600);
+    let with = play(sampler().as_mut(), &script, 9_600);
+    let without = play(sampler().as_mut(), &script[1..], 9_600);
     let tail: Vec<f64> = with.iter().zip(&without).map(|(a, b)| a - b).collect();
 
     assert!(
@@ -363,7 +363,7 @@ fn the_quiet_voice_is_stolen_and_the_held_one_is_kept() {
     // outranked a note held at half velocity, and a new note cut the held one.
     // ⚠ What a producer hears is the chord they are still holding losing a
     // note. The three notes are an octave apart so each can be heard alone.
-    let mut device = built("flint");
+    let mut device = built("sampler");
     device.load_sample(0, Some(tone(440.0, 6 * 48_000)));
     set(device.as_mut(), "voices", 2.0);
     set(device.as_mut(), "attack", 0.0);
@@ -397,7 +397,7 @@ fn a_loop_to_the_end_of_its_sample_does_not_dip() {
     // the wrap it read silence before the start. A loop is a circle; its taps
     // wrap with it.
     for (mode, name) in [(1.0, "forward"), (2.0, "ping-pong")] {
-        let mut device = built("flint");
+        let mut device = built("sampler");
         device.load_sample(0, Some(dc(0.5, 2_400)));
         set(device.as_mut(), "loop_mode", mode);
         set(device.as_mut(), "attack", 0.0);
@@ -414,7 +414,7 @@ fn a_loop_to_the_end_of_its_sample_does_not_dip() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// The modelled percussion — CRD18 and the Sideband oversampler
+// The modelled percussion — CRD18 and the Wavelyne FM Percussion oversampler
 // ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
@@ -424,7 +424,7 @@ fn a_clap_answers_how_hard_it_was_struck() {
     // strike had just set. A clap played softly was exactly as loud as one
     // played hard.
     let clap = |velocity: f32| -> f64 {
-        let mut device = built("skin");
+        let mut device = built("drums");
         set(device.as_mut(), "model", 3.0);
         peak(&play(device.as_mut(), &[(0, on(60, velocity))], 9_600))
     };
@@ -438,9 +438,9 @@ fn a_clap_answers_how_hard_it_was_struck() {
     );
 }
 
-/// A `Sideband` with every operator a plain sine at `ratios`, summed.
-fn additive_sideband(ratios: [f64; 4]) -> Box<dyn StockDevice> {
-    let mut device = built("sideband");
+/// An `Wavelyne FM Percussion` with every operator a plain sine at `ratios`, summed.
+fn additive_fm_percussion(ratios: [f64; 4]) -> Box<dyn StockDevice> {
+    let mut device = built("fm_percussion");
     set(device.as_mut(), "algorithm", 3.0);
     for (id, ratio) in ["ratio_a", "ratio_b", "ratio_c", "ratio_d"]
         .iter()
@@ -469,7 +469,7 @@ fn sidebands_feedback_moves_every_algorithm() {
     let mut inert = Vec::new();
     for algorithm in 0..8 {
         let render = |feedback: f64| -> Vec<f64> {
-            let mut device = built("sideband");
+            let mut device = built("fm_percussion");
             set(device.as_mut(), "algorithm", f64::from(algorithm));
             set(device.as_mut(), "feedback", feedback);
             set(device.as_mut(), "decay", 8_000.0);
@@ -523,7 +523,7 @@ fn windowed_magnitude(signal: &[f64], freq_hz: f64) -> f64 {
 }
 
 #[test]
-fn sideband_does_not_fold_its_sidebands_back_into_the_band() {
+fn fm_percussion_does_not_fold_its_sidebands_back_into_the_band() {
     // ⛔⛔ **The oversampler did nothing useful** (SD11, EXTENSIONS). The FM was
     // synthesised at the SESSION rate and the finished block was then sent up
     // and straight back down — so every sideband above Nyquist had already
@@ -536,7 +536,7 @@ fn sideband_does_not_fold_its_sidebands_back_into_the_band() {
     let note = 96_u8;
     let fundamental = 440.0 * ((f64::from(note) - 69.0) / 12.0).exp2();
     let folded = GATE_RATE - 16.0 * fundamental;
-    let mut device = additive_sideband([16.0, 1.0, 1.0, 1.0]);
+    let mut device = additive_fm_percussion([16.0, 1.0, 1.0, 1.0]);
     let out = play(device.as_mut(), &[(0, on(note, 1.0))], 24_000);
     let settled = &out[4_800..4_800 + 16_384];
     let carrier = windowed_magnitude(settled, fundamental);
@@ -550,12 +550,12 @@ fn sideband_does_not_fold_its_sidebands_back_into_the_band() {
 }
 
 #[test]
-fn sideband_is_exactly_as_late_as_it_declares() {
+fn fm_percussion_is_exactly_as_late_as_it_declares() {
     // ⛔ **A device's declared latency must equal its real one**, and for an
     // instrument nothing measured it: `measure_latency` fires an impulse into
     // the INPUT, which an instrument ignores. ⚠ Measured here as the lag of a
     // plain sine against the same sine started at the strike.
-    let mut device = additive_sideband([1.0; 4]);
+    let mut device = additive_fm_percussion([1.0; 4]);
     let declared = device.latency_samples();
     let note = 60_u8;
     let freq = 440.0 * ((f64::from(note) - 69.0) / 12.0).exp2();
@@ -586,20 +586,20 @@ fn sideband_is_exactly_as_late_as_it_declares() {
     let apart = (best as i64 - i64::from(declared)).abs();
     assert!(
         apart <= 1,
-        "Sideband declares {declared} samples and sounds {best} late"
+        "Wavelyne FM Percussion declares {declared} samples and sounds {best} late"
     );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Armory, and the synth engines' reset
+// Wavelyne Multisampler, and the synth engines' reset
 // ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
-fn armory_survives_a_note_past_127() {
-    // ⛔ **A `u8` note reaches 255**, and `Armory` indexed its 128×128 map with
+fn multisampler_survives_a_note_past_127() {
+    // ⛔ **A `u8` note reaches 255**, and `Wavelyne Multisampler` indexed its 128×128 map with
     // it — out of bounds, on the audio thread. A transposing note device, a
     // corrupt file or a MIDI 2.0 source is all it takes.
-    let mut device = built("armory");
+    let mut device = built("multisampler");
     let clip = dc(0.5, 48_000);
     for slot in 0..device.spec().samples.len() {
         device.load_sample(slot, Some(Arc::clone(&clip)));
@@ -618,9 +618,9 @@ fn a_reset_synth_is_silent_at_once() {
     // the imported engine answered it with `all_notes_off` — a release, into a
     // reverb and a delay that were never emptied. What came out after a reset
     // was the tail of whatever was playing before it.
-    for type_id in ["crucible", "muster", "quiver"] {
+    for type_id in ["modelled_synth", "section_player", "instrument_rack"] {
         let mut device = built(type_id);
-        if type_id == "crucible" {
+        if type_id == "modelled_synth" {
             set(device.as_mut(), "macro_reverb", 100.0);
             set(device.as_mut(), "macro_delay", 100.0);
         }
@@ -658,17 +658,17 @@ fn worst_gap(a: &[f64], b: &[f64]) -> f64 {
         .fold(0.0_f64, f64::max)
 }
 
-/// A `Flint` over a 440 Hz tone, opening at once.
-fn flint_tone() -> Box<dyn StockDevice> {
-    let mut device = built("flint");
+/// An `Wavelyne Sampler` over a 440 Hz tone, opening at once.
+fn sampler_tone() -> Box<dyn StockDevice> {
+    let mut device = built("sampler");
     device.load_sample(0, Some(tone(440.0, 4 * 48_000)));
     set(device.as_mut(), "attack", 0.0);
     device
 }
 
-/// A `Hammer` over a 440 Hz tone, held a second.
-fn hammer_tone() -> Box<dyn StockDevice> {
-    let mut device = built("hammer");
+/// An `Wavelyne Drum Sampler` over a 440 Hz tone, held a second.
+fn drum_sampler_tone() -> Box<dyn StockDevice> {
+    let mut device = built("drum_sampler");
     device.load_sample(0, Some(tone(440.0, 4 * 48_000)));
     set(device.as_mut(), "attack", 0.0);
     set(device.as_mut(), "hold", 1_000.0);
@@ -678,11 +678,11 @@ fn hammer_tone() -> Box<dyn StockDevice> {
 
 #[test]
 fn a_samplers_note_a_semitone_sharp_is_the_key_above() {
-    // ⛔⛔ **TASK-398C: a step's fine pitch, heard.** `Flint` and `Hammer`
+    // ⛔⛔ **TASK-398C: a step's fine pitch, heard.** `Wavelyne Sampler` and `Wavelyne Drum Sampler`
     // tune by the key, so +100 cents on 60 is 61 — the one ratio, read once.
     for (type_id, build) in [
-        ("flint", flint_tone as fn() -> Box<dyn StockDevice>),
-        ("hammer", hammer_tone),
+        ("sampler", sampler_tone as fn() -> Box<dyn StockDevice>),
+        ("drum_sampler", drum_sampler_tone),
     ] {
         let above = play(build().as_mut(), &[(0, on(61, 1.0))], 4_800);
         let fined = play(build().as_mut(), &[(0, placed(60, 1.0, 0.0, 1.0))], 4_800);
@@ -706,8 +706,8 @@ fn a_samplers_note_panned_hard_left_is_silent_on_the_right() {
     // ⛔⛔ **TASK-398C: a step's pan, heard** — a balance inside the field the
     // instrument already sets, so hard left takes the right away and leaves
     // the left as it was.
-    let armory = || {
-        let mut device = built("armory");
+    let multisampler = || {
+        let mut device = built("multisampler");
         let clip = dc(0.5, 48_000);
         for slot in 0..device.spec().samples.len() {
             device.load_sample(slot, Some(Arc::clone(&clip)));
@@ -716,8 +716,8 @@ fn a_samplers_note_panned_hard_left_is_silent_on_the_right() {
         device
     };
     for (type_id, build) in [
-        ("flint", flint_tone as fn() -> Box<dyn StockDevice>),
-        ("armory", armory),
+        ("sampler", sampler_tone as fn() -> Box<dyn StockDevice>),
+        ("multisampler", multisampler),
     ] {
         let (centre_left, centre_right) =
             play_stereo(build().as_mut(), &[(0, on(60, 1.0))], 4_800, PERIOD);
@@ -744,15 +744,19 @@ fn a_samplers_note_panned_hard_left_is_silent_on_the_right() {
 }
 
 #[test]
-fn a_hammer_hit_panned_hard_left_is_silent_on_the_right() {
-    // ⛔⛔ **TASK-398C: `Hammer` drives one sound in mono and pans after**, so
+fn a_drum_sampler_hit_panned_hard_left_is_silent_on_the_right() {
+    // ⛔⛔ **TASK-398C: `Wavelyne Drum Sampler` drives one sound in mono and pans after**, so
     // a hit's pan is the device's own pan, moved by the hit — gliding over the
     // steal fade, so a retrigger panned elsewhere moves the fading tail with no
     // step. ⚠ After the glide, hard left is silent on the right.
-    let (centre_left, centre_right) =
-        play_stereo(hammer_tone().as_mut(), &[(0, on(60, 1.0))], 4_800, PERIOD);
+    let (centre_left, centre_right) = play_stereo(
+        drum_sampler_tone().as_mut(),
+        &[(0, on(60, 1.0))],
+        4_800,
+        PERIOD,
+    );
     let (left, right) = play_stereo(
-        hammer_tone().as_mut(),
+        drum_sampler_tone().as_mut(),
         &[(0, placed(60, 1.0, -1.0, 0.0))],
         4_800,
         PERIOD,
@@ -775,7 +779,7 @@ fn a_hammer_hit_panned_hard_left_is_silent_on_the_right() {
     // step the right side by the tail's whole level).
     let retrigger = |second: NoteMessage| {
         let script = [(0, on(60, 1.0)), (2_400, second)];
-        play_stereo(hammer_tone().as_mut(), &script, 4_800, PERIOD).1
+        play_stereo(drum_sampler_tone().as_mut(), &script, 4_800, PERIOD).1
     };
     let moved = worst_click_db(&retrigger(placed(60, 1.0, -1.0, 0.0))[2_300..2_900]);
     let still = worst_click_db(&retrigger(on(60, 1.0))[2_300..2_900]);

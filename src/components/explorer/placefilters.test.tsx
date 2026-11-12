@@ -91,22 +91,34 @@ const effect = (
  */
 const MIDI_EFFECTS: readonly DeviceRow[] = (
   [
-    ['runner', 'Runner', 'arpeggiator with a step-sequenced pattern lane'],
-    ['stack', 'Stack', 'chord builder that stacks in the project key'],
-    ['hone', 'Hone', "scale corrector sharing the piano roll's scale"],
-    ['weight', 'Weight', 'velocity shaper — scale, compress, curve, randomise'],
-    ['hold', 'Hold', 'note length device with legato and gate modes'],
-    ['scatter', 'Scatter', 'seeded randomiser over pitch, velocity and timing'],
-    ['trail', 'Trail', 'note delay and echo with decay'],
-    ['hand', 'Hand', 'humaniser with real player timing distributions'],
-    ['weave', 'Weave', 'voice leading between chords by part-writing rules'],
-    ['yield', 'Yield', "keeps a part clear of another track's register"],
-    ['approach', 'Approach', 'builds a fill into the next section boundary'],
-    ['tread', 'Tread', 'extracts groove from a played take, applies it'],
-    ['rake', 'Rake', 'strum and roll with real hand timing'],
-    ['revoice', 'Revoice', "turns a held chord into an instrument's comping pattern"],
-    ['turn', 'Turn', 'mutates a phrase, re-rolls identically from seed'],
-    ['press', 'Press', 'MPE shaper for pressure, slide and glide'],
+    ['arpeggiator', 'Wavelyne Arpeggiator', 'arpeggiator with a step-sequenced pattern lane'],
+    ['chord_builder', 'Wavelyne Chord Builder', 'chord builder that stacks in the project key'],
+    ['scale', 'Wavelyne Scale', "scale corrector sharing the piano roll's scale"],
+    ['velocity', 'Wavelyne Velocity', 'velocity shaper — scale, compress, curve, randomise'],
+    ['note_length', 'Wavelyne Note Length', 'note length device with legato and gate modes'],
+    ['randomizer', 'Wavelyne Randomizer', 'seeded randomiser over pitch, velocity and timing'],
+    ['note_echo', 'Wavelyne Note Echo', 'note delay and echo with decay'],
+    ['humanizer', 'Wavelyne Humanizer', 'humaniser with real player timing distributions'],
+    [
+      'voice_leading',
+      'Wavelyne Voice Leading',
+      'voice leading between chords by part-writing rules',
+    ],
+    ['range_avoid', 'Wavelyne Range Avoid', "keeps a part clear of another track's register"],
+    ['fill_builder', 'Wavelyne Fill Builder', 'builds a fill into the next section boundary'],
+    [
+      'groove_extract',
+      'Wavelyne Groove Extract',
+      'extracts groove from a played take, applies it',
+    ],
+    ['strummer', 'Wavelyne Strummer', 'strum and roll with real hand timing'],
+    ['auto_comp', 'Wavelyne Auto Comp', "turns a held chord into an instrument's comping pattern"],
+    [
+      'phrase_mutate',
+      'Wavelyne Phrase Mutate',
+      'mutates a phrase, re-rolls identically from seed',
+    ],
+    ['mpe_shaper', 'Wavelyne MPE Shaper', 'MPE shaper for pressure, slide and glide'],
   ] as const
 ).map(([typeId, name, whatItIs]) => effect(typeId, name, whatItIs, 'note'));
 
@@ -118,12 +130,12 @@ const MIDI_EFFECTS: readonly DeviceRow[] = (
  */
 const AUDIO_EFFECTS: readonly DeviceRow[] = (
   [
-    ['whetstone', 'Whetstone', 'transient designer'],
-    ['hilt', 'Hilt', 'gate'],
-    ['temper', 'Temper', 'dynamics'],
-    ['vise', 'Vise', 'compressor'],
-    ['weld', 'Weld', 'glue bus compressor'],
-    ['strata', 'Strata', 'multiband dynamics'],
+    ['eq', 'Wavelyne EQ', 'transient designer'],
+    ['channel_strip', 'Wavelyne Channel Strip', 'gate'],
+    ['program_eq', 'Wavelyne Program EQ', 'dynamics'],
+    ['compressor', 'Wavelyne Compressor', 'compressor'],
+    ['bus_compressor', 'Wavelyne Bus Compressor', 'glue bus compressor'],
+    ['multiband', 'Wavelyne Multiband', 'multiband dynamics'],
   ] as const
 ).map(([typeId, name, whatItIs]) => effect(typeId, name, whatItIs, 'audio'));
 

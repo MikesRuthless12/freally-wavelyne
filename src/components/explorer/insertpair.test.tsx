@@ -47,7 +47,7 @@ function effect(typeId: string, name: string): DeviceRow {
 const DEVICES: readonly DeviceRow[] = [
   effect('sub', 'Wavelyne Sub'),
   effect('width', 'Wavelyne Width'),
-  effect('vise', 'Vise'),
+  effect('compressor', 'Wavelyne Compressor'),
 ];
 
 const settle = async (): Promise<void> => {
@@ -106,7 +106,7 @@ describe('⛔ TASK-610 — Insert the pair on the rows that hold the pair', () =
       expect(cell, `${typeId}'s key is in no cell`).not.toBeNull();
       expect(cell).toHaveAttribute('aria-colindex', '6');
     }
-    expect(within(rowOf('vise')).queryByTestId('plugin-insert-pair')).toBeNull();
+    expect(within(rowOf('compressor')).queryByTestId('plugin-insert-pair')).toBeNull();
     expect(screen.getByTestId('browser-devices')).toHaveAttribute('aria-colcount', '6');
   });
 

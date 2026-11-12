@@ -5,7 +5,7 @@
 //! ▶ Hearing yourself is Wavelyne's own monitoring, not a path of listening's: the lesson's
 //! scratch project's instrument track has the input patched in and its monitor switched on —
 //! so the learner hears it through that track's chain and fader, as a producer hears a vocal
-//! through its track — and, for the guitar and the bass, the stock Guitar Amp put on the chain
+//! through its track — and, for the guitar and the bass, the stock Wavelyne Guitar Amp put on the chain
 //! after the instrument (`chains::GUITAR_AMP`, Phase M3's amp), taken off again when it goes
 //! off. ⛔ **One `Operation`**, through the bridge's commit, on the lesson's own track only:
 //! never a producer's project (`Listening::set_lesson_track` names the one track it may touch).
@@ -13,7 +13,7 @@
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::track::{Domain, Track};
 
-/// The stock Guitar Amp's type id (TASK-379) — `chains`' own, named once.
+/// The stock Wavelyne Guitar Amp's type id (TASK-379) — `chains`' own, named once.
 pub const AMP: &str = crate::chains::GUITAR_AMP;
 
 /// Whether a course's monitored input goes through the stock amp: the guitar's and the bass's
@@ -33,7 +33,7 @@ pub struct Routed {
 }
 
 /// ⛔ **`track` with the input on lane `lane` (0-based) monitored — or not**: on, the input
-/// patched and monitored, and — `amp` asked for, no Guitar Amp already on it — a stock amp put
+/// patched and monitored, and — `amp` asked for, no Wavelyne Guitar Amp already on it — a stock amp put
 /// after its instrument; off, the patch and the monitor let go, and the amp `added` (the one
 /// listening put on) taken off. `None` when the amp could not be made (it always can: the
 /// roster has it).

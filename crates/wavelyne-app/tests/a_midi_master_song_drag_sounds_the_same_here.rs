@@ -29,10 +29,10 @@
 //!
 //! ## Why it can be the bit
 //!
-//! Crucible is a wrapper on the same `SynthEngine`, whose `process` is sample
+//! Wavelyne Modelled Synth is a wrapper on the same `SynthEngine`, whose `process` is sample
 //! by sample and keeps nothing per call (the tone control's coefficients are
 //! rebuilt only when they change), so where a block is cut moves no sample; at
-//! its defaults Crucible's output stage multiplies by exactly 1 and its macro
+//! its defaults Wavelyne Modelled Synth's output stage multiplies by exactly 1 and its macro
 //! row adds nothing. What lies between the device and the file is the track's
 //! strip at its defaults: the fader at unity, ×1 exactly, and the pan law at
 //! centre, `wavelyne_audio::mixer::pan_gains(0.0)` — constant power, −3.01 dB
@@ -62,7 +62,7 @@
 //!   0.99999994 a side; Wavelyne's strip is −3.01 dB at centre.
 //! - **Voice seeding.** MIDI Master's offline stem seeds its voices from the
 //!   clip's seed (`seed_voices`); its live playing does not, and neither does
-//!   Crucible, so this is the live render. All three presets draw on their
+//!   Wavelyne Modelled Synth, so this is the live render. All three presets draw on their
 //!   voices' randomness, so a seeded render is another take of the same sound.
 
 use std::collections::BTreeMap;
@@ -95,6 +95,7 @@ use qrcode as _;
 use rqrr as _;
 use serde as _;
 use sha2 as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 

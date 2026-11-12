@@ -12,7 +12,7 @@
 //!   drains nothing, so a note that is sounding never gets its *off*.
 //! - ⛔ `set_arrangement`, what is ahead of the playhead. Without it
 //!   `Context::lookahead` is `Lookahead::default()` — all `None` — and
-//!   `Waypoint`, `Guard` and `Lantern` are an ordinary compressor, gate and
+//!   `Wavelyne Section Compressor`, `Wavelyne Smart Gate` and `Wavelyne Ducking Delay` are an ordinary compressor, gate and
 //!   delay with a dead Look Ahead control. **That is exactly what shipped for
 //!   the whole of Phase 7**, because the setter did not exist and nothing
 //!   noticed: every gate on those three hand-built its own `Lookahead` and

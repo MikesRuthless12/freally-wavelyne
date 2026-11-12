@@ -357,8 +357,8 @@ describe('gate 17 — clicking a device row auditions it', () => {
       home: HOME,
       devices: [
         {
-          typeId: 'crucible',
-          name: 'Crucible',
+          typeId: 'modelled_synth',
+          name: 'Wavelyne Modelled Synth',
           whatItIs: 'front panel for the modelled synthesis engines',
           domain: 'instrument',
           canHear: true,
@@ -375,7 +375,7 @@ describe('gate 17 — clicking a device row auditions it', () => {
     });
     render(<Browser />);
 
-    fireEvent.click(screen.getByTestId('browser-device-crucible'));
+    fireEvent.click(screen.getByTestId('browser-device-modelled_synth'));
 
     // ⛔ **Once**, not twice. `onClick` and `onFocus` both fire on a mouse
     // click, and if both auditioned this would be TASK-091's *"every `.wav`
@@ -384,7 +384,7 @@ describe('gate 17 — clicking a device row auditions it', () => {
     expect(times('preview_device')).toBe(1);
 
     // ⚠ And it is THIS row that was auditioned.
-    expect(screen.getByTestId('browser-device-crucible').getAttribute('data-selected')).toBe(
+    expect(screen.getByTestId('browser-device-modelled_synth').getAttribute('data-selected')).toBe(
       'true',
     );
   });
@@ -401,8 +401,8 @@ describe('gate 17 — clicking a device row auditions it', () => {
       home: HOME,
       devices: [
         {
-          typeId: 'crucible',
-          name: 'Crucible',
+          typeId: 'modelled_synth',
+          name: 'Wavelyne Modelled Synth',
           whatItIs: 'front panel for the modelled synthesis engines',
           domain: 'instrument',
           canHear: true,
@@ -419,7 +419,7 @@ describe('gate 17 — clicking a device row auditions it', () => {
     });
     render(<Browser />);
 
-    fireEvent.focus(screen.getByTestId('browser-device-crucible'));
+    fireEvent.focus(screen.getByTestId('browser-device-modelled_synth'));
 
     expect(times('preview_device')).toBe(0);
   });

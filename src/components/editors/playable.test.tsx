@@ -80,7 +80,7 @@ const PITCHABLE = {
   pan: 0,
   panel: {
     id: 'dev-1',
-    typeId: 'crucible',
+    typeId: 'modelled_synth',
     name: 'Cello',
     params: [param('macro_reverb', 'Reverb'), param('macro_pitch', 'Pitch Mod')],
   },

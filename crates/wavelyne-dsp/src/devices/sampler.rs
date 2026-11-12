@@ -3,8 +3,8 @@
 //! ▶ **AM-A1's rule, applied to the instruments.** `build-stock-plugins-prompts.md`
 //! § 4: *"a device batch that starts before them will build its own oversampler
 //! and its own analyser — and then there are two of each, and they will
-//! disagree."* Five devices on the roster play a sample — `Flint`, `Armory`,
-//! `Bench`, `Hammer` and `Filings` — and five read heads would be five aliasing
+//! disagree."* Five devices on the roster play a sample — `Wavelyne Sampler`, `Wavelyne Multisampler`,
+//! `Wavelyne Drum Machine`, `Wavelyne Drum Sampler` and `Wavelyne Granular Player` — and five read heads would be five aliasing
 //! floors, five loop-point behaviours and five answers to *"what does a voice do
 //! when it is stolen."*
 //!
@@ -35,7 +35,7 @@ use crate::sample::{read_scaled_pair_wrapped, SampleData, Wrap};
 
 /// ⛔ **How long a stolen voice takes to get out of the way**, in seconds.
 ///
-/// ⚠ Five milliseconds — the same figure `Bench`'s choke groups are specified
+/// ⚠ Five milliseconds — the same figure `Wavelyne Drum Machine`'s choke groups are specified
 /// at, because they are the same event: a voice being taken away from a sound
 /// that has not finished. A shorter fade is audible as a tick; a longer one is
 /// audible as the old note still being there.
@@ -159,7 +159,7 @@ pub struct Voice {
     /// ⛔⛔ **HOW MANY FRAMES OF PLATEAU ARE LEFT BEFORE IT RELEASES ITSELF**,
     /// or `None` for a voice that waits for its note-off — CRD8.
     ///
-    /// ▶ **Counted only once the envelope has left its attack.** `Hammer`
+    /// ▶ **Counted only once the envelope has left its attack.** `Wavelyne Drum Sampler`
     /// used to count its hold from the strike, in the device: at Hold zero it
     /// released the voice in the very frame that struck it, BEFORE it had
     /// rendered, so the release ran from an envelope that had not opened and
@@ -232,7 +232,7 @@ impl Voice {
     /// each end — a step in the SLOPE, which on a low or sustained sound is a
     /// soft tick of its own — and the second difference of a 5 ms linear fade
     /// of a full-scale tone is −51 dBFS. The smoothstep's is under −80, which
-    /// is what `Hammer`'s *"retrigger click at or below −72 dBFS against the
+    /// is what `Wavelyne Drum Sampler`'s *"retrigger click at or below −72 dBFS against the
     /// running tail"* actually needs.
     fn fade_gain(&self) -> f64 {
         let fade = self.fade.clamp(0.0, 1.0);
@@ -679,7 +679,7 @@ pub struct Shaping {
     pub pan: f64,
     /// ⛔ **A linear level, and not clamped to one** — a pad's +12 dB.
     /// ▶ [`Strike::velocity`] and [`Strike::gain`] are both held to `0..=1`
-    /// (a velocity and a crossfade share), so `Bench` put its pad level in the
+    /// (a velocity and a crossfade share), so `Wavelyne Drum Machine` put its pad level in the
     /// velocity and every pad above 0 dB was 0 dB at full force.
     pub level: f64,
     /// Where it stops, in source frames, or `None` for the arena's end.
@@ -905,7 +905,7 @@ impl Pool {
     /// ⛔ **Which voice a new note should take.**
     ///
     /// ▶ **Quietest, then oldest**, which is the rule
-    /// `build-stock-plugins-prompts.md` names for `Crucible` and the only one
+    /// `build-stock-plugins-prompts.md` names for `Wavelyne Modelled Synth` and the only one
     /// that does not steal the note a producer is listening to. A free voice is
     /// always preferred; among busy ones the quietest goes first, and age breaks
     /// the tie so a held pad does not out-live a whole performance.
@@ -963,7 +963,7 @@ impl Pool {
         }
         for voice in &mut self.voices {
             if voice.active && voice.choke == group {
-                // ⛔ **Faded, not cut.** § 2's figure for `Bench` is *"choke
+                // ⛔ **Faded, not cut.** § 2's figure for `Wavelyne Drum Machine` is *"choke
                 // fade completes in 5.0 ms ±0.2 ms with no step above
                 // −60 dBFS"*, and a hard cut is a step at full level.
                 voice.steal(self.sample_rate, self.fade_s);
@@ -1146,7 +1146,7 @@ impl Pool {
 
     /// ⛔ **Take every sounding voice away**, over the pool's fade.
     ///
-    /// ▶ For a device that is ONE voice — `Hammer`, one pad hit hard. A
+    /// ▶ For a device that is ONE voice — `Wavelyne Drum Sampler`, one pad hit hard. A
     /// retrigger replaces the hit rather than stacking on it (CRD18: two hits
     /// of a sustained sample summed 6 dB up), and the previous hit fades under
     /// the new one rather than being cut.

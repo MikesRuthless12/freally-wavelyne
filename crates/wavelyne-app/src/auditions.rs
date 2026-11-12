@@ -191,7 +191,7 @@ impl Auditions {
     /// Checked and read at once, never in the renderer's turn: a kit sound
     /// whose kit is rendered waits for nothing (F2-3, M3's closeout round
     /// two). ▶ It took the turn like a render, and so waited behind whatever
-    /// render held it — a stale hover's `Crucible` build, ~1.6 s. ⚠ `read`
+    /// render held it — a stale hover's `Wavelyne Modelled Synth` build, ~1.6 s. ⚠ `read`
     /// is a moment's work (a copy of what is cached), never a render.
     pub fn ready<T>(&self, ticket: Ticket, read: impl FnOnce() -> Option<T>) -> Heard<T> {
         if !self.still_wanted(ticket) {
@@ -292,7 +292,7 @@ mod tests {
 
     /// ⛔⛔ **F2-3 — A SOUND ALREADY RENDERED NEVER WAITS FOR THE RENDERER.**
     /// ▶ A kit sound clicked while a hover's render held the turn waited the
-    /// whole render (a `Crucible` build, ~1.6 s) though its kit had been
+    /// whole render (an `Wavelyne Modelled Synth` build, ~1.6 s) though its kit had been
     /// rendered long before: every audition took the turn, cached or not.
     #[test]
     fn a_cached_audition_never_waits_for_a_render() {

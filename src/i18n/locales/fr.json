@@ -2411,6 +2411,16 @@
     "viewAgreement": "Voir le contrat",
     "layout": {
       "atDefault": "C’est déjà la valeur par défaut."
+    },
+    "perfMeter": "Indicateur de performances",
+    "perfMeterDescription": "Les valeurs audio, processeur et mémoire dans la barre de titre, à gauche des boutons de panneaux.",
+    "perfFigures": {
+      "audio": "Valeur audio",
+      "audioDescription": "À quelle distance de son échéance tourne le thread audio.",
+      "cpu": "Valeur processeur",
+      "cpuDescription": "La part du processeur prise par Wavelyne, contre celle de toute la machine.",
+      "ram": "Valeur mémoire",
+      "ramDescription": "La mémoire d'Wavelyne, contre ce que la machine utilise et possède."
     }
   },
   "shortcuts": {
@@ -3058,7 +3068,7 @@
       "leftAlone": "Laissées telles quelles : {{names}}",
       "levels": "Le niveau de chaque partie, selon son rôle",
       "making": "Mixage…",
-      "master": "Sur le master : limiteur de crête vraie à {{ceiling}} dBTP avec {{gain}} dB en entrée, puis le fader master à {{fader}} dB.",
+      "master": "Sur le master : Wavelyne Limiter à {{ceiling}} dBTP avec {{gain}} dB en entrée, puis le fader master à {{fader}} dB.",
       "misses": "Le master atteint {{lufs}} LUFS avec des crêtes à {{peak}} dBTP, sans atteindre les {{target}} LUFS de {{name}} à {{tolerance}} LU près sous {{ceiling}} dBTP : le mix demande plus de limitation que le limiteur ne peut en donner.",
       "moved": "Le projet a changé pendant l’écoute — appuyez de nouveau sur Mixe-le pour moi.",
       "noTick": "Cochez d’abord une destination : Mixe-le pour moi pose le master sur la première cochée.",
@@ -3674,5 +3684,60 @@
     "noSubs": "Aucun Wavelyne Sub dans ce projet pour l’instant",
     "insertPair": "Insérer la paire",
     "insertPairHint": "Wavelyne Sub, puis Wavelyne Width lié à lui, sur la piste sélectionnée"
+  },
+  "perf": {
+    "label": "Performances",
+    "cpu": "CPU",
+    "ram": "RAM",
+    "ramOf": "{{app}} / {{used}} sur {{total}}",
+    "open": "Détail des performances",
+    "hints": {
+      "rate": "Le périphérique audio tourne à {{rate}}, par blocs de {{frames}} échantillons — {{ms}} chacun.",
+      "rateOnly": "Le périphérique audio tourne à {{rate}}.",
+      "idle": "Aucun périphérique audio ne tourne : il n'y a encore rien à mesurer.",
+      "audio": "Le thread audio : le temps que prend un bloc, rapporté à sa propre durée, sur la dernière seconde — {{mean}} en moyenne, {{peak}} au plus long. À 100 %, un bloc arrive en retard et vous entendez une coupure.",
+      "late": "Blocs en retard dans la dernière seconde : {{late}}.",
+      "cpu": "La part du processeur prise par Wavelyne — l'application, ses bacs à sable de plugins et ses processus annexes : {{app}}, contre {{machine}} pour toute la machine, sur {{threads}} threads.",
+      "ram": "La mémoire d'Wavelyne — l'application, ses bacs à sable de plugins et ses processus annexes : {{app}}, contre ce que la machine utilise : {{used}} sur {{total}}.",
+      "open": "Ouvre le détail : le thread audio, la dernière minute, chaque processus, les pistes et appareils les plus lourds, et la machine."
+    },
+    "detail": {
+      "reads": "Les valeurs montrent",
+      "readsWhy": "Si les valeurs de la barre de titre sont la moyenne de la dernière seconde ou sa crête : le bloc le plus long de la seconde, et le processeur et la mémoire les plus hauts de la dernière minute.",
+      "mean": "Moyenne",
+      "peak": "Crête",
+      "audioThread": "Thread audio",
+      "meanBlock": "Bloc moyen",
+      "peakBlock": "Bloc le plus long",
+      "budget": "Budget par bloc",
+      "late": "Blocs en retard, dernière seconde",
+      "xruns": "Coupures depuis la remise à zéro",
+      "buffer": "Tampon",
+      "samples": "{{frames}} échantillons",
+      "rate": "Fréquence d'échantillonnage",
+      "latency": "Latence des plugins",
+      "noAudio": "Aucun périphérique audio ne tourne.",
+      "history": "60 dernières secondes",
+      "machine": "Cette machine",
+      "processes": "Processus",
+      "process": "Processus",
+      "plugin": "{{name}} (bac à sable de plugin)",
+      "pluginUnnamed": "Un bac à sable de plugin",
+      "interface": "Interface (vue web)",
+      "mixsir": "Serveur du téléphone (MixSir)",
+      "room": "Connexion de la Salle",
+      "heaviest": "Les plus lourds sur le thread audio",
+      "timed": "Mesuré par le moteur lui-même, seulement tant que ce détail est ouvert.",
+      "measuring": "Mesure en cours…",
+      "on": "sur {{track}}",
+      "threads": "Charge par thread",
+      "thread": "Thread {{n}} : {{load}}",
+      "memUsed": "Utilisée",
+      "memAvailable": "Disponible",
+      "memCommitted": "Engagée",
+      "memInstalled": "Installée",
+      "under": "moins de {{total}}",
+      "notKept": "non tenue par ce système"
+    }
   }
 }

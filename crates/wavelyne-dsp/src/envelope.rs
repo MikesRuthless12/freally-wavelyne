@@ -1,8 +1,8 @@
 //! ⛔ **One envelope follower for every dynamics device**, with the detection
 //! law named rather than assumed.
 //!
-//! ▶ **Why this is shared rather than written per device.** `Vise`, `Weld`,
-//! `Strata`, `Parry`, `Quench`, `Ceiling` and `Peen` all answer "how loud is it
+//! ▶ **Why this is shared rather than written per device.** `Wavelyne Compressor`, `Wavelyne Bus Compressor`,
+//! `Wavelyne Multiband`, `Wavelyne Gate`, `Wavelyne De-Esser`, `Wavelyne Limiter` and `Wavelyne Transient Shaper` all answer "how loud is it
 //! right now", and seven independent answers is seven devices that disagree
 //! about the same signal — which a producer discovers by A/B-ing two of them on
 //! one source and finding the meters do not match.
@@ -114,7 +114,7 @@ impl Follower {
 }
 
 /// ⛔ **A dual-capacitor release network** — the program-dependent release that
-/// does the gluing in `Weld`.
+/// does the gluing in `Wavelyne Bus Compressor`.
 ///
 /// ▶ **The mechanism, stated because it is what makes the device not a
 /// rename.** Two release constants run in parallel from one detector; their
@@ -168,8 +168,8 @@ impl AutoRelease {
     }
 }
 
-/// ⛔ **A sampler's four envelope controls, in seconds** — what `Flint`,
-/// `Armory` and `Hammer` send with a strike.
+/// ⛔ **A sampler's four envelope controls, in seconds** — what `Wavelyne Sampler`,
+/// `Wavelyne Multisampler` and `Wavelyne Drum Sampler` send with a strike.
 ///
 /// ⚠ **Settings only, since TASK-380.** The runtime that played them here — an
 /// exponential `Adsr` aimed past its target — is gone: the sampler pool runs
@@ -225,7 +225,7 @@ mod tests {
         // ⚠ 50 µs attack, not 1 ms. A 1 ms peak detector genuinely cannot
         // track a 200 Hz sine — the waveform reaches its crest in 1.25 ms and
         // the follower gets about 58 % of the way there — so asserting it reads
-        // 1.0 would be asserting something no peak detector does. `Parry`'s own
+        // 1.0 would be asserting something no peak detector does. `Wavelyne Gate`'s own
         // gate is 90 % of gain in 20 µs, and this is that class of setting.
         let mut peak = Follower::new(Detection::Peak, 0.000_05, 0.001, RATE);
         let mut rms = Follower::new(Detection::Rms, 0.050, 0.050, RATE);
@@ -281,7 +281,7 @@ mod tests {
 
     #[test]
     fn auto_release_is_faster_after_a_transient_than_after_a_passage() {
-        // ⛔ `Weld`'s program dependence, as a property rather than a number:
+        // ⛔ `Wavelyne Bus Compressor`'s program dependence, as a property rather than a number:
         // a burst must release faster than a sustained passage does.
         let settle = |input: &[f64]| {
             let mut network = AutoRelease::new(0.100, 1.200, RATE);

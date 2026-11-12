@@ -1,4 +1,4 @@
-//! ⛔⛔ **`Granular Wash` — Freally Handscore's Granular knob, as a device**
+//! ⛔⛔ **`Wavelyne Granular Wash` — Freally Handscore's Granular knob, as a device**
 //! (TASK-378, Handscore's FR-089).
 //!
 //! ▶ **In Handscore it was a knob on every part's strip and on the master.**
@@ -31,9 +31,9 @@
 //! has three worth naming, at the three places Handscore's FR-089 asks the
 //! owner to listen:
 //!
-//! - **Haze** — 25 %: `wavelyne:1:granular:MjU`
-//! - **Wash** — 50 %, the default: `wavelyne:1:granular:NTA`
-//! - **Drown** — 100 %, the wash alone: `wavelyne:1:granular:MTAw`
+//! - **Haze** — 25 %: `wavelyne:1:granular_wash:MjU`
+//! - **Wash** — 50 %, the default: `wavelyne:1:granular_wash:NTA`
+//! - **Drown** — 100 %, the wash alone: `wavelyne:1:granular_wash:MTAw`
 //!
 //! ⚠ Each is parsed back by a test, so a recipe format change that breaks one
 //! is caught by name.
@@ -53,7 +53,7 @@ use crate::level::Correlation;
 /// How long the correlation reading averages over, in seconds.
 const METER_SECONDS: f64 = 0.3;
 
-/// `Granular Wash`'s control indices.
+/// `Wavelyne Granular Wash`'s control indices.
 mod controls {
     /// The macro, in percent.
     pub(super) const AMOUNT: usize = 0;
@@ -62,7 +62,7 @@ mod controls {
     pub(super) const COUNT: usize = AMOUNT + 1;
 }
 
-/// `Granular Wash`.
+/// `Wavelyne Granular Wash`.
 pub(crate) struct GranularWash {
     /// Its one control.
     params: Params,
@@ -157,7 +157,7 @@ mod tests {
 
     #[test]
     fn the_indices_name_the_controls_the_registry_has() {
-        let spec = registry::find("granular").expect("the wash is on the roster");
+        let spec = registry::find("granular_wash").expect("the wash is on the roster");
         assert_eq!(spec.params.len(), controls::COUNT);
         assert_eq!(spec.index_of("amount"), Some(controls::AMOUNT));
     }

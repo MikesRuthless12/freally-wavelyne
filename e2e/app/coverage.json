@@ -793,68 +793,68 @@
       "tasks": ["TASK-414"]
     },
     {
-      "id": "instruments.crucible",
-      "name": "Crucible, the modelled synth: Freally MIDI Master’s 248 instruments as factory instruments",
+      "id": "instruments.modelled-synth",
+      "name": "Wavelyne Modelled Synth: Freally MIDI Master’s 248 instruments as factory instruments",
       "specs": [],
       "tasks": ["TASK-077", "TASK-192", "TASK-195", "TASK-312"]
     },
     {
-      "id": "instruments.flint",
-      "name": "One-Shot Sampler (Flint)",
+      "id": "instruments.sampler",
+      "name": "Wavelyne Sampler",
       "specs": [],
       "tasks": ["TASK-078", "TASK-192"]
     },
     {
-      "id": "instruments.armory",
-      "name": "Multisampler (Armory)",
+      "id": "instruments.multisampler",
+      "name": "Wavelyne Multisampler",
       "specs": [],
       "tasks": ["TASK-078", "TASK-192"]
     },
     {
-      "id": "instruments.bench",
-      "name": "Pad Grid (Bench)",
+      "id": "instruments.drum-machine",
+      "name": "Wavelyne Drum Machine",
       "specs": [],
       "tasks": ["TASK-079", "TASK-192"]
     },
     {
-      "id": "instruments.hammer",
-      "name": "Percussion Sampler (Hammer)",
+      "id": "instruments.drum-sampler",
+      "name": "Wavelyne Drum Sampler",
       "specs": [],
       "tasks": ["TASK-079", "TASK-192"]
     },
     {
-      "id": "instruments.skin",
-      "name": "Modelled Drums (Skin)",
+      "id": "instruments.drums",
+      "name": "Wavelyne Drums",
       "specs": [],
       "tasks": ["TASK-079"]
     },
     {
-      "id": "instruments.bronze",
-      "name": "Modelled Cymbals (Bronze)",
+      "id": "instruments.cymbals",
+      "name": "Wavelyne Cymbals",
       "specs": [],
       "tasks": ["TASK-079"]
     },
     {
-      "id": "instruments.sideband",
-      "name": "FM Percussion (Sideband)",
+      "id": "instruments.fm-percussion",
+      "name": "Wavelyne FM Percussion",
       "specs": [],
       "tasks": ["TASK-079"]
     },
     {
-      "id": "instruments.quiver",
-      "name": "Layer Rack (Quiver)",
+      "id": "instruments.instrument-rack",
+      "name": "Wavelyne Instrument Rack",
       "specs": [],
       "tasks": ["TASK-192"]
     },
     {
-      "id": "instruments.filings",
-      "name": "Granular Player (Filings)",
+      "id": "instruments.granular-player",
+      "name": "Wavelyne Granular Player",
       "specs": [],
       "tasks": ["TASK-192"]
     },
     {
-      "id": "instruments.muster",
-      "name": "Section Player (Muster)",
+      "id": "instruments.section-player",
+      "name": "Wavelyne Section Player",
       "specs": [],
       "tasks": ["TASK-192"]
     },
@@ -949,122 +949,122 @@
       "tasks": ["TASK-103C"]
     },
     {
-      "id": "devices.whetstone",
-      "name": "Precision EQ (Whetstone), a core effect",
+      "id": "devices.eq",
+      "name": "Wavelyne EQ, a core effect",
       "specs": [],
       "tasks": ["TASK-080"]
     },
     {
-      "id": "devices.hilt",
-      "name": "Four-Band EQ (Hilt), a core effect",
+      "id": "devices.channel-strip",
+      "name": "Wavelyne Channel Strip, a core effect",
       "specs": [],
       "tasks": ["TASK-080"]
     },
     {
-      "id": "devices.temper",
-      "name": "Program EQ (Temper), a core effect",
+      "id": "devices.program-eq",
+      "name": "Wavelyne Program EQ, a core effect",
       "specs": [],
       "tasks": ["TASK-080"]
     },
     {
-      "id": "devices.vise",
-      "name": "Studio Compressor (Vise), a core effect",
+      "id": "devices.compressor",
+      "name": "Wavelyne Compressor, a core effect",
       "specs": [],
       "tasks": ["TASK-080"]
     },
     {
-      "id": "devices.weld",
-      "name": "Bus Compressor (Weld), a core effect",
+      "id": "devices.bus-compressor",
+      "name": "Wavelyne Bus Compressor, a core effect",
       "specs": [],
       "tasks": ["TASK-080"]
     },
     {
-      "id": "devices.strata",
-      "name": "Multiband Compressor (Strata), a core effect",
+      "id": "devices.multiband",
+      "name": "Wavelyne Multiband, a core effect",
       "specs": [],
       "tasks": ["TASK-080"]
     },
     {
-      "id": "devices.parry",
-      "name": "Noise Gate (Parry), a core effect",
+      "id": "devices.gate",
+      "name": "Wavelyne Gate, a core effect",
       "specs": [],
       "tasks": ["TASK-080"]
     },
     {
-      "id": "devices.ceiling",
-      "name": "True-Peak Limiter (Ceiling), a core effect",
+      "id": "devices.limiter",
+      "name": "Wavelyne Limiter, a core effect",
       "specs": [],
       "tasks": ["TASK-080"]
     },
     {
-      "id": "devices.shear",
-      "name": "Clipper (Shear), a core effect",
+      "id": "devices.clipper",
+      "name": "Wavelyne Clipper, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.peen",
-      "name": "Transient Shaper (Peen), a core effect",
+      "id": "devices.transient-shaper",
+      "name": "Wavelyne Transient Shaper, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.quench",
-      "name": "De-Esser (Quench), a core effect",
+      "id": "devices.de-esser",
+      "name": "Wavelyne De-Esser, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.triode",
-      "name": "Tube Saturator (Triode), a core effect",
+      "id": "devices.tube-saturator",
+      "name": "Wavelyne Tube Saturator, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.oxide",
-      "name": "Tape Saturator (Oxide), a core effect",
+      "id": "devices.tape",
+      "name": "Wavelyne Tape, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.rasp",
-      "name": "Transistor Drive (Rasp), a core effect",
+      "id": "devices.drive",
+      "name": "Wavelyne Drive, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.fold",
-      "name": "Wavefolder (Fold), a core effect",
+      "id": "devices.wavefolder",
+      "name": "Wavelyne Wavefolder, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.furnace",
-      "name": "Amp Head (Furnace), a core effect",
+      "id": "devices.amp-head",
+      "name": "Wavelyne Amp Head, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.baffle",
-      "name": "Speaker Cabinet (Baffle), a core effect",
+      "id": "devices.cabinet",
+      "name": "Wavelyne Cabinet, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.amp",
-      "name": "Guitar Amp (amp), a core effect: Freally Handscore's amp, Crunch and High Gain, on any track",
+      "id": "devices.guitar-amp",
+      "name": "Wavelyne Guitar Amp, a core effect: Freally Handscore's amp, Crunch and High Gain, on any track",
       "specs": [],
       "tasks": ["TASK-379"]
     },
     {
-      "id": "devices.granular",
-      "name": "Granular Wash (granular), a core effect: Freally Handscore's Granular knob, one Amount from dry to the wash alone, seeded, with its stereo-field face",
+      "id": "devices.granular-wash",
+      "name": "Wavelyne Granular Wash, a core effect: Freally Handscore's Granular knob, one Amount from dry to the wash alone, seeded, with its stereo-field face",
       "specs": [],
       "tasks": ["TASK-378"]
     },
     {
       "id": "devices.envelopes",
-      "name": "Crucible's envelopes: Freally Handscore's Volume, Filter, Pitch and Pan envelopes on its voice layer — starting shapes and drawn ones (DAHDSR plus 16 points, loops, curves), A/B morph, tempo lock, tracking and triggers, drawn on the instrument's face",
+      "name": "Wavelyne Modelled Synth's envelopes: Freally Handscore's Volume, Filter, Pitch and Pan envelopes on its voice layer — starting shapes and drawn ones (DAHDSR plus 16 points, loops, curves), A/B morph, tempo lock, tracking and triggers, drawn on the instrument's face",
       "specs": [],
       "tasks": ["TASK-378"]
     },
@@ -1081,248 +1081,248 @@
       "tasks": ["TASK-416"]
     },
     {
-      "id": "devices.relay",
-      "name": "Digital Delay (Relay), a core effect",
+      "id": "devices.delay",
+      "name": "Wavelyne Delay, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.spool",
-      "name": "Tape Echo (Spool), a core effect",
+      "id": "devices.tape-echo",
+      "name": "Wavelyne Tape Echo, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.sparks",
-      "name": "Pitch Delay (Sparks), a core effect",
+      "id": "devices.pitch-delay",
+      "name": "Wavelyne Pitch Delay, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.chamber",
-      "name": "Hall Reverb (Chamber), a core effect",
+      "id": "devices.reverb",
+      "name": "Wavelyne Reverb, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.foil",
-      "name": "Plate Reverb (Foil), a core effect",
+      "id": "devices.plate",
+      "name": "Wavelyne Plate, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.coil",
-      "name": "Spring Reverb (Coil), a core effect",
+      "id": "devices.spring",
+      "name": "Wavelyne Spring, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.shoal",
-      "name": "Ensemble Chorus (Shoal), a core effect",
+      "id": "devices.chorus",
+      "name": "Wavelyne Chorus, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.veer",
-      "name": "Analog Phaser (Veer), a core effect",
+      "id": "devices.phaser",
+      "name": "Wavelyne Phaser, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.comb",
-      "name": "Through-Zero Flanger (Comb), a core effect",
+      "id": "devices.flanger",
+      "name": "Wavelyne Flanger, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.edge",
-      "name": "Resonant Filter (Edge), a core effect",
+      "id": "devices.filter",
+      "name": "Wavelyne Filter, a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
     },
     {
-      "id": "devices.stance",
-      "name": "Gain and Width (Stance), a core effect",
+      "id": "devices.utility",
+      "name": "Wavelyne Utility, a core effect",
       "specs": [],
       "tasks": ["TASK-080"]
     },
     {
-      "id": "devices.waypoint",
-      "name": "Section Compressor (Waypoint), a signature device",
+      "id": "devices.section-compressor",
+      "name": "Wavelyne Section Compressor, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.guard",
-      "name": "Smart Gate (Guard), a signature device",
+      "id": "devices.smart-gate",
+      "name": "Wavelyne Smart Gate, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.rein",
-      "name": "MIDI Modulator (Rein), a signature device",
+      "id": "devices.midi-modulator",
+      "name": "Wavelyne MIDI Modulator, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.ply",
-      "name": "Chord Harmonizer (Ply), a signature device",
+      "id": "devices.harmony",
+      "name": "Wavelyne Harmony, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.feint",
-      "name": "Stutter (Feint), a signature device",
+      "id": "devices.stutter",
+      "name": "Wavelyne Stutter, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.wear",
-      "name": "Tape and Vinyl Age (Wear), a signature device",
+      "id": "devices.lo-fi",
+      "name": "Wavelyne Lo-Fi, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.lantern",
-      "name": "Ducking Delay (Lantern), a signature device",
+      "id": "devices.ducking-delay",
+      "name": "Wavelyne Ducking Delay, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.toll",
-      "name": "Struck Resonator (Toll), a signature device",
+      "id": "devices.resonator",
+      "name": "Wavelyne Resonator, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.cleave",
-      "name": "Transient Split (Cleave), a signature device",
+      "id": "devices.transient-split",
+      "name": "Wavelyne Transient Split, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.strand",
-      "name": "Partial Resynth (Strand), a signature device",
+      "id": "devices.resynth",
+      "name": "Wavelyne Resynth, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.vault",
-      "name": "Room Designer (Vault), a signature device",
+      "id": "devices.room",
+      "name": "Wavelyne Room, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.sift",
-      "name": "Noise Reduction (Sift), a signature device",
+      "id": "devices.noise-reduction",
+      "name": "Wavelyne Noise Reduction, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.gild",
-      "name": "Harmonic Saturator (Gild), a signature device",
+      "id": "devices.saturator",
+      "name": "Wavelyne Saturator, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.skywave",
-      "name": "Shortwave Radio (Skywave), a signature device",
+      "id": "devices.radio",
+      "name": "Wavelyne Radio, a signature device",
       "specs": [],
       "tasks": ["TASK-191"]
     },
     {
-      "id": "devices.runner",
-      "name": "Step Arpeggiator (Runner), a note device",
+      "id": "devices.arpeggiator",
+      "name": "Wavelyne Arpeggiator, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.stack",
-      "name": "Chord Builder (Stack), a note device",
+      "id": "devices.chord-builder",
+      "name": "Wavelyne Chord Builder, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.hone",
-      "name": "Scale Correct (Hone), a note device",
+      "id": "devices.scale",
+      "name": "Wavelyne Scale, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.weight",
-      "name": "Velocity Shaper (Weight), a note device",
+      "id": "devices.velocity",
+      "name": "Wavelyne Velocity, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.hold",
-      "name": "Note Duration (Hold), a note device",
+      "id": "devices.note-length",
+      "name": "Wavelyne Note Length, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.scatter",
-      "name": "Randomizer (Scatter), a note device",
+      "id": "devices.randomizer",
+      "name": "Wavelyne Randomizer, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.trail",
-      "name": "Note Delay (Trail), a note device",
+      "id": "devices.note-echo",
+      "name": "Wavelyne Note Echo, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.hand",
-      "name": "Humanizer (Hand), a note device",
+      "id": "devices.humanizer",
+      "name": "Wavelyne Humanizer, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.weave",
-      "name": "Voice Leading (Weave), a note device",
+      "id": "devices.voice-leading",
+      "name": "Wavelyne Voice Leading, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.yield",
-      "name": "Range Avoid (Yield), a note device",
+      "id": "devices.range-avoid",
+      "name": "Wavelyne Range Avoid, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.approach",
-      "name": "Fill Builder (Approach), a note device",
+      "id": "devices.fill-builder",
+      "name": "Wavelyne Fill Builder, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.tread",
-      "name": "Groove Extract (Tread), a note device",
+      "id": "devices.groove-extract",
+      "name": "Wavelyne Groove Extract, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.rake",
-      "name": "Chord Strummer (Rake), a note device",
+      "id": "devices.strummer",
+      "name": "Wavelyne Strummer, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.revoice",
-      "name": "Auto Comp (Revoice), a note device",
+      "id": "devices.auto-comp",
+      "name": "Wavelyne Auto Comp, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.turn",
-      "name": "Phrase Mutate (Turn), a note device",
+      "id": "devices.phrase-mutate",
+      "name": "Wavelyne Phrase Mutate, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
     {
-      "id": "devices.press",
-      "name": "MPE Shaper (Press), a note device",
+      "id": "devices.mpe-shaper",
+      "name": "Wavelyne MPE Shaper, a note device",
       "specs": [],
       "tasks": ["TASK-080A"]
     },
@@ -1655,6 +1655,12 @@
       "name": "The title bar: menus, transport and master meter; dark in dark mode, no title",
       "specs": [],
       "tasks": ["TASK-016", "TASK-208"]
+    },
+    {
+      "id": "shell.performance-meter",
+      "name": "The performance meter in the title bar: rate and buffer, the audio thread, CPU and RAM against the machine's, and its ▾ detail (mean or peak, the last 60 s, every process, the heaviest tracks and devices timed while it is open, each thread and the machine's memory)",
+      "specs": [],
+      "tasks": ["TASK-638"]
     },
     {
       "id": "shell.single-instance",
@@ -2498,7 +2504,7 @@
     },
     {
       "id": "stage.guitar.electric",
-      "name": "The Electric Guitar stands for a track on the factory Electric Guitar with no Guitar Amp heard after it, or chosen in the Instrument picker; picked and strummed",
+      "name": "The Electric Guitar stands for a track on the factory Electric Guitar with no Wavelyne Guitar Amp heard after it, or chosen in the Instrument picker; picked and strummed",
       "specs": [],
       "tasks": ["TASK-374"]
     },
@@ -2510,13 +2516,13 @@
     },
     {
       "id": "stage.guitar.overdriven",
-      "name": "The Overdriven Guitar (the rock guitar) stands for a track whose Electric Guitar plays into a Guitar Amp on Crunch, or chosen in the Instrument picker; the browser's Overdriven Guitar chain (the dry Electric Guitar into the Guitar Amp on Crunch at -17 dB in, then the Digital Delay and the Hall Reverb) loaded onto a track and standing as it, heard at the dry guitar's level",
+      "name": "The Overdriven Guitar (the rock guitar) stands for a track whose Electric Guitar plays into an Wavelyne Guitar Amp on Crunch, or chosen in the Instrument picker; the browser's Overdriven Guitar chain (the dry Electric Guitar into the Wavelyne Guitar Amp on Crunch at -17 dB in, then the Wavelyne Delay and the Wavelyne Reverb) loaded onto a track and standing as it, heard at the dry guitar's level",
       "specs": [],
       "tasks": ["TASK-374", "TASK-374A"]
     },
     {
       "id": "stage.guitar.distortion",
-      "name": "The Distortion Guitar (the rock guitar) stands for a track whose Electric Guitar plays into a Guitar Amp on High Gain, or chosen in the Instrument picker; its Chords chugged palm-muted; the browser's Distortion Guitar chain (the dry Electric Guitar into the Guitar Amp on High Gain at -17 dB in, then the Digital Delay and the Hall Reverb) loaded onto a track and standing as it, heard at the dry guitar's level",
+      "name": "The Distortion Guitar (the rock guitar) stands for a track whose Electric Guitar plays into an Wavelyne Guitar Amp on High Gain, or chosen in the Instrument picker; its Chords chugged palm-muted; the browser's Distortion Guitar chain (the dry Electric Guitar into the Wavelyne Guitar Amp on High Gain at -17 dB in, then the Wavelyne Delay and the Wavelyne Reverb) loaded onto a track and standing as it, heard at the dry guitar's level",
       "specs": [],
       "tasks": ["TASK-374", "TASK-374A"]
     },
@@ -2696,7 +2702,7 @@
     },
     {
       "id": "devices.samplers",
-      "name": "The samplers get their files (TASK-380D): Add samples… on Flint's, Armory's, Hammer's and Filings' faces and in the drum machine's one-shots panel, a drum pack's one-shot put on a pad, a slot emptied — each one undo step, decoded off the audio thread, and heard",
+      "name": "The samplers get their files (TASK-380D): Add samples… on Wavelyne Sampler's, Wavelyne Multisampler's, Wavelyne Drum Sampler's and Wavelyne Granular Player's faces and in the drum machine's one-shots panel, a drum pack's one-shot put on a pad, a slot emptied — each one undo step, decoded off the audio thread, and heard",
       "specs": [],
       "tasks": ["TASK-380D"]
     },
@@ -3002,7 +3008,7 @@
     },
     {
       "id": "mixer.mix-it",
-      "name": "Mix it for me (TASK-420, FR-128): one key in the Final check window sets every unlocked, unmuted part's cards to their suggestion and its level by its role, and lands the master on the first ticked destination (a True-Peak Limiter at the end of the master's chain, now heard), as ONE operation — one undo puts the whole mix back; locked tracks left alone; the landing measured and said with a mark and a word; the same song mixes the same way every time; ⛔ 425.2: the project edited while it listened (a fader, an undo, a peer) — it writes nothing and says *The project changed while it was listening* beside its key; a solo never decides where the master lands; the limiter it adds reports its real latency",
+      "name": "Mix it for me (TASK-420, FR-128): one key in the Final check window sets every unlocked, unmuted part's cards to their suggestion and its level by its role, and lands the master on the first ticked destination (an Wavelyne Limiter at the end of the master's chain, now heard), as ONE operation — one undo puts the whole mix back; locked tracks left alone; the landing measured and said with a mark and a word; the same song mixes the same way every time; ⛔ 425.2: the project edited while it listened (a fader, an undo, a peer) — it writes nothing and says *The project changed while it was listening* beside its key; a solo never decides where the master lands; the limiter it adds reports its real latency",
       "specs": [],
       "tasks": ["TASK-420", "TASK-425"]
     },

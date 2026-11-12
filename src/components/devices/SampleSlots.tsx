@@ -1,6 +1,6 @@
 /**
- * ⛔⛔ **A sampler's files** — TASK-380D: *Add samples…* on Flint's, Armory's,
- * Hammer's and Filings' faces.
+ * ⛔⛔ **A sampler's files** — TASK-380D: *Add samples…* on Wavelyne Sampler's, Wavelyne Multisampler's,
+ * Wavelyne Drum Sampler's and Wavelyne Granular Player's faces.
  *
  * ▶ Until this, nothing assigned a file to a sampler, and the four had never
  * sounded in the app. *Add samples…* opens the system's own file dialog (the

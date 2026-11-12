@@ -184,7 +184,7 @@ pub struct ParamSpec {
     /// ⚠ **The locale key is [`Self::label_key`], and it is derived from THIS
     /// rather than from [`Self::id`].** An earlier note here said the key was
     /// `device.<type_id>.<id>`, which would have been **525 keys** — one per
-    /// device per control, so `Gain` on `Vise` and `Gain` on `Temper` were two
+    /// device per control, so `Gain` on `Wavelyne Compressor` and `Gain` on `Wavelyne Program EQ` were two
     /// strings that had to be translated identically for ever. § 3 is a
     /// **control standard**: a label means one thing across the roster, so it
     /// gets one key. That is 317.
@@ -458,19 +458,17 @@ pub fn key_for(label: &str) -> String {
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct DeviceSpec {
-    /// What `DeviceKind::Stock { type_id }` carries. ⛔ Stable for ever: it is
-    /// in every `.wavelyne` file that ever used the device.
+    /// What `DeviceKind::Stock { type_id }` carries — the key a saved project,
+    /// a chain preset and a recipe line store.
     ///
-    /// ⛔⛔ **AND THAT IS WHY FOURTEEN OF THEM STILL READ AS CODENAMES.** ▶ The
-    /// instruments were renamed on 2026-09-16 at the owner's instruction —
-    /// *"change all the names for my audio/midi effects plugins to regular
-    /// names"* — and **only [`Self::name`] moved.** `crucible`, `flint`,
-    /// `armory`, `hammer`, `skin`, `bronze`, `quiver` and the rest stay exactly
-    /// as they were, because this string is the key a saved project stores: a
-    /// producer who opened last week's `.wavelyne` after a `type_id` rename
-    /// would find every instrument gone, replaced by the missing-device
-    /// placeholder, with no way back. ⚠ A codename in here is not an oversight
-    /// to tidy up later; tidying it up is the defect.
+    /// ⛔⛔ **RENAMED ONCE, AND EVERY OLD ONE STILL READS.** ▶ The ids were
+    /// codenames (`whetstone`, `vise`, `crucible`) until the owner's rename of
+    /// 2026-11-12 made them the device's plain name (`eq`, `compressor`,
+    /// `modelled_synth`). A project saved before it names the old id, so
+    /// [`crate::renamed`] keeps every one of them and every reader that takes an
+    /// id from outside the running app asks it: an old id becomes today's, never
+    /// the missing-device placeholder. ⚠ A rename that skipped that table would
+    /// empty every rack a producer has saved.
     pub type_id: &'static str,
     /// What it is called on the panel and in the browser.
     ///
@@ -482,7 +480,7 @@ pub struct DeviceSpec {
     /// `build-audio-midi-prompts.md` § 1: *"the search index over that column is
     /// not optional — it is the only thing making an evocative name usable, and
     /// shipping the names without it makes the whole set worse than generic
-    /// ones."* A producer who types "compressor" finds `Vise`.
+    /// ones."* A producer who types "compressor" finds `Wavelyne Compressor`.
     pub what_it_is: &'static str,
     /// What it consumes and produces.
     pub domain: Domain,
@@ -512,8 +510,8 @@ pub struct DeviceSpec {
     ///
     /// ▶ **A control is a number; a sample is not.** [`ParamSpec`] carries
     /// `f64` because the audio thread may not see a `String`, so seven
-    /// instruments — `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings`,
-    /// `Salvage` — had a `Sample` row in their spec that no control could
+    /// instruments — `Wavelyne Sampler`, `Wavelyne Multisampler`, `Wavelyne Drum Machine`, `Wavelyne Drum Sampler`, `Wavelyne Track Replay`, `Wavelyne Granular Player`,
+    /// `Wavelyne Folder Kit` — had a `Sample` row in their spec that no control could
     /// express, and were `Declared` for exactly that reason. The panel draws a
     /// drop target per slot, the `.wavelyne` file stores a path against the slot's
     /// `id`, and the host decodes off-thread and calls
@@ -525,7 +523,7 @@ pub struct DeviceSpec {
     ///
     /// ▶ **A name and a sentence are not a sound.** The browser lists
     /// seventy-five devices by an evocative name and a line of plain English,
-    /// and a producer deciding between `Crucible` and `Muster` cannot hear
+    /// and a producer deciding between `Wavelyne Modelled Synth` and `Wavelyne Section Player` cannot hear
     /// either without putting one on a track, drawing a note and pressing play.
     /// This is the note to play, how hard, and for how long.
     ///
@@ -622,8 +620,8 @@ impl DeviceSpec {
 /// ▶ **This is the structural advantage, and its shape is the whole argument.**
 /// `build-audio-midi-prompts.md` § 2.1a: a plugin is told where the playhead is
 /// and never what is ahead of it. A Wavelyne device is handed [`Lookahead`], which
-/// a worker filled — so `Waypoint` can begin its move before the chorus and
-/// `Guard` can open on a note that has not been played.
+/// a worker filled — so `Wavelyne Section Compressor` can begin its move before the chorus and
+/// `Wavelyne Smart Gate` can open on a note that has not been played.
 ///
 /// ⚠ **Everything here was computed off the audio thread.** § 6: *"a
 /// structural-advantage device that works in a test and stutters in a real
@@ -653,7 +651,7 @@ pub struct Context<'a> {
     /// block, to serve one device — and it would have imposed a maximum track
     /// count on the whole crate to pick the size.
     ///
-    /// ⚠ **Read-only and lock-free by construction.** § 2's gate for `Yield`
+    /// ⚠ **Read-only and lock-free by construction.** § 2's gate for `Wavelyne Range Avoid`
     /// asks for exactly that and says a lock-detector build must prove it;
     /// a `&[PitchSet]` has nothing to acquire, so the property is in the type.
     ///
@@ -772,7 +770,7 @@ impl<'a> Context<'a> {
 
 /// ⛔⛔ **WHICH OF THE 128 PITCHES ONE TRACK IS SOUNDING RIGHT NOW.**
 ///
-/// ▶ **A cross-track question, answered without a lock.** § 2 asks `Yield` to
+/// ▶ **A cross-track question, answered without a lock.** § 2 asks `Wavelyne Range Avoid` to
 /// keep a part clear of another track's register, and *"the cross-track query
 /// is read-only and lock-free, asserted by a lock-detector build that fails on
 /// any mutex acquisition"*. Two words of bits, `Copy`, read off a slice the
@@ -856,7 +854,7 @@ impl PitchSet {
 
 /// ⛔⛔ **WHAT A TRACK IS DOING, BEYOND WHICH PITCHES ARE SOUNDING.**
 ///
-/// ▶ § 2 asks `Rein` to be *"an effect performed by a MIDI clip, not an LFO"* —
+/// ▶ § 2 asks `Wavelyne MIDI Modulator` to be *"an effect performed by a MIDI clip, not an LFO"* —
 /// driven by *"velocity, pitch … and note density"* read from a nominated part.
 /// [`PitchSet`] answers the pitch; this answers the other two.
 ///
@@ -997,7 +995,7 @@ impl<'a> NoteStream<'a> {
     /// ⚠ **Borrowed for the input's own lifetime, not the stream's.** The
     /// slice was never the stream's to lend — it is the plan's buffer — so a
     /// device may hold it across [`Self::emit`] rather than copying it out or
-    /// re-borrowing it per access. `Rake` used to `to_owned` it: a `Vec` on
+    /// re-borrowing it per access. `Wavelyne Strummer` used to `to_owned` it: a `Vec` on
     /// the audio thread on every block that carried a note.
     #[must_use]
     pub fn input(&self) -> &'a [TimedNote] {
@@ -1113,14 +1111,14 @@ pub enum NoteMessage {
     /// and a note effect passes it on as it found it.
     ChangePedal,
     /// ⛔⛔ **PER-NOTE PRESSURE** — MPE's Z axis, and the first of the three
-    /// that made `Press` unbuildable.
+    /// that made `Wavelyne MPE Shaper` unbuildable.
     ///
     /// ▶ **Per NOTE, not per channel, and that is the whole design.** MPE
     /// expresses "this note, harder" by giving every note its own MIDI channel
     /// and sending channel pressure on it — a transport detail that exists
     /// because MIDI 1.0 has nowhere else to put it. Inside Wavelyne a note is
     /// already an identity, so the pressure rides with it and the fifteen
-    /// member channels are a thing `Press` allocates at the boundary. ⚠ A
+    /// member channels are a thing `Wavelyne MPE Shaper` allocates at the boundary. ⚠ A
     /// device that had to reverse-engineer which note a channel meant would be
     /// doing the hard part of MPE over again in every instrument.
     ///
@@ -1410,8 +1408,8 @@ impl Place {
 /// every node a single buffer, so every device was mono, every stereo audio
 /// clip was summed by the worker before it reached the graph, and there was no
 /// per-channel pan in the product at all — the pan law was applied once, at the
-/// master. `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` could not
-/// be written, and `Crucible` had to sum its own stereo pair.
+/// master. `Wavelyne Utility`, `Wavelyne Reverb`, `Wavelyne Plate`, `Wavelyne Spring`, `Wavelyne Chorus` and `Wavelyne Room` could not
+/// be written, and `Wavelyne Modelled Synth` had to sum its own stereo pair.
 ///
 /// ⚠ **A constant rather than a two spread through the arithmetic**, so
 /// surround — which is a later phase — widens in one place instead of in
@@ -1507,7 +1505,7 @@ pub trait StockDevice: Send {
     /// they stand — and a device is built, prepared at its DEFAULTS, and only
     /// then handed the saved values through [`Self::set_param`], which (rightly,
     /// for a knob being dragged) glides. So every rebuild glided from the
-    /// default to the saved setting: a `Vise` saved at +12 dB of makeup came
+    /// default to the saved setting: an `Wavelyne Compressor` saved at +12 dB of makeup came
     /// back twelve decibels low and climbed for the first few blocks, every
     /// time the graph was rebuilt — which is every edit.
     ///
@@ -1607,7 +1605,7 @@ pub trait StockDevice: Send {
     /// ⛔ **How many notes this device has moved or dropped**, or `None` for a
     /// device that does not move any.
     ///
-    /// ▶ **§ 2 gives `Yield` a `Report` control and this is what it reports.**
+    /// ▶ **§ 2 gives `Wavelyne Range Avoid` a `Report` control and this is what it reports.**
     /// A note device that quietly rewrites a part needs a way to say how much
     /// it rewrote — a producer who hears something unexpected has no other way
     /// to tell whether the device did it.
@@ -1625,7 +1623,7 @@ pub trait StockDevice: Send {
     /// ⛔ **How many notes this device refused for want of a voice**, or
     /// `None` for a device that never refuses one.
     ///
-    /// ▶ **§ 2 asks `Press` to report an overflow rather than steal a
+    /// ▶ **§ 2 asks `Wavelyne MPE Shaper` to report an overflow rather than steal a
     /// channel.** MPE gives every sounding note its own member channel and
     /// there are fifteen; the sixteenth cannot be shaped, and putting it on
     /// somebody else's channel would drag the older note's pitch to the newer
@@ -1698,7 +1696,7 @@ pub trait StockDevice: Send {
     /// a panel says in words (`devices.recipeLeavesOut.<key>`), or `None`.
     ///
     /// ▶ A recipe is numbers (TASK-084), so a device whose sound rests on data
-    /// it was handed through [`Self::load_state`] — `Crucible`'s hand-drawn
+    /// it was handed through [`Self::load_state`] — `Wavelyne Modelled Synth`'s hand-drawn
     /// envelopes — makes a line that does not hold it. ⛔ Said, never dropped
     /// in silence.
     fn recipe_leaves_out(&self) -> Option<&'static str> {

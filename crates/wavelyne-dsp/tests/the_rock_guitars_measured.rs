@@ -4,7 +4,7 @@
 //! ▶ The owner's rule for Phase M3's overlaps (TASK-370, 2026-10-30): *"Measure,
 //! keep the better, he listens"*. Freally Handscore's Overdriven and Distortion
 //! Guitars were MIDI Master's clean electric string through Handscore's own amp
-//! (its owner instruction 126); that amp is Wavelyne's Guitar Amp (TASK-379),
+//! (its owner instruction 126); that amp is Wavelyne's Wavelyne Guitar Amp (TASK-379),
 //! and the stage stands a track's Electric Guitar played into one as those two
 //! (`wavelyne-app`'s `score/stage.rs`, `through_the_amp`).
 //!
@@ -19,7 +19,7 @@
 //!   as a track holds it: the dry reference;
 //! - **Electric Guitar, Rock** and **Electric Guitar, Metal, Gritty** — the
 //!   factory's own drive, variants a track can hold (`factory.electricguitar@…`);
-//! - **Electric Guitar → Guitar Amp, Crunch** and **→ Guitar Amp, High Gain** —
+//! - **Electric Guitar → Wavelyne Guitar Amp, Crunch** and **→ Wavelyne Guitar Amp, High Gain** —
 //!   what the stage stands as the Overdriven and the Distortion Guitar, the amp
 //!   at its defaults (Input and Output 0 dB).
 //!
@@ -98,14 +98,15 @@ fn factory(preset: PresetId) -> Voice {
     Voice::Track(registry::build(&id, RATE, BLOCK).unwrap_or_else(|| panic!("{id} did not build")))
 }
 
-/// The Guitar Amp in voicing `model` (0 Crunch, 1 High Gain), its trims at 0 dB.
+/// The Wavelyne Guitar Amp in voicing `model` (0 Crunch, 1 High Gain), its trims at 0 dB.
 fn guitar_amp(model: f64) -> Box<dyn StockDevice> {
-    let spec = registry::find("amp").unwrap_or_else(|| panic!("the Guitar Amp is stock"));
+    let spec =
+        registry::find("guitar_amp").unwrap_or_else(|| panic!("the Wavelyne Guitar Amp is stock"));
     let at = spec
         .index_of("model")
         .unwrap_or_else(|| panic!("it has a Model"));
-    registry::build_with("amp", &[(at, model)], RATE, BLOCK)
-        .unwrap_or_else(|| panic!("the Guitar Amp did not build"))
+    registry::build_with("guitar_amp", &[(at, model)], RATE, BLOCK)
+        .unwrap_or_else(|| panic!("the Wavelyne Guitar Amp did not build"))
 }
 
 fn electric() -> PresetId {
@@ -141,12 +142,12 @@ fn rigs() -> Vec<Rig> {
             amp: None,
         },
         Rig {
-            name: "Electric > Guitar Amp, Crunch",
+            name: "Electric > Wavelyne Guitar Amp, Crunch",
             voice: factory(electric()),
             amp: Some(guitar_amp(0.0)),
         },
         Rig {
-            name: "Electric > Guitar Amp, High Gain",
+            name: "Electric > Wavelyne Guitar Amp, High Gain",
             voice: factory(electric()),
             amp: Some(guitar_amp(1.0)),
         },

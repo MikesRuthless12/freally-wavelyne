@@ -93,7 +93,7 @@ fn session() -> (Mixer, usize) {
             strip.notes = Some(0);
             strip.instrument = Some(
                 StockSlot {
-                    type_id: "crucible".to_owned(),
+                    type_id: "modelled_synth".to_owned(),
                     params: Vec::new(),
                     state: Vec::new(),
                     samples: Vec::new(),
@@ -248,7 +248,7 @@ fn letting_go_stops_the_note() {
         },
     );
 
-    // ⚠ Long enough for the release to run out. `Crucible`'s envelope is the
+    // ⚠ Long enough for the release to run out. `Wavelyne Modelled Synth`'s envelope is the
     // patch's, so this is measured on the tail rather than assumed.
     let heard = render(&mixer, &live, None, false, 200);
     let tail = &heard[heard.len() / 2..];

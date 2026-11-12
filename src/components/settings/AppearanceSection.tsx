@@ -17,6 +17,7 @@ import { setMotion } from '../../state/motion';
 import {
   MOTION_REDUCES,
   MOTION_SPEEDS,
+  PERF_FIGURES,
   usePreferences,
   type MotionReduce,
   type MotionSpeed,
@@ -24,6 +25,7 @@ import {
 import { THEME_CHOICES, setThemeChoice, useThemeChoice, type ThemeChoice } from '../../state/theme';
 import { scaleFor, typeScaleFor } from '../../lib/uiScale';
 import { Selector } from '../controls/Selector';
+import { Toggle } from '../controls/Toggle';
 
 export function AppearanceSection() {
   const { t } = useTranslation();
@@ -31,6 +33,8 @@ export function AppearanceSection() {
   const width = useViewport((state) => state.width);
   const scale = scaleFor(width);
   const motion = usePreferences((state) => state.motion);
+  const perfMeter = usePreferences((state) => state.perfMeter);
+  const update = usePreferences((state) => state.update);
 
   return (
     <div className="wavelyne-settings-group">
@@ -75,6 +79,35 @@ export function AppearanceSection() {
           setMotion({ ...motion, reduce });
         }}
       />
+
+      {/* ⛔⛔ **THE TITLEBAR'S PERFORMANCE METER** — TASK-638: hidden, or which
+          of its three figures show. ⚠ Each figure's switch stays reachable
+          while the meter is hidden — disabled, and saying why by being under
+          the switch that hides them. */}
+      <Toggle
+        label={t('settings.perfMeter')}
+        description={t('settings.perfMeterDescription')}
+        checked={perfMeter.show}
+        testId="settings-perf-meter"
+        onChange={(show) => {
+          update({ perfMeter: { ...perfMeter, show } });
+        }}
+      />
+      {PERF_FIGURES.map((figure) => (
+        <Toggle
+          key={figure}
+          label={t(`settings.perfFigures.${figure}`)}
+          description={t(`settings.perfFigures.${figure}Description`)}
+          checked={perfMeter.figures[figure]}
+          disabled={!perfMeter.show}
+          testId={`settings-perf-${figure}`}
+          onChange={(on) => {
+            update({
+              perfMeter: { ...perfMeter, figures: { ...perfMeter.figures, [figure]: on } },
+            });
+          }}
+        />
+      ))}
 
       {/* ⛔ **Reported, not set.** § F-35's factor is derived from the window's
           width and clamped; a control that let a user override it would be the

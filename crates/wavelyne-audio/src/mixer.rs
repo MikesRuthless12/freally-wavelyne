@@ -108,7 +108,7 @@ pub fn linear_to_db(linear: f32) -> f32 {
 /// the master panned it a second time, and two tests caught it.
 ///
 /// ⚠ **Delegates to `wavelyne_dsp::level`**, which is where both laws live: the
-/// graph pans strips and `Stance` balances on the audio path, and two
+/// graph pans strips and `Wavelyne Utility` balances on the audio path, and two
 /// implementations is two answers to "what is centre".
 #[must_use]
 pub fn balance_gains(pan: f32) -> (f32, f32) {
@@ -156,7 +156,7 @@ pub struct StockSlot {
     /// Its controls, in `DeviceSpec::params` order. ⚠ Empty means the defaults.
     pub params: Vec<f64>,
     /// ⛔ **Its own data — what its controls cannot hold** (TASK-378:
-    /// `Crucible`'s drawn envelopes), handed over as it is built
+    /// `Wavelyne Modelled Synth`'s drawn envelopes), handed over as it is built
     /// (`StockDevice::load_state`). ⚠ Empty for every other device.
     pub state: Vec<u8>,
     /// ⛔⛔ **The files it plays, by slot — TASK-380D**: a sampler's, decoded
@@ -1583,7 +1583,7 @@ impl Mixer {
                         continue;
                     }
                 };
-                // ⛔ **The strip this device is on**, so `Waypoint` can be told
+                // ⛔ **The strip this device is on**, so `Wavelyne Section Compressor` can be told
                 // what is coming on THIS track rather than on track zero's. See
                 // `NodeKind::Device::channel`.
                 let placed = match built {
@@ -1846,6 +1846,15 @@ impl Mixer {
             positions
                 .get(&self.master)
                 .map_or(0, |&index| channel_latency[index]),
+        );
+        // ⛔ TASK-638: **and what each channel is called**, by the same place
+        // every device was told as its channel — so the performance meter's
+        // heaviest tracks are named as the mixer names them.
+        plan.set_channel_names(
+            self.channels
+                .iter()
+                .map(|channel| channel.name.clone())
+                .collect(),
         );
         Ok(plan)
     }

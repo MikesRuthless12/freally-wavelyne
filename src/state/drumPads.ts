@@ -1,7 +1,7 @@
 /**
  * ⛔⛔ **The drum machine's pads, as its face edits them** — TASK-380.
  *
- * The machine (`bench`) keeps a pad's sound — its layers, envelope, tune,
+ * The machine (`drum_machine`) keeps a pad's sound — its layers, envelope, tune,
  * filter and pan — in its own block (`DrumPads`, read by the device's
  * `load_state`). The face reads it with `drum_pads_get` and writes a whole new
  * one with `drum_pads_set`: **one edit, one undo step**, refused in words when

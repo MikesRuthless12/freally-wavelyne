@@ -53,7 +53,7 @@ fn render(note_chain: Vec<ChainSlot>) -> f32 {
     strip.notes = Some(0);
     strip.instrument = Some(
         StockSlot {
-            type_id: "crucible".to_owned(),
+            type_id: "modelled_synth".to_owned(),
             params: Vec::new(),
             state: Vec::new(),
             samples: Vec::new(),
@@ -95,11 +95,11 @@ fn render(note_chain: Vec<ChainSlot>) -> f32 {
 #[test]
 fn an_arpeggiator_in_front_of_an_instrument_changes_what_it_plays() {
     // ⛔ **The claim.** The same chord, the same instrument, one difference:
-    // a `Runner` on the note chain. If the chain is not run, the two renders
+    // an `Wavelyne Arpeggiator` on the note chain. If the chain is not run, the two renders
     // are identical — which is exactly what happened before the seam existed.
     let plain = render(Vec::new());
     let arpeggiated = render(vec![StockSlot {
-        type_id: "runner".to_owned(),
+        type_id: "arpeggiator".to_owned(),
         params: Vec::new(),
         state: Vec::new(),
         samples: Vec::new(),
@@ -140,8 +140,8 @@ fn a_note_device_this_build_does_not_have_is_not_a_broken_chain() {
 
 #[test]
 fn a_declared_note_device_is_skipped_rather_than_silencing_the_track() {
-    // ⛔ Five of the sixteen are declared and not written — `Weave`, `Yield`,
-    // `Revoice`, `Tread` and `Press`, each for a reason written in
+    // ⛔ Five of the sixteen are declared and not written — `Wavelyne Voice Leading`, `Wavelyne Range Avoid`,
+    // `Wavelyne Auto Comp`, `Wavelyne Groove Extract` and `Wavelyne MPE Shaper`, each for a reason written in
     // `wavelyne_dsp::devices::note`. One of them on a chain must be a device that
     // does nothing, not a track that does nothing.
     let Some(type_id) = wavelyne_dsp::registry::ALL
@@ -167,31 +167,35 @@ fn a_declared_note_device_is_skipped_rather_than_silencing_the_track() {
 
 #[test]
 fn a_note_devices_declared_latency_is_compensated() {
-    // ⛔⛔ CRD3. `Tread` holds every note back by its maximum shift and DECLARES
+    // ⛔⛔ CRD3. `Wavelyne Groove Extract` holds every note back by its maximum shift and DECLARES
     // it, so the graph can pull the part forward again. The graph took the
     // number and threw it away (`if let Some((device, _))`), so a part through
-    // `Tread` played up to 250 ms late against every other track.
+    // `Wavelyne Groove Extract` played up to 250 ms late against every other track.
     //
     // ⚠ Watched red (2026-09-24): with the chain's latency dropped again the
     // plan carries no compensation at all — `total_delay_frames` is 0.
-    let Some(spec) = wavelyne_dsp::registry::find("tread") else {
-        panic!("Tread is not in the registry");
+    let Some(spec) = wavelyne_dsp::registry::find("groove_extract") else {
+        panic!("Wavelyne Groove Extract is not in the registry");
     };
     let mut params: Vec<f64> = spec.params.iter().map(|param| param.default).collect();
     let Some(shift) = spec.params.iter().position(|param| param.id == "max_shift") else {
-        panic!("Tread has no maximum-shift control to set");
+        panic!("Wavelyne Groove Extract has no maximum-shift control to set");
     };
     params[shift] = 50.0;
-    let declared = match wavelyne_dsp::registry::build("tread", 48_000.0, MAX_BLOCK_FRAMES) {
-        Some(mut device) => {
-            for (index, value) in params.iter().enumerate() {
-                device.set_param(index, *value);
+    let declared =
+        match wavelyne_dsp::registry::build("groove_extract", 48_000.0, MAX_BLOCK_FRAMES) {
+            Some(mut device) => {
+                for (index, value) in params.iter().enumerate() {
+                    device.set_param(index, *value);
+                }
+                u64::from(device.latency_samples())
             }
-            u64::from(device.latency_samples())
-        }
-        None => panic!("Tread does not build"),
-    };
-    assert!(declared > 0, "the fixture's Tread declares no latency");
+            None => panic!("Wavelyne Groove Extract does not build"),
+        };
+    assert!(
+        declared > 0,
+        "the fixture's Wavelyne Groove Extract declares no latency"
+    );
 
     let mut mixer = Mixer::new();
     mixer.set_sample_rate(48_000.0);
@@ -202,7 +206,7 @@ fn a_note_devices_declared_latency_is_compensated() {
             strip.notes = Some(0);
             strip.instrument = Some(
                 StockSlot {
-                    type_id: "crucible".to_owned(),
+                    type_id: "modelled_synth".to_owned(),
                     params: Vec::new(),
                     state: Vec::new(),
                     samples: Vec::new(),
@@ -211,7 +215,7 @@ fn a_note_devices_declared_latency_is_compensated() {
                 .into(),
             );
             strip.notes_chain = vec![StockSlot {
-                type_id: "tread".to_owned(),
+                type_id: "groove_extract".to_owned(),
                 params,
                 state: Vec::new(),
                 samples: Vec::new(),
@@ -234,9 +238,9 @@ fn a_note_devices_declared_latency_is_compensated() {
     let compensated = plan.total_delay_frames();
     assert!(
         compensated > 0,
-        "the part through Tread plays {declared} frames late and nothing compensates it"
+        "the part through Wavelyne Groove Extract plays {declared} frames late and nothing compensates it"
     );
-    // ⛔ R1: EVERY line levelled against the part is EXACTLY what Tread
+    // ⛔ R1: EVERY line levelled against the part is EXACTLY what Wavelyne Groove Extract
     // declared. ⚠ `compensated % declared == 0` passed a plan that
     // compensated twice or three times over on one path, which is a part
     // pulled forward by the same distance it was late — and the total cannot
@@ -246,6 +250,6 @@ fn a_note_devices_declared_latency_is_compensated() {
     assert!(!lines.is_empty(), "no compensation line was built");
     assert!(
         lines.iter().all(|line| *line == declared),
-        "the compensation lines {lines:?} are not each what Tread declared ({declared})"
+        "the compensation lines {lines:?} are not each what Wavelyne Groove Extract declared ({declared})"
     );
 }

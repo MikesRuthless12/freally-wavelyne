@@ -140,7 +140,7 @@ fn a_rebuilt_effect_starts_where_it_was_saved_rather_than_gliding_from_its_defau
     // ▶ `prepare` jumped each smoothed control to its DEFAULT, and only then
     // did the saved values arrive through `set_param` — which glides, as it
     // should for a knob being dragged. So every time the graph was rebuilt,
-    // which is every edit, a `Vise` saved at +12 dB of makeup came back twelve
+    // which is every edit, an `Wavelyne Compressor` saved at +12 dB of makeup came back twelve
     // decibels low and climbed, a mix saved at 20 % faded down from 100 %, an
     // output trim swept. `build_with` applies the saved values and then asks
     // the device to settle; this is the gate that every effect does.
@@ -204,14 +204,27 @@ fn every_latent_effect_declares_its_latency_at_the_hosts_own_period() {
     // ⛔ Gate 2 at 480 rather than 64 — the declared figure is the measured
     // one at the period the product actually runs.
     for type_id in [
-        "ceiling", "vise", "parry", "shear", "triode", "rasp", "fold", "gild", "edge", "oxide",
-        "furnace", "cleave", "strand", "sift", "amp",
+        "limiter",
+        "compressor",
+        "gate",
+        "clipper",
+        "tube_saturator",
+        "drive",
+        "wavefolder",
+        "saturator",
+        "filter",
+        "tape",
+        "amp_head",
+        "transient_split",
+        "resynth",
+        "noise_reduction",
+        "guitar_amp",
     ] {
         let mut device = registry::build(type_id, GATE_RATE, 512).expect("built");
-        if type_id == "edge" {
+        if type_id == "filter" {
             // ⚠ **Group delay is not latency.** A resonant low-pass delays an
             // impulse's peak by its own sound; the measurement is made with
-            // the filter opened right up, as `Edge`'s own latency test does.
+            // the filter opened right up, as `Wavelyne Filter`'s own latency test does.
             let spec = device.spec();
             for (id, value) in [
                 ("cutoff", 20_000.0),
@@ -235,30 +248,30 @@ fn every_latent_effect_declares_its_latency_at_the_hosts_own_period() {
             .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
             .expect("an output");
         let measured = peak - position;
-        // ⚠ `Cleave` and `Strand` reshape the spectrum, and the window's own
+        // ⚠ `Wavelyne Transient Split` and `Wavelyne Resynth` reshape the spectrum, and the window's own
         // shape can move where the largest sample lands — by up to their hop,
         // a quarter of the 1 024-sample frame, which is what their own unit
-        // gate allows. `Sift` with nothing learned is an identity through its
+        // gate allows. `Wavelyne Noise Reduction` with nothing learned is an identity through its
         // transform, so its impulse comes out whole and on time.
         let tolerance = match type_id {
-            "cleave" | "strand" => 256,
+            "transient_split" | "resynth" => 256,
             _ => 1,
         };
-        // ⚠ **`Oxide` and `Furnace` declare the PURE DELAY, and their peak is
+        // ⚠ **`Wavelyne Tape` and `Wavelyne Amp Head` declare the PURE DELAY, and their peak is
         // late by their phase** — a head bump, a gap loss, a transformer
         // roll-off after the oversampler, minimum-phase filters that move an
         // impulse's peak a few samples without delaying anything. Their own
         // gate, `the_oversampled_ones_declare_the_latency_they_have`, holds
         // them to the same rule: never early, and no more than eight late.
-        // ⚠ Here at `Furnace`'s default Gain; at every Gain, and with a ruler
+        // ⚠ Here at `Wavelyne Amp Head`'s default Gain; at every Gain, and with a ruler
         // that means something for a head driven hard, see
         // `the_amp_head_declares_its_latency_at_every_gain` below.
-        // ⚠ The Guitar Amp is the same shape — the oversampler's round trip,
+        // ⚠ The Wavelyne Guitar Amp is the same shape — the oversampler's round trip,
         // then a whole 4×12 of minimum-phase filters — and its cabinet puts the
         // peak twelve samples late, so its allowance is the gate suite's
         // `DELAY_SLACK` of 16. See the same test in `devices::amp`.
-        if matches!(type_id, "oxide" | "furnace" | "amp") {
-            let phase = if type_id == "amp" { 16 } else { 8 };
+        if matches!(type_id, "tape" | "amp_head" | "guitar_amp") {
+            let phase = if type_id == "guitar_amp" { 16 } else { 8 };
             assert!(
                 measured >= declared && measured - declared <= phase,
                 "{type_id} declared {declared} and measured {measured} at 441-frame blocks"
@@ -272,16 +285,16 @@ fn every_latent_effect_declares_its_latency_at_the_hosts_own_period() {
     }
 }
 
-/// `furnace` with its Gain at `gain_db` and everything else at its default,
+/// `amp_head` with its Gain at `gain_db` and everything else at its default,
 /// prepared as the engine prepares one.
 fn amp_head(gain_db: f64) -> Box<dyn wavelyne_dsp::device::StockDevice> {
-    let Some(spec) = registry::find("furnace") else {
+    let Some(spec) = registry::find("amp_head") else {
         panic!("furnace is not in the roster");
     };
     let Some(gain) = spec.index_of("gain") else {
         panic!("furnace has no Gain");
     };
-    let Some(device) = registry::build_with("furnace", &[(gain, gain_db)], GATE_RATE, 512) else {
+    let Some(device) = registry::build_with("amp_head", &[(gain, gain_db)], GATE_RATE, 512) else {
         panic!("furnace did not build");
     };
     device
@@ -334,8 +347,8 @@ fn best_lag(
 
 #[test]
 fn the_amp_head_declares_its_latency_at_every_gain() {
-    // ⛔⛔ **TASK-379A — THE GATE ABOVE CHECKED `Furnace` AT ITS DEFAULT GAIN
-    // ONLY**, and the Guitar Amp's measurement found its impulse peaking 16
+    // ⛔⛔ **TASK-379A — THE GATE ABOVE CHECKED `Wavelyne Amp Head` AT ITS DEFAULT GAIN
+    // ONLY**, and the Wavelyne Guitar Amp's measurement found its impulse peaking 16
     // samples after the 56 it declares at 47 dB. Run at every whole decibel of
     // Gain, the gate's own instrument — a full-scale impulse — goes red from
     // 41 dB to 48: a peak at 72.

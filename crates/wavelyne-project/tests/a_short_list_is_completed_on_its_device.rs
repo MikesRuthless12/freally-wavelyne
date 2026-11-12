@@ -60,7 +60,7 @@ fn a_base(author: AuthorId) -> (Project, TrackId, DeviceId, DeviceId) {
     let mut project = Project::new(author, "Short", 0);
     let mut track = Track::new(TrackKind::Audio, "Vocal");
     let short = stock("compressor", vec![3.0]);
-    let other = stock("vise", vec![0.5, 0.5]);
+    let other = stock("compressor", vec![0.5, 0.5]);
     let (short_id, other_id) = (short.id, other.id);
     track.chain.devices.push(short);
     track.chain.devices.push(other);

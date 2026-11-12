@@ -32,7 +32,7 @@ import { PluginsSection } from './PluginsSection';
  * ⛔ **What `browser_place` answers**, set per test.
  *
  * ⚠ Wavelyne's own devices reach the browser through this now, not through the
- * scan index — they have their own places. A test about finding `Vise` by the
+ * scan index — they have their own places. A test about finding `Wavelyne Compressor` by the
  * word *compressor* has to go where that list is.
  */
 let placeRows: unknown = [];
@@ -593,7 +593,7 @@ describe('the plugins tab', () => {
   it("⛔ finds one of Wavelyne's own by what it IS, not only by what it is called", async () => {
     // ⛔⛔ § 1: *"the search index over that column is not optional — it is the
     // only thing making an evocative name usable, and shipping the names
-    // without it makes the whole set worse than generic ones."* `Vise` is a
+    // without it makes the whole set worse than generic ones."* `Wavelyne Compressor` is a
     // compressor and nothing about the word says so.
     //
     // ⚠ **Asked of a PLACE, not of the plugin list.** Wavelyne's own devices reach
@@ -602,15 +602,15 @@ describe('the plugins tab', () => {
     // *Audio Effects*. The rule is the same; the list moved.
     placeRows = [
       {
-        typeId: 'vise',
-        name: 'Vise',
+        typeId: 'compressor',
+        name: 'Wavelyne Compressor',
         whatItIs: 'clean compressor, four modelled circuits',
         canHear: false,
         needsSample: false,
       },
       {
-        typeId: 'chamber',
-        name: 'Chamber',
+        typeId: 'reverb',
+        name: 'Wavelyne Reverb',
         whatItIs: 'the room reverb',
         canHear: false,
         needsSample: false,
@@ -620,8 +620,8 @@ describe('the plugins tab', () => {
     render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-place-audioEffects'));
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'compressor' } });
-    expect(await screen.findByTestId('browser-device-vise')).toBeInTheDocument();
-    expect(screen.queryByTestId('browser-device-chamber')).toBeNull();
+    expect(await screen.findByTestId('browser-device-compressor')).toBeInTheDocument();
+    expect(screen.queryByTestId('browser-device-reverb')).toBeNull();
   });
 
   it("⛔ keeps Wavelyne's own OUT of Plugins, and labels a real one by its format", async () => {
@@ -643,7 +643,12 @@ describe('the plugins tab', () => {
           plugins: [
             {
               descriptor: {
-                identity: { uid: 'vise', name: 'Vise', vendor: 'Wavelyne', version: '0.1.0' },
+                identity: {
+                  uid: 'compressor',
+                  name: 'Wavelyne Compressor',
+                  vendor: 'Wavelyne',
+                  version: '0.1.0',
+                },
                 format: 'stock' as const,
                 path: '',
                 domain: 'audio' as const,
@@ -673,7 +678,7 @@ describe('the plugins tab', () => {
 
     expect(await screen.findByTestId('plugin-org.surge.xt')).toHaveTextContent('CLAP');
     expect(
-      screen.queryByTestId('plugin-vise'),
+      screen.queryByTestId('plugin-compressor'),
       "Wavelyne's own device is listed under Plugins, where it would appear twice",
     ).toBeNull();
   });
@@ -684,27 +689,27 @@ describe('the plugins tab', () => {
     // ▶ The rest of the instruments are samplers: their ▶ answers *"load a
     // sample into it"*, which is a true answer, so the button stays. ⚠ But a
     // caller that wants a device it can actually *hear* — the walkthrough, which
-    // screenshots a waveform — took the first ▶ it found, got `Armory`, and
+    // screenshots a waveform — took the first ▶ it found, got `Wavelyne Multisampler`, and
     // pictured the refusal under a caption promising a waveform. The button now
     // says which it is, so that caller can choose.
     placeRows = [
       {
-        typeId: 'armory',
-        name: 'Armory',
+        typeId: 'multisampler',
+        name: 'Wavelyne Multisampler',
         whatItIs: 'the sampler',
         canHear: false,
         needsSample: true,
       },
       {
-        typeId: 'crucible',
-        name: 'Crucible',
+        typeId: 'modelled_synth',
+        name: 'Wavelyne Modelled Synth',
         whatItIs: 'the analogue-modelled synth',
         canHear: true,
         needsSample: false,
       },
       {
-        typeId: 'vise',
-        name: 'Vise',
+        typeId: 'compressor',
+        name: 'Wavelyne Compressor',
         whatItIs: 'clean compressor',
         canHear: false,
         needsSample: false,
@@ -714,13 +719,16 @@ describe('the plugins tab', () => {
     render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-place-instruments'));
 
-    expect(await screen.findByTestId('plugin-preview-crucible')).toHaveAttribute(
+    expect(await screen.findByTestId('plugin-preview-modelled_synth')).toHaveAttribute(
       'data-can-hear',
       'true',
     );
-    expect(screen.getByTestId('plugin-preview-armory')).toHaveAttribute('data-can-hear', 'false');
+    expect(screen.getByTestId('plugin-preview-multisampler')).toHaveAttribute(
+      'data-can-hear',
+      'false',
+    );
     expect(
-      screen.queryByTestId('plugin-preview-vise'),
+      screen.queryByTestId('plugin-preview-compressor'),
       'a compressor has no voice at all, so a ▶ on it can only ever refuse',
     ).toBeNull();
   });

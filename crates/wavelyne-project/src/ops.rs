@@ -214,8 +214,8 @@ pub fn set_settings(settings: ProjectSettings) -> Gesture {
 ///
 /// ▶ **This is what makes a re-roll addressable.** `build-audio-midi-prompts.md`
 /// § 2.2: *"a re-roll is a seed change, which is one undoable Operation rather
-/// than a render you cannot get back."* Every seeded device — `Runner`,
-/// `Weight`, `Scatter`, `Hand`, `Turn`, `Approach` — draws from
+/// than a render you cannot get back."* Every seeded device — `Wavelyne Arpeggiator`,
+/// `Wavelyne Velocity`, `Wavelyne Randomizer`, `Wavelyne Humanizer`, `Wavelyne Phrase Mutate`, `Wavelyne Fill Builder` — draws from
 /// `rng::stream(context.seed, …)`, so moving this number moves all of them
 /// together and `Ctrl+Z` puts the take back exactly.
 ///

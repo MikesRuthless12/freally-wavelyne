@@ -8,7 +8,7 @@
  * sixty-four effects and note devices that have no voice at all and never
  * will. ⚠ Showing a play button on all seventy-five means sixty-four buttons
  * that refuse, and a refusal message that has to guess which refusal it is —
- * which is exactly what shipped for one build: clicking `Whetstone`, a
+ * which is exactly what shipped for one build: clicking `Wavelyne EQ`, a
  * compressor, answered *"this instrument is silent until you load a sample
  * into it"*.
  */

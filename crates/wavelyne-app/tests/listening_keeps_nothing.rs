@@ -44,6 +44,7 @@ use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 

@@ -32,6 +32,7 @@ use serde as _;
 use serde_json as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -65,7 +66,7 @@ fn stock(type_id: &str) -> Device {
 fn a_track_with_three() -> (Project, TrackId, Vec<DeviceId>) {
     let mut project = Project::new(AuthorId::new(), "Groups", 0);
     let mut track = Track::new(TrackKind::Audio, "Drums");
-    let devices = vec![stock("whetstone"), stock("vise"), stock("chamber")];
+    let devices = vec![stock("eq"), stock("compressor"), stock("reverb")];
     let ids = devices.iter().map(|device| device.id).collect();
     track.chain.devices = devices;
     let id = track.id;

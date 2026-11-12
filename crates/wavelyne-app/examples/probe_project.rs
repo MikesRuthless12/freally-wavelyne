@@ -6,7 +6,7 @@
 //! Writes three files into `<folder>`:
 //!
 //! - `Melody.wav`: four notes (C4, E4, G4, C5), a beat apart at 120 BPM, each
-//!   with silence after it, rendered through the stock Crucible;
+//!   with silence after it, rendered through the stock Wavelyne Modelled Synth;
 //! - `M1 Probe.wavelyne`: one audio track holding one audio clip of it;
 //! - `expected.json`: what a *Convert to MIDI* of that clip must find, worked
 //!   out here through the same steps `clip_to_midi` takes.
@@ -45,6 +45,7 @@ use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -130,9 +131,9 @@ fn make(folder: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// ⛔ The phrase through the stock Crucible, written as a stereo take.
+/// ⛔ The phrase through the stock Wavelyne Modelled Synth, written as a stereo take.
 fn write_melody(path: &Path) -> Result<PathBuf, String> {
-    let mut device = wavelyne_dsp::registry::build("crucible", f64::from(RATE), 512)
+    let mut device = wavelyne_dsp::registry::build("modelled_synth", f64::from(RATE), 512)
         .ok_or("crucible is not in this build")?;
     let beat = RATE as usize / 2;
     let notes: Vec<wavelyne_dsp::audition::SequencedNote> = MELODY

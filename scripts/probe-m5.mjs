@@ -200,7 +200,7 @@ const PARTS = {
 const SONG_TRACKS = [
   { key: 'keys', name: 'Keys', devices: ['factory.grandpiano'], part: 'keys' },
   { key: 'bass', name: 'Bass', devices: ['factory.pluckbass'], part: 'bass' },
-  { key: 'kick', name: 'Kick', devices: ['bench'], part: 'kick', kit: true },
+  { key: 'kick', name: 'Kick', devices: ['drum_machine'], part: 'kick', kit: true },
 ];
 
 // ── The lessons (section 2) ───────────────────────────────────────────────
@@ -1638,7 +1638,7 @@ async function studio(win, song, ears) {
     return;
   }
   // ⛔ The devices, through the device command, as the browser's Add does.
-  const eq = await addDevice(win, song.keys, 'whetstone', 'Precision EQ');
+  const eq = await addDevice(win, song.keys, 'eq', 'Wavelyne EQ');
   const doubler = await addDevice(win, song.keys, 'doubler', 'Wavelyne Doubler');
   const ducker = await addDevice(win, song.bass, 'ducker', 'Wavelyne Ducker');
   check(
@@ -1651,7 +1651,7 @@ async function studio(win, song, ears) {
     JSON.stringify(ducker && { name: ducker.name, sidechain: ducker.sidechain }),
   );
   if (eq === null) {
-    check('the Precision EQ on the Keys', false);
+    check('the Wavelyne EQ on the Keys', false);
     return;
   }
 
@@ -1674,7 +1674,7 @@ async function studio(win, song, ears) {
   await pause(1500);
   const snapshots = [];
   for (let reading = 0; reading < 10; reading += 1) {
-    snapshots.push(await faceOf(rack, 'device-panel-whetstone'));
+    snapshots.push(await faceOf(rack, 'device-panel-eq'));
     await pause(300);
   }
   rack.off('request', count);
@@ -1692,27 +1692,27 @@ async function studio(win, song, ears) {
 
   section = '(5) the studio: Suggest';
   // ⛔ Suggest on the EQ, Apply, and one Undo.
-  const ask = rack.getByTestId('device-suggest-whetstone-ask');
+  const ask = rack.getByTestId('device-suggest-eq-ask');
   const offered = await shows(ask, 'visible', 10_000);
   if (offered) await ask.click();
-  const body = rack.getByTestId('device-suggest-whetstone-body');
-  const refusal = rack.getByTestId('device-suggest-whetstone-refusal');
+  const body = rack.getByTestId('device-suggest-eq-body');
+  const refusal = rack.getByTestId('device-suggest-eq-refusal');
   await poll(
     async () => (await body.count()) + (await refusal.count()),
     (n) => n > 0,
     RENDER_MS,
   );
-  const changes = await rack.locator('[data-testid^="device-suggest-whetstone-change-"]').count();
+  const changes = await rack.locator('[data-testid^="device-suggest-eq-change-"]').count();
   check(
     '@mixer.suggest: Suggest on the EQ hears the Keys and suggests, each move in the device’s words',
     offered && (await body.count()) > 0 && changes > 0,
     (await refusal.count()) > 0
-      ? `refused: ${await textOf(rack, 'device-suggest-whetstone-refusal')}`
-      : `${changes} move(s); role ${await textOf(rack, 'device-suggest-whetstone-role')}`,
+      ? `refused: ${await textOf(rack, 'device-suggest-eq-refusal')}`
+      : `${changes} move(s); role ${await textOf(rack, 'device-suggest-eq-role')}`,
   );
   if (changes > 0) {
     const beforeApply = await paramsOf(win, song.keys, eq.id);
-    await rack.getByTestId('device-suggest-whetstone-apply').click();
+    await rack.getByTestId('device-suggest-eq-apply').click();
     const applied = await poll(
       () => paramsOf(win, song.keys, eq.id),
       (now) => now !== beforeApply,

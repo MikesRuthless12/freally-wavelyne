@@ -8,19 +8,19 @@
 //! — and asserts only what the decision written on `devices::amp::GuitarAmp`
 //! stands on, so a change that took the reason away fails here by name.
 //!
-//! ⛔ **TASK-379A** fixed what it found against the Amp Head, and
+//! ⛔ **TASK-379A** fixed what it found against the Wavelyne Amp Head, and
 //! `the_amp_head_measured_at_every_drive` measures and pins that: its floor off
 //! the harmonics at every drive, as it ships and in class A, and its cost.
 //! Its latency at every Gain is `effects_hold_their_shape.rs`'s.
 //!
 //! **The rigs**, each fed the same signal, in the same 128-frame blocks:
 //!
-//! - **Guitar Amp, Crunch** and **Guitar Amp, High Gain** — `wavelyne-amp`,
+//! - **Wavelyne Guitar Amp, Crunch** and **Wavelyne Guitar Amp, High Gain** — `wavelyne-amp`,
 //!   Freally Handscore's amp, its closed-back 4×12 built in;
-//! - **Amp Head → Speaker Cabinet** — `Furnace` into `Baffle`, both at their
-//!   defaults but `Furnace`'s Gain, which is set so the rig distorts a held
-//!   220 Hz note as much as the Guitar Amp's voicing does (**matched drive**);
-//! - **Amp Head alone** at the same Gains, for what each head does before a
+//! - **Wavelyne Amp Head → Wavelyne Cabinet** — `Wavelyne Amp Head` into `Wavelyne Cabinet`, both at their
+//!   defaults but `Wavelyne Amp Head`'s Gain, which is set so the rig distorts a held
+//!   220 Hz note as much as the Wavelyne Guitar Amp's voicing does (**matched drive**);
+//! - **Wavelyne Amp Head alone** at the same Gains, for what each head does before a
 //!   cabinet has smoothed it.
 //!
 //! **The DI** is MIDI Master's own electric-guitar string — the shared `synth`
@@ -335,29 +335,29 @@ fn cpu(rig: &mut Rig, input: &[f64]) -> (f64, f64) {
     (mean, p95)
 }
 
-/// The Guitar Amp in one voicing (0 Crunch, 1 High Gain).
+/// The Wavelyne Guitar Amp in one voicing (0 Crunch, 1 High Gain).
 fn guitar_amp(model: f64) -> Rig {
     let name = if model < 0.5 {
-        "Guitar Amp, Crunch"
+        "Wavelyne Guitar Amp, Crunch"
     } else {
-        "Guitar Amp, High Gain"
+        "Wavelyne Guitar Amp, High Gain"
     };
-    Rig::new(name, vec![device("amp", &[("model", model)])])
+    Rig::new(name, vec![device("guitar_amp", &[("model", model)])])
 }
 
 fn head(gain_db: f64) -> Rig {
     Rig::new(
-        format!("Amp Head {gain_db:.0} dB"),
-        vec![device("furnace", &[("gain", gain_db)])],
+        format!("Wavelyne Amp Head {gain_db:.0} dB"),
+        vec![device("amp_head", &[("gain", gain_db)])],
     )
 }
 
 fn head_and_cabinet(gain_db: f64) -> Rig {
     Rig::new(
-        format!("Amp Head {gain_db:.0} dB > Cabinet"),
+        format!("Wavelyne Amp Head {gain_db:.0} dB > Cabinet"),
         vec![
-            device("furnace", &[("gain", gain_db)]),
-            device("baffle", &[]),
+            device("amp_head", &[("gain", gain_db)]),
+            device("cabinet", &[]),
         ],
     )
 }
@@ -366,7 +366,7 @@ fn head_and_cabinet(gain_db: f64) -> Rig {
 const HELD_HZ: f64 = 220.0;
 const HELD_PEAK: f64 = 0.125_9;
 
-/// `Furnace`'s Gain (whole dB, 0–48) at which head → cabinet distorts the held
+/// `Wavelyne Amp Head`'s Gain (whole dB, 0–48) at which head → cabinet distorts the held
 /// note as much as `target` dB, and how far off that is.
 fn matched_gain(target: f64) -> (f64, f64) {
     let note = sine(HELD_HZ, HELD_PEAK, 1.2);
@@ -390,8 +390,8 @@ fn the_guitar_amp_measured_against_the_amp_head_and_the_cabinet() {
     let (high_gain, high_off) = matched_gain(high_drive);
     println!(
         "matched drive (220 Hz at -18 dBFS, harmonics over the fundamental): \
-         Crunch {crunch_drive:.1} dB = Amp Head at {crunch_gain:.0} dB ({crunch_off:+.1}); \
-         High Gain {high_drive:.1} dB = Amp Head at {high_gain:.0} dB ({high_off:+.1})"
+         Crunch {crunch_drive:.1} dB = Wavelyne Amp Head at {crunch_gain:.0} dB ({crunch_off:+.1}); \
+         High Gain {high_drive:.1} dB = Wavelyne Amp Head at {high_gain:.0} dB ({high_off:+.1})"
     );
 
     let mut rigs = vec![
@@ -478,19 +478,19 @@ fn the_guitar_amp_measured_against_the_amp_head_and_the_cabinet() {
             .collect();
         println!("  {:<34} {}", rig.name, cells.join(" "));
     }
-    let cabinet = device("baffle", &[]);
+    let cabinet = device("cabinet", &[]);
     let built_in: Vec<f64> = PROBES
         .iter()
         .map(|hz| wavelyne_amp::cabinet_db_at(48_000.0, *hz))
         .collect();
-    let baffle: Vec<f64> = PROBES
+    let cabinet: Vec<f64> = PROBES
         .iter()
         .map(|hz| cabinet.curve_db_at(*hz).unwrap_or(f64::NAN))
         .collect();
     println!("the cabinets alone, dB against 1 kHz");
     for (name, curve) in [
-        ("Guitar Amp's 4x12", &built_in),
-        ("Speaker Cabinet (defaults)", &baffle),
+        ("Wavelyne Guitar Amp's 4x12", &built_in),
+        ("Wavelyne Cabinet (defaults)", &cabinet),
     ] {
         let cells: Vec<String> = curve
             .iter()
@@ -531,17 +531,17 @@ fn the_guitar_amp_measured_against_the_amp_head_and_the_cabinet() {
     // line is a measured difference the decision names; a change that took one
     // away fails here by name, and the decision has to be made again.
     //
-    // ▶ The comparison is fair: the Amp Head can be set to distort the held
+    // ▶ The comparison is fair: the Wavelyne Amp Head can be set to distort the held
     // note as much as each voicing does.
     assert!(
         crunch_off.abs() < 1.0 && high_off.abs() < 1.0,
-        "the Amp Head no longer reaches the Guitar Amp's drive \
+        "the Wavelyne Amp Head no longer reaches the Wavelyne Guitar Amp's drive \
          ({crunch_off:+.1} dB, {high_off:+.1} dB), so nothing below compares like with like"
     );
-    // ▶ At matched drive, the Guitar Amp puts far less energy anywhere but on
+    // ▶ At matched drive, the Wavelyne Guitar Amp puts far less energy anywhere but on
     // the harmonics — at least 10 dB less, at both levels and in both voicings.
-    // ⚠ **It was 20 and is 10 since TASK-379A, which made the Amp Head cleaner
-    // rather than the Guitar Amp worse**: the head's class AB crossover is
+    // ⚠ **It was 20 and is 10 since TASK-379A, which made the Wavelyne Amp Head cleaner
+    // rather than the Wavelyne Guitar Amp worse**: the head's class AB crossover is
     // averaged now, and at the Crunch match (36 dB) a −12 dBFS tone through
     // head and cabinet went from −65 to −85 dB. Measured: 15 dB less at the
     // closest (35 before), 41 at the High Gain match, where the head's triodes
@@ -560,8 +560,8 @@ fn the_guitar_amp_measured_against_the_amp_head_and_the_cabinet() {
             );
         }
     }
-    // ▶ The Guitar Amp's stages are biased, so its second harmonic stands well
-    // above the Amp Head's at the same drive (measured: 11 and 24 dB).
+    // ▶ The Wavelyne Guitar Amp's stages are biased, so its second harmonic stands well
+    // above the Wavelyne Amp Head's at the same drive (measured: 11 and 24 dB).
     for (amp, head) in [(0, 1), (3, 4)] {
         assert!(
             spectra[amp][0] > spectra[head][0] + 6.0,
@@ -572,27 +572,27 @@ fn the_guitar_amp_measured_against_the_amp_head_and_the_cabinet() {
             spectra[head][0]
         );
     }
-    // ▶ And the cabinets are different cabinets: the Guitar Amp's closed-back
+    // ▶ And the cabinets are different cabinets: the Wavelyne Guitar Amp's closed-back
     // 4×12 takes the top away (−14.5 dB at 8 kHz against 1 kHz) where the
-    // Speaker Cabinet at its defaults keeps it (−1.9 dB).
+    // Wavelyne Cabinet at its defaults keeps it (−1.9 dB).
     let at_8k = |curve: &[f64]| curve[7] - curve[4];
     assert!(
-        at_8k(&baffle) - at_8k(&built_in) > 6.0,
-        "at 8 kHz the built-in 4x12 is {:.1} dB and the Speaker Cabinet {:.1} dB",
+        at_8k(&cabinet) - at_8k(&built_in) > 6.0,
+        "at 8 kHz the built-in 4x12 is {:.1} dB and the Wavelyne Cabinet {:.1} dB",
         at_8k(&built_in),
-        at_8k(&baffle)
+        at_8k(&cabinet)
     );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// TASK-379A — the Amp Head, as the Guitar Amp's measurement found it
+// TASK-379A — the Wavelyne Amp Head, as the Wavelyne Guitar Amp's measurement found it
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// The Amp Head at `gain_db` in class A — the same head without the crossover.
+/// The Wavelyne Amp Head at `gain_db` in class A — the same head without the crossover.
 fn head_class_a(gain_db: f64) -> Rig {
     Rig::new(
-        format!("Amp Head {gain_db:.0} dB, class A"),
-        vec![device("furnace", &[("gain", gain_db), ("class", 0.0)])],
+        format!("Wavelyne Amp Head {gain_db:.0} dB, class A"),
+        vec![device("amp_head", &[("gain", gain_db), ("class", 0.0)])],
     )
 }
 
@@ -677,17 +677,17 @@ fn the_amp_head_measured_at_every_drive() {
     // section is a chain (its feedback is one sample deep), and the three
     // triodes used to run inside the same per-sample loop, queued behind it.
     // Run stage by stage over the block they overlap, and their arithmetic is
-    // unchanged to the bit. See `Furnace::process`.
+    // unchanged to the bit. See `AmpHead::process`.
     //
     // ▶ **Measured both ways back to back**, the per-sample loop put back for
     // one run (2026-10-31, fastest tenth): **464 µs before, 370 after**, the
-    // Guitar Amp 54 both times — 8.6 Guitar Amps before, 6.8 after, a fifth
-    // off. On a quieter run the head took 183 µs to the Guitar Amp's 31
+    // Wavelyne Guitar Amp 54 both times — 8.6 Guitar Amps before, 6.8 after, a fifth
+    // off. On a quieter run the head took 183 µs to the Wavelyne Guitar Amp's 31
     // (5.8). ⚠ What is left is `crate::oversample` (about 36 µs a stereo block),
     // the base-rate `Svf`s (about 30), the triodes' `cosh` and `ln`, and the
     // power section's chain — shared code, or the sound.
     //
-    // ⚠ **Against the Guitar Amp, timed turn about**, because a wall-clock
+    // ⚠ **Against the Wavelyne Guitar Amp, timed turn about**, because a wall-clock
     // figure on a shared machine moves with whatever else runs, and a ratio of
     // two things timed together moves far less. The pin uses each one's
     // fastest tenth: what a block costs when nothing else is in the way.
@@ -696,8 +696,8 @@ fn the_amp_head_measured_at_every_drive() {
         cpu_side_by_side(&mut head(18.0), &mut guitar_amp(0.0), &loop_input);
     println!(
         "\none 128-frame stereo block at 48 kHz, µs of 2,667 (median / fastest tenth): \
-         Amp Head at its defaults {head_median:.1} / {head_fast:.1}, \
-         Guitar Amp (Crunch) {amp_median:.1} / {amp_fast:.1} — {:.1} / {:.1} times",
+         Wavelyne Amp Head at its defaults {head_median:.1} / {head_fast:.1}, \
+         Wavelyne Guitar Amp (Crunch) {amp_median:.1} / {amp_fast:.1} — {:.1} / {:.1} times",
         head_median / amp_median,
         head_fast / amp_fast
     );
@@ -743,7 +743,7 @@ fn the_amp_head_measured_at_every_drive() {
     // measured above — a stereo head at 8× against a mono amp at 8×.
     assert!(
         head_fast < 7.5 * amp_fast,
-        "the Amp Head's fastest tenth is {head_fast:.1} µs a block, {:.1} Guitar Amps",
+        "the Wavelyne Amp Head's fastest tenth is {head_fast:.1} µs a block, {:.1} Guitar Amps",
         head_fast / amp_fast
     );
 }

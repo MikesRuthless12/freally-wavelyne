@@ -37,6 +37,7 @@ use rqrr as _;
 use serde as _;
 use sha2 as _;
 use synth as _;
+use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -220,7 +221,7 @@ fn the_first_device_in_a_chain_is_a_chapter() {
     );
 
     let chain = DeviceChain {
-        devices: vec![stock("whetstone")],
+        devices: vec![stock("eq")],
     };
     take.commit(ops::set_master_chain(chain));
     assert!(

@@ -5,8 +5,8 @@
 //! *"the instruments load really slow ... they need to load a LOT faster"*.
 //!
 //! ⛔ **What it was.** Every ▶ click built the modelled instrument and rendered
-//! it live, on the UI thread. Measured in release at 48 kHz: `Muster`
-//! **8,886 ms**, `Quiver` **5,238 ms**, `Crucible` **1,006 ms**. Nine seconds of
+//! it live, on the UI thread. Measured in release at 48 kHz: `Wavelyne Section Player`
+//! **8,886 ms**, `Wavelyne Instrument Rack` **5,238 ms**, `Wavelyne Modelled Synth` **1,006 ms**. Nine seconds of
 //! frozen application per click, and a second click queued another nine — which
 //! is the crash the owner reported.
 //!
@@ -122,7 +122,7 @@ fn reading_a_one_shot_is_a_file_read_not_a_synthesis() {
     //
     // ▸ **What the gate is FOR is unchanged**: previewing must be a **file read**,
     // not the synthesis it replaced — 1,006 ms at the cheapest instrument
-    // (`Crucible`), 8,886 ms at the worst (`Muster`).
+    // (`Wavelyne Modelled Synth`), 8,886 ms at the worst (`Wavelyne Section Player`).
     //
     // ⛔ **So the two claims are measured separately, each where it is real.**
     //

@@ -26,4 +26,9 @@ blocks: number,
  * How many took longer than their own length — each a block the device
  * was handed late.
  */
-late: number, };
+late: number, 
+/**
+ * ⛔ TASK-638: **the buffer, as it really arrives** — the window's mean
+ * block, in frames. The performance meter's *48 kHz · 256*.
+ */
+frames: number, };

@@ -180,7 +180,7 @@ async function main() {
     // reachable, and it is the gesture no test performed until this one.
     const filter = page.locator('[data-testid="plugins-filter"]').first();
     if ((await filter.count()) > 0) {
-      await filter.fill('vise');
+      await filter.fill('compressor');
       await page.waitForTimeout(400);
     }
     steps.push({
@@ -314,7 +314,7 @@ async function main() {
     //
     // ⚠ Most of Wavelyne's instruments are samplers: their ▶ answers *"load a
     // sample into it"*, which is a true answer and a useless screenshot under a
-    // caption promising a waveform. This step drove `Armory` for one build and
+    // caption promising a waveform. This step drove `Wavelyne Multisampler` for one build and
     // pictured the refusal. Six devices sound unaided; take one of those.
     const hear = page.locator('[data-testid^="plugin-preview-"][data-can-hear="true"]').first();
     if ((await hear.count()) === 0) {

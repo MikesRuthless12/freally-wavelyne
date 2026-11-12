@@ -7,7 +7,7 @@
 //! ▶ Both rules are about WHERE work runs, which no unit test can see: a
 //! recipe made inside `with_session` returns the same line as one made after
 //! it — it only holds every other command for the second and a half a
-//! `Crucible` takes to build. And an audition that loads into the voice by its
+//! `Wavelyne Modelled Synth` takes to build. And an audition that loads into the voice by its
 //! own road returns the same answer as one that goes through the landing — it
 //! only lets an older render load over a newer press now and then.
 //!
@@ -207,7 +207,7 @@ fn the_lock_gate_reads_every_file_that_takes_the_lock() {
 /// ⛔⛔ **R4-2 — NO CLOSURE UNDER THE SESSION'S LOCK BUILDS, SCANS, DECODES
 /// OR READS A DOCUMENT.** ▶ `sound_save` made its recipe inside
 /// `with_session` — `recipe::of` builds the instrument, 1.6 s for a
-/// `Crucible` — so every other command waited on it. ⚠ In every file that
+/// `Wavelyne Modelled Synth` — so every other command waited on it. ⚠ In every file that
 /// takes the lock ([`scanned`]).
 #[test]
 fn no_closure_under_the_session_lock_does_slow_work() {
