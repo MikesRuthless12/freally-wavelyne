@@ -14,6 +14,7 @@ use freally_library as _;
 use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
+use wavelyne_wavetable as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -97,7 +98,10 @@ fn a_sampler_with_nothing_loaded_declares_no_audition() {
     // ⚠ **The drum machine (`drum_machine`, TASK-380) takes a file on a pad and needs
     // none**: its kits are its own. So it is held to the other half — it
     // demonstrates itself, audibly, with nothing loaded.
-    let own_sounds = ["drum_machine"];
+    //
+    // ⚠ **Nor does Wavelyne Wavetable (TASK-661)**: its slots take a producer's own table, and
+    // it plays its factory tables with none.
+    let own_sounds = ["drum_machine", "wavetable"];
     let mut samplers = 0;
     for spec in registry::ALL.iter().filter(|s| s.status == Status::Built) {
         if spec.category != Category::Instrument || spec.samples.is_empty() {

@@ -1,0 +1,20 @@
+[package]
+name = "wavelyne-wavetable"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "Wavelyne Wavetable's engine: its voices, oscillators and warps, its mixer, its modulation matrix, and the seams the synth's other builders fill."
+
+# ⛔ **No dependencies, and that is the seam.** `wavelyne-dsp` hosts this engine as a stock
+# device, so this crate sits BELOW it and can name nothing in it. What the engine needs from
+# there — the one FFT (`wavelyne_dsp::fft`), the sample read heads, Wavelyne's own devices
+# for the effects rack — is handed in through the traits this crate defines (`table::Fourier`,
+# `osc::OscKind`, `mixer::EffectChain`), never copied here. See `SEAMS.md`.
+[dependencies]
+
+[lints]
+workspace = true

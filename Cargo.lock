@@ -3295,6 +3295,7 @@ dependencies = [
  "wavelyne-amp",
  "wavelyne-drumsynth",
  "wavelyne-studio",
+ "wavelyne-wavetable",
  "serde",
  "serde_json",
  "synth",
@@ -3404,6 +3405,10 @@ dependencies = [
  "serde",
  "ts-rs",
 ]
+
+[[package]]
+name = "wavelyne-wavetable"
+version = "0.17.0"
 
 [[package]]
 name = "pango"

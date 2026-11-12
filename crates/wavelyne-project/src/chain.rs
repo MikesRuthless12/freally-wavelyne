@@ -322,7 +322,11 @@ pub fn with_latency(chain: &DeviceChain, id: DeviceId, samples: u32) -> Option<D
 /// without this an operation carrying four billion controls is an allocation of
 /// thirty-two gigabytes. ⚠ A single-control write no longer grows the list at
 /// all — CRAPP5. ⚠ The widest panel in the roster has twenty controls.
-pub const MAX_DEVICE_PARAMS: usize = 256;
+///
+/// ▶ 256 → 1,024 on 2026-11-12 (Phase M14, TASK-661): Wavelyne Wavetable is a flagship synth whose
+/// eight builders' blocks pass 256 controls between them (`wavelyne_wavetable::params`). Still
+/// a bound: a list past it is 8 KiB, refused.
+pub const MAX_DEVICE_PARAMS: usize = 1_024;
 
 /// ⛔ **The most bytes a stock device keeps as its own data** — TASK-378's
 /// drawn envelopes (`Target::DeviceState`). ⚠ The same 64 KiB the device's own

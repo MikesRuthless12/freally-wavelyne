@@ -39,6 +39,7 @@ use wavelyne_dsp::registry;
 // ⚠ Named rather than the lint weakened — a gate binary has no use for these.
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
+use wavelyne_wavetable as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;

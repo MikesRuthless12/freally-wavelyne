@@ -4460,3 +4460,219 @@ fn the_low_end_pair_allocates_nothing_on_its_own_paths() {
         );
     }
 }
+
+#[test]
+fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
+    // ⛔⛔ **TASK-661's Verify: `no_alloc` at full polyphony** — 32 voices of three oscillators of
+    // sixteen copies each, 4× oversampled, every source on (the sub, the noise), both filters in
+    // series, every bus sent to, a warp in every slot (the sync, FM and PM from other sources, a
+    // filter warp, a second-read warp), a matrix routed, a file's table in a slot — then, under
+    // the counter: a voice stolen at every note past the 32nd, keys let go at their own speeds,
+    // the wheels and every MPE axis moved, an all-off, and controls turned between blocks as an
+    // automation lane turns them (the voice mode, the kind, the table, the quality). ⚠ The synth
+    // and its patch are built and warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, Expression, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::modulation::{Matrix, Slot, SourceId};
+    use wavelyne_dsp::devices::wavetable::engine::params::{filter, osc};
+    use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut values: Vec<(usize, f64)> = vec![
+        (id("voices"), 32.0),
+        (id("oversampling"), 2.0),
+        (id("glide"), 40.0),
+        (id("sub_on"), 1.0),
+        (id("noise_on"), 1.0),
+        (id("noise_bus2"), 30.0),
+        (id("filter1_on"), 1.0),
+        (id("filter2_on"), 1.0),
+        (id("filter_routing"), 0.0),
+        (id("filter1_bus1"), 40.0),
+        (id("env1_release"), 300.0),
+        (id("lfo1_mode"), 1.0),
+        (id("bus1_route"), 1.0),
+    ];
+    for (n, warps) in [(1, [1.0, 19.0]), (2, [22.0, 25.0]), (3, [17.0, 11.0])] {
+        let field = |name: &str| id(&format!("osc{n}_{name}"));
+        values.extend([
+            (field("on"), 1.0),
+            (field("unison"), 16.0),
+            (field("detune"), 50.0),
+            (field("position_spread"), 50.0),
+            (field("warp_spread"), 30.0),
+            (field("warp1"), warps[0]),
+            (field("warp1_amount"), 40.0),
+            (field("warp1_source"), f64::from((n % 3) as u8)),
+            (field("warp2"), warps[1]),
+            (field("warp2_amount"), 30.0),
+            (field("warp2_source"), 5.0),
+            (field("bus1"), 20.0),
+            (field("table"), 5.0),
+        ]);
+    }
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let to = |index: usize| u16::try_from(index).expect("a small index");
+    let slot = |source, destination, amount| Slot {
+        source,
+        destination,
+        amount,
+        curve: 0.25,
+        aux: SourceId::VELOCITY,
+        bipolar: false,
+    };
+    let state = PatchState {
+        matrix: Matrix::new(vec![
+            slot(SourceId::ENV1, to(filter::index(0, filter::CUTOFF)), 0.4),
+            slot(SourceId::LFO1, to(osc::index(0, osc::POSITION)), 0.3),
+            slot(SourceId::MPE_PRESSURE, to(osc::index(1, osc::LEVEL)), 0.5),
+            slot(
+                SourceId::MPE_TIMBRE,
+                to(osc::index(2, osc::WARP1_AMOUNT)),
+                0.5,
+            ),
+            slot(SourceId::MOD_WHEEL, to(osc::index(0, osc::COARSE)), 0.1),
+            slot(
+                SourceId::MACRO1,
+                to(filter::index(1, filter::RESONANCE)),
+                0.2,
+            ),
+        ])
+        .expect("a sound matrix"),
+        ..PatchState::default()
+    };
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its patch"
+    );
+    let file: Vec<f32> = (0..2_048 * 8)
+        .map(|n| ((n % 2_048) as f32 / 1_024.0) - 1.0)
+        .collect();
+    synth.load_sample(
+        2,
+        Some(std::sync::Arc::new(SampleData::from_lanes(
+            file.clone(),
+            file,
+            48_000.0,
+        ))),
+    );
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 128.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 2).unwrap_or(0),
+        seed: 9,
+        ..Context::default()
+    };
+    // Thirty-two keys down in the warm-up, so the pool is full when the counter arms.
+    let full: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 3,
+            message: NoteMessage::on(36 + n, 0.8),
+        })
+        .collect();
+    // Under the counter: eight more (eight voices stolen), every axis moved, keys let go.
+    let crowd: Vec<TimedNote> = (0..8_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 7,
+            message: NoteMessage::on(70 + n, 0.9),
+        })
+        .chain([
+            TimedNote {
+                frame: 80,
+                message: NoteMessage::Channel(Expression::Bend {
+                    semitones: 2.0,
+                    position: 1.0,
+                }),
+            },
+            TimedNote {
+                frame: 90,
+                message: NoteMessage::Channel(Expression::Modulation { amount: 0.7 }),
+            },
+            TimedNote {
+                frame: 91,
+                message: NoteMessage::Channel(Expression::Pressure { amount: 0.5 }),
+            },
+            TimedNote {
+                frame: 100,
+                message: NoteMessage::Pressure {
+                    note: 70,
+                    amount: 0.8,
+                },
+            },
+            TimedNote {
+                frame: 101,
+                message: NoteMessage::Timbre {
+                    note: 71,
+                    amount: -0.6,
+                },
+            },
+            TimedNote {
+                frame: 102,
+                message: NoteMessage::Bend {
+                    note: 72,
+                    semitones: 1.5,
+                },
+            },
+        ])
+        .collect();
+    let release: Vec<TimedNote> = (0..16_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 4,
+            message: NoteMessage::off_with(36 + n, f32::from(n) / 15.0),
+        })
+        .chain([TimedNote {
+            frame: 200,
+            message: NoteMessage::AllOff,
+        }])
+        .collect();
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &full);
+    for block in 1..4 {
+        play(&mut synth, block, &[]);
+    }
+    let turns = [
+        (id("osc1_table"), 7.0),
+        (id("osc3_table"), 0.0),
+        (id("osc2_kind"), 3.0),
+        (id("oversampling"), 1.0),
+        (id("voice_mode"), 1.0),
+        (id("voice_mode"), 2.0),
+        (id("voice_mode"), 0.0),
+        (id("filter1_type"), 3.0),
+    ];
+    let ((), counted) = armed(|| {
+        play(&mut synth, 4, &crowd);
+        for block in 5..12 {
+            play(&mut synth, block, &[]);
+        }
+        for (at, (index, value)) in turns.iter().enumerate() {
+            synth.set_param(*index, *value);
+            play(&mut synth, 12 + at, &crowd);
+        }
+        play(&mut synth, 30, &release);
+        for block in 31..40 {
+            play(&mut synth, block, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable allocated on the audio thread at full polyphony: {counted:?}"
+    );
+}

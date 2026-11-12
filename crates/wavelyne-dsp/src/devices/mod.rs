@@ -79,6 +79,9 @@ pub use sub::reading as sub_reading;
 mod time;
 mod timeline;
 mod wash;
+/// ⛔ `Wavelyne Wavetable` — the flagship synth, hosting `wavelyne_wavetable` (TASK-661). ⚠
+/// Public for its controls, slots and tables, which the face and later builders read.
+pub mod wavetable;
 /// ⛔ `Wavelyne Width` — three bands widened, the mono sum untouched (TASK-608–610).
 mod width;
 
@@ -170,6 +173,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "section_player" => Box::new(instrument::SectionPlayer::new(spec)),
         "instrument_rack" => Box::new(instrument::InstrumentRack::new(spec)),
         "storm" => Box::new(storm::Storm::new(spec)),
+        "wavetable" => Box::new(wavetable::Wavetable::new(spec)),
         _ => return None,
     })
 }
