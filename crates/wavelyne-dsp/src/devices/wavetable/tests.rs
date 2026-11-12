@@ -1,0 +1,238 @@
+//! `Wavelyne Wavetable` as a device: its controls on the roster, TASK-661's aliasing line, its
+//! tables, its patch data and its notes.
+
+use std::sync::Arc;
+
+use wavelyne_wavetable::modulation::{Matrix, Slot, SourceId};
+use wavelyne_wavetable::params::{core, filter, osc};
+use wavelyne_wavetable::state::PatchState;
+
+use super::*;
+use crate::complex::Complex;
+use crate::device::{Context, TimedNote, CHANNELS};
+use crate::registry;
+
+const RATE: f64 = 48_000.0;
+
+fn device() -> Box<dyn StockDevice> {
+    registry::build("wavetable", RATE, 512).expect("on the roster and built")
+}
+
+/// Render `frames` with `notes` (absolute frames) in blocks of 512; both channels.
+fn play(device: &mut dyn StockDevice, notes: &[(usize, NoteMessage)], frames: usize) -> (Vec<f64>, Vec<f64>) {
+    let block = 512;
+    let context = Context {
+        sample_rate: RATE,
+        rolling: true,
+        ..Context::default()
+    };
+    let mut scratch = vec![0.0; block * CHANNELS];
+    let (mut left, mut right) = (Vec::with_capacity(frames), Vec::with_capacity(frames));
+    let mut at = 0;
+    while at < frames {
+        let take = block.min(frames - at);
+        let here: Vec<TimedNote> = notes
+            .iter()
+            .filter(|(frame, _)| *frame >= at && *frame < at + take)
+            .map(|(frame, message)| TimedNote {
+                frame: u32::try_from(frame - at).expect("small"),
+                message: *message,
+            })
+            .collect();
+        {
+            let (head, rest) = scratch.split_at_mut(block);
+            let mut lanes = Block {
+                lanes: [&mut head[..take], &mut rest[..take]],
+                notes: &here,
+                context,
+            };
+            device.process(&mut lanes);
+        }
+        left.extend_from_slice(&scratch[..take]);
+        right.extend_from_slice(&scratch[block..block + take]);
+        at += take;
+    }
+    (left, right)
+}
+
+fn index(id: &str) -> usize {
+    registry::find("wavetable")
+        .and_then(|spec| spec.index_of(id))
+        .expect("a control")
+}
+
+#[test]
+fn the_roster_carries_the_engines_controls_where_the_engine_reads_them() {
+    let spec = registry::find("wavetable").expect("on the roster");
+    assert_eq!(spec.params.len(), params::COUNT);
+    assert_eq!(spec.name, "Wavelyne Wavetable");
+    assert_eq!(index("voice_mode"), core::VOICE_MODE);
+    assert_eq!(index("osc1_level"), osc::index(0, osc::LEVEL));
+    assert_eq!(index("osc3_warp2_source"), osc::index(2, osc::WARP2_SOURCE));
+    assert_eq!(index("sub_shape"), osc::sub(osc::SUB_SHAPE));
+    assert_eq!(index("noise_pitch"), osc::noise(osc::NOISE_PITCH));
+    assert_eq!(index("filter2_cutoff"), filter::index(1, filter::CUTOFF));
+    assert_eq!(spec.samples.len(), SAMPLE_SLOTS.len());
+    // ⚠ The browser's search finds it by what it is.
+    for word in ["wavetable", "granular synth", "spectral synth", "supersaw"] {
+        assert!(spec.what_it_is.contains(word), "{word}");
+    }
+}
+
+/// A rectangular-window spectrum's power per bin, `n` a power of two.
+fn power_spectrum(signal: &[f64]) -> Vec<f64> {
+    let mut data: Vec<Complex> = signal.iter().map(|x| Complex::new(*x, 0.0)).collect();
+    crate::fft::transform(&mut data);
+    data.iter().map(|c| c.re * c.re + c.im * c.im).collect()
+}
+
+#[test]
+fn a_saw_keeps_its_aliases_under_minus_ninety_db_across_the_mip_levels() {
+    // ⛔⛔ TASK-661's Verify: aliasing under −90 dB at 48 kHz with the mipmaps.
+    //
+    // ▶ Each note is tuned (by the oscillator's own Coarse) onto an odd bin of a 65,536-point
+    // transform, so the saw's harmonics AND everything that folds back land exactly on bins:
+    // a rectangular window then separates them with no leakage at all. Aliasing is every bin up
+    // to 20 kHz that is not a harmonic, summed, against the fundamental — from A0 to E9, every
+    // mip level from the fullest to the last.
+    const N: usize = 1 << 16;
+    let mut worst = (0_u8, f64::NEG_INFINITY);
+    for note in [21_u8, 28, 33, 40, 45, 52, 57, 64, 69, 76, 81, 88, 93, 100, 105, 112, 117] {
+        let natural = 440.0 * ((f64::from(note) - 69.0) / 12.0).exp2();
+        let mut bin = (natural * N as f64 / RATE).round() as usize;
+        if bin % 2 == 0 {
+            bin += 1;
+        }
+        let tuned = bin as f64 * RATE / N as f64;
+        let mut synth = device();
+        synth.set_param(index("osc1_coarse"), 12.0 * (tuned / natural).log2());
+        synth.set_param(index("osc1_random_phase"), 0.0);
+        synth.settle();
+        let skip = 9_600;
+        let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(note, 1.0))], skip + N);
+        let spectrum = power_spectrum(&left[skip..]);
+        let top = (20_000.0 * N as f64 / RATE) as usize;
+        let fundamental = spectrum[bin];
+        let alias: f64 = (1..=top)
+            .filter(|k| k % bin != 0)
+            .map(|k| spectrum[k])
+            .sum();
+        let db = 10.0 * (alias / fundamental).log10();
+        if db > worst.1 {
+            worst = (note, db);
+        }
+        assert!(
+            db < -90.0,
+            "note {note} ({tuned:.2} Hz): aliases at {db:.1} dB against the fundamental"
+        );
+    }
+    eprintln!("worst alias: note {} at {:.1} dB", worst.0, worst.1);
+}
+
+#[test]
+fn a_producers_own_table_plays_from_its_slot() {
+    // A file of one frame of a sine, in the common layout.
+    let frame: Vec<f32> = (0..2_048)
+        .map(|n| {
+            #[allow(clippy::cast_possible_truncation)]
+            let value = (std::f64::consts::TAU * f64::from(n) / 2_048.0).sin() as f32;
+            value
+        })
+        .collect();
+    let mut synth = device();
+    synth.load_sample(0, Some(Arc::new(SampleData::from_lanes(frame.clone(), frame, RATE))));
+    synth.set_param(index("osc1_table"), 0.0);
+    let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 24_000);
+    let spectrum = power_spectrum(&left[24_000 - 16_384..]);
+    let peak = spectrum[1..8_192]
+        .iter()
+        .enumerate()
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map_or(0, |(k, _)| k + 1);
+    let hz = peak as f64 * RATE / 16_384.0;
+    assert!((hz - 440.0).abs() < 3.0, "{hz}");
+    // ⚠ And with no file, "From File" is silence, not a crash.
+    let mut empty = device();
+    empty.set_param(index("osc1_table"), 0.0);
+    let (left, _) = play(empty.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 4_800);
+    assert!(left.iter().all(|x| *x == 0.0));
+}
+
+#[test]
+fn the_patch_data_round_trips_and_a_hostile_block_is_refused() {
+    let cutoff = u16::try_from(filter::index(0, filter::CUTOFF)).expect("small");
+    let state = PatchState {
+        matrix: Matrix::new(vec![Slot {
+            source: SourceId::ENV1,
+            destination: cutoff,
+            amount: 0.5,
+            curve: 0.0,
+            aux: SourceId::NONE,
+            bipolar: false,
+        }])
+        .expect("sound"),
+        ..PatchState::default()
+    };
+    let mut synth = device();
+    assert!(synth.recipe_leaves_out().is_none());
+    assert!(synth.load_state(&state.encode()));
+    assert_eq!(synth.recipe_leaves_out(), Some("wavetablePatch"));
+    // A hostile block is refused, and what it had stays.
+    let mut broken = state.encode();
+    broken.truncate(broken.len() - 1);
+    assert!(!synth.load_state(&broken));
+    assert!(!synth.load_state(b"not a patch at all"));
+    assert_eq!(synth.recipe_leaves_out(), Some("wavetablePatch"));
+}
+
+#[test]
+fn it_counts_its_voices_and_lets_every_note_up() {
+    let mut synth = device();
+    synth.set_param(index("env1_release"), 10.0);
+    let chord = [
+        (0, NoteMessage::on(60, 0.8)),
+        (0, NoteMessage::on(64, 0.8)),
+        (0, NoteMessage::on(67, 0.8)),
+    ];
+    play(synth.as_mut(), &chord, 1_024);
+    let mut readings = [0.0; READINGS];
+    assert!(synth.readings(&mut readings));
+    assert!((readings[reading::VOICES] - 3.0).abs() < f32::EPSILON);
+    let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::AllOff)], 9_600);
+    assert!(left[4_800..].iter().all(|x| *x == 0.0));
+    synth.readings(&mut readings);
+    assert_eq!(readings[reading::VOICES], 0.0);
+}
+
+#[test]
+fn the_wheels_and_a_notes_own_expression_reach_the_voice() {
+    // The pitch wheel bends: a semitone up moves A4 to B♭4.
+    let mut synth = device();
+    synth.set_param(index("osc1_table"), 2.0); // Basic Shapes: a sine first
+    let notes = [
+        (0, NoteMessage::on(69, 1.0)),
+        (
+            0,
+            NoteMessage::Channel(Expression::Bend {
+                semitones: 1.0,
+                position: 0.5,
+            }),
+        ),
+    ];
+    let (left, _) = play(synth.as_mut(), &notes, 24_000);
+    let spectrum = power_spectrum(&left[24_000 - 16_384..]);
+    let peak = spectrum[1..8_192]
+        .iter()
+        .enumerate()
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map_or(0, |(k, _)| k + 1);
+    let hz = peak as f64 * RATE / 16_384.0;
+    assert!((hz - 466.16).abs() < 3.0, "{hz}");
+    assert_eq!(
+        synth.note_axes(),
+        NoteAxes {
+            timbre: true,
+            pressure: true
+        }
+    );
+}

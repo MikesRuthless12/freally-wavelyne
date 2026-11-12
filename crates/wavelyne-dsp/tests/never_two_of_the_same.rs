@@ -108,6 +108,7 @@ use wavelyne_studio::loudness::{measure, LoudnessMeter};
 use freally_library as _;
 use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
+use wavelyne_wavetable as _;
 use serde as _;
 use serde_json as _;
 use synth as _;

@@ -257,6 +257,9 @@ const ALONE = [
   'wave_two_grain_layers_within_its_budget',
   'wave_two_storm_within_its_budget',
   'the_pair_within_its_budget',
+  // ⚠ Phase M14 (TASK-661): Wavelyne Wavetable's first bench — eight voices of three 16-copy
+  // oscillators against a quarter of a 128-frame block, a clock the lanes can take away (about 6 s).
+  'the_wavetable_within_its_budget',
   // ⚠ TASK-437: not a clock but a PORT. It starts the real `wavelyne-mixsir`, which listens
   // on MixSir's fixed 7434 (the QR carries it), and so does `freally_wavelyne`'s phone test
   // below — two binaries in two lanes would take the port from each other (about 3 s).

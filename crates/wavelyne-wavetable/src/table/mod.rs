@@ -43,8 +43,14 @@ pub const TOP_HARMONIC: usize = 512;
 /// Samples stored per harmonic: eight times the two the sampling theorem asks.
 const SAMPLES_PER_HARMONIC: usize = 16;
 
-/// The shortest a level is stored, however few harmonics it keeps.
-const SHORTEST: usize = 64;
+/// ⛔ **The shortest a level is stored, however few harmonics it keeps.**
+///
+/// ▶ With few harmonics the top one is loud against the fundamental (a saw's fourth is a quarter
+/// of it), so its interpolation image counts for more: at eight times oversampled a four-harmonic
+/// level read at 3.5 kHz folded back at −87 dB (measured, `a_saw_keeps_its_aliases_under_minus_
+/// ninety_db_across_the_mip_levels`). 256 samples gives the short levels 16 to 128 times
+/// oversampled, for under 5 % more memory.
+const SHORTEST: usize = 256;
 
 /// Guard samples around each stored frame: one before, three after, so a four-point read at any
 /// phase needs no wrap.

@@ -10722,6 +10722,28 @@ pub const ALL: &[DeviceSpec] = &[
             tail_ms: 1_000,
         }),
     },
+    // ⛔⛔ **The flagship synth** — Phase M14 (TASK-661, TASK-662, TASK-667): Wavelyne's own
+    // wavetable engine (`wavelyne_wavetable`), hosted by `devices::wavetable`. Its controls are the
+    // engine's, in blocks a builder each (`wavelyne_wavetable::params`); its three slots each take
+    // an oscillator's own table file.
+    DeviceSpec {
+        type_id: "wavetable",
+        name: "Wavelyne Wavetable",
+        what_it_is: "wavetable synth that is also a sampler, a granular synth and a spectral synth, with supersaw unison, warps and deep modulation",
+        domain: Domain::Instrument,
+        category: Category::Instrument,
+        status: Status::Built,
+        params: crate::devices::wavetable::params::PARAMS,
+        face: Face::wide(Visual::Spectrum, 9),
+        samples: crate::devices::wavetable::SAMPLE_SLOTS,
+        // ⚠ A saw an octave below middle C held two seconds, its release heard.
+        audition: Some(Audition {
+            note: 48,
+            velocity: 100,
+            hold_ms: 2_000,
+            tail_ms: 600,
+        }),
+    },
 ];
 
 /// The roster size § 1 of `build-stock-plugins-prompts.md` states in public.
@@ -10752,7 +10774,9 @@ pub const ALL: &[DeviceSpec] = &[
 ///
 /// ▶ 89 → 91 on 2026-11-12: Wavelyne Sub and Wavelyne Width, the low-end pair (Phase M11,
 /// TASK-605–610) — the first devices built under THE FLAGSHIP STANDARD.
-pub const ROSTER_SIZE: usize = 91;
+///
+/// ▶ +1 on 2026-11-12: Wavelyne Wavetable, the flagship synth (Phase M14, TASK-661).
+pub const ROSTER_SIZE: usize = 92;
 
 /// ⛔⛔ **THE DEVICES WITH A SIDE-CHAIN INPUT** — TASK-416.
 ///
@@ -10789,6 +10813,14 @@ const NOTE_AXES: &[(&str, crate::device::NoteAxes)] = &[
         "siren",
         crate::device::NoteAxes {
             timbre: false,
+            pressure: true,
+        },
+    ),
+    // ⛔ Wavelyne Wavetable: a note's own timbre and pressure are its voice's MPE sources.
+    (
+        "wavetable",
+        crate::device::NoteAxes {
+            timbre: true,
             pressure: true,
         },
     ),
@@ -11198,7 +11230,7 @@ mod buildable {
             }
         }
         // ⚠ The presence half.
-        assert_eq!(expressive, ["grain_layers", "siren"]);
+        assert_eq!(expressive, ["grain_layers", "siren", "wavetable"]);
         assert_eq!(
             super::note_axes("not-a-device"),
             crate::device::NoteAxes::NONE
@@ -11243,7 +11275,8 @@ mod tests {
         // ▶ Device wave 2 (TASK-467–469): Wavelyne Storm, an instrument.
         // ▶ Device wave 2 (TASK-461): Wavelyne Siren, an instrument.
         // ▶ Device wave 2 (TASK-464–466): Wavelyne Grain Layers, an instrument.
-        assert_eq!(in_category(Category::Instrument).count(), 18);
+        // ▶ Phase M14 (TASK-661): Wavelyne Wavetable, an instrument.
+        assert_eq!(in_category(Category::Instrument).count(), 19);
     }
 
     #[test]

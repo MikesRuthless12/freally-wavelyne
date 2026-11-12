@@ -17,6 +17,7 @@ use freally_library as _;
 use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
+use wavelyne_wavetable as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -151,7 +152,13 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Monitor, Level Match, Active and Link (Tone, Blend, Output, Attack, Decay, Quality,
         // Character, Oversample, High Pass, Crossover, Input, Strength and the two crossovers were
         // already labels). Translated into all 17 catalogues in the same change.
-        821,
+        // ⚠ +166 with Wavelyne Wavetable's core (TASK-661, TASK-662, TASK-667): each of its three
+        // oscillators' thirty-three (Osc 1 to Osc 3 …), the sub's ten, the noise's twelve, the two
+        // filter units' and the mixer's twenty-eight, Voice Mode, the three glide switches and curve,
+        // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
+        // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
+        // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
+        987,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

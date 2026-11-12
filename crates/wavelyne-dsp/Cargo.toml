@@ -72,5 +72,11 @@ wavelyne-studio.workspace = true
 # all already in the graph, and it forbids `unsafe`.
 wavelyne-drumsynth = { path = "../../tools/drumsynth" }
 
+# ⛔ **Wavelyne Wavetable's engine: `wavelyne-wavetable`** (Phase M14, TASK-661 — the owner's
+# answer to TASK-660: Wavelyne's own crates). `devices::wavetable` is a thin host over it. ⚠ No
+# dependencies of its own, and it forbids `unsafe`; what it needs from this crate (the FFT, the
+# hosted devices) is handed in through its traits.
+wavelyne-wavetable.workspace = true
+
 [lints]
 workspace = true
