@@ -185,7 +185,7 @@ reorder, remove and open it. Plugin-delay compensation is graph-wide and is
 proved by a null test — the same signal through a latency-reporting device and
 around it, cancelling to silence.
 
-**Done — its own devices.** **Eighty-three of a roster of eighty-nine**, and all
+**Done — its own devices.** **Eighty-five of a roster of ninety-one**, and all
 thirty-two of the core effects: the equalisers, the compressors, the drives and
 amplifiers (Freally Handscore's guitar amp among them), the delays, the reverbs, the modulation,
 a doubler that prints the same every time and a ducker keyed by another track, **every one of the nineteen
@@ -196,7 +196,9 @@ Carve, which turns the bass down only where and while the kick sounds; Wavelyne 
 Unison, a reese whose sub stays mono; Wavelyne Dispersion Delay, up to 512 all-pass
 stages and a tape echo; and four new instruments — Wavelyne Siren on a spinning rotor,
 Wavelyne Grain Layers reading your samples as rock layers, Wavelyne Storm's rain,
-thunder and wind made from their physics, and Wavelyne Groove Kit. Every panel is drawn from the
+thunder and wind made from their physics, and Wavelyne Groove Kit; and the low-end pair —
+Wavelyne Sub, a sub-bass that follows what you play, and Wavelyne Width, which widens above it
+and never moves the mono sum, the two sharing one crossover when linked. Every panel is drawn from the
 device's own description, so the readout on the knob is the number the DSP is
 using rather than a second one that agrees most of the time. **A device's
 settings copy as one line you can paste into a chat**, and a whole rack — stock
@@ -477,7 +479,7 @@ nothing anybody can switch off.
   the file is never touched
 - **VST3 and CLAP hosting, out of process** — a plugin that crashes greys out a
   device instead of losing your session
-- **Eighty-three of its own instruments and effects**, including **Freally
+- **Eighty-five of its own instruments and effects**, including **Freally
   Secretarium**, with panels that draw the curve the device is applying —
   measured against the audio to a tenth of a decibel, not sketched
 - **Wavelyne Kick Carve and Wavelyne Bass Unison** for the low end, **Wavelyne
@@ -486,6 +488,9 @@ nothing anybody can switch off.
 - **Wavelyne Siren, Wavelyne Dispersion Delay, Wavelyne Grain Layers and
   Wavelyne Storm** — a siren on a spinning rotor, a laser-zap delay, your samples
   read as rock layers, and rain, thunder and wind made from their physics
+- **Wavelyne Sub and Wavelyne Width**, the low-end pair — a sub that tracks the
+  bass and a widener that leaves the mono sum alone, linked across tracks on one
+  crossover, with fifty factory presets each and twelve for the pair
 - **Recipe strings**: a device's settings as one line you can paste into a chat,
   and a whole rack saved as a file that still loads on a machine missing one of
   its plugins

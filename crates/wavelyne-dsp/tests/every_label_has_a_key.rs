@@ -145,7 +145,13 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // above; Voices, Attack, Decay, Sustain, Release, Seed and Level were already labels),
         // twelve a layer × 8, three an LFO × 4, four an envelope × 2 and three a matrix slot × 16.
         // Translated into all 17 catalogues in the same change.
-        790,
+        // ⚠ +31 with the low-end pair (TASK-605–611): Wavelyne Sub's Sub 1 and Sub 2, their On,
+        // Mode, Freq, Solo and Width, Steady, Align, Low Mute, Readout, Smooth, Shift, Polarity,
+        // Stereo, Low Pass, Resolution and Bypass; Wavelyne Width's three widths, three solos,
+        // Monitor, Level Match, Active and Link (Tone, Blend, Output, Attack, Decay, Quality,
+        // Character, Oversample, High Pass, Crossover, Input, Strength and the two crossovers were
+        // already labels). Translated into all 17 catalogues in the same change.
+        821,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

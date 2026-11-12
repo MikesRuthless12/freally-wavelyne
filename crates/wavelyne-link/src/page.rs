@@ -198,6 +198,9 @@ main { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 #desk-row { padding: 0 12px 12px; }
 #listen { display: inline-flex; align-items: center; gap: 8px; }
 #listen svg { flex: none; }
+/* ⛔ TASK-617: the phone's Generate, shown only while MIDI Master has the door. */
+#generate-row { padding: 0 12px 12px; }
+#generate-row[hidden] { display: none; }
 /* ⛔ A STALL SHOWS AS A STALL — § 6. Never silence that looks like a bug. */
 #status[data-busy='true'] { color: var(--color-primary-ink); }
 #status[data-error='true'] { color: var(--color-error); }
@@ -469,6 +472,10 @@ applyTheme();
   </button>
   <audio id="desk" preload="none"></audio>
 </div>
+<!-- ⛔⛔ THE PHONE'S GENERATE (TASK-617, TASK-437N). Hidden, and the page
+     says nothing of generating, until the desk's MIDI Master answers that it
+     has the command door (`/door`). A command, so a rendered key. -->
+<div id="generate-row" hidden></div>
 <div id="status" role="status" aria-live="polite">Connecting…</div>
 <script>
 'use strict';
@@ -834,6 +841,7 @@ async function load() {
     document.getElementById('play').disabled = false;
     // ⛔ § 0's rule, said out loud: the file survives leaving the building.
     say('Ready — this works with the network off.');
+    watchDoor();
   } catch (e) {
     say('Could not load the mix. Check you are on the same Wi-Fi, then pair again.', 'error');
   }
@@ -905,6 +913,36 @@ deskKey.onclick = async () => {
     }
   }
 };
+
+// ⛔⛔ GENERATE — TASK-617 (TASK-437N). The desk's MIDI Master makes a new
+// take, as a click on its own Generate does, and it lands in its own history
+// there. ⚠ The key exists only while `/door` says the plugin has the door:
+// asked once the mix has loaded and every few seconds after, and hidden again
+// the moment the answer is no (or the desk is gone).
+const generateRow = document.getElementById('generate-row');
+const generateKey = key('Generate');
+generateKey.id = 'generate';
+generateRow.appendChild(generateKey);
+async function door() {
+  try {
+    generateRow.hidden = (await (await ask('/door')).json()).generate !== true;
+  } catch (e) {
+    generateRow.hidden = true;
+  }
+}
+generateKey.onclick = async () => {
+  try {
+    await ask('/generate');
+    say('Asked MIDI Master for a new take. It is in its window at the desk.');
+  } catch (e) {
+    say('MIDI Master is not there to ask.', 'error');
+    door();
+  }
+};
+function watchDoor() {
+  door();
+  setInterval(() => { if (!document.hidden) door(); }, 4000);
+}
 
 /**
  * ⛔⛔ THE DOWNLOAD, RENDERED LOCALLY — § 7 and prompt 9.
@@ -1404,15 +1442,31 @@ mod tests {
     }
 
     #[test]
-    fn the_page_says_nothing_of_generating() {
-        // ⛔⛔ TASK-437N (owner, 2026-11-04): the phone asking the bundled MIDI
-        // Master to generate is CARRIED — no command door into the hosted plugin
-        // exists — so until it does the page says nothing of it. ⚠ A control
+    fn the_page_says_nothing_of_generating_until_the_door_answers() {
+        // ⛔⛔ TASK-617 (TASK-437N, TASK-600's answer): the phone shows
+        // *Generate* only when the desk's MIDI Master answers that it has the
+        // command door; until then the page says nothing of it. ⚠ A control
         // that promised it would be a button that does nothing.
-        let page = html().to_lowercase();
-        for word in ["generat", "midi master", "/generate"] {
-            assert!(!page.contains(word), "⛔ the phone page mentions `{word}`");
-        }
+        let page = html();
+        // ⚠ Hidden in the markup, so the first paint says nothing.
+        assert!(
+            page.contains("<div id=\"generate-row\" hidden></div>"),
+            "⛔ the Generate row is not hidden until asked"
+        );
+        // ⚠ What `door()` does with each answer is run, not read: `src/phone/mixsirpage.test.ts`.
+        // ⚠ Asked only once the mix has loaded with the secret.
+        let load = page
+            .split("async function load()")
+            .nth(1)
+            .expect("no load()");
+        let ready = load.find("say('Ready").expect("no ready line");
+        let watch = load
+            .find("watchDoor();")
+            .expect("⛔ the door is never asked");
+        assert!(watch > ready, "the door is asked before the mix has loaded");
+        // ⛔ And the one key there is lives in the hidden row.
+        assert_eq!(page.matches("key('Generate')").count(), 1);
+        assert!(page.contains("generateRow.appendChild(generateKey);"));
     }
 
     #[test]

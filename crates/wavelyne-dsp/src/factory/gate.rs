@@ -1,0 +1,578 @@
+//! ⛔⛔ **THE PRESET GATE** (TASK-604; `build-prompts-guide.md` § F-48) — what every factory
+//! preset passes before it ships, so a count as large as a famous plugin's is never padded.
+//!
+//! 1. **It renders clean**: its category's phrase ([`super::phrase`]) through every device of
+//!    its chain, with no NaN or infinity, no subnormal number (the sign of a state decaying into
+//!    a denormal stall), and no sample past [`CLIP`].
+//! 2. **It sits in its loudness window**: the integrated loudness within [`WINDOW_LU`] of the dry
+//!    phrase's own, so browsing a library is level-matched.
+//! 3. **It is not a near-copy** of another in its library ([`alike`]): two renders whose every
+//!    third-octave band, mid and side, lies within [`BAND_DB_APART`] and whose correlations lie
+//!    within [`CORRELATION_APART`] are one preset counted twice — MIDI Master's *no two alike*.
+//! 4. **It is described**: a type, a genre and a character tag, and one to eight macros, each on
+//!    a control its device has.
+//! 5. **Its name is ours** — checked against the clean-room list by `tests/the_clean_room.rs`,
+//!    which reads the list from `data/` (it is not compiled into the product); here, only that
+//!    no name is used twice in one library ([`Finding::DuplicateName`]).
+//! 6. **It says where it came from** ([`provenance`]).
+//!
+//! ⚠ Off the audio thread, and slow on purpose: a render is eight seconds of audio per device.
+
+use wavelyne_studio::loudness;
+
+use super::{phrase, FactoryError, FactoryPreset, Library};
+use crate::analysis::masking::BandEnergies;
+use crate::analysis::BANDS;
+use crate::complex::Complex;
+use crate::fft;
+use crate::registry;
+use crate::testing;
+
+/// No sample may reach this (−0.01 dBFS).
+pub const CLIP: f64 = 0.999;
+/// How far from the dry phrase's integrated loudness a preset may land, in LU either way.
+pub const WINDOW_LU: f64 = 3.0;
+/// Two renders this close in every band (dB) …
+pub const BAND_DB_APART: f64 = 1.0;
+/// … and this close in correlation, are one preset counted twice.
+pub const CORRELATION_APART: f64 = 0.05;
+/// Bands quieter than this (dB under the render's loudest) are not compared: noise floors.
+const BAND_FLOOR_DB: f64 = 60.0;
+/// The block size the gate renders in.
+const BLOCK: usize = 512;
+
+/// One thing wrong with one preset.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Finding {
+    /// A sample that is not a finite number.
+    NotFinite,
+    /// A subnormal sample — a state decaying into the denormals.
+    Subnormal,
+    /// A sample past [`CLIP`].
+    Clips {
+        /// The highest sample.
+        peak: f64,
+    },
+    /// Outside the loudness window.
+    Loudness {
+        /// Its integrated loudness, LUFS.
+        lufs: f64,
+        /// The window.
+        window: (f64, f64),
+    },
+    /// The same render as another preset.
+    NearCopy {
+        /// The other.
+        of: String,
+    },
+    /// A tag kind left empty.
+    Undescribed {
+        /// Which: `type`, `genre` or `character`.
+        what: &'static str,
+    },
+    /// No macro, or more than eight.
+    Macros {
+        /// How many.
+        count: usize,
+    },
+    /// A macro on a control its device has not got.
+    BadMacro {
+        /// The control.
+        param: String,
+    },
+    /// A provenance that is not the library's or code's.
+    Provenance {
+        /// What it said.
+        value: String,
+    },
+    /// A name used twice in one library.
+    DuplicateName,
+    /// It would not build or apply.
+    Broken {
+        /// Why.
+        detail: String,
+    },
+}
+
+/// One preset's render, left and right.
+#[derive(Clone, Debug, Default)]
+pub struct Rendered {
+    /// Left.
+    pub left: Vec<f64>,
+    /// Right.
+    pub right: Vec<f64>,
+}
+
+/// ⛔ **The phrase a library's presets are rendered through** ([`phrase::of`]) — made once per
+/// library and handed to [`render`] and [`window`], not made again for every preset.
+#[must_use]
+pub fn dry_phrase(library: &Library, rate: f64) -> Rendered {
+    let (left, right) = phrase::of(library.category, rate);
+    Rendered { left, right }
+}
+
+/// ⛔ **`preset` rendered through its library's phrase** (`dry`, from [`dry_phrase`]), every
+/// device of its chain in turn, each built through the one door and handed its part's values.
+///
+/// # Errors
+/// The part's [`FactoryError`] when a value is refused or a device is not on the roster.
+pub fn render(dry: &Rendered, preset: &FactoryPreset, rate: f64) -> Result<Rendered, FactoryError> {
+    let mut wet: Option<Rendered> = None;
+    for part in &preset.parts {
+        let values = part.values(&preset.name)?;
+        let mut device =
+            registry::build_with(&part.type_id, &values, rate, BLOCK).ok_or_else(|| {
+                FactoryError::UnknownDevice {
+                    preset: preset.name.clone(),
+                    device: part.type_id.clone(),
+                }
+            })?;
+        let input = wet.as_ref().unwrap_or(dry);
+        let (left, right) =
+            testing::render_stereo(device.as_mut(), &input.left, &input.right, BLOCK);
+        wet = Some(Rendered { left, right });
+    }
+    Ok(wet.unwrap_or_else(|| dry.clone()))
+}
+
+/// ⛔ **Rule 1: a clean render** — every sample finite, none subnormal, none past [`CLIP`].
+#[must_use]
+pub fn clean(render: &Rendered) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    let samples = || render.left.iter().chain(render.right.iter());
+    if samples().any(|x| !x.is_finite()) {
+        findings.push(Finding::NotFinite);
+    }
+    if samples().any(|x| x.is_subnormal()) {
+        findings.push(Finding::Subnormal);
+    }
+    let peak = samples()
+        .filter(|x| x.is_finite())
+        .fold(0.0f64, |p, x| p.max(x.abs()));
+    if peak > CLIP {
+        findings.push(Finding::Clips { peak });
+    }
+    findings
+}
+
+/// Integrated loudness, LUFS (the studio's meter, BS.1770).
+#[must_use]
+pub fn lufs(render: &Rendered, rate: f64) -> f64 {
+    #[allow(clippy::cast_possible_truncation)]
+    let narrow = |x: &Vec<f64>| x.iter().map(|v| *v as f32).collect::<Vec<f32>>();
+    #[allow(clippy::cast_possible_truncation)]
+    let report = loudness::measure(&narrow(&render.left), &narrow(&render.right), rate as f32);
+    f64::from(report.integrated)
+}
+
+/// ⛔ **Rule 2's window**: the dry phrase's loudness ± [`WINDOW_LU`].
+#[must_use]
+pub fn window(dry: &Rendered, rate: f64) -> (f64, f64) {
+    let dry = lufs(dry, rate);
+    (dry - WINDOW_LU, dry + WINDOW_LU)
+}
+
+/// Rule 2 for one render.
+#[must_use]
+pub fn in_window(render: &Rendered, rate: f64, window: (f64, f64)) -> Option<Finding> {
+    let lufs = lufs(render, rate);
+    (!(lufs >= window.0 && lufs <= window.1)).then_some(Finding::Loudness { lufs, window })
+}
+
+/// What two renders are compared by: each third-octave band's level, mid and side, and the
+/// correlation of the two channels.
+#[derive(Clone, Debug)]
+pub struct Features {
+    /// The mid's bands, dB.
+    pub mid_db: [f64; BANDS],
+    /// The side's bands, dB.
+    pub side_db: [f64; BANDS],
+    /// −1 … 1.
+    pub correlation: f64,
+}
+
+/// ⛔ **A render's features** — one transform over the whole of it, mid and side together.
+#[must_use]
+pub fn features(render: &Rendered, rate: f64) -> Features {
+    let (mut lr, mut ll, mut rr) = (0.0, 0.0, 0.0);
+    for (l, r) in render.left.iter().zip(&render.right) {
+        lr += l * r;
+        ll += l * l;
+        rr += r * r;
+    }
+    let correlation = if ll + rr > 0.0 {
+        lr / (ll * rr).sqrt().max(f64::MIN_POSITIVE)
+    } else {
+        1.0
+    };
+    let (mid_db, side_db) = bands_db(render, rate);
+    Features {
+        mid_db,
+        side_db,
+        correlation: correlation.clamp(-1.0, 1.0),
+    }
+}
+
+/// The render's mid and side in the analysers' third-octave bands ([`crate::analysis`]), in dB.
+///
+/// ⚠ **One transform for the two.** Both are real, so the mid goes in as the real part and the
+/// side as the imaginary, `z = mid + i·side`, and a real signal's spectrum mirrors itself: with
+/// `Z̄` the conjugate, `MID[k] = (Z[k] + Z̄[N−k]) / 2` and `SIDE[k] = (Z[k] − Z̄[N−k]) / 2i`
+/// (bin 0 its own mirror).
+fn bands_db(render: &Rendered, rate: f64) -> ([f64; BANDS], [f64; BANDS]) {
+    let mut data: Vec<Complex> = render
+        .left
+        .iter()
+        .zip(&render.right)
+        .map(|(l, r)| Complex::new(0.5 * (l + r), 0.5 * (l - r)))
+        .collect();
+    let size = data.len().next_power_of_two().max(2);
+    data.resize(size, Complex::ZERO);
+    fft::transform(&mut data);
+    // |Z[k] ± Z̄[N−k]|² is four times each one's power: the quarter is the calibration below.
+    let (mid, side): (Vec<f64>, Vec<f64>) = (0..size / 2)
+        .map(|bin| {
+            let (z, mirror) = (data[bin], data[(size - bin) % size]);
+            (
+                Complex::new(z.re + mirror.re, z.im - mirror.im).norm_sqr(),
+                Complex::new(z.re - mirror.re, z.im + mirror.im).norm_sqr(),
+            )
+        })
+        .unzip();
+    let bands = |power: &[f64]| {
+        let mut bands = BandEnergies::default();
+        bands.fill(power, 0.25, |bin| bin_hz(bin, size, rate));
+        bands.db
+    };
+    (bands(&mid), bands(&side))
+}
+
+/// A transform bin's centre, in hertz.
+#[allow(clippy::cast_precision_loss)]
+fn bin_hz(bin: usize, size: usize, rate: f64) -> f64 {
+    bin as f64 * rate / size as f64
+}
+
+/// ⛔ **Rule 3: whether two renders are one preset counted twice.** ⚠ Only bands within
+/// [`BAND_FLOOR_DB`] of either render's loudest are compared: two noise floors that differ say
+/// nothing about two presets.
+#[must_use]
+pub fn alike(a: &Features, b: &Features) -> bool {
+    let loudest = a
+        .mid_db
+        .iter()
+        .chain(&a.side_db)
+        .chain(&b.mid_db)
+        .chain(&b.side_db)
+        .fold(f64::NEG_INFINITY, |m, x| m.max(*x));
+    let floor = loudest - BAND_FLOOR_DB;
+    let close = |x: &[f64; BANDS], y: &[f64; BANDS]| {
+        x.iter()
+            .zip(y)
+            .filter(|(p, q)| **p > floor || **q > floor)
+            .all(|(p, q)| (p - q).abs() < BAND_DB_APART)
+    };
+    close(&a.mid_db, &b.mid_db)
+        && close(&a.side_db, &b.side_db)
+        && (a.correlation - b.correlation).abs() < CORRELATION_APART
+}
+
+/// ⛔ **Rule 4: described** — every tag kind filled, one to eight macros, each on a control of
+/// the device it names (the chain's first when it names none).
+#[must_use]
+pub fn described(preset: &FactoryPreset, chain: &[String]) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    for (what, tags) in [
+        ("type", &preset.tags.kind),
+        ("genre", &preset.tags.genre),
+        ("character", &preset.tags.character),
+    ] {
+        if tags.iter().all(|tag| tag.trim().is_empty()) {
+            findings.push(Finding::Undescribed { what });
+        }
+    }
+    if preset.macros.is_empty() || preset.macros.len() > 8 {
+        findings.push(Finding::Macros {
+            count: preset.macros.len(),
+        });
+    }
+    for m in &preset.macros {
+        let device = m
+            .device
+            .as_deref()
+            .or_else(|| chain.first().map(String::as_str));
+        let known = device
+            .filter(|device| chain.iter().any(|c| c == device))
+            .and_then(registry::find)
+            .and_then(|spec| spec.index_of(&m.param))
+            .is_some();
+        if !known || m.label.trim().is_empty() {
+            findings.push(Finding::BadMacro {
+                param: m.param.clone(),
+            });
+        }
+    }
+    findings
+}
+
+/// ⛔ **Rule 6: where it came from** — `midi-master-library@<tag>` or `code:<generator>`, and
+/// nothing else.
+#[must_use]
+pub fn provenance(value: &str) -> Option<Finding> {
+    let ok = |rest: &str, allowed: fn(char) -> bool| !rest.is_empty() && rest.chars().all(allowed);
+    let fine = value
+        .strip_prefix("midi-master-library@")
+        .is_some_and(|tag| ok(tag, |c| c.is_ascii_alphanumeric() || "._-".contains(c)))
+        || value.strip_prefix("code:").is_some_and(|generator| {
+            ok(generator, |c| {
+                c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'
+            })
+        });
+    (!fine).then(|| Finding::Provenance {
+        value: value.to_owned(),
+    })
+}
+
+/// What one preset's render says, alone: its findings, and its features when it rendered clean.
+type Alone = (usize, Vec<Finding>, Option<Features>);
+
+/// ⛔ **One preset rendered and measured alone** — what can run beside the others.
+fn alone(library: &Library, dry: &Rendered, at: usize, rate: f64, window: (f64, f64)) -> Alone {
+    let preset = &library.presets[at];
+    let rendered = match render(dry, preset, rate) {
+        Ok(rendered) => rendered,
+        Err(error) => {
+            return (
+                at,
+                vec![Finding::Broken {
+                    detail: error.to_string(),
+                }],
+                None,
+            )
+        }
+    };
+    let mut found = clean(&rendered);
+    if found.contains(&Finding::NotFinite) {
+        return (at, found, None);
+    }
+    if let Some(finding) = in_window(&rendered, rate, window) {
+        found.push(finding);
+    }
+    (at, found, Some(features(&rendered, rate)))
+}
+
+/// ⛔⛔ **THE WHOLE GATE OVER ONE LIBRARY** — every preset's findings, by name. (Whose names
+/// they are is the clean-room gate's: `tests/the_clean_room.rs`.) ⚠ The library's phrase is made
+/// once; the renders run side by side (`crate::testing::in_parallel`); the near-copy comparison
+/// runs after, in the library's order, so the first of two alike is the one kept — ▶ one render
+/// after another took a minute and a half over the pair's 112.
+#[must_use]
+pub fn check(library: &Library, rate: f64) -> Vec<(String, Finding)> {
+    let dry = dry_phrase(library, rate);
+    let window = window(&dry, rate);
+    let indices: Vec<usize> = (0..library.presets.len()).collect();
+    let mut renders =
+        crate::testing::in_parallel(&indices, |at| Some(alone(library, &dry, *at, rate, window)));
+    renders.sort_by_key(|(at, _, _)| *at);
+    let mut findings = Vec::new();
+    let mut seen: Vec<(String, Features)> = Vec::new();
+    let mut names = std::collections::BTreeSet::new();
+    for ((_, rendered, mine), preset) in renders.into_iter().zip(&library.presets) {
+        let mut found = |finding: Finding| findings.push((preset.name.clone(), finding));
+        if !names.insert(preset.name.clone()) {
+            found(Finding::DuplicateName);
+        }
+        if let Some(finding) = provenance(&preset.provenance) {
+            found(finding);
+        }
+        for finding in described(preset, &library.chain) {
+            found(finding);
+        }
+        for finding in rendered {
+            found(finding);
+        }
+        if let Some(mine) = mine {
+            if let Some((other, _)) = seen.iter().find(|(_, theirs)| alike(&mine, theirs)) {
+                found(Finding::NearCopy { of: other.clone() });
+            }
+            seen.push((preset.name.clone(), mine));
+        }
+    }
+    findings
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::factory::parse;
+
+    const RATE: f64 = 48_000.0;
+
+    /// A library of Stance presets — Gain and Width, a device every build has — with `presets`
+    /// as its `[[preset]]` tables.
+    fn stance_library(presets: &str) -> Library {
+        let text = format!("[library]\ndevice = \"stance\"\ncategory = \"stereo\"\n{presets}");
+        parse("planted", &text).expect("the planted library parses")
+    }
+
+    fn preset(name: &str, provenance: &str, set: &str) -> String {
+        format!(
+            "[[preset]]\nname = \"{name}\"\ntags = {{ type = [\"bus\"], genre = [\"any\"], character = [\"clean\"] }}\n\
+             macros = [{{ label = \"Level\", param = \"gain\" }}]\nprovenance = \"{provenance}\"\n[preset.set]\n{set}\n"
+        )
+    }
+
+    /// ⛔⛔ **TASK-604's Verify: four planted failures, each caught by its own rule** — a silent
+    /// preset, a clipping one, two near-identical, and an outside sample's provenance — while a
+    /// good preset beside them passes.
+    #[test]
+    fn the_gate_catches_every_planted_failure_and_passes_a_good_preset() {
+        // ⚠ Silent as Stance can be: its gain and its mid trim both at −24 dB and the side gone,
+        // 48 dB under the phrase — nothing a producer browsing would hear.
+        let presets = [
+            preset("Good Width", "code:planted", "width = 150.0"),
+            preset(
+                "Silent",
+                "code:planted",
+                "gain = -24.0\nmid_trim = -24.0\nwidth = 0.0",
+            ),
+            preset("Hot", "code:planted", "gain = 24.0"),
+            preset("Twin A", "code:planted", "gain = -1.0\nwidth = 80.0"),
+            preset("Twin B", "code:planted", "gain = -1.1\nwidth = 80.0"),
+            preset(
+                "Borrowed",
+                "sample:a-sample-site/12345",
+                "gain = 2.0\nwidth = 120.0",
+            ),
+        ]
+        .concat();
+        let library = stance_library(&presets);
+        let findings = check(&library, RATE);
+        let of = |name: &str| -> Vec<&Finding> {
+            findings
+                .iter()
+                .filter(|(n, _)| n == name)
+                .map(|(_, f)| f)
+                .collect()
+        };
+        assert!(
+            of("Good Width").is_empty(),
+            "the good preset: {:?}",
+            of("Good Width")
+        );
+        assert!(
+            of("Silent")
+                .iter()
+                .any(|f| matches!(f, Finding::Loudness { .. })),
+            "the silent preset: {:?}",
+            of("Silent")
+        );
+        assert!(
+            of("Hot").iter().any(|f| matches!(f, Finding::Clips { .. })),
+            "the clipping preset: {:?}",
+            of("Hot")
+        );
+        assert_eq!(
+            of("Twin B"),
+            vec![&Finding::NearCopy {
+                of: "Twin A".to_owned()
+            }]
+        );
+        assert!(
+            of("Twin A").is_empty(),
+            "the first of two twins is not the copy"
+        );
+        assert_eq!(
+            of("Borrowed"),
+            vec![&Finding::Provenance {
+                value: "sample:a-sample-site/12345".to_owned()
+            }]
+        );
+    }
+
+    #[test]
+    fn an_undescribed_preset_and_a_macro_on_nothing_are_caught() {
+        let text = "[[preset]]\nname = \"Bare\"\nprovenance = \"code:planted\"\n\
+                    macros = [{ label = \"Ghost\", param = \"no_such_control\" }]\n[preset.set]\n";
+        let library = stance_library(text);
+        let findings = described(&library.presets[0], &library.chain);
+        assert!(findings.contains(&Finding::Undescribed { what: "type" }));
+        assert!(findings.contains(&Finding::Undescribed { what: "genre" }));
+        assert!(findings.contains(&Finding::Undescribed { what: "character" }));
+        assert!(findings.contains(&Finding::BadMacro {
+            param: "no_such_control".to_owned()
+        }));
+    }
+
+    #[test]
+    fn provenance_is_the_library_or_code_and_nothing_else() {
+        assert_eq!(provenance("code:wavelyne-authored"), None);
+        assert_eq!(provenance("midi-master-library@shared-v27"), None);
+        for bad in [
+            "",
+            "code:",
+            "code:Has Caps",
+            "midi-master-library@",
+            "sample:x",
+            "ir:hall.wav",
+            "preset:famous",
+        ] {
+            assert!(provenance(bad).is_some(), "{bad:?} passed");
+        }
+    }
+
+    #[test]
+    fn a_name_used_twice_is_caught() {
+        let presets = [
+            preset("Same", "code:planted", "width = 60.0"),
+            preset("Same", "code:planted", "width = 190.0"),
+        ]
+        .concat();
+        let library = stance_library(&presets);
+        let findings = check(&library, RATE);
+        assert!(findings.iter().any(|(_, f)| f == &Finding::DuplicateName));
+    }
+
+    /// ⛔ The one transform over mid and side reads what a transform of each alone reads.
+    #[test]
+    fn mid_and_side_through_one_transform_read_as_each_through_its_own() {
+        let (left, right) = phrase::stereo(RATE);
+        let render = Rendered {
+            left: left[..48_000].to_vec(),
+            right: right[..48_000].to_vec(),
+        };
+        let own_transform = |signal: &dyn Fn(f64, f64) -> f64| -> [f64; BANDS] {
+            let size = render.left.len().next_power_of_two();
+            let mut data = vec![Complex::ZERO; size];
+            for ((slot, l), r) in data.iter_mut().zip(&render.left).zip(&render.right) {
+                *slot = Complex::new(signal(*l, *r), 0.0);
+            }
+            fft::transform(&mut data);
+            let power: Vec<f64> = data[..size / 2].iter().map(|z| z.norm_sqr()).collect();
+            let mut bands = BandEnergies::default();
+            bands.fill(&power, 1.0, |bin| bin_hz(bin, size, RATE));
+            bands.db
+        };
+        let (mid, side) = bands_db(&render, RATE);
+        for (one, own) in [
+            (mid, own_transform(&|l, r| 0.5 * (l + r))),
+            (side, own_transform(&|l, r| 0.5 * (l - r))),
+        ] {
+            for (a, b) in one.iter().zip(&own) {
+                assert!((a - b).abs() < 1e-6, "{one:?}\n{own:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_subnormal_or_a_nan_sample_is_caught() {
+        let mut render = Rendered {
+            left: vec![0.1; 16],
+            right: vec![0.1; 16],
+        };
+        render.left[3] = f64::MIN_POSITIVE / 4.0;
+        assert_eq!(clean(&render), vec![Finding::Subnormal]);
+        render.right[5] = f64::NAN;
+        assert!(clean(&render).contains(&Finding::NotFinite));
+    }
+}

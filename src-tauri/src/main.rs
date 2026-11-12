@@ -29,6 +29,9 @@ mod finalcheck;
 // ⛔⛔ Wavelyne Grain Layers — its layers' files, its budget, its embedding and presets, TASK-466.
 mod grain_layers;
 mod hosting;
+// ⛔⛔ The low-end pair — Wavelyne Sub and Wavelyne Width linked, their factory libraries and
+// Sub's live face, TASK-607, TASK-610–612.
+mod lowend_pair;
 // ⛔⛔ MixSir paired — the phone's commands and its sidecar, TASK-437.
 mod phone;
 // ⛔⛔ Wavelyne Retro Record — its commands, its save and its opt-in triggers,
@@ -4767,8 +4770,16 @@ fn commit(
     // used to bump the counter here and nowhere else, so an undo, an open or a
     // peer's edit reached no other window.
     with_session(project, |session| {
+        let (kind, mut edits) = gesture;
+        // ⛔⛔ TASK-610: **the low-end pair follows every local gesture HERE**,
+        // under the same hold as the commit — a knob on either face, a pasted
+        // recipe, a factory preset, a recalled chain — so a linked Sub's
+        // crossover and its Widths' move as one undo step whichever door moved
+        // them. ⚠ Cheap for a gesture that reaches neither device, and refused
+        // in words for one that switches a Width's Link on with no Sub named.
+        wavelyne_app::pair::follow(session.project(), &mut edits)?;
         session
-            .commit(gesture, now_ms())
+            .commit((kind, edits), now_ms())
             .map_err(|error| error.to_string())
     })??;
     Ok(())
@@ -10725,7 +10736,9 @@ fn device_set_param(
         let found = track_in(session.project(), track_id)?;
         // ⛔ CRAPP5 — through `panel::set_param`, which completes a device whose
         // params were never written instead of padding them with zeros (a
-        // factory instrument's Engine 0 is Wavetable).
+        // factory instrument's Engine 0 is Wavetable). ⚠ The low-end pair's
+        // shared crossover is carried to the linked device by `commit`
+        // (`pair::follow`), as every gesture's is.
         wavelyne_app::panel::set_param(found, device_id, index, value)
             .ok_or_else(|| "that device does not have that control".to_owned())
     })
@@ -11384,23 +11397,37 @@ fn device_open_editor(
     // Wavelyne. Saying so is strictly better until TASK-100 lands.
     let track_id = parse_track(&track)?;
     let device_id = parse_device(&device)?;
+    open_editor_on(&window, &audio, &project, &plugins, track_id, device_id)
+}
+
+/// ⛔ **[`device_open_editor`]'s whole work, for a device already named** — also
+/// what the phone's *Generate* opens MIDI Master's window with (TASK-617,
+/// `phone::press`): the door's first rung needs its page.
+fn open_editor_on(
+    window: &WebviewWindow,
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    plugins: &tauri::State<'_, Plugins>,
+    track_id: wavelyne_project::id::TrackId,
+    device_id: wavelyne_project::id::DeviceId,
+) -> Result<(), String> {
     // ⛔ Through the one door, so opening an editor is also what tells the
     // compensation graph how late this device is — and the one reprojection
     // that carries it there, when the number moved.
-    if load_device(&audio, &project, &plugins, track_id, device_id, None)? {
-        reproject(&audio, &project)?;
+    if load_device(audio, project, plugins, track_id, device_id, None)? {
+        reproject(audio, project)?;
     }
 
     // ⛔ **The parent is the window the gesture came from**, so a plugin opened
     // from a detached editor is parented to *that* window rather than to the
     // main one — which is the whole of FR-008's promise for a hosted device.
-    let parent = native_handle(&window)?;
+    let parent = native_handle(window)?;
 
     // ⛔⛔ **CRT1 — THIS DEVICE'S OWN LOCK, NOT THE MAP'S.** The editor round
     // trip is up to the 10 s watchdog, and it used to run with every other
     // sandbox locked behind it — so a `device_remove` on the main thread froze
     // the application for as long as a plugin took to draw.
-    let entry = hosted_existing(&plugins, device_id)
+    let entry = hosted_existing(plugins, device_id)
         .ok_or_else(|| "that plugin is not loaded".to_owned())?;
     let reported = {
         let mut slot = entry.lock();
@@ -11420,7 +11447,7 @@ fn device_open_editor(
     // row: a window restored onto a monitor that has been unplugged is
     // unreachable, and restarting is the fix a producer reaches for.
     if let Ok(mut layout) = plugins.editors.lock() {
-        let monitors = editor_monitors(&window);
+        let monitors = editor_monitors(window);
         let placement = layout.opening_at(device_id, reported, &monitors);
         layout.remember(device_id, placement);
     }
@@ -14910,6 +14937,15 @@ fn main() {
             wave1_notes::glide_lane_get,
             wave1_notes::glide_lane_set,
             wave1_notes::scan_switches,
+            // ⛔ Phase M11 (TASK-607, TASK-610–612): the low-end pair.
+            lowend_pair::pair_view,
+            lowend_pair::pair_link,
+            lowend_pair::pair_unlink,
+            lowend_pair::pair_insert,
+            lowend_pair::factory_presets,
+            lowend_pair::factory_apply,
+            lowend_pair::pair_apply_preset,
+            lowend_pair::sub_view,
             // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
             storm::storm_view,
             storm::storm_set_map,

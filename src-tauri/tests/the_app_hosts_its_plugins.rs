@@ -925,8 +925,16 @@ fn a_refused_state_is_marked_and_opening_the_plugin_clears_it() {
         "a plugin that refused its saved state is not marked — the next Save captures its \
          defaults over the producer's settings"
     );
+    // ⚠ TASK-617: the command's work is `open_editor_on`, which the phone's *Generate* opens
+    // MIDI Master's window through too — so the command must go through it, and it must clear
+    // the mark, whichever opened the window.
     assert!(
-        body(&main, "device_open_editor").contains("entry.edited()"),
+        body(&main, "device_open_editor").contains("open_editor_on("),
+        "`device_open_editor` no longer opens the window through `open_editor_on`, so this \
+         checks nothing"
+    );
+    assert!(
+        body(&main, "open_editor_on").contains("entry.edited()"),
         "opening a plugin's own window never lets its state be captured again"
     );
 }

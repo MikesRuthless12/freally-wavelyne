@@ -1199,6 +1199,8 @@ fn the_busiest_studios_masters_are_made_at_four_times_real_time() {
         ));
         let _ = std::fs::remove_dir_all(&folder);
         let started = Instant::now();
+        // ⚠ When the mix (file 1) gave way to the masters, so a slow export says which half.
+        let mixed = std::sync::Mutex::new(None::<f64>);
         let made = masters::export(
             project,
             &mixer,
@@ -1207,10 +1209,22 @@ fn the_busiest_studios_masters_are_made_at_four_times_real_time() {
             &ticked,
             0.0,
             &mut |_| Box::new(NoVoices),
-            &|_| {},
+            &|progress| {
+                if progress.file > 1 {
+                    if let Ok(mut at) = mixed.lock() {
+                        at.get_or_insert_with(|| started.elapsed().as_secs_f64());
+                    }
+                }
+            },
         )
         .expect("the masters are made");
         let took = started.elapsed().as_secs_f64();
+        if let Some(mix) = mixed.lock().ok().and_then(|at| *at) {
+            println!(
+                "  (the mix in {mix:.2} s, the three masters in {:.2} s)",
+                took - mix
+            );
+        }
         let _ = std::fs::remove_dir_all(&folder);
         assert_eq!(made.masters.len(), 3, "a master for each destination");
         best = best.min(took);

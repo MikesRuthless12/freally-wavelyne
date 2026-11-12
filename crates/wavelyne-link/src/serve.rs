@@ -110,6 +110,17 @@ pub enum Route {
     /// one payoff that needs it is the reference check at the desk; nothing
     /// else on the page depends on it, and it needs the secret like the stems.
     Stream,
+    /// ⛔⛔ **Whether the phone may show *Generate*** — TASK-617 (TASK-437N):
+    /// the desk's MIDI Master has the command door, said by the application
+    /// ([`crate::mixsir::DOOR_OPEN`]). ⚠ Behind the secret, like everything
+    /// about the session.
+    Door,
+    /// ⛔⛔ **The phone pressed *Generate*** — TASK-617: passed to the
+    /// application as one line ([`crate::mixsir::PRESSED`]), and refused like
+    /// an unknown route while the door is shut. ⚠ A `GET` with an effect, and
+    /// safe as one: it carries the secret, which nothing but the page holds,
+    /// so no prefetch or stray link can make it.
+    Generate,
 }
 
 /// Which encoding a download is asked for in.
@@ -154,6 +165,8 @@ pub fn route(target: &str) -> Option<Route> {
         "/" | "/index.html" => Some(Route::Page),
         "/manifest" => Some(Route::Manifest),
         "/stream" => Some(Route::Stream),
+        "/door" => Some(Route::Door),
+        "/generate" => Some(Route::Generate),
         _ => {
             // ⛔ **A whole-string match against a fixed table** — see
             // [`assets::find`]. Nothing is stripped, decoded or joined to a
@@ -202,7 +215,9 @@ pub fn compiled_in(route: Route) -> Option<(&'static str, &'static [u8])> {
     match route {
         Route::Page => Some((page::CONTENT_TYPE, page::html().as_bytes())),
         Route::Asset(asset) => Some((asset.content_type, asset.bytes)),
-        Route::Manifest | Route::Stem { .. } | Route::Stream => None,
+        Route::Manifest | Route::Stem { .. } | Route::Stream | Route::Door | Route::Generate => {
+            None
+        }
     }
 }
 
@@ -575,6 +590,23 @@ mod tests {
     }
 
     #[test]
+    fn the_door_and_the_press_are_routes_and_they_need_the_secret() {
+        // ⛔ TASK-617: whether MIDI Master has the door, and the press itself,
+        // are the session's — a stranger on the Wi-Fi can neither learn that
+        // the desk generates nor make it.
+        for (path, want) in [("/door", Route::Door), ("/generate", Route::Generate)] {
+            let found = route(path).unwrap_or_else(|| panic!("⛔ `{path}` is not a route"));
+            assert_eq!(found, want);
+            assert_eq!(route(&format!("{path}?t=abc")), Some(want));
+            assert!(found.needs_token(), "{path} is served without the secret");
+            assert!(compiled_in(found).is_none());
+            for near in [format!("{path}/"), format!("{path}s"), format!("{path}/0")] {
+                assert_eq!(route(&near), None, "{near} was accepted as a route");
+            }
+        }
+    }
+
+    #[test]
     fn the_application_pairs_on_this_port_and_reads_these_signals() {
         // ⛔⛔ **WRITTEN TWICE ON PURPOSE, HELD TO ONE VALUE HERE.** The QR the
         // application draws carries `PORT`, and it waits for `READY` and reads
@@ -588,6 +620,15 @@ mod tests {
         for line in [
             format!("pub const PORT: u16 = {PORT};"),
             format!("pub const READY: &str = \"{}\";", crate::mixsir::READY),
+            format!("pub const PRESSED: &str = \"{}\";", crate::mixsir::PRESSED),
+            format!(
+                "pub const DOOR_OPEN: &str = \"{}\";",
+                crate::mixsir::DOOR_OPEN
+            ),
+            format!(
+                "pub const DOOR_SHUT: &str = \"{}\";",
+                crate::mixsir::DOOR_SHUT
+            ),
             format!(
                 "pub const PORT_TAKEN: i32 = {};",
                 crate::mixsir::exit::PORT_TAKEN

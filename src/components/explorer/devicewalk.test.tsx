@@ -167,7 +167,8 @@ describe('⛔ TASK-437I — the device list is a grid', () => {
 
     const grid = screen.getByTestId('browser-devices');
     expect(grid).toHaveAttribute('role', 'grid');
-    expect(grid).toHaveAttribute('aria-colcount', '5');
+    // ⚠ Six since TASK-610: Wavelyne Sub's and Width's rows carry Insert the pair as a cell.
+    expect(grid).toHaveAttribute('aria-colcount', '6');
     expect(within(grid).getAllByRole('row')).toHaveLength(DEVICES.length);
     expect(within(grid).queryAllByRole('option')).toHaveLength(0);
 

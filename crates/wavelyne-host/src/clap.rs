@@ -53,8 +53,8 @@ use clack_extensions::params::{ParamInfoBuffer, ParamInfoFlags, PluginParams};
 use clack_extensions::render::{PluginRender, RenderMode};
 use clack_extensions::state::PluginState;
 use clack_host::events::event_types::{
-    MidiEvent, NoteChokeEvent, NoteOffEvent, NoteOnEvent, ParamValueEvent, TransportEvent,
-    TransportFlags,
+    MidiEvent, NoteChokeEvent, NoteExpressionEvent, NoteExpressionType, NoteOffEvent, NoteOnEvent,
+    ParamValueEvent, TransportEvent, TransportFlags,
 };
 use clack_host::events::Match;
 use clack_host::plugin::PluginDescriptor;
@@ -239,6 +239,13 @@ pub struct ClapDevice {
     /// — R3-8, the M3 review of 2026-10-31. `None`: no port declares it, and
     /// the track's wheels reach nothing — see [`midi_port`].
     midi_port: Option<u16>,
+    /// ⛔⛔ **Whether the note port the notes go to speaks CLAP's own dialect** — TASK-618,
+    /// read at every activation with [`Self::midi_port`]. Only then is a note's own
+    /// expression a CLAP note expression; see [`takes_expressions`].
+    expressions: bool,
+    /// ⛔ **The id each key was last struck with** — TASK-618, one per strike, for a plugin that
+    /// takes note expression: see `crate::noteids::NoteIds`.
+    note_ids: crate::noteids::NoteIds,
 }
 
 impl ClapDevice {
@@ -366,6 +373,8 @@ impl ClapDevice {
             pending: PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS),
             steady_time: 0,
             midi_port: None,
+            expressions: false,
+            note_ids: crate::noteids::NoteIds::new(),
         })
     }
 
@@ -706,6 +715,69 @@ fn push_wheel(events: &mut EventBuffer, event: &Event, time: u32, port: Option<u
     }
 }
 
+/// ⛔⛔ **WHETHER THE NOTES' PORT TAKES CLAP'S NOTE EXPRESSIONS** — TASK-618. Every note goes
+/// to input port 0 (`process`), so its expressions can only reach a voice there, and only
+/// through CLAP's own dialect: the MIDI dialects carry no note expression.
+fn takes_expressions(dialects: &[NoteDialects]) -> bool {
+    dialects
+        .first()
+        .is_some_and(|port| port.contains(NoteDialects::CLAP))
+}
+
+/// ⛔ **Wavelyne's kind of note expression as CLAP's** — TASK-618. The values are already in
+/// CLAP's units ([`crate::device::NoteExpressionKind`]).
+const fn clap_expression(kind: crate::device::NoteExpressionKind) -> NoteExpressionType {
+    match kind {
+        crate::device::NoteExpressionKind::Pressure => NoteExpressionType::Pressure,
+        crate::device::NoteExpressionKind::Brightness => NoteExpressionType::Brightness,
+        crate::device::NoteExpressionKind::Tuning => NoteExpressionType::Tuning,
+        crate::device::NoteExpressionKind::Pan => NoteExpressionType::Pan,
+    }
+}
+
+/// ⛔⛔ **A NOTE'S OWN EXPRESSION, AS THIS PLUGIN CAN HEAR IT** — TASK-618: a CLAP note
+/// expression on the notes' port when it speaks CLAP's dialect; else a note's pressure as
+/// MIDI's poly aftertouch on the port that hears MIDI (lossless per key); else nothing — the
+/// fallback every plugin had, and never the whole channel's wheel.
+fn push_expression(
+    events: &mut EventBuffer,
+    event: &Event,
+    time: u32,
+    expressions: bool,
+    midi_port: Option<u16>,
+    id: i32,
+) {
+    let Event::NoteExpression {
+        channel,
+        key,
+        kind,
+        value,
+        ..
+    } = *event
+    else {
+        return;
+    };
+    if expressions {
+        events.push(&NoteExpressionEvent::new(
+            time,
+            note_target(channel, key, id),
+            clap_expression(kind),
+            kind.clamp(value),
+        ));
+    } else if let (Some(port), Some(data)) = (midi_port, event.poly_pressure_bytes()) {
+        events.push(&MidiEvent::new(time, port, data));
+    }
+}
+
+/// ⛔ **The note a CLAP event is for**: port 0 (where every note goes), its channel and key,
+/// and the strike's own id (see `crate::noteids::NoteIds`).
+/// ⚠ `-1` (no id: a plugin without note expression, or a key never struck) is the wildcard, as
+/// every note went out before.
+fn note_target(channel: u8, key: u8, id: i32) -> Pckn {
+    let note = u32::try_from(id).map_or(Match::All, Match::Specific);
+    Pckn::new(0_u16, u16::from(channel), u16::from(key), note)
+}
+
 /// Turn Wavelyne's transport into the one CLAP event that carries it.
 fn transport_event(transport: &crate::device::TransportInfo) -> TransportEvent {
     let mut flags = TransportFlags::HAS_TEMPO
@@ -782,7 +854,10 @@ impl Device for ClapDevice {
         // ⛔⛔ R3-8: and which note port hears MIDI — read here, where the
         // ports a plugin rescanned since it loaded are the ones it processes
         // with. See `midi_port`.
-        self.midi_port = midi_port(&input_note_dialects(&mut self.instance));
+        let dialects = input_note_dialects(&mut self.instance);
+        self.midi_port = midi_port(&dialects);
+        // ⛔ TASK-618: and whether the notes' port takes CLAP's note expressions.
+        self.expressions = takes_expressions(&dialects);
         Ok(())
     }
 
@@ -973,16 +1048,21 @@ impl Device for ClapDevice {
         for event in block.events_in {
             let time = event.sample_offset().min(frames.saturating_sub(1) as u32);
             match *event {
+                // ⛔ TASK-618: each strike its own id, for a plugin that takes note
+                // expression — its off, its choke and its expressions name that one.
                 Event::NoteOn {
                     channel,
                     key,
                     velocity,
                     ..
-                } => self.events_in.push(&NoteOnEvent::new(
-                    time,
-                    Pckn::new(0_u16, u16::from(channel), u16::from(key), Match::All),
-                    velocity,
-                )),
+                } => {
+                    let id = self.note_ids.strike(self.expressions, channel, key);
+                    self.events_in.push(&NoteOnEvent::new(
+                        time,
+                        note_target(channel, key, id),
+                        velocity,
+                    ));
+                }
                 Event::NoteOff {
                     channel,
                     key,
@@ -990,12 +1070,20 @@ impl Device for ClapDevice {
                     ..
                 } => self.events_in.push(&NoteOffEvent::new(
                     time,
-                    Pckn::new(0_u16, u16::from(channel), u16::from(key), Match::All),
+                    note_target(
+                        channel,
+                        key,
+                        self.note_ids.of(self.expressions, channel, key),
+                    ),
                     velocity,
                 )),
                 Event::NoteChoke { channel, key, .. } => self.events_in.push(&NoteChokeEvent::new(
                     time,
-                    Pckn::new(0_u16, u16::from(channel), u16::from(key), Match::All),
+                    note_target(
+                        channel,
+                        key,
+                        self.note_ids.of(self.expressions, channel, key),
+                    ),
                 )),
                 Event::ParamValue { id, normalized, .. } => {
                     let Some(clap_id) = ClapId::from_raw(id.0) else {
@@ -1023,6 +1111,15 @@ impl Device for ClapDevice {
                 | Event::ChannelPressure { .. } => {
                     push_wheel(&mut self.events_in, event, time, self.midi_port);
                 }
+                // ⛔⛔ TASK-618: a note's own expression, per note — see `push_expression`.
+                Event::NoteExpression { channel, key, .. } => push_expression(
+                    &mut self.events_in,
+                    event,
+                    time,
+                    self.expressions,
+                    self.midi_port,
+                    self.note_ids.of(self.expressions, channel, key),
+                ),
             }
         }
 
@@ -1488,6 +1585,143 @@ mod tests {
             process.contains("push_wheel(") && process.contains("self.midi_port"),
             "`process` does not send the wheels to the port that hears MIDI"
         );
+    }
+
+    /// ⛔⛔ **A NOTE'S OWN EXPRESSION REACHES ITS OWN VOICE, OR NOTHING** — TASK-618: a CLAP
+    /// note expression on port 0 when it speaks CLAP's dialect, a note's pressure as MIDI's
+    /// poly aftertouch on a MIDI-only port, and the other three left out there — never the
+    /// whole channel's wheel.
+    #[test]
+    fn a_notes_own_expression_reaches_its_voice_or_nothing() {
+        use crate::device::NoteExpressionKind;
+        let expression = |kind, value| Event::NoteExpression {
+            sample_offset: 0,
+            channel: 0,
+            key: 61,
+            kind,
+            value,
+        };
+        // ⛔ CLAP's own dialect: each kind as its own note expression, at its key.
+        assert!(takes_expressions(
+            &[NoteDialects::CLAP | NoteDialects::MIDI]
+        ));
+        let mut events = EventBuffer::with_capacity(8);
+        for (kind, value) in [
+            (NoteExpressionKind::Pressure, 0.75),
+            (NoteExpressionKind::Brightness, 0.25),
+            (NoteExpressionKind::Tuning, -1.5),
+            (NoteExpressionKind::Pan, 0.9),
+        ] {
+            push_expression(&mut events, &expression(kind, value), 5, true, Some(0), -1);
+        }
+        let landed: Vec<_> = (0..events.len())
+            .filter_map(|at| {
+                let event = events.get(at)?;
+                let note = event.as_event::<NoteExpressionEvent>()?;
+                Some((event.header().time(), note.expression_type(), note.value()))
+            })
+            .collect();
+        assert_eq!(
+            landed,
+            vec![
+                (5, Some(NoteExpressionType::Pressure), 0.75),
+                (5, Some(NoteExpressionType::Brightness), 0.25),
+                (5, Some(NoteExpressionType::Tuning), -1.5),
+                (5, Some(NoteExpressionType::Pan), 0.9),
+            ]
+        );
+        // ⚠ A value out of its range is held to it, and a NaN is at rest.
+        let mut events = EventBuffer::with_capacity(2);
+        push_expression(
+            &mut events,
+            &expression(NoteExpressionKind::Pressure, f64::NAN),
+            0,
+            true,
+            None,
+            -1,
+        );
+        let rest = events.get(0).and_then(|event| {
+            event
+                .as_event::<NoteExpressionEvent>()
+                .map(NoteExpressionEvent::value)
+        });
+        assert_eq!(rest, Some(0.0));
+
+        // ⛔ A port that speaks only MIDI: the pressure as poly aftertouch, the rest left out.
+        assert!(!takes_expressions(&[
+            NoteDialects::MIDI,
+            NoteDialects::CLAP
+        ]));
+        let mut events = EventBuffer::with_capacity(4);
+        for kind in NoteExpressionKind::ALL {
+            push_expression(&mut events, &expression(kind, 1.0), 2, false, Some(0), -1);
+        }
+        assert_eq!(
+            events.len(),
+            1,
+            "⛔ a MIDI-only port was handed what MIDI cannot say per key"
+        );
+        let midi = events
+            .get(0)
+            .and_then(|event| event.as_event::<MidiEvent>().map(MidiEvent::data));
+        assert_eq!(midi, Some([0xA0, 61, 127]));
+        // ⚠ And no port at all: nothing.
+        let mut events = EventBuffer::with_capacity(2);
+        push_expression(
+            &mut events,
+            &expression(NoteExpressionKind::Pressure, 1.0),
+            0,
+            false,
+            None,
+            -1,
+        );
+        assert!(events.is_empty());
+        assert!(!takes_expressions(&[]));
+        // ⚠ And the device does it: read at activation, sent from `process`.
+        assert!(method("activate").contains("self.expressions = takes_expressions("));
+        assert!(method("process").contains("push_expression("));
+    }
+
+    /// ⛔⛔ **A KEY STRUCK AGAIN IN ITS RELEASE IS A NEW NOTE TO A CLAP** — TASK-618, found by
+    /// M11's review beside the VST 3 one: every note and every expression went out with the
+    /// wildcard id, matched by key alone, so a key struck again while its last note still rang
+    /// in its release tail had its expression land on the releasing voice too. ⛔ Each strike
+    /// takes its own id (`NoteIds`, the table the VST 3 host uses), and its off, its choke and
+    /// its expressions name that one.
+    #[test]
+    fn a_key_struck_again_in_its_release_is_a_new_note_to_a_clap() {
+        use crate::device::NoteExpressionKind;
+        use crate::noteids::NoteIds;
+        let mut ids = NoteIds::new();
+        let first = ids.strike(true, 0, 60);
+        let again = ids.strike(true, 0, 60);
+        assert_ne!(first, again);
+        let mut events = EventBuffer::with_capacity(2);
+        let tuning = Event::NoteExpression {
+            sample_offset: 0,
+            channel: 0,
+            key: 60,
+            kind: NoteExpressionKind::Tuning,
+            value: 2.0,
+        };
+        push_expression(&mut events, &tuning, 0, true, None, ids.of(true, 0, 60));
+        let target = events.get(0).and_then(|event| {
+            event
+                .as_event::<NoteExpressionEvent>()
+                .map(|note| note.pckn())
+        });
+        let again = u32::try_from(again).expect("an id is never negative");
+        assert_eq!(
+            target.map(|pckn| pckn.note_id),
+            Some(Match::Specific(again)),
+            "⛔ the expression went to every C4 sounding, the releasing one too"
+        );
+        // ⚠ And a plugin without note expression is told no id, as it always was.
+        assert_eq!(note_target(0, 60, -1).note_id, Match::All);
+        // ⚠ The device numbers its strikes: note-ons take one, offs and expressions read it.
+        let process = method("process");
+        assert!(process.contains("self.note_ids.strike("), "{process}");
+        assert!(process.contains("self.note_ids.of("), "{process}");
     }
 
     /// ⛔ **And acted on between blocks**: the callback run, a changed latency

@@ -42,6 +42,8 @@ pub mod clipwindow;
 /// ⛔ The companion export — stems and MIDI any DAW can open, TASK-125.
 pub mod companion;
 pub mod crash;
+/// ⛔ The command door into a hosted Freally plugin — the phone's *Generate*, TASK-617.
+pub mod door;
 /// ⛔ What a track, several or the whole arrangement carry when they are
 /// dragged out of the window, as MIDI or as audio — TASK-367.
 pub mod dragout;
@@ -57,6 +59,8 @@ pub mod drumpads;
 pub mod editor;
 pub mod exporting;
 pub mod external;
+/// ⛔ The factory libraries, as a face lists them and puts one onto its device — TASK-612.
+pub mod factory;
 /// ⛔⛔ The Final check window's backend — Phase M6, TASK-417–419: a master for
 /// each destination, the Loudness Staircase and the Spec Gate.
 pub mod finalcheck;
@@ -86,6 +90,8 @@ pub mod notecapture;
 /// ⛔ PACK — up to 25 one-shots from any of the 1,648 instruments, auditioned,
 /// swapped and exported — TASK-382, FR-102A.
 pub mod pack;
+/// ⛔ The low-end pair: Wavelyne Sub and Wavelyne Width linked by one crossover (TASK-610).
+pub mod pair;
 /// ⛔ The arrangement's picker and its paint — TASK-437O.
 pub mod palette;
 pub mod panel;
@@ -139,6 +145,8 @@ pub mod store;
 /// ⛔⛔ Wavelyne Storm's map, presets and three layers as its face edits and renders them —
 /// TASK-467–469.
 pub mod storm;
+/// ⛔ Wavelyne Sub's face, live: its readings and the low-end analyser (TASK-607, TASK-611).
+pub mod subview;
 /// ⛔⛔ A suggestion on every card, and *Mix it for me* — TASK-420 (FR-128): by rule and
 /// measurement, no model; each applied as one `Operation`.
 pub mod suggest;

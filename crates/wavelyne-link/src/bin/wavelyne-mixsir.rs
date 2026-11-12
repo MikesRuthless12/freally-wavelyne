@@ -38,6 +38,15 @@
 //! process a *filename* would reintroduce exactly that, one process further out.
 //! Samples, not paths.
 //!
+//! ## ⛔ After the stems: the phone's *Generate* (TASK-617)
+//!
+//! `stdin` goes on carrying one kind of line: whether the desk's MIDI Master
+//! has the command door (`mixsir::DOOR_OPEN` / `DOOR_SHUT`), which `/door`
+//! answers the page. A press on `/generate` while it is open is one line back
+//! on `stdout` (`mixsir::PRESSED`), and the application, which hosts the
+//! plugin, presses it. ⚠ This process hosts nothing and learns nothing of the
+//! project: two words each way.
+//!
 //! ## ⛔ The pipe closing is the exit signal
 //!
 //! Exactly as `wavelyne-hostproc` documents: if Wavelyne dies, this process's `stdin`
@@ -47,6 +56,7 @@
 //! a song off a laptop whose owner has closed the application.
 
 use std::io::{Read, Write};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use wavelyne_link::mixsir::{self, Delivery};
 use wavelyne_link::pair::{Pairing, SECRET_BYTES};
@@ -59,6 +69,9 @@ use opus_pure as _;
 use wavelyne_audio as _;
 use rusty_mp3 as _;
 use thiserror as _;
+
+/// What the session's JSON routes answer as.
+const JSON: &str = "application/json; charset=utf-8";
 
 fn main() {
     let mut stdin = std::io::stdin().lock();
@@ -104,13 +117,22 @@ fn main() {
     // end — on *Stop*, on a quit, after a crash. ⚠ A thread of its own, so the
     // encode and the serving loop never have to look; the lock is let go first.
     drop(stdin);
-    std::thread::spawn(|| {
+    // ⛔⛔ **AND WHAT IT SAYS AFTER THEM: THE DOOR** — TASK-617. ⚠ Shut until the
+    // application says the desk's MIDI Master has it (`mixsir::DOOR_OPEN`).
+    let door = std::sync::Arc::new(AtomicBool::new(false));
+    let told = std::sync::Arc::clone(&door);
+    std::thread::spawn(move || {
         let mut input = std::io::stdin();
-        let mut ignored = [0_u8; 256];
+        let mut read = [0_u8; 256];
+        let mut lines = mixsir::Lines::default();
         loop {
-            match input.read(&mut ignored) {
+            match input.read(&mut read) {
                 Ok(0) | Err(_) => std::process::exit(0),
-                Ok(_) => {}
+                Ok(count) => lines.feed(&read[..count], |line| {
+                    if let Some(open) = mixsir::door_word(line) {
+                        told.store(open, Ordering::Relaxed);
+                    }
+                }),
             }
         }
     });
@@ -155,10 +177,7 @@ fn main() {
             Route::Page | Route::Asset(_) => {
                 serve::compiled_in(route).map(|(kind, bytes)| (kind.to_owned(), bytes.to_vec()))
             }
-            Route::Manifest => Some((
-                "application/json; charset=utf-8".to_owned(),
-                manifest.clone().into_bytes(),
-            )),
+            Route::Manifest => Some((JSON.to_owned(), manifest.clone().into_bytes())),
             Route::Stem { index, format } => delivery
                 .bytes(index, format)
                 .map(|(kind, bytes)| (kind.to_owned(), bytes.to_vec())),
@@ -170,6 +189,24 @@ fn main() {
                 }
                 ogg.as_ref()
                     .map(|bytes| (stream::CONTENT_TYPE.to_owned(), bytes.clone()))
+            }
+            Route::Door => Some((
+                JSON.to_owned(),
+                mixsir::door_json(door.load(Ordering::Relaxed)).into_bytes(),
+            )),
+            // ⛔ **Passed on only while the door is open**, and refused like an
+            // unknown route otherwise. ⚠ The line is the whole of what this
+            // process does: the press reaches the plugin through the
+            // application, which hosts it.
+            Route::Generate => {
+                if !door.load(Ordering::Relaxed) {
+                    return None;
+                }
+                let mut out = std::io::stdout();
+                writeln!(out, "{}", mixsir::PRESSED)
+                    .and_then(|()| out.flush())
+                    .ok()
+                    .map(|()| (JSON.to_owned(), mixsir::PRESS_JSON.as_bytes().to_vec()))
             }
         });
         if served.is_err() {

@@ -8,6 +8,65 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
+## [0.17.0] — 2026-11-12
+
+**The low end, as a pair — there are no downloads yet.** Two new devices made to
+work together: Wavelyne Sub puts a sub-bass under what you play, and Wavelyne
+Width widens what sits above it without ever thinning the mono sum. Link them, on
+one track or across two, and they share one crossover, so nothing below it is
+ever widened. The phone's mix gains a Generate key for the bundled MIDI Master,
+and a hosted plugin now hears each note's own expression.
+
+### Added
+
+- **Wavelyne Sub: a sub under the bass.** Sub 1 follows the pitch of what comes
+  in and plays a sine under it, shown in hertz or as a note, with its own attack,
+  decay and glide; Align keeps it in phase with the source, so the two never
+  cancel. Sub 2 takes a band of the source down an octave or two (or by
+  semitones) at Best, Balanced or Light quality, in mono or stereo, and Smooth at
+  0 keeps a kick's attack. Tone adds harmonics so the low end still reads on a
+  phone: Tube, Tape, Transistor or Rectifier, oversampled four times if you want.
+  Steady evens a bassline that jumps in level, band by band under 150 Hz, and Low
+  Mute takes the source's own low end away under the crossover. The face shows
+  the pitch it hears, each sub's level and an analyser of the low end at three
+  resolutions. Fifty factory presets.
+- **Wavelyne Width: wider, never thinner in mono.** Three bands, split at 400 Hz
+  and 4 kHz to start, each widened from 0 to 200 % with the mono sum left exactly
+  as it was; Strength sets how far the sides are pulled apart. Solo a band, hear
+  only what was added (Side) or prove the middle never moved (Mid). Level match
+  keeps a widened mono source as loud as it was, Active switches it in and out
+  without a click, and a correlation meter and a goniometer show the field. No
+  latency. Fifty factory presets.
+- **The pair.** In the browser, *Insert the pair* places Sub and then Width on a
+  track, linked. Linked, on one track or across two, they share one crossover:
+  move it on either face and both move. Width never widens below it; Width's face
+  shades the band Sub makes, and Sub's marks Width's crossover. Twelve pair
+  presets set both at once. **EIGHTY-FIVE OF THE NINETY-ONE ARE BUILT** now.
+- **Generate from your phone.** When the MIDI Master you host has its command
+  door (a coming MIDI Master build), the phone's mix page shows a Generate key:
+  press it and MIDI Master makes a new take at the desk, its window opening and
+  the take undone in its own history like any other. Until then the page says
+  nothing of generating.
+- **Each note's own expression reaches your plugins.** A note's own pressure and
+  timbre (the piano roll's per-note Mod Y and Mod X), its own bend, and a step's
+  fine pitch and pan reach a hosted CLAP plugin as note expressions and a VST 3
+  as note-expression events (pressure as polyphonic pressure), on that note
+  alone. A plugin that takes none hears what it did before; a CLAP that reads
+  only MIDI gets a note's pressure as polyphonic aftertouch.
+
+### Changed
+
+- **The device labels in Dutch, Arabic, Ukrainian and Russian** were read against
+  what each control does and rewritten where they were literal, or where two
+  controls shared one word.
+- **The getting-started screenshot** shows the new layout.
+
+### Security
+
+- **MixSir has one route with an effect at the desk**: the phone's Generate. It
+  needs the pairing's token like every other route, and while MIDI Master has no
+  door it is refused like a route that does not exist.
+
 ## [0.16.0] — 2026-11-09
 
 **Your mix on a phone, a new look, and ten new devices — there are no downloads
@@ -4994,6 +5053,14 @@ hashed, and then **retained rather than published**.
 | `v0.14.0` | New devices, wave one — the low end and the groove |
 | `v0.15.0` | New devices, wave two — instruments for the sound designer |
 | `v0.16.0` | New devices, wave three — a record button that reaches back in time, and find-similar across your sounds |
+| `v0.17.0` | The flagship standard and the low-end pair — Wavelyne Sub and Wavelyne Width, linked |
+| `v0.18.0` | Flagship EQ and dynamics — every EQ, compressor, limiter, de-esser and gate raised to the best of its kind, and Wavelyne Resonance |
+| `v0.19.0` | Flagship colour, space and motion — saturation, echo, reverb, modulation and filters raised; Wavelyne Shaper, Voice Changer and Echo Reverb |
+| `v0.20.0` | Wavelyne Wavetable — a flagship wavetable and hybrid synth |
+| `v0.21.0` | Wavelyne Analog, and the layered synth, the sampler, the drums and the player raised |
+| `v0.22.0` | Wavelyne Retake — Freally Retake's note editor and singer built in |
+| `v0.23.0` | Wavelyne Master, the repair suite and the spectral editor, and the models trained here |
+| `v0.24.0` | Every stock device and every factory preset to the flagship bar |
 | `v1.0.0-beta` | The beta — a new feature freeze, the whole app in one look and 18 languages, and this site rewritten. It repeats until the testing is done. No downloads on this page |
 | `v1.0.0-rc` | The release candidate — hardening, the full review sweep, and every feature tested in the release app, in Windows' engine and in macOS's and Linux's. It repeats until one survives clean |
 | `v1.0.0` | Stable and free, with Freally MIDI Master, Flipcopy and Takelight inside. Downloads open later |

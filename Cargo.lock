@@ -1454,7 +1454,7 @@ source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-
 
 [[package]]
 name = "freally-wavelyne"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "freally-drag",
  "getrandom 0.3.4",
@@ -3212,11 +3212,11 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-amp"
-version = "0.16.0"
+version = "0.17.0"
 
 [[package]]
 name = "wavelyne-app"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "engine",
  "freally-extract",
@@ -3241,7 +3241,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-audio"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "cpal",
  "crossbeam-channel",
@@ -3259,7 +3259,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-drumsynth"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "libm",
  "serde",
@@ -3269,7 +3269,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-dsp"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "freally-library",
  "wavelyne-amp",
@@ -3285,7 +3285,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-explorer"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "blake3",
  "serde",
@@ -3295,7 +3295,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-host"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "clack-extensions",
  "clack-host",
@@ -3311,7 +3311,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-hostproc"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "wavelyne-host",
  "wavelyne-project",
@@ -3319,7 +3319,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-ledger"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "wavelyne-project",
  "serde",
@@ -3328,7 +3328,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-link"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "miniz_oxide",
  "opus-pure",
@@ -3339,7 +3339,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-listensynth"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "libm",
  "wavelyne-drumsynth",
@@ -3350,7 +3350,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-project"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3362,7 +3362,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-score"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "engine",
  "freally-library",
@@ -3379,7 +3379,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-studio"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "serde",
  "ts-rs",

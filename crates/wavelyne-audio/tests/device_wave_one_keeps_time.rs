@@ -508,3 +508,100 @@ fn a_hosted_instrument_is_told_the_range_and_bends_where_glide_means() {
         "the slide did not land home"
     );
 }
+
+/// ⛔⛔ **TASK-613's Verify: the PDC null test with the low-end pair on a track.** Wavelyne Sub
+/// at Best — the band sub's frame, its longest latency but one — generating nothing, then
+/// Wavelyne Width at no width: the track nulls against an inverted dry copy to the last bit, so the
+/// delay Sub declared is the delay it has, and the mix held the copy to it. ⚠ With Tone's
+/// oversampler on as well (the longest), its half-band filters are not a wire, so the null is held
+/// to −60 dB of the copy — a single sample's error leaves −30 dB on this material. ⚠ And with Sub's subs on and Width wide the two no longer null: the pair
+/// is in the path, not beside it.
+#[test]
+fn the_low_end_pair_is_held_level_with_the_mix() {
+    let quiet_sub = controls("sub", &[("sub1_on", 0.0), ("quality", 0.0)]);
+    let no_width = controls(
+        "width",
+        &[("low_width", 0.0), ("mid_width", 0.0), ("high_width", 0.0)],
+    );
+    let rig = |sub: Vec<f64>, width: Vec<f64>, inverted: bool| {
+        let mut mixer = Mixer::new();
+        mixer.set_sample_rate(RATE);
+        listening(
+            &mut mixer,
+            "Bass",
+            vec![stock("sub", sub), stock("width", width)],
+        );
+        let dry = if inverted {
+            vec![HostedSlot {
+                key: INVERTER,
+                name: "Invert".to_owned(),
+                latency: 0,
+            }
+            .into()]
+        } else {
+            Vec::new()
+        };
+        listening(&mut mixer, "Dry", dry);
+        mixer
+    };
+    let nulled = render(&rig(quiet_sub.clone(), no_width.clone(), true), 400);
+    let residual = nulled
+        .iter()
+        .copied()
+        .enumerate()
+        .find(|(_, sample)| sample.abs() > FLOOR);
+    assert_eq!(
+        residual, None,
+        "⛔ Wavelyne Sub's latency was not held level with the mix"
+    );
+
+    // Oversampled too: within −60 dB of the copy.
+    let oversampled = controls(
+        "sub",
+        &[("sub1_on", 0.0), ("quality", 0.0), ("oversample", 1.0)],
+    );
+    // ⚠ Compared under about 6 kHz (an eight-sample average, three times): the material's naive
+    // saw reaches 24 kHz, and the oversampler's half-band filters rightly take its top octave away
+    // — −52 dB of the copy, all of it above 20 kHz. A sample's misalignment shows down here.
+    let low = |x: &[f32]| {
+        let mut y = x.to_vec();
+        for _ in 0..3 {
+            y = y.windows(8).map(|w| w.iter().sum::<f32>() / 8.0).collect();
+        }
+        y
+    };
+    #[allow(clippy::cast_precision_loss)]
+    let rms = |x: &[f32]| (x.iter().map(|s| s * s).sum::<f32>() / x.len().max(1) as f32).sqrt();
+    let left = low(&render(&rig(oversampled.clone(), no_width.clone(), true), 400)[4_096..]);
+    let copy = low(&render(&rig(oversampled, no_width.clone(), false), 400)[4_096..]);
+    let ratio = rms(&left) / rms(&copy).max(1e-9);
+    assert!(
+        ratio < 1e-3,
+        "⛔ oversampled, the pair left {:.1} dB of the copy",
+        20.0 * ratio.max(1e-12).log10()
+    );
+
+    let loud = render(&rig(quiet_sub, no_width, false), 400)
+        .iter()
+        .fold(0.0_f32, |a, s| a.max(s.abs()));
+    assert!(
+        loud > 0.3,
+        "the pair and an uninverted copy cancelled ({loud})"
+    );
+    let working = render(
+        &rig(
+            controls(
+                "sub",
+                &[("quality", 0.0), ("oversample", 1.0), ("sub1_gain", 0.0)],
+            ),
+            controls("width", &[("high_width", 200.0)]),
+            true,
+        ),
+        400,
+    );
+    let moved = working.iter().fold(0.0_f32, |a, s| a.max(s.abs()));
+    assert!(
+        moved > 0.01,
+        "the pair at work still nulled ({moved}): it is not in the path"
+    );
+}

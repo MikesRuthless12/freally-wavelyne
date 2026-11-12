@@ -178,6 +178,17 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ── The low-end pair (TASK-611) ──────────────────────────────────────────
+  //
+  // *Sub 1* and *Sub 2* are what the generators are called in every Latin-script language: *sub*
+  // is the producer's word for the sub-bass everywhere, and the number is the generator's. The
+  // other scripts write it in their own letters (Саб, サブ, 서브, सब, جهير, 超低音). *Stereo* is the
+  // German, Indonesian, Italian, Dutch, Polish and Turkish word.
+  'controlLabels.sub1': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.sub2': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'lowEnd.sub1': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'lowEnd.sub2': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.stereo': ['de', 'id', 'it', 'nl', 'pl', 'tr'],
   // ── Final check's layout (TASK-437C) ─────────────────────────────────────
   //
   // "Masters" is the studio's word in French, Dutch and Brazilian Portuguese (les masters, de

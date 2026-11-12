@@ -504,6 +504,34 @@ describe('Settings ▸ MIDI ▸ pad controller', () => {
   });
 
   /**
+   * ⛔⛔ **ESC IS HEARD FROM THE FIRST FRAME LEARN ASKS** — M11's closeout, `ci:linux` (2026-11-12).
+   * ▶ The Esc listener went up in a passive effect, a task after the commit that showed the ask, so
+   * an Esc in between reached nothing and the ask stayed (the test above, red under load). ⛔ It is
+   * pressed here the moment the ask is in the page, before any later task runs.
+   */
+  it('⛔ Esc cancels from the moment the ask shows, not a task later', async () => {
+    controller([]);
+    render(<MidiSection />);
+    const learn = await screen.findByTestId('midi-pads-learn');
+    let pressed = false;
+    const watch = new MutationObserver(() => {
+      if (pressed || screen.queryByTestId('midi-pads-ask') === null) return;
+      pressed = true;
+      fireEvent.keyDown(window, { key: 'Escape' });
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+    fireEvent.click(learn);
+    await waitFor(() => {
+      expect(pressed).toBe(true);
+    });
+    watch.disconnect();
+    await waitFor(() => {
+      expect(screen.queryByTestId('midi-pads-ask')).toBeNull();
+    });
+    expect(sent()).toEqual([]);
+  });
+
+  /**
    * ⛔⛔ **ESC STILL CLOSES SETTINGS AFTER LEARN** — M3's closeout probe
    * (2026-10-31). ▶ Learn unmounted the key that held focus, so focus fell to
    * `<body>`: the first Esc cancelled Learn (its own window listener), and the

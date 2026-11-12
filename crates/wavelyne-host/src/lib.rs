@@ -76,6 +76,8 @@ pub mod editor;
 #[cfg(all(windows, feature = "hosting"))]
 pub mod hostwindow;
 pub mod identity;
+#[cfg(feature = "hosting")]
+mod noteids;
 pub mod paths;
 pub mod proto;
 pub mod sandbox;

@@ -1518,6 +1518,14 @@ mod tests {
                 channel: 0,
                 value: 0.25,
             },
+            // ⛔ TASK-618: and a note's own expression, for its key alone.
+            Event::NoteExpression {
+                sample_offset: 3,
+                channel: 0,
+                key: 60,
+                kind: wavelyne_host::device::NoteExpressionKind::Tuning,
+                value: 0.5,
+            },
         ];
         let request = AudioMessage {
             frames: 4,
@@ -1530,7 +1538,7 @@ mod tests {
         let (_, _, told) = heard.lock().expect("not poisoned").clone();
         assert_eq!(
             told, sent,
-            "⛔ the plugin was not handed the bend, the mod wheel and the pressure as sent"
+            "⛔ the plugin was not handed the bend, the mod wheel, the pressure and the note's own tuning as sent"
         );
     }
 }

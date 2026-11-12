@@ -8970,6 +8970,291 @@ const SIREN_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// ⛔⛔ `Wavelyne Sub`'s controls — Phase M11, TASK-605–607 and TASK-610 (PRD FR-195), in panel
+/// order; `devices::sub::controls` names each index. ⚠ The six a producer reaches for first (the
+/// two subs' levels, Tone, Steady, Blend, Output), then Sub 1's, Sub 2's, Tone's, the detector's,
+/// the pair's crossover and the levels.
+const SUB_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "sub1_gain",
+        "Sub 1",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -6.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "sub2_gain",
+        "Sub 2",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -6.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "tone",
+        "Tone",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "steady",
+        "Steady",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "blend",
+        "Blend",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -24.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("sub1_on", "Sub 1 On", &["Off", "On"], 1.0),
+    ParamSpec::choice("sub1_mode", "Sub 1 Mode", &["Track", "Fixed"], 0.0),
+    ParamSpec::new(
+        "sub1_freq",
+        "Sub 1 Freq",
+        Unit::Hertz,
+        20.0,
+        200.0,
+        45.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "attack",
+        "Attack",
+        Unit::Milliseconds,
+        0.1,
+        200.0,
+        1.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "decay",
+        "Decay",
+        Unit::Milliseconds,
+        20.0,
+        4_000.0,
+        400.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice("align", "Align", &["Off", "On"], 1.0),
+    ParamSpec::choice("low_mute", "Low Mute", &["Off", "On"], 0.0),
+    ParamSpec::choice("sub1_solo", "Sub 1 Solo", &["Off", "On"], 0.0),
+    ParamSpec::choice("readout", "Readout", &["Hz", "Note"], 0.0),
+    ParamSpec::choice("sub2_on", "Sub 2 On", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "sub2_freq",
+        "Sub 2 Freq",
+        Unit::Hertz,
+        20.0,
+        200.0,
+        50.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "sub2_width",
+        "Sub 2 Width",
+        Unit::Octaves,
+        0.25,
+        3.0,
+        1.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "smooth",
+        "Smooth",
+        Unit::Percent,
+        0.0,
+        100.0,
+        30.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "shift",
+        "Shift",
+        Unit::Semitones,
+        -24.0,
+        -1.0,
+        -12.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("polarity", "Polarity", &["Normal", "Inverted"], 0.0),
+    ParamSpec::choice("sub2_solo", "Sub 2 Solo", &["Off", "On"], 0.0),
+    ParamSpec::choice("stereo", "Stereo", &["Off", "On"], 0.0),
+    ParamSpec::choice("quality", "Quality", &["Best", "Balanced", "Light"], 1.0),
+    ParamSpec::choice(
+        "character",
+        "Character",
+        &["Tube", "Tape", "Transistor", "Rectifier"],
+        0.0,
+    ),
+    ParamSpec::choice("oversample", "Oversample", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "high_pass",
+        "High Pass",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        20.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "low_pass",
+        "Low Pass",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        400.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover",
+        "Crossover",
+        Unit::Hertz,
+        40.0,
+        300.0,
+        120.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "input",
+        "Input",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("resolution", "Resolution", &["Low", "Medium", "High"], 1.0),
+    ParamSpec::choice("bypass", "Bypass", &["Off", "On"], 0.0),
+];
+
+/// ⛔⛔ `Wavelyne Width`'s controls — Phase M11, TASK-608–610 (PRD FR-196, FR-197), in panel
+/// order; `devices::width::controls` names each index. ⚠ The three widths and Strength first —
+/// what a producer reaches for — then the crossovers, the solos, monitoring and levels, and the
+/// pair's link last.
+const WIDTH_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "low_width",
+        "Low Width",
+        Unit::Percent,
+        0.0,
+        200.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mid_width",
+        "Mid Width",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "high_width",
+        "High Width",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    // ⚠ Strength's and the crossovers' ranges and defaults are the widener's own
+    // (`wavelyne_studio::widen`), one source for the face and the core.
+    ParamSpec::new(
+        "strength",
+        "Strength",
+        Unit::None,
+        wavelyne_studio::widen::STRENGTH.0,
+        wavelyne_studio::widen::STRENGTH.1,
+        wavelyne_studio::widen::STRENGTH.2,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "crossover1",
+        "Crossover 1",
+        Unit::Hertz,
+        wavelyne_studio::widen::LOW_CROSS.0,
+        wavelyne_studio::widen::LOW_CROSS.1,
+        wavelyne_studio::widen::LOW_CROSS.2,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover2",
+        "Crossover 2",
+        Unit::Hertz,
+        wavelyne_studio::widen::HIGH_CROSS.0,
+        wavelyne_studio::widen::HIGH_CROSS.1,
+        wavelyne_studio::widen::HIGH_CROSS.2,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice("solo_low", "Solo Low", &["Off", "On"], 0.0),
+    ParamSpec::choice("solo_mid", "Solo Mid", &["Off", "On"], 0.0),
+    ParamSpec::choice("solo_high", "Solo High", &["Off", "On"], 0.0),
+    ParamSpec::choice("monitor", "Monitor", &["Stereo", "Side", "Mid"], 0.0),
+    ParamSpec::choice("level_match", "Level Match", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -24.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    // ⚠ Labelled *Active*, not *Power*: the roster's `power` label is an amp's power stage in
+    // every other language (*Endstufe*, *Étage de puissance*), and this is an on/off.
+    ParamSpec::choice("power", "Active", &["Off", "On"], 1.0),
+    ParamSpec::choice("link", "Link", &["Off", "On"], 0.0),
+];
+
 /// ⛔⛔ `Wavelyne Dispersion Delay`'s controls — Phase M9, TASK-462 (Freally Klaxon's plan, its
 /// FR-005–FR-008), in panel order; `devices::dispersion_delay::controls` names each index. ⚠ The
 /// ladder first (its stages, its curve, its band and its feedback), then the tape.
@@ -9868,6 +10153,34 @@ pub const ALL: &[DeviceSpec] = &[
         samples: &[],
         audition: None,
     },
+    // ⛔⛔ **The low-end pair** — Phase M11 (TASK-605–610), the first devices built under THE
+    // FLAGSHIP STANDARD: two devices linked by one crossover (PRD FR-195–FR-197). ⚠ Signature
+    // devices, as the waves' were: nothing on the roster generated a sub, and `Gain and Width`
+    // (Stance) is the utility while this is the band widener (TASK-600 (c) shares its algorithm).
+    DeviceSpec {
+        type_id: "sub",
+        name: "Wavelyne Sub",
+        what_it_is: "sub generator and bass enhancer: a sub that follows the bass's own pitch, an octave under a band, low end that reads on a phone",
+        domain: Domain::Audio,
+        category: Category::Signature,
+        status: Status::Built,
+        params: SUB_PARAMS,
+        face: Face::wide(Visual::Spectrum, 6),
+        samples: &[],
+        audition: None,
+    },
+    DeviceSpec {
+        type_id: "width",
+        name: "Wavelyne Width",
+        what_it_is: "stereo widener and stereo imager: three bands made wider than the speakers, the mono sum untouched",
+        domain: Domain::Audio,
+        category: Category::Signature,
+        status: Status::Built,
+        params: WIDTH_PARAMS,
+        face: Face::wide(Visual::StereoField, 4),
+        samples: &[],
+        audition: None,
+    },
     DeviceSpec {
         type_id: "runner",
         name: "Step Arpeggiator",
@@ -10436,7 +10749,10 @@ pub const ALL: &[DeviceSpec] = &[
 /// TASK-461–463).
 ///
 /// ▶ +1 on 2026-11-04: Wavelyne Grain Layers, device wave 2 (Phase M9, TASK-464–466).
-pub const ROSTER_SIZE: usize = 89;
+///
+/// ▶ 89 → 91 on 2026-11-12: Wavelyne Sub and Wavelyne Width, the low-end pair (Phase M11,
+/// TASK-605–610) — the first devices built under THE FLAGSHIP STANDARD.
+pub const ROSTER_SIZE: usize = 91;
 
 /// ⛔⛔ **THE DEVICES WITH A SIDE-CHAIN INPUT** — TASK-416.
 ///
@@ -10921,7 +11237,8 @@ mod tests {
         // Unison), three note devices (Groove, Chord Trigger, Glide) and the Groove Kit.
         assert_eq!(in_category(Category::CoreEffect).count(), 32);
         // ▶ Device wave 2 (TASK-462): Wavelyne Dispersion Delay, a signature device.
-        assert_eq!(in_category(Category::Signature).count(), 20);
+        // ▶ The low-end pair (TASK-605–610): Wavelyne Sub and Wavelyne Width.
+        assert_eq!(in_category(Category::Signature).count(), 22);
         assert_eq!(in_category(Category::NoteEffect).count(), 19);
         // ▶ Device wave 2 (TASK-467–469): Wavelyne Storm, an instrument.
         // ▶ Device wave 2 (TASK-461): Wavelyne Siren, an instrument.

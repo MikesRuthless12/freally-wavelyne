@@ -72,9 +72,15 @@ mod stereo;
 /// ⛔ `Wavelyne Storm` — rain, thunder and wind on a storm map (TASK-467–469). ⚠ Public for its
 /// map, presets and layers, which the app and the face read.
 pub mod storm;
+/// ⛔ `Wavelyne Sub` — a tracking sub, a band sub, Tone and Steady (TASK-605–607).
+mod sub;
+/// ⛔ Where each of Wavelyne Sub's live readings sits — `wavelyne_app::subview` reads by these.
+pub use sub::reading as sub_reading;
 mod time;
 mod timeline;
 mod wash;
+/// ⛔ `Wavelyne Width` — three bands widened, the mono sum untouched (TASK-608–610).
+mod width;
 
 /// ⛔ **The factory.** See [`crate::registry::build`], which is the only caller.
 pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice>> {
@@ -91,6 +97,8 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "dispersion_delay" => Box::new(dispersion_delay::DispersionDelay::new(spec)),
         "kick_carve" => Box::new(kick_carve::KickCarve::new(spec)),
         "bass_unison" => Box::new(bass_unison::BassUnison::new(spec)),
+        "sub" => Box::new(sub::Sub::new(spec)),
+        "width" => Box::new(width::Width::new(spec)),
         "groove" => Box::new(groove::Groove::new(spec)),
         "groove_kit" => Box::new(groove::GrooveKit::new(spec)),
         "chord_trigger" => Box::new(chord_trigger::ChordTrigger::new(spec)),

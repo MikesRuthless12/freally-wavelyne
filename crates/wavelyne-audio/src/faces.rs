@@ -33,10 +33,10 @@
 //! devices have the same ids, can never draw into a card on screen.
 
 use std::fmt;
-use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::OnceLock;
 
-use wavelyne_dsp::device::{Context, CHANNELS};
+use wavelyne_dsp::device::{Context, CHANNELS, READINGS};
 use wavelyne_dsp::ring::SampleRing;
 
 use crate::rack::DeviceKey;
@@ -175,6 +175,10 @@ pub struct FaceSlot {
     level_out: SampleRing,
     /// The correlation the device last measured, `f32` bits; NaN for none.
     correlation: AtomicU32,
+    /// ⛔ The device's own readings (`StockDevice::readings`), `f32` bits, and whether it has
+    /// any — the count written LAST, so a reader that sees it sees the values.
+    readings: [AtomicU32; READINGS],
+    readings_held: AtomicBool,
     /// The block's rate, `f32` bits.
     sample_rate: AtomicU32,
     /// The block's tempo, `f32` bits.
@@ -211,6 +215,8 @@ impl FaceSlot {
             reduction: SampleRing::new(HISTORY_SLOTS),
             level_out: SampleRing::new(HISTORY_SLOTS),
             correlation: AtomicU32::new(f32::NAN.to_bits()),
+            readings: std::array::from_fn(|_| AtomicU32::new(0)),
+            readings_held: AtomicBool::new(false),
             sample_rate: AtomicU32::new(0),
             tempo: AtomicU32::new(0),
             meter: AtomicU32::new(0),
@@ -312,6 +318,23 @@ impl FaceSlot {
             buffer[filled..].fill(0.0);
         }
         filled
+    }
+
+    /// ⛔ **The device's own readings, after its block.** The audio thread: relaxed stores, the
+    /// flag last.
+    pub(crate) fn take_readings(&self, values: &[f32; READINGS]) {
+        for (slot, value) in self.readings.iter().zip(values) {
+            slot.store(value.to_bits(), Ordering::Relaxed);
+        }
+        self.readings_held.store(true, Ordering::Release);
+    }
+
+    /// The device's own readings from its last block, or `None` for a device that has none.
+    #[must_use]
+    pub fn readings(&self) -> Option<[f32; READINGS]> {
+        self.readings_held.load(Ordering::Acquire).then(|| {
+            std::array::from_fn(|at| f32::from_bits(self.readings[at].load(Ordering::Relaxed)))
+        })
     }
 
     /// ⛔ **The blocks since `since`**, oldest first, into `out` — the NEWEST
@@ -525,6 +548,8 @@ impl FaceBank {
                 .store(slot.level_out.written(), Ordering::Relaxed);
             slot.correlation
                 .store(f32::NAN.to_bits(), Ordering::Relaxed);
+            // ⚠ The last occupant's readings are never the new one's.
+            slot.readings_held.store(false, Ordering::Relaxed);
             // ⛔ Release: the words above are visible to whoever sees the kind.
             slot.kind.store(kind, Ordering::Release);
             changed = true;

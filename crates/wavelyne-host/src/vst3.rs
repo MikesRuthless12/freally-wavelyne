@@ -65,14 +65,16 @@ use std::collections::HashMap;
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};
 
+use crate::noteids::NoteIds;
 use vst3::Steinberg::Vst::{
     BusDirections_, IAudioProcessor, IAudioProcessorTrait, IComponent, IComponentHandler,
     IComponentHandlerTrait, IComponentTrait, IConnectionPoint, IConnectionPointTrait,
     IEditController, IEditControllerTrait, IEventList, IEventListTrait, IHostApplication,
-    IHostApplicationTrait, IMidiMapping, IMidiMappingTrait, IParamValueQueue,
-    IParamValueQueueTrait, IParameterChanges, IParameterChangesTrait, MediaTypes_, ParamID,
-    ParamValue, ParameterInfo, ParameterInfo_, ProcessContext, ProcessContext_, ProcessData,
-    ProcessModes_, ProcessSetup, String128, SymbolicSampleSizes_, ViewType,
+    IHostApplicationTrait, IMidiMapping, IMidiMappingTrait, INoteExpressionController,
+    IParamValueQueue, IParamValueQueueTrait, IParameterChanges, IParameterChangesTrait,
+    MediaTypes_, ParamID, ParamValue, ParameterInfo, ParameterInfo_, ProcessContext,
+    ProcessContext_, ProcessData, ProcessModes_, ProcessSetup, String128, SymbolicSampleSizes_,
+    ViewType,
 };
 use vst3::Steinberg::{
     char16, char8, int32, int64, kInvalidArgument, kPlatformTypeHWND, kPlatformTypeNSView,
@@ -1060,6 +1062,13 @@ pub struct Vst3Device {
     /// pressure and the pitch wheel reach one at all. ⚠ `None` where the
     /// plugin maps nothing — it then hears nothing, which is its choice.
     midi_map: Vec<Option<ParamID>>,
+    /// ⛔⛔ **WHETHER IT TAKES NOTE EXPRESSION** — TASK-618: its controller implements
+    /// `INoteExpressionController`, asked once at load. Only then do its notes carry an id
+    /// ([`NoteIds`]) and a note's timbre, tuning and pan reach it as note expression values;
+    /// a note's pressure reaches every VST 3 as poly pressure ([`push_expression`]).
+    expressions: bool,
+    /// ⛔ **The id each key was last struck with** — TASK-618, one per strike: see [`NoteIds`].
+    note_ids: NoteIds,
 }
 
 impl std::fmt::Debug for Vst3Device {
@@ -1244,6 +1253,10 @@ impl Vst3Device {
         let layout = read_layout(&component);
         let params = controller.as_ref().map(read_params).unwrap_or_default();
         let midi_map = controller.as_ref().map(read_midi_map).unwrap_or_default();
+        // ⛔ TASK-618: whether a note's own expression can reach it as note expression.
+        let expressions = controller
+            .as_ref()
+            .is_some_and(|controller| controller.cast::<INoteExpressionController>().is_some());
         let values = params
             .iter()
             .map(|info| (info.id, info.default_normalized))
@@ -1294,6 +1307,8 @@ impl Vst3Device {
             project_samples: 0,
             offline: false,
             midi_map,
+            expressions,
+            note_ids: NoteIds::new(),
         })
     }
 
@@ -2252,24 +2267,63 @@ impl Device for Vst3Device {
         );
         for event in block.events_in {
             let offset = i32::try_from(event.sample_offset()).unwrap_or(0);
+            // ⛔ TASK-618: a strike takes a new id, and its off, choke and expressions the one
+            // it took — see `NoteIds`.
+            let expressions = self.expressions;
             match *event {
                 Event::NoteOn {
                     channel,
                     key,
                     velocity,
                     ..
-                } => push_note(&self.events_in, offset, channel, key, velocity, true),
+                } => {
+                    let id = self.note_ids.strike(expressions, channel, key);
+                    push_note(&self.events_in, offset, channel, key, velocity, true, id);
+                }
                 Event::NoteOff {
                     channel,
                     key,
                     velocity,
                     ..
-                } => push_note(&self.events_in, offset, channel, key, velocity, false),
+                } => push_note(
+                    &self.events_in,
+                    offset,
+                    channel,
+                    key,
+                    velocity,
+                    false,
+                    self.note_ids.of(expressions, channel, key),
+                ),
                 // ⚠ VST 3 has no choke. A note-off at zero velocity is the
                 // closest honest translation, and it is what every host does.
                 Event::NoteChoke { channel, key, .. } => {
-                    push_note(&self.events_in, offset, channel, key, 0.0, false);
+                    push_note(
+                        &self.events_in,
+                        offset,
+                        channel,
+                        key,
+                        0.0,
+                        false,
+                        self.note_ids.of(expressions, channel, key),
+                    );
                 }
+                // ⛔⛔ TASK-618: a note's own expression, per note — see `push_expression`.
+                Event::NoteExpression {
+                    channel,
+                    key,
+                    kind,
+                    value,
+                    ..
+                } => push_expression(
+                    &self.events_in,
+                    offset,
+                    channel,
+                    key,
+                    kind,
+                    value,
+                    self.note_ids.of(expressions, channel, key),
+                    expressions,
+                ),
                 Event::ParamValue { id, normalized, .. } => {
                     let _ = self
                         .changes_in
@@ -2548,6 +2602,7 @@ fn push_note(
     key: u8,
     velocity: f64,
     on: bool,
+    id: int32,
 ) {
     let mut event = vst3::Steinberg::Vst::Event {
         busIndex: 0,
@@ -2566,7 +2621,7 @@ fn push_note(
                 tuning: 0.0,
                 velocity: velocity as f32,
                 length: 0,
-                noteId: -1,
+                noteId: id,
             },
         },
     };
@@ -2576,15 +2631,88 @@ fn push_note(
                 channel: i16::from(channel),
                 pitch: i16::from(key),
                 velocity: velocity as f32,
-                noteId: -1,
+                noteId: id,
                 tuning: 0.0,
             },
         };
     }
+    push_event(list, event);
+}
+
+/// One event onto the list, while it has room.
+fn push_event(list: &ComWrapper<EventList>, event: vst3::Steinberg::Vst::Event) {
     let mut events = list.events.borrow_mut();
     if events.len() < crate::device::MAX_BLOCK_EVENTS {
         events.push(event);
     }
+}
+
+/// ⛔ **Wavelyne's kind of note expression as VST 3's type** — TASK-618. `None` for
+/// pressure, which VST 3 carries as its own poly-pressure event instead.
+fn vst3_expression_type(
+    kind: crate::device::NoteExpressionKind,
+) -> Option<vst3::Steinberg::Vst::NoteExpressionTypeID> {
+    use vst3::Steinberg::Vst::NoteExpressionTypeIDs_ as Types;
+    match kind {
+        crate::device::NoteExpressionKind::Pressure => None,
+        crate::device::NoteExpressionKind::Brightness => Some(Types::kBrightnessTypeID),
+        crate::device::NoteExpressionKind::Tuning => Some(Types::kTuningTypeID),
+        crate::device::NoteExpressionKind::Pan => Some(Types::kPanTypeID),
+    }
+}
+
+/// ⛔⛔ **A NOTE'S OWN EXPRESSION, AS THIS VST 3 CAN HEAR IT** — TASK-618. Pressure as the
+/// SDK's poly-pressure event, which any VST 3 may read and which names its note by key
+/// (and by id, where it takes them); timbre, tuning and pan as note expression values for a
+/// plugin that takes note expression, keyed by its note's id (`id`, its strike's: see
+/// [`NoteIds`]); else nothing — the fallback every VST 3 had, and never the whole channel's
+/// mapped controller.
+fn push_expression(
+    list: &ComWrapper<EventList>,
+    offset: int32,
+    channel: u8,
+    key: u8,
+    kind: crate::device::NoteExpressionKind,
+    value: f64,
+    id: int32,
+    expressions: bool,
+) {
+    let (r#type, body) = match vst3_expression_type(kind) {
+        None => (
+            vst3::Steinberg::Vst::Event_::EventTypes_::kPolyPressureEvent,
+            vst3::Steinberg::Vst::Event__type0 {
+                polyPressure: vst3::Steinberg::Vst::PolyPressureEvent {
+                    channel: i16::from(channel),
+                    pitch: i16::from(key),
+                    #[allow(clippy::cast_possible_truncation)]
+                    pressure: kind.clamp(value) as f32,
+                    noteId: id,
+                },
+            },
+        ),
+        Some(type_id) if expressions => (
+            vst3::Steinberg::Vst::Event_::EventTypes_::kNoteExpressionValueEvent,
+            vst3::Steinberg::Vst::Event__type0 {
+                noteExpressionValue: vst3::Steinberg::Vst::NoteExpressionValueEvent {
+                    typeId: type_id,
+                    noteId: id,
+                    value: kind.vst3_normalized(value),
+                },
+            },
+        ),
+        Some(_) => return,
+    };
+    push_event(
+        list,
+        vst3::Steinberg::Vst::Event {
+            busIndex: 0,
+            sampleOffset: offset,
+            ppqPosition: 0.0,
+            flags: 0,
+            r#type: as_uint16(r#type),
+            __field0: body,
+        },
+    );
 }
 
 /// The `ProcessContext` state flags for a transport.
@@ -3739,6 +3867,8 @@ mod tests {
             project_samples: 0,
             offline: false,
             midi_map: vec![None; crate::device::VST3_CONTROLLERS],
+            expressions: false,
+            note_ids: NoteIds::new(),
         }
     }
 
@@ -3775,6 +3905,266 @@ mod tests {
             transport: crate::device::TransportInfo::default(),
         };
         device.process(&mut block);
+    }
+
+    /// ⛔⛔ **A NOTE'S OWN EXPRESSION REACHES A VST 3 PER NOTE, OR NOT AT ALL** — TASK-618,
+    /// through the device's own `process`. A plugin that takes note expression: its notes
+    /// carry ids, its pressure is poly pressure, its timbre, tuning and pan note expression
+    /// values on that id. One that does not: notes as they always were (no id), pressure
+    /// still as poly pressure (any VST 3 may read it), the other three left out.
+    #[test]
+    fn a_notes_own_expression_reaches_a_vst3_per_note() {
+        use crate::device::{Event, NoteExpressionKind};
+        use vst3::Steinberg::Vst::Event_::EventTypes_ as Types;
+        let events = [
+            Event::NoteOn {
+                sample_offset: 0,
+                channel: 0,
+                key: 61,
+                velocity: 0.8,
+            },
+            Event::NoteExpression {
+                sample_offset: 4,
+                channel: 0,
+                key: 61,
+                kind: NoteExpressionKind::Pressure,
+                value: 0.75,
+            },
+            Event::NoteExpression {
+                sample_offset: 5,
+                channel: 0,
+                key: 61,
+                kind: NoteExpressionKind::Brightness,
+                value: 0.25,
+            },
+            Event::NoteExpression {
+                sample_offset: 6,
+                channel: 0,
+                key: 61,
+                kind: NoteExpressionKind::Tuning,
+                value: 12.0,
+            },
+            Event::NoteExpression {
+                sample_offset: 7,
+                channel: 0,
+                key: 61,
+                kind: NoteExpressionKind::Pan,
+                value: 0.9,
+            },
+        ];
+        let heard = |expressions: bool| {
+            let stand_in = ComWrapper::new(Keyed::default());
+            let mut device = running(&stand_in);
+            device.expressions = expressions;
+            let signal = [0.25_f32; 64];
+            let mut left = [0.0_f32; 64];
+            let mut right = [0.0_f32; 64];
+            let mut events_out = crate::device::EventList::new();
+            let inputs: [&[f32]; 2] = [&signal, &signal];
+            let mut outputs: [&mut [f32]; 2] = [&mut left, &mut right];
+            let mut block = ProcessBlock {
+                frames: 64,
+                inputs: &inputs,
+                key: &[],
+                outputs: &mut outputs,
+                events_in: &events,
+                events_out: &mut events_out,
+                transport: crate::device::TransportInfo::default(),
+            };
+            device.process(&mut block);
+            let list = device.events_in.events.borrow().clone();
+            list.iter()
+                .map(|event| {
+                    // SAFETY: each member read is the one its `type` names.
+                    unsafe {
+                        if event.r#type == as_uint16(Types::kNoteOnEvent) {
+                            (
+                                "on",
+                                event.sampleOffset,
+                                event.__field0.noteOn.noteId,
+                                0,
+                                0.0,
+                            )
+                        } else if event.r#type == as_uint16(Types::kPolyPressureEvent) {
+                            let pressure = event.__field0.polyPressure;
+                            assert_eq!(pressure.pitch, 61);
+                            (
+                                "pressure",
+                                event.sampleOffset,
+                                pressure.noteId,
+                                0,
+                                f64::from(pressure.pressure),
+                            )
+                        } else if event.r#type == as_uint16(Types::kNoteExpressionValueEvent) {
+                            let value = event.__field0.noteExpressionValue;
+                            (
+                                "expression",
+                                event.sampleOffset,
+                                value.noteId,
+                                value.typeId,
+                                value.value,
+                            )
+                        } else {
+                            ("other", event.sampleOffset, 0, 0, 0.0)
+                        }
+                    }
+                })
+                .collect::<Vec<_>>()
+        };
+        use vst3::Steinberg::Vst::NoteExpressionTypeIDs_ as Ids;
+        // ⚠ The first strike a fresh device makes — see `NoteIds`.
+        let id = 0;
+        assert_eq!(
+            heard(true),
+            vec![
+                ("on", 0, id, 0, 0.0),
+                ("pressure", 4, id, 0, 0.75),
+                ("expression", 5, id, Ids::kBrightnessTypeID, 0.25),
+                ("expression", 6, id, Ids::kTuningTypeID, 0.5 + 12.0 / 240.0),
+                ("expression", 7, id, Ids::kPanTypeID, 0.9_f64),
+            ],
+            "⛔ a plugin that takes note expression did not hear each on its note"
+        );
+        assert_eq!(
+            heard(false),
+            vec![("on", 0, -1, 0, 0.0), ("pressure", 4, -1, 0, 0.75)],
+            "⛔ a plugin that takes no note expression heard what it cannot take"
+        );
+        let mut ids = NoteIds::new();
+        for (channel, key) in [(0, 61), (1, 61), (0, 62)] {
+            ids.strike(true, channel, key);
+        }
+        assert_ne!(
+            ids.of(true, 0, 61),
+            ids.of(true, 1, 61),
+            "two channels' keys share an id"
+        );
+        assert_ne!(ids.of(true, 0, 61), ids.of(true, 0, 62));
+    }
+
+    /// ⛔ **A note's id wraps to 0, never into `-1`, VST 3's "no id"** — TASK-618, and a
+    /// plugin without note expression counts nothing and hears no id, as it always did.
+    #[test]
+    fn a_note_id_wraps_to_zero_never_to_no_id() {
+        let mut ids = NoteIds::new();
+        ids.next = int32::MAX;
+        assert_eq!(ids.strike(true, 0, 60), int32::MAX);
+        assert_eq!(
+            ids.strike(true, 0, 61),
+            0,
+            "⛔ the count ran past the largest id into the negatives"
+        );
+        assert_eq!(ids.of(true, 0, 60), int32::MAX, "a strike's id was lost");
+        assert_eq!(ids.of(true, 0, 62), -1, "a key never struck has an id");
+        assert_eq!(ids.strike(false, 0, 62), -1);
+        assert_eq!(ids.of(false, 0, 61), -1);
+        assert_eq!(
+            ids.next, 1,
+            "a plugin without note expression counted a strike"
+        );
+    }
+
+    /// ⚠ One block of `events` through `device`, and the id each note event went out with.
+    fn ids_heard(
+        device: &mut Vst3Device,
+        events: &[crate::device::Event],
+    ) -> Vec<(&'static str, int32)> {
+        use vst3::Steinberg::Vst::Event_::EventTypes_ as Types;
+        let signal = [0.25_f32; 64];
+        let mut left = [0.0_f32; 64];
+        let mut right = [0.0_f32; 64];
+        let mut events_out = crate::device::EventList::new();
+        let inputs: [&[f32]; 2] = [&signal, &signal];
+        let mut outputs: [&mut [f32]; 2] = [&mut left, &mut right];
+        let mut block = ProcessBlock {
+            frames: 64,
+            inputs: &inputs,
+            key: &[],
+            outputs: &mut outputs,
+            events_in: events,
+            events_out: &mut events_out,
+            transport: crate::device::TransportInfo::default(),
+        };
+        device.process(&mut block);
+        let list = device.events_in.events.borrow().clone();
+        list.iter()
+            .map(|event| {
+                // SAFETY: each member read is the one its `type` names.
+                unsafe {
+                    if event.r#type == as_uint16(Types::kNoteOnEvent) {
+                        ("on", event.__field0.noteOn.noteId)
+                    } else if event.r#type == as_uint16(Types::kNoteOffEvent) {
+                        ("off", event.__field0.noteOff.noteId)
+                    } else if event.r#type == as_uint16(Types::kPolyPressureEvent) {
+                        ("pressure", event.__field0.polyPressure.noteId)
+                    } else if event.r#type == as_uint16(Types::kNoteExpressionValueEvent) {
+                        ("expression", event.__field0.noteExpressionValue.noteId)
+                    } else {
+                        ("other", 0)
+                    }
+                }
+            })
+            .collect()
+    }
+
+    /// ⛔⛔ **A KEY STRUCK AGAIN IN ITS OWN RELEASE IS A NEW NOTE, WITH AN ID OF ITS OWN** —
+    /// TASK-618. ▶ The id was the key's (`channel·128 + key`), so C4 struck while the last C4
+    /// still rang out in its release went out with the releasing note's id: a plugin that keys
+    /// its voices by id bent, panned and brightened the releasing voice too, or matched the
+    /// expression to the wrong one. Across blocks, through the device's own `process`: each
+    /// strike an id of its own, each note-off its own strike's, an expression the sounding one's.
+    #[test]
+    fn a_key_struck_again_in_its_release_is_a_new_note_to_a_vst3() {
+        use crate::device::{Event, NoteExpressionKind};
+        let stand_in = ComWrapper::new(Keyed::default());
+        let mut device = running(&stand_in);
+        device.expressions = true;
+        let on = |sample_offset| Event::NoteOn {
+            sample_offset,
+            channel: 0,
+            key: 60,
+            velocity: 0.8,
+        };
+        let off = |sample_offset| Event::NoteOff {
+            sample_offset,
+            channel: 0,
+            key: 60,
+            velocity: 0.0,
+        };
+        let first = ids_heard(&mut device, &[on(0), off(10)]);
+        let struck = first[0].1;
+        assert!(struck >= 0, "⛔ a note-on went out with no id: {struck}");
+        assert_eq!(
+            first,
+            vec![("on", struck), ("off", struck)],
+            "⛔ a note-off did not carry its own strike's id"
+        );
+        let second = ids_heard(&mut device, &[on(0)]);
+        let again = second[0].1;
+        assert!(again >= 0, "⛔ a note-on went out with no id: {again}");
+        assert_eq!(second, vec![("on", again)]);
+        assert_ne!(
+            struck, again,
+            "⛔ C4 struck again in its release went out with the releasing note's id"
+        );
+        let then = ids_heard(
+            &mut device,
+            &[
+                Event::NoteExpression {
+                    sample_offset: 5,
+                    channel: 0,
+                    key: 60,
+                    kind: NoteExpressionKind::Tuning,
+                    value: 1.0,
+                },
+                off(20),
+            ],
+        );
+        assert_eq!(
+            then,
+            vec![("expression", again), ("off", again)],
+            "⛔ the expression or the release did not reach the note sounding"
+        );
     }
 
     /// ⛔⛔ **THE TRACK'S WHEELS REACH A VST 3 AS THE PARAMETERS ITS

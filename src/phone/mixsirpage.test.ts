@@ -19,9 +19,9 @@ const PAGE = readFileSync(
   'utf8',
 );
 
-/** One top-level function of the page's script, by name: `''` when it has none. */
-function source(name: string): string {
-  const start = PAGE.indexOf(`\nfunction ${name}(`);
+/** One top-level function of the page's script, by name (`async ` for an async one): `''` when it has none. */
+function source(name: string, prefix: '' | 'async ' = ''): string {
+  const start = PAGE.indexOf(`\n${prefix}function ${name}(`);
   if (start < 0) return '';
   const end = PAGE.indexOf('\n}\n', start);
   return PAGE.slice(start, end + 2);
@@ -113,5 +113,35 @@ describe('⛔ MixSir: the mix and its stems are never heard together', () => {
   it('⚠ a pan move re-weighs what is heard, as a gain move does', () => {
     const pan = PAGE.slice(PAGE.indexOf("knob('Pan'"), PAGE.indexOf('// ⚠ SAY WHAT THE FILE IS'));
     expect(pan).toContain('applyGains()');
+  });
+});
+
+/** The page's `door()`, run with `answer` standing in for `/door`; whether the row is hidden after. */
+async function doorAfter(answer: () => Promise<unknown>): Promise<boolean> {
+  const row = { hidden: true };
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the page's own script, read from the repo
+  const run = new Function('ask', 'generateRow', `${source('door', 'async ')}\nreturn door();`) as (
+    ask: (path: string) => Promise<{ json: () => Promise<unknown> }>,
+    row: { hidden: boolean },
+  ) => Promise<void>;
+  const asked: string[] = [];
+  await run((path) => {
+    asked.push(path);
+    return Promise.resolve({ json: answer });
+  }, row);
+  expect(asked).toEqual(['/door']);
+  return row.hidden;
+}
+
+describe("⛔ MixSir: the phone's Generate shows only while MIDI Master has the door (TASK-617)", () => {
+  it('⛔ shown on a yes, and on nothing else', async () => {
+    expect(await doorAfter(() => Promise.resolve({ generate: true }))).toBe(false);
+    expect(await doorAfter(() => Promise.resolve({ generate: false }))).toBe(true);
+    expect(await doorAfter(() => Promise.resolve({ generate: 'true' }))).toBe(true);
+    expect(await doorAfter(() => Promise.resolve({}))).toBe(true);
+  });
+
+  it('⚠ hidden again the moment the desk stops answering', async () => {
+    expect(await doorAfter(() => Promise.reject(new Error('refused')))).toBe(true);
   });
 });

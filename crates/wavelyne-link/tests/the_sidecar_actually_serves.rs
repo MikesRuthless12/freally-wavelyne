@@ -96,7 +96,7 @@ fn payload() -> Vec<u8> {
 /// output handles inherited (Windows hands a child every inheritable handle).
 /// The runner then waited for a pipe nobody would close: on 2026-10-10 one red
 /// assertion held `ci:local` for a quarter of an hour instead of failing it.
-struct Sidecar(Child);
+struct Sidecar(Child, std::sync::mpsc::Receiver<String>);
 
 impl Drop for Sidecar {
     fn drop(&mut self) {
@@ -110,18 +110,37 @@ impl Drop for Sidecar {
 /// the patience of a loaded machine, not a schedule.
 const PATIENCE: std::time::Duration = std::time::Duration::from_secs(30);
 
-/// ⛔ **The first line the sidecar writes on `stdout`, or `None` if it closed
-/// the pipe (or said nothing) within [`PATIENCE`].** ⚠ Read on a thread, so a
-/// sidecar that never speaks fails the test instead of hanging it.
-fn first_line(child: &mut Child) -> Option<String> {
+/// ⛔ **Every line the sidecar writes on `stdout`, as it writes them** — read
+/// on a thread, so a sidecar that never speaks fails the test instead of
+/// hanging it. ⚠ After `ready`, the phone's presses come down the same pipe
+/// (TASK-617).
+fn lines(child: &mut Child) -> Option<std::sync::mpsc::Receiver<String>> {
     let stdout = child.stdout.take()?;
     let (said, heard) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
-        let mut line = String::new();
-        let read = std::io::BufRead::read_line(&mut std::io::BufReader::new(stdout), &mut line);
-        let _ = said.send(read.ok().filter(|count| *count > 0).map(|_| line));
+        let mut reader = std::io::BufReader::new(stdout);
+        loop {
+            let mut line = String::new();
+            match std::io::BufRead::read_line(&mut reader, &mut line) {
+                Ok(count) if count > 0 => {
+                    if said.send(line).is_err() {
+                        return;
+                    }
+                }
+                _ => return,
+            }
+        }
     });
-    heard.recv_timeout(PATIENCE).ok().flatten()
+    Some(heard)
+}
+
+/// ⛔ **The first line the sidecar writes on `stdout`, or `None` if it closed
+/// the pipe (or said nothing) within [`PATIENCE`]**, with the rest still to come.
+fn first_line(child: &mut Child) -> (Option<String>, Option<std::sync::mpsc::Receiver<String>>) {
+    let Some(heard) = lines(child) else {
+        return (None, None);
+    };
+    (heard.recv_timeout(PATIENCE).ok(), Some(heard))
 }
 
 /// Spawn the sidecar with its pipes and the payload on its `stdin`. ⚠ `stdin`
@@ -144,8 +163,10 @@ fn spawn(path: &std::path::Path) -> Option<Child> {
 fn start(path: &std::path::Path) -> Option<Sidecar> {
     let mut child = spawn(path)?;
     match first_line(&mut child) {
-        Some(line) if line.trim() == wavelyne_link::mixsir::READY => Some(Sidecar(child)),
-        other => {
+        (Some(line), Some(rest)) if line.trim() == wavelyne_link::mixsir::READY => {
+            Some(Sidecar(child, rest))
+        }
+        (other, _) => {
             eprintln!("⛔ the sidecar said {other:?} where `ready` was expected");
             let _ = child.kill();
             let _ = child.wait();
@@ -322,11 +343,67 @@ fn the_shipped_sidecar_binds_serves_and_refuses() {
         "the stream came back different the second time"
     );
 
+    // ⛔⛔ **THE PHONE'S *GENERATE* — TASK-617 (TASK-437N).** Shut until the
+    // application says the desk's MIDI Master has the door; a press is refused
+    // while it is shut, refused without the secret, and — open — passed back
+    // to the application as one line on `stdout`.
+    let door = |secret: &str| {
+        let (status, body) = get(&format!("/door?t={secret}")).expect("no answer");
+        assert_eq!(status, 200, "the door was refused with the secret");
+        String::from_utf8_lossy(&body).into_owned()
+    };
+    assert_eq!(
+        door(&secret),
+        "{\"generate\":false}",
+        "the door was open before anyone said so"
+    );
+    let (status, _) = get(&format!("/generate?t={secret}")).expect("no answer");
+    assert_eq!(status, 403, "⛔ a press was taken with the door shut");
+    let tell = |sidecar: &mut Sidecar, line: &str| {
+        let stdin = sidecar.0.stdin.as_mut().expect("the sidecar's stdin");
+        writeln!(stdin, "{line}")
+            .and_then(|()| stdin.flush())
+            .expect("the door word went");
+    };
+    tell(&mut sidecar, wavelyne_link::mixsir::DOOR_OPEN);
+    let until = std::time::Instant::now() + PATIENCE;
+    while door(&secret) != "{\"generate\":true}" {
+        assert!(
+            std::time::Instant::now() < until,
+            "⛔ the door never opened"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    // ⛔ No secret, no press — and nothing comes down the pipe for it.
+    let (status, _) = get("/generate").expect("no answer");
+    assert_eq!(status, 403, "⛔ a press was taken with no token");
+    let (status, body) = get(&format!("/generate?t={secret}")).expect("no answer");
+    assert_eq!(status, 200, "the press was refused with the door open");
+    assert_eq!(body, wavelyne_link::mixsir::PRESS_JSON.as_bytes());
+    let pressed = sidecar
+        .1
+        .recv_timeout(PATIENCE)
+        .expect("⛔ the press never reached stdout");
+    assert_eq!(pressed.trim(), wavelyne_link::mixsir::PRESSED);
+    assert!(
+        sidecar.1.try_recv().is_err(),
+        "⛔ one press said more than once, or the press without a token was passed on"
+    );
+    // ⚠ And shut again, it is refused again.
+    tell(&mut sidecar, wavelyne_link::mixsir::DOOR_SHUT);
+    let until = std::time::Instant::now() + PATIENCE;
+    while door(&secret) != "{\"generate\":false}" {
+        assert!(std::time::Instant::now() < until, "⛔ the door never shut");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    let (status, _) = get(&format!("/generate?t={secret}")).expect("no answer");
+    assert_eq!(status, 403, "⛔ a press was taken after the door shut");
+
     // ⛔ **A SECOND SIDECAR ON A TAKEN PORT SAYS SO, BY ITS EXIT CODE** — the
     // application turns it into *another program is using the port* rather than
     // a QR that leads nowhere. ⚠ While the first one still holds the port.
     let mut second = spawn(&path).expect("the second sidecar did not start");
-    let said = first_line(&mut second);
+    let (said, _) = first_line(&mut second);
     let status = ended(&mut second).expect("⛔ a sidecar on a taken port kept running");
     assert_eq!(
         status.code(),

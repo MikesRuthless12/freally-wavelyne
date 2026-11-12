@@ -558,6 +558,102 @@ pub enum Event {
         /// `0.0..=1.0`.
         value: f64,
     },
+    /// ⛔⛔ **ONE NOTE'S OWN EXPRESSION** — TASK-618: the roll's per-note Mod X and Mod Y,
+    /// a note's own bend, and a step's fine pitch and pan, for the sounding note on `key`
+    /// alone. A CLAP whose note port speaks CLAP's own dialect hears it as a note
+    /// expression; a VST 3 that implements `INoteExpressionController` as a note expression
+    /// value (pressure as a poly-pressure event, which every VST 3 may read). ⚠ A plugin
+    /// that takes none hears what it always did: the track's wheels as MIDI, and this left
+    /// out — never smeared across the channel, which would move every other note sounding.
+    NoteExpression {
+        /// Frames from the start of the block.
+        sample_offset: u32,
+        /// MIDI channel, `0..16`.
+        channel: u8,
+        /// The sounding note it belongs to.
+        key: u8,
+        /// Which expression.
+        kind: NoteExpressionKind,
+        /// In the kind's own range ([`NoteExpressionKind::clamp`]).
+        value: f64,
+    },
+}
+
+/// ⛔⛔ **WHICH OF A NOTE'S OWN EXPRESSIONS** — TASK-618. The four Wavelyne's notes carry,
+/// each in the unit CLAP's note expressions use, so one value crosses the sandbox and each
+/// format's own scale is applied at the format ([`Self::vst3_normalized`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoteExpressionKind {
+    /// ⛔ **How hard**, `0.0..=1.0` — MPE's Z axis, the roll's Mod Y. CLAP's pressure; a
+    /// VST 3's poly pressure.
+    Pressure,
+    /// ⛔ **The timbre**, `0.0..=1.0` with `0.5` at rest — MPE's Y axis (the slide), the
+    /// roll's Mod X. CLAP's and VST 3's brightness.
+    Brightness,
+    /// ⛔ **How far off its pitch**, in semitones, `-120.0..=120.0` — a note's own bend and a
+    /// step's fine pitch. CLAP's tuning; VST 3's `kTuningTypeID`.
+    Tuning,
+    /// ⛔ **Where it sits**, `0.0..=1.0` with `0.5` the middle — a step's pan. CLAP's pan;
+    /// VST 3's `kPanTypeID`.
+    Pan,
+}
+
+impl NoteExpressionKind {
+    /// Every kind, in wire order.
+    pub const ALL: [Self; 4] = [Self::Pressure, Self::Brightness, Self::Tuning, Self::Pan];
+
+    /// ⚠ How far a tuning reaches either way, in semitones — CLAP's and VST 3's own bound.
+    pub const TUNING_RANGE: f64 = 120.0;
+
+    /// Where it rests: no pressure, the timbre centred, in tune, in the middle.
+    #[must_use]
+    pub const fn rest(self) -> f64 {
+        match self {
+            Self::Pressure | Self::Tuning => 0.0,
+            Self::Brightness | Self::Pan => 0.5,
+        }
+    }
+
+    /// ⛔ **The value inside its own range** — a NaN is the rest, never a wrapped number.
+    #[must_use]
+    pub fn clamp(self, value: f64) -> f64 {
+        if value.is_nan() {
+            return self.rest();
+        }
+        match self {
+            Self::Tuning => value.clamp(-Self::TUNING_RANGE, Self::TUNING_RANGE),
+            Self::Pressure | Self::Brightness | Self::Pan => value.clamp(0.0, 1.0),
+        }
+    }
+
+    /// ⛔ **The value as a VST 3 note expression takes it, normalised** — tuning's ±120
+    /// semitones as `0.5 + st / 240` (the SDK's own range for `kTuningTypeID`), the rest as
+    /// they are.
+    #[must_use]
+    pub fn vst3_normalized(self, value: f64) -> f64 {
+        let value = self.clamp(value);
+        match self {
+            Self::Tuning => 0.5 + value / (2.0 * Self::TUNING_RANGE),
+            Self::Pressure | Self::Brightness | Self::Pan => value,
+        }
+    }
+
+    /// Its byte on the sandbox's wire.
+    #[must_use]
+    pub const fn wire(self) -> u8 {
+        match self {
+            Self::Pressure => 1,
+            Self::Brightness => 2,
+            Self::Tuning => 3,
+            Self::Pan => 4,
+        }
+    }
+
+    /// The kind a wire byte names, or `None` for one this build does not know.
+    #[must_use]
+    pub fn from_wire(byte: u8) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.wire() == byte)
+    }
 }
 
 impl Event {
@@ -571,7 +667,8 @@ impl Event {
             | Self::ParamValue { sample_offset, .. }
             | Self::Controller { sample_offset, .. }
             | Self::PitchBend { sample_offset, .. }
-            | Self::ChannelPressure { sample_offset, .. } => sample_offset,
+            | Self::ChannelPressure { sample_offset, .. }
+            | Self::NoteExpression { sample_offset, .. } => sample_offset,
         }
     }
 
@@ -610,7 +707,8 @@ impl Event {
             Self::NoteOn { .. }
             | Self::NoteOff { .. }
             | Self::NoteChoke { .. }
-            | Self::ParamValue { .. } => None,
+            | Self::ParamValue { .. }
+            | Self::NoteExpression { .. } => None,
         }
     }
 
@@ -643,7 +741,30 @@ impl Event {
             Self::NoteOn { .. }
             | Self::NoteOff { .. }
             | Self::NoteChoke { .. }
-            | Self::ParamValue { .. } => None,
+            | Self::ParamValue { .. }
+            | Self::NoteExpression { .. } => None,
+        }
+    }
+
+    /// ⛔ **A note's own pressure as MIDI's polyphonic aftertouch** — TASK-618: what a CLAP
+    /// whose note port speaks only MIDI is handed for it, since MIDI 1.0 carries pressure
+    /// per key losslessly. `None` for anything else: MIDI has no per-key timbre, tuning or
+    /// pan.
+    #[must_use]
+    pub fn poly_pressure_bytes(&self) -> Option<[u8; 3]> {
+        match *self {
+            Self::NoteExpression {
+                channel,
+                key,
+                kind: NoteExpressionKind::Pressure,
+                value,
+                ..
+            } => {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let pressure = (unit(value) * 127.0).round() as u8;
+                Some([0xA0 | (channel & 0x0F), key & 0x7F, pressure])
+            }
+            _ => None,
         }
     }
 }
@@ -1764,6 +1885,73 @@ mod tests {
         assert_eq!(PluginFormat::Clap.extension(), Some("clap"));
         assert_eq!(PluginFormat::Stock.extension(), None);
     }
+    /// ⛔⛔ **A NOTE'S OWN EXPRESSION, IN EACH FORMAT'S UNITS** — TASK-618: CLAP's as they
+    /// are, VST 3's tuning over ±120 semitones normalised, and a NaN at rest.
+    #[test]
+    fn a_notes_own_expression_lands_in_each_formats_units() {
+        use NoteExpressionKind::{Brightness, Pan, Pressure, Tuning};
+        assert_eq!(Tuning.vst3_normalized(0.0), 0.5, "in tune is the middle");
+        assert_eq!(Tuning.vst3_normalized(12.0), 0.5 + 12.0 / 240.0);
+        assert_eq!(Tuning.vst3_normalized(-120.0), 0.0);
+        assert_eq!(
+            Tuning.vst3_normalized(500.0),
+            1.0,
+            "past the range is its end"
+        );
+        assert_eq!(Pan.vst3_normalized(0.25), 0.25);
+        assert_eq!(
+            Brightness.vst3_normalized(f64::NAN),
+            0.5,
+            "a NaN is the timbre at rest"
+        );
+        assert_eq!(Pressure.clamp(f64::NAN), 0.0);
+        assert_eq!(Pressure.clamp(2.0), 1.0);
+        assert_eq!(Tuning.clamp(-0.5), -0.5);
+        for kind in NoteExpressionKind::ALL {
+            assert_eq!(NoteExpressionKind::from_wire(kind.wire()), Some(kind));
+            assert_eq!(kind.clamp(kind.rest()), kind.rest());
+        }
+        assert_eq!(NoteExpressionKind::from_wire(0), None);
+        assert_eq!(NoteExpressionKind::from_wire(5), None);
+    }
+
+    /// ⛔ **A note's own pressure is MIDI's poly aftertouch for a MIDI-only CLAP; the other
+    /// three have no MIDI 1.0 form and are left out** — TASK-618.
+    #[test]
+    fn only_a_notes_pressure_has_a_midi_form() {
+        let expression = |kind, value| Event::NoteExpression {
+            sample_offset: 3,
+            channel: 2,
+            key: 61,
+            kind,
+            value,
+        };
+        assert_eq!(
+            expression(NoteExpressionKind::Pressure, 1.0).poly_pressure_bytes(),
+            Some([0xA2, 61, 127])
+        );
+        assert_eq!(
+            expression(NoteExpressionKind::Pressure, f64::NAN).poly_pressure_bytes(),
+            Some([0xA2, 61, 0])
+        );
+        for kind in [
+            NoteExpressionKind::Brightness,
+            NoteExpressionKind::Tuning,
+            NoteExpressionKind::Pan,
+        ] {
+            assert_eq!(
+                expression(kind, 0.7).poly_pressure_bytes(),
+                None,
+                "{kind:?}"
+            );
+        }
+        // ⚠ Never a wheel: a note's own pressure is not the channel's.
+        let pressure = expression(NoteExpressionKind::Pressure, 0.5);
+        assert_eq!(pressure.midi_bytes(), None);
+        assert_eq!(pressure.vst3_controller(), None);
+        assert_eq!(pressure.sample_offset(), 3);
+    }
+
     /// ⛔⛔ **THE TRACK'S WHEELS AS A PLUGIN TAKES THEM** — TASK-381: as MIDI's
     /// own bytes for a CLAP, and as `IMidiMapping`'s controller numbers for a
     /// VST 3.

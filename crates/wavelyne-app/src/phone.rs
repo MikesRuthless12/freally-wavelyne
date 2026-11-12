@@ -50,6 +50,19 @@ pub const SECRET_BYTES: usize = 32;
 /// only after it: a port that merely answers might be another program's.
 pub const READY: &str = "ready";
 
+/// ⛔ **The line the sidecar writes for each press of the phone's *Generate*** —
+/// `wavelyne_link::mixsir::PRESSED`, written twice on purpose (TASK-617).
+pub const PRESSED: &str = "generate";
+
+/// ⛔ **The line that tells the sidecar the door is open** — `wavelyne_link::
+/// mixsir::DOOR_OPEN`, written twice on purpose: the desk's MIDI Master has the
+/// command door ([`crate::door`]), so the phone may show *Generate*.
+pub const DOOR_OPEN: &str = "door 1";
+
+/// ⛔ **The line that tells it the door has gone** — `wavelyne_link::mixsir::
+/// DOOR_SHUT`, written twice on purpose.
+pub const DOOR_SHUT: &str = "door 0";
+
 /// ⛔ **How the sidecar ends, by its exit code** — `wavelyne_link::mixsir::
 /// exit`, written twice on purpose. ⚠ Zero is an ordinary end.
 pub mod exit {

@@ -1480,6 +1480,9 @@ impl Block<'_> {
     }
 }
 
+/// ⛔ How many live readings a device may hand its face ([`StockDevice::readings`]).
+pub const READINGS: usize = 8;
+
 /// ⛔ **The interface all 75 are written to.**
 #[allow(clippy::module_name_repetitions)]
 pub trait StockDevice: Send {
@@ -1644,6 +1647,15 @@ pub trait StockDevice: Send {
     /// a display that computes its own and disagrees with the DSP.
     fn correlation(&self) -> Option<f64> {
         None
+    }
+
+    /// ⛔ **A face's own live readings** — up to [`READINGS`] numbers whose meaning the device's
+    /// face knows (`Wavelyne Sub`'s: the pitch Sub 1 hears, whether it hears one, each sub's
+    /// level, where Sub 2 lands, Steady's cut, the meters in and out). The audio thread copies
+    /// them after a shown device's block, as it does [`Self::correlation`]. ⚠ The default has none;
+    /// ⛔ an implementation writes into `out` and allocates nothing.
+    fn readings(&self, _out: &mut [f32; READINGS]) -> bool {
+        false
     }
 
     /// ⛔ **Hand this device a sample.** ⚠ **Called OFF the audio thread**, and

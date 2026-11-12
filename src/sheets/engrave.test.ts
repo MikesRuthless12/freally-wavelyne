@@ -134,7 +134,11 @@ describe('words on the sheets (owner instruction 92)', () => {
   });
 });
 
-describe('a song across pages (PRD FR-116)', () => {
+// ⚠ A whole song engraved across pages takes about 2.5 s on a quiet machine, half of vitest's
+// default 5 s, and ran over it under a full run's load (M11's closeout, 2026-11-12). The
+// harness's timeout, as `budget.test.ts` and `frozen.test.ts` give theirs: engraving's speed is
+// held by `budget.test.ts` (`ENGRAVE_200_MS`), never by this.
+describe('a song across pages (PRD FR-116)', { timeout: 60_000 }, () => {
   const fixture = SONG as unknown as {
     doc: { song: { sections: { type: string; startBar: number; bars: number }[] } };
     stage: { arrangement: Arrangement };

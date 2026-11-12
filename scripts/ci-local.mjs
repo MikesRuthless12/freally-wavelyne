@@ -129,6 +129,10 @@ export const NOT_ON_CI = {
   // reads the runner, not the code.
   'studio-budget':
     'a wall-clock bench of the audio thread against PRD § 7, held on the reference machine in ci:local --slow',
+  // ⛔ The flagship register is a private document (git-ignored), so a runner has none to count:
+  // there the gate could only print SKIPPED. It runs where the register is.
+  'flagship-register':
+    'the register is private and git-ignored — CI has none to count; ci:local holds it',
 };
 
 /**
@@ -226,6 +230,24 @@ const GATES = [
     title: 'Every feature is in coverage.json',
     command: 'node',
     args: ['scripts/check-app-coverage.mjs'],
+  },
+  // ⛔ TASK-602 (PRD FR-192): the flagship register counted — every device with its row, every
+  // started phase's references dated and sourced. `--closeout` because ci:local IS the closeout's
+  // run: the closing phase's features built and its libraries at their counts, or red.
+  {
+    id: 'flagship-register',
+    title: 'The flagship register is counted',
+    command: 'node',
+    args: ['scripts/check-flagship-register.mjs', '--closeout'],
+  },
+  // ⛔ TASK-603 (PRD FR-193): nobody else's name ships — the never-use list over all 18 UI
+  // catalogues and the docs site. The registry's own names, labels and choices and every factory
+  // preset's name are the Rust half, `the_clean_room.rs`, which the cargo gates run.
+  {
+    id: 'clean-room',
+    title: 'Nobody else’s name ships',
+    command: 'node',
+    args: ['scripts/check-clean-room.mjs'],
   },
   // ⛔ TASK-405 (PRD FR-115): live listening saves no audio — its code reaches
   // for no file but `listen.json`, and the lessons' page opens no microphone.

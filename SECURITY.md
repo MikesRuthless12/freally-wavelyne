@@ -115,9 +115,15 @@ your network, and these are the limits it keeps:
   says *Stopped*. A request for a route that does not exist is refused the same
   way and costs nothing. ⚠ So any device on the network can also end a pairing
   with five requests; pairing again makes a new token and kills the old one.
-- ⛔ **It only answers fetches.** Every request but `GET` is refused, and there
-  is no route that writes anything: the phone uploads nothing, and what it keeps
-  it keeps by saving a part to itself.
+- ⛔ **It only answers fetches.** Every request but `GET` is refused, and the
+  phone uploads nothing: what it keeps it keeps by saving a part to itself.
+  ⚠ **One route has an effect at the desk** (v0.17.0): `/generate`, the phone's
+  *Generate*, offered only while the bundled MIDI Master you host has its
+  command door. With the token it asks MIDI Master for a new take — its window
+  opens and the take lands in its own history, undone there — and nothing else:
+  no file, no setting, nothing of the phone's crosses with it. It needs the
+  token like everything but the page, and while the door is shut it is refused
+  like a route that does not exist.
 - ⛔ **Nothing is persisted.** The token and the audio live in memory for the
   pairing alone — never written to disk, never logged — and the phone's browser
   is told not to cache any of it. ⚠ The address, token included, is shown in the

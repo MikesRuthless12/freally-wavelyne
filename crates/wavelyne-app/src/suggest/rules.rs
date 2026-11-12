@@ -136,6 +136,10 @@ const JOBS: &[(&str, Job)] = &[
     // like the colour above. ⚠ Not the delay's rule: its `feedback` is the dispersion ladder's (the
     // echo's is `echo_feedback`), so that rule would turn the wrong knob.
     ("dispersion_delay", Job::Matched),
+    // ⛔ The low-end pair (TASK-605–610): each has an output of its own, so each is matched in
+    // level like the colour above — switching Sub off or Width off compares like with like.
+    ("sub", Job::Matched),
+    ("width", Job::Matched),
     // Matters of taste, with no level of their own to match: nothing to measure.
     ("granular", Job::Taste),
     ("shoal", Job::Taste),

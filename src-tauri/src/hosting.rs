@@ -1128,6 +1128,9 @@ struct Scratch {
     outputs: Vec<Vec<f32>>,
     /// Notes going in, converted from the engine's own note type.
     events_in: Vec<Event>,
+    /// ⛔ TASK-618: each key's fine pitch as it was struck, semitones — a note's own bend is
+    /// heard on top of it ([`as_events`]).
+    fine: [f32; 128],
     /// Notes coming out.
     events_out: EventList,
 }
@@ -1139,6 +1142,7 @@ impl Scratch {
             keys: Vec::new(),
             outputs: Self::lanes(),
             events_in: Vec::with_capacity(wavelyne_host::device::MAX_BLOCK_EVENTS),
+            fine: [0.0; 128],
             events_out: EventList::new(),
         }
     }
@@ -1295,10 +1299,8 @@ fn as_event(note: &wavelyne_dsp::device::TimedNote) -> Option<Event> {
         // note in tune and centred. ▶ MIDI 1.0 has no per-note tuning or pan:
         // the nearest thing, the channel's pitch-bend and CC 10, would bend and
         // move every other note sounding on the track, and leave the next one
-        // bent until a reset no step sends. ⚠ What would carry them is CLAP's
-        // note expressions (`CLAP_NOTE_EXPRESSION_TUNING` / `_PAN`) and VST 3's
-        // `NoteExpressionValueEvent`, keyed by a note id — and
-        // `wavelyne_host::Event` has neither yet.
+        // bent until a reset no step sends. ⛔ TASK-618: they go as the note's own
+        // expression instead, after it ([`as_events`]).
         wavelyne_dsp::device::NoteMessage::On { note, velocity, .. } => Some(Event::NoteOn {
             sample_offset,
             channel: 0,
@@ -1349,13 +1351,120 @@ fn as_event(note: &wavelyne_dsp::device::TimedNote) -> Option<Event> {
                 }
             }
         }),
-        // ⚠ Everything else — per-note pressure, timbre, all-off — has no
-        // lossless event yet. ⛔ Dropped rather than approximated: a per-note
-        // pressure turned into the whole channel's is a wrong expression on
-        // every other note, which is worse than a missing one.
+        // ⚠ A note's own pressure, timbre and bend are its own expression
+        // ([`as_events`], TASK-618); the rest — all-off, the pedal — has no
+        // plugin event. ⛔ Never approximated as the whole channel's: a per-note
+        // pressure turned into the channel's is a wrong expression on every
+        // other note, which is worse than a missing one.
         _ => None,
     }
 }
+
+/// ⛔⛔ **A NOTE AS EVERY EVENT A PLUGIN HEARS FOR IT** — TASK-618: [`as_event`], then the
+/// note's own expression — a step's fine pitch and pan after its strike, the roll's per-note
+/// Mod Y (pressure) and Mod X (timbre), and a note's own bend — as
+/// `Event::NoteExpression`, each for its key alone. `wavelyne_host` hands them to a CLAP as
+/// note expressions and to a VST 3 as note expression values (pressure as poly pressure); a
+/// plugin that takes none hears what it always did.
+///
+/// ⚠ `fine` is each key's fine pitch as it was struck: a note's own bend is heard on top of
+/// it, because both formats' tuning is the whole offset, not a step. ⚠ A strike in tune and
+/// in the middle sends nothing more, so a keyboard's notes are one event each as before.
+fn as_events(
+    note: &wavelyne_dsp::device::TimedNote,
+    fine: &mut [f32; 128],
+    mut push: impl FnMut(Event),
+) {
+    use wavelyne_dsp::device::NoteMessage;
+    use wavelyne_host::device::NoteExpressionKind as Kind;
+    if let Some(event) = as_event(note) {
+        push(event);
+    }
+    let own = |key: u8, kind: Kind, value: f64| Event::NoteExpression {
+        sample_offset: note.frame,
+        channel: 0,
+        key,
+        kind,
+        value: kind.clamp(value),
+    };
+    match note.message {
+        NoteMessage::On {
+            note: key, place, ..
+        } if key <= MAX_KEY => {
+            let struck = if place.fine.is_finite() {
+                place.fine
+            } else {
+                0.0
+            };
+            fine[usize::from(key)] = struck;
+            if struck != 0.0 {
+                push(own(key, Kind::Tuning, f64::from(struck)));
+            }
+            if place.pan != 0.0 && place.pan.is_finite() {
+                push(own(key, Kind::Pan, f64::from(place.pan).mul_add(0.5, 0.5)));
+            }
+        }
+        NoteMessage::Pressure { note: key, amount } if key <= MAX_KEY => {
+            push(own(key, Kind::Pressure, f64::from(amount)));
+        }
+        NoteMessage::Timbre { note: key, amount } if key <= MAX_KEY => {
+            push(own(
+                key,
+                Kind::Brightness,
+                f64::from(amount).mul_add(0.5, 0.5),
+            ));
+        }
+        NoteMessage::Bend {
+            note: key,
+            semitones,
+        } if key <= MAX_KEY && semitones.is_finite() => {
+            let total = fine[usize::from(key)] + semitones;
+            push(own(key, Kind::Tuning, f64::from(total)));
+        }
+        _ => {}
+    }
+}
+
+/// ⛔⛔ **THE BLOCK'S NOTES AS THE EVENTS A PLUGIN IS HANDED** — TASK-618: each note with its
+/// own expression ([`as_events`]), in time order, into `events_in` (cleared first), and ⚠ never
+/// past `MAX_BLOCK_EVENTS`, the capacity reserved at load — this is the audio thread, and a
+/// strike with its fine pitch and pan is three events.
+///
+/// ⛔⛔ **THE NOTES KEEP THEIR PLACES; A NOTE'S OWN EXPRESSION TAKES THE ROOM LEFT.** ▶ The cap
+/// dropped whatever came after the list filled, so a block dense with a note's own pressure
+/// pushed the note-off behind it out, and the plugin's note hung. A lost pressure is a value
+/// one block stale; a lost note-off is a note that never ends. So everything [`as_event`]
+/// makes — strikes, releases, the wheels — is counted first and always kept, and the
+/// expressions are handed on only while there is room past them. ⚠ The engine hands a device
+/// `MAX_BLOCK_NOTES` a block at most, below the cap (asserted below), so the notes always fit.
+fn events_for(
+    notes: &[wavelyne_dsp::device::TimedNote],
+    fine: &mut [f32; 128],
+    events_in: &mut Vec<Event>,
+) {
+    use wavelyne_host::device::MAX_BLOCK_EVENTS;
+    events_in.clear();
+    let kept = notes.iter().filter(|note| as_event(note).is_some()).count();
+    let mut room = MAX_BLOCK_EVENTS.saturating_sub(kept);
+    for note in notes {
+        as_events(note, fine, |event| {
+            if events_in.len() >= MAX_BLOCK_EVENTS {
+                return;
+            }
+            if matches!(event, Event::NoteExpression { .. }) {
+                if room == 0 {
+                    return;
+                }
+                room -= 1;
+            }
+            events_in.push(event);
+        });
+    }
+}
+
+/// ⛔ **A block's notes always fit the events a plugin is handed** — see [`events_for`].
+const _: () =
+    assert!(wavelyne_dsp::device::MAX_BLOCK_NOTES <= wavelyne_host::device::MAX_BLOCK_EVENTS);
 
 /// ⛔ **The highest note MIDI has.** Anything above it is not a pitch.
 const MAX_KEY: u8 = 127;
@@ -1556,8 +1665,11 @@ fn through_plugin(
         _ => false,
     };
 
-    scratch.events_in.clear();
-    scratch.events_in.extend(notes.iter().filter_map(as_event));
+    // ⛔ TASK-618: each note with its own expression — see `events_for`.
+    let Scratch {
+        events_in, fine, ..
+    } = &mut *scratch;
+    events_for(notes, fine, events_in);
     scratch.events_out.clear();
 
     let rendered = {
@@ -2285,6 +2397,214 @@ mod tests {
                 channel: 0,
                 value: 0.25,
             })
+        );
+    }
+
+    /// ⛔⛔ **A NOTE'S OWN EXPRESSION REACHES A HOSTED PLUGIN, FOR ITS KEY ALONE** — TASK-618:
+    /// a step's fine pitch and pan after its strike, the roll's per-note Mod Y and Mod X as
+    /// pressure and timbre, and a note's own bend on top of its fine pitch — each a
+    /// `NoteExpression` for its key, never the channel's wheel. A strike in tune and centred is
+    /// one event, as before.
+    #[test]
+    fn a_notes_own_expression_reaches_a_plugin_for_its_key_alone() {
+        use wavelyne_dsp::device::{NoteMessage, Place, TimedNote};
+        use wavelyne_host::device::{Event, NoteExpressionKind as Kind};
+        let mut fine = [0.0_f32; 128];
+        let heard = |message, fine: &mut [f32; 128]| {
+            let mut out = Vec::new();
+            super::as_events(&TimedNote { frame: 4, message }, fine, |event| {
+                out.push(event)
+            });
+            out
+        };
+        let own = |key, kind, value| Event::NoteExpression {
+            sample_offset: 4,
+            channel: 0,
+            key,
+            kind,
+            value,
+        };
+        // ⚠ A keyboard's strike: the note-on alone.
+        assert_eq!(
+            heard(NoteMessage::on(60, 0.5), &mut fine),
+            vec![Event::NoteOn {
+                sample_offset: 4,
+                channel: 0,
+                key: 60,
+                velocity: 0.5,
+            }]
+        );
+        // ⛔ A step's fine pitch and pan, after its strike.
+        let placed = NoteMessage::On {
+            note: 62,
+            velocity: 1.0,
+            place: Place {
+                pan: -0.5,
+                fine: 0.25,
+            },
+        };
+        let events = heard(placed, &mut fine);
+        assert_eq!(events.len(), 3, "{events:?}");
+        assert_eq!(events[1], own(62, Kind::Tuning, 0.25));
+        assert_eq!(events[2], own(62, Kind::Pan, 0.25));
+        // ⛔ The roll's per-note Mod Y and Mod X.
+        assert_eq!(
+            heard(
+                NoteMessage::Pressure {
+                    note: 62,
+                    amount: 0.75
+                },
+                &mut fine
+            ),
+            vec![own(62, Kind::Pressure, 0.75)]
+        );
+        assert_eq!(
+            heard(
+                NoteMessage::Timbre {
+                    note: 62,
+                    amount: -1.0
+                },
+                &mut fine
+            ),
+            vec![own(62, Kind::Brightness, 0.0)]
+        );
+        assert_eq!(
+            heard(
+                NoteMessage::Timbre {
+                    note: 62,
+                    amount: 0.0
+                },
+                &mut fine
+            ),
+            vec![own(62, Kind::Brightness, 0.5)],
+            "the timbre at rest is the middle"
+        );
+        // ⛔ A note's own bend, on top of the fine pitch it was struck with.
+        assert_eq!(
+            heard(
+                NoteMessage::Bend {
+                    note: 62,
+                    semitones: 2.0
+                },
+                &mut fine
+            ),
+            vec![own(62, Kind::Tuning, 2.25)]
+        );
+        assert_eq!(
+            heard(
+                NoteMessage::Bend {
+                    note: 60,
+                    semitones: -1.0
+                },
+                &mut fine
+            ),
+            vec![own(60, Kind::Tuning, -1.0)]
+        );
+        // ⚠ A pressure past full is full, and nothing is said for a key MIDI has not.
+        assert_eq!(
+            heard(
+                NoteMessage::Pressure {
+                    note: 62,
+                    amount: 3.0
+                },
+                &mut fine
+            ),
+            vec![own(62, Kind::Pressure, 1.0)]
+        );
+        assert!(heard(
+            NoteMessage::Pressure {
+                note: 200,
+                amount: 0.5
+            },
+            &mut fine
+        )
+        .is_empty());
+        assert!(heard(
+            NoteMessage::Bend {
+                note: 62,
+                semitones: f32::NAN
+            },
+            &mut fine
+        )
+        .is_empty());
+    }
+
+    /// ⛔⛔ **A BLOCK DENSE WITH A NOTE'S OWN EXPRESSION NEVER PUSHES ITS NOTE-OFF OUT** —
+    /// TASK-618. ▶ The events handed on are capped at `MAX_BLOCK_EVENTS`, and the cap dropped
+    /// whatever came after the list filled: a block of a note's own pressure, a message every
+    /// half frame, then its release — and the release was the one dropped, so the plugin's
+    /// note hung. Through `through_plugin` itself: the strike and the release both reach the
+    /// plugin, in time order, the expression takes only the room left, and the list never
+    /// passes the cap nor grows.
+    #[test]
+    fn a_block_dense_with_expression_never_pushes_a_note_off_out() {
+        use wavelyne_dsp::device::{Context, NoteMessage, TimedNote};
+        use wavelyne_host::device::{Event, MAX_BLOCK_EVENTS};
+        let mut notes = vec![TimedNote {
+            frame: 0,
+            message: NoteMessage::on(60, 0.8),
+        }];
+        notes.extend((0..600_u32).map(|at| TimedNote {
+            frame: at / 2,
+            message: NoteMessage::Pressure {
+                note: 60,
+                amount: 0.5,
+            },
+        }));
+        notes.push(TimedNote {
+            frame: 400,
+            message: NoteMessage::off(60),
+        });
+        let mut scratch = super::Scratch::new();
+        let mut handed = Vec::new();
+        super::through_plugin(
+            &mut scratch,
+            &mut [],
+            None,
+            &notes,
+            &mut Vec::new(),
+            &Context::default(),
+            |block| {
+                handed.extend_from_slice(block.events_in);
+                true
+            },
+        );
+        assert!(
+            handed.len() <= MAX_BLOCK_EVENTS,
+            "{} events went past the cap",
+            handed.len()
+        );
+        assert!(
+            matches!(handed.first(), Some(Event::NoteOn { key: 60, .. })),
+            "⛔ the strike was not handed on first: {:?}",
+            handed.first()
+        );
+        assert!(
+            handed.iter().any(|event| matches!(
+                event,
+                Event::NoteOff {
+                    sample_offset: 400,
+                    key: 60,
+                    ..
+                }
+            )),
+            "⛔ the note-off was pushed out by the note's own pressure, and the plugin's note hangs"
+        );
+        assert!(
+            handed
+                .windows(2)
+                .all(|pair| pair[0].sample_offset() <= pair[1].sample_offset()),
+            "the events were handed on out of time order"
+        );
+        assert_eq!(
+            handed.len(),
+            MAX_BLOCK_EVENTS,
+            "the note's own expression did not take the room the notes left"
+        );
+        assert_eq!(
+            scratch.events_in.capacity(),
+            MAX_BLOCK_EVENTS,
+            "the list grew on the audio thread"
         );
     }
 

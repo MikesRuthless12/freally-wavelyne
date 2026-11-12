@@ -3239,6 +3239,78 @@
       "name": "A scene's follow action",
       "specs": [],
       "tasks": ["TASK-437S"]
+    },
+    {
+      "id": "devices.sub.sub1",
+      "name": "Wavelyne Sub's Sub 1: a sine that tracks the source's pitch, with its glide, decay and Align",
+      "specs": [],
+      "tasks": ["TASK-605"]
+    },
+    {
+      "id": "devices.sub.sub2",
+      "name": "Wavelyne Sub's Sub 2: the source's band an octave or two down, at Best, Balanced or Light",
+      "specs": [],
+      "tasks": ["TASK-606"]
+    },
+    {
+      "id": "devices.sub.tone",
+      "name": "Wavelyne Sub's Tone: Tube, Tape, Transistor and Rectifier harmonics, oversampled on demand",
+      "specs": [],
+      "tasks": ["TASK-607"]
+    },
+    {
+      "id": "devices.sub.steady",
+      "name": "Wavelyne Sub's Steady: an unsteady bassline evened, band by band",
+      "specs": [],
+      "tasks": ["TASK-607"]
+    },
+    {
+      "id": "devices.sub.face",
+      "name": "Wavelyne Sub's face: its controls, the pitch it hears, the low end's analyser and a linked Width's crossovers on it",
+      "specs": [],
+      "tasks": ["TASK-607", "TASK-611"]
+    },
+    {
+      "id": "devices.width.bands",
+      "name": "Wavelyne Width's three bands, each widened with the mono sum left as it was",
+      "specs": [],
+      "tasks": ["TASK-608"]
+    },
+    {
+      "id": "devices.width.monitor",
+      "name": "Wavelyne Width's monitoring: a band soloed, the side alone, level match and the correlation",
+      "specs": [],
+      "tasks": ["TASK-609"]
+    },
+    {
+      "id": "devices.width.face",
+      "name": "Wavelyne Width's face: its bands, the goniometer, the link and its presets",
+      "specs": [],
+      "tasks": ["TASK-609", "TASK-611"]
+    },
+    {
+      "id": "devices.pair",
+      "name": "The low-end pair: Sub and Width linked across tracks on one crossover, inserted together, with their pair presets",
+      "specs": [],
+      "tasks": ["TASK-610", "TASK-612"]
+    },
+    {
+      "id": "perf.pair",
+      "name": "The low-end pair at its heaviest within its CPU budget, allocating nothing, its latency compensated",
+      "specs": [],
+      "tasks": ["TASK-613"]
+    },
+    {
+      "id": "mixsir.generate",
+      "name": "The phone's Generate: shown while the desk's MIDI Master has the command door, a press passed to it",
+      "specs": [],
+      "tasks": ["TASK-617"]
+    },
+    {
+      "id": "host.note-expression",
+      "name": "A note's own pressure, timbre, tuning and pan reaching a hosted plugin per note",
+      "specs": [],
+      "tasks": ["TASK-618"]
     }
   ]
 }

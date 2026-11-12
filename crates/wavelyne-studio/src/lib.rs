@@ -72,6 +72,7 @@ pub mod stretch;
 /// ⛔ What a card's suggestion and *Mix it for me* hear, and the rules they read it by
 /// (Wavelyne's TASK-420): offline, by rule and measurement, no model.
 pub mod suggest;
+pub mod widen;
 pub mod width;
 pub mod yin;
 

@@ -32,12 +32,90 @@ use crate::serve::Format;
 /// instead would answer *something is listening*, which is also true of
 /// another program holding 7434 while this sidecar exited — a QR that leads a
 /// phone to a stranger's server. One line, written after the bind and the
-/// encode, and nothing else is ever written there.
+/// encode; after it, only [`PRESSED`] is ever written there.
 ///
 /// ⚠ **Mirrored in `wavelyne-app/src/phone.rs`** (the application may not
 /// depend on this crate), and `serve.rs`'s tests read that file to hold the two
 /// to one value.
 pub const READY: &str = "ready";
+
+/// ⛔⛔ **THE PHONE PRESSED *GENERATE*** — TASK-617 (TASK-437N): one line on
+/// `stdout`, after [`READY`], for each press the phone made with the secret
+/// while the door was open. ⚠ The application does the pressing — the sidecar
+/// links no plugin host and never will (this binary's header) — so all it can
+/// do is say so.
+pub const PRESSED: &str = "generate";
+
+/// ⛔⛔ **THE DOOR IS OPEN** — TASK-617: one line on `stdin`, after the stems,
+/// from the application, while the bundled MIDI Master it hosts answers that it
+/// has the command door. [`DOOR_SHUT`] says it has gone. ⚠ Shut until the
+/// application says otherwise, so a phone never sees *Generate* for a plugin
+/// nobody asked.
+pub const DOOR_OPEN: &str = "door 1";
+
+/// ⛔ **The door has gone** — the plugin was removed, faulted, or is not a
+/// build that has it. See [`DOOR_OPEN`].
+pub const DOOR_SHUT: &str = "door 0";
+
+/// ⚠ **The longest line either side of the pipe means anything by.** A line
+/// past it is not the application speaking, and is let go rather than grown.
+pub const MAX_LINE: usize = 64;
+
+/// ⛔ **Lines out of a byte stream, bounded** — what the sidecar's `stdin`
+/// thread reads the application's words with after the stems.
+///
+/// ⚠ A line longer than [`MAX_LINE`] is dropped whole, to its newline, rather
+/// than buffered: the pipe is the application's, but a framing bug must cost
+/// nothing.
+#[derive(Debug, Default)]
+pub struct Lines {
+    pending: Vec<u8>,
+    overlong: bool,
+}
+
+impl Lines {
+    /// Feeds `bytes`, calling `line` with each whole line (its `\r` and `\n`
+    /// trimmed) as it completes.
+    pub fn feed(&mut self, bytes: &[u8], mut line: impl FnMut(&str)) {
+        for &byte in bytes {
+            if byte == b'\n' {
+                if !self.overlong {
+                    if let Ok(text) = std::str::from_utf8(&self.pending) {
+                        line(text.trim_end_matches('\r'));
+                    }
+                }
+                self.pending.clear();
+                self.overlong = false;
+            } else if self.pending.len() < MAX_LINE {
+                self.pending.push(byte);
+            } else {
+                self.overlong = true;
+            }
+        }
+    }
+}
+
+/// ⛔ **What a line from the application says of the door** — `Some(true)` for
+/// [`DOOR_OPEN`], `Some(false)` for [`DOOR_SHUT`], `None` for anything else.
+#[must_use]
+pub fn door_word(line: &str) -> Option<bool> {
+    match line.trim() {
+        DOOR_OPEN => Some(true),
+        DOOR_SHUT => Some(false),
+        _ => None,
+    }
+}
+
+/// ⛔ **What `/door` answers**: whether the phone may show *Generate*. ⚠ The
+/// page reads `generate` and nothing else (`the_door_is_what_the_page_reads`).
+#[must_use]
+pub fn door_json(open: bool) -> String {
+    format!("{{\"generate\":{open}}}")
+}
+
+/// ⛔ **What `/generate` answers when the press was passed on.** The take
+/// itself is MIDI Master's to make, so this says only that it was asked.
+pub const PRESS_JSON: &str = "{\"asked\":true}";
 
 /// ⛔ **How the sidecar ends, by its exit code**, so the application can say
 /// *why* in a sentence without reading `stderr` (which it inherits and never
@@ -361,6 +439,73 @@ mod tests {
             page.contains("part.mix"),
             "the page stopped reading the mix flag"
         );
+    }
+
+    #[test]
+    fn the_door_is_what_the_page_reads() {
+        // ⛔ TASK-617: no binding crosses this seam either, so the page is held
+        // to the field and the two routes here.
+        let page = crate::page::html();
+        assert_eq!(door_json(true), "{\"generate\":true}");
+        assert_eq!(door_json(false), "{\"generate\":false}");
+        assert!(
+            page.contains(".generate !== true"),
+            "the page stopped reading generate"
+        );
+        assert!(
+            page.contains("ask('/door')"),
+            "the page stopped asking /door"
+        );
+        assert!(
+            page.contains("ask('/generate')"),
+            "the page stopped asking /generate"
+        );
+    }
+
+    #[test]
+    fn the_door_words_are_read_and_nothing_else() {
+        assert_eq!(door_word(DOOR_OPEN), Some(true));
+        assert_eq!(door_word(DOOR_SHUT), Some(false));
+        assert_eq!(door_word(" door 1 "), Some(true));
+        for other in [
+            "",
+            "door",
+            "door 2",
+            "DOOR 1",
+            PRESSED,
+            READY,
+            "door 1 please",
+        ] {
+            assert_eq!(door_word(other), None, "{other:?} was read as a door word");
+        }
+    }
+
+    #[test]
+    fn lines_come_out_whole_however_the_pipe_splits_them() {
+        let mut lines = Lines::default();
+        let mut heard = Vec::new();
+        for piece in [&b"door"[..], b" 1\r\ndoor 0\n", b"do", b"or 1\n"] {
+            lines.feed(piece, |line| heard.push(line.to_owned()));
+        }
+        assert_eq!(heard, ["door 1", "door 0", "door 1"]);
+    }
+
+    #[test]
+    fn an_overlong_line_is_dropped_whole_not_grown() {
+        // ⚠ The pipe is the application's, but a framing bug must cost nothing:
+        // the long line is let go to its newline, and the next is read.
+        let mut lines = Lines::default();
+        let mut heard = Vec::new();
+        let long = vec![b'x'; MAX_LINE * 100];
+        lines.feed(&long, |line| heard.push(line.to_owned()));
+        assert!(
+            lines.pending.len() <= MAX_LINE,
+            "the line grew to {}",
+            lines.pending.len()
+        );
+        lines.feed(b"door 1\ndoor 0\n", |line| heard.push(line.to_owned()));
+        // ⚠ The overlong line's own end swallows the first `door 1` with it.
+        assert_eq!(heard, ["door 0"]);
     }
 
     #[test]

@@ -46,8 +46,8 @@ use std::io::{self, Read, Write};
 use serde::{Deserialize, Serialize};
 
 use crate::device::{
-    Activation, BusLayout, DeviceDescriptor, Event, ParamId, ParamInfo, PluginFormat,
-    TransportInfo, MAX_BLOCK_EVENTS, MAX_STATE_BYTES,
+    Activation, BusLayout, DeviceDescriptor, Event, NoteExpressionKind, ParamId, ParamInfo,
+    PluginFormat, TransportInfo, MAX_BLOCK_EVENTS, MAX_STATE_BYTES,
 };
 
 /// ⛔ **The largest frame this protocol will read.**
@@ -740,53 +740,61 @@ fn decode_transport(bytes: &[u8]) -> TransportInfo {
     }
 }
 
-/// `[u8 tag][u8 channel][u8 key/pad][u8 pad][u32 sample_offset][f64 value][u32 id]`
+/// `[u8 tag][u8 channel][u8 key/pad][u8 kind/pad][u32 sample_offset][f64 value][u32 id]` —
+/// the fourth byte a note expression's kind (TASK-618), zero for everything else.
 fn encode_event(event: &Event, out: &mut Vec<u8>) {
     let start = out.len();
-    let (tag, channel, key, offset, value, id) = match *event {
+    let (tag, channel, key, kind, offset, value, id) = match *event {
         Event::NoteOn {
             sample_offset,
             channel,
             key,
             velocity,
-        } => (1_u8, channel, key, sample_offset, velocity, 0_u32),
+        } => (1_u8, channel, key, 0_u8, sample_offset, velocity, 0_u32),
         Event::NoteOff {
             sample_offset,
             channel,
             key,
             velocity,
-        } => (2, channel, key, sample_offset, velocity, 0),
+        } => (2, channel, key, 0, sample_offset, velocity, 0),
         Event::NoteChoke {
             sample_offset,
             channel,
             key,
-        } => (3, channel, key, sample_offset, 0.0, 0),
+        } => (3, channel, key, 0, sample_offset, 0.0, 0),
         Event::ParamValue {
             sample_offset,
             id,
             normalized,
-        } => (4, 0, 0, sample_offset, normalized, id.0),
+        } => (4, 0, 0, 0, sample_offset, normalized, id.0),
         Event::Controller {
             sample_offset,
             channel,
             controller,
             value,
-        } => (5, channel, controller, sample_offset, value, 0),
+        } => (5, channel, controller, 0, sample_offset, value, 0),
         Event::PitchBend {
             sample_offset,
             channel,
             value,
-        } => (6, channel, 0, sample_offset, value, 0),
+        } => (6, channel, 0, 0, sample_offset, value, 0),
         Event::ChannelPressure {
             sample_offset,
             channel,
             value,
-        } => (7, channel, 0, sample_offset, value, 0),
+        } => (7, channel, 0, 0, sample_offset, value, 0),
+        Event::NoteExpression {
+            sample_offset,
+            channel,
+            key,
+            kind,
+            value,
+        } => (8, channel, key, kind.wire(), sample_offset, value, 0),
     };
     out.push(tag);
     out.push(channel);
     out.push(key);
-    out.push(0);
+    out.push(kind);
     out.extend_from_slice(&offset.to_le_bytes());
     out.extend_from_slice(&value.to_le_bytes());
     out.extend_from_slice(&id.to_le_bytes());
@@ -842,6 +850,14 @@ fn decode_event(bytes: &[u8]) -> Option<Event> {
         7 => Some(Event::ChannelPressure {
             sample_offset,
             channel,
+            value,
+        }),
+        // ⚠ A kind this build does not know is dropped like an unknown tag.
+        8 => NoteExpressionKind::from_wire(bytes[3]).map(|kind| Event::NoteExpression {
+            sample_offset,
+            channel,
+            key,
+            kind,
             value,
         }),
         _ => None,
@@ -1008,6 +1024,35 @@ mod tests {
                 channel: 0,
                 value: 0.75,
             },
+            // ⛔ TASK-618: each kind of a note's own expression, its kind in the spare byte.
+            Event::NoteExpression {
+                sample_offset: 8,
+                channel: 1,
+                key: 61,
+                kind: NoteExpressionKind::Pressure,
+                value: 0.5,
+            },
+            Event::NoteExpression {
+                sample_offset: 8,
+                channel: 0,
+                key: 62,
+                kind: NoteExpressionKind::Brightness,
+                value: 0.25,
+            },
+            Event::NoteExpression {
+                sample_offset: 9,
+                channel: 0,
+                key: 63,
+                kind: NoteExpressionKind::Tuning,
+                value: -0.37,
+            },
+            Event::NoteExpression {
+                sample_offset: 9,
+                channel: 0,
+                key: 64,
+                kind: NoteExpressionKind::Pan,
+                value: 0.9,
+            },
         ];
         let original = AudioMessage {
             frames: 0,
@@ -1118,6 +1163,12 @@ mod tests {
         let future = bytes.len();
         bytes.resize(future + EVENT_BYTES, 0);
         bytes[future] = 200;
+        // ⚠ TASK-618: and a note expression of a kind from the future, dropped the same way.
+        let kind = bytes.len();
+        bytes.resize(kind + EVENT_BYTES, 0);
+        bytes[kind] = 8;
+        bytes[kind + 3] = 77;
+        bytes[8..12].copy_from_slice(&3_u32.to_le_bytes());
         bytes.extend_from_slice(&1.0_f32.to_le_bytes());
         bytes.extend_from_slice(&2.0_f32.to_le_bytes());
 

@@ -146,6 +146,10 @@ pub enum OpKind {
     /// operation (TASK-177's open question, answered): it is a performance,
     /// and the log would fill with it.
     EditScenes,
+    /// ⛔ **`Wavelyne Sub` and `Wavelyne Width` linked or unlinked** — TASK-610: the Width told
+    /// which Sub it pairs with, its link switched and its low crossover set to the Sub's, as one
+    /// undo step whichever tracks the two are on.
+    LinkPair,
 }
 
 impl OpKind {
@@ -203,6 +207,7 @@ impl OpKind {
             Self::EditArrangements => "op.editArrangements",
             Self::MergeArrangements => "op.mergeArrangements",
             Self::EditScenes => "op.editScenes",
+            Self::LinkPair => "op.linkPair",
         }
     }
 }
@@ -1592,7 +1597,9 @@ mod tests {
                 | OpKind::SwitchArrangement
                 | OpKind::EditArrangements
                 | OpKind::MergeArrangements
-                | OpKind::EditScenes => false,
+                | OpKind::EditScenes
+                // ⛔ TASK-610: linking the pair is one decision.
+                | OpKind::LinkPair => false,
             };
             assert_eq!(
                 kind.coalesces(),
@@ -1607,7 +1614,7 @@ mod tests {
     /// ⚠ A missing entry here would weaken the gate silently, so
     /// `every_kind_is_in_every_kind` counts it against the label keys — which
     /// `label_key`'s own exhaustive match already forces to be complete.
-    const EVERY_KIND: [OpKind; 28] = [
+    const EVERY_KIND: [OpKind; 29] = [
         OpKind::AddPattern,
         OpKind::RemovePattern,
         OpKind::EditPattern,
@@ -1636,6 +1643,7 @@ mod tests {
         OpKind::EditArrangements,
         OpKind::MergeArrangements,
         OpKind::EditScenes,
+        OpKind::LinkPair,
     ];
 
     #[test]

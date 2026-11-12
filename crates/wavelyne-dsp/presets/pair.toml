@@ -1,0 +1,220 @@
+# ⛔ The pair's presets: Wavelyne Sub then Wavelyne Width, both devices' states (TASK-610, TASK-612).
+# ⚠ Written by scripts/presets/lowend-library.mjs — edit the table there, then run it.
+[library]
+device = "pair"
+category = "low-end"
+chain = ["sub", "width"]
+
+[[preset]]
+name = "Trap 808 And Pad"
+tags = { type = ["pair"], genre = ["trap"], character = ["deep"] }
+macros = [{ label = "Depth", param = "sub1_gain", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+sub1_gain = -6.0
+decay = 1200.0
+crossover = 120.0
+output = -2.5
+[preset.chain.width]
+low_width = 0.0
+mid_width = 120.0
+high_width = 160.0
+link = 1.0
+crossover1 = 120.0
+
+[[preset]]
+name = "House Bass And Chords"
+tags = { type = ["pair"], genre = ["house"], character = ["bouncy"] }
+macros = [{ label = "Depth", param = "sub1_gain", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+steady = 40.0
+decay = 250.0
+crossover = 140.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 100.0
+high_width = 120.0
+strength = 3.0
+link = 1.0
+crossover1 = 140.0
+
+[[preset]]
+name = "Techno Floor And Air"
+tags = { type = ["pair"], genre = ["techno"], character = ["rumbling"] }
+macros = [{ label = "Octave", param = "sub2_gain", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+sub2_on = 1.0
+smooth = 70.0
+sub2_gain = -10.0
+crossover = 100.0
+output = -2.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 80.0
+high_width = 150.0
+link = 1.0
+crossover1 = 100.0
+
+[[preset]]
+name = "DnB Sub And Reese"
+tags = { type = ["pair"], genre = ["drum and bass"], character = ["focused"] }
+macros = [{ label = "Depth", param = "sub1_gain", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+low_mute = 1.0
+sub1_gain = -4.0
+crossover = 160.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 110.0
+high_width = 130.0
+strength = 2.5
+link = 1.0
+crossover1 = 160.0
+
+[[preset]]
+name = "Pop Mix Low And Wide"
+tags = { type = ["pair"], genre = ["pop"], character = ["polished"] }
+macros = [{ label = "Depth", param = "sub1_gain", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+sub1_gain = -14.0
+steady = 25.0
+crossover = 110.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 40.0
+high_width = 80.0
+link = 1.0
+crossover1 = 110.0
+
+[[preset]]
+name = "Cinematic Floor"
+tags = { type = ["pair"], genre = ["cinematic"], character = ["huge"] }
+macros = [{ label = "Octave", param = "sub2_gain", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+sub2_on = 1.0
+smooth = 85.0
+decay = 2500.0
+crossover = 90.0
+output = -3.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 160.0
+high_width = 180.0
+level_match = 1.0
+link = 1.0
+crossover1 = 90.0
+
+[[preset]]
+name = "Hip-Hop Boom And Space"
+tags = { type = ["pair"], genre = ["hip-hop"], character = ["booming"] }
+macros = [{ label = "Depth", param = "sub1_gain", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+sub1_gain = -5.0
+tone = 20.0
+character = 1.0
+crossover = 130.0
+output = -2.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 70.0
+high_width = 110.0
+strength = 5.0
+link = 1.0
+crossover1 = 130.0
+
+[[preset]]
+name = "Dubstep Weight And Wide"
+tags = { type = ["pair"], genre = ["dubstep"], character = ["massive"] }
+macros = [{ label = "Grit", param = "tone", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+sub1_gain = -3.0
+tone = 30.0
+character = 3.0
+output = -1.0
+crossover = 150.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 150.0
+high_width = 170.0
+level_match = 1.0
+link = 1.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Lo-Fi Warm And Soft"
+tags = { type = ["pair"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "Grit", param = "tone", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+tone = 45.0
+character = 1.0
+sub1_gain = -12.0
+crossover = 120.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 60.0
+high_width = 70.0
+strength = 3.0
+link = 1.0
+crossover1 = 120.0
+
+[[preset]]
+name = "Ambient Rumble And Wash"
+tags = { type = ["pair"], genre = ["ambient"], character = ["washed"] }
+macros = [{ label = "Octave", param = "sub2_gain", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+sub1_on = 0.0
+sub2_on = 1.0
+smooth = 90.0
+sub2_gain = -8.0
+crossover = 80.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 180.0
+high_width = 200.0
+strength = 9.0
+level_match = 1.0
+link = 1.0
+crossover1 = 80.0
+
+[[preset]]
+name = "Master Low Mono High Wide"
+tags = { type = ["pair"], genre = ["any"], character = ["balanced"] }
+macros = [{ label = "Depth", param = "sub1_gain", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+sub1_on = 0.0
+steady = 25.0
+crossover = 120.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 20.0
+high_width = 50.0
+crossover2 = 6000.0
+link = 1.0
+crossover1 = 120.0
+
+[[preset]]
+name = "Live Band Glue"
+tags = { type = ["pair"], genre = ["live"], character = ["natural"] }
+macros = [{ label = "Even", param = "steady", device = "sub" }]
+provenance = "code:wavelyne-authored"
+[preset.chain.sub]
+steady = 50.0
+sub1_gain = -16.0
+crossover = 100.0
+[preset.chain.width]
+low_width = 0.0
+mid_width = 50.0
+high_width = 60.0
+strength = 5.0
+link = 1.0
+crossover1 = 100.0

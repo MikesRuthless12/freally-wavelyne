@@ -57,6 +57,7 @@ pub mod drumkits;
 pub mod envelope;
 /// ⛔ What a device LOOKS like, declared by the device — TASK-101.
 pub mod face;
+pub mod factory;
 pub mod fdn;
 pub mod fft;
 pub mod filter;
@@ -72,6 +73,7 @@ pub mod rng;
 pub mod sample;
 pub mod secretarium;
 pub mod shaper;
+pub(crate) mod shift;
 pub mod stft;
 /// ⛔ The mixer strip's own seven effects — Flipcopy's knob grid.
 pub mod strip;

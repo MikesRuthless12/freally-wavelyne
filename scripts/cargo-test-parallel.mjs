@@ -248,6 +248,15 @@ const ALONE = [
   // itself, and "a heavy block wakes the pool" and "the pool is free after a panic" read no
   // lane on a worker. The scheduler is a clock too, so it runs alone (1.8 s).
   'tracks_render_across_cores',
+  // ⚠ 2026-11-12, M11's closeout: the devices' CPU benches, each a mean per block against a
+  // quarter of its period. They held in the lanes until M11's preset gate (`the_preset_gate`,
+  // 112 presets rendered on every core at once) shared the lanes with them: Wavelyne Storm's
+  // Ultra read 27–33 % in the gate on a quiet machine, and under 25 % alone. Bounds untouched.
+  'wave_one_within_its_budget',
+  'wave_two_siren_within_its_budget',
+  'wave_two_grain_layers_within_its_budget',
+  'wave_two_storm_within_its_budget',
+  'the_pair_within_its_budget',
   // ⚠ TASK-437: not a clock but a PORT. It starts the real `wavelyne-mixsir`, which listens
   // on MixSir's fixed 7434 (the QR carries it), and so does `freally_wavelyne`'s phone test
   // below — two binaries in two lanes would take the port from each other (about 3 s).

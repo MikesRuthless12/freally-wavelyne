@@ -210,3 +210,17 @@ describe('⛔ which plugins are the bundled three', () => {
     ).toBe(true);
   });
 });
+
+describe('⛔ a refused Add or Insert the pair in the Plugins place', () => {
+  it('⛔ says the refusal where the press was, as every other place does', () => {
+    // ▶ Found in M11's review (TASK-614.2): the Plugins list drew no refusal, so a refused
+    // Add — or a refused *Insert the pair* — said its sentence only on the device rack,
+    // out of sight while the editor showed the clip.
+    inPlugins();
+    useRack.setState({ refusal: 'Bass is frozen — unfreeze it to change its devices.' });
+    render(<Browser />);
+    expect(screen.getByTestId('browser-add-refusal')).toHaveTextContent(
+      'Bass is frozen — unfreeze it to change its devices.',
+    );
+  });
+});

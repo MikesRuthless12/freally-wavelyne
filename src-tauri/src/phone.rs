@@ -23,18 +23,34 @@
 //! ⚠ **Every refusal is a catalogue key** (`wavelyne_app::phone::refused`),
 //! said in the producer's language with no path in it — the sidecar's file
 //! name and the OS's reason go to `stderr` only, as `room.rs` does.
+//!
+//! ## ⛔⛔ The phone's *Generate* — TASK-617 (TASK-437N)
+//!
+//! While a pairing serves, [`watch_door`] tells the sidecar whether the desk's
+//! MIDI Master has the command door (`wavelyne_app::door`), and the phone
+//! shows *Generate* only while it does. A press comes back as one line on the
+//! sidecar's `stdout` ([`listen`]), and [`press`] opens MIDI Master's window —
+//! the door's first rung needs its page — and sets the door. ⚠ The take is
+//! MIDI Master's, made and undone in its own history (`door.rs`'s header).
+//! ⚠ The rack's *Open*/*Close* flag is what the rack asked for
+//! (`RackStore.openEditors`), so a window the phone opened reads as closed
+//! there, and the first press on it shows it again — the stale case it already
+//! documents, costing one press.
 
-use std::io::{BufRead, BufReader, Read};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::Mutex;
+
+use wavelyne_host::device::Device as _;
+use tauri::Manager;
 
 use wavelyne_app::bounce::{self, BounceError};
 use wavelyne_app::phone::{self, refused, PhonePairing};
 use wavelyne_app::refusal;
 
 use crate::{
-    mixer_snapshot, publish_exported, publish_exporting, start_offline_voices, with_session, Audio,
-    Plugins, Project,
+    hosted_existing, hosting, mixer_snapshot, open_editor_on, publish_exported, publish_exporting,
+    start_offline_voices, with_session, Audio, Plugins, Project,
 };
 
 /// ⛔ The sidecar, without a platform's extension — the name `externalBin`,
@@ -48,6 +64,14 @@ pub const MIXSIR_ENV: &str = "WAVELYNE_MIXSIR";
 /// ⚠ How long a sidecar is given to leave on its own once its `stdin` closed,
 /// before it is killed.
 const GRACE: std::time::Duration = std::time::Duration::from_millis(1_000);
+
+/// ⚠ **How often the door is looked at while a pairing serves** — a plugin
+/// added, removed or faulted shows on the phone within this and the page's own
+/// asking (every 4 s).
+const DOOR_EVERY: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// ⚠ The longest line read from the sidecar — `wavelyne_link::mixsir::MAX_LINE`.
+const MAX_LINE: u64 = 64;
 
 /// The sidecar, while it runs.
 struct Serving {
@@ -144,6 +168,33 @@ impl Phone {
         }
     }
 
+    /// ⛔ **Whether this pairing is still the one serving.**
+    fn holds(&self, generation: u64) -> bool {
+        self.held.lock().is_ok_and(|held| {
+            held.1
+                .as_ref()
+                .is_some_and(|serving| serving.generation == generation)
+        })
+    }
+
+    /// ⛔ **One line to this pairing's sidecar** — `false` when it was stopped
+    /// or replaced, or its pipe has closed.
+    fn tell(&self, generation: u64, line: &str) -> bool {
+        let Ok(mut held) = self.held.lock() else {
+            return false;
+        };
+        match held.1.as_mut() {
+            Some(serving) if serving.generation == generation => {
+                serving.stdin.as_mut().is_some_and(|stdin| {
+                    writeln!(stdin, "{line}")
+                        .and_then(|()| stdin.flush())
+                        .is_ok()
+                })
+            }
+            _ => false,
+        }
+    }
+
     /// ⛔ **What the page shows**: the pairing while its sidecar runs, `None`
     /// otherwise — ⚠ including after five bad tokens ended it from the inside.
     fn state(&self) -> Option<PhonePairing> {
@@ -208,17 +259,127 @@ fn spawn() -> Result<Child, String> {
     })
 }
 
-/// ⛔ **Whether the sidecar's first line is [`phone::READY`]** — `false` when
-/// it ended (or was stopped) first. ⚠ Blocks until one or the other: the
-/// encode takes as long as the song does, and `phone_stop` ends the wait by
-/// ending the process.
-fn says_ready(stdout: ChildStdout) -> bool {
+/// ⛔ **The sidecar's `stdout`, once its first line was [`phone::READY`]** —
+/// `None` when it ended (or was stopped) first. ⚠ Blocks until one or the
+/// other: the encode takes as long as the song does, and `phone_stop` ends the
+/// wait by ending the process. ⚠ The reader is handed back, because the
+/// phone's presses come down the same pipe after it ([`listen`]).
+fn ready(stdout: ChildStdout) -> Option<BufReader<ChildStdout>> {
+    let mut reader = BufReader::new(stdout);
     let mut line = String::new();
     // ⚠ Bounded: a line far longer than `ready` is not the sidecar speaking.
-    matches!(
-        BufReader::new(stdout.take(64)).read_line(&mut line),
-        Ok(count) if count > 0
-    ) && line.trim() == phone::READY
+    let read = (&mut reader).take(MAX_LINE).read_line(&mut line);
+    (matches!(read, Ok(count) if count > 0) && line.trim() == phone::READY).then_some(reader)
+}
+
+/// ⛔⛔ **THE PHONE'S PRESSES, AS THEY COME** — TASK-617: one
+/// [`phone::PRESSED`] line per press of *Generate*, each passed to [`press`].
+/// ⚠ Its own thread, which ends when the sidecar does (its `stdout` closes).
+fn listen(app: tauri::AppHandle, mut reader: BufReader<ChildStdout>) {
+    std::thread::spawn(move || {
+        let mut line = String::new();
+        loop {
+            line.clear();
+            match (&mut reader).take(MAX_LINE).read_line(&mut line) {
+                Ok(0) | Err(_) => return,
+                Ok(_) => {}
+            }
+            if line.trim() == phone::PRESSED {
+                if let Err(why) = press(&app) {
+                    // ⚠ The phone was told only that it asked; a press that
+                    // could not land says why where a developer looks.
+                    eprintln!("wavelyne: the phone's Generate did not reach MIDI Master: {why}");
+                }
+            }
+        }
+    });
+}
+
+/// ⛔⛔ **WHETHER THE PHONE MAY SHOW *GENERATE*, KEPT TOLD** — TASK-617: the
+/// sidecar is told when the desk's MIDI Master gains or loses the door, and
+/// told once at the start (shut, until it is found). ⚠ Ends with the pairing.
+fn watch_door(app: tauri::AppHandle, generation: u64) {
+    std::thread::spawn(move || {
+        let mut told = None;
+        loop {
+            let paired = app.state::<Phone>();
+            if !paired.holds(generation) {
+                return;
+            }
+            let open = door_of(&app).is_some();
+            if told != Some(open) {
+                let line = if open {
+                    phone::DOOR_OPEN
+                } else {
+                    phone::DOOR_SHUT
+                };
+                if !paired.tell(generation, line) {
+                    return;
+                }
+                told = Some(open);
+            }
+            std::thread::sleep(DOOR_EVERY);
+        }
+    });
+}
+
+/// ⛔ **The desk's MIDI Master with the door** — the first hosted plugin that
+/// has it, in the project's track order (`wavelyne_app::door::first_door`),
+/// with its track. ⚠ A plugin that is not loaded, or has faulted, has no door
+/// to press. Each plugin's lock is held only while it answers.
+fn door_of(
+    app: &tauri::AppHandle,
+) -> Option<(
+    wavelyne_project::id::TrackId,
+    wavelyne_project::id::DeviceId,
+    wavelyne_host::device::ParamId,
+)> {
+    let project = app.state::<Project>();
+    let plugins = app.state::<Plugins>();
+    let held = with_session(&project, |session| {
+        hosting::hosted_devices(session.project())
+    })
+    .ok()?;
+    wavelyne_app::door::first_door(held, |(_, device)| {
+        let entry = hosted_existing(&plugins, *device)?;
+        let slot = entry.lock();
+        slot.as_ref()
+            .filter(|sandbox| !sandbox.state().is_faulted())
+            .and_then(|sandbox| wavelyne_app::door::generate_of(sandbox.params()))
+    })
+    .map(|((track, device), door)| (track, device, door))
+}
+
+/// ⛔⛔ **A PRESS OF THE PHONE'S *GENERATE*, MADE** — TASK-617. MIDI Master's
+/// window opened first (the door's first rung: its page takes the press), then
+/// the door set to `door::PRESS`; MIDI Master sets it back itself.
+///
+/// # Errors
+/// No MIDI Master with the door, no main window, or what the plugin answered.
+fn press(app: &tauri::AppHandle) -> Result<(), String> {
+    let (track, device, door) =
+        door_of(app).ok_or_else(|| "no MIDI Master with the door is loaded".to_owned())?;
+    let window = app
+        .get_webview_window("main")
+        .ok_or_else(|| "the main window is gone".to_owned())?;
+    let plugins = app.state::<Plugins>();
+    open_editor_on(
+        &window,
+        &app.state::<Audio>(),
+        &app.state::<Project>(),
+        &plugins,
+        track,
+        device,
+    )?;
+    let entry =
+        hosted_existing(&plugins, device).ok_or_else(|| "that plugin is not loaded".to_owned())?;
+    let mut slot = entry.lock();
+    let sandbox = slot
+        .as_mut()
+        .ok_or_else(|| "that plugin is not loaded".to_owned())?;
+    sandbox
+        .set_param(door, wavelyne_app::door::PRESS)
+        .map_err(|error| error.to_string())
 }
 
 /// ⛔⛔ **SEND TO MY PHONE** — the render, the sidecar, the secret, and the
@@ -289,14 +450,14 @@ pub fn phone_pair(
     // early (the port taken) closes it, and its exit code says why below.
     let wrote = phone::write_payload(&mut stdin, &secret, &stems);
     drop(stems);
-    let ready = wrote.is_ok() && says_ready(stdout);
-    if !ready {
+    let reader = if wrote.is_ok() { ready(stdout) } else { None };
+    let Some(reader) = reader else {
         drop(stdin);
         return Err(match paired.ended(generation) {
             Ok(code) => refusal::keyed(phone::ended_why(code), &[]),
             Err(()) => refusal::keyed(refused::STOPPED, &[]),
         });
-    }
+    };
 
     let url = phone::pairing_url(address, &secret);
     secret.fill(0);
@@ -308,6 +469,9 @@ pub fn phone_pair(
     if !paired.serving(generation, stdin, &answer) {
         return Err(refusal::keyed(refused::STOPPED, &[]));
     }
+    // ⛔ TASK-617: the phone's *Generate*, both ways.
+    listen(app.clone(), reader);
+    watch_door(app, generation);
     Ok(answer)
 }
 
@@ -371,7 +535,7 @@ mod tests {
             first_secret[0] = round;
             phone::write_payload(&mut stdin, &first_secret, &stems()).expect("the stems went");
             assert!(
-                says_ready(stdout),
+                ready(stdout).is_some(),
                 "⛔ round {round}: the sidecar never said ready"
             );
             let answer = PhonePairing {

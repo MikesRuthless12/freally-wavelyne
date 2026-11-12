@@ -15,6 +15,10 @@
 *[Uu]nique-[Ff]eatures*
 *[Pp]roduct-[Vv]ision*
 /docs/prd.md
+# ⛔ The flagship register (TASK-602): the references, their counts and their features, by name —
+# private like the guide's § F-40 it is the counted form of. Its public half is the never-use list,
+# `data/clean-room-denylist.json`; `check-flagship-register.mjs` holds the two together.
+/docs/flagship-register*
 /docs/gtm.md
 /docs/daw-matrix.md
 /docs/competitor-*.md

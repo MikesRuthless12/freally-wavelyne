@@ -1,0 +1,90 @@
+/*
+ * ⛔ The low-end pair's faces — TASK-611. THE LAYOUT PASS's look (direction C, Hardware Modern):
+ * each picture in a recessed display window, the figures in a display strip beside it. ⚠ A
+ * frequency axis runs low to high left to right in every language, as the roll's time axis does;
+ * everything else is logical. ⛔ Lines differ by shape (dashed, dotted, solid), never by colour
+ * alone; the shaded side is the pair's.
+ */
+.wavelyne-lowend-face {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-lowend-picture {
+  direction: ltr;
+  inline-size: min(100%, 360px);
+  block-size: 128px;
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-lowend-grid {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  opacity: 0.35;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-lowend-line {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The input: the same ink, dashed and lighter — the output is the solid line. */
+.wavelyne-lowend-line[data-kind='input'] {
+  stroke-dasharray: 4 3;
+  opacity: 0.6;
+}
+
+.wavelyne-lowend-mark {
+  stroke: var(--color-primary-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Sub 2's landing: dotted, so it is told from Sub 1's pitch by its shape. */
+.wavelyne-lowend-mark[data-kind='sub2'] {
+  stroke-dasharray: 1 3;
+}
+
+.wavelyne-lowend-mark[data-kind='crossover'] {
+  stroke: var(--color-display-label);
+  stroke-dasharray: 3 3;
+}
+
+.wavelyne-lowend-shade {
+  fill: var(--color-primary);
+  opacity: 0.14;
+}
+
+.wavelyne-lowend-band {
+  fill: var(--color-display-ink);
+  opacity: 0.5;
+}
+
+.wavelyne-lowend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.wavelyne-lowend-note,
+.wavelyne-lowend-said {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-2);
+}
+
+.wavelyne-lowend-said {
+  flex-basis: 100%;
+}

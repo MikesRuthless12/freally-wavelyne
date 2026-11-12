@@ -61,6 +61,7 @@ import { DevicePanel } from './DevicePanel';
 import { DrumMachineFace } from './drums/DrumMachineFace';
 import { SampleSlots } from './SampleSlots';
 import { DispersionFace } from './DispersionFace';
+import { SubFace, WidthFace } from './LowEndFaces';
 import { ChordTriggerFace } from './chordtrigger/ChordTriggerFace';
 import { GlideFace } from './GlideFace';
 import { GrooveFace } from './GrooveFace';
@@ -641,6 +642,13 @@ function DeviceFace({
           revision={panel.params.map((param) => param.value).join(',')}
         />
       );
+    // ⛔ TASK-607, TASK-610–611 — the low-end pair: Sub's analyser and readings, Width's bands
+    // and link, both libraries.
+    case 'sub':
+    case 'width': {
+      const Face = panel.typeId === 'sub' ? SubFace : WidthFace;
+      return <Face track={track} device={device} params={panel.params} />;
+    }
     // ⛔ TASK-467–469 — Wavelyne Storm's map, presets and three layers (its Split is control 20).
     case 'storm':
       return (

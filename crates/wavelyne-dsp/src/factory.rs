@@ -1,0 +1,474 @@
+//! ⛔⛔ **THE FACTORY LIBRARIES — presets as data, and the gate every one passes** (TASK-604;
+//! PRD FR-194; `build-prompts-guide.md` § F-48).
+//!
+//! ▶ *"Upgrade all my project's stock presets to be just as good as all these and more across
+//! the board"* (the owner, 2026-10-31). A flagship device ships as many factory presets as its
+//! reference, and a count that large is only worth having if every one of them is **useful,
+//! distinct, level-matched, named by us and made from allowed sources**. So a library is data —
+//! `crates/wavelyne-dsp/presets/<id>.toml`, one `[[preset]]` table each — read by this module,
+//! by the register's gate (which counts them) and by the clean-room gate (which reads their
+//! names), and every preset in it goes through [`gate`] before it ships.
+//!
+//! ## A library file
+//!
+//! ```toml
+//! [library]
+//! device = "sub"            # a roster type id, or a name of its own for a chain
+//! category = "low-end"      # which test phrase, and which loudness window
+//! # chain = ["sub", "width"]   # only for a library of chains: the devices, in order
+//!
+//! [[preset]]
+//! name = "Deep Follow"
+//! tags = { type = ["808"], genre = ["trap"], character = ["deep"] }
+//! macros = [{ label = "Depth", param = "sub1_gain" }]
+//! provenance = "code:wavelyne-authored"
+//! [preset.set]                 # a chain's preset has [preset.chain.<device>] tables instead
+//! sub1_gain = -6.0
+//! ```
+//!
+//! Every control left out is its default. ⛔ **A value outside its control's range is refused,
+//! never clamped**, and so is a control the device has not got — the rule recipe lines keep
+//! (`crate::preset`), for the same reason: a clamped preset looks fine and sounds wrong.
+//!
+//! ## ⛔ Where the sounds come from (THE FLAGSHIP STANDARD rule 5)
+//!
+//! `provenance` is `midi-master-library@<tag>` (MIDI Master's library, pinned) or
+//! `code:<generator>` (made here). Nothing else passes [`gate::provenance`] — no outside sample,
+//! impulse response, wavetable or preset, whatever its licence.
+//!
+//! ⚠ Nothing here runs on the audio thread: a library is parsed once, off it, and a preset is
+//! applied through the device's own `set_param`, like a recipe line.
+
+use std::collections::BTreeMap;
+use std::fmt;
+use std::sync::OnceLock;
+
+use serde::Deserialize;
+
+use crate::device::DeviceSpec;
+use crate::registry;
+
+pub mod gate;
+pub mod phrase;
+
+/// ⛔ **Every library this build ships**, by the id it is asked for and its file. ⚠ A file in
+/// `presets/` that is not listed here ships nothing, so `every_library_file_is_listed` holds the
+/// two together.
+pub const FILES: &[(&str, &str)] = &[
+    ("sub", include_str!("../presets/sub.toml")),
+    ("width", include_str!("../presets/width.toml")),
+    ("pair", include_str!("../presets/pair.toml")),
+];
+
+/// What can be wrong with a library.
+#[derive(Clone, Debug, PartialEq)]
+pub enum FactoryError {
+    /// The file is not the TOML this module reads.
+    Malformed {
+        /// Which library.
+        library: String,
+        /// What the parser said.
+        detail: String,
+    },
+    /// A preset names a device the roster has not got.
+    UnknownDevice {
+        /// The preset.
+        preset: String,
+        /// The type id it named.
+        device: String,
+    },
+    /// A preset sets a control its device has not got.
+    UnknownControl {
+        /// The preset.
+        preset: String,
+        /// The device.
+        device: String,
+        /// The control id.
+        control: String,
+    },
+    /// A preset's value lies outside its control's range — refused, never clamped.
+    OutOfRange {
+        /// The preset.
+        preset: String,
+        /// The control id.
+        control: String,
+        /// The value.
+        value: f64,
+        /// The range.
+        range: (f64, f64),
+    },
+}
+
+impl fmt::Display for FactoryError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Malformed { library, detail } => write!(f, "library {library}: {detail}"),
+            Self::UnknownDevice { preset, device } => {
+                write!(f, "{preset}: no device on the roster is called {device}")
+            }
+            Self::UnknownControl {
+                preset,
+                device,
+                control,
+            } => write!(f, "{preset}: {device} has no control {control}"),
+            Self::OutOfRange {
+                preset,
+                control,
+                value,
+                range,
+            } => write!(
+                f,
+                "{preset}: {control} = {value} is outside {} … {}",
+                range.0, range.1
+            ),
+        }
+    }
+}
+
+/// ⛔ **Which test phrase a library is rendered through, and which loudness window it keeps.**
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Category {
+    /// Bass, 808 and kick: what a low-end device is for ([`phrase::low_end`]).
+    LowEnd,
+    /// A pad, a pluck and drums, both sides: what a stereo device is for ([`phrase::stereo`]).
+    Stereo,
+}
+
+/// A preset's description, so the browser can be searched.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+pub struct Tags {
+    /// What it is for — `808`, `bass`, `pad`, `bus`.
+    #[serde(rename = "type", default)]
+    pub kind: Vec<String>,
+    /// Which music.
+    #[serde(default)]
+    pub genre: Vec<String>,
+    /// How it sounds.
+    #[serde(default)]
+    pub character: Vec<String>,
+}
+
+/// One of a preset's quick controls: a label of ours over one of its device's controls.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct Macro {
+    /// What the browser calls it.
+    pub label: String,
+    /// The control it moves.
+    pub param: String,
+    /// In a chain's preset, which device's control.
+    #[serde(default)]
+    pub device: Option<String>,
+}
+
+/// One device's part of a preset: its controls, by id, every other at its default.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Part {
+    /// The roster type id.
+    pub type_id: String,
+    /// Control id → value.
+    pub set: Vec<(String, f64)>,
+}
+
+impl Part {
+    /// ⛔ **The part as `(index, value)` pairs its device takes** — every id found and every value
+    /// in its range, or the first that is not.
+    ///
+    /// # Errors
+    /// [`FactoryError::UnknownDevice`], [`FactoryError::UnknownControl`] or
+    /// [`FactoryError::OutOfRange`], naming the preset.
+    pub fn values(&self, preset: &str) -> Result<Vec<(usize, f64)>, FactoryError> {
+        let spec = self.spec(preset)?;
+        self.set
+            .iter()
+            .map(|(id, value)| {
+                let index = spec
+                    .index_of(id)
+                    .ok_or_else(|| FactoryError::UnknownControl {
+                        preset: preset.to_owned(),
+                        device: self.type_id.clone(),
+                        control: id.clone(),
+                    })?;
+                let param = &spec.params[index];
+                if !value.is_finite() || *value < param.min || *value > param.max {
+                    return Err(FactoryError::OutOfRange {
+                        preset: preset.to_owned(),
+                        control: id.clone(),
+                        value: *value,
+                        range: (param.min, param.max),
+                    });
+                }
+                Ok((index, *value))
+            })
+            .collect()
+    }
+
+    /// The device's spec.
+    ///
+    /// # Errors
+    /// [`FactoryError::UnknownDevice`] when the roster has none of that id.
+    pub fn spec(&self, preset: &str) -> Result<&'static DeviceSpec, FactoryError> {
+        registry::find(&self.type_id).ok_or_else(|| FactoryError::UnknownDevice {
+            preset: preset.to_owned(),
+            device: self.type_id.clone(),
+        })
+    }
+}
+
+/// ⛔ **One factory preset.**
+#[derive(Clone, Debug, PartialEq)]
+pub struct FactoryPreset {
+    /// Its name — ours, through the clean-room list.
+    pub name: String,
+    /// Its description.
+    pub tags: Tags,
+    /// Its quick controls.
+    pub macros: Vec<Macro>,
+    /// Where it came from.
+    pub provenance: String,
+    /// Each device's part, in chain order (one for a single device).
+    pub parts: Vec<Part>,
+}
+
+/// ⛔ **One library: a device's (or a chain's) factory presets.**
+#[derive(Clone, Debug, PartialEq)]
+pub struct Library {
+    /// What it is asked for by — a type id, or a chain's own name.
+    pub id: String,
+    /// Its test phrase and loudness window.
+    pub category: Category,
+    /// The devices a preset's parts run through, in order.
+    pub chain: Vec<String>,
+    /// The presets, in the file's order.
+    pub presets: Vec<FactoryPreset>,
+}
+
+/// The file's shape, before it is checked.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct File {
+    library: Head,
+    #[serde(default)]
+    preset: Vec<RawPreset>,
+}
+
+/// The `[library]` table.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Head {
+    device: String,
+    category: Category,
+    #[serde(default)]
+    chain: Vec<String>,
+}
+
+/// One `[[preset]]` table.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawPreset {
+    name: String,
+    #[serde(default)]
+    tags: Tags,
+    #[serde(default)]
+    macros: Vec<Macro>,
+    #[serde(default)]
+    provenance: String,
+    #[serde(default)]
+    set: BTreeMap<String, f64>,
+    #[serde(default)]
+    chain: BTreeMap<String, BTreeMap<String, f64>>,
+}
+
+/// ⛔ **A library from its file's text.** ⚠ A chain's preset that leaves out a device of the
+/// chain gives it an empty part — that device at its defaults — rather than skipping it.
+///
+/// # Errors
+/// [`FactoryError::Malformed`] for a file that is not this shape, or a chain preset naming a
+/// device outside its chain.
+pub fn parse(id: &str, text: &str) -> Result<Library, FactoryError> {
+    let malformed = |detail: String| FactoryError::Malformed {
+        library: id.to_owned(),
+        detail,
+    };
+    let file: File = toml::from_str(text).map_err(|error| malformed(error.to_string()))?;
+    let single = file.library.chain.is_empty();
+    let chain = if single {
+        vec![file.library.device.clone()]
+    } else {
+        file.library.chain
+    };
+    let mut presets = Vec::with_capacity(file.preset.len());
+    for raw in file.preset {
+        let parts = if single {
+            if !raw.chain.is_empty() {
+                return Err(malformed(format!(
+                    "{}: a one-device library sets [preset.set], not a chain",
+                    raw.name
+                )));
+            }
+            vec![Part {
+                type_id: chain[0].clone(),
+                set: raw.set.into_iter().collect(),
+            }]
+        } else {
+            if !raw.set.is_empty() {
+                return Err(malformed(format!(
+                    "{}: a chain's preset sets [preset.chain.<device>]",
+                    raw.name
+                )));
+            }
+            if let Some(stray) = raw.chain.keys().find(|device| !chain.contains(device)) {
+                return Err(malformed(format!(
+                    "{}: {stray} is not in the chain",
+                    raw.name
+                )));
+            }
+            chain
+                .iter()
+                .map(|device| Part {
+                    type_id: device.clone(),
+                    set: raw
+                        .chain
+                        .get(device)
+                        .map(|set| set.iter().map(|(k, v)| (k.clone(), *v)).collect())
+                        .unwrap_or_default(),
+                })
+                .collect()
+        };
+        presets.push(FactoryPreset {
+            name: raw.name,
+            tags: raw.tags,
+            macros: raw.macros,
+            provenance: raw.provenance,
+            parts,
+        });
+    }
+    Ok(Library {
+        id: file.library.device,
+        category: file.library.category,
+        chain,
+        presets,
+    })
+}
+
+/// ⛔ **Every library, parsed — or the first that would not parse.** Off the audio thread.
+///
+/// # Errors
+/// The first [`FactoryError`] any built-in file has.
+pub fn load() -> Result<Vec<Library>, FactoryError> {
+    FILES.iter().map(|(id, text)| parse(id, text)).collect()
+}
+
+/// ⛔ **Every library this build ships**, parsed once. ⚠ A built-in file that will not parse
+/// is a bug the gate catches (`the_preset_gate.rs` calls [`load`]); here it ships no library
+/// rather than a panic in the browser.
+#[must_use]
+pub fn libraries() -> &'static [Library] {
+    static LIBRARIES: OnceLock<Vec<Library>> = OnceLock::new();
+    LIBRARIES.get_or_init(|| load().unwrap_or_default())
+}
+
+/// The library asked for by `id`, if this build ships one.
+#[must_use]
+pub fn library(id: &str) -> Option<&'static Library> {
+    libraries().iter().find(|library| library.id == id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_built_in_library_parses_and_every_value_is_in_range() {
+        let libraries = load().expect("every built-in library parses");
+        assert_eq!(libraries.len(), FILES.len());
+        for library in &libraries {
+            for preset in &library.presets {
+                for part in &preset.parts {
+                    part.values(&preset.name)
+                        .unwrap_or_else(|error| panic!("{}: {error}", library.id));
+                }
+            }
+        }
+    }
+
+    /// ⛔ The libraries' folder and [`FILES`] hold the same files: one dropped in the folder and
+    /// not listed would ship nothing, and nothing else would say so.
+    #[test]
+    fn every_library_file_is_listed() {
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("presets");
+        let mut on_disk: Vec<String> = std::fs::read_dir(folder)
+            .expect("the presets folder")
+            .filter_map(|entry| {
+                let name = entry.ok()?.file_name().into_string().ok()?;
+                name.strip_suffix(".toml").map(str::to_owned)
+            })
+            .collect();
+        on_disk.sort();
+        let mut listed: Vec<String> = FILES.iter().map(|(id, _)| (*id).to_owned()).collect();
+        listed.sort();
+        assert_eq!(on_disk, listed);
+    }
+
+    #[test]
+    fn a_value_out_of_range_or_a_control_it_has_not_got_is_refused_never_clamped() {
+        let text = r#"
+            [library]
+            device = "stance"
+            category = "stereo"
+            [[preset]]
+            name = "Too Loud"
+            provenance = "code:test"
+            [preset.set]
+            gain = 400.0
+        "#;
+        let library = parse("t", text).expect("it parses");
+        let error = library.presets[0].parts[0].values("Too Loud").unwrap_err();
+        assert!(matches!(error, FactoryError::OutOfRange { .. }), "{error}");
+
+        let text = text.replace("gain = 400.0", "loudness = 1.0");
+        let library = parse("t", &text).expect("it parses");
+        let error = library.presets[0].parts[0].values("Too Loud").unwrap_err();
+        assert!(
+            matches!(error, FactoryError::UnknownControl { .. }),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn a_chain_preset_runs_every_device_of_its_chain_in_order() {
+        let text = r#"
+            [library]
+            device = "two"
+            category = "stereo"
+            chain = ["stance", "whetstone"]
+            [[preset]]
+            name = "Both"
+            provenance = "code:test"
+            [preset.chain.whetstone]
+            [preset.chain.stance]
+            gain = -3.0
+        "#;
+        let library = parse("two", text).expect("it parses");
+        let parts = &library.presets[0].parts;
+        assert_eq!(parts[0].type_id, "stance");
+        assert_eq!(parts[1].type_id, "whetstone");
+        assert_eq!(parts[0].set, vec![("gain".to_owned(), -3.0)]);
+        assert!(parts[1].set.is_empty());
+
+        let stray = text.replace("[preset.chain.whetstone]", "[preset.chain.vise]");
+        assert!(matches!(
+            parse("two", &stray),
+            Err(FactoryError::Malformed { .. })
+        ));
+    }
+
+    #[test]
+    fn a_field_this_module_does_not_read_is_refused() {
+        let text = "[library]\ndevice = \"stance\"\ncategory = \"stereo\"\n[[preset]]\nname = \"x\"\nauthor = \"someone\"\n";
+        assert!(matches!(
+            parse("t", text),
+            Err(FactoryError::Malformed { .. })
+        ));
+    }
+}

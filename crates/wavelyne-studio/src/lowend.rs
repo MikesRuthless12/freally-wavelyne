@@ -118,9 +118,11 @@ pub fn band_at(hz: f64) -> f64 {
     ((hz / LOWEST_HZ).ln() / (HIGHEST_HZ / LOWEST_HZ).ln() * last).clamp(0.0, last)
 }
 
-/// A number too small to matter, made zero, so no state decays into the subnormals.
+/// A number too small to matter, made zero, so no state decays into the subnormals. ⚠ Public for
+/// the devices built on this core (`Wavelyne Sub`'s Sub 1), so the floor is one number.
 #[inline]
-fn flush(x: f64) -> f64 {
+#[must_use]
+pub fn flush(x: f64) -> f64 {
     if x.abs() < 1e-30 {
         0.0
     } else {
@@ -158,6 +160,22 @@ pub struct SvfOut {
     pub band: f64,
     /// The high-pass.
     pub high: f64,
+}
+
+impl SvfOut {
+    /// ⛔⛔ **The band's amplitude now, from one sample** — `k·√(band² − low·high)`, the
+    /// identity a band-pass and its two neighbours give for a sine at the centre (1.0 a
+    /// full-scale sine), with no window and no ripple. ⚠ `band² − low·high`, never
+    /// `band² + low²` — see the module note. `k` is the filter's [`Svf::k`].
+    #[inline]
+    #[must_use]
+    pub fn amplitude(&self, k: f64) -> f64 {
+        k * self
+            .band
+            .mul_add(self.band, -(self.low * self.high))
+            .max(0.0)
+            .sqrt()
+    }
 }
 
 impl Svf {
@@ -279,10 +297,7 @@ impl Filterbank {
             .zip(self.envelopes.iter_mut())
             .zip(self.poles.iter())
         {
-            let out = filter.tick(x);
-            // ⛔ `band² − low·high`, never `band² + low²` — see the module note.
-            let square = out.band.mul_add(out.band, -(out.low * out.high)).max(0.0);
-            let level = filter.k() * square.sqrt();
+            let level = filter.tick(x).amplitude(filter.k());
             *envelope = flush(pole.mul_add(*envelope - level, level));
         }
     }

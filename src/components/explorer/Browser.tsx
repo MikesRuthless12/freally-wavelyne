@@ -58,6 +58,7 @@ import { useRoom } from '../../state/room';
 import { useMixer } from '../../state/seam';
 import { refreshSoundbook, toggleStar, useSoundbook } from '../../state/soundbook';
 import { IconButton, IconToggle } from '../kit/IconButton';
+import { InsertPairButton } from '../devices/LowEndFaces';
 import { tipOf } from '../kit/layer';
 import { Segmented } from '../kit/Segmented';
 import { IntakeMenu, type IntakeMenuTarget } from './IntakeMenu';
@@ -169,10 +170,16 @@ function PitchModMark({ label }: { label: string }) {
  * and ↑/↓ ask it of rows the virtual window has not drawn — so an effect (no voice: no Hear) and
  * somebody else's plugin (no star, no PACK) are ragged rows the arrows and the eyes agree about.
  */
-const COL = { name: NAME_COL, hear: 2, star: 3, pack: 4, add: 5 } as const;
+const COL = { name: NAME_COL, hear: 2, star: 3, pack: 4, add: 5, pair: 6 } as const;
 
 /** ⚠ The grid's columns, said to a reader as `aria-colcount`. */
-const COLUMN_COUNT = 5;
+const COLUMN_COUNT = 6;
+
+/**
+ * ⛔ **The devices that come in as a pair** — TASK-610: Wavelyne Sub and Wavelyne Width, each
+ * row with *Insert the pair* as a cell of its own (`pair`), so the keyboard's walk reaches it.
+ */
+const PAIRED = new Set(['sub', 'width']);
 
 /** ⛔ The columns `device`'s row has, ascending. */
 function columnsOf(device: DeviceRow): number[] {
@@ -184,6 +191,7 @@ function columnsOf(device: DeviceRow): number[] {
     ...(device.canHear || device.needsSample ? [COL.hear] : []),
     ...(factory ? [COL.star, COL.pack] : []),
     COL.add,
+    ...(PAIRED.has(device.typeId) ? [COL.pair] : []),
   ];
 }
 
@@ -488,6 +496,17 @@ export function Browser() {
    * and it is exactly why the refusal has to come to the browser instead.
    */
   const addRefusal = useRack((store) => store.refusal);
+  /* ⛔ **The refusal Rust gave, verbatim**, drawn in every place a device is added from —
+     the Plugins list included (M11's review: a refused Add or *Insert the pair* there said
+     its sentence only on the rack, out of sight while the editor showed the clip). ⚠ Rust's
+     own sentence rather than a string chosen here: § 2.4a's rule produces the words, and a
+     second copy in the front end is the one that would be wrong. */
+  const refusalLine =
+    addRefusal !== undefined && addRefusal !== '' ? (
+      <p className="wavelyne-browser-wrong-lane" role="status" data-testid="browser-add-refusal">
+        {addRefusal}
+      </p>
+    ) : null;
 
   useEffect(() => {
     void refreshHome();
@@ -1245,10 +1264,12 @@ export function Browser() {
             ))}
         </ul>
       ) : view.kind === 'place' && view.place === 'plugins' ? (
-        /* ⛔ **The scanner owns this list**, not the registry — a second opinion
-           about what is installed is how a browser disagrees with itself. */
-        scanned.length === 0 ? (
-          /* ⚠ **"Nothing found yet" belongs where the list is**, which is
+        <>
+          {refusalLine}
+          {/* ⛔ **The scanner owns this list**, not the registry — a second opinion
+              about what is installed is how a browser disagrees with itself. */}
+          {scanned.length === 0 ? (
+            /* ⚠ **"Nothing found yet" belongs where the list is**, which is
              now inside this place rather than at the top of the panel.
 
              ⛔⛔ **AND IT MUST NOT SAY "RESCAN" WHEN A RESCAN CANNOT HELP.** A
@@ -1256,70 +1277,81 @@ export function Browser() {
              selected, was told *"No plugins found yet — check the folders in
              Settings, then rescan"* while the category row beside it still read
              *Plugins 12*. The plugins are there; the lane cannot take them. */
-          <p className="wavelyne-region-empty" data-testid="plugins-none">
-            {(allPlugins ?? []).some((plugin) => plugin.descriptor.format !== 'stock')
-              ? t('plugins.noneForLane')
-              : t('plugins.none')}
-          </p>
-        ) : (
-          <ul className="wavelyne-browser-list" data-composite-rows data-testid="browser-plugins">
-            {scanned
-              .filter(({ row, descriptor }) =>
-                // ⚠ Searched on the name as SHOWN plus the raw one, so typing
-                // what is on screen finds it and so does typing what the plugin
-                // calls itself.
-                keep(
-                  `${row.name} ${descriptor.identity.name}`,
-                  descriptor.identity.vendor,
-                  descriptor.whatItIs,
-                ),
-              )
-              .map(({ row, descriptor }) => {
-                // ⛔⛔ **MIDI MASTER, FLIPCOPY AND TAKELIGHT SHIP WITH WAVELYNE**
-                // (TASK-361A), so their CLAPs carry the stock badge: on every
-                // machine a project opens on. ⚠ The badge only — the row keeps
-                // its one key, Add, and no Generate or Copy key (owner, 2026-10-28).
-                const shown = isBundledPlugin(descriptor) ? 'stock' : descriptor.format;
-                return (
-                  <li key={`${descriptor.format}:${descriptor.identity.uid}`}>
-                    <span
-                      className="wavelyne-browser-row"
-                      data-testid={`plugin-${descriptor.identity.uid}`}
-                      data-bundled={shown === 'stock' ? 'true' : undefined}
-                    >
-                      {/* ⛔ **The format's own name, from a record rather than a
+            <p className="wavelyne-region-empty" data-testid="plugins-none">
+              {(allPlugins ?? []).some((plugin) => plugin.descriptor.format !== 'stock')
+                ? t('plugins.noneForLane')
+                : t('plugins.none')}
+            </p>
+          ) : (
+            <ul
+              className="wavelyne-browser-list"
+              data-composite-rows
+              data-testid="browser-plugins"
+            >
+              {scanned
+                .filter(({ row, descriptor }) =>
+                  // ⚠ Searched on the name as SHOWN plus the raw one, so typing
+                  // what is on screen finds it and so does typing what the plugin
+                  // calls itself.
+                  keep(
+                    `${row.name} ${descriptor.identity.name}`,
+                    descriptor.identity.vendor,
+                    descriptor.whatItIs,
+                  ),
+                )
+                .map(({ row, descriptor }) => {
+                  // ⛔⛔ **MIDI MASTER, FLIPCOPY AND TAKELIGHT SHIP WITH WAVELYNE**
+                  // (TASK-361A), so their CLAPs carry the stock badge: on every
+                  // machine a project opens on. ⚠ The badge only — the row keeps
+                  // its one key, Add, and no Generate or Copy key (owner, 2026-10-28).
+                  const shown = isBundledPlugin(descriptor) ? 'stock' : descriptor.format;
+                  return (
+                    <li key={`${descriptor.format}:${descriptor.identity.uid}`}>
+                      <span
+                        className="wavelyne-browser-row"
+                        data-testid={`plugin-${descriptor.identity.uid}`}
+                        data-bundled={shown === 'stock' ? 'true' : undefined}
+                      >
+                        {/* ⛔ **The format's own name, from a record rather than a
                         ternary.** A two-branch expression over a three-variant
                         type labelled all seventy-five of Wavelyne's own "CLAP" the
                         moment they reached a list. */}
-                      <span className="wavelyne-device-badge" data-format={shown}>
-                        {BADGE[shown]}
-                      </span>
-                      {/* ⚠ `row.name`, which Rust has already collapsed — see the
+                        <span className="wavelyne-device-badge" data-format={shown}>
+                          {BADGE[shown]}
+                        </span>
+                        {/* ⚠ `row.name`, which Rust has already collapsed — see the
                         memo above. */}
-                      <span className="wavelyne-browser-name">{row.name}</span>
-                      <span className="wavelyne-browser-count">{descriptor.identity.vendor}</span>
-                    </span>
-                    <span className="wavelyne-browser-actions" role="group" aria-label={row.name}>
-                      {/* ⛔ THE LAYOUT PASS (TASK-437I): a row's Add is an icon, its
+                        <span className="wavelyne-browser-name">{row.name}</span>
+                        <span className="wavelyne-browser-count">
+                          {descriptor.identity.vendor}
+                        </span>
+                      </span>
+                      <span
+                        className="wavelyne-browser-actions"
+                        role="group"
+                        aria-label={row.name}
+                      >
+                        {/* ⛔ THE LAYOUT PASS (TASK-437I): a row's Add is an icon, its
                           name its tooltip, and with no track the tooltip says why. */}
-                      <IconButton
-                        glyph="add"
-                        size="sm"
-                        label={t('plugins.add')}
-                        testId={`plugin-add-${descriptor.identity.uid}`}
-                        // ⚠ Marked as its row is, so the walkthrough rings only
-                        // the Add of Wavelyne's own copy (`TutorialTarget.bundled`).
-                        data-bundled={shown === 'stock' ? 'true' : undefined}
-                        disabled={track === null}
-                        disabledReason={t('plugins.noTrack')}
-                        onClick={() => add(descriptor.identity.uid)}
-                      />
-                    </span>
-                  </li>
-                );
-              })}
-          </ul>
-        )
+                        <IconButton
+                          glyph="add"
+                          size="sm"
+                          label={t('plugins.add')}
+                          testId={`plugin-add-${descriptor.identity.uid}`}
+                          // ⚠ Marked as its row is, so the walkthrough rings only
+                          // the Add of Wavelyne's own copy (`TutorialTarget.bundled`).
+                          data-bundled={shown === 'stock' ? 'true' : undefined}
+                          disabled={track === null}
+                          disabledReason={t('plugins.noTrack')}
+                          onClick={() => add(descriptor.identity.uid)}
+                        />
+                      </span>
+                    </li>
+                  );
+                })}
+            </ul>
+          )}
+        </>
       ) : view.kind === 'place' ? (
         <>
           {/* ⛔⛔ **A LANE THAT CANNOT USE THESE SAYS SO, RATHER THAN EMPTYING.**
@@ -1339,19 +1371,8 @@ export function Browser() {
               {t('browser.needsMidiLane')}
             </p>
           ) : null}
-          {/* ⛔ **The refusal Rust gave, verbatim.** See `addRefusal` above for
-              why it is drawn here. ⚠ Rust's own sentence rather than a string
-              chosen here: § 2.4a's rule produces the words, and a second copy in
-              the front end is the one that would be wrong. */}
-          {addRefusal !== undefined && addRefusal !== '' ? (
-            <p
-              className="wavelyne-browser-wrong-lane"
-              role="status"
-              data-testid="browser-add-refusal"
-            >
-              {addRefusal}
-            </p>
-          ) : null}
+          {/* ⛔ See `refusalLine` above. */}
+          {refusalLine}
           {/*
             ⛔⛔ **MY SOUNDS IS THE BOOK'S, NOT A LIST OF DEVICES** — TASK-382.
             A saved sound is an instrument and its settings, not yet a device,
@@ -1636,6 +1657,23 @@ export function Browser() {
                             onClick={() => add(device.typeId)}
                           />
                         </GridCell>
+                        {/* ⛔ TASK-610: Wavelyne Sub and Width come in as a pair too, linked —
+                            a cell of their rows (`PAIRED`), never a Plugins row: no stock
+                            device is listed there (`insertpair.test.tsx`, red first). */}
+                        {cols.includes(COL.pair) ? (
+                          <GridCell
+                            col={COL.pair}
+                            tab={tabOf(device.typeId, COL.pair)}
+                            disabled={track === null}
+                            tip={tipOf(t('lowEnd.insertPair'), true, t('plugins.noTrack'))}
+                          >
+                            <InsertPairButton
+                              track={track}
+                              at={() => useRack.getState().view.cards.length}
+                              tabIndex={track === null ? -1 : tabOf(device.typeId, COL.pair)}
+                            />
+                          </GridCell>
+                        ) : null}
                       </span>
                     </li>
                   );

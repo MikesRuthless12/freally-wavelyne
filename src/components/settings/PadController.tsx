@@ -55,8 +55,11 @@ export function PadController({ pads }: { pads: MidiPads }) {
   });
 
   // ⛔ While Learn asks: the counter read, and Esc cancels — nothing kept.
+  // ⛔ A layout effect (M11's closeout): the listener is up in the commit that
+  // shows the ask. A passive effect left a task between the two in which Esc
+  // reached nothing and the ask stayed.
   const on = learning !== null;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!on) return;
     const cancel = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return;

@@ -4080,3 +4080,107 @@ fn wavelyne_storm_allocates_nothing_on_its_own_paths() {
         );
     }
 }
+
+#[test]
+fn the_low_end_pair_allocates_nothing_on_its_own_paths() {
+    // ⛔⛔ **TASK-613: `no_alloc` over Wavelyne Sub's and Wavelyne Width's every path** — the
+    // ones the roster sweeps, which build each at its defaults, cannot reach: Sub 2 by each of its
+    // three methods, mono and stereo, Tone's four characters with the oversampler on and off,
+    // Steady, Low Mute, the solos and Bypass crossfading; Width's widths, solos, monitors, level
+    // match, its link's floor and Active crossfading — every control turned ON THE AUDIO THREAD
+    // between blocks, as an automation lane turns it. ⚠ Each device warmed outside the window.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    // Each step: (control, value) set before that block.
+    let sub_steps: &[(&str, f64)] = &[
+        ("sub2_on", 1.0),
+        ("quality", 0.0),
+        ("stereo", 1.0),
+        ("tone", 80.0),
+        ("character", 3.0),
+        ("oversample", 1.0),
+        ("steady", 100.0),
+        ("low_mute", 1.0),
+        ("sub1_solo", 1.0),
+        ("sub2_solo", 1.0),
+        ("quality", 1.0),
+        ("character", 1.0),
+        ("oversample", 0.0),
+        ("sub1_mode", 1.0),
+        ("quality", 2.0),
+        ("character", 2.0),
+        ("stereo", 0.0),
+        ("bypass", 1.0),
+        ("shift", -24.0),
+        ("bypass", 0.0),
+        ("crossover", 300.0),
+        ("high_pass", 40.0),
+        ("low_pass", 200.0),
+        ("polarity", 1.0),
+        ("smooth", 0.0),
+    ];
+    let width_steps: &[(&str, f64)] = &[
+        ("low_width", 200.0),
+        ("mid_width", 200.0),
+        ("high_width", 0.0),
+        ("strength", 10.0),
+        ("crossover1", 120.0),
+        ("link", 1.0),
+        ("solo_mid", 1.0),
+        ("monitor", 1.0),
+        ("monitor", 2.0),
+        ("level_match", 1.0),
+        ("monitor", 0.0),
+        ("solo_mid", 0.0),
+        ("power", 0.0),
+        ("power", 1.0),
+        ("crossover2", 12_000.0),
+        ("output", -6.0),
+    ];
+    for (type_id, steps) in [("sub", sub_steps), ("width", width_steps)] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut phase = 0.0_f64;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (55.0 + 10.0 * (core::f64::consts::TAU * t).sin()) / 48_000.0;
+                let x = 0.4 * (core::f64::consts::TAU * phase).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.8 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..4 {
+                    run(&mut device, 8 + at * 4 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}

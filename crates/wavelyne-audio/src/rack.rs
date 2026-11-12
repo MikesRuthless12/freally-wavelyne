@@ -518,6 +518,12 @@ impl Stock {
                 device.correlation(),
                 &context,
             );
+            // ⛔ The device's own readings (TASK-607: Wavelyne Sub's pitch and levels), on the
+            // stack — nothing allocated.
+            let mut readings = [0.0f32; wavelyne_dsp::device::READINGS];
+            if device.readings(&mut readings) {
+                face.take_readings(&readings);
+            }
         }
     }
 }
