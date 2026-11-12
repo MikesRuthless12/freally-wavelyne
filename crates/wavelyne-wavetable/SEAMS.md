@@ -249,6 +249,18 @@ aliasing at 48 kHz across the keyboard (`a_saw_keeps_its_aliases_under_minus_nin
 `wavelyne-audio`'s `audio_thread` (`wavelyne_wavetable_allocates_nothing_at_full_polyphony` —
 extend it over your own path); `the_wavetable_within_its_budget` (in the ALONE list).
 
+## Speed, in every per-sample path
+
+- ⛔ **No `f64::mul_add`, `floor`, `fract`, `trunc` or `rem_euclid` per sample.** The workspace
+  builds for baseline x86-64, where each is a call into the C runtime: taking them out of the read
+  path halved the oscillators' cost. Write `a * b + c`; `warp::floor` / `warp::fraction` truncate.
+- Read a table through `Wavetable::view` once a segment (`View::read` per sample), not
+  `Wavetable::read` per sample.
+- The bench (`the_wavetable_within_its_budget`, TASK-675's shape: 8 voices × 3 × 16 copies, both
+  filters) measured 38 % of a 128-frame block on the owner's shared E-cores; it states half the
+  block as its line for now. TASK-675 brings the whole synth to the PRD's line — the four-point
+  read across copies (four at once) is where that speed is.
+
 ## Left open by the core (for the builders and the face)
 
 - **Offline renders at the highest quality** (Serum's render override): `Context` does not say a

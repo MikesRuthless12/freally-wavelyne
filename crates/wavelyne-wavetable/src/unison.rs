@@ -248,10 +248,20 @@ impl Layout {
             layout.left[copy] = left;
             layout.right[copy] = right;
         }
-        let normal = if power > 0.0 { power.sqrt().recip() } else { 0.0 };
-        for copy in 0..copies {
-            layout.left[copy] *= weights[copy] * normal;
-            layout.right[copy] *= weights[copy] * normal;
+        let normal = if power > 0.0 {
+            power.sqrt().recip()
+        } else {
+            0.0
+        };
+        for ((left, right), weight) in layout
+            .left
+            .iter_mut()
+            .zip(layout.right.iter_mut())
+            .zip(&weights)
+            .take(copies)
+        {
+            *left *= weight * normal;
+            *right *= weight * normal;
         }
         layout
     }
@@ -275,7 +285,10 @@ mod tests {
     fn one_copy_is_the_plain_oscillator() {
         let layout = Layout::new(&Settings::default(), &[0.0; MAX_UNISON]);
         assert_eq!(layout.copies, 1);
-        assert_eq!((layout.ratio[0], layout.left[0], layout.right[0]), (1.0, 1.0, 1.0));
+        assert_eq!(
+            (layout.ratio[0], layout.left[0], layout.right[0]),
+            (1.0, 1.0, 1.0)
+        );
     }
 
     #[test]

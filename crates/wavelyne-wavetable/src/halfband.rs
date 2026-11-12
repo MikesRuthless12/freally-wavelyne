@@ -38,9 +38,9 @@ pub fn design(count: usize, transition: f64) -> Vec<f64> {
         .map(|c| {
             let c = c as f64;
             let mut numerator = 0.0;
-            for i in 0..64 {
-                let i = f64::from(i);
-                let sign = if i as u32 % 2 == 0 { 1.0 } else { -1.0 };
+            for n in 0..64_u32 {
+                let i = f64::from(n);
+                let sign = if n.is_multiple_of(2) { 1.0 } else { -1.0 };
                 let term = sign * q.powf(i * (i + 1.0)) * ((2.0 * i + 1.0) * c * PI / order).sin();
                 numerator += term;
                 if term.abs() < 1e-30 {
@@ -49,9 +49,9 @@ pub fn design(count: usize, transition: f64) -> Vec<f64> {
             }
             numerator *= q.powf(0.25);
             let mut denominator = 0.5;
-            for i in 1..64 {
-                let i = f64::from(i);
-                let sign = if i as u32 % 2 == 0 { 1.0 } else { -1.0 };
+            for n in 1..64_u32 {
+                let i = f64::from(n);
+                let sign = if n.is_multiple_of(2) { 1.0 } else { -1.0 };
                 let term = sign * q.powf(i * i) * (2.0 * i * c * PI / order).cos();
                 denominator += term;
                 if term.abs() < 1e-30 {
@@ -96,9 +96,13 @@ impl Chain {
             .zip(&mut self.outputs)
         {
             // `y = a·(x − y₋₁) + x₋₁`: `(a + z⁻¹) / (1 + a·z⁻¹)`.
-            let y = a.mul_add(x - *last_out, *last_in);
+            let y = a * (x - *last_out) + *last_in;
             *last_in = x;
-            *last_out = if y.is_finite() && y.abs() > 1e-30 { y } else { 0.0 };
+            *last_out = if y.is_finite() && y.abs() > 1e-30 {
+                y
+            } else {
+                0.0
+            };
             x = *last_out;
         }
         x
@@ -231,7 +235,11 @@ mod tests {
     fn the_steep_stage_passes_the_audio_band_and_holds_its_stopband() {
         // At 96 kHz high rate: 20 kHz passes, 28 kHz and up is gone.
         for freq in [0.01, 0.1, 0.2] {
-            assert!(through(freq, 2).abs() < 0.01, "{freq}: {}", through(freq, 2));
+            assert!(
+                through(freq, 2).abs() < 0.01,
+                "{freq}: {}",
+                through(freq, 2)
+            );
         }
         for freq in [0.29, 0.35, 0.45, 0.49] {
             assert!(through(freq, 2) < -100.0, "{freq}: {}", through(freq, 2));

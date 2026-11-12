@@ -217,9 +217,12 @@ mod tests {
         for colour in [Colour::Brown, Colour::Pink] {
             let buffer = bank.buffer(colour);
             let jump = (buffer[0] - buffer[LENGTH - 1]).abs();
-            let typical: f32 = buffer.windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f32>()
-                / (LENGTH - 1) as f32;
-            assert!(jump < 10.0 * typical + 1e-3, "{colour:?}: {jump} against {typical}");
+            let typical: f32 =
+                buffer.windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f32>() / (LENGTH - 1) as f32;
+            assert!(
+                jump < 10.0 * typical + 1e-3,
+                "{colour:?}: {jump} against {typical}"
+            );
         }
     }
 

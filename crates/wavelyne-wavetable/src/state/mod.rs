@@ -30,8 +30,8 @@
 mod sections;
 
 pub use sections::{
-    Arpeggios, Clips, Envelopes, Granular, Layers, Lfos, Rack, SampleZones, SectionError,
-    Spectral, Tables, TuningData,
+    Arpeggios, Clips, Envelopes, Granular, Layers, Lfos, Rack, SampleZones, SectionError, Spectral,
+    Tables, TuningData,
 };
 
 use crate::modulation::Matrix;
@@ -71,13 +71,25 @@ pub const SECTIONS: [([u8; 4], &str); 12] = [
     (*b"MTRX", "the modulation matrix (core; TASK-669 grows it)"),
     (*b"TBLS", "the wavetable editor's data (TASK-663)"),
     (*b"LFOS", "drawn LFO shapes and paths (TASK-669)"),
-    (*b"ENVS", "envelope curves and the multi-segment envelope (TASK-669)"),
-    (*b"SMPL", "sample and multisample zones and loops (TASK-664)"),
+    (
+        *b"ENVS",
+        "envelope curves and the multi-segment envelope (TASK-669)",
+    ),
+    (
+        *b"SMPL",
+        "sample and multisample zones and loops (TASK-664)",
+    ),
     (*b"GRAN", "granular mode's data (TASK-665)"),
-    (*b"SPEC", "spectral mode's data: masks, an image's spectrum (TASK-666)"),
+    (
+        *b"SPEC",
+        "spectral mode's data: masks, an image's spectrum (TASK-666)",
+    ),
     (*b"ARPS", "the arpeggiator's patterns (TASK-670)"),
     (*b"CLIP", "the clip sequencer's clips (TASK-670)"),
-    (*b"FXRK", "the effects racks: devices, their controls and data (TASK-671)"),
+    (
+        *b"FXRK",
+        "the effects racks: devices, their controls and data (TASK-671)",
+    ),
     (*b"TUNE", "a Scala scale and KBM map (TASK-672)"),
     (*b"LAYR", "the two layers' split and stack (TASK-672)"),
 ];
@@ -159,7 +171,8 @@ impl PatchState {
                 .get(at..at + 4)
                 .and_then(|b| b.try_into().ok())
                 .ok_or(StateError::Truncated)?;
-            let length = usize::try_from(u32_at(bytes, at + 4)?).map_err(|_| StateError::Truncated)?;
+            let length =
+                usize::try_from(u32_at(bytes, at + 4)?).map_err(|_| StateError::Truncated)?;
             let start = at + 8;
             let end = start.checked_add(length).ok_or(StateError::Truncated)?;
             let payload = bytes.get(start..end).ok_or(StateError::Truncated)?;
@@ -173,7 +186,10 @@ impl PatchState {
             seen[which] = true;
             let bad = |_| StateError::BadSection(tag);
             match &tag {
-                b"MTRX" => state.matrix = Matrix::decode(payload).map_err(|_| StateError::BadSection(tag))?,
+                b"MTRX" => {
+                    state.matrix =
+                        Matrix::decode(payload).map_err(|_| StateError::BadSection(tag))?
+                }
                 b"TBLS" => state.tables = Tables::decode(payload).map_err(bad)?,
                 b"LFOS" => state.lfos = Lfos::decode(payload).map_err(bad)?,
                 b"ENVS" => state.envelopes = Envelopes::decode(payload).map_err(bad)?,
@@ -301,12 +317,18 @@ mod tests {
         twice[6] = 2;
         twice.extend_from_slice(&section);
         twice.extend_from_slice(&section);
-        assert_eq!(PatchState::decode(&twice), Err(StateError::Duplicate(*b"MTRX")));
+        assert_eq!(
+            PatchState::decode(&twice),
+            Err(StateError::Duplicate(*b"MTRX"))
+        );
         // A section its own reader refuses: a matrix slot routed nowhere.
         let mut bad = good.clone();
         bad[18] = 0xFF;
         bad[19] = 0xFF;
-        assert_eq!(PatchState::decode(&bad), Err(StateError::BadSection(*b"MTRX")));
+        assert_eq!(
+            PatchState::decode(&bad),
+            Err(StateError::BadSection(*b"MTRX"))
+        );
         // Past the size bound.
         assert_eq!(
             PatchState::decode(&vec![0; MAX_BYTES + 1]),
@@ -325,6 +347,9 @@ mod tests {
         bytes.extend_from_slice(b"TUNE");
         bytes.extend_from_slice(&3_u32.to_le_bytes());
         bytes.extend_from_slice(&[1, 2, 3]);
-        assert_eq!(PatchState::decode(&bytes), Err(StateError::BadSection(*b"TUNE")));
+        assert_eq!(
+            PatchState::decode(&bytes),
+            Err(StateError::BadSection(*b"TUNE"))
+        );
     }
 }

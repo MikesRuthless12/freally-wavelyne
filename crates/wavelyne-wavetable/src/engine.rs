@@ -68,7 +68,10 @@ impl Held {
     }
 
     fn lift(&mut self, note: u8) {
-        if let Some(at) = self.keys[..self.len].iter().position(|(key, _)| *key == note) {
+        if let Some(at) = self.keys[..self.len]
+            .iter()
+            .position(|(key, _)| *key == note)
+        {
             self.keys.copy_within(at + 1..self.len, at);
             self.len -= 1;
         }
@@ -522,15 +525,15 @@ impl Engine {
             bus2_chain.process(&mut bus2_left[..len], &mut bus2_right[..len], transport);
         }
         for i in 0..len {
-            main_left[i] = bus2_left[i].mul_add(bus2_level, main_left[i]);
-            main_right[i] = bus2_right[i].mul_add(bus2_level, main_right[i]);
+            main_left[i] += bus2_left[i] * bus2_level;
+            main_right[i] += bus2_right[i] * bus2_level;
         }
         if !master_chain.is_empty() {
             master_chain.process(&mut main_left[..len], &mut main_right[..len], transport);
         }
         let target = 10.0_f64.powf(self.params[core::LEVEL] / 20.0);
         for i in 0..len {
-            self.output = (self.output - target).mul_add(self.output_coefficient, target);
+            self.output = (self.output - target) * self.output_coefficient + target;
             if (self.output - target).abs() < 1e-12 {
                 self.output = target;
             }
@@ -618,7 +621,11 @@ impl Engine {
                     0.0
                 };
                 let pan = if pan.is_finite() { f64::from(pan) } else { 0.0 };
-                let fine = if fine.is_finite() { f64::from(fine) } else { 0.0 };
+                let fine = if fine.is_finite() {
+                    f64::from(fine)
+                } else {
+                    0.0
+                };
                 let note = note.min(127);
                 if self.mode() == 0 {
                     self.poly_on(note, velocity, pan, fine, transport);
@@ -745,7 +752,11 @@ impl Engine {
 
     /// ⛔ A free slot: an idle one, or the fade nearest its end, cut.
     fn free_slot(&mut self) -> usize {
-        if let Some(slot) = self.voices.iter().position(|voice| voice.life == Life::Idle) {
+        if let Some(slot) = self
+            .voices
+            .iter()
+            .position(|voice| voice.life == Life::Idle)
+        {
             return slot;
         }
         let slot = self
@@ -790,7 +801,14 @@ impl Engine {
     }
 
     /// The next strike's order, seed and alternation.
-    fn next_strike(&mut self, note: u8, velocity: f64, pan: f64, fine: f64, glide: Glide) -> Strike {
+    fn next_strike(
+        &mut self,
+        note: u8,
+        velocity: f64,
+        pan: f64,
+        fine: f64,
+        glide: Glide,
+    ) -> Strike {
         self.struck += 1;
         let seed = self
             .seed
@@ -833,9 +851,7 @@ impl Engine {
         let target = self.tuning.pitch_of(f64::from(note));
         let legato = self.mode() == 2;
         let allowed = !self.legato_only() || was_held;
-        let sounding = self
-            .mono
-            .filter(|slot| self.voices[*slot].counts());
+        let sounding = self.mono.filter(|slot| self.voices[*slot].counts());
         if let Some(slot) = sounding {
             let from = Some(self.voices[slot].pitch);
             let glide = self.glide(from, target, allowed);

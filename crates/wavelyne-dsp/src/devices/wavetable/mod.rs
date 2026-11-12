@@ -183,10 +183,7 @@ impl StockDevice for Wavetable {
         if slot >= OSCILLATORS {
             return;
         }
-        let table = sample
-            .as_deref()
-            .and_then(tables::from_file)
-            .map(Arc::new);
+        let table = sample.as_deref().and_then(tables::from_file).map(Arc::new);
         let replaced = self.engine.set_table(slot, table);
         drop(replaced);
     }

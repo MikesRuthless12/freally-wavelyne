@@ -124,7 +124,10 @@ mod tests {
         assert_eq!(fields.len(), FIELDS);
         for unit in 0..UNITS {
             for (field, id) in fields {
-                assert_eq!(ALL[index(unit, field)].id, format!("filter{}_{id}", unit + 1));
+                assert_eq!(
+                    ALL[index(unit, field)].id,
+                    format!("filter{}_{id}", unit + 1)
+                );
             }
         }
     }

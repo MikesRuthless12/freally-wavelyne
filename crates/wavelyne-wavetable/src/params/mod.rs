@@ -429,7 +429,12 @@ mod tests {
     fn the_blocks_lie_end_to_end_with_nothing_lost_or_doubled() {
         let mut at = 0;
         for block in BlockId::ALL {
-            assert_eq!(base(block), at, "{} starts in the wrong place", block.name());
+            assert_eq!(
+                base(block),
+                at,
+                "{} starts in the wrong place",
+                block.name()
+            );
             for (field, param) in block.params().iter().enumerate() {
                 assert_eq!(PARAMS[at + field], *param, "{}[{field}]", block.name());
             }

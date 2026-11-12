@@ -161,20 +161,38 @@ impl OscKind for WavetableOsc {
                 let shift = layout.position[copy];
                 let mut phase = state.phase[copy];
                 let level = level_for(first_rate * ratio);
-                let fixed = table.frames_at((frame.position.at(offset) + shift).clamp(0.0, 1.0));
+                let (a, b, mix) =
+                    table.frames_at((frame.position.at(offset) + shift).clamp(0.0, 1.0));
+                // ⚠ A still position reads one view for the whole segment.
+                let view = match level {
+                    Some(level) if !moving => table.view(level, a, b, mix),
+                    _ => None,
+                };
                 let mut y = 0.0;
-                for i in 0..frames {
-                    if let Some(level) = level {
-                        let (a, b, mix) = if moving {
-                            table.frames_at((frame.position.at(offset + i) + shift).clamp(0.0, 1.0))
-                        } else {
-                            fixed
-                        };
-                        y = table.read(level, a, b, mix, phase);
-                        left[i] = y.mul_add(gl, left[i]);
-                        right[i] = y.mul_add(gr, right[i]);
+                match (level, view) {
+                    (_, Some(view)) => {
+                        for i in 0..frames {
+                            y = view.read(phase);
+                            left[i] += y * gl;
+                            right[i] += y * gr;
+                            phase = wrap(phase + increments_at(i) * ratio);
+                        }
                     }
-                    phase = wrap(phase + increments_at(i) * ratio);
+                    (Some(level), None) => {
+                        for i in 0..frames {
+                            let (a, b, mix) = table
+                                .frames_at((frame.position.at(offset + i) + shift).clamp(0.0, 1.0));
+                            y = table.read(level, a, b, mix, phase);
+                            left[i] += y * gl;
+                            right[i] += y * gr;
+                            phase = wrap(phase + increments_at(i) * ratio);
+                        }
+                    }
+                    (None, None) => {
+                        for i in 0..frames {
+                            phase = wrap(phase + increments_at(i) * ratio);
+                        }
+                    }
                 }
                 state.phase[copy] = phase;
                 state.last[copy] = y;
@@ -222,6 +240,10 @@ impl OscKind for WavetableOsc {
                 }
             });
             let fixed = table.frames_at((frame.position.at(offset) + shift).clamp(0.0, 1.0));
+            let still = match level {
+                Some(level) if !moving => table.view(level, fixed.0, fixed.1, fixed.2),
+                _ => None,
+            };
             let mut phase = state.phase[copy];
             let mut last = state.last[copy];
             let mut previous = state.source_last;
@@ -256,15 +278,18 @@ impl OscKind for WavetableOsc {
                     // ⚠ The sources move between their base-rate samples in a straight line.
                     let along = (k + 1) as f64 / factor as f64;
                     let source = [
-                        (now[0] - previous[0]).mul_add(along, previous[0]),
-                        (now[1] - previous[1]).mul_add(along, previous[1]),
+                        (now[0] - previous[0]) * along + previous[0],
+                        (now[1] - previous[1]) * along + previous[1],
                     ];
                     let theta = phase;
                     let moved = warp::phase(w1.warp, theta, amounts[0], source[0]);
                     let moved = warp::phase(w2.warp, moved, amounts[1], source[1]);
                     let mut y = match level {
                         Some(level) => {
-                            let read = |t: f64| table.read(level, a, b, mix, t);
+                            let read = |t: f64| match still {
+                                Some(view) => view.read(t),
+                                None => table.read(level, a, b, mix, t),
+                            };
                             let inner = |t: f64| warp::second_read(w2.warp, t, amounts[1], read);
                             warp::second_read(w1.warp, moved, amounts[0], inner)
                         }
@@ -294,8 +319,8 @@ impl OscKind for WavetableOsc {
                         y = 0.0;
                     }
                     let index = i * factor + k;
-                    high_left[index] = y.mul_add(gl, high_left[index]);
-                    high_right[index] = y.mul_add(gr, high_right[index]);
+                    high_left[index] += y * gl;
+                    high_right[index] += y * gr;
                     last = y;
                     phase = wrap(phase + step);
                 }
@@ -392,7 +417,15 @@ mod tests {
     fn a_sine_table_plays_a_sine_at_the_note() {
         let table = sine();
         let mut osc = fresh();
-        let out = render(&mut osc, &table, 440.0, [WarpSlot::default(); 2], [&[], &[]], 1, 4_800);
+        let out = render(
+            &mut osc,
+            &table,
+            440.0,
+            [WarpSlot::default(); 2],
+            [&[], &[]],
+            1,
+            4_800,
+        );
         for (n, value) in out.iter().enumerate() {
             let want = (TAU * 440.0 * n as f64 / 48_000.0).sin();
             assert!((value - want).abs() < 1e-5, "{n}: {value} {want}");
@@ -403,12 +436,28 @@ mod tests {
     fn the_plain_and_the_warped_loops_agree() {
         // ⚠ A warp at no amount takes the warped loop and must read as the plain one.
         let table = factory::make(0, &mut TestFourier).expect("the saw");
-        let plain = render(&mut fresh(), &table, 330.0, [WarpSlot::default(); 2], [&[], &[]], 1, 3_000);
+        let plain = render(
+            &mut fresh(),
+            &table,
+            330.0,
+            [WarpSlot::default(); 2],
+            [&[], &[]],
+            1,
+            3_000,
+        );
         let slot = WarpSlot {
             warp: Warp::BendIn,
             amount: Ramp::hold(0.0),
         };
-        let warped = render(&mut fresh(), &table, 330.0, [slot, WarpSlot::default()], [&[], &[]], 1, 3_000);
+        let warped = render(
+            &mut fresh(),
+            &table,
+            330.0,
+            [slot, WarpSlot::default()],
+            [&[], &[]],
+            1,
+            3_000,
+        );
         for (a, b) in plain.iter().zip(&warped) {
             assert!((a - b).abs() < 1e-12);
         }
@@ -427,7 +476,15 @@ mod tests {
             warp: Warp::PhaseMod,
             amount: Ramp::hold(0.25),
         };
-        let out = render(&mut fresh(), &table, 440.0, [slot, WarpSlot::default()], [&source, &[]], 1, frames);
+        let out = render(
+            &mut fresh(),
+            &table,
+            440.0,
+            [slot, WarpSlot::default()],
+            [&source, &[]],
+            1,
+            frames,
+        );
         for (n, value) in out.iter().enumerate() {
             let t = n as f64 / 48_000.0;
             let want = (TAU * 440.0 * t + TAU * warp::PM_DEPTH * 0.25 * source[n]).sin();
@@ -445,7 +502,15 @@ mod tests {
             warp: Warp::FmLinear,
             amount: Ramp::hold(0.5),
         };
-        let out = render(&mut fresh(), &table, 440.0, [slot, WarpSlot::default()], [&source, &[]], 1, frames);
+        let out = render(
+            &mut fresh(),
+            &table,
+            440.0,
+            [slot, WarpSlot::default()],
+            [&source, &[]],
+            1,
+            frames,
+        );
         assert!(amplitude_at(&out, 880.0, 48_000.0) > 0.9);
         assert!(amplitude_at(&out, 440.0, 48_000.0) < 0.01);
     }
@@ -461,7 +526,15 @@ mod tests {
             warp: Warp::RingMod,
             amount: Ramp::hold(1.0),
         };
-        let out = render(&mut fresh(), &table, 1_000.0, [slot, WarpSlot::default()], [&source, &[]], 1, frames);
+        let out = render(
+            &mut fresh(),
+            &table,
+            1_000.0,
+            [slot, WarpSlot::default()],
+            [&source, &[]],
+            1,
+            frames,
+        );
         assert!((amplitude_at(&out, 900.0, 48_000.0) - 0.5).abs() < 0.02);
         assert!((amplitude_at(&out, 1_100.0, 48_000.0) - 0.5).abs() < 0.02);
         assert!(amplitude_at(&out, 1_000.0, 48_000.0) < 0.01);
@@ -476,7 +549,15 @@ mod tests {
             warp: Warp::HardSync,
             amount: Ramp::hold(0.25),
         };
-        let out = render(&mut fresh(), &table, 200.0, [slot, WarpSlot::default()], [&[], &[]], 2, 19_200);
+        let out = render(
+            &mut fresh(),
+            &table,
+            200.0,
+            [slot, WarpSlot::default()],
+            [&[], &[]],
+            2,
+            19_200,
+        );
         // A sine synced at ratio 2 is a full sine twice per cycle: all its energy at 400 Hz.
         assert!(amplitude_at(&out[4_800..], 400.0, 48_000.0) > 0.95);
         assert!(amplitude_at(&out[4_800..], 200.0, 48_000.0) < 0.01);
@@ -526,7 +607,15 @@ mod tests {
     #[test]
     fn a_note_past_nyquist_is_silent_rather_than_aliased() {
         let table = sine();
-        let out = render(&mut fresh(), &table, 30_000.0, [WarpSlot::default(); 2], [&[], &[]], 1, 512);
+        let out = render(
+            &mut fresh(),
+            &table,
+            30_000.0,
+            [WarpSlot::default(); 2],
+            [&[], &[]],
+            1,
+            512,
+        );
         assert!(out.iter().all(|x| *x == 0.0));
     }
 }

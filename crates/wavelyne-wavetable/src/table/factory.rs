@@ -123,7 +123,10 @@ fn sampled(fourier: &mut dyn Fourier, shape: impl Fn(f64) -> f64) -> Harmonics {
 
 /// `SWEEP` frames, frame `f` made by `make(f / (SWEEP − 1))`.
 fn sweep(make: impl FnMut(f64) -> Harmonics) -> Vec<Harmonics> {
-    (0..SWEEP).map(|f| f as f64 / (SWEEP - 1) as f64).map(make).collect()
+    (0..SWEEP)
+        .map(|f| f as f64 / (SWEEP - 1) as f64)
+        .map(make)
+        .collect()
 }
 
 /// ⛔ **Factory table `index`'s frames** ([`NAMES`]' order), or none for an index past it.
@@ -188,14 +191,13 @@ mod tests {
 
     #[test]
     fn every_factory_table_builds_and_is_levelled() {
-        for index in 0..NAMES.len() {
+        for (index, name) in NAMES.iter().enumerate() {
             let table = make(index, &mut TestFourier).expect("a table");
             assert!(table.frames() >= 1);
             for frame in 0..table.frames() {
                 assert!(
                     (table.peak(frame) - 1.0).abs() < 1e-5,
-                    "{} frame {frame}",
-                    NAMES[index]
+                    "{name} frame {frame}"
                 );
             }
         }
@@ -208,7 +210,10 @@ mod tests {
         let ramp = saw();
         for step in 1..20 {
             let phase = f64::from(step) / 20.0;
-            assert!((ramp.at(phase) - (2.0 * phase - 1.0)).abs() < 0.02, "{phase}");
+            assert!(
+                (ramp.at(phase) - (2.0 * phase - 1.0)).abs() < 0.02,
+                "{phase}"
+            );
         }
     }
 

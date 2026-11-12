@@ -19,7 +19,11 @@ fn device() -> Box<dyn StockDevice> {
 }
 
 /// Render `frames` with `notes` (absolute frames) in blocks of 512; both channels.
-fn play(device: &mut dyn StockDevice, notes: &[(usize, NoteMessage)], frames: usize) -> (Vec<f64>, Vec<f64>) {
+fn play(
+    device: &mut dyn StockDevice,
+    notes: &[(usize, NoteMessage)],
+    frames: usize,
+) -> (Vec<f64>, Vec<f64>) {
     let block = 512;
     let context = Context {
         sample_rate: RATE,
@@ -97,10 +101,12 @@ fn a_saw_keeps_its_aliases_under_minus_ninety_db_across_the_mip_levels() {
     // mip level from the fullest to the last.
     const N: usize = 1 << 16;
     let mut worst = (0_u8, f64::NEG_INFINITY);
-    for note in [21_u8, 28, 33, 40, 45, 52, 57, 64, 69, 76, 81, 88, 93, 100, 105, 112, 117] {
+    for note in [
+        21_u8, 28, 33, 40, 45, 52, 57, 64, 69, 76, 81, 88, 93, 100, 105, 112, 117,
+    ] {
         let natural = 440.0 * ((f64::from(note) - 69.0) / 12.0).exp2();
         let mut bin = (natural * N as f64 / RATE).round() as usize;
-        if bin % 2 == 0 {
+        if bin.is_multiple_of(2) {
             bin += 1;
         }
         let tuned = bin as f64 * RATE / N as f64;
@@ -140,7 +146,10 @@ fn a_producers_own_table_plays_from_its_slot() {
         })
         .collect();
     let mut synth = device();
-    synth.load_sample(0, Some(Arc::new(SampleData::from_lanes(frame.clone(), frame, RATE))));
+    synth.load_sample(
+        0,
+        Some(Arc::new(SampleData::from_lanes(frame.clone(), frame, RATE))),
+    );
     synth.set_param(index("osc1_table"), 0.0);
     let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 24_000);
     let spectrum = power_spectrum(&left[24_000 - 16_384..]);

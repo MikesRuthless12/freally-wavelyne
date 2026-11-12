@@ -4256,14 +4256,25 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
             slot(SourceId::ENV1, to(filter::index(0, filter::CUTOFF)), 0.4),
             slot(SourceId::LFO1, to(osc::index(0, osc::POSITION)), 0.3),
             slot(SourceId::MPE_PRESSURE, to(osc::index(1, osc::LEVEL)), 0.5),
-            slot(SourceId::MPE_TIMBRE, to(osc::index(2, osc::WARP1_AMOUNT)), 0.5),
+            slot(
+                SourceId::MPE_TIMBRE,
+                to(osc::index(2, osc::WARP1_AMOUNT)),
+                0.5,
+            ),
             slot(SourceId::MOD_WHEEL, to(osc::index(0, osc::COARSE)), 0.1),
-            slot(SourceId::MACRO1, to(filter::index(1, filter::RESONANCE)), 0.2),
+            slot(
+                SourceId::MACRO1,
+                to(filter::index(1, filter::RESONANCE)),
+                0.2,
+            ),
         ])
         .expect("a sound matrix"),
         ..PatchState::default()
     };
-    assert!(synth.load_state(&state.encode()), "the synth refused its patch");
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its patch"
+    );
     let file: Vec<f32> = (0..2_048 * 8)
         .map(|n| ((n % 2_048) as f32 / 1_024.0) - 1.0)
         .collect();

@@ -97,10 +97,14 @@ impl Ramp {
 
     /// ⛔ The value `index` samples into the tick. ⚠ Computed from the tick's origin, never
     /// accumulated, so a tick rendered in pieces gives the same bits.
+    ///
+    /// ⚠ **A multiply and an add, never `mul_add`**, here and in every per-sample path of the
+    /// engine: the workspace builds for baseline x86-64, where `f64::mul_add` is a call into the
+    /// C runtime's `fma` — measured, it tripled the oscillators' cost.
     #[inline]
     #[must_use]
     pub fn at(self, index: usize) -> f64 {
-        self.step.mul_add(index as f64, self.origin)
+        self.step * index as f64 + self.origin
     }
 }
 

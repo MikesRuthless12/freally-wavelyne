@@ -185,7 +185,7 @@ impl Envelope {
                 }
             }
             Stage::Decay => {
-                self.level = (self.level - self.sustain).mul_add(self.decay_coefficient, self.sustain);
+                self.level = (self.level - self.sustain) * self.decay_coefficient + self.sustain;
                 if (self.level - self.sustain).abs() < 1e-6 {
                     self.level = self.sustain;
                     self.stage = Stage::Sustain;

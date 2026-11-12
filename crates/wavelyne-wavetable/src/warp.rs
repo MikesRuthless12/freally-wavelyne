@@ -286,6 +286,30 @@ impl Source {
     }
 }
 
+/// ⛔ **`floor`, by truncation** — `f64::floor` is a call into the C runtime on baseline
+/// x86-64, and the warps take one a sample. Exact for every phase the engine holds.
+#[inline]
+#[must_use]
+pub fn floor(x: f64) -> f64 {
+    if !x.is_finite() || x.abs() >= 4.5e15 {
+        return x.floor();
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+    let whole = x as i64 as f64;
+    if whole > x {
+        whole - 1.0
+    } else {
+        whole
+    }
+}
+
+/// `x − floor(x)`: where in its cycle a phase is.
+#[inline]
+#[must_use]
+pub fn fraction(x: f64) -> f64 {
+    x - floor(x)
+}
+
 // ── The phase stage ──────────────────────────────────────────────────────────────────
 
 /// The sync ratio at `amount`: 1 to 16, in equal steps of ratio.
@@ -296,7 +320,7 @@ pub fn sync_ratio(amount: f64) -> f64 {
 
 /// A bend's slope ratio at `amount`: 1 to 4.
 fn bend_slope(amount: f64) -> f64 {
-    3.0f64.mul_add(amount.clamp(0.0, 1.0), 1.0)
+    3.0 * amount.clamp(0.0, 1.0) + 1.0
 }
 
 /// ⛔ **The bend curve**: `x / (x + k·(1 − x))` on `0 ..= 1` — slope `1/k` at the start and `k`
@@ -304,7 +328,7 @@ fn bend_slope(amount: f64) -> f64 {
 #[must_use]
 pub fn bend_curve(x: f64, k: f64) -> f64 {
     let x = x.clamp(0.0, 1.0);
-    let denominator = k.mul_add(1.0 - x, x);
+    let denominator = k * (1.0 - x) + x;
     if denominator <= 0.0 {
         0.0
     } else {
@@ -315,12 +339,12 @@ pub fn bend_curve(x: f64, k: f64) -> f64 {
 /// The pulse-width warp's sounding share of the cycle at `amount`: 1 down to 0.05.
 #[must_use]
 pub fn pulse_share(amount: f64) -> f64 {
-    0.95f64.mul_add(-amount.clamp(0.0, 1.0), 1.0)
+    1.0 - 0.95 * amount.clamp(0.0, 1.0)
 }
 
 /// The skew's knee at `amount`, leaning left: the half-way point moves from ½ to 0.05.
 fn skew_knee(amount: f64) -> f64 {
-    0.45f64.mul_add(-amount.clamp(0.0, 1.0), 0.5)
+    0.5 - 0.45 * amount.clamp(0.0, 1.0)
 }
 
 /// A piecewise-linear skew: `knee` maps to ½.
@@ -328,7 +352,7 @@ fn skew(theta: f64, knee: f64) -> f64 {
     if theta < knee {
         0.5 * theta / knee
     } else {
-        0.5f64.mul_add((theta - knee) / (1.0 - knee), 0.5)
+        0.5 * (theta - knee) / (1.0 - knee) + 0.5
     }
 }
 
@@ -348,20 +372,20 @@ pub const PM_DEPTH: f64 = 2.0;
 pub fn phase(warp: Warp, theta: f64, amount: f64, source: f64) -> f64 {
     let amount = amount.clamp(0.0, 1.0);
     match warp {
-        Warp::HardSync | Warp::SoftSync => (theta * sync_ratio(amount)).fract(),
+        Warp::HardSync | Warp::SoftSync => fraction(theta * sync_ratio(amount)),
         Warp::BendIn | Warp::BendOut => {
             let k = bend_slope(amount);
             let k = if warp == Warp::BendIn { 1.0 / k } else { k };
-            let centred = 2.0f64.mul_add(theta, -1.0);
+            let centred = 2.0 * theta - 1.0;
             let bent = bend_curve(centred.abs(), k).copysign(centred);
-            0.5f64.mul_add(bent, 0.5)
+            0.5 * bent + 0.5
         }
         Warp::BendBoth => {
             let k = bend_slope(amount);
             if theta < 0.5 {
                 0.5 * bend_curve(2.0 * theta, 1.0 / k)
             } else {
-                0.5f64.mul_add(bend_curve(2.0f64.mul_add(theta, -1.0), k), 0.5)
+                0.5 * bend_curve(2.0 * theta - 1.0, k) + 0.5
             }
         }
         Warp::PulseWidth => {
@@ -379,21 +403,21 @@ pub fn phase(warp: Warp, theta: f64, amount: f64, source: f64) -> f64 {
             if theta < 0.5 {
                 0.5 * skew(2.0 * theta, knee)
             } else {
-                0.5f64.mul_add(skew(2.0f64.mul_add(theta, -1.0), 1.0 - knee), 0.5)
+                0.5 * skew(2.0 * theta - 1.0, 1.0 - knee) + 0.5
             }
         }
         Warp::Quantize => {
             let steps = quantize_steps(amount);
-            (theta * steps).floor() / steps
+            floor(theta * steps) / steps
         }
         Warp::PhaseDistort => {
             // `θ − 0.9·a·sin(2πθ)/2π`: its slope stays between 0.1 and 1.9.
             let tau = core::f64::consts::TAU;
-            (0.9 * amount * (tau * theta).sin()).mul_add(-1.0 / tau, theta)
+            theta - 0.9 * amount * (tau * theta).sin() / tau
         }
         Warp::PhaseMod => {
-            let moved = (PM_DEPTH * amount).mul_add(sanitise(source), theta);
-            moved - moved.floor()
+            let moved = PM_DEPTH * amount * sanitise(source) + theta;
+            moved - floor(moved)
         }
         _ => theta,
     }
@@ -409,13 +433,13 @@ pub fn rate_factor(warp: Warp, amount: f64) -> f64 {
         Warp::BendIn | Warp::BendOut | Warp::BendBoth => bend_slope(amount),
         Warp::PulseWidth => 1.0 / pulse_share(amount),
         Warp::SkewLeft | Warp::SkewRight | Warp::SkewBoth => 0.5 / skew_knee(amount),
-        Warp::PhaseDistort => 0.9f64.mul_add(amount, 1.0),
+        Warp::PhaseDistort => 0.9 * amount + 1.0,
         Warp::Mirror => 2.0,
         // ⚠ FM and PM sweep as fast as their source drives them; this is the bound at a
         // full-scale source.
-        Warp::FmLinear | Warp::FmThroughZero => FM_DEPTH.mul_add(amount, 1.0),
+        Warp::FmLinear | Warp::FmThroughZero => FM_DEPTH * amount + 1.0,
         Warp::FmExponential => (FM_OCTAVES * amount).exp2(),
-        Warp::PhaseMod => (8.0 * PM_DEPTH).mul_add(amount, 1.0),
+        Warp::PhaseMod => 8.0 * PM_DEPTH * amount + 1.0,
         _ => 1.0,
     }
 }
@@ -436,8 +460,8 @@ pub fn increment(warp: Warp, increment: f64, amount: f64, source: f64) -> f64 {
     let amount = amount.clamp(0.0, 1.0);
     let source = sanitise(source);
     match warp {
-        Warp::FmLinear => (increment * (FM_DEPTH * amount).mul_add(source, 1.0)).max(0.0),
-        Warp::FmThroughZero => increment * (FM_DEPTH * amount).mul_add(source, 1.0),
+        Warp::FmLinear => (increment * (FM_DEPTH * amount * source + 1.0)).max(0.0),
+        Warp::FmThroughZero => increment * (FM_DEPTH * amount * source + 1.0),
         Warp::FmExponential => increment * (FM_OCTAVES * amount * source).exp2(),
         _ => increment,
     }
@@ -452,7 +476,7 @@ pub fn mirrored(theta: f64) -> f64 {
     if theta < 0.5 {
         2.0 * theta
     } else {
-        2.0f64.mul_add(-theta, 2.0)
+        2.0 - 2.0 * theta
     }
 }
 
@@ -469,19 +493,19 @@ pub fn second_read(warp: Warp, theta: f64, amount: f64, read: impl Fn(f64) -> f6
             if amount <= 0.0 {
                 return plain;
             }
-            (read(mirrored(theta)) - plain).mul_add(amount, plain)
+            (read(mirrored(theta)) - plain) * amount + plain
         }
         Warp::OddEven => {
             let here = read(theta);
-            let half = read((theta + 0.5).fract());
+            let half = read(fraction(theta + 0.5));
             let odd = 0.5 * (here - half);
             let even = 0.5 * (here + half);
             let (odd_gain, even_gain) = if amount <= 0.5 {
-                (1.0, 2.0f64.mul_add(-amount, 1.0))
+                (1.0, 1.0 - 2.0 * amount)
             } else {
-                (2.0f64.mul_add(-amount, 2.0), 2.0f64.mul_add(amount, -1.0))
+                (2.0 - 2.0 * amount, 2.0 * amount - 1.0)
             };
-            odd.mul_add(odd_gain, even * even_gain)
+            odd * odd_gain + even * even_gain
         }
         _ => read(theta),
     }
@@ -492,7 +516,7 @@ pub fn second_read(warp: Warp, theta: f64, amount: f64, read: impl Fn(f64) -> f6
 /// The distortions' drive at `amount`: 1 to 16.
 #[must_use]
 pub fn drive(amount: f64) -> f64 {
-    15.0f64.mul_add(amount.clamp(0.0, 1.0), 1.0)
+    15.0 * amount.clamp(0.0, 1.0) + 1.0
 }
 
 /// A non-finite source is silence, so one bad sample upstream cannot poison a voice.
@@ -522,7 +546,7 @@ pub fn amplitude(warp: Warp, y: f64, theta: f64, amount: f64, source: f64) -> f6
         }
         Warp::CurveMap => {
             let curved = 0.5 * y.clamp(-1.0, 1.0) * (3.0 - y * y).max(0.0);
-            (curved - y).mul_add(a, y)
+            (curved - y) * a + y
         }
         Warp::SplitMap => {
             let k = bend_slope(a);
@@ -532,10 +556,10 @@ pub fn amplitude(warp: Warp, y: f64, theta: f64, amount: f64, source: f64) -> f6
                 -(-y).powf(k)
             }
         }
-        Warp::SineMap => ((pi * y).sin() - y).mul_add(a, y),
-        Warp::FourfoldMap => ((2.0 * pi * y).sin() - y).mul_add(a, y),
-        Warp::AmpMod => y * (0.5f64.mul_add(sanitise(source), 0.5) - 1.0).mul_add(a, 1.0),
-        Warp::RingMod => y * (sanitise(source) - 1.0).mul_add(a, 1.0),
+        Warp::SineMap => ((pi * y).sin() - y) * a + y,
+        Warp::FourfoldMap => ((2.0 * pi * y).sin() - y) * a + y,
+        Warp::AmpMod => y * ((0.5 * sanitise(source) + 0.5 - 1.0) * a + 1.0),
+        Warp::RingMod => y * ((sanitise(source) - 1.0) * a + 1.0),
         Warp::Tube => {
             let bias = 0.25_f64;
             ((g * y + bias).tanh() - bias.tanh()) / (1.0 - bias.tanh())
@@ -561,29 +585,30 @@ pub fn amplitude(warp: Warp, y: f64, theta: f64, amount: f64, source: f64) -> f6
         }
         Warp::LinearFold => {
             let x = g * y;
-            1.0 - (((x + 1.0).rem_euclid(4.0)) - 2.0).abs()
+            let folded = x + 1.0;
+            1.0 - ((folded - 4.0 * floor(folded / 4.0)) - 2.0).abs()
         }
         Warp::SineFold => (0.5 * pi * g * y).sin(),
-        Warp::ZeroSquare => (y * y.abs() - y).mul_add(a, y),
+        Warp::ZeroSquare => (y * y.abs() - y) * a + y,
         Warp::Lopsided => {
             // ⚠ Levelled by its long side, the negative one: −1 at the bottom.
             let bias = 0.5_f64;
             ((g * y + bias).tanh() - bias.tanh()) / (1.0 + bias.tanh())
         }
-        Warp::Rectify => (y.abs() - y).mul_add(a, y),
+        Warp::Rectify => (y.abs() - y) * a + y,
         Warp::ArcShaper => (g * y).atan() / g.atan(),
         Warp::PedalDrive => {
             let x = g * y;
             let shaped = if x >= 0.0 {
                 x / (1.0 + x)
             } else {
-                x / 2.0f64.mul_add(-x, 1.0)
+                x / (1.0 - 2.0 * x)
             };
             shaped * (1.0 + g) / g
         }
         Warp::Tape => {
             let x = g * y;
-            x / x.mul_add(x, 1.0).sqrt() * g.mul_add(g, 1.0).sqrt() / g
+            x / (x * x + 1.0).sqrt() * (g * g + 1.0).sqrt() / g
         }
         Warp::SoftSaturate => {
             let x = (g * y).clamp(-1.0, 1.0);
@@ -613,7 +638,7 @@ pub fn filter_coefficient(warp: Warp, amount: f64, rate: f64) -> f64 {
 /// ⛔ **The filter stage**: one sample through a one-pole held in `state`.
 #[must_use]
 pub fn filter(warp: Warp, y: f64, coefficient: f64, state: &mut f64) -> f64 {
-    let low = (y - *state).mul_add(coefficient, *state);
+    let low = (y - *state) * coefficient + *state;
     *state = if low.is_finite() { low } else { 0.0 };
     match warp {
         Warp::LowPass => *state,
@@ -712,7 +737,9 @@ mod tests {
         holds(Warp::HardSync, 0.5, 0.0, |t| s((t * 4.0).fract()));
         holds(Warp::HardSync, 1.0, 0.0, |t| s((t * 16.0).fract()));
         // Soft sync: the same read under one half-sine window per cycle.
-        holds(Warp::SoftSync, 0.5, 0.0, |t| s((t * 4.0).fract()) * (PI * t).sin());
+        holds(Warp::SoftSync, 0.5, 0.0, |t| {
+            s((t * 4.0).fract()) * (PI * t).sin()
+        });
         assert!((rate_factor(Warp::HardSync, 0.75) - 8.0).abs() < 1e-12);
     }
 
@@ -789,7 +816,12 @@ mod tests {
 
     #[test]
     fn flip_turns_the_end_of_the_cycle_over() {
-        holds(Warp::Flip, 0.3, 0.0, |t| if t >= 0.7 { -s(t) } else { s(t) });
+        holds(
+            Warp::Flip,
+            0.3,
+            0.0,
+            |t| if t >= 0.7 { -s(t) } else { s(t) },
+        );
     }
 
     #[test]
@@ -802,7 +834,11 @@ mod tests {
             }
         });
         holds(Warp::Mirror, 0.25, 0.0, |t| {
-            let m = if t < 0.5 { s(2.0 * t) } else { s(2.0 - 2.0 * t) };
+            let m = if t < 0.5 {
+                s(2.0 * t)
+            } else {
+                s(2.0 - 2.0 * t)
+            };
             0.75 * s(t) + 0.25 * m
         });
     }
@@ -902,7 +938,10 @@ mod tests {
                     for step in 0..100 {
                         let y = s(f64::from(step) / 100.0);
                         let out = amplitude(warp, y, 0.3, amount, 0.0);
-                        assert!(out.is_finite() && out.abs() <= 2.0, "{warp:?} {amount} {out}");
+                        assert!(
+                            out.is_finite() && out.abs() <= 2.0,
+                            "{warp:?} {amount} {out}"
+                        );
                     }
                 }
             }

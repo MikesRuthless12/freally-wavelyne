@@ -187,6 +187,8 @@ struct OscTick {
     sends: [f64; 2],
     /// Its unison.
     layout: Layout,
+    /// The settings `layout` was laid out from — re-laid only when they move.
+    laid_from: Option<unison::Settings>,
     /// The glided values behind the ramps.
     glides: [Glided; 6],
 }
@@ -206,6 +208,7 @@ impl Default for OscTick {
             route: Route::Filter1,
             sends: [0.0; 2],
             layout: Layout::default(),
+            laid_from: None,
             glides: [Glided::default(); 6],
         }
     }
@@ -467,7 +470,13 @@ fn choice(value: f64) -> usize {
 
 impl Voice {
     /// ⛔ **Start the voice** on a fresh slot.
-    pub(crate) fn strike(&mut self, strike: &Strike, devices: &mut Devices<'_>, slot: usize, shared: &Shared<'_>) {
+    pub(crate) fn strike(
+        &mut self,
+        strike: &Strike,
+        devices: &mut Devices<'_>,
+        slot: usize,
+        shared: &Shared<'_>,
+    ) {
         self.life = Life::Held;
         self.note = strike.note;
         self.velocity = strike.velocity;
@@ -580,7 +589,10 @@ impl Voice {
     pub(crate) fn steal(&mut self, rate: f64) {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let length = (STEAL_FADE_S * rate).round().max(1.0) as u32;
-        self.life = Life::Fading { left: length, length };
+        self.life = Life::Fading {
+            left: length,
+            length,
+        };
     }
 
     /// Whether it sounds.
@@ -594,7 +606,12 @@ impl Voice {
     }
 
     /// Per-note expression for the voice's note.
-    pub(crate) fn express(&mut self, pressure: Option<f64>, timbre: Option<f64>, bend: Option<f64>) {
+    pub(crate) fn express(
+        &mut self,
+        pressure: Option<f64>,
+        timbre: Option<f64>,
+        bend: Option<f64>,
+    ) {
         if let Some(value) = pressure.filter(|v| v.is_finite()) {
             self.pressure = value.clamp(0.0, 1.0);
         }
@@ -644,7 +661,9 @@ impl Voice {
             hz: {
                 let sync = choice(p(mod_params::index(mod_params::LFO1_SYNC)));
                 match params::modulation::LFO_SYNC_BEATS.get(sync) {
-                    Some(beats) if sync > 0 && *beats > 0.0 => shared.tempo_bpm.max(1.0) / 60.0 / beats,
+                    Some(beats) if sync > 0 && *beats > 0.0 => {
+                        shared.tempo_bpm.max(1.0) / 60.0 / beats
+                    }
                     _ => p(mod_params::index(mod_params::LFO1_RATE)),
                 }
             },
@@ -705,12 +724,20 @@ impl Voice {
             };
             let semi = p(at(osc::SEMI));
             let interval = if choice(p(at(osc::PITCH_MODE))) == 1 {
-                let harmonic = if semi >= 0.0 { semi + 1.0 } else { 1.0 / (1.0 - semi) };
+                let harmonic = if semi >= 0.0 {
+                    semi + 1.0
+                } else {
+                    1.0 / (1.0 - semi)
+                };
                 12.0 * harmonic.log2()
             } else {
                 semi
             };
-            let bent = if p(at(osc::BEND_TRACK)) >= 0.5 { bend } else { 0.0 };
+            let bent = if p(at(osc::BEND_TRACK)) >= 0.5 {
+                bend
+            } else {
+                0.0
+            };
             let pitch = key
                 + 12.0 * p(at(osc::OCTAVE))
                 + interval
@@ -750,7 +777,10 @@ impl Voice {
                 position_spread: v(at(osc::POSITION_SPREAD)) / 100.0,
                 warp_spread: v(at(osc::WARP_SPREAD)) / 100.0,
             };
-            tick.layout = Layout::new(&settings, &self.unison_random[oscillator]);
+            if first || tick.laid_from != Some(settings) {
+                tick.layout = Layout::new(&settings, &self.unison_random[oscillator]);
+                tick.laid_from = Some(settings);
+            }
             // ⚠ A kind switched under a sounding voice starts where the old one was.
             if kind != tick.started {
                 tick.started = kind;
@@ -773,7 +803,10 @@ impl Voice {
         // The sub.
         {
             let sub = |field: usize| osc::sub(field);
-            let pitch = self.pitch + 12.0 * p(sub(osc::SUB_OCTAVE)) + v(sub(osc::SUB_COARSE)) + bend
+            let pitch = self.pitch
+                + 12.0 * p(sub(osc::SUB_OCTAVE))
+                + v(sub(osc::SUB_COARSE))
+                + bend
                 + self.place_fine;
             let tick = &mut self.sub;
             tick.on = p(sub(osc::SUB_ON)) >= 0.5;
@@ -806,7 +839,10 @@ impl Voice {
             tick.left = tick.glides[1].to(level * gl, first);
             tick.right = tick.glides[2].to(level * gr, first);
             tick.route = Some(Route::from_index(choice(p(noise(osc::NOISE_ROUTE)))));
-            tick.sends = [v(noise(osc::NOISE_BUS1)) / 100.0, v(noise(osc::NOISE_BUS2)) / 100.0];
+            tick.sends = [
+                v(noise(osc::NOISE_BUS1)) / 100.0,
+                v(noise(osc::NOISE_BUS2)) / 100.0,
+            ];
         }
 
         // The filters and the mixer.
@@ -817,9 +853,19 @@ impl Voice {
             let track = v(at(filter_params::KEY_TRACK)) / 100.0;
             let cutoff = v(at(filter_params::CUTOFF)) * ((self.pitch - 60.0) * track / 12.0).exp2();
             let (level, pan, bus1, bus2) = if unit == 0 {
-                (mixer::FILTER1_LEVEL, mixer::FILTER1_PAN, mixer::FILTER1_BUS1, mixer::FILTER1_BUS2)
+                (
+                    mixer::FILTER1_LEVEL,
+                    mixer::FILTER1_PAN,
+                    mixer::FILTER1_BUS1,
+                    mixer::FILTER1_BUS2,
+                )
             } else {
-                (mixer::FILTER2_LEVEL, mixer::FILTER2_PAN, mixer::FILTER2_BUS1, mixer::FILTER2_BUS2)
+                (
+                    mixer::FILTER2_LEVEL,
+                    mixer::FILTER2_PAN,
+                    mixer::FILTER2_BUS1,
+                    mixer::FILTER2_BUS2,
+                )
             };
             let gain = v(mixer::index(level)) / 100.0;
             let (gl, gr) = pan_gains(v(mixer::index(pan)) / 100.0);
@@ -924,7 +970,9 @@ impl Voice {
                     table: Some(table),
                 };
                 let [left, right] = &mut scratch.sources[TAP_SUB];
-                devices.sub.render(slot, &frame, &mut left[..frames], &mut right[..frames]);
+                devices
+                    .sub
+                    .render(slot, &frame, &mut left[..frames], &mut right[..frames]);
             }
         }
         if self.noise.on {
@@ -935,9 +983,13 @@ impl Voice {
             };
             let buffer = NoisePlayer::buffer(shared.noise, self.noise.shape);
             let [left, right] = &mut scratch.sources[TAP_NOISE];
-            devices
-                .noise
-                .render(slot, buffer, &frame, &mut left[..frames], &mut right[..frames]);
+            devices.noise.render(
+                slot,
+                buffer,
+                &frame,
+                &mut left[..frames],
+                &mut right[..frames],
+            );
         }
         for tap in [TAP_SUB, TAP_NOISE] {
             for i in 0..frames {
@@ -955,7 +1007,7 @@ impl Voice {
             let silent = !tick.on
                 || kinds
                     .as_ref()
-                    .map_or(true, |kinds| kinds[tick.kind as usize].is_silent());
+                    .is_none_or(|kinds| kinds[tick.kind as usize].is_silent());
             if !silent {
                 for warp_slot in 0..2 {
                     let buffer = &mut scratch.taps_in[warp_slot][..frames];
@@ -963,7 +1015,11 @@ impl Voice {
                     if let Some(tap) = Self::tap_of(tick.sources[warp_slot]) {
                         // ⚠ A source rendered earlier this segment is read as it is; one not
                         // yet rendered (a loop, a filter) is read a tick back.
-                        let shift = if rendered[tap] { 0 } else { RING as u64 - TICK as u64 };
+                        let shift = if rendered[tap] {
+                            0
+                        } else {
+                            RING as u64 - TICK as u64
+                        };
                         for (i, value) in buffer.iter_mut().enumerate() {
                             *value = self.taps[tap][ring_at(shift, i)];
                         }
@@ -973,8 +1029,16 @@ impl Voice {
                 let factor = if wants { factor.max(2) } else { factor };
                 let [taps0, taps1] = &scratch.taps_in;
                 let sources: [&[f64]; 2] = [
-                    if tick.sources[0] == Source::Itself { &[] } else { &taps0[..frames] },
-                    if tick.sources[1] == Source::Itself { &[] } else { &taps1[..frames] },
+                    if tick.sources[0] == Source::Itself {
+                        &[]
+                    } else {
+                        &taps0[..frames]
+                    },
+                    if tick.sources[1] == Source::Itself {
+                        &[]
+                    } else {
+                        &taps1[..frames]
+                    },
                 ];
                 let frame = OscFrame {
                     rate: shared.rate,
@@ -1013,12 +1077,42 @@ impl Voice {
             send[0][..frames].fill(0.0);
             send[1][..frames].fill(0.0);
         }
-        let routes: [(bool, Option<Route>, Ramp, Ramp, [f64; 2]); 5] = [
-            (self.osc[0].on, Some(self.osc[0].route), self.osc[0].left, self.osc[0].right, self.osc[0].sends),
-            (self.osc[1].on, Some(self.osc[1].route), self.osc[1].left, self.osc[1].right, self.osc[1].sends),
-            (self.osc[2].on, Some(self.osc[2].route), self.osc[2].left, self.osc[2].right, self.osc[2].sends),
-            (self.sub.on, self.sub.route, self.sub.left, self.sub.right, self.sub.sends),
-            (self.noise.on, self.noise.route, self.noise.left, self.noise.right, self.noise.sends),
+        let routes: [Routing; 5] = [
+            (
+                self.osc[0].on,
+                Some(self.osc[0].route),
+                self.osc[0].left,
+                self.osc[0].right,
+                self.osc[0].sends,
+            ),
+            (
+                self.osc[1].on,
+                Some(self.osc[1].route),
+                self.osc[1].left,
+                self.osc[1].right,
+                self.osc[1].sends,
+            ),
+            (
+                self.osc[2].on,
+                Some(self.osc[2].route),
+                self.osc[2].left,
+                self.osc[2].right,
+                self.osc[2].sends,
+            ),
+            (
+                self.sub.on,
+                self.sub.route,
+                self.sub.left,
+                self.sub.right,
+                self.sub.sends,
+            ),
+            (
+                self.noise.on,
+                self.noise.route,
+                self.noise.left,
+                self.noise.right,
+                self.noise.sends,
+            ),
         ];
         for (source, (on, route, left_gain, right_gain, sends)) in routes.iter().enumerate() {
             let Some(route) = route else { continue };
@@ -1043,8 +1137,8 @@ impl Voice {
                 }
                 for (bus, amount) in sends.iter().enumerate() {
                     if *amount > 0.0 {
-                        scratch.sends[bus][0][i] = l.mul_add(*amount, scratch.sends[bus][0][i]);
-                        scratch.sends[bus][1][i] = r.mul_add(*amount, scratch.sends[bus][1][i]);
+                        scratch.sends[bus][0][i] += l * *amount;
+                        scratch.sends[bus][1][i] += r * *amount;
                     }
                 }
             }
@@ -1072,8 +1166,8 @@ impl Voice {
                 right[i] = r;
                 for (bus, amount) in tick.sends.iter().enumerate() {
                     if *amount > 0.0 {
-                        scratch.sends[bus][0][i] = l.mul_add(*amount, scratch.sends[bus][0][i]);
-                        scratch.sends[bus][1][i] = r.mul_add(*amount, scratch.sends[bus][1][i]);
+                        scratch.sends[bus][0][i] += l * *amount;
+                        scratch.sends[bus][1][i] += r * *amount;
                     }
                 }
             }
@@ -1117,15 +1211,16 @@ impl Voice {
                 let voice = (scratch.paths[0][channel][i]
                     + scratch.paths[1][channel][i]
                     + scratch.paths[2][channel][i])
-                    .mul_add(amp, scratch.paths[3][channel][i] * scratch.direct[i]);
+                    * amp
+                    + scratch.paths[3][channel][i] * scratch.direct[i];
                 if let Some(slot) = out.main[channel].get_mut(at + i) {
                     *slot += voice;
                 }
                 if let Some(slot) = out.bus1[channel].get_mut(at + i) {
-                    *slot = scratch.sends[0][channel][i].mul_add(amp, *slot);
+                    *slot += scratch.sends[0][channel][i] * amp;
                 }
                 if let Some(slot) = out.bus2[channel].get_mut(at + i) {
-                    *slot = scratch.sends[1][channel][i].mul_add(amp, *slot);
+                    *slot += scratch.sends[1][channel][i] * amp;
                 }
             }
         }
@@ -1140,32 +1235,41 @@ impl Voice {
     }
 }
 
+/// One source's routing for a segment: whether it sounds, where it goes, its two channel gains
+/// and its two sends.
+type Routing = (bool, Option<Route>, Ramp, Ramp, [f64; 2]);
+
 /// ⛔ The oscillators in an order where each source-taking warp's source has rendered before
 /// it, where it can; a loop renders in index order and reads its back edge a tick late.
 fn render_order(ticks: &[OscTick; OSCILLATORS]) -> [usize; OSCILLATORS] {
     let depends = |consumer: usize, producer: usize| {
         consumer != producer
             && ticks[consumer].on
-            && ticks[consumer].warps.iter().zip(&ticks[consumer].sources).any(|(slot, source)| {
-                slot.warp.takes_source()
-                    && matches!(
-                        (source, producer),
-                        (Source::Osc1, 0) | (Source::Osc2, 1) | (Source::Osc3, 2)
-                    )
-            })
+            && ticks[consumer]
+                .warps
+                .iter()
+                .zip(&ticks[consumer].sources)
+                .any(|(slot, source)| {
+                    slot.warp.takes_source()
+                        && matches!(
+                            (source, producer),
+                            (Source::Osc1, 0) | (Source::Osc2, 1) | (Source::Osc3, 2)
+                        )
+                })
     };
     let mut order = [0; OSCILLATORS];
     let mut placed = [false; OSCILLATORS];
-    for position in 0..OSCILLATORS {
+    for (position, slot) in order.iter_mut().enumerate() {
         // The first unplaced oscillator whose sources are all placed, or the first unplaced.
         let ready = (0..OSCILLATORS).find(|&candidate| {
             !placed[candidate]
-                && (0..OSCILLATORS).all(|producer| placed[producer] || !depends(candidate, producer))
+                && (0..OSCILLATORS)
+                    .all(|producer| placed[producer] || !depends(candidate, producer))
         });
         let next = ready
             .or_else(|| (0..OSCILLATORS).find(|&candidate| !placed[candidate]))
             .unwrap_or(position);
-        order[position] = next;
+        *slot = next;
         placed[next] = true;
     }
     order
@@ -1187,9 +1291,15 @@ mod tests {
         assert_eq!(glide.at(0), 48.0);
         assert!((glide.at(2_500) - 54.0).abs() < 1e-9);
         assert_eq!(glide.at(4_900), 60.0);
-        let fast = Glide { curve: 1.0, ..glide };
+        let fast = Glide {
+            curve: 1.0,
+            ..glide
+        };
         assert!(fast.at(2_500) > 57.0);
-        let slow = Glide { curve: -1.0, ..glide };
+        let slow = Glide {
+            curve: -1.0,
+            ..glide
+        };
         assert!(slow.at(2_500) < 51.0);
         assert!((glide_shape(1.0, 0.7) - 1.0).abs() < 1e-12);
         assert!(glide_shape(0.0, -0.7).abs() < 1e-12);

@@ -104,10 +104,12 @@ pub fn level_for(rate: f64) -> Option<usize> {
 #[inline]
 #[must_use]
 pub fn lagrange(ym1: f64, y0: f64, y1: f64, y2: f64, x: f64) -> f64 {
-    let c1 = y1 - ym1 / 3.0 - y0 / 2.0 - y2 / 6.0;
+    const THIRD: f64 = 1.0 / 3.0;
+    const SIXTH: f64 = 1.0 / 6.0;
+    let c1 = y1 - ym1 * THIRD - y0 * 0.5 - y2 * SIXTH;
     let c2 = 0.5 * (ym1 + y1) - y0;
-    let c3 = (y2 - ym1) / 6.0 + 0.5 * (y0 - y1);
-    ((c3 * x + c2) * x + c1).mul_add(x, y0)
+    let c3 = (y2 - ym1) * SIXTH + 0.5 * (y0 - y1);
+    ((c3 * x + c2) * x + c1) * x + y0
 }
 
 /// One mip level of every frame of a table.
@@ -245,35 +247,42 @@ impl Wavetable {
     /// `level`.** The audio thread. Never panics: a level or frame it does not have reads 0.
     ///
     /// ⚠ The four points are crossfaded between the frames first and read once — the same
-    /// value as reading both frames and crossfading, for half the arithmetic.
+    /// value as reading both frames and crossfading, for half the arithmetic; one frame (or no
+    /// mix) is read with no crossfade at all.
+    ///
+    /// ⚠ **The hot path of the whole synth** — a call per unison copy per sample. A phase the
+    /// oscillators keep wrapped (`0 ..= 1`) is read with a truncation, not a `floor` (a call into
+    /// the C runtime on baseline x86-64), and no `mul_add` (the same).
     #[inline]
     #[must_use]
     pub fn read(&self, level: usize, a: usize, b: usize, mix: f64, phase: f64) -> f64 {
-        let Some(level) = self.levels.get(level) else {
-            return 0.0;
+        self.view(level, a, b, mix)
+            .map_or(0.0, |view| view.read(phase))
+    }
+
+    /// ⛔ **Two frames of one level, ready to read many samples from** — what a unison copy
+    /// holds for a segment, so the level and frame lookups happen once, not once a sample.
+    /// `None` for a level or frame the table does not have.
+    #[inline]
+    #[must_use]
+    pub fn view(&self, level: usize, a: usize, b: usize, mix: f64) -> Option<View<'_>> {
+        let level = self.levels.get(level)?;
+        let frame = |index: usize| {
+            level
+                .data
+                .get(index * level.stride..(index + 1) * level.stride)
         };
-        if !phase.is_finite() || !mix.is_finite() {
-            return 0.0;
-        }
-        let len = level.len;
-        let phase = phase - phase.floor();
-        let x = phase * len as f64;
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let whole = (x as usize).min(len - 1);
-        let fraction = x - whole as f64;
-        let start_a = a * level.stride + whole;
-        let start_b = b * level.stride + whole;
-        let (Some(pa), Some(pb)) = (
-            level.data.get(start_a..start_a + 4),
-            level.data.get(start_b..start_b + 4),
-        ) else {
-            return 0.0;
-        };
-        let point = |k: usize| {
-            let from = f64::from(pa[k]);
-            (f64::from(pb[k]) - from).mul_add(mix, from)
-        };
-        lagrange(point(0), point(1), point(2), point(3), fraction)
+        let first = frame(a)?;
+        let single = a == b || mix == 0.0 || !mix.is_finite();
+        let second = if single { first } else { frame(b)? };
+        Some(View {
+            a: first,
+            b: second,
+            len: level.len,
+            scale: level.len as f64,
+            mix: if single { 0.0 } else { mix },
+            single,
+        })
     }
 
     /// ⛔ **Where `position` (0 to 1) falls between frames**: the two frames and the mix.
@@ -287,6 +296,66 @@ impl Wavetable {
         let first = (at as usize).min(self.frames - 1);
         let second = (first + 1).min(self.frames - 1);
         (first, second, at - first as f64)
+    }
+}
+
+/// ⛔ Two frames of one level, crossfaded by a fixed mix — see [`Wavetable::view`].
+#[derive(Clone, Copy, Debug)]
+pub struct View<'a> {
+    /// The first frame, guards included.
+    a: &'a [f32],
+    /// The second.
+    b: &'a [f32],
+    /// Samples per frame.
+    len: usize,
+    /// `len` as a float.
+    scale: f64,
+    /// How far towards `b`.
+    mix: f64,
+    /// Whether only `a` is read.
+    single: bool,
+}
+
+impl View<'_> {
+    /// ⛔⛔ **One sample at `phase` cycles** — the synth's hot path: a call per unison copy per
+    /// sample. A phase the oscillators keep wrapped (`0 ..= 1`) is read by truncation, not a
+    /// `floor` (a call into the C runtime on baseline x86-64), and with no `mul_add` (the same).
+    /// Never panics: a phase that is not a number reads 0.
+    #[inline]
+    #[must_use]
+    pub fn read(&self, phase: f64) -> f64 {
+        let phase = if (0.0..1.0).contains(&phase) {
+            phase
+        } else if phase.is_finite() {
+            crate::warp::fraction(phase)
+        } else {
+            return 0.0;
+        };
+        let x = phase * self.scale;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let whole = (x as usize).min(self.len - 1);
+        let fraction = x - whole as f64;
+        let Some(pa) = self.a.get(whole..whole + 4) else {
+            return 0.0;
+        };
+        if self.single {
+            return lagrange(
+                f64::from(pa[0]),
+                f64::from(pa[1]),
+                f64::from(pa[2]),
+                f64::from(pa[3]),
+                fraction,
+            );
+        }
+        let Some(pb) = self.b.get(whole..whole + 4) else {
+            return 0.0;
+        };
+        let mix = self.mix;
+        let point = |k: usize| {
+            let from = f64::from(pa[k]);
+            (f64::from(pb[k]) - from) * mix + from
+        };
+        lagrange(point(0), point(1), point(2), point(3), fraction)
     }
 }
 

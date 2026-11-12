@@ -108,7 +108,10 @@ impl Matrix {
                 return Err(MatrixError::UnknownSource(slot.aux.0));
             }
             let destination = usize::from(slot.destination);
-            if !PARAMS.get(destination).is_some_and(|param| param.modulatable) {
+            if !PARAMS
+                .get(destination)
+                .is_some_and(|param| param.modulatable)
+            {
                 return Err(MatrixError::NotADestination(slot.destination));
             }
             let good = |value: f32| value.is_finite() && (-1.0..=1.0).contains(&value);
@@ -200,7 +203,7 @@ impl Matrix {
     /// [`MatrixError::Truncated`] for a length that is not whole slots, otherwise as
     /// [`Self::new`].
     pub fn decode(bytes: &[u8]) -> Result<Self, MatrixError> {
-        if bytes.len() % SLOT_BYTES != 0 {
+        if !bytes.len().is_multiple_of(SLOT_BYTES) {
             return Err(MatrixError::Truncated);
         }
         if bytes.len() / SLOT_BYTES > MAX_SLOTS {

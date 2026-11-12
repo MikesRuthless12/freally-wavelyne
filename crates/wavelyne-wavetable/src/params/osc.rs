@@ -154,7 +154,12 @@ macro_rules! oscillator_block {
     ($n:literal, $on:expr, $source:expr) => {
         [
             ParamDef::switch(concat!("osc", $n, "_on"), concat!("Osc ", $n), $on),
-            ParamDef::choice(concat!("osc", $n, "_kind"), concat!("Osc ", $n, " Kind"), KINDS, 0.0),
+            ParamDef::choice(
+                concat!("osc", $n, "_kind"),
+                concat!("Osc ", $n, " Kind"),
+                KINDS,
+                0.0,
+            ),
             ParamDef::choice(
                 concat!("osc", $n, "_table"),
                 concat!("Osc ", $n, " Table"),

@@ -60,10 +60,7 @@ impl SourceId {
     /// ⛔ Whether its value is one per voice (`true`) or one for the whole synth.
     #[must_use]
     pub const fn per_voice(self) -> bool {
-        !matches!(
-            self.0,
-            0 | 24..=31 | 34 | 35 | 36 | 42
-        )
+        !matches!(self.0, 0 | 24..=31 | 34 | 35 | 36 | 42)
     }
 
     /// ⛔ Whether it swings both ways (`-1 ..= 1`) rather than `0 ..= 1`.

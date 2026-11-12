@@ -40,13 +40,24 @@ fn sample(buffer: &[f32], position: f64) -> f64 {
     if len == 0 || !position.is_finite() {
         return 0.0;
     }
-    let wrapped = position.rem_euclid(len as f64);
+    let span = len as f64;
+    // ⚠ The player keeps its place inside the buffer; the right channel reads half a buffer on.
+    let wrapped = if position >= span {
+        position - span
+    } else if position < 0.0 {
+        position + span
+    } else {
+        position
+    };
+    if !(0.0..span).contains(&wrapped) {
+        return 0.0;
+    }
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let whole = (wrapped as usize).min(len - 1);
     let fraction = wrapped - whole as f64;
     let a = f64::from(buffer[whole]);
     let b = f64::from(buffer[(whole + 1) % len]);
-    (b - a).mul_add(fraction, a)
+    (b - a) * fraction + a
 }
 
 impl NoisePlayer {
@@ -64,7 +75,9 @@ impl NoisePlayer {
     pub fn start(&mut self, voice: usize, start: f64, random: f64, seed: u64) {
         if let Some(place) = self.places.get_mut(voice) {
             let mut draw = Random::new(seed ^ 0x6E01_5E00);
-            let at = random.clamp(0.0, 1.0).mul_add(draw.unit(), start.clamp(0.0, 1.0));
+            let at = random
+                .clamp(0.0, 1.0)
+                .mul_add(draw.unit(), start.clamp(0.0, 1.0));
             place.position = (at - at.floor()) * LENGTH as f64;
             place.done = false;
         }

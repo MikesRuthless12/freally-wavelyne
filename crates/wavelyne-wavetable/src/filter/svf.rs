@@ -110,17 +110,17 @@ impl FilterModel for Svf {
                     dry
                 };
                 let v3 = x - ic2;
-                let v1 = a1.mul_add(ic1, a2 * v3);
-                let v2 = a2.mul_add(ic1, a3.mul_add(v3, ic2));
-                ic1 = 2.0f64.mul_add(v1, -ic1);
-                ic2 = 2.0f64.mul_add(v2, -ic2);
+                let v1 = a1 * ic1 + a2 * v3;
+                let v2 = a2 * ic1 + a3 * v3 + ic2;
+                ic1 = 2.0 * v1 - ic1;
+                ic2 = 2.0 * v2 - ic2;
                 let wet = match mode {
                     Mode::Low => v2,
                     Mode::High => x - k * v1 - v2,
                     Mode::Band => k * v1,
                     Mode::Notch => x - k * v1,
                 };
-                *sample = (wet - dry).mul_add(mix, dry);
+                *sample = (wet - dry) * mix + dry;
             }
             // ⚠ A non-finite input never poisons the integrators, and nothing decays into
             // subnormals.

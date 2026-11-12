@@ -55,7 +55,12 @@ fn off(frame: u32, note: u8) -> TimedEvent {
 }
 
 /// Render `frames` with `script` (absolute frames) in blocks of `block`; the left channel.
-fn play(engine: &mut Engine, script: &[TimedEvent], frames: usize, block: usize) -> (Vec<f64>, Vec<f64>) {
+fn play(
+    engine: &mut Engine,
+    script: &[TimedEvent],
+    frames: usize,
+    block: usize,
+) -> (Vec<f64>, Vec<f64>) {
     let transport = Transport {
         sample_rate: RATE,
         rolling: true,
@@ -72,7 +77,10 @@ fn play(engine: &mut Engine, script: &[TimedEvent], frames: usize, block: usize)
         for event in script {
             let frame = event.frame as usize;
             if frame >= at && frame < at + take {
-                events.push(TimedEvent::at(u32::try_from(frame - at).expect("small"), event.event));
+                events.push(TimedEvent::at(
+                    u32::try_from(frame - at).expect("small"),
+                    event.event,
+                ));
             }
         }
         let mut left = vec![0.0; take];
@@ -99,14 +107,22 @@ fn nothing_plays_with_no_notes_and_a_note_plays_its_pitch() {
     set(&mut engine, osc::index(0, osc::TABLE), 2.0); // Basic Shapes: frame 0 is a sine
     let (left, _) = play(&mut engine, &[on(0, 69)], 24_000, 128);
     let tail = &left[4_800..];
-    assert!(amplitude_at(tail, 440.0, RATE) > 0.5, "{}", amplitude_at(tail, 440.0, RATE));
+    assert!(
+        amplitude_at(tail, 440.0, RATE) > 0.5,
+        "{}",
+        amplitude_at(tail, 440.0, RATE)
+    );
     assert!(amplitude_at(tail, 880.0, RATE) < 0.01);
 }
 
 #[test]
 fn a_released_voice_ends_and_the_engine_falls_silent() {
     let mut engine = synth();
-    set(&mut engine, mod_params::index(mod_params::ENV1_RELEASE), 50.0);
+    set(
+        &mut engine,
+        mod_params::index(mod_params::ENV1_RELEASE),
+        50.0,
+    );
     let (left, _) = play(&mut engine, &[on(0, 60), off(4_800, 60)], 24_000, 256);
     assert!(rms(&left[..4_800]) > 0.05);
     assert!(left[20_000..].iter().all(|x| *x == 0.0));
@@ -146,7 +162,13 @@ fn modulation_is_the_same_at_every_block_size() {
         );
         engine
     };
-    let script = [on(10, 60), on(700, 64), off(5_000, 60), on(9_001, 67), off(12_345, 64)];
+    let script = [
+        on(10, 60),
+        on(700, 64),
+        off(5_000, 60),
+        on(9_001, 67),
+        off(12_345, 64),
+    ];
     let reference = play(&mut build(), &script, 16_000, 1);
     let peak = reference.0.iter().fold(0.0_f64, |top, x| top.max(x.abs()));
     assert!(peak > 0.05);
@@ -158,7 +180,10 @@ fn modulation_is_the_same_at_every_block_size() {
             .chain(right.iter().zip(&reference.1))
             .enumerate()
         {
-            assert!((a - b).abs() <= 1e-9 * peak.max(1.0), "{block}: frame {index}: {a} {b}");
+            assert!(
+                (a - b).abs() <= 1e-9 * peak.max(1.0),
+                "{block}: frame {index}: {a} {b}"
+            );
         }
     }
 }
@@ -167,9 +192,20 @@ fn modulation_is_the_same_at_every_block_size() {
 fn the_quietest_released_voice_is_stolen_first_then_the_oldest_held() {
     let mut engine = synth();
     set(&mut engine, core::VOICES, 3.0);
-    set(&mut engine, mod_params::index(mod_params::ENV1_RELEASE), 2_000.0);
+    set(
+        &mut engine,
+        mod_params::index(mod_params::ENV1_RELEASE),
+        2_000.0,
+    );
     // Three notes; the first two let go at different times, so the first is quieter.
-    let script = [on(0, 60), on(0, 64), on(0, 67), off(1_000, 60), off(20_000, 64), on(24_000, 72)];
+    let script = [
+        on(0, 60),
+        on(0, 64),
+        on(0, 67),
+        off(1_000, 60),
+        off(20_000, 64),
+        on(24_000, 72),
+    ];
     play(&mut engine, &script, 24_001, 128);
     let sounding: Vec<u8> = engine
         .voices
@@ -186,7 +222,12 @@ fn the_quietest_released_voice_is_stolen_first_then_the_oldest_held() {
     let mut held = synth();
     set(&mut held, core::VOICES, 2.0);
     play(&mut held, &[on(0, 50), on(100, 52), on(200, 55)], 300, 64);
-    let mut notes: Vec<u8> = held.voices.iter().filter(|v| v.counts()).map(|v| v.note).collect();
+    let mut notes: Vec<u8> = held
+        .voices
+        .iter()
+        .filter(|v| v.counts())
+        .map(|v| v.note)
+        .collect();
     notes.sort_unstable();
     assert_eq!(notes, [52, 55]);
 }
@@ -198,7 +239,10 @@ fn a_stolen_voice_fades_rather_than_clicks() {
     set(&mut engine, osc::index(0, osc::TABLE), 2.0); // a sine
     let (left, _) = play(&mut engine, &[on(0, 45), on(4_800, 57)], 9_600, 64);
     // ⚠ Neither note's onset nor the steal jumps: the largest step is a sine's at that level.
-    let biggest = left.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f64::max);
+    let biggest = left
+        .windows(2)
+        .map(|w| (w[1] - w[0]).abs())
+        .fold(0.0, f64::max);
     assert!(biggest < 0.05, "{biggest}");
 }
 
@@ -206,7 +250,9 @@ fn a_stolen_voice_fades_rather_than_clicks() {
 fn the_voice_limit_holds_at_thirty_two() {
     let mut engine = synth();
     set(&mut engine, core::VOICES, 32.0);
-    let script: Vec<TimedEvent> = (0..40).map(|n| on(n * 10, 30 + u8::try_from(n).expect("small"))).collect();
+    let script: Vec<TimedEvent> = (0..40)
+        .map(|n| on(n * 10, 30 + u8::try_from(n).expect("small")))
+        .collect();
     play(&mut engine, &script, 600, 128);
     assert_eq!(engine.active_voices(), 32);
 }
@@ -215,7 +261,12 @@ fn the_voice_limit_holds_at_thirty_two() {
 fn mono_returns_to_the_last_key_held_and_legato_does_not_retrigger() {
     let mut mono = synth();
     set(&mut mono, core::VOICE_MODE, 1.0);
-    play(&mut mono, &[on(0, 60), on(1_000, 64), off(2_000, 64)], 2_100, 64);
+    play(
+        &mut mono,
+        &[on(0, 60), on(1_000, 64), off(2_000, 64)],
+        2_100,
+        64,
+    );
     let sounding: Vec<_> = mono.voices.iter().filter(|v| v.counts()).collect();
     assert_eq!(sounding.len(), 1);
     assert_eq!(sounding[0].note, 60);
@@ -223,22 +274,48 @@ fn mono_returns_to_the_last_key_held_and_legato_does_not_retrigger() {
     // Legato: a note over a held one keeps the envelope where it was (a slow attack shows it).
     let mut legato = synth();
     set(&mut legato, core::VOICE_MODE, 2.0);
-    set(&mut legato, mod_params::index(mod_params::ENV1_ATTACK), 1_000.0);
+    set(
+        &mut legato,
+        mod_params::index(mod_params::ENV1_ATTACK),
+        1_000.0,
+    );
     play(&mut legato, &[on(0, 60)], 24_000, 64);
-    let before = legato.voices.iter().find(|v| v.counts()).map(|v| v.envelope.level()).expect("a voice");
+    let before = legato
+        .voices
+        .iter()
+        .find(|v| v.counts())
+        .map(|v| v.envelope.level())
+        .expect("a voice");
     play(&mut legato, &[on(0, 62)], 64, 64);
-    let after = legato.voices.iter().find(|v| v.counts()).map(|v| v.envelope.level()).expect("a voice");
+    let after = legato
+        .voices
+        .iter()
+        .find(|v| v.counts())
+        .map(|v| v.envelope.level())
+        .expect("a voice");
     assert!(after >= before, "legato retriggered: {before} → {after}");
     // Mono does retrigger: the attack starts again from where it is, and rises.
     let mut retrig = synth();
     set(&mut retrig, core::VOICE_MODE, 1.0);
-    set(&mut retrig, mod_params::index(mod_params::ENV1_ATTACK), 1_000.0);
+    set(
+        &mut retrig,
+        mod_params::index(mod_params::ENV1_ATTACK),
+        1_000.0,
+    );
     set(&mut retrig, mod_params::index(mod_params::ENV1_DECAY), 1.0);
-    set(&mut retrig, mod_params::index(mod_params::ENV1_SUSTAIN), 20.0);
+    set(
+        &mut retrig,
+        mod_params::index(mod_params::ENV1_SUSTAIN),
+        20.0,
+    );
     play(&mut retrig, &[on(0, 60)], 96_000, 64);
     play(&mut retrig, &[on(0, 62)], 4_800, 64);
     let voice = retrig.voices.iter().find(|v| v.counts()).expect("a voice");
-    assert!(voice.envelope.level() > 0.2 + 0.05, "{}", voice.envelope.level());
+    assert!(
+        voice.envelope.level() > 0.2 + 0.05,
+        "{}",
+        voice.envelope.level()
+    );
 }
 
 #[test]
@@ -271,8 +348,18 @@ fn a_glide_takes_its_time_on_its_curve_and_legato_glide_needs_a_held_key() {
     let mut legato = synth();
     set(&mut legato, core::GLIDE, 100.0);
     set(&mut legato, core::GLIDE_LEGATO, 1.0);
-    play(&mut legato, &[on(0, 60), off(100, 60), on(200, 72)], 264, 64);
-    let voice = legato.voices.iter().filter(|v| v.counts()).max_by_key(|v| v.order).expect("a voice");
+    play(
+        &mut legato,
+        &[on(0, 60), off(100, 60), on(200, 72)],
+        264,
+        64,
+    );
+    let voice = legato
+        .voices
+        .iter()
+        .filter(|v| v.counts())
+        .max_by_key(|v| v.order)
+        .expect("a voice");
     assert!((voice.pitch - 72.0).abs() < 1e-9, "{}", voice.pitch);
 }
 
@@ -282,9 +369,21 @@ fn routing_reaches_the_filters_the_main_path_and_the_direct_path() {
     let tenth = |route: f64, filter_on: bool| {
         let mut engine = synth();
         set(&mut engine, osc::index(0, osc::ROUTE), route);
-        set(&mut engine, filter_params::index(0, filter_params::ON), if filter_on { 1.0 } else { 0.0 });
-        set(&mut engine, filter_params::index(0, filter_params::CUTOFF), 300.0);
-        set(&mut engine, filter_params::index(0, filter_params::RESONANCE), 0.0);
+        set(
+            &mut engine,
+            filter_params::index(0, filter_params::ON),
+            if filter_on { 1.0 } else { 0.0 },
+        );
+        set(
+            &mut engine,
+            filter_params::index(0, filter_params::CUTOFF),
+            300.0,
+        );
+        set(
+            &mut engine,
+            filter_params::index(0, filter_params::RESONANCE),
+            0.0,
+        );
         let (left, _) = play(&mut engine, &[on(0, 45)], 24_000, 256);
         amplitude_at(&left[4_800..], 1_100.0, RATE)
     };
@@ -304,18 +403,39 @@ fn routing_reaches_the_filters_the_main_path_and_the_direct_path() {
 fn series_runs_filter_one_into_filter_two() {
     let level = |series: bool| {
         let mut engine = synth();
-        set(&mut engine, mixer::index(mixer::FILTER_ROUTING), if series { 0.0 } else { 1.0 });
+        set(
+            &mut engine,
+            mixer::index(mixer::FILTER_ROUTING),
+            if series { 0.0 } else { 1.0 },
+        );
         for unit in 0..2 {
-            set(&mut engine, filter_params::index(unit, filter_params::ON), 1.0);
-            set(&mut engine, filter_params::index(unit, filter_params::CUTOFF), 300.0);
-            set(&mut engine, filter_params::index(unit, filter_params::RESONANCE), 0.0);
+            set(
+                &mut engine,
+                filter_params::index(unit, filter_params::ON),
+                1.0,
+            );
+            set(
+                &mut engine,
+                filter_params::index(unit, filter_params::CUTOFF),
+                300.0,
+            );
+            set(
+                &mut engine,
+                filter_params::index(unit, filter_params::RESONANCE),
+                0.0,
+            );
         }
         let (left, _) = play(&mut engine, &[on(0, 45)], 24_000, 256);
         amplitude_at(&left[4_800..], 1_100.0, RATE)
     };
     // In series the source meets two low passes (24 dB); in parallel, only filter 1 (filter 2
     // gets nothing).
-    assert!(level(true) < level(false) * 0.2, "{} {}", level(true), level(false));
+    assert!(
+        level(true) < level(false) * 0.2,
+        "{} {}",
+        level(true),
+        level(false)
+    );
 }
 
 /// A chain that doubles its bus and counts its calls.
@@ -431,7 +551,11 @@ fn velocity_and_mpe_pressure_reach_the_level() {
         let (left, _) = play(&mut engine, &script, 9_600, 128);
         rms(&left[4_800..])
     };
-    assert!((pressed(1.0) / pressed(0.0) - 3.0).abs() < 0.02, "{}", pressed(1.0) / pressed(0.0));
+    assert!(
+        (pressed(1.0) / pressed(0.0) - 3.0).abs() < 0.02,
+        "{}",
+        pressed(1.0) / pressed(0.0)
+    );
 }
 
 #[test]
@@ -473,7 +597,13 @@ fn a_hostile_value_never_reaches_the_sound() {
                     position: f32::INFINITY,
                 },
             ),
-            TimedEvent::at(4, NoteEvent::Bend { note: 127, semitones: 1e9 }),
+            TimedEvent::at(
+                4,
+                NoteEvent::Bend {
+                    note: 127,
+                    semitones: 1e9,
+                },
+            ),
         ],
         2_000,
         100,

@@ -201,7 +201,11 @@ mod tests {
     fn each_level_keeps_only_its_harmonics() {
         // A saw: every harmonic present.
         let saw = Harmonics::sines(|h| 1.0 / h as f64);
-        let table = build(&[saw.clone()], Normalise::None, &mut TestFourier);
+        let table = build(
+            std::slice::from_ref(&saw),
+            Normalise::None,
+            &mut TestFourier,
+        );
         for level in 0..LEVELS {
             let samples: Vec<f64> = table
                 .level(level)
@@ -232,8 +236,8 @@ mod tests {
                 let frame = n / FRAME;
                 let phase = (n % FRAME) as f64 / FRAME as f64;
                 #[allow(clippy::cast_possible_truncation)]
-                let value = ((core::f64::consts::TAU * phase * (frame + 1) as f64).sin() * 0.5)
-                    as f32;
+                let value =
+                    ((core::f64::consts::TAU * phase * (frame + 1) as f64).sin() * 0.5) as f32;
                 value
             })
             .collect();
