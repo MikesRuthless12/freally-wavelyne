@@ -17,7 +17,7 @@
 //! one LFO can draw a circle.
 
 use super::chaos;
-use super::shape::Shape;
+use super::shape::{Shape, BUSES};
 use crate::noise::Random;
 use crate::warp::floor;
 
@@ -199,6 +199,8 @@ pub struct Lfo {
     pub swing: f64,
     /// Where its loop starts, `0 ..= 1` of its cycle.
     pub loop_start: f64,
+    /// ⛔ The shape buses' values, `-1 ..= 1` — what moves its drawn points.
+    pub buses: [f64; BUSES],
 }
 
 impl Default for Lfo {
@@ -214,6 +216,7 @@ impl Default for Lfo {
             direction: Direction::Forward,
             swing: 0.0,
             loop_start: 0.0,
+            buses: [0.0; BUSES],
         }
     }
 }
@@ -291,10 +294,11 @@ impl Lfo {
     /// The shape and its second axis at `phase` cycles.
     fn raw(&self, phase: f64, seed: u64, drawn: &Shape, path: &Shape) -> (f64, f64) {
         match self.shape {
-            LfoShape::Drawn if !drawn.is_empty() => {
-                (drawn.value(phase, true), drawn.value(phase + 0.25, true))
-            }
-            LfoShape::Path if !path.is_empty() => path.at(phase, true),
+            LfoShape::Drawn if !drawn.is_empty() => (
+                drawn.at_moved(phase, true, &self.buses).0,
+                drawn.at_moved(phase + 0.25, true, &self.buses).0,
+            ),
+            LfoShape::Path if !path.is_empty() => path.at_moved(phase, true, &self.buses),
             LfoShape::Path => {
                 let angle = core::f64::consts::TAU * (phase - floor(phase));
                 (angle.sin(), angle.cos())

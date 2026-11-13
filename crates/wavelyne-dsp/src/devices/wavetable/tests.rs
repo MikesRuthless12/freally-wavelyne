@@ -195,6 +195,85 @@ fn the_patch_data_round_trips_and_a_hostile_block_is_refused() {
 }
 
 #[test]
+fn the_engines_release_neutral_is_the_note_messages_and_reads_the_velocity_back() {
+    // ⛔ TASK-669: the engine reads a release's velocity back from its stretch; the neutral it
+    // reads it against must be the one the stretch was made from.
+    use wavelyne_wavetable::modulation::RELEASE_NEUTRAL;
+    #[allow(clippy::cast_possible_truncation)]
+    let neutral = RELEASE_NEUTRAL as f32;
+    assert_eq!(neutral, NoteMessage::DEFAULT_RELEASE);
+    for velocity in [0.0_f32, 0.25, 0.5, 0.75, 1.0] {
+        let stretch = f64::from(release_stretch(velocity));
+        let back = (RELEASE_NEUTRAL - 0.5 * stretch.log2()).clamp(0.0, 1.0);
+        assert!(
+            (back - f64::from(velocity)).abs() < 1e-6,
+            "{velocity} {back}"
+        );
+    }
+}
+
+#[test]
+fn the_drawings_load_with_the_patch_and_a_hostile_drawing_is_refused() {
+    use wavelyne_wavetable::modulation::mseg::Mseg;
+    use wavelyne_wavetable::modulation::shape::{Point, Shape};
+    use wavelyne_wavetable::state::{Envelopes, Lfos};
+    let level = u16::try_from(osc::index(0, osc::LEVEL)).expect("small");
+    let matrix = Matrix::new(vec![Slot::new(SourceId(9), level, -0.5)]).expect("sound");
+    let mut lfos = Lfos::default();
+    lfos.drawn[1] = Shape::new(vec![
+        Point::at(0.0, 1.0),
+        Point {
+            step: true,
+            ..Point::at(0.5, -1.0)
+        },
+    ])
+    .expect("sound");
+    let mut envelopes = Envelopes::default();
+    envelopes.msegs[0] = Some(Mseg::default());
+    envelopes.trackers[2] = Shape::line(1.0, 0.0);
+    envelopes.voice_table = vec![[0.5, -0.5]];
+    let drawn = PatchState {
+        matrix: matrix.clone(),
+        lfos,
+        envelopes,
+        ..PatchState::default()
+    };
+    let plain = PatchState {
+        matrix,
+        ..PatchState::default()
+    };
+    let render = |state: &PatchState| {
+        let mut synth = device();
+        synth.set_param(index("osc1_table"), 2.0);
+        synth.set_param(index("lfo2_shape"), 6.0);
+        synth.set_param(index("lfo2_mode"), 1.0);
+        synth.set_param(index("lfo2_rate"), 3.0);
+        assert!(synth.load_state(&state.encode()));
+        assert_eq!(synth.recipe_leaves_out(), Some("wavetablePatch"));
+        let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 24_000);
+        (synth, left)
+    };
+    let (mut synth, with_drawing) = render(&drawn);
+    let (_, with_sine) = render(&plain);
+    // The square drawn into LFO 2 is not the sine it plays undrawn.
+    let difference: f64 = with_drawing
+        .iter()
+        .zip(&with_sine)
+        .map(|(a, b)| (a - b).abs())
+        .sum();
+    assert!(difference > 1.0, "{difference}");
+    // A drawing that is not whole is refused, and the synth keeps what it had.
+    let mut bytes = drawn.encode();
+    let at = bytes
+        .windows(4)
+        .position(|tag| tag == b"LFOS")
+        .expect("an LFOS section");
+    bytes[at + 8] = 200;
+    assert!(!synth.load_state(&bytes));
+    assert_eq!(synth.recipe_leaves_out(), Some("wavetablePatch"));
+}
+
+#[test]
 fn it_counts_its_voices_and_lets_every_note_up() {
     let mut synth = device();
     synth.set_param(index("env1_release"), 10.0);

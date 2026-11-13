@@ -4474,9 +4474,11 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
     use wavelyne_dsp::device::{
         Block as DeviceBlock, Context, Expression, NoteMessage, StockDevice, TimedNote, CHANNELS,
     };
-    use wavelyne_dsp::devices::wavetable::engine::modulation::{Matrix, Slot, SourceId};
+    use wavelyne_dsp::devices::wavetable::engine::modulation::mseg::Mseg;
+    use wavelyne_dsp::devices::wavetable::engine::modulation::shape::{Point, Shape};
+    use wavelyne_dsp::devices::wavetable::engine::modulation::{Matrix, Shaping, Slot, SourceId};
     use wavelyne_dsp::devices::wavetable::engine::params::{filter, osc};
-    use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
+    use wavelyne_dsp::devices::wavetable::engine::state::{Envelopes, Lfos, PatchState};
     use wavelyne_dsp::registry;
     use wavelyne_dsp::sample::SampleData;
 
@@ -4497,6 +4499,41 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         (id("env1_release"), 300.0),
         (id("lfo1_mode"), 1.0),
         (id("bus1_route"), 1.0),
+        // ⛔ TASK-669's sources, every family running: envelopes looping and one-shot, LFOs
+        // drawn, on a path, chaotic, sustain-looped, song-locked, mono and mono legato, smoothed
+        // and swung; the multi-segment envelopes; a sample-and-hold; math; the variation.
+        (id("env2_mode"), 2.0),
+        (id("env3_mode"), 1.0),
+        (id("env3_delay"), 20.0),
+        (id("env4_tempo"), 1.0),
+        (id("lfo2_shape"), 6.0),
+        (id("lfo2_smooth"), 50.0),
+        (id("lfo3_shape"), 7.0),
+        (id("lfo3_mode"), 3.0),
+        (id("lfo4_shape"), 8.0),
+        (id("lfo4_voices"), 1.0),
+        (id("lfo4_mode"), 1.0),
+        (id("lfo5_shape"), 9.0),
+        (id("lfo5_mode"), 5.0),
+        (id("lfo6_swing"), 70.0),
+        (id("lfo6_voices"), 2.0),
+        (id("lfo6_mode"), 1.0),
+        (id("lfo7_sync"), 18.0),
+        (id("mseg2_loop"), 1.0),
+        (id("random1_kind"), 7.0),
+        (id("random1_input"), 7.0),
+        (id("random2_kind"), 3.0),
+        (id("random2_voices"), 1.0),
+        (id("math1_operation"), 7.0),
+        (id("math1_input_a"), 43.0),
+        (id("math2_operation"), 15.0),
+        (id("math2_input_a"), 6.0),
+        (id("math2_input_b"), 12.0),
+        (id("tracker2_glide"), 30.0),
+        (id("voice_pan_variation"), 40.0),
+        (id("voice_detune_variation"), 10.0),
+        (id("voice_cutoff_variation"), 20.0),
+        (id("voice_envelope_variation"), 20.0),
     ];
     for (n, warps) in [(1, [1.0, 19.0]), (2, [22.0, 25.0]), (3, [17.0, 11.0])] {
         let field = |name: &str| id(&format!("osc{n}_{name}"));
@@ -4527,24 +4564,62 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         aux: SourceId::VELOCITY,
         bipolar: false,
     };
+    let mut slots = vec![
+        slot(SourceId::ENV1, to(filter::index(0, filter::CUTOFF)), 0.4),
+        slot(SourceId::LFO1, to(osc::index(0, osc::POSITION)), 0.3),
+        slot(SourceId::MPE_PRESSURE, to(osc::index(1, osc::LEVEL)), 0.5),
+        slot(
+            SourceId::MPE_TIMBRE,
+            to(osc::index(2, osc::WARP1_AMOUNT)),
+            0.5,
+        ),
+        slot(SourceId::MOD_WHEEL, to(osc::index(0, osc::COARSE)), 0.1),
+        slot(
+            SourceId::MACRO1,
+            to(filter::index(1, filter::RESONANCE)),
+            0.2,
+        ),
+    ];
+    // ⛔ TASK-669: every other source routed, slewed (the shaping beside the slots).
+    let spread = [
+        to(osc::index(0, osc::LEVEL)),
+        to(osc::index(1, osc::PAN)),
+        to(osc::index(2, osc::POSITION)),
+        to(filter::index(1, filter::CUTOFF)),
+    ];
+    let more: Vec<SourceId> = (2..=4)
+        .chain(9..=17)
+        .chain(43..=74)
+        .chain(128..=137)
+        .map(SourceId)
+        .take(58)
+        .collect();
+    for (at, source) in more.iter().enumerate() {
+        slots.push(slot(*source, spread[at % spread.len()], 0.05));
+    }
+    let shaping = (0..slots.len())
+        .map(|at| Shaping {
+            rise: if at % 3 == 0 { 0.05 } else { 0.0 },
+            fall: if at % 3 == 0 { 0.1 } else { 0.0 },
+            ..Shaping::default()
+        })
+        .collect();
+    let mut lfos = Lfos::default();
+    let drawn = Shape::new(vec![
+        Point::at(0.0, 0.5),
+        Point::at(0.3, -1.0),
+        Point::at(0.7, 1.0),
+    ])
+    .expect("a sound shape");
+    lfos.drawn[1] = drawn.clone();
+    lfos.paths[2] = drawn;
+    let mut envelopes = Envelopes::default();
+    envelopes.msegs[1] = Some(Mseg::default());
+    envelopes.voice_table = vec![[0.5, -0.5], [0.25, 1.0]];
     let state = PatchState {
-        matrix: Matrix::new(vec![
-            slot(SourceId::ENV1, to(filter::index(0, filter::CUTOFF)), 0.4),
-            slot(SourceId::LFO1, to(osc::index(0, osc::POSITION)), 0.3),
-            slot(SourceId::MPE_PRESSURE, to(osc::index(1, osc::LEVEL)), 0.5),
-            slot(
-                SourceId::MPE_TIMBRE,
-                to(osc::index(2, osc::WARP1_AMOUNT)),
-                0.5,
-            ),
-            slot(SourceId::MOD_WHEEL, to(osc::index(0, osc::COARSE)), 0.1),
-            slot(
-                SourceId::MACRO1,
-                to(filter::index(1, filter::RESONANCE)),
-                0.2,
-            ),
-        ])
-        .expect("a sound matrix"),
+        matrix: Matrix::with_shaping(slots, shaping).expect("a sound matrix"),
+        lfos,
+        envelopes,
         ..PatchState::default()
     };
     assert!(

@@ -46,11 +46,9 @@ fn step(state: [f64; 3], dt: f64, field: impl Fn([f64; 3]) -> [f64; 3]) -> [f64;
     let k2 = field(add(state, k1, dt / 2.0));
     let k3 = field(add(state, k2, dt / 2.0));
     let k4 = field(add(state, k3, dt));
-    let mut out = state;
-    for axis in 0..3 {
-        out[axis] += dt / 6.0 * (k1[axis] + 2.0 * k2[axis] + 2.0 * k3[axis] + k4[axis]);
-    }
-    out
+    core::array::from_fn(|axis| {
+        state[axis] + dt / 6.0 * (k1[axis] + 2.0 * k2[axis] + 2.0 * k3[axis] + k4[axis])
+    })
 }
 
 /// Integrate `field` from `start`, skipping a transient, keeping every `keep`th step.

@@ -580,7 +580,7 @@ impl Engine {
         });
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let tier = (self.params[core::OVERSAMPLING].round().max(0.0) as usize).min(2);
-        let active = self.voices.iter().filter(|voice| voice.counts()).count();
+        let active = self.active_voices();
         let shared = Shared {
             rate: self.rate,
             params: &self.params,

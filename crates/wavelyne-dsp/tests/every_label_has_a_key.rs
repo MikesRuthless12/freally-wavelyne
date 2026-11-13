@@ -158,7 +158,14 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +217 with Wavelyne Wavetable's modulation (TASK-669): envelopes 1–4's delay, three
+        // curves, mode, retrigger, tempo and velocity, envelopes 2–4's missing stages (Envelope 2
+        // Hold, Envelope 3 and 4's five), LFOs 1–10's smooth, direction, voices, swing and loop
+        // start, LFOs 2–10's mode, phase, rise and delay and LFOs 5–10's shape, rate and sync, the
+        // four multi-segment envelopes', random sources', math units' and trackers' controls, the
+        // six global scales and variations, and Shape Bus 1–4. Translated in the fragment
+        // `m14-modulation.json`.
+        1_204,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

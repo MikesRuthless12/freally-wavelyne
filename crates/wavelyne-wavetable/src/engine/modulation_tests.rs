@@ -88,10 +88,13 @@ fn drawings() -> ModData {
         Point::at(0.0, -0.6),
         Point {
             curve: 0.7,
+            bus: 1,
             ..Point::at(0.2, 0.9)
         },
         Point {
             step: true,
+            bus: 2,
+            bus_time: true,
             ..Point::at(0.55, -0.2)
         },
         Point::at(0.8, 0.4),
@@ -307,10 +310,14 @@ fn every_source_is_the_same_at_every_block_size() {
             });
         }
         // A macro, an LFO's rate and a unit's amount modulated too.
+        let bus1 = to(mp::index(mp::SHAPE_BUS1));
+        let bus2 = to(mp::index(mp::SHAPE_BUS1 + 1));
         for (source, destination) in [
             (lfo_source(3), macro2),
             (lfo_source(2), lfo3_rate),
             (SourceId::ENV1, math_amount),
+            (lfo_source(7), bus1),
+            (SourceId(3), bus2),
         ] {
             slots.push(Slot::new(source, destination, 0.2));
             shaping.push(Shaping::default());

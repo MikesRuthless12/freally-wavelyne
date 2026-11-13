@@ -12,6 +12,11 @@
 //!   first point's value. **Open** (a tracker's curve): before the first point is the first
 //!   value, after the last the last.
 //!
+//! - ⛔ **A point can ride a shape bus** (one of [`BUSES`], `Shape Bus 1–4`, modulation
+//!   destinations): the bus's value moves it in level (a full bus the whole range) or in time (a
+//!   full bus a quarter of the cycle, never past its neighbours, the first point never), so other
+//!   sources reshape a drawn LFO as it plays ([`Shape::at_moved`]).
+//!
 //! ⚠ Untrusted when read from a patch: [`Shape::new`] refuses anything not sound, whole.
 
 /// The most points one shape has.
@@ -19,6 +24,12 @@ pub const MAX_POINTS: usize = 64;
 
 /// The bytes one point takes in the state blob.
 pub const POINT_BYTES: usize = 17;
+
+/// How many shape buses a point can ride.
+pub const BUSES: usize = 4;
+
+/// How far a full bus moves a point in time, of the cycle.
+const BUS_TIME: f64 = 0.25;
 
 /// ⛔ One point of a shape.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -33,6 +44,10 @@ pub struct Point {
     pub curve: f32,
     /// Whether the segment after it holds its value (a step) rather than moving.
     pub step: bool,
+    /// The shape bus it rides, 1 to [`BUSES`] (0: none).
+    pub bus: u8,
+    /// Whether its bus moves it in time (else in level).
+    pub bus_time: bool,
 }
 
 impl Point {
@@ -45,6 +60,8 @@ impl Point {
             y,
             curve: 0.0,
             step: false,
+            bus: 0,
+            bus_time: false,
         }
     }
 }
@@ -79,6 +96,51 @@ pub fn bend(u: f64, curve: f64) -> f64 {
     (1.0 - (-k * u).exp()) / (1.0 - (-k).exp())
 }
 
+/// The segment `t` falls in among `points`: its first point and the point it runs to (`t_end`,
+/// `x`, `y`).
+fn segment(points: &[Point], t: f64, cyclic: bool) -> Option<(Point, f64, f32, f32)> {
+    let first = *points.first()?;
+    let last = *points.last()?;
+    // The last point at or before `t`.
+    let at = points
+        .partition_point(|point| f64::from(point.t) <= t)
+        .saturating_sub(1);
+    let from = points[at];
+    match points.get(at + 1) {
+        Some(next) => Some((from, f64::from(next.t), next.x, next.y)),
+        None if cyclic => Some((last, 1.0, first.x, first.y)),
+        None => Some((last, f64::from(last.t), last.x, last.y)),
+    }
+}
+
+/// ⛔ `points`' value and horizontal at `t` (see [`Shape::at`]).
+fn sample(points: &[Point], t: f64, cyclic: bool) -> (f64, f64) {
+    if !t.is_finite() {
+        return (0.0, 0.0);
+    }
+    let t = if cyclic {
+        t - crate::warp::floor(t)
+    } else {
+        t.clamp(0.0, 1.0)
+    };
+    let Some((from, end, next_x, next_y)) = segment(points, t, cyclic) else {
+        return (0.0, 0.0);
+    };
+    let (x0, y0) = (f64::from(from.x), f64::from(from.y));
+    if from.step {
+        return (y0, x0);
+    }
+    let width = end - f64::from(from.t);
+    if width <= 0.0 {
+        return (y0, x0);
+    }
+    let u = bend((t - f64::from(from.t)) / width, f64::from(from.curve));
+    (
+        (f64::from(next_y) - y0) * u + y0,
+        (f64::from(next_x) - x0) * u + x0,
+    )
+}
+
 /// ⛔ **A drawn shape**, its points in order.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Shape {
@@ -110,6 +172,7 @@ impl Shape {
                 || !within(point.x, -1.0, 1.0)
                 || !within(point.y, -1.0, 1.0)
                 || !within(point.curve, -1.0, 1.0)
+                || usize::from(point.bus) > BUSES
             {
                 return Err(ShapeError::BadValue);
             }
@@ -140,51 +203,55 @@ impl Shape {
         self.points.is_empty()
     }
 
-    /// The segment `t` falls in: its first point and the point it runs to (`t_end`, `x`, `y`).
-    fn segment(&self, t: f64, cyclic: bool) -> Option<(Point, f64, f32, f32)> {
-        let first = *self.points.first()?;
-        let last = *self.points.last()?;
-        // The last point at or before `t`.
-        let at = self
-            .points
-            .partition_point(|point| f64::from(point.t) <= t)
-            .saturating_sub(1);
-        let from = self.points[at];
-        match self.points.get(at + 1) {
-            Some(next) => Some((from, f64::from(next.t), next.x, next.y)),
-            None if cyclic => Some((last, 1.0, first.x, first.y)),
-            None => Some((last, f64::from(last.t), last.x, last.y)),
-        }
-    }
-
     /// ⛔ **The value and the path's horizontal at `t`** (`0 ..= 1`; cyclic wraps it, open
     /// clamps it). An empty shape is `(0, 0)`.
     #[must_use]
     pub fn at(&self, t: f64, cyclic: bool) -> (f64, f64) {
-        if !t.is_finite() {
-            return (0.0, 0.0);
+        sample(&self.points, t, cyclic)
+    }
+
+    /// Whether any point rides a shape bus.
+    #[must_use]
+    pub fn rides_buses(&self) -> bool {
+        self.points.iter().any(|point| point.bus != 0)
+    }
+
+    /// ⛔ **As [`Self::at`], each bus-riding point moved by its bus** (`buses`, `-1 ..= 1`
+    /// each): in level by the bus's value, or in time by a quarter cycle of it, kept between its
+    /// neighbours (the first point stays at the start). The audio thread: the moved points are
+    /// on the stack.
+    #[must_use]
+    pub fn at_moved(&self, t: f64, cyclic: bool, buses: &[f64; BUSES]) -> (f64, f64) {
+        if !self.rides_buses() || buses.iter().all(|bus| *bus == 0.0) {
+            return self.at(t, cyclic);
         }
-        let t = if cyclic {
-            t - crate::warp::floor(t)
-        } else {
-            t.clamp(0.0, 1.0)
-        };
-        let Some((from, end, next_x, next_y)) = self.segment(t, cyclic) else {
-            return (0.0, 0.0);
-        };
-        let (x0, y0) = (f64::from(from.x), f64::from(from.y));
-        if from.step {
-            return (y0, x0);
+        let mut moved = [Point::default(); MAX_POINTS];
+        let count = self.points.len().min(MAX_POINTS);
+        for (index, point) in self.points.iter().take(count).enumerate() {
+            let mut point = *point;
+            if let Some(amount) = usize::from(point.bus)
+                .checked_sub(1)
+                .and_then(|bus| buses.get(bus))
+                .filter(|amount| amount.is_finite())
+            {
+                if !point.bus_time {
+                    #[allow(clippy::cast_possible_truncation)]
+                    let y = (f64::from(point.y) + amount).clamp(-1.0, 1.0) as f32;
+                    point.y = y;
+                } else if index > 0 {
+                    let low = f64::from(moved[index - 1].t);
+                    let high = self
+                        .points
+                        .get(index + 1)
+                        .map_or(1.0, |next| f64::from(next.t));
+                    #[allow(clippy::cast_possible_truncation)]
+                    let t = (f64::from(point.t) + amount * BUS_TIME).clamp(low, high) as f32;
+                    point.t = t;
+                }
+            }
+            moved[index] = point;
         }
-        let width = end - f64::from(from.t);
-        if width <= 0.0 {
-            return (y0, x0);
-        }
-        let u = bend((t - f64::from(from.t)) / width, f64::from(from.curve));
-        (
-            (f64::from(next_y) - y0) * u + y0,
-            (f64::from(next_x) - x0) * u + x0,
-        )
+        sample(&moved[..count], t, cyclic)
     }
 
     /// The value at `t` (see [`Self::at`]).
@@ -242,7 +309,10 @@ impl Shape {
             for value in [point.t, point.x, point.y, point.curve] {
                 out.extend_from_slice(&value.to_le_bytes());
             }
-            out.push(u8::from(point.step));
+            // Bit 0 the step, bits 1–3 the bus, bit 4 whether it moves in time.
+            out.push(
+                u8::from(point.step) | (point.bus.min(7) << 1) | (u8::from(point.bus_time) << 4),
+            );
         }
         out
     }
@@ -264,17 +334,18 @@ impl Shape {
             let f = |at: usize| {
                 f32::from_le_bytes([chunk[at], chunk[at + 1], chunk[at + 2], chunk[at + 3]])
             };
-            let step = match chunk[16] {
-                0 => false,
-                1 => true,
-                _ => return Err(ShapeError::BadValue),
-            };
+            let flags = chunk[16];
+            if flags >= 1 << 5 {
+                return Err(ShapeError::BadValue);
+            }
             points.push(Point {
                 t: f(0),
                 x: f(4),
                 y: f(8),
                 curve: f(12),
-                step,
+                step: flags & 1 != 0,
+                bus: (flags >> 1) & 7,
+                bus_time: flags & (1 << 4) != 0,
             });
         }
         Ok((Self::new(points)?, length))
@@ -385,9 +456,49 @@ mod tests {
         for cut in 0..bytes.len() {
             assert!(Shape::decode(&bytes[..cut]).is_err(), "cut at {cut}");
         }
-        let mut flag = bytes;
-        flag[POINT_BYTES] = 7;
+        let mut flag = bytes.clone();
+        flag[POINT_BYTES] = 0x20;
         assert_eq!(Shape::decode(&flag), Err(ShapeError::BadValue));
+        // A bus this build does not have.
+        let mut bus = bytes;
+        bus[POINT_BYTES] = 5 << 1;
+        assert_eq!(Shape::decode(&bus), Err(ShapeError::BadValue));
+    }
+
+    #[test]
+    fn a_point_on_a_bus_moves_with_it_and_only_then() {
+        // ⛔ Serum's LFO points moved by modulation: point 2 rides bus 1 in level, point 3 bus 2
+        // in time.
+        let shape = Shape::new(vec![
+            Point::at(0.0, 0.0),
+            Point {
+                bus: 1,
+                ..Point::at(0.25, 0.5)
+            },
+            Point {
+                bus: 2,
+                bus_time: true,
+                ..Point::at(0.5, -0.5)
+            },
+            Point::at(0.75, 0.0),
+        ])
+        .expect("sound");
+        assert!(shape.rides_buses());
+        let still = [0.0; BUSES];
+        assert_eq!(shape.at_moved(0.3, true, &still), shape.at(0.3, true));
+        // Bus 1 at +0.4: the point reads 0.9 at its place.
+        let up = [0.4, 0.0, 0.0, 0.0];
+        assert!((shape.at_moved(0.25, true, &up).0 - 0.9).abs() < 1e-6);
+        // Bus 2 at +0.4: the point a tenth of the cycle later (a quarter of 0.4).
+        let late = [0.0, 0.4, 0.0, 0.0];
+        assert!((shape.at_moved(0.6, true, &late).0 + 0.5).abs() < 1e-6);
+        assert!(shape.at_moved(0.5, true, &late).0 > -0.5);
+        // Never past its neighbour: a full bus can only take it to 0.75.
+        let far = [0.0, 1.0, 0.0, 0.0];
+        assert!((shape.at_moved(0.75, true, &far).0).abs() < 1e-6);
+        // Its bytes keep the bus.
+        let bytes = shape.encode();
+        assert_eq!(Shape::decode(&bytes), Ok((shape, bytes.len())));
     }
 
     #[test]

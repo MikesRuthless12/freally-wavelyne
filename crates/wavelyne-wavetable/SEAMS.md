@@ -57,7 +57,7 @@ with it, and every index that reads them is computed.
 | `Noise` | `params/osc.rs` | core | 12 |
 | `Mixer` | `params/mixer.rs` | core (TASK-667) | 14 |
 | `Filters` | `params/filter.rs` | **TASK-668** | 2 × 7, seeded |
-| `Modulation` | `params/modulation.rs` | **TASK-669** | envelope 1, LFO 1, macros 1–8, seeded |
+| `Modulation` | `params/modulation.rs` | **TASK-669** | 246: 4 envelopes, 10 LFOs, 8 macros, 4 multi-segment envelopes, 4 random, 4 math, 4 trackers, scales and variation |
 | `Sample` | `params/kinds.rs` | **TASK-664** | empty |
 | `Granular` | `params/kinds.rs` | **TASK-665** | empty |
 | `Spectral` | `params/kinds.rs` | **TASK-666** | empty |
@@ -183,22 +183,37 @@ needing `wavelyne_dsp` goes in the device and comes in through `Engine::set_filt
 
 ## Modulation (TASK-669)
 
-`src/modulation/`. Sources by stable id (`sources.rs`: the table of reserved ranges — envelopes
-2–4 are ids 2–4, LFOs 2–10 are 9–17, the multi-segment envelope, random, S&H, chaos at 48–63,
-audio-rate sources at 64–79). **Adding a source**: its id in its range; `is_known`, `per_voice`
-and `bipolar` in `sources.rs`; its controls in `params/modulation.rs` (after `MACRO8`); its
-value in `Voice::source_value` (`voice.rs`), computed in `Voice::tick` once a tick. Drawn shapes,
-curves and paths are data: `LFOS` / `ENVS`.
+`src/modulation/`, built. Sources by stable id (`sources.rs`, its table the map): envelopes 1–4
+(1–4), LFOs 1–10 (8–17) and their second axes (128–137), macros (24–31), the note and the player
+(32–47: velocity, note, wheels, pressure, MPE, note random, alternate, constant, release velocity,
+gate, the voice table's index and two values), the multi-segment envelopes (48–51), random (52–55),
+math (56–59), trackers (60–63), the voice's own signals followed (64–70), the keyboard (71–74).
+`SOURCE_NAMES`/`SOURCE_IDS` are what a source selector offers (append only). **Adding a source**:
+its id in a free id of its family's range; `is_known`, `per_voice` and `bipolar` in `sources.rs`;
+its controls in `params/modulation.rs` (appended; read through `envelope(n, env::…)`,
+`lfo(n, lfo::…)`, `mseg`, `random`, `math`, `tracker`); its value in the voice's bank
+(`modulation/bank.rs`: `Bank::value`, worked out in `Bank::tick` once a tick, and only when
+`uses_of` says something reads it). Drawn shapes, paths, the multi-segment envelopes, the
+trackers' curves and the voice table are data: `LFOS` / `ENVS` → `ModData` →
+`Engine::set_modulation`.
 
 ⛔ **Sample-accurate at block edges** (TASK-669's Verify): a voice re-reads modulation every
-`TICK` (32) of **its own** samples and ramps between readings. Never compute anything from the
-host's block boundaries — `engine/tests.rs`' `modulation_is_the_same_at_every_block_size` and
-`wavelyne_dsp`'s `instruments_hold_their_shape` (one frame a block against 512) hold it to a part
-in a billion.
+`TICK` (32) of **its own** samples and ramps between readings. Every source is advanced per sample
+by the voice (the envelopes), a **pure function of time** (the LFOs — chaotic ones read from loops
+integrated once, `chaos.rs` — the multi-segment envelopes, the random kinds), or kept per voice
+from tick to tick (slews, lags, glides, sample-and-holds). Never compute anything from the host's
+block boundaries — `engine/modulation_tests.rs`' `every_source_is_the_same_at_every_block_size`,
+`engine/tests.rs`' `modulation_is_the_same_at_every_block_size` and `wavelyne_dsp`'s
+`instruments_hold_their_shape` hold it to a part in a billion.
 
 The matrix (`matrix.rs`): 64 slots, source → destination (a modulatable control's index), amount,
-curve, aux, bipolar. Destinations resolve per voice per tick. ⚠ Global controls (voice mode,
-oversampling, output level, bus levels) are `.fixed()`: the matrix moves only per-voice controls.
+curve, aux, bipolar; each slot's `Shaping` beside it (unipolar, rectify, quantize, rise and fall,
+aux curve and invert, bypass, lock) so a `Slot` literal written before it still compiles.
+Destinations resolve per voice per tick; the macros are destinations too (a source reads a macro as
+last tick resolved it). Drag-and-drop's data model is the matrix's pure functions (`assign`,
+`routes_to`, `remove`, `moved`, `with_slot`, `swap_sources`, `baked`, `keep_locked`, `sorted`).
+⚠ Global controls (voice mode, oversampling, output level, bus levels) are `.fixed()`: the matrix
+moves only per-voice controls.
 
 ## The note stage — `NoteStage` (TASK-670)
 
@@ -270,4 +285,5 @@ extend it over your own path); `the_wavetable_within_its_budget` (in the ALONE l
 - **Sync's smoothness** is two warps (Hard Sync, Soft Sync), not a continuous control.
 - **Curve Map** is a fixed S-curve until TASK-663/669 give it a drawn curve (`TBLS` or `LFOS`).
 - **The noise** plays six colours made in code; a wavetable frame sent to it is TASK-663's.
-- **Per-voice variation** (random pan, detune, cutoff, envelope times per voice) is TASK-669's.
+- **Per-voice variation** (random pan, detune, cutoff, envelope times per voice): built by
+  TASK-669 (`voice_*_variation`, each voice's seeded draws in its bank).

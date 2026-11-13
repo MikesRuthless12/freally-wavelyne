@@ -16,6 +16,7 @@ use super::math::{self, Operation, UnitState};
 use super::matrix::{Matrix, Uses};
 use super::mseg::LoopMode;
 use super::random::{self, Latch, RandomKind};
+use super::shape::BUSES;
 use super::sources::{source_at, SourceId};
 use super::{ModData, RELEASE_NEUTRAL};
 use crate::noise::Random;
@@ -544,7 +545,9 @@ impl Bank {
             *value = prev(mp::index(mp::MACRO1 + m)) / 100.0;
         }
 
-        // The LFOs.
+        // The LFOs, their drawn points moved by the shape buses as last resolved.
+        let buses: [f64; BUSES] =
+            core::array::from_fn(|bus| prev(mp::index(mp::SHAPE_BUS1 + bus)) / 100.0);
         for n in 0..LFO_COUNT {
             let k = n as u16;
             if !uses.has(SourceId(SourceId::LFO1.0 + k))
@@ -586,6 +589,7 @@ impl Bank {
                 direction: Direction::from_index(choice(field(lfo_field::DIRECTION))),
                 swing: field(lfo_field::SWING) / 100.0,
                 loop_start: field(lfo_field::LOOP_START) / 100.0,
+                buses,
             };
             let time = LfoTime {
                 elapsed,

@@ -338,8 +338,11 @@ pub const VOICE_DETUNE: usize = VOICE_PAN + 1;
 pub const VOICE_CUTOFF: usize = VOICE_DETUNE + 1;
 /// How far each voice's envelope times stretch at random, % of an octave of time.
 pub const VOICE_ENVELOPE: usize = VOICE_CUTOFF + 1;
+/// ⛔ Shape bus 1, −100 to 100 % — what moves the drawn LFO points that ride it (a modulation
+/// destination; buses 2–4 follow it).
+pub const SHAPE_BUS1: usize = VOICE_ENVELOPE + 1;
 /// How many fields the block has.
-pub const FIELDS: usize = VOICE_ENVELOPE + 1;
+pub const FIELDS: usize = SHAPE_BUS1 + crate::modulation::shape::BUSES;
 
 /// The block's field `field`, as an index into [`super::PARAMS`].
 #[must_use]
@@ -925,6 +928,10 @@ const GLOBALS: [ParamDef; FIELDS - ENVELOPE_SCALE] = [
         100.0,
         0.0,
     ),
+    ParamDef::percent("shape_bus1", "Shape Bus 1", -100.0, 100.0, 0.0),
+    ParamDef::percent("shape_bus2", "Shape Bus 2", -100.0, 100.0, 0.0),
+    ParamDef::percent("shape_bus3", "Shape Bus 3", -100.0, 100.0, 0.0),
+    ParamDef::percent("shape_bus4", "Shape Bus 4", -100.0, 100.0, 0.0),
 ];
 
 /// ⛔ The block, laid out as the module header says.
@@ -1010,6 +1017,8 @@ mod tests {
             (VOICE_DETUNE, "voice_detune_variation"),
             (VOICE_CUTOFF, "voice_cutoff_variation"),
             (VOICE_ENVELOPE, "voice_envelope_variation"),
+            (SHAPE_BUS1, "shape_bus1"),
+            (SHAPE_BUS1 + 3, "shape_bus4"),
         ];
         for (field, id) in fields {
             assert_eq!(ALL[index(field)].id, id);
