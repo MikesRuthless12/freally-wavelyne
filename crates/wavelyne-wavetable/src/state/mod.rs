@@ -31,7 +31,7 @@ mod sections;
 
 pub use sections::{
     Arpeggios, Clips, Envelopes, Granular, Layers, Lfos, Rack, SampleZones, SectionError, Spectral,
-    Tables, TuningData,
+    SpectralImage, Tables, TuningData, IMAGE_ROWS, MASK_POINTS, MAX_IMAGE_COLUMNS,
 };
 
 use crate::modulation::Matrix;

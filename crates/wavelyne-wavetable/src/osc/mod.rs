@@ -169,6 +169,23 @@ pub struct OscFrame<'a> {
     pub table: Option<&'a Wavetable>,
 }
 
+/// ⛔ How many controls of its own a kind may have an oscillator — the room
+/// [`KindControls::values`] is laid out in.
+pub const KIND_CONTROLS: usize = 32;
+
+/// ⛔ **A kind's own controls, for one voice, for one tick** — its block of
+/// `params::kinds` for this oscillator ([`crate::params::kinds::controls_of`]), each a ramp
+/// across the tick read through the voice's resolved values (so the matrix reaches them), in
+/// the block's own field order; a selector holds still. Read each at `frame.offset + i`, as
+/// every other ramp is.
+#[derive(Clone, Copy, Debug)]
+pub struct KindControls<'a> {
+    /// The controls, in the kind's own field order.
+    pub values: &'a [Ramp],
+    /// The song's tempo, in beats a minute — for a kind that locks to it.
+    pub tempo_bpm: f64,
+}
+
 /// ⛔⛔ **One kind of oscillator, for every voice of one main oscillator.**
 pub trait OscKind: Send {
     /// ⛔ Size per-voice state for `voices` voices at `rate`, blocks up to `max_block`. Off the
@@ -178,6 +195,11 @@ pub trait OscKind: Send {
     fn reset(&mut self);
     /// ⛔ A voice starts (or, with `restart` false, carries on into a new note).
     fn start(&mut self, voice: usize, start: &Start);
+    /// ⛔ **This tick's own controls for one voice** ([`KindControls`]) — called by the voice
+    /// once a tick, before the tick's segments, on the kind sounding (and after its `start`,
+    /// when it was switched in). The audio thread. A kind with no controls of its own leaves
+    /// this alone.
+    fn controls(&mut self, _voice: usize, _controls: &KindControls<'_>) {}
     /// ⛔ **ADD one voice's segment**, unit level, into `left` and `right` (each the segment's
     /// length). The audio thread: no allocation, no panic.
     fn render(&mut self, voice: usize, frame: &OscFrame<'_>, left: &mut [f64], right: &mut [f64]);

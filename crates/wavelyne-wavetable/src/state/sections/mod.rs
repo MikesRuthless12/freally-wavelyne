@@ -59,6 +59,6 @@ pub use layers::Layers;
 pub use lfos::Lfos;
 pub use rack::Rack;
 pub use sample::SampleZones;
-pub use spectral::Spectral;
+pub use spectral::{Spectral, SpectralImage, IMAGE_ROWS, MASK_POINTS, MAX_IMAGE_COLUMNS};
 pub use tables::Tables;
 pub use tuning::TuningData;
