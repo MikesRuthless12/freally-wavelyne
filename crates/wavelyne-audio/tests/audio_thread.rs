@@ -4676,3 +4676,139 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         "⛔ Wavelyne Wavetable allocated on the audio thread at full polyphony: {counted:?}"
     );
 }
+
+#[test]
+fn wavelyne_wavetable_plays_an_edited_table_allocating_nothing() {
+    // ⛔⛔ **TASK-663's `no_alloc`**: the editor's whole path ends at the audio thread as a
+    // table in an oscillator's slot and a recipe in the patch. So: a 256-frame table made in the
+    // editor (a formula over the whole table, a drawn keyframe, a spectral morph), loaded into
+    // all three slots as its export loads, its recipe in the patch's `TBLS` — then, under the
+    // counter, 32 voices of three 8-copy oscillators swept through every frame while keys go
+    // down and up. ⚠ The editing and the loading are off the audio thread, outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
+    use wavelyne_dsp::devices::wavetable::tables::editor::{Command, MorphBy, Point, TableEditor};
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let mut editor = TableEditor::default();
+    for command in [
+        Command::New { frames: 2 },
+        Command::Formula {
+            text: "sin(2 * pi * x)".to_owned(),
+            harmonics: false,
+            frame: Some(0),
+        },
+        Command::Draw {
+            frame: 1,
+            points: vec![
+                Point {
+                    x: 0.0,
+                    y: -1.0,
+                    curve: 0.0,
+                    segment: Default::default(),
+                },
+                Point {
+                    x: 0.5,
+                    y: 1.0,
+                    curve: 0.5,
+                    segment: Default::default(),
+                },
+            ],
+            mirror: Default::default(),
+        },
+        Command::SpreadKeys { frames: 256 },
+        Command::Morph {
+            by: MorphBy::Spectral,
+        },
+    ] {
+        editor.apply(command).expect("the editor takes it");
+    }
+    assert_eq!(editor.frames().count(), 256);
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut values: Vec<(usize, f64)> = vec![(id("voices"), 32.0), (id("env1_release"), 80.0)];
+    for n in 1..=3 {
+        values.extend([
+            (id(&format!("osc{n}_on")), 1.0),
+            (id(&format!("osc{n}_table")), 0.0),
+            (id(&format!("osc{n}_unison")), 8.0),
+            (id(&format!("osc{n}_position_spread")), 60.0),
+        ]);
+    }
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let file = editor.frames().samples().to_vec();
+    for slot in 0..3 {
+        synth.load_sample(
+            slot,
+            Some(std::sync::Arc::new(SampleData::from_lanes(
+                file.clone(),
+                file.clone(),
+                48_000.0,
+            ))),
+        );
+    }
+    let mut state = PatchState::default();
+    state.tables.recipes[0] = Some(editor.recipe());
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its recipe"
+    );
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let chord: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 5,
+            message: NoteMessage::on(30 + 2 * n, 0.7),
+        })
+        .collect();
+    let release: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 3,
+            message: NoteMessage::off_with(30 + 2 * n, 0.5),
+        })
+        .collect();
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        device.process(&mut DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context,
+        });
+    };
+    play(&mut synth, &chord);
+    for _ in 0..3 {
+        play(&mut synth, &[]);
+    }
+    let positions: Vec<(usize, f64)> = (0..24)
+        .map(|step| {
+            (
+                id(&format!("osc{}_position", step % 3 + 1)),
+                f64::from(step) / 23.0 * 100.0,
+            )
+        })
+        .collect();
+    let ((), counted) = armed(|| {
+        for (index, value) in &positions {
+            synth.set_param(*index, *value);
+            play(&mut synth, &[]);
+        }
+        play(&mut synth, &release);
+        play(&mut synth, &chord);
+        for _ in 0..6 {
+            play(&mut synth, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable allocated on the audio thread playing an edited table: {counted:?}"
+    );
+}

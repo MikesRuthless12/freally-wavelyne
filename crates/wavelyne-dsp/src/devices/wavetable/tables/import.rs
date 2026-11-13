@@ -1,0 +1,248 @@
+//! ⛔ **Audio into a table, from the device side** (TASK-663): what only this crate can hand the
+//! engine's import — a decoded file ([`SampleData`]) and its pitch, by `wavelyne-studio`'s YIN
+//! (the one pitch detector, never a second).
+//!
+//! Off the audio thread, all of it: a producer's file is decoded by the app, brought here, and the
+//! table that comes out is exported and loaded into the oscillator's slot like any table file.
+
+use wavelyne_studio::yin::Yin;
+use wavelyne_wavetable::table::edit::import::{self, ImportError, Method, PitchTrack};
+use wavelyne_wavetable::table::edit::wav;
+use wavelyne_wavetable::table::edit::Frames;
+use wavelyne_wavetable::table::FRAME;
+
+use super::Fft;
+use crate::sample::SampleData;
+
+/// ⛔ The lowest pitch a table is cut from: a low bass's fundamental.
+pub const LOWEST_HZ: f32 = 20.0;
+
+/// ⛔ The highest: well above any voice, under a cycle of a few samples.
+pub const HIGHEST_HZ: f32 = 4_000.0;
+
+/// Samples between two pitch readings.
+const HOP: usize = 256;
+
+/// ⛔ A file's two channels as one: their average where it has two, its one where it has one.
+#[must_use]
+pub fn mono(sample: &SampleData) -> Vec<f32> {
+    let (left, right) = (sample.lane(0), sample.lane(1));
+    if right.len() == left.len() {
+        left.iter().zip(right).map(|(l, r)| 0.5 * (l + r)).collect()
+    } else {
+        left.to_vec()
+    }
+}
+
+/// ⛔⛔ **A channel's pitch over time**, by YIN over [`LOWEST_HZ`] to [`HIGHEST_HZ`]: a reading
+/// every [`HOP`] samples of the window centred there.
+#[must_use]
+pub fn pitch_track(samples: &[f32], rate: f64) -> PitchTrack {
+    #[allow(clippy::cast_possible_truncation)]
+    let rate_f32 = rate as f32;
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let window = ((rate_f32 / LOWEST_HZ * 2.5).ceil() as usize).next_power_of_two();
+    let mut yin = Yin::with_range(rate_f32, window, LOWEST_HZ, HIGHEST_HZ);
+    let window = yin.window();
+    let mut padded = vec![0.0_f32; samples.len() + window];
+    padded[window / 2..window / 2 + samples.len()].copy_from_slice(samples);
+    let hz = (0..samples.len().div_ceil(HOP))
+        .map(|i| {
+            padded
+                .get(i * HOP..i * HOP + window)
+                .and_then(|frame| yin.detect(frame))
+                .map(|(hz, _)| f64::from(hz))
+        })
+        .collect();
+    PitchTrack { hop: HOP, hz }
+}
+
+/// ⛔⛔ **A file into a table** by `method`, its channels as one, at most `wanted` frames.
+///
+/// # Errors
+///
+/// [`ImportError`].
+pub fn from_sample(
+    sample: &SampleData,
+    method: Method,
+    wanted: usize,
+) -> Result<Frames, ImportError> {
+    from_channel(&mono(sample), sample.source_rate(), method, wanted)
+}
+
+/// One channel into a table.
+fn from_channel(
+    samples: &[f32],
+    rate: f64,
+    method: Method,
+    wanted: usize,
+) -> Result<Frames, ImportError> {
+    let track = method.needs_pitch().then(|| pitch_track(samples, rate));
+    import::import(
+        samples,
+        rate,
+        method,
+        track.as_ref(),
+        wanted,
+        &mut Fft::default(),
+    )
+}
+
+/// ⛔ **A stereo file split across two oscillators**: its left channel's table and its right's,
+/// each cut by `method` on its own pitch.
+///
+/// # Errors
+///
+/// [`ImportError`], the left channel's first.
+pub fn from_stereo(
+    sample: &SampleData,
+    method: Method,
+    wanted: usize,
+) -> Result<(Frames, Frames), ImportError> {
+    let rate = sample.source_rate();
+    Ok((
+        from_channel(sample.lane(0), rate, method, wanted)?,
+        from_channel(sample.lane(1), rate, method, wanted)?,
+    ))
+}
+
+/// ⛔⛔ **A producer's own table file**: `bytes` is the file as it is on disk (read only for its
+/// frame-size marker, [`wav::frame_size`]) and `sample` the same file decoded by the app. Frames
+/// of any size come in resampled to [`FRAME`]; a file without a marker is taken as the common
+/// layout, and one shorter than a frame as a single cycle.
+///
+/// # Errors
+///
+/// [`ImportError`].
+pub fn from_table_file(bytes: &[u8], sample: &SampleData) -> Result<Frames, ImportError> {
+    let channel = mono(sample);
+    let size = wav::frame_size(bytes).unwrap_or(FRAME);
+    let mut fft = Fft::default();
+    if channel.len() < size {
+        return import::import(
+            &channel,
+            sample.source_rate(),
+            Method::SingleCycle,
+            None,
+            1,
+            &mut fft,
+        );
+    }
+    import::layout(&channel, size, &mut fft)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wavelyne_wavetable::table::edit::spectrum::analyse;
+
+    const RATE: f64 = 44_100.0;
+
+    fn tone(hz: f64, seconds: f64) -> Vec<f32> {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let count = (seconds * RATE) as usize;
+        (0..count)
+            .map(|n| {
+                let phase = core::f64::consts::TAU * hz * n as f64 / RATE;
+                #[allow(clippy::cast_possible_truncation)]
+                let value = (0.5 * phase.sin() + 0.25 * (2.0 * phase).sin()) as f32;
+                value
+            })
+            .collect()
+    }
+
+    #[test]
+    fn yin_hears_the_pitch_a_table_is_cut_at() {
+        for hz in [41.2, 110.0, 523.25, 1_760.0] {
+            let track = pitch_track(&tone(hz, 0.5), RATE);
+            let heard = track.median().expect("a pitch");
+            assert!((heard - hz).abs() < hz * 0.01, "{heard} for {hz}");
+        }
+        // Silence has none.
+        assert!(pitch_track(&vec![0.0; 22_050], RATE).median().is_none());
+    }
+
+    #[test]
+    fn a_recorded_note_becomes_a_table_of_its_cycles() {
+        let lane = tone(196.0, 1.0);
+        let sample = SampleData::from_lanes(lane.clone(), lane, RATE);
+        for method in [Method::Cycles, Method::Average, Method::Resynthesis] {
+            let frames = from_sample(&sample, method, 64).expect("a pitched note");
+            assert_eq!(frames.count(), 64, "{method:?}");
+            let bins = analyse(frames.frame(32).expect("a frame"), &mut Fft::default());
+            assert!(
+                (bins.magnitude[0] - 0.5).abs() < 0.02,
+                "{method:?}: {}",
+                bins.magnitude[0]
+            );
+            assert!(
+                (bins.magnitude[1] - 0.25).abs() < 0.02,
+                "{method:?}: {}",
+                bins.magnitude[1]
+            );
+            assert!(
+                bins.magnitude[2] < 0.02,
+                "{method:?}: {}",
+                bins.magnitude[2]
+            );
+        }
+        // A breath has no pitch to cut at.
+        let mut random = wavelyne_wavetable::noise::Random::new(7);
+        let noise: Vec<f32> = (0..22_050)
+            .map(|_| {
+                #[allow(clippy::cast_possible_truncation)]
+                let x = (0.5 * random.bipolar()) as f32;
+                x
+            })
+            .collect();
+        let breath = SampleData::from_lanes(noise.clone(), noise, RATE);
+        assert_eq!(
+            from_sample(&breath, Method::Cycles, 16),
+            Err(ImportError::NoPitch)
+        );
+    }
+
+    #[test]
+    fn a_stereo_file_splits_into_two_tables() {
+        let sample = SampleData::from_lanes(tone(110.0, 0.5), tone(220.0, 0.5), RATE);
+        let (left, right) = from_stereo(&sample, Method::Cycles, 8).expect("both pitched");
+        let mut fft = Fft::default();
+        // Each is its own channel's cycle: the same shape at its own pitch.
+        for frames in [&left, &right] {
+            let bins = analyse(frames.frame(4).expect("a frame"), &mut fft);
+            assert!((bins.magnitude[0] - 0.5).abs() < 0.02);
+        }
+    }
+
+    #[test]
+    fn a_table_file_of_another_frame_size_comes_in_by_its_marker() {
+        // Frames of 1,024 samples, the marker saying so.
+        let size = 1_024;
+        let lane: Vec<f32> = (0..size * 4)
+            .map(|n| {
+                let theta = (n % size) as f64 / size as f64;
+                #[allow(clippy::cast_possible_truncation)]
+                let value = (0.8 * (core::f64::consts::TAU * theta).sin()) as f32;
+                value
+            })
+            .collect();
+        let mut bytes = b"RIFF\0\0\0\0WAVE".to_vec();
+        bytes.extend_from_slice(b"clm ");
+        bytes.extend_from_slice(&7_u32.to_le_bytes());
+        bytes.extend_from_slice(b"<!>1024\0");
+        let sample = SampleData::from_lanes(lane.clone(), lane.clone(), 48_000.0);
+        let frames = from_table_file(&bytes, &sample).expect("whole frames");
+        assert_eq!(frames.count(), 4);
+        let bins = analyse(frames.frame(2).expect("a frame"), &mut Fft::default());
+        assert!((bins.magnitude[0] - 0.8).abs() < 1e-5);
+        // With no marker it is the common layout: two frames of 2,048.
+        let frames = from_table_file(b"", &sample).expect("whole frames");
+        assert_eq!(frames.count(), 2);
+        // Shorter than a frame: one cycle.
+        let short = SampleData::from_lanes(lane[..size].to_vec(), lane[..size].to_vec(), 48_000.0);
+        let frames = from_table_file(b"", &short).expect("a cycle");
+        assert_eq!(frames.count(), 1);
+        let bins = analyse(frames.frame(0).expect("a frame"), &mut Fft::default());
+        assert!((bins.magnitude[0] - 0.8).abs() < 1e-5);
+    }
+}

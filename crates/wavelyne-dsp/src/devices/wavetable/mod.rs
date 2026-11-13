@@ -48,7 +48,8 @@ use crate::devices::Params;
 use crate::sample::{SampleData, SampleSlot};
 
 /// ⛔ The three file slots: each oscillator's own table, read when its *Table* selector is on
-/// "From File". ⚠ A producer's own `.wav` in the common layout (frames of 2,048 samples).
+/// "From File". ⚠ A producer's own `.wav` in the common layout (frames of 2,048 samples), a single
+/// cycle shorter than a frame, or a table the editor exported (`tables::editor`, TASK-663).
 pub const SAMPLE_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("osc1_table", "Osc 1 Table"),
     SampleSlot::new("osc2_table", "Osc 2 Table"),
@@ -195,6 +196,9 @@ impl StockDevice for Wavetable {
         };
         self.custom = read != PatchState::default();
         self.engine.set_matrix(read.matrix);
+        // ⚠ `TBLS` (the editor's recipes, TASK-663) is the face's, to open a table as it was
+        // made: the tables themselves play from the oscillators' slots, so the sound reads
+        // nothing of it — decoding it whole above is its check.
         true
     }
 

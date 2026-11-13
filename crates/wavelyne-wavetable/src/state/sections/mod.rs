@@ -60,5 +60,5 @@ pub use lfos::Lfos;
 pub use rack::Rack;
 pub use sample::SampleZones;
 pub use spectral::Spectral;
-pub use tables::Tables;
+pub use tables::{Drawing, FormulaText, Recipe, Tables};
 pub use tuning::TuningData;
