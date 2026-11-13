@@ -263,7 +263,7 @@ mod tests {
     fn each_shape_measures_as_the_curve_it_draws() {
         // ⛔ The face's curve and the detector's filter are one function: every shape, at
         // three frequencies, measured through the band against `response_db`.
-        for shape in 1..KEY_SHAPES.len() {
+        for (shape, name) in KEY_SHAPES.iter().enumerate().skip(1) {
             let mut settings = [off(); KEY_BANDS];
             settings[2] = KeyBandSettings {
                 shape,
@@ -279,8 +279,7 @@ mod tests {
                 let (measured, _) = measure(&mut eq, probe, false);
                 assert!(
                     (drawn - measured).abs() < 0.1,
-                    "{} at {probe} Hz draws {drawn:.2} dB and measures {measured:.2} dB",
-                    KEY_SHAPES[shape]
+                    "{name} at {probe} Hz draws {drawn:.2} dB and measures {measured:.2} dB"
                 );
             }
         }

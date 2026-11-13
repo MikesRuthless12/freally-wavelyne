@@ -1403,7 +1403,7 @@ impl Compressor {
                 if loudest > AUTO_THRESHOLD_GATE {
                     self.program_level.process(loudest * loudest);
                 }
-                if self.counter % RELEASE_EVERY == 0 {
+                if self.counter.is_multiple_of(RELEASE_EVERY) {
                     self.auto_offset_db =
                         level::power_to_db(self.program_level.value()) - AUTO_THRESHOLD_ANCHOR_DB;
                 }
@@ -1414,7 +1414,7 @@ impl Compressor {
                 0.0
             };
             threshold_now = plan.curve.threshold + offset_db;
-            let resolve = dynamic_release && self.counter % RELEASE_EVERY == 0;
+            let resolve = dynamic_release && self.counter.is_multiple_of(RELEASE_EVERY);
             let mut gains = [0.0; 2];
             for (lane_index, gain) in gains.iter_mut().enumerate().take(lanes_used) {
                 *gain = Self::run_lane(
@@ -2198,7 +2198,11 @@ mod tests {
         let mut out = Vec::new();
         for (amplitude, frames) in levels {
             for _ in 0..*frames {
-                let sign = if out.len() % 2 == 0 { 1.0 } else { -1.0 };
+                let sign = if out.len().is_multiple_of(2) {
+                    1.0
+                } else {
+                    -1.0
+                };
                 out.push(sign * amplitude);
             }
         }

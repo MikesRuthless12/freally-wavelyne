@@ -382,16 +382,11 @@ mod tests {
         for x in [0.4, -0.2, 1e-40] {
             assert_eq!(stage.process(x, 4.0, 1.0).to_bits(), x.to_bits());
         }
-        for choice in 1..CHARACTERS.len() {
+        for (choice, name) in CHARACTERS.iter().enumerate().skip(1) {
             let mut stage = ColourStage::default();
             stage.configure(character_mode(choice, CircuitVoice::FetEarly), RATE);
             for _ in 0..4_800 {
-                assert_eq!(
-                    stage.process(0.0, 8.0, 1.0),
-                    0.0,
-                    "{} made a sound",
-                    CHARACTERS[choice]
-                );
+                assert_eq!(stage.process(0.0, 8.0, 1.0), 0.0, "{name} made a sound");
             }
         }
     }

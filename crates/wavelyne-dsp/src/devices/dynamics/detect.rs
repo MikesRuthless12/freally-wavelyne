@@ -410,7 +410,7 @@ mod tests {
             #[allow(clippy::cast_precision_loss)]
             let x = (core::f64::consts::TAU * 100.0 * n as f64 / RATE).sin();
             sine.process(x, true);
-            clicks.process(if n % 960 == 0 { 1.0 } else { 0.0 }, true);
+            clicks.process(if n.is_multiple_of(960) { 1.0 } else { 0.0 }, true);
         }
         // Both have been compressing for a second: the passage half is 0.5 for each.
         assert!(

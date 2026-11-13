@@ -4522,7 +4522,7 @@ fn the_flagship_compressors_allocate_nothing_on_any_path() {
             notes: notes_for(block),
             context: context(block),
         };
-        if block % 3 == 0 {
+        if block.is_multiple_of(3) {
             device.process(&mut frame);
         } else {
             device.process_keyed(&mut frame, [key, key]);
@@ -4549,7 +4549,7 @@ fn the_flagship_compressors_allocate_nothing_on_any_path() {
         let mut inputs: Vec<(Vec<f64>, Vec<f64>)> = (4..36).map(signal).collect();
         let ((), counted) = armed(|| {
             for (at, (lanes, key)) in inputs.iter_mut().enumerate() {
-                if at % 8 == 0 {
+                if at.is_multiple_of(8) {
                     if let Some((index, value)) = moves.get((at / 8) % moves.len().max(1)) {
                         device.set_param(*index, *value);
                     }

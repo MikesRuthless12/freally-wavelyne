@@ -539,7 +539,7 @@ impl BusCompressor {
             };
             let compressing = self.last_gain_db < -0.5;
             self.program.process(sensed, compressing);
-            let resolve = self.counter % RELEASE_EVERY == 0;
+            let resolve = self.counter.is_multiple_of(RELEASE_EVERY);
             self.counter = self.counter.wrapping_add(1);
 
             let mut reduction = if mastering {
