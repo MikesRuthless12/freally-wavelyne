@@ -36,9 +36,9 @@ const WINDOW_POINTS: usize = 1_024;
 pub const MIPS: usize = 4;
 
 /// The sinc's taps: `x[i − 7] ..= x[i + 8]` around a read at `i + f`.
-const SINC_TAPS: usize = 16;
+pub(crate) const SINC_TAPS: usize = 16;
 /// The taps before the read's whole frame.
-const SINC_BEFORE: usize = 7;
+pub(crate) const SINC_BEFORE: usize = 7;
 /// Phases a frame: the plan's 512.
 const SINC_PHASES: usize = 512;
 /// The kernel's cutoff, as a share of the level's Nyquist.
@@ -278,7 +278,7 @@ impl Sinc {
 
     /// ⛔ The weights for a read `fraction` of a frame past a whole one, two phases blended.
     #[inline]
-    fn weights(&self, fraction: f32) -> [f32; SINC_TAPS] {
+    pub(crate) fn weights(&self, fraction: f32) -> [f32; SINC_TAPS] {
         #[allow(clippy::cast_precision_loss)]
         let x = fraction * SINC_PHASES as f32;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -314,7 +314,7 @@ pub fn read_linear(left: &[f32], right: &[f32], position: f64) -> (f32, f32) {
 
 /// The 4-point Hermite through `x₋₁, x₀, x₁, x₂` at `f`.
 #[inline]
-fn hermite(xm1: f32, x0: f32, x1: f32, x2: f32, f: f32) -> f32 {
+pub(crate) fn hermite(xm1: f32, x0: f32, x1: f32, x2: f32, f: f32) -> f32 {
     let c1 = 0.5 * (x1 - xm1);
     let c2 = xm1 - 2.5 * x0 + 2.0 * x1 - 0.5 * x2;
     let c3 = 0.5 * (x2 - xm1) + 1.5 * (x0 - x1);

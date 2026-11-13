@@ -1,6 +1,9 @@
 //! ⛔⛔ **The sample player both Sample and Multisample modes play through** (TASK-664): a
-//! read head per unison copy per voice, over a region, a loop, slices and a speed, read through
-//! the crate's one band-limited head ([`crate::sample::read_scaled_pair_wrapped`]).
+//! read head per unison copy per voice, over a region, a loop, slices and a speed, read at the
+//! synth's quality ([`Quality`]): Wavelyne Grain Layers' grain reader on the sample's mip levels
+//! (Draft, High), or the crate's band-limited head with its stretched kernel
+//! ([`crate::sample::read_scaled_pair_wrapped`], Ultra) — every one with its taps wrapped the
+//! way the loop is.
 //!
 //! ## What a note does
 //!
@@ -49,9 +52,10 @@ use wavelyne_wavetable::noise::Random;
 use wavelyne_wavetable::osc::{OscFrame, Start};
 use wavelyne_wavetable::params::sample as fields;
 use wavelyne_wavetable::warp::{self, Stage};
-use wavelyne_wavetable::MAX_UNISON;
+use wavelyne_wavetable::{MAX_UNISON, TICK};
 
-use crate::sample::{read_scaled_pair_wrapped, SampleData, Wrap};
+use crate::devices::grain_layers::grain::{self, LayerData, Sinc, MIPS, SINC_BEFORE};
+use crate::sample::{read_scaled_pair_wrapped, Wrap};
 
 /// The loop's mode. ⚠ `params::sample::LOOP_MODES`' order.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -127,11 +131,12 @@ const EDGE: f64 = 32.0;
 /// The shortest tail window, in frames.
 const SHORTEST_TAIL: f64 = 64.0;
 
-/// ⛔ **What a voice plays**: a sample, the note it sounds at its own speed, and its slices.
+/// ⛔ **What a voice plays**: a sample (with its mip levels), the note it sounds at its own
+/// speed, and its slices.
 #[derive(Clone, Copy)]
 pub struct Sound<'a> {
-    /// The sample.
-    pub data: &'a SampleData,
+    /// The sample and its levels.
+    pub levels: &'a LayerData,
     /// Its root, as a MIDI note.
     pub root: f64,
     /// Its slices, shares of it, rising.
@@ -244,6 +249,8 @@ impl Player {
     /// ⛔ Room for `voices` voices. Off the audio thread.
     pub fn prepare(&mut self, voices: usize) {
         self.voices = vec![Voice::default(); voices];
+        // ⚠ The grain reader's sinc table, built here — never first on the audio thread.
+        let _ = Sinc::get();
     }
 
     /// Every voice silent.
@@ -281,7 +288,7 @@ impl Player {
     /// The region (and the latched slice's) for `sound`, from the controls now.
     fn region(frame: &OscFrame<'_>, sound: &Sound<'_>, slice: Option<usize>) -> (f64, f64) {
         #[allow(clippy::cast_precision_loss)]
-        let frames = sound.data.frames() as f64;
+        let frames = sound.levels.frames() as f64;
         let start = share(frame.control_now(fields::START, 0.0));
         let end = share(frame.control_now(fields::END, 100.0));
         let (mut lo, mut hi) = (start.min(end) * frames, start.max(end) * frames);
@@ -338,7 +345,7 @@ impl Player {
             geometry.mode = LoopMode::Off;
         }
         #[allow(clippy::cast_precision_loss)]
-        let frames = sound.data.frames() as f64;
+        let frames = sound.levels.frames() as f64;
         let most = match geometry.mode {
             LoopMode::Forward | LoopMode::UntilRelease => {
                 (0.5 * geometry.length()).min(geometry.ls)
@@ -420,7 +427,7 @@ impl Player {
             return;
         };
         let frames = left.len().min(right.len());
-        if frames == 0 || sound.data.is_empty() {
+        if frames == 0 || sound.levels.frames() == 0 {
             return;
         }
         if state.pending {
@@ -440,7 +447,7 @@ impl Player {
             geometry.fade = 0.0;
         }
 
-        let source_rate = sound.data.source_rate();
+        let source_rate = sound.levels.source().source_rate();
         let root_hz = 440.0 * ((sound.root - 69.0) / 12.0).exp2();
         let tempo_lock = frame.control_now(fields::TEMPO_LOCK, 0.0) >= 0.5;
         let locked_step = {
@@ -456,7 +463,20 @@ impl Player {
             .get(choice(frame.control_now(fields::SPEED_RANGE, 0.0)))
             .copied()
             .unwrap_or(1.0);
-        let (lane_left, lane_right) = (sound.data.lane(0), sound.data.lane(1));
+        let quality = Quality::from_factor(frame.factor);
+        let sinc = Sinc::get();
+        // ⛔ The level each copy reads, chosen from the TICK's ends — never the segment's, so the
+        // host's block size cannot move it.
+        let base_at = |index: usize| {
+            if tempo_lock {
+                locked_step
+            } else {
+                frame.increment.at(index) * source_rate / root_hz
+            }
+        };
+        let speed_at =
+            |index: usize| (frame.control(fields::SPEED, index, 100.0) / 100.0 * range).abs();
+        let tick_ratio = (base_at(0) * speed_at(0)).max(base_at(TICK - 1) * speed_at(TICK - 1));
         let [w1, w2] = frame.warps;
         let warps = [w1, w2];
         let filter_rate = frame.rate;
@@ -473,6 +493,9 @@ impl Player {
                 head.tail = Some(tail_window(head.position, &geometry, forwards));
             }
             let ratio = layout.ratio[copy];
+            let level = level_for(tick_ratio * ratio);
+            #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
+            let scale = (-(level as i32) as f64).exp2();
             let (gl, gr) = (layout.left[copy], layout.right[copy]);
             let spread = layout.warp[copy];
             let coefficients = warps.map(|slot| {
@@ -522,8 +545,15 @@ impl Player {
                 }
 
                 // ── The read ─────────────────────────────────────────────────────────
-                let (mut y_left, mut y_right) =
-                    read(lane_left, lane_right, head, &geometry, step.abs());
+                let reader = Reader {
+                    levels: sound.levels,
+                    sinc,
+                    quality,
+                    level,
+                    scale,
+                    ratio: step.abs(),
+                };
+                let (mut y_left, mut y_right) = read(&reader, head, &geometry);
                 if geometry.mode == LoopMode::Off && head.tail.is_none() {
                     let edge = edge_gain(head.position, step, &geometry);
                     y_left *= edge;
@@ -590,8 +620,164 @@ fn edge_gain(position: f64, step: f64, geometry: &Geometry) -> f64 {
     (left / EDGE).clamp(0.0, 1.0)
 }
 
+/// ⛔ **How a head reads**, by the synth's own quality control (`OscFrame::factor`, the
+/// oversampling the patch asks for).
+///
+/// | quality | the read |
+/// |---|---|
+/// | Draft (1×, the default) | Grain Layers' four-point Hermite on the mip level at or under the ratio |
+/// | High (2×) | Grain Layers' 16-tap polyphase sinc on that level |
+/// | Ultra (4×) | `crate::sample`'s band-limited head, its kernel stretched by the ratio (−96 dB of folding at +24 st) |
+///
+/// ▶ Measured (TASK-664, `what_the_heaviest_settings_cost`, on the shared E-cores): sixteen
+/// unison copies of eight voices a fifth up took 73 ms of a 128-frame block (27 blocks' time)
+/// through the stretched kernel, and 1.3 ms (49 %) through Draft — so the kernel is the top
+/// quality's, and the two below read through the crate's grain levels (never a second reader). ⚠ The level is the one at or
+/// under the ratio, so a sample transposed up keeps its whole band (a 48 kHz file in a 44.1 kHz
+/// session is not dulled); what is given up, said: a read between one octave and the next can
+/// fold the top of the band above the output's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Quality {
+    /// Hermite on the level.
+    Draft,
+    /// The 16-tap sinc on the level.
+    High,
+    /// The stretched kernel on the sample itself.
+    Ultra,
+}
+
+impl Quality {
+    /// The quality an oversampling factor asks for.
+    #[must_use]
+    pub const fn from_factor(factor: usize) -> Self {
+        match factor {
+            0 | 1 => Self::Draft,
+            2 | 3 => Self::High,
+            _ => Self::Ultra,
+        }
+    }
+}
+
+/// ⛔ The mip level a read at `ratio` takes: the one at or under it — 0 below an octave up.
+#[must_use]
+pub fn level_for(ratio: f64) -> usize {
+    if ratio.is_nan() || ratio < 2.0 {
+        return 0;
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let level = warp::floor(ratio.log2()).max(0.0) as usize;
+    level.min(MIPS)
+}
+
+/// ⛔ One read's means: the sample's levels, the quality, the level, and the ratio.
+struct Reader<'a> {
+    /// The sample and its levels.
+    levels: &'a LayerData,
+    /// The sinc's table.
+    sinc: &'a Sinc,
+    /// How it reads.
+    quality: Quality,
+    /// The level it reads.
+    level: usize,
+    /// `2^−level`.
+    scale: f64,
+    /// Source frames a sample (Ultra's kernel's stretch).
+    ratio: f64,
+}
+
+/// `wrap` on a level `scale` of the sample's own frames.
+fn scaled(wrap: Wrap, scale: f64) -> Wrap {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+    let at = |frame: i64| (frame as f64 * scale) as i64;
+    match wrap {
+        Wrap::None => Wrap::None,
+        Wrap::Forward { from, to, lapped } => Wrap::Forward {
+            from: at(from),
+            to: at(to),
+            lapped,
+        },
+        Wrap::Mirror { from, to, lapped } => Wrap::Mirror {
+            from: at(from),
+            to: at(to),
+            lapped,
+        },
+    }
+}
+
+/// Whether every tap from `first` to `last` reads the lane as it is — no wrap in reach.
+fn plain(wrap: Wrap, first: i64, last: i64) -> bool {
+    first >= 0
+        && match wrap {
+            Wrap::None => true,
+            Wrap::Forward { from, to, lapped } => last < to && (first >= from || !lapped),
+            Wrap::Mirror { from, to, lapped } => last < to - 1 && (first >= from || !lapped),
+        }
+}
+
+/// A lane's frame at `index`, wrapped; past either end, silence.
+fn tap(lane: &[f32], wrap: Wrap, index: i64) -> f32 {
+    usize::try_from(wrap.tap(index))
+        .ok()
+        .and_then(|at| lane.get(at))
+        .copied()
+        .unwrap_or(0.0)
+}
+
+impl Reader<'_> {
+    /// ⛔ **A stereo read at `position`** (the sample's own frames), its taps wrapped by `wrap`.
+    fn at(&self, position: f64, wrap: Wrap) -> (f64, f64) {
+        if !position.is_finite() {
+            return (0.0, 0.0);
+        }
+        if self.quality == Quality::Ultra {
+            let source = self.levels.source();
+            return read_scaled_pair_wrapped(
+                source.lane(0),
+                source.lane(1),
+                position,
+                self.ratio,
+                wrap,
+            );
+        }
+        let (left, right) = self.levels.lanes(self.level);
+        let p = position * self.scale;
+        let wrap = scaled(wrap, self.scale);
+        let whole = warp::floor(p);
+        #[allow(clippy::cast_possible_truncation)]
+        let (i, f) = (whole as i64, (p - whole) as f32);
+        let (l, r) = if self.quality == Quality::Draft {
+            if plain(wrap, i - 1, i + 2) {
+                grain::read_hermite(left, right, p)
+            } else {
+                let at = |lane: &[f32], k: i64| tap(lane, wrap, i + k);
+                (
+                    grain::hermite(at(left, -1), at(left, 0), at(left, 1), at(left, 2), f),
+                    grain::hermite(at(right, -1), at(right, 0), at(right, 1), at(right, 2), f),
+                )
+            }
+        } else {
+            #[allow(clippy::cast_possible_wrap)]
+            let before = SINC_BEFORE as i64;
+            if plain(wrap, i - before, i + 8) {
+                grain::read_sinc(self.sinc, left, right, p)
+            } else {
+                let weights = self.sinc.weights(f);
+                let (mut l, mut r) = (0.0_f32, 0.0_f32);
+                for (k, weight) in weights.iter().enumerate() {
+                    #[allow(clippy::cast_possible_wrap)]
+                    let index = i + k as i64 - before;
+                    l += tap(left, wrap, index) * weight;
+                    r += tap(right, wrap, index) * weight;
+                }
+                (l, r)
+            }
+        };
+        (f64::from(l), f64::from(r))
+    }
+}
+
 /// ⛔ **One stereo read at the head**, the loop's seam crossfaded or its taps wrapped.
-fn read(left: &[f32], right: &[f32], head: &Head, geometry: &Geometry, ratio: f64) -> (f64, f64) {
+fn read(reader: &Reader<'_>, head: &Head, geometry: &Geometry) -> (f64, f64) {
     let p = head.position;
     if let Some((from, to)) = head.tail {
         let wrap = Wrap::Mirror {
@@ -599,7 +785,7 @@ fn read(left: &[f32], right: &[f32], head: &Head, geometry: &Geometry, ratio: f6
             to: whole(to),
             lapped: head.lapped,
         };
-        return read_scaled_pair_wrapped(left, right, p, ratio, wrap);
+        return reader.at(p, wrap);
     }
     let length = geometry.length();
     match geometry.mode {
@@ -607,15 +793,14 @@ fn read(left: &[f32], right: &[f32], head: &Head, geometry: &Geometry, ratio: f6
             let zone = geometry.le - geometry.fade;
             if p >= zone && p < geometry.le {
                 let t = (p - zone) / geometry.fade;
-                let (a_left, a_right) = read_scaled_pair_wrapped(left, right, p, ratio, Wrap::None);
-                let (b_left, b_right) =
-                    read_scaled_pair_wrapped(left, right, p - length, ratio, Wrap::None);
+                let (a_left, a_right) = reader.at(p, Wrap::None);
+                let (b_left, b_right) = reader.at(p - length, Wrap::None);
                 return (
                     (b_left - a_left) * t + a_left,
                     (b_right - a_right) * t + a_right,
                 );
             }
-            read_scaled_pair_wrapped(left, right, p, ratio, Wrap::None)
+            reader.at(p, Wrap::None)
         }
         LoopMode::Reverse if !head.lapped && head.inside => {
             // ⚠ Before its first turn the head meets the loop's end as a mirror.
@@ -624,21 +809,20 @@ fn read(left: &[f32], right: &[f32], head: &Head, geometry: &Geometry, ratio: f6
                 to: whole(geometry.le),
                 lapped: false,
             };
-            read_scaled_pair_wrapped(left, right, p, ratio, wrap)
+            reader.at(p, wrap)
         }
         LoopMode::Reverse if head.lapped && geometry.fade >= 1.0 => {
             let zone = geometry.ls + geometry.fade;
             if p >= geometry.ls && p < zone {
                 let t = (zone - p) / geometry.fade;
-                let (a_left, a_right) = read_scaled_pair_wrapped(left, right, p, ratio, Wrap::None);
-                let (b_left, b_right) =
-                    read_scaled_pair_wrapped(left, right, p + length, ratio, Wrap::None);
+                let (a_left, a_right) = reader.at(p, Wrap::None);
+                let (b_left, b_right) = reader.at(p + length, Wrap::None);
                 return (
                     (b_left - a_left) * t + a_left,
                     (b_right - a_right) * t + a_right,
                 );
             }
-            read_scaled_pair_wrapped(left, right, p, ratio, Wrap::None)
+            reader.at(p, Wrap::None)
         }
         mode if mode.wraps() && head.inside => {
             let wrap = Wrap::Forward {
@@ -646,7 +830,7 @@ fn read(left: &[f32], right: &[f32], head: &Head, geometry: &Geometry, ratio: f6
                 to: whole(geometry.le),
                 lapped: head.lapped,
             };
-            read_scaled_pair_wrapped(left, right, p, ratio, wrap)
+            reader.at(p, wrap)
         }
         LoopMode::BackAndForth if head.inside => {
             let wrap = Wrap::Mirror {
@@ -654,9 +838,9 @@ fn read(left: &[f32], right: &[f32], head: &Head, geometry: &Geometry, ratio: f6
                 to: whole(geometry.le),
                 lapped: head.lapped,
             };
-            read_scaled_pair_wrapped(left, right, p, ratio, wrap)
+            reader.at(p, wrap)
         }
-        _ => read_scaled_pair_wrapped(left, right, p, ratio, Wrap::None),
+        _ => reader.at(p, Wrap::None),
     }
 }
 

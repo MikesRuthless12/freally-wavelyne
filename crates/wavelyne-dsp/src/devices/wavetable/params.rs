@@ -60,7 +60,9 @@ const fn spec(definition: &engine::ParamDef) -> ParamSpec {
     }
 }
 
-/// Every control, converted, in the engine's order.
+/// Every control, converted, in the engine's order. ⚠ A `const` however large the synth grows:
+/// the roster's `DeviceSpec` is built from it at compile time.
+#[allow(clippy::large_const_arrays)]
 const TABLE: [ParamSpec; COUNT] = {
     let mut out = [ParamSpec::new("", "", Unit::None, 0.0, 1.0, 0.0, Taper::Linear, 0); COUNT];
     let mut at = 0;

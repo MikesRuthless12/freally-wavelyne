@@ -162,7 +162,7 @@ impl Windows {
 
 /// ⛔ **A grain's window**: `shape` at `t`, its peak leaned to `peak` (0–1 of its life), worn
 /// `amount` (0: a plain gate, 1: the whole window).
-#[inline]
+#[cfg(test)]
 fn windowed(windows: &Windows, shape: usize, t: f64, peak: f64, amount: f64) -> f64 {
     let leaned = if t < peak {
         0.5 * t / peak
@@ -170,6 +170,21 @@ fn windowed(windows: &Windows, shape: usize, t: f64, peak: f64, amount: f64) -> 
         0.5 * (t - peak) / (1.0 - peak) + 0.5
     };
     1.0 - amount * (1.0 - windows.at(shape, leaned))
+}
+
+impl Grain {
+    /// ⛔ Its window now — the window leaned and worn as it was born with, the divisions solved
+    /// at its birth (the audio thread's per-grain cost).
+    #[inline]
+    fn window(&self, windows: &Windows) -> f64 {
+        let t = f64::from(self.age) * self.per_sample;
+        let leaned = if t < self.peak {
+            t * self.rise
+        } else {
+            (t - self.peak) * self.fall + 0.5
+        };
+        1.0 - self.amount * (1.0 - windows.at(self.shape, leaned))
+    }
 }
 
 /// One grain.
@@ -191,6 +206,12 @@ struct Grain {
     shape: usize,
     /// Where its window peaks, 0–1 of its life.
     peak: f64,
+    /// `1 / length`.
+    per_sample: f64,
+    /// `0.5 / peak`: the leaned window's rise a share of life.
+    rise: f64,
+    /// `0.5 / (1 − peak)`: its fall.
+    fall: f64,
     /// How much of the window it wears.
     amount: f64,
     /// Its left gain.
@@ -289,8 +310,6 @@ struct Birth<'a> {
     frame: &'a OscFrame<'a>,
     /// Where the cloud's grains may start: `from .. to`.
     bounds: (f64, f64),
-    /// Whether the grains stay inside it as they read.
-    inside: bool,
     /// The read point, in frames.
     point: f64,
     /// Frames a sample at the note's pitch.
@@ -479,6 +498,9 @@ impl GranularKind {
             length,
             shape,
             peak,
+            per_sample: 1.0 / f64::from(length.max(1)),
+            rise: 0.5 / peak,
+            fall: 0.5 / (1.0 - peak),
             amount,
             gain_left: level * pan_left * layout.left[copy],
             gain_right: level * pan_right * layout.right[copy],
@@ -594,7 +616,6 @@ impl OscKind for GranularKind {
                 let birth = Birth {
                     frame,
                     bounds: (from, to),
-                    inside,
                     point,
                     base_step: frame.increment.at(offset) * source_rate / root_hz,
                     scan_step: if freeze {
@@ -675,7 +696,6 @@ impl OscKind for GranularKind {
                 let birth = Birth {
                     frame,
                     bounds: (from, to),
-                    inside,
                     point,
                     base_step: frame.increment.at(at) * source_rate / root_hz,
                     scan_step,
@@ -702,8 +722,7 @@ impl OscKind for GranularKind {
                 // ⚠ A grain born under more copies than sound now goes to the last of them.
                 let copy =
                     usize::from(self.copies[slot]).min(layout.copies.clamp(1, MAX_UNISON) - 1);
-                let t = f64::from(grain.age) / f64::from(grain.length);
-                let w = windowed(self.windows, grain.shape, t, grain.peak, grain.amount);
+                let w = grain.window(self.windows);
                 let (l, r) = source.levels.read(
                     self.sinc,
                     grain.level,

@@ -32,10 +32,10 @@ use wavelyne_wavetable::params::sample as fields;
 use wavelyne_wavetable::state::sample::Layout;
 
 use super::player::{Player, Sound};
+use crate::devices::grain_layers::grain::LayerData;
 use crate::sample::SampleData;
 
 /// ⛔ **A multisample**: zones by root, velocity layer and take.
-#[derive(Debug)]
 pub struct Multisample {
     /// Each zone group's root, as a MIDI note, rising.
     roots: Vec<f64>,
@@ -43,8 +43,20 @@ pub struct Multisample {
     layers: usize,
     /// Takes of each zone.
     takes: usize,
-    /// `roots × layers × takes` zones, root first, then layer, then take.
-    zones: Vec<Arc<SampleData>>,
+    /// `roots × layers × takes` zones, root first, then layer, then take — each with its mip
+    /// levels, as an oscillator's own sample has.
+    zones: Vec<Arc<LayerData>>,
+}
+
+impl std::fmt::Debug for Multisample {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Multisample")
+            .field("roots", &self.roots)
+            .field("layers", &self.layers)
+            .field("takes", &self.takes)
+            .field("zones", &self.zones.len())
+            .finish()
+    }
 }
 
 impl Multisample {
@@ -55,7 +67,7 @@ impl Multisample {
         roots: Vec<f64>,
         layers: usize,
         takes: usize,
-        zones: Vec<Arc<SampleData>>,
+        zones: Vec<Arc<LayerData>>,
     ) -> Option<Self> {
         let sound = !roots.is_empty()
             && layers > 0
@@ -78,7 +90,7 @@ impl Multisample {
 
     /// A zone's sample.
     #[must_use]
-    pub fn zone(&self, index: usize) -> Option<&Arc<SampleData>> {
+    pub fn zone(&self, index: usize) -> Option<&Arc<LayerData>> {
         self.zones.get(index)
     }
 
@@ -162,13 +174,18 @@ pub fn render(type_id: &str, layout: &Layout) -> Option<Multisample> {
                     rate,
                     take as u64,
                 )?;
-                zones.push(Arc::new(trimmed(&samples, rate)));
+                zones.push(Arc::new(LayerData::build(Arc::new(trimmed(
+                    &samples, rate,
+                )))));
             }
         }
         roots.push(f64::from(root));
     }
     let multisample = Multisample::new(roots, layers, takes, zones)?;
-    let audible = multisample.zones.iter().any(|zone| zone.peak() > 1e-4);
+    let audible = multisample
+        .zones
+        .iter()
+        .any(|zone| zone.source().peak() > 1e-4);
     audible.then_some(multisample)
 }
 
@@ -363,7 +380,7 @@ impl OscKind for MultisampleKind {
             return;
         };
         let sound = Sound {
-            data: zone,
+            levels: zone,
             root: state.root,
             slices: &[],
         };
@@ -383,12 +400,12 @@ impl OscKind for MultisampleKind {
 mod tests {
     use super::*;
 
-    fn tone(frames: usize) -> Arc<SampleData> {
-        Arc::new(SampleData::from_lanes(
+    fn tone(frames: usize) -> Arc<LayerData> {
+        Arc::new(LayerData::build(Arc::new(SampleData::from_lanes(
             vec![0.25; frames],
             vec![0.25; frames],
             48_000.0,
-        ))
+        ))))
     }
 
     #[test]

@@ -17,6 +17,7 @@ use super::multisample::{Multisample, MultisampleKind};
 use super::sample::SampleKind;
 use super::source::Source;
 use crate::device::{Block, Context, NoteMessage, StockDevice, TimedNote, CHANNELS};
+use crate::devices::grain_layers::grain::LayerData;
 use crate::registry;
 use crate::sample::SampleData;
 
@@ -57,6 +58,8 @@ struct Take<'a> {
     seed: u64,
     note: u8,
     tempo: f64,
+    /// The synth's quality (oversampling factor).
+    factor: usize,
 }
 
 impl<'a> Take<'a> {
@@ -73,6 +76,7 @@ impl<'a> Take<'a> {
             seed: 7,
             note: 69,
             tempo: 120.0,
+            factor: 1,
         }
     }
 }
@@ -108,7 +112,7 @@ fn play_kind(kind: &mut dyn OscKind, take: &Take<'_>) -> (Vec<f64>, Vec<f64>) {
             warps: take.warps,
             sources: [&[], &[]],
             unison: &take.unison,
-            factor: 1,
+            factor: take.factor,
             table: None,
             controls: take.controls,
             held: at < take.held,
@@ -208,28 +212,84 @@ fn a_loop_crossfade_nulls_against_a_continuous_source() {
         (s::CROSSFADE, 100.0),
     ];
     let controls = controls(false, &moved);
-    // At the root (one frame a sample, the native road) and a fifth up (every read fractional,
-    // through the whole kernel).
-    for (hz, ratio) in [(440.0, 1.0), (440.0 * 1.5, 1.5)] {
-        let mut kind = sample_kind(&file, 69.0, &[]);
-        let frames = 40 * PERIOD;
-        let (left, right) = play_kind(&mut kind, &Take::new(&controls, hz, frames));
-        let mut worst = 0.0_f64;
-        let mut level = 0.0_f64;
-        for n in 0..frames {
-            #[allow(clippy::cast_precision_loss)]
-            let at = n as f64 * ratio;
-            let want = crate::sample::read_scaled(&continuous, at, ratio);
-            worst = worst
-                .max((left[n] - want).abs())
-                .max((right[n] - want).abs());
-            level = level.max(want.abs());
+    // At the root (whole frames) and a fifth up (every read fractional), at each quality,
+    // against the same head reading the continuous source.
+    let sinc = crate::devices::grain_layers::grain::Sinc::get();
+    for factor in [1, 2, 4] {
+        for (hz, ratio) in [(440.0, 1.0), (440.0 * 1.5, 1.5)] {
+            let mut kind = sample_kind(&file, 69.0, &[]);
+            let frames = 40 * PERIOD;
+            let take = Take {
+                factor,
+                ..Take::new(&controls, hz, frames)
+            };
+            let (left, right) = play_kind(&mut kind, &take);
+            let mut worst = 0.0_f64;
+            let mut level = 0.0_f64;
+            for n in 0..frames {
+                #[allow(clippy::cast_precision_loss)]
+                let at = n as f64 * ratio;
+                let want = match factor {
+                    1 => f64::from(
+                        crate::devices::grain_layers::grain::read_hermite(
+                            &continuous,
+                            &continuous,
+                            at,
+                        )
+                        .0,
+                    ),
+                    2 => f64::from(
+                        crate::devices::grain_layers::grain::read_sinc(
+                            sinc,
+                            &continuous,
+                            &continuous,
+                            at,
+                        )
+                        .0,
+                    ),
+                    _ => crate::sample::read_scaled(&continuous, at, ratio),
+                };
+                worst = worst
+                    .max((left[n] - want).abs())
+                    .max((right[n] - want).abs());
+                level = level.max(want.abs());
+            }
+            let db = 20.0 * (worst / level).log10();
+            assert!(
+                db < -100.0,
+                "×{ratio} at quality {factor}: the crossfaded loop strayed from the continuous source by {db:.1} dB"
+            );
         }
-        let db = 20.0 * (worst / level).log10();
-        assert!(
-            db < -100.0,
-            "×{ratio}: the crossfaded loop strayed from the continuous source by {db:.1} dB"
-        );
+    }
+}
+
+#[test]
+fn a_loop_to_the_end_of_its_sample_reads_its_seam_whole_at_every_quality() {
+    // ⛔ CRD20's loop dip, here: a constant looped to the very end of its file, read a fifth up
+    // (every read fractional), must stay the constant across every seam — the reads' taps past
+    // the end are the loop's start, not silence — at each quality.
+    // ⚠ What is given up, said: an octave and more up, Draft and High read a mip level, and a
+    // level's own last few frames were low-passed against the silence past the file's end — a
+    // sag under −30 dB in the last frames before a seam at the very end of the file (measured:
+    // 1.6 % at two and a half times). Ultra reads the file itself and keeps the strict line.
+    let file = vec![0.5_f32; 4_800];
+    let controls = controls(false, &[(s::LOOP_MODE, 1.0), (s::LOOP_START, 50.0)]);
+    for factor in [1, 2, 4] {
+        for (hz, line) in [
+            (660.0, 0.01),
+            (440.0 * 2.5, if factor == 4 { 0.01 } else { 0.03 }),
+        ] {
+            let mut kind = sample_kind(&file, 69.0, &[]);
+            let take = Take {
+                factor,
+                ..Take::new(&controls, hz, 24_000)
+            };
+            let (left, _) = play_kind(&mut kind, &take);
+            let worst = left[400..]
+                .iter()
+                .fold(0.0_f64, |top, x| top.max((x - 0.5).abs()));
+            assert!(worst < line, "quality {factor} at {hz} Hz strayed {worst}");
+        }
     }
 }
 
@@ -509,7 +569,11 @@ fn sines() -> Arc<Multisample> {
                 value * level
             })
             .collect();
-        Arc::new(SampleData::from_lanes(lane.clone(), lane, RATE))
+        Arc::new(LayerData::build(Arc::new(SampleData::from_lanes(
+            lane.clone(),
+            lane,
+            RATE,
+        ))))
     };
     let c4 = 261.625_565_300_6;
     Arc::new(
@@ -578,14 +642,14 @@ fn a_library_instrument_becomes_a_multisample_whose_takes_differ() {
     assert_eq!(multisample.zones(), 3 * 2);
     for zone in 0..multisample.zones() {
         let data = multisample.zone(zone).expect("a zone");
-        assert!(data.peak() > 1e-3, "zone {zone} is silent");
-        assert!(data.lane(0).iter().all(|x| x.is_finite()));
+        assert!(data.source().peak() > 1e-3, "zone {zone} is silent");
+        assert!(data.source().lane(0).iter().all(|x| x.is_finite()));
     }
     // ⛔ A round robin alternates between performances: some zone's two takes differ.
     let differs = (0..multisample.zones() / 2).any(|group| {
         let (a, b) = (
-            multisample.zone(group * 2).expect("take 0"),
-            multisample.zone(group * 2 + 1).expect("take 1"),
+            multisample.zone(group * 2).expect("take 0").source(),
+            multisample.zone(group * 2 + 1).expect("take 1").source(),
         );
         a.lane(0).len() != b.lane(0).len()
             || a.lane(0)
@@ -969,4 +1033,59 @@ fn the_edits_reach_what_plays_and_the_file_is_kept_as_it_came() {
     ));
     let (forwards, _) = play(synth.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 4_000, 1);
     assert!(forwards[3_500] > forwards[3_000], "the ramp did not rise");
+}
+
+#[test]
+#[ignore = "a clock-reading measurement, run alone and by hand: what the heaviest settings cost"]
+fn what_the_heaviest_settings_cost() {
+    // Eight voices of each kind at its heaviest: sixteen unison copies of a sample read a
+    // fifth up (every read fractional, through the whole kernel), and a granular cloud of
+    // sixteen copies at density 64 and 200 ms grains. Printed as a share of a 128-frame
+    // block at 48 kHz (2,667 µs); TASK-675 owns the budget.
+    let file: Vec<f32> = noise(96_000, 17);
+    for (kind, moved) in [
+        (
+            1.0,
+            vec![
+                ("osc1_unison", 16.0),
+                ("osc1_loop_mode", 1.0),
+                ("osc1_coarse", 7.0),
+            ],
+        ),
+        (
+            3.0,
+            vec![
+                ("osc1_unison", 16.0),
+                ("osc1_grain_density", 64.0),
+                ("osc1_grain_size", 200.0),
+                ("osc1_grain_spray", 30.0),
+            ],
+        ),
+    ] {
+        let mut synth = device();
+        synth.set_param(index("osc1_kind"), kind);
+        for (id, value) in &moved {
+            synth.set_param(index(id), *value);
+        }
+        synth.load_sample(
+            super::FIRST_SLOT,
+            Some(Arc::new(SampleData::from_lanes(
+                file.clone(),
+                file.clone(),
+                RATE,
+            ))),
+        );
+        let notes: Vec<(usize, NoteMessage)> = (0..8_u8)
+            .map(|n| (0, NoteMessage::on(48 + 3 * n, 0.9)))
+            .collect();
+        let _ = play(synth.as_mut(), &notes, 4_800, 1);
+        let start = std::time::Instant::now();
+        let _ = play(synth.as_mut(), &[], 48_000, 1);
+        let per_block = start.elapsed().as_secs_f64() / (48_000.0 / 128.0);
+        eprintln!(
+            "kind {kind}: {:.0} µs a 128-frame block, {:.0} % of it",
+            per_block * 1e6,
+            per_block * 1e6 / 2_666.7 * 100.0
+        );
+    }
 }

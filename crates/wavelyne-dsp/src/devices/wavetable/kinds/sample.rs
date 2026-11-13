@@ -64,7 +64,7 @@ impl OscKind for SampleKind {
             return;
         };
         let sound = Sound {
-            data: &source.data,
+            levels: &source.levels,
             root: source.root,
             slices: &source.slices,
         };
