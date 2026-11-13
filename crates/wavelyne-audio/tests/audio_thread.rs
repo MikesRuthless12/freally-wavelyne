@@ -5011,3 +5011,224 @@ fn the_flagship_compressors_allocate_nothing_on_any_path() {
     );
     assert!(measured >= 25, "only {measured} settings were measured");
 }
+
+#[test]
+fn wavelyne_wavetable_racks_allocate_nothing() {
+    // ⛔⛔ **TASK-671's Verify: `no_alloc` over the effects racks** — every bus full: the master
+    // with Wavelyne's own devices hosted (an EQ, a compressor, a reverb), a three-band
+    // transparent splitter whose bands hold a drive, a chorus and a delay, a convolver turned
+    // minimum phase, a frequency shifter with feedback and a retrigger, and the synth's filter;
+    // bus 1 a linear-phase splitter with a phaser and a flanger; bus 2 a mid/side splitter and a
+    // convolver playing the producer's own impulse. Macro, mod-wheel and pressure routes on
+    // hosted and own controls. Under the counter: notes (each retriggering the shifter), every
+    // route's source moved between blocks and inside them, a context carrying what other tracks
+    // sound, and a reset. ⚠ The synth, its racks and the impulse are built outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, Expression, NoteMessage, PitchSet, StockDevice, TimedNote,
+        TrackPulse, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::rack::{
+        Chain, Module, Rack, Route, SOURCE_MACRO1, SOURCE_MOD_WHEEL, SOURCE_PRESSURE,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
+    use wavelyne_dsp::devices::wavetable::{rack::units, SAMPLE_SLOTS};
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let values: Vec<(usize, f64)> = vec![
+        (id("voices"), 8.0),
+        (id("osc1_bus1"), 50.0),
+        (id("osc1_bus2"), 50.0),
+        (id("sub_on"), 1.0),
+        (id("sub_bus2"), 40.0),
+    ];
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let module = |kind: &str, controls: &[f64]| Module {
+        controls: controls.to_vec(),
+        ..Module::new(kind)
+    };
+    let route = |control: u16, source: u8, amount: f64| Route {
+        control,
+        source,
+        amount,
+    };
+    let mut eq = module("eq", &[]);
+    eq.routes = vec![route(0, SOURCE_MACRO1, 0.4)];
+    let mut split = module(units::SPLIT, &[1.0, 300.0, 3_000.0, 0.0]);
+    split.routes = vec![
+        route(1, SOURCE_MACRO1 + 1, 0.3),
+        route(5, SOURCE_PRESSURE, -0.5),
+    ];
+    split.bands = vec![
+        Chain {
+            modules: vec![module("drive", &[])],
+        },
+        Chain {
+            modules: vec![module("chorus", &[])],
+        },
+        Chain {
+            modules: vec![module("delay", &[])],
+        },
+    ];
+    let mut convolver = module(
+        units::CONVOLVER,
+        &[
+            6.0, 40.0, 10.0, 0.0, 120.0, 5.0, 60.0, 40.0, 80.0, 12_000.0, 1.0,
+        ],
+    );
+    convolver.routes = vec![
+        route(1, SOURCE_MOD_WHEEL, 0.5),
+        route(8, SOURCE_MACRO1, 0.2),
+    ];
+    let mut shifter = module(
+        units::SHIFTER,
+        &[40.0, 0.0, 50.0, 60.0, 20.0, 3.0, 1.0, 70.0],
+    );
+    shifter.routes = vec![
+        route(0, SOURCE_MACRO1 + 2, 0.4),
+        route(4, SOURCE_MOD_WHEEL, 0.2),
+    ];
+    let mut filter = module(units::FILTER, &[1.0, 900.0, 40.0, 30.0, 80.0]);
+    filter.routes = vec![route(1, SOURCE_PRESSURE, 0.3)];
+    let mut linear = module(units::SPLIT, &[0.0, 800.0, 3_000.0, 1.0]);
+    linear.bands = vec![
+        Chain {
+            modules: vec![module("phaser", &[])],
+        },
+        Chain {
+            modules: vec![module("flanger", &[])],
+        },
+    ];
+    let mut sides = module(units::SPLIT, &[3.0]);
+    sides.bands = vec![
+        Chain {
+            modules: vec![module("utility", &[])],
+        },
+        Chain {
+            modules: vec![module("reverb", &[])],
+        },
+    ];
+    let state = PatchState {
+        rack: Rack {
+            chains: [
+                Chain {
+                    modules: vec![
+                        eq,
+                        module("compressor", &[]),
+                        split,
+                        convolver,
+                        shifter,
+                        filter,
+                        module("reverb", &[]),
+                    ],
+                },
+                Chain {
+                    modules: vec![linear],
+                },
+                Chain {
+                    modules: vec![sides, module(units::CONVOLVER, &[0.0, 50.0])],
+                },
+            ],
+        },
+        ..PatchState::default()
+    };
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its racks"
+    );
+    let slot = SAMPLE_SLOTS
+        .iter()
+        .position(|slot| slot.id == "fx_impulse1")
+        .expect("an impulse slot");
+    let impulse: Vec<f32> = (0..9_000)
+        .map(|n| 0.9_f32.powi(n / 50) * if n % 3 == 0 { 1.0 } else { -0.5 })
+        .collect();
+    synth.load_sample(
+        slot,
+        Some(std::sync::Arc::new(SampleData::from_lanes(
+            impulse.clone(),
+            impulse,
+            48_000.0,
+        ))),
+    );
+    assert!(
+        synth.latency_samples() > 0,
+        "the linear-phase split on bus 1 declares nothing"
+    );
+    let macros = [id("macro1"), id("macro2"), id("macro3")];
+    let sounding = vec![PitchSet::default(); 12];
+    let pulse = vec![TrackPulse::default(); 12];
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 124.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 2).unwrap_or(0),
+        seed: 3,
+        sounding: &sounding,
+        sounding_soon: &sounding,
+        sounding_ahead: &sounding,
+        pulse: &pulse,
+        ..Context::default()
+    };
+    let chord: Vec<TimedNote> = (0..4_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 50,
+            message: NoteMessage::on(48 + n * 4, 0.8),
+        })
+        .collect();
+    let moves: Vec<TimedNote> = vec![
+        TimedNote {
+            frame: 10,
+            message: NoteMessage::Channel(Expression::Modulation { amount: 0.8 }),
+        },
+        TimedNote {
+            frame: 20,
+            message: NoteMessage::Channel(Expression::Pressure { amount: 0.6 }),
+        },
+        TimedNote {
+            frame: 30,
+            message: NoteMessage::on(72, 0.9),
+        },
+    ];
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &chord);
+    for block in 1..6 {
+        play(&mut synth, block, &[]);
+    }
+    let ((), counted) = armed(|| {
+        for block in 6..40 {
+            if block % 5 == 0 {
+                for knob in macros {
+                    #[allow(clippy::cast_precision_loss)]
+                    let value = (block * 7 % 100) as f64;
+                    synth.set_param(knob, value);
+                }
+            }
+            let notes: &[TimedNote] = if block % 7 == 0 { &moves } else { &[] };
+            play(&mut synth, block, notes);
+        }
+        synth.reset();
+        play(&mut synth, 40, &chord);
+        for block in 41..48 {
+            play(&mut synth, block, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's racks allocated on the audio thread: {counted:?}"
+    );
+}

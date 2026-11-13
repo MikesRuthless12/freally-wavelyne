@@ -36,6 +36,13 @@ fn labels() -> BTreeMap<String, Vec<&'static str>> {
             found.entry(param.label_key()).or_default().push(param.name);
         }
     }
+    // ⛔ Wavelyne Wavetable's effects racks' own units (TASK-671): their controls are drawn by
+    // the same knob and translated by the same keys as any device's.
+    for (_, _, params) in wavelyne_dsp::devices::wavetable::rack::units::UNITS {
+        for param in *params {
+            found.entry(param.label_key()).or_default().push(param.name);
+        }
+    }
     found
 }
 
@@ -175,7 +182,11 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // and High Colours (Range, Hold, Input, Output, Character, Drive, Oversampling, Clip
         // Guard, Topology, Mode, Delta Listen and Band 1–4's were already labels; Stereo Link is
         // Wavelyne Resonance's, counted above). Translated in the fragment `b2-compressors.json`.
-        1052,
+        // ⚠ +9 with Wavelyne Wavetable's effects racks (TASK-671): Crossover Mode, Band 1 to 3
+        // Level, Impulse, Stretch, Minimum Phase, Frequency Shift and Retrigger (the splitter's,
+        // convolver's, shifter's and synth filter's others were already labels). Translated in the
+        // fragment `m14-fx.json` (with the four Impulse File slots), merged by the coordinator.
+        1061,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

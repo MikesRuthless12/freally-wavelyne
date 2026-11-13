@@ -45,7 +45,8 @@ mod envelopes;
 mod granular;
 mod layers;
 mod lfos;
-mod rack;
+/// ⛔ `FXRK`: the effects racks' data — public for its modules, routes and bounds (TASK-671).
+pub mod rack;
 mod sample;
 mod spectral;
 mod tables;

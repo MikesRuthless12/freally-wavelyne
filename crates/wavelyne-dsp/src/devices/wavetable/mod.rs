@@ -25,10 +25,20 @@
 //!
 //! ## Its latency
 //!
-//! The master rack's, which is nothing until a device is hosted in it: the oscillators' own
-//! oversampling comes down through a minimum-phase decimator that delays nothing measurable.
+//! The master rack's, and the buses' together when either bus rack is late (the engine lines the
+//! buses up against the dry path) — nothing until a device with latency is hosted: the
+//! oscillators' own oversampling comes down through a minimum-phase decimator that delays nothing
+//! measurable.
+//!
+//! ## Its effects racks (TASK-671)
+//!
+//! [`rack`]: the master, bus 1 and bus 2, each a chain of Wavelyne's own devices hosted inside
+//! (bit-identical to the same device on a track), splitters, a convolver, a frequency shifter and
+//! the synth's filter as an effect — built here from the patch's `FXRK` data, off the audio
+//! thread, and handed the synth's own context, macros and wheels each block.
 
 pub mod params;
+pub mod rack;
 pub mod tables;
 
 /// ⛔ The engine itself, for the app and the face (its state blob, its matrix, its index map)
@@ -38,6 +48,9 @@ pub use wavelyne_wavetable as engine;
 use std::sync::Arc;
 
 use wavelyne_wavetable::event::{EventBuffer, NoteEvent, TimedEvent, Transport, MAX_EVENTS};
+use wavelyne_wavetable::mixer::{Bus, EffectChain, EmptyChain};
+use wavelyne_wavetable::params::modulation;
+use wavelyne_wavetable::state::rack::{Rack, SOURCES, SOURCE_MOD_WHEEL, SOURCE_PRESSURE};
 use wavelyne_wavetable::state::PatchState;
 use wavelyne_wavetable::{Engine, OSCILLATORS};
 
@@ -47,12 +60,18 @@ use crate::device::{
 use crate::devices::Params;
 use crate::sample::{SampleData, SampleSlot};
 
-/// ⛔ The three file slots: each oscillator's own table, read when its *Table* selector is on
-/// "From File". ⚠ A producer's own `.wav` in the common layout (frames of 2,048 samples).
+/// ⛔ The file slots: each oscillator's own table, read when its *Table* selector is on
+/// "From File" (⚠ a producer's own `.wav` in the common layout, frames of 2,048 samples); then the
+/// effects racks' four impulse files (TASK-671), which a convolver plays as "Own Impulse 1-4".
+/// ⚠ A slot is stored by its id, and routed by its id ([`StockDevice::load_sample`]).
 pub const SAMPLE_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("osc1_table", "Osc 1 Table"),
     SampleSlot::new("osc2_table", "Osc 2 Table"),
     SampleSlot::new("osc3_table", "Osc 3 Table"),
+    SampleSlot::new("fx_impulse1", "Impulse File 1"),
+    SampleSlot::new("fx_impulse2", "Impulse File 2"),
+    SampleSlot::new("fx_impulse3", "Impulse File 3"),
+    SampleSlot::new("fx_impulse4", "Impulse File 4"),
 ];
 
 /// Where each live reading sits ([`StockDevice::readings`]).
@@ -71,8 +90,18 @@ pub struct Wavetable {
     events: EventBuffer,
     /// The sample rate.
     rate: f64,
+    /// The longest block.
+    max_block: usize,
     /// Whether the patch carries data a recipe line cannot hold.
     custom: bool,
+    /// ⛔ The effects racks as data (TASK-671), built into the engine's chains.
+    racks: Rack,
+    /// The producer's own impulse files the racks' convolvers play.
+    files: rack::Files,
+    /// The mod wheel and channel pressure, as the track last moved them (rack modulation).
+    wheels: (f64, f64),
+    /// One block's note-on frames, for the racks.
+    note_ons: [u32; rack::MAX_NOTE_ONS],
 }
 
 impl Wavetable {
@@ -86,8 +115,46 @@ impl Wavetable {
             engine,
             events: EventBuffer::with_capacity(MAX_EVENTS),
             rate: 48_000.0,
+            max_block: 512,
             custom: false,
+            racks: Rack::default(),
+            files: rack::Files::default(),
+            wheels: (0.0, 0.0),
+            note_ons: [0; rack::MAX_NOTE_ONS],
         }
+    }
+
+    /// ⛔ **The three racks built from their data and installed** (TASK-671). Off the audio
+    /// thread: each chain the engine hands back is dropped here.
+    fn install_racks(&mut self) {
+        for (bus, chain) in Bus::ALL.into_iter().zip(&self.racks.chains) {
+            let built: Box<dyn EffectChain> = if chain.is_empty() {
+                Box::new(EmptyChain)
+            } else {
+                Box::new(rack::RackChain::new(
+                    chain,
+                    &self.files,
+                    self.rate,
+                    self.max_block,
+                ))
+            };
+            let replaced = self.engine.set_chain(bus, built);
+            drop(replaced);
+        }
+    }
+
+    /// ⛔ The racks' modulation sources this block: the macros, the mod wheel, channel pressure.
+    fn sources(&self) -> [f64; SOURCES.len()] {
+        let mut sources = [0.0; SOURCES.len()];
+        for (knob, source) in sources.iter_mut().take(modulation::MACROS).enumerate() {
+            *source = self
+                .params
+                .get(modulation::index(modulation::MACRO1 + knob))
+                / 100.0;
+        }
+        sources[usize::from(SOURCE_MOD_WHEEL)] = self.wheels.0;
+        sources[usize::from(SOURCE_PRESSURE)] = self.wheels.1;
+        sources
     }
 
     /// ⛔ A note message as the engine's event; `None` for what the synth does not hear.
@@ -146,7 +213,9 @@ impl StockDevice for Wavetable {
 
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.rate = crate::devices::usable_rate(sample_rate);
-        self.engine.prepare(self.rate, max_block.max(1));
+        self.max_block = max_block.max(1);
+        // ⚠ Each rack builds itself again here when the rate or the block moved.
+        self.engine.prepare(self.rate, self.max_block);
     }
 
     fn settle(&mut self) {
@@ -178,8 +247,20 @@ impl StockDevice for Wavetable {
     }
 
     /// ⛔ A producer's own table into an oscillator's slot — built here, off the audio thread,
-    /// and the table it replaces dropped here too.
+    /// and the table it replaces dropped here too. ⛔ An impulse file into a rack's slot: the
+    /// racks are built again here, so their convolvers play it.
     fn load_sample(&mut self, slot: usize, sample: Option<Arc<SampleData>>) {
+        if let Some(impulse) = SAMPLE_SLOTS
+            .get(slot)
+            .and_then(|slot| rack::units::impulse_slot(slot.id))
+        {
+            let replaced = std::mem::replace(&mut self.files.impulses[impulse], sample);
+            if self.racks.chains.iter().any(|chain| !chain.is_empty()) {
+                self.install_racks();
+            }
+            drop(replaced);
+            return;
+        }
         if slot >= OSCILLATORS {
             return;
         }
@@ -195,6 +276,9 @@ impl StockDevice for Wavetable {
         };
         self.custom = read != PatchState::default();
         self.engine.set_matrix(read.matrix);
+        // ⛔ TASK-671: the racks, built here and installed.
+        self.racks = read.rack;
+        self.install_racks();
         true
     }
 
@@ -205,11 +289,37 @@ impl StockDevice for Wavetable {
     fn process(&mut self, block: &mut Block<'_>) {
         let context = block.context;
         self.events.clear();
+        let mut note_ons = 0;
         for note in block.notes {
+            match note.message {
+                NoteMessage::On { .. } if note_ons < rack::MAX_NOTE_ONS => {
+                    self.note_ons[note_ons] = note.frame;
+                    note_ons += 1;
+                }
+                NoteMessage::Channel(Expression::Modulation { amount }) if amount.is_finite() => {
+                    self.wheels.0 = f64::from(amount).clamp(0.0, 1.0);
+                }
+                NoteMessage::Channel(Expression::Pressure { amount }) if amount.is_finite() => {
+                    self.wheels.1 = f64::from(amount).clamp(0.0, 1.0);
+                }
+                _ => {}
+            }
             if let Some(event) = Self::convert(note.message) {
                 if !self.events.push(TimedEvent::at(note.frame, event)) {
                     break;
                 }
+            }
+        }
+        // ⛔ TASK-671: each rack told the synth's own context, its sources and its note-ons.
+        let sources = self.sources();
+        for bus in Bus::ALL {
+            if let Some(chain) = self
+                .engine
+                .chain_mut(bus)
+                .as_any_mut()
+                .downcast_mut::<rack::RackChain>()
+            {
+                chain.take(&context, &sources, &self.note_ons[..note_ons]);
             }
         }
         #[allow(clippy::cast_precision_loss)]

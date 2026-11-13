@@ -49,6 +49,8 @@ pub mod audition;
 pub mod complex;
 /// ⛔ Freally Handscore's envelopes — `Wavelyne Modelled Synth`'s four (TASK-378).
 pub mod contour;
+/// ⛔ The convolver at zero latency and its impulses, written once (TASK-671).
+pub mod convolve;
 pub mod delay;
 pub mod device;
 pub mod devices;
@@ -61,6 +63,8 @@ pub mod factory;
 pub mod fdn;
 pub mod fft;
 pub mod filter;
+/// ⛔ The frequency shifter, written once (TASK-671).
+pub mod freqshift;
 pub mod granular;
 pub mod kits;
 pub mod level;
