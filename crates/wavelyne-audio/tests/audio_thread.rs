@@ -2054,7 +2054,10 @@ fn wavelyne_eq_allocates_nothing_in_any_mode_over_many_frames() {
             (id(format!("key{band}")), external),
             (id(format!("threshold{band}")), -40.0),
             (id(format!("range{band}")), -9.0),
-            (id(format!("auto_threshold{band}")), f64::from(band % 2 == 0)),
+            (
+                id(format!("auto_threshold{band}")),
+                f64::from(band % 2 == 0),
+            ),
         ]);
     }
     bands.push((id("brickwall10".into()), 1.0));
@@ -2072,9 +2075,21 @@ fn wavelyne_eq_allocates_nothing_in_any_mode_over_many_frames() {
             vec![global("delta", 1.0)],
             vec![global("solo_band", 6.0)],
             vec![global("solo_band", 6.0), global("solo_source", 1.0)],
-            vec![global("mix", 40.0), global("character", 2.0), global("output_pan", 30.0)],
-            vec![global("character", 1.0), global("pan_mode", 1.0), global("output_pan", -50.0)],
-            vec![global("input_format", 1.0), global("polarity", 1.0), global("auto_gain", 1.0)],
+            vec![
+                global("mix", 40.0),
+                global("character", 2.0),
+                global("output_pan", 30.0),
+            ],
+            vec![
+                global("character", 1.0),
+                global("pan_mode", 1.0),
+                global("output_pan", -50.0),
+            ],
+            vec![
+                global("input_format", 1.0),
+                global("polarity", 1.0),
+                global("auto_gain", 1.0),
+            ],
         ] {
             let mut case = bands.clone();
             case.push(global("phase_mode", mode));
@@ -2092,7 +2107,8 @@ fn wavelyne_eq_allocates_nothing_in_any_mode_over_many_frames() {
         .map(|n| {
             #[allow(clippy::cast_precision_loss)]
             let at = n as f64 / 48_000.0;
-            0.3 * (core::f64::consts::TAU * 220.0 * at).sin() + 0.2 * (core::f64::consts::TAU * 3_100.0 * at).sin()
+            0.3 * (core::f64::consts::TAU * 220.0 * at).sin()
+                + 0.2 * (core::f64::consts::TAU * 3_100.0 * at).sin()
         })
         .collect();
     let key: Vec<f64> = signal.iter().map(|s| s * 2.0).collect();
@@ -2142,8 +2158,16 @@ fn wavelyne_eq_allocates_nothing_in_any_mode_over_many_frames() {
             ));
         }
     }
-    assert!(dirty.is_empty(), "⛔ Wavelyne EQ on the audio thread:\n  {}", dirty.join("\n  "));
-    assert_eq!(cases.len(), 24, "the modes and their turns were not all measured");
+    assert!(
+        dirty.is_empty(),
+        "⛔ Wavelyne EQ on the audio thread:\n  {}",
+        dirty.join("\n  ")
+    );
+    assert_eq!(
+        cases.len(),
+        24,
+        "the modes and their turns were not all measured"
+    );
 }
 
 #[test]

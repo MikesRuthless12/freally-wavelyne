@@ -44,7 +44,11 @@ const AUTO_SECONDS: f64 = 2.0;
 
 /// The frame a 48 kHz length `base` becomes at `rate`.
 pub(super) fn frame_at(base: usize, rate: f64) -> usize {
-    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[allow(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )]
     let scaled = (base as f64 * rate / 48_000.0).round().max(256.0) as usize;
     scaled.next_power_of_two().min(MOST)
 }
@@ -158,11 +162,15 @@ impl Work {
             lane[..bins].fill(1.0);
         }
         for band in 0..BANDS {
-            let Some(set) = chain.setting(band) else { continue };
+            let Some(set) = chain.setting(band) else {
+                continue;
+            };
             if !chain.sounds(band) || set.is_dynamic() {
                 continue;
             }
-            let Some(shape) = chain.shape_now(band, false) else { continue };
+            let Some(shape) = chain.shape_now(band, false) else {
+                continue;
+            };
             let sections = eqdesign::design(&shape, Discretise::Matched, self.rate);
             let mut terms = [Power::default(); MAX_SECTIONS];
             for (slot, section) in terms.iter_mut().zip(sections.as_slice()) {
@@ -188,11 +196,15 @@ impl Work {
     fn read_moving(&mut self, chain: &Chain) {
         self.moving_count = 0;
         for band in 0..BANDS {
-            let Some(set) = chain.setting(band) else { continue };
+            let Some(set) = chain.setting(band) else {
+                continue;
+            };
             if !set.is_dynamic() || !chain.sounds(band) {
                 continue;
             }
-            let Some(shape) = chain.shape_now(band, true) else { continue };
+            let Some(shape) = chain.shape_now(band, true) else {
+                continue;
+            };
             let sections = eqdesign::design(&shape, Discretise::Matched, self.rate);
             let slot = &mut self.moving[self.moving_count];
             for (term, section) in slot.0.iter_mut().zip(sections.as_slice()) {
@@ -224,7 +236,9 @@ impl Work {
         let width = ((1.0 - globals.density.clamp(0.0, 1.0)) * 8.0).round() as usize;
         let follow = 1.0 - (-hop_seconds / AUTO_SECONDS).exp();
         for band in 0..BANDS {
-            let Some(set) = chain.setting(band).copied() else { continue };
+            let Some(set) = chain.setting(band).copied() else {
+                continue;
+            };
             if !set.is_spectral() {
                 self.deepest[band] = 0.0;
                 continue;
@@ -303,7 +317,9 @@ impl Work {
     /// A spectral band's weights: its own curve's size at each grid bin over its largest —
     /// read again only when its shape changes.
     fn weigh(&mut self, chain: &Chain, band: usize, set: &BandSetting) {
-        let Some(shape) = chain.shape_now(band, false) else { return };
+        let Some(shape) = chain.shape_now(band, false) else {
+            return;
+        };
         let print = [
             set.shape as u64,
             shape.freq_hz.to_bits(),
@@ -332,7 +348,11 @@ impl Work {
         }
         // ⚠ A tilt's curve is largest at its two ends, so it weighs them, not its middle.
         for weight in weights.iter_mut() {
-            *weight = if largest > 0.0 { *weight / largest } else { 0.0 };
+            *weight = if largest > 0.0 {
+                *weight / largest
+            } else {
+                0.0
+            };
         }
     }
 
@@ -358,18 +378,28 @@ impl Work {
         } else {
             self.moving_count = 0;
         }
-        let spectral = (0..BANDS).any(|band| chain.setting(band).is_some_and(BandSetting::is_spectral));
+        let spectral =
+            (0..BANDS).any(|band| chain.setting(band).is_some_and(BandSetting::is_spectral));
         if spectral {
             // The level each band hears: after the static bands, before any movement.
             let still = if eq { Some(&self.still) } else { None };
-            read_levels(left, right, frame, self.grid, &mut self.levels, still.map(|s| (s, self.still_lanes)));
+            read_levels(
+                left,
+                right,
+                frame,
+                self.grid,
+                &mut self.levels,
+                still.map(|s| (s, self.still_lanes)),
+            );
         }
         let moved = spectral && self.move_spectral(chain, globals, hop_seconds);
         let mid_side_still = eq && (self.still_lanes[2] || self.still_lanes[3]);
         let mid_side_moving = self.moving[..self.moving_count]
             .iter()
             .any(|(_, _, place)| place.is_mid_side());
-        let mid_side = mid_side_still || mid_side_moving || (moved && (self.lanes_moved[2] || self.lanes_moved[3]));
+        let mid_side = mid_side_still
+            || mid_side_moving
+            || (moved && (self.lanes_moved[2] || self.lanes_moved[3]));
         let ratio = (frame / self.grid).max(1);
         for k in 0..bins {
             #[allow(clippy::cast_precision_loss)]
@@ -462,7 +492,13 @@ fn read_levels(
         let (mut l, mut r) = (left[k], right[k]);
         let (mut mid, mut side) = ((l + r) * 0.5, (l - r) * 0.5);
         if let Some((still, lanes)) = still {
-            let gain = |lane: usize| if lanes[lane] { still[lane][k].sqrt() } else { 1.0 };
+            let gain = |lane: usize| {
+                if lanes[lane] {
+                    still[lane][k].sqrt()
+                } else {
+                    1.0
+                }
+            };
             l = l * gain(0);
             r = r * gain(1);
             mid = (l + r) * (0.5 * gain(2));
@@ -473,7 +509,13 @@ fn read_levels(
             }
         }
         let c = ((k + ratio / 2) / ratio).min(grid_bins - 1);
-        let values = [l.abs(), r.abs(), mid.abs(), side.abs(), l.abs().max(r.abs())];
+        let values = [
+            l.abs(),
+            r.abs(),
+            mid.abs(),
+            side.abs(),
+            l.abs().max(r.abs()),
+        ];
         for (reading, value) in out.iter_mut().zip(values) {
             let value = value * scale;
             if value > reading[c] {
@@ -560,7 +602,12 @@ impl Frames {
 
     /// Every buffer emptied, every movement at rest.
     pub(super) fn reset(&mut self) {
-        for stft in self.linear.iter_mut().chain(&mut self.spectral).chain(&mut self.key) {
+        for stft in self
+            .linear
+            .iter_mut()
+            .chain(&mut self.spectral)
+            .chain(&mut self.key)
+        {
             stft.reset();
         }
         self.work.rest();
@@ -609,7 +656,10 @@ impl Frames {
     /// The side chain through its frames for one sample, its levels read when one is due.
     fn hear_key(&mut self, key: Option<[&[f64]; 2]>, at: usize) {
         let (kl, kr) = key.map_or((0.0, 0.0), |[l, r]| {
-            (l.get(at).copied().unwrap_or(0.0), r.get(at).copied().unwrap_or(0.0))
+            (
+                l.get(at).copied().unwrap_or(0.0),
+                r.get(at).copied().unwrap_or(0.0),
+            )
         });
         let [a, b] = &mut self.key;
         let (_, due) = a.push(kl);

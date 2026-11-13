@@ -31,7 +31,9 @@
 
 use super::eq_layout::{BellQ, Place};
 use crate::devices::gain_reduction_db;
-use crate::eqdesign::{self, BandShape, Discretise, Listen, Section, Sections, Shape, MAX_SECTIONS};
+use crate::eqdesign::{
+    self, BandShape, Discretise, Listen, Section, Sections, Shape, MAX_SECTIONS,
+};
 use wavelyne_studio::util::Glide;
 
 /// The bands.
@@ -148,7 +150,13 @@ impl BandSetting {
 /// ⛔ **The design a band's values make**: its Q set by the device's Bell Q for a bell —
 /// proportional narrows it as the gain grows (`Q·10^(|g|/40)`), wider boosts widens a boost
 /// (`Q/10^(g/40)`) and leaves a cut.
-pub(super) fn shape_of(set: &BandSetting, freq_hz: f64, gain_db: f64, q: f64, bell_q: BellQ) -> BandShape {
+pub(super) fn shape_of(
+    set: &BandSetting,
+    freq_hz: f64,
+    gain_db: f64,
+    q: f64,
+    bell_q: BellQ,
+) -> BandShape {
     let q = if set.shape == Shape::Bell {
         match bell_q {
             BellQ::Constant => q,
@@ -338,7 +346,13 @@ impl Chain {
 
     /// ⛔ **The controls, once a block.** A band that stays of its kind glides to its new
     /// frequency, gain and Q; any other change is taken at once, its filters from silence.
-    pub(super) fn set(&mut self, settings: &[BandSetting; BANDS], how: Discretise, bell_q: BellQ, auto_release: bool) {
+    pub(super) fn set(
+        &mut self,
+        settings: &[BandSetting; BANDS],
+        how: Discretise,
+        bell_q: BellQ,
+        auto_release: bool,
+    ) {
         let redesign_all = how != self.how || bell_q != self.bell_q;
         self.how = how;
         self.bell_q = bell_q;
@@ -379,7 +393,9 @@ impl Chain {
 
     /// Whether any band changes the sound, or listens.
     pub(super) fn any_running(&self) -> bool {
-        self.bands.iter().any(|live| live.running || live.set.is_dynamic())
+        self.bands
+            .iter()
+            .any(|live| live.running || live.set.is_dynamic())
     }
 
     /// ⛔⛔ **One block through the chain**, in place.
@@ -410,9 +426,18 @@ impl Chain {
             }
             let take = (SEGMENT - self.phase).min(frames - at);
             let span = at..at + take;
-            self.listen(&left[span.clone()], &right[span.clone()], key.map(|[l, r]| [&l[span.clone()], &r[span.clone()]]));
+            self.listen(
+                &left[span.clone()],
+                &right[span.clone()],
+                key.map(|[l, r]| [&l[span.clone()], &r[span.clone()]]),
+            );
             if heard {
-                run_chain(&mut self.bands, &mut left[span.clone()], &mut right[span.clone()], false);
+                run_chain(
+                    &mut self.bands,
+                    &mut left[span.clone()],
+                    &mut right[span.clone()],
+                    false,
+                );
                 if let Some((shadow_left, shadow_right)) = shadow.as_mut() {
                     run_chain(
                         &mut self.bands,
@@ -430,11 +455,14 @@ impl Chain {
     /// ⛔ A segment begins: every glide moved on, every dynamic band's movement taken from its
     /// ear, every band whose values moved designed again.
     fn segment(&mut self) {
-        let (rate, how, bell_q, auto_release) = (self.rate, self.how, self.bell_q, self.auto_release);
+        let (rate, how, bell_q, auto_release) =
+            (self.rate, self.how, self.bell_q, self.auto_release);
         #[allow(clippy::cast_precision_loss)]
         let seconds = SEGMENT as f64 / rate;
         for live in &mut self.bands {
-            let moved = live.octave.advance(SEGMENT) | live.log_q.advance(SEGMENT) | live.gain.advance(SEGMENT);
+            let moved = live.octave.advance(SEGMENT)
+                | live.log_q.advance(SEGMENT)
+                | live.gain.advance(SEGMENT);
             let mut offset_moved = false;
             if live.set.is_dynamic() {
                 let before = live.offset_db;
@@ -479,7 +507,11 @@ impl Chain {
     /// ⛔ Every band's movement now, dB — what the readings and the linear-phase frames read.
     pub(super) fn offsets(&self, out: &mut [f64; BANDS]) {
         for (slot, live) in out.iter_mut().zip(&self.bands) {
-            *slot = if live.set.is_dynamic() { live.offset_db } else { 0.0 };
+            *slot = if live.set.is_dynamic() {
+                live.offset_db
+            } else {
+                0.0
+            };
         }
     }
 
@@ -487,7 +519,11 @@ impl Chain {
     pub(super) fn shape_now(&self, index: usize, moving: bool) -> Option<BandShape> {
         let live = self.bands.get(index)?;
         let (freq, gain, q) = live.now();
-        let offset = if moving && live.set.is_dynamic() { live.offset_db } else { 0.0 };
+        let offset = if moving && live.set.is_dynamic() {
+            live.offset_db
+        } else {
+            0.0
+        };
         Some(shape_of(&live.set, freq, gain + offset, q, self.bell_q))
     }
 
@@ -526,7 +562,11 @@ fn jump_band(live: &mut Live, rate: f64, how: Discretise, bell_q: BellQ) {
 /// sections and ear too when `values_moved`.
 fn design_band(live: &mut Live, rate: f64, how: Discretise, bell_q: BellQ, values_moved: bool) {
     let (freq, gain, q) = live.now();
-    let offset = if live.set.is_dynamic() { live.offset_db } else { 0.0 };
+    let offset = if live.set.is_dynamic() {
+        live.offset_db
+    } else {
+        0.0
+    };
     if values_moved {
         live.still = eqdesign::design(&shape_of(&live.set, freq, gain, q, bell_q), how, rate);
         let listen_shape = shape_of(&live.set, freq, gain, q, BellQ::Constant);
@@ -543,7 +583,11 @@ fn design_band(live: &mut Live, rate: f64, how: Discretise, bell_q: BellQ, value
     live.sections = if offset == 0.0 {
         live.still
     } else {
-        eqdesign::design(&shape_of(&live.set, freq, gain + offset, q, bell_q), how, rate)
+        eqdesign::design(
+            &shape_of(&live.set, freq, gain + offset, q, bell_q),
+            how,
+            rate,
+        )
     };
 }
 
@@ -562,7 +606,11 @@ fn move_offset(live: &mut Live, seconds: f64, auto_release: bool) {
     };
     let target = movement(level, threshold, set.ratio, set.range_db, set.below);
     let deeper = target.abs() > live.offset_db.abs() || target.signum() != live.offset_db.signum();
-    let mut time_ms = if deeper { set.attack_ms } else { set.release_ms };
+    let mut time_ms = if deeper {
+        set.attack_ms
+    } else {
+        set.release_ms
+    };
     if !deeper && auto_release {
         let depth = if set.range_db.abs() > 0.0 {
             (live.offset_db.abs() / set.range_db.abs()).min(1.0)
@@ -581,7 +629,13 @@ fn move_offset(live: &mut Live, seconds: f64, auto_release: bool) {
 /// ⛔⛔ **How far a dynamic band moves at `level`** — the one gain computer. Above the threshold
 /// (or below it, `below`) by the ratio through a 6 dB knee, never past `range` (its sign is the
 /// direction).
-pub(super) fn movement(level_db: f64, threshold_db: f64, ratio: f64, range_db: f64, below: bool) -> f64 {
+pub(super) fn movement(
+    level_db: f64,
+    threshold_db: f64,
+    ratio: f64,
+    range_db: f64,
+    below: bool,
+) -> f64 {
     let heard = if below {
         2.0f64.mul_add(threshold_db, -level_db)
     } else {

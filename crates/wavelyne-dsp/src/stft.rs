@@ -269,7 +269,11 @@ impl Stft {
         }
         let hop = frame / 4;
         for (index, slot) in self.window.iter_mut().enumerate() {
-            *slot = if index < frame { hann(index, frame) } else { 0.0 };
+            *slot = if index < frame {
+                hann(index, frame)
+            } else {
+                0.0
+            };
         }
         let mut overlap = 0.0;
         let mut at = 0;
@@ -531,7 +535,10 @@ mod tests {
 
         let mut short = Stft::with_frame(4_096);
         assert!(short.set_frame(256));
-        assert!(!short.set_frame(8_192), "a frame past its buffers was taken");
+        assert!(
+            !short.set_frame(8_192),
+            "a frame past its buffers was taken"
+        );
         assert_eq!(short.latency_samples(), 256);
         assert_eq!(short.hop(), 64);
         let mut fresh = Stft::with_frame(256);
@@ -539,7 +546,10 @@ mod tests {
         for sample in &input {
             let a = short.process(*sample, &mut nothing);
             let b = fresh.process(*sample, &mut nothing);
-            assert!((a - b).abs() < 1e-12, "a shortened frame is not a fresh one: {a} {b}");
+            assert!(
+                (a - b).abs() < 1e-12,
+                "a shortened frame is not a fresh one: {a} {b}"
+            );
         }
     }
 

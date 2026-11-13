@@ -239,8 +239,10 @@ impl Power {
     #[must_use]
     pub fn at(&self, phi: [f64; 3]) -> f64 {
         let top = self.top[0].mul_add(phi[0], self.top[1].mul_add(phi[1], self.top[2] * phi[2]));
-        let bottom =
-            self.bottom[0].mul_add(phi[0], self.bottom[1].mul_add(phi[1], self.bottom[2] * phi[2]));
+        let bottom = self.bottom[0].mul_add(
+            phi[0],
+            self.bottom[1].mul_add(phi[1], self.bottom[2] * phi[2]),
+        );
         if bottom > 0.0 {
             (top / bottom).max(0.0)
         } else {
@@ -487,10 +489,7 @@ fn csqrt(z: Complex) -> Complex {
 fn unit_roots(b: Complex) -> (Complex, Complex) {
     let discriminant = b * b - Complex::new(4.0, 0.0);
     let root = csqrt(discriminant);
-    (
-        (b + root) * 0.5,
-        (b - root) * 0.5,
-    )
+    ((b + root) * 0.5, (b - root) * 0.5)
 }
 
 /// The Butterworth pole pairs of order `order`: each pair's angle cosine (its section is
@@ -738,7 +737,12 @@ fn prototype(band: &BandShape) -> Prototype {
             }
         }
         Shape::LowShelf | Shape::HighShelf | Shape::TiltShelf => {
-            low_shelf(order_of(slope, 6.0, 1, 16), gain, resonance(band.q), &mut out);
+            low_shelf(
+                order_of(slope, 6.0, 1, 16),
+                gain,
+                resonance(band.q),
+                &mut out,
+            );
             // ⚠ `s → 1/s` turns the low shelf into the high one of the same gain (1 at DC,
             // `gain` far above); the tilt is that high shelf lowered by half its gain, so it is
             // level at its frequency.
@@ -794,7 +798,9 @@ pub fn design(band: &BandShape, how: Discretise, sample_rate: f64) -> Sections {
     for section in proto.as_slice() {
         let digital = match how {
             Discretise::Classic => bilinear(section, warp),
-            Discretise::Matched => matched(section, omega, period).unwrap_or_else(|| bilinear(section, warp)),
+            Discretise::Matched => {
+                matched(section, omega, period).unwrap_or_else(|| bilinear(section, warp))
+            }
         };
         out.push(digital);
     }
@@ -1189,7 +1195,9 @@ mod tests {
     }
 
     fn probes() -> impl Iterator<Item = f64> {
-        (0..=120).map(|k| 20.0 * 2f64.powf(f64::from(k) / 12.0)).filter(|hz| *hz < 20_000.0)
+        (0..=120)
+            .map(|k| 20.0 * 2f64.powf(f64::from(k) / 12.0))
+            .filter(|hz| *hz < 20_000.0)
     }
 
     #[test]
@@ -1223,7 +1231,11 @@ mod tests {
             }
         }
         // ⚠ The band pass's own floor is one order (6 dB/oct skirts), the cookbook's band pass.
-        let bp = design(&band(Shape::BandPass, 700.0, 0.0, 2.0, 6.0), Discretise::Classic, RATE);
+        let bp = design(
+            &band(Shape::BandPass, 700.0, 0.0, 2.0, 6.0),
+            Discretise::Classic,
+            RATE,
+        );
         for hz in probes() {
             let want = rbj_db(Shape::BandPass, 700.0, 0.0, 2.0, hz);
             if want > -60.0 {
@@ -1248,7 +1260,11 @@ mod tests {
         for shape_index in 0..SHAPES {
             let shape = Shape::from_index(shape_index);
             for slope in [6.0, 12.0, 18.0, 24.0, 36.0, 48.0, 72.0, 96.0, 15.0, 3.5] {
-                for (f0, gain, q) in [(1_000.0, 9.0, 1.0), (150.0, -12.0, 3.0), (6_000.0, 6.0, 0.5)] {
+                for (f0, gain, q) in [
+                    (1_000.0, 9.0, 1.0),
+                    (150.0, -12.0, 3.0),
+                    (6_000.0, 6.0, 0.5),
+                ] {
                     let b = band(shape, f0, gain, q, slope);
                     let sections = design(&b, Discretise::Classic, RATE);
                     for hz in probes() {
@@ -1316,7 +1332,9 @@ mod tests {
         ] {
             // ⚠ Odd orders as well as even: the odd ones are where the pole angles went wrong.
             for slope in [6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 48.0, 60.0, 90.0, 96.0] {
-                if slope < shape.slope_floor() || (slope % 12.0 != 0.0 && matches!(shape, Shape::Bell | Shape::Notch)) {
+                if slope < shape.slope_floor()
+                    || (slope % 12.0 != 0.0 && matches!(shape, Shape::Bell | Shape::Notch))
+                {
                     continue;
                 }
                 let q = if matches!(shape, Shape::Bell | Shape::BandPass | Shape::Notch) {
@@ -1325,7 +1343,9 @@ mod tests {
                     FRAC_1_SQRT_2
                 };
                 let b = band(shape, 1_000.0, -9.0, q, slope);
-                for hz in [31.0, 200.0, 700.0, 990.0, 1_000.0, 1_013.0, 1_500.0, 5_000.0, 60_000.0] {
+                for hz in [
+                    31.0, 200.0, 700.0, 990.0, 1_000.0, 1_013.0, 1_500.0, 5_000.0, 60_000.0,
+                ] {
                     let want = closed_form_db(&b, hz);
                     if want < -150.0 {
                         continue;
@@ -1346,7 +1366,11 @@ mod tests {
             for how in [Discretise::Classic, Discretise::Matched] {
                 // ⚠ Matched sections meet the prototype at their own frequencies, so a bell built
                 // of several reaches its gain within a few hundredths, not to the bit.
-                let room = if how == Discretise::Classic { 0.01 } else { 0.05 };
+                let room = if how == Discretise::Classic {
+                    0.01
+                } else {
+                    0.05
+                };
                 let bell = design(&band(Shape::Bell, 2_000.0, -10.0, 2.0, slope), how, RATE);
                 let centre = bell.db_at(2_000.0, RATE);
                 assert!((centre + 10.0).abs() < room, "{slope} {how:?}: {centre}");
@@ -1356,7 +1380,10 @@ mod tests {
                 assert!(bp.db_at(2_000.0, RATE).abs() < room, "{slope} {how:?}");
                 let all = design(&band(Shape::AllPass, 2_000.0, 0.0, 2.0, slope), how, RATE);
                 for hz in probes() {
-                    assert!(all.db_at(hz, RATE).abs() < 1e-6, "all pass {slope} {how:?} at {hz}");
+                    assert!(
+                        all.db_at(hz, RATE).abs() < 1e-6,
+                        "all pass {slope} {how:?} at {hz}"
+                    );
                 }
             }
         }
@@ -1365,8 +1392,12 @@ mod tests {
     #[test]
     fn a_steeper_cut_falls_faster_and_a_fraction_falls_between() {
         let at = |slope: f64| {
-            design(&band(Shape::LowCut, 1_000.0, 0.0, FRAC_1_SQRT_2, slope), Discretise::Classic, RATE)
-                .db_at(250.0, RATE)
+            design(
+                &band(Shape::LowCut, 1_000.0, 0.0, FRAC_1_SQRT_2, slope),
+                Discretise::Classic,
+                RATE,
+            )
+            .db_at(250.0, RATE)
         };
         // Two octaves under the corner: about 12 dB a 6 dB/oct.
         let mut last = 0.0;
@@ -1376,7 +1407,10 @@ mod tests {
             last = db;
         }
         let (twelve, fifteen, eighteen) = (at(12.0), at(15.0), at(18.0));
-        assert!(fifteen < twelve - 2.0 && fifteen > eighteen + 2.0, "{twelve} {fifteen} {eighteen}");
+        assert!(
+            fifteen < twelve - 2.0 && fifteen > eighteen + 2.0,
+            "{twelve} {fifteen} {eighteen}"
+        );
         // ⚠ 0 dB/oct is flat.
         assert!(at(0.0).abs() < 1e-9);
     }
@@ -1391,7 +1425,10 @@ mod tests {
             let sections = design(&wall, how, RATE);
             for hz in [100.0, 1_000.0, 3_000.0, 3_900.0] {
                 let db = sections.db_at(hz, RATE);
-                assert!((-0.06..=0.01).contains(&db), "{how:?} pass band at {hz}: {db}");
+                assert!(
+                    (-0.06..=0.01).contains(&db),
+                    "{how:?} pass band at {hz}: {db}"
+                );
             }
             assert!(sections.db_at(5_000.0, RATE) < -60.0, "{how:?}");
         }
@@ -1399,7 +1436,11 @@ mod tests {
 
     #[test]
     fn a_tilt_shelf_is_level_at_its_frequency_and_a_flat_tilt_is_flat_past_its_ends() {
-        let tilt = design(&band(Shape::TiltShelf, 1_000.0, 12.0, FRAC_1_SQRT_2, 12.0), Discretise::Classic, RATE);
+        let tilt = design(
+            &band(Shape::TiltShelf, 1_000.0, 12.0, FRAC_1_SQRT_2, 12.0),
+            Discretise::Classic,
+            RATE,
+        );
         assert!(tilt.db_at(1_000.0, RATE).abs() < 1e-6);
         assert!((tilt.db_at(20.0, RATE) + 6.0).abs() < 0.1);
         assert!((tilt.db_at(19_000.0, RATE) - 6.0).abs() < 0.2);
@@ -1418,7 +1459,10 @@ mod tests {
         // by z = e^(sT) — never a fit of basis functions to a curve. A matched bell at 6 kHz: each
         // digital pole pair's radius is e^(σT) of an analogue pole pair of the same prototype.
         let b = band(Shape::Bell, 6_000.0, 9.0, 1.5, 24.0);
-        let proto = prototype(&BandShape { freq_hz: 6_000.0, ..b });
+        let proto = prototype(&BandShape {
+            freq_hz: 6_000.0,
+            ..b
+        });
         let sections = design(&b, Discretise::Matched, RATE);
         assert_eq!(sections.count, proto.count);
         let omega = TAU * 6_000.0;
@@ -1430,7 +1474,11 @@ mod tests {
             }
             let sigma = -d1 / (2.0 * d2) * omega;
             let want = (2.0 * sigma / RATE).exp();
-            assert!((section.a2 - want).abs() < 1e-12, "{} against {want}", section.a2);
+            assert!(
+                (section.a2 - want).abs() < 1e-12,
+                "{} against {want}",
+                section.a2
+            );
         }
     }
 
@@ -1443,8 +1491,14 @@ mod tests {
         let hz = 18_000.0;
         let want = analog_db(&b, hz);
         let (c, m) = (classic.db_at(hz, RATE), matched.db_at(hz, RATE));
-        assert!((m - want).abs() < (c - want).abs(), "matched {m} classic {c} analogue {want}");
-        assert!((m - want).abs() < 1.0, "matched {m} against the prototype's {want}");
+        assert!(
+            (m - want).abs() < (c - want).abs(),
+            "matched {m} classic {c} analogue {want}"
+        );
+        assert!(
+            (m - want).abs() < 1.0,
+            "matched {m} against the prototype's {want}"
+        );
         assert!((matched.db_at(12_000.0, RATE) - 12.0).abs() < 0.01);
     }
 
@@ -1461,8 +1515,14 @@ mod tests {
                                 for section in s.as_slice() {
                                     assert!(section.finite());
                                     // Stable: |a2| < 1 and |a1| < 1 + a2.
-                                    assert!(section.a2.abs() < 1.0 + 1e-12, "{b:?} {how:?} {section:?}");
-                                    assert!(section.a1.abs() <= 1.0 + section.a2 + 1e-9, "{b:?} {how:?} {section:?}");
+                                    assert!(
+                                        section.a2.abs() < 1.0 + 1e-12,
+                                        "{b:?} {how:?} {section:?}"
+                                    );
+                                    assert!(
+                                        section.a1.abs() <= 1.0 + section.a2 + 1e-9,
+                                        "{b:?} {how:?} {section:?}"
+                                    );
                                 }
                             }
                         }

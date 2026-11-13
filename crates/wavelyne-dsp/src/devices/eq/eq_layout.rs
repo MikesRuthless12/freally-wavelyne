@@ -24,7 +24,8 @@ const EVERY_FROM: usize = MORE_FROM + (BANDS - OLD_BANDS) * PER_BAND;
 const EVERY: usize = 16;
 /// Where the device-wide controls begin.
 const GLOBAL_FROM: usize = EVERY_FROM + BANDS * EVERY;
-/// How many controls in all.
+/// How many controls in all — what the tests hold the registry's list to.
+#[cfg(test)]
 pub(crate) const PARAMS: usize = GLOBAL_FROM + 16;
 
 /// A band's own controls, by what they are.
@@ -335,7 +336,12 @@ mod tests {
         for band in 0..BANDS {
             for (field, id) in fields {
                 let index = band_index(band, field);
-                assert_eq!(spec.params[index].id, format!("{id}{}", band + 1), "band {} {field:?}", band + 1);
+                assert_eq!(
+                    spec.params[index].id,
+                    format!("{id}{}", band + 1),
+                    "band {} {field:?}",
+                    band + 1
+                );
                 assert!(!seen[index], "two fields at {index}");
                 seen[index] = true;
             }
@@ -371,21 +377,40 @@ mod tests {
         // ⛔ A project saved before TASK-621 stored a band's shape as 0–5: each must still name
         // the shape it named.
         let spec = registry::find("eq").expect("in the roster");
-        let old = ["Low cut", "Low shelf", "Bell", "High shelf", "High cut", "Notch"];
+        let old = [
+            "Low cut",
+            "Low shelf",
+            "Bell",
+            "High shelf",
+            "High cut",
+            "Notch",
+        ];
         for band in 0..BANDS {
             let choices = spec.params[band_index(band, Field::Shape)].choices;
             assert_eq!(&choices[..6], &old, "band {}", band + 1);
             for (index, _) in old.iter().enumerate() {
                 assert_eq!(
                     Shape::from_index(index),
-                    [Shape::LowCut, Shape::LowShelf, Shape::Bell, Shape::HighShelf, Shape::HighCut, Shape::Notch][index]
+                    [
+                        Shape::LowCut,
+                        Shape::LowShelf,
+                        Shape::Bell,
+                        Shape::HighShelf,
+                        Shape::HighCut,
+                        Shape::Notch
+                    ][index]
                 );
             }
         }
         // ⚠ And bands 1–4 start on, as they always sounded; 5–24 start off.
         for band in 0..BANDS {
             let default = spec.params[band_index(band, Field::On)].default;
-            assert_eq!(default, if band < OLD_BANDS { 1.0 } else { 0.0 }, "band {}", band + 1);
+            assert_eq!(
+                default,
+                if band < OLD_BANDS { 1.0 } else { 0.0 },
+                "band {}",
+                band + 1
+            );
         }
     }
 }

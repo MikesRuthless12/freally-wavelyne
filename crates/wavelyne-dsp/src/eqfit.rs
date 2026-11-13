@@ -75,14 +75,22 @@ fn add_band(band: &FittedBand, hz: &[f64], rate: f64, out: &mut [f64], sign: f64
 /// The parameters of one band the refinement moves: log2 of its frequency, its gain, log2 of
 /// its Q.
 fn to_params(band: &FittedBand) -> [f64; 3] {
-    [band.freq_hz.max(1.0).log2(), band.gain_db, band.q.max(0.01).log2()]
+    [
+        band.freq_hz.max(1.0).log2(),
+        band.gain_db,
+        band.q.max(0.01).log2(),
+    ]
 }
 
 fn from_params(shape: Shape, p: [f64; 3]) -> FittedBand {
     FittedBand {
         shape,
         freq_hz: p[0].exp2().clamp(20.0, 20_000.0),
-        gain_db: if shape.has_gain() { p[1].clamp(-24.0, 24.0) } else { 0.0 },
+        gain_db: if shape.has_gain() {
+            p[1].clamp(-24.0, 24.0)
+        } else {
+            0.0
+        },
         q: p[2].exp2().clamp(0.1, 18.0),
     }
 }
@@ -305,7 +313,13 @@ fn pick(hz: &[f64], residual: &[f64]) -> FittedBand {
 pub fn sketch(curve: &[(f64, f64)], sample_rate: f64, most: usize) -> Vec<FittedBand> {
     let hz: Vec<f64> = curve.iter().map(|(f, _)| *f).collect();
     let target: Vec<f64> = curve.iter().map(|(_, db)| *db).collect();
-    fit(&hz, &target, sample_rate, most.min(MOST_BANDS), SKETCH_TOLERANCE_DB)
+    fit(
+        &hz,
+        &target,
+        sample_rate,
+        most.min(MOST_BANDS),
+        SKETCH_TOLERANCE_DB,
+    )
 }
 
 fn fit(hz: &[f64], target: &[f64], rate: f64, most: usize, tolerance: f64) -> Vec<FittedBand> {
@@ -343,7 +357,12 @@ fn fit(hz: &[f64], target: &[f64], rate: f64, most: usize, tolerance: f64) -> Ve
 /// frequencies — as a curve: the difference, smoothed by `octaves` (a sixth to a third is usual),
 /// held to ±`most_db`.
 #[must_use]
-pub fn match_curve(reference: &[(f64, f64)], this: &[(f64, f64)], octaves: f64, most_db: f64) -> Vec<(f64, f64)> {
+pub fn match_curve(
+    reference: &[(f64, f64)],
+    this: &[(f64, f64)],
+    octaves: f64,
+    most_db: f64,
+) -> Vec<(f64, f64)> {
     let difference: Vec<f64> = reference
         .iter()
         .zip(this)
@@ -438,7 +457,9 @@ pub fn grab(spectrum: &[(f64, f64)], at_hz: f64, reach: f64) -> Option<Grabbed> 
     while high + 1 < spectrum.len() && spectrum[high].1 > top - 3.0 {
         high += 1;
     }
-    let octaves = (spectrum[high].0 / spectrum[low].0.max(1e-9)).log2().max(0.02);
+    let octaves = (spectrum[high].0 / spectrum[low].0.max(1e-9))
+        .log2()
+        .max(0.02);
     let ratio = octaves.exp2();
     Some(Grabbed {
         freq_hz,
@@ -452,7 +473,12 @@ pub fn grab(spectrum: &[(f64, f64)], at_hz: f64, reach: f64) -> Option<Grabbed> 
 /// `prominence_db` over its surroundings becomes a bell at its frequency and width, cutting it by
 /// `amount` (0–1) of how far it stands out, the most prominent first, at most `most`.
 #[must_use]
-pub fn find_resonances(spectrum: &[(f64, f64)], prominence_db: f64, amount: f64, most: usize) -> Vec<FittedBand> {
+pub fn find_resonances(
+    spectrum: &[(f64, f64)],
+    prominence_db: f64,
+    amount: f64,
+    most: usize,
+) -> Vec<FittedBand> {
     let mut found: Vec<(f64, FittedBand)> = Vec::new();
     for index in 1..spectrum.len().saturating_sub(1) {
         let (hz, db) = spectrum[index];
@@ -461,7 +487,9 @@ pub fn find_resonances(spectrum: &[(f64, f64)], prominence_db: f64, amount: f64,
         }
         // ⚠ Reaching half an octave either way, so its sides are walked far enough to find its
         // floor — and a lesser peak beside a greater one is the greater one's, not its own.
-        let Some(peak) = grab(spectrum, hz, 0.5) else { continue };
+        let Some(peak) = grab(spectrum, hz, 0.5) else {
+            continue;
+        };
         if (peak.freq_hz - hz).abs() > f64::EPSILON || peak.prominence_db < prominence_db {
             continue;
         }
@@ -484,8 +512,14 @@ pub fn find_resonances(spectrum: &[(f64, f64)], prominence_db: f64, amount: f64,
 /// each a low cut and high cut at 12 dB/oct (Q √½) put there. `None` for an end the content
 /// reaches.
 #[must_use]
-pub fn suggest_cuts(spectrum: &[(f64, f64)], below_db: f64) -> (Option<FittedBand>, Option<FittedBand>) {
-    let loudest = spectrum.iter().map(|(_, db)| *db).fold(f64::NEG_INFINITY, f64::max);
+pub fn suggest_cuts(
+    spectrum: &[(f64, f64)],
+    below_db: f64,
+) -> (Option<FittedBand>, Option<FittedBand>) {
+    let loudest = spectrum
+        .iter()
+        .map(|(_, db)| *db)
+        .fold(f64::NEG_INFINITY, f64::max);
     let floor = loudest - below_db.abs();
     let first = spectrum.iter().position(|(_, db)| *db >= floor);
     let last = spectrum.iter().rposition(|(_, db)| *db >= floor);
@@ -507,7 +541,13 @@ pub fn suggest_cuts(spectrum: &[(f64, f64)], below_db: f64) -> (Option<FittedBan
 /// ⛔⛔ **Collisions between this instance's spectrum and another's** (D1): `out[i]` is set where
 /// both level curves stand above `floor_db` and within `within_db` of each other at band `i`.
 /// A comparison of two raw magnitude curves and nothing else.
-pub fn collisions(this_db: &[f32], other_db: &[f32], floor_db: f32, within_db: f32, out: &mut [bool]) {
+pub fn collisions(
+    this_db: &[f32],
+    other_db: &[f32],
+    floor_db: f32,
+    within_db: f32,
+    out: &mut [bool],
+) {
     for ((slot, mine), theirs) in out.iter_mut().zip(this_db).zip(other_db) {
         *slot = *mine > floor_db && *theirs > floor_db && (mine - theirs).abs() <= within_db;
     }
@@ -603,17 +643,45 @@ mod tests {
         // within 0.5 dB everywhere, with no more bands than drew it.
         let hz = grid(160);
         let drawn = [
-            FittedBand { shape: Shape::LowShelf, freq_hz: 120.0, gain_db: 4.0, q: 0.707 },
-            FittedBand { shape: Shape::Bell, freq_hz: 400.0, gain_db: -6.0, q: 2.0 },
-            FittedBand { shape: Shape::Bell, freq_hz: 2_500.0, gain_db: 5.0, q: 1.0 },
-            FittedBand { shape: Shape::HighShelf, freq_hz: 9_000.0, gain_db: -3.0, q: 0.707 },
+            FittedBand {
+                shape: Shape::LowShelf,
+                freq_hz: 120.0,
+                gain_db: 4.0,
+                q: 0.707,
+            },
+            FittedBand {
+                shape: Shape::Bell,
+                freq_hz: 400.0,
+                gain_db: -6.0,
+                q: 2.0,
+            },
+            FittedBand {
+                shape: Shape::Bell,
+                freq_hz: 2_500.0,
+                gain_db: 5.0,
+                q: 1.0,
+            },
+            FittedBand {
+                shape: Shape::HighShelf,
+                freq_hz: 9_000.0,
+                gain_db: -3.0,
+                q: 0.707,
+            },
         ];
         let target = bands_db(&drawn, &hz, RATE);
         let curve: Vec<(f64, f64)> = hz.iter().copied().zip(target.iter().copied()).collect();
         let bands = sketch(&curve, RATE, MOST_BANDS);
         let error = worst(&bands, &hz, &target, RATE);
-        assert!(error <= SKETCH_TOLERANCE_DB, "{} bands, {error:.3} dB off: {bands:?}", bands.len());
-        assert!(bands.len() <= drawn.len(), "{} bands for a curve four drew: {bands:?}", bands.len());
+        assert!(
+            error <= SKETCH_TOLERANCE_DB,
+            "{} bands, {error:.3} dB off: {bands:?}",
+            bands.len()
+        );
+        assert!(
+            bands.len() <= drawn.len(),
+            "{} bands for a curve four drew: {bands:?}",
+            bands.len()
+        );
     }
 
     #[test]
@@ -624,13 +692,20 @@ mod tests {
             .iter()
             .map(|f| {
                 let x = (f / 20.0).log2() / 1_000f64.log2();
-                (*f, 6.0 * (core::f64::consts::TAU * x).sin() * (1.0 - x) + 2.0 * x)
+                (
+                    *f,
+                    6.0 * (core::f64::consts::TAU * x).sin() * (1.0 - x) + 2.0 * x,
+                )
             })
             .collect();
         let bands = sketch(&curve, RATE, MOST_BANDS);
         let target: Vec<f64> = curve.iter().map(|(_, db)| *db).collect();
         let error = worst(&bands, &hz, &target, RATE);
-        assert!(error <= SKETCH_TOLERANCE_DB, "{} bands, {error:.3} dB off", bands.len());
+        assert!(
+            error <= SKETCH_TOLERANCE_DB,
+            "{} bands, {error:.3} dB off",
+            bands.len()
+        );
         // ⛔ D2: every band is an ordinary parametric band of the EQ.
         for band in &bands {
             assert!(matches!(
@@ -646,17 +721,28 @@ mod tests {
     fn a_match_brings_one_spectrum_to_the_other() {
         let hz = grid(120);
         // A "reference" brighter and thinner than "this".
-        let this: Vec<(f64, f64)> = hz.iter().map(|f| (*f, -20.0 - 3.0 * (f / 1_000.0).log2())).collect();
+        let this: Vec<(f64, f64)> = hz
+            .iter()
+            .map(|f| (*f, -20.0 - 3.0 * (f / 1_000.0).log2()))
+            .collect();
         let reference: Vec<(f64, f64)> = hz
             .iter()
-            .map(|f| (*f, -20.0 - 3.0 * (f / 1_000.0).log2() + 4.0 * ((f / 6_000.0).log2() * 1.5).tanh()))
+            .map(|f| {
+                (
+                    *f,
+                    -20.0 - 3.0 * (f / 1_000.0).log2() + 4.0 * ((f / 6_000.0).log2() * 1.5).tanh(),
+                )
+            })
             .collect();
         let bands = match_bands(&reference, &this, 1.0, RATE);
         assert!(!bands.is_empty());
         let correction = bands_db(&bands, &hz, RATE);
         let curve = match_curve(&reference, &this, 2.0 / 3.0 - 0.5, 24.0);
         for ((_, want), got) in curve.iter().zip(&correction) {
-            assert!((want - got).abs() <= 0.5 + 1e-9, "matched {got:.2} against {want:.2}");
+            assert!(
+                (want - got).abs() <= 0.5 + 1e-9,
+                "matched {got:.2} against {want:.2}"
+            );
         }
         // Less detail, fewer bands.
         assert!(match_bands(&reference, &this, 0.0, RATE).len() <= 1);
@@ -665,11 +751,23 @@ mod tests {
     #[test]
     fn a_grab_finds_the_peak_and_its_width() {
         let hz = grid(400);
-        let peak = FittedBand { shape: Shape::Bell, freq_hz: 3_150.0, gain_db: 12.0, q: 6.0 };
+        let peak = FittedBand {
+            shape: Shape::Bell,
+            freq_hz: 3_150.0,
+            gain_db: 12.0,
+            q: 6.0,
+        };
         let floor = bands_db(&[peak], &hz, RATE);
-        let spectrum: Vec<(f64, f64)> = hz.iter().zip(&floor).map(|(f, db)| (*f, db - 40.0)).collect();
+        let spectrum: Vec<(f64, f64)> = hz
+            .iter()
+            .zip(&floor)
+            .map(|(f, db)| (*f, db - 40.0))
+            .collect();
         let grabbed = grab(&spectrum, 2_800.0, 0.5).expect("a peak");
-        assert!((grabbed.freq_hz / 3_150.0).log2().abs() < 0.03, "{grabbed:?}");
+        assert!(
+            (grabbed.freq_hz / 3_150.0).log2().abs() < 0.03,
+            "{grabbed:?}"
+        );
         assert!((grabbed.prominence_db - 12.0).abs() < 0.5, "{grabbed:?}");
         assert!(grabbed.q > 2.0, "{grabbed:?}");
     }
@@ -678,20 +776,53 @@ mod tests {
     fn resonances_are_found_and_the_ends_suggested() {
         let hz = grid(500);
         let rings = [
-            FittedBand { shape: Shape::Bell, freq_hz: 450.0, gain_db: 9.0, q: 8.0 },
-            FittedBand { shape: Shape::Bell, freq_hz: 3_200.0, gain_db: 14.0, q: 12.0 },
-            FittedBand { shape: Shape::Bell, freq_hz: 9_000.0, gain_db: 2.0, q: 10.0 },
+            FittedBand {
+                shape: Shape::Bell,
+                freq_hz: 450.0,
+                gain_db: 9.0,
+                q: 8.0,
+            },
+            FittedBand {
+                shape: Shape::Bell,
+                freq_hz: 3_200.0,
+                gain_db: 14.0,
+                q: 12.0,
+            },
+            FittedBand {
+                shape: Shape::Bell,
+                freq_hz: 9_000.0,
+                gain_db: 2.0,
+                q: 10.0,
+            },
         ];
         let body = [
-            FittedBand { shape: Shape::LowCut, freq_hz: 80.0, gain_db: 0.0, q: 0.707 },
-            FittedBand { shape: Shape::HighCut, freq_hz: 6_000.0, gain_db: 0.0, q: 0.707 },
+            FittedBand {
+                shape: Shape::LowCut,
+                freq_hz: 80.0,
+                gain_db: 0.0,
+                q: 0.707,
+            },
+            FittedBand {
+                shape: Shape::HighCut,
+                freq_hz: 6_000.0,
+                gain_db: 0.0,
+                q: 0.707,
+            },
         ];
         let mut all = rings.to_vec();
         all.extend(body);
-        let spectrum: Vec<(f64, f64)> = hz.iter().copied().zip(bands_db(&all, &hz, RATE).into_iter().map(|db| db - 30.0)).collect();
+        let spectrum: Vec<(f64, f64)> = hz
+            .iter()
+            .copied()
+            .zip(bands_db(&all, &hz, RATE).into_iter().map(|db| db - 30.0))
+            .collect();
         let found = find_resonances(&spectrum, 6.0, 0.5, 8);
         assert_eq!(found.len(), 2, "{found:?}");
-        assert!((found[0].freq_hz / 3_200.0).log2().abs() < 0.03 && (found[0].gain_db + 7.0).abs() < 0.6, "{found:?}");
+        assert!(
+            (found[0].freq_hz / 3_200.0).log2().abs() < 0.03
+                && (found[0].gain_db + 7.0).abs() < 0.6,
+            "{found:?}"
+        );
         assert!((found[1].freq_hz / 450.0).log2().abs() < 0.03, "{found:?}");
         let (low, high) = suggest_cuts(&spectrum, 30.0);
         let (low, high) = (low.expect("a low cut"), high.expect("a high cut"));
@@ -726,8 +857,14 @@ mod tests {
         assert_eq!(note, 69);
         assert!((cents - 19.56).abs() < 0.1, "{cents}");
         assert!((snap_to_note(450.0) - 440.0).abs() < 1e-9);
-        assert!((snap_to_note(5.0) - note_hz(21.0)).abs() < 1e-9, "below A0 snaps to A0");
-        assert!((snap_to_note(9_000.0) - note_hz(108.0)).abs() < 1e-9, "above C8 snaps to C8");
+        assert!(
+            (snap_to_note(5.0) - note_hz(21.0)).abs() < 1e-9,
+            "below A0 snaps to A0"
+        );
+        assert!(
+            (snap_to_note(9_000.0) - note_hz(108.0)).abs() < 1e-9,
+            "above C8 snaps to C8"
+        );
         assert!((parse_note("A4").expect("a note") - 440.0).abs() < 1e-9);
         assert!((parse_note("c#3").expect("a note") - note_hz(49.0)).abs() < 1e-9);
         assert!((parse_note("Eb2").expect("a note") - note_hz(39.0)).abs() < 1e-9);

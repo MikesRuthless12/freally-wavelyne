@@ -167,7 +167,8 @@ impl EqDevice {
     fn refresh(&mut self) {
         (self.globals, self.settings) = eq_layout::read(&self.params);
         let g = self.globals;
-        self.chain.set(&self.settings, Self::how(g.mode), g.bell_q, g.auto_release);
+        self.chain
+            .set(&self.settings, Self::how(g.mode), g.bell_q, g.auto_release);
         self.frames.touch();
         self.auto_gain_db = self.auto_gain();
         let output_db = self.params.get(W_OUTPUT) + self.auto_gain_db;
@@ -196,7 +197,9 @@ impl EqDevice {
             self.solo = Sections::NONE;
             return;
         };
-        let Some(shape) = self.chain.shape_now(band, false) else { return };
+        let Some(shape) = self.chain.shape_now(band, false) else {
+            return;
+        };
         self.solo = if trigger {
             let listen = self.settings[band].listen;
             eqdesign::detector(&shape, listen, self.rate)
@@ -249,7 +252,12 @@ impl EqDevice {
     /// ⛔ The bands' response at `freq_hz` for a centred source, at the left and right outputs:
     /// the left/right bands, then the mid/side ones (the chain's order). `magnitude_only` reads
     /// each band's size alone (linear phase).
-    fn respond(&self, designs: &[(Sections, Place); BANDS], freq_hz: f64, magnitude_only: bool) -> (Complex, Complex) {
+    fn respond(
+        &self,
+        designs: &[(Sections, Place); BANDS],
+        freq_hz: f64,
+        magnitude_only: bool,
+    ) -> (Complex, Complex) {
         let mut lanes = [Complex::ONE; 4];
         for (sections, place) in designs {
             if sections.count == 0 {
@@ -270,7 +278,11 @@ impl EqDevice {
                 Place::Side => lanes[3] = lanes[3] * h,
             }
         }
-        let (l_in, r_in) = if self.globals.mid_side_mics { (2.0, 0.0) } else { (1.0, 1.0) };
+        let (l_in, r_in) = if self.globals.mid_side_mics {
+            (2.0, 0.0)
+        } else {
+            (1.0, 1.0)
+        };
         let l = lanes[0] * l_in;
         let r = lanes[1] * r_in;
         let mid = (l + r) * 0.5 * lanes[2];
@@ -285,7 +297,8 @@ impl EqDevice {
         if g.mode == Mode::Linear {
             return self.frames.linear_frame_for(g.resolution);
         }
-        let spectral = (0..BANDS).any(|band| eq_layout::band_setting(&self.params, band, 1.0).is_spectral());
+        let spectral =
+            (0..BANDS).any(|band| eq_layout::band_setting(&self.params, band, 1.0).is_spectral());
         if spectral {
             self.frames.grid()
         } else {
@@ -355,7 +368,8 @@ impl EqDevice {
                 }
             }
             if spectral {
-                self.frames.spectral(left, right, key, &self.chain, &g, keyed);
+                self.frames
+                    .spectral(left, right, key, &self.chain, &g, keyed);
             } else {
                 self.frames.idle();
             }
@@ -367,7 +381,11 @@ impl EqDevice {
                 {
                     for (y, s) in lane[..frames].iter_mut().zip(&shadow[..frames]) {
                         let change = if running { *s } else { 0.0 };
-                        *y = if spectral { *y + path.tick(change) } else { change };
+                        *y = if spectral {
+                            *y + path.tick(change)
+                        } else {
+                            change
+                        };
                     }
                 }
             }
@@ -433,7 +451,9 @@ impl EqDevice {
             }
             Character::Rich => {
                 let coefficient = (-core::f64::consts::TAU * RICH_DC_HZ / self.rate).exp();
-                for (lane, (last_in, last_out)) in [left, right].into_iter().zip(self.rich.iter_mut()) {
+                for (lane, (last_in, last_out)) in
+                    [left, right].into_iter().zip(self.rich.iter_mut())
+                {
                     for y in lane.iter_mut() {
                         let held = y.clamp(-CHARACTER_HOLD, CHARACTER_HOLD);
                         let square = RICH_SQUARE * held * held;
@@ -497,8 +517,13 @@ impl EqDevice {
         let design = |moving: bool| -> [(Sections, Place); BANDS] {
             core::array::from_fn(|band| {
                 let set = &settings[band];
-                let offset = if moving && set.is_dynamic() { offsets[band] } else { 0.0 };
-                let sounds = set.on && (!set.shape.has_gain() || set.gain_db != 0.0 || offset != 0.0);
+                let offset = if moving && set.is_dynamic() {
+                    offsets[band]
+                } else {
+                    0.0
+                };
+                let sounds =
+                    set.on && (!set.shape.has_gain() || set.gain_db != 0.0 || offset != 0.0);
                 if sounds {
                     let shape = shape_of(set, set.freq_hz, set.gain_db + offset, set.q, g.bell_q);
                     (eqdesign::design(&shape, how, self.rate), set.place)
@@ -545,7 +570,9 @@ impl EqDevice {
     fn jump(&mut self) {
         self.refresh();
         self.chain.jump();
-        self.output.jump(level::from_db(self.params.get(W_OUTPUT) + self.auto_gain_db));
+        self.output.jump(level::from_db(
+            self.params.get(W_OUTPUT) + self.auto_gain_db,
+        ));
         self.pan.jump(self.globals.pan.clamp(-1.0, 1.0));
         self.mix.jump(self.globals.mix.clamp(0.0, 1.0));
         self.solo_lanes = [[State::default(); MAX_SECTIONS]; CHANNELS];
@@ -734,7 +761,14 @@ mod tests {
     }
 
     /// Band `band` (1-based) on as `shape` at `freq`, `gain`, `q`, `slope`.
-    fn band(band: usize, shape: f64, freq: f64, gain: f64, q: f64, slope: f64) -> Vec<(usize, f64)> {
+    fn band(
+        band: usize,
+        shape: f64,
+        freq: f64,
+        gain: f64,
+        q: f64,
+        slope: f64,
+    ) -> Vec<(usize, f64)> {
         vec![
             (at(band, Field::On), 1.0),
             (at(band, Field::Shape), shape),
@@ -748,7 +782,10 @@ mod tests {
     /// The change at `freq` from `input` to `output` over the second half, dB.
     fn change_db(input: &[f64], output: &[f64], freq: f64) -> f64 {
         let half = input.len() / 2..input.len();
-        level::to_db(magnitude_at(&output[half.clone()], freq, RATE) / magnitude_at(&input[half], freq, RATE))
+        level::to_db(
+            magnitude_at(&output[half.clone()], freq, RATE)
+                / magnitude_at(&input[half], freq, RATE),
+        )
     }
 
     #[test]
@@ -759,8 +796,14 @@ mod tests {
         assert_eq!(device.latency_samples(), 0);
         let (left, right) = crate::testing::host_signal(9_000);
         let (out_left, out_right) = render_stereo(&mut device, &left, &right, 480);
-        assert!(left.iter().zip(&out_left).all(|(a, b)| a.to_bits() == b.to_bits()));
-        assert!(right.iter().zip(&out_right).all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert!(left
+            .iter()
+            .zip(&out_left)
+            .all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert!(right
+            .iter()
+            .zip(&out_right)
+            .all(|(a, b)| a.to_bits() == b.to_bits()));
     }
 
     #[test]
@@ -770,7 +813,10 @@ mod tests {
         let drawn = device.curve_db_at(1_000.0).expect("a curve");
         assert!((drawn - 9.0).abs() < 0.05, "drawn {drawn:.3}");
         let measured = measure_db_at(&mut device, 1_000.0, RATE);
-        assert!((measured - drawn).abs() < 0.1, "drawn {drawn:.3}, measured {measured:.3}");
+        assert!(
+            (measured - drawn).abs() < 0.1,
+            "drawn {drawn:.3}, measured {measured:.3}"
+        );
     }
 
     #[test]
@@ -821,7 +867,10 @@ mod tests {
                 "at {probe} Hz: minimum phase {a:.3} dB, linear phase {b:.3} dB"
             );
             let drawn = eq(&linear).curve_db_at(probe).expect("a curve");
-            assert!((b - drawn).abs() < 0.05, "linear at {probe} Hz: drawn {drawn:.3}, measured {b:.3}");
+            assert!(
+                (b - drawn).abs() < 0.05,
+                "linear at {probe} Hz: drawn {drawn:.3}, measured {b:.3}"
+            );
         }
     }
 
@@ -841,17 +890,33 @@ mod tests {
     fn every_mode_has_the_latency_it_declares() {
         // ⛔ Latency per mode, measured = declared.
         let bell = band(5, 2.0, 1_000.0, 6.0, 1.0, 12.0);
-        for (mode, resolution) in [(0.0, 0), (1.0, 0), (2.0, 0), (2.0, 1), (2.0, 2), (2.0, 3), (2.0, 4)] {
+        for (mode, resolution) in [
+            (0.0, 0),
+            (1.0, 0),
+            (2.0, 0),
+            (2.0, 1),
+            (2.0, 2),
+            (2.0, 3),
+            (2.0, 4),
+        ] {
             let mut settings = bell.clone();
             settings.push((G_PHASE_MODE, mode));
             #[allow(clippy::cast_precision_loss)]
             settings.push((G_RESOLUTION, resolution as f64));
             let mut device = eq(&settings);
             let declared = device.latency_samples() as usize;
-            let want = if mode > 1.5 { frame_at(RESOLUTIONS[resolution], RATE) } else { 0 };
+            let want = if mode > 1.5 {
+                frame_at(RESOLUTIONS[resolution], RATE)
+            } else {
+                0
+            };
             assert_eq!(declared, want, "mode {mode} resolution {resolution}");
             if mode > 1.5 {
-                assert_eq!(peak_of(&mut device), declared, "mode {mode} resolution {resolution}");
+                assert_eq!(
+                    peak_of(&mut device),
+                    declared,
+                    "mode {mode} resolution {resolution}"
+                );
             }
         }
         // A spectral band gives the minimum-phase modes the spectral frames' latency.
@@ -917,7 +982,10 @@ mod tests {
             .expect("63 %");
         #[allow(clippy::cast_precision_loss)]
         let attack = (rise_to - rise_from) as f64 * ms_per_step;
-        assert!((attack - 50.0).abs() < 2.5, "attack measured {attack:.2} ms against 50");
+        assert!(
+            (attack - 50.0).abs() < 2.5,
+            "attack measured {attack:.2} ms against 50"
+        );
         let fall_from = trace.iter().rposition(|o| *o < -11.95).expect("held");
         let fall_to = fall_from
             + trace[fall_from..]
@@ -926,7 +994,10 @@ mod tests {
                 .expect("37 %");
         #[allow(clippy::cast_precision_loss)]
         let release = (fall_to - fall_from) as f64 * ms_per_step;
-        assert!((release - 200.0).abs() < 10.0, "release measured {release:.2} ms against 200");
+        assert!(
+            (release - 200.0).abs() < 10.0,
+            "release measured {release:.2} ms against 200"
+        );
     }
 
     #[test]
@@ -938,7 +1009,10 @@ mod tests {
             let input = steps(4_000.0, &[(1.0, db)]);
             let (out, _) = render_stereo(&mut device, &input, &input, 480);
             let change = change_db(&input, &out, 4_000.0);
-            assert!((change - cut).abs() < 0.2, "at {db} dBFS the band moved {change:.2} dB");
+            assert!(
+                (change - cut).abs() < 0.2,
+                "at {db} dBFS the band moved {change:.2} dB"
+            );
         }
         let mut keyed = dynamic_bell(1.0, 150.0);
         keyed.push((at(5, Field::Key), 1.0));
@@ -947,7 +1021,11 @@ mod tests {
         let key = steps(4_000.0, &[(1.0, -6.0)]);
         let mut left = input.clone();
         let mut right = input.clone();
-        for ((l, r), k) in left.chunks_mut(480).zip(right.chunks_mut(480)).zip(key.chunks(480)) {
+        for ((l, r), k) in left
+            .chunks_mut(480)
+            .zip(right.chunks_mut(480))
+            .zip(key.chunks(480))
+        {
             let mut block = Block {
                 lanes: [l, r],
                 notes: &[],
@@ -956,7 +1034,10 @@ mod tests {
             device.process_keyed(&mut block, [k, k]);
         }
         let change = change_db(&input, &left, 4_000.0);
-        assert!((change + 12.0).abs() < 0.2, "a quiet tone under a loud key moved {change:.2} dB");
+        assert!(
+            (change + 12.0).abs() < 0.2,
+            "a quiet tone under a loud key moved {change:.2} dB"
+        );
     }
 
     #[test]
@@ -975,8 +1056,14 @@ mod tests {
             device.chain.offsets(&mut offsets);
             offsets[4]
         };
-        assert!(moved(&tone, &tone).abs() < 1e-9, "a centred tone moved a band keyed from the side");
-        assert!((moved(&tone, &silence) + 12.0).abs() < 0.1, "a one-sided tone did not move it");
+        assert!(
+            moved(&tone, &tone).abs() < 1e-9,
+            "a centred tone moved a band keyed from the side"
+        );
+        assert!(
+            (moved(&tone, &silence) + 12.0).abs() < 0.1,
+            "a one-sided tone did not move it"
+        );
     }
 
     #[test]
@@ -1004,8 +1091,14 @@ mod tests {
         let heard = |freq: f64| magnitude_at(&out[tail.clone()], freq, RATE);
         let quiet_change = level::to_db(heard(2_000.0) / level::from_db(-45.0));
         let loud_change = level::to_db(heard(3_200.0) / level::from_db(-12.0));
-        assert!(quiet_change.abs() < 0.25, "the tone under the threshold moved {quiet_change:.3} dB");
-        assert!(loud_change < -9.0, "the resonance over it was cut only {loud_change:.2} dB");
+        assert!(
+            quiet_change.abs() < 0.25,
+            "the tone under the threshold moved {quiet_change:.3} dB"
+        );
+        assert!(
+            loud_change < -9.0,
+            "the resonance over it was cut only {loud_change:.2} dB"
+        );
         // ⛔ D3's pin: real gains on the bins — the quiet tone comes out the input delayed by the
         // frames, its phase not turned (a minimum-phase filter built from the gains would turn it).
         let omega = core::f64::consts::TAU * 2_000.0 / RATE;
@@ -1022,7 +1115,10 @@ mod tests {
         let delayed: Vec<f64> = tail.clone().map(|n| quiet[n - latency]).collect();
         let turned = (phase(&out[tail]) - phase(&delayed)).rem_euclid(core::f64::consts::TAU);
         let turned = turned.min(core::f64::consts::TAU - turned);
-        assert!(turned < 0.01, "the quiet tone's phase turned {turned:.4} rad");
+        assert!(
+            turned < 0.01,
+            "the quiet tone's phase turned {turned:.4} rad"
+        );
     }
 
     #[test]
@@ -1042,18 +1138,33 @@ mod tests {
             )
         };
         let (l, r) = gain(1.0, &tone, &tone);
-        assert!((l - 12.0).abs() < 0.1 && r.abs() < 0.1, "left: {l:.2} {r:.2}");
+        assert!(
+            (l - 12.0).abs() < 0.1 && r.abs() < 0.1,
+            "left: {l:.2} {r:.2}"
+        );
         let (l, r) = gain(2.0, &tone, &tone);
-        assert!(l.abs() < 0.1 && (r - 12.0).abs() < 0.1, "right: {l:.2} {r:.2}");
+        assert!(
+            l.abs() < 0.1 && (r - 12.0).abs() < 0.1,
+            "right: {l:.2} {r:.2}"
+        );
         // Mid: a centred source lifted on both sides.
         let (l, r) = gain(3.0, &tone, &tone);
-        assert!((l - 12.0).abs() < 0.1 && (r - 12.0).abs() < 0.1, "mid: {l:.2} {r:.2}");
+        assert!(
+            (l - 12.0).abs() < 0.1 && (r - 12.0).abs() < 0.1,
+            "mid: {l:.2} {r:.2}"
+        );
         // Side: a centred source untouched; one on the left alone has its side half lifted.
         let (l, r) = gain(4.0, &tone, &tone);
-        assert!(l.abs() < 0.1 && r.abs() < 0.1, "side on a centred source: {l:.2} {r:.2}");
+        assert!(
+            l.abs() < 0.1 && r.abs() < 0.1,
+            "side on a centred source: {l:.2} {r:.2}"
+        );
         let (l, _) = gain(4.0, &tone, &silence);
         let want = level::to_db(0.5 * (1.0 + level::from_db(12.0)));
-        assert!((l - want).abs() < 0.1, "side on a left source: {l:.2} against {want:.2}");
+        assert!(
+            (l - want).abs() < 0.1,
+            "side on a left source: {l:.2} against {want:.2}"
+        );
     }
 
     #[test]
@@ -1063,15 +1174,127 @@ mod tests {
         bell.push((G_SOLO_BAND, 5.0));
         let at_centre = measure_db_at(&mut eq(&bell), 1_000.0, RATE);
         let far = measure_db_at(&mut eq(&bell), 100.0, RATE);
-        assert!(at_centre.abs() < 0.1, "the soloed bell at its centre: {at_centre:.2}");
+        assert!(
+            at_centre.abs() < 0.1,
+            "the soloed bell at its centre: {at_centre:.2}"
+        );
         assert!(far < -20.0, "the soloed bell far away: {far:.2}");
         let mut cut = band(5, 0.0, 400.0, 0.0, 0.707, 24.0);
         cut.push((G_SOLO_BAND, 5.0));
         let low = measure_db_at(&mut eq(&cut), 50.0, RATE);
         let high = measure_db_at(&mut eq(&cut), 4_000.0, RATE);
-        assert!(low.abs() < 0.2 && high < -40.0, "the soloed cut: {low:.2} low, {high:.2} high");
+        assert!(
+            low.abs() < 0.2 && high < -40.0,
+            "the soloed cut: {low:.2} low, {high:.2} high"
+        );
         let drawn = eq(&cut).curve_db_at(50.0).expect("a curve");
-        assert!((drawn - low).abs() < 0.1, "the soloed cut draws {drawn:.2} and plays {low:.2}");
+        assert!(
+            (drawn - low).abs() < 0.1,
+            "the soloed cut draws {drawn:.2} and plays {low:.2}"
+        );
+    }
+
+    #[test]
+    fn the_trigger_solo_plays_what_the_band_listens_to() {
+        // Solo on the trigger: a band listening between its own corners plays that range.
+        let mut settings = dynamic_bell(1.0, 150.0);
+        settings.extend([
+            (at(5, Field::Detector), 2.0),
+            (at(5, Field::KeyLow), 500.0),
+            (at(5, Field::KeyHigh), 2_000.0),
+            (G_SOLO_BAND, 5.0),
+            (crate::devices::eq::eq_layout::G_SOLO_SOURCE, 1.0),
+        ]);
+        let inside = measure_db_at(&mut eq(&settings), 1_000.0, RATE);
+        let outside = measure_db_at(&mut eq(&settings), 8_000.0, RATE);
+        // Between a second-order high pass at 500 Hz and low pass at 2 kHz, an octave from each:
+        // 2 × 10·log10(1 + 2⁻⁴) down.
+        let want = -20.0 * (1.0 + 0.5f64.powi(4)).log10();
+        assert!(
+            (inside - want).abs() < 0.05,
+            "the trigger's own range: {inside:.3} against {want:.3}"
+        );
+        assert!(outside < -20.0, "outside it: {outside:.2}");
+    }
+
+    #[test]
+    fn the_output_pans_inverts_and_decodes_a_mid_side_pair() {
+        use crate::devices::eq::eq_layout::{G_INPUT_FORMAT, G_OUTPUT_PAN, G_PAN_MODE, G_POLARITY};
+        let tone = sine(1_000.0, 0.25, 9_600, RATE);
+        let quiet = vec![0.0; tone.len()];
+        // Panned half right: the left at half, the right untouched (a balance never lifts).
+        let (l, r) = render_stereo(&mut eq(&[(G_OUTPUT_PAN, 50.0)]), &tone, &tone, 480);
+        let (late_l, late_r) = (&l[4_800..], &r[4_800..]);
+        assert!((magnitude_at(late_l, 1_000.0, RATE) / 0.25 - 0.5).abs() < 0.01);
+        assert!((magnitude_at(late_r, 1_000.0, RATE) / 0.25 - 1.0).abs() < 0.01);
+        // Mid/side pan, all the way to the side: a centred source (all mid) is gone.
+        let (l, _) = render_stereo(
+            &mut eq(&[(G_OUTPUT_PAN, 100.0), (G_PAN_MODE, 1.0)]),
+            &tone,
+            &tone,
+            480,
+        );
+        assert!(magnitude_at(&l[4_800..], 1_000.0, RATE) < 1e-6);
+        // Inverted: every sample turned over.
+        let (l, _) = render_stereo(&mut eq(&[(G_POLARITY, 1.0)]), &tone, &tone, 480);
+        assert!(l.iter().zip(&tone).all(|(a, b)| (a + b).abs() < 1e-12));
+        // A mid/side microphone pair (mid left, side right) decoded: left = M + S, right = M − S.
+        let (l, r) = render_stereo(&mut eq(&[(G_INPUT_FORMAT, 1.0)]), &tone, &quiet, 480);
+        assert!(l.iter().zip(&tone).all(|(a, b)| (a - b).abs() < 1e-12));
+        assert!(r.iter().zip(&tone).all(|(a, b)| (a - b).abs() < 1e-12));
+        let (l, r) = render_stereo(&mut eq(&[(G_INPUT_FORMAT, 1.0)]), &quiet, &tone, 480);
+        assert!(l.iter().zip(&tone).all(|(a, b)| (a - b).abs() < 1e-12));
+        assert!(r.iter().zip(&tone).all(|(a, b)| (a + b).abs() < 1e-12));
+    }
+
+    /// ⛔ What the heaviest settings cost, per 480-frame block — printed, never asserted (a shared
+    /// machine's timings are not a gate):
+    /// `cargo test -p wavelyne-dsp --lib eq_device::tests::print -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "a measurement to read, not a gate"]
+    fn print_what_the_heaviest_settings_cost() {
+        let every = |dynamics: f64, mode: f64, resolution: f64| -> Vec<(usize, f64)> {
+            let mut settings = Vec::new();
+            for b in 1..=BANDS {
+                #[allow(clippy::cast_precision_loss)]
+                let freq = 30.0 * 600f64.powf((b - 1) as f64 / 23.0);
+                settings.extend(band(b, 2.0, freq, 3.0, 2.0, 96.0));
+                settings.push((at(b, Field::Dynamics), dynamics));
+                settings.push((at(b, Field::Threshold), -50.0));
+            }
+            settings.push((G_PHASE_MODE, mode));
+            settings.push((G_RESOLUTION, resolution));
+            settings
+        };
+        let (left, right) = crate::testing::host_signal(48_000 * 4);
+        for (name, settings) in [
+            (
+                "24 static bells at 96 dB/oct, zero latency",
+                every(0.0, 0.0, 1.0),
+            ),
+            (
+                "24 dynamic bells at 96 dB/oct, zero latency",
+                every(1.0, 0.0, 1.0),
+            ),
+            ("24 dynamic bells, analog match", every(1.0, 1.0, 1.0)),
+            ("24 spectral bells, zero latency", every(2.0, 0.0, 1.0)),
+            ("24 dynamic bells, linear phase, Low", every(1.0, 2.0, 0.0)),
+            (
+                "24 dynamic bells, linear phase, Maximum",
+                every(1.0, 2.0, 4.0),
+            ),
+            (
+                "24 spectral bells, linear phase, Maximum",
+                every(2.0, 2.0, 4.0),
+            ),
+        ] {
+            let mut device = eq(&settings);
+            let start = std::time::Instant::now();
+            let _ = render_stereo(&mut device, &left, &right, 480);
+            #[allow(clippy::cast_precision_loss)]
+            let per_block = start.elapsed().as_secs_f64() * 1e6 / (left.len() / 480) as f64;
+            println!("{name}: {per_block:.1} µs a 480-frame block (10 ms of audio)");
+        }
     }
 
     #[test]
@@ -1081,7 +1304,10 @@ mod tests {
         settings.push((G_DELTA, 1.0));
         let tone = sine(1_000.0, 0.3, 24_000, RATE);
         let (out, _) = render_stereo(&mut eq(&settings), &tone, &tone, 480);
-        assert!(out.iter().all(|s| s.abs() < 1e-9), "a static band was heard in Delta");
+        assert!(
+            out.iter().all(|s| s.abs() < 1e-9),
+            "a static band was heard in Delta"
+        );
         // A dynamic band cutting 12 dB: Delta is the cut alone.
         settings.extend([
             (at(5, Field::Dynamics), 1.0),
@@ -1094,7 +1320,10 @@ mod tests {
         let heard = magnitude_at(&out[12_000..], 1_000.0, RATE);
         let lifted = 0.3 * level::from_db(9.0);
         let want = lifted - 0.3 * level::from_db(9.0 - 12.0);
-        assert!((heard / want - 1.0).abs() < 0.05, "Delta heard {heard:.4} against {want:.4}");
+        assert!(
+            (heard / want - 1.0).abs() < 0.05,
+            "Delta heard {heard:.4} against {want:.4}"
+        );
     }
 
     #[test]
@@ -1104,8 +1333,12 @@ mod tests {
         let latency = device.latency_samples() as usize;
         let (left, right) = crate::testing::host_signal(40_000);
         let (out, _) = render_stereo(&mut device, &left, &right, 480);
-        let worst = (latency + 8_192..40_000).fold(0.0_f64, |m, n| m.max((out[n] - left[n - latency]).abs()));
-        assert!(worst < 1e-9, "the half-dry linear output was {worst:e} off the delayed input");
+        let worst = (latency + 8_192..40_000)
+            .fold(0.0_f64, |m, n| m.max((out[n] - left[n - latency]).abs()));
+        assert!(
+            worst < 1e-9,
+            "the half-dry linear output was {worst:e} off the delayed input"
+        );
     }
 
     #[test]
@@ -1113,21 +1346,29 @@ mod tests {
         for (character, harmonic) in [(1.0, 3.0), (2.0, 2.0)] {
             // ⚠ At 93.75 Hz, a whole number of cycles in the measurement, so the correlation
             // leaks nothing of its own (at 100 Hz it reads 0.02 dB off with no device at all).
-            let quiet = measure_db_at_level(&mut eq(&[(G_CHARACTER, character)]), 93.75, RATE, -60.0);
-            assert!(quiet.abs() < 0.01, "character {character} moved a quiet tone {quiet:.4} dB");
+            let quiet =
+                measure_db_at_level(&mut eq(&[(G_CHARACTER, character)]), 93.75, RATE, -60.0);
+            assert!(
+                quiet.abs() < 0.01,
+                "character {character} moved a quiet tone {quiet:.4} dB"
+            );
             let tone = sine(100.0, 0.9, 48_000, RATE);
             let (out, _) = render_stereo(&mut eq(&[(G_CHARACTER, character)]), &tone, &tone, 480);
             let fundamental = magnitude_at(&out[24_000..], 100.0, RATE);
             let added = magnitude_at(&out[24_000..], 100.0 * harmonic, RATE);
             let db = level::to_db(added / fundamental);
-            assert!((-60.0..-20.0).contains(&db), "character {character}: harmonic {harmonic} at {db:.1} dB");
+            assert!(
+                (-60.0..-20.0).contains(&db),
+                "character {character}: harmonic {harmonic} at {db:.1} dB"
+            );
         }
     }
 
     #[test]
     fn gain_scale_and_bell_q_shape_every_bell() {
         let bell = band(5, 2.0, 1_000.0, 12.0, 1.0, 12.0);
-        let at_centre = |settings: &[(usize, f64)]| eq(settings).curve_db_at(1_000.0).expect("a curve");
+        let at_centre =
+            |settings: &[(usize, f64)]| eq(settings).curve_db_at(1_000.0).expect("a curve");
         let mut half = bell.clone();
         half.push((G_GAIN_SCALE, 50.0));
         assert!((at_centre(&half) - 6.0).abs() < 1e-6);
@@ -1135,7 +1376,8 @@ mod tests {
         inverted.push((G_GAIN_SCALE, -100.0));
         assert!((at_centre(&inverted) + 12.0).abs() < 1e-6);
         // Proportional Q: a big boost narrower than at a constant Q; wider boosts: wider.
-        let beside = |settings: &[(usize, f64)]| eq(settings).curve_db_at(1_600.0).expect("a curve");
+        let beside =
+            |settings: &[(usize, f64)]| eq(settings).curve_db_at(1_600.0).expect("a curve");
         let mut proportional = bell.clone();
         proportional.push((G_BELL_Q, 1.0));
         assert!(beside(&proportional) < beside(&bell) - 1.0);
@@ -1160,7 +1402,10 @@ mod tests {
         let mut readings = [0.0_f32; READINGS];
         pack_movements(&movements, &mut readings);
         for (band, want) in movements.iter().enumerate() {
-            assert!((unpack_movement(&readings, band) - want).abs() < 0.13, "band {band}");
+            assert!(
+                (unpack_movement(&readings, band) - want).abs() < 0.13,
+                "band {band}"
+            );
         }
         // And a moving band reaches them from the device.
         let mut device = eq(&dynamic_bell(1.0, 150.0));
@@ -1182,7 +1427,10 @@ mod tests {
         for probe in [100.0, 5_000.0, 15_000.0] {
             let drawn = curve_from_params(&stored, probe, RATE).expect("a curve");
             let live = device.curve_db_at(probe).expect("a curve");
-            assert!((drawn - live).abs() < 1e-9, "at {probe}: {drawn} against {live}");
+            assert!(
+                (drawn - live).abs() < 1e-9,
+                "at {probe}: {drawn} against {live}"
+            );
         }
         // ⚠ An older project's shorter list draws its stored bands, the rest at their defaults.
         let old = [2.0, 1_000.0, 6.0, 1.0];
@@ -1202,7 +1450,11 @@ mod tests {
             (10, -3.0),
             (W_AUTO_GAIN, 1.0),
         ]);
-        assert!(device.auto_gain_db < -0.2, "compensation {:.3}", device.auto_gain_db);
+        assert!(
+            device.auto_gain_db < -0.2,
+            "compensation {:.3}",
+            device.auto_gain_db
+        );
     }
 
     #[test]
@@ -1221,7 +1473,10 @@ mod tests {
         assert!(asked < -34.0, "the controls ask for only {asked:.2} dB");
         let drawn = device.curve_db_at(1_000.0).expect("a curve");
         let measured = measure_db_at(&mut device, 1_000.0, RATE);
-        assert!((measured - drawn).abs() < 0.1, "drawn {drawn:.2}, measured {measured:.2}");
+        assert!(
+            (measured - drawn).abs() < 0.1,
+            "drawn {drawn:.2}, measured {measured:.2}"
+        );
         assert!(drawn < -21.0, "drawn {drawn:.2}");
     }
 
