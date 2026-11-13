@@ -58,6 +58,39 @@ mod tests {
             assert_eq!(spec.params.len(), count, "{type_id}");
             assert_eq!(spec.params[0].id, first, "{type_id}");
         }
+        // ⛔ TASK-643: every appended index of the room names its control.
+        let spec = registry::find("room").expect("in the roster");
+        for (index, id) in [
+            (room::CHAMBER, "chamber"),
+            (room::SPEAKER, "speaker"),
+            (room::SPEAKER_FACING, "speaker_facing"),
+            (room::MIC_TYPE, "mic_type"),
+            (room::MIC_POSITION, "mic_position"),
+            (room::MICS_CONTROL, "mics"),
+            (room::DECAY_SCALE, "decay_scale"),
+            (room::ECHO, "echo"),
+            (room::ECHO_TIME, "echo_time"),
+            (room::SYNC, "sync"),
+            (room::ECHO_OFFSET, "echo_offset"),
+            (room::ECHO_FEEDBACK, "echo_feedback"),
+            (room::LOOP_HIGH_CUT, "loop_high_cut"),
+            (room::LOOP_LOW_CUT, "loop_low_cut"),
+            (room::LOOP_BELL, "loop_bell"),
+            (room::LOOP_DRIVE, "loop_drive"),
+            (room::AMP_MOD, "amp_mod"),
+            (room::PITCH_MOD, "pitch_mod"),
+            (room::RATE, "rate"),
+            (room::ROOM_EQ, "room_eq"),
+            (room::LOW_CUT, "low_cut"),
+            (room::HIGH_CUT, "high_cut"),
+            (room::BELL, "bell"),
+            (room::BELL_FREQUENCY, "bell_frequency"),
+            (room::ECHO_BLEND, "echo_blend"),
+            (room::INPUT, "input"),
+            (room::OUTPUT, "output"),
+        ] {
+            assert_eq!(spec.params[index].id, id, "room {index}");
+        }
     }
 
     #[test]

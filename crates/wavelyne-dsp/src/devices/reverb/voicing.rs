@@ -553,9 +553,33 @@ pub(super) fn quantise(sample: f64, bits: f64) -> f64 {
     (sample * steps).round() / steps
 }
 
+/// ⛔ **A word of `bits` significant bits** — the grit of early fixed-point
+/// arithmetic, kept relative to the sample's own size: every sample loses the
+/// same fraction of its precision however quiet it is, so the grain rides on
+/// the whole tail and never cuts its end off (an absolute word would truncate
+/// a quiet tail to nothing, and a decay measured through it would read short).
+/// ⚠ Truncated towards zero, as the hardware's adders did; zero stays zero.
+pub(super) fn coarsen(sample: f64, bits: u32) -> f64 {
+    let kept = bits.clamp(1, 52);
+    let mask = !((1_u64 << (52 - kept)) - 1);
+    f64::from_bits(sample.to_bits() & mask)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_coarsened_sample_keeps_its_size_and_loses_its_fine_detail() {
+        for sample in [0.9_f64, -0.013, 3.7e-6, -2.0e-9] {
+            let rough = coarsen(sample, 10);
+            let error = ((rough - sample) / sample).abs();
+            assert!(error < 1.0 / 1024.0, "{sample} → {rough}");
+            assert!(rough.abs() <= sample.abs());
+        }
+        assert_eq!(coarsen(0.0, 10), 0.0);
+        assert_ne!(coarsen(0.123_456_789, 10), 0.123_456_789);
+    }
 
     #[test]
     fn every_mode_is_named_and_mode_zero_is_the_old_tank() {

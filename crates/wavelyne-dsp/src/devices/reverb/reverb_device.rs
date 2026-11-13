@@ -14,7 +14,7 @@
 
 use super::early::{BuildUp, Early, Shaped, ECHO_PATTERNS, LONGEST_ECHO, LONGEST_PATTERN_S};
 use super::post_eq::{Placement, PostBand, PostEq, PostShape, POST_BANDS};
-use super::voicing::{quantise, saturate, Motion, Movement, ERAS, MODES};
+use super::voicing::{coarsen, quantise, saturate, Motion, Movement, ERAS, MODES};
 use super::{reverb_device, widen, ReverbChannel};
 use crate::delay::{AllPass, DelayLine};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
@@ -1038,7 +1038,7 @@ impl StockDevice for Reverb {
                 into = [quantise(into[0], bits), quantise(into[1], bits)];
             }
             if grit {
-                into = [quantise(into[0], 12.0), quantise(into[1], 12.0)];
+                into = [coarsen(into[0], 10), coarsen(into[1], 10)];
             }
             if band_limited {
                 for (channel, sample) in into.iter_mut().enumerate() {
@@ -1117,7 +1117,7 @@ impl StockDevice for Reverb {
                 }
             }
             if grit {
-                toned = [quantise(toned[0], 14.0), quantise(toned[1], 14.0)];
+                toned = [coarsen(toned[0], 12), coarsen(toned[1], 12)];
             }
             if air_hz > 0.0 {
                 toned = [self.air[0].process(toned[0]), self.air[1].process(toned[1])];
@@ -1507,12 +1507,15 @@ mod tests {
     fn the_rt60_is_the_decay_across_its_range() {
         // ⛔ From a half-second room to a forty-second wash — the size goes
         // with the decay, as in `crate::fdn`'s own test.
+        // ⚠ The input diffusers out: at 80 % they smear an impulse over a
+        // quarter of a second, which a half-second tail is measured through.
         for (decay, size) in [(0.5_f64, 8.0_f64), (4.0, 20.0), (40.0, 40.0)] {
             let mut device = wet(&[
                 (reverb_device::DECAY, decay),
                 (reverb_device::SIZE, size),
                 (reverb_device::LOW_DECAY, 1.0),
                 (reverb_device::DAMPING, 20.0),
+                (reverb_device::DIFFUSION, 0.0),
             ]);
             // ⚠ In the 500 Hz octave: even the Damping at its top (a 20 kHz
             // pole) takes 0.003 dB a pass at 1 kHz, and a forty-second tail is
