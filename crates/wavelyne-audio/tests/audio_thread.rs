@@ -2017,6 +2017,136 @@ fn no_stock_device_allocates_while_it_is_processing() {
 }
 
 #[test]
+fn wavelyne_eq_allocates_nothing_in_any_mode_over_many_frames() {
+    // ⛔⛔ **TASK-621: every path of `Wavelyne EQ`, long enough for its frames to fire.** The roster
+    // sweep above runs one 512-frame block a setting — shorter than a linear-phase hop (a quarter
+    // of up to 32,768), so a frame's work (its static curve read, its dynamic bands designed, its
+    // spectral bands moved, the side chain's frames read) would never be under the counter. Here
+    // each mode runs 48 blocks armed (24,576 frames, three hops of the longest Resolution), with
+    // dynamic, spectral, keyed, mid/side and brickwall bands sounding, a key in the side chain,
+    // and Delta, Solo, Mix, Character and the mid/side-microphone input each taking their turn.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const BLOCK: usize = 512;
+    let spec = registry::find("eq").expect("the EQ is on the roster");
+    let id = |name: String| spec.index_of(&name).unwrap_or_else(|| panic!("{name}"));
+    let mut bands: Vec<(usize, f64)> = Vec::new();
+    // (band, shape, frequency, gain, slope, placement, dynamics, external)
+    for (band, shape, freq, gain, slope, place, dynamics, external) in [
+        (5, 2.0, 220.0, 6.0, 12.0, 0.0, 1.0, 0.0),
+        (6, 2.0, 1_000.0, -3.0, 48.0, 3.0, 1.0, 1.0),
+        (7, 2.0, 3_000.0, 0.0, 12.0, 0.0, 2.0, 0.0),
+        (8, 1.0, 120.0, 4.0, 18.0, 4.0, 2.0, 1.0),
+        (9, 0.0, 40.0, 0.0, 15.5, 1.0, 0.0, 0.0),
+        (10, 4.0, 15_000.0, 0.0, 12.0, 2.0, 0.0, 0.0),
+        (11, 8.0, 900.0, 3.0, 12.0, 0.0, 1.0, 0.0),
+        (12, 6.0, 2_000.0, 0.0, 96.0, 0.0, 0.0, 0.0),
+    ] {
+        bands.extend([
+            (id(format!("on{band}")), 1.0),
+            (id(format!("shape{band}")), shape),
+            (id(format!("freq{band}")), freq),
+            (id(format!("gain{band}")), gain),
+            (id(format!("slope{band}")), slope),
+            (id(format!("place{band}")), place),
+            (id(format!("dynamics{band}")), dynamics),
+            (id(format!("key{band}")), external),
+            (id(format!("threshold{band}")), -40.0),
+            (id(format!("range{band}")), -9.0),
+            (id(format!("auto_threshold{band}")), f64::from(band % 2 == 0)),
+        ]);
+    }
+    bands.push((id("brickwall10".into()), 1.0));
+    bands.push((id("auto_release".into()), 1.0));
+    let global = |name: &str, value: f64| (id(name.into()), value);
+    let mut cases: Vec<Vec<(usize, f64)>> = Vec::new();
+    for mode in [0.0, 1.0, 2.0] {
+        for resolution in [0.0, 4.0] {
+            let mut case = bands.clone();
+            case.push(global("phase_mode", mode));
+            case.push(global("resolution", resolution));
+            cases.push(case);
+        }
+        for extra in [
+            vec![global("delta", 1.0)],
+            vec![global("solo_band", 6.0)],
+            vec![global("solo_band", 6.0), global("solo_source", 1.0)],
+            vec![global("mix", 40.0), global("character", 2.0), global("output_pan", 30.0)],
+            vec![global("character", 1.0), global("pan_mode", 1.0), global("output_pan", -50.0)],
+            vec![global("input_format", 1.0), global("polarity", 1.0), global("auto_gain", 1.0)],
+        ] {
+            let mut case = bands.clone();
+            case.push(global("phase_mode", mode));
+            case.extend(extra);
+            cases.push(case);
+        }
+    }
+
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let signal: Vec<f64> = (0..BLOCK * 48)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let at = n as f64 / 48_000.0;
+            0.3 * (core::f64::consts::TAU * 220.0 * at).sin() + 0.2 * (core::f64::consts::TAU * 3_100.0 * at).sin()
+        })
+        .collect();
+    let key: Vec<f64> = signal.iter().map(|s| s * 2.0).collect();
+    let mut dirty: Vec<String> = Vec::new();
+    for case in &cases {
+        let mut device = registry::build("eq", 48_000.0, BLOCK).expect("it builds");
+        for (index, value) in case {
+            device.set_param(*index, *value);
+        }
+        device.settle();
+        let mut warm = vec![0.0_f64; BLOCK * CHANNELS];
+        warm[..BLOCK].copy_from_slice(&signal[..BLOCK]);
+        warm[BLOCK..].copy_from_slice(&signal[..BLOCK]);
+        {
+            let (head, rest) = warm.split_at_mut(BLOCK);
+            let mut block = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process_keyed(&mut block, [&key[..BLOCK], &key[..BLOCK]]);
+        }
+        let mut lanes = vec![0.0_f64; BLOCK * CHANNELS];
+        let (_, counted) = armed(|| {
+            for piece in 0..48 {
+                let span = piece * BLOCK..(piece + 1) * BLOCK;
+                let (head, rest) = lanes.split_at_mut(BLOCK);
+                head.copy_from_slice(&signal[span.clone()]);
+                rest.copy_from_slice(&signal[span.clone()]);
+                let mut block = DeviceBlock {
+                    lanes: [head, rest],
+                    notes: &[],
+                    context,
+                };
+                if piece % 2 == 0 {
+                    device.process_keyed(&mut block, [&key[span.clone()], &key[span]]);
+                } else {
+                    device.process(&mut block);
+                }
+            }
+        });
+        assert!(lanes.iter().all(|sample| sample.is_finite()));
+        if !counted.is_clean() {
+            dirty.push(format!(
+                "allocated {} and freed {} at {case:?}",
+                counted.allocations, counted.deallocations
+            ));
+        }
+    }
+    assert!(dirty.is_empty(), "⛔ Wavelyne EQ on the audio thread:\n  {}", dirty.join("\n  "));
+    assert_eq!(cases.len(), 24, "the modes and their turns were not all measured");
+}
+
+#[test]
 fn the_drum_machine_with_every_pad_layered_allocates_nothing() {
     // ⛔⛔ **TASK-380: sixteen pads of four layers each, all sounding** —
     // Handscore's own gate for its drum machine (FR-085), here. The roster

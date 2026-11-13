@@ -47,6 +47,9 @@ mod dynamics;
 pub(crate) use dynamics::gain_reduction_db;
 mod echo;
 mod eq;
+/// ⛔ `Wavelyne EQ`'s curve from stored controls (the instance list's) and its packed readings
+/// (TASK-621).
+pub use eq::{curve_from_params as eq_curve, unpack_movement as eq_movement};
 /// ⛔ `Wavelyne Glide` — the 808 slide (TASK-449). ⚠ Public for its lane, curves and presets.
 pub mod glide;
 /// ⛔ `Wavelyne Grain Layers` — samples stacked as rock, read by a drill (TASK-464–466). ⚠ Public

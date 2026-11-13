@@ -55,6 +55,10 @@ pub mod devices;
 /// ⛔ The drum machine's own kits, rendered once — TASK-380.
 pub mod drumkits;
 pub mod envelope;
+/// ⛔ `Wavelyne EQ`'s filter design: every shape at every slope, classic or matched — TASK-621.
+pub mod eqdesign;
+/// ⛔ `Wavelyne EQ`'s pure helpers for its face: sketch, match, grab, collisions, the piano.
+pub mod eqfit;
 /// ⛔ What a device LOOKS like, declared by the device — TASK-101.
 pub mod face;
 pub mod factory;

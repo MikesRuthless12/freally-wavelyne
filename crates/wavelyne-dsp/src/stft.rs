@@ -188,6 +188,23 @@ impl Stft {
     /// gets a complex output. [`Self::mirror`] fixes that up and every caller
     /// here uses it.
     pub fn process<F: FnMut(&mut [Complex])>(&mut self, sample: f64, change: &mut F) -> f64 {
+        let (out, due) = self.push(sample);
+        if due {
+            self.run_frame(change);
+        }
+        out
+    }
+
+    /// ⛔ **One sample in, one out — and whether a frame is due now** — the first
+    /// half of [`Self::process`], for a caller that changes two channels'
+    /// frames together (`Wavelyne EQ`'s linear phase and spectral bands, whose
+    /// mid/side and linked detection read both at once — TASK-621).
+    ///
+    /// ⚠ When it answers `true`, call [`Self::analysed`], change the spectrum,
+    /// then [`Self::resynthesise`] — before the next `push`. The sample handed
+    /// back was read before the frame, exactly as `process` reads it, so the
+    /// split is the same arithmetic in the same order.
+    pub fn push(&mut self, sample: f64) -> (f64, bool) {
         // ⚠ **In, out, advance, then maybe a frame** — in that order. The slot
         // being read is the one being overwritten, and it has to be emptied
         // before the next frame adds to it.
@@ -197,31 +214,87 @@ impl Stft {
         self.cursor = (self.cursor + 1) & self.wrap;
 
         self.filled += 1;
-        if self.filled >= self.hop {
+        let due = self.filled >= self.hop;
+        if due {
             self.filled = 0;
-            self.frame(change);
         }
-        out
+        (out, due)
     }
 
-    /// ⛔ **Analyse, change, resynthesise and add one frame in.**
-    fn frame<F: FnMut(&mut [Complex])>(&mut self, change: &mut F) {
+    /// ⛔ **The frame due now, windowed and transformed** — see [`Self::push`].
+    /// The whole frame's spectrum, `frame` bins long.
+    pub fn analysed(&mut self) -> &mut [Complex] {
         // ⚠ **The oldest sample is at `cursor`**, because the cursor has just
         // moved past the newest one. So the window runs forward from there and
         // wraps, and the frame it produces is laid back down in the same
         // places — which puts its first sample where the next `process` will
         // read it, and makes the latency one whole frame.
-        for index in 0..self.frame {
+        let frame = self.frame;
+        for index in 0..frame {
             let from = (self.cursor + index) & self.wrap;
             self.spectrum[index] = Complex::new(self.input[from] * self.window[index], 0.0);
         }
-        fft::transform(&mut self.spectrum);
-        change(&mut self.spectrum);
-        inverse(&mut self.spectrum);
-        for index in 0..self.frame {
+        fft::transform(&mut self.spectrum[..frame]);
+        &mut self.spectrum[..frame]
+    }
+
+    /// ⛔ **The changed spectrum back to time, added in** — see [`Self::push`].
+    pub fn resynthesise(&mut self) {
+        let frame = self.frame;
+        inverse(&mut self.spectrum[..frame]);
+        for index in 0..frame {
             let into = (self.cursor + index) & self.wrap;
             self.output[into] += self.spectrum[index].re * self.window[index];
         }
+    }
+
+    /// ⛔ **Analyse, change, resynthesise and add one frame in.**
+    fn run_frame<F: FnMut(&mut [Complex])>(&mut self, change: &mut F) {
+        change(self.analysed());
+        self.resynthesise();
+    }
+
+    /// ⛔⛔ **A shorter frame inside the buffers already allocated** — TASK-621,
+    /// `Wavelyne EQ`'s linear-phase Resolution, which a producer changes while
+    /// it plays. ▶ Built [`Self::with_frame`] at the longest it may need, a
+    /// transform is set to any power of two up to that without allocating:
+    /// the window is recomputed into its own buffer (one `cos` a sample, once)
+    /// and every buffer is emptied, so it starts as a fresh one of that length.
+    /// ⚠ A frame longer than it was built for is refused (`false`), the
+    /// transform unchanged.
+    pub fn set_frame(&mut self, frame: usize) -> bool {
+        let frame = frame.max(64).next_power_of_two();
+        if frame > self.window.len() {
+            return false;
+        }
+        let hop = frame / 4;
+        for (index, slot) in self.window.iter_mut().enumerate() {
+            *slot = if index < frame { hann(index, frame) } else { 0.0 };
+        }
+        let mut overlap = 0.0;
+        let mut at = 0;
+        while at < frame {
+            overlap += self.window[at] * self.window[at];
+            at += hop;
+        }
+        self.frame = frame;
+        self.hop = hop;
+        self.wrap = frame - 1;
+        self.scale = 1.0 / overlap.max(1e-12);
+        self.reset();
+        true
+    }
+
+    /// The frame it runs now.
+    #[must_use]
+    pub const fn frame(&self) -> usize {
+        self.frame
+    }
+
+    /// How far the window moves between frames.
+    #[must_use]
+    pub const fn hop(&self) -> usize {
+        self.hop
     }
 
     /// ⛔ **Make the top half the conjugate mirror of the bottom.**
@@ -425,6 +498,49 @@ mod tests {
         let mut one = vec![Complex::new(1.0, 1.0)];
         Stft::mirror(&mut one);
         assert_eq!(one[0].im, 0.0);
+    }
+
+    #[test]
+    fn the_split_frame_is_the_whole_one_and_a_shorter_frame_reconstructs_too() {
+        // ⛔ TASK-621's additions: `push`/`analysed`/`resynthesise` are `process` taken apart,
+        // bit for bit; and a transform built long and set shorter is a fresh one of that length.
+        let frames = 1 << 13;
+        let input: Vec<f64> = (0..frames)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = core::f64::consts::TAU * 613.0 * n as f64 / RATE;
+                0.3 * phase.sin() + if n % 97 == 0 { 0.2 } else { 0.0 }
+            })
+            .collect();
+        let mut halve = |spectrum: &mut [Complex]| {
+            for bin in spectrum.iter_mut() {
+                *bin = *bin * 0.5;
+            }
+        };
+        let mut whole = Stft::new();
+        let mut split = Stft::new();
+        for sample in &input {
+            let a = whole.process(*sample, &mut halve);
+            let (b, due) = split.push(*sample);
+            if due {
+                halve(split.analysed());
+                split.resynthesise();
+            }
+            assert_eq!(a.to_bits(), b.to_bits(), "the split frame moved a sample");
+        }
+
+        let mut short = Stft::with_frame(4_096);
+        assert!(short.set_frame(256));
+        assert!(!short.set_frame(8_192), "a frame past its buffers was taken");
+        assert_eq!(short.latency_samples(), 256);
+        assert_eq!(short.hop(), 64);
+        let mut fresh = Stft::with_frame(256);
+        let mut nothing = |_: &mut [Complex]| {};
+        for sample in &input {
+            let a = short.process(*sample, &mut nothing);
+            let b = fresh.process(*sample, &mut nothing);
+            assert!((a - b).abs() < 1e-12, "a shortened frame is not a fresh one: {a} {b}");
+        }
     }
 
     #[test]

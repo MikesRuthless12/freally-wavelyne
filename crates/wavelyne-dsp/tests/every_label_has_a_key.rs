@@ -151,7 +151,14 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Monitor, Level Match, Active and Link (Tone, Blend, Output, Attack, Decay, Quality,
         // Character, Oversample, High Pass, Crossover, Input, Strength and the two crossovers were
         // already labels). Translated into all 17 catalogues in the same change.
-        821,
+        // ⚠ +476 with Wavelyne EQ's 24 bands (TASK-621): bands 5–24's Shape, Frequency, Gain
+        // and Q (80); every band's On, Slope, Brickwall, Placement, Dynamics, Threshold, Range,
+        // Ratio, Attack, Release, Auto Threshold, Trigger, Key, Detector, Key Low and Key High
+        // (384); and Phase Mode, Gain Scale, Bell Q, Spectral Density, Detector Tilt, Auto
+        // Release, Solo Band, Solo Source, Output Pan, Pan Mode, Delta and Input Format (12; its
+        // Resolution, Character, Mix and Polarity were already labels). Translated in the
+        // fragment `i18n/m12-eq.json`, merged into all 17 catalogues by the coordinator.
+        1297,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

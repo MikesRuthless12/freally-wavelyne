@@ -1,15 +1,17 @@
 //! `Wavelyne EQ`, `Wavelyne Channel Strip` and `Wavelyne Program EQ` — the three equalisers.
 //!
-//! ⚠ **The honest limit, per `build-audio-midi-prompts.md` § 5.** The spec's
-//! `Wavelyne EQ` row asks for **twelve** bands, cascaded cuts to 96 dB/oct and a
-//! 32768-tap linear-phase path beside the minimum-phase one. What is built is
-//! **four** fully parametric bands on the minimum-phase path. The band count
-//! and the phase mode are the two things a producer would notice, so they are
-//! written here and in the CHANGELOG rather than left for one to find: the
-//! panel shows four bands and no phase switch, so nothing on screen claims
-//! otherwise.
+//! ## ⛔⛔ `Wavelyne EQ` — 24 bands, its own design (TASK-621)
 //!
-//! ## ⛔⛔ `Wavelyne EQ` and `Wavelyne Channel Strip` run the studio's EQ — TASK-411
+//! ▶ Raised to the flagship standard in Phase M12: 24 bands; ten shapes at any slope to 96 dB/oct
+//! and a brickwall; each band on both channels, the left, the right, the mid or the side;
+//! zero-latency, analog-match and linear-phase modes; dynamic and spectral bands, character, solo
+//! and delta. Its design is [`crate::eqdesign`] (Butterworth and Holters–Zölzer prototypes, the
+//! bilinear and matched transforms), its chain `eq_bands`, its frames `eq_frames`. ⛔ At 12 dB/oct
+//! every band is the RBJ cookbook's section it ran below, so an old project keeps its curve; the
+//! studio's EQ could not hold 24 bands or any of the new shapes, so `Wavelyne EQ` no longer runs
+//! it — `Wavelyne Channel Strip` still does, as below.
+//!
+//! ## ⛔⛔ `Wavelyne EQ` and `Wavelyne Channel Strip` ran the studio's EQ — TASK-411
 //!
 //! ▶ *"The name stays, the better DSP goes inside"* (the owner, 2026-11-04).
 //! The merge brought Freally Handscore's parametric EQ
@@ -30,11 +32,15 @@
 //! other filter in the crate).
 
 mod channel_strip;
+mod eq_bands;
 mod eq_device;
+mod eq_frames;
+mod eq_layout;
 mod program_eq;
 
 pub(crate) use channel_strip::ChannelStrip;
 pub(crate) use eq_device::EqDevice;
+pub use eq_device::{curve_from_params, unpack_movement};
 pub(crate) use program_eq::ProgramEq;
 
 use crate::device::Block;
@@ -112,7 +118,7 @@ fn band(kind: EqKind, freq_hz: f64, gain_db: f64, q: f64) -> EqBand {
 
 #[cfg(test)]
 mod tests {
-    use super::eq_device::{W_AUTO_GAIN, W_OUTPUT};
+    use super::eq_layout::{PARAMS, W_AUTO_GAIN, W_OUTPUT};
     use super::*;
     use crate::registry;
     use crate::testing::silence_in_silence_out;
@@ -129,7 +135,8 @@ mod tests {
         assert_eq!(spec.params[3].id, "q1");
         assert_eq!(spec.params[W_AUTO_GAIN].id, "auto_gain");
         assert_eq!(spec.params[W_OUTPUT].id, "output");
-        assert_eq!(spec.params.len(), W_OUTPUT + 1);
+        // ⚠ TASK-621 appended the rest after these; `eq_layout` holds every one.
+        assert_eq!(spec.params.len(), PARAMS);
 
         let channel_strip = registry::find("channel_strip").expect("in the roster");
         assert_eq!(
