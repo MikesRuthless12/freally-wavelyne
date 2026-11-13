@@ -5,7 +5,6 @@
 //! An amount is `−1 ..= 1` throughout (the control's −100 to 100 %); zero is no change for every
 //! warp. ⛔ The names are ours (`params::kinds::spectral::WARPS`, `FILTERS`).
 
-use wavelyne_wavetable::params::kinds::spectral::{FILTERS, WARPS};
 use wavelyne_wavetable::state::MASK_POINTS;
 
 use super::fastmath::{exp2, floor, log2};
@@ -341,7 +340,7 @@ pub fn seeded_phase(seed: u64, n: u64) -> f64 {
 /// ⛔ A seeded draw `0 ..< 1`, the `n`th from `seed`.
 #[must_use]
 pub fn seeded_unit(seed: u64, n: u64) -> f64 {
-    draw(seed ^ 0x0FF5_E7, n)
+    draw(seed ^ 0x000F_F5E7, n)
 }
 
 /// ⛔ **Phase Scatter**: a phase that grows with the square of the harmonic, so the partials no
@@ -443,7 +442,7 @@ impl Envelope {
     /// Add a partial at `hz` of amplitude `amplitude`.
     #[inline]
     pub fn add(&mut self, hz: f64, amplitude: f64) {
-        if !(hz >= BAND_FLOOR_HZ) || !(amplitude > 0.0) {
+        if hz.is_nan() || hz < BAND_FLOOR_HZ || amplitude.is_nan() || amplitude <= 0.0 {
             return;
         }
         let at = 6.0 * log2(hz / BAND_FLOOR_HZ) + 0.5;
@@ -489,10 +488,8 @@ impl Envelope {
         }
         for _ in 0..2 {
             let mut smoothed = self.bands;
-            for band in 1..BANDS - 1 {
-                smoothed[band] = 0.25 * self.bands[band - 1]
-                    + 0.5 * self.bands[band]
-                    + 0.25 * self.bands[band + 1];
+            for (slot, three) in smoothed[1..BANDS - 1].iter_mut().zip(self.bands.windows(3)) {
+                *slot = 0.25 * three[0] + 0.5 * three[1] + 0.25 * three[2];
             }
             self.bands = smoothed;
         }
@@ -502,7 +499,7 @@ impl Envelope {
     #[inline]
     #[must_use]
     pub fn log2_at(&self, hz: f64) -> f64 {
-        if !(hz > 0.0) {
+        if hz.is_nan() || hz <= 0.0 {
             return self.bands[0];
         }
         #[allow(clippy::cast_precision_loss)]
@@ -700,6 +697,7 @@ impl Kernel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use wavelyne_wavetable::params::kinds::spectral::{FILTERS, WARPS};
 
     #[test]
     fn the_enums_are_the_selectors_word_for_word() {

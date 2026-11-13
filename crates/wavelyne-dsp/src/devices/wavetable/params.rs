@@ -60,7 +60,10 @@ const fn spec(definition: &engine::ParamDef) -> ParamSpec {
     }
 }
 
-/// Every control, converted, in the engine's order.
+/// Every control, converted, in the engine's order. ⚠ Only ever borrowed (as [`PARAMS`]), so the
+/// one static copy is all there is: clippy's `large_const_arrays` is allowed, as the engine's own
+/// table's is.
+#[allow(clippy::large_const_arrays)]
 const TABLE: [ParamSpec; COUNT] = {
     let mut out = [ParamSpec::new("", "", Unit::None, 0.0, 1.0, 0.0, Taper::Linear, 0); COUNT];
     let mut at = 0;

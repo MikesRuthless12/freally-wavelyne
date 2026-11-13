@@ -28,7 +28,7 @@ fn nearest(x: f64) -> i64 {
 #[inline]
 #[must_use]
 pub fn sin_cos(x: f64) -> (f64, f64) {
-    if !(x.abs() < 1e9) {
+    if x.is_nan() || x.abs() >= 1e9 {
         return if x.is_finite() {
             x.sin_cos()
         } else {
@@ -64,7 +64,7 @@ pub fn sin_cos(x: f64) -> (f64, f64) {
 #[inline]
 #[must_use]
 pub fn log2(x: f64) -> f64 {
-    if !(x > 0.0) || !x.is_finite() {
+    if !x.is_finite() || x <= 0.0 {
         return if x == f64::INFINITY { 1024.0 } else { -1074.0 };
     }
     let bits = x.to_bits();
@@ -119,7 +119,7 @@ pub fn exp2(x: f64) -> f64 {
     let mut scale = 1.0;
     let mut left = whole;
     // ⚠ Two steps when the exponent is past one double's range of powers.
-    while left > 1_000 || left < -1_000 {
+    while !(-1_000..=1_000).contains(&left) {
         let step = left.clamp(-1_000, 1_000);
         scale *= power_of_two(step);
         left -= step;
@@ -145,7 +145,7 @@ pub const TURN: f64 = 65_536.0;
 #[must_use]
 pub fn turns(radians: f64) -> u16 {
     let x = radians * (TURN / TAU);
-    if !(x.abs() < 9.0e15) {
+    if x.is_nan() || x.abs() >= 9.0e15 {
         return 0;
     }
     // ⚠ The wrap is the cast: an `i64` narrowed to `u16` keeps its value modulo 65,536.
@@ -167,7 +167,7 @@ pub fn radians(turns: u16) -> f64 {
 #[must_use]
 pub fn cycles(cycles: f64) -> u16 {
     let x = cycles * TURN;
-    if !(x.abs() < 9.0e15) {
+    if x.is_nan() || x.abs() >= 9.0e15 {
         return 0;
     }
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -186,7 +186,7 @@ pub fn fraction(x: f64) -> f64 {
 #[inline]
 #[must_use]
 pub fn floor(x: f64) -> f64 {
-    if !(x.abs() < 4.5e15) {
+    if x.is_nan() || x.abs() >= 4.5e15 {
         return x;
     }
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]

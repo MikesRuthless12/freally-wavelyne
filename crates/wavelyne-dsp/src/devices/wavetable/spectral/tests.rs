@@ -362,7 +362,12 @@ fn transients_are_whole_frames_found_by_one_broadband_onset() {
         // A short, loud, decaying burst: every bin at once.
         #[allow(clippy::cast_precision_loss)]
         let decay = (-((n - hit) as f64) / 8.0).exp();
-        *sample += if (n - hit) % 2 == 0 { 0.9 } else { -0.9 } * decay;
+        let sign = if (n - hit).is_multiple_of(2) {
+            0.9
+        } else {
+            -0.9
+        };
+        *sample += sign * decay;
     }
     let analysis = Analysis::of_samples(&source).expect("a tone with a hit");
     let hit_frame = hit / HOP + 1;
@@ -547,14 +552,16 @@ fn every_warp_filter_and_source_runs_clean() {
     kind.set_mask(Some([128; MASK_POINTS]));
     let image = SpectralImage::new(1, vec![200; IMAGE_ROWS]).expect("an image");
     kind.set_image(Some(Arc::new(ImageSource::new(&image))));
-    let mut layout_settings = UnisonSettings::default();
-    layout_settings.copies = 4;
-    layout_settings.detune = 0.4;
-    layout_settings.width = 1.0;
-    layout_settings.position_spread = 0.3;
-    layout_settings.warp_spread = 0.3;
-    layout_settings.spread = Spread::Dense;
-    layout_settings.stack = Stack::Octaves;
+    let layout_settings = UnisonSettings {
+        copies: 4,
+        detune: 0.4,
+        width: 1.0,
+        position_spread: 0.3,
+        warp_spread: 0.3,
+        spread: Spread::Dense,
+        stack: Stack::Octaves,
+        ..UnisonSettings::default()
+    };
     let layout = Layout::new(&layout_settings, &[0.1; MAX_UNISON]);
     let base = Play {
         hz: F0,
@@ -710,10 +717,12 @@ fn unison_spreads_the_copies_and_holds_the_level() {
     let analysis = Analysis::of_samples(&source).expect("a tone");
     let root = analysis.root_hz();
     let mut kind = kind_with(Some(analysis));
-    let mut settings = UnisonSettings::default();
-    settings.copies = MAX_UNISON;
-    settings.detune = 0.3;
-    settings.width = 1.0;
+    let settings = UnisonSettings {
+        copies: MAX_UNISON,
+        detune: 0.3,
+        width: 1.0,
+        ..UnisonSettings::default()
+    };
     let layout = Layout::new(&settings, &[0.0; MAX_UNISON]);
     let wide = Play {
         hz: root,

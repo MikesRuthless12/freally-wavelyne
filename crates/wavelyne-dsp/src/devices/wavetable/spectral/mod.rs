@@ -335,7 +335,7 @@ fn fold(u: f64, looping: usize) -> f64 {
 /// ⛔ The scan's speed, in fractions of a source `seconds` long a sample at `rate`. A source with
 /// no time of its own (a table, the harmonic series: `seconds` 0) does not scan.
 fn velocity(settings: &Settings, seconds: f64, tempo: f64, rate: f64) -> f64 {
-    if !(seconds > 0.0) {
+    if seconds.is_nan() || seconds <= 0.0 {
         return 0.0;
     }
     let beats = fields::SYNC_BEATS
@@ -1064,10 +1064,10 @@ fn transient(analysis: &Analysis, state: &mut Voice, head: f64, start: bool) -> 
 /// the sample either way.
 fn read_sample(analysis: &Analysis, head: f64, skew: Option<f64>, scratch: &mut Scratch) {
     let span = analysis.last() - analysis.first();
-    let silent = [analysis::Bin::default(); 0];
+    let silent: [analysis::Bin; 0] = [];
     // The two frames either side of `at`, and how far between.
     let frames = |at: f64| -> (&[analysis::Bin], &[analysis::Bin], f64) {
-        if !(at >= 0.0) {
+        if at.is_nan() || at < 0.0 {
             return (&silent, &silent, 0.0);
         }
         let whole = floor(at);
@@ -1151,10 +1151,8 @@ fn shape_bins(
     let to_amplitude = 4.0 / analysis::SIZE as f64;
     if wants_envelope {
         scratch.envelope.clear();
-        for k in 1..PARTIALS {
-            scratch
-                .envelope
-                .add(scratch.frequency[k], magnitude[k] * to_amplitude);
+        for (frequency, level) in scratch.frequency.iter().zip(magnitude.iter()).skip(1) {
+            scratch.envelope.add(*frequency, level * to_amplitude);
         }
         scratch.envelope.finish();
     }
@@ -1404,7 +1402,7 @@ fn harmonic_partials(
         let n = h as f64;
         let odd = h % 2 == 1;
         let (amplitude, flipped) = match shape {
-            0 => (2.0 / (pi * n), h % 2 == 0),
+            0 => (2.0 / (pi * n), h.is_multiple_of(2)),
             1 => (if odd { 4.0 / (pi * n) } else { 0.0 }, false),
             2 => (
                 if odd { 8.0 / (pi * pi * n * n) } else { 0.0 },
@@ -1694,7 +1692,7 @@ fn write_regions(
         if place.formants {
             g *= settings.formant(envelope, source, f);
         }
-        if !(g > 0.0) {
+        if g.is_nan() || g <= 0.0 {
             continue;
         }
         let advance = fastmath::cycles(f * place.hop_seconds);
@@ -1831,7 +1829,7 @@ fn write_partials(
         if place.formants {
             g *= settings.formant(envelope, partial.multiple * REFERENCE_HZ, f);
         }
-        if !(g > 0.0) {
+        if g.is_nan() || g <= 0.0 {
             continue;
         }
         let moment = core::f64::consts::TAU * f * place.delay;

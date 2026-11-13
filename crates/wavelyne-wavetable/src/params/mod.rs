@@ -388,6 +388,13 @@ pub const COUNT: usize = base(BlockId::Appendix) + BlockId::Appendix.params().le
 const UNSET: ParamDef = ParamDef::percent("", "", 0.0, 1.0, 0.0);
 
 /// ⛔ **Every control, in panel and storage order** — the blocks laid end to end.
+///
+/// ⚠ A `const`, not a `static`, so the device's own table (`wavelyne_dsp`'s
+/// `devices::wavetable::params`) is made from it at compile time. Past 16 KiB once the builders'
+/// blocks are in (TASK-666's spectral block took it over), so clippy's `large_const_arrays` is
+/// allowed here: every runtime use borrows it or reads one element, which the compiler promotes
+/// to one static copy — nothing is copied onto a stack.
+#[allow(clippy::large_const_arrays)]
 pub const PARAMS: [ParamDef; COUNT] = {
     let mut out = [UNSET; COUNT];
     let mut at = 0;
