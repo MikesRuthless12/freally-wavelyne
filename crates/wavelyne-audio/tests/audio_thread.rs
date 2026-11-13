@@ -4460,3 +4460,103 @@ fn the_low_end_pair_allocates_nothing_on_its_own_paths() {
         );
     }
 }
+
+#[test]
+fn wavelyne_resonance_allocates_nothing_on_its_own_paths() {
+    // ⛔⛔ **TASK-631 and TASK-632: `no_alloc` over Wavelyne Resonance's every path** — the ones
+    // the roster sweeps, which build it at its defaults and never key it, cannot reach: Smooth in
+    // both characters and Balance, every Quality (a new frame, its latency and its tables) and
+    // every Update Rate (a new hop) switched ON THE AUDIO THREAD between blocks, Mid/Side, the
+    // link, the leans, the tilts, Listen, Delta, Bypass, and a key arriving on half the blocks —
+    // with a sensitivity curve whose node is being listened to. ⚠ The curve is loaded and the
+    // device warmed outside the window: `load_state` allocates by contract, off the thread.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let steps: &[(&str, f64)] = &[
+        ("amount", 150.0),
+        ("character", 1.0),
+        ("quality", 0.0),
+        ("update_rate", 3.0),
+        ("processing", 1.0),
+        ("stereo_link", 0.0),
+        ("stereo_lean", -60.0),
+        ("precision", 90.0),
+        ("precision_tilt", 80.0),
+        ("attack_tilt", -50.0),
+        ("release_tilt", 50.0),
+        ("focus", 40.0),
+        ("quality", 2.0),
+        ("update_rate", 0.0),
+        ("mode", 1.0),
+        ("listening_level", 30.0),
+        ("spectral_lean", 70.0),
+        ("lift_share", -40.0),
+        ("low_freq", 8_000.0),
+        ("high_freq", 300.0),
+        ("update_rate", 2.0),
+        ("quality", 1.0),
+        ("listen", 1.0),
+        ("listen", 0.0),
+        ("delta", 1.0),
+        ("bypass", 1.0),
+        ("bypass", 0.0),
+        ("sidechain", 0.0),
+        ("mode", 0.0),
+        ("makeup", 6.0),
+        ("mix", 40.0),
+    ];
+    let spec = registry::find("resonance").expect("on the roster");
+    let mut device: Box<dyn StockDevice> =
+        registry::build_with("resonance", &[], 48_000.0, FRAMES).expect("it builds");
+    let curve = br#"{"version":1,"nodes":[{"shape":"bell","hz":3200,"db":6,"q":2},{"shape":"low_cut","hz":80,"db":0,"q":0.7,"slope":24,"focus":-0.5},{"shape":"band_pass","hz":2000,"db":0,"q":1,"listen":"removed"}]}"#;
+    assert!(device.load_state(curve), "the curve was refused");
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut key = [vec![0.0_f64; FRAMES], vec![0.0_f64; FRAMES]];
+    let mut phase = 0.0_f64;
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+        for n in 0..FRAMES {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            phase += 3_200.0 / 48_000.0;
+            let ring = 0.3 * (core::f64::consts::TAU * phase).sin();
+            let hiss = 0.05 * (core::f64::consts::TAU * 7_919.0 * t).sin();
+            lanes[n] = ring + hiss;
+            lanes[FRAMES + n] = 0.7 * ring - hiss;
+            key[0][n] = 0.4 * (core::f64::consts::TAU * 1_000.0 * t).sin();
+            key[1][n] = key[0][n];
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: &[],
+            context,
+        };
+        if block % 2 == 0 {
+            device.process_keyed(&mut frame, [&key[0], &key[1]]);
+        } else {
+            device.process(&mut frame);
+        }
+    };
+    for block in 0..40 {
+        run(&mut device, block);
+    }
+    let ((), counted) = armed(|| {
+        for (at, (id, value)) in steps.iter().enumerate() {
+            device.set_param(spec.index_of(id).expect("a control"), *value);
+            for block in 0..24 {
+                run(&mut device, 40 + at * 24 + block);
+            }
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Resonance allocated on the audio thread with its controls turned: {counted:?}"
+    );
+}

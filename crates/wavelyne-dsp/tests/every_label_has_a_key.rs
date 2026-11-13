@@ -151,7 +151,13 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Monitor, Level Match, Active and Link (Tone, Blend, Output, Attack, Decay, Quality,
         // Character, Oversample, High Pass, Crossover, Input, Strength and the two crossovers were
         // already labels). Translated into all 17 catalogues in the same change.
-        821,
+        // ⚠ +14 with Wavelyne Resonance (TASK-631, TASK-632): Precision, Prominence, Unmask,
+        // Subdue, Focus, Precision Tilt, Attack Tilt, Release Tilt, Spectral Lean, Listening
+        // Level, Lift Share, Stereo Link, Stereo Lean and Sidechain (its Mode, Amount, Mix,
+        // Makeup, Attack, Release, Range, Character, Low and High Frequency, Processing, Listen,
+        // Quality, Update Rate, Delta Listen, Input, Output and Bypass were already labels).
+        // Translated in the fragment `m12-resonance.json`, merged with the others.
+        835,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

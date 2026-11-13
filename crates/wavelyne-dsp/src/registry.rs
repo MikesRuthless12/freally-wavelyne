@@ -9444,6 +9444,265 @@ const DISPERSION_DELAY_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// ⛔⛔ `Wavelyne Resonance`'s controls — Phase M12, TASK-631 and TASK-632, in panel order;
+/// `devices::resonance::controls` names each index. ⚠ The mode and each mode's own first (Smooth's
+/// Amount, Precision and Prominence; Balance's Unmask and Subdue), then Mix and Makeup; Smooth's
+/// times, range, focus, character and tilts; Balance's lean, listening level, share and range;
+/// the stereo, the key, the quality and the levels. ⛔ Every label is ours, never the references'
+/// own control set (`m12-builders.md` › *Labels of ours*).
+const RESONANCE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("mode", "Mode", &["Smooth", "Balance"], 0.0),
+    ParamSpec::new(
+        "amount",
+        "Amount",
+        Unit::Percent,
+        0.0,
+        200.0,
+        60.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "precision",
+        "Precision",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "prominence",
+        "Prominence",
+        Unit::Decibels,
+        0.0,
+        24.0,
+        4.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "unmask",
+        "Unmask",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "subdue",
+        "Subdue",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "makeup",
+        "Makeup",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "attack",
+        "Attack",
+        Unit::Milliseconds,
+        0.5,
+        200.0,
+        5.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "release",
+        "Release",
+        Unit::Milliseconds,
+        5.0,
+        1_000.0,
+        80.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "range",
+        "Range",
+        Unit::Decibels,
+        1.0,
+        60.0,
+        24.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "focus",
+        "Focus",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("character", "Character", &["Gentle", "Firm"], 0.0),
+    ParamSpec::new(
+        "precision_tilt",
+        "Precision Tilt",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "attack_tilt",
+        "Attack Tilt",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "release_tilt",
+        "Release Tilt",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "spectral_lean",
+        "Spectral Lean",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "listening_level",
+        "Listening Level",
+        Unit::Decibels,
+        -50.0,
+        50.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "lift_share",
+        "Lift Share",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "low_freq",
+        "Low Frequency",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        20.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "high_freq",
+        "High Frequency",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        20_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    // ⚠ **Not a switch**: two bases, like `Wavelyne Utility`'s Processing, whose label it shares.
+    ParamSpec::choice("processing", "Processing", &["Left/Right", "Mid/Side"], 0.0),
+    ParamSpec::new(
+        "stereo_link",
+        "Stereo Link",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "stereo_lean",
+        "Stereo Lean",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("sidechain", "Sidechain", &["Off", "On"], 1.0),
+    ParamSpec::choice("listen", "Listen", &["Off", "Sidechain"], 0.0),
+    ParamSpec::choice(
+        "quality",
+        "Quality",
+        &["Low Latency", "Normal", "Precise"],
+        1.0,
+    ),
+    ParamSpec::choice(
+        "update_rate",
+        "Update Rate",
+        &["Eco", "Normal", "High", "Ultra"],
+        1.0,
+    ),
+    ParamSpec::choice("delta", "Delta Listen", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "input",
+        "Input",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -24.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("bypass", "Bypass", &["Off", "On"], 0.0),
+];
+
 /// ⛔ **Every stock device Wavelyne ships.** § 5 gate 11 counts this.
 ///
 /// ## ⛔⛔ WHAT A DEVICE IS CALLED — OWNER'S RULE, 2026-11-12
@@ -10715,6 +10974,21 @@ pub const ALL: &[DeviceSpec] = &[
             tail_ms: 1_000,
         }),
     },
+    // ⛔⛔ **Wavelyne Resonance** — Phase M12 (TASK-631, TASK-632): a new core effect under THE
+    // FLAGSHIP STANDARD, one device in two modes (TASK-620's answer). ⚠ Appended at the end, not
+    // among the core effects, so the M12 builders' merges never touch one another's rows.
+    DeviceSpec {
+        type_id: "resonance",
+        name: "Wavelyne Resonance",
+        what_it_is: "resonance suppressor and tonal balance: harshness and ringing cut only while they ring, masked detail unmasked by a model of hearing",
+        domain: Domain::Audio,
+        category: Category::CoreEffect,
+        status: Status::Built,
+        params: RESONANCE_PARAMS,
+        face: Face::wide(Visual::Spectrum, 6),
+        samples: &[],
+        audition: None,
+    },
 ];
 
 /// The roster size § 1 of `build-stock-plugins-prompts.md` states in public.
@@ -10745,7 +11019,9 @@ pub const ALL: &[DeviceSpec] = &[
 ///
 /// ▶ 89 → 91 on 2026-11-12: Wavelyne Sub and Wavelyne Width, the low-end pair (Phase M11,
 /// TASK-605–610) — the first devices built under THE FLAGSHIP STANDARD.
-pub const ROSTER_SIZE: usize = 91;
+///
+/// ▶ +1 in Phase M12: Wavelyne Resonance (TASK-631, TASK-632), a core effect.
+pub const ROSTER_SIZE: usize = 92;
 
 /// ⛔⛔ **THE DEVICES WITH A SIDE-CHAIN INPUT** — TASK-416.
 ///
@@ -10755,7 +11031,7 @@ pub const ROSTER_SIZE: usize = 91;
 /// [`StockDevice::takes_key`] by `takes_key_agrees_with_every_device`, so a
 /// keyed device added without its line here is a red gate rather than a ducker
 /// that never hears its key.
-const KEYED: &[&str] = &["ducker", "kick_carve"];
+const KEYED: &[&str] = &["ducker", "kick_carve", "resonance"];
 
 /// ⛔ **Whether the device `type_id` names has a side-chain input** — answered
 /// from the roster, without building one. See [`KEYED`].
@@ -11244,7 +11520,8 @@ mod tests {
         // ▶ 30 → 32 with Wavelyne Doubler and Wavelyne Ducker (TASK-415, TASK-416).
         // ▶ Device wave 1 (TASK-442–449): two signature devices (Kick Carve, Bass
         // Unison), three note devices (Groove, Chord Trigger, Glide) and the Groove Kit.
-        assert_eq!(in_category(Category::CoreEffect).count(), 32);
+        // ▶ 32 → 33 with Wavelyne Resonance (TASK-631, TASK-632).
+        assert_eq!(in_category(Category::CoreEffect).count(), 33);
         // ▶ Device wave 2 (TASK-462): Wavelyne Dispersion Delay, a signature device.
         // ▶ The low-end pair (TASK-605–610): Wavelyne Sub and Wavelyne Width.
         assert_eq!(in_category(Category::Signature).count(), 22);
