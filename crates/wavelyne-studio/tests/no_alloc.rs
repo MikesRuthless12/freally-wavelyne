@@ -372,6 +372,81 @@ fn the_low_end_core_never_allocates() {
     }
 }
 
+/// ⛔ **The pitch engine's live path (Wavelyne's TASK-650) never allocates** — a sung vowel
+/// moved in every way it can be, at every rate and over blocks of every length: shifted up and
+/// down, its formants moved up and down, linked, held still, each mode switched to and from, and
+/// reset — with a steer that snaps the pitch heard to a note, as Wavelyne Voice Changer's does.
+#[test]
+fn the_live_pitch_path_never_allocates() {
+    use wavelyne_studio::pitch::live::{Latency, Live, LiveSettings};
+    let longest = BLOCKS.iter().copied().max().unwrap_or(0);
+    for rate in RATES {
+        #[allow(clippy::cast_precision_loss)]
+        let voice: Vec<f32> = (0..longest * 8)
+            .map(|n| {
+                let t = n as f32 / rate;
+                (1..=10_u8)
+                    .map(|k| {
+                        let k = f32::from(k);
+                        (std::f32::consts::TAU * 196.0 * k * t).sin() / k
+                    })
+                    .sum::<f32>()
+                    * 0.2
+            })
+            .collect();
+        let mut left = vec![0.0f32; longest];
+        let mut right = vec![0.0f32; longest];
+        let mut live = Live::new(rate);
+        let settings = [
+            LiveSettings {
+                formant_semitones: 7.0,
+                ..LiveSettings::default()
+            },
+            LiveSettings {
+                formant_semitones: -9.0,
+                link: true,
+                ..LiveSettings::default()
+            },
+            LiveSettings {
+                still: true,
+                ..LiveSettings::default()
+            },
+        ];
+        let made = armed(|| {
+            let mut at = 0;
+            for pass in 0..PASSES * 2 {
+                live.set(&settings[pass % settings.len()]);
+                live.set_latency(if pass % 3 == 2 {
+                    Latency::Low
+                } else {
+                    Latency::Normal
+                });
+                let semitones = [12.0f32, -12.0, 0.0, 19.0][pass % 4];
+                let mut steer = |hz: f32| {
+                    let note = (12.0 * (hz / 440.0).log2() + semitones).round();
+                    440.0 * (note / 12.0).exp2()
+                };
+                for &n in &BLOCKS {
+                    let from = at % (voice.len() - n);
+                    left[..n].copy_from_slice(&voice[from..from + n]);
+                    right[..n].copy_from_slice(&voice[from..from + n]);
+                    live.process(&mut left[..n], &mut right[..n], &mut steer);
+                    at += n;
+                }
+                black_box((live.reading(), live.latency(), live.mode()));
+                if pass == PASSES {
+                    live.reset();
+                }
+            }
+        });
+        assert_eq!(
+            made,
+            (0, 0),
+            "(allocations, frees) by the live pitch path at {rate} Hz"
+        );
+    }
+}
+
 /// ⛔ **The counter counts.** Without this, a `#[global_allocator]` that stops being registered
 /// turns both tests above into green tests of nothing.
 #[test]

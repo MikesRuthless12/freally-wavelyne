@@ -39,12 +39,19 @@
 //!
 //! ⚠ **Offline.** It runs on a worker thread when a move is made, never on the audio thread; it
 //! allocates. The same samples and moves give the same bits every time.
+//!
+//! ⛔ **Its live path is [`live`]** (Wavelyne's TASK-650, `Wavelyne Voice Changer`): the same
+//! track, marks, grains and synthesis run on the audio thread as a voice arrives — one engine,
+//! never a second.
 
 use std::f32::consts::PI;
 use std::ops::Range;
 
 use crate::util::held;
 use crate::yin;
+
+/// ⛔ The live path of this engine: TD-PSOLA on the audio thread (Wavelyne's TASK-650).
+pub mod live;
 
 /// The furthest a move goes, in semitones either way.
 pub const MAX_SEMITONES: f32 = 12.0;
@@ -485,15 +492,22 @@ mod tests {
     /// `samples` of a sung "ah" at `hz`: a band-limited sawtooth (every harmonic under 5 kHz at
     /// 1/k, a glottal pulse train's tilt) through two formant resonances, +18 dB bells of Q 4 at
     /// 700 and 1200 Hz.
+    /// ⚠ `pub(super)`: the live path's tests (TASK-650) sing the same vowel.
+    pub(super) fn vowel(hz: f32, samples: usize) -> Vec<f32> {
+        vowel_with(hz, [700.0, 1_200.0], samples)
+    }
+
+    /// [`vowel`] with its two formant resonances at `formants` (Hz): the same voice from a throat
+    /// of another size — what the live path's Formant (TASK-650) is checked against.
     #[allow(
         clippy::cast_precision_loss,
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss
     )]
-    fn vowel(hz: f32, samples: usize) -> Vec<f32> {
+    pub(super) fn vowel_with(hz: f32, formants: [f32; 2], samples: usize) -> Vec<f32> {
         let count = (5_000.0 / hz) as usize;
-        let f1 = Design::new(Shape::Peak, 700.0, 4.0, 18.0, RATE);
-        let f2 = Design::new(Shape::Peak, 1_200.0, 4.0, 18.0, RATE);
+        let f1 = Design::new(Shape::Peak, formants[0], 4.0, 18.0, RATE);
+        let f2 = Design::new(Shape::Peak, formants[1], 4.0, 18.0, RATE);
         let (mut s1, mut s2) = (State::default(), State::default());
         (0..samples)
             .map(|i| {
@@ -610,9 +624,16 @@ mod tests {
     /// (Röbel & Rodet, 2005): cepstral smoothing iterated, each time the spectrum lifted to the
     /// smoothed curve where it lies under it, so the curve rides the harmonics' peaks instead of
     /// sagging into the gaps between them. The first formant is its highest point in 400–950 Hz,
-    /// the second in 950–1600 Hz.
+    /// the second in 950–1600 Hz. ⚠ `pub(super)`: the live path's tests (TASK-650) read the same
+    /// formants.
+    pub(super) fn formants(x: &[f32], at: usize) -> [f32; 2] {
+        formants_in(x, at, [(400.0, 950.0), (950.0, 1_600.0)])
+    }
+
+    /// [`formants`] looked for in `bands` (Hz) — where a formant moved by the live path's Formant
+    /// (TASK-650) has gone.
     #[allow(clippy::cast_precision_loss)]
-    fn formants(x: &[f32], at: usize) -> [f32; 2] {
+    pub(super) fn formants_in(x: &[f32], at: usize, bands: [(f64, f64); 2]) -> [f32; 2] {
         let mut re: Vec<f64> = (0..N)
             .map(|i| f64::from(x[at + i]) * (0.5 - 0.5 * (TAU * i as f64 / N as f64).cos()))
             .collect();
@@ -634,10 +655,7 @@ mod tests {
             }
             envelope = smooth(&log);
         }
-        [
-            peak_hz(&envelope, 400.0, 950.0),
-            peak_hz(&envelope, 950.0, 1_600.0),
-        ]
+        bands.map(|(lo, hi)| peak_hz(&envelope, lo, hi))
     }
 
     #[test]
