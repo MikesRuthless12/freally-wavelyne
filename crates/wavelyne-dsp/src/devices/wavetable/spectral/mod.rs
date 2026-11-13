@@ -206,12 +206,27 @@ struct Settings {
     mix: f64,
     /// The two warp slots and their amounts, `−1 ..= 1`.
     warps: [(Warp, f64); 2],
+    /// ⛔ Each slot's stretch exponent, worked out once a frame (a copy with no warp spread
+    /// reads it rather than working it out per partial).
+    powers: [f64; 2],
+    /// Each slot's formant factor, once a frame.
+    factors: [f64; 2],
 }
 
 impl Settings {
     /// Read `controls` (the block's fields) `at` samples into the tick.
     fn read(controls: &[Ramp; fields::FIELDS], at: usize) -> Self {
         let value = |field: usize| controls[field].at(at);
+        let warps = [
+            (
+                Warp::from_value(value(fields::WARP1)),
+                (value(fields::WARP1_AMOUNT) / 100.0).clamp(-1.0, 1.0),
+            ),
+            (
+                Warp::from_value(value(fields::WARP2)),
+                (value(fields::WARP2_AMOUNT) / 100.0).clamp(-1.0, 1.0),
+            ),
+        ];
         Self {
             source: shape::index(value(fields::SOURCE)),
             scan: value(fields::SCAN) / 100.0,
@@ -225,16 +240,9 @@ impl Settings {
             cutoff: value(fields::CUTOFF).max(1.0),
             width: (value(fields::WIDTH) / 100.0).clamp(0.0, 1.0),
             mix: (value(fields::MIX) / 100.0).clamp(0.0, 1.0),
-            warps: [
-                (
-                    Warp::from_value(value(fields::WARP1)),
-                    (value(fields::WARP1_AMOUNT) / 100.0).clamp(-1.0, 1.0),
-                ),
-                (
-                    Warp::from_value(value(fields::WARP2)),
-                    (value(fields::WARP2_AMOUNT) / 100.0).clamp(-1.0, 1.0),
-                ),
-            ],
+            warps,
+            powers: warps.map(|(_, amount)| shape::stretch_power(amount)),
+            factors: warps.map(|(_, amount)| shape::formant_factor(amount)),
         }
     }
 
@@ -264,15 +272,23 @@ impl Settings {
     /// ⛔ A partial at `f` hertz moved by the frequency warps, the copy's warp spread added.
     fn moved(&self, f: f64, f0: f64, spread: f64) -> f64 {
         let mut f = f;
-        for (warp, amount) in self.warps {
+        for (slot, (warp, amount)) in self.warps.into_iter().enumerate() {
+            if !warp.moves_frequency() {
+                continue;
+            }
             let a = (amount + spread).clamp(-1.0, 1.0);
             if a == 0.0 {
                 continue;
             }
+            let power = if spread == 0.0 {
+                self.powers[slot]
+            } else {
+                shape::stretch_power(a)
+            };
             f = match warp {
                 Warp::Shift => shape::shift(f, a),
-                Warp::Stretch => shape::stretch(f, f0, a),
-                Warp::HarmonicStretch => shape::harmonic_stretch(f, f0, a),
+                Warp::Stretch => shape::stretch_by(f, f0, power),
+                Warp::HarmonicStretch => shape::harmonic_stretch_by(f, f0, power),
                 _ => f,
             };
         }
@@ -283,13 +299,15 @@ impl Settings {
     /// now at `out` hertz.
     fn formant(&self, envelope: &Envelope, source: f64, out: f64) -> f64 {
         let mut gain = 1.0;
-        for (warp, amount) in self.warps {
+        let mut own = None;
+        for (slot, (warp, _)) in self.warps.into_iter().enumerate() {
             let wanted = match warp {
-                Warp::FormantHold => out / shape::formant_factor(amount),
-                Warp::FormantMove => source / shape::formant_factor(amount),
+                Warp::FormantHold => out / self.factors[slot],
+                Warp::FormantMove => source / self.factors[slot],
                 _ => continue,
             };
-            gain *= exp2((envelope.log2_at(wanted) - envelope.log2_at(source)).clamp(-6.0, 4.0));
+            let at_source = *own.get_or_insert_with(|| envelope.log2_at(source));
+            gain *= exp2((envelope.log2_at(wanted) - at_source).clamp(-6.0, 4.0));
         }
         gain
     }
@@ -718,8 +736,7 @@ impl SpectralKind {
         let enhance = settings.amount(Warp::Enhance);
         let vocoding = settings.has(Warp::Vocode);
         let wants_envelope = formants || enhance.is_some() || vocoding;
-        let wants_table =
-            source == Source::Table || settings.filter == Filter::TableMask;
+        let wants_table = source == Source::Table || settings.filter == Filter::TableMask;
 
         for bin in &mut scratch.left[..=half] {
             *bin = Complex::ZERO;
@@ -805,7 +822,8 @@ impl SpectralKind {
         // The output-bin gains: the band, the filter, the listening warps.
         let low = settings.low();
         let high = settings.high();
-        let gains_on = low.is_some() || high.is_some() || settings.filter != Filter::Off || listening;
+        let gains_on =
+            low.is_some() || high.is_some() || settings.filter != Filter::Off || listening;
 
         let mut first_build = true;
         let mut built_for = f64::NAN;
@@ -834,12 +852,7 @@ impl SpectralKind {
                                     }
                                 }
                             }
-                            read_sample(
-                                analysis,
-                                head,
-                                settings.amount(Warp::TimeSkew),
-                                scratch,
-                            );
+                            read_sample(analysis, head, settings.amount(Warp::TimeSkew), scratch);
                         }
                         shape_bins(
                             &settings,
@@ -859,16 +872,46 @@ impl SpectralKind {
                         if let Some(picture) = image.as_deref() {
                             image_partials(picture, point, note, layout, limit, scratch);
                         }
-                        shape_partials(&settings, state, first_build, reset, hop, rate, wants_envelope, enhance, scratch);
+                        shape_partials(
+                            &settings,
+                            state,
+                            first_build,
+                            reset,
+                            hop,
+                            rate,
+                            wants_envelope,
+                            enhance,
+                            scratch,
+                        );
                     }
                     Source::Table => {
                         table_partials(note, layout, limit, scratch);
-                        shape_partials(&settings, state, first_build, reset, hop, rate, wants_envelope, enhance, scratch);
+                        shape_partials(
+                            &settings,
+                            state,
+                            first_build,
+                            reset,
+                            hop,
+                            rate,
+                            wants_envelope,
+                            enhance,
+                            scratch,
+                        );
                     }
                     Source::Harmonics => {
                         let morph = (position + offset).clamp(0.0, 1.0);
                         harmonic_partials(morph, note, layout, limit, scratch);
-                        shape_partials(&settings, state, first_build, reset, hop, rate, wants_envelope, enhance, scratch);
+                        shape_partials(
+                            &settings,
+                            state,
+                            first_build,
+                            reset,
+                            hop,
+                            rate,
+                            wants_envelope,
+                            enhance,
+                            scratch,
+                        );
                     }
                 }
                 if first_build && gains_on {
@@ -1156,7 +1199,8 @@ fn shape_bins(
             if index > 0 {
                 #[allow(clippy::cast_possible_truncation)]
                 {
-                    peaks[index - 1].high = (low.max(1) - 1).max(usize::from(peaks[index - 1].bin)) as u16;
+                    peaks[index - 1].high =
+                        (low.max(1) - 1).max(usize::from(peaks[index - 1].bin)) as u16;
                 }
             }
         }
@@ -1289,7 +1333,11 @@ fn shape_partials(
         for (k, partial) in partials.iter().enumerate() {
             scratch.magnitude[k] = partial.amplitude;
         }
-        blur(&mut scratch.magnitude[..count], &mut scratch.sums, shape::blur_reach(amount));
+        blur(
+            &mut scratch.magnitude[..count],
+            &mut scratch.sums,
+            shape::blur_reach(amount),
+        );
         for (k, partial) in partials.iter_mut().enumerate() {
             partial.amplitude = scratch.magnitude[k];
         }
@@ -1518,7 +1566,13 @@ fn output_gains(
         let lf = log2_bins[k];
         let mut g = shape::band(lf, low, high);
         if settings.filter != Filter::Off {
-            let shaped = shape::filter(settings.filter, lf - cutoff, settings.width, drawn, table_mask);
+            let shaped = shape::filter(
+                settings.filter,
+                lf - cutoff,
+                settings.width,
+                drawn,
+                table_mask,
+            );
             g *= (shaped - 1.0) * settings.mix + 1.0;
         }
         for (slot, (warp, amount)) in settings.warps.iter().enumerate() {
@@ -1781,9 +1835,8 @@ fn write_partials(
             continue;
         }
         let moment = core::f64::consts::TAU * f * place.delay;
-        let (rs, rc) = sin_cos(
-            radians(*slot) + shape::scatter(partial.multiple, scatter_amount) + moment,
-        );
+        let (rs, rc) =
+            sin_cos(radians(*slot) + shape::scatter(partial.multiple, scatter_amount) + moment);
         let (ur, ui) = partial.unit;
         let (rr, ri) = (rc * ur - rs * ui, rc * ui + rs * ur);
         let mut k = floor(q - reach);

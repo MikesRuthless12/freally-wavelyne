@@ -4686,7 +4686,9 @@ fn wavelyne_wavetable_spectral_allocates_nothing() {
     // of them listening to another oscillator (Vocode, Mask); the waveform warps on the output;
     // the scan tempo-locked; 32 voices and their steals. ⚠ The synth, its sample's analysis and
     // its image are built and warmed outside the window.
-    use wavelyne_dsp::device::{Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote};
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote,
+    };
     use wavelyne_dsp::devices::wavetable::engine::params::kinds::spectral;
     use wavelyne_dsp::devices::wavetable::engine::state::{
         PatchState, Spectral, SpectralImage, IMAGE_ROWS, MASK_POINTS,
@@ -4745,7 +4747,10 @@ fn wavelyne_wavetable_spectral_allocates_nothing() {
         },
         ..PatchState::default()
     };
-    assert!(synth.load_state(&state.encode()), "the synth refused its patch");
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its patch"
+    );
     // A held tone with a hit every quarter second: transients to meet.
     let sample: Vec<f32> = (0..48_000 * 2)
         .map(|n| {

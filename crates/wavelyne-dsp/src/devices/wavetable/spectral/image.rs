@@ -16,9 +16,7 @@
 
 use std::io::Cursor;
 
-use wavelyne_wavetable::state::{
-    PatchState, SpectralImage, IMAGE_ROWS, MAX_IMAGE_COLUMNS,
-};
+use wavelyne_wavetable::state::{PatchState, SpectralImage, IMAGE_ROWS, MAX_IMAGE_COLUMNS};
 
 /// ⛔ The largest file read, in bytes.
 pub const MAX_FILE_BYTES: usize = 32 << 20;
@@ -70,8 +68,12 @@ pub fn read_png(bytes: &[u8]) -> Result<SpectralImage, ImageError> {
     if bytes.get(..SIGNATURE.len()) != Some(&SIGNATURE[..]) {
         return Err(ImageError::Malformed);
     }
-    let mut decoder =
-        png::Decoder::new_with_limits(Cursor::new(bytes), png::Limits { bytes: DECODE_LIMIT });
+    let mut decoder = png::Decoder::new_with_limits(
+        Cursor::new(bytes),
+        png::Limits {
+            bytes: DECODE_LIMIT,
+        },
+    );
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let (width, height) = decoder
         .read_header_info()

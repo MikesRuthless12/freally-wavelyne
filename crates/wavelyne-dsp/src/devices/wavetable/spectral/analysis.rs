@@ -190,9 +190,8 @@ impl Analysis {
                     principal(phase - last[k].arg() - expected) / advance
                 };
                 #[allow(clippy::cast_possible_truncation)]
-                let steps =
-                    (deviation.clamp(-DEVIATION_LIMIT, DEVIATION_LIMIT) * DEVIATION_STEPS).round()
-                        as i16;
+                let steps = (deviation.clamp(-DEVIATION_LIMIT, DEVIATION_LIMIT) * DEVIATION_STEPS)
+                    .round() as i16;
                 #[allow(clippy::cast_possible_truncation)]
                 let narrowed = magnitude as f32;
                 *bin = Bin {

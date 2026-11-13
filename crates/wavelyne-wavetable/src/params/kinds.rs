@@ -347,7 +347,12 @@ mod tests {
         }
         // ⚠ The selectors never move under the matrix; the continuous controls do.
         for param in SPECTRAL_PARAMS {
-            assert_eq!(param.modulatable, param.unit != Unit::Choice, "{}", param.id);
+            assert_eq!(
+                param.modulatable,
+                param.unit != Unit::Choice,
+                "{}",
+                param.id
+            );
         }
     }
 }

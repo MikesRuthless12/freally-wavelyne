@@ -228,8 +228,9 @@ pub fn shift(f: f64, amount: f64) -> f64 {
     f + 2_000.0 * a * a.abs()
 }
 
-/// The stretch's exponent at `amount`: `2/3 ..= 3/2`.
-fn stretch_power(amount: f64) -> f64 {
+/// ⛔ The stretch's exponent at `amount`: `2/3 ..= 3/2`.
+#[must_use]
+pub fn stretch_power(amount: f64) -> f64 {
     exp2(0.585 * amount.clamp(-1.0, 1.0))
 }
 
@@ -237,23 +238,37 @@ fn stretch_power(amount: f64) -> f64 {
 /// stretch, inharmonic.
 #[must_use]
 pub fn stretch(f: f64, f0: f64, amount: f64) -> f64 {
+    stretch_by(f, f0, stretch_power(amount))
+}
+
+/// [`stretch`] by its exponent, worked out once a frame.
+#[inline]
+#[must_use]
+pub fn stretch_by(f: f64, f0: f64, power: f64) -> f64 {
     if f <= 0.0 || f0 <= 0.0 {
         return f;
     }
-    f0 * exp2(stretch_power(amount) * log2(f / f0))
+    f0 * exp2(power * log2(f / f0))
 }
 
 /// ⛔ **Harmonic Stretch**: harmonic `n` moved to harmonic `round(n^s)`, so the sound stays
 /// harmonic while its colour spreads or gathers; what lies between harmonics keeps its offset.
 #[must_use]
 pub fn harmonic_stretch(f: f64, f0: f64, amount: f64) -> f64 {
+    harmonic_stretch_by(f, f0, stretch_power(amount))
+}
+
+/// [`harmonic_stretch`] by its exponent, worked out once a frame.
+#[inline]
+#[must_use]
+pub fn harmonic_stretch_by(f: f64, f0: f64, power: f64) -> f64 {
     if f <= 0.0 || f0 <= 0.0 {
         return f;
     }
     let n = f / f0;
     let whole = floor(n + 0.5).max(1.0);
     let offset = n - whole;
-    let moved = floor(exp2(stretch_power(amount) * log2(whole)) + 0.5).max(1.0);
+    let moved = floor(exp2(power * log2(whole)) + 0.5).max(1.0);
     f0 * (moved + offset)
 }
 
@@ -459,11 +474,7 @@ impl Envelope {
                             self.bands[gap] = (level - start) * along + start;
                         }
                     }
-                    None => {
-                        for gap in 0..band {
-                            self.bands[gap] = level;
-                        }
-                    }
+                    None => self.bands[..band].fill(level),
                     _ => {}
                 }
                 previous = Some(band);
@@ -472,17 +483,16 @@ impl Envelope {
         match previous {
             Some(last) => {
                 let level = self.bands[last];
-                for band in last + 1..BANDS {
-                    self.bands[band] = level;
-                }
+                self.bands[last + 1..].fill(level);
             }
             None => self.bands = [SILENT; BANDS],
         }
         for _ in 0..2 {
             let mut smoothed = self.bands;
             for band in 1..BANDS - 1 {
-                smoothed[band] =
-                    0.25 * self.bands[band - 1] + 0.5 * self.bands[band] + 0.25 * self.bands[band + 1];
+                smoothed[band] = 0.25 * self.bands[band - 1]
+                    + 0.5 * self.bands[band]
+                    + 0.25 * self.bands[band + 1];
             }
             self.bands = smoothed;
         }

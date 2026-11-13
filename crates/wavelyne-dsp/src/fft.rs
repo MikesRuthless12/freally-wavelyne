@@ -192,10 +192,7 @@ impl Plan {
                     .zip(self.twiddles.iter().step_by(stride))
                 {
                     let (wr, wi) = (twiddle.re, sign * twiddle.im);
-                    let (tr, ti) = (
-                        high.re * wr - high.im * wi,
-                        high.re * wi + high.im * wr,
-                    );
+                    let (tr, ti) = (high.re * wr - high.im * wi, high.re * wi + high.im * wr);
                     let (lr, li) = (low.re, low.im);
                     *low = Complex::new(lr + tr, li + ti);
                     *high = Complex::new(lr - tr, li - ti);

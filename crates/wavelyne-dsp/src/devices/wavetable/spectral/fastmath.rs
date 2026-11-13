@@ -29,7 +29,11 @@ fn nearest(x: f64) -> i64 {
 #[must_use]
 pub fn sin_cos(x: f64) -> (f64, f64) {
     if !(x.abs() < 1e9) {
-        return if x.is_finite() { x.sin_cos() } else { (0.0, 1.0) };
+        return if x.is_finite() {
+            x.sin_cos()
+        } else {
+            (0.0, 1.0)
+        };
     }
     let quadrant = nearest(x * FRAC_2_PI);
     #[allow(clippy::cast_precision_loss)]
@@ -40,7 +44,8 @@ pub fn sin_cos(x: f64) -> (f64, f64) {
         * (1.0
             + r2 * (-1.0 / 6.0
                 + r2 * (1.0 / 120.0
-                    + r2 * (-1.0 / 5_040.0 + r2 * (1.0 / 362_880.0 + r2 * (-1.0 / 39_916_800.0))))));
+                    + r2 * (-1.0 / 5_040.0
+                        + r2 * (1.0 / 362_880.0 + r2 * (-1.0 / 39_916_800.0))))));
     let cos = 1.0
         + r2 * (-0.5
             + r2 * (1.0 / 24.0

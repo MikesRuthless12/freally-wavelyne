@@ -107,7 +107,12 @@ fn render_cut(
                 factor: 1,
                 table: play.table,
             };
-            kind.render(0, &frame, &mut left[at..at + take], &mut right[at..at + take]);
+            kind.render(
+                0,
+                &frame,
+                &mut left[at..at + take],
+                &mut right[at..at + take],
+            );
             at += take;
             offset += take;
         }
@@ -240,7 +245,11 @@ fn a_resynthesised_sustained_tone_is_within_half_a_decibel_of_its_source_per_har
     // Between the harmonics: nothing the source did not have, 60 dB down.
     for between in [1.5, 2.5, 4.5, 7.5] {
         let got = level_at(window, F0 * between);
-        assert!(db(got) < db(LEVELS[0]) - 60.0, "{between}: {:.1} dB", db(got));
+        assert!(
+            db(got) < db(LEVELS[0]) - 60.0,
+            "{between}: {:.1} dB",
+            db(got)
+        );
     }
     eprintln!("worst harmonic error: {worst:.3} dB");
 }
@@ -312,16 +321,31 @@ fn time_and_pitch_are_apart() {
     }
     // Frozen: never.
     assert_eq!(
-        change(&mut kind, 1.0, &[(fields::SCAN, 0.0), (fields::LOOP, 0.0)], 120.0),
+        change(
+            &mut kind,
+            1.0,
+            &[(fields::SCAN, 0.0), (fields::LOOP, 0.0)],
+            120.0
+        ),
         usize::MAX
     );
     // Half speed: at a second, past this render.
     assert_eq!(
-        change(&mut kind, 1.0, &[(fields::SCAN, 50.0), (fields::LOOP, 0.0)], 120.0),
+        change(
+            &mut kind,
+            1.0,
+            &[(fields::SCAN, 50.0), (fields::LOOP, 0.0)],
+            120.0
+        ),
         usize::MAX
     );
     // Tempo-locked to one beat at 240 bpm: the whole second in a quarter of one.
-    let quick = change(&mut kind, 1.0, &[(fields::SYNC, 1.0), (fields::LOOP, 0.0)], 240.0);
+    let quick = change(
+        &mut kind,
+        1.0,
+        &[(fields::SYNC, 1.0), (fields::LOOP, 0.0)],
+        240.0,
+    );
     assert!(quick < half / 2 + 2_400, "locked: {quick}");
 }
 
@@ -381,7 +405,10 @@ fn transients_are_whole_frames_found_by_one_broadband_onset() {
             .enumerate()
             .skip(hit - 4_800)
             .map(|(at, x)| (at, x.abs()))
-            .fold((0, 0.0), |best, now| if now.1 > best.1 { now } else { best })
+            .fold(
+                (0, 0.0),
+                |best, now| if now.1 > best.1 { now } else { best },
+            )
     };
     let (at, sharp) = crest(&mut kind, 100.0);
     let (_, smeared) = crest(&mut kind, 0.0);
@@ -409,7 +436,10 @@ fn the_harmonic_series_is_clean_and_morphs_with_the_position() {
     for h in 1..=24 {
         let want = 2.0 / (core::f64::consts::PI * f64::from(h));
         let got = level_at(window, F0 * f64::from(h));
-        assert!((db(got) - db(want)).abs() < 0.1, "saw harmonic {h}: {got} against {want}");
+        assert!(
+            (db(got) - db(want)).abs() < 0.1,
+            "saw harmonic {h}: {got} against {want}"
+        );
     }
     for between in [1.5, 3.5, 10.5] {
         assert!(db(level_at(window, F0 * between)) < -90.0, "{between}");
@@ -429,7 +459,9 @@ fn the_table_source_resynthesises_the_table() {
     let mut fft = Fft::default();
     let levels = [1.0, 0.0, 0.33, 0.0, 0.2, 0.1, 0.14];
     let table = build(
-        &[Harmonics::sines(|h| levels.get(h - 1).copied().unwrap_or(0.0))],
+        &[Harmonics::sines(|h| {
+            levels.get(h - 1).copied().unwrap_or(0.0)
+        })],
         Normalise::None,
         &mut fft,
     );
@@ -451,7 +483,11 @@ fn the_table_source_resynthesises_the_table() {
         #[allow(clippy::cast_precision_loss)]
         let got = level_at(window, F0 * (h + 1) as f64) / scale;
         if *want > 0.0 {
-            assert!((db(got) - db(*want)).abs() < 0.5, "table harmonic {}", h + 1);
+            assert!(
+                (db(got) - db(*want)).abs() < 0.5,
+                "table harmonic {}",
+                h + 1
+            );
         } else {
             assert!(db(got) < -60.0, "table harmonic {} should be silent", h + 1);
         }
@@ -543,7 +579,10 @@ fn every_warp_filter_and_source_runs_clean() {
                 ];
                 let (left, right) = render_cut(&mut kind, &controls(&changes), &base, 6_000, 32);
                 for x in left.iter().chain(&right) {
-                    assert!(x.is_finite() && x.abs() < 64.0, "source {source} warp {warp} {amount}: {x}");
+                    assert!(
+                        x.is_finite() && x.abs() < 64.0,
+                        "source {source} warp {warp} {amount}: {x}"
+                    );
                 }
             }
         }
@@ -569,7 +608,10 @@ fn every_warp_filter_and_source_runs_clean() {
             ];
             let (left, right) = render_cut(&mut kind, &controls(&changes), &play, 6_000, 32);
             for x in left.iter().chain(&right) {
-                assert!(x.is_finite() && x.abs() < 64.0, "source {source} filter {filter}: {x}");
+                assert!(
+                    x.is_finite() && x.abs() < 64.0,
+                    "source {source} filter {filter}: {x}"
+                );
             }
         }
     }
@@ -586,7 +628,12 @@ fn every_warp_filter_and_source_runs_clean() {
             continue;
         }
         #[allow(clippy::cast_precision_loss)]
-        let zero = render(&mut kind, &controls(&[(fields::WARP1, warp as f64)]), &plain, 9_600);
+        let zero = render(
+            &mut kind,
+            &controls(&[(fields::WARP1, warp as f64)]),
+            &plain,
+            9_600,
+        );
         assert_eq!(zero, reference, "warp {} at zero", fields::WARPS[warp]);
     }
 }
@@ -604,7 +651,10 @@ fn the_warps_do_what_their_names_say() {
     };
     let warp = |slot: Warp, amount: f64| {
         [
-            (fields::WARP1, Warp::ALL.iter().position(|w| *w == slot).unwrap_or(0) as f64),
+            (
+                fields::WARP1,
+                Warp::ALL.iter().position(|w| *w == slot).unwrap_or(0) as f64,
+            ),
             (fields::WARP1_AMOUNT, amount),
         ]
     };
@@ -644,7 +694,12 @@ fn the_warps_do_what_their_names_say() {
         sources: [&modulator, &[]],
         ..Play::default()
     };
-    let out = render(&mut kind, &controls(&warp(Warp::Vocode, 100.0)), &vocoding, 48_000);
+    let out = render(
+        &mut kind,
+        &controls(&warp(Warp::Vocode, 100.0)),
+        &vocoding,
+        48_000,
+    );
     let window = &out[8_000..8_000 + 32_768];
     assert!(level_at(window, F0 * 9.0) > 10.0 * level_at(window, F0));
 }
@@ -678,7 +733,10 @@ fn unison_spreads_the_copies_and_holds_the_level() {
     );
     let power = |x: &[f64]| x.iter().map(|v| v * v).sum::<f64>() / x.len() as f64;
     let ratio = db(power(&left[12_000..]).sqrt()) - db(power(&one[12_000..]).sqrt());
-    assert!(ratio.abs() < 4.0, "sixteen copies against one: {ratio:.1} dB");
+    assert!(
+        ratio.abs() < 4.0,
+        "sixteen copies against one: {ratio:.1} dB"
+    );
     // The two sides differ: the copies are spread.
     let difference: f64 = left.iter().zip(&right).map(|(l, r)| (l - r).abs()).sum();
     assert!(difference > 1.0);
@@ -724,7 +782,11 @@ fn the_spectral_kinds_cost_measured() {
     let id = |name: &str| spec.index_of(name).expect("a control");
     let source = tone(F0, &LEVELS, 3.0);
     let lane: Vec<f32> = source.iter().map(|x| *x as f32).collect();
-    let sample = Arc::new(crate::sample::SampleData::from_lanes(lane.clone(), lane, RATE));
+    let sample = Arc::new(crate::sample::SampleData::from_lanes(
+        lane.clone(),
+        lane,
+        RATE,
+    ));
     for (copies, warps) in [(1.0, false), (16.0, false), (16.0, true)] {
         let mut values = vec![(id("voices"), 8.0), (id("env1_release"), 2_000.0)];
         for n in 1..=3 {
@@ -802,7 +864,11 @@ fn a_sample_is_analysed_on_its_own_grid_and_bounded() {
     let analysis = Analysis::of(&Arc::new(at_44)).expect("a sample");
     // Recorded at 48 kHz but said to be 44.1: it plays 48/44.1 lower, and its root says so.
     let expected = F0 * 44_100.0 / 48_000.0;
-    assert!((analysis.root_hz() - expected).abs() < 1.5, "{}", analysis.root_hz());
+    assert!(
+        (analysis.root_hz() - expected).abs() < 1.5,
+        "{}",
+        analysis.root_hz()
+    );
     assert_eq!(analysis.frame(0).len(), BINS);
     assert!(analysis.frame(analysis.frames()).is_empty());
     let empty = crate::sample::SampleData::from_lanes(Vec::new(), Vec::new(), 48_000.0);

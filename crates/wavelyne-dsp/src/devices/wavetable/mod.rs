@@ -224,7 +224,9 @@ impl StockDevice for Wavetable {
                 .as_ref()
                 .and_then(spectral::Analysis::of)
                 .map(Arc::new);
-            let replaced = self.spectral(oscillator).map(|kind| kind.set_sample(analysis));
+            let replaced = self
+                .spectral(oscillator)
+                .map(|kind| kind.set_sample(analysis));
             drop(replaced);
         }
     }
