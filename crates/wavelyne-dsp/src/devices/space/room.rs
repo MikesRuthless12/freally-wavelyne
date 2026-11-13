@@ -1120,35 +1120,32 @@ mod tests {
         room
     }
 
-    /// ⛔ How one frequency of the room's tail decays — a 0.3 s Hann tone at
-    /// `hz`, then Schroeder's T30 through a band-pass there.
-    fn rt60_at(room: &mut dyn StockDevice, hz: f64, seconds: f64) -> f64 {
+    /// ⛔ **How one octave of the tail decays** — an impulse in, the answer through
+    /// two band-passes an octave wide at `hz`, then Schroeder's backward
+    /// integration, T30 extrapolated: the way a room's octave-band RT60 is
+    /// measured.
+    ///
+    /// ⚠ **An impulse, an octave.** A tone burst excites only the few modes
+    /// within a few hertz of it, and a decay measured on five modes beats: the
+    /// first version of this test read a tail 6–16 % long or short at random
+    /// by mode. An octave holds hundreds.
+    fn rt60_at(device: &mut dyn StockDevice, hz: f64, seconds: f64) -> f64 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let (burst, frames) = ((0.3 * GATE_RATE) as usize, (seconds * GATE_RATE) as usize);
-        let input: Vec<f64> = (0..burst + frames)
-            .map(|frame| {
-                if frame >= burst {
-                    return 0.0;
-                }
-                #[allow(clippy::cast_precision_loss)]
-                let travel = frame as f64 / burst as f64;
-                let window = 0.5 * (1.0 - (core::f64::consts::TAU * travel).cos());
-                #[allow(clippy::cast_precision_loss)]
-                let tone = (core::f64::consts::TAU * hz * frame as f64 / GATE_RATE).sin();
-                0.1 * window * tone
-            })
-            .collect();
-        let output = render(room, &input, 512);
-        let mut band = Svf::new(Band::band_pass(hz, 4.0), GATE_RATE);
+        let frames = (seconds * GATE_RATE) as usize;
+        let mut input = vec![0.0_f64; frames];
+        input[0] = 1.0;
+        let output = render(device, &input, 512);
+        let mut first = Svf::new(Band::band_pass(hz, core::f64::consts::SQRT_2), GATE_RATE);
+        let mut second = Svf::new(Band::band_pass(hz, core::f64::consts::SQRT_2), GATE_RATE);
         let energy: Vec<f64> = output
             .iter()
             .map(|sample| {
-                let filtered = band.process(*sample);
+                let filtered = second.process(first.process(*sample));
                 filtered * filtered
             })
-            .skip(burst)
             .collect();
         let total: f64 = energy.iter().sum();
+        assert!(total > 0.0, "nothing came out");
         let mut running = total;
         let mut from = None;
         for (index, value) in energy.iter().enumerate() {
@@ -1162,7 +1159,7 @@ mod tests {
             }
             running -= value;
         }
-        panic!("the room's tail never fell 35 dB at {hz} Hz");
+        panic!("the tail never fell 35 dB at {hz} Hz");
     }
 
     #[test]
@@ -1357,6 +1354,31 @@ mod tests {
         assert!(room.readings(&mut readings));
         assert!(readings[0] > 1.1, "the input meter read {}", readings[0]);
         assert!((readings[2] - 1.0).abs() < f32::EPSILON, "the input clipped and nothing said so");
+    }
+
+    #[test]
+    fn a_chamber_with_its_tape_running_does_not_hang_on_the_hosts_block_size() {
+        // ⛔ The tape's transport, its modulation and the chamber's images run
+        // per sample: a block of one frame and one of 512 make the same sound.
+        let (left, right) = crate::testing::host_signal(12_000);
+        let settings = [
+            (CHAMBER, 1.0),
+            (MIC_POSITION, 2.0),
+            (ECHO, 1.0),
+            (ECHO_FEEDBACK, 70.0),
+            (PITCH_MOD, 60.0),
+            (AMP_MOD, 60.0),
+            (LOOP_DRIVE, 9.0),
+            (ROOM_EQ, 1.0),
+            (BELL, 6.0),
+            (ECHO_BLEND, 30.0),
+        ];
+        let (block, apart) = crate::testing::block_size_deviation("room", &settings, &left, &right)
+            .expect("it builds");
+        assert!(
+            apart < 1e-9,
+            "{block}-frame blocks differed from one frame at a time by {apart:e}"
+        );
     }
 
     #[test]

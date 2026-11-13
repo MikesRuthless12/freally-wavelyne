@@ -457,6 +457,12 @@ pub(crate) struct Plate {
     auto_level: Follower,
     /// How far the decay is pulled to the target, `0 ..= 1`.
     pull: f64,
+    /// Frames until the decay ducking next re-solves — counted across blocks,
+    /// so where the host splits the stream does not move it.
+    ducking_countdown: usize,
+    /// The decay the ducking last set, in seconds (`NaN` while it rests) —
+    /// what a block starts from, so a block boundary never moves it.
+    ducked: f64,
     /// ⛔ The face's live readings: the RT60, the input stage's peak, the
     /// output's, the auto-decay's pull and the infinite hold's level.
     readings: [f32; READINGS],
@@ -493,6 +499,8 @@ impl Plate {
             hum_phase: 0.0,
             auto_level: Follower::new(Detection::Peak, 0.0001, 0.1, rate),
             pull: 0.0,
+            ducking_countdown: 0,
+            ducked: f64::NAN,
             readings: [0.0; READINGS],
         }
     }
@@ -540,9 +548,11 @@ impl Plate {
         let bloom = 0.6 * ((decay_s - OLD_LONGEST_DECAY_S) / 20.0).clamp(0.0, 1.0);
         let boom = voice.boom + bloom;
         if (boom - 1.0).abs() > 1e-9 {
+            // ⚠ Low enough that its skirt leaves 500 Hz — where the decay is
+            // held — alone.
             bands[1] = DecayBand {
                 shape: DecayShape::LowShelf,
-                freq_hz: 250.0,
+                freq_hz: 150.0,
                 q: 0.7,
                 multiplier: boom,
             };
@@ -550,8 +560,8 @@ impl Plate {
         if (voice.low_mid - 1.0).abs() > 1e-9 {
             bands[2] = DecayBand {
                 shape: DecayShape::Bell,
-                freq_hz: 380.0,
-                q: 2.0,
+                freq_hz: 250.0,
+                q: 3.0,
                 multiplier: voice.low_mid,
             };
         }
@@ -654,6 +664,8 @@ impl StockDevice for Plate {
         self.hum_phase = 0.0;
         self.auto_level.reset();
         self.pull = 0.0;
+        self.ducking_countdown = 0;
+        self.ducked = f64::NAN;
     }
 
     #[allow(clippy::too_many_lines)]
@@ -679,9 +691,17 @@ impl StockDevice for Plate {
         // with (within 2.5 % of the same thing at the old defaults).
         let held = voice != STEEL || base_decay > OLD_LONGEST_DECAY_S || damper_on;
         let damping = self.params.get(plate::DAMPING) * 1_000.0 * voice.brightness;
+        let auto_decay = self.params.on(AUTO_DECAY) && !infinite;
+        if !auto_decay {
+            self.ducked = f64::NAN;
+        }
         let mut settings = CoreSettings {
             size,
-            decay_s: base_decay,
+            decay_s: if self.ducked.is_finite() {
+                self.ducked
+            } else {
+                base_decay
+            },
             damping_hz: damping,
             bands: Self::bands(&voice, base_decay),
             reference_hz: held.then_some(500.0),
@@ -689,7 +709,6 @@ impl StockDevice for Plate {
             density: voice.density,
         };
         let twin = self.params.index_at(INPUTS) == 2;
-        let auto_decay = self.params.on(AUTO_DECAY) && !infinite;
         let threshold = level::from_db(self.params.get(THRESHOLD));
         let target = self.params.get(TARGET_DECAY);
         self.auto_level
@@ -802,8 +821,15 @@ impl StockDevice for Plate {
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
             // ⛔ The auto-decay, every few frames: only ever shorter.
-            if auto_decay && index % AUTO_DECAY_EVERY == 0 && target < base_decay {
+            let due = self.ducking_countdown == 0;
+            self.ducking_countdown = if due {
+                AUTO_DECAY_EVERY - 1
+            } else {
+                self.ducking_countdown - 1
+            };
+            if auto_decay && due && target < base_decay {
                 let pulled = base_decay * (target / base_decay).powf(self.pull);
+                self.ducked = pulled;
                 if (pulled - settings.decay_s).abs() > 1e-6 * base_decay {
                     settings.decay_s = pulled;
                     for core in self.cores.iter_mut().take(cores) {
@@ -1129,35 +1155,32 @@ mod tests {
         device
     }
 
-    /// ⛔ How one frequency of the plate's tail decays — a 0.3 s Hann tone at
-    /// `hz`, then Schroeder's T30 through a band-pass there.
+    /// ⛔ **How one octave of the tail decays** — an impulse in, the answer through
+    /// two band-passes an octave wide at `hz`, then Schroeder's backward
+    /// integration, T30 extrapolated: the way a room's octave-band RT60 is
+    /// measured.
+    ///
+    /// ⚠ **An impulse, an octave.** A tone burst excites only the few modes
+    /// within a few hertz of it, and a decay measured on five modes beats: the
+    /// first version of this test read a tail 6–16 % long or short at random
+    /// by mode. An octave holds hundreds.
     fn rt60_at(device: &mut dyn StockDevice, hz: f64, seconds: f64) -> f64 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let (burst, frames) = ((0.3 * GATE_RATE) as usize, (seconds * GATE_RATE) as usize);
-        let input: Vec<f64> = (0..burst + frames)
-            .map(|frame| {
-                if frame >= burst {
-                    return 0.0;
-                }
-                #[allow(clippy::cast_precision_loss)]
-                let travel = frame as f64 / burst as f64;
-                let window = 0.5 * (1.0 - (core::f64::consts::TAU * travel).cos());
-                #[allow(clippy::cast_precision_loss)]
-                let tone = (core::f64::consts::TAU * hz * frame as f64 / GATE_RATE).sin();
-                0.1 * window * tone
-            })
-            .collect();
+        let frames = (seconds * GATE_RATE) as usize;
+        let mut input = vec![0.0_f64; frames];
+        input[0] = 1.0;
         let output = render(device, &input, 512);
-        let mut band = Svf::new(Band::band_pass(hz, 4.0), GATE_RATE);
+        let mut first = Svf::new(Band::band_pass(hz, core::f64::consts::SQRT_2), GATE_RATE);
+        let mut second = Svf::new(Band::band_pass(hz, core::f64::consts::SQRT_2), GATE_RATE);
         let energy: Vec<f64> = output
             .iter()
             .map(|sample| {
-                let filtered = band.process(*sample);
+                let filtered = second.process(first.process(*sample));
                 filtered * filtered
             })
-            .skip(burst)
             .collect();
         let total: f64 = energy.iter().sum();
+        assert!(total > 0.0, "nothing came out");
         let mut running = total;
         let mut from = None;
         for (index, value) in energy.iter().enumerate() {
@@ -1171,7 +1194,7 @@ mod tests {
             }
             running -= value;
         }
-        panic!("the plate's tail never fell 35 dB at {hz} Hz");
+        panic!("the tail never fell 35 dB at {hz} Hz");
     }
 
     #[test]

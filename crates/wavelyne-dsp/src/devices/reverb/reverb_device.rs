@@ -481,6 +481,18 @@ impl Reverb {
         (quarters > 0.0).then(|| quarters * 60.0 / tempo_bpm.max(1.0) * sample_rate)
     }
 
+    /// ⛔ **The early reflections' level** — the mode's own, trimmed by Early
+    /// Level, quietened by Distance and raised by Character's reflections.
+    fn early_target(&self) -> f64 {
+        let voicing = MODES[self.params.index_at(MODE).min(MODES.len() - 1)];
+        let distance = self.params.get(DISTANCE) / 100.0;
+        let echoes = (self.params.get(CHARACTER) / 100.0).min(0.5) / 0.5;
+        voicing.early
+            * level_or_off(self.params.get(EARLY_LEVEL))
+            * 0.8f64.mul_add(-distance, 1.0)
+            * 2.0f64.mul_add(echoes, 1.0)
+    }
+
     /// Dry delay in samples.
     fn dry_delay_samples(&self) -> usize {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -547,6 +559,7 @@ impl StockDevice for Reverb {
             .jump(level::from_db(self.params.get(reverb_device::OUTPUT)));
         self.late_gain
             .jump(level_or_off(self.params.get(reverb_device::LATE_LEVEL)));
+        self.early_gain.jump(self.early_target());
         self.feed
             .jump(if self.params.on(reverb_device::FREEZE) { 0.0 } else { 1.0 });
         self.bypass
@@ -700,10 +713,7 @@ impl StockDevice for Reverb {
 
         // ── What is in front of it ──────────────────────────────────────────
         let attack = (self.params.get(ATTACK) + voicing.build_ms + distance * 40.0) / 1_000.0 * rate;
-        let early_level = voicing.early
-            * level_or_off(self.params.get(EARLY_LEVEL))
-            * 0.8f64.mul_add(-distance, 1.0)
-            * 2.0f64.mul_add(echoes, 1.0);
+        let early_level = self.early_target();
         self.early_gain.set(early_level);
         let early_on = early_level > 0.0 || !self.early_gain.rests_at(0.0);
         if early_on {
@@ -1027,9 +1037,10 @@ impl StockDevice for Reverb {
             } else if plain_motion {
                 self.tank.process(into, modulation, self.phase)
             } else {
+                // ⚠ The depth in samples, as the plain sine has always had it.
                 self.movement.offsets(
                     voicing.motion,
-                    modulation * era_scale,
+                    modulation,
                     self.params.get(RATE),
                     self.phase,
                     era,
@@ -1377,45 +1388,31 @@ mod tests {
         device
     }
 
-    /// ⛔ **How one frequency of the tail decays**: a 0.3 s Hann-windowed
-    /// tone at `hz`, then the RT60 of what comes out through a band-pass there
-    /// (Schroeder, T30) — see `crate::fdn`'s tests for why a tone.
+    /// ⛔ **How one octave of the tail decays** — an impulse in, the answer through
+    /// two band-passes an octave wide at `hz`, then Schroeder's backward
+    /// integration, T30 extrapolated: the way a room's octave-band RT60 is
+    /// measured.
+    ///
+    /// ⚠ **An impulse, an octave.** A tone burst excites only the few modes
+    /// within a few hertz of it, and a decay measured on five modes beats: the
+    /// first version of this test read a tail 6–16 % long or short at random
+    /// by mode. An octave holds hundreds. ⚠ A quarter-scale impulse, so the
+    /// saturating modes measure their tank rather than their clipper.
     fn rt60_at(device: &mut dyn StockDevice, hz: f64, seconds: f64) -> f64 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let (burst, frames) = ((0.3 * GATE_RATE) as usize, (seconds * GATE_RATE) as usize);
-        let input: Vec<f64> = (0..burst + frames)
-            .map(|frame| {
-                if frame >= burst {
-                    return 0.0;
-                }
-                #[allow(clippy::cast_precision_loss)]
-                let travel = frame as f64 / burst as f64;
-                let window = 0.5 * (1.0 - (core::f64::consts::TAU * travel).cos());
-                #[allow(clippy::cast_precision_loss)]
-                let tone = (core::f64::consts::TAU * hz * frame as f64 / GATE_RATE).sin();
-                0.1 * window * tone
-            })
-            .collect();
+        let frames = (seconds * GATE_RATE) as usize;
+        let mut input = vec![0.0_f64; frames];
+        input[0] = 0.25;
         let output = render(device, &input, 512);
-        let mut band = crate::filter::Svf::new(Band::band_pass(hz, 4.0), GATE_RATE);
+        let mut first = Svf::new(Band::band_pass(hz, core::f64::consts::SQRT_2), GATE_RATE);
+        let mut second = Svf::new(Band::band_pass(hz, core::f64::consts::SQRT_2), GATE_RATE);
         let energy: Vec<f64> = output
             .iter()
-            .enumerate()
-            .map(|(at, sample)| {
-                let filtered = band.process(*sample);
-                if at >= burst {
-                    filtered * filtered
-                } else {
-                    0.0
-                }
+            .map(|sample| {
+                let filtered = second.process(first.process(*sample));
+                filtered * filtered
             })
-            .skip(burst)
             .collect();
-        schroeder_rt60(&energy)
-    }
-
-    /// RT60 by Schroeder backward integration, T30 extrapolated.
-    fn schroeder_rt60(energy: &[f64]) -> f64 {
         let total: f64 = energy.iter().sum();
         assert!(total > 0.0, "nothing came out");
         let mut running = total;
@@ -1431,14 +1428,15 @@ mod tests {
             }
             running -= value;
         }
-        panic!("the tail never fell 35 dB");
+        panic!("the tail never fell 35 dB at {hz} Hz");
     }
 
     #[test]
     fn the_rt60_is_the_decay_in_every_mode() {
         // ⛔⛔ **TASK-643's Verify: RT60 against the control within 5 %**, in
         // every mode that has a tank (the shaped tail is finite by design and
-        // is tested for its shape). At 500 Hz, under every mode's damping.
+        // is tested for its shape). In the 1 kHz octave, under every mode's
+        // damping.
         let mut wrong = Vec::new();
         for (mode, voicing) in MODES.iter().enumerate() {
             if voicing.shaped {
@@ -1452,12 +1450,12 @@ mod tests {
                 (reverb_device::DAMPING, 20.0),
                 (EARLY_LEVEL, -40.0),
             ]);
-            let measured = rt60_at(device.as_mut(), 500.0, 2.4);
+            let measured = rt60_at(device.as_mut(), 1_000.0, 2.4);
             if (measured - 2.0).abs() / 2.0 >= 0.05 {
                 wrong.push(format!("{} {measured:.3} s", voicing.name));
             }
         }
-        assert!(wrong.is_empty(), "a 2 s decay at 500 Hz rang: {wrong:?}");
+        assert!(wrong.is_empty(), "a 2 s decay in the 1 kHz octave rang: {wrong:?}");
     }
 
     #[test]
@@ -1471,6 +1469,9 @@ mod tests {
                 (reverb_device::LOW_DECAY, 1.0),
                 (reverb_device::DAMPING, 20.0),
             ]);
+            // ⚠ In the 500 Hz octave: even the Damping at its top (a 20 kHz
+            // pole) takes 0.003 dB a pass at 1 kHz, and a forty-second tail is
+            // only 0.07 dB a pass — the damping's own 4 %. At 500 Hz it is 1 %.
             let measured = rt60_at(device.as_mut(), 500.0, decay * 1.1);
             assert!(
                 (measured - decay).abs() / decay < 0.05,
@@ -1872,6 +1873,65 @@ mod tests {
         let (_, levelled_all) = top(&levelled);
         assert!(levelled_all > shut_all, "Auto Gain gave nothing back");
         let _ = open_all;
+    }
+
+    #[test]
+    fn the_busiest_settings_do_not_hang_on_the_hosts_block_size() {
+        // ⛔ What runs once a block — the decay ducking's re-solve, the sweep's
+        // coefficients, the random walks, the era's held samples — is counted
+        // across blocks, so a block of one frame and one of 512 make the same
+        // sound (`effects_hold_their_shape` holds the defaults; this, the rest).
+        use crate::devices::reverb::plate as p;
+        let (left, right) = crate::testing::host_signal(12_000);
+        let cases: [(&str, Vec<(usize, f64)>); 4] = [
+            (
+                "reverb",
+                vec![
+                    (MODE, 15.0),
+                    (ERA, 2.0),
+                    (SWEEP, 2.0),
+                    (OUTPUT_ECHOES, 50.0),
+                    (AUTO_GATE, 1.0),
+                    (INPUT_ECHOES, 3.0),
+                ],
+            ),
+            (
+                "reverb",
+                vec![
+                    (MODE, 7.0),
+                    (ERA, 1.0),
+                    (EARLY_LEVEL, 6.0),
+                    (EARLY_FEEDBACK, 60.0),
+                    (DUCK, 12.0),
+                    (COMPRESSION, 60.0),
+                    (DE_ESS, 60.0),
+                    (SWEEP, 1.0),
+                    (OUTPUT_CHORUS, 50.0),
+                    (DRY_DELAY, 30.0),
+                ],
+            ),
+            ("reverb", vec![(MODE, 16.0), (ATTACK, 300.0), (THICKNESS, 100.0)]),
+            (
+                "plate",
+                vec![
+                    (p::AUTO_DECAY, 1.0),
+                    (p::THRESHOLD, -40.0),
+                    (p::DECAY, 6.0),
+                    (p::WARBLE, 60.0),
+                    (p::NOISE, -60.0),
+                    (p::INPUTS, 2.0),
+                    (p::PREAMP, 2.0),
+                ],
+            ),
+        ];
+        for (type_id, settings) in cases {
+            let (block, apart) = crate::testing::block_size_deviation(type_id, &settings, &left, &right)
+                .expect("it builds");
+            assert!(
+                apart < 1e-9,
+                "{type_id} {settings:?}: {block}-frame blocks differed from one frame at a time by {apart:e}"
+            );
+        }
     }
 
     #[test]

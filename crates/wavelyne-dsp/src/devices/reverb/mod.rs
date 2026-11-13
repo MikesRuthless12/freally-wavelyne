@@ -29,6 +29,13 @@
 //! ⚠ **`Wavelyne Spring`'s dispersion IS real** and is gated: a cascade of all-pass stages
 //! has group delay that falls with frequency, which is the chirp that makes a
 //! spring drip. That part is not an impression of a spring; it is the mechanism.
+//!
+//! ⛔ **TASK-643 — and a patent made the honest limit the safe design.** A
+//! modal-reverberator patent family is on the attorney's reading list against
+//! a plate built as a bank of tuned modes (D11). `Wavelyne Plate` is the
+//! all-pass and feedback-network plate its fallback names, behind a swappable
+//! core (`plate::PlateCore`). `Wavelyne Reverb`'s twenty-two modes and three
+//! eras are voicings of the same one network (`voicing`), never a second.
 
 /// ⛔ TASK-643: `Wavelyne Reverb`'s early reflections, build-up, echoes and
 /// shaped multitap.

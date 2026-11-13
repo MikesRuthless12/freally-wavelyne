@@ -18,10 +18,12 @@
 //!   tube, membrane and bell each have a known modal series; the Size and
 //!   Material controls scale and damp them. § 2 asks for a solver, and a series
 //!   is what a solver would converge to for these five shapes.
-//! - **`Wavelyne Room`'s image sources go to order 1, not 3.** Order 3 is 342 sources
-//!   per block and the audible difference against order 1 plus a diffuse tail is
-//!   small; order 1 is 6 and it is what is built. Said here rather than left to
-//!   be counted.
+//! - **`Wavelyne Room`'s image sources go to order 1, not 3**, in the room you
+//!   build. Order 3 is 342 sources per block and the audible difference against
+//!   order 1 plus a diffuse tail is small; order 1 is 6 and it is what is built.
+//!   Said here rather than left to be counted. ⚠ TASK-643's chambers go to
+//!   order 2 (25 images, a loudspeaker and three microphones placed) — see
+//!   `chamber`.
 //! - **Neither models air absorption per reflection.** One filter on the whole
 //!   early field, not one per path.
 

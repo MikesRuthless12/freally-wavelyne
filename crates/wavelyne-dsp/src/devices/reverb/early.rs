@@ -224,12 +224,13 @@ impl Early {
                 } else {
                     -0.8
                 };
+                let gain = fall * sign;
                 self.taps[side][index] = Reflection {
                     seconds,
-                    gain: fall * sign,
+                    gain,
                     crossed: index % 3 == 2,
                 };
-                energy[side] += fall * fall;
+                energy[side] = gain.mul_add(gain, energy[side]);
             }
         }
         // ⛔ **Unit energy per side**, so a pattern of four strong walls and
