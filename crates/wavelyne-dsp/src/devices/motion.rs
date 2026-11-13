@@ -707,7 +707,10 @@ impl Motion {
             }
             Source::Drawn => {
                 self.lfo_phase = (self.lfo_phase + settings.lfo_hz / self.sample_rate).fract();
-                self.drawn_at(self.lfo_phase)
+                // ⛔ The Smoothing takes a drawn shape from stepped to smooth,
+                // as it does a stepped source.
+                self.target = self.drawn_at(self.lfo_phase);
+                self.smooth(settings)
             }
             Source::Rhythm => {
                 let (slot, within) = self.slot_at(settings, beat);

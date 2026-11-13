@@ -4854,7 +4854,7 @@ fn the_modulation_effects_and_the_filter_allocate_nothing_on_their_own_paths() {
                     ..context
                 },
             };
-            if block % 2 == 0 {
+            if block.is_multiple_of(2) {
                 device.process(&mut frame);
             } else {
                 device.process_keyed(&mut frame, [&key[..], &key[..]]);

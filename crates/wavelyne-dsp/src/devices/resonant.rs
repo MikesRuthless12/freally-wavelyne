@@ -611,7 +611,7 @@ impl Core {
             let half = (poles / 2).max(1);
             let mut sum = 0.0;
             for k in 0..=half {
-                let sign = if k % 2 == 0 { 1.0 } else { -1.0 };
+                let sign = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
                 sum += sign * BINOMIAL[half][k] * taps[(poles - half + k).min(poles)];
             }
             #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
@@ -622,7 +622,7 @@ impl Core {
             FilterShape::HighPass => {
                 let mut sum = 0.0;
                 for k in 0..=poles {
-                    let sign = if k % 2 == 0 { 1.0 } else { -1.0 };
+                    let sign = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
                     sum += sign * BINOMIAL[poles][k] * taps[k];
                 }
                 sum
@@ -1076,7 +1076,7 @@ impl Filter {
                         let (feed, summed) = match routing {
                             1 => (pair, true),
                             2 => (
-                                if which % 2 == 0 {
+                                if which.is_multiple_of(2) {
                                     pair
                                 } else {
                                     outputs[which - 1]
@@ -1191,11 +1191,9 @@ impl Filter {
         });
 
         for (lane, channel) in [&mut **left, &mut **right].into_iter().zip(&self.channels) {
-            let frames = frames.min(channel.dry_scratch.len());
-            for at in 0..frames {
-                let wet = lane[at] * output_gain;
-                let dry = channel.dry_scratch[at];
-                lane[at] = mix.mul_add(wet - dry, dry);
+            for (sample, dry) in lane.iter_mut().zip(&channel.dry_scratch).take(frames) {
+                let wet = *sample * output_gain;
+                *sample = mix.mul_add(wet - dry, *dry);
             }
         }
         #[allow(clippy::cast_possible_truncation)]

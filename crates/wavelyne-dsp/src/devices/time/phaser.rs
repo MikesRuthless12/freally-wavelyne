@@ -237,7 +237,7 @@ fn circuit(style: usize) -> Circuit {
                 stages,
                 loop_stages: peaks(stages, PEAKS[k]) - offset,
                 spread: 0.2f64.mul_add((k % 7) as f64, 1.5),
-                deep: k % 2 == 0,
+                deep: k.is_multiple_of(2),
                 high: k % 3 != 1,
                 negative: k % 5 == 4,
                 resonance_negative: k % 3 == 2,
@@ -725,7 +725,7 @@ impl StockDevice for Phaser {
                 let between = loop_at - loop_at.floor();
                 let mut tap_low = signal;
                 let mut tap_high = signal;
-                for at in 0..count {
+                for (at, ratio) in fan.iter().enumerate().take(count) {
                     // ⚠ `Custom` keeps its old ceiling; a style's first-order
                     // stages stay under the rate's Nyquist too.
                     let ceiling = if circuit.first_order {
@@ -733,7 +733,7 @@ impl StockDevice for Phaser {
                     } else {
                         20_000.0
                     };
-                    let freq = (base * fan[at]).clamp(20.0, ceiling);
+                    let freq = (base * ratio).clamp(20.0, ceiling);
                     if at == lower {
                         tap_low = signal;
                     }
@@ -775,13 +775,17 @@ impl StockDevice for Phaser {
                 if circuit.dual {
                     // ⛔ The second chain, swept the other way round the centre.
                     let mirrored = centre * centre / base.max(1.0);
-                    for at in 0..count {
+                    for ((ratio, gain), pole) in fan
+                        .iter()
+                        .zip(channel.second_gains.iter_mut())
+                        .zip(channel.second.iter_mut())
+                        .take(count)
+                    {
                         if refresh {
-                            let freq = (mirrored * fan[at]).clamp(20.0, nyquist.min(20_000.0));
-                            channel.second_gains[at] =
-                                (core::f64::consts::PI * freq / sample_rate).tan();
+                            let freq = (mirrored * ratio).clamp(20.0, nyquist.min(20_000.0));
+                            *gain = (core::f64::consts::PI * freq / sample_rate).tan();
                         }
-                        signal = channel.second[at].process(signal, channel.second_gains[at]);
+                        signal = pole.process(signal, *gain);
                     }
                 }
                 let chain = if circuit.negative { -signal } else { signal };
