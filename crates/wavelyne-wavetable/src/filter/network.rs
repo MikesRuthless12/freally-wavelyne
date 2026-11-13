@@ -28,6 +28,9 @@
 //! ⚠ **Stability**: every topology here is stable with its loop open (its `A` alone), and the
 //! saturated feedback is bounded, so whatever the resonance the states stay bounded.
 
+// ⚠ Matrix algebra reads clearest indexed, row by column.
+#![allow(clippy::needless_range_loop)]
+
 use super::math::{Curve, Cx};
 
 /// The most integrators a topology has.

@@ -322,7 +322,11 @@ impl core::ops::Mul for Cx {
 impl core::ops::Div for Cx {
     type Output = Self;
     fn div(self, other: Self) -> Self {
-        self * other.recip()
+        let d = (other.re * other.re + other.im * other.im).max(1e-300);
+        Self::new(
+            (self.re * other.re + self.im * other.im) / d,
+            (self.im * other.re - self.re * other.im) / d,
+        )
     }
 }
 

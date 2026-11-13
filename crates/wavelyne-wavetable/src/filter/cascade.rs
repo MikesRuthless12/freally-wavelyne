@@ -62,7 +62,7 @@ fn butterworth(n: usize) -> ([f64; STAGES], usize) {
     #[allow(clippy::cast_precision_loss)]
     for (m, k) in out.iter_mut().enumerate().take(pairs) {
         // ψ from the negative real axis, smallest (gentlest) first.
-        let psi = if n % 2 == 0 {
+        let psi = if n.is_multiple_of(2) {
             core::f64::consts::PI * (2 * m + 1) as f64 / (2 * n) as f64
         } else {
             core::f64::consts::PI * (m + 1) as f64 / n as f64
@@ -127,7 +127,7 @@ impl Cascade {
         match mode {
             Mode::Low(n) | Mode::High(n) => {
                 let (ks, pairs) = butterworth(n);
-                if n % 2 == 1 {
+                if !n.is_multiple_of(2) {
                     plan.pole = Some(OnePole::new(g));
                 }
                 for (at, k) in ks.iter().enumerate().take(pairs) {

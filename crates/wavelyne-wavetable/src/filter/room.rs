@@ -15,6 +15,9 @@
 //! cleared only where a voice has used them. Every one is linear, and [`Room::response`] is its
 //! transfer function exactly.
 
+// ⚠ The feedback matrix and its solve read clearest indexed, row by column.
+#![allow(clippy::needless_range_loop)]
+
 use super::math::{self, Cx, Drive, OnePole};
 use super::{FilterModel, FilterSettings};
 

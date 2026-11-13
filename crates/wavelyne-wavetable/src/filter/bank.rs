@@ -17,6 +17,9 @@
 //! Each peak is a trapezoidal state-variable band pass, unity at its centre; a peak at or past
 //! 0.45 of the rate is left out. The response is the sum, exactly.
 
+// ⚠ Each peak is the same index into its frequency, level and stage.
+#![allow(clippy::needless_range_loop)]
+
 use super::math::{self, stage_response, Cx, Drive, Stage};
 use super::{FilterModel, FilterSettings};
 
