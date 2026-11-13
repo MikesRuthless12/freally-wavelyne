@@ -4676,3 +4676,133 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         "⛔ Wavelyne Wavetable allocated on the audio thread at full polyphony: {counted:?}"
     );
 }
+
+#[test]
+fn the_tape_and_the_clipper_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-641: `no_alloc` over Wavelyne Tape's and Wavelyne Clipper's every new path**
+    // — the ones a roster sweep at the defaults cannot reach. The Tape: the calibration, auto gain,
+    // the treble saturation, the circuits at no headroom, each path, the record and playback
+    // curves, pre-emphasis, modulation noise, auto mute off, the wobble's rates, crosstalk, the
+    // gap, both azimuths, a track per side, the varispeed, the soft clip, every compander type in
+    // and out, the echo in each mode (free and synced, filtered, alone, offset) and the Stop and
+    // back. The Clipper: Swell over its family, with its room and in three bands at every factor,
+    // Slam with its squash, grit, release, high cut and link, the rounded knee and delta — every
+    // control turned ON THE AUDIO THREAD between blocks. ⚠ Each device warmed outside the window.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 120.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let tape_steps: &[(&str, f64)] = &[
+        ("calibration", 700.0),
+        ("auto_gain", 1.0),
+        ("saturation", 80.0),
+        ("headroom", 0.0),
+        ("path", 1.0),
+        ("path", 2.0),
+        ("path", 0.0),
+        ("record_eq", 3.0),
+        ("playback_eq", 2.0),
+        ("pre_emphasis", 60.0),
+        ("modulation_noise", -60.0),
+        ("auto_mute", 0.0),
+        ("wow_rate", 300.0),
+        ("flutter_rate", 50.0),
+        ("crosstalk", -30.0),
+        ("gap_width", 4.5),
+        ("left_azimuth", 2.0),
+        ("right_azimuth", -2.0),
+        ("stereo_tracks", 1.0),
+        ("varispeed", -75.0),
+        ("formulation", 3.0),
+        ("soft_clip", 1.0),
+        ("encoder", 1.0),
+        ("encoder", 2.0),
+        ("encoder", 3.0),
+        ("encoder", 4.0),
+        ("encoder", 5.0),
+        ("decoder", 3.0),
+        ("decoder", 0.0),
+        ("compander_mix", 50.0),
+        ("echo", 1.0),
+        ("echo", 2.0),
+        ("echo_time", 5.0),
+        ("echo_sync", 3.0),
+        ("echo", 3.0),
+        ("echo_feedback", 100.0),
+        ("echo_low_cut", 500.0),
+        ("echo_high_cut", 2_000.0),
+        ("echo_routing", 1.0),
+        ("echo_offset", 20.0),
+        ("transport", 1.0),
+        ("stop_time", 100.0),
+        ("transport", 0.0),
+        ("input", 18.0),
+        ("hiss", -50.0),
+    ];
+    let clipper_steps: &[(&str, f64)] = &[
+        ("mode", 1.0),
+        ("curve", -50.0),
+        ("internal_headroom", 1.0),
+        ("bands", 1.0),
+        ("oversample", 3.0),
+        ("oversample", 0.0),
+        ("curve", 50.0),
+        ("bands", 0.0),
+        ("mode", 2.0),
+        ("squash", 100.0),
+        ("grit", 100.0),
+        ("release", 1.0),
+        ("high_cut", 2_000.0),
+        ("channel_link", 0.0),
+        ("knee", 2.0),
+        ("knee_width", 6.0),
+        ("knee", 0.0),
+        ("mode", 0.0),
+        ("delta", 1.0),
+    ];
+    for (type_id, steps) in [("tape", tape_steps), ("clipper", clipper_steps)] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut phase = 0.0_f64;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (220.0 + 40.0 * (core::f64::consts::TAU * t).sin()) / 48_000.0;
+                let x = 0.5 * (core::f64::consts::TAU * phase).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.7 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..4 {
+                    run(&mut device, 8 + at * 4 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}

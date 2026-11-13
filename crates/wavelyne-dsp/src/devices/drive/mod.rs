@@ -228,9 +228,34 @@ mod tests {
                 "delta",
                 "mix",
                 "output",
+                "mode",
+                "knee_width",
+                "curve",
+                "internal_headroom",
+                "bands",
+                "squash",
+                "grit",
+                "release",
+                "high_cut",
+                "channel_link",
             ],
         );
         assert_eq!(clipper::OUTPUT, 7);
+        assert_eq!(clipper::MODE, 8);
+        assert_eq!(clipper::CHANNEL_LINK, 17);
+        assert_eq!(
+            [
+                clipper::KNEE_WIDTH,
+                clipper::CURVE,
+                clipper::INTERNAL_HEADROOM,
+                clipper::BANDS,
+                clipper::SQUASH,
+                clipper::GRIT,
+                clipper::RELEASE,
+                clipper::HIGH_CUT,
+            ],
+            [9, 10, 11, 12, 13, 14, 15, 16]
+        );
         check(
             "tube_saturator",
             &[

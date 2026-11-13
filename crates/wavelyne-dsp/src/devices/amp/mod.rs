@@ -52,8 +52,13 @@
 
 mod amp_head;
 mod cabinet;
+mod compander;
 mod guitar_amp;
 mod tape;
+/// ⛔⛔ **The tape machine — ONE engine** (TASK-641): `Wavelyne Tape` runs it
+/// on an insert, and `Wavelyne Tape Echo`'s tape style is to run it in its
+/// loop (`TapeTrack::tick`), never a second model. See the module.
+pub(crate) mod tape_machine;
 #[cfg(test)]
 mod test_util;
 
