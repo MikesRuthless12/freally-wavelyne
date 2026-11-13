@@ -27,16 +27,26 @@
 //! `the_gain_is_linked_across_the_pair` is the gate.
 
 mod bus_compressor;
+/// ⛔ The colours the two compressors put on what they compress (TASK-622, TASK-623).
+mod colour;
 mod compressor;
 mod de_esser;
+/// ⛔ What the two compressors listen with beyond the follower (TASK-622, TASK-623).
+mod detect;
 mod gate;
+/// ⛔ The compressor's six-band side-chain EQ (TASK-622).
+mod key_eq;
 mod limiter;
 #[cfg(test)]
 mod test_util;
 mod transient_shaper;
 
 pub(crate) use bus_compressor::BusCompressor;
+/// ⛔ Where each of Wavelyne Bus Compressor's live readings sits.
+pub use bus_compressor::reading as bus_compressor_reading;
 pub(crate) use compressor::Compressor;
+/// ⛔ Wavelyne Compressor's face side: its readings and the transfer curve it draws.
+pub use compressor::face as compressor_face;
 pub(crate) use de_esser::DeEsser;
 pub(crate) use gate::Gate;
 pub(crate) use limiter::Limiter;
@@ -66,6 +76,61 @@ pub fn gain_reduction_db(level_db: f64, threshold_db: f64, ratio: f64, knee_db: 
         let inside = over + half_knee;
         (1.0 / ratio - 1.0) * inside * inside / (2.0 * knee_db.max(1e-9))
     }
+}
+
+/// ⛔ **Upward expansion above the threshold, on the one gain computer** — TASK-622, the
+/// expanding side of a ratio under 1:1. `amount` is `0.0 ..= 1.0`: the extra decibels of gain per
+/// decibel over, so 1.0 is a 1:2 expansion (a ratio of 0.5:1).
+///
+/// ⚠ It is [`gain_reduction_db`] with its sign turned over: a compression slope of `−amount`
+/// is the ratio `1 / (1 − amount)`, and the same knee — never a second one.
+#[must_use]
+pub(crate) fn expansion_gain_db(level_db: f64, threshold_db: f64, amount: f64, knee_db: f64) -> f64 {
+    if amount <= 0.0 {
+        return 0.0;
+    }
+    let ratio = 1.0 / (1.0 - amount.min(1.0));
+    -gain_reduction_db(level_db, threshold_db, ratio, knee_db)
+}
+
+/// ⛔ **Upward compression below the threshold, on the one gain computer** — TASK-622's
+/// lifting style: what falls `d` decibels under the threshold is raised by `d · (1 − 1/ratio)`.
+///
+/// ⚠ The curve [`gain_reduction_db`] draws, mirrored about the threshold, so its knee is the
+/// same parabola. Unbounded by itself: the caller caps it.
+#[must_use]
+pub(crate) fn upward_gain_db(level_db: f64, threshold_db: f64, ratio: f64, knee_db: f64) -> f64 {
+    -gain_reduction_db(2.0f64.mul_add(threshold_db, -level_db), threshold_db, ratio, knee_db)
+}
+
+/// ⛔ **A 1:2 downward expander below `threshold_db`**, on the one gain computer — the
+/// noise-floor expander ahead of the compressor (TASK-622, the one-knob vocal mode's).
+/// Every decibel under the threshold takes one more away.
+#[must_use]
+pub(crate) fn expander_gain_db(level_db: f64, threshold_db: f64, knee_db: f64) -> f64 {
+    gain_reduction_db(
+        2.0f64.mul_add(threshold_db, -level_db),
+        threshold_db,
+        f64::INFINITY,
+        knee_db,
+    )
+}
+
+/// ⛔ **The output's guard: never past full scale** — the compressors' safety clip (TASK-622).
+///
+/// ⚠ A static curve with no delay line and no gain computed from its peaks (the patents file's
+/// D6: never a leveller feeding a lookahead limiter). It is `bound_feedback`'s knee scaled to
+/// a ceiling of exactly 1.0: the identity below two thirds of full scale (−3.5 dBFS), a `tanh`
+/// shoulder above it with a continuous slope, and nothing ever over 1.0.
+#[must_use]
+pub(super) fn guard_clip(sample: f64) -> f64 {
+    /// `bound_feedback` tops out at 1.5; this brings that to 1.0.
+    const SCALE: f64 = 1.5;
+    // ⚠ Below the knee the sample itself, to the bit: `x · 1.5 / 1.5` is not always `x`.
+    if sample.abs() <= 1.0 / SCALE {
+        return sample;
+    }
+    crate::devices::bound_feedback(sample * SCALE) / SCALE
 }
 
 /// The sidechain a dynamics device listens through.
@@ -173,25 +238,115 @@ mod tests {
                 assert_eq!(spec.params[index].id, *id, "{type_id} at {index}");
             }
         };
-        check(
-            "compressor",
-            &[
-                "threshold",
-                "ratio",
-                "attack",
-                "release",
-                "knee",
-                "cell",
-                "topology",
-                "sense",
-                "sidechain_hpf",
-                "lookahead",
-                "mix",
-                "makeup",
-            ],
-        );
+        // ⛔ TASK-622: the twelve the compressor had, then everything appended after them.
+        let mut compressor_ids: Vec<String> = [
+            "threshold",
+            "ratio",
+            "attack",
+            "release",
+            "knee",
+            "cell",
+            "topology",
+            "sense",
+            "sidechain_hpf",
+            "lookahead",
+            "mix",
+            "makeup",
+            "style",
+            "voicing",
+            "limit",
+            "range",
+            "hold",
+            "auto_release",
+            "auto_makeup",
+            "auto_threshold",
+            "input",
+            "output",
+            "dry",
+            "character",
+            "drive",
+            "character_position",
+            "circuit_noise",
+            "trigger",
+            "pulse_rate",
+            "pulse_feel",
+            "pulse_length",
+            "sidechain_gain",
+            "audition",
+            "stereo_link",
+            "channel_mode",
+            "link_filter",
+            "oversampling",
+            "lookahead_max",
+            "expander_threshold",
+            "upward_expansion",
+            "clip_guard",
+            "exaggerate",
+        ]
+        .iter()
+        .map(|id| (*id).to_owned())
+        .collect();
+        for band in 1..=key_eq::KEY_BANDS {
+            for control in ["key_shape", "key_freq", "key_gain", "key_q", "key_place"] {
+                compressor_ids.push(format!("{control}{band}"));
+            }
+        }
+        let compressor_ids: Vec<&str> = compressor_ids.iter().map(String::as_str).collect();
+        check("compressor", &compressor_ids);
         assert_eq!(compressor::THRESHOLD, 0);
         assert_eq!(compressor::MAKEUP, 11);
+        for (index, id) in [
+            (compressor::STYLE, "style"),
+            (compressor::VOICING, "voicing"),
+            (compressor::LIMIT, "limit"),
+            (compressor::RANGE, "range"),
+            (compressor::HOLD, "hold"),
+            (compressor::AUTO_RELEASE, "auto_release"),
+            (compressor::AUTO_MAKEUP, "auto_makeup"),
+            (compressor::AUTO_THRESHOLD, "auto_threshold"),
+            (compressor::INPUT, "input"),
+            (compressor::OUTPUT, "output"),
+            (compressor::DRY, "dry"),
+            (compressor::CHARACTER, "character"),
+            (compressor::DRIVE, "drive"),
+            (compressor::CHARACTER_POSITION, "character_position"),
+            (compressor::CIRCUIT_NOISE, "circuit_noise"),
+            (compressor::TRIGGER, "trigger"),
+            (compressor::PULSE_RATE, "pulse_rate"),
+            (compressor::PULSE_FEEL, "pulse_feel"),
+            (compressor::PULSE_LENGTH, "pulse_length"),
+            (compressor::SIDECHAIN_GAIN, "sidechain_gain"),
+            (compressor::AUDITION, "audition"),
+            (compressor::STEREO_LINK, "stereo_link"),
+            (compressor::CHANNEL_MODE, "channel_mode"),
+            (compressor::LINK_FILTER, "link_filter"),
+            (compressor::OVERSAMPLING, "oversampling"),
+            (compressor::LOOKAHEAD_MAX, "lookahead_max"),
+            (compressor::EXPANDER_THRESHOLD, "expander_threshold"),
+            (compressor::UPWARD_EXPANSION, "upward_expansion"),
+            (compressor::CLIP_GUARD, "clip_guard"),
+            (compressor::EXAGGERATE, "exaggerate"),
+            (compressor::KEY_BAND_FIRST, "key_shape1"),
+        ] {
+            assert_eq!(compressor_ids[index], id, "compressor at {index}");
+        }
+        assert_eq!(compressor::COUNT, compressor_ids.len());
+        let spec = registry::find("compressor").expect("in the roster");
+        // ⛔ Each selector's list here is the registry's, so the DSP and the panel agree.
+        for (index, list) in [
+            (compressor::STYLE, &compressor::STYLES[..]),
+            (compressor::TRIGGER, &compressor::TRIGGERS[..]),
+            (compressor::CHANNEL_MODE, &compressor::CHANNEL_MODES[..]),
+            (compressor::LINK_FILTER, &compressor::LINK_FILTERS[..]),
+            (compressor::AUDITION, &compressor::AUDITIONS[..]),
+            (compressor::OVERSAMPLING, &compressor::OVERSAMPLINGS[..]),
+            (compressor::CHARACTER, &colour::CHARACTERS[..]),
+            (compressor::CIRCUIT_NOISE, &colour::NOISES[..]),
+            (compressor::KEY_BAND_FIRST, &key_eq::KEY_SHAPES[..]),
+            (compressor::KEY_BAND_FIRST + 4, &key_eq::KEY_PLACEMENTS[..]),
+        ] {
+            assert_eq!(spec.params[index].choices, list, "compressor at {index}");
+        }
         check(
             "bus_compressor",
             &[
@@ -204,9 +359,55 @@ mod tests {
                 "range",
                 "mix",
                 "makeup",
+                "output",
+                "topology",
+                "fade",
+                "fade_time",
+                "analogue",
+                "mode",
+                "mastering_ratio",
+                "peak_offset",
+                "peak_release",
+                "rms_release",
+                "depth_timing",
+                "ratio_shape",
+                "ratio_shape_amount",
+                "sidechain_slope",
+                "stereo_sensitivity",
+                "target",
+                "low_colour",
+                "high_colour",
+                "delta",
+                "trigger",
             ],
         );
         assert_eq!(bus_compressor::MAKEUP, 8);
+        assert_eq!(bus_compressor::OUTPUT, 9);
+        assert_eq!(bus_compressor::TRIGGER, 28);
+        assert_eq!(bus_compressor::COUNT, 29);
+        for (index, id) in [
+            (bus_compressor::TOPOLOGY, "topology"),
+            (bus_compressor::FADE, "fade"),
+            (bus_compressor::FADE_TIME, "fade_time"),
+            (bus_compressor::ANALOGUE, "analogue"),
+            (bus_compressor::MODE, "mode"),
+            (bus_compressor::MASTERING_RATIO, "mastering_ratio"),
+            (bus_compressor::PEAK_OFFSET, "peak_offset"),
+            (bus_compressor::PEAK_RELEASE, "peak_release"),
+            (bus_compressor::RMS_RELEASE, "rms_release"),
+            (bus_compressor::DEPTH_TIMING, "depth_timing"),
+            (bus_compressor::RATIO_SHAPE, "ratio_shape"),
+            (bus_compressor::RATIO_SHAPE_AMOUNT, "ratio_shape_amount"),
+            (bus_compressor::SIDECHAIN_SLOPE, "sidechain_slope"),
+            (bus_compressor::STEREO_SENSITIVITY, "stereo_sensitivity"),
+            (bus_compressor::TARGET, "target"),
+            (bus_compressor::LOW_COLOUR, "low_colour"),
+            (bus_compressor::HIGH_COLOUR, "high_colour"),
+            (bus_compressor::DELTA, "delta"),
+        ] {
+            let spec = registry::find("bus_compressor").expect("in the roster");
+            assert_eq!(spec.params[index].id, id, "bus_compressor at {index}");
+        }
         check(
             "gate",
             &[

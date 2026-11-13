@@ -42,6 +42,10 @@ pub mod drums;
 /// ⛔ `Wavelyne Ducker` — Freally Handscore's ducker, keyed by another track (TASK-416).
 mod ducker;
 mod dynamics;
+/// ⛔ Where each of Wavelyne Bus Compressor's live readings sits (TASK-623).
+pub use dynamics::bus_compressor_reading;
+/// ⛔ Wavelyne Compressor's face side: its readings and its transfer curve (TASK-622).
+pub use dynamics::compressor_face;
 /// ⛔ The one gain computer — the strip's own compressor (TASK-423) is built on
 /// it too, so there is never a second knee.
 pub(crate) use dynamics::gain_reduction_db;

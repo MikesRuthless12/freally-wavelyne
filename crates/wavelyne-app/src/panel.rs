@@ -1299,7 +1299,7 @@ mod tests {
             .find(|param| param.id == "cell")
             .expect("a cell selector");
         assert_eq!(cell.readout, "VCA");
-        assert_eq!(cell.choices, ["VCA", "Opto", "FET", "Vari-Mu"]);
+        assert_eq!(cell.choices, ["VCA", "Opto", "FET", "Tube"]);
         assert_eq!(cell.taper, "stepped");
         assert!(cell.unit.is_empty());
     }

@@ -401,7 +401,9 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("cell", "Cell", &["VCA", "Opto", "FET", "Vari-Mu"], 0.0),
+    // ⚠ The fourth was "Vari-Mu" until TASK-622: a hardware maker's mark sits on the long form,
+    // so the circuit is named for what it is. The index — what a project stores — is unchanged.
+    ParamSpec::choice("cell", "Cell", &["VCA", "Opto", "FET", "Tube"], 0.0),
     ParamSpec::choice("topology", "Topology", &["Feed forward", "Feed back"], 0.0),
     ParamSpec::choice("sense", "Sense", &["Peak", "RMS", "Hybrid"], 2.0),
     ParamSpec::new(
@@ -444,7 +446,303 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
+    // ⛔⛔ TASK-622 from here, APPENDED: the twelve above keep their places, ids and ranges, so
+    // every project saved before opens as it was saved (`devices::dynamics::compressor`).
+    ParamSpec::choice(
+        "style",
+        "Style",
+        &[
+            "Circuit",
+            "Pure",
+            "Flexible",
+            "Gentle",
+            "Impact",
+            "Lift",
+            "Slow Opto",
+            "Voice",
+            "Polish",
+            "Pump",
+        ],
+        0.0,
+    ),
+    ParamSpec::choice("voicing", "Voicing", &["Vintage", "Modern"], 0.0),
+    ParamSpec::choice("limit", "Limit", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "range",
+        "Range",
+        Unit::Decibels,
+        0.0,
+        60.0,
+        60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "hold",
+        "Hold",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        0.0,
+        Taper::Squared,
+        0,
+    ),
+    ParamSpec::choice("auto_release", "Auto Release", &["Off", "On"], 0.0),
+    ParamSpec::choice("auto_makeup", "Auto Makeup", &["Off", "On"], 0.0),
+    ParamSpec::choice("auto_threshold", "Auto Threshold", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "input",
+        "Input",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -18.0,
+        18.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "dry",
+        "Dry Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice(
+        "character",
+        "Character",
+        &["Off", "Circuit", "Warmth", "Valve", "Grit", "Sheen"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "drive",
+        "Drive",
+        Unit::Decibels,
+        0.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice(
+        "character_position",
+        "Character Position",
+        &["After", "Before"],
+        0.0,
+    ),
+    ParamSpec::choice(
+        "circuit_noise",
+        "Circuit Noise",
+        &["Off", "Hiss", "Hiss and 50 Hz Hum", "Hiss and 60 Hz Hum"],
+        0.0,
+    ),
+    ParamSpec::choice("trigger", "Trigger", &["Input", "Key", "Tempo", "Notes"], 0.0),
+    ParamSpec::choice(
+        "pulse_rate",
+        "Pulse Rate",
+        &["1/1", "1/2", "1/4", "1/8", "1/16", "1/32"],
+        2.0,
+    ),
+    ParamSpec::new(
+        "pulse_feel",
+        "Pulse Feel",
+        Unit::Percent,
+        50.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "pulse_length",
+        "Pulse Length",
+        Unit::Percent,
+        1.0,
+        100.0,
+        25.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "sidechain_gain",
+        "Sidechain Gain",
+        Unit::Decibels,
+        -36.0,
+        36.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("audition", "Audition", &["Off", "Trigger", "Delta"], 0.0),
+    ParamSpec::new(
+        "stereo_link",
+        "Stereo Link",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "channel_mode",
+        "Channels",
+        &[
+            "Left/Right",
+            "Mid/Side",
+            "Mid",
+            "Side",
+            "Mid from Side",
+            "Side from Mid",
+        ],
+        0.0,
+    ),
+    ParamSpec::choice(
+        "link_filter",
+        "Link Filter",
+        &["Full", "Above 200 Hz", "Below 2 kHz", "200 Hz to 2 kHz"],
+        0.0,
+    ),
+    ParamSpec::choice(
+        "oversampling",
+        "Oversampling",
+        &["Off", "2x", "4x", "8x", "16x"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "lookahead_max",
+        "Lookahead Max",
+        Unit::Milliseconds,
+        0.0,
+        20.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "expander_threshold",
+        "Expander Threshold",
+        Unit::Decibels,
+        -90.0,
+        -20.0,
+        -90.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "upward_expansion",
+        "Upward Expansion",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("clip_guard", "Clip Guard", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "exaggerate",
+        "Exaggerate",
+        Unit::Percent,
+        100.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    key_band_shape("key_shape1", "Band 1 Shape"),
+    key_band_frequency("key_freq1", "Band 1 Frequency", 100.0),
+    key_band_gain("key_gain1", "Band 1 Gain"),
+    key_band_q("key_q1", "Band 1 Q"),
+    key_band_placement("key_place1", "Band 1 Placement"),
+    key_band_shape("key_shape2", "Band 2 Shape"),
+    key_band_frequency("key_freq2", "Band 2 Frequency", 300.0),
+    key_band_gain("key_gain2", "Band 2 Gain"),
+    key_band_q("key_q2", "Band 2 Q"),
+    key_band_placement("key_place2", "Band 2 Placement"),
+    key_band_shape("key_shape3", "Band 3 Shape"),
+    key_band_frequency("key_freq3", "Band 3 Frequency", 1_000.0),
+    key_band_gain("key_gain3", "Band 3 Gain"),
+    key_band_q("key_q3", "Band 3 Q"),
+    key_band_placement("key_place3", "Band 3 Placement"),
+    key_band_shape("key_shape4", "Band 4 Shape"),
+    key_band_frequency("key_freq4", "Band 4 Frequency", 3_000.0),
+    key_band_gain("key_gain4", "Band 4 Gain"),
+    key_band_q("key_q4", "Band 4 Q"),
+    key_band_placement("key_place4", "Band 4 Placement"),
+    key_band_shape("key_shape5", "Band 5 Shape"),
+    key_band_frequency("key_freq5", "Band 5 Frequency", 6_000.0),
+    key_band_gain("key_gain5", "Band 5 Gain"),
+    key_band_q("key_q5", "Band 5 Q"),
+    key_band_placement("key_place5", "Band 5 Placement"),
+    key_band_shape("key_shape6", "Band 6 Shape"),
+    key_band_frequency("key_freq6", "Band 6 Frequency", 10_000.0),
+    key_band_gain("key_gain6", "Band 6 Gain"),
+    key_band_q("key_q6", "Band 6 Q"),
+    key_band_placement("key_place6", "Band 6 Placement"),
 ];
+
+/// ⛔ A side-chain band's Shape (TASK-622): `Off` first, so a band starts switched off.
+const fn key_band_shape(id: &'static str, name: &'static str) -> ParamSpec {
+    ParamSpec::choice(
+        id,
+        name,
+        &[
+            "Off",
+            "Low Cut",
+            "Low Shelf",
+            "Bell",
+            "Notch",
+            "Band Pass",
+            "High Shelf",
+            "High Cut",
+            "Tilt",
+            "All Pass",
+        ],
+        0.0,
+    )
+}
+
+/// A side-chain band's frequency.
+const fn key_band_frequency(id: &'static str, name: &'static str, default: f64) -> ParamSpec {
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        default,
+        Taper::Logarithmic,
+        0,
+    )
+}
+
+/// A side-chain band's gain.
+const fn key_band_gain(id: &'static str, name: &'static str) -> ParamSpec {
+    ParamSpec::new(id, name, Unit::Decibels, -24.0, 24.0, 0.0, Taper::Linear, 1)
+}
+
+/// A side-chain band's Q.
+const fn key_band_q(id: &'static str, name: &'static str) -> ParamSpec {
+    ParamSpec::new(id, name, Unit::None, 0.1, 18.0, 0.707, Taper::Logarithmic, 2)
+}
+
+/// Where a side-chain band acts: both channels, the mid or the side.
+const fn key_band_placement(id: &'static str, name: &'static str) -> ParamSpec {
+    ParamSpec::choice(id, name, &["Stereo", "Mid", "Side"], 0.0)
+}
 
 /// weld's controls, in panel order.
 const BUS_COMPRESSOR_PARAMS: &[ParamSpec] = &[
@@ -525,6 +823,123 @@ const BUS_COMPRESSOR_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
+    // ⛔⛔ TASK-623 from here, APPENDED: the nine above keep their places, ids and ranges.
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -18.0,
+        18.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("topology", "Topology", &["Feed forward", "Feed back"], 0.0),
+    ParamSpec::choice("fade", "Fade", &["Off", "Fade Out", "Fade In"], 0.0),
+    ParamSpec::new(
+        "fade_time",
+        "Fade Time",
+        Unit::Seconds,
+        1.0,
+        60.0,
+        10.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::choice("analogue", "Analogue", &["Off", "On"], 0.0),
+    ParamSpec::choice("mode", "Mode", &["Bus", "Mastering"], 0.0),
+    ParamSpec::new(
+        "mastering_ratio",
+        "Mastering Ratio",
+        Unit::Ratio,
+        1.1,
+        7.0,
+        2.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "peak_offset",
+        "Peak Offset",
+        Unit::Decibels,
+        0.0,
+        24.0,
+        6.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "peak_release",
+        "Peak Release",
+        Unit::Milliseconds,
+        5.0,
+        500.0,
+        50.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "rms_release",
+        "RMS Release",
+        Unit::Milliseconds,
+        50.0,
+        3000.0,
+        300.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "depth_timing",
+        "Depth Timing",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "ratio_shape",
+        "Ratio Shape",
+        &["Flat", "Low Shelf", "High Shelf", "Bell", "Loudness"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "ratio_shape_amount",
+        "Ratio Shape Amount",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "sidechain_slope",
+        "Sidechain HPF Slope",
+        &["12 dB/oct", "6 dB/oct", "3 dB/oct"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "stereo_sensitivity",
+        "Stereo Sensitivity",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "target",
+        "Target",
+        &["Stereo", "Mono", "Mid", "Side", "Left", "Right"],
+        0.0,
+    ),
+    ParamSpec::choice("low_colour", "Low Colour", &["Off", "On"], 0.0),
+    ParamSpec::choice("high_colour", "High Colour", &["Off", "On"], 0.0),
+    ParamSpec::choice("delta", "Delta Listen", &["Off", "On"], 0.0),
+    ParamSpec::choice("trigger", "Trigger", &["Input", "Key"], 0.0),
 ];
 
 /// parry's controls, in panel order.
@@ -9518,7 +9933,7 @@ pub const ALL: &[DeviceSpec] = &[
     DeviceSpec {
         type_id: "compressor",
         name: "Wavelyne Compressor",
-        what_it_is: "clean compressor, four modelled circuits",
+        what_it_is: "compressor in thirteen styles: VCA, opto, FET and tube circuits among them",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
@@ -9530,7 +9945,7 @@ pub const ALL: &[DeviceSpec] = &[
     DeviceSpec {
         type_id: "bus_compressor",
         name: "Wavelyne Bus Compressor",
-        what_it_is: "bus glue compressor",
+        what_it_is: "bus glue compressor, with a peak and RMS mastering mode",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
@@ -10755,7 +11170,9 @@ pub const ROSTER_SIZE: usize = 91;
 /// [`StockDevice::takes_key`] by `takes_key_agrees_with_every_device`, so a
 /// keyed device added without its line here is a red gate rather than a ducker
 /// that never hears its key.
-const KEYED: &[&str] = &["ducker", "kick_carve"];
+/// ⚠ `compressor` and `bus_compressor` since TASK-622 and TASK-623: each listens to a key when
+/// its Trigger says so.
+const KEYED: &[&str] = &["ducker", "kick_carve", "compressor", "bus_compressor"];
 
 /// ⛔ **Whether the device `type_id` names has a side-chain input** — answered
 /// from the roster, without building one. See [`KEYED`].

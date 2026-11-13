@@ -70,15 +70,18 @@ fn sag_pole(seconds: f64, sample_rate: f64, choice: usize) -> f64 {
 /// turns the oversampling knob would be an allocation on the audio thread, and
 /// the knob is exactly the kind of thing somebody turns while the transport is
 /// rolling. Preparing all of them costs a few kilobytes once.
+///
+/// ⚠ `pub(crate)` since TASK-622: `Wavelyne Compressor`'s oversampled gain stage takes the
+/// same bank rather than a second one.
 #[derive(Clone, Debug, Default)]
-struct OversamplerBank {
+pub(crate) struct OversamplerBank {
     /// One per offered factor.
     banks: Vec<Oversampler>,
 }
 
 impl OversamplerBank {
     /// Build one oversampler per factor in `factors`, sized for `max_block`.
-    fn prepare(&mut self, factors: &[usize], max_block: usize) {
+    pub(crate) fn prepare(&mut self, factors: &[usize], max_block: usize) {
         self.banks = factors
             .iter()
             .map(|factor| Oversampler::new(*factor, max_block))
@@ -86,7 +89,7 @@ impl OversamplerBank {
     }
 
     /// Empty every stage of every one.
-    fn reset(&mut self) {
+    pub(crate) fn reset(&mut self) {
         for bank in &mut self.banks {
             bank.reset();
         }
@@ -103,7 +106,12 @@ impl OversamplerBank {
     ///
     /// ⚠ A choice the bank does not have runs the kernel unoversampled rather
     /// than doing nothing, because doing nothing is a device that went silent.
-    fn run<F: FnMut(&mut [f64])>(&mut self, choice: usize, block: &mut [f64], mut kernel: F) {
+    pub(crate) fn run<F: FnMut(&mut [f64])>(
+        &mut self,
+        choice: usize,
+        block: &mut [f64],
+        mut kernel: F,
+    ) {
         if let Some(bank) = self.banks.get_mut(choice) {
             if bank.run(block, &mut kernel).is_ok() {
                 return;
