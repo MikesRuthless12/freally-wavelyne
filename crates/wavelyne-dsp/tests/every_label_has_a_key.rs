@@ -158,7 +158,11 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +10 with Wavelyne Wavetable's filters (TASK-668): each unit's Shape, Stereo, Clean
+        // Drive, Morph Type and Morph (Filter 1 … and Filter 2 …; its 111 types are choices,
+        // clean-room checked rather than translated). Translated in the fragment
+        // `m14-filters.json`, merged by the coordinator.
+        997,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

@@ -61,6 +61,8 @@ pub mod factory;
 pub mod fdn;
 pub mod fft;
 pub mod filter;
+/// ⛔ The frequency shifter, one for the product — TASK-668 (and TASK-671's rack).
+pub mod freqshift;
 pub mod granular;
 pub mod kits;
 pub mod level;

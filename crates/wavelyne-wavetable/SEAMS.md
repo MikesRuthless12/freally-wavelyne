@@ -37,8 +37,9 @@ The device re-exports the engine as `wavelyne_dsp::devices::wavetable::engine`, 
 
 ⛔ **Never two of the same.** If `wavelyne_dsp` has it, use it from the device side; don't copy
 it into the engine. The engine keeps exactly three small primitives of its own, each because it
-runs per voice inside the engine where no device-level one reaches: the SVF placeholder, the
-half-band decimator (D9), and a SplitMix64 for seeded draws.
+runs per voice inside the engine where no device-level one reaches: the per-voice filter models
+(`filter/`, TASK-668 — their shared pieces once, in `filter/math.rs`), the half-band decimator
+(D9), and a SplitMix64 for seeded draws.
 
 ## The parameter blocks
 
@@ -56,7 +57,7 @@ with it, and every index that reads them is computed.
 | `Sub` | `params/osc.rs` | core | 10 |
 | `Noise` | `params/osc.rs` | core | 12 |
 | `Mixer` | `params/mixer.rs` | core (TASK-667) | 14 |
-| `Filters` | `params/filter.rs` | **TASK-668** | 2 × 7, seeded |
+| `Filters` | `params/filter.rs` | **TASK-668** | 2 × 12: on, type, cutoff, resonance, drive, key track, mix, shape, stereo, clean, morph type, morph |
 | `Modulation` | `params/modulation.rs` | **TASK-669** | envelope 1, LFO 1, macros 1–8, seeded |
 | `Sample` | `params/kinds.rs` | **TASK-664** | empty |
 | `Granular` | `params/kinds.rs` | **TASK-665** | empty |
@@ -165,20 +166,32 @@ allocates nothing; a kind switched under a sounding voice is `start`ed there.
   with phase deviation) and phase reset at a transient frame; never peaks classed tonal/transient
   into two streams.
 
-## The filters — `FilterModel` (TASK-668)
+## The filters — `FilterModel` (TASK-668, built)
 
-`src/filter/mod.rs`: a **model** is a `FilterModel` (one file each, `filter/svf.rs` is the seed);
-a **type** in the selector is a model and a mode (`TYPES`, named by `TYPE_NAMES`); `MODELS` lists
-each model's constructor. Add a model: its file, a constructor at the end of `MODELS`, its types
-at the end of `TYPE_NAMES`/`TYPES` (⛔ never between: the selector's index is saved). A model
-needing `wavelyne_dsp` goes in the device and comes in through `Engine::set_filter_model`.
+`src/filter/mod.rs`: a **model** is a `FilterModel` (one file each); a **type** in the selector is
+a model and a mode, one row of `CATALOGUE` (its name, its model and mode, what its Shape does —
+`ShapeRole` — and how it answers its response — `Kind`); `TYPE_NAMES` and `TYPES` are made from
+it; `MODELS` lists each model's constructor. **111 types in 16 models**: the seeded svf, the
+slopes (6–48 dB), the transistor ladder, the diode cascade, the Sallen-Key pair and the
+saturating svf (all four on one zero-delay-feedback solver, `filter/network.rs`), pairs and
+morphs, combs and flangers, phasers and all-passes, vowel and peak banks, shelves and bells,
+sample-and-hold and ring, level-warped low passes, small rooms, a pole-zero section, and the
+frequency shifter. Add a model: its file, a constructor at the end of `MODELS`, its types at the
+end of `CATALOGUE` (⛔ never between: the selector's index is saved). A model needing
+`wavelyne_dsp` goes in the device (`devices/wavetable/filters/`), holds its place here with a
+`Wire` (as `MODEL_SHIFT` does), and comes in through `Engine::set_filter_model`.
 
 - `process(voice, &FilterSettings, left, right)` — one voice's segment in place; coefficients
-  once a segment are fine (a tick is 32 samples).
-- `response_db` is what the face draws and your Verify measures against.
-- `FilterSettings` carries mode, cutoff (key-tracked and modulated), resonance, drive, mix,
-  rate. Add the type-dependent control, the stereo offset, the morph there and in
-  `params/filter.rs` (your block), and fill them in `Voice::tick` (`voice.rs`, the filters loop).
+  once a segment (a tick is 32 samples), never smoothed across calls (the block-size test).
+- `response_db` is what the face draws (`Engine::filter_response_db`) and the tests measure
+  every `Kind::Exact`/`Rings` type against (`filter/tests.rs`, 0.1 dB).
+- `FilterSettings`: mode, cutoff (key-tracked, modulated), resonance, drive, mix, rate, **shape**
+  (−1 ..= 1), **stereo** (semitones: `cutoff_of(channel)`), **clean** (drive without the clip).
+- ⛔ **The morph**: each unit has a second set of every model (`SETS` = 4: unit 1, unit 2,
+  their morphs). The morph type filters a copy of the unit's input and the two cross-fade per
+  sample (`voice.rs`, the filters loop); a model that starts under a sounding voice is reset.
+- `filter/math.rs` holds the shared pieces (prewarp, the TPT stage and one-pole, the
+  saturators, the drive, complex arithmetic for responses) — use them, never a second copy.
 - The routing (series / parallel, each filter's level, pan and sends) is the mixer's, done.
 
 ## Modulation (TASK-669)

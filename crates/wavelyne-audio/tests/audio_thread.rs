@@ -4676,3 +4676,109 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         "⛔ Wavelyne Wavetable allocated on the audio thread at full polyphony: {counted:?}"
     );
 }
+
+#[test]
+fn wavelyne_wavetable_filters_allocate_nothing_through_every_type() {
+    // ⛔⛔ **TASK-668's Verify: `no_alloc`** — thirty-two voices into both filter units, each
+    // morphing into a second type, every type of the 111 (the frequency shifter installed by the
+    // device among them) taken by both units and by both morphs in turn, as an automation lane
+    // would turn them between blocks, with the stereo offset, the shape, the drive and full
+    // resonance moving too; then the keys let go and an all-off. ⚠ The synth is built and warmed
+    // outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::filter::TYPE_NAMES;
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 128;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let values: Vec<(usize, f64)> = vec![
+        (id("voices"), 32.0),
+        (id("noise_on"), 1.0),
+        (id("noise_loop"), 1.0),
+        (id("noise_route"), 2.0),
+        (id("osc1_route"), 2.0),
+        (id("filter1_on"), 1.0),
+        (id("filter2_on"), 1.0),
+        (id("filter1_morph"), 50.0),
+        (id("filter2_morph"), 50.0),
+        (id("filter1_stereo"), 7.0),
+        (id("filter2_stereo"), -5.0),
+        (id("filter1_drive"), 60.0),
+        (id("filter2_clean"), 1.0),
+        (id("filter2_drive"), 40.0),
+        (id("env1_release"), 200.0),
+    ];
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 120.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 2).unwrap_or(0),
+        seed: 5,
+        ..Context::default()
+    };
+    let full: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n),
+            message: NoteMessage::on(36 + n, 0.9),
+        })
+        .collect();
+    let release: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 2,
+            message: NoteMessage::off_with(36 + n, 0.5),
+        })
+        .chain([TimedNote {
+            frame: 100,
+            message: NoteMessage::AllOff,
+        }])
+        .collect();
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &full);
+    for block in 1..4 {
+        play(&mut synth, block, &[]);
+    }
+    let count = TYPE_NAMES.len();
+    let ((), counted) = armed(|| {
+        let mut block = 4;
+        for at in 0..count {
+            #[allow(clippy::cast_precision_loss)]
+            let (a, b) = (at as f64, ((at * 7 + 3) % count) as f64);
+            synth.set_param(id("filter1_type"), a);
+            synth.set_param(id("filter2_type"), b);
+            synth.set_param(id("filter1_morph_type"), b);
+            synth.set_param(id("filter2_morph_type"), a);
+            #[allow(clippy::cast_precision_loss)]
+            let sweep = (at % 11) as f64 / 10.0;
+            synth.set_param(id("filter1_resonance"), 100.0 * sweep);
+            synth.set_param(id("filter2_resonance"), 100.0);
+            synth.set_param(id("filter1_shape"), 200.0 * sweep - 100.0);
+            synth.set_param(id("filter2_shape"), 100.0 - 200.0 * sweep);
+            synth.set_param(id("filter1_cutoff"), 20.0 * 1_000.0_f64.powf(sweep));
+            play(&mut synth, block, &[]);
+            block += 1;
+        }
+        play(&mut synth, block, &release);
+        for next in block + 1..block + 6 {
+            play(&mut synth, next, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's filters allocated on the audio thread: {counted:?}"
+    );
+}
