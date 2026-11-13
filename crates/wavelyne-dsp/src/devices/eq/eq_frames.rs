@@ -117,6 +117,9 @@ struct Work {
     deepest: [f64; BANDS],
     /// This frame's dynamic bands: their power sections and lanes.
     moving: [([Power; MAX_SECTIONS], usize, Place); BANDS],
+    /// ⛔ The same bands standing still (no movement) — part of what Delta subtracts, so Delta
+    /// is the movement alone and not the band's own gain as well.
+    moving_still: [([Power; MAX_SECTIONS], usize); BANDS],
     moving_count: usize,
 }
 
@@ -147,6 +150,7 @@ impl Work {
             longterm: [AUTO_CENTRE_DB; BANDS],
             deepest: [0.0; BANDS],
             moving: [([Power::default(); MAX_SECTIONS], 0, Place::Stereo); BANDS],
+            moving_still: [([Power::default(); MAX_SECTIONS], 0); BANDS],
             moving_count: 0,
         }
     }
@@ -202,8 +206,9 @@ impl Work {
         self.stale = false;
     }
 
-    /// ⛔ This hop's dynamic bands, designed where their ears have moved them.
-    fn read_moving(&mut self, chain: &Chain) {
+    /// ⛔ This hop's dynamic bands, designed where their ears have moved them — and, with
+    /// `still` (Delta), as they would stand with no movement.
+    fn read_moving(&mut self, chain: &Chain, still: bool) {
         self.moving_count = 0;
         for band in 0..BANDS {
             let Some(set) = chain.setting(band) else {
@@ -212,7 +217,9 @@ impl Work {
             if !set.is_dynamic() || !chain.sounds(band) {
                 continue;
             }
-            let Some(shape) = chain.shape_now(band, true) else {
+            let (Some(shape), Some(standing)) =
+                (chain.shape_now(band, true), chain.shape_now(band, false))
+            else {
                 continue;
             };
             let sections = eqdesign::design(&shape, Discretise::Matched, self.rate);
@@ -222,6 +229,14 @@ impl Work {
             }
             slot.1 = sections.count;
             slot.2 = set.place;
+            if still {
+                let sections = eqdesign::design(&standing, Discretise::Matched, self.rate);
+                let slot = &mut self.moving_still[self.moving_count];
+                for (term, section) in slot.0.iter_mut().zip(sections.as_slice()) {
+                    *term = section.power_terms();
+                }
+                slot.1 = sections.count;
+            }
             self.moving_count += 1;
         }
     }
@@ -384,7 +399,7 @@ impl Work {
             self.read_still(chain, frame);
         }
         if eq {
-            self.read_moving(chain);
+            self.read_moving(chain, globals.delta);
         } else {
             self.moving_count = 0;
         }
@@ -422,16 +437,23 @@ impl Work {
                     }
                 }
             }
-            let still = power;
-            for (terms, count, place) in &self.moving[..self.moving_count] {
-                let mut p = 1.0;
-                for term in &terms[..*count] {
-                    p *= term.at(phi);
-                }
+            let mut still = power;
+            for (index, (terms, count, place)) in
+                self.moving[..self.moving_count].iter().enumerate()
+            {
+                let through = |terms: &[Power]| terms.iter().fold(1.0, |p, term| p * term.at(phi));
+                let p = through(&terms[..*count]);
+                // ⚠ Delta's reference holds the band where it stands with no movement.
+                let standing = if globals.delta {
+                    let (terms, count) = &self.moving_still[index];
+                    through(&terms[..*count])
+                } else {
+                    1.0
+                };
                 let (first, second) = lane_of(*place);
-                power[first] *= p;
-                if let Some(lane) = second {
+                for lane in [Some(first), second].into_iter().flatten() {
                     power[lane] *= p;
+                    still[lane] *= standing;
                 }
             }
             let mut gain = power.map(f64::sqrt);

@@ -414,7 +414,11 @@ impl Chain {
     ) {
         let frames = left.len().min(right.len());
         if heard && !self.heard {
+            // ⚠ Heard again after linear phase: every band designed where it now is (its
+            // movement went undesigned while nothing heard the chain) and started from silence.
+            let (rate, how, bell_q) = (self.rate, self.how, self.bell_q);
             for live in &mut self.bands {
+                design_band(live, rate, how, bell_q, false);
                 live.clear();
             }
         }
@@ -422,7 +426,7 @@ impl Chain {
         let mut at = 0;
         while at < frames {
             if self.phase == 0 {
-                self.segment();
+                self.segment(heard);
             }
             let take = (SEGMENT - self.phase).min(frames - at);
             let span = at..at + take;
@@ -453,8 +457,9 @@ impl Chain {
     }
 
     /// ⛔ A segment begins: every glide moved on, every dynamic band's movement taken from its
-    /// ear, every band whose values moved designed again.
-    fn segment(&mut self) {
+    /// ear, every band whose values moved designed again. ⚠ Not `heard` (linear phase), a
+    /// movement alone designs nothing — the frames design what they lay on the bins.
+    fn segment(&mut self, heard: bool) {
         let (rate, how, bell_q, auto_release) =
             (self.rate, self.how, self.bell_q, self.auto_release);
         #[allow(clippy::cast_precision_loss)]
@@ -469,7 +474,7 @@ impl Chain {
                 move_offset(live, seconds, auto_release);
                 offset_moved = (live.offset_db - before).abs() > 1e-9;
             }
-            if moved || offset_moved {
+            if moved || (offset_moved && heard) {
                 design_band(live, rate, how, bell_q, moved);
             }
             let running = live.sounds();

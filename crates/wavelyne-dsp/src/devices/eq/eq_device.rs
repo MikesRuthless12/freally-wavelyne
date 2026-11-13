@@ -1353,6 +1353,32 @@ mod tests {
     }
 
     #[test]
+    fn delta_in_linear_phase_is_only_the_movement_too() {
+        // ⛔ In linear phase Delta's reference is every band standing still — a dynamic band's own
+        // +9 dB included — so what is heard is its 12 dB cut alone. (The first version left the
+        // dynamic band out of the reference, and Delta played its +9 dB as well.)
+        let mut settings = band(5, 2.0, 1_000.0, 9.0, 1.0, 12.0);
+        settings.extend([
+            (at(5, Field::Dynamics), 1.0),
+            (at(5, Field::Threshold), -30.0),
+            (at(5, Field::Range), -12.0),
+            (at(5, Field::Ratio), 100.0),
+            (at(5, Field::Attack), 1.0),
+            (G_DELTA, 1.0),
+            (G_PHASE_MODE, 2.0),
+            (G_RESOLUTION, 0.0),
+        ]);
+        let tone = sine(1_000.0, 0.3, 48_000, RATE);
+        let (out, _) = render_stereo(&mut eq(&settings), &tone, &tone, 480);
+        let heard = magnitude_at(&out[24_000..], 1_000.0, RATE);
+        let want = 0.3 * (level::from_db(9.0) - level::from_db(-3.0));
+        assert!(
+            (heard / want - 1.0).abs() < 0.05,
+            "linear Delta heard {heard:.4} against {want:.4}"
+        );
+    }
+
+    #[test]
     fn a_mix_blends_against_a_dry_that_waits_for_linear_phase() {
         // ⛔ A 50 % mix of a flat linear-phase EQ is the input, delayed: no comb.
         let mut device = eq(&[(G_PHASE_MODE, 2.0), (G_MIX, 50.0)]);
