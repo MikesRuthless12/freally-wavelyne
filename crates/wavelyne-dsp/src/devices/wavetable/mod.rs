@@ -38,6 +38,7 @@ pub use wavelyne_wavetable as engine;
 use std::sync::Arc;
 
 use wavelyne_wavetable::event::{EventBuffer, NoteEvent, TimedEvent, Transport, MAX_EVENTS};
+use wavelyne_wavetable::modulation::ModData;
 use wavelyne_wavetable::state::PatchState;
 use wavelyne_wavetable::{Engine, OSCILLATORS};
 
@@ -194,6 +195,10 @@ impl StockDevice for Wavetable {
             return false;
         };
         self.custom = read != PatchState::default();
+        // ⛔ TASK-669: the drawings (LFOS, ENVS) built here, off the audio thread; the ones
+        // they replace dropped here too.
+        let drawings = ModData::from_state(&read.lfos, &read.envelopes);
+        drop(self.engine.set_modulation(Arc::new(drawings)));
         self.engine.set_matrix(read.matrix);
         true
     }

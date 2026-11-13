@@ -8,7 +8,9 @@
 
 use crate::filter::{self, FilterModel, FilterSettings};
 use crate::mixer::{FilterRouting, Route};
-use crate::modulation::lfo::{Lfo, LfoMode, LfoShape};
+use crate::modulation::bank::{
+    envelope_extras, envelope_times, Bank as ModBank, ModShared, TickIn, VoiceView, FOLLOWED,
+};
 use crate::modulation::{Envelope, EnvelopeTimes, Matrix, SourceId, MAX_SLOTS};
 use crate::noise::{Bank, Random};
 use crate::osc::noise::{NoiseFrame, NoisePlayer};
@@ -75,6 +77,9 @@ pub(crate) struct Shared<'a> {
     pub(crate) now: u64,
     /// The tempo, for a tempo-locked LFO.
     pub(crate) tempo_bpm: f64,
+    /// ⛔ The engine's side of modulation (TASK-669): the drawings, the sources to work out,
+    /// the keyboard and the clocks the mono sources count from.
+    pub(crate) modulation: ModShared<'a>,
 }
 
 /// ⛔ The channel-wide expression, as it stands.
@@ -361,8 +366,10 @@ pub(crate) struct Voice {
     times: EnvelopeTimes,
     /// The level its release started at — the direct path's gate.
     release_from: f64,
-    /// LFO 1's value, this tick.
-    lfo1: f64,
+    /// ⛔ Every other modulation source of this voice (TASK-669).
+    bank: ModBank,
+    /// Each matrix slot's slew.
+    slew: [f64; MAX_SLOTS],
     /// The oscillators, this tick.
     osc: [OscTick; OSCILLATORS],
     /// The sub, this tick.
@@ -413,7 +420,8 @@ impl Default for Voice {
             envelope: Envelope::default(),
             times: EnvelopeTimes::default(),
             release_from: 1.0,
-            lfo1: 0.0,
+            bank: ModBank::default(),
+            slew: [0.0; MAX_SLOTS],
             osc: [OscTick::default(); OSCILLATORS],
             sub: SourceTick::default(),
             noise: SourceTick::default(),
@@ -500,6 +508,8 @@ impl Voice {
                 *value = draw.bipolar();
             }
         }
+        // ⚠ After the draws above, so they stay what they were.
+        self.bank.strike(&mut draw, strike.order, strike.seed);
         self.taps = [[0.0; RING]; TAPS];
         self.envelope.stop();
         self.envelope.trigger();
@@ -567,7 +577,8 @@ impl Voice {
             start: self.age,
             ..glide
         };
-        if retrigger {
+        // ⚠ Each envelope's *Retrigger* has the last word (TASK-669).
+        if self.bank.renote(retrigger, self.age) {
             self.envelope.trigger();
             self.release_from = 1.0;
         }
@@ -582,6 +593,7 @@ impl Voice {
             self.release_from = self.envelope.level().max(1e-6);
             self.envelope.release(scale);
             self.envelope.set_times(&self.times, rate);
+            self.bank.release(scale, self.age, rate);
         }
     }
 
@@ -623,27 +635,48 @@ impl Voice {
         }
     }
 
-    /// ⛔ What source `source` reads for this voice now.
-    fn source_value(&self, source: SourceId, shared: &Shared<'_>) -> f64 {
-        match source {
-            SourceId::ENV1 => self.envelope.level(),
-            SourceId::LFO1 => self.lfo1,
-            SourceId::VELOCITY => self.velocity,
-            SourceId::NOTE => f64::from(self.note) / 127.0,
-            SourceId::MOD_WHEEL => shared.globals.mod_wheel,
-            SourceId::AFTERTOUCH => shared.globals.aftertouch,
-            SourceId::PITCH_WHEEL => shared.globals.bend_position,
-            SourceId::MPE_TIMBRE => self.timbre,
-            SourceId::MPE_PRESSURE => self.pressure,
-            SourceId::MPE_BEND => (self.mpe_bend / 48.0).clamp(-1.0, 1.0),
-            SourceId::NOTE_RANDOM => self.random,
-            SourceId::ALTERNATE => self.alternate,
-            SourceId::CONSTANT => 1.0,
-            SourceId(id @ 24..=31) => {
-                let knob = mod_params::index(mod_params::MACRO1 + usize::from(id - 24));
-                shared.params.get(knob).copied().unwrap_or(0.0) / 100.0
+    /// Its modulation bank (the tests' window).
+    #[cfg(test)]
+    pub(crate) const fn bank(&self) -> &ModBank {
+        &self.bank
+    }
+
+    /// ⛔ The voice's own values as its sources read them this tick.
+    fn view(&self, shared: &Shared<'_>) -> VoiceView {
+        VoiceView {
+            velocity: self.velocity,
+            note: f64::from(self.note) / 127.0,
+            pressure: self.pressure,
+            timbre: self.timbre,
+            mpe_bend: (self.mpe_bend / 48.0).clamp(-1.0, 1.0),
+            random: self.random,
+            alternate: self.alternate,
+            mod_wheel: shared.globals.mod_wheel,
+            aftertouch: shared.globals.aftertouch,
+            pitch_wheel: shared.globals.bend_position,
+            envelope: self.envelope.level(),
+        }
+    }
+
+    /// ⛔ Each of the voice's own signals the matrix follows: the mean of its size over the
+    /// last tick, from its tap's ring.
+    fn follow(&mut self, shared: &Shared<'_>) {
+        let uses = shared.modulation.uses;
+        if !uses.any(SourceId::FOLLOW_OSC1, FOLLOWED as u16) {
+            return;
+        }
+        let span = (self.age.min(TICK as u64)) as usize;
+        for tap in 0..FOLLOWED.min(TAPS) {
+            if !uses.has(SourceId(SourceId::FOLLOW_OSC1.0 + tap as u16)) {
+                continue;
             }
-            _ => 0.0,
+            let mut sum = 0.0;
+            for back in 1..=span {
+                let at = ((self.age - back as u64) % RING as u64) as usize;
+                sum += self.taps[tap][at].abs();
+            }
+            let mean = if span > 0 { sum / span as f64 } else { 0.0 };
+            self.bank.follow(tap, mean, shared.rate);
         }
     }
 
@@ -655,35 +688,40 @@ impl Voice {
         let params = shared.params;
         let p = |index: usize| params.get(index).copied().unwrap_or(0.0);
 
-        // LFO 1, at this tick's time.
-        let lfo = Lfo {
-            shape: LfoShape::from_index(choice(p(mod_params::index(mod_params::LFO1_SHAPE)))),
-            hz: {
-                let sync = choice(p(mod_params::index(mod_params::LFO1_SYNC)));
-                match params::modulation::LFO_SYNC_BEATS.get(sync) {
-                    Some(beats) if sync > 0 && *beats > 0.0 => {
-                        shared.tempo_bpm.max(1.0) / 60.0 / beats
-                    }
-                    _ => p(mod_params::index(mod_params::LFO1_RATE)),
+        // ⛔ Every source (TASK-669), from the controls as this voice last resolved them.
+        self.follow(shared);
+        let view = self.view(shared);
+        {
+            let resolved = self.resolved;
+            let prev = |index: usize| {
+                if first {
+                    p(index)
+                } else {
+                    value_of(index, shared, &resolved)
                 }
-            },
-            mode: LfoMode::from_index(choice(p(mod_params::index(mod_params::LFO1_MODE)))),
-            phase: p(mod_params::index(mod_params::LFO1_PHASE)) / 360.0,
-            delay: p(mod_params::index(mod_params::LFO1_DELAY)) / 1_000.0,
-            rise: p(mod_params::index(mod_params::LFO1_RISE)) / 1_000.0,
-        };
-        self.lfo1 = lfo.value(
-            shared.now as f64 / rate,
-            self.age as f64 / rate,
-            self.seed ^ 0x1F01,
-        );
+            };
+            let input = TickIn {
+                rate,
+                now: shared.now,
+                age: self.age,
+                tempo: shared.tempo_bpm,
+                pitch: self.glide.at(self.age),
+                first,
+                view,
+                shared: &shared.modulation,
+            };
+            self.bank.tick(&input, &prev);
+        }
 
         // The matrix, and every destination resolved.
-        let mut offsets = self.offsets;
-        shared
-            .matrix
-            .evaluate(&mut offsets, |source| self.source_value(source, shared));
-        self.offsets = offsets;
+        let bank = &self.bank;
+        shared.matrix.run(
+            &mut self.offsets,
+            &mut self.slew,
+            first,
+            TICK as f64 / rate,
+            |source| bank.value(source, &view, &shared.modulation),
+        );
         for (at, destination) in shared.matrix.destinations().iter().enumerate() {
             let index = usize::from(*destination);
             if let (Some(param), Some(travel)) =
@@ -695,15 +733,27 @@ impl Voice {
         let resolved = self.resolved;
         let v = |index: usize| value_of(index, shared, &resolved);
 
-        // The envelope.
-        self.times = EnvelopeTimes {
-            attack: v(mod_params::index(mod_params::ENV1_ATTACK)) / 1_000.0,
-            hold: v(mod_params::index(mod_params::ENV1_HOLD)) / 1_000.0,
-            decay: v(mod_params::index(mod_params::ENV1_DECAY)) / 1_000.0,
-            sustain: v(mod_params::index(mod_params::ENV1_SUSTAIN)) / 100.0,
-            release: v(mod_params::index(mod_params::ENV1_RELEASE)) / 1_000.0,
-        };
+        // The four envelopes.
+        let variation = self.bank.variation();
+        let all: [EnvelopeTimes; 4] =
+            std::array::from_fn(|n| envelope_times(n, &v, shared.tempo_bpm, variation[3]));
+        let extras: [(f64, usize); 4] =
+            std::array::from_fn(|n| envelope_extras(n, &v, self.velocity));
+        self.times = all[0];
         self.envelope.set_times(&self.times, rate);
+        self.bank.set_envelopes(
+            &all,
+            extras.map(|(scale, _)| scale),
+            extras.map(|(_, retrigger)| retrigger),
+            rate,
+        );
+        // ⛔ The voice's own seeded variation: its pan, its tuning, its cutoffs.
+        let place_pan =
+            v(mod_params::index(mod_params::VOICE_PAN)) / 100.0 * variation[0] + self.place_pan;
+        let place_fine =
+            v(mod_params::index(mod_params::VOICE_DETUNE)) / 100.0 * variation[1] + self.place_fine;
+        let cutoff_scale =
+            (2.0 * v(mod_params::index(mod_params::VOICE_CUTOFF)) / 100.0 * variation[2]).exp2();
         let velocity_amount = p(core::VELOCITY) / 100.0;
         self.velocity_gain = velocity_amount.mul_add(self.velocity - 1.0, 1.0);
 
@@ -744,7 +794,7 @@ impl Voice {
                 + v(at(osc::COARSE))
                 + v(at(osc::FINE)) / 100.0
                 + bent
-                + self.place_fine;
+                + place_fine;
             let increment = shared.tuning.hz(pitch) / rate;
             tick.increment = tick.glides[0].to(increment, first);
             tick.position = tick.glides[1].to(v(at(osc::POSITION)) / 100.0, first);
@@ -762,7 +812,7 @@ impl Voice {
                 tick.sources[warp_slot] = Source::from_index(choice(p(at(source_field))));
             }
             let level = v(at(osc::LEVEL)) / 100.0;
-            let (gl, gr) = pan_gains(v(at(osc::PAN)) / 100.0 + self.place_pan);
+            let (gl, gr) = pan_gains(v(at(osc::PAN)) / 100.0 + place_pan);
             tick.left = tick.glides[4].to(level * gl, first);
             tick.right = tick.glides[5].to(level * gr, first);
             tick.route = Route::from_index(choice(p(at(osc::ROUTE))));
@@ -807,13 +857,13 @@ impl Voice {
                 + 12.0 * p(sub(osc::SUB_OCTAVE))
                 + v(sub(osc::SUB_COARSE))
                 + bend
-                + self.place_fine;
+                + place_fine;
             let tick = &mut self.sub;
             tick.on = p(sub(osc::SUB_ON)) >= 0.5;
             tick.shape = choice(p(sub(osc::SUB_SHAPE)));
             tick.rate = tick.glides[0].to(shared.tuning.hz(pitch) / rate, first);
             let level = v(sub(osc::SUB_LEVEL)) / 100.0;
-            let (gl, gr) = pan_gains(v(sub(osc::SUB_PAN)) / 100.0 + self.place_pan);
+            let (gl, gr) = pan_gains(v(sub(osc::SUB_PAN)) / 100.0 + place_pan);
             tick.left = tick.glides[1].to(level * gl, first);
             tick.right = tick.glides[2].to(level * gr, first);
             tick.route = Some(Route::from_index(choice(p(sub(osc::SUB_ROUTE)))));
@@ -835,7 +885,7 @@ impl Voice {
             tick.looped = choice(p(noise(osc::NOISE_LOOP))) == 1;
             tick.rate = tick.glides[0].to(speed, first);
             let level = v(noise(osc::NOISE_LEVEL)) / 100.0;
-            let (gl, gr) = pan_gains(v(noise(osc::NOISE_PAN)) / 100.0 + self.place_pan);
+            let (gl, gr) = pan_gains(v(noise(osc::NOISE_PAN)) / 100.0 + place_pan);
             tick.left = tick.glides[1].to(level * gl, first);
             tick.right = tick.glides[2].to(level * gr, first);
             tick.route = Some(Route::from_index(choice(p(noise(osc::NOISE_ROUTE)))));
@@ -851,7 +901,9 @@ impl Voice {
             let at = |field: usize| filter_params::index(unit, field);
             let kind = filter::type_at(choice(p(at(filter_params::TYPE))));
             let track = v(at(filter_params::KEY_TRACK)) / 100.0;
-            let cutoff = v(at(filter_params::CUTOFF)) * ((self.pitch - 60.0) * track / 12.0).exp2();
+            let cutoff = v(at(filter_params::CUTOFF))
+                * ((self.pitch - 60.0) * track / 12.0).exp2()
+                * cutoff_scale;
             let (level, pan, bus1, bus2) = if unit == 0 {
                 (
                     mixer::FILTER1_LEVEL,
@@ -1186,6 +1238,7 @@ impl Voice {
         // ── The amp ──────────────────────────────────────────────────────────────────
         for i in 0..frames {
             let envelope = self.envelope.advance();
+            self.bank.advance();
             let fade = match &mut self.life {
                 Life::Fading { left, length } => {
                     let gain = f64::from(*left) / f64::from(*length);
