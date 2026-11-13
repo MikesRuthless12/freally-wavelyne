@@ -346,7 +346,8 @@ impl BuildUp {
     /// `attack` samples.
     pub(super) fn read(&self, line: &DelayLine, base: f64, attack: f64) -> f64 {
         self.taps.iter().fold(0.0, |sum, (at, gain)| {
-            line.read(at.mul_add(attack, base).max(0.0)).mul_add(*gain, sum)
+            line.read(at.mul_add(attack, base).max(0.0))
+                .mul_add(*gain, sum)
         })
     }
 }
@@ -453,7 +454,8 @@ impl Shaped {
         let natural = crate::level::from_db(natural_db);
         let reverse = crate::level::from_db(-30.0 * (1.0 - at));
         if shape >= 0.0 {
-            (1.0 - shape).mul_add(1.0, shape * natural)
+            (1.0 - shape)
+                .mul_add(1.0, shape * natural)
                 .min(1.0)
                 .max(0.0)
                 .mul_add(1.0, 0.0)

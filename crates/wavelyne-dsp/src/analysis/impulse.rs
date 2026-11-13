@@ -81,7 +81,10 @@ fn band_energy(signal: &[f64], hz: f64, sample_rate: f64) -> Vec<f64> {
 /// # Errors
 ///
 /// [`Refused`] when the file is not an impulse response this can read.
-pub fn match_reverb(response: &[f64], sample_rate: f64) -> Result<Vec<(&'static str, f64)>, Refused> {
+pub fn match_reverb(
+    response: &[f64],
+    sample_rate: f64,
+) -> Result<Vec<(&'static str, f64)>, Refused> {
     #[allow(clippy::cast_precision_loss)]
     if (response.len() as f64) < sample_rate * 0.05 {
         return Err(Refused::TooShort);
@@ -89,16 +92,17 @@ pub fn match_reverb(response: &[f64], sample_rate: f64) -> Result<Vec<(&'static 
     if response.iter().any(|sample| !sample.is_finite()) {
         return Err(Refused::NotFinite);
     }
-    let (peak_at, peak) = response
-        .iter()
-        .enumerate()
-        .fold((0, 0.0_f64), |(at, best), (index, sample)| {
-            if sample.abs() > best {
-                (index, sample.abs())
-            } else {
-                (at, best)
-            }
-        });
+    let (peak_at, peak) =
+        response
+            .iter()
+            .enumerate()
+            .fold((0, 0.0_f64), |(at, best), (index, sample)| {
+                if sample.abs() > best {
+                    (index, sample.abs())
+                } else {
+                    (at, best)
+                }
+            });
     if peak <= 1e-9 {
         return Err(Refused::Silent);
     }
@@ -138,7 +142,10 @@ pub fn match_reverb(response: &[f64], sample_rate: f64) -> Result<Vec<(&'static 
     }
     // ⛔ The decay is the middle's, 500 Hz and 1 kHz.
     let middle = f64::midpoint(band_decay[2], band_decay[3]).clamp(0.2, 100.0);
-    let size = 2.0 * 30.0_f64.powf((middle / 0.2).ln() / 50.0_f64.ln()).clamp(1.0, 30.0);
+    let size = 2.0
+        * 30.0_f64
+            .powf((middle / 0.2).ln() / 50.0_f64.ln())
+            .clamp(1.0, 30.0);
     #[allow(clippy::cast_precision_loss)]
     let predelay = (onset as f64 / sample_rate * 1_000.0).min(500.0);
     let mean_level = band_level.iter().sum::<f64>() / band_level.len() as f64;
@@ -154,11 +161,51 @@ pub fn match_reverb(response: &[f64], sample_rate: f64) -> Result<Vec<(&'static 
     // ⛔ The decay-rate EQ: a low shelf, three bells, a high shelf — each the
     // octave's decay against the middle's.
     let decay_bands: [(&str, &str, &str, &str, usize, f64, f64); 5] = [
-        ("decay_eq1_shape", "decay_eq1_frequency", "decay_eq1_time", "decay_eq1_q", 0, 2.0, 125.0),
-        ("decay_eq2_shape", "decay_eq2_frequency", "decay_eq2_time", "decay_eq2_q", 1, 1.0, 250.0),
-        ("decay_eq3_shape", "decay_eq3_frequency", "decay_eq3_time", "decay_eq3_q", 4, 1.0, 2_000.0),
-        ("decay_eq4_shape", "decay_eq4_frequency", "decay_eq4_time", "decay_eq4_q", 5, 1.0, 4_000.0),
-        ("decay_eq5_shape", "decay_eq5_frequency", "decay_eq5_time", "decay_eq5_q", 6, 3.0, 8_000.0),
+        (
+            "decay_eq1_shape",
+            "decay_eq1_frequency",
+            "decay_eq1_time",
+            "decay_eq1_q",
+            0,
+            2.0,
+            125.0,
+        ),
+        (
+            "decay_eq2_shape",
+            "decay_eq2_frequency",
+            "decay_eq2_time",
+            "decay_eq2_q",
+            1,
+            1.0,
+            250.0,
+        ),
+        (
+            "decay_eq3_shape",
+            "decay_eq3_frequency",
+            "decay_eq3_time",
+            "decay_eq3_q",
+            4,
+            1.0,
+            2_000.0,
+        ),
+        (
+            "decay_eq4_shape",
+            "decay_eq4_frequency",
+            "decay_eq4_time",
+            "decay_eq4_q",
+            5,
+            1.0,
+            4_000.0,
+        ),
+        (
+            "decay_eq5_shape",
+            "decay_eq5_frequency",
+            "decay_eq5_time",
+            "decay_eq5_q",
+            6,
+            3.0,
+            8_000.0,
+        ),
     ];
     for (shape, freq, time, q, octave, kind, hz) in decay_bands {
         let ratio = (band_decay[octave] / middle).clamp(0.1, 4.0);
@@ -170,11 +217,51 @@ pub fn match_reverb(response: &[f64], sample_rate: f64) -> Result<Vec<(&'static 
     }
     // ⛔ The post EQ: each octave's starting level against the mean.
     let post_bands: [(&str, &str, &str, &str, usize, f64, f64); 5] = [
-        ("band1_shape", "band1_frequency", "band1_gain", "band1_q", 0, 2.0, 125.0),
-        ("band2_shape", "band2_frequency", "band2_gain", "band2_q", 1, 1.0, 250.0),
-        ("band3_shape", "band3_frequency", "band3_gain", "band3_q", 3, 1.0, 1_000.0),
-        ("band4_shape", "band4_frequency", "band4_gain", "band4_q", 5, 1.0, 4_000.0),
-        ("band5_shape", "band5_frequency", "band5_gain", "band5_q", 6, 3.0, 8_000.0),
+        (
+            "band1_shape",
+            "band1_frequency",
+            "band1_gain",
+            "band1_q",
+            0,
+            2.0,
+            125.0,
+        ),
+        (
+            "band2_shape",
+            "band2_frequency",
+            "band2_gain",
+            "band2_q",
+            1,
+            1.0,
+            250.0,
+        ),
+        (
+            "band3_shape",
+            "band3_frequency",
+            "band3_gain",
+            "band3_q",
+            3,
+            1.0,
+            1_000.0,
+        ),
+        (
+            "band4_shape",
+            "band4_frequency",
+            "band4_gain",
+            "band4_q",
+            5,
+            1.0,
+            4_000.0,
+        ),
+        (
+            "band5_shape",
+            "band5_frequency",
+            "band5_gain",
+            "band5_q",
+            6,
+            3.0,
+            8_000.0,
+        ),
     ];
     for (shape, freq, gain, q, octave, kind, hz) in post_bands {
         let lift = (band_level[octave] - mean_level).clamp(-12.0, 12.0);
@@ -199,7 +286,10 @@ mod tests {
     fn made(gap: f64, rt60: f64, low_rt60: f64) -> Vec<f64> {
         let mut noise = crate::rng::stream(3, "test/impulse");
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let (silent, frames) = ((gap * RATE) as usize, ((gap + rt60.max(low_rt60) * 1.3) * RATE) as usize);
+        let (silent, frames) = (
+            (gap * RATE) as usize,
+            ((gap + rt60.max(low_rt60) * 1.3) * RATE) as usize,
+        );
         let mut low = Svf::new(Band::low_pass(120.0, 0.707), RATE);
         let mut high = Svf::new(Band::high_pass(120.0, 0.707), RATE);
         (0..frames)
@@ -228,9 +318,15 @@ mod tests {
     fn a_response_of_our_own_is_read_into_its_decay_and_its_gap() {
         let settings = match_reverb(&made(0.03, 1.5, 3.0), RATE).expect("an impulse response");
         let decay = value(&settings, "decay");
-        assert!((decay - 1.5).abs() / 1.5 < 0.1, "a 1.5 s response read {decay:.3} s");
+        assert!(
+            (decay - 1.5).abs() / 1.5 < 0.1,
+            "a 1.5 s response read {decay:.3} s"
+        );
         let predelay = value(&settings, "predelay");
-        assert!((predelay - 30.0).abs() < 2.0, "a 30 ms gap read {predelay:.1} ms");
+        assert!(
+            (predelay - 30.0).abs() < 2.0,
+            "a 30 ms gap read {predelay:.1} ms"
+        );
         // ⚠ The lows ring twice as long, and the low shelf says so.
         let low = value(&settings, "decay_eq1_time");
         assert!(low > 1.4, "the lows' decay read ×{low:.2}");
@@ -260,7 +356,9 @@ mod tests {
         let spec = crate::registry::find("reverb").expect("on the roster");
         let settings = match_reverb(&made(0.01, 2.0, 2.0), RATE).expect("an impulse response");
         for (id, value) in settings {
-            let index = spec.index_of(id).unwrap_or_else(|| panic!("{id} is not a control"));
+            let index = spec
+                .index_of(id)
+                .unwrap_or_else(|| panic!("{id} is not a control"));
             let param = spec.params[index];
             assert!(
                 (param.clamp(value) - value).abs() < 1e-9,

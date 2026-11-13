@@ -244,11 +244,7 @@ impl Fdn {
             tone: [[Svf::default(); DECAY_BANDS]; LINES],
             tone_active: [false; DECAY_BANDS],
             toned: false,
-            tone_solved_for: (
-                [DecayBand::default(); DECAY_BANDS],
-                [f64::NAN; 4],
-                f64::NAN,
-            ),
+            tone_solved_for: ([DecayBand::default(); DECAY_BANDS], [f64::NAN; 4], f64::NAN),
             damping_hz: 8_000.0,
             low_corner_hz: 200.0,
             infinite: false,
@@ -816,7 +812,9 @@ fn one_pole_gain(corner_hz: f64, freq_hz: f64, sample_rate: f64) -> f64 {
 
 /// The same, in decibels.
 fn one_pole_db(corner_hz: f64, freq_hz: f64, sample_rate: f64) -> f64 {
-    20.0 * one_pole_gain(corner_hz, freq_hz, sample_rate).max(1e-12).log10()
+    20.0 * one_pole_gain(corner_hz, freq_hz, sample_rate)
+        .max(1e-12)
+        .log10()
 }
 
 #[cfg(test)]
@@ -1234,7 +1232,10 @@ mod tests {
             let before: f64 = values.iter().map(|v| v * v).sum();
             rotate_mix(&mut values, angle.cos(), angle.sin());
             let after: f64 = values.iter().map(|v| v * v).sum();
-            assert!((before - after).abs() < 1e-12, "{density}: {before} → {after}");
+            assert!(
+                (before - after).abs() < 1e-12,
+                "{density}: {before} → {after}"
+            );
         }
         // ⚠ And at π/4 it IS the Hadamard.
         let mut rotated = [0.0_f64; LINES];
@@ -1378,7 +1379,8 @@ mod tests {
         }
         network.set_infinite(true);
         let mut low = crate::filter::Svf::new(crate::filter::Band::low_pass(150.0, 0.707), RATE);
-        let mut high = crate::filter::Svf::new(crate::filter::Band::high_pass(8_000.0, 0.707), RATE);
+        let mut high =
+            crate::filter::Svf::new(crate::filter::Band::high_pass(8_000.0, 0.707), RATE);
         let second = RATE as usize;
         let mut lows = [0.0_f64; 4];
         let mut highs = [0.0_f64; 4];

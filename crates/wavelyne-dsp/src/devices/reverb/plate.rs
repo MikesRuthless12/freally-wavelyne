@@ -126,8 +126,13 @@ pub(super) trait PlateCore: Send {
     /// ⛔ Set it up for a block. Allocates nothing.
     fn configure(&mut self, settings: &CoreSettings);
     /// One frame through, the two drive points in, the two pickups out.
-    fn process(&mut self, input: [f64; 2], offsets: Option<&[f64; LINES]>, modulation: f64, phase: f64)
-        -> [f64; 2];
+    fn process(
+        &mut self,
+        input: [f64; 2],
+        offsets: Option<&[f64; LINES]>,
+        modulation: f64,
+        phase: f64,
+    ) -> [f64; 2];
     /// Empty it.
     fn reset(&mut self);
     /// The decay it is set to, in seconds.
@@ -754,7 +759,8 @@ impl StockDevice for Plate {
             }
         }
 
-        let predelay = (self.params.get(plate::PREDELAY) + voice.attack_ms) / 1_000.0 * self.sample_rate;
+        let predelay =
+            (self.params.get(plate::PREDELAY) + voice.attack_ms) / 1_000.0 * self.sample_rate;
         let modulation = self.params.get(plate::MODULATION) / 100.0 * 1.5 * voice.depth;
         let step = self.params.get(RATE) / self.sample_rate;
         let warble = self.params.get(WARBLE) / 100.0 * 25.0 * rate / 48_000.0;
@@ -787,7 +793,10 @@ impl StockDevice for Plate {
         if shelved {
             for pair in &mut self.shelves {
                 pair[0].set(Band::high_shelf(4_000.0, 0.7, treble), rate);
-                pair[1].set(Band::high_shelf(9_000.0_f64.min(rate * 0.4), 0.7, voice.air_db), rate);
+                pair[1].set(
+                    Band::high_shelf(9_000.0_f64.min(rate * 0.4), 0.7, voice.air_db),
+                    rate,
+                );
             }
         }
         let post_on = self.params.on(POST_EQ);
@@ -856,7 +865,10 @@ impl StockDevice for Plate {
                     }
                     if preamp == 3 {
                         // ⚠ Hybrid: a tube in, a lighter solid-state stage out.
-                        source = [(source[0] * 1.2).tanh() / 1.2, (source[1] * 1.2).tanh() / 1.2];
+                        source = [
+                            (source[0] * 1.2).tanh() / 1.2,
+                            (source[1] * 1.2).tanh() / 1.2,
+                        ];
                     }
                 }
                 // Solid state, with a fixed compressor that smooths transients.
@@ -885,7 +897,9 @@ impl StockDevice for Plate {
                 // ⛔ Near-instant on the way in (the follower's 0.1 ms), back
                 // at the Recovery on the way out (its release); a fourth power
                 // so the pull is all but nothing a few decibels under.
-                let heard = self.auto_level.process(source[0].abs().max(source[1].abs()));
+                let heard = self
+                    .auto_level
+                    .process(source[0].abs().max(source[1].abs()));
                 let over = (heard / threshold.max(1e-9)).min(1.0);
                 self.pull = (over * over) * (over * over);
             }
@@ -907,7 +921,11 @@ impl StockDevice for Plate {
                 // ⚠ The loop keeps its body for ever, so nothing below hearing
                 // may enter it, and what goes in is held under a level.
                 let held_level = self.hold_level.value();
-                let room = if held_level > 0.5 { 0.5 / held_level } else { 1.0 };
+                let room = if held_level > 0.5 {
+                    0.5 / held_level
+                } else {
+                    1.0
+                };
                 points = [
                     self.hold_dc[0].process(points[0]) * room,
                     self.hold_dc[1].process(points[1]) * room,
@@ -918,7 +936,8 @@ impl StockDevice for Plate {
                 self.warble_phase = (self.warble_phase + step * 0.35).fract();
                 for (line, slot) in offsets.iter_mut().enumerate() {
                     #[allow(clippy::cast_precision_loss)]
-                    let angle = (self.phase + line as f64 * 0.618_033_988_75) * core::f64::consts::TAU;
+                    let angle =
+                        (self.phase + line as f64 * 0.618_033_988_75) * core::f64::consts::TAU;
                     #[allow(clippy::cast_precision_loss)]
                     let slow = (self.warble_phase + line as f64 * 0.05) * core::f64::consts::TAU;
                     *slot = modulation.mul_add(angle.sin(), warble * slow.sin());
@@ -954,7 +973,12 @@ impl StockDevice for Plate {
                         self.channels[0][1].feed_tank(points[1] * (1.0 + driver * 0.5), predelay),
                     ]
                 };
-                self.cores[0].process(into, use_offsets.then_some(&offsets), modulation, self.phase)
+                self.cores[0].process(
+                    into,
+                    use_offsets.then_some(&offsets),
+                    modulation,
+                    self.phase,
+                )
             };
             self.phase = (self.phase + step).fract();
             if infinite {
@@ -978,7 +1002,10 @@ impl StockDevice for Plate {
             };
             if drive > 0.0 {
                 let gain = drive.mul_add(4.0, 1.0);
-                toned = [(toned[0] * gain).tanh() / gain, (toned[1] * gain).tanh() / gain];
+                toned = [
+                    (toned[0] * gain).tanh() / gain,
+                    (toned[1] * gain).tanh() / gain,
+                ];
             }
             if shelved {
                 for (channel, sample) in toned.iter_mut().enumerate() {
@@ -993,7 +1020,8 @@ impl StockDevice for Plate {
             if noise_level > 0.0 {
                 // ⛔ The amplifier's hum and hiss, gated by the tail as an
                 // amplifier with a gate is: silence in, silence out.
-                let gate = (self.noise_gate.process(toned[0].abs().max(toned[1].abs())) * 30.0).min(1.0);
+                let gate =
+                    (self.noise_gate.process(toned[0].abs().max(toned[1].abs())) * 30.0).min(1.0);
                 self.hum_phase = (self.hum_phase + 60.0 / rate).fract();
                 let hum = (self.hum_phase * core::f64::consts::TAU).sin()
                     + 0.4 * (self.hum_phase * 3.0 * core::f64::consts::TAU).sin();
@@ -1232,8 +1260,14 @@ mod tests {
         let top = rt60_at(device.as_mut(), 6_000.0, 24.0);
         let mut device = wet(&[(plate::DECAY, 30.0)]);
         let bottom = rt60_at(device.as_mut(), 120.0, 30.0);
-        assert!(top < middle * 0.8, "the top rang {top:.2} s against {middle:.2} s");
-        assert!(bottom > middle * 1.1, "the bass rang {bottom:.2} s against {middle:.2} s");
+        assert!(
+            top < middle * 0.8,
+            "the top rang {top:.2} s against {middle:.2} s"
+        );
+        assert!(
+            bottom > middle * 1.1,
+            "the bass rang {bottom:.2} s against {middle:.2} s"
+        );
     }
 
     #[test]
@@ -1249,7 +1283,10 @@ mod tests {
         assert!((rt(0.0, 1.0) - 1.0).abs() < 1e-3);
         assert!((rt(0.0, 11.0) - 5.4).abs() < 1e-3);
         assert!(rt(0.0, 6.0) > rt(0.0, 5.0));
-        assert!((rt(1.0, 6.0) - rt(0.0, 6.0)).abs() > 0.1, "two plates, one damper position");
+        assert!(
+            (rt(1.0, 6.0) - rt(0.0, 6.0)).abs() > 0.1,
+            "two plates, one damper position"
+        );
     }
 
     #[test]
@@ -1298,10 +1335,18 @@ mod tests {
         let _ = render(device.as_mut(), &tone, 512);
         let mut readings = [0.0_f32; READINGS];
         assert!(device.readings(&mut readings));
-        assert!((f64::from(readings[0]) - 0.5).abs() < 0.05, "under the input: {}", readings[0]);
+        assert!(
+            (f64::from(readings[0]) - 0.5).abs() < 0.05,
+            "under the input: {}",
+            readings[0]
+        );
         let _ = render(device.as_mut(), &vec![0.0; 24_000], 512);
         assert!(device.readings(&mut readings));
-        assert!((f64::from(readings[0]) - 4.0).abs() < 0.05, "after it: {}", readings[0]);
+        assert!(
+            (f64::from(readings[0]) - 4.0).abs() < 0.05,
+            "after it: {}",
+            readings[0]
+        );
     }
 
     #[test]
@@ -1318,9 +1363,15 @@ mod tests {
             )
         };
         let (twin_left, twin_right) = sides(2.0);
-        assert!(twin_right < twin_left * 0.01, "twin: {twin_left:e} left, {twin_right:e} right");
+        assert!(
+            twin_right < twin_left * 0.01,
+            "twin: {twin_left:e} left, {twin_right:e} right"
+        );
         let (mono_left, mono_right) = sides(0.0);
-        assert!(mono_right > mono_left * 0.1, "mono: {mono_left:e} left, {mono_right:e} right");
+        assert!(
+            mono_right > mono_left * 0.1,
+            "mono: {mono_left:e} left, {mono_right:e} right"
+        );
     }
 
     #[test]
@@ -1334,7 +1385,11 @@ mod tests {
         input[100] = 0.5;
         let output = render(device.as_mut(), &input, 512);
         // ⚠ Before the plate answers (200 ms of pre-delay), only the dry.
-        assert!((output[100] - 0.5).abs() < 1e-9, "the dry at 50 % read {}", output[100]);
+        assert!(
+            (output[100] - 0.5).abs() < 1e-9,
+            "the dry at 50 % read {}",
+            output[100]
+        );
     }
 
     #[test]

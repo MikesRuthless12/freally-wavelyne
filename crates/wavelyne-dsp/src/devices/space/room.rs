@@ -460,8 +460,7 @@ impl StockDevice for Room {
 
     fn settle(&mut self) {
         self.mix.jump(self.params.get(room::MIX) / 100.0);
-        self.input_gain
-            .jump(level::from_db(self.params.get(INPUT)));
+        self.input_gain.jump(level::from_db(self.params.get(INPUT)));
         self.output_gain
             .jump(level::from_db(self.params.get(OUTPUT)));
     }
@@ -535,7 +534,12 @@ impl Room {
     /// ⛔ **One block**, with the chamber and the tape held apart from `self`
     /// for the length of it (moved out and back: no allocation).
     #[allow(clippy::too_many_lines)]
-    fn process_with(&mut self, block: &mut Block<'_>, model: &mut ChamberModel, tape: &mut TapeLoop) {
+    fn process_with(
+        &mut self,
+        block: &mut Block<'_>,
+        model: &mut ChamberModel,
+        tape: &mut TapeLoop,
+    ) {
         let rate = self.sample_rate;
         let chamber = self.params.index_at(CHAMBER).min(CHAMBERS.len());
         let images = self.images();
@@ -575,18 +579,29 @@ impl Room {
                 Band::high_pass(if old { 120.0 } else { 45.0 }, FLAT_Q),
                 rate,
             );
-            self.speaker[1].set(
-                Band::bell(2_500.0, 1.0, if old { 4.0 } else { 0.0 }),
-                rate,
-            );
+            self.speaker[1].set(Band::bell(2_500.0, 1.0, if old { 4.0 } else { 0.0 }), rate);
             self.speaker[2].set(
-                Band::low_pass(if old { 10_000.0 } else { 20_000.0_f64.min(rate * 0.45) }, FLAT_Q),
+                Band::low_pass(
+                    if old {
+                        10_000.0
+                    } else {
+                        20_000.0_f64.min(rate * 0.45)
+                    },
+                    FLAT_Q,
+                ),
                 rate,
             );
             // ⛔ The microphones: one slightly bright, one flat and modern.
-            let bright = if self.params.index_at(MIC_TYPE) == 0 { 3.0 } else { 0.0 };
+            let bright = if self.params.index_at(MIC_TYPE) == 0 {
+                3.0
+            } else {
+                0.0
+            };
             for filter in &mut self.mic_tone {
-                filter.set(Band::high_shelf(7_000.0_f64.min(rate * 0.4), 0.7, bright), rate);
+                filter.set(
+                    Band::high_shelf(7_000.0_f64.min(rate * 0.4), 0.7, bright),
+                    rate,
+                );
             }
         }
 
@@ -631,11 +646,9 @@ impl Room {
                         rate,
                     );
                 }
-                tape.low_cut[side].set(Band::high_pass(self.params.get(LOOP_LOW_CUT), FLAT_Q), rate);
-                tape.bell[side].set(
-                    Band::bell(3_500.0, 1.0, self.params.get(LOOP_BELL)),
-                    rate,
-                );
+                tape.low_cut[side]
+                    .set(Band::high_pass(self.params.get(LOOP_LOW_CUT), FLAT_Q), rate);
+                tape.bell[side].set(Band::bell(3_500.0, 1.0, self.params.get(LOOP_BELL)), rate);
             }
         }
         let room_eq = self.params.on(ROOM_EQ);
@@ -655,7 +668,8 @@ impl Room {
         let blend = self.params.get(ECHO_BLEND) / 100.0;
         let centre_only = self.params.index_at(MICS_CONTROL) == 1;
         self.input_gain.set(level::from_db(self.params.get(INPUT)));
-        self.output_gain.set(level::from_db(self.params.get(OUTPUT)));
+        self.output_gain
+            .set(level::from_db(self.params.get(OUTPUT)));
 
         let mut in_peak = 0.0_f64;
         let mut out_peak = 0.0_f64;
@@ -698,7 +712,8 @@ impl Room {
                     looped = TapeLoop::saturate(looped, echo.drive);
                     // ⛔ Bounded: a loop past unity runs away at a level, never
                     // to infinity (`devices::bound_feedback`).
-                    tape.lines[side].write(bound_feedback(echo.feedback.mul_add(looped, source[side])));
+                    tape.lines[side]
+                        .write(bound_feedback(echo.feedback.mul_add(looped, source[side])));
                     tape.last[side] = read;
                     taped[side] = read;
                 }
@@ -732,8 +747,8 @@ impl Room {
                             IMAGE_SOURCES - 1 - which
                         };
                         let (seconds, gain) = images[taken];
-                        let position =
-                            (seconds * self.sample_rate).clamp(1.0, self.early[channel].max_delay());
+                        let position = (seconds * self.sample_rate)
+                            .clamp(1.0, self.early[channel].max_delay());
                         reflections[channel] += self.early[channel].read(position) * gain;
                     }
                     // ⛔⛔ **The late path reads the pre-delay SOONER, by exactly
@@ -754,8 +769,8 @@ impl Room {
                 }
                 let late = self.tank.process(into, 0.0, 0.0);
                 for channel in 0..CHANNELS {
-                    let wet =
-                        early_late.mul_add(late[channel] - reflections[channel], reflections[channel]);
+                    let wet = early_late
+                        .mul_add(late[channel] - reflections[channel], reflections[channel]);
                     into[channel] = self.air[channel].process(wet);
                 }
                 // ⚠ The width matrix every reverb here shares — the same function,
@@ -781,8 +796,7 @@ impl Room {
                         core::f64::consts::FRAC_1_SQRT_2.mul_add(mics[1], mics[2]) * scale,
                     ]
                 };
-                let late_feed = self.predelay[0]
-                    .read((predelay - self.diffuser_delay).max(1.0))
+                let late_feed = self.predelay[0].read((predelay - self.diffuser_delay).max(1.0))
                     * ROOM_LATE_LEVEL;
                 let mut into = [late_feed, late_feed];
                 for (channel, sample) in into.iter_mut().enumerate() {
@@ -794,8 +808,8 @@ impl Room {
                 let mut wet = [0.0_f64; CHANNELS];
                 for channel in 0..CHANNELS {
                     let heard = early[channel] * CHAMBER_EARLY_LEVEL;
-                    wet[channel] =
-                        self.mic_tone[channel].process(early_late.mul_add(late[channel] - heard, heard));
+                    wet[channel] = self.mic_tone[channel]
+                        .process(early_late.mul_add(late[channel] - heard, heard));
                 }
                 super::super::reverb::widen(wet, width)
             };
@@ -1231,7 +1245,10 @@ mod tests {
         let mut room = wet(&base);
         let mut input = vec![0.0_f64; frames];
         input[0] = 1.0;
-        render(room.as_mut(), &input, 512).iter().map(|s| s * s).sum()
+        render(room.as_mut(), &input, 512)
+            .iter()
+            .map(|s| s * s)
+            .sum()
     }
 
     #[test]
@@ -1245,11 +1262,17 @@ mod tests {
             &[(CHAMBER, 1.0), (MIC_POSITION, 0.0), (SPEAKER_FACING, 1.0)],
             direct + 600,
         );
-        assert!(at_wall < facing * 0.5, "at the wall {at_wall:e} against facing {facing:e}");
+        assert!(
+            at_wall < facing * 0.5,
+            "at the wall {at_wall:e} against facing {facing:e}"
+        );
         // ⚠ Behind a pillar against the rear wall, which is about as far.
         let rear = early_energy(&[(CHAMBER, 1.0), (MIC_POSITION, 1.0)], 4_800);
         let hidden = early_energy(&[(CHAMBER, 1.0), (MIC_POSITION, 2.0)], 4_800);
-        assert!(hidden < rear, "behind the pillar {hidden:e} against the rear wall {rear:e}");
+        assert!(
+            hidden < rear,
+            "behind the pillar {hidden:e} against the rear wall {rear:e}"
+        );
     }
 
     #[test]
@@ -1263,7 +1286,10 @@ mod tests {
             let mut input = vec![0.0_f64; 24_000];
             input[0] = 1.0;
             let output = render(room.as_mut(), &input, 512);
-            output.iter().position(|s| s.abs() > 1e-6).expect("an answer")
+            output
+                .iter()
+                .position(|s| s.abs() > 1e-6)
+                .expect("an answer")
         };
         let plain = first(&[]);
         let echoed = first(&[(ECHO, 1.0), (ECHO_TIME, 100.0)]);
@@ -1305,16 +1331,22 @@ mod tests {
         let brightness = |from: usize| -> f64 {
             let window = &output[from..from + 2_400];
             let mut high = Svf::new(Band::high_pass(5_000.0, 0.707), GATE_RATE);
-            let top: f64 = window.iter().map(|s| {
-                let h = high.process(*s);
-                h * h
-            }).sum();
+            let top: f64 = window
+                .iter()
+                .map(|s| {
+                    let h = high.process(*s);
+                    h * h
+                })
+                .sum();
             let all: f64 = window.iter().map(|s| s * s).sum();
             top / all.max(1e-30)
         };
         let second = brightness(9_600 - 200);
         let fourth = brightness(19_200 - 200);
-        assert!(fourth < second, "the fourth pass {fourth:e} was no duller than the second {second:e}");
+        assert!(
+            fourth < second,
+            "the fourth pass {fourth:e} was no duller than the second {second:e}"
+        );
     }
 
     #[test]
@@ -1328,11 +1360,17 @@ mod tests {
                     0.3 * (core::f64::consts::TAU * 150.0 * t).sin()
                 })
                 .collect();
-            render(room.as_mut(), &tone, 512)[12_000..].iter().map(|s| s * s).sum()
+            render(room.as_mut(), &tone, 512)[12_000..]
+                .iter()
+                .map(|s| s * s)
+                .sum()
         };
         let open = lows(&[]);
         let cut = lows(&[(ROOM_EQ, 1.0), (LOW_CUT, 1_000.0)]);
-        assert!(cut < open * 0.01, "a 1 kHz bass cut left {cut:e} of {open:e} at 150 Hz");
+        assert!(
+            cut < open * 0.01,
+            "a 1 kHz bass cut left {cut:e} of {open:e} at 150 Hz"
+        );
     }
 
     #[test]
@@ -1348,12 +1386,20 @@ mod tests {
         let quiet = render(room.as_mut(), &tone, 512);
         let mut loud = wet(&[]);
         let full = render(loud.as_mut(), &tone, 512);
-        let ratio = quiet.iter().map(|s| s * s).sum::<f64>() / full.iter().map(|s| s * s).sum::<f64>();
-        assert!((10.0 * ratio.log10() + 12.0).abs() < 0.1, "−12 dB read {:.2} dB", 10.0 * ratio.log10());
+        let ratio =
+            quiet.iter().map(|s| s * s).sum::<f64>() / full.iter().map(|s| s * s).sum::<f64>();
+        assert!(
+            (10.0 * ratio.log10() + 12.0).abs() < 0.1,
+            "−12 dB read {:.2} dB",
+            10.0 * ratio.log10()
+        );
         let mut readings = [0.0_f32; READINGS];
         assert!(room.readings(&mut readings));
         assert!(readings[0] > 1.1, "the input meter read {}", readings[0]);
-        assert!((readings[2] - 1.0).abs() < f32::EPSILON, "the input clipped and nothing said so");
+        assert!(
+            (readings[2] - 1.0).abs() < f32::EPSILON,
+            "the input clipped and nothing said so"
+        );
     }
 
     #[test]

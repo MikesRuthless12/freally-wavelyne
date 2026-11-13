@@ -266,8 +266,9 @@ impl PostEq {
                 let low = (1.0 - a) / (a * a - 2.0 * a * omega.cos() + 1.0).max(1e-300).sqrt();
                 let gain = if band.shape == PostShape::LowCut {
                     // ⚠ `x − low(x)`, whose magnitude is `|1 − H|`.
-                    let real = 1.0 - (1.0 - a) * (1.0 - a * omega.cos())
-                        / (a * a - 2.0 * a * omega.cos() + 1.0);
+                    let real = 1.0
+                        - (1.0 - a) * (1.0 - a * omega.cos())
+                            / (a * a - 2.0 * a * omega.cos() + 1.0);
                     let imag = (1.0 - a) * a * omega.sin() / (a * a - 2.0 * a * omega.cos() + 1.0);
                     real.hypot(imag)
                 } else {

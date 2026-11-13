@@ -496,8 +496,8 @@ impl Reverb {
     /// Dry delay in samples.
     fn dry_delay_samples(&self) -> usize {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let samples =
-            (self.params.get(reverb_device::DRY_DELAY) / 1_000.0 * self.sample_rate).round() as usize;
+        let samples = (self.params.get(reverb_device::DRY_DELAY) / 1_000.0 * self.sample_rate)
+            .round() as usize;
         samples
     }
 }
@@ -560,10 +560,16 @@ impl StockDevice for Reverb {
         self.late_gain
             .jump(level_or_off(self.params.get(reverb_device::LATE_LEVEL)));
         self.early_gain.jump(self.early_target());
-        self.feed
-            .jump(if self.params.on(reverb_device::FREEZE) { 0.0 } else { 1.0 });
-        self.bypass
-            .jump(if self.params.on(reverb_device::BYPASS) { 1.0 } else { 0.0 });
+        self.feed.jump(if self.params.on(reverb_device::FREEZE) {
+            0.0
+        } else {
+            1.0
+        });
+        self.bypass.jump(if self.params.on(reverb_device::BYPASS) {
+            1.0
+        } else {
+            0.0
+        });
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -627,7 +633,11 @@ impl StockDevice for Reverb {
         self.sweep_level.reset();
         self.sweep_phase = 0.0;
         self.sweep_countdown = 0;
-        for line in self.echo_lines.iter_mut().chain(self.chorus_lines.iter_mut()) {
+        for line in self
+            .echo_lines
+            .iter_mut()
+            .chain(self.chorus_lines.iter_mut())
+        {
             line.reset();
         }
         self.chorus_phase = 0.0;
@@ -705,14 +715,15 @@ impl StockDevice for Reverb {
         // ⚠ Up to two samples of wander. More is a chorus on the tail, which is
         // a different device; less does not stop a long tail ringing.
         let chorus_depth = (character - 0.5).max(0.0) / 0.5 * 8.0;
-        let modulation =
-            (self.params.get(reverb_device::MODULATION) / 100.0 * 2.0).mul_add(voicing.depth, chorus_depth);
+        let modulation = (self.params.get(reverb_device::MODULATION) / 100.0 * 2.0)
+            .mul_add(voicing.depth, chorus_depth);
         let step = self.params.get(RATE) / self.sample_rate;
         let plain_motion = voicing.motion == Motion::Sine && era.jitter == 0.0;
         let era_scale = rate / 48_000.0;
 
         // ── What is in front of it ──────────────────────────────────────────
-        let attack = (self.params.get(ATTACK) + voicing.build_ms + distance * 40.0) / 1_000.0 * rate;
+        let attack =
+            (self.params.get(ATTACK) + voicing.build_ms + distance * 40.0) / 1_000.0 * rate;
         let early_level = self.early_target();
         self.early_gain.set(early_level);
         let early_on = early_level > 0.0 || !self.early_gain.rests_at(0.0);
@@ -726,7 +737,11 @@ impl StockDevice for Reverb {
                 filter.set(tone, rate);
             }
             for stage in self.early_diffusers.iter_mut().flatten() {
-                stage.set_gain(if voicing.early_diffused { diffusion } else { 0.0 });
+                stage.set_gain(if voicing.early_diffused {
+                    diffusion
+                } else {
+                    0.0
+                });
             }
         }
         let early_size = self.params.get(EARLY_SIZE) / 100.0;
@@ -752,8 +767,8 @@ impl StockDevice for Reverb {
         } else {
             &[]
         };
-        let echo_time = (self.params.get(ECHO_TIME) / 1_000.0 * rate)
-            .min((line_room - 8.0) / LONGEST_ECHO);
+        let echo_time =
+            (self.params.get(ECHO_TIME) / 1_000.0 * rate).min((line_room - 8.0) / LONGEST_ECHO);
         let echo_level = level::from_db(self.params.get(ECHO_LEVEL));
         let echo_into = self.params.index_at(ECHO_ROUTE) == 1;
 
@@ -801,7 +816,9 @@ impl StockDevice for Reverb {
             (false, false) => 0.0,
             (true, false) => voicing.air_hz,
             (false, true) => 20_000.0 * 0.7f64.mul_add(-distance, 1.0),
-            (true, true) => voicing.air_hz.min(20_000.0 * 0.7f64.mul_add(-distance, 1.0)),
+            (true, true) => voicing
+                .air_hz
+                .min(20_000.0 * 0.7f64.mul_add(-distance, 1.0)),
         };
         if air_hz > 0.0 {
             for filter in &mut self.air {
@@ -819,15 +836,23 @@ impl StockDevice for Reverb {
         }
 
         // ── After the tank ──────────────────────────────────────────────────
-        self.late_gain.set(level_or_off(self.params.get(LATE_LEVEL)));
+        self.late_gain
+            .set(level_or_off(self.params.get(LATE_LEVEL)));
         let duck_db = self.params.get(DUCK);
-        self.ducker.set_times(0.002, self.params.get(DUCK_RELEASE) / 1_000.0, rate);
-        let compression = thick_drive.mul_add(0.4, self.params.get(COMPRESSION) / 100.0).min(1.0);
+        self.ducker
+            .set_times(0.002, self.params.get(DUCK_RELEASE) / 1_000.0, rate);
+        let compression = thick_drive
+            .mul_add(0.4, self.params.get(COMPRESSION) / 100.0)
+            .min(1.0);
         let gated = self.params.on(AUTO_GATE);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let gate_hold = Self::synced(self.params.index_at(GATE_SYNC), block.context.tempo_bpm, rate)
-            .unwrap_or(self.params.get(GATE_HOLD) / 1_000.0 * rate)
-            .max(1.0) as usize;
+        let gate_hold = Self::synced(
+            self.params.index_at(GATE_SYNC),
+            block.context.tempo_bpm,
+            rate,
+        )
+        .unwrap_or(self.params.get(GATE_HOLD) / 1_000.0 * rate)
+        .max(1.0) as usize;
         let sweep_mode = self.params.index_at(SWEEP);
         let sweep_hz = self.params.get(SWEEP_FREQUENCY);
         let sweep_q = 0.7 + self.params.get(RESONANCE) / 100.0 * 11.3;
@@ -849,7 +874,10 @@ impl StockDevice for Reverb {
         if analog {
             for filter in &mut self.analog_tone {
                 filter.set(
-                    Band::low_pass(16_000.0_f64.min(rate * 0.45), core::f64::consts::FRAC_1_SQRT_2),
+                    Band::low_pass(
+                        16_000.0_f64.min(rate * 0.45),
+                        core::f64::consts::FRAC_1_SQRT_2,
+                    ),
                     rate,
                 );
             }
@@ -922,7 +950,9 @@ impl StockDevice for Reverb {
                 ];
                 // ⛔ D4: a band's level against an ABSOLUTE threshold — never
                 // one band's energy against another's.
-                let heard = self.sibilance_level.process(high[0].abs().max(high[1].abs()));
+                let heard = self
+                    .sibilance_level
+                    .process(high[0].abs().max(high[1].abs()));
                 let cut = gain_reduction_db(
                     level::to_db(heard.max(1e-9)),
                     -36.0 + 12.0 * (1.0 - de_ess),
@@ -950,13 +980,9 @@ impl StockDevice for Reverb {
             }
             if early_on {
                 let lines = [&self.channels[0].predelay, &self.channels[1].predelay];
-                early = self.early.read(
-                    lines,
-                    early_base,
-                    early_size,
-                    voicing.drifting_early,
-                    rate,
-                );
+                early =
+                    self.early
+                        .read(lines, early_base, early_size, voicing.drifting_early, rate);
                 for channel in 0..CHANNELS {
                     let mut sample = early[channel];
                     if voicing.early_diffused {
@@ -975,7 +1001,8 @@ impl StockDevice for Reverb {
                 for (channel, slot) in echoed.iter_mut().enumerate() {
                     let line = &self.channels[channel].predelay;
                     *slot = echo_taps.iter().fold(0.0, |sum, (at, gain)| {
-                        line.read((at * echo_time).max(1.0)).mul_add(gain * echo_level, sum)
+                        line.read((at * echo_time).max(1.0))
+                            .mul_add(gain * echo_level, sum)
                     });
                 }
             }
@@ -1060,7 +1087,10 @@ impl StockDevice for Reverb {
             }
             if early_on {
                 let gain = self.early_gain.advance();
-                wet = [early[0].mul_add(gain, wet[0]), early[1].mul_add(gain, wet[1])];
+                wet = [
+                    early[0].mul_add(gain, wet[0]),
+                    early[1].mul_add(gain, wet[1]),
+                ];
             }
             if !echo_into && !echo_taps.is_empty() {
                 wet = [wet[0] + echoed[0], wet[1] + echoed[1]];
@@ -1100,7 +1130,10 @@ impl StockDevice for Reverb {
                 }
             }
             if saturation > 0.0 {
-                toned = [saturate(toned[0], saturation), saturate(toned[1], saturation)];
+                toned = [
+                    saturate(toned[0], saturation),
+                    saturate(toned[1], saturation),
+                ];
             }
 
             // ── The tail's dynamics ─────────────────────────────────────────
@@ -1151,7 +1184,10 @@ impl StockDevice for Reverb {
                 self.sweep_level
                     .process(if loudest.is_finite() { loudest } else { 0.0 });
                 self.sweep_phase = (self.sweep_phase + sweep_step).fract();
-                toned = [self.sweep[0].process(toned[0]), self.sweep[1].process(toned[1])];
+                toned = [
+                    self.sweep[0].process(toned[0]),
+                    self.sweep[1].process(toned[1]),
+                ];
             }
             if output_echoes > 0.0 {
                 for (channel, sample) in toned.iter_mut().enumerate() {
@@ -1162,7 +1198,9 @@ impl StockDevice for Reverb {
                     for echo in 1..=4 {
                         #[allow(clippy::cast_precision_loss)]
                         let at = echo_spacing * f64::from(echo);
-                        echoes_sum = line.read(at.min(line.max_delay())).mul_add(level, echoes_sum);
+                        echoes_sum = line
+                            .read(at.min(line.max_delay()))
+                            .mul_add(level, echoes_sum);
                         level *= 0.65;
                     }
                     *sample = self.echo_tone[channel]
@@ -1176,7 +1214,11 @@ impl StockDevice for Reverb {
                 for (channel, sample) in toned.iter_mut().enumerate() {
                     let line = &mut self.chorus_lines[channel];
                     line.write(*sample);
-                    let wander = if channel == 0 { swing.sin() } else { swing.cos() };
+                    let wander = if channel == 0 {
+                        swing.sin()
+                    } else {
+                        swing.cos()
+                    };
                     let at = (0.003f64.mul_add(wander, 0.012) * rate).max(1.0);
                     *sample = line.read(at).mul_add(chorus * 0.7, *sample);
                 }
@@ -1455,7 +1497,10 @@ mod tests {
                 wrong.push(format!("{} {measured:.3} s", voicing.name));
             }
         }
-        assert!(wrong.is_empty(), "a 2 s decay in the 1 kHz octave rang: {wrong:?}");
+        assert!(
+            wrong.is_empty(),
+            "a 2 s decay in the 1 kHz octave rang: {wrong:?}"
+        );
     }
 
     #[test]
@@ -1668,14 +1713,27 @@ mod tests {
             let energy = |range: core::ops::Range<usize>| -> f64 {
                 output[range].iter().map(|s| s * s).sum()
             };
-            [energy(0..9_600), energy(9_600..28_800), energy(33_600..48_000)]
+            [
+                energy(0..9_600),
+                energy(9_600..28_800),
+                energy(33_600..48_000),
+            ]
         };
         let gated = thirds(0.0);
-        assert!(gated[2] < gated[1] * 1e-4, "the gated tail did not stop: {gated:?}");
+        assert!(
+            gated[2] < gated[1] * 1e-4,
+            "the gated tail did not stop: {gated:?}"
+        );
         let reverse = thirds(-100.0);
-        assert!(reverse[1] > reverse[0], "the reverse tail did not rise: {reverse:?}");
+        assert!(
+            reverse[1] > reverse[0],
+            "the reverse tail did not rise: {reverse:?}"
+        );
         let natural = thirds(100.0);
-        assert!(natural[1] < natural[0], "the natural tail did not fall: {natural:?}");
+        assert!(
+            natural[1] < natural[0],
+            "the natural tail did not fall: {natural:?}"
+        );
     }
 
     #[test]
@@ -1692,7 +1750,10 @@ mod tests {
             (DECAY_EQ + 3, 0.7),
         ]);
         let measured = rt60_at(device.as_mut(), 1_000.0, 2.6);
-        assert!((measured - 2.0).abs() / 2.0 < 0.15, "×2 at 1 kHz rang {measured:.3} s");
+        assert!(
+            (measured - 2.0).abs() / 2.0 < 0.15,
+            "×2 at 1 kHz rang {measured:.3} s"
+        );
     }
 
     #[test]
@@ -1714,8 +1775,11 @@ mod tests {
                 })
                 .collect();
             let output = render(device.as_mut(), &input, 512);
-            let during: f64 = output[24_000..48_000].iter().zip(&input[24_000..48_000])
-                .map(|(o, i)| (o - 0.5 * i) * (o - 0.5 * i)).sum();
+            let during: f64 = output[24_000..48_000]
+                .iter()
+                .zip(&input[24_000..48_000])
+                .map(|(o, i)| (o - 0.5 * i) * (o - 0.5 * i))
+                .sum();
             let after: f64 = output[60_000..].iter().map(|s| s * s).sum();
             (during, after)
         };
@@ -1762,7 +1826,10 @@ mod tests {
         let mut input = vec![0.0_f64; 9_600];
         input[100] = 1.0;
         let output = render(device.as_mut(), &input, 512);
-        let arrived = output.iter().position(|s| s.abs() > 0.5).expect("the dry came out");
+        let arrived = output
+            .iter()
+            .position(|s| s.abs() > 0.5)
+            .expect("the dry came out");
         assert_eq!(arrived, 4_900);
     }
 
@@ -1771,7 +1838,11 @@ mod tests {
         // ⛔ Decay Mode's Follow Size: two metres a 0.2 s ambience, sixty a
         // 10 s cathedral, scaled 25–400 %; the reading says the time.
         for (size, scale, expected) in [(2.0, 100.0, 0.2), (60.0, 100.0, 10.0), (60.0, 50.0, 5.0)] {
-            let mut device = wet(&[(DECAY_MODE, 1.0), (reverb_device::SIZE, size), (DECAY_SCALE, scale)]);
+            let mut device = wet(&[
+                (DECAY_MODE, 1.0),
+                (reverb_device::SIZE, size),
+                (DECAY_SCALE, scale),
+            ]);
             let _ = render(device.as_mut(), &[0.0; 512], 512);
             let mut readings = [0.0_f32; READINGS];
             assert!(device.readings(&mut readings));
@@ -1857,17 +1928,23 @@ mod tests {
             let input: Vec<f64> = (0..24_000).map(|_| noise.bipolar() * 0.2).collect();
             let output = render(device.as_mut(), &input, 512);
             let mut high = crate::filter::Svf::new(Band::high_pass(4_000.0, 0.707), GATE_RATE);
-            let above: f64 = output[4_800..].iter().map(|s| {
-                let h = high.process(*s);
-                h * h
-            }).sum();
+            let above: f64 = output[4_800..]
+                .iter()
+                .map(|s| {
+                    let h = high.process(*s);
+                    h * h
+                })
+                .sum();
             let all: f64 = output[4_800..].iter().map(|s| s * s).sum();
             (above, all)
         };
         let (open, open_all) = top(&[]);
         let cut = [(POST_EQ, 5.0), (POST_EQ + 1, 1_000.0), (POST_EQ + 4, 4.0)];
         let (shut, shut_all) = top(&cut);
-        assert!(shut < open * 1e-3, "a 48 dB/oct cut at 1 kHz left {shut:e} of {open:e} above 4 kHz");
+        assert!(
+            shut < open * 1e-3,
+            "a 48 dB/oct cut at 1 kHz left {shut:e} of {open:e} above 4 kHz"
+        );
         let mut levelled = cut.to_vec();
         levelled.push((AUTO_GAIN, 1.0));
         let (_, levelled_all) = top(&levelled);
@@ -1910,7 +1987,10 @@ mod tests {
                     (DRY_DELAY, 30.0),
                 ],
             ),
-            ("reverb", vec![(MODE, 16.0), (ATTACK, 300.0), (THICKNESS, 100.0)]),
+            (
+                "reverb",
+                vec![(MODE, 16.0), (ATTACK, 300.0), (THICKNESS, 100.0)],
+            ),
             (
                 "plate",
                 vec![
@@ -1925,8 +2005,9 @@ mod tests {
             ),
         ];
         for (type_id, settings) in cases {
-            let (block, apart) = crate::testing::block_size_deviation(type_id, &settings, &left, &right)
-                .expect("it builds");
+            let (block, apart) =
+                crate::testing::block_size_deviation(type_id, &settings, &left, &right)
+                    .expect("it builds");
             assert!(
                 apart < 1e-9,
                 "{type_id} {settings:?}: {block}-frame blocks differed from one frame at a time by {apart:e}"
@@ -1952,11 +2033,32 @@ mod tests {
         // the sweep's own, a decay band's own, a post band's own — each
         // tested with its switch above.
         let silent_alone: &[usize] = &[
-            DECAY_SCALE, EARLY_LEVEL, EARLY_PATTERN, EARLY_SIZE, EARLY_FEEDBACK,
-            REFLECTION_SPREAD, EARLY_TONE, PREDELAY_OFFSET, DUCK_RELEASE, GATE_HOLD,
-            GATE_SYNC, TAIL_SHAPE, BREAK_TIME, BREAK_LEVEL, ECHO_TIME, ECHO_LEVEL,
-            ECHO_ROUTE, ECHO_SPACING, ECHO_TONE, SWEEP_FREQUENCY, RESONANCE, SWEEP_DEPTH,
-            SWEEP_RATE, AUTO_GAIN, DRY_DELAY, BYPASS,
+            DECAY_SCALE,
+            EARLY_LEVEL,
+            EARLY_PATTERN,
+            EARLY_SIZE,
+            EARLY_FEEDBACK,
+            REFLECTION_SPREAD,
+            EARLY_TONE,
+            PREDELAY_OFFSET,
+            DUCK_RELEASE,
+            GATE_HOLD,
+            GATE_SYNC,
+            TAIL_SHAPE,
+            BREAK_TIME,
+            BREAK_LEVEL,
+            ECHO_TIME,
+            ECHO_LEVEL,
+            ECHO_ROUTE,
+            ECHO_SPACING,
+            ECHO_TONE,
+            SWEEP_FREQUENCY,
+            RESONANCE,
+            SWEEP_DEPTH,
+            SWEEP_RATE,
+            AUTO_GAIN,
+            DRY_DELAY,
+            BYPASS,
         ];
         for index in MODE..AUTO_GAIN {
             if silent_alone.contains(&index) || index >= DECAY_EQ {
@@ -1970,7 +2072,11 @@ mod tests {
             };
             let mut device = wet(&[(index, moved)]);
             let heard = base(device.as_mut());
-            assert!(heard != plain, "{} moved to {moved} changed nothing", param.id);
+            assert!(
+                heard != plain,
+                "{} moved to {moved} changed nothing",
+                param.id
+            );
         }
     }
 }

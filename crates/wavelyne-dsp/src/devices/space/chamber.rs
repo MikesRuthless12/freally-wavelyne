@@ -172,7 +172,12 @@ impl ChamberModel {
     /// Empty.
     pub(super) fn reset(&mut self) {
         self.line.reset();
-        for filter in self.surfaces.iter_mut().flatten().chain(self.occlusion.iter_mut()) {
+        for filter in self
+            .surfaces
+            .iter_mut()
+            .flatten()
+            .chain(self.occlusion.iter_mut())
+        {
             filter.reset();
         }
     }
@@ -186,7 +191,13 @@ impl ChamberModel {
         old_monitor: bool,
         sample_rate: f64,
     ) {
-        let key = (chamber, position, at_wall, old_monitor, sample_rate.to_bits());
+        let key = (
+            chamber,
+            position,
+            at_wall,
+            old_monitor,
+            sample_rate.to_bits(),
+        );
         if self.designed == Some(key) {
             return;
         }
@@ -229,18 +240,27 @@ impl ChamberModel {
                                         image_coordinate(shape.speaker[1], shape.dims[1], ny, py),
                                         image_coordinate(shape.speaker[2], shape.dims[2], nz, pz),
                                     ];
-                                    let path = [
-                                        mic[0] - image[0],
-                                        mic[1] - image[1],
-                                        mic[2] - image[2],
-                                    ];
+                                    let path =
+                                        [mic[0] - image[0], mic[1] - image[1], mic[2] - image[2]];
                                     let distance = length(path).max(0.3);
                                     // ⛔ The mirrored axis: an odd number of
                                     // bounces on an axis flips it there.
                                     let mirrored = [
-                                        if bounces[0] % 2 == 1 { -axis[0] } else { axis[0] },
-                                        if bounces[1] % 2 == 1 { -axis[1] } else { axis[1] },
-                                        if bounces[2] % 2 == 1 { -axis[2] } else { axis[2] },
+                                        if bounces[0] % 2 == 1 {
+                                            -axis[0]
+                                        } else {
+                                            axis[0]
+                                        },
+                                        if bounces[1] % 2 == 1 {
+                                            -axis[1]
+                                        } else {
+                                            axis[1]
+                                        },
+                                        if bounces[2] % 2 == 1 {
+                                            -axis[2]
+                                        } else {
+                                            axis[2]
+                                        },
                                     ];
                                     let cosine = dot(mirrored, normalised(path));
                                     let cardioid = 0.5f64.mul_add(cosine, 0.5);
@@ -249,10 +269,17 @@ impl ChamberModel {
                                     } else {
                                         0.15f64.max(cardioid)
                                     };
-                                    #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
+                                    #[allow(
+                                        clippy::cast_possible_wrap,
+                                        clippy::cast_possible_truncation
+                                    )]
                                     let walls = mid.powi(order as i32);
-                                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                                    let delay = (distance / SPEED_OF_SOUND * sample_rate).round() as usize;
+                                    #[allow(
+                                        clippy::cast_possible_truncation,
+                                        clippy::cast_sign_loss
+                                    )]
+                                    let delay =
+                                        (distance / SPEED_OF_SOUND * sample_rate).round() as usize;
                                     taps[count] = Tap {
                                         delay: delay.max(1),
                                         gain: directivity * walls / distance,
@@ -294,8 +321,10 @@ impl ChamberModel {
         for (mic, slot) in out.iter_mut().enumerate() {
             let mut orders = [0.0_f64; 3];
             for tap in &self.taps[mic] {
-                orders[tap.order.min(2)] =
-                    self.line.read_integer(tap.delay).mul_add(tap.gain, orders[tap.order.min(2)]);
+                orders[tap.order.min(2)] = self
+                    .line
+                    .read_integer(tap.delay)
+                    .mul_add(tap.gain, orders[tap.order.min(2)]);
             }
             let mut direct = orders[0];
             if self.occluded {
@@ -314,7 +343,12 @@ impl ChamberModel {
     /// The first arrival at the centre microphone, in samples — the direct path.
     #[cfg(test)]
     pub(super) fn direct_delay(&self) -> usize {
-        self.taps[1].iter().filter(|tap| tap.order == 0).map(|tap| tap.delay).min().unwrap_or(0)
+        self.taps[1]
+            .iter()
+            .filter(|tap| tap.order == 0)
+            .map(|tap| tap.delay)
+            .min()
+            .unwrap_or(0)
     }
 }
 
@@ -381,7 +415,10 @@ mod tests {
             let expected = length(path) / SPEED_OF_SOUND;
             #[allow(clippy::cast_precision_loss)]
             let heard = model.direct_delay() as f64 / 48_000.0;
-            assert!((heard - expected).abs() < 1e-4, "{chamber}: {heard} against {expected}");
+            assert!(
+                (heard - expected).abs() < 1e-4,
+                "{chamber}: {heard} against {expected}"
+            );
         }
     }
 
@@ -389,9 +426,18 @@ mod tests {
     fn the_large_room_rings_longest_the_bright_one_brightest_the_stone_one_darkest() {
         let [large, bright, dark] = CHAMBERS;
         assert!(large.sabine(1) > bright.sabine(1) && large.sabine(1) > dark.sabine(1));
-        assert!(bright.sabine(2) > bright.sabine(1), "the glazed room's top dies first");
-        assert!(dark.sabine(2) < dark.sabine(1) * 0.6, "the stone room is not dark");
-        assert!(large.sabine(0) > large.sabine(2), "the tiled room does not favour its lows");
+        assert!(
+            bright.sabine(2) > bright.sabine(1),
+            "the glazed room's top dies first"
+        );
+        assert!(
+            dark.sabine(2) < dark.sabine(1) * 0.6,
+            "the stone room is not dark"
+        );
+        assert!(
+            large.sabine(0) > large.sabine(2),
+            "the tiled room does not favour its lows"
+        );
     }
 
     #[test]
@@ -399,7 +445,10 @@ mod tests {
         let direct_gain = |at_wall: bool| -> f64 {
             let mut model = ChamberModel::new(48_000.0);
             model.design(0, 0, at_wall, false, 48_000.0);
-            model.taps[1].iter().find(|tap| tap.order == 0).map_or(0.0, |tap| tap.gain)
+            model.taps[1]
+                .iter()
+                .find(|tap| tap.order == 0)
+                .map_or(0.0, |tap| tap.gain)
         };
         assert!(direct_gain(true) < direct_gain(false) * 0.3);
     }
