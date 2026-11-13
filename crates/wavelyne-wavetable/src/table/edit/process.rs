@@ -726,7 +726,11 @@ mod tests {
         run(&mut turned, Process::BlurPhaseFrames { radius: 1 });
         // Frame 2's phase between its own (a quarter turn) and frame 1's (a half): three-eighths.
         let b = bins(&turned, 2);
-        assert!((b.phase[0] - 0.75 * core::f64::consts::PI).abs() < 1e-6, "{}", b.phase[0]);
+        assert!(
+            (b.phase[0] - 0.75 * core::f64::consts::PI).abs() < 1e-6,
+            "{}",
+            b.phase[0]
+        );
         assert!((b.magnitude[0] - 0.5).abs() < 1e-6);
         run(&mut frames, Process::BlurFrames { radius: 1 });
         assert!((bins(&frames, 1).magnitude[0] - 0.3).abs() < 1e-6);
