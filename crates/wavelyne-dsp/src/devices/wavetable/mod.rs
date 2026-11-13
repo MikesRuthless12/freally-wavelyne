@@ -9,8 +9,9 @@
 //!
 //! ## What it plays
 //!
-//! Three oscillators (each one of five kinds: wavetable now; sample, multisample, granular and
-//! spectral are their builders' seams), a sub and a noise source, unison to 16, two warp slots of
+//! Three oscillators (each one of five kinds: wavetable, and spectral ([`spectral`], TASK-666);
+//! sample, multisample and granular are their builders' seams), a sub and a noise source, unison
+//! to 16, two warp slots of
 //! 41 warps, two filters, two effect buses and the master, 32 voices poly, mono or legato with
 //! portamento. Every number a producer moves is a control; the matrix and the rest of the patch
 //! are its own data.
@@ -29,6 +30,7 @@
 //! oversampling comes down through a minimum-phase decimator that delays nothing measurable.
 
 pub mod params;
+pub mod spectral;
 pub mod tables;
 
 /// ⛔ The engine itself, for the app and the face (its state blob, its matrix, its index map)
@@ -38,6 +40,7 @@ pub use wavelyne_wavetable as engine;
 use std::sync::Arc;
 
 use wavelyne_wavetable::event::{EventBuffer, NoteEvent, TimedEvent, Transport, MAX_EVENTS};
+use wavelyne_wavetable::osc::KindId;
 use wavelyne_wavetable::state::PatchState;
 use wavelyne_wavetable::{Engine, OSCILLATORS};
 
@@ -47,13 +50,24 @@ use crate::device::{
 use crate::devices::Params;
 use crate::sample::{SampleData, SampleSlot};
 
-/// ⛔ The three file slots: each oscillator's own table, read when its *Table* selector is on
-/// "From File". ⚠ A producer's own `.wav` in the common layout (frames of 2,048 samples).
+/// ⛔ The file slots: each oscillator's own table, read when its *Table* selector is on
+/// "From File" (⚠ a producer's own `.wav` in the common layout, frames of 2,048 samples); then
+/// each oscillator's spectral sample (TASK-666), what its Spectral kind resynthesises. ⚠ A slot
+/// is stored by its id, and [`Wavetable::load_sample`] routes by id, so the order is free.
 pub const SAMPLE_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("osc1_table", "Osc 1 Table"),
     SampleSlot::new("osc2_table", "Osc 2 Table"),
     SampleSlot::new("osc3_table", "Osc 3 Table"),
+    SampleSlot::new("osc1_spectral", "Osc 1 Spectral Sample"),
+    SampleSlot::new("osc2_spectral", "Osc 2 Spectral Sample"),
+    SampleSlot::new("osc3_spectral", "Osc 3 Spectral Sample"),
 ];
+
+/// ⛔ The spectral slots' ids, oscillator by oscillator.
+const SPECTRAL_SLOTS: [&str; OSCILLATORS] = ["osc1_spectral", "osc2_spectral", "osc3_spectral"];
+
+/// ⛔ The table slots' ids, oscillator by oscillator.
+const TABLE_SLOTS: [&str; OSCILLATORS] = ["osc1_table", "osc2_table", "osc3_table"];
 
 /// Where each live reading sits ([`StockDevice::readings`]).
 pub mod reading {
@@ -81,6 +95,15 @@ impl Wavetable {
         let mut engine = Engine::new();
         let factory = tables::factory();
         engine.set_factory_tables(factory.tables.clone(), Arc::clone(&factory.sub));
+        // ⛔ TASK-666: each oscillator's Spectral kind, over the engine's silent placeholder.
+        for oscillator in 0..OSCILLATORS {
+            let replaced = engine.set_kind(
+                oscillator,
+                KindId::Spectral,
+                Box::new(spectral::SpectralKind::new()),
+            );
+            drop(replaced);
+        }
         Self {
             params: Params::new(spec),
             engine,
@@ -88,6 +111,14 @@ impl Wavetable {
             rate: 48_000.0,
             custom: false,
         }
+    }
+
+    /// ⛔ Oscillator `oscillator`'s Spectral kind, to hand it data off the audio thread.
+    fn spectral(&mut self, oscillator: usize) -> Option<&mut spectral::SpectralKind> {
+        self.engine
+            .kind_mut(oscillator, KindId::Spectral)?
+            .as_any_mut()
+            .downcast_mut::<spectral::SpectralKind>()
     }
 
     /// ⛔ A note message as the engine's event; `None` for what the synth does not hear.
@@ -177,15 +208,25 @@ impl StockDevice for Wavetable {
         true
     }
 
-    /// ⛔ A producer's own table into an oscillator's slot — built here, off the audio thread,
-    /// and the table it replaces dropped here too.
+    /// ⛔ A file into a slot, routed by the slot's id: a producer's own table into an
+    /// oscillator's table slot, or a sample into its spectral slot (analysed here). Built here,
+    /// off the audio thread, and what it replaces dropped here too.
     fn load_sample(&mut self, slot: usize, sample: Option<Arc<SampleData>>) {
-        if slot >= OSCILLATORS {
+        let Some(id) = SAMPLE_SLOTS.get(slot).map(|slot| slot.id) else {
             return;
+        };
+        if let Some(oscillator) = TABLE_SLOTS.iter().position(|table| *table == id) {
+            let table = sample.as_deref().and_then(tables::from_file).map(Arc::new);
+            let replaced = self.engine.set_table(oscillator, table);
+            drop(replaced);
+        } else if let Some(oscillator) = SPECTRAL_SLOTS.iter().position(|slot| *slot == id) {
+            let analysis = sample
+                .as_ref()
+                .and_then(spectral::Analysis::of)
+                .map(Arc::new);
+            let replaced = self.spectral(oscillator).map(|kind| kind.set_sample(analysis));
+            drop(replaced);
         }
-        let table = sample.as_deref().and_then(tables::from_file).map(Arc::new);
-        let replaced = self.engine.set_table(slot, table);
-        drop(replaced);
     }
 
     /// ⛔ The patch's own data, read whole or refused (`wavelyne_wavetable::state`).
@@ -194,6 +235,19 @@ impl StockDevice for Wavetable {
             return false;
         };
         self.custom = read != PatchState::default();
+        // ⛔ TASK-666: the drawn masks and the patch's image, to each oscillator's Spectral kind.
+        let image = read
+            .spectral
+            .image
+            .as_ref()
+            .map(|image| Arc::new(spectral::ImageSource::new(image)));
+        for (oscillator, mask) in read.spectral.masks.iter().enumerate() {
+            if let Some(kind) = self.spectral(oscillator) {
+                kind.set_mask(*mask);
+                let replaced = kind.set_image(image.clone());
+                drop(replaced);
+            }
+        }
         self.engine.set_matrix(read.matrix);
         true
     }

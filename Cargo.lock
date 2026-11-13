@@ -3296,6 +3296,7 @@ dependencies = [
  "wavelyne-drumsynth",
  "wavelyne-studio",
  "wavelyne-wavetable",
+ "png",
  "serde",
  "serde_json",
  "synth",

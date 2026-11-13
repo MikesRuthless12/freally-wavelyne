@@ -18,6 +18,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use png as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -158,7 +159,10 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +48 with Wavelyne Wavetable's spectral mode (TASK-666): each oscillator's sixteen
+        // (Osc 1 Spectral Source to Osc 3 Spectral Warp 2 Amount). Translated in the fragment
+        // `m14-spectral.json`, merged by the coordinator.
+        1_035,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
