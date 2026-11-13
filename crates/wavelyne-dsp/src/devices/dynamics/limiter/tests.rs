@@ -295,7 +295,7 @@ fn the_limiter_declares_its_latency_at_every_setting_and_in_every_mode() {
     // peaks a sample or two after it starts.
     for multiband in [0.0, 1.0] {
         for character in 0..VOICINGS.len() {
-            for choice in 0..FACTORS.len() {
+            for (choice, factor) in FACTORS.iter().enumerate() {
                 #[allow(clippy::cast_precision_loss)]
                 let mut device = limiter(&[
                     (OVERSAMPLE, choice as f64),
@@ -315,9 +315,8 @@ fn the_limiter_declares_its_latency_at_every_setting_and_in_every_mode() {
                 let slack = if multiband > 0.0 { 4 } else { 0 };
                 assert!(
                     (peak - 1_000).abs_diff(declared) <= slack,
-                    "multiband {multiband}, algorithm {character}, factor {}: declared \
+                    "multiband {multiband}, algorithm {character}, factor {factor}: declared \
                      {declared}, peaked at {}",
-                    FACTORS[choice],
                     peak - 1_000
                 );
             }
@@ -436,7 +435,7 @@ fn no_inter_sample_peak_passes_the_ceiling_at_any_true_peak_setting() {
     let set = true_peak_set();
     let mut worst = f64::NEG_INFINITY;
     for character in 0..VOICINGS.len() {
-        for choice in 0..FACTORS.len() {
+        for (choice, &factor) in FACTORS.iter().enumerate() {
             for (name, left, right) in &set {
                 #[allow(clippy::cast_precision_loss)]
                 let mut device = limiter(&[
@@ -446,7 +445,6 @@ fn no_inter_sample_peak_passes_the_ceiling_at_any_true_peak_setting() {
                     (RELEASE, 30.0),
                 ]);
                 let (out_left, out_right) = render_stereo(device.as_mut(), left, right, 480);
-                let factor = FACTORS[choice];
                 let read_at_own = true_peak_at(factor, [&out_left, &out_right]);
                 assert!(
                     read_at_own <= ceiling + 0.005,

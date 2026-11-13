@@ -441,7 +441,7 @@ mod tests {
         let mut q = requantiser(16, Noise::Triangular, Shaping::Ear);
         for _ in 0..500 {
             let y = q.process(1.5);
-            assert!(y <= 1.0 && y >= -1.0);
+            assert!((-1.0..=1.0).contains(&y));
         }
         let quiet: Vec<f64> = (0..200).map(|_| q.process(1e-3)).collect();
         assert!(
