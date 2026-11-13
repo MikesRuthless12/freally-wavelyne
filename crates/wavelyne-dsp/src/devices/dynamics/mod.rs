@@ -40,12 +40,12 @@ pub(crate) use compressor::Compressor;
 pub(crate) use de_esser::DeEsser;
 pub(crate) use gate::Gate;
 // ⛔ TASK-627: the one gate engine, which `Wavelyne Smart Gate` runs on too.
-pub(crate) use gate::{key_sample, GateLane, GateLaw, GateSettings, GateStyle, KeyFilter};
-#[cfg(test)]
-pub(crate) use test_util::decaying_tone;
 #[cfg(test)]
 pub(crate) use gate::{expansion_db, SLOPES as GATE_SLOPE_NAMES, STYLES as GATE_STYLE_NAMES};
+pub(crate) use gate::{key_sample, GateLane, GateLaw, GateSettings, GateStyle, KeyFilter};
 pub(crate) use limiter::Limiter;
+#[cfg(test)]
+pub(crate) use test_util::decaying_tone;
 pub(crate) use transient_shaper::TransientShaper;
 
 use crate::device::CHANNELS;

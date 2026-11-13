@@ -4710,8 +4710,14 @@ fn the_gates_and_the_transient_shaper_allocate_nothing_in_any_mode() {
         })
         .collect();
     let key: Vec<f64> = signal.iter().map(|s| s * 0.5).collect();
-    let run = |device: &mut Box<dyn StockDevice>, keyed: bool| {
-        let (mut left, mut right) = (signal.clone(), signal.iter().map(|s| -s * 0.7).collect::<Vec<_>>());
+    let other: Vec<f64> = signal.iter().map(|s| -s * 0.7).collect();
+    // ⚠ The lanes are made here, outside the window, and refilled by copying: a `clone` inside
+    // it would be the test's own allocation counted against the device.
+    let mut left = vec![0.0_f64; FRAMES];
+    let mut right = vec![0.0_f64; FRAMES];
+    let mut run = |device: &mut Box<dyn StockDevice>, keyed: bool| {
+        left.copy_from_slice(&signal);
+        right.copy_from_slice(&other);
         let mut block = Lanes {
             lanes: [&mut left[..], &mut right[..]],
             notes: &[],
@@ -4754,7 +4760,12 @@ fn the_gates_and_the_transient_shaper_allocate_nothing_in_any_mode() {
     for style in 0..4 {
         cases.push((
             "smart_gate",
-            vec![("style", f64::from(style)), ("trigger", 1.0), ("mix", 40.0), ("sidechain_slope", 1.0)],
+            vec![
+                ("style", f64::from(style)),
+                ("trigger", 1.0),
+                ("mix", 40.0),
+                ("sidechain_slope", 1.0),
+            ],
         ));
     }
     for bands in 1..=4 {
@@ -4812,7 +4823,11 @@ fn the_gates_and_the_transient_shaper_allocate_nothing_in_any_mode() {
             dirty.push(format!("{type_id} at {setting:?}: {counted:?}"));
         }
     }
-    assert!(dirty.is_empty(), "⛔ on the audio thread:\n  {}", dirty.join("\n  "));
+    assert!(
+        dirty.is_empty(),
+        "⛔ on the audio thread:\n  {}",
+        dirty.join("\n  ")
+    );
     // ⚠ The presence half: every case was driven.
     assert!(cases.len() >= 40, "only {} cases", cases.len());
 }

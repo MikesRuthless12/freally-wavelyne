@@ -234,7 +234,9 @@ pub(crate) fn sustain_curve(shape: usize, x: f64, sustain_db: f64) -> f64 {
 }
 
 /// ⛔ **The trim to full scale**: the Output that puts a held peak of `peak_dbfs` at 0 dBFS, from
-/// `output_db` — what the face's one-click trim applies.
+/// `output_db` — what the face's one-click trim applies. ⚠ Test-only until the face (TASK-635)
+/// calls it; the held peak it reads is [`reading::HELD_PEAK_DB`].
+#[cfg(test)]
 pub(crate) fn trim_to_full_scale(output_db: f64, peak_dbfs: f64) -> f64 {
     (output_db - peak_dbfs).clamp(-24.0, 12.0)
 }
@@ -547,7 +549,9 @@ impl Spectral {
     /// Everything allocated. Off the audio thread.
     fn new() -> Self {
         Self {
-            stfts: core::array::from_fn(|size| core::array::from_fn(|_| Stft::with_frame(WINDOWS[size]))),
+            stfts: core::array::from_fn(|size| {
+                core::array::from_fn(|_| Stft::with_frame(WINDOWS[size]))
+            }),
             slow_db: core::array::from_fn(|_| vec![SPECTRAL_FLOOR_DB; MAX_BINS]),
             envelope: core::array::from_fn(|_| vec![0.0; MAX_BINS]),
             rise: core::array::from_fn(|_| vec![0.0; MAX_BINS]),
@@ -735,10 +739,9 @@ impl Spectral {
             let lane = if joined { 0 } else { channel };
             let depth = settings.depth_db * settings.lean[channel];
             let spectrum = stft.spectrum_mut();
-            for bin in 0..bins {
-                let held = self.envelope[lane][bin];
-                if held > 0.0 {
-                    spectrum[bin] = spectrum[bin] * level::from_db(depth * held);
+            for (bin, held) in spectrum.iter_mut().zip(&self.envelope[lane]).take(bins) {
+                if *held > 0.0 {
+                    *bin = *bin * level::from_db(depth * held);
                 }
             }
             Stft::mirror(spectrum);
@@ -891,8 +894,14 @@ impl TransientShaper {
             sustain_db: self.params.get(SUSTAIN),
             attack_ratio: sensitivity_ratio(sensitivity),
             sustain_ratio: sensitivity_ratio(self.params.get(SUSTAIN_SENSITIVITY)),
-            attack_shape: self.params.index_at(ATTACK_SHAPE).min(ATTACK_SHAPES.len() - 1),
-            sustain_shape: self.params.index_at(SUSTAIN_SHAPE).min(SUSTAIN_SHAPES.len() - 1),
+            attack_shape: self
+                .params
+                .index_at(ATTACK_SHAPE)
+                .min(ATTACK_SHAPES.len() - 1),
+            sustain_shape: self
+                .params
+                .index_at(SUSTAIN_SHAPE)
+                .min(SUSTAIN_SHAPES.len() - 1),
             sharp_fall: pole(attack_time / 5.0, sample_rate),
             ramp_step: 1.0 / (attack_time * sample_rate).max(1.0),
             soft_rise: pole(attack_time / 8.0, sample_rate),
@@ -1517,9 +1526,24 @@ mod tests {
         let loud: Vec<f64> = left.iter().map(|s| s * 3.0).collect();
         let cases: [&[(usize, f64)]; 4] = [
             &[],
-            &[(ATTACK, 9.0), (SUSTAIN, -6.0), (FAST_TIME, 1.0), (SLOW_TIME, 300.0)],
-            &[(ATTACK, -12.0), (SUSTAIN, 12.0), (DETECT, 1.0), (SIDECHAIN_HPF, 400.0)],
-            &[(ATTACK, 18.0), (CLIP_GUARD, 1.0), (MIX, 60.0), (OUTPUT, 4.0)],
+            &[
+                (ATTACK, 9.0),
+                (SUSTAIN, -6.0),
+                (FAST_TIME, 1.0),
+                (SLOW_TIME, 300.0),
+            ],
+            &[
+                (ATTACK, -12.0),
+                (SUSTAIN, 12.0),
+                (DETECT, 1.0),
+                (SIDECHAIN_HPF, 400.0),
+            ],
+            &[
+                (ATTACK, 18.0),
+                (CLIP_GUARD, 1.0),
+                (MIX, 60.0),
+                (OUTPUT, 4.0),
+            ],
         ];
         for case in cases {
             for (one, two) in [(&left, &right), (&loud, &right)] {
@@ -1536,7 +1560,11 @@ mod tests {
                 let (old_left, old_right) = legacy(&core::array::from_fn(|i| values[i]), one, two);
                 let bits = |s: &[f64]| s.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
                 assert_eq!(bits(&new_left), bits(&old_left), "left differs at {case:?}");
-                assert_eq!(bits(&new_right), bits(&old_right), "right differs at {case:?}");
+                assert_eq!(
+                    bits(&new_right),
+                    bits(&old_right),
+                    "right differs at {case:?}"
+                );
             }
         }
     }
@@ -1622,10 +1650,26 @@ mod tests {
             envelope
         };
         let fifth = 192;
-        assert!((fall(1, fifth) - (-1.0_f64).exp()).abs() < 0.01, "sharp: {}", fall(1, fifth));
-        assert!((fall(2, 480) - 0.5).abs() < 0.01, "ramp half way: {}", fall(2, 480));
-        assert!(fall(2, 960) <= 0.0 + 1e-12, "ramp at the end: {}", fall(2, 960));
-        assert!((fall(3, 480) - (-1.0_f64).exp()).abs() < 0.01, "soft: {}", fall(3, 480));
+        assert!(
+            (fall(1, fifth) - (-1.0_f64).exp()).abs() < 0.01,
+            "sharp: {}",
+            fall(1, fifth)
+        );
+        assert!(
+            (fall(2, 480) - 0.5).abs() < 0.01,
+            "ramp half way: {}",
+            fall(2, 480)
+        );
+        assert!(
+            fall(2, 960) <= 0.0 + 1e-12,
+            "ramp at the end: {}",
+            fall(2, 960)
+        );
+        assert!(
+            (fall(3, 480) - (-1.0_f64).exp()).abs() < 0.01,
+            "soft: {}",
+            fall(3, 480)
+        );
         // And each rises at once (or Soft over an eighth of the time).
         assert_eq!(attack_step(1, 0.0, 1.0, &law), 1.0);
         assert_eq!(attack_step(2, 0.0, 1.0, &law), 1.0);
@@ -1655,7 +1699,8 @@ mod tests {
         let input = held(1_000.0, 0.25, 24_000);
         let mut device = shaper(&[(SUSTAIN, 6.0), (SUSTAIN_SHAPE, 1.0), (SUSTAIN_TIME, 200.0)]);
         let out = render(&mut device, &input, 441);
-        let gain = |ms: usize| peak_db(&out, 9_600 + ms * 48..9_600 + ms * 48 + 96) - level::to_db(0.25);
+        let gain =
+            |ms: usize| peak_db(&out, 9_600 + ms * 48..9_600 + ms * 48 + 96) - level::to_db(0.25);
         assert!((gain(50) - 4.5).abs() < 0.5, "50 ms in: {:.2} dB", gain(50));
         assert!(gain(300).abs() < 0.3, "300 ms in: {:.2} dB", gain(300));
     }
@@ -1676,7 +1721,9 @@ mod tests {
                     } else {
                         0.0
                     };
-                    0.008 * 10.0_f64.powf(1.5 * travel) * (core::f64::consts::TAU * 1_000.0 * t).sin()
+                    0.008
+                        * 10.0_f64.powf(1.5 * travel)
+                        * (core::f64::consts::TAU * 1_000.0 * t).sin()
                 })
                 .collect()
         };
@@ -1691,8 +1738,16 @@ mod tests {
         let swell = rise(0.2);
         let jump = rise(0.0);
         assert!(most_gain(&swell, 100.0) > 4.0, "every rise counts at 100 %");
-        assert!(most_gain(&swell, 0.0) < 1.0, "a swell counted at 0 %: {:.2}", most_gain(&swell, 0.0));
-        assert!(most_gain(&jump, 0.0) > 5.5, "a jump did not count at 0 %: {:.2}", most_gain(&jump, 0.0));
+        assert!(
+            most_gain(&swell, 0.0) < 1.0,
+            "a swell counted at 0 %: {:.2}",
+            most_gain(&swell, 0.0)
+        );
+        assert!(
+            most_gain(&jump, 0.0) > 5.5,
+            "a jump did not count at 0 %: {:.2}",
+            most_gain(&jump, 0.0)
+        );
         assert!((sensitivity_ratio(100.0) - 1.0).abs() < f64::EPSILON);
         assert!((level::to_db(sensitivity_ratio(0.0)) - 12.0).abs() < 1e-9);
     }
@@ -1708,7 +1763,10 @@ mod tests {
                 let mut device = shaper(&[(BANDS, bands)]);
                 let out = render(&mut device, &tone, 441);
                 let gain = level::to_db(magnitude_at(&out[12_000..], freq, GATE_RATE) / 0.5);
-                assert!(gain.abs() < 0.05, "{bands} bands at {freq} Hz: {gain:.3} dB");
+                assert!(
+                    gain.abs() < 0.05,
+                    "{bands} bands at {freq} Hz: {gain:.3} dB"
+                );
             }
         }
     }
@@ -1737,11 +1795,7 @@ mod tests {
 
     /// ⚠ What `settings` (over bands) did to `signal`'s peak over `range`, against the same tree
     /// unshaped — the crossovers' own all-pass moves a hit's first peak, and that is not shaping.
-    fn band_gain(
-        settings: &[(usize, f64)],
-        signal: &[f64],
-        range: core::ops::Range<usize>,
-    ) -> f64 {
+    fn band_gain(settings: &[(usize, f64)], signal: &[f64], range: core::ops::Range<usize>) -> f64 {
         let tree: Vec<(usize, f64)> = settings
             .iter()
             .copied()
@@ -1764,7 +1818,10 @@ mod tests {
         ];
         let high_gain = band_gain(&settings, &hit_at(6_000.0, 0.25), 9_600..10_560);
         let low_gain = band_gain(&settings, &hit_at(150.0, 0.25), 9_600..12_000);
-        assert!(high_gain.abs() < 0.3, "the switched-off band moved {high_gain:.2} dB");
+        assert!(
+            high_gain.abs() < 0.3,
+            "the switched-off band moved {high_gain:.2} dB"
+        );
         assert!(low_gain > 5.0, "the band still on moved {low_gain:.2} dB");
     }
 
@@ -1779,12 +1836,18 @@ mod tests {
             let mut device = shaper(&[(ATTACK, 12.0), (OUTPUT, 6.0), (GUARD_MODE, mode)]);
             let out = render(&mut device, &input, 441);
             let peak = out.iter().fold(0.0_f64, |w, s| w.max(s.abs()));
-            assert!(peak <= level::from_db(-0.1) + 1e-12, "mode {mode}: the output reached {peak}");
-            assert!(peak > level::from_db(-1.0), "mode {mode}: the guard took too much ({peak})");
+            assert!(
+                peak <= level::from_db(-0.1) + 1e-12,
+                "mode {mode}: the output reached {peak}"
+            );
+            assert!(
+                peak > level::from_db(-1.0),
+                "mode {mode}: the guard took too much ({peak})"
+            );
         }
-        // The reading: rendering only the hit's first block.
+        // The reading: the held peak over the hit's onset, at the ceiling.
         let mut device = shaper(&[(ATTACK, 12.0), (OUTPUT, 6.0), (GUARD_MODE, 2.0)]);
-        let _ = render(&mut device, &input[..10_000], 10_000.min(512));
+        let _ = render(&mut device, &input[..10_000], 512);
         let mut shown = [0.0_f32; READINGS];
         assert!(device.readings(&mut shown));
         assert!(shown[reading::HELD_PEAK_DB] <= -0.099, "{shown:?}");
@@ -1799,7 +1862,10 @@ mod tests {
         let over = f64::from(shown[reading::HELD_PEAK_DB]);
         assert!(over > 6.0, "the held peak read {over:.2} dBFS");
         assert!((trim_to_full_scale(6.0, over) - (6.0 - over)).abs() < 1e-9);
-        assert!((trim_to_full_scale(0.0, -40.0) - 12.0).abs() < 1e-12, "held at the range");
+        assert!(
+            (trim_to_full_scale(0.0, -40.0) - 12.0).abs() < 1e-12,
+            "held at the range"
+        );
     }
 
     #[test]
@@ -1812,7 +1878,10 @@ mod tests {
         let peak = peak_db(&out, 9_600..10_560) - peak_db(&input, 9_600..10_560);
         let body = peak_db(&out, 50_000..51_000) - peak_db(&input, 50_000..51_000);
         assert!(peak.abs() < 0.5, "the padded peak moved {peak:.2} dB");
-        assert!((body - -6.0).abs() < 0.5, "the padded body moved {body:.2} dB");
+        assert!(
+            (body - -6.0).abs() < 0.5,
+            "the padded body moved {body:.2} dB"
+        );
     }
 
     // ── Stereo ──────────────────────────────────────────────────────────────
@@ -1835,16 +1904,28 @@ mod tests {
         // Linked: the right takes the left's attack gain.
         let linked_hit = run(&[(ATTACK, 6.0)], &left);
         let linked_none = run(&[(ATTACK, 6.0)], &quiet);
-        assert!(differs(&linked_hit.1, &linked_none.1) > 0.01, "linked, the right ignored the hit");
+        assert!(
+            differs(&linked_hit.1, &linked_none.1) > 0.01,
+            "linked, the right ignored the hit"
+        );
         // Dual mono: the right is shaped by its own signal alone.
         let apart_hit = run(&[(ATTACK, 6.0), (STEREO_LINK, 0.0)], &left);
         let apart_none = run(&[(ATTACK, 6.0), (STEREO_LINK, 0.0)], &quiet);
-        assert!(differs(&apart_hit.1, &apart_none.1) < 1e-12, "unlinked, the right heard the left");
+        assert!(
+            differs(&apart_hit.1, &apart_none.1) < 1e-12,
+            "unlinked, the right heard the left"
+        );
         let raised = peak_db(&apart_hit.0, 9_600..10_560) - peak_db(&left, 9_600..10_560);
-        assert!(raised > 5.5, "unlinked, the left's hit moved {raised:.2} dB");
+        assert!(
+            raised > 5.5,
+            "unlinked, the left's hit moved {raised:.2} dB"
+        );
         // Leaning all the way right: the left is not shaped at all.
         let leaning = run(&[(ATTACK, 6.0), (STEREO_LEAN, 100.0)], &left);
-        assert!(differs(&leaning.0, &left) < 1e-12, "leaning right, the left was shaped");
+        assert!(
+            differs(&leaning.0, &left) < 1e-12,
+            "leaning right, the left was shaped"
+        );
     }
 
     #[test]
@@ -1873,7 +1954,10 @@ mod tests {
             .iter()
             .zip(&alone_side)
             .fold(0.0_f64, |most, (x, y)| most.max((x - y).abs()));
-        assert!(worst < 1e-9, "the side moved {worst:e} with a hit in the mid");
+        assert!(
+            worst < 1e-9,
+            "the side moved {worst:e} with a hit in the mid"
+        );
         let mid_gain = peak_db(&with_mid, 9_600..10_560) - peak_db(&mid, 9_600..10_560);
         assert!(mid_gain > 5.0, "the mid's hit moved {mid_gain:.2} dB");
     }
@@ -1924,11 +2008,18 @@ mod tests {
                 tone_gain.abs() < 0.5,
                 "at {depth} dB the steady tone moved {tone_gain:.2} dB through the click"
             );
-            let moved = 10.0 * (click_energy(&out, &tone, late) / click_energy(&signal, &tone, 0)).log10();
+            let moved =
+                10.0 * (click_energy(&out, &tone, late) / click_energy(&signal, &tone, 0)).log10();
             if louder {
-                assert!(moved > 3.0, "boosted, the click was raised only {moved:.2} dB");
+                assert!(
+                    moved > 3.0,
+                    "boosted, the click was raised only {moved:.2} dB"
+                );
             } else {
-                assert!(moved < -3.0, "cut, the click was lowered only {moved:.2} dB");
+                assert!(
+                    moved < -3.0,
+                    "cut, the click was lowered only {moved:.2} dB"
+                );
             }
         }
     }
@@ -1960,8 +2051,16 @@ mod tests {
             let out = render(&mut device, &signal, 441);
             10.0 * (click_energy(&out, &tone, late) / click_energy(&signal, &tone, 0)).log10()
         };
-        assert!(run(20_000.0) > 3.0, "heard, the click was raised only {:.2} dB", run(20_000.0));
-        assert!(run(1_000.0).abs() < 1.0, "cut out of the detector, it moved {:.2} dB", run(1_000.0));
+        assert!(
+            run(20_000.0) > 3.0,
+            "heard, the click was raised only {:.2} dB",
+            run(20_000.0)
+        );
+        assert!(
+            run(1_000.0).abs() < 1.0,
+            "cut out of the detector, it moved {:.2} dB",
+            run(1_000.0)
+        );
     }
 
     #[test]
@@ -1974,7 +2073,11 @@ mod tests {
                 assert_eq!(Some(declared), measured, "window {size}, rate {rate}");
             }
         }
-        assert_eq!(shaper(&[]).latency_samples(), 0, "the envelope mode has none");
+        assert_eq!(
+            shaper(&[]).latency_samples(),
+            0,
+            "the envelope mode has none"
+        );
     }
 
     #[test]
@@ -1985,9 +2088,42 @@ mod tests {
         let late = device.latency_samples() as usize;
         let (l, r) = render_stereo(&mut device, &left, &right, 441);
         let worst = (late + 1_024..left.len())
-            .map(|n| (l[n] - left[n - late]).abs().max((r[n] - right[n - late]).abs()))
+            .map(|n| {
+                (l[n] - left[n - late])
+                    .abs()
+                    .max((r[n] - right[n - late]).abs())
+            })
             .fold(0.0_f64, f64::max);
         assert!(worst < 1e-9, "the round trip missed by {worst:e}");
+    }
+
+    #[test]
+    fn spectrally_unlinked_each_side_is_shaped_by_its_own_transients() {
+        // ⛔ A click on the left only, a steady tone on both: unlinked, the right comes out as it
+        // would with no click at all; linked, the click moves the right too.
+        let (tone, signal) = tone_and_click(5);
+        let run = |link: f64, left: &[f64]| {
+            let mut device = shaper(&[
+                (MODE, 1.0),
+                (ATTACK, 9.0),
+                (PRECISION, 0.0),
+                (STEREO_LINK, link),
+            ]);
+            render_stereo(&mut device, left, &tone, 441).1
+        };
+        let differs = |a: &[f64], b: &[f64]| {
+            a.iter()
+                .zip(b)
+                .fold(0.0_f64, |most, (x, y)| most.max((x - y).abs()))
+        };
+        assert!(
+            differs(&run(0.0, &signal), &run(0.0, &tone)) < 1e-12,
+            "unlinked, the right heard the left's click"
+        );
+        assert!(
+            differs(&run(100.0, &signal), &run(100.0, &tone)) > 1e-4,
+            "linked, the right ignored the left's click"
+        );
     }
 
     #[test]
@@ -2007,9 +2143,15 @@ mod tests {
             (spectral.decays[4], spectral.decays[400])
         };
         let (low, high) = tune(&mut spectral, 1.0);
-        assert!(high > low, "tilted up, the highs recover longer ({low} / {high})");
+        assert!(
+            high > low,
+            "tilted up, the highs recover longer ({low} / {high})"
+        );
         let (low, high) = tune(&mut spectral, -1.0);
-        assert!(low > high, "tilted down, the lows recover longer ({low} / {high})");
+        assert!(
+            low > high,
+            "tilted down, the lows recover longer ({low} / {high})"
+        );
         let (low, high) = tune(&mut spectral, 0.0);
         assert!((low - high).abs() < 1e-12, "untilted, every bin the same");
     }
@@ -2020,19 +2162,30 @@ mod tests {
         // bands (where the dry is the tree's own sum).
         let input = hit(0.25);
         for (mode, bands) in [(0.0, 1.0), (1.0, 1.0)] {
-            let shaped = render(&mut shaper(&[(ATTACK, 6.0), (MODE, mode), (BANDS, bands)]), &input, 441);
+            let shaped = render(
+                &mut shaper(&[(ATTACK, 6.0), (MODE, mode), (BANDS, bands)]),
+                &input,
+                441,
+            );
             let mut device = shaper(&[(ATTACK, 6.0), (MODE, mode), (BANDS, bands), (DELTA, 1.0)]);
             let late = device.latency_samples() as usize;
             let change = render(&mut device, &input, 441);
             let worst = (late..input.len())
                 .map(|n| (change[n] + input[n - late] - shaped[n]).abs())
                 .fold(0.0_f64, f64::max);
-            assert!(worst < 1e-9, "mode {mode}: delta and dry missed the shaped by {worst:e}");
+            assert!(
+                worst < 1e-9,
+                "mode {mode}: delta and dry missed the shaped by {worst:e}"
+            );
         }
         // Over bands, delta nulls against the unshaped tree.
         let unshaped = render(&mut shaper(&[(BANDS, 3.0)]), &input, 441);
         let shaped = render(&mut shaper(&[(ATTACK, 6.0), (BANDS, 3.0)]), &input, 441);
-        let change = render(&mut shaper(&[(ATTACK, 6.0), (BANDS, 3.0), (DELTA, 1.0)]), &input, 441);
+        let change = render(
+            &mut shaper(&[(ATTACK, 6.0), (BANDS, 3.0), (DELTA, 1.0)]),
+            &input,
+            441,
+        );
         let worst = (0..input.len())
             .map(|n| (change[n] + unshaped[n] - shaped[n]).abs())
             .fold(0.0_f64, f64::max);
@@ -2058,7 +2211,10 @@ mod tests {
         }
         let mut shown = [0.0_f32; READINGS];
         assert!(device.readings(&mut shown));
-        assert!((f64::from(shown[reading::PAD_DB]) - -6.0).abs() < 1e-6, "{shown:?}");
+        assert!(
+            (f64::from(shown[reading::PAD_DB]) - -6.0).abs() < 1e-6,
+            "{shown:?}"
+        );
         assert!(f64::from(shown[reading::GAIN_DB]) > 5.0, "{shown:?}");
         assert!(device.reduction_db().is_some_and(|db| db > 5.0));
     }

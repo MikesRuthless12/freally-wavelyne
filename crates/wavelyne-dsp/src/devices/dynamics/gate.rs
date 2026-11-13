@@ -60,10 +60,13 @@ use crate::oversample::Oversampler;
 // The engine
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// ⛔ `Wavelyne Gate`'s styles, in panel order — see the module note for each.
+/// ⛔ `Wavelyne Gate`'s styles, in panel order — see the module note for each. ⚠ The registry
+/// spells them out (it cannot reach this module); the index test holds the two together.
+#[cfg(test)]
 pub(crate) const STYLES: [&str; 6] = ["Gate", "Smooth", "Voice", "Expander", "Lift", "Duck"];
 
-/// ⛔ The sidechain filter's slopes, in panel order.
+/// ⛔ The sidechain filter's slopes, in panel order — held to the registry's the same way.
+#[cfg(test)]
 pub(crate) const SLOPES: [&str; 3] = ["12 dB/oct", "24 dB/oct", "48 dB/oct"];
 
 /// How many second-order sections each slope is.
@@ -85,7 +88,7 @@ const ATTACK_DRIVE_DB: f64 = 12.0;
 /// ⚠ How long a new style must have been open before its release is the full set release.
 const RELEASE_GROWS_OVER_S: f64 = 0.5;
 
-/// ⛔ **What a gate does with a level** — one of [`STYLES`].
+/// ⛔ **What a gate does with a level** — one of `STYLES`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum GateStyle {
     /// The classic channel-strip gate and expander. The old `Wavelyne Gate`.
@@ -104,7 +107,7 @@ pub(crate) enum GateStyle {
 }
 
 impl GateStyle {
-    /// The style at `index` of [`STYLES`]; ⚠ anything past the end is the first.
+    /// The style at `index` of `STYLES`; ⚠ anything past the end is the first.
     pub(crate) const fn from_index(index: usize) -> Self {
         match index {
             1 => Self::Smooth,
@@ -199,7 +202,8 @@ impl GateSettings {
     /// ⛔ **The static curve: the gain this style settles to at a steady `level_db`**, the gate
     /// taken as open at or above the threshold and closed below it (hysteresis is a matter of
     /// history, which a static curve has none of). The face draws it; the tests hold the audio
-    /// to it.
+    /// to it. ⚠ Test-only until the face (TASK-635) draws it.
+    #[cfg(test)]
     pub(crate) fn transfer_db(&self, level_db: f64) -> f64 {
         let open = level_db >= self.threshold_db;
         let closed = expansion_db(level_db, self.threshold_db, self.ratio, self.knee())
@@ -448,8 +452,8 @@ impl GateLane {
             }
             GateStyle::Lift => {
                 let s = &law.settings;
-                let target = ((level_db - s.threshold_db).max(0.0) * (s.ratio_up - 1.0))
-                    .min(s.lift_cap());
+                let target =
+                    ((level_db - s.threshold_db).max(0.0) * (s.ratio_up - 1.0)).min(s.lift_cap());
                 self.open = level_db >= s.threshold_db;
                 self.open_for = if self.open { self.open_for + 1 } else { 0 };
                 self.programme_glide(target, target > self.gain_db, level_db, law)
@@ -596,7 +600,7 @@ pub(crate) struct KeyFilter {
 
 impl KeyFilter {
     /// ⛔ Point it: the high-pass at `high_hz`, the low-pass at `low_hz`, slope `slope` of
-    /// [`SLOPES`]. Arithmetic only.
+    /// `SLOPES`. Arithmetic only.
     pub(crate) fn set(&mut self, high_hz: f64, low_hz: f64, slope: usize, sample_rate: f64) {
         let sections = SLOPE_SECTIONS[slope.min(SLOPE_SECTIONS.len() - 1)];
         let wanted = (high_hz, low_hz, sections, sample_rate);
@@ -715,7 +719,7 @@ pub(super) const LISTEN: usize = 11;
 pub(super) const MIX: usize = 12;
 // ⛔⛔ TASK-627 from here, APPENDED: the thirteen above keep their places, ids and ranges, so a
 // project saved before opens as it was saved (`legacy_*` tests).
-/// Which of [`STYLES`].
+/// Which of `STYLES`.
 pub(super) const STYLE: usize = 13;
 /// The knee.
 pub(super) const KNEE: usize = 14;
@@ -804,7 +808,9 @@ impl Gate {
             lanes: [GateLane::new(48_000.0); CHANNELS],
             delay: core::array::from_fn(|_| DryPath::default()),
             late_dry: core::array::from_fn(|_| DryPath::default()),
-            oversamplers: core::array::from_fn(|_| [Oversampler::new(2, 1), Oversampler::new(4, 1)]),
+            oversamplers: core::array::from_fn(|_| {
+                [Oversampler::new(2, 1), Oversampler::new(4, 1)]
+            }),
             gains: core::array::from_fn(|_| vec![1.0; 1]),
             written: 0,
             dry_scratch: core::array::from_fn(|_| vec![0.0; 1]),
@@ -882,11 +888,18 @@ impl Gate {
             path.set_delay(lookahead + Self::round_trip(factor));
         }
         if factor != self.last_factor {
-            // ⚠ A factor coming into use starts empty rather than with what it held.
+            // ⚠ A factor coming into use starts empty rather than with what it held — its
+            // oversampler, its late dry path and the gains it reads back.
             for pair in &mut self.oversamplers {
                 for oversampler in pair.iter_mut() {
                     oversampler.reset();
                 }
+            }
+            for path in &mut self.late_dry {
+                path.reset();
+            }
+            for gains in &mut self.gains {
+                gains.fill(1.0);
             }
             self.last_factor = factor;
         }
@@ -1077,7 +1090,11 @@ impl Gate {
             let mut out = [0.0_f64; CHANNELS];
             for (channel, slot) in out.iter_mut().enumerate() {
                 let dry = self.dry_scratch[channel][index];
-                let wet = if channel == 0 { left[index] } else { right[index] };
+                let wet = if channel == 0 {
+                    left[index]
+                } else {
+                    right[index]
+                };
                 let mut sample = mix.mul_add(wet - dry, dry);
                 if dry_level != 0.0 {
                     sample = dry_level.mul_add(dry, sample);
@@ -1378,7 +1395,12 @@ mod tests {
         let cases: [&[(usize, f64)]; 5] = [
             &[],
             &[(THRESHOLD, -30.0), (HYSTERESIS, 6.0), (RATIO_DOWN, 2.5)],
-            &[(RATIO_UP, 2.0), (ATTACK, 3.0), (HOLD, 40.0), (RELEASE, 30.0)],
+            &[
+                (RATIO_UP, 2.0),
+                (ATTACK, 3.0),
+                (HOLD, 40.0),
+                (RELEASE, 30.0),
+            ],
             &[(FLOOR, -12.0), (LOOKAHEAD, 4.0), (SIDECHAIN_HPF, 300.0)],
             &[(SIDECHAIN_LPF, 3_000.0), (MIX, 40.0), (LISTEN, 1.0)],
         ];
@@ -1403,7 +1425,11 @@ mod tests {
             }
             let bits = |s: &[f64]| s.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             assert_eq!(bits(&new_left), bits(&old_left), "left differs at {case:?}");
-            assert_eq!(bits(&new_right), bits(&old_right), "right differs at {case:?}");
+            assert_eq!(
+                bits(&new_right),
+                bits(&old_right),
+                "right differs at {case:?}"
+            );
         }
     }
 
@@ -1539,7 +1565,10 @@ mod tests {
         // And none: the old expression.
         assert!((expansion_db(-40.0, -30.0, 3.0, 0.0) - -20.0).abs() < 1e-12);
         // Continuous in its slope across the knee.
-        let slope = |db: f64| (expansion_db(db + 1e-4, -30.0, 3.0, knee) - expansion_db(db - 1e-4, -30.0, 3.0, knee)) / 2e-4;
+        let slope = |db: f64| {
+            (expansion_db(db + 1e-4, -30.0, 3.0, knee) - expansion_db(db - 1e-4, -30.0, 3.0, knee))
+                / 2e-4
+        };
         let mut previous = slope(-50.0);
         let mut db = -50.0;
         while db < -10.0 {
@@ -1562,8 +1591,14 @@ mod tests {
         ];
         let loud = steady_gain_db(&mut with(&settings), -12.0);
         let quiet = steady_gain_db(&mut with(&settings), -50.0);
-        assert!((loud - -18.0).abs() < 0.5, "a loud passage ducked {loud:.2} dB");
-        assert!(quiet.abs() < 0.5, "a quiet passage came through at {quiet:.2} dB");
+        assert!(
+            (loud - -18.0).abs() < 0.5,
+            "a loud passage ducked {loud:.2} dB"
+        );
+        assert!(
+            quiet.abs() < 0.5,
+            "a quiet passage came through at {quiet:.2} dB"
+        );
     }
 
     #[test]
@@ -1596,8 +1631,14 @@ mod tests {
         let level_at = |from: usize| magnitude_at(&out[from..from + 2_400], 60.0, GATE_RATE) / 0.5;
         let under = level::to_db(level_at(2_000));
         let back = level::to_db(level_at(14_000));
-        assert!((under - -20.0).abs() < 1.5, "under a kick the bass sat at {under:.1} dB");
-        assert!(back.abs() < 0.5, "between kicks the bass came back to {back:.1} dB");
+        assert!(
+            (under - -20.0).abs() < 1.5,
+            "under a kick the bass sat at {under:.1} dB"
+        );
+        assert!(
+            back.abs() < 0.5,
+            "between kicks the bass came back to {back:.1} dB"
+        );
     }
 
     #[test]
@@ -1616,8 +1657,14 @@ mod tests {
         let capped = steady_gain_db(&mut with(&settings(1.5)), -12.0);
         let under = steady_gain_db(&mut with(&settings(1.5)), -40.0);
         assert!((some - 3.0).abs() < 0.4, "6 dB over lifted {some:.2} dB");
-        assert!((capped - 6.0).abs() < 0.4, "18 dB over lifted {capped:.2} dB");
-        assert!(under.abs() < 0.2, "below the threshold it moved {under:.2} dB");
+        assert!(
+            (capped - 6.0).abs() < 0.4,
+            "18 dB over lifted {capped:.2} dB"
+        );
+        assert!(
+            under.abs() < 0.2,
+            "below the threshold it moved {under:.2} dB"
+        );
     }
 
     #[test]
@@ -1625,7 +1672,12 @@ mod tests {
         // ⛔ A hit landing 24 dB over the threshold is taken three times as fast as the set
         // attack; one landing on it, at the set attack. A release after a 30 ms burst is half the
         // set release, after a long note all of it. (A smaller coefficient is a faster glide.)
-        for style in [GateStyle::Voice, GateStyle::Expander, GateStyle::Lift, GateStyle::Duck] {
+        for style in [
+            GateStyle::Voice,
+            GateStyle::Expander,
+            GateStyle::Lift,
+            GateStyle::Duck,
+        ] {
             let law = GateLaw::new(
                 GateSettings {
                     style,
@@ -1642,11 +1694,23 @@ mod tests {
                 GATE_RATE,
             );
             let set_attack = coefficient(0.009, GATE_RATE);
-            assert!((law.attack_for(0.0) - set_attack).abs() < 1e-12, "{style:?}");
-            assert!((law.attack_for(24.0) - coefficient(0.003, GATE_RATE)).abs() < 1e-12, "{style:?}");
+            assert!(
+                (law.attack_for(0.0) - set_attack).abs() < 1e-12,
+                "{style:?}"
+            );
+            assert!(
+                (law.attack_for(24.0) - coefficient(0.003, GATE_RATE)).abs() < 1e-12,
+                "{style:?}"
+            );
             let gentle = if style == GateStyle::Voice { 2.0 } else { 1.0 };
-            assert!((law.release_for(1_440) - coefficient(0.2 * gentle * 0.53, GATE_RATE)).abs() < 1e-9, "{style:?}");
-            assert!((law.release_for(96_000) - coefficient(0.2 * gentle, GATE_RATE)).abs() < 1e-12, "{style:?}");
+            assert!(
+                (law.release_for(1_440) - coefficient(0.2 * gentle * 0.53, GATE_RATE)).abs() < 1e-9,
+                "{style:?}"
+            );
+            assert!(
+                (law.release_for(96_000) - coefficient(0.2 * gentle, GATE_RATE)).abs() < 1e-12,
+                "{style:?}"
+            );
             assert!(style.programme_dependent());
         }
         assert!(!GateStyle::Gate.programme_dependent());
@@ -1733,8 +1797,16 @@ mod tests {
         let shut = keyed_render(&mut with(&settings(0.0)), &pad, &key, 480);
         let level = |out: &[f64]| magnitude_at(&out[12_000..], 500.0, GATE_RATE);
         let went_in = magnitude_at(&pad[12_000..], 500.0, GATE_RATE);
-        assert!((level(&opened) / went_in - 1.0).abs() < 0.05, "keyed it passed {:.3}", level(&opened) / went_in);
-        assert!(level(&shut) / went_in < 0.01, "on its own input it passed {:.3}", level(&shut) / went_in);
+        assert!(
+            (level(&opened) / went_in - 1.0).abs() < 0.05,
+            "keyed it passed {:.3}",
+            level(&opened) / went_in
+        );
+        assert!(
+            level(&shut) / went_in < 0.01,
+            "on its own input it passed {:.3}",
+            level(&shut) / went_in
+        );
         assert!(registry::takes_key("gate"));
         assert!(gate().takes_key());
     }
@@ -1754,17 +1826,29 @@ mod tests {
             ]);
             let (l, r) = render_stereo(&mut device, &loud, &quiet, 480);
             let gain = |out: &[f64], went: &[f64]| {
-                level::to_db(magnitude_at(&out[12_000..], 400.0, GATE_RATE) / magnitude_at(&went[12_000..], 400.0, GATE_RATE))
+                level::to_db(
+                    magnitude_at(&out[12_000..], 400.0, GATE_RATE)
+                        / magnitude_at(&went[12_000..], 400.0, GATE_RATE),
+                )
             };
             (gain(&l, &loud), gain(&r, &quiet))
         };
         let (left, right) = run(100.0);
-        assert!(left.abs() < 0.5 && right.abs() < 0.5, "linked: {left:.1} / {right:.1}");
+        assert!(
+            left.abs() < 0.5 && right.abs() < 0.5,
+            "linked: {left:.1} / {right:.1}"
+        );
         let (left, right) = run(0.0);
-        assert!(left.abs() < 0.5 && right < -50.0, "unlinked: {left:.1} / {right:.1}");
+        assert!(
+            left.abs() < 0.5 && right < -50.0,
+            "unlinked: {left:.1} / {right:.1}"
+        );
         // ⛔ Cross-linked: each side opened by the other — the left keys the right.
         let (left, right) = run(-100.0);
-        assert!(left < -50.0 && right.abs() < 0.5, "cross-linked: {left:.1} / {right:.1}");
+        assert!(
+            left < -50.0 && right.abs() < 0.5,
+            "cross-linked: {left:.1} / {right:.1}"
+        );
     }
 
     #[test]
@@ -1786,8 +1870,12 @@ mod tests {
         let out_mid: Vec<f64> = l.iter().zip(&r).map(|(a, b)| (a + b) * 0.5).collect();
         let out_side: Vec<f64> = l.iter().zip(&r).map(|(a, b)| (a - b) * 0.5).collect();
         let mid_gain = magnitude_at(&out_mid[12_000..], 300.0, GATE_RATE) / 0.4;
-        let side_gain = magnitude_at(&out_side[12_000..], 2_000.0, GATE_RATE) / level::from_db(-50.0);
-        assert!((mid_gain - 1.0).abs() < 0.02, "the mid came through at {mid_gain:.3}");
+        let side_gain =
+            magnitude_at(&out_side[12_000..], 2_000.0, GATE_RATE) / level::from_db(-50.0);
+        assert!(
+            (mid_gain - 1.0).abs() < 0.02,
+            "the mid came through at {mid_gain:.3}"
+        );
         assert!(side_gain < 0.01, "the side came through at {side_gain:.3}");
     }
 
@@ -1809,7 +1897,10 @@ mod tests {
         let gentle = heard(0.0);
         let steep = heard(1.0);
         let steepest = heard(2.0);
-        assert!((gentle - -24.0).abs() < 1.5, "12 dB/oct heard {gentle:.1} dB");
+        assert!(
+            (gentle - -24.0).abs() < 1.5,
+            "12 dB/oct heard {gentle:.1} dB"
+        );
         assert!((steep - -48.0).abs() < 2.0, "24 dB/oct heard {steep:.1} dB");
         assert!(steepest < -85.0, "48 dB/oct heard {steepest:.1} dB");
     }
@@ -1833,7 +1924,10 @@ mod tests {
             &mut with(&[(THRESHOLD, -30.0), (WET_LEVEL, -6.0), (LOOKAHEAD, 0.0)]),
             -12.0,
         );
-        assert!((open - -6.0).abs() < 0.2, "open at −6 dB wet, it passed {open:.2} dB");
+        assert!(
+            (open - -6.0).abs() < 0.2,
+            "open at −6 dB wet, it passed {open:.2} dB"
+        );
     }
 
     #[test]
@@ -1868,7 +1962,11 @@ mod tests {
             }
             magnitude_at(&out[12_000..], 500.0, GATE_RATE) / level::from_db(-50.0)
         };
-        assert!((run(2.0, &sounding) - 1.0).abs() < 0.02, "a held note left it at {:.3}", run(2.0, &sounding));
+        assert!(
+            (run(2.0, &sounding) - 1.0).abs() < 0.02,
+            "a held note left it at {:.3}",
+            run(2.0, &sounding)
+        );
         assert!(run(1.0, &sounding) < 0.01, "a silent track opened it");
         assert!(run(0.0, &sounding) < 0.01, "off, a note opened it");
     }
@@ -1889,8 +1987,14 @@ mod tests {
                 );
             }
         }
-        assert_eq!(with(&[(OVERSAMPLING, 1.0), (LOOKAHEAD, 0.0)]).latency_samples(), 32);
-        assert_eq!(with(&[(OVERSAMPLING, 2.0), (LOOKAHEAD, 0.0)]).latency_samples(), 48);
+        assert_eq!(
+            with(&[(OVERSAMPLING, 1.0), (LOOKAHEAD, 0.0)]).latency_samples(),
+            32
+        );
+        assert_eq!(
+            with(&[(OVERSAMPLING, 2.0), (LOOKAHEAD, 0.0)]).latency_samples(),
+            48
+        );
     }
 
     #[test]
@@ -1956,7 +2060,10 @@ mod tests {
         let _ = render(&mut device, &quiet, 480);
         let mut shown = [0.0_f32; READINGS];
         assert!(device.readings(&mut shown));
-        assert!((f64::from(shown[reading::GAIN_DB]) - -40.0).abs() < 0.5, "{shown:?}");
+        assert!(
+            (f64::from(shown[reading::GAIN_DB]) - -40.0).abs() < 0.5,
+            "{shown:?}"
+        );
         assert_eq!(shown[reading::OPEN], 0.0);
         assert!((device.reduction_db().unwrap_or(0.0) - -40.0).abs() < 0.5);
     }

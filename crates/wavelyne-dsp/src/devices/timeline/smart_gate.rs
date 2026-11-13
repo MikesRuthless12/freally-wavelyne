@@ -96,7 +96,11 @@ impl SmartGate {
     /// ⛔ The engine's settings, from the controls.
     fn settings(&self) -> GateSettings {
         GateSettings {
-            style: GateStyle::from_index(self.params.index_at(smart_gate::STYLE).min(STYLES.len() - 1)),
+            style: GateStyle::from_index(
+                self.params
+                    .index_at(smart_gate::STYLE)
+                    .min(STYLES.len() - 1),
+            ),
             threshold_db: self.params.get(smart_gate::THRESHOLD),
             hysteresis_db: self.params.get(smart_gate::HYSTERESIS),
             ratio: self.params.get(smart_gate::RATIO),
@@ -443,7 +447,12 @@ mod tests {
         let cases: [&[(usize, f64)]; 4] = [
             &[],
             &[(THRESHOLD, -30.0), (HYSTERESIS, 3.0), (HOLD, 0.0)],
-            &[(ATTACK, 5.0), (RELEASE, 40.0), (FLOOR, -30.0), (GRID_BIAS, 60.0)],
+            &[
+                (ATTACK, 5.0),
+                (RELEASE, 40.0),
+                (FLOOR, -30.0),
+                (GRID_BIAS, 60.0),
+            ],
             &[(RANGE_LOW, 200.0), (RANGE_HIGH, 4_000.0), (LOOK_AHEAD, 2.0)],
         ];
         for case in cases {
@@ -466,7 +475,11 @@ mod tests {
                 let new = render_with(gate.as_mut(), &signal, lookahead);
                 let old = legacy(&core::array::from_fn(|i| values[i]), &signal, lookahead);
                 let bits = |s: &[f64]| s.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-                assert_eq!(bits(&new), bits(&old), "differs at {case:?} with {lookahead:?}");
+                assert_eq!(
+                    bits(&new),
+                    bits(&old),
+                    "differs at {case:?} with {lookahead:?}"
+                );
             }
         }
     }
@@ -503,7 +516,10 @@ mod tests {
         };
         let fluttering = crossings(&[(HYSTERESIS, 0.0), (HOLD, 0.0), (RELEASE, 5.0)]);
         let steady = crossings(&[(RELEASE, 5.0)]);
-        assert!(fluttering >= 4, "with neither it changed only {fluttering} times");
+        assert!(
+            fluttering >= 4,
+            "with neither it changed only {fluttering} times"
+        );
         assert!(steady <= 1, "at its defaults it changed {steady} times");
         // ⚠ And the engine's latched two-threshold style holds it with no hold at all.
         let latched = crossings(&[
@@ -551,8 +567,16 @@ mod tests {
             let out = keyed(gate.as_mut(), &pad, &key);
             magnitude_at(&out[12_000..], 500.0, GATE_RATE) / level::from_db(-50.0)
         };
-        assert!((run(1.0) - 1.0).abs() < 0.05, "keyed it passed {:.3}", run(1.0));
-        assert!(run(0.0) < 0.01, "on its own input it passed {:.3}", run(0.0));
+        assert!(
+            (run(1.0) - 1.0).abs() < 0.05,
+            "keyed it passed {:.3}",
+            run(1.0)
+        );
+        assert!(
+            run(0.0) < 0.01,
+            "on its own input it passed {:.3}",
+            run(0.0)
+        );
         assert!(device("smart_gate").takes_key());
         assert!(registry::takes_key("smart_gate"));
     }
@@ -573,7 +597,10 @@ mod tests {
                 / magnitude_at(&tone[24_000..], 1_000.0, GATE_RATE),
         );
         let expected = crate::devices::dynamics::expansion_db(-36.01, -30.0, 2.5, 0.0);
-        assert!((gain - expected).abs() < 0.5, "it took {gain:.2} dB, expected {expected:.2}");
+        assert!(
+            (gain - expected).abs() < 0.5,
+            "it took {gain:.2} dB, expected {expected:.2}"
+        );
     }
 
     #[test]
@@ -590,7 +617,10 @@ mod tests {
             magnitude_at(&out[12_000..], 1_000.0, GATE_RATE)
                 / magnitude_at(&quiet[12_000..], 1_000.0, GATE_RATE),
         );
-        assert!((gain - -6.0).abs() < 0.2, "half dry, it passed {gain:.2} dB");
+        assert!(
+            (gain - -6.0).abs() < 0.2,
+            "half dry, it passed {gain:.2} dB"
+        );
     }
 
     #[test]
