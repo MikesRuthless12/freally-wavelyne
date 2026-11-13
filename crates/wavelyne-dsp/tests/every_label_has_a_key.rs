@@ -186,7 +186,11 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Level, Impulse, Stretch, Minimum Phase, Frequency Shift and Retrigger (the splitter's,
         // convolver's, shifter's and synth filter's others were already labels). Translated in the
         // fragment `m14-fx.json` (with the four Impulse File slots), merged by the coordinator.
-        1061,
+        // ⚠ +10 with Wavelyne Wavetable's filters (TASK-668): each unit's Shape, Stereo, Clean
+        // Drive, Morph Type and Morph (Filter 1 … and Filter 2 …; its 111 types are choices,
+        // clean-room checked rather than translated). Translated in the fragment
+        // `m14-filters.json`, merged by the coordinator.
+        1071,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

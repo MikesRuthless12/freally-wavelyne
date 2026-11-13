@@ -63,7 +63,7 @@ pub mod factory;
 pub mod fdn;
 pub mod fft;
 pub mod filter;
-/// ⛔ The frequency shifter, written once (TASK-671).
+/// ⛔ The frequency shifter, written once — TASK-671's rack and TASK-668's filter types.
 pub mod freqshift;
 pub mod granular;
 pub mod kits;

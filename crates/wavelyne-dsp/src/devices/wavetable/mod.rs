@@ -11,9 +11,10 @@
 //!
 //! Three oscillators (each one of five kinds: wavetable now; sample, multisample, granular and
 //! spectral are their builders' seams), a sub and a noise source, unison to 16, two warp slots of
-//! 41 warps, two filters, two effect buses and the master, 32 voices poly, mono or legato with
-//! portamento. Every number a producer moves is a control; the matrix and the rest of the patch
-//! are its own data.
+//! 41 warps, two filters of 111 types each with a morph into a second type (TASK-668; the
+//! frequency-shifting types on [`crate::freqshift`] installed from [`filters`]), two effect
+//! buses and the master, 32 voices poly, mono or legato with portamento. Every number a producer
+//! moves is a control; the matrix and the rest of the patch are its own data.
 //!
 //! ## ⛔ Its seams, for the builders after M14's first
 //!
@@ -37,6 +38,7 @@
 //! the synth's filter as an effect — built here from the patch's `FXRK` data, off the audio
 //! thread, and handed the synth's own context, macros and wheels each block.
 
+pub mod filters;
 pub mod params;
 pub mod rack;
 pub mod tables;
@@ -110,6 +112,8 @@ impl Wavetable {
         let mut engine = Engine::new();
         let factory = tables::factory();
         engine.set_factory_tables(factory.tables.clone(), Arc::clone(&factory.sub));
+        // ⛔ The filter models on this crate's DSP (TASK-668: the frequency shifter).
+        filters::install(&mut engine);
         Self {
             params: Params::new(spec),
             engine,

@@ -104,6 +104,8 @@ pub(crate) struct Scratch {
     amp: [f64; TICK],
     /// The direct path's gain a sample.
     direct: [f64; TICK],
+    /// A filter unit's morph type's own copy of its input, left and right (TASK-668).
+    morph: [[f64; TICK]; 2],
 }
 
 impl Default for Scratch {
@@ -115,6 +117,7 @@ impl Default for Scratch {
             sends: [[[0.0; TICK]; 2]; 2],
             amp: [0.0; TICK],
             direct: [0.0; TICK],
+            morph: [[0.0; TICK]; 2],
         }
     }
 }
@@ -137,8 +140,8 @@ pub(crate) struct Devices<'a> {
     pub(crate) sub: &'a mut crate::osc::wavetable::WavetableOsc,
     /// The noise player.
     pub(crate) noise: &'a mut NoisePlayer,
-    /// Each filter unit's models.
-    pub(crate) filters: &'a mut [Vec<Box<dyn FilterModel>>; 2],
+    /// Each filter unit's models, then each unit's morph's ([`filter::SETS`]).
+    pub(crate) filters: &'a mut [Vec<Box<dyn FilterModel>>; filter::SETS],
 }
 
 /// A value that moves in a straight line from its last tick's reading to this one's.
@@ -246,6 +249,14 @@ struct FilterTick {
     model: usize,
     /// What it is told.
     settings: FilterSettings,
+    /// ⛔ Whether its morph runs this tick (an amount above zero, or ramping down to it).
+    morph_live: bool,
+    /// The morph type's model.
+    morph_model: usize,
+    /// What the morph type is told.
+    morph_settings: FilterSettings,
+    /// How far into the morph type, a sample.
+    morph: Ramp,
     /// Its output's left gain.
     left: Ramp,
     /// Its output's right gain.
@@ -253,7 +264,7 @@ struct FilterTick {
     /// Its sends.
     sends: [f64; 2],
     /// The glided values behind the ramps.
-    glides: [Glided; 2],
+    glides: [Glided; 3],
 }
 
 impl Default for FilterTick {
@@ -261,18 +272,15 @@ impl Default for FilterTick {
         Self {
             on: false,
             model: 0,
-            settings: FilterSettings {
-                mode: 0,
-                cutoff: 1_000.0,
-                resonance: 0.0,
-                drive: 0.0,
-                mix: 1.0,
-                rate: 48_000.0,
-            },
+            settings: FilterSettings::default(),
+            morph_live: false,
+            morph_model: 0,
+            morph_settings: FilterSettings::default(),
+            morph: Ramp::hold(0.0),
             left: Ramp::hold(1.0),
             right: Ramp::hold(1.0),
             sends: [0.0; 2],
-            glides: [Glided::default(); 2],
+            glides: [Glided::default(); 3],
         }
     }
 }
@@ -869,7 +877,13 @@ impl Voice {
             };
             let gain = v(mixer::index(level)) / 100.0;
             let (gl, gr) = pan_gains(v(mixer::index(pan)) / 100.0);
+            let morph_kind = filter::type_at(choice(p(at(filter_params::MORPH_TYPE))));
+            let morph_amount = (v(at(filter_params::MORPH)) / 100.0).clamp(0.0, 1.0);
             let tick = &mut self.filters[unit];
+            let was_on = tick.on;
+            let was_model = tick.model;
+            let was_morphing = tick.morph_live;
+            let was_morph_model = tick.morph_model;
             tick.on = p(at(filter_params::ON)) >= 0.5;
             tick.model = kind.model;
             tick.settings = FilterSettings {
@@ -879,7 +893,30 @@ impl Voice {
                 drive: v(at(filter_params::DRIVE)) / 100.0,
                 mix: v(at(filter_params::MIX)) / 100.0,
                 rate,
+                shape: v(at(filter_params::SHAPE)) / 100.0,
+                stereo: v(at(filter_params::STEREO)),
+                clean: p(at(filter_params::CLEAN)) >= 0.5,
             };
+            // ⚠ The morph runs while its amount is above zero or still ramping down to it.
+            tick.morph = tick.glides[2].to(morph_amount, first);
+            tick.morph_live = tick.on && (tick.morph.origin > 0.0 || morph_amount > 0.0);
+            tick.morph_model = morph_kind.model;
+            tick.morph_settings = FilterSettings {
+                mode: morph_kind.mode,
+                ..tick.settings
+            };
+            // ⛔ A model that starts (or comes back) under a sounding voice starts empty, so
+            // nothing left in it from earlier in the note bursts out.
+            if !first && tick.on && (!was_on || was_model != tick.model) {
+                if let Some(model) = devices.filters[unit].get_mut(tick.model) {
+                    model.reset_voice(slot);
+                }
+            }
+            if !first && tick.morph_live && (!was_morphing || was_morph_model != tick.morph_model) {
+                if let Some(model) = devices.filters[unit + 2].get_mut(tick.morph_model) {
+                    model.reset_voice(slot);
+                }
+            }
             tick.left = tick.glides[0].to(gain * gl, first);
             tick.right = tick.glides[1].to(gain * gr, first);
             tick.sends = [v(mixer::index(bus1)) / 100.0, v(mixer::index(bus2)) / 100.0];
@@ -1150,7 +1187,27 @@ impl Voice {
             let [first, second, _, _] = &mut scratch.paths;
             let [left, right] = if unit == 0 { first } else { second };
             let (left, right) = (&mut left[..frames], &mut right[..frames]);
-            if tick.on {
+            if tick.on && tick.morph_live {
+                // ⛔ The morph: the morph type (its own instance, set `unit + 2`) filters a
+                // copy of the same input, and the two cross-fade sample by sample — at 0 the
+                // unit's own type to the bit, at 1 the morph type's.
+                let [morph_left, morph_right] = &mut scratch.morph;
+                let (morph_left, morph_right) =
+                    (&mut morph_left[..frames], &mut morph_right[..frames]);
+                morph_left.copy_from_slice(left);
+                morph_right.copy_from_slice(right);
+                if let Some(model) = devices.filters[unit + 2].get_mut(tick.morph_model) {
+                    model.process(slot, &tick.morph_settings, morph_left, morph_right);
+                }
+                if let Some(model) = devices.filters[unit].get_mut(tick.model) {
+                    model.process(slot, &tick.settings, left, right);
+                }
+                for i in 0..frames {
+                    let m = tick.morph.at(offset + i);
+                    left[i] = left[i] * (1.0 - m) + morph_left[i] * m;
+                    right[i] = right[i] * (1.0 - m) + morph_right[i] * m;
+                }
+            } else if tick.on {
                 if let Some(model) = devices.filters[unit].get_mut(tick.model) {
                     model.process(slot, &tick.settings, left, right);
                 }

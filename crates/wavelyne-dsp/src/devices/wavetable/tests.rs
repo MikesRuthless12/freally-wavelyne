@@ -245,3 +245,41 @@ fn the_wheels_and_a_notes_own_expression_reach_the_voice() {
         }
     );
 }
+
+#[test]
+fn the_device_installs_the_frequency_shifting_types() {
+    // ⛔ TASK-668: the shifting types are the device's (on `crate::freqshift`), installed into the
+    // engine's place for them — a 440 Hz sine through "Shift Up" with the cutoff at 320 Hz comes
+    // out 300 Hz higher, not where it went in (the engine's own placeholder would pass it).
+    let frame: Vec<f32> = (0..2_048)
+        .map(|n| {
+            #[allow(clippy::cast_possible_truncation)]
+            let value = (std::f64::consts::TAU * f64::from(n) / 2_048.0).sin() as f32;
+            value
+        })
+        .collect();
+    let mut synth = device();
+    synth.load_sample(
+        0,
+        Some(Arc::new(SampleData::from_lanes(frame.clone(), frame, RATE))),
+    );
+    synth.set_param(index("osc1_table"), 0.0);
+    let shift_up = wavelyne_wavetable::filter::TYPE_NAMES
+        .iter()
+        .position(|name| *name == "Shift Up")
+        .expect("a type");
+    #[allow(clippy::cast_precision_loss)]
+    synth.set_param(index("filter1_type"), shift_up as f64);
+    synth.set_param(index("filter1_on"), 1.0);
+    synth.set_param(index("filter1_cutoff"), 320.0);
+    let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 24_000);
+    let spectrum = power_spectrum(&left[24_000 - 16_384..]);
+    let peak = spectrum[1..8_192]
+        .iter()
+        .enumerate()
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map_or(0, |(k, _)| k + 1);
+    #[allow(clippy::cast_precision_loss)]
+    let hz = peak as f64 * RATE / 16_384.0;
+    assert!((hz - 740.0).abs() < 3.0, "{hz}");
+}

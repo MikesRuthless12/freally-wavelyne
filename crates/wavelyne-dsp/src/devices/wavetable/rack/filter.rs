@@ -2,11 +2,12 @@
 //! a master effect": one of the voice filter's types ([`wavelyne_wavetable::filter::TYPES`]) run
 //! over a bus, in a slot of its own.
 //!
-//! ▶ **The same models the voices run** — never a second set of filters. Each model is built from
-//! the engine's own constructors ([`wavelyne_wavetable::filter::MODELS`]) for one "voice": the
-//! bus. ⚠ A model the filters' builder hands the engine from this crate (`Engine::
-//! set_filter_model`) has no constructor in that list; its type passes the sound untouched here
-//! until the device-side list is joined to it (said in TASK-671's report).
+//! ▶ **The same models the voices run** — never a second set of filters. Each model is built for
+//! one "voice", the bus, by [`crate::devices::wavetable::filters::model`]: the engine's own
+//! constructors ([`wavelyne_wavetable::filter::MODELS`]), and this crate's where the device
+//! installs its own (the frequency-shifting types, TASK-668). ⚠ The rack has no Shape, Stereo or
+//! Clean Drive control: each sits at its default (Shift Both evenly balanced, no offset, the
+//! drive's clip on).
 
 use wavelyne_wavetable::filter::{self, FilterModel, FilterSettings};
 use wavelyne_wavetable::state::rack::Module;
@@ -31,8 +32,7 @@ impl FilterUnit {
         let value = |index| control(module, params, index);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let kind = filter::type_at(value(units::filter::TYPE) as usize);
-        let model = filter::MODELS.get(kind.model).map(|make| {
-            let mut model = make();
+        let model = crate::devices::wavetable::filters::model(kind.model).map(|mut model| {
             model.prepare(build.rate, 1);
             model
         });
@@ -45,6 +45,7 @@ impl FilterUnit {
                 drive: value(units::filter::DRIVE) / 100.0,
                 mix: value(units::filter::MIX) / 100.0,
                 rate: build.rate,
+                ..FilterSettings::default()
             },
         }
     }

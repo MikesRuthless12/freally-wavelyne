@@ -1,9 +1,12 @@
-//! ⛔ **The two filter units' controls** — [`super::BlockId::Filters`].
+//! ⛔ **The two filter units' controls** — [`super::BlockId::Filters`] (TASK-668).
 //!
-//! ⚠ **TASK-668's builder owns this file.** Seeded here with what one clean state-variable
-//! filter needs, so the synth is playable: on, type, cutoff, resonance, drive, key tracking and
-//! mix per unit. Add a unit's control by adding a field after [`MIX`] (and to
-//! [`filter_block!`]); add a type by appending to [`crate::filter::TYPE_NAMES`], never between.
+//! Per unit: on, type (111 of them, [`crate::filter::CATALOGUE`]), cutoff, resonance, drive,
+//! key tracking and mix (the core's seed), then the shape (the type-dependent control,
+//! [`crate::filter::ShapeRole`]), the stereo offset (a cutoff a channel), clean drive, and the
+//! morph: a second type and how far into it. Add a unit's control by adding a field after
+//! [`MORPH`] (and to [`filter_block!`]); add a type by appending to
+//! [`crate::filter::CATALOGUE`], never between. ⛔ From `v0.20.0` the layout freezes
+//! (SEAMS.md): a later control goes in the Appendix block.
 
 use super::{ParamDef, Taper, Unit};
 
@@ -21,8 +24,20 @@ pub const DRIVE: usize = 4;
 pub const KEY_TRACK: usize = 5;
 /// Dry against filtered.
 pub const MIX: usize = 6;
+/// ⛔ The type-dependent control, −100 % to +100 % ([`crate::filter::ShapeRole`] says what it
+/// does for each type; zero is each type's own centre).
+pub const SHAPE: usize = 7;
+/// ⛔ The stereo offset, in semitones: the left channel's cutoff half of it below, the right's
+/// half above.
+pub const STEREO: usize = 8;
+/// Clean drive: the input pushed, never clipped.
+pub const CLEAN: usize = 9;
+/// ⛔ The type the unit morphs into ([`crate::filter::TYPE_NAMES`]).
+pub const MORPH_TYPE: usize = 10;
+/// ⛔ How far into it: 0 % is the unit's own type alone, 100 % the morph type alone.
+pub const MORPH: usize = 11;
 /// How many fields a unit has.
-pub const FIELDS: usize = MIX + 1;
+pub const FIELDS: usize = MORPH + 1;
 
 /// How many filter units.
 pub const UNITS: usize = 2;
@@ -86,6 +101,41 @@ macro_rules! filter_block {
                 100.0,
                 100.0,
             ),
+            ParamDef::percent(
+                concat!("filter", $n, "_shape"),
+                concat!("Filter ", $n, " Shape"),
+                -100.0,
+                100.0,
+                0.0,
+            ),
+            ParamDef::new(
+                concat!("filter", $n, "_stereo"),
+                concat!("Filter ", $n, " Stereo"),
+                Unit::Semitones,
+                -24.0,
+                24.0,
+                0.0,
+                Taper::Linear,
+                1,
+            ),
+            ParamDef::switch(
+                concat!("filter", $n, "_clean"),
+                concat!("Filter ", $n, " Clean Drive"),
+                false,
+            ),
+            ParamDef::choice(
+                concat!("filter", $n, "_morph_type"),
+                concat!("Filter ", $n, " Morph Type"),
+                crate::filter::TYPE_NAMES,
+                0.0,
+            ),
+            ParamDef::percent(
+                concat!("filter", $n, "_morph"),
+                concat!("Filter ", $n, " Morph"),
+                0.0,
+                100.0,
+                0.0,
+            ),
         ]
     };
 }
@@ -120,6 +170,11 @@ mod tests {
             (DRIVE, "drive"),
             (KEY_TRACK, "key_track"),
             (MIX, "mix"),
+            (SHAPE, "shape"),
+            (STEREO, "stereo"),
+            (CLEAN, "clean"),
+            (MORPH_TYPE, "morph_type"),
+            (MORPH, "morph"),
         ];
         assert_eq!(fields.len(), FIELDS);
         for unit in 0..UNITS {

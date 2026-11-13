@@ -1,4 +1,4 @@
-//! ⛔⛔ **The frequency shifter — written once, shared** (TASK-671).
+//! ⛔⛔ **The frequency shifter — written once, shared** (TASK-671, TASK-668).
 //!
 //! ▶ **Every partial moved by the same number of hertz**, which is what a frequency shifter is
 //! and what a pitch shifter is not: a harmonic tone shifted by 100 Hz stops being harmonic, and
@@ -17,6 +17,8 @@
 //! ⚠ **The pair is 90° apart only inside its band** (about `0.005·fs` to `0.495·fs`, ±0.7° at
 //! the extremes), so the unwanted sideband is suppressed by about 44 dB at the edges and far
 //! more in the middle: `a_shift_lands_where_it_is_asked_and_its_mirror_stays_down` holds it.
+//! Measured at 48 kHz, it sits at least 45 dB down from about 400 Hz up (49 dB at 440 Hz,
+//! deeper above) and rises below it, where every IIR shifter of this kind leaks.
 //!
 //! ⚠ **The oscillator is a rotating unit phasor**, not a `sin` and a `cos` per sample: one
 //! complex multiply a sample, renormalised every [`RENORMALISE`] samples so its length cannot
@@ -26,9 +28,9 @@
 //! ## Who reads it
 //!
 //! Wavelyne Wavetable's effects rack (its frequency shifter unit, TASK-671), the synth's
-//! frequency-shifting filter type (TASK-668) and the frequency shifter on any track (TASK-843).
-//! ⛔ Never a second copy: a shifter written twice is two answers to where 1 kHz shifted by
-//! 100 Hz lands.
+//! frequency-shifting filter types (TASK-668, `devices::wavetable::filters::shift`) and the
+//! frequency shifter on any track (TASK-843). ⛔ Never a second copy: a shifter written twice is
+//! two answers to where 1 kHz shifted by 100 Hz lands.
 
 use crate::filter::Hilbert;
 
@@ -92,16 +94,21 @@ impl Shifter {
     }
 
     /// ⛔ **The shift**, in hertz, at `rate`. ⚠ A positive shift turns the phasor forwards: the
-    /// [`Sidebands::up`] output is the input moved up by `hz`. The phase is kept.
+    /// [`Sidebands::up`] output is the input moved up by `hz`. The phase is kept. ⚠ Held within
+    /// half the rate either way (TASK-668's filter types ask by a cutoff that can reach it).
     ///
     /// ⚠ Two transcendentals: a caller moving the shift every sample should move it every few
-    /// dozen instead (the rack moves it once a block).
+    /// dozen instead (the rack moves it once a block, the filter types once a segment).
     pub fn set_shift(&mut self, hz: f64, rate: f64) {
-        let hz = if hz.is_finite() { hz } else { 0.0 };
         let rate = if rate.is_finite() && rate > 0.0 {
             rate
         } else {
             48_000.0
+        };
+        let hz = if hz.is_finite() {
+            hz.clamp(-0.5 * rate, 0.5 * rate)
+        } else {
+            0.0
         };
         self.hz = hz;
         let angle = core::f64::consts::TAU * hz / rate;
@@ -161,6 +168,7 @@ impl Shifter {
 mod tests {
     use super::*;
     use crate::testing::{magnitude_at, sine};
+    use core::f64::consts::TAU;
 
     const RATE: f64 = 48_000.0;
 
@@ -180,6 +188,22 @@ mod tests {
 
     fn db(a: f64, b: f64) -> f64 {
         20.0 * (a / b).log10()
+    }
+
+    /// The amplitude of `freq` in `signal`, by a Hann-windowed single-bin DFT.
+    fn amplitude_at(signal: &[f64], freq: f64, rate: f64) -> f64 {
+        #[allow(clippy::cast_precision_loss)]
+        let n = signal.len() as f64;
+        let (mut re, mut im, mut weight) = (0.0, 0.0, 0.0);
+        for (index, value) in signal.iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let t = index as f64;
+            let window = 0.5 - 0.5 * (TAU * t / n).cos();
+            re += value * window * (TAU * freq * t / rate).cos();
+            im += value * window * (TAU * freq * t / rate).sin();
+            weight += window;
+        }
+        2.0 * f64::hypot(re, im) / weight
     }
 
     #[test]
@@ -203,6 +227,52 @@ mod tests {
             assert!((asked_down - 0.5).abs() < 0.01, "{freq} down: {asked_down}");
             assert!(db(mirror_down, asked_down) < -40.0, "{freq} down mirror");
         }
+    }
+
+    #[test]
+    fn a_sine_moves_up_and_down_by_the_shift_and_its_image_stays_down() {
+        // ⛔ TASK-668's measurement, a negative shift among them (the carrier turned the other
+        // way): the wanted sideband at full level, the other at least 45 dB down (49 dB is the
+        // worst here, 440 Hz from 500).
+        for (tone, shift) in [(1_000.0, 100.0), (3_000.0, 450.0), (500.0, -60.0)] {
+            let mut shifter = Shifter::new();
+            shifter.set_shift(shift, RATE);
+            let (mut up, mut down) = (Vec::new(), Vec::new());
+            for n in 0..48_000 {
+                let x = (TAU * tone * f64::from(n) / RATE).sin();
+                let both = shifter.process(x);
+                up.push(both.up);
+                down.push(both.down);
+            }
+            let (up, down) = (&up[24_000..], &down[24_000..]);
+            let wanted_up = amplitude_at(up, tone + shift, RATE);
+            let image_up = amplitude_at(up, tone - shift, RATE);
+            let wanted_down = amplitude_at(down, tone - shift, RATE);
+            let image_down = amplitude_at(down, tone + shift, RATE);
+            assert!(
+                (wanted_up - 1.0).abs() < 0.01,
+                "{tone} {shift}: {wanted_up}"
+            );
+            assert!(
+                (wanted_down - 1.0).abs() < 0.01,
+                "{tone} {shift}: {wanted_down}"
+            );
+            assert!(
+                image_up < 0.005_6 && image_down < 0.005_6,
+                "{image_up} {image_down}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_shift_past_half_the_rate_is_held_there() {
+        let mut shifter = Shifter::new();
+        shifter.set_shift(90_000.0, RATE);
+        assert!((shifter.shift() - 24_000.0).abs() < 1e-9);
+        shifter.set_shift(-90_000.0, RATE);
+        assert!((shifter.shift() + 24_000.0).abs() < 1e-9);
+        shifter.set_shift(f64::NAN, RATE);
+        assert!(shifter.shift().abs() < f64::EPSILON);
     }
 
     #[test]

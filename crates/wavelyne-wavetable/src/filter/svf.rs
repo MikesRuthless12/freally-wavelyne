@@ -4,7 +4,11 @@
 //! The trapezoidal (zero-delay-feedback) state-variable filter from Zavalishin's published
 //! derivation (*The Art of VA Filter Design*, 2012): low, high, band and notch from one pair of
 //! integrators, stable at any cutoff below Nyquist and any resonance, its coefficients set once
-//! per control tick. ⚠ Drive is a soft clip ahead of it, off at zero.
+//! per control tick. ⚠ Drive is a soft clip ahead of it, off at zero (and in clean mode).
+//!
+//! TASK-668 kept it as it was at its defaults, and gave it the unit's stereo offset (a cutoff a
+//! channel) and the shape (`ShapeRole::Saturation`: above zero, the band state held by a soft
+//! limit, so the resonance saturates; at zero and below, exactly the seeded filter).
 
 use super::{FilterModel, FilterSettings};
 
@@ -91,20 +95,29 @@ impl FilterModel for Svf {
         let Some(state) = self.states.get_mut(voice) else {
             return;
         };
-        let g = gain(settings.cutoff, settings.rate);
         let k = damping(settings.resonance);
-        let a1 = 1.0 / g.mul_add(g + k, 1.0);
-        let a2 = g * a1;
-        let a3 = g * a2;
         let mode = Mode::from_index(settings.mode);
         let drive = settings.drive.clamp(0.0, 1.0);
         let push = 9.0f64.mul_add(drive, 1.0);
         let mix = settings.mix.clamp(0.0, 1.0);
+        // ⚠ Shape above zero: the band state held by a soft limit (the resonance saturates);
+        // at zero and below, exactly the seeded filter.
+        let limit = if settings.shape.is_finite() {
+            (4.0 * settings.shape).max(0.0)
+        } else {
+            0.0
+        };
         for (channel, lane) in [left, right].into_iter().enumerate() {
+            let g = gain(settings.cutoff_of(channel), settings.rate);
+            let a1 = 1.0 / g.mul_add(g + k, 1.0);
+            let a2 = g * a1;
+            let a3 = g * a2;
             let [mut ic1, mut ic2] = state.channels[channel];
             for sample in lane.iter_mut() {
-                let dry = *sample;
-                let x = if drive > 0.0 {
+                // ⚠ A non-finite input is silence, an absurd one held at ±10⁶ (TASK-668); the
+                // same bits as the seed for everything else.
+                let dry = super::math::finite(*sample);
+                let x = if drive > 0.0 && !settings.clean {
                     (push * dry).tanh() / push
                 } else {
                     dry
@@ -114,6 +127,9 @@ impl FilterModel for Svf {
                 let v2 = a2 * ic1 + a3 * v3 + ic2;
                 ic1 = 2.0 * v1 - ic1;
                 ic2 = 2.0 * v2 - ic2;
+                if limit > 0.0 {
+                    ic1 = super::math::soft(limit * ic1) / limit;
+                }
                 let wet = match mode {
                     Mode::Low => v2,
                     Mode::High => x - k * v1 - v2,
@@ -174,9 +190,7 @@ mod tests {
             mode,
             cutoff,
             resonance,
-            drive: 0.0,
-            mix: 1.0,
-            rate: 48_000.0,
+            ..FilterSettings::default()
         }
     }
 

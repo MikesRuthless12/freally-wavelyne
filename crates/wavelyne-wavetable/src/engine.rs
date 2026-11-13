@@ -106,8 +106,8 @@ pub struct Engine {
     noise_player: NoisePlayer,
     /// The noise colours.
     noise_bank: Arc<Bank>,
-    /// Each filter unit's models.
-    filters: [Vec<Box<dyn FilterModel>>; 2],
+    /// Each filter unit's models, then each unit's morph's (TASK-668: [`filter::SETS`]).
+    filters: [Vec<Box<dyn FilterModel>>; filter::SETS],
     /// The master's, bus 1's and bus 2's chains.
     chains: [Box<dyn EffectChain>; 3],
     /// ⛔ The buses lined up against the dry path when a bus chain is late (TASK-671).
@@ -183,7 +183,7 @@ impl Engine {
             sub: WavetableOsc::default(),
             noise_player: NoisePlayer::default(),
             noise_bank: noise::bank(),
-            filters: [models(), models()],
+            filters: std::array::from_fn(|_| models()),
             chains: [
                 Box::new(EmptyChain),
                 Box::new(EmptyChain),
@@ -355,8 +355,8 @@ impl Engine {
             .map(|kinds| kinds[kind as usize].as_mut())
     }
 
-    /// ⛔ Install filter model `model` in both units (TASK-668's, made in `wavelyne_dsp`),
-    /// prepared. Off the audio thread. A model past the end is appended.
+    /// ⛔ Install filter model `model` in both units and both morphs (TASK-668's, made in
+    /// `wavelyne_dsp`), prepared. Off the audio thread. A model past the end is appended.
     pub fn set_filter_model(&mut self, model: usize, make: &dyn Fn() -> Box<dyn FilterModel>) {
         for unit in &mut self.filters {
             let mut instance = make();
@@ -367,6 +367,26 @@ impl Engine {
                 unit.push(instance);
             }
         }
+    }
+
+    /// ⛔ **What a filter type does, as the face draws it** (TASK-668): the response of type
+    /// `type_index` ([`filter::TYPE_NAMES`]) at `freq` hertz with `settings` (its mode is the
+    /// type's own), in decibels, from the very instance that plays it.
+    #[must_use]
+    pub fn filter_response_db(
+        &self,
+        type_index: usize,
+        settings: &filter::FilterSettings,
+        freq: f64,
+    ) -> f64 {
+        let kind = filter::type_at(type_index);
+        let settings = filter::FilterSettings {
+            mode: kind.mode,
+            ..*settings
+        };
+        self.filters[0]
+            .get(kind.model)
+            .map_or(0.0, |model| model.response_db(&settings, freq))
     }
 
     /// ⛔ Install a bus's effects chain (TASK-671), prepared. Off the audio thread; the old one
