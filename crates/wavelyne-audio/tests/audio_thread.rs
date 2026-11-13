@@ -4538,8 +4538,8 @@ fn wavelyne_resonance_allocates_nothing_on_its_own_paths() {
             notes: &[],
             context,
         };
-        if block % 2 == 0 {
-            device.process_keyed(&mut frame, [&key[0], &key[1]]);
+        if block.is_multiple_of(2) {
+            device.process_keyed(&mut frame, [key[0].as_slice(), key[1].as_slice()]);
         } else {
             device.process(&mut frame);
         }

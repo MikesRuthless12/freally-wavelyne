@@ -344,10 +344,10 @@ impl Stft {
             return false;
         }
         let (frame, wrap, cursor) = (a.frame, a.wrap, a.cursor);
-        for index in 0..frame {
-            let (x, y) = (a.spectrum[index], b.spectrum[index]);
+        for (z, y) in a.spectrum.iter_mut().zip(&b.spectrum) {
             // Z = A + iB.
-            a.spectrum[index] = Complex::new(x.re - y.im, x.im + y.re);
+            let x = *z;
+            *z = Complex::new(x.re - y.im, x.im + y.re);
         }
         inverse(&mut a.spectrum);
         for index in 0..frame {
@@ -662,11 +662,11 @@ mod tests {
         let (mut a, mut b) = (Stft::with_overlap(1_024, 8), Stft::with_overlap(1_024, 8));
         let (mut c, mut d) = (Stft::with_overlap(1_024, 8), Stft::with_overlap(1_024, 8));
         let mut worst = 0.0_f64;
-        for n in 0..left.len() {
-            let (x, due) = a.exchange(left[n]);
-            let (y, _) = b.exchange(right[n]);
-            let (u, _) = c.exchange(left[n]);
-            let (v, _) = d.exchange(right[n]);
+        for (l, r) in left.iter().zip(&right) {
+            let (x, due) = a.exchange(*l);
+            let (y, _) = b.exchange(*r);
+            let (u, _) = c.exchange(*l);
+            let (v, _) = d.exchange(*r);
             if due {
                 assert!(Stft::analyse_pair(&mut a, &mut b));
                 change_left(a.spectrum_mut());

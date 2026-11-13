@@ -35,8 +35,10 @@
 //! spectrum, then inverse transform and weighted overlap-add; the transform's latency is
 //! reported. ⛔ Never a log-domain weighted sum of basis functions fitted to a target, never a
 //! minimum-phase response recomputed as the target moves, and **no zero-latency Balance**
-//! (`every_quality_has_latency_and_none_is_zero`). ⛔ Single-input: the model never computes
-//! one track's masking by another (D1's family).
+//! (`every_quality_declares_the_latency_it_has_and_none_is_zero`). ⛔ Single-input: the model
+//! hears ONE signal — the input, or the key in its place — and never computes one track's
+//! masking by another (D1's family): keyed, the key's own masking sets the gains and the input
+//! only receives them, never compared with the key.
 
 use crate::analysis::{band_of, BANDS, BAND_CENTRES_HZ};
 
@@ -57,7 +59,8 @@ pub fn spreading_db(dz: f64) -> f64 {
 
 /// ⛔ **Specific loudness of an excitation** (Zwicker's power law, exponent 0.23), in arbitrary
 /// units: ten decibels more is 10^0.23 (about 1.7) times as loud. ⚠ Less the loudness of the
-/// quietest excitation the model hears ([`QUIET`]), so a silent band weighs nothing.
+/// quietest excitation the model hears (−100 dB of a full-scale sine's bin), so a silent band
+/// weighs nothing.
 #[must_use]
 pub fn specific_loudness(excitation: f64) -> f64 {
     (excitation.max(0.0).powf(0.23) - QUIET.powf(0.23)).max(0.0)

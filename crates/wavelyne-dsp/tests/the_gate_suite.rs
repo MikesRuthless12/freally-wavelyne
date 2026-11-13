@@ -978,7 +978,8 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // ▶ +2 on 2026-11-04: Wavelyne Siren and Wavelyne Dispersion Delay (TASK-461–463).
     // ▶ +1 on 2026-11-04: Wavelyne Grain Layers (TASK-464–466).
     // ▶ 89 → 91 on 2026-11-12: Wavelyne Sub and Wavelyne Width (TASK-605–610), the low-end pair.
-    assert_eq!(registry::ALL.len(), 91, "the roster is not ninety-one");
+    // ▶ +1 in Phase M12: Wavelyne Resonance (TASK-631, TASK-632).
+    assert_eq!(registry::ALL.len(), 92, "the roster is not ninety-two");
     let built = built();
     assert!(
         built.len() >= 69,

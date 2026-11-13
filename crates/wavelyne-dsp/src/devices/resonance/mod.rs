@@ -33,6 +33,10 @@
 //! is a shorter transform at the full rate. **Update Rate** moves how often the gains move (an
 //! eighth or a sixteenth of a frame, or every other quarter in Eco), never the latency.
 
+// ⚠ The per-bin loops walk several arrays (the spectrum, the gains, the tables) by the one bin
+// index, which an iterator would only hide — as `devices::sub`'s do.
+#![allow(clippy::needless_range_loop)]
+
 pub mod balance;
 pub mod curve;
 pub mod smooth;

@@ -11454,7 +11454,8 @@ mod buildable {
         }
         // ⚠ The presence half: a roster where nothing took a key would pass the
         // loop above with both answers `false`.
-        assert_eq!(keyed, ["ducker", "kick_carve"]);
+        // ▶ + Wavelyne Resonance (TASK-631, TASK-632): its key drives detection.
+        assert_eq!(keyed, ["ducker", "kick_carve", "resonance"]);
         assert!(!super::takes_key("not-a-device"));
     }
 

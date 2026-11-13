@@ -129,7 +129,7 @@ fn power_between(signal: &[f64], low: f64, high: f64) -> f64 {
         .filter(|(bin, _)| {
             #[allow(clippy::cast_precision_loss)]
             let hz = *bin as f64 * bin_hz;
-            hz >= low && hz <= high
+            (low..=high).contains(&hz)
         })
         .map(|(_, p)| p)
         .sum()
@@ -979,7 +979,7 @@ fn the_curve_round_trips_and_refuses_what_it_cannot_read_whole() {
     }
     let nine = format!(
         r#"{{"version":1,"nodes":[{}]}}"#,
-        vec![r#"{"shape":"bell","hz":100,"db":0,"q":1}"#; 9].join(",")
+        [r#"{"shape":"bell","hz":100,"db":0,"q":1}"#; 9].join(",")
     );
     assert_eq!(
         Curve::read(nine.as_bytes()),
@@ -1297,8 +1297,8 @@ fn the_model_masks_upward_more_than_downward() {
 
 #[test]
 fn spectral_lean_brightens_or_darkens() {
-    // ⛔ Brown-ish noise (pink through a low shelf): masked highs. Leaned bright, the highs are
-    // raised more than leaned dark; the brightness meter says which way.
+    // ⛔ Dull noise (pink with its highs shelved 12 dB down): leaned bright, the highs are raised
+    // more than leaned dark; the brightness meter says which way.
     let input = through(
         &pink(RATE as usize * 3, -20.0, 161),
         Band::high_shelf(1_000.0, 0.7, -12.0),
@@ -1313,11 +1313,11 @@ fn spectral_lean_brightens_or_darkens() {
     let (dark, bright) = (brightness(-100.0), brightness(100.0));
     assert!(
         bright > dark + 0.05,
-        "leaned bright {bright:.3} oct, dark {dark:.3} oct"
+        "leaned bright {bright:.3} Bark, dark {dark:.3} Bark"
     );
     assert!(
         bright > 0.0,
-        "unmasking dull highs did not brighten: {bright:.3} oct"
+        "unmasking dull highs did not brighten: {bright:.3} Bark"
     );
 }
 
@@ -1374,9 +1374,9 @@ fn the_frequency_range_bounds_unmask_and_subdue_and_swapped_excludes_between() {
 }
 
 #[test]
-fn the_layout_reads_every_frame_and_holds_the_balanced_reference() {
-    // ⚠ Each frame size lays the bands out without allocating; the pink reference is a balance
-    // the model holds: pink in, masking ratios equal to the reference.
+fn the_layout_reads_every_frame_into_bands_and_a_curve_between_them() {
+    // ⚠ Each frame size lays the bands out (on the audio thread, when Quality moves): the bands
+    // its bins reach, and every bin between the centres of two of them.
     for frame in BASE_FRAMES {
         let bins = frame / 2 + 1;
         let mut layout = Layout::with_capacity(bins);
