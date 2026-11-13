@@ -58,8 +58,8 @@ with it, and every index that reads them is computed.
 | `Mixer` | `params/mixer.rs` | core (TASK-667) | 14 |
 | `Filters` | `params/filter.rs` | **TASK-668** | 2 × 7, seeded |
 | `Modulation` | `params/modulation.rs` | **TASK-669** | envelope 1, LFO 1, macros 1–8, seeded |
-| `Sample` | `params/kinds.rs` | **TASK-664** | empty |
-| `Granular` | `params/kinds.rs` | **TASK-665** | empty |
+| `Sample` | `params/sample.rs` | **TASK-664** | 3 × 18 (also read by Granular) |
+| `Granular` | `params/granular.rs` | **TASK-665** | 3 × 23 |
 | `Spectral` | `params/kinds.rs` | **TASK-666** | empty |
 | `Editor` | `params/kinds.rs` | **TASK-663** | empty |
 | `Sequencing` | `params/sequencing.rs` | **TASK-670** | empty |
@@ -116,8 +116,8 @@ file slot (below).
 | `TBLS` | `Tables` | `state/sections/tables.rs` | TASK-663 |
 | `LFOS` | `Lfos` | `state/sections/lfos.rs` | TASK-669 |
 | `ENVS` | `Envelopes` | `state/sections/envelopes.rs` | TASK-669 |
-| `SMPL` | `SampleZones` | `state/sections/sample.rs` | TASK-664 |
-| `GRAN` | `Granular` | `state/sections/granular.rs` | TASK-665 |
+| `SMPL` | `SampleZones` | `state/sections/sample.rs` | TASK-664 (built: root, slices, edits, library instrument + layout) |
+| `GRAN` | `Granular` | `state/sections/granular.rs` | TASK-665 (built: each X/Y point's second axis) |
 | `SPEC` | `Spectral` | `state/sections/spectral.rs` | TASK-666 |
 | `ARPS` | `Arpeggios` | `state/sections/arpeggios.rs` | TASK-670 |
 | `CLIP` | `Clips` | `state/sections/clips.rs` | TASK-670 |
@@ -164,6 +164,16 @@ allocates nothing; a kind switched under a sounding voice is `start`ed there.
 - ⛔ **D10 (spectral)**: transients frame by frame by a broadband onset function (spectral flux
   with phase deviation) and phase reset at a transient frame; never peaks classed tonal/transient
   into two streams.
+- ⛔ **A kind's own controls reach it through the voice** (added by TASK-664/665):
+  `params::kinds::blocks_of(kind)` names the per-oscillator blocks a kind reads, and the voice
+  hands their fields for the kind's oscillator — resolved per voice per tick, the matrix
+  included, continuous ones glided across the tick, selectors held — as `OscFrame::controls`
+  (read with `frame.control(at, index, fallback)` / `control_now`). `OscFrame::held` says the
+  key is still down; `OscFrame::tempo_bpm` is the song's tempo. Spectral adds its block to
+  `blocks_of` the same way.
+- **Built (TASK-664/665)**: `wavelyne_dsp::devices::wavetable::kinds` — `SampleKind` and
+  `MultisampleKind` through one player (`kinds::player`), `GranularKind`; installed by the device
+  in `Wavetable::new`, fed by `kinds::Kinds` from the `osc1_sample` … slots and `SMPL`.
 
 ## The filters — `FilterModel` (TASK-668)
 

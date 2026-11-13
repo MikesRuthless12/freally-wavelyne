@@ -33,7 +33,9 @@
 //! keyboard's wheel does. Hardware MPE stays Part II's TASK-184.
 
 pub mod controls;
-mod grain;
+// ⚠ `pub(crate)`: Wavelyne Wavetable's granular kind reads its grains through the same levels,
+// read heads and windows (TASK-665; never two of the same).
+pub(crate) mod grain;
 mod modulation;
 mod pcg;
 pub mod presets;

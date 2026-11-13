@@ -28,6 +28,7 @@
 //! The master rack's, which is nothing until a device is hosted in it: the oscillators' own
 //! oversampling comes down through a minimum-phase decimator that delays nothing measurable.
 
+pub mod kinds;
 pub mod params;
 pub mod tables;
 
@@ -53,6 +54,11 @@ pub const SAMPLE_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("osc1_table", "Osc 1 Table"),
     SampleSlot::new("osc2_table", "Osc 2 Table"),
     SampleSlot::new("osc3_table", "Osc 3 Table"),
+    // ⛔ TASK-664/665: each oscillator's own sample, for its Sample and Granular kinds
+    // (`kinds::FIRST_SLOT` onwards).
+    SampleSlot::new("osc1_sample", "Osc 1 Sample"),
+    SampleSlot::new("osc2_sample", "Osc 2 Sample"),
+    SampleSlot::new("osc3_sample", "Osc 3 Sample"),
 ];
 
 /// Where each live reading sits ([`StockDevice::readings`]).
@@ -73,6 +79,8 @@ pub struct Wavetable {
     rate: f64,
     /// Whether the patch carries data a recipe line cannot hold.
     custom: bool,
+    /// ⛔ What the Sample, Multisample and Granular kinds are handed (TASK-664, TASK-665).
+    kinds: kinds::Kinds,
 }
 
 impl Wavetable {
@@ -81,12 +89,14 @@ impl Wavetable {
         let mut engine = Engine::new();
         let factory = tables::factory();
         engine.set_factory_tables(factory.tables.clone(), Arc::clone(&factory.sub));
+        kinds::install(&mut engine);
         Self {
             params: Params::new(spec),
             engine,
             events: EventBuffer::with_capacity(MAX_EVENTS),
             rate: 48_000.0,
             custom: false,
+            kinds: kinds::Kinds::default(),
         }
     }
 
@@ -181,6 +191,10 @@ impl StockDevice for Wavetable {
     /// and the table it replaces dropped here too.
     fn load_sample(&mut self, slot: usize, sample: Option<Arc<SampleData>>) {
         if slot >= OSCILLATORS {
+            // ⛔ TASK-664/665: an oscillator's own sample.
+            if let Some(oscillator) = slot.checked_sub(kinds::FIRST_SLOT) {
+                self.kinds.load_sample(&mut self.engine, oscillator, sample);
+            }
             return;
         }
         let table = sample.as_deref().and_then(tables::from_file).map(Arc::new);
@@ -194,6 +208,7 @@ impl StockDevice for Wavetable {
             return false;
         };
         self.custom = read != PatchState::default();
+        self.kinds.load_state(&mut self.engine, &read.samples);
         self.engine.set_matrix(read.matrix);
         true
     }

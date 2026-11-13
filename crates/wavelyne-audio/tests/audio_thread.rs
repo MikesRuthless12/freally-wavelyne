@@ -4676,3 +4676,168 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         "⛔ Wavelyne Wavetable allocated on the audio thread at full polyphony: {counted:?}"
     );
 }
+
+#[test]
+fn wavelyne_wavetables_sample_multisample_and_granular_kinds_allocate_nothing() {
+    // ⛔⛔ **TASK-664 and TASK-665's `no_alloc`**: oscillator 1 a sample looping back and forth
+    // with a crossfaded seam and slices, oscillator 2 a dense sprayed granular cloud of sixteen
+    // unison copies, oscillator 3 a library multisample with round robins — 32 voices of them.
+    // Under the counter: notes struck past the pool (voices stolen), released at their own speeds
+    // (the sustain loop letting go), every loop mode, slice mode and kind turned between blocks
+    // as an automation lane turns them, and an all-off. ⚠ The samples arrive and the multisample
+    // renders outside the window, as the app hands them in off the audio thread.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::sample::{Layout, SampleZones};
+    use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
+    use wavelyne_dsp::devices::wavetable::kinds::FIRST_SLOT;
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let values: Vec<(usize, f64)> = vec![
+        (id("voices"), 32.0),
+        (id("env1_release"), 200.0),
+        (id("osc1_kind"), 1.0),
+        (id("osc1_loop_mode"), 2.0),
+        (id("osc1_loop_start"), 20.0),
+        (id("osc1_loop_end"), 70.0),
+        (id("osc1_loop_crossfade"), 60.0),
+        (id("osc1_slice_mode"), 1.0),
+        (id("osc1_unison"), 4.0),
+        (id("osc1_warp1"), 23.0),
+        (id("osc1_warp1_amount"), 40.0),
+        (id("osc2_on"), 1.0),
+        (id("osc2_kind"), 3.0),
+        (id("osc2_unison"), 16.0),
+        (id("osc2_grain_density"), 32.0),
+        (id("osc2_grain_size"), 30.0),
+        (id("osc2_grain_spray"), 40.0),
+        (id("osc2_grain_pitch_spray"), 5.0),
+        (id("osc2_grain_reverse"), 50.0),
+        (id("osc2_grain_chord"), 4.0),
+        (id("osc3_on"), 1.0),
+        (id("osc3_kind"), 2.0),
+        (id("osc3_loop_mode"), 4.0),
+        (id("osc3_round_robin"), 1.0),
+    ];
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let instrument = wavelyne_dsp::secretarium::catalogue()
+        .iter()
+        .find(|row| row.pitched)
+        .expect("a pitched instrument");
+    let mut zones = SampleZones::default();
+    zones.oscillators[0].slices = vec![0.0, 0.3, 0.6];
+    zones.oscillators[0].root = 57.0;
+    zones.oscillators[2].instrument = instrument.id.clone();
+    zones.oscillators[2].layout = Layout {
+        step: 12,
+        low: 36,
+        high: 84,
+        layers: 1,
+        takes: 2,
+        hold: 0.5,
+    };
+    let state = PatchState {
+        samples: zones,
+        ..PatchState::default()
+    };
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its patch"
+    );
+    let file: Vec<f32> = (0..48_000_u16)
+        .map(|n| (f32::from(n) * 0.031).sin() * 0.5)
+        .collect();
+    for oscillator in 0..2 {
+        synth.load_sample(
+            FIRST_SLOT + oscillator,
+            Some(std::sync::Arc::new(SampleData::from_lanes(
+                file.clone(),
+                file.clone(),
+                44_100.0,
+            ))),
+        );
+    }
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 128.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 2).unwrap_or(0),
+        seed: 3,
+        ..Context::default()
+    };
+    let full: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 3,
+            message: NoteMessage::on(36 + n, 0.3 + f32::from(n) / 50.0),
+        })
+        .collect();
+    let crowd: Vec<TimedNote> = (0..8_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 9,
+            message: NoteMessage::on(60 + n, 0.9),
+        })
+        .collect();
+    let release: Vec<TimedNote> = (0..24_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 5,
+            message: NoteMessage::off_with(36 + n, f32::from(n) / 23.0),
+        })
+        .chain([TimedNote {
+            frame: 200,
+            message: NoteMessage::AllOff,
+        }])
+        .collect();
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &full);
+    for block in 1..4 {
+        play(&mut synth, block, &[]);
+    }
+    let turns = [
+        (id("osc1_loop_mode"), 3.0),
+        (id("osc1_loop_mode"), 5.0),
+        (id("osc1_slice_mode"), 3.0),
+        (id("osc1_sample_speed"), -60.0),
+        (id("osc1_tempo_lock"), 1.0),
+        (id("osc2_grain_freeze"), 1.0),
+        (id("osc2_grain_sync"), 6.0),
+        (id("osc2_grain_window"), 8.0),
+        (id("osc3_timbre_shift"), 7.0),
+        (id("osc1_kind"), 3.0),
+        (id("osc2_kind"), 2.0),
+        (id("osc3_kind"), 1.0),
+    ];
+    let ((), counted) = armed(|| {
+        play(&mut synth, 4, &crowd);
+        for block in 5..12 {
+            play(&mut synth, block, &[]);
+        }
+        for (at, (index, value)) in turns.iter().enumerate() {
+            synth.set_param(*index, *value);
+            play(&mut synth, 12 + at, &crowd);
+        }
+        play(&mut synth, 30, &release);
+        for block in 31..40 {
+            play(&mut synth, block, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's sample kinds allocated on the audio thread: {counted:?}"
+    );
+}

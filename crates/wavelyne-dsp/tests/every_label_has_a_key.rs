@@ -158,7 +158,11 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +123 with Wavelyne Wavetable's Sample, Multisample and Granular modes (TASK-664,
+        // TASK-665): each oscillator's eighteen sample controls (Osc 1 Sample Start … Osc 1 Round
+        // Robin) and twenty-three granular ones (Osc 1 Grain Size … Osc 1 Warm Start), three
+        // oscillators of each. Translated in the fragment `m14-sample-granular.json`.
+        1_110,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
