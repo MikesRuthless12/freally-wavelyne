@@ -226,7 +226,7 @@ pub(crate) fn globals(params: &Params) -> Globals {
         density: params.get(G_SPECTRAL_DENSITY) / 100.0,
         detector_tilt: params.on(G_DETECTOR_TILT),
         auto_release: params.on(G_AUTO_RELEASE),
-        solo: (solo >= 1 && solo <= BANDS).then(|| solo - 1),
+        solo: (1..=BANDS).contains(&solo).then(|| solo - 1),
         solo_trigger: params.on(G_SOLO_SOURCE),
         pan: params.get(G_OUTPUT_PAN) / 100.0,
         pan_mid_side: params.on(G_PAN_MODE),

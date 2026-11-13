@@ -42,6 +42,16 @@ const MOST: usize = 65_536;
 /// How long the spectral auto threshold takes to follow a band, seconds.
 const AUTO_SECONDS: f64 = 2.0;
 
+/// The linear-phase frame — and latency — at Resolution `resolution` and `rate`.
+pub(super) fn linear_frame(resolution: usize, rate: f64) -> usize {
+    frame_at(RESOLUTIONS[resolution.min(RESOLUTIONS.len() - 1)], rate)
+}
+
+/// The spectral frames' length at `rate` — their latency in the minimum-phase modes.
+pub(super) fn grid_frame(rate: f64) -> usize {
+    frame_at(RESOLUTIONS[0], rate)
+}
+
 /// The frame a 48 kHz length `base` becomes at `rate`.
 pub(super) fn frame_at(base: usize, rate: f64) -> usize {
     #[allow(
@@ -540,7 +550,7 @@ fn smooth(levels: &[f64], width: usize, out: &mut [f64]) {
     let mut sum = 0.0;
     let mut low = 0;
     let mut high = 0;
-    for c in 0..n {
+    for (c, slot) in out.iter_mut().enumerate().take(n) {
         let want_low = c.saturating_sub(width);
         let want_high = (c + width + 1).min(n);
         while high < want_high {
@@ -553,7 +563,7 @@ fn smooth(levels: &[f64], width: usize, out: &mut [f64]) {
         }
         #[allow(clippy::cast_precision_loss)]
         let count = (high - low) as f64;
-        out[c] = sum / count;
+        *slot = sum / count;
     }
 }
 
@@ -590,14 +600,9 @@ impl Frames {
         }
     }
 
-    /// The spectral frames' length — their latency in the minimum-phase modes.
-    pub(super) fn grid(&self) -> usize {
-        self.work.grid
-    }
-
     /// The linear frame at Resolution `resolution`.
-    pub(super) fn linear_frame_for(&self, resolution: usize) -> usize {
-        frame_at(RESOLUTIONS[resolution.min(4)], self.work.rate)
+    fn linear_frame_for(&self, resolution: usize) -> usize {
+        linear_frame(resolution, self.work.rate)
     }
 
     /// Every buffer emptied, every movement at rest.

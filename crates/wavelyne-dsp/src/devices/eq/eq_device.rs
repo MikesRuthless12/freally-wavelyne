@@ -29,7 +29,7 @@
 //! the same curve to a millionth of a decibel, and the gliding of every knob the same 30 ms.
 
 use super::eq_bands::{shape_of, BandSetting, Chain, BANDS};
-use super::eq_frames::Frames;
+use super::eq_frames::{grid_frame, linear_frame, Frames};
 use super::eq_layout::{self, globals, Character, Globals, Mode, Place, W_AUTO_GAIN, W_OUTPUT};
 use crate::complex::Complex;
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
@@ -90,7 +90,9 @@ fn through(sections: &Sections, lane: &mut [State; MAX_SECTIONS], x: f64) -> f64
 pub(crate) struct EqDevice {
     params: Params,
     chain: Chain,
-    frames: Frames,
+    /// The frames (linear phase, spectral bands), allocated by `prepare` — ⚠ none before, so a
+    /// device built only to read its curve (the instance list's) costs no frames.
+    frames: Option<Frames>,
     rate: f64,
     max_block: usize,
     /// A control moved since the last block.
@@ -130,7 +132,7 @@ impl EqDevice {
         Self {
             params,
             chain: Chain::new(48_000.0),
-            frames: Frames::new(48_000.0),
+            frames: None,
             rate: 48_000.0,
             max_block: 512,
             dirty: true,
@@ -169,7 +171,9 @@ impl EqDevice {
         let g = self.globals;
         self.chain
             .set(&self.settings, Self::how(g.mode), g.bell_q, g.auto_release);
-        self.frames.touch();
+        if let Some(frames) = self.frames.as_mut() {
+            frames.touch();
+        }
         self.auto_gain_db = self.auto_gain();
         let output_db = self.params.get(W_OUTPUT) + self.auto_gain_db;
         self.output.set(level::from_db(output_db));
@@ -180,7 +184,7 @@ impl EqDevice {
         for path in self.dry.iter_mut() {
             path.set_delay(latency);
         }
-        let grid = self.frames.grid();
+        let grid = grid_frame(self.rate);
         for path in self.delta_delay.iter_mut() {
             path.set_delay(grid);
         }
@@ -295,12 +299,12 @@ impl EqDevice {
     fn latency(&self) -> usize {
         let g = globals(&self.params);
         if g.mode == Mode::Linear {
-            return self.frames.linear_frame_for(g.resolution);
+            return linear_frame(g.resolution, self.rate);
         }
         let spectral =
             (0..BANDS).any(|band| eq_layout::band_setting(&self.params, band, 1.0).is_spectral());
         if spectral {
-            self.frames.grid()
+            grid_frame(self.rate)
         } else {
             0
         }
@@ -340,7 +344,9 @@ impl EqDevice {
         let (spectral, keyed) = self.spectral_bands();
         if g.mode == Mode::Linear {
             self.chain.process(left, right, key, false, None);
-            self.frames.linear(left, right, key, &self.chain, &g, keyed);
+            if let Some(frames) = &mut self.frames {
+                frames.linear(left, right, key, &self.chain, &g, keyed);
+            }
         } else {
             let running = self.chain.any_running();
             if g.delta && running {
@@ -367,11 +373,12 @@ impl EqDevice {
                     shadow[..frames].fill(0.0);
                 }
             }
-            if spectral {
-                self.frames
-                    .spectral(left, right, key, &self.chain, &g, keyed);
-            } else {
-                self.frames.idle();
+            if let Some(frames) = &mut self.frames {
+                if spectral {
+                    frames.spectral(left, right, key, &self.chain, &g, keyed);
+                } else {
+                    frames.idle();
+                }
             }
             if g.delta {
                 let [shadow_left, shadow_right] = &self.shadow;
@@ -410,13 +417,13 @@ impl EqDevice {
             let soloed_band = g.solo.unwrap_or(0);
             let keyed_trigger = g.solo_trigger && self.settings[soloed_band].external;
             for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-                for at in 0..frames {
+                for (at, out) in lane.iter_mut().enumerate().take(frames) {
                     let x = match (keyed_trigger, key) {
                         (true, Some(lanes)) => lanes[channel].get(at).copied().unwrap_or(0.0),
                         (true, None) => 0.0,
                         (false, _) => self.held[channel][at],
                     };
-                    lane[at] = through(&self.solo, &mut self.solo_lanes[channel], x);
+                    *out = through(&self.solo, &mut self.solo_lanes[channel], x);
                 }
             }
         }
@@ -510,6 +517,13 @@ impl EqDevice {
     /// and the panel draws: the bands as they are now (a dynamic band where its ear has moved it),
     /// solo or delta where on, the mix and the output.
     fn curve(&self, freq_hz: f64) -> f64 {
+        let mut out = [0.0];
+        self.curve_into(&[freq_hz], &mut out);
+        out[0]
+    }
+
+    /// [`Self::curve`] at every frequency of `freqs`, into `out` — every band designed once.
+    fn curve_into(&self, freqs: &[f64], out: &mut [f64]) {
         let (g, settings) = eq_layout::read(&self.params);
         let how = Self::how(g.mode);
         let mut offsets = [0.0; BANDS];
@@ -534,35 +548,39 @@ impl EqDevice {
         };
         let linear = g.mode == Mode::Linear;
         let l_in = if g.mid_side_mics { 2.0 } else { 1.0 };
-        let mut out = if let Some(band) = g.solo {
+        let region = g.solo.map(|band| {
             let set = &settings[band];
             let shape = shape_of(set, set.freq_hz, set.gain_db, set.q, g.bell_q);
-            let region = if g.solo_trigger {
+            if g.solo_trigger {
                 eqdesign::detector(&shape, set.listen, self.rate)
             } else {
                 eqdesign::solo_region(&shape, self.rate)
-            };
-            region.response(freq_hz, self.rate) * l_in
-        } else {
-            let (full, _) = self.respond(&design(true), freq_hz, linear);
-            if g.delta {
-                let (still, _) = self.respond(&design(false), freq_hz, linear);
-                full - still
-            } else {
-                full
             }
-        };
-        if !g.delta {
-            let m = g.mix.clamp(0.0, 1.0);
-            out = out * m + Complex::new((1.0 - m) * l_in, 0.0);
-        }
+        });
+        let moving = design(true);
+        let still = if g.delta { Some(design(false)) } else { None };
         let output_db = self.params.get(W_OUTPUT) + self.auto_gain_db;
         let pan_left = (1.0 - g.pan.clamp(-1.0, 1.0)).min(1.0);
-        let db = 20.0 * (out.abs() * pan_left).max(1e-15).log10() + output_db;
-        if db.is_finite() {
-            db.max(CURVE_FLOOR_DB)
-        } else {
-            CURVE_FLOOR_DB
+        for (slot, freq_hz) in out.iter_mut().zip(freqs) {
+            let mut heard = if let Some(region) = &region {
+                region.response(*freq_hz, self.rate) * l_in
+            } else {
+                let (full, _) = self.respond(&moving, *freq_hz, linear);
+                match &still {
+                    Some(still) => full - self.respond(still, *freq_hz, linear).0,
+                    None => full,
+                }
+            };
+            if !g.delta {
+                let m = g.mix.clamp(0.0, 1.0);
+                heard = heard * m + Complex::new((1.0 - m) * l_in, 0.0);
+            }
+            let db = 20.0 * (heard.abs() * pan_left).max(1e-15).log10() + output_db;
+            *slot = if db.is_finite() {
+                db.max(CURVE_FLOOR_DB)
+            } else {
+                CURVE_FLOOR_DB
+            };
         }
     }
 
@@ -633,12 +651,13 @@ pub fn unpack_movement(readings: &[f32; READINGS], band: usize) -> f64 {
     f64::from(step) / 4.0 - 32.0
 }
 
-/// ⛔⛔ **An `Wavelyne EQ`'s curve from its stored controls alone**, dB at `freq_hz` — what the
-/// project's instance list draws for every EQ in it without a running device (TASK-621's
+/// ⛔⛔ **An `Wavelyne EQ`'s curve from its stored controls alone**, dB at each of `freqs` — what
+/// the project's instance list draws for every EQ in it without a running device (TASK-621's
 /// `devices.eq.instances`): the bands standing still in the mode they ask for, the auto gain, the
-/// mix and the output. ⚠ Controls missing from `params` (an older project) are their defaults.
+/// mix and the output. Every band designed once for the whole curve, and no frames allocated.
+/// ⚠ Controls missing from `params` (an older project) are their defaults.
 #[must_use]
-pub fn curve_from_params(params: &[f64], freq_hz: f64, sample_rate: f64) -> Option<f64> {
+pub fn curve_from_params(params: &[f64], freqs: &[f64], sample_rate: f64) -> Option<Vec<f64>> {
     let spec = crate::registry::find("eq")?;
     let mut device = EqDevice::new(spec);
     device.rate = crate::devices::usable_rate(sample_rate);
@@ -646,7 +665,9 @@ pub fn curve_from_params(params: &[f64], freq_hz: f64, sample_rate: f64) -> Opti
         device.params.set(index, *value);
     }
     device.refresh();
-    Some(device.curve(freq_hz))
+    let mut out = vec![0.0; freqs.len()];
+    device.curve_into(freqs, &mut out);
+    Some(out)
 }
 
 impl StockDevice for EqDevice {
@@ -659,13 +680,14 @@ impl StockDevice for EqDevice {
         self.rate = rate;
         self.max_block = max_block.max(1);
         self.chain = Chain::new(rate);
-        self.frames = Frames::new(rate);
-        let longest = self.frames.linear_frame_for(4).max(self.frames.grid());
+        self.frames = Some(Frames::new(rate));
+        let grid = grid_frame(rate);
+        let longest = linear_frame(usize::MAX, rate).max(grid);
         for path in self.dry.iter_mut() {
             path.prepare(longest + 1);
         }
         for path in self.delta_delay.iter_mut() {
-            path.prepare(self.frames.grid() + 1);
+            path.prepare(grid + 1);
         }
         self.held = [vec![0.0; self.max_block], vec![0.0; self.max_block]];
         self.shadow = [vec![0.0; self.max_block], vec![0.0; self.max_block]];
@@ -694,7 +716,9 @@ impl StockDevice for EqDevice {
 
     fn reset(&mut self) {
         self.jump();
-        self.frames.reset();
+        if let Some(frames) = self.frames.as_mut() {
+            frames.reset();
+        }
         for path in self.dry.iter_mut().chain(self.delta_delay.iter_mut()) {
             path.reset();
         }
@@ -717,9 +741,11 @@ impl StockDevice for EqDevice {
     fn readings(&self, out: &mut [f32; READINGS]) -> bool {
         let mut movements = [0.0; BANDS];
         self.chain.offsets(&mut movements);
-        for (band, deepest) in self.frames.deepest().iter().enumerate() {
-            if self.settings[band].is_spectral() {
-                movements[band] = *deepest;
+        if let Some(frames) = &self.frames {
+            for (band, deepest) in frames.deepest().iter().enumerate() {
+                if self.settings[band].is_spectral() {
+                    movements[band] = *deepest;
+                }
             }
         }
         pack_movements(&movements, out);
@@ -1424,9 +1450,10 @@ mod tests {
         for (index, value) in &settings {
             stored[*index] = *value;
         }
-        for probe in [100.0, 5_000.0, 15_000.0] {
-            let drawn = curve_from_params(&stored, probe, RATE).expect("a curve");
-            let live = device.curve_db_at(probe).expect("a curve");
+        let probes = [100.0, 5_000.0, 15_000.0];
+        let drawn = curve_from_params(&stored, &probes, RATE).expect("a curve");
+        for (probe, drawn) in probes.iter().zip(drawn) {
+            let live = device.curve_db_at(*probe).expect("a curve");
             assert!(
                 (drawn - live).abs() < 1e-9,
                 "at {probe}: {drawn} against {live}"
@@ -1434,7 +1461,8 @@ mod tests {
         }
         // ⚠ An older project's shorter list draws its stored bands, the rest at their defaults.
         let old = [2.0, 1_000.0, 6.0, 1.0];
-        assert!((curve_from_params(&old, 1_000.0, RATE).expect("a curve") - 6.0).abs() < 1e-6);
+        let at_1k = curve_from_params(&old, &[1_000.0], RATE).expect("a curve");
+        assert!((at_1k[0] - 6.0).abs() < 1e-6);
     }
 
     #[test]

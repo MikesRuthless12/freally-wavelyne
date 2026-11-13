@@ -431,10 +431,7 @@ pub fn grab(spectrum: &[(f64, f64)], at_hz: f64, reach: f64) -> Option<Grabbed> 
     let edge = |step: isize| -> (usize, f64) {
         let mut at = peak;
         let mut lowest = top;
-        loop {
-            let Some(next) = at.checked_add_signed(step).filter(|n| *n < spectrum.len()) else {
-                break;
-            };
+        while let Some(next) = at.checked_add_signed(step).filter(|n| *n < spectrum.len()) {
             if (spectrum[next].0 / freq_hz).log2().abs() > 2.0 * reach.max(0.1) {
                 break;
             }
