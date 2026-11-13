@@ -996,41 +996,44 @@ mod tests {
         assert!(c.abs() < 0.08, "the comb at 200 % reads {c:.3}");
     }
 
-    /// The spread of `x`'s level over `probes`, dB: the highest less the lowest.
-    fn ripple_db(x: &[f64], probes: &[f64]) -> f64 {
-        let levels: Vec<f64> = probes.iter().map(|hz| level_at(x, *hz)).collect();
-        let hi = levels.iter().copied().fold(f64::MIN, f64::max);
-        let lo = levels.iter().copied().fold(f64::MAX, f64::min);
-        20.0 * (hi / lo).log10()
-    }
-
-    /// ⛔ **The comb is the coloured one**: one channel of a widened mono sweep of tones is
-    /// rippled several decibels more by the comb than by the smooth copy — the difference a
-    /// listener hears as "phasey".
+    /// ⛔ **The comb is a comb**: at 200 % on a mono source each channel is `m + m(t − τ)` within
+    /// the mid band, so it is nulled near the odd multiples of `1/(2τ)` — the band filters'
+    /// phase moves each null by a few hertz — and doubled half way between: regular notches,
+    /// `1/τ` apart, which a listener hears as phasey. The mid band's delay at the default
+    /// Strength is 83 whole samples (578.3 Hz between nulls). ▶ Measured, both copies ripple
+    /// one channel about as much (8.9 dB over a sweep of tones at 100 %); the comb's notches are
+    /// regular and the smooth copy's are not, which is the difference.
     #[test]
-    fn the_comb_colours_each_channel_more_than_the_smooth_copy() {
-        let n = 48_000;
-        let probes: Vec<f64> = (0..24).map(|i| 300.0 * 1.12f64.powi(i)).collect();
-        let x: Vec<f64> = (0..n)
-            .map(|i| {
-                #[allow(clippy::cast_precision_loss)]
-                let t = i as f64 / RATE;
-                probes.iter().map(|hz| (TAU * hz * t).sin()).sum::<f64>() * 0.02
-            })
-            .collect();
+    fn the_comb_flavour_notches_each_channel_at_regular_intervals() {
+        let n = 24_000;
+        let tau = (BASE_MS[0] * BAND_SCALE[1] * STRENGTH.2 * 0.001 * RATE).round();
+        let spacing = RATE / tau;
         let settings = WidenSettings {
-            widths: [1.0; BANDS],
+            widths: [2.0; BANDS],
             ..WidenSettings::default()
         };
-        let (smooth, _) = widened_as(Flavour::Smooth, settings, &x, &x);
-        let (combed, _) = widened_as(Flavour::Comb, settings, &x, &x);
-        let tail = 24_000..n;
-        let (a, b) = (
-            ripple_db(&smooth[tail.clone()], &probes),
-            ripple_db(&combed[tail], &probes),
-        );
-        assert!(b > 3.0, "the comb rippled one channel by only {b:.2} dB");
-        assert!(b > a, "the comb ({b:.2} dB) is no more coloured than the smooth copy ({a:.2})");
+        let level = |hz: f64| {
+            let x = sine(hz, 0.5, n);
+            let (l, _) = widened_as(Flavour::Comb, settings, &x, &x);
+            20.0 * (level_at(&l[n / 2..], hz) / 0.5).log10()
+        };
+        let mut nulls = Vec::new();
+        for k in [2.0, 3.0, 4.0] {
+            let predicted = (2.0 * k + 1.0) * spacing / 2.0;
+            // The deepest point within 80 Hz of the prediction, in 2 Hz steps.
+            let (at, depth) = (-40..=40)
+                .map(|step| predicted + 2.0 * f64::from(step))
+                .map(|hz| (hz, level(hz)))
+                .fold((0.0, f64::MAX), |best, probe| if probe.1 < best.1 { probe } else { best });
+            assert!(depth < -20.0, "the comb near {predicted:.1} Hz reaches only {depth:.1} dB");
+            let peak = level(at + spacing / 2.0);
+            assert!((peak - 6.02).abs() < 1.0, "half way on, {peak:.2} dB rather than +6");
+            nulls.push(at);
+        }
+        for pair in nulls.windows(2) {
+            let apart = pair[1] - pair[0];
+            assert!((apart - spacing).abs() < 10.0, "nulls {apart:.1} Hz apart, not {spacing:.1}");
+        }
     }
 
     /// ⛔ At rest only when it adds nothing — the door `Wavelyne Utility` skips it through.

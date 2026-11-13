@@ -66,8 +66,8 @@
 //! ## The order, written down (`the_stages_run_in_the_order_written_down`)
 //!
 //! Decode (the M/S matrix's) → swap → polarity → gain and balance → phase rotation → mid and side
-//! trims → **Spread** → **Width and the mono fold** → **Asymmetry** → **Image Rotation** → Encode
-//! → the DC filter → the meters. ⚠ Swap stays ahead of polarity and Balance ahead of Width, as
+//! trims → **Spread** → **Width and the mono fold** → **Mid Pan and Side Pan** → **Asymmetry** →
+//! **Image Rotation** → Encode → the DC filter → the meters. ⚠ Swap stays ahead of polarity and Balance ahead of Width, as
 //! they always were, so a project saved before M12 sounds as it did; Asymmetry and Image
 //! Rotation, which together lean the image as a balance would, act after the width.
 
@@ -116,14 +116,21 @@ pub(crate) mod utility {
     pub(super) const IMAGE_ROTATION: usize = 15;
     /// The fixed mid/side matrix: Off, Encode or Decode.
     pub(super) const MS_MATRIX: usize = 16;
+    /// The mid placed on its own, −1 … 1.
+    pub(super) const MID_PAN: usize = 17;
+    /// The side placed on its own, −1 … 1.
+    pub(super) const SIDE_PAN: usize = 18;
     /// How many controls it has.
     #[cfg(test)]
-    pub(super) const COUNT: usize = MS_MATRIX + 1;
+    pub(super) const COUNT: usize = SIDE_PAN + 1;
 
     /// ⛔ **The image controls** — what a neutral reset of the image puts back to its default,
     /// leaving Gain, the polarities, Swap, the DC filter, the meter and the matrix alone (the
-    /// face's reset; `a_neutral_image_is_the_input_again`).
-    pub(crate) const IMAGE: [usize; 9] = [
+    /// face's reset, a later task: `balance`, `width`, `mono_below`, `mid_trim`, `side_trim`,
+    /// `rotate`, `spread`, `asymmetry`, `image_rotation`, `mid_pan`, `side_pan`), proven a
+    /// return to the input by `a_neutral_image_is_the_input_again`.
+    #[cfg(test)]
+    pub(crate) const IMAGE: [usize; 11] = [
         BALANCE,
         WIDTH,
         MONO_BELOW,
@@ -133,6 +140,8 @@ pub(crate) mod utility {
         SPREAD,
         ASYMMETRY,
         IMAGE_ROTATION,
+        MID_PAN,
+        SIDE_PAN,
     ];
 }
 
@@ -204,6 +213,9 @@ pub(crate) struct Utility {
     asymmetry: Smoothed,
     /// Image Rotation, radians, smoothed.
     image_angle: Smoothed,
+    /// Mid Pan and Side Pan, smoothed.
+    mid_pan: Smoothed,
+    side_pan: Smoothed,
     /// The four levels' running mean squares: left, right, mid, side.
     powers: [f64; 4],
     /// The levels' step per sample (the meter's time).
@@ -232,6 +244,8 @@ impl Utility {
             spreading: false,
             asymmetry: Smoothed::glide(0.0),
             image_angle: Smoothed::glide(0.0),
+            mid_pan: Smoothed::glide(0.0),
+            side_pan: Smoothed::glide(0.0),
             powers: [0.0; 4],
             power_step: 0.0,
         }
@@ -350,6 +364,8 @@ impl StockDevice for Utility {
             &mut self.side,
             &mut self.asymmetry,
             &mut self.image_angle,
+            &mut self.mid_pan,
+            &mut self.side_pan,
         ] {
             glide.prepare(sample_rate);
         }
@@ -376,6 +392,8 @@ impl StockDevice for Utility {
         self.asymmetry.jump(self.asymmetry_target());
         self.image_angle
             .jump(self.params.get(utility::IMAGE_ROTATION).to_radians());
+        self.mid_pan.jump(self.params.get(utility::MID_PAN));
+        self.side_pan.jump(self.params.get(utility::SIDE_PAN));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -488,6 +506,8 @@ impl Utility {
         self.asymmetry.set(self.asymmetry_target());
         self.image_angle
             .set(self.params.get(utility::IMAGE_ROTATION).to_radians());
+        self.mid_pan.set(self.params.get(utility::MID_PAN));
+        self.side_pan.set(self.params.get(utility::SIDE_PAN));
 
         let seconds = self.params.get(utility::METER_TIME) / 1_000.0;
         if (seconds - self.meter_seconds).abs() > f64::EPSILON {
@@ -568,8 +588,20 @@ impl Utility {
             });
         }
 
-        // ── Asymmetry, then Image Rotation: after the width ──────────────
+        // ── Mid Pan and Side Pan, Asymmetry, then Image Rotation: after the width ──
         // ⛔ Each skipped while it rests on nothing, so the defaults stay bit for bit.
+        if !(self.mid_pan.rests_at(0.0) && self.side_pan.rests_at(0.0)) {
+            for index in 0..frames {
+                // ⚠ The balance law on each: unity at centre, one side taken down.
+                let (mid_left, mid_right) = level::balance_gains(self.mid_pan.advance());
+                let (side_left, side_right) = level::balance_gains(self.side_pan.advance());
+                let (l, r) = (left_lane[index], right_lane[index]);
+                let mid = 0.5 * (l + r);
+                let side = 0.5 * (l - r);
+                left_lane[index] = mid.mul_add(mid_left, side * side_left);
+                right_lane[index] = mid.mul_add(mid_right, -side * side_right);
+            }
+        }
         if !self.asymmetry.rests_at(0.0) {
             for index in 0..frames {
                 let a = self.asymmetry.advance();
@@ -628,10 +660,36 @@ mod tests {
             (utility::ASYMMETRY, "asymmetry"),
             (utility::IMAGE_ROTATION, "image_rotation"),
             (utility::MS_MATRIX, "ms_matrix"),
+            (utility::MID_PAN, "mid_pan"),
+            (utility::SIDE_PAN, "side_pan"),
         ] {
             assert_eq!(spec.params[index].id, id, "index {index}");
         }
         assert_eq!(spec.params.len(), utility::COUNT);
+    }
+
+    /// ⛔ **Mid Pan and Side Pan place each on its own**: a centred sound panned hard right by
+    /// Mid Pan leaves the left; a pure side panned hard left by Side Pan leaves the right; and
+    /// each leaves the other alone.
+    #[test]
+    fn the_mid_and_the_side_pan_on_their_own() {
+        let n = 8_192;
+        let x = sine(400.0, 0.4, n, GATE_RATE);
+        let inverted: Vec<f64> = x.iter().map(|s| -s).collect();
+        let run = |controls: &[(usize, f64)], l: &[f64], r: &[f64]| {
+            let mut device =
+                registry::build_with("utility", controls, GATE_RATE, 512).expect("it builds");
+            render_stereo(device.as_mut(), l, r, 256)
+        };
+        let (l, r) = run(&[(utility::MID_PAN, 1.0)], &x, &x);
+        assert!(l.iter().all(|s| s.abs() < 1e-12), "the mid stayed on the left");
+        assert!(r.iter().zip(&x).all(|(a, b)| (a - b).abs() < 1e-12), "the mid moved on the right");
+        let (l, r) = run(&[(utility::SIDE_PAN, -1.0)], &x, &inverted);
+        assert!(r.iter().all(|s| s.abs() < 1e-12), "the side stayed on the right");
+        assert!(l.iter().zip(&x).all(|(a, b)| (a - b).abs() < 1e-12), "the side moved on the left");
+        // Each alone: Side Pan leaves a centred sound where it was.
+        let (l, r) = run(&[(utility::SIDE_PAN, 1.0)], &x, &x);
+        assert!(l.iter().chain(&r).zip(x.iter().chain(&x)).all(|(a, b)| (a - b).abs() < 1e-12));
     }
 
     // ── M12's TASK-633 ───────────────────────────────────────────────────

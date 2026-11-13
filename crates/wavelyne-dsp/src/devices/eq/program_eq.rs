@@ -101,9 +101,10 @@ const MID_DIP_Q: f64 = 1.4;
 const REST_LIFT_DB: [f64; 4] = [0.4, 0.6, 0.8, 1.0];
 /// Where the rest lift's shelf sits.
 const REST_LIFT_HZ: f64 = 10_000.0;
-/// ⛔ **The output transformer's loss**: a shelf that is −0.6 dB at 20 kHz and a tenth of that
-/// at 10 kHz.
-const TRANSFORMER_LOSS: (f64, f64, f64) = (16_000.0, 0.5, -1.2);
+/// ⛔ **The output transformer's loss**: a gentle shelf (16 kHz, Q 0.5, −0.6 dB) that is about
+/// −0.5 dB at 20 kHz and a tenth of a decibel at 10 kHz — a loss above about 10 kHz
+/// (`the_tube_colours_network_lifts_the_top_and_its_transformer_rolls_it_off`).
+const TRANSFORMER_LOSS: (f64, f64, f64) = (16_000.0, 0.5, -0.6);
 
 /// The tone section's mid band's base Q, before its family and width move it.
 const TONE_MID_Q: f64 = 0.9;
@@ -1851,6 +1852,45 @@ mod tests {
         }
     }
 
+    /// ⛔ **The tube colour's network at rest and its transformer**: the transformer's loss is
+    /// about half a decibel at 20 kHz and a tenth at 10 kHz; the network's lift at rest moves
+    /// with the low corner selected, and goes with the EQ when EQ In is off.
+    #[test]
+    fn the_tube_colours_network_lifts_the_top_and_its_transformer_rolls_it_off() {
+        let transformer = with(&[(program_eq::STAGE, 7.0)]);
+        let at_20k = transformer.curve_db_at(20_000.0).expect("draws");
+        let at_10k = transformer.curve_db_at(10_000.0).expect("draws");
+        assert!((at_20k - -0.5).abs() < 0.1, "the loss at 20 kHz: {at_20k:.3}");
+        assert!((-0.15..0.0).contains(&at_10k), "the loss at 10 kHz: {at_10k:.3}");
+        let lifts: Vec<f64> = (0..4)
+            .map(|corner| {
+                with(&[(program_eq::STAGE, 1.0), (program_eq::LOW_FREQ, f64::from(corner))])
+                    .curve_db_at(14_000.0)
+                    .expect("draws")
+            })
+            .collect();
+        assert!(lifts.windows(2).all(|w| w[1] > w[0]), "{lifts:?}");
+        assert!(lifts[3] - lifts[0] > 0.3, "{lifts:?}");
+        let out = with(&[(program_eq::STAGE, 1.0), (program_eq::EQ_IN, 0.0)]);
+        let bare = out.curve_db_at(14_000.0).expect("draws");
+        let loss = with(&[(program_eq::STAGE, 7.0)]).curve_db_at(14_000.0).expect("draws");
+        assert!((bare - loss).abs() < 1e-9, "EQ out kept the lift at rest: {bare} vs {loss}");
+    }
+
+    /// ⛔ **Drive is character, not level**: driven 12 dB into each stage, a quiet tone comes
+    /// out within half a decibel of where it went in.
+    #[test]
+    fn drive_colours_without_getting_louder() {
+        let tone = sine(1_000.0, 0.05, 48_000, GATE_RATE);
+        for stage in [0.0, 1.0, 2.0, 4.0] {
+            let mut device = with(&[(program_eq::STAGE, stage), (program_eq::DRIVE, 12.0)]);
+            let (left, _) = render_stereo(device.as_mut(), &tone, &tone, 480);
+            let level = crate::testing::magnitude_at(&left[24_000..], 1_000.0, GATE_RATE);
+            let db = 20.0 * (level / 0.05).log10();
+            assert!(db.abs() < 0.5, "colour {stage} moved the level {db:.2} dB");
+        }
+    }
+
     /// ⛔ **Boost Saturation colours what the boosts add and leaves a cut clean**: with only a
     /// cut, nothing changes; with a boost hit hard, harmonics appear.
     #[test]
@@ -1917,7 +1957,7 @@ mod tests {
             .iter()
             .zip(&a_r)
             .fold(0.0_f64, |most, (l, r)| most.max((l - r).abs()));
-        assert!(apart > 1e-5 && apart < 0.05, "the two channels differ by {apart}");
+        assert!((1e-5..0.05).contains(&apart), "the two channels differ by {apart}");
         let mut other = controls;
         other[3].1 = 8.0;
         let (c_l, _) = render(&other);
@@ -1936,7 +1976,7 @@ mod tests {
         let tone = sine(1_000.0, 0.1, 48_000, GATE_RATE);
         let (l, _) = render_stereo(device.as_mut(), &tone, &tone, 480);
         let hum = crate::testing::magnitude_at(&l[24_000..], 50.0, GATE_RATE);
-        assert!(hum > 1e-5 && hum < 1e-4, "the 50 Hz hum read {hum:e}");
+        assert!((1e-5..1e-4).contains(&hum), "the 50 Hz hum read {hum:e}");
     }
 
     /// ⛔ **The order written down**: the make-up stage after the EQ — the same EQ boost into a

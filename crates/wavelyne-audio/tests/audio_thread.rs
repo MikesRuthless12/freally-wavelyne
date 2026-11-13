@@ -4676,3 +4676,201 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         "⛔ Wavelyne Wavetable allocated on the audio thread at full polyphony: {counted:?}"
     );
 }
+
+#[test]
+fn the_program_eq_the_channel_strip_and_the_utility_allocate_nothing_on_any_path() {
+    // ⛔⛔ **M12's TASK-628, TASK-629 and TASK-633: every new path at once.** The roster sweep
+    // moves one control at a time from the defaults, so a Channel Strip with its console, both
+    // dynamics, the dynamic bands, the saturation, the EQ in the key and the external key all
+    // running together — or a Program EQ with every section, a colour and the variation — is
+    // a combination it never reaches. Each is built, set, warmed (a redesign after a move runs
+    // on the first block) and then measured over a plain block and a keyed one; then a control
+    // is moved while armed, so the redesign itself is under the counter too.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const BLOCK: usize = 512;
+    let index = |type_id: &str, id: &str| -> usize {
+        registry::find(type_id)
+            .and_then(|spec| spec.index_of(id))
+            .unwrap_or_else(|| panic!("{type_id} has no control {id}"))
+    };
+    let mut cases: Vec<(&str, Vec<(&str, f64)>)> = Vec::new();
+    // The Program EQ: every section, then each colour driven, the EQ out, the variation.
+    let every_section = vec![
+        ("low_boost", 8.0),
+        ("low_cut", 6.0),
+        ("high_boost", 5.0),
+        ("high_cut", 4.0),
+        ("low_peak", 4.0),
+        ("dip", 5.0),
+        ("high_peak", 3.0),
+        ("tone_low", 6.0),
+        ("tone_mid", -4.0),
+        ("tone_high", 5.0),
+        ("tone_low_phase", 1.0),
+        ("tone_steps", 1.0),
+        ("air", 6.0),
+        ("tilt", 3.0),
+        ("tilt_mode", 1.0),
+        ("high_pass", 40.0),
+        ("high_pass_slope", 1.0),
+        ("low_pass", 12_000.0),
+        ("low_pass_slope", 1.0),
+        ("boost_saturation", 1.0),
+        ("auto_gain", 1.0),
+        ("variation", 1.0),
+        ("seed", 42.0),
+        ("hum", 2.0),
+        ("mid_side", 1.0),
+        ("drive", 12.0),
+    ];
+    for stage in 0..10 {
+        let mut controls = every_section.clone();
+        controls.push(("stage", f64::from(stage)));
+        controls.push(("tone_curve", f64::from(stage % 6)));
+        cases.push(("program_eq", controls));
+    }
+    cases.push(("program_eq", vec![("eq_in", 0.0), ("stage", 9.0), ("hum", 1.0)]));
+    // The Channel Strip: each family, each compressor character, each console, every section.
+    for family in 0..8 {
+        let controls = vec![
+            ("eq_family", f64::from(family)),
+            ("low_gain", 6.0),
+            ("low_mid_gain", -5.0),
+            ("high_mid_gain", 4.0),
+            ("high_gain", 3.0),
+            ("graphic_250", 4.0),
+            ("graphic_4k", -3.0),
+            ("low_shape", f64::from(family % 3)),
+            ("high_shape", f64::from((family + 1) % 3)),
+            ("split_q", 1.0),
+            ("low_mid_range", 1.0),
+            ("high_mid_range", 1.0),
+            ("eq_channels", f64::from(family % 3)),
+            ("hp_slope", f64::from(family % 4)),
+            ("low_pass", 9_000.0),
+            ("lp_slope", f64::from((family + 2) % 4)),
+            ("low_resonance", f64::from(family % 3)),
+            ("section_order", f64::from(family * 17)),
+            ("eq_to_key", f64::from(family % 3)),
+            ("comp_on", 1.0),
+            ("comp_character", f64::from(family % 6)),
+            ("comp_threshold", -30.0),
+            ("comp_attack_mode", f64::from(family % 3)),
+            ("comp_release_mode", f64::from((family + 1) % 3)),
+            ("comp_key_hp", 120.0),
+            ("comp_key_shelf", 6.0),
+            ("comp_key_bell", -6.0),
+            ("comp_mix", 60.0),
+            ("gate_on", 1.0),
+            ("gate_mode", f64::from(family % 2)),
+            ("gate_threshold", -20.0),
+            ("gate_invert", f64::from((family / 2) % 2)),
+            ("gate_key_hp", 200.0),
+            ("gate_key_lp", 8_000.0),
+            ("dyn_stereo", f64::from(family % 3)),
+            ("external_key", f64::from(family % 2)),
+            ("key_listen", f64::from(family % 3)),
+            ("dyn1_on", 1.0),
+            ("dyn1_shape", f64::from(family % 4)),
+            ("dyn1_threshold", -40.0),
+            ("dyn2_on", 1.0),
+            ("dyn2_shape", f64::from((family + 2) % 4)),
+            ("dyn2_threshold", -40.0),
+            ("sat_character", f64::from(family % 4)),
+            ("sat_amount", 60.0),
+            ("console", f64::from(family % 5)),
+            ("console_stage", f64::from(family % 2)),
+            ("drive", 9.0),
+            ("mic_input", 1.0),
+            ("preamp_gain", 20.0),
+            ("console_channel", f64::from(family + 3)),
+            ("matched_pair", f64::from(family % 2)),
+            ("input_trim", 3.0),
+            ("polarity", 1.0),
+            ("monitor", f64::from(family % 6)),
+        ];
+        cases.push(("channel_strip", controls));
+    }
+    // The Utility: Spread in both styles, Asymmetry, Image Rotation, the matrix both ways.
+    for (style, matrix) in [(0.0, 1.0), (1.0, 2.0)] {
+        cases.push((
+            "utility",
+            vec![
+                ("spread", 80.0),
+                ("spread_style", style),
+                ("asymmetry", -60.0),
+                ("image_rotation", 20.0),
+                ("ms_matrix", matrix),
+                ("width", 150.0),
+                ("mono_below", 150.0),
+                ("rotate", 45.0),
+                ("dc_filter", 1.0),
+                ("mid_trim", 2.0),
+                ("mid_pan", 0.4),
+                ("side_pan", -0.3),
+            ],
+        ));
+    }
+
+    let context = Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 120.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let signal = |n: usize, hz: f64| -> f64 {
+        #[allow(clippy::cast_precision_loss)]
+        let at = (n % BLOCK) as f64 / 48_000.0;
+        0.5 * (core::f64::consts::TAU * hz * at).sin()
+    };
+    let key: Vec<f64> = (0..BLOCK).map(|n| signal(n, 90.0)).collect();
+    // ⚠ The lanes are reserved here, outside every armed window, and only refilled inside.
+    let mut lanes = vec![0.0_f64; BLOCK * CHANNELS];
+    let run = |device: &mut dyn StockDevice, lanes: &mut [f64], keyed: bool| {
+        for (n, sample) in lanes.iter_mut().enumerate() {
+            *sample = signal(n, 220.0);
+        }
+        let (head, rest) = lanes.split_at_mut(BLOCK);
+        let mut block = DeviceBlock {
+            lanes: [head, rest],
+            notes: &[],
+            context,
+        };
+        if keyed {
+            device.process_keyed(&mut block, [key.as_slice(), key.as_slice()]);
+        } else {
+            device.process(&mut block);
+        }
+    };
+    let mut checked = 0_usize;
+    let mut dirty: Vec<String> = Vec::new();
+    for (type_id, controls) in &cases {
+        let mut device = registry::build(type_id, 48_000.0, BLOCK).expect("built");
+        for (id, value) in controls {
+            device.set_param(index(type_id, id), *value);
+        }
+        device.reset();
+        run(device.as_mut(), &mut lanes, false);
+        run(device.as_mut(), &mut lanes, true);
+        let moved = index(type_id, controls[0].0);
+        let ((), counted) = armed(|| {
+            run(device.as_mut(), &mut lanes, false);
+            run(device.as_mut(), &mut lanes, true);
+            // ⚠ A control moved while armed: the redesign on the next block is measured.
+            device.set_param(moved, controls[0].1 * 0.5);
+            run(device.as_mut(), &mut lanes, true);
+        });
+        checked += 1;
+        if !counted.is_clean() {
+            dirty.push(format!("{type_id} {controls:?}: {counted:?}"));
+        }
+    }
+    assert!(
+        dirty.is_empty(),
+        "⛔ on the audio thread:\n  {}",
+        dirty.join("\n  ")
+    );
+    assert!(checked >= 21, "only {checked} combinations were measured");
+}

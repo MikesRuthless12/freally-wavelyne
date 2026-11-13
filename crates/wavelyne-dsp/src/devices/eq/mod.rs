@@ -164,7 +164,7 @@ mod tests {
             "high_freq"
         );
         assert_eq!(channel_strip.params[channel_strip::OUTPUT].id, "output");
-        assert_eq!(channel_strip.params.len(), channel_strip::OUTPUT + 1);
+        assert_eq!(channel_strip.params.len(), channel_strip::COUNT);
     }
 
     #[test]
