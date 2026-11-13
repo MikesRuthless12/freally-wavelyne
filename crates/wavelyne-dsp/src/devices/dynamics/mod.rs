@@ -39,6 +39,12 @@ pub(crate) use bus_compressor::BusCompressor;
 pub(crate) use compressor::Compressor;
 pub(crate) use de_esser::DeEsser;
 pub(crate) use gate::Gate;
+// ⛔ TASK-627: the one gate engine, which `Wavelyne Smart Gate` runs on too.
+pub(crate) use gate::{key_sample, GateLane, GateLaw, GateSettings, GateStyle, KeyFilter};
+#[cfg(test)]
+pub(crate) use test_util::decaying_tone;
+#[cfg(test)]
+pub(crate) use gate::{expansion_db, SLOPES as GATE_SLOPE_NAMES, STYLES as GATE_STYLE_NAMES};
 pub(crate) use limiter::Limiter;
 pub(crate) use transient_shaper::TransientShaper;
 
@@ -223,9 +229,21 @@ mod tests {
                 "sidechain_lpf",
                 "listen",
                 "mix",
+                // ⛔ TASK-627, appended.
+                "style",
+                "knee",
+                "trigger",
+                "stereo_link",
+                "channel_mode",
+                "sidechain_slope",
+                "wet_level",
+                "dry_level",
+                "note_trigger",
+                "oversampling",
             ],
         );
         assert_eq!(gate::MIX, 12);
+        assert_eq!(gate::OVERSAMPLING, 22);
         check(
             "limiter",
             &[
@@ -251,9 +269,47 @@ mod tests {
                 "clip_guard",
                 "mix",
                 "output",
+                // ⛔ TASK-630, appended.
+                "mode",
+                "attack_shape",
+                "attack_time",
+                "sustain_shape",
+                "sustain_time",
+                "attack_sensitivity",
+                "sustain_sensitivity",
+                "guard_mode",
+                "auto_pad",
+                "bands",
+                "crossover_1",
+                "crossover_2",
+                "crossover_3",
+                "band1_attack",
+                "band2_attack",
+                "band3_attack",
+                "band4_attack",
+                "band1_sensitivity",
+                "band2_sensitivity",
+                "band3_sensitivity",
+                "band4_sensitivity",
+                "band1_active",
+                "band2_active",
+                "band3_active",
+                "band4_active",
+                "precision",
+                "recovery_tilt",
+                "window_size",
+                "update_rate",
+                "detect_low_cut",
+                "detect_high_cut",
+                "detector_tilt",
+                "channel_mode",
+                "stereo_link",
+                "stereo_lean",
+                "delta",
             ],
         );
         assert_eq!(transient_shaper::OUTPUT, 8);
+        assert_eq!(transient_shaper::DELTA, 44);
         check(
             "de_esser",
             &[

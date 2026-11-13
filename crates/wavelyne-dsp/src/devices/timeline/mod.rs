@@ -19,9 +19,9 @@
 //!
 //! [`crate::device::Lookahead`] carries four numbers: how far to the next
 //! section, the next note, the next clip, and how loud the next section is. That
-//! is what these three read. § 2 also asks `Wavelyne Smart Gate` for a Key Source and
-//! `Wavelyne Section Compressor` for the *shape* of the section it is approaching; neither is
-//! there, and neither is pretended.
+//! is what these three read. § 2 also asks `Wavelyne Section Compressor` for the *shape* of the
+//! section it is approaching; that is not there, and is not pretended. ▶ `Wavelyne Smart Gate`'s
+//! Key Source is, since TASK-627: another track's audio through its side-chain input.
 
 mod ducking_delay;
 mod midi_modulator;

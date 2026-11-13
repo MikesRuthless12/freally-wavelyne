@@ -158,7 +158,15 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +37 with Wavelyne Gate, Wavelyne Smart Gate and Wavelyne Transient Shaper (TASK-627,
+        // TASK-630): Style, Trigger, Stereo Link, Channels, Sidechain Slope, Wet Level, Dry Level,
+        // Note Trigger; Attack Shape, Attack Time, Sustain Shape, Sustain Time, Attack and Sustain
+        // Sensitivity, Guard Mode, Auto Pad, Bands, Band 1–4 Attack, Sensitivity and Active,
+        // Precision, Recovery Tilt, Window Size, Detect Low Cut, Detect High Cut, Detector Tilt,
+        // Stereo Lean and Delta (Knee, Ratio, Mix, Mode, Oversampling, Update Rate and Crossover 1–3
+        // were already labels; ten of the 37 are shared with other M12 builders' labels of the same
+        // meaning). Translated in the fragment `m12-gates-transients.json`.
+        1_024,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
