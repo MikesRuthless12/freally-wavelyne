@@ -44,6 +44,25 @@
 //!
 //! ⛔ `new` allocates (the decorrelators' lines); `process` is arithmetic on what `new` made and
 //! never allocates, locks or blocks. Deterministic: no clock, no randomness.
+//!
+//! ## Two flavours of the one copy — `Wavelyne Utility`'s Spread (M12's TASK-633)
+//!
+//! [`Flavour::Smooth`] is the copy above (a pre-delay and two all-passes) and the only one
+//! `Wavelyne Width` uses. [`Flavour::Comb`] is the same copy with the all-passes left out: the
+//! mid only delayed, so each channel on its own is a comb (`m ± g·m(t − τ)`) — the phasier,
+//! more coloured spread. ⛔ **The structure is the same** (`l + d`, `r − d`), so the mono sum is
+//! the input's own in both, and a switch between them crossfades over the widths' glide.
+
+/// ⛔ **Which copy is added and taken away** — see the module note. `Smooth` is the default and
+/// what `Wavelyne Width` runs; `Wavelyne Utility`'s Spread picks either.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Flavour {
+    /// The pre-delay and two all-passes: unity gain at every frequency, the smoothest copy.
+    #[default]
+    Smooth,
+    /// The pre-delay alone: each channel a comb, phasier and more coloured.
+    Comb,
+}
 
 use crate::lowend::{flush, Svf};
 use crate::util::Glide;
@@ -245,7 +264,15 @@ impl Decorrelator {
 
     #[inline]
     fn run(&mut self, x: f64) -> f64 {
+        self.run_both(x).0
+    }
+
+    /// ⛔ **The smooth copy and the comb copy at once** — the comb is the pre-delay's own tap,
+    /// so both cost one pass of the lines ([`Flavour`]).
+    #[inline]
+    fn run_both(&mut self, x: f64) -> (f64, f64) {
         let mut y = self.pre.tap(self.delays[0]);
+        let comb = y;
         self.pre.write(x);
         for (pass, &delay) in self.passes.iter_mut().zip(&self.delays[1..]) {
             // ⚠ The line holds `x + g·w`; reading it back `delay` late is `w`.
@@ -254,7 +281,7 @@ impl Decorrelator {
             pass.write(v);
             y = ALLPASS_GAIN.mul_add(-v, w);
         }
-        y
+        (y, comb)
     }
 
     fn clear(&mut self) {
@@ -342,6 +369,10 @@ pub struct Widener {
     floor_mix: Glide,
     /// The last gain, linear, gliding.
     output: Glide,
+    /// ⛔ How much of the comb copy is heard in place of the smooth one, gliding 0 … 1
+    /// ([`Flavour`]). At rest on 0 the comb is never mixed, so `Wavelyne Width` runs exactly
+    /// the arithmetic it always did.
+    comb_mix: Glide,
     /// Level match: the two powers' running means, and the gain now.
     power_in: f64,
     power_out: f64,
@@ -381,6 +412,7 @@ impl Widener {
             floor: [Svf::default(); 2],
             floor_mix: Glide::new(0.0, rate32),
             output: Glide::new(1.0, rate32),
+            comb_mix: Glide::new(0.0, rate32),
             power_in: 0.0,
             power_out: 0.0,
             match_gain: 1.0,
@@ -422,16 +454,41 @@ impl Widener {
     /// ⛔ Every glide where its control is, now — for a rebuild handed its saved values (the
     /// roster's CRD16 rule), never during play.
     pub fn settle(&mut self) {
-        for glide in self
-            .gains
-            .iter_mut()
-            .chain(self.solo_weights.iter_mut())
-            .chain([&mut self.solo_mix, &mut self.floor_mix, &mut self.output])
-        {
+        for glide in self.gains.iter_mut().chain(self.solo_weights.iter_mut()).chain([
+            &mut self.solo_mix,
+            &mut self.floor_mix,
+            &mut self.output,
+            &mut self.comb_mix,
+        ]) {
             glide.jump(glide.target());
         }
         self.retune = true;
         self.control();
+    }
+
+    /// ⛔ **Which copy is added** ([`Flavour`]): a switch crossfades over the widths' glide, so
+    /// it never clicks. `Wavelyne Width` never calls this and runs [`Flavour::Smooth`].
+    pub fn set_flavour(&mut self, flavour: Flavour) {
+        self.comb_mix.set(match flavour {
+            Flavour::Smooth => 0.0,
+            Flavour::Comb => 1.0,
+        });
+    }
+
+    /// ⛔ **Adding nothing, and staying so**: every band's width landed on nothing, nothing
+    /// soloed, the floor and the output at rest, level match off. A host may then skip the
+    /// widener and hand its block back bit for bit (`Wavelyne Utility`'s Spread at 0 %); it
+    /// should [`Self::reset`] it before it next runs, so the lines never replay old material.
+    #[must_use]
+    pub fn at_rest(&self) -> bool {
+        let landed = |glide: &Glide, value: f32| !glide.moving() && glide.value() == value;
+        self.gains.iter().all(|gain| landed(gain, 0.0))
+            && self.solo_weights.iter().all(|weight| landed(weight, 0.0))
+            && landed(&self.solo_mix, 0.0)
+            && landed(&self.output, 1.0)
+            && !self.floor_mix.moving()
+            && !self.settings.level_match
+            && self.settings.monitor == Monitor::Stereo
     }
 
     /// Silence, as new.
@@ -508,9 +565,17 @@ impl Widener {
 
             let mut added = 0.0;
             let mut copies = [0.0; BANDS];
+            // ⛔ The comb copy only while it is heard ([`Flavour`]): at rest on the smooth one
+            // this is the arithmetic `Wavelyne Width` always ran, to the bit.
+            let comb = f64::from(self.comb_mix.next());
             for band in 0..BANDS {
                 let gain = f64::from(self.gains[band].next());
-                let copy = self.decorrelators[band].run(mid_bands[band]);
+                let copy = if comb == 0.0 {
+                    self.decorrelators[band].run(mid_bands[band])
+                } else {
+                    let (smooth, combed) = self.decorrelators[band].run_both(mid_bands[band]);
+                    comb.mul_add(combed - smooth, smooth)
+                };
                 copies[band] = gain * copy;
                 added += copies[band];
             }
@@ -887,6 +952,104 @@ mod tests {
             "level match did nothing: {}",
             widener.match_db()
         );
+    }
+
+    /// `widened`, with the copy's flavour set first.
+    fn widened_as(
+        flavour: Flavour,
+        settings: WidenSettings,
+        left: &[f64],
+        right: &[f64],
+    ) -> (Vec<f64>, Vec<f64>) {
+        let mut widener = Widener::new(RATE);
+        widener.set(&settings);
+        widener.set_flavour(flavour);
+        widener.settle();
+        let (mut l, mut r) = (left.to_vec(), right.to_vec());
+        for (a, b) in l.chunks_mut(317).zip(r.chunks_mut(317)) {
+            widener.process(a, b);
+        }
+        (l, r)
+    }
+
+    /// ⛔ **The comb flavour keeps the one rule** (M12's TASK-633): the mono sum is the input's
+    /// own, and on a mono noise 200 % still shares nothing between the channels.
+    #[test]
+    fn the_comb_flavour_keeps_the_mono_sum_and_decorrelates_as_far() {
+        let n = 96_000;
+        let mono = noise(41, n);
+        let (stereo_l, stereo_r) = (noise(42, n), noise(43, n));
+        let settings = WidenSettings {
+            widths: [2.0; BANDS],
+            ..WidenSettings::default()
+        };
+        let (l, r) = widened_as(Flavour::Comb, settings, &stereo_l, &stereo_r);
+        let worst = l
+            .iter()
+            .zip(&r)
+            .zip(stereo_l.iter().zip(&stereo_r))
+            .map(|((a, b), (c, d))| ((a + b) - (c + d)).abs())
+            .fold(0.0f64, f64::max);
+        assert!(20.0 * worst.max(1e-300).log10() < -120.0, "moved {worst:e}");
+        let (l, r) = widened_as(Flavour::Comb, settings, &mono, &mono);
+        let c = correlation(&l[24_000..], &r[24_000..]);
+        assert!(c.abs() < 0.08, "the comb at 200 % reads {c:.3}");
+    }
+
+    /// The spread of `x`'s level over `probes`, dB: the highest less the lowest.
+    fn ripple_db(x: &[f64], probes: &[f64]) -> f64 {
+        let levels: Vec<f64> = probes.iter().map(|hz| level_at(x, *hz)).collect();
+        let hi = levels.iter().copied().fold(f64::MIN, f64::max);
+        let lo = levels.iter().copied().fold(f64::MAX, f64::min);
+        20.0 * (hi / lo).log10()
+    }
+
+    /// ⛔ **The comb is the coloured one**: one channel of a widened mono sweep of tones is
+    /// rippled several decibels more by the comb than by the smooth copy — the difference a
+    /// listener hears as "phasey".
+    #[test]
+    fn the_comb_colours_each_channel_more_than_the_smooth_copy() {
+        let n = 48_000;
+        let probes: Vec<f64> = (0..24).map(|i| 300.0 * 1.12f64.powi(i)).collect();
+        let x: Vec<f64> = (0..n)
+            .map(|i| {
+                #[allow(clippy::cast_precision_loss)]
+                let t = i as f64 / RATE;
+                probes.iter().map(|hz| (TAU * hz * t).sin()).sum::<f64>() * 0.02
+            })
+            .collect();
+        let settings = WidenSettings {
+            widths: [1.0; BANDS],
+            ..WidenSettings::default()
+        };
+        let (smooth, _) = widened_as(Flavour::Smooth, settings, &x, &x);
+        let (combed, _) = widened_as(Flavour::Comb, settings, &x, &x);
+        let tail = 24_000..n;
+        let (a, b) = (
+            ripple_db(&smooth[tail.clone()], &probes),
+            ripple_db(&combed[tail], &probes),
+        );
+        assert!(b > 3.0, "the comb rippled one channel by only {b:.2} dB");
+        assert!(b > a, "the comb ({b:.2} dB) is no more coloured than the smooth copy ({a:.2})");
+    }
+
+    /// ⛔ At rest only when it adds nothing — the door `Wavelyne Utility` skips it through.
+    #[test]
+    fn at_rest_means_adding_nothing() {
+        let mut widener = Widener::new(RATE);
+        widener.set(&WidenSettings {
+            widths: [0.0; BANDS],
+            ..WidenSettings::default()
+        });
+        widener.settle();
+        assert!(widener.at_rest());
+        widener.set(&WidenSettings {
+            widths: [0.0, 0.5, 0.0],
+            ..WidenSettings::default()
+        });
+        assert!(!widener.at_rest(), "a width on its way is not at rest");
+        widener.settle();
+        assert!(!widener.at_rest(), "a width of 50 % is not at rest");
     }
 
     #[test]

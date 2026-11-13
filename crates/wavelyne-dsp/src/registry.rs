@@ -7680,7 +7680,208 @@ const PROGRAM_EQ_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
+    // ── M12's TASK-628, appended (a project stores controls by position) ──
+    // ⛔ The hardware's in switch: the curves out, the make-up stage left in.
+    ParamSpec::choice("eq_in", "EQ In", &["Off", "On"], 1.0),
+    // ⚠ **Clean is today's stage** (a tanh, only while Drive is up); every other colour is in
+    // the path at any Drive, as a valve stage is.
+    ParamSpec::choice(
+        "stage",
+        "Make-Up Stage",
+        &[
+            "Clean",
+            "Tube",
+            "Transistor",
+            "Open",
+            "Warm",
+            "Edge",
+            "Shine",
+            "Transformer",
+            "Iron",
+            "Transient",
+        ],
+        0.0,
+    ),
+    ParamSpec::choice("hum", "Hum", &["Off", "50 Hz", "60 Hz"], 0.0),
+    ParamSpec::new(
+        "low_peak",
+        "Low Peak",
+        Unit::Decibels,
+        0.0,
+        10.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice(
+        "low_peak_freq",
+        "Low Peak Frequency",
+        PROGRAM_EQ_LOW_PEAK_LABELS,
+        2.0,
+    ),
+    ParamSpec::new("dip", "Dip", Unit::Decibels, 0.0, 10.0, 0.0, Taper::Linear, 1),
+    ParamSpec::choice("dip_freq", "Dip Frequency", PROGRAM_EQ_DIP_LABELS, 4.0),
+    ParamSpec::new(
+        "high_peak",
+        "High Peak",
+        Unit::Decibels,
+        0.0,
+        10.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice(
+        "high_peak_freq",
+        "High Peak Frequency",
+        PROGRAM_EQ_HIGH_PEAK_LABELS,
+        2.0,
+    ),
+    ParamSpec::new(
+        "tone_low",
+        "Tone Low",
+        Unit::Decibels,
+        -15.0,
+        15.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "tone_low_freq",
+        "Tone Low Frequency",
+        Unit::Hertz,
+        20.0,
+        500.0,
+        80.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice(
+        "tone_low_shape",
+        "Tone Low Shape",
+        &["Auto", "Shelf", "Bell"],
+        0.0,
+    ),
+    ParamSpec::choice("tone_low_phase", "Tone Low Phase", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "tone_mid",
+        "Tone Mid",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice(
+        "tone_mid_freq",
+        "Tone Mid Frequency",
+        PROGRAM_EQ_TONE_MID_LABELS,
+        1.0,
+    ),
+    ParamSpec::choice("tone_mid_width", "Tone Mid Width", &["Wide", "Narrow"], 0.0),
+    ParamSpec::new(
+        "tone_high",
+        "Tone High",
+        Unit::Decibels,
+        -15.0,
+        15.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "tone_high_freq",
+        "Tone High Frequency",
+        Unit::Hertz,
+        2_000.0,
+        40_000.0,
+        12_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice(
+        "tone_high_shape",
+        "Tone High Shape",
+        &["Auto", "Shelf", "Bell"],
+        0.0,
+    ),
+    // ⚠ Six curve families, each named for how it behaves (described in `devices::eq`'s
+    // program EQ): the broadcast module's, and five of a tone EQ's.
+    ParamSpec::choice(
+        "tone_curve",
+        "Tone Curve",
+        &[
+            "Broadcast",
+            "Proportional",
+            "Asymmetric",
+            "Gentle",
+            "Inverse",
+            "Surgical",
+        ],
+        0.0,
+    ),
+    ParamSpec::choice("tone_steps", "Tone Steps", &["Continuous", "Stepped"], 0.0),
+    ParamSpec::new("air", "Air", Unit::Decibels, 0.0, 12.0, 0.0, Taper::Linear, 1),
+    ParamSpec::choice("air_freq", "Air Frequency", PROGRAM_EQ_AIR_LABELS, 1.0),
+    // ⚠ Decibels per decade, turning about 1 kHz.
+    ParamSpec::new("tilt", "Tilt", Unit::Decibels, -6.0, 6.0, 0.0, Taper::Linear, 1),
+    ParamSpec::choice("tilt_mode", "Tilt Mode", &["Tilt", "V"], 0.0),
+    // ⛔ Off at their end stops: the high-pass at its minimum, the low-pass at its maximum.
+    ParamSpec::new(
+        "high_pass",
+        "High Pass",
+        Unit::Hertz,
+        10.0,
+        1_000.0,
+        10.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice(
+        "high_pass_slope",
+        "High Pass Slope",
+        &["18 dB/oct", "12 dB/oct Bump"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "low_pass",
+        "Low Pass",
+        Unit::Hertz,
+        2_000.0,
+        30_000.0,
+        30_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice(
+        "low_pass_slope",
+        "Low Pass Slope",
+        &["12 dB/oct", "6 dB/oct"],
+        0.0,
+    ),
+    ParamSpec::choice("boost_saturation", "Boost Saturation", &["Off", "On"], 0.0),
+    ParamSpec::choice("auto_gain", "Auto Gain", &["Off", "On"], 0.0),
+    // ⛔ D5: seeded offsets on the device's own settings, per channel (never component values).
+    ParamSpec::choice("variation", "Variation", &["Off", "Dual Mono"], 0.0),
+    ParamSpec::new("seed", "Seed", Unit::None, 0.0, 9_999.0, 0.0, Taper::Linear, 0),
 ];
+
+/// The labels on the mid program section's low peak selector.
+const PROGRAM_EQ_LOW_PEAK_LABELS: &[&str] = &["200 Hz", "300 Hz", "500 Hz", "700 Hz", "1 kHz"];
+/// The labels on its dip selector.
+const PROGRAM_EQ_DIP_LABELS: &[&str] = &[
+    "200 Hz", "300 Hz", "500 Hz", "700 Hz", "1 kHz", "1.5 kHz", "2 kHz", "3 kHz", "4 kHz",
+    "5 kHz", "7 kHz",
+];
+/// The labels on its high peak selector.
+const PROGRAM_EQ_HIGH_PEAK_LABELS: &[&str] = &["1.5 kHz", "2 kHz", "3 kHz", "4 kHz", "5 kHz"];
+/// The labels on the tone section's mid selector.
+const PROGRAM_EQ_TONE_MID_LABELS: &[&str] =
+    &["700 Hz", "1 kHz", "1.5 kHz", "2.3 kHz", "3.5 kHz", "5.6 kHz"];
+/// The labels on the air shelf's selector.
+const PROGRAM_EQ_AIR_LABELS: &[&str] = &["10 kHz", "20 kHz", "40 kHz"];
 
 /// The labels on `Wavelyne Program EQ`'s low-frequency selector.
 ///
@@ -7792,6 +7993,48 @@ const UTILITY_PARAMS: &[ParamSpec] = &[
         Taper::Logarithmic,
         0,
     ),
+    // ── M12's TASK-633, appended (a project stores controls by position) ──
+    // ⛔ **Spread is `Wavelyne Width`'s mono-safe copy**, shared (`wavelyne_studio::widen`):
+    // it widens what has no side, which Width (the side scaled) cannot. 100 % is the widener's
+    // 200 %: on a mono source, two channels that share nothing.
+    ParamSpec::new(
+        "spread",
+        "Spread",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("spread_style", "Spread Style", &["Subtle", "Coloured"], 0.0),
+    // ⚠ After the width: left- and right-leaning sounds moved against each other, the centre
+    // left where it is, and heard in mono too.
+    ParamSpec::new(
+        "asymmetry",
+        "Asymmetry",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    // ⚠ **Not `Phase Rotate`** (the all-pass, kept): the whole image turned toward one side,
+    // its power and its own balance kept — a stereo source panned as one.
+    ParamSpec::new(
+        "image_rotation",
+        "Image Rotation",
+        Unit::Degrees,
+        -45.0,
+        45.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    // ⚠ A fixed matrix for mid/side work around other devices: Encode is the last thing this
+    // device does, Decode the first; halved on the way in so it cannot clip, and exact back.
+    ParamSpec::choice("ms_matrix", "M/S Matrix", &["Off", "Encode", "Decode"], 0.0),
 ];
 
 /// ⛔ `Wavelyne Doubler`'s controls, in panel order — TASK-415, FR-123.

@@ -137,6 +137,29 @@ pub struct Coefficients {
 }
 
 impl Coefficients {
+    /// ⛔ **Any second-order analog response, on the same core** — `(b2·S² + b1·S + b0) /
+    /// (S² + k·S + 1)` with `S` normalised to `freq_hz`, bilinear-transformed with the warp
+    /// matched there (as every [`Band`] is). `numerator` is `[b2, b1, b0]`.
+    ///
+    /// ▶ For a response no [`Shape`] names (M12, `Wavelyne Program EQ` and `Wavelyne Channel
+    /// Strip`): a first-order section is the double pole `k = 2` with a zero on one of them —
+    /// a high-pass `[1, 1, 0]`, a low-pass `[0, 1, 1]`. ⚠ The frequency is held under Nyquist
+    /// as [`Band::coefficients`] holds it.
+    #[must_use]
+    pub fn analog(freq_hz: f64, k: f64, numerator: [f64; 3], sample_rate: f64) -> Self {
+        let nyquist = sample_rate * 0.5;
+        let freq = freq_hz.clamp(1.0, nyquist * 0.999);
+        let [b2, b1, b0] = numerator;
+        let k = k.max(1.0 / MAX_Q);
+        Self {
+            g: (core::f64::consts::PI * freq / sample_rate).tan(),
+            k,
+            m0: b2,
+            m1: b2.mul_add(-k, b1),
+            m2: b0 - b2,
+        }
+    }
+
     /// ⛔ **The same frequency as a band-pass of `q`, 0 dB at its centre** —
     /// for a band whose width moves every sample while its frequency does
     /// not: one division, where a whole design is a `tan` and a `powf`.
