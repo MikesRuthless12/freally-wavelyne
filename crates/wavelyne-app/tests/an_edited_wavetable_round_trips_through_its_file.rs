@@ -64,10 +64,10 @@ fn an_edited_table_exported_and_imported_is_the_same_table_to_the_bit() {
     let _ = std::fs::remove_file(&path);
 
     // Every sample back by its bits, on both lanes (a mono file is both).
-    let made = editor.frames().samples();
+    let made = editor.frames().samples().to_vec();
     assert_eq!(sample.frames(), made.len());
     for lane in 0..2 {
-        for (at, (back, sent)) in sample.lane(lane).iter().zip(made).enumerate() {
+        for (at, (back, sent)) in sample.lane(lane).iter().zip(&made).enumerate() {
             assert_eq!(back.to_bits(), sent.to_bits(), "lane {lane}, sample {at}");
         }
     }
@@ -76,5 +76,5 @@ fn an_edited_table_exported_and_imported_is_the_same_table_to_the_bit() {
     assert_eq!(played, editor.table());
     // And the editor opens the file again as it left it.
     let reopened = import::from_table_file(&bytes, &sample).expect("whole frames");
-    assert_eq!(reopened.samples(), made);
+    assert_eq!(reopened.samples(), made.as_slice());
 }
