@@ -63,6 +63,9 @@ mod percussion;
 mod resonant;
 mod reverb;
 pub mod sampler;
+/// ⛔ `Wavelyne Shaper` — eleven drawn curves played in time (TASK-649). ⚠ Public for its curve
+/// model, state block, shapes and controls, which the face and the preset library read.
+pub mod shaper;
 /// ⛔ `Wavelyne Siren` — four sirens on a rotor, an alarm pattern and a matrix (TASK-461, TASK-463).
 /// ⚠ Public for its block and its presets, which the app and the face read.
 pub mod siren;
@@ -174,6 +177,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "instrument_rack" => Box::new(instrument::InstrumentRack::new(spec)),
         "storm" => Box::new(storm::Storm::new(spec)),
         "wavetable" => Box::new(wavetable::Wavetable::new(spec)),
+        "shaper" => Box::new(shaper::Shaper::new(spec)),
         _ => return None,
     })
 }

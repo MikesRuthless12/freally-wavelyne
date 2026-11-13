@@ -4676,3 +4676,136 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         "⛔ Wavelyne Wavetable allocated on the audio thread at full polyphony: {counted:?}"
     );
 }
+
+#[test]
+fn wavelyne_shaper_allocates_nothing_on_any_of_its_paths() {
+    // ⛔⛔ **TASK-649's Verify: `no_alloc` over every one of Wavelyne Shaper's paths** — all eleven
+    // shapers on, in three bands, a drawn curve and a bank slot loaded, the side-chain keying the
+    // detector and the followers, MIDI notes restarting curves and loading and letting go of bank
+    // slots, transients restarting the time shaper through its click guard, a block longer than
+    // its piece, and, between blocks, every kind's choices turned as an automation lane turns
+    // them (the drive's curves, the filter's types and slopes, the noises, the comb's engines, the
+    // pitch grains, the time ranges and the slow-downs, the duck shapes). ⚠ Built, loaded and
+    // warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::shaper::controls::KIND_IDS;
+    use wavelyne_dsp::devices::shaper::state::{encode, BankSlot, ShaperState};
+    use wavelyne_dsp::devices::shaper::{controls::kind, shapes};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 1_500;
+    let spec = registry::find("shaper").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut values: Vec<(usize, f64)> = Vec::new();
+    for kind_id in KIND_IDS {
+        values.push((id(&format!("{kind_id}_on")), 1.0));
+        values.push((id(&format!("{kind_id}_bands")), 1.0));
+        values.push((id(&format!("{kind_id}_follow")), 60.0));
+    }
+    values.extend([
+        (id("time_trigger"), 2.0),
+        (id("volume_trigger"), 1.0),
+        (id("bank"), 2.0),
+        (id("bank_sync"), 1.0),
+        (id("detector_source"), 1.0),
+        (id("follow_source"), 1.0),
+        (id("pan_random"), 50.0),
+        (id("pan_delay_mix"), 50.0),
+        (id("crush_dither"), 40.0),
+        (id("crush_jitter"), 40.0),
+        (id("crush_anti_alias"), 1.0),
+        (id("crush_darken"), 50.0),
+        (id("drive_bias"), 20.0),
+        (id("drive_expand"), 30.0),
+        (id("drive_tone"), 40.0),
+        (id("filter_character"), 1.0),
+        (id("time_quality"), 1.0),
+        (id("swing"), 30.0),
+        (id("velocity_width"), 50.0),
+    ]);
+    let mut device: Box<dyn StockDevice> =
+        registry::build_with("shaper", &values, 48_000.0, FRAMES).expect("it builds");
+    let mut state = ShaperState::default();
+    state.curves[kind::TIME][0][1] = Some(shapes::stutter(8));
+    state.bank[1] = Some(BankSlot {
+        kind: kind::FILTER,
+        lane: 0,
+        band: None,
+        curve: shapes::square(),
+    });
+    assert!(device.load_state(&encode(&state)));
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut key = vec![0.0_f64; FRAMES];
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        for n in 0..FRAMES {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            let x = 0.4 * (core::f64::consts::TAU * 110.0 * t).sin()
+                + if n % 700 == 0 { 0.5 } else { 0.0 };
+            lanes[n] = x;
+            lanes[FRAMES + n] = 0.8 * x;
+            key[n] = if n % 900 < 40 { 0.9 } else { 0.0 };
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context,
+        };
+        device.process_keyed(&mut frame, [key.as_slice(), key.as_slice()]);
+    };
+    let strike = [
+        TimedNote {
+            frame: 10,
+            message: NoteMessage::on(62, 0.9),
+        },
+        TimedNote {
+            frame: 600,
+            message: NoteMessage::off(62),
+        },
+        TimedNote {
+            frame: 900,
+            message: NoteMessage::on(60, 0.4),
+        },
+    ];
+    for block in 0..8 {
+        run(&mut device, block, &strike);
+    }
+    let turns: Vec<(usize, f64)> = vec![
+        (id("drive_curve"), 6.0),
+        (id("drive_curve"), 10.0),
+        (id("filter_type"), 4.0),
+        (id("filter_slope"), 0.0),
+        (id("filter_slope"), 2.0),
+        (id("noise_type"), 13.0),
+        (id("noise_type"), 8.0),
+        (id("noise_type"), 17.0),
+        (id("comb_mode"), 4.0),
+        (id("pitch_grain"), 2.0),
+        (id("time_range"), 6.0),
+        (id("half_time"), 2.0),
+        (id("volume_duck"), 7.0),
+        (id("pan_law"), 4.0),
+        (id("volume_band_slope"), 0.0),
+        (id("reverb_clear"), 1.0),
+        (id("bank"), 1.0),
+    ];
+    let ((), counted) = armed(|| {
+        for (at, (index, value)) in turns.iter().enumerate() {
+            device.set_param(*index, *value);
+            run(&mut device, 8 + at, &strike);
+            run(&mut device, 9 + at, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Shaper allocated on the audio thread: {counted:?}"
+    );
+}

@@ -46,6 +46,22 @@ pub enum Curve {
     Arctan,
     /// A triangle wavefolder: it reflects rather than flattening.
     Fold,
+    // ⛔ **`Wavelyne Shaper`'s drive laws** (TASK-649): the seven of its twelve the five above do
+    // not cover, each with its antiderivative so the one anti-aliased [`Shaper`] runs them too.
+    /// `x·|x|` up to ±1, flat beyond: the quiet parts pulled down — a squaring law.
+    SquareLaw,
+    /// `2x − x·|x|` up to ±1, flat beyond: a parabolic soft clip — the other squaring law.
+    Parabola,
+    /// The positive half only, up to 1: a half-wave rectifier.
+    HalfRectify,
+    /// The magnitude, up to 1: a full-wave rectifier (an octave up).
+    FullRectify,
+    /// `sin(πx/2)`: a smooth folder that folds back past ±1, and again.
+    SineFold,
+    /// Wrapped into ±1: past the top it comes back in at the bottom.
+    Wrap,
+    /// `¾·sin(πx/2) + ¼·sin(3πx/2)`: three folds in one sweep, a three-stage folder.
+    TripleFold,
 }
 
 impl Curve {
@@ -73,6 +89,28 @@ impl Curve {
                 } else {
                     3.0 - t
                 }
+            }
+            Self::SquareLaw => {
+                if x.abs() >= 1.0 {
+                    x.signum()
+                } else {
+                    x * x.abs()
+                }
+            }
+            Self::Parabola => {
+                if x.abs() >= 1.0 {
+                    x.signum()
+                } else {
+                    x * (2.0 - x.abs())
+                }
+            }
+            Self::HalfRectify => x.clamp(0.0, 1.0),
+            Self::FullRectify => x.abs().min(1.0),
+            Self::SineFold => (core::f64::consts::FRAC_PI_2 * x).sin(),
+            Self::Wrap => (x + 1.0).rem_euclid(2.0) - 1.0,
+            Self::TripleFold => {
+                let u = core::f64::consts::FRAC_PI_2 * x;
+                0.75f64.mul_add(u.sin(), 0.25 * (3.0 * u).sin())
             }
         }
     }
@@ -124,6 +162,53 @@ impl Curve {
                     let d = 3.0 - t;
                     0.5f64.mul_add(-(d * d), 1.0)
                 }
+            }
+            Self::SquareLaw => {
+                let a = x.abs();
+                if a >= 1.0 {
+                    a - 2.0 / 3.0
+                } else {
+                    a * a * a / 3.0
+                }
+            }
+            Self::Parabola => {
+                let a = x.abs();
+                if a >= 1.0 {
+                    a - 1.0 / 3.0
+                } else {
+                    x.mul_add(x, -(a * a * a / 3.0))
+                }
+            }
+            Self::HalfRectify => {
+                if x <= 0.0 {
+                    0.0
+                } else if x < 1.0 {
+                    0.5 * x * x
+                } else {
+                    x - 0.5
+                }
+            }
+            Self::FullRectify => {
+                if x.abs() < 1.0 {
+                    0.5 * x * x.abs()
+                } else if x > 0.0 {
+                    x - 0.5
+                } else {
+                    x + 0.5
+                }
+            }
+            Self::SineFold => {
+                core::f64::consts::FRAC_2_PI * (1.0 - (core::f64::consts::FRAC_PI_2 * x).cos())
+            }
+            Self::Wrap => {
+                let d = (x + 1.0).rem_euclid(2.0) - 1.0;
+                0.5 * d * d
+            }
+            Self::TripleFold => {
+                let u = core::f64::consts::FRAC_PI_2 * x;
+                let first = 0.75 * core::f64::consts::FRAC_2_PI * (1.0 - u.cos());
+                let third = 0.25 * core::f64::consts::FRAC_2_PI / 3.0 * (1.0 - (3.0 * u).cos());
+                first + third
             }
         }
     }

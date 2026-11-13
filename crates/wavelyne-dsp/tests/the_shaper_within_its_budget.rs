@@ -1,0 +1,130 @@
+//! ⛔ **Wavelyne Shaper within its budget at its heaviest** (TASK-649; TASK-655 holds every M13
+//! device to its budget).
+//!
+//! Every one of its eleven shapers on, each in three bands with its follower moving it, the side
+//! chain restarting the time shaper through its click guard, the time shaper on its sinc head,
+//! the pitch shaper on its longest grain, the filter warm at 24 dB/oct, the crusher with every one
+//! of its extras, the drive pushed and tilted, the hosted comb and reverb running — a mean per
+//! 128-frame block, each block its least over five passes, against a quarter of the block's
+//! period.
+//!
+//! ⚠ A clock-reading bench: it runs alone (`scripts/cargo-test-parallel.mjs`'s `ALONE`).
+
+#![allow(clippy::expect_used)]
+
+use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
+use wavelyne_studio as _;
+use wavelyne_wavetable as _;
+use serde as _;
+use serde_json as _;
+use synth as _;
+use thiserror as _;
+use toml as _;
+use ts_rs as _;
+
+use std::time::{Duration, Instant};
+
+use wavelyne_dsp::device::{Block, Context, StockDevice, CHANNELS};
+use wavelyne_dsp::devices::shaper::controls::KIND_IDS;
+use wavelyne_dsp::registry;
+
+const RATE: f64 = 48_000.0;
+const FRAMES: usize = 128;
+const BLOCKS: usize = 750;
+const PASSES: usize = 5;
+
+/// The shaper at its heaviest.
+fn heaviest() -> Box<dyn StockDevice> {
+    let spec = registry::find("shaper").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut values: Vec<(usize, f64)> = Vec::new();
+    for kind in KIND_IDS {
+        values.push((id(&format!("{kind}_on")), 1.0));
+        values.push((id(&format!("{kind}_bands")), 1.0));
+        values.push((id(&format!("{kind}_follow")), 50.0));
+        values.push((id(&format!("{kind}_smoothing")), 2.0));
+    }
+    values.extend([
+        (id("time_trigger"), 2.0),
+        (id("time_quality"), 1.0),
+        (id("detector_source"), 1.0),
+        (id("pitch_grain"), 2.0),
+        (id("filter_character"), 1.0),
+        (id("filter_slope"), 2.0),
+        (id("crush_anti_alias"), 1.0),
+        (id("crush_dither"), 50.0),
+        (id("crush_jitter"), 50.0),
+        (id("crush_darken"), 50.0),
+        (id("drive_bias"), 20.0),
+        (id("drive_tone"), 40.0),
+        (id("drive_expand"), 30.0),
+        (id("pan_delay_mix"), 50.0),
+        (id("pan_random"), 50.0),
+        (id("swing"), 30.0),
+    ]);
+    registry::build_with("shaper", &values, RATE, FRAMES).expect("it builds")
+}
+
+/// The mean and the slowest block, each block its least over [`PASSES`].
+fn timed() -> (Duration, Duration) {
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut key = vec![0.0_f64; FRAMES];
+    let mut least = vec![Duration::MAX; BLOCKS];
+    for _ in 0..PASSES {
+        let mut device = heaviest();
+        for block in 0..32 + BLOCKS {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / RATE;
+                let x = 0.4 * (core::f64::consts::TAU * 110.0 * t).sin()
+                    + 0.1 * (core::f64::consts::TAU * 2_300.0 * t).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.9 * x;
+                key[n] = if (block * FRAMES + n) % 12_000 < 60 {
+                    0.9
+                } else {
+                    0.0
+                };
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = Block {
+                lanes: [head, rest],
+                notes: &[],
+                context: Context {
+                    sample_rate: RATE,
+                    rolling: true,
+                    ..Context::default()
+                },
+            };
+            let started = Instant::now();
+            device.process_keyed(&mut frame, [key.as_slice(), key.as_slice()]);
+            let took = started.elapsed();
+            if block >= 32 {
+                least[block - 32] = least[block - 32].min(took);
+            }
+        }
+    }
+    let total: Duration = least.iter().sum();
+    let slowest = least.iter().copied().max().unwrap_or_default();
+    (total / u32::try_from(BLOCKS).unwrap_or(1), slowest)
+}
+
+#[test]
+fn the_shaper_runs_within_its_budget_at_its_heaviest() {
+    #[allow(clippy::cast_precision_loss)]
+    let period = Duration::from_secs_f64(FRAMES as f64 / RATE);
+    let (mean, slowest) = timed();
+    let share = mean.as_secs_f64() / period.as_secs_f64() * 100.0;
+    println!(
+        "Wavelyne Shaper (every shaper on, three bands each): mean {:.1} µs ({share:.2} % of a \
+         128-frame block), slowest {:.1} µs",
+        mean.as_secs_f64() * 1e6,
+        slowest.as_secs_f64() * 1e6
+    );
+    assert!(
+        mean < period / 4,
+        "Wavelyne Shaper at its heaviest takes {share:.1} % of a 128-frame block, over a quarter"
+    );
+}

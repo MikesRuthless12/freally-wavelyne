@@ -158,7 +158,14 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +301 with Wavelyne Shaper (TASK-649): its eleven shapers' blocks (Volume Sync, Filter
+        // Band Slope, Time Follow Release …, twenty-two each less the ten already labels — the
+        // Volume, Pan, Filter and Pitch Trigger and Depth, Noise On and Noise Mix), the kinds' own
+        // fifty-six less Filter Type and Noise Type, the device's fourteen (Master Mix, Pulse
+        // Width, the detector's seven, Curve Bank …; Output, Swing and Seed were already labels)
+        // and Curve Bank Slot. Translated in the fragment `m13-shaper.json`, merged by the
+        // coordinator.
+        1_288,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
