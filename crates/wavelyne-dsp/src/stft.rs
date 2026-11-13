@@ -57,7 +57,7 @@ pub const BINS: usize = FRAME / 2 + 1;
 /// periodic form is the one that satisfies the overlap-add condition exactly,
 /// and the symmetric one misses it by a part in `N` — which is a slow ripple at
 /// the hop rate that nobody can find by looking at a spectrum.
-fn hann(index: usize, frame: usize) -> f64 {
+pub(crate) fn hann(index: usize, frame: usize) -> f64 {
     #[allow(clippy::cast_precision_loss)]
     let travel = index as f64 / frame as f64;
     0.5 * (1.0 - (core::f64::consts::TAU * travel).cos())
@@ -260,7 +260,7 @@ impl Stft {
 /// separate inverse would be a second place for a sign to be wrong, and a wrong
 /// sign in an inverse transform is a signal that is time-reversed inside every
 /// frame — which sounds almost right.
-fn inverse(spectrum: &mut [Complex]) {
+pub(crate) fn inverse(spectrum: &mut [Complex]) {
     for bin in spectrum.iter_mut() {
         bin.im = -bin.im;
     }

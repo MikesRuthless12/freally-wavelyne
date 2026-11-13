@@ -158,7 +158,14 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +123 with Wavelyne Multiband and Wavelyne De-Esser (TASK-625, TASK-626): the
+        // multiband's Bands, Crossover 4 and 5, Crossover Phase, Upward, Downward, Threshold Offset,
+        // Range Offset and Release Mode, bands 5 and 6's seven, and each band's appended block
+        // (Band N Knee … Band N Mid/Side; bands 1–4's Frequency and Q were the EQ's); the
+        // de-esser's Detection, Stereo Link, Channels, Trigger, Detect Shape, Full Band and Voice
+        // Sense — 124 — less Shape Sense, which Voice Sense replaced. Translated in the fragment
+        // `m12-multiband-deesser.json`, merged by the coordinator.
+        1_110,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

@@ -49,6 +49,8 @@ pub mod audition;
 pub mod complex;
 /// ⛔ Freally Handscore's envelopes — `Wavelyne Modelled Synth`'s four (TASK-378).
 pub mod contour;
+/// ⛔ Band splitting three ways — `Wavelyne Multiband`'s crossovers (TASK-625).
+pub(crate) mod crossover;
 pub mod delay;
 pub mod device;
 pub mod devices;
