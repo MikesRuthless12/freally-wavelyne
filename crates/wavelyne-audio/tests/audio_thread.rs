@@ -4605,8 +4605,14 @@ fn the_flagship_compressors_allocate_nothing_on_any_path() {
             ("link_filter", 3.0),
             ("auto_threshold", 1.0),
             ("auto_makeup", 1.0),
+            ("makeup", 6.0),
+            ("makeup_balance", 60.0),
         ],
-        &[("channel_mode", 4.0), ("channel_mode", 0.0), ("link_filter", 1.0)],
+        &[
+            ("channel_mode", 4.0),
+            ("channel_mode", 0.0),
+            ("link_filter", 1.0),
+        ],
     );
     check(
         "compressor",
@@ -4655,7 +4661,11 @@ fn the_flagship_compressors_allocate_nothing_on_any_path() {
             ("depth_timing", -60.0),
             ("threshold", -30.0),
         ],
-        &[("ratio_shape", 2.0), ("peak_offset", 0.0), ("peak_offset", 24.0)],
+        &[
+            ("ratio_shape", 2.0),
+            ("peak_offset", 0.0),
+            ("peak_offset", 24.0),
+        ],
     );
     check(
         "bus_compressor",
@@ -4667,11 +4677,20 @@ fn the_flagship_compressors_allocate_nothing_on_any_path() {
             ("high_colour", 1.0),
             ("trigger", 1.0),
         ],
-        &[("target", 1.0), ("target", 5.0), ("sidechain_slope", 1.0), ("delta", 1.0)],
+        &[
+            ("target", 1.0),
+            ("target", 5.0),
+            ("sidechain_slope", 1.0),
+            ("delta", 1.0),
+        ],
     );
     check(
         "bus_compressor",
-        &[("fade", 1.0), ("fade_time", 1.0), ("stereo_sensitivity", 20.0)],
+        &[
+            ("fade", 1.0),
+            ("fade_time", 1.0),
+            ("stereo_sensitivity", 20.0),
+        ],
         &[("fade", 2.0), ("fade", 0.0)],
     );
     assert!(measured >= 25, "only {measured} settings were measured");

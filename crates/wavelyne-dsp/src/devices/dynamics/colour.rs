@@ -15,10 +15,12 @@ use crate::level;
 use crate::rng;
 use crate::shaper::{Curve, Shaper};
 
-/// ⛔ The Character selector's choices, in order.
+/// ⛔ The Character selector's choices, in order — pinned to the registry's by a test.
+#[cfg(test)]
 pub(super) const CHARACTERS: [&str; 6] = ["Off", "Circuit", "Warmth", "Valve", "Grit", "Sheen"];
 
-/// ⛔ The Circuit Noise selector's choices, in order.
+/// ⛔ The Circuit Noise selector's choices, in order — pinned to the registry's by a test.
+#[cfg(test)]
 pub(super) const NOISES: [&str; 4] = ["Off", "Hiss", "Hiss and 50 Hz Hum", "Hiss and 60 Hz Hum"];
 
 /// What one colour stage does.
@@ -399,12 +401,21 @@ mod tests {
         let mut valve = ColourStage::default();
         valve.configure(character_mode(3, CircuitVoice::Clean), RATE);
         let (second, _) = harmonics(|x| valve.process(x, 4.0, 0.0));
-        assert!(second > -50.0, "the valve made no second harmonic: {second:.1} dB");
+        assert!(
+            second > -50.0,
+            "the valve made no second harmonic: {second:.1} dB"
+        );
         let mut grit = ColourStage::default();
         grit.configure(character_mode(4, CircuitVoice::Clean), RATE);
         let (second, third) = harmonics(|x| grit.process(x, 4.0, 0.0));
-        assert!(second < -80.0, "the grit made a second harmonic: {second:.1} dB");
-        assert!(third > -40.0, "the grit made no third harmonic: {third:.1} dB");
+        assert!(
+            second < -80.0,
+            "the grit made a second harmonic: {second:.1} dB"
+        );
+        assert!(
+            third > -40.0,
+            "the grit made no third harmonic: {third:.1} dB"
+        );
     }
 
     #[test]
@@ -415,7 +426,10 @@ mod tests {
         deep.configure(ColourMode::Warmth, RATE);
         let (light, _) = harmonics(|x| shallow.process(x, 4.0, 0.1));
         let (heavy, _) = harmonics(|x| deep.process(x, 4.0, 1.0));
-        assert!(heavy > light + 15.0, "{light:.1} dB shallow, {heavy:.1} dB deep");
+        assert!(
+            heavy > light + 15.0,
+            "{light:.1} dB shallow, {heavy:.1} dB deep"
+        );
     }
 
     #[test]
@@ -443,6 +457,9 @@ mod tests {
         let mut low = EvenColour::default();
         low.prepare(RATE);
         let (second, _) = harmonics(|x| low.process(x, true, false));
-        assert!(second > -50.0, "the low colour made no second harmonic: {second:.1} dB");
+        assert!(
+            second > -50.0,
+            "the low colour made no second harmonic: {second:.1} dB"
+        );
     }
 }

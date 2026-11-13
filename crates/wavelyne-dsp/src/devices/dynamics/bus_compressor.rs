@@ -148,6 +148,7 @@ pub(super) const DELTA: usize = 27;
 /// What the detector listens to.
 pub(super) const TRIGGER: usize = 28;
 /// How many controls in all.
+#[cfg(test)]
 pub(super) const COUNT: usize = 29;
 
 /// ⛔ Where each of the eight readings sits.
@@ -281,9 +282,10 @@ impl BusCompressor {
 
     /// ⛔ **The release the bus mode's follower runs at**, seconds, for a release choice.
     fn bus_release(&self, choice: usize) -> f64 {
-        BUS_COMPRESSOR_RELEASES.get(choice).copied().unwrap_or_else(|| {
-            release_between(self.program.weight(), AUTO_FAST_S, AUTO_SLOW_S)
-        })
+        BUS_COMPRESSOR_RELEASES
+            .get(choice)
+            .copied()
+            .unwrap_or_else(|| release_between(self.program.weight(), AUTO_FAST_S, AUTO_SLOW_S))
     }
 
     /// ⛔ The frequency lean's two shape sections.
@@ -349,8 +351,7 @@ impl StockDevice for BusCompressor {
     }
 
     fn settle(&mut self) {
-        self.makeup
-            .jump(level::from_db(self.params.get(MAKEUP)));
+        self.makeup.jump(level::from_db(self.params.get(MAKEUP)));
         self.output.jump(level::from_db(self.params.get(OUTPUT)));
         let choice = self.params.index_at(FADE);
         self.fade_choice = choice;
@@ -480,11 +481,7 @@ impl BusCompressor {
             gentle.set(hpf, rate);
         }
         if leaning {
-            for (filter, band) in self
-                .shape_filters
-                .iter_mut()
-                .zip(Self::shape_bands(shape))
-            {
+            for (filter, band) in self.shape_filters.iter_mut().zip(Self::shape_bands(shape)) {
                 filter.set(band, rate);
             }
         }
@@ -537,7 +534,8 @@ impl BusCompressor {
                 3 => side.abs(),
                 4 => f_left.abs(),
                 5 => f_right.abs(),
-                _ => (1.0 - sensitivity).mul_add(mid.abs(), sensitivity * f_left.abs().max(f_right.abs())),
+                _ => (1.0 - sensitivity)
+                    .mul_add(mid.abs(), sensitivity * f_left.abs().max(f_right.abs())),
             };
             let compressing = self.last_gain_db < -0.5;
             self.program.process(sensed, compressing);
@@ -625,8 +623,14 @@ impl BusCompressor {
             let side_in = 0.5 * (inputs[0] - inputs[1]);
             let compressed = match target {
                 1 => [mid_in * gain, mid_in * gain],
-                2 => [mid_in.mul_add(gain, side_in), mid_in.mul_add(gain, -side_in)],
-                3 => [side_in.mul_add(gain, mid_in), (-side_in).mul_add(gain, mid_in)],
+                2 => [
+                    mid_in.mul_add(gain, side_in),
+                    mid_in.mul_add(gain, -side_in),
+                ],
+                3 => [
+                    side_in.mul_add(gain, mid_in),
+                    (-side_in).mul_add(gain, mid_in),
+                ],
                 4 => [inputs[0] * gain, inputs[1]],
                 5 => [inputs[0], inputs[1] * gain],
                 _ => [inputs[0] * gain, inputs[1] * gain],
@@ -721,7 +725,8 @@ mod tests {
         let input = sine(freq_hz, level::from_db(level_db), 96_000, RATE);
         let output = render(device, &input, 480);
         level::to_db(
-            magnitude_at(&output[48_000..], freq_hz, RATE) / magnitude_at(&input[48_000..], freq_hz, RATE),
+            magnitude_at(&output[48_000..], freq_hz, RATE)
+                / magnitude_at(&input[48_000..], freq_hz, RATE),
         )
     }
 
@@ -767,8 +772,9 @@ mod tests {
                 let inputs = [left[index], right[index]];
                 let sensed = self.sidechain.sense(inputs);
                 let envelope = self.follower.process(sensed);
-                let reduction = gain_reduction_db(level::to_db(envelope), v[THRESHOLD], ratio, v[KNEE])
-                    .max(-v[RANGE]);
+                let reduction =
+                    gain_reduction_db(level::to_db(envelope), v[THRESHOLD], ratio, v[KNEE])
+                        .max(-v[RANGE]);
                 let gain = level::from_db(reduction);
                 for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
                     let dry = inputs[channel];
@@ -806,7 +812,11 @@ mod tests {
             for (l, r) in old_left.chunks_mut(480).zip(old_right.chunks_mut(480)) {
                 before.process(l, r);
             }
-            for (new, old) in new_left.iter().zip(&old_left).chain(new_right.iter().zip(&old_right)) {
+            for (new, old) in new_left
+                .iter()
+                .zip(&old_left)
+                .chain(new_right.iter().zip(&old_right))
+            {
                 assert_eq!(new.to_bits(), old.to_bits(), "{saved:?}");
             }
         }
@@ -825,7 +835,9 @@ mod tests {
             .iter()
             .position(|v| (v - towards).abs() <= 0.1 * start.abs())
             .expect("nine tenths of the way");
-        (second - first) as f64 / ((values[first] - towards) / (values[second] - towards)).ln() / RATE
+        (second - first) as f64
+            / ((values[first] - towards) / (values[second] - towards)).ln()
+            / RATE
     }
 
     #[test]
@@ -884,7 +896,11 @@ mod tests {
         }
         // 10 ms after the step: most of the 10:1… of the 2:1's reduction is in.
         let settled = gains[gains.len() - 1];
-        assert!(gains[110] < 0.8 * settled, "{:.2} of {settled:.2}", gains[110]);
+        assert!(
+            gains[110] < 0.8 * settled,
+            "{:.2} of {settled:.2}",
+            gains[110]
+        );
     }
 
     #[test]
@@ -925,7 +941,10 @@ mod tests {
     #[test]
     fn the_ratio_leans_with_the_frequency_it_is_asked_to() {
         assert!((BusCompressor::leaned_ratio(3.0, 0.0, 6.0) - 3.0).abs() < 1e-12);
-        assert!((BusCompressor::leaned_ratio(3.0, 1.0, 6.0) - (1.0 + 2.0 * 10.0f64.powf(0.3))).abs() < 1e-12);
+        assert!(
+            (BusCompressor::leaned_ratio(3.0, 1.0, 6.0) - (1.0 + 2.0 * 10.0f64.powf(0.3))).abs()
+                < 1e-12
+        );
         // A high shelf, all the way: a bright tone is compressed harder than a dark one at the
         // same level, where flat they are compressed alike.
         let at = |amount: f64, freq_hz: f64| {
@@ -964,16 +983,32 @@ mod tests {
             f64::from(readings[24_000 + 14_400][reading::GAIN_DB])
         };
         let plain = left_after(0.0);
-        assert!(left_after(100.0) < plain - 1.0, "slower: {:.2} against {plain:.2}", left_after(100.0));
-        assert!(left_after(-100.0) > plain + 1.0, "faster: {:.2} against {plain:.2}", left_after(-100.0));
+        assert!(
+            left_after(100.0) < plain - 1.0,
+            "slower: {:.2} against {plain:.2}",
+            left_after(100.0)
+        );
+        assert!(
+            left_after(-100.0) > plain + 1.0,
+            "faster: {:.2} against {plain:.2}",
+            left_after(-100.0)
+        );
     }
 
     #[test]
     fn the_fade_goes_out_comes_back_and_is_abandoned_at_once() {
         let tone = sine(1_000.0, 0.5, 96_000, RATE);
-        let mut out_device = bus(&[(FADE, 1.0), (FADE_TIME, 1.0), (RATIO, 0.0), (THRESHOLD, 0.0)]);
+        let mut out_device = bus(&[
+            (FADE, 1.0),
+            (FADE_TIME, 1.0),
+            (RATIO, 0.0),
+            (THRESHOLD, 0.0),
+        ]);
         let out = render(out_device.as_mut(), &tone, 480);
-        assert!(out[50_000..].iter().all(|x| *x == 0.0), "it never went quiet");
+        assert!(
+            out[50_000..].iter().all(|x| *x == 0.0),
+            "it never went quiet"
+        );
         // ⛔ Straight in decibels: half way through, half way down to its −80 dB floor.
         let half = magnitude_at(&out[23_760..24_240], 1_000.0, RATE);
         assert!(
@@ -985,7 +1020,10 @@ mod tests {
         let back = render(in_device.as_mut(), &tone, 480);
         assert!(back[..400].iter().all(|x| *x == 0.0), "it began loud");
         let late = magnitude_at(&back[60_000..], 1_000.0, RATE);
-        assert!((late - 0.5).abs() < 1e-6, "it did not come back to unity: {late}");
+        assert!(
+            (late - 0.5).abs() < 1e-6,
+            "it did not come back to unity: {late}"
+        );
         // Off abandons it on the next block.
         out_device.set_param(FADE, 0.0);
         let abandoned = render(out_device.as_mut(), &tone[..4_800], 480);
@@ -996,11 +1034,19 @@ mod tests {
     fn the_target_compresses_only_what_it_names() {
         let left = sine(1_000.0, 0.5, 48_000, RATE);
         let right = sine(700.0, 0.5, 48_000, RATE);
-        let (_, untouched) =
-            render_stereo(bus(&[(TARGET, 4.0), (THRESHOLD, -30.0), (RATIO, 2.0)]).as_mut(), &left, &right, 480);
+        let (_, untouched) = render_stereo(
+            bus(&[(TARGET, 4.0), (THRESHOLD, -30.0), (RATIO, 2.0)]).as_mut(),
+            &left,
+            &right,
+            480,
+        );
         assert_eq!(untouched, right, "the left target moved the right");
-        let (squeezed, _) =
-            render_stereo(bus(&[(TARGET, 4.0), (THRESHOLD, -30.0), (RATIO, 2.0)]).as_mut(), &left, &right, 480);
+        let (squeezed, _) = render_stereo(
+            bus(&[(TARGET, 4.0), (THRESHOLD, -30.0), (RATIO, 2.0)]).as_mut(),
+            &left,
+            &right,
+            480,
+        );
         assert!(magnitude_at(&squeezed[24_000..], 1_000.0, RATE) < 0.1);
         // A pure side signal: no reduction where only the mid is heard (sensitivity 0).
         let negative: Vec<f64> = left.iter().map(|x| -x).collect();
@@ -1015,13 +1061,26 @@ mod tests {
 
     #[test]
     fn feedback_softens_the_curve_and_the_key_drives_it() {
-        let ff = steady_gain(bus(&[(THRESHOLD, -30.0), (RATIO, 2.0), (RELEASE, 1.0)]).as_mut(), -6.0, 1_000.0);
-        let fb = steady_gain(
-            bus(&[(THRESHOLD, -30.0), (RATIO, 2.0), (RELEASE, 1.0), (TOPOLOGY, 1.0)]).as_mut(),
+        let ff = steady_gain(
+            bus(&[(THRESHOLD, -30.0), (RATIO, 2.0), (RELEASE, 1.0)]).as_mut(),
             -6.0,
             1_000.0,
         );
-        assert!(fb > ff + 3.0, "feed-back {fb:.2} against feed-forward {ff:.2}");
+        let fb = steady_gain(
+            bus(&[
+                (THRESHOLD, -30.0),
+                (RATIO, 2.0),
+                (RELEASE, 1.0),
+                (TOPOLOGY, 1.0),
+            ])
+            .as_mut(),
+            -6.0,
+            1_000.0,
+        );
+        assert!(
+            fb > ff + 3.0,
+            "feed-back {fb:.2} against feed-forward {ff:.2}"
+        );
         // The key: a quiet input ducked by a loud key, only when the Trigger says Key.
         let quiet = sine(1_000.0, 0.01, 48_000, RATE);
         let loud = sine(1_000.0, 0.7, 48_000, RATE);
@@ -1037,7 +1096,11 @@ mod tests {
                 device.process_keyed(&mut block, [&loud[at..at + 480], &loud[at..at + 480]]);
             }
             let reduction = device.reduction_db().unwrap_or(0.0);
-            assert_eq!(reduction < -10.0, ducked, "trigger {trigger}: {reduction:.2}");
+            assert_eq!(
+                reduction < -10.0,
+                ducked,
+                "trigger {trigger}: {reduction:.2}"
+            );
         }
     }
 
@@ -1052,10 +1115,16 @@ mod tests {
         };
         // Six per octave two octaves down, give or take the corner.
         let six = response(1, 100.0) - response(1, 3_200.0);
-        assert!((six - -12.3).abs() < 1.0, "6 dB/oct: {six:.2} two octaves down");
+        assert!(
+            (six - -12.3).abs() < 1.0,
+            "6 dB/oct: {six:.2} two octaves down"
+        );
         // Three per octave over four octaves.
         let three = response(2, 25.0) - response(2, 400.0);
-        assert!((three - -12.0).abs() < 2.5, "3 dB/oct: {three:.2} four octaves down");
+        assert!(
+            (three - -12.0).abs() < 2.5,
+            "3 dB/oct: {three:.2} four octaves down"
+        );
     }
 
     #[test]
@@ -1067,17 +1136,27 @@ mod tests {
         let (wet, _) = render_stereo(bus(&base).as_mut(), &left, &right, 480);
         let (taken, _) = render_stereo(bus(&delta).as_mut(), &left, &right, 480);
         for (index, input) in left.iter().enumerate() {
-            assert!((wet[index] + taken[index] - input).abs() < 1e-12, "the delta did not null");
+            assert!(
+                (wet[index] + taken[index] - input).abs() < 1e-12,
+                "the delta did not null"
+            );
         }
         // The low colour: even harmonics on a bass tone.
         let mut low = bus(&[(LOW_COLOUR, 1.0), (RATIO, 0.0), (THRESHOLD, 0.0)]);
         let bass = sine(100.0, 0.7, 48_000, RATE);
         let out = render(low.as_mut(), &bass, 480);
-        let second = level::to_db(magnitude_at(&out[24_000..], 200.0, RATE) / magnitude_at(&out[24_000..], 100.0, RATE));
-        assert!(second > -50.0, "the low colour made {second:.1} dB of second harmonic");
+        let second = level::to_db(
+            magnitude_at(&out[24_000..], 200.0, RATE) / magnitude_at(&out[24_000..], 100.0, RATE),
+        );
+        assert!(
+            second > -50.0,
+            "the low colour made {second:.1} dB of second harmonic"
+        );
         // The analogue switch hisses only while something passes.
         let mut analogue = bus(&[(ANALOGUE, 1.0)]);
-        assert!(render(analogue.as_mut(), &[0.0; 4_800], 480).iter().all(|x| *x == 0.0));
+        assert!(render(analogue.as_mut(), &[0.0; 4_800], 480)
+            .iter()
+            .all(|x| *x == 0.0));
     }
 
     #[test]
@@ -1085,14 +1164,40 @@ mod tests {
         let (left, right) = crate::testing::host_signal(24_000);
         for saved in [
             vec![(THRESHOLD, -30.0)],
-            vec![(MODE, 1.0), (THRESHOLD, -30.0), (RATIO_SHAPE, 4.0), (RATIO_SHAPE_AMOUNT, 70.0), (DEPTH_TIMING, 50.0)],
-            vec![(TOPOLOGY, 1.0), (SIDECHAIN_SLOPE, 2.0), (TARGET, 2.0), (THRESHOLD, -30.0)],
-            vec![(ANALOGUE, 1.0), (LOW_COLOUR, 1.0), (HIGH_COLOUR, 1.0), (FADE, 1.0), (FADE_TIME, 1.0)],
-            vec![(STEREO_SENSITIVITY, 30.0), (TARGET, 1.0), (DELTA, 1.0), (THRESHOLD, -30.0)],
+            vec![
+                (MODE, 1.0),
+                (THRESHOLD, -30.0),
+                (RATIO_SHAPE, 4.0),
+                (RATIO_SHAPE_AMOUNT, 70.0),
+                (DEPTH_TIMING, 50.0),
+            ],
+            vec![
+                (TOPOLOGY, 1.0),
+                (SIDECHAIN_SLOPE, 2.0),
+                (TARGET, 2.0),
+                (THRESHOLD, -30.0),
+            ],
+            vec![
+                (ANALOGUE, 1.0),
+                (LOW_COLOUR, 1.0),
+                (HIGH_COLOUR, 1.0),
+                (FADE, 1.0),
+                (FADE_TIME, 1.0),
+            ],
+            vec![
+                (STEREO_SENSITIVITY, 30.0),
+                (TARGET, 1.0),
+                (DELTA, 1.0),
+                (THRESHOLD, -30.0),
+            ],
         ] {
             let (block, worst) =
-                crate::testing::block_size_deviation("bus_compressor", &saved, &left, &right).expect("built");
-            assert!(worst < 1e-9, "{saved:?}: {block}-frame blocks differed by {worst:e}");
+                crate::testing::block_size_deviation("bus_compressor", &saved, &left, &right)
+                    .expect("built");
+            assert!(
+                worst < 1e-9,
+                "{saved:?}: {block}-frame blocks differed by {worst:e}"
+            );
         }
     }
 }

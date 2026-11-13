@@ -387,9 +387,15 @@ mod tests {
         let mut hold = PeakHold::default();
         assert!((hold.process(0.9, 3) - 0.9).abs() < 1e-12);
         for _ in 0..3 {
-            assert!((hold.process(0.1, 3) - 0.9).abs() < 1e-12, "the hold let go early");
+            assert!(
+                (hold.process(0.1, 3) - 0.9).abs() < 1e-12,
+                "the hold let go early"
+            );
         }
-        assert!((hold.process(0.1, 3) - 0.1).abs() < 1e-12, "the hold never let go");
+        assert!(
+            (hold.process(0.1, 3) - 0.1).abs() < 1e-12,
+            "the hold never let go"
+        );
     }
 
     #[test]

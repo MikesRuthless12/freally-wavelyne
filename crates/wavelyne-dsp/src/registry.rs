@@ -548,7 +548,12 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
         &["Off", "Hiss", "Hiss and 50 Hz Hum", "Hiss and 60 Hz Hum"],
         0.0,
     ),
-    ParamSpec::choice("trigger", "Trigger", &["Input", "Key", "Tempo", "Notes"], 0.0),
+    ParamSpec::choice(
+        "trigger",
+        "Trigger",
+        &["Input", "Key", "Tempo", "Notes"],
+        0.0,
+    ),
     ParamSpec::choice(
         "pulse_rate",
         "Pulse Rate",
@@ -692,6 +697,16 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
     key_band_gain("key_gain6", "Band 6 Gain"),
     key_band_q("key_q6", "Band 6 Q"),
     key_band_placement("key_place6", "Band 6 Placement"),
+    ParamSpec::new(
+        "makeup_balance",
+        "Makeup Balance",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
 ];
 
 /// ⛔ A side-chain band's Shape (TASK-622): `Off` first, so a band starts switched off.
@@ -736,7 +751,16 @@ const fn key_band_gain(id: &'static str, name: &'static str) -> ParamSpec {
 
 /// A side-chain band's Q.
 const fn key_band_q(id: &'static str, name: &'static str) -> ParamSpec {
-    ParamSpec::new(id, name, Unit::None, 0.1, 18.0, 0.707, Taper::Logarithmic, 2)
+    ParamSpec::new(
+        id,
+        name,
+        Unit::None,
+        0.1,
+        18.0,
+        0.707,
+        Taper::Logarithmic,
+        2,
+    )
 }
 
 /// Where a side-chain band acts: both channels, the mid or the side.
@@ -11170,6 +11194,7 @@ pub const ROSTER_SIZE: usize = 91;
 /// [`StockDevice::takes_key`] by `takes_key_agrees_with_every_device`, so a
 /// keyed device added without its line here is a red gate rather than a ducker
 /// that never hears its key.
+///
 /// ⚠ `compressor` and `bus_compressor` since TASK-622 and TASK-623: each listens to a key when
 /// its Trigger says so.
 const KEYED: &[&str] = &["ducker", "kick_carve", "compressor", "bus_compressor"];
@@ -11595,7 +11620,8 @@ mod buildable {
         }
         // ⚠ The presence half: a roster where nothing took a key would pass the
         // loop above with both answers `false`.
-        assert_eq!(keyed, ["ducker", "kick_carve"]);
+        // ⚠ The two compressors since TASK-622 and TASK-623.
+        assert_eq!(keyed, ["compressor", "bus_compressor", "ducker", "kick_carve"]);
         assert!(!super::takes_key("not-a-device"));
     }
 

@@ -151,8 +151,9 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Monitor, Level Match, Active and Link (Tone, Blend, Output, Attack, Decay, Quality,
         // Character, Oversample, High Pass, Crossover, Input, Strength and the two crossovers were
         // already labels). Translated into all 17 catalogues in the same change.
-        // ⚠ +51 with Wavelyne Compressor and Wavelyne Bus Compressor (TASK-622, TASK-623):
-        // Style, Voicing, Limit, the three autos, Dry Level, Character Position, Circuit Noise,
+        // ⚠ +52 with Wavelyne Compressor and Wavelyne Bus Compressor (TASK-622, TASK-623):
+        // Style, Voicing, Limit, the three autos, Makeup Balance, Dry Level, Character Position,
+        // Circuit Noise,
         // Trigger, the pulse's three, Sidechain Gain, Audition, Stereo Link, Channels, Link
         // Filter, Lookahead Max, Expander Threshold, Upward Expansion, Exaggerate; the side-chain
         // EQ's six Placements and Band 5 and 6's Shape, Frequency, Gain and Q; Fade, Fade Time,
@@ -160,7 +161,7 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Shape, Ratio Shape Amount, Sidechain HPF Slope, Stereo Sensitivity, Target and the Low
         // and High Colours (Range, Hold, Input, Output, Character, Drive, Oversampling, Clip
         // Guard, Topology, Mode, Delta Listen and Band 1–4's were already labels).
-        872,
+        873,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

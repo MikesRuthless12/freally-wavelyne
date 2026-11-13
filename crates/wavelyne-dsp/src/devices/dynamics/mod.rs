@@ -41,12 +41,12 @@ mod limiter;
 mod test_util;
 mod transient_shaper;
 
-pub(crate) use bus_compressor::BusCompressor;
 /// ⛔ Where each of Wavelyne Bus Compressor's live readings sits.
 pub use bus_compressor::reading as bus_compressor_reading;
-pub(crate) use compressor::Compressor;
+pub(crate) use bus_compressor::BusCompressor;
 /// ⛔ Wavelyne Compressor's face side: its readings and the transfer curve it draws.
 pub use compressor::face as compressor_face;
+pub(crate) use compressor::Compressor;
 pub(crate) use de_esser::DeEsser;
 pub(crate) use gate::Gate;
 pub(crate) use limiter::Limiter;
@@ -85,7 +85,12 @@ pub fn gain_reduction_db(level_db: f64, threshold_db: f64, ratio: f64, knee_db: 
 /// ⚠ It is [`gain_reduction_db`] with its sign turned over: a compression slope of `−amount`
 /// is the ratio `1 / (1 − amount)`, and the same knee — never a second one.
 #[must_use]
-pub(crate) fn expansion_gain_db(level_db: f64, threshold_db: f64, amount: f64, knee_db: f64) -> f64 {
+pub(crate) fn expansion_gain_db(
+    level_db: f64,
+    threshold_db: f64,
+    amount: f64,
+    knee_db: f64,
+) -> f64 {
     if amount <= 0.0 {
         return 0.0;
     }
@@ -100,7 +105,12 @@ pub(crate) fn expansion_gain_db(level_db: f64, threshold_db: f64, amount: f64, k
 /// same parabola. Unbounded by itself: the caller caps it.
 #[must_use]
 pub(crate) fn upward_gain_db(level_db: f64, threshold_db: f64, ratio: f64, knee_db: f64) -> f64 {
-    -gain_reduction_db(2.0f64.mul_add(threshold_db, -level_db), threshold_db, ratio, knee_db)
+    -gain_reduction_db(
+        2.0f64.mul_add(threshold_db, -level_db),
+        threshold_db,
+        ratio,
+        knee_db,
+    )
 }
 
 /// ⛔ **A 1:2 downward expander below `threshold_db`**, on the one gain computer — the
@@ -291,6 +301,7 @@ mod tests {
                 compressor_ids.push(format!("{control}{band}"));
             }
         }
+        compressor_ids.push("makeup_balance".to_owned());
         let compressor_ids: Vec<&str> = compressor_ids.iter().map(String::as_str).collect();
         check("compressor", &compressor_ids);
         assert_eq!(compressor::THRESHOLD, 0);
@@ -327,6 +338,7 @@ mod tests {
             (compressor::CLIP_GUARD, "clip_guard"),
             (compressor::EXAGGERATE, "exaggerate"),
             (compressor::KEY_BAND_FIRST, "key_shape1"),
+            (compressor::MAKEUP_BALANCE, "makeup_balance"),
         ] {
             assert_eq!(compressor_ids[index], id, "compressor at {index}");
         }

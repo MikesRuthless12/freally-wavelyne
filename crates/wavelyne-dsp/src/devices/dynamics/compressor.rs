@@ -34,8 +34,7 @@
 
 use super::colour::{character_mode, CircuitVoice, ColourMode, ColourStage, Noise};
 use super::detect::{
-    release_between, HeldNotes, OptoCell, OptoLaw, PeakHold, ProgramRelease, Pulse,
-    PULSE_DIVISIONS,
+    release_between, HeldNotes, OptoCell, OptoLaw, PeakHold, ProgramRelease, Pulse, PULSE_DIVISIONS,
 };
 use super::key_eq::{KeyBandSettings, KeyEq, KEY_BANDS};
 use super::{
@@ -142,14 +141,18 @@ pub(super) const EXAGGERATE: usize = 41;
 pub(super) const KEY_BAND_FIRST: usize = 42;
 /// Controls per side-chain band: shape, frequency, gain, Q, placement.
 pub(super) const KEY_BAND_CONTROLS: usize = 5;
+/// The make-up's balance between the mid and the side.
+pub(super) const MAKEUP_BALANCE: usize = KEY_BAND_FIRST + KEY_BANDS * KEY_BAND_CONTROLS;
 /// How many controls in all.
-pub(super) const COUNT: usize = KEY_BAND_FIRST + KEY_BANDS * KEY_BAND_CONTROLS;
+#[cfg(test)]
+pub(super) const COUNT: usize = MAKEUP_BALANCE + 1;
 
 /// ⛔ **The Style selector's choices**, in order. Index 0 hands the choice to [`CELL`].
 ///
 /// ⚠ **The fourteenth is appended by the coordinator**: a three-band upward-and-downward style
 /// on Wavelyne Multiband's engine (never two of the same; TASK-625). No released build has
 /// saved a Style, so appending it before `v0.20.0` moves nobody's project.
+#[cfg(test)]
 pub(super) const STYLES: [&str; 10] = [
     "Circuit",
     "Pure",
@@ -164,8 +167,10 @@ pub(super) const STYLES: [&str; 10] = [
 ];
 
 /// The Trigger selector's choices.
+#[cfg(test)]
 pub(super) const TRIGGERS: [&str; 4] = ["Input", "Key", "Tempo", "Notes"];
 /// The Channels selector's choices.
+#[cfg(test)]
 pub(super) const CHANNEL_MODES: [&str; 6] = [
     "Left/Right",
     "Mid/Side",
@@ -175,10 +180,14 @@ pub(super) const CHANNEL_MODES: [&str; 6] = [
     "Side from Mid",
 ];
 /// The Link Filter selector's choices.
-pub(super) const LINK_FILTERS: [&str; 4] = ["Full", "Above 200 Hz", "Below 2 kHz", "200 Hz to 2 kHz"];
+#[cfg(test)]
+pub(super) const LINK_FILTERS: [&str; 4] =
+    ["Full", "Above 200 Hz", "Below 2 kHz", "200 Hz to 2 kHz"];
 /// The Audition selector's choices.
+#[cfg(test)]
 pub(super) const AUDITIONS: [&str; 3] = ["Off", "Trigger", "Delta"];
 /// The Oversampling selector's choices, and the factors they are.
+#[cfg(test)]
 pub(super) const OVERSAMPLINGS: [&str; 5] = ["Off", "2x", "4x", "8x", "16x"];
 /// The factors.
 const OVERSAMPLE_FACTORS: [usize; 5] = [1, 2, 4, 8, 16];
@@ -294,6 +303,10 @@ impl Style {
     /// ⛔ The style the two selectors name.
     #[must_use]
     pub(super) const fn of(style: usize, cell: usize) -> Self {
+        // ⚠ Style 10 — the three-band upward-and-downward style — plugs in here after the
+        // merge: a variant of its own, and `Compressor::run_chunk` handing the chunk to
+        // Wavelyne Multiband's up-and-down engine (never a second one). Until then a Style
+        // past the list reads as Circuit.
         match style {
             1 => Self::Pure,
             2 => Self::Flexible,
@@ -552,8 +565,8 @@ impl Curve {
             Shape::Lift => upward_gain_db(level_db, threshold, ratio, knee).min(LIFT_MAX_DB),
         };
         if self.expander > EXPANDER_OFF_DB {
-            gain += expander_gain_db(level_db, self.expander, EXPANDER_KNEE_DB)
-                .max(-EXPANDER_FLOOR_DB);
+            gain +=
+                expander_gain_db(level_db, self.expander, EXPANDER_KNEE_DB).max(-EXPANDER_FLOOR_DB);
         }
         self.bounded(gain * self.depth)
     }
@@ -618,6 +631,8 @@ struct Plan {
     input_db: f64,
     /// Manual make-up, dB.
     makeup_db: f64,
+    /// The make-up's balance, `−1.0` all to the side … `1.0` all to the mid.
+    makeup_balance: f64,
     /// What the detector listens to.
     trigger: usize,
     /// The detector's trim, linear.
@@ -664,6 +679,21 @@ struct Plan {
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn choice(value: f64) -> usize {
     value.round().max(0.0) as usize
+}
+
+/// ⛔ The side-chain EQ's six bands, from the controls `read` gives — the audio's and the
+/// face's both.
+fn key_bands_from(read: &dyn Fn(usize) -> f64) -> [KeyBandSettings; KEY_BANDS] {
+    core::array::from_fn(|band| {
+        let at = KEY_BAND_FIRST + band * KEY_BAND_CONTROLS;
+        KeyBandSettings {
+            shape: choice(read(at)),
+            freq_hz: read(at + 1),
+            gain_db: read(at + 2),
+            q: read(at + 3),
+            placement: choice(read(at + 4)),
+        }
+    })
 }
 
 impl Plan {
@@ -746,6 +776,7 @@ impl Plan {
             auto_makeup: choice(read(AUTO_MAKEUP)) == 1,
             input_db: read(INPUT),
             makeup_db: read(MAKEUP),
+            makeup_balance: (read(MAKEUP_BALANCE) / 100.0).clamp(-1.0, 1.0),
             trigger: choice(read(TRIGGER)),
             sidechain_gain: level::from_db(read(SIDECHAIN_GAIN)),
             channel_mode: choice(read(CHANNEL_MODE)),
@@ -783,6 +814,18 @@ impl Plan {
         } else {
             self.makeup_db
         }
+    }
+
+    /// ⛔ **The make-up's balance as two gains on top of it**, `(mid, side)`: at the centre
+    /// both take all of it; turned to the mid, the side keeps less of it, all the way to none —
+    /// and the other way about.
+    fn balance_gains(&self) -> (f64, f64) {
+        let makeup = self.makeup_total_db();
+        let share = |towards: f64| makeup * ((1.0 + towards).min(1.0) - 1.0);
+        (
+            level::from_db(share(self.makeup_balance)),
+            level::from_db(share(-self.makeup_balance)),
+        )
     }
 
     /// Whether the detector's lanes are mid and side.
@@ -838,6 +881,21 @@ pub mod face {
         driven
             + curve.steady_gain_db(driven, plan.feedback) * plan.exaggerate
             + plan.makeup_total_db()
+    }
+
+    /// ⛔ **The side-chain EQ's curve**, dB at `freq_hz`, for the controls `held` at
+    /// `sample_rate` — the bands' own response function, the one the detector runs through.
+    /// ⚠ Builds an EQ: the face's thread, never the audio's.
+    #[must_use]
+    pub fn key_curve_db(held: &[f64], freq_hz: f64, sample_rate: f64) -> f64 {
+        let Some(spec) = crate::registry::find("compressor") else {
+            return 0.0;
+        };
+        let values = spec.completed(held);
+        let bands = super::key_bands_from(&|index| values.get(index).copied().unwrap_or(0.0));
+        let mut eq = super::KeyEq::default();
+        eq.set(&bands, sample_rate);
+        eq.response_db(freq_hz)
     }
 }
 
@@ -1055,16 +1113,7 @@ impl Compressor {
 
     /// The side-chain EQ's settings, from the controls.
     fn key_bands(&self) -> [KeyBandSettings; KEY_BANDS] {
-        core::array::from_fn(|band| {
-            let at = KEY_BAND_FIRST + band * KEY_BAND_CONTROLS;
-            KeyBandSettings {
-                shape: self.params.index_at(at),
-                freq_hz: self.params.get(at + 1),
-                gain_db: self.params.get(at + 2),
-                q: self.params.get(at + 3),
-                placement: self.params.index_at(at + 4),
-            }
-        })
+        key_bands_from(&|index| self.params.get(index))
     }
 
     /// ⛔ The release the follower of `lane` runs at, seconds.
@@ -1227,8 +1276,7 @@ impl Compressor {
             }
         }
         let audio_delay = ms_to_samples(plan.audio_delay_ms, rate);
-        let detector_delay =
-            audio_delay.saturating_sub(ms_to_samples(plan.lookahead_ms, rate));
+        let detector_delay = audio_delay.saturating_sub(ms_to_samples(plan.lookahead_ms, rate));
         let round_trip = Self::oversampler_latency(plan.oversampling);
         for channel in 0..CHANNELS {
             self.delay[channel].set_delay(audio_delay);
@@ -1252,8 +1300,7 @@ impl Compressor {
                 filter.set_coefficients(coefficients);
             }
         }
-        self.makeup
-            .set(level::from_db(plan.makeup_total_db()));
+        self.makeup.set(level::from_db(plan.makeup_total_db()));
         self.input.set(level::from_db(plan.input_db));
         self.output.set(level::from_db(plan.output_db));
         self.dry_level.set(Self::dry_gain(plan.dry_db));
@@ -1271,10 +1318,7 @@ impl Compressor {
             self.makeup_line[index] = makeup;
             self.input_line[index] = input_gain;
             let raw = [finite(left[index]), finite(right[index])];
-            let delayed = [
-                self.delay[0].tick(raw[0]),
-                self.delay[1].tick(raw[1]),
-            ];
+            let delayed = [self.delay[0].tick(raw[0]), self.delay[1].tick(raw[1])];
             self.held_dry[0][index] = delayed[0];
             self.held_dry[1][index] = delayed[1];
             let towards = [
@@ -1360,8 +1404,8 @@ impl Compressor {
                     self.program_level.process(loudest * loudest);
                 }
                 if self.counter % RELEASE_EVERY == 0 {
-                    self.auto_offset_db = level::power_to_db(self.program_level.value())
-                        - AUTO_THRESHOLD_ANCHOR_DB;
+                    self.auto_offset_db =
+                        level::power_to_db(self.program_level.value()) - AUTO_THRESHOLD_ANCHOR_DB;
                 }
             }
             let offset_db = if plan.auto_threshold {
@@ -1447,8 +1491,8 @@ impl Compressor {
                             (gains[GAIN_PAD + at], depths[GAIN_PAD + at])
                         } else {
                             #[allow(clippy::cast_precision_loss)]
-                            let position = (at as f64).mul_add(step, GAIN_PAD as f64)
-                                - kernel_late as f64;
+                            let position =
+                                (at as f64).mul_add(step, GAIN_PAD as f64) - kernel_late as f64;
                             let floor = position.floor();
                             let fraction = position - floor;
                             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -1474,6 +1518,9 @@ impl Compressor {
 
         // ── The output: make-up, mix, dry, audition, noise, guard, trim ─────────────────────
         let mut clipped = false;
+        // ⛔ The make-up's balance: off at the centre, so the wet passes as it always did.
+        let balanced = plan.makeup_balance != 0.0;
+        let (mid_share, side_share) = plan.balance_gains();
         for index in 0..frames {
             let wet = if ms_lanes {
                 [
@@ -1487,10 +1534,17 @@ impl Compressor {
             let input_gain = self.input_line[index];
             let dry_level = self.dry_level.advance();
             let output = self.output.advance();
+            let made_up = if balanced {
+                let mid = 0.5 * (wet[0] + wet[1]) * makeup * mid_share;
+                let side = 0.5 * (wet[0] - wet[1]) * makeup * side_share;
+                [mid + side, mid - side]
+            } else {
+                [wet[0] * makeup, wet[1] * makeup]
+            };
             for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
                 let dry = self.dry_align[channel].tick(self.held_dry[channel][index]);
                 let heard = self.listen[channel].tick(self.heard[channel][index]);
-                let made_up = wet[channel] * makeup;
+                let made_up = made_up[channel];
                 let mut out = plan.mix.mul_add(made_up - dry, dry);
                 if dry_level > 0.0 {
                     out = dry.mul_add(dry_level, out);
@@ -1560,7 +1614,9 @@ impl Compressor {
             let key_part = key.map(|[key_left, key_right]| {
                 [
                     key_left.get(start..end.min(key_left.len())).unwrap_or(&[]),
-                    key_right.get(start..end.min(key_right.len())).unwrap_or(&[]),
+                    key_right
+                        .get(start..end.min(key_right.len()))
+                        .unwrap_or(&[]),
                 ]
             });
             self.run_chunk(
@@ -1891,7 +1947,8 @@ mod tests {
                 let detector_input = if feedback { self.last_out } else { inputs };
                 let sensed = self.sidechain.sense(detector_input);
                 let envelope = self.follower.process(sensed);
-                let reduction = gain_reduction_db(level::to_db(envelope), v[THRESHOLD], v[RATIO], v[KNEE]);
+                let reduction =
+                    gain_reduction_db(level::to_db(envelope), v[THRESHOLD], v[RATIO], v[KNEE]);
                 let gain = level::from_db(reduction);
                 for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
                     let dry = self.delay[channel].tick(inputs[channel]);
@@ -2014,7 +2071,11 @@ mod tests {
             for level_db in [-50.0, -40.0, -30.0, -24.0, -18.0, -12.0, -6.0] {
                 let mut device = compressor(&held_pairs);
                 let measured = steady_gain(device.as_mut(), level_db);
-                let detected = if reads_rms { level_db - 3.0103 } else { level_db };
+                let detected = if reads_rms {
+                    level_db - 3.0103
+                } else {
+                    level_db
+                };
                 let expected = face::transfer_db(&held, 0.0, detected) - detected;
                 assert!(
                     (measured - expected).abs() < 0.35,
@@ -2045,7 +2106,10 @@ mod tests {
         let out = |level: f64| level + all.gain_db(level);
         assert!((out(-15.0) - -20.0).abs() < 1e-12);
         assert!((out(10.0) - (-20.0 - 0.2 * 20.0)).abs() < 1e-9);
-        assert!(out(10.0) < out(-5.0), "the all-ratios curve did not turn down");
+        assert!(
+            out(10.0) < out(-5.0),
+            "the all-ratios curve did not turn down"
+        );
         // The tube: at the threshold a gentler ratio than set, the full one 16 dB past.
         assert!((tube_ratio(5.0, 0.0) - 2.4).abs() < 1e-12);
         assert!((tube_ratio(5.0, 20.0) - 5.0).abs() < 1e-12);
@@ -2053,7 +2117,10 @@ mod tests {
         let lift = curve(Shape::Lift, 4.0);
         assert!((lift.gain_db(-32.0) - 9.0).abs() < 1e-12);
         assert!((lift.gain_db(-200.0) - LIFT_MAX_DB).abs() < 1e-12);
-        assert!(lift.gain_db(-10.0).abs() < 1e-12, "lift touched the loud part");
+        assert!(
+            lift.gain_db(-10.0).abs() < 1e-12,
+            "lift touched the loud part"
+        );
         // Upward expansion at 100 %: ten over comes out twenty over (1:2).
         let mut wide = curve(Shape::Down, 1.0);
         wide.expansion = 1.0;
@@ -2119,7 +2186,10 @@ mod tests {
         let mut loud = compressor(&settings);
         let a = -12.0 + steady_gain(quiet.as_mut(), -12.0);
         let b = -3.0 + steady_gain(loud.as_mut(), -3.0);
-        assert!((a - -20.0).abs() < 0.3 && (b - -20.0).abs() < 0.3, "{a:.2}, {b:.2}");
+        assert!(
+            (a - -20.0).abs() < 0.3 && (b - -20.0).abs() < 0.3,
+            "{a:.2}, {b:.2}"
+        );
     }
 
     /// An alternating square at `amplitude`: every sample full magnitude, so a peak and an
@@ -2323,9 +2393,15 @@ mod tests {
             (run.reduction[14_399], run.reduction[14_400 + 7_200])
         };
         let (at_end, held) = left_after(200.0);
-        assert!(held < 0.9 * at_end, "200 ms of hold let go: {at_end:.2} then {held:.2}");
+        assert!(
+            held < 0.9 * at_end,
+            "200 ms of hold let go: {at_end:.2} then {held:.2}"
+        );
         let (at_end, free) = left_after(0.0);
-        assert!(free > 0.1 * at_end, "with no hold it stayed: {at_end:.2} then {free:.2}");
+        assert!(
+            free > 0.1 * at_end,
+            "with no hold it stayed: {at_end:.2} then {free:.2}"
+        );
     }
 
     #[test]
@@ -2371,7 +2447,10 @@ mod tests {
         // G(0 dBFS + 3) = −32.25; half undone is 16.125; −3 for the input; +2 by hand.
         let expected = 2.0 - 3.0 + 0.5 * 0.75 * 43.0;
         let read = f64::from(run.readings[3][face::reading::MAKEUP_DB]);
-        assert!((read - expected).abs() < 0.01, "auto make-up read {read:.3}, expected {expected:.3}");
+        assert!(
+            (read - expected).abs() < 0.01,
+            "auto make-up read {read:.3}, expected {expected:.3}"
+        );
     }
 
     #[test]
@@ -2392,10 +2471,37 @@ mod tests {
         let mut doubled = base.to_vec();
         doubled.push((EXAGGERATE, 200.0));
         let twice = steady_gain(compressor(&doubled).as_mut(), -10.0);
-        assert!((twice - 2.0 * plain).abs() < 0.4, "200 % took {twice:.2} against {plain:.2}");
+        assert!(
+            (twice - 2.0 * plain).abs() < 0.4,
+            "200 % took {twice:.2} against {plain:.2}"
+        );
         // Unity ratio, the dry added back at 0 dB: twice the signal.
         let both = steady_gain(compressor(&[(RATIO, 1.0), (DRY, 0.0)]).as_mut(), -20.0);
         assert!((both - 6.02).abs() < 0.05, "the dry added {both:.2} dB");
+    }
+
+    #[test]
+    fn the_makeup_balance_gives_the_makeup_to_the_mid_or_the_side() {
+        // A signal on the left alone is half mid and half side. Six of make-up all to the mid:
+        // the mid doubles and the side stays, so the left is 1.5 and the right 0.5 of it.
+        let left = sine(1_000.0, 0.2, 9_600, RATE);
+        let silent = vec![0.0; 9_600];
+        let through = |balance: f64| {
+            let mut device =
+                compressor(&[(RATIO, 1.0), (MAKEUP, 6.0206), (MAKEUP_BALANCE, balance)]);
+            render_stereo(device.as_mut(), &left, &silent, 480)
+        };
+        let (l, r) = through(100.0);
+        assert!((magnitude_at(&l[4_800..], 1_000.0, RATE) - 0.3).abs() < 1e-4);
+        assert!((magnitude_at(&r[4_800..], 1_000.0, RATE) - 0.1).abs() < 1e-4);
+        // All to the side: the right comes out turned over, the left the same 1.5.
+        let (l, r) = through(-100.0);
+        assert!((magnitude_at(&l[4_800..], 1_000.0, RATE) - 0.3).abs() < 1e-4);
+        assert!((magnitude_at(&r[4_800..], 1_000.0, RATE) - 0.1).abs() < 1e-4);
+        // At the centre both take it all: the left doubled, the right silent.
+        let (l, r) = through(0.0);
+        assert!((magnitude_at(&l[4_800..], 1_000.0, RATE) - 0.4).abs() < 1e-4);
+        assert!(r.iter().all(|x| *x == 0.0));
     }
 
     #[test]
@@ -2404,7 +2510,10 @@ mod tests {
         let input = sine(200.0, 0.9, 24_000, RATE);
         let run = trace(device.as_mut(), &input, &input, None);
         assert!(run.left.iter().all(|x| x.abs() <= 1.0));
-        assert!(run.readings.iter().any(|r| r[face::reading::CLIP] > 0.5), "the light never lit");
+        assert!(
+            run.readings.iter().any(|r| r[face::reading::CLIP] > 0.5),
+            "the light never lit"
+        );
         // Quiet material passes it untouched.
         let mut device = compressor(&[(RATIO, 1.0), (CLIP_GUARD, 1.0)]);
         let quiet = sine(200.0, 0.3, 4_800, RATE);
@@ -2428,7 +2537,11 @@ mod tests {
             let run = trace(device.as_mut(), &input, &input, Some((&key, &key)));
             run.reduction[47_999]
         };
-        assert!(keyed(1.0) < -15.0, "the key did not drive it: {:.2}", keyed(1.0));
+        assert!(
+            keyed(1.0) < -15.0,
+            "the key did not drive it: {:.2}",
+            keyed(1.0)
+        );
         assert!(keyed(0.0).abs() < 0.01, "the input trigger heard the key");
         // ⛔ The side-chain EQ: a 6 dB bell on the tone's frequency is 6 dB more over.
         let eq = |boost: f64| {
@@ -2445,7 +2558,10 @@ mod tests {
             steady_gain(device.as_mut(), -20.0)
         };
         let lifted = eq(6.0) - eq(0.0);
-        assert!((lifted - -4.5).abs() < 0.3, "a 6 dB key boost moved the gain {lifted:.2} dB");
+        assert!(
+            (lifted - -4.5).abs() < 0.3,
+            "a 6 dB key boost moved the gain {lifted:.2} dB"
+        );
         // ⛔ Unlinked, a loud left does not duck a quiet right.
         let left = tone(-6.0);
         let right = tone(-40.0);
@@ -2462,8 +2578,16 @@ mod tests {
                     / magnitude_at(&right[24_000..], 1_000.0, RATE),
             )
         };
-        assert!(unlinked(0.0).abs() < 0.05, "unlinked, the right moved {:.2}", unlinked(0.0));
-        assert!(unlinked(100.0) < -15.0, "linked, the right stayed {:.2}", unlinked(100.0));
+        assert!(
+            unlinked(0.0).abs() < 0.05,
+            "unlinked, the right moved {:.2}",
+            unlinked(0.0)
+        );
+        assert!(
+            unlinked(100.0) < -15.0,
+            "linked, the right stayed {:.2}",
+            unlinked(100.0)
+        );
     }
 
     #[test]
@@ -2484,10 +2608,18 @@ mod tests {
                     / magnitude_at(&side[24_000..], 1_000.0, RATE),
             )
         };
-        assert!(gain(2.0).abs() < 0.01, "the mid mode moved a side signal {:.3}", gain(2.0));
+        assert!(
+            gain(2.0).abs() < 0.01,
+            "the mid mode moved a side signal {:.3}",
+            gain(2.0)
+        );
         assert!(gain(3.0) < -15.0, "the side mode left it {:.2}", gain(3.0));
         assert!(gain(1.0) < -15.0, "mid/side left it {:.2}", gain(1.0));
-        assert!(gain(4.0).abs() < 0.01, "mid-from-side moved the side {:.3}", gain(4.0));
+        assert!(
+            gain(4.0).abs() < 0.01,
+            "mid-from-side moved the side {:.3}",
+            gain(4.0)
+        );
     }
 
     #[test]
@@ -2520,10 +2652,23 @@ mod tests {
         }
         // Each beat is 48 blocks of 480; the pulse is its first twelve.
         assert!(reductions[4] < -10.0, "on the beat: {:.2}", reductions[4]);
-        assert!(reductions[30] > -1.0, "between the beats: {:.2}", reductions[30]);
-        assert!(reductions[52] < -10.0, "the next beat: {:.2}", reductions[52]);
+        assert!(
+            reductions[30] > -1.0,
+            "between the beats: {:.2}",
+            reductions[30]
+        );
+        assert!(
+            reductions[52] < -10.0,
+            "the next beat: {:.2}",
+            reductions[52]
+        );
         // ⛔ A held note is a full-scale trigger.
-        let mut device = compressor(&[(STYLE, 2.0), (TRIGGER, 3.0), (THRESHOLD, -20.0), (RATIO, 8.0)]);
+        let mut device = compressor(&[
+            (STYLE, 2.0),
+            (TRIGGER, 3.0),
+            (THRESHOLD, -20.0),
+            (RATIO, 8.0),
+        ]);
         let on = [TimedNote {
             frame: 0,
             message: NoteMessage::on(60, 0.9),
@@ -2555,7 +2700,12 @@ mod tests {
     #[test]
     fn the_auditions_play_the_trigger_and_what_was_taken() {
         let (left, right) = crate::testing::host_signal(24_000);
-        let base = [(STYLE, 2.0), (THRESHOLD, -30.0), (RATIO, 6.0), (LOOKAHEAD, 2.0)];
+        let base = [
+            (STYLE, 2.0),
+            (THRESHOLD, -30.0),
+            (RATIO, 6.0),
+            (LOOKAHEAD, 2.0),
+        ];
         let mut delta_settings = base.to_vec();
         delta_settings.push((AUDITION, 2.0));
         let (wet_l, wet_r) = render_stereo(compressor(&base).as_mut(), &left, &right, 480);
@@ -2584,19 +2734,20 @@ mod tests {
     fn oversampling_and_lookahead_max_declare_the_latency_they_have() {
         for choice in 0..OVERSAMPLE_FACTORS.len() {
             #[allow(clippy::cast_precision_loss)]
-            let mut device = compressor(&[(OVERSAMPLING, choice as f64), (RATIO, 1.0), (MIX, 50.0)]);
+            let mut device =
+                compressor(&[(OVERSAMPLING, choice as f64), (RATIO, 1.0), (MIX, 50.0)]);
             let declared = device.latency_samples() as usize;
             let measured = crate::testing::measure_latency(device.as_mut(), 8_192);
             assert_eq!(Some(declared), measured, "oversampling {choice}");
             // ⛔ The dry is lined up: half and half is the input, no comb.
             for probe in [1_000.0, 9_000.0] {
-                let mut device = compressor(&[
-                    (OVERSAMPLING, choice as f64),
-                    (RATIO, 1.0),
-                    (MIX, 50.0),
-                ]);
+                let mut device =
+                    compressor(&[(OVERSAMPLING, choice as f64), (RATIO, 1.0), (MIX, 50.0)]);
                 let gain = crate::testing::measure_db_at(device.as_mut(), probe, RATE);
-                assert!(gain.abs() < 0.1, "oversampling {choice} at {probe} Hz: {gain:.3} dB");
+                assert!(
+                    gain.abs() < 0.1,
+                    "oversampling {choice} at {probe} Hz: {gain:.3} dB"
+                );
             }
         }
         // ⛔ Lookahead Max: the latency is the max whatever the lookahead inside it.
@@ -2618,9 +2769,14 @@ mod tests {
             input.extend(sine(1_000.0, 0.5, 9_600, RATE));
             let out = render(device.as_mut(), &input, 480);
             let at = 9_600 + ms_to_samples(20.0, RATE);
-            out[at..at + 48].iter().fold(0.0_f64, |most, x| most.max(x.abs()))
+            out[at..at + 48]
+                .iter()
+                .fold(0.0_f64, |most, x| most.max(x.abs()))
         };
-        assert!(ahead(10.0) < 0.5 * ahead(0.0), "the lookahead did not lead the step");
+        assert!(
+            ahead(10.0) < 0.5 * ahead(0.0),
+            "the lookahead did not lead the step"
+        );
     }
 
     #[test]
@@ -2637,7 +2793,10 @@ mod tests {
         };
         // ⛔ Drive up six: the threshold up six, a quarter of it less off at 4:1… 4.5 dB less.
         let traded = reduction(3.0, 6.0) - reduction(3.0, 0.0);
-        assert!((traded - 4.5).abs() < 0.3, "six of drive gave back {traded:.2} dB");
+        assert!(
+            (traded - 4.5).abs() < 0.3,
+            "six of drive gave back {traded:.2} dB"
+        );
         // Each colour makes harmonics the clean path does not.
         for character in 1..=5 {
             let mut settings = base.to_vec();
@@ -2694,18 +2853,26 @@ mod tests {
             .as_mut(),
             -50.0,
         );
-        assert!((down - -10.0).abs() < 0.5, "ten under a 1:2 expander: {down:.2}");
+        assert!(
+            (down - -10.0).abs() < 0.5,
+            "ten under a 1:2 expander: {down:.2}"
+        );
     }
 
     #[test]
     fn the_lift_style_raises_what_falls_below_and_leaves_what_is_over() {
         let lift = |level_db: f64| {
-            let mut device = compressor(&[(STYLE, 5.0), (THRESHOLD, -20.0), (RATIO, 2.0), (KNEE, 0.0)]);
+            let mut device =
+                compressor(&[(STYLE, 5.0), (THRESHOLD, -20.0), (RATIO, 2.0), (KNEE, 0.0)]);
             steady_gain(device.as_mut(), level_db)
         };
         // RMS reads the sine 3 dB under its peak: −43 dBFS peak is 26 dB under, half raised.
         assert!((lift(-43.0) - 13.0).abs() < 0.4, "{:.2}", lift(-43.0));
-        assert!(lift(-6.0).abs() < 0.05, "it touched the loud part: {:.2}", lift(-6.0));
+        assert!(
+            lift(-6.0).abs() < 0.05,
+            "it touched the loud part: {:.2}",
+            lift(-6.0)
+        );
     }
 
     #[test]
@@ -2713,21 +2880,71 @@ mod tests {
         let (left, right) = crate::testing::host_signal(24_000);
         let mut settings: Vec<Vec<(usize, f64)>> = EVERY_STYLE
             .iter()
-            .map(|(style, cell)| vec![(STYLE, *style), (CELL, *cell), (THRESHOLD, -30.0), (RATIO, 6.0)])
+            .map(|(style, cell)| {
+                vec![
+                    (STYLE, *style),
+                    (CELL, *cell),
+                    (THRESHOLD, -30.0),
+                    (RATIO, 6.0),
+                ]
+            })
             .collect();
-        settings.push(vec![(AUTO_RELEASE, 1.0), (AUTO_THRESHOLD, 1.0), (HOLD, 80.0), (THRESHOLD, -30.0)]);
-        settings.push(vec![(CHANNEL_MODE, 1.0), (STEREO_LINK, 40.0), (THRESHOLD, -30.0)]);
-        settings.push(vec![(STEREO_LINK, 30.0), (LINK_FILTER, 3.0), (THRESHOLD, -30.0)]);
-        settings.push(vec![(OVERSAMPLING, 2.0), (CHARACTER, 3.0), (DRIVE, 9.0), (THRESHOLD, -30.0)]);
-        settings.push(vec![(OVERSAMPLING, 4.0), (CHARACTER, 2.0), (CHARACTER_POSITION, 1.0), (THRESHOLD, -30.0)]);
-        settings.push(vec![(LOOKAHEAD_MAX, 15.0), (LOOKAHEAD, 5.0), (THRESHOLD, -30.0)]);
-        settings.push(vec![(KEY_BAND_FIRST, 8.0), (KEY_BAND_FIRST + 2, 9.0), (EXPANDER_THRESHOLD, -50.0), (CLIP_GUARD, 1.0), (MAKEUP, 12.0)]);
-        settings.push(vec![(CIRCUIT_NOISE, 3.0), (DRY, -6.0), (MIX, 60.0), (EXAGGERATE, 150.0)]);
+        settings.push(vec![
+            (AUTO_RELEASE, 1.0),
+            (AUTO_THRESHOLD, 1.0),
+            (HOLD, 80.0),
+            (THRESHOLD, -30.0),
+        ]);
+        settings.push(vec![
+            (CHANNEL_MODE, 1.0),
+            (STEREO_LINK, 40.0),
+            (THRESHOLD, -30.0),
+        ]);
+        settings.push(vec![
+            (STEREO_LINK, 30.0),
+            (LINK_FILTER, 3.0),
+            (THRESHOLD, -30.0),
+        ]);
+        settings.push(vec![
+            (OVERSAMPLING, 2.0),
+            (CHARACTER, 3.0),
+            (DRIVE, 9.0),
+            (THRESHOLD, -30.0),
+        ]);
+        settings.push(vec![
+            (OVERSAMPLING, 4.0),
+            (CHARACTER, 2.0),
+            (CHARACTER_POSITION, 1.0),
+            (THRESHOLD, -30.0),
+        ]);
+        settings.push(vec![
+            (LOOKAHEAD_MAX, 15.0),
+            (LOOKAHEAD, 5.0),
+            (THRESHOLD, -30.0),
+        ]);
+        settings.push(vec![
+            (KEY_BAND_FIRST, 8.0),
+            (KEY_BAND_FIRST + 2, 9.0),
+            (EXPANDER_THRESHOLD, -50.0),
+            (CLIP_GUARD, 1.0),
+            (MAKEUP, 12.0),
+        ]);
+        settings.push(vec![
+            (CIRCUIT_NOISE, 3.0),
+            (DRY, -6.0),
+            (MIX, 60.0),
+            (EXAGGERATE, 150.0),
+            (MAKEUP, 4.0),
+            (MAKEUP_BALANCE, -40.0),
+        ]);
         for saved in settings {
             let (block, worst) =
                 crate::testing::block_size_deviation("compressor", &saved, &left, &right)
                     .expect("built");
-            assert!(worst < 1e-9, "{saved:?}: {block}-frame blocks differed by {worst:e}");
+            assert!(
+                worst < 1e-9,
+                "{saved:?}: {block}-frame blocks differed by {worst:e}"
+            );
         }
     }
 
@@ -2737,7 +2954,8 @@ mod tests {
     fn a_compressor_reduces_and_says_by_how_much() {
         // ⛔ § 3.5: the trace is "the actual gain applied, sampled from the DSP, not an
         // approximation drawn from the settings."
-        let mut device = compressor(&[(THRESHOLD, -24.0), (RATIO, 4.0), (ATTACK, 1.0), (KNEE, 0.0)]);
+        let mut device =
+            compressor(&[(THRESHOLD, -24.0), (RATIO, 4.0), (ATTACK, 1.0), (KNEE, 0.0)]);
         let input = sine(200.0, 0.5, 48_000, RATE);
         let output = render(device.as_mut(), &input, 128);
         let settled_in = magnitude_at(&input[24_000..], 200.0, RATE);
@@ -2763,7 +2981,10 @@ mod tests {
         let mut recoveries: Vec<f64> = (0..4).map(|cell| recover(f64::from(cell))).collect();
         recoveries.sort_by(f64::total_cmp);
         for pair in recoveries.windows(2) {
-            assert!((pair[1] - pair[0]).abs() > 1e-6, "two cells behaved identically: {pair:?}");
+            assert!(
+                (pair[1] - pair[0]).abs() > 1e-6,
+                "two cells behaved identically: {pair:?}"
+            );
         }
     }
 
@@ -2795,12 +3016,31 @@ mod tests {
     }
 
     #[test]
+    fn the_face_draws_the_side_chain_eq_the_detector_hears() {
+        // ⛔ A 9 dB bell at 1 kHz: the face's curve is 9 dB there and flat far from it. (That the
+        // detector hears the same curve is `each_shape_measures_as_the_curve_it_draws` and the
+        // key-EQ half of `the_key_the_eq_and_the_link_steer_the_detector`.)
+        let spec = registry::find("compressor").expect("in the roster");
+        let mut held = spec.defaults();
+        held[KEY_BAND_FIRST] = 3.0;
+        held[KEY_BAND_FIRST + 1] = 1_000.0;
+        held[KEY_BAND_FIRST + 2] = 9.0;
+        held[KEY_BAND_FIRST + 3] = 1.0;
+        assert!((face::key_curve_db(&held, 1_000.0, RATE) - 9.0).abs() < 1e-6);
+        assert!(face::key_curve_db(&held, 40.0, RATE).abs() < 0.1);
+        assert!(face::key_curve_db(&spec.defaults(), 1_000.0, RATE).abs() < 1e-12);
+    }
+
+    #[test]
     fn nothing_but_finite_numbers_reach_its_state() {
         let mut device = compressor(&[(STYLE, 3.0), (AUTO_RELEASE, 1.0)]);
         let mut input = sine(500.0, 0.5, 4_800, RATE);
         input[100] = f64::NAN;
         input[200] = f64::INFINITY;
         let out = render(device.as_mut(), &input, 480);
-        assert!(out[1_000..].iter().all(|x| x.is_finite()), "one bad sample poisoned it");
+        assert!(
+            out[1_000..].iter().all(|x| x.is_finite()),
+            "one bad sample poisoned it"
+        );
     }
 }

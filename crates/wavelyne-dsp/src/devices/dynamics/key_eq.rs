@@ -16,7 +16,9 @@ use crate::filter::{butterworth_q, Band, Coefficients, Shape, Svf};
 /// How many bands.
 pub(super) const KEY_BANDS: usize = 6;
 
-/// ⛔ The shapes, in each Band Shape selector's order. Index 0 is a band switched off.
+/// ⛔ The shapes, in each Band Shape selector's order. Index 0 is a band switched off. Pinned to
+/// the registry's by a test; [`sections`] is what they mean.
+#[cfg(test)]
 pub(super) const KEY_SHAPES: [&str; 10] = [
     "Off",
     "Low Cut",
@@ -150,6 +152,7 @@ impl KeyEq {
     }
 
     /// Whether any band is on.
+    #[cfg(test)]
     pub(super) const fn active(&self) -> bool {
         self.active
     }
@@ -303,6 +306,9 @@ mod tests {
         settings[0].placement = 2;
         eq.set(&settings, RATE);
         let (left, right) = measure(&mut eq, 1_000.0, false);
-        assert!(left.abs() < 0.01 && right.abs() < 0.01, "a side band moved the mid");
+        assert!(
+            left.abs() < 0.01 && right.abs() < 0.01,
+            "a side band moved the mid"
+        );
     }
 }
