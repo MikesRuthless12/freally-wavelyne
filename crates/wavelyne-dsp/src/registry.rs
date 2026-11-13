@@ -9444,6 +9444,72 @@ const DISPERSION_DELAY_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// ⛔⛔ `Wavelyne Voice Changer`'s controls — Phase M13, TASK-650 (FR-220), in panel order;
+/// `devices::voice_changer::controls` names each index.
+///
+/// ⚠ **Pitch is ±24 semitones** (twice the reference class's octave). In Monotone it picks the
+/// note sung instead: 0 is the C an octave above middle C. ⚠ **Root and Scale are `Wavelyne
+/// Scale`'s** — the same labels and the same table (`devices::note::SCALES`), because a device
+/// cannot see the project's scale (`Context` carries none): a producer sets them to the song's
+/// key. Chromatic by default, so Snap to Scale snaps to the nearest semitone until told the key.
+const VOICE_CHANGER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("mode", "Mode", &["Shift", "Snap to Scale", "Monotone"], 0.0),
+    ParamSpec::new(
+        "pitch",
+        "Pitch",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "formant",
+        "Formant",
+        Unit::Semitones,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("formant_link", "Formant Link", &["Off", "On"], 0.0),
+    ParamSpec::choice("root", "Root", ROOTS, 0.0),
+    ParamSpec::choice("scale", "Scale", SCALE_NAMES, 7.0),
+    ParamSpec::new(
+        "drive",
+        "Drive",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -24.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("low_latency", "Low Latency", &["Off", "On"], 0.0),
+];
+
 /// ⛔ **Every stock device Wavelyne ships.** § 5 gate 11 counts this.
 ///
 /// ## ⛔⛔ WHAT A DEVICE IS CALLED — OWNER'S RULE, 2026-11-12
@@ -10737,6 +10803,24 @@ pub const ALL: &[DeviceSpec] = &[
             tail_ms: 600,
         }),
     },
+    // ⛔⛔ **Wavelyne Voice Changer** — Phase M13 (TASK-650, FR-220): a voice's pitch and formants
+    // moved apart in real time, snapped to a scale, or held on one note that MIDI can play; drive,
+    // mix and a low-latency mode. ⛔ On M6's pitch engine (TASK-412's YIN and TD-PSOLA), given its
+    // live path (`wavelyne_studio::pitch::live`) — never a second engine. A core effect: nothing
+    // on the roster moved a voice's pitch and formants apart in real time (`Wavelyne Harmony`
+    // adds harmony voices on a phase vocoder; `Wavelyne Pitch Delay` pitches echoes).
+    DeviceSpec {
+        type_id: "voice_changer",
+        name: "Wavelyne Voice Changer",
+        what_it_is: "voice changer: pitch and formant shifted apart in real time, snapped to a scale for the hard-tuned sound, a monotone robot voice played by MIDI notes, drive and mix",
+        domain: Domain::Audio,
+        category: Category::CoreEffect,
+        status: Status::Built,
+        params: VOICE_CHANGER_PARAMS,
+        face: Face::showing(Visual::Spectrum, 4),
+        samples: &[],
+        audition: None,
+    },
 ];
 
 /// The roster size § 1 of `build-stock-plugins-prompts.md` states in public.
@@ -10769,7 +10853,9 @@ pub const ALL: &[DeviceSpec] = &[
 /// TASK-605–610) — the first devices built under THE FLAGSHIP STANDARD.
 ///
 /// ▶ +1 on 2026-11-12: Wavelyne Wavetable, the flagship synth (Phase M14, TASK-661).
-pub const ROSTER_SIZE: usize = 92;
+///
+/// ▶ +1 on 2026-11-12: Wavelyne Voice Changer, a core effect (Phase M13, TASK-650).
+pub const ROSTER_SIZE: usize = 93;
 
 /// ⛔⛔ **THE DEVICES WITH A SIDE-CHAIN INPUT** — TASK-416.
 ///
@@ -11276,7 +11362,8 @@ mod tests {
         // ▶ 30 → 32 with Wavelyne Doubler and Wavelyne Ducker (TASK-415, TASK-416).
         // ▶ Device wave 1 (TASK-442–449): two signature devices (Kick Carve, Bass
         // Unison), three note devices (Groove, Chord Trigger, Glide) and the Groove Kit.
-        assert_eq!(in_category(Category::CoreEffect).count(), 32);
+        // ▶ 32 → 33 with Wavelyne Voice Changer (TASK-650).
+        assert_eq!(in_category(Category::CoreEffect).count(), 33);
         // ▶ Device wave 2 (TASK-462): Wavelyne Dispersion Delay, a signature device.
         // ▶ The low-end pair (TASK-605–610): Wavelyne Sub and Wavelyne Width.
         assert_eq!(in_category(Category::Signature).count(), 22);

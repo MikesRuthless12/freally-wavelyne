@@ -78,6 +78,9 @@ mod sub;
 pub use sub::reading as sub_reading;
 mod time;
 mod timeline;
+/// ⛔ `Wavelyne Voice Changer` — pitch and formant apart, a scale snap and a MIDI monotone, on
+/// M6's pitch engine's live path (TASK-650).
+mod voice_changer;
 mod wash;
 /// ⛔ `Wavelyne Wavetable` — the flagship synth, hosting `wavelyne_wavetable` (TASK-661). ⚠
 /// Public for its controls, slots and tables, which the face and later builders read.
@@ -174,6 +177,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "instrument_rack" => Box::new(instrument::InstrumentRack::new(spec)),
         "storm" => Box::new(storm::Storm::new(spec)),
         "wavetable" => Box::new(wavetable::Wavetable::new(spec)),
+        "voice_changer" => Box::new(voice_changer::VoiceChanger::new(spec)),
         _ => return None,
     })
 }

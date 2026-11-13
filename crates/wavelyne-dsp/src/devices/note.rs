@@ -1795,7 +1795,10 @@ impl StockDevice for NoteEcho {
 /// ⚠ **The honest limit:** the *source* of the key is the device's own Root and
 /// Scale controls. § 2's project-key and chord-track sources need the project,
 /// which [`Context`] does not carry — see the module header.
-const SCALES: [&[u8]; 8] = [
+///
+/// ⚠ `pub(crate)`: `Wavelyne Voice Changer` (TASK-650) snaps a voice to the same
+/// scales, under the same Root and Scale labels — one table, never a second.
+pub(crate) const SCALES: [&[u8]; 8] = [
     &[0, 2, 4, 5, 7, 9, 11],                 // Major
     &[0, 2, 3, 5, 7, 8, 10],                 // Natural minor
     &[0, 2, 3, 5, 7, 8, 11],                 // Harmonic minor

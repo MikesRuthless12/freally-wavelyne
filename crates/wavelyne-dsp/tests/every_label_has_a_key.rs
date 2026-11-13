@@ -158,7 +158,10 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +2 with Wavelyne Voice Changer (TASK-650): Formant Link and Low Latency (Mode, Pitch,
+        // Formant, Root, Scale, Drive, Mix and Output were already labels, each meaning here what
+        // it means there). Translated in the fragment `m13-voice-changer.json`.
+        989,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

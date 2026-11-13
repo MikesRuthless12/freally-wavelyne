@@ -16,12 +16,18 @@
 //!    mark nearest it and adding it there, scaled by `√(formant ÷ ratio)` — the offline
 //!    `1 / √ratio` when the formants stay (and `1 / √ratio` for formants moved down, whose grains
 //!    are laid two periods long). What is sung is asked of a **steer**: handed the pitch heard
-//!    (Hz), it answers the pitch wanted (Hz) — a ratio of it (a shift), the nearest note of a
-//!    scale (a snap), or one note whatever was sung (a monotone). The ratio is held to two octaves
-//!    either way ([`MAX_SHIFT_SEMITONES`]). ⛔ At a ratio of exactly 1 each grain goes back on
-//!    its own mark, so a voice whose formants alone move never drifts from its dry.
+//!    (Hz) and where in the voice the mark lies (samples since the last reset, on the count of
+//!    the samples handed in), it answers the pitch wanted (Hz) — a ratio of it (a shift), the
+//!    nearest note of a scale (a snap), or one note whatever was sung (a monotone). The ratio is
+//!    held to two octaves either way ([`MAX_SHIFT_SEMITONES`]). ⛔ At a ratio of exactly 1 each
+//!    grain goes back on its own mark, so a voice whose formants alone move never drifts from
+//!    its dry.
 //! 5. **Unvoiced audio is never touched**: it passes delayed by the latency, sample for sample,
-//!    and a voiced run's moved voice fades in and out over [`super::VOICING_FADE_MS`].
+//!    and a voiced run's moved voice fades in and out over [`super::VOICING_FADE_MS`]. ⛔ **Nor
+//!    is a voice moved by nothing**: a grain laid at a ratio and a formant of exactly 1 moves
+//!    nothing, so where only such grains lie the dry passes, bit for bit — decided grain by
+//!    grain in the voice's own time, so a steer that stops moving the voice at a point of it lets
+//!    the dry back in at that point, not a latency early.
 //!
 //! **Formants apart from pitch** (formant shifting by resampling the grains: Valbret, Moulines &
 //! Tubach, 1992). Each grain is laid `formant` times as fast as it was read, so the vocal tract's
@@ -83,16 +89,13 @@ pub enum Latency {
     Low,
 }
 
-/// What the live path does to the formants, and whether it moves anything at all.
+/// What the live path does to the formants.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct LiveSettings {
     /// The formants moved by this many semitones (−24…24; not a number: 0).
     pub formant_semitones: f32,
     /// The formants moved with the pitch as well, as a sample sped up or slowed down.
     pub link: bool,
-    /// ⛔ Nothing is moved: the voice passes as it came, delayed by the latency, bit for bit
-    /// (after the 5 ms fade from whatever was moved).
-    pub still: bool,
 }
 
 impl LiveSettings {
@@ -140,6 +143,13 @@ struct Shape {
     formant: f32,
     half: usize,
     gain: f32,
+}
+
+impl Shape {
+    /// Whether a grain of this shape moves the voice at all.
+    fn moves(self) -> bool {
+        self.ratio != 1.0 || self.formant != 1.0
+    }
 }
 
 /// One mode's figures at a rate, in samples.
@@ -204,7 +214,10 @@ pub struct Live {
     wet: [Vec<f32>; 2],
     /// Whether each sample lies inside a voiced run.
     heard: Vec<bool>,
-    /// The next sample's position (starting at the rings' length, so nothing ever goes below 0).
+    /// Whether a grain that moves the voice covers each sample.
+    moved: Vec<bool>,
+    /// The next sample's position. ⚠ It starts at the rings' length (so nothing ever goes below
+    /// 0), and a steer is told positions less that.
     now: u64,
     since_hop: usize,
     /// The period YIN last read, in samples; `None` for unvoiced.
@@ -222,8 +235,9 @@ pub struct Live {
     sung_run: u32,
     /// The index of the mark nearest [`Self::next`].
     near: u64,
-    /// The pitch the steer asked for the next synthesis mark, asked once.
-    wanted: Option<f32>,
+    /// The pitch the steer asked for the next synthesis mark, and the index of the mark it was
+    /// asked for.
+    wanted: Option<(u64, f32)>,
     /// How much of the moved voice is heard (0: the dry, 1: the moved voice).
     amount: f32,
     /// The last grain laid, for [`Live::reading`].
@@ -262,6 +276,7 @@ impl Live {
             lanes: [vec![0.0; 2 * len], vec![0.0; 2 * len]],
             wet: [vec![0.0; len], vec![0.0; len]],
             heard: vec![false; len],
+            moved: vec![false; len],
             now: 0,
             since_hop: 0,
             period: None,
@@ -310,7 +325,7 @@ impl Live {
         }
     }
 
-    /// The formants and the stillness, taken from the next grain on. Never allocates.
+    /// The formants, taken from the next grain on. Never allocates.
     pub fn set(&mut self, settings: &LiveSettings) {
         self.settings = settings.clamped();
         self.formant = (self.settings.formant_semitones / 12.0).exp2();
@@ -329,7 +344,8 @@ impl Live {
             lane.fill(0.0);
         }
         self.heard.fill(false);
-        self.now = self.heard.len() as u64;
+        self.moved.fill(false);
+        self.now = self.origin();
         self.since_hop = 0;
         self.period = None;
         self.guess = None;
@@ -344,14 +360,20 @@ impl Live {
         self.reading = Reading::default();
     }
 
+    /// Where position 0 of the voice sits on the rings' count.
+    fn origin(&self) -> u64 {
+        self.heard.len() as u64
+    }
+
     /// ⛔ **The audio thread.** `left` and `right` (read to the shorter) moved in place, each
     /// sample [`Live::latency`] late; `steer` is asked once per synthesis mark for the pitch to
-    /// sing (Hz), handed the pitch heard (Hz). Never allocates, locks or blocks.
+    /// sing (Hz), handed the pitch heard (Hz) and where the mark lies in the voice (the samples
+    /// handed in since the last reset before it). Never allocates, locks or blocks.
     pub fn process(
         &mut self,
         left: &mut [f32],
         right: &mut [f32],
-        steer: &mut dyn FnMut(f32) -> f32,
+        steer: &mut dyn FnMut(f32, u64) -> f32,
     ) {
         for (l, r) in left.iter_mut().zip(right.iter_mut()) {
             let newest = self.now;
@@ -527,7 +549,7 @@ impl Live {
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss
     )]
-    fn lay_grains(&mut self, newest: u64, steer: &mut dyn FnMut(f32) -> f32) {
+    fn lay_grains(&mut self, newest: u64, steer: &mut dyn FnMut(f32, u64) -> f32) {
         let emitting = newest - self.figures.latency as u64;
         loop {
             let oldest = self.written.saturating_sub(MARKS as u64);
@@ -567,31 +589,29 @@ impl Live {
             // No mark still to come can lie nearer `s` than this one.
             let reach = (period * MARK_REACH).max(1.0);
             let settled = later || !open || s <= mark.at as f64 + 0.5 * (period - reach);
-            let wanted = match self.wanted {
-                Some(wanted) => wanted,
-                None => {
-                    let wanted = steer(self.rate / mark.period);
-                    self.wanted = Some(wanted);
-                    wanted
-                }
-            };
-            let shape = self.shape(mark.period, wanted);
             let to = s.round() as u64;
+            let at = to.saturating_sub(self.origin());
+            let wanted = self.wanted_for(self.near, at, steer);
+            let shape = self.shape(mark.period, wanted);
             let ready = settled && Self::read_in(mark, shape, newest);
             if !ready && to.saturating_sub(shape.half as u64) > emitting + 1 {
                 // Neither settled nor due: wait for more of the voice.
                 return;
             }
-            // The nearest mark whose grain has wholly arrived, from this one back.
+            // The nearest mark whose grain has wholly arrived, from this one back — the steer
+            // asked again for a mark other than the one it was asked for, so that a grain is
+            // sung at the pitch asked of its own (a shift by nothing moves nothing).
             let mut index = self.near;
             let chosen = loop {
                 let candidate = self.mark(index);
                 if candidate.run != run {
                     break None;
                 }
-                let fitted = self.shape(candidate.period, wanted);
-                if Self::read_in(candidate, fitted, newest) {
-                    break Some((index, candidate, fitted));
+                if Self::read_in(candidate, self.shape(candidate.period, wanted), newest) {
+                    let wanted = self.wanted_for(index, at, steer);
+                    let fitted = self.shape(candidate.period, wanted);
+                    break Self::read_in(candidate, fitted, newest)
+                        .then_some((index, candidate, fitted));
                 }
                 if index <= oldest {
                     break None;
@@ -624,9 +644,23 @@ impl Live {
         }
     }
 
+    /// The pitch the steer wants sung at the voice's sample `at` by the mark with index `index`,
+    /// asked once per synthesis mark and mark.
+    fn wanted_for(&mut self, index: u64, at: u64, steer: &mut dyn FnMut(f32, u64) -> f32) -> f32 {
+        match self.wanted {
+            Some((asked, wanted)) if asked == index => wanted,
+            _ => {
+                let wanted = steer(self.rate / self.mark(index).period, at);
+                self.wanted = Some((index, wanted));
+                wanted
+            }
+        }
+    }
+
     /// One grain: every channel around `from` under a Hann window, laid `shape.formant` times as
     /// fast as it is read, scaled by `shape.gain` and added to the moved voice around `to` —
-    /// never before `emitting`, which is already out.
+    /// never before `emitting`, which is already out — and what it covers marked moved, if it
+    /// moves the voice.
     #[allow(
         clippy::cast_precision_loss,
         clippy::cast_possible_truncation,
@@ -637,10 +671,12 @@ impl Live {
         let half = shape.half as u64;
         let step = PI / shape.half as f32;
         let formant = f64::from(shape.formant);
+        let moves = shape.moves();
         for position in to.saturating_sub(half).max(emitting)..=to + half {
             let offset = position as i64 - to as i64;
             let weight = shape.gain * 0.5 * (1.0 + (step * offset as f32).cos());
             let slot = position as usize & self.mask;
+            self.moved[slot] |= moves;
             if shape.formant == 1.0 {
                 // ⛔ The offline grain, sample for sample.
                 let source = (from as i64 + offset) as usize & self.mask;
@@ -666,11 +702,8 @@ impl Live {
         #[allow(clippy::cast_possible_truncation)]
         let slot = at as usize & self.mask;
         let voiced = std::mem::take(&mut self.heard[slot]);
-        let target = if voiced && !self.settings.still {
-            1.0
-        } else {
-            0.0
-        };
+        let moved = std::mem::take(&mut self.moved[slot]);
+        let target = if voiced && moved { 1.0 } else { 0.0 };
         if self.amount < target {
             self.amount = (self.amount + self.fade_step).min(target);
         } else if self.amount > target {
@@ -689,17 +722,7 @@ impl Live {
                 dry + (moved - dry) * amount
             };
         }
-        self.reading = if !voiced {
-            Reading::default()
-        } else if self.settings.still {
-            Reading {
-                sung_hz: self.last.heard_hz,
-                formant: 1.0,
-                ..self.last
-            }
-        } else {
-            self.last
-        };
+        self.reading = if voiced { self.last } else { Reading::default() };
         out
     }
 }

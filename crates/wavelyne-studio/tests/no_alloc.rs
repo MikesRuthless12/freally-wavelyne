@@ -374,7 +374,7 @@ fn the_low_end_core_never_allocates() {
 
 /// ⛔ **The pitch engine's live path (Wavelyne's TASK-650) never allocates** — a sung vowel
 /// moved in every way it can be, at every rate and over blocks of every length: shifted up and
-/// down, its formants moved up and down, linked, held still, each mode switched to and from, and
+/// down, its formants moved up and down, linked, left unmoved, each mode switched to and from, and
 /// reset — with a steer that snaps the pitch heard to a note, as Wavelyne Voice Changer's does.
 #[test]
 fn the_live_pitch_path_never_allocates() {
@@ -405,12 +405,8 @@ fn the_live_pitch_path_never_allocates() {
             LiveSettings {
                 formant_semitones: -9.0,
                 link: true,
-                ..LiveSettings::default()
             },
-            LiveSettings {
-                still: true,
-                ..LiveSettings::default()
-            },
+            LiveSettings::default(),
         ];
         let made = armed(|| {
             let mut at = 0;
@@ -422,7 +418,12 @@ fn the_live_pitch_path_never_allocates() {
                     Latency::Normal
                 });
                 let semitones = [12.0f32, -12.0, 0.0, 19.0][pass % 4];
-                let mut steer = |hz: f32| {
+                // A snap to the note, or (each fourth pass, at 0) nothing moved past a point of
+                // the voice.
+                let mut steer = |hz: f32, at: u64| {
+                    if semitones == 0.0 && at % 4_000 < 2_000 {
+                        return hz;
+                    }
                     let note = (12.0 * (hz / 440.0).log2() + semitones).round();
                     440.0 * (note / 12.0).exp2()
                 };

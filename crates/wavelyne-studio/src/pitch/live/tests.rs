@@ -8,7 +8,7 @@ const RATE: f32 = 48_000.0;
 const BLOCK: usize = 256;
 
 /// `input` through `live` in blocks of `block`, every channel the same, `steer` asked.
-fn run(live: &mut Live, input: &[f32], block: usize, steer: &mut dyn FnMut(f32) -> f32) -> Vec<f32> {
+fn run(live: &mut Live, input: &[f32], block: usize, steer: &mut dyn FnMut(f32, u64) -> f32) -> Vec<f32> {
     let (mut left, mut right) = (input.to_vec(), input.to_vec());
     for (l, r) in left.chunks_mut(block).zip(right.chunks_mut(block)) {
         live.process(l, r, steer);
@@ -42,9 +42,9 @@ fn cents(got: f32, want: f32) -> f32 {
     1_200.0 * (got / want).log2()
 }
 
-fn shift_by(semitones: f32) -> impl FnMut(f32) -> f32 {
+fn shift_by(semitones: f32) -> impl FnMut(f32, u64) -> f32 {
     let ratio = (semitones / 12.0).exp2();
-    move |hz| hz * ratio
+    move |hz, _| hz * ratio
 }
 
 #[test]
@@ -141,7 +141,7 @@ fn the_formants_move_apart_from_the_pitch() {
                 ..LiveSettings::default()
             },
         );
-        let out = run(&mut live, &voice, BLOCK, &mut |hz| hz);
+        let out = run(&mut live, &voice, BLOCK, &mut |hz, _| hz);
         let at = 30_000 + live.latency();
         let got = pitch_of(&out, at, 80.0, 300.0);
         assert!(cents(got, 110.0).abs() <= 2.0, "{semitones}: {got} Hz");
@@ -196,7 +196,7 @@ fn a_monotone_holds_its_note_whatever_is_sung() {
     let middle_c = 261.625_57;
     for mode in [Latency::Normal, Latency::Low] {
         let mut live = built(mode, LiveSettings::default());
-        let sung = run(&mut live, &glide, BLOCK, &mut |_| middle_c);
+        let sung = run(&mut live, &glide, BLOCK, &mut |_, _| middle_c);
         for at in [12_000, 30_000, 50_000] {
             let got = pitch_of(&sung, at + live.latency(), 150.0, 500.0);
             assert!(
@@ -222,27 +222,61 @@ fn unvoiced_audio_and_a_still_voice_pass_delayed_bit_for_bit() {
         }
         // A voice with nothing to move: the same, though every grain is laid.
         let voice = vowel(220.0, 24_000);
-        let mut still = built(
-            mode,
-            LiveSettings {
-                still: true,
-                ..LiveSettings::default()
-            },
-        );
-        let out = run(&mut still, &voice, BLOCK, &mut shift_by(7.0));
+        let mut still = built(mode, LiveSettings::default());
+        let out = run(&mut still, &voice, BLOCK, &mut shift_by(0.0));
         let late = still.latency();
         for (i, (o, x)) in out[late..].iter().zip(&voice).enumerate() {
             assert_eq!(o.to_bits(), x.to_bits(), "{mode:?}: still sample {i}");
         }
-        assert!(still.reading().voiced, "still reads the voice it hears");
+        let reading = still.reading();
+        assert!(reading.voiced, "still reads the voice it hears");
+        assert_eq!(reading.heard_hz, reading.sung_hz);
+    }
+}
+
+#[test]
+fn what_is_moved_is_decided_in_the_voices_own_time() {
+    // ⛔ The steer is told where in the voice each mark lies: a voice moved +7 semitones only
+    // from 0.5 s to 1 s of it is moved there and nowhere else — the dry back, bit for bit, a
+    // fade past the stretch's end, not a latency before it.
+    let voice = vowel(220.0, 72_000);
+    let stretch = 24_000..48_000;
+    let up = (7.0f32 / 12.0).exp2();
+    for mode in [Latency::Normal, Latency::Low] {
+        let mut live = built(mode, LiveSettings::default());
+        let span = stretch.clone();
+        let out = run(&mut live, &voice, BLOCK, &mut |hz, at| {
+            #[allow(clippy::cast_possible_truncation)]
+            let at = at as usize;
+            if span.contains(&at) {
+                hz * up
+            } else {
+                hz
+            }
+        });
+        let late = live.latency();
+        // A period and a fade's grace either side of the stretch.
+        let grace = 240 + 2 * 218;
+        let same = |range: std::ops::Range<usize>| {
+            range
+                .clone()
+                .all(|i| out[i + late].to_bits() == voice[i].to_bits())
+        };
+        assert!(same(0..stretch.start - grace), "{mode:?}: moved before the stretch");
+        assert!(same(stretch.end + grace..voice.len() - late), "{mode:?}: moved after it");
+        let got = pitch_of(&out, stretch.start + 4_000 + late, 200.0, 600.0);
+        assert!(
+            cents(got, 220.0 * up).abs() <= 2.0,
+            "{mode:?}: {got} Hz inside the stretch"
+        );
     }
 }
 
 #[test]
 fn the_latency_is_what_it_declares_for_the_voice_and_for_the_rest() {
-    // ⛔ An impulse (unvoiced) leaves exactly `latency` late; and a voice moved by nothing it can
-    // hear (a ratio of 1, so the grains rebuild it) lines up with itself there too — the dry a
-    // Mix blends against is one delay for both.
+    // ⛔ An impulse (unvoiced) leaves exactly `latency` late; and a voice rebuilt from its grains
+    // at a ratio of 1 (its formants moved a third of a semitone, so the grains are laid and
+    // heard) lines up with itself there too — the dry a Mix blends against is one delay for both.
     // Normal: half of YIN's 2048 frame, the 800-sample longest period (60 Hz) and its reach;
     // Low: the 480-sample longest (100 Hz) and its reach twice.
     let figures = [(Latency::Normal, 1_959), (Latency::Low, 642)];
@@ -261,8 +295,15 @@ fn the_latency_is_what_it_declares_for_the_voice_and_for_the_rest() {
         assert_eq!(loudest, Some(100 + expected), "{mode:?}");
 
         let voice = vowel(220.0, 48_000);
-        let mut live = built(mode, LiveSettings::default());
-        let rebuilt = run(&mut live, &voice, BLOCK, &mut |hz| hz);
+        let mut live = built(
+            mode,
+            LiveSettings {
+                formant_semitones: 0.3,
+                ..LiveSettings::default()
+            },
+        );
+        let rebuilt = run(&mut live, &voice, BLOCK, &mut |hz, _| hz);
+        assert_ne!(rebuilt[20_000 + expected], voice[20_000], "{mode:?}: nothing was rebuilt");
         // The lag where the rebuilt voice best matches the voice, over its steady middle.
         let span = 12_000..36_000;
         let score = |lag: usize| -> f64 {
