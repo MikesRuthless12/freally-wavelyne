@@ -611,6 +611,20 @@ impl Wobble {
     pub(crate) fn reset(&mut self) {
         self.phase = [0.0; 4];
     }
+
+    /// ⛔ **The same transport, each component started its own way round** — `turn` of a turn
+    /// times a different multiple each, so the sum is a different wave of the same spectrum: the
+    /// decorrelated right side of `Wavelyne Lo-Fi`'s Drift (TASK-647). ⚠ A turn of zero is
+    /// [`Self::default`].
+    pub(crate) fn turned(turn: f64) -> Self {
+        let mut phase = [0.0; 4];
+        for (index, slot) in phase.iter_mut().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let multiple = (index as f64).mul_add(0.618, 1.0);
+            *slot = (turn * multiple).rem_euclid(1.0);
+        }
+        Self { phase }
+    }
 }
 
 /// ⛔ **How long a smoothed control takes to get most of the way there**, in

@@ -21,6 +21,9 @@ mod stutter;
 mod test_util;
 
 pub(crate) use lo_fi::LoFi;
+/// ⛔ The lo-fi's crusher and tape stop — `Wavelyne Pitch Delay`'s bit reducer and
+/// `Wavelyne Stutter`'s crush and tape-stop lanes run them (TASK-646, TASK-652), never a second.
+pub(crate) use lo_fi::{CrushSettings, Crusher, TapeStop};
 pub(crate) use radio::Radio;
 pub(crate) use saturator::Saturator;
 pub(crate) use stutter::Stutter;

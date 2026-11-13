@@ -4676,3 +4676,257 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         "⛔ Wavelyne Wavetable allocated on the audio thread at full polyphony: {counted:?}"
     );
 }
+
+/// ⛔ `Wavelyne Stutter`'s bank as its own data blob (`STS1`): pattern 1 with every lane on all
+/// sixteen steps in blocks of four, the lanes in their own order, neutral mixers, one lock.
+fn stutter_bank() -> Vec<u8> {
+    let mut out = b"STS1".to_vec();
+    for pattern in 0..12 {
+        out.extend_from_slice(&0_u32.to_le_bytes());
+        for _ in 0..19 {
+            let (on, start): (u32, u32) = if pattern == 0 { (0xFFFF, 0x1111) } else { (0, 0) };
+            out.extend_from_slice(&on.to_le_bytes());
+            out.extend_from_slice(&start.to_le_bytes());
+        }
+    }
+    out.extend((0_u8..19).collect::<Vec<u8>>());
+    for _ in 0..19 {
+        out.push(1);
+        for value in [1_000.0_f32, 0.707, 1.0, 0.0, 1.0] {
+            out.extend_from_slice(&value.to_le_bytes());
+        }
+        out.push(0);
+    }
+    out.extend_from_slice(&1_u16.to_le_bytes());
+    out.extend_from_slice(&[0, 18, 0, 0, 6]);
+    for value in [0.5_f32, 0.5, 2.0] {
+        out.extend_from_slice(&value.to_le_bytes());
+    }
+    out
+}
+
+/// ⛔ `Wavelyne Pitch Delay`'s morph and shapes as its own data blob (`PDS1`): one corner moving
+/// the feedback and the pitch, and a drawn shape moving the mix.
+fn pitch_delay_morph() -> Vec<u8> {
+    let mut out = b"PDS1".to_vec();
+    for corner in 0..4 {
+        if corner == 3 {
+            out.push(2);
+            out.push(8);
+            out.extend_from_slice(&80.0_f64.to_le_bytes());
+            out.push(4);
+            out.extend_from_slice(&7.0_f64.to_le_bytes());
+        } else {
+            out.push(0);
+        }
+    }
+    for shape in 0..2 {
+        if shape == 0 {
+            out.push(2);
+            for value in [0.0_f32, 0.0, 0.0, 0.5, 1.0, 0.0] {
+                out.extend_from_slice(&value.to_le_bytes());
+            }
+            out.push(1);
+            out.push(11);
+            out.extend_from_slice(&0.5_f32.to_le_bytes());
+        } else {
+            out.push(0);
+            out.push(0);
+        }
+    }
+    out
+}
+
+#[test]
+fn m13_pitch_delay_lo_fi_and_stutter_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-646, TASK-647, TASK-652: `no_alloc` over every new path** — Wavelyne Pitch
+    // Delay's splice and grains, its stereo offsets, routings, gate/duck, morph and drawn shapes,
+    // and each effect slot's hosted device switched on; Wavelyne Lo-Fi's six modules, every
+    // noise bed and ambience, the codec, the echo with every module in its loop, pitched and
+    // reversed, the varispeed and the record stop, and a re-seed; Wavelyne Stutter's nineteen
+    // lanes playing their blocks, the triggers, a Steps change re-solving its table, and a
+    // re-seed — every control turned ON THE AUDIO THREAD between blocks. ⚠ Each warmed first.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let pitch_steps: &[(&str, f64)] = &[
+        ("engine", 1.0),
+        ("splice", 120.0),
+        ("pitch", 7.0),
+        ("reverse", 50.0),
+        ("pitch_offset", 600.0),
+        ("splice_offset", 30.0),
+        ("delay_offset", 30.0),
+        ("feedback_mode", 1.0),
+        ("feedback_mode", 2.0),
+        ("splice_sync", 3.0),
+        ("gate_duck", -80.0),
+        ("gate_target", 2.0),
+        ("low_cut", 300.0),
+        ("effect1", 1.0),
+        ("effect1", 2.0),
+        ("effect1", 3.0),
+        ("effect1", 4.0),
+        ("effect2", 5.0),
+        ("effect2", 6.0),
+        ("effect2", 7.0),
+        ("compressor", 80.0),
+        ("morph_x", 70.0),
+        ("morph_y", 40.0),
+        ("lfo1_sync", 3.0),
+        ("shape_humanise", 50.0),
+        ("engine", 0.0),
+        ("scale", 3.0),
+        ("pitch_spray", 12.0),
+        ("grain_count", 4.0),
+        ("grain_offset", 40.0),
+        ("grain_shape", 10.0),
+        ("grain_shape", 90.0),
+        ("stretch", 3.0),
+        ("retrigger", 3.0),
+        ("octave", 1.0),
+        ("seed", 42.0),
+    ];
+    let mut lo_fi_steps: Vec<(&str, f64)> = Vec::new();
+    for bed in 1..8 {
+        lo_fi_steps.push(("noise_bed", f64::from(bed)));
+    }
+    lo_fi_steps.extend_from_slice(&[
+        ("noise_follow", 60.0),
+        ("noise_duck", 60.0),
+        ("noise_routing", 1.0),
+        ("scratches", 60.0),
+        ("hum", -40.0),
+        ("motor_rumble", -40.0),
+        ("surface_movement", 50.0),
+        ("drift_range", 2.0),
+        ("drift_stereo", 50.0),
+        ("drift_mix", 50.0),
+        ("drift_sync", 2.0),
+        ("drift_shape", 50.0),
+        ("drift_warp", 50.0),
+        ("drift_spread", 50.0),
+        ("drift_movement", 50.0),
+        ("grit_drive", 18.0),
+        ("overload", 50.0),
+        ("grit_low", 300.0),
+        ("grit_type", 2.0),
+        ("grit_movement", 50.0),
+        ("sample_rate", 6_000.0),
+        ("bits", 8.0),
+        ("crush_smooth", 40.0),
+        ("crush_low", 200.0),
+        ("cut_out", 40.0),
+        ("crush_drive", 6.0),
+        ("crush_movement", 50.0),
+        ("ambience", 1.0),
+        ("ambience_type", 20.0),
+        ("tail_stretch", 60.0),
+        ("ambience_duck", 50.0),
+        ("ambience_movement", 50.0),
+        ("wander", 50.0),
+        ("level_flutter", 50.0),
+        ("loss_stereo", 1.0),
+        ("codec", 70.0),
+        ("loss_movement", 50.0),
+        ("low_cut", 80.0),
+        ("high_cut", 9_000.0),
+        ("cut_slope", 1.0),
+        ("tone", 50.0),
+        ("tone_voicing", 2.0),
+        ("era", 3.0),
+        ("glue", 50.0),
+        ("soft_clip", 1.0),
+        ("width", 150.0),
+        ("level_match", 1.0),
+        ("echo_mix", 50.0),
+        ("echo_loop", 31.0),
+        ("echo_pitch", 12.0),
+        ("echo_reverse", 1.0),
+        ("varispeed", 1.0),
+        ("record_stop", 1.0),
+        ("record_stop", 0.0),
+        ("amount", 60.0),
+        ("seed", 7.0),
+    ]);
+    let stutter_steps: &[(&str, f64)] = &[
+        ("density", 60.0),
+        ("swing", 40.0),
+        ("repeat_pattern", 6.0),
+        ("repeat_end", 3.0),
+        ("repeat_capture", 1.0),
+        ("reverse_mode", 1.0),
+        ("stop_order", 2.0),
+        ("stretch_window", 4.0),
+        ("scratch_curve", 3.0),
+        ("pitch_glide", 50.0),
+        ("shuffle_chance", 80.0),
+        ("ring_follow", 50.0),
+        ("crush_rate_mode", 3.0),
+        ("distortion_mode", 2.0),
+        ("vowel_blend", 50.0),
+        ("mod_mode", 1.0),
+        ("tuned_chord", 7.0),
+        ("spectral_lines", 32.0),
+        ("level_limiter", 2.0),
+        ("mix_law", 1.0),
+        ("pan", 30.0),
+        ("steps", 8.0),
+        ("trigger", 3.0),
+        ("pattern_slot", 0.0),
+        ("seed", 3.0),
+    ];
+    let states: [(&str, Option<Vec<u8>>, &[(&str, f64)]); 3] = [
+        ("pitch_delay", Some(pitch_delay_morph()), pitch_steps),
+        ("lo_fi", None, &lo_fi_steps),
+        ("stutter", Some(stutter_bank()), stutter_steps),
+    ];
+    for (type_id, state, steps) in states {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        if let Some(state) = state {
+            assert!(device.load_state(&state), "{type_id} refused its own data");
+        }
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut phase = 0.0_f64;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (220.0 + 40.0 * (core::f64::consts::TAU * t).sin()) / 48_000.0;
+                let x = 0.4 * (core::f64::consts::TAU * phase).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.7 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        };
+        for block in 0..16 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..4 {
+                    run(&mut device, 16 + at * 4 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}

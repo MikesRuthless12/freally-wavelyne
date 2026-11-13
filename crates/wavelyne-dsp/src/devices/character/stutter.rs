@@ -1,13 +1,39 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Wavelyne Stutter
 // ─────────────────────────────────────────────────────────────────────────────
+//
+// ⛔⛔ **TASK-652 (Phase M13): the step-sequenced glitch.** Two layers:
+//
+// - **The random layer** it always had — slices fired by chance at the Slice division,
+//   reversed, transposed, gated, repeated from up to four back, filtered — bit for bit what it
+//   always rendered.
+// - **The step lanes**: nineteen effect lanes in series (the order its own data), each a row of
+//   up to 32 steps whose blocks switch the lane on: Repeat (a looper whose size, speed and pitch
+//   ramp, nine direction patterns, decay, scatter, an endless capture), Reverse, Gate (a pattern
+//   inside the block), Tape Stop (four orders), Half Time (a granular stretch, seven windows),
+//   Scratch (three fader patterns), Pitch (the splice engine), Shuffle (random slices: shuffled,
+//   repeated, reversed), Ring, Crush (the lo-fi's crusher), Distortion, Filter (`Wavelyne
+//   Filter` hosted, crossfaded with a vowel formant), Phaser (`Wavelyne Phaser`), Modulation
+//   (`Wavelyne Chorus` or `Wavelyne Flanger`), Delay (`Wavelyne Delay`), Reverb (`Wavelyne
+//   Reverb`), Tuned (a chord of tuned combs), Spectral (filtered lines) and Level (volume, gain,
+//   pan, width, a limiter). A bank of twelve patterns, picked by a control or by MIDI notes,
+//   following the host, held, latched or free; per-lane mixers; per-step parameter locks with a
+//   modulation source each; seeded randomise and mutate; four mix laws.
+//
+// ⛔ Never two of the same: Wavelyne Shaper keeps the drawn-curve side (TASK-649); every hosted
+// lane IS the device it names. ⛔ Every random draw is seeded — the same seed re-renders
+// identically.
 
-use super::{stutter, FLAT_Q};
-use crate::delay::DelayLine;
-use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
+use super::FLAT_Q;
+use crate::delay::{DampedComb, DelayLine};
+use crate::device::{Block, Context, DeviceSpec, NoteMessage, StockDevice, CHANNELS, READINGS};
+use crate::devices::character::{CrushSettings, Crusher, TapeStop};
+use crate::devices::echo::{reading, BeatClock, Hosted, SpliceSettings, Splicer};
 use crate::devices::{Params, Smoothed};
+use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Svf};
-use crate::rng;
+use crate::shaper::Curve;
+use crate::{level, rng};
 
 // `Wavelyne Stutter`'s control indices, in panel order.
 /// How often it fires.
@@ -26,36 +52,986 @@ pub(super) const REPEAT: usize = 5;
 pub(super) const FILTER: usize = 6;
 /// Dry/wet.
 pub(super) const MIX: usize = 7;
+/// The pattern's length, in steps.
+pub(super) const STEPS: usize = 8;
+/// How long a step is.
+pub(super) const STEP_LENGTH: usize = 9;
+/// The swing of every second step.
+pub(super) const SWING: usize = 10;
+/// Which of the twelve patterns plays.
+pub(super) const PATTERN_SLOT: usize = 11;
+/// Host, held, latched or free.
+pub(super) const TRIGGER: usize = 12;
+/// The octave whose notes pick the patterns.
+pub(super) const PATTERN_OCTAVE: usize = 13;
+/// How the dry and the wet are mixed.
+pub(super) const MIX_LAW: usize = 14;
+/// The master pan.
+pub(super) const PAN: usize = 15;
+/// The master level.
+pub(super) const OUTPUT: usize = 16;
+/// The seed every random draw is made under.
+pub(super) const SEED: usize = 17;
+/// Repeat's slice at the block's start.
+pub(super) const REPEAT_SIZE: usize = 18;
+/// Its slice at the block's end.
+pub(super) const REPEAT_END: usize = 19;
+/// How much each repeat loses.
+pub(super) const REPEAT_DECAY: usize = 20;
+/// How far each repeat moves in pitch.
+pub(super) const REPEAT_PITCH: usize = 21;
+/// The speed it ramps to.
+pub(super) const REPEAT_SPEED: usize = 22;
+/// Its direction pattern.
+pub(super) const REPEAT_PATTERN: usize = 23;
+/// How far each repeat is thrown across the field.
+pub(super) const REPEAT_SCATTER: usize = 24;
+/// Recaptured each block, or endless.
+pub(super) const REPEAT_CAPTURE: usize = 25;
+/// Reverse's segment.
+pub(super) const REVERSE_SIZE: usize = 26;
+/// Backward, or back and forth.
+pub(super) const REVERSE_MODE: usize = 27;
+/// The gate's sixteen steps, as bits.
+pub(super) const GATE_PATTERN: usize = 28;
+/// The gate's step.
+pub(super) const GATE_RATE: usize = 29;
+/// The gate's smoothing.
+pub(super) const GATE_SMOOTH: usize = 30;
+/// How much of the block the stop takes.
+pub(super) const STOP_TIME: usize = 31;
+/// How much the start takes.
+pub(super) const START_TIME: usize = 32;
+/// Which way round.
+pub(super) const STOP_ORDER: usize = 33;
+/// The ramp's bend.
+pub(super) const STOP_CURVE: usize = 34;
+/// Half Time's speed.
+pub(super) const STRETCH_SPEED: usize = 35;
+/// Its grain.
+pub(super) const STRETCH_GRAIN: usize = 36;
+/// Its jitter.
+pub(super) const STRETCH_JITTER: usize = 37;
+/// Its window.
+pub(super) const STRETCH_WINDOW: usize = 38;
+/// How far the scratch pulls back.
+pub(super) const SCRATCH_AMOUNT: usize = 39;
+/// How many strokes a block.
+pub(super) const SCRATCH_SPEED: usize = 40;
+/// The stroke's shape.
+pub(super) const SCRATCH_CURVE: usize = 41;
+/// The fader's pattern.
+pub(super) const SCRATCH_FADER: usize = 42;
+/// The pitch lane's shift.
+pub(super) const PITCH_SHIFT: usize = 43;
+/// How long it takes to get there.
+pub(super) const PITCH_GLIDE: usize = 44;
+/// Shuffle's shortest slice.
+pub(super) const SHUFFLE_MIN: usize = 45;
+/// Its longest.
+pub(super) const SHUFFLE_MAX: usize = 46;
+/// How far back it reaches.
+pub(super) const SHUFFLE_RANGE: usize = 47;
+/// The chance a slice is shuffled.
+pub(super) const SHUFFLE_CHANCE: usize = 48;
+/// The chance it repeats the last.
+pub(super) const SHUFFLE_REPEAT: usize = 49;
+/// The chance it plays backwards.
+pub(super) const SHUFFLE_REVERSE: usize = 50;
+/// The ring's carrier.
+pub(super) const RING_FREQUENCY: usize = 51;
+/// Ring to plain.
+pub(super) const RING_DEPTH: usize = 52;
+/// The carrier's wave.
+pub(super) const RING_SHAPE: usize = 53;
+/// The right carrier's phase.
+pub(super) const RING_SPREAD: usize = 54;
+/// The carrier following the input.
+pub(super) const RING_FOLLOW: usize = 55;
+/// The carrier's own movement.
+pub(super) const RING_LFO_RATE: usize = 56;
+/// How far it moves.
+pub(super) const RING_LFO_AMOUNT: usize = 57;
+/// The crush's bits.
+pub(super) const CRUSH_BITS: usize = 58;
+/// Its rate.
+pub(super) const CRUSH_RATE: usize = 59;
+/// Its depth law.
+pub(super) const CRUSH_BIT_MODE: usize = 60;
+/// Its rate law.
+pub(super) const CRUSH_RATE_MODE: usize = 61;
+/// Its drive.
+pub(super) const CRUSH_DRIVE: usize = 62;
+/// The distortion's curve.
+pub(super) const DISTORTION_MODE: usize = 63;
+/// Its drive.
+pub(super) const DISTORTION_DRIVE: usize = 64;
+/// Its tone.
+pub(super) const DISTORTION_TONE: usize = 65;
+/// The filter lane's mode.
+pub(super) const LANE_FILTER_TYPE: usize = 66;
+/// Its corner.
+pub(super) const LANE_CUTOFF: usize = 67;
+/// Its resonance.
+pub(super) const LANE_RESONANCE: usize = 68;
+/// The formant's vowel.
+pub(super) const VOWEL: usize = 69;
+/// Filter to formant.
+pub(super) const VOWEL_BLEND: usize = 70;
+/// The phaser lane's rate.
+pub(super) const PHASER_RATE: usize = 71;
+/// Its depth.
+pub(super) const PHASER_DEPTH: usize = 72;
+/// Chorus or flanger.
+pub(super) const MOD_MODE: usize = 73;
+/// Its rate.
+pub(super) const MOD_RATE: usize = 74;
+/// Its depth.
+pub(super) const MOD_DEPTH: usize = 75;
+/// The delay lane's time.
+pub(super) const DELAY_TIME: usize = 76;
+/// Its feedback.
+pub(super) const DELAY_FEEDBACK: usize = 77;
+/// The reverb lane's size.
+pub(super) const REVERB_SIZE: usize = 78;
+/// Its decay.
+pub(super) const REVERB_DECAY: usize = 79;
+/// The tuned lane's root note.
+pub(super) const TUNED_NOTE: usize = 80;
+/// Its chord.
+pub(super) const TUNED_CHORD: usize = 81;
+/// Its feedback, signed.
+pub(super) const TUNED_FEEDBACK: usize = 82;
+/// How many spectral lines.
+pub(super) const SPECTRAL_LINES: usize = 83;
+/// Their longest time.
+pub(super) const SPECTRAL_TIME: usize = 84;
+/// Their feedback.
+pub(super) const SPECTRAL_FEEDBACK: usize = 85;
+/// How their bands are spread.
+pub(super) const SPECTRAL_SPREAD: usize = 86;
+/// The level lane's volume.
+pub(super) const LEVEL_VOLUME: usize = 87;
+/// Its gain.
+pub(super) const LEVEL_GAIN: usize = 88;
+/// Its pan.
+pub(super) const LEVEL_PAN: usize = 89;
+/// Its width.
+pub(super) const LEVEL_WIDTH: usize = 90;
+/// Its limiter.
+pub(super) const LEVEL_LIMITER: usize = 91;
 /// How many controls it has.
 #[cfg(test)]
-pub(super) const COUNT: usize = MIX + 1;
+pub(super) const COUNT: usize = LEVEL_LIMITER + 1;
 
 /// How many bars `Wavelyne Stutter`'s ring holds. ⚠ § 2 asks for four.
 const STUTTER_BARS: f64 = 4.0;
 
 /// The slice lengths it offers, in beats.
 ///
-/// ⛔⛔ **THE LAST TWO WERE WRONG BY A FACTOR OF TWO** until 2026-09-17.
-///
-/// ▶ `registry.rs` labels these `["1/4", "1/8", "1/16", "1/32", "1/8T",
-/// "1/16T"]` — byte for byte the same list `Wavelyne Groove Extract` uses — and this table said
-/// `1/6` and `1/12` where `GROOVE_EXTRACT_GRIDS` says `1/3` and `1/6`. An eighth triplet
-/// is three to a quarter, so a third of a beat; Wavelyne Stutter stuttered at a SIXTEENTH
-/// triplet and called it an eighth.
-///
-/// ⚠ Silent: the panel agreed with itself, the sound agreed with nothing, and
-/// a producer setting Wavelyne Stutter and Wavelyne Groove Extract to the same labelled division got two
-/// different rhythms. `the_division_labels_name_the_beats_the_dsp_uses` in
-/// `note.rs` held the right answer all along and could not see this table.
+/// ⛔⛔ **THE LAST TWO WERE WRONG BY A FACTOR OF TWO** until 2026-09-17 — an eighth triplet is
+/// a third of a beat. `feints_slices_are_the_beats_its_labels_name` holds it.
 const STUTTER_SLICES: [f64; 6] = [1.0, 0.5, 0.25, 0.125, 1.0 / 3.0, 1.0 / 6.0];
 
-/// `Wavelyne Stutter` — the stutter that re-rolls identically.
+/// ⛔ How often the lanes read their controls, in frames of the device's own clock.
+const TICK: usize = 32;
+
+/// ⛔ The lanes, in their default order.
+pub(crate) const LANES: usize = 19;
+
+/// The most steps a pattern has.
+pub(crate) const MAX_STEPS: usize = 32;
+
+/// How many patterns a bank holds.
+pub(crate) const PATTERNS: usize = 12;
+
+/// How long a lane's own ring is, in seconds.
+const LANE_RING_S: f64 = 2.5;
+
+/// The lanes by number.
+mod lane {
+    /// The looper.
+    pub(super) const REPEAT: usize = 0;
+    /// Backwards.
+    pub(super) const REVERSE: usize = 1;
+    /// A pattern of cuts.
+    pub(super) const GATE: usize = 2;
+    /// Slowing to a stop.
+    pub(super) const TAPE_STOP: usize = 3;
+    /// The granular stretch.
+    pub(super) const HALF_TIME: usize = 4;
+    /// The record pulled back and forth.
+    pub(super) const SCRATCH: usize = 5;
+    /// The splice engine's pitch.
+    pub(super) const PITCH: usize = 6;
+    /// Random slices.
+    pub(super) const SHUFFLE: usize = 7;
+    /// The ring modulator.
+    pub(super) const RING: usize = 8;
+    /// The crusher.
+    pub(super) const CRUSH: usize = 9;
+    /// The distortion.
+    pub(super) const DISTORTION: usize = 10;
+    /// `Wavelyne Filter` and the vowels.
+    pub(super) const FILTER: usize = 11;
+    /// `Wavelyne Phaser`.
+    pub(super) const PHASER: usize = 12;
+    /// `Wavelyne Chorus` or `Wavelyne Flanger`.
+    pub(super) const MODULATION: usize = 13;
+    /// `Wavelyne Delay`.
+    pub(super) const DELAY: usize = 14;
+    /// `Wavelyne Reverb`.
+    pub(super) const REVERB: usize = 15;
+    /// The tuned combs.
+    pub(super) const TUNED: usize = 16;
+    /// The filtered lines.
+    pub(super) const SPECTRAL: usize = 17;
+    /// Volume, pan, width and the limiter.
+    pub(super) const LEVEL: usize = 18;
+}
+
+/// ⛔ The lanes that capture their own input and read it back (each has a ring).
+const CAPTURING: [usize; 7] = [
+    lane::REPEAT,
+    lane::REVERSE,
+    lane::TAPE_STOP,
+    lane::HALF_TIME,
+    lane::SCRATCH,
+    lane::PITCH,
+    lane::SHUFFLE,
+];
+
+/// ⛔ The lanes whose tails ring past their blocks: the block feeds them, and they are heard.
+const SENDS: [usize; 4] = [lane::DELAY, lane::REVERB, lane::TUNED, lane::SPECTRAL];
+
+/// ⛔ The controls each lane owns, its parameter-lock slots in order.
+#[must_use]
+pub(crate) fn lane_controls(which: usize) -> &'static [usize] {
+    const TABLE: [&[usize]; LANES] = [
+        &[
+            REPEAT_SIZE,
+            REPEAT_END,
+            REPEAT_DECAY,
+            REPEAT_PITCH,
+            REPEAT_SPEED,
+            REPEAT_PATTERN,
+            REPEAT_SCATTER,
+            REPEAT_CAPTURE,
+        ],
+        &[REVERSE_SIZE, REVERSE_MODE],
+        &[GATE_PATTERN, GATE_RATE, GATE_SMOOTH],
+        &[STOP_TIME, START_TIME, STOP_ORDER, STOP_CURVE],
+        &[STRETCH_SPEED, STRETCH_GRAIN, STRETCH_JITTER, STRETCH_WINDOW],
+        &[SCRATCH_AMOUNT, SCRATCH_SPEED, SCRATCH_CURVE, SCRATCH_FADER],
+        &[PITCH_SHIFT, PITCH_GLIDE],
+        &[
+            SHUFFLE_MIN,
+            SHUFFLE_MAX,
+            SHUFFLE_RANGE,
+            SHUFFLE_CHANCE,
+            SHUFFLE_REPEAT,
+            SHUFFLE_REVERSE,
+        ],
+        &[
+            RING_FREQUENCY,
+            RING_DEPTH,
+            RING_SHAPE,
+            RING_SPREAD,
+            RING_FOLLOW,
+            RING_LFO_RATE,
+            RING_LFO_AMOUNT,
+        ],
+        &[CRUSH_BITS, CRUSH_RATE, CRUSH_BIT_MODE, CRUSH_RATE_MODE, CRUSH_DRIVE],
+        &[DISTORTION_MODE, DISTORTION_DRIVE, DISTORTION_TONE],
+        &[LANE_FILTER_TYPE, LANE_CUTOFF, LANE_RESONANCE, VOWEL, VOWEL_BLEND],
+        &[PHASER_RATE, PHASER_DEPTH],
+        &[MOD_MODE, MOD_RATE, MOD_DEPTH],
+        &[DELAY_TIME, DELAY_FEEDBACK],
+        &[REVERB_SIZE, REVERB_DECAY],
+        &[TUNED_NOTE, TUNED_CHORD, TUNED_FEEDBACK],
+        &[SPECTRAL_LINES, SPECTRAL_TIME, SPECTRAL_FEEDBACK, SPECTRAL_SPREAD],
+        &[LEVEL_VOLUME, LEVEL_GAIN, LEVEL_PAN, LEVEL_WIDTH, LEVEL_LIMITER],
+    ];
+    TABLE.get(which).copied().unwrap_or(&[])
+}
+
+/// ⛔ The divisions the lanes' sizes and the step length offer, in quarter notes, in the
+/// registry's `STUTTER_DIVISIONS` order.
+const DIVISIONS: [f64; 9] = [
+    2.0,
+    1.0,
+    0.5,
+    1.0 / 3.0,
+    0.25,
+    1.0 / 6.0,
+    0.125,
+    1.0 / 12.0,
+    0.0625,
+];
+
+/// The division `index` names, in quarter notes.
+fn division(index: usize) -> f64 {
+    DIVISIONS.get(index).copied().unwrap_or(0.25)
+}
+
+/// ⛔ The tuned lane's chords: semitones above the root, in `STUTTER_CHORDS` order.
+const CHORDS: [[f64; 4]; 11] = [
+    [0.0, 0.0, 0.0, 0.0],
+    [0.0, 12.0, 24.0, -12.0],
+    [0.0, 7.0, 12.0, 19.0],
+    [0.0, 4.0, 7.0, 12.0],
+    [0.0, 3.0, 7.0, 12.0],
+    [0.0, 2.0, 7.0, 12.0],
+    [0.0, 5.0, 7.0, 12.0],
+    [0.0, 4.0, 7.0, 11.0],
+    [0.0, 3.0, 7.0, 10.0],
+    [0.0, 4.0, 7.0, 10.0],
+    [0.0, 3.0, 6.0, 9.0],
+];
+
+/// ⛔ Nine vowels' first three formants, in hertz, in `STUTTER_VOWELS` order.
+const VOWELS: [[f64; 3]; 9] = [
+    [800.0, 1_150.0, 2_900.0],
+    [400.0, 1_600.0, 2_700.0],
+    [350.0, 1_700.0, 2_700.0],
+    [270.0, 2_300.0, 3_000.0],
+    [450.0, 800.0, 2_830.0],
+    [325.0, 700.0, 2_530.0],
+    [600.0, 1_000.0, 2_400.0],
+    [500.0, 1_400.0, 2_500.0],
+    [300.0, 870.0, 2_250.0],
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔ The bank — the device's own data
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ **One lane's mixer**: Glitch's filter and mixer on every module, and Effectrix's timing.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct LaneMixer {
+    /// 0 off, 1 low-pass, 2 high-pass, 3 band-pass, 4 notch.
+    pub(crate) filter: u8,
+    /// Its corner, in hertz.
+    pub(crate) frequency: f64,
+    /// Its Q.
+    pub(crate) q: f64,
+    /// The lane's dry/wet, `0.0 ..= 1.0`.
+    pub(crate) mix: f64,
+    /// Its pan, `-1.0 ..= 1.0`.
+    pub(crate) pan: f64,
+    /// Its level, `0.0 ..= 2.0`.
+    pub(crate) volume: f64,
+    /// 0 even, 1 triplet, 2 dotted, 3 free (its sizes at 120 BPM whatever the tempo).
+    pub(crate) timing: u8,
+}
+
+impl Default for LaneMixer {
+    fn default() -> Self {
+        Self {
+            filter: 0,
+            frequency: 1_000.0,
+            q: 0.707,
+            mix: 1.0,
+            pan: 0.0,
+            volume: 1.0,
+            timing: 0,
+        }
+    }
+}
+
+/// ⛔ **One per-step lock**: on this pattern's lane's step, the lane's control in `slot` is
+/// moved by a source of its own.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct StepLock {
+    /// Which pattern.
+    pub(crate) pattern: u8,
+    /// Which lane.
+    pub(crate) lane: u8,
+    /// Which step.
+    pub(crate) step: u8,
+    /// Which of the lane's controls (its place in [`lane_controls`]).
+    pub(crate) slot: u8,
+    /// 0 a fixed value, 1 a ramp, 2 a step sequence, 3 decaying pulses, 4 the input's
+    /// envelope, 5 an attack-release envelope, 6 a sine, 7 a square, 8 a triangle, 9 a saw,
+    /// 10 smoothed random.
+    pub(crate) source: u8,
+    /// The source's first number (`0.0 ..= 1.0` of the control's range).
+    pub(crate) a: f64,
+    /// Its second.
+    pub(crate) b: f64,
+    /// Its third (repeats, a rate, a count).
+    pub(crate) c: f64,
+}
+
+/// The lock sources there are.
+const LOCK_SOURCES: u8 = 11;
+
+/// ⛔ **One pattern**: its length, its seed, and each lane's blocks — the steps covered and the
+/// steps a block starts on, a bit each.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Pattern {
+    /// Its own seed, so its randomness repeats.
+    pub(crate) seed: u32,
+    /// The steps each lane covers.
+    pub(crate) on: [u32; LANES],
+    /// The steps each lane's blocks start on.
+    pub(crate) start: [u32; LANES],
+}
+
+/// ⛔⛔ **`Wavelyne Stutter`'s own data** — the bank of twelve patterns, the lanes' order, their
+/// mixers and the per-step locks. ▶ The editor's moves are here too, as pure functions (fill,
+/// clear, copy, randomise, mutate), each seeded, so the face's operations are one call and a
+/// test.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct StutterState {
+    /// The patterns.
+    pub(crate) patterns: [Pattern; PATTERNS],
+    /// The lanes' processing order, a permutation.
+    pub(crate) order: [u8; LANES],
+    /// Each lane's mixer.
+    pub(crate) mixers: [LaneMixer; LANES],
+    /// The locks.
+    pub(crate) locks: Vec<StepLock>,
+}
+
+impl Default for StutterState {
+    fn default() -> Self {
+        let mut order = [0_u8; LANES];
+        for (at, slot) in order.iter_mut().enumerate() {
+            *slot = u8::try_from(at).unwrap_or(0);
+        }
+        Self {
+            patterns: [Pattern::default(); PATTERNS],
+            order,
+            mixers: [LaneMixer::default(); LANES],
+            locks: Vec::new(),
+        }
+    }
+}
+
+/// The state blob's first four bytes.
+const STATE_MAGIC: &[u8; 4] = b"STS1";
+
+/// The most locks a bank holds.
+const MAX_LOCKS: usize = 4_096;
+
+/// ⚠ The editor's moves and the blob's writer are the face's to call (TASK-654); until it is
+/// built, their tests are their callers.
+#[allow(dead_code)]
+impl StutterState {
+    /// ⛔ A block on `lane` of `pattern` from `step` for `length` steps.
+    pub(crate) fn paint(&mut self, pattern: usize, lane: usize, step: usize, length: usize) {
+        let Some(it) = self.patterns.get_mut(pattern) else {
+            return;
+        };
+        if lane >= LANES || step >= MAX_STEPS {
+            return;
+        }
+        for at in step..(step + length.max(1)).min(MAX_STEPS) {
+            it.on[lane] |= 1 << at;
+        }
+        it.start[lane] |= 1 << step;
+    }
+
+    /// ⛔ Empty `lane` of `pattern`.
+    pub(crate) fn clear(&mut self, pattern: usize, lane: usize) {
+        if let Some(it) = self.patterns.get_mut(pattern) {
+            if lane < LANES {
+                it.on[lane] = 0;
+                it.start[lane] = 0;
+            }
+        }
+    }
+
+    /// ⛔ Fill `lane` of `pattern` with one-step blocks every `every` steps (1, 2, 4 or 8).
+    pub(crate) fn fill(&mut self, pattern: usize, lane: usize, every: usize) {
+        self.clear(pattern, lane);
+        let every = every.clamp(1, 8);
+        for step in (0..MAX_STEPS).step_by(every) {
+            self.paint(pattern, lane, step, 1);
+        }
+    }
+
+    /// ⛔ `from` copied over `to`, its locks with it.
+    pub(crate) fn copy(&mut self, from: usize, to: usize) {
+        if from >= PATTERNS || to >= PATTERNS {
+            return;
+        }
+        self.patterns[to] = self.patterns[from];
+        self.locks.retain(|lock| usize::from(lock.pattern) != to);
+        let copied: Vec<StepLock> = self
+            .locks
+            .iter()
+            .filter(|lock| usize::from(lock.pattern) == from)
+            .map(|lock| StepLock {
+                pattern: u8::try_from(to).unwrap_or(0),
+                ..*lock
+            })
+            .collect();
+        self.locks.extend(copied);
+    }
+
+    /// ⛔⛔ **Randomise `pattern`, seeded**: `strength` lanes (one, two or three at once) chosen
+    /// by `weights` (each lane's likelihood, Glitch's weighting randomiser), each given blocks of
+    /// one to four steps. ⚠ The same seed is the same pattern; another is another.
+    pub(crate) fn randomise(&mut self, pattern: usize, seed: u64, strength: usize, weights: &[u8; LANES]) {
+        if pattern >= PATTERNS {
+            return;
+        }
+        let mut dice = rng::stream(seed, "fx/feint/randomise");
+        let total: u64 = weights.iter().map(|weight| u64::from(*weight)).sum();
+        if total == 0 {
+            return;
+        }
+        for which in 0..LANES {
+            self.clear(pattern, which);
+        }
+        for _ in 0..strength.clamp(1, 3) {
+            let mut pick = dice.below(total);
+            let mut chosen = 0;
+            for (at, weight) in weights.iter().enumerate() {
+                let weight = u64::from(*weight);
+                if pick < weight {
+                    chosen = at;
+                    break;
+                }
+                pick -= weight;
+            }
+            let mut step = 0;
+            while step < MAX_STEPS {
+                let length = usize::try_from(dice.below(4)).unwrap_or(0) + 1;
+                if dice.unit() < 0.4 {
+                    self.paint(pattern, chosen, step, length);
+                }
+                step += length;
+            }
+        }
+        self.patterns[pattern].seed = u32::try_from(seed & 0xFFFF_FFFF).unwrap_or(0);
+    }
+
+    /// ⛔⛔ **Mutate `pattern`, seeded** — small moves of its blocks: each block shifted a step
+    /// either way, or left, by a seeded draw.
+    pub(crate) fn mutate(&mut self, pattern: usize, seed: u64) {
+        let Some(it) = self.patterns.get_mut(pattern) else {
+            return;
+        };
+        let mut dice = rng::stream(seed, "fx/feint/mutate");
+        for which in 0..LANES {
+            let (on, start) = (it.on[which], it.start[which]);
+            let shift = dice.between(1);
+            let rotate = |mask: u32| -> u32 {
+                match shift {
+                    1 => mask.rotate_left(1),
+                    -1 => mask.rotate_right(1),
+                    _ => mask,
+                }
+            };
+            it.on[which] = rotate(on);
+            it.start[which] = rotate(start);
+        }
+    }
+
+    /// The blob.
+    #[must_use]
+    pub(crate) fn encode(&self) -> Vec<u8> {
+        let mut out = STATE_MAGIC.to_vec();
+        for pattern in &self.patterns {
+            out.extend_from_slice(&pattern.seed.to_le_bytes());
+            for (on, start) in pattern.on.iter().zip(&pattern.start) {
+                out.extend_from_slice(&on.to_le_bytes());
+                out.extend_from_slice(&start.to_le_bytes());
+            }
+        }
+        out.extend_from_slice(&self.order);
+        for mixer in &self.mixers {
+            out.push(mixer.filter);
+            for value in [mixer.frequency, mixer.q, mixer.mix, mixer.pan, mixer.volume] {
+                #[allow(clippy::cast_possible_truncation)]
+                out.extend_from_slice(&(value as f32).to_le_bytes());
+            }
+            out.push(mixer.timing);
+        }
+        let count = u16::try_from(self.locks.len().min(MAX_LOCKS)).unwrap_or(0);
+        out.extend_from_slice(&count.to_le_bytes());
+        for lock in self.locks.iter().take(MAX_LOCKS) {
+            out.extend_from_slice(&[lock.pattern, lock.lane, lock.step, lock.slot, lock.source]);
+            for value in [lock.a, lock.b, lock.c] {
+                #[allow(clippy::cast_possible_truncation)]
+                out.extend_from_slice(&(value as f32).to_le_bytes());
+            }
+        }
+        out
+    }
+
+    /// ⛔ **The blob read whole, or `None`** — a corrupt or hostile one refused entire.
+    #[must_use]
+    pub(crate) fn decode(bytes: &[u8]) -> Option<Self> {
+        let mut at = 0_usize;
+        let mut take = |count: usize| -> Option<&[u8]> {
+            let end = at.checked_add(count)?;
+            let slice = bytes.get(at..end)?;
+            at = end;
+            Some(slice)
+        };
+        if take(4)? != STATE_MAGIC {
+            return None;
+        }
+        let mut state = Self::default();
+        let u32_of = |slice: &[u8]| -> Option<u32> { Some(u32::from_le_bytes(slice.try_into().ok()?)) };
+        let f32_of = |slice: &[u8]| -> Option<f64> {
+            let value = f32::from_le_bytes(slice.try_into().ok()?);
+            value.is_finite().then_some(f64::from(value))
+        };
+        for pattern in &mut state.patterns {
+            pattern.seed = u32_of(take(4)?)?;
+            for which in 0..LANES {
+                pattern.on[which] = u32_of(take(4)?)?;
+                pattern.start[which] = u32_of(take(4)?)?;
+            }
+        }
+        state.order.copy_from_slice(take(LANES)?);
+        let mut seen = [false; LANES];
+        for which in state.order {
+            let slot = seen.get_mut(usize::from(which))?;
+            if *slot {
+                return None;
+            }
+            *slot = true;
+        }
+        for mixer in &mut state.mixers {
+            let filter = take(1)?[0];
+            let frequency = f32_of(take(4)?)?;
+            let q = f32_of(take(4)?)?;
+            let mix = f32_of(take(4)?)?;
+            let pan = f32_of(take(4)?)?;
+            let volume = f32_of(take(4)?)?;
+            let timing = take(1)?[0];
+            let sane = filter <= 4
+                && (20.0..=20_000.0).contains(&frequency)
+                && (0.1..=20.0).contains(&q)
+                && (0.0..=1.0).contains(&mix)
+                && (-1.0..=1.0).contains(&pan)
+                && (0.0..=2.0).contains(&volume)
+                && timing <= 3;
+            if !sane {
+                return None;
+            }
+            *mixer = LaneMixer {
+                filter,
+                frequency,
+                q,
+                mix,
+                pan,
+                volume,
+                timing,
+            };
+        }
+        let count = usize::from(u16::from_le_bytes(take(2)?.try_into().ok()?));
+        if count > MAX_LOCKS {
+            return None;
+        }
+        for _ in 0..count {
+            let head = take(5)?;
+            let lock = StepLock {
+                pattern: head[0],
+                lane: head[1],
+                step: head[2],
+                slot: head[3],
+                source: head[4],
+                a: f32_of(take(4)?)?,
+                b: f32_of(take(4)?)?,
+                c: f32_of(take(4)?)?,
+            };
+            let sane = usize::from(lock.pattern) < PATTERNS
+                && usize::from(lock.lane) < LANES
+                && usize::from(lock.step) < MAX_STEPS
+                && usize::from(lock.slot) < lane_controls(usize::from(lock.lane)).len()
+                && lock.source < LOCK_SOURCES
+                && (0.0..=1.0).contains(&lock.a)
+                && (0.0..=1.0).contains(&lock.b)
+                && (0.0..=64.0).contains(&lock.c);
+            if !sane {
+                return None;
+            }
+            state.locks.push(lock);
+        }
+        (at == bytes.len()).then_some(state)
+    }
+}
+
+/// ⛔ **Where a lane's block is at `step`** of a pattern `steps` long: the step it began on and
+/// how many steps it lasts, or `None` where the lane is off. ⚠ A block begins where its start
+/// bit is, or where the lane comes on after a step off.
+#[must_use]
+pub(crate) fn block_at(on: u32, start: u32, step: usize, steps: usize) -> Option<(usize, usize)> {
+    let steps = steps.clamp(1, MAX_STEPS);
+    if step >= steps || on & (1 << step) == 0 {
+        return None;
+    }
+    let begins = |at: usize| start & (1 << at) != 0 || at == 0 || on & (1 << (at - 1)) == 0;
+    let mut first = step;
+    while !begins(first) {
+        first -= 1;
+    }
+    let mut last = step;
+    while last + 1 < steps && on & (1 << (last + 1)) != 0 && start & (1 << (last + 1)) == 0 {
+        last += 1;
+    }
+    Some((first, last - first + 1))
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The lanes' state
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ Where a lane is in its block this sample.
+#[derive(Clone, Copy, Debug, Default)]
+struct Event {
+    /// Whether its block is playing.
+    active: bool,
+    /// Samples since the block began.
+    age: f64,
+    /// The block's length, in samples.
+    length: f64,
+    /// Whether this is the block's first sample.
+    fresh: bool,
+    /// The block's number, for its seeded draws.
+    index: u64,
+    /// The step (within the pattern) the block began on.
+    first_step: usize,
+}
+
+/// The looper's state.
+#[derive(Clone, Copy, Debug, Default)]
+struct Looper {
+    /// Where the capture began, in absolute samples.
+    origin: f64,
+    /// Which repeat it is on.
+    repeat: u32,
+    /// How far into the repeat.
+    position: f64,
+    /// This repeat's length.
+    length: f64,
+    /// Its gain.
+    gain: f64,
+    /// Its pan.
+    pan: f64,
+    /// Whether this repeat plays backwards.
+    backward: bool,
+    /// Whether anything has been captured (for the endless capture).
+    captured: bool,
+}
+
+/// The shuffler's state.
+#[derive(Clone, Copy, Debug, Default)]
+struct Shuffler {
+    /// Where the slice reads from, in absolute samples.
+    source: f64,
+    /// The slice before it.
+    last_source: f64,
+    /// When the next slice begins (age).
+    next: f64,
+    /// This slice's length.
+    length: f64,
+    /// How far into it.
+    position: f64,
+    /// Whether it plays backwards.
+    backward: bool,
+    /// Whether it is live (unshuffled).
+    live: bool,
+    /// Which slice it is.
+    count: u64,
+}
+
+/// The half-time grains: two, half a grain apart.
+#[derive(Clone, Copy, Debug, Default)]
+struct Stretch {
+    /// Each grain's start (age) and source (absolute).
+    grains: [(f64, f64); 2],
+    /// Which grain starts next.
+    turn: usize,
+    /// The next start, in age.
+    next: f64,
+}
+
+/// ⛔ The lanes and everything they keep.
+struct Lanes {
+    /// Each capturing lane's ring, two sides.
+    rings: Vec<[DelayLine; CHANNELS]>,
+    /// Each lane's current event.
+    events: [Event; LANES],
+    /// Each lane's crossfade gain.
+    gains: [f64; LANES],
+    /// The looper.
+    looper: Looper,
+    /// The tape stop, per side.
+    tape: [TapeStop; CHANNELS],
+    /// The stretch.
+    stretch: Stretch,
+    /// The pitch lane's splice, per side.
+    splice: [Splicer; CHANNELS],
+    /// The shuffler.
+    shuffler: Shuffler,
+    /// The gate's smoothed gain.
+    gate: f64,
+    /// The scratch's last pull and fader gain.
+    scratch: (f64, f64),
+    /// The ring's carrier phases and its LFO's.
+    ring: ([f64; CHANNELS], f64),
+    /// The ring's follower.
+    ring_follow: Follower,
+    /// The crusher.
+    crusher: Crusher,
+    /// The distortion's tone, per side.
+    tone: [Svf; CHANNELS],
+    /// The vowel formants, per side.
+    vowels: [[Svf; 3]; CHANNELS],
+    /// The tuned combs, per side.
+    combs: Vec<[DampedComb; 4]>,
+    /// The spectral lines' delay, per side.
+    spectral: Vec<DelayLine>,
+    /// The spectral lines' bands, per side.
+    spectral_bands: Vec<[Svf; 32]>,
+    /// The spectral loop's last output, per side.
+    spectral_back: [f64; CHANNELS],
+    /// The level lane's limiter follower.
+    limiter: Follower,
+    /// Each lane's mixer filter, per side.
+    mixer_filters: [[Svf; CHANNELS]; LANES],
+    /// The hosted devices: Filter, Phaser, Chorus, Flanger, Delay, Reverb.
+    hosted: Vec<Hosted>,
+    /// What each hosted device's controls were last set to.
+    hosted_set: [[f64; 3]; 6],
+    /// The splice's direction stream (never drawn: its slices never reverse).
+    splice_dice: rng::Stream,
+}
+
+/// Which hosted device each hosted lane runs.
+const HOSTED: [&str; 6] = ["filter", "phaser", "chorus", "flanger", "delay", "reverb"];
+
+impl Lanes {
+    /// Empty.
+    fn new() -> Self {
+        Self {
+            rings: Vec::new(),
+            events: [Event::default(); LANES],
+            gains: [0.0; LANES],
+            looper: Looper::default(),
+            tape: [TapeStop::default(); CHANNELS],
+            stretch: Stretch::default(),
+            splice: [Splicer::default(); CHANNELS],
+            shuffler: Shuffler::default(),
+            gate: 0.0,
+            scratch: (0.0, 0.0),
+            ring: ([0.0, 0.0], 0.0),
+            ring_follow: Follower::new(Detection::Peak, 0.005, 0.1, 48_000.0),
+            crusher: Crusher::default(),
+            tone: [Svf::default(); CHANNELS],
+            vowels: [[Svf::default(); 3]; CHANNELS],
+            combs: Vec::new(),
+            spectral: Vec::new(),
+            spectral_bands: Vec::new(),
+            spectral_back: [0.0; CHANNELS],
+            limiter: Follower::new(Detection::Peak, 0.0005, 0.08, 48_000.0),
+            mixer_filters: [[Svf::default(); CHANNELS]; LANES],
+            hosted: Vec::new(),
+            hosted_set: [[f64::NAN; 3]; 6],
+            splice_dice: rng::stream(0, "fx/feint/splice"),
+        }
+    }
+
+    /// ⛔ Sized and built for `sample_rate` — off the audio thread.
+    fn prepare(&mut self, sample_rate: f64) {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let ring = (LANE_RING_S * sample_rate) as usize + 64;
+        self.rings = CAPTURING
+            .iter()
+            .map(|_| [DelayLine::new(ring), DelayLine::new(ring)])
+            .collect();
+        // ⚠ Each comb's line is built for the lowest note the lane offers (24, 32.7 Hz, and an
+        // octave below it for the chords that reach down), so tuning one never grows it.
+        let longest = sample_rate / 16.0;
+        let comb = || DampedComb::new(longest, 0.5, 8_000.0, sample_rate);
+        self.combs = (0..CHANNELS)
+            .map(|_| [comb(), comb(), comb(), comb()])
+            .collect();
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let spectral = (2.1 * sample_rate) as usize + 64;
+        self.spectral = (0..CHANNELS).map(|_| DelayLine::new(spectral)).collect();
+        self.spectral_bands = (0..CHANNELS).map(|_| [Svf::default(); 32]).collect();
+        self.ring_follow = Follower::new(Detection::Peak, 0.005, 0.1, sample_rate);
+        self.limiter = Follower::new(Detection::Peak, 0.0005, 0.08, sample_rate);
+        self.hosted = HOSTED
+            .iter()
+            .filter_map(|type_id| Hosted::build(type_id, sample_rate, &[("mix", 100.0)]))
+            .collect();
+        self.hosted_set = [[f64::NAN; 3]; 6];
+    }
+
+    /// Silence.
+    fn reset(&mut self) {
+        for pair in &mut self.rings {
+            for line in pair {
+                line.reset();
+            }
+        }
+        for pair in &mut self.combs {
+            for comb in pair {
+                comb.reset();
+            }
+        }
+        for line in &mut self.spectral {
+            line.reset();
+        }
+        for bands in &mut self.spectral_bands {
+            for band in bands {
+                band.reset();
+            }
+        }
+        for filters in self.mixer_filters.iter_mut() {
+            for filter in filters {
+                filter.reset();
+            }
+        }
+        for filter in self.tone.iter_mut() {
+            filter.reset();
+        }
+        for side in &mut self.vowels {
+            for filter in side {
+                filter.reset();
+            }
+        }
+        self.events = [Event::default(); LANES];
+        self.gains = [0.0; LANES];
+        self.looper = Looper::default();
+        self.tape = [TapeStop::default(); CHANNELS];
+        self.stretch = Stretch::default();
+        self.splice = [Splicer::default(); CHANNELS];
+        self.shuffler = Shuffler::default();
+        self.gate = 0.0;
+        self.scratch = (0.0, 0.0);
+        self.ring = ([0.0, 0.0], 0.0);
+        self.ring_follow.reset();
+        self.crusher.reset();
+        self.spectral_back = [0.0; CHANNELS];
+        self.limiter.reset();
+        for device in &mut self.hosted {
+            device.idle();
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The device
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Wavelyne Stutter` — the stutter that re-rolls identically, and the step-sequenced glitch.
 pub(crate) struct Stutter {
     /// Its controls.
     params: Params,
-    /// The ring the slices come from.
+    /// The ring the random layer's slices come from.
     lines: Vec<DelayLine>,
-    /// The stutter's own filter, per channel.
+    /// The random layer's filter, per channel.
     filter: [Svf; CHANNELS],
     /// ⛔ The seeded stream.
     dice: rng::Stream,
@@ -73,10 +1049,41 @@ pub(crate) struct Stutter {
     read: f64,
     /// How much of the slice is heard.
     gate: f64,
-    /// Which slice the lane is on, so the draw is indexed rather than streamed.
+    /// Which slice the layer is on, so the draw is indexed rather than streamed.
     step: u64,
     /// Dry/wet, smoothed.
     mix: Smoothed,
+    /// The master level, smoothed.
+    output: Smoothed,
+    /// The bank.
+    state: StutterState,
+    /// ⛔ Where each pattern's lane's block is at each step, for the pattern's own length —
+    /// solved off the audio thread when the bank or the length changes.
+    blocks: Vec<[[Option<(u8, u8)>; MAX_STEPS]; LANES]>,
+    /// The length the block table was solved for.
+    blocks_for: usize,
+    /// ⛔ Which lock (an index into the bank's) sits on each pattern's lane's step.
+    lock_at: Vec<[[u16; MAX_STEPS]; LANES]>,
+    /// The lanes.
+    lanes: Lanes,
+    /// Whether any pattern has a block anywhere.
+    any_blocks: bool,
+    /// The transport.
+    clock: BeatClock,
+    /// Every sample since the device began — what the lanes' captures are counted in.
+    now: f64,
+    /// The pattern a MIDI note chose, if one did.
+    midi_pattern: Option<usize>,
+    /// How many notes are held.
+    held: u32,
+    /// Where a held or latched pattern began, in quarter notes.
+    origin: Option<f64>,
+    /// The seed the streams were drawn under.
+    seeded: u64,
+    /// Frames until the controls are read again.
+    tick_left: usize,
+    /// Live readings for the face: the step, the lanes playing, the pattern.
+    readings: [f32; READINGS],
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -98,8 +1105,282 @@ impl Stutter {
             gate: 1.0,
             step: 0,
             mix: Smoothed::glide(1.0),
+            output: Smoothed::glide(1.0),
+            state: StutterState::default(),
+            blocks: Vec::new(),
+            blocks_for: 0,
+            lock_at: Vec::new(),
+            lanes: Lanes::new(),
+            any_blocks: false,
+            clock: BeatClock::default(),
+            now: 0.0,
+            midi_pattern: None,
+            held: 0,
+            origin: None,
+            seeded: 0,
+            tick_left: 0,
+            readings: [0.0; READINGS],
             sample_rate: 48_000.0,
         }
+    }
+
+    /// ⛔ The seed under the Seed control, mixed so that zero is the stream the layer always
+    /// drew — a project saved before the control renders as it did.
+    fn seed(&self) -> u64 {
+        u64::try_from(self.params.index_at(SEED)).unwrap_or(0)
+    }
+
+    /// The seed's mix into a stream's own.
+    fn mixed(seed: u64) -> u64 {
+        seed.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+    }
+
+    /// ⛔ **The block table and the lock table**, solved for the bank and a pattern length.
+    /// Off the audio thread (`load_state`, `prepare`, `settle`).
+    fn solve(&mut self) {
+        // ⚠ Sized once (off the audio thread); after that solved in place, so a Steps control
+        // moved by automation re-solves without an allocation.
+        if self.blocks.len() != PATTERNS {
+            self.blocks = vec![[[None; MAX_STEPS]; LANES]; PATTERNS];
+        }
+        if self.lock_at.len() != PATTERNS {
+            self.lock_at = vec![[[u16::MAX; MAX_STEPS]; LANES]; PATTERNS];
+        }
+        let steps = self.params.index_at(STEPS).clamp(1, MAX_STEPS);
+        for (pattern, table) in self.state.patterns.iter().zip(self.blocks.iter_mut()) {
+            for (which, row) in table.iter_mut().enumerate() {
+                for (step, slot) in row.iter_mut().enumerate() {
+                    *slot = block_at(pattern.on[which], pattern.start[which], step, steps).map(
+                        |(first, length)| {
+                            (
+                                u8::try_from(first).unwrap_or(0),
+                                u8::try_from(length).unwrap_or(1),
+                            )
+                        },
+                    );
+                }
+            }
+        }
+        self.blocks_for = steps;
+        for lanes in &mut self.lock_at {
+            for steps in lanes.iter_mut() {
+                steps.fill(u16::MAX);
+            }
+        }
+        for (index, lock) in self.state.locks.iter().enumerate() {
+            if let Some(slot) = self
+                .lock_at
+                .get_mut(usize::from(lock.pattern))
+                .and_then(|lanes| lanes.get_mut(usize::from(lock.lane)))
+                .and_then(|steps| steps.get_mut(usize::from(lock.step)))
+            {
+                *slot = u16::try_from(index).unwrap_or(u16::MAX);
+            }
+        }
+        self.any_blocks = self
+            .state
+            .patterns
+            .iter()
+            .any(|pattern| pattern.on.iter().any(|on| *on != 0));
+    }
+
+    /// The pattern playing: a MIDI note's choice, or the control's.
+    fn pattern(&self) -> usize {
+        self.midi_pattern
+            .unwrap_or_else(|| self.params.index_at(PATTERN_SLOT))
+            .min(PATTERNS - 1)
+    }
+
+    /// ⛔ **The notes of this block**: a note in the pattern octave picks its pattern (C the
+    /// first); Held plays while a note is down, Latched plays one pass from a note.
+    fn hear_notes(&mut self, notes: &[crate::device::TimedNote]) {
+        let base = self.params.index_at(PATTERN_OCTAVE) * 12;
+        for note in notes {
+            match note.message {
+                NoteMessage::On { note: pitch, .. } => {
+                    let pitch = usize::from(pitch);
+                    if (base..base + PATTERNS).contains(&pitch) {
+                        self.midi_pattern = Some(pitch - base);
+                    }
+                    self.held = self.held.saturating_add(1);
+                    self.origin = Some(self.clock.beats());
+                }
+                NoteMessage::Off { .. } => {
+                    self.held = self.held.saturating_sub(1);
+                }
+                NoteMessage::AllOff => self.held = 0,
+                _ => {}
+            }
+        }
+    }
+
+    /// ⛔ **Where the pattern is**, this sample: the step, and how far into the pattern in
+    /// quarter notes — or `None` while the pattern is not playing.
+    fn position(&self, beats: f64, rolling: bool) -> Option<(usize, f64, f64)> {
+        let trigger = self.params.index_at(TRIGGER);
+        let steps = self.blocks_for.max(1);
+        #[allow(clippy::cast_precision_loss)]
+        let step_beats = division(self.params.index_at(STEP_LENGTH));
+        #[allow(clippy::cast_precision_loss)]
+        let pattern_beats = step_beats * steps as f64;
+        let from = match trigger {
+            0 => rolling.then_some(0.0)?,
+            1 => (self.held > 0).then_some(self.origin?)?,
+            2 => {
+                let origin = self.origin?;
+                (beats - origin < pattern_beats).then_some(origin)?
+            }
+            _ => 0.0,
+        };
+        let into = (beats - from).rem_euclid(pattern_beats.max(1e-9));
+        // ⛔ The swing: every second step starts late by up to three quarters of half a step.
+        let swing = self.params.get(SWING) / 100.0 * 0.75;
+        let pair = 2.0 * step_beats;
+        let within = into.rem_euclid(pair);
+        let late = step_beats * (1.0 + swing * 0.5);
+        let (offset, local) = if within < late {
+            (0, within)
+        } else {
+            (1, within - late)
+        };
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let pairs = (into / pair).floor() as usize;
+        let step = (pairs * 2 + offset).min(steps - 1);
+        let length = if offset == 0 { late } else { pair - late };
+        Some((step, local, length))
+    }
+
+    /// ⛔ **The control `index` of `which` lane now** — its knob, or a lock's source on this step.
+    fn lane_value(&self, which: usize, slot: usize, event: &Event, envelope: f64) -> f64 {
+        let Some(index) = lane_controls(which).get(slot).copied() else {
+            return 0.0;
+        };
+        let knob = self.params.get(index);
+        if !event.active {
+            return knob;
+        }
+        let pattern = self.pattern();
+        let lock = self
+            .lock_at
+            .get(pattern)
+            .and_then(|lanes| lanes.get(which))
+            .and_then(|steps| steps.get(event.first_step))
+            .copied()
+            .unwrap_or(u16::MAX);
+        let Some(lock) = self.state.locks.get(usize::from(lock)) else {
+            return knob;
+        };
+        if usize::from(lock.slot) != slot {
+            return knob;
+        }
+        let Some(param) = self.params.spec().params.get(index) else {
+            return knob;
+        };
+        let travel = (event.age / event.length.max(1.0)).clamp(0.0, 1.0);
+        let unit = lock_value(lock, travel, envelope);
+        param.from_travel(unit)
+    }
+}
+
+/// ⛔ **A lock's source at `travel` through its step** (`0.0 ..= 1.0`), as a travel of the
+/// control's range: a fixed value, a ramp (repeated `c` times), a step sequence between `a` and
+/// `b` (`c` steps), decaying pulses, the input's envelope, an attack-release envelope, or an LFO.
+#[must_use]
+pub(crate) fn lock_value(lock: &StepLock, travel: f64, envelope: f64) -> f64 {
+    let (a, b, c) = (lock.a, lock.b, lock.c.max(1.0));
+    let cycle = (travel * c).rem_euclid(1.0);
+    let value = match lock.source {
+        1 => cycle.mul_add(b - a, a),
+        2 => {
+            let index = (travel * c).floor();
+            if index % 2.0 == 0.0 {
+                a
+            } else {
+                b
+            }
+        }
+        3 => (-6.0 * cycle).exp().mul_add(a - b, b),
+        4 => (envelope * 4.0).min(1.0).mul_add(b - a, a),
+        5 => {
+            let attack = (b * 0.5).max(1e-3);
+            let shape = if travel < attack {
+                travel / attack
+            } else {
+                (1.0 - (travel - attack) / (1.0 - attack).max(1e-3)).max(0.0)
+            };
+            shape * a
+        }
+        6 => (core::f64::consts::TAU * cycle).sin().mul_add(0.5 * a, b),
+        7 => if cycle < 0.5 { b + 0.5 * a } else { b - 0.5 * a },
+        8 => (1.0 - 4.0 * (cycle - 0.5).abs()).mul_add(0.5 * a, b),
+        9 => (2.0f64.mul_add(cycle, -1.0)).mul_add(0.5 * a, b),
+        10 => {
+            let index = (travel * c).floor();
+            let mut draw = rng::stream(index.to_bits(), "fx/feint/lock");
+            let from = draw.unit();
+            let to = draw.unit();
+            let eased = cycle * cycle * 2.0f64.mul_add(-cycle, 3.0);
+            eased.mul_add(to - from, from).mul_add(a, b * (1.0 - a))
+        }
+        _ => a,
+    };
+    value.clamp(0.0, 1.0)
+}
+
+/// ⛔ A window over `x` in `0.0 ..= 1.0`, one of Half Time's seven.
+fn window(shape: usize, x: f64) -> f64 {
+    let x = x.clamp(0.0, 1.0);
+    let tau = core::f64::consts::TAU;
+    match shape {
+        1 => 1.0 - (2.0f64.mul_add(x, -1.0)).abs(),
+        2 => {
+            if x < 0.15 {
+                0.5 * (1.0 - (core::f64::consts::PI * x / 0.15).cos())
+            } else if x > 0.85 {
+                0.5 * (1.0 - (core::f64::consts::PI * (1.0 - x) / 0.15).cos())
+            } else {
+                1.0
+            }
+        }
+        3 => (-0.5 * ((x - 0.5) / 0.18).powi(2)).exp(),
+        4 => 0.08f64.mul_add((2.0 * tau * x).cos(), 0.5f64.mul_add(-(tau * x).cos(), 0.42)),
+        5 => (core::f64::consts::PI * x).sin(),
+        6 => (x / 0.25).min(1.0).min((1.0 - x) / 0.25),
+        _ => 0.5 * (1.0 - (tau * x).cos()),
+    }
+}
+
+/// ⛔ The repeat's direction for repeat `repeat` under pattern `pattern` (true backwards), and
+/// its speed scale.
+fn direction(pattern: usize, repeat: u32, draw: f64) -> (bool, f64) {
+    let k = repeat;
+    match pattern {
+        1 => (k % 2 == 1, 1.0),
+        2 => ((k / 2) % 2 == 1, 1.0),
+        3 => (k % 4 != 0, 1.0),
+        4 => (false, 1.0 / 0.15f64.mul_add(f64::from(k), 1.0)),
+        5 => (false, 0.15f64.mul_add(f64::from(k), 1.0)),
+        6 => (draw < 0.5, 1.0),
+        7 => ([false, false, true, false, true, true, false, true][(k % 8) as usize], 1.0),
+        8 => (k > 0, 1.0),
+        _ => (false, 1.0),
+    }
+}
+
+/// The carrier at `phase`, one of the ring's four waves.
+fn carrier(shape: usize, phase: f64) -> f64 {
+    let phase = phase.rem_euclid(1.0);
+    match shape {
+        1 => 1.0 - 4.0 * (phase - 0.5).abs(),
+        2 => 2.0f64.mul_add(phase, -1.0),
+        3 => {
+            if phase < 0.5 {
+                1.0
+            } else {
+                -1.0
+            }
+        }
+        _ => (core::f64::consts::TAU * phase).sin(),
     }
 }
 
@@ -109,18 +1390,26 @@ impl StockDevice for Stutter {
     }
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+        let sample_rate = crate::devices::usable_rate(sample_rate);
         self.sample_rate = sample_rate;
         // ⚠ Four bars at the slowest tempo the transport offers.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let reserve = (STUTTER_BARS * 4.0 * 60.0 / 20.0 * sample_rate) as usize + 8;
         self.lines = (0..CHANNELS).map(|_| DelayLine::new(reserve)).collect();
+        self.lanes.prepare(sample_rate);
         self.mix.prepare(sample_rate);
+        self.output.prepare(sample_rate);
+        self.solve();
         self.settle();
         self.reset();
     }
 
     fn settle(&mut self) {
-        self.mix.jump(self.params.get(stutter::MIX) / 100.0);
+        self.mix.jump(self.params.get(MIX) / 100.0);
+        self.output.jump(level::from_db(self.params.get(OUTPUT)));
+        if self.params.index_at(STEPS).clamp(1, MAX_STEPS) != self.blocks_for {
+            self.solve();
+        }
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -142,14 +1431,12 @@ impl StockDevice for Stutter {
         for filter in &mut self.filter {
             filter.reset();
         }
-        // ⛔ **Back to the start.** § 2: *"a render is reproducible and a
-        // re-roll is a seed change written as one undoable Operation."*
-        self.dice = rng::stream(0, "fx/feint");
+        // ⛔ **Back to the start.** § 2: *"a render is reproducible and a re-roll is a seed
+        // change written as one undoable Operation."*
+        let seed = self.seed();
+        self.dice = rng::stream(Self::mixed(seed), "fx/feint");
+        self.seeded = seed;
         // ⛔ **Every field a fresh device starts with**, not only the counters.
-        // `slice_length` used to survive: after a stop the first slice waited
-        // out the old slice's length instead of rolling at once, so a render
-        // after a stop was the pattern shifted by a slice — not the record a
-        // fresh one makes.
         self.into_slice = 0.0;
         self.slice_length = 1.0;
         self.firing = false;
@@ -158,181 +1445,938 @@ impl StockDevice for Stutter {
         self.read = 0.0;
         self.gate = 1.0;
         self.step = 0;
+        self.lanes.reset();
+        self.clock.reset();
+        self.now = 0.0;
+        self.midi_pattern = None;
+        self.held = 0;
+        self.origin = None;
+        self.tick_left = 0;
     }
 
+    fn load_state(&mut self, state: &[u8]) -> bool {
+        let Some(decoded) = StutterState::decode(state) else {
+            return false;
+        };
+        self.state = decoded;
+        self.solve();
+        true
+    }
+
+    fn recipe_leaves_out(&self) -> Option<&'static str> {
+        (self.state != StutterState::default()).then_some("stutterPatterns")
+    }
+
+    fn readings(&self, out: &mut [f32; READINGS]) -> bool {
+        *out = self.readings;
+        true
+    }
+
+    #[allow(clippy::too_many_lines)]
     fn process(&mut self, block: &mut Block<'_>) {
         if self.lines.len() < CHANNELS {
             return;
         }
-        // ⛔ **Seeded from the project.** Two sessions with the same seed
-        // stutter identically, on any machine.
-        let per_beat = self.sample_rate * 60.0 / block.context.tempo_bpm.max(1.0);
+        let context = block.context;
+        let frames = block.frames();
+        self.clock.begin(&context, frames, self.sample_rate);
+        self.hear_notes(block.notes);
+        if self.params.index_at(STEPS).clamp(1, MAX_STEPS) != self.blocks_for {
+            self.solve();
+        }
+        // ⛔ **Seeded from the Seed control.** Two sessions with the same seed stutter
+        // identically, on any machine.
+        let per_beat = self.sample_rate * 60.0 / context.tempo_bpm.max(1.0);
         let beats = STUTTER_SLICES
-            .get(self.params.index_at(stutter::SLICE))
+            .get(self.params.index_at(SLICE))
             .copied()
             .unwrap_or(0.25);
         let length = (beats * per_beat).max(16.0);
-        let density = self.params.get(stutter::DENSITY) / 100.0;
-        let reverse = self.params.get(stutter::REVERSE) / 100.0;
-        let jump = self.params.get(stutter::PITCH);
-        let gate = self.params.get(stutter::GATE) / 100.0;
-        let repeats = self.params.index_at(stutter::REPEAT) + 1;
-        self.mix.set(self.params.get(stutter::MIX) / 100.0);
-
+        let density = self.params.get(DENSITY) / 100.0;
+        let reverse = self.params.get(REVERSE) / 100.0;
+        let jump = self.params.get(PITCH);
+        let gate = self.params.get(GATE) / 100.0;
+        let repeats = self.params.index_at(REPEAT) + 1;
+        self.mix.set(self.params.get(MIX) / 100.0);
+        self.output.set(level::from_db(self.params.get(OUTPUT)));
         for channel in 0..CHANNELS {
-            self.filter[channel].set(
-                Band::low_pass(self.params.get(stutter::FILTER), FLAT_Q),
-                self.sample_rate,
-            );
+            self.filter[channel].set(Band::low_pass(self.params.get(FILTER), FLAT_Q), self.sample_rate);
         }
+        let seed = self.seed();
+        if seed != self.seeded {
+            self.dice = rng::stream(Self::mixed(seed), "fx/feint");
+            self.seeded = seed;
+        }
+        let mixed = Self::mixed(seed);
+        let law = self.params.index_at(MIX_LAW);
+        let pan = self.params.get(PAN) / 100.0;
+        let (pan_left, pan_right) = level::balance_gains(pan);
+        let mut lanes_playing = 0_u32;
+        let mut shown_step = 0_usize;
 
-        let frames = block.frames();
-        let [left, right] = &mut block.lanes;
-        for index in 0..frames {
-            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
-            let mix = self.mix.advance();
-            self.into_slice += 1.0;
-            if self.into_slice >= self.slice_length {
-                self.into_slice = 0.0;
-                self.slice_length = length;
-                self.step += 1;
-                // ⛔ **Indexed by the step, not streamed.** A generator drawn
-                // from once per slice would give a different pattern the moment
-                // the block size changed; re-seeding from the step means the
-                // hundredth slice is the hundredth slice however it was
-                // reached.
-                let mut draw = rng::stream(self.step, "fx/feint/slice");
-                self.firing = draw.unit() < density;
-                self.gate = gate;
-                let backwards = draw.unit() < reverse;
-                let semitones = if jump > 0.0 {
-                    draw.range(-jump, jump).round()
+        let mut at = 0;
+        while at < frames {
+            if self.tick_left == 0 {
+                self.tick_left = TICK;
+            }
+            let take = self.tick_left.min(frames - at);
+            let mut dry = [[0.0; TICK]; CHANNELS];
+            let mut wet = [[0.0; TICK]; CHANNELS];
+            let mut mixes = [0.0; TICK];
+            {
+                let [left, right] = &mut block.lanes;
+                for piece in 0..take {
+                    let index = at + piece;
+                    // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+                    let mix = self.mix.advance();
+                    mixes[piece] = mix;
+                    self.into_slice += 1.0;
+                    if self.into_slice >= self.slice_length {
+                        self.into_slice = 0.0;
+                        self.slice_length = length;
+                        self.step += 1;
+                        // ⛔ **Indexed by the step, not streamed** — the hundredth slice is the
+                        // hundredth slice however it was reached.
+                        let mut draw = rng::stream(self.step ^ mixed, "fx/feint/slice");
+                        self.firing = draw.unit() < density;
+                        self.gate = gate;
+                        let backwards = draw.unit() < reverse;
+                        let semitones = if jump > 0.0 {
+                            draw.range(-jump, jump).round()
+                        } else {
+                            0.0
+                        };
+                        self.rate = (semitones / 12.0).exp2() * if backwards { -1.0 } else { 1.0 };
+                        #[allow(clippy::cast_precision_loss)]
+                        let which = draw.below(repeats as u64) as f64;
+                        self.offset = length * (which + 1.0);
+                        self.read = 0.0;
+                    }
+                    let heard = self.into_slice < self.slice_length * self.gate;
+                    for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                        let input = lane[index];
+                        dry[channel][piece] = input;
+                        self.lines[channel].write(input);
+                        wet[channel][piece] = if !self.firing {
+                            input
+                        } else if !heard {
+                            // ⛔ **A stutter's gate SILENCES.**
+                            0.0
+                        } else {
+                            // ⚠ A backwards slice walks toward the head; a transposed one walks
+                            // at its own rate. Same arithmetic as a grain.
+                            let position = (self.offset - self.read * (self.rate - 1.0))
+                                .clamp(2.0, self.lines[channel].max_delay());
+                            let slice = self.lines[channel].read(position);
+                            self.filter[channel].process(slice)
+                        };
+                    }
+                    if self.firing && heard {
+                        self.read += 1.0;
+                    }
+                }
+            }
+            if self.any_blocks {
+                let [first, second] = &mut wet;
+                let (playing, step) =
+                    self.run_lanes(&mut first[..take], &mut second[..take], context);
+                lanes_playing = lanes_playing.max(playing);
+                shown_step = step;
+            } else {
+                self.clock.skip(take);
+                self.now += frames_of(take);
+            }
+            let [left, right] = &mut block.lanes;
+            for piece in 0..take {
+                let index = at + piece;
+                let mix = mixes[piece];
+                let (d, w) = ([dry[0][piece], dry[1][piece]], [wet[0][piece], wet[1][piece]]);
+                let mut out = match law {
+                    // ⛔ Equal power, dry plus wet, wet only.
+                    1 => {
+                        let angle = mix * core::f64::consts::FRAC_PI_2;
+                        let (keep, add) = (angle.cos(), angle.sin());
+                        [keep.mul_add(d[0], add * w[0]), keep.mul_add(d[1], add * w[1])]
+                    }
+                    2 => [mix.mul_add(w[0], d[0]), mix.mul_add(w[1], d[1])],
+                    3 => [mix * w[0], mix * w[1]],
+                    // ⛔ Linear, as it always was.
+                    _ => [mix.mul_add(w[0] - d[0], d[0]), mix.mul_add(w[1] - d[1], d[1])],
+                };
+                let gain = self.output.advance();
+                if gain != 1.0 {
+                    out = [out[0] * gain, out[1] * gain];
+                }
+                if pan != 0.0 {
+                    out = [out[0] * pan_left, out[1] * pan_right];
+                }
+                left[index] = out[0];
+                right[index] = out[1];
+            }
+            at += take;
+            self.tick_left -= take;
+        }
+        self.readings[0] = reading(frames_of(shown_step));
+        self.readings[1] = reading(f64::from(lanes_playing));
+        self.readings[2] = reading(frames_of(self.pattern()));
+    }
+}
+
+/// A count as a number of frames.
+#[allow(clippy::cast_precision_loss)]
+const fn frames_of(count: usize) -> f64 {
+    count as f64
+}
+
+impl Stutter {
+    /// ⛔⛔ **THE LANES OVER ONE PIECE**, in their order, each where its own pattern row says.
+    /// Answers how many lanes played and the step it ended on.
+    #[allow(clippy::too_many_lines)]
+    fn run_lanes(&mut self, left: &mut [f64], right: &mut [f64], context: Context<'_>) -> (u32, usize) {
+        let take = left.len();
+        let rate = self.sample_rate;
+        let pattern = self.pattern();
+        let spb = self.clock.samples_per_beat();
+        let fade = 0.002 * rate;
+        // ⛔ Each sample's place in the pattern, for every lane at once.
+        let mut places = [None; TICK];
+        for place in places.iter_mut().take(take) {
+            *place = self.position(self.clock.beats(), context.rolling);
+            self.clock.advance(0.0);
+        }
+        let start_now = self.now;
+        let mut playing = 0_u32;
+        let mut last_step = 0;
+        let order = self.state.order;
+        let blocks = self.blocks.get(pattern).copied();
+        let Some(blocks) = blocks else {
+            self.now += frames_of(take);
+            return (0, 0);
+        };
+        let envelope_in = left.iter().chain(right.iter()).fold(0.0_f64, |most, x| most.max(x.abs()));
+        for which in order.iter().map(|lane| usize::from(*lane)) {
+            if which >= LANES {
+                continue;
+            }
+            let row = &blocks[which];
+            let mut events = [Event::default(); TICK];
+            let mut any = false;
+            let previous = self.lanes.events[which];
+            let mut carried = previous;
+            for (piece, place) in places.iter().take(take).enumerate() {
+                let Some((step, local, step_len)) = *place else {
+                    carried.active = false;
+                    events[piece] = carried;
+                    continue;
+                };
+                last_step = step;
+                if let Some((first, steps)) = row[step] {
+                    let first = usize::from(first);
+                    #[allow(clippy::cast_precision_loss)]
+                    let into_steps = (step - first) as f64;
+                    let age_beats = into_steps.mul_add(step_len, local);
+                    #[allow(clippy::cast_precision_loss)]
+                    let length = f64::from(steps) * step_len * spb;
+                    let fresh = !carried.active || carried.first_step != first || age_beats * spb < carried.age;
+                    let index = if fresh { carried.index + 1 } else { carried.index };
+                    carried = Event {
+                        active: true,
+                        age: age_beats * spb,
+                        length: length.max(1.0),
+                        fresh,
+                        index,
+                        first_step: first,
+                    };
+                    any = true;
+                } else {
+                    carried.active = false;
+                    carried.fresh = false;
+                }
+                events[piece] = carried;
+            }
+            self.lanes.events[which] = carried;
+            let send = SENDS.contains(&which);
+            let used = row.iter().any(Option::is_some);
+            let capturing = CAPTURING.iter().position(|lane| *lane == which);
+            // ⚠ A lane with no block in this piece still keeps its ring, and a send used in the
+            // pattern keeps ringing out past its block.
+            if !any && self.lanes.gains[which] <= 0.0 && !(send && used) {
+                if let Some(ring) = capturing {
+                    for (l, r) in left.iter().zip(right.iter()) {
+                        self.lanes.rings[ring][0].write(*l);
+                        self.lanes.rings[ring][1].write(*r);
+                    }
+                }
+                continue;
+            }
+            if any {
+                playing += 1;
+            }
+            let mixer = self.state.mixers[which];
+            let mut out = [[0.0; TICK]; CHANNELS];
+            let mut gains = [0.0; TICK];
+            for piece in 0..take {
+                let event = events[piece];
+                let target = if event.active {
+                    (event.age / fade).min(1.0).min((event.length - event.age) / fade).clamp(0.0, 1.0)
                 } else {
                     0.0
                 };
-                self.rate = (semitones / 12.0).exp2() * if backwards { -1.0 } else { 1.0 };
-                #[allow(clippy::cast_precision_loss)]
-                let which = draw.below(repeats as u64) as f64;
-                self.offset = length * (which + 1.0);
-                self.read = 0.0;
+                // ⚠ The crossfade follows the block's edges, and closes in a few milliseconds
+                // where a block is cut short.
+                let gain = &mut self.lanes.gains[which];
+                *gain = if target > *gain {
+                    target
+                } else {
+                    (*gain - 1.0 / fade).max(target)
+                };
+                gains[piece] = *gain;
             }
+            let timing = match mixer.timing {
+                1 => 2.0 / 3.0,
+                2 => 1.5,
+                _ => 1.0,
+            };
+            let spb_lane = if mixer.timing == 3 { rate * 0.5 } else { spb } * timing;
+            match which {
+                lane::REPEAT
+                | lane::REVERSE
+                | lane::TAPE_STOP
+                | lane::HALF_TIME
+                | lane::SCRATCH
+                | lane::PITCH
+                | lane::SHUFFLE => {
+                    let ring = capturing.unwrap_or(0);
+                    for piece in 0..take {
+                        let now = start_now + piece as f64;
+                        self.lanes.rings[ring][0].write(left[piece]);
+                        self.lanes.rings[ring][1].write(right[piece]);
+                        let event = events[piece];
+                        if !event.active && gains[piece] <= 0.0 {
+                            out[0][piece] = left[piece];
+                            out[1][piece] = right[piece];
+                            continue;
+                        }
+                        let frame = self.capture_lane(which, ring, &event, now, spb_lane, [left[piece], right[piece]], envelope_in);
+                        out[0][piece] = frame[0];
+                        out[1][piece] = frame[1];
+                    }
+                }
+                lane::GATE => {
+                    let event = events[0];
+                    let pattern_bits = self.lane_value(which, 0, &event, envelope_in).round();
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let bits = pattern_bits.max(0.0) as u32;
+                    let step = division(self.lane_value(which, 1, &event, envelope_in).round().max(0.0) as usize) * spb_lane;
+                    let smooth = self.lane_value(which, 2, &event, envelope_in) / 1_000.0 * rate;
+                    let pole = if smooth > 1.0 { (-1.0 / smooth).exp() } else { 0.0 };
+                    for piece in 0..take {
+                        let event = events[piece];
+                        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                        let bit = ((event.age / step.max(1.0)).floor() as u32) % 16;
+                        let open = if bits & (1 << bit) != 0 { 1.0 } else { 0.0 };
+                        self.lanes.gate = pole.mul_add(self.lanes.gate - open, open);
+                        out[0][piece] = left[piece] * self.lanes.gate;
+                        out[1][piece] = right[piece] * self.lanes.gate;
+                    }
+                }
+                lane::RING => {
+                    let event = events[0];
+                    let frequency = self.lane_value(which, 0, &event, envelope_in);
+                    let depth = self.lane_value(which, 1, &event, envelope_in) / 100.0;
+                    let shape = self.lane_value(which, 2, &event, envelope_in).round().max(0.0) as usize;
+                    let spread = self.lane_value(which, 3, &event, envelope_in) / 360.0;
+                    let follow = self.lane_value(which, 4, &event, envelope_in) / 100.0;
+                    let lfo_rate = self.lane_value(which, 5, &event, envelope_in);
+                    let lfo_amount = self.lane_value(which, 6, &event, envelope_in) / 100.0;
+                    for piece in 0..take {
+                        let held = self.lanes.ring_follow.process(left[piece].abs().max(right[piece].abs()));
+                        self.lanes.ring.1 = (self.lanes.ring.1 + lfo_rate / rate).rem_euclid(1.0);
+                        let wobble = (core::f64::consts::TAU * self.lanes.ring.1).sin() * lfo_amount * 2.0;
+                        let hz = frequency * wobble.exp2() * follow.mul_add(held * 4.0, 1.0);
+                        self.lanes.ring.0[0] = (self.lanes.ring.0[0] + hz / rate).rem_euclid(1.0);
+                        self.lanes.ring.0[1] = self.lanes.ring.0[0] + spread;
+                        for (side, input) in [left[piece], right[piece]].into_iter().enumerate() {
+                            let wave = carrier(shape, self.lanes.ring.0[side]);
+                            out[side][piece] = input * depth.mul_add(wave - 1.0, 1.0);
+                        }
+                    }
+                }
+                lane::CRUSH => {
+                    let event = events[0];
+                    let settings = CrushSettings {
+                        bits: self.lane_value(which, 0, &event, envelope_in),
+                        rate_hz: self.lane_value(which, 1, &event, envelope_in),
+                        smooth: 0.0,
+                        drive: level::from_db(self.lane_value(which, 4, &event, envelope_in)),
+                        bit_mode: self.lane_value(which, 2, &event, envelope_in).round().max(0.0) as usize,
+                        rate_mode: self.lane_value(which, 3, &event, envelope_in).round().max(0.0) as usize,
+                    };
+                    for piece in 0..take {
+                        let frame = self.lanes.crusher.process([left[piece], right[piece]], &settings, rate);
+                        out[0][piece] = frame[0];
+                        out[1][piece] = frame[1];
+                    }
+                }
+                lane::DISTORTION => {
+                    let event = events[0];
+                    let mode = self.lane_value(which, 0, &event, envelope_in).round().max(0.0) as usize;
+                    let drive = level::from_db(self.lane_value(which, 1, &event, envelope_in));
+                    let tone = self.lane_value(which, 2, &event, envelope_in);
+                    for filter in &mut self.lanes.tone {
+                        filter.set(Band::low_pass(tone.min(rate * 0.45), FLAT_Q), rate);
+                    }
+                    for piece in 0..take {
+                        for (side, input) in [left[piece], right[piece]].into_iter().enumerate() {
+                            let pushed = input * drive;
+                            // ⛔ Four curves: a sharp clip, a shaper, a folder, and a shifter (the
+                            // wave folded onto itself, an octave up).
+                            let shaped = match mode {
+                                1 => Curve::Tanh.evaluate(pushed),
+                                2 => Curve::Fold.evaluate(pushed),
+                                3 => Curve::Tanh.evaluate(2.0f64.mul_add(pushed.abs(), -0.5)),
+                                _ => Curve::HardClip.evaluate(pushed),
+                            };
+                            out[side][piece] = self.lanes.tone[side].process(shaped);
+                        }
+                    }
+                }
+                lane::FILTER => {
+                    let event = events[0];
+                    let kind = self.lane_value(which, 0, &event, envelope_in);
+                    let cutoff = self.lane_value(which, 1, &event, envelope_in);
+                    let resonance = self.lane_value(which, 2, &event, envelope_in);
+                    let vowel = self.lane_value(which, 3, &event, envelope_in).round().max(0.0) as usize;
+                    let blend = self.lane_value(which, 4, &event, envelope_in) / 100.0;
+                    self.set_hosted(0, [("mode", kind), ("cutoff", cutoff), ("resonance", resonance)]);
+                    let formants = VOWELS.get(vowel).copied().unwrap_or(VOWELS[0]);
+                    for side in &mut self.lanes.vowels {
+                        for (filter, formant) in side.iter_mut().zip(formants) {
+                            filter.set(Band::band_pass(formant, 8.0), rate);
+                        }
+                    }
+                    let mut voiced = [[0.0; TICK]; CHANNELS];
+                    for piece in 0..take {
+                        for (side, input) in [left[piece], right[piece]].into_iter().enumerate() {
+                            let mut sum = 0.0;
+                            for (rank, filter) in self.lanes.vowels[side].iter_mut().enumerate() {
+                                #[allow(clippy::cast_precision_loss)]
+                                let weight = 1.0 / (rank as f64 + 1.0);
+                                sum += filter.process(input) * weight * 3.0;
+                            }
+                            voiced[side][piece] = sum;
+                        }
+                    }
+                    out[0][..take].copy_from_slice(&left[..take]);
+                    out[1][..take].copy_from_slice(&right[..take]);
+                    if let Some(device) = self.lanes.hosted.get_mut(0) {
+                        let [first, second] = &mut out;
+                        device.run(&mut first[..take], &mut second[..take], 1.0, context);
+                    }
+                    for side in 0..CHANNELS {
+                        for piece in 0..take {
+                            out[side][piece] = blend.mul_add(voiced[side][piece] - out[side][piece], out[side][piece]);
+                        }
+                    }
+                }
+                lane::PHASER | lane::MODULATION => {
+                    let event = events[0];
+                    let (slot, rate_value, depth) = if which == lane::PHASER {
+                        (
+                            1,
+                            self.lane_value(which, 0, &event, envelope_in),
+                            self.lane_value(which, 1, &event, envelope_in),
+                        )
+                    } else {
+                        let flanger = self.lane_value(which, 0, &event, envelope_in) >= 0.5;
+                        let depth = self.lane_value(which, 2, &event, envelope_in);
+                        (
+                            if flanger { 3 } else { 2 },
+                            self.lane_value(which, 1, &event, envelope_in),
+                            // ⚠ The chorus's depth is in milliseconds, the flanger's in percent.
+                            if flanger { depth } else { (depth / 100.0).mul_add(7.9, 0.1) },
+                        )
+                    };
+                    self.set_hosted(slot, [("rate", rate_value), ("depth", depth), ("", 0.0)]);
+                    out[0][..take].copy_from_slice(&left[..take]);
+                    out[1][..take].copy_from_slice(&right[..take]);
+                    if let Some(device) = self.lanes.hosted.get_mut(slot) {
+                        let [first, second] = &mut out;
+                        device.run(&mut first[..take], &mut second[..take], 1.0, context);
+                    }
+                }
+                lane::DELAY | lane::REVERB => {
+                    let event = events[0];
+                    let first = self.lane_value(which, 0, &event, envelope_in);
+                    let second = self.lane_value(which, 1, &event, envelope_in);
+                    let slot = if which == lane::DELAY { 4 } else { 5 };
+                    let ids = if which == lane::DELAY {
+                        [("time", first), ("feedback", second), ("", 0.0)]
+                    } else {
+                        [("size", first), ("decay", second), ("", 0.0)]
+                    };
+                    self.set_hosted(slot, ids);
+                    for piece in 0..take {
+                        out[0][piece] = left[piece] * gains[piece];
+                        out[1][piece] = right[piece] * gains[piece];
+                    }
+                    if let Some(device) = self.lanes.hosted.get_mut(slot) {
+                        let [first, second] = &mut out;
+                        device.run(&mut first[..take], &mut second[..take], 1.0, context);
+                    }
+                }
+                lane::TUNED => {
+                    let event = events[0];
+                    let root = self.lane_value(which, 0, &event, envelope_in);
+                    let chord = self.lane_value(which, 1, &event, envelope_in).round().max(0.0) as usize;
+                    let feedback = self.lane_value(which, 2, &event, envelope_in) / 100.0;
+                    let intervals = CHORDS.get(chord).copied().unwrap_or(CHORDS[0]);
+                    for (voice, interval) in intervals.iter().enumerate() {
+                        let hz = 440.0 * ((root + interval - 69.0) / 12.0).exp2();
+                        for side in &mut self.lanes.combs {
+                            side[voice].set_feedback(feedback.clamp(-0.98, 0.98));
+                            side[voice].set_delay(rate / hz.max(10.0));
+                        }
+                    }
+                    for piece in 0..take {
+                        for (side, input) in [left[piece], right[piece]].into_iter().enumerate() {
+                            let fed = input * gains[piece];
+                            let mut sum = 0.0;
+                            for (voice, comb) in self.lanes.combs[side].iter_mut().enumerate() {
+                                // ⚠ The chord panned across the field: low notes left, high right.
+                                #[allow(clippy::cast_precision_loss)]
+                                let place = voice as f64 / 3.0;
+                                let weight = if side == 0 { 1.0 - place * 0.6 } else { 0.4f64.mul_add(place, 0.6) };
+                                sum += comb.process(fed) * weight * 0.4;
+                            }
+                            out[side][piece] = sum;
+                        }
+                    }
+                }
+                lane::SPECTRAL => {
+                    let event = events[0];
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let lines = (self.lane_value(which, 0, &event, envelope_in).round() as usize).clamp(1, 32);
+                    let longest = self.lane_value(which, 1, &event, envelope_in) / 1_000.0 * rate;
+                    let feedback = self.lane_value(which, 2, &event, envelope_in) / 100.0;
+                    let spread = self.lane_value(which, 3, &event, envelope_in).round().max(0.0) as usize;
+                    for (line, band) in (0..lines).zip(0..32) {
+                        #[allow(clippy::cast_precision_loss)]
+                        let travel = (line as f64 + 0.5) / lines as f64;
+                        let place = match spread {
+                            1 => 1.0 - travel,
+                            2 => {
+                                let mut draw = rng::stream(line as u64 ^ self.seed(), "fx/feint/spectral");
+                                draw.unit()
+                            }
+                            _ => travel,
+                        };
+                        let centre = 100.0 * (place * 6.6).exp2();
+                        for bands in &mut self.lanes.spectral_bands {
+                            bands[band].set(Band::band_pass(centre.min(rate * 0.45), 6.0), rate);
+                        }
+                    }
+                    for piece in 0..take {
+                        for side in 0..CHANNELS {
+                            let input = if side == 0 { left[piece] } else { right[piece] };
+                            let fed = input.mul_add(gains[piece], crate::devices::bound_feedback(feedback * self.lanes.spectral_back[side]));
+                            self.lanes.spectral[side].write(fed);
+                            let mut sum = 0.0;
+                            for line in 0..lines {
+                                #[allow(clippy::cast_precision_loss)]
+                                let delay = longest * (line as f64 + 1.0) / lines as f64;
+                                let tap = self.lanes.spectral[side].read(delay.max(2.0));
+                                sum += self.lanes.spectral_bands[side][line].process(tap);
+                            }
+                            #[allow(clippy::cast_precision_loss)]
+                            let scale = 2.0 / (lines as f64).sqrt();
+                            self.lanes.spectral_back[side] = sum * scale;
+                            out[side][piece] = sum * scale;
+                        }
+                    }
+                }
+                lane::LEVEL => {
+                    let event = events[0];
+                    let volume = self.lane_value(which, 0, &event, envelope_in) / 100.0;
+                    let gain = level::from_db(self.lane_value(which, 1, &event, envelope_in));
+                    let place = self.lane_value(which, 2, &event, envelope_in) / 100.0;
+                    let width = self.lane_value(which, 3, &event, envelope_in) / 100.0;
+                    let limiter = self.lane_value(which, 4, &event, envelope_in).round().max(0.0) as usize;
+                    let release = match limiter {
+                        1 => 0.02,
+                        3 => 0.3,
+                        _ => 0.08,
+                    };
+                    self.lanes.limiter.set_times(0.0005, release, rate);
+                    let (pan_left, pan_right) = level::balance_gains(place);
+                    for piece in 0..take {
+                        let mut frame = [left[piece] * volume * gain, right[piece] * volume * gain];
+                        let mid = 0.5 * (frame[0] + frame[1]);
+                        let side = 0.5 * (frame[0] - frame[1]) * width;
+                        frame = [(mid + side) * pan_left, (mid - side) * pan_right];
+                        if limiter > 0 {
+                            let held = self.lanes.limiter.process(frame[0].abs().max(frame[1].abs()));
+                            if held > 1.0 {
+                                frame = [frame[0] / held, frame[1] / held];
+                            }
+                        }
+                        out[0][piece] = frame[0];
+                        out[1][piece] = frame[1];
+                    }
+                }
+                _ => {
+                    out[0][..take].copy_from_slice(&left[..take]);
+                    out[1][..take].copy_from_slice(&right[..take]);
+                }
+            }
+            // ⛔ The lane's mixer: its filter, level and pan, then its mix, crossfaded by its
+            // block (a send's tail is heard whole, its block having fed it).
+            if mixer.filter > 0 {
+                let band = match mixer.filter {
+                    1 => Band::low_pass(mixer.frequency, mixer.q),
+                    2 => Band::high_pass(mixer.frequency, mixer.q),
+                    3 => Band::band_pass(mixer.frequency, mixer.q),
+                    _ => Band {
+                        shape: crate::filter::Shape::Notch,
+                        freq_hz: mixer.frequency,
+                        q: mixer.q,
+                        gain_db: 0.0,
+                    },
+                };
+                for (side, filter) in self.lanes.mixer_filters[which].iter_mut().enumerate() {
+                    filter.set(band, rate);
+                    for sample in &mut out[side][..take] {
+                        *sample = filter.process(*sample);
+                    }
+                }
+            }
+            let (mixer_left, mixer_right) = level::balance_gains(mixer.pan);
+            for piece in 0..take {
+                let lane_out = [
+                    out[0][piece] * mixer.volume * mixer_left,
+                    out[1][piece] * mixer.volume * mixer_right,
+                ];
+                if send {
+                    left[piece] = mixer.mix.mul_add(lane_out[0], left[piece]);
+                    right[piece] = mixer.mix.mul_add(lane_out[1], right[piece]);
+                } else {
+                    let blend = gains[piece] * mixer.mix;
+                    left[piece] = blend.mul_add(lane_out[0] - left[piece], left[piece]);
+                    right[piece] = blend.mul_add(lane_out[1] - right[piece], right[piece]);
+                }
+            }
+        }
+        self.now += frames_of(take);
+        (playing, last_step)
+    }
 
-            let heard = self.into_slice < self.slice_length * self.gate;
-            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-                let dry = lane[index];
-                self.lines[channel].write(dry);
-                if !self.firing {
-                    lane[index] = dry;
-                    continue;
-                }
-                if !heard {
-                    // ⛔ **A stutter's gate SILENCES.** Passing the dry through
-                    // instead is "no effect", which is what the first version
-                    // did — the output was the input in every window and the
-                    // Gate control could not be heard at all.
-                    lane[index] = mix.mul_add(-dry, dry);
-                    continue;
-                }
-                // ⚠ A backwards slice walks toward the head; a transposed one
-                // walks at its own rate. Same arithmetic as a grain.
-                let position = (self.offset - self.read * (self.rate - 1.0))
-                    .clamp(2.0, self.lines[channel].max_delay());
-                let slice = self.lines[channel].read(position);
-                let filtered = self.filter[channel].process(slice);
-                lane[index] = mix.mul_add(filtered - dry, dry);
+    /// ⛔ A hosted lane's controls, set only when they moved.
+    fn set_hosted(&mut self, slot: usize, controls: [(&str, f64); 3]) {
+        for (at, (id, value)) in controls.iter().enumerate() {
+            if id.is_empty() {
+                continue;
             }
-            if self.firing && heard {
-                self.read += 1.0;
+            let Some(device) = self.lanes.hosted.get_mut(slot) else {
+                return;
+            };
+            if self.lanes.hosted_set[slot][at].to_bits() == value.to_bits() {
+                continue;
+            }
+            if let Some(index) = device.index_of(id) {
+                device.set(index, *value);
+            }
+            self.lanes.hosted_set[slot][at] = *value;
+        }
+    }
+
+    /// ⛔⛔ **ONE FRAME OF A CAPTURING LANE**: the looper, the reverse, the tape stop, the stretch,
+    /// the scratch, the pitch and the shuffle, each reading its own ring.
+    #[allow(clippy::too_many_lines, clippy::too_many_arguments)]
+    fn capture_lane(
+        &mut self,
+        which: usize,
+        ring: usize,
+        event: &Event,
+        now: f64,
+        spb: f64,
+        input: [f64; CHANNELS],
+        envelope: f64,
+    ) -> [f64; CHANNELS] {
+        let rate = self.sample_rate;
+        let read = |lanes: &Lanes, side: usize, behind: f64| -> f64 {
+            let line = &lanes.rings[ring][side];
+            line.read(behind.clamp(2.0, line.max_delay() - 2.0))
+        };
+        let travel = (event.age / event.length.max(1.0)).clamp(0.0, 1.0);
+        match which {
+            lane::REPEAT => {
+                let size = division(self.lane_value(which, 0, event, envelope).round().max(0.0) as usize) * spb;
+                let end_index = self.lane_value(which, 1, event, envelope).round().max(0.0) as usize;
+                let end = if end_index == 0 { size } else { division(end_index - 1) * spb };
+                let decay = self.lane_value(which, 2, event, envelope) / 100.0;
+                let pitch = self.lane_value(which, 3, event, envelope);
+                let speed_end = self.lane_value(which, 4, event, envelope);
+                let pattern = self.lane_value(which, 5, event, envelope).round().max(0.0) as usize;
+                let scatter = self.lane_value(which, 6, event, envelope) / 100.0;
+                let endless = self.lane_value(which, 7, event, envelope) >= 0.5;
+                let seed = Self::mixed(self.seed());
+                let mut looper = self.lanes.looper;
+                if event.fresh {
+                    if !(endless && looper.captured) {
+                        looper.origin = now;
+                    }
+                    looper.repeat = 0;
+                    looper.position = 0.0;
+                    looper.length = size.max(32.0);
+                    looper.gain = 1.0;
+                    looper.pan = 0.0;
+                    looper.backward = false;
+                    looper.captured = true;
+                }
+                let (_, speed_scale) = direction(pattern, looper.repeat, 0.0);
+                let speed = travel.mul_add(speed_end - 1.0, 1.0) * speed_scale;
+                let step = speed * (f64::from(looper.repeat) * pitch / 12.0).exp2();
+                looper.position += step.max(0.0);
+                if looper.position >= looper.length {
+                    looper.position -= looper.length;
+                    looper.repeat += 1;
+                    looper.length = travel.mul_add(end - size, size).max(32.0);
+                    looper.gain *= 1.0 - decay;
+                    let mut draw = rng::stream(
+                        seed ^ event.index ^ u64::from(looper.repeat),
+                        "fx/feint/repeat",
+                    );
+                    let (backward, _) = direction(pattern, looper.repeat, draw.unit());
+                    looper.backward = backward;
+                    looper.pan = draw.bipolar() * scatter;
+                }
+                self.lanes.looper = looper;
+                let source = if looper.backward {
+                    looper.origin + looper.length - looper.position
+                } else {
+                    looper.origin + looper.position
+                };
+                let behind = now - source;
+                let (pan_left, pan_right) = level::balance_gains(looper.pan);
+                let gain = looper.gain;
+                // ⚠ The first pass plays as it is captured.
+                if looper.repeat == 0 && !looper.backward && behind < 2.0 {
+                    return [input[0] * gain * pan_left, input[1] * gain * pan_right];
+                }
+                [
+                    read(&self.lanes, 0, behind) * gain * pan_left,
+                    read(&self.lanes, 1, behind) * gain * pan_right,
+                ]
+            }
+            lane::REVERSE => {
+                let size = (division(self.lane_value(which, 0, event, envelope).round().max(0.0) as usize) * spb).max(64.0);
+                let back_and_forth = self.lane_value(which, 1, event, envelope) >= 0.5;
+                let segment = (event.age / size).floor();
+                let within = event.age - segment * size;
+                let edge = (within / 64.0).min((size - within) / 64.0).clamp(0.0, 1.0);
+                let forward = back_and_forth && segment % 2.0 == 1.0;
+                let behind = if forward { size } else { 2.0f64.mul_add(within, 2.0) };
+                [
+                    read(&self.lanes, 0, behind) * edge,
+                    read(&self.lanes, 1, behind) * edge,
+                ]
+            }
+            lane::TAPE_STOP => {
+                let stop = (self.lane_value(which, 0, event, envelope) / 100.0).max(0.01);
+                let start = (self.lane_value(which, 1, event, envelope) / 100.0).max(0.01);
+                let order = self.lane_value(which, 2, event, envelope).round().max(0.0) as usize;
+                let curve = (self.lane_value(which, 3, event, envelope) / 100.0 * 2.0).exp2();
+                if event.fresh {
+                    for tape in &mut self.lanes.tape {
+                        tape.home();
+                    }
+                }
+                let slowing = |t: f64, span: f64| (1.0 - (t / span).min(1.0)).powf(curve);
+                let rising = |t: f64, span: f64| (t / span).min(1.0).powf(curve);
+                // ⛔ Four orders: stop, start, stop then start, start then stop.
+                let speed = match order {
+                    1 => rising(travel, start),
+                    2 => {
+                        if travel < 0.5 {
+                            slowing(travel * 2.0, stop)
+                        } else {
+                            rising(travel.mul_add(2.0, -1.0), start)
+                        }
+                    }
+                    3 => {
+                        if travel < 0.5 {
+                            rising(travel * 2.0, start)
+                        } else {
+                            slowing(travel.mul_add(2.0, -1.0), stop)
+                        }
+                    }
+                    _ => slowing(travel, stop),
+                };
+                [
+                    self.lanes.tape[0].read(&self.lanes.rings[ring][0], speed),
+                    self.lanes.tape[1].read(&self.lanes.rings[ring][1], speed),
+                ]
+            }
+            lane::HALF_TIME => {
+                let speed = self.lane_value(which, 0, event, envelope).clamp(0.1, 1.0);
+                let grain = (self.lane_value(which, 1, event, envelope) / 1_000.0 * rate).max(64.0);
+                let jitter = self.lane_value(which, 2, event, envelope) / 100.0;
+                let shape = self.lane_value(which, 3, event, envelope).round().max(0.0) as usize;
+                let seed = Self::mixed(self.seed());
+                let stretch = &mut self.lanes.stretch;
+                if event.fresh {
+                    *stretch = Stretch::default();
+                }
+                if event.age >= stretch.next {
+                    let mut draw = rng::stream(
+                        seed ^ event.index ^ stretch.next.to_bits(),
+                        "fx/feint/stretch",
+                    );
+                    let back = draw.unit() * jitter * grain;
+                    let origin = now - event.age;
+                    stretch.grains[stretch.turn] = (event.age, event.age.mul_add(speed, origin) - back);
+                    stretch.turn = 1 - stretch.turn;
+                    stretch.next = event.age + grain * 0.5;
+                }
+                let grains = stretch.grains;
+                let mut frame = [0.0; CHANNELS];
+                let mut weight = 0.0;
+                for (begun, source) in grains {
+                    let age = event.age - begun;
+                    if !(0.0..grain).contains(&age) {
+                        continue;
+                    }
+                    let w = window(shape, age / grain);
+                    let behind = now - (source + age);
+                    frame[0] += read(&self.lanes, 0, behind) * w;
+                    frame[1] += read(&self.lanes, 1, behind) * w;
+                    weight += w;
+                }
+                let scale = 1.0 / weight.max(1.0);
+                [frame[0] * scale, frame[1] * scale]
+            }
+            lane::SCRATCH => {
+                let amount = self.lane_value(which, 0, event, envelope) / 1_000.0 * rate;
+                let speed = self.lane_value(which, 1, event, envelope);
+                let curve = self.lane_value(which, 2, event, envelope).round().max(0.0) as usize;
+                let fader = self.lane_value(which, 3, event, envelope).round().max(0.0) as usize;
+                let phase = (travel * speed).rem_euclid(1.0);
+                // ⛔ How far back the record is pulled: a sine, a triangle, a drag and snap,
+                // or a hand's quick push and slow return.
+                let pulled = match curve {
+                    1 => 1.0 - 2.0f64.mul_add(phase, -1.0).abs(),
+                    2 => phase,
+                    3 => {
+                        if phase < 0.3 {
+                            phase / 0.3
+                        } else {
+                            1.0 - (phase - 0.3) / 0.7
+                        }
+                    }
+                    _ => 0.5 * (1.0 - (core::f64::consts::TAU * phase).cos()),
+                };
+                let forward = pulled <= self.lanes.scratch.0;
+                self.lanes.scratch.0 = pulled;
+                // ⛔ Three fader patterns, abrupt to very smooth: open on the forward stroke.
+                let ramp = match fader {
+                    1 => 0.002 * rate,
+                    2 => 0.01 * rate,
+                    _ => 1.0,
+                };
+                let target = if forward { 1.0 } else { 0.0 };
+                let fade = &mut self.lanes.scratch.1;
+                *fade = if target > *fade {
+                    (*fade + 1.0 / ramp).min(target)
+                } else {
+                    (*fade - 1.0 / ramp).max(target)
+                };
+                let behind = pulled.mul_add(amount, 2.0);
+                let gain = self.lanes.scratch.1;
+                [
+                    read(&self.lanes, 0, behind) * gain,
+                    read(&self.lanes, 1, behind) * gain,
+                ]
+            }
+            lane::PITCH => {
+                let shift = self.lane_value(which, 0, event, envelope);
+                let glide = self.lane_value(which, 1, event, envelope) / 100.0;
+                let now_shift = if glide > 0.0 { shift * (travel / glide).min(1.0) } else { shift };
+                if event.fresh {
+                    for splice in &mut self.lanes.splice {
+                        splice.reset();
+                    }
+                }
+                let settings = SpliceSettings {
+                    period: 0.04 * rate,
+                    fade: 0.01 * rate,
+                    rate: (now_shift / 12.0).exp2(),
+                    delay: 0.0,
+                    reverse: 0.0,
+                };
+                let lanes = &mut self.lanes;
+                [
+                    lanes.splice[0].next(&lanes.rings[ring][0], &settings, false, &mut lanes.splice_dice),
+                    lanes.splice[1].next(&lanes.rings[ring][1], &settings, false, &mut lanes.splice_dice),
+                ]
+            }
+            _ => {
+                let shortest = self.lane_value(which, 0, event, envelope) / 1_000.0 * rate;
+                let longest = (self.lane_value(which, 1, event, envelope) / 1_000.0 * rate).max(shortest);
+                let reach = self.lane_value(which, 2, event, envelope) * spb;
+                let chance = self.lane_value(which, 3, event, envelope) / 100.0;
+                let again = self.lane_value(which, 4, event, envelope) / 100.0;
+                let backwards = self.lane_value(which, 5, event, envelope) / 100.0;
+                let seed = Self::mixed(self.seed());
+                let shuffler = &mut self.lanes.shuffler;
+                if event.fresh {
+                    *shuffler = Shuffler {
+                        source: now,
+                        last_source: now,
+                        live: true,
+                        ..Shuffler::default()
+                    };
+                }
+                if event.age >= shuffler.next {
+                    shuffler.count += 1;
+                    let mut draw = rng::stream(seed ^ event.index ^ shuffler.count, "fx/feint/shuffle");
+                    shuffler.length = draw.range(shortest, longest).max(64.0);
+                    shuffler.next = event.age + shuffler.length;
+                    shuffler.position = 0.0;
+                    let roll = draw.unit();
+                    let previous = shuffler.source;
+                    if roll < chance {
+                        shuffler.source = now - draw.range(shuffler.length, reach.max(shuffler.length + 1.0));
+                        shuffler.live = false;
+                    } else if roll < chance + again {
+                        shuffler.source = shuffler.last_source;
+                        shuffler.live = false;
+                    } else {
+                        shuffler.source = now;
+                        shuffler.live = true;
+                    }
+                    shuffler.last_source = previous;
+                    shuffler.backward = !shuffler.live && draw.unit() < backwards;
+                }
+                shuffler.position += 1.0;
+                let within = shuffler.position;
+                let edge = (within / 48.0).min((shuffler.length - within) / 48.0).clamp(0.0, 1.0);
+                if shuffler.live {
+                    return [input[0], input[1]];
+                }
+                let source = if shuffler.backward {
+                    shuffler.source + shuffler.length - within
+                } else {
+                    shuffler.source + within
+                };
+                let behind = now - source;
+                [
+                    read(&self.lanes, 0, behind) * edge,
+                    read(&self.lanes, 1, behind) * edge,
+                ]
             }
         }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::devices::character::test_util::device;
-    use crate::testing::{render, sine, GATE_RATE};
-
-    #[test]
-    fn a_stutter_fires_and_leaves_a_gap() {
-        // ⚠ At full density with a short gate the output has to be quieter than
-        // the input somewhere — a stutter that never gated would be a delay.
-        let input = sine(440.0, 0.5, 48_000, GATE_RATE);
-        let mut stutter = device("stutter");
-        stutter.set_param(stutter::DENSITY, 100.0);
-        stutter.set_param(stutter::GATE, 30.0);
-        stutter.set_param(stutter::MIX, 100.0);
-        let out = render(stutter.as_mut(), &input, 128);
-        let window = 512;
-        let mut quietest = f64::INFINITY;
-        let mut loudest = 0.0_f64;
-        let mut at = 24_000;
-        while at + window <= out.len() {
-            let peak = out[at..at + window]
-                .iter()
-                .fold(0.0_f64, |worst, s| worst.max(s.abs()));
-            quietest = quietest.min(peak);
-            loudest = loudest.max(peak);
-            at += window;
-        }
-        assert!(loudest > 0.1, "the stutter played nothing: {loudest}");
-        assert!(
-            quietest < loudest * 0.2,
-            "the gate left {quietest:.4} against a peak of {loudest:.4}"
-        );
-    }
-
-    /// ⛔⛔ **FEINT'S SLICES ARE THE BEATS ITS LABELS NAME.**
-    ///
-    /// ▶ `FEINT_SLICES`' last two entries were `1/6` and `1/12` against labels
-    /// reading `1/8T` and `1/16T` — half the length they claimed, shipped, with
-    /// every layer agreeing with itself. `note.rs` has held the correct mapping
-    /// in `the_division_labels_name_the_beats_the_dsp_uses` since the arpeggiator
-    /// was written; it simply could not see this table.
-    ///
-    /// ⚠ **Asserted against the labels `registry.rs` actually publishes**, not
-    /// against a list retyped here — a second copy of the labels would drift the
-    /// same way the beats did.
-    #[test]
-    fn feints_slices_are_the_beats_its_labels_name() {
-        use crate::registry;
-
-        let spec = registry::find("stutter").expect("feint is in the roster");
-        let slice = spec
-            .params
-            .iter()
-            .find(|param| param.id == "slice")
-            .expect("feint has a slice control");
-
-        // ⚠ The beats each label names, from the same table `note.rs` pins.
-        let named = |label: &str| -> f64 {
-            match label {
-                "1/4" => 1.0,
-                "1/8" => 0.5,
-                "1/16" => 0.25,
-                "1/32" => 0.125,
-                "1/8T" => 1.0 / 3.0,
-                "1/16T" => 1.0 / 6.0,
-                other => panic!("no beat is written down for the label {other}"),
-            }
-        };
-
-        assert_eq!(
-            slice.choices.len(),
-            STUTTER_SLICES.len(),
-            "the panel offers {} slices and the DSP has {}",
-            slice.choices.len(),
-            STUTTER_SLICES.len()
-        );
-
-        for (at, label) in slice.choices.iter().enumerate() {
-            let want = named(label);
-            let have = STUTTER_SLICES[at];
-            assert!(
-                (have - want).abs() < 1e-9,
-                "the panel says {label} and the DSP stutters at {have} beats, not {want}"
-            );
-        }
-    }
-}
+mod tests;
