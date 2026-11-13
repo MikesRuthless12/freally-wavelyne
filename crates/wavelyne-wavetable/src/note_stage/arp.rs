@@ -709,9 +709,8 @@ impl Arpeggiator {
         let repeats = u64::from(settings.arp_repeats.max(1));
         let place = self.played / repeats + u64::from(settings.arp_offset);
         self.played += 1;
-        let chance = f64::from(settings.arp_chance)
-            * f64::from(pattern.lane(Lane::Chance).at(lane_at))
-            / 100.0;
+        let chance =
+            settings.arp_chance * f64::from(pattern.lane(Lane::Chance).at(lane_at)) / 100.0;
         if chance < 100.0 && draw(seed, 1, self.serial) * 100.0 >= chance {
             return;
         }
@@ -722,7 +721,7 @@ impl Arpeggiator {
         }
         let length_share = f64::from(pattern.lane(Lane::Length).at(lane_at)) / 100.0;
         let off_beat = onset + (ties as f64 + settings.arp_gate * length_share) * step;
-        let shift = 12 * i16::from(pattern.lane(Lane::Octave).at(lane_at))
+        let shift = 12 * pattern.lane(Lane::Octave).at(lane_at)
             + pattern.lane(Lane::Transpose).at(lane_at)
             + i16::from(settings.arp_transpose);
         let lane_velocity = f32::from(pattern.lane(Lane::Velocity).at(lane_at)) / 127.0;
