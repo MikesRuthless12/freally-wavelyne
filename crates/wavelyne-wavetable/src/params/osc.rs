@@ -47,8 +47,10 @@ pub const STACKS: &[&str] = &[
 /// What a voice's start does to an oscillator's phase.
 pub const PHASE_MODES: &[&str] = &["Retrigger", "Free"];
 
-/// How the octave and semitone controls are read.
-pub const PITCH_MODES: &[&str] = &["Semitones", "Harmonics"];
+/// How the octave and semitone controls are read. ⚠ "Scale Steps" (TASK-672): the semitone
+/// control counts steps of the patch's tuning ([`crate::tuning::Tuning::steps`]); in equal
+/// temperament a step is a semitone.
+pub const PITCH_MODES: &[&str] = &["Semitones", "Harmonics", "Scale Steps"];
 
 /// Where a source goes. ⚠ Order is [`crate::mixer::Route`]'s.
 pub const ROUTES: &[&str] = &["Filter 1", "Filter 2", "Both Filters", "Main", "Direct"];

@@ -38,6 +38,7 @@ pub use wavelyne_wavetable as engine;
 use std::sync::Arc;
 
 use wavelyne_wavetable::event::{EventBuffer, NoteEvent, TimedEvent, Transport, MAX_EVENTS};
+use wavelyne_wavetable::note_stage::Sequencer;
 use wavelyne_wavetable::state::PatchState;
 use wavelyne_wavetable::{Engine, OSCILLATORS};
 
@@ -193,8 +194,25 @@ impl StockDevice for Wavetable {
         let Ok(read) = PatchState::decode(state) else {
             return false;
         };
+        // ⚠ The section is checked as it decodes; a tuning that still cannot be built keeps
+        // what the synth had.
+        let Ok(tuning) = read.tuning.tuning() else {
+            return false;
+        };
         self.custom = read != PatchState::default();
         self.engine.set_matrix(read.matrix);
+        // TASK-670: the arpeggiator's patterns and the clips, into the note stage.
+        if let Some(stage) = self
+            .engine
+            .note_stage_mut()
+            .as_any_mut()
+            .downcast_mut::<Sequencer>()
+        {
+            stage.set_patterns(read.arpeggios);
+            drop(stage.set_clips(read.clips));
+        }
+        // TASK-672: the scale and its keyboard map, or equal temperament.
+        self.engine.set_tuning(tuning.unwrap_or_default());
         true
     }
 
@@ -229,3 +247,6 @@ impl StockDevice for Wavetable {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod playing_tests;

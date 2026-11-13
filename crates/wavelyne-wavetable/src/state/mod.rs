@@ -30,9 +30,12 @@
 mod sections;
 
 pub use sections::{
-    Arpeggios, Clips, Envelopes, Granular, Layers, Lfos, Rack, SampleZones, SectionError, Spectral,
-    Tables, TuningData,
+    Arpeggios, Clip, ClipNote, Clips, Envelopes, Granular, Lane, Layers, Lfos, Pattern, Rack,
+    SampleZones, SectionError, Spectral, Steps, Tables, TuningData,
 };
+
+/// ⛔ The arpeggiator's and the clip sequencer's sections, with their bounds (TASK-670).
+pub use sections::{arpeggios, clips};
 
 use crate::modulation::Matrix;
 

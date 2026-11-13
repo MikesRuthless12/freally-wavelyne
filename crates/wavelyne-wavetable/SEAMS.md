@@ -204,18 +204,30 @@ oversampling, output level, bus levels) are `.fixed()`: the matrix moves only pe
 
 `src/note_stage.rs`. The engine hands each block's events (`event::TimedEvent`) to the stage and
 plays what it writes (`EventBuffer`, bounded; say when it overflows). The transport (tempo, the
-block's start beat, rolling, the seed) comes with each call, so patterns land on the song's grid.
-Install with `Engine::set_note_stage`; patterns arrive through `ARPS` / `CLIP`. A stage holding
-notes past a block keeps them itself, and lets every one up on `NoteEvent::AllOff`.
+block's start beat, rolling, the seed) and the whole control table come with each call, so
+patterns land on the song's grid. A stage holding notes past a block keeps them itself, and lets
+every one up on `NoteEvent::AllOff`.
+
+✅ **Built (TASK-670):** the engine's own stage is `note_stage::Sequencer` — the keyboard
+(`keyboard.rs`: transpose, scale snap, key switch), the clip sequencer (`clips.rs`) and the
+arpeggiator (`arp.rs`) in a row, on one beat clock locked to the transport (`clock.rs`). At its
+defaults it is exactly a wire. Its controls are the `Sequencing` block; its banks arrive through
+`ARPS` / `CLIP` in `Wavetable::load_state` (`note_stage_mut().as_any_mut()` → `Sequencer`).
 
 ## Tuning (TASK-672)
 
-`src/tuning.rs`: `Tuning::pitch_of(note)` is the one function from a note to a pitch position
-(equal-tempered semitones, A4 = 69); `Tuning::from_table(&[f64; 128], concert)` makes one from
-each note's frequency — what a Scala scale on a KBM map becomes. Read the files from `TUNE`,
-install with `Engine::set_tuning`. Bends and glides stay equal-tempered on top. The layers (two
-sound layers, split or stacked) are `LAYR` and your block; MPE per-note bend, pressure and timbre
-already reach each voice (`NoteEvent::Bend`/`Pressure`/`Timbre`, sources 37–39).
+`src/tuning.rs`: `Tuning::note_target(note)` is where a struck note's glide aims and
+`Tuning::hz_of(position)` turns a voice's position into hertz — read every pitch through these two
+(`pitch_of` and `hz` stay for the arithmetic). A Scala scale and KBM map (`tuning::scala`, parsed
+safely) become a table with `Tuning::from_scale`, kept against 440 Hz; `Engine::set_tuning` stores
+it and the *Tuning* and *Concert Pitch* controls apply it (equal, at the note, or after
+modulation). `Tuning::steps` is an oscillator's "Scale Steps" pitch mode.
+
+✅ **Built (TASK-672):** `TUNE` (the parsed scale and map), `LAYR` (the layers' names), the
+`Tuning` block (keyboard, tuning, bend smoothing, the two layers and each source's layer), and
+`layers.rs` (a voice's `mask` of sounding sources, set at its note; each source's layer transpose
+and level read once a tick). MPE per-note bend, pressure and timbre reach each voice
+(`NoteEvent::Bend`/`Pressure`/`Timbre`, sources 37–39); the bend is smoothed by *Bend Smoothing*.
 
 ## The effects rack — `EffectChain` (TASK-671)
 
@@ -265,8 +277,8 @@ extend it over your own path); `the_wavetable_within_its_budget` (in the ALONE l
 
 - **Offline renders at the highest quality** (Serum's render override): `Context` does not say a
   block is offline; wire it when the host carries that.
-- **Pitch modes**: Semitones and Harmonics are built; Ratio and Scale Step append to
-  `PITCH_MODES` (Scale Step needs TASK-672's scale).
+- **Pitch modes**: Semitones, Harmonics and Scale Steps (TASK-672) are built; Ratio appends to
+  `PITCH_MODES`.
 - **Sync's smoothness** is two warps (Hard Sync, Soft Sync), not a continuous control.
 - **Curve Map** is a fixed S-curve until TASK-663/669 give it a drawn curve (`TBLS` or `LFOS`).
 - **The noise** plays six colours made in code; a wavetable frame sent to it is TASK-663's.

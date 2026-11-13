@@ -158,7 +158,13 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +59 with Wavelyne Wavetable's note stage, tuning and layers (TASK-670, TASK-672): the
+        // arpeggiator's twenty-one (Arp, Arp Pattern … Arp Velocity High), the clip sequencer's
+        // fifteen and Key Switch Octave, Scale Snap, Swing Grid, Concert Pitch, Tuning, Bend
+        // Smoothing, Layer Mode, Split Key, each layer's key and velocity ranges and transpose, and
+        // the five sources' layers (Transpose, Root, Scale, Swing and Layer 1 and 2 Level were
+        // already labels). Translated in the fragment `m14-sequencing-tuning.json`.
+        1_046,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

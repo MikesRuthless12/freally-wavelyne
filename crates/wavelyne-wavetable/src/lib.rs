@@ -47,6 +47,7 @@
 pub mod event;
 pub mod filter;
 pub mod halfband;
+pub mod layers;
 pub mod mixer;
 pub mod modulation;
 pub mod noise;
@@ -64,6 +65,9 @@ mod voice;
 
 #[cfg(test)]
 mod testing;
+
+#[cfg(test)]
+mod playing_tests;
 
 pub use engine::Engine;
 
