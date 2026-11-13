@@ -1,12 +1,16 @@
 //! ⛔ **The DAHDSR envelope** — delay, attack, hold, decay, sustain, release, each moving stage
 //! on a curve of its own, gated, once through, or looping.
 //!
-//! - **Every moving stage arrives at its target exactly in its set time**, on a curve
-//!   ([`EnvelopeTimes::attack_curve`] and its siblings, `-1 ..= 1`): 0 is a straight line,
-//!   positive starts fast and eases in, negative starts slow. The shape is
-//!   `(1 − e^(−ku)) / (1 − e^(−k))` with `k = curve × 2 ln 1000`, so **a curve of ½ is the
-//!   classic exponential** — 60 dB of the way in the stage's time (the defaults of the decay and
-//!   the release; the attack's is a straight line).
+//! - **Every moving stage bends by its own curve** ([`EnvelopeTimes::attack_curve`] and its
+//!   siblings, `-1 ..= 1`): 0 is a straight line, positive starts fast and eases in, negative
+//!   starts slow. A shaped stage **arrives at its target exactly in its set time**, on
+//!   `(1 − e^(−ku)) / (1 − e^(−k))` with `k = curve × 2 ln 1000`.
+//! - ⛔ **The defaults are the classic laws, exactly as before** (TASK-669 kept every old sound):
+//!   an attack of curve 0 is the straight rise it always was (`1 / (attack × rate)` a sample, to
+//!   one), and a decay or release of curve ½ is the classic exponential approach — 60 dB of the
+//!   way in its time, done within a millionth of the sustain (a decay) or under −80 dB (a
+//!   release). Every other curve is the shaped family above, whose ½ is that same exponential
+//!   stretched by a thousandth so it lands on time.
 //! - ⛔ **Per sample it is one multiply-add**: the curve is run as a one-pole toward a target set
 //!   just past the stage's end. The rates are re-solved once a control tick
 //!   ([`Envelope::set_times`]); a stage whose time or target moves under it carries on from where
@@ -196,6 +200,28 @@ pub struct Envelope {
     release_scale: f64,
     /// Whether the key is held (a looping envelope loops only then).
     held: bool,
+    /// ⛔ Which of attack, decay and release run their classic law (their default curves).
+    classic: [bool; 3],
+    /// Whether the moving stage it is in runs on [`Self::segment`] (a shaped stage).
+    shaped: bool,
+    /// The classic attack's step a sample.
+    attack_step: f64,
+    /// The classic decay's coefficient a sample.
+    decay_coefficient: f64,
+    /// The classic release's.
+    release_coefficient: f64,
+}
+
+/// `ln(1000)`: the classic decay and release reach −60 dB in their set time.
+const SIXTY_DB: f64 = 6.907_755_278_982_137;
+
+/// Where a classic release is done.
+const FLOOR: f64 = 1e-4;
+
+/// The classic per-sample coefficient that falls to 1/1,000 in `seconds`.
+fn falling(seconds: f64, rate: f64) -> f64 {
+    let samples = (seconds * rate).max(1.0);
+    (-SIXTY_DB / samples).exp()
 }
 
 impl Default for Envelope {
@@ -218,6 +244,11 @@ impl Default for Envelope {
             mode: EnvelopeMode::Gated,
             release_scale: 1.0,
             held: false,
+            classic: [true; 3],
+            shaped: false,
+            attack_step: 1.0,
+            decay_coefficient: 0.0,
+            release_coefficient: 0.0,
         }
     }
 }
@@ -270,10 +301,37 @@ impl Envelope {
             steepness(times.release_curve),
         ];
         self.mode = times.mode;
+        // ⛔ The classic laws, as they always were: unrounded times, nothing re-based.
+        self.classic = [
+            times.attack_curve == 0.0,
+            times.decay_curve == 0.5,
+            times.release_curve == 0.5,
+        ];
+        let attack = times.attack.max(0.0) * rate;
+        self.attack_step = if attack.is_finite() && attack >= 1.0 {
+            1.0 / attack
+        } else {
+            1.0
+        };
+        self.decay_coefficient = falling(times.decay.max(0.0), rate);
+        self.release_coefficient =
+            falling((release * self.release_scale).max(SHORTEST_RELEASE), rate);
         // ⚠ A moving stage told something new carries on from where it is, on the rest of its
         // new curve: the tail of `(1 − e^(−ku)) / (1 − e^(−k))` from `u = done` is the same
-        // curve at `k × (1 − done)`.
+        // curve at `k × (1 − done)`. A classic stage turned shaped starts its curve from here; a
+        // shaped one turned classic carries on by its classic law from where it is.
+        if self.asked_now().is_none() {
+            self.shaped = false;
+        }
         if let Some(asked) = self.asked_now() {
+            if !self.shaped {
+                self.shaped = true;
+                self.progress = 0.0;
+                self.count = 0.0;
+                self.asked = asked;
+                self.segment = Segment::new(self.level, asked.0, asked.1, asked.2);
+                return;
+            }
             let (b, length, k) = self.asked;
             let moved = (asked.0 - b).abs() > 1e-12
                 || (asked.1 - length).abs() > 1e-9
@@ -290,12 +348,17 @@ impl Envelope {
         }
     }
 
-    /// What the moving stage it is in asks for now, whole: its target, length and steepness.
+    /// What the shaped moving stage it is in asks for now, whole: its target, length and
+    /// steepness (`None` in a classic stage or a still one).
     fn asked_now(&self) -> Option<(f64, f64, f64)> {
         match self.stage {
-            Stage::Attack => Some((1.0, self.attack_samples * self.share, self.curves[0])),
-            Stage::Decay => Some((self.sustain, self.decay_samples, self.curves[1])),
-            Stage::Release => Some((0.0, self.release_samples, self.curves[2])),
+            Stage::Attack if !self.classic[0] => {
+                Some((1.0, self.attack_samples * self.share, self.curves[0]))
+            }
+            Stage::Decay if !self.classic[1] => {
+                Some((self.sustain, self.decay_samples, self.curves[1]))
+            }
+            Stage::Release if !self.classic[2] => Some((0.0, self.release_samples, self.curves[2])),
             _ => None,
         }
     }
@@ -305,10 +368,11 @@ impl Envelope {
         self.stage = stage;
         self.count = 0.0;
         self.progress = 0.0;
+        self.shaped = false;
         match stage {
             Stage::Attack => {
                 self.share = (1.0 - self.level).max(0.0);
-                if self.attack_samples * self.share < 1.0 {
+                if !self.classic[0] && self.attack_samples * self.share < 1.0 {
                     self.level = 1.0;
                     self.enter(Stage::Hold);
                     return;
@@ -331,6 +395,7 @@ impl Envelope {
             Stage::Delay | Stage::Decay | Stage::Release => {}
         }
         if let Some(asked) = self.asked_now() {
+            self.shaped = true;
             self.asked = asked;
             self.segment = Segment::new(self.level, asked.0, asked.1, asked.2);
         }
@@ -408,11 +473,33 @@ impl Envelope {
                     self.enter(Stage::Decay);
                 }
             }
-            Stage::Attack | Stage::Decay | Stage::Release => {
+            Stage::Attack | Stage::Decay | Stage::Release if self.shaped => {
                 self.level = self.segment.next(self.level);
                 self.count += 1.0;
                 if self.count >= self.segment.length {
                     self.level = self.segment.b;
+                    self.finish();
+                }
+            }
+            // ⛔ The classic laws, exactly as the core wrote them.
+            Stage::Attack => {
+                self.level += self.attack_step;
+                if self.level >= 1.0 {
+                    self.level = 1.0;
+                    self.finish();
+                }
+            }
+            Stage::Decay => {
+                self.level = (self.level - self.sustain) * self.decay_coefficient + self.sustain;
+                if (self.level - self.sustain).abs() < 1e-6 {
+                    self.level = self.sustain;
+                    self.finish();
+                }
+            }
+            Stage::Release => {
+                self.level *= self.release_coefficient;
+                if self.level < FLOOR {
+                    self.level = 0.0;
                     self.finish();
                 }
             }
@@ -476,24 +563,100 @@ mod tests {
         assert!((run(&mut envelope, 240) - 1.0).abs() < 1e-9);
         // Held at the top.
         assert!((run(&mut envelope, 400) - 1.0).abs() < 1e-9);
-        // ⛔ The decay arrives at the sustain in its time, on the classic curve (½): what is
-        // left of the way at half its time is `(e^(−k/2) − e^(−k)) / (1 − e^(−k))`, `k = ln 1000`
-        // — 30 dB down, less the last thousandth the curve is stretched by to land on time.
-        let k = 6.907_755_278_982_137_f64;
-        let left_at_half = ((-k / 2.0).exp() - (-k).exp()) / (1.0 - (-k).exp());
-        let early = run(&mut envelope, 80 + 2_400);
-        assert!((early - (0.5 + 0.5 * left_at_half)).abs() < 1e-9, "{early}");
-        let after_decay = run(&mut envelope, 2_400);
-        assert_eq!(after_decay, 0.5);
-        assert_eq!(envelope.stage(), Stage::Sustain);
+        // ⛔ The core's own test, unchanged: at the default curves the decay falls 60 dB of its
+        // way in its time (from 1 to 0.5005) and the release likewise, exactly as before.
+        let after_decay = run(&mut envelope, 80 + 4_800);
+        assert!((after_decay - 0.5).abs() < 0.001, "{after_decay}");
         envelope.release(1.0);
         envelope.set_times(&times, RATE);
-        // Half its release in: the same curve, from the sustain to silence.
-        let half = run(&mut envelope, 4_800);
-        assert!((half - 0.5 * left_at_half).abs() < 1e-9, "{half}");
-        run(&mut envelope, 4_800);
+        let after_release = run(&mut envelope, 9_600);
+        assert!((after_release - 0.5e-3).abs() < 1e-4, "{after_release}");
+        run(&mut envelope, 9_600);
         assert!(envelope.is_idle());
-        assert_eq!(envelope.level(), 0.0);
+    }
+
+    #[test]
+    fn the_default_curves_are_the_classic_laws_bit_for_bit() {
+        // ⛔ Back-compat: the core's envelope, re-run here by hand — a straight attack of
+        // `1 / (attack × rate)` a sample, a decay `(l − s) c + s` done within a millionth, a
+        // release `l c` done under −80 dB — sample for sample.
+        let times = times(0.003, 0.002, 0.05, 0.3, 0.04);
+        let mut envelope = Envelope::default();
+        envelope.set_times(&times, RATE);
+        envelope.trigger();
+        let step = 1.0 / (0.003 * RATE);
+        let decay = falling(0.05, RATE);
+        let release = falling(0.04, RATE);
+        let mut level = 0.0_f64;
+        let mut stage = 0;
+        let mut held = 0;
+        for sample in 0..20_000 {
+            if sample == 9_000 {
+                envelope.release(1.0);
+                envelope.set_times(&times, RATE);
+                stage = 4;
+            }
+            match stage {
+                0 => {
+                    level += step;
+                    if level >= 1.0 {
+                        level = 1.0;
+                        stage = 1;
+                    }
+                }
+                1 => {
+                    held += 1;
+                    if held >= 96 {
+                        stage = 2;
+                    }
+                }
+                2 => {
+                    level = (level - 0.3) * decay + 0.3;
+                    if (level - 0.3).abs() < 1e-6 {
+                        level = 0.3;
+                        stage = 3;
+                    }
+                }
+                3 => level = 0.3,
+                _ => {
+                    level *= release;
+                    if level < 1e-4 {
+                        level = 0.0;
+                    }
+                }
+            }
+            assert_eq!(
+                envelope.advance().to_bits(),
+                level.to_bits(),
+                "sample {sample}"
+            );
+        }
+        assert!(envelope.is_idle());
+    }
+
+    #[test]
+    fn a_shaped_stage_lands_on_its_time() {
+        // Any curve but the default: the decay from 1 to 0.5 in 4,800 samples, on its curve, and
+        // at the sustain exactly when its time is up.
+        let mut envelope = Envelope::default();
+        envelope.set_times(
+            &EnvelopeTimes {
+                attack: 0.0,
+                decay: 0.1,
+                sustain: 0.5,
+                decay_curve: 0.6,
+                ..EnvelopeTimes::default()
+            },
+            RATE,
+        );
+        envelope.trigger();
+        envelope.advance();
+        let k = 0.6 * CURVE_RANGE;
+        let half = run(&mut envelope, 2_400);
+        let shaped = 1.0 - 0.5 * (1.0 - (-k / 2.0).exp()) / (1.0 - (-k).exp());
+        assert!((half - shaped).abs() < 1e-9, "{half} {shaped}");
+        assert_eq!(run(&mut envelope, 2_400), 0.5);
+        assert_eq!(envelope.stage(), Stage::Sustain);
     }
 
     #[test]
@@ -550,7 +713,11 @@ mod tests {
             envelope.trigger();
             let half = run(&mut envelope, 500);
             let end = run(&mut envelope, 500);
-            assert_eq!(end, 1.0, "{curve}");
+            // ⚠ A shaped stage lands exactly; the classic straight one (curve 0) to a rounding.
+            assert!((end - 1.0).abs() < 1e-9, "{curve}: {end}");
+            if curve != 0.0 {
+                assert_eq!(end, 1.0, "{curve}");
+            }
             half
         };
         assert!((at_half(0.0) - 0.5).abs() < 1e-9);
@@ -622,8 +789,9 @@ mod tests {
         let mut one_shot = Envelope::default();
         one_shot.set_times(&once, RATE);
         one_shot.trigger();
-        // The key never comes up, and it still finishes.
-        run(&mut one_shot, 48 + 480 + 480 + 10);
+        // The key never comes up, and it still finishes: 48 samples up, the classic decay
+        // within a millionth of half (about 912), the classic release under −80 dB (about 592).
+        run(&mut one_shot, 2_000);
         assert!(one_shot.is_idle());
         // Let go early, it runs its decay anyway.
         let mut early = Envelope::default();
@@ -653,8 +821,8 @@ mod tests {
             falling = level < last;
             last = level;
         }
-        // 4,800 samples of 48 + 480: nine loops.
-        assert!(rises >= 8, "{rises}");
+        // 4,800 samples of a 24-sample rise from half and a 912-sample classic decay: five loops.
+        assert!(rises >= 4, "{rises}");
         looping.release(1.0);
         run(&mut looping, 1_000);
         assert!(looping.is_idle());

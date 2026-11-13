@@ -602,12 +602,14 @@ fn a_one_shot_amp_rings_through_a_short_key_and_ends_on_its_own() {
     let (left, _) = play_rolling(&mut engine, &[on(0, 60), off(48, 60)], 9_600, 256, RATE);
     // Let go after a millisecond, it still sounds through its decay…
     assert!(rms(&left[2_400..4_800]) > 0.05);
-    // …and, held for ever, it still ends: attack, decay, release, done.
+    // …and, held for ever, it still ends: attack, decay, release, done (the classic decay and
+    // release at their default curves: about 190 ms and 125 ms).
     let mut held = synth();
     set(&mut held, mp::index(mp::ENV1_DECAY), 100.0);
+    set(&mut held, mp::index(mp::ENV1_SUSTAIN), 50.0);
     set(&mut held, mp::index(mp::ENV1_RELEASE), 100.0);
     set(&mut held, mp::envelope(0, env::MODE), 1.0);
-    play_rolling(&mut held, &[on(0, 60)], 14_400, 256, RATE);
+    play_rolling(&mut held, &[on(0, 60)], 24_000, 256, RATE);
     assert_eq!(held.active_voices(), 0);
 }
 
