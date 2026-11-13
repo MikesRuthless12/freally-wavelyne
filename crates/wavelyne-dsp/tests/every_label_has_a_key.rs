@@ -36,6 +36,13 @@ fn labels() -> BTreeMap<String, Vec<&'static str>> {
             found.entry(param.label_key()).or_default().push(param.name);
         }
     }
+    // ⛔ Wavelyne Wavetable's effects racks' own units (TASK-671): their controls are drawn by
+    // the same knob and translated by the same keys as any device's.
+    for (_, _, params) in wavelyne_dsp::devices::wavetable::rack::units::UNITS {
+        for param in *params {
+            found.entry(param.label_key()).or_default().push(param.name);
+        }
+    }
     found
 }
 
@@ -158,7 +165,11 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +9 with Wavelyne Wavetable's effects racks (TASK-671): Crossover Mode, Band 1 to 3
+        // Level, Impulse, Stretch, Minimum Phase, Frequency Shift and Retrigger (the splitter's,
+        // convolver's, shifter's and synth filter's others were already labels). Translated in the
+        // fragment `m14-fx.json` (with the four Impulse File slots), merged by the coordinator.
+        996,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

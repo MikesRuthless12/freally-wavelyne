@@ -224,8 +224,21 @@ until installed. Bus 1 returns to the master or into bus 2 (`bus1_route`), bus 2
 the master through its own chain. ⛔ **Never a second set**: host Wavelyne's own devices, built
 through `wavelyne_dsp::registry::build` (the one door), so a hosted device is bit-identical to
 the same device on a track. Their controls and data go in `FXRK`, never in the parameter table.
-⚠ **Latency**: the device declares `Engine::latency()` (the master chain's); a bus chain with
-latency must be aligned against the dry path inside the synth, or it combs.
+⚠ **Latency**: the device declares `Engine::latency()` — the master chain's, plus both buses'
+when either is late: `mixer::Alignment` delays every path so they arrive together (sized by
+`Engine::set_chain`; a chain whose latency moves is installed again, never changed in place).
+
+**Built (TASK-671)**: the data is `state::rack` (`Rack` → three `Chain`s → `Module`s: a kind, on,
+controls by position, a hosted device's own data, modulation `Route`s from the macros, the mod
+wheel or pressure, and a splitter's bands one level deep; `Chain::encode`/`Module::encode` are a
+rack's and a module's own blobs for copy, paste and presets). The device side is
+`wavelyne_dsp::devices::wavetable::rack`: `RackChain` (an `EffectChain`), `units` (which roster
+devices a rack hosts — `hostable`, `controls_of` — and the rack's own four: `rack.split`,
+`rack.convolver`, `rack.shifter`, `rack.filter`), built off the audio thread in `load_state` and
+handed the synth's own `Context`, macros, wheels and note-ons each block. The shared DSP it adds
+is `wavelyne_dsp::convolve` (zero-latency partitioned convolution, impulses made in code) and
+`wavelyne_dsp::freqshift`. ⚠ `rack.filter` builds the engine's `filter::MODELS`; a model handed
+in from the device side (`Engine::set_filter_model`) needs its constructor joined there.
 
 ## Tables (TASK-663, TASK-673)
 

@@ -24,7 +24,7 @@ use std::sync::Arc;
 
 use crate::event::{EventBuffer, NoteEvent, TimedEvent, Transport};
 use crate::filter::{self, FilterModel};
-use crate::mixer::{Bus, EffectChain, EmptyChain};
+use crate::mixer::{Alignment, Bus, EffectChain, EmptyChain};
 use crate::modulation::Matrix;
 use crate::noise::{self, Bank};
 use crate::note_stage::{NoteStage, PassThrough};
@@ -110,6 +110,8 @@ pub struct Engine {
     filters: [Vec<Box<dyn FilterModel>>; 2],
     /// The master's, bus 1's and bus 2's chains.
     chains: [Box<dyn EffectChain>; 3],
+    /// ⛔ The buses lined up against the dry path when a bus chain is late (TASK-671).
+    alignment: Alignment,
     /// The note stage.
     stage: Box<dyn NoteStage>,
     /// A piece's events, before the stage.
@@ -187,6 +189,7 @@ impl Engine {
                 Box::new(EmptyChain),
                 Box::new(EmptyChain),
             ],
+            alignment: Alignment::default(),
             stage: Box::new(PassThrough),
             piece: EventBuffer::default(),
             staged: EventBuffer::default(),
@@ -236,6 +239,7 @@ impl Engine {
         for chain in &mut self.chains {
             chain.prepare(self.rate, self.max_block);
         }
+        self.align();
         self.stage.prepare(self.rate, self.max_block);
         for buffer in self
             .main
@@ -271,6 +275,7 @@ impl Engine {
         for chain in &mut self.chains {
             chain.reset();
         }
+        self.alignment.reset();
         self.stage.reset();
         self.held.clear();
         self.mono = None;
@@ -368,7 +373,18 @@ impl Engine {
     /// is handed back.
     pub fn set_chain(&mut self, bus: Bus, mut chain: Box<dyn EffectChain>) -> Box<dyn EffectChain> {
         chain.prepare(self.rate, self.max_block);
-        std::mem::replace(&mut self.chains[bus as usize], chain)
+        let old = std::mem::replace(&mut self.chains[bus as usize], chain);
+        self.align();
+        old
+    }
+
+    /// ⛔ The alignment sized for the bus chains as they are now (TASK-671). Off the audio
+    /// thread. ⚠ A chain changed through [`Self::chain_mut`] in a way that moves its latency is
+    /// installed again with [`Self::set_chain`], which calls this.
+    fn align(&mut self) {
+        let bus1 = self.chains[Bus::Bus1 as usize].latency();
+        let bus2 = self.chains[Bus::Bus2 as usize].latency();
+        self.alignment.size(bus1, bus2);
     }
 
     /// ⛔ A bus's chain, to hand it devices off the audio thread.
@@ -409,10 +425,13 @@ impl Engine {
         self.voices.iter().filter(|voice| voice.counts()).count()
     }
 
-    /// ⛔ How late the synth's output is: its master chain's latency.
+    /// ⛔ How late the synth's output is: its master chain's latency, and the buses' together
+    /// when either is late (the [`Alignment`] lines every path up behind them).
     #[must_use]
     pub fn latency(&self) -> u32 {
-        self.chains[Bus::Master as usize].latency()
+        self.chains[Bus::Master as usize]
+            .latency()
+            .saturating_add(self.alignment.latency())
     }
 
     /// The sample rate.
@@ -508,6 +527,13 @@ impl Engine {
         let [bus1_left, bus1_right] = &mut self.bus1;
         let [bus2_left, bus2_right] = &mut self.bus2;
         let [master_chain, bus1_chain, bus2_chain] = &mut self.chains;
+        let aligned = !self.alignment.is_wire();
+        if aligned {
+            self.alignment.before(
+                [&mut main_left[..len], &mut main_right[..len]],
+                [&mut bus2_left[..len], &mut bus2_right[..len]],
+            );
+        }
         if !bus1_chain.is_empty() {
             bus1_chain.process(&mut bus1_left[..len], &mut bus1_right[..len], transport);
         }
@@ -516,6 +542,13 @@ impl Engine {
             if bus1_to_bus2 {
                 bus2_left[i] += l;
                 bus2_right[i] += r;
+                if aligned {
+                    self.alignment.bus1_return(0.0, 0.0);
+                }
+            } else if aligned {
+                let (l, r) = self.alignment.bus1_return(l, r);
+                main_left[i] += l;
+                main_right[i] += r;
             } else {
                 main_left[i] += l;
                 main_right[i] += r;
