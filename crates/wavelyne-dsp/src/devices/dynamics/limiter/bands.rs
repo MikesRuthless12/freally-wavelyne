@@ -1,6 +1,7 @@
-//! ⛔ **`Wavelyne Limiter`'s multiband split** — five bands on four crossovers, from the
-//! crate's one Linkwitz–Riley (`crate::filter::LinkwitzRiley`), cascaded with the all-pass
-//! corrections `Wavelyne Multiband`'s tree uses, so the five sum back flat in magnitude.
+//! ⛔ **`Wavelyne Limiter`'s multiband split** — five bands on four fourth-order
+//! Linkwitz–Riley crossovers, cascaded with the all-pass corrections `Wavelyne Multiband`'s tree
+//! uses, so the five sum back flat in magnitude. Built from the crate's one state variable filter
+//! (`crate::filter::Svf`).
 //!
 //! ```text
 //!            ┌─ b1 ─ AP(f2) ─ AP(f3) ─ AP(f4) ─▶ band 1
@@ -11,22 +12,79 @@
 //!                                 └────────────▶ band 5
 //! ```
 //!
+//! ⚠ **Eighteen sections a channel, where forty would do the same.** An LR4 split is a
+//! Butterworth section squared on each side, and the first section of both sides is one filter:
+//! a state variable filter hands its low and its high at once, so a split is three sections, not
+//! four. And an LR4's two halves summed — the correction a band owes a crossover it skipped — is
+//! exactly one second-order all-pass at the corner, Q 1/√2 (`(s² − √2s + 1)/(s² + √2s + 1)`), so
+//! a correction is one section, not a whole crossover of four. Measured: the multiband mode's
+//! cost was its filters, and the bands sum flat either way (`the_five_bands_sum_flat`).
+//!
 //! ⚠ **The phase-compensated crossover, at no latency.** Each band has been through the phase of
 //! every crossover, so the five sum to an all-pass of the input, flat in magnitude. ⛔ The
 //! linear-phase crossover (a constant delay, the sum the input itself) is `Wavelyne
 //! Multiband`'s to build (TASK-625) and is never built twice: it plugs in here, behind
 //! [`Tree::split`], when that one lands.
 
-use crate::filter::LinkwitzRiley;
+use crate::filter::{Band, Shape, Svf};
 
 /// How many bands.
 pub(super) const BANDS: usize = 5;
 /// How many crossovers that takes.
 pub(super) const CROSSOVERS: usize = BANDS - 1;
-/// LR4: two second-order sections a side.
-const SECTIONS: usize = 2;
 /// ⚠ The smallest ratio between two neighbouring crossovers: dragged past each other, they stop.
 const MIN_SPREAD: f64 = 1.05;
+/// A Butterworth section's Q — and an LR4's all-pass's.
+const Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
+
+/// One LR4 split: a shared first section, a second on each side.
+#[derive(Clone, Copy, Debug, Default)]
+struct Split {
+    first: Svf,
+    low: Svf,
+    high: Svf,
+}
+
+impl Split {
+    fn tune(&mut self, hz: f64, rate: f64) {
+        let band = |shape| Band {
+            shape,
+            freq_hz: hz,
+            q: Q,
+            gain_db: 0.0,
+        };
+        // ⚠ The shared section runs its taps; its own mode is never read.
+        self.first.set(band(Shape::LowPass), rate);
+        self.low.set(band(Shape::LowPass), rate);
+        self.high.set(band(Shape::HighPass), rate);
+    }
+
+    fn reset(&mut self) {
+        self.first.reset();
+        self.low.reset();
+        self.high.reset();
+    }
+
+    /// `(low, high)`. ⚠ An LR4's high half is not inverted (an even number of sections).
+    #[inline]
+    fn split(&mut self, input: f64) -> (f64, f64) {
+        let first = self.first.process_taps(input);
+        (self.low.process(first.low), self.high.process(first.high))
+    }
+}
+
+/// The all-pass an LR4 at `hz` sums to.
+fn all_pass(hz: f64, rate: f64) -> Svf {
+    Svf::new(
+        Band {
+            shape: Shape::AllPass,
+            freq_hz: hz,
+            q: Q,
+            gain_db: 0.0,
+        },
+        rate,
+    )
+}
 
 /// ⛔ The corners in order, each at least [`MIN_SPREAD`] above the last and under Nyquist.
 pub(super) fn ordered(corners: [f64; CROSSOVERS], sample_rate: f64) -> [f64; CROSSOVERS] {
@@ -47,9 +105,9 @@ pub(super) fn ordered(corners: [f64; CROSSOVERS], sample_rate: f64) -> [f64; CRO
 #[derive(Clone, Debug, Default)]
 pub(super) struct Tree {
     /// The four crossovers, in cascade order.
-    splits: [LinkwitzRiley; CROSSOVERS],
+    splits: [Split; CROSSOVERS],
     /// ⛔ The all-pass corrections: band 1 at f2, f3, f4; band 2 at f3, f4; band 3 at f4.
-    correctors: [LinkwitzRiley; 6],
+    correctors: [Svf; 6],
     /// Where the corners sit.
     corners: [f64; CROSSOVERS],
 }
@@ -58,14 +116,19 @@ pub(super) struct Tree {
 const CORRECTOR_AT: [usize; 6] = [1, 2, 3, 2, 3, 3];
 
 impl Tree {
-    /// Lay the corners in at a rate.
+    /// Lay the corners in at a rate, from silence.
     pub(super) fn prepare(&mut self, corners: [f64; CROSSOVERS], sample_rate: f64) {
-        let corners = ordered(corners, sample_rate);
+        self.tune(ordered(corners, sample_rate), sample_rate);
+        self.reset();
+    }
+
+    /// Every section at `corners`, keeping the state.
+    fn tune(&mut self, corners: [f64; CROSSOVERS], sample_rate: f64) {
         for (split, corner) in self.splits.iter_mut().zip(corners) {
-            *split = LinkwitzRiley::new(corner, SECTIONS, sample_rate);
+            split.tune(corner, sample_rate);
         }
         for (corrector, at) in self.correctors.iter_mut().zip(CORRECTOR_AT) {
-            *corrector = LinkwitzRiley::new(corners[at], SECTIONS, sample_rate);
+            corrector.set_coefficients(all_pass(corners[at], sample_rate).coefficients());
         }
         self.corners = corners;
     }
@@ -73,22 +136,18 @@ impl Tree {
     /// Move the corners, keeping the state. ⚠ Does nothing when they have not moved.
     pub(super) fn retune(&mut self, corners: [f64; CROSSOVERS], sample_rate: f64) {
         let corners = ordered(corners, sample_rate);
-        if corners == self.corners {
-            return;
+        if corners != self.corners {
+            self.tune(corners, sample_rate);
         }
-        for (split, corner) in self.splits.iter_mut().zip(corners) {
-            split.set_frequency(corner, sample_rate);
-        }
-        for (corrector, at) in self.correctors.iter_mut().zip(CORRECTOR_AT) {
-            corrector.set_frequency(corners[at], sample_rate);
-        }
-        self.corners = corners;
     }
 
     /// Empty every filter.
     pub(super) fn reset(&mut self) {
-        for filter in self.splits.iter_mut().chain(self.correctors.iter_mut()) {
-            filter.reset();
+        for split in &mut self.splits {
+            split.reset();
+        }
+        for corrector in &mut self.correctors {
+            corrector.reset();
         }
     }
 
@@ -99,17 +158,11 @@ impl Tree {
         let (b3, rest) = self.splits[2].split(rest);
         let (b4, b5) = self.splits[3].split(rest);
         let [c0, c1, c2, c3, c4, c5] = &mut self.correctors;
-        let b1 = all_pass(c2, all_pass(c1, all_pass(c0, b1)));
-        let b2 = all_pass(c4, all_pass(c3, b2));
-        let b3 = all_pass(c5, b3);
+        let b1 = c2.process(c1.process(c0.process(b1)));
+        let b2 = c4.process(c3.process(b2));
+        let b3 = c5.process(b3);
         [b1, b2, b3, b4, b5]
     }
-}
-
-/// ⚠ An LR crossover's halves added back together: an all-pass at its corner.
-fn all_pass(filter: &mut LinkwitzRiley, input: f64) -> f64 {
-    let (low, high) = filter.split(input);
-    low + high
 }
 
 #[cfg(test)]

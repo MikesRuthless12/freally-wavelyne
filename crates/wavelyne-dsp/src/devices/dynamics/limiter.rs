@@ -41,6 +41,7 @@
 //! (`the_three_old_characters_render_as_they_always_did`).
 
 mod bands;
+mod detector;
 mod envelope;
 #[cfg(test)]
 mod tests;
@@ -55,6 +56,7 @@ use crate::oversample::Oversampler;
 use crate::rng;
 use crate::shaper::Curve;
 use bands::{Tree, BANDS, CROSSOVERS};
+use detector::{Detector, FACTORS};
 use envelope::{coefficient, Law, Pair, Voicing, MAX_HOLD_MS, VOICINGS};
 use wavelyne_studio::loudness::{LoudnessMeter, TruePeak};
 
@@ -120,9 +122,6 @@ pub(super) const BAND_SOLO: usize = SEPARATION + 1;
 /// A band's gain lifts its priority with it.
 pub(super) const PRIORITY_LINK: usize = BAND_SOLO + 1;
 
-/// The factors the detector reads the true peak at, in the selector's order.
-const FACTORS: [usize; 6] = [1, 2, 4, 8, 16, 32];
-
 /// The word lengths the Bit Depth selector offers after Off, in its order.
 const BIT_DEPTHS: [u32; 7] = [24, 22, 20, 18, 16, 12, 8];
 
@@ -178,21 +177,37 @@ fn soft_clip(x: f64, knee: f64, top: f64) -> f64 {
     (span.mul_add(Curve::Tanh.evaluate((magnitude - knee) / span), knee)).copysign(x)
 }
 
+/// The knee an algorithm limits through, as levels against the target: where it starts and
+/// where it ends.
+#[derive(Clone, Copy, Debug)]
+struct Knee {
+    /// Its width, dB; zero is none.
+    db: f64,
+    /// Its start and end as ratios of the target (`∓ half its width`).
+    start: f64,
+    end: f64,
+}
+
 /// ⛔ **The needed gain for a true peak**: `target ÷ peak` over the target, through the one gain
 /// computer's knee (at an infinite ratio, so the output never passes the target) where the
-/// algorithm has one; one under it.
-fn needed(peak: f64, target: f64, knee_db: f64, knee_start: f64) -> f64 {
-    if knee_db <= 0.0 {
+/// algorithm has one; one under it. ⚠ Past the knee the curve at an infinite ratio IS
+/// `target ÷ peak`, so the logarithms are taken only inside it — they were ten a sample in the
+/// multiband mode, every sample it limited.
+fn needed(peak: f64, target: f64, knee: Knee) -> f64 {
+    if knee.db <= 0.0 {
         return if peak > target { target / peak } else { 1.0 };
     }
-    if peak <= knee_start {
+    if peak <= target * knee.start {
         return 1.0;
+    }
+    if peak >= target * knee.end {
+        return target / peak;
     }
     let reduction = gain_reduction_db(
         level::to_db(peak),
         level::to_db(target),
         f64::INFINITY,
-        knee_db,
+        knee.db,
     );
     level::from_db(reduction).min(1.0)
 }
@@ -200,7 +215,6 @@ fn needed(peak: f64, target: f64, knee_db: f64, knee_start: f64) -> f64 {
 /// Everything the panel says, read once a block.
 #[derive(Clone, Copy, Debug)]
 struct Settings {
-    voicing: Voicing,
     /// The look-ahead in samples.
     lookahead: usize,
     /// The detector's factor's index.
@@ -217,19 +231,19 @@ struct Settings {
     separation: f64,
     /// A soloed band.
     solo: Option<usize>,
-    /// The knee's first level under the target, as a ratio.
-    knee_ratio: f64,
+    /// The algorithm's knee.
+    knee: Knee,
 }
 
 /// `Wavelyne Limiter` — the true-peak limiter. See the module's note.
 pub(crate) struct Limiter {
     /// Its controls.
     params: Params,
-    /// ⛔ The true-peak detectors — per channel, one per factor ([`FACTORS`]), all built here so
-    /// the selector never allocates.
-    detectors: [[TruePeak; FACTORS.len()]; CHANNELS],
+    /// ⛔ The true-peak detectors — per channel, each holding its interpolator at every factor
+    /// ([`FACTORS`]), all built here so the selector never allocates.
+    detectors: [Detector; CHANNELS],
     /// The multiband mode's, per band.
-    band_detectors: [[[TruePeak; FACTORS.len()]; CHANNELS]; BANDS],
+    band_detectors: [[Detector; CHANNELS]; BANDS],
     /// The selector position the detectors were last run at.
     active_choice: usize,
     /// Whether the multiband path ran the last block.
@@ -295,11 +309,10 @@ impl Limiter {
     /// A new one at its defaults. ⚠ Builds every detector and its buffers, so it allocates: off
     /// the audio thread, as every device is built.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
-        let detectors = || core::array::from_fn(|_| FACTORS.map(TruePeak::with_factor));
         let mut limiter = Self {
             params: Params::new(spec),
-            detectors: detectors(),
-            band_detectors: core::array::from_fn(|_| detectors()),
+            detectors: core::array::from_fn(|_| Detector::new()),
+            band_detectors: core::array::from_fn(|_| core::array::from_fn(|_| Detector::new())),
             active_choice: 0,
             active_multiband: false,
             active_clipping: Clipping::None,
@@ -460,7 +473,6 @@ impl Limiter {
         let link = self.params.on(PRIORITY_LINK);
         let solo = self.params.index_at(BAND_SOLO);
         Settings {
-            voicing,
             lookahead,
             choice: self.choice(),
             delta: self.params.on(DELTA),
@@ -485,7 +497,11 @@ impl Limiter {
             }),
             separation,
             solo: (1..=BANDS).contains(&solo).then(|| solo - 1),
-            knee_ratio: level::from_db(-0.5 * voicing.knee_db),
+            knee: Knee {
+                db: voicing.knee_db,
+                start: level::from_db(-0.5 * voicing.knee_db),
+                end: level::from_db(0.5 * voicing.knee_db),
+            },
         }
     }
 
@@ -516,13 +532,14 @@ impl Limiter {
     /// silence rather than whatever it held when it was last switched out.
     fn switch(&mut self, settings: &Settings) {
         if settings.choice != self.active_choice {
-            for detectors in &mut self.detectors {
-                detectors[settings.choice].reset();
-            }
-            for band in &mut self.band_detectors {
-                for detectors in band.iter_mut() {
-                    detectors[settings.choice].reset();
-                }
+            // ⚠ The new factor's interpolator brought up to date from the last twelve samples,
+            // where a reset would read a silence that was never there.
+            for detector in self
+                .detectors
+                .iter_mut()
+                .chain(self.band_detectors.iter_mut().flatten())
+            {
+                detector.switch_to(settings.choice);
             }
             self.active_choice = settings.choice;
         }
@@ -537,7 +554,7 @@ impl Limiter {
                 for line in self.band_delay.iter_mut().flatten() {
                     line.reset();
                 }
-                for detector in self.band_detectors.iter_mut().flatten().flatten() {
+                for detector in self.band_detectors.iter_mut().flatten() {
                     detector.reset();
                 }
             } else {
@@ -545,7 +562,7 @@ impl Limiter {
                 for line in &mut self.delay {
                     line.reset();
                 }
-                for detector in self.detectors.iter_mut().flatten() {
+                for detector in &mut self.detectors {
                     detector.reset();
                 }
             }
@@ -672,7 +689,7 @@ impl Limiter {
 
         // ── Pass C: the one gain path — wideband, or per band. ──
         let choice = settings.choice;
-        let voicing = settings.voicing;
+        let knee = settings.knee;
         if settings.multiband {
             let separation = settings.separation;
             let weights = settings.weights;
@@ -680,7 +697,7 @@ impl Limiter {
                 let target = self.target.advance();
                 // ⚠ Advanced in step; the multiband clamp reads it after the guard.
                 self.ceiling.advance();
-                let knee_start = target * settings.knee_ratio;
+                let knee_start = target * knee.start;
                 let band_gain: [f64; BANDS] =
                     core::array::from_fn(|band| self.band_gains[band].advance());
                 let mut gained = [[0.0_f64; CHANNELS]; BANDS];
@@ -710,10 +727,12 @@ impl Limiter {
                         let heard = separation.mul_add(weighted[band] - everything, everything)
                             / weights[band];
                         #[allow(clippy::cast_possible_truncation)]
-                        let peak = f64::from(
-                            self.band_detectors[band][channel][choice].push(heard as f32),
+                        let peak = self.band_detectors[band][channel].push(
+                            heard as f32,
+                            choice,
+                            knee_start,
                         );
-                        required[band][channel] = needed(peak, target, voicing.knee_db, knee_start);
+                        required[band][channel] = needed(peak, target, knee);
                     }
                 }
                 let mut summed = [0.0_f64; CHANNELS];
@@ -736,7 +755,7 @@ impl Limiter {
             for index in 0..frames {
                 let target = self.target.advance();
                 let ceiling = self.ceiling.advance();
-                let knee_start = target * settings.knee_ratio;
+                let knee_start = target * knee.start;
                 let mut required = [1.0_f64; CHANNELS];
                 for (channel, lane) in [&*left, &*right].into_iter().enumerate() {
                     let sensed = if key.is_some() {
@@ -744,10 +763,11 @@ impl Limiter {
                     } else {
                         lane[index]
                     };
-                    // ⛔ The meter's interpolator reads `f32`, as a print is written.
+                    // ⛔ The meter's interpolator reads `f32`, as a print is written. ⚠ Under
+                    // `knee_start` no gain is needed, which is what lets it skip (`detector`).
                     #[allow(clippy::cast_possible_truncation)]
-                    let peak = f64::from(self.detectors[channel][choice].push(sensed as f32));
-                    required[channel] = needed(peak, target, voicing.knee_db, knee_start);
+                    let peak = self.detectors[channel].push(sensed as f32, choice, knee_start);
+                    required[channel] = needed(peak, target, knee);
                 }
                 let gains = self.envelope.step(required, &settings.law);
                 for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
@@ -976,8 +996,7 @@ impl StockDevice for Limiter {
         for detector in self
             .detectors
             .iter_mut()
-            .flatten()
-            .chain(self.band_detectors.iter_mut().flatten().flatten())
+            .chain(self.band_detectors.iter_mut().flatten())
         {
             detector.reset();
         }

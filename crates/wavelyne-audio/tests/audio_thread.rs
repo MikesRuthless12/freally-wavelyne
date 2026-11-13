@@ -4561,7 +4561,12 @@ fn the_limiter_allocates_nothing_on_its_own_paths() {
                 // ⚠ Every fifth step stopped and started (the meter's auto reset), every third
                 // keyed by another track.
                 let rolling = !(at.is_multiple_of(5) && block == 0);
-                run(&mut device, 8 + at * 4 + block, rolling, at.is_multiple_of(3));
+                run(
+                    &mut device,
+                    8 + at * 4 + block,
+                    rolling,
+                    at.is_multiple_of(3),
+                );
             }
         }
     });
