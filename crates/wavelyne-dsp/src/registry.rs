@@ -9444,6 +9444,248 @@ const DISPERSION_DELAY_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// ⛔⛔ **`Wavelyne Echo Reverb`'s twenty-two modes** — Phase M13 (TASK-651): the reference's
+/// mode count (its current version's twenty-two), each a different wiring of one network of
+/// long lines, and ⛔ **every name ours** — plain words for what each does, never a star, a
+/// constellation or any other name of the reference's (`data/clean-room-denylist.json`).
+/// `devices::echo_reverb::modes` holds each one's wiring, in this order, and a test holds the
+/// two lists to each other.
+const ECHO_REVERB_MODES: &[&str] = &[
+    "Quick Cloud",
+    "Rising Cloud",
+    "Wide Cloud",
+    "Slow Wash",
+    "Long Haze",
+    "Endless Bloom",
+    "Scatter",
+    "Echo Cluster",
+    "Long Repeats",
+    "Longer Repeats",
+    "Uneven Pattern",
+    "Small Pattern",
+    "Grow",
+    "Grow Large",
+    "Echo Into Space",
+    "Echo Into Space Wide",
+    "Ping-Pong Room",
+    "Fourfold",
+    "Deep Hall",
+    "Grain Room",
+    "Clear Space",
+    "Clean Hall",
+];
+
+/// ⛔⛔ `Wavelyne Echo Reverb`'s controls — Phase M13 (TASK-651; `build-prompts-guide.md`
+/// § F-43), in panel order; `devices::echo_reverb` names each index. ⚠ The network first (its
+/// mode, mix and the four that shape it), then its timing, its tone, its motion, its shimmer,
+/// its hold, and the pre-delay's echoes.
+const ECHO_REVERB_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("mode", "Mode", ECHO_REVERB_MODES, 0.0),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    // ⚠ The LONGEST line, as the reference's Delay is; each line reaches two seconds.
+    ParamSpec::new(
+        "delay",
+        "Delay",
+        Unit::Milliseconds,
+        10.0,
+        2_000.0,
+        250.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "warp",
+        "Warp",
+        Unit::Percent,
+        0.0,
+        100.0,
+        40.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "feedback",
+        "Feedback",
+        Unit::Percent,
+        0.0,
+        100.0,
+        60.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "density",
+        "Density",
+        Unit::Percent,
+        0.0,
+        100.0,
+        70.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("sync", "Sync", SYNC_DIVISIONS, 0.0),
+    ParamSpec::choice("dotted", "Dotted", &["Off", "On"], 0.0),
+    // ⚠ Below zero the sides swap, as the reference's Width does.
+    ParamSpec::new(
+        "width",
+        "Width",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "low_cut",
+        "Low Cut",
+        Unit::Hertz,
+        10.0,
+        2_000.0,
+        20.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "high_cut",
+        "High Cut",
+        Unit::Hertz,
+        200.0,
+        20_000.0,
+        10_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "resonance",
+        "Resonance",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "colour",
+        "Colour",
+        &["Bright", "Neutral", "Dark", "Darkest"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "mod_rate",
+        "Mod Rate",
+        Unit::Hertz,
+        0.01,
+        10.0,
+        0.4,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "mod_depth",
+        "Mod Depth",
+        Unit::Percent,
+        0.0,
+        100.0,
+        30.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "shimmer_mode",
+        "Shimmer Mode",
+        &[
+            "Off",
+            "One Way",
+            "Both Ways",
+            "One Way Smooth",
+            "Both Ways Smooth",
+        ],
+        0.0,
+    ),
+    ParamSpec::new(
+        "shimmer",
+        "Shimmer",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "shimmer_pitch",
+        "Shimmer Pitch",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        12.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("freeze", "Freeze", &["Off", "On"], 0.0),
+    ParamSpec::choice("input_mute", "Input Mute", &["Off", "On"], 0.0),
+    // ⚠ The inverted decay: the tail swells toward its end and stops, as if reversed.
+    ParamSpec::new(
+        "swell",
+        "Swell",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "predelay",
+        "Pre-Delay",
+        Unit::Milliseconds,
+        0.0,
+        2_000.0,
+        0.0,
+        Taper::Squared,
+        0,
+    ),
+    ParamSpec::choice("predelay_sync", "Pre-Delay Sync", SYNC_DIVISIONS, 0.0),
+    ParamSpec::new(
+        "predelay_feedback",
+        "Pre-Delay Feedback",
+        Unit::Percent,
+        0.0,
+        95.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "echo_path",
+        "Echo Path",
+        &["Pre-Delay", "Through Space"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "space_level",
+        "Space Level",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("mono_input", "Mono Input", &["Off", "On"], 0.0),
+];
+
 /// ⛔ **Every stock device Wavelyne ships.** § 5 gate 11 counts this.
 ///
 /// ## ⛔⛔ WHAT A DEVICE IS CALLED — OWNER'S RULE, 2026-11-12
@@ -10737,6 +10979,22 @@ pub const ALL: &[DeviceSpec] = &[
             tail_ms: 600,
         }),
     },
+    // ⛔⛔ **The echo reverb** — Phase M13 (TASK-651, § F-43): a feedback network of long lines
+    // on the crate's one `fdn`, its twenty-two modes wirings of it, shimmer in its loop on the
+    // crate's one shifter, and a freeze that holds. A core effect, appended rather than sorted
+    // in, so no saved project's roster order moves.
+    DeviceSpec {
+        type_id: "echo_reverb",
+        name: "Wavelyne Echo Reverb",
+        what_it_is: "echo reverb for infinite reverb, shimmer and space: huge echoes that turn into endless clouds, frozen tails and octave shimmers from one network of long delays",
+        domain: Domain::Audio,
+        category: Category::CoreEffect,
+        status: Status::Built,
+        params: ECHO_REVERB_PARAMS,
+        face: Face::wide(Visual::Scope, 6),
+        samples: &[],
+        audition: None,
+    },
 ];
 
 /// The roster size § 1 of `build-stock-plugins-prompts.md` states in public.
@@ -10769,7 +11027,9 @@ pub const ALL: &[DeviceSpec] = &[
 /// TASK-605–610) — the first devices built under THE FLAGSHIP STANDARD.
 ///
 /// ▶ +1 on 2026-11-12: Wavelyne Wavetable, the flagship synth (Phase M14, TASK-661).
-pub const ROSTER_SIZE: usize = 92;
+///
+/// ▶ +1 on 2026-11-12: Wavelyne Echo Reverb, a core effect (Phase M13, TASK-651).
+pub const ROSTER_SIZE: usize = 93;
 
 /// ⛔⛔ **THE DEVICES WITH A SIDE-CHAIN INPUT** — TASK-416.
 ///
@@ -11276,7 +11536,8 @@ mod tests {
         // ▶ 30 → 32 with Wavelyne Doubler and Wavelyne Ducker (TASK-415, TASK-416).
         // ▶ Device wave 1 (TASK-442–449): two signature devices (Kick Carve, Bass
         // Unison), three note devices (Groove, Chord Trigger, Glide) and the Groove Kit.
-        assert_eq!(in_category(Category::CoreEffect).count(), 32);
+        // ▶ +1 with Wavelyne Echo Reverb (TASK-651).
+        assert_eq!(in_category(Category::CoreEffect).count(), 33);
         // ▶ Device wave 2 (TASK-462): Wavelyne Dispersion Delay, a signature device.
         // ▶ The low-end pair (TASK-605–610): Wavelyne Sub and Wavelyne Width.
         assert_eq!(in_category(Category::Signature).count(), 22);

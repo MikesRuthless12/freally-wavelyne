@@ -42,6 +42,8 @@ pub mod drums;
 /// ⛔ `Wavelyne Ducker` — Freally Handscore's ducker, keyed by another track (TASK-416).
 mod ducker;
 mod dynamics;
+/// ⛔ `Wavelyne Echo Reverb` — a network of long lines in twenty-two wirings (TASK-651).
+mod echo_reverb;
 /// ⛔ The one gain computer — the strip's own compressor (TASK-423) is built on
 /// it too, so there is never a second knee.
 pub(crate) use dynamics::gain_reduction_db;
@@ -174,6 +176,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "instrument_rack" => Box::new(instrument::InstrumentRack::new(spec)),
         "storm" => Box::new(storm::Storm::new(spec)),
         "wavetable" => Box::new(wavetable::Wavetable::new(spec)),
+        "echo_reverb" => Box::new(echo_reverb::EchoReverb::new(spec)),
         _ => return None,
     })
 }

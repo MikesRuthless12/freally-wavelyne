@@ -158,7 +158,12 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +15 with Wavelyne Echo Reverb (TASK-651): Warp, Dotted, Colour, Mod Rate, Mod Depth,
+        // Shimmer Mode, Shimmer, Shimmer Pitch, Input Mute, Swell, Pre-Delay Sync, Pre-Delay
+        // Feedback, Echo Path, Space Level and Mono Input (its Mode, Mix, Delay, Feedback, Density,
+        // Sync, Width, Low Cut, High Cut, Resonance, Freeze and Pre-Delay were already labels).
+        // Translated in the fragment `m13-echo-reverb.json`, merged by the coordinator.
+        1_002,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

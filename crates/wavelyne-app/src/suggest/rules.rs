@@ -157,6 +157,9 @@ const JOBS: &[(&str, Job)] = &[
     // sound chosen — neither has an output of its own to match.
     ("kick_carve", Job::Taste),
     ("bass_unison", Job::Taste),
+    // ⛔ Phase M13 (TASK-651): the echo reverb's network is a sound chosen — a mode, a Delay, a
+    // Feedback to 100 % — with no Decay a role could set and no output to match.
+    ("echo_reverb", Job::Taste),
 ];
 
 /// The rule [`JOBS`] names for `type_id`, if it names one.
