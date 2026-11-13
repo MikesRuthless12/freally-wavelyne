@@ -107,14 +107,16 @@ pub fn fold(x: f64) -> f64 {
 #[inline]
 #[must_use]
 pub fn lopsided(x: f64) -> f64 {
-    const BIAS: f64 = 0.35;
-    // soft(BIAS) and its slope there, written out so nothing is computed per sample.
-    let s0 = soft(BIAS);
-    let x2 = BIAS * BIAS;
-    let den = 27.0 + 9.0 * x2;
-    let slope = ((27.0 + 3.0 * x2) * den - BIAS * (27.0 + x2) * 18.0 * BIAS) / (den * den);
-    (soft(x + BIAS) - s0) / slope
+    (soft(x + LOPSIDED_BIAS) - LOPSIDED_ZERO) * LOPSIDED_GAIN
 }
+
+/// Where [`lopsided`] sits on [`soft`].
+const LOPSIDED_BIAS: f64 = 0.35;
+/// `soft(LOPSIDED_BIAS)`, so [`lopsided`] passes through zero (held by a test).
+const LOPSIDED_ZERO: f64 = 0.337_794_680_188_595_3;
+/// The reciprocal of [`soft`]'s slope at the bias, so [`lopsided`]'s slope at zero is one (held
+/// by a test).
+const LOPSIDED_GAIN: f64 = 1.113_438_006_484_106_7;
 
 /// ⛔ **One of the saturators, by name** — what a network or a comb puts in its loop.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -147,12 +149,13 @@ impl Curve {
                 let clipped = soft(y);
                 #[allow(clippy::cast_possible_truncation)]
                 let step = (clipped * steps + if clipped < 0.0 { -0.5 } else { 0.5 }) as i64;
+                // ⚠ A multiply by the reciprocal, which the compiler lifts out of the loop.
                 #[allow(clippy::cast_precision_loss)]
-                let quantised = step as f64 / steps;
+                let quantised = step as f64 * (1.0 / steps);
                 quantised
             }
         };
-        shaped / h
+        shaped * (1.0 / h)
     }
 }
 
@@ -416,7 +419,8 @@ mod tests {
             assert!((y - x.tanh()).abs() < 0.03, "{x}: {y} against {}", x.tanh());
         }
         assert!((soft(0.001) - 0.001).abs() < 1e-9);
-        assert!((lopsided(0.0)).abs() < 1e-12);
+        assert!((soft(LOPSIDED_BIAS) - LOPSIDED_ZERO).abs() < 1e-15);
+        assert!(lopsided(0.0).abs() < 1e-15);
         assert!(((lopsided(1e-4) - lopsided(-1e-4)) / 2e-4 - 1.0).abs() < 1e-3);
         assert_eq!(fold(0.5), 0.5);
         assert!((fold(1.5) - 0.5).abs() < 1e-12);

@@ -16,8 +16,9 @@ const RATE: f64 = 48_000.0;
 #[ignore = "reads the clock: run alone, `-- --ignored what_each_type_costs --nocapture`"]
 fn what_each_type_costs() {
     // ▶ A measurement, not a gate (TASK-675 holds the synth's budget): eight voices through one
-    // unit, both channels, a second of 32-sample segments at full resonance and drive, each
-    // type's share of the real time it renders, the costliest first.
+    // unit, both channels, 32-sample segments at full resonance and drive, each type's share of
+    // the real time it renders (the best of seven tenths of a second, so a busy machine's
+    // stalls fall away), the costliest first.
     let mut rows = Vec::new();
     for (name, kind) in &CATALOGUE {
         let mut model = MODELS[kind.model]();
@@ -33,16 +34,20 @@ fn what_each_type_costs() {
         };
         let input = noise(32, 0.3, 9);
         let (mut left, mut right) = ([0.0; 32], [0.0; 32]);
-        let start = std::time::Instant::now();
-        for _ in 0..1_500 {
-            for voice in 0..8 {
-                left.copy_from_slice(&input);
-                right.copy_from_slice(&input);
-                model.process(voice, &settings, &mut left, &mut right);
+        let mut best = f64::MAX;
+        for _ in 0..7 {
+            let start = std::time::Instant::now();
+            for _ in 0..150 {
+                for voice in 0..8 {
+                    left.copy_from_slice(&input);
+                    right.copy_from_slice(&input);
+                    model.process(voice, &settings, &mut left, &mut right);
+                }
             }
+            best = best.min(start.elapsed().as_secs_f64());
         }
-        let share = start.elapsed().as_secs_f64() * 100.0;
-        rows.push((share, *name));
+        // 150 segments of 32 is a tenth of a second.
+        rows.push((best * 1_000.0, *name));
     }
     rows.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (share, name) in rows {
