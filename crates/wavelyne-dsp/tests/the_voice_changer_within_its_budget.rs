@@ -137,7 +137,10 @@ fn the_voice_changer_runs_within_its_budget_at_its_heaviest() {
     for (name, set) in [
         ("Shift +24, formant −12 linked, drive 100, mix 50", HEAVIEST),
         ("the same, low latency", &low[..]),
-        ("Monotone two octaves down, formant −12 linked", &monotone[..]),
+        (
+            "Monotone two octaves down, formant −12 linked",
+            &monotone[..],
+        ),
     ] {
         let (mean, slowest) = timed(set);
         let share = mean.as_secs_f64() / period.as_secs_f64() * 100.0;

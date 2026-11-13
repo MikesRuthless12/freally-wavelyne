@@ -33,7 +33,8 @@ fn sung(pitch: impl Fn(usize) -> f64, frames: usize) -> Vec<f64> {
             let mut k = 1.0;
             while k * hz < 5_000.0 {
                 let f = k * hz;
-                let amplitude = (1.0 + 5.0 * hump(f, 700.0, 120.0) + 4.0 * hump(f, 1_200.0, 150.0)) / k;
+                let amplitude =
+                    (1.0 + 5.0 * hump(f, 700.0, 120.0) + 4.0 * hump(f, 1_200.0, 150.0)) / k;
                 x += amplitude * (core::f64::consts::TAU * k * phase).sin();
                 k += 1.0;
             }
@@ -79,7 +80,9 @@ fn render(
         at = end;
     }
     assert!(
-        left.iter().zip(&right).all(|(l, r)| l.to_bits() == r.to_bits()),
+        left.iter()
+            .zip(&right)
+            .all(|(l, r)| l.to_bits() == r.to_bits()),
         "a mono voice came out two ways"
     );
     left
@@ -145,7 +148,10 @@ fn the_indices_name_the_controls_the_registry_has() {
     assert_eq!(spec.params[controls::ROOT].choices.len(), 12);
     // Pitch two octaves either way; the formants one.
     assert_eq!(
-        (spec.params[controls::PITCH].min, spec.params[controls::PITCH].max),
+        (
+            spec.params[controls::PITCH].min,
+            spec.params[controls::PITCH].max
+        ),
         (-24.0, 24.0)
     );
     assert_eq!(
@@ -288,7 +294,12 @@ fn monotone_sings_one_note_and_midi_plays_it() {
     // ⛔ On the frame it is struck, in the voice's own time: E4 up to a period and a fade before
     // G4's frame, G4 from a period and a fade after it — not a latency's worth early.
     let edge = 240 + 2 * 220;
-    assert_sings(&out, 24_000 - 8_192 - edge + late, hz_of(64.0), "E4 to its last");
+    assert_sings(
+        &out,
+        24_000 - 8_192 - edge + late,
+        hz_of(64.0),
+        "E4 to its last",
+    );
     assert_sings(&out, 24_000 + edge + late, hz_of(67.0), "G4 from its frame");
     assert_sings(&out, 30_000 + late, hz_of(67.0), "G4 struck over it");
     assert_sings(&out, 50_000 + late, hz_of(64.0), "G4 let go");
@@ -297,7 +308,10 @@ fn monotone_sings_one_note_and_midi_plays_it() {
     let mut readings = [0.0; READINGS];
     assert!(device.readings(&mut readings));
     assert!((readings[reading::KEY] - 57.0).abs() < f32::EPSILON);
-    assert!((readings[reading::NOTE] - 59.0).abs() < 0.02, "{readings:?}");
+    assert!(
+        (readings[reading::NOTE] - 59.0).abs() < 0.02,
+        "{readings:?}"
+    );
 }
 
 #[test]
@@ -305,7 +319,12 @@ fn a_held_key_sets_the_interval_in_shift_and_snap() {
     // Middle C is unison: G4 held is a fifth up, E4 a major third.
     let voice = vowel(220.0, 48_000);
     let mut shift = changer(&[("pitch", -5.0)]);
-    let out = render(shift.as_mut(), &voice, &[(0, NoteMessage::on(67, 0.9))], BLOCK);
+    let out = render(
+        shift.as_mut(),
+        &voice,
+        &[(0, NoteMessage::on(67, 0.9))],
+        BLOCK,
+    );
     assert_sings(
         &out,
         24_000 + latency(shift.as_ref()),
@@ -313,7 +332,12 @@ fn a_held_key_sets_the_interval_in_shift_and_snap() {
         "Shift, G4 held",
     );
     let mut snap = changer(&[("mode", 1.0)]);
-    let out = render(snap.as_mut(), &voice, &[(0, NoteMessage::on(64, 0.9))], BLOCK);
+    let out = render(
+        snap.as_mut(),
+        &voice,
+        &[(0, NoteMessage::on(64, 0.9))],
+        BLOCK,
+    );
     assert_sings(
         &out,
         24_000 + latency(snap.as_ref()),
@@ -344,20 +368,38 @@ fn formant_and_link_reach_the_engine_and_the_readings_say_so() {
     let _ = render(device.as_mut(), &voice, &[], BLOCK);
     let mut readings = [0.0; READINGS];
     assert!(device.readings(&mut readings));
-    assert!((readings[reading::HEARD_HZ] - 220.0).abs() < 1.0, "{readings:?}");
+    assert!(
+        (readings[reading::HEARD_HZ] - 220.0).abs() < 1.0,
+        "{readings:?}"
+    );
     let sung = 220.0 * (5.0f32 / 12.0).exp2();
-    assert!((readings[reading::SUNG_HZ] - sung).abs() < 1.0, "{readings:?}");
-    assert!((readings[reading::SHIFT] - 5.0).abs() < 0.05, "{readings:?}");
-    assert!((readings[reading::FORMANT] - 3.0).abs() < 1e-3, "{readings:?}");
+    assert!(
+        (readings[reading::SUNG_HZ] - sung).abs() < 1.0,
+        "{readings:?}"
+    );
+    assert!(
+        (readings[reading::SHIFT] - 5.0).abs() < 0.05,
+        "{readings:?}"
+    );
+    assert!(
+        (readings[reading::FORMANT] - 3.0).abs() < 1e-3,
+        "{readings:?}"
+    );
     assert!((readings[reading::VOICED] - 1.0).abs() < f32::EPSILON);
     assert!((readings[reading::KEY] + 1.0).abs() < f32::EPSILON);
-    assert!((readings[reading::LATENCY_MS] - 40.8125).abs() < 1e-3, "{readings:?}");
+    assert!(
+        (readings[reading::LATENCY_MS] - 40.8125).abs() < 1e-3,
+        "{readings:?}"
+    );
     assert!((readings[reading::NOTE] - note_of(sung)).abs() < 0.05);
     // Linked, the formants go with the pitch as well: 3 + 5.
     let mut linked = changer(&[("pitch", 5.0), ("formant", 3.0), ("formant_link", 1.0)]);
     let _ = render(linked.as_mut(), &voice, &[], BLOCK);
     assert!(linked.readings(&mut readings));
-    assert!((readings[reading::FORMANT] - 8.0).abs() < 1e-3, "{readings:?}");
+    assert!(
+        (readings[reading::FORMANT] - 8.0).abs() < 1e-3,
+        "{readings:?}"
+    );
     // Unvoiced, nothing is read.
     let mut quiet = changer(&[("pitch", 5.0)]);
     let _ = render(quiet.as_mut(), &vec![0.0; 12_000], &[], BLOCK);
@@ -387,7 +429,11 @@ fn mix_blends_against_the_input_delayed_to_line_up() {
     let blended = render(half.as_mut(), &voice, &[], BLOCK);
     for n in late..voice.len() {
         let want = 0.5 * voice[n - late] + 0.5 * wet[n];
-        assert!((blended[n] - want).abs() < 1e-12, "{n}: {} against {want}", blended[n]);
+        assert!(
+            (blended[n] - want).abs() < 1e-12,
+            "{n}: {} against {want}",
+            blended[n]
+        );
     }
     // And Output is the level of the whole: −6 dB.
     let mut quieter = changer(&[("mix", 0.0), ("output", -6.0)]);
@@ -422,7 +468,9 @@ fn drive_is_nothing_at_zero_and_grit_at_full() {
         .collect();
     let through = |amount: f64| {
         let mut stage = Drive::new(RATE);
-        sine.iter().map(|x| stage.run(*x, amount)).collect::<Vec<_>>()
+        sine.iter()
+            .map(|x| stage.run(*x, amount))
+            .collect::<Vec<_>>()
     };
     assert_eq!(bits(&through(0.0)), bits(&sine));
     let mut last = 0.0;
@@ -436,9 +484,15 @@ fn drive_is_nothing_at_zero_and_grit_at_full() {
         );
         let (second, third) = (h2 / h1, h3 / h1);
         assert!(second > 0.01 && third > 0.01, "{amount}: {second} {third}");
-        assert!(third > last, "{amount}: the grit did not grow ({third} after {last})");
+        assert!(
+            third > last,
+            "{amount}: the grit did not grow ({third} after {last})"
+        );
         last = third;
-        assert!(steady.iter().all(|x| x.abs() < 1.0), "{amount}: past full scale");
+        assert!(
+            steady.iter().all(|x| x.abs() < 1.0),
+            "{amount}: past full scale"
+        );
     }
     // Through the device: driven, the moved voice is another sound.
     let voice = vowel(220.0, 24_000);

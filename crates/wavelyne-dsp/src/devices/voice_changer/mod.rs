@@ -265,7 +265,9 @@ fn classes(root: usize, scale: usize) -> u16 {
         .copied()
         .unwrap_or(SCALES[0])
         .iter()
-        .fold(0, |bits, degree| bits | 1 << ((root + usize::from(*degree)) % 12))
+        .fold(0, |bits, degree| {
+            bits | 1 << ((root + usize::from(*degree)) % 12)
+        })
 }
 
 /// ⛔ **The nearest note to `note` whose pitch class is in `classes`** (a tie goes up), or `held`
@@ -510,7 +512,8 @@ impl VoiceChanger {
                     self.mix.advance(),
                     self.output.advance(),
                 );
-                for (channel, (stage, held)) in self.drive.iter_mut().zip(&self.held_dry).enumerate()
+                for (channel, (stage, held)) in
+                    self.drive.iter_mut().zip(&self.held_dry).enumerate()
                 {
                     let lane: &mut [f64] = if channel == 0 {
                         &mut **left

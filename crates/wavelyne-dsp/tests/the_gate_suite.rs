@@ -980,7 +980,8 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // ▶ +1 on 2026-11-04: Wavelyne Grain Layers (TASK-464–466).
     // ▶ 89 → 91 on 2026-11-12: Wavelyne Sub and Wavelyne Width (TASK-605–610), the low-end pair.
     // ▶ 91 → 92 on 2026-11-12: Wavelyne Wavetable (TASK-661), the flagship synth.
-    assert_eq!(registry::ALL.len(), 92, "the roster is not ninety-two");
+    // ▶ 92 → 93 on 2026-11-12: Wavelyne Voice Changer (TASK-650), a core effect.
+    assert_eq!(registry::ALL.len(), 93, "the roster is not ninety-three");
     let built = built();
     assert!(
         built.len() >= 69,

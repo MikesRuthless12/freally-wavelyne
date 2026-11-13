@@ -440,7 +440,9 @@ impl Live {
         let after_last = self.last_mark().map_or(0, |mark| mark.at + 1);
         let Some(mut guess) = self.guess else {
             // A run begins: its first mark on the peak of the period before the trail.
-            let lo = (cursor + 1).saturating_sub(p.round() as u64).max(after_last);
+            let lo = (cursor + 1)
+                .saturating_sub(p.round() as u64)
+                .max(after_last);
             if lo <= cursor {
                 let at = self.peak_between(lo, cursor + 1);
                 self.run += 1;
@@ -556,7 +558,8 @@ impl Live {
             self.near = self.near.max(oldest);
             let Some(s) = self.next else {
                 // A run not yet sung: start it at its first mark.
-                let Some(first) = (self.near..self.written).find(|&i| self.mark(i).run > self.sung_run)
+                let Some(first) =
+                    (self.near..self.written).find(|&i| self.mark(i).run > self.sung_run)
                 else {
                     self.near = self.written;
                     return;
@@ -722,7 +725,11 @@ impl Live {
                 dry + (moved - dry) * amount
             };
         }
-        self.reading = if voiced { self.last } else { Reading::default() };
+        self.reading = if voiced {
+            self.last
+        } else {
+            Reading::default()
+        };
         out
     }
 }

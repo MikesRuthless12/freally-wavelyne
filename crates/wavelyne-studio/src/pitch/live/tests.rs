@@ -8,13 +8,20 @@ const RATE: f32 = 48_000.0;
 const BLOCK: usize = 256;
 
 /// `input` through `live` in blocks of `block`, every channel the same, `steer` asked.
-fn run(live: &mut Live, input: &[f32], block: usize, steer: &mut dyn FnMut(f32, u64) -> f32) -> Vec<f32> {
+fn run(
+    live: &mut Live,
+    input: &[f32],
+    block: usize,
+    steer: &mut dyn FnMut(f32, u64) -> f32,
+) -> Vec<f32> {
     let (mut left, mut right) = (input.to_vec(), input.to_vec());
     for (l, r) in left.chunks_mut(block).zip(right.chunks_mut(block)) {
         live.process(l, r, steer);
     }
     assert!(
-        left.iter().zip(&right).all(|(l, r)| l.to_bits() == r.to_bits()),
+        left.iter()
+            .zip(&right)
+            .all(|(l, r)| l.to_bits() == r.to_bits()),
         "a mono voice came out two ways"
     );
     left
@@ -66,9 +73,18 @@ fn a_220_hz_vowel_moved_up_seven_semitones_lands_within_two_cents_in_both_modes(
         // And it reads what it does.
         let reading = live.reading();
         assert!(reading.voiced, "{mode:?}: {reading:?}");
-        assert!((reading.heard_hz - 220.0).abs() < 1.0, "{mode:?}: {reading:?}");
-        assert!((reading.sung_hz - want).abs() < 1.0, "{mode:?}: {reading:?}");
-        assert!((reading.formant - 1.0).abs() < 1e-6, "{mode:?}: {reading:?}");
+        assert!(
+            (reading.heard_hz - 220.0).abs() < 1.0,
+            "{mode:?}: {reading:?}"
+        );
+        assert!(
+            (reading.sung_hz - want).abs() < 1.0,
+            "{mode:?}: {reading:?}"
+        );
+        assert!(
+            (reading.formant - 1.0).abs() < 1e-6,
+            "{mode:?}: {reading:?}"
+        );
     }
 }
 
@@ -166,11 +182,17 @@ fn the_formants_move_apart_from_the_pitch() {
             level(&voice[20_000..60_000]),
             level(&out[20_000 + live.latency()..60_000 + live.latency()]),
         );
-        assert!((now - was).abs() <= 1.5, "{semitones}: {was:.2} dB → {now:.2} dB");
+        assert!(
+            (now - was).abs() <= 1.5,
+            "{semitones}: {was:.2} dB → {now:.2} dB"
+        );
         // ⛔ And the check can fail: unmoved, the formants are not there.
         let source = formants(&voice, 30_000);
         assert!(
-            source.iter().zip(&want).all(|(s, w)| (s - w).abs() > w * 0.15),
+            source
+                .iter()
+                .zip(&want)
+                .all(|(s, w)| (s - w).abs() > w * 0.15),
             "{semitones}: the unmoved voice already reads {source:?} Hz"
         );
     }
@@ -262,8 +284,14 @@ fn what_is_moved_is_decided_in_the_voices_own_time() {
                 .clone()
                 .all(|i| out[i + late].to_bits() == voice[i].to_bits())
         };
-        assert!(same(0..stretch.start - grace), "{mode:?}: moved before the stretch");
-        assert!(same(stretch.end + grace..voice.len() - late), "{mode:?}: moved after it");
+        assert!(
+            same(0..stretch.start - grace),
+            "{mode:?}: moved before the stretch"
+        );
+        assert!(
+            same(stretch.end + grace..voice.len() - late),
+            "{mode:?}: moved after it"
+        );
         let got = pitch_of(&out, stretch.start + 4_000 + late, 200.0, 600.0);
         assert!(
             cents(got, 220.0 * up).abs() <= 2.0,
@@ -303,7 +331,11 @@ fn the_latency_is_what_it_declares_for_the_voice_and_for_the_rest() {
             },
         );
         let rebuilt = run(&mut live, &voice, BLOCK, &mut |hz, _| hz);
-        assert_ne!(rebuilt[20_000 + expected], voice[20_000], "{mode:?}: nothing was rebuilt");
+        assert_ne!(
+            rebuilt[20_000 + expected],
+            voice[20_000],
+            "{mode:?}: nothing was rebuilt"
+        );
         // The lag where the rebuilt voice best matches the voice, over its steady middle.
         let span = 12_000..36_000;
         let score = |lag: usize| -> f64 {
@@ -355,7 +387,10 @@ fn the_blocks_do_not_change_a_bit() {
     let first = run(&mut live, &voice, 300, &mut shift_by(3.0));
     live.reset();
     let again = run(&mut live, &voice, 300, &mut shift_by(3.0));
-    assert!(first.iter().zip(&again).all(|(a, b)| a.to_bits() == b.to_bits()));
+    assert!(first
+        .iter()
+        .zip(&again)
+        .all(|(a, b)| a.to_bits() == b.to_bits()));
 }
 
 #[test]
@@ -375,7 +410,10 @@ fn a_sample_that_is_not_a_number_never_poisons_it() {
     assert!(out.iter().all(|x| x.is_finite()));
     let want = 220.0 * (7.0f32 / 12.0).exp2();
     let got = pitch_of(&out, 34_000 + live.latency(), 200.0, 600.0);
-    assert!(cents(got, want).abs() <= 2.0, "{got} Hz after the bad samples");
+    assert!(
+        cents(got, want).abs() <= 2.0,
+        "{got} Hz after the bad samples"
+    );
 }
 
 #[test]
@@ -384,12 +422,19 @@ fn switching_modes_moves_the_latency_and_starts_afresh() {
     assert_eq!(live.mode(), Latency::Normal);
     let normal = live.latency();
     live.set_latency(Latency::Low);
-    assert!(live.latency() < normal / 2, "{} against {normal}", live.latency());
+    assert!(
+        live.latency() < normal / 2,
+        "{} against {normal}",
+        live.latency()
+    );
     live.set_latency(Latency::Normal);
     assert_eq!(live.latency(), normal);
     // At 96 kHz the same times are twice the samples (give or take a rounding).
     let doubled = Live::latency_of(96_000.0, Latency::Normal);
-    assert!(doubled.abs_diff(2 * normal) <= 4, "{doubled} against {normal}");
+    assert!(
+        doubled.abs_diff(2 * normal) <= 4,
+        "{doubled} against {normal}"
+    );
     // Held to its ranges.
     let wild = LiveSettings {
         formant_semitones: f32::NAN,
