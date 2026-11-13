@@ -30,11 +30,18 @@
 //! has group delay that falls with frequency, which is the chirp that makes a
 //! spring drip. That part is not an impression of a spring; it is the mechanism.
 
+/// ⛔ TASK-643: `Wavelyne Reverb`'s early reflections, build-up, echoes and
+/// shaped multitap.
+mod early;
 mod plate;
+/// ⛔ TASK-643: the post EQ on a reverb's wet signal.
+mod post_eq;
 mod reverb_device;
 mod spring;
 #[cfg(test)]
 mod test_util;
+/// ⛔ TASK-643: `Wavelyne Reverb`'s modes and colour eras.
+mod voicing;
 
 pub(crate) use plate::Plate;
 pub(crate) use reverb_device::Reverb;
@@ -85,14 +92,25 @@ struct ReverbChannel {
 impl ReverbChannel {
     /// A channel sized for the rate.
     fn new(sample_rate: f64) -> Self {
+        Self::with_line(sample_rate, MAX_PREDELAY_S)
+    }
+
+    /// ⛔ **A channel whose pre-delay line holds `seconds`** — TASK-643: the
+    /// reverb reads its early reflections, its build-up and its input echoes
+    /// from this line too, and the plate's pre-delay reaches half a second.
+    /// ⚠ A longer line reads every delay a shorter one could exactly as it
+    /// did; it only reaches further.
+    fn with_line(sample_rate: f64, seconds: f64) -> Self {
         let scale = sample_rate / 48_000.0;
         // ⚠ `AllPass` owns a delay line, so it is not `Copy` and `[expr; N]`
         // will not build an array of them. Built by index instead.
         let diffusers =
             core::array::from_fn(|index| AllPass::new(DIFFUSER_SAMPLES[index] * scale, 0.7));
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let samples = (seconds.max(MAX_PREDELAY_S) * sample_rate).ceil() as usize + 8;
         Self {
             diffusers,
-            predelay: DelayLine::new(predelay_capacity(sample_rate)),
+            predelay: DelayLine::new(samples),
             tone: [Svf::default(); 2],
         }
     }
@@ -206,6 +224,49 @@ mod tests {
     fn no_reverb_makes_a_sound_out_of_silence() {
         for type_id in ["reverb", "plate", "spring"] {
             assert!(silence_in_silence_out(type_id), "{type_id}");
+        }
+    }
+
+    #[test]
+    fn an_old_projects_values_load_as_they_were_saved() {
+        // ⛔⛔ TASK-643 widened two ranges at the top (Decay and Pre-Delay, on
+        // both) and appended everything else. A project saved before holds its
+        // controls as VALUES in panel order: every one loads exactly as it was
+        // saved — the old tops included — and the appended controls take their
+        // defaults, which are at rest.
+        for (type_id, old) in [
+            (
+                "reverb",
+                vec![
+                    60.0, 12.0, 250.0, 0.0, 1.0, 3.0, 100.0, 200.0, 1_000.0, 1_000.0, 1.0, 100.0,
+                ],
+            ),
+            (
+                "plate",
+                vec![
+                    1.0, 8.0, 10.0, 20.0, 150.0, -1.0, 100.0, 100.0, 1_000.0, 1_000.0, 100.0,
+                ],
+            ),
+        ] {
+            let spec = registry::find(type_id).expect("on the roster");
+            // ⚠ As the rack loads a saved device: each value at its place.
+            let saved: Vec<(usize, f64)> = old.iter().copied().enumerate().collect();
+            let device = registry::build_with(type_id, &saved, GATE_RATE, 512).expect("built");
+            for (index, value) in old.iter().enumerate() {
+                assert!(
+                    (device.param(index) - value).abs() < 1e-12,
+                    "{type_id}'s {} loaded {} where it was saved at {value}",
+                    spec.params[index].id,
+                    device.param(index)
+                );
+            }
+            for index in old.len()..spec.params.len() {
+                assert!(
+                    (device.param(index) - spec.params[index].default).abs() < 1e-12,
+                    "{type_id}'s appended {} is not at its default",
+                    spec.params[index].id
+                );
+            }
         }
     }
 

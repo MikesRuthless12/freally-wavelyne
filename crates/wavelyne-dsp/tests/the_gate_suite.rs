@@ -931,6 +931,12 @@ fn no_device_carries_an_impulse_response() {
         include_str!("../src/devices/reverb/plate.rs"),
         include_str!("../src/devices/reverb/spring.rs"),
         include_str!("../src/devices/reverb/test_util.rs"),
+        // ⛔ TASK-643: the reverb's modes, early field and post EQ, and the
+        // room's modelled chambers.
+        include_str!("../src/devices/reverb/voicing.rs"),
+        include_str!("../src/devices/reverb/early.rs"),
+        include_str!("../src/devices/reverb/post_eq.rs"),
+        include_str!("../src/devices/space/chamber.rs"),
         include_str!("../src/devices/space/mod.rs"),
         include_str!("../src/devices/space/resonator.rs"),
         include_str!("../src/devices/space/room.rs"),

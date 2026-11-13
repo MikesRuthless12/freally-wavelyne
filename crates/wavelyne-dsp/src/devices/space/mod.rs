@@ -25,6 +25,9 @@
 //! - **Neither models air absorption per reflection.** One filter on the whole
 //!   early field, not one per path.
 
+/// ⛔ TASK-643: `Wavelyne Room`'s modelled chambers — room, loudspeaker and
+/// microphones placed, never captured.
+mod chamber;
 mod resonator;
 mod room;
 #[cfg(test)]

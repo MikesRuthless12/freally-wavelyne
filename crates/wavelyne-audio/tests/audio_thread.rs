@@ -4462,6 +4462,194 @@ fn the_low_end_pair_allocates_nothing_on_its_own_paths() {
 }
 
 #[test]
+fn the_flagship_reverbs_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-643: `no_alloc` over Wavelyne Reverb's, Plate's and Room's every path**
+    // — the ones the roster sweep, which moves one control at a time from the
+    // defaults, cannot reach: each of the twenty-two modes through each colour era, the
+    // early field drifting, the shaped tail, the decay-rate EQ and the post EQ's every
+    // shape, the dynamics, the sweep, the echoes, freeze and the dry delay; the plate's
+    // every type, the damper, infinite, twin sheets, the auto-decay and the noise; the
+    // room's every chamber, its loudspeaker and microphones, the tape echo running away
+    // and the filters — every control turned ON THE AUDIO THREAD between blocks, as an
+    // automation lane turns it. ⚠ Each device warmed outside the window.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 96.0,
+        rolling: true,
+        seed: 11,
+        ..Context::default()
+    };
+    // ⚠ Every band of both EQs: the decay bands each shape in turn, the post
+    // bands each shape, the steepest slope, every placement.
+    let band_ids: Vec<(String, f64)> = (1..=6_usize)
+        .flat_map(|band| {
+            #[allow(clippy::cast_precision_loss)]
+            let at = |n: usize| (n % 6) as f64;
+            [
+                (format!("decay_eq{band}_shape"), at(band - 1) % 4.0 + 1.0),
+                (format!("band{band}_shape"), at(band - 1) + 1.0),
+                (format!("band{band}_slope"), 6.0),
+                (format!("band{band}_placement"), at(band - 1) % 5.0),
+            ]
+        })
+        .collect();
+    let mut reverb_steps: Vec<(&str, f64)> = Vec::new();
+    for mode in 0..22_u8 {
+        reverb_steps.push(("mode", f64::from(mode)));
+        reverb_steps.push(("era", f64::from(mode % 3)));
+    }
+    reverb_steps.extend_from_slice(&[
+        ("mode", 7.0),
+        ("early_level", 12.0),
+        ("early_feedback", 90.0),
+        ("early_pattern", 9.0),
+        ("mode", 14.0),
+        ("tail_shape", -100.0),
+        ("break_time", 40.0),
+        ("mode", 0.0),
+        ("decay_mode", 1.0),
+        ("attack", 2_000.0),
+        ("late_diffusion", 0.0),
+        ("character", 100.0),
+        ("thickness", 100.0),
+        ("brightness", -100.0),
+        ("distance", 100.0),
+        ("cross_feed", 100.0),
+        ("duck", 24.0),
+        ("compression", 100.0),
+        ("de_ess", 100.0),
+        ("auto_gate", 1.0),
+        ("gate_sync", 5.0),
+        ("predelay_sync", 7.0),
+        ("input_echoes", 7.0),
+        ("echo_route", 1.0),
+        ("output_echoes", 100.0),
+        ("output_chorus", 100.0),
+        ("drive", 24.0),
+        ("analog", 1.0),
+        ("bit_depth", 8.0),
+        ("input_motion", 100.0),
+        ("sweep", 1.0),
+        ("sweep", 2.0),
+        ("pan", -100.0),
+        ("balance", 1.0),
+        ("dry_delay", 160.0),
+        ("bypass", 1.0),
+        ("bypass", 0.0),
+        ("freeze", 1.0),
+        ("freeze", 0.0),
+    ]);
+    for (id, value) in &band_ids {
+        reverb_steps.push((id.as_str(), *value));
+    }
+    reverb_steps.push(("auto_gain", 1.0));
+    let mut plate_steps: Vec<(&str, f64)> = Vec::new();
+    for plate in 0..15_u8 {
+        plate_steps.push(("plate", f64::from(plate)));
+    }
+    plate_steps.extend_from_slice(&[
+        ("damper", 6.0),
+        ("decay", 40.0),
+        ("infinite", 1.0),
+        ("infinite", 0.0),
+        ("preamp", 1.0),
+        ("preamp", 2.0),
+        ("preamp", 3.0),
+        ("input", 18.0),
+        ("drive", 100.0),
+        ("noise", -40.0),
+        ("bass_cut", 3.0),
+        ("treble", 12.0),
+        ("low_cut_slope", 0.0),
+        ("high_cut_slope", 2.0),
+        ("warble", 100.0),
+        ("inputs", 1.0),
+        ("inputs", 2.0),
+        ("cross_feed", 100.0),
+        ("balance", -1.0),
+        ("mix_law", 1.0),
+        ("decay_ducking", 1.0),
+        ("threshold", -60.0),
+        ("post_eq", 1.0),
+        ("band1_gain", 12.0),
+    ]);
+    let room_steps: &[(&str, f64)] = &[
+        ("chamber", 1.0),
+        ("speaker", 1.0),
+        ("speaker_facing", 1.0),
+        ("mic_position", 2.0),
+        ("mics", 1.0),
+        ("chamber", 2.0),
+        ("chamber", 3.0),
+        ("decay_scale", 150.0),
+        ("echo", 1.0),
+        ("echo_feedback", 120.0),
+        ("loop_drive", 24.0),
+        ("loop_high_cut", 3_500.0),
+        ("loop_low_cut", 6_400.0),
+        ("loop_bell", 6.0),
+        ("amp_mod", 100.0),
+        ("pitch_mod", 100.0),
+        ("sync", 10.0),
+        ("echo_offset", 50.0),
+        ("room_eq", 1.0),
+        ("bell", 10.0),
+        ("bell_frequency", 2.0),
+        ("echo_blend", 50.0),
+        ("input", 18.0),
+        ("output", -24.0),
+        ("chamber", 0.0),
+    ];
+    for (type_id, steps) in [
+        ("reverb", reverb_steps.as_slice()),
+        ("plate", plate_steps.as_slice()),
+        ("room", room_steps),
+    ] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut phase = 0.0_f64;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (220.0 + 40.0 * (core::f64::consts::TAU * 0.5 * t).sin()) / 48_000.0;
+                let x = 0.5 * (core::f64::consts::TAU * phase).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = -0.7 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..3 {
+                    run(&mut device, 8 + at * 3 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}
+
+#[test]
 fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
     // ⛔⛔ **TASK-661's Verify: `no_alloc` at full polyphony** — 32 voices of three oscillators of
     // sixteen copies each, 4× oversampled, every source on (the sub, the noise), both filters in

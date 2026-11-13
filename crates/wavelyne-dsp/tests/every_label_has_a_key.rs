@@ -158,7 +158,16 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +114 with the flagship reverbs (TASK-643): Wavelyne Reverb's eighty-four (its Era,
+        // Decay Mode and Scale, the early field's seven, the late field's two, the dynamics', the
+        // echoes', the sweep's, the six decay-rate EQ bands' four each, and its post EQ's Band 1–4
+        // Slope and Placement and Band 5–6's six — twenty labels Wavelyne EQ's fragment adds too,
+        // the same words), Wavelyne Plate's fourteen and Wavelyne Room's sixteen (Mode, Rate,
+        // Attack, Distance, Character, Duck, Drive, Input, Output, Pan, Balance, Bypass, Threshold,
+        // Treble, Noise, Mic Type, Sync, Echo Feedback, Pitch Mod, Low and High Cut, Bit Depth,
+        // Resonance, Auto Gain and Band 1–4's Shape, Frequency, Gain and Q were already labels).
+        // Translated in the fragment `m13-reverbs.json`, merged by the coordinator.
+        1_101,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

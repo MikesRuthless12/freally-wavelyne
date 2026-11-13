@@ -6667,10 +6667,20 @@ const RESONATOR_PARAMS: &[ParamSpec] = &[
 
 /// `Wavelyne Room`'s controls, in panel order.
 ///
+/// ⛔ **`Wavelyne Room`'s chamber echo syncs** — TASK-643: the short notes a
+/// tape's record-to-play gap is set to before a chamber, from a sixty-fourth
+/// triplet to a dotted eighth, `Free` first.
+const ROOM_ECHO_SYNC: &[&str] = &[
+    "Free", "1/64T", "1/64", "1/32T", "1/32", "1/16T", "1/16", "1/8T", "1/16D", "1/8", "1/8D",
+];
+
 /// ⛔ **A room in METRES, not a preset name.** The three dimensions decide the
 /// early reflections' delays and gains, the tank's line lengths and the decay
 /// the surfaces allow — change the ceiling and the sound changes, because the
 /// ceiling is in the arithmetic. See `devices::space`.
+///
+/// ⛔ TASK-643: the modelled chambers, their speaker and microphones, the tape
+/// echo and filters before them and the trims are appended after Mix.
 const ROOM_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "length",
@@ -6783,6 +6793,34 @@ const ROOM_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
+    // ⛔ TASK-643: appended, so every saved project keeps its controls in place.
+    ParamSpec::choice("chamber", "Chamber", &["Your Room", "Large Tiled", "Small Bright", "Small Dark"], 0.0),
+    ParamSpec::choice("speaker", "Speaker", &["Old Monitor", "Flat Monitor"], 0.0),
+    ParamSpec::choice("speaker_facing", "Speaker Facing", &["Into Room", "At Wall"], 0.0),
+    ParamSpec::choice("mic_type", "Mic Type", &["Bright", "Flat"], 0.0),
+    ParamSpec::choice("mic_position", "Mic Position", &["Facing Speaker", "Rear Wall", "Behind Pillar"], 0.0),
+    ParamSpec::choice("mics", "Mics", &["Three", "Centre"], 0.0),
+    ParamSpec::new("decay_scale", "Decay Scale", Unit::Percent, 50.0, 150.0, 100.0, Taper::Linear, 0),
+    ParamSpec::choice("echo", "Echo", &["Off", "On"], 0.0),
+    ParamSpec::new("echo_time", "Echo Time", Unit::Milliseconds, 1.0, 500.0, 110.0, Taper::Logarithmic, 0),
+    ParamSpec::choice("sync", "Sync", ROOM_ECHO_SYNC, 0.0),
+    ParamSpec::new("echo_offset", "Echo Offset", Unit::Milliseconds, -50.0, 50.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("echo_feedback", "Echo Feedback", Unit::Percent, 0.0, 120.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("loop_high_cut", "Loop High Cut", Unit::Hertz, 3500.0, 20_000.0, 20_000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("loop_low_cut", "Loop Low Cut", Unit::Hertz, 20.0, 6400.0, 20.0, Taper::Logarithmic, 0),
+    ParamSpec::new("loop_bell", "Loop Bell", Unit::Decibels, -6.0, 6.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("loop_drive", "Loop Drive", Unit::Decibels, 0.0, 24.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("amp_mod", "Amp Mod", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("pitch_mod", "Pitch Mod", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("rate", "Rate", Unit::Hertz, 0.1, 10.0, 1.0, Taper::Logarithmic, 2),
+    ParamSpec::choice("room_eq", "Room EQ", &["Off", "On"], 0.0),
+    ParamSpec::new("low_cut", "Low Cut", Unit::Hertz, 20.0, 2000.0, 20.0, Taper::Logarithmic, 0),
+    ParamSpec::new("high_cut", "High Cut", Unit::Hertz, 1000.0, 20_000.0, 20_000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("bell", "Bell", Unit::Decibels, -10.0, 10.0, 0.0, Taper::Linear, 1),
+    ParamSpec::choice("bell_frequency", "Bell Frequency", &["400 Hz", "1.2 kHz", "3 kHz"], 1.0),
+    ParamSpec::new("echo_blend", "Echo Blend", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("input", "Input", Unit::Decibels, -48.0, 18.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("output", "Output", Unit::Decibels, -48.0, 18.0, 0.0, Taper::Linear, 1),
 ];
 
 /// `Wavelyne Transient Split`'s controls, in panel order.
@@ -7249,12 +7287,104 @@ const GUITAR_AMP_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// ⛔ **`Wavelyne Reverb`'s twenty-two modes, ours** — TASK-643, one per
+/// behaviour of the register's reference, in `devices::reverb::voicing`'s
+/// order (a test pins the two together).
+const REVERB_MODES: &[&str] = &[
+    "Grand Hall",
+    "Brilliant Hall",
+    "Studio Plate",
+    "Live Room",
+    "Clear Chamber",
+    "Drifting Space",
+    "Swirling Space",
+    "Halo",
+    "Open Air",
+    "Rough Hall",
+    "Rough Plate",
+    "Silk Plate",
+    "Silk Room",
+    "Drift Room",
+    "Shaped Tail",
+    "Warped Hall",
+    "Warped Chamber",
+    "Warped Glass",
+    "Great Church",
+    "Room Machine",
+    "Machine Chamber",
+    "Machine Hall",
+];
+
+/// ⛔ **`Wavelyne Reverb`'s three colour eras, ours** — newest first.
+const REVERB_ERAS: &[&str] = &["Modern", "Classic Digital", "Early Digital"];
+
+/// `Wavelyne Reverb`'s ten early-reflection patterns.
+const REVERB_EARLY_PATTERNS: &[&str] = &[
+    "Small Room",
+    "Medium Room",
+    "Large Room",
+    "Hall Front",
+    "Church",
+    "Slap",
+    "Dense",
+    "Sparse",
+    "Corridor",
+    "Scatter",
+];
+
+/// `Wavelyne Reverb`'s input-echo patterns, Off first.
+const REVERB_ECHO_PATTERNS: &[&str] = &[
+    "Off",
+    "Pair",
+    "Triplet",
+    "Gallop",
+    "Even Four",
+    "Spread Six",
+    "Rising",
+    "Falling",
+];
+
+/// What a band of `Wavelyne Reverb`'s decay-rate EQ does.
+const REVERB_DECAY_SHAPES: &[&str] = &["Off", "Bell", "Low Shelf", "High Shelf", "Notch"];
+
+/// What a band of `Wavelyne Reverb`'s post EQ does.
+const REVERB_POST_SHAPES: &[&str] = &[
+    "Off",
+    "Bell",
+    "Low Shelf",
+    "High Shelf",
+    "Low Cut",
+    "High Cut",
+    "Notch",
+];
+
+/// A post-EQ cut's slopes.
+const REVERB_POST_SLOPES: &[&str] = &[
+    "6 dB/oct",
+    "12 dB/oct",
+    "24 dB/oct",
+    "36 dB/oct",
+    "48 dB/oct",
+    "72 dB/oct",
+    "96 dB/oct",
+];
+
+/// Where a post-EQ band acts.
+const REVERB_POST_PLACEMENTS: &[&str] = &["Stereo", "Left", "Right", "Mid", "Side"];
+
 /// `Wavelyne Reverb`'s controls, in panel order.
 ///
 /// ⚠ **Size is in metres and Decay is in seconds, and they are not the same
 /// control.** A big room with a short decay is a treated live room; a small one
 /// with a long decay is a plate. Reverbs that fold the two into one knob can
 /// only make the diagonal.
+///
+/// ⛔⛔ **TASK-643: two ranges WIDENED, at the top only** — Decay to 100 s (the
+/// register's references reach 70 and 100) and Pre-Delay to 500 ms. ⚠ A control
+/// is stored as its value, never as a fraction of its travel, so every value an
+/// old project holds is inside the new range and loads as it was saved
+/// (`an_old_projects_values_load_as_they_were_saved`); the defaults did not move.
+/// Everything else is appended after Mix.
 const REVERB_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "size",
@@ -7271,7 +7401,7 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         "Decay",
         Unit::Seconds,
         0.2,
-        12.0,
+        100.0,
         1.8,
         Taper::Logarithmic,
         2,
@@ -7281,7 +7411,7 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         "Pre-Delay",
         Unit::Milliseconds,
         0.0,
-        250.0,
+        500.0,
         20.0,
         Taper::Linear,
         0,
@@ -7367,12 +7497,155 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
+    // ⛔ TASK-643: appended, so every saved project keeps its controls in place.
+    ParamSpec::choice("mode", "Mode", REVERB_MODES, 0.0),
+    ParamSpec::choice("era", "Era", REVERB_ERAS, 0.0),
+    ParamSpec::choice("decay_mode", "Decay Mode", &["Seconds", "Follow Size"], 0.0),
+    ParamSpec::new("decay_scale", "Decay Scale", Unit::Percent, 25.0, 400.0, 100.0, Taper::Logarithmic, 0),
+    ParamSpec::new("attack", "Attack", Unit::Milliseconds, 0.0, 2000.0, 0.0, Taper::Squared, 0),
+    ParamSpec::new("late_diffusion", "Late Diffusion", Unit::Percent, 0.0, 100.0, 100.0, Taper::Linear, 0),
+    ParamSpec::new("rate", "Rate", Unit::Hertz, 0.05, 5.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::new("bass_crossover", "Bass Crossover", Unit::Hertz, 50.0, 10_000.0, 250.0, Taper::Logarithmic, 0),
+    ParamSpec::new("early_level", "Early Level", Unit::Decibels, -40.0, 12.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("late_level", "Late Level", Unit::Decibels, -40.0, 6.0, 0.0, Taper::Linear, 1),
+    ParamSpec::choice("early_pattern", "Early Pattern", REVERB_EARLY_PATTERNS, 0.0),
+    ParamSpec::new("early_size", "Early Size", Unit::Percent, 25.0, 400.0, 100.0, Taper::Logarithmic, 0),
+    ParamSpec::new("early_feedback", "Early Feedback", Unit::Percent, 0.0, 95.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("reflection_spread", "Reflection Spread", Unit::Count, 1.0, 7.0, 4.0, Taper::Stepped, 0),
+    ParamSpec::new("early_tone", "Early Tone", Unit::Decibels, -60.0, 6.0, 0.0, Taper::Linear, 1),
+    ParamSpec::choice("predelay_sync", "Pre-Delay Sync", SYNC_DIVISIONS, 0.0),
+    ParamSpec::new("predelay_offset", "Pre-Delay Offset", Unit::Percent, 50.0, 200.0, 100.0, Taper::Linear, 0),
+    ParamSpec::new("dry_delay", "Dry Delay", Unit::Milliseconds, 0.0, 160.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("distance", "Distance", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("character", "Character", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("thickness", "Thickness", Unit::Percent, 0.0, 100.0, 50.0, Taper::Linear, 0),
+    ParamSpec::new("brightness", "Brightness", Unit::Percent, -100.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("cross_feed", "Cross-Feed", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("duck", "Duck", Unit::Decibels, 0.0, 24.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("duck_release", "Duck Release", Unit::Milliseconds, 10.0, 1000.0, 150.0, Taper::Logarithmic, 0),
+    ParamSpec::new("compression", "Compression", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("de_ess", "De-Ess", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::choice("auto_gate", "Auto Gate", &["Off", "On"], 0.0),
+    ParamSpec::new("gate_hold", "Gate Hold", Unit::Milliseconds, 10.0, 2000.0, 250.0, Taper::Logarithmic, 0),
+    ParamSpec::choice("gate_sync", "Gate Sync", SYNC_DIVISIONS, 0.0),
+    ParamSpec::new("tail_shape", "Tail Shape", Unit::Percent, -100.0, 100.0, 100.0, Taper::Linear, 0),
+    ParamSpec::new("break_time", "Break Time", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("break_level", "Break Level", Unit::Decibels, -60.0, 0.0, -20.0, Taper::Linear, 1),
+    ParamSpec::choice("input_echoes", "Input Echoes", REVERB_ECHO_PATTERNS, 0.0),
+    ParamSpec::new("echo_time", "Echo Time", Unit::Milliseconds, 10.0, 1000.0, 120.0, Taper::Logarithmic, 0),
+    ParamSpec::new("echo_level", "Echo Level", Unit::Decibels, -40.0, 0.0, -12.0, Taper::Linear, 1),
+    ParamSpec::choice("echo_route", "Echo Route", &["Out", "Into Reverb"], 0.0),
+    ParamSpec::new("output_echoes", "Output Echoes", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("echo_spacing", "Echo Spacing", Unit::Milliseconds, 10.0, 500.0, 150.0, Taper::Logarithmic, 0),
+    ParamSpec::new("echo_tone", "Echo Tone", Unit::Hertz, 500.0, 20_000.0, 6000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("drive", "Drive", Unit::Decibels, 0.0, 24.0, 0.0, Taper::Linear, 1),
+    ParamSpec::choice("analog", "Analog", &["Off", "On"], 0.0),
+    ParamSpec::new("bit_depth", "Bit Depth", Unit::None, 8.0, 24.0, 24.0, Taper::Linear, 0),
+    ParamSpec::new("input_motion", "Input Motion", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("output_chorus", "Output Chorus", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::choice("sweep", "Sweep", &["Off", "Envelope", "LFO"], 0.0),
+    ParamSpec::new("sweep_frequency", "Sweep Frequency", Unit::Hertz, 100.0, 10_000.0, 1500.0, Taper::Logarithmic, 0),
+    ParamSpec::new("resonance", "Resonance", Unit::Percent, 0.0, 100.0, 30.0, Taper::Linear, 0),
+    ParamSpec::new("sweep_depth", "Sweep Depth", Unit::Percent, -100.0, 100.0, 50.0, Taper::Linear, 0),
+    ParamSpec::new("sweep_rate", "Sweep Rate", Unit::Hertz, 0.05, 10.0, 0.5, Taper::Logarithmic, 2),
+    ParamSpec::new("input", "Input", Unit::Decibels, -24.0, 24.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("output", "Output", Unit::Decibels, -24.0, 24.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("pan", "Pan", Unit::Percent, -100.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("balance", "Balance", Unit::None, -1.0, 1.0, 0.0, Taper::Linear, 2),
+    ParamSpec::choice("bypass", "Bypass", &["Off", "On"], 0.0),
+    ParamSpec::choice("decay_eq1_shape", "Decay EQ 1 Shape", REVERB_DECAY_SHAPES, 0.0),
+    ParamSpec::new("decay_eq1_frequency", "Decay EQ 1 Frequency", Unit::Hertz, 20.0, 20_000.0, 100.0, Taper::Logarithmic, 0),
+    ParamSpec::new("decay_eq1_time", "Decay EQ 1 Time", Unit::None, 0.1, 4.0, 1.0, Taper::Logarithmic, 2),
+    ParamSpec::new("decay_eq1_q", "Decay EQ 1 Q", Unit::None, 0.1, 10.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("decay_eq2_shape", "Decay EQ 2 Shape", REVERB_DECAY_SHAPES, 0.0),
+    ParamSpec::new("decay_eq2_frequency", "Decay EQ 2 Frequency", Unit::Hertz, 20.0, 20_000.0, 300.0, Taper::Logarithmic, 0),
+    ParamSpec::new("decay_eq2_time", "Decay EQ 2 Time", Unit::None, 0.1, 4.0, 1.0, Taper::Logarithmic, 2),
+    ParamSpec::new("decay_eq2_q", "Decay EQ 2 Q", Unit::None, 0.1, 10.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("decay_eq3_shape", "Decay EQ 3 Shape", REVERB_DECAY_SHAPES, 0.0),
+    ParamSpec::new("decay_eq3_frequency", "Decay EQ 3 Frequency", Unit::Hertz, 20.0, 20_000.0, 1000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("decay_eq3_time", "Decay EQ 3 Time", Unit::None, 0.1, 4.0, 1.0, Taper::Logarithmic, 2),
+    ParamSpec::new("decay_eq3_q", "Decay EQ 3 Q", Unit::None, 0.1, 10.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("decay_eq4_shape", "Decay EQ 4 Shape", REVERB_DECAY_SHAPES, 0.0),
+    ParamSpec::new("decay_eq4_frequency", "Decay EQ 4 Frequency", Unit::Hertz, 20.0, 20_000.0, 3000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("decay_eq4_time", "Decay EQ 4 Time", Unit::None, 0.1, 4.0, 1.0, Taper::Logarithmic, 2),
+    ParamSpec::new("decay_eq4_q", "Decay EQ 4 Q", Unit::None, 0.1, 10.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("decay_eq5_shape", "Decay EQ 5 Shape", REVERB_DECAY_SHAPES, 0.0),
+    ParamSpec::new("decay_eq5_frequency", "Decay EQ 5 Frequency", Unit::Hertz, 20.0, 20_000.0, 6000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("decay_eq5_time", "Decay EQ 5 Time", Unit::None, 0.1, 4.0, 1.0, Taper::Logarithmic, 2),
+    ParamSpec::new("decay_eq5_q", "Decay EQ 5 Q", Unit::None, 0.1, 10.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("decay_eq6_shape", "Decay EQ 6 Shape", REVERB_DECAY_SHAPES, 0.0),
+    ParamSpec::new("decay_eq6_frequency", "Decay EQ 6 Frequency", Unit::Hertz, 20.0, 20_000.0, 12_000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("decay_eq6_time", "Decay EQ 6 Time", Unit::None, 0.1, 4.0, 1.0, Taper::Logarithmic, 2),
+    ParamSpec::new("decay_eq6_q", "Decay EQ 6 Q", Unit::None, 0.1, 10.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("band1_shape", "Band 1 Shape", REVERB_POST_SHAPES, 0.0),
+    ParamSpec::new("band1_frequency", "Band 1 Frequency", Unit::Hertz, 10.0, 30_000.0, 80.0, Taper::Logarithmic, 0),
+    ParamSpec::new("band1_gain", "Band 1 Gain", Unit::Decibels, -30.0, 30.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("band1_q", "Band 1 Q", Unit::None, 0.1, 40.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("band1_slope", "Band 1 Slope", REVERB_POST_SLOPES, 1.0),
+    ParamSpec::choice("band1_placement", "Band 1 Placement", REVERB_POST_PLACEMENTS, 0.0),
+    ParamSpec::choice("band2_shape", "Band 2 Shape", REVERB_POST_SHAPES, 0.0),
+    ParamSpec::new("band2_frequency", "Band 2 Frequency", Unit::Hertz, 10.0, 30_000.0, 250.0, Taper::Logarithmic, 0),
+    ParamSpec::new("band2_gain", "Band 2 Gain", Unit::Decibels, -30.0, 30.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("band2_q", "Band 2 Q", Unit::None, 0.1, 40.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("band2_slope", "Band 2 Slope", REVERB_POST_SLOPES, 1.0),
+    ParamSpec::choice("band2_placement", "Band 2 Placement", REVERB_POST_PLACEMENTS, 0.0),
+    ParamSpec::choice("band3_shape", "Band 3 Shape", REVERB_POST_SHAPES, 0.0),
+    ParamSpec::new("band3_frequency", "Band 3 Frequency", Unit::Hertz, 10.0, 30_000.0, 800.0, Taper::Logarithmic, 0),
+    ParamSpec::new("band3_gain", "Band 3 Gain", Unit::Decibels, -30.0, 30.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("band3_q", "Band 3 Q", Unit::None, 0.1, 40.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("band3_slope", "Band 3 Slope", REVERB_POST_SLOPES, 1.0),
+    ParamSpec::choice("band3_placement", "Band 3 Placement", REVERB_POST_PLACEMENTS, 0.0),
+    ParamSpec::choice("band4_shape", "Band 4 Shape", REVERB_POST_SHAPES, 0.0),
+    ParamSpec::new("band4_frequency", "Band 4 Frequency", Unit::Hertz, 10.0, 30_000.0, 2500.0, Taper::Logarithmic, 0),
+    ParamSpec::new("band4_gain", "Band 4 Gain", Unit::Decibels, -30.0, 30.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("band4_q", "Band 4 Q", Unit::None, 0.1, 40.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("band4_slope", "Band 4 Slope", REVERB_POST_SLOPES, 1.0),
+    ParamSpec::choice("band4_placement", "Band 4 Placement", REVERB_POST_PLACEMENTS, 0.0),
+    ParamSpec::choice("band5_shape", "Band 5 Shape", REVERB_POST_SHAPES, 0.0),
+    ParamSpec::new("band5_frequency", "Band 5 Frequency", Unit::Hertz, 10.0, 30_000.0, 6000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("band5_gain", "Band 5 Gain", Unit::Decibels, -30.0, 30.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("band5_q", "Band 5 Q", Unit::None, 0.1, 40.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("band5_slope", "Band 5 Slope", REVERB_POST_SLOPES, 1.0),
+    ParamSpec::choice("band5_placement", "Band 5 Placement", REVERB_POST_PLACEMENTS, 0.0),
+    ParamSpec::choice("band6_shape", "Band 6 Shape", REVERB_POST_SHAPES, 0.0),
+    ParamSpec::new("band6_frequency", "Band 6 Frequency", Unit::Hertz, 10.0, 30_000.0, 12_000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("band6_gain", "Band 6 Gain", Unit::Decibels, -30.0, 30.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("band6_q", "Band 6 Q", Unit::None, 0.1, 40.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::choice("band6_slope", "Band 6 Slope", REVERB_POST_SLOPES, 1.0),
+    ParamSpec::choice("band6_placement", "Band 6 Placement", REVERB_POST_PLACEMENTS, 0.0),
+    ParamSpec::choice("auto_gain", "Auto Gain", &["Off", "On"], 0.0),
+];
+
+/// ⛔ **`Wavelyne Plate`'s plate types, ours** — TASK-643, in
+/// `devices::reverb::plate`'s order (a test pins the two together).
+const PLATE_TYPES: &[&str] = &[
+    "Steel",
+    "Thin Sheet",
+    "Punchy Steel",
+    "Bright Alloy",
+    "Stainless",
+    "Dark Steel",
+    "Distant Steel",
+    "Sharp Steel",
+    "Dense Sheet",
+    "Deep Sheet",
+    "Long Air",
+    "Light Sheet",
+    "Dark Sheet",
+    "Boom Sheet",
+    "Plate Chamber",
 ];
 
 /// `Wavelyne Plate`'s controls, in panel order.
 ///
 /// ⚠ **No Low Decay control**, and that is deliberate rather than an omission:
 /// a plate's bass does not ring longer than its top. See `devices::reverb`.
+///
+/// ⛔⛔ **TASK-643: two ranges WIDENED, at the top only** — Decay to 60 s and
+/// Pre-Delay to 500 ms, the register's references' reach. ⚠ Stored as values,
+/// so an old project's every value is inside the new range and loads as saved
+/// (`an_old_projects_values_load_as_they_were_saved`). Everything else is
+/// appended after Mix.
 const PLATE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "tension",
@@ -7399,7 +7672,7 @@ const PLATE_PARAMS: &[ParamSpec] = &[
         "Decay",
         Unit::Seconds,
         0.3,
-        10.0,
+        60.0,
         2.0,
         Taper::Logarithmic,
         2,
@@ -7419,7 +7692,7 @@ const PLATE_PARAMS: &[ParamSpec] = &[
         "Pre-Delay",
         Unit::Milliseconds,
         0.0,
-        150.0,
+        500.0,
         5.0,
         Taper::Linear,
         0,
@@ -7484,6 +7757,36 @@ const PLATE_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
+    // ⛔ TASK-643: appended, so every saved project keeps its controls in place.
+    ParamSpec::choice("plate", "Plate", PLATE_TYPES, 0.0),
+    ParamSpec::choice("damper", "Damper", &["Off", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"], 0.0),
+    ParamSpec::choice("infinite", "Infinite", &["Off", "On"], 0.0),
+    ParamSpec::choice("preamp", "Preamp", &["Clean", "Tube", "Solid State", "Hybrid"], 0.0),
+    ParamSpec::new("input", "Input", Unit::Decibels, -24.0, 24.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("output", "Output", Unit::Decibels, -24.0, 24.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("drive", "Drive", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("noise", "Noise", Unit::Decibels, -100.0, -40.0, -100.0, Taper::Linear, 0),
+    ParamSpec::choice("bass_cut", "Bass Cut", &["Off", "Low", "Mid", "High"], 0.0),
+    ParamSpec::new("treble", "Treble", Unit::Decibels, -20.0, 20.0, 0.0, Taper::Linear, 1),
+    ParamSpec::choice("low_cut_slope", "Low Cut Slope", &["6 dB/oct", "12 dB/oct", "24 dB/oct"], 1.0),
+    ParamSpec::choice("high_cut_slope", "High Cut Slope", &["6 dB/oct", "12 dB/oct", "24 dB/oct"], 1.0),
+    ParamSpec::new("rate", "Rate", Unit::Hertz, 0.2, 8.0, 1.1, Taper::Logarithmic, 2),
+    ParamSpec::new("warble", "Warble", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::choice("inputs", "Inputs", &["Mono", "Stereo", "Twin"], 0.0),
+    ParamSpec::new("cross_feed", "Cross-Feed", Unit::Percent, 0.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new("balance", "Balance", Unit::None, -1.0, 1.0, 0.0, Taper::Linear, 2),
+    ParamSpec::choice("mix_law", "Mix Law", &["Linear", "Return"], 0.0),
+    ParamSpec::choice("decay_ducking", "Decay Ducking", &["Off", "On"], 0.0),
+    ParamSpec::new("threshold", "Threshold", Unit::Decibels, -60.0, 0.0, -24.0, Taper::Linear, 1),
+    ParamSpec::new("target_decay", "Target Decay", Unit::Seconds, 0.1, 5.0, 0.5, Taper::Logarithmic, 2),
+    ParamSpec::new("recovery", "Recovery", Unit::Milliseconds, 1.0, 500.0, 100.0, Taper::Logarithmic, 0),
+    ParamSpec::choice("post_eq", "Post EQ", &["Off", "On"], 0.0),
+    ParamSpec::new("band1_frequency", "Band 1 Frequency", Unit::Hertz, 20.0, 20_000.0, 300.0, Taper::Logarithmic, 0),
+    ParamSpec::new("band1_gain", "Band 1 Gain", Unit::Decibels, -18.0, 18.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("band1_q", "Band 1 Q", Unit::None, 0.2, 10.0, 0.7, Taper::Logarithmic, 2),
+    ParamSpec::new("band2_frequency", "Band 2 Frequency", Unit::Hertz, 20.0, 20_000.0, 3000.0, Taper::Logarithmic, 0),
+    ParamSpec::new("band2_gain", "Band 2 Gain", Unit::Decibels, -18.0, 18.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new("band2_q", "Band 2 Q", Unit::None, 0.2, 10.0, 0.7, Taper::Logarithmic, 2),
 ];
 
 /// `Wavelyne Spring`'s controls, in panel order.
