@@ -257,6 +257,9 @@ const ALONE = [
   'wave_two_grain_layers_within_its_budget',
   'wave_two_storm_within_its_budget',
   'the_pair_within_its_budget',
+  // ⚠ TASK-622/623: the two compressors at their heaviest, each block's least time over five
+  // passes against a quarter of a 128-frame block — a clock, which the lanes would swamp.
+  'the_compressors_within_their_budget',
   // ⚠ TASK-638: the performance meter's per-track timing, held to 1 % of a 128-frame block — the
   // timing on against off, block by block on one plan, each block its least over five passes. A
   // difference of two means of about a microsecond, which a neighbour in the lanes would swamp.

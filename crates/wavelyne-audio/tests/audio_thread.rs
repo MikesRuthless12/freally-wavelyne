@@ -4776,3 +4776,238 @@ fn wavelyne_resonance_allocates_nothing_on_its_own_paths() {
         "⛔ Wavelyne Resonance allocated on the audio thread with its controls turned: {counted:?}"
     );
 }
+
+/// ⛔⛔ **TASK-622 and TASK-623: `no_alloc` over every path the two compressors grew** — every
+/// style, the opto cell and the programme release, oversampling at each factor with a colour
+/// inside it, mid and side, an unlinked and a filtered link, the key, the tempo pulse with the
+/// playhead moving, held notes, the side-chain EQ, the auditions, the guard and the noise; the
+/// bus compressor's mastering mode with its frequency lean, its gentle key high-passes, each
+/// target, the colours, the fade, feed-back and its key. ⚠ Each warmed outside the window and
+/// measured over many blocks, its controls moved inside it as a producer moves them.
+#[test]
+fn the_flagship_compressors_allocate_nothing_on_any_path() {
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 480;
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 125.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * 20).unwrap_or(u64::MAX),
+        ..Context::default()
+    };
+    const NOTES_ON: [TimedNote; 1] = [TimedNote {
+        frame: 7,
+        message: NoteMessage::on(60, 0.9),
+    }];
+    const NOTES_OFF: [TimedNote; 1] = [TimedNote {
+        frame: 300,
+        message: NoteMessage::off(60),
+    }];
+    /// The notes block `block` carries: a held note on, later off.
+    fn notes_for(block: usize) -> &'static [TimedNote] {
+        match block % 8 {
+            1 => &NOTES_ON,
+            5 => &NOTES_OFF,
+            _ => &[],
+        }
+    }
+    // A block of signal and of key, built OUTSIDE any measured window.
+    let signal = |block: usize| {
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut key = vec![0.0_f64; FRAMES];
+        for n in 0..FRAMES {
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            let x =
+                0.6 * (core::f64::consts::TAU * 180.0 * t).sin() * (1.0 + (t * 3.0).sin()) / 2.0;
+            lanes[n] = x;
+            lanes[FRAMES + n] = 0.7 * x - 0.1 * (core::f64::consts::TAU * 2_300.0 * t).sin();
+            key[n] = 0.8 * (core::f64::consts::TAU * 60.0 * t).sin();
+        }
+        (lanes, key)
+    };
+    // ⚠ Two blocks in three with a key and one without: both doors.
+    let play = |device: &mut Box<dyn StockDevice>, block: usize, lanes: &mut [f64], key: &[f64]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: notes_for(block),
+            context: context(block),
+        };
+        if block.is_multiple_of(3) {
+            device.process(&mut frame);
+        } else {
+            device.process_keyed(&mut frame, [key, key]);
+        }
+    };
+    let mut measured = 0_usize;
+    let mut check = |type_id: &str, settings: &[(&str, f64)], moves: &[(&str, f64)]| {
+        let spec = registry::find(type_id).expect("on the roster");
+        let saved: Vec<(usize, f64)> = settings
+            .iter()
+            .map(|(id, value)| (spec.index_of(id).expect("a control"), *value))
+            .collect();
+        let moves: Vec<(usize, f64)> = moves
+            .iter()
+            .map(|(id, value)| (spec.index_of(id).expect("a control"), *value))
+            .collect();
+        let mut device =
+            registry::build_with(type_id, &saved, 48_000.0, FRAMES).expect("it builds");
+        for block in 0..4 {
+            let (mut lanes, key) = signal(block);
+            play(&mut device, block, &mut lanes, &key);
+        }
+        // ⚠ The inputs are built before the window: only the device is measured.
+        let mut inputs: Vec<(Vec<f64>, Vec<f64>)> = (4..36).map(signal).collect();
+        let ((), counted) = armed(|| {
+            for (at, (lanes, key)) in inputs.iter_mut().enumerate() {
+                if at.is_multiple_of(8) {
+                    if let Some((index, value)) = moves.get((at / 8) % moves.len().max(1)) {
+                        device.set_param(*index, *value);
+                    }
+                }
+                play(&mut device, at + 4, lanes, key);
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} {settings:?} allocated on the audio thread: {counted:?}"
+        );
+        measured += 1;
+    };
+    // ── Wavelyne Compressor: every style, then every path around them ─────────────────────
+    for (style, cell) in [
+        (0.0, 0.0),
+        (0.0, 1.0),
+        (0.0, 2.0),
+        (0.0, 3.0),
+        (1.0, 0.0),
+        (2.0, 0.0),
+        (3.0, 0.0),
+        (4.0, 0.0),
+        (5.0, 0.0),
+        (6.0, 0.0),
+        (7.0, 0.0),
+        (8.0, 0.0),
+        (9.0, 0.0),
+    ] {
+        check(
+            "compressor",
+            &[("style", style), ("cell", cell), ("threshold", -30.0)],
+            &[("auto_release", 1.0), ("hold", 120.0), ("limit", 1.0)],
+        );
+    }
+    for oversampling in 1..=4 {
+        check(
+            "compressor",
+            &[
+                ("oversampling", f64::from(oversampling)),
+                ("character", f64::from(oversampling + 1)),
+                ("drive", 12.0),
+                ("threshold", -30.0),
+            ],
+            &[("character_position", 1.0), ("character", 2.0)],
+        );
+    }
+    check(
+        "compressor",
+        &[
+            ("channel_mode", 1.0),
+            ("stereo_link", 40.0),
+            ("link_filter", 3.0),
+            ("auto_threshold", 1.0),
+            ("auto_makeup", 1.0),
+            ("makeup", 6.0),
+            ("makeup_balance", 60.0),
+        ],
+        &[
+            ("channel_mode", 4.0),
+            ("channel_mode", 0.0),
+            ("link_filter", 1.0),
+        ],
+    );
+    check(
+        "compressor",
+        &[("trigger", 1.0), ("audition", 1.0), ("sidechain_gain", 6.0)],
+        &[("trigger", 2.0), ("trigger", 3.0), ("audition", 2.0)],
+    );
+    check(
+        "compressor",
+        &[
+            ("key_shape1", 1.0),
+            ("key_shape2", 8.0),
+            ("key_place2", 1.0),
+            ("key_shape3", 3.0),
+            ("key_place3", 2.0),
+            ("expander_threshold", -50.0),
+            ("upward_expansion", 30.0),
+        ],
+        &[("key_freq3", 3_000.0), ("key_shape6", 7.0)],
+    );
+    check(
+        "compressor",
+        &[
+            ("clip_guard", 1.0),
+            ("makeup", 18.0),
+            ("circuit_noise", 3.0),
+            ("dry", 0.0),
+            ("mix", 60.0),
+            ("exaggerate", 160.0),
+            ("lookahead_max", 20.0),
+            ("lookahead", 8.0),
+        ],
+        &[("lookahead", 2.0), ("circuit_noise", 1.0), ("input", 9.0)],
+    );
+    // ── Wavelyne Bus Compressor ───────────────────────────────────────────────────────────
+    check(
+        "bus_compressor",
+        &[("threshold", -30.0)],
+        &[("release", 2.0), ("release", 4.0), ("topology", 1.0)],
+    );
+    check(
+        "bus_compressor",
+        &[
+            ("mode", 1.0),
+            ("ratio_shape", 4.0),
+            ("ratio_shape_amount", 80.0),
+            ("depth_timing", -60.0),
+            ("threshold", -30.0),
+        ],
+        &[
+            ("ratio_shape", 2.0),
+            ("peak_offset", 0.0),
+            ("peak_offset", 24.0),
+        ],
+    );
+    check(
+        "bus_compressor",
+        &[
+            ("sidechain_slope", 2.0),
+            ("target", 2.0),
+            ("analogue", 1.0),
+            ("low_colour", 1.0),
+            ("high_colour", 1.0),
+            ("trigger", 1.0),
+        ],
+        &[
+            ("target", 1.0),
+            ("target", 5.0),
+            ("sidechain_slope", 1.0),
+            ("delta", 1.0),
+        ],
+    );
+    check(
+        "bus_compressor",
+        &[
+            ("fade", 1.0),
+            ("fade_time", 1.0),
+            ("stereo_sensitivity", 20.0),
+        ],
+        &[("fade", 2.0), ("fade", 0.0)],
+    );
+    assert!(measured >= 25, "only {measured} settings were measured");
+}

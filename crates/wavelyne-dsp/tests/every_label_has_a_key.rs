@@ -164,7 +164,18 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Makeup, Attack, Release, Range, Character, Low and High Frequency, Processing, Listen,
         // Quality, Update Rate, Delta Listen, Input, Output and Bypass were already labels).
         // Translated in the fragment `m12-resonance.json`, merged with the others.
-        1001,
+        // ⚠ +51 with Wavelyne Compressor and Wavelyne Bus Compressor (TASK-622, TASK-623):
+        // Style, Voicing, Limit, the three autos, Makeup Balance, Dry Level, Character Position,
+        // Circuit Noise,
+        // Trigger, the pulse's three, Sidechain Gain, Audition, Channels, Link
+        // Filter, Lookahead Max, Expander Threshold, Upward Expansion, Exaggerate; the side-chain
+        // EQ's six Placements and Band 5 and 6's Shape, Frequency, Gain and Q; Fade, Fade Time,
+        // Analogue, Mastering Ratio, Peak Offset, Peak Release, RMS Release, Depth Timing, Ratio
+        // Shape, Ratio Shape Amount, Sidechain HPF Slope, Stereo Sensitivity, Target and the Low
+        // and High Colours (Range, Hold, Input, Output, Character, Drive, Oversampling, Clip
+        // Guard, Topology, Mode, Delta Listen and Band 1–4's were already labels; Stereo Link is
+        // Wavelyne Resonance's, counted above). Translated in the fragment `b2-compressors.json`.
+        1052,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
