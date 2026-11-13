@@ -43,15 +43,41 @@ impl Shifter {
     /// ⛔ **One sample out of `ring`** (written up to `write`, exclusive), the phase moved on.
     #[inline]
     pub(crate) fn read(&mut self, ring: &[f64], write: usize, grain: f64) -> f64 {
+        self.read_behind(ring, write, grain, 0.0, 1.0)
+    }
+
+    /// ⛔ **[`Self::read`], `behind` samples further back and spliced `hardness` times as
+    /// steeply** — the same two taps, swept the same way (TASK-644: `Wavelyne Chorus`'s
+    /// doubler sits each shifted voice its own delay behind, drifts that delay without a click,
+    /// and its third style splices harder).
+    ///
+    /// ⚠ The hardness steepens the crossfade about its middle (`½ + (w − ½)·hardness`, held to
+    /// `0 ..= 1`), so the two weights still sum to one at every hardness. At a `behind` of zero
+    /// and a hardness of one it is [`Self::read`] exactly; the ring must hold
+    /// `grain + behind + 4` samples.
+    #[inline]
+    pub(crate) fn read_behind(
+        &mut self,
+        ring: &[f64],
+        write: usize,
+        grain: f64,
+        behind: f64,
+        hardness: f64,
+    ) -> f64 {
         // ⚠ The taps are half a turn apart, so their Hann weights are `sin²` and `cos²` of one
         // angle and sum to one: a sine a read, not two (TASK-450).
-        let first = (core::f64::consts::PI * self.phase).sin().powi(2);
+        let hann = (core::f64::consts::PI * self.phase).sin().powi(2);
+        let first = if hardness > 1.0 {
+            (hann - 0.5).mul_add(hardness, 0.5).clamp(0.0, 1.0)
+        } else {
+            hann
+        };
         let mut sum = 0.0;
         for (offset, weight) in [(0.0, first), (0.5, 1.0 - first)] {
             let phase = (self.phase + offset).fract();
             let sweep = if self.up { 1.0 - phase } else { phase };
             // ⚠ Two samples clear of the head, which a Hermite reads one past its point.
-            let delay = sweep.mul_add(grain, 2.0);
+            let delay = sweep.mul_add(grain, 2.0) + behind;
             if weight > 0.0 {
                 sum += weight * hermite(ring, write, delay);
             }

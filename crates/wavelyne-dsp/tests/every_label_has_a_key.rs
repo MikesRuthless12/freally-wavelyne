@@ -158,7 +158,16 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +81 with the modulation effects and Wavelyne Filter (TASK-644, TASK-645): the
+        // Chorus's doubler and ensemble (Doubler Style, Drift, Low Keep, the two voices' Delay and
+        // Sync, Voice Balance, Ensemble 1 to 4), the Phaser's style editor, drive and the shared
+        // modulation (Style, Peaks, Resonance Offset, Notch Colour, Intensity, the two polarities,
+        // Input and Output Drive, Mod Source, Mod Depth, Bars, Sensitivity, Trigger Source, MIDI
+        // Source, CC Number, Response Curve, Step Glide, Follower Mode, Resonance Mod, Offset Mod,
+        // Frequency Offset, Mod Phase, LFO Range), and the Filter's four filters (Filter Count,
+        // Routing, Channel Split, Mod Amount, Level Mod, Key Source, filter 1's seven new parts and
+        // filters 2 to 4's: 8 + 12 + 12). Translated in the fragment `m13-modfx-filter.json`.
+        1068,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

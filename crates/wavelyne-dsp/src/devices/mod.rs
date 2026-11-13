@@ -38,6 +38,9 @@ pub mod dispersion_delay;
 /// ⛔ `Wavelyne Doubler` — Freally Handscore's doubler (TASK-415).
 mod doubler;
 mod drive;
+// ⛔ TASK-644/645: the seven drive characters `Wavelyne Phaser` and `Wavelyne
+// Filter` share.
+pub(crate) mod drive_character;
 pub mod drums;
 /// ⛔ `Wavelyne Ducker` — Freally Handscore's ducker, keyed by another track (TASK-416).
 mod ducker;
@@ -57,10 +60,15 @@ pub mod groove;
 pub mod instrument;
 /// ⛔ `Wavelyne Kick Carve` — the bass ducked by the kick's own spectrum (TASK-442).
 mod kick_carve;
+// ⛔ TASK-644/645: the modulation source `Wavelyne Phaser` and `Wavelyne
+// Filter` share.
+pub(crate) mod motion;
 mod multiband;
 mod note;
 mod percussion;
 mod resonant;
+// ⛔ TASK-645: `Wavelyne Filter`'s choice lists, which the roster shows.
+pub(crate) use resonant::lists as resonant_lists;
 mod reverb;
 pub mod sampler;
 /// ⛔ `Wavelyne Siren` — four sirens on a rotor, an alarm pattern and a matrix (TASK-461, TASK-463).
