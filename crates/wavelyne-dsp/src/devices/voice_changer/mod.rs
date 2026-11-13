@@ -15,8 +15,9 @@
 //!   formants unmoved nothing is moved at all: the voice passes as it came, only late.
 //! - **Snap to Scale** — the pitch heard, moved by Pitch, taken to the nearest note of the scale
 //!   Root and Scale name, as fast as the voice's own periods allow: the hard-tuned sound.
-//!   Chromatic (the default) is every semitone. ⚠ A note held this close to the line between
-//!   two keeps the one it has ([`SNAP_HOLD`]), so a voice sitting on it does not warble.
+//!   Chromatic (the default) is every semitone. ⚠ A voice less than a tenth of a semitone past
+//!   the line between two notes keeps the one it has ([`SNAP_HOLD`]), so a voice sitting on the
+//!   line does not warble between them.
 //! - **Monotone** — every syllable sung on one note whatever the voice does: the C an octave
 //!   above middle C moved by Pitch, or the note MIDI holds.
 //!
@@ -515,11 +516,7 @@ impl VoiceChanger {
                 for (channel, (stage, held)) in
                     self.drive.iter_mut().zip(&self.held_dry).enumerate()
                 {
-                    let lane: &mut [f64] = if channel == 0 {
-                        &mut **left
-                    } else {
-                        &mut **right
-                    };
+                    let lane: &mut [f64] = if channel == 0 { left } else { right };
                     let wet = stage.run(lane[at], drive);
                     let dry = held[at - start];
                     let mixed = if mix >= 1.0 {
