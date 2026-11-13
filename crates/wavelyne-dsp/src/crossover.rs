@@ -291,6 +291,7 @@ impl Tree {
     }
 
     /// How many bands it makes.
+    #[cfg(test)]
     pub(crate) const fn bands(&self) -> usize {
         self.corners + 1
     }

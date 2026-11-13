@@ -29,10 +29,13 @@
 //! `x + (g − 1)·band(x)` with the band's Q times `√g`), **Wide** the whole signal, **Highs**
 //! everything above the band's lower edge (a high shelf). **Full Band** blends a share of the
 //! reduction onto the whole signal in Split and Highs. Each is the identity, to the bit, where
-//! nothing is taken. Oversampling runs the reduction at 2× or 4×; the detector stays at the
-//! host's rate, its gain interpolated up.
+//! nothing is taken. **Split Phase** on Linear makes Split and Highs a zero-phase split instead —
+//! the region and the rest from one short frame (about 10 ms, declared), adding back to the input —
+//! so a reduction turns no phase either. Oversampling runs the reduction at 2× or 4×; the
+//! detector stays at the host's rate, its gain interpolated up.
 
 use super::de_esser;
+use crate::crossover::{band_curve, BandFrames, CurveShape, FrameWork, Slope, MAX_BANDS};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{DryPath, Params};
 use crate::envelope::{Detection, Follower};
@@ -80,9 +83,11 @@ pub(super) const DETECT_SHAPE: usize = 15;
 pub(super) const FULL_BAND: usize = 16;
 /// Off, 2× or 4×.
 pub(super) const OVERSAMPLING: usize = 17;
+/// The split in minimum phase (no latency) or linear phase (a 10 ms frame).
+pub(super) const SPLIT_PHASE: usize = 18;
 /// How many controls in all.
 #[cfg(test)]
-pub(super) const COUNT: usize = OVERSAMPLING + 1;
+pub(super) const COUNT: usize = SPLIT_PHASE + 1;
 
 /// The oversampling factors the selector offers.
 const FACTORS: [usize; 3] = [1, 2, 4];
@@ -357,6 +362,8 @@ struct Plan {
     factor: usize,
     /// The audio's delay before the reduction, in samples.
     delay: usize,
+    /// ⛔ The linear-phase split's frame, in samples (0: the minimum-phase split).
+    split: usize,
 }
 
 /// `Wavelyne De-Esser`.
@@ -401,6 +408,18 @@ pub(crate) struct DeEsser {
     dry: [Vec<f64>; CHANNELS],
     /// The block's detector band, per channel.
     heard: [Vec<f64>; CHANNELS],
+    /// ⚠ The attack and release last laid into the followers (`None`: lay them in).
+    times: Option<(f64, f64)>,
+    /// ⛔ The linear-phase split, per lane: the region and the rest, zero phase, a frame late.
+    split_frames: [BandFrames; CHANNELS],
+    /// The spectra it is worked in.
+    split_work: FrameWork,
+    /// The region's gain per bin, then the rest's.
+    split_curves: [Vec<f64>; MAX_BANDS],
+    /// What the curves were drawn for: the mode, the band, the factor.
+    split_drawn: Option<(usize, u64, u64, usize)>,
+    /// Each lane's gain held back by the split's frame, so it meets the audio it was taken for.
+    gain_delay: [DryPath; CHANNELS],
     /// The live readings: the band's level, the reduction, the voice gate, the last `d′`.
     readings: [f32; READINGS],
 }
@@ -429,6 +448,12 @@ impl DeEsser {
             gains: [Vec::new(), Vec::new()],
             dry: [Vec::new(), Vec::new()],
             heard: [Vec::new(), Vec::new()],
+            times: None,
+            split_frames: [BandFrames::default(), BandFrames::default()],
+            split_work: FrameWork::default(),
+            split_curves: core::array::from_fn(|_| Vec::new()),
+            split_drawn: None,
+            gain_delay: [DryPath::default(), DryPath::default()],
             readings: [0.0; READINGS],
         }
     }
@@ -443,6 +468,28 @@ impl DeEsser {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let samples = (2.0 * Oversampler::kernel_latency_at(factor)).round() as usize;
         samples
+    }
+
+    /// ⛔ Whether the split is the linear-phase one: Split Phase on Linear, in Split or Highs.
+    fn linear_split(&self) -> bool {
+        self.params.index_at(de_esser::SPLIT_PHASE) == 1 && self.params.index_at(de_esser::MODE) != 1
+    }
+
+    /// ⛔ The linear-phase split's frame at `sample_rate` (about 10 ms: 512 at 44.1 and 48 kHz) —
+    /// its latency. A split at 2 kHz or above has a dozen bins under its edge.
+    fn split_frame(sample_rate: f64) -> usize {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let samples = (sample_rate * 0.010) as usize;
+        samples.next_power_of_two().max(64)
+    }
+
+    /// What the split adds to the latency, in samples.
+    fn split_delay(&self) -> usize {
+        if self.linear_split() {
+            Self::split_frame(self.sample_rate)
+        } else {
+            0
+        }
     }
 
     /// ⛔ How long the audio waits before its reduction: the lookahead, and in Voice mode the
@@ -484,6 +531,7 @@ impl DeEsser {
             keyed: keyed && p.index_at(de_esser::TRIGGER) == 1,
             factor: self.factor(),
             delay: self.core_delay(),
+            split: self.split_delay(),
         }
     }
 
@@ -499,6 +547,54 @@ impl DeEsser {
     fn q(&self) -> f64 {
         let width = self.params.get(de_esser::WIDTH);
         2.0_f64.powf(width * 0.5) / (2.0_f64.powf(width) - 1.0)
+    }
+
+    /// ⛔ **The linear-phase split laid in**: its frame for the factor, and its two curves — the
+    /// region (the detection band's band-pass in Split, a high-pass at its lower edge in Highs)
+    /// and the rest (one less it), zero phase, so the two add back to the input a frame late.
+    /// Drawn again only when the band, the shape or the factor moved. Nothing allocated.
+    fn lay_in_split(&mut self, plan: &Plan) {
+        let frequency = self.params.get(de_esser::FREQUENCY);
+        let width = self.params.get(de_esser::WIDTH);
+        let frame = plan.split * plan.factor;
+        let key = (plan.mode, frequency.to_bits(), width.to_bits(), plan.factor);
+        if self.split_frames[0].latency() != frame {
+            for frames in &mut self.split_frames {
+                frames.set_frame(frame);
+            }
+            self.split_drawn = None;
+        }
+        if self.split_drawn == Some(key) {
+            return;
+        }
+        self.split_drawn = Some(key);
+        #[allow(clippy::cast_precision_loss)]
+        let high_rate = self.sample_rate * plan.factor as f64;
+        let bins = frame / 2 + 1;
+        let (edge, q) = (self.lower_edge(), self.q());
+        let [region, rest, ..] = &mut self.split_curves;
+        if plan.mode == 2 {
+            let shelf = Band::high_pass(edge, core::f64::consts::FRAC_1_SQRT_2)
+                .coefficients(high_rate);
+            #[allow(clippy::cast_precision_loss)]
+            let bin_hz = high_rate / frame as f64;
+            for (bin, slot) in region.iter_mut().enumerate().take(bins) {
+                #[allow(clippy::cast_precision_loss)]
+                let hz = bin as f64 * bin_hz;
+                *slot = shelf.response_at(hz, high_rate).abs().min(1.0);
+            }
+        } else {
+            band_curve(
+                region,
+                frame,
+                high_rate,
+                CurveShape::Floating { hz: frequency, q },
+                Slope::TwentyFour,
+            );
+        }
+        for (whole, part) in rest.iter_mut().zip(region.iter()).take(bins) {
+            *whole = 1.0 - part;
+        }
     }
 
     /// ⛔ One block (`key` routed or not). The audio thread: nothing allocated.
@@ -528,9 +624,14 @@ impl DeEsser {
         for channel in 0..CHANNELS {
             self.audio_delay[channel].set_delay(plan.delay);
             self.over_delay[channel].set_delay(if plan.voice { self.voicing.latency } else { 0 });
-            // ⚠ What Listen plays lines up with what the oversampler's round trip delivers too.
-            self.listen_delay[channel].set_delay(plan.delay + round_trip);
-            self.dry_delay[channel].set_delay(round_trip);
+            // ⚠ What Listen plays lines up with what the oversampler's round trip and the
+            // linear split deliver too.
+            self.listen_delay[channel].set_delay(plan.delay + round_trip + plan.split);
+            self.dry_delay[channel].set_delay(round_trip + plan.split);
+            self.gain_delay[channel].set_delay(plan.split);
+        }
+        if plan.split > 0 {
+            self.lay_in_split(&plan);
         }
         // ── The detection band, laid in for the block ──
         let frequency = self.params.get(de_esser::FREQUENCY);
@@ -560,8 +661,12 @@ impl DeEsser {
         }
         let attack = self.params.get(de_esser::ATTACK) / 1_000.0;
         let release = self.params.get(de_esser::RELEASE) / 1_000.0;
-        for follower in &mut self.followers {
-            follower.set_times(attack, release, rate);
+        // ⚠ Two `exp` a follower, so only when a time moved.
+        if self.times != Some((attack, release)) {
+            self.times = Some((attack, release));
+            for follower in &mut self.followers {
+                follower.set_times(attack, release, rate);
+            }
         }
         self.voicing
             .set_sense(self.params.get(de_esser::VOICE_SENSE) / 100.0);
@@ -654,7 +759,7 @@ impl DeEsser {
             };
             for lane in 0..CHANNELS {
                 self.work[lane][index] = work[lane];
-                self.gains[lane][GAIN_PAD + index] = gain[lane];
+                self.gains[lane][GAIN_PAD + index] = self.gain_delay[lane].tick(gain[lane]);
                 self.dry[lane][index] = self.dry_delay[lane].tick(held[lane]);
                 let heard = if plan.lanes == 0 { band[lane] } else { band[0] };
                 self.heard[lane][index] = self.listen_delay[lane].tick(heard);
@@ -670,10 +775,13 @@ impl DeEsser {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let late = Oversampler::kernel_latency_at(factor).round() as usize;
         let which = usize::from(factor == 4);
+        let curves = &self.split_curves;
+        let split_work = &mut self.split_work;
         for lane in 0..CHANNELS {
             let gains = &self.gains[lane];
             let band = &mut self.band[lane];
             let shelf = &mut self.shelf[lane];
+            let split = &mut self.split_frames[lane];
             let mut kernel = |over: &mut [f64]| {
                 #[allow(clippy::cast_precision_loss)]
                 let step = 1.0 / factor as f64;
@@ -685,7 +793,17 @@ impl DeEsser {
                     let base = (floor as usize).min(gains.len() - 1);
                     let next = (base + 1).min(gains.len() - 1);
                     let gain = (position - floor).mul_add(gains[next] - gains[base], gains[base]);
-                    *sample = shape(*sample, gain, &plan, band, shelf, band_design, shelf_design, q);
+                    *sample = if plan.split > 0 {
+                        // ⛔ The linear-phase split: the region and the rest, zero phase, a frame
+                        // late; the gain was held back by the same frame to meet them.
+                        let mut parts = [0.0; MAX_BANDS];
+                        split.process(*sample, curves, 2, split_work, &mut parts);
+                        let whole = parts[0] + parts[1];
+                        let part = plan.full_band.mul_add(whole - parts[0], parts[0]);
+                        (gain - 1.0).mul_add(part, whole)
+                    } else {
+                        shape(*sample, gain, &plan, band, shelf, band_design, shelf_design, q)
+                    };
                 }
             };
             if factor == 1 {
@@ -727,7 +845,7 @@ impl DeEsser {
                 -deepest as f32,
                 if self.voicing.gate_now() { 1.0 } else { 0.0 },
                 self.voicing.last_dip,
-                plan.delay as f32,
+                (plan.delay + round_trip + plan.split) as f32,
                 0.0,
                 0.0,
                 0.0,
@@ -788,16 +906,30 @@ impl StockDevice for DeEsser {
         for follower in &mut self.followers {
             *follower = Follower::new(Detection::Rms, 0.001, 0.06, rate);
         }
+        self.times = None;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let lookahead = (MAX_LOOKAHEAD_S * rate).ceil() as usize;
-        let longest =
-            self.voicing.latency + lookahead + Self::round_trip(FACTORS[FACTORS.len() - 1]) + 1;
+        let top = FACTORS[FACTORS.len() - 1];
+        let split = Self::split_frame(rate);
+        let longest = self.voicing.latency + lookahead + Self::round_trip(top) + split + 1;
         for channel in 0..CHANNELS {
             self.audio_delay[channel].prepare(longest);
             self.listen_delay[channel].prepare(longest);
             self.over_delay[channel].prepare(self.voicing.latency + 1);
-            self.dry_delay[channel].prepare(Self::round_trip(FACTORS[FACTORS.len() - 1]) + 1);
+            self.dry_delay[channel].prepare(Self::round_trip(top) + split + 1);
+            self.gain_delay[channel].prepare(split + 1);
         }
+        // ⛔ The linear split at its largest frame, so switching to it or to 4× allocates nothing.
+        self.split_frames = [BandFrames::new(split * top), BandFrames::new(split * top)];
+        self.split_work = FrameWork::new(split * top);
+        self.split_curves = core::array::from_fn(|index| {
+            if index < 2 {
+                vec![0.0; split * top / 2 + 1]
+            } else {
+                Vec::new()
+            }
+        });
+        self.split_drawn = None;
         self.oversamplers =
             core::array::from_fn(|_| [Oversampler::new(2, max_block), Oversampler::new(4, max_block)]);
         self.work = [vec![0.0; max_block], vec![0.0; max_block]];
@@ -817,7 +949,8 @@ impl StockDevice for DeEsser {
     }
 
     fn latency_samples(&self) -> u32 {
-        u32::try_from(self.core_delay() + Self::round_trip(self.factor())).unwrap_or(u32::MAX)
+        u32::try_from(self.core_delay() + Self::round_trip(self.factor()) + self.split_delay())
+            .unwrap_or(u32::MAX)
     }
 
     fn reset(&mut self) {
@@ -835,8 +968,12 @@ impl StockDevice for DeEsser {
             .chain(self.over_delay.iter_mut())
             .chain(self.listen_delay.iter_mut())
             .chain(self.dry_delay.iter_mut())
+            .chain(self.gain_delay.iter_mut())
         {
             line.reset();
+        }
+        for frames in &mut self.split_frames {
+            frames.reset();
         }
         self.voicing.reset();
         self.gate.reset();
@@ -1056,10 +1193,15 @@ mod tests {
     /// The scene through a de-esser set to `detection`, high band energy change (dB) of each
     /// "s" and each cymbal.
     fn through(detection: f64) -> ([f64; 2], [f64; 2]) {
+        through_at(detection, -40.0)
+    }
+
+    /// [`through`] at a threshold of its own.
+    fn through_at(detection: f64, threshold: f64) -> ([f64; 2], [f64; 2]) {
         let (input, esses, cymbals) = scene();
         let mut device = de_esser_with(&[
             (DETECTION, detection),
-            (THRESHOLD, -40.0),
+            (THRESHOLD, threshold),
             (RANGE, 18.0),
             (FREQUENCY, 7_000.0),
             (WIDTH, 1.5),
@@ -1098,6 +1240,70 @@ mod tests {
             cymbals.iter().all(|db| *db < -3.0),
             "Level mode left the cymbals at {cymbals:?}: the scene does not test the rule"
         );
+    }
+
+    #[test]
+    fn voice_mode_at_the_bottom_of_the_threshold_takes_every_s_by_the_range() {
+        // ⛔ The reference's single-voice threshold at −∞: every sibilant lowered by about the same
+        // amount (the Range), whatever its level — and still by the voicing rule, the cymbals left.
+        let (esses, cymbals) = through_at(1.0, -60.0);
+        for (which, db) in esses.iter().enumerate() {
+            assert!(*db < -8.0, "the \"s\" {which} came down only {db:.2} dB");
+        }
+        for (which, db) in cymbals.iter().enumerate() {
+            assert!(db.abs() < 1.0, "the cymbal {which} moved {db:.2} dB");
+        }
+    }
+
+    #[test]
+    fn the_linear_split_nulls_at_rest_and_takes_its_region_in_linear_phase() {
+        // ⛔ Split Phase on Linear: nothing taken is the input one frame late (no phase anywhere);
+        // a loud "s" takes the highs down by the Range; the latency is declared and measured.
+        let input: Vec<f64> = (0..16_000)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let t = n as f64 / GATE_RATE;
+                0.01 * (core::f64::consts::TAU * 300.0 * t).sin()
+                    + 0.005 * (core::f64::consts::TAU * 9_000.0 * t).sin()
+            })
+            .collect();
+        for mode in [0.0, 2.0] {
+            let mut device = de_esser_with(&[(SPLIT_PHASE, 1.0), (MODE, mode), (THRESHOLD, 0.0)]);
+            let late = device.latency_samples() as usize;
+            assert_eq!(late, DeEsser::split_frame(GATE_RATE));
+            let output = render(&mut device, &input, 256);
+            let worst = output[late..]
+                .iter()
+                .zip(&input)
+                .map(|(a, b)| (a - b).abs())
+                .fold(0.0_f64, f64::max);
+            assert!(worst < 1e-9, "mode {mode}: {worst} of difference at rest");
+        }
+        let frames = 24_000;
+        let trigger = crate::testing::sine(7_000.0, 0.5, frames, GATE_RATE);
+        let probe = crate::testing::sine(12_000.0, 0.05, frames, GATE_RATE);
+        let loud: Vec<f64> = trigger.iter().zip(&probe).map(|(a, b)| a + b).collect();
+        let mut highs = de_esser_with(&[
+            (SPLIT_PHASE, 1.0),
+            (MODE, 2.0),
+            (THRESHOLD, -50.0),
+            (RANGE, 12.0),
+        ]);
+        let output = render(&mut highs, &loud, 256);
+        let db = level::to_db(crate::testing::magnitude_at(&output[frames / 2..], 12_000.0, GATE_RATE) / 0.05);
+        assert!((db + 12.0).abs() < 1.0, "the linear highs took {db:.2} dB off 12 kHz");
+        for (detection, lookahead, oversampling) in [(0.0, 0.0, 0.0), (1.0, 4.0, 2.0)] {
+            let mut device = de_esser_with(&[
+                (SPLIT_PHASE, 1.0),
+                (DETECTION, detection),
+                (LOOKAHEAD, lookahead),
+                (OVERSAMPLING, oversampling),
+            ]);
+            let declared = device.latency_samples() as usize;
+            let measured =
+                crate::testing::measure_latency(&mut device, declared + 4_096).expect("an impulse");
+            assert!(measured.abs_diff(declared) <= 1, "declared {declared}, measured {measured}");
+        }
     }
 
     #[test]
@@ -1249,6 +1455,27 @@ mod tests {
         for factor in [1.0, 2.0] {
             let over = taken(factor);
             assert!((over - base).abs() < 0.3, "{factor}: {over:.2} against {base:.2}");
+        }
+    }
+
+    /// ⚠ **What the heaviest settings cost**, printed (`--ignored --nocapture`): a measurement for
+    /// the report and TASK-636's budget, not a gate.
+    #[test]
+    #[ignore = "a measurement, read by hand"]
+    fn what_the_heaviest_settings_cost() {
+        let (input, _, _) = scene();
+        #[allow(clippy::cast_precision_loss)]
+        let seconds = input.len() as f64 / GATE_RATE;
+        for (name, settings) in [
+            ("Level, Split (defaults)", vec![]),
+            ("Voice, Split", vec![(DETECTION, 1.0)]),
+            ("Voice, Highs, full band, 4x", vec![(DETECTION, 1.0), (MODE, 2.0), (FULL_BAND, 30.0), (OVERSAMPLING, 2.0)]),
+        ] {
+            let mut device = de_esser_with(&settings);
+            let started = std::time::Instant::now();
+            let _ = render(&mut device, &input, 128);
+            let spent = started.elapsed().as_secs_f64();
+            println!("{name}: {:.2} % of one core in real time", 100.0 * spent / seconds);
         }
     }
 }

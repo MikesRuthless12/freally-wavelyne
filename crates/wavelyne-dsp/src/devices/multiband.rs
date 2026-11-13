@@ -440,6 +440,10 @@ impl Config {
     /// `threshold_db` and upward below it at `ratio`, with one `knee_db` blending the two stages
     /// (the threshold is the target level), and one attack and release. Everything else at its
     /// default; the caller moves what it has (`depth`, `input_db`, a band's `gain_db`).
+    ///
+    /// ⚠ Called by this module's tests until the coordinator wires the compressor's style to it
+    /// (TASK-622's merge); allowed unused until then rather than written twice.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn up_and_down(
         threshold_db: f64,
         ratio: f64,
@@ -631,6 +635,10 @@ struct Core {
     sustain: [OnePole; MAX_BANDS],
     /// Samples until the release laws re-solve.
     release_tick: usize,
+    /// ⚠ Each band's attack and release as last laid into its followers (`None`: lay them in).
+    times: [Option<(f64, f64)>; MAX_BANDS],
+    /// The release law the times were laid in for.
+    law: ReleaseLaw,
     /// Each band's output level, smoothed.
     trims: [Smoothed; MAX_BANDS],
     /// The input's gain, smoothed.
@@ -829,7 +837,9 @@ impl Engine {
                 }
             }
         });
-        let key_lanes = held.map(|()| [&key_high[0][..length], &key_high[1][..length]]);
+        let key_lanes = held
+            .filter(|&()| key_high[0].len() >= length && key_high[1].len() >= length)
+            .map(|()| [&key_high[0][..length], &key_high[1][..length]]);
         core.run(up_left.high(length), up_right.high(length), key_lanes);
         up_left.down(left);
         up_right.down(right);
@@ -862,6 +872,8 @@ impl Core {
             followers: [[Follower::new(Detection::Rms, 0.010, 0.150, 48_000.0); 3]; MAX_BANDS],
             sustain: [OnePole::default(); MAX_BANDS],
             release_tick: 0,
+            times: [None; MAX_BANDS],
+            law: ReleaseLaw::Manual,
             trims: [Smoothed::glide(1.0); MAX_BANDS],
             input: Smoothed::glide(1.0),
             output: Smoothed::glide(1.0),
@@ -891,6 +903,7 @@ impl Core {
         for band in &mut self.followers {
             *band = [Follower::new(Detection::Rms, 0.010, 0.150, rate); 3];
         }
+        self.times = [None; MAX_BANDS];
         self.design = None;
         self.reset();
     }
@@ -1001,6 +1014,11 @@ impl Core {
         for line in &mut self.det_input_delay {
             line.set_delay(frame);
         }
+        if self.config.release_law != self.law {
+            // ⚠ A new law: every band's times laid in again below (back to manual, as set).
+            self.law = self.config.release_law;
+            self.times = [None; MAX_BANDS];
+        }
         for slot in 0..MAX_BANDS {
             let band = self.config.band[slot];
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
@@ -1009,12 +1027,18 @@ impl Core {
                 line.set_delay(lookahead - own.min(lookahead));
             }
             self.trims[slot].set(level::from_db(band.gain_db));
-            if self.config.release_law == ReleaseLaw::Manual {
-                for follower in &mut self.followers[slot] {
-                    follower.set_times(band.attack_s, band.release_s, self.rate);
+            // ⚠ Two `exp` a follower, so only when a time moved — a block of one sample would
+            // otherwise pay them every sample.
+            let times = (band.attack_s, band.release_s);
+            if self.times[slot] != Some(times) {
+                self.times[slot] = Some(times);
+                if self.config.release_law == ReleaseLaw::Manual {
+                    for follower in &mut self.followers[slot] {
+                        follower.set_times(band.attack_s, band.release_s, self.rate);
+                    }
                 }
+                self.sustain[slot].set_time(band.release_s * 4.0, self.rate);
             }
-            self.sustain[slot].set_time(band.release_s * 4.0, self.rate);
         }
         self.input.set(level::from_db(self.config.input_db));
         self.output.set(level::from_db(self.config.output_db));
@@ -1227,6 +1251,9 @@ impl Core {
                         .copy_from_slice(&out[plan.splits..outputs]);
                 }
             }
+            // ⛔ The dry Mix blends against: the split's own sum wherever the audio was split (so
+            // a part-wet mix never combs against a phase it does not share), the input itself
+            // where it was not.
             let reference = if split_now || linear {
                 [
                     audio[0][..plan.splits].iter().sum::<f64>(),
@@ -1234,13 +1261,6 @@ impl Core {
                 ]
             } else {
                 xa
-            };
-            // ⚠ Adaptive with a solo or a mute is heard through the split, but its reference is
-            // still the untouched input — the split's all-pass is a monitoring path.
-            let reference = if config.phase == Phase::Adaptive && !linear {
-                xa
-            } else {
-                reference
             };
 
             // ── The detectors' splits ──
@@ -1278,10 +1298,9 @@ impl Core {
                         Region::Band if band.floating.is_some() => {
                             self.float_detect[slot][channel].process(source[channel])
                         }
-                        Region::Band => match (band.trigger, dk) {
-                            (Trigger::Key, Some(_)) => keyed_split[channel][place],
-                            _ => heard_split[channel][place],
-                        },
+                        // ⚠ The key's split is of the input when no key is routed.
+                        Region::Band if band.trigger == Trigger::Key => keyed_split[channel][place],
+                        Region::Band => heard_split[channel][place],
                         Region::Wide => source[channel],
                         Region::Free { .. } => {
                             let [high_pass, low_pass] = &mut self.free_detect[slot][channel];
@@ -1779,20 +1798,30 @@ mod tests {
     /// ⛔ The magnitude at one frequency, from the impulse response (exact where a sine's
     /// correlation would be a ruler coarser than the ±0.01 dB held here). `delay` is taken off.
     fn response_db_at(device: &mut dyn StockDevice, freq_hz: f64) -> f64 {
+        responses_db(device, &[freq_hz])[0]
+    }
+
+    /// [`response_db_at`] at every one of `probes`, from one impulse response.
+    fn responses_db(device: &mut dyn StockDevice, probes: &[f64]) -> Vec<f64> {
         let length = 1 << 15;
         let mut input = vec![0.0_f64; length];
         input[0] = 1.0;
         let output = render(device, &input, 128);
-        let omega = core::f64::consts::TAU * freq_hz / GATE_RATE;
-        let mut real = 0.0;
-        let mut imag = 0.0;
-        for (n, value) in output.iter().enumerate() {
-            #[allow(clippy::cast_precision_loss)]
-            let phase = omega * n as f64;
-            real += value * phase.cos();
-            imag -= value * phase.sin();
-        }
-        20.0 * real.hypot(imag).log10()
+        probes
+            .iter()
+            .map(|freq_hz| {
+                let omega = core::f64::consts::TAU * freq_hz / GATE_RATE;
+                let mut real = 0.0;
+                let mut imag = 0.0;
+                for (n, value) in output.iter().enumerate() {
+                    #[allow(clippy::cast_precision_loss)]
+                    let phase = omega * n as f64;
+                    real += value * phase.cos();
+                    imag -= value * phase.sin();
+                }
+                20.0 * real.hypot(imag).log10()
+            })
+            .collect()
     }
 
     /// The corners the probes bracket, and one either side of each.
@@ -1901,13 +1930,13 @@ mod tests {
         for phase in [0.0, 1.0, 2.0] {
             for slope in [0.0, 1.0, 2.0, 3.0, 4.0] {
                 for bands in [4.0, 6.0] {
-                    for probe in CROSSOVER_PROBES {
-                        let mut device = linear_multiband();
-                        device.set_param(multiband_device::PHASE, phase);
-                        device.set_param(multiband_device::SLOPE, slope);
-                        device.set_param(multiband_device::BANDS, bands);
-                        device.settle();
-                        let db = response_db_at(device.as_mut(), probe);
+                    let mut device = linear_multiband();
+                    device.set_param(multiband_device::PHASE, phase);
+                    device.set_param(multiband_device::SLOPE, slope);
+                    device.set_param(multiband_device::BANDS, bands);
+                    device.settle();
+                    let measured = responses_db(device.as_mut(), &CROSSOVER_PROBES);
+                    for (probe, db) in CROSSOVER_PROBES.iter().zip(measured) {
                         assert!(
                             db.abs() < 0.01,
                             "phase {phase}, slope {slope}, {bands} bands summed to {db:.5} dB at {probe} Hz"
@@ -2185,6 +2214,126 @@ mod tests {
     }
 
     #[test]
+    fn a_band_s_mid_side_balance_narrows_only_its_own_band() {
+        // ⛔ The per-band mid/side balance: band 2 at −100 % keeps only its mid, so a side tone at
+        // 400 Hz is taken away (all but the neighbours' skirts) and one at 9 kHz is left.
+        let frames = 32_768;
+        for (hz, gone) in [(400.0, true), (9_000.0, false)] {
+            let tone = crate::testing::sine(hz, 0.5, frames, GATE_RATE);
+            let negated: Vec<f64> = tone.iter().map(|s| -s).collect();
+            let mut device = linear_multiband();
+            device.set_param(extra_base(1) + extra::MID_SIDE, -100.0);
+            device.settle();
+            let (left, _) = render_stereo(device.as_mut(), &tone, &negated, 128);
+            let db = level::to_db(
+                crate::testing::magnitude_at(&left[frames / 2..], hz, GATE_RATE) / 0.5,
+            );
+            if gone {
+                assert!(db < -20.0, "the side at {hz} Hz in a mid-only band read {db:.2} dB");
+            } else {
+                assert!(db.abs() < 0.1, "the side at {hz} Hz outside the band moved {db:.2} dB");
+            }
+        }
+    }
+
+    #[test]
+    fn link_at_zero_lets_each_side_compress_on_its_own() {
+        let frames = 32_768;
+        let loud = crate::testing::sine(400.0, 0.5, frames, GATE_RATE);
+        let quiet = crate::testing::sine(400.0, 0.005, frames, GATE_RATE);
+        let right_of = |link: f64| {
+            let mut device = multiband();
+            let base = band_base(1);
+            device.set_param(base + band::THRESHOLD, -30.0);
+            device.set_param(base + band::RATIO_DOWN, 10.0);
+            device.set_param(extra_base(1) + extra::LINK, link);
+            device.settle();
+            let (_, right) = render_stereo(device.as_mut(), &loud, &quiet, 128);
+            level::to_db(crate::testing::magnitude_at(&right[frames / 2..], 400.0, GATE_RATE) / 0.005)
+        };
+        let unlinked = right_of(0.0);
+        let linked = right_of(100.0);
+        assert!(unlinked.abs() < 0.3, "unlinked, the quiet side moved {unlinked:.2} dB");
+        assert!(linked < -10.0, "linked, the quiet side moved only {linked:.2} dB");
+    }
+
+    /// The band 2 reduction, block by block, through a loud 400 Hz burst of `burst` samples and
+    /// then a quiet tone, under `law`.
+    fn recovery(law: f64, burst: usize) -> Vec<f64> {
+        let mut device = multiband();
+        let base = band_base(1);
+        device.set_param(base + band::THRESHOLD, -30.0);
+        device.set_param(base + band::RATIO_DOWN, 10.0);
+        device.set_param(base + band::RELEASE, 300.0);
+        device.set_param(multiband_device::RELEASE_MODE, law);
+        device.settle();
+        let block = 64;
+        let total = burst + 96_000;
+        let tone = crate::testing::sine(400.0, 1.0, total, GATE_RATE);
+        let mut readings = Vec::new();
+        let mut at = 0;
+        while at + block <= total {
+            let level = if at < burst { 0.5 } else { 0.003 };
+            let mut left: Vec<f64> = tone[at..at + block].iter().map(|s| s * level).collect();
+            let mut right = left.clone();
+            let mut frame = Block {
+                lanes: [&mut left, &mut right],
+                notes: &[],
+                context: crate::device::Context::default(),
+            };
+            device.process(&mut frame);
+            if at >= burst {
+                readings.push(device.reduction_db().unwrap_or(0.0));
+            }
+            at += block;
+        }
+        readings
+    }
+
+    #[test]
+    fn the_release_laws_move_the_release_as_they_say() {
+        // ⛔ Auto: after a short burst the band lets go far faster than the manual 300 ms (a
+        // transient); Dense lets go of its last decibels faster than Smooth does.
+        let after = |readings: &[f64], ms: usize| readings[ms * 48 / 64];
+        let manual = recovery(0.0, 960);
+        let auto = recovery(1.0, 960);
+        assert!(
+            after(&auto, 100) > after(&manual, 100) + 3.0,
+            "100 ms after a 20 ms burst: auto {:.2} dB, manual {:.2} dB",
+            after(&auto, 100),
+            after(&manual, 100)
+        );
+        // ⚠ The tail: from 3 dB of reduction to half a decibel.
+        let tail = |readings: &[f64]| {
+            let from = readings.iter().position(|db| *db > -3.0).unwrap_or(usize::MAX);
+            let to = readings.iter().position(|db| *db > -0.5).unwrap_or(usize::MAX);
+            to.saturating_sub(from)
+        };
+        let dense = tail(&recovery(2.0, 24_000));
+        let smooth = tail(&recovery(3.0, 24_000));
+        assert!(
+            dense * 3 < smooth * 2,
+            "dense let go of its last 3 dB in {dense} blocks, smooth in {smooth}"
+        );
+    }
+
+    #[test]
+    fn listen_trigger_plays_the_soloed_band_s_detector() {
+        // ⚠ Band 4's detector on a free range of 200–400 Hz, soloed, Listen on Trigger: a 300 Hz
+        // tone is heard, though band 4 itself holds nothing of it.
+        let mut device = multiband();
+        let more = extra_base(3);
+        device.set_param(more + extra::DETECT, 2.0);
+        device.set_param(more + extra::DETECT_LOW, 200.0);
+        device.set_param(more + extra::DETECT_HIGH, 400.0);
+        device.set_param(band_base(3) + band::STATE, 2.0);
+        device.set_param(multiband_device::LISTEN, 1.0);
+        device.settle();
+        let heard = measure_db_at(device.as_mut(), 300.0, GATE_RATE);
+        assert!(heard > -3.0, "the trigger at 300 Hz was heard at {heard:.2} dB");
+    }
+
+    #[test]
     fn the_up_and_down_mode_raises_the_quiet_and_lowers_the_loud() {
         // ⛔⛔ `devices.multiband.updown`: three bands at fixed corners, a quiet tone raised and a
         // loud one lowered toward the threshold; Depth at zero is the input; each stage switched
@@ -2214,10 +2363,12 @@ mod tests {
         let no_down = measure_db_at_level(set(100.0, false, true).as_mut(), 1_000.0, -3.0);
         assert!(no_down > -0.2, "the downward stage switched off still cut {no_down:.2} dB");
         // ⚠ Its corners are its own, whatever the crossover controls say.
-        let mut device = set(100.0, true, true);
-        device.set_param(multiband_device::CROSSOVER_1, 400.0);
-        let config = Multiband::new(registry::find("multiband").expect("roster")).config();
+        let mut fixed = Multiband::new(registry::find("multiband").expect("roster"));
+        fixed.set_param(multiband_device::MODE, 1.0);
+        fixed.set_param(multiband_device::CROSSOVER_1, 400.0);
+        let config = fixed.config();
         assert_eq!(config.corners[..2], UP_AND_DOWN_CORNERS);
+        assert_eq!(config.bands, 3);
         // ⚠ Time scales every attack and release.
         let mut timed = Multiband::new(registry::find("multiband").expect("roster"));
         timed.set_param(multiband_device::TIME, 200.0);
@@ -2268,11 +2419,12 @@ mod tests {
 
     #[test]
     fn the_mix_control_does_not_comb_against_its_own_dry() {
+        let probes = [110.0, 120.0, 130.0, 790.0, 800.0, 810.0, 5_000.0];
         for mix in [0.0, 25.0, 50.0, 75.0] {
-            for probe in [110.0, 120.0, 130.0, 790.0, 800.0, 810.0, 5_000.0] {
-                let mut device = linear_multiband();
-                device.set_param(multiband_device::MIX, mix);
-                let db = response_db_at(device.as_mut(), probe);
+            let mut device = linear_multiband();
+            device.set_param(multiband_device::MIX, mix);
+            device.settle();
+            for (probe, db) in probes.iter().zip(responses_db(device.as_mut(), &probes)) {
                 assert!(db.abs() < 0.01, "at {mix} % mix, {probe} Hz read {db:.5} dB");
             }
         }
@@ -2297,10 +2449,23 @@ mod tests {
         let (_, double) = at(200.0, 0.0);
         assert!(full < -10.0, "100 % changed the band by {full:.2} dB");
         assert!((double - 2.0 * full).abs() < 0.5, "200 % gave {double:.2} where 100 % gave {full:.2}");
-        // ⚠ Delta is what the band took away: a tone 20 dB over a 4:1 lost 15 dB, so the delta is
-        // nearly the whole tone, inverted.
-        let (delta, _) = at(100.0, 2.0);
-        assert!(delta > -1.5, "the delta of a deep cut read {delta:.2} dB");
+        // ⛔ Delta is exactly what changed: the output less the delta is the untouched split (Mix
+        // at zero), sample for sample.
+        let input = noise(16_000, 0.3, 21);
+        let run = |listen: f64, mix: f64| {
+            let mut device = multiband();
+            device.set_param(base + band::THRESHOLD, -40.0);
+            device.set_param(base + band::RATIO_DOWN, 4.0);
+            device.set_param(multiband_device::LISTEN, listen);
+            device.set_param(multiband_device::MIX, mix);
+            device.settle();
+            render(device.as_mut(), &input, 256)
+        };
+        let (wet, delta, dry) = (run(0.0, 100.0), run(2.0, 100.0), run(0.0, 0.0));
+        for n in 0..input.len() {
+            assert!((wet[n] - delta[n] - dry[n]).abs() < 1e-12, "at {n}");
+        }
+        assert!(delta.iter().any(|sample| sample.abs() > 0.01), "the delta was silent");
     }
 
     #[test]
@@ -2340,5 +2505,60 @@ mod tests {
     #[test]
     fn multiband_makes_no_sound_out_of_silence() {
         assert!(silence_in_silence_out("multiband"));
+    }
+
+    /// ⚠ **What the heaviest settings cost**, printed (`--ignored --nocapture`): a measurement for
+    /// the report and TASK-636's budget, not a gate (a clock under load is not one).
+    #[test]
+    #[ignore = "a measurement, read by hand"]
+    fn what_the_heaviest_settings_cost() {
+        let block = 128;
+        let seconds = 4.0;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frames = (seconds * GATE_RATE) as usize;
+        let input = noise(frames, 0.3, 5);
+        for (name, settings) in [
+            ("4 bands, minimum (defaults)", vec![]),
+            (
+                "6 bands, minimum, 48 dB/oct",
+                vec![(multiband_device::BANDS, 6.0), (multiband_device::SLOPE, 4.0)],
+            ),
+            (
+                "6 bands, adaptive, 48 dB/oct, 2 floating",
+                vec![
+                    (multiband_device::BANDS, 6.0),
+                    (multiband_device::SLOPE, 4.0),
+                    (multiband_device::PHASE, 2.0),
+                    (extra_base(4) + extra::FLOATING, 1.0),
+                    (extra_base(5) + extra::FLOATING, 1.0),
+                ],
+            ),
+            (
+                "6 bands, linear",
+                vec![(multiband_device::BANDS, 6.0), (multiband_device::PHASE, 1.0)],
+            ),
+            (
+                "6 bands, linear, 4x, lookahead 20 ms",
+                vec![
+                    (multiband_device::BANDS, 6.0),
+                    (multiband_device::PHASE, 1.0),
+                    (multiband_device::OVERSAMPLING, 2.0),
+                    (multiband_device::LOOKAHEAD, 20.0),
+                ],
+            ),
+        ] {
+            let mut device = multiband();
+            for (index, value) in &settings {
+                device.set_param(*index, *value);
+            }
+            device.settle();
+            let started = std::time::Instant::now();
+            let _ = render(device.as_mut(), &input, block);
+            let spent = started.elapsed().as_secs_f64();
+            println!(
+                "{name}: {:.2} % of one core in real time",
+                100.0 * spent / seconds
+            );
+        }
     }
 }

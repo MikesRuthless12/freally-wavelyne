@@ -842,9 +842,10 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
 ///
 /// ⛔ **TASK-626**: Mode gained Highs (appended; an old project's Split and Wide are what they
 /// were), `shape_sense` became Voice Sense (its id kept: the detector it tuned is gone — the
-/// patents file's D4 — and the voice detection's strictness took its place), and eight controls
+/// patents file's D4 — and the voice detection's strictness took its place), and nine controls
 /// were appended after Mix, each defaulting to what the device did before (Level detection, no
-/// lookahead, linked, stereo, the input, a band-pass, no full band, no oversampling).
+/// lookahead, linked, stereo, the input, a band-pass, no full band, no oversampling, the
+/// minimum-phase split).
 const DE_ESSER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
@@ -969,6 +970,7 @@ const DE_ESSER_PARAMS: &[ParamSpec] = &[
         0,
     ),
     ParamSpec::choice("oversampling", "Oversampling", &["Off", "2x", "4x"], 0.0),
+    ParamSpec::choice("split_phase", "Split Phase", &["Minimum", "Linear"], 0.0),
 ];
 
 /// triode's controls, in panel order.

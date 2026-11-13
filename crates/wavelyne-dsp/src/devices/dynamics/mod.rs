@@ -276,10 +276,11 @@ mod tests {
                 "detect_shape",
                 "full_band",
                 "oversampling",
+                "split_phase",
             ],
         );
         assert_eq!(de_esser::MIX, 9);
-        assert_eq!(de_esser::OVERSAMPLING, 17);
+        assert_eq!(de_esser::SPLIT_PHASE, 18);
     }
 
     #[test]
