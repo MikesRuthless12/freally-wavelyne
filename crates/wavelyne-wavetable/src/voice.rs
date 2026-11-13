@@ -191,12 +191,28 @@ struct OscTick {
     laid_from: Option<unison::Settings>,
     /// The glided values behind the ramps.
     glides: [Glided; 6],
-    /// ⛔ The sounding kind's own controls this tick (`params::kinds::controls_of`).
+}
+
+/// ⛔ One main oscillator's kind's own controls, for one tick (`params::kinds::controls_of`) —
+/// kept beside [`OscTick`] rather than in it, which a segment copies.
+#[derive(Clone, Copy, Debug)]
+struct KindTick {
+    /// The controls, as ramps across the tick.
     controls: [Ramp; KIND_CONTROLS],
     /// The glided values behind them.
-    control_glides: [Glided; KIND_CONTROLS],
+    glides: [Glided; KIND_CONTROLS],
     /// The kind those glides were last read for — a kind switched in starts its own still.
-    controls_for: Option<KindId>,
+    kind: Option<KindId>,
+}
+
+impl Default for KindTick {
+    fn default() -> Self {
+        Self {
+            controls: [Ramp::default(); KIND_CONTROLS],
+            glides: [Glided::default(); KIND_CONTROLS],
+            kind: None,
+        }
+    }
 }
 
 impl Default for OscTick {
@@ -216,9 +232,6 @@ impl Default for OscTick {
             layout: Layout::default(),
             laid_from: None,
             glides: [Glided::default(); 6],
-            controls: [Ramp::default(); KIND_CONTROLS],
-            control_glides: [Glided::default(); KIND_CONTROLS],
-            controls_for: None,
         }
     }
 }
@@ -374,6 +387,8 @@ pub(crate) struct Voice {
     lfo1: f64,
     /// The oscillators, this tick.
     osc: [OscTick; OSCILLATORS],
+    /// Each oscillator's kind's own controls, this tick.
+    kind_controls: [KindTick; OSCILLATORS],
     /// The sub, this tick.
     sub: SourceTick,
     /// The noise, this tick.
@@ -424,6 +439,7 @@ impl Default for Voice {
             release_from: 1.0,
             lfo1: 0.0,
             osc: [OscTick::default(); OSCILLATORS],
+            kind_controls: [KindTick::default(); OSCILLATORS],
             sub: SourceTick::default(),
             noise: SourceTick::default(),
             filters: [FilterTick::default(); 2],
@@ -809,26 +825,27 @@ impl Voice {
             // ⛔ The kind's own controls, read through the matrix, handed over once a tick.
             if let Some((first_index, count)) = params::kinds::controls_of(kind, oscillator) {
                 let count = count.min(KIND_CONTROLS);
-                let still = first || tick.controls_for != Some(kind);
-                tick.controls_for = Some(kind);
+                let own = &mut self.kind_controls[oscillator];
+                let still = first || own.kind != Some(kind);
+                own.kind = Some(kind);
                 for field in 0..count {
                     let index = first_index + field;
                     let value = v(index);
                     let selector = params::PARAMS
                         .get(index)
                         .is_some_and(|param| param.unit == params::Unit::Choice);
-                    tick.controls[field] = if selector {
-                        tick.control_glides[field].last = value;
+                    own.controls[field] = if selector {
+                        own.glides[field].last = value;
                         Ramp::hold(value)
                     } else {
-                        tick.control_glides[field].to(value, still)
+                        own.glides[field].to(value, still)
                     };
                 }
                 if let Some(kinds) = devices.kinds.get_mut(oscillator) {
                     kinds[kind as usize].controls(
                         slot,
                         &KindControls {
-                            values: &tick.controls[..count],
+                            values: &own.controls[..count],
                             tempo_bpm: shared.tempo_bpm,
                         },
                     );
