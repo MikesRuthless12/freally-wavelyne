@@ -814,7 +814,8 @@ mod tests {
     #[test]
     fn a_formulas_table_is_its_closed_form_to_the_bit() {
         // ⛔⛔ TASK-663's Verify: a formula's table against its closed form.
-        let cases: [(&str, fn(f64, f64) -> f64); 4] = [
+        type ClosedForm = fn(f64, f64) -> f64;
+        let cases: [(&str, ClosedForm); 4] = [
             ("sin(2 * pi * x)", |x, _| {
                 (2.0 * core::f64::consts::PI * x).sin()
             }),

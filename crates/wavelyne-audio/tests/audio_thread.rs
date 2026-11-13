@@ -4686,7 +4686,7 @@ fn wavelyne_wavetable_plays_an_edited_table_allocating_nothing() {
     // counter, 32 voices of three 8-copy oscillators swept through every frame while keys go
     // down and up. ⚠ The editing and the loading are off the audio thread, outside the window.
     use wavelyne_dsp::device::{
-        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote,
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
     };
     use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
     use wavelyne_dsp::devices::wavetable::tables::editor::{Command, MorphBy, Point, TableEditor};

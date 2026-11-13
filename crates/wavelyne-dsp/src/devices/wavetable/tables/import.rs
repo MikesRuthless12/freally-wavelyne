@@ -14,14 +14,18 @@ use wavelyne_wavetable::table::FRAME;
 use super::Fft;
 use crate::sample::SampleData;
 
-/// ⛔ The lowest pitch a table is cut from: a low bass's fundamental.
-pub const LOWEST_HZ: f32 = 20.0;
+/// ⛔ The lowest pitch a table is cut from: the piano's lowest A.
+pub const LOWEST_HZ: f32 = 27.5;
 
 /// ⛔ The highest: well above any voice, under a cycle of a few samples.
 pub const HIGHEST_HZ: f32 = 4_000.0;
 
-/// Samples between two pitch readings.
+/// The fewest samples between two pitch readings.
 const HOP: usize = 256;
+
+/// ⛔ The most readings a track takes: a long file is read more sparsely, so the work is bounded
+/// (an unpitched window costs YIN every lag it looks at).
+pub const MAX_READINGS: usize = 1_000;
 
 /// ⛔ A file's two channels as one: their average where it has two, its one where it has one.
 #[must_use]
@@ -35,26 +39,30 @@ pub fn mono(sample: &SampleData) -> Vec<f32> {
 }
 
 /// ⛔⛔ **A channel's pitch over time**, by YIN over [`LOWEST_HZ`] to [`HIGHEST_HZ`]: a reading
-/// every [`HOP`] samples of the window centred there.
+/// of the window centred every [`HOP`] samples — or sparser, so a long file takes at most
+/// [`MAX_READINGS`].
 #[must_use]
 pub fn pitch_track(samples: &[f32], rate: f64) -> PitchTrack {
     #[allow(clippy::cast_possible_truncation)]
     let rate_f32 = rate as f32;
+    // ⚠ Exactly two and a half of the longest period, not the next power of two: YIN's work on
+    // a window grows with its length times the longest lag.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let window = ((rate_f32 / LOWEST_HZ * 2.5).ceil() as usize).next_power_of_two();
+    let window = ((rate_f32 / LOWEST_HZ * 2.5).ceil() as usize).max(64);
     let mut yin = Yin::with_range(rate_f32, window, LOWEST_HZ, HIGHEST_HZ);
     let window = yin.window();
+    let hop = HOP.max(samples.len().div_ceil(MAX_READINGS));
     let mut padded = vec![0.0_f32; samples.len() + window];
     padded[window / 2..window / 2 + samples.len()].copy_from_slice(samples);
-    let hz = (0..samples.len().div_ceil(HOP))
+    let hz = (0..samples.len().div_ceil(hop))
         .map(|i| {
             padded
-                .get(i * HOP..i * HOP + window)
+                .get(i * hop..i * hop + window)
                 .and_then(|frame| yin.detect(frame))
                 .map(|(hz, _)| f64::from(hz))
         })
         .collect();
-    PitchTrack { hop: HOP, hz }
+    PitchTrack { hop, hz }
 }
 
 /// ⛔⛔ **A file into a table** by `method`, its channels as one, at most `wanted` frames.
@@ -160,6 +168,10 @@ mod tests {
         }
         // Silence has none.
         assert!(pitch_track(&vec![0.0; 22_050], RATE).median().is_none());
+        // A long file is read more sparsely, and still heard.
+        let long = pitch_track(&tone(98.0, 30.0), RATE);
+        assert!(long.hz.len() <= MAX_READINGS, "{}", long.hz.len());
+        assert!((long.median().expect("a pitch") - 98.0).abs() < 1.0);
     }
 
     #[test]

@@ -150,7 +150,7 @@ impl Frames {
     /// [`EditError::NotANumber`] for a sample that is not a number.
     pub fn from_samples(samples: &[f32]) -> Result<Self, EditError> {
         let count = samples.len() / FRAME;
-        if count == 0 || count > MAX_FRAMES || samples.len() % FRAME != 0 {
+        if count == 0 || count > MAX_FRAMES || !samples.len().is_multiple_of(FRAME) {
             return Err(EditError::WrongLength);
         }
         if samples.iter().any(|value| !value.is_finite()) {
