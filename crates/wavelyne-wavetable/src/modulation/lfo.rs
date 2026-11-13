@@ -136,7 +136,7 @@ impl LfoMode {
 
     /// Whether the mode counts from a note (rather than the clock or the song).
     #[must_use]
-    pub const fn from_note(self) -> bool {
+    pub const fn counts_from_note(self) -> bool {
         !matches!(self, Self::Free | Self::SongPosition)
     }
 }

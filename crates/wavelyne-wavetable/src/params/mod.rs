@@ -388,6 +388,9 @@ pub const COUNT: usize = base(BlockId::Appendix) + BlockId::Appendix.params().le
 const UNSET: ParamDef = ParamDef::percent("", "", 0.0, 1.0, 0.0);
 
 /// ⛔ **Every control, in panel and storage order** — the blocks laid end to end.
+// ⚠ A const, large: built at compile time and read by const code (the device converts it at
+// compile time), and every reader indexes it through a reference, so it is never copied.
+#[allow(clippy::large_const_arrays)]
 pub const PARAMS: [ParamDef; COUNT] = {
     let mut out = [UNSET; COUNT];
     let mut at = 0;

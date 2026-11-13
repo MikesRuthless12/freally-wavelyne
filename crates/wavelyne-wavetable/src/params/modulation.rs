@@ -935,6 +935,8 @@ const GLOBALS: [ParamDef; FIELDS - ENVELOPE_SCALE] = [
 ];
 
 /// ⛔ The block, laid out as the module header says.
+// ⚠ A const, large: read only through `PARAMS`, a reference, at compile time.
+#[allow(clippy::large_const_arrays)]
 const TABLE: [ParamDef; FIELDS] = {
     let mut out = [SEEDED[0]; FIELDS];
     let mut at = 0;

@@ -735,8 +735,17 @@ impl Voice {
 
         // The four envelopes.
         let variation = self.bank.variation();
-        let all: [EnvelopeTimes; 4] =
-            std::array::from_fn(|n| envelope_times(n, &v, shared.tempo_bpm, variation[3]));
+        // ⚠ Envelopes 2–4 run only while something reads them (TASK-675's budget).
+        let uses = shared.modulation.uses;
+        #[allow(clippy::cast_possible_truncation)]
+        let active: [bool; 4] = std::array::from_fn(|n| n == 0 || uses.has(SourceId(n as u16 + 1)));
+        let all: [EnvelopeTimes; 4] = std::array::from_fn(|n| {
+            if active[n] {
+                envelope_times(n, &v, shared.tempo_bpm, variation[3])
+            } else {
+                EnvelopeTimes::default()
+            }
+        });
         let extras: [(f64, usize); 4] =
             std::array::from_fn(|n| envelope_extras(n, &v, self.velocity));
         self.times = all[0];
@@ -745,6 +754,7 @@ impl Voice {
             &all,
             extras.map(|(scale, _)| scale),
             extras.map(|(_, retrigger)| retrigger),
+            [active[1], active[2], active[3]],
             rate,
         );
         // ⛔ The voice's own seeded variation: its pan, its tuning, its cutoffs.

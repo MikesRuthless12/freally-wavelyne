@@ -188,8 +188,10 @@ mod tests {
         tag[1] = 9;
         assert!(Envelopes::decode(&tag).is_err());
         // A voice table value out of range.
-        let mut table = Envelopes::default();
-        table.voice_table = vec![[0.0, 0.0]];
+        let table = Envelopes {
+            voice_table: vec![[0.0, 0.0]],
+            ..Envelopes::default()
+        };
         let mut wild = table.encode();
         let last = wild.len() - 1;
         wild[last] = 0x7F;

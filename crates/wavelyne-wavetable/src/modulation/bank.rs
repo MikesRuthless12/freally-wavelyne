@@ -258,6 +258,8 @@ pub(crate) struct Bank {
     envelopes: [Envelope; ENVELOPE_COUNT - 1],
     /// Their times, this tick.
     times: [EnvelopeTimes; ENVELOPE_COUNT - 1],
+    /// ⚠ Which of them something reads — only those run.
+    active: [bool; ENVELOPE_COUNT - 1],
     /// Each envelope's velocity scale as a source.
     scale: [f64; ENVELOPE_COUNT],
     /// Each envelope's retrigger choice, as of the last tick.
@@ -305,6 +307,7 @@ impl Default for Bank {
         Self {
             envelopes: [Envelope::default(); ENVELOPE_COUNT - 1],
             times: [EnvelopeTimes::default(); ENVELOPE_COUNT - 1],
+            active: [false; ENVELOPE_COUNT - 1],
             scale: [1.0; ENVELOPE_COUNT],
             retrigger: [0; ENVELOPE_COUNT],
             lfos: [0.0; LFO_COUNT],
@@ -416,8 +419,10 @@ impl Bank {
     /// ⛔ One sample of envelopes 2–4. The audio thread.
     #[inline]
     pub(crate) fn advance(&mut self) {
-        for envelope in &mut self.envelopes {
-            envelope.advance();
+        for (envelope, active) in self.envelopes.iter_mut().zip(self.active) {
+            if active {
+                envelope.advance();
+            }
         }
     }
 
@@ -463,12 +468,16 @@ impl Bank {
         times: &[EnvelopeTimes; ENVELOPE_COUNT],
         scale: [f64; ENVELOPE_COUNT],
         retrigger: [usize; ENVELOPE_COUNT],
+        active: [bool; ENVELOPE_COUNT - 1],
         rate: f64,
     ) {
         for (n, envelope) in self.envelopes.iter_mut().enumerate() {
-            self.times[n] = times[n + 1];
-            envelope.set_times(&self.times[n], rate);
+            if active[n] {
+                self.times[n] = times[n + 1];
+                envelope.set_times(&self.times[n], rate);
+            }
         }
+        self.active = active;
         self.scale = scale;
         self.retrigger = retrigger;
     }
@@ -593,11 +602,15 @@ impl Bank {
             };
             let time = LfoTime {
                 elapsed,
-                age: if mode.from_note() { reference } else { own },
+                age: if mode.counts_from_note() {
+                    reference
+                } else {
+                    own
+                },
                 released_ago,
             };
             let salt = (n as u64 + 1).wrapping_mul(0x1F01);
-            let seed = if voices == 0 && mode.from_note() {
+            let seed = if voices == 0 && mode.counts_from_note() {
                 self.seed ^ salt
             } else {
                 shared.seed ^ salt
