@@ -151,7 +151,12 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Monitor, Level Match, Active and Link (Tone, Blend, Output, Attack, Decay, Quality,
         // Character, Oversample, High Pass, Crossover, Input, Strength and the two crossovers were
         // already labels). Translated into all 17 catalogues in the same change.
-        821,
+        // ⚠ +20 with Wavelyne Limiter's flagship controls (TASK-624): Transient Link, Release
+        // Link, Unity Gain, Noise Shaping, Loudness Target, Loudness Scale, Loudness View, Meter,
+        // Auto Reset, Multiband, Crossover 4, Band 5 Gain, Band 1–5 Priority, Separation, Band
+        // Solo and Priority Link (its Attack, DC Filter, Bit Depth, Dither, Crossover 1–3 and
+        // Band 1–4 Gain were already labels). Translated in the fragment `m12-limiter.json`.
+        841,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

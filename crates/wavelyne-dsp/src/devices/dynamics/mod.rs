@@ -236,9 +236,56 @@ mod tests {
                 "character",
                 "oversample",
                 "delta",
+                // ⚠ TASK-624, appended.
+                "attack",
+                "transient_link",
+                "release_link",
+                "unity_gain",
+                "dc_filter",
+                "bit_depth",
+                "dither",
+                "noise_shaping",
+                "loudness_target",
+                "loudness_scale",
+                "loudness_view",
+                "meter",
+                "auto_reset",
+                "multiband",
+                "crossover1",
+                "crossover2",
+                "crossover3",
+                "crossover4",
+                "band1_gain",
+                "band2_gain",
+                "band3_gain",
+                "band4_gain",
+                "band5_gain",
+                "band1_priority",
+                "band2_priority",
+                "band3_priority",
+                "band4_priority",
+                "band5_priority",
+                "separation",
+                "band_solo",
+                "priority_link",
             ],
         );
         assert_eq!(limiter::DELTA, 6);
+        assert_eq!(limiter::ATTACK, 7);
+        assert_eq!(limiter::NOISE_SHAPING, 14);
+        assert_eq!(
+            [
+                limiter::LOUDNESS_TARGET,
+                limiter::LOUDNESS_SCALE,
+                limiter::LOUDNESS_VIEW,
+                limiter::METER,
+            ],
+            [15, 16, 17, 18]
+        );
+        assert_eq!(limiter::MULTIBAND, 20);
+        assert_eq!(limiter::BAND_GAIN_1, 25);
+        assert_eq!(limiter::BAND_PRIORITY_1, 30);
+        assert_eq!(limiter::PRIORITY_LINK, 37);
         check(
             "transient_shaper",
             &[

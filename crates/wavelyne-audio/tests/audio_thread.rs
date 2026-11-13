@@ -4460,3 +4460,113 @@ fn the_low_end_pair_allocates_nothing_on_its_own_paths() {
         );
     }
 }
+
+#[test]
+fn the_limiter_allocates_nothing_on_its_own_paths() {
+    // ⛔⛔ **TASK-624: `no_alloc` over Wavelyne Limiter's every path** — the ones the roster
+    // sweeps, which build it at its defaults and move one control at a time, cannot reach in
+    // turn: each of the eight algorithms (Dense's oversampled pre-clip among them), every
+    // detector factor to 32×, the links, unity gain, the DC filter, the requantiser at every
+    // depth with each dither and shaping, the meter run, paused and reset, the multiband mode
+    // with its crossovers, gains, priorities, separation and solo, and an outside key — every
+    // control turned ON THE AUDIO THREAD between blocks, as an automation lane turns it, and the
+    // transport stopped and started for the meter's auto reset. ⚠ Warmed outside the window.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("limiter").expect("on the roster");
+    let steps: &[(&str, f64)] = &[
+        ("gain", 12.0),
+        ("character", 1.0),
+        ("character", 2.0),
+        ("character", 3.0),
+        ("oversample", 4.0),
+        ("character", 4.0),
+        ("character", 5.0),
+        ("oversample", 5.0),
+        ("character", 6.0),
+        ("attack", 120.0),
+        ("character", 7.0),
+        ("transient_link", 20.0),
+        ("release_link", 60.0),
+        ("unity_gain", 1.0),
+        ("dc_filter", 1.0),
+        ("bit_depth", 5.0),
+        ("noise_shaping", 1.0),
+        ("noise_shaping", 2.0),
+        ("noise_shaping", 3.0),
+        ("dither", 2.0),
+        ("bit_depth", 7.0),
+        ("dither", 0.0),
+        ("meter", 1.0),
+        ("meter", 2.0),
+        ("meter", 0.0),
+        ("lookahead", 10.0),
+        ("multiband", 1.0),
+        ("crossover1", 300.0),
+        ("crossover2", 250.0),
+        ("crossover4", 16_000.0),
+        ("band3_gain", 6.0),
+        ("band2_priority", -12.0),
+        ("priority_link", 1.0),
+        ("separation", 0.0),
+        ("separation", 100.0),
+        ("band_solo", 3.0),
+        ("band_solo", 0.0),
+        ("oversample", 0.0),
+        ("delta", 1.0),
+        ("multiband", 0.0),
+        ("character", 5.0),
+    ];
+    let mut device: Box<dyn StockDevice> =
+        registry::build_with("limiter", &[], 48_000.0, FRAMES).expect("it builds");
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut key = vec![0.0_f64; FRAMES];
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize, rolling: bool, keyed: bool| {
+        for n in 0..FRAMES {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            let x = 1.4f64.mul_add(
+                (core::f64::consts::TAU * 110.0 * t).sin(),
+                0.4 * (core::f64::consts::TAU * 7_000.0 * t).sin(),
+            );
+            lanes[n] = x;
+            lanes[FRAMES + n] = (-0.8f64).mul_add(x, 0.1);
+            key[n] = 2.0 * (core::f64::consts::TAU * 55.0 * t).sin();
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: &[],
+            context: Context {
+                sample_rate: 48_000.0,
+                rolling,
+                ..Context::default()
+            },
+        };
+        if keyed {
+            device.process_keyed(&mut frame, [&key[..], &key[..]]);
+        } else {
+            device.process(&mut frame);
+        }
+    };
+    for block in 0..8 {
+        run(&mut device, block, true, false);
+    }
+    let ((), counted) = armed(|| {
+        for (at, (id, value)) in steps.iter().enumerate() {
+            device.set_param(spec.index_of(id).expect("a control"), *value);
+            for block in 0..4 {
+                // ⚠ Every fifth step stopped and started (the meter's auto reset), every third
+                // keyed by another track.
+                let rolling = !(at.is_multiple_of(5) && block == 0);
+                run(&mut device, 8 + at * 4 + block, rolling, at.is_multiple_of(3));
+            }
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Limiter allocated on the audio thread with its controls turned: {counted:?}"
+    );
+}

@@ -257,6 +257,9 @@ const ALONE = [
   'wave_two_grain_layers_within_its_budget',
   'wave_two_storm_within_its_budget',
   'the_pair_within_its_budget',
+  // ⚠ TASK-624: Wavelyne Limiter's CPU at its heaviest (Dense at 32×, the five-band mode at
+  // 32×), the mean held under a quarter of a 128-frame block — a clock, swamped by a neighbour.
+  'the_limiter_within_its_budget',
   // ⚠ TASK-638: the performance meter's per-track timing, held to 1 % of a 128-frame block — the
   // timing on against off, block by block on one plan, each block its least over five passes. A
   // difference of two means of about a microsecond, which a neighbour in the lanes would swamp.

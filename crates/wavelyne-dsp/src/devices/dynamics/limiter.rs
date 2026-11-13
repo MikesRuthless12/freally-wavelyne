@@ -1,192 +1,65 @@
-use super::{limiter, ms_to_samples, MAX_LOOKAHEAD_MS};
-use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::{DryPath, Params};
+//! `Wavelyne Limiter` — the true-peak limiter and mastering maximizer (TASK-624: the eight
+//! algorithms, the links apart, true peak to 32×, unity gain, the loudness meter, dither, the DC
+//! filter, the multiband mode, delta and an outside key).
+//!
+//! ## ⛔⛔ The design-arounds it is built to (the patents check, M12–M14)
+//!
+//! - **D6, one gain path** ([`envelope`]): the true-peak detector on the input, one sliding-window
+//!   minimum over the look-ahead, one envelope (its transient and release recoveries both read
+//!   that one held gain), one ramp, one gain on the delayed input. ⛔ Never a gain whose delayed
+//!   output is searched again for a second, faster gain. The only thing after the gain is a
+//!   static clipper with no delay line and no gain of its own.
+//! - **D6b, the multiband mode**: each band's gain from its own INPUT split (its detector hearing
+//!   the other bands' input splits by the Separation), the bands summed, then the static
+//!   oversampled clipper as the final guard. ⛔ No look-ahead gain over the summed bands.
+//!   ⚠ **Its honest limit**: at no Separation the five gains are one and the ceiling holds as the
+//!   wideband limiter's does; apart, the bands can sum over it, and a clip then a band-limit
+//!   rings past the level it clipped at — so the guard sits `2.2·√separation` dB under the
+//!   ceiling (measured: programme held by BS.1770 at 25, 50 and 100 %, at a few tenths of a
+//!   decibel of loudness), samples are held exactly, and the test set's pathological signals can
+//!   still ring a little over (`with_separation_the_guard_holds_the_sum` prints them). A joint
+//!   solution over the bands is the reference's way and waits on the attorney (D6b).
+//! - **D7, the algorithms**: the producer picks one of eight fixed envelope laws. ⛔ Nothing makes
+//!   several candidate envelopes and scores them against a model of hearing.
+//!
+//! ## ⛔⛔ Its detector and its hold are the studio's — TASK-411
+//!
+//! *"The name stays, the better DSP goes inside"* (the owner, 2026-11-04). The detector is the
+//! BS.1770 meter's interpolator (`wavelyne_studio::loudness::TruePeak`) at the panel's factor —
+//! 4× is the meter's own, tap for tap, and 8×, 16× and 32× read every point it reads and more —
+//! aimed 0.02 dB under the ceiling, the needed gain held from the first sample a between-sample
+//! peak is made of to the last (the look-ahead and the interpolator's eleven-sample span) and
+//! ramped down over the look-ahead less that span, so it is down before the first of those
+//! samples comes out. ⚠ 1× reads the samples alone and 2× the points halfway between them: the
+//! sample-peak and the halfway domains, for a producer who asks for them.
+//!
+//! ## ⛔ Old projects sound as they did
+//!
+//! Every control past `delta` is appended, and its default is the limiter as it was: full links,
+//! no attack, no unity gain, no DC filter, no requantisation, wideband. The algorithms' first
+//! three are the three characters it had, at their indices, with their law to the bit
+//! (`the_three_old_characters_render_as_they_always_did`).
+
+mod bands;
+mod envelope;
+#[cfg(test)]
+mod tests;
+
+use super::{gain_reduction_db, ms_to_samples, MAX_LOOKAHEAD_MS};
+use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
+use crate::devices::{DryPath, Params, Smoothed};
+use crate::dither::{Noise, Requantiser, Shaping};
+use crate::filter::DcBlocker;
 use crate::level;
-use wavelyne_studio::loudness::TruePeak;
+use crate::oversample::Oversampler;
+use crate::rng;
+use crate::shaper::Curve;
+use bands::{Tree, BANDS, CROSSOVERS};
+use envelope::{coefficient, Law, Pair, Voicing, MAX_HOLD_MS, VOICINGS};
+use wavelyne_studio::loudness::{LoudnessMeter, TruePeak};
 
-/// ⛔ **The smallest of the last `window` values**, per sample, in constant
-/// amortised time and without allocating after [`Self::prepare`].
-///
-/// ▶ A monotonic queue: every value that can never be the minimum again — one
-/// with a smaller value arriving after it — is dropped as it is overtaken, so
-/// the front is always the answer. `Wavelyne Limiter`'s look-ahead hold.
-#[derive(Clone, Debug, Default)]
-struct WindowMin {
-    /// The queue's values, a ring.
-    values: Vec<f64>,
-    /// When each arrived, by [`Self::clock`].
-    stamps: Vec<u64>,
-    /// The front of the queue — increasing, masked into the ring.
-    head: usize,
-    /// One past the back.
-    tail: usize,
-    /// The ring's length less one.
-    mask: usize,
-    /// How many values have been pushed.
-    clock: u64,
-}
-
-impl WindowMin {
-    /// Room for a window of up to `capacity`.
-    fn prepare(&mut self, capacity: usize) {
-        let size = (capacity + 2).next_power_of_two();
-        self.values = vec![1.0; size];
-        self.stamps = vec![0; size];
-        self.mask = size - 1;
-        self.reset();
-    }
-
-    /// Empty it.
-    fn reset(&mut self) {
-        self.head = 0;
-        self.tail = 0;
-        self.clock = 0;
-    }
-
-    /// Push `value` and answer the smallest of the last `window` pushed.
-    fn push(&mut self, value: f64, window: usize) -> f64 {
-        if self.values.is_empty() {
-            return value;
-        }
-        while self.tail > self.head && self.values[(self.tail - 1) & self.mask] >= value {
-            self.tail -= 1;
-        }
-        self.values[self.tail & self.mask] = value;
-        self.stamps[self.tail & self.mask] = self.clock;
-        self.tail += 1;
-        // ⚠ The queue holds at most `window` entries, and the ring one more.
-        let window = window.clamp(1, self.mask) as u64;
-        while self.clock - self.stamps[self.head & self.mask] >= window {
-            self.head += 1;
-        }
-        self.clock += 1;
-        self.values[self.head & self.mask]
-    }
-}
-
-/// ⛔ **The mean of the last `window` values**, per sample — `Wavelyne Limiter`'s
-/// attack ramp. Values before the first push count as one: unity gain.
-#[derive(Clone, Debug, Default)]
-struct WindowMean {
-    /// The last values, a ring.
-    values: Vec<f64>,
-    /// Where the next is written.
-    cursor: usize,
-    /// The ring's length less one.
-    mask: usize,
-    /// The window it averages over.
-    window: usize,
-    /// The running sum of the window.
-    sum: f64,
-}
-
-impl WindowMean {
-    /// Room for a window of up to `capacity`.
-    fn prepare(&mut self, capacity: usize) {
-        let size = (capacity + 1).next_power_of_two();
-        self.values = vec![1.0; size];
-        self.mask = size - 1;
-        self.window = 1;
-        self.reset();
-    }
-
-    /// Back to unity.
-    fn reset(&mut self) {
-        self.values.fill(1.0);
-        self.cursor = 0;
-        #[allow(clippy::cast_precision_loss)]
-        let sum = self.window as f64;
-        self.sum = sum;
-    }
-
-    /// The sum of the last `window` values, from scratch.
-    fn resum(&self, window: usize) -> f64 {
-        (1..=window)
-            .map(|back| self.values[(self.cursor + self.values.len() - back) & self.mask])
-            .sum()
-    }
-
-    /// Push `value` and answer the mean of the last `window` pushed.
-    fn push(&mut self, value: f64, window: usize) -> f64 {
-        if self.values.is_empty() {
-            return value;
-        }
-        let window = window.clamp(1, self.values.len());
-        if window != self.window {
-            // ⚠ The look-ahead moved: re-sum once rather than carry a sum of
-            // the wrong length.
-            self.window = window;
-            self.sum = self.resum(window);
-        }
-        let leaving = self.values[(self.cursor + self.values.len() - window) & self.mask];
-        self.values[self.cursor] = value;
-        self.sum += value - leaving;
-        self.cursor = (self.cursor + 1) & self.mask;
-        if self.cursor == 0 {
-            // ⚠ Once a lap, from scratch — so rounding in the running sum
-            // cannot drift for the length of a session.
-            self.sum = self.resum(window);
-        }
-        #[allow(clippy::cast_precision_loss)]
-        let mean = self.sum / window as f64;
-        mean.min(1.0)
-    }
-}
-
-/// `Wavelyne Limiter` — the true-peak limiter.
-///
-/// ⛔⛔ **CRD10 — ONE GAIN A SAMPLE, FROM A LOOK-AHEAD HOLD, MEASURED PER
-/// CHANNEL, AT THE FACTOR THE PANEL CHOSE.** ▶ It used to take ONE gain per
-/// block from the whole block's true peak, so a peak at the end of a 480-frame
-/// block ducked the block's first sample; one oversampler measured both
-/// channels in turn; and the Oversample selector's branch was empty.
-///
-/// ⛔⛔ **ITS DETECTOR AND ITS HOLD ARE THE STUDIO'S — TASK-411.** ▶ *"The name
-/// stays, the better DSP goes inside"* (the owner, 2026-11-04). Freally
-/// Handscore's master limiter (the merge's `wavelyne_studio::limiter`) was
-/// measured against this one (`tests/never_two_of_the_same.rs`) with a −1 dBTP
-/// ceiling, a fs/4 tone at +6 dBTP and then music at +9: by BS.1770's own
-/// meter the studio's held the ceiling and this one let −0.92 dBTP out at 8×
-/// (−0.91 at 4×) — its half-band oversampler read a little under the meter's
-/// interpolator; read at 16× both went over (the studio's by 0.22 dB, this
-/// one by 0.09); the studio's was cleaner at 100 Hz and this one at 1 kHz; and
-/// the studio's cost a quarter as much a block with 28 fewer samples of
-/// latency. So the standard's own test, the cost and the latency went the
-/// studio's way, and its DSP is inside: **the detector is the BS.1770 meter's
-/// interpolator** (`wavelyne_studio::loudness::TruePeak`, the same kernel at
-/// the panel's 1, 2, 4 or 8 points a sample — 4× is the meter's own, tap for
-/// tap), **aimed 0.02 dB under the ceiling**, the needed gain **held from the
-/// first sample a between-sample peak is made of to the last** (the look-ahead
-/// and the interpolator's eleven-sample span), released, then ramped down in a
-/// straight line over the look-ahead less that span, so it is down before the
-/// first of those samples comes out. The release, the character, the
-/// look-ahead, the gain, the delta and every preset are this device's as they
-/// were; the half-band oversamplers it detected with are gone from here. ⚠
-/// The look-ahead is never under twelve samples now (the span and one), so its
-/// shortest setting declares that.
-pub(crate) struct Limiter {
-    /// Its controls.
-    params: Params,
-    /// ⛔ The true-peak detectors — per channel, one per factor
-    /// ([`CEILING_FACTORS`]), all built here so the selector never allocates.
-    detectors: [[TruePeak; CEILING_FACTORS.len()]; CHANNELS],
-    /// The selector position the detectors were last run at.
-    active_choice: usize,
-    /// The look-ahead line — per channel, because it is memory.
-    delay: [DryPath; CHANNELS],
-    /// The smallest needed gain over the look-ahead and the span.
-    hold: WindowMin,
-    /// The straight-line ramp into it.
-    ramp: WindowMean,
-    /// The gain envelope's two release stages.
-    smoothing: [f64; 2],
-    /// The last reduction, for the trace.
-    last_reduction_db: f64,
-    /// The rate it was prepared at.
-    sample_rate: f64,
-}
-
-// `Wavelyne Limiter`'s control indices, in panel order.
+// `Wavelyne Limiter`'s control indices, in panel order. ⛔ Never reordered: a project keeps its
+// controls by position.
 /// The true-peak ceiling.
 pub(super) const CEILING: usize = 0;
 /// Input gain.
@@ -195,50 +68,811 @@ pub(super) const GAIN: usize = 1;
 pub(super) const RELEASE: usize = 2;
 /// Look-ahead.
 pub(super) const LOOKAHEAD: usize = 3;
-/// Transparent, punch or hold.
+/// The algorithm ([`VOICINGS`]).
 pub(super) const CHARACTER: usize = 4;
-/// The oversampling factor used for the true-peak estimate.
+/// The factor the true peak is read at ([`FACTORS`]).
 pub(super) const OVERSAMPLE: usize = 5;
 /// Listen to what was removed.
 pub(super) const DELTA: usize = 6;
+/// How soon the release stage engages.
+pub(super) const ATTACK: usize = 7;
+/// How much each channel's transient stage hears the other.
+pub(super) const TRANSIENT_LINK: usize = 8;
+/// How much each channel's release stage hears the other.
+pub(super) const RELEASE_LINK: usize = 9;
+/// The output lowered by the gain, to hear the limiting at the input's level.
+pub(super) const UNITY_GAIN: usize = 10;
+/// The DC-offset filter on the input.
+pub(super) const DC_FILTER: usize = 11;
+/// The word length the output is requantised to ([`BIT_DEPTHS`]).
+pub(super) const BIT_DEPTH: usize = 12;
+/// Which dither.
+pub(super) const DITHER: usize = 13;
+/// Where the requantisation noise is moved.
+pub(super) const NOISE_SHAPING: usize = 14;
+// ⚠ The next three are the face's to read (the target, the scale and the view it draws the
+// meter in): the DSP never needs them, and they are named here so the index test holds them.
+/// The loudness the meter is read against (the face's).
+#[allow(dead_code)]
+pub(super) const LOUDNESS_TARGET: usize = 15;
+/// The meter's scale (the face's).
+#[allow(dead_code)]
+pub(super) const LOUDNESS_SCALE: usize = 16;
+/// Absolute or relative to the target (the face's).
+#[allow(dead_code)]
+pub(super) const LOUDNESS_VIEW: usize = 17;
+/// Run, pause or reset the loudness meter.
+pub(super) const METER: usize = 18;
+/// The meter starts again when playback does.
+pub(super) const AUTO_RESET: usize = 19;
+/// The multiband mode.
+pub(super) const MULTIBAND: usize = 20;
+/// The first of the four crossovers.
+pub(super) const CROSSOVER_1: usize = 21;
+/// The first of the five band gains.
+pub(super) const BAND_GAIN_1: usize = CROSSOVER_1 + CROSSOVERS;
+/// The first of the five band priorities.
+pub(super) const BAND_PRIORITY_1: usize = BAND_GAIN_1 + BANDS;
+/// How much each band's detector hears only its own band.
+pub(super) const SEPARATION: usize = BAND_PRIORITY_1 + BANDS;
+/// One band alone.
+pub(super) const BAND_SOLO: usize = SEPARATION + 1;
+/// A band's gain lifts its priority with it.
+pub(super) const PRIORITY_LINK: usize = BAND_SOLO + 1;
 
-/// The oversampling factors `Wavelyne Limiter` offers, in its selector's order.
-const CEILING_FACTORS: [usize; 4] = [1, 2, 4, 8];
+/// The factors the detector reads the true peak at, in the selector's order.
+const FACTORS: [usize; 6] = [1, 2, 4, 8, 16, 32];
 
-/// ⛔ How far under the ceiling the gain aims, in decibels — the studio's
-/// margin, for what a gain changing under the interpolator's taps adds between
-/// samples (TASK-411).
+/// The word lengths the Bit Depth selector offers after Off, in its order.
+const BIT_DEPTHS: [u32; 7] = [24, 22, 20, 18, 16, 12, 8];
+
+/// ⛔ How far under the ceiling the gain aims, dB — the studio's margin, for what a gain changing
+/// under the interpolator's taps adds between samples (TASK-411).
 const CEILING_MARGIN_DB: f64 = 0.02;
 
+/// The factor the static clippers (Dense's pre-clip, the multiband guard) run at.
+const CLIP_FACTOR: usize = 4;
+
+/// ⚠ Dense's pre-clip: linear to the ceiling, then a soft curve that never passes this many dB
+/// over it — the envelope after it takes the rest.
+const PRE_CLIP_HEADROOM_DB: f64 = 3.0;
+
+/// ⚠ The multiband guard: linear to this many dB under its top, then a soft curve into it.
+const GUARD_KNEE_DB: f64 = 0.5;
+
+/// ⚠ How far under the ceiling the guard's top sits at full Separation, dB (`× √separation`).
+const GUARD_MARGIN_DB: f64 = 2.2;
+
+/// The DC filter's corner, Hz — the crate's DC blocker, where every other device has it.
+const DC_HZ: f64 = 5.0;
+
+/// ⚠ The multiband mode's release across the bands, low to high, at full Separation: the lows
+/// let go slower than the highs. At no Separation every band releases alike (`spread^separation`),
+/// so the five gains are one and the sum holds the ceiling as the wideband limiter does.
+const BAND_RELEASE_SPREAD: [f64; BANDS] = [2.0, 1.4, 1.0, 0.7, 0.5];
+
+/// The domains the dither streams are drawn from, one a channel.
+const DITHER_DOMAINS: [&str; CHANNELS] = ["fx/limiter/dither/left", "fx/limiter/dither/right"];
+
+/// What the static clipper does this block.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Clipping {
+    /// Nothing: no clipper, no latency.
+    None,
+    /// Dense's soft pre-clip, before the detector and the line.
+    Before,
+    /// The multiband mode's hard guard at the ceiling, after the sum.
+    Guard,
+}
+
+/// ⛔ The static soft clip: linear up to `knee`, then `tanh` into `top`, never past it.
+fn soft_clip(x: f64, knee: f64, top: f64) -> f64 {
+    let magnitude = x.abs();
+    if magnitude <= knee {
+        return x;
+    }
+    let span = top - knee;
+    if span <= 0.0 {
+        return x.clamp(-top, top);
+    }
+    (span.mul_add(Curve::Tanh.evaluate((magnitude - knee) / span), knee)).copysign(x)
+}
+
+/// ⛔ **The needed gain for a true peak**: `target ÷ peak` over the target, through the one gain
+/// computer's knee (at an infinite ratio, so the output never passes the target) where the
+/// algorithm has one; one under it.
+fn needed(peak: f64, target: f64, knee_db: f64, knee_start: f64) -> f64 {
+    if knee_db <= 0.0 {
+        return if peak > target { target / peak } else { 1.0 };
+    }
+    if peak <= knee_start {
+        return 1.0;
+    }
+    let reduction = gain_reduction_db(
+        level::to_db(peak),
+        level::to_db(target),
+        f64::INFINITY,
+        knee_db,
+    );
+    level::from_db(reduction).min(1.0)
+}
+
+/// Everything the panel says, read once a block.
+#[derive(Clone, Copy, Debug)]
+struct Settings {
+    voicing: Voicing,
+    /// The look-ahead in samples.
+    lookahead: usize,
+    /// The detector's factor's index.
+    choice: usize,
+    delta: bool,
+    dc: bool,
+    multiband: bool,
+    clipping: Clipping,
+    law: Law,
+    band_laws: [Law; BANDS],
+    /// The multiband detectors' priority weights.
+    weights: [f64; BANDS],
+    /// `0 ..= 1`.
+    separation: f64,
+    /// A soloed band.
+    solo: Option<usize>,
+    /// The knee's first level under the target, as a ratio.
+    knee_ratio: f64,
+}
+
+/// `Wavelyne Limiter` — the true-peak limiter. See the module's note.
+pub(crate) struct Limiter {
+    /// Its controls.
+    params: Params,
+    /// ⛔ The true-peak detectors — per channel, one per factor ([`FACTORS`]), all built here so
+    /// the selector never allocates.
+    detectors: [[TruePeak; FACTORS.len()]; CHANNELS],
+    /// The multiband mode's, per band.
+    band_detectors: [[[TruePeak; FACTORS.len()]; CHANNELS]; BANDS],
+    /// The selector position the detectors were last run at.
+    active_choice: usize,
+    /// Whether the multiband path ran the last block.
+    active_multiband: bool,
+    /// What the clippers did the last block.
+    active_clipping: Clipping,
+    /// Whether the DC filter ran the last block.
+    active_dc: bool,
+    /// The look-ahead line — per channel, because it is memory.
+    delay: [DryPath; CHANNELS],
+    /// The multiband mode's lines, per band.
+    band_delay: [[DryPath; CHANNELS]; BANDS],
+    /// ⛔ The reference delta is taken against: the input (after the gain and the DC filter;
+    /// in the multiband mode its five bands at unity), delayed to the output.
+    reference: [DryPath; CHANNELS],
+    /// ⚠ An outside key delayed by Dense's pre-clip, so it stays level with the audio.
+    key_align: [DryPath; CHANNELS],
+    /// ⚠ The guard's way round when the bands share one gain: a delay as long as its round trip.
+    guard_bypass: [DryPath; CHANNELS],
+    /// The wideband envelope.
+    envelope: Pair,
+    /// The multiband mode's, per band.
+    band_envelopes: [Pair; BANDS],
+    /// The multiband split, per channel — the audio's and an outside key's.
+    trees: [Tree; CHANNELS],
+    key_trees: [Tree; CHANNELS],
+    /// The DC filter, per channel.
+    dc: [DcBlocker; CHANNELS],
+    /// The static clippers' oversamplers, per channel.
+    clippers: [Oversampler; CHANNELS],
+    /// The requantisers, per channel.
+    requantisers: [Requantiser; CHANNELS],
+    /// The project seed the dither was last drawn under.
+    seeded_with: Option<u64>,
+    /// ⛔ The loudness meter on the output (BS.1770-5, EBU Tech 3341 and 3342) — the studio's.
+    meter: LoudnessMeter,
+    /// The loudest momentary and short-term readings since the meter's reset, LUFS.
+    loudest_momentary: f32,
+    loudest_short_term: f32,
+    /// Whether the transport was rolling the last block.
+    was_rolling: bool,
+    /// Per-chunk scratch, sized at `prepare`: the reference, the key, the gain, the meter's
+    /// samples.
+    reference_scratch: [Vec<f64>; CHANNELS],
+    key_scratch: [Vec<f64>; CHANNELS],
+    gain_scratch: Vec<f64>,
+    meter_scratch: [Vec<f32>; CHANNELS],
+    /// Smoothed: the input gain, the ceiling and the target under it (linear), unity gain's
+    /// blend, and the band gains (linear).
+    gain: Smoothed,
+    ceiling: Smoothed,
+    target: Smoothed,
+    unity: Smoothed,
+    band_gains: [Smoothed; BANDS],
+    /// The deepest gain of the last block, for the trace (dB, zero or less).
+    last_reduction_db: f64,
+    /// The rate and block it was prepared at.
+    sample_rate: f64,
+    max_block: usize,
+}
+
 impl Limiter {
-    /// A new one at its defaults. ⚠ Builds every detector, so it allocates:
-    /// off the audio thread, as every device is built.
+    /// A new one at its defaults. ⚠ Builds every detector and its buffers, so it allocates: off
+    /// the audio thread, as every device is built.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
-        Self {
+        let detectors = || core::array::from_fn(|_| FACTORS.map(TruePeak::with_factor));
+        let mut limiter = Self {
             params: Params::new(spec),
-            detectors: core::array::from_fn(|_| CEILING_FACTORS.map(TruePeak::with_factor)),
+            detectors: detectors(),
+            band_detectors: core::array::from_fn(|_| detectors()),
             active_choice: 0,
+            active_multiband: false,
+            active_clipping: Clipping::None,
+            active_dc: false,
             delay: core::array::from_fn(|_| DryPath::default()),
-            hold: WindowMin::default(),
-            ramp: WindowMean::default(),
-            smoothing: [1.0; 2],
+            band_delay: core::array::from_fn(|_| core::array::from_fn(|_| DryPath::default())),
+            reference: core::array::from_fn(|_| DryPath::default()),
+            key_align: core::array::from_fn(|_| DryPath::default()),
+            guard_bypass: core::array::from_fn(|_| DryPath::default()),
+            envelope: Pair::default(),
+            band_envelopes: core::array::from_fn(|_| Pair::default()),
+            trees: core::array::from_fn(|_| Tree::default()),
+            key_trees: core::array::from_fn(|_| Tree::default()),
+            dc: [DcBlocker::default(); CHANNELS],
+            clippers: core::array::from_fn(|_| Oversampler::new(CLIP_FACTOR, 1)),
+            requantisers: DITHER_DOMAINS.map(|domain| Requantiser::new(rng::stream(0, domain))),
+            seeded_with: None,
+            meter: LoudnessMeter::new(48_000.0),
+            loudest_momentary: wavelyne_studio::util::FLOOR_DB,
+            loudest_short_term: wavelyne_studio::util::FLOOR_DB,
+            was_rolling: false,
+            reference_scratch: core::array::from_fn(|_| Vec::new()),
+            key_scratch: core::array::from_fn(|_| Vec::new()),
+            gain_scratch: Vec::new(),
+            meter_scratch: core::array::from_fn(|_| Vec::new()),
+            gain: Smoothed::glide(1.0),
+            ceiling: Smoothed::glide(1.0),
+            target: Smoothed::glide(1.0),
+            unity: Smoothed::glide(0.0),
+            band_gains: [Smoothed::glide(1.0); BANDS],
             last_reduction_db: 0.0,
             sample_rate: 48_000.0,
-        }
+            max_block: 0,
+        };
+        limiter.prepare(48_000.0, 512);
+        limiter
     }
 
     /// The selector's position, in range.
     fn choice(&self) -> usize {
-        self.params
-            .index_at(limiter::OVERSAMPLE)
-            .min(CEILING_FACTORS.len() - 1)
+        self.params.index_at(OVERSAMPLE).min(FACTORS.len() - 1)
     }
 
-    /// ⛔ **The look-ahead, in samples** — the panel's, and never under the
-    /// interpolator's span and one: a between-sample peak is made of the
-    /// samples either side of it, and every one of them has to be turned down.
+    /// The algorithm.
+    fn voicing(&self) -> Voicing {
+        VOICINGS[self.params.index_at(CHARACTER).min(VOICINGS.len() - 1)]
+    }
+
+    /// What the static clipper does, from the panel.
+    fn clipping(&self) -> Clipping {
+        if self.params.on(MULTIBAND) {
+            Clipping::Guard
+        } else if self.voicing().pre_clip {
+            Clipping::Before
+        } else {
+            Clipping::None
+        }
+    }
+
+    /// ⛔ **The look-ahead, in samples** — the panel's, and never under the interpolator's span
+    /// and one: a between-sample peak is made of the samples either side of it, and every one of
+    /// them has to be turned down.
     fn lookahead(&self) -> usize {
-        ms_to_samples(self.params.get(limiter::LOOKAHEAD), self.sample_rate).max(TruePeak::SPAN + 1)
+        ms_to_samples(self.params.get(LOOKAHEAD), self.sample_rate).max(TruePeak::SPAN + 1)
+    }
+
+    /// The static clippers' delay, in samples.
+    fn clipper_latency(&self) -> usize {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let samples = self.clippers[0].latency_samples().round() as usize;
+        samples
+    }
+
+    /// ⛔ The whole delay: the look-ahead, and the static clipper's oversampler when one runs.
+    fn latency(&self) -> usize {
+        let clipper = if self.clipping() == Clipping::None {
+            0
+        } else {
+            self.clipper_latency()
+        };
+        self.lookahead() + clipper
+    }
+
+    /// The ceiling's linear level, the target under it, the input gain, unity gain's blend and
+    /// the band gains, as the panel says.
+    fn aims(&self) -> ([f64; 4], [f64; BANDS]) {
+        let ceiling_db = self.params.get(CEILING);
+        let unity = if self.params.on(UNITY_GAIN) { 1.0 } else { 0.0 };
+        let bands =
+            core::array::from_fn(|band| level::from_db(self.params.get(BAND_GAIN_1 + band)));
+        (
+            [
+                level::from_db(ceiling_db),
+                level::from_db(ceiling_db - CEILING_MARGIN_DB),
+                level::from_db(self.params.get(GAIN)),
+                unity,
+            ],
+            bands,
+        )
+    }
+
+    /// Every smoother aimed at the panel.
+    fn aim(&mut self) {
+        let ([ceiling, target, gain, unity], bands) = self.aims();
+        self.ceiling.set(ceiling);
+        self.target.set(target);
+        self.gain.set(gain);
+        self.unity.set(unity);
+        for (smoothed, value) in self.band_gains.iter_mut().zip(bands) {
+            smoothed.set(value);
+        }
+    }
+
+    /// Every smoother at the panel, now.
+    fn jump(&mut self) {
+        let ([ceiling, target, gain, unity], bands) = self.aims();
+        self.ceiling.jump(ceiling);
+        self.target.jump(target);
+        self.gain.jump(gain);
+        self.unity.jump(unity);
+        for (smoothed, value) in self.band_gains.iter_mut().zip(bands) {
+            smoothed.jump(value);
+        }
+    }
+
+    /// One law, for a release scaled by `spread`.
+    fn law(&self, voicing: Voicing, lookahead: usize, spread: f64) -> Law {
+        let rate = self.sample_rate;
+        let release_s = self.params.get(RELEASE) / 1_000.0;
+        let attack_s = (self.params.get(ATTACK) + voicing.attack_ms) / 1_000.0;
+        // ⚠ `× spread` is exact at one: the wideband law is the always-had one to the bit.
+        let fast = release_s * voicing.fast * spread;
+        let fast_light = coefficient(fast, rate);
+        let fast_deep = if voicing.adaptive > 0.0 {
+            coefficient(fast * 4.0f64.mul_add(voicing.adaptive, 1.0), rate)
+        } else {
+            fast_light
+        };
+        let slow = release_s * voicing.slow * spread;
+        Law {
+            hold_window: lookahead + 1 + ms_to_samples(voicing.hold_ms, rate),
+            ramp_window: lookahead - TruePeak::SPAN,
+            shape: voicing.shape,
+            fast_light,
+            fast_deep,
+            slow_attack: coefficient(attack_s, rate),
+            slow_release: coefficient(slow, rate),
+            transient_link: self.params.get(TRANSIENT_LINK) / 100.0,
+            release_link: self.params.get(RELEASE_LINK) / 100.0,
+        }
+    }
+
+    /// The panel, read once a block.
+    fn settings(&self) -> Settings {
+        let voicing = self.voicing();
+        let lookahead = self.lookahead();
+        let separation = self.params.get(SEPARATION) / 100.0;
+        let link = self.params.on(PRIORITY_LINK);
+        let solo = self.params.index_at(BAND_SOLO);
+        Settings {
+            voicing,
+            lookahead,
+            choice: self.choice(),
+            delta: self.params.on(DELTA),
+            dc: self.params.on(DC_FILTER),
+            multiband: self.params.on(MULTIBAND),
+            clipping: self.clipping(),
+            law: self.law(voicing, lookahead, 1.0),
+            band_laws: core::array::from_fn(|band| {
+                self.law(
+                    voicing,
+                    lookahead,
+                    BAND_RELEASE_SPREAD[band].powf(separation),
+                )
+            }),
+            weights: core::array::from_fn(|band| {
+                let gain = if link {
+                    self.params.get(BAND_GAIN_1 + band)
+                } else {
+                    0.0
+                };
+                level::from_db(self.params.get(BAND_PRIORITY_1 + band) + gain)
+            }),
+            separation,
+            solo: (1..=BANDS).contains(&solo).then(|| solo - 1),
+            knee_ratio: level::from_db(-0.5 * voicing.knee_db),
+        }
+    }
+
+    /// The crossovers, as the panel says.
+    fn corners(&self) -> [f64; CROSSOVERS] {
+        core::array::from_fn(|index| self.params.get(CROSSOVER_1 + index))
+    }
+
+    /// ⛔ The meter's own state follows the panel and the transport: a reset held while Reset is
+    /// selected, and on the start of playback when Auto Reset is on.
+    fn follow_meter(&mut self, rolling: bool) {
+        let started = rolling && !self.was_rolling;
+        self.was_rolling = rolling;
+        let reset = self.params.index_at(METER) == 2 || (started && self.params.on(AUTO_RESET));
+        if reset {
+            self.reset_meter();
+        }
+    }
+
+    /// The meter back to nothing measured.
+    fn reset_meter(&mut self) {
+        self.meter.reset();
+        self.loudest_momentary = wavelyne_studio::util::FLOOR_DB;
+        self.loudest_short_term = wavelyne_studio::util::FLOOR_DB;
+    }
+
+    /// ⛔ The block's settings into the parts that keep state: a part switched in starts from
+    /// silence rather than whatever it held when it was last switched out.
+    fn switch(&mut self, settings: &Settings) {
+        if settings.choice != self.active_choice {
+            for detectors in &mut self.detectors {
+                detectors[settings.choice].reset();
+            }
+            for band in &mut self.band_detectors {
+                for detectors in band.iter_mut() {
+                    detectors[settings.choice].reset();
+                }
+            }
+            self.active_choice = settings.choice;
+        }
+        if settings.multiband != self.active_multiband {
+            if settings.multiband {
+                for tree in self.trees.iter_mut().chain(self.key_trees.iter_mut()) {
+                    tree.reset();
+                }
+                for envelope in &mut self.band_envelopes {
+                    envelope.reset();
+                }
+                for line in self.band_delay.iter_mut().flatten() {
+                    line.reset();
+                }
+                for detector in self.band_detectors.iter_mut().flatten().flatten() {
+                    detector.reset();
+                }
+            } else {
+                self.envelope.reset();
+                for line in &mut self.delay {
+                    line.reset();
+                }
+                for detector in self.detectors.iter_mut().flatten() {
+                    detector.reset();
+                }
+            }
+            self.active_multiband = settings.multiband;
+        }
+        if settings.clipping != self.active_clipping {
+            for clipper in &mut self.clippers {
+                clipper.reset();
+            }
+            for line in self
+                .key_align
+                .iter_mut()
+                .chain(self.guard_bypass.iter_mut())
+            {
+                line.reset();
+            }
+            self.active_clipping = settings.clipping;
+        }
+        if settings.dc && !self.active_dc {
+            for filter in &mut self.dc {
+                filter.reset();
+            }
+        }
+        self.active_dc = settings.dc;
+        let lookahead = settings.lookahead;
+        for line in self
+            .delay
+            .iter_mut()
+            .chain(self.band_delay.iter_mut().flatten())
+        {
+            line.set_delay(lookahead);
+        }
+        let latency = self.latency();
+        for line in &mut self.reference {
+            line.set_delay(latency);
+        }
+        let align = if settings.clipping == Clipping::Before {
+            self.clipper_latency()
+        } else {
+            0
+        };
+        for line in &mut self.key_align {
+            line.set_delay(align);
+        }
+        if settings.multiband {
+            let corners = self.corners();
+            for tree in self.trees.iter_mut().chain(self.key_trees.iter_mut()) {
+                tree.retune(corners, self.sample_rate);
+            }
+        }
+        let bits = self.params.index_at(BIT_DEPTH);
+        let bits = if bits == 0 {
+            0
+        } else {
+            BIT_DEPTHS[(bits - 1).min(BIT_DEPTHS.len() - 1)]
+        };
+        let noise = match self.params.index_at(DITHER) {
+            0 => None,
+            1 => Some(Noise::Triangular),
+            _ => Some(Noise::Rectangular),
+        };
+        let shaping = match self.params.index_at(NOISE_SHAPING) {
+            0 => Shaping::Flat,
+            1 => Shaping::Gentle,
+            2 => Shaping::Steep,
+            _ => Shaping::Ear,
+        };
+        for requantiser in &mut self.requantisers {
+            // ⚠ Dither Off still requantises, with no noise: the error stays correlated with
+            // the signal, which is what a producer turning it off is asking to hear.
+            requantiser.set(
+                bits,
+                noise.unwrap_or(Noise::Triangular),
+                shaping,
+                self.sample_rate,
+            );
+            requantiser.set_undithered(noise.is_none());
+        }
+    }
+
+    /// ⛔ **One stretch of at most `max_block` frames** through every pass.
+    #[allow(clippy::too_many_lines)]
+    fn run_chunk(
+        &mut self,
+        lanes: [&mut [f64]; CHANNELS],
+        key: Option<[&[f64]; CHANNELS]>,
+        settings: &Settings,
+    ) -> f64 {
+        let [left, right] = lanes;
+        let frames = left.len().min(right.len());
+        let mut deepest = 1.0_f64;
+
+        // ── Pass A: the gain and the DC filter; the reference and the key taken. ──
+        for index in 0..frames {
+            let gain = self.gain.advance();
+            self.gain_scratch[index] = gain;
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let mut sample = lane[index] * gain;
+                if settings.dc {
+                    sample = self.dc[channel].process(sample);
+                }
+                lane[index] = sample;
+                self.reference_scratch[channel][index] = sample;
+                if let Some(key) = key {
+                    let keyed = key[channel].get(index).copied().unwrap_or(0.0) * gain;
+                    self.key_scratch[channel][index] = self.key_align[channel].tick(keyed);
+                }
+            }
+        }
+
+        // ── Pass B: Dense's pre-clip, oversampled. ──
+        if settings.clipping == Clipping::Before {
+            let knee = self.ceiling.now();
+            let top = knee * level::from_db(PRE_CLIP_HEADROOM_DB);
+            for (clipper, lane) in self.clippers.iter_mut().zip([&mut *left, &mut *right]) {
+                // ⚠ The chunk is never longer than the oversampler was built for.
+                let _ = clipper.run(&mut lane[..frames], |over| {
+                    for sample in over.iter_mut() {
+                        *sample = soft_clip(*sample, knee, top);
+                    }
+                });
+            }
+        }
+
+        // ── Pass C: the one gain path — wideband, or per band. ──
+        let choice = settings.choice;
+        let voicing = settings.voicing;
+        if settings.multiband {
+            let separation = settings.separation;
+            let weights = settings.weights;
+            for index in 0..frames {
+                let target = self.target.advance();
+                // ⚠ Advanced in step; the multiband clamp reads it after the guard.
+                self.ceiling.advance();
+                let knee_start = target * settings.knee_ratio;
+                let band_gain: [f64; BANDS] =
+                    core::array::from_fn(|band| self.band_gains[band].advance());
+                let mut gained = [[0.0_f64; CHANNELS]; BANDS];
+                let mut required = [[1.0_f64; CHANNELS]; BANDS];
+                for (channel, lane) in [&*left, &*right].into_iter().enumerate() {
+                    let split = self.trees[channel].split(lane[index]);
+                    let sensed = if key.is_some() {
+                        self.key_trees[channel].split(self.key_scratch[channel][index])
+                    } else {
+                        split
+                    };
+                    // ⚠ The reference: the five at unity (the soloed one alone).
+                    self.reference_scratch[channel][index] = match settings.solo {
+                        Some(band) => split[band],
+                        None => split.iter().sum(),
+                    };
+                    let mut weighted = [0.0_f64; BANDS];
+                    for band in 0..BANDS {
+                        gained[band][channel] = split[band] * band_gain[band];
+                        // ⚠ What the detector hears is the band's INPUT split at its gain — never
+                        // a limited output (D6b) — weighted by its priority. ⚠ A solo changes
+                        // what is heard, never what is measured.
+                        weighted[band] = sensed[band] * band_gain[band] * weights[band];
+                    }
+                    let everything: f64 = weighted.iter().sum();
+                    for band in 0..BANDS {
+                        let heard = separation.mul_add(weighted[band] - everything, everything)
+                            / weights[band];
+                        #[allow(clippy::cast_possible_truncation)]
+                        let peak = f64::from(
+                            self.band_detectors[band][channel][choice].push(heard as f32),
+                        );
+                        required[band][channel] = needed(peak, target, voicing.knee_db, knee_start);
+                    }
+                }
+                let mut summed = [0.0_f64; CHANNELS];
+                for band in 0..BANDS {
+                    let gains =
+                        self.band_envelopes[band].step(required[band], &settings.band_laws[band]);
+                    let heard = settings.solo.is_none_or(|solo| solo == band);
+                    for channel in 0..CHANNELS {
+                        let delayed = self.band_delay[band][channel].tick(gained[band][channel]);
+                        if heard {
+                            summed[channel] += delayed * gains[channel];
+                        }
+                        deepest = deepest.min(gains[channel]);
+                    }
+                }
+                left[index] = summed[0];
+                right[index] = summed[1];
+            }
+        } else {
+            for index in 0..frames {
+                let target = self.target.advance();
+                let ceiling = self.ceiling.advance();
+                let knee_start = target * settings.knee_ratio;
+                let mut required = [1.0_f64; CHANNELS];
+                for (channel, lane) in [&*left, &*right].into_iter().enumerate() {
+                    let sensed = if key.is_some() {
+                        self.key_scratch[channel][index]
+                    } else {
+                        lane[index]
+                    };
+                    // ⛔ The meter's interpolator reads `f32`, as a print is written.
+                    #[allow(clippy::cast_possible_truncation)]
+                    let peak = f64::from(self.detectors[channel][choice].push(sensed as f32));
+                    required[channel] = needed(peak, target, voicing.knee_db, knee_start);
+                }
+                let gains = self.envelope.step(required, &settings.law);
+                for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                    let delayed = self.delay[channel].tick(lane[index]);
+                    // ⚠ The clamp is the sample-peak backstop, not the limiter: with the gain
+                    // above it very rarely moves.
+                    lane[index] = (delayed * gains[channel]).clamp(-ceiling, ceiling);
+                    deepest = deepest.min(gains[channel]);
+                }
+            }
+        }
+
+        // ── Pass D: the multiband guard, oversampled, at the ceiling. ──
+        if settings.clipping == Clipping::Guard {
+            // ⚠ With no separation and every priority alike, the five bands' detectors hear the
+            // same thing through the same law: their gains are one, bit for bit, and the sum is
+            // held by the envelope as the wideband limiter's is. The guard would only low-pass
+            // what is already held (its round trip rings a little on a step the detector saw
+            // whole), so the sum leaves through a plain delay of the same length instead. ⚠ Both
+            // paths are always fed, so moving Separation off zero is seamless.
+            let shared = settings.separation <= 0.0
+                && settings
+                    .weights
+                    .iter()
+                    .all(|weight| weight.to_bits() == settings.weights[0].to_bits());
+            // ⚠ Static, but placed by the Separation: a clip then a band-limit rings about 0.8 dB
+            // over the level it clipped at, and the further apart the bands, the more the sum
+            // comes in over the ceiling for it to clip. Measured (`with_separation_the_guard_holds
+            // _the_sum`), the guard sits `GUARD_MARGIN_DB·√separation` under the ceiling: the
+            // programme's true peak held, at a few tenths of a decibel of loudness, and only
+            // while the bands are apart.
+            let top = self.ceiling.now()
+                * level::from_db(-GUARD_MARGIN_DB * settings.separation.max(0.0).sqrt());
+            let knee = top * level::from_db(-GUARD_KNEE_DB);
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                // ⚠ Into the key's scratch, which pass C has finished with.
+                for (index, sample) in lane[..frames].iter().enumerate() {
+                    self.key_scratch[channel][index] = self.guard_bypass[channel].tick(*sample);
+                }
+                let _ = self.clippers[channel].run(&mut lane[..frames], |over| {
+                    for sample in over.iter_mut() {
+                        *sample = soft_clip(*sample, knee, top);
+                    }
+                });
+                if shared {
+                    lane[..frames].copy_from_slice(&self.key_scratch[channel][..frames]);
+                }
+            }
+        }
+
+        // ── Pass E: unity gain, the requantiser, the meter, delta. ──
+        let ceiling = self.ceiling.now();
+        for index in 0..frames {
+            let blend = self.unity.advance();
+            let scale = if blend == 0.0 {
+                1.0
+            } else {
+                blend.mul_add(1.0 / self.gain_scratch[index].max(1e-12) - 1.0, 1.0)
+            };
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let mut limited = lane[index];
+                if settings.multiband {
+                    limited = limited.clamp(-ceiling, ceiling);
+                }
+                let out = self.requantisers[channel].process(limited * scale);
+                let reference =
+                    self.reference[channel].tick(self.reference_scratch[channel][index]);
+                #[allow(clippy::cast_possible_truncation)]
+                {
+                    self.meter_scratch[channel][index] = out as f32;
+                }
+                lane[index] = if settings.delta {
+                    reference * scale - out
+                } else {
+                    out
+                };
+            }
+        }
+        if self.params.index_at(METER) == 0 {
+            self.meter.push(
+                &self.meter_scratch[0][..frames],
+                &self.meter_scratch[1][..frames],
+            );
+            self.loudest_momentary = self.loudest_momentary.max(self.meter.momentary());
+            self.loudest_short_term = self.loudest_short_term.max(self.meter.short_term());
+        }
+        deepest
+    }
+
+    /// ⛔ **One block** — through [`Self::run_chunk`] a stretch at a time, never longer than every
+    /// buffer was built for.
+    fn run(&mut self, block: &mut Block<'_>, key: Option<[&[f64]; CHANNELS]>) {
+        let frames = block.frames();
+        if frames == 0 || self.max_block == 0 {
+            return;
+        }
+        let context = block.context;
+        if self.seeded_with != Some(context.seed) {
+            for (requantiser, domain) in self.requantisers.iter_mut().zip(DITHER_DOMAINS) {
+                requantiser.reset(rng::stream(context.seed, domain));
+            }
+            self.seeded_with = Some(context.seed);
+        }
+        self.follow_meter(context.rolling);
+        self.aim();
+        let settings = self.settings();
+        self.switch(&settings);
+        let [left, right] = &mut block.lanes;
+        let mut deepest = 1.0_f64;
+        let mut start = 0;
+        while start < frames {
+            let end = (start + self.max_block).min(frames);
+            let key_chunk = key
+                .map(|lanes| lanes.map(|lane| &lane[start.min(lane.len())..end.min(lane.len())]));
+            let gain = self.run_chunk(
+                [&mut left[start..end], &mut right[start..end]],
+                key_chunk,
+                &settings,
+            );
+            deepest = deepest.min(gain);
+            start = end;
+        }
+        // ⚠ The trace reads the block's deepest gain, converted once here rather than a `log10`
+        // every sample (425.1) — so a label at a reduction's peak reads its peak.
+        self.last_reduction_db = level::to_db(deepest);
     }
 }
 
@@ -251,16 +885,62 @@ impl StockDevice for Limiter {
         Some(self.last_reduction_db)
     }
 
-    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+    fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
-        // ⚠ The detectors hold nothing that depends on the rate or the block:
-        // they were built with the device, and are emptied by `reset`.
+        self.max_block = max_block.max(1);
+        // ⚠ The detectors hold nothing that depends on the rate or the block: they were built
+        // with the device, and are emptied by `reset`.
         let longest = ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate).max(TruePeak::SPAN + 1);
-        for path in &mut self.delay {
+        let hold = longest + ms_to_samples(MAX_HOLD_MS, sample_rate) + 2;
+        self.clippers = core::array::from_fn(|_| Oversampler::new(CLIP_FACTOR, self.max_block));
+        let clipper = self.clipper_latency();
+        for path in self
+            .delay
+            .iter_mut()
+            .chain(self.band_delay.iter_mut().flatten())
+        {
             path.prepare(longest + 2);
         }
-        self.hold.prepare(longest + 2);
-        self.ramp.prepare(longest + 2);
+        for path in &mut self.reference {
+            path.prepare(longest + clipper + 2);
+        }
+        for path in &mut self.key_align {
+            path.prepare(clipper + 2);
+        }
+        for path in &mut self.guard_bypass {
+            path.prepare(clipper + 2);
+            path.set_delay(clipper);
+        }
+        for envelope in core::iter::once(&mut self.envelope).chain(self.band_envelopes.iter_mut()) {
+            envelope.prepare(hold, longest + 2);
+        }
+        let corners = self.corners();
+        for tree in self.trees.iter_mut().chain(self.key_trees.iter_mut()) {
+            tree.prepare(corners, sample_rate);
+        }
+        self.dc = [DcBlocker::new(DC_HZ, sample_rate); CHANNELS];
+        #[allow(clippy::cast_possible_truncation)]
+        {
+            self.meter = LoudnessMeter::new(sample_rate as f32);
+        }
+        self.reference_scratch = core::array::from_fn(|_| vec![0.0; self.max_block]);
+        self.key_scratch = core::array::from_fn(|_| vec![0.0; self.max_block]);
+        self.gain_scratch = vec![0.0; self.max_block];
+        self.meter_scratch = core::array::from_fn(|_| vec![0.0; self.max_block]);
+        for smoothed in [
+            &mut self.gain,
+            &mut self.ceiling,
+            &mut self.target,
+            &mut self.unity,
+        ]
+        .into_iter()
+        .chain(self.band_gains.iter_mut())
+        {
+            smoothed.prepare(sample_rate);
+        }
+        self.jump();
+        self.reset_meter();
+        self.was_rolling = false;
         self.reset();
     }
 
@@ -272,269 +952,107 @@ impl StockDevice for Limiter {
         self.params.get(index)
     }
 
+    fn settle(&mut self) {
+        self.jump();
+    }
+
     fn latency_samples(&self) -> u32 {
-        // ⛔ **The look-ahead, and nothing else** — TASK-411: the detector's
-        // six samples sit inside it (see the type's note), at every factor.
-        u32::try_from(self.lookahead()).unwrap_or(u32::MAX)
+        // ⛔ **The look-ahead, and the static clipper's oversampler where one runs** — TASK-411:
+        // the detector's six samples sit inside the look-ahead, at every factor.
+        u32::try_from(self.latency()).unwrap_or(u32::MAX)
     }
 
     fn reset(&mut self) {
-        for path in &mut self.delay {
+        for path in self
+            .delay
+            .iter_mut()
+            .chain(self.band_delay.iter_mut().flatten())
+            .chain(self.reference.iter_mut())
+            .chain(self.key_align.iter_mut())
+            .chain(self.guard_bypass.iter_mut())
+        {
             path.reset();
         }
-        for detector in self.detectors.iter_mut().flatten() {
+        for detector in self
+            .detectors
+            .iter_mut()
+            .flatten()
+            .chain(self.band_detectors.iter_mut().flatten().flatten())
+        {
             detector.reset();
         }
-        self.hold.reset();
-        self.ramp.reset();
-        self.smoothing = [1.0; 2];
+        self.envelope.reset();
+        for envelope in &mut self.band_envelopes {
+            envelope.reset();
+        }
+        for tree in self.trees.iter_mut().chain(self.key_trees.iter_mut()) {
+            tree.reset();
+        }
+        for filter in &mut self.dc {
+            filter.reset();
+        }
+        for clipper in &mut self.clippers {
+            clipper.reset();
+        }
+        // ⚠ The dither starts again from its seed on the next block.
+        self.seeded_with = None;
         self.last_reduction_db = 0.0;
+        // ⚠ The meter is NOT emptied: a transport stop keeps the integrated reading on screen
+        // until the producer resets it, or playback starts with Auto Reset on.
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let frames = block.frames();
-        if frames == 0 {
-            return;
-        }
-        let ceiling_linear = level::from_db(self.params.get(limiter::CEILING));
-        let target = level::from_db(self.params.get(limiter::CEILING) - CEILING_MARGIN_DB);
-        let input_gain = level::from_db(self.params.get(limiter::GAIN));
-        let delta = self.params.on(limiter::DELTA);
-        let lookahead = self.lookahead();
-        for path in &mut self.delay {
-            path.set_delay(lookahead);
-        }
-        let choice = self.choice();
-        if choice != self.active_choice {
-            // ⚠ A detector that sat idle holds history from whenever it last
-            // ran, which would read as a peak that is not there.
-            for detectors in &mut self.detectors {
-                detectors[choice].reset();
-            }
-            self.active_choice = choice;
-        }
+        self.run(block, None);
+    }
 
-        // ⚠ **Character is the release, not a curve.** Transparent smooths
-        // most; Hold barely lets go, which is what makes it grab and stay.
-        let release_s = self.params.get(limiter::RELEASE) / 1_000.0;
-        let release_scale = match self.params.index_at(limiter::CHARACTER) {
-            1 => 0.4, // Punch: lets go quickly.
-            2 => 2.5, // Hold.
-            _ => 1.0,
-        };
-        let coefficient = if release_s <= 0.0 {
-            0.0
+    fn takes_key(&self) -> bool {
+        true
+    }
+
+    fn process_keyed(&mut self, block: &mut Block<'_>, key: [&[f64]; CHANNELS]) {
+        self.run(block, Some(key));
+    }
+
+    /// ⛔ **The loudness meter's readings** ([`reading`]): momentary, short-term, integrated,
+    /// the range, the output's true peak, PLR, and the loudest momentary and short-term since the
+    /// meter's reset.
+    fn readings(&self, out: &mut [f32; READINGS]) -> bool {
+        let integrated = self.meter.integrated();
+        let true_peak = self.meter.true_peak_db();
+        out[reading::MOMENTARY] = self.meter.momentary();
+        out[reading::SHORT_TERM] = self.meter.short_term();
+        out[reading::INTEGRATED] = integrated;
+        out[reading::RANGE] = self.meter.range();
+        out[reading::TRUE_PEAK] = true_peak;
+        out[reading::PLR] = if integrated > wavelyne_studio::util::FLOOR_DB {
+            true_peak - integrated
         } else {
-            (-1.0 / (release_s * release_scale * self.sample_rate)).exp()
+            0.0
         };
-
-        let [left, right] = &mut block.lanes;
-        let mut gain = 1.0;
-        for index in 0..frames {
-            let inputs = [left[index] * input_gain, right[index] * input_gain];
-            // ⛔ **The true peak, per frame, both channels into one gain** — a
-            // limiter that measured each side separately would move the image
-            // on every peak. The meter's interpolator reads `f32`, as a print
-            // is written.
-            #[allow(clippy::cast_possible_truncation)]
-            let peak = inputs
-                .iter()
-                .zip(self.detectors.iter_mut())
-                .map(|(input, detectors)| f64::from(detectors[choice].push(*input as f32)))
-                .fold(0.0_f64, f64::max);
-            let required = if peak > target { target / peak } else { 1.0 };
-            // ⛔ TASK-411, the studio's: held from the first sample the peak is
-            // made of to the last, released on the way back up (instant down),
-            // then ramped in a straight line so it is fully down before the
-            // first of them leaves the line.
-            let held = self.hold.push(required, lookahead + 1);
-            for stage in &mut self.smoothing {
-                *stage = if held < *stage {
-                    held
-                } else {
-                    coefficient.mul_add(*stage - held, held)
-                };
-            }
-            gain = self
-                .ramp
-                .push(self.smoothing[1], lookahead - TruePeak::SPAN)
-                .min(1.0);
-            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-                let delayed = self.delay[channel].tick(inputs[channel]);
-                // ⚠ The clamp is the sample-peak backstop, not the limiter:
-                // with the gain above it very rarely moves.
-                let limited = (delayed * gain).clamp(-ceiling_linear, ceiling_linear);
-                lane[index] = if delta { delayed - limited } else { limited };
-            }
-        }
-        // ⚠ The trace reads the block's last gain, so it is converted once
-        // here rather than a `log10` every sample (425.1).
-        self.last_reduction_db = level::to_db(gain);
+        out[reading::LOUDEST_MOMENTARY] = self.loudest_momentary;
+        out[reading::LOUDEST_SHORT_TERM] = self.loudest_short_term;
+        true
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::oversample::Oversampler;
-    use crate::registry;
-    use crate::testing::{measure_latency, render, sine, GATE_RATE};
-
-    #[test]
-    fn the_limiter_holds_its_ceiling_and_reports_its_latency() {
-        // ⛔ § 4 gate 2 for a device whose latency is a control: the declared
-        // figure and the measured one are the same number.
-        let spec = registry::find("limiter").expect("in the roster");
-        let mut device = Limiter::new(spec);
-        device.prepare(GATE_RATE, 512);
-        device.set_param(limiter::CEILING, -1.0);
-        device.set_param(limiter::GAIN, 12.0);
-        device.set_param(limiter::LOOKAHEAD, 2.0);
-
-        let declared = device.latency_samples() as usize;
-        let measured = measure_latency(&mut device, 8_192).expect("it made a sound");
-        assert_eq!(
-            declared, measured,
-            "declared {declared}, measured {measured}"
-        );
-
-        device.reset();
-        let input = sine(220.0, 0.9, 24_000, GATE_RATE);
-        let output = render(&mut device, &input, 128);
-        let ceiling_linear = level::from_db(-1.0);
-        let worst = output[2_000..]
-            .iter()
-            .fold(0.0_f64, |acc, sample| acc.max(sample.abs()));
-        assert!(
-            worst <= ceiling_linear + 1e-6,
-            "it let {} through against a ceiling of {ceiling_linear}",
-            worst
-        );
-    }
-
-    #[test]
-    fn a_limiter_does_not_duck_before_the_look_ahead_can_see_the_peak() {
-        // ⛔⛔ **CRD10 — ONE GAIN A BLOCK, FROM THE WHOLE BLOCK'S PEAK.** A peak
-        // at the end of a 480-frame block ducked everything from the block's
-        // first sample: ten milliseconds of pre-duck, where the look-ahead is
-        // one and a half. And where the block boundaries fell changed the
-        // answer, which the host's period decides.
-        let spec = registry::find("limiter").expect("in the roster");
-        let mut device = Limiter::new(spec);
-        device.prepare(GATE_RATE, 512);
-        device.set_param(limiter::CEILING, -1.0);
-        device.set_param(limiter::LOOKAHEAD, 1.5);
-        let latency = device.latency_samples() as usize;
-        let lookahead = ms_to_samples(1.5, GATE_RATE);
-        let onset = 10_000;
-        let mut input = sine(500.0, 0.1, 20_000, GATE_RATE);
-        for sample in &mut input[onset..] {
-            *sample *= 18.0;
-        }
-        let output = render(&mut device, &input, 480);
-        // ⚠ Everything that leaves before the look-ahead window opens is the
-        // quiet tone, untouched.
-        let untouched_until = onset - lookahead - 2;
-        let mut worst = 0.0_f64;
-        for index in 1_000..untouched_until {
-            worst = worst.max((output[index + latency] - input[index]).abs());
-        }
-        assert!(
-            worst < 1e-6,
-            "the limiter moved a quiet tone by {worst:.5} before the peak was in sight"
-        );
-        // ⚠ And the peak itself is held — as a TRUE peak, measured by an
-        // oversampler of its own as a meter would. ⛔ The sample values alone
-        // prove nothing here: the limiter's last line is a clamp at the
-        // ceiling, so every sample is under it whatever the gain did.
-        let mut meter = Oversampler::new(8, 480);
-        let mut true_peak = 0.0_f64;
-        let mut held = output[onset + latency..].to_vec();
-        for chunk in held.chunks_mut(480) {
-            let _ = meter.run(chunk, |over| {
-                for sample in over.iter() {
-                    true_peak = true_peak.max(sample.abs());
-                }
-            });
-        }
-        let true_peak_db = level::to_db(true_peak);
-        assert!(
-            true_peak_db < -0.9,
-            "the held peak reached {true_peak_db:.2} dBTP against a -1 dBTP ceiling"
-        );
-    }
-
-    #[test]
-    fn the_limiter_declares_its_latency_at_every_oversampling_setting() {
-        // ⛔ **The look-ahead, at every setting** — since TASK-411 the detector
-        // is the BS.1770 meter's interpolator at each factor, and its six
-        // samples sit inside the look-ahead (before it, a different oversampler
-        // at each setting added 0, 16, 24 or 28). Declared against measured at
-        // all four, at the host's own period.
-        for choice in 0..4_u8 {
-            let mut device = registry::build("limiter", GATE_RATE, 512).expect("built");
-            device.set_param(limiter::OVERSAMPLE, f64::from(choice));
-            device.set_param(limiter::GAIN, 12.0);
-            let declared = device.latency_samples() as usize;
-            let mut input = vec![0.0_f64; 8_192];
-            input[1_000] = 1.0;
-            let output = render(device.as_mut(), &input, 441);
-            let (peak, _) = output
-                .iter()
-                .enumerate()
-                .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
-                .expect("an output");
-            assert_eq!(
-                peak - 1_000,
-                declared,
-                "at oversampling choice {choice} the limiter declared {declared}"
-            );
-        }
-    }
-
-    #[test]
-    fn the_oversample_selector_chooses_how_the_true_peak_is_measured() {
-        // ⛔ **CRD10 — the selector's branch was EMPTY.** Every setting
-        // measured at 8×. At 1× the limiter reads the samples alone, and a
-        // quarter-rate sine at 45° — samples at 0.707 of a peak that is
-        // between them — goes past the ceiling by three decibels between the
-        // samples. At 8× it does not.
-        let spec = registry::find("limiter").expect("in the roster");
-        let inter_sample_peak = |choice: f64| -> f64 {
-            let mut device = Limiter::new(spec);
-            device.prepare(GATE_RATE, 512);
-            device.set_param(limiter::CEILING, -6.0);
-            device.set_param(limiter::OVERSAMPLE, choice);
-            let input: Vec<f64> = (0..24_000)
-                .map(|n| {
-                    #[allow(clippy::cast_precision_loss)]
-                    let phase =
-                        core::f64::consts::FRAC_PI_2 * n as f64 + core::f64::consts::FRAC_PI_4;
-                    0.9 * phase.sin()
-                })
-                .collect();
-            let mut output = render(&mut device, &input, 480);
-            // ⚠ Measured by an oversampler of its own, as a meter would.
-            let mut meter = Oversampler::new(8, 480);
-            let mut peak = 0.0_f64;
-            for chunk in output[8_000..].chunks_mut(480) {
-                let _ = meter.run(chunk, |over| {
-                    for sample in over.iter() {
-                        peak = peak.max(sample.abs());
-                    }
-                });
-            }
-            level::to_db(peak)
-        };
-        let measured_at_one = inter_sample_peak(0.0);
-        let measured_at_eight = inter_sample_peak(3.0);
-        assert!(
-            measured_at_eight < -5.8,
-            "at 8x the true peak reached {measured_at_eight:.2} dBTP against a -6 ceiling"
-        );
-        assert!(
-            measured_at_one > measured_at_eight + 1.5,
-            "1x and 8x measured the same thing ({measured_at_one:.2} and {measured_at_eight:.2} dBTP)"
-        );
-    }
+/// ⛔⛔ **WHERE EACH OF THE LIMITER'S READINGS SITS** in the eight [`StockDevice::readings`] hands
+/// over — the face reads them by these. Loudness in LUFS, the range and PLR in LU, the true peak
+/// in dBTP; silence and the not-yet-measurable at the studio's floor (−120).
+pub(crate) mod reading {
+    /// The last 400 ms.
+    pub(crate) const MOMENTARY: usize = 0;
+    /// The last 3 s.
+    pub(crate) const SHORT_TERM: usize = 1;
+    /// Gated, since the meter's reset.
+    pub(crate) const INTEGRATED: usize = 2;
+    /// The loudness range (EBU Tech 3342).
+    pub(crate) const RANGE: usize = 3;
+    /// The output's highest true peak since the reset.
+    pub(crate) const TRUE_PEAK: usize = 4;
+    /// The true peak less the integrated loudness; zero before there is one.
+    pub(crate) const PLR: usize = 5;
+    /// The loudest 400 ms since the reset.
+    pub(crate) const LOUDEST_MOMENTARY: usize = 6;
+    /// The loudest 3 s since the reset.
+    pub(crate) const LOUDEST_SHORT_TERM: usize = 7;
 }
