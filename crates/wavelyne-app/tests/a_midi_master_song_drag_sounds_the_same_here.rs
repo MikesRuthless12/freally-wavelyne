@@ -104,6 +104,13 @@ use ts_rs as _;
 /// the plugin is not a library Wavelyne links: a move to another tag fails
 /// [`each_part_lands_on_its_exact_preset_because_the_carrier_names_this_build_s_library`]
 /// until this is read again at that tag.
+///
+/// ▶ **Read again at `shared-v28` (`24b1ebef`), 2026-11-12: it still says
+/// `shared-v27`.** MIDI Master cut the tag without moving its plugin's
+/// constant, so a song its v28 build drags names a library this build calls
+/// another's, and every part lands on its signature sound. The test is red on
+/// that until MIDI Master's plugin names `shared-v28`; this copies what the
+/// plugin writes, never what it should.
 const PLUGIN_SHARED_TAG: &str = "shared-v27";
 
 /// The rate a project renders at (`Project::new` opens at 48 kHz).

@@ -1192,7 +1192,7 @@ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
 [[package]]
 name = "engine"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
 dependencies = [
  "midly",
  "rand",
@@ -1402,7 +1402,7 @@ dependencies = [
 [[package]]
 name = "freally-drag"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
 dependencies = [
  "gtk",
  "libc",
@@ -1418,7 +1418,7 @@ dependencies = [
 [[package]]
 name = "freally-encode"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
 dependencies = [
  "serde",
 ]
@@ -1426,7 +1426,7 @@ dependencies = [
 [[package]]
 name = "freally-extract"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
 dependencies = [
  "engine",
  "freally-encode",
@@ -1437,7 +1437,7 @@ dependencies = [
 [[package]]
 name = "freally-library"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
 dependencies = [
  "engine",
  "freally-encode",
@@ -1450,7 +1450,7 @@ dependencies = [
 [[package]]
 name = "freally-match"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
 
 [[package]]
 name = "freally-wavelyne"
@@ -4786,7 +4786,7 @@ dependencies = [
 [[package]]
 name = "synth"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
 dependencies = [
  "serde",
  "serde_json",

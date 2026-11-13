@@ -12,7 +12,7 @@
 //! path (`wavelyne-app`'s `drop` and `smf_import`) lands such a file whole, its parts on
 //! their sounds.
 //!
-//! # ⛔ How a start is realized: Handscore's rules, at `shared-v27`
+//! # ⛔ How a start is realized: Handscore's rules, at `shared-v28`
 //!
 //! - **What a step asks for is decided by its tool, as Handscore's `lessons_make_start`
 //!   decided it** (`plugin/src/bridge/lesson_mode.rs`, `7949472`): the Song view's tools
@@ -45,8 +45,13 @@
 //!
 //! # ⚠ Where this differs from what Handscore played
 //!
-//! - **The engine and its dataset are `shared-v27`'s**, not `shared-v19`'s (Handscore's
-//!   pin): the same seed can write other notes where the engine or a style moved between.
+//! - **The engine and its dataset are the workspace's tag's**, not `shared-v19`'s
+//!   (Handscore's pin): the same seed can write other notes where the engine or a style
+//!   moved between. ⚠ The files on disk were baked at `shared-v27`. A bake at `shared-v28`
+//!   (2026-11-12) wrote other chords, melody, counter and bass notes in 97 of the 271 starts
+//!   (the engine's changes between the tags, by every sign `c8616357`, a progression read
+//!   in its own kind of key: no drum part and no conductor moved), so it was held for the
+//!   owner rather than kept with the tag move.
 //! - **A loop is the engine's patterns, not Handscore's stage.** Handscore folded every note
 //!   onto the piano's 88 keys, cut notes at the loop's end, filled a part's silent bars by
 //!   repeating its own phrase, voiced the loop for two hands, and redrew a part its melody
@@ -79,7 +84,7 @@ use sha2::{Digest, Sha256};
 
 /// ⛔ **The shared tag this bake runs at**: the one this crate's manifest pins `engine` and
 /// `freally-library` to, which must be the workspace's ([`workspace_tag`] checks).
-pub const TAG: &str = "shared-v27";
+pub const TAG: &str = "shared-v28";
 
 /// The repository cargo checks the shared crates out of.
 const SHARED_GIT: &str = "git+https://github.com/MikesRuthless12/freally-midi-master";
