@@ -158,7 +158,13 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +14 with Wavelyne Resonance (TASK-631, TASK-632): Precision, Prominence, Unmask,
+        // Subdue, Focus, Precision Tilt, Attack Tilt, Release Tilt, Spectral Lean, Listening
+        // Level, Lift Share, Stereo Link, Stereo Lean and Sidechain (its Mode, Amount, Mix,
+        // Makeup, Attack, Release, Range, Character, Low and High Frequency, Processing, Listen,
+        // Quality, Update Rate, Delta Listen, Input, Output and Bypass were already labels).
+        // Translated in the fragment `m12-resonance.json`, merged with the others.
+        1001,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

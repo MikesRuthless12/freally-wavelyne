@@ -60,6 +60,10 @@ mod kick_carve;
 mod multiband;
 mod note;
 mod percussion;
+/// ⛔ `Wavelyne Resonance` — resonances cut while they ring, and a model of hearing that
+/// unmasks (TASK-631, TASK-632). ⚠ Public for its curve, its model and its readings, which the
+/// face reads.
+pub mod resonance;
 mod resonant;
 mod reverb;
 pub mod sampler;
@@ -174,6 +178,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "instrument_rack" => Box::new(instrument::InstrumentRack::new(spec)),
         "storm" => Box::new(storm::Storm::new(spec)),
         "wavetable" => Box::new(wavetable::Wavetable::new(spec)),
+        "resonance" => Box::new(resonance::Resonance::new(spec)),
         _ => return None,
     })
 }
