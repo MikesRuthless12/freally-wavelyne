@@ -2076,7 +2076,8 @@ const MULTIBAND_STATES: &[&str] = &["Normal", "Mute", "Solo"];
 /// `Wavelyne Pitch Delay`, `Wavelyne Flanger` and `Wavelyne Phaser` all read it; two copies would be two delays on
 /// the same division drifting apart, which a producer finds by ear and cannot
 /// explain. `devices::echo::DIVISIONS` holds the numbers these labels name.
-pub(crate) const SYNC_DIVISIONS: &[&str] = &["Free", "1/16", "1/8T", "1/8", "1/4T", "1/4", "1/2", "1 bar"];
+pub(crate) const SYNC_DIVISIONS: &[&str] =
+    &["Free", "1/16", "1/8T", "1/8", "1/4T", "1/4", "1/2", "1 bar"];
 
 /// `Wavelyne Tape Echo`'s controls, in panel order.
 ///

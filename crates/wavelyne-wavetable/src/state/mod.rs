@@ -29,12 +29,12 @@
 
 mod sections;
 
+/// ⛔ The effects racks' data: [`Rack`]'s chains, modules and routes (TASK-671).
+pub use sections::rack;
 pub use sections::{
     Arpeggios, Clips, Envelopes, Granular, Layers, Lfos, Rack, SampleZones, SectionError, Spectral,
     Tables, TuningData,
 };
-/// ⛔ The effects racks' data: [`Rack`]'s chains, modules and routes (TASK-671).
-pub use sections::rack;
 
 use crate::modulation::Matrix;
 

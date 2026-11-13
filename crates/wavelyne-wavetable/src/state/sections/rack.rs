@@ -432,7 +432,10 @@ mod tests {
         let rack = full();
         let bytes = rack.encode();
         assert_eq!(Rack::decode(&bytes), Ok(rack.clone()));
-        assert!(Rack::default().encode().is_empty(), "empty racks write nothing");
+        assert!(
+            Rack::default().encode().is_empty(),
+            "empty racks write nothing"
+        );
         assert_eq!(Rack::decode(&[]), Ok(Rack::default()));
         let state = PatchState {
             rack: rack.clone(),
@@ -457,7 +460,10 @@ mod tests {
         assert!(Rack::decode(&long).is_err(), "trailing bytes");
         let mut layout = bytes.clone();
         layout[0] = 9;
-        assert!(Rack::decode(&layout).is_err(), "a layout this build does not read");
+        assert!(
+            Rack::decode(&layout).is_err(),
+            "a layout this build does not read"
+        );
         // A module whose id is not plain.
         let mut odd = Module::new("eq");
         odd.kind = "e q".to_owned();

@@ -80,8 +80,10 @@ impl ConvolverUnit {
             Some(generated(choice - IMPULSE_SLOTS, rate))
         };
         let convolver = source.map_or_else(Convolver::default, |impulse| {
-            let mut impulse =
-                impulse.stretched(value(convolver::STRETCH) / 100.0, crate::convolve::max_taps(rate));
+            let mut impulse = impulse.stretched(
+                value(convolver::STRETCH) / 100.0,
+                crate::convolve::max_taps(rate),
+            );
             impulse.normalise();
             if value(convolver::MINIMUM_PHASE) >= 0.5 {
                 impulse.minimum_phase();

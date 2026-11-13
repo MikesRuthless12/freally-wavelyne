@@ -44,7 +44,9 @@ use wavelyne_wavetable::event::Transport;
 use wavelyne_wavetable::mixer::EffectChain;
 use wavelyne_wavetable::state::rack::{Chain, Module, SOURCES};
 
-use crate::device::{Block, Context, Lookahead, ParamSpec, PitchSet, StockDevice, Taper, TrackPulse};
+use crate::device::{
+    Block, Context, Lookahead, ParamSpec, PitchSet, StockDevice, Taper, TrackPulse,
+};
 use crate::registry;
 use crate::sample::SampleData;
 
@@ -197,7 +199,9 @@ impl Moment {
             (self.playhead_ticks, self.position_seconds)
         } else {
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let ticks = (transport.beat * f64::from(self.ppq.max(1))).round().max(0.0) as u64;
+            let ticks = (transport.beat * f64::from(self.ppq.max(1)))
+                .round()
+                .max(0.0) as u64;
             (
                 ticks,
                 self.position_seconds + moved * 60.0 / self.tempo_bpm.max(1.0),
@@ -554,7 +558,12 @@ impl RackChain {
 
     /// ⛔ **This block's context, sources and note-ons**, from the device, before the engine
     /// renders. The audio thread.
-    pub fn take(&mut self, context: &Context<'_>, sources: &[f64; SOURCES.len()], note_ons: &[u32]) {
+    pub fn take(
+        &mut self,
+        context: &Context<'_>,
+        sources: &[f64; SOURCES.len()],
+        note_ons: &[u32],
+    ) {
         if !self.slots.is_empty() {
             self.moment.take(context, sources, note_ons);
         }

@@ -147,7 +147,10 @@ impl Wavetable {
     fn sources(&self) -> [f64; SOURCES.len()] {
         let mut sources = [0.0; SOURCES.len()];
         for (knob, source) in sources.iter_mut().take(modulation::MACROS).enumerate() {
-            *source = self.params.get(modulation::index(modulation::MACRO1 + knob)) / 100.0;
+            *source = self
+                .params
+                .get(modulation::index(modulation::MACRO1 + knob))
+                / 100.0;
         }
         sources[usize::from(SOURCE_MOD_WHEEL)] = self.wheels.0;
         sources[usize::from(SOURCE_PRESSURE)] = self.wheels.1;

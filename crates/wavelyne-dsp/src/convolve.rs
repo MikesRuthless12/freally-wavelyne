@@ -415,8 +415,14 @@ impl Tier {
         let mut tier = Self {
             size,
             partitions,
-            filter: [vec![Bin::default(); partitions * bins], vec![Bin::default(); partitions * bins]],
-            spectra: [vec![Bin::default(); partitions * bins], vec![Bin::default(); partitions * bins]],
+            filter: [
+                vec![Bin::default(); partitions * bins],
+                vec![Bin::default(); partitions * bins],
+            ],
+            spectra: [
+                vec![Bin::default(); partitions * bins],
+                vec![Bin::default(); partitions * bins],
+            ],
             newest: 0,
             window: [vec![0.0; 2 * size], vec![0.0; 2 * size]],
             fill: 0,
@@ -461,7 +467,7 @@ impl Tier {
     /// ⛔ One sample in, this tier's share of the output out.
     #[inline]
     fn tick(&mut self, left: f64, right: f64) -> (f64, f64) {
-        if self.fill % self.step == 0 {
+        if self.fill.is_multiple_of(self.step) {
             self.slice(self.fill / self.step);
         }
         let size = self.size;
@@ -525,7 +531,16 @@ impl Tier {
             } else {
                 let mirror = n - bin;
                 let (l, r) = (self.sums[0][mirror], self.sums[1][mirror]);
-                (Bin { re: l.re, im: -l.im }, Bin { re: r.re, im: -r.im })
+                (
+                    Bin {
+                        re: l.re,
+                        im: -l.im,
+                    },
+                    Bin {
+                        re: r.re,
+                        im: -r.im,
+                    },
+                )
             };
             // conj(left + j·right)
             self.work[bin] = Complex::new(left.re - right.im, -(left.im + right.re));
@@ -775,7 +790,7 @@ pub fn generated(index: usize, rate: f64) -> Impulse {
 /// Seeded noise for impulse `index`, side `side`.
 fn noise(index: usize, side: usize) -> crate::rng::Stream {
     let domain = format!("convolve/generated/{index}/{side}");
-    crate::rng::stream(0x0C0_4E01_7E, &domain)
+    crate::rng::stream(0x0000_C04E_017E, &domain)
 }
 
 /// A room, a hall or a plate: three bands of noise each decaying at its own rate, a build-up,
@@ -879,11 +894,12 @@ fn spring(rate: f64) -> Impulse {
     let fall = -6.907_755_278_982_137 / (seconds * 0.9 * rate);
     let mut sides = [Vec::with_capacity(length), Vec::with_capacity(length)];
     for (side, out) in sides.iter_mut().enumerate() {
-        let mut chain = crate::filter::Dispersion::new(80, 0.62 + 0.02 * f64::from(u8::from(side == 1)));
+        let mut chain =
+            crate::filter::Dispersion::new(80, 0.62 + 0.02 * f64::from(u8::from(side == 1)));
         let mut tone = crate::filter::OnePole::new(5_000.0_f64.min(0.4 * rate), rate);
         let offset = side * trip / 3;
         for at in 0..length {
-            let click = if at >= offset && (at - offset) % trip == 0 {
+            let click = if at >= offset && (at - offset).is_multiple_of(trip) {
                 #[allow(clippy::cast_precision_loss)]
                 let lap = ((at - offset) / trip) as f64;
                 if lap % 2.0 < 1.0 {
@@ -961,7 +977,12 @@ mod tests {
         (0..length).map(|_| draw.bipolar()).collect()
     }
 
-    fn run(convolver: &mut Convolver, left: &[f64], right: &[f64], block: usize) -> (Vec<f64>, Vec<f64>) {
+    fn run(
+        convolver: &mut Convolver,
+        left: &[f64],
+        right: &[f64],
+        block: usize,
+    ) -> (Vec<f64>, Vec<f64>) {
         let (mut l, mut r) = (left.to_vec(), right.to_vec());
         let mut at = 0;
         while at < l.len() {
@@ -993,7 +1014,10 @@ mod tests {
                     .chain(out_right.iter().zip(&want_right))
                     .map(|(a, b)| (a - b).abs())
                     .fold(0.0_f64, f64::max);
-                assert!(worst < 1e-10, "{length} taps, blocks of {block}: off by {worst}");
+                assert!(
+                    worst < 1e-10,
+                    "{length} taps, blocks of {block}: off by {worst}"
+                );
             }
         }
     }
@@ -1006,7 +1030,10 @@ mod tests {
         let (left, right) = run(&mut convolver, &input, &input, 64);
         assert_eq!(left, input);
         assert_eq!(right, input);
-        assert!(Impulse::mono(vec![0.0; 100]).is_none(), "a silent impulse is refused");
+        assert!(
+            Impulse::mono(vec![0.0; 100]).is_none(),
+            "a silent impulse is refused"
+        );
         assert!(Impulse::new(Vec::new(), Vec::new()).is_none());
         let mut nothing = Convolver::default();
         let (mut l, mut r) = (vec![1.0; 8], vec![1.0; 8]);
@@ -1035,7 +1062,11 @@ mod tests {
             assert!((energy - 1.0).abs() < 1e-9, "{name}: {energy}");
             assert!(impulse.left().iter().all(|t| t.is_finite()), "{name}");
             assert_ne!(impulse.left(), impulse.right(), "{name}: the sides are one");
-            assert_eq!(impulse, generated(index, 48_000.0), "{name} changed between runs");
+            assert_eq!(
+                impulse,
+                generated(index, 48_000.0),
+                "{name} changed between runs"
+            );
         }
         assert_eq!(generated(999, 48_000.0), generated(0, 48_000.0));
     }
@@ -1045,8 +1076,12 @@ mod tests {
         let rate = 48_000.0;
         let hall = generated(2, rate);
         // Stretch: twice as long, half as long.
-        assert!((hall.stretched(2.0, MAX_TAPS).len() as f64 / hall.len() as f64 - 2.0).abs() < 0.01);
-        assert!((hall.stretched(0.5, MAX_TAPS).len() as f64 / hall.len() as f64 - 0.5).abs() < 0.01);
+        assert!(
+            (hall.stretched(2.0, MAX_TAPS).len() as f64 / hall.len() as f64 - 2.0).abs() < 0.01
+        );
+        assert!(
+            (hall.stretched(0.5, MAX_TAPS).len() as f64 / hall.len() as f64 - 0.5).abs() < 0.01
+        );
         assert_eq!(hall.stretched(1.0, MAX_TAPS), hall);
         // A fade in starts at silence.
         let mut faded = hall.clone();
@@ -1070,7 +1105,10 @@ mod tests {
             let level: f64 = impulse.left()[from..].iter().map(|t| t * t).sum();
             diff / level
         };
-        assert!(late(&damped) < 0.2 * late(&hall), "damping left the tail bright");
+        assert!(
+            late(&damped) < 0.2 * late(&hall),
+            "damping left the tail bright"
+        );
     }
 
     #[test]
@@ -1122,7 +1160,9 @@ mod tests {
         use std::sync::Arc;
         let silent = Arc::new(SampleData::silent(1_000, 48_000.0));
         assert!(Impulse::from_sample(&silent, 48_000.0).is_none());
-        let long: Vec<f32> = (0..(MAX_TAPS + 5_000)).map(|n| if n % 7 == 0 { 0.5 } else { 0.0 }).collect();
+        let long: Vec<f32> = (0..(MAX_TAPS + 5_000))
+            .map(|n| if n % 7 == 0 { 0.5 } else { 0.0 })
+            .collect();
         let file = Arc::new(SampleData::from_lanes(long.clone(), long, 96_000.0));
         let impulse = Impulse::from_sample(&file, 96_000.0).expect("taps");
         assert!(impulse.len() <= max_taps(96_000.0));

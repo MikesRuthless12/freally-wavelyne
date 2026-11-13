@@ -36,7 +36,12 @@ pub const FILTER: &str = "rack.filter";
 pub const IMPULSE_SLOTS: usize = 4;
 
 /// The splitter's modes, in its selector's order.
-pub const SPLIT_MODES: &[&str] = &["Low / High", "Low / Mid / High", "Left / Right", "Mid / Side"];
+pub const SPLIT_MODES: &[&str] = &[
+    "Low / High",
+    "Low / Mid / High",
+    "Left / Right",
+    "Mid / Side",
+];
 
 /// The crossover's two kinds.
 pub const CROSSOVER_MODES: &[&str] = &["Transparent", "Linear Phase"];
@@ -159,7 +164,12 @@ pub mod convolver {
 /// ⛔ **The convolver's controls.**
 pub const CONVOLVER_PARAMS: &[ParamSpec] = &[
     // ⚠ Default: the first generated impulse after the own ones, a Concert Hall.
-    ParamSpec::choice("impulse", "Impulse", &IMPULSE_CHOICES, (IMPULSE_SLOTS + 2) as f64),
+    ParamSpec::choice(
+        "impulse",
+        "Impulse",
+        &IMPULSE_CHOICES,
+        (IMPULSE_SLOTS + 2) as f64,
+    ),
     ParamSpec::new(
         "mix",
         "Mix",
@@ -454,7 +464,10 @@ mod tests {
         assert_eq!(CONVOLVER_PARAMS[convolver::DAMPING].id, "damping");
         assert_eq!(CONVOLVER_PARAMS[convolver::LOW_CUT].id, "low_cut");
         assert_eq!(CONVOLVER_PARAMS[convolver::HIGH_CUT].id, "high_cut");
-        assert_eq!(CONVOLVER_PARAMS[convolver::MINIMUM_PHASE].id, "minimum_phase");
+        assert_eq!(
+            CONVOLVER_PARAMS[convolver::MINIMUM_PHASE].id,
+            "minimum_phase"
+        );
         assert_eq!(SHIFTER_PARAMS[shifter::SHIFT].id, "shift");
         assert_eq!(SHIFTER_PARAMS[shifter::DIRECTION].id, "direction");
         assert_eq!(SHIFTER_PARAMS[shifter::SPREAD].id, "spread");
@@ -479,12 +492,26 @@ mod tests {
         let hosted: Vec<&str> = hostable_devices().map(|spec| spec.type_id).collect();
         // ⛔ TASK-671's named ten, all hosted.
         for id in [
-            "chorus", "phaser", "flanger", "drive", "delay", "reverb", "eq", "compressor",
-            "filter", "utility",
+            "chorus",
+            "phaser",
+            "flanger",
+            "drive",
+            "delay",
+            "reverb",
+            "eq",
+            "compressor",
+            "filter",
+            "utility",
         ] {
             assert!(hosted.contains(&id), "{id} is not hostable");
         }
-        for id in ["wavetable", "arpeggiator", "ducker", "kick_carve", "sampler"] {
+        for id in [
+            "wavetable",
+            "arpeggiator",
+            "ducker",
+            "kick_carve",
+            "sampler",
+        ] {
             assert!(!hosted.contains(&id), "{id} must not be hosted");
         }
         // An old id finds today's controls; a unit finds its own; nonsense finds nothing.

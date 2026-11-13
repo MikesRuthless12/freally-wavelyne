@@ -160,8 +160,8 @@ impl Splitter {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let mode = Mode::at(control(module, params, split::MODE) as usize);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let linear = (control(module, params, split::CROSSOVER_MODE) as usize) == 1
-            && mode.crossovers() > 0;
+        let linear =
+            (control(module, params, split::CROSSOVER_MODE) as usize) == 1 && mode.crossovers() > 0;
         let rate = build.rate;
         let corners = Self::corners(
             control(module, params, split::CROSSOVER_1),
@@ -426,7 +426,7 @@ impl RackUnit for Splitter {
     fn is_live(&self, index: usize) -> bool {
         match index {
             split::CROSSOVER_1 | split::CROSSOVER_2 => !self.linear,
-            _ => index >= split::BAND_1_LEVEL && index < split::BAND_1_LEVEL + MAX_BANDS,
+            _ => (split::BAND_1_LEVEL..split::BAND_1_LEVEL + MAX_BANDS).contains(&index),
         }
     }
 

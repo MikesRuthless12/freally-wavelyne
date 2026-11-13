@@ -8,7 +8,7 @@ use wavelyne_wavetable::mixer::{Bus, EffectChain};
 use wavelyne_wavetable::state::rack::{Chain, Module, Rack, Route, SOURCE_MACRO1};
 use wavelyne_wavetable::state::PatchState;
 
-use super::units::{self, convolver, shifter, split, CONVOLVER, SHIFTER, SPLIT};
+use super::units::{self, split, CONVOLVER, SHIFTER, SPLIT};
 use super::{Files, RackChain};
 use crate::device::{Block, Context, NoteMessage, StockDevice, Taper, TimedNote, CHANNELS};
 use crate::devices::wavetable::Wavetable;
@@ -137,9 +137,16 @@ fn a_hosted_device_is_bit_identical_to_the_same_device_on_a_track() {
     // device's. Twice: at the defaults, and with every control moved.
     const BLOCKS: usize = 24;
     let (dry_left, dry_right) = play(synth_with(&Rack::default()).as_mut(), BLOCKS);
-    assert!(dry_left.iter().any(|x| x.abs() > 1e-3), "the synth is silent");
+    assert!(
+        dry_left.iter().any(|x| x.abs() > 1e-3),
+        "the synth is silent"
+    );
     let hosted: Vec<&'static str> = units::hostable_devices().map(|spec| spec.type_id).collect();
-    assert!(hosted.len() > 30, "only {} devices are hostable", hosted.len());
+    assert!(
+        hosted.len() > 30,
+        "only {} devices are hostable",
+        hosted.len()
+    );
     let checked = in_parallel(&hosted, |type_id| {
         for controls in [Vec::new(), travelled(type_id)] {
             let mut module = Module::new(type_id);
@@ -147,9 +154,9 @@ fn a_hosted_device_is_bit_identical_to_the_same_device_on_a_track() {
             let mut synth = synth_with(&one(Bus::Master, module));
             let (inside_left, inside_right) = play(synth.as_mut(), BLOCKS);
             let spec = registry::find(type_id).expect("on the roster");
-            let pairs: Vec<(usize, f64)> = spec.completed(&controls).into_iter().enumerate().collect();
-            let mut device =
-                registry::build_with(type_id, &pairs, RATE, BLOCK).expect("it builds");
+            let pairs: Vec<(usize, f64)> =
+                spec.completed(&controls).into_iter().enumerate().collect();
+            let mut device = registry::build_with(type_id, &pairs, RATE, BLOCK).expect("it builds");
             assert_eq!(
                 synth.latency_samples(),
                 device.latency_samples(),
@@ -194,7 +201,10 @@ fn a_hosted_device_on_a_bus_hears_the_bus_and_an_old_id_still_hosts() {
     let mut dry = synth_with(&Rack::default());
     set(&mut dry);
     let (dry_left, dry_right) = play(dry.as_mut(), 12);
-    assert!(dry_left.iter().any(|x| x.abs() > 1e-3), "nothing reached bus 1");
+    assert!(
+        dry_left.iter().any(|x| x.abs() > 1e-3),
+        "nothing reached bus 1"
+    );
     // ⚠ Saved under its old id, hosted as today's.
     let mut synth = synth_with(&one(Bus::Bus1, Module::new("vise")));
     set(&mut synth);
@@ -203,7 +213,10 @@ fn a_hosted_device_on_a_bus_hears_the_bus_and_an_old_id_still_hosts() {
     let (want_left, want_right) = on_a_track(device.as_mut(), &dry_left, &dry_right);
     let latency = device.latency_samples() as usize;
     // ⚠ A bus with latency is lined up by the engine; with none, sample for sample.
-    assert_eq!(latency, 0, "the compressor became late; this test reads it at zero");
+    assert_eq!(
+        latency, 0,
+        "the compressor became late; this test reads it at zero"
+    );
     assert_eq!(left, want_left);
     assert_eq!(right, want_right);
 }
@@ -279,7 +292,13 @@ fn a_late_bus_is_lined_up_against_the_dry_path() {
 }
 
 /// A rack chain of one module, run over `left`/`right` in blocks of `block`.
-fn through(module: Module, files: &Files, left: &[f64], right: &[f64], block: usize) -> (Vec<f64>, Vec<f64>, u32) {
+fn through(
+    module: Module,
+    files: &Files,
+    left: &[f64],
+    right: &[f64],
+    block: usize,
+) -> (Vec<f64>, Vec<f64>, u32) {
     let chain = Chain {
         modules: vec![module],
     };
@@ -299,12 +318,7 @@ fn through(module: Module, files: &Files, left: &[f64], right: &[f64], block: us
 
 fn splitter(mode: usize, linear: bool) -> Module {
     let mut module = Module::new(SPLIT);
-    module.controls = vec![
-        mode as f64,
-        250.0,
-        2_500.0,
-        f64::from(u8::from(linear)),
-    ];
+    module.controls = vec![mode as f64, 250.0, 2_500.0, f64::from(u8::from(linear))];
     module
 }
 
@@ -317,8 +331,13 @@ fn the_splitters_null_when_summed() {
     let (left, right) = host_signal(24_000);
     for mode in 0..units::SPLIT_MODES.len() {
         for linear in [false, true] {
-            let (out_left, out_right, latency) =
-                through(splitter(mode, linear), &Files::default(), &left, &right, 480);
+            let (out_left, out_right, latency) = through(
+                splitter(mode, linear),
+                &Files::default(),
+                &left,
+                &right,
+                480,
+            );
             let late = latency as usize;
             if linear && mode < 2 {
                 assert!(late > 500, "{mode}: a linear-phase split declared {late}");
@@ -357,7 +376,10 @@ fn a_splitters_bands_are_lined_up_to_the_slowest() {
     assert!(late > 500);
     for at in 0..left.len() - late {
         assert!((out_left[at + late] - left[at]).abs() < 1e-12, "left {at}");
-        assert!((out_right[at + late] - right[at]).abs() < 1e-12, "right {at}");
+        assert!(
+            (out_right[at + late] - right[at]).abs() < 1e-12,
+            "right {at}"
+        );
     }
 }
 
@@ -372,10 +394,16 @@ fn a_splitters_band_hears_only_its_own_part() {
     module.controls.extend([0.0, -48.0]);
     let (out, _, _) = through(module.clone(), &Files::default(), &low, &low, 480);
     let kept = magnitude_at(&out[12_000..], 200.0, GATE_RATE);
-    assert!((kept - 0.5).abs() < 0.05, "the low band lost its tone: {kept}");
+    assert!(
+        (kept - 0.5).abs() < 0.05,
+        "the low band lost its tone: {kept}"
+    );
     let (out, _, _) = through(module, &Files::default(), &high, &high, 480);
     let gone = magnitude_at(&out[12_000..], 12_000.0, GATE_RATE);
-    assert!(gone < 0.5 * 10f64.powf(-30.0 / 20.0), "the high band kept {gone}");
+    assert!(
+        gone < 0.5 * 10f64.powf(-30.0 / 20.0),
+        "the high band kept {gone}"
+    );
     let mut sides = splitter(2, false);
     sides.controls.extend([0.0, -48.0]);
     let (left, right) = host_signal(4_800);
@@ -391,7 +419,11 @@ fn the_convolver_plays_an_impulse_late_by_its_pre_delay_and_a_file_of_one_tap_is
     // A producer's own file of one tap: normalised to one, at full mix the output is the input.
     let tap = vec![0.5_f32];
     let mut files = Files::default();
-    files.impulses[1] = Some(Arc::new(SampleData::from_lanes(tap.clone(), tap, GATE_RATE)));
+    files.impulses[1] = Some(Arc::new(SampleData::from_lanes(
+        tap.clone(),
+        tap,
+        GATE_RATE,
+    )));
     let mut module = Module::new(CONVOLVER);
     module.controls = vec![1.0, 100.0];
     let (left, right) = host_signal(6_000);
@@ -443,7 +475,6 @@ fn every_generated_impulse_rings_through_the_convolver() {
             assert!(energy > 1e-6, "{index} is silent");
         }
     }
-    assert_eq!(convolver::MINIMUM_PHASE, 10);
 }
 
 #[test]
@@ -474,7 +505,16 @@ fn a_retriggered_shift_starts_the_same_at_every_note() {
     // not.
     let render = |retrigger: bool, lead: usize| -> Vec<f64> {
         let mut module = Module::new(SHIFTER);
-        module.controls = vec![3.0, 0.0, 0.0, 0.0, 120.0, 0.0, f64::from(u8::from(retrigger)), 100.0];
+        module.controls = vec![
+            3.0,
+            0.0,
+            0.0,
+            0.0,
+            120.0,
+            0.0,
+            f64::from(u8::from(retrigger)),
+            100.0,
+        ];
         let chain = Chain {
             modules: vec![module],
         };
@@ -494,7 +534,11 @@ fn a_retriggered_shift_starts_the_same_at_every_note() {
                 Vec::new()
             };
             rack.take(&Context::default(), &sources, &note);
-            rack.process(&mut signal[at..to], &mut copy[at..to], &Transport::default());
+            rack.process(
+                &mut signal[at..to],
+                &mut copy[at..to],
+                &Transport::default(),
+            );
             at = to;
         }
         signal[lead..].to_vec()
@@ -515,7 +559,10 @@ fn a_macro_moves_a_hosted_control_and_at_rest_changes_nothing() {
         source: SOURCE_MACRO1,
         amount: 0.25,
     }];
-    let (plain_left, _) = play(synth_with(&one(Bus::Master, Module::new("utility"))).as_mut(), 8);
+    let (plain_left, _) = play(
+        synth_with(&one(Bus::Master, Module::new("utility"))).as_mut(),
+        8,
+    );
     let mut synth = synth_with(&one(Bus::Master, routed.clone()));
     let (rest_left, _) = play(synth.as_mut(), 8);
     assert_eq!(rest_left, plain_left, "a route at rest moved the sound");
@@ -531,8 +578,13 @@ fn a_macro_moves_a_hosted_control_and_at_rest_changes_nothing() {
 #[test]
 fn a_kind_this_build_lacks_is_kept_and_passes_the_sound() {
     let (left, right) = host_signal(4_800);
-    let (out_left, out_right, latency) =
-        through(Module::new("no_such_device"), &Files::default(), &left, &right, 480);
+    let (out_left, out_right, latency) = through(
+        Module::new("no_such_device"),
+        &Files::default(),
+        &left,
+        &right,
+        480,
+    );
     assert_eq!((out_left, out_right, latency), (left, right, 0));
     // And a module switched off is not built.
     let mut off = Module::new("delay");
@@ -556,9 +608,14 @@ fn an_impulse_file_reaches_the_racks_and_the_patch_says_what_a_recipe_leaves_out
         .position(|slot| slot.id == "fx_impulse1")
         .expect("a slot");
     let tap = vec![1.0_f32];
-    synth.load_sample(slot, Some(Arc::new(SampleData::from_lanes(tap.clone(), tap, RATE))));
+    synth.load_sample(
+        slot,
+        Some(Arc::new(SampleData::from_lanes(tap.clone(), tap, RATE))),
+    );
     synth.reset();
     let (after, _) = play(synth.as_mut(), 6);
-    assert!(after.iter().any(|x| x.abs() > 1e-3), "the file never reached the convolver");
-    let _ = shifter::MIX;
+    assert!(
+        after.iter().any(|x| x.abs() > 1e-3),
+        "the file never reached the convolver"
+    );
 }

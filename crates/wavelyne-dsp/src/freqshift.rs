@@ -137,7 +137,10 @@ impl Shifter {
         let up = in_phase * cos + quadrature * sin;
         let down = in_phase * cos - quadrature * sin;
         let (step_cos, step_sin) = self.step;
-        let turned = (cos * step_cos - sin * step_sin, cos * step_sin + sin * step_cos);
+        let turned = (
+            cos * step_cos - sin * step_sin,
+            cos * step_sin + sin * step_cos,
+        );
         self.count += 1;
         self.phasor = if self.count >= RENORMALISE {
             self.count = 0;
@@ -221,7 +224,10 @@ mod tests {
 
     #[test]
     fn steering_crossfades_the_two_sidebands() {
-        let both = Sidebands { up: 1.0, down: -1.0 };
+        let both = Sidebands {
+            up: 1.0,
+            down: -1.0,
+        };
         assert!((both.steered(1.0) - 1.0).abs() < 1e-15);
         assert!((both.steered(-1.0) + 1.0).abs() < 1e-15);
         assert!(both.steered(0.0).abs() < 1e-15);
