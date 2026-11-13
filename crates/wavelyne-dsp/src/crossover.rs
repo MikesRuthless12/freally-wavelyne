@@ -135,7 +135,8 @@ impl Slope {
 /// gain. The high half is one minus it.
 pub(crate) fn low_magnitude(freq_hz: f64, corner_hz: f64, slope: Slope, sample_rate: f64) -> f64 {
     let nyquist = sample_rate * 0.5;
-    let warp = |hz: f64| (core::f64::consts::PI * hz.clamp(0.0, nyquist * 0.999_999) / sample_rate).tan();
+    let warp =
+        |hz: f64| (core::f64::consts::PI * hz.clamp(0.0, nyquist * 0.999_999) / sample_rate).tan();
     let ratio = warp(freq_hz) / warp(corner_hz).max(1e-12);
     1.0 / (1.0 + ratio.powi(slope.power()))
 }
@@ -155,7 +156,8 @@ impl FirstOrder {
     /// Point it at `freq_hz`, keeping the state.
     fn set(&mut self, freq_hz: f64, sample_rate: f64) {
         let nyquist = sample_rate * 0.5;
-        let warped = (core::f64::consts::PI * freq_hz.clamp(1.0, nyquist * 0.999) / sample_rate).tan();
+        let warped =
+            (core::f64::consts::PI * freq_hz.clamp(1.0, nyquist * 0.999) / sample_rate).tan();
         self.g = warped / (1.0 + warped);
     }
 
@@ -226,11 +228,81 @@ impl Crossover {
         (low, if self.invert { -high } else { high })
     }
 
-    /// ⚠ The two halves added back: the all-pass this corner turns a signal by — the identity
-    /// the tree's corrections are.
+    /// ⚠ The two halves added back: the all-pass this corner turns a signal by.
+    #[cfg(test)]
     pub(crate) fn all_pass(&mut self, input: f64) -> f64 {
         let (low, high) = self.split(input);
         low + high
+    }
+}
+
+/// ⛔ **A corner's all-pass on its own** — what its two halves add to, `Bₙ(−s)/Bₙ(s)` for the
+/// Linkwitz-Riley of order `2n` (`Bₙ` its Butterworth): a state variable all-pass per quadratic of
+/// `Bₙ` and a first-order one for an odd `n`, on the same bilinear map as the halves, so it is the
+/// same rational function. ▶ A quarter of splitting and adding at 24 dB/oct (one section for four)
+/// — the tree's corrections, ten of them at six bands. At 6 dB/oct the pair adds to the input
+/// itself: nothing to do.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct AllPass {
+    /// The second-order sections.
+    sections: [Svf; 2],
+    /// How many are in use.
+    count: usize,
+    /// The first-order section, for an odd order.
+    first: FirstOrder,
+    /// Whether it is in use.
+    odd: bool,
+}
+
+impl AllPass {
+    /// Lay a corner in, keeping the state when only the frequency moved.
+    pub(crate) fn design(&mut self, corner_hz: f64, slope: Slope, sample_rate: f64) {
+        let flat = core::f64::consts::FRAC_1_SQRT_2;
+        let (qs, count, odd): ([f64; 2], usize, bool) = match slope {
+            Slope::Six => ([0.0; 2], 0, false),
+            Slope::Twelve => ([0.0; 2], 0, true),
+            Slope::TwentyFour => ([flat, 0.0], 1, false),
+            Slope::ThirtySix => ([1.0, 0.0], 1, true),
+            Slope::FortyEight => ([butterworth_q(0, 2), butterworth_q(1, 2)], 2, false),
+        };
+        if count != self.count || odd != self.odd {
+            self.reset();
+        }
+        self.count = count;
+        self.odd = odd;
+        self.first.set(corner_hz, sample_rate);
+        for (section, q) in self.sections.iter_mut().zip(qs).take(count) {
+            section.set(
+                Band {
+                    shape: crate::filter::Shape::AllPass,
+                    freq_hz: corner_hz,
+                    q,
+                    gain_db: 0.0,
+                },
+                sample_rate,
+            );
+        }
+    }
+
+    /// Empty it.
+    pub(crate) fn reset(&mut self) {
+        for section in &mut self.sections {
+            section.reset();
+        }
+        self.first.state = 0.0;
+    }
+
+    /// One sample through.
+    pub(crate) fn process(&mut self, input: f64) -> f64 {
+        let mut signal = input;
+        if self.odd {
+            // ⚠ `2·L − 1` of the first-order low-pass is `(1 − s)/(1 + s)`.
+            signal = 2.0f64.mul_add(self.first.process(signal), -signal);
+        }
+        for section in self.sections.iter_mut().take(self.count) {
+            signal = section.process(signal);
+        }
+        signal
     }
 }
 
@@ -251,7 +323,7 @@ pub(crate) struct Tree {
     /// The splits, in cascade order.
     splits: [Crossover; MAX_CORNERS],
     /// ⚠ `corrections[i][j]`: band `i` put through corner `j`'s all-pass, for every `j > i`.
-    corrections: [[Crossover; MAX_CORNERS]; MAX_CORNERS],
+    corrections: [[AllPass; MAX_CORNERS]; MAX_CORNERS],
     /// How many corners are in use.
     corners: usize,
     /// The slope they were laid in at.
@@ -271,9 +343,14 @@ impl Tree {
         for (split, corner) in self.splits.iter_mut().zip(corners.iter().take(count)) {
             split.design(*corner, slope, sample_rate);
         }
-        for band in 0..count {
-            for corner in band + 1..count {
-                self.corrections[band][corner].design(corners[corner], slope, sample_rate);
+        for (band, row) in self.corrections.iter_mut().enumerate().take(count) {
+            for (correction, corner) in row
+                .iter_mut()
+                .zip(corners.iter())
+                .take(count)
+                .skip(band + 1)
+            {
+                correction.design(*corner, slope, sample_rate);
             }
         }
     }
@@ -305,9 +382,15 @@ impl Tree {
             rest = high;
         }
         out[self.corners] = rest;
-        for band in 0..self.corners {
-            for corner in band + 1..self.corners {
-                out[band] = self.corrections[band][corner].all_pass(out[band]);
+        let corners = self.corners;
+        for (band, (value, row)) in out
+            .iter_mut()
+            .zip(self.corrections.iter_mut())
+            .enumerate()
+            .take(corners)
+        {
+            for correction in row.iter_mut().take(corners).skip(band + 1) {
+                *value = correction.process(*value);
             }
         }
     }
@@ -403,22 +486,30 @@ pub(crate) fn linear_frame(sample_rate: f64) -> usize {
     samples.next_power_of_two()
 }
 
-/// ⛔ **One channel's linear-phase band split**: one analysis, one synthesis per band, each band's
-/// zero-phase gains applied to the bins between.
+/// ⛔ **A linear-phase band split of one lane or two**: one analysis, one synthesis per band, each
+/// band's zero-phase gains applied to the bins between.
 ///
 /// ⚠ The same machine as [`crate::stft::Stft`] — a Hann window in and out at 75 % overlap, the
 /// square's sum divided out, a latency of one whole frame — with several outputs where that one
-/// has one. ⛔ Every buffer is allocated by [`BandFrames::new`] at the largest frame it will be
+/// has one. ▶ **Two lanes ride one complex transform**: the left as the real part and the right as
+/// the imaginary, and since every band's gain is real and the same at a bin and its mirror, each
+/// band's inverse gives the left band as its real part and the right as its imaginary — half the
+/// transforms, and the twiddles read from a table ([`fft::transform_with`]) rather than worked out
+/// each hop. ⛔ Every buffer is allocated by [`BandFrames::new`] at the largest frame it will be
 /// asked for; [`BandFrames::process`] allocates nothing. The working spectra are lent by the
-/// caller ([`FrameWork`]), so two channels share one pair.
+/// caller ([`FrameWork`]).
 #[derive(Clone, Debug, Default)]
 pub(crate) struct BandFrames {
     /// The window, for the current frame.
     window: Vec<f64>,
-    /// The last frame of input, as a ring.
-    input: Vec<f64>,
-    /// What overlap-add has gathered for each band.
-    outputs: [Vec<f64>; MAX_BANDS],
+    /// The twiddles, for the largest frame.
+    twiddles: Vec<Complex>,
+    /// The last frame of each lane's input, as rings.
+    input: [Vec<f64>; 2],
+    /// What overlap-add has gathered for each lane's bands.
+    outputs: [[Vec<f64>; MAX_BANDS]; 2],
+    /// One lane or two.
+    lanes: usize,
     /// The cursor of every ring.
     cursor: usize,
     /// Samples since the last frame.
@@ -431,7 +522,7 @@ pub(crate) struct BandFrames {
     scale: f64,
 }
 
-/// ⛔ **The spectra a frame is worked in**, lent to each channel's [`BandFrames`] in turn.
+/// ⛔ **The spectra a frame is worked in**, lent to a [`BandFrames`].
 #[derive(Clone, Debug, Default)]
 pub(crate) struct FrameWork {
     /// The analysed frame.
@@ -451,13 +542,27 @@ impl FrameWork {
 }
 
 impl BandFrames {
-    /// ⛔ Every buffer, at the largest frame it will be asked for. Off the audio thread.
-    pub(crate) fn new(max_frame: usize) -> Self {
+    /// ⛔ Every buffer for `lanes` (1 or 2), at the largest frame it will be asked for. Off the
+    /// audio thread.
+    pub(crate) fn new(max_frame: usize, lanes: usize) -> Self {
         let max_frame = max_frame.max(64).next_power_of_two();
+        let lanes = lanes.clamp(1, 2);
+        let ring = |used: bool| {
+            if used {
+                vec![0.0; max_frame]
+            } else {
+                Vec::new()
+            }
+        };
         let mut frames = Self {
             window: vec![0.0; max_frame],
-            input: vec![0.0; max_frame],
-            outputs: core::array::from_fn(|_| vec![0.0; max_frame]),
+            twiddles: fft::twiddles(max_frame),
+            input: [ring(true), ring(lanes == 2)],
+            outputs: [
+                core::array::from_fn(|_| ring(true)),
+                core::array::from_fn(|_| ring(lanes == 2)),
+            ],
+            lanes,
             ..Self::default()
         };
         frames.set_frame(max_frame);
@@ -470,8 +575,8 @@ impl BandFrames {
         let frame = frame
             .max(64)
             .next_power_of_two()
-            .min(self.input.len().max(64));
-        if frame == self.frame {
+            .min(self.window.len().max(64));
+        if frame == self.frame || self.window.len() < frame {
             return;
         }
         self.frame = frame;
@@ -496,16 +601,20 @@ impl BandFrames {
 
     /// Empty every ring.
     pub(crate) fn reset(&mut self) {
-        self.input.fill(0.0);
-        for output in &mut self.outputs {
-            output.fill(0.0);
+        for lane in &mut self.input {
+            lane.fill(0.0);
+        }
+        for lane in &mut self.outputs {
+            for output in lane {
+                output.fill(0.0);
+            }
         }
         self.cursor = 0;
         self.filled = 0;
     }
 
-    /// ⛔ **One sample in, each of the first `bands` bands' samples out**, one frame late. `curves`
-    /// holds each band's zero-phase gain per bin (`frame / 2 + 1` of them).
+    /// ⛔ **One sample of one lane in, each of the first `bands` bands' samples out**, one frame
+    /// late. `curves` holds each band's zero-phase gain per bin (`frame / 2 + 1` of them).
     pub(crate) fn process(
         &mut self,
         sample: f64,
@@ -514,17 +623,34 @@ impl BandFrames {
         work: &mut FrameWork,
         out: &mut [f64; MAX_BANDS],
     ) {
+        let mut pair = [*out, [0.0; MAX_BANDS]];
+        self.process_pair([sample, 0.0], curves, bands, work, &mut pair);
+        *out = pair[0];
+    }
+
+    /// ⛔ **One sample of each of two lanes in, each lane's bands out**, one frame late. ⚠ A
+    /// one-lane `BandFrames` reads only the first lane.
+    pub(crate) fn process_pair(
+        &mut self,
+        samples: [f64; 2],
+        curves: &[Vec<f64>; MAX_BANDS],
+        bands: usize,
+        work: &mut FrameWork,
+        out: &mut [[f64; MAX_BANDS]; 2],
+    ) {
         if self.frame == 0 {
             // ⚠ Never set up: nothing comes out rather than an index past an empty ring.
-            out.fill(0.0);
+            *out = [[0.0; MAX_BANDS]; 2];
             return;
         }
         let wrap = self.frame - 1;
-        self.input[self.cursor] = sample;
-        for (band, slot) in out.iter_mut().enumerate().take(bands) {
-            let ring = &mut self.outputs[band];
-            *slot = ring[self.cursor] * self.scale;
-            ring[self.cursor] = 0.0;
+        for lane in 0..self.lanes {
+            self.input[lane][self.cursor] = samples[lane];
+            for (band, slot) in out[lane].iter_mut().enumerate().take(bands) {
+                let ring = &mut self.outputs[lane][band];
+                *slot = ring[self.cursor] * self.scale;
+                ring[self.cursor] = 0.0;
+            }
         }
         self.cursor = (self.cursor + 1) & wrap;
         self.filled += 1;
@@ -534,30 +660,33 @@ impl BandFrames {
         }
     }
 
-    /// One frame: analysed once, each band's gains applied, each resynthesised into its ring.
+    /// One frame: analysed once, each band's gains applied, each resynthesised into its rings.
     fn analyse(&mut self, curves: &[Vec<f64>; MAX_BANDS], bands: usize, work: &mut FrameWork) {
         let frame = self.frame;
         let wrap = frame - 1;
         let half = frame / 2;
+        let paired = self.lanes == 2;
         let spectrum = &mut work.spectrum[..frame];
         for (index, bin) in spectrum.iter_mut().enumerate() {
             let from = (self.cursor + index) & wrap;
-            *bin = Complex::new(self.input[from] * self.window[index], 0.0);
+            let right = if paired { self.input[1][from] } else { 0.0 };
+            *bin = Complex::new(self.input[0][from], right) * self.window[index];
         }
-        fft::transform(spectrum);
+        fft::transform_with(spectrum, &self.twiddles);
         for (band, curve) in curves.iter().enumerate().take(bands) {
             let copy = &mut work.band[..frame];
-            // ⚠ A real gain on a conjugate-symmetric spectrum keeps it symmetric: each bin and its
-            // mirror take the same gain, so no mirroring is needed after.
+            // ⚠ A real gain, the same at a bin and its mirror: the two lanes stay apart.
             for (index, bin) in copy.iter_mut().enumerate() {
                 let mirrored = if index <= half { index } else { frame - index };
                 *bin = spectrum[index] * curve[mirrored];
             }
-            stft::inverse(copy);
-            let ring = &mut self.outputs[band];
+            fft::inverse_with(copy, &self.twiddles);
             for (index, bin) in copy.iter().enumerate() {
                 let into = (self.cursor + index) & wrap;
-                ring[into] += bin.re * self.window[index];
+                self.outputs[0][band][into] += bin.re * self.window[index];
+                if paired {
+                    self.outputs[1][band][into] += bin.im * self.window[index];
+                }
             }
         }
     }
@@ -600,8 +729,9 @@ pub(crate) fn band_curve(
                 }
                 gain
             }
-            CurveShape::Floating { .. } => floating
-                .map_or(0.0, |design| design.response_at(hz.max(0.0), sample_rate).abs()),
+            CurveShape::Floating { .. } => floating.map_or(0.0, |design| {
+                design.response_at(hz.max(0.0), sample_rate).abs()
+            }),
         };
     }
 }
@@ -696,6 +826,29 @@ mod tests {
     }
 
     #[test]
+    fn a_corner_s_all_pass_is_what_its_halves_add_to() {
+        // ⛔ The tree's corrections: the dedicated all-pass against the split-and-add, sample for
+        // sample, at every slope.
+        for slope in [
+            Slope::Six,
+            Slope::Twelve,
+            Slope::TwentyFour,
+            Slope::ThirtySix,
+            Slope::FortyEight,
+        ] {
+            let (mut pair, mut alone) = (Crossover::default(), AllPass::default());
+            pair.design(700.0, slope, RATE);
+            alone.design(700.0, slope, RATE);
+            for n in 0..4_096 {
+                #[allow(clippy::cast_precision_loss)]
+                let x = ((n as f64) * 0.37).sin() + if n == 10 { 1.0 } else { 0.0 };
+                let (a, b) = (pair.all_pass(x), alone.process(x));
+                assert!((a - b).abs() < 1e-9, "{slope:?} at {n}: {a} against {b}");
+            }
+        }
+    }
+
+    #[test]
     fn each_slope_falls_at_its_own_rate() {
         // ⚠ An octave and three above the corner the low half has fallen by the slope's dB/oct,
         // within a decibel (the corner itself takes 6 dB, the asymptote the rest).
@@ -781,9 +934,6 @@ mod tests {
             let sum: f64 = curves[..4].iter().map(|curve| curve[bin]).sum();
             assert!((sum - 1.0).abs() < 1e-12, "bin {bin} summed to {sum}");
         }
-        let mut frames = BandFrames::new(frame);
-        let mut work = FrameWork::new(frame);
-        let mut out = [0.0; MAX_BANDS];
         let input: Vec<f64> = (0..8 * frame)
             .map(|n| {
                 #[allow(clippy::cast_precision_loss)]
@@ -791,19 +941,32 @@ mod tests {
                 (core::f64::consts::TAU * 333.0 * t).sin() * 0.5 + (t * 7_123.0).sin() * 0.2
             })
             .collect();
-        let mut summed = Vec::new();
-        for sample in &input {
-            frames.process(*sample, &curves, 4, &mut work, &mut out);
+        // ⛔ One lane, and two riding one transform (the right a different signal): each lane's
+        // bands sum to that lane, a frame late.
+        let mut mono = BandFrames::new(frame, 1);
+        let mut pair = BandFrames::new(frame, 2);
+        let mut work = FrameWork::new(frame);
+        let mut out = [0.0; MAX_BANDS];
+        let mut both = [[0.0; MAX_BANDS]; 2];
+        let right = |n: usize| -0.5 * input[(n * 7) % input.len()];
+        let (mut summed, mut left_sum, mut right_sum) = (Vec::new(), Vec::new(), Vec::new());
+        for (n, sample) in input.iter().enumerate() {
+            mono.process(*sample, &curves, 4, &mut work, &mut out);
             summed.push(out[..4].iter().sum::<f64>());
+            pair.process_pair([*sample, right(n)], &curves, 4, &mut work, &mut both);
+            left_sum.push(both[0][..4].iter().sum::<f64>());
+            right_sum.push(both[1][..4].iter().sum::<f64>());
         }
-        assert_eq!(frames.latency(), frame);
+        assert_eq!(mono.latency(), frame);
         for n in 2 * frame..input.len() {
+            let want = input[n - frame];
             assert!(
-                (summed[n] - input[n - frame]).abs() < 1e-9,
-                "sample {n}: {} against {}",
-                summed[n],
-                input[n - frame]
+                (summed[n] - want).abs() < 1e-9,
+                "sample {n}: {} against {want}",
+                summed[n]
             );
+            assert!((left_sum[n] - want).abs() < 1e-9, "left {n}");
+            assert!((right_sum[n] - right(n - frame)).abs() < 1e-9, "right {n}");
         }
     }
 }

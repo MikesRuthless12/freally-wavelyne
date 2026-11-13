@@ -49,19 +49,7 @@ pub fn transform(data: &mut [Complex]) {
         return;
     }
 
-    // Bit-reversal permutation.
-    let mut target = 0_usize;
-    for source in 1..length {
-        let mut bit = length >> 1;
-        while target & bit != 0 {
-            target ^= bit;
-            bit >>= 1;
-        }
-        target |= bit;
-        if source < target {
-            data.swap(source, target);
-        }
-    }
+    bit_reverse(data);
 
     // Butterflies.
     //
@@ -85,6 +73,84 @@ pub fn transform(data: &mut [Complex]) {
             }
         }
         span <<= 1;
+    }
+}
+
+/// The bit-reversal permutation both transforms start with. ⚠ `data` is a power of two long.
+fn bit_reverse(data: &mut [Complex]) {
+    let length = data.len();
+    let mut target = 0_usize;
+    for source in 1..length {
+        let mut bit = length >> 1;
+        while target & bit != 0 {
+            target ^= bit;
+            bit >>= 1;
+        }
+        target |= bit;
+        if source < target {
+            data.swap(source, target);
+        }
+    }
+}
+
+/// ⛔ **The twiddles [`transform_with`] reads**, for frames up to `length` (a power of two):
+/// `e^{−2πik/length}` for every `k` under half of it. Off the audio thread: it allocates.
+#[must_use]
+pub fn twiddles(length: usize) -> Vec<Complex> {
+    let length = length.max(2).next_power_of_two();
+    (0..length / 2)
+        .map(|k| {
+            #[allow(clippy::cast_precision_loss)]
+            let angle = -core::f64::consts::TAU * k as f64 / length as f64;
+            Complex::from_angle(angle)
+        })
+        .collect()
+}
+
+/// ⛔ **[`transform`], its twiddles read from `table`** ([`twiddles`] of a length at least
+/// `data`'s) rather than worked out — for a transform run on the audio thread every hop, where
+/// the `sin` and `cos` were most of its cost (TASK-625's linear-phase bands). The same
+/// butterflies in the same order; each twiddle agrees with [`transform`]'s to rounding. ⚠ A table
+/// too short for `data` falls back to [`transform`] rather than reading past it.
+pub fn transform_with(data: &mut [Complex], table: &[Complex]) {
+    let length = data.len();
+    if length < 2 || !length.is_power_of_two() {
+        return;
+    }
+    let full = table.len() * 2;
+    if full < length || !full.is_power_of_two() {
+        transform(data);
+        return;
+    }
+    bit_reverse(data);
+    let mut span = 2;
+    while span <= length {
+        let stride = full / span;
+        for offset in 0..span / 2 {
+            let twiddle = table[offset * stride];
+            for start in (0..length).step_by(span) {
+                let low = data[start + offset];
+                let high = data[start + offset + span / 2] * twiddle;
+                data[start + offset] = low + high;
+                data[start + offset + span / 2] = low - high;
+            }
+        }
+        span <<= 1;
+    }
+}
+
+/// ⛔ **The inverse of [`transform_with`]**, by `ifft(x) = conj(fft(conj(x)))/N` — the one
+/// butterfly both ways, as `stft`'s inverse is.
+pub fn inverse_with(data: &mut [Complex], table: &[Complex]) {
+    for bin in data.iter_mut() {
+        bin.im = -bin.im;
+    }
+    transform_with(data, table);
+    #[allow(clippy::cast_precision_loss)]
+    let scale = 1.0 / data.len().max(1) as f64;
+    for bin in data.iter_mut() {
+        bin.re *= scale;
+        bin.im *= -scale;
     }
 }
 
@@ -497,6 +563,38 @@ mod tests {
             assert!((back.re - original[index].re).abs() < 1e-9);
             assert!((back.im - original[index].im).abs() < 1e-9);
         }
+    }
+
+    #[test]
+    fn a_transform_with_a_twiddle_table_is_the_transform() {
+        // ⛔ TASK-625: the table-driven transform agrees with the worked-out one to rounding, at
+        // every length the table covers (a 4096 table read with a stride for the shorter ones),
+        // and a table too short falls back to it exactly.
+        let table = twiddles(4_096);
+        for length in [2, 8, 256, 1_024, 4_096] {
+            let signal: Vec<Complex> = (0..length)
+                .map(|n| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let x = n as f64;
+                    Complex::new((x * 0.37).sin() + 0.2 * (x * 1.9).cos(), (x * 0.11).cos())
+                })
+                .collect();
+            let (mut worked, mut read) = (signal.clone(), signal.clone());
+            transform(&mut worked);
+            transform_with(&mut read, &table);
+            for (a, b) in worked.iter().zip(&read) {
+                assert!(
+                    (a.re - b.re).abs() < 1e-9 && (a.im - b.im).abs() < 1e-9,
+                    "{length}"
+                );
+            }
+        }
+        let short = twiddles(8);
+        let signal: Vec<Complex> = (0..64).map(|n| Complex::new(f64::from(n), 0.0)).collect();
+        let (mut worked, mut read) = (signal.clone(), signal);
+        transform(&mut worked);
+        transform_with(&mut read, &short);
+        assert_eq!(worked, read);
     }
 
     #[test]

@@ -34,8 +34,8 @@
 //! Link is turned down (each side its own, blended) or it works on the mid or the side alone.
 
 use crate::crossover::{
-    band_curve, linear_frame, normalised_band_pass, BandFrames, CurveShape, FrameWork, ShelfCascade,
-    Slope, Tree, MAX_BANDS, MAX_CORNERS,
+    band_curve, linear_frame, normalised_band_pass, BandFrames, CurveShape, FrameWork,
+    ShelfCascade, Slope, Tree, MAX_BANDS, MAX_CORNERS,
 };
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::dynamics::gain_reduction_db;
@@ -502,13 +502,19 @@ fn lookahead_samples(seconds: f64, sample_rate: f64) -> usize {
 ///
 /// `down_scale` and `up_scale` scale each direction (depth, the up-and-down amounts); the sum is
 /// held within the band's range.
-pub(crate) fn band_gain_db(level_db: f64, band: &BandConfig, down_scale: f64, up_scale: f64) -> f64 {
+pub(crate) fn band_gain_db(
+    level_db: f64,
+    band: &BandConfig,
+    down_scale: f64,
+    up_scale: f64,
+) -> f64 {
     let high = band.threshold_db;
     let low = high - band.gap_db.max(0.0);
     let knee = band.knee_db;
     let (down, up) = if band.expand {
         let down = if band.down_on && band.ratio_down > 1.0 {
-            (band.ratio_down - 1.0) * gain_reduction_db(2.0f64.mul_add(low, -level_db), low, f64::INFINITY, knee)
+            (band.ratio_down - 1.0)
+                * gain_reduction_db(2.0f64.mul_add(low, -level_db), low, f64::INFINITY, knee)
         } else {
             0.0
         };
@@ -618,7 +624,7 @@ struct Core {
     /// Each band's free detection range: a high-pass then a low-pass, per channel.
     free_detect: [[[Svf; 2]; CHANNELS]; MAX_BANDS],
     /// The linear-phase split, per channel.
-    frames: [BandFrames; CHANNELS],
+    frames: BandFrames,
     /// The spectra the frames are worked in.
     work: FrameWork,
     /// Each linear output's gain per bin: the split bands, then the floating ones.
@@ -651,6 +657,9 @@ struct Core {
     last_gain_db: [f64; MAX_BANDS],
     /// Each band's most extreme gain change this block, in dB.
     block_gain_db: [f64; MAX_BANDS],
+    /// ⚠ Whether the linear phase's frames were allocated (`Engine::prepare`), or a config asking
+    /// for linear phase runs minimum phase (`Engine::prepare_without_linear_phase`).
+    linear_ready: bool,
 }
 
 /// ⛔⛔ **THE MULTIBAND ENGINE** — the reusable piece (see the module note).
@@ -680,7 +689,9 @@ impl Engine {
             max_block: 0,
             factor: 1,
             core: Core::new(),
-            oversamplers: core::array::from_fn(|_| [Oversampler::new(2, 1), Oversampler::new(4, 1)]),
+            oversamplers: core::array::from_fn(|_| {
+                [Oversampler::new(2, 1), Oversampler::new(4, 1)]
+            }),
             key_high: [Vec::new(), Vec::new()],
         }
     }
@@ -688,20 +699,45 @@ impl Engine {
     /// ⛔ **Sized here, allocated here, and nowhere else**: every mode's buffers at their largest,
     /// so a producer switching phase or oversampling mid-song allocates nothing.
     pub(crate) fn prepare(&mut self, sample_rate: f64, max_block: usize) {
+        self.prepare_with(sample_rate, max_block, true);
+    }
+
+    /// ⛔ **[`Self::prepare`] without the linear phase's frames** — for a host that never asks for
+    /// it (`Wavelyne Compressor`'s style): the frames are most of the engine's memory (about
+    /// 3 MB at 48 kHz), and a config asking for linear phase here runs minimum phase instead.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn prepare_without_linear_phase(&mut self, sample_rate: f64, max_block: usize) {
+        self.prepare_with(sample_rate, max_block, false);
+    }
+
+    /// Both preparations.
+    fn prepare_with(&mut self, sample_rate: f64, max_block: usize, linear: bool) {
         let rate = crate::devices::usable_rate(sample_rate);
         let max_block = max_block.max(1);
         self.base_rate = rate;
         self.max_block = max_block;
         let top = FACTORS[FACTORS.len() - 1];
-        self.oversamplers =
-            core::array::from_fn(|_| [Oversampler::new(2, max_block), Oversampler::new(4, max_block)]);
+        self.oversamplers = core::array::from_fn(|_| {
+            [
+                Oversampler::new(2, max_block),
+                Oversampler::new(4, max_block),
+            ]
+        });
         self.key_high = [vec![0.0; max_block * top], vec![0.0; max_block * top]];
-        let max_frame = linear_frame(rate) * top;
-        let max_lookahead = lookahead_samples(MAX_LOOKAHEAD_S, rate * f64::from(u32::try_from(top).unwrap_or(4)));
+        let max_frame = if linear { linear_frame(rate) * top } else { 0 };
+        #[allow(clippy::cast_precision_loss)]
+        let max_lookahead = lookahead_samples(MAX_LOOKAHEAD_S, rate * top as f64);
         let core = &mut self.core;
-        core.frames = [BandFrames::new(max_frame), BandFrames::new(max_frame)];
-        core.work = FrameWork::new(max_frame);
-        core.curves = core::array::from_fn(|_| vec![0.0; max_frame / 2 + 1]);
+        core.linear_ready = linear;
+        if linear {
+            core.frames = BandFrames::new(max_frame, CHANNELS);
+            core.work = FrameWork::new(max_frame);
+            core.curves = core::array::from_fn(|_| vec![0.0; max_frame / 2 + 1]);
+        } else {
+            core.frames = BandFrames::default();
+            core.work = FrameWork::default();
+            core.curves = core::array::from_fn(|_| Vec::new());
+        }
         for line in &mut core.input_delay {
             line.prepare(max_lookahead + 1);
         }
@@ -863,7 +899,7 @@ impl Core {
             float_audio: [[Svf::default(); CHANNELS]; MAX_BANDS],
             float_detect: [[Svf::default(); CHANNELS]; MAX_BANDS],
             free_detect: [[[Svf::default(); 2]; CHANNELS]; MAX_BANDS],
-            frames: [BandFrames::default(), BandFrames::default()],
+            frames: BandFrames::default(),
             work: FrameWork::default(),
             curves: core::array::from_fn(|_| Vec::new()),
             input_delay: [DryPath::default(), DryPath::default()],
@@ -880,6 +916,7 @@ impl Core {
             mix: Smoothed::glide(1.0),
             last_gain_db: [0.0; MAX_BANDS],
             block_gain_db: [0.0; MAX_BANDS],
+            linear_ready: false,
         }
     }
 
@@ -890,13 +927,11 @@ impl Core {
         let factor = (rate / base_rate).round().max(1.0);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let frame = linear_frame(base_rate) * factor as usize;
-        for frames in &mut self.frames {
-            frames.set_frame(frame);
-        }
-        for smoothed in self
-            .trims
-            .iter_mut()
-            .chain([&mut self.input, &mut self.output, &mut self.mix])
+        self.frames.set_frame(frame);
+        for smoothed in
+            self.trims
+                .iter_mut()
+                .chain([&mut self.input, &mut self.output, &mut self.mix])
         {
             smoothed.prepare(rate);
         }
@@ -940,9 +975,7 @@ impl Core {
                 }
             }
         }
-        for frames in &mut self.frames {
-            frames.reset();
-        }
+        self.frames.reset();
         for line in self
             .input_delay
             .iter_mut()
@@ -983,6 +1016,9 @@ impl Core {
     fn configure(&mut self, config: &Config, base_rate: f64) {
         self.config = *config;
         self.config.bands = config.bands.clamp(1, MAX_BANDS);
+        if !self.linear_ready && self.config.phase == Phase::Linear {
+            self.config.phase = Phase::Minimum;
+        }
         let plan = self.plan_for(base_rate);
         let design = Design {
             rate: self.rate,
@@ -1004,7 +1040,7 @@ impl Core {
         }
         let lookahead = lookahead_samples(self.config.lookahead_s, self.rate);
         let frame = if self.config.phase == Phase::Linear {
-            self.frames[0].latency()
+            self.frames.latency()
         } else {
             0
         };
@@ -1021,7 +1057,11 @@ impl Core {
         }
         for slot in 0..MAX_BANDS {
             let band = self.config.band[slot];
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
+            #[allow(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                clippy::cast_precision_loss
+            )]
             let own = ((lookahead as f64) * band.lookahead.clamp(0.0, 1.0)).round() as usize;
             for line in &mut self.det_delay[slot] {
                 line.set_delay(lookahead - own.min(lookahead));
@@ -1117,7 +1157,7 @@ impl Core {
             }
         }
         if design.phase == Phase::Linear {
-            let frame = self.frames[0].latency();
+            let frame = self.frames.latency();
             let plan = self.plan;
             for index in 0..plan.splits {
                 band_curve(
@@ -1237,18 +1277,14 @@ impl Core {
                     self.audio_tree[channel].split(xa[channel], &mut audio[channel]);
                 }
             } else if linear {
+                // ⚠ Both channels ride one transform (`BandFrames`).
+                let mut out = [[0.0; MAX_BANDS]; CHANNELS];
+                self.frames
+                    .process_pair(xa, &self.curves, outputs, &mut self.work, &mut out);
                 for channel in 0..CHANNELS {
-                    let mut out = [0.0; MAX_BANDS];
-                    self.frames[channel].process(
-                        xa[channel],
-                        &self.curves,
-                        outputs,
-                        &mut self.work,
-                        &mut out,
-                    );
-                    audio[channel][..plan.splits].copy_from_slice(&out[..plan.splits]);
+                    audio[channel][..plan.splits].copy_from_slice(&out[channel][..plan.splits]);
                     floating[channel][..plan.floats]
-                        .copy_from_slice(&out[plan.splits..outputs]);
+                        .copy_from_slice(&out[channel][plan.splits..outputs]);
                 }
             }
             // ⛔ The dry Mix blends against: the split's own sum wherever the audio was split (so
@@ -1404,19 +1440,28 @@ impl Core {
                         }
                         continue;
                     }
-                    let lanes = if band.state == State::Mute { [0.0; CHANNELS] } else { lanes };
+                    let lanes = if band.state == State::Mute {
+                        [0.0; CHANNELS]
+                    } else {
+                        lanes
+                    };
                     let out = apply(region, lanes, band.lanes, band.mid_side);
                     wet[0] += out[0] - region[0];
                     wet[1] += out[1] - region[1];
                 } else if plan.soloing {
                     if band.state == State::Solo {
                         for channel in 0..CHANNELS {
-                            wet[channel] +=
-                                self.float_audio[slot][channel].process(reference[channel]) * lanes[channel];
+                            wet[channel] += self.float_audio[slot][channel]
+                                .process(reference[channel])
+                                * lanes[channel];
                         }
                     }
                 } else {
-                    let lanes = if band.state == State::Mute { [0.0; CHANNELS] } else { lanes };
+                    let lanes = if band.state == State::Mute {
+                        [0.0; CHANNELS]
+                    } else {
+                        lanes
+                    };
                     wet = self.bell(slot, wet, lanes, band.lanes, band.mid_side);
                 }
             }
@@ -1430,16 +1475,15 @@ impl Core {
                 Listen::Delta => [wet[0] - reference[0], wet[1] - reference[1]],
                 Listen::Trigger => {
                     let mut sum = [0.0; CHANNELS];
-                    for slot in 0..config.bands {
-                        let band = config.band[slot];
+                    for (band, signal) in config.band.iter().zip(&heard).take(config.bands) {
                         let picked = if plan.soloing {
                             band.state == State::Solo
                         } else {
                             band.state != State::Mute
                         };
                         if picked {
-                            sum[0] += heard[slot][0];
-                            sum[1] += heard[slot][1];
+                            sum[0] += signal[0];
+                            sum[1] += signal[1];
                         }
                     }
                     sum
@@ -1452,7 +1496,11 @@ impl Core {
 
     /// ⛔ **The adaptive path**: the left/right cascade over the stereo bands' gains, then (when any
     /// band works on the mid or the side, or balances them) the mid/side one over theirs.
-    fn adaptive(&mut self, input: [f64; CHANNELS], gains: &[[f64; CHANNELS]; MAX_BANDS]) -> [f64; CHANNELS] {
+    fn adaptive(
+        &mut self,
+        input: [f64; CHANNELS],
+        gains: &[[f64; CHANNELS]; MAX_BANDS],
+    ) -> [f64; CHANNELS] {
         let config = &self.config;
         let plan = &self.plan;
         let mut by_lane = [[1.0; MAX_BANDS]; CHANNELS];
@@ -1534,7 +1582,12 @@ fn balance(mid_side: f64) -> (f64, f64) {
 
 /// ⛔ **One band's signal at its gains**: per side (stereo), or on its mid or side alone, with its
 /// mid/side balance.
-fn apply(band: [f64; CHANNELS], gains: [f64; CHANNELS], lanes: Lanes, mid_side: f64) -> [f64; CHANNELS] {
+fn apply(
+    band: [f64; CHANNELS],
+    gains: [f64; CHANNELS],
+    lanes: Lanes,
+    mid_side: f64,
+) -> [f64; CHANNELS] {
     if lanes == Lanes::Stereo && mid_side == 0.0 {
         return [band[0] * gains[0], band[1] * gains[1]];
     }
@@ -1795,13 +1848,8 @@ mod tests {
         device
     }
 
-    /// ⛔ The magnitude at one frequency, from the impulse response (exact where a sine's
-    /// correlation would be a ruler coarser than the ±0.01 dB held here). `delay` is taken off.
-    fn response_db_at(device: &mut dyn StockDevice, freq_hz: f64) -> f64 {
-        responses_db(device, &[freq_hz])[0]
-    }
-
-    /// [`response_db_at`] at every one of `probes`, from one impulse response.
+    /// ⛔ The magnitude at each of `probes`, in dB, from one impulse response (exact where a
+    /// sine's correlation would be a ruler coarser than the ±0.01 dB held here).
     fn responses_db(device: &mut dyn StockDevice, probes: &[f64]) -> Vec<f64> {
         let length = 1 << 15;
         let mut input = vec![0.0_f64; length];
@@ -1915,11 +1963,23 @@ mod tests {
             }
         }
         // ⚠ Every switch a switch, every selector its list.
-        assert_eq!(spec.params[at::PHASE].choices, ["Minimum", "Linear", "Adaptive"]);
+        assert_eq!(
+            spec.params[at::PHASE].choices,
+            ["Minimum", "Linear", "Adaptive"]
+        );
         assert_eq!(spec.params[at::MODE].choices, ["Multiband", "Up and Down"]);
-        assert_eq!(spec.params[band_base(0) + band::STATE].choices, ["Normal", "Mute", "Solo", "Bypass"]);
-        assert_eq!(spec.params[extra_base(0) + extra::DOWN].choices, ["Off", "On"]);
-        assert_eq!(spec.params[extra_base(0) + extra::FLOATING].choices, ["Off", "On"]);
+        assert_eq!(
+            spec.params[band_base(0) + band::STATE].choices,
+            ["Normal", "Mute", "Solo", "Bypass"]
+        );
+        assert_eq!(
+            spec.params[extra_base(0) + extra::DOWN].choices,
+            ["Off", "On"]
+        );
+        assert_eq!(
+            spec.params[extra_base(0) + extra::FLOATING].choices,
+            ["Off", "On"]
+        );
     }
 
     #[test]
@@ -1958,7 +2018,9 @@ mod tests {
         adaptive.set_param(multiband_device::BANDS, 6.0);
         let out = render(adaptive.as_mut(), &input, 480);
         assert!(
-            out.iter().zip(&input).all(|(a, b)| a.to_bits() == b.to_bits()),
+            out.iter()
+                .zip(&input)
+                .all(|(a, b)| a.to_bits() == b.to_bits()),
             "adaptive phase moved a sample with no band moving"
         );
 
@@ -1972,7 +2034,10 @@ mod tests {
             .zip(&input[4_096..])
             .map(|(a, b)| (a - b).abs())
             .fold(0.0_f64, f64::max);
-        assert!(worst < 1e-6 * 0.4, "linear phase left {worst} of difference");
+        assert!(
+            worst < 1e-6 * 0.4,
+            "linear phase left {worst} of difference"
+        );
 
         let mut minimum = linear_multiband();
         let mut dry = linear_multiband();
@@ -2022,7 +2087,10 @@ mod tests {
             device.set_param(base + band::RATIO_DOWN, 8.0);
             device.settle();
             let squashed = measure_db_at(device.as_mut(), 400.0, GATE_RATE);
-            assert!(squashed < -8.0, "phase {phase}: 400 Hz came down only {squashed:.2} dB");
+            assert!(
+                squashed < -8.0,
+                "phase {phase}: 400 Hz came down only {squashed:.2} dB"
+            );
 
             let mut untouched = multiband();
             untouched.set_param(multiband_device::PHASE, phase);
@@ -2044,14 +2112,20 @@ mod tests {
         device.set_param(base + band::THRESHOLD, -6.0);
         device.set_param(base + band::RATIO_UP, 2.0);
         let lifted = measure_db_at(device.as_mut(), 400.0, GATE_RATE);
-        assert!(lifted > 3.0, "a band under the threshold was lifted only {lifted:.2} dB");
+        assert!(
+            lifted > 3.0,
+            "a band under the threshold was lifted only {lifted:.2} dB"
+        );
 
         let mut quiet = multiband();
         quiet.set_param(base + band::THRESHOLD, 0.0);
         quiet.set_param(base + band::RATIO_UP, 10.0);
         let lift = measure_db_at(quiet.as_mut(), 400.0, GATE_RATE);
         let ceiling = UPWARD_RANGE_DB * (1.0 - 1.0 / 10.0);
-        assert!(lift <= ceiling + 0.5, "the lift reached {lift:.2} dB, the floor caps it at {ceiling:.2}");
+        assert!(
+            lift <= ceiling + 0.5,
+            "the lift reached {lift:.2} dB, the floor caps it at {ceiling:.2}"
+        );
     }
 
     #[test]
@@ -2100,7 +2174,10 @@ mod tests {
         gate.set_param(base + band::THRESHOLD, -10.0);
         gate.set_param(base + band::RATIO_DOWN, 4.0);
         let gated = measure_db_at(gate.as_mut(), 400.0, GATE_RATE);
-        assert!(gated < -20.0, "a band 10 dB under a 4:1 expander came down {gated:.2} dB");
+        assert!(
+            gated < -20.0,
+            "a band 10 dB under a 4:1 expander came down {gated:.2} dB"
+        );
 
         let mut lift = multiband();
         lift.set_param(more + extra::MODE, 1.0);
@@ -2109,7 +2186,10 @@ mod tests {
         lift.set_param(base + band::RATIO_UP, 1.5);
         lift.set_param(more + extra::RANGE, 6.0);
         let lifted = measure_db_at(lift.as_mut(), 400.0, GATE_RATE);
-        assert!((lifted - 6.0).abs() < 0.5, "upward expansion lifted {lifted:.2} dB, its range is 6");
+        assert!(
+            (lifted - 6.0).abs() < 0.5,
+            "upward expansion lifted {lifted:.2} dB, its range is 6"
+        );
     }
 
     #[test]
@@ -2135,10 +2215,16 @@ mod tests {
                 measure_db_at(device.as_mut(), hz, GATE_RATE)
             };
             let centre = probe(3_000.0);
-            assert!(centre < -10.0, "phase {phase}: the floating band took only {centre:.2} dB at its centre");
+            assert!(
+                centre < -10.0,
+                "phase {phase}: the floating band took only {centre:.2} dB at its centre"
+            );
             for elsewhere in [1_000.0, 10_000.0] {
                 let db = probe(elsewhere);
-                assert!(db.abs() < 1.5, "phase {phase}: {elsewhere} Hz moved {db:.2} dB");
+                assert!(
+                    db.abs() < 1.5,
+                    "phase {phase}: {elsewhere} Hz moved {db:.2} dB"
+                );
             }
         }
     }
@@ -2168,14 +2254,20 @@ mod tests {
         let keyed = crate::testing::magnitude_at(&lanes[frames / 2..], 400.0, GATE_RATE);
         let plain = crate::testing::magnitude_at(&quiet[frames / 2..], 400.0, GATE_RATE);
         let db = level::to_db(keyed / plain);
-        assert!(db < -15.0, "a loud key took only {db:.2} dB off the band listening to it");
+        assert!(
+            db < -15.0,
+            "a loud key took only {db:.2} dB off the band listening to it"
+        );
         // ⚠ And without a key the band hears its own quiet input: nothing.
         let mut unkeyed = multiband();
         unkeyed.set_param(more + extra::TRIGGER, 1.0);
         unkeyed.set_param(base + band::THRESHOLD, -30.0);
         unkeyed.set_param(base + band::RATIO_DOWN, 10.0);
         let own = measure_db_at_level(unkeyed.as_mut(), 400.0, -40.0);
-        assert!(own.abs() < 0.2, "with no key routed the band moved {own:.2} dB");
+        assert!(
+            own.abs() < 0.2,
+            "with no key routed the band moved {own:.2} dB"
+        );
     }
 
     /// `measure_db_at_level` through the testing helper.
@@ -2200,15 +2292,19 @@ mod tests {
                 device.settle();
                 let right = if side { &negated } else { &tone };
                 let (l, _) = render_stereo(device.as_mut(), &tone, right, 128);
-                level::to_db(
-                    crate::testing::magnitude_at(&l[frames / 2..], 400.0, GATE_RATE) / 0.5,
-                )
+                level::to_db(crate::testing::magnitude_at(&l[frames / 2..], 400.0, GATE_RATE) / 0.5)
             };
             let (mid, side) = (run(false), run(true));
             if mid_moves {
-                assert!(mid < -10.0 && side.abs() < 0.2, "mid band: mid {mid:.2}, side {side:.2}");
+                assert!(
+                    mid < -10.0 && side.abs() < 0.2,
+                    "mid band: mid {mid:.2}, side {side:.2}"
+                );
             } else {
-                assert!(side < -10.0 && mid.abs() < 0.2, "side band: mid {mid:.2}, side {side:.2}");
+                assert!(
+                    side < -10.0 && mid.abs() < 0.2,
+                    "side band: mid {mid:.2}, side {side:.2}"
+                );
             }
         }
     }
@@ -2229,9 +2325,15 @@ mod tests {
                 crate::testing::magnitude_at(&left[frames / 2..], hz, GATE_RATE) / 0.5,
             );
             if gone {
-                assert!(db < -20.0, "the side at {hz} Hz in a mid-only band read {db:.2} dB");
+                assert!(
+                    db < -20.0,
+                    "the side at {hz} Hz in a mid-only band read {db:.2} dB"
+                );
             } else {
-                assert!(db.abs() < 0.1, "the side at {hz} Hz outside the band moved {db:.2} dB");
+                assert!(
+                    db.abs() < 0.1,
+                    "the side at {hz} Hz outside the band moved {db:.2} dB"
+                );
             }
         }
     }
@@ -2249,12 +2351,20 @@ mod tests {
             device.set_param(extra_base(1) + extra::LINK, link);
             device.settle();
             let (_, right) = render_stereo(device.as_mut(), &loud, &quiet, 128);
-            level::to_db(crate::testing::magnitude_at(&right[frames / 2..], 400.0, GATE_RATE) / 0.005)
+            level::to_db(
+                crate::testing::magnitude_at(&right[frames / 2..], 400.0, GATE_RATE) / 0.005,
+            )
         };
         let unlinked = right_of(0.0);
         let linked = right_of(100.0);
-        assert!(unlinked.abs() < 0.3, "unlinked, the quiet side moved {unlinked:.2} dB");
-        assert!(linked < -10.0, "linked, the quiet side moved only {linked:.2} dB");
+        assert!(
+            unlinked.abs() < 0.3,
+            "unlinked, the quiet side moved {unlinked:.2} dB"
+        );
+        assert!(
+            linked < -10.0,
+            "linked, the quiet side moved only {linked:.2} dB"
+        );
     }
 
     /// The band 2 reduction, block by block, through a loud 400 Hz burst of `burst` samples and
@@ -2305,8 +2415,14 @@ mod tests {
         );
         // ⚠ The tail: from 3 dB of reduction to half a decibel.
         let tail = |readings: &[f64]| {
-            let from = readings.iter().position(|db| *db > -3.0).unwrap_or(usize::MAX);
-            let to = readings.iter().position(|db| *db > -0.5).unwrap_or(usize::MAX);
+            let from = readings
+                .iter()
+                .position(|db| *db > -3.0)
+                .unwrap_or(usize::MAX);
+            let to = readings
+                .iter()
+                .position(|db| *db > -0.5)
+                .unwrap_or(usize::MAX);
             to.saturating_sub(from)
         };
         let dense = tail(&recovery(2.0, 24_000));
@@ -2330,7 +2446,10 @@ mod tests {
         device.set_param(multiband_device::LISTEN, 1.0);
         device.settle();
         let heard = measure_db_at(device.as_mut(), 300.0, GATE_RATE);
-        assert!(heard > -3.0, "the trigger at 300 Hz was heard at {heard:.2} dB");
+        assert!(
+            heard > -3.0,
+            "the trigger at 300 Hz was heard at {heard:.2} dB"
+        );
     }
 
     #[test]
@@ -2344,7 +2463,10 @@ mod tests {
             device.set_param(multiband_device::DEPTH, depth);
             for index in 0..3 {
                 device.set_param(band_base(index) + band::THRESHOLD, -20.0);
-                device.set_param(extra_base(index) + extra::DOWN, if down { 1.0 } else { 0.0 });
+                device.set_param(
+                    extra_base(index) + extra::DOWN,
+                    if down { 1.0 } else { 0.0 },
+                );
                 device.set_param(extra_base(index) + extra::UP, if up { 1.0 } else { 0.0 });
             }
             device.settle();
@@ -2359,9 +2481,15 @@ mod tests {
         let none = measure_db_at_level(set(0.0, true, true).as_mut(), 1_000.0, -40.0);
         assert!(none.abs() < 0.05, "Depth at zero moved {none:.3} dB");
         let no_up = measure_db_at_level(set(100.0, true, false).as_mut(), 1_000.0, -40.0);
-        assert!(no_up.abs() < 0.2, "the upward stage switched off still lifted {no_up:.2} dB");
+        assert!(
+            no_up.abs() < 0.2,
+            "the upward stage switched off still lifted {no_up:.2} dB"
+        );
         let no_down = measure_db_at_level(set(100.0, false, true).as_mut(), 1_000.0, -3.0);
-        assert!(no_down > -0.2, "the downward stage switched off still cut {no_down:.2} dB");
+        assert!(
+            no_down > -0.2,
+            "the downward stage switched off still cut {no_down:.2} dB"
+        );
         // ⚠ Its corners are its own, whatever the crossover controls say.
         let mut fixed = Multiband::new(registry::find("multiband").expect("roster"));
         fixed.set_param(multiband_device::MODE, 1.0);
@@ -2389,8 +2517,33 @@ mod tests {
         let mut left = crate::testing::sine(1_000.0, 0.001, frames, GATE_RATE);
         let mut right = left.clone();
         engine.process(&mut left, &mut right, None);
-        let lifted = level::to_db(crate::testing::magnitude_at(&left[frames / 2..], 1_000.0, GATE_RATE) / 0.001);
-        assert!(lifted > 15.0, "a quiet tone 36 dB under a 3:1 target came up only {lifted:.2} dB");
+        let lifted = level::to_db(
+            crate::testing::magnitude_at(&left[frames / 2..], 1_000.0, GATE_RATE) / 0.001,
+        );
+        assert!(
+            lifted > 15.0,
+            "a quiet tone 36 dB under a 3:1 target came up only {lifted:.2} dB"
+        );
+        // ⚠ Prepared without the linear phase's frames, a config asking for it runs minimum phase
+        // (no latency), and the same lift.
+        let mut slim = Engine::new();
+        slim.prepare_without_linear_phase(GATE_RATE, 256);
+        let linear = Config {
+            phase: Phase::Linear,
+            ..config
+        };
+        slim.configure(&linear);
+        assert_eq!(slim.latency_samples(), 0);
+        let mut left = crate::testing::sine(1_000.0, 0.001, frames, GATE_RATE);
+        let mut right = left.clone();
+        slim.process(&mut left, &mut right, None);
+        let slim_lift = level::to_db(
+            crate::testing::magnitude_at(&left[frames / 2..], 1_000.0, GATE_RATE) / 0.001,
+        );
+        assert!(
+            (slim_lift - lifted).abs() < 0.01,
+            "{slim_lift:.3} against {lifted:.3}"
+        );
     }
 
     #[test]
@@ -2406,7 +2559,10 @@ mod tests {
         let mut muted = multiband();
         muted.set_param(band_base(0) + band::STATE, 1.0);
         let kept = measure_db_at(muted.as_mut(), 9_000.0, GATE_RATE);
-        assert!(kept.abs() < 0.05, "muting the low band moved 9 kHz by {kept:.3} dB");
+        assert!(
+            kept.abs() < 0.05,
+            "muting the low band moved 9 kHz by {kept:.3} dB"
+        );
         // ⚠ Bypass: a band that would squash, bypassed, passes.
         let mut bypassed = multiband();
         let base = band_base(1);
@@ -2425,7 +2581,10 @@ mod tests {
             device.set_param(multiband_device::MIX, mix);
             device.settle();
             for (probe, db) in probes.iter().zip(responses_db(device.as_mut(), &probes)) {
-                assert!(db.abs() < 0.01, "at {mix} % mix, {probe} Hz read {db:.5} dB");
+                assert!(
+                    db.abs() < 0.01,
+                    "at {mix} % mix, {probe} Hz read {db:.5} dB"
+                );
             }
         }
     }
@@ -2448,7 +2607,10 @@ mod tests {
         let (_, full) = at(100.0, 0.0);
         let (_, double) = at(200.0, 0.0);
         assert!(full < -10.0, "100 % changed the band by {full:.2} dB");
-        assert!((double - 2.0 * full).abs() < 0.5, "200 % gave {double:.2} where 100 % gave {full:.2}");
+        assert!(
+            (double - 2.0 * full).abs() < 0.5,
+            "200 % gave {double:.2} where 100 % gave {full:.2}"
+        );
         // ⛔ Delta is exactly what changed: the output less the delta is the untouched split (Mix
         // at zero), sample for sample.
         let input = noise(16_000, 0.3, 21);
@@ -2465,7 +2627,10 @@ mod tests {
         for n in 0..input.len() {
             assert!((wet[n] - delta[n] - dry[n]).abs() < 1e-12, "at {n}");
         }
-        assert!(delta.iter().any(|sample| sample.abs() > 0.01), "the delta was silent");
+        assert!(
+            delta.iter().any(|sample| sample.abs() > 0.01),
+            "the delta was silent"
+        );
     }
 
     #[test]
@@ -2489,7 +2654,10 @@ mod tests {
         let db = level::to_db(
             crate::testing::magnitude_at(&out[frames / 2..], 9_000.0, GATE_RATE) / 0.01,
         );
-        assert!(db < -10.0, "the top band hearing 300 Hz came down only {db:.2} dB");
+        assert!(
+            db < -10.0,
+            "the top band hearing 300 Hz came down only {db:.2} dB"
+        );
     }
 
     #[test]
@@ -2499,7 +2667,10 @@ mod tests {
         device.set_param(multiband_device::CROSSOVER_2, 100.0);
         device.set_param(multiband_device::CROSSOVER_3, 50.0);
         let db = measure_db_at(device.as_mut(), 1_000.0, GATE_RATE);
-        assert!(db.abs() < 0.05, "crossed corners cost {db:.4} dB rather than being clamped");
+        assert!(
+            db.abs() < 0.05,
+            "crossed corners cost {db:.4} dB rather than being clamped"
+        );
     }
 
     #[test]
@@ -2517,11 +2688,23 @@ mod tests {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let frames = (seconds * GATE_RATE) as usize;
         let input = noise(frames, 0.3, 5);
+        // ⚠ A yardstick in the same run: the machine's load moves every figure here, not their
+        // ratio to this.
+        let mut yardstick = registry::build("compressor", GATE_RATE, 512).expect("built");
+        let started = std::time::Instant::now();
+        let _ = render(yardstick.as_mut(), &input, block);
+        println!(
+            "yardstick, Wavelyne Compressor at its defaults: {:.2} % of one core in real time",
+            100.0 * started.elapsed().as_secs_f64() / seconds
+        );
         for (name, settings) in [
             ("4 bands, minimum (defaults)", vec![]),
             (
                 "6 bands, minimum, 48 dB/oct",
-                vec![(multiband_device::BANDS, 6.0), (multiband_device::SLOPE, 4.0)],
+                vec![
+                    (multiband_device::BANDS, 6.0),
+                    (multiband_device::SLOPE, 4.0),
+                ],
             ),
             (
                 "6 bands, adaptive, 48 dB/oct, 2 floating",
@@ -2535,7 +2718,10 @@ mod tests {
             ),
             (
                 "6 bands, linear",
-                vec![(multiband_device::BANDS, 6.0), (multiband_device::PHASE, 1.0)],
+                vec![
+                    (multiband_device::BANDS, 6.0),
+                    (multiband_device::PHASE, 1.0),
+                ],
             ),
             (
                 "6 bands, linear, 4x, lookahead 20 ms",

@@ -4564,7 +4564,11 @@ fn the_multiband_and_the_de_esser_allocate_nothing_on_their_own_paths() {
                 let hiss = (f64::from(seed >> 8) / f64::from(1_u32 << 24) - 0.5) * 0.4;
                 // ⚠ A voice with an "s" every quarter second, so the de-esser's voice frames find
                 // both kinds.
-                let s = if (block * FRAMES + n) % 12_000 < 2_400 { hiss } else { 0.0 };
+                let s = if (block * FRAMES + n) % 12_000 < 2_400 {
+                    hiss
+                } else {
+                    0.0
+                };
                 let x = 0.4 * (core::f64::consts::TAU * phase).sin() + s;
                 lanes[n] = x;
                 lanes[FRAMES + n] = 0.7 * x - 0.1 * s;

@@ -173,19 +173,31 @@ impl Voicing {
         #[allow(clippy::cast_precision_loss)]
         let voice_rate = sample_rate / decimate as f64;
         let hop = VOICE_HOP * decimate;
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            clippy::cast_precision_loss
+        )]
         let reach = (VOICED_WITHIN_S * sample_rate / hop as f64).ceil() as usize;
         let half_past = (VOICE_WINDOW - VOICE_HOP) / 2 * decimate;
         let corner = voice_rate * 0.35;
         #[allow(clippy::cast_possible_truncation)]
-        let yin = Yin::with_range(voice_rate as f32, VOICE_WINDOW, VOICE_RANGE.0, VOICE_RANGE.1);
+        let yin = Yin::with_range(
+            voice_rate as f32,
+            VOICE_WINDOW,
+            VOICE_RANGE.0,
+            VOICE_RANGE.1,
+        );
         Self {
             decimate,
             hop,
             reach,
             latency: (reach + 1) * hop + half_past,
             anti_alias: [
-                Svf::new(Band::high_pass(60.0, core::f64::consts::FRAC_1_SQRT_2), sample_rate),
+                Svf::new(
+                    Band::high_pass(60.0, core::f64::consts::FRAC_1_SQRT_2),
+                    sample_rate,
+                ),
                 Svf::new(Band::low_pass(corner, butterworth_q(0, 2)), sample_rate),
                 Svf::new(Band::low_pass(corner, butterworth_q(1, 2)), sample_rate),
             ],
@@ -241,8 +253,9 @@ impl Voicing {
     /// ⛔ **One base sample in**: `voice` (the mono voice) and whether the band is over the
     /// threshold now. The audio thread: nothing allocated.
     fn push(&mut self, voice: f64, over: bool) {
-        let span = usize::try_from((self.sample / self.hop as u64) % FRAME_RING as u64).unwrap_or(0);
-        if self.sample % self.hop as u64 == 0 {
+        let span =
+            usize::try_from((self.sample / self.hop as u64) % FRAME_RING as u64).unwrap_or(0);
+        if self.sample.is_multiple_of(self.hop as u64) {
             self.span_over[span] = false;
         }
         self.span_over[span] |= over;
@@ -251,7 +264,7 @@ impl Voicing {
             filtered = filter.process(filtered);
         }
         self.sample += 1;
-        if self.sample % self.decimate as u64 != 0 {
+        if !self.sample.is_multiple_of(self.decimate as u64) {
             return;
         }
         #[allow(clippy::cast_possible_truncation)]
@@ -261,7 +274,7 @@ impl Voicing {
         self.received += 1;
         let offset = ((VOICE_WINDOW - VOICE_HOP) / 2) as u64;
         if self.received >= offset + VOICE_HOP as u64
-            && (self.received - offset) % VOICE_HOP as u64 == 0
+            && (self.received - offset).is_multiple_of(VOICE_HOP as u64)
         {
             self.read_frame();
         }
@@ -292,7 +305,11 @@ impl Voicing {
         };
         self.voiced[at] = voiced;
         self.candidate[at] = candidate;
-        self.since_voiced = if voiced { 0 } else { self.since_voiced.saturating_add(1) };
+        self.since_voiced = if voiced {
+            0
+        } else {
+            self.since_voiced.saturating_add(1)
+        };
         self.frames += 1;
         if let Some(decided) = frame.checked_sub(self.reach as u64) {
             let at = usize::try_from(decided % FRAME_RING as u64).unwrap_or(0);
@@ -440,7 +457,9 @@ impl DeEsser {
             dry_delay: [DryPath::default(), DryPath::default()],
             voicing: Voicing::new(48_000.0),
             gate: OnePole::from_time(GATE_S, 48_000.0),
-            oversamplers: core::array::from_fn(|_| [Oversampler::new(2, 1), Oversampler::new(4, 1)]),
+            oversamplers: core::array::from_fn(|_| {
+                [Oversampler::new(2, 1), Oversampler::new(4, 1)]
+            }),
             factor: 1,
             band: [Svf::default(); CHANNELS],
             shelf: [Svf::default(); CHANNELS],
@@ -460,7 +479,10 @@ impl DeEsser {
 
     /// The oversampling factor the control asks for.
     fn factor(&self) -> usize {
-        FACTORS[self.params.index_at(de_esser::OVERSAMPLING).min(FACTORS.len() - 1)]
+        FACTORS[self
+            .params
+            .index_at(de_esser::OVERSAMPLING)
+            .min(FACTORS.len() - 1)]
     }
 
     /// ⛔ The oversampler's round trip at `factor`, in samples.
@@ -472,7 +494,8 @@ impl DeEsser {
 
     /// ⛔ Whether the split is the linear-phase one: Split Phase on Linear, in Split or Highs.
     fn linear_split(&self) -> bool {
-        self.params.index_at(de_esser::SPLIT_PHASE) == 1 && self.params.index_at(de_esser::MODE) != 1
+        self.params.index_at(de_esser::SPLIT_PHASE) == 1
+            && self.params.index_at(de_esser::MODE) != 1
     }
 
     /// ⛔ The linear-phase split's frame at `sample_rate` (about 10 ms: 512 at 44.1 and 48 kHz) —
@@ -496,7 +519,10 @@ impl DeEsser {
     /// voicing rule's decision.
     fn core_delay(&self) -> usize {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let lookahead = (self.params.get(de_esser::LOOKAHEAD).clamp(0.0, MAX_LOOKAHEAD_S * 1_000.0)
+        let lookahead = (self
+            .params
+            .get(de_esser::LOOKAHEAD)
+            .clamp(0.0, MAX_LOOKAHEAD_S * 1_000.0)
             / 1_000.0
             * self.sample_rate)
             .round() as usize;
@@ -574,8 +600,8 @@ impl DeEsser {
         let (edge, q) = (self.lower_edge(), self.q());
         let [region, rest, ..] = &mut self.split_curves;
         if plan.mode == 2 {
-            let shelf = Band::high_pass(edge, core::f64::consts::FRAC_1_SQRT_2)
-                .coefficients(high_rate);
+            let shelf =
+                Band::high_pass(edge, core::f64::consts::FRAC_1_SQRT_2).coefficients(high_rate);
             #[allow(clippy::cast_precision_loss)]
             let bin_hz = high_rate / frame as f64;
             for (bin, slot) in region.iter_mut().enumerate().take(bins) {
@@ -652,7 +678,9 @@ impl DeEsser {
                 Band::high_pass(edge, butterworth_q(1, 2)).coefficients(rate),
             ]
         } else {
-            let pass = Band::band_pass(frequency, q).coefficients(rate).normalised_band_pass(q);
+            let pass = Band::band_pass(frequency, q)
+                .coefficients(rate)
+                .normalised_band_pass(q);
             [pass, pass]
         };
         for lane in &mut self.detect {
@@ -693,7 +721,11 @@ impl DeEsser {
             for lane in 0..used {
                 let [first, second] = &mut self.detect[lane];
                 let once = first.process(lanes[lane]);
-                band[lane] = if high_pass { second.process(once) } else { once };
+                band[lane] = if high_pass {
+                    second.process(once)
+                } else {
+                    once
+                };
             }
             // ⛔ The band's level: linked, each side its own, or the mid or side alone.
             let linked = self.followers[0].process(band[0].abs().max(band[1].abs()));
@@ -771,7 +803,8 @@ impl DeEsser {
         #[allow(clippy::cast_precision_loss)]
         let high_rate = rate * factor as f64;
         let band_design = Band::band_pass(frequency, q).coefficients(high_rate);
-        let shelf_design = Band::high_shelf(edge, core::f64::consts::FRAC_1_SQRT_2, 0.0).coefficients(high_rate);
+        let shelf_design =
+            Band::high_shelf(edge, core::f64::consts::FRAC_1_SQRT_2, 0.0).coefficients(high_rate);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let late = Oversampler::kernel_latency_at(factor).round() as usize;
         let which = usize::from(factor == 4);
@@ -802,7 +835,16 @@ impl DeEsser {
                         let part = plan.full_band.mul_add(whole - parts[0], parts[0]);
                         (gain - 1.0).mul_add(part, whole)
                     } else {
-                        shape(*sample, gain, &plan, band, shelf, band_design, shelf_design, q)
+                        shape(
+                            *sample,
+                            gain,
+                            &plan,
+                            band,
+                            shelf,
+                            band_design,
+                            shelf_design,
+                            q,
+                        )
                     };
                 }
             };
@@ -810,7 +852,8 @@ impl DeEsser {
                 kernel(&mut self.work[lane][..frames]);
             } else {
                 // ⚠ Never refused: `frames` is held to the block the oversamplers were sized for.
-                let _ = self.oversamplers[lane][which].run(&mut self.work[lane][..frames], &mut kernel);
+                let _ =
+                    self.oversamplers[lane][which].run(&mut self.work[lane][..frames], &mut kernel);
             }
         }
 
@@ -920,7 +963,10 @@ impl StockDevice for DeEsser {
             self.gain_delay[channel].prepare(split + 1);
         }
         // ⛔ The linear split at its largest frame, so switching to it or to 4× allocates nothing.
-        self.split_frames = [BandFrames::new(split * top), BandFrames::new(split * top)];
+        self.split_frames = [
+            BandFrames::new(split * top, 1),
+            BandFrames::new(split * top, 1),
+        ];
         self.split_work = FrameWork::new(split * top);
         self.split_curves = core::array::from_fn(|index| {
             if index < 2 {
@@ -930,10 +976,17 @@ impl StockDevice for DeEsser {
             }
         });
         self.split_drawn = None;
-        self.oversamplers =
-            core::array::from_fn(|_| [Oversampler::new(2, max_block), Oversampler::new(4, max_block)]);
+        self.oversamplers = core::array::from_fn(|_| {
+            [
+                Oversampler::new(2, max_block),
+                Oversampler::new(4, max_block),
+            ]
+        });
         self.work = [vec![0.0; max_block], vec![0.0; max_block]];
-        self.gains = [vec![1.0; max_block + GAIN_PAD], vec![1.0; max_block + GAIN_PAD]];
+        self.gains = [
+            vec![1.0; max_block + GAIN_PAD],
+            vec![1.0; max_block + GAIN_PAD],
+        ];
         self.dry = [vec![0.0; max_block], vec![0.0; max_block]];
         self.heard = [vec![0.0; max_block], vec![0.0; max_block]];
         self.factor = self.factor();
@@ -1024,7 +1077,11 @@ impl StockDevice for DeEsser {
                 &key[0][at.min(key[0].len())..(at + take).min(key[0].len())],
                 &key[1][at.min(key[1].len())..(at + take).min(key[1].len())],
             ];
-            self.run(&mut left[at..at + take], &mut right[at..at + take], Some(part));
+            self.run(
+                &mut left[at..at + take],
+                &mut right[at..at + take],
+                Some(part),
+            );
             at += take;
         }
     }
@@ -1083,14 +1140,17 @@ mod tests {
         // ⛔ Level mode: band-limited noise at 8 kHz (an "s") is taken down more than broadband
         // noise of the same total level — the band's own level against an absolute threshold.
         let reduction_on = |broadband: bool| {
-            let mut device = de_esser_with(&[(THRESHOLD, -30.0), (RANGE, 18.0), (FREQUENCY, 8_000.0)]);
+            let mut device =
+                de_esser_with(&[(THRESHOLD, -30.0), (RANGE, 18.0), (FREQUENCY, 8_000.0)]);
             let mut rng = crate::rng::stream(2, "test/de_esser");
             let mut band = Svf::new(Band::band_pass(8_000.0, 0.8), GATE_RATE);
             let raw: Vec<f64> = (0..24_000).map(|_| rng.bipolar()).collect();
             let shaped: Vec<f64> = if broadband {
                 raw
             } else {
-                raw.iter().map(|sample| band.process(*sample) * 3.0).collect()
+                raw.iter()
+                    .map(|sample| band.process(*sample) * 3.0)
+                    .collect()
             };
             #[allow(clippy::cast_precision_loss)]
             let rms = (shaped.iter().map(|s| s * s).sum::<f64>() / shaped.len() as f64).sqrt();
@@ -1131,7 +1191,10 @@ mod tests {
         let mut band = Svf::new(Band::band_pass(8_000.0, 1.5), GATE_RATE);
         let sibilance: Vec<f64> = (0..48_000).map(|_| band.process(rng.bipolar())).collect();
         let on_sibilance = reduction(&sibilance);
-        assert!(on_sibilance < -3.0, "sibilance came down by only {on_sibilance:.2} dB");
+        assert!(
+            on_sibilance < -3.0,
+            "sibilance came down by only {on_sibilance:.2} dB"
+        );
     }
 
     /// ⛔ **The planted scene**: words made of a vowel (a 180 Hz voice with its harmonics under
@@ -1148,7 +1211,7 @@ mod tests {
         let mut rng = crate::rng::stream(11, "test/de_esser/scene");
         // The voice.
         let vowel = |from: f64, to: f64, signal: &mut Vec<f64>| {
-            for n in at(from)..at(to) {
+            for (n, slot) in signal.iter_mut().enumerate().take(at(to)).skip(at(from)) {
                 #[allow(clippy::cast_precision_loss)]
                 let t = n as f64 / rate;
                 let mut sample = 0.0;
@@ -1156,18 +1219,22 @@ mod tests {
                     let k = f64::from(k);
                     sample += 0.25 / k * (core::f64::consts::TAU * 180.0 * k * t).sin();
                 }
-                signal[n] += sample;
+                *slot += sample;
             }
         };
         vowel(0.40, 0.75, &mut signal);
         vowel(1.30, 1.60, &mut signal);
         vowel(2.90, 3.45, &mut signal);
         // An "s": noise band-passed to 5–10 kHz.
-        let hiss = |from: f64, to: f64, level: f64, signal: &mut Vec<f64>, rng: &mut crate::rng::Stream| {
+        let hiss = |from: f64,
+                    to: f64,
+                    level: f64,
+                    signal: &mut Vec<f64>,
+                    rng: &mut crate::rng::Stream| {
             let mut high = Svf::new(Band::high_pass(5_000.0, 0.7), rate);
             let mut low = Svf::new(Band::low_pass(10_000.0, 0.7), rate);
-            for n in at(from)..at(to) {
-                signal[n] += level * low.process(high.process(rng.bipolar()));
+            for slot in signal.iter_mut().take(at(to)).skip(at(from)) {
+                *slot += level * low.process(high.process(rng.bipolar()));
             }
         };
         hiss(0.28, 0.40, 0.5, &mut signal, &mut rng);
@@ -1175,10 +1242,16 @@ mod tests {
         // The cymbal: bright noise, decaying.
         let cymbal = |from: f64, signal: &mut Vec<f64>, rng: &mut crate::rng::Stream| {
             let mut high = Svf::new(Band::high_pass(5_000.0, 0.7), rate);
-            for n in at(from)..at(from + 0.25) {
+            let start = at(from);
+            for (n, slot) in signal
+                .iter_mut()
+                .enumerate()
+                .take(at(from + 0.25))
+                .skip(start)
+            {
                 #[allow(clippy::cast_precision_loss)]
-                let t = (n - at(from)) as f64 / rate;
-                signal[n] += 0.6 * (-t / 0.15).exp() * high.process(rng.bipolar());
+                let t = (n - start) as f64 / rate;
+                *slot += 0.6 * (-t / 0.15).exp() * high.process(rng.bipolar());
             }
         };
         cymbal(2.25, &mut signal, &mut rng);
@@ -1228,7 +1301,10 @@ mod tests {
         // vowel both left, both esses — one starting a word, one ending one — taken down.
         let (esses, cymbals) = through(1.0);
         for (which, db) in esses.iter().enumerate() {
-            assert!(*db < -6.0, "the planted \"s\" {which} came down only {db:.2} dB");
+            assert!(
+                *db < -6.0,
+                "the planted \"s\" {which} came down only {db:.2} dB"
+            );
         }
         for (which, db) in cymbals.iter().enumerate() {
             assert!(db.abs() < 1.0, "the cymbal {which} moved {db:.2} dB");
@@ -1290,8 +1366,13 @@ mod tests {
             (RANGE, 12.0),
         ]);
         let output = render(&mut highs, &loud, 256);
-        let db = level::to_db(crate::testing::magnitude_at(&output[frames / 2..], 12_000.0, GATE_RATE) / 0.05);
-        assert!((db + 12.0).abs() < 1.0, "the linear highs took {db:.2} dB off 12 kHz");
+        let db = level::to_db(
+            crate::testing::magnitude_at(&output[frames / 2..], 12_000.0, GATE_RATE) / 0.05,
+        );
+        assert!(
+            (db + 12.0).abs() < 1.0,
+            "the linear highs took {db:.2} dB off 12 kHz"
+        );
         for (detection, lookahead, oversampling) in [(0.0, 0.0, 0.0), (1.0, 4.0, 2.0)] {
             let mut device = de_esser_with(&[
                 (SPLIT_PHASE, 1.0),
@@ -1302,23 +1383,33 @@ mod tests {
             let declared = device.latency_samples() as usize;
             let measured =
                 crate::testing::measure_latency(&mut device, declared + 4_096).expect("an impulse");
-            assert!(measured.abs_diff(declared) <= 1, "declared {declared}, measured {measured}");
+            assert!(
+                measured.abs_diff(declared) <= 1,
+                "declared {declared}, measured {measured}"
+            );
         }
     }
 
     #[test]
     fn voice_mode_declares_its_decision_window() {
         let level = de_esser_with(&[]);
-        assert_eq!(level.latency_samples(), 0, "Level mode at its defaults is zero latency");
+        assert_eq!(
+            level.latency_samples(),
+            0,
+            "Level mode at its defaults is zero latency"
+        );
         let voice = de_esser_with(&[(DETECTION, 1.0)]);
         let late = voice.latency_samples() as usize;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let reach = (VOICED_WITHIN_S * GATE_RATE) as usize;
         assert!(late >= reach && late < reach * 2, "{late} samples");
         // ⛔ And the audio lands where it says, in every mode and factor.
-        for (detection, lookahead, oversampling) in
-            [(0.0, 0.0, 0.0), (0.0, 10.0, 0.0), (1.0, 5.0, 1.0), (0.0, 0.0, 2.0)]
-        {
+        for (detection, lookahead, oversampling) in [
+            (0.0, 0.0, 0.0),
+            (0.0, 10.0, 0.0),
+            (1.0, 5.0, 1.0),
+            (0.0, 0.0, 2.0),
+        ] {
             let mut device = de_esser_with(&[
                 (DETECTION, detection),
                 (LOOKAHEAD, lookahead),
@@ -1349,7 +1440,10 @@ mod tests {
             let mut device = de_esser_with(&[(MODE, mode), (THRESHOLD, 0.0)]);
             let output = render(&mut device, &input, 128);
             assert!(
-                output.iter().zip(&input).all(|(a, b)| a.to_bits() == b.to_bits()),
+                output
+                    .iter()
+                    .zip(&input)
+                    .all(|(a, b)| a.to_bits() == b.to_bits()),
                 "mode {mode} moved a sample it was not reducing"
             );
         }
@@ -1371,7 +1465,11 @@ mod tests {
             let frames = 24_000;
             let trigger = crate::testing::sine(7_000.0, 0.5, frames, GATE_RATE);
             let probe_tone = crate::testing::sine(probe, 0.05, frames, GATE_RATE);
-            let input: Vec<f64> = trigger.iter().zip(&probe_tone).map(|(a, b)| a + b).collect();
+            let input: Vec<f64> = trigger
+                .iter()
+                .zip(&probe_tone)
+                .map(|(a, b)| a + b)
+                .collect();
             let output = render(&mut device, &input, 256);
             level::to_db(
                 crate::testing::magnitude_at(&output[frames / 2..], probe, GATE_RATE) / 0.05,
@@ -1380,11 +1478,17 @@ mod tests {
         let highs = run(2.0, 0.0, 12_000.0);
         let split = run(0.0, 0.0, 12_000.0);
         assert!(highs < -10.0, "Highs took {highs:.2} dB off 12 kHz");
-        assert!(split > highs + 3.0, "Split took {split:.2} dB off 12 kHz, Highs {highs:.2}");
+        assert!(
+            split > highs + 3.0,
+            "Split took {split:.2} dB off 12 kHz, Highs {highs:.2}"
+        );
         let low_split = run(0.0, 0.0, 1_000.0);
         let low_full = run(0.0, 100.0, 1_000.0);
         assert!(low_split > -0.5, "Split took {low_split:.2} dB off 1 kHz");
-        assert!(low_full < -10.0, "Full Band took only {low_full:.2} dB off 1 kHz");
+        assert!(
+            low_full < -10.0,
+            "Full Band took only {low_full:.2} dB off 1 kHz"
+        );
     }
 
     #[test]
@@ -1408,21 +1512,30 @@ mod tests {
         assert!(db < -6.0, "the key took only {db:.2} dB");
         // ⛔ Link at zero: a loud left does not take the quiet right down; linked, it does.
         let right_of = |link: f64| {
-            let mut device =
-                de_esser_with(&[(STEREO_LINK, link), (THRESHOLD, -30.0), (MODE, 1.0)]);
+            let mut device = de_esser_with(&[(STEREO_LINK, link), (THRESHOLD, -30.0), (MODE, 1.0)]);
             let (_, r) = render_stereo(&mut device, &loud, &quiet, 256);
-            level::to_db(
-                crate::testing::magnitude_at(&r[frames / 2..], 7_000.0, GATE_RATE) / 0.005,
-            )
+            level::to_db(crate::testing::magnitude_at(&r[frames / 2..], 7_000.0, GATE_RATE) / 0.005)
         };
-        assert!(right_of(0.0).abs() < 0.2, "unlinked, the right moved {:.2}", right_of(0.0));
-        assert!(right_of(100.0) < -6.0, "linked, the right moved only {:.2}", right_of(100.0));
+        assert!(
+            right_of(0.0).abs() < 0.2,
+            "unlinked, the right moved {:.2}",
+            right_of(0.0)
+        );
+        assert!(
+            right_of(100.0) < -6.0,
+            "linked, the right moved only {:.2}",
+            right_of(100.0)
+        );
         // ⛔ Mid only: an "s" all in the side is left alone; in the mid, taken.
         let negated: Vec<f64> = loud.iter().map(|s| -s).collect();
         let mut mid = de_esser_with(&[(CHANNELS_MODE, 1.0), (THRESHOLD, -30.0), (MODE, 1.0)]);
         let (l, _) = render_stereo(&mut mid, &loud, &negated, 256);
-        let side = level::to_db(crate::testing::magnitude_at(&l[frames / 2..], 7_000.0, GATE_RATE) / 0.5);
-        assert!(side.abs() < 0.2, "a mid-only de-esser moved the side by {side:.2} dB");
+        let side =
+            level::to_db(crate::testing::magnitude_at(&l[frames / 2..], 7_000.0, GATE_RATE) / 0.5);
+        assert!(
+            side.abs() < 0.2,
+            "a mid-only de-esser moved the side by {side:.2} dB"
+        );
     }
 
     #[test]
@@ -1431,14 +1544,22 @@ mod tests {
         let loud = crate::testing::sine(7_000.0, 0.5, frames, GATE_RATE);
         let mut detector = de_esser_with(&[(LISTEN, 1.0), (FREQUENCY, 7_000.0)]);
         let heard = render(&mut detector, &loud, 256);
-        let db = level::to_db(crate::testing::magnitude_at(&heard[frames / 2..], 7_000.0, GATE_RATE) / 0.5);
-        assert!(db.abs() < 0.5, "the detector at its own centre read {db:.2} dB");
+        let db = level::to_db(
+            crate::testing::magnitude_at(&heard[frames / 2..], 7_000.0, GATE_RATE) / 0.5,
+        );
+        assert!(
+            db.abs() < 0.5,
+            "the detector at its own centre read {db:.2} dB"
+        );
         let mut delta = de_esser_with(&[(LISTEN, 2.0), (THRESHOLD, -30.0), (MODE, 1.0)]);
         let taken = render(&mut delta, &loud, 256);
         let mut wet = de_esser_with(&[(THRESHOLD, -30.0), (MODE, 1.0)]);
         let kept = render(&mut wet, &loud, 256);
         for n in frames / 2..frames {
-            assert!((taken[n] + kept[n] - loud[n]).abs() < 1e-9, "delta and output do not sum to the input at {n}");
+            assert!(
+                (taken[n] + kept[n] - loud[n]).abs() < 1e-9,
+                "delta and output do not sum to the input at {n}"
+            );
         }
     }
 
@@ -1447,14 +1568,18 @@ mod tests {
         let frames = 24_000;
         let loud = crate::testing::sine(7_000.0, 0.5, frames, GATE_RATE);
         let taken = |factor: f64| {
-            let mut device = de_esser_with(&[(OVERSAMPLING, factor), (THRESHOLD, -30.0), (RANGE, 12.0)]);
+            let mut device =
+                de_esser_with(&[(OVERSAMPLING, factor), (THRESHOLD, -30.0), (RANGE, 12.0)]);
             let out = render(&mut device, &loud, 256);
             level::to_db(crate::testing::magnitude_at(&out[frames / 2..], 7_000.0, GATE_RATE) / 0.5)
         };
         let base = taken(0.0);
         for factor in [1.0, 2.0] {
             let over = taken(factor);
-            assert!((over - base).abs() < 0.3, "{factor}: {over:.2} against {base:.2}");
+            assert!(
+                (over - base).abs() < 0.3,
+                "{factor}: {over:.2} against {base:.2}"
+            );
         }
     }
 
@@ -1469,13 +1594,24 @@ mod tests {
         for (name, settings) in [
             ("Level, Split (defaults)", vec![]),
             ("Voice, Split", vec![(DETECTION, 1.0)]),
-            ("Voice, Highs, full band, 4x", vec![(DETECTION, 1.0), (MODE, 2.0), (FULL_BAND, 30.0), (OVERSAMPLING, 2.0)]),
+            (
+                "Voice, Highs, full band, 4x",
+                vec![
+                    (DETECTION, 1.0),
+                    (MODE, 2.0),
+                    (FULL_BAND, 30.0),
+                    (OVERSAMPLING, 2.0),
+                ],
+            ),
         ] {
             let mut device = de_esser_with(&settings);
             let started = std::time::Instant::now();
             let _ = render(&mut device, &input, 128);
             let spent = started.elapsed().as_secs_f64();
-            println!("{name}: {:.2} % of one core in real time", 100.0 * spent / seconds);
+            println!(
+                "{name}: {:.2} % of one core in real time",
+                100.0 * spent / seconds
+            );
         }
     }
 }

@@ -1167,7 +1167,9 @@ mod moved_tests {
                     Band::high_shelf(5_000.0, 0.9, gain_db).coefficients(rate),
                 ),
                 (
-                    Band::bell(1_200.0, 2.0, 0.0).coefficients(rate).bell_moved(a),
+                    Band::bell(1_200.0, 2.0, 0.0)
+                        .coefficients(rate)
+                        .bell_moved(a),
                     Band::bell(1_200.0, 2.0, gain_db).coefficients(rate),
                 ),
             ] {
@@ -1176,7 +1178,10 @@ mod moved_tests {
                         moved.magnitude_db_at(probe, rate),
                         designed.magnitude_db_at(probe, rate),
                     );
-                    assert!((m - d).abs() < 1e-9, "{gain_db} dB at {probe} Hz: {m} against {d}");
+                    assert!(
+                        (m - d).abs() < 1e-9,
+                        "{gain_db} dB at {probe} Hz: {m} against {d}"
+                    );
                 }
             }
         }

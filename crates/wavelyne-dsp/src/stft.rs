@@ -260,7 +260,7 @@ impl Stft {
 /// separate inverse would be a second place for a sign to be wrong, and a wrong
 /// sign in an inverse transform is a signal that is time-reversed inside every
 /// frame — which sounds almost right.
-pub(crate) fn inverse(spectrum: &mut [Complex]) {
+fn inverse(spectrum: &mut [Complex]) {
     for bin in spectrum.iter_mut() {
         bin.im = -bin.im;
     }
