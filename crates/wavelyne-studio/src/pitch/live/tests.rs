@@ -91,21 +91,27 @@ fn a_220_hz_vowel_moved_up_seven_semitones_lands_within_two_cents_in_both_modes(
 #[test]
 fn a_moved_voice_keeps_its_formants_and_a_linked_one_does_not() {
     // ⛔ TASK-412's formant check, live: a low "ah" (110 Hz, harmonics close enough to place the
-    // formants to a few percent) moved +7 semitones keeps its formants within 5 %.
+    // formants to a few percent) moved +7 semitones keeps its formants within 5 % — in both
+    // latency modes (110 Hz is above the low mode's 100 Hz floor).
     let voice = vowel(110.0, 72_000);
     let source = formants(&voice, 30_000);
-    let mut live = built(Latency::Normal, LiveSettings::default());
-    let moved = run(&mut live, &voice, BLOCK, &mut shift_by(7.0));
-    let at = 30_000 + live.latency();
     let want = 110.0 * (7.0f32 / 12.0).exp2();
-    let got = pitch_of(&moved, at, 100.0, 400.0);
-    assert!(cents(got, want).abs() <= 2.0, "{got} Hz, {want} wanted");
-    let kept = formants(&moved, at);
-    for (s, k) in source.iter().zip(&kept) {
+    for mode in [Latency::Normal, Latency::Low] {
+        let mut live = built(mode, LiveSettings::default());
+        let moved = run(&mut live, &voice, BLOCK, &mut shift_by(7.0));
+        let at = 30_000 + live.latency();
+        let got = pitch_of(&moved, at, 100.0, 400.0);
         assert!(
-            (k - s).abs() <= s * 0.05,
-            "{kept:?} Hz against {source:?} Hz"
+            cents(got, want).abs() <= 2.0,
+            "{mode:?}: {got} Hz, {want} wanted"
         );
+        let kept = formants(&moved, at);
+        for (s, k) in source.iter().zip(&kept) {
+            assert!(
+                (k - s).abs() <= s * 0.05,
+                "{mode:?}: {kept:?} Hz against {source:?} Hz"
+            );
+        }
     }
     // ⛔ The check can fail: linked, the formants go with the pitch (a sample sped up), by 26 %
     // at +4 semitones — and the pitch is still where it was asked.
