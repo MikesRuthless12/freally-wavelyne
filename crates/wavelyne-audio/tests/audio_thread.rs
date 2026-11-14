@@ -4502,7 +4502,11 @@ fn wavelyne_echo_reverb_allocates_nothing_on_its_own_paths() {
         for n in 0..FRAMES {
             phase += 330.0 / 48_000.0;
             let x = 0.9 * (core::f64::consts::TAU * phase).sin();
-            lanes[n] = if (block / 8) % 2 == 0 { x } else { 0.0 };
+            lanes[n] = if (block / 8).is_multiple_of(2) {
+                x
+            } else {
+                0.0
+            };
             lanes[FRAMES + n] = -0.7 * x;
         }
         #[allow(clippy::cast_precision_loss)]

@@ -745,7 +745,7 @@ impl EchoReverb {
 
     /// ⛔⛔ **One frame through the device.**
     fn frame(&mut self, dry: [f64; CHANNELS]) -> [f64; CHANNELS] {
-        if self.frame % CONTROL == 0 {
+        if self.frame.is_multiple_of(CONTROL) {
             self.control();
         }
         self.frame = self.frame.wrapping_add(1);

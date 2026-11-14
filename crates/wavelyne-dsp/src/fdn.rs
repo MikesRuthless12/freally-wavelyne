@@ -992,7 +992,14 @@ mod tests {
         let crossed: [usize; LINES] = core::array::from_fn(|i| i ^ 1);
         for order in [Wiring::IN_PLACE, ring, crossed] {
             for stages in 0..=4 {
-                for angle in [0.0, 0.07, 0.3, core::f64::consts::FRAC_PI_8, 0.785_398] {
+                for angle in [
+                    0.0,
+                    0.07,
+                    0.3,
+                    core::f64::consts::FRAC_PI_8,
+                    0.7,
+                    core::f64::consts::FRAC_PI_4,
+                ] {
                     for top in [0.0, 0.2, core::f64::consts::FRAC_PI_4] {
                         let wiring = Wiring {
                             order,
