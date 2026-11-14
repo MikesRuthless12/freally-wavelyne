@@ -167,7 +167,9 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Treble, Noise, Mic Type, Sync, Echo Feedback, Pitch Mod, Low and High Cut, Bit Depth,
         // Resonance, Auto Gain and Band 1–4's Shape, Frequency, Gain and Q were already labels).
         // Translated in the fragment `m13-reverbs.json`, merged by the coordinator.
-        1_101,
+        // ⚠ +3 more there: Wavelyne Reverb's Sweep Sync and Wavelyne Plate's Chorus and Chorus
+        // Position (the plate's third band reuses Band 3's Frequency, Gain and Q).
+        1_104,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

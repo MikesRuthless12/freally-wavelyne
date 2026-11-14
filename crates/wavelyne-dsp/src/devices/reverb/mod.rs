@@ -178,6 +178,63 @@ pub(super) fn widen(pair: [f64; 2], width: f64) -> [f64; 2] {
     [mid + side, mid - side]
 }
 
+/// The chorus's line, in seconds: past its furthest read of 15 ms.
+const CHORUS_LINE_S: f64 = 0.05;
+
+/// ⛔ **The reverbs' one chorus** — TASK-643.
+///
+/// ▶ A copy of the signal on a line that wanders between 9 and 15 ms at
+/// 0.8 Hz, the two sides in quadrature, mixed back in. `Wavelyne Reverb`'s
+/// output chorus and `Wavelyne Plate`'s chorus before or after the sheet are
+/// this one, never two.
+#[derive(Clone, Debug)]
+struct Chorus {
+    /// One line per side.
+    lines: [DelayLine; 2],
+    /// Where its movement has got to, in cycles.
+    phase: f64,
+}
+
+impl Chorus {
+    /// One sized for `sample_rate`. Allocates.
+    fn new(sample_rate: f64) -> Self {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let samples = (CHORUS_LINE_S * sample_rate) as usize + 8;
+        Self {
+            lines: [DelayLine::new(samples), DelayLine::new(samples)],
+            phase: 0.0,
+        }
+    }
+
+    /// Empty.
+    fn reset(&mut self) {
+        for line in &mut self.lines {
+            line.reset();
+        }
+        self.phase = 0.0;
+    }
+
+    /// ⛔ One frame through, `amount` (`0 ..= 1`) of the moved copy mixed in.
+    /// Allocates nothing.
+    fn process(&mut self, frame: [f64; 2], amount: f64, sample_rate: f64) -> [f64; 2] {
+        self.phase = (self.phase + 0.8 / sample_rate).fract();
+        let swing = self.phase * core::f64::consts::TAU;
+        let mut out = frame;
+        for (channel, sample) in out.iter_mut().enumerate() {
+            let line = &mut self.lines[channel];
+            line.write(*sample);
+            let wander = if channel == 0 {
+                swing.sin()
+            } else {
+                swing.cos()
+            };
+            let at = (0.003f64.mul_add(wander, 0.012) * sample_rate).max(1.0);
+            *sample = line.read(at).mul_add(amount * 0.7, *sample);
+        }
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::test_util::reverb;
@@ -260,6 +317,7 @@ mod tests {
             (reverb_device::POST_EQ, "band1_shape"),
             (reverb_device::POST_EQ + 35, "band6_placement"),
             (reverb_device::AUTO_GAIN, "auto_gain"),
+            (reverb_device::SWEEP_SYNC, "sweep_sync"),
         ] {
             assert_eq!(reverb.params[index].id, id, "reverb {index}");
         }
@@ -289,6 +347,11 @@ mod tests {
             (plate::POST_EQ, "post_eq"),
             (plate::BAND1_FREQUENCY, "band1_frequency"),
             (plate::BAND1_FREQUENCY + 5, "band2_q"),
+            (plate::BAND3_FREQUENCY, "band3_frequency"),
+            (plate::BAND3_FREQUENCY + 1, "band3_gain"),
+            (plate::BAND3_FREQUENCY + 2, "band3_q"),
+            (plate::CHORUS, "chorus"),
+            (plate::CHORUS_POSITION, "chorus_position"),
         ] {
             assert_eq!(plate.params[index].id, id, "plate {index}");
         }

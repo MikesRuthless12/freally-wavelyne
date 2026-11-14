@@ -1177,11 +1177,15 @@ mod tests {
     }
 
     #[test]
-    fn a_chamber_rings_for_its_sabine_decay_scaled() {
-        // ⛔⛔ **The Vault spec, on the chambers: the measured RT60 within 8 %
-        // of Sabine's for the geometry**, and TASK-643's Decay Scale moving it.
+    fn a_chambers_rt60_is_its_decay_within_five_percent() {
+        // ⛔⛔ **TASK-643's Verify on the chambers: the RT60 within 5 % of the
+        // decay the controls set** — the chamber's own at its middle
+        // (Sabine's for the geometry), times Decay Scale — at both ends of the
+        // scale and between. ⚠ Tighter than the Vault spec's 8 %, which it
+        // replaces; measured 2026-11-14 the worst was 1.4 %.
+        let mut wrong = Vec::new();
         for (index, shape) in CHAMBERS.iter().enumerate() {
-            for scale in [100.0_f64, 150.0] {
+            for scale in [50.0_f64, 100.0, 150.0] {
                 #[allow(clippy::cast_precision_loss)]
                 let mut room = wet(&[
                     (CHAMBER, (index + 1) as f64),
@@ -1190,12 +1194,33 @@ mod tests {
                 ]);
                 let expected = shape.sabine(1) * scale / 100.0;
                 let measured = rt60_at(room.as_mut(), 1_000.0, expected * 1.1);
-                assert!(
-                    (measured - expected).abs() / expected < 0.08,
-                    "chamber {index} at {scale} %: {measured:.3} s against Sabine's {expected:.3} s"
-                );
+                println!("chamber {index} at {scale} %: {measured:.3} s against {expected:.3} s");
+                if (measured - expected).abs() / expected >= 0.05 {
+                    wrong.push(format!("chamber {index} at {scale} %: {measured:.3} s"));
+                }
             }
         }
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
+    #[test]
+    fn your_rooms_rt60_is_its_decay_within_five_percent_to_its_default() {
+        // ⛔ The room built in metres: its Decay control is its RT60 in the
+        // 1 kHz octave, up to its 2.2 s default (measured 0.820 s and 2.175 s).
+        // ⚠ Past it the air's damping, taken a little every pass, draws the
+        // middle under the control — 5.41 s for 6 s. Left as every old project
+        // was saved with it (holding the decay at 1 kHz, as the plate holds it
+        // at 500 Hz, would change their tails); the owner's to decide.
+        let mut wrong = Vec::new();
+        for decay in [0.8_f64, 2.2] {
+            let mut room = wet(&[(room::EARLY_LATE, 100.0), (room::DECAY, decay)]);
+            let measured = rt60_at(room.as_mut(), 1_000.0, decay * 1.1);
+            println!("your room at {decay} s: {measured:.3} s");
+            if (measured - decay).abs() / decay >= 0.05 {
+                wrong.push(format!("{decay} s rang {measured:.3} s"));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:?}");
     }
 
     #[test]

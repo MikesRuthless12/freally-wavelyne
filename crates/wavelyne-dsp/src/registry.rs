@@ -7779,7 +7779,8 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         "early_tone",
         "Early Tone",
         Unit::Decibels,
-        -60.0,
+        // ⚠ Down to −80 dB: the walls' material, from hard to all but dead.
+        -80.0,
         6.0,
         0.0,
         Taper::Linear,
@@ -8558,6 +8559,8 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         0.0,
     ),
     ParamSpec::choice("auto_gain", "Auto Gain", &["Off", "On"], 0.0),
+    // ⚠ The sweep's LFO, free (its Sweep Rate) or locked to the tempo.
+    ParamSpec::choice("sweep_sync", "Sweep Sync", SYNC_DIVISIONS, 0.0),
 ];
 
 /// ⛔ **`Wavelyne Plate`'s plate types, ours** — TASK-643, in
@@ -8914,6 +8917,54 @@ const PLATE_PARAMS: &[ParamSpec] = &[
         0.7,
         Taper::Logarithmic,
         2,
+    ),
+    // ⚠ A third post-EQ band, so the plate's output EQ reaches three.
+    ParamSpec::new(
+        "band3_frequency",
+        "Band 3 Frequency",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        8000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "band3_gain",
+        "Band 3 Gain",
+        Unit::Decibels,
+        -18.0,
+        18.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band3_q",
+        "Band 3 Q",
+        Unit::None,
+        0.2,
+        10.0,
+        0.7,
+        Taper::Logarithmic,
+        2,
+    ),
+    // ⚠ A chorus before the sheet or after it; at 0 % it is out.
+    ParamSpec::new(
+        "chorus",
+        "Chorus",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "chorus_position",
+        "Chorus Position",
+        &["Before", "After"],
+        1.0,
     ),
 ];
 

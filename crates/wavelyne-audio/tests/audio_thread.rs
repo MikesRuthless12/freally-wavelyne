@@ -4535,6 +4535,8 @@ fn the_flagship_reverbs_allocate_nothing_on_their_own_paths() {
         ("input_motion", 100.0),
         ("sweep", 1.0),
         ("sweep", 2.0),
+        ("sweep_sync", 7.0),
+        ("early_tone", -80.0),
         ("pan", -100.0),
         ("balance", 1.0),
         ("dry_delay", 160.0),
@@ -4576,6 +4578,10 @@ fn the_flagship_reverbs_allocate_nothing_on_their_own_paths() {
         ("threshold", -60.0),
         ("post_eq", 1.0),
         ("band1_gain", 12.0),
+        ("band3_gain", -12.0),
+        ("chorus", 100.0),
+        ("chorus_position", 0.0),
+        ("chorus_position", 1.0),
     ]);
     let room_steps: &[(&str, f64)] = &[
         ("chamber", 1.0),

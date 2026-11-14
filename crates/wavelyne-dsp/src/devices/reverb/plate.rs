@@ -8,8 +8,9 @@
 // eleven-position damper, an infinite hold, four input stages, a stepped
 // bass cut, drive and gated amplifier noise, a treble shelf, cut slopes,
 // modulation rate and warble, mono, stereo and twin plates, cross-feed,
-// balance, a send-like mix law, an auto-decay that only ever shortens, and a
-// two-band post EQ — every one at rest by default
+// balance, a send-like mix law, an auto-decay that only ever shortens, a
+// three-band post EQ and a chorus before the sheet or after it — every one
+// at rest by default
 // (`the_defaults_sound_as_they_did_before_the_flagship`).
 //
 // ## ⛔ D11 — the core is a seam (the patents file, `patents-M12-M14.md`)
@@ -26,7 +27,7 @@
 // tension, size, damping, the types, the damper — keeps its meaning.
 
 use super::post_eq::{Placement, PostBand, PostEq, PostShape, POST_BANDS};
-use super::{plate, widen, ReverbChannel};
+use super::{plate, widen, Chorus, ReverbChannel};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{gain_reduction_db, Params, Smoothed};
 use crate::envelope::{Detection, Follower};
@@ -102,13 +103,26 @@ pub(super) const THRESHOLD: usize = 30;
 pub(super) const TARGET_DECAY: usize = 31;
 /// How fast it comes back.
 pub(super) const RECOVERY: usize = 32;
-/// The two-band post EQ.
+/// The three-band post EQ.
 pub(super) const POST_EQ: usize = 33;
-/// The first band's frequency; gain and Q follow, then the second band's three.
+/// The first band's frequency; gain and Q follow, then the second band's
+/// three. ⚠ The third band's three were appended after them, at
+/// [`BAND3_FREQUENCY`].
 pub(super) const BAND1_FREQUENCY: usize = 34;
+/// The third band's frequency; its gain and Q follow.
+pub(super) const BAND3_FREQUENCY: usize = 40;
+/// How much chorus, before or after the sheet.
+pub(super) const CHORUS: usize = 43;
+/// Before the sheet, or after it.
+pub(super) const CHORUS_POSITION: usize = 44;
 /// How many controls it has.
 #[cfg(test)]
-pub(super) const COUNT: usize = BAND1_FREQUENCY + 6;
+pub(super) const COUNT: usize = CHORUS_POSITION + 1;
+/// How many bands the post EQ has.
+const PLATE_BANDS: usize = 3;
+// ⛔ The bands' controls run in one stride of three: a band appended anywhere
+// else would be read from the wrong place.
+const _: () = assert!(BAND3_FREQUENCY == BAND1_FREQUENCY + 3 * (PLATE_BANDS - 1));
 
 /// ⛔ **How long the pre-delay line is, in seconds** — the 500 ms the
 /// Pre-Delay reaches and a little over.
@@ -450,6 +464,8 @@ pub(crate) struct Plate {
     shelves: [[Svf; 2]; CHANNELS],
     /// The post EQ.
     post: PostEq,
+    /// The chorus, before the sheet or after it — the reverbs' one.
+    chorus: Chorus,
     /// The noise's gate: the tail's level.
     noise_gate: Follower,
     /// The noise's draws.
@@ -498,6 +514,7 @@ impl Plate {
             cuts: [[Cut::default(); 2]; CHANNELS],
             shelves: [[Svf::default(); 2]; CHANNELS],
             post: PostEq::new(),
+            chorus: Chorus::new(rate),
             noise_gate: Follower::new(Detection::Peak, 0.005, 0.3, rate),
             noise: crate::rng::stream(0, "plate/noise"),
             noise_seed: None,
@@ -603,6 +620,7 @@ impl StockDevice for Plate {
             Box::new(NetworkCore::new(sample_rate)),
         ];
         self.channels = Self::channels(sample_rate);
+        self.chorus = Chorus::new(sample_rate);
         self.mix.prepare(sample_rate);
         self.input_gain.prepare(sample_rate);
         self.output_gain.prepare(sample_rate);
@@ -664,6 +682,7 @@ impl StockDevice for Plate {
         }
         self.hold_level.reset();
         self.post.reset();
+        self.chorus.reset();
         self.noise_gate.reset();
         self.noise = crate::rng::stream(self.noise_seed.unwrap_or(0), "plate/noise");
         self.hum_phase = 0.0;
@@ -802,7 +821,9 @@ impl StockDevice for Plate {
         let post_on = self.params.on(POST_EQ);
         let mut post = [PostBand::default(); POST_BANDS];
         if post_on {
-            for (band, slot) in post.iter_mut().take(2).enumerate() {
+            // ⚠ The third band's three were appended straight after the
+            // second's, so one stride reaches all three.
+            for (band, slot) in post.iter_mut().take(PLATE_BANDS).enumerate() {
                 let at = BAND1_FREQUENCY + band * 3;
                 *slot = PostBand {
                     shape: PostShape::Bell,
@@ -815,6 +836,9 @@ impl StockDevice for Plate {
             }
         }
         self.post.set(&post, false, rate);
+        let chorus = self.params.get(CHORUS) / 100.0;
+        let chorus_before = chorus > 0.0 && self.params.index_at(CHORUS_POSITION) == 0;
+        let chorus_after = chorus > 0.0 && !chorus_before;
         let balance = self.params.get(BALANCE);
         let (balance_left, balance_right) = level::balance_gains(balance);
         let return_law = self.params.index_at(MIX_LAW) == 1;
@@ -902,6 +926,10 @@ impl StockDevice for Plate {
                     .process(source[0].abs().max(source[1].abs()));
                 let over = (heard / threshold.max(1e-9)).min(1.0);
                 self.pull = (over * over) * (over * over);
+            }
+
+            if chorus_before {
+                source = self.chorus.process(source, chorus, rate);
             }
 
             // ── The drive points ─────────────────────────────────────────────
@@ -1012,6 +1040,9 @@ impl StockDevice for Plate {
                         *sample = filter.process(*sample);
                     }
                 }
+            }
+            if chorus_after {
+                toned = self.chorus.process(toned, chorus, rate);
             }
             if post_on {
                 toned = self.post.process(toned);
@@ -1416,6 +1447,68 @@ mod tests {
         let clean = second_harmonic(0.0);
         let tube = second_harmonic(1.0);
         assert!(tube > clean * 10.0, "tube {tube:e} against clean {clean:e}");
+    }
+
+    /// The plate's answer to a click, fully wet and with the sheet held still,
+    /// at `settings`.
+    fn still_answer(settings: &[(usize, f64)]) -> Vec<f64> {
+        let mut device = reverb("plate");
+        device.set_param(plate::MIX, 100.0);
+        device.set_param(plate::MODULATION, 0.0);
+        device.set_param(plate::PREDELAY, 0.0);
+        for (index, value) in settings {
+            device.set_param(*index, *value);
+        }
+        device.settle();
+        let mut input = vec![0.0_f64; 24_000];
+        input[0] = 1.0;
+        render(device.as_mut(), &input, 512)
+    }
+
+    #[test]
+    fn the_third_band_is_heard_where_it_is_set() {
+        // ⛔ The output EQ has three bands: the third, 18 dB down at 8 kHz,
+        // takes 18 dB off the tail there and leaves 1 kHz alone.
+        let flat = still_answer(&[(POST_EQ, 1.0)]);
+        let cut = still_answer(&[
+            (POST_EQ, 1.0),
+            (BAND3_FREQUENCY, 8_000.0),
+            (BAND3_FREQUENCY + 1, -18.0),
+            (BAND3_FREQUENCY + 2, 1.0),
+        ]);
+        let db = |hz: f64| {
+            let at = |answer: &[f64]| crate::testing::magnitude_at(answer, hz, GATE_RATE);
+            20.0 * (at(&cut) / at(&flat)).log10()
+        };
+        assert!((db(8_000.0) - -18.0).abs() < 1.5, "8 kHz moved {:.2} dB", db(8_000.0));
+        assert!(db(1_000.0).abs() < 1.0, "1 kHz moved {:.2} dB", db(1_000.0));
+    }
+
+    #[test]
+    fn the_chorus_sits_before_the_sheet_or_after_it() {
+        // ⛔ The chorus is a wandering copy, 9 to 15 ms late, mixed in. After
+        // the sheet what it adds is the plate's own tail, moved; before it,
+        // the sheet hears the chorused input. Each is heard, and they differ.
+        let plain = still_answer(&[]);
+        let after = still_answer(&[(CHORUS, 100.0), (CHORUS_POSITION, 1.0)]);
+        let before = still_answer(&[(CHORUS, 100.0), (CHORUS_POSITION, 0.0)]);
+        assert!(after != plain, "the chorus after the sheet was silent");
+        assert!(before != plain, "the chorus before the sheet was silent");
+        assert!(before != after, "before and after are the same place");
+        // ⚠ After the sheet the addition IS the tail, late: it lines up with
+        // the plain tail best at a lag inside the chorus's 9 to 15 ms.
+        let added: Vec<f64> = after.iter().zip(&plain).map(|(a, p)| a - p).collect();
+        let likeness = |lag: usize| -> f64 {
+            added[lag..]
+                .iter()
+                .zip(&plain)
+                .map(|(a, p)| a * p)
+                .sum::<f64>()
+        };
+        let best = (0..=1_200)
+            .max_by(|a, b| likeness(*a).total_cmp(&likeness(*b)))
+            .expect("lags to try");
+        assert!((432..=720).contains(&best), "the copy lined up at {best} samples");
     }
 
     #[test]

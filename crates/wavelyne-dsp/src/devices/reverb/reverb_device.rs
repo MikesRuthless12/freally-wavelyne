@@ -7,7 +7,8 @@
 // build-up, input and output echoes and a shaped multitap (`early`), a
 // decay-rate EQ in the tank (`crate::fdn`'s decay bands) and a six-band post EQ
 // (`post_eq`), distance, character, thickness, brightness, width, ducking,
-// compression, a de-esser on the input, an auto gate, a sweep filter, freeze,
+// compression, a de-esser on the input, an auto gate, a sweep filter (its LFO
+// free or synced), freeze,
 // a dry delay, trims, balance and a click-free bypass — and every one of them
 // at rest by default, so an old project sounds as it did
 // (`the_defaults_sound_as_they_did_before_the_flagship`).
@@ -15,7 +16,7 @@
 use super::early::{BuildUp, Early, Shaped, ECHO_PATTERNS, LONGEST_ECHO, LONGEST_PATTERN_S};
 use super::post_eq::{Placement, PostBand, PostEq, PostShape, POST_BANDS};
 use super::voicing::{coarsen, quantise, saturate, Motion, Movement, ERAS, MODES};
-use super::{reverb_device, widen, ReverbChannel};
+use super::{reverb_device, widen, Chorus, ReverbChannel};
 use crate::delay::{AllPass, DelayLine};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{bound_feedback, gain_reduction_db, DryPath, Params, Smoothed, DIVISIONS};
@@ -166,9 +167,11 @@ pub(super) const DECAY_EQ: usize = 67;
 pub(super) const POST_EQ: usize = DECAY_EQ + 4 * DECAY_BANDS;
 /// The post EQ's Auto Gain.
 pub(super) const AUTO_GAIN: usize = POST_EQ + 6 * POST_BANDS;
+/// The sweep's LFO, free or locked to the tempo.
+pub(super) const SWEEP_SYNC: usize = AUTO_GAIN + 1;
 /// How many controls it has.
 #[cfg(test)]
-pub(super) const COUNT: usize = AUTO_GAIN + 1;
+pub(super) const COUNT: usize = SWEEP_SYNC + 1;
 
 /// ⛔ **How long the pre-delay line is, in seconds** — the longest pre-delay
 /// (a synced one, capped at a second), plus the furthest early reflection,
@@ -178,8 +181,6 @@ const LINE_S: f64 = 3.2;
 const MAX_SYNCED_PREDELAY_S: f64 = 1.0;
 /// The longest output-echo line, in seconds: four echoes at 500 ms.
 const ECHO_LINE_S: f64 = 2.1;
-/// The output chorus's line, in seconds.
-const CHORUS_LINE_S: f64 = 0.05;
 /// How many samples between a sweep filter's coefficient updates.
 const SWEEP_EVERY: usize = 16;
 
@@ -342,10 +343,8 @@ pub(crate) struct Reverb {
     echo_lines: [DelayLine; CHANNELS],
     /// The output echoes' tone.
     echo_tone: [Svf; CHANNELS],
-    /// The output chorus's lines.
-    chorus_lines: [DelayLine; CHANNELS],
-    /// The chorus's phase, in cycles.
-    chorus_phase: f64,
+    /// The output chorus — the reverbs' one.
+    chorus: Chorus,
     /// The input motion's phase, in cycles.
     motion_phase: f64,
     /// The analogue stage's roll-off, per channel.
@@ -406,8 +405,7 @@ impl Reverb {
             sweep_countdown: 0,
             echo_lines: [DelayLine::new(8), DelayLine::new(8)],
             echo_tone: [Svf::default(); CHANNELS],
-            chorus_lines: [DelayLine::new(8), DelayLine::new(8)],
-            chorus_phase: 0.0,
+            chorus: Chorus::new(0.0),
             motion_phase: 0.0,
             analog_tone: [Svf::default(); CHANNELS],
             post: PostEq::new(),
@@ -534,12 +532,9 @@ impl StockDevice for Reverb {
             path.prepare(dry_reserve);
         }
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let (echo, chorus) = (
-            (ECHO_LINE_S * sample_rate) as usize + 8,
-            (CHORUS_LINE_S * sample_rate) as usize + 8,
-        );
+        let echo = (ECHO_LINE_S * sample_rate) as usize + 8;
         self.echo_lines = [DelayLine::new(echo), DelayLine::new(echo)];
-        self.chorus_lines = [DelayLine::new(chorus), DelayLine::new(chorus)];
+        self.chorus = Chorus::new(sample_rate);
         self.sibilance_level = Follower::new(Detection::Peak, 0.001, 0.06, sample_rate);
         self.ducker = Follower::new(Detection::Peak, 0.002, 0.15, sample_rate);
         self.squeeze = Follower::new(Detection::Rms, 0.01, 0.15, sample_rate);
@@ -633,14 +628,10 @@ impl StockDevice for Reverb {
         self.sweep_level.reset();
         self.sweep_phase = 0.0;
         self.sweep_countdown = 0;
-        for line in self
-            .echo_lines
-            .iter_mut()
-            .chain(self.chorus_lines.iter_mut())
-        {
+        for line in &mut self.echo_lines {
             line.reset();
         }
-        self.chorus_phase = 0.0;
+        self.chorus.reset();
         self.motion_phase = 0.0;
         self.post.reset();
     }
@@ -857,7 +848,13 @@ impl StockDevice for Reverb {
         let sweep_hz = self.params.get(SWEEP_FREQUENCY);
         let sweep_q = 0.7 + self.params.get(RESONANCE) / 100.0 * 11.3;
         let sweep_depth = self.params.get(SWEEP_DEPTH) / 100.0 * 3.0;
-        let sweep_step = self.params.get(SWEEP_RATE) / rate;
+        // ⛔ The sweep's LFO: one cycle a division when synced, else its rate.
+        let sweep_step = Self::synced(
+            self.params.index_at(SWEEP_SYNC),
+            block.context.tempo_bpm,
+            rate,
+        )
+        .map_or(self.params.get(SWEEP_RATE) / rate, |period| 1.0 / period);
         let output_echoes = self.params.get(OUTPUT_ECHOES) / 100.0;
         let echo_spacing = (self.params.get(ECHO_SPACING) / 1_000.0 * rate).max(1.0);
         if output_echoes > 0.0 {
@@ -1209,19 +1206,7 @@ impl StockDevice for Reverb {
                 }
             }
             if chorus > 0.0 {
-                self.chorus_phase = (self.chorus_phase + 0.8 / rate).fract();
-                let swing = self.chorus_phase * core::f64::consts::TAU;
-                for (channel, sample) in toned.iter_mut().enumerate() {
-                    let line = &mut self.chorus_lines[channel];
-                    line.write(*sample);
-                    let wander = if channel == 0 {
-                        swing.sin()
-                    } else {
-                        swing.cos()
-                    };
-                    let at = (0.003f64.mul_add(wander, 0.012) * rate).max(1.0);
-                    *sample = line.read(at).mul_add(chorus * 0.7, *sample);
-                }
+                toned = self.chorus.process(toned, chorus, rate);
             }
 
             // ── The post EQ, the width, the balance, the trims ──────────────
@@ -1879,6 +1864,69 @@ mod tests {
         let far = early(100.0);
         assert!(close > 0.0, "the room machine's walls were silent");
         assert!(far < close * 0.2, "far {far:e} against close {close:e}");
+    }
+
+    #[test]
+    fn the_walls_material_takes_the_early_top_down_to_eighty_decibels() {
+        // ⛔ The early field's high shelf reaches −80 dB, the reference's
+        // floor: a wall of felt, not only a damp one. Measured on the early
+        // field alone — the tail off, the wet path's top open — as the
+        // reflections' answer at 16 kHz against the same walls left hard.
+        let spec = registry::find("reverb").expect("on the roster");
+        assert!((spec.params[EARLY_TONE].min - -80.0).abs() < 1e-12);
+        let top = |tone: f64| -> f64 {
+            let mut device = wet(&[
+                (MODE, 3.0),
+                (LATE_LEVEL, -40.0),
+                (reverb_device::PREDELAY, 0.0),
+                (reverb_device::HIGH_CUT, 20_000.0),
+                (EARLY_TONE, tone),
+            ]);
+            let mut input = vec![0.0_f64; 9_600];
+            input[0] = 1.0;
+            let output = render(device.as_mut(), &input, 512);
+            crate::testing::magnitude_at(&output, 16_000.0, GATE_RATE)
+        };
+        let hard = top(0.0);
+        let damp = top(-60.0);
+        let felt = top(-80.0);
+        let db = |quiet: f64| 20.0 * (quiet / hard).log10();
+        assert!(db(felt) < -65.0, "−80 dB took {:.1} dB off", db(felt));
+        assert!(
+            db(felt) < db(damp) - 6.0,
+            "−80 dB at {:.1} against −60 dB at {:.1}",
+            db(felt),
+            db(damp)
+        );
+    }
+
+    #[test]
+    fn the_sweeps_lfo_locks_to_the_tempo() {
+        // ⛔ A synced sweep runs one cycle a division: a quarter note at the
+        // test context's 120 bpm is 2 Hz, and it sounds exactly as the free
+        // LFO at 2 Hz does — and not as the free rate it leaves behind.
+        let quarter = 5.0; // Free, 1/16, 1/8T, 1/8, 1/4T, 1/4, …
+        let sweep = |extra: (usize, f64)| -> Vec<f64> {
+            let mut device = wet(&[
+                (SWEEP, 2.0),
+                (SWEEP_DEPTH, 100.0),
+                (RESONANCE, 60.0),
+                extra,
+            ]);
+            let (left, right) = crate::testing::host_signal(48_000);
+            let (mut l, r) = render_stereo(device.as_mut(), &left, &right, 480);
+            l.extend_from_slice(&r);
+            l
+        };
+        let free_fast = sweep((SWEEP_RATE, 2.0));
+        let free_slow = sweep((SWEEP_RATE, 0.5));
+        let synced = sweep((SWEEP_SYNC, quarter));
+        let worst = synced
+            .iter()
+            .zip(&free_fast)
+            .fold(0.0_f64, |worst, (a, b)| worst.max((a - b).abs()));
+        assert!(worst < 1e-9, "a synced quarter strayed {worst:e} from 2 Hz");
+        assert!(synced != free_slow, "the sync left the free rate running");
     }
 
     #[test]
