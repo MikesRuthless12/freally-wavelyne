@@ -1598,6 +1598,55 @@ mod tests {
         assert!(!catalogue.formulas.is_empty());
     }
 
+    /// ⛔⛔ **A library multisample is made before its edit lands, and held**: what the device's
+    /// `load_state` then asks for (`multisample::prepared`) is the very one made here — so the
+    /// device thread renders nothing. Taking the instrument off lets it go; any other edit
+    /// prepares nothing.
+    #[test]
+    fn an_instrument_is_made_before_its_edit_and_found_made() {
+        let device = DeviceId::new();
+        prepare(device, &PatchEdit::ClearImage).expect("nothing to prepare");
+        let instrument = catalogue().instruments[0].id.clone();
+        let layout = LayoutView {
+            step: 12,
+            low: 60,
+            high: 60,
+            layers: 1,
+            takes: 1,
+            hold: 0.25,
+        };
+        let edit = PatchEdit::Instrument {
+            oscillator: 1,
+            instrument: instrument.clone(),
+            layout,
+        };
+        prepare(device, &edit).expect("rendered");
+        let made = held()
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&(device, 1))
+            .cloned()
+            .expect("held for the device's oscillator");
+        let found = multisample::prepared(&instrument, &layout.layout()).expect("found");
+        assert!(Arc::ptr_eq(&made, &found), "the device finds the one made here");
+        let off = PatchEdit::Instrument {
+            oscillator: 1,
+            instrument: String::new(),
+            layout,
+        };
+        prepare(device, &off).expect("taken off");
+        assert!(!held()
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains_key(&(device, 1)));
+        let past = PatchEdit::Instrument {
+            oscillator: 7,
+            instrument,
+            layout,
+        };
+        assert!(prepare(device, &past).is_err());
+    }
+
     /// ⛔ Matrix slot views carry a slot through and back unchanged.
     #[test]
     fn a_slot_view_round_trips() {
