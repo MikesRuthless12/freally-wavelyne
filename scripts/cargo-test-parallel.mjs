@@ -270,6 +270,9 @@ const ALONE = [
   // ⚠ Phase M14 (TASK-661): Wavelyne Wavetable's first bench — eight voices of three 16-copy
   // oscillators against half a 128-frame block, a clock the lanes can take away (about 60 s).
   'the_wavetable_within_its_budget',
+  // ⚠ Phase M13 (TASK-650): Wavelyne Voice Changer's bench — its heaviest settings in both
+  // latency modes against a quarter of a 128-frame block, a clock the lanes can take away.
+  'the_voice_changer_within_its_budget',
   // ⚠ TASK-437: not a clock but a PORT. It starts the real `wavelyne-mixsir`, which listens
   // on MixSir's fixed 7434 (the QR carries it), and so does `freally_wavelyne`'s phone test
   // below — two binaries in two lanes would take the port from each other (about 3 s).

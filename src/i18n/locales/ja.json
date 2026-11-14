@@ -2462,7 +2462,9 @@
     "filter4Offset": "フィルター4 オフセット",
     "filter4Delay": "フィルター4 ディレイ",
     "filter4Level": "フィルター4 レベル",
-    "filter4Pan": "フィルター4 パン"
+    "filter4Pan": "フィルター4 パン",
+    "formantLink": "フォルマント・リンク",
+    "lowLatency": "低レイテンシー"
   },
   "controls": {
     "clearClip": "{{channel}} のクリップ表示を消去",

@@ -2463,7 +2463,9 @@
     "filter4Offset": "Filter 4 Offset",
     "filter4Delay": "Filter 4 Delay",
     "filter4Level": "Filter 4 Level",
-    "filter4Pan": "Filter 4 Pan"
+    "filter4Pan": "Filter 4 Pan",
+    "formantLink": "Formant Link",
+    "lowLatency": "Low Latency"
   },
   "controls": {
     "clearClip": "Clear the clip indicator on {{channel}}",

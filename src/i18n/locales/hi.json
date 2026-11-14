@@ -2463,7 +2463,9 @@
     "filter4Offset": "फ़िल्टर 4 ऑफ़सेट",
     "filter4Delay": "फ़िल्टर 4 डिले",
     "filter4Level": "फ़िल्टर 4 लेवल",
-    "filter4Pan": "फ़िल्टर 4 पैन"
+    "filter4Pan": "फ़िल्टर 4 पैन",
+    "formantLink": "फ़ॉर्मेंट लिंक",
+    "lowLatency": "कम लेटेंसी"
   },
   "controls": {
     "clearClip": "{{channel}} का क्लिप संकेतक साफ़ करें",

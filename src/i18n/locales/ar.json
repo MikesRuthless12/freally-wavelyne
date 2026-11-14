@@ -2467,7 +2467,9 @@
     "filter4Offset": "إزاحة المرشّح 4",
     "filter4Delay": "تأخير المرشّح 4",
     "filter4Level": "مستوى المرشّح 4",
-    "filter4Pan": "توزيع المرشّح 4"
+    "filter4Pan": "توزيع المرشّح 4",
+    "formantLink": "ربط الرنين الصوتي",
+    "lowLatency": "زمن استجابة منخفض"
   },
   "controls": {
     "clearClip": "مسح مؤشّر التشويه في {{channel}}",

@@ -2462,7 +2462,9 @@
     "filter4Offset": "필터 4 오프셋",
     "filter4Delay": "필터 4 딜레이",
     "filter4Level": "필터 4 레벨",
-    "filter4Pan": "필터 4 팬"
+    "filter4Pan": "필터 4 팬",
+    "formantLink": "포먼트 링크",
+    "lowLatency": "저지연"
   },
   "controls": {
     "clearClip": "{{channel}} 의 클립 표시 지우기",

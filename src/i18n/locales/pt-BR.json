@@ -2464,7 +2464,9 @@
     "filter4Offset": "Filtro 4 Deslocamento",
     "filter4Delay": "Filtro 4 Delay",
     "filter4Level": "Filtro 4 Nível",
-    "filter4Pan": "Filtro 4 Panorama"
+    "filter4Pan": "Filtro 4 Panorama",
+    "formantLink": "Vínculo de formantes",
+    "lowLatency": "Baixa latência"
   },
   "controls": {
     "clearClip": "Limpar o indicador de clipe de {{channel}}",

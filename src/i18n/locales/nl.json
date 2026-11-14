@@ -2463,7 +2463,9 @@
     "filter4Offset": "Filter 4 offset",
     "filter4Delay": "Filter 4 delay",
     "filter4Level": "Filter 4 niveau",
-    "filter4Pan": "Filter 4 panorama"
+    "filter4Pan": "Filter 4 panorama",
+    "formantLink": "Formantkoppeling",
+    "lowLatency": "Lage latentie"
   },
   "controls": {
     "clearClip": "De clipindicator van {{channel}} wissen",

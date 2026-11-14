@@ -2465,7 +2465,9 @@
     "filter4Offset": "Зсув фільтра 4",
     "filter4Delay": "Затримка фільтра 4",
     "filter4Level": "Рівень фільтра 4",
-    "filter4Pan": "Панорама фільтра 4"
+    "filter4Pan": "Панорама фільтра 4",
+    "formantLink": "Зв’язок формант",
+    "lowLatency": "Низька затримка"
   },
   "controls": {
     "clearClip": "Очистити індикатор перевантаження на: {{channel}}",

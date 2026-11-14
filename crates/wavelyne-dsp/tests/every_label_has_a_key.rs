@@ -262,7 +262,10 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Routing, Channel Split, Mod Amount, Level Mod, Key Source, filter 1's seven new parts and
         // filters 2 to 4's: 8 + 12 + 12) — 81, less Style (the compressors') and Filter 1 and 2
         // Shape (the wavetable filters'). Translated in the fragment `m13-modfx-filter.json`.
-        2_228,
+        // ⚠ +2 with Wavelyne Voice Changer (TASK-650): Formant Link and Low Latency (Mode, Pitch,
+        // Formant, Root, Scale, Drive, Mix and Output were already labels, each meaning here what
+        // it means there). Translated in the fragment `m13-voice-changer.json`.
+        2_230,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

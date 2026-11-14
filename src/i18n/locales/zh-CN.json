@@ -2462,7 +2462,9 @@
     "filter4Offset": "滤波器 4 偏移",
     "filter4Delay": "滤波器 4 延迟",
     "filter4Level": "滤波器 4 电平",
-    "filter4Pan": "滤波器 4 声像"
+    "filter4Pan": "滤波器 4 声像",
+    "formantLink": "共振峰联动",
+    "lowLatency": "低延迟"
   },
   "controls": {
     "clearClip": "清除 {{channel}} 的削波指示",

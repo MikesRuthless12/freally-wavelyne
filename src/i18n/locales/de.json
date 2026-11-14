@@ -2463,7 +2463,9 @@
     "filter4Offset": "Filter 4 Versatz",
     "filter4Delay": "Filter 4 Delay",
     "filter4Level": "Filter 4 Pegel",
-    "filter4Pan": "Filter 4 Panorama"
+    "filter4Pan": "Filter 4 Panorama",
+    "formantLink": "Formant-Kopplung",
+    "lowLatency": "Geringe Latenz"
   },
   "controls": {
     "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen",

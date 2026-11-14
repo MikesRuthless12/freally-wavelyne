@@ -2462,7 +2462,9 @@
     "filter4Offset": "Filter 4 Offset",
     "filter4Delay": "Filter 4 Delay",
     "filter4Level": "Filter 4 Level",
-    "filter4Pan": "Filter 4 Pan"
+    "filter4Pan": "Filter 4 Pan",
+    "formantLink": "Tautan forman",
+    "lowLatency": "Latensi rendah"
   },
   "controls": {
     "clearClip": "Bersihkan indikator klip pada {{channel}}",

@@ -2464,7 +2464,9 @@
     "filter4Offset": "Filtre 4 Décalage",
     "filter4Delay": "Filtre 4 Delay",
     "filter4Level": "Filtre 4 Niveau",
-    "filter4Pan": "Filtre 4 Panoramique"
+    "filter4Pan": "Filtre 4 Panoramique",
+    "formantLink": "Liaison des formants",
+    "lowLatency": "Faible latence"
   },
   "controls": {
     "clearClip": "Effacer l'indicateur d'écrêtage de {{channel}}",

@@ -2464,7 +2464,9 @@
     "filter4Offset": "Filtro 4 Desfase",
     "filter4Delay": "Filtro 4 Delay",
     "filter4Level": "Filtro 4 Nivel",
-    "filter4Pan": "Filtro 4 Panorama"
+    "filter4Pan": "Filtro 4 Panorama",
+    "formantLink": "Enlace de formantes",
+    "lowLatency": "Baja latencia"
   },
   "controls": {
     "clearClip": "Borrar el indicador de saturación de {{channel}}",

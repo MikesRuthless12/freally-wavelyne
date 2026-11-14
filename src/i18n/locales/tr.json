@@ -2463,7 +2463,9 @@
     "filter4Offset": "Filtre 4 Kaydırma",
     "filter4Delay": "Filtre 4 Delay",
     "filter4Level": "Filtre 4 Seviye",
-    "filter4Pan": "Filtre 4 Panorama"
+    "filter4Pan": "Filtre 4 Panorama",
+    "formantLink": "Formant bağlantısı",
+    "lowLatency": "Düşük gecikme"
   },
   "controls": {
     "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle",

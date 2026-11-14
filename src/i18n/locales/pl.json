@@ -2465,7 +2465,9 @@
     "filter4Offset": "Filtr 4 Przesunięcie",
     "filter4Delay": "Filtr 4 Delay",
     "filter4Level": "Filtr 4 Poziom",
-    "filter4Pan": "Filtr 4 Panorama"
+    "filter4Pan": "Filtr 4 Panorama",
+    "formantLink": "Powiązanie formantów",
+    "lowLatency": "Niskie opóźnienie"
   },
   "controls": {
     "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}",

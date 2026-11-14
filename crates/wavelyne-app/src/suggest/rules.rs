@@ -140,10 +140,12 @@ const JOBS: &[(&str, Job)] = &[
     // level like the colour above — switching Sub off or Width off compares like with like.
     ("sub", Job::Matched),
     ("width", Job::Matched),
-    // ⛔ Phase M12/M13: Wavelyne Resonance (TASK-631) and Wavelyne Filter, which gained an output
-    // of its own (TASK-645) — each matched in level like the colour above.
+    // ⛔ Phase M12/M13: Wavelyne Resonance (TASK-631), Wavelyne Filter, which gained an output
+    // of its own (TASK-645), and Wavelyne Voice Changer (TASK-650) — each matched in level like
+    // the colour above.
     ("resonance", Job::Matched),
     ("filter", Job::Matched),
+    ("voice_changer", Job::Matched),
     // Matters of taste, with no level of their own to match: nothing to measure.
     ("granular_wash", Job::Taste),
     ("chorus", Job::Taste),

@@ -2465,7 +2465,9 @@
     "filter4Offset": "Смещение фильтра 4",
     "filter4Delay": "Задержка фильтра 4",
     "filter4Level": "Уровень фильтра 4",
-    "filter4Pan": "Панорама фильтра 4"
+    "filter4Pan": "Панорама фильтра 4",
+    "formantLink": "Привязка формант",
+    "lowLatency": "Низкая задержка"
   },
   "controls": {
     "clearClip": "Сбросить индикатор перегрузки на: {{channel}}",

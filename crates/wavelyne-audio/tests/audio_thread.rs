@@ -6946,3 +6946,117 @@ fn the_modulation_effects_and_the_filter_allocate_nothing_on_their_own_paths() {
         );
     }
 }
+
+#[test]
+fn wavelyne_voice_changer_allocates_nothing_on_its_own_paths() {
+    // ⛔⛔ **TASK-650's Verify: `no_alloc` over Wavelyne Voice Changer's every path** — a sung
+    // vowel through each mode (Shift, Snap to Scale, Monotone), the formants moved up and down and
+    // linked, every root and a scale or two, the drive, the mix, the output, and the low-latency
+    // mode switched on and off (a ring reset and a new delay, never a new ring) — every control
+    // turned ON THE AUDIO THREAD between blocks, as an automation lane turns it, with keys struck,
+    // let go, bent and all let go inside the blocks. ⚠ Built and warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, Expression, NoteMessage, StockDevice, TimedNote, CHANNELS,
+        READINGS,
+    };
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("voice_changer").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut device: Box<dyn StockDevice> =
+        registry::build_with("voice_changer", &[], 48_000.0, FRAMES).expect("it builds");
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let keys: Vec<TimedNote> = [
+        (0, NoteMessage::on(64, 0.8)),
+        (40, NoteMessage::on(67, 0.8)),
+        (
+            90,
+            NoteMessage::Channel(Expression::Bend {
+                semitones: 1.0,
+                position: 0.5,
+            }),
+        ),
+        (150, NoteMessage::off(67)),
+        (200, NoteMessage::on(60, 0.0)),
+    ]
+    .into_iter()
+    .map(|(frame, message)| TimedNote { frame, message })
+    .collect();
+    let all_off = [TimedNote {
+        frame: 10,
+        message: NoteMessage::AllOff,
+    }];
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut phase = 0.0_f64;
+    let mut readings = [0.0_f32; READINGS];
+    let mut run = |device: &mut Box<dyn StockDevice>, notes: &[TimedNote]| {
+        for n in 0..FRAMES {
+            phase = (phase + 196.0 / 48_000.0).fract();
+            let x: f64 = (1..=12)
+                .map(|k| {
+                    let k = f64::from(k);
+                    (core::f64::consts::TAU * k * phase).sin() / k
+                })
+                .sum();
+            lanes[n] = 0.1 * x;
+            lanes[FRAMES + n] = 0.1 * x;
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context,
+        };
+        device.process(&mut frame);
+        device.readings(&mut readings);
+    };
+    for _ in 0..16 {
+        run(&mut device, &[]);
+    }
+    let steps: &[(&str, f64)] = &[
+        ("pitch", 7.0),
+        ("formant", 5.0),
+        ("formant_link", 1.0),
+        ("mode", 1.0),
+        ("root", 9.0),
+        ("scale", 6.0),
+        ("pitch", -12.0),
+        ("drive", 100.0),
+        ("mix", 40.0),
+        ("output", -6.0),
+        ("mode", 2.0),
+        ("formant", -12.0),
+        ("low_latency", 1.0),
+        ("mode", 0.0),
+        ("pitch", 24.0),
+        ("low_latency", 0.0),
+        ("formant_link", 0.0),
+        ("drive", 0.0),
+        ("pitch", 0.0),
+        ("formant", 0.0),
+    ];
+    let ((), counted) = armed(|| {
+        for (at, (name, value)) in steps.iter().enumerate() {
+            device.set_param(id(name), *value);
+            for block in 0..6 {
+                let notes: &[TimedNote] = match (at % 3, block) {
+                    (0, 1) => &keys,
+                    (1, 4) => &all_off,
+                    _ => &[],
+                };
+                run(&mut device, notes);
+            }
+        }
+        device.reset();
+        run(&mut device, &keys);
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Voice Changer allocated on the audio thread with its controls turned: {counted:?}"
+    );
+}

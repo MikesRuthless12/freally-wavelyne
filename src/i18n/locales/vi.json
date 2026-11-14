@@ -2462,7 +2462,9 @@
     "filter4Offset": "Bộ lọc 4 Độ lệch",
     "filter4Delay": "Bộ lọc 4 Delay",
     "filter4Level": "Bộ lọc 4 Mức",
-    "filter4Pan": "Bộ lọc 4 Pan"
+    "filter4Pan": "Bộ lọc 4 Pan",
+    "formantLink": "Liên kết formant",
+    "lowLatency": "Độ trễ thấp"
   },
   "controls": {
     "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}",

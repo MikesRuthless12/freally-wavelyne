@@ -28,9 +28,11 @@
 //! [`window_for`] a rate holds two and a half of the longest periods (2048 samples at 44.1 and
 //! 48 kHz); a shorter window narrows how low it looks.
 //!
-//! ⚠ **Offline.** It runs on a worker thread (a card's pitch line, a pitch move), never the audio
-//! thread. [`Yin::new`] allocates and [`Yin::detect`] then never does; [`track`] allocates its
-//! padded copy and its result. The same samples give the same bits every time.
+//! ⚠ **Offline, but for one door.** It runs on a worker thread (a card's pitch line, a pitch
+//! move) — and [`Yin::detect`] alone also on the audio thread, inside the pitch engine's live path
+//! ([`crate::pitch::live`], Wavelyne's TASK-650). [`Yin::new`] allocates and [`Yin::detect`] then
+//! never does (`tests/no_alloc.rs`); [`track`] allocates its padded copy and its result. The same
+//! samples give the same bits every time.
 
 use crate::util::held;
 

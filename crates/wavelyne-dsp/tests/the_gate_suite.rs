@@ -982,7 +982,8 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // ▶ 89 → 91 on 2026-11-12: Wavelyne Sub and Wavelyne Width (TASK-605–610), the low-end pair.
     // ▶ 91 → 92 on 2026-11-12: Wavelyne Wavetable (TASK-661), the flagship synth.
     // ▶ 92 → 93 in Phase M12: Wavelyne Resonance (TASK-631, TASK-632).
-    assert_eq!(registry::ALL.len(), 93, "the roster is not ninety-three");
+    // ▶ 93 → 94 in Phase M13: Wavelyne Voice Changer (TASK-650), a core effect.
+    assert_eq!(registry::ALL.len(), 94, "the roster is not ninety-four");
     let built = built();
     assert!(
         built.len() >= 69,
