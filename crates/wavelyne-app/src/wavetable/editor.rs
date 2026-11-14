@@ -29,15 +29,14 @@ use wavelyne_dsp::devices::wavetable::engine::table::edit::Frames;
 use wavelyne_dsp::devices::wavetable::engine::table::{Wavetable, FRAME};
 use wavelyne_dsp::devices::wavetable::engine::OSCILLATORS;
 use wavelyne_dsp::devices::wavetable::tables::editor::{Command, ImportBy, TableEditor};
-use wavelyne_dsp::devices::wavetable::SAMPLE_SLOTS;
 use wavelyne_dsp::sample::SampleData;
 use wavelyne_project::id::{DeviceId, TrackId};
 use wavelyne_project::op::OpKind;
 use wavelyne_project::ops::Gesture;
 use wavelyne_project::project::Project;
 
+use super::found;
 use super::patch::patch_of;
-use super::{controls_of, found};
 
 /// How many points each frame of the strip is drawn with.
 pub const STRIP_POINTS: usize = 48;
@@ -171,12 +170,6 @@ fn frames_of(table: &Wavetable) -> Option<Frames> {
     Frames::from_frames(&frames).ok()
 }
 
-/// The table slot of `oscillator`.
-fn table_slot(oscillator: usize) -> Option<usize> {
-    let id = format!("osc{}_table", oscillator + 1);
-    SAMPLE_SLOTS.iter().position(|slot| slot.id == id)
-}
-
 /// ⛔ The table `oscillator` plays now, at the editor's frame size — or one silent frame when it
 /// plays none (*From File* with nothing on the slot).
 fn current_frames(
@@ -185,33 +178,11 @@ fn current_frames(
     device: DeviceId,
     oscillator: usize,
 ) -> Frames {
-    let built = super::view::table(project, track, device, oscillator, 0, 8)
+    found(project, track, device)
         .ok()
-        .filter(|view| view.frames > 0)
-        .and_then(|_| {
-            let (_, held) = found(project, track, device).ok()?;
-            let params = controls_of(held);
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let selector = params
-                .get(osc::index(oscillator, osc::TABLE))
-                .map_or(1, |value| value.round().max(0.0) as usize);
-            if selector == 0 {
-                let slot = table_slot(oscillator)?;
-                let sample = crate::samples::decoded_slots(project, held)
-                    .get(slot)
-                    .cloned()
-                    .flatten()?;
-                wavelyne_dsp::devices::wavetable::tables::from_file(&sample)
-                    .as_ref()
-                    .and_then(frames_of)
-            } else {
-                wavelyne_dsp::devices::wavetable::tables::factory()
-                    .tables
-                    .get(selector - 1)
-                    .and_then(|table| frames_of(table))
-            }
-        });
-    built.unwrap_or_else(|| Frames::silent(1))
+        .and_then(|(_, held)| super::view::table_of(project, held, oscillator).2)
+        .and_then(|table| frames_of(&table))
+        .unwrap_or_else(|| Frames::silent(1))
 }
 
 /// ⛔⛔ **The editor opened on oscillator `oscillator`'s table** — the session already open kept
@@ -401,7 +372,8 @@ pub fn save_gesture(
     recipe: wavelyne_dsp::devices::wavetable::engine::state::Recipe,
 ) -> Result<Gesture, String> {
     let at = oscillator(oscillator_index)?;
-    let slot = table_slot(at).ok_or_else(|| "that oscillator has no table slot".to_owned())?;
+    let slot = super::view::table_slot(at)
+        .ok_or_else(|| "that oscillator has no table slot".to_owned())?;
     let (_, mut edits) = crate::samples::assign_gesture(project, track, device, slot, vec![file])?;
     let (held_track, held) = found(project, track, device)?;
     let mut patch: PatchState = patch_of(held)?;

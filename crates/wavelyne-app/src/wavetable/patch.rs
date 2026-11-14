@@ -1628,7 +1628,10 @@ mod tests {
             .cloned()
             .expect("held for the device's oscillator");
         let found = multisample::prepared(&instrument, &layout.layout()).expect("found");
-        assert!(Arc::ptr_eq(&made, &found), "the device finds the one made here");
+        assert!(
+            Arc::ptr_eq(&made, &found),
+            "the device finds the one made here"
+        );
         let off = PatchEdit::Instrument {
             oscillator: 1,
             instrument: String::new(),

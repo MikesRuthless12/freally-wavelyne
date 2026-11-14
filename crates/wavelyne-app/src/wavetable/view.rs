@@ -176,13 +176,14 @@ fn frame_points(table: &Wavetable, frame: usize, points: usize) -> Vec<f32> {
 }
 
 /// The table slot's index of `oscillator`.
-fn table_slot(oscillator: usize) -> Option<usize> {
+pub(super) fn table_slot(oscillator: usize) -> Option<usize> {
     let id = format!("osc{}_table", oscillator + 1);
     SAMPLE_SLOTS.iter().position(|slot| slot.id == id)
 }
 
-/// The table `oscillator` plays, where it comes from and what it is called.
-fn table_of(
+/// ⛔ The table `oscillator` plays, where it comes from and what it is called — the view's and
+/// the editor's one reading of it.
+pub(super) fn table_of(
     project: &Project,
     device: &Device,
     oscillator: usize,
