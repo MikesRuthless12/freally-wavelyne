@@ -64,6 +64,9 @@ pub mod factory;
 /// ⛔⛔ The Final check window's backend — Phase M6, TASK-417–419: a master for
 /// each destination, the Loudness Staircase and the Spec Gate.
 pub mod finalcheck;
+/// ⛔ TASK-635: the flagship faces' live views and gestures — Wavelyne EQ, Resonance,
+/// Compressor, Bus Compressor and Limiter.
+pub mod flagview;
 /// ⛔ Wavelyne Grain Layers' files: its budget, its presets, a moved file found again and a
 /// layer embedded in the project's chunks (TASK-466).
 pub mod grain_layers;

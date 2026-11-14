@@ -300,6 +300,10 @@ pub(crate) struct Limiter {
     band_gains: [Smoothed; BANDS],
     /// The deepest gain of the last block, for the trace (dB, zero or less).
     last_reduction_db: f64,
+    /// ⛔ TASK-635: each band's deepest gain in the block being run (linear), and the last
+    /// block's in dB for the face's gain-over-frequency picture — `band_readings`.
+    band_deepest: [f64; BANDS],
+    last_band_db: [f64; BANDS],
     /// The rate and block it was prepared at.
     sample_rate: f64,
     max_block: usize,
@@ -344,6 +348,8 @@ impl Limiter {
             unity: Smoothed::glide(0.0),
             band_gains: [Smoothed::glide(1.0); BANDS],
             last_reduction_db: 0.0,
+            band_deepest: [1.0; BANDS],
+            last_band_db: [0.0; BANDS],
             sample_rate: 48_000.0,
             max_block: 0,
         };
@@ -746,6 +752,7 @@ impl Limiter {
                             summed[channel] += delayed * gains[channel];
                         }
                         deepest = deepest.min(gains[channel]);
+                        self.band_deepest[band] = self.band_deepest[band].min(gains[channel]);
                     }
                 }
                 left[index] = summed[0];
@@ -877,6 +884,7 @@ impl Limiter {
         self.switch(&settings);
         let [left, right] = &mut block.lanes;
         let mut deepest = 1.0_f64;
+        self.band_deepest = [1.0; BANDS];
         let mut start = 0;
         while start < frames {
             let end = (start + self.max_block).min(frames);
@@ -893,6 +901,7 @@ impl Limiter {
         // ⚠ The trace reads the block's deepest gain, converted once here rather than a `log10`
         // every sample (425.1) — so a label at a reduction's peak reads its peak.
         self.last_reduction_db = level::to_db(deepest);
+        self.last_band_db = self.band_deepest.map(level::to_db);
     }
 }
 
@@ -1016,6 +1025,8 @@ impl StockDevice for Limiter {
         // ⚠ The dither starts again from its seed on the next block.
         self.seeded_with = None;
         self.last_reduction_db = 0.0;
+        self.band_deepest = [1.0; BANDS];
+        self.last_band_db = [0.0; BANDS];
         // ⚠ The meter is NOT emptied: a transport stop keeps the integrated reading on screen
         // until the producer resets it, or playback starts with Auto Reset on.
     }
@@ -1052,26 +1063,41 @@ impl StockDevice for Limiter {
         out[reading::LOUDEST_SHORT_TERM] = self.loudest_short_term;
         true
     }
+
+    /// ⛔ TASK-635: **each band's reduction in the last block**, dB, low band first — only
+    /// while the multiband path ran it.
+    fn band_readings(&self, out: &mut [f32; READINGS]) -> bool {
+        if !self.active_multiband {
+            return false;
+        }
+        for (slot, db) in out.iter_mut().zip(self.last_band_db) {
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                *slot = db as f32;
+            }
+        }
+        true
+    }
 }
 
 /// ⛔⛔ **WHERE EACH OF THE LIMITER'S READINGS SITS** in the eight [`StockDevice::readings`] hands
 /// over — the face reads them by these. Loudness in LUFS, the range and PLR in LU, the true peak
 /// in dBTP; silence and the not-yet-measurable at the studio's floor (−120).
-pub(crate) mod reading {
+pub mod reading {
     /// The last 400 ms.
-    pub(crate) const MOMENTARY: usize = 0;
+    pub const MOMENTARY: usize = 0;
     /// The last 3 s.
-    pub(crate) const SHORT_TERM: usize = 1;
+    pub const SHORT_TERM: usize = 1;
     /// Gated, since the meter's reset.
-    pub(crate) const INTEGRATED: usize = 2;
+    pub const INTEGRATED: usize = 2;
     /// The loudness range (EBU Tech 3342).
-    pub(crate) const RANGE: usize = 3;
+    pub const RANGE: usize = 3;
     /// The output's highest true peak since the reset.
-    pub(crate) const TRUE_PEAK: usize = 4;
+    pub const TRUE_PEAK: usize = 4;
     /// The true peak less the integrated loudness; zero before there is one.
-    pub(crate) const PLR: usize = 5;
+    pub const PLR: usize = 5;
     /// The loudest 400 ms since the reset.
-    pub(crate) const LOUDEST_MOMENTARY: usize = 6;
+    pub const LOUDEST_MOMENTARY: usize = 6;
     /// The loudest 3 s since the reset.
-    pub(crate) const LOUDEST_SHORT_TERM: usize = 7;
+    pub const LOUDEST_SHORT_TERM: usize = 7;
 }

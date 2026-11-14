@@ -28,9 +28,14 @@ export interface ParamKnobProps {
    * became the mixer strip's own effects.)
    */
   readonly label?: string;
+  /**
+   * ⚠ The knob's size, px — TASK-635: a flagship face draws the controls a producer reaches for
+   * first larger. Left out, the fleet knob's own size.
+   */
+  readonly size?: number | undefined;
 }
 
-export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
+export function ParamKnob({ param, onChange, testId, label, size }: ParamKnobProps) {
   const { t } = useTranslation();
   return (
     <Knob
@@ -67,6 +72,7 @@ export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
       }}
       onChange={(travel) => onChange(valueFromTravel(param, travel))}
       testId={testId}
+      {...(size === undefined ? {} : { size })}
     />
   );
 }

@@ -883,6 +883,20 @@ pub mod face {
             + plan.makeup_total_db()
     }
 
+    /// ⛔ TASK-635: **the threshold the controls `held` plan**, dB — what [`transfer_db`] draws at
+    /// an offset of zero. The live [`reading::THRESHOLD_DB`] less this is the Auto Threshold's
+    /// offset, which the face hands back to [`transfer_db`] so the curve is the one in force.
+    #[must_use]
+    pub fn planned_threshold_db(held: &[f64]) -> f64 {
+        let Some(spec) = crate::registry::find("compressor") else {
+            return 0.0;
+        };
+        let values = spec.completed(held);
+        super::Plan::read(&|index| values.get(index).copied().unwrap_or(0.0))
+            .curve
+            .threshold
+    }
+
     /// ⛔ **The side-chain EQ's curve**, dB at `freq_hz`, for the controls `held` at
     /// `sample_rate` — the bands' own response function, the one the detector runs through.
     /// ⚠ Builds an EQ: the face's thread, never the audio's.
@@ -3017,6 +3031,26 @@ mod tests {
             run.reduction[47_999]
         );
         assert!(run.readings.iter().all(|r| r.iter().all(|v| v.is_finite())));
+    }
+
+    /// ⛔ TASK-635: the threshold the face plans from the controls is the one in force while no
+    /// Auto Threshold moves it — so the offset the face hands `transfer_db` is zero then.
+    #[test]
+    fn the_planned_threshold_is_the_one_in_force_without_auto_threshold() {
+        let saved = [(THRESHOLD, -24.0)];
+        let mut device = compressor(&saved);
+        let input = sine(1_000.0, 0.5, 48_000, RATE);
+        let run = trace(device.as_mut(), &input, &input, None);
+        let reading = run.readings[47_999];
+        let spec = registry::find("compressor").expect("in the roster");
+        let mut held = spec.defaults();
+        held[THRESHOLD] = -24.0;
+        let planned = face::planned_threshold_db(&held);
+        assert!(
+            (f64::from(reading[face::reading::THRESHOLD_DB]) - planned).abs() < 1e-3,
+            "in force {} dB, planned {planned} dB",
+            reading[face::reading::THRESHOLD_DB]
+        );
     }
 
     #[test]

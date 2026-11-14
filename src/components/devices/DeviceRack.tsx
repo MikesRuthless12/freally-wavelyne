@@ -61,6 +61,10 @@ import { DevicePanel } from './DevicePanel';
 import { DrumMachineFace } from './drums/DrumMachineFace';
 import { SampleSlots } from './SampleSlots';
 import { DispersionFace } from './DispersionFace';
+import { BusCompressorFace, CompressorFace } from './flagship/CompressorFaces';
+import { EqFace } from './flagship/EqFace';
+import { LimiterFace } from './flagship/LimiterFace';
+import { ResonanceFace } from './flagship/ResonanceFace';
 import { SubFace, WidthFace } from './LowEndFaces';
 import { ChordTriggerFace } from './chordtrigger/ChordTriggerFace';
 import { GlideFace } from './GlideFace';
@@ -649,6 +653,32 @@ function DeviceFace({
       const Face = panel.typeId === 'sub' ? SubFace : WidthFace;
       return <Face track={track} device={device} params={panel.params} />;
     }
+    // ⛔ TASK-635 — the flagship faces: each draws its picture and every control (the panel's
+    // grid and picture stand aside, `OWN_CONTROLS`, `OWN_PICTURE`).
+    case 'eq':
+      return (
+        <EqFace
+          track={track}
+          device={device}
+          params={panel.params}
+          onParam={onParam}
+          curve={panel.curve}
+        />
+      );
+    case 'resonance':
+      return (
+        <ResonanceFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    case 'compressor':
+      return (
+        <CompressorFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    case 'bus_compressor':
+      return (
+        <BusCompressorFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    case 'limiter':
+      return <LimiterFace track={track} device={device} params={panel.params} onParam={onParam} />;
     // ⛔ TASK-467–469 — Wavelyne Storm's map, presets and three layers (its Split is control 20).
     case 'storm':
       return (

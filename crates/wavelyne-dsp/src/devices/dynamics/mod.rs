@@ -43,6 +43,8 @@ mod transient_shaper;
 
 /// ⛔ Where each of Wavelyne Bus Compressor's live readings sits.
 pub use bus_compressor::reading as bus_compressor_reading;
+/// ⛔ Where each of Wavelyne Limiter's live readings sits (TASK-635's face).
+pub use limiter::reading as limiter_reading;
 pub(crate) use bus_compressor::BusCompressor;
 /// ⛔ Wavelyne Compressor's face side: its readings and the transfer curve it draws.
 pub use compressor::face as compressor_face;
