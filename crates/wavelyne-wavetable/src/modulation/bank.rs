@@ -426,6 +426,23 @@ impl Bank {
         }
     }
 
+    /// ⛔ **What a face shows of this voice's own sources** (TASK-674), as its last tick left
+    /// them: envelopes 2–4's levels (`None` for one that does not run) and the ten LFOs' values
+    /// (`None` for one nothing reads — it is not worked out, so it has no value to show).
+    pub(crate) fn glance(
+        &self,
+        uses: &Uses,
+    ) -> ([Option<f64>; ENVELOPE_COUNT - 1], [Option<f64>; LFO_COUNT]) {
+        let envelopes =
+            std::array::from_fn(|n| self.active[n].then(|| self.envelopes[n].level()));
+        let lfos = std::array::from_fn(|n| {
+            #[allow(clippy::cast_possible_truncation)]
+            let source = SourceId(SourceId::LFO1.0 + n as u16);
+            uses.has(source).then_some(self.lfos[n])
+        });
+        (envelopes, lfos)
+    }
+
     /// The voice's seeded draws: pan, detune, cutoff and envelope times.
     pub(crate) const fn variation(&self) -> [f64; 4] {
         self.variation

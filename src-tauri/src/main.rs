@@ -55,6 +55,8 @@ mod wave1;
 mod wave1_notes;
 // ⛔⛔ Wavelyne Siren's block and presets, and Wavelyne Dispersion Delay's curve — TASK-461–463.
 mod wave2_siren;
+// ⛔⛔ Wavelyne Wavetable's face and its wavetable editor — TASK-674, TASK-663.
+mod wavetable;
 // ⛔⛔ **THE NATIVE macOS SPLASH — TASK-134A.** It replaces the webview splash on
 // macOS alone, which is what let `macos-private-api` go. Windows and Linux keep
 // the webview one: two implementations of one screen is a real cost and it is
@@ -14983,6 +14985,22 @@ fn main() {
             grain_layers::grain_layers_embed,
             grain_layers::grain_layers_preset,
             grain_layers::grain_layers_find,
+            // ⛔ Wavelyne Wavetable's face and its wavetable editor (TASK-674, TASK-663).
+            wavetable::wavetable_live,
+            wavetable::wavetable_table,
+            wavetable::wavetable_curves,
+            wavetable::wavetable_patch,
+            wavetable::wavetable_catalogue,
+            wavetable::wavetable_edit,
+            wavetable::wavetable_tuning_pick,
+            wavetable::wavetable_image_pick,
+            wavetable::wavetable_editor_open,
+            wavetable::wavetable_editor_apply,
+            wavetable::wavetable_editor_show,
+            wavetable::wavetable_editor_audio,
+            wavetable::wavetable_editor_image,
+            wavetable::wavetable_editor_save,
+            wavetable::wavetable_editor_close,
             // ⛔ Drags out of the DAW — a track, several or the arrangement, as
             // MIDI or audio, through `freally-drag` (TASK-367).
             drag_supported,

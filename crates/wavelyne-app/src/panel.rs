@@ -785,11 +785,17 @@ pub fn set_param(
 fn needs_a_build(spec: &DeviceSpec) -> bool {
     // ⚠ An envelope face is drawn from the controls through the runtime, with
     // no device built (`envelope_traces`) — building an `Wavelyne Modelled Synth` to draw one
-    // would be SP4's second of synthesis for nothing.
+    // would be SP4's second of synthesis for nothing. ⛔ TASK-674: nor a spectrum or a scope,
+    // which are drawn only from the engine's own instance (`faces`): a device built here has
+    // heard nothing — and building Wavelyne Wavetable (its engine, its kinds) on every knob move
+    // of its face was its turn of SP4.
     spec.domain != wavelyne_dsp::device::Domain::Instrument
         || !matches!(
             spec.face.visual,
-            wavelyne_dsp::face::Visual::None | wavelyne_dsp::face::Visual::Envelope
+            wavelyne_dsp::face::Visual::None
+                | wavelyne_dsp::face::Visual::Envelope
+                | wavelyne_dsp::face::Visual::Spectrum
+                | wavelyne_dsp::face::Visual::Scope
         )
 }
 

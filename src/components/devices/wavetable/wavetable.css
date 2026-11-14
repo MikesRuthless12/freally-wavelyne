@@ -1,0 +1,811 @@
+/*
+ * ⛔⛔ Wavelyne Wavetable's face — TASK-674. THE LAYOUT PASS's look (direction C, Hardware
+ * Modern, `design-system/freally-wavelyne/MASTER.md`): the body on the chassis, groups split by
+ * rules (never boxes in boxes), every picture in a recessed display window in the display's own
+ * inks, figures in a display strip. Both themes through the tokens only — no colour of its own.
+ *
+ * ⚠ A picture's axes run left to right in every language (a cycle, a frequency, time), as the
+ * roll's time axis does; everything else is logical, so Arabic runs right to left.
+ * ⛔ The fleet cursor: the arrow and the hand come from stylesheets, never inline; the cursors
+ * that mean something stay the system's — the editor's crosshair, a drag's grab, a scrub's
+ * up-and-down.
+ * ⛔ No 3-D in CSS (the WebKit rule): the stack is drawn, never composited. Under reduced motion
+ * nothing moves for show; a live reading still changes, at once.
+ */
+
+.wavelyne-wt-face {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-wt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.wavelyne-wt-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.wavelyne-wt-body > .wavelyne-kit-tabs {
+  flex: 0 0 auto;
+}
+
+.wavelyne-wt-section {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Groups of controls ─────────────────────────────────────────────────────────────────── */
+
+.wavelyne-wt-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+
+/* ⚠ A rule between groups (rule 5): the group's end edge, a lit line beside it. */
+.wavelyne-wt-blocks > .wavelyne-kit-group {
+  padding-inline-end: 16px;
+  border-inline-end: 1px solid var(--color-border);
+  box-shadow: 1px 0 0 var(--kit-lit-edge);
+}
+
+.wavelyne-wt-blocks > .wavelyne-kit-group:last-child {
+  border-inline-end: none;
+  box-shadow: none;
+}
+
+.wavelyne-wt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.wavelyne-wt-controls[data-main='true'] {
+  gap: 8px 16px;
+}
+
+.wavelyne-wt-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wavelyne-wt-switch-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-2);
+}
+
+.wavelyne-wt-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-2);
+}
+
+.wavelyne-wt-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* ── A knob, a drop target and its ring ───────────────────────────────────────────────── */
+
+.wavelyne-wt-knob {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border-radius: 7px;
+  outline: 1px solid transparent;
+  outline-offset: 2px;
+}
+
+/* ⚠ While a source is dragged every knob it can go to says so, and the one under the pointer
+ * says it louder — by a dashed ring and a solid one (shape, not colour alone). */
+.wavelyne-wt-knob[data-armed='true'] {
+  outline: 1px dashed var(--color-ctl-line-hover);
+}
+
+.wavelyne-wt-knob[data-over='true'] {
+  outline: 2px solid var(--color-primary-ink);
+}
+
+.wavelyne-wt-ring {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  inline-size: 40px;
+}
+
+.wavelyne-wt-ring-tick {
+  display: block;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--color-primary-ink);
+}
+
+/* ⚠ A depth downward is hollow, so its sign is a shape too. */
+.wavelyne-wt-ring-tick[data-sign='down'] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-primary-ink);
+}
+
+.wavelyne-wt-ring-tick[data-bypass='true'] {
+  opacity: 0.45;
+}
+
+/* ── The sources ──────────────────────────────────────────────────────────────────────── */
+
+.wavelyne-wt-sources,
+.wavelyne-wt-source,
+.wavelyne-wt-shape,
+.wavelyne-wt-motion,
+.wavelyne-wt-sequence,
+.wavelyne-wt-tuning,
+.wavelyne-wt-effects,
+.wavelyne-wt-kind {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wavelyne-wt-source-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.wavelyne-wt-source-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+
+.wavelyne-wt-kind {
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-wt-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── The table's view ─────────────────────────────────────────────────────────────────── */
+
+.wavelyne-wt-view {
+  direction: ltr;
+  inline-size: min(100%, 380px);
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-wt-view-picture {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  touch-action: none;
+  /* ⚠ A scrub up and down moves the position: the system's own cursor for it. */
+  cursor: ns-resize;
+}
+
+.wavelyne-wt-view[data-mode='2d'] .wavelyne-wt-view-picture {
+  block-size: 120px;
+}
+
+.wavelyne-wt-view-empty {
+  margin: 0;
+  padding-block: 24px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-display-label);
+}
+
+/* Each ridge's body hides what is behind it: the display's own ground. */
+.wavelyne-wt-view-body {
+  fill: var(--color-display-bg);
+  stroke: none;
+}
+
+.wavelyne-wt-view-line {
+  fill: none;
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The frame the oscillator reads: lit, thicker, the display's ink. */
+.wavelyne-wt-view-line[data-lit='true'] {
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  opacity: 1;
+}
+
+.wavelyne-wt-view-zero,
+.wavelyne-wt-view-rail {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The knob's place: a hollow ring; a voice's: a solid dot — told apart by shape. */
+.wavelyne-wt-view-mark {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-wt-view-mark[data-kind='voice'] {
+  fill: var(--color-display-ink);
+  stroke: none;
+}
+
+/* ── The lines: envelopes, LFOs, filters ──────────────────────────────────────────────── */
+
+.wavelyne-wt-line {
+  direction: ltr;
+  display: block;
+  inline-size: min(100%, 260px);
+  block-size: 80px;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-wt-line-path {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A filter's morph type: dashed, so it is told from the type by its shape. */
+.wavelyne-wt-line-path[data-kind='morph'] {
+  stroke-dasharray: 4 3;
+  opacity: 0.7;
+}
+
+.wavelyne-wt-line-zero {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-wt-line-mark {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-wt-line-mark[data-kind='cutoff'] {
+  stroke: var(--color-display-ink);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+/* The voice's level now: a dotted line across, the display's ink. */
+.wavelyne-wt-line-level {
+  stroke: var(--color-display-ink);
+  stroke-width: 1;
+  stroke-dasharray: 1 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-wt-unit,
+.wavelyne-wt-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wavelyne-wt-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.wavelyne-wt-filter {
+  flex: 1 1 320px;
+}
+
+.wavelyne-wt-lfo-draw {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.wavelyne-wt-point {
+  fill: var(--color-display-ink);
+}
+
+/* ── The matrix ───────────────────────────────────────────────────────────────────────── */
+
+.wavelyne-wt-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.wavelyne-wt-matrix-table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.wavelyne-wt-matrix-table th {
+  padding-block: 4px;
+  padding-inline: 6px;
+  text-align: start;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-2);
+}
+
+.wavelyne-wt-matrix-table td {
+  padding-block: 4px;
+  padding-inline: 6px;
+  vertical-align: middle;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-wt-slot[data-bypass='true'] td {
+  opacity: 0.6;
+}
+
+.wavelyne-wt-slot-number {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+}
+
+.wavelyne-wt-slot-switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.wavelyne-wt-slot-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+}
+
+.wavelyne-wt-matrix-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* ── The dock ─────────────────────────────────────────────────────────────────────────── */
+
+.wavelyne-wt-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-wt-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wavelyne-wt-macro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.wavelyne-wt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ⚠ A source to drag: a flush cap with a grip's cursor — the system's own, it means something. */
+.wavelyne-wt-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  padding-block: 3px;
+  padding-inline: 6px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  color: var(--color-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  touch-action: none;
+  cursor: grab;
+}
+
+.wavelyne-wt-chip:hover {
+  color: var(--color-text);
+  border-color: var(--color-ctl-line-hover);
+}
+
+.wavelyne-wt-chip[data-dragging='true'] {
+  cursor: grabbing;
+  border-color: var(--color-primary-ink);
+}
+
+.wavelyne-wt-chip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-wt-chip-meter {
+  display: block;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--color-well);
+}
+
+.wavelyne-wt-chip-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: 2px;
+  background: var(--color-primary-ink);
+}
+
+/* ── The sequencer ────────────────────────────────────────────────────────────────────── */
+
+.wavelyne-wt-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-wt-step {
+  position: relative;
+  inline-size: 22px;
+  block-size: 28px;
+  padding: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  cursor: pointer;
+}
+
+.wavelyne-wt-step:hover {
+  border-color: var(--color-text);
+}
+
+/* ⚠ A trigger step's state as a shape: a note a filled block, a tie a bar, a rest nothing. */
+.wavelyne-wt-step[data-state='note']::after,
+.wavelyne-wt-step[data-state='tie']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 4px;
+  background: var(--color-primary-ink);
+}
+
+.wavelyne-wt-step[data-state='note']::after {
+  inset-block: 6px;
+  border-radius: 2px;
+}
+
+.wavelyne-wt-step[data-state='tie']::after {
+  inset-inline: 0;
+  inset-block: 12px;
+}
+
+.wavelyne-wt-step-bar {
+  display: inline-block;
+  block-size: 56px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.wavelyne-wt-step-fill {
+  position: absolute;
+  inset-block-end: 1px;
+  inset-inline: 1px;
+  border-radius: 2px;
+  background: var(--color-primary-ink);
+}
+
+.wavelyne-wt-clip-grid {
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 7px;
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-wt-clip-row {
+  display: contents;
+}
+
+.wavelyne-wt-clip-pitch {
+  padding-inline-end: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-2);
+}
+
+/* ⛔ A clip cell is a toggle: gray off, white under the pointer, green on with the pointer or
+ * not — the on rule given its own `:hover` selector (TASK-678). */
+.wavelyne-wt-cell {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 14px;
+  block-size: 16px;
+  padding: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 3px;
+  background: var(--color-surface-2);
+  cursor: pointer;
+}
+
+.wavelyne-wt-cell[data-beat='true'] {
+  border-inline-start-color: var(--color-text-2);
+}
+
+.wavelyne-wt-cell:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+.wavelyne-wt-cell[aria-pressed='true'],
+.wavelyne-wt-cell[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--color-primary);
+  border-color: var(--color-primary-ink);
+}
+
+/* ── The effects racks ────────────────────────────────────────────────────────────────── */
+
+.wavelyne-wt-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wavelyne-wt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 220px;
+  padding: 8px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: var(--kit-chassis-2);
+  box-shadow: inset 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-wt-card[data-on='false'] .wavelyne-wt-controls {
+  opacity: 0.6;
+}
+
+.wavelyne-wt-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wavelyne-wt-card-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.wavelyne-wt-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wavelyne-wt-band {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.wavelyne-wt-impulses {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ── The wavetable editor ─────────────────────────────────────────────────────────────── */
+
+.wavelyne-wt-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background: var(--kit-chassis-2);
+  box-shadow: var(--kit-raise);
+}
+
+.wavelyne-wt-editor-frame-actions,
+.wavelyne-wt-editor-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.wavelyne-wt-editor-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wavelyne-wt-strip {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  overflow-x: auto;
+  list-style: none;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-wt-strip-frame {
+  display: block;
+  inline-size: 52px;
+  block-size: 32px;
+  padding: 1px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+
+.wavelyne-wt-strip-frame svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.wavelyne-wt-strip-frame:hover {
+  border-color: var(--color-display-label);
+}
+
+/* ⚠ The frame being edited: a solid edge in the display's ink (a choice, not a toggle). */
+.wavelyne-wt-strip-frame[aria-current='true'] {
+  border-color: var(--color-display-ink);
+}
+
+.wavelyne-wt-strip-line {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-wt-strip-key {
+  fill: var(--color-display-ink);
+}
+
+.wavelyne-wt-draw-pad {
+  direction: ltr;
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 640px;
+  block-size: 200px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+  touch-action: none;
+  /* ⚠ Drawing: the system's crosshair, the cursor that means something (TASK-677). */
+  cursor: crosshair;
+}
+
+.wavelyne-wt-draw-stroke {
+  fill: none;
+  stroke: var(--color-primary-ink);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-wt-bar {
+  fill: var(--color-display-ink);
+}
+
+.wavelyne-wt-editor-name {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wavelyne-wt-editor-input {
+  min-inline-size: 14em;
+  block-size: 30px;
+  padding-inline: 8px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.wavelyne-wt-formula-input {
+  min-inline-size: min(40em, 100%);
+  font-family: var(--font-mono);
+}
+
+.wavelyne-wt-editor-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-wt-import {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wavelyne-wt-knob,
+  .wavelyne-wt-chip,
+  .wavelyne-wt-cell,
+  .wavelyne-wt-step {
+    transition: none;
+  }
+}

@@ -101,7 +101,11 @@ whole table under it (`params.rs`' test asserts it).
 **The face** reads the same map: `wavelyne_wavetable::params` (blocks, bases, field constants),
 re-exported as `wavelyne_dsp::devices::wavetable::params`. The ids follow the blocks
 (`osc2_warp1_amount`, `filter1_cutoff`, `env1_attack`, `macro3`), so it can also find a control by
-id. Live readings: `devices::wavetable::reading` (slot 0: voices sounding).
+id. Live readings (TASK-674): the engine's `Glance` (`Engine::glance`: the voices sounding and the
+newest voice's positions, envelope levels, LFO values and cutoffs, `None` for what does not run),
+packed three bytes a reading by `devices::wavetable::reading::pack` and read back by `unpack`. What
+the face draws of the controls goes through the engine's own code: `wavelyne_wavetable::face`
+(an envelope's line, an LFO's cycle, a filter's curve).
 
 ## The state blob
 

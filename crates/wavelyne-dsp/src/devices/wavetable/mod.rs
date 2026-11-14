@@ -43,6 +43,7 @@ pub mod filters;
 pub mod kinds;
 pub mod params;
 pub mod rack;
+pub mod reading;
 pub mod spectral;
 pub mod tables;
 
@@ -105,11 +106,6 @@ const TABLE_SLOTS: [&str; OSCILLATORS] = ["osc1_table", "osc2_table", "osc3_tabl
 /// ⛔ The Sample and Granular kinds' slots' ids, oscillator by oscillator (TASK-664/665).
 const SAMPLE_KIND_SLOTS: [&str; OSCILLATORS] = ["osc1_sample", "osc2_sample", "osc3_sample"];
 
-/// Where each live reading sits ([`StockDevice::readings`]).
-pub mod reading {
-    /// How many voices are sounding now.
-    pub const VOICES: usize = 0;
-}
 
 /// ⛔ The device.
 pub struct Wavetable {
@@ -293,10 +289,10 @@ impl StockDevice for Wavetable {
         self.engine.reset();
     }
 
+    /// ⛔ TASK-674: what the face draws live — the voices and the newest one's positions,
+    /// envelopes, LFOs and cutoffs ([`reading`]).
     fn readings(&self, out: &mut [f32; READINGS]) -> bool {
-        #[allow(clippy::cast_precision_loss)]
-        let voices = self.engine.active_voices() as f32;
-        out[reading::VOICES] = voices;
+        reading::pack(&self.engine.glance(), out);
         true
     }
 

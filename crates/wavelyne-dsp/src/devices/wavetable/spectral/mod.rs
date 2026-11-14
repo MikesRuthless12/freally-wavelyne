@@ -66,7 +66,7 @@ pub mod shape;
 mod tests;
 
 pub use analysis::Analysis;
-pub use image::{read_png, with_image, ImageError};
+pub use image::{luminance, read_png, with_image, ImageError};
 pub use shape::{Filter, Warp};
 
 use std::sync::Arc;

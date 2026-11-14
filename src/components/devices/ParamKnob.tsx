@@ -28,9 +28,14 @@ export interface ParamKnobProps {
    * became the mixer strip's own effects.)
    */
   readonly label?: string;
+  /**
+   * ⚠ Its diameter, px — the knob's own 44 when left out. ⛔ TASK-674: a face's main controls
+   * drawn larger than its detail (Wavelyne Wavetable's), the same knob.
+   */
+  readonly size?: number;
 }
 
-export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
+export function ParamKnob({ param, onChange, testId, label, size }: ParamKnobProps) {
   const { t } = useTranslation();
   return (
     <Knob
@@ -67,6 +72,7 @@ export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
       }}
       onChange={(travel) => onChange(valueFromTravel(param, travel))}
       testId={testId}
+      {...(size === undefined ? {} : { size })}
     />
   );
 }
