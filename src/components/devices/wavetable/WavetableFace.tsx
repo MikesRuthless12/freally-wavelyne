@@ -159,7 +159,12 @@ export function WavetableFace({ track, device, params, onParam }: Props) {
             value={section}
             onChange={setSection}
             testId="wt-sections"
-            tabs={SECTIONS.map((value) => ({ value, label: sectionName(value), panelId }))}
+            tabs={SECTIONS.map((value) => ({
+              value,
+              label: sectionName(value),
+              panelId,
+              id: `${panelId}-${value}`,
+            }))}
           />
           <div
             id={panelId}

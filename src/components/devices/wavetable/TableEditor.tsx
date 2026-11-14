@@ -338,7 +338,7 @@ export function TableEditor({
               ['process', t('wavetable.editor.process')],
               ['import', t('wavetable.editor.import')],
             ] as const
-          ).map(([value, label]) => ({ value, label, panelId }))}
+          ).map(([value, label]) => ({ value, label, panelId, id: `${panelId}-${value}` }))}
         />
       </PanelHeader>
 

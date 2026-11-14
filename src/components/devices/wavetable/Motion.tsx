@@ -53,6 +53,7 @@ function numbered(count: number, panelId: string) {
     value: String(at + 1),
     label: String(at + 1),
     panelId,
+    id: `${panelId}-${String(at + 1)}`,
   }));
 }
 
@@ -313,7 +314,7 @@ export function MotionSection({
             ['matrix', t('wavetable.motion.matrix')],
             ['variation', t('wavetable.motion.variation')],
           ] as const
-        ).map(([value, label]) => ({ value, label, panelId }))}
+        ).map(([value, label]) => ({ value, label, panelId, id: `${panelId}-${value}` }))}
       />
       <div
         id={panelId}

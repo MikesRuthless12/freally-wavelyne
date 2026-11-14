@@ -17,6 +17,7 @@ import type { WavetableCatalogue } from '../../../bindings/WavetableCatalogue';
 import type { WavetableLive } from '../../../bindings/WavetableLive';
 import { callBackend, callBackendResult } from '../../../lib/backend';
 import { resetFaces } from '../../../state/faces';
+import { violations } from '../../../test/axe';
 import fixture from './controls.fixture.json';
 import { FaceProvider, useModDrag, type FaceState } from './controls';
 import { EnvelopeView, FilterView, LfoView } from './Lines';
@@ -527,5 +528,53 @@ describe('the matrix and the racks', () => {
       device: 'd1',
       edit: { op: 'removeModule', at: { rack: 0, module: 0 } },
     });
+  });
+});
+
+describe.each(['dark', 'light'] as const)('⛔ axe over the face — %s theme', (theme) => {
+  afterEach(() => {
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('finds nothing in any section', async () => {
+    document.documentElement.dataset.theme = theme;
+    patch = patchWith({
+      racks: [
+        [
+          {
+            kind: 'rack.shifter',
+            name: 'Frequency Shifter',
+            known: true,
+            unit: true,
+            on: true,
+            controls: [PARAMS[at('level')] as PanelParam],
+            routes: [],
+            bands: [],
+          },
+        ],
+        [],
+        [],
+      ],
+    });
+    await shown();
+    const found: string[] = [];
+    for (const section of [
+      'sources',
+      'shape',
+      'motion',
+      'sequence',
+      'tuning',
+      'effects',
+      'global',
+    ]) {
+      await press(screen.getByTestId(`wt-sections-${section}`));
+      if (section === 'motion') {
+        await press(screen.getByTestId('wt-motion-pages-matrix'));
+      }
+      found.push(
+        ...(await violations(screen.getByTestId('face-wavetable'))).map((v) => `${section}: ${v}`),
+      );
+    }
+    expect(found).toEqual([]);
   });
 });
