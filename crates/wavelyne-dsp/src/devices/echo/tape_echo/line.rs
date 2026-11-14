@@ -9,9 +9,9 @@
 use crate::delay::{Bucket, DelayLine};
 use crate::devices::amp::tape_machine::{Hiss, HissSettings, MachineDesign, TapeTrack};
 use crate::devices::echo_kit::{
-    Diffuser, Memory, SatKind, SatTimes, Saturator, TimeHead, WobbleLfo, WobbleShape,
+    Diffuser, Memory, SatKind, SatTimes, Saturator, TimeHead, WobbleLfo, WobbleShape, GRAIN_S,
 };
-use crate::filter::{flush_denormal, Coefficients, LinkwitzRiley, Svf};
+use crate::filter::{flush_denormal, Band, Coefficients, LinkwitzRiley, Shape, Svf};
 
 /// ⛔ **Where the playback heads sit**, as a fraction of the set time, and how loud each is —
 /// a multi-head echo's heads are shorter taps of the same line. ⚠ The fourth (a quarter) is
@@ -76,8 +76,20 @@ pub(super) struct ToneSet {
     pub(super) chop_hz: f64,
     /// The diffuser in the loop.
     pub(super) diffuse: bool,
+    /// A frequency shift in the loop, hertz (zero is out).
+    pub(super) shift_hz: f64,
+    /// A pitch shift in the loop: cents, reversed, and how much of it against the plain repeat.
+    pub(super) pitch: Option<(f64, bool, f64)>,
+    /// The pitch shifter's grain, samples.
+    pub(super) grain: f64,
     /// The rate.
     pub(super) sample_rate: f64,
+}
+
+/// ⛔ **How late the pitch shifter in the loop makes a repeat**, samples — its taps are centred
+/// half a grain back (`crate::shift`); the plain half of a blend is held back as much.
+pub(super) fn pitch_latency(grain: f64) -> f64 {
+    (grain / 2.0 + 2.0).round()
 }
 
 /// ⛔ **The tone inside the loop** — every repeat goes through it once more.
@@ -107,6 +119,16 @@ pub(super) struct Tone {
     chop_gain: f64,
     /// The diffuser, when it sits in the loop.
     pub(super) diffuser: Diffuser,
+    /// ⛔ The ONE frequency shifter (`crate::freqshift`).
+    freq: crate::freqshift::Shifter,
+    /// The pitch shifter's ring.
+    ring: Vec<f64>,
+    /// Where the ring is written next.
+    write: usize,
+    /// ⛔ The ONE pitch shifter (`crate::shift`).
+    shifter: crate::shift::Shifter,
+    /// The plain repeat, held back as long as the shifter holds the shifted one.
+    plain: DelayLine,
 }
 
 impl Tone {
@@ -128,6 +150,11 @@ impl Tone {
             chop: WobbleLfo::new(seed, "spool/dropouts", 0.0),
             chop_gain: 1.0,
             diffuser: Diffuser::new(sample_rate),
+            freq: crate::freqshift::Shifter::new(),
+            ring: vec![0.0; grain_ring(sample_rate)],
+            write: 0,
+            shifter: crate::shift::Shifter::new(),
+            plain: DelayLine::new(grain_ring(sample_rate)),
         }
     }
 
@@ -154,10 +181,21 @@ impl Tone {
         self.chop.reset();
         self.chop_gain = 1.0;
         self.diffuser.reset();
+        self.freq.reset();
+        self.ring.fill(0.0);
+        self.write = 0;
+        self.shifter.restart();
+        self.plain.reset();
     }
 
     /// The block's filters, kept state and all.
     pub(super) fn apply(&mut self, set: &ToneSet) {
+        self.freq.set_shift(set.shift_hz, set.sample_rate);
+        match set.pitch {
+            Some((_, true, _)) => self.shifter.reverse(set.grain),
+            Some((cents, false, _)) => self.shifter.tune(cents, set.grain),
+            None => {}
+        }
         let filters = self
             .band
             .iter_mut()
@@ -220,12 +258,40 @@ impl Tone {
             self.chop_gain = flush_denormal((self.chop_gain - target).mul_add(0.995, target));
             signal *= self.chop_gain;
         }
+        if set.shift_hz != 0.0 {
+            // ⛔ Every partial moved up by the shift, every pass: each repeat climbs again.
+            signal = self.freq.process(signal).up;
+        }
+        if let Some((_, _, mix)) = set.pitch {
+            let mask = self.ring.len() - 1;
+            self.ring[self.write & mask] = signal;
+            self.write = self.write.wrapping_add(1);
+            let shifted = self.shifter.read(&self.ring, self.write, set.grain);
+            self.plain.write(signal);
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let late = pitch_latency(set.grain) as usize;
+            let plain = self.plain.read_integer(late);
+            signal = mix.mul_add(shifted - plain, plain);
+        }
         if set.diffuse && self.diffuser.active() {
             signal = self.diffuser.process(signal);
         }
         signal
     }
 }
+
+/// The pitch shifter's ring at `sample_rate`: a grain and a margin, a power of two.
+fn grain_ring(sample_rate: f64) -> usize {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let grain = (GRAIN_S * sample_rate) as usize;
+    (grain + 8).next_power_of_two()
+}
+
+/// How many stages the phaser on the way out can have.
+const PHASER_STAGES: usize = 12;
+
+/// How often the phaser's stages are re-solved, samples.
+const PHASER_EVERY: usize = 16;
 
 /// ⛔ **What the finish on the way out does this block.**
 #[derive(Clone, Copy, Debug)]
@@ -242,6 +308,14 @@ pub(super) struct FinishSet {
     pub(super) drive: f64,
     /// Its times.
     pub(super) times: SatTimes,
+    /// The style's band, when it sits outside the loop.
+    pub(super) band: [Option<Coefficients>; 2],
+    /// The style's colour, likewise.
+    pub(super) colour: Option<Coefficients>,
+    /// A phaser of this many stages (zero is out).
+    pub(super) phaser: usize,
+    /// The rate.
+    pub(super) sample_rate: f64,
 }
 
 /// ⛔ **The finish**: what is heard, and only what is heard.
@@ -255,6 +329,15 @@ pub(super) struct Finish {
     pub(super) diffuser: Diffuser,
     /// The output saturation.
     sat: Saturator,
+    /// The band and the colour, when outside the loop.
+    outside: [Svf; 3],
+    /// ⛔ The phaser: the crate's all-pass bands in a chain (as `Wavelyne Phaser` chains them),
+    /// swept together.
+    stages: [Svf; PHASER_STAGES],
+    /// Its sweep's phase, turns.
+    sweep: f64,
+    /// Samples until its stages are re-solved.
+    until: usize,
 }
 
 impl Finish {
@@ -265,16 +348,28 @@ impl Finish {
             cuts: [Svf::default(), Svf::default()],
             diffuser: Diffuser::new(sample_rate),
             sat: Saturator::new(),
+            outside: [Svf::default(); 3],
+            stages: [Svf::default(); PHASER_STAGES],
+            sweep: 0.0,
+            until: 0,
         }
     }
 
     /// Empty it.
     pub(super) fn reset(&mut self) {
-        for filter in self.eq.iter_mut().chain(self.cuts.iter_mut()) {
+        for filter in self
+            .eq
+            .iter_mut()
+            .chain(self.cuts.iter_mut())
+            .chain(self.outside.iter_mut())
+            .chain(self.stages.iter_mut())
+        {
             filter.reset();
         }
         self.diffuser.reset();
         self.sat.reset();
+        self.sweep = 0.0;
+        self.until = 0;
     }
 
     /// The block's filters.
@@ -284,11 +379,50 @@ impl Finish {
             .iter_mut()
             .zip(set.eq)
             .chain(self.cuts.iter_mut().zip(set.cuts))
+            .chain(
+                self.outside
+                    .iter_mut()
+                    .zip([set.band[0], set.band[1], set.colour]),
+            )
         {
             if let Some(coefficients) = coefficients {
                 filter.set_coefficients(coefficients);
             }
         }
+    }
+
+    /// ⛔ **The phaser**: `count` all-pass stages fanned over two octaves round a centre swept
+    /// slowly between 300 Hz and 2.7 kHz, half against the echo — its notches move.
+    fn phase(&mut self, input: f64, count: usize, rate: f64) -> f64 {
+        if self.until == 0 {
+            self.until = PHASER_EVERY;
+            #[allow(clippy::cast_precision_loss)]
+            let step = PHASER_EVERY as f64 * 0.35 / rate.max(1.0);
+            self.sweep = (self.sweep + step).fract();
+            let centre = 900.0 * (1.6 * (core::f64::consts::TAU * self.sweep).sin()).exp2();
+            #[allow(clippy::cast_precision_loss)]
+            let last = count.max(2) as f64 - 1.0;
+            for (index, stage) in self.stages.iter_mut().take(count).enumerate() {
+                #[allow(clippy::cast_precision_loss)]
+                let fan = (2.0 * index as f64 / last - 1.0).exp2();
+                stage.set(
+                    Band {
+                        shape: Shape::AllPass,
+                        freq_hz: (centre * fan).clamp(20.0, rate * 0.45),
+                        q: 0.5,
+                        gain_db: 0.0,
+                    },
+                    rate,
+                );
+            }
+        }
+        self.until -= 1;
+        let swept = self
+            .stages
+            .iter_mut()
+            .take(count)
+            .fold(input, |signal, stage| stage.process(signal));
+        0.5 * (input + swept)
     }
 
     /// ⛔ **One sample of what is heard.**
@@ -299,6 +433,11 @@ impl Finish {
             .iter_mut()
             .zip(set.eq)
             .chain(self.cuts.iter_mut().zip(set.cuts))
+            .chain(
+                self.outside
+                    .iter_mut()
+                    .zip([set.band[0], set.band[1], set.colour]),
+            )
         {
             if coefficients.is_some() {
                 signal = filter.process(signal);
@@ -306,6 +445,9 @@ impl Finish {
         }
         if set.diffuse && self.diffuser.active() {
             signal = self.diffuser.process(signal);
+        }
+        if set.phaser > 0 {
+            signal = self.phase(signal, set.phaser.min(PHASER_STAGES), set.sample_rate);
         }
         if set.drive > 1.0 {
             signal = self.sat.process(signal, set.sat, set.drive, &set.times);

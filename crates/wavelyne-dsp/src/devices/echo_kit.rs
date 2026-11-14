@@ -531,6 +531,10 @@ impl WobbleLfo {
     }
 }
 
+/// ⛔ **The pitch shifters' grain, in seconds** (`crate::shift`, which is half a grain late) — the
+/// same in both echoes, so a fifth up is the same fifth in each.
+pub(crate) const GRAIN_S: f64 = 0.042_7;
+
 /// ⛔ The time multipliers a Multiplier selector offers.
 pub(crate) const MULTIPLIERS: [usize; 4] = [1, 2, 4, 8];
 
@@ -841,66 +845,9 @@ pub(crate) const TAP_PRIMES: [f64; 16] = [
 ];
 
 #[cfg(test)]
-pub(crate) mod tests {
+mod tests {
     use super::*;
-    use crate::device::{Block, Context, StockDevice, CHANNELS};
     use crate::devices::DIVISIONS;
-
-    /// ⛔ **Render a stereo pair through `device` at `tempo_bpm`**, in blocks of `block`.
-    pub(crate) fn render_at(
-        device: &mut dyn StockDevice,
-        left: &[f64],
-        right: &[f64],
-        tempo_bpm: f64,
-        block: usize,
-    ) -> (Vec<f64>, Vec<f64>) {
-        let frames = left.len().min(right.len());
-        let context = Context {
-            sample_rate: crate::testing::GATE_RATE,
-            tempo_bpm,
-            rolling: true,
-            ..Context::default()
-        };
-        let mut scratch = vec![0.0_f64; block * CHANNELS];
-        let mut out = (Vec::with_capacity(frames), Vec::with_capacity(frames));
-        let mut at = 0;
-        while at < frames {
-            let take = block.min(frames - at);
-            scratch[..take].copy_from_slice(&left[at..at + take]);
-            scratch[block..block + take].copy_from_slice(&right[at..at + take]);
-            {
-                let (head, rest) = scratch.split_at_mut(block);
-                let mut frame = Block {
-                    lanes: [&mut head[..take], &mut rest[..take]],
-                    notes: &[],
-                    context,
-                };
-                device.process(&mut frame);
-            }
-            out.0.extend_from_slice(&scratch[..take]);
-            out.1.extend_from_slice(&scratch[block..block + take]);
-            at += take;
-        }
-        out
-    }
-
-    /// The `n` loudest, separated peaks of `signal` after `from`, in time order.
-    pub(crate) fn peaks(signal: &[f64], from: usize, n: usize, guard: usize) -> Vec<usize> {
-        let mut found: Vec<(usize, f64)> = Vec::new();
-        let mut order: Vec<usize> = (from..signal.len()).collect();
-        order.sort_by(|a, b| signal[*b].abs().total_cmp(&signal[*a].abs()));
-        for at in order {
-            if found.len() >= n {
-                break;
-            }
-            if found.iter().all(|(other, _)| other.abs_diff(at) > guard) {
-                found.push((at, signal[at].abs()));
-            }
-        }
-        let mut places: Vec<usize> = found.into_iter().map(|(at, _)| at).collect();
-        places.sort_unstable();
-        places
-    }
 
     #[test]
     fn the_first_eight_note_values_are_the_shared_divisions() {

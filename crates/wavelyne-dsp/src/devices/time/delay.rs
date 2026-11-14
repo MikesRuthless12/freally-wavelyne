@@ -29,7 +29,7 @@ use crate::delay::{DelayLine, LagrangeKernel, SincKernel};
 use crate::device::{Block, Context, DeviceSpec, StockDevice};
 use crate::devices::echo_kit::{
     feedback_pair, note_beats, polarity, size_scale, widen, Diffuser, Routing, SatKind, SatTimes,
-    Saturator, TimeChange, TimeHead,
+    Saturator, TimeChange, TimeHead, GRAIN_S,
 };
 use crate::devices::mod_matrix::{self, Layout, Modulation};
 use crate::devices::{bound_feedback, gain_reduction_db, Params};
@@ -55,9 +55,6 @@ const TIME_GLIDE_S: f64 = 0.64;
 
 /// ⛔ How many frames the modulation sources move once — two-thirds of a millisecond.
 const TICK: usize = 32;
-
-/// ⛔ The pitch shifter's grain, in seconds (`crate::shift`: it is half a grain late).
-const GRAIN_S: f64 = 0.042_7;
 
 /// How long the input must be silent before Oscillation Mute holds the filters back.
 const MUTE_AFTER_S: f64 = 0.25;
@@ -574,7 +571,7 @@ impl Delay {
                         gain_db: view.get(at(F_GAIN)),
                         q: view.get(at(F_Q)),
                         slope: view.index_at(at(F_SLOPE)),
-                        pan: view.get(at(F_PAN)) / 100.0,
+                        stereo: view.get(at(F_PAN)),
                     },
                     line,
                     rate,

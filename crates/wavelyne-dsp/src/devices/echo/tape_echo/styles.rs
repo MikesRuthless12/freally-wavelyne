@@ -1,5 +1,8 @@
 //! ⛔⛔ **`Wavelyne Tape Echo`'s styles** (TASK-642): its own machine, then thirty-one tone
-//! models of kinds of echo device — the reference's count — every name ours
+//! models of kinds of echo device — the primary reference's count — then thirteen voicings the
+//! other references' delay modes add (a quiet, a drifting and a squeezed tape; a bright and a
+//! middle bucket brigade; a bright and a limited digital; a phaser on the echoes; a frequency
+//! shifter in the loop; pitched, reversed, rich and ducked repeats), every name ours
 //! (`registry::TAPE_ECHO_STYLES`, the same order).
 //!
 //! ▶ **A style is a whole tone model, not a filter preset**: the medium the repeats are
@@ -74,6 +77,22 @@ pub(super) struct Style {
     pub(super) split: bool,
     /// Its noise against the Noise control, in decibels (minus infinity is none).
     pub(super) noise_db: f64,
+    /// ⛔ A frequency shift in the loop, hertz (zero is out): every repeat moves again, through
+    /// the ONE frequency shifter (`crate::freqshift`).
+    pub(super) shift_hz: f64,
+    /// ⛔ A pitch shift in the loop, cents (zero is out), through the ONE pitch shifter
+    /// (`crate::shift`).
+    pub(super) pitch_cents: f64,
+    /// Reversed grains in the loop instead.
+    pub(super) reverse: bool,
+    /// How much of the shifted repeat against the plain one (one is all of it).
+    pub(super) pitch_mix: f64,
+    /// A phaser of this many all-pass stages on the way out (zero is out).
+    pub(super) phaser: usize,
+    /// Its own ducking, decibels, on top of the Duck control.
+    pub(super) duck_db: f64,
+    /// The band and the colour on the way out rather than in the loop: repeats never darken.
+    pub(super) outside: bool,
 }
 
 /// The zero every style starts from: a clean memory.
@@ -92,6 +111,13 @@ const BASE: Style = Style {
     chop_hz: 0.0,
     split: false,
     noise_db: f64::NEG_INFINITY,
+    shift_hz: 0.0,
+    pitch_cents: 0.0,
+    reverse: false,
+    pitch_mix: 0.0,
+    phaser: 0,
+    duck_db: 0.0,
+    outside: false,
 };
 
 /// A reel's starting point.
@@ -106,7 +132,7 @@ const REEL: Reel = Reel {
 };
 
 /// ⛔ **The styles, in the Style selector's order.**
-pub(super) const STYLES: [Style; 32] = [
+pub(super) const STYLES: [Style; 45] = [
     // 0. Machine: the device's own, its Medium and Stages controls in charge.
     Style {
         medium: Medium::Machine,
@@ -404,6 +430,122 @@ pub(super) const STYLES: [Style; 32] = [
         sat: SatKind::Warm,
         drive_db: 3.0,
         diffusion: (0.8, 1.6, false),
+        ..BASE
+    },
+    // ── The other references' voicings ──
+    // 32. A tape echo with its noise taken down and no splice: the multi-head machine, quiet.
+    Style {
+        medium: Medium::Tape(Reel {
+            formulation: 1,
+            hf_loss_hz: 12_000.0,
+            wear: 0.15,
+            saturation: 0.25,
+            ..REEL
+        }),
+        band: [40.0, 0.0],
+        sat: SatKind::Tape,
+        noise_db: -24.0,
+        ..BASE
+    },
+    // 33. A worn tape driven harder, a slow drift under a chaotic high flutter: warm, noisy.
+    Style {
+        medium: Medium::Tape(Reel {
+            speed_ips: 3.75,
+            formulation: 3,
+            hf_loss_hz: 6_500.0,
+            wear: 0.7,
+            saturation: 0.7,
+            headroom_db: 9.0,
+            ..REEL
+        }),
+        band: [70.0, 0.0],
+        sat: SatKind::Warm,
+        drive_db: 6.0,
+        movement: (0.9, 0.35, WobbleShape::SmoothRandom),
+        noise_db: 8.0,
+        ..BASE
+    },
+    // 34. A tape behind a compander: quiet, squeezed, and ducking under the input.
+    Style {
+        medium: Medium::Tape(REEL),
+        band: [30.0, 0.0],
+        sat: SatKind::Pumping,
+        drive_db: 2.0,
+        noise_db: -12.0,
+        duck_db: 6.0,
+        ..BASE
+    },
+    // 35. A short bucket brigade whose brightness follows the time, ducking.
+    Style {
+        medium: Medium::Bucket(512),
+        sat: SatKind::Classic,
+        noise_db: -9.0,
+        duck_db: 6.0,
+        ..BASE
+    },
+    // 36. Between a bucket brigade and a digital line: more bandwidth, less noise.
+    Style {
+        medium: Medium::Bucket(256),
+        band: [30.0, 12_000.0],
+        sat: SatKind::Warm,
+        drive_db: 1.0,
+        noise_db: -15.0,
+        ..BASE
+    },
+    // 37. An early digital line kept bright: its band outside the loop, so repeats never darken.
+    Style {
+        band: [0.0, 9_000.0],
+        crush: (2, 12.0),
+        outside: true,
+        ..BASE
+    },
+    // 38. A clean digital line with a limiter that listens to the program, ducking.
+    Style {
+        sat: SatKind::SoftLimit,
+        drive_db: 3.0,
+        duck_db: 6.0,
+        ..BASE
+    },
+    // 39. A digital echo through a six-stage phaser.
+    Style {
+        phaser: 6,
+        ..BASE
+    },
+    // 40. A bucket echo with a frequency shifter and a smear in the loop: each repeat climbs.
+    Style {
+        medium: Medium::Bucket(1_024),
+        band: [60.0, 0.0],
+        sat: SatKind::Classic,
+        diffusion: (0.35, 0.7, true),
+        shift_hz: 7.0,
+        noise_db: -9.0,
+        ..BASE
+    },
+    // 41. Pitched repeats: an octave up, every pass another.
+    Style {
+        pitch_cents: 1_200.0,
+        pitch_mix: 1.0,
+        band: [80.0, 0.0],
+        ..BASE
+    },
+    // 42. Reversed grains.
+    Style {
+        reverse: true,
+        pitch_mix: 1.0,
+        ..BASE
+    },
+    // 43. A pitched repeat blended with a detuned, moving one.
+    Style {
+        pitch_cents: 1_200.0,
+        pitch_mix: 0.5,
+        movement: (1.5, 0.3, WobbleShape::Sine),
+        ..BASE
+    },
+    // 44. Pitched repeats a fifth up, ducking under the input.
+    Style {
+        pitch_cents: 700.0,
+        pitch_mix: 1.0,
+        duck_db: 9.0,
         ..BASE
     },
 ];

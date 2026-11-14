@@ -33,14 +33,16 @@ use crate::devices::amp::tape_machine::{
 };
 use crate::devices::echo_kit::{
     auto_gain, feedback_pair, note_beats, note_seconds, polarity, size_scale, widen, Routing,
-    SatKind, SatTimes, TimeChange, WobbleShape, PRIME_STRETCH, SAT_KINDS,
+    SatKind, SatTimes, TimeChange, WobbleShape, GRAIN_S, PRIME_STRETCH, SAT_KINDS,
 };
 use crate::devices::{bound_feedback, Params, Smoothed};
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Coefficients};
 use crate::level;
 
-use line::{hiss_for, EchoLine, FinishSet, ListenSet, Share, Target, ToneSet, Voice};
+use line::{
+    hiss_for, pitch_latency, EchoLine, FinishSet, ListenSet, Share, Target, ToneSet, Voice,
+};
 use rhythm::{layout, Drawn, LevelShape, PanPlace, RhythmSet, RhythmTaps, GRID_BEATS};
 use styles::{style, Medium};
 
@@ -618,9 +620,17 @@ impl StockDevice for TapeEcho {
         let diffusion_scale = chosen.diffusion.1 * size_scale(self.params.get(DIFFUSION_SIZE));
         let diffuse_in_loop = chosen.diffusion.2 || self.params.index_at(DIFFUSION_PLACE) == 1;
         let (hold, bits) = chosen.crush;
+        let grain = (GRAIN_S * rate).floor();
+        let pitched = chosen.pitch_cents != 0.0 || chosen.reverse;
+        // ⚠ A style that keeps its band outside the loop hands it to the finish.
+        let (loop_band, loop_colour, out_band, out_colour) = if chosen.outside {
+            ([None, None], None, band, colour)
+        } else {
+            (band, colour, [None, None], None)
+        };
         let tone = ToneSet {
-            band,
-            colour,
+            band: loop_band,
+            colour: loop_colour,
             cuts: if cuts_in_loop { cuts } else { [None, None] },
             eq: eq_at(LOW_DECAY, MID_DECAY, HIGH_DECAY),
             sat: loop_sat,
@@ -631,6 +641,9 @@ impl StockDevice for TapeEcho {
             quantum: if bits > 0.0 { 2f64.powf(1.0 - bits) } else { 0.0 },
             chop_hz: chosen.chop_hz,
             diffuse: diffuse_in_loop,
+            shift_hz: chosen.shift_hz,
+            pitch: pitched.then_some((chosen.pitch_cents, chosen.reverse, chosen.pitch_mix)),
+            grain,
             sample_rate: rate,
         };
         let finish = FinishSet {
@@ -644,6 +657,10 @@ impl StockDevice for TapeEcho {
             },
             drive: level::from_db(self.params.get(OUTPUT_SATURATION) + chosen.out_drive_db),
             times,
+            band: out_band,
+            colour: out_colour,
+            phaser: chosen.phaser,
+            sample_rate: rate,
         };
 
         // ── How the lines listen ──
@@ -754,11 +771,12 @@ impl StockDevice for TapeEcho {
             // ⛔ **A diffuser in the loop is a delay in the loop** (`Wavelyne Delay`'s CRD6):
             // at any amount its all-passes hold a repeat back by their own length, and the
             // error would add up repeat by repeat. The line is read that much sooner.
+            // ⚠ And a pitch shifter in the loop holds a repeat back half a grain: likewise.
             let smear = if diffuse_in_loop && line.tone.diffuser.active() {
                 line.tone.diffuser.delay()
             } else {
                 0.0
-            };
+            } + if pitched { pitch_latency(grain) } else { 0.0 };
             // ⛔ **The multiplier doubles the time** (each kept sample spans `factor` frames):
             // a line set to `t` holds `t` kept samples and is heard `t × factor` late. ⚠ The
             // loop's diffuser runs at the full rate, so its delay comes off in kept samples.
@@ -806,7 +824,7 @@ impl StockDevice for TapeEcho {
         ];
         let line_levels = level::balance_gains(self.params.get(BALANCE) / 100.0);
         let width = self.params.get(WIDTH) / 100.0;
-        let duck_db = self.params.get(DUCK);
+        let duck_db = self.params.get(DUCK) + chosen.duck_db;
         self.ducker.set_times(0.002, self.params.get(DUCK_RELEASE) / 1_000.0, rate);
         let wow = self.params.get(WOW) / 100.0;
         let flutter = self.params.get(FLUTTER) / 100.0;

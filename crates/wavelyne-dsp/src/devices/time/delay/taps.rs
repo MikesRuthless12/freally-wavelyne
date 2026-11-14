@@ -229,6 +229,9 @@ pub(super) struct Chop {
     origin: rng::Stream,
     /// Seconds since the last onset.
     since: f64,
+    /// The input's envelope: a peak with a 30 ms fall, so a waveform's own zero crossings are
+    /// not onsets.
+    envelope: f64,
     /// Whether the input is above the onset threshold.
     loud: bool,
     /// The gain, smoothed so a square never clicks.
@@ -245,6 +248,7 @@ impl Chop {
             stream,
             origin: stream,
             since: f64::INFINITY,
+            envelope: 0.0,
             loud: false,
             gain: 1.0,
         }
@@ -263,12 +267,14 @@ impl Chop {
     /// `hz` the LFO's rate (or one over the envelope's time), `level` the input's peak.
     pub(super) fn advance(&mut self, shape: usize, depth: f64, hz: f64, level: f64, rate: f64) -> f64 {
         let step = 1.0 / rate.max(1.0);
-        // ⛔ An onset: the input rising through −40 dBFS from under −50.
-        if !self.loud && level > 0.01 {
+        let fall = (-1.0 / (0.03 * rate.max(1.0))).exp();
+        self.envelope = crate::filter::flush_denormal(level.max(self.envelope * fall));
+        // ⛔ An onset: the input's envelope rising through −40 dBFS from under −50. ⚠ The LFO
+        // shapes run free (a chop in time with the session, not with the playing).
+        if !self.loud && self.envelope > 0.01 {
             self.loud = true;
             self.since = 0.0;
-            self.phase = 0.0;
-        } else if self.loud && level < 0.003 {
+        } else if self.loud && self.envelope < 0.003 {
             self.loud = false;
         }
         self.since += step;
@@ -387,7 +393,7 @@ mod tests {
         for n in 0..48_000 {
             let level = if n >= 1_000 { 0.5 } else { 0.0 };
             let pair = (swell.advance(5, 1.0, 4.0, level, rate), gate.advance(6, 1.0, 4.0, level, rate));
-            if n == 1_200 {
+            if n == 1_600 {
                 at_onset = pair;
             }
             if n == 30_000 {

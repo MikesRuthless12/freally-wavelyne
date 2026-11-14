@@ -3321,8 +3321,9 @@ pub(crate) const NOTE_SYNC: &[&str] = &[
 ];
 
 /// ⛔ **`Wavelyne Tape Echo`'s styles (TASK-642)**: its own machine (the Medium selector's),
-/// then thirty-one tone models of kinds of echo device, every name ours — the reference's count
-/// (`flagship-register.json`, its `echoBoyStyles`), described by behaviour in `tape_echo/styles.rs`.
+/// then thirty-one tone models of kinds of echo device — the primary reference's count — then
+/// thirteen voicings the other references' delay modes add, every name ours; described by
+/// behaviour in `tape_echo/styles.rs`.
 pub(crate) const TAPE_ECHO_STYLES: &[&str] = &[
     "Machine",
     "Studio Fast",
@@ -3356,6 +3357,19 @@ pub(crate) const TAPE_ECHO_STYLES: &[&str] = &[
     "Blur",
     "Glass Splash",
     "Echo Room",
+    "Quiet Tape",
+    "Drift Tape",
+    "Squeezed Tape",
+    "Bright Bucket",
+    "Middle Analog",
+    "Bright Digital",
+    "Limited Digital",
+    "Phase Echo",
+    "Climbing Echo",
+    "Octave Echo",
+    "Backward Echo",
+    "Rich Octave",
+    "Ducked Fifth",
 ];
 
 /// ⛔ The Polarity choices both echoes offer (TASK-642).

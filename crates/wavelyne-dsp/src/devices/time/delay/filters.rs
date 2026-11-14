@@ -190,8 +190,8 @@ pub(super) struct FilterControls {
     pub(super) q: f64,
     /// The Slope choice.
     pub(super) slope: usize,
-    /// The pan, `-1 ..= 1`: line one's centre an octave down at −1, line two's up.
-    pub(super) pan: f64,
+    /// The Stereo, semitones: line one's centre half of it down, line two's half up.
+    pub(super) stereo: f64,
 }
 
 /// The Q control's top: where a style's push is all there.
@@ -211,9 +211,9 @@ impl FilterSet {
         if kind == Kind::Off {
             return Self::default();
         }
-        // ⛔ The pan: each line's centre moved apart, an octave each way at the ends.
+        // ⛔ The Stereo: the two lines' centres moved apart, half the interval each way.
         let side = if line == 0 { -1.0 } else { 1.0 };
-        let frequency = (controls.frequency * (side * controls.pan.clamp(-1.0, 1.0)).exp2())
+        let frequency = (controls.frequency * (side * controls.stereo / 24.0).exp2())
             .clamp(10.0, rate * 0.45);
         let q = controls.q.clamp(0.1, MAX_Q);
         let style = STYLE_TABLE

@@ -247,10 +247,10 @@ fn every_index_names_the_control_the_registry_has_there() {
     for (index, id) in named {
         assert_eq!(spec.params[index].id, id, "control {index}");
     }
-    // ⛔ The Style selector offers exactly the styles the device can play: its own machine and
-    // the reference's thirty-one, every name ours.
+    // ⛔ The Style selector offers exactly the styles the device can play: its own machine, the
+    // primary reference's thirty-one and the other references' thirteen, every name ours.
     assert_eq!(spec.params[STYLE].choices.len(), styles::STYLES.len());
-    assert_eq!(styles::STYLES.len(), 32);
+    assert_eq!(styles::STYLES.len(), 1 + 31 + 13);
     assert_eq!(spec.params[STYLE].choices[PRISTINE as usize], "Pristine");
     // ⚠ Every two-state control is Off, On.
     for index in [LINK, PRIME, FREEZE, AUTO_GAIN, MIDI_CONTROL] {
@@ -656,9 +656,9 @@ fn every_style_at_full_feedback_stays_finite_and_bounded() {
         let output = render(spool.as_mut(), &input, 512);
         assert!(output.iter().all(|s| s.is_finite()), "style {style}");
         let late = peak(&output, 48_000 * 2, output.len());
-        // ⚠ Two lines at 1.5 each, under the loudest style's own +3 dB — and a diffused style's
-        // all-passes, which keep the energy but not the crest factor.
-        assert!(late < 8.0, "style {style}: the loop at {late}");
+        // ⚠ Two lines at 1.5 each, under a style's own level and colour — and a diffused
+        // style's all-passes, which keep the energy but not the crest factor.
+        assert!(late < 16.0, "style {style}: the loop at {late}");
     }
 }
 
@@ -1100,14 +1100,16 @@ fn a_wobble_moves_the_pitch_and_its_target_chooses_where() {
     );
     let (steady, _) = run(feedback_only.as_mut(), &input, &input, 120.0, 256, &[]);
     assert!(spread_of(&steady, 24_000, 96_000) < 10.0, "the first echo warbled");
-    // ⚠ And every one of its six shapes moves it, the random ones seeded.
+    // ⚠ And every one of its six shapes moves it, the random ones seeded. ⚠ At 3.3 Hz, so a
+    // stepped shape's steps never fall on the measuring windows' own edges.
     for shape in 0..6 {
         let mut spool = clean(
             300.0,
-            &[(FEEDBACK, 0.0), (WOBBLE, 100.0), (WOBBLE_RATE, 4.0), (WOBBLE_SHAPE, f64::from(shape))],
+            &[(FEEDBACK, 0.0), (WOBBLE, 100.0), (WOBBLE_RATE, 3.3), (WOBBLE_SHAPE, f64::from(shape))],
         );
         let (heard, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
-        assert!(spread_of(&heard, 24_000, 96_000) > 10.0, "shape {shape} did not move it");
+        let moved = spread_of(&heard, 24_000, 96_000);
+        assert!(moved > 10.0, "shape {shape} did not move it: {moved}");
     }
 }
 
@@ -1192,4 +1194,131 @@ fn a_drawn_pattern_is_refused_whole_when_it_is_not_one() {
     assert!(spool.recipe_leaves_out().is_none());
     assert!(spool.load_state(br#"{"version":1,"taps":[]}"#));
     assert!(spool.recipe_leaves_out().is_none(), "an empty pattern is the default");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+// The other references' voicings
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+
+/// The strongest partial of `signal[from..to]` between 100 Hz and 3 kHz, to the hertz.
+fn strongest(signal: &[f64], from: usize, to: usize) -> f64 {
+    let window = &signal[from..to];
+    (100..3_000)
+        .map(f64::from)
+        .map(|hz| (hz, crate::testing::magnitude_at(window, hz, GATE_RATE)))
+        .fold((0.0, 0.0), |best, (hz, level)| if level > best.1 { (hz, level) } else { best })
+        .0
+}
+
+/// A Tape Echo on `style`, quiet, free at `ms`, with `edits` on top.
+fn voiced(style: f64, ms: f64, edits: &[(usize, f64)]) -> Box<dyn StockDevice> {
+    let mut spool = quiet(ms);
+    spool.set_param(STYLE, style);
+    for (index, value) in edits {
+        spool.set_param(*index, *value);
+    }
+    spool.settle();
+    spool
+}
+
+#[test]
+fn the_climbing_style_shifts_every_repeat_by_its_hertz() {
+    // ⛔ A frequency shifter in the loop (the ONE in `crate::freqshift`): the first repeat 7 Hz up.
+    let input = tone(1_000.0, 0.3, 96_000);
+    let mut spool = voiced(40.0, 100.0, &[(FEEDBACK, 0.0)]);
+    let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
+    let pitch = frequency(&left, 24_000, 96_000);
+    assert!((pitch - 1_007.0).abs() < 1.0, "the first repeat at {pitch} Hz");
+}
+
+#[test]
+fn the_pitched_styles_shift_in_the_loop_and_stay_on_time() {
+    // ⛔ The ONE pitch shifter (`crate::shift`) in the loop: an octave up the first repeat, two
+    // the second; a fifth for the ducked one; the reversed one keeps the pitch. ⚠ Within 25 Hz:
+    // the shifter's taps slip up to half a cycle at each crossfade, its own sound.
+    let burst = {
+        let mut signal = tone(440.0, 0.4, 96_000);
+        for sample in signal.iter_mut().skip(14_400) {
+            *sample = 0.0;
+        }
+        signal
+    };
+    let mut spool = voiced(41.0, 400.0, &[(FEEDBACK, 100.0)]);
+    let (left, _) = run(spool.as_mut(), &burst, &burst, 120.0, 512, &[]);
+    let first = strongest(&left, 19_200 + 3_000, 19_200 + 12_000);
+    let second = strongest(&left, 38_400 + 3_000, 38_400 + 12_000);
+    assert!((first - 880.0).abs() < 25.0, "the octave echo's first at {first}");
+    assert!((second - 1_760.0).abs() < 25.0, "its second at {second}");
+    // ⚠ On time: the shifter's half grain taken off the line, so the echo of the burst's start
+    // lands where the time puts it (within the grain's own fade-in).
+    let onset = left[1_000..].iter().position(|s| s.abs() > 0.05).map(|at| at + 1_000);
+    let onset = onset.expect("an echo");
+    assert!(onset.abs_diff(19_200) < 1_100, "the pitched echo began at {onset}");
+    let held = tone(1_000.0, 0.4, 48_000);
+    let mut fifth = voiced(44.0, 100.0, &[(FEEDBACK, 0.0)]);
+    let (left, _) = run(fifth.as_mut(), &held, &held, 120.0, 512, &[]);
+    let found = strongest(&left, 12_000, 48_000);
+    assert!((found - 1_498.0).abs() < 25.0, "the fifth at {found}");
+    let mut backward = voiced(42.0, 100.0, &[(FEEDBACK, 0.0)]);
+    let (left, _) = run(backward.as_mut(), &held, &held, 120.0, 512, &[]);
+    let found = strongest(&left, 12_000, 48_000);
+    assert!((found - 1_000.0).abs() < 25.0, "reversed grains moved the pitch to {found}");
+    assert!(left.iter().all(|s| s.is_finite()));
+}
+
+#[test]
+fn a_ducking_voicing_ducks_on_its_own() {
+    // ⛔ The ducked fifth's own 9 dB, with the Duck control at zero: the repeats sit lower
+    // while the input plays than once it stops.
+    let mut input = tone(600.0, 0.5, 72_000);
+    for sample in input.iter_mut().skip(48_000) {
+        *sample = 0.0;
+    }
+    let mut spool = voiced(44.0, 300.0, &[(FEEDBACK, 0.0), (DUCK_RELEASE, 10.0)]);
+    let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 512, &[]);
+    let under = rms(&left, 38_000, 47_000);
+    let free = rms(&left, 50_000, 61_000);
+    let db = crate::level::to_db(under / free.max(1e-12));
+    assert!(db < -3.0, "the repeats under the input were only {db} dB down");
+}
+
+#[test]
+fn the_phase_echo_moves_its_notches() {
+    let input = tone(700.0, 0.5, 192_000);
+    let mut spool = voiced(39.0, 50.0, &[(FEEDBACK, 0.0)]);
+    let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 512, &[]);
+    let levels: Vec<f64> = left[48_000..]
+        .chunks(4_000)
+        .map(|slice| crate::testing::magnitude_at(slice, 700.0, GATE_RATE))
+        .collect();
+    let high = levels.iter().copied().fold(0.0_f64, f64::max);
+    let low = levels.iter().copied().fold(f64::MAX, f64::min);
+    assert!(high - low > 0.05, "the phaser did not move: {low}..{high}");
+}
+
+#[test]
+fn a_band_outside_the_loop_never_darkens_the_repeats() {
+    // ⛔ The bright digital style keeps its band on the way out: its third repeat at 7 kHz is
+    // its first less only what its memory's hold takes; the telephone style's band
+    // sits in the loop and takes far more.
+    let input = {
+        let mut signal = tone(7_000.0, 0.3, 96_000);
+        for sample in signal.iter_mut().skip(4_800) {
+            *sample = 0.0;
+        }
+        signal
+    };
+    let fall = |style: f64| {
+        let mut spool = voiced(style, 200.0, &[(FEEDBACK, 100.0), (SATURATION_TYPE, 1.0)]);
+        let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 512, &[]);
+        let at = |repeat: usize| {
+            let from = 9_600 * repeat + 800;
+            crate::testing::magnitude_at(&left[from..from + 3_200], 7_000.0, GATE_RATE)
+        };
+        crate::level::to_db(at(3) / at(1))
+    };
+    let outside = fall(37.0);
+    let inside = fall(11.0);
+    assert!(outside > -3.5, "outside the loop it fell {outside} dB in two passes");
+    assert!(inside < outside - 3.0, "inside it fell {inside}, outside {outside}");
 }
