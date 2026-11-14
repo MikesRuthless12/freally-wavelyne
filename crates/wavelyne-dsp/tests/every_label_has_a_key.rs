@@ -18,6 +18,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use png as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -221,7 +222,10 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Priority Link (its Attack, DC Filter, Bit Depth, Dither, Crossover 1–3 and Band 1–4 Gain
         // were already labels; Band 5 Gain is the compressors', counted above). Translated in the
         // fragment `m12-limiter.json`.
-        1_950,
+        // ⚠ +48 with Wavelyne Wavetable's spectral mode (TASK-666): each oscillator's sixteen
+        // (Osc 1 Spectral Source to Osc 3 Spectral Warp 2 Amount). Translated in the fragment
+        // `m14-spectral.json`, merged by the coordinator.
+        1_998,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

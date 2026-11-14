@@ -984,7 +984,8 @@ fn the_synth_plays_an_oscillators_own_sample_and_its_data() {
     let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 24_000, 1);
     let at = |hz: f64| crate::testing::magnitude_at(&left[8_000..24_000], hz, RATE);
     assert!(at(440.0) > 10.0 * at(220.0), "{} {}", at(440.0), at(220.0));
-    // ⚠ The slots are the roster's, after the three tables (the racks' impulse files follow).
+    // ⚠ The slots are the roster's, after the three tables (the spectral samples and the racks'
+    // impulse files follow).
     let spec = registry::find("wavetable").expect("on the roster");
     for (oscillator, id) in ["osc1_sample", "osc2_sample", "osc3_sample"]
         .into_iter()
@@ -992,7 +993,6 @@ fn the_synth_plays_an_oscillators_own_sample_and_its_data() {
     {
         assert_eq!(spec.samples[super::FIRST_SLOT + oscillator].id, id);
     }
-    assert_eq!(spec.samples[super::FIRST_SLOT + 3].id, "fx_impulse1");
 }
 
 #[test]

@@ -61,7 +61,7 @@ with it, and every index that reads them is computed.
 | `Modulation` | `params/modulation.rs` | **TASK-669** | 246: 4 envelopes, 10 LFOs, 8 macros, 4 multi-segment envelopes, 4 random, 4 math, 4 trackers, scales and variation |
 | `Sample` | `params/sample.rs` | **TASK-664** | 3 × 18 (also read by Granular) |
 | `Granular` | `params/granular.rs` | **TASK-665** | 3 × 23 |
-| `Spectral` | `params/kinds.rs` | **TASK-666** | empty |
+| `Spectral` | `params/kinds.rs` | **TASK-666** | 3 × 16, `kinds::spectral` (built) |
 | `Editor` | `params/kinds.rs` | **TASK-663** | empty — the editor runs off the audio thread and has no control |
 | `Sequencing` | `params/sequencing.rs` | **TASK-670** | empty |
 | `Effects` | `params/sequencing.rs` | **TASK-671** | empty |
@@ -119,7 +119,7 @@ file slot (below).
 | `ENVS` | `Envelopes` | `state/sections/envelopes.rs` | TASK-669 |
 | `SMPL` | `SampleZones` | `state/sections/sample.rs` | TASK-664 (built: root, slices, edits, library instrument + layout) |
 | `GRAN` | `Granular` | `state/sections/granular.rs` | TASK-665 (built: each X/Y point's second axis) |
-| `SPEC` | `Spectral` | `state/sections/spectral.rs` | TASK-666 |
+| `SPEC` | `Spectral` | `state/sections/spectral.rs` | TASK-666 (built: masks, the image) |
 | `ARPS` | `Arpeggios` | `state/sections/arpeggios.rs` | TASK-670 |
 | `CLIP` | `Clips` | `state/sections/clips.rs` | TASK-670 |
 | `FXRK` | `Rack` | `state/sections/rack.rs` | TASK-671 |
@@ -165,16 +165,21 @@ allocates nothing; a kind switched under a sounding voice is `start`ed there.
 - ⛔ **D10 (spectral)**: transients frame by frame by a broadband onset function (spectral flux
   with phase deviation) and phase reset at a transient frame; never peaks classed tonal/transient
   into two streams.
-- ⛔ **A kind's own controls reach it through the voice** (added by TASK-664/665):
-  `params::kinds::blocks_of(kind)` names the per-oscillator blocks a kind reads, and the voice
-  hands their fields for the kind's oscillator — resolved per voice per tick, the matrix
-  included, continuous ones glided across the tick, selectors held — as `OscFrame::controls`
-  (read with `frame.control(at, index, fallback)` / `control_now`). `OscFrame::held` says the
-  key is still down; `OscFrame::tempo_bpm` is the song's tempo. Spectral adds its block to
-  `blocks_of` the same way.
+- ⛔ **A kind's own controls reach it through the voice** (added by TASK-664/665; one door
+  for every kind): `params::kinds::blocks_of(kind)` names the per-oscillator blocks a kind
+  reads, and the voice hands their fields for the kind's oscillator — resolved per voice per
+  tick, the matrix included, continuous ones glided across the tick, selectors held — as
+  `OscFrame::controls` (read with `frame.control(at, index, fallback)` / `control_now`).
+  `OscFrame::held` says the key is still down; `OscFrame::tempo_bpm` is the song's tempo.
+  Spectral's block is in `blocks_of` the same way (TASK-666 built its own door, `KindControls`;
+  the integration kept this one, so there is one).
 - **Built (TASK-664/665)**: `wavelyne_dsp::devices::wavetable::kinds` — `SampleKind` and
   `MultisampleKind` through one player (`kinds::player`), `GranularKind`; installed by the device
   in `Wavetable::new`, fed by `kinds::Kinds` from the `osc1_sample` … slots and `SMPL`.
+- **Spectral is built** (TASK-666): `wavelyne_dsp::devices::wavetable::spectral`, installed over
+  `osc/spectral.rs`'s placeholder in `Wavetable::new`. Its slots `osc1_spectral` …, its `SPEC`
+  section (the drawn masks and the patch's image), its PNG reader (`spectral::read_png`,
+  `spectral::with_image` for the app) — reusable for TASK-663's image import.
 
 ## The filters — `FilterModel` (TASK-668, built)
 

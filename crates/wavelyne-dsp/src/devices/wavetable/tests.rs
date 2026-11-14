@@ -292,6 +292,160 @@ fn it_counts_its_voices_and_lets_every_note_up() {
     assert_eq!(readings[reading::VOICES], 0.0);
 }
 
+/// A held tone of a few harmonics on `hz`, `seconds` long, at 48 kHz, as a sample.
+fn tone_sample(hz: f64, seconds: f64) -> Arc<SampleData> {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let frames = (seconds * RATE) as usize;
+    let lane: Vec<f32> = (0..frames)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = n as f64 / RATE;
+            let x = 0.4 * (std::f64::consts::TAU * hz * t).sin()
+                + 0.2 * (std::f64::consts::TAU * 2.0 * hz * t).sin()
+                + 0.1 * (std::f64::consts::TAU * 3.0 * hz * t).sin();
+            #[allow(clippy::cast_possible_truncation)]
+            let narrowed = x as f32;
+            narrowed
+        })
+        .collect();
+    Arc::new(SampleData::from_lanes(lane.clone(), lane, RATE))
+}
+
+/// The loudest bin's frequency in `signal`'s last 16,384 samples.
+fn loudest_hz(signal: &[f64]) -> f64 {
+    let spectrum = power_spectrum(&signal[signal.len() - 16_384..]);
+    let peak = spectrum[1..8_192]
+        .iter()
+        .enumerate()
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map_or(0, |(k, _)| k + 1);
+    peak as f64 * RATE / 16_384.0
+}
+
+#[test]
+fn a_sample_in_an_oscillators_spectral_slot_plays_at_the_notes_pitch() {
+    // ⛔ TASK-666 through the whole synth: the slot is routed by its id, the sample analysed
+    // there, and the Spectral kind plays it at the note — a fifth up from the sample's own A3 is
+    // E4, its loudest partial the fundamental moved.
+    let mut synth = device();
+    let slot = SAMPLE_SLOTS
+        .iter()
+        .position(|slot| slot.id == "osc1_spectral")
+        .expect("osc 1's spectral slot");
+    synth.load_sample(slot, Some(tone_sample(220.0, 2.0)));
+    synth.set_param(index("osc1_kind"), 4.0);
+    synth.set_param(index("osc1_spectral_loop"), 1.0);
+    let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(64, 1.0))], 40_000);
+    let hz = loudest_hz(&left);
+    assert!((hz - 329.6).abs() < 4.0, "{hz}");
+    // ⚠ The table slots are untouched by it: osc 1's table is still its factory one.
+    let mut table = device();
+    table.load_sample(slot, Some(tone_sample(220.0, 2.0)));
+    let (left, _) = play(table.as_mut(), &[(0, NoteMessage::on(64, 1.0))], 9_600);
+    assert!(left.iter().any(|x| x.abs() > 0.01));
+    // An empty slot is no sample: the kind plays its harmonic series.
+    let mut empty = device();
+    empty.load_sample(slot, None);
+    empty.set_param(index("osc1_kind"), 4.0);
+    let (left, _) = play(empty.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 24_000);
+    assert!((loudest_hz(&left) - 440.0).abs() < 4.0);
+}
+
+#[test]
+fn the_patchs_image_reaches_every_oscillators_spectral_kind() {
+    // An image whose only lit row is harmonic 3, in a patch; the oscillator reading it plays
+    // that harmonic loudest.
+    use wavelyne_wavetable::state::{Spectral, SpectralImage, IMAGE_ROWS};
+    let mut data = vec![0_u8; IMAGE_ROWS];
+    data[2] = 255;
+    let state = PatchState {
+        spectral: Spectral {
+            image: SpectralImage::new(1, data),
+            ..Spectral::default()
+        },
+        ..PatchState::default()
+    };
+    let mut synth = device();
+    assert!(synth.load_state(&state.encode()));
+    assert_eq!(synth.recipe_leaves_out(), Some("wavetablePatch"));
+    for oscillator in 1..=3 {
+        synth.set_param(index(&format!("osc{oscillator}_on")), 0.0);
+    }
+    synth.set_param(index("osc2_on"), 1.0);
+    synth.set_param(index("osc2_kind"), 4.0);
+    synth.set_param(index("osc2_spectral_source"), 1.0);
+    let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(57, 1.0))], 24_000);
+    let hz = loudest_hz(&left);
+    assert!((hz - 660.0).abs() < 4.0, "{hz}");
+}
+
+#[test]
+fn a_spectral_patch_sounds_the_same_at_every_block_size() {
+    // ⛔ One frame a block against 512: the spectral kind's hops are the voice's own.
+    let render = |block: usize| -> Vec<f64> {
+        let mut synth = device();
+        let slot = SAMPLE_SLOTS
+            .iter()
+            .position(|slot| slot.id == "osc1_spectral")
+            .expect("osc 1's spectral slot");
+        synth.load_sample(slot, Some(tone_sample(196.0, 1.0)));
+        for (id, value) in [
+            ("osc1_kind", 4.0),
+            ("osc1_unison", 3.0),
+            ("osc1_spectral_warp1", 1.0),
+            ("osc1_spectral_warp1_amount", 30.0),
+            ("osc1_spectral_filter", 1.0),
+            ("osc2_on", 1.0),
+            ("osc2_kind", 4.0),
+            ("osc2_spectral_source", 3.0),
+            ("osc2_spectral_warp2", 16.0),
+            ("osc2_spectral_warp2_amount", 80.0),
+            ("osc2_warp2_source", 0.0),
+        ] {
+            synth.set_param(index(id), value);
+        }
+        let notes = [
+            NoteMessage::on(55, 0.9),
+            NoteMessage::on(62, 0.7),
+            NoteMessage::off(55),
+        ];
+        let context = Context {
+            sample_rate: RATE,
+            rolling: true,
+            ..Context::default()
+        };
+        let frames = 12_000;
+        let mut out = Vec::with_capacity(frames);
+        let mut scratch = vec![0.0; block * CHANNELS];
+        let mut at = 0;
+        while at < frames {
+            let take = block.min(frames - at);
+            let here: Vec<TimedNote> = [(0, notes[0]), (700, notes[1]), (6_000, notes[2])]
+                .iter()
+                .filter(|(frame, _)| *frame >= at && *frame < at + take)
+                .map(|(frame, message)| TimedNote {
+                    frame: u32::try_from(frame - at).expect("small"),
+                    message: *message,
+                })
+                .collect();
+            let (head, rest) = scratch.split_at_mut(block);
+            let mut lanes = Block {
+                lanes: [&mut head[..take], &mut rest[..take]],
+                notes: &here,
+                context,
+            };
+            synth.process(&mut lanes);
+            out.extend_from_slice(&head[..take]);
+            at += take;
+        }
+        out
+    };
+    let whole = render(512);
+    assert!(whole.iter().any(|x| x.abs() > 0.01));
+    assert_eq!(render(1), whole);
+    assert_eq!(render(37), whole);
+}
+
 #[test]
 fn the_wheels_and_a_notes_own_expression_reach_the_voice() {
     // The pitch wheel bends: a semitone up moves A4 to B♭4.

@@ -6161,3 +6161,163 @@ fn the_limiter_allocates_nothing_on_its_own_paths() {
         "⛔ Wavelyne Limiter allocated on the audio thread with its controls turned: {counted:?}"
     );
 }
+
+#[test]
+fn wavelyne_wavetable_spectral_allocates_nothing() {
+    // ⛔⛔ **TASK-666's Verify: `no_alloc`** — the three oscillators all Spectral at sixteen copies:
+    // a sample with hits in it (its transients met, each a run of phase resets), the patch's
+    // image scanned back and forth, the table at its position; the band and every spectral
+    // filter shape, a drawn and a table mask; both warp slots, every spectral warp in turn, two
+    // of them listening to another oscillator (Vocode, Mask); the waveform warps on the output;
+    // the scan tempo-locked; 32 voices and their steals. ⚠ The synth, its sample's analysis and
+    // its image are built and warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::params::kinds::spectral;
+    use wavelyne_dsp::devices::wavetable::engine::state::{
+        PatchState, Spectral, SpectralImage, IMAGE_ROWS, MASK_POINTS,
+    };
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut values: Vec<(usize, f64)> = vec![
+        (id("voices"), 32.0),
+        (id("env1_release"), 200.0),
+        (id("filter1_on"), 1.0),
+    ];
+    for (n, source, filter, warps) in [
+        (1, spectral::SOURCE_SAMPLE, 9.0, [1.0, 16.0]),
+        (2, spectral::SOURCE_IMAGE, 6.0, [4.0, 17.0]),
+        (3, spectral::SOURCE_TABLE, 10.0, [6.0, 14.0]),
+    ] {
+        let field = |name: &str| id(&format!("osc{n}_{name}"));
+        values.extend([
+            (field("on"), 1.0),
+            (field("kind"), 4.0),
+            (field("table"), 5.0),
+            (field("unison"), 16.0),
+            (field("detune"), 40.0),
+            (field("position_spread"), 30.0),
+            (field("warp_spread"), 20.0),
+            (field("warp1"), 28.0),
+            (field("warp1_amount"), 40.0),
+            (field("warp2"), 25.0),
+            (field("warp2_amount"), 30.0),
+            (field("warp2_source"), f64::from((n % 3) as u8)),
+            (field("spectral_source"), source as f64),
+            (field("spectral_sync"), 3.0),
+            (field("spectral_loop"), 2.0),
+            (field("spectral_low_cut"), 60.0),
+            (field("spectral_high_cut"), 9_000.0),
+            (field("spectral_filter"), filter),
+            (field("spectral_warp1"), warps[0]),
+            (field("spectral_warp1_amount"), 50.0),
+            (field("spectral_warp2"), warps[1]),
+            (field("spectral_warp2_amount"), 70.0),
+        ]);
+    }
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let image: Vec<u8> = (0..8 * IMAGE_ROWS)
+        .map(|n| u8::try_from((n * 37) % 256).unwrap_or(0))
+        .collect();
+    let state = PatchState {
+        spectral: Spectral {
+            masks: [Some([200; MASK_POINTS]), None, Some([90; MASK_POINTS])],
+            image: SpectralImage::new(8, image),
+        },
+        ..PatchState::default()
+    };
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its patch"
+    );
+    // A held tone with a hit every quarter second: transients to meet.
+    let sample: Vec<f32> = (0..48_000 * 2)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = n as f32 / 48_000.0;
+            let tone = 0.3 * (core::f32::consts::TAU * 220.0 * t).sin();
+            let hit = if n % 12_000 < 24 { 0.8 } else { 0.0 };
+            tone + hit
+        })
+        .collect();
+    let slot = spec
+        .samples
+        .iter()
+        .position(|slot| slot.id == "osc1_spectral")
+        .expect("the spectral slot");
+    synth.load_sample(
+        slot,
+        Some(std::sync::Arc::new(SampleData::from_lanes(
+            sample.clone(),
+            sample,
+            48_000.0,
+        ))),
+    );
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 128.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 2).unwrap_or(0),
+        seed: 9,
+        ..Context::default()
+    };
+    let full: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 3,
+            message: NoteMessage::on(36 + n, 0.8),
+        })
+        .collect();
+    let crowd: Vec<TimedNote> = (0..8_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 7,
+            message: NoteMessage::on(70 + n, 0.9),
+        })
+        .collect();
+    let mut lanes = vec![0.0_f64; FRAMES * 2];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &full);
+    for block in 1..4 {
+        play(&mut synth, block, &[]);
+    }
+    let ((), counted) = armed(|| {
+        play(&mut synth, 4, &crowd);
+        // Every spectral warp in turn in each slot, every filter shape, every source.
+        for warp in 0..spectral::WARPS.len() {
+            let value = warp as f64;
+            synth.set_param(id("osc1_spectral_warp1"), value);
+            synth.set_param(id("osc2_spectral_warp2"), value);
+            synth.set_param(
+                id("osc3_spectral_filter"),
+                (warp % spectral::FILTERS.len()) as f64,
+            );
+            synth.set_param(
+                id("osc3_spectral_source"),
+                (warp % spectral::SOURCES.len()) as f64,
+            );
+            play(&mut synth, 5 + warp, &[]);
+        }
+        play(&mut synth, 30, &crowd);
+        for block in 31..40 {
+            play(&mut synth, block, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's spectral oscillators allocated on the audio thread: {counted:?}"
+    );
+}

@@ -1,16 +1,19 @@
-//! ⛔ **Spectral mode** — a stub that makes silence, for TASK-666's builder to replace.
+//! ⛔ **Spectral mode's placeholder** — silence, until the device installs the real kind.
+//!
+//! ▶ The spectral kind (TASK-666) needs the crate's one FFT and the studio's YIN, so it lives in
+//! the device, `wavelyne_dsp::devices::wavetable::spectral`, and `Wavetable::new` installs it
+//! over this placeholder with `Engine::set_kind` (SEAMS.md, *Where code lives*). Its controls are
+//! `params::kinds::spectral`, handed to it each tick through `OscKind::controls`; its data is the
+//! blob's `SPEC` section (`state::Spectral`: the drawn masks and the patch's image).
 //!
 //! ⛔ *Patents file, D10* (US 10,430,154, a precaution until the attorney reads it): transients
 //! are found **frame by frame** by a broadband onset function (spectral flux with phase
 //! deviation), and at a transient frame the phases are re-initialised from the analysis (phase
 //! reset). ⛔ Never class individual spectral peaks as tonal or transient into two streams.
-//! `wavelyne_dsp::stft` and `wavelyne_dsp::fft` are the shared transforms to reuse — which
-//! puts the real kind in `wavelyne_dsp::devices::wavetable::kinds`, installed with
-//! `Engine::set_kind`. See `SEAMS.md`.
 
 use super::{OscFrame, OscKind, Start};
 
-/// Silence, until TASK-666.
+/// Silence: what an engine without the device's spectral kind plays.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SpectralOsc;
 
