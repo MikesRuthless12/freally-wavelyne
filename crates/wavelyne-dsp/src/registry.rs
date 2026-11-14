@@ -6638,114 +6638,12 @@ const DUCKING_DELAY_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Wavelyne Saturator`'s controls, in panel order.
+/// `Wavelyne Saturator`'s controls, in panel order (TASK-641).
 ///
-/// ⛔ **Four harmonics, dialled independently.** A waveshaper gives whatever mix
-/// falls out of its curve and the only control anybody has over it is "more".
-/// See `devices::character`, where the Chebyshev basis that makes this possible
-/// is explained.
-const SATURATOR_PARAMS: &[ParamSpec] = &[
-    ParamSpec::new(
-        "drive",
-        "Drive",
-        Unit::Decibels,
-        -12.0,
-        36.0,
-        6.0,
-        Taper::Linear,
-        1,
-    ),
-    ParamSpec::new(
-        "second",
-        "2nd",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        25.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "third",
-        "3rd",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        15.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "fifth",
-        "5th",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        0.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "seventh",
-        "7th",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        0.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "bias",
-        "Bias",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        0.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "tone",
-        "Tone",
-        Unit::Hertz,
-        500.0,
-        12_000.0,
-        3_000.0,
-        Taper::Logarithmic,
-        0,
-    ),
-    ParamSpec::new(
-        "dynamics",
-        "Dynamics",
-        Unit::Percent,
-        0.0,
-        100.0,
-        25.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "output",
-        "Output",
-        Unit::Decibels,
-        -24.0,
-        12.0,
-        0.0,
-        Taper::Linear,
-        1,
-    ),
-    ParamSpec::new(
-        "mix",
-        "Mix",
-        Unit::Percent,
-        0.0,
-        100.0,
-        100.0,
-        Taper::Linear,
-        0,
-    ),
-];
+/// ⛔ **The first ten are the device before it had bands**, where they always were; the
+/// globals, the six bands, the modulation sources and the fifty matrix slots are appended after
+/// them. Written once, as macros over their numbers, in `devices::character::saturator`.
+const SATURATOR_PARAMS: &[ParamSpec] = crate::devices::character::SATURATOR_PARAMS;
 
 /// `Wavelyne Lo-Fi`'s controls, in panel order.
 const LO_FI_PARAMS: &[ParamSpec] = &[
@@ -10788,7 +10686,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SATURATOR_PARAMS,
         face: Face::wide(Visual::TransferCurve, 4),
-        samples: &[],
+        samples: crate::devices::character::SATURATOR_SAMPLES,
         audition: None,
     },
     DeviceSpec {

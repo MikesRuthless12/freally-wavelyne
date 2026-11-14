@@ -23,6 +23,10 @@ mod test_util;
 pub(crate) use lo_fi::LoFi;
 pub(crate) use radio::Radio;
 pub(crate) use saturator::Saturator;
+/// ⛔ `Wavelyne Saturator`'s controls (TASK-641), written as macros over their numbers.
+pub(crate) use saturator::PARAMS as SATURATOR_PARAMS;
+/// ⛔ Its one file: the convolution stage's own impulse.
+pub(crate) use saturator::SAMPLE_SLOTS as SATURATOR_SAMPLES;
 pub(crate) use stutter::Stutter;
 
 /// The flat Q every simple filter here uses.
