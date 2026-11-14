@@ -195,7 +195,12 @@ function history(device: string, reductionDb: number) {
           {
             device,
             cursor: 3,
-            entries: [1, 2, 3].map(() => ({ frames: 128, levelIn: 0.5, levelOut: 0.3, reductionDb })),
+            entries: [1, 2, 3].map(() => ({
+              frames: 128,
+              levelIn: 0.5,
+              levelOut: 0.3,
+              reductionDb,
+            })),
             bandsIn: null,
             bandsOut: null,
             scope: [],
@@ -251,8 +256,14 @@ describe('Wavelyne Compressor’s face', () => {
   it('draws its groups and reaches every control', () => {
     render(<CompressorFace track="T" device="c1" params={panel('compressor')} onParam={vi.fn()} />);
     expect(screen.getByTestId('face-compressor')).toBeTruthy();
-    expect(within(screen.getByTestId('compressor-main')).getByTestId('compressor-threshold')).toBeTruthy();
-    const reached = reachedThroughTabs('compressor', ['shape', 'sidechain', 'stereo', 'colour'], ids);
+    expect(
+      within(screen.getByTestId('compressor-main')).getByTestId('compressor-threshold'),
+    ).toBeTruthy();
+    const reached = reachedThroughTabs(
+      'compressor',
+      ['shape', 'sidechain', 'stereo', 'colour'],
+      ids,
+    );
     // ⚠ The side chain's six bands, one at a time.
     fireEvent.click(screen.getByTestId('compressor-tabs-sidechain'));
     for (const band of ['2', '3', '4', '5', '6']) {
@@ -292,7 +303,9 @@ describe('Wavelyne Compressor’s face', () => {
     expect(screen.getByTestId('compressor-ratio-now').textContent).toBe('4.0:1');
     expect(screen.getByTestId('compressor-clip').getAttribute('data-state')).toBe('warn');
     // ⚠ Asked with the panel's own values, so the curve is the one the controls set.
-    const asked = vi.mocked(callBackend).mock.calls.find(([command]) => command === 'compressor_view');
+    const asked = vi
+      .mocked(callBackend)
+      .mock.calls.find(([command]) => command === 'compressor_view');
     expect((asked?.[1] as { values: number[] }).values).toHaveLength(ids.length);
   });
 });
@@ -302,7 +315,12 @@ describe('Wavelyne Bus Compressor’s face', () => {
 
   it('reaches every control and draws its meter only from a reading', async () => {
     render(
-      <BusCompressorFace track="T" device="b1" params={panel('bus_compressor')} onParam={vi.fn()} />,
+      <BusCompressorFace
+        track="T"
+        device="b1"
+        params={panel('bus_compressor')}
+        onParam={vi.fn()}
+      />,
     );
     expect(screen.getByTestId('face-bus_compressor')).toBeTruthy();
     expect(screen.queryByTestId('bus-compressor-meter')).toBeNull();
@@ -333,13 +351,22 @@ describe('Wavelyne Limiter’s face', () => {
   it('reaches every control', () => {
     render(<LimiterFace track="T" device="l1" params={panel('limiter')} onParam={vi.fn()} />);
     expect(screen.getByTestId('face-limiter')).toBeTruthy();
-    const reached = reachedThroughTabs('limiter', ['links', 'multiband', 'loudness', 'output'], ids);
+    const reached = reachedThroughTabs(
+      'limiter',
+      ['links', 'multiband', 'loudness', 'output'],
+      ids,
+    );
     expect(ids.filter((id) => !reached.has(id))).toEqual([]);
   });
 
   it('draws the waveform, the loudness and each band’s reduction from the engine alone', async () => {
     const { unmount } = render(
-      <LimiterFace track="T" device="l1" params={panel('limiter', { multiband: 1 })} onParam={vi.fn()} />,
+      <LimiterFace
+        track="T"
+        device="l1"
+        params={panel('limiter', { multiband: 1 })}
+        onParam={vi.fn()}
+      />,
     );
     await settle();
     fireEvent.click(screen.getByTestId('limiter-tabs-multiband'));
@@ -365,7 +392,9 @@ describe('Wavelyne Limiter’s face', () => {
     expect(screen.getByTestId('limiter-integrated').textContent).toBe('-0.2 LU');
     expect(screen.getByTestId('limiter-true-peak').textContent).toBe('-1.1 dBTP');
     fireEvent.click(screen.getByTestId('limiter-tabs-multiband'));
-    expect(Number(screen.getByTestId('limiter-band-reduction-1').getAttribute('height'))).toBeGreaterThan(
+    expect(
+      Number(screen.getByTestId('limiter-band-reduction-1').getAttribute('height')),
+    ).toBeGreaterThan(
       Number(screen.getByTestId('limiter-band-reduction-2').getAttribute('height')),
     );
   });
@@ -386,7 +415,12 @@ describe('Wavelyne Resonance’s face', () => {
     );
     unmount();
     render(
-      <ResonanceFace track="T" device="r1" params={panel('resonance', { mode: 1 })} onParam={vi.fn()} />,
+      <ResonanceFace
+        track="T"
+        device="r1"
+        params={panel('resonance', { mode: 1 })}
+        onParam={vi.fn()}
+      />,
     );
     for (const id of drawnIds('resonance', ids)) reached.add(id);
     expect(ids.filter((id) => !reached.has(id))).toEqual([]);
@@ -414,15 +448,15 @@ describe('Wavelyne Resonance’s face', () => {
     render(<ResonanceFace track="T" device="r1" params={panel('resonance')} onParam={vi.fn()} />);
     await settle();
     fireEvent.keyDown(screen.getByTestId('resonance-node-1'), { key: 'ArrowUp' });
-    const moved = vi.mocked(callBackendResult).mock.calls.find(
-      ([command]) => command === 'resonance_set_curve',
-    );
+    const moved = vi
+      .mocked(callBackendResult)
+      .mock.calls.find(([command]) => command === 'resonance_set_curve');
     expect((moved?.[1] as { nodes: { db: number }[] }).nodes[0]?.db).toBe(6.5);
     vi.mocked(callBackendResult).mockClear();
     fireEvent.click(screen.getByTestId('resonance-add-node'));
-    const added = vi.mocked(callBackendResult).mock.calls.find(
-      ([command]) => command === 'resonance_set_curve',
-    );
+    const added = vi
+      .mocked(callBackendResult)
+      .mock.calls.find(([command]) => command === 'resonance_set_curve');
     expect((added?.[1] as { nodes: unknown[] }).nodes).toHaveLength(2);
   });
 });
@@ -512,7 +546,9 @@ describe('Wavelyne EQ’s face', () => {
     fireEvent.click(within(screen.getByTestId('eq-compare-with-list')).getByText('Guitar'));
     await settle();
     fireEvent.click(screen.getByTestId('eq-match'));
-    const match = vi.mocked(callBackendResult).mock.calls.find(([command]) => command === 'eq_match');
+    const match = vi
+      .mocked(callBackendResult)
+      .mock.calls.find(([command]) => command === 'eq_match');
     expect(match?.[1]).toMatchObject({ track: 'T', device: 'eq1', reference: 'eq2' });
   });
 
@@ -530,7 +566,10 @@ describe('Wavelyne EQ’s face', () => {
 });
 
 describe('the faces’ looks', () => {
-  const css = readFileSync(join(__dirname, 'flagship.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = readFileSync(join(__dirname, 'flagship.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
 
   it('paints with the tokens alone — no colour written in', () => {
     expect(css.match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/gi) ?? []).toEqual([]);
@@ -538,15 +577,36 @@ describe('the faces’ looks', () => {
 
   it('asks only for the system’s meaningful cursors, and none inline', () => {
     const cursors = [...css.matchAll(/cursor:\s*([a-z-]+)/g)].map((m) => m[1]);
-    expect(cursors.every((cursor) => ['grab', 'grabbing', 'crosshair'].includes(cursor ?? ''))).toBe(
-      true,
-    );
+    expect(
+      cursors.every((cursor) => ['grab', 'grabbing', 'crosshair'].includes(cursor ?? '')),
+    ).toBe(true);
     answers = { compressor_view: COMPRESSOR_VIEW, eq_view: EQ_VIEW, resonance_curve: SENSITIVITY };
     for (const [face, prefix] of [
       [<EqFace key="e" track="T" device="e" params={panel('eq')} onParam={vi.fn()} />, 'eq'],
-      [<CompressorFace key="c" track="T" device="c" params={panel('compressor')} onParam={vi.fn()} />, 'c'],
-      [<LimiterFace key="l" track="T" device="l" params={panel('limiter')} onParam={vi.fn()} />, 'l'],
-      [<ResonanceFace key="r" track="T" device="r" params={panel('resonance')} onParam={vi.fn()} />, 'r'],
+      [
+        <CompressorFace
+          key="c"
+          track="T"
+          device="c"
+          params={panel('compressor')}
+          onParam={vi.fn()}
+        />,
+        'c',
+      ],
+      [
+        <LimiterFace key="l" track="T" device="l" params={panel('limiter')} onParam={vi.fn()} />,
+        'l',
+      ],
+      [
+        <ResonanceFace
+          key="r"
+          track="T"
+          device="r"
+          params={panel('resonance')}
+          onParam={vi.fn()}
+        />,
+        'r',
+      ],
     ] as const) {
       const { container, unmount } = render(face);
       const inline = [...container.querySelectorAll<HTMLElement>('[style]')].filter(
@@ -560,10 +620,10 @@ describe('the faces’ looks', () => {
   it('⛔ a switch’s word wears the four looks: the on rule outranks the hover with its own', () => {
     expect(css).toMatch(/\.wavelyne-flag-switch-word\s*\{[^}]*color:\s*var\(--color-text-2\)/);
     expect(css).toMatch(
-      /\.wavelyne-flag-switch:hover \.wavelyne-flag-switch-word\s*\{[^}]*color:\s*var\(--color-text\)/,
+      /\.wavelyne-flag-switch:hover:not\(:disabled\) \.wavelyne-flag-switch-word\s*\{[^}]*color:\s*var\(--color-text\)/,
     );
     expect(css).toMatch(
-      /\.wavelyne-flag-switch\[data-on='true'\] \.wavelyne-flag-switch-word,\s*\.wavelyne-flag-switch\[data-on='true'\]:hover \.wavelyne-flag-switch-word\s*\{[^}]*color:\s*var\(--color-primary-ink\)/,
+      /\.wavelyne-flag-switch\[data-on='true'\] \.wavelyne-flag-switch-word,\s*\.wavelyne-flag-switch\[data-on='true'\]:hover:not\(:disabled\) \.wavelyne-flag-switch-word\s*\{[^}]*color:\s*var\(--color-primary-ink\)/,
     );
   });
 

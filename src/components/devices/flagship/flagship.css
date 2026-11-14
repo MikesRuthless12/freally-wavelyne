@@ -303,13 +303,12 @@
   block-size: 22px;
 }
 
-.wavelyne-flag-piano-white {
+.wavelyne-flag-piano-key {
   fill: var(--color-display-label);
   opacity: 0.18;
 }
 
-.wavelyne-flag-piano-black {
-  fill: var(--color-display-label);
+.wavelyne-flag-piano-key[data-black='true'] {
   opacity: 0.55;
 }
 
@@ -400,12 +399,12 @@
 
 /* ⛔ TOGGLES UNDER THE POINTER: the word beside a switch wears its four looks with it — gray
    off, white off under the pointer, green on with or without it (the on rule its own :hover). */
-.wavelyne-flag-switch:hover .wavelyne-flag-switch-word {
+.wavelyne-flag-switch:hover:not(:disabled) .wavelyne-flag-switch-word {
   color: var(--color-text);
 }
 
 .wavelyne-flag-switch[data-on='true'] .wavelyne-flag-switch-word,
-.wavelyne-flag-switch[data-on='true']:hover .wavelyne-flag-switch-word {
+.wavelyne-flag-switch[data-on='true']:hover:not(:disabled) .wavelyne-flag-switch-word {
   color: var(--color-primary-ink);
 }
 

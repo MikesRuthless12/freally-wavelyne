@@ -94,7 +94,8 @@ function Piano() {
     keys.push(
       <rect
         key={midi}
-        className={black ? 'wavelyne-flag-piano-black' : 'wavelyne-flag-piano-white'}
+        className="wavelyne-flag-piano-key"
+        data-black={black ? 'true' : 'false'}
         x={from}
         width={Math.max(0.5, to - from - 0.5)}
         y={0}

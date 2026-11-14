@@ -58,7 +58,9 @@ function param(id: string): PanelParam {
 function panelFor(face: Face, curve: { hz: number; db: number }[] = []) {
   return {
     id: 'device-1',
-    typeId: 'eq',
+    // ⚠ Not one of the flagship faces' devices (`OWN_PICTURE`): those draw their own picture,
+    // and this file is about the panel's generic one (TASK-635).
+    typeId: 'kick_carve',
     name: 'Wavelyne EQ',
     whatItIs: 'an equaliser',
     latencySamples: 0,
@@ -180,7 +182,7 @@ describe('⛔⛔ the panel honours the declaration', () => {
     render(
       <DevicePanel panel={panelFor(LIMITER)} enabled onBypass={() => {}} onParam={() => {}} />,
     );
-    expect(screen.getByTestId('device-panel-eq').dataset.width).toBe('normal');
+    expect(screen.getByTestId('device-panel-kick_carve').dataset.width).toBe('normal');
     expect(screen.queryByTestId('face-gain-reduction')).not.toBeNull();
   });
 
@@ -188,11 +190,11 @@ describe('⛔⛔ the panel honours the declaration', () => {
     const { unmount } = render(
       <DevicePanel panel={panelFor(EQ)} enabled onBypass={() => {}} onParam={() => {}} />,
     );
-    expect(screen.getByTestId('device-panel-eq').dataset.width).toBe('wide');
+    expect(screen.getByTestId('device-panel-kick_carve').dataset.width).toBe('wide');
     unmount();
 
     render(<DevicePanel panel={panelFor(NOTE)} enabled onBypass={() => {}} onParam={() => {}} />);
-    expect(screen.getByTestId('device-panel-eq').dataset.width).toBe('compact');
+    expect(screen.getByTestId('device-panel-kick_carve').dataset.width).toBe('compact');
   });
 });
 
