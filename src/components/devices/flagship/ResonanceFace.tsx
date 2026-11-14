@@ -41,6 +41,7 @@ import { whenOpenPanelFollows } from '../openPanel';
 
 import type { FlagshipFaceProps } from './CompressorFaces';
 import { MAIN_KNOB, useControls } from './controls';
+import { FaceFull } from './FaceFull';
 import { areaPath, dbAt, dbText, hzAt, hzNoteText, linePath, usePolled, yAt } from './live';
 
 import './flagship.css';
@@ -157,7 +158,7 @@ export function ResonanceFace({ track, device, params, onParam }: FlagshipFacePr
   const { t } = useTranslation();
   const controls = useControls(params, onParam, 'resonance', RESONANCE_GLYPHS);
   // ⚠ Shown, so the engine copies its sound for the view below.
-  useLiveFace(device, 0);
+  const live = useLiveFace(device, 0);
   const view = usePolled<ResonanceView>('resonance_view', { device });
   const [said, setSaid] = useState<string | null>(null);
   const { held, preview, write } = useSensitivity(track, device, setSaid);
@@ -196,6 +197,7 @@ export function ResonanceFace({ track, device, params, onParam }: FlagshipFacePr
 
   return (
     <div className="wavelyne-flag-face" data-testid="face-resonance">
+      <FaceFull live={live} />
       <div className="wavelyne-flag-head">
         {controls.draw('mode')}
         {controls.draw('quality')}

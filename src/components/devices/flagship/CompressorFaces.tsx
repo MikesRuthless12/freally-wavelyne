@@ -38,6 +38,7 @@ import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
 
 import { MAIN_KNOB, useControls } from './controls';
+import { FaceFull } from './FaceFull';
 import { HistoryTrace } from './HistoryTrace';
 import { dbText, linePath, reductionText, usePolled, yAt } from './live';
 
@@ -214,6 +215,7 @@ export function CompressorFace({ device, params, onParam }: FlagshipFaceProps) {
 
   return (
     <div className="wavelyne-flag-face" data-testid="face-compressor">
+      <FaceFull live={live} />
       <div className="wavelyne-flag-head">{controls.drawAll(['style', 'cell', 'voicing'])}</div>
       {(view !== null || live !== undefined) && (
         <div className="wavelyne-flag-screen">
@@ -467,6 +469,7 @@ export function BusCompressorFace({ device, params, onParam }: FlagshipFaceProps
 
   return (
     <div className="wavelyne-flag-face" data-testid="face-bus_compressor">
+      <FaceFull live={live} />
       <div className="wavelyne-flag-head">{controls.drawAll(['mode', 'topology'])}</div>
       {(reduction !== null || live !== undefined) && (
         <div className="wavelyne-flag-screen">

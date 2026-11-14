@@ -32,6 +32,7 @@ import { xOfHz } from '../liveReadings';
 
 import type { FlagshipFaceProps } from './CompressorFaces';
 import { MAIN_KNOB, useControls } from './controls';
+import { FaceFull } from './FaceFull';
 import { HistoryTrace } from './HistoryTrace';
 import { dbText, reductionText, usePolled, yAt } from './live';
 
@@ -218,6 +219,7 @@ export function LimiterFace({ device, params, onParam }: FlagshipFaceProps) {
 
   return (
     <div className="wavelyne-flag-face" data-testid="face-limiter">
+      <FaceFull live={live} />
       <div className="wavelyne-flag-head">
         {controls.draw('character', { dropdown: true })}
         {controls.draw('oversample', { dropdown: true })}

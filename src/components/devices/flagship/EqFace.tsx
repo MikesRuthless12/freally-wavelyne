@@ -48,6 +48,7 @@ import { xOfHz } from '../liveReadings';
 
 import type { FlagshipFaceProps } from './CompressorFaces';
 import { MAIN_KNOB, useControls } from './controls';
+import { FaceFull } from './FaceFull';
 import { EQ_BANDS, H, RANGE, W, sketchCurve } from './eqGeometry';
 import { areaPath, dbAt, hzAt, hzNoteText, linePath, noteHz, usePolled, xAt, yAt } from './live';
 
@@ -165,7 +166,7 @@ export function EqFace({
   const [sketch, setSketch] = useState<readonly { x: number; y: number }[] | null>(null);
   const [hover, setHover] = useState<{ hz: number; db: number } | null>(null);
   // ⚠ Shown, so the engine copies its sound — and the other EQ's, while one is chosen.
-  useLiveFace(device, 0);
+  const live = useLiveFace(device, 0);
   useLiveFace(other === '' ? undefined : other, 0);
   const view = usePolled<EqView>('eq_view', { device, other: other === '' ? null : other });
   const instances = usePolled<EqInstance[]>('eq_instances', {}, INSTANCES_MS) ?? [];
@@ -255,6 +256,7 @@ export function EqFace({
 
   return (
     <div className="wavelyne-flag-face" data-testid="face-eq">
+      <FaceFull live={live} />
       <div className="wavelyne-flag-head">
         {controls.draw('phase_mode', { dropdown: true })}
         {controls.draw('resolution', { dropdown: true })}

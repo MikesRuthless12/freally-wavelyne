@@ -565,6 +565,20 @@ describe('Wavelyne EQ’s face', () => {
   });
 });
 
+describe('a face the engine had no room for', () => {
+  it('says so, rather than a still picture that looks live', () => {
+    act(() => {
+      publishFaces({ full: true, faces: [] }, 0, false);
+    });
+    render(<LimiterFace track="T" device="l9" params={panel('limiter')} onParam={vi.fn()} />);
+    expect(screen.getByTestId('face-full')).toBeTruthy();
+    act(() => {
+      publishFaces({ full: false, faces: [] }, 0, false);
+    });
+    expect(screen.queryByTestId('face-full')).toBeNull();
+  });
+});
+
 describe('the faces’ looks', () => {
   const css = readFileSync(join(__dirname, 'flagship.css'), 'utf8').replace(
     /\/\*[\s\S]*?\*\//g,
