@@ -167,6 +167,35 @@ pub struct OscFrame<'a> {
     pub factor: usize,
     /// The table to read, for the wavetable kind; `None` reads silence.
     pub table: Option<&'a Wavetable>,
+    /// ⛔ **The kind's own controls** (TASK-664–666): its blocks' fields for this oscillator
+    /// (`crate::params::kinds::blocks_of`), this voice's values across the tick — the matrix
+    /// included — in that order. Empty for a kind with none. ⚠ A selector or switch holds still
+    /// across the tick; read it at `origin`.
+    pub controls: &'a [Ramp],
+    /// ⛔ Whether the voice's key is still down — false from its release on (a sustain loop
+    /// lets go there).
+    pub held: bool,
+    /// The song's tempo, in beats a minute — for a kind that locks to it.
+    pub tempo_bpm: f64,
+}
+
+impl OscFrame<'_> {
+    /// ⛔ The kind's control `at` (in [`Self::controls`]' order), `index` samples into the tick
+    /// — or `fallback` where the voice handed none (a frame built without them).
+    #[inline]
+    #[must_use]
+    pub fn control(&self, at: usize, index: usize, fallback: f64) -> f64 {
+        self.controls
+            .get(at)
+            .map_or(fallback, |ramp| ramp.at(index))
+    }
+
+    /// ⛔ The kind's control `at` as it stands at the segment's first sample.
+    #[inline]
+    #[must_use]
+    pub fn control_now(&self, at: usize, fallback: f64) -> f64 {
+        self.control(at, self.offset, fallback)
+    }
 }
 
 /// ⛔⛔ **One kind of oscillator, for every voice of one main oscillator.**

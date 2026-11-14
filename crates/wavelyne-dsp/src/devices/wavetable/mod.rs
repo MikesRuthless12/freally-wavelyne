@@ -39,6 +39,7 @@
 //! thread, and handed the synth's own context, macros and wheels each block.
 
 pub mod filters;
+pub mod kinds;
 pub mod params;
 pub mod rack;
 pub mod tables;
@@ -66,12 +67,19 @@ use crate::sample::{SampleData, SampleSlot};
 /// ⛔ The file slots: each oscillator's own table, read when its *Table* selector is on
 /// "From File" (⚠ a producer's own `.wav` in the common layout, frames of 2,048 samples, a single
 /// cycle shorter than a frame, or a table the editor exported — `tables::editor`, TASK-663); then
-/// the effects racks' four impulse files (TASK-671), which a convolver plays as "Own Impulse 1-4".
+/// each oscillator's own sample for its Sample and Granular kinds (TASK-664/665); then the effects
+/// racks' four impulse files (TASK-671), which a convolver plays as "Own Impulse 1-4".
 /// ⚠ A slot is stored by its id, and routed by its id ([`StockDevice::load_sample`]).
 pub const SAMPLE_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("osc1_table", "Osc 1 Table"),
     SampleSlot::new("osc2_table", "Osc 2 Table"),
     SampleSlot::new("osc3_table", "Osc 3 Table"),
+    // ⛔ TASK-664/665: each oscillator's own sample, for its Sample and Granular kinds
+    // (`kinds::FIRST_SLOT` onwards).
+    SampleSlot::new("osc1_sample", "Osc 1 Sample"),
+    SampleSlot::new("osc2_sample", "Osc 2 Sample"),
+    SampleSlot::new("osc3_sample", "Osc 3 Sample"),
+    // ⛔ TASK-671: the effects racks' impulse files.
     SampleSlot::new("fx_impulse1", "Impulse File 1"),
     SampleSlot::new("fx_impulse2", "Impulse File 2"),
     SampleSlot::new("fx_impulse3", "Impulse File 3"),
@@ -106,6 +114,8 @@ pub struct Wavetable {
     wheels: (f64, f64),
     /// One block's note-on frames, for the racks.
     note_ons: [u32; rack::MAX_NOTE_ONS],
+    /// ⛔ What the Sample, Multisample and Granular kinds are handed (TASK-664, TASK-665).
+    kinds: kinds::Kinds,
 }
 
 impl Wavetable {
@@ -116,6 +126,7 @@ impl Wavetable {
         engine.set_factory_tables(factory.tables.clone(), Arc::clone(&factory.sub));
         // ⛔ The filter models on this crate's DSP (TASK-668: the frequency shifter).
         filters::install(&mut engine);
+        kinds::install(&mut engine);
         Self {
             params: Params::new(spec),
             engine,
@@ -127,6 +138,7 @@ impl Wavetable {
             files: rack::Files::default(),
             wheels: (0.0, 0.0),
             note_ons: [0; rack::MAX_NOTE_ONS],
+            kinds: kinds::Kinds::default(),
         }
     }
 
@@ -268,6 +280,10 @@ impl StockDevice for Wavetable {
             return;
         }
         if slot >= OSCILLATORS {
+            // ⛔ TASK-664/665: an oscillator's own sample.
+            if let Some(oscillator) = slot.checked_sub(kinds::FIRST_SLOT) {
+                self.kinds.load_sample(&mut self.engine, oscillator, sample);
+            }
             return;
         }
         let table = sample.as_deref().and_then(tables::from_file).map(Arc::new);
@@ -286,6 +302,7 @@ impl StockDevice for Wavetable {
             return false;
         };
         self.custom = read != PatchState::default();
+        self.kinds.load_state(&mut self.engine, &read.samples);
         self.engine.set_matrix(read.matrix);
         // ⛔ TASK-671: the racks, built here and installed.
         self.racks = read.rack;

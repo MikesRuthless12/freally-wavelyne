@@ -388,6 +388,9 @@ mod tests {
                 unison: &layout,
                 factor,
                 table: Some(table),
+                controls: &[],
+                held: true,
+                tempo_bpm: 120.0,
             };
             osc.render(0, &frame, &mut left, &mut right);
             out.extend_from_slice(&left);
@@ -592,6 +595,9 @@ mod tests {
                 unison: &layout,
                 factor: 1,
                 table: Some(&table),
+                controls: &[],
+                held: true,
+                tempo_bpm: 120.0,
             };
             osc.render(0, &frame, &mut left, &mut right);
             out.extend_from_slice(&left);

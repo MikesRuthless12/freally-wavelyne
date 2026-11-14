@@ -401,7 +401,7 @@ pub enum Wrap {
 
 impl Wrap {
     /// ⛔ **Which arena frame the kernel's tap at `index` really reads.**
-    fn tap(self, index: i64) -> i64 {
+    pub(crate) fn tap(self, index: i64) -> i64 {
         match self {
             Self::None => index,
             Self::Forward { from, to, lapped } => {

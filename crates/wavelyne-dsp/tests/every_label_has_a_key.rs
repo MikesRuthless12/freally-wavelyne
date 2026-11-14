@@ -204,7 +204,11 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Resolution, Character, Mix and Polarity were already labels) — 476, less the fifteen the
         // compressors counted above (bands 5 and 6's Shape, Frequency, Gain and Q, bands 1–6's
         // Placement, Auto Release). Translated in the fragment `m12-eq.json`.
-        1_591,
+        // ⚠ +123 with Wavelyne Wavetable's Sample, Multisample and Granular modes (TASK-664,
+        // TASK-665): each oscillator's eighteen sample controls (Osc 1 Sample Start … Osc 1 Round
+        // Robin) and twenty-three granular ones (Osc 1 Grain Size … Osc 1 Warm Start), three
+        // oscillators of each. Translated in the fragment `m14-sample-granular.json`.
+        1_714,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

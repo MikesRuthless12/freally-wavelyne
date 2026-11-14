@@ -42,13 +42,13 @@ pub(crate) use reserved_section;
 pub mod arpeggios;
 pub mod clips;
 mod envelopes;
-mod granular;
+pub mod granular;
 mod layers;
 mod lfos;
 /// ⛔ `FXRK`: the effects racks' data — public for its modules, routes and bounds (TASK-671).
 pub mod rack;
 mod reader;
-mod sample;
+pub mod sample;
 mod spectral;
 mod tables;
 mod tuning;

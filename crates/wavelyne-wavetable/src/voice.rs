@@ -198,7 +198,19 @@ struct OscTick {
     laid_from: Option<unison::Settings>,
     /// The glided values behind the ramps.
     glides: [Glided; 6],
+    /// ⛔ The kind's own controls this tick (TASK-664–666), `params::kinds::blocks_of`'s.
+    controls: [Ramp; KIND_CONTROLS],
+    /// How many of them the kind reads.
+    control_count: usize,
+    /// The kind the controls were read for — a kind switched starts its controls where they
+    /// stand rather than gliding from another kind's.
+    controls_for: Option<KindId>,
+    /// The glided values behind them.
+    control_glides: [Glided; KIND_CONTROLS],
 }
+
+/// The most controls a kind is handed.
+const KIND_CONTROLS: usize = params::kinds::MAX_CONTROLS;
 
 impl Default for OscTick {
     fn default() -> Self {
@@ -217,6 +229,10 @@ impl Default for OscTick {
             layout: Layout::default(),
             laid_from: None,
             glides: [Glided::default(); 6],
+            controls: [Ramp::default(); KIND_CONTROLS],
+            control_count: 0,
+            controls_for: None,
+            control_glides: [Glided::default(); KIND_CONTROLS],
         }
     }
 }
@@ -831,6 +847,34 @@ impl Voice {
                     kinds[kind as usize].start(slot, &start);
                 }
             }
+            // ⛔ The kind's own controls (TASK-664–666), per voice, the matrix included: each
+            // continuous one glides across the tick as every other value does; a selector or a
+            // switch holds still. ⚠ A kind just switched to starts its controls where they stand.
+            let fresh = first || tick.controls_for != Some(kind) || tick.control_count == 0;
+            tick.controls_for = Some(kind);
+            let mut count = 0;
+            if tick.on {
+                for block in params::kinds::blocks_of(kind) {
+                    let fields = block.params().len() / OSCILLATORS;
+                    let start = params::base(*block) + oscillator * fields;
+                    for field in 0..fields {
+                        if count == KIND_CONTROLS {
+                            break;
+                        }
+                        let index = start + field;
+                        let glides = params::PARAMS
+                            .get(index)
+                            .is_some_and(|param| param.modulatable);
+                        tick.controls[count] = if glides {
+                            tick.control_glides[count].to(v(index), fresh)
+                        } else {
+                            Ramp::hold(p(index))
+                        };
+                        count += 1;
+                    }
+                }
+            }
+            tick.control_count = count;
         }
         self.order_this_tick = render_order(&self.osc);
 
@@ -1034,6 +1078,9 @@ impl Voice {
                     unison: &layout,
                     factor: 1,
                     table: Some(table),
+                    controls: &[],
+                    held: self.life == Life::Held,
+                    tempo_bpm: shared.tempo_bpm,
                 };
                 let [left, right] = &mut scratch.sources[TAP_SUB];
                 devices
@@ -1067,8 +1114,10 @@ impl Voice {
 
         // ── The oscillators, in dependency order ─────────────────────────────────────
         let factor = shared.factor;
+        let held = self.life == Life::Held;
         for &oscillator in &self.order_this_tick {
-            let tick = self.osc[oscillator];
+            // ⚠ Borrowed, not copied: a tick carries its kind's controls.
+            let tick = &self.osc[oscillator];
             let kinds = devices.kinds.get_mut(oscillator);
             let silent = !tick.on
                 || kinds
@@ -1116,6 +1165,9 @@ impl Voice {
                     unison: &tick.layout,
                     factor,
                     table: shared.tables[oscillator],
+                    controls: &tick.controls[..tick.control_count],
+                    held,
+                    tempo_bpm: shared.tempo_bpm,
                 };
                 let [left, right] = &mut scratch.sources[oscillator];
                 if let Some(kinds) = kinds {

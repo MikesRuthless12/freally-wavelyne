@@ -39,6 +39,13 @@ pub use sections::{
 /// ⛔ The arpeggiator's and the clip sequencer's sections, with their bounds (TASK-670).
 pub use sections::{arpeggios, clips};
 
+/// ⛔ `SMPL`'s own types (TASK-664): an oscillator's root, slices, operations and library
+/// multisample layout.
+pub use sections::sample;
+
+/// ⛔ `GRAN`'s own types (TASK-665).
+pub use sections::granular;
+
 use crate::modulation::Matrix;
 
 /// The four bytes a blob starts with.

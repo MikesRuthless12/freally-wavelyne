@@ -28,10 +28,12 @@
 
 pub mod core;
 pub mod filter;
+pub mod granular;
 pub mod kinds;
 pub mod mixer;
 pub mod modulation;
 pub mod osc;
+pub mod sample;
 pub mod sequencing;
 pub mod tuning;
 
