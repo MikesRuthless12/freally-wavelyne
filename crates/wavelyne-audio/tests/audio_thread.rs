@@ -6590,3 +6590,158 @@ fn the_tape_and_the_clipper_allocate_nothing_on_their_own_paths() {
         );
     }
 }
+
+/// ⛔⛔ **THE GATES AND THE TRANSIENT SHAPER, EVERY NEW PATH, ALLOCATE NOTHING** — TASK-627,
+/// TASK-630.
+///
+/// ▶ The roster sweep above moves one control at a time with no key and no notes sounding; these
+/// paths need more at once: `Wavelyne Gate` oversampled with its look-ahead, keyed, mid/side,
+/// cross-linked and opened by another track's note, in every style; `Wavelyne Smart Gate` keyed
+/// in every style with its mix part-way; `Wavelyne Transient Shaper` over one to four bands in
+/// every shape and guard, and spectral at every window and update rate, unlinked in mid/side. ⚠
+/// Each setting gets a warm-up block outside the window (a newly chosen oversampler or window
+/// starts there), then two blocks keyed and two plain inside it.
+#[test]
+fn the_gates_and_the_transient_shaper_allocate_nothing_in_any_mode() {
+    use wavelyne_dsp::device::{Block as Lanes, Context, PitchSet, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 480;
+    let mut chord = PitchSet::new();
+    chord.insert(60);
+    let sounding = [PitchSet::new(), PitchSet::new(), chord];
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        sounding: &sounding,
+        ..Context::default()
+    };
+    let signal: Vec<f64> = (0..FRAMES)
+        .map(|n| {
+            let t = n as f64 / 48_000.0;
+            let burst = if n % 160 < 8 { 0.6 } else { 0.0 };
+            0.2f64.mul_add((std::f64::consts::TAU * 330.0 * t).sin(), burst)
+        })
+        .collect();
+    let key: Vec<f64> = signal.iter().map(|s| s * 0.5).collect();
+    let other: Vec<f64> = signal.iter().map(|s| -s * 0.7).collect();
+    // ⚠ The lanes are made here, outside the window, and refilled by copying: a `clone` inside
+    // it would be the test's own allocation counted against the device.
+    let mut left = vec![0.0_f64; FRAMES];
+    let mut right = vec![0.0_f64; FRAMES];
+    let mut run = |device: &mut Box<dyn StockDevice>, keyed: bool| {
+        left.copy_from_slice(&signal);
+        right.copy_from_slice(&other);
+        let mut block = Lanes {
+            lanes: [&mut left[..], &mut right[..]],
+            notes: &[],
+            context,
+        };
+        if keyed {
+            let lanes: [&[f64]; CHANNELS] = [&key, &key];
+            device.process_keyed(&mut block, lanes);
+        } else {
+            device.process(&mut block);
+        }
+    };
+    let index = |type_id: &str, id: &str| -> usize {
+        registry::find(type_id)
+            .and_then(|spec| spec.index_of(id))
+            .unwrap_or_else(|| panic!("{type_id} has no {id}"))
+    };
+    // Each device, the settings it is driven through, in turn.
+    type Setting = Vec<(&'static str, f64)>;
+    let mut cases: Vec<(&str, Setting)> = Vec::new();
+    for style in 0..6 {
+        for oversampling in 0..3 {
+            cases.push((
+                "gate",
+                vec![
+                    ("style", f64::from(style)),
+                    ("oversampling", f64::from(oversampling)),
+                    ("lookahead", 10.0),
+                    ("trigger", 1.0),
+                    ("channel_mode", 1.0),
+                    ("stereo_link", -60.0),
+                    ("note_trigger", 2.0),
+                    ("dry_level", -6.0),
+                    ("sidechain_slope", 2.0),
+                ],
+            ));
+        }
+    }
+    cases.push(("gate", vec![("listen", 1.0), ("oversampling", 2.0)]));
+    for style in 0..4 {
+        cases.push((
+            "smart_gate",
+            vec![
+                ("style", f64::from(style)),
+                ("trigger", 1.0),
+                ("mix", 40.0),
+                ("sidechain_slope", 1.0),
+            ],
+        ));
+    }
+    for bands in 1..=4 {
+        for shape in 0..4 {
+            cases.push((
+                "transient_shaper",
+                vec![
+                    ("bands", f64::from(bands)),
+                    ("attack", 9.0),
+                    ("sustain", -6.0),
+                    ("attack_shape", f64::from(shape)),
+                    ("sustain_shape", f64::from(shape)),
+                    ("guard_mode", f64::from(shape % 3)),
+                    ("auto_pad", 1.0),
+                    ("channel_mode", f64::from(shape % 2)),
+                    ("stereo_link", 30.0),
+                    ("delta", f64::from(u8::from(shape == 3))),
+                ],
+            ));
+        }
+    }
+    for window in 0..3 {
+        for rate in 0..3 {
+            cases.push((
+                "transient_shaper",
+                vec![
+                    ("mode", 1.0),
+                    ("attack", -9.0),
+                    ("window_size", f64::from(window)),
+                    ("update_rate", f64::from(rate)),
+                    ("channel_mode", 1.0),
+                    ("stereo_link", 0.0),
+                    ("stereo_lean", 40.0),
+                    ("precision", 20.0),
+                    ("guard_mode", 2.0),
+                ],
+            ));
+        }
+    }
+    let mut dirty = Vec::new();
+    for (type_id, setting) in &cases {
+        let Some(mut device) = registry::build(type_id, 48_000.0, FRAMES) else {
+            panic!("{type_id} did not build");
+        };
+        for (id, value) in setting {
+            device.set_param(index(type_id, id), *value);
+        }
+        run(&mut device, true);
+        let ((), counted) = armed(|| {
+            for keyed in [true, false, true, false] {
+                run(&mut device, keyed);
+            }
+        });
+        if !counted.is_clean() {
+            dirty.push(format!("{type_id} at {setting:?}: {counted:?}"));
+        }
+    }
+    assert!(
+        dirty.is_empty(),
+        "⛔ on the audio thread:\n  {}",
+        dirty.join("\n  ")
+    );
+    // ⚠ The presence half: every case was driven.
+    assert!(cases.len() >= 40, "only {} cases", cases.len());
+}

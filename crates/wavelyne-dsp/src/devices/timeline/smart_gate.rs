@@ -1,12 +1,25 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Guard
+// Wavelyne Smart Gate
 // ─────────────────────────────────────────────────────────────────────────────
+//
+// ⛔⛔ **The gate that knows when a sound should exist — on the one gate engine** (TASK-627).
+//
+// ▶ What makes it itself stays: it opens for a note the arrangement says is coming, before the
+// note arrives, at zero latency. What it shares with `Wavelyne Gate` is the engine
+// (`dynamics::GateLane`): the detector, the two thresholds, the hold and the gain law — so the
+// two never disagree about what a setting means. Its own default style is *Smooth*, which IS
+// this device's old law, to the bit (`legacy_settings_render_bit_for_bit…`).
+//
+// ⚠ **Never two of the same**: the audio look-ahead and the oversampling stay `Wavelyne Gate`'s
+// alone (both cost latency, and this device's whole advantage is that reading ahead costs
+// nothing); so do the stereo link and mid/side, the wet and dry levels, another track's notes,
+// and the *Lift* and *Duck* styles. It takes the engine's downward styles, the ratio and the knee,
+// an external key, the steeper sidechain slopes, and a dry/wet mix.
 
 use super::{beats_away, smart_gate, BEATS_PER_BAR};
-use crate::device::{Block, DeviceSpec, StockDevice};
-use crate::devices::dynamics::Sidechain;
-use crate::devices::Params;
-use crate::envelope::{Detection, Follower};
+use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
+use crate::devices::dynamics::{key_sample, GateLane, GateLaw, GateSettings, GateStyle, KeyFilter};
+use crate::devices::{Params, Smoothed};
 use crate::level;
 
 // `Wavelyne Smart Gate`'s control indices, in panel order.
@@ -30,23 +43,37 @@ pub(super) const RANGE_LOW: usize = 7;
 pub(super) const RANGE_HIGH: usize = 8;
 /// How far it has to fall to close again.
 pub(super) const HYSTERESIS: usize = 9;
+// ⛔⛔ TASK-627 from here, APPENDED: the ten above keep their places, ids and ranges.
+/// Which of the engine's downward styles ([`STYLES`]).
+pub(super) const STYLE: usize = 10;
+/// The downward ratio, for the styles that expand.
+pub(super) const RATIO: usize = 11;
+/// The knee.
+pub(super) const KNEE: usize = 12;
+/// What it hears: its input, or the key routed to it.
+pub(super) const TRIGGER: usize = 13;
+/// The sidechain band's slope.
+pub(super) const SIDECHAIN_SLOPE: usize = 14;
+/// Dry/wet.
+pub(super) const MIX: usize = 15;
 /// How many controls it has.
 #[cfg(test)]
-pub(super) const COUNT: usize = HYSTERESIS + 1;
+pub(super) const COUNT: usize = MIX + 1;
+
+/// ⛔ Its styles, in panel order — the engine's first four, in the engine's order.
+pub(super) const STYLES: [&str; 4] = ["Gate", "Smooth", "Voice", "Expander"];
 
 /// `Wavelyne Smart Gate` — the gate that knows when a sound should exist.
 pub(crate) struct SmartGate {
     /// Its controls.
     params: Params,
-    /// ⛔ The sidechain's band — each channel filtered, THEN rectified, and
-    /// only then linked (CRD9; see `dynamics::Sidechain`).
-    sidechain: Sidechain,
-    /// The level detector. ⛔ Shared, like every gate's.
-    follower: Follower,
-    /// Where the gain currently is, `0.0 ..= 1.0`.
-    gain: f64,
-    /// How many samples the hold has left.
-    holding: f64,
+    /// ⛔ The sidechain's band — each channel filtered, THEN rectified, and only then linked
+    /// (CRD9).
+    key: KeyFilter,
+    /// ⛔ The one detector and gain, linked across the pair like every gate's.
+    lane: GateLane,
+    /// Dry/wet, smoothed. ⚠ At rest at 100 % the old path runs, untouched.
+    mix: Smoothed,
     /// What it last took off.
     last_reduction_db: f64,
     /// The rate it was prepared at.
@@ -58,67 +85,48 @@ impl SmartGate {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            sidechain: Sidechain::default(),
-            follower: Follower::new(Detection::Peak, 0.001, 0.05, 48_000.0),
-            gain: 0.0,
-            holding: 0.0,
+            key: KeyFilter::default(),
+            lane: GateLane::new(48_000.0),
+            mix: Smoothed::glide(1.0),
             last_reduction_db: 0.0,
             sample_rate: 48_000.0,
         }
     }
-}
 
-impl StockDevice for SmartGate {
-    fn spec(&self) -> &'static DeviceSpec {
-        self.params.spec()
+    /// ⛔ The engine's settings, from the controls.
+    fn settings(&self) -> GateSettings {
+        GateSettings {
+            style: GateStyle::from_index(
+                self.params
+                    .index_at(smart_gate::STYLE)
+                    .min(STYLES.len() - 1),
+            ),
+            threshold_db: self.params.get(smart_gate::THRESHOLD),
+            hysteresis_db: self.params.get(smart_gate::HYSTERESIS),
+            ratio: self.params.get(smart_gate::RATIO),
+            ratio_up: 1.0,
+            knee_db: self.params.get(smart_gate::KNEE),
+            floor_db: self.params.get(smart_gate::FLOOR),
+            attack_ms: self.params.get(smart_gate::ATTACK),
+            hold_ms: self.params.get(smart_gate::HOLD),
+            release_ms: self.params.get(smart_gate::RELEASE),
+        }
     }
 
-    fn reduction_db(&self) -> Option<f64> {
-        Some(self.last_reduction_db)
-    }
-
-    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
-        self.sample_rate = sample_rate;
-        self.follower = Follower::new(Detection::Peak, 0.001, 0.05, sample_rate);
-        self.gain = 0.0;
-        self.holding = 0.0;
-    }
-
-    fn set_param(&mut self, index: usize, value: f64) {
-        self.params.set(index, value);
-    }
-
-    fn param(&self, index: usize) -> f64 {
-        self.params.get(index)
-    }
-
-    fn latency_samples(&self) -> u32 {
-        0
-    }
-
-    fn reset(&mut self) {
-        self.sidechain.reset();
-        self.follower.reset();
-        self.gain = 0.0;
-        self.holding = 0.0;
-        self.last_reduction_db = 0.0;
-    }
-
-    fn process(&mut self, block: &mut Block<'_>) {
-        let threshold = self.params.get(smart_gate::THRESHOLD);
-        let hysteresis = self.params.get(smart_gate::HYSTERESIS);
-        let floor = level::from_db(self.params.get(smart_gate::FLOOR));
-        let attack = (self.params.get(smart_gate::ATTACK) / 1_000.0 * self.sample_rate).max(1.0);
-        let release = (self.params.get(smart_gate::RELEASE) / 1_000.0 * self.sample_rate).max(1.0);
-        let hold = self.params.get(smart_gate::HOLD) / 1_000.0 * self.sample_rate;
+    /// ⛔⛔ **One block, heard through `key` when there is one and the trigger asks for it.**
+    fn run(&mut self, block: &mut Block<'_>, key: Option<[&[f64]; CHANNELS]>) {
+        let law = GateLaw::new(self.settings(), self.sample_rate);
+        self.lane.hear_through(&law);
         let bias_ms = self.params.get(smart_gate::GRID_BIAS);
         let window_beats = self.params.get(smart_gate::LOOK_AHEAD) * BEATS_PER_BAR;
-
-        self.sidechain.set(
+        self.key.set(
             self.params.get(smart_gate::RANGE_LOW),
-            Some(self.params.get(smart_gate::RANGE_HIGH)),
+            self.params.get(smart_gate::RANGE_HIGH),
+            self.params.index_at(smart_gate::SIDECHAIN_SLOPE),
             self.sample_rate,
         );
+        self.mix.set(self.params.get(smart_gate::MIX) / 100.0);
+        let keyed = key.filter(|_| self.params.index_at(smart_gate::TRIGGER) == 1);
 
         // ⛔⛔ **THE ADVANTAGE, IN ONE BOOLEAN.** A note is coming within the
         // window, so the gate opens for it — before it arrives, on the grid,
@@ -140,6 +148,7 @@ impl StockDevice for SmartGate {
         // a block opened the gate up to a block early: a different moment at
         // every host period, against a reach set in milliseconds.
 
+        let resting = self.mix.rests_at(1.0);
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         // ⚠ The trace reads the LAST gain of the block, so it is converted to
@@ -158,35 +167,80 @@ impl StockDevice for SmartGate {
             // louder — CRD9. It used to rectify first, and a high-pass on a
             // rectified tone takes away the DC that is most of its level: a
             // tone two decibels over the threshold read four under it.
-            let sensed = self.sidechain.sense([left[index], right[index]]);
-            let envelope = self.follower.process(sensed);
-            let level_db = level::to_db(envelope);
-
-            // ⛔ **Hysteresis: it closes lower than it opens.** Without it a
-            // signal sitting on the threshold chatters, which is the one thing
-            // everybody has heard a gate do.
-            let open = if self.gain > 0.5 {
-                level_db > threshold - hysteresis
-            } else {
-                level_db > threshold
-            } || expected;
-
-            if open {
-                self.holding = hold;
-                self.gain += (1.0 - self.gain) / attack;
-            } else if self.holding > 0.0 {
-                self.holding -= 1.0;
-            } else {
-                self.gain += (0.0 - self.gain) / release;
-            }
-            let applied = floor + (1.0 - floor) * self.gain.clamp(0.0, 1.0);
+            let heard = match keyed {
+                Some([key_left, key_right]) => {
+                    [key_sample(key_left, index), key_sample(key_right, index)]
+                }
+                None => [left[index], right[index]],
+            };
+            let sensed = self.key.sense(heard);
+            let applied = self.lane.tick(sensed, expected, &law);
             last_applied = Some(applied);
-            left[index] *= applied;
-            right[index] *= applied;
+            if resting {
+                left[index] *= applied;
+                right[index] *= applied;
+            } else {
+                let mix = self.mix.advance();
+                for lane in [&mut *left, &mut *right] {
+                    let dry = lane[index];
+                    lane[index] = mix.mul_add(dry * applied - dry, dry);
+                }
+            }
         }
         if let Some(applied) = last_applied {
             self.last_reduction_db = level::to_db(applied.max(1e-9));
         }
+    }
+}
+
+impl StockDevice for SmartGate {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.params.spec()
+    }
+
+    fn reduction_db(&self) -> Option<f64> {
+        Some(self.last_reduction_db)
+    }
+
+    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+        self.sample_rate = sample_rate;
+        self.lane = GateLane::new(sample_rate);
+        self.mix.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
+        self.mix.jump(self.params.get(smart_gate::MIX) / 100.0);
+    }
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        self.params.set(index, value);
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.params.get(index)
+    }
+
+    fn latency_samples(&self) -> u32 {
+        0
+    }
+
+    fn reset(&mut self) {
+        self.key.reset();
+        self.lane.reset();
+        self.last_reduction_db = 0.0;
+    }
+
+    fn process(&mut self, block: &mut Block<'_>) {
+        self.run(block, None);
+    }
+
+    fn takes_key(&self) -> bool {
+        true
+    }
+
+    fn process_keyed(&mut self, block: &mut Block<'_>, key: [&[f64]; CHANNELS]) {
+        self.run(block, Some(key));
     }
 }
 
@@ -195,7 +249,9 @@ mod tests {
     use super::*;
     use crate::device::{Context, Lookahead};
     use crate::devices::timeline::test_util::{device, render_with};
-    use crate::testing::{sine, GATE_RATE};
+    use crate::envelope::{Detection, Follower};
+    use crate::registry;
+    use crate::testing::{magnitude_at, sine, GATE_RATE};
 
     #[test]
     fn a_gate_opens_for_a_note_that_has_not_arrived_yet() {
@@ -291,5 +347,298 @@ mod tests {
             "a tone above the threshold came through at {:.2} dB",
             level::to_db(passed / went_in)
         );
+    }
+
+    #[test]
+    fn the_indices_name_the_controls_the_registry_has() {
+        let spec = registry::find("smart_gate").expect("in the roster");
+        assert_eq!(spec.params.len(), COUNT);
+        for (index, id) in [
+            (STYLE, "style"),
+            (RATIO, "ratio"),
+            (KNEE, "knee"),
+            (TRIGGER, "trigger"),
+            (SIDECHAIN_SLOPE, "sidechain_slope"),
+            (MIX, "mix"),
+        ] {
+            assert_eq!(spec.params[index].id, id, "at {index}");
+        }
+        assert_eq!(spec.params[STYLE].choices, STYLES);
+        // ⚠ The engine's own styles, in the engine's order.
+        for (index, name) in STYLES.iter().enumerate() {
+            assert_eq!(*name, crate::devices::dynamics::GATE_STYLE_NAMES[index]);
+        }
+        assert_eq!(
+            spec.params[SIDECHAIN_SLOPE].choices,
+            crate::devices::dynamics::GATE_SLOPE_NAMES
+        );
+    }
+
+    // ── The old device, kept to the bit ─────────────────────────────────────
+
+    /// ⛔ **The old `Wavelyne Smart Gate`, exactly as it was** (b52fb990), as the reference
+    /// the new one at its old controls is held to.
+    fn legacy(p: &[f64; 10], signal: &[f64], lookahead: Lookahead) -> Vec<f64> {
+        use crate::devices::dynamics::Sidechain;
+        let rate = GATE_RATE;
+        let mut sidechain = Sidechain::default();
+        let mut follower = Follower::new(Detection::Peak, 0.001, 0.05, rate);
+        let (mut gain, mut holding) = (0.0_f64, 0.0_f64);
+        let context = Context {
+            sample_rate: GATE_RATE,
+            tempo_bpm: 120.0,
+            rolling: true,
+            lookahead,
+            ..Context::default()
+        };
+        let mut out = Vec::with_capacity(signal.len());
+        for piece in signal.chunks(128) {
+            let threshold = p[0];
+            let hysteresis = p[9];
+            let floor = level::from_db(p[6]);
+            let attack = (p[3] / 1_000.0 * rate).max(1.0);
+            let release = (p[4] / 1_000.0 * rate).max(1.0);
+            let hold = p[2] / 1_000.0 * rate;
+            let window_beats = p[5] * BEATS_PER_BAR;
+            sidechain.set(p[7], Some(p[8]), rate);
+            let bias_beats = p[1] / 1_000.0 * context.tempo_bpm.max(1.0) / 60.0;
+            let reach = bias_beats.min(window_beats);
+            for (index, sample) in piece.iter().enumerate() {
+                let expected = [
+                    context.lookahead.next_note_ticks,
+                    context.lookahead.next_clip_ticks,
+                ]
+                .into_iter()
+                .any(|ticks| {
+                    beats_away(ticks, index, &context, rate)
+                        .is_some_and(|away| (0.0..=reach).contains(&away))
+                });
+                let sensed = sidechain.sense([*sample, *sample]);
+                let envelope = follower.process(sensed);
+                let level_db = level::to_db(envelope);
+                let open = if gain > 0.5 {
+                    level_db > threshold - hysteresis
+                } else {
+                    level_db > threshold
+                } || expected;
+                if open {
+                    holding = hold;
+                    gain += (1.0 - gain) / attack;
+                } else if holding > 0.0 {
+                    holding -= 1.0;
+                } else {
+                    gain += (0.0 - gain) / release;
+                }
+                let applied = floor + (1.0 - floor) * gain.clamp(0.0, 1.0);
+                out.push(sample * applied);
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn legacy_settings_render_bit_for_bit_what_the_old_smart_gate_rendered() {
+        // ⛔⛔ **An old project must not change sound on load**: the ten old controls moved, the
+        // six new at their defaults, with a note coming and without — the old device's samples
+        // to the bit.
+        let spec = registry::find("smart_gate").expect("in the roster");
+        let defaults: Vec<f64> = spec.params.iter().map(|p| p.default).collect();
+        let (signal, _) = crate::testing::host_signal(24_000);
+        let cases: [&[(usize, f64)]; 4] = [
+            &[],
+            &[(THRESHOLD, -30.0), (HYSTERESIS, 3.0), (HOLD, 0.0)],
+            &[
+                (ATTACK, 5.0),
+                (RELEASE, 40.0),
+                (FLOOR, -30.0),
+                (GRID_BIAS, 60.0),
+            ],
+            &[(RANGE_LOW, 200.0), (RANGE_HIGH, 4_000.0), (LOOK_AHEAD, 2.0)],
+        ];
+        for case in cases {
+            for lookahead in [
+                Lookahead::default(),
+                Lookahead {
+                    next_note_ticks: Some(u64::from(Context::default().ppq) / 40),
+                    ..Lookahead::default()
+                },
+            ] {
+                let mut values = defaults.clone();
+                for (index, value) in case {
+                    values[*index] = *value;
+                }
+                let mut gate = device("smart_gate");
+                for (index, value) in values.iter().enumerate() {
+                    gate.set_param(index, *value);
+                }
+                gate.settle();
+                let new = render_with(gate.as_mut(), &signal, lookahead);
+                let old = legacy(&core::array::from_fn(|i| values[i]), &signal, lookahead);
+                let bits = |s: &[f64]| s.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+                assert_eq!(
+                    bits(&new),
+                    bits(&old),
+                    "differs at {case:?} with {lookahead:?}"
+                );
+            }
+        }
+    }
+
+    // ── What TASK-627 adds ──────────────────────────────────────────────────
+
+    #[test]
+    fn its_hold_and_hysteresis_keep_a_decaying_tone_from_chattering() {
+        // ⛔ TASK-627's Verify, on this gate: a decaying tone wobbling across the threshold. With
+        // no hysteresis and no hold the gain flutters on every wobble; at its defaults (6 dB,
+        // 40 ms) it closes once. Counted on the gain crossing −6 dB, which is what is heard.
+        let tone = crate::devices::dynamics::decaying_tone();
+        let crossings = |settings: &[(usize, f64)]| {
+            let mut gate = device("smart_gate");
+            gate.set_param(smart_gate::THRESHOLD, -30.0);
+            gate.set_param(smart_gate::FLOOR, -40.0);
+            for (index, value) in settings {
+                gate.set_param(*index, *value);
+            }
+            let out = render_with(gate.as_mut(), &tone, Lookahead::default());
+            let mut count = 0;
+            let mut was = None;
+            // ⚠ From a quarter of a second in: a slow detector's first rise is not chatter.
+            for (piece, went) in out.chunks(240).zip(tone.chunks(240)).skip(50) {
+                let peak_out = piece.iter().fold(0.0_f64, |w, s| w.max(s.abs()));
+                let peak_in = went.iter().fold(0.0_f64, |w, s| w.max(s.abs()));
+                let open = peak_out > peak_in * 0.5;
+                if was.is_some_and(|before| before != open) {
+                    count += 1;
+                }
+                was = Some(open);
+            }
+            count
+        };
+        let fluttering = crossings(&[(HYSTERESIS, 0.0), (HOLD, 0.0), (RELEASE, 5.0)]);
+        let steady = crossings(&[(RELEASE, 5.0)]);
+        assert!(
+            fluttering >= 4,
+            "with neither it changed only {fluttering} times"
+        );
+        assert!(steady <= 1, "at its defaults it changed {steady} times");
+        // ⚠ And the engine's latched two-threshold style holds it with no hold at all.
+        let latched = crossings(&[
+            (STYLE, 0.0),
+            (RATIO, 50.0),
+            (HOLD, 0.0),
+            (RELEASE, 5.0),
+            (ATTACK, 20.0),
+        ]);
+        assert!(latched <= 1, "the Gate style changed {latched} times");
+    }
+
+    fn keyed(gate: &mut dyn StockDevice, signal: &[f64], key: &[f64]) -> Vec<f64> {
+        let context = Context {
+            sample_rate: GATE_RATE,
+            tempo_bpm: 120.0,
+            rolling: true,
+            ..Context::default()
+        };
+        let mut out = Vec::new();
+        for (piece, key) in signal.chunks(480).zip(key.chunks(480)) {
+            let (mut l, mut r) = (piece.to_vec(), piece.to_vec());
+            gate.process_keyed(
+                &mut Block {
+                    lanes: [&mut l, &mut r],
+                    notes: &[],
+                    context,
+                },
+                [key, key],
+            );
+            out.extend_from_slice(&l);
+        }
+        out
+    }
+
+    #[test]
+    fn an_external_key_opens_it_and_the_input_trigger_ignores_the_key() {
+        let pad = sine(500.0, level::from_db(-50.0), 24_000, GATE_RATE);
+        let key = sine(100.0, 0.5, 24_000, GATE_RATE);
+        let run = |trigger: f64| {
+            let mut gate = device("smart_gate");
+            gate.set_param(smart_gate::THRESHOLD, -30.0);
+            gate.set_param(smart_gate::FLOOR, -60.0);
+            gate.set_param(smart_gate::TRIGGER, trigger);
+            let out = keyed(gate.as_mut(), &pad, &key);
+            magnitude_at(&out[12_000..], 500.0, GATE_RATE) / level::from_db(-50.0)
+        };
+        assert!(
+            (run(1.0) - 1.0).abs() < 0.05,
+            "keyed it passed {:.3}",
+            run(1.0)
+        );
+        assert!(
+            run(0.0) < 0.01,
+            "on its own input it passed {:.3}",
+            run(0.0)
+        );
+        assert!(device("smart_gate").takes_key());
+        assert!(registry::takes_key("smart_gate"));
+    }
+
+    #[test]
+    fn the_expander_style_follows_the_level_down_at_its_ratio() {
+        // ⛔ 6 dB under the threshold at 2.5:1 is 9 dB down — heard by the engine's RMS detector,
+        // a sine reading 3 dB under its peak.
+        let tone = sine(1_000.0, level::from_db(-33.0), 48_000, GATE_RATE);
+        let mut gate = device("smart_gate");
+        gate.set_param(smart_gate::STYLE, 3.0);
+        gate.set_param(smart_gate::THRESHOLD, -30.0);
+        gate.set_param(smart_gate::RATIO, 2.5);
+        gate.set_param(smart_gate::FLOOR, -60.0);
+        let out = render_with(gate.as_mut(), &tone, Lookahead::default());
+        let gain = level::to_db(
+            magnitude_at(&out[24_000..], 1_000.0, GATE_RATE)
+                / magnitude_at(&tone[24_000..], 1_000.0, GATE_RATE),
+        );
+        let expected = crate::devices::dynamics::expansion_db(-36.01, -30.0, 2.5, 0.0);
+        assert!(
+            (gain - expected).abs() < 0.5,
+            "it took {gain:.2} dB, expected {expected:.2}"
+        );
+    }
+
+    #[test]
+    fn the_mix_brings_the_dry_back_beside_the_gated() {
+        // Shut at −60 dB with half the mix dry: about −6 dB.
+        let quiet = sine(1_000.0, level::from_db(-50.0), 24_000, GATE_RATE);
+        let mut gate = device("smart_gate");
+        gate.set_param(smart_gate::THRESHOLD, -30.0);
+        gate.set_param(smart_gate::FLOOR, -60.0);
+        gate.set_param(smart_gate::MIX, 50.0);
+        gate.settle();
+        let out = render_with(gate.as_mut(), &quiet, Lookahead::default());
+        let gain = level::to_db(
+            magnitude_at(&out[12_000..], 1_000.0, GATE_RATE)
+                / magnitude_at(&quiet[12_000..], 1_000.0, GATE_RATE),
+        );
+        assert!(
+            (gain - -6.0).abs() < 0.2,
+            "half dry, it passed {gain:.2} dB"
+        );
+    }
+
+    #[test]
+    fn the_sidechain_slope_steepens_its_band() {
+        // ⛔ A 280 Hz tone 10 dB over the threshold, under a 400 Hz low edge: at 12 dB/oct the
+        // band takes 7 dB of it and the gate opens; at 48 dB/oct it takes 25 dB and the gate
+        // stays shut.
+        let tone = sine(280.0, level::from_db(-20.0), 24_000, GATE_RATE);
+        let run = |slope: f64| {
+            let mut gate = device("smart_gate");
+            gate.set_param(smart_gate::THRESHOLD, -30.0);
+            gate.set_param(smart_gate::FLOOR, -60.0);
+            gate.set_param(smart_gate::RANGE_LOW, 400.0);
+            gate.set_param(smart_gate::SIDECHAIN_SLOPE, slope);
+            let out = render_with(gate.as_mut(), &tone, Lookahead::default());
+            magnitude_at(&out[12_000..], 280.0, GATE_RATE) / level::from_db(-20.0)
+        };
+        assert!(run(0.0) > 0.9, "at 12 dB/oct it passed {:.3}", run(0.0));
+        assert!(run(2.0) < 0.01, "at 48 dB/oct it passed {:.3}", run(2.0));
     }
 }

@@ -1253,7 +1253,8 @@ const BUS_COMPRESSOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("trigger", "Trigger", &["Input", "Key"], 0.0),
 ];
 
-/// parry's controls, in panel order.
+/// `Wavelyne Gate`'s controls, in panel order. ⛔ TASK-627's are appended after `mix`; the
+/// first thirteen keep their places, ids and ranges (`devices::dynamics::gate`).
 const GATE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
@@ -1376,6 +1377,77 @@ const GATE_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
+    // ⛔⛔ TASK-627 from here, APPENDED. ⚠ The styles and slopes are the engine's own lists
+    // (`gate::STYLES`, `gate::SLOPES`), held to these by `the_indices_name_the_controls…`.
+    ParamSpec::choice(
+        "style",
+        "Style",
+        &["Gate", "Smooth", "Voice", "Expander", "Lift", "Duck"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "knee",
+        "Knee",
+        Unit::Decibels,
+        0.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("trigger", "Trigger", &["Input", "Key"], 0.0),
+    // ⚠ −100 % is cross-linked (each side opened by the other), 0 % each its own, 100 % linked.
+    ParamSpec::new(
+        "stereo_link",
+        "Stereo Link",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("channel_mode", "Channels", &["Left/Right", "Mid/Side"], 0.0),
+    ParamSpec::choice(
+        "sidechain_slope",
+        "Sidechain Slope",
+        &["12 dB/oct", "24 dB/oct", "48 dB/oct"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "wet_level",
+        "Wet Level",
+        Unit::Decibels,
+        -36.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    // ⚠ At its minimum the dry path is off.
+    ParamSpec::new(
+        "dry_level",
+        "Dry Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    // ⚠ The track whose held notes open it, as `Wavelyne Harmony`'s Source Track counts them;
+    // 0 is off.
+    ParamSpec::new(
+        "note_trigger",
+        "Note Trigger",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("oversampling", "Oversampling", &["Off", "2x", "4x"], 0.0),
 ];
 
 /// ceiling's controls, in panel order.
@@ -1806,7 +1878,9 @@ const CLIPPER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// peen's controls, in panel order.
+/// `Wavelyne Transient Shaper`'s controls, in panel order. ⛔ TASK-630's are appended after
+/// `output`; the first nine keep their places, ids and ranges
+/// (`devices::dynamics::transient_shaper`).
 const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "attack",
@@ -1880,6 +1954,276 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
+    // ⛔⛔ TASK-630 from here, APPENDED. ⚠ Each list is the device's own
+    // (`transient_shaper::ATTACK_SHAPES` …), held to these by its index test.
+    ParamSpec::choice("mode", "Mode", &["Envelope", "Spectral"], 0.0),
+    ParamSpec::choice(
+        "attack_shape",
+        "Attack Shape",
+        &["Follow", "Sharp", "Ramp", "Soft"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "attack_time",
+        "Attack Time",
+        Unit::Milliseconds,
+        0.5,
+        500.0,
+        20.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::choice(
+        "sustain_shape",
+        "Sustain Shape",
+        &["Follow", "Linear", "Curve", "Soft"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "sustain_time",
+        "Sustain Time",
+        Unit::Milliseconds,
+        30.0,
+        1_000.0,
+        200.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "attack_sensitivity",
+        "Attack Sensitivity",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "sustain_sensitivity",
+        "Sustain Sensitivity",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "guard_mode",
+        "Guard Mode",
+        &["Before Output", "Clip", "Limit"],
+        0.0,
+    ),
+    ParamSpec::choice("auto_pad", "Auto Pad", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "bands",
+        "Bands",
+        Unit::Count,
+        1.0,
+        4.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover_1",
+        "Crossover 1",
+        Unit::Hertz,
+        30.0,
+        1_000.0,
+        120.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover_2",
+        "Crossover 2",
+        Unit::Hertz,
+        150.0,
+        6_000.0,
+        1_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover_3",
+        "Crossover 3",
+        Unit::Hertz,
+        1_000.0,
+        16_000.0,
+        5_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "band1_attack",
+        "Band 1 Attack",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band2_attack",
+        "Band 2 Attack",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band3_attack",
+        "Band 3 Attack",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band4_attack",
+        "Band 4 Attack",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band1_sensitivity",
+        "Band 1 Sensitivity",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "band2_sensitivity",
+        "Band 2 Sensitivity",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "band3_sensitivity",
+        "Band 3 Sensitivity",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "band4_sensitivity",
+        "Band 4 Sensitivity",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("band1_active", "Band 1 Active", &["Off", "On"], 1.0),
+    ParamSpec::choice("band2_active", "Band 2 Active", &["Off", "On"], 1.0),
+    ParamSpec::choice("band3_active", "Band 3 Active", &["Off", "On"], 1.0),
+    ParamSpec::choice("band4_active", "Band 4 Active", &["Off", "On"], 1.0),
+    ParamSpec::new(
+        "precision",
+        "Precision",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "recovery_tilt",
+        "Recovery Tilt",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "window_size",
+        "Window Size",
+        &["Short", "Medium", "Long"],
+        1.0,
+    ),
+    ParamSpec::choice(
+        "update_rate",
+        "Update Rate",
+        &["Normal", "Fine", "Finest"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "detect_low_cut",
+        "Detect Low Cut",
+        Unit::Hertz,
+        20.0,
+        2_000.0,
+        20.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "detect_high_cut",
+        "Detect High Cut",
+        Unit::Hertz,
+        1_000.0,
+        20_000.0,
+        20_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "detector_tilt",
+        "Detector Tilt",
+        Unit::Decibels,
+        -6.0,
+        6.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("channel_mode", "Channels", &["Left/Right", "Mid/Side"], 0.0),
+    ParamSpec::new(
+        "stereo_link",
+        "Stereo Link",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "stereo_lean",
+        "Stereo Lean",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("delta", "Delta", &["Off", "On"], 0.0),
 ];
 
 /// `Wavelyne De-Esser`'s controls, in panel order.
@@ -7448,9 +7792,9 @@ const SECTION_COMPRESSOR_PARAMS: &[ParamSpec] = &[
 
 /// `Wavelyne Smart Gate`'s controls, in panel order.
 ///
-/// ⚠ **The Key Source the specification names is not here.** A device cannot see
-/// another track, so a gate keyed from one cannot be offered — and an inert
-/// selector would be worse than an absent one.
+/// ▶ **The Key Source the specification names is here since TASK-627** (`Trigger`): a device
+/// takes another track's audio through its side-chain input since TASK-416, so the gate keyed
+/// from one is offered, chosen on the card's *Sidechain from* like `Wavelyne Ducker`'s.
 const SMART_GATE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
@@ -7556,6 +7900,51 @@ const SMART_GATE_PARAMS: &[ParamSpec] = &[
         6.0,
         Taper::Linear,
         1,
+    ),
+    // ⛔⛔ TASK-627 from here, APPENDED. ⚠ The gate engine's downward styles; *Smooth* is this
+    // device as it was, and its default.
+    ParamSpec::choice(
+        "style",
+        "Style",
+        &["Gate", "Smooth", "Voice", "Expander"],
+        1.0,
+    ),
+    ParamSpec::new(
+        "ratio",
+        "Ratio",
+        Unit::Ratio,
+        1.0,
+        50.0,
+        4.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "knee",
+        "Knee",
+        Unit::Decibels,
+        0.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("trigger", "Trigger", &["Input", "Key"], 0.0),
+    ParamSpec::choice(
+        "sidechain_slope",
+        "Sidechain Slope",
+        &["12 dB/oct", "24 dB/oct", "48 dB/oct"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
     ),
 ];
 
@@ -12793,7 +13182,7 @@ pub const ROSTER_SIZE: usize = 93;
 /// its Trigger says so. `resonance` since TASK-631: its key drives detection. `eq` since
 /// TASK-621: its dynamic and spectral bands may listen to a key. `limiter` since TASK-624: an
 /// outside key triggers it (stem mastering). `multiband` (a key per band) and `de_esser` since
-/// TASK-625 and TASK-626.
+/// TASK-625 and TASK-626. `gate` and `smart_gate` since TASK-627: opened by a key.
 const KEYED: &[&str] = &[
     "eq",
     "ducker",
@@ -12804,6 +13193,8 @@ const KEYED: &[&str] = &[
     "limiter",
     "multiband",
     "de_esser",
+    "gate",
+    "smart_gate",
 ];
 
 /// ⛔ **Whether the device `type_id` names has a side-chain input** — answered
@@ -13240,6 +13631,7 @@ mod buildable {
         // ▶ + Wavelyne EQ (TASK-621): its dynamic and spectral bands' key.
         // ▶ + Wavelyne Limiter (TASK-624): an outside key triggers it (stem mastering).
         // ▶ + Wavelyne Multiband (a key per band) and Wavelyne De-Esser (TASK-625, TASK-626).
+        // ▶ + Wavelyne Gate and Wavelyne Smart Gate (TASK-627): opened by a key.
         assert_eq!(
             keyed,
             [
@@ -13247,9 +13639,11 @@ mod buildable {
                 "compressor",
                 "bus_compressor",
                 "multiband",
+                "gate",
                 "ducker",
                 "limiter",
                 "de_esser",
+                "smart_gate",
                 "kick_carve",
                 "resonance"
             ]

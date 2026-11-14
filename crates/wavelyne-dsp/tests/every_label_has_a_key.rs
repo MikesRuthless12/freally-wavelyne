@@ -243,7 +243,16 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Frequency and Q, and bands 1–6's Range and Trigger, the compressors', the EQ's, the
         // Limiter's and the Clipper's), and less Shape Sense, which Voice Sense replaced.
         // Translated in the fragment `m12-multiband-deesser.json`.
-        2_127,
+        // ⚠ +23 with Wavelyne Gate, Wavelyne Smart Gate and Wavelyne Transient Shaper (TASK-627,
+        // TASK-630): Style, Trigger, Stereo Link, Channels, Sidechain Slope, Wet Level, Dry Level,
+        // Note Trigger; Attack Shape, Attack Time, Sustain Shape, Sustain Time, Attack and Sustain
+        // Sensitivity, Guard Mode, Auto Pad, Bands, Band 1–4 Attack, Sensitivity and Active,
+        // Precision, Recovery Tilt, Window Size, Detect Low Cut, Detect High Cut, Detector Tilt,
+        // Stereo Lean and Delta (Knee, Ratio, Mix, Mode, Oversampling, Update Rate and Crossover 1–3
+        // were already labels) — 37, less the fourteen counted above with the same meaning: Style,
+        // Trigger, Stereo Link, Channels, Dry Level, Precision, Stereo Lean, Detector Tilt, Delta,
+        // Bands and Band 1–4 Attack. Translated in the fragment `m12-gates-transients.json`.
+        2_150,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
