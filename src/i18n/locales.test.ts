@@ -1548,6 +1548,44 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.echo': ['de', 'nl', 'pl'],
   'controlLabels.transport': ['fr', 'nl'],
   'controlLabels.softClip': ['id'],
+  // ── Wavelyne Multiband and Wavelyne De-Esser (TASK-625, TASK-626) ──────
+  //
+  // Bands 5 and 6 and each band's appended controls say what the plain words say above, in the
+  // same languages: *Crossover 5* as `crossover3`; *Band* the German, Dutch, Indonesian and
+  // Turkish word (as `band1Gain`), with *Knee* and *Lookahead* as `knee` and `lookahead`;
+  // German's *Ratio Down* and *Ratio Up* as `ratioDown` and `ratioUp`; and Indonesian's *Mode*
+  // as `mode`, with *Mid/Side* the stereo jargon it keeps.
+  'controlLabels.crossover5': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.band5RatioDown': ['de'],
+  'controlLabels.band5RatioUp': ['de'],
+  'controlLabels.band5': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band6RatioDown': ['de'],
+  'controlLabels.band6RatioUp': ['de'],
+  'controlLabels.band6': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band1Knee': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band1Lookahead': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band2Knee': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band2Lookahead': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band3Knee': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band3Lookahead': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band4Knee': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band4Lookahead': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band5Knee': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band5Lookahead': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band6Knee': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band6Lookahead': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band1Mode': ['id'],
+  'controlLabels.band1MidSide': ['id'],
+  'controlLabels.band2Mode': ['id'],
+  'controlLabels.band2MidSide': ['id'],
+  'controlLabels.band3Mode': ['id'],
+  'controlLabels.band3MidSide': ['id'],
+  'controlLabels.band4Mode': ['id'],
+  'controlLabels.band4MidSide': ['id'],
+  'controlLabels.band5Mode': ['id'],
+  'controlLabels.band5MidSide': ['id'],
+  'controlLabels.band6Mode': ['id'],
+  'controlLabels.band6MidSide': ['id'],
 };
 
 /**

@@ -1090,6 +1090,114 @@ impl DcBlocker {
     }
 }
 
+/// ⛔ **A shelf or a bell whose GAIN moves every sample** — TASK-625 and TASK-626: `Wavelyne
+/// Multiband`'s adaptive phase (a cascade of shelves, one at each crossover) and its floating
+/// bands, and `Wavelyne De-Esser`'s reductions, each a gain that a detector moves sample by
+/// sample.
+///
+/// ▶ A whole design is a `tan` and a `powf`; these take a design made ONCE at 0 dB (so `g` holds
+/// the prewarped frequency and `k` the damping) and move only what the gain moves — a square
+/// root and a few multiplies, the [`Coefficients::normalised_band_pass`] trick for three more
+/// shapes. ⚠ `amplitude` is [`Band::coefficients`]' `a`: the square root of the linear gain.
+/// ⛔ At an amplitude of exactly 1 each is the identity, to the bit: `m0` is 1 and the other two
+/// mixes are 0.
+impl Coefficients {
+    /// The low shelf this was designed as (at 0 dB), at `amplitude`.
+    #[must_use]
+    pub fn low_shelf_moved(self, amplitude: f64) -> Self {
+        let a = amplitude.max(1e-9);
+        Self {
+            g: self.g / a.sqrt(),
+            k: self.k,
+            m0: 1.0,
+            m1: self.k * (a - 1.0),
+            m2: a.mul_add(a, -1.0),
+        }
+    }
+
+    /// The high shelf this was designed as (at 0 dB), at `amplitude`.
+    #[must_use]
+    pub fn high_shelf_moved(self, amplitude: f64) -> Self {
+        let a = amplitude.max(1e-9);
+        Self {
+            g: self.g * a.sqrt(),
+            k: self.k,
+            m0: a * a,
+            m1: self.k * (1.0 - a) * a,
+            m2: a.mul_add(-a, 1.0),
+        }
+    }
+
+    /// The bell this was designed as (at 0 dB), at `amplitude`.
+    #[must_use]
+    pub fn bell_moved(self, amplitude: f64) -> Self {
+        let a = amplitude.max(1e-9);
+        let k = self.k / a;
+        Self {
+            g: self.g,
+            k,
+            m0: 1.0,
+            m1: k * a.mul_add(a, -1.0),
+            m2: 0.0,
+        }
+    }
+}
+
+#[cfg(test)]
+mod moved_tests {
+    use super::*;
+
+    #[test]
+    fn a_moved_shelf_or_bell_is_the_one_designed_at_that_gain() {
+        // ⛔ The moved forms against a whole design at the same gain, and the identity at 0 dB.
+        let rate = 48_000.0;
+        for gain_db in [-24.0, -6.0, 0.0, 3.0, 12.0] {
+            let a = 10.0_f64.powf(gain_db / 40.0);
+            for (moved, designed) in [
+                (
+                    Band::low_shelf(300.0, 0.7, 0.0)
+                        .coefficients(rate)
+                        .low_shelf_moved(a),
+                    Band::low_shelf(300.0, 0.7, gain_db).coefficients(rate),
+                ),
+                (
+                    Band::high_shelf(5_000.0, 0.9, 0.0)
+                        .coefficients(rate)
+                        .high_shelf_moved(a),
+                    Band::high_shelf(5_000.0, 0.9, gain_db).coefficients(rate),
+                ),
+                (
+                    Band::bell(1_200.0, 2.0, 0.0)
+                        .coefficients(rate)
+                        .bell_moved(a),
+                    Band::bell(1_200.0, 2.0, gain_db).coefficients(rate),
+                ),
+            ] {
+                for probe in [40.0, 300.0, 1_200.0, 5_000.0, 16_000.0] {
+                    let (m, d) = (
+                        moved.magnitude_db_at(probe, rate),
+                        designed.magnitude_db_at(probe, rate),
+                    );
+                    assert!(
+                        (m - d).abs() < 1e-9,
+                        "{gain_db} dB at {probe} Hz: {m} against {d}"
+                    );
+                }
+            }
+        }
+        // ⚠ At 0 dB the sample comes back to the bit.
+        let mut svf = Svf::default();
+        svf.set_coefficients(
+            Band::low_shelf(300.0, 0.7, 0.0)
+                .coefficients(rate)
+                .low_shelf_moved(1.0),
+        );
+        for x in [0.1, -0.73, 0.333_333_3, 1.0e-7] {
+            assert_eq!(svf.process(x).to_bits(), x.to_bits());
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

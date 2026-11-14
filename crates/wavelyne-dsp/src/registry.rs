@@ -1882,7 +1882,14 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// quench's controls, in panel order.
+/// `Wavelyne De-Esser`'s controls, in panel order.
+///
+/// ⛔ **TASK-626**: Mode gained Highs (appended; an old project's Split and Wide are what they
+/// were), `shape_sense` became Voice Sense (its id kept: the detector it tuned is gone — the
+/// patents file's D4 — and the voice detection's strictness took its place), and nine controls
+/// were appended after Mix, each defaulting to what the device did before (Level detection, no
+/// lookahead, linked, stereo, the input, a band-pass, no full band, no oversampling, the
+/// minimum-phase split).
 const DE_ESSER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "threshold",
@@ -1924,10 +1931,10 @@ const DE_ESSER_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         2,
     ),
-    ParamSpec::choice("mode", "Mode", &["Split", "Wide"], 0.0),
+    ParamSpec::choice("mode", "Mode", &["Split", "Wide", "Highs"], 0.0),
     ParamSpec::new(
         "shape_sense",
-        "Shape Sense",
+        "Voice Sense",
         Unit::Percent,
         0.0,
         100.0,
@@ -1966,6 +1973,48 @@ const DE_ESSER_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
+    // ── TASK-626, appended ────────────────────────────────────────────────
+    ParamSpec::choice("detection", "Detection", &["Level", "Voice"], 0.0),
+    ParamSpec::new(
+        "lookahead",
+        "Lookahead",
+        Unit::Milliseconds,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "stereo_link",
+        "Stereo Link",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("channels", "Channels", &["Stereo", "Mid", "Side"], 0.0),
+    ParamSpec::choice("trigger", "Trigger", &["Input", "Key"], 0.0),
+    ParamSpec::choice(
+        "detect_shape",
+        "Detect Shape",
+        &["Band-Pass", "High-Pass"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "full_band",
+        "Full Band",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("oversampling", "Oversampling", &["Off", "2x", "4x"], 0.0),
+    ParamSpec::choice("split_phase", "Split Phase", &["Minimum", "Linear"], 0.0),
 ];
 
 /// triode's controls, in panel order.
@@ -2795,6 +2844,232 @@ const MODELLED_SYNTH_PARAMS: &[ParamSpec] = with_macro_row![
     envelope_param!(trigger, "pan", "Pan"),
 ];
 
+/// ⛔ **`Wavelyne Multiband`'s controls, its appended per-band blocks generated** — TASK-625.
+///
+/// ▶ Six bands' seventeen appended controls and bands 5 and 6's first blocks, written out by
+/// hand, are a hundred and sixteen chances to point band 4's link at band 5's; one definition
+/// expanded per band is none. `late` lists the bands whose first block comes after the globals
+/// (5 and 6); `extra` each band and where its floating centre sits by default.
+macro_rules! multiband_params {
+    ([$($head:expr),* $(,)?]; late: $($late:literal),+; extra: $($band:literal => $centre:expr),+ $(,)?) => {
+        &[
+            $($head,)*
+            $(
+                ParamSpec::new(
+                    concat!("band", $late, "_threshold"),
+                    concat!("Band ", $late, " Threshold"),
+                    Unit::Decibels,
+                    -60.0,
+                    0.0,
+                    -18.0,
+                    Taper::Linear,
+                    1,
+                ),
+                ParamSpec::new(
+                    concat!("band", $late, "_ratio_down"),
+                    concat!("Band ", $late, " Ratio Down"),
+                    Unit::Ratio,
+                    1.0,
+                    20.0,
+                    2.0,
+                    Taper::Logarithmic,
+                    2,
+                ),
+                ParamSpec::new(
+                    concat!("band", $late, "_ratio_up"),
+                    concat!("Band ", $late, " Ratio Up"),
+                    Unit::Ratio,
+                    1.0,
+                    10.0,
+                    1.0,
+                    Taper::Logarithmic,
+                    2,
+                ),
+                ParamSpec::new(
+                    concat!("band", $late, "_attack"),
+                    concat!("Band ", $late, " Attack"),
+                    Unit::Milliseconds,
+                    0.1,
+                    300.0,
+                    10.0,
+                    Taper::Logarithmic,
+                    2,
+                ),
+                ParamSpec::new(
+                    concat!("band", $late, "_release"),
+                    concat!("Band ", $late, " Release"),
+                    Unit::Milliseconds,
+                    5.0,
+                    2_000.0,
+                    150.0,
+                    Taper::Logarithmic,
+                    0,
+                ),
+                ParamSpec::new(
+                    concat!("band", $late, "_gain"),
+                    concat!("Band ", $late, " Gain"),
+                    Unit::Decibels,
+                    -24.0,
+                    24.0,
+                    0.0,
+                    Taper::Linear,
+                    1,
+                ),
+                ParamSpec::choice(
+                    concat!("band", $late, "_state"),
+                    concat!("Band ", $late),
+                    MULTIBAND_STATES,
+                    0.0,
+                ),
+            )+
+            $(
+                ParamSpec::new(
+                    concat!("band", $band, "_knee"),
+                    concat!("Band ", $band, " Knee"),
+                    Unit::Decibels,
+                    0.0,
+                    24.0,
+                    6.0,
+                    Taper::Linear,
+                    1,
+                ),
+                ParamSpec::new(
+                    concat!("band", $band, "_range"),
+                    concat!("Band ", $band, " Range"),
+                    Unit::Decibels,
+                    0.0,
+                    60.0,
+                    60.0,
+                    Taper::Linear,
+                    1,
+                ),
+                ParamSpec::choice(
+                    concat!("band", $band, "_mode"),
+                    concat!("Band ", $band, " Mode"),
+                    &["Compress", "Expand"],
+                    0.0,
+                ),
+                ParamSpec::new(
+                    concat!("band", $band, "_gap"),
+                    concat!("Band ", $band, " Gap"),
+                    Unit::Decibels,
+                    0.0,
+                    48.0,
+                    0.0,
+                    Taper::Linear,
+                    1,
+                ),
+                ParamSpec::choice(
+                    concat!("band", $band, "_down"),
+                    concat!("Band ", $band, " Down"),
+                    &["Off", "On"],
+                    1.0,
+                ),
+                ParamSpec::choice(
+                    concat!("band", $band, "_up"),
+                    concat!("Band ", $band, " Up"),
+                    &["Off", "On"],
+                    1.0,
+                ),
+                ParamSpec::new(
+                    concat!("band", $band, "_lookahead"),
+                    concat!("Band ", $band, " Lookahead"),
+                    Unit::Percent,
+                    0.0,
+                    100.0,
+                    100.0,
+                    Taper::Linear,
+                    0,
+                ),
+                ParamSpec::choice(
+                    concat!("band", $band, "_floating"),
+                    concat!("Band ", $band, " Floating"),
+                    &["Off", "On"],
+                    0.0,
+                ),
+                ParamSpec::new(
+                    concat!("band", $band, "_frequency"),
+                    concat!("Band ", $band, " Frequency"),
+                    Unit::Hertz,
+                    20.0,
+                    20_000.0,
+                    $centre,
+                    Taper::Logarithmic,
+                    0,
+                ),
+                ParamSpec::new(
+                    concat!("band", $band, "_q"),
+                    concat!("Band ", $band, " Q"),
+                    Unit::None,
+                    0.3,
+                    40.0,
+                    1.0,
+                    Taper::Logarithmic,
+                    2,
+                ),
+                ParamSpec::choice(
+                    concat!("band", $band, "_trigger"),
+                    concat!("Band ", $band, " Trigger"),
+                    &["Input", "Key"],
+                    0.0,
+                ),
+                ParamSpec::choice(
+                    concat!("band", $band, "_detect"),
+                    concat!("Band ", $band, " Detect"),
+                    &["Band", "Wide", "Free"],
+                    0.0,
+                ),
+                ParamSpec::new(
+                    concat!("band", $band, "_detect_low"),
+                    concat!("Band ", $band, " Detect Low"),
+                    Unit::Hertz,
+                    20.0,
+                    20_000.0,
+                    200.0,
+                    Taper::Logarithmic,
+                    0,
+                ),
+                ParamSpec::new(
+                    concat!("band", $band, "_detect_high"),
+                    concat!("Band ", $band, " Detect High"),
+                    Unit::Hertz,
+                    20.0,
+                    20_000.0,
+                    5_000.0,
+                    Taper::Logarithmic,
+                    0,
+                ),
+                ParamSpec::new(
+                    concat!("band", $band, "_link"),
+                    concat!("Band ", $band, " Link"),
+                    Unit::Percent,
+                    0.0,
+                    100.0,
+                    100.0,
+                    Taper::Linear,
+                    0,
+                ),
+                ParamSpec::choice(
+                    concat!("band", $band, "_channels"),
+                    concat!("Band ", $band, " Channels"),
+                    &["Stereo", "Mid", "Side"],
+                    0.0,
+                ),
+                ParamSpec::new(
+                    concat!("band", $band, "_mid_side"),
+                    concat!("Band ", $band, " Mid/Side"),
+                    Unit::Percent,
+                    -100.0,
+                    100.0,
+                    0.0,
+                    Taper::Linear,
+                    0,
+                ),
+            )+
+        ]
+    };
+}
+
 /// `Wavelyne Multiband`'s controls: three crossovers, then a block of seven per band, then
 /// the two global ones.
 ///
@@ -2806,7 +3081,12 @@ const MODELLED_SYNTH_PARAMS: &[ParamSpec] = with_macro_row![
 /// ⚠ **Ratio Up defaults to 1:1**, which is off. Upward compression is the half
 /// of this device that flatters a mix and ruins one, and a producer who opens it
 /// should hear their own signal until they ask for something else.
-const MULTIBAND_PARAMS: &[ParamSpec] = &[
+///
+/// ⛔ **TASK-625 appended, never reordered**: the globals after Output, then bands 5 and 6's
+/// first blocks (the seven bands 1–4 have), then a block of seventeen per band for all six
+/// (`devices::multiband::extra_base`). Every appended default is what the device did before, so an
+/// old project opens sounding as it did.
+const MULTIBAND_PARAMS: &[ParamSpec] = multiband_params!([
     ParamSpec::new(
         "crossover_1",
         "Crossover 1",
@@ -3105,14 +3385,138 @@ const MULTIBAND_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
-];
+    // ── TASK-625: the globals ─────────────────────────────────────────────
+    ParamSpec::new("bands", "Bands", Unit::Count, 1.0, 6.0, 4.0, Taper::Linear, 0),
+    ParamSpec::new(
+        "crossover_4",
+        "Crossover 4",
+        Unit::Hertz,
+        1_000.0,
+        18_000.0,
+        9_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover_5",
+        "Crossover 5",
+        Unit::Hertz,
+        2_000.0,
+        20_000.0,
+        14_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice(
+        "crossover_phase",
+        "Crossover Phase",
+        &["Minimum", "Linear", "Adaptive"],
+        0.0,
+    ),
+    ParamSpec::choice(
+        "slope",
+        "Slope",
+        &["6 dB/oct", "12 dB/oct", "24 dB/oct", "36 dB/oct", "48 dB/oct"],
+        2.0,
+    ),
+    ParamSpec::choice("oversampling", "Oversampling", &["Off", "2x", "4x"], 0.0),
+    ParamSpec::new(
+        "lookahead",
+        "Lookahead",
+        Unit::Milliseconds,
+        0.0,
+        20.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("listen", "Listen", &["Off", "Trigger", "Delta"], 0.0),
+    ParamSpec::choice("mode", "Mode", &["Multiband", "Up and Down"], 0.0),
+    ParamSpec::new(
+        "depth",
+        "Depth",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "time",
+        "Time",
+        Unit::Percent,
+        10.0,
+        1_000.0,
+        100.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "input",
+        "Input",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "upward",
+        "Upward",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "downward",
+        "Downward",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "threshold_offset",
+        "Threshold Offset",
+        Unit::Decibels,
+        -30.0,
+        30.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "range_offset",
+        "Range Offset",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice(
+        "release_mode",
+        "Release Mode",
+        &["Manual", "Auto", "Dense", "Smooth"],
+        0.0,
+    ),
+]; late: 5, 6; extra: 1 => 100.0, 2 => 400.0, 3 => 1_600.0, 4 => 5_000.0, 5 => 8_000.0, 6 => 12_000.0);
 
 /// What an `Wavelyne Multiband` band's state selector offers.
 ///
 /// ⚠ **Not a switch**, so `Params::on` is not what reads it — and "Off" is not
-/// one of the three, because a band is never off: it is heard, silenced, or the
-/// only one heard.
-const MULTIBAND_STATES: &[&str] = &["Normal", "Mute", "Solo"];
+/// one of them, because a band is never off: it is heard, silenced, the only
+/// one heard, or heard untouched. ⚠ "Bypass" appended by TASK-625 (an old
+/// project's 0, 1 and 2 mean what they did).
+const MULTIBAND_STATES: &[&str] = &["Normal", "Mute", "Solo", "Bypass"];
 
 /// ⛔ **The sync divisions every tempo-locked device in the crate offers.**
 ///
@@ -11130,7 +11534,7 @@ pub const ALL: &[DeviceSpec] = &[
     DeviceSpec {
         type_id: "multiband",
         name: "Wavelyne Multiband",
-        what_it_is: "four-band multiband dynamics",
+        what_it_is: "multiband compressor and expander, up to six bands, floating bands, upward and downward",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
@@ -11211,7 +11615,7 @@ pub const ALL: &[DeviceSpec] = &[
     DeviceSpec {
         type_id: "de_esser",
         name: "Wavelyne De-Esser",
-        what_it_is: "de-esser with sibilance detector",
+        what_it_is: "de-esser that finds each s by the voice around it, or by level",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
@@ -12388,7 +12792,8 @@ pub const ROSTER_SIZE: usize = 93;
 /// ⚠ `compressor` and `bus_compressor` since TASK-622 and TASK-623: each listens to a key when
 /// its Trigger says so. `resonance` since TASK-631: its key drives detection. `eq` since
 /// TASK-621: its dynamic and spectral bands may listen to a key. `limiter` since TASK-624: an
-/// outside key triggers it (stem mastering).
+/// outside key triggers it (stem mastering). `multiband` (a key per band) and `de_esser` since
+/// TASK-625 and TASK-626.
 const KEYED: &[&str] = &[
     "eq",
     "ducker",
@@ -12397,6 +12802,8 @@ const KEYED: &[&str] = &[
     "bus_compressor",
     "resonance",
     "limiter",
+    "multiband",
+    "de_esser",
 ];
 
 /// ⛔ **Whether the device `type_id` names has a side-chain input** — answered
@@ -12832,14 +13239,17 @@ mod buildable {
         // ▶ + Wavelyne Resonance (TASK-631, TASK-632): its key drives detection.
         // ▶ + Wavelyne EQ (TASK-621): its dynamic and spectral bands' key.
         // ▶ + Wavelyne Limiter (TASK-624): an outside key triggers it (stem mastering).
+        // ▶ + Wavelyne Multiband (a key per band) and Wavelyne De-Esser (TASK-625, TASK-626).
         assert_eq!(
             keyed,
             [
                 "eq",
                 "compressor",
                 "bus_compressor",
+                "multiband",
                 "ducker",
                 "limiter",
+                "de_esser",
                 "kick_carve",
                 "resonance"
             ]

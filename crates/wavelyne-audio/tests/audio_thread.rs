@@ -4616,6 +4616,145 @@ fn the_low_end_pair_allocates_nothing_on_its_own_paths() {
 }
 
 #[test]
+fn the_multiband_and_the_de_esser_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-625 and TASK-626: `no_alloc` over every new process path** — Wavelyne
+    // Multiband in each crossover phase (the linear phase's frames included), six bands, floating
+    // ones, expansion, each trigger region and the key, mid and side bands, every release law,
+    // lookahead, 2× and 4×, listening, the up-and-down mode; Wavelyne De-Esser in Level and
+    // Voice detection (the voice frames, YIN, the decision), Split, Wide and Highs, full band, the
+    // key, mid and side, lookahead, 2× and 4×, both listens — every control turned ON THE AUDIO
+    // THREAD between blocks, HEARING A KEY, as an automation lane and a routed key would. ⚠ Each
+    // device warmed outside the window.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let multiband_steps: &[(&str, f64)] = &[
+        ("bands", 6.0),
+        ("band2_ratio_up", 3.0),
+        ("band3_threshold", -40.0),
+        ("crossover_phase", 1.0),
+        ("slope", 4.0),
+        ("band5_floating", 1.0),
+        ("band5_ratio_down", 8.0),
+        ("band5_threshold", -50.0),
+        ("crossover_phase", 2.0),
+        ("band2_mode", 1.0),
+        ("band2_channels", 1.0),
+        ("band4_channels", 2.0),
+        ("band6_mid_side", -60.0),
+        ("band3_link", 30.0),
+        ("band1_trigger", 1.0),
+        ("band4_detect", 1.0),
+        ("band6_detect", 2.0),
+        ("release_mode", 1.0),
+        ("release_mode", 2.0),
+        ("release_mode", 3.0),
+        ("lookahead", 12.0),
+        ("band3_lookahead", 40.0),
+        ("oversampling", 1.0),
+        ("crossover_phase", 1.0),
+        ("oversampling", 2.0),
+        ("crossover_phase", 0.0),
+        ("band2_state", 2.0),
+        ("listen", 1.0),
+        ("listen", 2.0),
+        ("listen", 0.0),
+        ("band2_state", 3.0),
+        ("crossover_phase", 2.0),
+        ("band1_state", 1.0),
+        ("mode", 1.0),
+        ("depth", 180.0),
+        ("time", 400.0),
+        ("input", 6.0),
+        ("upward", 50.0),
+        ("slope", 0.0),
+        ("oversampling", 0.0),
+        ("bands", 1.0),
+    ];
+    let de_esser_steps: &[(&str, f64)] = &[
+        ("threshold", -40.0),
+        ("detection", 1.0),
+        ("mode", 1.0),
+        ("mode", 2.0),
+        ("full_band", 50.0),
+        ("split_phase", 1.0),
+        ("lookahead", 8.0),
+        ("trigger", 1.0),
+        ("channels", 1.0),
+        ("channels", 2.0),
+        ("stereo_link", 20.0),
+        ("channels", 0.0),
+        ("detect_shape", 1.0),
+        ("oversampling", 1.0),
+        ("oversampling", 2.0),
+        ("mode", 0.0),
+        ("threshold", -60.0),
+        ("listen", 1.0),
+        ("listen", 2.0),
+        ("detection", 0.0),
+        ("shape_sense", 100.0),
+        ("oversampling", 0.0),
+    ];
+    for (type_id, steps) in [("multiband", multiband_steps), ("de_esser", de_esser_steps)] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut key = vec![0.0_f64; FRAMES];
+        let mut phase = 0.0_f64;
+        let mut seed = 0x9e37_79b9_u32;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (180.0 + 40.0 * (core::f64::consts::TAU * t).sin()) / 48_000.0;
+                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                let hiss = (f64::from(seed >> 8) / f64::from(1_u32 << 24) - 0.5) * 0.4;
+                // ⚠ A voice with an "s" every quarter second, so the de-esser's voice frames find
+                // both kinds.
+                let s = if (block * FRAMES + n) % 12_000 < 2_400 {
+                    hiss
+                } else {
+                    0.0
+                };
+                let x = 0.4 * (core::f64::consts::TAU * phase).sin() + s;
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.7 * x - 0.1 * s;
+                key[n] = 0.5 * (core::f64::consts::TAU * phase * 2.0).sin();
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process_keyed(&mut frame, [&key[..], &key[..]]);
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..4 {
+                    run(&mut device, 8 + at * 4 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}
+
+#[test]
 fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
     // ⛔⛔ **TASK-661's Verify: `no_alloc` at full polyphony** — 32 voices of three oscillators of
     // sixteen copies each, 4× oversampled, every source on (the sub, the noise), both filters in

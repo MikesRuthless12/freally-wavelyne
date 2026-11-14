@@ -338,11 +338,42 @@ impl Oversampler {
             return Ok(());
         }
 
-        let frames = block.len();
-        let mut length = self.interpolate_all(block);
-
+        let length = self.up(block)?;
         kernel(&mut self.scratch[..length]);
+        self.down(block);
+        Ok(())
+    }
 
+    /// ⛔ **The way up only** — `block` interpolated into this oversampler's own buffer, which
+    /// [`Self::high`] then lends out; answers the high-rate length. ⚠ For a device whose two
+    /// lanes must be worked TOGETHER at the high rate (a linked detector, a mid/side band:
+    /// TASK-625's `Wavelyne Multiband`), which one [`Self::run`] per lane cannot do: up each
+    /// lane, work both, then [`Self::down`] each. [`Self::run`] is exactly these three.
+    ///
+    /// # Errors
+    ///
+    /// [`OversampleError::BlockTooLong`], as [`Self::run`].
+    pub fn up(&mut self, block: &[f64]) -> Result<usize, OversampleError> {
+        if block.len() > self.max_block {
+            return Err(OversampleError::BlockTooLong {
+                got: block.len(),
+                max: self.max_block,
+            });
+        }
+        Ok(self.interpolate_all(block))
+    }
+
+    /// The high-rate stream [`Self::up`] left, `length` samples of it, to be worked in place.
+    pub fn high(&mut self, length: usize) -> &mut [f64] {
+        let length = length.min(self.scratch.len());
+        &mut self.scratch[..length]
+    }
+
+    /// ⛔ **The way down only** — the high-rate stream decimated back into `block`, which must
+    /// be the block [`Self::up`] was handed (its length is what is read).
+    pub fn down(&mut self, block: &mut [f64]) {
+        let frames = block.len().min(self.max_block);
+        let mut length = frames * self.factor;
         for stage in self.stages.iter_mut().rev() {
             decimate(
                 stage,
@@ -354,8 +385,7 @@ impl Oversampler {
             length /= 2;
             self.scratch[..length].copy_from_slice(&self.staging[..length]);
         }
-        block.copy_from_slice(&self.scratch[..frames]);
-        Ok(())
+        block[..frames].copy_from_slice(&self.scratch[..frames]);
     }
 
     /// Every stage's interpolator over `block`, leaving the oversampled

@@ -542,11 +542,14 @@ fn highs(x: &[f64], mask: &[bool], want: bool) -> f64 {
 fn the_de_esser_takes_the_s_and_leaves_the_voice() {
     let (voice, s, mask) = sibilant_voice();
     let input: Vec<f64> = voice.iter().zip(&s).map(|(v, s)| v + s).collect();
+    // ⚠ TASK-626: the Threshold is an absolute band level now (the patents file's D4 replaced the
+    // detector whose Threshold measured the band's share of the sound), so the matched 6 dB is set
+    // by Range with the "s" well over a −40 dB threshold, rather than by a share's threshold.
     let mut de_esser = device(
         "de_esser",
         &[
-            ("threshold", -0.89),
-            ("range", 12.0),
+            ("threshold", -30.0),
+            ("range", 8.0),
             ("frequency", 7000.0),
             ("width", 1.4),
             ("mode", 0.0),

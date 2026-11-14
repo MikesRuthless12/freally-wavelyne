@@ -51,6 +51,8 @@ pub mod complex;
 pub mod contour;
 /// ⛔ The convolver at zero latency and its impulses, written once (TASK-671).
 pub mod convolve;
+/// ⛔ Band splitting three ways — `Wavelyne Multiband`'s crossovers (TASK-625).
+pub(crate) mod crossover;
 pub mod delay;
 pub mod device;
 pub mod devices;

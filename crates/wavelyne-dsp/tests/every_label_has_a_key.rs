@@ -233,7 +233,17 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Echo High Cut, Echo Routing, Echo Offset, Transport and Stop Time (Mode, Curve, Release,
         // High Cut, Auto Gain, Saturation, Sync, Echo Mix and Echo Feedback were already labels).
         // Translated in the fragment `m13-tape-clipper.json`, merged by the coordinator.
-        2_032,
+        // ⚠ +95 with Wavelyne Multiband and Wavelyne De-Esser (TASK-625, TASK-626): the
+        // multiband's Bands, Crossover 4 and 5, Crossover Phase, Upward, Downward, Threshold Offset,
+        // Range Offset and Release Mode, bands 5 and 6's seven, and each band's appended block
+        // (Band N Knee … Band N Mid/Side; bands 1–4's Frequency and Q were the EQ's); the
+        // de-esser's Detection, Stereo Link, Channels, Trigger, Detect Shape, Full Band, Split
+        // Phase and Voice Sense — 125, less the 29 already counted above (Bands, Crossover 4,
+        // Stereo Link, Channels, Trigger, bands 5 and 6's Threshold, Attack, Release, Gain,
+        // Frequency and Q, and bands 1–6's Range and Trigger, the compressors', the EQ's, the
+        // Limiter's and the Clipper's), and less Shape Sense, which Voice Sense replaced.
+        // Translated in the fragment `m12-multiband-deesser.json`.
+        2_127,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

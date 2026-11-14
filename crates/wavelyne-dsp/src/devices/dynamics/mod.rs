@@ -527,9 +527,20 @@ mod tests {
                 "release",
                 "listen",
                 "mix",
+                // ⛔ TASK-626, appended.
+                "detection",
+                "lookahead",
+                "stereo_link",
+                "channels",
+                "trigger",
+                "detect_shape",
+                "full_band",
+                "oversampling",
+                "split_phase",
             ],
         );
         assert_eq!(de_esser::MIX, 9);
+        assert_eq!(de_esser::SPLIT_PHASE, 18);
     }
 
     #[test]
