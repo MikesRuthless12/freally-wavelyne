@@ -218,8 +218,9 @@ struct Line {
     /// ⛔ The sinc head's weights, kept while the read's fraction holds (TASK-424): the read
     /// through the diffusers, and the direct read.
     sinc: [SincKernel; 2],
-    /// Each extra tap's Lagrange weights, kept likewise.
-    taps: [LagrangeKernel; MAX_TAPS],
+    /// ⚠ The read's Lagrange weights while a slot moves the time (a sinc kernel solved afresh
+    /// every frame is a thousand transcendental steps a read).
+    moving: LagrangeKernel,
     /// The taps' tone.
     tone: Svf,
     /// The taps' smear.
@@ -248,7 +249,7 @@ impl Line {
             high_cut: Svf::default(),
             filters: [FilterState::default(); FILTERS],
             sinc: [SincKernel::new(), SincKernel::new()],
-            taps: [LagrangeKernel::new(); MAX_TAPS],
+            moving: LagrangeKernel::new(),
             tone: Svf::default(),
             smear: Diffuser::new(48_000.0),
             crush: (0.0, 0.0),
@@ -828,6 +829,8 @@ impl Delay {
         };
         let grain = self.grain();
         let shifting = set.pitch.0 != [0.0; 2];
+        // ⚠ A slot moving a line's time this tick (or the last).
+        let modulating = targets != [0.0; 2] || self.offsets != [0.0; 2];
         // ⛔ The shifter is half a grain late: the line is read that much sooner, and when the
         // shift is after the loop what goes round is held back by as much again.
         let pitch_latency = if shifting { grain / 2.0 + 2.0 } else { 0.0 };
@@ -941,9 +944,15 @@ impl Delay {
                 // Diffusion of zero it reads the line direct instead.
                 let compensated = time - 1.0 - diffuser_delay;
                 let [through, direct] = &mut line.sinc;
-                let mut diffused = line
-                    .line
-                    .read_sinc_kept(compensated.max(SHORTEST_READ), through);
+                // ⚠ While a slot moves the time the read's fraction changes every frame: the
+                // Lagrange head then, its six weights solved a frame, never the sinc's sixty-four.
+                let mut diffused = if modulating {
+                    line.line
+                        .read_kept(compensated.max(SHORTEST_READ), &mut line.moving)
+                } else {
+                    line.line
+                        .read_sinc_kept(compensated.max(SHORTEST_READ), through)
+                };
                 if old > 0.0 {
                     // ⚠ A fade's old read, while it lasts.
                     let earlier =
@@ -954,6 +963,8 @@ impl Delay {
                 diffused = line.diffuser.process(diffused);
                 let mut wet = if compensated >= SHORTEST_READ || set.diffusion > 0.0 {
                     diffused
+                } else if modulating {
+                    line.line.read_kept(time - 1.0, &mut line.moving)
                 } else {
                     line.line.read_sinc_kept(time - 1.0, direct)
                 };
@@ -1004,7 +1015,7 @@ impl Delay {
                         } * taps.at[tap]
                             + if taps.drawn { 0.0 } else { set.pre };
                         let at = (place - 1.0 - smear_delay - pitch_latency).max(2.0);
-                        let read = line.line.read_kept(at, &mut line.taps[tap]) * taps.gain[tap];
+                        let read = line.line.read_hermite(at) * taps.gain[tap];
                         tapped[0] += read * mixes[tap][which][0];
                         tapped[1] += read * mixes[tap][which][1];
                     }

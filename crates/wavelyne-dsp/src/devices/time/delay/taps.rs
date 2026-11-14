@@ -236,6 +236,10 @@ pub(super) struct Chop {
     loud: bool,
     /// The gain, smoothed so a square never clicks.
     gain: f64,
+    /// The rate the poles below were solved for.
+    rate: f64,
+    /// The onset envelope's 30 ms fall and the gain's 2 ms glide, a sample.
+    poles: (f64, f64),
 }
 
 impl Chop {
@@ -251,6 +255,8 @@ impl Chop {
             envelope: 0.0,
             loud: false,
             gain: 1.0,
+            rate: 0.0,
+            poles: (0.0, 0.0),
         }
     }
 
@@ -267,7 +273,13 @@ impl Chop {
     /// `hz` the LFO's rate (or one over the envelope's time), `level` the input's peak.
     pub(super) fn advance(&mut self, shape: usize, depth: f64, hz: f64, level: f64, rate: f64) -> f64 {
         let step = 1.0 / rate.max(1.0);
-        let fall = (-1.0 / (0.03 * rate.max(1.0))).exp();
+        if rate != self.rate {
+            // ⚠ Solved when the rate changes: a frame pays a compare, not two `exp`s.
+            let rate = rate.max(1.0);
+            self.rate = rate;
+            self.poles = ((-1.0 / (0.03 * rate)).exp(), (-1.0 / (0.002 * rate)).exp());
+        }
+        let (fall, glide) = self.poles;
         self.envelope = crate::filter::flush_denormal(level.max(self.envelope * fall));
         // ⛔ An onset: the input's envelope rising through −40 dBFS from under −50. ⚠ The LFO
         // shapes run free (a chop in time with the session, not with the playing).
@@ -314,7 +326,6 @@ impl Chop {
         };
         let wanted = 1.0 - depth.clamp(0.0, 1.0) * (1.0 - target);
         // ⚠ Two milliseconds of glide: a square's edge is a ramp, not a click.
-        let glide = (-1.0 / (0.002 * rate.max(1.0))).exp();
         self.gain = crate::filter::flush_denormal(glide.mul_add(self.gain - wanted, wanted));
         self.gain
     }

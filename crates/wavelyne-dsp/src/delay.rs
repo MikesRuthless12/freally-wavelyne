@@ -116,6 +116,16 @@ impl DelayLine {
         lagrange5(&self.taps(whole), at)
     }
 
+    /// ⛔ **Read `delay` samples back with a four-point Hermite** — `crate::shift`'s own
+    /// ([`crate::shift::hermite`]), on this line (TASK-642: `Wavelyne Delay`'s taps, up to 128
+    /// reads a frame, every one moving while a slot moves the time). ⚠ No division and no
+    /// weights to solve: a fifth of a [`Self::read`]'s cost on a moving read, and its first
+    /// moment is the delay asked for (it reproduces a straight line), so a tap lands exactly.
+    #[must_use]
+    pub fn read_hermite(&self, delay: f64) -> f64 {
+        crate::shift::hermite(&self.buffer, self.cursor, delay.clamp(0.0, self.max_delay()))
+    }
+
     /// ⛔⛔ **[`Self::read`], THE SAME BITS, ITS SIX WEIGHTS KEPT IN `kernel`
     /// WHILE THE FRACTION HOLDS** — TASK-424.
     ///
