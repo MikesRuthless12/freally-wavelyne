@@ -32,9 +32,12 @@ mod sections;
 /// ⛔ The effects racks' data: [`Rack`]'s chains, modules and routes (TASK-671).
 pub use sections::rack;
 pub use sections::{
-    Arpeggios, Clips, Drawing, Envelopes, FormulaText, Granular, Layers, Lfos, Rack, Recipe,
-    SampleZones, SectionError, Spectral, Tables, TuningData,
+    Arpeggios, Clip, ClipNote, Clips, Drawing, Envelopes, FormulaText, Granular, Lane, Layers,
+    Lfos, Pattern, Rack, Recipe, SampleZones, SectionError, Spectral, Steps, Tables, TuningData,
 };
+
+/// ⛔ The arpeggiator's and the clip sequencer's sections, with their bounds (TASK-670).
+pub use sections::{arpeggios, clips};
 
 use crate::modulation::Matrix;
 

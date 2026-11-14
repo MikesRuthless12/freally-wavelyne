@@ -5474,3 +5474,181 @@ fn wavelyne_wavetable_plays_an_edited_table_allocating_nothing() {
         "⛔ Wavelyne Wavetable allocated on the audio thread playing an edited table: {counted:?}"
     );
 }
+
+#[test]
+fn wavelyne_wavetable_note_stage_tuning_and_layers_allocate_nothing() {
+    // ⛔⛔ **TASK-670's and TASK-672's `no_alloc`**: the arpeggiator (orders turned through,
+    // latch, a step pattern with a tie, chance) and the clip sequencer (poly, random slices, a
+    // launch grid) playing at once, the keyboard transposing and snapping, a key switch played, a
+    // Scala scale on a keyboard map applied after modulation, an oscillator stepped by it, the
+    // concert pitch moved, two layers split with their own transposes, a note's own bend smoothed
+    // — keys struck and let go, an all-off, and the controls turned between blocks, all under the
+    // counter. ⚠ The patch is loaded and the synth warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::arpeggios::{
+        Lane, Pattern, Steps, NOTE, REST, TIE,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::clips::{Clip, ClipNote};
+    use wavelyne_dsp::devices::wavetable::engine::state::{
+        Arpeggios, Clips, PatchState, TuningData,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::tuning::scala::{KeyboardMap, Scale};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let values: Vec<(usize, f64)> = vec![
+        (id("voices"), 32.0),
+        (id("arp"), 1.0),
+        (id("arp_rate"), 13.0),
+        (id("arp_octaves"), 3.0),
+        (id("arp_chance"), 80.0),
+        (id("arp_gate"), 150.0),
+        (id("clips"), 1.0),
+        (id("clip_key_high"), 59.0),
+        (id("clip_polyphony"), 1.0),
+        (id("clip_playback"), 1.0),
+        (id("clip_launch"), 1.0),
+        (id("key_switch"), 1.0),
+        (id("transpose"), 2.0),
+        (id("scale"), 4.0),
+        (id("tuning"), 2.0),
+        (id("bend_smoothing"), 40.0),
+        (id("layer_mode"), 2.0),
+        (id("split_key"), 64.0),
+        (id("osc2_on"), 1.0),
+        (id("osc2_layer"), 1.0),
+        (id("sub_on"), 1.0),
+        (id("sub_layer"), 1.0),
+        (id("layer2_transpose"), 12.0),
+        (id("osc1_pitch_mode"), 2.0),
+        (id("swing"), 30.0),
+    ];
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let mut patterns = Arpeggios::default();
+    patterns.patterns[0] = Pattern::default().with(
+        Lane::Trigger,
+        Steps::new(Lane::Trigger, &[NOTE, TIE, REST, NOTE]).expect("a rhythm"),
+    );
+    let mut clips = Clips::default();
+    clips.clips[0] = Clip::new(
+        384,
+        (0..16_u16)
+            .map(|n| ClipNote {
+                start: n * 24,
+                length: 30,
+                pitch: 48 + u8::try_from(n).unwrap_or(0),
+                velocity: 100,
+            })
+            .collect(),
+    )
+    .expect("a clip");
+    let state = PatchState {
+        arpeggios: patterns,
+        clips,
+        tuning: TuningData {
+            scale: Some(Scale::equal(19, 1_200.0)),
+            map: Some(KeyboardMap::default()),
+        },
+        ..PatchState::default()
+    };
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its patch"
+    );
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 140.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 140 / 3_000).unwrap_or(0),
+        seed: 5,
+        ..Context::default()
+    };
+    let keys: Vec<TimedNote> = (0..12_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 9,
+            message: NoteMessage::on(40 + n * 3, 0.5 + f32::from(n) / 30.0),
+        })
+        .chain([
+            TimedNote {
+                frame: 120,
+                message: NoteMessage::on(3, 1.0), // the key switch
+            },
+            TimedNote {
+                frame: 130,
+                message: NoteMessage::Bend {
+                    note: 70,
+                    semitones: 1.0,
+                },
+            },
+        ])
+        .collect();
+    let lift: Vec<TimedNote> = (0..12_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 11,
+            message: NoteMessage::off_with(40 + n * 3, 0.5),
+        })
+        .chain([TimedNote {
+            frame: 200,
+            message: NoteMessage::off_with(3, 0.5),
+        }])
+        .collect();
+    let all_off = [TimedNote {
+        frame: 10,
+        message: NoteMessage::AllOff,
+    }];
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &keys);
+    for block in 1..6 {
+        play(&mut synth, block, &[]);
+    }
+    play(&mut synth, 6, &lift);
+    let turns = [
+        (id("arp_mode"), 10.0),
+        (id("arp_mode"), 9.0),
+        (id("arp_latch"), 1.0),
+        (id("clip_playback"), 2.0),
+        (id("clip_polyphony"), 0.0),
+        (id("tuning"), 1.0),
+        (id("concert_pitch"), 432.0),
+        (id("layer_mode"), 1.0),
+        (id("arp_restart"), 3.0),
+        (id("clips"), 0.0),
+        (id("arp"), 0.0),
+    ];
+    let ((), counted) = armed(|| {
+        play(&mut synth, 7, &keys);
+        for block in 8..14 {
+            play(&mut synth, block, &[]);
+        }
+        for (at, (index, value)) in turns.iter().enumerate() {
+            synth.set_param(*index, *value);
+            play(&mut synth, 14 + at * 3, &keys);
+            play(&mut synth, 15 + at * 3, &[]);
+            play(&mut synth, 16 + at * 3, &lift);
+        }
+        play(&mut synth, 60, &all_off);
+        for block in 61..66 {
+            play(&mut synth, block, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's note stage, tuning or layers allocated on the audio thread: \
+         {counted:?}"
+    );
+}

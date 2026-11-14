@@ -1286,6 +1286,23 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.filter2Stereo': ['de', 'id'],
   'controlLabels.filter1Morph': ['de'],
   'controlLabels.filter2Morph': ['de'],
+  // ── Wavelyne Wavetable's arpeggiator and clip sequencer (TASK-670) ─────
+  //
+  // "Arp" is the abbreviation a synth panel prints in these languages, ahead of the word each
+  // already keeps above for the same control on its own: Gate, Latch, Mode, Interval, Velocity,
+  // Offset, Pattern and Loop as `gate`, `latch`, `mode`, `interval`, `velocity`, `offset`,
+  // `pattern` and `preview.loop` say, French's *Octaves* as `editor.keys.octaves` says, and
+  // "Restart" a word Polish took whole.
+  'controlLabels.arpGate': ['es', 'fr', 'id', 'it', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.arpLatch': ['es', 'fr', 'id', 'it', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.arpMode': ['fr', 'id'],
+  'controlLabels.arpOctaves': ['fr'],
+  'controlLabels.arpInterval': ['id'],
+  'controlLabels.arpVelocity': ['id', 'it', 'tr'],
+  'controlLabels.arpOffset': ['id', 'it'],
+  'controlLabels.arpPattern': ['it'],
+  'controlLabels.clipLoop': ['it'],
+  'controlLabels.arpRestart': ['pl'],
 };
 
 /**

@@ -27,11 +27,11 @@ use crate::filter::{self, FilterModel};
 use crate::mixer::{Alignment, Bus, EffectChain, EmptyChain};
 use crate::modulation::Matrix;
 use crate::noise::{self, Bank};
-use crate::note_stage::{NoteStage, PassThrough};
+use crate::note_stage::{NoteStage, Sequencer};
 use crate::osc::noise::NoisePlayer;
 use crate::osc::wavetable::WavetableOsc;
 use crate::osc::{self, KindId, OscKind};
-use crate::params::{self, core, mixer, osc as osc_params, PARAMS};
+use crate::params::{self, core, mixer, osc as osc_params, tuning as tuning_params, PARAMS};
 use crate::table::Wavetable;
 use crate::tuning::Tuning;
 use crate::voice::{Devices, Glide, Globals, Life, Outputs, Scratch, Shared, Strike, Voice};
@@ -120,8 +120,11 @@ pub struct Engine {
     staged: EventBuffer,
     /// The matrix.
     matrix: Matrix,
-    /// The tuning.
+    /// ⛔ The tuning every voice plays in: [`Self::file_tuning`] as the *Tuning* and *Concert
+    /// Pitch* controls apply it (TASK-672).
     tuning: Tuning,
+    /// The patch's own tuning (its `TUNE` section), or equal temperament.
+    file_tuning: Tuning,
     /// The factory tables, in the table selector's order after "From File".
     factory: Vec<Arc<Wavetable>>,
     /// Each oscillator's own file's table.
@@ -190,11 +193,12 @@ impl Engine {
                 Box::new(EmptyChain),
             ],
             alignment: Alignment::default(),
-            stage: Box::new(PassThrough),
+            stage: Box::new(Sequencer::default()),
             piece: EventBuffer::default(),
             staged: EventBuffer::default(),
             matrix: Matrix::default(),
             tuning: Tuning::default(),
+            file_tuning: Tuning::default(),
             factory: Vec::new(),
             files: [None, None, None],
             sub_table: None,
@@ -303,7 +307,27 @@ impl Engine {
         ) {
             *slot = param.clamp(value);
             *travel = param.travel_of(*slot);
+            if index == tuning_params::index(tuning_params::CONCERT)
+                || index == tuning_params::index(tuning_params::TUNING)
+            {
+                self.apply_tuning();
+            }
         }
+    }
+
+    /// ⛔ The tuning as the *Tuning* and *Concert Pitch* controls ask (TASK-672): equal
+    /// temperament, the patch's scale at the note, or its scale after modulation. A copy, no
+    /// allocation: the audio thread may move either control.
+    fn apply_tuning(&mut self) {
+        let concert = self.params[tuning_params::index(tuning_params::CONCERT)];
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let mode = self.params[tuning_params::index(tuning_params::TUNING)]
+            .round()
+            .max(0.0) as usize;
+        self.tuning = match mode {
+            0 => Tuning::equal(concert),
+            _ => self.file_tuning.applied(concert, mode == 2),
+        };
     }
 
     /// One control's value.
@@ -423,9 +447,18 @@ impl Engine {
         self.stage.as_mut()
     }
 
-    /// ⛔ The tuning (TASK-672). Off the audio thread.
+    /// ⛔ The patch's tuning (TASK-672: a Scala scale on its keyboard map, kept against
+    /// A4 = 440 Hz), applied as the *Tuning* and *Concert Pitch* controls say. Off the audio
+    /// thread.
     pub fn set_tuning(&mut self, tuning: Tuning) {
-        self.tuning = tuning;
+        self.file_tuning = tuning;
+        self.apply_tuning();
+    }
+
+    /// The tuning the voices play in now.
+    #[must_use]
+    pub const fn tuning(&self) -> &Tuning {
+        &self.tuning
     }
 
     /// ⛔ The matrix. Off the audio thread.
@@ -516,8 +549,13 @@ impl Engine {
         right: &mut [f64],
     ) {
         self.staged.clear();
-        self.stage
-            .process(self.piece.as_slice(), &mut self.staged, len, transport);
+        self.stage.process(
+            self.piece.as_slice(),
+            &mut self.staged,
+            len,
+            transport,
+            &self.params,
+        );
         self.staged.sort();
         for buffer in self
             .main
@@ -680,11 +718,18 @@ impl Engine {
                     0.0
                 };
                 let note = note.min(127);
-                if self.mode() == 0 {
-                    self.poly_on(note, velocity, pan, fine, transport);
-                } else {
-                    self.mono_on(note, velocity, pan, fine, transport);
+                // ⛔ TASK-672: a key the keyboard map leaves unplayed, or a note no layer takes,
+                // starts nothing.
+                let mask = crate::layers::mask(&self.params, note, velocity);
+                if !self.tuning.plays(note) || mask == 0 {
+                    return;
                 }
+                let slot = if self.mode() == 0 {
+                    self.poly_on(note, velocity, pan, fine, transport)
+                } else {
+                    self.mono_on(note, velocity, pan, fine, transport)
+                };
+                self.voices[slot].mask = mask;
             }
             NoteEvent::Off {
                 note,
@@ -879,8 +924,15 @@ impl Engine {
         }
     }
 
-    /// ⛔ A note, poly.
-    fn poly_on(&mut self, note: u8, velocity: f64, pan: f64, fine: f64, transport: &Transport) {
+    /// ⛔ A note, poly. Answers the slot it sounds in.
+    fn poly_on(
+        &mut self,
+        note: u8,
+        velocity: f64,
+        pan: f64,
+        fine: f64,
+        transport: &Transport,
+    ) -> usize {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let limit = (self.params[core::VOICES].round().max(1.0) as usize).min(MAX_VOICES);
         while self.active_voices() >= limit {
@@ -888,29 +940,38 @@ impl Engine {
             let rate = self.rate;
             self.voices[slot].steal(rate);
         }
-        let target = self.tuning.pitch_of(f64::from(note));
+        let target = self.tuning.note_target(note);
         let held = self.voices.iter().any(|voice| voice.life == Life::Held);
         let allowed = !self.legato_only() || held;
         let glide = self.glide(self.last_pitch, target, allowed);
         let strike = self.next_strike(note, velocity, pan, fine, glide);
-        self.strike(strike, transport);
+        let slot = self.strike(strike, transport);
         self.last_pitch = Some(target);
+        slot
     }
 
-    /// ⛔ A note, mono or legato.
-    fn mono_on(&mut self, note: u8, velocity: f64, pan: f64, fine: f64, transport: &Transport) {
+    /// ⛔ A note, mono or legato. Answers the slot it sounds in.
+    fn mono_on(
+        &mut self,
+        note: u8,
+        velocity: f64,
+        pan: f64,
+        fine: f64,
+        transport: &Transport,
+    ) -> usize {
         let was_held = self.held.len > 0;
         self.held.press(note, velocity);
-        let target = self.tuning.pitch_of(f64::from(note));
+        let target = self.tuning.note_target(note);
         let legato = self.mode() == 2;
         let allowed = !self.legato_only() || was_held;
         let sounding = self.mono.filter(|slot| self.voices[*slot].counts());
-        if let Some(slot) = sounding {
+        let slot = if let Some(slot) = sounding {
             let from = Some(self.voices[slot].pitch);
             let glide = self.glide(from, target, allowed);
             // ⚠ Legato does not retrigger over a held key; a key struck after a release does.
             let retrigger = !(legato && was_held);
             self.voices[slot].renote(note, velocity, glide, retrigger);
+            slot
         } else {
             for voice in &mut self.voices {
                 if voice.counts() {
@@ -920,9 +981,12 @@ impl Engine {
             }
             let glide = self.glide(self.last_pitch, target, allowed);
             let strike = self.next_strike(note, velocity, pan, fine, glide);
-            self.mono = Some(self.strike(strike, transport));
-        }
+            let slot = self.strike(strike, transport);
+            self.mono = Some(slot);
+            slot
+        };
         self.last_pitch = Some(target);
+        slot
     }
 
     /// ⛔ A key let go, mono or legato: back to the last key still held, or released.
@@ -935,9 +999,10 @@ impl Engine {
             return;
         }
         if let Some((back, velocity)) = self.held.last() {
-            let target = self.tuning.pitch_of(f64::from(back));
+            let target = self.tuning.note_target(back);
             let glide = self.glide(Some(self.voices[slot].pitch), target, true);
             self.voices[slot].renote(back, velocity, glide, false);
+            self.voices[slot].mask = crate::layers::mask(&self.params, back, velocity);
             self.last_pitch = Some(target);
         } else {
             self.voices[slot].release(scale);

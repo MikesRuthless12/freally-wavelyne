@@ -7,13 +7,17 @@
 //! host's block falls and the voice sounds the same.
 
 use crate::filter::{self, FilterModel, FilterSettings};
+use crate::layers;
 use crate::mixer::{FilterRouting, Route};
 use crate::modulation::lfo::{Lfo, LfoMode, LfoShape};
 use crate::modulation::{Envelope, EnvelopeTimes, Matrix, SourceId, MAX_SLOTS};
 use crate::noise::{Bank, Random};
 use crate::osc::noise::{NoiseFrame, NoisePlayer};
 use crate::osc::{KindId, OscFrame, OscKind, Ramp, Start, WarpSlot};
-use crate::params::{self, core, filter as filter_params, mixer, modulation as mod_params, osc};
+use crate::params::{
+    self, core, filter as filter_params, mixer, modulation as mod_params, osc,
+    tuning as tuning_params,
+};
 use crate::table::Wavetable;
 use crate::tuning::Tuning;
 use crate::unison::{self, pan_gains, Layout, Spread, Stack};
@@ -355,6 +359,12 @@ pub(crate) struct Voice {
     timbre: f64,
     /// MPE's X, in semitones.
     mpe_bend: f64,
+    /// ⛔ MPE's X as the voice plays it: [`Self::mpe_bend`] reached over *Bend Smoothing*
+    /// (TASK-672).
+    bend_now: f64,
+    /// ⛔ Which of its five sources sound (a bit each): its note's layers (TASK-672,
+    /// [`crate::layers`]).
+    pub(crate) mask: u8,
     /// Its seed.
     seed: u64,
     /// Its per-note random value.
@@ -414,6 +424,8 @@ impl Default for Voice {
             pressure: 0.0,
             timbre: 0.0,
             mpe_bend: 0.0,
+            bend_now: 0.0,
+            mask: crate::layers::ALL,
             seed: 0,
             random: 0.0,
             alternate: 1.0,
@@ -499,6 +511,8 @@ impl Voice {
         self.pressure = 0.0;
         self.timbre = 0.0;
         self.mpe_bend = 0.0;
+        self.bend_now = 0.0;
+        self.mask = crate::layers::ALL;
         self.seed = strike.seed;
         let mut draw = Random::new(strike.seed);
         self.random = draw.bipolar();
@@ -715,32 +729,44 @@ impl Voice {
         let velocity_amount = p(core::VELOCITY) / 100.0;
         self.velocity_gain = velocity_amount.mul_add(self.velocity - 1.0, 1.0);
 
-        // The pitch.
+        // The pitch, and a note's own bend reached over the smoothing (TASK-672).
         self.pitch = self.glide.at(self.age);
-        let bend = shared.globals.bend + self.mpe_bend;
+        let smoothing = p(tuning_params::index(tuning_params::BEND_SMOOTHING)) / 1_000.0;
+        self.bend_now = if first || smoothing <= 0.0 {
+            self.mpe_bend
+        } else {
+            let keep = (-(TICK as f64) / (smoothing * rate)).exp();
+            (self.bend_now - self.mpe_bend).mul_add(keep, self.mpe_bend)
+        };
+        let bend = shared.globals.bend + self.bend_now;
 
         for oscillator in 0..OSCILLATORS {
             let at = |field: usize| osc::index(oscillator, field);
+            // ⛔ TASK-672: its layer — whether its note's zone has it, its transpose and level.
+            let (layer_shift, layer_gain) = layers::shape(params, oscillator);
             let tick = &mut self.osc[oscillator];
-            tick.on = p(at(osc::ON)) >= 0.5;
+            tick.on = p(at(osc::ON)) >= 0.5 && self.mask & (1 << oscillator) != 0;
             let kind = KindId::from_index(choice(p(at(osc::KIND))));
             tick.kind = kind;
             let key = if p(at(osc::KEY_TRACK)) >= 0.5 {
                 self.pitch
             } else {
-                shared.tuning.pitch_of(60.0)
+                shared.tuning.note_target(60)
             };
             let semi = p(at(osc::SEMI));
-            let interval = if choice(p(at(osc::PITCH_MODE))) == 1 {
-                let harmonic = if semi >= 0.0 {
-                    semi + 1.0
-                } else {
-                    1.0 / (1.0 - semi)
-                };
-                12.0 * harmonic.log2()
-            } else {
-                semi
-            };
+            let interval = match choice(p(at(osc::PITCH_MODE))) {
+                1 => {
+                    let harmonic = if semi >= 0.0 {
+                        semi + 1.0
+                    } else {
+                        1.0 / (1.0 - semi)
+                    };
+                    12.0 * harmonic.log2()
+                }
+                // ⛔ TASK-672: the scale's own steps.
+                2 => shared.tuning.steps(self.note, semi),
+                _ => semi,
+            } + layer_shift;
             let bent = if p(at(osc::BEND_TRACK)) >= 0.5 {
                 bend
             } else {
@@ -753,7 +779,7 @@ impl Voice {
                 + v(at(osc::FINE)) / 100.0
                 + bent
                 + self.place_fine;
-            let increment = shared.tuning.hz(pitch) / rate;
+            let increment = shared.tuning.hz_of(pitch) / rate;
             tick.increment = tick.glides[0].to(increment, first);
             tick.position = tick.glides[1].to(v(at(osc::POSITION)) / 100.0, first);
             for (warp_slot, (kind_field, amount_field, source_field)) in [
@@ -769,7 +795,7 @@ impl Voice {
                 };
                 tick.sources[warp_slot] = Source::from_index(choice(p(at(source_field))));
             }
-            let level = v(at(osc::LEVEL)) / 100.0;
+            let level = v(at(osc::LEVEL)) / 100.0 * layer_gain;
             let (gl, gr) = pan_gains(v(at(osc::PAN)) / 100.0 + self.place_pan);
             tick.left = tick.glides[4].to(level * gl, first);
             tick.right = tick.glides[5].to(level * gr, first);
@@ -811,16 +837,18 @@ impl Voice {
         // The sub.
         {
             let sub = |field: usize| osc::sub(field);
+            let (layer_shift, layer_gain) = layers::shape(params, layers::SUB);
             let pitch = self.pitch
                 + 12.0 * p(sub(osc::SUB_OCTAVE))
                 + v(sub(osc::SUB_COARSE))
                 + bend
-                + self.place_fine;
+                + self.place_fine
+                + layer_shift;
             let tick = &mut self.sub;
-            tick.on = p(sub(osc::SUB_ON)) >= 0.5;
+            tick.on = p(sub(osc::SUB_ON)) >= 0.5 && self.mask & (1 << layers::SUB) != 0;
             tick.shape = choice(p(sub(osc::SUB_SHAPE)));
-            tick.rate = tick.glides[0].to(shared.tuning.hz(pitch) / rate, first);
-            let level = v(sub(osc::SUB_LEVEL)) / 100.0;
+            tick.rate = tick.glides[0].to(shared.tuning.hz_of(pitch) / rate, first);
+            let level = v(sub(osc::SUB_LEVEL)) / 100.0 * layer_gain;
             let (gl, gr) = pan_gains(v(sub(osc::SUB_PAN)) / 100.0 + self.place_pan);
             tick.left = tick.glides[1].to(level * gl, first);
             tick.right = tick.glides[2].to(level * gr, first);
@@ -837,12 +865,13 @@ impl Voice {
                 0.0
             };
             let speed = ((v(noise(osc::NOISE_PITCH)) + track) / 12.0).exp2() * 48_000.0 / rate;
+            let (_, layer_gain) = layers::shape(params, layers::NOISE);
             let tick = &mut self.noise;
-            tick.on = p(noise(osc::NOISE_ON)) >= 0.5;
+            tick.on = p(noise(osc::NOISE_ON)) >= 0.5 && self.mask & (1 << layers::NOISE) != 0;
             tick.shape = choice(p(noise(osc::NOISE_TYPE)));
             tick.looped = choice(p(noise(osc::NOISE_LOOP))) == 1;
             tick.rate = tick.glides[0].to(speed, first);
-            let level = v(noise(osc::NOISE_LEVEL)) / 100.0;
+            let level = v(noise(osc::NOISE_LEVEL)) / 100.0 * layer_gain;
             let (gl, gr) = pan_gains(v(noise(osc::NOISE_PAN)) / 100.0 + self.place_pan);
             tick.left = tick.glides[1].to(level * gl, first);
             tick.right = tick.glides[2].to(level * gr, first);

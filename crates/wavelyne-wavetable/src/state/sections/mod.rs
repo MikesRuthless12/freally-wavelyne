@@ -39,21 +39,22 @@ macro_rules! reserved_section {
 
 pub(crate) use reserved_section;
 
-mod arpeggios;
-mod clips;
+pub mod arpeggios;
+pub mod clips;
 mod envelopes;
 mod granular;
 mod layers;
 mod lfos;
 /// ⛔ `FXRK`: the effects racks' data — public for its modules, routes and bounds (TASK-671).
 pub mod rack;
+mod reader;
 mod sample;
 mod spectral;
 mod tables;
 mod tuning;
 
-pub use arpeggios::Arpeggios;
-pub use clips::Clips;
+pub use arpeggios::{Arpeggios, Lane, Pattern, Steps};
+pub use clips::{Clip, ClipNote, Clips};
 pub use envelopes::Envelopes;
 pub use granular::Granular;
 pub use layers::Layers;
