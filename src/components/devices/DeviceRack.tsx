@@ -65,6 +65,7 @@ import { SubFace, WidthFace } from './LowEndFaces';
 import { ChordTriggerFace } from './chordtrigger/ChordTriggerFace';
 import { GlideFace } from './GlideFace';
 import { GrooveFace } from './GrooveFace';
+import { FLAGSHIP_FACES } from './flagship';
 import { GrainLayersFace } from './grainlayers/GrainLayersFace';
 import { SirenFace } from './SirenFace';
 import { StormFace } from './StormFace';
@@ -658,7 +659,13 @@ function DeviceFace({
           split={Math.round(panel.params[20]?.value ?? 48)}
         />
       );
-    default:
-      return null;
+    default: {
+      // ⛔ TASK-654 — Phase M13's six (Tape, Clipper, Chorus, Phaser, Flanger, Filter): every
+      // control drawn by the face (the panel's grid stands aside), its readings live.
+      const Flagship = FLAGSHIP_FACES[panel.typeId];
+      return Flagship === undefined ? null : (
+        <Flagship track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    }
   }
 }

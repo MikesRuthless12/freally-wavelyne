@@ -24,6 +24,9 @@
 // a Tauri command is how you find out what the front end asked for.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+// ⛔⛔ Phase M13's faces — any shown device's readings, and the Phaser's and the Filter's modulation
+// block, TASK-654.
+mod device_faces;
 // ⛔⛔ The Final check window's commands — Phase M6, TASK-417–419, TASK-422.
 mod finalcheck;
 // ⛔⛔ Wavelyne Grain Layers — its layers' files, its budget, its embedding and presets, TASK-466.
@@ -14963,6 +14966,11 @@ fn main() {
             lowend_pair::factory_apply,
             lowend_pair::pair_apply_preset,
             lowend_pair::sub_view,
+            // ⛔ Phase M13's faces: any shown device's readings, and the Phaser's and the Filter's
+            // modulation block (TASK-654).
+            device_faces::device_readings,
+            device_faces::motion_block_get,
+            device_faces::motion_block_set,
             // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
             storm::storm_view,
             storm::storm_set_map,

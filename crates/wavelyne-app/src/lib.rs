@@ -86,6 +86,9 @@ pub mod masking;
 /// ⛔ A hardware MIDI keyboard, played and recorded — TASK-034.
 pub mod midiin;
 pub mod mixer;
+/// ⛔ Wavelyne Phaser's and Wavelyne Filter's modulation block (pattern, steps, drawn cycle), as
+/// their faces edit it — TASK-654.
+pub mod motionstate;
 pub mod notecapture;
 /// ⛔ PACK — up to 25 one-shots from any of the 1,648 instruments, auditioned,
 /// swapped and exported — TASK-382, FR-102A.
@@ -111,6 +114,8 @@ pub mod playlist;
 pub mod plugins;
 pub mod prefs;
 pub mod preview;
+/// ⛔ A shown device's own readings, for any face — TASK-654.
+pub mod readings;
 pub mod recipe;
 /// ⛔ The keyed refusal the page says in the producer's language.
 pub mod refusal;
