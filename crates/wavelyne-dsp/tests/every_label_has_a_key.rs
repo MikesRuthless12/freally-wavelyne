@@ -166,7 +166,11 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // chorus, doubler, delay and reverb, Sidechain and Limiter (Model, Gain, Bass, Mid, Treble,
         // Presence, Master, Bright, Sag, Bias, Drive, Mic Type, Mic Distance, Room Blend and Mix
         // were already labels). Translated in the fragment `m13-amp-suite.json`.
-        1_115,
+        // ⚠ +51 with Wavelyne Doubler's Voices mode (TASK-648, the amp suite's doubler):
+        // Stereo Mode, Latency, Align Direct, Direct and its Gain and Pan, the Low and High
+        // Shelf's Frequency and Gain, Mod Reset, and Voice 1 to Voice 4 with ten each (Mode and
+        // Output were already labels). Translated in the same fragment.
+        1_166,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

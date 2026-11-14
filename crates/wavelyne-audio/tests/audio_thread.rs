@@ -3368,8 +3368,9 @@ fn the_guitar_amp_changes_voicing_without_allocating() {
 /// ⛔⛔ **THE AMP LINE'S NEW PATHS, ARMED** — TASK-648. The sweep sets one control and resets
 /// before it measures, so it never runs a crossfade between two heads, the whole pedalboard
 /// at once, the tuner reading a frame, the keyed compressor, the hosted effects in a chain,
-/// the Amp Head's model fade or the Cabinet's eight microphones mixed. Here they run under
-/// the counter, the controls moved mid-stream.
+/// the Amp Head's model fade, the Cabinet's eight microphones mixed or the Doubler's Voices
+/// mode with its Mode crossfade. Here they run under the counter, the controls moved
+/// mid-stream.
 #[test]
 fn the_amp_line_changes_models_pedals_and_microphones_without_allocating() {
     use wavelyne_dsp::device::{Block as DeviceBlock, Context, CHANNELS};
@@ -3402,7 +3403,7 @@ fn the_amp_line_changes_models_pedals_and_microphones_without_allocating() {
     };
     // Each device: the settings that switch its new paths on, then the changes made while
     // armed, by block.
-    let plans: [(&str, Vec<(&str, f64)>, Vec<(usize, &str, f64)>); 3] = [
+    let plans: [(&str, Vec<(&str, f64)>, Vec<(usize, &str, f64)>); 4] = [
         (
             "guitar_amp",
             vec![
@@ -3472,6 +3473,35 @@ fn the_amp_line_changes_models_pedals_and_microphones_without_allocating() {
                 (40, "mic5", 15.0),
             ],
         ),
+        // ⛔ Wavelyne Doubler's Voices mode (TASK-648): four voices, an octave, a feedback, the
+        // shelves, Align Direct, and Mode changed both ways mid-stream (its crossfade).
+        (
+            "doubler",
+            vec![
+                ("mode", 1.0),
+                ("voice3", 1.0),
+                ("voice4", 1.0),
+                ("voice1_octave", 1.0),
+                ("voice2_feedback", 60.0),
+                ("voice2_mod_depth", 50.0),
+                ("voice2_mod_rate", 20.0),
+                ("low_shelf_gain", 6.0),
+                ("high_shelf_gain", -24.0),
+                ("align_direct", 1.0),
+                ("stereo_mode", 2.0),
+                ("output", -3.0),
+            ],
+            vec![
+                (5, "mode", 0.0),
+                (8, "mode", 1.0),
+                (12, "latency", 0.0),
+                (20, "mod_reset", 1.0),
+                (25, "stereo_mode", 1.0),
+                (30, "voice3", 0.0),
+                (40, "mode", 0.0),
+                (50, "mode", 1.0),
+            ],
+        ),
     ];
     for (type_id, settings, changes) in plans {
         let Some(mut device) = registry::build(type_id, 48_000.0, BLOCK) else {
@@ -3525,7 +3555,10 @@ fn the_amp_line_changes_models_pedals_and_microphones_without_allocating() {
             counted.deallocations
         );
         assert!(lanes.iter().all(|sample| sample.is_finite()), "{type_id}");
-        assert!(lanes.iter().any(|sample| sample.abs() > 1e-4), "{type_id} went silent");
+        assert!(
+            lanes.iter().any(|sample| sample.abs() > 1e-4),
+            "{type_id} went silent"
+        );
     }
 }
 

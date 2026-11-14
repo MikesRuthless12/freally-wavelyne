@@ -43,6 +43,20 @@ impl Shifter {
     /// ⛔ **One sample out of `ring`** (written up to `write`, exclusive), the phase moved on.
     #[inline]
     pub(crate) fn read(&mut self, ring: &[f64], write: usize, grain: f64) -> f64 {
+        self.read_behind(ring, write, grain, 0.0)
+    }
+
+    /// ⛔ **[`Self::read`], `behind` samples further back** — TASK-648: `Wavelyne Doubler`'s
+    /// voices, each its own delay behind the part, on this shifter rather than a second.
+    /// ⚠ At nothing behind it is [`Self::read`] to the bit (`2.0 + 0.0` is `2.0`).
+    #[inline]
+    pub(crate) fn read_behind(
+        &mut self,
+        ring: &[f64],
+        write: usize,
+        grain: f64,
+        behind: f64,
+    ) -> f64 {
         // ⚠ The taps are half a turn apart, so their Hann weights are `sin²` and `cos²` of one
         // angle and sum to one: a sine a read, not two (TASK-450).
         let first = (core::f64::consts::PI * self.phase).sin().powi(2);
@@ -51,7 +65,7 @@ impl Shifter {
             let phase = (self.phase + offset).fract();
             let sweep = if self.up { 1.0 - phase } else { phase };
             // ⚠ Two samples clear of the head, which a Hermite reads one past its point.
-            let delay = sweep.mul_add(grain, 2.0);
+            let delay = sweep.mul_add(grain, 2.0 + behind);
             if weight > 0.0 {
                 sum += weight * hermite(ring, write, delay);
             }
