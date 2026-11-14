@@ -30,7 +30,7 @@
 
 use std::f64::consts::PI;
 
-use crate::dsp::{flush, Biquad, OnePole, Shaper};
+use crate::dsp::{flush, Bend, Biquad, Mean, OnePole, Shaper};
 
 /// How many drive circuits [`DrivePedal`] has.
 pub const DRIVE_TYPES: usize = 6;
@@ -39,26 +39,40 @@ pub const FUZZ_TYPES: usize = 4;
 /// The graphic EQ's bands, Hz.
 pub const EQ_BANDS: [f64; 7] = [100.0, 200.0, 400.0, 800.0, 1_600.0, 3_200.0, 6_400.0];
 
-/// ⛔ **A clip with two thresholds**, antiderivative-averaged: `x` held to `−low ..= high`.
+/// Two thresholds: `x` held to `−low ..= high`.
 #[derive(Clone, Copy, Debug)]
-struct Clip {
+struct Limits {
     high: f64,
     low: f64,
-    last_x: f64,
-    last_area: f64,
+}
+
+/// ⛔ **A clip with two thresholds**, through the crate's one antiderivative [`Mean`].
+#[derive(Clone, Copy, Debug)]
+struct Clip {
+    limits: Limits,
+    mean: Mean,
 }
 
 impl Clip {
     fn new(high: f64, low: f64) -> Self {
         Self {
-            high,
-            low,
-            last_x: 0.0,
-            last_area: 0.0,
+            limits: Limits { high, low },
+            mean: Mean::default(),
         }
     }
 
-    fn curve(&self, x: f64) -> f64 {
+    #[inline]
+    fn tick(&mut self, x: f64) -> f64 {
+        self.mean.tick(&self.limits, x)
+    }
+
+    fn reset(&mut self) {
+        self.mean = Mean::default();
+    }
+}
+
+impl Bend for Limits {
+    fn value(&self, x: f64) -> f64 {
         x.clamp(-self.low, self.high)
     }
 
@@ -70,25 +84,6 @@ impl Clip {
         } else {
             0.5 * x * x
         }
-    }
-
-    #[inline]
-    fn tick(&mut self, x: f64) -> f64 {
-        let area = self.area(x);
-        let dx = x - self.last_x;
-        let y = if dx.abs() > 1e-9 {
-            (area - self.last_area) / dx
-        } else {
-            self.curve(0.5 * (x + self.last_x))
-        };
-        self.last_x = x;
-        self.last_area = area;
-        y
-    }
-
-    fn reset(&mut self) {
-        self.last_x = 0.0;
-        self.last_area = 0.0;
     }
 }
 
@@ -125,17 +120,14 @@ impl Soft {
     }
 }
 
-/// ⛔ **A dead zone**, antiderivative-averaged: nothing inside `±width`, the rest moved in by
-/// it — a fuzz starved of bias.
+/// Nothing inside `±width`, the rest moved in by it.
 #[derive(Clone, Copy, Debug, Default)]
-struct DeadZone {
+struct Zone {
     width: f64,
-    last_x: f64,
-    last_area: f64,
 }
 
-impl DeadZone {
-    fn curve(&self, x: f64) -> f64 {
+impl Bend for Zone {
+    fn value(&self, x: f64) -> f64 {
         (x.abs() - self.width).max(0.0).copysign(x)
     }
 
@@ -143,24 +135,23 @@ impl DeadZone {
         let past = (x.abs() - self.width).max(0.0);
         0.5 * past * past
     }
+}
 
+/// ⛔ **A dead zone** — a fuzz starved of bias — through the one [`Mean`].
+#[derive(Clone, Copy, Debug, Default)]
+struct DeadZone {
+    zone: Zone,
+    mean: Mean,
+}
+
+impl DeadZone {
     #[inline]
     fn tick(&mut self, x: f64) -> f64 {
-        let area = self.area(x);
-        let dx = x - self.last_x;
-        let y = if dx.abs() > 1e-9 {
-            (area - self.last_area) / dx
-        } else {
-            self.curve(0.5 * (x + self.last_x))
-        };
-        self.last_x = x;
-        self.last_area = area;
-        y
+        self.mean.tick(&self.zone, x)
     }
 
     fn reset(&mut self) {
-        self.last_x = 0.0;
-        self.last_area = 0.0;
+        self.mean = Mean::default();
     }
 }
 
@@ -266,7 +257,11 @@ impl DrivePedal {
             let y = match self.kind {
                 // The mid hump: the gain path is high-passed and clipped by diodes in the
                 // feedback; the clean signal passes beneath it.
-                0 => x + self.first.tick(self.gain * self.bandwidth.lowpass(self.hump.highpass(x))),
+                0 => {
+                    x + self
+                        .first
+                        .tick(self.gain * self.bandwidth.lowpass(self.hump.highpass(x)))
+                }
                 // Transparent: clean and clipped side by side.
                 1 => 0.6 * x + self.first.tick(self.gain * self.bandwidth.lowpass(x)),
                 // Diodes to ground after the gain.
@@ -333,7 +328,7 @@ impl FuzzPedal {
         let corner = 1_000.0 * 10f64.powf(tone.clamp(0.0, 1.0)) * bright;
         self.tone = OnePole::new(self.rate, corner).with_state(&self.tone);
         self.level = gain_of(level_db);
-        self.gate.width = if kind == 2 { 0.04 } else { 0.0 };
+        self.gate.zone.width = if kind == 2 { 0.04 } else { 0.0 };
     }
 
     /// Back to rest.
@@ -524,7 +519,11 @@ impl Wah {
 
     /// ⛔ The key's level this block (linear, a volt at full), for [`WahMode::Key`].
     pub fn set_key(&mut self, level: f64) {
-        self.key = if level.is_finite() { level.max(0.0) } else { 0.0 };
+        self.key = if level.is_finite() {
+            level.max(0.0)
+        } else {
+            0.0
+        };
     }
 
     /// Where the pedal is now, 0..1 (for a face).
@@ -660,34 +659,49 @@ impl Octave {
     pub fn run(&mut self, buf: &mut [f64]) {
         for v in buf.iter_mut() {
             let x = *v;
-            let mut low = x;
-            for filter in &mut self.lowpass {
-                low = filter.tick(low);
-            }
-            let size = low.abs();
-            let follow = if size > self.envelope {
-                self.rise
-            } else {
-                self.fall
-            };
-            self.envelope += follow * (size - self.envelope);
-            // ⛔ The Schmitt trigger and the flip-flop: a rising crossing past a fifth of the
-            // envelope sets the trigger, a falling one past minus a fifth clears it, and each
-            // set toggles the divider — one toggle a cycle, so a square at half the pitch.
-            let threshold = 0.2 * self.envelope;
-            if !self.high && low > threshold {
-                self.high = true;
-                self.flip = -self.flip;
-            } else if self.high && low < -threshold {
-                self.high = false;
-            }
-            let mut sub = self.flip * self.envelope;
-            for filter in &mut self.smooth {
-                sub = filter.tick(sub);
-            }
-            let above = self.dc.highpass(self.up_band.tick(x).abs());
+            let (sub, above) = self.step(x);
             *v = x + self.down * 2.0 * sub + self.up * 1.5 * above;
         }
+    }
+
+    /// ⛔ **The octave below `x` alone**, at the level the pedal adds it at full Down — for a
+    /// host that wants the sub-octave in place of the note (Wavelyne Doubler's octave-down
+    /// voice). The same divider as [`Self::run`], never a second.
+    pub fn below(&mut self, x: f64) -> f64 {
+        2.0 * self.step(x).0
+    }
+
+    /// One sample through the divider and the rectifier: the smoothed sub-octave square and
+    /// the octave above, each before its level.
+    #[inline]
+    fn step(&mut self, x: f64) -> (f64, f64) {
+        let mut low = x;
+        for filter in &mut self.lowpass {
+            low = filter.tick(low);
+        }
+        let size = low.abs();
+        let follow = if size > self.envelope {
+            self.rise
+        } else {
+            self.fall
+        };
+        self.envelope += follow * (size - self.envelope);
+        // ⛔ The Schmitt trigger and the flip-flop: a rising crossing past a fifth of the
+        // envelope sets the trigger, a falling one past minus a fifth clears it, and each
+        // set toggles the divider — one toggle a cycle, so a square at half the pitch.
+        let threshold = 0.2 * self.envelope;
+        if !self.high && low > threshold {
+            self.high = true;
+            self.flip = -self.flip;
+        } else if self.high && low < -threshold {
+            self.high = false;
+        }
+        let mut sub = self.flip * self.envelope;
+        for filter in &mut self.smooth {
+            sub = filter.tick(sub);
+        }
+        let above = self.dc.highpass(self.up_band.tick(x).abs());
+        (sub, above)
     }
 }
 
@@ -716,8 +730,8 @@ impl GraphicEq {
             let gain = gain.clamp(-15.0, 15.0);
             if gain.to_bits() != self.gains[index].to_bits() {
                 self.gains[index] = gain;
-                self.bands[index] =
-                    Biquad::peak(self.rate, EQ_BANDS[index], 1.4, gain).with_state(&self.bands[index]);
+                self.bands[index] = Biquad::peak(self.rate, EQ_BANDS[index], 1.4, gain)
+                    .with_state(&self.bands[index]);
             }
         }
     }
@@ -794,7 +808,10 @@ mod tests {
         let mut buf = sine(220.0, 0.3, 0.4);
         octave.run(&mut buf);
         let (sub, note) = (at(&buf, 110.0), at(&buf, 220.0));
-        assert!(sub > 0.3 * note, "the octave down is {sub} against the note's {note}");
+        assert!(
+            sub > 0.3 * note,
+            "the octave down is {sub} against the note's {note}"
+        );
         let mut off = Octave::new(RATE);
         off.set(0.0, 0.0);
         let mut dry = sine(220.0, 0.3, 0.4);
@@ -840,7 +857,11 @@ mod tests {
         let closed = wah.position();
         let mut loud = sine(500.0, 0.8, 0.1);
         wah.run(&mut loud);
-        assert!(wah.position() > closed + 0.3, "{closed} to {}", wah.position());
+        assert!(
+            wah.position() > closed + 0.3,
+            "{closed} to {}",
+            wah.position()
+        );
     }
 
     #[test]
@@ -853,7 +874,12 @@ mod tests {
                 pedal.run(&mut buf);
                 (at(&buf, 990.0) + at(&buf, 660.0)) / at(&buf, 330.0)
             };
-            assert!(thd(1.0) > 1.5 * thd(0.0), "circuit {kind}: {} to {}", thd(0.0), thd(1.0));
+            assert!(
+                thd(1.0) > 1.5 * thd(0.0),
+                "circuit {kind}: {} to {}",
+                thd(0.0),
+                thd(1.0)
+            );
         }
     }
 
@@ -880,7 +906,12 @@ mod tests {
             fuzz.run(&mut buf);
             at(&buf, 196.0)
         };
-        assert!(tail(2) < 0.2 * tail(0), "gated {} against {}", tail(2), tail(0));
+        assert!(
+            tail(2) < 0.2 * tail(0),
+            "gated {} against {}",
+            tail(2),
+            tail(0)
+        );
     }
 
     #[test]

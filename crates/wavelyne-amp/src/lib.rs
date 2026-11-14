@@ -721,12 +721,7 @@ impl Amp {
     }
 
     /// One chunk (at most `self.chunk` samples).
-    fn run<S: Sample>(
-        &mut self,
-        left: &mut [S],
-        right: &mut [S],
-        pre: &mut dyn FnMut(&mut [f64]),
-    ) {
+    fn run<S: Sample>(&mut self, left: &mut [S], right: &mut [S], pre: &mut dyn FnMut(&mut [f64])) {
         let n = left.len();
         let mono = &mut self.mono[..n];
         for ((m, l), r) in mono.iter_mut().zip(left.iter()).zip(right.iter()) {

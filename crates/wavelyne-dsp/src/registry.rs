@@ -7158,7 +7158,7 @@ const MIC_CABINET_CHOICES: &[&str] = &[
 /// `Wavelyne Guitar Amp`'s cabinet: the model's own, none, or any of the twenty-six.
 const SUITE_CABINET_CHOICES: &[&str] = &[
     "Paired",
-    "Off",
+    "No Cabinet",
     "1x8 Open",
     "1x10 Open",
     "1x12 Open",
@@ -7875,36 +7875,9 @@ const GUITAR_AMP_PARAMS: &[ParamSpec] = &[
     // the tuner, the pedals (compressor, wah, octave, boost, drive, fuzz, EQ), the effects
     // after the cabinet (chorus, the doubler, delay, reverb), the cabinet and microphone,
     // the side-chain, the limiter and the mix.
-    ParamSpec::new(
-        "gain",
-        "Gain",
-        Unit::None,
-        0.0,
-        1.0,
-        0.5,
-        Taper::Linear,
-        2,
-    ),
-    ParamSpec::new(
-        "bass",
-        "Bass",
-        Unit::None,
-        0.0,
-        1.0,
-        0.5,
-        Taper::Linear,
-        2,
-    ),
-    ParamSpec::new(
-        "mid",
-        "Mid",
-        Unit::None,
-        0.0,
-        1.0,
-        0.5,
-        Taper::Linear,
-        2,
-    ),
+    ParamSpec::new("gain", "Gain", Unit::None, 0.0, 1.0, 0.5, Taper::Linear, 2),
+    ParamSpec::new("bass", "Bass", Unit::None, 0.0, 1.0, 0.5, Taper::Linear, 2),
+    ParamSpec::new("mid", "Mid", Unit::None, 0.0, 1.0, 0.5, Taper::Linear, 2),
     ParamSpec::new(
         "treble",
         "Treble",
@@ -7945,26 +7918,8 @@ const GUITAR_AMP_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         2,
     ),
-    ParamSpec::new(
-        "sag",
-        "Sag",
-        Unit::None,
-        0.0,
-        1.0,
-        0.5,
-        Taper::Linear,
-        2,
-    ),
-    ParamSpec::new(
-        "bias",
-        "Bias",
-        Unit::None,
-        0.0,
-        1.0,
-        0.5,
-        Taper::Linear,
-        2,
-    ),
+    ParamSpec::new("sag", "Sag", Unit::None, 0.0, 1.0, 0.5, Taper::Linear, 2),
+    ParamSpec::new("bias", "Bias", Unit::None, 0.0, 1.0, 0.5, Taper::Linear, 2),
     ParamSpec::new(
         "voltage",
         "Voltage",
@@ -8017,7 +7972,12 @@ const GUITAR_AMP_PARAMS: &[ParamSpec] = &[
         Taper::Logarithmic,
         2,
     ),
-    ParamSpec::choice("input_channel", "Input Channel", &["Both", "Left", "Right"], 0.0),
+    ParamSpec::choice(
+        "input_channel",
+        "Input Channel",
+        &["Both", "Left", "Right"],
+        0.0,
+    ),
     ParamSpec::choice("noise_gate", "Noise Gate", AMP_OFF_ON, 0.0),
     ParamSpec::new(
         "gate_threshold",
@@ -8030,7 +7990,21 @@ const GUITAR_AMP_PARAMS: &[ParamSpec] = &[
         1,
     ),
     ParamSpec::choice("tuner", "Tuner", &["Off", "On", "Mute"], 0.0),
-    ParamSpec::choice("tuning", "Tuning", &["Chromatic", "Standard", "Drop D", "Open G", "Open D", "DADGAD", "Bass 4", "Bass 5"], 0.0),
+    ParamSpec::choice(
+        "tuning",
+        "Tuning",
+        &[
+            "Chromatic",
+            "Standard",
+            "Drop D",
+            "Open G",
+            "Open D",
+            "DADGAD",
+            "Bass 4",
+            "Bass 5",
+        ],
+        0.0,
+    ),
     ParamSpec::new(
         "reference_pitch",
         "Reference Pitch",
@@ -8117,7 +8091,19 @@ const GUITAR_AMP_PARAMS: &[ParamSpec] = &[
         1,
     ),
     ParamSpec::choice("drive_pedal", "Drive Pedal", AMP_OFF_ON, 0.0),
-    ParamSpec::choice("drive_type", "Drive Type", &["Mid Hump", "Transparent", "Hard Clip", "Metal", "Preamp", "Tape"], 0.0),
+    ParamSpec::choice(
+        "drive_type",
+        "Drive Type",
+        &[
+            "Mid Hump",
+            "Transparent",
+            "Hard Clip",
+            "Metal",
+            "Preamp",
+            "Tape",
+        ],
+        0.0,
+    ),
     ParamSpec::new(
         "drive",
         "Drive",
@@ -8149,7 +8135,12 @@ const GUITAR_AMP_PARAMS: &[ParamSpec] = &[
         1,
     ),
     ParamSpec::choice("fuzz_pedal", "Fuzz Pedal", AMP_OFF_ON, 0.0),
-    ParamSpec::choice("fuzz_type", "Fuzz Type", &["Germanium", "Silicon", "Gated", "Octave"], 0.0),
+    ParamSpec::choice(
+        "fuzz_type",
+        "Fuzz Type",
+        &["Germanium", "Silicon", "Gated", "Octave"],
+        0.0,
+    ),
     ParamSpec::new(
         "fuzz",
         "Fuzz",
@@ -8378,7 +8369,12 @@ const GUITAR_AMP_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
-    ParamSpec::choice("sidechain", "Sidechain", &["Off", "Compressor", "Wah", "Both"], 0.0),
+    ParamSpec::choice(
+        "sidechain",
+        "Sidechain",
+        &["Off", "Compressor", "Wah", "Both"],
+        0.0,
+    ),
     ParamSpec::choice("limiter", "Limiter", AMP_OFF_ON, 0.0),
     ParamSpec::new(
         "mix",
@@ -12353,7 +12349,7 @@ mod buildable {
         }
         // ⚠ The presence half: a roster where nothing took a key would pass the
         // loop above with both answers `false`.
-        assert_eq!(keyed, ["ducker", "kick_carve"]);
+        assert_eq!(keyed, ["ducker", "guitar_amp", "kick_carve"]);
         assert!(!super::takes_key("not-a-device"));
     }
 

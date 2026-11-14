@@ -170,8 +170,13 @@ pub(super) const COUNT: usize = MIX + 1;
 const MODEL_FADE_S: f64 = 0.01;
 
 /// ⛔ **The heads' level in the suite against Handscore's voicings**, dB: the heads' family
-/// level, through their cabinet, brought to where Crunch sits (`a_head_sits_near_the_crunch`).
-const HEAD_MAKEUP_DB: f64 = 6.0;
+/// level, through their cabinet, brought to where Crunch sits
+/// (`every_head_plays_through_its_paired_cabinet_at_the_family_level`). ⚠ Measured: a held
+/// note through Crunch and its 4×12 comes out at −23.3 dBFS, and through the heads and their
+/// paired cabinets at −2.8 to −8.9 dBFS before this — Handscore's amp leaves a guitar some
+/// 12 LU quieter than it came in, and the heads are trimmed to unity — so the family's middle
+/// is brought down onto the Crunch.
+const HEAD_MAKEUP_DB: f64 = -11.5;
 
 /// The pedals, by their place in [`Pedalboard::order`].
 const PEDAL_COMPRESSOR: usize = 0;
@@ -700,9 +705,10 @@ impl GuitarAmp {
             None => Engine::Voicing(self.params.index_at(guitar::MODEL).min(1)),
             Some(model) => {
                 let holds = |engine: Option<Engine>| match engine {
-                    Some(Engine::Head(slot)) => {
-                        self.heads.get(slot).is_some_and(|head| head.model() == model)
-                    }
+                    Some(Engine::Head(slot)) => self
+                        .heads
+                        .get(slot)
+                        .is_some_and(|head| head.model() == model),
                     _ => false,
                 };
                 if holds(Some(self.current)) {
@@ -833,7 +839,9 @@ impl GuitarAmp {
     /// Cabinet's design index (its Cabinet selector's choice).
     fn cabinet_design(&self) -> Option<usize> {
         match self.params.index_at(guitar::CABINET) {
-            0 => self.wanted_head().map(|model| wavelyne_amp::head_model_cabinet(model) + 1),
+            0 => self
+                .wanted_head()
+                .map(|model| wavelyne_amp::head_model_cabinet(model) + 1),
             1 => None,
             n => Some(n - 1),
         }
@@ -1247,7 +1255,13 @@ impl StockDevice for GuitarAmp {
         // ⛔ Wavelyne's own devices, hosted — never a second of any of them.
         self.cabinet = Hosted::build(
             "cabinet",
-            &["cabinet", "mic_type", "mic_position", "mic_distance", "room_blend"],
+            &[
+                "cabinet",
+                "mic_type",
+                "mic_position",
+                "mic_distance",
+                "room_blend",
+            ],
             sample_rate,
             block,
         );
@@ -1403,7 +1417,13 @@ impl StockDevice for GuitarAmp {
                     Voice::HighGain
                 };
                 let built_in = self.params.index_at(guitar::CABINET) == 0;
-                wavelyne_amp::tuned_response_db_at(voice, &self.amp_tone(), built_in, rate, freq_hz)
+                wavelyne_amp::tuned_response_db_at(
+                    voice,
+                    &self.amp_tone(),
+                    built_in,
+                    rate,
+                    freq_hz,
+                )
             }
             Some(model) => wavelyne_amp::head_response_db_at(
                 model,
@@ -1619,8 +1639,13 @@ mod tests {
             assert_eq!(*name, wavelyne_amp::head_model_name(index));
         }
         let cabinets = spec.params[guitar::CABINET].choices;
-        assert_eq!(&cabinets[..2], ["Paired", "Off"]);
-        assert_eq!(cabinets.len(), 2 + crate::devices::amp::cabinet::CABINETS.len());
+        // ⚠ "No Cabinet", never "Off": a choice that offers Off holds it at index 0
+        // (`every_switch_in_the_crate_reads_off_then_on`), and Paired is the default.
+        assert_eq!(&cabinets[..2], ["Paired", "No Cabinet"]);
+        assert_eq!(
+            cabinets.len(),
+            2 + crate::devices::amp::cabinet::CABINETS.len()
+        );
         // ⛔ Every head is paired with a cabinet that exists, and the bass heads with bass
         // cabinets.
         for model in 0..HEAD_MODELS {
@@ -1639,28 +1664,48 @@ mod tests {
     fn every_head_plays_through_its_paired_cabinet_at_the_family_level() {
         // ⛔ A head through its own cabinet sits near the Crunch's level (browsing amps is
         // not browsing volumes), and the cabinet really is in the path: turning it off
-        // changes the sound.
+        // changes the sound. ⚠ Changes its shape, not only its level — a cabinet whose
+        // gain over a note averages to nothing is still a cabinet.
         let input = note(48_000);
-        let level = |model: f64, cabinet: f64| {
+        let heard = |model: f64, cabinet: f64| {
             let mut amp = device("guitar_amp");
             amp.set_param(guitar::MODEL, model);
             amp.set_param(guitar::CABINET, cabinet);
             amp.settle();
             let out = crate::testing::render(amp.as_mut(), &input, 480);
-            20.0 * rms(&out[24_000..]).log10()
+            out[24_000..].to_vec()
         };
-        let crunch = level(0.0, 0.0);
+        let db = |out: &[f64]| 20.0 * rms(out).log10();
+        let crunch = db(&heard(0.0, 0.0));
+        let mut table = Vec::new();
+        let mut wide = false;
         for model in 0..HEAD_MODELS {
             #[allow(clippy::cast_precision_loss)]
             let index = (model + 2) as f64;
-            let paired = level(index, 0.0);
+            let paired = heard(index, 0.0);
+            let level = db(&paired);
+            wide |= (level - crunch).abs() >= 9.0;
+            table.push(format!(
+                "{} {level:.1}",
+                wavelyne_amp::head_model_name(model)
+            ));
+            let bare = heard(index, 1.0);
+            let apart = paired
+                .iter()
+                .zip(&bare)
+                .fold(0.0_f64, |most, (a, b)| most.max((a - b).abs()));
             assert!(
-                (paired - crunch).abs() < 9.0,
-                "{} sits at {paired:.1} dB against the Crunch's {crunch:.1}",
+                apart > 0.1 * rms(&paired),
+                "{}'s cabinet is not in the path",
                 wavelyne_amp::head_model_name(model)
             );
-            assert!((paired - level(index, 1.0)).abs() > 0.5);
         }
+        // ⚠ Every head's level in the message, so the makeup is set from one run.
+        assert!(
+            !wide,
+            "against the Crunch's {crunch:.1} dB: {}",
+            table.join(", ")
+        );
     }
 
     #[test]
@@ -1770,34 +1815,70 @@ mod tests {
         let input = note(24_000);
         let base = with(&[], &input);
         for (name, on, knob) in [
-            ("compressor", (guitar::COMPRESSOR, 1.0), (guitar::COMPRESSION, 100.0)),
+            (
+                "compressor",
+                (guitar::COMPRESSOR, 1.0),
+                (guitar::COMPRESSION, 100.0),
+            ),
             ("wah", (guitar::WAH, 1.0), (guitar::WAH_PEDAL, 0.0)),
-            ("auto wah", (guitar::WAH, 2.0), (guitar::WAH_SENSITIVITY, 100.0)),
+            (
+                "auto wah",
+                (guitar::WAH, 2.0),
+                (guitar::WAH_SENSITIVITY, 100.0),
+            ),
             ("octave", (guitar::OCTAVE, 1.0), (guitar::OCTAVE_MIX, 100.0)),
             ("boost", (guitar::BOOST, 1.0), (guitar::BOOST_LEVEL, 20.0)),
             ("drive", (guitar::DRIVE_PEDAL, 1.0), (guitar::DRIVE, 100.0)),
             ("fuzz", (guitar::FUZZ_PEDAL, 1.0), (guitar::FUZZ, 0.0)),
             ("eq", (guitar::EQ_FIRST + 3, 12.0), (guitar::EQ_PEDAL, 1.0)),
-            ("chorus", (guitar::CHORUS_PEDAL, 1.0), (guitar::CHORUS_MIX, 100.0)),
-            ("doubler", (guitar::DOUBLER, 1.0), (guitar::DOUBLER_MIX, 100.0)),
-            ("delay", (guitar::DELAY_PEDAL, 1.0), (guitar::DELAY_TIME, 50.0)),
-            ("reverb", (guitar::REVERB_PEDAL, 1.0), (guitar::REVERB_MIX, 100.0)),
-            ("tremolo", (guitar::TREMOLO_DEPTH, 80.0), (guitar::TREMOLO_RATE, 10.0)),
+            (
+                "chorus",
+                (guitar::CHORUS_PEDAL, 1.0),
+                (guitar::CHORUS_MIX, 100.0),
+            ),
+            (
+                "doubler",
+                (guitar::DOUBLER, 1.0),
+                (guitar::DOUBLER_MIX, 100.0),
+            ),
+            (
+                "delay",
+                (guitar::DELAY_PEDAL, 1.0),
+                (guitar::DELAY_TIME, 50.0),
+            ),
+            (
+                "reverb",
+                (guitar::REVERB_PEDAL, 1.0),
+                (guitar::REVERB_MIX, 100.0),
+            ),
+            (
+                "tremolo",
+                (guitar::TREMOLO_DEPTH, 80.0),
+                (guitar::TREMOLO_RATE, 10.0),
+            ),
             ("limiter", (guitar::OUTPUT, 24.0), (guitar::LIMITER, 1.0)),
             ("mix", (guitar::MIX, 50.0), (guitar::MIX, 0.0)),
         ] {
             let switched = with(&[on], &input);
             let turned = with(&[on, knob], &input);
             let apart = |a: &[f64], b: &[f64]| {
-                a.iter().zip(b).fold(0.0_f64, |most, (x, y)| most.max((x - y).abs()))
+                a.iter()
+                    .zip(b)
+                    .fold(0.0_f64, |most, (x, y)| most.max((x - y).abs()))
             };
             // ⚠ The EQ's band is turned first and does nothing until the pedal is on.
             if name == "eq" {
-                assert!(apart(&switched, &base) < 1e-12, "a band moved with the pedal off");
+                assert!(
+                    apart(&switched, &base) < 1e-12,
+                    "a band moved with the pedal off"
+                );
             } else {
                 assert!(apart(&switched, &base) > 1e-4, "{name} changed nothing");
             }
-            assert!(apart(&turned, &switched) > 1e-4, "{name}'s knob changed nothing");
+            assert!(
+                apart(&turned, &switched) > 1e-4,
+                "{name}'s knob changed nothing"
+            );
             assert!(turned.iter().all(|v| v.is_finite()), "{name}");
         }
     }
@@ -1806,7 +1887,6 @@ mod tests {
     fn every_knob_of_the_amp_moves_a_voicing_and_a_head() {
         let input = note(24_000);
         for model in [0.0, 1.0, 8.0, 24.0] {
-            let base = with(&[(guitar::MODEL, model)], &input);
             for index in [
                 guitar::GAIN,
                 guitar::BASS,
@@ -1816,12 +1896,25 @@ mod tests {
                 guitar::MASTER,
                 guitar::SAG,
             ] {
-                let moved = with(&[(guitar::MODEL, model), (index, 0.95)], &input);
+                // ⚠ Sag is the supply giving way under the current the power valves draw: at
+                // the defaults a clean bass head's power section idles (the Big Bass Stack
+                // moved by five microvolts), so Sag is tried with the master and the input
+                // up, where the supply works.
+                let mut settings = vec![(guitar::MODEL, model)];
+                if index == guitar::SAG {
+                    settings.extend([(guitar::MASTER, 1.0), (guitar::INPUT, 12.0)]);
+                }
+                let base = with(&settings, &input);
+                settings.push((index, 0.95));
+                let moved = with(&settings, &input);
                 let apart = moved
                     .iter()
                     .zip(&base)
                     .fold(0.0_f64, |most, (a, b)| most.max((a - b).abs()));
-                assert!(apart > 1e-5, "model {model}: control {index} changed {apart}");
+                assert!(
+                    apart > 1e-5,
+                    "model {model}: control {index} changed {apart}"
+                );
             }
         }
     }
@@ -1835,15 +1928,28 @@ mod tests {
 
     #[test]
     fn the_input_channel_takes_one_side() {
-        let (left, right) = (note(9_600), vec![0.0; 9_600]);
-        let run = |channel: f64| {
+        // ⛔ Left alone is the left side on both, exactly — a guitar on one side of a stereo
+        // interface input is the amp's whole input, not half its sum — and the right alone
+        // of a left-only signal is silence. ⚠ Compared bit for bit, not by level: the amp
+        // compresses, so twice the input is not twice the output.
+        let (guitar_in, nothing) = (note(9_600), vec![0.0; 9_600]);
+        let run = |channel: f64, left: &[f64], right: &[f64]| {
             let mut amp = device("guitar_amp");
             amp.set_param(guitar::INPUT_CHANNEL, channel);
             amp.settle();
-            crate::testing::render_stereo(amp.as_mut(), &left, &right, 480).0
+            crate::testing::render_stereo(amp.as_mut(), left, right, 480).0
         };
-        assert!(rms(&run(1.0)) > 1.5 * rms(&run(0.0)), "the left alone is the louder");
-        assert!(rms(&run(2.0)) < 1e-9, "the right alone is silent");
+        let left_alone = run(1.0, &guitar_in, &nothing);
+        assert!(rms(&left_alone) > 1e-3, "the left alone is heard");
+        assert!(same_bits(&left_alone, &run(0.0, &guitar_in, &guitar_in)));
+        assert!(
+            !same_bits(&left_alone, &run(0.0, &guitar_in, &nothing)),
+            "Stereo is the sum"
+        );
+        assert!(
+            rms(&run(2.0, &guitar_in, &nothing)) < 1e-9,
+            "the right alone is silent"
+        );
     }
 
     #[test]
@@ -1934,5 +2040,56 @@ mod tests {
         let tail_heard = rms(&heard[8_000..]);
         let tail_fresh = rms(&whole[8_000..]);
         assert!((20.0 * (tail_heard / tail_fresh).log10()).abs() < 1.0);
+    }
+
+    /// ⚠ **What the suite costs at its heaviest**, against real time: a head, every pedal on,
+    /// a cabinet, the tuner, the gate, the chorus, the doubler, the delay, the reverb and the
+    /// limiter, in 128-frame blocks. A measurement to read (`-- --ignored --nocapture`), not
+    /// a gate — the budget tasks come later.
+    #[test]
+    #[ignore = "a measurement to read, not a gate"]
+    fn print_what_the_whole_suite_costs() {
+        let seconds = 4.0;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let input = note((seconds * GATE_RATE) as usize);
+        let pedals = [
+            (guitar::COMPRESSOR, 1.0),
+            (guitar::WAH, 2.0),
+            (guitar::OCTAVE, 3.0),
+            (guitar::BOOST, 1.0),
+            (guitar::DRIVE_PEDAL, 1.0),
+            (guitar::FUZZ_PEDAL, 1.0),
+            (guitar::EQ_PEDAL, 1.0),
+        ];
+        let after = [
+            (guitar::TUNER, 1.0),
+            (guitar::NOISE_GATE, 1.0),
+            (guitar::CHORUS_PEDAL, 1.0),
+            (guitar::DOUBLER, 1.0),
+            (guitar::DELAY_PEDAL, 1.0),
+            (guitar::REVERB_PEDAL, 1.0),
+            (guitar::LIMITER, 1.0),
+            (guitar::MIX, 80.0),
+        ];
+        let head = [(guitar::MODEL, 16.0), (guitar::CABINET, 12.0)];
+        let whole: Vec<(usize, f64)> = head.iter().chain(&pedals).chain(&after).copied().collect();
+        let heads_and_pedals: Vec<(usize, f64)> = head.iter().chain(&pedals).copied().collect();
+        for (name, settings) in [
+            ("Crunch at its defaults", Vec::new()),
+            ("a head and its cabinet", head.to_vec()),
+            ("a head, its cabinet and every pedal", heads_and_pedals),
+            ("THE WHOLE SUITE", whole),
+        ] {
+            let mut amp = device("guitar_amp");
+            for (index, value) in &settings {
+                amp.set_param(*index, *value);
+            }
+            amp.settle();
+            let start = std::time::Instant::now();
+            let out = crate::testing::render(amp.as_mut(), &input, 128);
+            let took = start.elapsed().as_secs_f64();
+            assert!(out.iter().all(|v| v.is_finite()));
+            println!("COST {name}: {:.1} % of real time", 100.0 * took / seconds);
+        }
     }
 }

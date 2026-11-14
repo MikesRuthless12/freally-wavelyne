@@ -208,7 +208,9 @@ impl Network {
         let column = |injection: &dyn Fn(usize) -> f64| -> [f64; MAX_NODES] {
             let mut v = [0.0; MAX_NODES];
             for (row, out) in v.iter_mut().enumerate().take(n) {
-                *out = (0..n).map(|col| inverse[row][col] * injection(col + 1)).sum();
+                *out = (0..n)
+                    .map(|col| inverse[row][col] * injection(col + 1))
+                    .sum();
             }
             v
         };
@@ -480,7 +482,10 @@ mod tests {
             for hz in [40.0, 120.0, 500.0, 1_500.0, 5_000.0, 15_000.0] {
                 let a = network.response_db(RATE, hz);
                 let b = db(warped(&net, RATE, hz));
-                assert!((a - b).abs() < 1e-6, "({t},{m},{l}) at {hz} Hz: {a} against {b}");
+                assert!(
+                    (a - b).abs() < 1e-6,
+                    "({t},{m},{l}) at {hz} Hz: {a} against {b}"
+                );
             }
         }
     }
@@ -495,7 +500,10 @@ mod tests {
             noon.response_db(RATE, 500.0),
             noon.response_db(RATE, 5_000.0),
         );
-        assert!(middle < low - 2.0 && middle < high - 2.0, "{low} {middle} {high}");
+        assert!(
+            middle < low - 2.0 && middle < high - 2.0,
+            "{low} {middle} {high}"
+        );
         let more_bass = Network::new(&stack(0.5, 0.5, 0.9), RATE);
         assert!(more_bass.response_db(RATE, 80.0) > low + 3.0);
         assert!((more_bass.response_db(RATE, 500.0) - middle).abs() > 0.3);
@@ -523,7 +531,10 @@ mod tests {
             s += y * phase.sin();
             c += y * phase.cos();
         }
-        let level = 20.0 * (2.0 * s / tail.len() as f64).hypot(2.0 * c / tail.len() as f64).log10();
+        let level = 20.0
+            * (2.0 * s / tail.len() as f64)
+                .hypot(2.0 * c / tail.len() as f64)
+                .log10();
         let said = network.response_db(RATE, hz);
         assert!((level - said).abs() < 0.01, "heard {level}, said {said}");
     }
@@ -536,7 +547,10 @@ mod tests {
         }
         let before = network.h;
         network.design(&stack(0.8, 0.5, 0.5), RATE);
-        assert_eq!(before, network.h, "a pot moved and the capacitors forgot their charge");
+        assert_eq!(
+            before, network.h,
+            "a pot moved and the capacitors forgot their charge"
+        );
         // And silence from rest is exact silence.
         let mut quiet = Network::new(&stack(0.5, 0.5, 0.5), RATE);
         assert!((0..100).all(|_| quiet.tick(0.0) == 0.0));

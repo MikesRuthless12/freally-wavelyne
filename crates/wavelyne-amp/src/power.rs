@@ -27,7 +27,7 @@
 use std::f64::consts::{PI, TAU};
 
 use crate::dsp::{
-    cascade, complex_div, complex_mul, flush, mean_response, Biquad, OnePole, Shaper,
+    cascade, complex_div, complex_mul, flush, mean_response, Bend, Biquad, Mean, OnePole, Shaper,
 };
 use crate::oversample::FACTOR;
 
@@ -125,14 +125,12 @@ impl Default for PowerControls {
     }
 }
 
-/// ⛔ **The push-pull pair**, antiderivative-averaged: each valve `max(0, ±g + b)^1.5`, the
-/// two subtracted, scaled so the slope at rest is one.
+/// ⛔ **The push-pull pair's curve**: each valve `max(0, ±g + b)^1.5`, the two subtracted,
+/// scaled so the slope at rest is one.
 #[derive(Clone, Copy, Debug, Default)]
-struct PushPull {
+struct Valves {
     bias: f64,
     norm: f64,
-    last_g: f64,
-    last_area: f64,
 }
 
 /// `x^1.5` for `x ≥ 0`, else 0.
@@ -153,85 +151,80 @@ fn five_halves(x: f64) -> f64 {
     }
 }
 
-impl PushPull {
-    fn curve(&self, g: f64) -> f64 {
+impl Bend for Valves {
+    fn value(&self, g: f64) -> f64 {
         (three_halves(g + self.bias) - three_halves(self.bias - g)) * self.norm
     }
 
     fn area(&self, g: f64) -> f64 {
         0.4 * self.norm * (five_halves(g + self.bias) + five_halves(self.bias - g))
     }
+}
 
+/// ⛔ **The push-pull pair**, through the crate's one antiderivative [`Mean`].
+#[derive(Clone, Copy, Debug, Default)]
+struct PushPull {
+    valves: Valves,
+    mean: Mean,
+}
+
+impl PushPull {
     /// Move the bias; the history is re-read under the new curve, so the next sample does
     /// not spike.
     fn set_bias(&mut self, bias: f64) {
         let bias = bias.max(1e-3);
-        if bias.to_bits() != self.bias.to_bits() {
-            self.bias = bias;
-            self.norm = 1.0 / (3.0 * bias.sqrt());
-            self.last_area = self.area(self.last_g);
+        if bias.to_bits() != self.valves.bias.to_bits() {
+            self.valves.bias = bias;
+            self.valves.norm = 1.0 / (3.0 * bias.sqrt());
+            self.mean.reread(&self.valves);
         }
     }
 
     #[inline]
     fn tick(&mut self, g: f64) -> f64 {
-        let area = self.area(g);
-        let dg = g - self.last_g;
-        let y = if dg.abs() > 1e-9 {
-            (area - self.last_area) / dg
-        } else {
-            self.curve(0.5 * (g + self.last_g))
-        };
-        self.last_g = g;
-        self.last_area = area;
-        y
+        self.mean.tick(&self.valves, g)
     }
 
     fn reset(&mut self) {
-        self.last_g = 0.0;
-        self.last_area = self.area(0.0);
+        self.mean = Mean::at(&self.valves, 0.0);
     }
 }
 
-/// ⛔ **A pentode's knee**: `u − u³/3` up to one, flat at ⅔ past it — antiderivative
-/// averaged (`u²/2 − u⁴/12`, then `⅔|u| − ¼`).
+/// ⛔ **A pentode's knee**: `u − u³/3` up to one, flat at ⅔ past it (its antiderivative
+/// `u²/2 − u⁴/12`, then `⅔|u| − ¼`).
+#[derive(Clone, Copy, Debug, Default)]
+struct Knee;
+
+impl Bend for Knee {
+    fn value(&self, u: f64) -> f64 {
+        if u.abs() <= 1.0 {
+            u - u * u * u / 3.0
+        } else {
+            (2.0 / 3.0_f64).copysign(u)
+        }
+    }
+
+    fn area(&self, u: f64) -> f64 {
+        let size = u.abs();
+        if size <= 1.0 {
+            let square = u * u;
+            0.5 * square - square * square / 12.0
+        } else {
+            2.0 / 3.0 * size - 0.25
+        }
+    }
+}
+
+/// The pentode's knee, through the one [`Mean`].
 #[derive(Clone, Copy, Debug, Default)]
 struct Cubic {
-    last_u: f64,
-    last_area: f64,
-}
-
-fn cubic(u: f64) -> f64 {
-    if u.abs() <= 1.0 {
-        u - u * u * u / 3.0
-    } else {
-        (2.0 / 3.0_f64).copysign(u)
-    }
-}
-
-fn cubic_area(u: f64) -> f64 {
-    let size = u.abs();
-    if size <= 1.0 {
-        let square = u * u;
-        0.5 * square - square * square / 12.0
-    } else {
-        2.0 / 3.0 * size - 0.25
-    }
+    mean: Mean,
 }
 
 impl Cubic {
     #[inline]
     fn tick(&mut self, u: f64) -> f64 {
-        let area = cubic_area(u);
-        let du = u - self.last_u;
-        let y = if du.abs() > 1e-9 {
-            (area - self.last_area) / du
-        } else {
-            cubic(0.5 * (u + self.last_u))
-        };
-        self.last_u = u;
-        self.last_area = area;
-        y
+        self.mean.tick(&Knee, u)
     }
 }
 
@@ -440,9 +433,7 @@ impl Power {
                     self.release
                 };
                 self.load += follow * (level - self.load);
-                let out = self
-                    .transformer_high
-                    .tick(self.transformer_low.highpass(y));
+                let out = self.transformer_high.tick(self.transformer_low.highpass(y));
                 if self.beta > 0.0 {
                     self.fed_back = out - self.presence * self.presence_tap.highpass(out);
                 }
@@ -643,7 +634,12 @@ mod tests {
             };
             at(1_500.0) / at(500.0)
         };
-        assert!(third(0.02) > 3.0 * third(1.0), "{} against {}", third(0.02), third(1.0));
+        assert!(
+            third(0.02) > 3.0 * third(1.0),
+            "{} against {}",
+            third(0.02),
+            third(1.0)
+        );
     }
 
     #[test]
@@ -662,7 +658,8 @@ mod tests {
             let (re, im) = power.response(hz);
             20.0 * re.hypot(im).log10()
         };
-        let lift = (db(&bright, 6_000.0) - db(&bright, 300.0)) - (db(&flat, 6_000.0) - db(&flat, 300.0));
+        let lift =
+            (db(&bright, 6_000.0) - db(&bright, 300.0)) - (db(&flat, 6_000.0) - db(&flat, 300.0));
         assert!(lift > 2.0, "Presence lifted the top by {lift} dB");
     }
 

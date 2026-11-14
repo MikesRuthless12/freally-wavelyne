@@ -61,8 +61,10 @@ const MODEL_FADE_S: f64 = 0.01;
 
 /// ⛔ **The models' level against the Classic head's**, dB: the twenty-five are trimmed to
 /// one family level, and this brings that family to where the Classic sits at the same
-/// Output (`a_model_sits_near_the_classic_heads_level`).
-const MODEL_MAKEUP_DB: f64 = 12.0;
+/// Output (`a_model_sits_near_the_classic_heads_level`). ⚠ Measured: at the head's defaults
+/// a held 110 Hz note at −12 dBFS comes out of the models at −11 to −20 dBFS before it and of
+/// the Classic at −30.4, so the family is centred on the Classic from below.
+const MODEL_MAKEUP_DB: f64 = -2.8;
 
 /// How far a valve rectifier lets the Classic's supply sag against diodes.
 const CLASSIC_DIODE_SAG: f64 = 0.35;
@@ -1148,7 +1150,10 @@ mod tests {
         for (index, name) in models[1..].iter().enumerate() {
             assert_eq!(*name, wavelyne_amp::head_model_name(index));
         }
-        assert!(spec.params[amp_head::MODEL].default < 0.5, "a new head is the Classic");
+        assert!(
+            spec.params[amp_head::MODEL].default < 0.5,
+            "a new head is the Classic"
+        );
     }
 
     #[test]
@@ -1209,14 +1214,18 @@ mod tests {
             20.0 * rms(&out[24_000..]).log10()
         };
         let classic = level(0);
-        for model in 1..=wavelyne_amp::HEAD_MODELS {
-            let it = level(model);
-            assert!(
-                (it - classic).abs() < 8.0,
-                "{} sits at {it:.1} dB against the Classic's {classic:.1}",
-                wavelyne_amp::head_model_name(model - 1)
-            );
-        }
+        let levels: Vec<f64> = (1..=wavelyne_amp::HEAD_MODELS).map(level).collect();
+        // ⚠ Every model's level in the message, so a trim is set from one run.
+        let table = levels
+            .iter()
+            .enumerate()
+            .map(|(model, it)| format!("{} {it:.1}", wavelyne_amp::head_model_name(model)))
+            .collect::<Vec<_>>()
+            .join(", ");
+        assert!(
+            levels.iter().all(|it| (it - classic).abs() < 8.0),
+            "against the Classic's {classic:.1} dB: {table}"
+        );
     }
 
     #[test]
@@ -1264,24 +1273,34 @@ mod tests {
                 head.settle();
                 crate::testing::render(head.as_mut(), &note, 480)
             };
-            for (index, value) in [
-                (amp_head::VOLTAGE, 80.0),
-                (amp_head::RECTIFIER, 2.0),
-                (amp_head::SUPPLY, 1.0),
-                (amp_head::RIPPLE, 100.0),
-                (amp_head::TREMOLO_DEPTH, 80.0),
+            // ⚠ The Rectifier is tried both ways: the one a model was designed with is the
+            // As Designed sound, so only the other one can move it.
+            for (index, values) in [
+                (amp_head::VOLTAGE, &[80.0][..]),
+                (amp_head::RECTIFIER, &[1.0, 2.0][..]),
+                (amp_head::SUPPLY, &[1.0][..]),
+                (amp_head::RIPPLE, &[100.0][..]),
+                (amp_head::TREMOLO_DEPTH, &[80.0][..]),
             ] {
-                let mut head = device("amp_head");
-                head.set_param(amp_head::MODEL, model);
-                head.set_param(amp_head::MASTER, 12.0);
-                head.set_param(index, value);
-                head.settle();
-                let moved = crate::testing::render(head.as_mut(), &note, 480);
-                let apart = moved
+                let apart = values
                     .iter()
-                    .zip(&base)
-                    .fold(0.0_f64, |most, (a, b)| most.max((a - b).abs()));
-                assert!(apart > 1e-4, "model {model}: control {index} changed {apart}");
+                    .map(|value| {
+                        let mut head = device("amp_head");
+                        head.set_param(amp_head::MODEL, model);
+                        head.set_param(amp_head::MASTER, 12.0);
+                        head.set_param(index, *value);
+                        head.settle();
+                        let moved = crate::testing::render(head.as_mut(), &note, 480);
+                        moved
+                            .iter()
+                            .zip(&base)
+                            .fold(0.0_f64, |most, (a, b)| most.max((a - b).abs()))
+                    })
+                    .fold(0.0_f64, f64::max);
+                assert!(
+                    apart > 1e-4,
+                    "model {model}: control {index} changed {apart}"
+                );
             }
         }
     }
@@ -1298,6 +1317,9 @@ mod tests {
         other.set_param(amp_head::MAINS, 0.0);
         other.settle();
         let moved = crate::testing::render(other.as_mut(), &note, 480);
-        assert!(base.iter().zip(&moved).all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert!(base
+            .iter()
+            .zip(&moved)
+            .all(|(a, b)| a.to_bits() == b.to_bits()));
     }
 }

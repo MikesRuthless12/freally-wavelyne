@@ -21,6 +21,8 @@
 
 use std::sync::OnceLock;
 
+use crate::dsp::{Bend, Mean};
+
 /// A triode's four constants and its µ (Koren's model).
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Triode {
@@ -348,15 +350,21 @@ pub(crate) fn curve(kind: usize) -> &'static Curve {
     &curves[kind.min(KINDS.len() - 1)]
 }
 
-/// Below this step between two inputs the mean is taken at their midpoint.
-const STEP_FLOOR: f64 = 1e-9;
+impl Bend for Curve {
+    fn value(&self, x: f64) -> f64 {
+        Curve::value(self, x)
+    }
 
-/// ⛔ **A stage, running**: the curve read with antiderivative anti-aliasing.
+    fn area(&self, x: f64) -> f64 {
+        self.area_at(x)
+    }
+}
+
+/// ⛔ **A stage, running**: the curve read through the crate's one antiderivative [`Mean`].
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Stage {
     curve: &'static Curve,
-    last_x: f64,
-    last_area: f64,
+    mean: Mean,
 }
 
 impl Stage {
@@ -365,30 +373,20 @@ impl Stage {
         let curve = curve(kind);
         Self {
             curve,
-            last_x: 0.0,
-            last_area: curve.area_at(0.0),
+            mean: Mean::at(curve, 0.0),
         }
     }
 
     /// Back to rest.
     pub(crate) fn reset(&mut self) {
-        self.last_x = 0.0;
-        self.last_area = self.curve.area_at(0.0);
+        self.mean = Mean::at(self.curve, 0.0);
     }
 
     /// One sample: the plate's swing from rest, in volts, for a grid at `x` volts.
     #[inline]
     pub(crate) fn tick(&mut self, x: f64) -> f64 {
-        let area = self.curve.area_at(x);
-        let dx = x - self.last_x;
-        let y = if dx.abs() > STEP_FLOOR {
-            (area - self.last_area) / dx
-        } else {
-            self.curve.value(0.5 * (x + self.last_x))
-        };
-        self.last_x = x;
-        self.last_area = area;
-        y - self.curve.rest
+        let curve = self.curve;
+        self.mean.tick(curve, x) - curve.rest
     }
 
     /// Its curve.
@@ -429,8 +427,10 @@ mod tests {
             });
             let (vgk, vpk) = (-i * rk, b - i * rl - i * rk);
             let h = 1e-4;
-            let gm = (tube.plate_current(vgk + h, vpk) - tube.plate_current(vgk - h, vpk)) / (2.0 * h);
-            let gp = (tube.plate_current(vgk, vpk + h) - tube.plate_current(vgk, vpk - h)) / (2.0 * h);
+            let gm =
+                (tube.plate_current(vgk + h, vpk) - tube.plate_current(vgk - h, vpk)) / (2.0 * h);
+            let gp =
+                (tube.plate_current(vgk, vpk + h) - tube.plate_current(vgk, vpk - h)) / (2.0 * h);
             let rp = 1.0 / gp;
             let want = -gm * rp * rl / (rp + rl);
             let got = curve(index).gain();
@@ -453,7 +453,10 @@ mod tests {
         let down = curve.value(40.0) - curve.value(0.0);
         assert!(up > 50.0, "cut off, the plate rose {up} V");
         assert!(down < -50.0, "driven hard, the plate fell {down} V");
-        assert!((up + down).abs() > 5.0, "the two sides clip alike: {up} and {down}");
+        assert!(
+            (up + down).abs() > 5.0,
+            "the two sides clip alike: {up} and {down}"
+        );
         // Flat past cutoff.
         assert!((curve.value(-30.0) - curve.value(-20.0)).abs() < 1e-9);
     }
@@ -481,6 +484,9 @@ mod tests {
             .map(|i| stage.curve().value((i as f64 + 0.5) / n as f64) - stage.curve().rest)
             .sum::<f64>()
             / n as f64;
-        assert!((y - mean).abs() < 1e-3 * mean.abs().max(1.0), "{y} against {mean}");
+        assert!(
+            (y - mean).abs() < 1e-3 * mean.abs().max(1.0),
+            "{y} against {mean}"
+        );
     }
 }

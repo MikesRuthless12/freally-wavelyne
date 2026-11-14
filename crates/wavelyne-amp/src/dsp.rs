@@ -173,7 +173,10 @@ impl Biquad {
             self.b0 + self.b1 * c1 + self.b2 * c2,
             self.b1 * s1 + self.b2 * s2,
         );
-        let den = (1.0 + self.a1 * c1 + self.a2 * c2, self.a1 * s1 + self.a2 * s2);
+        let den = (
+            1.0 + self.a1 * c1 + self.a2 * c2,
+            self.a1 * s1 + self.a2 * s2,
+        );
         complex_div(num, den)
     }
 
@@ -292,6 +295,63 @@ impl OnePole {
 
     pub(crate) fn flush(&mut self) {
         flush(&mut self.z);
+    }
+}
+
+/// ⛔⛔ **A bend the crate averages**: its curve and its antiderivative — all [`Mean`] needs
+/// of it (TASK-648).
+pub(crate) trait Bend {
+    /// The curve at `x`.
+    fn value(&self, x: f64) -> f64;
+    /// Its antiderivative at `x`.
+    fn area(&self, x: f64) -> f64;
+}
+
+/// Below this step between two inputs the mean is taken at their midpoint.
+pub(crate) const STEP_FLOOR: f64 = 1e-9;
+
+/// ⛔⛔ **THE ONE ANTIDERIVATIVE MEAN** (TASK-648): every bend the crate has besides the
+/// [`Shaper`] — the pedals' clips, the dead zone, the power valves, the pentode's knee and the
+/// triode stages' solved curves — is averaged here and nowhere else: `(F(x) − F(x₋₁)) /
+/// (x − x₋₁)`, the bend's mean between the last input and this one, and the bend itself at
+/// their midpoint when the step is too small to divide by ([`STEP_FLOOR`]). ⚠ The [`Shaper`]
+/// keeps its own branch-free form, which the soft clip's square roots allow and no other
+/// curve here does. ⚠ The crate's own and not `wavelyne-dsp`'s `shaper`: `wavelyne-amp`
+/// has no dependencies at all, by its rule (`Cargo.toml`).
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Mean {
+    last_x: f64,
+    last_area: f64,
+}
+
+impl Mean {
+    /// At rest at `x` under `bend`.
+    pub(crate) fn at(bend: &impl Bend, x: f64) -> Self {
+        Self {
+            last_x: x,
+            last_area: bend.area(x),
+        }
+    }
+
+    /// ⛔ `bend` changed its shape: the history is re-read under the new curve, so the next
+    /// sample does not spike.
+    pub(crate) fn reread(&mut self, bend: &impl Bend) {
+        self.last_area = bend.area(self.last_x);
+    }
+
+    /// One sample through `bend`, averaged.
+    #[inline]
+    pub(crate) fn tick(&mut self, bend: &impl Bend, x: f64) -> f64 {
+        let area = bend.area(x);
+        let dx = x - self.last_x;
+        let y = if dx.abs() > STEP_FLOOR {
+            (area - self.last_area) / dx
+        } else {
+            bend.value(0.5 * (x + self.last_x))
+        };
+        self.last_x = x;
+        self.last_area = area;
+        y
     }
 }
 

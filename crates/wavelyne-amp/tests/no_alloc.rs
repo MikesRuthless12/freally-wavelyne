@@ -166,8 +166,8 @@ fn process_and_reset_never_allocate() {
 #[test]
 fn the_heads_pedals_and_knobs_never_allocate() {
     use wavelyne_amp::{
-        AmpTone, Boost, DrivePedal, FuzzPedal, GraphicEq, Head, HeadControls, Octave, Wah,
-        WahMode, HEAD_MODELS, OVERSAMPLING,
+        AmpTone, Boost, DrivePedal, FuzzPedal, GraphicEq, Head, HeadControls, Octave, Wah, WahMode,
+        HEAD_MODELS, OVERSAMPLING,
     };
     let longest = BLOCKS.iter().copied().max().unwrap_or(0);
     let input: Vec<f64> = noise(longest).iter().map(|&x| f64::from(x)).collect();
@@ -226,7 +226,11 @@ fn the_heads_pedals_and_knobs_never_allocate() {
         }
         head.reset();
     });
-    assert_eq!(counted, (0, 0), "(allocations, frees) in the heads and pedals");
+    assert_eq!(
+        counted,
+        (0, 0),
+        "(allocations, frees) in the heads and pedals"
+    );
 }
 
 /// ⛔ **The counter counts.** Without this, a `#[global_allocator]` that stops

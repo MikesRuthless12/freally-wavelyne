@@ -114,7 +114,10 @@ mod tests {
         assert_eq!(it.params.len(), guitar::COUNT);
         assert_eq!(it.params[guitar::MODEL].id, "model");
         // ⚠ TASK-648 put the twenty-five heads after them: Handscore's two keep their places.
-        assert_eq!(&it.params[guitar::MODEL].choices[..2], ["Crunch", "High Gain"]);
+        assert_eq!(
+            &it.params[guitar::MODEL].choices[..2],
+            ["Crunch", "High Gain"]
+        );
         assert_eq!(it.params[guitar::INPUT].id, "input");
         assert_eq!(it.params[guitar::OUTPUT].id, "output");
 
@@ -129,7 +132,10 @@ mod tests {
             (amp_head::TREMOLO_DEPTH, "tremolo_depth"),
             (amp_head::TREMOLO_RATE, "tremolo_rate"),
         ] {
-            assert_eq!(registry::find("amp_head").expect("in the roster").params[index].id, id);
+            assert_eq!(
+                registry::find("amp_head").expect("in the roster").params[index].id,
+                id
+            );
         }
         let it = registry::find("cabinet").expect("in the roster");
         for (index, id) in [

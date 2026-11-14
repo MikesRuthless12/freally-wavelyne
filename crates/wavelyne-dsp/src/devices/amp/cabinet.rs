@@ -110,14 +110,18 @@ fn free_air_hz(inches: f64) -> f64 {
     75.0 * 12.0 / inches.max(1.0)
 }
 
+/// ⛔ **A bass driver resonates lower than a guitar driver of its size** (TASK-648): its
+/// cone is heavier and its suspension looser, for the excursion a bass note asks, and
+/// `fs = 1/(2π√(Mms·Cms))` falls with both. ▶ Without it a sealed 8×10 bass cabinet sat at
+/// 120 Hz and the bass cabinets reached no lower than the guitar ones
+/// (`every_cabinet_is_its_own_box`).
+const BASS_DRIVER_FS: f64 = 0.6;
+
 /// The enclosures `Wavelyne Cabinet` offers.
 const ENCLOSURE_OPEN: usize = 0;
 
 /// A sealed box.
 const ENCLOSURE_CLOSED: usize = 1;
-
-/// A ported box.
-const ENCLOSURE_PORTED: usize = 2;
 
 /// ⛔ **The microphones**, in the Mic Type selector's order.
 ///
@@ -189,7 +193,9 @@ const POSITIONS: [Option<((f64, f64), (f64, f64, bool))>; 3] = [
 /// ⛔ **A modelled cabinet**: its drivers, its box and its baffle.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct CabinetDesign {
-    /// Its plain name.
+    /// Its plain name — the Cabinet selector's choice, held to it by
+    /// `the_selectors_list_every_cabinet_and_microphone_in_order`.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) name: &'static str,
     /// The drivers' size, inches.
     inches: f64,
@@ -241,31 +247,207 @@ const fn cab(
 /// ⛔⛔ **THE TWENTY-SIX**, in the Cabinet selector's order after *Custom*.
 pub(crate) const CABINETS: [CabinetDesign; 26] = [
     cab("1x8 Open", 8.0, 1, 0, 4.5, 0.3, 60.0, 4.0, 7_000.0, false),
-    cab("1x10 Open", 10.0, 1, 0, 4.0, 0.35, 60.0, 5.0, 6_500.0, false),
+    cab(
+        "1x10 Open",
+        10.0,
+        1,
+        0,
+        4.0,
+        0.35,
+        60.0,
+        5.0,
+        6_500.0,
+        false,
+    ),
     cab("1x12 Open", 12.0, 1, 0, 3.5, 0.4, 60.0, 5.0, 6_000.0, false),
-    cab("1x12 Closed", 12.0, 1, 1, 3.5, 0.5, 60.0, 5.0, 6_000.0, false),
-    cab("2x10 Open", 10.0, 2, 0, 4.4, 0.4, 60.0, 5.0, 6_500.0, false),
-    cab("2x12 Open", 12.0, 2, 0, 3.2, 0.45, 60.0, 5.0, 6_000.0, false),
-    cab("2x12 Closed", 12.0, 2, 1, 2.9, 0.55, 60.0, 5.0, 5_800.0, false),
-    cab("4x10 Open", 10.0, 4, 0, 4.2, 0.4, 60.0, 4.5, 7_000.0, false),
-    cab("4x10 Closed", 10.0, 4, 1, 4.2, 0.55, 60.0, 4.5, 6_800.0, false),
-    cab("4x12 Closed", 12.0, 4, 1, 3.0, 0.6, 60.0, 6.0, 5_500.0, false),
-    cab("4x12 Slant", 12.0, 4, 1, 3.8, 0.6, 60.0, 6.5, 6_500.0, false),
-    cab("4x12 Vintage", 12.0, 4, 1, 2.6, 0.5, 60.0, 7.0, 5_000.0, false),
-    cab("4x12 Modern", 12.0, 4, 1, 3.6, 0.7, 60.0, 5.5, 6_000.0, false),
-    cab("1x15 Open", 15.0, 1, 0, 2.5, 0.35, 60.0, 4.0, 5_000.0, false),
-    cab("2x12 Alnico", 12.0, 2, 0, 3.0, 0.35, 60.0, 6.0, 6_500.0, false),
-    cab("1x12 Alnico", 12.0, 1, 0, 3.3, 0.3, 60.0, 6.0, 7_000.0, false),
-    cab("Small Practice", 6.5, 1, 1, 5.0, 0.2, 60.0, 3.0, 8_000.0, false),
-    cab("2x12 Ported", 12.0, 2, 2, 3.2, 0.5, 70.0, 5.0, 6_000.0, false),
+    cab(
+        "1x12 Closed",
+        12.0,
+        1,
+        1,
+        3.5,
+        0.5,
+        60.0,
+        5.0,
+        6_000.0,
+        false,
+    ),
+    cab("2x10 Open", 10.0, 2, 0, 4.4, 0.4, 60.0, 6.5, 6_500.0, false),
+    cab(
+        "2x12 Open",
+        12.0,
+        2,
+        0,
+        3.2,
+        0.45,
+        60.0,
+        5.0,
+        5_200.0,
+        false,
+    ),
+    cab(
+        "2x12 Closed",
+        12.0,
+        2,
+        1,
+        3.4,
+        0.55,
+        60.0,
+        4.0,
+        7_500.0,
+        false,
+    ),
+    cab("4x10 Open", 10.0, 4, 0, 3.4, 0.4, 60.0, 6.0, 7_000.0, false),
+    cab(
+        "4x10 Closed",
+        10.0,
+        4,
+        1,
+        4.2,
+        0.55,
+        60.0,
+        4.5,
+        6_800.0,
+        false,
+    ),
+    cab(
+        "4x12 Closed",
+        12.0,
+        4,
+        1,
+        3.0,
+        0.6,
+        60.0,
+        6.0,
+        5_500.0,
+        false,
+    ),
+    cab(
+        "4x12 Slant",
+        12.0,
+        4,
+        1,
+        3.8,
+        0.6,
+        60.0,
+        6.5,
+        6_500.0,
+        false,
+    ),
+    cab(
+        "4x12 Vintage",
+        12.0,
+        4,
+        1,
+        2.6,
+        0.5,
+        60.0,
+        7.0,
+        5_000.0,
+        false,
+    ),
+    cab(
+        "4x12 Modern",
+        12.0,
+        4,
+        1,
+        3.6,
+        0.7,
+        60.0,
+        4.5,
+        6_000.0,
+        false,
+    ),
+    cab(
+        "1x15 Open",
+        15.0,
+        1,
+        0,
+        2.5,
+        0.35,
+        60.0,
+        4.0,
+        5_000.0,
+        false,
+    ),
+    cab(
+        "2x12 Alnico",
+        12.0,
+        2,
+        0,
+        3.0,
+        0.35,
+        60.0,
+        6.0,
+        6_500.0,
+        false,
+    ),
+    cab(
+        "1x12 Alnico",
+        12.0,
+        1,
+        0,
+        4.0,
+        0.3,
+        60.0,
+        7.0,
+        7_000.0,
+        false,
+    ),
+    cab(
+        "Small Practice",
+        6.5,
+        1,
+        1,
+        5.0,
+        0.2,
+        60.0,
+        3.0,
+        8_000.0,
+        false,
+    ),
+    cab(
+        "2x12 Ported",
+        12.0,
+        2,
+        2,
+        3.2,
+        0.5,
+        70.0,
+        5.0,
+        6_000.0,
+        false,
+    ),
     cab("1x15 Bass", 15.0, 1, 2, 2.0, 0.55, 45.0, 3.0, 4_500.0, true),
     cab("2x10 Bass", 10.0, 2, 2, 3.4, 0.6, 55.0, 3.0, 6_800.0, true),
-    cab("4x10 Bass", 10.0, 4, 2, 3.0, 0.6, 50.0, 3.0, 6_000.0, true),
+    cab("4x10 Bass", 10.0, 4, 2, 3.0, 0.6, 50.0, 3.0, 4_800.0, true),
     cab("8x10 Bass", 10.0, 8, 1, 2.8, 0.65, 60.0, 3.0, 5_500.0, true),
     cab("2x15 Bass", 15.0, 2, 2, 1.6, 0.55, 40.0, 3.0, 4_000.0, true),
     cab("1x18 Bass", 18.0, 1, 2, 1.5, 0.5, 35.0, 2.5, 3_500.0, true),
-    cab("4x10 Bass Ported", 10.0, 4, 2, 3.6, 0.6, 45.0, 3.0, 7_500.0, true),
-    cab("1x12 Bass Ported", 12.0, 1, 2, 2.5, 0.55, 55.0, 3.0, 5_500.0, true),
+    cab(
+        "4x10 Bass Ported",
+        10.0,
+        4,
+        2,
+        4.0,
+        0.6,
+        40.0,
+        4.0,
+        8_500.0,
+        true,
+    ),
+    cab(
+        "1x12 Bass Ported",
+        12.0,
+        1,
+        2,
+        2.5,
+        0.55,
+        55.0,
+        3.0,
+        5_500.0,
+        true,
+    ),
 ];
 
 /// ⛔ **A box, as filters**: the driver's resonance, the port, the cone's break-up, the
@@ -285,7 +467,7 @@ impl Speaker {
         let inches = params.get(cabinet::DRIVER_SIZE);
         let enclosure = params.index_at(cabinet::ENCLOSURE);
         Self::shaped(
-            inches,
+            free_air_hz(inches),
             enclosure,
             params.get(cabinet::DAMPING),
             params.get(cabinet::BREAK_UP) * 1_000.0,
@@ -306,8 +488,9 @@ impl Speaker {
                 3..=4 => 2.8,
                 _ => 3.2,
             };
+        let fs = free_air_hz(design.inches) * if design.bass { BASS_DRIVER_FS } else { 1.0 };
         Self::shaped(
-            design.inches,
+            fs,
             design.enclosure,
             design.damping,
             design.break_up_khz * 1_000.0,
@@ -320,7 +503,7 @@ impl Speaker {
 
     #[allow(clippy::too_many_arguments)]
     fn shaped(
-        inches: f64,
+        fs: f64,
         enclosure: usize,
         damping: f64,
         breakup_hz: f64,
@@ -329,7 +512,6 @@ impl Speaker {
         baffle_inches: f64,
         coil_hz: Option<f64>,
     ) -> Self {
-        let fs = free_air_hz(inches);
         // ⚠ A sealed box raises the resonance, because the trapped air is a
         // second spring. An open back does not.
         let corner = if enclosure == ENCLOSURE_OPEN {
@@ -384,11 +566,13 @@ struct SpeakerState {
 
 impl SpeakerState {
     fn tune(&mut self, speaker: &Speaker, rate: f64) {
-        self.driver.set_coefficients(speaker.driver.coefficients(rate));
+        self.driver
+            .set_coefficients(speaker.driver.coefficients(rate));
         if let Some(port) = speaker.port {
             self.port.set_coefficients(port.coefficients(rate));
         }
-        self.breakup.set_coefficients(speaker.breakup.coefficients(rate));
+        self.breakup
+            .set_coefficients(speaker.breakup.coefficients(rate));
         self.edge.set_coefficients(speaker.edge.coefficients(rate));
         if let Some(coil) = speaker.coil {
             self.coil.set_coefficients(coil.coefficients(rate));
@@ -432,11 +616,8 @@ impl Placement {
         let capsule = MICROPHONES.get(kind).copied().unwrap_or(MICROPHONES[0]);
         let axis = axis_degrees.abs() / 90.0;
         let bell = (capsule.bell.1 != 0.0).then(|| Band::bell(capsule.bell.0, 1.0, capsule.bell.1));
-        let position = POSITIONS
-            .get(position)
-            .copied()
-            .flatten()
-            .map(|((shelf_hz, shelf_db), (hz, db, low))| {
+        let position = POSITIONS.get(position).copied().flatten().map(
+            |((shelf_hz, shelf_db), (hz, db, low))| {
                 (
                     Band::high_shelf(shelf_hz, FLAT_Q, shelf_db),
                     if low {
@@ -445,9 +626,14 @@ impl Placement {
                         Band::bell(hz, 1.2, db)
                     },
                 )
-            });
+            },
+        );
         Self {
-            proximity: Band::low_shelf(180.0, FLAT_Q, proximity_db(distance_cm) * capsule.proximity),
+            proximity: Band::low_shelf(
+                180.0,
+                FLAT_Q,
+                proximity_db(distance_cm) * capsule.proximity,
+            ),
             presence: Band::high_shelf(3_500.0, FLAT_Q, capsule.presence_db),
             // ⛔ Off-axis is darker, and that is the single most useful control
             // on a cabinet: it is how an engineer tames a bright speaker
@@ -508,8 +694,10 @@ impl MicState {
     }
 
     fn tune(&mut self, placement: &Placement, cut: &Band, rate: f64) {
-        self.proximity.set_coefficients(placement.proximity.coefficients(rate));
-        self.presence.set_coefficients(placement.presence.coefficients(rate));
+        self.proximity
+            .set_coefficients(placement.proximity.coefficients(rate));
+        self.presence
+            .set_coefficients(placement.presence.coefficients(rate));
         self.top.set_coefficients(placement.top.coefficients(rate));
         if let Some(bell) = placement.bell {
             self.bell.set_coefficients(bell.coefficients(rate));
@@ -702,8 +890,7 @@ impl Cabinet {
                     0.0,
                     p.index_at(base + X_POSITION),
                 ),
-                air_samples: air(p.get(base + X_DISTANCE))
-                    + p.get(base + X_DELAY) / 1_000.0 * rate,
+                air_samples: air(p.get(base + X_DISTANCE)) + p.get(base + X_DELAY) / 1_000.0 * rate,
                 gain: level::from_db(p.get(base + X_LEVEL)) * polarity(base + X_POLARITY),
                 pan: level::balance_gains(p.get(base + X_PAN) / 100.0),
             });
@@ -740,12 +927,15 @@ impl Cabinet {
     fn response_db_at(&self, freq_hz: f64) -> f64 {
         let rate = self.sample_rate;
         let main = self.main_speaker();
-        let cut = Band::high_pass(self.params.get(cabinet::LOW_CUT), FLAT_Q).response_at(freq_hz, rate);
+        let cut =
+            Band::high_pass(self.params.get(cabinet::LOW_CUT), FLAT_Q).response_at(freq_hz, rate);
         let mut sum = Complex::ZERO;
         let extras = self.extras_on();
         for setup in self.setups().iter().flatten().filter(|s| s.heard) {
             let speaker = setup.speaker.unwrap_or(main);
-            let mut h = speaker.response_at(freq_hz, rate) * setup.placement.response_at(freq_hz, rate) * cut;
+            let mut h = speaker.response_at(freq_hz, rate)
+                * setup.placement.response_at(freq_hz, rate)
+                * cut;
             h = h * (setup.gain * setup.pan.0);
             if extras {
                 // ⚠ Delays matter only between microphones: alone, a delay is phase.
@@ -895,7 +1085,8 @@ impl StockDevice for Cabinet {
                             }
                             _ => boxed,
                         };
-                        let heard = channel.mics[m].process(&setup.placement, into, setup.air_samples);
+                        let heard =
+                            channel.mics[m].process(&setup.placement, into, setup.air_samples);
                         let pan = if side == 0 { setup.pan.0 } else { setup.pan.1 };
                         mixed[side] += gains[m] * pan * heard;
                     }
@@ -1019,8 +1210,14 @@ mod tests {
             let choices = spec.params[base + X_MIC].choices;
             assert_eq!(choices[0], "Off");
             assert_eq!(&choices[1..], mics, "Mic {}", m + 2);
-            assert_eq!(spec.params[base + X_CABINET].choices.len(), CABINETS.len() + 1);
-            assert_eq!(spec.params[base + X_POSITION].choices, spec.params[cabinet::MIC_POSITION].choices);
+            assert_eq!(
+                spec.params[base + X_CABINET].choices.len(),
+                CABINETS.len() + 1
+            );
+            assert_eq!(
+                spec.params[base + X_POSITION].choices,
+                spec.params[cabinet::MIC_POSITION].choices
+            );
         }
         assert_eq!(CABINETS.iter().filter(|c| c.bass).count(), 8);
     }
@@ -1035,7 +1232,10 @@ mod tests {
                 let mut cabinet = fresh();
                 #[allow(clippy::cast_precision_loss)]
                 cabinet.set_param(cabinet::CABINET, (n + 1) as f64);
-                probes.iter().map(|hz| cabinet.response_db_at(*hz)).collect()
+                probes
+                    .iter()
+                    .map(|hz| cabinet.response_db_at(*hz))
+                    .collect()
             })
             .collect();
         for a in 0..curves.len() {
@@ -1056,7 +1256,10 @@ mod tests {
         let low = |n: usize| curves[n][0] - curves[n][3];
         let bass: f64 = (18..26).map(low).sum::<f64>() / 8.0;
         let guitar: f64 = (0..18).map(low).sum::<f64>() / 18.0;
-        assert!(bass > guitar + 3.0, "bass {bass:.1} against guitar {guitar:.1}");
+        assert!(
+            bass > guitar + 3.0,
+            "bass {bass:.1} against guitar {guitar:.1}"
+        );
     }
 
     #[test]
@@ -1083,7 +1286,10 @@ mod tests {
         cabinet.settle();
         let drawn_null = cabinet.response_db_at(1_000.0);
         let drawn_peak = cabinet.response_db_at(2_000.0);
-        assert!(drawn_peak - drawn_null > 20.0, "drew {drawn_null:.1} and {drawn_peak:.1}");
+        assert!(
+            drawn_peak - drawn_null > 20.0,
+            "drew {drawn_null:.1} and {drawn_peak:.1}"
+        );
         let spec = registry::find("cabinet").expect("in the roster");
         let measure = |hz: f64| {
             let mut copy = registry::build("cabinet", GATE_RATE, 512).expect("built");
@@ -1096,7 +1302,10 @@ mod tests {
         for hz in [700.0, 1_000.0, 1_500.0, 2_000.0] {
             let drawn = cabinet.response_db_at(hz);
             let heard = measure(hz);
-            assert!((drawn - heard).abs() < 1.5, "{hz} Hz: drew {drawn:.2}, heard {heard:.2}");
+            assert!(
+                (drawn - heard).abs() < 1.5,
+                "{hz} Hz: drew {drawn:.2}, heard {heard:.2}"
+            );
         }
         // ⚠ Polarity: the second inverted, the null moves to where they were in phase.
         cabinet.set_param(base + X_POLARITY, 1.0);
@@ -1142,7 +1351,10 @@ mod tests {
     #[test]
     fn the_bass_and_treble_after_it_shelve_and_are_flat_at_zero() {
         let mut cabinet = fresh();
-        let flat = (cabinet.response_db_at(80.0), cabinet.response_db_at(6_000.0));
+        let flat = (
+            cabinet.response_db_at(80.0),
+            cabinet.response_db_at(6_000.0),
+        );
         cabinet.set_param(cabinet::BASS, 6.0);
         cabinet.set_param(cabinet::TREBLE, -6.0);
         assert!(cabinet.response_db_at(80.0) > flat.0 + 4.0);

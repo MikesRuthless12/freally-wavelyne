@@ -267,7 +267,8 @@ const FIFTIES: PowerDesign = power(0.25, 1.4, 1.0, 0.9, true, 0.35, 3_500.0, (40
 const AMERICAN: PowerDesign = power(0.15, 1.2, 1.1, 0.25, false, 0.55, 4_500.0, (30.0, 15_000.0));
 const BIG_CLEAN: PowerDesign = power(0.18, 1.0, 1.3, 0.15, false, 0.6, 5_000.0, (25.0, 16_000.0));
 const BRITISH: PowerDesign = power(0.12, 1.5, 1.0, 0.45, false, 0.35, 4_000.0, (35.0, 13_000.0));
-const BRITISH_VALVE: PowerDesign = power(0.12, 1.5, 1.0, 0.9, true, 0.35, 4_000.0, (35.0, 13_000.0));
+const BRITISH_VALVE: PowerDesign =
+    power(0.12, 1.5, 1.0, 0.9, true, 0.35, 4_000.0, (35.0, 13_000.0));
 const STARVED_SUPPLY: PowerDesign = power(0.1, 1.5, 0.8, 1.2, true, 0.3, 3_800.0, (40.0, 12_000.0));
 const SMALL_AB: PowerDesign = power(0.3, 1.5, 0.9, 0.8, true, 0.2, 3_500.0, (60.0, 11_000.0));
 const MODERN: PowerDesign = power(0.12, 1.3, 1.0, 0.35, false, 0.45, 4_500.0, (40.0, 14_000.0));
@@ -281,7 +282,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Fifties Small Combo",
         bass: false,
         input_farads: 22e-9,
-        stages: &[stage(STARVED, 1.0, 22e-9, 0.0), stage(STARVED, 1.0, 22e-9, 0.0)],
+        stages: &[
+            stage(STARVED, 1.0, 22e-9, 0.0),
+            stage(STARVED, 1.0, 22e-9, 0.0),
+        ],
         bright_farads: 0.0,
         stack: SMALL_STACK,
         stack_after: 2,
@@ -295,7 +299,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Fifties Big Combo",
         bass: false,
         input_farads: 22e-9,
-        stages: &[stage(STANDARD, 1.0, 22e-9, 0.0), stage(STANDARD, 1.0, 22e-9, 0.0)],
+        stages: &[
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+        ],
         bright_farads: 120e-12,
         stack: FIFTIES_STACK,
         stack_after: 2,
@@ -309,7 +316,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Sixties Clean",
         bass: false,
         input_farads: 22e-9,
-        stages: &[stage(STANDARD, 1.0, 22e-9, 0.0), stage(STANDARD, 1.0, 22e-9, 0.0)],
+        stages: &[
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+        ],
         bright_farads: 120e-12,
         stack: AMERICAN_STACK,
         stack_after: 1,
@@ -323,7 +333,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Sixties Big Clean",
         bass: false,
         input_farads: 22e-9,
-        stages: &[stage(MEDIUM, 1.0, 22e-9, 0.0), stage(STANDARD, 0.5, 22e-9, 0.0)],
+        stages: &[
+            stage(MEDIUM, 1.0, 22e-9, 0.0),
+            stage(STANDARD, 0.5, 22e-9, 0.0),
+        ],
         bright_farads: 120e-12,
         stack: AMERICAN_STACK,
         stack_after: 1,
@@ -337,7 +350,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Chime Class A",
         bass: false,
         input_farads: 47e-9,
-        stages: &[stage(STANDARD, 1.0, 47e-9, 0.0), stage(STANDARD, 1.0, 22e-9, 0.0)],
+        stages: &[
+            stage(STANDARD, 1.0, 47e-9, 0.0),
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+        ],
         bright_farads: 0.0,
         stack: CHIME_STACK,
         stack_after: 2,
@@ -369,7 +385,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "British Crunch",
         bass: false,
         input_farads: 22e-9,
-        stages: &[stage(STANDARD, 1.0, 22e-9, 0.0), stage(STANDARD, 1.0, 22e-9, 0.0)],
+        stages: &[
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+        ],
         bright_farads: 470e-12,
         stack: BRITISH_STACK,
         stack_after: 2,
@@ -420,7 +439,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Low Voltage Crunch",
         bass: false,
         input_farads: 22e-9,
-        stages: &[stage(STARVED, 1.0, 22e-9, 0.0), stage(STANDARD, 1.0, 22e-9, 0.0)],
+        stages: &[
+            stage(STARVED, 1.0, 22e-9, 0.0),
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+        ],
         bright_farads: 470e-12,
         stack: BRITISH_STACK,
         stack_after: 2,
@@ -582,7 +604,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Small Studio Combo",
         bass: false,
         input_farads: 22e-9,
-        stages: &[stage(STANDARD, 1.0, 22e-9, 0.0), stage(STANDARD, 1.0, 22e-9, 0.0)],
+        stages: &[
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+        ],
         bright_farads: 120e-12,
         stack: AMERICAN_STACK,
         stack_after: 1,
@@ -596,7 +621,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Garage Combo",
         bass: false,
         input_farads: 22e-9,
-        stages: &[stage(STARVED, 1.0, 22e-9, 0.0), stage(STARVED, 1.0, 47e-9, 0.0)],
+        stages: &[
+            stage(STARVED, 1.0, 22e-9, 0.0),
+            stage(STARVED, 1.0, 47e-9, 0.0),
+        ],
         bright_farads: 0.0,
         stack: SMALL_STACK,
         stack_after: 2,
@@ -610,7 +638,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Bright Blues Combo",
         bass: false,
         input_farads: 22e-9,
-        stages: &[stage(STANDARD, 1.0, 22e-9, 0.0), stage(STANDARD, 1.0, 22e-9, 0.0)],
+        stages: &[
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+            stage(STANDARD, 1.0, 22e-9, 0.0),
+        ],
         bright_farads: 220e-12,
         stack: AMERICAN_STACK,
         stack_after: 1,
@@ -642,7 +673,10 @@ static MODELS: [Model; HEAD_MODELS] = [
         name: "Valve Bass",
         bass: true,
         input_farads: 47e-9,
-        stages: &[stage(MEDIUM, 1.0, 47e-9, 0.0), stage(STANDARD, 0.5, 47e-9, 0.0)],
+        stages: &[
+            stage(MEDIUM, 1.0, 47e-9, 0.0),
+            stage(STANDARD, 0.5, 47e-9, 0.0),
+        ],
         bright_farads: 0.0,
         stack: BASS_STACK,
         stack_after: 2,
@@ -1194,7 +1228,12 @@ fn response_of(model: &Model, parts: &Parts<'_>, rate: f64, hz: f64) -> f64 {
 /// [`Head::response_db_at`] without a running head: the same parts, designed on the stack.
 /// Never allocates, so a panel can draw it whenever it likes.
 #[must_use]
-pub fn head_response_db_at(model: usize, controls: &HeadControls, sample_rate: f64, hz: f64) -> f64 {
+pub fn head_response_db_at(
+    model: usize,
+    controls: &HeadControls,
+    sample_rate: f64,
+    hz: f64,
+) -> f64 {
     let rate = if sample_rate.is_finite() && sample_rate > 0.0 {
         sample_rate
     } else {
@@ -1270,9 +1309,16 @@ mod tests {
         names.sort_unstable();
         names.dedup();
         assert_eq!(names.len(), HEAD_MODELS);
-        assert_eq!((0..HEAD_MODELS).filter(|m| head_model_is_bass(*m)).count(), 3);
-        assert!(MODELS.iter().all(|m| !m.stages.is_empty() && m.stages.len() <= MAX_STAGES));
-        assert!(MODELS.iter().all(|m| m.stack_after >= 1 && m.stack_after <= m.stages.len()));
+        assert_eq!(
+            (0..HEAD_MODELS).filter(|m| head_model_is_bass(*m)).count(),
+            3
+        );
+        assert!(MODELS
+            .iter()
+            .all(|m| !m.stages.is_empty() && m.stages.len() <= MAX_STAGES));
+        assert!(MODELS
+            .iter()
+            .all(|m| m.stack_after >= 1 && m.stack_after <= m.stages.len()));
     }
 
     #[test]
@@ -1281,7 +1327,11 @@ mod tests {
             let mut head = Head::new(model, RATE, 512);
             let mut quiet = vec![0.0; 4_800];
             head.process(&mut quiet);
-            assert!(quiet.iter().all(|v| *v == 0.0), "{} hummed", head_model_name(model));
+            assert!(
+                quiet.iter().all(|v| *v == 0.0),
+                "{} hummed",
+                head_model_name(model)
+            );
             let mut loud = sine(82.0, 2.0, 0.3);
             head.process(&mut loud);
             assert!(
@@ -1362,16 +1412,24 @@ mod tests {
 
     #[test]
     fn more_gain_is_more_distortion_and_every_model_reaches_some() {
-        // ⛔ The gain pot drives the stages after it harder: a quiet held note's harmonics
-        // rise against its fundamental as Gain goes from a tenth to full.
+        // ⛔ The gain pot drives the stages after it harder: a held note's harmonics rise
+        // against its fundamental as Gain goes from a tenth to full, and at full every model
+        // distorts audibly.
+        //
+        // ⚠ **At a level each model plays clean at a tenth**: the loudest of a ladder of
+        // notes, from a hot pickup's half a volt down to a fifth of a millivolt, whose
+        // harmonics at a tenth stay under −40 dB. One level for all of them cannot work —
+        // a high-gain head is already saturated at a tenth by a note a clean one barely
+        // warms at full, and a note quiet enough for the first leaves the second at the
+        // floor of the arithmetic.
         for model in 0..HEAD_MODELS {
-            let harmonics = |gain: f64| {
+            let harmonics = |gain: f64, peak: f64| {
                 let mut head = Head::new(model, RATE, 512);
                 head.set_controls(&HeadControls {
                     gain,
                     ..HeadControls::default()
                 });
-                let mut buf = sine(220.0, 0.000_2, 0.5);
+                let mut buf = sine(220.0, peak, 0.5);
                 head.process(&mut buf);
                 let fundamental = level_at(&buf, 220.0, 1.0);
                 let rest = [440.0, 660.0, 880.0, 1_100.0]
@@ -1380,10 +1438,15 @@ mod tests {
                     .sum::<f64>();
                 10.0 * rest.log10() - fundamental
             };
-            let (low, high) = (harmonics(0.1), harmonics(1.0));
+            let ladder = [0.5, 0.15, 0.05, 0.015, 0.005, 0.001_5, 0.000_5, 0.000_2];
+            let peak = ladder
+                .into_iter()
+                .find(|peak| harmonics(0.1, *peak) < -40.0)
+                .unwrap_or(0.000_2);
+            let (low, high) = (harmonics(0.1, peak), harmonics(1.0, peak));
             assert!(
-                high > low + 3.0,
-                "{}: harmonics {low:.1} dB at a tenth, {high:.1} dB full",
+                high > low + 3.0 && high > -50.0,
+                "{} at {peak} V: harmonics {low:.1} dB at a tenth, {high:.1} dB full",
                 head_model_name(model)
             );
         }
@@ -1403,12 +1466,18 @@ mod tests {
                 head.response_db_at(hz)
             };
             let name = head_model_name(model);
-            assert!(curve(1.0, 0.5, 0.5, 80.0) > curve(0.0, 0.5, 0.5, 80.0) + 3.0, "{name} bass");
+            assert!(
+                curve(1.0, 0.5, 0.5, 80.0) > curve(0.0, 0.5, 0.5, 80.0) + 3.0,
+                "{name} bass"
+            );
             assert!(
                 curve(0.5, 0.5, 1.0, 5_000.0) > curve(0.5, 0.5, 0.0, 5_000.0) + 3.0,
                 "{name} treble"
             );
-            assert!(curve(0.5, 1.0, 0.5, 600.0) > curve(0.5, 0.0, 0.5, 600.0) + 2.0, "{name} mid");
+            assert!(
+                curve(0.5, 1.0, 0.5, 600.0) > curve(0.5, 0.0, 0.5, 600.0) + 2.0,
+                "{name} mid"
+            );
         }
     }
 
