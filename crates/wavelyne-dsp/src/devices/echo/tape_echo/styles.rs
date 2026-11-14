@@ -507,10 +507,7 @@ pub(super) const STYLES: [Style; 45] = [
         ..BASE
     },
     // 39. A digital echo through a six-stage phaser.
-    Style {
-        phaser: 6,
-        ..BASE
-    },
+    Style { phaser: 6, ..BASE },
     // 40. A bucket echo with a frequency shifter and a smear in the loop: each repeat climbs.
     Style {
         medium: Medium::Bucket(1_024),

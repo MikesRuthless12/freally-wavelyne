@@ -120,7 +120,10 @@ mod tests {
         }
         let spool = registry::find("tape_echo").expect("in the roster");
         let sync = spool.params[tape_echo::SYNC].choices;
-        assert_eq!(&sync[expected.len()..], crate::devices::echo_kit::NOTE_EXTENSION);
+        assert_eq!(
+            &sync[expected.len()..],
+            crate::devices::echo_kit::NOTE_EXTENSION
+        );
     }
 
     #[test]

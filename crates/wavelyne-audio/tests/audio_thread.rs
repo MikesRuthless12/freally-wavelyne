@@ -5541,7 +5541,7 @@ fn the_echoes_allocate_nothing_on_their_own_paths() {
             let (head, rest) = lanes.split_at_mut(FRAMES);
             let mut frame = DeviceBlock {
                 lanes: [head, rest],
-                notes: if block % 3 == 0 { &notes } else { &[] },
+                notes: if block.is_multiple_of(3) { &notes } else { &[] },
                 context,
             };
             device.process(&mut frame);

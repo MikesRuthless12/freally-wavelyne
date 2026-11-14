@@ -95,27 +95,93 @@ struct Style {
 /// ⛔ **The eleven styles**, the Filter Style selector's order.
 const STYLE_TABLE: [Style; 11] = [
     // Clean: linear, never past its damping.
-    Style { curve: Curve::Linear, drive: 1.0, push: 0.0, bias: 0.0, input: 1.0 },
+    Style {
+        curve: Curve::Linear,
+        drive: 1.0,
+        push: 0.0,
+        bias: 0.0,
+        input: 1.0,
+    },
     // Smooth: a gentle tanh, a slow self-oscillation.
-    Style { curve: Curve::Tanh, drive: 0.5, push: 0.03, bias: 0.0, input: 1.0 },
+    Style {
+        curve: Curve::Tanh,
+        drive: 0.5,
+        push: 0.03,
+        bias: 0.0,
+        input: 1.0,
+    },
     // Warm: tanh with a bias, its even harmonics.
-    Style { curve: Curve::Tanh, drive: 1.0, push: 0.04, bias: 0.2, input: 1.5 },
+    Style {
+        curve: Curve::Tanh,
+        drive: 1.0,
+        push: 0.04,
+        bias: 0.2,
+        input: 1.5,
+    },
     // Sharp: a hard clip on the resonance.
-    Style { curve: Curve::Hard, drive: 1.0, push: 0.05, bias: 0.0, input: 1.0 },
+    Style {
+        curve: Curve::Hard,
+        drive: 1.0,
+        push: 0.05,
+        bias: 0.0,
+        input: 1.0,
+    },
     // Hollow: a soft knee, little push: a thin, nasal peak.
-    Style { curve: Curve::Soft, drive: 2.0, push: 0.01, bias: 0.0, input: 1.0 },
+    Style {
+        curve: Curve::Soft,
+        drive: 2.0,
+        push: 0.01,
+        bias: 0.0,
+        input: 1.0,
+    },
     // Thick: the input driven hard, a round resonance.
-    Style { curve: Curve::Tanh, drive: 0.8, push: 0.03, bias: 0.05, input: 3.0 },
+    Style {
+        curve: Curve::Tanh,
+        drive: 0.8,
+        push: 0.03,
+        bias: 0.05,
+        input: 3.0,
+    },
     // Gritty: a biased hard clip.
-    Style { curve: Curve::Hard, drive: 1.5, push: 0.06, bias: 0.3, input: 2.0 },
+    Style {
+        curve: Curve::Hard,
+        drive: 1.5,
+        push: 0.06,
+        bias: 0.3,
+        input: 2.0,
+    },
     // Biting: tanh driven hard, pushed far: a screaming peak.
-    Style { curve: Curve::Tanh, drive: 2.5, push: 0.1, bias: 0.0, input: 1.0 },
+    Style {
+        curve: Curve::Tanh,
+        drive: 2.5,
+        push: 0.1,
+        bias: 0.0,
+        input: 1.0,
+    },
     // Round: the cubic, a smooth top.
-    Style { curve: Curve::Cubic, drive: 1.0, push: 0.04, bias: 0.0, input: 1.2 },
+    Style {
+        curve: Curve::Cubic,
+        drive: 1.0,
+        push: 0.04,
+        bias: 0.0,
+        input: 1.2,
+    },
     // Scream: everything up.
-    Style { curve: Curve::Hard, drive: 3.0, push: 0.15, bias: 0.1, input: 4.0 },
+    Style {
+        curve: Curve::Hard,
+        drive: 3.0,
+        push: 0.15,
+        bias: 0.1,
+        input: 4.0,
+    },
     // Glass: the soft knee pushed: a bright, glassy ring.
-    Style { curve: Curve::Soft, drive: 0.7, push: 0.08, bias: 0.0, input: 1.0 },
+    Style {
+        curve: Curve::Soft,
+        drive: 0.7,
+        push: 0.08,
+        bias: 0.0,
+        input: 1.0,
+    },
 ];
 
 /// ⛔ **A style's curve on `x`** (its bias taken back out, unity slope at zero, scaled so the
@@ -213,8 +279,8 @@ impl FilterSet {
         }
         // ⛔ The Stereo: the two lines' centres moved apart, half the interval each way.
         let side = if line == 0 { -1.0 } else { 1.0 };
-        let frequency = (controls.frequency * (side * controls.stereo / 24.0).exp2())
-            .clamp(10.0, rate * 0.45);
+        let frequency =
+            (controls.frequency * (side * controls.stereo / 24.0).exp2()).clamp(10.0, rate * 0.45);
         let q = controls.q.clamp(0.1, MAX_Q);
         let style = STYLE_TABLE
             .get(controls.style)
@@ -222,7 +288,11 @@ impl FilterSet {
             .unwrap_or(STYLE_TABLE[0]);
         let g = (core::f64::consts::PI * frequency / rate).tan();
         // ⛔ The damping, pushed past zero by the style as Q nears its top.
-        let push = if muted { 0.0 } else { style.push * (q / MAX_Q).powi(2) };
+        let push = if muted {
+            0.0
+        } else {
+            style.push * (q / MAX_Q).powi(2)
+        };
         let r = (0.5 / q - push).max(if muted { 0.05 } else { -0.2 });
         let clean = match controls.kind {
             4 => Band::bell(frequency, q, controls.gain_db).coefficients(rate),
@@ -349,7 +419,10 @@ impl FilterState {
                 };
                 let first = Self::section(&mut self.svf[0], driven, set.g, 0.5 / 0.541, &plain);
                 let into = pick(first, 0.5 / 0.541);
-                pick(Self::section(&mut self.svf[1], into, set.g, set.r, style), set.r)
+                pick(
+                    Self::section(&mut self.svf[1], into, set.g, set.r, style),
+                    set.r,
+                )
             }
         }
     }

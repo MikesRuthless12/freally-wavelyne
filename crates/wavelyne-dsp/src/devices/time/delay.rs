@@ -297,7 +297,13 @@ impl Line {
     }
 
     /// ⛔ **The six filters on `x`**, routed.
-    fn filtered(&mut self, x: f64, sets: &[FilterSet; FILTERS], routing: usize, line: usize) -> f64 {
+    fn filtered(
+        &mut self,
+        x: f64,
+        sets: &[FilterSet; FILTERS],
+        routing: usize,
+        line: usize,
+    ) -> f64 {
         match routing {
             1 => {
                 // Parallel: each on the same signal, averaged over the ones that run.
@@ -499,12 +505,7 @@ impl Delay {
             dynamics: Follower::new(Detection::Peak, 0.001, 0.08, 48_000.0),
             heads: [TimeHead::new(TIME_GLIDE_S), TimeHead::new(TIME_GLIDE_S)],
             offsets: [0.0; 2],
-            modulation: Modulation::new([
-                "relay/lfo1",
-                "relay/lfo2",
-                "relay/lfo3",
-                "relay/lfo4",
-            ]),
+            modulation: Modulation::new(["relay/lfo1", "relay/lfo2", "relay/lfo3", "relay/lfo4"]),
             effective: Vec::new(),
             drawn: Drawn::default(),
             custom: false,
@@ -584,7 +585,10 @@ impl Delay {
         let lo_fi = view.get(LO_FI) / 100.0;
         let crush = if lo_fi > 0.0 {
             // ⛔ From a faint edge to wrecked: the rate down to a sixteenth, the bits to four.
-            (1.0 + 15.0 * lo_fi * lo_fi, (1.0 - (16.0 - 12.0 * lo_fi)).exp2())
+            (
+                1.0 + 15.0 * lo_fi * lo_fi,
+                (1.0 - (16.0 - 12.0 * lo_fi)).exp2(),
+            )
         } else {
             (1.0, 0.0)
         };
@@ -655,9 +659,11 @@ impl Delay {
             // ⛔ Tone: dark below the middle (a low-pass falling from 20 kHz), bright above (a
             // high-pass rising from 20 Hz), six octaves each way.
             if tone < 0.0 {
-                line.tone.set(Band::low_pass(20_000.0 * (6.0 * tone).exp2(), 0.707), rate);
+                line.tone
+                    .set(Band::low_pass(20_000.0 * (6.0 * tone).exp2(), 0.707), rate);
             } else if tone > 0.0 {
-                line.tone.set(Band::high_pass(20.0 * (6.0 * tone).exp2(), 0.707), rate);
+                line.tone
+                    .set(Band::high_pass(20.0 * (6.0 * tone).exp2(), 0.707), rate);
             }
         }
         let grain = self.grain();
@@ -760,9 +766,12 @@ impl StockDevice for Delay {
         }
         let mut start = 0;
         while start < frames {
-            let length = if modulated { TICK.min(frames - start) } else { frames - start };
-            let muted =
-                self.params.on(OSCILLATION_MUTE) && self.quiet_for > MUTE_AFTER_S;
+            let length = if modulated {
+                TICK.min(frames - start)
+            } else {
+                frames - start
+            };
+            let muted = self.params.on(OSCILLATION_MUTE) && self.quiet_for > MUTE_AFTER_S;
             // ── The settings, the matrix in them while a slot runs ──
             let set_by_hand = View {
                 params: &self.params,
@@ -775,8 +784,12 @@ impl StockDevice for Delay {
                 self.modulation
                     .advance(&self.params, &LAYOUT, &context, start, length);
                 let mut effective = core::mem::take(&mut self.effective);
-                self.modulation
-                    .apply(&self.params, &LAYOUT, self.params.spec().params, &mut effective);
+                self.modulation.apply(
+                    &self.params,
+                    &LAYOUT,
+                    self.params.spec().params,
+                    &mut effective,
+                );
                 let set = self.settings(
                     &View {
                         params: &self.params,
@@ -922,7 +935,8 @@ impl Delay {
             let ramp = (offset + 1) as f64 * ramp_step;
             for (which, line) in self.lines.iter_mut().enumerate() {
                 let (now, from, old) = self.heads[which].advance();
-                let moved = (targets[which] - self.offsets[which]).mul_add(ramp, self.offsets[which]);
+                let moved =
+                    (targets[which] - self.offsets[which]).mul_add(ramp, self.offsets[which]);
                 let time = (now + moved).clamp(1.0, max) - pitch_latency;
                 if freeze {
                     // ⛔ Frozen: the loop is the line read whole, exactly a period on, and
@@ -1007,17 +1021,17 @@ impl Delay {
                 // ── The taps before the last: raw reads of the line, smear-early ──
                 if extra > 0 {
                     let span = (time + pitch_latency - set.pre).max(0.0);
-                    for tap in 0..extra {
-                        let place = if taps.drawn {
-                            time + pitch_latency
-                        } else {
-                            span
-                        } * taps.at[tap]
-                            + if taps.drawn { 0.0 } else { set.pre };
-                        let at = (place - 1.0 - smear_delay - pitch_latency).max(2.0);
-                        let read = line.line.read_hermite(at) * taps.gain[tap];
-                        tapped[0] += read * mixes[tap][which][0];
-                        tapped[1] += read * mixes[tap][which][1];
+                    let (reach, start) = if taps.drawn {
+                        (time + pitch_latency, 0.0)
+                    } else {
+                        (span, set.pre)
+                    };
+                    for ((at, gain), mix) in taps.at.iter().zip(taps.gain).zip(&mixes).take(extra) {
+                        let place = reach.mul_add(*at, start);
+                        let back = (place - 1.0 - smear_delay - pitch_latency).max(2.0);
+                        let read = line.line.read_hermite(back) * gain;
+                        tapped[0] += read * mix[which][0];
+                        tapped[1] += read * mix[which][1];
                     }
                 }
             }
@@ -1074,7 +1088,9 @@ impl Delay {
                 let mut written = into[which] + bound_feedback(recirculating);
                 if set.drive > 1.0 {
                     // ⛔ Drive: the input and the loop pushed into the saturation together.
-                    written = line.sat.process(written, SatKind::Classic, set.drive, &times);
+                    written = line
+                        .sat
+                        .process(written, SatKind::Classic, set.drive, &times);
                 }
                 line.line.write(flush_denormal(written));
             }

@@ -4,8 +4,8 @@
 use super::*;
 use crate::device::{Context, NoteMessage, TimedNote, CHANNELS};
 use crate::devices::mod_matrix::{
-    E_ATTACK, E_DECAY, E_RELEASE, E_SUSTAIN, E_TRIGGER, FIRST_ENVELOPE, FIRST_FOLLOWER,
-    FIRST_LFO, FIRST_MACRO, F_SOURCE, K_VALUE, L_RATE, L_SMOOTH, S_AMOUNT, S_SOURCE, S_TARGET,
+    E_ATTACK, E_DECAY, E_RELEASE, E_SUSTAIN, E_TRIGGER, FIRST_ENVELOPE, FIRST_FOLLOWER, FIRST_LFO,
+    FIRST_MACRO, F_SOURCE, K_VALUE, L_RATE, L_SMOOTH, S_AMOUNT, S_SOURCE, S_TARGET,
 };
 use crate::devices::Params;
 use crate::registry;
@@ -379,7 +379,12 @@ fn moment(signal: &[f64], around: f64, reach: usize) -> f64 {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let centre = around.round() as usize;
     let (mut weighted, mut sum) = (0.0, 0.0);
-    for (n, value) in signal.iter().enumerate().take(centre + reach + 1).skip(centre - reach) {
+    for (n, value) in signal
+        .iter()
+        .enumerate()
+        .take(centre + reach + 1)
+        .skip(centre - reach)
+    {
         #[allow(clippy::cast_precision_loss)]
         let n = n as f64;
         weighted += n * value;
@@ -535,13 +540,22 @@ fn every_index_names_the_control_the_registry_has_there() {
     ];
     for n in 0..FILTERS {
         for (field, id) in fields {
-            assert_eq!(spec.params[filter(n, field)].id, format!("filter{}_{id}", n + 1));
+            assert_eq!(
+                spec.params[filter(n, field)].id,
+                format!("filter{}_{id}", n + 1)
+            );
         }
     }
     // ⚠ The matrix's block, where its layout says.
     assert_eq!(spec.params[LAYOUT.lfo(0, L_RATE)].id, "lfo1_rate");
-    assert_eq!(spec.params[LAYOUT.envelope(1, E_TRIGGER)].id, "env2_trigger");
-    assert_eq!(spec.params[LAYOUT.follower(0, F_SOURCE)].id, "follower1_source");
+    assert_eq!(
+        spec.params[LAYOUT.envelope(1, E_TRIGGER)].id,
+        "env2_trigger"
+    );
+    assert_eq!(
+        spec.params[LAYOUT.follower(0, F_SOURCE)].id,
+        "follower1_source"
+    );
     assert_eq!(spec.params[LAYOUT.macro_control(5, K_VALUE)].id, "macro6");
     assert_eq!(spec.params[LAYOUT.slot(49, S_AMOUNT)].id, "mod50_amount");
     assert_eq!(LAYOUT.slot(49, S_AMOUNT), COUNT - 1);
@@ -552,12 +566,27 @@ fn every_index_names_the_control_the_registry_has_there() {
     );
     // ⚠ The choice lists the device reads by number.
     assert_eq!(spec.params[filter(0, F_TYPE)].choices, FILTER_TYPES);
-    assert_eq!(spec.params[filter(0, F_STYLE)].choices.len(), 11, "one clean and ten styles");
+    assert_eq!(
+        spec.params[filter(0, F_STYLE)].choices.len(),
+        11,
+        "one clean and ten styles"
+    );
     assert_eq!(spec.params[CHOP_SHAPE].choices, CHOP_SHAPES);
-    assert_eq!(spec.params[ROUTING].choices[PING_PONG_LEFT], "Ping-Pong Left");
-    assert_eq!(spec.params[ROUTING].choices[PING_PONG_RIGHT], "Ping-Pong Right");
+    assert_eq!(
+        spec.params[ROUTING].choices[PING_PONG_LEFT],
+        "Ping-Pong Left"
+    );
+    assert_eq!(
+        spec.params[ROUTING].choices[PING_PONG_RIGHT],
+        "Ping-Pong Right"
+    );
     for index in [LINK, OSCILLATION_MUTE, MIRROR, FREEZE] {
-        assert_eq!(spec.params[index].choices, ["Off", "On"], "{}", spec.params[index].id);
+        assert_eq!(
+            spec.params[index].choices,
+            ["Off", "On"],
+            "{}",
+            spec.params[index].id
+        );
     }
 }
 
@@ -572,7 +601,11 @@ fn the_targets_name_the_controls_they_move() {
         match *target {
             mod_matrix::Target::Control(control) => {
                 assert_eq!(choices[at], spec.params[control].name, "target {at}");
-                assert!(spec.params[control].choices.is_empty(), "{} is a selector", choices[at]);
+                assert!(
+                    spec.params[control].choices.is_empty(),
+                    "{} is a selector",
+                    choices[at]
+                );
                 assert!(control < MOD_BASE, "a target inside the matrix's own block");
             }
             mod_matrix::Target::SlotAmount(slot) => {
@@ -721,7 +754,12 @@ fn at_its_defaults_it_is_the_delay_it_was_to_the_bit() {
         &[],
         &[(SYNC, 1.0), (FEEDBACK, 70.0), (DIFFUSION, 60.0)],
         &[(TIME, 3.7), (FEEDBACK, 110.0), (MIX, 100.0)],
-        &[(DUCK, 18.0), (DUCK_RELEASE, 40.0), (LOW_CUT, 400.0), (HIGH_CUT, 2_000.0)],
+        &[
+            (DUCK, 18.0),
+            (DUCK_RELEASE, 40.0),
+            (LOW_CUT, 400.0),
+            (HIGH_CUT, 2_000.0),
+        ],
     ];
     for edits in settings {
         let mut device = registry::build("delay", GATE_RATE, 512).expect("built");
@@ -760,7 +798,10 @@ fn the_taps_land_to_a_hundredth_of_a_sample_at_any_tempo() {
                         (found - at).abs() < 0.01,
                         "{tempo} bpm, block {block}: tap {tap} at {found:.4}, expected {at:.4}"
                     );
-                    assert!((weight(lane, at, 20) - 0.5).abs() < 1e-3, "tap {tap}'s level");
+                    assert!(
+                        (weight(lane, at, 20) - 0.5).abs() < 1e-3,
+                        "tap {tap}'s level"
+                    );
                 }
             }
         }
@@ -770,7 +811,11 @@ fn the_taps_land_to_a_hundredth_of_a_sample_at_any_tempo() {
 #[test]
 fn every_note_value_and_the_sync_offset_land_where_they_say() {
     let tempo = 141.0;
-    for (choice, beats) in crate::devices::echo_kit::NOTE_BEATS.iter().enumerate().skip(1) {
+    for (choice, beats) in crate::devices::echo_kit::NOTE_BEATS
+        .iter()
+        .enumerate()
+        .skip(1)
+    {
         let mut device = built(&[(SYNC, source(choice)), (SYNC_OFFSET, 150.0)]);
         let period = beats * 1.5 * 60.0 / tempo * GATE_RATE;
         if period > MAX_DELAY_S * GATE_RATE {
@@ -781,7 +826,10 @@ fn every_note_value_and_the_sync_offset_land_where_they_say() {
         let input = impulse(frames, 100);
         let (left, _) = run(device.as_mut(), &input, &input, tempo, 256, &[]);
         let found = moment(&left, 100.0 + period, 20);
-        assert!((found - 100.0 - period).abs() < 0.01, "choice {choice}: {found}");
+        assert!(
+            (found - 100.0 - period).abs() < 0.01,
+            "choice {choice}: {found}"
+        );
     }
 }
 
@@ -803,9 +851,23 @@ fn line_two_follows_line_one_by_its_offset_or_keeps_its_own_time() {
 fn moved(change: f64) -> Vec<f64> {
     let mut device = built(&[(TIME, 200.0), (TIME_CHANGE, change)]);
     let input = sine(1_000.0, 0.5, 96_000, GATE_RATE);
-    let (mut out, _) = run(device.as_mut(), &input[..24_000], &input[..24_000], 120.0, 256, &[]);
+    let (mut out, _) = run(
+        device.as_mut(),
+        &input[..24_000],
+        &input[..24_000],
+        120.0,
+        256,
+        &[],
+    );
     device.set_param(TIME, 100.0);
-    let (rest, _) = run(device.as_mut(), &input[24_000..], &input[24_000..], 120.0, 256, &[]);
+    let (rest, _) = run(
+        device.as_mut(),
+        &input[24_000..],
+        &input[24_000..],
+        120.0,
+        256,
+        &[],
+    );
     out.extend(rest);
     out
 }
@@ -815,9 +877,15 @@ fn a_bent_time_bends_the_pitch_a_faded_one_does_not_and_a_jumped_one_lands() {
     let pitch = frequency(&moved(0.0), 24_500, 30_000);
     assert!(pitch > 1_020.0, "a bend left the pitch at {pitch}");
     let pitch = frequency(&moved(1.0), 24_500, 30_000);
-    assert!((pitch - 1_000.0).abs() < 5.0, "a fade bent the pitch to {pitch}");
+    assert!(
+        (pitch - 1_000.0).abs() < 5.0,
+        "a fade bent the pitch to {pitch}"
+    );
     let pitch = frequency(&moved(2.0), 24_500, 30_000);
-    assert!((pitch - 1_000.0).abs() < 5.0, "a jump bent the pitch to {pitch}");
+    assert!(
+        (pitch - 1_000.0).abs() < 5.0,
+        "a jump bent the pitch to {pitch}"
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -839,7 +907,10 @@ fn spread_bunches_the_taps_and_taper_fades_them() {
     let first = weight(&left, 100.0 + span / 8.0, 6);
     let last = weight(&left, 100.0 + span, 20);
     let db = crate::level::to_db(last / first);
-    assert!((db + 36.0).abs() < 0.05, "the taper fell {db} dB end to end");
+    assert!(
+        (db + 36.0).abs() < 0.05,
+        "the taper fell {db} dB end to end"
+    );
 }
 
 #[test]
@@ -854,8 +925,14 @@ fn sixty_four_taps_each_sound_and_a_pre_delay_starts_them_later() {
     }
     let mut device = built(&[(TIME, 300.0), (TAPS, 2.0), (PRE_DELAY, 100.0)]);
     let (left, _) = run(device.as_mut(), &input, &input, 120.0, 512, &[]);
-    assert!((moment(&left, 9_700.0, 6) - 9_700.0).abs() < 0.01, "the first at 200 ms");
-    assert!(peak(&left, 7_000, 7_400) < 1e-12, "nothing at the even place");
+    assert!(
+        (moment(&left, 9_700.0, 6) - 9_700.0).abs() < 0.01,
+        "the first at 200 ms"
+    );
+    assert!(
+        peak(&left, 7_000, 7_400) < 1e-12,
+        "nothing at the even place"
+    );
 }
 
 #[test]
@@ -872,16 +949,29 @@ fn the_chop_gates_the_taps_free_or_in_time() {
         let high = windows.iter().copied().fold(0.0_f64, f64::max);
         (low, high)
     };
-    let (low, high) = swing(&[(TIME, 50.0), (CHOP, 100.0), (CHOP_SHAPE, 3.0), (CHOP_RATE, 4.0)]);
+    let (low, high) = swing(&[
+        (TIME, 50.0),
+        (CHOP, 100.0),
+        (CHOP_SHAPE, 3.0),
+        (CHOP_RATE, 4.0),
+    ]);
     assert!(low < 0.01 && high > 0.3, "a square chop: {low} to {high}");
     let (low, high) = swing(&[(TIME, 50.0)]);
     assert!(high - low < 0.01, "no chop moved it: {low} to {high}");
     // ⚠ Synced: a quarter at 120 bpm is half a second — the gate's halves a quarter second each.
-    let mut device = built(&[(TIME, 50.0), (CHOP, 100.0), (CHOP_SHAPE, 3.0), (CHOP_SYNC, 5.0)]);
+    let mut device = built(&[
+        (TIME, 50.0),
+        (CHOP, 100.0),
+        (CHOP_SHAPE, 3.0),
+        (CHOP_SYNC, 5.0),
+    ]);
     let (left, _) = run(device.as_mut(), &input, &input, 120.0, 256, &[]);
     let open = rms(&left, 48_000 + 1_000, 48_000 + 11_000);
     let shut = rms(&left, 48_000 + 13_000, 48_000 + 23_000);
-    assert!(open > 0.3 && shut < 0.01, "synced: open {open}, shut {shut}");
+    assert!(
+        open > 0.3 && shut < 0.01,
+        "synced: open {open}, shut {shut}"
+    );
 }
 
 #[test]
@@ -894,7 +984,10 @@ fn tone_smear_and_width_shape_the_taps() {
     };
     let dark = level(&[(TIME, 50.0), (TONE, -100.0)]);
     let open = level(&[(TIME, 50.0)]);
-    assert!(dark < open * 0.01, "Tone dark left 8 kHz at {dark} of {open}");
+    assert!(
+        dark < open * 0.01,
+        "Tone dark left 8 kHz at {dark} of {open}"
+    );
     let input = impulse(24_000, 100);
     let spread = |signal: &[f64], at: usize| -> usize {
         let window = &signal[at - 100..at + 3_000];
@@ -910,8 +1003,14 @@ fn tone_smear_and_width_shape_the_taps() {
     let (left, right) = run(device.as_mut(), &input, &input, 120.0, 256, &[]);
     let first = (weight(&left, 4_900.0, 6), weight(&right, 4_900.0, 6));
     let second = (weight(&left, 9_700.0, 6), weight(&right, 9_700.0, 6));
-    assert!(first.0 > 0.6 && first.1.abs() < 1e-9, "tap 1 not hard left: {first:?}");
-    assert!(second.1 > 0.6 && second.0.abs() < 1e-9, "tap 2 not hard right: {second:?}");
+    assert!(
+        first.0 > 0.6 && first.1.abs() < 1e-9,
+        "tap 1 not hard left: {first:?}"
+    );
+    assert!(
+        second.1 > 0.6 && second.0.abs() < 1e-9,
+        "tap 2 not hard right: {second:?}"
+    );
 }
 
 #[test]
@@ -925,13 +1024,22 @@ fn a_drawn_pattern_places_its_own_taps_and_travels_as_state() {
     let (left, _) = run(device.as_mut(), &input, &input, 120.0, 256, &[]);
     for (fraction, db) in [(0.25, -6.0), (0.6, 0.0), (1.0, -12.0)] {
         let at = 100.0 + 19_200.0 * fraction;
-        assert!((moment(&left, at, 20) - at).abs() < 0.01, "a drawn tap at {fraction}");
+        assert!(
+            (moment(&left, at, 20) - at).abs() < 0.01,
+            "a drawn tap at {fraction}"
+        );
         let heard = weight(&left, at, 20);
-        assert!((heard - crate::level::from_db(db)).abs() < 1e-3, "at {fraction}: {heard}");
+        assert!(
+            (heard - crate::level::from_db(db)).abs() < 1e-3,
+            "at {fraction}: {heard}"
+        );
     }
     assert!(!device.load_state(b"{"), "a broken state is refused");
     assert!(device.load_state(br#"{"version":1}"#));
-    assert!(device.recipe_leaves_out().is_none(), "an empty state is the default");
+    assert!(
+        device.recipe_leaves_out().is_none(),
+        "an empty state is the default"
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -948,7 +1056,10 @@ fn mid_side_and_mono_put_the_lines_where_they_say() {
     assert!((weight(&left, 4_900.0, 20) - 0.5).abs() < 1e-3);
     assert!((weight(&right, 4_900.0, 20) - 0.5).abs() < 1e-3);
     assert!((weight(&left, 9_700.0, 20) - 0.5).abs() < 1e-3);
-    assert!((weight(&right, 9_700.0, 20) + 0.5).abs() < 1e-3, "the side comes back inverted");
+    assert!(
+        (weight(&right, 9_700.0, 20) + 0.5).abs() < 1e-3,
+        "the side comes back inverted"
+    );
     // ⚠ Mono: a left-only click on both lines.
     let mut device = built(&[(TIME, 100.0), (CHANNELS_MODE, 2.0)]);
     let (left, right) = run(device.as_mut(), &input, &silent, 120.0, 256, &[]);
@@ -976,9 +1087,15 @@ fn the_routings_send_each_return_where_they_say() {
         let edits = [(TIME, 100.0), (ROUTING, choice), (FEEDBACK, 50.0)];
         let (left, right) = render_with(&edits, &silent, &input);
         let lanes = [&left, &right];
-        assert!((weight(lanes[first], at(1.0), 20) - 0.5).abs() < 0.02, "ping {choice}");
+        assert!(
+            (weight(lanes[first], at(1.0), 20) - 0.5).abs() < 0.02,
+            "ping {choice}"
+        );
         assert!(weight(lanes[1 - first], at(1.0), 20).abs() < 0.01);
-        assert!((weight(lanes[1 - first], at(2.0), 20) - 0.25).abs() < 0.02, "pong {choice}");
+        assert!(
+            (weight(lanes[1 - first], at(2.0), 20) - 0.25).abs() < 0.02,
+            "pong {choice}"
+        );
     }
     // ⚠ Mixed Stable: half of each to each — at full feedback a left click returns at half each.
     let stable = [(TIME, 100.0), (ROUTING, 3.0), (FEEDBACK, 100.0)];
@@ -1013,15 +1130,28 @@ fn feedback_at_and_past_full_is_bounded_by_the_limiter_in_the_loop() {
     }
     for routing in 0..7 {
         for feedback in [100.0, 200.0] {
-            let edits = [(TIME, 60.0), (ROUTING, source(routing)), (FEEDBACK, feedback)];
+            let edits = [
+                (TIME, 60.0),
+                (ROUTING, source(routing)),
+                (FEEDBACK, feedback),
+            ];
             let mut device = built(&edits);
             let (left, right) = run(device.as_mut(), &input, &input, 120.0, 480, &[]);
             for lane in [&left, &right] {
-                assert!(lane.iter().all(|s| s.is_finite()), "routing {routing} at {feedback}");
+                assert!(
+                    lane.iter().all(|s| s.is_finite()),
+                    "routing {routing} at {feedback}"
+                );
                 let late = peak(lane, 48_000 * 9, lane.len());
-                assert!(late <= 1.5 + 1e-9, "routing {routing} at {feedback} %: {late}");
+                assert!(
+                    late <= 1.5 + 1e-9,
+                    "routing {routing} at {feedback} %: {late}"
+                );
                 if feedback > 100.0 {
-                    assert!(late > 0.05, "routing {routing} at {feedback} % died: {late}");
+                    assert!(
+                        late > 0.05,
+                        "routing {routing} at {feedback} % died: {late}"
+                    );
                 }
             }
         }
@@ -1061,7 +1191,10 @@ fn each_filter_type_answers_its_own_curve() {
     let lp = first_filter(1.0, &[]);
     assert!(response(&lp, 250.0).0.abs() < 1.0);
     let found = response(&lp, 4_000.0).0;
-    assert!((found + 24.0).abs() < 3.0, "a low-pass two octaves up: {found}");
+    assert!(
+        (found + 24.0).abs() < 3.0,
+        "a low-pass two octaves up: {found}"
+    );
     let hp = first_filter(2.0, &[]);
     assert!(response(&hp, 4_000.0).0.abs() < 1.0);
     assert!((response(&hp, 250.0).0 + 24.0).abs() < 3.0);
@@ -1079,7 +1212,10 @@ fn each_filter_type_answers_its_own_curve() {
     // ⚠ The slopes: 6, 12 and 24 dB an octave, two octaves up.
     for (slope, expected) in [(0.0, -12.3), (1.0, -24.1), (2.0, -48.0)] {
         let found = response(&first_filter(1.0, &[(filter(0, F_SLOPE), slope)]), 4_000.0).0;
-        assert!((found - expected).abs() < 4.0, "slope {slope}: {found} for {expected}");
+        assert!(
+            (found - expected).abs() < 4.0,
+            "slope {slope}: {found} for {expected}"
+        );
     }
 }
 
@@ -1089,8 +1225,14 @@ fn a_filters_stereo_parts_its_left_and_right_centres() {
     let edits = first_filter(3.0, &[(filter(0, F_Q), 4.0), (filter(0, F_PAN), 12.0)]);
     let (low_left, low_right) = response(&edits, 707.0);
     let (high_left, high_right) = response(&edits, 1_414.0);
-    assert!(low_left > high_left + 6.0, "the left is not lower: {low_left} vs {high_left}");
-    assert!(high_right > low_right + 6.0, "the right is not higher: {high_right} vs {low_right}");
+    assert!(
+        low_left > high_left + 6.0,
+        "the left is not lower: {low_left} vs {high_left}"
+    );
+    assert!(
+        high_right > low_right + 6.0,
+        "the right is not higher: {high_right} vs {low_right}"
+    );
 }
 
 #[test]
@@ -1112,7 +1254,10 @@ fn the_filters_run_in_series_in_parallel_or_one_line_each() {
     assert!((with(1.0, 60.0).0 + 6.0).abs() < 1.5);
     // ⚠ Per channel: the low-pass (filter one) on the left only, the high-pass on the right.
     let (left, right) = with(2.0, 4_000.0);
-    assert!(left < -15.0 && right.abs() < 1.0, "per channel: {left} and {right}");
+    assert!(
+        left < -15.0 && right.abs() < 1.0,
+        "per channel: {left} and {right}"
+    );
 }
 
 /// A noise burst's echo through filter one as `style` at Q 40, Oscillation Mute at `mute`.
@@ -1131,7 +1276,10 @@ fn ring(style: f64, mute: f64) -> Vec<f64> {
         (OSCILLATION_MUTE, mute),
     ]);
     let (left, _) = run(device.as_mut(), &burst, &burst, 120.0, 256, &[]);
-    assert!(left.iter().all(|s| s.is_finite() && s.abs() < 10.0), "style {style}");
+    assert!(
+        left.iter().all(|s| s.is_finite() && s.abs() < 10.0),
+        "style {style}"
+    );
     left
 }
 
@@ -1178,7 +1326,10 @@ fn every_filter_style_is_its_own() {
         for (other, b) in heard.iter().enumerate().skip(style + 1) {
             let apart: Vec<f64> = a.iter().zip(b).map(|(x, y)| x - y).collect();
             let difference = rms(&apart, 12_000, 24_000);
-            assert!(difference > 1e-3, "styles {style} and {other} are one: {difference}");
+            assert!(
+                difference > 1e-3,
+                "styles {style} and {other} are one: {difference}"
+            );
         }
     }
 }
@@ -1204,9 +1355,15 @@ fn filters_on_the_feedback_only_leave_the_first_echo_clean() {
         (rms(&left, 5_000, 7_000), rms(&left, 9_800, 11_800))
     };
     let (first, second) = echoes(1.0);
-    assert!(first > 0.3 && second < 0.02, "feedback only: {first} then {second}");
+    assert!(
+        first > 0.3 && second < 0.02,
+        "feedback only: {first} then {second}"
+    );
     let (first, _) = echoes(0.0);
-    assert!(first < 0.02, "on the echoes the first was not filtered: {first}");
+    assert!(
+        first < 0.02,
+        "on the echoes the first was not filtered: {first}"
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -1239,7 +1396,10 @@ fn drive_lo_fi_and_dynamics_do_what_they_say() {
         .windows(2)
         .filter(|pair| (pair[0] - pair[1]).abs() > 1e-9)
         .count();
-    assert!(changes <= 2_000 / 16 + 1, "held for {changes} changes in 2 000 samples");
+    assert!(
+        changes <= 2_000 / 16 + 1,
+        "held for {changes} changes in 2 000 samples"
+    );
 }
 
 #[test]
@@ -1267,7 +1427,10 @@ fn the_pitch_shifts_each_repeat_further_in_the_loop_and_once_after_it() {
             (100..2_000)
                 .map(|step| f64::from(step) * 1.0)
                 .map(|hz| (hz, crate::testing::magnitude_at(window, hz, GATE_RATE)))
-                .fold((0.0, 0.0), |best, (hz, level)| if level > best.1 { (hz, level) } else { best })
+                .fold(
+                    (0.0, 0.0),
+                    |best, (hz, level)| if level > best.1 { (hz, level) } else { best },
+                )
                 .0
         };
         ((at(&left, 1), at(&left, 2)), at(&right, 1))
@@ -1280,7 +1443,10 @@ fn the_pitch_shifts_each_repeat_further_in_the_loop_and_once_after_it() {
     assert!(near(first, 880.0), "in the loop, the first at {first}");
     assert!(near(second, 1_760.0), "in the loop, the second at {second}");
     let ((first, second), _) = pitches(1.0, 0.0);
-    assert!(near(first, 880.0) && near(second, 880.0), "after: {first} then {second}");
+    assert!(
+        near(first, 880.0) && near(second, 880.0),
+        "after: {first} then {second}"
+    );
     let (_, mirrored) = pitches(1.0, 1.0);
     assert!(near(mirrored, 220.0), "the mirror at {mirrored}");
 }
@@ -1300,7 +1466,10 @@ fn width_balance_input_and_output_set_the_levels() {
     let (left, _) = run(device.as_mut(), &input, &input, 120.0, 256, &[]);
     assert!((left[100] - 0.5).abs() < 1e-12);
     let echo = weight(&left, 4_900.0, 20);
-    assert!((echo - 0.5 * crate::level::from_db(-12.0)).abs() < 1e-6, "{echo}");
+    assert!(
+        (echo - 0.5 * crate::level::from_db(-12.0)).abs() < 1e-6,
+        "{echo}"
+    );
     // ⚠ Input Pan hard left: the right input never reaches its line.
     let mut device = built(&[(TIME, 100.0), (INPUT_PAN, -100.0)]);
     let (_, right) = run(device.as_mut(), &input, &input, 120.0, 256, &[]);
@@ -1325,7 +1494,10 @@ fn a_frozen_line_holds_for_good_and_takes_nothing_new() {
     let early = rms(&left, 24_000, 48_000);
     let late = rms(&left, 48_000 * 9, 48_000 * 10);
     assert!(early > 0.05, "nothing held");
-    assert!((late / early - 1.0).abs() < 0.005, "the frozen loop moved from {early} to {late}");
+    assert!(
+        (late / early - 1.0).abs() < 0.005,
+        "the frozen loop moved from {early} to {late}"
+    );
     assert!(crate::testing::magnitude_at(&left[48_000 * 9..], 3_000.0, GATE_RATE) < 0.01);
 }
 
@@ -1348,13 +1520,19 @@ fn a_macro_slot_moves_its_knob_and_another_slot_can_move_the_slot() {
         (LAYOUT.slot(0, S_TARGET), target_of(FEEDBACK)),
         (LAYOUT.slot(0, S_AMOUNT), 25.0),
     ];
-    assert!(second_echo(&[(TIME, 100.0)]).abs() < 1e-9, "no feedback, no second echo");
+    assert!(
+        second_echo(&[(TIME, 100.0)]).abs() < 1e-9,
+        "no feedback, no second echo"
+    );
     // ⚠ A quarter of the Feedback's travel up from zero: 50 % — the second echo exactly as the
     // knob set there by hand gives it.
     let moved = second_echo(&routed);
     let by_hand = second_echo(&[(TIME, 100.0), (FEEDBACK, 50.0)]);
     assert!(by_hand > 0.4, "the reference has no repeat: {by_hand}");
-    assert!((moved - by_hand).abs() < 1e-9, "the macro moved the feedback to {moved}, not {by_hand}");
+    assert!(
+        (moved - by_hand).abs() < 1e-9,
+        "the macro moved the feedback to {moved}, not {by_hand}"
+    );
     // ⚠ Slot two, Macro 2 at full, aimed at slot one's amount at −25 %: slot one adds nothing.
     let mut cancelled = routed.to_vec();
     cancelled.extend_from_slice(&[
@@ -1366,7 +1544,10 @@ fn a_macro_slot_moves_its_knob_and_another_slot_can_move_the_slot() {
         ),
         (LAYOUT.slot(1, S_AMOUNT), -25.0),
     ]);
-    assert!(second_echo(&cancelled).abs() < 1e-6, "the slot on the slot did not cancel it");
+    assert!(
+        second_echo(&cancelled).abs() < 1e-6,
+        "the slot on the slot did not cancel it"
+    );
 }
 
 #[test]
@@ -1387,7 +1568,10 @@ fn an_lfo_on_the_time_is_a_vibrato() {
         .collect();
     let low = pitches.iter().copied().fold(f64::INFINITY, f64::min);
     let high = pitches.iter().copied().fold(0.0_f64, f64::max);
-    assert!(high - low > 10.0, "the LFO did not move the pitch: {low}..{high}");
+    assert!(
+        high - low > 10.0,
+        "the LFO did not move the pitch: {low}..{high}"
+    );
     assert!(left.iter().all(|s| s.is_finite()));
 }
 
@@ -1412,7 +1596,10 @@ fn an_envelope_from_midi_notes_and_a_follower_from_the_input_move_their_knobs() 
     let after = rms(&left, 30_000, 48_000);
     // ⚠ Half the Input's travel down: −36 dB once the note's envelope is up.
     assert!(before > 0.3, "before the note: {before}");
-    assert!(after < before * 0.03, "the note's envelope did not pull the input: {after}");
+    assert!(
+        after < before * 0.03,
+        "the note's envelope did not pull the input: {after}"
+    );
     // ⚠ A follower on the input reads it (−6 dBFS: nine-tenths of its sixty-decibel scale) and
     // falls back to nothing in silence; aimed at the feedback, a loud input brings repeats.
     let spec = registry::find("delay").expect("in the roster");
@@ -1430,10 +1617,16 @@ fn an_envelope_from_midi_notes_and_a_follower_from_the_input_move_their_knobs() 
     let _ = run(&mut delay, &loud, &loud, 120.0, 256, &[]);
     let heard = delay.modulation.values[FIRST_FOLLOWER];
     let expected = (60.0 + crate::level::to_db(0.5)) / 60.0;
-    assert!((heard - expected).abs() < 0.02, "the follower read {heard}, not {expected}");
+    assert!(
+        (heard - expected).abs() < 0.02,
+        "the follower read {heard}, not {expected}"
+    );
     let quiet = vec![0.0; 96_000];
     let _ = run(&mut delay, &quiet, &quiet, 120.0, 256, &[]);
-    assert!(delay.modulation.values[FIRST_FOLLOWER] < 0.05, "it did not fall back");
+    assert!(
+        delay.modulation.values[FIRST_FOLLOWER] < 0.05,
+        "it did not fall back"
+    );
 }
 
 #[test]
@@ -1441,9 +1634,8 @@ fn drawn_lfo_steps_travel_as_state() {
     let spec = registry::find("delay").expect("in the roster");
     let mut device = Delay::new(spec);
     device.prepare(GATE_RATE, 512);
-    assert!(device.load_state(
-        br#"{"version":1,"lfoSteps":[[{"value":1},{"value":-1,"random":true}]]}"#
-    ));
+    assert!(device
+        .load_state(br#"{"version":1,"lfoSteps":[[{"value":1},{"value":-1,"random":true}]]}"#));
     assert!((device.modulation.steps[0][0].value - 1.0).abs() < 1e-15);
     assert!(device.modulation.steps[0][1].random);
     assert_eq!(device.recipe_leaves_out(), Some("delayPattern"));
@@ -1463,7 +1655,10 @@ fn measure_the_echoes_at_their_heaviest() {
         let started = std::time::Instant::now();
         let _ = run(device.as_mut(), &input, &input, 120.0, 256, &[]);
         let seconds = started.elapsed().as_secs_f64();
-        eprintln!("{type_id} {edits:?}: {:.1} % of a core", seconds / 4.0 * 100.0);
+        eprintln!(
+            "{type_id} {edits:?}: {:.1} % of a core",
+            seconds / 4.0 * 100.0
+        );
     };
     time("delay", &[]);
     time(
@@ -1494,6 +1689,23 @@ fn measure_the_echoes_at_their_heaviest() {
         ],
     );
     time("tape_echo", &[]);
-    time("tape_echo", &[("mode", 3.0), ("repeats", 16.0), ("style", 1.0), ("wobble", 50.0), ("diffusion", 50.0)]);
-    time("tape_echo", &[("mode", 1.0), ("style", 43.0), ("heads", 3.0), ("wobble", 50.0)]);
+    time(
+        "tape_echo",
+        &[
+            ("mode", 3.0),
+            ("repeats", 16.0),
+            ("style", 1.0),
+            ("wobble", 50.0),
+            ("diffusion", 50.0),
+        ],
+    );
+    time(
+        "tape_echo",
+        &[
+            ("mode", 1.0),
+            ("style", 43.0),
+            ("heads", 3.0),
+            ("wobble", 50.0),
+        ],
+    );
 }

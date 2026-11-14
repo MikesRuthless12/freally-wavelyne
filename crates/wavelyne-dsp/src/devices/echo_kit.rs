@@ -507,7 +507,13 @@ impl WobbleLfo {
 
     /// ⛔ **One sample on at `hz`**, answering `-1 ..= 1`. `offset` (turns) moves where this
     /// read sits against the others on the same rate.
-    pub(crate) fn advance(&mut self, hz: f64, shape: WobbleShape, sample_rate: f64, offset: f64) -> f64 {
+    pub(crate) fn advance(
+        &mut self,
+        hz: f64,
+        shape: WobbleShape,
+        sample_rate: f64,
+        offset: f64,
+    ) -> f64 {
         let step = (hz / sample_rate.max(1.0)).clamp(0.0, 0.5);
         self.phase += step;
         if self.phase >= 1.0 {
@@ -570,7 +576,8 @@ pub(crate) struct Memory {
 impl Memory {
     /// ⛔ A memory of `capacity` kept samples, its guards at `sample_rate`. Allocates.
     pub(crate) fn new(capacity: usize, sample_rate: f64) -> Self {
-        let guard = || Cascade::butterworth(Shape::LowPass, GUARD_HZ[0], GUARD_SECTIONS, sample_rate);
+        let guard =
+            || Cascade::butterworth(Shape::LowPass, GUARD_HZ[0], GUARD_SECTIONS, sample_rate);
         Self {
             line: DelayLine::new(capacity),
             factor: 1,
@@ -728,7 +735,9 @@ impl Diffuser {
     /// ⛔ **How late it makes a sample at a gain of zero**, in samples: each all-pass reads
     /// before it writes, so a length of `n` is `n + 1` late.
     pub(crate) fn delay(&self) -> f64 {
-        (0..4).map(|index| self.length(index, self.scale) + 1.0).sum()
+        (0..4)
+            .map(|index| self.length(index, self.scale) + 1.0)
+            .sum()
     }
 
     /// Whether it does anything at all.
@@ -882,14 +891,27 @@ mod tests {
         let mut head = TimeHead::new(0.05);
         head.prepare(48_000.0);
         head.aim(1_000.0, TimeChange::Bend, false);
-        assert_eq!(head.advance(), (1_000.0, 1_000.0, 0.0), "the first aim lands");
+        assert_eq!(
+            head.advance(),
+            (1_000.0, 1_000.0, 0.0),
+            "the first aim lands"
+        );
         head.aim(2_000.0, TimeChange::Bend, false);
         let (bent, _, old) = head.advance();
-        assert!(bent > 1_000.0 && bent < 1_100.0 && old == 0.0, "a bend glides: {bent}");
+        assert!(
+            bent > 1_000.0 && bent < 1_100.0 && old == 0.0,
+            "a bend glides: {bent}"
+        );
         head.aim(3_000.0, TimeChange::Fade, false);
         let (now, from, old) = head.advance();
-        assert!((now - 3_000.0).abs() < 1e-9, "a fade reads the new place at once");
-        assert!(from < 1_100.0 && old > 0.99, "and starts from the old: {from}, {old}");
+        assert!(
+            (now - 3_000.0).abs() < 1e-9,
+            "a fade reads the new place at once"
+        );
+        assert!(
+            from < 1_100.0 && old > 0.99,
+            "and starts from the old: {from}, {old}"
+        );
         for _ in 0..2_000 {
             head.advance();
         }
@@ -943,7 +965,10 @@ mod tests {
                     .map(|(a, b)| (a - b).abs())
                     .sum::<f64>()
                     / 4_800.0;
-                assert!(difference > 1e-3, "{kind:?} and {other:?} are one type: {difference}");
+                assert!(
+                    difference > 1e-3,
+                    "{kind:?} and {other:?} are one type: {difference}"
+                );
             }
         }
         // ⚠ Silence in is exactly silence out from an empty saturator, and after a reset.
@@ -1032,7 +1057,12 @@ mod tests {
             memory.write(0.0);
         }
         let at = |hz: f64| crate::testing::magnitude_at(&dropped[200..1_400], hz, rate);
-        assert!(at(200.0) > 4.0 * at(400.0), "no octave drop: 200 Hz {} vs 400 Hz {}", at(200.0), at(400.0));
+        assert!(
+            at(200.0) > 4.0 * at(400.0),
+            "no octave drop: 200 Hz {} vs 400 Hz {}",
+            at(200.0),
+            at(400.0)
+        );
     }
 
     #[test]
@@ -1047,9 +1077,15 @@ mod tests {
         }
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let at = expected as usize;
-        assert!((out[at] - 1.0).abs() < 1e-12, "a gain of zero is a pure delay");
+        assert!(
+            (out[at] - 1.0).abs() < 1e-12,
+            "a gain of zero is a pure delay"
+        );
         diffuser.set(0.0, size_scale(100.0));
-        assert!((diffuser.delay() - DIFFUSER_LENGTHS.iter().map(|l| l * 4.0 + 1.0).sum::<f64>()).abs() < 1e-9);
+        assert!(
+            (diffuser.delay() - DIFFUSER_LENGTHS.iter().map(|l| l * 4.0 + 1.0).sum::<f64>()).abs()
+                < 1e-9
+        );
     }
 
     #[test]

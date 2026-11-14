@@ -97,7 +97,10 @@ struct StateJson {
 /// peer): the drawn taps and the LFOs' steps.
 pub(super) fn parse(
     bytes: &[u8],
-) -> Option<(Drawn, Option<[[crate::devices::mod_matrix::Step; STEPS]; LFOS]>)> {
+) -> Option<(
+    Drawn,
+    Option<[[crate::devices::mod_matrix::Step; STEPS]; LFOS]>,
+)> {
     let json: StateJson = serde_json::from_slice(bytes).ok()?;
     if json.version != 1 || json.taps.len() > MAX_TAPS || json.lfo_steps.len() > LFOS {
         return None;
@@ -271,7 +274,14 @@ impl Chop {
 
     /// ⛔ **One sample of the chop's gain**: `shape` of [`CHOP_SHAPES`], `depth` `0 ..= 1`,
     /// `hz` the LFO's rate (or one over the envelope's time), `level` the input's peak.
-    pub(super) fn advance(&mut self, shape: usize, depth: f64, hz: f64, level: f64, rate: f64) -> f64 {
+    pub(super) fn advance(
+        &mut self,
+        shape: usize,
+        depth: f64,
+        hz: f64,
+        level: f64,
+        rate: f64,
+    ) -> f64 {
         let step = 1.0 / rate.max(1.0);
         if rate != self.rate {
             // ⚠ Solved when the rate changes: a frame pays a compare, not two `exp`s.
@@ -351,7 +361,12 @@ mod tests {
         let early = layout(8, 1.0, 0.0, 0.0, &Drawn::default());
         let late = layout(8, -1.0, 0.0, 0.0, &Drawn::default());
         // ⚠ Bunched early: the first half of the taps in the first quarter of the span.
-        assert!(early.at[3] < 0.25 && late.at[3] > 0.6, "{} {}", early.at[3], late.at[3]);
+        assert!(
+            early.at[3] < 0.25 && late.at[3] > 0.6,
+            "{} {}",
+            early.at[3],
+            late.at[3]
+        );
         assert!((early.at[7] - 1.0).abs() < 1e-12 && (late.at[7] - 1.0).abs() < 1e-12);
         let down = layout(8, 0.0, 1.0, 0.0, &Drawn::default());
         let up = layout(8, 0.0, -1.0, 0.0, &Drawn::default());
@@ -384,15 +399,22 @@ mod tests {
         let rate = 48_000.0;
         for shape in 0..5 {
             let mut chop = Chop::new(3);
-            let gains: Vec<f64> = (0..48_000).map(|_| chop.advance(shape, 1.0, 4.0, 0.0, rate)).collect();
+            let gains: Vec<f64> = (0..48_000)
+                .map(|_| chop.advance(shape, 1.0, 4.0, 0.0, rate))
+                .collect();
             let lowest = gains.iter().copied().fold(f64::INFINITY, f64::min);
             let highest = gains.iter().copied().fold(0.0_f64, f64::max);
-            assert!(highest - lowest > 0.5, "shape {shape} hardly moved: {lowest}..{highest}");
+            assert!(
+                highest - lowest > 0.5,
+                "shape {shape} hardly moved: {lowest}..{highest}"
+            );
             assert!(gains.iter().all(|g| (0.0..=1.0 + 1e-12).contains(g)));
         }
         let draw = |seed: u64| {
             let mut chop = Chop::new(seed);
-            (0..48_000).map(|_| chop.advance(4, 1.0, 8.0, 0.0, rate)).collect::<Vec<_>>()
+            (0..48_000)
+                .map(|_| chop.advance(4, 1.0, 8.0, 0.0, rate))
+                .collect::<Vec<_>>()
         };
         assert_eq!(draw(5), draw(5));
         assert_ne!(draw(5), draw(6));
@@ -403,7 +425,10 @@ mod tests {
         let mut later = (0.0, 0.0);
         for n in 0..48_000 {
             let level = if n >= 1_000 { 0.5 } else { 0.0 };
-            let pair = (swell.advance(5, 1.0, 4.0, level, rate), gate.advance(6, 1.0, 4.0, level, rate));
+            let pair = (
+                swell.advance(5, 1.0, 4.0, level, rate),
+                gate.advance(6, 1.0, 4.0, level, rate),
+            );
             if n == 1_600 {
                 at_onset = pair;
             }
@@ -411,7 +436,13 @@ mod tests {
                 later = pair;
             }
         }
-        assert!(at_onset.0 < 0.1 && later.0 > 0.99, "swell {at_onset:?} {later:?}");
-        assert!(at_onset.1 > 0.99 && later.1 < 0.01, "gate {at_onset:?} {later:?}");
+        assert!(
+            at_onset.0 < 0.1 && later.0 > 0.99,
+            "swell {at_onset:?} {later:?}"
+        );
+        assert!(
+            at_onset.1 > 0.99 && later.1 < 0.01,
+            "gate {at_onset:?} {later:?}"
+        );
     }
 }

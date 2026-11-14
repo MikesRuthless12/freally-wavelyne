@@ -174,7 +174,7 @@ impl PanPlace {
         } else {
             0.5
         };
-        let alternate = if index % 2 == 0 { -1.0 } else { 1.0 };
+        let alternate = if index.is_multiple_of(2) { -1.0 } else { 1.0 };
         match self {
             Self::Centre => 0.0,
             Self::StereoPairs | Self::LeftRight => alternate,

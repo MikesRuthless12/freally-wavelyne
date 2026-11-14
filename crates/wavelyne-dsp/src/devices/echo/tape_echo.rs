@@ -346,9 +346,8 @@ impl TapeEcho {
 
     /// The echoes' output gain the controls ask for.
     fn wet_gain(&self, feedback: f64) -> f64 {
-        let trim = level::from_db(
-            self.params.get(OUTPUT) + style(self.params.index_at(STYLE)).level_db,
-        );
+        let trim =
+            level::from_db(self.params.get(OUTPUT) + style(self.params.index_at(STYLE)).level_db);
         if self.params.on(AUTO_GAIN) {
             trim * auto_gain(feedback)
         } else {
@@ -458,7 +457,11 @@ impl StockDevice for TapeEcho {
         // ⚠ Line 1 of each side holds a rhythm's longest pattern; line 2 a line's longest time.
         self.lines = (0..4_u64)
             .map(|index| {
-                let seconds = if index < 2 { LONG_LINE_S } else { MAX_TIME_S + 0.2 };
+                let seconds = if index < 2 {
+                    LONG_LINE_S
+                } else {
+                    MAX_TIME_S + 0.2
+                };
                 EchoLine::new(seconds, sample_rate, max_block, index + 1)
             })
             .collect();
@@ -590,7 +593,11 @@ impl StockDevice for TapeEcho {
                 .then(|| Band::low_pass(chosen.band[1].min(nyquist), q).coefficients(rate)),
         ];
         let colour = shelf(
-            Band::bell(chosen.colour[0].min(nyquist), chosen.colour[1], chosen.colour[2]),
+            Band::bell(
+                chosen.colour[0].min(nyquist),
+                chosen.colour[1],
+                chosen.colour[2],
+            ),
             chosen.colour[2],
             rate,
         );
@@ -605,8 +612,16 @@ impl StockDevice for TapeEcho {
         let mid_hz = self.params.get(MID_FREQUENCY).min(nyquist);
         let eq_at = |low: usize, mid: usize, high: usize| -> [Option<Coefficients>; 3] {
             [
-                shelf(Band::low_shelf(250.0, q, self.params.get(low)), self.params.get(low), rate),
-                shelf(Band::bell(mid_hz, 0.9, self.params.get(mid)), self.params.get(mid), rate),
+                shelf(
+                    Band::low_shelf(250.0, q, self.params.get(low)),
+                    self.params.get(low),
+                    rate,
+                ),
+                shelf(
+                    Band::bell(mid_hz, 0.9, self.params.get(mid)),
+                    self.params.get(mid),
+                    rate,
+                ),
                 shelf(
                     Band::high_shelf(4_000.0_f64.min(nyquist), q, self.params.get(high)),
                     self.params.get(high),
@@ -618,7 +633,10 @@ impl StockDevice for TapeEcho {
         let sat = if sat_choice == 0 {
             chosen.sat
         } else {
-            SAT_KINDS.get(sat_choice - 1).copied().unwrap_or(SatKind::Clean)
+            SAT_KINDS
+                .get(sat_choice - 1)
+                .copied()
+                .unwrap_or(SatKind::Clean)
         };
         // ⚠ On tape the engine is the saturation (the drive went into it); a style's own type
         // or a chosen one is added on top only when asked for.
@@ -648,7 +666,11 @@ impl StockDevice for TapeEcho {
             times,
             split: chosen.split,
             hold: hold.max(1),
-            quantum: if bits > 0.0 { 2f64.powf(1.0 - bits) } else { 0.0 },
+            quantum: if bits > 0.0 {
+                2f64.powf(1.0 - bits)
+            } else {
+                0.0
+            },
             chop_hz: chosen.chop_hz,
             diffuse: diffuse_in_loop,
             shift_hz: chosen.shift_hz,
@@ -790,10 +812,16 @@ impl StockDevice for TapeEcho {
             // ⛔ **The multiplier doubles the time** (each kept sample spans `factor` frames):
             // a line set to `t` holds `t` kept samples and is heard `t × factor` late. ⚠ The
             // loop's diffuser runs at the full rate, so its delay comes off in kept samples.
-            let kept = (heard[index] * stretch(index) - smear / factor)
-                .clamp(listen.shortest + 1.0, line.memory.max_time() - wobble_room - split_centre);
+            let kept = (heard[index] * stretch(index) - smear / factor).clamp(
+                listen.shortest + 1.0,
+                line.memory.max_time() - wobble_room - split_centre,
+            );
             let sync = syncs[usize::from(index % 2 == 1 && mode != SINGLE)];
-            let side_sync = if index % 2 == 1 && mode != SINGLE { 1 } else { 0 };
+            let side_sync = if index % 2 == 1 && mode != SINGLE {
+                1
+            } else {
+                0
+            };
             let crossfade = sync != self.last_sync[side_sync];
             line.head.aim(kept, change, crossfade);
             line.set_voice(&voice, noise_db - 12.0, multiplier, rate);
@@ -835,7 +863,8 @@ impl StockDevice for TapeEcho {
         let line_levels = level::balance_gains(self.params.get(BALANCE) / 100.0);
         let width = self.params.get(WIDTH) / 100.0;
         let duck_db = self.params.get(DUCK) + chosen.duck_db;
-        self.ducker.set_times(0.002, self.params.get(DUCK_RELEASE) / 1_000.0, rate);
+        self.ducker
+            .set_times(0.002, self.params.get(DUCK_RELEASE) / 1_000.0, rate);
         let wow = self.params.get(WOW) / 100.0;
         let flutter = self.params.get(FLUTTER) / 100.0;
         let wobble_scale = rate_scale(speed, 100.0);
@@ -862,7 +891,13 @@ impl StockDevice for TapeEcho {
             let into = if freeze {
                 [0.0; CHANNELS]
             } else {
-                dry.map(|sample| if sample.is_finite() { sample * input_gain } else { 0.0 })
+                dry.map(|sample| {
+                    if sample.is_finite() {
+                        sample * input_gain
+                    } else {
+                        0.0
+                    }
+                })
             };
             input_peak = input_peak.max(into[0].abs()).max(into[1].abs());
             // ⚠ Feel behind the beat: the echoes' input, late.
@@ -884,7 +919,9 @@ impl StockDevice for TapeEcho {
                     // ⛔ The loop: each side's line read a pattern long, toned, sent round.
                     let mut loops = [0.0_f64; CHANNELS];
                     for (side, value) in loops.iter_mut().enumerate() {
-                        *value = self.lines[side].listen(&listen, &tone, wander, share(side)).0;
+                        *value = self.lines[side]
+                            .listen(&listen, &tone, wander, share(side))
+                            .0;
                     }
                     // ⛔ The taps: raw reads of the same lines, panned, then toned.
                     let mut sums = [0.0_f64; CHANNELS];
@@ -899,9 +936,11 @@ impl StockDevice for TapeEcho {
                             continue;
                         }
                         if pairs {
-                            self.pair_phases[tap] =
-                                (self.pair_phases[tap] + (0.3 + 0.11 * f64::from(u8::try_from(tap).unwrap_or(0))) / rate).fract();
-                            at += (core::f64::consts::TAU * self.pair_phases[tap]).sin() * pair_step;
+                            self.pair_phases[tap] = (self.pair_phases[tap]
+                                + (0.3 + 0.11 * f64::from(u8::try_from(tap).unwrap_or(0))) / rate)
+                                .fract();
+                            at +=
+                                (core::f64::consts::TAU * self.pair_phases[tap]).sin() * pair_step;
                         }
                         let offset_right = offset;
                         let reads = [
@@ -938,8 +977,7 @@ impl StockDevice for TapeEcho {
                     let mono = 0.5 * (into[0] + into[1]);
                     let returned = self.ahead(1, bound_feedback(feedback * second.0), feel_ahead);
                     self.lines[0].record(mono + returned, &voice, freeze);
-                    self.lines[1]
-                        .record(bound_feedback(feedback * first.0), &voice, freeze);
+                    self.lines[1].record(bound_feedback(feedback * first.0), &voice, freeze);
                     let odd = rhythm::accent_gain(accents[0], true);
                     let even = rhythm::accent_gain(accents[0], false);
                     wet[0] = self.lines[0].finish.process(first.1 * odd, &finish);
@@ -964,20 +1002,23 @@ impl StockDevice for TapeEcho {
                     // Each return scaled by the feedback of the line it LEFT, so Feedback
                     // Balance turns one line's repeats down wherever they go.
                     let routed = |outs: &[(f64, f64); CHANNELS], side: usize| -> f64 {
-                        matrix[side][0] * feeds[0] * outs[0].0 + matrix[side][1] * feeds[1] * outs[1].0
+                        matrix[side][0] * feeds[0] * outs[0].0
+                            + matrix[side][1] * feeds[1] * outs[1].0
                     };
-                    for side in 0..CHANNELS {
+                    for (side, arriving) in into.iter().enumerate() {
                         let back = routed(&seconds, side);
                         let onward = routed(&firsts, side);
                         let returned = self.ahead(side, bound_feedback(back), feel_ahead);
-                        self.lines[side].record(into[side] + returned, &voice, freeze);
+                        self.lines[side].record(arriving + returned, &voice, freeze);
                         self.lines[side + 2].record(bound_feedback(onward), &voice, freeze);
                     }
                     let mut outs = [0.0_f64; CHANNELS];
                     for (side, out) in outs.iter_mut().enumerate() {
                         let odd = rhythm::accent_gain(accents[side], true);
                         let even = rhythm::accent_gain(accents[side], false);
-                        *out = self.lines[side].finish.process(firsts[side].1 * odd, &finish)
+                        *out = self.lines[side]
+                            .finish
+                            .process(firsts[side].1 * odd, &finish)
                             + self.lines[side + 2]
                                 .finish
                                 .process(seconds[side].1 * even, &finish);
@@ -987,7 +1028,11 @@ impl StockDevice for TapeEcho {
                     } else {
                         // ⛔ Dual and Ratio: each line where its pan puts it, at its level.
                         for (line, out) in outs.iter().enumerate() {
-                            let level = if line == 0 { line_levels.0 } else { line_levels.1 };
+                            let level = if line == 0 {
+                                line_levels.0
+                            } else {
+                                line_levels.1
+                            };
                             let (to_left, to_right) = pans[line];
                             wet[0] += out * flips[line] * level * to_left;
                             wet[1] += out * flips[line] * level * to_right;

@@ -99,7 +99,12 @@ fn moment(signal: &[f64], around: f64, reach: usize) -> f64 {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let centre = around.round() as usize;
     let (mut weighted, mut sum) = (0.0, 0.0);
-    for (n, value) in signal.iter().enumerate().take(centre + reach + 1).skip(centre - reach) {
+    for (n, value) in signal
+        .iter()
+        .enumerate()
+        .take(centre + reach + 1)
+        .skip(centre - reach)
+    {
         #[allow(clippy::cast_precision_loss)]
         let n = n as f64;
         weighted += n * value;
@@ -254,7 +259,12 @@ fn every_index_names_the_control_the_registry_has_there() {
     assert_eq!(spec.params[STYLE].choices[PRISTINE as usize], "Pristine");
     // ⚠ Every two-state control is Off, On.
     for index in [LINK, PRIME, FREEZE, AUTO_GAIN, MIDI_CONTROL] {
-        assert_eq!(spec.params[index].choices, ["Off", "On"], "{}", spec.params[index].id);
+        assert_eq!(
+            spec.params[index].choices,
+            ["Off", "On"],
+            "{}",
+            spec.params[index].id
+        );
     }
     // ⚠ The choices the device reads by number are the lists it was written against.
     assert_eq!(spec.params[GRID].choices.len(), GRID_BEATS.len());
@@ -263,7 +273,10 @@ fn every_index_names_the_control_the_registry_has_there() {
         6,
         "the wobble's six shapes"
     );
-    assert_eq!(spec.params[SATURATION_TYPE].choices.len(), SAT_KINDS.len() + 1);
+    assert_eq!(
+        spec.params[SATURATION_TYPE].choices.len(),
+        SAT_KINDS.len() + 1
+    );
 }
 
 #[test]
@@ -387,10 +400,16 @@ fn a_fourth_head_reads_a_quarter_of_the_time() {
     for (fraction, level) in line::HEADS {
         let at = 100.0 + 9_600.0 * fraction;
         let found = moment(&left, at, 8);
-        assert!((found - at).abs() < 0.01, "a head at {fraction}: {found} for {at}");
+        assert!(
+            (found - at).abs() < 0.01,
+            "a head at {fraction}: {found} for {at}"
+        );
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let heard: f64 = left[at as usize - 8..at as usize + 9].iter().sum();
-        assert!((heard - level).abs() < 1e-6, "its level {heard} for {level}");
+        assert!(
+            (heard - level).abs() < 1e-6,
+            "its level {heard} for {level}"
+        );
     }
 }
 
@@ -413,8 +432,14 @@ fn the_machine_style_runs_the_one_tape_engine() {
     };
     let low = level_of(1_000.0, 0.05);
     let high = level_of(12_000.0, 0.05);
-    assert!((low - 1.0).abs() < 0.25, "a quiet 1 kHz came back at {low:.3} of itself");
-    assert!(high < low * 0.9, "12 kHz {high:.3} against 1 kHz {low:.3}: no gap loss");
+    assert!(
+        (low - 1.0).abs() < 0.25,
+        "a quiet 1 kHz came back at {low:.3} of itself"
+    );
+    assert!(
+        high < low * 0.9,
+        "12 kHz {high:.3} against 1 kHz {low:.3}: no gap loss"
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -456,7 +481,11 @@ fn every_note_value_is_its_beats_at_the_sessions_tempo() {
     // ⚠ 1/64 to 1/2 dotted and triplet (TASK-642's appended values), each one echo at its
     // own place — read off the session's tempo, never a knob.
     let tempo = 133.0;
-    for (choice, beats) in crate::devices::echo_kit::NOTE_BEATS.iter().enumerate().skip(1) {
+    for (choice, beats) in crate::devices::echo_kit::NOTE_BEATS
+        .iter()
+        .enumerate()
+        .skip(1)
+    {
         #[allow(clippy::cast_precision_loss)]
         let mut spool = clean(375.0, &[(SYNC, choice as f64), (FEEDBACK, 0.0)]);
         let period = beats * beat(tempo);
@@ -480,7 +509,13 @@ fn the_rhythm_taps_land_to_a_hundredth_of_a_sample_at_any_tempo() {
     for tempo in [72.5, 98.3, 128.0, 174.2] {
         let mut spool = clean(
             375.0,
-            &[(MODE, 3.0), (SYNC, 5.0), (FEEDBACK, 0.0), (REPEATS, 4.0), (GRID, 1.0)],
+            &[
+                (MODE, 3.0),
+                (SYNC, 5.0),
+                (FEEDBACK, 0.0),
+                (REPEATS, 4.0),
+                (GRID, 1.0),
+            ],
         );
         let step = 0.5 * beat(tempo);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -492,7 +527,10 @@ fn the_rhythm_taps_land_to_a_hundredth_of_a_sample_at_any_tempo() {
             let at = 100.0 + step * tap as f64;
             for lane in [&left, &right] {
                 let found = moment(lane, at, 8);
-                assert!((found - at).abs() < 0.01, "{tempo} bpm: tap {tap} at {found} for {at}");
+                assert!(
+                    (found - at).abs() < 0.01,
+                    "{tempo} bpm: tap {tap} at {found} for {at}"
+                );
             }
         }
         // ⚠ And nothing between them: a tap is a tap.
@@ -531,7 +569,10 @@ fn the_rhythms_downbeat_sounds_only_when_the_pattern_comes_round() {
         (peak(&left, at - 8, at + 8), left)
     };
     let (silent, left) = heard_at_length(0.0);
-    assert!(silent < 1e-9, "the downbeat sounded with no feedback: {silent}");
+    assert!(
+        silent < 1e-9,
+        "the downbeat sounded with no feedback: {silent}"
+    );
     // ⚠ The drawn half-beat tap is there either way.
     let half = 100.0 + 0.5 * beat(tempo);
     assert!((moment(&left, half, 8) - half).abs() < 0.01);
@@ -548,15 +589,27 @@ fn a_swung_rhythm_tap_lands_a_third_of_a_step_late() {
     let tempo = 111.0;
     let mut spool = clean(
         375.0,
-        &[(MODE, 3.0), (SYNC, 5.0), (FEEDBACK, 0.0), (REPEATS, 2.0), (GROOVE, 100.0)],
+        &[
+            (MODE, 3.0),
+            (SYNC, 5.0),
+            (FEEDBACK, 0.0),
+            (REPEATS, 2.0),
+            (GROOVE, 100.0),
+        ],
     );
     let step = 0.5 * beat(tempo);
     let input = impulse(48_000, 100);
     let (left, _) = run(spool.as_mut(), &input, &input, tempo, 256, &[]);
     let swung = 100.0 + step * (1.0 + 1.0 / 3.0);
-    assert!((moment(&left, swung, 8) - swung).abs() < 0.01, "the swung step");
+    assert!(
+        (moment(&left, swung, 8) - swung).abs() < 0.01,
+        "the swung step"
+    );
     let straight = 100.0 + step * 2.0;
-    assert!((moment(&left, straight, 8) - straight).abs() < 0.01, "the on-beat step");
+    assert!(
+        (moment(&left, straight, 8) - straight).abs() < 0.01,
+        "the on-beat step"
+    );
 }
 
 #[test]
@@ -587,7 +640,10 @@ fn a_tap_past_what_the_line_holds_is_dropped_not_misplaced() {
     let step = beat(tempo);
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let fits = (reach / step).floor() as usize;
-    assert!((2..6).contains(&fits), "the line holds {fits} taps at 20 bpm");
+    assert!(
+        (2..6).contains(&fits),
+        "the line holds {fits} taps at 20 bpm"
+    );
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let frames = (100.0 + step * (fits as f64 + 1.5)) as usize;
     let input = impulse(frames, 100);
@@ -618,7 +674,11 @@ fn feedback_at_and_past_full_is_bounded_by_the_limiter_in_the_loop() {
             #[allow(clippy::cast_precision_loss)]
             let mut spool = clean(
                 60.0,
-                &[(MODE, mode as f64), (FEEDBACK, feedback), (SATURATION_TYPE, 1.0)],
+                &[
+                    (MODE, mode as f64),
+                    (FEEDBACK, feedback),
+                    (SATURATION_TYPE, 1.0),
+                ],
             );
             let mut input = tone(330.0, 1.5, 48_000 * 10);
             for sample in input.iter_mut().skip(9_600) {
@@ -629,9 +689,15 @@ fn feedback_at_and_past_full_is_bounded_by_the_limiter_in_the_loop() {
             // its downbeat.
             let ceiling = if mode == RHYTHM { 1.5 * 5.0 } else { 3.0 };
             for lane in [&left, &right] {
-                assert!(lane.iter().all(|s| s.is_finite()), "mode {mode} at {feedback} %");
+                assert!(
+                    lane.iter().all(|s| s.is_finite()),
+                    "mode {mode} at {feedback} %"
+                );
                 let late = peak(lane, 48_000 * 9, lane.len());
-                assert!(late <= ceiling + 1e-9, "mode {mode} at {feedback} %: the loop at {late}");
+                assert!(
+                    late <= ceiling + 1e-9,
+                    "mode {mode} at {feedback} %: the loop at {late}"
+                );
                 if feedback > 100.0 {
                     assert!(late > 0.05, "mode {mode} at {feedback} % died away: {late}");
                 }
@@ -700,10 +766,22 @@ fn ping_pong_starts_left_then_crosses_at_the_sum_of_both_times() {
     let first = 100.0 + 4_800.0;
     let second = first + 2_400.0;
     let third = second + 4_800.0;
-    assert!((moment(&left, first, 8) - first).abs() < 0.01, "the first, left");
-    assert!(peak(&right, 4_800, 5_000) < 1e-9, "nothing right at the first");
-    assert!((moment(&right, second, 8) - second).abs() < 0.01, "the second, right");
-    assert!((moment(&left, third, 8) - third).abs() < 0.01, "the third, left");
+    assert!(
+        (moment(&left, first, 8) - first).abs() < 0.01,
+        "the first, left"
+    );
+    assert!(
+        peak(&right, 4_800, 5_000) < 1e-9,
+        "nothing right at the first"
+    );
+    assert!(
+        (moment(&right, second, 8) - second).abs() < 0.01,
+        "the second, right"
+    );
+    assert!(
+        (moment(&left, third, 8) - third).abs() < 0.01,
+        "the third, left"
+    );
     // ⚠ Summed to mono: an input on the right only still starts on the left, at half.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let at = first as usize;
@@ -718,7 +796,10 @@ fn single_mode_offsets_the_right_side_by_the_echo_offset() {
     let (left, right) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     assert!((moment(&left, 4_900.0, 8) - 4_900.0).abs() < 0.01);
     let offset = 4_900.0 + 384.0;
-    assert!((moment(&right, offset, 8) - offset).abs() < 0.01, "8 ms later on the right");
+    assert!(
+        (moment(&right, offset, 8) - offset).abs() < 0.01,
+        "8 ms later on the right"
+    );
 }
 
 #[test]
@@ -729,7 +810,10 @@ fn link_makes_line_two_follow_line_one() {
     );
     let input = impulse(24_000, 100);
     let (_, right) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
-    assert!((moment(&right, 4_900.0, 8) - 4_900.0).abs() < 0.01, "line 2 at line 1's time");
+    assert!(
+        (moment(&right, 4_900.0, 8) - 4_900.0).abs() < 0.01,
+        "line 2 at line 1's time"
+    );
 }
 
 #[test]
@@ -737,7 +821,12 @@ fn the_routings_send_each_return_where_they_say() {
     // ⛔ Dual, Crossed: an echo of the left comes back on the right at the next pass.
     let mut spool = clean(
         100.0,
-        &[(MODE, 1.0), (TIME2, 100.0), (ROUTING, 1.0), (FEEDBACK, 50.0)],
+        &[
+            (MODE, 1.0),
+            (TIME2, 100.0),
+            (ROUTING, 1.0),
+            (FEEDBACK, 50.0),
+        ],
     );
     let silent = vec![0.0; 24_000];
     let input = impulse(24_000, 100);
@@ -749,41 +838,77 @@ fn the_routings_send_each_return_where_they_say() {
     // ⚠ Own with Cross Feedback at half: half each way.
     let mut spool = clean(
         100.0,
-        &[(MODE, 1.0), (TIME2, 100.0), (CROSS_FEEDBACK, 50.0), (FEEDBACK, 100.0)],
+        &[
+            (MODE, 1.0),
+            (TIME2, 100.0),
+            (CROSS_FEEDBACK, 50.0),
+            (FEEDBACK, 100.0),
+        ],
     );
     let (left, right) = run(spool.as_mut(), &input, &silent, 120.0, 256, &[]);
     let (l, r) = (peak(&left, 9_690, 9_710), peak(&right, 9_690, 9_710));
-    assert!((l - r).abs() < 1e-6 && l > 0.4, "half each way: {l} and {r}");
+    assert!(
+        (l - r).abs() < 1e-6 && l > 0.4,
+        "half each way: {l} and {r}"
+    );
 }
 
 #[test]
 fn feedback_balance_turns_one_lines_feedback_down() {
     let mut spool = clean(
         100.0,
-        &[(MODE, 1.0), (TIME2, 100.0), (FEEDBACK, 80.0), (FEEDBACK_BALANCE, 100.0)],
+        &[
+            (MODE, 1.0),
+            (TIME2, 100.0),
+            (FEEDBACK, 80.0),
+            (FEEDBACK_BALANCE, 100.0),
+        ],
     );
     let input = impulse(24_000, 100);
     let (left, right) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     // ⚠ Balance toward line 2: line 1's feedback is gone, line 2's untouched.
     assert!(peak(&left, 9_690, 9_710) < 1e-9, "line 1 still fed back");
-    assert!((peak(&right, 9_690, 9_710) - 0.8).abs() < 0.05, "line 2's feedback moved");
+    assert!(
+        (peak(&right, 9_690, 9_710) - 0.8).abs() < 0.05,
+        "line 2's feedback moved"
+    );
 }
 
 #[test]
 fn polarity_pan_and_balance_place_each_line() {
     let input = impulse(24_000, 100);
-    let mut spool = clean(100.0, &[(MODE, 1.0), (TIME2, 100.0), (FEEDBACK, 0.0), (POLARITY, 1.0)]);
+    let mut spool = clean(
+        100.0,
+        &[
+            (MODE, 1.0),
+            (TIME2, 100.0),
+            (FEEDBACK, 0.0),
+            (POLARITY, 1.0),
+        ],
+    );
     let (left, right) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
-    assert!(left[4_890..4_910].iter().sum::<f64>() < -0.99, "line 1 inverted");
+    assert!(
+        left[4_890..4_910].iter().sum::<f64>() < -0.99,
+        "line 1 inverted"
+    );
     assert!(right[4_890..4_910].iter().sum::<f64>() > 0.99, "line 2 not");
     // ⚠ Both lines panned to the centre in Dual: each side hears both at the pan law.
     let mut spool = clean(
         100.0,
-        &[(MODE, 1.0), (TIME2, 100.0), (FEEDBACK, 0.0), (PAN1, 0.0), (PAN2, 0.0)],
+        &[
+            (MODE, 1.0),
+            (TIME2, 100.0),
+            (FEEDBACK, 0.0),
+            (PAN1, 0.0),
+            (PAN2, 0.0),
+        ],
     );
     let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     let heard: f64 = left[4_890..4_910].iter().sum();
-    assert!((heard - core::f64::consts::SQRT_2).abs() < 1e-6, "both at the centre: {heard}");
+    assert!(
+        (heard - core::f64::consts::SQRT_2).abs() < 1e-6,
+        "both at the centre: {heard}"
+    );
     // ⚠ Balance hard left in Single: the right side is gone.
     let mut spool = clean(100.0, &[(FEEDBACK, 0.0), (BALANCE, -100.0)]);
     let (left, right) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
@@ -805,13 +930,19 @@ fn groove_swings_every_other_repeat() {
     let second = 100.0 + period * 2.0;
     let third = 100.0 + period * (2.0 + 4.0 / 3.0);
     for at in [first, second, third] {
-        assert!((moment(&left, at, 12) - at).abs() < 0.01, "a repeat at {at}");
+        assert!(
+            (moment(&left, at, 12) - at).abs() < 0.01,
+            "a repeat at {at}"
+        );
     }
     // ⚠ Shuffle is the other way: the odd ones early.
     let mut spool = clean(150.0, &[(FEEDBACK, 70.0), (GROOVE, -100.0)]);
     let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     let early = 100.0 + period * 2.0 / 3.0;
-    assert!((moment(&left, early, 12) - early).abs() < 0.01, "the shuffled repeat");
+    assert!(
+        (moment(&left, early, 12) - early).abs() < 0.01,
+        "the shuffled repeat"
+    );
 }
 
 #[test]
@@ -855,9 +986,23 @@ fn accent_makes_the_odd_repeats_or_the_others_louder() {
 fn moved(change: f64) -> Vec<f64> {
     let mut spool = clean(200.0, &[(FEEDBACK, 0.0), (TIME_CHANGE, change)]);
     let input = tone(1_000.0, 0.5, 96_000);
-    let (mut out, _) = run(spool.as_mut(), &input[..24_000], &input[..24_000], 120.0, 256, &[]);
+    let (mut out, _) = run(
+        spool.as_mut(),
+        &input[..24_000],
+        &input[..24_000],
+        120.0,
+        256,
+        &[],
+    );
     spool.set_param(TIME, 100.0);
-    let (rest, _) = run(spool.as_mut(), &input[24_000..], &input[24_000..], 120.0, 256, &[]);
+    let (rest, _) = run(
+        spool.as_mut(),
+        &input[24_000..],
+        &input[24_000..],
+        120.0,
+        256,
+        &[],
+    );
     out.extend(rest);
     out
 }
@@ -871,12 +1016,18 @@ fn a_bent_time_bends_the_pitch_and_a_faded_one_does_not() {
     assert!(pitch > 1_050.0, "a bend left the pitch at {pitch}");
     let faded = moved(1.0);
     let pitch = frequency(&faded, 24_200, 26_600);
-    assert!((pitch - 1_000.0).abs() < 25.0, "a fade bent the pitch to {pitch}");
+    assert!(
+        (pitch - 1_000.0).abs() < 25.0,
+        "a fade bent the pitch to {pitch}"
+    );
     // ⚠ All three settle at the tone itself (a bend glides on for a while: 80 ms a step).
     for change in [0.0, 1.0, 2.0] {
         let out = moved(change);
         let settled = frequency(&out, 72_000, 96_000);
-        assert!((settled - 1_000.0).abs() < 10.0, "change {change} settled at {settled}");
+        assert!(
+            (settled - 1_000.0).abs() < 10.0,
+            "change {change} settled at {settled}"
+        );
     }
 }
 
@@ -891,7 +1042,13 @@ fn the_multiplier_doubles_the_time_and_adjust_sweeps_it() {
         .iter()
         .enumerate()
         .skip(1_000)
-        .fold((0, 0.0_f64), |best, (n, s)| if s.abs() > best.1 { (n, s.abs()) } else { best });
+        .fold((0, 0.0_f64), |best, (n, s)| {
+            if s.abs() > best.1 {
+                (n, s.abs())
+            } else {
+                best
+            }
+        });
     assert!(at.abs_diff(9_700) < 60, "×2 echoed at {at}");
     // ⚠ Adjust +100 % is twice the time, smoothly (a sweep of both lines).
     let mut spool = clean(100.0, &[(FEEDBACK, 0.0), (ADJUST, 100.0)]);
@@ -911,7 +1068,10 @@ fn freeze_holds_the_loop_and_ignores_new_input() {
     let early = rms(&left, 24_000, 48_000);
     let late = rms(&left, 48_000 * 3, 48_000 * 4);
     assert!(early > 0.05, "nothing held: {early}");
-    assert!((late / early - 1.0).abs() < 0.05, "the frozen loop moved from {early} to {late}");
+    assert!(
+        (late / early - 1.0).abs() < 0.05,
+        "the frozen loop moved from {early} to {late}"
+    );
     assert!(
         crate::testing::magnitude_at(&left[48_000 * 3..], 3_000.0, GATE_RATE) < 0.01,
         "the frozen loop took in new input"
@@ -931,10 +1091,20 @@ fn midi_notes_freeze_multiply_and_adjust_when_midi_control_is_on() {
     let _ = run(spool.as_mut(), &input, &input, 120.0, 256, &notes);
     let mut readings = [0.0_f32; READINGS];
     assert!(spool.readings(&mut readings));
-    assert!((readings[reading::FROZEN] - 1.0).abs() < f32::EPSILON, "C1 froze it");
-    assert!((readings[reading::MULTIPLIER] - 2.0).abs() < f32::EPSILON, "C♯2 chose ×2");
+    assert!(
+        (readings[reading::FROZEN] - 1.0).abs() < f32::EPSILON,
+        "C1 froze it"
+    );
+    assert!(
+        (readings[reading::MULTIPLIER] - 2.0).abs() < f32::EPSILON,
+        "C♯2 chose ×2"
+    );
     // ⚠ C5 is an adjust of +100 %: line 1 at twice 100 ms, and twice that again at ×2.
-    assert!((readings[reading::TIME1_MS] - 400.0).abs() < 0.5, "{}", readings[reading::TIME1_MS]);
+    assert!(
+        (readings[reading::TIME1_MS] - 400.0).abs() < 0.5,
+        "{}",
+        readings[reading::TIME1_MS]
+    );
     // ⚠ Off, the notes do nothing.
     let mut spool = clean(100.0, &[(FEEDBACK, 30.0)]);
     let _ = run(spool.as_mut(), &input, &input, 120.0, 256, &notes);
@@ -1030,10 +1200,16 @@ fn the_per_repeat_eq_moves_the_first_repeat_and_keeps_moving_every_one_after() {
     // ⚠ Each pass of the decay is the low shelf's −6 dB at 100 Hz (near its full depth).
     let first_cut = db(decayed[0], flat[0]);
     let third_cut = db(decayed[2], flat[2]);
-    assert!(first_cut < -4.0 && third_cut < first_cut * 2.5, "{first_cut} then {third_cut}");
+    assert!(
+        first_cut < -4.0 && third_cut < first_cut * 2.5,
+        "{first_cut} then {third_cut}"
+    );
     // ⚠ The first-repeat gain is the same lift on every repeat (it sits on the way out).
     let lift: Vec<f64> = (0..3).map(|n| db(shelved[n], flat[n])).collect();
-    assert!(lift.iter().all(|l| (l - lift[0]).abs() < 0.3 && *l > 4.0), "{lift:?}");
+    assert!(
+        lift.iter().all(|l| (l - lift[0]).abs() < 0.3 && *l > 4.0),
+        "{lift:?}"
+    );
 }
 
 #[test]
@@ -1048,29 +1224,52 @@ fn diffusion_smears_each_repeat_and_more_each_pass_in_the_loop() {
     let (plain, _) = run(dry.as_mut(), &input, &input, 120.0, 256, &[]);
     let mut after = clean(200.0, &[(FEEDBACK, 60.0), (DIFFUSION, 80.0)]);
     let (smeared, _) = run(after.as_mut(), &input, &input, 120.0, 256, &[]);
-    let mut inside = clean(200.0, &[(FEEDBACK, 60.0), (DIFFUSION, 80.0), (DIFFUSION_PLACE, 1.0)]);
+    let mut inside = clean(
+        200.0,
+        &[(FEEDBACK, 60.0), (DIFFUSION, 80.0), (DIFFUSION_PLACE, 1.0)],
+    );
     let (looped, _) = run(inside.as_mut(), &input, &input, 120.0, 256, &[]);
-    assert!(spread(&plain, 9_600) <= 6, "an undiffused repeat is a click");
+    assert!(
+        spread(&plain, 9_600) <= 6,
+        "an undiffused repeat is a click"
+    );
     assert!(spread(&smeared, 9_600) > 50, "diffusion did not smear");
     // ⚠ After the echoes: every repeat the same smear; in the loop: each smears more.
     let (a1, a2) = (spread(&smeared, 9_600), spread(&smeared, 19_200));
     let (l1, l2) = (spread(&looped, 9_600), spread(&looped, 19_200));
-    assert!(a2.abs_diff(a1) * 5 < a1, "after the echoes it grew: {a1} then {a2}");
-    assert!(l2 > l1 + l1 / 4, "in the loop it did not grow: {l1} then {l2}");
+    assert!(
+        a2.abs_diff(a1) * 5 < a1,
+        "after the echoes it grew: {a1} then {a2}"
+    );
+    assert!(
+        l2 > l1 + l1 / 4,
+        "in the loop it did not grow: {l1} then {l2}"
+    );
 }
 
 #[test]
 fn a_bigger_diffusion_size_smears_longer() {
     let input = impulse(48_000, 100);
     let tail = |size: f64| {
-        let mut spool = clean(200.0, &[(FEEDBACK, 0.0), (DIFFUSION, 80.0), (DIFFUSION_SIZE, size)]);
+        let mut spool = clean(
+            200.0,
+            &[(FEEDBACK, 0.0), (DIFFUSION, 80.0), (DIFFUSION_SIZE, size)],
+        );
         let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
         let window = &left[9_000..48_000];
         let top = window.iter().fold(0.0_f64, |m, s| m.max(s.abs()));
-        let last = window.iter().rposition(|s| s.abs() > top * 0.01).unwrap_or(0);
+        let last = window
+            .iter()
+            .rposition(|s| s.abs() > top * 0.01)
+            .unwrap_or(0);
         last
     };
-    assert!(tail(100.0) > tail(25.0) * 2, "{} vs {}", tail(100.0), tail(25.0));
+    assert!(
+        tail(100.0) > tail(25.0) * 2,
+        "{} vs {}",
+        tail(100.0),
+        tail(25.0)
+    );
 }
 
 #[test]
@@ -1091,21 +1290,37 @@ fn a_wobble_moves_the_pitch_and_its_target_chooses_where() {
         // spread OR the offset from the tone is the movement.
         (highest - lowest).max((mean - 1_000.0).abs())
     };
-    let mut both = clean(300.0, &[(FEEDBACK, 0.0), (WOBBLE, 100.0), (WOBBLE_RATE, 2.0)]);
+    let mut both = clean(
+        300.0,
+        &[(FEEDBACK, 0.0), (WOBBLE, 100.0), (WOBBLE_RATE, 2.0)],
+    );
     let (heard, _) = run(both.as_mut(), &input, &input, 120.0, 256, &[]);
     assert!(spread_of(&heard, 24_000, 96_000) > 30.0, "no warble");
     let mut feedback_only = clean(
         300.0,
-        &[(FEEDBACK, 0.0), (WOBBLE, 100.0), (WOBBLE_RATE, 2.0), (WOBBLE_TARGET, 1.0)],
+        &[
+            (FEEDBACK, 0.0),
+            (WOBBLE, 100.0),
+            (WOBBLE_RATE, 2.0),
+            (WOBBLE_TARGET, 1.0),
+        ],
     );
     let (steady, _) = run(feedback_only.as_mut(), &input, &input, 120.0, 256, &[]);
-    assert!(spread_of(&steady, 24_000, 96_000) < 10.0, "the first echo warbled");
+    assert!(
+        spread_of(&steady, 24_000, 96_000) < 10.0,
+        "the first echo warbled"
+    );
     // ⚠ And every one of its six shapes moves it, the random ones seeded. ⚠ At 3.3 Hz, so a
     // stepped shape's steps never fall on the measuring windows' own edges.
     for shape in 0..6 {
         let mut spool = clean(
             300.0,
-            &[(FEEDBACK, 0.0), (WOBBLE, 100.0), (WOBBLE_RATE, 3.3), (WOBBLE_SHAPE, f64::from(shape))],
+            &[
+                (FEEDBACK, 0.0),
+                (WOBBLE, 100.0),
+                (WOBBLE_RATE, 3.3),
+                (WOBBLE_SHAPE, f64::from(shape)),
+            ],
         );
         let (heard, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
         let moved = spread_of(&heard, 24_000, 96_000);
@@ -1123,12 +1338,18 @@ fn a_saturation_type_in_the_loop_and_at_the_output_bends_what_it_says() {
     );
     let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     let ceiling = crate::level::from_db(-12.0);
-    assert!(peak(&left, 12_000, 24_000) <= ceiling + 1e-9, "the limiter let it past");
+    assert!(
+        peak(&left, 12_000, 24_000) <= ceiling + 1e-9,
+        "the limiter let it past"
+    );
     // ⚠ The output saturation sits after the loop: on the way out only.
     let mut spool = clean(100.0, &[(FEEDBACK, 0.0), (OUTPUT_SATURATION, 18.0)]);
     let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     let bent = peak(&left, 12_000, 24_000);
-    assert!(bent < 0.9 * 0.9, "the output saturation did nothing: {bent}");
+    assert!(
+        bent < 0.9 * 0.9,
+        "the output saturation did nothing: {bent}"
+    );
 }
 
 #[test]
@@ -1142,11 +1363,19 @@ fn the_cuts_sit_in_the_loop_or_on_the_output() {
         signal
     };
     let third = |place: f64| {
-        let mut spool = clean(150.0, &[(FEEDBACK, 100.0), (LOW_CUT, 400.0), (CUT_PLACE, place)]);
+        let mut spool = clean(
+            150.0,
+            &[(FEEDBACK, 100.0), (LOW_CUT, 400.0), (CUT_PLACE, place)],
+        );
         let output = render(spool.as_mut(), &input, 256);
         rms(&output, 7_200 * 3 + 600, 7_200 * 3 + 2_000)
     };
-    assert!(third(0.0) < third(1.0) * 0.5, "{} vs {}", third(0.0), third(1.0));
+    assert!(
+        third(0.0) < third(1.0) * 0.5,
+        "{} vs {}",
+        third(0.0),
+        third(1.0)
+    );
 }
 
 #[test]
@@ -1160,9 +1389,16 @@ fn width_echo_level_ducking_and_auto_gain_shape_only_the_echoes() {
     // ⚠ Input and Output act on the echo path: the dry at half mix is untouched.
     let mut spool = clean(100.0, &[(FEEDBACK, 0.0), (INPUT, -12.0), (MIX, 50.0)]);
     let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
-    assert!((left[100] - 0.5).abs() < 1e-9, "the dry moved: {}", left[100]);
+    assert!(
+        (left[100] - 0.5).abs() < 1e-9,
+        "the dry moved: {}",
+        left[100]
+    );
     let echo: f64 = left[4_890..4_910].iter().sum();
-    assert!((echo - 0.5 * crate::level::from_db(-12.0)).abs() < 1e-6, "{echo}");
+    assert!(
+        (echo - 0.5 * crate::level::from_db(-12.0)).abs() < 1e-6,
+        "{echo}"
+    );
     // ⚠ Auto gain at 90 % feedback: the echoes brought back by √(1 − 0.81).
     let mut spool = clean(100.0, &[(FEEDBACK, 90.0), (AUTO_GAIN, 1.0)]);
     let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
@@ -1174,7 +1410,10 @@ fn width_echo_level_ducking_and_auto_gain_shape_only_the_echoes() {
     let mut open = clean(100.0, &[(FEEDBACK, 0.0)]);
     let (a, _) = run(ducked.as_mut(), &loud, &loud, 120.0, 256, &[]);
     let (b, _) = run(open.as_mut(), &loud, &loud, 120.0, 256, &[]);
-    assert!(rms(&a, 24_000, 48_000) < rms(&b, 24_000, 48_000) * 0.2, "no ducking");
+    assert!(
+        rms(&a, 24_000, 48_000) < rms(&b, 24_000, 48_000) * 0.2,
+        "no ducking"
+    );
 }
 
 #[test]
@@ -1193,7 +1432,10 @@ fn a_drawn_pattern_is_refused_whole_when_it_is_not_one() {
     assert!(!spool.load_state(b"not json"));
     assert!(spool.recipe_leaves_out().is_none());
     assert!(spool.load_state(br#"{"version":1,"taps":[]}"#));
-    assert!(spool.recipe_leaves_out().is_none(), "an empty pattern is the default");
+    assert!(
+        spool.recipe_leaves_out().is_none(),
+        "an empty pattern is the default"
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -1206,7 +1448,10 @@ fn strongest(signal: &[f64], from: usize, to: usize) -> f64 {
     (100..3_000)
         .map(f64::from)
         .map(|hz| (hz, crate::testing::magnitude_at(window, hz, GATE_RATE)))
-        .fold((0.0, 0.0), |best, (hz, level)| if level > best.1 { (hz, level) } else { best })
+        .fold(
+            (0.0, 0.0),
+            |best, (hz, level)| if level > best.1 { (hz, level) } else { best },
+        )
         .0
 }
 
@@ -1228,7 +1473,10 @@ fn the_climbing_style_shifts_every_repeat_by_its_hertz() {
     let mut spool = voiced(40.0, 100.0, &[(FEEDBACK, 0.0)]);
     let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     let pitch = frequency(&left, 24_000, 96_000);
-    assert!((pitch - 1_007.0).abs() < 1.0, "the first repeat at {pitch} Hz");
+    assert!(
+        (pitch - 1_007.0).abs() < 1.0,
+        "the first repeat at {pitch} Hz"
+    );
 }
 
 #[test]
@@ -1247,13 +1495,25 @@ fn the_pitched_styles_shift_in_the_loop_and_stay_on_time() {
     let (left, _) = run(spool.as_mut(), &burst, &burst, 120.0, 512, &[]);
     let first = strongest(&left, 19_200 + 3_000, 19_200 + 12_000);
     let second = strongest(&left, 38_400 + 3_000, 38_400 + 12_000);
-    assert!((first - 880.0).abs() < 25.0, "the octave echo's first at {first}");
-    assert!((second - 1_760.0).abs() < 0.04 * 1_760.0, "its second at {second}");
+    assert!(
+        (first - 880.0).abs() < 25.0,
+        "the octave echo's first at {first}"
+    );
+    assert!(
+        (second - 1_760.0).abs() < 0.04 * 1_760.0,
+        "its second at {second}"
+    );
     // ⚠ On time: the shifter's half grain taken off the line, so the echo of the burst's start
     // lands where the time puts it (within the grain's own fade-in).
-    let onset = left[1_000..].iter().position(|s| s.abs() > 0.05).map(|at| at + 1_000);
+    let onset = left[1_000..]
+        .iter()
+        .position(|s| s.abs() > 0.05)
+        .map(|at| at + 1_000);
     let onset = onset.expect("an echo");
-    assert!(onset.abs_diff(19_200) < 1_100, "the pitched echo began at {onset}");
+    assert!(
+        onset.abs_diff(19_200) < 1_100,
+        "the pitched echo began at {onset}"
+    );
     let held = tone(1_000.0, 0.4, 48_000);
     let mut fifth = voiced(44.0, 100.0, &[(FEEDBACK, 0.0)]);
     let (left, _) = run(fifth.as_mut(), &held, &held, 120.0, 512, &[]);
@@ -1263,7 +1523,10 @@ fn the_pitched_styles_shift_in_the_loop_and_stay_on_time() {
     let (left, _) = run(backward.as_mut(), &held, &held, 120.0, 512, &[]);
     let found = strongest(&left, 12_000, 48_000);
     // ⚠ Reversed, the grains turn twice as fast, so their crossfades slip twice as often: 4 %.
-    assert!((found - 1_000.0).abs() < 40.0, "reversed grains moved the pitch to {found}");
+    assert!(
+        (found - 1_000.0).abs() < 40.0,
+        "reversed grains moved the pitch to {found}"
+    );
     assert!(left.iter().all(|s| s.is_finite()));
 }
 
@@ -1280,7 +1543,10 @@ fn a_ducking_voicing_ducks_on_its_own() {
     let under = rms(&left, 38_000, 47_000);
     let free = rms(&left, 50_000, 61_000);
     let db = crate::level::to_db(under / free.max(1e-12));
-    assert!(db < -3.0, "the repeats under the input were only {db} dB down");
+    assert!(
+        db < -3.0,
+        "the repeats under the input were only {db} dB down"
+    );
 }
 
 #[test]
@@ -1320,6 +1586,12 @@ fn a_band_outside_the_loop_never_darkens_the_repeats() {
     };
     let outside = fall(37.0);
     let inside = fall(11.0);
-    assert!(outside > -3.5, "outside the loop it fell {outside} dB in two passes");
-    assert!(inside < outside - 3.0, "inside it fell {inside}, outside {outside}");
+    assert!(
+        outside > -3.5,
+        "outside the loop it fell {outside} dB in two passes"
+    );
+    assert!(
+        inside < outside - 3.0,
+        "inside it fell {inside}, outside {outside}"
+    );
 }

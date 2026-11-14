@@ -1662,8 +1662,8 @@ const WAVEFOLDER_PARAMS: &[ParamSpec] = &[
 /// stores the index; its whole note is "1/1"), then 1/64 to 1/2 dotted and triplet, appended —
 /// `devices::echo_kit::NOTE_BEATS`' order.
 pub(crate) const DELAY_SYNC: &[&str] = &[
-    "Free", "1/16", "1/8T", "1/8", "1/4T", "1/4", "1/2", "1/1", "1/64T", "1/64", "1/32T",
-    "1/64D", "1/32", "1/16T", "1/32D", "1/16D", "1/8D", "1/2T", "1/4D", "1/2D",
+    "Free", "1/16", "1/8T", "1/8", "1/4T", "1/4", "1/2", "1/1", "1/64T", "1/64", "1/32T", "1/64D",
+    "1/32", "1/16T", "1/32D", "1/16D", "1/8D", "1/2T", "1/4D", "1/2D",
 ];
 
 /// ⛔ `Wavelyne Delay`'s Feedback Routing choices: the echoes' kit's five, then ping-pong from
@@ -1833,7 +1833,6 @@ const DELAY_OWN: usize = 90;
 /// ⛔ **`Wavelyne Delay`'s own controls, in panel order** — the ten it always had (its Feedback
 /// widened from 110 to 200 %, TASK-642), then TASK-642's, appended.
 const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
-
     ParamSpec::new(
         "time",
         "Time",
@@ -1844,12 +1843,7 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Logarithmic,
         1,
     ),
-    ParamSpec::choice(
-        "sync",
-        "Sync",
-        DELAY_SYNC,
-        0.0,
-    ),
+    ParamSpec::choice("sync", "Sync", DELAY_SYNC, 0.0),
     ParamSpec::new(
         "feedback",
         "Feedback",
@@ -1979,11 +1973,31 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         0,
     ),
     ParamSpec::choice("polarity", "Polarity", ECHO_POLARITY, 0.0),
-    ParamSpec::choice("filter_place", "Filter Placement", &["Echoes", "Feedback Only"], 0.0),
-    ParamSpec::choice("filter_routing", "Filter Routing", crate::devices::delay_controls::FILTER_ROUTINGS, 0.0),
+    ParamSpec::choice(
+        "filter_place",
+        "Filter Placement",
+        &["Echoes", "Feedback Only"],
+        0.0,
+    ),
+    ParamSpec::choice(
+        "filter_routing",
+        "Filter Routing",
+        crate::devices::delay_controls::FILTER_ROUTINGS,
+        0.0,
+    ),
     ParamSpec::choice("oscillation_mute", "Oscillation Mute", &["Off", "On"], 1.0),
-    ParamSpec::choice("filter1_type", "Filter 1 Type", crate::devices::delay_controls::FILTER_TYPES, 0.0),
-    ParamSpec::choice("filter1_style", "Filter 1 Style", crate::devices::delay_controls::FILTER_STYLES, 0.0),
+    ParamSpec::choice(
+        "filter1_type",
+        "Filter 1 Type",
+        crate::devices::delay_controls::FILTER_TYPES,
+        0.0,
+    ),
+    ParamSpec::choice(
+        "filter1_style",
+        "Filter 1 Style",
+        crate::devices::delay_controls::FILTER_STYLES,
+        0.0,
+    ),
     ParamSpec::new(
         "filter1_cutoff",
         "Filter 1 Cutoff",
@@ -2014,7 +2028,12 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Logarithmic,
         2,
     ),
-    ParamSpec::choice("filter1_slope", "Filter 1 Slope", crate::devices::delay_controls::FILTER_SLOPES, 1.0),
+    ParamSpec::choice(
+        "filter1_slope",
+        "Filter 1 Slope",
+        crate::devices::delay_controls::FILTER_SLOPES,
+        1.0,
+    ),
     ParamSpec::new(
         "filter1_stereo",
         "Filter 1 Stereo",
@@ -2025,8 +2044,18 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("filter2_type", "Filter 2 Type", crate::devices::delay_controls::FILTER_TYPES, 0.0),
-    ParamSpec::choice("filter2_style", "Filter 2 Style", crate::devices::delay_controls::FILTER_STYLES, 0.0),
+    ParamSpec::choice(
+        "filter2_type",
+        "Filter 2 Type",
+        crate::devices::delay_controls::FILTER_TYPES,
+        0.0,
+    ),
+    ParamSpec::choice(
+        "filter2_style",
+        "Filter 2 Style",
+        crate::devices::delay_controls::FILTER_STYLES,
+        0.0,
+    ),
     ParamSpec::new(
         "filter2_cutoff",
         "Filter 2 Cutoff",
@@ -2057,7 +2086,12 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Logarithmic,
         2,
     ),
-    ParamSpec::choice("filter2_slope", "Filter 2 Slope", crate::devices::delay_controls::FILTER_SLOPES, 1.0),
+    ParamSpec::choice(
+        "filter2_slope",
+        "Filter 2 Slope",
+        crate::devices::delay_controls::FILTER_SLOPES,
+        1.0,
+    ),
     ParamSpec::new(
         "filter2_stereo",
         "Filter 2 Stereo",
@@ -2068,8 +2102,18 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("filter3_type", "Filter 3 Type", crate::devices::delay_controls::FILTER_TYPES, 0.0),
-    ParamSpec::choice("filter3_style", "Filter 3 Style", crate::devices::delay_controls::FILTER_STYLES, 0.0),
+    ParamSpec::choice(
+        "filter3_type",
+        "Filter 3 Type",
+        crate::devices::delay_controls::FILTER_TYPES,
+        0.0,
+    ),
+    ParamSpec::choice(
+        "filter3_style",
+        "Filter 3 Style",
+        crate::devices::delay_controls::FILTER_STYLES,
+        0.0,
+    ),
     ParamSpec::new(
         "filter3_cutoff",
         "Filter 3 Cutoff",
@@ -2100,7 +2144,12 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Logarithmic,
         2,
     ),
-    ParamSpec::choice("filter3_slope", "Filter 3 Slope", crate::devices::delay_controls::FILTER_SLOPES, 1.0),
+    ParamSpec::choice(
+        "filter3_slope",
+        "Filter 3 Slope",
+        crate::devices::delay_controls::FILTER_SLOPES,
+        1.0,
+    ),
     ParamSpec::new(
         "filter3_stereo",
         "Filter 3 Stereo",
@@ -2111,8 +2160,18 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("filter4_type", "Filter 4 Type", crate::devices::delay_controls::FILTER_TYPES, 0.0),
-    ParamSpec::choice("filter4_style", "Filter 4 Style", crate::devices::delay_controls::FILTER_STYLES, 0.0),
+    ParamSpec::choice(
+        "filter4_type",
+        "Filter 4 Type",
+        crate::devices::delay_controls::FILTER_TYPES,
+        0.0,
+    ),
+    ParamSpec::choice(
+        "filter4_style",
+        "Filter 4 Style",
+        crate::devices::delay_controls::FILTER_STYLES,
+        0.0,
+    ),
     ParamSpec::new(
         "filter4_cutoff",
         "Filter 4 Cutoff",
@@ -2143,7 +2202,12 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Logarithmic,
         2,
     ),
-    ParamSpec::choice("filter4_slope", "Filter 4 Slope", crate::devices::delay_controls::FILTER_SLOPES, 1.0),
+    ParamSpec::choice(
+        "filter4_slope",
+        "Filter 4 Slope",
+        crate::devices::delay_controls::FILTER_SLOPES,
+        1.0,
+    ),
     ParamSpec::new(
         "filter4_stereo",
         "Filter 4 Stereo",
@@ -2154,8 +2218,18 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("filter5_type", "Filter 5 Type", crate::devices::delay_controls::FILTER_TYPES, 0.0),
-    ParamSpec::choice("filter5_style", "Filter 5 Style", crate::devices::delay_controls::FILTER_STYLES, 0.0),
+    ParamSpec::choice(
+        "filter5_type",
+        "Filter 5 Type",
+        crate::devices::delay_controls::FILTER_TYPES,
+        0.0,
+    ),
+    ParamSpec::choice(
+        "filter5_style",
+        "Filter 5 Style",
+        crate::devices::delay_controls::FILTER_STYLES,
+        0.0,
+    ),
     ParamSpec::new(
         "filter5_cutoff",
         "Filter 5 Cutoff",
@@ -2186,7 +2260,12 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Logarithmic,
         2,
     ),
-    ParamSpec::choice("filter5_slope", "Filter 5 Slope", crate::devices::delay_controls::FILTER_SLOPES, 1.0),
+    ParamSpec::choice(
+        "filter5_slope",
+        "Filter 5 Slope",
+        crate::devices::delay_controls::FILTER_SLOPES,
+        1.0,
+    ),
     ParamSpec::new(
         "filter5_stereo",
         "Filter 5 Stereo",
@@ -2197,8 +2276,18 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Linear,
         1,
     ),
-    ParamSpec::choice("filter6_type", "Filter 6 Type", crate::devices::delay_controls::FILTER_TYPES, 0.0),
-    ParamSpec::choice("filter6_style", "Filter 6 Style", crate::devices::delay_controls::FILTER_STYLES, 0.0),
+    ParamSpec::choice(
+        "filter6_type",
+        "Filter 6 Type",
+        crate::devices::delay_controls::FILTER_TYPES,
+        0.0,
+    ),
+    ParamSpec::choice(
+        "filter6_style",
+        "Filter 6 Style",
+        crate::devices::delay_controls::FILTER_STYLES,
+        0.0,
+    ),
     ParamSpec::new(
         "filter6_cutoff",
         "Filter 6 Cutoff",
@@ -2229,7 +2318,12 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Logarithmic,
         2,
     ),
-    ParamSpec::choice("filter6_slope", "Filter 6 Slope", crate::devices::delay_controls::FILTER_SLOPES, 1.0),
+    ParamSpec::choice(
+        "filter6_slope",
+        "Filter 6 Slope",
+        crate::devices::delay_controls::FILTER_SLOPES,
+        1.0,
+    ),
     ParamSpec::new(
         "filter6_stereo",
         "Filter 6 Stereo",
@@ -2392,7 +2486,12 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Linear,
         0,
     ),
-    ParamSpec::choice("chop_shape", "Chop Shape", crate::devices::delay_controls::CHOP_SHAPES, 0.0),
+    ParamSpec::choice(
+        "chop_shape",
+        "Chop Shape",
+        crate::devices::delay_controls::CHOP_SHAPES,
+        0.0,
+    ),
     ParamSpec::new(
         "chop_rate",
         "Chop Rate",
@@ -2434,10 +2533,16 @@ const DELAY_OWN_PARAMS: [ParamSpec; DELAY_OWN] = [
         Taper::Linear,
         0,
     ),
-    ParamSpec::choice("tap_feedback", "Tap Feedback", crate::devices::delay_controls::TAP_FEEDBACK, 0.0),
+    ParamSpec::choice(
+        "tap_feedback",
+        "Tap Feedback",
+        crate::devices::delay_controls::TAP_FEEDBACK,
+        0.0,
+    ),
 ];
 
 /// ⛔ **`Wavelyne Delay`'s modulation block** — the shared matrix's controls.
+#[allow(clippy::large_const_arrays)]
 const DELAY_MOD_PARAMS: [ParamSpec; mod_matrix::BLOCK] = mod_matrix::mod_matrix_params!(
     &["Input", "Echoes", "MIDI"],
     &["Input", "Echoes"],
@@ -2445,11 +2550,11 @@ const DELAY_MOD_PARAMS: [ParamSpec; mod_matrix::BLOCK] = mod_matrix::mod_matrix_
 );
 
 /// `Wavelyne Delay`'s controls, in panel order: its own, then the matrix's.
-const DELAY_PARAMS: &[ParamSpec] =
-    &joined::<DELAY_OWN, { mod_matrix::BLOCK }, { DELAY_OWN + mod_matrix::BLOCK }>(
-        DELAY_OWN_PARAMS,
-        DELAY_MOD_PARAMS,
-    );
+const DELAY_PARAMS: &[ParamSpec] = &joined::<
+    DELAY_OWN,
+    { mod_matrix::BLOCK },
+    { DELAY_OWN + mod_matrix::BLOCK },
+>(DELAY_OWN_PARAMS, DELAY_MOD_PARAMS);
 
 /// ⛔ **Two control lists as one**, in a constant — a device's own list and a shared block. ⚠
 /// The lengths are checked where it is built: a wrong one fails to compile.
@@ -3373,8 +3478,12 @@ pub(crate) const TAPE_ECHO_STYLES: &[&str] = &[
 ];
 
 /// ⛔ The Polarity choices both echoes offer (TASK-642).
-pub(crate) const ECHO_POLARITY: &[&str] =
-    &["Normal", "Line 1 Inverted", "Line 2 Inverted", "Both Inverted"];
+pub(crate) const ECHO_POLARITY: &[&str] = &[
+    "Normal",
+    "Line 1 Inverted",
+    "Line 2 Inverted",
+    "Both Inverted",
+];
 
 /// ⛔ The time-change choices both echoes offer (TASK-642): bent, faded or jumped.
 pub(crate) const TIME_CHANGES: &[&str] = &["Bend", "Fade", "Jump"];

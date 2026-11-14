@@ -123,7 +123,11 @@ impl DelayLine {
     /// moment is the delay asked for (it reproduces a straight line), so a tap lands exactly.
     #[must_use]
     pub fn read_hermite(&self, delay: f64) -> f64 {
-        crate::shift::hermite(&self.buffer, self.cursor, delay.clamp(0.0, self.max_delay()))
+        crate::shift::hermite(
+            &self.buffer,
+            self.cursor,
+            delay.clamp(0.0, self.max_delay()),
+        )
     }
 
     /// ⛔⛔ **[`Self::read`], THE SAME BITS, ITS SIX WEIGHTS KEPT IN `kernel`

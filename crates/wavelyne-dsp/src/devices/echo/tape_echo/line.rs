@@ -19,6 +19,10 @@ use crate::filter::{flush_denormal, Band, Coefficients, LinkwitzRiley, Shape, Sv
 pub(super) const HEADS: [(f64, f64); 4] = [(1.0, 1.0), (0.5, 0.6), (0.75, 0.6), (0.25, 0.6)];
 
 /// ⛔ **What the line's medium is this block.**
+///
+/// ⚠ The tape's design is large and the others are not: it lives on the stack once a block and
+/// is never stored in a collection, and boxing it would allocate on the audio thread.
+#[allow(clippy::large_enum_variant)]
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Voice {
     /// The ONE tape engine, its design and the small-signal gain it is divided by.
@@ -251,9 +255,12 @@ impl Tone {
         }
         if set.chop_hz > 0.0 {
             // ⛔ Dropouts: a seeded draw each cycle, the gain glided so it never clicks.
-            let draw = self
-                .chop
-                .advance(set.chop_hz, WobbleShape::SteppedRandom, set.sample_rate, 0.0);
+            let draw = self.chop.advance(
+                set.chop_hz,
+                WobbleShape::SteppedRandom,
+                set.sample_rate,
+                0.0,
+            );
             let target = if draw > 0.3 { 0.12 } else { 1.0 };
             self.chop_gain = flush_denormal((self.chop_gain - target).mul_add(0.995, target));
             signal *= self.chop_gain;
@@ -666,7 +673,10 @@ impl EchoLine {
             Target::Feedback => (centre + wobble, centre),
             _ => (centre, centre + wobble),
         };
-        (self.split.read(back.max(0.0)), self.split.read(out.max(0.0)))
+        (
+            self.split.read(back.max(0.0)),
+            self.split.read(out.max(0.0)),
+        )
     }
 
     /// ⛔ **Record**: through the medium, into the memory. Frozen, straight in.
