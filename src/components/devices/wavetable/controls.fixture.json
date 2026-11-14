@@ -9,7 +9,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -77,7 +81,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -94,7 +101,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -111,7 +121,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["1x", "2x", "4x"],
+    "choices": [
+      "1x",
+      "2x",
+      "4x"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "1x",
@@ -162,7 +176,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -179,7 +196,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Wavetable", "Sample", "Multisample", "Granular", "Spectral"],
+    "choices": [
+      "Wavetable",
+      "Sample",
+      "Multisample",
+      "Granular",
+      "Spectral"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Wavetable",
@@ -309,7 +332,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Semitones", "Harmonics", "Scale Steps"],
+    "choices": [
+      "Semitones",
+      "Harmonics",
+      "Scale Steps"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Semitones",
@@ -402,7 +429,16 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Osc 1", "Osc 2", "Osc 3", "Sub", "Noise", "Filter 1", "Filter 2", "Self"],
+    "choices": [
+      "Osc 1",
+      "Osc 2",
+      "Osc 3",
+      "Sub",
+      "Noise",
+      "Filter 1",
+      "Filter 2",
+      "Self"
+    ],
     "value": 1.0,
     "travel": 0.14285714285714285,
     "readout": "Osc 2",
@@ -495,7 +531,16 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Osc 1", "Osc 2", "Osc 3", "Sub", "Noise", "Filter 1", "Filter 2", "Self"],
+    "choices": [
+      "Osc 1",
+      "Osc 2",
+      "Osc 3",
+      "Sub",
+      "Noise",
+      "Filter 1",
+      "Filter 2",
+      "Self"
+    ],
     "value": 1.0,
     "travel": 0.14285714285714285,
     "readout": "Osc 2",
@@ -614,7 +659,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Even", "Dense", "Exponential", "Inverted", "Random"],
+    "choices": [
+      "Even",
+      "Dense",
+      "Exponential",
+      "Inverted",
+      "Random"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Even",
@@ -631,7 +682,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Octaves", "Octave and Fifth", "Centre Down One", "Centre Down Two"],
+    "choices": [
+      "Off",
+      "Octaves",
+      "Octave and Fifth",
+      "Centre Down One",
+      "Centre Down Two"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -716,7 +773,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Retrigger", "Free"],
+    "choices": [
+      "Retrigger",
+      "Free"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Retrigger",
@@ -733,7 +793,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -750,7 +813,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -767,7 +833,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Filter 1", "Filter 2", "Both Filters", "Main", "Direct"],
+    "choices": [
+      "Filter 1",
+      "Filter 2",
+      "Both Filters",
+      "Main",
+      "Direct"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Filter 1",
@@ -818,7 +890,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -835,7 +910,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Wavetable", "Sample", "Multisample", "Granular", "Spectral"],
+    "choices": [
+      "Wavetable",
+      "Sample",
+      "Multisample",
+      "Granular",
+      "Spectral"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Wavetable",
@@ -965,7 +1046,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Semitones", "Harmonics", "Scale Steps"],
+    "choices": [
+      "Semitones",
+      "Harmonics",
+      "Scale Steps"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Semitones",
@@ -1058,7 +1143,16 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Osc 1", "Osc 2", "Osc 3", "Sub", "Noise", "Filter 1", "Filter 2", "Self"],
+    "choices": [
+      "Osc 1",
+      "Osc 2",
+      "Osc 3",
+      "Sub",
+      "Noise",
+      "Filter 1",
+      "Filter 2",
+      "Self"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Osc 1",
@@ -1151,7 +1245,16 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Osc 1", "Osc 2", "Osc 3", "Sub", "Noise", "Filter 1", "Filter 2", "Self"],
+    "choices": [
+      "Osc 1",
+      "Osc 2",
+      "Osc 3",
+      "Sub",
+      "Noise",
+      "Filter 1",
+      "Filter 2",
+      "Self"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Osc 1",
@@ -1270,7 +1373,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Even", "Dense", "Exponential", "Inverted", "Random"],
+    "choices": [
+      "Even",
+      "Dense",
+      "Exponential",
+      "Inverted",
+      "Random"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Even",
@@ -1287,7 +1396,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Octaves", "Octave and Fifth", "Centre Down One", "Centre Down Two"],
+    "choices": [
+      "Off",
+      "Octaves",
+      "Octave and Fifth",
+      "Centre Down One",
+      "Centre Down Two"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -1372,7 +1487,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Retrigger", "Free"],
+    "choices": [
+      "Retrigger",
+      "Free"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Retrigger",
@@ -1389,7 +1507,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -1406,7 +1527,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -1423,7 +1547,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Filter 1", "Filter 2", "Both Filters", "Main", "Direct"],
+    "choices": [
+      "Filter 1",
+      "Filter 2",
+      "Both Filters",
+      "Main",
+      "Direct"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Filter 1",
@@ -1474,7 +1604,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -1491,7 +1624,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Wavetable", "Sample", "Multisample", "Granular", "Spectral"],
+    "choices": [
+      "Wavetable",
+      "Sample",
+      "Multisample",
+      "Granular",
+      "Spectral"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Wavetable",
@@ -1621,7 +1760,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Semitones", "Harmonics", "Scale Steps"],
+    "choices": [
+      "Semitones",
+      "Harmonics",
+      "Scale Steps"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Semitones",
@@ -1714,7 +1857,16 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Osc 1", "Osc 2", "Osc 3", "Sub", "Noise", "Filter 1", "Filter 2", "Self"],
+    "choices": [
+      "Osc 1",
+      "Osc 2",
+      "Osc 3",
+      "Sub",
+      "Noise",
+      "Filter 1",
+      "Filter 2",
+      "Self"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Osc 1",
@@ -1807,7 +1959,16 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Osc 1", "Osc 2", "Osc 3", "Sub", "Noise", "Filter 1", "Filter 2", "Self"],
+    "choices": [
+      "Osc 1",
+      "Osc 2",
+      "Osc 3",
+      "Sub",
+      "Noise",
+      "Filter 1",
+      "Filter 2",
+      "Self"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Osc 1",
@@ -1926,7 +2087,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Even", "Dense", "Exponential", "Inverted", "Random"],
+    "choices": [
+      "Even",
+      "Dense",
+      "Exponential",
+      "Inverted",
+      "Random"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Even",
@@ -1943,7 +2110,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Octaves", "Octave and Fifth", "Centre Down One", "Centre Down Two"],
+    "choices": [
+      "Off",
+      "Octaves",
+      "Octave and Fifth",
+      "Centre Down One",
+      "Centre Down Two"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -2028,7 +2201,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Retrigger", "Free"],
+    "choices": [
+      "Retrigger",
+      "Free"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Retrigger",
@@ -2045,7 +2221,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -2062,7 +2241,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -2079,7 +2261,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Filter 1", "Filter 2", "Both Filters", "Main", "Direct"],
+    "choices": [
+      "Filter 1",
+      "Filter 2",
+      "Both Filters",
+      "Main",
+      "Direct"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Filter 1",
@@ -2130,7 +2318,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -2147,7 +2338,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Sine", "Rounded Square", "Triangle", "Saw", "Square", "Pulse"],
+    "choices": [
+      "Sine",
+      "Rounded Square",
+      "Triangle",
+      "Saw",
+      "Square",
+      "Pulse"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Sine",
@@ -2249,7 +2447,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Filter 1", "Filter 2", "Both Filters", "Main", "Direct"],
+    "choices": [
+      "Filter 1",
+      "Filter 2",
+      "Both Filters",
+      "Main",
+      "Direct"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Filter 1",
@@ -2300,7 +2504,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -2317,7 +2524,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["White", "Pink", "Brown", "Blue", "Digital", "Crackle"],
+    "choices": [
+      "White",
+      "Pink",
+      "Brown",
+      "Blue",
+      "Digital",
+      "Crackle"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "White",
@@ -2351,7 +2565,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -2402,7 +2619,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["One Shot", "Loop"],
+    "choices": [
+      "One Shot",
+      "Loop"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "Loop",
@@ -2453,7 +2673,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Filter 1", "Filter 2", "Both Filters", "Main", "Direct"],
+    "choices": [
+      "Filter 1",
+      "Filter 2",
+      "Both Filters",
+      "Main",
+      "Direct"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Filter 1",
@@ -2504,7 +2730,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Series", "Parallel"],
+    "choices": [
+      "Series",
+      "Parallel"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "Parallel",
@@ -2674,7 +2903,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -2725,7 +2957,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Master", "Bus 2"],
+    "choices": [
+      "Master",
+      "Bus 2"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Master",
@@ -2742,7 +2977,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -3007,7 +3245,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -3170,7 +3411,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -3435,7 +3679,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -3765,7 +4012,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -4037,7 +4291,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Gated", "One Shot", "Looping"],
+    "choices": [
+      "Gated",
+      "One Shot",
+      "Looping"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Gated",
@@ -4054,7 +4312,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["With Voice", "Always", "Never"],
+    "choices": [
+      "With Voice",
+      "Always",
+      "Never"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "With Voice",
@@ -4071,7 +4333,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -4258,7 +4523,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Gated", "One Shot", "Looping"],
+    "choices": [
+      "Gated",
+      "One Shot",
+      "Looping"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Gated",
@@ -4275,7 +4544,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["With Voice", "Always", "Never"],
+    "choices": [
+      "With Voice",
+      "Always",
+      "Never"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "With Voice",
@@ -4292,7 +4565,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -4479,7 +4755,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Gated", "One Shot", "Looping"],
+    "choices": [
+      "Gated",
+      "One Shot",
+      "Looping"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Gated",
@@ -4496,7 +4776,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["With Voice", "Always", "Never"],
+    "choices": [
+      "With Voice",
+      "Always",
+      "Never"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "With Voice",
@@ -4513,7 +4797,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -4700,7 +4987,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Gated", "One Shot", "Looping"],
+    "choices": [
+      "Gated",
+      "One Shot",
+      "Looping"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Gated",
@@ -4717,7 +5008,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["With Voice", "Always", "Never"],
+    "choices": [
+      "With Voice",
+      "Always",
+      "Never"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "With Voice",
@@ -4734,7 +5029,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -4785,7 +5083,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -4802,7 +5104,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -4935,7 +5241,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -5020,7 +5333,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -5037,7 +5354,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -5170,7 +5491,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -5255,7 +5583,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -5272,7 +5604,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -5405,7 +5741,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -5490,7 +5833,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -5507,7 +5854,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -5640,7 +5991,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -5725,7 +6083,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -5742,7 +6104,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -5875,7 +6241,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -5960,7 +6333,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -5977,7 +6354,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -6110,7 +6491,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -6195,7 +6583,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -6212,7 +6604,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -6345,7 +6741,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -6430,7 +6833,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -6447,7 +6854,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -6580,7 +6991,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -6665,7 +7083,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -6682,7 +7104,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -6815,7 +7241,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Free", "Retrigger", "One Shot", "Sustain Loop", "Loop Point", "Song Position"],
+    "choices": [
+      "Free",
+      "Retrigger",
+      "One Shot",
+      "Sustain Loop",
+      "Loop Point",
+      "Song Position"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Free",
@@ -6900,7 +7333,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Forward", "Reverse", "Ping-Pong"],
+    "choices": [
+      "Forward",
+      "Reverse",
+      "Ping-Pong"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Forward",
@@ -6917,7 +7354,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -6985,7 +7426,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -7002,7 +7446,11 @@
     "default": 2.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Always", "While Held"],
+    "choices": [
+      "Off",
+      "Always",
+      "While Held"
+    ],
     "value": 2.0,
     "travel": 1.0,
     "readout": "While Held",
@@ -7036,7 +7484,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -7053,7 +7504,11 @@
     "default": 2.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Always", "While Held"],
+    "choices": [
+      "Off",
+      "Always",
+      "While Held"
+    ],
     "value": 2.0,
     "travel": 1.0,
     "readout": "While Held",
@@ -7087,7 +7542,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -7104,7 +7562,11 @@
     "default": 2.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Always", "While Held"],
+    "choices": [
+      "Off",
+      "Always",
+      "While Held"
+    ],
     "value": 2.0,
     "travel": 1.0,
     "readout": "While Held",
@@ -7138,7 +7600,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -7155,7 +7620,11 @@
     "default": 2.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Always", "While Held"],
+    "choices": [
+      "Off",
+      "Always",
+      "While Held"
+    ],
     "value": 2.0,
     "travel": 1.0,
     "readout": "While Held",
@@ -7252,7 +7721,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -7460,7 +7933,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -7668,7 +8145,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -7876,7 +8357,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Poly", "Mono", "Mono Legato"],
+    "choices": [
+      "Poly",
+      "Mono",
+      "Mono Legato"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Poly",
@@ -9683,7 +10168,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -9700,7 +10188,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -9734,7 +10225,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["1x", "2x", "4x", "8x"],
+    "choices": [
+      "1x",
+      "2x",
+      "4x",
+      "8x"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "1x",
@@ -9751,7 +10247,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -9768,7 +10267,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -9819,7 +10321,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Play to End", "One Slice", "By Key"],
+    "choices": [
+      "Off",
+      "Play to End",
+      "One Slice",
+      "By Key"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -9870,7 +10377,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Cycle", "Random", "First Only"],
+    "choices": [
+      "Cycle",
+      "Random",
+      "First Only"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Cycle",
@@ -9996,7 +10507,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10013,7 +10527,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10047,7 +10564,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["1x", "2x", "4x", "8x"],
+    "choices": [
+      "1x",
+      "2x",
+      "4x",
+      "8x"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "1x",
@@ -10064,7 +10586,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10081,7 +10606,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10132,7 +10660,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Play to End", "One Slice", "By Key"],
+    "choices": [
+      "Off",
+      "Play to End",
+      "One Slice",
+      "By Key"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10183,7 +10716,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Cycle", "Random", "First Only"],
+    "choices": [
+      "Cycle",
+      "Random",
+      "First Only"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Cycle",
@@ -10309,7 +10846,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10326,7 +10866,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10360,7 +10903,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["1x", "2x", "4x", "8x"],
+    "choices": [
+      "1x",
+      "2x",
+      "4x",
+      "8x"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "1x",
@@ -10377,7 +10925,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10394,7 +10945,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10445,7 +10999,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Play to End", "One Slice", "By Key"],
+    "choices": [
+      "Off",
+      "Play to End",
+      "One Slice",
+      "By Key"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10496,7 +11055,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Cycle", "Random", "First Only"],
+    "choices": [
+      "Cycle",
+      "Random",
+      "First Only"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Cycle",
@@ -10601,7 +11164,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10832,7 +11398,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10893,7 +11462,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Up", "Down", "Up and Down", "Random"],
+    "choices": [
+      "Up",
+      "Down",
+      "Up and Down",
+      "Random"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Up",
@@ -10910,7 +11484,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -10927,7 +11504,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -11032,7 +11612,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -11263,7 +11846,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -11324,7 +11910,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Up", "Down", "Up and Down", "Random"],
+    "choices": [
+      "Up",
+      "Down",
+      "Up and Down",
+      "Random"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Up",
@@ -11341,7 +11932,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -11358,7 +11952,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -11463,7 +12060,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -11694,7 +12294,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -11755,7 +12358,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Up", "Down", "Up and Down", "Random"],
+    "choices": [
+      "Up",
+      "Down",
+      "Up and Down",
+      "Random"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Up",
@@ -11772,7 +12380,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -11789,7 +12400,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -11806,7 +12420,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Sample", "Image", "Table", "Harmonics"],
+    "choices": [
+      "Sample",
+      "Image",
+      "Table",
+      "Harmonics"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Sample",
@@ -11840,7 +12459,16 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "1 Beat", "2 Beats", "1 Bar", "2 Bars", "4 Bars", "8 Bars", "16 Bars"],
+    "choices": [
+      "Off",
+      "1 Beat",
+      "2 Beats",
+      "1 Bar",
+      "2 Bars",
+      "4 Bars",
+      "8 Bars",
+      "16 Bars"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -11857,7 +12485,11 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Hold", "Loop", "Back and Forth"],
+    "choices": [
+      "Hold",
+      "Loop",
+      "Back and Forth"
+    ],
     "value": 1.0,
     "travel": 0.5,
     "readout": "Loop",
@@ -11891,7 +12523,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -12128,7 +12763,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Sample", "Image", "Table", "Harmonics"],
+    "choices": [
+      "Sample",
+      "Image",
+      "Table",
+      "Harmonics"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Sample",
@@ -12162,7 +12802,16 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "1 Beat", "2 Beats", "1 Bar", "2 Bars", "4 Bars", "8 Bars", "16 Bars"],
+    "choices": [
+      "Off",
+      "1 Beat",
+      "2 Beats",
+      "1 Bar",
+      "2 Bars",
+      "4 Bars",
+      "8 Bars",
+      "16 Bars"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -12179,7 +12828,11 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Hold", "Loop", "Back and Forth"],
+    "choices": [
+      "Hold",
+      "Loop",
+      "Back and Forth"
+    ],
     "value": 1.0,
     "travel": 0.5,
     "readout": "Loop",
@@ -12213,7 +12866,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -12450,7 +13106,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Sample", "Image", "Table", "Harmonics"],
+    "choices": [
+      "Sample",
+      "Image",
+      "Table",
+      "Harmonics"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Sample",
@@ -12484,7 +13145,16 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "1 Beat", "2 Beats", "1 Bar", "2 Bars", "4 Bars", "8 Bars", "16 Bars"],
+    "choices": [
+      "Off",
+      "1 Beat",
+      "2 Beats",
+      "1 Bar",
+      "2 Bars",
+      "4 Bars",
+      "8 Bars",
+      "16 Bars"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -12501,7 +13171,11 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Hold", "Loop", "Back and Forth"],
+    "choices": [
+      "Hold",
+      "Loop",
+      "Back and Forth"
+    ],
     "value": 1.0,
     "travel": 0.5,
     "readout": "Loop",
@@ -12535,7 +13209,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -12772,7 +13449,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -12892,7 +13572,12 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Up", "Down", "Up and Down", "Down and Up"],
+    "choices": [
+      "Up",
+      "Down",
+      "Up and Down",
+      "Down and Up"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Up",
@@ -12943,7 +13628,13 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["As Played", "Fixed", "Steps", "Played and Steps", "Toward Target"],
+    "choices": [
+      "As Played",
+      "Fixed",
+      "Steps",
+      "Played and Steps",
+      "Toward Target"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "As Played",
@@ -13062,7 +13753,12 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Never", "New Chord", "Every Key", "Every Bar"],
+    "choices": [
+      "Never",
+      "New Chord",
+      "Every Key",
+      "Every Bar"
+    ],
     "value": 1.0,
     "travel": 0.3333333333333333,
     "readout": "New Chord",
@@ -13079,7 +13775,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -13164,7 +13863,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -13266,7 +13968,15 @@
     "default": 3.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["1/4x", "1/2x", "2/3x", "1x", "3/2x", "2x", "4x"],
+    "choices": [
+      "1/4x",
+      "1/2x",
+      "2/3x",
+      "1x",
+      "3/2x",
+      "2x",
+      "4x"
+    ],
     "value": 3.0,
     "travel": 0.5,
     "readout": "1x",
@@ -13283,7 +13993,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Mono", "Poly"],
+    "choices": [
+      "Mono",
+      "Poly"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Mono",
@@ -13300,7 +14013,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["As Written", "Random Slice", "Random End"],
+    "choices": [
+      "As Written",
+      "Random Slice",
+      "Random End"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "As Written",
@@ -13317,7 +14034,14 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "1/16", "1/8", "1/4", "1/2", "1 Bar"],
+    "choices": [
+      "Off",
+      "1/16",
+      "1/8",
+      "1/4",
+      "1/2",
+      "1 Bar"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -13334,7 +14058,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -13368,7 +14095,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -13402,7 +14132,10 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "On"],
+    "choices": [
+      "Off",
+      "On"
+    ],
     "value": 1.0,
     "travel": 1.0,
     "readout": "On",
@@ -13419,7 +14152,20 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "C-1", "C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"],
+    "choices": [
+      "Off",
+      "C-1",
+      "C0",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -13453,7 +14199,20 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+    "choices": [
+      "C",
+      "C#",
+      "D",
+      "D#",
+      "E",
+      "F",
+      "F#",
+      "G",
+      "G#",
+      "A",
+      "A#",
+      "B"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "C",
@@ -13501,7 +14260,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Played and Pattern Notes", "Played Notes", "Pattern Notes"],
+    "choices": [
+      "Played and Pattern Notes",
+      "Played Notes",
+      "Pattern Notes"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Played and Pattern Notes",
@@ -13535,7 +14298,11 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["1/8", "1/16", "1/32"],
+    "choices": [
+      "1/8",
+      "1/16",
+      "1/32"
+    ],
     "value": 1.0,
     "travel": 0.5,
     "readout": "1/16",
@@ -13569,7 +14336,11 @@
     "default": 1.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Equal", "Scale File", "Scale File After Modulation"],
+    "choices": [
+      "Equal",
+      "Scale File",
+      "Scale File After Modulation"
+    ],
     "value": 1.0,
     "travel": 0.5,
     "readout": "Scale File",
@@ -13603,7 +14374,11 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Off", "Stacked", "Split"],
+    "choices": [
+      "Off",
+      "Stacked",
+      "Split"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Off",
@@ -13841,7 +14616,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Layer 1", "Layer 2"],
+    "choices": [
+      "Layer 1",
+      "Layer 2"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Layer 1",
@@ -13858,7 +14636,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Layer 1", "Layer 2"],
+    "choices": [
+      "Layer 1",
+      "Layer 2"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Layer 1",
@@ -13875,7 +14656,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Layer 1", "Layer 2"],
+    "choices": [
+      "Layer 1",
+      "Layer 2"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Layer 1",
@@ -13892,7 +14676,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Layer 1", "Layer 2"],
+    "choices": [
+      "Layer 1",
+      "Layer 2"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Layer 1",
@@ -13909,7 +14696,10 @@
     "default": 0.0,
     "taper": "stepped",
     "decimals": 0,
-    "choices": ["Layer 1", "Layer 2"],
+    "choices": [
+      "Layer 1",
+      "Layer 2"
+    ],
     "value": 0.0,
     "travel": 0.0,
     "readout": "Layer 1",
