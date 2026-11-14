@@ -915,6 +915,9 @@ macro_rules! block {
 
 /// ⛔ Every shaper's block, in [`kind`]'s order. ⚠ Only the volume is on at the defaults: a
 /// quarter-note pump.
+// ⚠ Large, and a `const` on purpose: it is only read while [`TABLE`] is built, at compile time —
+// never copied at run time.
+#[allow(clippy::large_const_arrays)]
 const BLOCKS: [[ParamSpec; STRIDE]; KINDS] = [
     block!("Volume", "volume", 1.0, SYNC_QUARTER, 1.0),
     block!("Pan", "pan", 0.0, SYNC_BAR, 0.0),
@@ -1482,6 +1485,9 @@ const SPECIFIC_PARAMS: [ParamSpec; SPECIFICS] = [
 ];
 
 /// Every control, in panel order.
+// ⚠ Large, and a `const` on purpose: built at compile time and only ever borrowed whole
+// ([`PARAMS`], which the roster's own `const` reads) — never copied at run time.
+#[allow(clippy::large_const_arrays)]
 const TABLE: [ParamSpec; COUNT] = {
     let mut out = [GLOBAL_PARAMS[0]; COUNT];
     let mut at = 0;

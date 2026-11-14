@@ -452,7 +452,7 @@ impl KindCommon {
                     // ⛔ The divider: the first trigger moves, then every `divide`-th after it.
                     let heard = self.triggers;
                     self.triggers = self.triggers.wrapping_add(1);
-                    if heard % ctx.trigger_divide.max(1) != 0 {
+                    if !heard.is_multiple_of(ctx.trigger_divide.max(1)) {
                         continue;
                     }
                     if self.restart_delay == 0 {

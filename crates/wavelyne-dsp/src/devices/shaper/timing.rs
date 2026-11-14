@@ -29,7 +29,7 @@ const NOTE_QUARTERS: [f64; 7] = [
     4.0 / 32.0,
     4.0 / 16.0,
     4.0 / 8.0,
-    4.0 / 4.0,
+    1.0,
     4.0 / 2.0,
 ];
 /// The bar counts after them.
