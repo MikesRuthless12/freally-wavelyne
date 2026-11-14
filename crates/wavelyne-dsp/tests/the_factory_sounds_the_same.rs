@@ -79,6 +79,22 @@
 //!   the owner away, on that rule; the old hashes are in git if he wants them
 //!   back. The other 4,980 renders are the same to the bit, and the wavetables
 //!   built once (ask 13) took this test from about 445 s to 8 s.
+//! - **2026-11-12, the move to `shared-v28`** (the owner, TASK-620's table:
+//!   *"every shared crate to `shared-v28` before the closeout's CI, the copy
+//!   checked and the renders unchanged"*): 546 renders, the note, chord and
+//!   release of 182 Bass-family wavetable presets, RMS mostly up. MIDI Master's
+//!   TASK-252 (`freally_library::presets::expansion::a_bass_plays_the_written_note`,
+//!   the owner's *"yes"* of 2026-11-03): a synth bass sounded an octave under
+//!   the written note, and now plays it. ▶ Attributed patch by patch: every
+//!   signature built at both tags, and the 182 that moved are exactly the 182
+//!   whose patch changed, each only in `osc_a`, `osc_b` and `sub` octave, raised
+//!   together (176 by one octave; two for `factory.laddersubsonic`,
+//!   `submolasses`, `reeseundertow`, `fmonyxfathom`, `txtectonicbass` and
+//!   `txpressurepulse`). The
+//!   other 4,437 renders, the Section Player's thirteen engines among them, are
+//!   the same to the bit: the synth's nine fixes and the seeds from the
+//!   library's own hash moved nothing here. ⚠ The 808 Sub's new spread reaches
+//!   its variations only, which this file does not render.
 
 use std::fmt::Write as _;
 

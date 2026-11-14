@@ -1041,6 +1041,9 @@ impl StockDevice for DeEsser {
         for gains in &mut self.gains {
             gains.fill(1.0);
         }
+        // ⚠ A reset device reads as a new one: its resting values, never the last block's
+        // (the panel measures its level curve on the device it then reads at rest).
+        self.readings = [0.0; READINGS];
     }
 
     fn takes_key(&self) -> bool {
