@@ -16,8 +16,18 @@
 //! | Ping-Pong | the input summed, line 1 to the left, line 2 to the right, crossing |
 //! | Rhythm | each side one loop a pattern long, up to sixteen taps reading it ([`rhythm`]) |
 //!
-//! ▶ **Thirty-one styles and the Machine** ([`styles`]): each a whole tone model; the style
-//! editor's controls move each part from where the style put it.
+//! ▶ **The Machine and forty-four styles** ([`styles`]): the primary reference's thirty-one and
+//! the other references' thirteen voicings, each a whole tone model; the style editor's controls
+//! move each part from where the style put it.
+//!
+//! ▶ **The multiplier doubles every time** (a memory unit's ×2 to ×8, the bandwidth halved each
+//! step); Adjust sweeps both lines' times smoothly; Time Change bends, fades or jumps a moved
+//! time; Freeze holds the loop whole; MIDI Control lets notes in the block freeze, multiply and
+//! adjust (today's graph gives notes only to instruments: the tests place them in the block).
+//!
+//! ⚠ **An upgrade on purpose** (the owner, 2026-11-14): the Machine on tape records through the
+//! ONE tape engine where the old device ran a one-pole and a `tanh`, so an old project's tape
+//! echo carries the engine's colour (`the_machine_style_runs_the_one_tape_engine`).
 //!
 //! ⛔ **A delay is not latency** (the dry path is immediate), and every random movement is
 //! seeded (§ F-43).

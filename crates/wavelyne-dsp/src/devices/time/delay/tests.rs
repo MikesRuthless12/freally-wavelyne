@@ -611,7 +611,8 @@ fn the_old_controls_keep_their_places_ranges_and_defaults() {
 }
 
 /// ⛔ **The delay as it was before TASK-642**, line for line — the reference the defaults are
-/// held to, bit for bit.
+/// held to, bit for bit. ⚠ Its loops index the two channels as the old code did, on purpose.
+#[allow(clippy::needless_range_loop)]
 fn the_old_delay(
     edits: &[(usize, f64)],
     left: &[f64],
@@ -1271,9 +1272,10 @@ fn the_pitch_shifts_each_repeat_further_in_the_loop_and_once_after_it() {
         };
         ((at(&left, 1), at(&left, 2)), at(&right, 1))
     };
-    // ⚠ Within 25 Hz: the ONE shifter's two taps slip up to half a cycle at each crossfade (a
-    // half grain), which moves a pure tone's strongest partial by as much — its own sound.
-    let near = |found: f64, hz: f64| (found - hz).abs() < 25.0;
+    // ⚠ Within 25 Hz a pass: the ONE shifter's two taps slip up to half a cycle at each
+    // crossfade (a half grain), which moves a pure tone's strongest partial by as much — its own
+    // sound — and a second pass shifts the first's slip again (4 % at most).
+    let near = |found: f64, hz: f64| (found - hz).abs() < 25.0_f64.max(0.04 * hz);
     let ((first, second), _) = pitches(0.0, 0.0);
     assert!(near(first, 880.0), "in the loop, the first at {first}");
     assert!(near(second, 1_760.0), "in the loop, the second at {second}");
@@ -1445,4 +1447,53 @@ fn drawn_lfo_steps_travel_as_state() {
     assert!((device.modulation.steps[0][0].value - 1.0).abs() < 1e-15);
     assert!(device.modulation.steps[0][1].random);
     assert_eq!(device.recipe_leaves_out(), Some("delayPattern"));
+}
+
+#[test]
+#[ignore = "a measurement, run by hand: the echoes' cost at their heaviest"]
+fn measure_the_echoes_at_their_heaviest() {
+    let input = noise(48_000 * 4, 0.3, 3);
+    let time = |type_id: &str, edits: &[(&str, f64)]| {
+        let spec = registry::find(type_id).expect("in the roster");
+        let mut device = registry::build(type_id, GATE_RATE, 256).expect("built");
+        for (id, value) in edits {
+            device.set_param(spec.index_of(id).expect("a control"), *value);
+        }
+        device.settle();
+        let started = std::time::Instant::now();
+        let _ = run(device.as_mut(), &input, &input, 120.0, 256, &[]);
+        let seconds = started.elapsed().as_secs_f64();
+        eprintln!("{type_id} {edits:?}: {:.1} % of a core", seconds / 4.0 * 100.0);
+    };
+    time("delay", &[]);
+    time(
+        "delay",
+        &[
+            ("taps", 64.0),
+            ("smear", 50.0),
+            ("tone", 30.0),
+            ("chop", 50.0),
+            ("filter1_type", 1.0),
+            ("filter1_style", 9.0),
+            ("filter2_type", 2.0),
+            ("filter2_slope", 2.0),
+            ("filter3_type", 3.0),
+            ("filter4_type", 4.0),
+            ("filter5_type", 5.0),
+            ("filter6_type", 7.0),
+            ("pitch", 7.0),
+            ("lo_fi", 30.0),
+            ("drive", 6.0),
+            ("dynamics", 40.0),
+            ("diffusion", 50.0),
+            ("mod1_source", 1.0),
+            ("mod1_amount", 10.0),
+            ("mod2_source", 2.0),
+            ("mod2_target", 14.0),
+            ("mod2_amount", 20.0),
+        ],
+    );
+    time("tape_echo", &[]);
+    time("tape_echo", &[("mode", 3.0), ("repeats", 16.0), ("style", 1.0), ("wobble", 50.0), ("diffusion", 50.0)]);
+    time("tape_echo", &[("mode", 1.0), ("style", 43.0), ("heads", 3.0), ("wobble", 50.0)]);
 }

@@ -763,14 +763,11 @@ impl StockDevice for Delay {
             let muted =
                 self.params.on(OSCILLATION_MUTE) && self.quiet_for > MUTE_AFTER_S;
             // ── The settings, the matrix in them while a slot runs ──
-            let base = self.settings(
-                &View {
-                    params: &self.params,
-                    effective: None,
-                },
-                &context,
-                muted,
-            );
+            let set_by_hand = View {
+                params: &self.params,
+                effective: None,
+            };
+            let base_times = self.times(&set_by_hand, context.tempo_bpm);
             let set = if modulated {
                 self.modulation.levels[LEVEL_INPUT] = self.peaks[0];
                 self.modulation.levels[LEVEL_ECHOES] = self.peaks[1];
@@ -790,7 +787,7 @@ impl StockDevice for Delay {
                 self.effective = effective;
                 set
             } else {
-                base
+                self.settings(&set_by_hand, &context, muted)
             };
             self.peaks = [0.0; 2];
             self.apply(&set);
@@ -798,10 +795,10 @@ impl StockDevice for Delay {
             // the matrix's movement rides on top, ramped across the tick, so an LFO on the time
             // is a vibrato and not a glide.
             let change = TimeChange::from_choice(self.params.index_at(TIME_CHANGE));
-            for (head, time) in self.heads.iter_mut().zip(base.times) {
+            for (head, time) in self.heads.iter_mut().zip(base_times) {
                 head.aim(time, change, false);
             }
-            let targets = [set.times[0] - base.times[0], set.times[1] - base.times[1]];
+            let targets = [set.times[0] - base_times[0], set.times[1] - base_times[1]];
             self.run(block, start, length, &set, targets);
             self.offsets = targets;
             start += length;
