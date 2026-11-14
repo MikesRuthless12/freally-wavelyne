@@ -1363,7 +1363,7 @@ const DE_ESSER_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// triode's controls, in panel order.
+/// `Wavelyne Tube Saturator`'s controls, in panel order.
 const TUBE_SATURATOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "drive",
@@ -1417,9 +1417,43 @@ const TUBE_SATURATOR_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
+    // ⛔ TASK-641, appended — the seven above never move (a project stores them by position).
+    ParamSpec::choice("stages", "Stages", &["One", "Two"], 1.0),
+    ParamSpec::new(
+        "second_stage",
+        "Second Stage",
+        Unit::Decibels,
+        -12.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("input_type", "Input Type", &["Line", "Mic"], 0.0),
+    ParamSpec::choice("circuit_noise", "Circuit Noise", &["Off", "Hiss"], 0.0),
+    ParamSpec::new(
+        "bass",
+        "Bass",
+        Unit::Decibels,
+        -10.0,
+        10.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "treble",
+        "Treble",
+        Unit::Decibels,
+        -10.0,
+        10.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
 ];
 
-/// rasp's controls, in panel order.
+/// `Wavelyne Drive`'s controls, in panel order.
 const DRIVE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "drive",
@@ -1499,6 +1533,35 @@ const DRIVE_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
+    // ⛔ TASK-641, appended — the ten above never move (a project stores them by position).
+    ParamSpec::choice(
+        "circuit",
+        "Circuit",
+        &[
+            "Transistor Pair",
+            "Valve Preamp",
+            "Console Iron",
+            "Germanium Channel",
+            "Valve Warm",
+            "Valve Edge",
+            "Fatten",
+        ],
+        0.0,
+    ),
+    ParamSpec::choice("boost", "Boost", &["Off", "On"], 0.0),
+    ParamSpec::choice("low_bump", "Low Bump", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "high_cut",
+        "High Cut",
+        Unit::Hertz,
+        1_000.0,
+        20_000.0,
+        20_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice("steep", "Steep", &["Off", "On"], 0.0),
+    ParamSpec::choice("auto_gain", "Auto Gain", &["Off", "On"], 0.0),
 ];
 
 /// fold's controls, in panel order.

@@ -77,12 +77,15 @@ pub(crate) const FILTER_CUTOFF: usize = 32;
 pub(crate) const FILTER_RESONANCE: usize = 33;
 /// Its own drive.
 pub(crate) const FILTER_DRIVE: usize = 34;
+/// The air stage on — it and the post filter run in one oversampled pass, whose latency is
+/// declared while either is on.
+pub(crate) const AIR_ON: usize = 35;
 /// The air stage's body (the upper mids).
-pub(crate) const AIR_BODY: usize = 35;
+pub(crate) const AIR_BODY: usize = 36;
 /// Its top octave.
-pub(crate) const AIR_TOP: usize = 36;
+pub(crate) const AIR_TOP: usize = 37;
 /// The two moved together.
-pub(crate) const AIR_LINK: usize = 37;
+pub(crate) const AIR_LINK: usize = 38;
 /// How many global controls.
 pub(crate) const GLOBALS: usize = AIR_LINK + 1;
 
@@ -675,6 +678,7 @@ const GLOBAL_PARAMS: [ParamSpec; GLOBALS - 10] = [
     hertz("filter_cutoff", "Filter Cutoff", 20.0, 20_000.0, 8_000.0),
     percent("filter_resonance", "Filter Resonance", 0.0, 100.0, 20.0),
     decibels("filter_drive", "Filter Drive", 0.0, 24.0, 0.0),
+    ParamSpec::choice("air", "Air", OFF_ON, 0.0),
     percent("air_body", "Air Body", 0.0, 100.0, 0.0),
     percent("air_top", "Air Top", 0.0, 100.0, 0.0),
     ParamSpec::choice("air_link", "Air Link", OFF_ON, 0.0),

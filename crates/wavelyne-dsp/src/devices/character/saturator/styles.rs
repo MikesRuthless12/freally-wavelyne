@@ -19,14 +19,13 @@
 //! then, back at the base rate, the bit and rate crush where a style has one, and the DC
 //! blocker. Every filter inside the oversampler is designed for the rate it runs at.
 //!
-//! ⛔ **The drive is compensated.** A style answers `f(drive·x) / drive`, so turning the drive up
-//! adds saturation, not loudness: a quiet signal comes out at the level it went in (the
-//! reference's own behaviour, its drive with automatic output compensation). The Harmonics style
-//! normalises itself and is left as it always was.
+//! ⛔ **The drive is compensated.** A style's stages are divided by their own answer to a −12 dBFS
+//! peak (`compensation`), so turning the drive up adds saturation, not loudness, at the level a
+//! producer works at (the reference's own behaviour, its drive with automatic output
+//! compensation). The Harmonics style normalises itself.
 
 use crate::devices::drive::kernels::{Kernel, Law, Stage};
 use crate::devices::drive::OversamplerBank;
-use crate::devices::DryPath;
 use crate::filter::{Band, DcBlocker, OnePole, Shape, Svf};
 use crate::freqshift::Shifter;
 use crate::shaper::Curve;
@@ -447,6 +446,7 @@ pub(crate) const STYLES: [Voice; 35] = [
     Voice {
         stages: 2,
         stage_gain_db: 12.0,
+        interstage_hz: 7_000.0,
         post: [low_pass(6_500.0, 0.7), high_pass(60.0), None, None],
         ..voice("Fuzz Box", Family::Broken, exponential(3.0, 1.0), 24.0)
     },
@@ -522,15 +522,48 @@ fn amount_of(drive_db: f64) -> f64 {
     ((drive_db + 12.0) / 48.0).clamp(0.0, 1.0)
 }
 
-/// ⛔ **What a style's whole small-signal gain is compensated by**: its drive and every later
-/// stage's gain, so a quiet signal leaves at the level it came.
-fn compensation(voice: &Voice, drive: f64) -> f64 {
-    let later = voice.stages.clamp(1, 3) - 1;
-    let mut gain = drive;
-    for _ in 0..later {
-        gain *= crate::level::from_db(voice.stage_gain_db);
+/// ⛔ **The level a style's drive is compensated at**: a −12 dBFS peak.
+pub(crate) const REFERENCE: f64 = 0.25;
+
+/// How many points of the reference sine the compensation is measured over.
+const REFERENCE_POINTS: usize = 32;
+
+/// ⛔ **A style's stages composed, uncompensated** — each curve with its offset taken back off,
+/// the gain between them in.
+fn chain(voice: &Voice, drive: f64, x: f64) -> f64 {
+    let stage_gain = crate::level::from_db(voice.stage_gain_db);
+    let mut y = voice.first.evaluate(drive * x + voice.bias) - voice.first.evaluate(voice.bias);
+    for _ in 1..voice.stages.clamp(1, 3) {
+        y = voice.later.evaluate(stage_gain.mul_add(y, voice.bias)) - voice.later.evaluate(voice.bias);
     }
-    1.0 / gain.max(1e-9)
+    y
+}
+
+/// ⛔⛔ **What a style is compensated by**: a −12 dBFS sine's RMS over the RMS its stages make of
+/// it (the offset an asymmetric curve leaves taken out, as the DC blocker takes it), so turning
+/// the drive up adds saturation and not loudness at the level a producer works at — the
+/// reference's drive with automatic output compensation.
+///
+/// ⚠ **Measured over a whole cycle, not at the slope through zero or at one point.** Dividing by
+/// the small-signal gain (the drive) made a style quieter the harder it was driven — thirty
+/// decibels of drive came out thirty decibels down once the curve was flat — and missed a biased
+/// valve's own slope; one point of a fold lands anywhere on it. ⚠ Thirty-two evaluations of the
+/// chain, so a corner keeps the answer until the style or the drive moves (`Corner::run`).
+fn compensation(voice: &Voice, drive: f64) -> f64 {
+    let mut sum = 0.0;
+    let mut squares = 0.0;
+    for point in 0..REFERENCE_POINTS {
+        #[allow(clippy::cast_precision_loss)]
+        let turn = point as f64 / REFERENCE_POINTS as f64;
+        let y = chain(voice, drive, REFERENCE * (core::f64::consts::TAU * turn).sin());
+        sum += y;
+        squares += y * y;
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let count = REFERENCE_POINTS as f64;
+    let mean = sum / count;
+    let rms = (squares / count - mean * mean).max(0.0).sqrt();
+    REFERENCE * core::f64::consts::FRAC_1_SQRT_2 / rms.max(1e-6)
 }
 
 /// ⛔ **A style's static curve** — what the face's transfer-curve view draws (TASK-654), and
@@ -544,15 +577,7 @@ pub(crate) fn transfer(style: usize, drive_db: f64, x: f64) -> f64 {
         return x;
     }
     let drive = crate::level::from_db(drive_db + voice.gain_db);
-    let stage_gain = crate::level::from_db(voice.stage_gain_db);
-    let mut y = voice.first.evaluate(drive * x + voice.bias) - voice.first.evaluate(voice.bias);
-    for _ in 1..voice.stages.clamp(1, 3) {
-        y = voice
-            .later
-            .evaluate(stage_gain.mul_add(y, voice.bias))
-            - voice.later.evaluate(voice.bias);
-    }
-    y * compensation(&voice, drive)
+    chain(&voice, drive, x) * compensation(&voice, drive)
 }
 
 /// The Harmonics style's settings for one tick.
@@ -623,10 +648,8 @@ pub(crate) struct Corner {
     tone: Svf,
     /// Its normalising level.
     level: f64,
-    /// That level, delayed to the kernel.
-    level_delay: DryPath,
-    /// The delayed levels of the tick.
-    levels: Vec<f64>,
+    /// ⛔ The compensation as last measured: the style and the drive it was measured for.
+    compensated: (usize, u64, f64),
     /// The working buffer.
     scratch: Vec<f64>,
 }
@@ -657,12 +680,14 @@ impl Default for Corner {
             envelope: OnePole::default(),
             tone: Svf::default(),
             level: 0.0,
-            level_delay: DryPath::default(),
-            levels: Vec::new(),
+            compensated: (usize::MAX, 0, 1.0),
             scratch: Vec::new(),
         }
     }
 }
+
+/// ⛔ The normalising scale's floor: a scale of zero is a divide by zero.
+const LEVEL_FLOOR: f64 = 1e-4;
 
 /// The smear's three diffusers at full spread, in seconds.
 const SMEAR_SECONDS: [f64; 3] = [0.0047, 0.0083, 0.0131];
@@ -675,10 +700,6 @@ impl Corner {
         for (diffuser, seconds) in self.smear.iter_mut().zip(SMEAR_SECONDS) {
             *diffuser = crate::delay::AllPass::new(seconds * rate + 2.0, 0.6);
         }
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let longest = crate::oversample::Oversampler::kernel_latency_at(16).ceil() as usize + 2;
-        self.level_delay.prepare(longest);
-        self.levels = vec![0.0; TICK];
         self.scratch = vec![0.0; TICK];
         self.envelope = OnePole::from_time(0.03, rate);
         self.configured = (usize::MAX, usize::MAX);
@@ -714,7 +735,6 @@ impl Corner {
         self.envelope.reset();
         self.tone.reset();
         self.level = 0.0;
-        self.level_delay.reset();
         let voice = STYLES[self.configured.0.min(STYLES.len() - 1)];
         for stage in &mut self.stages {
             stage.prime(voice.bias);
@@ -911,15 +931,28 @@ impl Corner {
                 *sample = self.hold.0;
             }
         }
-        let compensate = compensation(&voice, drive);
+        // ⚠ Measured again only when the style or the drive moved.
+        let key = (self.configured.0, drive.to_bits());
+        if (self.compensated.0, self.compensated.1) != key {
+            self.compensated = (key.0, key.1, compensation(&voice, drive));
+        }
+        let compensate = self.compensated.2;
         for (out, sample) in output[..n].iter_mut().zip(&self.scratch[..n]) {
             *out = self.blocker.process(*sample) * compensate;
         }
     }
 
-    /// ⛔⛔ **The Harmonics style — the device before it had bands, operation for operation.**
-    /// ⚠ Every step is the old `Saturator::process`'s, in its order, so a project saved before
-    /// the bands renders bit for bit what it did (`at_its_defaults_it_renders_what_it_always_did`).
+    /// ⛔⛔ **The Harmonics style — the device before it had bands**, every step the old
+    /// `Saturator::process`'s, in its order, but one: where the normalising level is followed.
+    ///
+    /// ⚠ **The level is followed at the rate the curve runs, not at the base rate** (TASK-641,
+    /// an upgrade on purpose). The old device followed the peaks of the base-rate samples and
+    /// held that scale for the eight oversampled ones: a 3.1 kHz tone's sampled peaks rise and fall
+    /// with where the samples happen to land, a beat that is no harmonic of the tone, and the
+    /// scale carried it into the harmonics — a tone came out with components at −63 dB that no
+    /// amount of oversampling moved. Followed on the oversampled signal, with the same time
+    /// constant, the scale meets every peak where it is. An old project differs from what it
+    /// rendered by a whisper (`a_project_from_before_the_bands_renders_within_a_whisper_of_what_it_did`).
     fn harmonics(
         &mut self,
         input: &[f64],
@@ -931,25 +964,25 @@ impl Corner {
         let factor = FACTORS[choice];
         let h = set.harmonics;
         self.tone.set_coefficients(h.tone);
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let kernel_late = crate::oversample::Oversampler::kernel_latency_at(factor).round() as usize;
-        self.level_delay.set_delay(kernel_late);
         for index in 0..n {
             let sensed = self.envelope.process(input[index].abs());
             let moved = set.drive * (1.0 + h.dynamics * sensed * 2.0);
-            let pre = self.tone.process(input[index]) * moved;
-            self.level = self.level.max(pre.abs()) * SATURATOR_LEVEL_DECAY
-                + pre.abs() * (1.0 - SATURATOR_LEVEL_DECAY);
-            self.scratch[index] = pre;
-            self.levels[index] = self.level_delay.tick(self.level).max(1e-4);
+            self.scratch[index] = self.tone.process(input[index]) * moved;
         }
-        let levels = &self.levels[..n];
         let basis = h.basis;
+        // ⛔ The same time constant at the rate it runs.
+        #[allow(clippy::cast_precision_loss)]
+        let decay = SATURATOR_LEVEL_DECAY.powf(1.0 / factor as f64);
+        let level = &mut self.level;
         self.bank.run(choice, &mut self.scratch[..n], |run| {
-            for (group, scale) in run.chunks_mut(factor).zip(levels) {
-                for sample in group {
-                    *sample = basis.shape(*sample / scale) * scale;
-                }
+            for sample in run.iter_mut() {
+                let magnitude = sample.abs();
+                *level = crate::filter::flush_denormal(
+                    level.max(magnitude) * decay + magnitude * (1.0 - decay),
+                );
+                // ⚠ Floored: a scale of zero is a divide by zero.
+                let scale = level.max(LEVEL_FLOOR);
+                *sample = basis.shape(*sample / scale) * scale;
             }
         });
         for (out, sample) in output.iter_mut().zip(&self.scratch[..n]) {
@@ -1011,11 +1044,11 @@ mod tests {
     }
 
     #[test]
-    fn a_quiet_signal_comes_out_at_the_level_it_went_in() {
-        // ⛔ The drive is compensated: a style adds saturation, not loudness. A −80 dBFS tone
-        // through every style but the crushers and the gated one comes out within its voicing's
-        // own lift of where it went in.
-        let input: Vec<f64> = crate::testing::sine(1_000.0, 0.0001, 24_000, GATE_RATE);
+    fn a_tone_at_the_reference_level_keeps_its_level_at_every_drive() {
+        // ⛔ The drive is compensated where a producer works: a −12 dBFS tone through every
+        // style but the crushers, the gated one and the two that move it in time or pitch comes
+        // out within its voicing's own colour of where it went in, from −12 dB of drive to +36.
+        let input: Vec<f64> = crate::testing::sine(400.0, REFERENCE, 24_000, GATE_RATE);
         for (style, voice) in STYLES.iter().enumerate().skip(1) {
             if matches!(
                 voice.special,
@@ -1024,14 +1057,21 @@ mod tests {
             {
                 continue;
             }
-            let out = through(style, &input, -12.0);
-            let gain = magnitude_at(&out[12_000..], 1_000.0, GATE_RATE) / 0.0001;
-            let db = crate::level::to_db(gain);
-            assert!(
-                db.abs() < 9.0,
-                "{} answered a quiet tone at {db:.1} dB",
-                voice.name
-            );
+            for drive in [-12.0, 12.0, 36.0] {
+                let out = through(style, &input, drive);
+                // ⚠ The whole level, not the fundamental: a fold spreads it into harmonics.
+                let rms = |signal: &[f64]| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let mean = signal.iter().map(|s| s * s).sum::<f64>() / signal.len() as f64;
+                    mean.sqrt()
+                };
+                let db = crate::level::to_db(rms(&out[12_000..]) / rms(&input[12_000..]));
+                assert!(
+                    db.abs() < 6.0,
+                    "{} at {drive} dB answered a −12 dBFS tone at {db:.1} dB",
+                    voice.name
+                );
+            }
         }
     }
 

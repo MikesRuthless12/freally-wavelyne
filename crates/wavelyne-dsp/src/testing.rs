@@ -223,6 +223,48 @@ pub fn magnitude_at(signal: &[f64], freq_hz: f64, sample_rate: f64) -> f64 {
     2.0 * real.hypot(imag) / length
 }
 
+/// ⛔ **The worst alias in `signal`**, in decibels against its fundamental (TASK-641's
+/// *aliasing under −90 dB*): the loudest component between 100 Hz and 20 kHz that is more than
+/// 150 Hz from every harmonic of `fundamental_hz`, through a Blackman-Harris window over the
+/// first 32 768 samples at [`GATE_RATE`].
+///
+/// ⚠ Pick a fundamental whose harmonics do not fold back onto harmonics (3.1 kHz, not 3 kHz, at
+/// 48 kHz), or every alias lands on a harmonic and this finds nothing however broken the shaper
+/// is.
+#[must_use]
+pub fn worst_alias_db(signal: &[f64], fundamental_hz: f64) -> f64 {
+    use crate::complex::Complex;
+    let size = 32_768.min(signal.len());
+    let mut spectrum: Vec<Complex> = (0..size)
+        .map(|n| {
+            Complex::new(
+                signal[n] * crate::fft::Window::BlackmanHarris.value(n, size),
+                0.0,
+            )
+        })
+        .collect();
+    crate::fft::transform(&mut spectrum);
+    #[allow(clippy::cast_precision_loss)]
+    let bin_hz = GATE_RATE / size as f64;
+    let mut fundamental = 0.0_f64;
+    let mut worst = 0.0_f64;
+    for (index, value) in spectrum.iter().enumerate().take(size / 2) {
+        #[allow(clippy::cast_precision_loss)]
+        let frequency = index as f64 * bin_hz;
+        if !(100.0..=20_000.0).contains(&frequency) {
+            continue;
+        }
+        let harmonic = frequency / fundamental_hz;
+        let distance = (harmonic - harmonic.round()).abs() * fundamental_hz;
+        if (harmonic - 1.0).abs() < 0.01 {
+            fundamental = fundamental.max(value.abs());
+        } else if distance > 150.0 {
+            worst = worst.max(value.abs());
+        }
+    }
+    level::to_db(worst / fundamental.max(1e-30))
+}
+
 /// ⛔ **A device's gain at one frequency**, in decibels, measured through it.
 ///
 /// ⚠ The first half of the render is discarded so the answer is the steady

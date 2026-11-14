@@ -250,9 +250,16 @@ mod tests {
                 "oversample",
                 "mix",
                 "output",
+                "stages",
+                "second_stage",
+                "input_type",
+                "circuit_noise",
+                "bass",
+                "treble",
             ],
         );
         assert_eq!(tube_saturator::OUTPUT, 6);
+        assert_eq!(tube_saturator::TREBLE, 12);
         check(
             "drive",
             &[
@@ -266,9 +273,16 @@ mod tests {
                 "oversample",
                 "mix",
                 "output",
+                "circuit",
+                "boost",
+                "low_bump",
+                "high_cut",
+                "steep",
+                "auto_gain",
             ],
         );
         assert_eq!(drive_device::OUTPUT, 9);
+        assert_eq!(drive_device::AUTO_GAIN, 15);
         check(
             "wavefolder",
             &[

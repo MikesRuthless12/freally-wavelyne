@@ -41,7 +41,7 @@ use crate::oversample::Oversampler;
 use crate::sample::SampleData;
 
 use controls::{
-    band, AIR_BODY, AIR_LINK, AIR_TOP, AUTO_GAIN, BANDS, BIAS, B_BALANCE, B_BASS, B_BLEND_X,
+    band, AIR_BODY, AIR_LINK, AIR_ON, AIR_TOP, AUTO_GAIN, BANDS, BIAS, B_BALANCE, B_BASS, B_BLEND_X,
     B_BLEND_Y, B_CHARACTER, B_DRIVE, B_DRIVE_BALANCE, B_DYNAMICS, B_FEEDBACK, B_FEEDBACK_FREQ,
     B_LEVEL, B_MID, B_MIX, B_MUTE, B_ON, B_PRESENCE, B_SOLO, B_STYLE, B_STYLE_B, B_STYLE_C,
     B_STYLE_D, B_TILT, B_TILT_FREQ, B_TREBLE, CHANNELS as CHANNEL_MODE, CONVOLUTION,
@@ -299,34 +299,74 @@ impl Resonant {
     }
 }
 
-/// The air stage on one channel.
+/// The post stage's oversampling factor.
+const POST_FACTOR: usize = 4;
+
+/// ⛔⛔ **The post stage on one channel** — the resonant low-pass and the air, in one oversampled
+/// pass over the whole lane: the filter's own drive and the exciter's curve are anti-aliased, and
+/// the air lines up with what it is added to (a parallel path run late beside the lane is a comb,
+/// and that is what the first air was). Its latency is declared while either is on.
 #[derive(Clone, Debug)]
-struct Air {
-    /// The upper mids.
+struct Post {
+    /// Its oversampler.
+    oversampler: Oversampler,
+    /// The post filter.
+    resonant: Resonant,
+    /// The air's upper mids.
     body: Svf,
-    /// The top octave.
+    /// The air's top octave.
     top: Svf,
-    /// Each band's fast and slow envelopes.
+    /// Each air band's fast and slow envelopes.
     envelopes: [(f64, f64); 2],
     /// The exciter's curve, anti-aliased.
     stages: [KernelStage; 2],
-    /// Its oversampler.
-    oversampler: Oversampler,
-    /// The bands' sum, oversampled through the curve.
-    scratch: [[f64; TICK]; 2],
 }
 
-impl Default for Air {
+impl Default for Post {
     fn default() -> Self {
         Self {
+            oversampler: Oversampler::new(POST_FACTOR, TICK),
+            resonant: Resonant::default(),
             body: Svf::default(),
             top: Svf::default(),
             envelopes: [(0.0, 0.0); 2],
             stages: [KernelStage::new(Kernel::symmetric(Law::Algebraic)); 2],
-            oversampler: Oversampler::new(4, TICK),
-            scratch: [[0.0; TICK]; 2],
         }
     }
+}
+
+impl Post {
+    /// Empty it.
+    fn reset(&mut self) {
+        self.oversampler.reset();
+        self.resonant = Resonant::default();
+        self.body.reset();
+        self.top.reset();
+        self.envelopes = [(0.0, 0.0); 2];
+        for stage in &mut self.stages {
+            stage.reset();
+        }
+    }
+}
+
+/// What the post filter is told for a tick: the prewarped cutoff, the damping and the drive.
+#[derive(Clone, Copy, Debug)]
+struct PostFilter {
+    /// `tan(π·fc/fs)` at the post rate.
+    g: f64,
+    /// The damping; below zero it sings.
+    k: f64,
+    /// Its input gain.
+    drive: f64,
+}
+
+/// What the air is told for a tick.
+#[derive(Clone, Copy, Debug)]
+struct PostAir {
+    /// The body's and the top's amounts, `0 ..= 1`.
+    amounts: [f64; 2],
+    /// The envelopes' fast and slow poles at the post rate.
+    poles: (f64, f64),
 }
 
 /// ⛔ The convolution stage's data: which impulse each corner plays.
@@ -447,10 +487,10 @@ pub(crate) struct Saturator {
     user_file: Option<Arc<SampleData>>,
     /// The convolution's scratch: one corner's lanes, and the blend.
     convolved: [[[f64; TICK]; CHANNELS]; 2],
-    /// The post filter, per channel.
-    resonant: [Resonant; CHANNELS],
-    /// The air stage, per channel.
-    air: [Air; CHANNELS],
+    /// The post stage — the filter and the air — per channel.
+    post: [Post; CHANNELS],
+    /// ⛔ The levels heard so far this tick: the modulation reads the last whole tick's.
+    heard: modulation::Levels,
     /// The level match's slow powers, in and out.
     matched: (f64, f64),
     /// The limiter's gain.
@@ -484,8 +524,8 @@ impl Saturator {
             impulses: [NO_IMPULSE; CORNERS],
             user_file: None,
             convolved: [[[0.0; TICK]; CHANNELS]; 2],
-            resonant: [Resonant::default(); CHANNELS],
-            air: [Air::default(), Air::default()],
+            post: [Post::default(), Post::default()],
+            heard: modulation::Levels::default(),
             matched: (0.0, 0.0),
             limit: 1.0,
             output: Smoothed::glide(1.0),
@@ -523,6 +563,21 @@ impl Saturator {
             .lanes
             .first()
             .map_or(0.0, |lane| lane.corners[0].latency(self.choice()))
+            .round()
+            .max(0.0) as usize;
+        latency
+    }
+
+    /// The post stage's round trip, whole samples, while it is on.
+    fn post_latency(&self, on: bool) -> usize {
+        if !on {
+            return 0;
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let latency = self
+            .post
+            .first()
+            .map_or(0.0, |post| post.oversampler.latency_samples())
             .round()
             .max(0.0) as usize;
         latency
@@ -658,7 +713,11 @@ impl Saturator {
         let choice = self.choice();
         let linear = self.index_of(CROSSOVER_MODE) == 1;
         let latency_os = self.oversampler_latency();
-        let latency = self.splitter.latency(count, linear) + latency_os;
+        let filter_on = self.index_of(FILTER_ON) == 1;
+        let air_on = self.index_of(AIR_ON) == 1;
+        let latency = self.splitter.latency(count, linear)
+            + latency_os
+            + self.post_latency(filter_on || air_on);
         // ── The input: the dry captured, the gain and the pan ────────────────────────────────
         let input_db = self.value(INPUT);
         let pan = self.value(PAN) / 100.0;
@@ -737,41 +796,51 @@ impl Saturator {
                 );
             }
         }
-        self.modulation.levels.input = input_peak;
-        self.modulation.levels.side = self.side;
-        self.modulation.levels.bands = band_levels;
+        // ⛔ Gathered over the whole tick, however the host cut it; read when the next one starts.
+        self.heard.input = self.heard.input.max(input_peak);
+        self.heard.side = self.heard.side.max(self.side);
+        for (heard, level) in self.heard.bands.iter_mut().zip(band_levels) {
+            *heard = heard.max(level);
+        }
         if mid_side {
             decode(&mut self.work, n);
         }
         if !convolution_first {
             self.convolve(n);
         }
-        // ── The post filter, the air, the level match ────────────────────────────────────────
-        if self.index_of(FILTER_ON) == 1 {
-            let cutoff = self.value(FILTER_CUTOFF).clamp(20.0, 0.45 * self.sample_rate);
-            let g = (core::f64::consts::PI * cutoff / self.sample_rate).tan();
-            let k = 2.0 - 2.04 * self.value(FILTER_RESONANCE) / 100.0;
-            let drive = level::from_db(self.value(FILTER_DRIVE));
-            for channel in 0..CHANNELS {
-                let filter = &mut self.resonant[channel];
-                for sample in &mut self.work[channel][..n] {
-                    *sample = filter.process(*sample, g, k, drive);
+        // ── The post stage — the filter and the air, oversampled together — and the level match ─
+        if filter_on || air_on {
+            #[allow(clippy::cast_precision_loss)]
+            let high = self.sample_rate * POST_FACTOR as f64;
+            let filter = filter_on.then(|| {
+                let cutoff = self.value(FILTER_CUTOFF).clamp(20.0, 0.45 * self.sample_rate);
+                PostFilter {
+                    g: (core::f64::consts::PI * cutoff / high).tan(),
+                    k: 2.04f64.mul_add(-self.value(FILTER_RESONANCE) / 100.0, 2.0),
+                    drive: level::from_db(self.value(FILTER_DRIVE)),
                 }
-            }
-        }
-        let body = self.value(AIR_BODY) / 100.0;
-        let top = if self.index_of(AIR_LINK) == 1 {
-            body
-        } else {
-            self.value(AIR_TOP) / 100.0
-        };
-        if body > 0.0 || top > 0.0 {
+            });
+            let air = air_on.then(|| {
+                let body = self.value(AIR_BODY) / 100.0;
+                let top = if self.index_of(AIR_LINK) == 1 {
+                    body
+                } else {
+                    self.value(AIR_TOP) / 100.0
+                };
+                PostAir {
+                    amounts: [body, top],
+                    poles: (
+                        (-1.0 / (0.001 * high)).exp(),
+                        (-1.0 / (0.040 * high)).exp(),
+                    ),
+                }
+            });
             for channel in 0..CHANNELS {
-                run_air(
-                    &mut self.air[channel],
+                run_post(
+                    &mut self.post[channel],
                     &mut self.work[channel][..n],
-                    [body, top],
-                    self.sample_rate,
+                    filter,
+                    air,
                 );
             }
         }
@@ -1057,36 +1126,44 @@ fn run_lane(
     lane.peak = peak;
 }
 
-/// ⛔ **The air stage on one channel's tick**: the upper mids and the top octave each excited by
-/// a gentle curve (oversampled, anti-aliased) and added back, riding the band's own level and
-/// eased off on its transients — brilliance that follows the signal, not a fixed lift.
-fn run_air(air: &mut Air, lane: &mut [f64], amounts: [f64; 2], rate: f64) {
-    let n = lane.len();
-    let fast = (-1.0 / (0.001 * rate)).exp();
-    let slow = (-1.0 / (0.040 * rate)).exp();
-    for (index, x) in lane.iter().enumerate() {
-        let bands = [air.body.process(*x), air.top.process(*x)];
-        for (which, band) in bands.into_iter().enumerate() {
-            let (quick, steady) = &mut air.envelopes[which];
-            let level = band.abs();
-            *quick = fast.mul_add(*quick - level, level);
-            *steady = slow.mul_add(*steady - level, level);
-            // ⚠ Where a transient jumps over the steady level, the excitation backs off.
-            let ease = ((*steady + 1e-9) / (*quick + 1e-9)).min(1.0);
-            air.scratch[which][index] = band * amounts[which] * ease;
-        }
-    }
-    for which in 0..2 {
-        let stage = &mut air.stages[which];
-        let _ = air.oversampler.run(&mut air.scratch[which][..n], |over| {
-            for sample in over.iter_mut() {
-                *sample = stage.process(3.0 * *sample) / 3.0;
+/// ⛔ **The post stage on one channel's tick**, oversampled: the resonant low-pass, then the air
+/// — the upper mids and the top octave each excited by a gentle anti-aliased curve and added
+/// back, riding the band's own level and eased off on its transients (brilliance that follows
+/// the signal, not a fixed lift). The audio thread: nothing allocated.
+fn run_post(post: &mut Post, lane: &mut [f64], filter: Option<PostFilter>, air: Option<PostAir>) {
+    let Post {
+        oversampler,
+        resonant,
+        body,
+        top,
+        envelopes,
+        stages,
+    } = post;
+    let _ = oversampler.run(lane, |over| {
+        for sample in over.iter_mut() {
+            let mut x = *sample;
+            if let Some(filter) = filter {
+                x = resonant.process(x, filter.g, filter.k, filter.drive);
             }
-        });
-    }
-    for (index, x) in lane.iter_mut().enumerate() {
-        *x += 1.4 * (air.scratch[0][index] + air.scratch[1][index]);
-    }
+            if let Some(air) = air {
+                let bands = [body.process(x), top.process(x)];
+                let mut lift = 0.0;
+                for (which, band) in bands.into_iter().enumerate() {
+                    let (quick, steady) = &mut envelopes[which];
+                    let level = band.abs();
+                    *quick =
+                        crate::filter::flush_denormal(air.poles.0.mul_add(*quick - level, level));
+                    *steady =
+                        crate::filter::flush_denormal(air.poles.1.mul_add(*steady - level, level));
+                    // ⚠ Where a transient jumps over the steady level, the excitation backs off.
+                    let ease = ((*steady + 1e-9) / (*quick + 1e-9)).min(1.0);
+                    lift += stages[which].process(3.0 * band * air.amounts[which] * ease) / 3.0;
+                }
+                x = 1.4f64.mul_add(lift, x);
+            }
+            *sample = x;
+        }
+    });
 }
 
 impl StockDevice for Saturator {
@@ -1119,14 +1196,17 @@ impl StockDevice for Saturator {
         self.dry = (0..CHANNELS)
             .map(|_| {
                 let mut path = DryPath::default();
-                path.prepare(self.splitter.latency(MAX_BANDS, true) + oversampled + 8);
+                // ⚠ Room for the split, the bands' oversampler and the post stage's.
+                path.prepare(self.splitter.latency(MAX_BANDS, true) + 2 * oversampled + 8);
                 path
             })
             .collect();
-        for air in &mut self.air {
-            *air = Air::default();
-            air.body = Svf::new(Band::band_pass(3_500.0, 0.8), rate);
-            air.top = Svf::new(Band::high_pass(10_000.0, FLAT_Q), rate);
+        #[allow(clippy::cast_precision_loss)]
+        let high = rate * POST_FACTOR as f64;
+        for post in &mut self.post {
+            *post = Post::default();
+            post.body = Svf::new(Band::band_pass(3_500.0, 0.8), high);
+            post.top = Svf::new(Band::high_pass(10_000.0, FLAT_Q), high);
         }
         self.build_convolvers();
         self.output.prepare(rate);
@@ -1155,7 +1235,10 @@ impl StockDevice for Saturator {
     fn latency_samples(&self) -> u32 {
         let linear = self.params.index_at(CROSSOVER_MODE) == 1;
         let bands = self.params.index_at(BANDS).clamp(1, MAX_BANDS);
-        let total = self.splitter.latency(bands, linear) + self.oversampler_latency();
+        let post_on = self.params.index_at(FILTER_ON) == 1 || self.params.index_at(AIR_ON) == 1;
+        let total = self.splitter.latency(bands, linear)
+            + self.oversampler_latency()
+            + self.post_latency(post_on);
         u32::try_from(total).unwrap_or(u32::MAX)
     }
 
@@ -1186,16 +1269,10 @@ impl StockDevice for Saturator {
         for convolver in self.convolvers.iter_mut().flatten() {
             convolver.reset();
         }
-        self.resonant = [Resonant::default(); CHANNELS];
-        for air in &mut self.air {
-            air.body.reset();
-            air.top.reset();
-            air.envelopes = [(0.0, 0.0); 2];
-            for stage in &mut air.stages {
-                stage.reset();
-            }
-            air.oversampler.reset();
+        for post in &mut self.post {
+            post.reset();
         }
+        self.heard = modulation::Levels::default();
         self.modulation.reset();
         self.matched = (0.0, 0.0);
         self.limit = 1.0;
@@ -1268,19 +1345,28 @@ impl Saturator {
             #[allow(clippy::cast_possible_truncation)]
             let into = (self.clock % TICK as u64) as usize;
             let take = (TICK - into).min(frames - at);
+            // ⛔ The notes before this piece are heard first; those inside it are heard before the
+            // next piece. So a note always moves the tick AFTER the one it lands in, whatever
+            // frame the host's block began on.
             #[allow(clippy::cast_possible_truncation)]
-            let end = (at + take) as u32;
+            let start = at as u32;
             while let Some(timed) = notes.get(note) {
-                if timed.frame >= end {
+                if timed.frame >= start {
                     break;
                 }
                 self.modulation.hear(timed.message);
                 note += 1;
             }
-            if modulating {
-                self.modulation.advance(&self.params, &context, at, take);
-                self.modulation
-                    .apply(&self.params, specs, &mut self.effective);
+            // ⛔⛔ **Every source moves once a tick, at the tick's start, by a whole tick** — on
+            // the absolute grid, never by the piece the host's block happened to leave — and it
+            // reads the levels the whole last tick heard.
+            if into == 0 {
+                self.modulation.levels = core::mem::take(&mut self.heard);
+                if modulating {
+                    self.modulation.advance(&self.params, &context, at, TICK);
+                    self.modulation
+                        .apply(&self.params, specs, &mut self.effective);
+                }
             }
             let key_part = key.map(|[key_left, key_right]| {
                 [
