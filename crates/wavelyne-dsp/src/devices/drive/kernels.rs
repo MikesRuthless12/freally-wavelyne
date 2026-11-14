@@ -22,12 +22,10 @@
 //!
 //! [`Stage`] runs a kernel with first-order antiderivative anti-aliasing — the difference
 //! quotient `(F(x[n]) − F(x[n−1])) / (x[n] − x[n−1])`, the shaper's scheme
-//! ([`crate::shaper::Shaper`]) over these wider laws. ⚠ It is the same step `Shaper::process`
-//! takes, written over a [`Kernel`] rather than a [`Curve`]: when the shared
-//! `shaper::antiderivative_step` lands (the Tape and Clipper builder's, TASK-641), [`Stage`]
-//! calls it and this copy of the quotient goes.
+//! ([`crate::shaper::Shaper`]) over these wider laws. ⛔ It takes the one shared step,
+//! [`crate::shaper::antiderivative_step`], never a copy of the quotient.
 
-use crate::shaper::Curve;
+use crate::shaper::{antiderivative_step, Curve};
 
 /// ⛔ **The symmetric laws**, each `g(0) = 0`, `g'(0) = 1`, with an antiderivative `G(0) = 0`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -138,10 +136,6 @@ impl Kernel {
     }
 }
 
-/// Below this difference between consecutive samples the direct form is used — the shaper's
-/// own figure (`crate::shaper`'s `ADAA_EPSILON`), chosen there by measurement.
-const ADAA_EPSILON: f64 = 1e-6;
-
 /// ⛔ **A kernel with first-order antiderivative anti-aliasing**, and the previous sample it
 /// needs.
 #[derive(Clone, Copy, Debug, Default)]
@@ -194,13 +188,9 @@ impl Stage {
     /// sample cannot poison the history.
     pub(crate) fn process(&mut self, x: f64) -> f64 {
         let x = if x.is_finite() { x } else { 0.0 };
-        let difference = x - self.last_x;
         let f = self.kernel.antiderivative(x);
-        let out = if difference.abs() < ADAA_EPSILON {
-            self.kernel.evaluate(0.5 * (x + self.last_x))
-        } else {
-            (f - self.last_f) / difference
-        };
+        let kernel = self.kernel;
+        let out = antiderivative_step(x, self.last_x, f, self.last_f, |mid| kernel.evaluate(mid));
         self.last_x = x;
         self.last_f = f;
         out

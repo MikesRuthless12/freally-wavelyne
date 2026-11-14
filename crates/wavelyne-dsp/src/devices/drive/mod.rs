@@ -27,6 +27,7 @@
 
 mod clipper;
 mod drive_device;
+pub(crate) mod kernels;
 mod tube_saturator;
 mod wavefolder;
 
@@ -96,7 +97,7 @@ impl OversamplerBank {
     }
 
     /// The latency of the one at `choice`, in samples at the base rate.
-    fn latency(&self, choice: usize) -> f64 {
+    pub(crate) fn latency(&self, choice: usize) -> f64 {
         self.banks
             .get(choice)
             .map_or(0.0, Oversampler::latency_samples)

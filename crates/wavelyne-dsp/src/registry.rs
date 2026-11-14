@@ -6643,7 +6643,7 @@ const DUCKING_DELAY_PARAMS: &[ParamSpec] = &[
 /// ⛔ **The first ten are the device before it had bands**, where they always were; the
 /// globals, the six bands, the modulation sources and the fifty matrix slots are appended after
 /// them. Written once, as macros over their numbers, in `devices::character::saturator`.
-const SATURATOR_PARAMS: &[ParamSpec] = crate::devices::character::SATURATOR_PARAMS;
+const SATURATOR_PARAMS: &[ParamSpec] = crate::devices::SATURATOR_PARAMS;
 
 /// `Wavelyne Lo-Fi`'s controls, in panel order.
 const LO_FI_PARAMS: &[ParamSpec] = &[
@@ -10686,7 +10686,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SATURATOR_PARAMS,
         face: Face::wide(Visual::TransferCurve, 4),
-        samples: crate::devices::character::SATURATOR_SAMPLES,
+        samples: crate::devices::SATURATOR_SAMPLES,
         audition: None,
     },
     DeviceSpec {

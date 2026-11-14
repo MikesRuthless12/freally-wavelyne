@@ -50,7 +50,7 @@ use controls::{
     FILTER_RESONANCE, INPUT, LIMITER, MAX_BANDS, MIX, ORDER, OUTPUT, OVERSAMPLE, PAN, SECOND,
     SEVENTH, SLOPE, THIRD, TONE,
 };
-use crossover::{Splitter, CROSSOVERS};
+use crossover::Splitter;
 use modulation::{Modulation, Step, STEPS};
 use styles::{Corner, CornerSettings, HarmonicsSettings, FACTORS, STYLES, TICK};
 
@@ -933,7 +933,7 @@ fn run_lane(
     if set.feedback > 0.0 {
         if let Some(ring) = lane.ring.as_ref() {
             lane.resonator.set_coefficients(set.resonator);
-            let gate_pole = 0.999;
+            let gate_pole: f64 = 0.999;
             for (index, sample) in signal[..n].iter_mut().enumerate() {
                 #[allow(clippy::cast_precision_loss)]
                 let back = set.loop_delay - index as f64 - 1.0;
