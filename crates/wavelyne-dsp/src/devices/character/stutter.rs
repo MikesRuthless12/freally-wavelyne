@@ -1266,7 +1266,10 @@ impl Stutter {
                         self.midi_pattern = Some(pitch - base);
                     }
                     self.held = self.held.saturating_add(1);
-                    self.origin = Some(self.clock.beats());
+                    // ⛔ Live notes are quantised: the pattern starts on the nearest step of
+                    // the grid (`position` plays a note a hair early from its step's top).
+                    let step = division(self.params.index_at(STEP_LENGTH)).max(1e-9);
+                    self.origin = Some((self.clock.beats() / step).round() * step);
                 }
                 NoteMessage::Off { .. } => {
                     self.held = self.held.saturating_sub(1);
@@ -1295,7 +1298,13 @@ impl Stutter {
             }
             _ => 0.0,
         };
-        let into = (beats - from).rem_euclid(pattern_beats.max(1e-9));
+        // ⚠ A note quantised to a step just ahead of it plays that step from its top.
+        let since = if matches!(trigger, 1 | 2) {
+            (beats - from).max(0.0)
+        } else {
+            beats - from
+        };
+        let into = since.rem_euclid(pattern_beats.max(1e-9));
         // ⛔ The swing: every second step starts late by up to three quarters of half a step.
         let swing = self.params.get(SWING) / 100.0 * 0.75;
         let pair = 2.0 * step_beats;

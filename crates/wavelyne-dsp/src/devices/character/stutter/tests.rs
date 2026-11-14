@@ -526,7 +526,10 @@ fn an_endless_repeat_still_plays_its_first_capture_bars_later() {
     let out = render(&mut it, &input, 128);
     let bar_pair = 32 * SIXTEENTH;
     let worst = replays(&out, bar_pair + 1_000, &input, 1_000, 4_000);
-    assert!(worst < 1e-6, "the second block lost the first capture: {worst}");
+    assert!(
+        worst < 1e-6,
+        "the second block lost the first capture: {worst}"
+    );
 }
 
 #[test]
@@ -543,7 +546,10 @@ fn a_bar_long_repeat_holds_its_bar_at_a_slow_tempo() {
     let out = render_at(&mut it, &input, 80.0);
     for from in [2_000, 70_000, 138_000] {
         let worst = replays(&out, bar + from, &input, from, 2_000);
-        assert!(worst < 1e-6, "{from} samples into the bar the repeat read {worst} off");
+        assert!(
+            worst < 1e-6,
+            "{from} samples into the bar the repeat read {worst} off"
+        );
     }
 }
 
@@ -562,7 +568,10 @@ fn a_previous_capture_repeats_what_came_before_the_block() {
     for pass in 0..2 {
         let at = start + pass * SIXTEENTH + 500;
         let worst = replays(&out, at, &input, start - SIXTEENTH + 500, 5_000);
-        assert!(worst < 1e-6, "pass {pass} did not replay the sixteenth before: {worst}");
+        assert!(
+            worst < 1e-6,
+            "pass {pass} did not replay the sixteenth before: {worst}"
+        );
     }
 }
 
@@ -589,7 +598,10 @@ fn a_manual_scratch_holds_the_record_where_its_position_says() {
     assert!(worst < 1e-6, "half way back read {worst} off");
     let none = run(0.0);
     let worst = replays(&none, 12_000, &input, 12_000 - 2, 8_000);
-    assert!(worst < 1e-6, "at nothing it read {worst} off the live input");
+    assert!(
+        worst < 1e-6,
+        "at nothing it read {worst} off the live input"
+    );
 }
 
 #[test]
@@ -1007,6 +1019,38 @@ fn the_mix_laws_and_the_master_pan_and_level() {
         "panned right, the left still played"
     );
     assert!((rms(&right, 0..24_000) - 0.5 * rms(&input, 0..24_000)).abs() < 0.01);
+}
+
+#[test]
+fn a_live_note_starts_its_pattern_on_the_nearest_step() {
+    // ⛔ Live notes are quantised: a held note a little after a step, or a little before one,
+    // starts the pattern on the nearest step of the grid — never between two — and one a hair
+    // early plays that step from its top.
+    let on = NoteMessage::On {
+        note: 36,
+        velocity: 1.0,
+        place: Place::CENTRE,
+    };
+    // A sixteenth is a quarter of a quarter note; block 50 begins 0.267 in, block 46 0.245 in.
+    for block in [50, 46] {
+        let mut it = concrete();
+        it.set_param(TRIGGER, 1.0);
+        let _ = render_with(&mut it, &vec![0.0; (block + 1) * 128], true, &[(block, on)]);
+        let origin = it.origin.expect("a held note");
+        assert!(
+            (origin - 0.25).abs() < 1e-12,
+            "block {block} began the pattern at {origin}"
+        );
+    }
+    let mut it = concrete();
+    it.set_param(TRIGGER, 1.0);
+    let _ = render_with(&mut it, &vec![0.0; 47 * 128], true, &[(46, on)]);
+    let (step, local, _) = it.position(0.246, true).expect("held");
+    assert_eq!(step, 0);
+    assert!(
+        local.abs() < 1e-12,
+        "an early note began its step {local} in"
+    );
 }
 
 #[test]
