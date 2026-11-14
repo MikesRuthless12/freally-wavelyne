@@ -178,6 +178,53 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ── Wavelyne Wavetable's face (TASK-674) ───────────────────────────────────────────────
+  //
+  // The synth panel's own words where a producer reads them in English in the languages named
+  // (*Glide*, *Swing*, *Unison*, *Master*, *Matrix*, *Morph*, *Mixer* …), and the words those
+  // languages spell as English does (*Phase*, *Instrument*, *Variation*, *Audio* …).
+  'wavetable.dock.macros': ['es', 'fr', 'pt-BR'],
+  'wavetable.editor.audio': ['de', 'es', 'fr', 'id', 'it', 'nl'],
+  'wavetable.editor.expression': ['fr'],
+  'wavetable.editor.formula': ['it'],
+  'wavetable.editor.frameN': ['de', 'es', 'it', 'nl'],
+  'wavetable.editor.frames': ['de', 'es', 'nl'],
+  'wavetable.editor.keyframe': ['de'],
+  'wavetable.editor.morph': ['de', 'it', 'nl', 'pt-BR'],
+  'wavetable.editor.morphs.spectral': ['fr'],
+  'wavetable.effects.master': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'wavetable.groups.buses': ['es'],
+  'wavetable.groups.glide': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'wavetable.groups.grains': ['fr'],
+  'wavetable.groups.loop': ['it', 'pt-BR'],
+  'wavetable.groups.mixer': ['de', 'it', 'nl', 'pt-BR'],
+  'wavetable.groups.morph': ['de', 'it', 'nl', 'pt-BR'],
+  'wavetable.groups.notes': ['fr'],
+  'wavetable.groups.phase': ['de', 'fr'],
+  'wavetable.groups.swing': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'wavetable.groups.timing': ['de', 'nl', 'pl'],
+  'wavetable.groups.type': ['fr', 'nl'],
+  'wavetable.groups.unison': ['id', 'tr', 'vi'],
+  'wavetable.groups.velocity': ['id'],
+  'wavetable.groups.zones': ['fr', 'nl'],
+  'wavetable.matrix.curve': ['nl'],
+  'wavetable.matrix.source': ['fr'],
+  'wavetable.motion.label': ['fr'],
+  'wavetable.motion.matrix': ['de', 'nl'],
+  'wavetable.motion.trackerN': ['de', 'it', 'pl'],
+  'wavetable.motion.variation': ['de', 'fr'],
+  'wavetable.multisample.instrument': ['de', 'fr', 'nl', 'pl'],
+  'wavetable.multisample.takes': ['nl'],
+  'wavetable.sample.normalise': ['id'],
+  'wavetable.sections.sources': ['fr'],
+  'wavetable.sequence.arp': ['de', 'nl', 'pl'],
+  'wavetable.sequence.clip': ['de', 'es', 'fr', 'it', 'nl'],
+  'wavetable.sequence.lanes.octave': ['fr'],
+  'wavetable.sequence.lanes.trigger': ['nl'],
+  'wavetable.sequence.lanes.velocity': ['id'],
+  'wavetable.sequence.note': ['fr'],
+  'wavetable.sequence.pattern': ['it'],
+  'wavetable.view.frame': ['de', 'es', 'it', 'nl'],
   // ── Wavelyne Wavetable (TASK-661) ───────────────────────────────────────
   //
   // A synth panel's words as each studio uses them: *Osc*, *LFO*, *Macro*, *Bus*, *Pan*, *Unison*,

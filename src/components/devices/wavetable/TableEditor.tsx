@@ -22,6 +22,7 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import type { TableEditorView } from '../../../bindings/TableEditorView';
 import type { ParamChanged } from '../../../bindings/ParamChanged';
@@ -85,6 +86,56 @@ const PROCESSES = [
   'blurPhaseFrames',
 ] as const;
 type ProcessKind = (typeof PROCESSES)[number];
+
+/** A process's name — one literal key each, so the locales' gate reads every one. */
+function processName(t: TFunction, kind: ProcessKind): string {
+  switch (kind) {
+    case 'normaliseEach':
+      return t('wavetable.editor.processes.normaliseEach');
+    case 'normaliseTogether':
+      return t('wavetable.editor.processes.normaliseTogether');
+    case 'removeDc':
+      return t('wavetable.editor.processes.removeDc');
+    case 'reverse':
+      return t('wavetable.editor.processes.reverse');
+    case 'invert':
+      return t('wavetable.editor.processes.invert');
+    case 'zeroCrossing':
+      return t('wavetable.editor.processes.zeroCrossing');
+    case 'fadeEdges':
+      return t('wavetable.editor.processes.fadeEdges');
+    case 'smoothWrap':
+      return t('wavetable.editor.processes.smoothWrap');
+    case 'lowPass':
+      return t('wavetable.editor.processes.lowPass');
+    case 'reduceRate':
+      return t('wavetable.editor.processes.reduceRate');
+    case 'removeFundamental':
+      return t('wavetable.editor.processes.removeFundamental');
+    case 'removeBelow':
+      return t('wavetable.editor.processes.removeBelow');
+    case 'zeroPhasesBelow':
+      return t('wavetable.editor.processes.zeroPhasesBelow');
+    case 'halveFrames':
+      return t('wavetable.editor.processes.halveFrames');
+    case 'doubleFrames':
+      return t('wavetable.editor.processes.doubleFrames');
+    case 'pulseWidth':
+      return t('wavetable.editor.processes.pulseWidth');
+    case 'copySpectrum':
+      return t('wavetable.editor.processes.copySpectrum');
+    case 'copyPhases':
+      return t('wavetable.editor.processes.copyPhases');
+    case 'blurPartials':
+      return t('wavetable.editor.processes.blurPartials');
+    case 'blurFrames':
+      return t('wavetable.editor.processes.blurFrames');
+    case 'blurPhases':
+      return t('wavetable.editor.processes.blurPhases');
+    default:
+      return t('wavetable.editor.processes.blurPhaseFrames');
+  }
+}
 
 /** ⛔ A process's command from its kind and its one number. */
 export function processOf(kind: ProcessKind, amount: number): ProcessBy {
@@ -877,7 +928,7 @@ function ProcessTool({
         value={kind}
         options={PROCESSES.map((value) => ({
           value,
-          label: t(`wavetable.editor.processes.${value}`),
+          label: processName(t, value),
         }))}
         onChange={setKind}
       />
