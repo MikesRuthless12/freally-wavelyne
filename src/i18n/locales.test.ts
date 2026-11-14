@@ -1533,6 +1533,21 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.multiband': ['de', 'id', 'nl'],
   'controlLabels.crossover4': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'controlLabels.meter': ['id'],
+  // ── Wavelyne Tape and Wavelyne Clipper (TASK-641) ─────────────────────
+  //
+  // *Headroom* and *Varispeed* are the studio's and the tape machine's jargon these panels keep
+  // (the convention above); German writes *Pre-Emphasis* as its broadcast engineers do;
+  // *Encoder* and *Decoder* are the German, Indonesian, Italian and Dutch words; *Echo* the
+  // German, Dutch and Polish word; *Transport* the French and Dutch word; and Indonesian keeps
+  // *Soft Clip* as its clippers print it.
+  'controlLabels.headroom': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.preEmphasis': ['de'],
+  'controlLabels.varispeed': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.encoder': ['de', 'id', 'it', 'nl'],
+  'controlLabels.decoder': ['de', 'id', 'it', 'nl'],
+  'controlLabels.echo': ['de', 'nl', 'pl'],
+  'controlLabels.transport': ['fr', 'nl'],
+  'controlLabels.softClip': ['id'],
 };
 
 /**

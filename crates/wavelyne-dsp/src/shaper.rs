@@ -199,20 +199,40 @@ impl Shaper {
 
     /// One sample through.
     pub fn process(&mut self, x: f64) -> f64 {
-        let difference = x - self.last_x;
         let f1 = self.curve.antiderivative(x);
-        let output = if difference.abs() < ADAA_EPSILON {
-            // ⚠ The midpoint, not `evaluate(x)`: over a segment where the
-            // signal barely moved they differ by nothing audible, and the
-            // midpoint is the value the quotient converges to, so the two
-            // branches meet smoothly instead of stepping.
-            self.curve.evaluate(0.5 * (x + self.last_x))
-        } else {
-            (f1 - self.last_f1) / difference
-        };
+        let curve = self.curve;
+        let output =
+            antiderivative_step(x, self.last_x, f1, self.last_f1, |mid| curve.evaluate(mid));
         self.last_x = x;
         self.last_f1 = f1;
         output
+    }
+}
+
+/// ⛔ **One first-order antiderivative step, for ANY curve** — the arithmetic
+/// [`Shaper::process`] runs, for a law a [`Curve`] cannot name because it has
+/// a parameter (`Wavelyne Clipper`'s rounded knee and its swell family,
+/// TASK-641).
+///
+/// `f1` is the curve's antiderivative at `x`, `last_f1` at `last_x`; `curve`
+/// evaluates the law itself, for the branch where the two samples are too
+/// close for the quotient. ⚠ The midpoint, not `curve(x)`: over a segment
+/// where the signal barely moved they differ by nothing audible, and the
+/// midpoint is the value the quotient converges to, so the two branches meet
+/// smoothly instead of stepping.
+#[must_use]
+pub fn antiderivative_step(
+    x: f64,
+    last_x: f64,
+    f1: f64,
+    last_f1: f64,
+    curve: impl FnOnce(f64) -> f64,
+) -> f64 {
+    let difference = x - last_x;
+    if difference.abs() < ADAA_EPSILON {
+        curve(0.5 * (x + last_x))
+    } else {
+        (f1 - last_f1) / difference
     }
 }
 

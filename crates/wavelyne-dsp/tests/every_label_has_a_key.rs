@@ -225,7 +225,15 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // ⚠ +48 with Wavelyne Wavetable's spectral mode (TASK-666): each oscillator's sixteen
         // (Osc 1 Spectral Source to Osc 3 Spectral Warp 2 Amount). Translated in the fragment
         // `m14-spectral.json`, merged by the coordinator.
-        1_998,
+        // ⚠ +34 with Wavelyne Tape's and Wavelyne Clipper's raise (TASK-641): the Clipper's Knee
+        // Width, Internal Headroom, Bands, Squash, Grit and Channel Link; the Tape's Calibration,
+        // Headroom, Path, Record EQ, Playback EQ, Pre-Emphasis, Modulation Noise, Auto Mute, Wow
+        // Rate, Flutter Rate, Crosstalk, Gap Width, Left and Right Azimuth, Stereo Tracks,
+        // Varispeed, Soft Clip, Encoder, Decoder, Compander Mix, Echo, Echo Time, Echo Low Cut,
+        // Echo High Cut, Echo Routing, Echo Offset, Transport and Stop Time (Mode, Curve, Release,
+        // High Cut, Auto Gain, Saturation, Sync, Echo Mix and Echo Feedback were already labels).
+        // Translated in the fragment `m13-tape-clipper.json`, merged by the coordinator.
+        2_032,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
