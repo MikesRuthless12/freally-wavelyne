@@ -3365,6 +3365,170 @@ fn the_guitar_amp_changes_voicing_without_allocating() {
     assert!(lanes.iter().any(|sample| sample.abs() > 1e-3));
 }
 
+/// ⛔⛔ **THE AMP LINE'S NEW PATHS, ARMED** — TASK-648. The sweep sets one control and resets
+/// before it measures, so it never runs a crossfade between two heads, the whole pedalboard
+/// at once, the tuner reading a frame, the keyed compressor, the hosted effects in a chain,
+/// the Amp Head's model fade or the Cabinet's eight microphones mixed. Here they run under
+/// the counter, the controls moved mid-stream.
+#[test]
+fn the_amp_line_changes_models_pedals_and_microphones_without_allocating() {
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const BLOCK: usize = 128;
+    let context = Context {
+        sample_rate: 48_000.0,
+        ..Context::default()
+    };
+    let source: Vec<f64> = (0..BLOCK * CHANNELS)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let at = (n % BLOCK) as f64 / 48_000.0;
+            0.4 * (core::f64::consts::TAU * 110.0 * at).sin()
+        })
+        .collect();
+    let key: Vec<f64> = (0..BLOCK)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let at = n as f64 / 48_000.0;
+            0.8 * (core::f64::consts::TAU * 60.0 * at).sin()
+        })
+        .collect();
+    let index = |device: &dyn wavelyne_dsp::device::StockDevice, id: &str| {
+        device
+            .spec()
+            .index_of(id)
+            .unwrap_or_else(|| panic!("{} has no {id}", device.spec().type_id))
+    };
+    // Each device: the settings that switch its new paths on, then the changes made while
+    // armed, by block.
+    let plans: [(&str, Vec<(&str, f64)>, Vec<(usize, &str, f64)>); 3] = [
+        (
+            "guitar_amp",
+            vec![
+                ("tuner", 1.0),
+                ("noise_gate", 1.0),
+                ("gate_threshold", -70.0),
+                ("compressor", 1.0),
+                ("wah", 2.0),
+                ("octave", 3.0),
+                ("boost", 2.0),
+                ("drive_pedal", 1.0),
+                ("fuzz_pedal", 1.0),
+                ("eq_pedal", 1.0),
+                ("eq_800", 6.0),
+                ("chorus_pedal", 1.0),
+                ("doubler", 1.0),
+                ("delay_pedal", 1.0),
+                ("reverb_pedal", 1.0),
+                ("limiter", 1.0),
+                ("mix", 70.0),
+                ("tremolo_depth", 50.0),
+                ("sidechain", 3.0),
+                ("reference_tone", 1.0),
+            ],
+            vec![
+                (5, "model", 4.0),
+                (12, "model", 10.0),
+                (14, "model", 3.0),
+                (30, "model", 0.0),
+                (40, "model", 26.0),
+                (44, "cabinet", 12.0),
+                (50, "drive_type", 3.0),
+                (52, "fuzz_type", 2.0),
+                (55, "tuning", 6.0),
+            ],
+        ),
+        (
+            "amp_head",
+            vec![("ripple", 50.0), ("tremolo_depth", 40.0), ("voltage", 85.0)],
+            vec![
+                (5, "model", 5.0),
+                (12, "model", 12.0),
+                (14, "model", 0.0),
+                (30, "model", 25.0),
+                (40, "rectifier", 2.0),
+                (44, "supply", 0.9),
+            ],
+        ),
+        (
+            "cabinet",
+            vec![
+                ("cabinet", 10.0),
+                ("mic2", 3.0),
+                ("mic3", 9.0),
+                ("mic3_cabinet", 6.0),
+                ("mic3_delay", 0.4),
+                ("mic4", 1.0),
+                ("mic4_position", 2.0),
+                ("bass", 4.0),
+                ("treble", -3.0),
+            ],
+            vec![
+                (5, "room", 1.0),
+                (12, "mic4_solo", 1.0),
+                (20, "mic2_polarity", 1.0),
+                (30, "cabinet", 0.0),
+                (40, "mic5", 15.0),
+            ],
+        ),
+    ];
+    for (type_id, settings, changes) in plans {
+        let Some(mut device) = registry::build(type_id, 48_000.0, BLOCK) else {
+            panic!("{type_id} did not build");
+        };
+        for (id, value) in &settings {
+            let at = index(device.as_ref(), id);
+            device.set_param(at, *value);
+        }
+        device.settle();
+        let mut lanes = source.clone();
+        // ⚠ Warmed outside the window: a device may allocate on its first block.
+        {
+            let (head, rest) = lanes.split_at_mut(BLOCK);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        }
+        let moves: Vec<(usize, usize, f64)> = changes
+            .iter()
+            .map(|(block, id, value)| (*block, index(device.as_ref(), id), *value))
+            .collect();
+        let ((), counted) = armed(|| {
+            for block in 0..64 {
+                for (at, control, value) in &moves {
+                    if *at == block {
+                        device.set_param(*control, *value);
+                    }
+                }
+                lanes.copy_from_slice(&source);
+                let (head, rest) = lanes.split_at_mut(BLOCK);
+                let mut frame = DeviceBlock {
+                    lanes: [head, rest],
+                    notes: &[],
+                    context,
+                };
+                if block % 2 == 0 {
+                    device.process_keyed(&mut frame, [&key, &key]);
+                } else {
+                    device.process(&mut frame);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "{type_id} allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+        assert!(lanes.iter().all(|sample| sample.is_finite()), "{type_id}");
+        assert!(lanes.iter().any(|sample| sample.abs() > 1e-4), "{type_id} went silent");
+    }
+}
+
 /// ⛔⛔ **THE LISTENING TAP ALLOCATES NOTHING** — TASK-405 (PRD § 7 *Listening*: the analysis
 /// allocates nothing, and the audio thread's part of it least of all).
 ///

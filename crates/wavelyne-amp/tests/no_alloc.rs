@@ -159,6 +159,76 @@ fn process_and_reset_never_allocate() {
     }
 }
 
+/// ⛔⛔ **TASK-648: the heads, the pedals and a host's knobs, under the counter.** Every head
+/// model through every block length with the whole pedalboard in its oversampler, its
+/// controls moved and its model changed between blocks; Handscore's amp with its knobs turned
+/// and its cabinet switched.
+#[test]
+fn the_heads_pedals_and_knobs_never_allocate() {
+    use wavelyne_amp::{
+        AmpTone, Boost, DrivePedal, FuzzPedal, GraphicEq, Head, HeadControls, Octave, Wah,
+        WahMode, HEAD_MODELS, OVERSAMPLING,
+    };
+    let longest = BLOCKS.iter().copied().max().unwrap_or(0);
+    let input: Vec<f64> = noise(longest).iter().map(|&x| f64::from(x)).collect();
+    let mut buf = vec![0.0f64; longest];
+    let over = 48_000.0 * OVERSAMPLING as f64;
+    let mut head = Head::new(0, 48_000.0, MAX_BLOCK);
+    let mut drive = DrivePedal::new(over);
+    let mut fuzz = FuzzPedal::new(over);
+    let mut boost = Boost::new(over);
+    let mut wah = Wah::new(over);
+    let mut octave = Octave::new(over);
+    let mut eq = GraphicEq::new(over);
+    let mut amp = Amp::new(Voice::Crunch, 48_000.0, MAX_BLOCK);
+    let (mut left, mut right) = (vec![0.0f64; longest], vec![0.0f64; longest]);
+    let counted = armed(|| {
+        for model in 0..HEAD_MODELS {
+            head.set_model(model);
+            #[allow(clippy::cast_precision_loss)]
+            let turn = model as f64 / HEAD_MODELS as f64;
+            head.set_controls(&HeadControls {
+                gain: turn,
+                bass: 1.0 - turn,
+                treble: turn,
+                ..HeadControls::default()
+            });
+            drive.set(model % 6, turn, 0.5, 0.0);
+            fuzz.set(model % 4, turn, 0.5, -6.0);
+            boost.set(model % 3, 12.0);
+            wah.set(WahMode::Auto, turn, 0.8);
+            octave.set(0.5, 0.5);
+            eq.set([turn * 10.0; 7]);
+            for block in BLOCKS {
+                buf[..block].copy_from_slice(&input[..block]);
+                head.process_with(&mut buf[..block], &mut |top: &mut [f64]| {
+                    drive.run(top);
+                    fuzz.run(top);
+                    boost.run(top);
+                    wah.run(top);
+                    octave.run(top);
+                    eq.run(top);
+                });
+            }
+            amp.set_tone(&AmpTone {
+                gain_db: turn * 12.0,
+                bass_db: 3.0,
+                ..AmpTone::default()
+            });
+            amp.set_cabinet(model % 2 == 0);
+            for block in BLOCKS {
+                left[..block].copy_from_slice(&input[..block]);
+                right[..block].copy_from_slice(&input[..block]);
+                amp.process_f64_with(&mut left[..block], &mut right[..block], &mut |top| {
+                    drive.run(top);
+                });
+            }
+        }
+        head.reset();
+    });
+    assert_eq!(counted, (0, 0), "(allocations, frees) in the heads and pedals");
+}
+
 /// ⛔ **The counter counts.** Without this, a `#[global_allocator]` that stops
 /// being registered turns the test above into a green test of nothing.
 #[test]

@@ -68,7 +68,22 @@
 #![forbid(unsafe_code)]
 
 mod dsp;
+mod head;
+mod network;
 mod oversample;
+mod pedals;
+mod power;
+mod triode;
+
+pub use head::{
+    head_model_cabinet, head_model_is_bass, head_model_name, head_model_stages,
+    head_response_db_at, Head, HeadControls, HEAD_MODELS,
+};
+pub use pedals::{
+    Boost, DrivePedal, FuzzPedal, GraphicEq, Octave, Wah, WahMode, DRIVE_TYPES, EQ_BANDS,
+    FUZZ_TYPES,
+};
+pub use power::{PowerControls, Rectifier};
 
 use dsp::{cascade, Biquad, OnePole, Shaper, TINY};
 use oversample::{Oversampler, DELAY_AT_TOP, FACTOR};
@@ -144,6 +159,55 @@ pub fn response_db_at(voice: Voice, sample_rate: f32, hz: f64) -> f64 {
     }
     // ⚠ The power amp's clip: its antiderivative mean too.
     total + dsp::mean_db(over, hz)
+}
+
+/// ⛔⛔ **[`response_db_at`] with a host's knobs turned** (TASK-648): the tone stack moved
+/// by `knobs` and the built-in 4×12 in or out. At [`AmpTone::default`] with the cabinet in it
+/// is [`response_db_at`], to the bit.
+#[must_use]
+pub fn tuned_response_db_at(
+    voice: Voice,
+    knobs: &AmpTone,
+    cabinet_on: bool,
+    sample_rate: f32,
+    hz: f64,
+) -> f64 {
+    let rate = f64::from(sample_rate);
+    #[allow(clippy::cast_precision_loss)]
+    let over = rate * FACTOR as f64;
+    let design = shifted(design(voice), knobs);
+    let biquads = |filters: &[Biquad], at: f64| -> f64 {
+        filters
+            .iter()
+            .map(|filter| filter.magnitude_db(at, hz))
+            .sum()
+    };
+    let mut total = biquads(&pre(rate, &design), rate) + biquads(&tone(over, &design), over);
+    if cabinet_on {
+        total += biquads(&cabinet(rate), rate);
+    }
+    for stage in design.stages {
+        total += OnePole::new(over, stage.miller_hz).lowpass_db(over, hz)
+            + OnePole::new(over, stage.coupling_hz).highpass_db(over, hz)
+            + dsp::mean_db(over, hz);
+    }
+    total + dsp::mean_db(over, hz)
+}
+
+/// ⛔ `design` with a host's knobs on its tone stack — an offset of nothing is the voicing's
+/// own number, so the default is the design exactly.
+fn shifted(design: &Design, knobs: &AmpTone) -> Design {
+    Design {
+        bass: (design.bass.0, design.bass.1 + knobs.bass_db),
+        mid: (design.mid.0, design.mid.1, design.mid.2 + knobs.mid_db),
+        treble: (design.treble.0, design.treble.1 + knobs.treble_db),
+        presence: (
+            design.presence.0,
+            design.presence.1,
+            design.presence.2 + knobs.presence_db,
+        ),
+        ..*design
+    }
 }
 
 /// Which design plays `voice`.
@@ -241,6 +305,7 @@ struct StageDesign {
 }
 
 /// One setting of the amp, everything but the cabinet (the same 4×12 for both).
+#[derive(Clone, Copy)]
 struct Design {
     /// The pre-drive high-pass (second order), Hz.
     tight_hz: f64,
@@ -465,9 +530,54 @@ fn ceiling(x: f64) -> f64 {
     }
 }
 
+/// ⛔⛔ **The knobs a host may turn on Handscore's amp** (TASK-648): offsets from the
+/// voicing's own design, every one of them nothing at its default — so an amp at
+/// [`AmpTone::default`] is the amp as Handscore shipped it, bit for bit.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AmpTone {
+    /// More or less drive into the first tube stage, dB.
+    pub gain_db: f64,
+    /// The tone stack's low shelf, dB more or less than the voicing's.
+    pub bass_db: f64,
+    /// Its mid band, dB.
+    pub mid_db: f64,
+    /// Its high shelf, dB.
+    pub treble_db: f64,
+    /// Its presence peak, dB.
+    pub presence_db: f64,
+    /// The power amp's drive, as a share of the voicing's.
+    pub power_drive: f64,
+    /// How far its headroom sags, as a share of the voicing's.
+    pub sag: f64,
+}
+
+impl Default for AmpTone {
+    fn default() -> Self {
+        Self {
+            gain_db: 0.0,
+            bass_db: 0.0,
+            mid_db: 0.0,
+            treble_db: 0.0,
+            presence_db: 0.0,
+            power_drive: 1.0,
+            sag: 1.0,
+        }
+    }
+}
+
 /// The guitar amp. One per instrument: it takes the instrument's summed
 /// output, not each voice's.
 pub struct Amp {
+    /// The voicing it is.
+    voice: Voice,
+    /// The host's rate.
+    rate: f64,
+    /// The knobs, as last set.
+    knobs: AmpTone,
+    /// The drive into the first stage (1.0: the voicing's own).
+    pre_gain: f64,
+    /// ⛔ Whether the built-in 4×12 is heard (a host with a cabinet of its own turns it off).
+    cab_on: bool,
     chunk: usize,
     /// Samples since the last flush.
     since_flush: usize,
@@ -496,6 +606,11 @@ impl Amp {
         let chunk = max_block.clamp(1, FLUSH_EVERY);
         let design = design(voice);
         Self {
+            voice,
+            rate,
+            knobs: AmpTone::default(),
+            pre_gain: 1.0,
+            cab_on: true,
             chunk,
             since_flush: 0,
             mono: vec![0.0; chunk],
@@ -507,6 +622,32 @@ impl Amp {
             cab: cabinet(rate),
             trim: db(design.trim_db),
         }
+    }
+
+    /// ⛔ **Turn the host's knobs** (TASK-648). Never allocates; at [`AmpTone::default`] the
+    /// amp is its voicing exactly — the tone stack's coefficients are the voicing's own (an
+    /// offset of nothing adds nothing) and no gain is multiplied in.
+    pub fn set_tone(&mut self, knobs: &AmpTone) {
+        if *knobs == self.knobs {
+            return;
+        }
+        self.knobs = *knobs;
+        let design = design(self.voice);
+        #[allow(clippy::cast_precision_loss)]
+        let over = self.rate * FACTOR as f64;
+        let fresh = tone(over, &shifted(design, knobs));
+        for (filter, new) in self.tone.iter_mut().zip(fresh) {
+            *filter = new.with_state(filter);
+        }
+        self.pre_gain = db(knobs.gain_db);
+        self.power.drive = design.power_drive * knobs.power_drive;
+        self.power.sag = design.sag * knobs.sag;
+    }
+
+    /// ⛔ Whether its built-in 4×12 is heard (TASK-648): a host that puts its own cabinet
+    /// after the amp turns it off. On by default.
+    pub fn set_cabinet(&mut self, on: bool) {
+        self.cab_on = on;
     }
 
     /// Back to silence, as new: every filter, history and envelope cleared.
@@ -531,7 +672,7 @@ impl Amp {
     /// In place: the stereo input's mono sum through the amp, its output on
     /// both sides. Any length (the two sides' shorter one); never allocates.
     pub fn process(&mut self, left: &mut [f32], right: &mut [f32]) {
-        self.process_with(left, right);
+        self.process_with(left, right, &mut |_| {});
     }
 
     /// ⛔ **The same, for a host whose samples are `f64`** (TASK-379:
@@ -539,18 +680,37 @@ impl Amp {
     /// amp without the rounding at either end: its output, rounded to `f32`,
     /// is [`Self::process`]'s bit for bit. Any length; never allocates.
     pub fn process_f64(&mut self, left: &mut [f64], right: &mut [f64]) {
-        self.process_with(left, right);
+        self.process_with(left, right, &mut |_| {});
     }
 
-    /// Both public paths: in chunks, flushing every [`FLUSH_EVERY`] samples.
-    fn process_with<S: Sample>(&mut self, left: &mut [S], right: &mut [S]) {
+    /// ⛔ **The same, with `pre` run at the oversampled rate before the tube stages**
+    /// (TASK-648): where a host puts its pedals, so their bends are anti-aliased by this
+    /// oversampler and cost no latency of their own. ⚠ After the voicing's tightening
+    /// high-pass and treble pre-emphasis, which run at the host's rate. With a `pre` that
+    /// does nothing this is [`Self::process_f64`] bit for bit.
+    pub fn process_f64_with(
+        &mut self,
+        left: &mut [f64],
+        right: &mut [f64],
+        pre: &mut dyn FnMut(&mut [f64]),
+    ) {
+        self.process_with(left, right, pre);
+    }
+
+    /// Every public path: in chunks, flushing every [`FLUSH_EVERY`] samples.
+    fn process_with<S: Sample>(
+        &mut self,
+        left: &mut [S],
+        right: &mut [S],
+        pre: &mut dyn FnMut(&mut [f64]),
+    ) {
         debug_assert_eq!(left.len(), right.len());
         let n = left.len().min(right.len());
         let mut start = 0;
         while start < n {
             let room = self.chunk.min(FLUSH_EVERY - self.since_flush);
             let end = (start + room).min(n);
-            self.run(&mut left[start..end], &mut right[start..end]);
+            self.run(&mut left[start..end], &mut right[start..end], pre);
             self.since_flush += end - start;
             if self.since_flush == FLUSH_EVERY {
                 self.flush();
@@ -561,7 +721,12 @@ impl Amp {
     }
 
     /// One chunk (at most `self.chunk` samples).
-    fn run<S: Sample>(&mut self, left: &mut [S], right: &mut [S]) {
+    fn run<S: Sample>(
+        &mut self,
+        left: &mut [S],
+        right: &mut [S],
+        pre: &mut dyn FnMut(&mut [f64]),
+    ) {
         let n = left.len();
         let mono = &mut self.mono[..n];
         for ((m, l), r) in mono.iter_mut().zip(left.iter()).zip(right.iter()) {
@@ -570,6 +735,14 @@ impl Amp {
         cascade(&mut self.pre, mono);
 
         let top = self.over.up(mono);
+        pre(top);
+        // ⚠ Only a host that turned Gain multiplies anything: the voicing's own staging is
+        // left untouched, bit for bit.
+        if self.pre_gain != 1.0 {
+            for v in top.iter_mut() {
+                *v *= self.pre_gain;
+            }
+        }
         for tube in &mut self.tubes {
             tube.run(top);
         }
@@ -578,7 +751,9 @@ impl Amp {
         self.over.down(&mut self.mono[..n]);
 
         let mono = &mut self.mono[..n];
-        cascade(&mut self.cab, mono);
+        if self.cab_on {
+            cascade(&mut self.cab, mono);
+        }
         for ((m, l), r) in mono.iter().zip(left.iter_mut()).zip(right.iter_mut()) {
             let y = S::narrow(ceiling(m * self.trim));
             *l = y;

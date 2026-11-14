@@ -158,7 +158,15 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        987,
+        // ⚠ +128 with the amp line raised to the amp-suite class (TASK-648): Wavelyne Amp Head's
+        // expert panel (Voltage, Rectifier, Supply Response, Mains, Ripple, Tremolo Depth and
+        // Rate); Wavelyne Cabinet's Cabinet, Room and the first microphone's Position, Level,
+        // Pan, Polarity and Solo, and Mic 2 to Mic 8 with nine each; Wavelyne Guitar Amp's input,
+        // tuner, pedalboard (compressor, wah, octave, boost, drive, fuzz, seven EQ bands), hosted
+        // chorus, doubler, delay and reverb, Sidechain and Limiter (Model, Gain, Bass, Mid, Treble,
+        // Presence, Master, Bright, Sag, Bias, Drive, Mic Type, Mic Distance, Room Blend and Mix
+        // were already labels). Translated in the fragment `m13-amp-suite.json`.
+        1_115,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

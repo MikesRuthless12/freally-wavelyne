@@ -49,6 +49,26 @@
 //! alignment for a ported box, a shelf for the baffle edge and a short tank for
 //! the room. Its free-air resonance is where its panel says it is, which is
 //! gated; its Thiele-Small parameters are not derived from a real driver.
+//!
+//! ## ⛔⛔ TASK-648: the amp line raised to the amp-suite class
+//!
+//! - **`Wavelyne Amp Head`** keeps its own circuit as *Classic Head* (the default, the sound
+//!   it always had) and gains the twenty-five heads of `wavelyne_amp::Head` — triode stages
+//!   solved from the tube equation, passive tone stacks solved as circuits (the nodal
+//!   solution the Classic's note above says it lacks), a push-pull power section with a
+//!   sagging, rippling supply — and the expert panel (voltage, rectifier, supply response,
+//!   mains, ripple, tremolo), which reaches the Classic too.
+//! - **`Wavelyne Cabinet`** gains twenty-six modelled cabinets beside its panel's own,
+//!   sixteen microphones at three positions, eight microphones at once, two rooms and a bass
+//!   and treble.
+//! - **`Wavelyne Guitar Amp`** becomes the suite: Handscore's two voicings and the
+//!   twenty-five heads, a pedalboard inside the amp's oversampler, a tuner on the one YIN, a
+//!   noise gate, the cabinets (`Wavelyne Cabinet`, hosted), and `Wavelyne Chorus`,
+//!   `Wavelyne Doubler`, `Wavelyne Delay` and `Wavelyne Spring` hosted after it — never a
+//!   second of any.
+//!
+//! ⛔ **Component-level only** (D8's standing rule): nothing is measured, captured or matched
+//! from a real amplifier, cabinet or pedal, and there is still no impulse response anywhere.
 
 mod amp_head;
 mod cabinet;
@@ -93,9 +113,129 @@ mod tests {
         let it = registry::find("guitar_amp").expect("in the roster");
         assert_eq!(it.params.len(), guitar::COUNT);
         assert_eq!(it.params[guitar::MODEL].id, "model");
-        assert_eq!(it.params[guitar::MODEL].choices, ["Crunch", "High Gain"]);
+        // ⚠ TASK-648 put the twenty-five heads after them: Handscore's two keep their places.
+        assert_eq!(&it.params[guitar::MODEL].choices[..2], ["Crunch", "High Gain"]);
         assert_eq!(it.params[guitar::INPUT].id, "input");
         assert_eq!(it.params[guitar::OUTPUT].id, "output");
+
+        // ⛔ TASK-648's controls, each where its constant says.
+        for (index, id) in [
+            (amp_head::MODEL, "model"),
+            (amp_head::VOLTAGE, "voltage"),
+            (amp_head::RECTIFIER, "rectifier"),
+            (amp_head::SUPPLY, "supply"),
+            (amp_head::MAINS, "mains"),
+            (amp_head::RIPPLE, "ripple"),
+            (amp_head::TREMOLO_DEPTH, "tremolo_depth"),
+            (amp_head::TREMOLO_RATE, "tremolo_rate"),
+        ] {
+            assert_eq!(registry::find("amp_head").expect("in the roster").params[index].id, id);
+        }
+        let it = registry::find("cabinet").expect("in the roster");
+        for (index, id) in [
+            (cabinet::CABINET, "cabinet"),
+            (cabinet::MIC_POSITION, "mic_position"),
+            (cabinet::MIC_LEVEL, "mic_level"),
+            (cabinet::MIC_PAN, "mic_pan"),
+            (cabinet::MIC_POLARITY, "mic_polarity"),
+            (cabinet::MIC_SOLO, "mic_solo"),
+            (cabinet::ROOM, "room"),
+            (cabinet::BASS, "bass"),
+            (cabinet::TREBLE, "treble"),
+        ] {
+            assert_eq!(it.params[index].id, id);
+        }
+        for m in 0..cabinet::EXTRA_MICS {
+            let n = m + 2;
+            let base = cabinet::EXTRA + m * cabinet::PER_MIC;
+            for (offset, suffix) in [
+                (cabinet::X_MIC, ""),
+                (cabinet::X_CABINET, "_cabinet"),
+                (cabinet::X_POSITION, "_position"),
+                (cabinet::X_DISTANCE, "_distance"),
+                (cabinet::X_LEVEL, "_level"),
+                (cabinet::X_PAN, "_pan"),
+                (cabinet::X_DELAY, "_delay"),
+                (cabinet::X_POLARITY, "_polarity"),
+                (cabinet::X_SOLO, "_solo"),
+            ] {
+                assert_eq!(it.params[base + offset].id, format!("mic{n}{suffix}"));
+            }
+        }
+        let it = registry::find("guitar_amp").expect("in the roster");
+        for (index, id) in [
+            (guitar::GAIN, "gain"),
+            (guitar::BASS, "bass"),
+            (guitar::MID, "mid"),
+            (guitar::TREBLE, "treble"),
+            (guitar::PRESENCE, "presence"),
+            (guitar::MASTER, "master"),
+            (guitar::BRIGHT, "bright"),
+            (guitar::SAG, "sag"),
+            (guitar::BIAS, "bias"),
+            (guitar::VOLTAGE, "voltage"),
+            (guitar::RECTIFIER, "rectifier"),
+            (guitar::SUPPLY, "supply"),
+            (guitar::MAINS, "mains"),
+            (guitar::RIPPLE, "ripple"),
+            (guitar::TREMOLO_DEPTH, "tremolo_depth"),
+            (guitar::TREMOLO_RATE, "tremolo_rate"),
+            (guitar::INPUT_CHANNEL, "input_channel"),
+            (guitar::NOISE_GATE, "noise_gate"),
+            (guitar::GATE_THRESHOLD, "gate_threshold"),
+            (guitar::TUNER, "tuner"),
+            (guitar::TUNING, "tuning"),
+            (guitar::REFERENCE_PITCH, "reference_pitch"),
+            (guitar::TUNER_TRANSPOSE, "tuner_transpose"),
+            (guitar::REFERENCE_TONE, "reference_tone"),
+            (guitar::COMPRESSOR, "compressor"),
+            (guitar::COMPRESSION, "compression"),
+            (guitar::COMPRESSOR_LEVEL, "compressor_level"),
+            (guitar::WAH, "wah"),
+            (guitar::WAH_PEDAL, "wah_pedal"),
+            (guitar::WAH_SENSITIVITY, "wah_sensitivity"),
+            (guitar::OCTAVE, "octave"),
+            (guitar::OCTAVE_MIX, "octave_mix"),
+            (guitar::BOOST, "boost"),
+            (guitar::BOOST_LEVEL, "boost_level"),
+            (guitar::DRIVE_PEDAL, "drive_pedal"),
+            (guitar::DRIVE_TYPE, "drive_type"),
+            (guitar::DRIVE, "drive"),
+            (guitar::DRIVE_TONE, "drive_tone"),
+            (guitar::DRIVE_LEVEL, "drive_level"),
+            (guitar::FUZZ_PEDAL, "fuzz_pedal"),
+            (guitar::FUZZ_TYPE, "fuzz_type"),
+            (guitar::FUZZ, "fuzz"),
+            (guitar::FUZZ_TONE, "fuzz_tone"),
+            (guitar::FUZZ_LEVEL, "fuzz_level"),
+            (guitar::EQ_PEDAL, "eq_pedal"),
+            (guitar::EQ_FIRST, "eq_100"),
+            (guitar::EQ_FIRST + 6, "eq_6400"),
+            (guitar::CHORUS_PEDAL, "chorus_pedal"),
+            (guitar::CHORUS_RATE, "chorus_rate"),
+            (guitar::CHORUS_DEPTH, "chorus_depth"),
+            (guitar::CHORUS_MIX, "chorus_mix"),
+            (guitar::DOUBLER, "doubler"),
+            (guitar::DOUBLER_WIDTH, "doubler_width"),
+            (guitar::DOUBLER_MIX, "doubler_mix"),
+            (guitar::DELAY_PEDAL, "delay_pedal"),
+            (guitar::DELAY_TIME, "delay_time"),
+            (guitar::DELAY_FEEDBACK, "delay_feedback"),
+            (guitar::DELAY_MIX, "delay_mix"),
+            (guitar::REVERB_PEDAL, "reverb_pedal"),
+            (guitar::REVERB_DECAY, "reverb_decay"),
+            (guitar::REVERB_MIX, "reverb_mix"),
+            (guitar::CABINET, "cabinet"),
+            (guitar::MIC_TYPE, "mic_type"),
+            (guitar::MIC_POSITION, "mic_position"),
+            (guitar::MIC_DISTANCE, "mic_distance"),
+            (guitar::ROOM_BLEND, "room_blend"),
+            (guitar::SIDECHAIN, "sidechain"),
+            (guitar::LIMITER, "limiter"),
+            (guitar::MIX, "mix"),
+        ] {
+            assert_eq!(it.params[index].id, id);
+        }
     }
 
     #[test]
