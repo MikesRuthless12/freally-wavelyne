@@ -52,7 +52,7 @@ use controls::{
 };
 use crossover::Splitter;
 use modulation::{Modulation, Step, STEPS};
-use styles::{Corner, CornerSettings, HarmonicsSettings, FACTORS, STYLES, TICK};
+use styles::{Corner, CornerSettings, HarmonicsSettings, FACTORS, HARMONICS, STYLES, TICK};
 
 /// The flat Q every simple filter here uses.
 const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
@@ -446,9 +446,9 @@ pub(crate) fn random_styles(seed: u64) -> [(usize, f64); MAX_BANDS * CORNERS] {
             // ⚠ Never the Harmonics style: a randomise is a reach for colours, and the basis
             // with its four dials is a deliberate choice.
             #[allow(clippy::cast_precision_loss)]
-            let style = 1 + stream.below((STYLES.len() - 1) as u64);
+            let drawn = stream.below((STYLES.len() - 1) as u64);
             #[allow(clippy::cast_precision_loss)]
-            let value = style as f64;
+            let value = (HARMONICS + 1) as f64 + drawn as f64;
             out[band_index * CORNERS + corner] = (band(band_index, field), value);
         }
     }

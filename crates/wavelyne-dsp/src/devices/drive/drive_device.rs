@@ -188,12 +188,12 @@ const fn plain(first: Kernel, offset: f64, gain_db: f64) -> Circuit {
 /// code below and the table's row is never read; the fatten's row is its saturation stage.
 const CIRCUIT_TABLE: [Circuit; 7] = [
     plain(Kernel::symmetric(Law::Curve(Curve::Cubic)), 0.0, 0.0),
-    // A valve tape-machine preamp built for a lot of gain: the smoothest knee of the table,
-    // a little valve compression, the top eased.
+    // A valve tape-machine preamp built for a lot of gain: the softest knee of the table (the
+    // gentlest break-up of the five), a little valve compression, the top eased.
     Circuit {
         squash: 0.25,
         post: [band(Shape::HighShelf, 9_000.0, 0.7, -1.5), None],
-        ..plain(Kernel::asymmetric(Law::Algebraic, 1.25, 0.85), 0.05, 6.0)
+        ..plain(Kernel::asymmetric(Law::Rational, 1.25, 0.85), 0.05, 6.0)
     },
     // A transformer-coupled console channel: the lows drive the iron, the iron keeps some of
     // them; an airy top. Iron is symmetric — odd harmonics.

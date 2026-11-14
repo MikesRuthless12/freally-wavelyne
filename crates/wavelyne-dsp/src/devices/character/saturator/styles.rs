@@ -26,7 +26,8 @@
 
 use crate::devices::drive::kernels::{Kernel, Law, Stage};
 use crate::devices::drive::OversamplerBank;
-use crate::filter::{Band, DcBlocker, OnePole, Shape, Svf};
+use crate::devices::DryPath;
+use crate::filter::{Band, DcBlocker, Hilbert, OnePole, Shape, Svf};
 use crate::freqshift::Shifter;
 use crate::shaper::Curve;
 
@@ -91,7 +92,8 @@ pub(crate) enum Special {
 pub(crate) struct Voice {
     /// Its name — the selector's label.
     pub(crate) name: &'static str,
-    /// Its family.
+    /// Its family. ⚠ What the face groups the list by (TASK-654); read by the tests until then.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) family: Family,
     /// The internal gain into the first stage at a drive of 0 dB, in decibels.
     gain_db: f64,
@@ -648,6 +650,12 @@ pub(crate) struct Corner {
     tone: Svf,
     /// Its normalising level.
     level: f64,
+    /// ⛔ The quadrature pair the level reads the signal's envelope through.
+    hilbert: Hilbert,
+    /// The level, delayed by as long as the oversampler takes to hand a sample to the curve.
+    level_delay: DryPath,
+    /// The delayed levels of the tick.
+    levels: Vec<f64>,
     /// ⛔ The compensation as last measured: the style and the drive it was measured for.
     compensated: (usize, u64, f64),
     /// The working buffer.
@@ -680,6 +688,9 @@ impl Default for Corner {
             envelope: OnePole::default(),
             tone: Svf::default(),
             level: 0.0,
+            hilbert: Hilbert::new(),
+            level_delay: DryPath::default(),
+            levels: Vec::new(),
             compensated: (usize::MAX, 0, 1.0),
             scratch: Vec::new(),
         }
@@ -700,6 +711,10 @@ impl Corner {
         for (diffuser, seconds) in self.smear.iter_mut().zip(SMEAR_SECONDS) {
             *diffuser = crate::delay::AllPass::new(seconds * rate + 2.0, 0.6);
         }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let longest = crate::oversample::Oversampler::kernel_latency_at(16).ceil() as usize + 2;
+        self.level_delay.prepare(longest);
+        self.levels = vec![LEVEL_FLOOR; TICK];
         self.scratch = vec![0.0; TICK];
         self.envelope = OnePole::from_time(0.03, rate);
         self.configured = (usize::MAX, usize::MAX);
@@ -735,6 +750,8 @@ impl Corner {
         self.envelope.reset();
         self.tone.reset();
         self.level = 0.0;
+        self.hilbert.reset();
+        self.level_delay.reset();
         let voice = STYLES[self.configured.0.min(STYLES.len() - 1)];
         for stage in &mut self.stages {
             stage.prime(voice.bias);
@@ -943,16 +960,21 @@ impl Corner {
     }
 
     /// ⛔⛔ **The Harmonics style — the device before it had bands**, every step the old
-    /// `Saturator::process`'s, in its order, but one: where the normalising level is followed.
+    /// `Saturator::process`'s, in its order, but one: what the normalising level follows.
     ///
-    /// ⚠ **The level is followed at the rate the curve runs, not at the base rate** (TASK-641,
-    /// an upgrade on purpose). The old device followed the peaks of the base-rate samples and
-    /// held that scale for the eight oversampled ones: a 3.1 kHz tone's sampled peaks rise and fall
-    /// with where the samples happen to land, a beat that is no harmonic of the tone, and the
-    /// scale carried it into the harmonics — a tone came out with components at −63 dB that no
-    /// amount of oversampling moved. Followed on the oversampled signal, with the same time
-    /// constant, the scale meets every peak where it is. An old project differs from what it
-    /// rendered by a whisper (`a_project_from_before_the_bands_renders_within_a_whisper_of_what_it_did`).
+    /// ⚠ **The level follows the signal's envelope, not its sampled peaks** (TASK-641, an
+    /// upgrade on purpose). The old device held the peaks of the base-rate samples, and a 3.1 kHz
+    /// tone's sampled peaks rise and fall with where the samples happen to land — a beat that is
+    /// no harmonic of the tone — while the hold's corner, where a rising peak overtakes the
+    /// decaying level, is a kink in the scale. The scale multiplies the harmonics back up, so both
+    /// came out as components at −63 dB that no amount of oversampling moved. The envelope of the
+    /// quadrature pair, `√(I² + Q²)`, is the amplitude itself — constant for a steady tone, so
+    /// there is nothing to beat and no corner — and it is floored at the sample's own magnitude,
+    /// so a transient the pair has not caught up with still cannot drive the basis past its range
+    /// (on a steady tone the two only graze, at its peaks). An old project differs from what it
+    /// rendered by a whisper, or — where its Bias already pushed the basis past its range, and the
+    /// seventh order grows sevenfold there — by a little more
+    /// (`a_project_from_before_the_bands_renders_close_to_what_it_did`).
     fn harmonics(
         &mut self,
         input: &[f64],
@@ -964,25 +986,31 @@ impl Corner {
         let factor = FACTORS[choice];
         let h = set.harmonics;
         self.tone.set_coefficients(h.tone);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let kernel_late = crate::oversample::Oversampler::kernel_latency_at(factor).round() as usize;
+        self.level_delay.set_delay(kernel_late);
         for index in 0..n {
             let sensed = self.envelope.process(input[index].abs());
             let moved = set.drive * (1.0 + h.dynamics * sensed * 2.0);
-            self.scratch[index] = self.tone.process(input[index]) * moved;
+            let pre = self.tone.process(input[index]) * moved;
+            let (in_phase, quadrature) = self.hilbert.process(pre);
+            let envelope = in_phase.hypot(quadrature).max(pre.abs());
+            self.level = crate::filter::flush_denormal(
+                self.level.max(envelope) * SATURATOR_LEVEL_DECAY
+                    + envelope * (1.0 - SATURATOR_LEVEL_DECAY),
+            );
+            self.scratch[index] = pre;
+            // ⚠ Floored AFTER the delay too: the line starts empty, and a scale of zero is a
+            // divide by zero.
+            self.levels[index] = self.level_delay.tick(self.level).max(LEVEL_FLOOR);
         }
+        let levels = &self.levels[..n];
         let basis = h.basis;
-        // ⛔ The same time constant at the rate it runs.
-        #[allow(clippy::cast_precision_loss)]
-        let decay = SATURATOR_LEVEL_DECAY.powf(1.0 / factor as f64);
-        let level = &mut self.level;
         self.bank.run(choice, &mut self.scratch[..n], |run| {
-            for sample in run.iter_mut() {
-                let magnitude = sample.abs();
-                *level = crate::filter::flush_denormal(
-                    level.max(magnitude) * decay + magnitude * (1.0 - decay),
-                );
-                // ⚠ Floored: a scale of zero is a divide by zero.
-                let scale = level.max(LEVEL_FLOOR);
-                *sample = basis.shape(*sample / scale) * scale;
+            for (group, scale) in run.chunks_mut(factor).zip(levels) {
+                for sample in group {
+                    *sample = basis.shape(*sample / scale) * scale;
+                }
             }
         });
         for (out, sample) in output.iter_mut().zip(&self.scratch[..n]) {
@@ -1066,8 +1094,11 @@ mod tests {
                     mean.sqrt()
                 };
                 let db = crate::level::to_db(rms(&out[12_000..]) / rms(&input[12_000..]));
+                // ⚠ Seven decibels: the compensation measures the curves, and a power stage's
+                // sag (the amp styles') takes up to a further seven off when pushed to the top —
+                // it is what sag is.
                 assert!(
-                    db.abs() < 6.0,
+                    db.abs() < 7.0,
                     "{} at {drive} dB answered a −12 dBFS tone at {db:.1} dB",
                     voice.name
                 );

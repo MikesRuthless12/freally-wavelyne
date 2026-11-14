@@ -40,8 +40,6 @@ pub(crate) enum Law {
     Exponential,
     /// `x / (1 + |x|)` — the softest, slowest approach to its limit.
     Rational,
-    /// `sin x` — a sine fold: it bends back past `π/2` rather than flattening.
-    Sine,
     /// `|x|` — a full-wave rectifier: the octave up. ⚠ Its slope at zero is ±1, not 1.
     FullWave,
 }
@@ -54,7 +52,6 @@ impl Law {
             Self::Algebraic => x / x.mul_add(x, 1.0).sqrt(),
             Self::Exponential => (1.0 - (-x.abs()).exp()).copysign(x),
             Self::Rational => x / (1.0 + x.abs()),
-            Self::Sine => x.sin(),
             Self::FullWave => x.abs(),
         }
     }
@@ -67,11 +64,6 @@ impl Law {
             Self::Exponential => x.abs() + (-x.abs()).exp() - 1.0,
             // ⚠ `ln_1p` keeps the digits a quiet signal would lose in `ln(1 + |x|)`.
             Self::Rational => x.abs() - x.abs().ln_1p(),
-            // ⚠ `1 − cos x` written as `2·sin²(x/2)`, which keeps its digits near zero.
-            Self::Sine => {
-                let half = (0.5 * x).sin();
-                2.0 * half * half
-            }
             Self::FullWave => 0.5 * x * x.abs(),
         }
     }
@@ -158,11 +150,6 @@ impl Stage {
         }
     }
 
-    /// The curve it runs.
-    pub(crate) const fn kernel(&self) -> Kernel {
-        self.kernel
-    }
-
     /// ⚠ Change the curve, the history re-evaluated under it: a cached antiderivative of
     /// another function is a spike on the next sample.
     pub(crate) fn set_kernel(&mut self, kernel: Kernel) {
@@ -202,7 +189,7 @@ mod tests {
     use super::*;
 
     /// Every law the table holds.
-    const LAWS: [Law; 10] = [
+    const LAWS: [Law; 9] = [
         Law::Curve(Curve::HardClip),
         Law::Curve(Curve::Cubic),
         Law::Curve(Curve::Tanh),
@@ -211,7 +198,6 @@ mod tests {
         Law::Algebraic,
         Law::Exponential,
         Law::Rational,
-        Law::Sine,
         Law::FullWave,
     ];
 
@@ -219,11 +205,10 @@ mod tests {
     fn each_law_is_its_formula() {
         // ⛔ TASK-641's *each curve against its formula*: the closed forms, written out here a
         // second time on purpose, so a kernel that drifted from what its doc says fails.
-        let formulas: [(Law, fn(f64) -> f64); 5] = [
+        let formulas: [(Law, fn(f64) -> f64); 4] = [
             (Law::Algebraic, |x| x / (1.0 + x * x).sqrt()),
             (Law::Exponential, |x| x.signum() * (1.0 - (-x.abs()).exp())),
             (Law::Rational, |x| x / (1.0 + x.abs())),
-            (Law::Sine, f64::sin),
             (Law::FullWave, f64::abs),
         ];
         for (law, formula) in formulas {

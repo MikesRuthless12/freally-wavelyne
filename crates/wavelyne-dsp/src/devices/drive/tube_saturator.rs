@@ -136,13 +136,13 @@ impl ValveChannel {
     }
 
     /// ⛔ **The circuit's hiss**, riding on what passes through: full once anything louder than
-    /// −80 dBFS is there, gone in silence — a silent track never hisses.
+    /// −120 dBFS is there, gone in silence — a silent track never hisses.
     fn hiss(&mut self, input: f64) -> f64 {
         self.activity = crate::filter::flush_denormal(input.abs().max(self.activity * self.fall));
         if self.activity < 1e-9 {
             return 0.0;
         }
-        let open = (self.activity / 1e-4).min(1.0);
+        let open = (self.activity / 1e-6).min(1.0);
         // ⚠ A uniform draw's RMS is its peak over √3.
         self.hiss.bipolar() * level::from_db(HISS_INPUT_DB) * 3.0_f64.sqrt() * open
     }
@@ -263,13 +263,17 @@ fn valve_channel(
     let meter_pole = (-1.0 / (0.3 * rate)).exp();
     for sample in lane.iter_mut() {
         let mut x = *sample;
-        // ⚠ The hiss is the input stage's own, so the mic input's extra gain lifts it too.
+        if set.mic {
+            x = valve.mic[0].process(x);
+            x = valve.mic[1].process(x);
+        }
+        // ⚠ The hiss is the input stage's own: after the source has loaded the input, before the
+        // mic input's extra gain, which lifts it ten decibels over the line's.
         if set.noise {
             x += valve.hiss(*sample);
         }
         if set.mic {
-            x = valve.mic[0].process(x);
-            x = valve.mic[1].process(x) * mic_gain;
+            x *= mic_gain;
         }
         let driving = (x * set.drive).powi(2);
         valve.meter = crate::filter::flush_denormal(meter_pole.mul_add(valve.meter - driving, driving));
