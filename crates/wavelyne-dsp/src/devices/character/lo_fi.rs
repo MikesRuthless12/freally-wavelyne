@@ -3553,6 +3553,66 @@ mod tests {
     }
 
     #[test]
+    fn silence_stays_silent_with_every_module_moving_and_the_dither_on() {
+        // ⛔⛔ **TASK-647's Verify: silence stays silent.** The dither rides on the input's
+        // activity, as it always did, so a crushed, dithered chain with every module on and
+        // moving, every noise source up and the echo carrying all five modules answers silence
+        // with silence ...
+        let mut it = device("lo_fi");
+        for (index, value) in [
+            (CRUSH, 1.0),
+            (BITS, 8.0),
+            (DITHER, 1.0),
+            (SAMPLE_RATE, 8_000.0),
+            (CRUSH_MOVEMENT, 100.0),
+            (SURFACE_MOVEMENT, 100.0),
+            (DRIFT_MOVEMENT, 100.0),
+            (GRIT, 1.0),
+            (GRIT_DRIVE, 12.0),
+            (GRIT_MOVEMENT, 100.0),
+            (AMBIENCE, 1.0),
+            (AMBIENCE_MOVEMENT, 100.0),
+            (LOSS, 1.0),
+            (WANDER, 60.0),
+            (CODEC, 60.0),
+            (LOSS_MOVEMENT, 100.0),
+            (NOISE_BED, 1.0),
+            (NOISE_LEVEL, -20.0),
+            (CRACKLE, -30.0),
+            (SCRATCHES, 60.0),
+            (HUM, -40.0),
+            (MOTOR_RUMBLE, -40.0),
+            (ECHO_MIX, 50.0),
+            (ECHO_FEEDBACK, 60.0),
+            (ECHO_LOOP, 31.0),
+        ] {
+            it.set_param(index, value);
+        }
+        let out = render(it.as_mut(), &vec![0.0; 96_000], 128);
+        assert!(
+            out.iter().all(|sample| *sample == 0.0),
+            "silence came out at {}",
+            peak(&out)
+        );
+        // ... and once a signal has gone, the dither goes with it: the crushed tail ends in
+        // true silence, never in a bed of dither.
+        let mut it = device("lo_fi");
+        alone(it.as_mut(), 3);
+        it.set_param(BITS, 8.0);
+        it.set_param(DITHER, 1.0);
+        let mut input = sine(330.0, 0.4, 12_000, GATE_RATE);
+        input.resize(5 * 48_000, 0.0);
+        let out = render(it.as_mut(), &input, 128);
+        assert!(peak(&out[1_000..12_000]) > 0.1, "the crush passed nothing");
+        let tail = &out[4 * 48_000..];
+        assert!(
+            tail.iter().all(|sample| *sample == 0.0),
+            "the dither outlived the signal at {}",
+            peak(tail)
+        );
+    }
+
+    #[test]
     fn every_module_moves_on_its_own_seeded_movement() {
         let input = sine(330.0, 0.4, 48_000, GATE_RATE);
         for (power, index, setup) in [
@@ -3567,18 +3627,27 @@ mod tests {
             (4, AMBIENCE_MOVEMENT, vec![(AMBIENCE, 1.0)]),
             (5, LOSS_MOVEMENT, vec![(DROPOUTS, 60.0), (WANDER, 60.0)]),
         ] {
-            let run = |movement: f64| -> Vec<f64> {
+            let run = |movement: f64, seed: f64| -> Vec<f64> {
                 let mut it = device("lo_fi");
                 alone(it.as_mut(), power);
                 for (control, value) in &setup {
                     it.set_param(*control, *value);
                 }
                 it.set_param(index, movement);
+                it.set_param(SEED, seed);
                 render(it.as_mut(), &input, 128)
             };
+            let moving = run(100.0, 3.0);
             assert!(
-                apart(&run(0.0), &run(100.0)) > 1e-4,
+                apart(&run(0.0, 3.0), &moving) > 1e-4,
                 "movement {index} moved nothing"
+            );
+            // ⛔ Its own seeded movement: the same seed re-renders it identically, another seed
+            // moves it another way.
+            assert_eq!(moving, run(100.0, 3.0), "movement {index} is not seeded");
+            assert!(
+                apart(&moving, &run(100.0, 4.0)) > 1e-6,
+                "movement {index} ignored the seed"
             );
         }
         // ⚠ A movement is smooth and stays in its range.

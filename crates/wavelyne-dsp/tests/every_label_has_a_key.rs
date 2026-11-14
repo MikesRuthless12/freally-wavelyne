@@ -158,15 +158,15 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 Hold, LFO 1's Mode, Phase, Rise and Delay, and Macro 1 to Macro 8 (Voices,
         // Glide, Oversampling, Velocity, Level and Envelope 1's and LFO 1's others were already
         // labels). Translated in the fragment `m14-wavetable-core.json`, merged by the coordinator.
-        // ⚠ +177 with Phase M13's C6 (TASK-646, 647, 652): Wavelyne Pitch Delay's splice, offsets,
+        // ⚠ +179 with Phase M13's C6 (TASK-646, 647, 652): Wavelyne Pitch Delay's splice, offsets,
         // routing, gate/duck, grains, stretch, morph, shapes, slots, compressor, Octave, the
-        // density and size sprays, Size Lock and Grain Mix (25);
+        // density and size sprays, Size Lock, Grain Mix and Offset Lock (26);
         // Wavelyne Lo-Fi's six modules, finishing section and echo (73); Wavelyne Stutter's
-        // sequencer and nineteen lanes (79). Translated in the fragment
+        // sequencer, nineteen lanes and Scratch Position (80). Translated in the fragment
         // `m13-pitchdelay-lofi-stutter.json`, merged by the coordinator. (Stretch, Retrigger,
         // Compressor, Hum, Drift, Grit, Era, Soft Clip, Varispeed, Echo Time, Mix Law, Stop Time and
         // Mod Depth are also in other builders' fragments: thirteen shared keys.)
-        1_164,
+        1_166,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

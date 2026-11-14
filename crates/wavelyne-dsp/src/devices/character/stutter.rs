@@ -9,10 +9,11 @@
 //   always rendered.
 // - **The step lanes**: nineteen effect lanes in series (the order its own data), each a row of
 //   up to 32 steps whose blocks switch the lane on: Repeat (a looper whose size, speed and pitch
-//   ramp, nine direction patterns, decay, scatter, an endless capture), Reverse, Gate (a pattern
-//   inside the block), Tape Stop (four orders), Half Time (a granular stretch, seven windows),
-//   Scratch (three fader patterns), Pitch (the splice engine), Shuffle (random slices: shuffled,
-//   repeated, reversed), Ring, Crush (the lo-fi's crusher), Distortion, Filter (`Wavelyne
+//   ramp, nine direction patterns, decay, scatter, captured each block, endless or from just
+//   before the block, held so it outlasts the rolling ring), Reverse, Gate (a pattern inside the
+//   block), Tape Stop (four orders), Half Time (a granular stretch, seven windows), Scratch (four
+//   strokes or by hand, three fader patterns), Pitch (the splice engine), Shuffle (random slices:
+//   shuffled, repeated, reversed), Ring, Crush (the lo-fi's crusher), Distortion, Filter (`Wavelyne
 //   Filter` hosted, crossfaded with a vowel formant), Phaser (`Wavelyne Phaser`), Modulation
 //   (`Wavelyne Chorus` or `Wavelyne Flanger`), Delay (`Wavelyne Delay`), Reverb (`Wavelyne
 //   Reverb`), Tuned (a chord of tuned combs), Spectral (filtered lines) and Level (volume, gain,
@@ -220,9 +221,11 @@ pub(super) const LEVEL_PAN: usize = 89;
 pub(super) const LEVEL_WIDTH: usize = 90;
 /// Its limiter.
 pub(super) const LEVEL_LIMITER: usize = 91;
+/// Where a Manual scratch pulls the record to, a share of its amount.
+pub(super) const SCRATCH_POSITION: usize = 92;
 /// How many controls it has.
 #[cfg(test)]
-pub(super) const COUNT: usize = LEVEL_LIMITER + 1;
+pub(super) const COUNT: usize = SCRATCH_POSITION + 1;
 
 /// How many bars `Wavelyne Stutter`'s ring holds. ⚠ § 2 asks for four.
 const STUTTER_BARS: f64 = 4.0;
@@ -247,6 +250,10 @@ pub(crate) const PATTERNS: usize = 12;
 
 /// How long a lane's own ring is, in seconds.
 const LANE_RING_S: f64 = 2.5;
+
+/// ⛔ How long the repeat's ring is, in seconds: a whole bar at 30 BPM, so the longest repeat
+/// it offers fits at any tempo a project plays at (one longer is shortened to the ring).
+const REPEAT_RING_S: f64 = 8.5;
 
 /// The lanes by number.
 mod lane {
@@ -322,7 +329,13 @@ pub(crate) fn lane_controls(which: usize) -> &'static [usize] {
         &[GATE_PATTERN, GATE_RATE, GATE_SMOOTH],
         &[STOP_TIME, START_TIME, STOP_ORDER, STOP_CURVE],
         &[STRETCH_SPEED, STRETCH_GRAIN, STRETCH_JITTER, STRETCH_WINDOW],
-        &[SCRATCH_AMOUNT, SCRATCH_SPEED, SCRATCH_CURVE, SCRATCH_FADER],
+        &[
+            SCRATCH_AMOUNT,
+            SCRATCH_SPEED,
+            SCRATCH_CURVE,
+            SCRATCH_FADER,
+            SCRATCH_POSITION,
+        ],
         &[PITCH_SHIFT, PITCH_GLIDE],
         &[
             SHUFFLE_MIN,
@@ -851,6 +864,12 @@ struct Looper {
     backward: bool,
     /// Whether anything has been captured (for the endless capture).
     captured: bool,
+    /// ⛔ Whether the ring holds what it caught: nothing is written to it, so a repeat longer
+    /// than the rolling ring, or an endless one blocks later, still reads its capture.
+    held: bool,
+    /// ⛔ The repeat's ring's own clock, in samples written to it — what `origin` is counted
+    /// in. It stands still while the ring is held.
+    head: f64,
 }
 
 /// The shuffler's state.
@@ -907,6 +926,8 @@ struct Lanes {
     gate: f64,
     /// The scratch's last pull and fader gain.
     scratch: (f64, f64),
+    /// ⛔ Where a Manual scratch has the record now, slewed toward its Scratch Position.
+    scratch_hand: f64,
     /// The ring's carrier phases and its LFO's.
     ring: ([f64; CHANNELS], f64),
     /// The ring's follower.
@@ -954,6 +975,7 @@ impl Lanes {
             shuffler: Shuffler::default(),
             gate: 0.0,
             scratch: (0.0, 0.0),
+            scratch_hand: 0.0,
             ring: ([0.0, 0.0], 0.0),
             ring_follow: Follower::new(Detection::Peak, 0.005, 0.1, 48_000.0),
             crusher: Crusher::default(),
@@ -975,9 +997,18 @@ impl Lanes {
     fn prepare(&mut self, sample_rate: f64) {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let ring = (LANE_RING_S * sample_rate) as usize + 64;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let repeat_ring = (REPEAT_RING_S * sample_rate) as usize + 64;
         self.rings = CAPTURING
             .iter()
-            .map(|_| [DelayLine::new(ring), DelayLine::new(ring)])
+            .map(|which| {
+                let length = if *which == lane::REPEAT {
+                    repeat_ring
+                } else {
+                    ring
+                };
+                [DelayLine::new(length), DelayLine::new(length)]
+            })
             .collect();
         // ⚠ Each comb's line is built for the lowest note the lane offers (24, 32.7 Hz, and an
         // octave below it for the chords that reach down), so tuning one never grows it.
@@ -1041,6 +1072,7 @@ impl Lanes {
         self.shuffler = Shuffler::default();
         self.gate = 0.0;
         self.scratch = (0.0, 0.0);
+        self.scratch_hand = 0.0;
         self.ring = ([0.0, 0.0], 0.0);
         self.ring_follow.reset();
         self.crusher.reset();
@@ -1771,9 +1803,20 @@ impl Stutter {
             // pattern keeps ringing out past its block.
             if !any && self.lanes.gains[which] <= 0.0 && !(send && used) {
                 if let Some(ring) = capturing {
-                    for (l, r) in left.iter().zip(right.iter()) {
-                        self.lanes.rings[ring][0].write(*l);
-                        self.lanes.rings[ring][1].write(*r);
+                    // ⛔ The repeat out of its block lets go of its capture (unless it is
+                    // endless), and its ring's clock counts only what is written.
+                    let looping = which == lane::REPEAT;
+                    if looping && self.params.index_at(REPEAT_CAPTURE) != 1 {
+                        self.lanes.looper.held = false;
+                    }
+                    if !(looping && self.lanes.looper.held) {
+                        for (l, r) in left.iter().zip(right.iter()) {
+                            self.lanes.rings[ring][0].write(*l);
+                            self.lanes.rings[ring][1].write(*r);
+                        }
+                        if looping {
+                            self.lanes.looper.head += frames_of(take);
+                        }
                     }
                 }
                 continue;
@@ -1819,12 +1862,30 @@ impl Stutter {
                 | lane::PITCH
                 | lane::SHUFFLE => {
                     let ring = capturing.unwrap_or(0);
+                    let looping = which == lane::REPEAT;
                     for piece in 0..take {
-                        let now = start_now + piece as f64;
-                        self.lanes.rings[ring][0].write(left[piece]);
-                        self.lanes.rings[ring][1].write(right[piece]);
+                        // ⛔ The repeat's ring keeps its own clock: while it holds what it
+                        // caught nothing is written and its clock stands still.
+                        let now = if looping {
+                            let looper = &mut self.lanes.looper;
+                            if !looper.held {
+                                self.lanes.rings[ring][0].write(left[piece]);
+                                self.lanes.rings[ring][1].write(right[piece]);
+                                looper.head += 1.0;
+                            }
+                            looper.head
+                        } else {
+                            self.lanes.rings[ring][0].write(left[piece]);
+                            self.lanes.rings[ring][1].write(right[piece]);
+                            start_now + piece as f64
+                        };
                         let event = events[piece];
                         if !event.active && gains[piece] <= 0.0 {
+                            // ⚠ Out of its block the repeat lets go of its capture — unless it
+                            // is endless, which never recaptures.
+                            if looping && self.params.index_at(REPEAT_CAPTURE) != 1 {
+                                self.lanes.looper.held = false;
+                            }
                             out[0][piece] = left[piece];
                             out[1][piece] = right[piece];
                             continue;
@@ -2267,12 +2328,20 @@ impl Stutter {
                 let speed_end = self.lane_value(which, 4, event, envelope);
                 let pattern = self.lane_value(which, 5, event, envelope).round().max(0.0) as usize;
                 let scatter = self.lane_value(which, 6, event, envelope) / 100.0;
-                let endless = self.lane_value(which, 7, event, envelope) >= 0.5;
+                // ⛔ Each Block captures from the block's start, Endless never recaptures, and
+                // Previous replays what came just before the block (the hold of the last bar).
+                let capture = self.lane_value(which, 7, event, envelope).round();
+                let endless = (capture - 1.0).abs() < 0.5;
+                let previous = capture >= 1.5;
+                // ⚠ Never longer than the ring holds (a bar below 30 BPM).
+                let room = self.lanes.rings[ring][0].max_delay() - 8.0;
+                let (size, end) = (size.min(room), end.min(room));
                 let seed = Self::mixed(self.seed());
                 let mut looper = self.lanes.looper;
                 if event.fresh {
                     if !(endless && looper.captured) {
-                        looper.origin = now;
+                        looper.held = false;
+                        looper.origin = if previous { now - size } else { now };
                     }
                     looper.repeat = 0;
                     looper.position = 0.0;
@@ -2298,6 +2367,11 @@ impl Stutter {
                     let (backward, _) = direction(pattern, looper.repeat, draw.unit());
                     looper.backward = backward;
                     looper.pan = draw.bipolar() * scatter;
+                }
+                // ⛔ Once the ring has caught all any pass can read — the longer of the start
+                // and end sizes past the origin — it holds it.
+                if !looper.held && now - looper.origin >= size.max(end).max(32.0) + 4.0 {
+                    looper.held = true;
                 }
                 self.lanes.looper = looper;
                 let source = if looper.backward {
@@ -2429,6 +2503,17 @@ impl Stutter {
                         } else {
                             1.0 - (phase - 0.3) / 0.7
                         }
+                    }
+                    // ⛔ Manual: where Scratch Position pulls it — a controller or a step lock
+                    // scratches by hand — slewed (a whole pull in 25 ms) so a stepped control
+                    // moves the record as a hand would, never in a jump.
+                    4 => {
+                        let target =
+                            (self.lane_value(which, 4, event, envelope) / 100.0).clamp(0.0, 1.0);
+                        let most = 1.0 / (0.025 * rate);
+                        let hand = &mut self.lanes.scratch_hand;
+                        *hand += (target - *hand).clamp(-most, most);
+                        *hand
                     }
                     _ => 0.5 * (1.0 - (core::f64::consts::TAU * phase).cos()),
                 };

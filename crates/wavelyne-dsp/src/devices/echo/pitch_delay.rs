@@ -140,8 +140,11 @@ pub(super) const SIZE_SPRAY: usize = 50;
 pub(super) const SIZE_LOCK: usize = 51;
 /// The granulator's own dry/wet, before the effect slots.
 pub(super) const GRAIN_MIX: usize = 52;
+/// The offset between a trigger's grains locked to the density (spread over the trigger's
+/// period).
+pub(super) const OFFSET_LOCK: usize = 53;
 /// How many controls it has.
-pub(super) const COUNT: usize = GRAIN_MIX + 1;
+pub(super) const COUNT: usize = OFFSET_LOCK + 1;
 
 /// ⛔ **How many grains can be sounding at once.**
 ///
@@ -1332,6 +1335,7 @@ impl PitchDelay {
         );
         let density = m[DENSITY].max(0.1);
         let hop = rate / density;
+        let count = self.params.index_at(GRAIN_COUNT).clamp(1, 8);
         // ⛔ Locked, a grain spans two triggers whatever the density, so the cloud stays two deep.
         let grain_length = if self.params.on(SIZE_LOCK) {
             2.0 * hop
@@ -1389,8 +1393,13 @@ impl PitchDelay {
             threshold: level::from_db(m[THRESHOLD]),
             scale,
             pitch_spray: m[PITCH_SPRAY],
-            count: self.params.index_at(GRAIN_COUNT).clamp(1, 8),
-            offset: m[GRAIN_OFFSET] / 1_000.0 * rate,
+            count,
+            // ⛔ Locked, a trigger's grains spread evenly over its period, whatever the density.
+            offset: if self.params.on(OFFSET_LOCK) {
+                hop / f64::from(u8::try_from(count).unwrap_or(1))
+            } else {
+                m[GRAIN_OFFSET] / 1_000.0 * rate
+            },
             shape: m[GRAIN_SHAPE] / 100.0,
             slip: 1.0 - 1.0 / stretch,
             retrigger: retrigger_beats(self.params.index_at(RETRIGGER)),
@@ -2017,6 +2026,7 @@ mod tests {
             (SIZE_SPRAY, "size_spray"),
             (SIZE_LOCK, "size_lock"),
             (GRAIN_MIX, "grain_mix"),
+            (OFFSET_LOCK, "offset_lock"),
         ] {
             assert_eq!(spec.params[index].id, id, "index {index}");
         }
@@ -2626,6 +2636,41 @@ mod tests {
         assert_eq!(starts.len(), 3);
         assert!((starts[1] - starts[0] - 2_400.0).abs() < 1e-6);
         assert!((starts[2] - starts[1] - 2_400.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_locked_offset_spreads_a_triggers_grains_over_its_period() {
+        // ⛔ Offset Lock: four grains at 20 a second (a 2 400-sample period) start 600 samples
+        // apart, whatever the Grain Offset says; a denser cloud draws them closer.
+        let starts = |density: f64| -> Vec<f64> {
+            let mut it = concrete();
+            it.set_param(GRAIN_COUNT, 4.0);
+            it.set_param(GRAIN_OFFSET, 50.0);
+            it.set_param(OFFSET_LOCK, 1.0);
+            it.set_param(DENSITY, density);
+            it.set_param(SPRAY, 0.0);
+            it.set_param(PITCH, 0.0);
+            it.refresh(&Context::default());
+            it.trigger_grains(100_000.0);
+            let mut starts: Vec<f64> = it
+                .grains
+                .iter()
+                .filter(|grain| grain.playing)
+                .map(|grain| grain.start[0])
+                .collect();
+            starts.sort_by(f64::total_cmp);
+            starts
+        };
+        for (density, gap) in [(20.0, 600.0), (40.0, 300.0)] {
+            let at = starts(density);
+            assert_eq!(at.len(), 4);
+            for pair in at.windows(2) {
+                assert!(
+                    (pair[1] - pair[0] - gap).abs() < 1e-6,
+                    "at {density} a second the grains began {at:?}"
+                );
+            }
+        }
     }
 
     #[test]

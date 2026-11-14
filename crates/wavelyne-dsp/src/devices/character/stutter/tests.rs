@@ -199,6 +199,7 @@ fn every_control_index_names_the_registrys_control() {
         (TUNED_FEEDBACK, "tuned_feedback"),
         (SPECTRAL_SPREAD, "spectral_spread"),
         (LEVEL_LIMITER, "level_limiter"),
+        (SCRATCH_POSITION, "scratch_position"),
     ] {
         assert_eq!(spec.params[index].id, id, "index {index}");
     }
@@ -465,6 +466,130 @@ fn the_scratch_lane_pulls_the_record_and_its_fader_cuts() {
     assert!(apart(&abrupt, &input, 0..24_000) > 0.1);
     assert!(abrupt.iter().all(|x| x.is_finite()));
     assert!(apart(&abrupt, &run(2.0), 0..24_000) > 1e-3);
+}
+
+/// `device` over `input` in blocks of 128, the transport rolling at `bpm`.
+fn render_at(device: &mut dyn StockDevice, input: &[f64], bpm: f64) -> Vec<f64> {
+    let block = 128;
+    let mut out = Vec::with_capacity(input.len());
+    let mut scratch = vec![0.0; block * 2];
+    for chunk in input.chunks(block) {
+        let take = chunk.len();
+        scratch[..take].copy_from_slice(chunk);
+        scratch[block..block + take].copy_from_slice(chunk);
+        let context = Context {
+            sample_rate: GATE_RATE,
+            tempo_bpm: bpm,
+            rolling: true,
+            ..Context::default()
+        };
+        {
+            let (head, rest) = scratch.split_at_mut(block);
+            let mut frame = Block {
+                lanes: [&mut head[..take], &mut rest[..take]],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        }
+        out.extend_from_slice(&scratch[..take]);
+    }
+    out
+}
+
+/// The smallest, over lags `-4 ..= 4`, of the largest difference between `out` from `at` and
+/// `input` from `from`, over `span` samples — how nearly `out` there replays `input` there.
+fn replays(out: &[f64], at: usize, input: &[f64], from: usize, span: usize) -> f64 {
+    (-4_i64..=4)
+        .map(|lag| {
+            (0..span)
+                .map(|k| {
+                    #[allow(clippy::cast_possible_wrap, clippy::cast_sign_loss)]
+                    let source = (from as i64 + k as i64 + lag) as usize;
+                    (out[at + k] - input[source]).abs()
+                })
+                .fold(0.0_f64, f64::max)
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
+#[test]
+fn an_endless_repeat_still_plays_its_first_capture_bars_later() {
+    // ⛔ Endless never recaptures: a block four seconds on (longer than any lane's rolling
+    // ring) replays the sixteenth the first block caught, not whatever the ring holds by then.
+    let input = noise(5 * 48_000, 0.4);
+    let mut it = with_lane(
+        lane::REPEAT,
+        &[(0, 4)],
+        &[(STEPS, 32.0), (REPEAT_SIZE, 5.0), (REPEAT_CAPTURE, 1.0)],
+    );
+    let out = render(&mut it, &input, 128);
+    let bar_pair = 32 * SIXTEENTH;
+    let worst = replays(&out, bar_pair + 1_000, &input, 1_000, 4_000);
+    assert!(worst < 1e-6, "the second block lost the first capture: {worst}");
+}
+
+#[test]
+fn a_bar_long_repeat_holds_its_bar_at_a_slow_tempo() {
+    // ⛔ At 80 BPM a bar is three seconds, longer than a lane's rolling ring: the repeat holds
+    // what it caught, so its second pass is its first bar again, start to end.
+    let bar = 144_000;
+    let input = noise(2 * bar + 4_000, 0.4);
+    let mut it = with_lane(
+        lane::REPEAT,
+        &[(0, 32)],
+        &[(STEPS, 32.0), (REPEAT_SIZE, 0.0)],
+    );
+    let out = render_at(&mut it, &input, 80.0);
+    for from in [2_000, 70_000, 138_000] {
+        let worst = replays(&out, bar + from, &input, from, 2_000);
+        assert!(worst < 1e-6, "{from} samples into the bar the repeat read {worst} off");
+    }
+}
+
+#[test]
+fn a_previous_capture_repeats_what_came_before_the_block() {
+    // ⛔ Previous: the block replays the sixteenth BEFORE it (the hold that repeats the last
+    // bar, at any size), both passes.
+    let input = noise(48_000, 0.4);
+    let mut it = with_lane(
+        lane::REPEAT,
+        &[(4, 4)],
+        &[(REPEAT_SIZE, 5.0), (REPEAT_CAPTURE, 2.0)],
+    );
+    let out = render(&mut it, &input, 128);
+    let start = 4 * SIXTEENTH;
+    for pass in 0..2 {
+        let at = start + pass * SIXTEENTH + 500;
+        let worst = replays(&out, at, &input, start - SIXTEENTH + 500, 5_000);
+        assert!(worst < 1e-6, "pass {pass} did not replay the sixteenth before: {worst}");
+    }
+}
+
+#[test]
+fn a_manual_scratch_holds_the_record_where_its_position_says() {
+    // ⛔ Manual: the record sits where Scratch Position pulls it (a share of Scratch Amount),
+    // so a controller or a step lock scratches by hand; at nothing it is the live input.
+    let input = noise(48_000, 0.4);
+    let run = |position: f64| -> Vec<f64> {
+        let mut it = with_lane(
+            lane::SCRATCH,
+            &[(0, 8)],
+            &[
+                (SCRATCH_CURVE, 4.0),
+                (SCRATCH_AMOUNT, 120.0),
+                (SCRATCH_POSITION, position),
+            ],
+        );
+        render(&mut it, &input, 128)
+    };
+    // 120 ms is 5 760 samples; half of it, and the two the read always keeps.
+    let half = run(50.0);
+    let worst = replays(&half, 12_000, &input, 12_000 - 2_882, 8_000);
+    assert!(worst < 1e-6, "half way back read {worst} off");
+    let none = run(0.0);
+    let worst = replays(&none, 12_000, &input, 12_000 - 2, 8_000);
+    assert!(worst < 1e-6, "at nothing it read {worst} off the live input");
 }
 
 #[test]

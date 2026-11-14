@@ -2600,6 +2600,7 @@ const PITCH_DELAY_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
+    ParamSpec::choice("offset_lock", "Offset Lock", OFF_ON, 0.0),
 ];
 
 /// `Wavelyne Pitch Delay`'s two engines (TASK-646): the grain cloud it had, and the splice.
@@ -7294,7 +7295,7 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "repeat_capture",
         "Repeat Capture",
-        &["Each Block", "Endless"],
+        &["Each Block", "Endless", "Previous"],
         0.0,
     ),
     // — Reverse —
@@ -7415,7 +7416,7 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "scratch_curve",
         "Scratch Curve",
-        &["Sine", "Triangle", "Drag", "Hand"],
+        &["Sine", "Triangle", "Drag", "Hand", "Manual"],
         0.0,
     ),
     ParamSpec::choice(
@@ -7738,6 +7739,9 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
         &["Off", "Fast", "Normal", "Slow"],
         0.0,
     ),
+    // — Scratch, by hand (appended): where the record is pulled to when the curve is Manual, a
+    // control a controller or a step lock moves. —
+    lo_fi_percent("scratch_position", "Scratch Position", 0.0),
 ];
 
 /// ⛔ `Wavelyne Stutter`'s note divisions, longest first — its step length and its lanes'
