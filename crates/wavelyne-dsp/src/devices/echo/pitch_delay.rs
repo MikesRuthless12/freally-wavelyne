@@ -146,6 +146,9 @@ pub(super) const OFFSET_LOCK: usize = 53;
 /// How many controls it has.
 pub(super) const COUNT: usize = OFFSET_LOCK + 1;
 
+// ⛔ A morph corner names its controls in one `u64`, a bit a control.
+const _: () = assert!(COUNT <= 64, "a morph corner's mask holds 64 controls");
+
 /// ⛔ **How many grains can be sounding at once.**
 ///
 /// ⚠ § 2 asks for up to 32. It is a hard ceiling rather than a target: a grain
@@ -1692,7 +1695,7 @@ impl StockDevice for PitchDelay {
         self.corner_mask = [0; 4];
         for (corner, held) in decoded.corners.iter().enumerate() {
             for (index, value) in held {
-                if *index < COUNT && *index < 64 {
+                if *index < COUNT {
                     self.corners[corner][*index] = *value;
                     self.corner_mask[corner] |= 1 << index;
                 }

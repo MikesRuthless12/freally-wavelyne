@@ -1050,7 +1050,8 @@ impl Modules {
     /// shapers and, when asked, the oversampler. ⚠ Oversampled, the module is late by the
     /// oversampler whether it is driving or not — and whether it is on — so the latency the
     /// device declares never moves with a knob.
-    #[allow(clippy::too_many_lines)]
+    // ⚠ `channel` indexes the shapers, the bands, the oversamplers and the band delays together.
+    #[allow(clippy::too_many_lines, clippy::needless_range_loop)]
     fn grit(&mut self, left: &mut [f64], right: &mut [f64], s: &Settings, rate: f64) {
         let (on, amount) = s.module[2];
         let late = self.grit_late();
@@ -2652,7 +2653,11 @@ impl LoFi {
                         let click = height
                             * fade
                             * fade
-                            * if (age_now as u64) % 2 == 0 { 1.0 } else { -0.6 };
+                            * if (age_now as u64).is_multiple_of(2) {
+                                1.0
+                            } else {
+                                -0.6
+                            };
                         layer[0] += click;
                         layer[1] += click * 0.8;
                         self.surface.scratch.0 += 1.0;
@@ -2763,10 +2768,9 @@ impl LoFi {
             );
         }
         for piece in 0..frames {
-            for side in 0..CHANNELS {
+            for (side, (line, back)) in self.echo.iter_mut().zip(&returned).enumerate() {
                 let input = if side == 0 { left[piece] } else { right[piece] };
-                let back = bound_feedback(feedback * returned[side][piece]);
-                self.echo[side].write(input + back);
+                line.write(input + bound_feedback(feedback * back[piece]));
             }
             left[piece] = mix.mul_add(returned[0][piece], left[piece]);
             right[piece] = mix.mul_add(returned[1][piece], right[piece]);

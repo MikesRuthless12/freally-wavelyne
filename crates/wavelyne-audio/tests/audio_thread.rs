@@ -4895,9 +4895,9 @@ fn m13_pitch_delay_lo_fi_and_stutter_allocate_nothing_on_their_own_paths() {
         ("pattern_slot", 0.0),
         ("seed", 3.0),
     ];
-    let states: [(&str, Option<Vec<u8>>, &[(&str, f64)]); 3] = [
+    let states = [
         ("pitch_delay", Some(pitch_delay_morph()), pitch_steps),
-        ("lo_fi", None, &lo_fi_steps),
+        ("lo_fi", None, lo_fi_steps.as_slice()),
         ("stutter", Some(stutter_bank()), stutter_steps),
     ];
     for (type_id, state, steps) in states {

@@ -845,6 +845,10 @@ struct Event {
     first_step: usize,
 }
 
+/// ⛔ One pattern's block table: for each lane and step, where its block began and how long
+/// it is, in steps.
+type BlockTable = [[Option<(u8, u8)>; MAX_STEPS]; LANES];
+
 /// The looper's state.
 #[derive(Clone, Copy, Debug, Default)]
 struct Looper {
@@ -1122,7 +1126,7 @@ pub(crate) struct Stutter {
     state: StutterState,
     /// ⛔ Where each pattern's lane's block is at each step, for the pattern's own length —
     /// solved off the audio thread when the bank or the length changes.
-    blocks: Vec<[[Option<(u8, u8)>; MAX_STEPS]; LANES]>,
+    blocks: Vec<BlockTable>,
     /// The length the block table was solved for.
     blocks_for: usize,
     /// ⛔ Which lock (an index into the bank's) sits on each pattern's lane's step.
@@ -1438,7 +1442,7 @@ fn direction(pattern: usize, repeat: u32, draw: f64) -> (bool, f64) {
     match pattern {
         1 => (k % 2 == 1, 1.0),
         2 => ((k / 2) % 2 == 1, 1.0),
-        3 => (k % 4 != 0, 1.0),
+        3 => (!k.is_multiple_of(4), 1.0),
         4 => (false, 1.0 / 0.15f64.mul_add(f64::from(k), 1.0)),
         5 => (false, 0.15f64.mul_add(f64::from(k), 1.0)),
         6 => (draw < 0.5, 1.0),
@@ -1727,7 +1731,8 @@ const fn frames_of(count: usize) -> f64 {
 impl Stutter {
     /// ⛔⛔ **THE LANES OVER ONE PIECE**, in their order, each where its own pattern row says.
     /// Answers how many lanes played and the step it ended on.
-    #[allow(clippy::too_many_lines)]
+    // ⚠ `side` indexes a lane's per-side lines, bands and outputs together.
+    #[allow(clippy::too_many_lines, clippy::needless_range_loop)]
     fn run_lanes(
         &mut self,
         left: &mut [f64],
