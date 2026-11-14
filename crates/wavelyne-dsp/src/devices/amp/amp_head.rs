@@ -702,8 +702,8 @@ impl AmpHead {
             let mut phases = phases_from;
             let taken = frames.min(state.scratch.len());
 
-            for index in 0..taken {
-                state.scratch[index] = state.bright.process(lane[index] * gain);
+            for (into, x) in state.scratch[..taken].iter_mut().zip(lane.iter()) {
+                *into = state.bright.process(x * gain);
             }
 
             // ⛔ **The three triode stages and the power section run at 8×.**
@@ -776,8 +776,8 @@ impl AmpHead {
             state.loop_state = loop_state;
             phases[0] = hum_phase;
 
-            for index in 0..taken {
-                let mut signal = state.blocker.process(state.scratch[index]);
+            for (out, x) in lane[..taken].iter_mut().zip(state.scratch[..taken].iter()) {
+                let mut signal = state.blocker.process(*x);
                 for filter in &mut state.coupling {
                     signal = filter.process(signal);
                 }
@@ -792,7 +792,7 @@ impl AmpHead {
                     phases[1] = (phases[1] + tremolo_step).fract();
                     signal *= 1.0 - tremolo * swing;
                 }
-                lane[index] = signal * output.advance();
+                *out = signal * output.advance();
             }
             self.output = output;
             self.phases = phases;

@@ -182,9 +182,13 @@ pub(crate) const MICROPHONES: [Microphone; 16] = [
     mic(3.5, 5_500.0, (900.0, 1.5), 1.0),
 ];
 
+/// A position's colour against the cap: a high shelf (Hz, dB) and a second band (Hz, dB,
+/// and whether it is a low shelf rather than a bell). `None` is the cap itself.
+type Spot = Option<((f64, f64), (f64, f64, bool))>;
+
 /// ⛔ **Where on the speaker a microphone points**, as (high shelf Hz, dB, second band): the
 /// cap is the brightest, the cone's edge the darkest.
-const POSITIONS: [Option<((f64, f64), (f64, f64, bool))>; 3] = [
+const POSITIONS: [Spot; 3] = [
     None,
     Some(((3_000.0, -2.5), (1_200.0, 1.0, false))),
     Some(((2_200.0, -6.0), (200.0, 1.5, true))),

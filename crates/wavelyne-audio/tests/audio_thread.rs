@@ -3403,7 +3403,14 @@ fn the_amp_line_changes_models_pedals_and_microphones_without_allocating() {
     };
     // Each device: the settings that switch its new paths on, then the changes made while
     // armed, by block.
-    let plans: [(&str, Vec<(&str, f64)>, Vec<(usize, &str, f64)>); 4] = [
+    /// A device, the settings that switch its new paths on, and the changes made while armed
+    /// (block, control, value).
+    type Plan = (
+        &'static str,
+        Vec<(&'static str, f64)>,
+        Vec<(usize, &'static str, f64)>,
+    );
+    let plans: [Plan; 4] = [
         (
             "guitar_amp",
             vec![
