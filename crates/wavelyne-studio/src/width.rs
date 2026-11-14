@@ -350,7 +350,10 @@ mod tests {
         assert!(kept < 0.4, "a fold at the top kept {kept:.3} of the side");
         // And the mid, as at every setting, the input's own.
         for i in 0..l.len() {
-            assert!(((l[i] + r[i]) - (l0[i] + r0[i])).abs() < 1e-5, "the mono sum at {i}");
+            assert!(
+                ((l[i] + r[i]) - (l0[i] + r0[i])).abs() < 1e-5,
+                "the mono sum at {i}"
+            );
         }
     }
 

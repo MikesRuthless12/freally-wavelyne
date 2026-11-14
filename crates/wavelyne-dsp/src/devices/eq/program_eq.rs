@@ -2184,11 +2184,23 @@ mod tests {
             }
             render_stereo(device.as_mut(), &x, &x, 256)
         };
-        assert_eq!(with(&[]).param(program_eq::SEED), 0.0, "Auto is not the default");
+        assert_eq!(
+            with(&[]).param(program_eq::SEED),
+            0.0,
+            "Auto is not the default"
+        );
         let (a, b) = ([3_u8; 16], [4_u8; 16]);
         let first = render(Some(a), &[]);
-        assert_eq!(first, render(Some(a), &[]), "one identity rendered twice differs");
-        assert_ne!(first.0, render(Some(b), &[]).0, "two identities, one variation");
+        assert_eq!(
+            first,
+            render(Some(a), &[]),
+            "one identity rendered twice differs"
+        );
+        assert_ne!(
+            first.0,
+            render(Some(b), &[]).0,
+            "two identities, one variation"
+        );
         assert_eq!(
             render(Some(a), &[(program_eq::SEED, 7.0)]),
             render(None, &[(program_eq::SEED, 7.0)]),
@@ -2215,9 +2227,15 @@ mod tests {
         ] {
             assert_eq!(spec.params[index].max, 18.0, "{}", spec.params[index].id);
         }
-        let high = with(&[(program_eq::HIGH_BOOST, 18.0), (program_eq::BOOST_BAND, 4.0)]);
+        let high = with(&[
+            (program_eq::HIGH_BOOST, 18.0),
+            (program_eq::BOOST_BAND, 4.0),
+        ]);
         let peak = high.curve_db_at(10_000.0).expect("draws");
-        assert!((peak - 18.0).abs() < 0.1, "the high boost reached {peak:.2}");
+        assert!(
+            (peak - 18.0).abs() < 0.1,
+            "the high boost reached {peak:.2}"
+        );
         let low = with(&[(program_eq::LOW_FREQ, 3.0), (program_eq::LOW_BOOST, 18.0)]);
         let deep = low.curve_db_at(10.0).expect("draws");
         assert!((deep - 18.0).abs() < 0.5, "the low boost reached {deep:.2}");

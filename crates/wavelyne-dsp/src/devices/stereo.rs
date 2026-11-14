@@ -1318,11 +1318,20 @@ mod tests {
                 .fold(0.0_f64, |worst, sample| worst.max(sample.abs()))
         };
         let under = peak_at(4_000.0);
-        assert!(under < 0.02, "1 kHz out of phase survived a 4 kHz fold at {under}");
+        assert!(
+            under < 0.02,
+            "1 kHz out of phase survived a 4 kHz fold at {under}"
+        );
         let top = peak_at(22_000.0);
-        assert!(top < 0.02, "1 kHz out of phase survived the top fold at {top}");
+        assert!(
+            top < 0.02,
+            "1 kHz out of phase survived the top fold at {top}"
+        );
         let over = peak_at(250.0);
-        assert!((over - 0.5).abs() < 0.02, "a 1 kHz side over a 250 Hz fold read {over}");
+        assert!(
+            (over - 0.5).abs() < 0.02,
+            "a 1 kHz side over a 250 Hz fold read {over}"
+        );
     }
 
     #[test]

@@ -1695,7 +1695,7 @@ impl StockDevice for ChannelStrip {
         self.band_state = [[BandState::default(); 2]; CHANNELS];
         self.sat = [Shaper::new(Curve::Tanh); CHANNELS];
         self.sat_dc = [DcBlocker::new(5.0, sample_rate); CHANNELS];
-        self.key =[vec![0.0; piece], vec![0.0; piece]];
+        self.key = [vec![0.0; piece], vec![0.0; piece]];
         self.listen = [vec![0.0; piece], vec![0.0; piece]];
         self.spare = vec![0.0; piece];
         for glide in [&mut self.input, &mut self.output, &mut self.band_output] {
@@ -2612,7 +2612,11 @@ mod tests {
             render_stereo(device.as_mut(), &x, &x, 300)
         };
         let channel_of = |identity: [u8; 16]| 1 + identity_seed(identity) % CONSOLE_CHANNELS;
-        assert_eq!(strip(&[]).param(CONSOLE_CHANNEL), 0.0, "Auto is not the default");
+        assert_eq!(
+            strip(&[]).param(CONSOLE_CHANNEL),
+            0.0,
+            "Auto is not the default"
+        );
         let a = [0x5A_u8; 16];
         // Another identity whose channel is another channel (1 in 96 share one).
         let b = (0..=255_u8)
@@ -2624,8 +2628,16 @@ mod tests {
             .find(|b| channel_of(*b) != channel_of(a))
             .expect("another channel");
         let first = render(Some(a), &[]);
-        assert_eq!(first, render(Some(a), &[]), "one identity rendered twice differs");
-        assert_ne!(first.0, render(Some(b), &[]).0, "two identities, one channel");
+        assert_eq!(
+            first,
+            render(Some(a), &[]),
+            "one identity rendered twice differs"
+        );
+        assert_ne!(
+            first.0,
+            render(Some(b), &[]).0,
+            "two identities, one channel"
+        );
         // Auto IS a channel of the 96: chosen by hand, the same sound.
         #[allow(clippy::cast_precision_loss)]
         let chosen = render(None, &[(CONSOLE_CHANNEL, channel_of(a) as f64)]);
