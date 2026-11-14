@@ -44,6 +44,28 @@ const MOST_DRIVE_DB: f64 = 36.0;
 const HISS_INPUT_DB: f64 = HISS_DBU - FULL_SCALE_DBU - MOST_DRIVE_DB - MIC_GAIN_DB;
 /// How long what has passed through keeps the hiss up, in seconds.
 const ACTIVITY_FALL_S: f64 = 0.05;
+/// ⛔ **Where the coupling between the stages rolls the top off**, in hertz: a valve stage's plate
+/// load and the next grid's capacitance. ⚠ It is also what keeps the second stage from being
+/// fed the first one's whole spray of harmonics, which at 8× let aliases through at −98 dB.
+const COUPLING_HZ: f64 = 10_000.0;
+/// Its Q.
+const COUPLING_Q: f64 = 0.6;
+
+/// ⛔ **The coupling's delay at low frequencies**, in samples at `rate`: a second-order
+/// low-pass's group delay at DC, `1/(Q·ω₀)`. ⚠ About a sample and a quarter at 48 kHz, and it is
+/// declared: an impulse through two stages peaks that much later than the oversampler alone.
+fn coupling_delay(rate: f64) -> f64 {
+    rate / (COUPLING_Q * core::f64::consts::TAU * COUPLING_HZ)
+}
+
+/// The whole delay, whole samples: the oversampler's round trip, and the coupling's with two
+/// stages.
+fn total_latency(oversampler: f64, two: bool, rate: f64) -> usize {
+    let coupling = if two { coupling_delay(rate) } else { 0.0 };
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let total = (oversampler + coupling).round().max(0.0) as usize;
+    total
+}
 
 /// The controls `Wavelyne Tube Saturator` reads, once per block.
 #[derive(Clone, Copy, Debug)]
@@ -74,6 +96,8 @@ struct TubeSaturatorSettings {
     bass: Option<Coefficients>,
     /// Its treble.
     treble: Option<Coefficients>,
+    /// ⛔ The coupling between the stages, designed at the rate it runs.
+    coupling: Coefficients,
 }
 
 /// ⛔ **What one channel needs beyond the shared [`DriveChannel`]**: the two stages, the tone
@@ -86,6 +110,8 @@ pub(super) struct ValveChannel {
     primed: f64,
     /// The tone stack: bass, treble.
     stack: [Svf; 2],
+    /// The coupling between the stages.
+    coupling: Svf,
     /// The mic input's loading: the transformer's low lift and softened top.
     mic: [Svf; 2],
     /// The hiss, seeded per channel so the two sides are not one noise up the middle.
@@ -110,6 +136,7 @@ impl ValveChannel {
             stages: [Stage::new(TRIODE); 2],
             primed: f64::NAN,
             stack: [Svf::default(); 2],
+            coupling: Svf::default(),
             mic: [
                 Svf::new(Band::low_shelf(110.0, 0.6, 2.0), rate),
                 Svf::new(Band::high_shelf(9_000.0, 0.6, -2.0), rate),
@@ -128,6 +155,7 @@ impl ValveChannel {
         for filter in self.stack.iter_mut().chain(self.mic.iter_mut()) {
             filter.reset();
         }
+        self.coupling.reset();
         self.primed = f64::NAN;
         self.hiss = rng::stream(self.seed, "tube_saturator/hiss");
         self.activity = 0.0;
@@ -241,6 +269,7 @@ impl TubeSaturator {
             noise: self.params.on(CIRCUIT_NOISE),
             bass: (bass != 0.0).then(|| bass_band(bass).coefficients(high)),
             treble: (treble != 0.0).then(|| treble_band(treble).coefficients(high)),
+            coupling: Band::low_pass(COUPLING_HZ, COUPLING_Q).coefficients(high),
         }
     }
 }
@@ -254,8 +283,7 @@ fn valve_channel(
     output: &mut Smoothed,
     rate: f64,
 ) {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let latency = channel.oversamplers.latency(set.choice).round() as usize;
+    let latency = total_latency(channel.oversamplers.latency(set.choice), set.two, rate);
     let frames = channel.capture_dry(lane, latency);
     let lane = &mut lane[..frames];
     // ── The input: its type, its hiss, the meter ─────────────────────────────────────────────
@@ -295,8 +323,10 @@ fn valve_channel(
     if let Some(treble) = set.treble {
         valve.stack[1].set_coefficients(treble);
     }
+    valve.coupling.set_coefficients(set.coupling);
     let [first, second] = &mut valve.stages;
     let [bass, treble] = &mut valve.stack;
+    let coupling = &mut valve.coupling;
     let sag = &mut channel.sag;
     channel.oversamplers.run(set.choice, lane, |over| {
         for sample in over.iter_mut() {
@@ -312,6 +342,7 @@ fn valve_channel(
                 y = treble.process(y);
             }
             if set.two {
+                y = coupling.process(y);
                 y = second.process(y.mul_add(set.level, set.bias)) - rest;
             }
             *sample = y;
@@ -365,12 +396,14 @@ impl StockDevice for TubeSaturator {
     }
 
     fn latency_samples(&self) -> u32 {
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self.channels[0]
-            .oversamplers
-            .latency(self.params.index_at(tube_saturator::OVERSAMPLE))
-            .round() as u32;
-        latency
+        let total = total_latency(
+            self.channels[0]
+                .oversamplers
+                .latency(self.params.index_at(tube_saturator::OVERSAMPLE)),
+            self.params.index_at(STAGES) == 1,
+            self.sample_rate,
+        );
+        u32::try_from(total).unwrap_or(u32::MAX)
     }
 
     fn reset(&mut self) {
@@ -655,6 +688,28 @@ mod tests {
             let output = render(&mut device, &input, 480);
             let worst = worst_alias_db(&output[16_384..], tone);
             assert!(worst < -90.0, "stages {stages}: aliases at {worst:.1} dB");
+        }
+    }
+
+    #[test]
+    fn the_latency_declared_is_the_latency_measured_at_every_setting() {
+        // ⛔ § 4 gate 2 at every oversampling factor, one stage and two: the second stage's
+        // coupling delays what comes out, and it is declared with the oversampler's round trip.
+        for choice in 0..3 {
+            for stages in [0.0, 1.0] {
+                let mut device = tube_with(&[
+                    (OVERSAMPLE, f64::from(choice)),
+                    (STAGES, stages),
+                    (DRIVE, -12.0),
+                ]);
+                let declared = device.latency_samples() as usize;
+                let measured = crate::testing::measure_latency(&mut device, 16_384)
+                    .expect("an impulse came out");
+                assert!(
+                    measured.abs_diff(declared) <= 1,
+                    "oversampling {choice}, stages {stages}: declared {declared}, measured {measured}"
+                );
+            }
         }
     }
 

@@ -11900,12 +11900,14 @@ mod buildable {
         // loop above with both answers `false`.
         // ⚠ The two compressors since TASK-622 and TASK-623.
         // ▶ + Wavelyne Resonance (TASK-631, TASK-632): its key drives detection.
+        // ▶ + Wavelyne Saturator (TASK-641): its envelopes and followers hear the side chain.
         assert_eq!(
             keyed,
             [
                 "compressor",
                 "bus_compressor",
                 "ducker",
+                "saturator",
                 "kick_carve",
                 "resonance"
             ]
