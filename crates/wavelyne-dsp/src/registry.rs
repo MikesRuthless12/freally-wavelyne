@@ -11458,13 +11458,15 @@ pub const ROSTER_SIZE: usize = 93;
 /// that never hears its key.
 ///
 /// ⚠ `compressor` and `bus_compressor` since TASK-622 and TASK-623: each listens to a key when
-/// its Trigger says so. `resonance` since TASK-631: its key drives detection.
+/// its Trigger says so. `resonance` since TASK-631: its key drives detection. `saturator` since
+/// TASK-641: its envelopes and followers can follow the side chain.
 const KEYED: &[&str] = &[
     "ducker",
     "kick_carve",
     "compressor",
     "bus_compressor",
     "resonance",
+    "saturator",
 ];
 
 /// ⛔ **Whether the device `type_id` names has a side-chain input** — answered

@@ -381,7 +381,8 @@ mod tests {
         for piece in input.chunks(super::super::styles::TICK) {
             splitter.split(0, piece, &mut bands, count, linear);
             out.extend(
-                (0..piece.len()).map(|index| bands[..count].iter().map(|band| band[index]).sum::<f64>()),
+                (0..piece.len())
+                    .map(|index| bands[..count].iter().map(|band| band[index]).sum::<f64>()),
             );
         }
         let settled = &out[24_000..];
