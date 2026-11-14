@@ -1586,6 +1586,33 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.band5MidSide': ['id'],
   'controlLabels.band6Mode': ['id'],
   'controlLabels.band6MidSide': ['id'],
+  // ── The modulation effects and Wavelyne Filter (TASK-644, TASK-645) ────
+  //
+  // *Ensemble* is the effect's own name in these languages, as the string machines' panels print
+  // it; *Drift* is the German, Dutch and Indonesian studio word and *Routing* the German and
+  // Polish one; filters 1 to 4 say what `filter1Drive`, `filter1Level` and `filter1Pan` say above
+  // (*Filter* the German and Indonesian word, *Delay* and *Drive* the jargon `delay` and `drive`
+  // keep), and Indonesian takes *Offset* whole, as `offset` does.
+  'controlLabels.drift': ['de', 'id', 'nl'],
+  'controlLabels.routing': ['de', 'pl'],
+  'controlLabels.ensemble1': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.ensemble2': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.ensemble3': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.ensemble4': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.filter1Delay': ['de', 'id'],
+  'controlLabels.filter2Delay': ['de', 'id'],
+  'controlLabels.filter3Drive': ['de', 'id'],
+  'controlLabels.filter3Delay': ['de', 'id'],
+  'controlLabels.filter4Drive': ['de', 'id'],
+  'controlLabels.filter4Delay': ['de', 'id'],
+  'controlLabels.filter1Offset': ['id'],
+  'controlLabels.filter2Offset': ['id'],
+  'controlLabels.filter3Offset': ['id'],
+  'controlLabels.filter3Level': ['id'],
+  'controlLabels.filter3Pan': ['id'],
+  'controlLabels.filter4Offset': ['id'],
+  'controlLabels.filter4Level': ['id'],
+  'controlLabels.filter4Pan': ['id'],
 };
 
 /**

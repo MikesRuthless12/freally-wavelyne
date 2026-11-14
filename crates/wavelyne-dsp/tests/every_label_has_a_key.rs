@@ -252,7 +252,17 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // were already labels) — 37, less the fourteen counted above with the same meaning: Style,
         // Trigger, Stereo Link, Channels, Dry Level, Precision, Stereo Lean, Detector Tilt, Delta,
         // Bands and Band 1–4 Attack. Translated in the fragment `m12-gates-transients.json`.
-        2_150,
+        // ⚠ +78 with the modulation effects and Wavelyne Filter (TASK-644, TASK-645): the
+        // Chorus's doubler and ensemble (Doubler Style, Drift, Low Keep, the two voices' Delay and
+        // Sync, Voice Balance, Ensemble 1 to 4), the Phaser's style editor, drive and the shared
+        // modulation (Style, Peaks, Resonance Offset, Notch Colour, Intensity, the two polarities,
+        // Input and Output Drive, Mod Source, Mod Depth, Bars, Sensitivity, Trigger Source, MIDI
+        // Source, CC Number, Response Curve, Step Glide, Follower Mode, Resonance Mod, Offset Mod,
+        // Frequency Offset, Mod Phase, LFO Range), and the Filter's four filters (Filter Count,
+        // Routing, Channel Split, Mod Amount, Level Mod, Key Source, filter 1's seven new parts and
+        // filters 2 to 4's: 8 + 12 + 12) — 81, less Style (the compressors') and Filter 1 and 2
+        // Shape (the wavetable filters'). Translated in the fragment `m13-modfx-filter.json`.
+        2_228,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

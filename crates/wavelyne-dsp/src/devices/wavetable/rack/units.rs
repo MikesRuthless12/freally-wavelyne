@@ -415,9 +415,10 @@ pub const UNITS: &[(&str, &str, &[ParamSpec])] = &[
 /// EQ's dynamic and spectral bands gained theirs (TASK-621) after it named the EQ, and Wavelyne
 /// Limiter its outside key (TASK-624), Wavelyne Multiband its bands' keys (TASK-625), Wavelyne
 /// De-Esser its trigger's (TASK-626) and Wavelyne Gate and Smart Gate theirs (TASK-627) after the
-/// rack hosted them.
+/// rack hosted them; Wavelyne Filter its side chain (TASK-645) after TASK-671 named the filter.
 const KEY_OPTIONAL: &[&str] = &[
     "eq",
+    "filter",
     "compressor",
     "bus_compressor",
     "limiter",

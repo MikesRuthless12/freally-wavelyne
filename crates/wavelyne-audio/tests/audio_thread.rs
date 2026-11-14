@@ -6745,3 +6745,204 @@ fn the_gates_and_the_transient_shaper_allocate_nothing_in_any_mode() {
     // ⚠ The presence half: every case was driven.
     assert!(cases.len() >= 40, "only {} cases", cases.len());
 }
+
+#[test]
+fn the_modulation_effects_and_the_filter_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-644/645: `no_alloc` over Wavelyne Chorus's, Flanger's, Phaser's and Filter's
+    // new paths** — the ones the roster sweeps, which build each at its defaults, cannot reach:
+    // the chorus's doubler (every style, its voices' long delays and syncs, its feedback), its
+    // ensemble buttons and diffuse modes; the flanger's nine modes; the phaser's styles, editor,
+    // drive and every modulation source; the filter's four filters in every routing and split,
+    // its styles, shapes and slopes, every modulation source, MIDI notes and wheels inside the
+    // block, and its side chain. Every control turned ON THE AUDIO THREAD between blocks, as an
+    // automation lane turns it. ⚠ Each device warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, Expression, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let notes = [
+        TimedNote {
+            frame: 10,
+            message: NoteMessage::on(60, 0.9),
+        },
+        TimedNote {
+            frame: 40,
+            message: NoteMessage::Channel(Expression::Modulation { amount: 0.6 }),
+        },
+        TimedNote {
+            frame: 90,
+            message: NoteMessage::Channel(Expression::Controller {
+                controller: 1,
+                value: 99,
+            }),
+        },
+        TimedNote {
+            frame: 200,
+            message: NoteMessage::Off {
+                note: 60,
+                velocity: 0.5,
+            },
+        },
+    ];
+    let chorus: &[(&str, f64)] = &[
+        ("mode", 1.0),
+        ("doubler_style", 1.0),
+        ("detune", 30.0),
+        ("drift", 200.0),
+        ("low_keep", 300.0),
+        ("up_delay", 1_500.0),
+        ("down_sync", 3.0),
+        ("feedback", 80.0),
+        ("voice_balance", -40.0),
+        ("tone", 3_000.0),
+        ("doubler_style", 2.0),
+        ("mode", 2.0),
+        ("ensemble_4", 1.0),
+        ("ensemble_2", 1.0),
+        ("mode", 3.0),
+        ("mode", 4.0),
+        ("mode", 0.0),
+    ];
+    let flanger: &[(&str, f64)] = &[
+        ("mode", 1.0),
+        ("direction", 1.0),
+        ("mode", 2.0),
+        ("mode", 3.0),
+        ("mode", 4.0),
+        ("mode", 5.0),
+        ("pre_delay", 200.0),
+        ("mode", 6.0),
+        ("seed", 7.0),
+        ("mode", 7.0),
+        ("mode", 8.0),
+        ("feedback", -90.0),
+    ];
+    let phaser: &[(&str, f64)] = &[
+        ("style", 17.0),
+        ("style", 36.0),
+        ("style", 45.0),
+        ("style", 69.0),
+        ("peaks", 3.0),
+        ("resonance_offset", 60.0),
+        ("notch_colour", 2.0),
+        ("intensity", 2.0),
+        ("circuit_polarity", 2.0),
+        ("resonance_polarity", 2.0),
+        ("character", 7.0),
+        ("input_drive", 18.0),
+        ("output_drive", 12.0),
+        ("mod_depth", 4.0),
+        ("mod_source", 1.0),
+        ("mod_source", 2.0),
+        ("mod_source", 3.0),
+        ("mod_source", 4.0),
+        ("trigger_source", 2.0),
+        ("mod_source", 5.0),
+        ("mod_source", 6.0),
+        ("mod_source", 7.0),
+        ("midi_source", 5.0),
+        ("mod_source", 8.0),
+        ("lfo_range", 1.0),
+        ("mod_phase", 1.0),
+        ("frequency_offset", 1.0),
+        ("resonance_mod", 50.0),
+        ("offset_mod", 50.0),
+        ("style", 0.0),
+    ];
+    let filter: &[(&str, f64)] = &[
+        ("filter_count", 3.0),
+        ("routing", 1.0),
+        ("routing", 2.0),
+        ("routing", 3.0),
+        ("channel_split", 1.0),
+        ("channel_split", 2.0),
+        ("filter1_style", 4.0),
+        ("filter1_shape", 2.0),
+        ("filter1_slope", 3.0),
+        ("filter1_character", 7.0),
+        ("filter2_style", 7.0),
+        ("filter2_shape", 7.0),
+        ("filter3_slope", 0.0),
+        ("filter3_style", 10.0),
+        ("filter4_delay", 30.0),
+        ("filter4_pan", -60.0),
+        ("filter2_character", 5.0),
+        ("mod_source", 1.0),
+        ("mod_source", 2.0),
+        ("key_source", 1.0),
+        ("mod_source", 3.0),
+        ("mod_source", 4.0),
+        ("mod_source", 5.0),
+        ("trigger_source", 1.0),
+        ("mod_source", 6.0),
+        ("mod_source", 7.0),
+        ("midi_source", 4.0),
+        ("mod_source", 8.0),
+        ("level_mod", 6.0),
+        ("resonance_mod", 40.0),
+        ("lfo_range", 1.0),
+        ("input", 12.0),
+        ("output", -6.0),
+    ];
+    for (type_id, steps) in [
+        ("chorus", chorus),
+        ("flanger", flanger),
+        ("phaser", phaser),
+        ("filter", filter),
+    ] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        // ⚠ What the controls cannot hold, handed over off the audio thread.
+        let _ = device.load_state(
+            br#"{"pattern":[true,false,true,true],"steps":[{"value":0.5},{"value":-1.0,"random":true}],"drawn":[{"x":0.0,"y":-1.0},{"x":0.5,"y":1.0,"law":"exponential"}]}"#,
+        );
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let key = vec![0.3_f64; FRAMES];
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                let x = 0.4 * (core::f64::consts::TAU * 220.0 * t).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.7 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &notes,
+                context: Context {
+                    playhead_ticks: (block * FRAMES) as u64,
+                    ..context
+                },
+            };
+            if block.is_multiple_of(2) {
+                device.process(&mut frame);
+            } else {
+                device.process_keyed(&mut frame, [&key[..], &key[..]]);
+            }
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..3 {
+                    run(&mut device, 8 + at * 3 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}
