@@ -199,6 +199,8 @@
 }
 
 .wavelyne-fp-pattern {
+  /* ⚠ Time: left to right in every language, as the roll's axis is. */
+  direction: ltr;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -211,6 +213,8 @@
 }
 
 .wavelyne-fp-steps {
+  /* ⚠ Time: left to right in every language, as the roll's axis is. */
+  direction: ltr;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;

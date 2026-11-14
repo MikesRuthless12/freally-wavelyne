@@ -443,6 +443,22 @@ describe('⛔ the modulation block: one undo step a gesture, built on the block 
     expect(sent.block.drawn).toHaveLength(5);
   });
 
+  it('a pattern is time: its arrows run left to right in Arabic too', async () => {
+    document.documentElement.dir = 'rtl';
+    try {
+      show('filter', paramsFor('filter', { mod_source: 1, grid: 1, bars: 1 }));
+      await settled();
+      const first = screen.getByTestId('filter-pattern-0');
+      first.focus();
+      fireEvent.keyDown(first, { key: 'ArrowRight' });
+      expect(document.activeElement).toBe(screen.getByTestId('filter-pattern-1'));
+      fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(screen.getByTestId('filter-pattern-7'));
+    } finally {
+      document.documentElement.dir = '';
+    }
+  });
+
   it('nothing is drawn before the block is read', () => {
     vi.mocked(callBackend).mockImplementation(() => new Promise(() => undefined));
     show('phaser', paramsFor('phaser', { mod_source: 6 }));

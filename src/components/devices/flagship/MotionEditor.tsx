@@ -18,7 +18,6 @@ import { useFaces } from '../../../state/faces';
 import { Glyph } from '../../glyphs/Glyph';
 import { Dropdown } from '../../kit/Dropdown';
 import { IconButton } from '../../kit/IconButton';
-import { pageIsRtl } from '../../kit/layer';
 
 import {
   LAWS,
@@ -49,8 +48,8 @@ function useMeter(device: string): readonly [number, number] {
 
 /**
  * ⛔⛔ **THE RHYTHM'S PATTERN** — a cell a slot of the grid, a row a bar; a lit cell fires an LFO
- * cycle. ⚠ One tab stop; the arrows move between cells (mirrored right to left), Space or Enter
- * switches one, Home and End go to the ends.
+ * cycle. ⚠ One tab stop; the arrows move between cells (left to right in every language: it is
+ * time, as the roll's axis is), Space or Enter switches one, Home and End go to the ends.
  */
 export function RhythmPattern({
   device,
@@ -81,10 +80,10 @@ export function RhythmPattern({
     cells.current[at]?.focus();
   };
   const onKeyDown = (event: KeyboardEvent, at: number) => {
-    const rtl = pageIsRtl();
+    // ⚠ A pattern is time: it runs left to right in every language, and so do its arrows.
     const next: Record<string, number> = {
-      [rtl ? 'ArrowLeft' : 'ArrowRight']: at + 1,
-      [rtl ? 'ArrowRight' : 'ArrowLeft']: at - 1,
+      ArrowRight: at + 1,
+      ArrowLeft: at - 1,
       ArrowDown: at + perBar,
       ArrowUp: at - perBar,
       Home: 0,
@@ -345,10 +344,10 @@ export function DrawnEditor({
       void state.write((now) => withPointRemoved(now, at));
       return;
     }
-    const rtl = pageIsRtl();
+    // ⚠ A cycle is time: it runs left to right in every language, and so do its arrows.
     const along: Record<string, [number, number]> = {
-      [rtl ? 'ArrowLeft' : 'ArrowRight']: [1 / 64, 0],
-      [rtl ? 'ArrowRight' : 'ArrowLeft']: [-1 / 64, 0],
+      ArrowRight: [1 / 64, 0],
+      ArrowLeft: [-1 / 64, 0],
       ArrowUp: [0, 0.05],
       ArrowDown: [0, -0.05],
     };
