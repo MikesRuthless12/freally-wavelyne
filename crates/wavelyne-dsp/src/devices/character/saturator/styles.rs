@@ -796,7 +796,7 @@ impl Corner {
         for (filter, band) in self.post.iter_mut().zip(voice.post) {
             filter.set_coefficients(design(band).coefficients());
         }
-        let inter = (voice.interstage_hz > 0.0).then(|| Band {
+        let inter = (voice.interstage_hz > 0.0).then_some(Band {
             shape: Shape::LowPass,
             freq_hz: voice.interstage_hz,
             q: 0.7,
@@ -1000,20 +1000,24 @@ impl Corner {
         let kernel_late =
             crate::oversample::Oversampler::kernel_latency_at(factor).round() as usize;
         self.level_delay.set_delay(kernel_late);
-        for index in 0..n {
-            let sensed = self.envelope.process(input[index].abs());
+        for ((x, slot), scale) in input
+            .iter()
+            .zip(self.scratch[..n].iter_mut())
+            .zip(self.levels[..n].iter_mut())
+        {
+            let sensed = self.envelope.process(x.abs());
             let moved = set.drive * (1.0 + h.dynamics * sensed * 2.0);
-            let pre = self.tone.process(input[index]) * moved;
+            let pre = self.tone.process(*x) * moved;
             let (in_phase, quadrature) = self.hilbert.process(pre);
             let envelope = in_phase.hypot(quadrature).max(pre.abs());
             self.level = crate::filter::flush_denormal(
                 self.level.max(envelope) * SATURATOR_LEVEL_DECAY
                     + envelope * (1.0 - SATURATOR_LEVEL_DECAY),
             );
-            self.scratch[index] = pre;
+            *slot = pre;
             // ⚠ Floored AFTER the delay too: the line starts empty, and a scale of zero is a
             // divide by zero.
-            self.levels[index] = self.level_delay.tick(self.level).max(LEVEL_FLOOR);
+            *scale = self.level_delay.tick(self.level).max(LEVEL_FLOOR);
         }
         let levels = &self.levels[..n];
         let basis = h.basis;

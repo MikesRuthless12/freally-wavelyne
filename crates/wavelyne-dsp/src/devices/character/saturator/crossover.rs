@@ -255,7 +255,7 @@ impl Splitter {
                 #[allow(clippy::cast_precision_loss)]
                 let hz = bin as f64 * bin_hz;
                 let mut below = 0.0;
-                for band in 0..bands.min(MAX_BANDS) {
+                for (band, mask) in self.masks.iter_mut().enumerate().take(bands.min(MAX_BANDS)) {
                     let low = if band < used {
                         step(hz, corners[band], octaves)
                     } else {
@@ -263,7 +263,7 @@ impl Splitter {
                     };
                     // ⚠ A crossover set under the one below it is sorted first (`corners`),
                     // so each step is at or above the last and no mask goes negative.
-                    self.masks[band][bin] = (low - below).max(0.0);
+                    mask[bin] = (low - below).max(0.0);
                     below = low;
                 }
             }
@@ -334,11 +334,17 @@ impl Splitter {
         let tree = &mut self.trees[channel.min(1)];
         for (index, x) in input[..n].iter().enumerate() {
             let mut rest = *x;
-            for band in 0..used {
-                let (low, high) = tree.splits[band].split(rest);
+            for (band, (split, mend)) in tree
+                .splits
+                .iter_mut()
+                .zip(tree.mend.iter_mut())
+                .enumerate()
+                .take(used)
+            {
+                let (low, high) = split.split(rest);
                 let mut low = low;
-                for later in band + 1..used {
-                    low = tree.mend[band][later].all_pass(low);
+                for later in mend.iter_mut().take(used).skip(band + 1) {
+                    low = later.all_pass(low);
                 }
                 bands[band][index] = low;
                 rest = high;
@@ -374,9 +380,9 @@ mod tests {
         let mut bands = [[0.0; super::super::styles::TICK]; MAX_BANDS];
         for piece in input.chunks(super::super::styles::TICK) {
             splitter.split(0, piece, &mut bands, count, linear);
-            for index in 0..piece.len() {
-                out.push((0..count).map(|band| bands[band][index]).sum::<f64>());
-            }
+            out.extend(
+                (0..piece.len()).map(|index| bands[..count].iter().map(|band| band[index]).sum::<f64>()),
+            );
         }
         let settled = &out[24_000..];
         crate::level::to_db(crate::testing::magnitude_at(settled, hz, GATE_RATE) / 0.5)

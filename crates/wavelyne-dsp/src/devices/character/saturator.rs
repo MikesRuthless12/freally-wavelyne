@@ -892,11 +892,13 @@ impl Saturator {
         }
         let mut output_peak = self.peaks.1;
         for (channel, lane) in lanes.into_iter().enumerate() {
-            for index in 0..n {
-                let shaped = self.work[channel][index];
-                let dry = self.dry_tick[channel][index];
-                lane[index] = mix.mul_add(shaped - dry, dry);
-                output_peak = output_peak.max(lane[index].abs());
+            for ((out, shaped), dry) in lane[..n]
+                .iter_mut()
+                .zip(&self.work[channel][..n])
+                .zip(&self.dry_tick[channel][..n])
+            {
+                *out = mix.mul_add(shaped - dry, *dry);
+                output_peak = output_peak.max(out.abs());
             }
         }
         self.peaks = (self.peaks.0.max(input_peak), output_peak);
@@ -935,34 +937,38 @@ impl Saturator {
                 }
             }
         }
-        for index in 0..n {
-            let (l, r) = (blend[0][index], blend[1][index]);
+        let [blend_left, blend_right] = blend;
+        let [left, right] = &mut self.work;
+        for ((left, right), (l, r)) in left[..n]
+            .iter_mut()
+            .zip(right[..n].iter_mut())
+            .zip(blend_left[..n].iter().zip(&blend_right[..n]))
+        {
             let mid = 0.5 * (l + r);
             let side = 0.5 * (l - r) * width;
-            let wet = [mid + side, mid - side];
-            for channel in 0..CHANNELS {
-                let dry = self.work[channel][index];
-                self.work[channel][index] = mix.mul_add(wet[channel] - dry, dry);
-            }
+            *left = mix.mul_add(mid + side - *left, *left);
+            *right = mix.mul_add(mid - side - *right, *right);
         }
     }
 }
 
 /// Left and right into mid and side, in place.
 fn encode(work: &mut [[f64; TICK]; CHANNELS], n: usize) {
-    for index in 0..n {
-        let (l, r) = (work[0][index], work[1][index]);
-        work[0][index] = 0.5 * (l + r);
-        work[1][index] = 0.5 * (l - r);
+    let [left, right] = work;
+    for (l, r) in left[..n].iter_mut().zip(right[..n].iter_mut()) {
+        let (a, b) = (*l, *r);
+        *l = 0.5 * (a + b);
+        *r = 0.5 * (a - b);
     }
 }
 
 /// Mid and side back to left and right, in place.
 fn decode(work: &mut [[f64; TICK]; CHANNELS], n: usize) {
-    for index in 0..n {
-        let (m, s) = (work[0][index], work[1][index]);
-        work[0][index] = m + s;
-        work[1][index] = m - s;
+    let [mid, side] = work;
+    for (m, s) in mid[..n].iter_mut().zip(side[..n].iter_mut()) {
+        let (a, b) = (*m, *s);
+        *m = a + b;
+        *s = a - b;
     }
 }
 

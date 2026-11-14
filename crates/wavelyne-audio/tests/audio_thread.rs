@@ -5403,7 +5403,7 @@ fn the_saturators_allocate_nothing_on_any_path() {
             key[1][n] = key[0][n];
         }
         let (head, rest) = lanes.split_at_mut(FRAMES);
-        let here: &[TimedNote] = if block % 3 == 0 { &notes } else { &[] };
+        let here: &[TimedNote] = if block.is_multiple_of(3) { &notes } else { &[] };
         let mut frame = DeviceBlock {
             lanes: [head, rest],
             notes: here,

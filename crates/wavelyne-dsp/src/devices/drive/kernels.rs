@@ -188,6 +188,9 @@ impl Stage {
 mod tests {
     use super::*;
 
+    /// A law and its closed form.
+    type Formula = (Law, fn(f64) -> f64);
+
     /// Every law the table holds.
     const LAWS: [Law; 9] = [
         Law::Curve(Curve::HardClip),
@@ -205,7 +208,7 @@ mod tests {
     fn each_law_is_its_formula() {
         // ⛔ TASK-641's *each curve against its formula*: the closed forms, written out here a
         // second time on purpose, so a kernel that drifted from what its doc says fails.
-        let formulas: [(Law, fn(f64) -> f64); 4] = [
+        let formulas: [Formula; 4] = [
             (Law::Algebraic, |x| x / (1.0 + x * x).sqrt()),
             (Law::Exponential, |x| x.signum() * (1.0 - (-x.abs()).exp())),
             (Law::Rational, |x| x / (1.0 + x.abs())),

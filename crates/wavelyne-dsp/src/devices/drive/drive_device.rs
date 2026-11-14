@@ -1060,7 +1060,7 @@ mod tests {
         // ⛔ The output falls as the drive rises: a quiet tone leaves at the level it came, at
         // every drive and with the boost, through every circuit.
         let input = sine(500.0, 0.0005, 24_000, GATE_RATE);
-        for circuit in 0..CIRCUITS.len() {
+        for (circuit, name) in CIRCUITS.iter().enumerate() {
             for (drive, boost) in [(-12.0, 0.0), (12.0, 0.0), (24.0, 1.0)] {
                 let mut device = drive_with(&[
                     (CIRCUIT, at(circuit)),
@@ -1074,8 +1074,7 @@ mod tests {
                 let gain = level::to_db(magnitude_at(&out[12_000..], 500.0, GATE_RATE) / 0.0005);
                 assert!(
                     gain.abs() < 3.0,
-                    "{} at {drive} dB (boost {boost}): {gain:.1} dB",
-                    CIRCUITS[circuit]
+                    "{name} at {drive} dB (boost {boost}): {gain:.1} dB"
                 );
             }
         }
