@@ -440,13 +440,23 @@ impl Crusher {
                 (COMPANDER * stepped).ln_1p() / spread * x.signum()
             }
             3 => plain(x.clamp(-1.0, 1.0)),
-            4 => last + plain(x - last),
+            // ⚠ The difference from the last output, stepped on a grid four times coarser —
+            // stepped on the same grid it would only be the plain law again.
+            4 => {
+                let coarse = (steps / 4.0).max(1.0);
+                last + ((x - last) * coarse).round() / coarse
+            }
             _ => plain(x),
         }
     }
 
     /// ⛔ **One frame through**, both sides. ⚠ Nothing it is not asked for runs.
-    pub(crate) fn process(&mut self, x: [f64; CHANNELS], settings: &CrushSettings, sample_rate: f64) -> [f64; CHANNELS] {
+    pub(crate) fn process(
+        &mut self,
+        x: [f64; CHANNELS],
+        settings: &CrushSettings,
+        sample_rate: f64,
+    ) -> [f64; CHANNELS] {
         let driven = if (settings.drive - 1.0).abs() > 1e-12 {
             [
                 (x[0] * settings.drive).tanh(),
@@ -474,8 +484,10 @@ impl Crusher {
             }
             out = if settings.rate_mode == 3 {
                 [
-                    self.phase.mul_add(self.held[0] - self.before[0], self.before[0]),
-                    self.phase.mul_add(self.held[1] - self.before[1], self.before[1]),
+                    self.phase
+                        .mul_add(self.held[0] - self.before[0], self.before[0]),
+                    self.phase
+                        .mul_add(self.held[1] - self.before[1], self.before[1]),
                 ]
             } else {
                 self.held
@@ -699,6 +711,9 @@ struct Modules {
     movements: [Movement; 6],
     /// Whether these are the echo loop's (their streams are named apart).
     looped: bool,
+    /// ⛔ Whether anything has gone through lately, frame by frame of this piece — the dither
+    /// rides on it as it always did, so silence in is silence out.
+    alive: [bool; TICK],
 }
 
 /// A fresh focus split pair: the band's low and high edges.
@@ -751,6 +766,7 @@ impl Modules {
             primed_bias: f64::NAN,
             movements: [Movement::new(seed, "fx/wear/move/surface"); 6],
             looped,
+            alive: [false; TICK],
         };
         modules.reseed(seed);
         modules
@@ -775,11 +791,17 @@ impl Modules {
             Movement::new(seed, name("fx/wear/wander/r", "fx/wear/loop/wander/r")),
         ];
         self.movements = [
-            Movement::new(seed, name("fx/wear/move/surface", "fx/wear/loop/move/surface")),
+            Movement::new(
+                seed,
+                name("fx/wear/move/surface", "fx/wear/loop/move/surface"),
+            ),
             Movement::new(seed, name("fx/wear/move/drift", "fx/wear/loop/move/drift")),
             Movement::new(seed, name("fx/wear/move/grit", "fx/wear/loop/move/grit")),
             Movement::new(seed, name("fx/wear/move/crush", "fx/wear/loop/move/crush")),
-            Movement::new(seed, name("fx/wear/move/ambience", "fx/wear/loop/move/ambience")),
+            Movement::new(
+                seed,
+                name("fx/wear/move/ambience", "fx/wear/loop/move/ambience"),
+            ),
             Movement::new(seed, name("fx/wear/move/loss", "fx/wear/loop/move/loss")),
         ];
     }
@@ -830,7 +852,11 @@ impl Modules {
                 filter.reset();
             }
         }
-        for splits in self.grit_split.iter_mut().chain(self.crush_split.iter_mut()) {
+        for splits in self
+            .grit_split
+            .iter_mut()
+            .chain(self.crush_split.iter_mut())
+        {
             for split in splits {
                 split.reset();
             }
@@ -898,7 +924,14 @@ impl Modules {
     /// ⛔ **Drift** — the transport. ⚠ Off, the line is still read at its centre, so the
     /// latency never moves with the power switch. `beats` is where the piece starts and how far
     /// a sample moves, in quarter notes.
-    fn drift(&mut self, left: &mut [f64], right: &mut [f64], s: &Settings, beats: (f64, f64), rate: f64) {
+    fn drift(
+        &mut self,
+        left: &mut [f64],
+        right: &mut [f64],
+        s: &Settings,
+        beats: (f64, f64),
+        rate: f64,
+    ) {
         let (on, amount) = s.module[1];
         let movement = s.movement[1];
         let (mut beats, per_sample) = beats;
@@ -959,7 +992,10 @@ impl Modules {
             wander = wander.clamp(-1.0, 1.0);
             let heads = [
                 wander.mul_add(s.drift_depth, s.centre).max(1.0),
-                wander_right.clamp(-1.0, 1.0).mul_add(s.drift_depth, s.centre).max(1.0),
+                wander_right
+                    .clamp(-1.0, 1.0)
+                    .mul_add(s.drift_depth, s.centre)
+                    .max(1.0),
             ];
             let mut wet = [self.lines[0].read(heads[0]), self.lines[1].read(heads[1])];
             if s.drift_mix < 1.0 {
@@ -1079,7 +1115,11 @@ impl Modules {
         let overload = s.overload;
         // ⚠ A bias moves the shaper's resting point: it is primed there, and the resting value
         // taken off again, so silence in is silence out.
-        let resting = if bias == 0.0 { 0.0 } else { curve.evaluate(bias) };
+        let resting = if bias == 0.0 {
+            0.0
+        } else {
+            curve.evaluate(bias)
+        };
         let reprime = self.primed_bias.to_bits() != bias.to_bits();
         for channel in 0..CHANNELS {
             self.shapers[channel].set_curve(curve);
@@ -1236,7 +1276,10 @@ impl Modules {
             let band = 16_000.0 * (1.0 - codec * 0.75 * self.codec_dice.unit());
             let formant = 600.0 * (self.codec_dice.unit() * 3.0).exp2();
             for filters in &mut self.codec_filter {
-                filters[0].set(Band::low_pass(band.clamp(1_500.0, rate * 0.45), FLAT_Q), rate);
+                filters[0].set(
+                    Band::low_pass(band.clamp(1_500.0, rate * 0.45), FLAT_Q),
+                    rate,
+                );
                 filters[1].set(Band::bell(formant, 4.0, 9.0 * codec), rate);
             }
         }
@@ -1270,8 +1313,10 @@ impl Modules {
         let moved_any = s.movement[3] > 0.0;
         let steps = 2.0_f64.powf(s.bits.clamp(2.0, 24.0)) * 0.5;
         let focused = s.crush_band.0 > 20.5 || s.crush_band.1 < 19_999.0;
-        let reshaping = s.crush_rate < rate * 0.999 || s.crush_smooth > 0.0 || s.crush_drive > 0.0 || moved_any;
-        for (l, r) in left.iter_mut().zip(right.iter_mut()) {
+        let reshaping =
+            s.crush_rate < rate * 0.999 || s.crush_smooth > 0.0 || s.crush_drive > 0.0 || moved_any;
+        for (frame, (l, r)) in left.iter_mut().zip(right.iter_mut()).enumerate() {
+            let alive = self.alive.get(frame).copied().unwrap_or(false);
             let dry = [*l, *r];
             let mut parts = [[0.0; 3]; CHANNELS];
             let mut signal = dry;
@@ -1299,10 +1344,11 @@ impl Modules {
                 };
                 signal = self.crusher.process(signal, &settings, rate);
             }
-            // ⛔ **Requantisation, with the dither BEFORE the round** — the old code.
+            // ⛔ **Requantisation, with the dither BEFORE the round** — the old code, the dither
+            // riding on the input's activity as it always did.
             for sample in &mut signal {
                 if s.bits < 24.0 {
-                    let offset = if s.dithering {
+                    let offset = if s.dithering && alive {
                         (self.dither.unit() + self.dither.unit() - 1.0) / steps
                     } else {
                         0.0
@@ -1373,7 +1419,10 @@ impl Modules {
         fdn.set_damping(corner.clamp(500.0, rate * 0.44), rate);
         fdn.set_low_decay(low_ratio, 250.0, rate);
         for filter in &mut self.resonance {
-            filter.set(Band::bell(1_200.0 / stretch.sqrt(), 1.5, 9.0 * (s.focus - 0.5)), rate);
+            filter.set(
+                Band::bell(1_200.0 / stretch.sqrt(), 1.5, 9.0 * (s.focus - 0.5)),
+                rate,
+            );
         }
         let pre = (s.pre_delay + pre_ms / 1_000.0 * rate).max(1.0);
         let (pan_left, pan_right) = level::balance_gains(s.ambience_pan);
@@ -1468,12 +1517,36 @@ impl Surface {
     /// ⛔ The bed's filters for `bed` at `rate`.
     fn shape(&mut self, bed: usize, rate: f64) {
         let bands: [Band; 3] = match bed {
-            1 => [Band::high_pass(1_500.0, FLAT_Q), Band::bell(6_000.0, 0.7, 4.0), Band::low_pass(16_000.0, FLAT_Q)],
-            2 => [Band::high_pass(2_500.0, FLAT_Q), Band::bell(8_000.0, 0.9, 6.0), Band::low_pass(14_000.0, FLAT_Q)],
-            3 => [Band::high_pass(800.0, FLAT_Q), Band::bell(4_000.0, 1.0, 3.0), Band::low_pass(9_000.0, FLAT_Q)],
-            4 => [Band::high_pass(60.0, FLAT_Q), Band::bell(1_200.0, 0.6, -3.0), Band::low_pass(6_000.0, FLAT_Q)],
-            5 => [Band::high_pass(300.0, FLAT_Q), Band::bell(2_500.0, 0.8, 2.0), Band::low_pass(7_000.0, FLAT_Q)],
-            _ => [Band::high_pass(300.0, FLAT_Q), Band::bell(1_000.0, 0.7, 0.0), Band::low_pass(3_400.0, FLAT_Q)],
+            1 => [
+                Band::high_pass(1_500.0, FLAT_Q),
+                Band::bell(6_000.0, 0.7, 4.0),
+                Band::low_pass(16_000.0, FLAT_Q),
+            ],
+            2 => [
+                Band::high_pass(2_500.0, FLAT_Q),
+                Band::bell(8_000.0, 0.9, 6.0),
+                Band::low_pass(14_000.0, FLAT_Q),
+            ],
+            3 => [
+                Band::high_pass(800.0, FLAT_Q),
+                Band::bell(4_000.0, 1.0, 3.0),
+                Band::low_pass(9_000.0, FLAT_Q),
+            ],
+            4 => [
+                Band::high_pass(60.0, FLAT_Q),
+                Band::bell(1_200.0, 0.6, -3.0),
+                Band::low_pass(6_000.0, FLAT_Q),
+            ],
+            5 => [
+                Band::high_pass(300.0, FLAT_Q),
+                Band::bell(2_500.0, 0.8, 2.0),
+                Band::low_pass(7_000.0, FLAT_Q),
+            ],
+            _ => [
+                Band::high_pass(300.0, FLAT_Q),
+                Band::bell(1_000.0, 0.7, 0.0),
+                Band::low_pass(3_400.0, FLAT_Q),
+            ],
         };
         for filters in &mut self.bed_filters {
             for (filter, band) in filters.iter_mut().zip(bands) {
@@ -1513,7 +1586,8 @@ impl Surface {
                         self.voice_level[voice] = self.bed.range(0.0, 1.0);
                     }
                     let excitation = self.bed.bipolar();
-                    let said = formants[0].process(excitation) + 0.6 * formants[1].process(excitation);
+                    let said =
+                        formants[0].process(excitation) + 0.6 * formants[1].process(excitation);
                     #[allow(clippy::cast_precision_loss)]
                     let place = voice as f64 / 5.0;
                     sum[0] += said * self.voice_level[voice] * (1.0 - place);
@@ -1610,27 +1684,87 @@ impl LoFiState {
 #[must_use]
 pub(crate) fn module_controls(module: usize) -> &'static [usize] {
     const SURFACE_CONTROLS: [usize; 15] = [
-        CRACKLE, SURFACE, SURFACE_AMOUNT, NOISE_BED, NOISE_LEVEL, NOISE_TONE, NOISE_FOLLOW,
-        NOISE_DUCK, NOISE_CUT, NOISE_ROUTING, SCRATCHES, HUM, MAINS, MOTOR_RUMBLE, SURFACE_MOVEMENT,
+        CRACKLE,
+        SURFACE,
+        SURFACE_AMOUNT,
+        NOISE_BED,
+        NOISE_LEVEL,
+        NOISE_TONE,
+        NOISE_FOLLOW,
+        NOISE_DUCK,
+        NOISE_CUT,
+        NOISE_ROUTING,
+        SCRATCHES,
+        HUM,
+        MAINS,
+        MOTOR_RUMBLE,
+        SURFACE_MOVEMENT,
     ];
     const DRIFT_CONTROLS: [usize; 14] = [
-        MEDIUM, WOW, FLUTTER, DRIFT, DRIFT_AMOUNT, DRIFT_RANGE, DRIFT_STEREO, DRIFT_MIX, DRIFT_SYNC,
-        DRIFT_SHAPE, DRIFT_WARP, DRIFT_SPREAD, RECORD_SPEED, DRIFT_MOVEMENT,
+        MEDIUM,
+        WOW,
+        FLUTTER,
+        DRIFT,
+        DRIFT_AMOUNT,
+        DRIFT_RANGE,
+        DRIFT_STEREO,
+        DRIFT_MIX,
+        DRIFT_SYNC,
+        DRIFT_SHAPE,
+        DRIFT_WARP,
+        DRIFT_SPREAD,
+        RECORD_SPEED,
+        DRIFT_MOVEMENT,
     ];
     const GRIT_CONTROLS: [usize; 11] = [
-        AGE, WEAR_KHZ, GRIT, GRIT_AMOUNT, GRIT_TYPE, GRIT_DRIVE, OVERLOAD, GRIT_LOW, GRIT_HIGH,
-        GRIT_CUT, GRIT_MOVEMENT,
+        AGE,
+        WEAR_KHZ,
+        GRIT,
+        GRIT_AMOUNT,
+        GRIT_TYPE,
+        GRIT_DRIVE,
+        OVERLOAD,
+        GRIT_LOW,
+        GRIT_HIGH,
+        GRIT_CUT,
+        GRIT_MOVEMENT,
     ];
     const CRUSH_CONTROLS: [usize; 12] = [
-        BITS, DITHER, CRUSH, CRUSH_AMOUNT, SAMPLE_RATE, CRUSH_SMOOTH, CRUSH_LOW, CRUSH_HIGH,
-        CRUSH_CUT, CUT_OUT, CRUSH_DRIVE, CRUSH_MOVEMENT,
+        BITS,
+        DITHER,
+        CRUSH,
+        CRUSH_AMOUNT,
+        SAMPLE_RATE,
+        CRUSH_SMOOTH,
+        CRUSH_LOW,
+        CRUSH_HIGH,
+        CRUSH_CUT,
+        CUT_OUT,
+        CRUSH_DRIVE,
+        CRUSH_MOVEMENT,
     ];
     const AMBIENCE_CONTROLS: [usize; 11] = [
-        AMBIENCE, AMBIENCE_AMOUNT, AMBIENCE_TYPE, DECAY, PRE_DELAY, AMBIENCE_FOCUS, AMBIENCE_WIDTH,
-        AMBIENCE_PAN, TAIL_STRETCH, AMBIENCE_DUCK, AMBIENCE_MOVEMENT,
+        AMBIENCE,
+        AMBIENCE_AMOUNT,
+        AMBIENCE_TYPE,
+        DECAY,
+        PRE_DELAY,
+        AMBIENCE_FOCUS,
+        AMBIENCE_WIDTH,
+        AMBIENCE_PAN,
+        TAIL_STRETCH,
+        AMBIENCE_DUCK,
+        AMBIENCE_MOVEMENT,
     ];
     const LOSS_CONTROLS: [usize; 8] = [
-        DROPOUTS, LOSS, LOSS_AMOUNT, WANDER, LEVEL_FLUTTER, LOSS_STEREO, CODEC, LOSS_MOVEMENT,
+        DROPOUTS,
+        LOSS,
+        LOSS_AMOUNT,
+        WANDER,
+        LEVEL_FLUTTER,
+        LOSS_STEREO,
+        CODEC,
+        LOSS_MOVEMENT,
     ];
     match module {
         0 => &SURFACE_CONTROLS,
@@ -1714,6 +1848,9 @@ pub(crate) struct LoFi {
     varispeed: [Splicer; CHANNELS],
     /// The record stop, per side.
     stop: [TapeStop; CHANNELS],
+    /// ⛔ Whether the echo sat out the last piece (no level): it starts from an empty line, never
+    /// from whatever it held when it was last heard.
+    echo_idle: bool,
     /// The record's speed, `0.0 ..= 1.0`.
     platter: f64,
     /// The crossfade back to the live signal after a stop, `0.0 ..= 1.0` (1 live).
@@ -1807,6 +1944,7 @@ impl LoFi {
             transport: Vec::new(),
             varispeed: [Splicer::default(); CHANNELS],
             stop: [TapeStop::default(); CHANNELS],
+            echo_idle: true,
             platter: 1.0,
             homing: 1.0,
             matched: (0.0, 0.0, 1.0),
@@ -1961,14 +2099,20 @@ impl LoFi {
             self.surface.cut[side].set(Band::high_pass(cut, FLAT_Q), rate);
             self.surface.tilt[side].set(Band::high_shelf(1_500.0, FLAT_Q, tone * 12.0), rate);
         }
-        self.surface
-            .rumble
-            .set(Band::low_pass(35.0, FLAT_Q), rate);
+        self.surface.rumble.set(Band::low_pass(35.0, FLAT_Q), rate);
         self.refresh_finish();
         self.mix.set(self.params.get(MIX) / 100.0);
-        let scale_db = |db: f64| if (amount - 1.0).abs() > 0.0 { db * amount } else { db };
-        self.input.set(level::from_db(scale_db(self.params.get(INPUT))));
-        self.output.set(level::from_db(scale_db(self.params.get(OUTPUT))));
+        let scale_db = |db: f64| {
+            if (amount - 1.0).abs() > 0.0 {
+                db * amount
+            } else {
+                db
+            }
+        };
+        self.input
+            .set(level::from_db(scale_db(self.params.get(INPUT))));
+        self.output
+            .set(level::from_db(scale_db(self.params.get(OUTPUT))));
         let seed = self.seed();
         if seed != self.seeded {
             self.reseed(seed);
@@ -2142,10 +2286,18 @@ impl StockDevice for LoFi {
             self.oversampled = factor;
         }
         let amount = self.params.get(AMOUNT) / 100.0;
-        let scale_db = |db: f64| if (amount - 1.0).abs() > 0.0 { db * amount } else { db };
+        let scale_db = |db: f64| {
+            if (amount - 1.0).abs() > 0.0 {
+                db * amount
+            } else {
+                db
+            }
+        };
         self.mix.jump(self.params.get(MIX) / 100.0);
-        self.input.jump(level::from_db(scale_db(self.params.get(INPUT))));
-        self.output.jump(level::from_db(scale_db(self.params.get(OUTPUT))));
+        self.input
+            .jump(level::from_db(scale_db(self.params.get(INPUT))));
+        self.output
+            .jump(level::from_db(scale_db(self.params.get(OUTPUT))));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -2199,6 +2351,7 @@ impl StockDevice for LoFi {
             line.reset();
         }
         self.echo_splice = [Splicer::default(); CHANNELS];
+        self.echo_idle = true;
         self.varispeed = [Splicer::default(); CHANNELS];
         self.stop = [TapeStop::default(); CHANNELS];
         self.platter = 1.0;
@@ -2287,10 +2440,19 @@ impl StockDevice for LoFi {
             let (surface_on, surface_amount) = s.module[0];
             let before = self.params.index_at(NOISE_ROUTING) == 1;
             if before && surface_on {
-                self.add_surface(left, right, &dry[..take], &alive[..take], &lively[..take], surface_amount);
+                self.add_surface(
+                    left,
+                    right,
+                    &dry[..take],
+                    &alive[..take],
+                    &lively[..take],
+                    surface_amount,
+                );
             }
             let order = self.state.order;
             let beats = (self.clock.beats(), self.clock.per_sample());
+            self.chain.alive = alive;
+            self.looped.alive = alive;
             self.chain.run(left, right, &s, &order, 0x1F, beats, rate);
             self.run_echo(left, right, &s, &order, beats);
             for (l, r) in left.iter_mut().zip(right.iter_mut()) {
@@ -2299,7 +2461,14 @@ impl StockDevice for LoFi {
             }
             self.finish_dynamics(left, right);
             if !before && surface_on {
-                self.add_surface(left, right, &dry[..take], &alive[..take], &lively[..take], surface_amount);
+                self.add_surface(
+                    left,
+                    right,
+                    &dry[..take],
+                    &alive[..take],
+                    &lively[..take],
+                    surface_amount,
+                );
             }
             self.run_transport(left, right, beats);
             self.clock.skip(take);
@@ -2318,7 +2487,10 @@ impl StockDevice for LoFi {
                 if gain != 1.0 {
                     wet = [wet[0] * gain, wet[1] * gain];
                 }
-                let delayed = [self.dry[0].tick(dry[piece][0]), self.dry[1].tick(dry[piece][1])];
+                let delayed = [
+                    self.dry[0].tick(dry[piece][0]),
+                    self.dry[1].tick(dry[piece][1]),
+                ];
                 if matching {
                     let (dry_ms, wet_ms, held) = self.matched;
                     let dry_now = delayed[0].mul_add(delayed[0], delayed[1] * delayed[1]);
@@ -2432,11 +2604,17 @@ impl LoFi {
                         gain *= level::from_db(moved * 12.0);
                     }
                     if follow > 0.0 {
-                        let level = self.surface.follow.process(dry[piece][0].abs().max(dry[piece][1].abs()));
+                        let level = self
+                            .surface
+                            .follow
+                            .process(dry[piece][0].abs().max(dry[piece][1].abs()));
                         gain *= follow.mul_add((level * 4.0).min(1.0) - 1.0, 1.0);
                     }
                     if duck > 0.0 {
-                        let level = self.surface.duck.process(dry[piece][0].abs().max(dry[piece][1].abs()));
+                        let level = self
+                            .surface
+                            .duck
+                            .process(dry[piece][0].abs().max(dry[piece][1].abs()));
                         gain *= 1.0 - duck * (level * 3.0).min(1.0);
                     }
                     for (side, sample) in noise.iter_mut().enumerate() {
@@ -2450,14 +2628,20 @@ impl LoFi {
                     }
                 }
                 if hum > 0.0 {
-                    self.surface.hum_phase = (self.surface.hum_phase + mains / rate).rem_euclid(1.0);
+                    self.surface.hum_phase =
+                        (self.surface.hum_phase + mains / rate).rem_euclid(1.0);
                     let angle = core::f64::consts::TAU * self.surface.hum_phase;
-                    let tone = 0.3f64.mul_add((3.0 * angle).sin(), angle.sin() + 0.5 * (2.0 * angle).sin());
+                    let tone = 0.3f64
+                        .mul_add((3.0 * angle).sin(), angle.sin() + 0.5 * (2.0 * angle).sin());
                     layer[0] += tone * hum;
                     layer[1] += tone * hum;
                 }
                 if rumble > 0.0 {
-                    let low = self.surface.rumble.process(self.surface.rumble_dice.bipolar()) * 8.0;
+                    let low = self
+                        .surface
+                        .rumble
+                        .process(self.surface.rumble_dice.bipolar())
+                        * 8.0;
                     layer[0] += low * rumble;
                     layer[1] += low * rumble;
                 }
@@ -2465,13 +2649,17 @@ impl LoFi {
                     let (age_now, length, height) = self.surface.scratch;
                     if length > 0.0 && age_now < length {
                         let fade = 1.0 - age_now / length;
-                        let click = height * fade * fade * if (age_now as u64) % 2 == 0 { 1.0 } else { -0.6 };
+                        let click = height
+                            * fade
+                            * fade
+                            * if (age_now as u64) % 2 == 0 { 1.0 } else { -0.6 };
                         layer[0] += click;
                         layer[1] += click * 0.8;
                         self.surface.scratch.0 += 1.0;
                     } else if self.surface.scratch_dice.unit() < scratches {
                         let length = self.surface.scratch_dice.range(0.0005, 0.004) * rate;
-                        let height = self.surface.scratch_dice.range(0.05, 0.5) * amount
+                        let height = self.surface.scratch_dice.range(0.05, 0.5)
+                            * amount
                             * self.surface.scratch_dice.bipolar().signum();
                         self.surface.scratch = (0.0, length, height);
                     }
@@ -2481,7 +2669,10 @@ impl LoFi {
             }
             // ⛔ The crackle — the old code, the old stream, the old draws, per side.
             for sample in &mut frame {
-                if living && crackle > 0.0 && self.surface.crackle.unit() < 0.0005 * (1.0 + age * 4.0) {
+                if living
+                    && crackle > 0.0
+                    && self.surface.crackle.unit() < 0.0005 * (1.0 + age * 4.0)
+                {
                     *sample += self.surface.crackle.bipolar() * crackle * activity.min(1.0);
                 }
             }
@@ -2504,8 +2695,18 @@ impl LoFi {
         let p = &self.params;
         let mix = p.get(ECHO_MIX) / 100.0 * s.amount;
         let feedback = p.get(ECHO_FEEDBACK) / 100.0;
-        if mix <= 0.0 && feedback <= 0.0 {
+        // ⚠ Unheard, it does not run (the defaults' echo is at no level); heard again, it starts
+        // from silence.
+        if mix <= 0.0 {
+            self.echo_idle = true;
             return;
+        }
+        if self.echo_idle {
+            for line in &mut self.echo {
+                line.reset();
+            }
+            self.echo_splice = [Splicer::default(); CHANNELS];
+            self.echo_idle = false;
         }
         let rate = self.sample_rate;
         let division = DIVISIONS.get(p.index_at(ECHO_SYNC)).copied().unwrap_or(0.0);
@@ -2634,7 +2835,12 @@ impl LoFi {
                         delay: 0.0,
                         reverse: 0.0,
                     };
-                    *sample = self.varispeed[side].next(&self.transport[side], &settings, restart, &mut self.echo_dice);
+                    *sample = self.varispeed[side].next(
+                        &self.transport[side],
+                        &settings,
+                        restart,
+                        &mut self.echo_dice,
+                    );
                 }
             }
             if stopping {
@@ -2698,7 +2904,9 @@ mod tests {
 
     /// The loudest sample.
     fn peak(signal: &[f64]) -> f64 {
-        signal.iter().fold(0.0_f64, |most, sample| most.max(sample.abs()))
+        signal
+            .iter()
+            .fold(0.0_f64, |most, sample| most.max(sample.abs()))
     }
 
     /// The largest difference between two takes.
@@ -2742,7 +2950,10 @@ mod tests {
         ] {
             assert_eq!(spec.params[index].id, id, "index {index}");
         }
-        assert_eq!(spec.params[AMBIENCE_TYPE].choices.len(), AMBIENCE_TYPES.len());
+        assert_eq!(
+            spec.params[AMBIENCE_TYPE].choices.len(),
+            AMBIENCE_TYPES.len()
+        );
         assert_eq!(spec.params[ERA].choices.len(), ERAS.len());
         assert_eq!(spec.params[DRIFT_SYNC].choices.len(), DRIFT_CYCLES.len());
         assert_eq!(spec.params[DRIFT_RANGE].choices.len(), DRIFT_RANGES.len());
@@ -2879,8 +3090,14 @@ mod tests {
             let clean = render_with(&[(power_index, 0.0)]);
             let zero = render_with(&[(power_index, 1.0), (amount_index, 0.0)]);
             let full = render_with(&[(power_index, 1.0), (amount_index, 100.0)]);
-            assert!(apart(&clean, &zero) < 1e-12, "{amount_index} at zero changed the sound");
-            assert!(apart(&clean, &full) > 1e-3, "{amount_index} at full did nothing");
+            assert!(
+                apart(&clean, &zero) < 1e-12,
+                "{amount_index} at zero changed the sound"
+            );
+            assert!(
+                apart(&clean, &full) > 1e-3,
+                "{amount_index} at full did nothing"
+            );
         }
     }
 
@@ -2901,9 +3118,15 @@ mod tests {
         // ⚠ At zero only the line's fixed delay is left.
         let mut delayed = vec![0.0; 52];
         delayed.extend_from_slice(&input[..input.len() - 52]);
-        assert!(apart(&none[2_000..], &delayed[2_000..]) < 0.02, "an amount of zero was not dry");
+        assert!(
+            apart(&none[2_000..], &delayed[2_000..]) < 0.02,
+            "an amount of zero was not dry"
+        );
         let distance = |a: &[f64]| apart(&a[2_000..], &delayed[2_000..]);
-        assert!(distance(&half) < distance(&full), "half was not between dry and full");
+        assert!(
+            distance(&half) < distance(&full),
+            "half was not between dry and full"
+        );
     }
 
     #[test]
@@ -2915,14 +3138,20 @@ mod tests {
             it.set_param(NOISE_BED, f64::from(bed));
             it.set_param(NOISE_LEVEL, -12.0);
             let quiet = vec![0.0; 24_000];
-            assert!(peak(&render(it.as_mut(), &quiet, 128)) == 0.0, "bed {bed} hissed into silence");
+            assert!(
+                peak(&render(it.as_mut(), &quiet, 128)) == 0.0,
+                "bed {bed} hissed into silence"
+            );
             it.reset();
             let mut input = vec![1e-3; 24_000];
             input.extend(vec![0.0; 48_000 * 4]);
             let out = render(it.as_mut(), &input, 128);
             let noise = peak(&out[12_000..24_000]);
             assert!(noise > 0.01, "bed {bed} made {noise}");
-            assert!(peak(&out[out.len() - 4_800..]) < 1e-9, "bed {bed} never faded out");
+            assert!(
+                peak(&out[out.len() - 4_800..]) < 1e-9,
+                "bed {bed} never faded out"
+            );
         }
     }
 
@@ -2980,7 +3209,10 @@ mod tests {
             let input = sine(1_000.0, 0.01, 96_000, GATE_RATE);
             let out = render(it.as_mut(), &input, 128);
             let added: Vec<f64> = out[52..].iter().zip(&input).map(|(o, i)| o - i).collect();
-            assert!(peak(&added[1_000..]) > 1e-3, "control {index} added nothing");
+            assert!(
+                peak(&added[1_000..]) > 1e-3,
+                "control {index} added nothing"
+            );
         }
     }
 
@@ -3051,7 +3283,10 @@ mod tests {
         };
         assert!((value(0.25, 0.0, 0.0) - 1.0).abs() < 1e-9);
         assert!((value(1.25, 0.0, 0.0) - value(0.25, 0.0, 0.0)).abs() < 1e-9);
-        assert!(value(0.1, 1.0, 0.0) > 0.95, "a square should already be at its top");
+        assert!(
+            value(0.1, 1.0, 0.0) > 0.95,
+            "a square should already be at its top"
+        );
         assert!((value(0.25, 0.0, 0.8) - value(0.25, 0.0, 0.0)).abs() > 0.1);
         // ⚠ And it is heard: synced, the drift moves with the tempo.
         let input = sine(2_000.0, 0.4, 48_000, GATE_RATE);
@@ -3091,9 +3326,16 @@ mod tests {
         let whole = run(20.0, 0.0);
         let focused = run(1_000.0, 0.0);
         let cut = run(1_000.0, 1.0);
-        let harmonics = |signal: &[f64]| crate::testing::magnitude_at(&signal[24_000..], 240.0, GATE_RATE);
-        assert!(harmonics(&focused) < 0.3 * harmonics(&whole), "the lows were driven anyway");
-        assert!(peak(&cut[24_000..]) < 0.1 * peak(&focused[24_000..]), "the cut left the lows");
+        let harmonics =
+            |signal: &[f64]| crate::testing::magnitude_at(&signal[24_000..], 240.0, GATE_RATE);
+        assert!(
+            harmonics(&focused) < 0.3 * harmonics(&whole),
+            "the lows were driven anyway"
+        );
+        assert!(
+            peak(&cut[24_000..]) < 0.1 * peak(&focused[24_000..]),
+            "the cut left the lows"
+        );
     }
 
     #[test]
@@ -3110,7 +3352,10 @@ mod tests {
             .collect();
         for a in 0..7 {
             for b in a + 1..7 {
-                assert!(apart(&takes[a], &takes[b]) > 1e-3, "characters {a} and {b} are the same");
+                assert!(
+                    apart(&takes[a], &takes[b]) > 1e-3,
+                    "characters {a} and {b} are the same"
+                );
             }
         }
         let loud = |overload: f64| -> f64 {
@@ -3131,9 +3376,14 @@ mod tests {
         alone(it.as_mut(), 3);
         it.set_param(SAMPLE_RATE, 4_000.0);
         let out = render(it.as_mut(), &input, 128);
-        let changes = out[12_000..].windows(2).filter(|pair| pair[0] != pair[1]).count();
+        let changes = out[12_000..]
+            .windows(2)
+            .filter(|pair| pair[0] != pair[1])
+            .count();
         assert!(changes <= 12_000 / 12 + 2, "{changes} changes");
-        // ⚠ The five depth laws and the four rate laws all differ.
+        // ⚠ The five depth laws and the four rate laws all differ — over a signal hot enough
+        // that clipping before the steps is heard.
+        let input: Vec<f64> = input.iter().map(|x| x * 3.0).collect();
         let take = |bit_mode: usize, rate_mode: usize| -> Vec<f64> {
             let mut crusher = Crusher::default();
             let settings = CrushSettings {
@@ -3144,16 +3394,25 @@ mod tests {
                 bit_mode,
                 rate_mode,
             };
-            input.iter().map(|x| crusher.process([*x, *x], &settings, GATE_RATE)[0]).collect()
+            input
+                .iter()
+                .map(|x| crusher.process([*x, *x], &settings, GATE_RATE)[0])
+                .collect()
         };
         for a in 0..5 {
             for b in a + 1..5 {
-                assert!(apart(&take(a, 0), &take(b, 0)) > 1e-3, "depth laws {a} and {b}");
+                assert!(
+                    apart(&take(a, 0), &take(b, 0)) > 1e-3,
+                    "depth laws {a} and {b}"
+                );
             }
         }
         for a in 0..4 {
             for b in a + 1..4 {
-                assert!(apart(&take(0, a), &take(0, b)) > 1e-3, "rate laws {a} and {b}");
+                assert!(
+                    apart(&take(0, a), &take(0, b)) > 1e-3,
+                    "rate laws {a} and {b}"
+                );
             }
         }
     }
@@ -3167,7 +3426,9 @@ mod tests {
             it.set_param(SAMPLE_RATE, 2_000.0);
             it.set_param(CRUSH_SMOOTH, smooth);
             let out = render(it.as_mut(), &input, 128);
-            out[12_000..].windows(2).fold(0.0_f64, |most, pair| most.max((pair[1] - pair[0]).abs()))
+            out[12_000..]
+                .windows(2)
+                .fold(0.0_f64, |most, pair| most.max((pair[1] - pair[0]).abs()))
         };
         assert!(edges(90.0) < 0.5 * edges(0.0));
         let mut it = device("lo_fi");
@@ -3175,7 +3436,11 @@ mod tests {
         it.set_param(CUT_OUT, 100.0);
         let quiet = sine(330.0, 0.05, 24_000, GATE_RATE);
         let out = render(it.as_mut(), &quiet, 128);
-        assert!(peak(&out[12_000..]) < 0.01, "a failing battery still played {}", peak(&out[12_000..]));
+        assert!(
+            peak(&out[12_000..]) < 0.01,
+            "a failing battery still played {}",
+            peak(&out[12_000..])
+        );
     }
 
     #[test]
@@ -3196,7 +3461,10 @@ mod tests {
         }
         for a in 0..tails.len() {
             for b in a + 1..tails.len() {
-                assert!(apart(&tails[a], &tails[b]) > 1e-6, "types {a} and {b} are the same");
+                assert!(
+                    apart(&tails[a], &tails[b]) > 1e-6,
+                    "types {a} and {b} are the same"
+                );
             }
         }
     }
@@ -3251,13 +3519,19 @@ mod tests {
             assert!(low < 0.45, "control {index} did not move the level: {low}");
             assert!(apart(&left, &right) < 1e-12, "linked sides came apart");
             let (left, right) = run(index, 1.0);
-            assert!(apart(&left, &right) > 1e-3, "independent sides moved together");
+            assert!(
+                apart(&left, &right) > 1e-3,
+                "independent sides moved together"
+            );
         }
         let mut it = device("lo_fi");
         alone(it.as_mut(), 5);
         it.set_param(DROPOUTS, 120.0);
         let out = render(it.as_mut(), &input, 128);
-        assert!(out[4_800..].iter().any(|sample| *sample < 0.4), "no dropout in two seconds");
+        assert!(
+            out[4_800..].iter().any(|sample| *sample < 0.4),
+            "no dropout in two seconds"
+        );
     }
 
     #[test]
@@ -3271,19 +3545,27 @@ mod tests {
         delayed.extend_from_slice(&input[..input.len() - 52]);
         assert!(apart(&out[4_800..], &delayed[4_800..]) > 0.05);
         // ⚠ Two seconds is a hundred packets; at full smear about a third are lost.
-        assert!(it.chain.lost_packets > 10, "{} packets lost", it.chain.lost_packets);
+        assert!(
+            it.chain.lost_packets > 10,
+            "{} packets lost",
+            it.chain.lost_packets
+        );
     }
 
     #[test]
     fn every_module_moves_on_its_own_seeded_movement() {
         let input = sine(330.0, 0.4, 48_000, GATE_RATE);
         for (power, index, setup) in [
-            (0, SURFACE_MOVEMENT, vec![(NOISE_BED, 1.0), (NOISE_LEVEL, -20.0)]),
+            (
+                0,
+                SURFACE_MOVEMENT,
+                vec![(NOISE_BED, 1.0), (NOISE_LEVEL, -20.0)],
+            ),
             (1, DRIFT_MOVEMENT, vec![(WOW, 50.0)]),
             (2, GRIT_MOVEMENT, vec![(GRIT_DRIVE, 6.0)]),
             (3, CRUSH_MOVEMENT, vec![(SAMPLE_RATE, 8_000.0)]),
             (4, AMBIENCE_MOVEMENT, vec![(AMBIENCE, 1.0)]),
-            (5, LOSS_MOVEMENT, vec![(DROPOUTS, 60.0)]),
+            (5, LOSS_MOVEMENT, vec![(DROPOUTS, 60.0), (WANDER, 60.0)]),
         ] {
             let run = |movement: f64| -> Vec<f64> {
                 let mut it = device("lo_fi");
@@ -3294,7 +3576,10 @@ mod tests {
                 it.set_param(index, movement);
                 render(it.as_mut(), &input, 128)
             };
-            assert!(apart(&run(0.0), &run(100.0)) > 1e-4, "movement {index} moved nothing");
+            assert!(
+                apart(&run(0.0), &run(100.0)) > 1e-4,
+                "movement {index} moved nothing"
+            );
         }
         // ⚠ A movement is smooth and stays in its range.
         let mut movement = Movement::new(3, "test/movement");
@@ -3372,7 +3657,11 @@ mod tests {
         it.set_param(OUTPUT, -12.0);
         it.set_param(LEVEL_MATCH, 1.0);
         let out = render(it.as_mut(), &sine(200.0, 0.5, 96_000, GATE_RATE), 128);
-        assert!((peak(&out[72_000..]) - 0.5).abs() < 0.05, "matched to {}", peak(&out[72_000..]));
+        assert!(
+            (peak(&out[72_000..]) - 0.5).abs() < 0.05,
+            "matched to {}",
+            peak(&out[72_000..])
+        );
     }
 
     #[test]
@@ -3384,7 +3673,10 @@ mod tests {
         let out = render(it.as_mut(), &input, 128);
         let half = crate::testing::magnitude_at(&out[48_000..], 500.0, GATE_RATE);
         let whole = crate::testing::magnitude_at(&out[48_000..], 1_000.0, GATE_RATE);
-        assert!(half > whole, "half speed left {whole} at 1 kHz and {half} at 500 Hz");
+        assert!(
+            half > whole,
+            "half speed left {whole} at 1 kHz and {half} at 500 Hz"
+        );
         let mut it = concrete();
         alone(&mut it, 9);
         it.set_param(RECORD_STOP, 1.0);
@@ -3393,7 +3685,10 @@ mod tests {
         assert!(peak(&out[48_000..]) < 1e-3, "a stopped record still played");
         it.set_param(RECORD_STOP, 0.0);
         let back = render(&mut it, &input, 128);
-        assert!(peak(&back[24_000..]) > 0.45, "the record never came back up to speed");
+        assert!(
+            peak(&back[24_000..]) > 0.45,
+            "the record never came back up to speed"
+        );
     }
 
     #[test]
@@ -3418,7 +3713,12 @@ mod tests {
         );
         // ⛔ The loop carries a module: the crush in the loop steps every repeat again, so the
         // later repeats differ from the same crush outside it.
-        let crush = [(CRUSH, 1.0), (BITS, 6.0), (DITHER, 0.0), (ECHO_FEEDBACK, 70.0)];
+        let crush = [
+            (CRUSH, 1.0),
+            (BITS, 6.0),
+            (DITHER, 0.0),
+            (ECHO_FEEDBACK, 70.0),
+        ];
         let outside = run(&crush);
         let mut inside_settings = crush.to_vec();
         inside_settings.push((ECHO_LOOP, 4.0));
@@ -3440,7 +3740,10 @@ mod tests {
         let declared = it.latency_samples() as usize;
         assert!(declared > 52, "{declared}");
         let measured = measure_latency(it.as_mut(), 16_384).expect("an impulse came out");
-        assert!(measured.abs_diff(declared) <= 16, "declared {declared}, measured {measured}");
+        assert!(
+            measured.abs_diff(declared) <= 16,
+            "declared {declared}, measured {measured}"
+        );
     }
 
     #[test]
@@ -3448,7 +3751,13 @@ mod tests {
         let mut it = concrete();
         assert_eq!(it.recipe_leaves_out(), None);
         let state = LoFiState {
-            order: [MODULE_CRUSH, MODULE_GRIT, MODULE_LOSS, MODULE_DRIFT, MODULE_AMBIENCE],
+            order: [
+                MODULE_CRUSH,
+                MODULE_GRIT,
+                MODULE_LOSS,
+                MODULE_DRIFT,
+                MODULE_AMBIENCE,
+            ],
             locks: 0b000100,
         };
         assert!(it.load_state(&state.encode()));
@@ -3478,8 +3787,14 @@ mod tests {
         incoming[GRIT_DRIVE] = 30.0;
         incoming[BITS] = 8.0;
         let loaded = keep_locked(&current, &incoming, 0b000100);
-        assert!((loaded[GRIT_DRIVE] - current[GRIT_DRIVE]).abs() < 1e-12, "the locked grit moved");
-        assert!((loaded[BITS] - 8.0).abs() < 1e-12, "an unlocked module did not load");
+        assert!(
+            (loaded[GRIT_DRIVE] - current[GRIT_DRIVE]).abs() < 1e-12,
+            "the locked grit moved"
+        );
+        assert!(
+            (loaded[BITS] - 8.0).abs() < 1e-12,
+            "an unlocked module did not load"
+        );
     }
 
     #[test]

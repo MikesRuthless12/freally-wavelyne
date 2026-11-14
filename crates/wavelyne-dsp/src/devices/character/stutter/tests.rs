@@ -157,6 +157,10 @@ fn feints_slices_are_the_beats_its_labels_name() {
     let lanes = &spec.params[STEP_LENGTH];
     assert_eq!(lanes.choices.len(), DIVISIONS.len());
     for (at, label) in lanes.choices.iter().enumerate() {
+        if *label == "1 bar" {
+            assert!((DIVISIONS[at] - 4.0).abs() < 1e-9);
+            continue;
+        }
         let (top, rest) = label.split_once('/').expect("a fraction");
         let triplet = rest.ends_with('T');
         let bottom: f64 = rest.trim_end_matches('T').parse().expect("a number");
@@ -285,12 +289,19 @@ fn the_editor_paints_fills_clears_copies_randomises_and_mutates() {
     b.randomise(3, 77, 2, &weights);
     assert_eq!(a, b, "one seed, two patterns");
     let lanes_used = a.patterns[3].on.iter().filter(|on| **on != 0).count();
-    assert!((1..=2).contains(&lanes_used), "{lanes_used} lanes at strength two");
+    assert!(
+        (1..=2).contains(&lanes_used),
+        "{lanes_used} lanes at strength two"
+    );
     let mut only_gate = [0_u8; LANES];
     only_gate[lane::GATE] = 1;
     let mut c = StutterState::default();
     c.randomise(0, 5, 3, &only_gate);
-    assert!(c.patterns[0].on.iter().enumerate().all(|(at, on)| at == lane::GATE || *on == 0));
+    assert!(c.patterns[0]
+        .on
+        .iter()
+        .enumerate()
+        .all(|(at, on)| at == lane::GATE || *on == 0));
     let mut d = a.clone();
     d.mutate(3, 9);
     let mut e = a.clone();
@@ -344,7 +355,7 @@ fn the_bank_round_trips_and_a_corrupt_one_is_refused_whole() {
 fn the_repeat_lane_loops_its_capture() {
     // ⛔ A one-sixteenth loop: its second pass is its first again.
     let input = noise(48_000, 0.4);
-    let mut it = with_lane(lane::REPEAT, &[(0, 4)], &[(REPEAT_SIZE, 4.0)]);
+    let mut it = with_lane(lane::REPEAT, &[(0, 4)], &[(REPEAT_SIZE, 5.0)]);
     let out = render(&mut it, &input, 128);
     let best = (5_998..=6_002)
         .map(|lag| {
@@ -365,21 +376,23 @@ fn the_repeat_decays_ramps_and_runs_backward_when_its_pattern_says() {
         let mut it = with_lane(lane::REPEAT, &[(0, 8)], settings);
         render(&mut it, &input, 128)
     };
-    let plain = run(&[(REPEAT_SIZE, 6.0)]);
-    let decayed = run(&[(REPEAT_SIZE, 6.0), (REPEAT_DECAY, 50.0)]);
+    let plain = run(&[(REPEAT_SIZE, 7.0)]);
+    let decayed = run(&[(REPEAT_SIZE, 7.0), (REPEAT_DECAY, 50.0)]);
     assert!(rms(&decayed, 30_000..46_000) < 0.5 * rms(&plain, 30_000..46_000));
-    let backward = run(&[(REPEAT_SIZE, 6.0), (REPEAT_PATTERN, 8.0)]);
+    let backward = run(&[(REPEAT_SIZE, 7.0), (REPEAT_PATTERN, 8.0)]);
     assert!(apart(&plain, &backward, 3_000..46_000) > 0.05);
-    let ramped = run(&[(REPEAT_SIZE, 4.0), (REPEAT_END, 7.0)]);
+    let ramped = run(&[(REPEAT_SIZE, 5.0), (REPEAT_END, 8.0)]);
     assert!(apart(&plain, &ramped, 3_000..46_000) > 0.05);
-    let pitched = run(&[(REPEAT_SIZE, 6.0), (REPEAT_PITCH, 5.0), (REPEAT_SPEED, 1.5)]);
+    // ⚠ A whole bar is a division too — the hold that repeats the last bar.
+    assert!((division(0) - 4.0).abs() < 1e-12);
+    let pitched = run(&[(REPEAT_SIZE, 7.0), (REPEAT_PITCH, 5.0), (REPEAT_SPEED, 1.5)]);
     assert!(apart(&plain, &pitched, 3_000..46_000) > 0.05);
 }
 
 #[test]
 fn the_reverse_lane_plays_its_segments_backwards() {
     let input = noise(36_000, 0.4);
-    let mut it = with_lane(lane::REVERSE, &[(0, 4)], &[(REVERSE_SIZE, 4.0)]);
+    let mut it = with_lane(lane::REVERSE, &[(0, 4)], &[(REVERSE_SIZE, 5.0)]);
     let out = render(&mut it, &input, 128);
     let worst = (SIXTEENTH + 200..2 * SIXTEENTH - 200)
         .map(|t| {
@@ -387,7 +400,10 @@ fn the_reverse_lane_plays_its_segments_backwards() {
             (out[t] - input[SIXTEENTH - within - 2]).abs()
         })
         .fold(0.0_f64, f64::max);
-    assert!(worst < 1e-6, "the segment did not come back reversed: {worst}");
+    assert!(
+        worst < 1e-6,
+        "the segment did not come back reversed: {worst}"
+    );
 }
 
 #[test]
@@ -396,7 +412,11 @@ fn the_gate_lane_plays_its_sixteen_step_pattern() {
     let mut it = with_lane(
         lane::GATE,
         &[(0, 16)],
-        &[(GATE_PATTERN, 1.0), (super::GATE_RATE, 4.0), (GATE_SMOOTH, 0.0)],
+        &[
+            (GATE_PATTERN, 1.0),
+            (super::GATE_RATE, 5.0),
+            (GATE_SMOOTH, 0.0),
+        ],
     );
     let out = render(&mut it, &input, 128);
     assert!(rms(&out, 200..5_800) > 0.45, "the first step was shut");
@@ -481,7 +501,10 @@ fn the_ring_lane_modulates_with_its_carrier() {
     let out = render(&mut it, &input, 128);
     let carrier_hz = magnitude_at(&out[2_400..45_600], 1_000.0, GATE_RATE);
     let side = magnitude_at(&out[2_400..45_600], 1_100.0, GATE_RATE);
-    assert!(side > 5.0 * carrier_hz, "{side} at 1.1 kHz, {carrier_hz} at 1 kHz");
+    assert!(
+        side > 5.0 * carrier_hz,
+        "{side} at 1.1 kHz, {carrier_hz} at 1 kHz"
+    );
     for (a, b) in [(0, 1), (1, 2), (2, 3)] {
         assert!((carrier(a, 0.2) - carrier(b, 0.2)).abs() > 1e-3);
     }
@@ -511,7 +534,11 @@ fn the_distortion_lane_adds_harmonics_by_its_curve() {
         let mut it = with_lane(
             lane::DISTORTION,
             &[(0, 8)],
-            &[(DISTORTION_MODE, mode), (DISTORTION_DRIVE, 24.0), (DISTORTION_TONE, 20_000.0)],
+            &[
+                (DISTORTION_MODE, mode),
+                (DISTORTION_DRIVE, 24.0),
+                (DISTORTION_TONE, 20_000.0),
+            ],
         );
         render(&mut it, &input, 128)
     };
@@ -525,13 +552,21 @@ fn the_distortion_lane_adds_harmonics_by_its_curve() {
 #[test]
 fn the_filter_lane_is_oscillates_filter_and_its_vowels() {
     let input = sine(5_000.0, 0.5, 48_000, GATE_RATE);
-    let mut it = with_lane(lane::FILTER, &[(0, 8)], &[(LANE_CUTOFF, 200.0), (LANE_FILTER_TYPE, 0.0)]);
+    let mut it = with_lane(
+        lane::FILTER,
+        &[(0, 8)],
+        &[(LANE_CUTOFF, 200.0), (LANE_FILTER_TYPE, 0.0)],
+    );
     let out = render(&mut it, &input, 128);
     assert!(rms(&out, 12_000..45_000) < 0.1 * rms(&input, 12_000..45_000));
     let mut voiced = with_lane(lane::FILTER, &[(0, 8)], &[(VOWEL_BLEND, 100.0)]);
     let low = sine(800.0, 0.5, 48_000, GATE_RATE);
     let ah = render(&mut voiced, &low, 128);
-    let mut ee = with_lane(lane::FILTER, &[(0, 8)], &[(VOWEL_BLEND, 100.0), (VOWEL, 2.0)]);
+    let mut ee = with_lane(
+        lane::FILTER,
+        &[(0, 8)],
+        &[(VOWEL_BLEND, 100.0), (VOWEL, 2.0)],
+    );
     assert!(apart(&ah, &render(&mut ee, &low, 128), 12_000..45_000) > 0.01);
 }
 
@@ -545,7 +580,10 @@ fn the_hosted_lanes_change_the_sound() {
     ] {
         let mut it = with_lane(which, &[(0, 8)], &settings);
         let out = render(&mut it, &input, 128);
-        assert!(apart(&out, &input, 6_000..40_000) > 0.01, "lane {which} changed nothing");
+        assert!(
+            apart(&out, &input, 6_000..40_000) > 0.01,
+            "lane {which} changed nothing"
+        );
     }
 }
 
@@ -553,7 +591,11 @@ fn the_hosted_lanes_change_the_sound() {
 fn the_delay_and_reverb_lanes_ring_past_their_blocks() {
     let mut click = vec![0.0; 48_000];
     click[100] = 1.0;
-    let mut delay = with_lane(lane::DELAY, &[(0, 1)], &[(DELAY_TIME, 250.0), (DELAY_FEEDBACK, 30.0)]);
+    let mut delay = with_lane(
+        lane::DELAY,
+        &[(0, 1)],
+        &[(DELAY_TIME, 250.0), (DELAY_FEEDBACK, 30.0)],
+    );
     let echoed = render(&mut delay, &click, 128);
     assert!(
         rms(&echoed, 11_800..13_000) > 0.005,
@@ -571,13 +613,20 @@ fn the_tuned_lane_rings_at_its_note() {
     let mut it = with_lane(
         lane::TUNED,
         &[(0, 8)],
-        &[(TUNED_NOTE, 57.0), (TUNED_CHORD, 0.0), (TUNED_FEEDBACK, 95.0)],
+        &[
+            (TUNED_NOTE, 57.0),
+            (TUNED_CHORD, 0.0),
+            (TUNED_FEEDBACK, 95.0),
+        ],
     );
     let out = render(&mut it, &input, 128);
     let wet: Vec<f64> = out.iter().zip(&input).map(|(o, i)| o - i).collect();
     let at_note = magnitude_at(&wet[6_000..44_000], 220.0, GATE_RATE);
     let off_note = magnitude_at(&wet[6_000..44_000], 300.0, GATE_RATE);
-    assert!(at_note > 3.0 * off_note, "{at_note} at 220 Hz, {off_note} at 300 Hz");
+    assert!(
+        at_note > 3.0 * off_note,
+        "{at_note} at 220 Hz, {off_note} at 300 Hz"
+    );
 }
 
 #[test]
@@ -586,8 +635,15 @@ fn the_spectral_lane_answers_with_filtered_lines() {
     click[100] = 1.0;
     let mut it = with_lane(lane::SPECTRAL, &[(0, 1)], &[(SPECTRAL_TIME, 200.0)]);
     let out = render(&mut it, &click, 128);
-    assert!(rms(&out, 1_200..12_000) > 1e-4, "the lines answered nothing");
-    let mut falling = with_lane(lane::SPECTRAL, &[(0, 1)], &[(SPECTRAL_TIME, 200.0), (SPECTRAL_SPREAD, 1.0)]);
+    assert!(
+        rms(&out, 1_200..12_000) > 1e-4,
+        "the lines answered nothing"
+    );
+    let mut falling = with_lane(
+        lane::SPECTRAL,
+        &[(0, 1)],
+        &[(SPECTRAL_TIME, 200.0), (SPECTRAL_SPREAD, 1.0)],
+    );
     assert!(apart(&out, &render(&mut falling, &click, 128), 1_200..12_000) > 1e-4);
 }
 
@@ -655,7 +711,10 @@ fn a_lanes_mixer_blends_filters_and_places_it() {
         frequency: 1_000.0,
         ..LaneMixer::default()
     });
-    assert!(filtered[12_000].abs() < 0.01, "a high-pass let the DC through");
+    assert!(
+        filtered[12_000].abs() < 0.01,
+        "a high-pass let the DC through"
+    );
 }
 
 #[test]
@@ -679,7 +738,10 @@ fn a_step_lock_moves_its_lanes_control_on_its_step_only() {
     assert!(it.load_state(&state.encode()));
     let out = render(&mut it, &input, 128);
     assert!(out[6_000].abs() < 1e-9, "the locked step was not silenced");
-    assert!((out[30_000] - 0.8).abs() < 1e-9, "the unlocked block was moved");
+    assert!(
+        (out[30_000] - 0.8).abs() < 1e-9,
+        "the unlocked block was moved"
+    );
 }
 
 #[test]
@@ -704,7 +766,10 @@ fn every_lock_source_has_its_own_shape() {
     for a in 0..curves.len() {
         assert!(curves[a].iter().all(|v| (0.0..=1.0).contains(v)));
         for b in a + 1..curves.len() {
-            assert!(apart(&curves[a], &curves[b], 0..32) > 1e-3, "sources {a} and {b}");
+            assert!(
+                apart(&curves[a], &curves[b], 0..32) > 1e-3,
+                "sources {a} and {b}"
+            );
         }
     }
 }
@@ -724,10 +789,19 @@ fn the_triggers_follow_the_host_a_held_note_a_latched_one_or_nothing() {
     };
     let silenced = |out: &[f64], at: usize| out[at].abs() < 1e-9;
     // Host: rolling plays, stopped does not.
-    assert!(silenced(&render_with(&mut build(0.0), &input, true, &[]), 24_000));
-    assert!(!silenced(&render_with(&mut build(0.0), &input, false, &[]), 24_000));
+    assert!(silenced(
+        &render_with(&mut build(0.0), &input, true, &[]),
+        24_000
+    ));
+    assert!(!silenced(
+        &render_with(&mut build(0.0), &input, false, &[]),
+        24_000
+    ));
     // Free: plays stopped.
-    assert!(silenced(&render_with(&mut build(3.0), &input, false, &[]), 24_000));
+    assert!(silenced(
+        &render_with(&mut build(3.0), &input, false, &[]),
+        24_000
+    ));
     // Held: only while the note is down.
     let on = NoteMessage::On {
         note: 36,
@@ -785,7 +859,11 @@ fn the_mix_laws_and_the_master_pan_and_level() {
     for a in 0..4 {
         for b in a + 1..4 {
             assert!(
-                apart(&run(f64::from(a), 50.0), &run(f64::from(b), 50.0), 0..24_000) > 1e-3,
+                apart(
+                    &run(f64::from(a), 50.0),
+                    &run(f64::from(b), 50.0),
+                    0..24_000
+                ) > 1e-3,
                 "laws {a} and {b}"
             );
         }
@@ -799,7 +877,10 @@ fn the_mix_laws_and_the_master_pan_and_level() {
     quiet.set_param(PAN, 100.0);
     quiet.settle();
     let (left, right) = crate::testing::render_stereo(quiet.as_mut(), &input, &input, 128);
-    assert!(left.iter().all(|x| x.abs() < 1e-12), "panned right, the left still played");
+    assert!(
+        left.iter().all(|x| x.abs() < 1e-12),
+        "panned right, the left still played"
+    );
     assert!((rms(&right, 0..24_000) - 0.5 * rms(&input, 0..24_000)).abs() < 0.01);
 }
 

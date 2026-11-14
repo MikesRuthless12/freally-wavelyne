@@ -341,23 +341,47 @@ pub(crate) fn lane_controls(which: usize) -> &'static [usize] {
             RING_LFO_RATE,
             RING_LFO_AMOUNT,
         ],
-        &[CRUSH_BITS, CRUSH_RATE, CRUSH_BIT_MODE, CRUSH_RATE_MODE, CRUSH_DRIVE],
+        &[
+            CRUSH_BITS,
+            CRUSH_RATE,
+            CRUSH_BIT_MODE,
+            CRUSH_RATE_MODE,
+            CRUSH_DRIVE,
+        ],
         &[DISTORTION_MODE, DISTORTION_DRIVE, DISTORTION_TONE],
-        &[LANE_FILTER_TYPE, LANE_CUTOFF, LANE_RESONANCE, VOWEL, VOWEL_BLEND],
+        &[
+            LANE_FILTER_TYPE,
+            LANE_CUTOFF,
+            LANE_RESONANCE,
+            VOWEL,
+            VOWEL_BLEND,
+        ],
         &[PHASER_RATE, PHASER_DEPTH],
         &[MOD_MODE, MOD_RATE, MOD_DEPTH],
         &[DELAY_TIME, DELAY_FEEDBACK],
         &[REVERB_SIZE, REVERB_DECAY],
         &[TUNED_NOTE, TUNED_CHORD, TUNED_FEEDBACK],
-        &[SPECTRAL_LINES, SPECTRAL_TIME, SPECTRAL_FEEDBACK, SPECTRAL_SPREAD],
-        &[LEVEL_VOLUME, LEVEL_GAIN, LEVEL_PAN, LEVEL_WIDTH, LEVEL_LIMITER],
+        &[
+            SPECTRAL_LINES,
+            SPECTRAL_TIME,
+            SPECTRAL_FEEDBACK,
+            SPECTRAL_SPREAD,
+        ],
+        &[
+            LEVEL_VOLUME,
+            LEVEL_GAIN,
+            LEVEL_PAN,
+            LEVEL_WIDTH,
+            LEVEL_LIMITER,
+        ],
     ];
     TABLE.get(which).copied().unwrap_or(&[])
 }
 
 /// ⛔ The divisions the lanes' sizes and the step length offer, in quarter notes, in the
-/// registry's `STUTTER_DIVISIONS` order.
-const DIVISIONS: [f64; 9] = [
+/// registry's `STUTTER_DIVISIONS` order. ⚠ A whole bar first: the repeat that holds the last bar.
+const DIVISIONS: [f64; 10] = [
+    4.0,
     2.0,
     1.0,
     0.5,
@@ -574,7 +598,13 @@ impl StutterState {
     /// ⛔⛔ **Randomise `pattern`, seeded**: `strength` lanes (one, two or three at once) chosen
     /// by `weights` (each lane's likelihood, Glitch's weighting randomiser), each given blocks of
     /// one to four steps. ⚠ The same seed is the same pattern; another is another.
-    pub(crate) fn randomise(&mut self, pattern: usize, seed: u64, strength: usize, weights: &[u8; LANES]) {
+    pub(crate) fn randomise(
+        &mut self,
+        pattern: usize,
+        seed: u64,
+        strength: usize,
+        weights: &[u8; LANES],
+    ) {
         if pattern >= PATTERNS {
             return;
         }
@@ -677,7 +707,8 @@ impl StutterState {
             return None;
         }
         let mut state = Self::default();
-        let u32_of = |slice: &[u8]| -> Option<u32> { Some(u32::from_le_bytes(slice.try_into().ok()?)) };
+        let u32_of =
+            |slice: &[u8]| -> Option<u32> { Some(u32::from_le_bytes(slice.try_into().ok()?)) };
         let f32_of = |slice: &[u8]| -> Option<f64> {
             let value = f32::from_le_bytes(slice.try_into().ok()?);
             value.is_finite().then_some(f64::from(value))
@@ -1311,7 +1342,13 @@ pub(crate) fn lock_value(lock: &StepLock, travel: f64, envelope: f64) -> f64 {
             shape * a
         }
         6 => (core::f64::consts::TAU * cycle).sin().mul_add(0.5 * a, b),
-        7 => if cycle < 0.5 { b + 0.5 * a } else { b - 0.5 * a },
+        7 => {
+            if cycle < 0.5 {
+                b + 0.5 * a
+            } else {
+                b - 0.5 * a
+            }
+        }
         8 => (1.0 - 4.0 * (cycle - 0.5).abs()).mul_add(0.5 * a, b),
         9 => (2.0f64.mul_add(cycle, -1.0)).mul_add(0.5 * a, b),
         10 => {
@@ -1343,7 +1380,10 @@ fn window(shape: usize, x: f64) -> f64 {
             }
         }
         3 => (-0.5 * ((x - 0.5) / 0.18).powi(2)).exp(),
-        4 => 0.08f64.mul_add((2.0 * tau * x).cos(), 0.5f64.mul_add(-(tau * x).cos(), 0.42)),
+        4 => 0.08f64.mul_add(
+            (2.0 * tau * x).cos(),
+            0.5f64.mul_add(-(tau * x).cos(), 0.42),
+        ),
         5 => (core::f64::consts::PI * x).sin(),
         6 => (x / 0.25).min(1.0).min((1.0 - x) / 0.25),
         _ => 0.5 * (1.0 - (tau * x).cos()),
@@ -1361,7 +1401,10 @@ fn direction(pattern: usize, repeat: u32, draw: f64) -> (bool, f64) {
         4 => (false, 1.0 / 0.15f64.mul_add(f64::from(k), 1.0)),
         5 => (false, 0.15f64.mul_add(f64::from(k), 1.0)),
         6 => (draw < 0.5, 1.0),
-        7 => ([false, false, true, false, true, true, false, true][(k % 8) as usize], 1.0),
+        7 => (
+            [false, false, true, false, true, true, false, true][(k % 8) as usize],
+            1.0,
+        ),
         8 => (k > 0, 1.0),
         _ => (false, 1.0),
     }
@@ -1500,7 +1543,10 @@ impl StockDevice for Stutter {
         self.mix.set(self.params.get(MIX) / 100.0);
         self.output.set(level::from_db(self.params.get(OUTPUT)));
         for channel in 0..CHANNELS {
-            self.filter[channel].set(Band::low_pass(self.params.get(FILTER), FLAT_Q), self.sample_rate);
+            self.filter[channel].set(
+                Band::low_pass(self.params.get(FILTER), FLAT_Q),
+                self.sample_rate,
+            );
         }
         let seed = self.seed();
         if seed != self.seeded {
@@ -1590,18 +1636,27 @@ impl StockDevice for Stutter {
             for piece in 0..take {
                 let index = at + piece;
                 let mix = mixes[piece];
-                let (d, w) = ([dry[0][piece], dry[1][piece]], [wet[0][piece], wet[1][piece]]);
+                let (d, w) = (
+                    [dry[0][piece], dry[1][piece]],
+                    [wet[0][piece], wet[1][piece]],
+                );
                 let mut out = match law {
                     // ⛔ Equal power, dry plus wet, wet only.
                     1 => {
                         let angle = mix * core::f64::consts::FRAC_PI_2;
                         let (keep, add) = (angle.cos(), angle.sin());
-                        [keep.mul_add(d[0], add * w[0]), keep.mul_add(d[1], add * w[1])]
+                        [
+                            keep.mul_add(d[0], add * w[0]),
+                            keep.mul_add(d[1], add * w[1]),
+                        ]
                     }
                     2 => [mix.mul_add(w[0], d[0]), mix.mul_add(w[1], d[1])],
                     3 => [mix * w[0], mix * w[1]],
                     // ⛔ Linear, as it always was.
-                    _ => [mix.mul_add(w[0] - d[0], d[0]), mix.mul_add(w[1] - d[1], d[1])],
+                    _ => [
+                        mix.mul_add(w[0] - d[0], d[0]),
+                        mix.mul_add(w[1] - d[1], d[1]),
+                    ],
                 };
                 let gain = self.output.advance();
                 if gain != 1.0 {
@@ -1632,7 +1687,12 @@ impl Stutter {
     /// ⛔⛔ **THE LANES OVER ONE PIECE**, in their order, each where its own pattern row says.
     /// Answers how many lanes played and the step it ended on.
     #[allow(clippy::too_many_lines)]
-    fn run_lanes(&mut self, left: &mut [f64], right: &mut [f64], context: Context<'_>) -> (u32, usize) {
+    fn run_lanes(
+        &mut self,
+        left: &mut [f64],
+        right: &mut [f64],
+        context: Context<'_>,
+    ) -> (u32, usize) {
         let take = left.len();
         let rate = self.sample_rate;
         let pattern = self.pattern();
@@ -1653,7 +1713,10 @@ impl Stutter {
             self.now += frames_of(take);
             return (0, 0);
         };
-        let envelope_in = left.iter().chain(right.iter()).fold(0.0_f64, |most, x| most.max(x.abs()));
+        let envelope_in = left
+            .iter()
+            .chain(right.iter())
+            .fold(0.0_f64, |most, x| most.max(x.abs()));
         for which in order.iter().map(|lane| usize::from(*lane)) {
             if which >= LANES {
                 continue;
@@ -1677,8 +1740,14 @@ impl Stutter {
                     let age_beats = into_steps.mul_add(step_len, local);
                     #[allow(clippy::cast_precision_loss)]
                     let length = f64::from(steps) * step_len * spb;
-                    let fresh = !carried.active || carried.first_step != first || age_beats * spb < carried.age;
-                    let index = if fresh { carried.index + 1 } else { carried.index };
+                    let fresh = !carried.active
+                        || carried.first_step != first
+                        || age_beats * spb < carried.age;
+                    let index = if fresh {
+                        carried.index + 1
+                    } else {
+                        carried.index
+                    };
                     carried = Event {
                         active: true,
                         age: age_beats * spb,
@@ -1718,7 +1787,10 @@ impl Stutter {
             for piece in 0..take {
                 let event = events[piece];
                 let target = if event.active {
-                    (event.age / fade).min(1.0).min((event.length - event.age) / fade).clamp(0.0, 1.0)
+                    (event.age / fade)
+                        .min(1.0)
+                        .min((event.length - event.age) / fade)
+                        .clamp(0.0, 1.0)
                 } else {
                     0.0
                 };
@@ -1757,7 +1829,15 @@ impl Stutter {
                             out[1][piece] = right[piece];
                             continue;
                         }
-                        let frame = self.capture_lane(which, ring, &event, now, spb_lane, [left[piece], right[piece]], envelope_in);
+                        let frame = self.capture_lane(
+                            which,
+                            ring,
+                            &event,
+                            now,
+                            spb_lane,
+                            [left[piece], right[piece]],
+                            envelope_in,
+                        );
                         out[0][piece] = frame[0];
                         out[1][piece] = frame[1];
                     }
@@ -1767,9 +1847,17 @@ impl Stutter {
                     let pattern_bits = self.lane_value(which, 0, &event, envelope_in).round();
                     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                     let bits = pattern_bits.max(0.0) as u32;
-                    let step = division(self.lane_value(which, 1, &event, envelope_in).round().max(0.0) as usize) * spb_lane;
+                    let step = division(
+                        self.lane_value(which, 1, &event, envelope_in)
+                            .round()
+                            .max(0.0) as usize,
+                    ) * spb_lane;
                     let smooth = self.lane_value(which, 2, &event, envelope_in) / 1_000.0 * rate;
-                    let pole = if smooth > 1.0 { (-1.0 / smooth).exp() } else { 0.0 };
+                    let pole = if smooth > 1.0 {
+                        (-1.0 / smooth).exp()
+                    } else {
+                        0.0
+                    };
                     for piece in 0..take {
                         let event = events[piece];
                         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -1784,15 +1872,22 @@ impl Stutter {
                     let event = events[0];
                     let frequency = self.lane_value(which, 0, &event, envelope_in);
                     let depth = self.lane_value(which, 1, &event, envelope_in) / 100.0;
-                    let shape = self.lane_value(which, 2, &event, envelope_in).round().max(0.0) as usize;
+                    let shape = self
+                        .lane_value(which, 2, &event, envelope_in)
+                        .round()
+                        .max(0.0) as usize;
                     let spread = self.lane_value(which, 3, &event, envelope_in) / 360.0;
                     let follow = self.lane_value(which, 4, &event, envelope_in) / 100.0;
                     let lfo_rate = self.lane_value(which, 5, &event, envelope_in);
                     let lfo_amount = self.lane_value(which, 6, &event, envelope_in) / 100.0;
                     for piece in 0..take {
-                        let held = self.lanes.ring_follow.process(left[piece].abs().max(right[piece].abs()));
+                        let held = self
+                            .lanes
+                            .ring_follow
+                            .process(left[piece].abs().max(right[piece].abs()));
                         self.lanes.ring.1 = (self.lanes.ring.1 + lfo_rate / rate).rem_euclid(1.0);
-                        let wobble = (core::f64::consts::TAU * self.lanes.ring.1).sin() * lfo_amount * 2.0;
+                        let wobble =
+                            (core::f64::consts::TAU * self.lanes.ring.1).sin() * lfo_amount * 2.0;
                         let hz = frequency * wobble.exp2() * follow.mul_add(held * 4.0, 1.0);
                         self.lanes.ring.0[0] = (self.lanes.ring.0[0] + hz / rate).rem_euclid(1.0);
                         self.lanes.ring.0[1] = self.lanes.ring.0[0] + spread;
@@ -1809,18 +1904,31 @@ impl Stutter {
                         rate_hz: self.lane_value(which, 1, &event, envelope_in),
                         smooth: 0.0,
                         drive: level::from_db(self.lane_value(which, 4, &event, envelope_in)),
-                        bit_mode: self.lane_value(which, 2, &event, envelope_in).round().max(0.0) as usize,
-                        rate_mode: self.lane_value(which, 3, &event, envelope_in).round().max(0.0) as usize,
+                        bit_mode: self
+                            .lane_value(which, 2, &event, envelope_in)
+                            .round()
+                            .max(0.0) as usize,
+                        rate_mode: self
+                            .lane_value(which, 3, &event, envelope_in)
+                            .round()
+                            .max(0.0) as usize,
                     };
                     for piece in 0..take {
-                        let frame = self.lanes.crusher.process([left[piece], right[piece]], &settings, rate);
+                        let frame = self.lanes.crusher.process(
+                            [left[piece], right[piece]],
+                            &settings,
+                            rate,
+                        );
                         out[0][piece] = frame[0];
                         out[1][piece] = frame[1];
                     }
                 }
                 lane::DISTORTION => {
                     let event = events[0];
-                    let mode = self.lane_value(which, 0, &event, envelope_in).round().max(0.0) as usize;
+                    let mode = self
+                        .lane_value(which, 0, &event, envelope_in)
+                        .round()
+                        .max(0.0) as usize;
                     let drive = level::from_db(self.lane_value(which, 1, &event, envelope_in));
                     let tone = self.lane_value(which, 2, &event, envelope_in);
                     for filter in &mut self.lanes.tone {
@@ -1846,9 +1954,15 @@ impl Stutter {
                     let kind = self.lane_value(which, 0, &event, envelope_in);
                     let cutoff = self.lane_value(which, 1, &event, envelope_in);
                     let resonance = self.lane_value(which, 2, &event, envelope_in);
-                    let vowel = self.lane_value(which, 3, &event, envelope_in).round().max(0.0) as usize;
+                    let vowel = self
+                        .lane_value(which, 3, &event, envelope_in)
+                        .round()
+                        .max(0.0) as usize;
                     let blend = self.lane_value(which, 4, &event, envelope_in) / 100.0;
-                    self.set_hosted(0, [("mode", kind), ("cutoff", cutoff), ("resonance", resonance)]);
+                    self.set_hosted(
+                        0,
+                        [("mode", kind), ("cutoff", cutoff), ("resonance", resonance)],
+                    );
                     let formants = VOWELS.get(vowel).copied().unwrap_or(VOWELS[0]);
                     for side in &mut self.lanes.vowels {
                         for (filter, formant) in side.iter_mut().zip(formants) {
@@ -1875,7 +1989,8 @@ impl Stutter {
                     }
                     for side in 0..CHANNELS {
                         for piece in 0..take {
-                            out[side][piece] = blend.mul_add(voiced[side][piece] - out[side][piece], out[side][piece]);
+                            out[side][piece] = blend
+                                .mul_add(voiced[side][piece] - out[side][piece], out[side][piece]);
                         }
                     }
                 }
@@ -1894,7 +2009,11 @@ impl Stutter {
                             if flanger { 3 } else { 2 },
                             self.lane_value(which, 1, &event, envelope_in),
                             // ⚠ The chorus's depth is in milliseconds, the flanger's in percent.
-                            if flanger { depth } else { (depth / 100.0).mul_add(7.9, 0.1) },
+                            if flanger {
+                                depth
+                            } else {
+                                (depth / 100.0).mul_add(7.9, 0.1)
+                            },
                         )
                     };
                     self.set_hosted(slot, [("rate", rate_value), ("depth", depth), ("", 0.0)]);
@@ -1928,7 +2047,10 @@ impl Stutter {
                 lane::TUNED => {
                     let event = events[0];
                     let root = self.lane_value(which, 0, &event, envelope_in);
-                    let chord = self.lane_value(which, 1, &event, envelope_in).round().max(0.0) as usize;
+                    let chord = self
+                        .lane_value(which, 1, &event, envelope_in)
+                        .round()
+                        .max(0.0) as usize;
                     let feedback = self.lane_value(which, 2, &event, envelope_in) / 100.0;
                     let intervals = CHORDS.get(chord).copied().unwrap_or(CHORDS[0]);
                     for (voice, interval) in intervals.iter().enumerate() {
@@ -1946,7 +2068,11 @@ impl Stutter {
                                 // ⚠ The chord panned across the field: low notes left, high right.
                                 #[allow(clippy::cast_precision_loss)]
                                 let place = voice as f64 / 3.0;
-                                let weight = if side == 0 { 1.0 - place * 0.6 } else { 0.4f64.mul_add(place, 0.6) };
+                                let weight = if side == 0 {
+                                    1.0 - place * 0.6
+                                } else {
+                                    0.4f64.mul_add(place, 0.6)
+                                };
                                 sum += comb.process(fed) * weight * 0.4;
                             }
                             out[side][piece] = sum;
@@ -1956,17 +2082,22 @@ impl Stutter {
                 lane::SPECTRAL => {
                     let event = events[0];
                     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                    let lines = (self.lane_value(which, 0, &event, envelope_in).round() as usize).clamp(1, 32);
+                    let lines = (self.lane_value(which, 0, &event, envelope_in).round() as usize)
+                        .clamp(1, 32);
                     let longest = self.lane_value(which, 1, &event, envelope_in) / 1_000.0 * rate;
                     let feedback = self.lane_value(which, 2, &event, envelope_in) / 100.0;
-                    let spread = self.lane_value(which, 3, &event, envelope_in).round().max(0.0) as usize;
+                    let spread = self
+                        .lane_value(which, 3, &event, envelope_in)
+                        .round()
+                        .max(0.0) as usize;
                     for (line, band) in (0..lines).zip(0..32) {
                         #[allow(clippy::cast_precision_loss)]
                         let travel = (line as f64 + 0.5) / lines as f64;
                         let place = match spread {
                             1 => 1.0 - travel,
                             2 => {
-                                let mut draw = rng::stream(line as u64 ^ self.seed(), "fx/feint/spectral");
+                                let mut draw =
+                                    rng::stream(line as u64 ^ self.seed(), "fx/feint/spectral");
                                 draw.unit()
                             }
                             _ => travel,
@@ -1979,7 +2110,12 @@ impl Stutter {
                     for piece in 0..take {
                         for side in 0..CHANNELS {
                             let input = if side == 0 { left[piece] } else { right[piece] };
-                            let fed = input.mul_add(gains[piece], crate::devices::bound_feedback(feedback * self.lanes.spectral_back[side]));
+                            let fed = input.mul_add(
+                                gains[piece],
+                                crate::devices::bound_feedback(
+                                    feedback * self.lanes.spectral_back[side],
+                                ),
+                            );
                             self.lanes.spectral[side].write(fed);
                             let mut sum = 0.0;
                             for line in 0..lines {
@@ -2001,7 +2137,10 @@ impl Stutter {
                     let gain = level::from_db(self.lane_value(which, 1, &event, envelope_in));
                     let place = self.lane_value(which, 2, &event, envelope_in) / 100.0;
                     let width = self.lane_value(which, 3, &event, envelope_in) / 100.0;
-                    let limiter = self.lane_value(which, 4, &event, envelope_in).round().max(0.0) as usize;
+                    let limiter = self
+                        .lane_value(which, 4, &event, envelope_in)
+                        .round()
+                        .max(0.0) as usize;
                     let release = match limiter {
                         1 => 0.02,
                         3 => 0.3,
@@ -2015,7 +2154,10 @@ impl Stutter {
                         let side = 0.5 * (frame[0] - frame[1]) * width;
                         frame = [(mid + side) * pan_left, (mid - side) * pan_right];
                         if limiter > 0 {
-                            let held = self.lanes.limiter.process(frame[0].abs().max(frame[1].abs()));
+                            let held = self
+                                .lanes
+                                .limiter
+                                .process(frame[0].abs().max(frame[1].abs()));
                             if held > 1.0 {
                                 frame = [frame[0] / held, frame[1] / held];
                             }
@@ -2110,9 +2252,16 @@ impl Stutter {
         let travel = (event.age / event.length.max(1.0)).clamp(0.0, 1.0);
         match which {
             lane::REPEAT => {
-                let size = division(self.lane_value(which, 0, event, envelope).round().max(0.0) as usize) * spb;
-                let end_index = self.lane_value(which, 1, event, envelope).round().max(0.0) as usize;
-                let end = if end_index == 0 { size } else { division(end_index - 1) * spb };
+                let size =
+                    division(self.lane_value(which, 0, event, envelope).round().max(0.0) as usize)
+                        * spb;
+                let end_index =
+                    self.lane_value(which, 1, event, envelope).round().max(0.0) as usize;
+                let end = if end_index == 0 {
+                    size
+                } else {
+                    division(end_index - 1) * spb
+                };
                 let decay = self.lane_value(which, 2, event, envelope) / 100.0;
                 let pitch = self.lane_value(which, 3, event, envelope);
                 let speed_end = self.lane_value(which, 4, event, envelope);
@@ -2169,13 +2318,20 @@ impl Stutter {
                 ]
             }
             lane::REVERSE => {
-                let size = (division(self.lane_value(which, 0, event, envelope).round().max(0.0) as usize) * spb).max(64.0);
+                let size =
+                    (division(self.lane_value(which, 0, event, envelope).round().max(0.0) as usize)
+                        * spb)
+                        .max(64.0);
                 let back_and_forth = self.lane_value(which, 1, event, envelope) >= 0.5;
                 let segment = (event.age / size).floor();
                 let within = event.age - segment * size;
                 let edge = (within / 64.0).min((size - within) / 64.0).clamp(0.0, 1.0);
                 let forward = back_and_forth && segment % 2.0 == 1.0;
-                let behind = if forward { size } else { 2.0f64.mul_add(within, 2.0) };
+                let behind = if forward {
+                    size
+                } else {
+                    2.0f64.mul_add(within, 2.0)
+                };
                 [
                     read(&self.lanes, 0, behind) * edge,
                     read(&self.lanes, 1, behind) * edge,
@@ -2234,7 +2390,8 @@ impl Stutter {
                     );
                     let back = draw.unit() * jitter * grain;
                     let origin = now - event.age;
-                    stretch.grains[stretch.turn] = (event.age, event.age.mul_add(speed, origin) - back);
+                    stretch.grains[stretch.turn] =
+                        (event.age, event.age.mul_add(speed, origin) - back);
                     stretch.turn = 1 - stretch.turn;
                     stretch.next = event.age + grain * 0.5;
                 }
@@ -2300,7 +2457,11 @@ impl Stutter {
             lane::PITCH => {
                 let shift = self.lane_value(which, 0, event, envelope);
                 let glide = self.lane_value(which, 1, event, envelope) / 100.0;
-                let now_shift = if glide > 0.0 { shift * (travel / glide).min(1.0) } else { shift };
+                let now_shift = if glide > 0.0 {
+                    shift * (travel / glide).min(1.0)
+                } else {
+                    shift
+                };
                 if event.fresh {
                     for splice in &mut self.lanes.splice {
                         splice.reset();
@@ -2315,13 +2476,24 @@ impl Stutter {
                 };
                 let lanes = &mut self.lanes;
                 [
-                    lanes.splice[0].next(&lanes.rings[ring][0], &settings, false, &mut lanes.splice_dice),
-                    lanes.splice[1].next(&lanes.rings[ring][1], &settings, false, &mut lanes.splice_dice),
+                    lanes.splice[0].next(
+                        &lanes.rings[ring][0],
+                        &settings,
+                        false,
+                        &mut lanes.splice_dice,
+                    ),
+                    lanes.splice[1].next(
+                        &lanes.rings[ring][1],
+                        &settings,
+                        false,
+                        &mut lanes.splice_dice,
+                    ),
                 ]
             }
             _ => {
                 let shortest = self.lane_value(which, 0, event, envelope) / 1_000.0 * rate;
-                let longest = (self.lane_value(which, 1, event, envelope) / 1_000.0 * rate).max(shortest);
+                let longest =
+                    (self.lane_value(which, 1, event, envelope) / 1_000.0 * rate).max(shortest);
                 let reach = self.lane_value(which, 2, event, envelope) * spb;
                 let chance = self.lane_value(which, 3, event, envelope) / 100.0;
                 let again = self.lane_value(which, 4, event, envelope) / 100.0;
@@ -2338,14 +2510,16 @@ impl Stutter {
                 }
                 if event.age >= shuffler.next {
                     shuffler.count += 1;
-                    let mut draw = rng::stream(seed ^ event.index ^ shuffler.count, "fx/feint/shuffle");
+                    let mut draw =
+                        rng::stream(seed ^ event.index ^ shuffler.count, "fx/feint/shuffle");
                     shuffler.length = draw.range(shortest, longest).max(64.0);
                     shuffler.next = event.age + shuffler.length;
                     shuffler.position = 0.0;
                     let roll = draw.unit();
                     let previous = shuffler.source;
                     if roll < chance {
-                        shuffler.source = now - draw.range(shuffler.length, reach.max(shuffler.length + 1.0));
+                        shuffler.source =
+                            now - draw.range(shuffler.length, reach.max(shuffler.length + 1.0));
                         shuffler.live = false;
                     } else if roll < chance + again {
                         shuffler.source = shuffler.last_source;
@@ -2359,7 +2533,9 @@ impl Stutter {
                 }
                 shuffler.position += 1.0;
                 let within = shuffler.position;
-                let edge = (within / 48.0).min((shuffler.length - within) / 48.0).clamp(0.0, 1.0);
+                let edge = (within / 48.0)
+                    .min((shuffler.length - within) / 48.0)
+                    .clamp(0.0, 1.0);
                 if shuffler.live {
                     return [input[0], input[1]];
                 }

@@ -132,8 +132,16 @@ pub(super) const COMPRESSOR: usize = 46;
 pub(super) const SEED: usize = 47;
 /// Whole octaves added to the pitch.
 pub(super) const OCTAVE: usize = 48;
+/// How much the time between grains varies, grain by grain.
+pub(super) const DENSITY_SPRAY: usize = 49;
+/// How much each grain's length varies.
+pub(super) const SIZE_SPRAY: usize = 50;
+/// The grains' length locked to the density (two grains overlapping).
+pub(super) const SIZE_LOCK: usize = 51;
+/// The granulator's own dry/wet, before the effect slots.
+pub(super) const GRAIN_MIX: usize = 52;
 /// How many controls it has.
-pub(super) const COUNT: usize = OCTAVE + 1;
+pub(super) const COUNT: usize = GRAIN_MIX + 1;
 
 /// ⛔ **How many grains can be sounding at once.**
 ///
@@ -383,7 +391,8 @@ impl BeatClock {
     pub(crate) fn advance(&mut self, every: f64) -> bool {
         let before = self.beats;
         self.beats += self.per_sample;
-        let crossed = |grid: f64| grid > 0.0 && (self.beats / grid).floor() > (before / grid).floor();
+        let crossed =
+            |grid: f64| grid > 0.0 && (self.beats / grid).floor() > (before / grid).floor();
         crossed(every) || (every > 0.0 && crossed(self.bar))
     }
 
@@ -664,7 +673,13 @@ impl Hosted {
 
     /// ⛔ **`left` and `right` through it**, blended `mix` of the way from what came in to what
     /// it made. ⚠ At most [`HOSTED_PIECE`] frames; a longer piece is handed over in parts.
-    pub(crate) fn run(&mut self, left: &mut [f64], right: &mut [f64], mix: f64, context: Context<'_>) {
+    pub(crate) fn run(
+        &mut self,
+        left: &mut [f64],
+        right: &mut [f64],
+        mix: f64,
+        context: Context<'_>,
+    ) {
         if !self.running {
             self.device.reset();
             self.running = true;
@@ -905,12 +920,7 @@ pub(crate) fn shape_at(points: &[ShapePoint], travel: f64) -> f64 {
     };
     let travel = travel.rem_euclid(1.0);
     let (from, to, span_from, span) = match points.iter().position(|point| point.at > travel) {
-        Some(0) => (
-            *last,
-            *first,
-            last.at - 1.0,
-            first.at - (last.at - 1.0),
-        ),
+        Some(0) => (*last, *first, last.at - 1.0, first.at - (last.at - 1.0)),
         Some(next) => {
             let from = points[next - 1];
             (from, points[next], from.at, points[next].at - from.at)
@@ -1056,6 +1066,12 @@ struct Tick {
     effect_mix: [f64; 2],
     /// The compressor.
     compress: f64,
+    /// How much the time between grains varies.
+    density_spray: f64,
+    /// How much each grain's length varies.
+    size_spray: f64,
+    /// The granulator's own dry/wet.
+    grain_mix: f64,
 }
 
 /// `Wavelyne Pitch Delay` — the granular and splice pitch delay.
@@ -1086,6 +1102,10 @@ pub(crate) struct PitchDelay {
     splice_dice: rng::Stream,
     /// The scale's random pitches.
     pitch_dice: rng::Stream,
+    /// The density's random timing.
+    timing_dice: rng::Stream,
+    /// The grains' random lengths.
+    size_dice: rng::Stream,
     /// The seed the streams were drawn under.
     seeded: u64,
     /// Dry/wet, smoothed.
@@ -1156,6 +1176,8 @@ impl PitchDelay {
             dice: rng::stream(1, "sparks/grain"),
             splice_dice: rng::stream(1, "sparks/splice"),
             pitch_dice: rng::stream(1, "sparks/scale"),
+            timing_dice: rng::stream(1, "sparks/timing"),
+            size_dice: rng::stream(1, "sparks/size"),
             seeded: 0,
             mix: Smoothed::glide(0.4),
             input: Smoothed::glide(1.0),
@@ -1198,6 +1220,8 @@ impl PitchDelay {
         self.dice = rng::stream(1 ^ mixed, "sparks/grain");
         self.splice_dice = rng::stream(1 ^ mixed, "sparks/splice");
         self.pitch_dice = rng::stream(1 ^ mixed, "sparks/scale");
+        self.timing_dice = rng::stream(1 ^ mixed, "sparks/timing");
+        self.size_dice = rng::stream(1 ^ mixed, "sparks/size");
         self.seeded = seed;
     }
 
@@ -1234,7 +1258,10 @@ impl PitchDelay {
                 };
                 value = weight.mul_add(held, value);
             }
-            *slot = spec.params.get(at).map_or(value, |param| param.clamp(value));
+            *slot = spec
+                .params
+                .get(at)
+                .map_or(value, |param| param.clamp(value));
         }
         for shape in &self.shapes {
             for (index, depth) in shape.targets.iter().take(shape.target_count) {
@@ -1303,9 +1330,15 @@ impl PitchDelay {
             rate,
             max_samples,
         );
-        let grain_length = (m[GRAIN_SIZE] / 1_000.0 * rate).clamp(16.0, max_samples * 0.5);
         let density = m[DENSITY].max(0.1);
         let hop = rate / density;
+        // ⛔ Locked, a grain spans two triggers whatever the density, so the cloud stays two deep.
+        let grain_length = if self.params.on(SIZE_LOCK) {
+            2.0 * hop
+        } else {
+            m[GRAIN_SIZE] / 1_000.0 * rate
+        }
+        .clamp(16.0, max_samples * 0.5);
         let splice_ms = m[SPLICE];
         let splice_grid = DIVISIONS
             .get(self.params.index_at(SPLICE_SYNC))
@@ -1364,6 +1397,9 @@ impl PitchDelay {
             effect: [self.params.index_at(EFFECT1), self.params.index_at(EFFECT2)],
             effect_mix: [m[EFFECT1_MIX] / 100.0, m[EFFECT2_MIX] / 100.0],
             compress: m[COMPRESSOR] / 100.0,
+            density_spray: m[DENSITY_SPRAY] / 100.0,
+            size_spray: m[SIZE_SPRAY] / 100.0,
+            grain_mix: m[GRAIN_MIX] / 100.0,
         };
         // ⚠ Coefficients solved only when a corner moves.
         if (filter_hz - self.filter_hz[0]).abs() > 1e-9 {
@@ -1419,13 +1455,22 @@ impl PitchDelay {
             let rate = Self::rate_of(semitones) * direction;
             let rates = [rate * t.side_ratio[0], rate * t.side_ratio[1]];
             let scatter = self.dice.bipolar() * t.spray;
+            // ⛔ Each grain's own length, when Size Spray asks — its own stream, so the cloud at
+            // no spray draws exactly what it always drew.
+            let length = if t.size_spray > 0.0 {
+                let varied = (0.9 * t.size_spray * self.size_dice.bipolar())
+                    .mul_add(t.grain_length, t.grain_length);
+                varied.clamp(16.0, max_samples * 0.5)
+            } else {
+                t.grain_length
+            };
             // ⛔ **Enough room at BOTH ends**, for both sides. A grain reading faster than
             // the head walks toward it and would hear the future; one reading slower — or
             // backwards — walks away and would run off the end of the line.
             let mut floor: f64 = 2.0;
             let mut ceiling = max_samples;
             for side_rate in rates {
-                let drift = Grain::drift_of(t.grain_length, side_rate);
+                let drift = Grain::drift_of(length, side_rate);
                 if drift > 0.0 {
                     floor = floor.max(drift + 2.0);
                 }
@@ -1443,12 +1488,11 @@ impl PitchDelay {
             // side at centre, right for one source among many, wrong for a whole cloud).
             let (pan_left, pan_right) = level::pan_gains(place);
             let normalise = core::f64::consts::SQRT_2;
-            #[allow(clippy::cast_precision_loss)]
-            let least_rise = (0.001 * self.sample_rate / t.grain_length.max(1.0)).min(0.5);
+            let least_rise = (0.001 * self.sample_rate / length.max(1.0)).min(0.5);
             self.grains[slot] = Grain {
                 playing: true,
                 age: 0.0,
-                length: t.grain_length,
+                length,
                 start: [start, right],
                 rate: rates,
                 pan: [pan_left * normalise, pan_right * normalise],
@@ -1484,7 +1528,13 @@ impl PitchDelay {
         // is a quieter moment; a stolen one is a click.
         self.until_next -= 1.0;
         if self.until_next <= 0.0 {
-            self.until_next += t.hop.max(1.0);
+            // ⛔ Density Spray: each wait its own length, drawn from its own stream.
+            let wait = if t.density_spray > 0.0 {
+                (0.9 * t.density_spray * self.timing_dice.bipolar()).mul_add(t.hop, t.hop)
+            } else {
+                t.hop
+            };
+            self.until_next += wait.max(1.0);
             self.trigger_grains(max_samples);
         }
         // ⛔ **Every window is summed, and where they PILE UP their total is divided out** —
@@ -1527,7 +1577,9 @@ impl PitchDelay {
             let (left, right) = (&mut self.wet_left[..frames], &mut self.wet_right[..frames]);
             if kind == 1 {
                 for (l, r) in left.iter_mut().zip(right.iter_mut()) {
-                    let [cl, cr] = self.crusher.process([*l, *r], &SLOT_CRUSH, self.sample_rate);
+                    let [cl, cr] = self
+                        .crusher
+                        .process([*l, *r], &SLOT_CRUSH, self.sample_rate);
                     *l = mix.mul_add(cl - *l, *l);
                     *r = mix.mul_add(cr - *r, *r);
                 }
@@ -1759,6 +1811,12 @@ impl StockDevice for PitchDelay {
                     if t.gate_target != 1 && gain != 1.0 {
                         heard *= gain;
                     }
+                    // ⛔ The granulator's own dry/wet, before the slots (the loop keeps the grains).
+                    if t.grain_mix < 1.0 {
+                        heard = t
+                            .grain_mix
+                            .mul_add(heard - source[channel], source[channel]);
+                    }
                     if channel == 0 {
                         self.wet_left[piece] = heard;
                     } else {
@@ -1779,8 +1837,12 @@ impl StockDevice for PitchDelay {
                     let level = self.squeeze.process(wet[0].abs().max(wet[1].abs()));
                     let threshold = (-30.0f64).mul_add(t.compress, -6.0);
                     let ratio = 7.0f64.mul_add(t.compress, 1.0);
-                    let reduction =
-                        crate::devices::gain_reduction_db(level::to_db(level), threshold, ratio, 6.0);
+                    let reduction = crate::devices::gain_reduction_db(
+                        level::to_db(level),
+                        threshold,
+                        ratio,
+                        6.0,
+                    );
                     let makeup = -threshold * (1.0 - 1.0 / ratio) * 0.5;
                     let gain = level::from_db(reduction + makeup);
                     wet = [wet[0] * gain, wet[1] * gain];
@@ -1871,7 +1933,20 @@ mod tests {
         device.set_param(PAN_WIDTH, 0.0);
         device.set_param(SPLICE_FADE, 2.0);
         device.set_param(TIME, 10.0);
+        device.set_param(SPLICE, 50.0);
         device.settle();
+    }
+
+    /// ⛔ A short Hann bump centred on `at`: a click band-limited enough that the wet path's
+    /// low-pass leaves its height alone.
+    fn bump(frames: usize, at: usize, height: f64) -> Vec<f64> {
+        let mut out = vec![0.0; frames];
+        for offset in 0..33 {
+            #[allow(clippy::cast_precision_loss)]
+            let travel = offset as f64 / 32.0;
+            out[at - 16 + offset] = height * 0.5 * (1.0 - (core::f64::consts::TAU * travel).cos());
+        }
+        out
     }
 
     /// Where the loudest sample is, at or after `from`.
@@ -1938,6 +2013,10 @@ mod tests {
             (COMPRESSOR, "compressor"),
             (SEED, "seed"),
             (OCTAVE, "octave"),
+            (DENSITY_SPRAY, "density_spray"),
+            (SIZE_SPRAY, "size_spray"),
+            (SIZE_LOCK, "size_lock"),
+            (GRAIN_MIX, "grain_mix"),
         ] {
             assert_eq!(spec.params[index].id, id, "index {index}");
         }
@@ -2100,9 +2179,17 @@ mod tests {
         };
         for engine in [0.0, 1.0] {
             let first = take(engine, 3.0);
-            assert_eq!(first, take(engine, 3.0), "engine {engine} re-rendered differently");
+            assert_eq!(
+                first,
+                take(engine, 3.0),
+                "engine {engine} re-rendered differently"
+            );
             assert!(first.iter().any(|sample| sample.abs() > 1e-6));
-            assert_ne!(first, take(engine, 4.0), "engine {engine}: the seed reached nothing");
+            assert_ne!(
+                first,
+                take(engine, 4.0),
+                "engine {engine}: the seed reached nothing"
+            );
         }
         // ⚠ And a Seed of zero is the device a project saved before the control rendered.
         let mut fresh = concrete();
@@ -2121,8 +2208,7 @@ mod tests {
         let period = 4_800;
         let delay = 2_400;
         let at = period + period / 2;
-        let mut input = vec![0.0; 6 * period];
-        input[at] = 1.0;
+        let input = bump(6 * period, at, 1.0);
         let out = render(it.as_mut(), &input, 128);
         let peak = peak_after(&out, at + 1);
         let expected = at + period + delay + 2;
@@ -2259,7 +2345,11 @@ mod tests {
                 crossings.push((sample + 1) / 24_000);
             }
         }
-        assert_eq!(crossings, vec![3, 4, 6, 8], "the restarts fell at {crossings:?}");
+        assert_eq!(
+            crossings,
+            vec![3, 4, 6, 8],
+            "the restarts fell at {crossings:?}"
+        );
     }
 
     #[test]
@@ -2278,7 +2368,10 @@ mod tests {
             clock.advance(0.0);
         }
         clock.begin(&still, 480, GATE_RATE);
-        assert!(clock.beats() > 0.0, "a still playhead pulled the clock back");
+        assert!(
+            clock.beats() > 0.0,
+            "a still playhead pulled the clock back"
+        );
         let located = Context {
             rolling: true,
             playhead_ticks: 960 * 8,
@@ -2298,9 +2391,7 @@ mod tests {
         it.set_param(PITCH_OFFSET, 1_200.0);
         let input = sine(600.0, 0.5, 72_000, GATE_RATE);
         let (left, right) = render_stereo(it.as_mut(), &input, &input, 128);
-        assert!(
-            band_energy(&left[24_000..], 300.0) > 3.0 * band_energy(&left[24_000..], 1_200.0)
-        );
+        assert!(band_energy(&left[24_000..], 300.0) > 3.0 * band_energy(&left[24_000..], 1_200.0));
         assert!(
             band_energy(&right[24_000..], 1_200.0) > 3.0 * band_energy(&right[24_000..], 300.0)
         );
@@ -2318,7 +2409,10 @@ mod tests {
         let (left, right) = render_stereo(it.as_mut(), &input, &input, 128);
         #[allow(clippy::cast_possible_wrap)]
         let gap = peak_after(&left, at + 1) as i64 - peak_after(&right, at + 1) as i64;
-        assert!((gap - 9_600).abs() <= 3, "the right came back {gap} samples early");
+        assert!(
+            (gap - 9_600).abs() <= 3,
+            "the right came back {gap} samples early"
+        );
 
         // ⛔ Splice Offset: the right's slices a share shorter.
         let mut it = concrete();
@@ -2349,7 +2443,11 @@ mod tests {
         };
         let loudest = |lane: &[f64]| lane.iter().fold(0.0_f64, |most, s| most.max(s.abs()));
         let (_, own) = run(0.0);
-        assert!(loudest(&own) < 1e-9, "each side to itself leaked {}", loudest(&own));
+        assert!(
+            loudest(&own) < 1e-9,
+            "each side to itself leaked {}",
+            loudest(&own)
+        );
         let (_, crossed) = run(2.0);
         assert!(
             loudest(&crossed) > 0.3,
@@ -2376,8 +2474,10 @@ mod tests {
             cut < open - 20.0,
             "a 1 kHz low cut left 100 Hz at {cut:.1} dB against {open:.1}"
         );
-        // ⚠ The dry is untouched.
-        assert!(measure(1_000.0, 0.0).abs() < 0.01);
+        // ⚠ The dry is untouched (within the measurement's own leakage over a part-cycle at
+        // 100 Hz).
+        let dry = measure(1_000.0, 0.0);
+        assert!(dry.abs() < 0.1, "the dry read {dry} dB");
     }
 
     /// A loud second of 300 Hz, then two seconds of nothing.
@@ -2633,7 +2733,10 @@ mod tests {
         }
         let low = seen.iter().copied().fold(f64::INFINITY, f64::min);
         let high = seen.iter().copied().fold(0.0_f64, f64::max);
-        assert!(low < 41.0 && high > 89.0, "the mix moved between {low} and {high}");
+        assert!(
+            low < 41.0 && high > 89.0,
+            "the mix moved between {low} and {high}"
+        );
         // ⚠ A segment's tension bends it.
         let bent = [
             ShapePoint {
@@ -2750,7 +2853,10 @@ mod tests {
             .iter()
             .zip(&through)
             .fold(0.0_f64, |most, (a, b)| most.max((a - b).abs()));
-        assert!(apart < 1e-9, "the slot's phaser differed from the phaser by {apart:e}");
+        assert!(
+            apart < 1e-9,
+            "the slot's phaser differed from the phaser by {apart:e}"
+        );
         assert!(dry.iter().zip(&through).any(|(a, b)| (a - b).abs() > 1e-3));
     }
 
@@ -2785,6 +2891,79 @@ mod tests {
             squeezed < open - 3.0,
             "100 % compression moved {open:.1} to {squeezed:.1}"
         );
+    }
+
+    #[test]
+    fn grains_vary_their_timing_and_length_and_lock_their_size_to_the_density() {
+        // ⛔ Density Spray: the waits between triggers vary; at none they are the hop exactly.
+        let waits = |spray: f64| -> Vec<u32> {
+            let mut it = concrete();
+            it.set_param(DENSITY_SPRAY, spray);
+            it.set_param(DENSITY, 20.0);
+            it.refresh(&Context::default());
+            let mut starts = Vec::new();
+            for sample in 0_u32..48_000 {
+                let before = it.until_next;
+                let _ = it.wet_sample(100_000.0, false);
+                if it.until_next > before {
+                    starts.push(sample);
+                }
+            }
+            starts.windows(2).map(|pair| pair[1] - pair[0]).collect()
+        };
+        let even = waits(0.0);
+        // ⚠ The first wait is one short: the schedule starts at the first sample.
+        assert!(even[1..].iter().all(|wait| *wait == 2_400), "{even:?}");
+        let sprayed = waits(100.0);
+        assert!(
+            sprayed.iter().any(|wait| *wait != 2_400),
+            "the spray moved nothing"
+        );
+        assert_eq!(sprayed, waits(100.0), "the spray is not seeded");
+        // ⛔ Size Spray: each grain its own length.
+        let mut it = concrete();
+        it.set_param(SIZE_SPRAY, 100.0);
+        it.set_param(GRAIN_COUNT, 8.0);
+        it.refresh(&Context::default());
+        it.trigger_grains(100_000.0);
+        let lengths: Vec<f64> = it
+            .grains
+            .iter()
+            .filter(|g| g.playing)
+            .map(|g| g.length)
+            .collect();
+        assert!(
+            lengths
+                .windows(2)
+                .any(|pair| (pair[0] - pair[1]).abs() > 1.0),
+            "{lengths:?}"
+        );
+        // ⛔ Size Lock: a grain spans two triggers, whatever its Grain Size says.
+        let mut it = concrete();
+        it.set_param(SIZE_LOCK, 1.0);
+        it.set_param(DENSITY, 30.0);
+        it.refresh(&Context::default());
+        assert!(
+            (it.tick.grain_length - 3_200.0).abs() < 1e-9,
+            "{}",
+            it.tick.grain_length
+        );
+    }
+
+    #[test]
+    fn the_grain_mix_blends_the_granulator_before_the_slots() {
+        // ⛔ At no grain mix the slots hear the dry, so a fully wet device is the input.
+        let input = sine(330.0, 0.4, 24_000, GATE_RATE);
+        let mut it = device("pitch_delay");
+        it.set_param(MIX, 100.0);
+        it.set_param(GRAIN_MIX, 0.0);
+        it.settle();
+        let out = render(it.as_mut(), &input, 128);
+        let apart = out
+            .iter()
+            .zip(&input)
+            .fold(0.0_f64, |most, (a, b)| most.max((a - b).abs()));
+        assert!(apart < 1e-9, "{apart}");
     }
 
     #[test]

@@ -2569,6 +2569,37 @@ const PITCH_DELAY_PARAMS: &[ParamSpec] = &[
         Taper::Stepped,
         0,
     ),
+    ParamSpec::new(
+        "density_spray",
+        "Density Spray",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "size_spray",
+        "Size Spray",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("size_lock", "Size Lock", OFF_ON, 0.0),
+    ParamSpec::new(
+        "grain_mix",
+        "Grain Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
 ];
 
 /// `Wavelyne Pitch Delay`'s two engines (TASK-646): the grain cloud it had, and the splice.
@@ -6760,7 +6791,12 @@ const LO_FI_PARAMS: &[ParamSpec] = &[
     lo_fi_percent("surface_movement", "Surface Movement", 0.0),
     ParamSpec::choice("drift", "Drift", OFF_ON, 1.0),
     lo_fi_percent("drift_amount", "Drift Amount", 100.0),
-    ParamSpec::choice("drift_range", "Drift Range", &["1 ms", "8 ms", "25 ms"], 0.0),
+    ParamSpec::choice(
+        "drift_range",
+        "Drift Range",
+        &["1 ms", "8 ms", "25 ms"],
+        0.0,
+    ),
     lo_fi_percent("drift_stereo", "Drift Stereo", 0.0),
     lo_fi_percent("drift_mix", "Drift Mix", 100.0),
     ParamSpec::choice(
@@ -6849,7 +6885,12 @@ const LO_FI_PARAMS: &[ParamSpec] = &[
     lo_fi_percent("loss_amount", "Loss Amount", 100.0),
     lo_fi_percent("wander", "Wander", 0.0),
     lo_fi_percent("level_flutter", "Level Flutter", 0.0),
-    ParamSpec::choice("loss_stereo", "Loss Stereo", &["Linked", "Independent"], 0.0),
+    ParamSpec::choice(
+        "loss_stereo",
+        "Loss Stereo",
+        &["Linked", "Independent"],
+        0.0,
+    ),
     lo_fi_percent("codec", "Codec", 0.0),
     lo_fi_percent("loss_movement", "Loss Movement", 0.0),
     ParamSpec::choice("finish_eq", "Finish EQ", OFF_ON, 1.0),
@@ -6968,22 +7009,64 @@ const OFF_ON: &[&str] = &["Off", "On"];
 
 /// An `Wavelyne Lo-Fi` percentage, `0 ..= 100`.
 const fn lo_fi_percent(id: &'static str, name: &'static str, default: f64) -> ParamSpec {
-    ParamSpec::new(id, name, Unit::Percent, 0.0, 100.0, default, Taper::Linear, 0)
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Percent,
+        0.0,
+        100.0,
+        default,
+        Taper::Linear,
+        0,
+    )
 }
 
 /// An `Wavelyne Lo-Fi` signed percentage, `-100 ..= 100`, centred.
 const fn lo_fi_signed(id: &'static str, name: &'static str) -> ParamSpec {
-    ParamSpec::new(id, name, Unit::Percent, -100.0, 100.0, 0.0, Taper::Linear, 0)
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    )
 }
 
 /// An `Wavelyne Lo-Fi` level in decibels.
-const fn lo_fi_db(id: &'static str, name: &'static str, min: f64, max: f64, default: f64) -> ParamSpec {
-    ParamSpec::new(id, name, Unit::Decibels, min, max, default, Taper::Linear, 1)
+const fn lo_fi_db(
+    id: &'static str,
+    name: &'static str,
+    min: f64,
+    max: f64,
+    default: f64,
+) -> ParamSpec {
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Decibels,
+        min,
+        max,
+        default,
+        Taper::Linear,
+        1,
+    )
 }
 
 /// An `Wavelyne Lo-Fi` focus edge, `20 Hz ..= 20 kHz`.
 const fn lo_fi_hz(id: &'static str, name: &'static str, default: f64) -> ParamSpec {
-    ParamSpec::new(id, name, Unit::Hertz, 20.0, 20_000.0, default, Taper::Logarithmic, 0)
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        default,
+        Taper::Logarithmic,
+        0,
+    )
 }
 
 /// ⛔ `Wavelyne Lo-Fi`'s noise beds — every one made in code (rule 5), named ours.
@@ -7130,8 +7213,17 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
     // ⛔⛔ **TASK-652 (Phase M13): the step lanes** — the sequencer, then each of the nineteen
     // lanes' own controls, appended so a saved project's eight load as they were. The patterns,
     // the lanes' order and mixers and the per-step locks are the device's own data.
-    ParamSpec::new("steps", "Steps", Unit::Count, 1.0, 32.0, 16.0, Taper::Stepped, 0),
-    ParamSpec::choice("step_length", "Step Length", STUTTER_DIVISIONS, 4.0),
+    ParamSpec::new(
+        "steps",
+        "Steps",
+        Unit::Count,
+        1.0,
+        32.0,
+        16.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("step_length", "Step Length", STUTTER_DIVISIONS, 5.0),
     lo_fi_percent("swing", "Swing", 0.0),
     ParamSpec::choice("pattern_slot", "Pattern Slot", ONE_TO_TWELVE, 0.0),
     ParamSpec::choice(
@@ -7158,9 +7250,18 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
     ),
     lo_fi_signed("pan", "Pan"),
     lo_fi_db("output", "Output", -24.0, 6.0, 0.0),
-    ParamSpec::new("seed", "Seed", Unit::Count, 0.0, 9_999.0, 0.0, Taper::Stepped, 0),
+    ParamSpec::new(
+        "seed",
+        "Seed",
+        Unit::Count,
+        0.0,
+        9_999.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
     // — Repeat —
-    ParamSpec::choice("repeat_size", "Repeat Size", STUTTER_DIVISIONS, 4.0),
+    ParamSpec::choice("repeat_size", "Repeat Size", STUTTER_DIVISIONS, 5.0),
     ParamSpec::choice("repeat_end", "Repeat End", STUTTER_END_DIVISIONS, 0.0),
     lo_fi_percent("repeat_decay", "Repeat Decay", 0.0),
     ParamSpec::new(
@@ -7183,7 +7284,12 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         2,
     ),
-    ParamSpec::choice("repeat_pattern", "Repeat Pattern", STUTTER_REPEAT_PATTERNS, 0.0),
+    ParamSpec::choice(
+        "repeat_pattern",
+        "Repeat Pattern",
+        STUTTER_REPEAT_PATTERNS,
+        0.0,
+    ),
     lo_fi_percent("repeat_scatter", "Repeat Scatter", 0.0),
     ParamSpec::choice(
         "repeat_capture",
@@ -7192,7 +7298,7 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
         0.0,
     ),
     // — Reverse —
-    ParamSpec::choice("reverse_size", "Reverse Size", STUTTER_DIVISIONS, 2.0),
+    ParamSpec::choice("reverse_size", "Reverse Size", STUTTER_DIVISIONS, 3.0),
     ParamSpec::choice(
         "reverse_mode",
         "Reverse Mode",
@@ -7210,7 +7316,7 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
         Taper::Stepped,
         0,
     ),
-    ParamSpec::choice("gate_rate", "Gate Rate", STUTTER_DIVISIONS, 6.0),
+    ParamSpec::choice("gate_rate", "Gate Rate", STUTTER_DIVISIONS, 7.0),
     ParamSpec::new(
         "gate_smooth",
         "Gate Smooth",
@@ -7222,7 +7328,16 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
         1,
     ),
     // — Tape Stop —
-    ParamSpec::new("stop_time", "Stop Time", Unit::Percent, 1.0, 100.0, 100.0, Taper::Linear, 0),
+    ParamSpec::new(
+        "stop_time",
+        "Stop Time",
+        Unit::Percent,
+        1.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
     ParamSpec::new(
         "start_time",
         "Start Time",
@@ -7265,7 +7380,15 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "stretch_window",
         "Stretch Window",
-        &["Hann", "Triangle", "Tukey", "Gaussian", "Blackman", "Sine", "Trapezoid"],
+        &[
+            "Hann",
+            "Triangle",
+            "Tukey",
+            "Gaussian",
+            "Blackman",
+            "Sine",
+            "Trapezoid",
+        ],
         0.0,
     ),
     // — Scratch —
@@ -7388,7 +7511,16 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
     ),
     lo_fi_percent("ring_lfo_amount", "Ring LFO Amount", 0.0),
     // — Crush —
-    ParamSpec::new("crush_bits", "Crush Bits", Unit::None, 1.0, 16.0, 6.0, Taper::Linear, 1),
+    ParamSpec::new(
+        "crush_bits",
+        "Crush Bits",
+        Unit::None,
+        1.0,
+        16.0,
+        6.0,
+        Taper::Linear,
+        1,
+    ),
     ParamSpec::new(
         "crush_rate",
         "Crush Rate",
@@ -7402,7 +7534,13 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "crush_bit_mode",
         "Crush Bit Mode",
-        &["Plain", "Quiet Steps", "Loud Steps", "Clipped", "Difference"],
+        &[
+            "Plain",
+            "Quiet Steps",
+            "Loud Steps",
+            "Clipped",
+            "Difference",
+        ],
         0.0,
     ),
     ParamSpec::choice(
@@ -7522,7 +7660,16 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
         2,
     ),
     // — Tuned —
-    ParamSpec::new("tuned_note", "Tuned Note", Unit::None, 24.0, 96.0, 48.0, Taper::Stepped, 0),
+    ParamSpec::new(
+        "tuned_note",
+        "Tuned Note",
+        Unit::None,
+        24.0,
+        96.0,
+        48.0,
+        Taper::Stepped,
+        0,
+    ),
     ParamSpec::choice("tuned_chord", "Tuned Chord", STUTTER_CHORDS, 3.0),
     ParamSpec::new(
         "tuned_feedback",
@@ -7596,12 +7743,12 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
 /// ⛔ `Wavelyne Stutter`'s note divisions, longest first — its step length and its lanes'
 /// sizes (`devices::character::stutter`'s `DIVISIONS` holds their beats, pinned by a test).
 const STUTTER_DIVISIONS: &[&str] = &[
-    "1/2", "1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T", "1/64",
+    "1 bar", "1/2", "1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T", "1/64",
 ];
 
 /// The repeat's end size: the same as its start, or a division.
 const STUTTER_END_DIVISIONS: &[&str] = &[
-    "Same", "1/2", "1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T", "1/64",
+    "Same", "1 bar", "1/2", "1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T", "1/64",
 ];
 
 /// One to twelve, the pattern slots.

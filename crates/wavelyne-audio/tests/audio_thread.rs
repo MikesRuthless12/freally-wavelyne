@@ -4684,7 +4684,11 @@ fn stutter_bank() -> Vec<u8> {
     for pattern in 0..12 {
         out.extend_from_slice(&0_u32.to_le_bytes());
         for _ in 0..19 {
-            let (on, start): (u32, u32) = if pattern == 0 { (0xFFFF, 0x1111) } else { (0, 0) };
+            let (on, start): (u32, u32) = if pattern == 0 {
+                (0xFFFF, 0x1111)
+            } else {
+                (0, 0)
+            };
             out.extend_from_slice(&on.to_le_bytes());
             out.extend_from_slice(&start.to_le_bytes());
         }
