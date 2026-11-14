@@ -896,6 +896,11 @@ fn built(
         .map(|held| held.params.iter().copied().enumerate().collect())
         .unwrap_or_default();
     let mut device = wavelyne_dsp::registry::build_with(type_id, &params, sample_rate, 512)?;
+    // ⛔ M12's TASK-629: who it is, as the rack hands it — so a strip seeded
+    // per instance renders as the same channel the session played.
+    if let Some(held) = held {
+        device.set_identity(held.id.to_bytes());
+    }
     // ⚠ A block the device cannot read is refused by it, which keeps its
     // starting shapes — as the rack does.
     if let Some(state) = held

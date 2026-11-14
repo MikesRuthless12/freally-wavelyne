@@ -862,14 +862,16 @@ const CHANNEL_STRIP_PARAMS: &[ParamSpec] = &[
         1,
     ),
     ParamSpec::choice("crosstalk", "Crosstalk", &["Off", "On"], 1.0),
-    // ⛔ D5: the channel's seed — its own settings offset from it, the same on every run.
+    // ⛔ D5: the channel's seed — its own settings offset from it, the same on every run. ⛔ 0
+    // is Auto (the default): the channel the device's identity picks, so every new strip is a
+    // different channel (`StockDevice::set_identity`); 1–96 a channel chosen.
     ParamSpec::new(
         "console_channel",
         "Console Channel",
         Unit::Count,
-        1.0,
+        0.0,
         96.0,
-        1.0,
+        0.0,
         Taper::Linear,
         0,
     ),
@@ -8148,12 +8150,14 @@ const SPRING_PARAMS: &[ParamSpec] = &[
 /// ⚠ A cut control that went negative would read as a boost with a minus sign,
 /// which is the one thing this device is not.
 const PROGRAM_EQ_PARAMS: &[ParamSpec] = &[
+    // ⛔ M12 (TASK-628): the boost and the cuts to about 18 dB, as the passive program EQ's
+    // knobs reach (14 before M12: a value saved then loads as it was; a lane moves).
     ParamSpec::new(
         "low_boost",
         "Low Boost",
         Unit::Decibels,
         0.0,
-        14.0,
+        18.0,
         0.0,
         Taper::Linear,
         1,
@@ -8163,7 +8167,7 @@ const PROGRAM_EQ_PARAMS: &[ParamSpec] = &[
         "Low Cut",
         Unit::Decibels,
         0.0,
-        14.0,
+        18.0,
         0.0,
         Taper::Linear,
         1,
@@ -8184,7 +8188,7 @@ const PROGRAM_EQ_PARAMS: &[ParamSpec] = &[
         "High Boost",
         Unit::Decibels,
         0.0,
-        14.0,
+        18.0,
         0.0,
         Taper::Linear,
         1,
@@ -8441,6 +8445,8 @@ const PROGRAM_EQ_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("auto_gain", "Auto Gain", &["Off", "On"], 0.0),
     // ⛔ D5: seeded offsets on the device's own settings, per channel (never component values).
     ParamSpec::choice("variation", "Variation", &["Off", "Dual Mono"], 0.0),
+    // ⛔ 0 is Auto (the default): the instance's own seed, from its identity
+    // (`StockDevice::set_identity`), so two in Dual Mono differ; 1–9999 a seed chosen.
     ParamSpec::new(
         "seed",
         "Seed",
@@ -8514,7 +8520,7 @@ const UTILITY_PARAMS: &[ParamSpec] = &[
         "Width",
         Unit::Percent,
         0.0,
-        200.0,
+        400.0,
         100.0,
         Taper::Linear,
         0,
@@ -8527,7 +8533,7 @@ const UTILITY_PARAMS: &[ParamSpec] = &[
         "Mono Below",
         Unit::Hertz,
         20.0,
-        400.0,
+        22_000.0,
         20.0,
         Taper::Logarithmic,
         0,

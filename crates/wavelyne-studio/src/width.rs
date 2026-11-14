@@ -9,11 +9,14 @@
 //! the input's own at every setting; the side keeps its level above the corner (−0.03 dB at
 //! four times it) and loses 38 dB a corner's third below it.
 //!
-//! **Settings.** `width` 0 … 2 (0 mono, 1 the input's own, 2 the side doubled), `bass_mono` on
-//! or off, `bass_hz` 20 … 400 Hz (Handscore's card offered 40 … 300; Wavelyne's TASK-411 made
-//! this the core of `Wavelyne Utility`, whose *Mono Below* reaches both further). The width and the
-//! corner glide; turning bass mono on or off cross-fades the filtered side in over the same glide,
-//! so nothing clicks.
+//! **Settings.** `width` 0 … 4 (0 mono, 1 the input's own, 2 the side doubled, 4 four times it),
+//! `bass_mono` on or off, `bass_hz` 20 Hz … 22 kHz (Handscore's card offered 40 … 300; Wavelyne's
+//! TASK-411 made this the core of `Wavelyne Utility`, whose *Mono Below* reached 20 … 400, and
+//! M12's TASK-633 took both to a mastering imager's: 400 % and a fold anywhere in the band). ⚠ A
+//! corner at or above 0.45 of the rate is designed at 0.45 of it — the fold then takes all but the
+//! last sliver of the side, as a corner at the top of the band means. The width and the corner
+//! glide; turning bass mono on or off cross-fades the filtered side in over the same glide, so
+//! nothing clicks.
 //!
 //! **Bypass:** a width of exactly 1 with bass mono off passes the input bit for bit (the
 //! arithmetic is skipped). A width of 0 gives two identical channels.
@@ -36,6 +39,16 @@ const METER_MS: f32 = 300.0;
 /// Below this mean power (both channels together, about −100 dBFS) the meter reads silence.
 const METER_SILENCE: f64 = 1e-10;
 
+/// The widest the width goes: the side four times over (400 %).
+pub const WIDEST: f32 = 4.0;
+/// The mono corner's lowest, Hz.
+pub const LOWEST_CORNER: f32 = 20.0;
+/// The mono corner's highest, Hz (the top of the band).
+pub const HIGHEST_CORNER: f32 = 22_000.0;
+/// ⛔ The highest a corner is DESIGNED at, as a share of the rate: above it a corner is designed
+/// here, so a fold set at the top of the band never asks for a filter past Nyquist.
+const DESIGN_CEILING: f32 = 0.45;
+
 /// A strip's stereo width.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[cfg_attr(
@@ -45,11 +58,12 @@ const METER_SILENCE: f64 = 1e-10;
 #[cfg_attr(feature = "model", serde(rename_all = "camelCase", default))]
 #[cfg_attr(feature = "model", ts(export_to = "ipc-types.ts"))]
 pub struct WidthSettings {
-    /// The side's level, 0 … 2: 0 mono, 1 the input's own (100 %), 2 twice the side (200 %).
+    /// The side's level, 0 … 4: 0 mono, 1 the input's own (100 %), 2 twice the side (200 %), 4
+    /// four times it (400 %).
     pub width: f32,
     /// Whether the side below `bass_hz` is taken away (the low end mono).
     pub bass_mono: bool,
-    /// Where the low end turns mono, 20 … 400 Hz.
+    /// Where the low end turns mono, 20 Hz … 22 kHz.
     pub bass_hz: f32,
 }
 
@@ -68,9 +82,9 @@ impl WidthSettings {
     pub fn clamped(self) -> Self {
         let d = Self::default();
         Self {
-            width: held(self.width, 0.0, 2.0, d.width),
+            width: held(self.width, 0.0, WIDEST, d.width),
             bass_mono: self.bass_mono,
-            bass_hz: held(self.bass_hz, 20.0, 400.0, d.bass_hz),
+            bass_hz: held(self.bass_hz, LOWEST_CORNER, HIGHEST_CORNER, d.bass_hz),
         }
     }
 }
@@ -162,7 +176,7 @@ impl Width {
             self.designed_hz = self.bass_hz.value();
             self.high_pass = Design::new(
                 Shape::HighPass,
-                self.designed_hz,
+                self.designed_hz.min(DESIGN_CEILING * self.sample_rate),
                 FRAC_1_SQRT_2,
                 0.0,
                 self.sample_rate,
@@ -290,6 +304,56 @@ mod tests {
         assert!(r.iter().zip(&r0).all(|(a, b)| a.to_bits() == b.to_bits()));
     }
 
+    /// ⛔ **M12's TASK-633: the two new ends** — 400 % is the side four times over with the mid
+    /// untouched, and a fold set high in the band (2 kHz, and 22 kHz at 44.1 kHz, designed below
+    /// Nyquist) takes the side away beneath it, finite at every corner.
+    #[test]
+    fn four_hundred_percent_and_a_fold_anywhere_in_the_band() {
+        let (l0, r0) = (noise(11, 9_600), noise(12, 9_600));
+        let mut w = width_at(WidthSettings {
+            width: WIDEST,
+            ..WidthSettings::default()
+        });
+        let (mut l, mut r) = (l0.clone(), r0.clone());
+        run(&mut w, &mut l, &mut r);
+        for i in 0..l.len() {
+            let (m, s) = (0.5 * (l0[i] + r0[i]), 0.5 * (l0[i] - r0[i]));
+            assert!((l[i] - (m + 4.0 * s)).abs() < 1e-5, "left at {i}");
+            assert!((r[i] - (m - 4.0 * s)).abs() < 1e-5, "right at {i}");
+        }
+        // A 500 Hz side under a 2 kHz fold: two octaves down, gone (LR4: 48 dB/oct).
+        let tone = sine(500.0, 0.0, 0.5, 24_000);
+        let flipped: Vec<f32> = tone.iter().map(|v| -v).collect();
+        let mut w = width_at(WidthSettings {
+            bass_mono: true,
+            bass_hz: 2_000.0,
+            ..WidthSettings::default()
+        });
+        let (mut l, mut r) = (tone.clone(), flipped);
+        run(&mut w, &mut l, &mut r);
+        let left = rms(&side(&l, &r)[12_000..]) / rms(&tone[12_000..]);
+        assert!(left < 0.01, "the side under the fold kept {left}");
+        // The top of the band at 44.1 kHz: designed at 0.45 of the rate, finite, the side gone.
+        let mut w = Width::new(44_100.0, 512);
+        w.set(&WidthSettings {
+            bass_mono: true,
+            bass_hz: HIGHEST_CORNER,
+            ..WidthSettings::default()
+        });
+        w.reset();
+        let (l0, r0) = (noise(13, 9_600), noise(14, 9_600));
+        let (mut l, mut r) = (l0.clone(), r0.clone());
+        run(&mut w, &mut l, &mut r);
+        assert!(l.iter().chain(&r).all(|v| v.is_finite()));
+        // ⚠ White noise's side keeps only what lies over 19.8 kHz: about a quarter of its RMS.
+        let kept = rms(&side(&l[4_800..], &r[4_800..])) / rms(&side(&l0[4_800..], &r0[4_800..]));
+        assert!(kept < 0.4, "a fold at the top kept {kept:.3} of the side");
+        // And the mid, as at every setting, the input's own.
+        for i in 0..l.len() {
+            assert!(((l[i] + r[i]) - (l0[i] + r0[i])).abs() < 1e-5, "the mono sum at {i}");
+        }
+    }
+
     #[test]
     fn a_width_of_zero_gives_two_identical_channels() {
         let mut w = width_at(WidthSettings {
@@ -363,7 +427,7 @@ mod tests {
             bass_hz: f32::NAN,
         }
         .clamped();
-        assert_eq!(s.width, 2.0);
+        assert_eq!(s.width, WIDEST);
         assert_eq!(s.bass_hz, 120.0);
     }
 }

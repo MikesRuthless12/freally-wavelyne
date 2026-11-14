@@ -511,6 +511,76 @@ pub struct Taps {
     pub high: f64,
 }
 
+/// ⛔ **A bank of `N` second-order sections run in series**, one row per channel, each slot in
+/// or out of the path on its own design — fixed-size, so it is set and run on the audio thread
+/// with nothing allocated. A slot coming back in starts from silence.
+///
+/// ⚠ Not a [`Cascade`]: that is identical stages built on the heap; this is any mix of shapes,
+/// each slot switchable. `Wavelyne Channel Strip`'s filters, bands and keys run on it, and so
+/// does the console drive's flat colour (`devices::console`).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct SectionBank<const N: usize> {
+    svf: [[Svf; N]; crate::device::CHANNELS],
+    design: [[Option<Coefficients>; N]; crate::device::CHANNELS],
+}
+
+impl<const N: usize> Default for SectionBank<N> {
+    fn default() -> Self {
+        Self {
+            svf: [[Svf::default(); N]; crate::device::CHANNELS],
+            design: [[None; N]; crate::device::CHANNELS],
+        }
+    }
+}
+
+impl<const N: usize> SectionBank<N> {
+    /// `channel`'s slots designed as `designs` (`None` out of the path).
+    pub(crate) fn set(&mut self, channel: usize, designs: [Option<Coefficients>; N]) {
+        for (slot, design) in designs.iter().enumerate() {
+            if let Some(c) = design {
+                if self.design[channel][slot].is_none() {
+                    self.svf[channel][slot].reset();
+                }
+                self.svf[channel][slot].set_coefficients(*c);
+            }
+        }
+        self.design[channel] = designs;
+    }
+
+    /// Whether any slot of either channel is in the path.
+    pub(crate) fn active(&self) -> bool {
+        self.design.iter().flatten().any(Option::is_some)
+    }
+
+    /// One sample of `channel` through its slots that are in.
+    #[inline]
+    pub(crate) fn process(&mut self, channel: usize, x: f64) -> f64 {
+        let mut y = x;
+        for (svf, design) in self.svf[channel].iter_mut().zip(&self.design[channel]) {
+            if design.is_some() {
+                y = svf.process(y);
+            }
+        }
+        y
+    }
+
+    /// `channel`'s response at `freq_hz`, dB.
+    pub(crate) fn db_at(&self, channel: usize, freq_hz: f64, sample_rate: f64) -> f64 {
+        self.design[channel]
+            .iter()
+            .flatten()
+            .map(|c| c.magnitude_db_at(freq_hz, sample_rate))
+            .sum()
+    }
+
+    /// Every slot's state emptied; the designs kept.
+    pub(crate) fn reset(&mut self) {
+        for svf in self.svf.iter_mut().flatten() {
+            svf.reset();
+        }
+    }
+}
+
 /// ⛔ **A cascade of identical stages** — how a cut reaches 96 dB/oct.
 ///
 /// ⚠ **The Q per stage is not the Q of the cascade.** Stacking N Butterworth

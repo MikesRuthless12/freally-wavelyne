@@ -50,14 +50,15 @@
 //! is the same on every run and render (`the_seeded_variation_is_identical_across_runs`); a
 //! different channel number is a different channel, and `Matched Pair` gives both sides one.
 
-use super::{band, channel_strip, core_settings, Core};
-use crate::device::{Block, Context, DeviceSpec, StockDevice, CHANNELS, READINGS};
+use super::{band, channel_strip, core_settings, proportional_q, Core};
+use crate::device::{identity_seed, Block, Context, DeviceSpec, StockDevice, CHANNELS, READINGS};
+use crate::devices::console::{Console, ConsoleSettings, Offset, Variation, NO_OFFSET};
 use crate::devices::dynamics::gain_reduction_db;
 use crate::devices::{Params, Smoothed};
 use crate::envelope::{Detection, Follower};
-use crate::filter::{flush_denormal, Band, Coefficients, DcBlocker, Svf};
+use crate::filter::{flush_denormal, Band, Coefficients, DcBlocker, SectionBank, Svf};
 use crate::level;
-use crate::rng::{self, Stream};
+use crate::rng;
 use crate::shaper::{Curve, Shaper};
 use wavelyne_studio::eq::{response_db, EqKind, EqSettings};
 use wavelyne_studio::Processor;
@@ -310,6 +311,8 @@ const GRAPHIC_HZ: [f64; 10] = [
 const LATE_SHELF_Q: f64 = 1.0;
 /// A plain shelf's and a flat filter's Q.
 const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
+/// ⛔ How many console channels there are (`Console Channel`'s top), the ones Auto picks among.
+const CONSOLE_CHANNELS: u64 = 96;
 
 /// `list`'s entry nearest `hz`, by ratio.
 fn snap(list: &[f64], hz: f64) -> f64 {
@@ -335,12 +338,6 @@ fn proportional_step(knob_db: f64) -> f64 {
     best.copysign(knob_db)
 }
 
-/// ⛔⛔ **Proportional Q** — TASK-629's Verify: the bell's Q is `base · (0.4 + 1.6·|g|/full)`,
-/// wide at small gains (0.4 of the base) and narrowing as the gain rises (twice it at full).
-fn proportional_q(base: f64, gain_db: f64, full_db: f64) -> f64 {
-    base * (0.4 + 1.6 * (gain_db.abs() / full_db).min(1.0))
-}
-
 /// ⛔ **The early console's mid gain range**: ±15 dB at the widest Q to ±18 at the narrowest
 /// (3.5), the knob's ±18 scaled to it.
 fn early_mid_gain(knob_db: f64, q: f64) -> f64 {
@@ -356,71 +353,6 @@ fn late_mid_gain(knob_db: f64, q: f64) -> f64 {
 /// broad low down, narrower as it rises.
 fn early_bell_q(hz: f64) -> f64 {
     (0.6 + 0.25 * (hz / 30.0).max(1.0).log2()).min(1.6)
-}
-
-/// One section's seeded offsets (D5): gain dB, frequency factor, Q factor.
-type Offset = (f64, f64, f64);
-/// No offset at all.
-const NO_OFFSET: Offset = (0.0, 1.0, 1.0);
-
-/// ⛔ **A bank of second-order sections run in series**, one row per channel, each slot in or
-/// out of the path. A slot coming back in starts from silence.
-#[derive(Clone, Copy, Debug)]
-struct Bank<const N: usize> {
-    svf: [[Svf; N]; CHANNELS],
-    design: [[Option<Coefficients>; N]; CHANNELS],
-}
-
-impl<const N: usize> Default for Bank<N> {
-    fn default() -> Self {
-        Self {
-            svf: [[Svf::default(); N]; CHANNELS],
-            design: [[None; N]; CHANNELS],
-        }
-    }
-}
-
-impl<const N: usize> Bank<N> {
-    fn set(&mut self, channel: usize, designs: [Option<Coefficients>; N]) {
-        for (slot, design) in designs.iter().enumerate() {
-            if let Some(c) = design {
-                if self.design[channel][slot].is_none() {
-                    self.svf[channel][slot].reset();
-                }
-                self.svf[channel][slot].set_coefficients(*c);
-            }
-        }
-        self.design[channel] = designs;
-    }
-
-    fn active(&self) -> bool {
-        self.design.iter().flatten().any(Option::is_some)
-    }
-
-    #[inline]
-    fn process(&mut self, channel: usize, x: f64) -> f64 {
-        let mut y = x;
-        for (svf, design) in self.svf[channel].iter_mut().zip(&self.design[channel]) {
-            if design.is_some() {
-                y = svf.process(y);
-            }
-        }
-        y
-    }
-
-    fn db_at(&self, channel: usize, freq_hz: f64, sample_rate: f64) -> f64 {
-        self.design[channel]
-            .iter()
-            .flatten()
-            .map(|c| c.magnitude_db_at(freq_hz, sample_rate))
-            .sum()
-    }
-
-    fn reset(&mut self) {
-        for svf in self.svf.iter_mut().flatten() {
-            svf.reset();
-        }
-    }
 }
 
 /// The compressor's per-channel state.
@@ -487,32 +419,6 @@ struct BandDesign {
     range_db: f64,
 }
 
-/// ⛔ **One channel's console**: its colour, and the drive curve, noise and crosstalk the
-/// channel's seed moved (D5).
-#[derive(Clone, Copy, Debug, Default)]
-struct ConsoleModel {
-    /// The even (second-harmonic) depth, at the nominal level.
-    even: f64,
-    /// The odd curve's `k` (`tanh(k·u)/k`).
-    odd: f64,
-    /// The noise floor, linear RMS.
-    noise: f64,
-    /// The noise's tilt (−0.3 … 0.3: darker … brighter).
-    tilt: f64,
-    /// The crosstalk's gain, linear.
-    crosstalk: f64,
-}
-
-/// The console's per-channel running state.
-#[derive(Clone, Copy, Debug, Default)]
-struct ConsoleState {
-    dc: DcBlocker,
-    /// The noise's tilt filter.
-    noise_low: f64,
-    /// The crosstalk's high-pass (a one-pole low-pass taken away).
-    leak_low: f64,
-}
-
 /// What every section asks this block — read once per block, never per sample.
 #[derive(Clone, Copy, Debug)]
 struct Plan {
@@ -575,17 +481,16 @@ pub(crate) struct ChannelStrip {
     core: Core,
     key_core: Core,
     plain: EqSettings,
-    /// The filters (up to four sections), the other families' bands (up to ten) and the
-    /// console's colour (two), each per channel; and the filters' and bands' copies for the key.
-    filters: Bank<4>,
-    bands: Bank<10>,
-    colour: Bank<2>,
-    key_filters: Bank<4>,
-    key_bands: Bank<10>,
+    /// The filters (up to four sections) and the other families' bands (up to ten), each per
+    /// channel; and their copies for the key.
+    filters: SectionBank<4>,
+    bands: SectionBank<10>,
+    key_filters: SectionBank<4>,
+    key_bands: SectionBank<10>,
     /// The compressor's key filters (a high-pass, a low shelf, a bell) and the gate's (a
     /// high-pass, a low-pass).
-    comp_key: Bank<3>,
-    gate_key: Bank<2>,
+    comp_key: SectionBank<3>,
+    gate_key: SectionBank<2>,
     comp: [CompState; CHANNELS],
     gate: [GateState; CHANNELS],
     band_state: [[BandState; 2]; CHANNELS],
@@ -594,12 +499,12 @@ pub(crate) struct ChannelStrip {
     /// The saturation, per channel.
     sat: [Shaper; CHANNELS],
     sat_dc: [DcBlocker; CHANNELS],
-    /// The console, per channel.
-    console: [ConsoleModel; CHANNELS],
-    console_state: [ConsoleState; CHANNELS],
-    noise: [Stream; CHANNELS],
-    noise_seed: Option<(u64, u64)>,
-    activity: f64,
+    /// ⛔ **The console drive** — the one in the product (`devices::console`).
+    console: Console,
+    /// ⛔ **Who this instance is** (`StockDevice::set_identity`, folded to 64 bits): the
+    /// channel `Console Channel`'s Auto picks, so two strips never match. `None` until the
+    /// engine names it (a preview, a test): channel 1.
+    identity: Option<u64>,
     /// The input trim, the output and the dynamic bands' output, smoothed.
     input: Smoothed,
     output: Smoothed,
@@ -628,13 +533,12 @@ impl ChannelStrip {
             core: Core::new(48_000.0, 512),
             key_core: Core::new(48_000.0, 512),
             plain: EqSettings::default(),
-            filters: Bank::default(),
-            bands: Bank::default(),
-            colour: Bank::default(),
-            key_filters: Bank::default(),
-            key_bands: Bank::default(),
-            comp_key: Bank::default(),
-            gate_key: Bank::default(),
+            filters: SectionBank::default(),
+            bands: SectionBank::default(),
+            key_filters: SectionBank::default(),
+            key_bands: SectionBank::default(),
+            comp_key: SectionBank::default(),
+            gate_key: SectionBank::default(),
             comp: [CompState::new(48_000.0); CHANNELS],
             gate: [GateState::new(48_000.0); CHANNELS],
             band_state: [[BandState::default(); 2]; CHANNELS],
@@ -642,14 +546,8 @@ impl ChannelStrip {
             band_env: (0.0, 0.0, 0.0, 0.0),
             sat: [Shaper::new(Curve::Tanh); CHANNELS],
             sat_dc: [DcBlocker::default(); CHANNELS],
-            console: [ConsoleModel::default(); CHANNELS],
-            console_state: [ConsoleState::default(); CHANNELS],
-            noise: [
-                rng::stream(0, "fx/channel_strip/noise/l"),
-                rng::stream(0, "fx/channel_strip/noise/r"),
-            ],
-            noise_seed: None,
-            activity: 0.0,
+            console: Console::new(["fx/channel_strip/noise/l", "fx/channel_strip/noise/r"]),
+            identity: None,
             input: Smoothed::glide(1.0),
             output: Smoothed::glide(1.0),
             band_output: Smoothed::glide(1.0),
@@ -802,7 +700,7 @@ impl ChannelStrip {
     /// ⛔ **The non-Plain families' bands** for one channel, each moved by its offsets. `None`
     /// on the Plain family (its bands are the studio core's).
     #[allow(clippy::too_many_lines)]
-    fn band_designs(&self, offsets: &[Offset; 12]) -> [Option<Coefficients>; 10] {
+    fn band_designs(&self, offsets: &[Offset; 10]) -> [Option<Coefficients>; 10] {
         let p = &self.params;
         let rate = self.sample_rate;
         let family = self.family();
@@ -1021,79 +919,34 @@ impl ChannelStrip {
         out
     }
 
-    /// ⛔ **The console's flat colour** for one channel — what a section left out still sounds
-    /// like through it (on the bus stage, a little more weight and a little less top).
-    fn colour_designs(&self, offsets: &[Offset; 12]) -> [Option<Coefficients>; 2] {
-        let console = self.params.index_at(channel_strip::CONSOLE);
-        if console == 0 {
-            return [None; 2];
+    /// ⛔ **The channel this strip is** (1 … 96): `Console Channel`, or at its Auto (0) the
+    /// channel its identity picks — so every new strip is a different channel, the same one
+    /// on every run and render of the project. Channel 1 before the engine names it.
+    fn channel(&self) -> u64 {
+        let set = self.params.get(channel_strip::CONSOLE_CHANNEL).round();
+        if set >= 1.0 {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            return set as u64;
         }
-        let bus = self.params.index_at(channel_strip::CONSOLE_STAGE) == 1;
-        let (low, high) = match console {
-            1 => (
-                Band::low_shelf(40.0, FLAT_Q, -0.5),
-                Band::high_shelf(14_000.0, FLAT_Q, -0.4),
-            ),
-            2 => (
-                Band::low_shelf(80.0, FLAT_Q, 0.4),
-                Band::high_shelf(12_000.0, FLAT_Q, -0.8),
-            ),
-            3 => (
-                Band::bell(60.0, 0.8, 0.5),
-                Band::high_shelf(15_000.0, FLAT_Q, -0.5),
-            ),
-            _ => (
-                Band::low_shelf(50.0, FLAT_Q, 0.2),
-                Band::bell(6_000.0, 0.7, 0.3),
-            ),
-        };
-        let (low, high) = if bus {
-            (
-                Band {
-                    gain_db: low.gain_db + 0.3,
-                    ..low
-                },
-                Band {
-                    gain_db: high.gain_db - 0.2,
-                    ..high
-                },
-            )
-        } else {
-            (low, high)
-        };
-        let moved = |band: Band, (dg, df, dq): Offset| Band {
-            freq_hz: band.freq_hz * df,
-            q: band.q * dq,
-            gain_db: band.gain_db + dg,
-            ..band
-        };
-        [
-            Some(moved(low, offsets[10]).coefficients(self.sample_rate)),
-            Some(moved(high, offsets[11]).coefficients(self.sample_rate)),
-        ]
+        self.identity
+            .map_or(1, |identity| 1 + identity % CONSOLE_CHANNELS)
     }
 
-    /// ⛔⛔ **D5: one channel's offsets**, drawn once from its seed (the `Console Channel` and
-    /// the side) — nothing at all while the console is off.
-    fn offsets(&self, side: usize) -> ([Offset; 12], (f64, f64, f64, f64, f64)) {
-        let mut offsets = [NO_OFFSET; 12];
-        let neutral = (1.0, 1.0, 0.0, 0.0, 0.0);
+    /// ⛔⛔ **D5: one channel's offsets**, drawn once from its seed (the channel and the side):
+    /// the ten bands' first, then the console's (`Variation::draw`) — nothing at all while the
+    /// console is off.
+    fn offsets(&self, side: usize) -> ([Offset; 10], Variation) {
+        let mut offsets = [NO_OFFSET; 10];
         if self.params.index_at(channel_strip::CONSOLE) == 0 {
-            return (offsets, neutral);
+            return (offsets, Variation::NONE);
         }
         let side = if self.params.on(channel_strip::MATCHED_PAIR) {
             0
         } else {
             side
         };
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let channel = self
-            .params
-            .get(channel_strip::CONSOLE_CHANNEL)
-            .round()
-            .max(1.0) as u64;
         let mut dice = rng::stream(
-            channel.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ side as u64,
+            self.channel().wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ side as u64,
             "fx/channel_strip/variation",
         );
         for slot in &mut offsets {
@@ -1103,49 +956,22 @@ impl ChannelStrip {
                 1.0 + dice.bipolar() * 0.03,
             );
         }
-        // The drive curve's even and odd depth ±10 %, the noise ±1 dB and its tilt, the
-        // crosstalk ±2 dB.
-        let stage = (
-            1.0 + dice.bipolar() * 0.1,
-            1.0 + dice.bipolar() * 0.1,
-            dice.bipolar(),
-            dice.bipolar() * 0.3,
-            dice.bipolar() * 2.0,
-        );
-        (offsets, stage)
+        (offsets, Variation::draw(&mut dice))
     }
 
-    /// ⛔ **The console's drive curve, noise and crosstalk** for one channel.
-    fn console_model(&self, stage: (f64, f64, f64, f64, f64)) -> ConsoleModel {
+    /// ⛔ **The console's settings**, from this strip's own controls.
+    fn console_settings(&self) -> ConsoleSettings {
         let p = &self.params;
-        let console = p.index_at(channel_strip::CONSOLE);
-        let bus = p.index_at(channel_strip::CONSOLE_STAGE) == 1;
-        // Each console's share of second and third harmonic.
-        let (r2, r3): (f64, f64) = match console {
-            1 => (0.2, 0.8),
-            2 => (0.6, 0.4),
-            3 => (0.85, 0.15),
-            _ => (0.1, 0.9),
-        };
-        let (r2, r3) = if bus { (r2 * 0.8, r3 * 1.1) } else { (r2, r3) };
-        // ⚠ Shares of one figure: together they come to the Distortion control's.
-        let norm = r2.hypot(r3);
-        let (r2, r3) = (r2 / norm, r3 / norm);
-        // ⛔ At the nominal level (−18 dBFS, an amplitude of 0.126) the harmonics come to the
-        // Distortion control's figure: `h2 = even·A/2`, `h3 = k²·A²/12`.
-        let thd = level::from_db(p.get(channel_strip::THD));
-        let nominal = 0.126;
-        let (even_scale, odd_scale, noise_db, tilt, crosstalk_db) = stage;
-        let even = 2.0 * thd * r2 / nominal * even_scale;
-        let odd = (12.0 * thd * r3).sqrt() / nominal * odd_scale;
-        let base_noise_db = -96.0 + p.get(channel_strip::PREAMP_GAIN) + noise_db;
-        let crosstalk = level::from_db(-70.0 + crosstalk_db);
-        ConsoleModel {
-            even,
-            odd,
-            noise: level::from_db(base_noise_db),
-            tilt,
-            crosstalk,
+        ConsoleSettings {
+            colour: p.index_at(channel_strip::CONSOLE),
+            bus: p.index_at(channel_strip::CONSOLE_STAGE) == 1,
+            drive_db: p.get(channel_strip::DRIVE),
+            mic_input: p.on(channel_strip::MIC_INPUT),
+            distortion_db: p.get(channel_strip::THD),
+            noise: p.on(channel_strip::HISS),
+            preamp_gain_db: p.get(channel_strip::PREAMP_GAIN),
+            crosstalk: p.on(channel_strip::CROSSTALK),
+            channel: self.channel(),
         }
     }
 
@@ -1188,19 +1014,20 @@ impl ChannelStrip {
                     Band::low_pass(p.get(channel_strip::GATE_KEY_LP), FLAT_Q).coefficients(rate)
                 }),
         ];
-        for side in 0..CHANNELS {
-            let (offsets, stage) = self.offsets(side);
+        let mut variations = [Variation::NONE; CHANNELS];
+        for (side, variation) in variations.iter_mut().enumerate() {
+            let (offsets, drawn) = self.offsets(side);
+            *variation = drawn;
             let bands = self.band_designs(&offsets);
-            let colour = self.colour_designs(&offsets);
-            self.console[side] = self.console_model(stage);
             self.filters.set(side, filters);
             self.key_filters.set(side, filters);
             self.bands.set(side, bands);
             self.key_bands.set(side, bands);
-            self.colour.set(side, colour);
             self.comp_key.set(side, comp_key);
             self.gate_key.set(side, gate_key);
         }
+        let console = self.console_settings();
+        self.console.set(&console, &variations);
         for (index, design) in self.band_design.iter_mut().enumerate() {
             let base = if index == 0 {
                 channel_strip::DYN1
@@ -1451,9 +1278,9 @@ impl ChannelStrip {
             self.in_peak = self.in_peak.max(left[i].abs()).max(right[i].abs());
         }
 
-        // ── The console ──
+        // ── The console (the shared console drive; nothing while it is off) ──
         if plan.console > 0 {
-            self.run_console(left, right, context);
+            self.console.process(left, right, context.seed);
         }
 
         // ── The five sections, in their order ──
@@ -1515,87 +1342,6 @@ impl ChannelStrip {
             left[i] = a;
             right[i] = b;
             self.out_peak = self.out_peak.max(a.abs()).max(b.abs());
-        }
-    }
-
-    /// ⛔ **The console**: its flat colour, its drive curve (the gain handed back, so Drive is
-    /// character and not level), crosstalk and noise while the track plays.
-    fn run_console(&mut self, left: &mut [f64], right: &mut [f64], context: Context<'_>) {
-        let p = &self.params;
-        let drive = level::from_db(p.get(channel_strip::DRIVE))
-            * if p.on(channel_strip::MIC_INPUT) {
-                4.0
-            } else {
-                1.0
-            };
-        let crosstalk = p.on(channel_strip::CROSSTALK);
-        let hiss = p.on(channel_strip::HISS);
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let channel = p.get(channel_strip::CONSOLE_CHANNEL).round().max(1.0) as u64;
-        if self.noise_seed != Some((context.seed, channel)) {
-            let seed = context.seed ^ channel.wrapping_mul(0xA24B_AED4_963E_E407);
-            self.noise = [
-                rng::stream(seed, "fx/channel_strip/noise/l"),
-                rng::stream(seed, "fx/channel_strip/noise/r"),
-            ];
-            self.noise_seed = Some((context.seed, channel));
-        }
-        let leak_pole = (-core::f64::consts::TAU * 2_000.0 / self.sample_rate).exp();
-        let tilt_pole = (-core::f64::consts::TAU * 1_000.0 / self.sample_rate).exp();
-        for i in 0..left.len() {
-            let loudest = left[i].abs().max(right[i].abs());
-            self.activity = if loudest > self.activity {
-                loudest
-            } else {
-                (self.activity - loudest).mul_add(0.9999, loudest)
-            };
-            let mut pair = [left[i], right[i]];
-            for (side, sample) in pair.iter_mut().enumerate() {
-                let model = self.console[side];
-                let x = self.colour.process(side, *sample);
-                let u = x * drive;
-                // ⛔ Unity at small signals (slope one, rest zero): the odd part a tanh of
-                // depth k, the even part bounded; the gain handed back.
-                let odd = if model.odd > 1e-9 {
-                    (model.odd * u).tanh() / model.odd
-                } else {
-                    u
-                };
-                let even = model.even * u * u / (1.0 + u * u);
-                let mut y = (odd + even) / drive;
-                if model.even > 0.0 {
-                    y = self.console_state[side].dc.process(y);
-                }
-                *sample = y;
-            }
-            if crosstalk {
-                // ⛔ Each side leaks a high-passed trace of the other (capacitive: more leak
-                // up the top), its depth the channel's own.
-                let mut leaks = [0.0; CHANNELS];
-                for (side, leak) in leaks.iter_mut().enumerate() {
-                    let other = pair[1 - side];
-                    let state = &mut self.console_state[side];
-                    state.leak_low =
-                        flush_denormal(leak_pole.mul_add(state.leak_low - other, other));
-                    *leak = (other - state.leak_low) * self.console[side].crosstalk;
-                }
-                pair[0] += leaks[0];
-                pair[1] += leaks[1];
-            }
-            if hiss && self.activity > 1e-6 {
-                for (side, sample) in pair.iter_mut().enumerate() {
-                    let model = self.console[side];
-                    let white = self.noise[side].bipolar() * 1.73;
-                    let state = &mut self.console_state[side];
-                    state.noise_low =
-                        flush_denormal(tilt_pole.mul_add(state.noise_low - white, white));
-                    // ⚠ Tilt: toward the low-passed copy (darker) or away from it (brighter).
-                    let tilted = white + model.tilt * (white - state.noise_low);
-                    *sample += tilted * model.noise;
-                }
-            }
-            left[i] = pair[0];
-            right[i] = pair[1];
         }
     }
 
@@ -1908,7 +1654,7 @@ impl ChannelStrip {
     /// The linear curve of one side, without the trims.
     fn side_db_at(&self, side: usize, freq_hz: f64, plan: &Plan) -> f64 {
         let rate = self.sample_rate;
-        let mut db = self.colour.db_at(side, freq_hz, rate);
+        let mut db = self.console.colour_db_at(side, freq_hz);
         if plan.eq_to_key == 0 {
             db += self.filters.db_at(side, freq_hz, rate);
         }
@@ -1937,23 +1683,19 @@ impl StockDevice for ChannelStrip {
         let piece = max_block.max(1);
         self.core = Core::new(sample_rate, piece);
         self.key_core = Core::new(sample_rate, piece);
-        self.filters = Bank::default();
-        self.bands = Bank::default();
-        self.colour = Bank::default();
-        self.key_filters = Bank::default();
-        self.key_bands = Bank::default();
-        self.comp_key = Bank::default();
-        self.gate_key = Bank::default();
+        self.filters = SectionBank::default();
+        self.bands = SectionBank::default();
+        self.console.prepare(sample_rate);
+        self.key_filters = SectionBank::default();
+        self.key_bands = SectionBank::default();
+        self.comp_key = SectionBank::default();
+        self.gate_key = SectionBank::default();
         self.comp = [CompState::new(sample_rate); CHANNELS];
         self.gate = [GateState::new(sample_rate); CHANNELS];
         self.band_state = [[BandState::default(); 2]; CHANNELS];
         self.sat = [Shaper::new(Curve::Tanh); CHANNELS];
         self.sat_dc = [DcBlocker::new(5.0, sample_rate); CHANNELS];
-        self.console_state = [ConsoleState {
-            dc: DcBlocker::new(5.0, sample_rate),
-            ..ConsoleState::default()
-        }; CHANNELS];
-        self.key = [vec![0.0; piece], vec![0.0; piece]];
+        self.key =[vec![0.0; piece], vec![0.0; piece]];
         self.listen = [vec![0.0; piece], vec![0.0; piece]];
         self.spare = vec![0.0; piece];
         for glide in [&mut self.input, &mut self.output, &mut self.band_output] {
@@ -1981,6 +1723,11 @@ impl StockDevice for ChannelStrip {
         self.generation = self.generation.wrapping_add(1);
     }
 
+    fn set_identity(&mut self, identity: [u8; 16]) {
+        self.identity = Some(identity_seed(identity));
+        self.generation = self.generation.wrapping_add(1);
+    }
+
     fn param(&self, index: usize) -> f64 {
         self.params.get(index)
     }
@@ -2001,7 +1748,7 @@ impl StockDevice for ChannelStrip {
         for bank in [&mut self.bands, &mut self.key_bands] {
             bank.reset();
         }
-        self.colour.reset();
+        self.console.reset();
         self.comp_key.reset();
         self.gate_key.reset();
         let rate = self.sample_rate;
@@ -2021,13 +1768,6 @@ impl StockDevice for ChannelStrip {
         for dc in &mut self.sat_dc {
             dc.reset();
         }
-        for state in &mut self.console_state {
-            state.dc.reset();
-            state.noise_low = 0.0;
-            state.leak_low = 0.0;
-        }
-        self.noise_seed = None;
-        self.activity = 0.0;
         self.in_peak = 0.0;
         self.out_peak = 0.0;
         self.comp_gr = 0.0;
@@ -2077,6 +1817,8 @@ impl StockDevice for ChannelStrip {
             let mut fresh = Self::new(self.params.spec());
             fresh.params = self.params.clone();
             fresh.sample_rate = self.sample_rate;
+            fresh.identity = self.identity;
+            fresh.console.prepare(self.sample_rate);
             fresh.redesign();
             let plan = fresh.plan();
             let db =
@@ -2844,6 +2586,61 @@ mod tests {
         off[0].1 = 0.0;
         let (ol, or) = render(&off);
         assert_eq!(ol, or, "with the console off the sides still differ");
+    }
+
+    /// ⛔⛔ **TASK-629: two tracks never match exactly** — at its Auto (the default) `Console
+    /// Channel` is the channel the instance's identity picks (`StockDevice::set_identity`, the
+    /// project's `DeviceId`): two new strips are two channels, one strip built again from its
+    /// saved identity the same channel (every run and render); a channel chosen outranks it; with
+    /// no identity (a preview) it is channel 1.
+    #[test]
+    fn every_new_strip_is_its_own_channel_and_the_same_on_every_run() {
+        let x = sine(1_000.0, 0.2, 12_000, GATE_RATE);
+        let base = [
+            (CONSOLE, 1.0),
+            (EQ_FAMILY, 2.0),
+            (LOW_MID_GAIN, 6.0),
+            (LOW_MID_FREQ, 900.0),
+        ];
+        let render = |identity: Option<[u8; 16]>, extra: &[(usize, f64)]| {
+            let mut controls = base.to_vec();
+            controls.extend_from_slice(extra);
+            let mut device = strip(&controls);
+            if let Some(identity) = identity {
+                device.set_identity(identity);
+            }
+            render_stereo(device.as_mut(), &x, &x, 300)
+        };
+        let channel_of = |identity: [u8; 16]| 1 + identity_seed(identity) % CONSOLE_CHANNELS;
+        assert_eq!(strip(&[]).param(CONSOLE_CHANNEL), 0.0, "Auto is not the default");
+        let a = [0x5A_u8; 16];
+        // Another identity whose channel is another channel (1 in 96 share one).
+        let b = (0..=255_u8)
+            .map(|k| {
+                let mut b = a;
+                b[3] = k;
+                b
+            })
+            .find(|b| channel_of(*b) != channel_of(a))
+            .expect("another channel");
+        let first = render(Some(a), &[]);
+        assert_eq!(first, render(Some(a), &[]), "one identity rendered twice differs");
+        assert_ne!(first.0, render(Some(b), &[]).0, "two identities, one channel");
+        // Auto IS a channel of the 96: chosen by hand, the same sound.
+        #[allow(clippy::cast_precision_loss)]
+        let chosen = render(None, &[(CONSOLE_CHANNEL, channel_of(a) as f64)]);
+        assert_eq!(first, chosen, "Auto is not the channel it picked");
+        // A channel chosen outranks the identity; none at all is channel 1.
+        assert_eq!(
+            render(Some(b), &[(CONSOLE_CHANNEL, 40.0)]),
+            render(None, &[(CONSOLE_CHANNEL, 40.0)]),
+            "a chosen channel moved with the identity"
+        );
+        assert_eq!(
+            render(None, &[]),
+            render(None, &[(CONSOLE_CHANNEL, 1.0)]),
+            "with no identity Auto is not channel 1"
+        );
     }
 
     /// ⛔ **The console's drive: more harmonics as it rises, the level handed back**; the mic

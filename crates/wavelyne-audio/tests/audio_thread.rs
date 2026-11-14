@@ -4877,3 +4877,84 @@ fn the_program_eq_the_channel_strip_and_the_utility_allocate_nothing_on_any_path
     );
     assert!(checked >= 21, "only {checked} combinations were measured");
 }
+
+/// ⛔⛔ **M12's TASK-629: the engine names every device it builds** — the one door hands a chain
+/// device its project `DeviceId` (`StockDevice::set_identity`), so two `Wavelyne Channel
+/// Strip`s at their Auto with the console on are two console channels (two tracks never match
+/// exactly), and the same id built again in a new session is the same channel (every run).
+#[test]
+fn the_engine_hands_each_device_its_identity() {
+    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, Mixer, StockSlot};
+    use wavelyne_dsp::device::identity_seed;
+
+    let spec = wavelyne_dsp::registry::find("channel_strip").expect("in the roster");
+    let mut params = spec.defaults();
+    let console = spec
+        .params
+        .iter()
+        .position(|param| param.id == "console")
+        .expect("a console control");
+    params[console] = 1.0;
+    let render = |key: [u8; 16]| -> Vec<f32> {
+        let strip: ChainSlot = StockSlot {
+            type_id: "channel_strip".to_owned(),
+            params: params.clone(),
+            state: Vec::new(),
+            samples: Vec::new(),
+            key: Some(key),
+        }
+        .into();
+        let mut mixer = Mixer::new();
+        mixer.set_sample_rate(48_000.0);
+        let vox = mixer.add(ChannelKind::Track, "Vox");
+        match mixer.get_mut(vox) {
+            Some(channel) => {
+                channel.input = Some(0);
+                channel.monitor = true;
+                channel.chain = vec![strip];
+            }
+            None => panic!("the channel that was just added is not there"),
+        }
+        let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
+        match mixer.to_graph(128, &mut NoVoices) {
+            Ok(plan) => scheduler.publish(Box::new(plan)),
+            Err(error) => panic!("the plan did not build: {error:?}"),
+        }
+        audio.take_pending();
+        let meters = Meters::new(4);
+        #[allow(clippy::cast_precision_loss)]
+        let input: Vec<f32> = (0..128).map(|i| (i as f32 * 0.07).sin() * 0.3).collect();
+        let mut output = vec![0.0_f32; 128 * 2];
+        let mut heard = Vec::new();
+        for _ in 0..40 {
+            audio.render(
+                &input,
+                1,
+                &mut output,
+                2,
+                128,
+                &meters,
+                &wavelyne_audio::taps::Taps::none(),
+            );
+            heard.extend_from_slice(&output);
+        }
+        heard
+    };
+    let channel_of = |key: [u8; 16]| identity_seed(key) % 96;
+    let a = [0x21_u8; 16];
+    let b = (0..=255_u8)
+        .map(|k| {
+            let mut b = a;
+            b[5] = k;
+            b
+        })
+        .find(|b| channel_of(*b) != channel_of(a))
+        .expect("another channel");
+    let first = render(a);
+    assert!(
+        first.iter().any(|s| s.abs() > 1e-3),
+        "nothing was heard, so this proves nothing"
+    );
+    assert_eq!(first, render(a), "one device built twice is two channels");
+    assert_ne!(first, render(b), "two devices are one channel");
+}

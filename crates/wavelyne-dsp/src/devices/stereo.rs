@@ -37,7 +37,8 @@
 //! corner at 120 Hz, −0.03 dB at 480 Hz, a flat mid — and the studio's cost
 //! a sixteenth as much a block (the crossover on two channels was most of this
 //! device's time). So *Width* and *Mono Below* run the studio's, its corner
-//! range widened to this control's 20–400 Hz; the gain, balance, polarity,
+//! range widened to this control's 20–400 Hz (M12's TASK-633: 20 Hz – 22 kHz, and Width to
+//! 400 %, a mastering imager's reach); the gain, balance, polarity,
 //! rotation, swap, mid and side trims, DC filter and meter are this device's
 //! as they were, and the crossover it folded with is gone from here.
 //!
@@ -297,8 +298,8 @@ impl Utility {
             .is_some_and(|param| corner > param.min)
     }
 
-    /// ⛔ **What the studio's width core is asked for**: the width (0–200 %
-    /// as 0–2) and, while the fold is on, its corner.
+    /// ⛔ **What the studio's width core is asked for**: the width (0–400 %
+    /// as 0–4) and, while the fold is on, its corner (20 Hz – 22 kHz).
     #[allow(clippy::cast_possible_truncation)]
     fn core_settings(&self) -> WidthSettings {
         WidthSettings {
@@ -1240,6 +1241,18 @@ mod tests {
             (peak - 1.0).abs() < 0.01,
             "width at 200 % gave a peak of {peak}"
         );
+
+        // ⛔ M12 (TASK-633): and at 400 %, four times over.
+        let mut widest = utility();
+        widest.set_param(utility::WIDTH, 400.0);
+        let (widest_left, _) = render_stereo(widest.as_mut(), &left, &right, 64);
+        let peak = widest_left[8_192..]
+            .iter()
+            .fold(0.0_f64, |worst, sample| worst.max(sample.abs()));
+        assert!(
+            (peak - 2.0).abs() < 0.02,
+            "width at 400 % gave a peak of {peak}"
+        );
     }
 
     #[test]
@@ -1286,6 +1299,30 @@ mod tests {
             peak < 0.02,
             "50 Hz out of phase survived the fold at {peak}"
         );
+    }
+
+    /// ⛔ **M12 (TASK-633): the fold anywhere in the band**, a mastering imager's 20 Hz – 22 kHz
+    /// (it stopped at 400 Hz before): a 1 kHz side under a 4 kHz fold is gone, and so under the
+    /// top of the band (designed below Nyquist, finite); over a 250 Hz fold it is kept.
+    #[test]
+    fn the_mono_fold_reaches_anywhere_in_the_band() {
+        let tone = sine(1_000.0, 0.5, 16_384, GATE_RATE);
+        let inverted: Vec<f64> = tone.iter().map(|sample| -sample).collect();
+        let peak_at = |corner: f64| {
+            let mut device = utility();
+            device.set_param(utility::MONO_BELOW, corner);
+            let (l, r) = render_stereo(device.as_mut(), &tone, &inverted, 64);
+            assert!(l.iter().chain(&r).all(|sample| sample.is_finite()));
+            l[8_192..]
+                .iter()
+                .fold(0.0_f64, |worst, sample| worst.max(sample.abs()))
+        };
+        let under = peak_at(4_000.0);
+        assert!(under < 0.02, "1 kHz out of phase survived a 4 kHz fold at {under}");
+        let top = peak_at(22_000.0);
+        assert!(top < 0.02, "1 kHz out of phase survived the top fold at {top}");
+        let over = peak_at(250.0);
+        assert!((over - 0.5).abs() < 0.02, "a 1 kHz side over a 250 Hz fold read {over}");
     }
 
     #[test]

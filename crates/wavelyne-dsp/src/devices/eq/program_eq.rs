@@ -25,9 +25,9 @@
 // 8. **hum and the supply's noise floor**, while there is signal;
 // 9. auto gain and the output.
 
-use super::program_eq;
+use super::{program_eq, proportional_q};
 use crate::complex::Complex;
-use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
+use crate::device::{identity_seed, Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{Params, Smoothed};
 use crate::filter::{flush_denormal, Band, Coefficients, DcBlocker, Svf};
 use crate::level;
@@ -555,6 +555,10 @@ pub(crate) struct ProgramEq {
     designed: u64,
     /// Bumped by every control move, so a block redesigns only after one.
     generation: u64,
+    /// ⛔ **Who this instance is** (`StockDevice::set_identity`, folded): the variation seed
+    /// `Seed`'s Auto (0) draws from, so two instances in Dual Mono differ. `None` until the
+    /// engine names it: seed 0.
+    identity: Option<u64>,
     /// The make-up stage, per channel.
     stages: [Stage; CHANNELS],
     stage_rate: StageRate,
@@ -597,6 +601,7 @@ impl ProgramEq {
             designs: [Design::default(); CHANNELS],
             designed: u64::MAX,
             generation: 0,
+            identity: None,
             stages: [Stage::default(); CHANNELS],
             stage_rate: StageRate::at(48_000.0 * 4.0),
             oversamplers: [
@@ -924,8 +929,14 @@ impl ProgramEq {
         if self.params.index_at(program_eq::VARIATION) == 0 {
             return table;
         }
+        // ⛔ 1–9999 a seed chosen; 0 (Auto) the instance's own, from its identity.
+        let set = self.params.get(program_eq::SEED).round();
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let seed = self.params.get(program_eq::SEED).round().max(0.0) as u64;
+        let seed = if set >= 1.0 {
+            set as u64
+        } else {
+            self.identity.unwrap_or(0)
+        };
         for (channel, row) in table.iter_mut().enumerate() {
             let mut dice = rng::stream(
                 seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ channel as u64,
@@ -1064,9 +1075,9 @@ fn tone_family_q(family: usize) -> (f64, f64) {
 /// ⛔ **The tone section's mid Q for a gain of `db`** on a family: the broadcast module's and
 /// proportional ones wide near 0 dB and focused at the extremes; asymmetric broad boosts and
 /// narrow cuts; gentle always broad; inverse steep for small moves and broad for large ones;
-/// surgical narrow.
+/// surgical narrow. ⛔ The first two run the one proportional law (`super::proportional_q`,
+/// full at the band's 12 dB), never a second.
 fn tone_mid_q(family: usize, db: f64) -> f64 {
-    let travel = (db.abs() / 12.0).min(1.0);
     match family {
         2 => {
             if db >= 0.0 {
@@ -1076,9 +1087,9 @@ fn tone_mid_q(family: usize, db: f64) -> f64 {
             }
         }
         3 => 0.45,
-        4 => 1.6 - travel,
+        4 => 1.6 - (db.abs() / 12.0).min(1.0),
         5 => 3.0,
-        _ => TONE_MID_Q * (0.55 + 1.2 * travel),
+        _ => proportional_q(TONE_MID_Q, db, 12.0),
     }
 }
 
@@ -1141,6 +1152,11 @@ impl StockDevice for ProgramEq {
 
     fn set_param(&mut self, index: usize, value: f64) {
         self.params.set(index, value);
+        self.generation = self.generation.wrapping_add(1);
+    }
+
+    fn set_identity(&mut self, identity: [u8; 16]) {
+        self.identity = Some(identity_seed(identity));
         self.generation = self.generation.wrapping_add(1);
     }
 
@@ -1207,6 +1223,7 @@ impl StockDevice for ProgramEq {
             let mut fresh = Self::new(self.params.spec());
             fresh.params = self.params.clone();
             fresh.sample_rate = self.sample_rate;
+            fresh.identity = self.identity;
             fresh.redesign();
             Some(
                 fresh.linear_db_at(freq_hz)
@@ -1567,6 +1584,9 @@ mod tests {
                 (6.0, 6.0, 0.7),
                 (10.0, 4.0, 0.7),
                 (14.0, 14.0, 1.5),
+                // ⛔ M12: the knobs' new reach, 18 dB each.
+                (18.0, 18.0, 0.7),
+                (0.0, 18.0, 1.0),
                 (0.0, 8.0, 0.7),
                 (8.0, 0.0, 0.4),
                 (4.0, 12.0, 2.5),
@@ -2142,6 +2162,65 @@ mod tests {
         assert_ne!(a_l, c_l, "another seed is the same variation");
         let (d_l, d_r) = render(&controls[..2]);
         assert_eq!(d_l, d_r, "with the variation off the channels differ");
+    }
+
+    /// ⛔ **Seed's Auto is the instance's own** (`StockDevice::set_identity`): two instances in
+    /// Dual Mono differ, one instance built again from its identity is the same; a seed chosen
+    /// outranks it; with no identity Auto is seed 0, as before.
+    #[test]
+    fn seeds_auto_is_the_instances_own() {
+        let x = sine(1_000.0, 0.3, 8_192, GATE_RATE);
+        let controls = [
+            (program_eq::HIGH_BOOST, 6.0),
+            (program_eq::BOOST_BAND, 0.0),
+            (program_eq::VARIATION, 1.0),
+        ];
+        let render = |identity: Option<[u8; 16]>, extra: &[(usize, f64)]| {
+            let mut all = controls.to_vec();
+            all.extend_from_slice(extra);
+            let mut device = with(&all);
+            if let Some(identity) = identity {
+                device.set_identity(identity);
+            }
+            render_stereo(device.as_mut(), &x, &x, 256)
+        };
+        assert_eq!(with(&[]).param(program_eq::SEED), 0.0, "Auto is not the default");
+        let (a, b) = ([3_u8; 16], [4_u8; 16]);
+        let first = render(Some(a), &[]);
+        assert_eq!(first, render(Some(a), &[]), "one identity rendered twice differs");
+        assert_ne!(first.0, render(Some(b), &[]).0, "two identities, one variation");
+        assert_eq!(
+            render(Some(a), &[(program_eq::SEED, 7.0)]),
+            render(None, &[(program_eq::SEED, 7.0)]),
+            "a chosen seed moved with the identity"
+        );
+        assert_eq!(
+            render(None, &[]),
+            render(None, &[(program_eq::SEED, 0.0)]),
+            "with no identity Auto is not seed 0"
+        );
+    }
+
+    /// ⛔ **M12 (TASK-628): the program section's four knobs reach about 18 dB**, as the
+    /// passive program EQ's do — the boost and the cuts stopped at 14 before M12 (a value saved
+    /// then loads as it was; an automation lane is the coordinator's to move).
+    #[test]
+    fn the_program_sections_knobs_reach_eighteen_decibels() {
+        let spec = registry::find("program_eq").expect("in the roster");
+        for index in [
+            program_eq::LOW_BOOST,
+            program_eq::LOW_CUT,
+            program_eq::HIGH_BOOST,
+            program_eq::HIGH_CUT,
+        ] {
+            assert_eq!(spec.params[index].max, 18.0, "{}", spec.params[index].id);
+        }
+        let high = with(&[(program_eq::HIGH_BOOST, 18.0), (program_eq::BOOST_BAND, 4.0)]);
+        let peak = high.curve_db_at(10_000.0).expect("draws");
+        assert!((peak - 18.0).abs() < 0.1, "the high boost reached {peak:.2}");
+        let low = with(&[(program_eq::LOW_FREQ, 3.0), (program_eq::LOW_BOOST, 18.0)]);
+        let deep = low.curve_db_at(10.0).expect("draws");
+        assert!((deep - 18.0).abs() < 0.5, "the low boost reached {deep:.2}");
     }
 
     /// ⛔ **Hum and hiss only while the track plays**, at the levels written down.

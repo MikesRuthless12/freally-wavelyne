@@ -42,6 +42,16 @@ use crate::devices::Narrowed;
 use wavelyne_studio::eq::{EqBand, EqKind, EqSettings, Equalizer};
 use wavelyne_studio::Processor;
 
+/// ⛔⛔ **Proportional Q — the one law** (M12; *never two of the same*): a bell wide at small
+/// gains and narrowing as the gain rises, boost and cut mirror images —
+/// `base · (0.4 + 1.6·min(|g| / full, 1))`, 0.4 of the base near 0 dB and twice it at `full_db`.
+/// `Wavelyne Channel Strip`'s console, discrete and graphic families and `Wavelyne Program
+/// EQ`'s tone mid all run this one (TASK-629's Verify: `proportional_q_narrows_its_bandwidth_as_
+/// the_gain_rises`).
+pub(super) fn proportional_q(base: f64, gain_db: f64, full_db: f64) -> f64 {
+    base * (0.4 + 1.6 * (gain_db.abs() / full_db).min(1.0))
+}
+
 /// ⛔ **The studio's EQ on a stereo block of `f64` lanes**, a piece at a time
 /// ([`Narrowed`]).
 ///

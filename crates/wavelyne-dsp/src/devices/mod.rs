@@ -29,6 +29,9 @@ mod amp;
 /// ⛔ `Wavelyne Bass Unison` — a mono-safe reese (TASK-443).
 mod bass_unison;
 mod character;
+/// ⛔ The console drive — `Wavelyne Channel Strip`'s console stage, the one in the product
+/// (M12's TASK-629); any device with an analogue switch runs it, never a second.
+mod console;
 /// ⛔ `Wavelyne Chord Trigger` — one-finger chords (TASK-448). ⚠ Public for its shapes and
 /// presets, which a face or a browser reads.
 pub mod chord_trigger;
