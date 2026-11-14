@@ -1,0 +1,109 @@
+/*
+ * ⛔ The faces of Phase M12's band and gate devices — TASK-635: Wavelyne Multiband, De-Esser,
+ * Gate, Smart Gate and Transient Shaper (`MultibandFace.tsx`, `DeEsserFace.tsx`, `GateFaces.tsx`,
+ * `TransientShaperFace.tsx`). THE LAYOUT PASS's look (design-system/freally-wavelyne/MASTER.md,
+ * direction C): the device now first (its LED word, its meter, its display strip), then its
+ * groups, each under its engraved label and split from the next by a rule — never boxes in
+ * boxes; detail behind the kit's tabs.
+ * ⚠ Logical properties throughout, so Arabic runs right to left.
+ */
+.wavelyne-dynface {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* The device now: its state, its meter and its figures, wrapping on a narrow panel. */
+.wavelyne-dynface-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.wavelyne-dynface-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 0;
+}
+
+/* ⛔ A group: its engraved label above its controls, a rule (with its lit edge) after it. */
+.wavelyne-dynface-row > .wavelyne-kit-group,
+.wavelyne-dynface-detail > .wavelyne-kit-group {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-inline: 12px;
+  border-inline-end: 1px solid var(--color-border);
+  box-shadow: 1px 0 0 var(--kit-lit-edge);
+}
+
+.wavelyne-dynface-row > .wavelyne-kit-group:first-child,
+.wavelyne-dynface-detail > .wavelyne-kit-group:first-child {
+  padding-inline-start: 0;
+}
+
+.wavelyne-dynface-row > .wavelyne-kit-group:last-child,
+.wavelyne-dynface-detail > .wavelyne-kit-group:last-child {
+  border-inline-end: none;
+  box-shadow: none;
+}
+
+.wavelyne-dynface-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.wavelyne-dynface-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 0;
+}
+
+/* A key's or a detector's band over the live spectrum: the panel's own plot, at a face's width. */
+.wavelyne-dynface-key {
+  display: grid;
+  inline-size: min(100%, 360px);
+}
+
+/* The band chooser's tabs and the bands' figures, side by side where there is room. */
+.wavelyne-dynface-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.wavelyne-dynface-note {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: 12px;
+}
+
+/* ⛔ The Transient Shaper's bands: a column a band, each band's three controls under its name. */
+.wavelyne-dynface-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 0;
+}
+
+.wavelyne-dynface-bands > .wavelyne-kit-group {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 12px;
+  border-inline-end: 1px solid var(--color-border);
+  box-shadow: 1px 0 0 var(--kit-lit-edge);
+}
+
+.wavelyne-dynface-bands > .wavelyne-kit-group:last-child {
+  border-inline-end: none;
+  box-shadow: none;
+}

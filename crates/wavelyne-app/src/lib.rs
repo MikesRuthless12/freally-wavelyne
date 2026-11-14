@@ -59,6 +59,8 @@ pub mod drumpads;
 pub mod editor;
 pub mod exporting;
 pub mod external;
+/// ⛔ A shown device's own readings, for its face — TASK-635 (Phase M12's faces).
+pub mod facereadings;
 /// ⛔ The factory libraries, as a face lists them and puts one onto its device — TASK-612.
 pub mod factory;
 /// ⛔⛔ The Final check window's backend — Phase M6, TASK-417–419: a master for

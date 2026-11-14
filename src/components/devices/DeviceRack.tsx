@@ -68,6 +68,10 @@ import { GrooveFace } from './GrooveFace';
 import { GrainLayersFace } from './grainlayers/GrainLayersFace';
 import { SirenFace } from './SirenFace';
 import { StormFace } from './StormFace';
+import { DeEsserFace } from './DeEsserFace';
+import { GateFace, SmartGateFace } from './GateFaces';
+import { MultibandFace } from './MultibandFace';
+import { TransientShaperFace } from './TransientShaperFace';
 import { SAMPLERS } from './samplers';
 import { StripSuggestion } from './StripSuggestion';
 import { HardToggle } from '../hardware/HardButton';
@@ -658,6 +662,18 @@ function DeviceFace({
           split={Math.round(panel.params[20]?.value ?? 48)}
         />
       );
+    // ⛔ TASK-635 — Phase M12's band and gate devices, each its device now and every control
+    // (the panel's grid stands aside: `OWN_CONTROLS`).
+    case 'multiband':
+      return <MultibandFace device={device} params={panel.params} onParam={onParam} />;
+    case 'de_esser':
+      return <DeEsserFace device={device} params={panel.params} onParam={onParam} />;
+    case 'gate':
+      return <GateFace device={device} params={panel.params} onParam={onParam} />;
+    case 'smart_gate':
+      return <SmartGateFace device={device} params={panel.params} onParam={onParam} />;
+    case 'transient_shaper':
+      return <TransientShaperFace device={device} params={panel.params} onParam={onParam} />;
     default:
       return null;
   }
