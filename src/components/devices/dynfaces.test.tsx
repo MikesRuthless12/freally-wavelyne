@@ -18,7 +18,13 @@ import type { PanelParam } from '../../bindings/PanelParam';
 import { callBackend } from '../../lib/backend';
 import { resetFaces, useFaces, type LiveFace } from '../../state/faces';
 import { usePanels } from '../../state/panels';
-import { stripComments } from '../../styles/tokens.parse';
+import {
+  contrastRatio,
+  resolveColour,
+  stripComments,
+  themeDeclarations,
+} from '../../styles/tokens.parse';
+import { violations } from '../../test/axe';
 import { DeEsserFace } from './DeEsserFace';
 import fixture from './dynfaces.fixture.json';
 import { GateFace, SmartGateFace } from './GateFaces';
@@ -454,4 +460,42 @@ describe('⛔ the fleet’s rules', () => {
       expect(css).not.toMatch(/aria-pressed|aria-checked|data-on/);
     }
   });
+
+  it.each(['dark', 'light'] as const)(
+    '%s theme: no WCAG 2.1 A or AA violation on any face, its detail tabs open',
+    async (theme) => {
+      document.documentElement.dataset.theme = theme;
+      try {
+        for (const Face of FACES) {
+          const { container, unmount } = render(<Face />);
+          expect(await violations(container)).toEqual([]);
+          unmount();
+        }
+      } finally {
+        delete document.documentElement.dataset.theme;
+      }
+    },
+  );
+
+  /** [ink, ground, the least ratio, why the pair is drawn]: a graphic or a state 3:1 (1.4.11). */
+  const PAIRS = [
+    ['--color-display-ink', '--color-display-bg', 3, 'a band’s cut, a meter’s level'],
+    ['--color-signal', '--color-display-bg', 3, 'a band’s lift'],
+    ['--color-warning', '--color-display-bg', 3, 'a threshold, a crossover'],
+  ] as const;
+  const dark = themeDeclarations('dark');
+  const light = themeDeclarations('light');
+  for (const theme of ['dark', 'light'] as const) {
+    for (const [ink, ground, least, why] of PAIRS) {
+      it(`${theme}: ${ink} on ${ground} ≥ ${String(least)}:1 — ${why}`, () => {
+        const mapping = theme === 'dark' ? new Map<string, string>() : light;
+        const fg = resolveColour(ink, dark, mapping);
+        const bg = resolveColour(ground, dark, mapping);
+        expect(fg, ink).not.toBeNull();
+        expect(bg, ground).not.toBeNull();
+        if (fg === null || bg === null) return;
+        expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(least);
+      });
+    }
+  }
 });
