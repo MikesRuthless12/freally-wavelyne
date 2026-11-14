@@ -50,6 +50,8 @@ pub use dynamics::compressor_face;
 /// it too, so there is never a second knee.
 pub(crate) use dynamics::gain_reduction_db;
 mod echo;
+/// ⛔ The echoes' kit: what `Wavelyne Tape Echo` and `Wavelyne Delay` share (TASK-642).
+mod echo_kit;
 mod eq;
 /// ⛔ `Wavelyne Glide` — the 808 slide (TASK-449). ⚠ Public for its lane, curves and presets.
 pub mod glide;

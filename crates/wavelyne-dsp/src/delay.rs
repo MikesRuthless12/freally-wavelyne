@@ -471,8 +471,16 @@ impl Bucket {
     /// delay without moving the bandwidth would have a BBD that stayed bright
     /// at 400 ms, which is the emulation everyone has heard.
     pub fn set_delay(&mut self, delay_samples: f64, stages: usize) {
+        self.set_clock(delay_samples.max(1.0).min(self.line.max_delay()), stages);
+    }
+
+    /// ⛔ **[`Self::set_delay`] for a delay held OUTSIDE the bucket** — TASK-642,
+    /// `Wavelyne Tape Echo`'s memory, which keeps its own line and wraps these
+    /// electronics round it ([`Self::encode`], [`Self::decode`]). ⚠ Not clamped to
+    /// the bucket's own line, which such a caller never fills.
+    pub fn set_clock(&mut self, delay_samples: f64, stages: usize) {
         self.stages = stages.clamp(64, MAX_BUCKET_STAGES);
-        let delay = delay_samples.max(1.0).min(self.line.max_delay());
+        let delay = delay_samples.max(1.0);
         // ⛔ The clock the delay implies: `stages / 2f` seconds.
         #[allow(clippy::cast_precision_loss)]
         let clock_hz = self.stages as f64 * self.sample_rate / (2.0 * delay);
@@ -546,6 +554,25 @@ impl Bucket {
     /// one shared envelope), so they run once on the sum. The first tap is the
     /// one the clock is set for — its delay is what the whine is pitched from.
     pub fn process_taps(&mut self, input: f64, taps: &[(f64, f64)]) -> f64 {
+        let signal = self.encode(input);
+        self.line.write(signal);
+
+        let max_delay = self.line.max_delay();
+        let delay = taps
+            .first()
+            .map_or(1.0, |(delay, _)| delay.clamp(1.0, max_delay));
+        let mut heard = 0.0;
+        for (tap, gain) in taps {
+            heard += self.line.read(tap.clamp(1.0, max_delay)) * gain;
+        }
+        self.decode(heard, delay)
+    }
+
+    /// ⛔⛔ **The record half of [`Self::process_taps`]**: the compander in and
+    /// the anti-alias filters — what a caller holding its own memory writes
+    /// (TASK-642: `Wavelyne Tape Echo`'s bucket styles). ⚠ The same code
+    /// `process_taps` runs, not a copy of it.
+    pub fn encode(&mut self, input: f64) -> f64 {
         // ⛔ **The compander, in.** One detector for both halves, or the
         // expansion does not undo the compression and the device is a
         // compressor with a delay in it.
@@ -566,16 +593,14 @@ impl Bucket {
         for filter in &mut self.input {
             signal = filter.process(signal);
         }
-        self.line.write(signal);
+        signal
+    }
 
-        let max_delay = self.line.max_delay();
-        let delay = taps
-            .first()
-            .map_or(1.0, |(delay, _)| delay.clamp(1.0, max_delay));
-        let mut heard = 0.0;
-        for (tap, gain) in taps {
-            heard += self.line.read(tap.clamp(1.0, max_delay)) * gain;
-        }
+    /// ⛔⛔ **The playback half of [`Self::process_taps`]**: the transfer loss,
+    /// the clock's whine (pitched from `delay`, the first tap's), the
+    /// reconstruction filters and the compander out, on what the taps summed to.
+    pub fn decode(&mut self, heard: f64, delay: f64) -> f64 {
+        let delay = delay.max(1.0);
         let mut out = self.loss.process(heard);
 
         // ⚠ The clock's own whine, injected before the reconstruction filter so
