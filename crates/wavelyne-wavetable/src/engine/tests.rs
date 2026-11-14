@@ -14,7 +14,7 @@ use crate::testing::{amplitude_at, rms, TestFourier};
 const RATE: f64 = 48_000.0;
 
 /// The factory tables and the sub's, built once for every test.
-fn tables() -> &'static (Vec<Arc<Wavetable>>, Arc<Wavetable>) {
+pub(super) fn tables() -> &'static (Vec<Arc<Wavetable>>, Arc<Wavetable>) {
     static TABLES: OnceLock<(Vec<Arc<Wavetable>>, Arc<Wavetable>)> = OnceLock::new();
     TABLES.get_or_init(|| {
         let factory = (0..factory::NAMES.len())
@@ -24,7 +24,7 @@ fn tables() -> &'static (Vec<Arc<Wavetable>>, Arc<Wavetable>) {
     })
 }
 
-fn synth() -> Engine {
+pub(super) fn synth() -> Engine {
     let mut engine = Engine::new();
     let (factory, sub) = tables();
     engine.set_factory_tables(factory.clone(), Arc::clone(sub));
@@ -32,7 +32,7 @@ fn synth() -> Engine {
     engine
 }
 
-fn on(frame: u32, note: u8) -> TimedEvent {
+pub(super) fn on(frame: u32, note: u8) -> TimedEvent {
     TimedEvent::at(
         frame,
         NoteEvent::On {
@@ -44,7 +44,7 @@ fn on(frame: u32, note: u8) -> TimedEvent {
     )
 }
 
-fn off(frame: u32, note: u8) -> TimedEvent {
+pub(super) fn off(frame: u32, note: u8) -> TimedEvent {
     TimedEvent::at(
         frame,
         NoteEvent::Off {
@@ -93,7 +93,7 @@ fn play(
     (left_out, right_out)
 }
 
-fn set(engine: &mut Engine, index: usize, value: f64) {
+pub(super) fn set(engine: &mut Engine, index: usize, value: f64) {
     engine.set_param(index, value);
 }
 

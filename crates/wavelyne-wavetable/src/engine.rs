@@ -25,7 +25,8 @@ use std::sync::Arc;
 use crate::event::{EventBuffer, NoteEvent, TimedEvent, Transport};
 use crate::filter::{self, FilterModel};
 use crate::mixer::{Alignment, Bus, EffectChain, EmptyChain};
-use crate::modulation::Matrix;
+use crate::modulation::bank::{uses_of, EngineModulation};
+use crate::modulation::{chaos, Matrix, ModData};
 use crate::noise::{self, Bank};
 use crate::note_stage::{NoteStage, Sequencer};
 use crate::osc::noise::NoisePlayer;
@@ -120,6 +121,8 @@ pub struct Engine {
     staged: EventBuffer,
     /// The matrix.
     matrix: Matrix,
+    /// ⛔ Modulation's engine side (TASK-669): the drawings, the keys, the mono clocks.
+    modulation: EngineModulation,
     /// ⛔ The tuning every voice plays in: [`Self::file_tuning`] as the *Tuning* and *Concert
     /// Pitch* controls apply it (TASK-672).
     tuning: Tuning,
@@ -176,6 +179,8 @@ impl Engine {
             .map(|(param, value)| param.travel_of(*value))
             .collect();
         let models = || filter::MODELS.iter().map(|make| make()).collect::<Vec<_>>();
+        // ⛔ The chaotic LFOs' loops, built once per process, here off the audio thread.
+        chaos::prepare();
         let mut engine = Self {
             rate: 48_000.0,
             max_block: 0,
@@ -197,6 +202,7 @@ impl Engine {
             piece: EventBuffer::default(),
             staged: EventBuffer::default(),
             matrix: Matrix::default(),
+            modulation: EngineModulation::default(),
             tuning: Tuning::default(),
             file_tuning: Tuning::default(),
             factory: Vec::new(),
@@ -282,6 +288,7 @@ impl Engine {
         self.alignment.reset();
         self.stage.reset();
         self.held.clear();
+        self.modulation.reset();
         self.mono = None;
         self.last_pitch = None;
         self.clock = 0;
@@ -472,6 +479,19 @@ impl Engine {
         &self.matrix
     }
 
+    /// ⛔ **The patch's drawings** (TASK-669: drawn LFOs and paths, the multi-segment
+    /// envelopes, the trackers' curves, the voice table). Off the audio thread: the ones they
+    /// replace are handed back to be dropped there.
+    pub fn set_modulation(&mut self, data: Arc<ModData>) -> Arc<ModData> {
+        std::mem::replace(&mut self.modulation.data, data)
+    }
+
+    /// The patch's drawings.
+    #[must_use]
+    pub fn modulation(&self) -> &ModData {
+        &self.modulation.data
+    }
+
     /// ⛔ How many voices are sounding (released ones included, fading ones not).
     #[must_use]
     pub fn active_voices(&self) -> usize {
@@ -557,6 +577,8 @@ impl Engine {
             &self.params,
         );
         self.staged.sort();
+        // ⛔ The sources the voices work out this piece (the controls hold still within it).
+        self.modulation.uses = uses_of(&self.matrix, &self.params);
         for buffer in self
             .main
             .iter_mut()
@@ -573,6 +595,7 @@ impl Engine {
                 self.render_voices(position, frame, transport);
                 position = frame;
             }
+            self.modulation.at = self.clock + frame as u64;
             self.apply(event.event, transport);
         }
         self.render_voices(position, len, transport);
@@ -648,6 +671,7 @@ impl Engine {
         });
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let tier = (self.params[core::OVERSAMPLING].round().max(0.0) as usize).min(2);
+        let active = self.active_voices();
         let shared = Shared {
             rate: self.rate,
             params: &self.params,
@@ -661,6 +685,13 @@ impl Engine {
             factor: core::FACTORS[tier],
             now: self.clock + from as u64,
             tempo_bpm: transport.tempo_bpm,
+            modulation: self.modulation.shared(
+                self.seed,
+                active,
+                transport.beat,
+                self.clock,
+                transport.beats_per_sample(),
+            ),
         };
         let mut devices = Devices {
             kinds: &mut self.kinds,
@@ -719,11 +750,12 @@ impl Engine {
                 };
                 let note = note.min(127);
                 // ⛔ TASK-672: a key the keyboard map leaves unplayed, or a note no layer takes,
-                // starts nothing.
+                // starts nothing — and so is no key modulation hears either (TASK-669).
                 let mask = crate::layers::mask(&self.params, note, velocity);
                 if !self.tuning.plays(note) || mask == 0 {
                     return;
                 }
+                self.modulation.note_on(note);
                 let slot = if self.mode() == 0 {
                     self.poly_on(note, velocity, pan, fine, transport)
                 } else {
@@ -736,6 +768,7 @@ impl Engine {
                 release_scale,
             } => {
                 let scale = f64::from(release_scale);
+                self.modulation.note_off(note);
                 if self.mode() == 0 {
                     for voice in &mut self.voices {
                         if voice.life == Life::Held && voice.note == note {
@@ -751,6 +784,7 @@ impl Engine {
                     voice.release(1.0);
                 }
                 self.held.clear();
+                self.modulation.all_off();
             }
             NoteEvent::Pressure { note, amount } => {
                 self.express(note, Some(f64::from(amount)), None, None);
@@ -887,6 +921,13 @@ impl Engine {
             factor: 1,
             now: self.clock,
             tempo_bpm: transport.tempo_bpm,
+            modulation: self.modulation.shared(
+                self.seed,
+                0,
+                transport.beat,
+                self.clock,
+                transport.beats_per_sample(),
+            ),
         };
         let mut devices = Devices {
             kinds: &mut self.kinds,
@@ -1012,3 +1053,6 @@ impl Engine {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod modulation_tests;

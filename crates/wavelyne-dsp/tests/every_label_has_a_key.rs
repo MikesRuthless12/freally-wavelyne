@@ -208,7 +208,14 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // TASK-665): each oscillator's eighteen sample controls (Osc 1 Sample Start … Osc 1 Round
         // Robin) and twenty-three granular ones (Osc 1 Grain Size … Osc 1 Warm Start), three
         // oscillators of each. Translated in the fragment `m14-sample-granular.json`.
-        1_714,
+        // ⚠ +217 with Wavelyne Wavetable's modulation (TASK-669): envelopes 1–4's delay, three
+        // curves, mode, retrigger, tempo and velocity, envelopes 2–4's missing stages (Envelope 2
+        // Hold, Envelope 3 and 4's five), LFOs 1–10's smooth, direction, voices, swing and loop
+        // start, LFOs 2–10's mode, phase, rise and delay and LFOs 5–10's shape, rate and sync, the
+        // four multi-segment envelopes', random sources', math units' and trackers' controls, the
+        // six global scales and variations, and Shape Bus 1–4. Translated in the fragment
+        // `m14-modulation.json`.
+        1_931,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

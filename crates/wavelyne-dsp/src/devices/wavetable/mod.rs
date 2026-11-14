@@ -52,6 +52,7 @@ use std::sync::Arc;
 
 use wavelyne_wavetable::event::{EventBuffer, NoteEvent, TimedEvent, Transport, MAX_EVENTS};
 use wavelyne_wavetable::mixer::{Bus, EffectChain, EmptyChain};
+use wavelyne_wavetable::modulation::ModData;
 use wavelyne_wavetable::note_stage::Sequencer;
 use wavelyne_wavetable::params::modulation;
 use wavelyne_wavetable::state::rack::{Rack, SOURCES, SOURCE_MOD_WHEEL, SOURCE_PRESSURE};
@@ -303,6 +304,10 @@ impl StockDevice for Wavetable {
         };
         self.custom = read != PatchState::default();
         self.kinds.load_state(&mut self.engine, &read.samples);
+        // ⛔ TASK-669: the drawings (LFOS, ENVS) built here, off the audio thread; the ones
+        // they replace dropped here too.
+        let drawings = ModData::from_state(&read.lfos, &read.envelopes);
+        drop(self.engine.set_modulation(Arc::new(drawings)));
         self.engine.set_matrix(read.matrix);
         // ⛔ TASK-671: the racks, built here and installed.
         self.racks = read.rack;
