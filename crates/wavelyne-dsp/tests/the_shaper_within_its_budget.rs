@@ -10,6 +10,8 @@
 //! period. And the one spike a curve can cause: the reverb shaper's Clear emptying its hosted
 //! reverb in the block its return closes, held to a quarter of the block on its own.
 //!
+//! It prints what each shaper costs on its own as well, for the budget task — never asserted.
+//!
 //! ⚠ A clock-reading bench: it runs alone (`scripts/cargo-test-parallel.mjs`'s `ALONE`).
 
 #![allow(clippy::expect_used)]
@@ -37,13 +39,14 @@ const FRAMES: usize = 128;
 const BLOCKS: usize = 750;
 const PASSES: usize = 5;
 
-/// The shaper at its heaviest.
-fn heaviest() -> Box<dyn StockDevice> {
+/// The shaper at its heaviest — every shaper on, or only `only`.
+fn heaviest(only: Option<&str>) -> Box<dyn StockDevice> {
     let spec = registry::find("shaper").expect("on the roster");
     let id = |name: &str| spec.index_of(name).expect("a control");
     let mut values: Vec<(usize, f64)> = Vec::new();
     for kind in KIND_IDS {
-        values.push((id(&format!("{kind}_on")), 1.0));
+        let on = only.is_none_or(|only| only == kind);
+        values.push((id(&format!("{kind}_on")), if on { 1.0 } else { 0.0 }));
         values.push((id(&format!("{kind}_bands")), 1.0));
         values.push((id(&format!("{kind}_follow")), 50.0));
         values.push((id(&format!("{kind}_smoothing")), 2.0));
@@ -78,14 +81,15 @@ fn heaviest() -> Box<dyn StockDevice> {
     registry::build_with("shaper", &values, RATE, FRAMES).expect("it builds")
 }
 
-/// The mean and the slowest block, each block its least over [`PASSES`].
-fn timed() -> (Duration, Duration) {
+/// The mean and the slowest of `blocks` blocks, each block its least over `passes` — every
+/// shaper on, or only `only`.
+fn timed(only: Option<&str>, passes: usize, blocks: usize) -> (Duration, Duration) {
     let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
     let mut key = vec![0.0_f64; FRAMES];
-    let mut least = vec![Duration::MAX; BLOCKS];
-    for _ in 0..PASSES {
-        let mut device = heaviest();
-        for block in 0..32 + BLOCKS {
+    let mut least = vec![Duration::MAX; blocks];
+    for _ in 0..passes {
+        let mut device = heaviest(only);
+        for block in 0..32 + blocks {
             for n in 0..FRAMES {
                 #[allow(clippy::cast_precision_loss)]
                 let t = (block * FRAMES + n) as f64 / RATE;
@@ -119,7 +123,7 @@ fn timed() -> (Duration, Duration) {
     }
     let total: Duration = least.iter().sum();
     let slowest = least.iter().copied().max().unwrap_or_default();
-    (total / u32::try_from(BLOCKS).unwrap_or(1), slowest)
+    (total / u32::try_from(blocks).unwrap_or(1), slowest)
 }
 
 /// ⛔ **What the reverb shaper's Clear costs the block it lands in**: the hosted `Wavelyne
@@ -150,7 +154,17 @@ fn clear_took() -> Duration {
 fn the_shaper_runs_within_its_budget_at_its_heaviest() {
     #[allow(clippy::cast_precision_loss)]
     let period = Duration::from_secs_f64(FRAMES as f64 / RATE);
-    let (mean, slowest) = timed();
+    // ⚠ What each shaper costs on its own at its heaviest — printed for the budget task (TASK-655),
+    // one pass each, never asserted.
+    for kind in KIND_IDS {
+        let (alone, _) = timed(Some(kind), 1, 250);
+        println!(
+            "  {kind}: {:.1} µs ({:.1} % of a 128-frame block)",
+            alone.as_secs_f64() * 1e6,
+            alone.as_secs_f64() / period.as_secs_f64() * 100.0
+        );
+    }
+    let (mean, slowest) = timed(None, PASSES, BLOCKS);
     let share = mean.as_secs_f64() / period.as_secs_f64() * 100.0;
     let clear = clear_took();
     println!(

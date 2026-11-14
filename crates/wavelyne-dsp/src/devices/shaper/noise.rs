@@ -487,6 +487,8 @@ pub(crate) struct NoiseVoice {
     swell: f64,
     /// A hum's phase, in turns.
     tone: f64,
+    /// What a recipe's burst keeps of itself each frame (its decay, worked out when tuned).
+    burst_keep: f64,
     /// A held source's value, and frames until it moves.
     held: (f64, u32),
     /// A recipe's random level, and frames until it steps.
@@ -535,6 +537,7 @@ impl NoiseVoice {
             burst: 0.0,
             swell: 0.0,
             tone: 0.0,
+            burst_keep: 0.0,
             held: (0.0, 0),
             grain: (1.0, 0),
             phase: 0.0,
@@ -610,6 +613,7 @@ impl NoiseVoice {
                     let hz = f64::from(recipe.low_pass).min(top);
                     set(&mut self.filters[5], Band::low_pass(hz, 0.707));
                 }
+                self.burst_keep = (-1.0 / (f64::from(recipe.burst_decay) * rate).max(1.0)).exp();
             }
             _ => {}
         }
@@ -642,10 +646,16 @@ impl NoiseVoice {
             }
             Source::Hum(hz, harmonics) => {
                 self.tone = (self.tone + f64::from(hz) / rate).fract();
-                let mut hum = 0.0;
-                for k in 1..=harmonics {
-                    let k = f64::from(k);
-                    hum += (core::f64::consts::TAU * k * self.tone).sin() / k;
+                // ⚠ Each harmonic from the two below it, sin(kθ) = 2 cos θ · sin((k−1)θ) −
+                // sin((k−2)θ): one sine and one cosine a sample however many harmonics.
+                let (first, cosine) = (core::f64::consts::TAU * self.tone).sin_cos();
+                let (mut below, mut harmonic) = (0.0, first);
+                let mut hum = first;
+                for k in 2..=harmonics {
+                    let next = (2.0 * cosine).mul_add(harmonic, -below);
+                    below = harmonic;
+                    harmonic = next;
+                    hum += harmonic / f64::from(k);
                 }
                 0.3f64.mul_add(hum, white * 0.01)
             }
@@ -655,9 +665,7 @@ impl NoiseVoice {
                 self.burst = self.draw.unit().mul_add(0.7, 0.3);
             }
             let excited = source * self.burst;
-            self.burst = crate::filter::flush_denormal(
-                self.burst * (-1.0 / (f64::from(recipe.burst_decay) * rate).max(1.0)).exp(),
-            );
+            self.burst = crate::filter::flush_denormal(self.burst * self.burst_keep);
             excited
         } else {
             source
