@@ -31,26 +31,31 @@
   gap: 12px 0;
 }
 
-/* ⛔ A group: its engraved label above its controls, a rule (with its lit edge) after it. */
+/* ⛔ A group: its engraved label above its controls, a rule (with its lit edge) after it. ⚠ The
+ * space and the rule are at its end only, so a group that wraps to a new line starts flush. */
 .wavelyne-dynface-row > .wavelyne-kit-group,
 .wavelyne-dynface-detail > .wavelyne-kit-group {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  padding-inline: 12px;
+  padding-inline-end: 12px;
+  margin-inline-end: 12px;
   border-inline-end: 1px solid var(--color-border);
   box-shadow: 1px 0 0 var(--kit-lit-edge);
 }
 
-.wavelyne-dynface-row > .wavelyne-kit-group:first-child,
-.wavelyne-dynface-detail > .wavelyne-kit-group:first-child {
-  padding-inline-start: 0;
-}
-
 .wavelyne-dynface-row > .wavelyne-kit-group:last-child,
 .wavelyne-dynface-detail > .wavelyne-kit-group:last-child {
+  padding-inline-end: 0;
+  margin-inline-end: 0;
   border-inline-end: none;
   box-shadow: none;
+}
+
+/* ⚠ A tab rail as long as its tabs, never stretched across the face. */
+.wavelyne-dynface > .wavelyne-kit-tabs,
+.wavelyne-dynface-stack > .wavelyne-kit-tabs {
+  align-self: flex-start;
 }
 
 .wavelyne-dynface-controls {
@@ -97,12 +102,15 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding-inline: 12px;
+  padding-inline-end: 12px;
+  margin-inline-end: 12px;
   border-inline-end: 1px solid var(--color-border);
   box-shadow: 1px 0 0 var(--kit-lit-edge);
 }
 
 .wavelyne-dynface-bands > .wavelyne-kit-group:last-child {
+  padding-inline-end: 0;
+  margin-inline-end: 0;
   border-inline-end: none;
   box-shadow: none;
 }

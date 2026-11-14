@@ -257,6 +257,12 @@ export interface MapBand {
 const MAP_WIDE = 320;
 const MAP_TALL = 120;
 const MAP_REACH_DB = 24;
+/** The map's grid, and its scale's words (units are never translated, § 3.4). */
+const MAP_GRID_HZ = [
+  { hz: 100, text: '100 Hz' },
+  { hz: 1_000, text: '1 kHz' },
+  { hz: 10_000, text: '10 kHz' },
+] as const;
 
 /**
  * ⛔⛔ **A BAND-SPLIT DEVICE'S BANDS, LIVE** — each split band a column between its crossovers,
@@ -284,100 +290,110 @@ export function BandMap({
   const mid = MAP_TALL / 2;
   const reach = (db: number) => (Math.min(MAP_REACH_DB, Math.abs(db)) / MAP_REACH_DB) * (mid - 4);
   return (
-    <svg
-      className="wavelyne-faceparts-map"
-      viewBox={`0 0 ${String(MAP_WIDE)} ${String(MAP_TALL)}`}
-      preserveAspectRatio="none"
-      role="img"
-      aria-label={label}
-      data-testid={testId}
-    >
-      {[100, 1_000, 10_000].map((hz) => (
-        <line
-          key={hz}
-          className="wavelyne-faceparts-map-grid"
-          x1={x(hz)}
-          x2={x(hz)}
-          y1={0}
-          y2={MAP_TALL}
-        />
-      ))}
-      {spectrum !== null && (
-        <SpectrumUnder
-          spectrum={spectrum}
-          width={MAP_WIDE}
-          height={MAP_TALL}
-          testId={`${testId}-spectrum`}
-        />
-      )}
-      <line
-        className="wavelyne-faceparts-map-zero"
-        x1={0}
-        x2={MAP_WIDE}
-        y1={mid}
-        y2={mid}
-        data-testid={`${testId}-zero`}
-      />
-      {bands.map((band, at) => {
-        const from = x(band.low);
-        const to = Math.max(from + 2, x(band.high));
-        const gain = band.gainDb;
-        const measured = gain !== null && Number.isFinite(gain);
-        const height = measured ? reach(gain) : 0;
-        return (
-          <g
-            key={band.label}
-            className="wavelyne-faceparts-map-band"
-            data-band={at}
-            data-chosen={at === chosen}
-            data-state={band.state ?? 'normal'}
-            data-floating={band.floating === true}
-            data-pressable={onChoose !== undefined}
-            data-testid={`${testId}-band-${String(at)}`}
-            onClick={onChoose === undefined ? undefined : () => onChoose(at)}
-          >
-            {band.floating === true ? (
-              <path
-                className="wavelyne-faceparts-map-area"
-                d={`M${from.toFixed(1)} ${String(MAP_TALL)} Q${((from + to) / 2).toFixed(1)} 4 ${to.toFixed(1)} ${String(MAP_TALL)} Z`}
-              />
-            ) : (
-              <rect
-                className="wavelyne-faceparts-map-area"
-                x={from}
-                y={0}
-                width={to - from}
-                height={MAP_TALL}
-              />
-            )}
-            {measured && height > 0.25 && (
-              <rect
-                className="wavelyne-faceparts-map-gain"
-                data-way={gain < 0 ? 'cut' : 'lift'}
-                data-testid={`${testId}-gain-${String(at)}`}
-                x={from + (to - from) * 0.25}
-                y={gain < 0 ? mid : mid - height}
-                width={(to - from) * 0.5}
-                height={height}
-              />
-            )}
-          </g>
-        );
-      })}
-      {bands
-        .filter((band) => band.floating !== true)
-        .slice(1)
-        .map((band) => (
+    <figure className="wavelyne-faceparts-mapbox">
+      <svg
+        className="wavelyne-faceparts-map"
+        viewBox={`0 0 ${String(MAP_WIDE)} ${String(MAP_TALL)}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={label}
+        data-testid={testId}
+      >
+        {MAP_GRID_HZ.map(({ hz }) => (
           <line
-            key={`edge-${band.label}`}
-            className="wavelyne-faceparts-map-edge"
-            data-testid={`${testId}-crossover`}
-            x1={x(band.low)}
-            x2={x(band.low)}
+            key={hz}
+            className="wavelyne-faceparts-map-grid"
+            x1={x(hz)}
+            x2={x(hz)}
             y1={0}
             y2={MAP_TALL}
           />
         ))}
-    </svg>
+        {spectrum !== null && (
+          <SpectrumUnder
+            spectrum={spectrum}
+            width={MAP_WIDE}
+            height={MAP_TALL}
+            testId={`${testId}-spectrum`}
+          />
+        )}
+        <line
+          className="wavelyne-faceparts-map-zero"
+          x1={0}
+          x2={MAP_WIDE}
+          y1={mid}
+          y2={mid}
+          data-testid={`${testId}-zero`}
+        />
+        {bands.map((band, at) => {
+          const from = x(band.low);
+          const to = Math.max(from + 2, x(band.high));
+          const gain = band.gainDb;
+          const measured = gain !== null && Number.isFinite(gain);
+          const height = measured ? reach(gain) : 0;
+          return (
+            <g
+              key={band.label}
+              className="wavelyne-faceparts-map-band"
+              data-band={at}
+              data-chosen={at === chosen}
+              data-state={band.state ?? 'normal'}
+              data-floating={band.floating === true}
+              data-pressable={onChoose !== undefined}
+              data-testid={`${testId}-band-${String(at)}`}
+              onClick={onChoose === undefined ? undefined : () => onChoose(at)}
+            >
+              {band.floating === true ? (
+                <path
+                  className="wavelyne-faceparts-map-area"
+                  d={`M${from.toFixed(1)} ${String(MAP_TALL)} Q${((from + to) / 2).toFixed(1)} 4 ${to.toFixed(1)} ${String(MAP_TALL)} Z`}
+                />
+              ) : (
+                <rect
+                  className="wavelyne-faceparts-map-area"
+                  x={from}
+                  y={0}
+                  width={to - from}
+                  height={MAP_TALL}
+                />
+              )}
+              {measured && height > 0.25 && (
+                <rect
+                  className="wavelyne-faceparts-map-gain"
+                  data-way={gain < 0 ? 'cut' : 'lift'}
+                  data-testid={`${testId}-gain-${String(at)}`}
+                  x={from + (to - from) * 0.25}
+                  y={gain < 0 ? mid : mid - height}
+                  width={(to - from) * 0.5}
+                  height={height}
+                />
+              )}
+            </g>
+          );
+        })}
+        {bands
+          .filter((band) => band.floating !== true)
+          .slice(1)
+          .map((band) => (
+            <line
+              key={`edge-${band.label}`}
+              className="wavelyne-faceparts-map-edge"
+              data-testid={`${testId}-crossover`}
+              x1={x(band.low)}
+              x2={x(band.low)}
+              y1={0}
+              y2={MAP_TALL}
+            />
+          ))}
+      </svg>
+      {/* ⚠ The scale is real text, never painted into the drawing: read, and sized with the type. */}
+      <div className="wavelyne-faceparts-map-scale" aria-hidden="true">
+        {MAP_GRID_HZ.map(({ hz, text }) => (
+          <span key={hz} style={{ insetInlineStart: `${((x(hz) / MAP_WIDE) * 100).toFixed(2)}%` }}>
+            {text}
+          </span>
+        ))}
+      </div>
+    </figure>
   );
 }

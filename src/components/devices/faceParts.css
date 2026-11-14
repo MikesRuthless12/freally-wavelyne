@@ -26,10 +26,21 @@
 
 /* ⚠ Rule 9: wrap first — a long name in German or Russian wraps under its knob, never cut. */
 .wavelyne-faceparts-name {
-  max-inline-size: 9em;
+  max-inline-size: 12em;
   white-space: normal;
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* ⚠ A figure (*−18.0 dB*, *24 dB/oct*) reads left to right inside a right-to-left page: its own
+ * direction, from its own first letter — never `dB 18.0−` in Arabic. */
+.wavelyne-faceparts-knob .wavelyne-knob-readout,
+.wavelyne-faceparts-field .wavelyne-kit-segment,
+.wavelyne-faceparts-field .wavelyne-kit-selwin-value,
+.wavelyne-faceparts-readout,
+.wavelyne-dynface .wavelyne-kit-display-value {
+  unicode-bidi: plaintext;
 }
 
 /* ── A detector's level against its threshold ───────────────────────────── */
@@ -79,15 +90,42 @@
 }
 
 /* ── A band-split device's bands ────────────────────────────────────────── */
+.wavelyne-faceparts-mapbox {
+  display: grid;
+  gap: 2px;
+  inline-size: min(100%, 560px);
+  margin: 0;
+}
+
 .wavelyne-faceparts-map {
   direction: ltr;
   display: block;
-  inline-size: min(100%, 560px);
+  box-sizing: border-box;
+  inline-size: 100%;
   block-size: 140px;
   padding: 6px;
   border-radius: 7px;
   background: var(--color-display-bg);
   box-shadow: var(--kit-well-shadow);
+}
+
+/* ⚠ Low to high, left to right, in every language: the scale is the drawing's, not the text's. */
+.wavelyne-faceparts-map-scale {
+  position: relative;
+  direction: ltr;
+  block-size: 16px;
+  margin-inline: 6px;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-faceparts-map-scale > span {
+  position: absolute;
+  inset-block-start: 0;
+  translate: -50% 0;
+  white-space: nowrap;
 }
 
 .wavelyne-faceparts-map-grid {

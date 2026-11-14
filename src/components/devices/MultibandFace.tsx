@@ -142,14 +142,11 @@ export function MultibandFace({ device, params, onParam }: Props) {
   return (
     <div className="wavelyne-dynface" data-testid="face-multiband">
       <MultibandNow device={device} value={value} chosen={chosen} onChoose={setPicked} />
-      <div className="wavelyne-dynface-row">
-        <Group label={t('controlLabels.mode')} testId="multiband-mode">
-          <div className="wavelyne-dynface-controls">
-            {control('mode')}
-            {control('bands', { as: 'dropdown' })}
-            {control('listen')}
-          </div>
-        </Group>
+      {/* ⚠ Each of these three wears its own name: no group label over them to say it twice. */}
+      <div className="wavelyne-dynface-controls" data-testid="multiband-mode">
+        {control('mode')}
+        {control('bands', { as: 'dropdown' })}
+        {control('listen')}
       </div>
       <Tabs
         label={t('multibandFace.choose')}
