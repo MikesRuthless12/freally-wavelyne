@@ -57,6 +57,22 @@ pub(crate) enum NoiseKind {
     SnareBody,
     /// A shaker: a bright band, grainy.
     Shaker,
+    /// Surf: a dark noise swelling in and out.
+    Ocean,
+    /// Steam: a hiss in bursts.
+    Steam,
+    /// A fire: a low roar and pops.
+    Fire,
+    /// A record's surface: a soft hiss and its clicks.
+    Vinyl,
+    /// A low rumble.
+    Rumble,
+    /// A closed hat's body: high, tight, metallic.
+    Hats,
+    /// A clap's body: a mid band of noise.
+    ClapBody,
+    /// A brush on a skin: a soft upper band, grainy.
+    Brush,
     /// The producer's own file.
     File,
 }
@@ -81,7 +97,15 @@ impl NoiseKind {
             14 => Self::Sizzle,
             15 => Self::SnareBody,
             16 => Self::Shaker,
-            17 => Self::File,
+            17 => Self::Ocean,
+            18 => Self::Steam,
+            19 => Self::Fire,
+            20 => Self::Vinyl,
+            21 => Self::Rumble,
+            22 => Self::Hats,
+            23 => Self::ClapBody,
+            24 => Self::Brush,
+            25 => Self::File,
             _ => Self::Pink,
         }
     }
@@ -111,6 +135,8 @@ pub(crate) struct NoiseVoice {
     countdown: u32,
     /// A burst's envelope (rain, crackle).
     burst: f64,
+    /// A slow swell's phase, in turns (ocean).
+    swell: f64,
     /// The resampler: how far between the two generated samples it is.
     phase: f64,
     /// The two generated samples it reads between.
@@ -136,6 +162,7 @@ impl NoiseVoice {
             slow: 0.0,
             countdown: 0,
             burst: 0.0,
+            swell: 0.0,
             phase: 0.0,
             pair: [0.0; 2],
             file_at: 0.0,
@@ -176,6 +203,18 @@ impl NoiseVoice {
                 set(&mut self.filters[1], Band::high_pass(4_500.0, 0.707));
             }
             NoiseKind::Shaker => set(&mut self.filters[0], Band::band_pass(6_500.0, 1.2)),
+            NoiseKind::Ocean => set(&mut self.filters[0], Band::low_pass(700.0, 0.707)),
+            NoiseKind::Steam => set(&mut self.filters[0], Band::high_pass(2_500.0, 0.707)),
+            NoiseKind::Fire | NoiseKind::Rumble => {
+                set(&mut self.filters[0], Band::low_pass(160.0, 0.707));
+            }
+            NoiseKind::Hats => {
+                for (filter, mode) in self.filters.iter_mut().zip(METAL_MODES) {
+                    set(filter, Band::band_pass(mode * 1.7, 12.0));
+                }
+            }
+            NoiseKind::ClapBody => set(&mut self.filters[0], Band::band_pass(1_100.0, 1.5)),
+            NoiseKind::Brush => set(&mut self.filters[0], Band::band_pass(3_500.0, 0.8)),
             _ => {}
         }
     }
@@ -290,6 +329,61 @@ impl NoiseVoice {
                 }
                 self.countdown -= 1;
                 self.filters[0].process(white) * self.slow * 3.0
+            }
+            NoiseKind::Ocean => {
+                // ⚠ A swell every fourteen seconds or so, from a dark brown noise.
+                self.swell = (self.swell + 0.07 / self.rate).fract();
+                let swell = 0.45f64.mul_add((core::f64::consts::TAU * self.swell).sin(), 0.55);
+                self.brown = 0.02f64.mul_add(white, self.brown) / 1.02;
+                self.filters[0].process(self.brown * 6.0) * swell
+            }
+            NoiseKind::Steam => {
+                if self.countdown == 0 {
+                    self.countdown = (self.rate * self.draw.range(0.03, 0.3)) as u32 + 1;
+                    self.slow = if self.draw.unit() < 0.55 { 1.0 } else { 0.1 };
+                }
+                self.countdown -= 1;
+                self.filters[0].process(white) * self.slow * 0.8
+            }
+            NoiseKind::Fire | NoiseKind::Rumble => {
+                self.brown = 0.02f64.mul_add(white, self.brown) / 1.02;
+                let roar = self.filters[0].process(self.brown) * 9.0;
+                if kind == NoiseKind::Rumble {
+                    return roar;
+                }
+                if self.draw.unit() < 25.0 / self.rate {
+                    self.burst = self.draw.bipolar();
+                }
+                let pop = self.burst;
+                self.burst *= 0.8;
+                roar * 0.6 + crate::filter::flush_denormal(pop) * 0.7
+            }
+            NoiseKind::Vinyl => {
+                let surface = self.pink_step(white) * 0.4;
+                if self.draw.unit() < 60.0 / self.rate {
+                    self.burst = self.draw.bipolar();
+                }
+                let click = self.burst;
+                self.burst *= 0.5;
+                surface + crate::filter::flush_denormal(click) * 0.6
+            }
+            NoiseKind::Hats => {
+                // ⚠ A band-pass's peak is its Q (12): each resonance brought back to unity.
+                let mut ring = 0.0;
+                for filter in &mut self.filters {
+                    ring += filter.process(white);
+                }
+                ring * 0.9 / 12.0
+            }
+            NoiseKind::ClapBody => self.filters[0].process(white) * 1.2,
+            NoiseKind::Brush => {
+                if self.countdown == 0 {
+                    self.countdown = (self.rate / 25.0) as u32 + 1;
+                    let grain = self.draw.unit();
+                    self.slow = grain * grain;
+                }
+                self.countdown -= 1;
+                self.filters[0].process(white) * self.slow * 2.5
             }
             NoiseKind::File => 0.0,
         }

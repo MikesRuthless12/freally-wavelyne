@@ -30,6 +30,10 @@ pub(crate) enum EventKind {
         /// 0 → 1.
         velocity: f64,
     },
+    /// A note let go.
+    NoteOff,
+    /// Every note let go at once.
+    AllNotesOff,
     /// A bank slot loaded into its shaper.
     BankSet(u8),
     /// A bank slot let go (momentary).
@@ -73,6 +77,10 @@ pub(crate) struct Ctx<'a> {
     pub(crate) note_transpose: f64,
     /// How many quarter notes a bar is.
     pub(crate) bar_quarters: f64,
+    /// How many quarter notes the meter's beat is.
+    pub(crate) beat_quarters: f64,
+    /// The accent, −1 (the first beat dropped) → 1 (the first beat stressed).
+    pub(crate) accent: f64,
     /// The side-chain's two lanes for the piece, when there is one.
     pub(crate) key: Option<[&'a [f64]; CHANNELS]>,
     /// Whether the followers listen to the side-chain.
@@ -108,6 +116,8 @@ pub(crate) struct KindSettings {
     pub(crate) trigger: Trigger,
     /// Once per restart.
     pub(crate) one_shot: bool,
+    /// Looping only while a note is held; holding the end when none is.
+    pub(crate) gate: bool,
     /// Where a one-shot holds, 0 → 1.
     pub(crate) end: f64,
     /// The curve moved along, 0 → 1.
@@ -149,6 +159,7 @@ impl KindSettings {
             rate_hz: params.get(at(offset::RATE)),
             trigger: Trigger::from_index(params.index_at(at(offset::TRIGGER))),
             one_shot: params.index_at(at(offset::LOOP)) == 1,
+            gate: params.index_at(at(offset::LOOP)) == 2,
             end: params.get(at(offset::END)) / 100.0,
             phase: params.get(at(offset::PHASE)) / 100.0,
             smoothing: if smoothing_ms > 0.0 {
@@ -206,6 +217,9 @@ pub(crate) struct KindCommon {
     pub(crate) overrides: [[Option<u8>; BANDS]; LANES],
     /// Each lane's band, smoothed.
     smooth: [[f64; BANDS]; LANES],
+    /// ⛔ Whether each lane's band has a value to glide from: not until its first frame, so a
+    /// shaper turned on starts where its curve is rather than gliding in from a stale value.
+    primed: [[bool; BANDS]; LANES],
     /// Each band's follower.
     followers: [Follower; BANDS],
     /// Each channel's split.
@@ -220,6 +234,10 @@ pub(crate) struct KindCommon {
     pub(crate) x: f64,
     /// The last value of each lane of the first band, for the face.
     pub(crate) last: [f64; LANES],
+    /// How much of lane A's movement the accent leaves this frame, 0 → 1.
+    accent_scale: f64,
+    /// How many notes are held (the note gate).
+    held: u8,
 }
 
 impl KindCommon {
@@ -244,6 +262,7 @@ impl KindCommon {
             restart_delay: 0,
             overrides: [[None; BANDS]; LANES],
             smooth: [[1.0; BANDS]; LANES],
+            primed: [[false; BANDS]; LANES],
             followers: [Follower::new(Detection::Peak, 0.005, 0.15, rate); BANDS],
             splitters: [
                 Splitter::new(low, high, rate),
@@ -254,6 +273,8 @@ impl KindCommon {
             cycle: 0,
             x: 0.0,
             last: [1.0; LANES],
+            accent_scale: 1.0,
+            held: 0,
         };
         common.mix.prepare(rate);
         for band in &mut common.band_mix {
@@ -271,6 +292,7 @@ impl KindCommon {
         self.pending_restart = None;
         self.overrides = [[None; BANDS]; LANES];
         self.smooth = [[1.0; BANDS]; LANES];
+        self.primed = [[false; BANDS]; LANES];
         for follower in &mut self.followers {
             follower.reset();
         }
@@ -280,6 +302,8 @@ impl KindCommon {
         self.cycle = 0;
         self.x = 0.0;
         self.last = [1.0; LANES];
+        self.accent_scale = 1.0;
+        self.held = 0;
     }
 
     /// ⛔ **Its controls for the next piece**: the timing, the splits, the follower's times and
@@ -293,6 +317,9 @@ impl KindCommon {
             }
         }
         self.settings = settings;
+        if !settings.on {
+            self.primed = [[false; BANDS]; LANES];
+        }
         self.timing = Timing {
             cycle: timing::cycle_of(
                 settings.sync,
@@ -355,7 +382,10 @@ impl KindCommon {
                         }
                     }
                 }
+                EventKind::NoteOff => self.held = self.held.saturating_sub(1),
+                EventKind::AllNotesOff => self.held = 0,
                 EventKind::Note { pitch, velocity } => {
+                    self.held = self.held.saturating_add(1);
                     self.pitch = pitch;
                     self.velocity = velocity;
                     if matches!(self.timing.cycle, Cycle::Hertz(_))
@@ -400,11 +430,17 @@ impl KindCommon {
                 self.pending_restart = Some(left - 1);
             }
         }
-        let (raw, cycle) = self.runner.position(&self.timing, ctx.beats[i]);
+        // ⛔ The note gate: with no note held, the curve holds its end.
+        let (raw, cycle) = if self.settings.gate && self.held == 0 {
+            (self.timing.end, self.cycle)
+        } else {
+            self.runner.position(&self.timing, ctx.beats[i])
+        };
         self.runner.advance(&self.timing, ctx.rate);
         let x = timing::warp(raw, self.width(ctx), ctx.swing);
         self.cycle = cycle;
         self.x = x;
+        self.accent_scale = accent_scale(ctx, ctx.beats[i]);
         x
     }
 
@@ -476,19 +512,44 @@ impl KindCommon {
             }
             .clamp(0.0, 1.0);
         }
+        // ⛔ The accent pulls lane A towards where it does nothing, on the beats it leaves alone.
+        // ⚠ Not the time shaper's: its guard reads ahead from the curve alone, and a jump it did
+        // not see coming would click.
+        if lane == 0 && self.accent_scale < 1.0 && self.kind != kind::TIME {
+            let neutral = super::controls::NEUTRAL[self.kind];
+            y = self.accent_scale.mul_add(y - neutral, neutral);
+        }
         let held = &mut self.smooth[lane][band];
+        let primed = &mut self.primed[lane][band];
         let coefficient = self.settings.smoothing;
-        *held = if coefficient > 0.0 {
+        *held = if coefficient > 0.0 && *primed {
             crate::filter::flush_denormal(coefficient.mul_add(*held - y, y))
         } else {
             y
         };
+        *primed = true;
         let y = *held;
         if band == 0 {
             self.last[lane] = y;
         }
         y
     }
+}
+
+/// ⛔ **How much of a curve's movement the accent leaves at beat `beats`**: stressed (accent
+/// above zero), the bar's first beat keeps all of it and every other beat loses the accent's
+/// share; dropped (below zero), the first beat loses it.
+fn accent_scale(ctx: &Ctx<'_>, beats: f64) -> f64 {
+    if ctx.accent == 0.0 {
+        return 1.0;
+    }
+    let first = beats.rem_euclid(ctx.bar_quarters.max(1e-6)) < ctx.beat_quarters;
+    match (ctx.accent > 0.0, first) {
+        (true, false) => 1.0 - ctx.accent,
+        (false, true) => 1.0 + ctx.accent,
+        _ => 1.0,
+    }
+    .clamp(0.0, 1.0)
 }
 
 /// ⛔ **`line` read `delay` frames into its past** — the Lagrange head, ⚠ except within two

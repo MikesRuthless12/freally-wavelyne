@@ -289,10 +289,18 @@ pub mod specific {
     /// ⛔ The curve bank's slot chosen by automation: off (the drawn curves), or a slot loaded
     /// the moment it is chosen — what a note does, from an automation lane.
     pub const BANK_SLOT: usize = B + 56;
+    /// ⛔ The bar's first beat stressed (up to 100 %: every other beat's movement taken away) or
+    /// dropped (down to −100 %: the first beat's taken away), %.
+    pub const ACCENT: usize = B + 57;
 }
 
 /// How many controls `Wavelyne Shaper` has.
-pub const COUNT: usize = specific::BANK_SLOT + 1;
+pub const COUNT: usize = specific::ACCENT + 1;
+
+/// ⛔ **Where each kind's lane A does nothing** — what the accent pulls a curve towards: full
+/// volume, the centre, the input's own width, the filter open, now, no noise, no crush, no drive,
+/// no transposition, the comb's middle, no send.
+pub const NEUTRAL: [f64; KINDS] = [1.0, 0.5, 0.5, 1.0, 1.0, 0.0, 1.0, 0.0, 0.5, 0.5, 0.0];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The choices
@@ -363,8 +371,8 @@ pub const SYNC_TWO_BARS: f64 = 25.0;
 
 /// What restarts a curve.
 const TRIGGERS: &[&str] = &["Song", "MIDI", "Audio"];
-/// Loop or once.
-const LOOPS: &[&str] = &["Loop", "One Shot"];
+/// Loop, once, or loop only while a note is held (and hold the end when it is let go).
+const LOOPS: &[&str] = &["Loop", "One Shot", "Note Gate"];
 /// One band or three.
 const BAND_COUNTS: &[&str] = &["One Band", "Three Bands"];
 /// The splits' slopes.
@@ -414,8 +422,8 @@ const PAN_LAWS: &[&str] = &["Equal Power", "Compromise", "Linear", "Balance", "R
 const FILTER_TYPES: &[&str] = &["Low Pass", "High Pass", "Band Pass", "Notch", "Peak"];
 /// The filter's slopes.
 const FILTER_SLOPES: &[&str] = &["6 dB/oct", "12 dB/oct", "24 dB/oct"];
-/// The filter's characters.
-const CHARACTERS: &[&str] = &["Clean", "Warm"];
+/// The filter's characters: clean, or driven into a resonance saturated softly or clipped hard.
+const CHARACTERS: &[&str] = &["Clean", "Warm", "Hard"];
 /// How far back the time curve's bottom reaches.
 const TIME_RANGES: &[&str] = &[
     "Cycle", "1 bar", "2 bars", "4 bars", "8 bars", "2.5 ms", "10 ms", "20 ms",
@@ -445,6 +453,14 @@ pub const NOISES: &[&str] = &[
     "Sizzle",
     "Snare Body",
     "Shaker",
+    "Surf",
+    "Steam",
+    "Fire",
+    "Surface",
+    "Rumble",
+    "Hats",
+    "Clap Body",
+    "Brush",
     "Your File",
 ];
 /// ⛔ **The drive's twelve transfer curves**, named ours. See [`super::drive::law_of`].
@@ -616,7 +632,8 @@ macro_rules! block {
             ParamSpec::choice(concat!($id, "_sync"), concat!($name, " Sync"), SYNCS, $sync),
             ParamSpec::new(
                 concat!($id, "_rate"),
-                concat!($name, " Rate"),
+                // ⚠ "Free Rate", not "Rate": `Crush Rate` is already a crusher's sample rate.
+                concat!($name, " Free Rate"),
                 Unit::Hertz,
                 0.02,
                 5_000.0,
@@ -1223,6 +1240,17 @@ const SPECIFIC_PARAMS: [ParamSpec; SPECIFICS] = [
     ParamSpec::choice("reverb_clear", "Reverb Clear", OFF_ON, 0.0),
     // The bank, by automation.
     ParamSpec::choice("bank_slot", "Curve Bank Slot", BANK_SLOT_CHOICES, 0.0),
+    // The bar's first beat, stressed or dropped.
+    ParamSpec::new(
+        "accent",
+        "Accent",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
 ];
 
 /// Every control, in panel order.

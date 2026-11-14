@@ -233,6 +233,7 @@ fn the_control_indices_name_the_registrys_controls() {
         (specific::REVERB_WIDTH, "reverb_width"),
         (specific::REVERB_CLEAR, "reverb_clear"),
         (specific::BANK_SLOT, "bank_slot"),
+        (specific::ACCENT, "accent"),
     ] {
         assert_eq!(spec.params[at].id, id, "control {at}");
     }
@@ -723,6 +724,46 @@ fn the_click_guard_fades_out_into_every_jump_and_back_after_it() {
     );
 }
 
+#[test]
+fn the_accent_stresses_or_drops_the_bars_first_beat() {
+    // A volume curve at silence: stressed, only the first beat of each bar is silenced; dropped,
+    // every beat but the first.
+    let quarter = BAR / 4;
+    let gains = |accent: f64| {
+        let mut device = shaper(&[
+            ("volume_on", 1.0),
+            ("volume_smoothing", 0.0),
+            ("accent", accent),
+        ]);
+        load(device.as_mut(), &drawn(kind::VOLUME, Curve::flat(0.0)));
+        let input = dc(1.0, BAR);
+        let (out, _) = render(device.as_mut(), &input, &input, 480, &[], None);
+        [
+            out[quarter / 2],
+            out[quarter + quarter / 2],
+            out[3 * quarter + 10],
+        ]
+    };
+    assert_eq!(gains(0.0), [0.0, 0.0, 0.0]);
+    let stressed = gains(100.0);
+    assert!(
+        stressed[0].abs() < 1e-12
+            && (stressed[1] - 1.0).abs() < 1e-12
+            && (stressed[2] - 1.0).abs() < 1e-12,
+        "{stressed:?}"
+    );
+    let dropped = gains(-100.0);
+    assert!(
+        (dropped[0] - 1.0).abs() < 1e-12 && dropped[1].abs() < 1e-12,
+        "{dropped:?}"
+    );
+    let half = gains(50.0);
+    assert!(
+        half[0].abs() < 1e-12 && (half[1] - 0.5).abs() < 1e-12,
+        "{half:?}"
+    );
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Triggers
 // ─────────────────────────────────────────────────────────────────────────────
@@ -753,6 +794,44 @@ fn a_midi_note_restarts_its_shaper_and_a_one_shot_holds_its_end() {
     assert!((out[strike + quarter / 10] - 0.9).abs() < 1e-3);
     // Past its end: held there.
     assert!((out[strike + quarter * 3 / 4] - 0.5).abs() < 1e-6);
+}
+
+#[test]
+fn the_note_gate_plays_the_curve_while_a_note_is_held_and_holds_its_end_after() {
+    // A falling ramp over a quarter, restarted by notes, gated: its end (silence) before the
+    // note, its cycle while the note is held, its end again once the note is let go.
+    let mut device = shaper(&[
+        ("volume_on", 1.0),
+        ("volume_sync", controls::SYNC_QUARTER),
+        ("volume_trigger", 1.0),
+        ("volume_loop", 2.0),
+        ("volume_smoothing", 0.0),
+    ]);
+    load(device.as_mut(), &drawn(kind::VOLUME, shapes::ramp_down()));
+    let quarter = BAR / 4;
+    let (strike, release) = (5_000, 5_000 + quarter + quarter / 2);
+    let input = dc(1.0, release + 5_000);
+    let notes = [
+        (strike, NoteMessage::on(60, 0.8)),
+        (release, NoteMessage::off(60)),
+    ];
+    let (out, _) = render(device.as_mut(), &input, &input, 256, &notes, None);
+    assert!(
+        out[strike - 1].abs() < 1e-9,
+        "before the note: {}",
+        out[strike - 1]
+    );
+    assert!((out[strike] - 1.0).abs() < 1e-9);
+    // Held past one cycle, it loops: back at its start, never holding its end. ⚠ A frame past
+    // the wrap — on the wrap's own frame the transport's beat may round either side of it.
+    assert!(
+        out[strike + quarter + 1] > 0.999,
+        "one cycle on: {}",
+        out[strike + quarter + 1]
+    );
+    assert!((out[strike + quarter + quarter / 4] - 0.75).abs() < 1e-3);
+    // Let go: the end, held.
+    assert!(out[release + 10].abs() < 1e-9 && out[release + 4_000].abs() < 1e-9);
 }
 
 #[test]
@@ -943,6 +1022,28 @@ fn pan_moves_the_place_and_width_keeps_the_mid() {
 }
 
 #[test]
+fn a_smoothed_shaper_starts_where_its_curve_is_and_glides_only_after() {
+    // Hard left on a level curve, smoothed over 100 ms: never a glide in from the right on its
+    // first frame. Then turned off, redrawn hard right and turned on: never a glide in from
+    // the left it last played.
+    let input = dc(1.0, 4_800);
+    let loudest = |lane: &[f64]| lane.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+    let mut device = shaper(&[("pan_on", 1.0), ("pan_smoothing", 100.0)]);
+    load(device.as_mut(), &drawn(kind::PAN, Curve::flat(0.0)));
+    let (l, r) = render(device.as_mut(), &input, &input, 256, &[], None);
+    assert!(loudest(&r) < 1e-9, "the right moved {}", loudest(&r));
+    assert!(l[0] > 0.99, "the left starts at {}", l[0]);
+    let on = index("pan_on");
+    device.set_param(on, 0.0);
+    let _ = render(device.as_mut(), &input, &input, 256, &[], None);
+    load(device.as_mut(), &drawn(kind::PAN, Curve::flat(1.0)));
+    device.set_param(on, 1.0);
+    let (l, r) = render(device.as_mut(), &input, &input, 256, &[], None);
+    assert!(loudest(&l) < 1e-9, "on again, the left moved {}", loudest(&l));
+    assert!(r[0] > 0.99, "on again, the right starts at {}", r[0]);
+}
+
+#[test]
 fn the_filter_follows_its_drawn_cutoff() {
     // A low-pass whose curve sits at its bottom (the low, 200 Hz) lets 100 Hz through and takes
     // 5 kHz away; at its top (12 kHz) both pass.
@@ -960,6 +1061,24 @@ fn the_filter_follows_its_drawn_cutoff() {
     assert!(level(0.0, 100.0) > -3.5);
     assert!(level(0.0, 5_000.0) < -30.0);
     assert!(level(1.0, 5_000.0) > -1.0);
+    // Clean, warm and hard are three characters, each bounded, at full resonance and drive.
+    let character = |which: f64| {
+        let mut device = shaper(&[
+            ("filter_on", 1.0),
+            ("filter_character", which),
+            ("filter_resonance", 100.0),
+            ("filter_drive", 18.0),
+        ]);
+        load(device.as_mut(), &drawn(kind::FILTER, Curve::flat(0.5)));
+        let tone = sine(330.0, 0.8, 9_600, RATE);
+        render(device.as_mut(), &tone, &tone, 512, &[], None).0
+    };
+    let (clean, warm, hard) = (character(0.0), character(1.0), character(2.0));
+    for out in [&clean, &warm, &hard] {
+        assert!(out.iter().all(|s| s.is_finite() && s.abs() < 20.0));
+    }
+    assert_ne!(clean, warm);
+    assert_ne!(warm, hard);
 }
 
 #[test]
@@ -982,8 +1101,9 @@ fn the_noise_rides_on_the_input_and_rerenders_from_its_seed() {
     assert_ne!(a, c, "two seeds rendered one noise");
     let added: f64 = a.iter().zip(&input).map(|(x, y)| (x - y).abs()).sum();
     assert!(added > 1.0, "no noise was added");
-    // Every noise sounds, and none is louder than full scale for long.
-    for noise in 0..17 {
+    // Every noise sounds, and none is louder than full scale for long (the last is a file).
+    let made = u32::try_from(controls::NOISES.len() - 1).expect("a count");
+    for noise in 0..made {
         let mut device = shaper(&[
             ("noise_on", 1.0),
             ("noise_type", f64::from(noise)),
@@ -1330,9 +1450,12 @@ fn it_takes_a_side_chain_and_plays_the_producers_own_noise_file() {
         .iter()
         .map(|s| *s as f32)
         .collect();
+    #[allow(clippy::cast_precision_loss)]
+    let your_file = (controls::NOISES.len() - 1) as f64;
+    assert_eq!(controls::NOISES[controls::NOISES.len() - 1], "Your File");
     let mut device = shaper(&[
         ("noise_on", 1.0),
-        ("noise_type", 17.0),
+        ("noise_type", your_file),
         ("noise_only", 1.0),
         ("noise_trim", 0.0),
     ]);

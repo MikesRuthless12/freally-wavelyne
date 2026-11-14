@@ -52,6 +52,8 @@ pub(crate) struct ToneSettings {
     pub(crate) slope: usize,
     /// Drive and a saturated resonance.
     pub(crate) warm: bool,
+    /// That saturation clipped hard rather than rounded.
+    pub(crate) hard: bool,
     /// The cutoff at the curve's bottom, Hz.
     pub(crate) low: f64,
     /// At its top, Hz.
@@ -230,7 +232,13 @@ impl Tone {
                 }
                 if saturating {
                     // ⛔ The resonance saturated off the loop's band tap, as Wavelyne Filter's
-                    // state-variable topology: clean at low resonance, singing at high.
+                    // state-variable topology: clean at low resonance, singing at high — softly
+                    // (warm) or clipped flat (hard), by the crate's one anti-aliased shaper.
+                    state.shaper.set_curve(if settings.hard {
+                        Curve::HardClip
+                    } else {
+                        Curve::Tanh
+                    });
                     y += state.shaper.process(band_tap * resonance) * 0.2;
                 }
                 y

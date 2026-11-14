@@ -6,7 +6,8 @@
 //! the pitch shaper on its longest grain, the filter warm at 24 dB/oct, the crusher with every one
 //! of its extras, the drive pushed and tilted, the hosted comb and reverb running — a mean per
 //! 128-frame block, each block its least over five passes, against a quarter of the block's
-//! period.
+//! period. And the one spike a curve can cause: the reverb shaper's Clear emptying its hosted
+//! reverb in the block its return closes, held to a quarter of the block on its own.
 //!
 //! ⚠ A clock-reading bench: it runs alone (`scripts/cargo-test-parallel.mjs`'s `ALONE`).
 
@@ -111,20 +112,51 @@ fn timed() -> (Duration, Duration) {
     (total / u32::try_from(BLOCKS).unwrap_or(1), slowest)
 }
 
+/// ⛔ **What the reverb shaper's Clear costs the block it lands in**: the hosted `Wavelyne
+/// Reverb` emptied after it has run, its least over [`PASSES`].
+fn clear_took() -> Duration {
+    let mut least = Duration::MAX;
+    for _ in 0..PASSES {
+        let mut reverb = registry::build("reverb", RATE, FRAMES).expect("it builds");
+        let mut lanes = vec![0.25_f64; FRAMES * CHANNELS];
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = Block {
+            lanes: [head, rest],
+            notes: &[],
+            context: Context {
+                sample_rate: RATE,
+                ..Context::default()
+            },
+        };
+        reverb.process(&mut frame);
+        let started = Instant::now();
+        reverb.reset();
+        least = least.min(started.elapsed());
+    }
+    least
+}
+
 #[test]
 fn the_shaper_runs_within_its_budget_at_its_heaviest() {
     #[allow(clippy::cast_precision_loss)]
     let period = Duration::from_secs_f64(FRAMES as f64 / RATE);
     let (mean, slowest) = timed();
     let share = mean.as_secs_f64() / period.as_secs_f64() * 100.0;
+    let clear = clear_took();
     println!(
         "Wavelyne Shaper (every shaper on, three bands each): mean {:.1} µs ({share:.2} % of a \
-         128-frame block), slowest {:.1} µs",
+         128-frame block), slowest {:.1} µs; a reverb Clear adds {:.1} µs to its block",
         mean.as_secs_f64() * 1e6,
-        slowest.as_secs_f64() * 1e6
+        slowest.as_secs_f64() * 1e6,
+        clear.as_secs_f64() * 1e6
     );
     assert!(
         mean < period / 4,
         "Wavelyne Shaper at its heaviest takes {share:.1} % of a 128-frame block, over a quarter"
+    );
+    assert!(
+        clear < period / 4,
+        "a reverb Clear takes {:.1} µs, over a quarter of a 128-frame block",
+        clear.as_secs_f64() * 1e6
     );
 }

@@ -219,6 +219,8 @@ pub(crate) struct HostedKinds {
     pushed: Option<ReverbSettings>,
     /// The return was open at the last step (Clear).
     returning: bool,
+    /// Whether a hosted device has run since they were last emptied.
+    ran: bool,
 }
 
 impl HostedKinds {
@@ -231,6 +233,7 @@ impl HostedKinds {
             scratch: Scratch::new(0),
             pushed: None,
             returning: false,
+            ran: false,
         }
     }
 
@@ -267,6 +270,7 @@ impl HostedKinds {
             scratch: Scratch::new(piece),
             pushed: None,
             returning: false,
+            ran: false,
         };
         kinds.fix();
         kinds
@@ -291,13 +295,18 @@ impl HostedKinds {
         }
     }
 
-    /// ⛔ Every hosted device emptied, held where this shaper holds it, and settled.
+    /// ⛔ Every hosted device emptied, held where this shaper holds it, and settled. ⚠ A device
+    /// that has not run since it was last emptied is already empty, and is let be: a reverb's lines
+    /// are megabytes, and a shaper is reset far more often than its reverb is on.
     pub(crate) fn reset(&mut self, comb: &CombSettings, reverb: &ReverbSettings) {
-        for hosted in [&mut self.flanger, &mut self.phaser, &mut self.reverb]
-            .into_iter()
-            .flatten()
-        {
-            hosted.device.reset();
+        if self.ran {
+            for hosted in [&mut self.flanger, &mut self.phaser, &mut self.reverb]
+                .into_iter()
+                .flatten()
+            {
+                hosted.device.reset();
+            }
+            self.ran = false;
         }
         self.pushed = None;
         self.returning = false;
@@ -379,6 +388,7 @@ impl HostedKinds {
             .min(ctx.beats.len())
             .min(self.scratch.a.len());
         gather(common, ctx, &mut self.scratch, left, right, frames);
+        self.ran |= frames > 0;
         for channel in 0..CHANNELS {
             let (send, wet) = (&self.scratch.send[channel], &mut self.scratch.wet[channel]);
             wet[..frames].copy_from_slice(&send[..frames]);
@@ -428,6 +438,7 @@ impl HostedKinds {
             .min(ctx.beats.len())
             .min(self.scratch.a.len());
         gather(common, ctx, &mut self.scratch, left, right, frames);
+        self.ran |= frames > 0;
         let depth = common.settings.depth;
         for channel in 0..CHANNELS {
             for i in 0..frames {

@@ -427,6 +427,12 @@ impl Shaper {
                     }
                 }
                 NoteMessage::Off { note, .. } => {
+                    push(
+                        &mut self.events,
+                        &mut self.event_count,
+                        frame,
+                        EventKind::NoteOff,
+                    );
                     let class = note % 12;
                     if bank_mode == 2 && class != 0 {
                         push(
@@ -437,9 +443,15 @@ impl Shaper {
                         );
                     }
                 }
-                // ⚠ Expression moves nothing a curve plays; the pedal and an all-off neither.
-                NoteMessage::AllOff
-                | NoteMessage::ChangePedal
+                // ⚠ Every note gone: the note gate closes.
+                NoteMessage::AllOff => push(
+                    &mut self.events,
+                    &mut self.event_count,
+                    frame,
+                    EventKind::AllNotesOff,
+                ),
+                // ⚠ Expression moves nothing a curve plays; the pedal neither.
+                NoteMessage::ChangePedal
                 | NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
                 | NoteMessage::Bend { .. }
@@ -561,10 +573,9 @@ impl Shaper {
             *beat = clock.beats_at(frame);
         }
         self.gather_events(notes, at, frames, left, right, key, base);
-        let bar_quarters = {
-            let (beats, unit) = context.time_sig;
-            f64::from(beats.max(1)) * 4.0 / f64::from(unit.max(1))
-        };
+        let (beats_in_bar, unit) = context.time_sig;
+        let beat_quarters = 4.0 / f64::from(unit.max(1));
+        let bar_quarters = f64::from(beats_in_bar.max(1)) * beat_quarters;
         let p = &self.params;
         let duck = match p.index_at(specific::VOLUME_DUCK) {
             0 => None,
@@ -585,6 +596,8 @@ impl Shaper {
             velocity_width: p.get(controls::VELOCITY_WIDTH) / 100.0,
             note_transpose: p.get(controls::NOTE_TRANSPOSE),
             bar_quarters,
+            beat_quarters,
+            accent: p.get(specific::ACCENT) / 100.0,
             key,
             follow_key: p.index_at(controls::FOLLOW_SOURCE) == 1,
         };
@@ -641,7 +654,8 @@ impl Shaper {
                     let tone_settings = tone::ToneSettings {
                         kind: tone::FilterType::from_index(p.index_at(specific::FILTER_TYPE)),
                         slope: p.index_at(specific::FILTER_SLOPE).min(2),
-                        warm: p.index_at(specific::FILTER_CHARACTER) == 1,
+                        warm: p.index_at(specific::FILTER_CHARACTER) >= 1,
+                        hard: p.index_at(specific::FILTER_CHARACTER) == 2,
                         low: p.get(specific::FILTER_LOW),
                         high: p.get(specific::FILTER_HIGH),
                         resonance: p.get(specific::FILTER_RESONANCE) / 100.0,
@@ -851,6 +865,7 @@ impl Shaper {
                 kind: tone::FilterType::LowPass,
                 slope: 1,
                 warm: false,
+                hard: false,
                 low: p.get(specific::FILTER_LOW),
                 high: p.get(specific::FILTER_HIGH),
                 resonance: 0.0,
