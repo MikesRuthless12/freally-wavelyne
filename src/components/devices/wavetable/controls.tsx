@@ -266,7 +266,9 @@ export function Cluster({
   return (
     <Group label={label} {...(testId === undefined ? {} : { testId })}>
       <div className="wavelyne-wt-controls" data-main={main ? 'true' : undefined}>
-        {ids?.map((id) => <Ctl key={id} id={id} main={main} />)}
+        {ids?.map((id) => (
+          <Ctl key={id} id={id} main={main} />
+        ))}
         {children}
       </div>
     </Group>

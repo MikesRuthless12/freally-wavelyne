@@ -433,8 +433,7 @@ impl Bank {
         &self,
         uses: &Uses,
     ) -> ([Option<f64>; ENVELOPE_COUNT - 1], [Option<f64>; LFO_COUNT]) {
-        let envelopes =
-            std::array::from_fn(|n| self.active[n].then(|| self.envelopes[n].level()));
+        let envelopes = std::array::from_fn(|n| self.active[n].then(|| self.envelopes[n].level()));
         let lfos = std::array::from_fn(|n| {
             #[allow(clippy::cast_possible_truncation)]
             let source = SourceId(SourceId::LFO1.0 + n as u16);

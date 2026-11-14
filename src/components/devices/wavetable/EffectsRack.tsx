@@ -56,7 +56,11 @@ function bandName(t: TFunction, mode: number, band: number): string {
   if (mode === 2) return band === 0 ? t('wavetable.effects.left') : t('wavetable.effects.right');
   if (mode === 3) return band === 0 ? t('wavetable.effects.mid') : t('wavetable.effects.side');
   if (mode === 0) return band === 0 ? t('wavetable.effects.low') : t('wavetable.effects.high');
-  return [t('wavetable.effects.low'), t('wavetable.effects.middle'), t('wavetable.effects.high')][band] ?? '';
+  return (
+    [t('wavetable.effects.low'), t('wavetable.effects.middle'), t('wavetable.effects.high')][
+      band
+    ] ?? ''
+  );
 }
 
 /** How many bands a splitter's mode has. */
@@ -188,9 +192,29 @@ function ModuleCard({
         />
         <h3 className="wavelyne-wt-card-title">{name}</h3>
         {!module.known && <LedWord state="warn">{t('wavetable.effects.unknown')}</LedWord>}
-        <IconButton glyph="nudgeEarlier" size="sm" label={t('wavetable.effects.earlier', { name })} testId={`${testId}-earlier`} disabled={place === 0} onClick={() => void edit({ op: 'moveModule', at, to: place - 1 })} />
-        <IconButton glyph="nudgeLater" size="sm" label={t('wavetable.effects.later', { name })} testId={`${testId}-later`} disabled={place >= count - 1} onClick={() => void edit({ op: 'moveModule', at, to: place + 1 })} />
-        <IconButton glyph="trash" size="sm" label={t('wavetable.effects.remove', { name })} testId={`${testId}-remove`} onClick={() => void edit({ op: 'removeModule', at })} />
+        <IconButton
+          glyph="nudgeEarlier"
+          size="sm"
+          label={t('wavetable.effects.earlier', { name })}
+          testId={`${testId}-earlier`}
+          disabled={place === 0}
+          onClick={() => void edit({ op: 'moveModule', at, to: place - 1 })}
+        />
+        <IconButton
+          glyph="nudgeLater"
+          size="sm"
+          label={t('wavetable.effects.later', { name })}
+          testId={`${testId}-later`}
+          disabled={place >= count - 1}
+          onClick={() => void edit({ op: 'moveModule', at, to: place + 1 })}
+        />
+        <IconButton
+          glyph="trash"
+          size="sm"
+          label={t('wavetable.effects.remove', { name })}
+          testId={`${testId}-remove`}
+          onClick={() => void edit({ op: 'removeModule', at })}
+        />
       </header>
       <div className="wavelyne-wt-controls">
         {module.controls.map((param, control) => (
@@ -256,7 +280,9 @@ function AddModule({
   readonly testId: string;
 }) {
   const { t } = useTranslation();
-  const units = (catalogue?.units ?? []).filter((unit) => band === undefined || unit.kind !== 'rack.split');
+  const units = (catalogue?.units ?? []).filter(
+    (unit) => band === undefined || unit.kind !== 'rack.split',
+  );
   return (
     <Dropdown
       label={t('wavetable.effects.add')}

@@ -15,7 +15,6 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DeviceSampleSlot } from '../../../bindings/DeviceSampleSlot';
-import type { LayoutView } from '../../../bindings/LayoutView';
 import type { PatchEdit } from '../../../bindings/PatchEdit';
 import type { PatchView } from '../../../bindings/PatchView';
 import type { SamplesAdded } from '../../../bindings/SamplesAdded';
@@ -49,7 +48,13 @@ import { TableEditor } from './TableEditor';
 import { WaveView, useTable } from './WaveView';
 
 /** ⛔ Groups of controls, each under its name. */
-export function Blocks({ blocks, testId }: { readonly blocks: readonly Block[]; readonly testId: string }) {
+export function Blocks({
+  blocks,
+  testId,
+}: {
+  readonly blocks: readonly Block[];
+  readonly testId: string;
+}) {
   const label = useBlockLabel();
   return (
     <div className="wavelyne-wt-blocks" data-testid={testId}>
@@ -83,7 +88,12 @@ export function SlotFile({
   const slot = slots.find((each) => each.id === slotId);
   if (slot === undefined) return null;
   return (
-    <div className="wavelyne-wt-file" role="group" aria-label={label} data-testid={`wt-file-${slotId}`}>
+    <div
+      className="wavelyne-wt-file"
+      role="group"
+      aria-label={label}
+      data-testid={`wt-file-${slotId}`}
+    >
       <span className="wavelyne-kit-eng" aria-hidden="true">
         {label}
       </span>
@@ -281,7 +291,7 @@ function Instrument({
             width="6em"
             testId={`wt-osc${String(n)}-layout-${field}`}
             onCommit={(value) => {
-              if (held.instrument !== '') void send(held.instrument, { ...layout, [field]: value } as LayoutView);
+              if (held.instrument !== '') void send(held.instrument, { ...layout, [field]: value });
             }}
           />
         ))}
@@ -306,7 +316,9 @@ function Instrument({
           testId={`wt-osc${String(n)}-render`}
           disabled={preparing || (chosen === '' && held.instrument === '')}
           disabledReason={
-            preparing ? t('wavetable.multisample.preparing') : t('wavetable.multisample.chooseFirst')
+            preparing
+              ? t('wavetable.multisample.preparing')
+              : t('wavetable.multisample.chooseFirst')
           }
           onClick={() => void send(chosen !== '' ? chosen : held.instrument)}
         />
@@ -494,12 +506,7 @@ function Oscillator({
           answered={answered}
         />
       )}
-      {editing && (
-        <TableEditor
-          oscillator={oscillator}
-          onClose={() => setEditing(false)}
-        />
-      )}
+      {editing && <TableEditor oscillator={oscillator} onClose={() => setEditing(false)} />}
       <Blocks blocks={oscBlocks(n).slice(1)} testId={`wt-osc${String(n)}-detail`} />
       {kind !== 'wavetable' && (
         <section
@@ -521,9 +528,7 @@ function Oscillator({
           {kind === 'multisample' && (
             <Instrument oscillator={oscillator} patch={patch} catalogue={catalogue} edit={edit} />
           )}
-          {kind === 'granular' && (
-            <XyTarget oscillator={oscillator} patch={patch} edit={edit} />
-          )}
+          {kind === 'granular' && <XyTarget oscillator={oscillator} patch={patch} edit={edit} />}
           {kind === 'spectral' && (
             <>
               <SlotFile
@@ -586,9 +591,15 @@ export function SourcesSection({
         options={options}
         onChange={setOpen}
       />
-      {open === 'osc1' && <Oscillator n={1} patch={patch} catalogue={catalogue} edit={edit} ask={ask} />}
-      {open === 'osc2' && <Oscillator n={2} patch={patch} catalogue={catalogue} edit={edit} ask={ask} />}
-      {open === 'osc3' && <Oscillator n={3} patch={patch} catalogue={catalogue} edit={edit} ask={ask} />}
+      {open === 'osc1' && (
+        <Oscillator n={1} patch={patch} catalogue={catalogue} edit={edit} ask={ask} />
+      )}
+      {open === 'osc2' && (
+        <Oscillator n={2} patch={patch} catalogue={catalogue} edit={edit} ask={ask} />
+      )}
+      {open === 'osc3' && (
+        <Oscillator n={3} patch={patch} catalogue={catalogue} edit={edit} ask={ask} />
+      )}
       {open === 'sub' && (
         <div className="wavelyne-wt-source" data-testid="wt-sub">
           <div className="wavelyne-wt-source-head">

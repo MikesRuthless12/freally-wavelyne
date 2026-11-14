@@ -144,7 +144,14 @@ impl Decoded {
 
     /// The mean brightness of the cell of a `columns × rows` grid at (`column`, `row`) — rows
     /// counted from the bottom of the picture when `from_bottom`, else from the top — 0 to 255.
-    fn cell(&self, column: usize, columns: usize, row: usize, rows: usize, from_bottom: bool) -> u8 {
+    fn cell(
+        &self,
+        column: usize,
+        columns: usize,
+        row: usize,
+        rows: usize,
+        from_bottom: bool,
+    ) -> u8 {
         let (x0, x1) = span(column, columns, self.width);
         let (y0, y1) = span(row, rows, self.height);
         let mut sum = 0.0;

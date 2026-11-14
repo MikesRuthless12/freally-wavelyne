@@ -670,7 +670,9 @@ impl Voice {
             envelopes: [Some(self.envelope.level()), rest[0], rest[1], rest[2]],
             lfos,
             cutoffs: std::array::from_fn(|n| {
-                self.filters[n].on.then_some(self.filters[n].settings.cutoff)
+                self.filters[n]
+                    .on
+                    .then_some(self.filters[n].settings.cutoff)
             }),
         }
     }

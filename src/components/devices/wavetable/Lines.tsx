@@ -133,10 +133,7 @@ export function LfoView({
         y1={LINE_HEIGHT / 2}
         y2={LINE_HEIGHT / 2}
       />
-      <path
-        className="wavelyne-wt-line-path"
-        d={pathOf(cycle.map((v) => toY(v) / LINE_HEIGHT))}
-      />
+      <path className="wavelyne-wt-line-path" d={pathOf(cycle.map((v) => toY(v) / LINE_HEIGHT))} />
       {value !== null && value !== undefined && (
         <line
           className="wavelyne-wt-line-level"
@@ -159,7 +156,8 @@ export function xOfFreq(hz: number): number {
 
 /** A dB as its height from the top. */
 function yOfDb(db: number): number {
-  const share = (Math.max(FLOOR_DB, Math.min(CEILING_DB, db)) - CEILING_DB) / (FLOOR_DB - CEILING_DB);
+  const share =
+    (Math.max(FLOOR_DB, Math.min(CEILING_DB, db)) - CEILING_DB) / (FLOOR_DB - CEILING_DB);
   return share * LINE_HEIGHT;
 }
 
@@ -182,10 +180,7 @@ export function FilterView({
   if (curve === undefined) return null;
   const line = (values: readonly number[]) =>
     `M${values
-      .map(
-        (db, index) =>
-          `${xOfFreq(freqs[index] ?? 20).toFixed(1)},${yOfDb(db).toFixed(1)}`,
-      )
+      .map((db, index) => `${xOfFreq(freqs[index] ?? 20).toFixed(1)},${yOfDb(db).toFixed(1)}`)
       .join(' L')}`;
   if (curve.main === null) {
     return (

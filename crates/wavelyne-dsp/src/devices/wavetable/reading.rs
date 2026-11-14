@@ -89,7 +89,9 @@ fn mask(flags: impl Iterator<Item = bool>) -> u32 {
 /// ⛔ **The glance as the eight readings.** The audio thread: arithmetic only.
 pub fn pack(glance: &Glance, out: &mut [f32; READINGS]) {
     let voices = u32::try_from(glance.voices).unwrap_or(u32::MAX).min(63);
-    let note = glance.note.map_or(0, |note| u32::from(note.min(127)) | 0x80);
+    let note = glance
+        .note
+        .map_or(0, |note| u32::from(note.min(127)) | 0x80);
     let oscillators = mask(glance.positions.iter().map(Option::is_some));
     let filters = mask(glance.cutoffs.iter().map(Option::is_some));
     let envelopes = mask(glance.envelopes[1..].iter().map(Option::is_some));
@@ -183,10 +185,16 @@ mod tests {
             _ => false,
         };
         for n in 0..OSCILLATORS {
-            assert!(near(back.positions[n], glance.positions[n], 0.5 / 255.0), "{n}");
+            assert!(
+                near(back.positions[n], glance.positions[n], 0.5 / 255.0),
+                "{n}"
+            );
         }
         for n in 0..4 {
-            assert!(near(back.envelopes[n], glance.envelopes[n], 0.5 / 255.0), "{n}");
+            assert!(
+                near(back.envelopes[n], glance.envelopes[n], 0.5 / 255.0),
+                "{n}"
+            );
         }
         for n in 0..10 {
             assert!(near(back.lfos[n], glance.lfos[n], 1.0 / 255.0), "{n}");

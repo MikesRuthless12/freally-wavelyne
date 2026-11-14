@@ -71,7 +71,18 @@ mod tests {
             note: Some(64),
             positions: [Some(0.5), None, None],
             envelopes: [Some(1.0), None, None, Some(0.25)],
-            lfos: [None, Some(-0.5), None, None, None, None, None, None, None, None],
+            lfos: [
+                None,
+                Some(-0.5),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            ],
             cutoffs: [Some(400.0), None],
         };
         let view = WavetableLive::of(&glance);

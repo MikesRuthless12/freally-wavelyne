@@ -116,7 +116,9 @@ export function processOf(kind: ProcessKind, amount: number): ProcessBy {
 }
 
 /** Whether a process takes a number, and its range. */
-function amountOf(kind: ProcessKind): { readonly min: number; readonly max: number; readonly start: number } | null {
+function amountOf(
+  kind: ProcessKind,
+): { readonly min: number; readonly max: number; readonly start: number } | null {
   switch (kind) {
     case 'fadeEdges':
     case 'smoothWrap':
@@ -158,8 +160,13 @@ function linePath(samples: readonly number[], width: number, height: number): st
 /** ⛔ A refusal in the producer's language: the editor's keys said, anything else as it came. */
 export function useEditorError(): (error: string) => string {
   const { t } = useTranslation();
-  return (error) =>
-    error.startsWith('wavetableEditor.') ? t(error, { defaultValue: error }) : error;
+  // ⚠ One function a language: the editor's reader depends on it, and a new one each render
+  // would open the editor again each render.
+  return useCallback(
+    (error: string) =>
+      error.startsWith('wavetableEditor.') ? t(error, { defaultValue: error }) : error,
+    [t],
+  );
 }
 
 /** ⛔⛔ **The editor.** */
@@ -215,7 +222,12 @@ export function TableEditor({
   const save = async () => {
     const { value, error: refused } = await callBackendResult<ParamChanged>(
       'wavetable_editor_save',
-      { track, device, oscillator, name: name.trim() === '' ? t('wavetable.editor.defaultName', { n }) : name },
+      {
+        track,
+        device,
+        oscillator,
+        name: name.trim() === '' ? t('wavetable.editor.defaultName', { n }) : name,
+      },
     );
     setError(refused === undefined ? null : say(refused));
     if (value !== undefined) {
@@ -281,7 +293,11 @@ export function TableEditor({
 
       <FrameStrip view={view} onShow={show} />
 
-      <div className="wavelyne-wt-editor-frame-actions" role="group" aria-label={t('wavetable.editor.frameActions')}>
+      <div
+        className="wavelyne-wt-editor-frame-actions"
+        role="group"
+        aria-label={t('wavetable.editor.frameActions')}
+      >
         <IconToggle
           glyph="marker"
           size="sm"
@@ -290,13 +306,56 @@ export function TableEditor({
           on={isKey}
           onChange={(key) => run({ op: 'setKey', frame, key })}
         />
-        <IconButton glyph="add" size="sm" label={t('wavetable.editor.insert')} testId="wt-editor-insert" onClick={() => run({ op: 'insertFrame', at: frame + 1 }, frame + 1)} />
-        <IconButton glyph="copy" size="sm" label={t('wavetable.editor.duplicate')} testId="wt-editor-duplicate" onClick={() => run({ op: 'duplicateFrame', frame }, frame + 1)} />
-        <IconButton glyph="trash" size="sm" label={t('wavetable.editor.remove')} testId="wt-editor-remove" disabled={(view?.frames ?? 0) <= 1} onClick={() => run({ op: 'removeFrame', frame }, Math.max(0, frame - 1))} />
-        <IconButton glyph="savePreset" size="sm" label={t('wavetable.editor.copyFrame')} testId="wt-editor-copy" onClick={() => run({ op: 'copyFrame', frame })} />
-        <IconButton glyph="place" size="sm" label={t('wavetable.editor.pasteFrame')} testId="wt-editor-paste" onClick={() => run({ op: 'pasteFrame', frame })} />
-        <IconButton glyph="reverse" size="sm" label={t('wavetable.editor.reverseTable')} testId="wt-editor-reverse" onClick={() => run({ op: 'reverseTable' })} />
-        <IconButton glyph="reroll" size="sm" label={t('wavetable.editor.shuffle')} testId="wt-editor-shuffle" onClick={() => run({ op: 'shuffleFrames', seed: Date.now() % 1_000_000 })} />
+        <IconButton
+          glyph="add"
+          size="sm"
+          label={t('wavetable.editor.insert')}
+          testId="wt-editor-insert"
+          onClick={() => run({ op: 'insertFrame', at: frame + 1 }, frame + 1)}
+        />
+        <IconButton
+          glyph="copy"
+          size="sm"
+          label={t('wavetable.editor.duplicate')}
+          testId="wt-editor-duplicate"
+          onClick={() => run({ op: 'duplicateFrame', frame }, frame + 1)}
+        />
+        <IconButton
+          glyph="trash"
+          size="sm"
+          label={t('wavetable.editor.remove')}
+          testId="wt-editor-remove"
+          disabled={(view?.frames ?? 0) <= 1}
+          onClick={() => run({ op: 'removeFrame', frame }, Math.max(0, frame - 1))}
+        />
+        <IconButton
+          glyph="savePreset"
+          size="sm"
+          label={t('wavetable.editor.copyFrame')}
+          testId="wt-editor-copy"
+          onClick={() => run({ op: 'copyFrame', frame })}
+        />
+        <IconButton
+          glyph="place"
+          size="sm"
+          label={t('wavetable.editor.pasteFrame')}
+          testId="wt-editor-paste"
+          onClick={() => run({ op: 'pasteFrame', frame })}
+        />
+        <IconButton
+          glyph="reverse"
+          size="sm"
+          label={t('wavetable.editor.reverseTable')}
+          testId="wt-editor-reverse"
+          onClick={() => run({ op: 'reverseTable' })}
+        />
+        <IconButton
+          glyph="reroll"
+          size="sm"
+          label={t('wavetable.editor.shuffle')}
+          testId="wt-editor-shuffle"
+          onClick={() => run({ op: 'shuffleFrames', seed: Date.now() % 1_000_000 })}
+        />
         <Dropdown
           label={t('wavetable.editor.sort')}
           testId="wt-editor-sort"
@@ -312,10 +371,20 @@ export function TableEditor({
         />
       </div>
 
-      <div id={panelId} role="tabpanel" className="wavelyne-wt-editor-tool" data-testid={`wt-editor-${tool}`}>
+      <div
+        id={panelId}
+        role="tabpanel"
+        className="wavelyne-wt-editor-tool"
+        data-testid={`wt-editor-${tool}`}
+      >
         {tool === 'draw' && <DrawTool view={view} frame={frame} run={run} />}
         {tool === 'formula' && (
-          <FormulaTool frame={frame} run={run} formulas={catalogue?.formulas ?? []} held={view?.formula ?? null} />
+          <FormulaTool
+            frame={frame}
+            run={run}
+            formulas={catalogue?.formulas ?? []}
+            held={view?.formula ?? null}
+          />
         )}
         {tool === 'harmonics' && <HarmonicsTool view={view} frame={frame} run={run} />}
         {tool === 'morph' && <MorphTool frames={view?.frames ?? 0} run={run} />}
@@ -378,7 +447,11 @@ function FrameStrip({
   const points = view.frames > 0 ? view.strip.length / view.frames : 0;
   const keys = new Set(view.keys);
   return (
-    <ol className="wavelyne-wt-strip" aria-label={t('wavetable.editor.frames')} data-testid="wt-editor-strip">
+    <ol
+      className="wavelyne-wt-strip"
+      aria-label={t('wavetable.editor.frames')}
+      data-testid="wt-editor-strip"
+    >
       {Array.from({ length: view.frames }, (_, at) => (
         <li key={at}>
           <button
@@ -393,9 +466,15 @@ function FrameStrip({
             <svg viewBox={`0 0 ${String(THUMB_WIDTH)} ${String(THUMB_HEIGHT)}`} aria-hidden="true">
               <path
                 className="wavelyne-wt-strip-line"
-                d={linePath(view.strip.slice(at * points, (at + 1) * points), THUMB_WIDTH, THUMB_HEIGHT)}
+                d={linePath(
+                  view.strip.slice(at * points, (at + 1) * points),
+                  THUMB_WIDTH,
+                  THUMB_HEIGHT,
+                )}
               />
-              {keys.has(at) && <path className="wavelyne-wt-strip-key" d="M4,2 L7,5 L4,8 L1,5 Z" />}
+              {keys.has(at) && (
+                <path className="wavelyne-wt-strip-key" d="M4,2 L7,5 L4,8 L1,5 Z" />
+              )}
             </svg>
           </button>
         </li>
@@ -439,7 +518,9 @@ function DrawTool({
     stroke.current.push(at(event));
     setDrawn(
       `M${stroke.current
-        .map(([x, y]) => `${(x * DRAW_WIDTH).toFixed(1)},${(((1 - y) / 2) * DRAW_HEIGHT).toFixed(1)}`)
+        .map(
+          ([x, y]) => `${(x * DRAW_WIDTH).toFixed(1)},${(((1 - y) / 2) * DRAW_HEIGHT).toFixed(1)}`,
+        )
         .join(' L')}`,
     );
   };
@@ -545,9 +626,19 @@ function DrawTool({
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <line className="wavelyne-wt-view-zero" x1={0} x2={DRAW_WIDTH} y1={DRAW_HEIGHT / 2} y2={DRAW_HEIGHT / 2} />
+        <line
+          className="wavelyne-wt-view-zero"
+          x1={0}
+          x2={DRAW_WIDTH}
+          y1={DRAW_HEIGHT / 2}
+          y2={DRAW_HEIGHT / 2}
+        />
         {view !== null && (
-          <path className="wavelyne-wt-view-line" data-lit="true" d={linePath(view.samples, DRAW_WIDTH, DRAW_HEIGHT)} />
+          <path
+            className="wavelyne-wt-view-line"
+            data-lit="true"
+            d={linePath(view.samples, DRAW_WIDTH, DRAW_HEIGHT)}
+          />
         )}
         {drawn !== '' && <path className="wavelyne-wt-draw-stroke" d={drawn} />}
       </svg>
@@ -629,9 +720,7 @@ function FormulaTool({
           label={t('wavetable.editor.applyFormula')}
           testId="wt-editor-formula-apply"
           disabled={text.trim() === ''}
-          onClick={() =>
-            run({ op: 'formula', text, harmonics, ...(whole ? {} : { frame }) })
-          }
+          onClick={() => run({ op: 'formula', text, harmonics, ...(whole ? {} : { frame }) })}
         />
       </div>
       <p className="wavelyne-wt-note">{t('wavetable.editor.formulaHelp')}</p>
@@ -709,7 +798,13 @@ function HarmonicsTool({
 }
 
 /** ⛔ Morphing between keyframes. */
-function MorphTool({ frames, run }: { readonly frames: number; readonly run: (command: EditorCommand) => void }) {
+function MorphTool({
+  frames,
+  run,
+}: {
+  readonly frames: number;
+  readonly run: (command: EditorCommand) => void;
+}) {
   const { t } = useTranslation();
   const [by, setBy] = useState<MorphBy>('spectral');
   const [spread, setSpread] = useState(Math.max(frames, 64));
@@ -730,16 +825,44 @@ function MorphTool({ frames, run }: { readonly frames: number; readonly run: (co
         ).map(([value, label]) => ({ value, label }))}
         onChange={setBy}
       />
-      <IconButton glyph="glue" label={t('wavetable.editor.fillBetween')} testId="wt-editor-morph" onClick={() => run({ op: 'morph', by })} />
-      <IconButton glyph="erase" label={t('wavetable.editor.keepKeys')} testId="wt-editor-unmorph" onClick={() => run({ op: 'removeMorph' })} />
-      <NumberField label={t('wavetable.editor.spreadTo')} value={spread} min={2} max={256} width="6em" onCommit={setSpread} />
-      <IconButton glyph="stretch" label={t('wavetable.editor.spreadKeys')} testId="wt-editor-spread" onClick={() => run({ op: 'spreadKeys', frames: spread })} />
+      <IconButton
+        glyph="glue"
+        label={t('wavetable.editor.fillBetween')}
+        testId="wt-editor-morph"
+        onClick={() => run({ op: 'morph', by })}
+      />
+      <IconButton
+        glyph="erase"
+        label={t('wavetable.editor.keepKeys')}
+        testId="wt-editor-unmorph"
+        onClick={() => run({ op: 'removeMorph' })}
+      />
+      <NumberField
+        label={t('wavetable.editor.spreadTo')}
+        value={spread}
+        min={2}
+        max={256}
+        width="6em"
+        onCommit={setSpread}
+      />
+      <IconButton
+        glyph="stretch"
+        label={t('wavetable.editor.spreadKeys')}
+        testId="wt-editor-spread"
+        onClick={() => run({ op: 'spreadKeys', frames: spread })}
+      />
     </div>
   );
 }
 
 /** ⛔ A process over a frame or every frame. */
-function ProcessTool({ frame, run }: { readonly frame: number; readonly run: (command: EditorCommand) => void }) {
+function ProcessTool({
+  frame,
+  run,
+}: {
+  readonly frame: number;
+  readonly run: (command: EditorCommand) => void;
+}) {
   const { t } = useTranslation();
   const [kind, setKind] = useState<ProcessKind>('normaliseEach');
   const range = amountOf(kind);
@@ -752,7 +875,10 @@ function ProcessTool({ frame, run }: { readonly frame: number; readonly run: (co
         label={t('wavetable.editor.process')}
         testId="wt-editor-process-kind"
         value={kind}
-        options={PROCESSES.map((value) => ({ value, label: t(`wavetable.editor.processes.${value}`) }))}
+        options={PROCESSES.map((value) => ({
+          value,
+          label: t(`wavetable.editor.processes.${value}`),
+        }))}
         onChange={setKind}
       />
       {range !== null && (
@@ -824,13 +950,22 @@ function ImportTool({
             onChange={setMethod}
           />
           {method === 'size' && (
-            <NumberField label={t('wavetable.editor.frameSize')} value={size} min={16} max={65_536} width="7em" onCommit={setSize} />
+            <NumberField
+              label={t('wavetable.editor.frameSize')}
+              value={size}
+              min={16}
+              max={65_536}
+              width="7em"
+              onCommit={setSize}
+            />
           )}
           <IconButton
             glyph="importAudio"
             label={t('wavetable.editor.importAudio')}
             testId="wt-editor-import-audio"
-            onClick={() => onAudio(method === 'size' ? { kind: 'size', samples: size } : { kind: method })}
+            onClick={() =>
+              onAudio(method === 'size' ? { kind: 'size', samples: size } : { kind: method })
+            }
           />
         </div>
       </Group>
@@ -846,13 +981,30 @@ function ImportTool({
             ]}
             onChange={(value) => setSpectrum(value === 'spectrum')}
           />
-          <IconButton glyph="picker" label={t('wavetable.editor.importPicture')} testId="wt-editor-import-image" onClick={() => onImage(spectrum)} />
+          <IconButton
+            glyph="picker"
+            label={t('wavetable.editor.importPicture')}
+            testId="wt-editor-import-image"
+            onClick={() => onImage(spectrum)}
+          />
         </div>
       </Group>
       <Group label={t('wavetable.editor.newTable')}>
         <div className="wavelyne-wt-controls">
-          <NumberField label={t('wavetable.editor.frameCount')} value={frames} min={1} max={256} width="6em" onCommit={setFrames} />
-          <IconButton glyph="add" label={t('wavetable.editor.startNew')} testId="wt-editor-new" onClick={() => onNew(frames)} />
+          <NumberField
+            label={t('wavetable.editor.frameCount')}
+            value={frames}
+            min={1}
+            max={256}
+            width="6em"
+            onCommit={setFrames}
+          />
+          <IconButton
+            glyph="add"
+            label={t('wavetable.editor.startNew')}
+            testId="wt-editor-new"
+            onClick={() => onNew(frames)}
+          />
         </div>
       </Group>
     </div>

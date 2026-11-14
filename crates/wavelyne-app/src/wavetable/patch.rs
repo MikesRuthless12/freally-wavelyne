@@ -22,13 +22,17 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use wavelyne_dsp::device::ParamSpec;
-use wavelyne_dsp::devices::wavetable::engine::modulation::sources::{SourceId, SOURCE_IDS, SOURCE_NAMES};
 use wavelyne_dsp::devices::wavetable::engine::modulation::shape::{Point, Shape};
+use wavelyne_dsp::devices::wavetable::engine::modulation::sources::{
+    SourceId, SOURCE_IDS, SOURCE_NAMES,
+};
 use wavelyne_dsp::devices::wavetable::engine::modulation::{Matrix, Shaping, Slot};
 use wavelyne_dsp::devices::wavetable::engine::state::arpeggios::{Lane, Steps, LANES, PATTERNS};
 use wavelyne_dsp::devices::wavetable::engine::state::clips::{CLIPS, MAX_TICKS};
 use wavelyne_dsp::devices::wavetable::engine::state::granular::NO_TARGET;
-use wavelyne_dsp::devices::wavetable::engine::state::rack::{Chain, Module, Route, MAX_MODULES, MAX_ROUTES, SOURCES};
+use wavelyne_dsp::devices::wavetable::engine::state::rack::{
+    Chain, Module, Route, MAX_MODULES, MAX_ROUTES, SOURCES,
+};
 use wavelyne_dsp::devices::wavetable::engine::state::sample::Layout;
 use wavelyne_dsp::devices::wavetable::engine::state::{
     Clip, ClipNote, Layers, PatchState, SpectralImage, TuningData, MASK_POINTS, MAX_BYTES,
@@ -403,7 +407,8 @@ fn instrument_name(id: &str) -> String {
     if id.is_empty() {
         return String::new();
     }
-    wavelyne_dsp::secretarium::find(id).map_or_else(|| id.to_owned(), |found| found.name.to_owned())
+    wavelyne_dsp::secretarium::find(id)
+        .map_or_else(|| id.to_owned(), |found| found.name.to_owned())
 }
 
 /// ⛔ **A patch's data as the face shows it.**
@@ -870,7 +875,11 @@ pub enum PatchEdit {
 }
 
 /// The chain a module path's list is in, to change.
-fn chain_at<'a>(patch: &'a mut PatchState, rack: u8, band: Option<(u16, u8)>) -> Result<&'a mut Chain, String> {
+fn chain_at<'a>(
+    patch: &'a mut PatchState,
+    rack: u8,
+    band: Option<(u16, u8)>,
+) -> Result<&'a mut Chain, String> {
     let chain = patch
         .rack
         .chains
@@ -957,8 +966,8 @@ pub fn apply(patch: &mut PatchState, edit: &PatchEdit) -> Result<(), String> {
             patch.matrix = patch.matrix.remove(usize::from(*index));
         }
         PatchEdit::AddModule { rack, kind, band } => {
-            let controls = units::controls_of(kind)
-                .ok_or_else(|| "a rack cannot hold that".to_owned())?;
+            let controls =
+                units::controls_of(kind).ok_or_else(|| "a rack cannot hold that".to_owned())?;
             if kind == units::SPLIT && band.is_some() {
                 return Err("a splitter's band cannot hold another splitter".to_owned());
             }
@@ -1043,7 +1052,8 @@ pub fn apply(patch: &mut PatchState, edit: &PatchEdit) -> Result<(), String> {
                 .ok_or_else(|| "that step is past the lane's end".to_owned())?;
             let (low, high) = lane.range();
             *slot = (*value).clamp(low, high);
-            let steps = Steps::new(lane, &values).ok_or_else(|| "that step cannot hold that".to_owned())?;
+            let steps =
+                Steps::new(lane, &values).ok_or_else(|| "that step cannot hold that".to_owned())?;
             patch.arpeggios.patterns[index] = held.with(lane, steps);
         }
         PatchEdit::PatternLength {
@@ -1087,7 +1097,8 @@ pub fn apply(patch: &mut PatchState, edit: &PatchEdit) -> Result<(), String> {
             strength,
         } => {
             let at = clip_at(*clip)?;
-            patch.clips.clips[at] = patch.clips.clips[at].quantised(*grid, strength.clamp(0.0, 1.0));
+            patch.clips.clips[at] =
+                patch.clips.clips[at].quantised(*grid, strength.clamp(0.0, 1.0));
         }
         PatchEdit::LayerNames { first, second } => {
             patch.layers = Layers::new(first.trim(), second.trim())
@@ -1252,8 +1263,8 @@ pub fn tuning_gesture(
     scale: &str,
     map: Option<&str>,
 ) -> Result<Gesture, String> {
-    let scale =
-        Scale::parse(scale).map_err(|error| format!("that scale file cannot be read ({error:?})"))?;
+    let scale = Scale::parse(scale)
+        .map_err(|error| format!("that scale file cannot be read ({error:?})"))?;
     let map = map
         .map(KeyboardMap::parse)
         .transpose()
@@ -1417,7 +1428,14 @@ mod tests {
         assert!(!view.racks[0][0].unit);
         assert_eq!(view.racks[0][1].kind, units::SHIFTER);
         let first = ModulePath { module: 0, ..at };
-        apply(&mut patch, &PatchEdit::ModuleOn { at: first, on: false }).expect("off");
+        apply(
+            &mut patch,
+            &PatchEdit::ModuleOn {
+                at: first,
+                on: false,
+            },
+        )
+        .expect("off");
         apply(
             &mut patch,
             &PatchEdit::ModuleControl {
@@ -1501,7 +1519,14 @@ mod tests {
             },
         )
         .expect("a clip");
-        apply(&mut patch, &PatchEdit::TransposeClip { clip: 0, semitones: 7 }).expect("moved");
+        apply(
+            &mut patch,
+            &PatchEdit::TransposeClip {
+                clip: 0,
+                semitones: 7,
+            },
+        )
+        .expect("moved");
         assert_eq!(view_of(&patch).clips[0].notes[0].pitch, 67);
         let late = ClipNoteView { start: 400, ..note };
         assert!(apply(
@@ -1519,7 +1544,12 @@ mod tests {
     #[test]
     fn what_is_written_reads_back() {
         let mut patch = PatchState::default();
-        assign(&mut patch, SourceId::MACRO1.0, filter::index(1, filter::CUTOFF), 1.0);
+        assign(
+            &mut patch,
+            SourceId::MACRO1.0,
+            filter::index(1, filter::CUTOFF),
+            1.0,
+        );
         apply(
             &mut patch,
             &PatchEdit::DrawLfo {

@@ -163,10 +163,10 @@ pub mod timing;
 /// resampled to the device's rate for `wavelyne_audio::uisfx` — and the
 /// preference that switches them.
 pub mod uisfx;
-pub mod wavetable;
 /// ⛔ The updater's policy — TASK-128, § F-32. The one outbound connection the
 /// application shell makes, and everything that decides whether it may happen.
 pub mod update;
+pub mod wavetable;
 pub mod window;
 
 use serde::Serialize;

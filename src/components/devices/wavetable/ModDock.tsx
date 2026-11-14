@@ -49,7 +49,8 @@ export const MACRO_IDS = Array.from({ length: 8 }, (_, n) => `macro${String(n + 
 /** ⛔ The knob a point lies over, by the index its drop target carries — or `null`. */
 export function targetAt(x: number, y: number): number | null {
   // ⚠ A page with no layout (a test's) has no point to look under.
-  const under = typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null;
+  const under =
+    typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null;
   const found = under?.closest<HTMLElement>('[data-wt-dest]');
   const index = found?.dataset['wtDest'];
   return index === undefined ? null : Number(index);
@@ -136,7 +137,9 @@ function SourceChip({
           <span
             className="wavelyne-wt-chip-fill"
             data-testid={`wt-source-${String(source.id)}-level`}
-            style={{ inlineSize: `${String(Math.round(Math.max(0, Math.min(1, reading)) * 100))}%` }}
+            style={{
+              inlineSize: `${String(Math.round(Math.max(0, Math.min(1, reading)) * 100))}%`,
+            }}
           />
         </span>
       )}
@@ -157,9 +160,9 @@ export function ModDock({
   const { t } = useTranslation();
   const [more, setMore] = useState('');
   const byId = new Map(sources.map((source) => [source.id, source] as const));
-  const shown = new Set(FAMILIES.flatMap(({ first, count }) =>
-    Array.from({ length: count }, (_, n) => first + n),
-  ));
+  const shown = new Set(
+    FAMILIES.flatMap(({ first, count }) => Array.from({ length: count }, (_, n) => first + n)),
+  );
   const macros = Array.from({ length: 8 }, (_, n) => 24 + n);
   const others = sources.filter((source) => !shown.has(source.id) && !macros.includes(source.id));
   const picked = byId.get(Number(more));

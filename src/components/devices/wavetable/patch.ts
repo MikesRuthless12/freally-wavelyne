@@ -86,7 +86,10 @@ export function usePatch(track: string, device: string): Patch {
     },
     [track, device],
   );
-  const edit = useCallback((change: PatchEdit) => answered('wavetable_edit', { edit: change }), [answered]);
+  const edit = useCallback(
+    (change: PatchEdit) => answered('wavetable_edit', { edit: change }),
+    [answered],
+  );
   const ask = useCallback((command: string) => answered(command, {}), [answered]);
   return { patch, refusal, edit, ask, say: setRefusal };
 }

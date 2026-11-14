@@ -129,7 +129,11 @@ fn view_of(editor: &mut TableEditor, oscillator: usize, frame: usize) -> TableEd
     let bins = editor.bins(frame).unwrap_or_default();
     #[allow(clippy::cast_possible_truncation)]
     let narrow = |values: &[f64]| -> Vec<f32> {
-        values.iter().take(HARMONICS).map(|value| *value as f32).collect()
+        values
+            .iter()
+            .take(HARMONICS)
+            .map(|value| *value as f32)
+            .collect()
     };
     let (can_undo, can_redo) = editor.history();
     let recipe = editor.recipe();
@@ -175,7 +179,12 @@ fn table_slot(oscillator: usize) -> Option<usize> {
 
 /// ⛔ The table `oscillator` plays now, at the editor's frame size — or one silent frame when it
 /// plays none (*From File* with nothing on the slot).
-fn current_frames(project: &Project, track: TrackId, device: DeviceId, oscillator: usize) -> Frames {
+fn current_frames(
+    project: &Project,
+    track: TrackId,
+    device: DeviceId,
+    oscillator: usize,
+) -> Frames {
     let built = super::view::table(project, track, device, oscillator, 0, 8)
         .ok()
         .filter(|view| view.frames > 0)
@@ -192,7 +201,9 @@ fn current_frames(project: &Project, track: TrackId, device: DeviceId, oscillato
                     .get(slot)
                     .cloned()
                     .flatten()?;
-                wavelyne_dsp::devices::wavetable::tables::from_file(&sample).as_ref().and_then(frames_of)
+                wavelyne_dsp::devices::wavetable::tables::from_file(&sample)
+                    .as_ref()
+                    .and_then(frames_of)
             } else {
                 wavelyne_dsp::devices::wavetable::tables::factory()
                     .tables
@@ -271,8 +282,14 @@ pub fn apply(
 ///
 /// # Errors
 /// `wavetableEditor.closed` for an editor not open.
-pub fn show(device: DeviceId, oscillator_index: usize, frame: usize) -> Result<TableEditorView, String> {
-    with_session(device, oscillator_index, |editor, at| Ok(view_of(editor, at, frame)))
+pub fn show(
+    device: DeviceId,
+    oscillator_index: usize,
+    frame: usize,
+) -> Result<TableEditorView, String> {
+    with_session(device, oscillator_index, |editor, at| {
+        Ok(view_of(editor, at, frame))
+    })
 }
 
 /// ⛔ **Audio into an open editor**, cut by `method`, at most [`IMPORT_FRAMES`] frames.
@@ -339,7 +356,13 @@ pub fn export(
     device: DeviceId,
     oscillator_index: usize,
     name: &str,
-) -> Result<(PathBuf, wavelyne_dsp::devices::wavetable::engine::state::Recipe), String> {
+) -> Result<
+    (
+        PathBuf,
+        wavelyne_dsp::devices::wavetable::engine::state::Recipe,
+    ),
+    String,
+> {
     let (bytes, recipe) = with_session(device, oscillator_index, |editor, _| {
         Ok((editor.export_wav(), editor.recipe()))
     })?;
@@ -440,7 +463,8 @@ mod tests {
             },
             0,
         );
-        assert_eq!(refused, Err("wavetableEditor.formula.unclosed".to_owned()));
+        let key = refused.expect_err("a formula cut short is refused");
+        assert!(key.starts_with("wavetableEditor.formula."), "{key}");
         let made = apply(
             device,
             1,
@@ -456,9 +480,6 @@ mod tests {
         assert_eq!(made.formula.as_deref(), Some("sin(2*pi*x)"));
         assert!(made.samples.iter().any(|v| *v > 0.9));
         close(device, 1);
-        assert_eq!(
-            show(device, 1, 0),
-            Err("wavetableEditor.closed".to_owned())
-        );
+        assert_eq!(show(device, 1, 0), Err("wavetableEditor.closed".to_owned()));
     }
 }

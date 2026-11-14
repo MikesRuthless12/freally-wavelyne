@@ -75,7 +75,8 @@ mod tests {
     /// `WAVETABLE_FIXTURE_WRITE=1` after the synth's controls change, and commit it.
     #[test]
     fn the_faces_controls_fixture_is_the_rosters() {
-        let spec = wavelyne_dsp::registry::find(super::TYPE_ID).expect("the synth is on the roster");
+        let spec =
+            wavelyne_dsp::registry::find(super::TYPE_ID).expect("the synth is on the roster");
         let params: Vec<_> = spec
             .params
             .iter()

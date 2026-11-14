@@ -59,9 +59,10 @@ describe("Wavelyne Wavetable's face and the fleet's rules", () => {
     // Off: gray (the control line); off under the pointer: white; on: green, with the pointer or not.
     expect(rule('.wavelyne-wt-cell')).toMatch(/border:\s*1px solid var\(--color-ctl-line\)/);
     expect(rule('.wavelyne-wt-cell:hover:not(:disabled)')).toMatch(/var\(--color-text\)/);
-    const on = /\.wavelyne-wt-cell\[aria-pressed='true'\],\s*\.wavelyne-wt-cell\[aria-pressed='true'\]:hover:not\(:disabled\)\s*\{([^}]*)\}/.exec(
-      CSS,
-    );
+    const on =
+      /\.wavelyne-wt-cell\[aria-pressed='true'\],\s*\.wavelyne-wt-cell\[aria-pressed='true'\]:hover:not\(:disabled\)\s*\{([^}]*)\}/.exec(
+        CSS,
+      );
     expect(on?.[1]).toMatch(/background:\s*var\(--color-primary\)/);
     expect(on?.[1]).toMatch(/border-color:\s*var\(--color-primary-ink\)/);
     // ⚠ The on rule comes after the hover one, so it wins where both reach.

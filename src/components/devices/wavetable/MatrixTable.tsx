@@ -54,11 +54,19 @@ function SlotRow({
     setDraft(next);
     onEdit({ op: 'setSlot', index, slot: next });
   };
-  const sendAmount = useThrottled((amount) => onEdit({ op: 'setSlot', index, slot: { ...draft, amount } }));
-  const sendCurve = useThrottled((curve) => onEdit({ op: 'setSlot', index, slot: { ...draft, curve } }));
+  const sendAmount = useThrottled((amount) =>
+    onEdit({ op: 'setSlot', index, slot: { ...draft, amount } }),
+  );
+  const sendCurve = useThrottled((curve) =>
+    onEdit({ op: 'setSlot', index, slot: { ...draft, curve } }),
+  );
   const n = index + 1;
   return (
-    <tr className="wavelyne-wt-slot" data-testid={`wt-slot-${String(n)}`} data-bypass={draft.bypass ? 'true' : undefined}>
+    <tr
+      className="wavelyne-wt-slot"
+      data-testid={`wt-slot-${String(n)}`}
+      data-bypass={draft.bypass ? 'true' : undefined}
+    >
       <th scope="row" className="wavelyne-wt-slot-number">
         {n}
       </th>
@@ -196,7 +204,9 @@ function SlotRow({
               defaultValue={0}
               step={1}
               size={32}
-              format={(v) => (Math.round(v) === 0 ? t('wavetable.matrix.noSteps') : String(Math.round(v)))}
+              format={(v) =>
+                Math.round(v) === 0 ? t('wavetable.matrix.noSteps') : String(Math.round(v))
+              }
               onChange={(v) => set({ quantize: Math.round(v) })}
             />
             <Knob

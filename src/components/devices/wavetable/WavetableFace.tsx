@@ -139,7 +139,8 @@ export function WavetableFace({ track, device, params, onParam }: Props) {
   );
   // ⚠ The shapes are read again when a control or the patch moves (an LFO's drawing).
   const revision = useMemo(
-    () => `${params.map((param) => param.value).join(',')}|${String(patch?.drawn.flat().length ?? 0)}`,
+    () =>
+      `${params.map((param) => param.value).join(',')}|${String(patch?.drawn.flat().length ?? 0)}`,
     [params, patch],
   );
   const curves = useCurves(track, device, revision);

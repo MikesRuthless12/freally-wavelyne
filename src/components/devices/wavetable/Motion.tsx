@@ -38,7 +38,11 @@ import { useLive } from './live';
 import { MatrixTable } from './MatrixTable';
 import { Blocks } from './Sources';
 
-type Page = 'envelopes' | 'lfos' | 'msegs' | 'randoms' | 'maths' | 'trackers' | 'matrix' | 'variation';
+type Page =
+  'envelopes' | 'lfos' | 'msegs' | 'randoms' | 'maths' | 'trackers' | 'matrix' | 'variation';
+
+/** ⚠ One empty drawing, so an LFO with none is not a new list each render. */
+const UNDRAWN: readonly ShapePointView[] = [];
 
 /** The LFO shape the face draws by hand (its place in `LFO_SHAPES`). */
 const DRAWN_SHAPE = 'Drawn';
@@ -227,7 +231,7 @@ function Lfo({
       {drawn && (
         <LfoDraw
           n={n}
-          points={patch?.drawn[n - 1] ?? []}
+          points={patch?.drawn[n - 1] ?? UNDRAWN}
           onDraw={(points) => void edit({ op: 'drawLfo', lfo: n - 1, points: [...points] })}
         />
       )}
@@ -254,7 +258,12 @@ function Units({
   return (
     <div className="wavelyne-wt-blocks" data-testid={testId}>
       {Array.from({ length: UNITS }, (_, at) => (
-        <Cluster key={at} label={label(at + 1)} ids={ids(at + 1)} testId={`${testId}-${String(at + 1)}`} />
+        <Cluster
+          key={at}
+          label={label(at + 1)}
+          ids={ids(at + 1)}
+          testId={`${testId}-${String(at + 1)}`}
+        />
       ))}
     </div>
   );
@@ -306,7 +315,12 @@ export function MotionSection({
           ] as const
         ).map(([value, label]) => ({ value, label, panelId }))}
       />
-      <div id={panelId} role="tabpanel" className="wavelyne-wt-page" data-testid={`wt-motion-${page}`}>
+      <div
+        id={panelId}
+        role="tabpanel"
+        className="wavelyne-wt-page"
+        data-testid={`wt-motion-${page}`}
+      >
         {page === 'envelopes' && (
           <>
             <Tabs
@@ -346,10 +360,18 @@ export function MotionSection({
           </>
         )}
         {page === 'randoms' && (
-          <Units label={(n) => t('wavetable.motion.randomN', { n })} ids={randomIds} testId="wt-randoms" />
+          <Units
+            label={(n) => t('wavetable.motion.randomN', { n })}
+            ids={randomIds}
+            testId="wt-randoms"
+          />
         )}
         {page === 'maths' && (
-          <Units label={(n) => t('wavetable.motion.mathN', { n })} ids={mathIds} testId="wt-maths" />
+          <Units
+            label={(n) => t('wavetable.motion.mathN', { n })}
+            ids={mathIds}
+            testId="wt-maths"
+          />
         )}
         {page === 'trackers' && (
           <Units

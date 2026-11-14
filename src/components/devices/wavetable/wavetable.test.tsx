@@ -50,7 +50,7 @@ const TABLE: TableView = {
   frames: 4,
   shown: [0, 1, 2, 3],
   points: 8,
-  samples: Array.from({ length: 32 }, (_, i) => Math.sin((i % 8) / 8 * Math.PI * 2)),
+  samples: Array.from({ length: 32 }, (_, i) => Math.sin(((i % 8) / 8) * Math.PI * 2)),
 };
 
 const CATALOGUE: WavetableCatalogue = {
@@ -115,9 +115,7 @@ beforeEach(() => {
     if (command === 'device_samples') return Promise.resolve([] as never);
     return Promise.resolve(undefined as never);
   });
-  vi.mocked(callBackendResult).mockImplementation(() =>
-    Promise.resolve({ value: patch as never }),
-  );
+  vi.mocked(callBackendResult).mockImplementation(() => Promise.resolve({ value: patch as never }));
 });
 
 afterEach(() => {
@@ -136,9 +134,7 @@ async function settle() {
 }
 
 async function shown(params = PARAMS, onParam = vi.fn()) {
-  const view = render(
-    <WavetableFace track="t1" device="d1" params={params} onParam={onParam} />,
-  );
+  const view = render(<WavetableFace track="t1" device="d1" params={params} onParam={onParam} />);
   await settle();
   return { onParam, ...view };
 }
@@ -165,17 +161,26 @@ describe("Wavelyne Wavetable's face", () => {
     expect(rail.getAttribute('aria-orientation')).toBe('vertical');
     expect(within(rail).getAllByRole('tab')).toHaveLength(7);
     expect(screen.getByTestId('wt-dock')).toBeTruthy();
-    for (let n = 1; n <= 8; n += 1) expect(screen.getByTestId(`wt-param-macro${String(n)}`)).toBeTruthy();
+    for (let n = 1; n <= 8; n += 1)
+      expect(screen.getByTestId(`wt-param-macro${String(n)}`)).toBeTruthy();
   });
 
   it('⛔⛔ draws every one of its controls somewhere, each reachable', async () => {
     const seen = new Set<string>();
     const kinds = ['0', '1', '2', '3', '4'];
     for (const kind of kinds) {
-      const params = paramsWith({ osc1_kind: Number(kind), osc2_kind: Number(kind), osc3_kind: Number(kind) });
+      const params = paramsWith({
+        osc1_kind: Number(kind),
+        osc2_kind: Number(kind),
+        osc3_kind: Number(kind),
+      });
       const view = await shown(params);
       for (const source of ['osc1', 'osc2', 'osc3', 'sub', 'noise']) {
-        await press(within(screen.getByTestId('wt-sources-which')).getAllByRole('radio')[['osc1', 'osc2', 'osc3', 'sub', 'noise'].indexOf(source)] as HTMLElement);
+        await press(
+          within(screen.getByTestId('wt-sources-which')).getAllByRole('radio')[
+            ['osc1', 'osc2', 'osc3', 'sub', 'noise'].indexOf(source)
+          ] as HTMLElement,
+        );
         drawn().forEach((id) => seen.add(id));
       }
       if (kind === '0') {
@@ -184,7 +189,15 @@ describe("Wavelyne Wavetable's face", () => {
           drawn().forEach((id) => seen.add(id));
         }
         await press(screen.getByTestId('wt-sections-motion'));
-        for (const page of ['envelopes', 'lfos', 'msegs', 'randoms', 'maths', 'trackers', 'variation']) {
+        for (const page of [
+          'envelopes',
+          'lfos',
+          'msegs',
+          'randoms',
+          'maths',
+          'trackers',
+          'variation',
+        ]) {
           await press(screen.getByTestId(`wt-motion-pages-${page}`));
           drawn().forEach((id) => seen.add(id));
           if (page === 'envelopes') {
@@ -222,7 +235,9 @@ describe("Wavelyne Wavetable's face", () => {
 
   it('⛔ switches a source on with its toggle', async () => {
     const { onParam } = await shown();
-    await press(within(screen.getByTestId('wt-sources-which')).getAllByRole('radio')[1] as HTMLElement);
+    await press(
+      within(screen.getByTestId('wt-sources-which')).getAllByRole('radio')[1] as HTMLElement,
+    );
     const toggle = screen.getByTestId('wt-param-osc2_on');
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
     await press(toggle);
@@ -253,35 +268,76 @@ describe("Wavelyne Wavetable's face", () => {
     });
     await shown();
     const ring = screen.getByTestId(`wt-ring-${String(at('osc1_position'))}`);
-    expect(ring.getAttribute('aria-label')).toContain('LFO 1');
+    // ⚠ One tick a route, upward for a positive depth; its words name the source (in a catalogue
+    // the merged fragment carries, so the test reads the shape).
+    const ticks = ring.querySelectorAll('.wavelyne-wt-ring-tick');
+    expect(ticks).toHaveLength(1);
+    expect(ticks[0]?.getAttribute('data-sign')).toBe('up');
+    expect(ring.getAttribute('aria-label')).toBeTruthy();
   });
 });
 
 describe('the table, drawn our way', () => {
   it('draws nothing but a sentence before its table arrives', () => {
-    render(<WaveView view={null} oscillator={0} position={0} playing={undefined} mode="3d" onPosition={vi.fn()} />);
+    render(
+      <WaveView
+        view={null}
+        oscillator={0}
+        position={0}
+        playing={undefined}
+        mode="3d"
+        onPosition={vi.fn()}
+      />,
+    );
     expect(screen.getByTestId('wt-view-1-empty')).toBeTruthy();
     expect(document.querySelector('path')).toBeNull();
   });
 
   it('draws every frame of its table, the one it reads lit; the voice’s mark only while one sounds', () => {
     const { rerender } = render(
-      <WaveView view={TABLE} oscillator={0} position={1} playing={undefined} mode="3d" onPosition={vi.fn()} />,
+      <WaveView
+        view={TABLE}
+        oscillator={0}
+        position={1}
+        playing={undefined}
+        mode="3d"
+        onPosition={vi.fn()}
+      />,
     );
     expect(document.querySelectorAll('[data-frame]')).toHaveLength(4);
-    expect(screen.getByTestId('wt-view-1-lit').closest('[data-frame]')?.getAttribute('data-frame')).toBe('3');
+    expect(
+      screen.getByTestId('wt-view-1-lit').closest('[data-frame]')?.getAttribute('data-frame'),
+    ).toBe('3');
     expect(screen.getByTestId('wt-view-1-knob')).toBeTruthy();
     expect(screen.queryByTestId('wt-view-1-voice')).toBeNull();
     rerender(
-      <WaveView view={TABLE} oscillator={0} position={1} playing={0} mode="3d" onPosition={vi.fn()} />,
+      <WaveView
+        view={TABLE}
+        oscillator={0}
+        position={1}
+        playing={0}
+        mode="3d"
+        onPosition={vi.fn()}
+      />,
     );
     expect(screen.getByTestId('wt-view-1-voice')).toBeTruthy();
-    expect(screen.getByTestId('wt-view-1-lit').closest('[data-frame]')?.getAttribute('data-frame')).toBe('0');
+    expect(
+      screen.getByTestId('wt-view-1-lit').closest('[data-frame]')?.getAttribute('data-frame'),
+    ).toBe('0');
   });
 
   it('draws one frame in two dimensions, and scrubs its position through the door', () => {
     const onPosition = vi.fn();
-    render(<WaveView view={TABLE} oscillator={1} position={0.5} playing={undefined} mode="2d" onPosition={onPosition} />);
+    render(
+      <WaveView
+        view={TABLE}
+        oscillator={1}
+        position={0.5}
+        playing={undefined}
+        mode="2d"
+        onPosition={onPosition}
+      />,
+    );
     const frame = screen.getByTestId('wt-view-2-frame');
     expect(frame.querySelector('path')?.getAttribute('d')).toMatch(/^M/);
     fireEvent.pointerDown(frame, { button: 0, clientY: 100, pointerId: 1 });
@@ -377,7 +433,10 @@ describe('the dock', () => {
     const target = screen.getByTestId('target');
     // ⚠ jsdom lays nothing out: the point under the pointer is the knob, by hand.
     if (typeof document.elementFromPoint !== 'function') {
-      Object.defineProperty(document, 'elementFromPoint', { value: () => null, configurable: true });
+      Object.defineProperty(document, 'elementFromPoint', {
+        value: () => null,
+        configurable: true,
+      });
     }
     const spy = vi.spyOn(document, 'elementFromPoint').mockReturnValue(target);
     const chip = screen.getByTestId('wt-source-8');

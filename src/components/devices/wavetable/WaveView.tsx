@@ -1,6 +1,6 @@
 /**
  * ⛔⛔ **AN OSCILLATOR'S TABLE, IN THREE DIMENSIONS AND IN TWO** — TASK-674 (*"the 3-D wavetable
- * view drawn our way"*). The geometry is `waveview.ts`'; this draws it in a recessed display
+ * view drawn our way"*). The geometry is `stack.ts`'; this draws it in a recessed display
  * window, in the display's own inks.
  *
  * - **The stack**: every drawn frame a ridge stepped back up to the left; the frame the
@@ -32,7 +32,7 @@ import {
   rail,
   railAt,
   ridges,
-} from './waveview';
+} from './stack';
 
 /** How many frames the stack draws at most, and the points each. */
 const STACK_FRAMES = 48;

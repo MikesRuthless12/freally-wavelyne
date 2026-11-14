@@ -10,8 +10,8 @@ use crate::filter::{self, FilterSettings, Kind};
 use crate::modulation::envelope::{EnvelopeMode, EnvelopeTimes};
 use crate::modulation::lfo::{Direction, Lfo, LfoMode, LfoShape, LfoTime};
 use crate::modulation::{Envelope, ModData};
-use crate::params::modulation::{self as mp, env, lfo as lfo_field};
 use crate::params::filter as filter_params;
+use crate::params::modulation::{self as mp, env, lfo as lfo_field};
 use crate::Engine;
 
 /// A control's value, its default where `params` is short.
@@ -20,7 +20,11 @@ fn read(params: &[f64], index: usize) -> f64 {
         .get(index)
         .copied()
         .filter(|value| value.is_finite())
-        .unwrap_or_else(|| crate::params::PARAMS.get(index).map_or(0.0, |def| def.default))
+        .unwrap_or_else(|| {
+            crate::params::PARAMS
+                .get(index)
+                .map_or(0.0, |def| def.default)
+        })
 }
 
 /// A selector's index from its value.
@@ -203,7 +207,12 @@ mod tests {
         let mut p = params::defaults();
         let data = ModData::default();
         let sine = lfo_cycle(&p, &data, 0, 64);
-        assert!(sine[0].abs() < 1e-9 && sine[16] > 0.99, "{} {}", sine[0], sine[16]);
+        assert!(
+            sine[0].abs() < 1e-9 && sine[16] > 0.99,
+            "{} {}",
+            sine[0],
+            sine[16]
+        );
         set(&mut p, mp::lfo(0, lfo_field::PHASE), 90.0);
         let turned = lfo_cycle(&p, &data, 0, 64);
         assert!(turned[0] > 0.99, "{}", turned[0]);
@@ -222,7 +231,11 @@ mod tests {
     fn a_filter_curve_is_its_models_response() {
         let engine = Engine::new();
         let mut p = params::defaults();
-        set(&mut p, filter_params::index(0, filter_params::CUTOFF), 1_000.0);
+        set(
+            &mut p,
+            filter_params::index(0, filter_params::CUTOFF),
+            1_000.0,
+        );
         let freqs = [50.0, 1_000.0, 10_000.0];
         let curve = filter_curve(&engine, &p, 0, &freqs, 48_000.0);
         let main = curve.main.expect("a low pass has a response");
@@ -236,7 +249,13 @@ mod tests {
             .iter()
             .position(|kind| kind.kind == Kind::Nominal)
             .expect("a nominal type");
-        set(&mut p, filter_params::index(0, filter_params::TYPE), nominal as f64);
-        assert!(filter_curve(&engine, &p, 0, &freqs, 48_000.0).main.is_none());
+        set(
+            &mut p,
+            filter_params::index(0, filter_params::TYPE),
+            nominal as f64,
+        );
+        assert!(filter_curve(&engine, &p, 0, &freqs, 48_000.0)
+            .main
+            .is_none());
     }
 }

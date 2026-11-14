@@ -152,8 +152,7 @@ pub fn frames_shown(frames: usize, most: usize) -> Vec<u16> {
     (0..most)
         .map(|at| {
             #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-            let frame =
-                (at as f64 * (frames - 1) as f64 / (most - 1) as f64).round() as usize;
+            let frame = (at as f64 * (frames - 1) as f64 / (most - 1) as f64).round() as usize;
             u16::try_from(frame).unwrap_or(u16::MAX)
         })
         .collect()
@@ -189,7 +188,12 @@ fn table_of(
     oscillator: usize,
 ) -> (String, String, Option<Arc<Wavetable>>) {
     let params = controls_of(device);
-    let selector = choice(params.get(osc::index(oscillator, osc::TABLE)).copied().unwrap_or(1.0));
+    let selector = choice(
+        params
+            .get(osc::index(oscillator, osc::TABLE))
+            .copied()
+            .unwrap_or(1.0),
+    );
     if selector == 0 {
         let Some(slot) = table_slot(oscillator) else {
             return ("none".to_owned(), String::new(), None);
@@ -311,7 +315,9 @@ pub fn curves(project: &Project, track: TrackId, device: DeviceId) -> Result<Cur
         .map(|n| narrow(&face::lfo_cycle(&params, &data, n, LFO_POINTS)))
         .collect();
     let freqs = curve_freqs();
-    let engine = curve_engine().lock().unwrap_or_else(PoisonError::into_inner);
+    let engine = curve_engine()
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
     let filters = (0..2)
         .map(|unit| {
             let curve = face::filter_curve(&engine, &params, unit, &freqs, RATE);

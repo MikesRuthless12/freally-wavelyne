@@ -19,7 +19,8 @@ use crate::{
 /// The largest scale or keyboard-map file read, bytes.
 const MOST_TUNING_BYTES: u64 = 256 * 1024;
 /// The largest picture read, bytes (the decoder's own bound).
-const MOST_PICTURE_BYTES: u64 = wavelyne_dsp::devices::wavetable::spectral::image::MAX_FILE_BYTES as u64;
+const MOST_PICTURE_BYTES: u64 =
+    wavelyne_dsp::devices::wavetable::spectral::image::MAX_FILE_BYTES as u64;
 
 /// A file read whole, if it is no larger than `most` bytes.
 fn read_bounded(path: &std::path::Path, most: u64) -> Result<Vec<u8>, String> {
@@ -38,7 +39,9 @@ fn patch_now(
     track: wavelyne_project::TrackId,
     device: wavelyne_project::id::DeviceId,
 ) -> Result<PatchView, String> {
-    with_session(project, |session| patch::view(session.project(), track, device))?
+    with_session(project, |session| {
+        patch::view(session.project(), track, device)
+    })?
 }
 
 /// ⛔ **The synth now** — its voices and the newest one's positions, envelopes, LFOs and
@@ -79,7 +82,9 @@ pub fn wavetable_curves(
     device: String,
 ) -> Result<CurvesView, String> {
     let (track, device) = (parse_track(&track)?, parse_device(&device)?);
-    with_session(&project, |session| view::curves(session.project(), track, device))?
+    with_session(&project, |session| {
+        view::curves(session.project(), track, device)
+    })?
 }
 
 /// ⛔ **The patch's own data, as the face shows it.**
@@ -181,7 +186,13 @@ pub fn wavetable_editor_open(
 ) -> Result<TableEditorView, String> {
     let (track, device) = (parse_track(&track)?, parse_device(&device)?);
     let snapshot = with_session(&project, |session| session.project().clone())?;
-    editor::open(&snapshot, track, device, oscillator as usize, frame as usize)
+    editor::open(
+        &snapshot,
+        track,
+        device,
+        oscillator as usize,
+        frame as usize,
+    )
 }
 
 /// ⛔ **A command to the editor** — its view after, or the refusal's key.

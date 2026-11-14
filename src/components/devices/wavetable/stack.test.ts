@@ -15,7 +15,7 @@ import {
   rail,
   railAt,
   ridges,
-} from './waveview';
+} from './stack';
 
 /** A table of `frames` frames, each `points` long, frame `f` a constant `f / 10`. */
 function table(frames: number, points = 4, shown?: readonly number[]): TableView {
@@ -45,7 +45,9 @@ describe('the stack', () => {
   it('is painted back first, each ridge from its own samples', () => {
     const drawn = ridges(table(3));
     expect(drawn.map((ridge) => ridge.frame)).toEqual([2, 1, 0]);
-    expect(drawn.every((ridge) => ridge.line.startsWith('M') && ridge.body.endsWith('Z'))).toBe(true);
+    expect(drawn.every((ridge) => ridge.line.startsWith('M') && ridge.body.endsWith('Z'))).toBe(
+      true,
+    );
   });
 
   it('steps back up and to the left: our way, never the reference’s', () => {

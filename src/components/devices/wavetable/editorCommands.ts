@@ -8,14 +8,7 @@
 export type MirrorBy = 'none' | 'mirrored' | 'inverted';
 export type SegmentBy = 'line' | 'hold' | 'smooth';
 export type ToolBy =
-  | 'flat'
-  | 'sine'
-  | 'halfSine'
-  | 'quarterRise'
-  | 'quarterFall'
-  | 'slopeUp'
-  | 'slopeDown'
-  | 'noise';
+  'flat' | 'sine' | 'halfSine' | 'quarterRise' | 'quarterFall' | 'slopeUp' | 'slopeDown' | 'noise';
 export type SortBy = 'brightness' | 'loudness' | 'fundamental' | 'richness';
 export type MorphBy = 'crossfade' | 'spectral' | 'aligned' | 'magnitudes' | 'harmonic';
 

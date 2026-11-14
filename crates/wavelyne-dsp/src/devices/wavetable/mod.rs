@@ -106,7 +106,6 @@ const TABLE_SLOTS: [&str; OSCILLATORS] = ["osc1_table", "osc2_table", "osc3_tabl
 /// ⛔ The Sample and Granular kinds' slots' ids, oscillator by oscillator (TASK-664/665).
 const SAMPLE_KIND_SLOTS: [&str; OSCILLATORS] = ["osc1_sample", "osc2_sample", "osc3_sample"];
 
-
 /// ⛔ The device.
 pub struct Wavetable {
     /// Every control, clamped once.

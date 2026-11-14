@@ -123,7 +123,9 @@ function PatternEditor({
           max={32}
           width="5em"
           testId="wt-pattern-length"
-          onCommit={(length) => void edit({ op: 'patternLength', pattern: index, lane: laneAt, length })}
+          onCommit={(length) =>
+            void edit({ op: 'patternLength', pattern: index, lane: laneAt, length })
+          }
         />
       </div>
       <div className="wavelyne-wt-steps" data-testid="wt-pattern-steps" data-lane={lane.key}>
@@ -134,7 +136,10 @@ function PatternEditor({
               type="button"
               className="wavelyne-wt-step"
               data-state={value === 0 ? 'rest' : value === 2 ? 'tie' : 'note'}
-              aria-label={t('wavetable.sequence.stepIs', { n: step + 1, what: triggerWord(t, value) })}
+              aria-label={t('wavetable.sequence.stepIs', {
+                n: step + 1,
+                what: triggerWord(t, value),
+              })}
               data-testid={`wt-pattern-step-${String(step + 1)}`}
               onClick={() => send(step, nextTrigger(value))}
             >
@@ -157,7 +162,9 @@ function PatternEditor({
               <span
                 className="wavelyne-wt-step-fill"
                 aria-hidden="true"
-                style={{ blockSize: `${String(Math.round(((value - lane.min) / (lane.max - lane.min)) * 100))}%` }}
+                style={{
+                  blockSize: `${String(Math.round(((value - lane.min) / (lane.max - lane.min)) * 100))}%`,
+                }}
               />
             </span>
           ),
@@ -233,12 +240,53 @@ function ClipEditor({
             );
           }}
         />
-        <IconButton glyph="stepLess" size="sm" label={t('wavetable.sequence.down')} testId="wt-clip-down" onClick={() => void edit({ op: 'transposeClip', clip: index, semitones: -1 })} />
-        <IconButton glyph="stepMore" size="sm" label={t('wavetable.sequence.up')} testId="wt-clip-up" onClick={() => void edit({ op: 'transposeClip', clip: index, semitones: 1 })} />
-        <IconButton glyph="quantize" size="sm" label={t('wavetable.sequence.quantise')} testId="wt-clip-quantise" onClick={() => void edit({ op: 'quantiseClip', clip: index, grid: SIXTEENTH, strength: 1 })} />
-        <IconButton glyph="trash" size="sm" label={t('wavetable.sequence.clear')} testId="wt-clip-clear" disabled={clip.notes.length === 0} onClick={() => set([])} />
-        <IconButton glyph="zoomOut" size="sm" label={t('wavetable.sequence.lower')} testId="wt-clip-lower" disabled={base <= 0} onClick={() => setBase((b) => Math.max(0, b - 12))} />
-        <IconButton glyph="zoomIn" size="sm" label={t('wavetable.sequence.higher')} testId="wt-clip-higher" disabled={base + ROWS > 127} onClick={() => setBase((b) => Math.min(127 - ROWS + 1, b + 12))} />
+        <IconButton
+          glyph="stepLess"
+          size="sm"
+          label={t('wavetable.sequence.down')}
+          testId="wt-clip-down"
+          onClick={() => void edit({ op: 'transposeClip', clip: index, semitones: -1 })}
+        />
+        <IconButton
+          glyph="stepMore"
+          size="sm"
+          label={t('wavetable.sequence.up')}
+          testId="wt-clip-up"
+          onClick={() => void edit({ op: 'transposeClip', clip: index, semitones: 1 })}
+        />
+        <IconButton
+          glyph="quantize"
+          size="sm"
+          label={t('wavetable.sequence.quantise')}
+          testId="wt-clip-quantise"
+          onClick={() =>
+            void edit({ op: 'quantiseClip', clip: index, grid: SIXTEENTH, strength: 1 })
+          }
+        />
+        <IconButton
+          glyph="trash"
+          size="sm"
+          label={t('wavetable.sequence.clear')}
+          testId="wt-clip-clear"
+          disabled={clip.notes.length === 0}
+          onClick={() => set([])}
+        />
+        <IconButton
+          glyph="zoomOut"
+          size="sm"
+          label={t('wavetable.sequence.lower')}
+          testId="wt-clip-lower"
+          disabled={base <= 0}
+          onClick={() => setBase((b) => Math.max(0, b - 12))}
+        />
+        <IconButton
+          glyph="zoomIn"
+          size="sm"
+          label={t('wavetable.sequence.higher')}
+          testId="wt-clip-higher"
+          disabled={base + ROWS > 127}
+          onClick={() => setBase((b) => Math.min(127 - ROWS + 1, b + 12))}
+        />
       </div>
       <div
         className="wavelyne-wt-clip-grid"
@@ -262,7 +310,10 @@ function ClipEditor({
                       type="button"
                       className="wavelyne-wt-cell"
                       aria-pressed={on}
-                      aria-label={t('wavetable.sequence.cell', { pitch: pitchName(pitch), step: column + 1 })}
+                      aria-label={t('wavetable.sequence.cell', {
+                        pitch: pitchName(pitch),
+                        step: column + 1,
+                      })}
                       data-beat={column % 4 === 0 ? 'true' : undefined}
                       data-testid={`wt-clip-cell-${String(pitch)}-${String(column + 1)}`}
                       onClick={() => set(toggled(clip.notes, column, pitch))}

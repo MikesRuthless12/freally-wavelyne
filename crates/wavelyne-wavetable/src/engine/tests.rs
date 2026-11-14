@@ -638,7 +638,10 @@ fn the_glance_reads_the_newest_voice_and_nothing_that_does_not_run() {
     assert_eq!(glance.positions[1], None, "oscillator 2 is off");
     assert!(glance.envelopes[0].is_some_and(|level| level > 0.5));
     assert_eq!(glance.envelopes[1], None, "envelope 2 runs for nothing");
-    assert!(glance.lfos.iter().all(Option::is_none), "nothing reads an LFO");
+    assert!(
+        glance.lfos.iter().all(Option::is_none),
+        "nothing reads an LFO"
+    );
     assert_eq!(glance.cutoffs[0], None, "filter 1 is off");
     assert!(glance.cutoffs[1].is_some_and(|hz| hz > 20.0));
 

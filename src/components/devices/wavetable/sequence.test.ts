@@ -27,7 +27,10 @@ describe('a clip cell', () => {
 
   it('turns on a sixteenth at full length, and off without touching the others', () => {
     const on = toggled([NOTE], 2, 67);
-    expect(on).toEqual([NOTE, { start: SIXTEENTH * 2, length: SIXTEENTH, pitch: 67, velocity: 100 }]);
+    expect(on).toEqual([
+      NOTE,
+      { start: SIXTEENTH * 2, length: SIXTEENTH, pitch: 67, velocity: 100 },
+    ]);
     expect(toggled(on, 2, 67)).toEqual([NOTE]);
     expect(toggled([NOTE], 0, 60)).toEqual([]);
   });
