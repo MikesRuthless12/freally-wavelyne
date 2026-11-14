@@ -945,8 +945,7 @@ impl StockDevice for Plate {
             }
             let out = if twin {
                 let mut sides = [0.0_f64; CHANNELS];
-                for sheet in 0..2 {
-                    let point = points[sheet];
+                for (sheet, (side, &point)) in sides.iter_mut().zip(&points).enumerate() {
                     let into = [
                         self.channels[sheet][0].feed_tank(point * (1.0 - driver * 0.5), predelay),
                         self.channels[sheet][1].feed_tank(point * (1.0 + driver * 0.5), predelay),
@@ -958,7 +957,7 @@ impl StockDevice for Plate {
                         self.phase,
                     );
                     // ⚠ Each sheet heard from its own side's pickup.
-                    sides[sheet] = heard[sheet];
+                    *side = heard[sheet];
                 }
                 sides
             } else {

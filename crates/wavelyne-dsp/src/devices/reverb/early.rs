@@ -454,11 +454,7 @@ impl Shaped {
         let natural = crate::level::from_db(natural_db);
         let reverse = crate::level::from_db(-30.0 * (1.0 - at));
         if shape >= 0.0 {
-            (1.0 - shape)
-                .mul_add(1.0, shape * natural)
-                .min(1.0)
-                .max(0.0)
-                .mul_add(1.0, 0.0)
+            shape.mul_add(natural, 1.0 - shape).clamp(0.0, 1.0)
         } else {
             (1.0 + shape).mul_add(1.0, -shape * reverse)
         }
@@ -539,7 +535,7 @@ mod tests {
 
     #[test]
     fn every_pattern_is_unit_energy_and_spread_decorrelates() {
-        for pattern in 0..PATTERNS.len() {
+        for (pattern, shape) in PATTERNS.iter().enumerate() {
             let mut early = Early::new();
             early.design(pattern, 1);
             for side in 0..2 {
@@ -562,7 +558,7 @@ mod tests {
                     (early.taps[0][*index].seconds - early.taps[1][*index].seconds).abs() > 1e-6
                 })
                 .count();
-            assert!(apart > 0 || PATTERNS[pattern].jitter == 0.0, "{pattern}");
+            assert!(apart > 0 || shape.jitter == 0.0, "{pattern}");
         }
     }
 }

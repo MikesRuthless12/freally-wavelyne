@@ -971,8 +971,8 @@ impl StockDevice for Reverb {
             let mut into = [0.0_f64; CHANNELS];
             let mut early = [0.0_f64; CHANNELS];
             let mut echoed = [0.0_f64; CHANNELS];
-            for channel in 0..CHANNELS {
-                let mut write = source[channel];
+            for (channel, &sample) in source.iter().enumerate() {
+                let mut write = sample;
                 if early_feedback > 0.0 {
                     write = bound_feedback(early_feedback.mul_add(self.early_last[channel], write));
                 }
@@ -983,8 +983,8 @@ impl StockDevice for Reverb {
                 early =
                     self.early
                         .read(lines, early_base, early_size, voicing.drifting_early, rate);
-                for channel in 0..CHANNELS {
-                    let mut sample = early[channel];
+                for (channel, slot) in early.iter_mut().enumerate() {
+                    let mut sample = *slot;
                     if voicing.early_diffused {
                         for stage in &mut self.early_diffusers[channel] {
                             sample = stage.process(sample);
@@ -994,7 +994,7 @@ impl StockDevice for Reverb {
                         sample = self.early_tone[channel].process(sample);
                     }
                     self.early_last[channel] = sample;
-                    early[channel] = sample;
+                    *slot = sample;
                 }
             }
             if !echo_taps.is_empty() {
@@ -1953,6 +1953,91 @@ mod tests {
         let (_, levelled_all) = top(&levelled);
         assert!(levelled_all > shut_all, "Auto Gain gave nothing back");
         let _ = open_all;
+    }
+
+    #[test]
+    #[ignore = "a measurement to read, not a gate: run by hand on a quiet machine"]
+    fn print_what_the_reverbs_cost_at_their_heaviest() {
+        // ⚠ TASK-655 holds the budgets; this prints the three at their heaviest
+        // — every section switched on, the longest lines, twin plates, a
+        // chamber with its tape running — per 128-frame block at 48 kHz.
+        use crate::devices::reverb::plate as p;
+        let room = registry::find("room").expect("on the roster");
+        let r = |id: &str| room.index_of(id).expect("a room control");
+        let cases: [(&str, Vec<(usize, f64)>); 3] = [
+            (
+                "reverb",
+                vec![
+                    (MODE, 7.0),
+                    (ERA, 2.0),
+                    (reverb_device::SIZE, 60.0),
+                    (ATTACK, 2_000.0),
+                    (EARLY_FEEDBACK, 50.0),
+                    (DUCK, 12.0),
+                    (COMPRESSION, 50.0),
+                    (DE_ESS, 50.0),
+                    (AUTO_GATE, 1.0),
+                    (INPUT_ECHOES, 5.0),
+                    (OUTPUT_ECHOES, 50.0),
+                    (OUTPUT_CHORUS, 50.0),
+                    (SWEEP, 2.0),
+                    (DRIVE, 6.0),
+                    (ANALOG, 1.0),
+                    (INPUT_MOTION, 50.0),
+                    (DECAY_EQ, 1.0),
+                    (DECAY_EQ + 4, 2.0),
+                    (DECAY_EQ + 8, 3.0),
+                    (DECAY_EQ + 12, 1.0),
+                    (DECAY_EQ + 16, 4.0),
+                    (DECAY_EQ + 20, 1.0),
+                    (POST_EQ, 4.0),
+                    (POST_EQ + 4, 6.0),
+                    (POST_EQ + 6, 5.0),
+                    (POST_EQ + 10, 6.0),
+                    (POST_EQ + 12, 1.0),
+                    (POST_EQ + 14, 6.0),
+                    (POST_EQ + 18, 1.0),
+                    (POST_EQ + 24, 2.0),
+                    (POST_EQ + 30, 3.0),
+                ],
+            ),
+            (
+                "plate",
+                vec![
+                    (p::INPUTS, 2.0),
+                    (p::PREAMP, 3.0),
+                    (p::WARBLE, 50.0),
+                    (p::NOISE, -60.0),
+                    (p::LOW_CUT_SLOPE, 2.0),
+                    (p::TREBLE, 3.0),
+                    (p::POST_EQ, 1.0),
+                    (p::AUTO_DECAY, 1.0),
+                ],
+            ),
+            (
+                "room",
+                vec![
+                    (r("chamber"), 1.0),
+                    (r("echo"), 1.0),
+                    (r("echo_feedback"), 60.0),
+                    (r("room_eq"), 1.0),
+                    (r("amp_mod"), 50.0),
+                    (r("pitch_mod"), 50.0),
+                ],
+            ),
+        ];
+        for (type_id, settings) in cases {
+            let mut device = registry::build_with(type_id, &settings, GATE_RATE, 128).expect("built");
+            let (left, right) = crate::testing::host_signal(48_000);
+            let started = std::time::Instant::now();
+            let _ = render_stereo(device.as_mut(), &left, &right, 128);
+            let per_block = started.elapsed().as_secs_f64() / (48_000.0 / 128.0);
+            println!(
+                "{type_id} at its heaviest: {:.1} µs a 128-frame block ({:.2} % of the block)",
+                per_block * 1e6,
+                per_block / (128.0 / GATE_RATE) * 100.0
+            );
+        }
     }
 
     #[test]
