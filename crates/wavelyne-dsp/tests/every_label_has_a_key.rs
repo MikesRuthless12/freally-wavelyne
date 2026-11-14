@@ -215,7 +215,13 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // four multi-segment envelopes', random sources', math units' and trackers' controls, the
         // six global scales and variations, and Shape Bus 1–4. Translated in the fragment
         // `m14-modulation.json`.
-        1_931,
+        // ⚠ +19 with Wavelyne Limiter's flagship controls (TASK-624): Transient Link, Release
+        // Link, Unity Gain, Noise Shaping, Loudness Target, Loudness Scale, Loudness View, Meter,
+        // Auto Reset, Multiband, Crossover 4, Band 1–5 Priority, Separation, Band Solo and
+        // Priority Link (its Attack, DC Filter, Bit Depth, Dither, Crossover 1–3 and Band 1–4 Gain
+        // were already labels; Band 5 Gain is the compressors', counted above). Translated in the
+        // fragment `m12-limiter.json`.
+        1_950,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

@@ -54,6 +54,8 @@ pub mod convolve;
 pub mod delay;
 pub mod device;
 pub mod devices;
+/// ⛔ Requantisation with dither and published noise shaping — `Wavelyne Limiter`'s (TASK-624).
+pub mod dither;
 /// ⛔ The drum machine's own kits, rendered once — TASK-380.
 pub mod drumkits;
 pub mod envelope;

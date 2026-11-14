@@ -1525,6 +1525,14 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.lFO9Direction': ['fr'],
   'controlLabels.lFO10Mode': ['fr', 'id'],
   'controlLabels.lFO10Direction': ['fr'],
+  // ── Wavelyne Limiter (TASK-624) ────────────────────────────────────────
+  //
+  // *Crossover 4* says what `crossover1` to `crossover3` say above; "Multiband" is the German,
+  // Dutch and Indonesian studio word (as their compressors' panels print it); and "Meter" is the
+  // Indonesian word for a meter.
+  'controlLabels.multiband': ['de', 'id', 'nl'],
+  'controlLabels.crossover4': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.meter': ['id'],
 };
 
 /**

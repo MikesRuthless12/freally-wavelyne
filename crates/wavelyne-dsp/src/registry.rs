@@ -1420,14 +1420,261 @@ const LIMITER_PARAMS: &[ParamSpec] = &[
         Taper::Logarithmic,
         2,
     ),
+    // ⛔ TASK-624: the eight algorithms (TASK-620's answer), named ours. ⚠ The first three are the
+    // three it always had, at their indices and with their law (renamed only: the reference's own
+    // words are not ours to show); the five after them are appended.
     ParamSpec::choice(
         "character",
         "Character",
-        &["Transparent", "Punch", "Hold"],
+        &[
+            "Clear", "Snap", "Hold", "Crisp", "Balanced", "Dense", "Adaptive", "Glue",
+        ],
         0.0,
     ),
-    ParamSpec::choice("oversample", "Oversample", &["1x", "2x", "4x", "8x"], 3.0),
+    // ⚠ TASK-624: 16× and 32× appended; 1× reads the samples alone, 2× the points halfway, 4× is
+    // BS.1770's own meter and every factor over it reads every point that meter reads.
+    ParamSpec::choice(
+        "oversample",
+        "Oversample",
+        &["1x", "2x", "4x", "8x", "16x", "32x"],
+        3.0,
+    ),
     ParamSpec::choice("delta", "Delta Listen", &["Off", "On"], 0.0),
+    // ⛔⛔ TASK-624 — everything below is appended, so a project saved before it opens with
+    // each at its default, and the defaults are the limiter it saved.
+    // How soon the release stage engages (0: at once).
+    ParamSpec::new(
+        "attack",
+        "Attack",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        0.0,
+        Taper::Squared,
+        1,
+    ),
+    ParamSpec::new(
+        "transient_link",
+        "Transient Link",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "release_link",
+        "Release Link",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("unity_gain", "Unity Gain", &["Off", "On"], 0.0),
+    ParamSpec::choice("dc_filter", "DC Filter", &["Off", "On"], 0.0),
+    ParamSpec::choice(
+        "bit_depth",
+        "Bit Depth",
+        &["Off", "24", "22", "20", "18", "16", "12", "8"],
+        0.0,
+    ),
+    ParamSpec::choice(
+        "dither",
+        "Dither",
+        &["Off", "Triangular", "Rectangular"],
+        1.0,
+    ),
+    ParamSpec::choice(
+        "noise_shaping",
+        "Noise Shaping",
+        &["Off", "Gentle", "Steep", "Ear"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "loudness_target",
+        "Loudness Target",
+        Unit::Lufs,
+        -30.0,
+        -5.0,
+        -14.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice(
+        "loudness_scale",
+        "Loudness Scale",
+        &["+9 LU", "+18 LU"],
+        0.0,
+    ),
+    ParamSpec::choice(
+        "loudness_view",
+        "Loudness View",
+        &["Absolute", "Relative"],
+        0.0,
+    ),
+    ParamSpec::choice("meter", "Meter", &["Run", "Pause", "Reset"], 0.0),
+    ParamSpec::choice("auto_reset", "Auto Reset", &["Off", "On"], 1.0),
+    ParamSpec::choice("multiband", "Multiband", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "crossover1",
+        "Crossover 1",
+        Unit::Hertz,
+        40.0,
+        350.0,
+        120.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover2",
+        "Crossover 2",
+        Unit::Hertz,
+        150.0,
+        2_000.0,
+        600.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover3",
+        "Crossover 3",
+        Unit::Hertz,
+        600.0,
+        8_000.0,
+        2_500.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover4",
+        "Crossover 4",
+        Unit::Hertz,
+        4_000.0,
+        16_000.0,
+        8_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "band1_gain",
+        "Band 1 Gain",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band2_gain",
+        "Band 2 Gain",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band3_gain",
+        "Band 3 Gain",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band4_gain",
+        "Band 4 Gain",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band5_gain",
+        "Band 5 Gain",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band1_priority",
+        "Band 1 Priority",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band2_priority",
+        "Band 2 Priority",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band3_priority",
+        "Band 3 Priority",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band4_priority",
+        "Band 4 Priority",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band5_priority",
+        "Band 5 Priority",
+        Unit::Decibels,
+        -12.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "separation",
+        "Separation",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "band_solo",
+        "Band Solo",
+        &["Off", "1", "2", "3", "4", "5"],
+        0.0,
+    ),
+    ParamSpec::choice("priority_link", "Priority Link", &["Off", "On"], 0.0),
 ];
 
 /// shear's controls, in panel order.
@@ -10573,7 +10820,7 @@ pub const ALL: &[DeviceSpec] = &[
     DeviceSpec {
         type_id: "limiter",
         name: "Wavelyne Limiter",
-        what_it_is: "true-peak limiter that reports what it costs",
+        what_it_is: "true-peak limiter and loudness maximizer, eight algorithms, multiband, LUFS meter, dither",
         domain: Domain::Audio,
         category: Category::CoreEffect,
         status: Status::Built,
@@ -11785,7 +12032,8 @@ pub const ROSTER_SIZE: usize = 93;
 ///
 /// ⚠ `compressor` and `bus_compressor` since TASK-622 and TASK-623: each listens to a key when
 /// its Trigger says so. `resonance` since TASK-631: its key drives detection. `eq` since
-/// TASK-621: its dynamic and spectral bands may listen to a key.
+/// TASK-621: its dynamic and spectral bands may listen to a key. `limiter` since TASK-624: an
+/// outside key triggers it (stem mastering).
 const KEYED: &[&str] = &[
     "eq",
     "ducker",
@@ -11793,6 +12041,7 @@ const KEYED: &[&str] = &[
     "compressor",
     "bus_compressor",
     "resonance",
+    "limiter",
 ];
 
 /// ⛔ **Whether the device `type_id` names has a side-chain input** — answered
@@ -12227,6 +12476,7 @@ mod buildable {
         // ⚠ The two compressors since TASK-622 and TASK-623.
         // ▶ + Wavelyne Resonance (TASK-631, TASK-632): its key drives detection.
         // ▶ + Wavelyne EQ (TASK-621): its dynamic and spectral bands' key.
+        // ▶ + Wavelyne Limiter (TASK-624): an outside key triggers it (stem mastering).
         assert_eq!(
             keyed,
             [
@@ -12234,6 +12484,7 @@ mod buildable {
                 "compressor",
                 "bus_compressor",
                 "ducker",
+                "limiter",
                 "kick_carve",
                 "resonance"
             ]

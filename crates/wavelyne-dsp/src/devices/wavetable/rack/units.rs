@@ -412,8 +412,9 @@ pub const UNITS: &[(&str, &str, &[ParamSpec])] = &[
 /// device that is nothing without its key (a ducker, a kick carve) stays out, and so does any
 /// keyed device not named here. ▶ Wavelyne Compressor and Wavelyne Bus Compressor gained their
 /// key (TASK-622, TASK-623) after TASK-671 named the compressor among the ten a rack hosts; Wavelyne
-/// EQ's dynamic and spectral bands gained theirs (TASK-621) after it named the EQ.
-const KEY_OPTIONAL: &[&str] = &["eq", "compressor", "bus_compressor"];
+/// EQ's dynamic and spectral bands gained theirs (TASK-621) after it named the EQ, and Wavelyne
+/// Limiter its outside key (TASK-624) after the rack hosted it.
+const KEY_OPTIONAL: &[&str] = &["eq", "compressor", "bus_compressor", "limiter"];
 
 /// ⛔ **Whether the rack may host the roster's device `spec`**: a built audio effect that needs
 /// no side-chain key (there is none inside the synth; see [`KEY_OPTIONAL`]) and no file of its
