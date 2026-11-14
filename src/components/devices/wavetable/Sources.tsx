@@ -27,7 +27,8 @@ import { Group, LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { picked } from '../samplers';
 import { useDeviceSamples } from '../useDeviceSamples';
-import { Cluster, Ctl, useFace, valueOf } from './controls';
+import { Cluster, Ctl } from './controls';
+import { useFace, valueOf } from './face';
 import {
   KINDS,
   NOISE_BLOCKS,
@@ -45,7 +46,8 @@ import {
 import { useBlockLabel } from './labels';
 import { useLive } from './live';
 import { TableEditor } from './TableEditor';
-import { WaveView, useTable } from './WaveView';
+import { useTable } from './reads';
+import { WaveView } from './WaveView';
 
 /** ⛔ Groups of controls, each under its name. */
 export function Blocks({

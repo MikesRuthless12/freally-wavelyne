@@ -5,8 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { FRAME, strokeOver, type EditorCommand } from './editorCommands';
-import { processOf } from './TableEditor';
+import { FRAME, processOf, strokeOver, type EditorCommand } from './editorCommands';
 
 describe('a freehand stroke', () => {
   it('is the frame at the editor’s size where the stroke did not reach', () => {

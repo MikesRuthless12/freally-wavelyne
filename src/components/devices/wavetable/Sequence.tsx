@@ -22,7 +22,8 @@ import { IconButton } from '../../kit/IconButton';
 import { NumberField } from '../../kit/NumberField';
 import { Group } from '../../kit/Panel';
 import { pitchName } from '../../../lib/notes';
-import { useFace, valueOf } from './controls';
+import { useFace, valueOf } from './face';
+import { SIXTEENTH, TICKS_PER_BEAT, nextTrigger, noteAt, toggled } from './clipGrid';
 import { ARP_BLOCKS, CLIP_BLOCKS } from './layout';
 import { Blocks } from './Sources';
 
@@ -37,9 +38,6 @@ export const LANES = [
   { key: 'key', min: 0, max: 32 },
 ] as const;
 
-/** Ticks a beat, and a sixteenth's. */
-export const TICKS_PER_BEAT = 96;
-export const SIXTEENTH = TICKS_PER_BEAT / 4;
 /** How many pitches the clip grid shows. */
 const ROWS = 13;
 
@@ -68,11 +66,6 @@ function triggerWord(t: TFunction, value: number): string {
   if (value === 0) return t('wavetable.sequence.rest');
   if (value === 2) return t('wavetable.sequence.tie');
   return t('wavetable.sequence.note');
-}
-
-/** ⛔ The next state of a trigger step: rest → note → tie → rest. */
-export function nextTrigger(value: number): number {
-  return (value + 1) % 3;
 }
 
 /** ⛔ One pattern's lanes. */
@@ -172,35 +165,6 @@ function PatternEditor({
       </div>
     </Group>
   );
-}
-
-/** ⛔ Whether a clip has a note starting in sixteenth `column` on `pitch`. */
-export function noteAt(notes: readonly ClipNoteView[], column: number, pitch: number): boolean {
-  return notes.some(
-    (note) =>
-      note.pitch === pitch &&
-      note.start >= column * SIXTEENTH &&
-      note.start < (column + 1) * SIXTEENTH,
-  );
-}
-
-/** ⛔ A clip's notes with the cell at `column` and `pitch` turned on or off. */
-export function toggled(
-  notes: readonly ClipNoteView[],
-  column: number,
-  pitch: number,
-): ClipNoteView[] {
-  if (noteAt(notes, column, pitch)) {
-    return notes.filter(
-      (note) =>
-        !(
-          note.pitch === pitch &&
-          note.start >= column * SIXTEENTH &&
-          note.start < (column + 1) * SIXTEENTH
-        ),
-    );
-  }
-  return [...notes, { start: column * SIXTEENTH, length: SIXTEENTH, pitch, velocity: 100 }];
 }
 
 /** ⛔ One clip, on a grid of sixteenths. */

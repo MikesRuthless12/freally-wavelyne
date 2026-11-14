@@ -28,7 +28,7 @@ import { Segmented } from '../../kit/Segmented';
 import { ParamKnob } from '../ParamKnob';
 import { travelFromValue } from '../taper';
 import { useDeviceSamples } from '../useDeviceSamples';
-import { kindOf, useFace } from './controls';
+import { kindOf, useFace } from './face';
 import { SlotFile } from './Sources';
 import { useThrottled } from './throttle';
 
@@ -36,7 +36,7 @@ import { useThrottled } from './throttle';
 const RACKS = ['master', 'bus1', 'bus2'] as const;
 
 /** A rack unit's name in the producer's language; a hosted device keeps its own. */
-export function unitName(t: TFunction, kind: string, name: string): string {
+function unitName(t: TFunction, kind: string, name: string): string {
   switch (kind) {
     case 'rack.split':
       return t('wavetable.effects.units.split');

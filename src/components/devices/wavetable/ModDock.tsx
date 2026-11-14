@@ -22,7 +22,8 @@ import type { TFunction } from 'i18next';
 import type { SourceEntry } from '../../../bindings/SourceEntry';
 import { Dropdown } from '../../kit/Dropdown';
 import { Group } from '../../kit/Panel';
-import { Ctl, useFace, useModDrag } from './controls';
+import { Ctl } from './controls';
+import { useFace, useModDrag } from './face';
 import { useLive } from './live';
 
 /** How far a pointer travels before a press becomes a drag, px. */
@@ -47,7 +48,7 @@ const FAMILIES: readonly {
 export const MACRO_IDS = Array.from({ length: 8 }, (_, n) => `macro${String(n + 1)}`);
 
 /** ⛔ The knob a point lies over, by the index its drop target carries — or `null`. */
-export function targetAt(x: number, y: number): number | null {
+function targetAt(x: number, y: number): number | null {
   // ⚠ A page with no layout (a test's) has no point to look under.
   const under =
     typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null;

@@ -20,7 +20,8 @@ import type { ShapePointView } from '../../../bindings/ShapePointView';
 import type { SourceEntry } from '../../../bindings/SourceEntry';
 import { IconButton } from '../../kit/IconButton';
 import { Tabs } from '../../kit/Tabs';
-import { Cluster, useFace } from './controls';
+import { Cluster } from './controls';
+import { useFace } from './face';
 import {
   ENVELOPES,
   LFOS,

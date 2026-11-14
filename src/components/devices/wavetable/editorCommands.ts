@@ -153,3 +153,59 @@ export function strokeOver(
   }
   return out;
 }
+
+/** The processes the menu offers, and what each takes. */
+export const PROCESSES = [
+  'normaliseEach',
+  'normaliseTogether',
+  'removeDc',
+  'reverse',
+  'invert',
+  'zeroCrossing',
+  'fadeEdges',
+  'smoothWrap',
+  'lowPass',
+  'reduceRate',
+  'removeFundamental',
+  'removeBelow',
+  'zeroPhasesBelow',
+  'halveFrames',
+  'doubleFrames',
+  'pulseWidth',
+  'copySpectrum',
+  'copyPhases',
+  'blurPartials',
+  'blurFrames',
+  'blurPhases',
+  'blurPhaseFrames',
+] as const;
+export type ProcessKind = (typeof PROCESSES)[number];
+
+/** ⛔ A process's command from its kind and its one number. */
+export function processOf(kind: ProcessKind, amount: number): ProcessBy {
+  const whole = Math.max(0, Math.round(amount));
+  switch (kind) {
+    case 'fadeEdges':
+    case 'smoothWrap':
+      return { kind, width: Math.max(0, Math.min(1, amount / 100)) };
+    case 'lowPass':
+      return { kind, keep: whole };
+    case 'reduceRate':
+      return { kind, factor: Math.max(1, whole) };
+    case 'removeBelow':
+    case 'zeroPhasesBelow':
+      return { kind, harmonic: whole };
+    case 'pulseWidth':
+      return { kind, frames: Math.max(1, whole) };
+    case 'copySpectrum':
+    case 'copyPhases':
+      return { kind, from: Math.max(0, whole - 1) };
+    case 'blurPartials':
+    case 'blurFrames':
+    case 'blurPhases':
+    case 'blurPhaseFrames':
+      return { kind, radius: Math.max(1, whole) };
+    default:
+      return { kind };
+  }
+}

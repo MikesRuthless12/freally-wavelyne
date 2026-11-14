@@ -36,14 +36,16 @@ import { NumberField } from '../../kit/NumberField';
 import { Group, PanelHeader } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
-import { useFace } from './controls';
+import { useFace } from './face';
 import {
+  PROCESSES,
+  processOf,
   strokeOver,
   type EditorCommand,
+  type ProcessKind,
   type ImportBy,
   type MirrorBy,
   type MorphBy,
-  type ProcessBy,
   type SortBy,
   type ToolBy,
 } from './editorCommands';
@@ -59,33 +61,6 @@ const THUMB_HEIGHT = 28;
 const BARS = 64;
 
 type Tool = 'draw' | 'formula' | 'harmonics' | 'morph' | 'process' | 'import';
-
-/** The processes the menu offers, and what each takes. */
-const PROCESSES = [
-  'normaliseEach',
-  'normaliseTogether',
-  'removeDc',
-  'reverse',
-  'invert',
-  'zeroCrossing',
-  'fadeEdges',
-  'smoothWrap',
-  'lowPass',
-  'reduceRate',
-  'removeFundamental',
-  'removeBelow',
-  'zeroPhasesBelow',
-  'halveFrames',
-  'doubleFrames',
-  'pulseWidth',
-  'copySpectrum',
-  'copyPhases',
-  'blurPartials',
-  'blurFrames',
-  'blurPhases',
-  'blurPhaseFrames',
-] as const;
-type ProcessKind = (typeof PROCESSES)[number];
 
 /** A process's name — one literal key each, so the locales' gate reads every one. */
 function processName(t: TFunction, kind: ProcessKind): string {
@@ -137,35 +112,6 @@ function processName(t: TFunction, kind: ProcessKind): string {
   }
 }
 
-/** ⛔ A process's command from its kind and its one number. */
-export function processOf(kind: ProcessKind, amount: number): ProcessBy {
-  const whole = Math.max(0, Math.round(amount));
-  switch (kind) {
-    case 'fadeEdges':
-    case 'smoothWrap':
-      return { kind, width: Math.max(0, Math.min(1, amount / 100)) };
-    case 'lowPass':
-      return { kind, keep: whole };
-    case 'reduceRate':
-      return { kind, factor: Math.max(1, whole) };
-    case 'removeBelow':
-    case 'zeroPhasesBelow':
-      return { kind, harmonic: whole };
-    case 'pulseWidth':
-      return { kind, frames: Math.max(1, whole) };
-    case 'copySpectrum':
-    case 'copyPhases':
-      return { kind, from: Math.max(0, whole - 1) };
-    case 'blurPartials':
-    case 'blurFrames':
-    case 'blurPhases':
-    case 'blurPhaseFrames':
-      return { kind, radius: Math.max(1, whole) };
-    default:
-      return { kind };
-  }
-}
-
 /** Whether a process takes a number, and its range. */
 function amountOf(
   kind: ProcessKind,
@@ -209,7 +155,7 @@ function linePath(samples: readonly number[], width: number, height: number): st
 }
 
 /** ⛔ A refusal in the producer's language: the editor's keys said, anything else as it came. */
-export function useEditorError(): (error: string) => string {
+function useEditorError(): (error: string) => string {
   const { t } = useTranslation();
   // ⚠ One function a language: the editor's reader depends on it, and a new one each render
   // would open the editor again each render.

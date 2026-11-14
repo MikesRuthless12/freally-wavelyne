@@ -22,7 +22,7 @@ import type { SourceEntry } from '../../../bindings/SourceEntry';
 import { Knob } from '../../controls/Knob';
 import { Dropdown } from '../../kit/Dropdown';
 import { IconButton, IconToggle } from '../../kit/IconButton';
-import { useFace } from './controls';
+import { useFace } from './face';
 import { useThrottled } from './throttle';
 
 /** The most slots. */

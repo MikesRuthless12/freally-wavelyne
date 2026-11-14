@@ -9,7 +9,8 @@
 import { useTranslation } from 'react-i18next';
 
 import type { CurvesView } from '../../../bindings/CurvesView';
-import { Cluster, Ctl, useFace, useLabel } from './controls';
+import { Cluster, Ctl } from './controls';
+import { useFace, useLabel } from './face';
 import { MIXER_BLOCKS, filter, filterBlocks, filterHead } from './layout';
 import { FilterView } from './Lines';
 import { useLive } from './live';

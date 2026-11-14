@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ClipNoteView } from '../../../bindings/ClipNoteView';
-import { SIXTEENTH, nextTrigger, noteAt, toggled } from './Sequence';
+import { SIXTEENTH, nextTrigger, noteAt, toggled } from './clipGrid';
 
 const NOTE: ClipNoteView = { start: 0, length: SIXTEENTH, pitch: 60, velocity: 100 };
 

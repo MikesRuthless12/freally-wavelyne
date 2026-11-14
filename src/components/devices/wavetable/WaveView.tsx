@@ -14,12 +14,10 @@
  * through the face's one door (`onPosition`), as its knob does; the knob is the keyboard's way.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useMemo, useRef, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { TableView } from '../../../bindings/TableView';
-import { callBackend } from '../../../lib/backend';
-import { whenOpenPanelFollows } from '../openPanel';
 import {
   FRAME_HEIGHT,
   FRAME_WIDTH,
@@ -33,43 +31,6 @@ import {
   railAt,
   ridges,
 } from './stack';
-
-/** How many frames the stack draws at most, and the points each. */
-const STACK_FRAMES = 48;
-const STACK_POINTS = 128;
-/** The 2-D view's points. */
-const FRAME_POINTS = 512;
-
-/**
- * ⛔ **An oscillator's table, read again whenever what it is drawn from moves** — its *Table*
- * selector, its file, an undo (`whenOpenPanelFollows`). ⚠ Only the newest answer lands.
- */
-export function useTable(
-  track: string,
-  device: string,
-  oscillator: number,
-  revision: string,
-): TableView | null {
-  const [view, setView] = useState<TableView | null>(null);
-  const ticket = useRef(0);
-  const read = useCallback(async () => {
-    ticket.current += 1;
-    const asked = ticket.current;
-    const answer = await callBackend<TableView>('wavetable_table', {
-      track,
-      device,
-      oscillator,
-      frames: STACK_FRAMES,
-      points: STACK_POINTS,
-    });
-    if (asked === ticket.current && answer !== undefined) setView(answer);
-  }, [track, device, oscillator]);
-  useEffect(() => {
-    void read();
-    return whenOpenPanelFollows(read);
-  }, [read, revision]);
-  return view;
-}
 
 interface Props {
   readonly view: TableView | null;
@@ -221,6 +182,3 @@ export function WaveView({ view, oscillator, position, playing, mode, onPosition
     </div>
   );
 }
-
-/** The 2-D view asks for more points of fewer frames — exported for the face's own reader. */
-export const VIEW_SIZES = { STACK_FRAMES, STACK_POINTS, FRAME_POINTS } as const;

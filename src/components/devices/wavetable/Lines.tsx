@@ -9,14 +9,10 @@
  * never a moving stand-in: with no voice sounding it is not drawn.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { CurvesView } from '../../../bindings/CurvesView';
 import type { EnvelopeLine } from '../../../bindings/EnvelopeLine';
 import type { FilterLine } from '../../../bindings/FilterLine';
-import { callBackend } from '../../../lib/backend';
-import { whenOpenPanelFollows } from '../openPanel';
 
 /** The pictures' own units. */
 export const LINE_WIDTH = 240;
@@ -25,27 +21,8 @@ export const LINE_HEIGHT = 72;
 const FLOOR_DB = -48;
 const CEILING_DB = 24;
 
-/** ⛔ The synth's shapes, read again when `revision` (its controls and patch) moves. */
-export function useCurves(track: string, device: string, revision: string): CurvesView | null {
-  const [curves, setCurves] = useState<CurvesView | null>(null);
-  const ticket = useRef(0);
-  const read = useCallback(async () => {
-    ticket.current += 1;
-    const asked = ticket.current;
-    const answer = await callBackend<CurvesView>('wavetable_curves', { track, device });
-    if (asked === ticket.current && answer !== undefined) setCurves(answer);
-  }, [track, device]);
-  useEffect(() => {
-    // ⚠ A drag moves many controls a second; the shapes follow at most every 80 ms.
-    const timer = setTimeout(() => void read(), 80);
-    return () => clearTimeout(timer);
-  }, [read, revision]);
-  useEffect(() => whenOpenPanelFollows(read), [read]);
-  return curves;
-}
-
 /** A line through `values` (each `0 ..= 1` of the height, from the top) across the width. */
-export function pathOf(values: readonly number[], width = LINE_WIDTH): string {
+function pathOf(values: readonly number[], width = LINE_WIDTH): string {
   if (values.length < 2) return '';
   return `M${values
     .map((value, index) => {
@@ -149,7 +126,7 @@ export function LfoView({
 }
 
 /** Where `hz` falls across the curve's log axis, 20 Hz–20 kHz. */
-export function xOfFreq(hz: number): number {
+function xOfFreq(hz: number): number {
   const clamped = Math.max(20, Math.min(20_000, hz));
   return (Math.log(clamped / 20) / Math.log(1000)) * LINE_WIDTH;
 }
