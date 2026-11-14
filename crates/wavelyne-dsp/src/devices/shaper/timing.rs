@@ -97,6 +97,9 @@ pub(crate) struct Timing {
     pub(crate) end: f64,
     /// The curve's start moved along the cycle, 0 → 1.
     pub(crate) phase: f64,
+    /// ⛔ 2 → 16: a MIDI or audio trigger steps the curve on by one of so many steps and holds it
+    /// there, rather than restarting it (1: it restarts).
+    pub(crate) steps: u32,
 }
 
 /// ⛔ **One shaper's place in time** — what a restart resets and a frame advances.
@@ -108,6 +111,11 @@ pub(crate) struct Runner {
     free: f64,
     /// Whether a restart has happened — a one-shot waits at its end until one does.
     armed: bool,
+    /// ⛔ Whether a song-synced cycle has been restarted (by a bank change) and counts from
+    /// [`Self::start_beats`] rather than from the song's start.
+    anchored: bool,
+    /// The steps a stepping trigger has taken.
+    step: u64,
 }
 
 impl Runner {
@@ -115,6 +123,19 @@ impl Runner {
     pub(crate) const fn restart(&mut self, beats: f64) {
         self.start_beats = beats;
         self.free = 0.0;
+        self.armed = true;
+    }
+
+    /// ⛔ **Start the cycle again at beat `beats` whatever restarts it** — a song-synced one
+    /// included, which then counts from here (a bank change's restart).
+    pub(crate) const fn anchor(&mut self, beats: f64) {
+        self.restart(beats);
+        self.anchored = true;
+    }
+
+    /// ⛔ **One step on** (a stepping trigger).
+    pub(crate) const fn step_on(&mut self) {
+        self.step = self.step.wrapping_add(1);
         self.armed = true;
     }
 
@@ -126,8 +147,15 @@ impl Runner {
     /// ⛔ **Where in the cycle it is at beat `beats`** (with `free` cycles run, in Hz mode) — the
     /// raw position (0 → 1, before swing and pulse width) and which cycle it is in.
     pub(crate) fn position_with(&self, timing: &Timing, beats: f64, free: f64) -> (f64, u64) {
+        // ⛔ Stepping: held on the step the triggers have reached, at its start.
+        if timing.steps >= 2 && timing.trigger != Trigger::Song {
+            let steps = u64::from(timing.steps);
+            #[allow(clippy::cast_precision_loss)]
+            let at = (self.step % steps) as f64 / steps as f64;
+            return ((timing.phase + at).fract(), self.step);
+        }
         let elapsed = match (timing.cycle, timing.trigger) {
-            (Cycle::Quarters(quarters), Trigger::Song) => beats / quarters,
+            (Cycle::Quarters(quarters), Trigger::Song) if !self.anchored => beats / quarters,
             (Cycle::Quarters(quarters), _) => (beats - self.start_beats) / quarters,
             (Cycle::Hertz(_), _) => free,
         }

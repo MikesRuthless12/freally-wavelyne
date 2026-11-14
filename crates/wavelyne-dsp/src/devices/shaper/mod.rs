@@ -10,29 +10,34 @@
 //!
 //! | Kind | What its curve moves |
 //! |---|---|
-//! | Volume | gain — gates, pumps, tremolo; or one of sixteen one-knob duck shapes |
+//! | Volume | gain — gates, pumps, tremolo, its rises and falls slowed; or one of sixteen one-knob duck shapes |
 //! | Pan | the place, by four laws or both channels together, and by a short delay |
 //! | Width | the side, from mono to twice as wide |
-//! | Filter | a multimode filter's cutoff (A) and resonance (B) |
-//! | Time | where in the recent past it plays from — half time, stutter, reverse, tape stop |
-//! | Noise | a noise layer's level (A) and pitch (B) |
+//! | Filter | a multimode filter's cutoff (A) and resonance (B), clean, warm or hard |
+//! | Time | where in the recent past it plays from — half time (faded in and out), stutter, reverse, tape stop |
+//! | Noise | a noise layer's level (A) and pitch (B) — sixty-one noises, one per band |
 //! | Crush | bit depth (A) and sample rate (B) |
 //! | Drive | drive into one of twelve transfer curves |
 //! | Pitch | transposition, ±24 semitones |
-//! | Comb | a hosted flanger's or phaser's centre (A) and feedback (B) |
-//! | Reverb | a hosted reverb's send (A) and return (B) |
+//! | Comb | a hosted flanger's or phaser's centre (A) and feedback (B), its sides spread apart |
+//! | Reverb | a hosted reverb's send (A) and return (B), over its own dry |
 //!
-//! Each shaper's cycle is synced from 1/128 to 32 bars (straight, dotted or triplet), free up to
-//! audio rate, or the played note's pitch; restarted by the song, by MIDI notes or by audio
-//! transients (one detector shared by every shaper, or the side-chain's); looping or once, with
-//! an end it holds; moved along by a phase; smoothed; its depth and mix its own; in one band or
-//! three (two splits at 6, 12 or 24 dB/oct, each band its own curve, mix and solo); and an
-//! envelope follower added to or multiplied with its curve. The whole device swings and bends
-//! every cycle through one pulse width (moved by a note's velocity), and a master mix morphs the
-//! chain in and out.
+//! Each shaper's cycle is synced from 1/128 to 32 bars (straight, dotted or triplet), free from
+//! 0.01 Hz up to audio rate, or the played note's pitch; restarted by the song, by MIDI notes or
+//! by audio transients (one detector shared by every shaper, or the side-chain's) — every trigger
+//! or every second … twelfth, restarting the curve or stepping it on (a ping-pong at two steps);
+//! looping, once with an end it holds, or while a note is held; moved along by a phase; smoothed;
+//! its depth and mix its own; in one band or three (two splits at 6, 12 or 24 dB/oct, each band
+//! its own curve, mix and solo); and an envelope follower added to or multiplied with its curve —
+//! every follower read from a threshold in proportion or as a gate, held, offset, its amount
+//! multiplied up to eight times, and pushing a free cycle's rate by octaves. The whole device
+//! swings, stresses or drops the bar's first beat (accent) and bends every cycle through one
+//! pulse width (moved by a note's velocity), and a master mix morphs the chain in and out.
+//! **Listen** plays what the detector or the followers hear.
 //!
 //! A **curve bank** of eleven slots loads curves into shapers from MIDI notes (C♯ to B; C
-//! restarts and puts every drawn curve back), latched or held, on the beat or on a grid.
+//! restarts and puts every drawn curve back) or from automation, latched, held or for one cycle,
+//! on the beat or on a grid, restarting its curve or not.
 //!
 //! ## ⛔ The model (§ F-43)
 //!
@@ -80,11 +85,13 @@ mod tests;
 
 use std::sync::Arc;
 
-use common::{run_stereo, Ctx, Event, EventKind, KindCommon, KindSettings, MAX_EVENTS};
+use common::{
+    run_stereo, Ctx, Event, EventKind, FollowShape, KindCommon, KindSettings, MAX_EVENTS,
+};
 use controls::{kind, specific, KINDS};
 use curve::Table;
 use detect::{DetectSettings, Detector, Law};
-use state::{CurveSet, ShaperState, BANK_SLOTS};
+use state::{CurveSet, ShaperState, BANDS, BANK_SLOTS};
 use timing::Trigger;
 
 use crate::device::{Block, Context, DeviceSpec, NoteMessage, StockDevice, CHANNELS, READINGS};
@@ -158,10 +165,14 @@ pub(crate) struct Shaper {
     tone: tone::Tone,
     /// The time shaper.
     time: time::TimeShaper,
-    /// The noise, per channel.
-    noise: [noise::NoiseVoice; CHANNELS],
-    /// The noise's low and high cuts, per channel.
-    noise_cuts: [[Svf; 2]; CHANNELS],
+    /// The noise, per band and channel — each band its own noise.
+    noise: [[noise::NoiseVoice; CHANNELS]; BANDS],
+    /// The noise's low and high cuts, per band and channel.
+    noise_cuts: [[[Svf; 2]; CHANNELS]; BANDS],
+    /// ⛔ The volume's rises and falls slowed, per band.
+    volume_glide: [level::Glide; BANDS],
+    /// What the detector heard at each frame of the piece — what Listen plays.
+    heard: Vec<f64>,
     /// The crusher.
     crush: crush::Crush,
     /// The drive.
@@ -191,8 +202,21 @@ pub(crate) struct Shaper {
     automated_slot: Option<usize>,
 }
 
-/// The noise's stream domains, per channel.
-const NOISE_DOMAINS: [&str; CHANNELS] = ["fx/shaper/noise/left", "fx/shaper/noise/right"];
+/// The noise's stream domains, per band and channel.
+const NOISE_DOMAINS: [[&str; CHANNELS]; BANDS] = [
+    ["fx/shaper/noise/left", "fx/shaper/noise/right"],
+    ["fx/shaper/noise/mid/left", "fx/shaper/noise/mid/right"],
+    ["fx/shaper/noise/high/left", "fx/shaper/noise/high/right"],
+];
+
+/// ⛔ Every band's noise voices at `rate`.
+fn noise_voices(rate: f64) -> [[noise::NoiseVoice; CHANNELS]; BANDS] {
+    core::array::from_fn(|band| {
+        core::array::from_fn(|channel| {
+            noise::NoiseVoice::new(0, NOISE_DOMAINS[band][channel], rate, channel)
+        })
+    })
+}
 
 impl Shaper {
     /// ⛔ A new one at its defaults.
@@ -223,11 +247,10 @@ impl Shaper {
             pan_delay: level::PanDelay::new(rate),
             tone: tone::Tone::new(rate),
             time: time::TimeShaper::new(8.0),
-            noise: [
-                noise::NoiseVoice::new(0, NOISE_DOMAINS[0], rate, 0),
-                noise::NoiseVoice::new(0, NOISE_DOMAINS[1], rate, 1),
-            ],
-            noise_cuts: [[Svf::default(); 2]; CHANNELS],
+            noise: noise_voices(rate),
+            noise_cuts: [[[Svf::default(); 2]; CHANNELS]; BANDS],
+            volume_glide: [level::Glide::default(); BANDS],
+            heard: Vec::new(),
             crush: crush::Crush::new(rate),
             drive: drive::Drive::new(rate),
             pitch: pitch::PitchShaper::new(rate),
@@ -271,6 +294,7 @@ impl Shaper {
             mode: hosted::CombMode::from_index(p.index_at(specific::COMB_MODE)),
             range: p.get(specific::COMB_RANGE) / 100.0,
             feedback: p.get(specific::COMB_FEEDBACK) / 100.0,
+            spread: p.get(specific::COMB_SPREAD),
         }
     }
 
@@ -283,6 +307,21 @@ impl Shaper {
             pre_delay: p.get(specific::REVERB_PRE_DELAY),
             width: p.get(specific::REVERB_WIDTH),
             clear: p.on(specific::REVERB_CLEAR),
+            dry: p.get(specific::REVERB_DRY) / 100.0,
+        }
+    }
+
+    /// ⛔ How every follower reads its level, from the device's controls.
+    fn follow_shape(params: &Params, rate: f64) -> FollowShape {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let hold = (params.get(specific::FOLLOW_HOLD) / 1_000.0 * rate).round() as u32;
+        FollowShape {
+            threshold_db: params.get(specific::FOLLOW_THRESHOLD),
+            gate: params.index_at(specific::FOLLOW_RESPONSE) == 1,
+            offset: params.get(specific::FOLLOW_OFFSET) / 100.0,
+            range: [1.0, 2.0, 4.0, 8.0][params.index_at(specific::FOLLOW_RANGE).min(3)],
+            rate_octaves: params.get(specific::FOLLOW_RATE),
+            hold,
         }
     }
 
@@ -316,8 +355,10 @@ impl Shaper {
             return;
         }
         self.seed = Some(seed);
-        for (voice, domain) in self.noise.iter_mut().zip(NOISE_DOMAINS) {
-            voice.reseed(seed, domain);
+        for (voices, domains) in self.noise.iter_mut().zip(NOISE_DOMAINS) {
+            for (voice, domain) in voices.iter_mut().zip(domains) {
+                voice.reseed(seed, domain);
+            }
         }
         self.crush.reset(seed);
         self.random_place = (u64::MAX, 0.0);
@@ -404,10 +445,11 @@ impl Shaper {
                         );
                     }
                     if bank_mode != 0 {
-                        let change = if class == 0 {
-                            EventKind::BankClear
-                        } else {
-                            EventKind::BankSet(class - 1)
+                        let change = match (class, bank_mode) {
+                            (0, _) => EventKind::BankClear,
+                            // ⛔ One shot: the slot for the rest of its cycle, then the drawn curve.
+                            (_, 3) => EventKind::BankOnce(class - 1),
+                            _ => EventKind::BankSet(class - 1),
                         };
                         if grid_quarters > 0.0 {
                             // ⚠ On the next grid line, as a device frame — so where it lands does
@@ -473,24 +515,25 @@ impl Shaper {
         }
         self.pending_count = kept;
         // The detector, on the input or the side-chain, whether or not a shaper listens: it keeps
-        // hearing, so a shaper switched to it later is not deaf for its first hit.
+        // hearing, so a shaper switched to it later is not deaf for its first hit. ⚠ The louder
+        // channel's own sample, its sign kept, from either — so its band filters a waveform and
+        // Listen plays one.
         let from_key = self.params.index_at(controls::DETECTOR_SOURCE) == 1;
+        let louder = |l: f64, r: f64| if l.abs() >= r.abs() { l } else { r };
         for i in 0..frames {
             let sample = match (from_key, key) {
-                (true, Some([kl, kr])) => kl
-                    .get(i)
-                    .map_or(0.0, |s| s.abs())
-                    .max(kr.get(i).map_or(0.0, |s| s.abs())),
+                (true, Some([kl, kr])) => louder(
+                    kl.get(i).copied().unwrap_or(0.0),
+                    kr.get(i).copied().unwrap_or(0.0),
+                ),
                 (true, None) => 0.0,
-                (false, _) => {
-                    if left[i].abs() >= right[i].abs() {
-                        left[i]
-                    } else {
-                        right[i]
-                    }
-                }
+                (false, _) => louder(left[i], right[i]),
             };
-            if self.detector.tick(sample) {
+            let hit = self.detector.tick(sample);
+            if let Some(heard) = self.heard.get_mut(i) {
+                *heard = self.detector.heard();
+            }
+            if hit {
                 push(
                     &mut self.events,
                     &mut self.event_count,
@@ -511,7 +554,9 @@ impl Shaper {
         for event in events.iter() {
             match event.kind {
                 EventKind::Restart(_) => self.restarted = true,
-                EventKind::BankSet(slot) => self.last_slot = Some(slot),
+                EventKind::BankSet(slot) | EventKind::BankOnce(slot) => {
+                    self.last_slot = Some(slot);
+                }
                 _ => {}
             }
         }
@@ -573,6 +618,12 @@ impl Shaper {
             *beat = clock.beats_at(frame);
         }
         self.gather_events(notes, at, frames, left, right, key, base);
+        let listen = self.params.index_at(specific::LISTEN);
+        if listen != 0 {
+            self.play_heard(listen, left, right, key);
+            self.apply_output(left, right);
+            return;
+        }
         let (beats_in_bar, unit) = context.time_sig;
         let beat_quarters = 4.0 / f64::from(unit.max(1));
         let bar_quarters = f64::from(beats_in_bar.max(1)) * beat_quarters;
@@ -600,6 +651,13 @@ impl Shaper {
             accent: p.get(specific::ACCENT) / 100.0,
             key,
             follow_key: p.index_at(controls::FOLLOW_SOURCE) == 1,
+            follow: Self::follow_shape(p, rate),
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            trigger_divide: p.get(specific::TRIGGER_DIVIDE).round().clamp(1.0, 12.0) as u32,
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            trigger_steps: p.get(specific::TRIGGER_STEPS).round().clamp(1.0, 16.0) as u32,
+            bank_restart: p.on(specific::BANK_RESTART),
+            rolling: context.rolling,
         };
         for &kind in &self.state.order {
             let settings = self.settings[kind];
@@ -608,14 +666,31 @@ impl Shaper {
             };
             common.begin(settings, &ctx, master, rate);
             if !settings.on {
+                if kind == kind::VOLUME {
+                    // ⚠ Turned on again, the volume starts where its curve is.
+                    for glide in &mut self.volume_glide {
+                        glide.reset();
+                    }
+                }
                 continue;
             }
             let depth = settings.depth;
             match kind {
                 kind::VOLUME => {
                     let trim = 10f64.powf(p.get(specific::VOLUME_TRIM) / 20.0);
+                    let attack = p.get(specific::VOLUME_ATTACK) / 1_000.0 * rate;
+                    let release = p.get(specific::VOLUME_RELEASE) / 1_000.0 * rate;
+                    #[allow(clippy::cast_possible_truncation)]
+                    let tension = (p.get(specific::VOLUME_TENSION) / 100.0) as f32;
+                    let glides = &mut self.volume_glide;
+                    let gliding = attack > 1.0 || release > 1.0;
                     run_stereo(common, &ctx, left, right, |f| {
-                        let gain = level::volume_gain(f.a, depth, trim);
+                        let a = if gliding {
+                            glides[f.band.min(BANDS - 1)].next(f.a, attack, release, tension)
+                        } else {
+                            f.a
+                        };
+                        let gain = level::volume_gain(a, depth, trim);
                         (f.left * gain, f.right * gain)
                     });
                 }
@@ -693,27 +768,47 @@ impl Shaper {
                             3 => Some(0.25),
                             _ => None,
                         },
+                        // ⛔ The fade, in quarter notes: a quarter, a half, then bars.
+                        half_time_fade: match p.index_at(specific::HALF_TIME_FADE) {
+                            0 => 0.0,
+                            1 => 1.0,
+                            2 => 2.0,
+                            n => f64::from(1_u32 << (n - 3).min(4)) * bar_quarters,
+                        } * self.clock.per_beat(),
                     };
                     self.time
                         .run(common, &ctx, &self.clock, base, &time_settings, left, right);
                 }
                 kind::NOISE => {
-                    let kind_of = noise::NoiseKind::from_index(p.index_at(specific::NOISE_TYPE));
+                    let low = p.index_at(specific::NOISE_TYPE);
+                    // ⛔ Each band its own noise: the mid's and the high's, or the low's ("Same").
+                    let of_band = |index: usize| match p.index_at(index) {
+                        0 => low,
+                        other => other - 1,
+                    };
+                    let kinds_of = [
+                        noise::NoiseKind::from_index(low),
+                        noise::NoiseKind::from_index(of_band(specific::NOISE_MID_TYPE)),
+                        noise::NoiseKind::from_index(of_band(specific::NOISE_HIGH_TYPE)),
+                    ];
                     let trim = 10f64.powf(p.get(specific::NOISE_TRIM) / 20.0);
                     let pitch_range = p.get(specific::NOISE_PITCH);
                     let mono = p.on(specific::NOISE_MONO);
                     let only = p.on(specific::NOISE_ONLY);
                     let low_cut = p.get(specific::NOISE_LOW_CUT);
                     let high_cut = p.get(specific::NOISE_HIGH_CUT);
-                    for cuts in &mut self.noise_cuts {
+                    for cuts in self.noise_cuts.iter_mut().flatten() {
                         cuts[0].set(Band::high_pass(low_cut, 0.707), rate);
                         cuts[1].set(Band::low_pass(high_cut.min(rate * 0.45), 0.707), rate);
                     }
-                    let voices = &mut self.noise;
-                    let cuts = &mut self.noise_cuts;
+                    let all_voices = &mut self.noise;
+                    let all_cuts = &mut self.noise_cuts;
                     let activity = &mut self.activity[0];
                     let file = self.noise_file.as_ref();
                     run_stereo(common, &ctx, left, right, |f| {
+                        let band = f.band.min(BANDS - 1);
+                        let (voices, cuts, kind_of) =
+                            (&mut all_voices[band], &mut all_cuts[band], kinds_of[band]);
                         // ⛔ The noise rides on what has played lately: silence in, silence out.
                         let loudest = f.left.abs().max(f.right.abs());
                         if f.band == 0 {
@@ -812,6 +907,7 @@ impl Shaper {
                         mode: hosted::CombMode::from_index(p.index_at(specific::COMB_MODE)),
                         range: p.get(specific::COMB_RANGE) / 100.0,
                         feedback: p.get(specific::COMB_FEEDBACK) / 100.0,
+                        spread: p.get(specific::COMB_SPREAD),
                     };
                     self.hosted
                         .run_comb(common, &ctx, &comb_settings, context, base, left, right);
@@ -823,6 +919,7 @@ impl Shaper {
                         pre_delay: p.get(specific::REVERB_PRE_DELAY),
                         width: p.get(specific::REVERB_WIDTH),
                         clear: p.on(specific::REVERB_CLEAR),
+                        dry: p.get(specific::REVERB_DRY) / 100.0,
                     };
                     self.hosted.run_reverb(
                         common,
@@ -837,12 +934,42 @@ impl Shaper {
                 _ => {}
             }
         }
+        self.apply_output(left, right);
+    }
+
+    /// The output gain over a piece.
+    fn apply_output(&mut self, left: &mut [f64], right: &mut [f64]) {
         if !self.output.rests_at(1.0) {
-            for i in 0..frames {
+            for (l, r) in left.iter_mut().zip(right.iter_mut()) {
                 let gain = self.output.advance();
-                left[i] *= gain;
-                right[i] *= gain;
+                *l *= gain;
+                *r *= gain;
             }
+        }
+    }
+
+    /// ⛔ **Listen**: the piece replaced by what the detector heard in its band (1), or by what the
+    /// followers hear (2: the side-chain when they listen to it, else the input as it came in).
+    fn play_heard(
+        &self,
+        listen: usize,
+        left: &mut [f64],
+        right: &mut [f64],
+        key: Option<[&[f64]; CHANNELS]>,
+    ) {
+        match (listen, key) {
+            (1, _) => {
+                for ((l, r), heard) in left.iter_mut().zip(right.iter_mut()).zip(&self.heard) {
+                    (*l, *r) = (*heard, *heard);
+                }
+            }
+            (_, Some([kl, kr])) if self.params.index_at(controls::FOLLOW_SOURCE) == 1 => {
+                for (i, (l, r)) in left.iter_mut().zip(right.iter_mut()).enumerate() {
+                    *l = kl.get(i).copied().unwrap_or(0.0);
+                    *r = kr.get(i).copied().unwrap_or(0.0);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -933,10 +1060,8 @@ impl StockDevice for Shaper {
         self.pan_delay = level::PanDelay::new(rate);
         self.tone = tone::Tone::new(rate);
         self.time = time::TimeShaper::new(rate);
-        self.noise = [
-            noise::NoiseVoice::new(0, NOISE_DOMAINS[0], rate, 0),
-            noise::NoiseVoice::new(0, NOISE_DOMAINS[1], rate, 1),
-        ];
+        self.noise = noise_voices(rate);
+        self.heard = vec![0.0; PIECE];
         self.crush = crush::Crush::new(rate);
         self.drive = drive::Drive::new(rate);
         self.pitch = pitch::PitchShaper::new(rate);
@@ -983,10 +1108,11 @@ impl StockDevice for Shaper {
         self.time.reset();
         self.drive.reset();
         self.pitch.reset();
-        for pair in &mut self.noise_cuts {
-            for cut in pair {
-                cut.reset();
-            }
+        for cut in self.noise_cuts.iter_mut().flatten().flatten() {
+            cut.reset();
+        }
+        for glide in &mut self.volume_glide {
+            glide.reset();
         }
         // ⚠ The streams back to their start: re-drawn from the seed at the next block.
         self.seed = None;

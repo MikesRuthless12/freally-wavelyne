@@ -6,7 +6,9 @@
 //! How far back the bottom reaches: the cycle itself, one to eight bars, or 2.5, 10 or 20 ms for a
 //! wow, a vibrato or a chorus. **Half Time** puts a tape-style slow-down in place of the curve:
 //! half speed (an octave down), two thirds (a fifth down, a triplet feel) or a quarter, caught up
-//! at every cycle.
+//! at every cycle — coming in and going over its **fade** (instant to 16 bars, a glide in speed
+//! between it and the drawn curve, turned back from wherever it is), and resting while the song
+//! is stopped.
 //!
 //! ## ⛔ The click guard, and why it is one read head
 //!
@@ -69,6 +71,8 @@ pub(crate) struct TimeSettings {
     pub(crate) high_quality: bool,
     /// A slow-down's speed in place of the curve, or none.
     pub(crate) half_time: Option<f64>,
+    /// ⛔ How long the slow-down takes to come in and to go, frames (0: at once).
+    pub(crate) half_time_fade: f64,
 }
 
 /// One band's click guard.
@@ -155,6 +159,11 @@ pub(crate) struct TimeShaper {
     /// ⚠ Whether anything has been written since the ring was last emptied — so a reset of a
     /// device whose time shaper never ran does not clear seventy megabytes of silence.
     written: bool,
+    /// ⛔ How far in the slow-down is, 0 → 1: it moves towards 1 while one is chosen and the song
+    /// plays, towards 0 otherwise, over the fade.
+    slow_in: f64,
+    /// The slow-down's speed last chosen — what a fade out still plays.
+    slow_speed: f64,
     /// The rate.
     rate: f64,
 }
@@ -174,6 +183,8 @@ impl TimeShaper {
             extractors: core::array::from_fn(|_| [extractor(), extractor()]),
             guards: [Guard::new(); BANDS],
             written: false,
+            slow_in: 0.0,
+            slow_speed: 1.0,
             rate,
         }
     }
@@ -190,6 +201,34 @@ impl TimeShaper {
             extractor.reset();
         }
         self.guards = [Guard::new(); BANDS];
+        self.slow_in = 0.0;
+        self.slow_speed = 1.0;
+    }
+
+    /// ⛔ **The slow-down this frame**, while it plays or fades: its speed and how far in it is —
+    /// towards in while one is chosen and the song plays, towards out (the drawn curve) otherwise,
+    /// a frame's share of the fade at a time, so a fade turned back half way comes back from where
+    /// it is. ⚠ With the song stopped it rests, as a tape slowed by the song would.
+    fn slow_down(&mut self, settings: &TimeSettings, rolling: bool) -> Option<(f64, f64)> {
+        if let Some(speed) = settings.half_time {
+            self.slow_speed = speed;
+        }
+        let target = if settings.half_time.is_some() && rolling {
+            1.0
+        } else {
+            0.0
+        };
+        self.slow_in = if settings.half_time_fade <= 1.0 {
+            target
+        } else {
+            let step = 1.0 / settings.half_time_fade;
+            if self.slow_in < target {
+                (self.slow_in + step).min(target)
+            } else {
+                (self.slow_in - step).max(target)
+            }
+        };
+        (self.slow_in > 0.0).then_some((self.slow_speed, self.slow_in))
     }
 
     /// ⛔ The cycle's length in frames, at `per_beat` frames a quarter note.
@@ -200,13 +239,18 @@ impl TimeShaper {
         }
     }
 
-    /// ⛔ How far back the bottom of the curve reaches, in frames.
+    /// ⛔ How far back the bottom of the drawn curve reaches, in frames.
     fn range_frames(&self, settings: &TimeSettings, cycle: f64, per_beat: f64, bar: f64) -> f64 {
-        let frames = match (settings.half_time, settings.range) {
-            (Some(_), _) | (None, Range::Cycle) => cycle,
-            (None, Range::Bars(bars)) => bars * bar * per_beat,
-            (None, Range::Milliseconds(ms)) => ms / 1_000.0 * self.rate,
+        let frames = match settings.range {
+            Range::Cycle => cycle,
+            Range::Bars(bars) => bars * bar * per_beat,
+            Range::Milliseconds(ms) => ms / 1_000.0 * self.rate,
         };
+        self.within_ring(frames)
+    }
+
+    /// A distance the ring can reach.
+    fn within_ring(&self, frames: f64) -> f64 {
         frames.clamp(0.0, self.rings[0].max_delay() - 64.0)
     }
 
@@ -227,6 +271,8 @@ impl TimeShaper {
         let per_beat = clock.per_beat();
         let cycle = self.cycle_frames(common, per_beat);
         let range = self.range_frames(settings, cycle, per_beat, ctx.bar_quarters);
+        // ⛔ A slow-down reaches back over the cycle, whatever the drawn curve's range.
+        let slow_range = self.within_ring(cycle);
         let depth = common.settings.depth;
         let split = common.settings.split;
         let bands = if split { BANDS } else { 1 };
@@ -242,15 +288,18 @@ impl TimeShaper {
             // ⚠ Where the curve will be `fade` frames on — what the guard watches for a jump.
             let ahead_frame = base + i as u64 + u64::from(fade);
             let beats_ahead = clock.beats_at(ahead_frame);
-            let free_ahead = common
-                .runner
-                .free_ahead(&common.timing, f64::from(fade), self.rate);
+            let free_ahead = common.runner.free_ahead(
+                &common.timing,
+                f64::from(fade),
+                self.rate / common.speed(ctx),
+            );
             let (raw_ahead, _) =
                 common
                     .runner
                     .position_with(&common.timing, beats_ahead, free_ahead);
             let x_ahead = timing::warp(raw_ahead, common.width(ctx), ctx.swing);
             let pending = common.pending_restart;
+            let slow = self.slow_down(settings, ctx.rolling);
             let (split_l, split_r) = if split {
                 (common.splitters[0].split(l), common.splitters[1].split(r))
             } else {
@@ -265,19 +314,29 @@ impl TimeShaper {
                 };
                 let (bl, br) = (split_l[band], split_r[band]);
                 let level = bl.abs().max(br.abs());
-                let env = common.follow(band, level);
-                let (y, y_ahead) = match settings.half_time {
-                    Some(speed) => (
-                        (1.0 - speed).mul_add(-x, 1.0),
-                        (1.0 - speed).mul_add(-x_ahead, 1.0),
-                    ),
-                    None => (
-                        common.value(ctx, 0, band, x, env),
-                        common.read(ctx, 0, band, x_ahead),
-                    ),
+                let env = common.follow(ctx, i, band, level);
+                // ⛔ The drawn curve's distance, and — while a slow-down plays or fades — the
+                // slow-down's, the two blended by how far in it is: a fade is a glide in speed
+                // from one to the other, never a jump.
+                let (y, y_ahead) = (
+                    common.value(ctx, 0, band, x, env),
+                    common.read(ctx, 0, band, x_ahead),
+                );
+                let drawn = |y: f64| range * depth * (1.0 - y).max(0.0);
+                let (distance, distance_ahead) = match slow {
+                    Some((speed, amount)) => {
+                        let slowed = |x: f64| slow_range * depth * (1.0 - speed) * x;
+                        if amount >= 1.0 {
+                            (slowed(x), slowed(x_ahead))
+                        } else {
+                            (
+                                amount.mul_add(slowed(x) - drawn(y), drawn(y)),
+                                amount.mul_add(slowed(x_ahead) - drawn(y_ahead), drawn(y_ahead)),
+                            )
+                        }
+                    }
+                    None => (drawn(y), drawn(y_ahead)),
                 };
-                let distance = range * depth * (1.0 - y).max(0.0);
-                let distance_ahead = range * depth * (1.0 - y_ahead).max(0.0);
                 let gain = self.guards[band].gain(distance_ahead, pending, fade);
                 let mut read = [0.0; CHANNELS];
                 for (channel, out) in read.iter_mut().enumerate() {

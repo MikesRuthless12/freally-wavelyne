@@ -2,7 +2,9 @@
 //! flanger, phaser or reverb.
 //!
 //! - **Comb**: `Wavelyne Flanger` (its feedback either way) or `Wavelyne Phaser` (2, 4, 6 or 8
-//!   notches), its sweep stopped and its centre (lane A) and feedback (lane B) drawn instead.
+//!   notches), its sweep stopped and its centre (lane A) and feedback (lane B) drawn instead. With
+//!   a **spread**, the left and the right centres are apart (±60 semitones): each side then runs
+//!   through its own instance of the same engine.
 //! - **Reverb**: `Wavelyne Reverb` at full wet, its send (lane A) and return (lane B) drawn; size,
 //!   decay, pre-delay and width are its own, set from this device's controls. With **Clear** on,
 //!   the tail is cleared where the return falls to silence (a gated, rhythmic space).
@@ -93,6 +95,8 @@ pub(crate) struct CombSettings {
     pub(crate) range: f64,
     /// The feedback lane B's top reaches, 0 → 0.95.
     pub(crate) feedback: f64,
+    /// The left and right centres apart, semitones (the right the higher).
+    pub(crate) spread: f64,
 }
 
 /// ⛔ The reverb's settings for a block.
@@ -108,6 +112,8 @@ pub(crate) struct ReverbSettings {
     pub(crate) width: f64,
     /// The tail cleared where the return falls to silence.
     pub(crate) clear: bool,
+    /// The dry's level, 0 → 1 — the return is added to it.
+    pub(crate) dry: f64,
 }
 
 /// Slots in the flanger's indices.
@@ -153,6 +159,8 @@ struct Scratch {
     a: Vec<f64>,
     /// Lane B per frame.
     b: Vec<f64>,
+    /// The lane a spread side's instance runs beside its own and throws away.
+    spare: Vec<f64>,
 }
 
 impl Scratch {
@@ -163,6 +171,7 @@ impl Scratch {
             wet: [vec![0.0; frames], vec![0.0; frames]],
             a: vec![0.0; frames],
             b: vec![0.0; frames],
+            spare: vec![0.0; frames],
         }
     }
 }
@@ -181,7 +190,7 @@ fn gather(
     for i in 0..frames {
         let x = common.step(ctx, i);
         let (l, r) = (left[i], right[i]);
-        let env = common.follow(0, l.abs().max(r.abs()));
+        let env = common.follow(ctx, i, 0, l.abs().max(r.abs()));
         scratch.a[i] = common.value(ctx, 0, 0, x, env);
         scratch.b[i] = common.value(ctx, 1, 0, x, env);
         if common.settings.split {
@@ -207,10 +216,10 @@ fn gather(
 
 /// ⛔ **The comb and reverb shapers' hosted devices.**
 pub(crate) struct HostedKinds {
-    /// The flanger.
-    flanger: Option<Hosted>,
-    /// The phaser.
-    phaser: Option<Hosted>,
+    /// The flanger: the one both sides run through, and the right side's own when spread.
+    flanger: [Option<Hosted>; CHANNELS],
+    /// The phaser, the same.
+    phaser: [Option<Hosted>; CHANNELS],
     /// The reverb.
     reverb: Option<Hosted>,
     /// The scratch.
@@ -227,8 +236,8 @@ impl HostedKinds {
     /// Nothing hosted yet — what a device holds until it is prepared.
     pub(crate) fn empty() -> Self {
         Self {
-            flanger: None,
-            phaser: None,
+            flanger: [None, None],
+            phaser: [None, None],
             reverb: None,
             scratch: Scratch::new(0),
             pushed: None,
@@ -239,8 +248,8 @@ impl HostedKinds {
 
     /// ⛔ The three devices, built at `rate` for pieces of `piece` frames. Allocates.
     pub(crate) fn new(rate: f64, piece: usize) -> Self {
-        let mut kinds = Self {
-            flanger: Hosted::build(
+        let flanger = || {
+            Hosted::build(
                 "flanger",
                 [
                     "delay",
@@ -252,15 +261,21 @@ impl HostedKinds {
                 ],
                 rate,
                 piece,
-            ),
-            phaser: Hosted::build(
+            )
+        };
+        let phaser = || {
+            Hosted::build(
                 "phaser",
                 [
                     "centre", "feedback", "depth", "stages", "envelope", "envelope",
                 ],
                 rate,
                 piece,
-            ),
+            )
+        };
+        let mut kinds = Self {
+            flanger: [flanger(), flanger()],
+            phaser: [phaser(), phaser()],
             reverb: Hosted::build(
                 "reverb",
                 ["size", "decay", "predelay", "width", "mix", "freeze"],
@@ -279,13 +294,13 @@ impl HostedKinds {
     /// ⛔ The controls this shaper holds still: no sweep of their own, no envelope, the reverb
     /// fully wet and never frozen.
     fn fix(&mut self) {
-        if let Some(flanger) = &mut self.flanger {
+        for flanger in self.flanger.iter_mut().flatten() {
             flanger.set(flanger::DEPTH, 0.0);
             flanger.set(flanger::MANUAL, 1.0);
             flanger.set(flanger::THROUGH_ZERO, 0.0);
             flanger.set(flanger::ENVELOPE, 0.0);
         }
-        if let Some(phaser) = &mut self.phaser {
+        for phaser in self.phaser.iter_mut().flatten() {
             phaser.set(phaser::DEPTH, 0.0);
             phaser.set(phaser::ENVELOPE, 0.0);
         }
@@ -300,10 +315,7 @@ impl HostedKinds {
     /// are megabytes, and a shaper is reset far more often than its reverb is on.
     pub(crate) fn reset(&mut self, comb: &CombSettings, reverb: &ReverbSettings) {
         if self.ran {
-            for hosted in [&mut self.flanger, &mut self.phaser, &mut self.reverb]
-                .into_iter()
-                .flatten()
-            {
+            for hosted in self.all_mut() {
                 hosted.device.reset();
             }
             self.ran = false;
@@ -318,12 +330,18 @@ impl HostedKinds {
         self.fix();
         self.push_comb(comb, 1.0, 1.0);
         self.push_reverb(reverb);
-        for hosted in [&mut self.flanger, &mut self.phaser, &mut self.reverb]
-            .into_iter()
-            .flatten()
-        {
+        for hosted in self.all_mut() {
             hosted.device.settle();
         }
+    }
+
+    /// Every hosted device.
+    fn all_mut(&mut self) -> impl Iterator<Item = &mut Hosted> {
+        self.flanger
+            .iter_mut()
+            .chain(&mut self.phaser)
+            .chain(core::iter::once(&mut self.reverb))
+            .flatten()
     }
 
     /// The reverb's own controls, when they have moved.
@@ -340,30 +358,36 @@ impl HostedKinds {
         }
     }
 
-    /// ⛔ The comb's centre (`a`) and feedback (`b`) pushed to its engine.
+    /// ⛔ The comb's centre (`a`) and feedback (`b`) pushed to its engine — with a spread, the
+    /// left side's instance half the spread down and the right's half up.
     fn push_comb(&mut self, settings: &CombSettings, a: f64, b: f64) {
         let centre = (1.0 - settings.range * (1.0 - a)).clamp(0.0, 1.0);
         let feedback = settings.feedback * b.clamp(0.0, 1.0) * 100.0;
-        match settings.mode {
-            CombMode::Flanger | CombMode::FlangerInverted => {
-                if let Some(flanger) = &mut self.flanger {
-                    // ⚠ The curve's top is the shortest delay — the highest comb.
-                    let ms = FLANGE_MS.1 * (FLANGE_MS.0 / FLANGE_MS.1).powf(centre);
-                    flanger.set(flanger::DELAY, ms);
-                    let sign = if settings.mode == CombMode::FlangerInverted {
-                        -1.0
-                    } else {
-                        1.0
-                    };
-                    flanger.set(flanger::FEEDBACK, sign * feedback);
+        let half = settings.spread * 0.5;
+        for (side, shift) in [-half, half].into_iter().enumerate() {
+            // ⛔ A shift of so many semitones moves every notch by that ratio.
+            let ratio = (shift / 12.0).exp2();
+            match settings.mode {
+                CombMode::Flanger | CombMode::FlangerInverted => {
+                    if let Some(flanger) = &mut self.flanger[side] {
+                        // ⚠ The curve's top is the shortest delay — the highest comb.
+                        let ms = FLANGE_MS.1 * (FLANGE_MS.0 / FLANGE_MS.1).powf(centre) / ratio;
+                        flanger.set(flanger::DELAY, ms);
+                        let sign = if settings.mode == CombMode::FlangerInverted {
+                            -1.0
+                        } else {
+                            1.0
+                        };
+                        flanger.set(flanger::FEEDBACK, sign * feedback);
+                    }
                 }
-            }
-            CombMode::Phaser(notches) => {
-                if let Some(phaser) = &mut self.phaser {
-                    let hz = PHASE_HZ.0 * (PHASE_HZ.1 / PHASE_HZ.0).powf(centre);
-                    phaser.set(phaser::CENTRE, hz);
-                    phaser.set(phaser::FEEDBACK, feedback);
-                    phaser.set(phaser::STAGES, f64::from(notches) * 2.0);
+                CombMode::Phaser(notches) => {
+                    if let Some(phaser) = &mut self.phaser[side] {
+                        let hz = PHASE_HZ.0 * (PHASE_HZ.1 / PHASE_HZ.0).powf(centre) * ratio;
+                        phaser.set(phaser::CENTRE, hz);
+                        phaser.set(phaser::FEEDBACK, feedback);
+                        phaser.set(phaser::STAGES, f64::from(notches) * 2.0);
+                    }
                 }
             }
         }
@@ -400,13 +424,26 @@ impl HostedKinds {
                 let (a, b) = (self.scratch.a[start], self.scratch.b[start]);
                 self.push_comb(settings, a, b);
             }
-            let hosted = match settings.mode {
-                CombMode::Phaser(_) => self.phaser.as_mut(),
-                _ => self.flanger.as_mut(),
+            let [left_side, right_side] = match settings.mode {
+                CombMode::Phaser(_) => &mut self.phaser,
+                _ => &mut self.flanger,
             };
-            if let Some(hosted) = hosted {
-                let [wet_l, wet_r] = &mut self.scratch.wet;
-                hosted.run(&mut wet_l[start..end], &mut wet_r[start..end], context);
+            let [wet_l, wet_r] = &mut self.scratch.wet;
+            let spare = &mut self.scratch.spare[start..end];
+            if settings.spread == 0.0 {
+                if let Some(hosted) = left_side {
+                    hosted.run(&mut wet_l[start..end], &mut wet_r[start..end], context);
+                }
+            } else {
+                // ⛔ Each side through its own instance, the lane beside it a copy thrown away.
+                if let Some(hosted) = left_side {
+                    spare.copy_from_slice(&wet_l[start..end]);
+                    hosted.run(&mut wet_l[start..end], spare, context);
+                }
+                if let Some(hosted) = right_side {
+                    spare.copy_from_slice(&wet_r[start..end]);
+                    hosted.run(spare, &mut wet_r[start..end], context);
+                }
             }
             start = end;
         }
@@ -464,11 +501,15 @@ impl HostedKinds {
             }
             start = end;
         }
+        // ⛔ The shaper's own output is the dry at its level and the return added; its mix blends
+        // that with the input — so at no mix the input passes whole, whatever the dry's level.
+        let dry = settings.dry - 1.0;
         for i in 0..frames {
             let mix = common.mix.advance();
-            let back = mix * self.scratch.b[i];
-            left[i] = back.mul_add(self.scratch.wet[0][i], left[i]);
-            right[i] = back.mul_add(self.scratch.wet[1][i], right[i]);
+            let back = self.scratch.b[i];
+            let (l, r) = (left[i], right[i]);
+            left[i] = mix.mul_add(back.mul_add(self.scratch.wet[0][i], dry * l), l);
+            right[i] = mix.mul_add(back.mul_add(self.scratch.wet[1][i], dry * r), r);
         }
     }
 }

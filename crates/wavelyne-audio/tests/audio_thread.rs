@@ -4724,6 +4724,24 @@ fn wavelyne_shaper_allocates_nothing_on_any_of_its_paths() {
         (id("time_quality"), 1.0),
         (id("swing"), 30.0),
         (id("velocity_width"), 50.0),
+        // ⚠ The register rows' paths (TASK-649): the divider, the followers' shape, hold and push
+        // on the rate, the volume's glide, the slow-down's fade, a noise per band, the reverb's
+        // dry and a bank change's restart.
+        (id("trigger_divide"), 2.0),
+        (id("follow_threshold"), -40.0),
+        (id("follow_offset"), 10.0),
+        (id("follow_range"), 1.0),
+        (id("follow_rate"), 1.0),
+        (id("follow_hold"), 30.0),
+        (id("volume_attack"), 20.0),
+        (id("volume_release"), 50.0),
+        (id("volume_tension"), -50.0),
+        (id("half_time_fade"), 3.0),
+        (id("noise_mid_type"), 30.0),
+        (id("noise_high_type"), 55.0),
+        (id("reverb_dry"), 70.0),
+        (id("bank_restart"), 1.0),
+        (id("comb_spread"), 12.0),
     ]);
     let mut device: Box<dyn StockDevice> =
         registry::build_with("shaper", &values, 48_000.0, FRAMES).expect("it builds");
@@ -4797,6 +4815,15 @@ fn wavelyne_shaper_allocates_nothing_on_any_of_its_paths() {
         (id("volume_band_slope"), 0.0),
         (id("reverb_clear"), 1.0),
         (id("bank"), 1.0),
+        (id("bank"), 3.0),
+        (id("half_time"), 0.0),
+        (id("trigger_steps"), 2.0),
+        (id("follow_response"), 1.0),
+        (id("noise_type"), 40.0),
+        (id("noise_type"), 59.0),
+        (id("listen"), 1.0),
+        (id("listen"), 2.0),
+        (id("listen"), 0.0),
     ];
     let ((), counted) = armed(|| {
         for (at, (index, value)) in turns.iter().enumerate() {

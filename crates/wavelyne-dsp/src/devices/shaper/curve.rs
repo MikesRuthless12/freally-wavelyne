@@ -16,6 +16,15 @@
 //!
 //! ⚠ **The segment math is `crate::contour`'s** for the three shapes it has (a bow, an S, a step):
 //! one curve law in the crate, never a second.
+//!
+//! ## The editor's tools
+//!
+//! Each a new curve from the old (so the face's undo is the old one kept, and copy and paste is a
+//! `Copy`): flipped in level or time, doubled or tripled, nudged, moved to a grid, scaled,
+//! normalised, eased, randomised from a seed, thinned out; the three pens (a line, an arc, an S)
+//! drawn and repeated along a stretch; a selection moved, scaled or skewed about an edge or its
+//! centre; every abrupt change softened; a curve read off a recording; and the curve written out
+//! as automation or a MIDI controller's values.
 
 use serde::{Deserialize, Serialize};
 
@@ -539,6 +548,307 @@ impl Curve {
         }
         current
     }
+
+    /// The level just before `x` — the left side of a jump there.
+    fn level_before(&self, x: f64) -> f64 {
+        let points = self.points();
+        let mut level = f64::from(points[0].y);
+        for pair in points.windows(2) {
+            let (a, b) = (pair[0], pair[1]);
+            if f64::from(b.x) >= x {
+                if f64::from(a.x) < x {
+                    let t = (x - f64::from(a.x)) / f64::from(b.x - a.x);
+                    level = f64::from(b.y - a.y)
+                        .mul_add(fraction(b.segment, b.tension, t), f64::from(a.y))
+                        .clamp(0.0, 1.0);
+                }
+                return level;
+            }
+            level = f64::from(b.y);
+        }
+        level
+    }
+
+    /// ⛔⛔ **A pen's shape drawn from `from` to `to`** across the cycle, `repeats` times along that
+    /// stretch (a pen clicked again along the grid), each running from `start` to `end` high (drag
+    /// it the other way to flip it: swap them). Every point inside the stretch is replaced; the
+    /// curve either side is kept, meeting the pen with a jump where their levels differ. `None` for
+    /// an empty stretch, no repeats, or more than [`MAX_POINTS`] points.
+    #[must_use]
+    pub fn drawn_with(
+        &self,
+        pen: Pen,
+        from: f64,
+        to: f64,
+        start: f32,
+        end: f32,
+        repeats: usize,
+    ) -> Option<Self> {
+        let (from, to) = (from.clamp(0.0, 1.0), to.clamp(0.0, 1.0));
+        if to <= from || repeats == 0 {
+            return None;
+        }
+        let (start, end) = (start.clamp(0.0, 1.0), end.clamp(0.0, 1.0));
+        let (segment, tension) = match pen {
+            Pen::Line => (Segment::Curve, 0.0),
+            Pen::Arc => (Segment::Curve, -0.6),
+            Pen::SCurve => (Segment::SCurve, 0.5),
+        };
+        let mut out: [Point; MAX_POINTS] = [Point::new(0.0, 0.0); MAX_POINTS];
+        let mut count = 0;
+        let mut push = |point: Point| -> Option<()> {
+            *out.get_mut(count)? = point;
+            count += 1;
+            Some(())
+        };
+        #[allow(clippy::cast_possible_truncation)]
+        let (from_f, to_f) = (from as f32, to as f32);
+        for point in self.points().iter().filter(|p| f64::from(p.x) < from) {
+            push(*point)?;
+        }
+        if from > 0.0 {
+            #[allow(clippy::cast_possible_truncation)]
+            push(Point::new(from_f, self.level_before(from) as f32))?;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let width = (to - from) / repeats as f64;
+        for k in 0..repeats {
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            let (x0, x1) = (
+                (k as f64).mul_add(width, from) as f32,
+                ((k + 1) as f64).mul_add(width, from).min(to) as f32,
+            );
+            push(Point::new(x0, start))?;
+            push(Point::shaped(x1, end, segment, tension))?;
+        }
+        if to < 1.0 {
+            #[allow(clippy::cast_possible_truncation)]
+            push(Point::new(to_f, self.value_at(to) as f32))?;
+        }
+        for point in self.points().iter().filter(|p| f64::from(p.x) > to) {
+            push(*point)?;
+        }
+        Self::from_points(&out[..count])
+    }
+
+    /// ⛔⛔ **The points from `from` to `to` (inclusive) moved by `transform`**, every other point
+    /// kept — the editor's selection moved, scaled or skewed. Levels stay on the graph and times in
+    /// the cycle; `None` when the moved points would make an unsound curve (three at one time).
+    #[must_use]
+    pub fn transformed(&self, from: f64, to: f64, transform: Transform) -> Option<Self> {
+        let span = (to - from).max(1e-9);
+        let mut out = *self;
+        let count = usize::from(self.count);
+        for point in &mut out.points[..count] {
+            let (x, y) = (f64::from(point.x), f64::from(point.y));
+            if x < from || x > to {
+                continue;
+            }
+            let (nx, ny) = match transform {
+                Transform::Move { dx, dy } => (x + f64::from(dx), y + f64::from(dy)),
+                Transform::Scale {
+                    sx,
+                    sy,
+                    about_x,
+                    about_y,
+                } => (
+                    (x - f64::from(about_x)).mul_add(f64::from(sx), f64::from(about_x)),
+                    (y - f64::from(about_y)).mul_add(f64::from(sy), f64::from(about_y)),
+                ),
+                Transform::Skew { dy, about_x } => {
+                    (x, f64::from(dy).mul_add((x - f64::from(about_x)) / span, y))
+                }
+            };
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                point.x = nx.clamp(0.0, 1.0) as f32;
+                point.y = ny.clamp(0.0, 1.0) as f32;
+            }
+        }
+        out.points[..count].sort_by(|a, b| a.x.total_cmp(&b.x));
+        Self::from_points(&out.points[..count])
+    }
+
+    /// ⛔⛔ **Every abrupt change softened over `width`** (0 → 1 of the cycle) — the editor's
+    /// *smooth abrupt changes*: a jump becomes an eased ramp (never past the next point), a hold
+    /// eases over its last `width`, stairs become smooth stairs and a pulse train a wave. `None`
+    /// when it would need more than [`MAX_POINTS`] points.
+    #[must_use]
+    pub fn softened(&self, width: f64) -> Option<Self> {
+        let width = width.clamp(0.0, 1.0);
+        let points = self.points();
+        let mut out: [Point; MAX_POINTS] = [Point::new(0.0, 0.0); MAX_POINTS];
+        let mut count = 0;
+        for (index, point) in points.iter().enumerate() {
+            let previous = index.checked_sub(1).map(|at| points[at]);
+            let next = points.get(index + 1).map(|p| f64::from(p.x)).unwrap_or(1.0);
+            let mut softened = *point;
+            match (previous, point.segment) {
+                (Some(before), _) if before.x == point.x => {
+                    // A jump: its far end moved on, as an S — half way to the next point at most.
+                    let x = f64::from(point.x);
+                    let room = if next > x { (next - x) * 0.5 } else { 0.0 };
+                    #[allow(clippy::cast_possible_truncation)]
+                    {
+                        softened.x = (x + width.min(room)) as f32;
+                    }
+                    softened.segment = Segment::SCurve;
+                    softened.tension = 0.0;
+                }
+                (Some(before), Segment::Hold) => {
+                    // A hold: level, then eased up or down over its last stretch.
+                    let (x0, x1) = (f64::from(before.x), f64::from(point.x));
+                    let turn = (x1 - width).max(0.5f64.mul_add(x1 - x0, x0));
+                    #[allow(clippy::cast_possible_truncation)]
+                    let held = Point::new(turn as f32, before.y);
+                    *out.get_mut(count)? = held;
+                    count += 1;
+                    softened.segment = Segment::SCurve;
+                    softened.tension = 0.0;
+                }
+                (_, Segment::Stairs) => softened.segment = Segment::SmoothStairs,
+                (_, Segment::Pulse) => softened.segment = Segment::Wave,
+                _ => {}
+            }
+            *out.get_mut(count)? = softened;
+            count += 1;
+        }
+        Self::from_points(&out[..count])
+    }
+
+    /// ⛔⛔ **A curve read off a recording** — `samples` (one lane) cut into `slices` even slices
+    /// (2 → [`MAX_POINTS`]), each slice's RMS a point at its middle, the loudest at the top: the
+    /// editor's *curve made by analysing an audio file*, the file's length one cycle. `None` for
+    /// silence or too few samples.
+    #[must_use]
+    pub fn from_audio(samples: &[f32], slices: usize) -> Option<Self> {
+        let slices = slices.clamp(2, MAX_POINTS);
+        if samples.len() < slices {
+            return None;
+        }
+        let mut levels = [0.0_f64; MAX_POINTS];
+        for (k, level) in levels.iter_mut().take(slices).enumerate() {
+            let (a, b) = (k * samples.len() / slices, (k + 1) * samples.len() / slices);
+            let slice = &samples[a..b];
+            let energy: f64 = slice.iter().map(|s| f64::from(*s) * f64::from(*s)).sum();
+            #[allow(clippy::cast_precision_loss)]
+            {
+                *level = (energy / slice.len().max(1) as f64).sqrt();
+            }
+        }
+        let loudest = levels[..slices].iter().copied().fold(0.0_f64, f64::max);
+        if loudest <= 1e-9 || !loudest.is_finite() {
+            return None;
+        }
+        let mut points: [Point; MAX_POINTS] = [Point::new(0.0, 0.0); MAX_POINTS];
+        for (k, (point, level)) in points.iter_mut().zip(levels).take(slices).enumerate() {
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            {
+                *point = Point::new(
+                    ((k as f64 + 0.5) / slices as f64) as f32,
+                    (level / loudest) as f32,
+                );
+            }
+        }
+        Self::from_points(&points[..slices])
+    }
+
+    /// ⛔⛔ **The curve as automation** — `(beat, level)` breakpoints over `cycles` repeats of a cycle
+    /// `cycle_beats` long from beat `start`: every point, both sides of every jump (two breakpoints
+    /// on one beat), every `step` of the cycle between them (so a bow is followed), and each
+    /// cycle's end before the next one's start. What an automation lane, or a MIDI controller lane
+    /// ([`controller_value`]), is written from — a curve dragged out of the device.
+    #[must_use]
+    pub fn automation(
+        &self,
+        start: f64,
+        cycle_beats: f64,
+        cycles: usize,
+        step: f64,
+    ) -> Vec<(f64, f64)> {
+        let step = step.clamp(1.0 / 4_096.0, 1.0);
+        let mut jumps: Vec<(f64, f64, f64)> = Vec::new();
+        self.for_each_jump(|x, before, after| jumps.push((x, before, after)));
+        let mut xs: Vec<f64> = Vec::new();
+        let mut k = 0.0;
+        while k * step < 1.0 {
+            xs.push(k * step);
+            k += 1.0;
+        }
+        xs.extend(self.points().iter().map(|p| f64::from(p.x)));
+        xs.extend(jumps.iter().map(|(x, ..)| *x));
+        xs.retain(|x| *x < 1.0);
+        xs.sort_by(f64::total_cmp);
+        xs.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
+        let mut out = Vec::new();
+        for cycle in 0..cycles {
+            #[allow(clippy::cast_precision_loss)]
+            let base = (cycle as f64).mul_add(cycle_beats, start);
+            for x in &xs {
+                let beat = x.mul_add(cycle_beats, base);
+                match jumps.iter().find(|(at, ..)| (at - x).abs() < 1e-9) {
+                    Some((_, before, after)) => {
+                        out.push((beat, *before));
+                        out.push((beat, *after));
+                    }
+                    None => out.push((beat, self.value_at(*x))),
+                }
+            }
+            out.push((base + cycle_beats, self.level_before(1.0)));
+        }
+        out
+    }
+}
+
+/// ⛔ **A level (0 → 1) as a MIDI controller's value**, 0 → 127.
+#[must_use]
+pub fn controller_value(level: f64) -> u8 {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let value = (level.clamp(0.0, 1.0) * 127.0).round() as u8;
+    value
+}
+
+/// ⛔ **The three pens the editor draws with**: a straight line, an arc (a bow) and an S.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pen {
+    /// Straight.
+    Line,
+    /// A bow, fast then slow.
+    Arc,
+    /// Eased at both ends.
+    SCurve,
+}
+
+/// ⛔ **How the editor's selection is moved** ([`Curve::transformed`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Transform {
+    /// Along the cycle by `dx` and up by `dy` (either 0 locks the move to the other axis).
+    Move {
+        /// Along the cycle.
+        dx: f32,
+        /// Up the graph.
+        dy: f32,
+    },
+    /// Scaled by `sx` in time and `sy` in level about (`about_x`, `about_y`) — an edge or the
+    /// centre (1 locks an axis).
+    Scale {
+        /// In time.
+        sx: f32,
+        /// In level.
+        sy: f32,
+        /// About this time …
+        about_x: f32,
+        /// … and this level.
+        about_y: f32,
+    },
+    /// Skewed: each point lifted by `dy` times how far it is from `about_x`, over the selection's
+    /// width — an edge kept where it is and the other lifted, or tilted about the centre.
+    Skew {
+        /// How far the far edge moves.
+        dy: f32,
+        /// The time left where it is.
+        about_x: f32,
+    },
 }
 
 /// ⛔ One jump a table keeps exactly: where in its cell (0 → 1), and the two levels.

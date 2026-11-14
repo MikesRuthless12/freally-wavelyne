@@ -20,6 +20,66 @@ pub(crate) fn volume_gain(y: f64, depth: f64, trim: f64) -> f64 {
     depth.mul_add(y - 1.0, 1.0) * trim
 }
 
+/// ⛔⛔ **The volume's rises and falls slowed** — an attack for a step up of the curve, a release
+/// for a step down, each along a bow of its tension (the crate's one segment law,
+/// [`super::curve::fraction`]): a gate opening over 100 ms with a straight bow is half open at
+/// 50 ms and open at 100. ⚠ A curve that moves every frame re-aims every frame, so it lags its
+/// curve the way a smoother would rather than stepping.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Glide {
+    /// Where the glide started.
+    start: f64,
+    /// Where it is going.
+    goal: f64,
+    /// How far along it is, 0 → 1.
+    progress: f64,
+    /// Where it is.
+    out: f64,
+    /// Whether it has a place to glide from: not until its first frame.
+    primed: bool,
+}
+
+impl Glide {
+    /// Back to unprimed — the next frame starts where its curve is.
+    pub(crate) fn reset(&mut self) {
+        *self = Self::default();
+    }
+
+    /// ⛔ **One frame towards `target`**: `attack` frames for a rise, `release` for a fall, along a
+    /// bow of `tension` (−1 → 1).
+    pub(crate) fn next(&mut self, target: f64, attack: f64, release: f64, tension: f32) -> f64 {
+        if !self.primed {
+            *self = Self {
+                start: target,
+                goal: target,
+                progress: 1.0,
+                out: target,
+                primed: true,
+            };
+            return target;
+        }
+        if (target - self.goal).abs() > 1e-12 {
+            self.start = self.out;
+            self.goal = target;
+            self.progress = 0.0;
+        }
+        let span = if self.goal >= self.start {
+            attack
+        } else {
+            release
+        };
+        if span <= 1.0 {
+            self.progress = 1.0;
+            self.out = self.goal;
+            return self.out;
+        }
+        self.progress = (self.progress + 1.0 / span).min(1.0);
+        let along = super::curve::fraction(super::curve::Segment::Curve, tension, self.progress);
+        self.out = (self.goal - self.start).mul_add(along, self.start);
+        self.out
+    }
+}
+
 /// The pan laws, in the selector's order.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum PanLaw {

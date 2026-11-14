@@ -36,6 +36,8 @@ pub(crate) enum EventKind {
     AllNotesOff,
     /// A bank slot loaded into its shaper.
     BankSet(u8),
+    /// A bank slot loaded into its shaper for the rest of the cycle it lands in (one shot).
+    BankOnce(u8),
     /// A bank slot let go (momentary).
     BankRelease(u8),
     /// Every shaper back to its drawn curves.
@@ -85,6 +87,53 @@ pub(crate) struct Ctx<'a> {
     pub(crate) key: Option<[&'a [f64]; CHANNELS]>,
     /// Whether the followers listen to the side-chain.
     pub(crate) follow_key: bool,
+    /// How every follower reads its level.
+    pub(crate) follow: FollowShape,
+    /// How many MIDI or audio triggers make one move (1 → 12).
+    pub(crate) trigger_divide: u32,
+    /// What a MIDI or audio trigger does: 1 restarts; 2 → 16 steps the curve on.
+    pub(crate) trigger_steps: u32,
+    /// A bank change restarts the curve it loads.
+    pub(crate) bank_restart: bool,
+    /// Whether the transport is playing.
+    pub(crate) rolling: bool,
+}
+
+/// ⛔⛔ **How every follower reads its level** — the device's own controls, shared by every
+/// shaper's followers: where a reading starts (the threshold), in proportion or all or nothing,
+/// an offset added, the amounts multiplied, how far a reading pushes a free cycle's rate, and how
+/// long a peak is held.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct FollowShape {
+    /// Where a reading starts, dB (−60 → 0).
+    pub(crate) threshold_db: f64,
+    /// All or nothing at the threshold, rather than in proportion.
+    pub(crate) gate: bool,
+    /// Added to every reading, −1 → 1.
+    pub(crate) offset: f64,
+    /// Every follower's amount multiplied by this: 1, 2, 4 or 8.
+    pub(crate) range: f64,
+    /// How far a full reading pushes a free or note cycle's rate, octaves.
+    pub(crate) rate_octaves: f64,
+    /// How long a peak is held before the reading falls, frames.
+    pub(crate) hold: u32,
+}
+
+impl FollowShape {
+    /// ⛔ **A follower's value as its reading**, 0 → 1: in proportion from the threshold (0) to
+    /// full scale (1), or all or nothing at the threshold.
+    #[must_use]
+    pub(crate) fn reading(&self, value: f64) -> f64 {
+        if value <= 1e-9 || !value.is_finite() {
+            return 0.0;
+        }
+        let db = 20.0 * value.log10();
+        if self.gate {
+            return if db >= self.threshold_db { 1.0 } else { 0.0 };
+        }
+        let span = (-self.threshold_db).max(1e-6);
+        ((db - self.threshold_db) / span).clamp(0.0, 1.0)
+    }
 }
 
 impl Ctx<'_> {
@@ -238,6 +287,17 @@ pub(crate) struct KindCommon {
     accent_scale: f64,
     /// How many notes are held (the note gate).
     held: u8,
+    /// MIDI or audio triggers heard since the last reset, for the divider.
+    triggers: u32,
+    /// Each band's follower peak held, and the frames it is held for yet.
+    peaks: [(f64, u32); BANDS],
+    /// Band one's last reading with its offset — what pushes a free cycle's rate.
+    last_env: f64,
+    /// ⛔ Which lanes' bands hold a one-shot bank slot, and the cycle it landed in (`None` until
+    /// the frame after it lands).
+    once: [[bool; BANDS]; LANES],
+    /// The cycle a one-shot slot landed in.
+    once_cycle: Option<u64>,
 }
 
 impl KindCommon {
@@ -254,6 +314,7 @@ impl KindCommon {
                 one_shot: false,
                 end: 1.0,
                 phase: 0.0,
+                steps: 1,
             },
             pitch: 60,
             velocity: 0.5,
@@ -275,6 +336,11 @@ impl KindCommon {
             last: [1.0; LANES],
             accent_scale: 1.0,
             held: 0,
+            triggers: 0,
+            peaks: [(0.0, 0); BANDS],
+            last_env: 0.0,
+            once: [[false; BANDS]; LANES],
+            once_cycle: None,
         };
         common.mix.prepare(rate);
         for band in &mut common.band_mix {
@@ -304,6 +370,11 @@ impl KindCommon {
         self.last = [1.0; LANES];
         self.accent_scale = 1.0;
         self.held = 0;
+        self.triggers = 0;
+        self.peaks = [(0.0, 0); BANDS];
+        self.last_env = 0.0;
+        self.once = [[false; BANDS]; LANES];
+        self.once_cycle = None;
     }
 
     /// ⛔ **Its controls for the next piece**: the timing, the splits, the follower's times and
@@ -331,6 +402,7 @@ impl KindCommon {
             one_shot: settings.one_shot,
             end: settings.end,
             phase: settings.phase,
+            steps: ctx.trigger_steps,
         };
         for splitter in &mut self.splitters {
             splitter.set(
@@ -374,12 +446,19 @@ impl KindCommon {
             self.cursor += 1;
             match event.kind {
                 EventKind::Restart(trigger) => {
-                    if trigger == self.settings.trigger {
-                        if self.restart_delay == 0 {
-                            self.runner.restart(ctx.beats[i]);
-                        } else if self.pending_restart.is_none() {
-                            self.pending_restart = Some(self.restart_delay);
-                        }
+                    if trigger != self.settings.trigger {
+                        continue;
+                    }
+                    // ⛔ The divider: the first trigger moves, then every `divide`-th after it.
+                    let heard = self.triggers;
+                    self.triggers = self.triggers.wrapping_add(1);
+                    if heard % ctx.trigger_divide.max(1) != 0 {
+                        continue;
+                    }
+                    if self.restart_delay == 0 {
+                        self.move_on(ctx, ctx.beats[i]);
+                    } else if self.pending_restart.is_none() {
+                        self.pending_restart = Some(self.restart_delay);
                     }
                 }
                 EventKind::NoteOff => self.held = self.held.saturating_sub(1),
@@ -395,27 +474,95 @@ impl KindCommon {
                             Cycle::Hertz(timing::note_hz(pitch, ctx.note_transpose));
                     }
                 }
-                EventKind::BankSet(slot) => {
+                EventKind::BankSet(slot) | EventKind::BankOnce(slot) => {
+                    let once = matches!(event.kind, EventKind::BankOnce(_));
                     if let Some(Some(target)) = ctx.bank.get(usize::from(slot)) {
                         if target.kind == self.kind && target.lane < LANES {
-                            let lane = &mut self.overrides[target.lane];
-                            match target.band {
-                                Some(band) if band < BANDS => lane[band] = Some(slot),
-                                _ => *lane = [Some(slot); BANDS],
+                            let bands = match target.band {
+                                Some(band) if band < BANDS => band..band + 1,
+                                _ => 0..BANDS,
+                            };
+                            for band in bands {
+                                self.overrides[target.lane][band] = Some(slot);
+                                self.once[target.lane][band] = once;
+                            }
+                            if once {
+                                self.once_cycle = None;
+                            }
+                            if ctx.bank_restart {
+                                self.runner.anchor(ctx.beats[i]);
                             }
                         }
                     }
                 }
                 EventKind::BankRelease(slot) => {
-                    for held in self.overrides.iter_mut().flatten() {
+                    for (held, once) in self
+                        .overrides
+                        .iter_mut()
+                        .flatten()
+                        .zip(self.once.iter_mut().flatten())
+                    {
                         if *held == Some(slot) {
                             *held = None;
+                            *once = false;
                         }
                     }
                 }
-                EventKind::BankClear => self.overrides = [[None; BANDS]; LANES],
+                EventKind::BankClear => {
+                    let held = self.overrides.iter().flatten().any(Option::is_some);
+                    self.overrides = [[None; BANDS]; LANES];
+                    self.once = [[false; BANDS]; LANES];
+                    if held && ctx.bank_restart {
+                        self.runner.anchor(ctx.beats[i]);
+                    }
+                }
             }
         }
+    }
+
+    /// ⛔ **A trigger's move**: the curve restarted, or — with the triggers stepping — moved on by
+    /// one step and held there.
+    fn move_on(&mut self, ctx: &Ctx<'_>, beats: f64) {
+        if ctx.trigger_steps >= 2 {
+            self.runner.step_on();
+        } else {
+            self.runner.restart(beats);
+        }
+    }
+
+    /// ⛔ A one-shot bank slot let go once the cycle it landed in is over.
+    fn release_once(&mut self, cycle: u64) {
+        if !self.once.iter().flatten().any(|once| *once) {
+            return;
+        }
+        match self.once_cycle {
+            None => self.once_cycle = Some(cycle),
+            Some(landed) if landed != cycle => {
+                for (held, once) in self
+                    .overrides
+                    .iter_mut()
+                    .flatten()
+                    .zip(self.once.iter_mut().flatten())
+                {
+                    if *once {
+                        *held = None;
+                        *once = false;
+                    }
+                }
+                self.once_cycle = None;
+            }
+            Some(_) => {}
+        }
+    }
+
+    /// ⛔ **How fast a free or note cycle runs now**: its rate pushed by band one's follower,
+    /// `2^(octaves × reading)`; a synced cycle stays on the song's grid.
+    #[must_use]
+    pub(crate) fn speed(&self, ctx: &Ctx<'_>) -> f64 {
+        if ctx.follow.rate_octaves == 0.0 || !matches!(self.timing.cycle, Cycle::Hertz(_)) {
+            return 1.0;
+        }
+        (ctx.follow.rate_octaves * self.last_env.clamp(-1.0, 2.0)).exp2()
     }
 
     /// ⛔⛔ **Frame `i`: its events taken, and where in the cycle the curve reads** — the raw
@@ -425,7 +572,7 @@ impl KindCommon {
         if let Some(left) = self.pending_restart {
             if left == 0 {
                 self.pending_restart = None;
-                self.runner.restart(ctx.beats[i]);
+                self.move_on(ctx, ctx.beats[i]);
             } else {
                 self.pending_restart = Some(left - 1);
             }
@@ -436,7 +583,9 @@ impl KindCommon {
         } else {
             self.runner.position(&self.timing, ctx.beats[i])
         };
-        self.runner.advance(&self.timing, ctx.rate);
+        self.runner
+            .advance(&self.timing, ctx.rate / self.speed(ctx));
+        self.release_once(cycle);
         let x = timing::warp(raw, self.width(ctx), ctx.swing);
         self.cycle = cycle;
         self.x = x;
@@ -471,19 +620,34 @@ impl KindCommon {
         ctx.curves.drawn(self.kind, lane, band).read(x)
     }
 
-    /// ⛔ **The follower's reading of band `band`**, from `level`: −60 dB → 0, 0 dB → 1. ⚠ Not run
-    /// at all while the follower's amount is zero.
+    /// ⛔ **The follower's reading of band `band`**, from `level`: through the device's
+    /// [`FollowShape`] (at its defaults −60 dB → 0, 0 dB → 1), its peak held, its offset added.
+    /// ⚠ Not run at all while neither the follower's amount nor its push on the rate is set.
+    /// ⛔ With the followers on the side-chain, `level` (the band's own) is set aside for the
+    /// side-chain's at frame `i` — for every kind alike.
     #[inline]
-    pub(crate) fn follow(&mut self, band: usize, level: f64) -> f64 {
-        if self.settings.follow == 0.0 {
+    pub(crate) fn follow(&mut self, ctx: &Ctx<'_>, i: usize, band: usize, level: f64) -> f64 {
+        if self.settings.follow == 0.0 && ctx.follow.rate_octaves == 0.0 {
             return 0.0;
         }
+        let level = ctx.key_level(i).unwrap_or(level);
         let value = self.followers[band].process(level);
-        if value <= 1e-3 {
-            0.0
+        let mut reading = ctx.follow.reading(value);
+        let (peak, left) = &mut self.peaks[band];
+        if reading >= *peak {
+            *peak = reading;
+            *left = ctx.follow.hold;
+        } else if *left > 0 {
+            *left -= 1;
+            reading = *peak;
         } else {
-            (20.0f64.mul_add(value.log10(), 60.0) / 60.0).clamp(0.0, 1.0)
+            *peak = reading;
         }
+        let env = reading + ctx.follow.offset;
+        if band == 0 {
+            self.last_env = env;
+        }
+        env
     }
 
     /// ⛔⛔ **Lane `lane` of band `band` at `x`**, with the follower's `env` added to it or
@@ -498,7 +662,7 @@ impl KindCommon {
         env: f64,
     ) -> f64 {
         let mut y = self.read(ctx, lane, band, x);
-        let amount = self.settings.follow;
+        let amount = self.settings.follow * ctx.follow.range;
         if amount != 0.0 {
             y = if self.settings.follow_multiply {
                 let scale = if amount >= 0.0 {
@@ -607,9 +771,8 @@ pub(crate) fn run_stereo(
         let x = common.step(ctx, i);
         let (l, r) = (left[i], right[i]);
         let mix = common.mix.advance();
-        let key = ctx.key_level(i);
         if !common.settings.split {
-            let env = common.follow(0, key.unwrap_or_else(|| l.abs().max(r.abs())));
+            let env = common.follow(ctx, i, 0, l.abs().max(r.abs()));
             let a = common.value(ctx, 0, 0, x, env);
             let b = if uses_b {
                 common.value(ctx, 1, 0, x, env)
@@ -636,7 +799,7 @@ pub(crate) fn run_stereo(
                 continue;
             }
             let (bl, br) = (split_l[band], split_r[band]);
-            let env = common.follow(band, key.unwrap_or_else(|| bl.abs().max(br.abs())));
+            let env = common.follow(ctx, i, band, bl.abs().max(br.abs()));
             let a = common.value(ctx, 0, band, x, env);
             let b = if uses_b {
                 common.value(ctx, 1, band, x, env)

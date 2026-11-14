@@ -164,7 +164,7 @@ impl PitchShaper {
                     1.0
                 };
                 let (bl, br) = (split_l[band], split_r[band]);
-                let env = common.follow(band, bl.abs().max(br.abs()));
+                let env = common.follow(ctx, i, band, bl.abs().max(br.abs()));
                 let y = common.value(ctx, 0, band, x, env);
                 let mut semitones = 2.0f64.mul_add(y, -1.0) * settings.range * depth;
                 if settings.snap {

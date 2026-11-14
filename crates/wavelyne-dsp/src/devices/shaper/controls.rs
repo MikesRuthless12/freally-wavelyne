@@ -292,10 +292,52 @@ pub mod specific {
     /// ⛔ The bar's first beat stressed (up to 100 %: every other beat's movement taken away) or
     /// dropped (down to −100 %: the first beat's taken away), %.
     pub const ACCENT: usize = B + 57;
+    /// ⛔ How many MIDI or audio triggers make one move (1 → 12): every one, or every second …
+    pub const TRIGGER_DIVIDE: usize = B + 58;
+    /// ⛔ What a MIDI or audio trigger does: 1 restarts the curve; 2 → 16 moves it on by one of
+    /// that many steps and holds it there (2 is a ping-pong between the curve's two halves).
+    pub const TRIGGER_STEPS: usize = B + 59;
+    /// ⛔ The level every follower starts moving at, dB: under it a follower reads nothing, and
+    /// from it up to full scale it reads 0 → 1.
+    pub const FOLLOW_THRESHOLD: usize = B + 60;
+    /// ⛔ How a follower reads its level: in proportion, or all or nothing at the threshold.
+    pub const FOLLOW_RESPONSE: usize = B + 61;
+    /// ⛔ Added to every follower's reading before it meets the curve, %.
+    pub const FOLLOW_OFFSET: usize = B + 62;
+    /// ⛔ Every follower's amount multiplied by 1, 2, 4 or 8.
+    pub const FOLLOW_RANGE: usize = B + 63;
+    /// ⛔ How far a follower pushes a free or note cycle's rate, octaves at its full reading.
+    pub const FOLLOW_RATE: usize = B + 64;
+    /// ⛔ How long a follower holds its peak before it releases, ms.
+    pub const FOLLOW_HOLD: usize = B + 65;
+    /// ⛔ The output replaced by what the detector hears (its band), or by what the followers
+    /// hear (the side-chain, or the input), to set them by ear.
+    pub const LISTEN: usize = B + 66;
+    /// ⛔ The volume's rises slowed, ms: how long a step up of the whole graph takes.
+    pub const VOLUME_ATTACK: usize = B + 67;
+    /// ⛔ The volume's falls slowed, ms: how long a step down of the whole graph takes.
+    pub const VOLUME_RELEASE: usize = B + 68;
+    /// ⛔ The shape of those rises and falls, %: −100 fast then slow, 0 straight, 100 slow then
+    /// fast.
+    pub const VOLUME_TENSION: usize = B + 69;
+    /// ⛔ How long the slow-down takes to come in when it is chosen, and to go when it is
+    /// turned off (instant → 16 bars) — reversible half way.
+    pub const HALF_TIME_FADE: usize = B + 70;
+    /// ⛔ The reverb shaper's dry level, % — the return is added to it.
+    pub const REVERB_DRY: usize = B + 71;
+    /// ⛔ The noise in the mid band, when the noise shaper runs in three bands: the same as the
+    /// low band's, or another.
+    pub const NOISE_MID_TYPE: usize = B + 72;
+    /// ⛔ The noise in the high band.
+    pub const NOISE_HIGH_TYPE: usize = B + 73;
+    /// ⛔ A bank change restarts the curve it loads, so a slot plays from its start.
+    pub const BANK_RESTART: usize = B + 74;
+    /// ⛔ The comb's left and right centres apart, semitones (the right the higher).
+    pub const COMB_SPREAD: usize = B + 75;
 }
 
 /// How many controls `Wavelyne Shaper` has.
-pub const COUNT: usize = specific::ACCENT + 1;
+pub const COUNT: usize = specific::COMB_SPREAD + 1;
 
 /// ⛔ **Where each kind's lane A does nothing** — what the accent pulls a curve towards: full
 /// volume, the centre, the input's own width, the filter open, now, no noise, no crush, no drive,
@@ -385,8 +427,18 @@ const FOLLOW_MODES: &[&str] = &["Add", "Multiply"];
 const DETECTORS: &[&str] = &["Drums", "General", "Dense"];
 /// What a detector or follower listens to.
 const SOURCES: &[&str] = &["Input", "Sidechain"];
-/// The curve bank.
-const BANKS: &[&str] = &["Off", "Latch", "Momentary"];
+/// The curve bank: a note latches its slot, holds it while down, or plays it for one cycle.
+const BANKS: &[&str] = &["Off", "Latch", "Momentary", "One Shot"];
+/// How a follower reads its level.
+const FOLLOW_RESPONSES: &[&str] = &["Proportional", "Gate"];
+/// Every follower's amount, multiplied.
+const FOLLOW_RANGES: &[&str] = &["x1", "x2", "x4", "x8"];
+/// What the output is replaced by, to set the detector or the followers by ear.
+const LISTENS: &[&str] = &["Off", "Detector", "Follower"];
+/// How long the slow-down takes to come and go.
+pub const HALF_TIME_FADES: &[&str] = &[
+    "Instant", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars", "16 bars",
+];
 /// Where a bank change lands.
 const BANK_SYNCS: &[&str] = &["Off", "1/16", "1/8", "1/4", "1/2", "1 bar"];
 /// The bank's slots by automation: off, or slots one to eleven.
@@ -433,36 +485,85 @@ const QUALITIES: &[&str] = &["Standard", "High"];
 /// The tape-style slow-downs: half speed (an octave down), two thirds (a fifth down) and a
 /// quarter (two octaves down).
 const HALF_TIMES: &[&str] = &["Off", "Half", "Two Thirds", "Quarter"];
+/// ⛔ **The noises' names, in the selector's order** — with `$first` before them (the mid and high
+/// bands' selectors start with "Same"). One list, so the three selectors never drift apart.
+macro_rules! noise_names {
+    ($($first:literal),*) => {
+        &[
+            $($first,)*
+            "White",
+            "Pink",
+            "Brown",
+            "Blue",
+            "Violet",
+            "Velvet",
+            "Air",
+            "Breath",
+            "Rain",
+            "Hiss",
+            "Crackle",
+            "Static",
+            "Digital",
+            "Metal",
+            "Sizzle",
+            "Snare Body",
+            "Shaker",
+            "Surf",
+            "Steam",
+            "Fire",
+            "Surface",
+            "Rumble",
+            "Hats",
+            "Clap Body",
+            "Brush",
+            // ⛔ The recipe noises (`super::noise::RECIPES`), family by family.
+            "Low Band",
+            "Mid Band",
+            "High Band",
+            "Narrow",
+            "Sample Hold",
+            "Ticks",
+            "Chopped",
+            "Dark",
+            "Wind",
+            "Gusts",
+            "Stream",
+            "Waterfall",
+            "Leaves",
+            "Gravel",
+            "Murmur",
+            "Applause",
+            "Bubbles",
+            "Tape",
+            "Hum 50",
+            "Hum 60",
+            "Buzz",
+            "Fan",
+            "Radio",
+            "Dropouts",
+            "Crunch",
+            "Ride Body",
+            "Crash Body",
+            "Swish Body",
+            "Splash Body",
+            "Bell Body",
+            "Kick Body",
+            "Tom Body",
+            "Rim Body",
+            "Hand Drum Body",
+            "Tambourine",
+            "Cabasa",
+            "Your File",
+        ]
+    };
+}
+
 /// ⛔ **The noises, made in code** (no recording anywhere): synthetic, organic, hardware, cymbal
-/// and percussion bodies — and the producer's own file. See [`super::noise::NoiseKind`].
-pub const NOISES: &[&str] = &[
-    "White",
-    "Pink",
-    "Brown",
-    "Blue",
-    "Violet",
-    "Velvet",
-    "Air",
-    "Breath",
-    "Rain",
-    "Hiss",
-    "Crackle",
-    "Static",
-    "Digital",
-    "Metal",
-    "Sizzle",
-    "Snare Body",
-    "Shaker",
-    "Surf",
-    "Steam",
-    "Fire",
-    "Surface",
-    "Rumble",
-    "Hats",
-    "Clap Body",
-    "Brush",
-    "Your File",
-];
+/// and percussion bodies — and the producer's own file, always last. See
+/// [`super::noise::NoiseKind`].
+pub const NOISES: &[&str] = noise_names!();
+/// ⛔ The mid and high bands' noises: the low band's ("Same"), or one of [`NOISES`].
+const BAND_NOISES: &[&str] = noise_names!("Same");
 /// ⛔ **The drive's twelve transfer curves**, named ours. See [`super::drive::law_of`].
 pub const DRIVE_CURVES: &[&str] = &[
     "Soft",
@@ -635,8 +736,9 @@ macro_rules! block {
                 // ⚠ "Free Rate", not "Rate": `Crush Rate` is already a crusher's sample rate.
                 concat!($name, " Free Rate"),
                 Unit::Hertz,
-                0.02,
-                5_000.0,
+                // ⚠ The slowest pan drift to an audio-rate wobble: 0.01 Hz → 5.24 kHz.
+                0.01,
+                5_240.0,
                 1.0,
                 Taper::Logarithmic,
                 2,
@@ -1250,6 +1352,132 @@ const SPECIFIC_PARAMS: [ParamSpec; SPECIFICS] = [
         0.0,
         Taper::Linear,
         0,
+    ),
+    // The triggers: divided, and stepping rather than restarting.
+    ParamSpec::new(
+        "trigger_divide",
+        "Trigger Divide",
+        Unit::Count,
+        1.0,
+        12.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "trigger_steps",
+        "Trigger Steps",
+        Unit::Count,
+        1.0,
+        16.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
+    // Every follower's reading.
+    ParamSpec::new(
+        "follow_threshold",
+        "Follow Threshold",
+        Unit::Decibels,
+        -60.0,
+        0.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("follow_response", "Follow Response", FOLLOW_RESPONSES, 0.0),
+    ParamSpec::new(
+        "follow_offset",
+        "Follow Offset",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("follow_range", "Follow Range", FOLLOW_RANGES, 0.0),
+    ParamSpec::new(
+        "follow_rate",
+        "Follow Rate",
+        Unit::Octaves,
+        -4.0,
+        4.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "follow_hold",
+        "Follow Hold",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        0.0,
+        Taper::Squared,
+        0,
+    ),
+    // To set the detector and the followers by ear.
+    ParamSpec::choice("listen", "Listen", LISTENS, 0.0),
+    // The volume's rises and falls slowed.
+    ParamSpec::new(
+        "volume_attack",
+        "Volume Attack",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        0.0,
+        Taper::Squared,
+        1,
+    ),
+    ParamSpec::new(
+        "volume_release",
+        "Volume Release",
+        Unit::Milliseconds,
+        0.0,
+        1_000.0,
+        0.0,
+        Taper::Squared,
+        1,
+    ),
+    ParamSpec::new(
+        "volume_tension",
+        "Volume Tension",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    // The slow-down's fade.
+    ParamSpec::choice("half_time_fade", "Half Time Fade", HALF_TIME_FADES, 0.0),
+    // The reverb shaper's dry.
+    ParamSpec::new(
+        "reverb_dry",
+        "Reverb Dry",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    // A noise per band.
+    ParamSpec::choice("noise_mid_type", "Noise Mid Type", BAND_NOISES, 0.0),
+    ParamSpec::choice("noise_high_type", "Noise High Type", BAND_NOISES, 0.0),
+    // A bank change restarts its curve.
+    ParamSpec::choice("bank_restart", "Curve Bank Restart", OFF_ON, 0.0),
+    // The comb's sides apart.
+    ParamSpec::new(
+        "comb_spread",
+        "Comb Spread",
+        Unit::Semitones,
+        -60.0,
+        60.0,
+        0.0,
+        Taper::Linear,
+        1,
     ),
 ];
 

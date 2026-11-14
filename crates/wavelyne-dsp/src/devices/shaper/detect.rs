@@ -83,6 +83,8 @@ pub(crate) struct Detector {
     slow: Follower,
     /// The previous band sample, for the first difference.
     previous: f64,
+    /// The last band sample — what Listen plays.
+    band: f64,
     /// Frames since the last restart.
     since: u32,
     /// Whether the level is over the line.
@@ -104,6 +106,7 @@ impl Detector {
             fast: Follower::new(Detection::Peak, fast_attack, fast_release, rate),
             slow: Follower::new(Detection::Peak, slow_attack, slow_release, rate),
             previous: 0.0,
+            band: 0.0,
             since: settings.hold,
             over: false,
             pending: None,
@@ -138,9 +141,16 @@ impl Detector {
         self.fast.reset();
         self.slow.reset();
         self.previous = 0.0;
+        self.band = 0.0;
         self.since = self.settings.hold;
         self.over = false;
         self.pending = None;
+    }
+
+    /// ⛔ **What it heard last** — the sample inside its band, what Listen plays.
+    #[must_use]
+    pub(crate) const fn heard(&self) -> f64 {
+        self.band
     }
 
     /// ⛔⛔ **One sample (the louder channel's); `true` on the frame a restart lands.**
@@ -154,6 +164,7 @@ impl Detector {
         if self.settings.high_cut < 19_999.0 {
             band = self.high_cut.process(band);
         }
+        self.band = band;
         let heard = if self.settings.law == Law::Dense {
             let difference = band - self.previous;
             self.previous = band;

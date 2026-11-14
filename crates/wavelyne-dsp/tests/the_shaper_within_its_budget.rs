@@ -4,7 +4,8 @@
 //! Every one of its eleven shapers on, each in three bands with its follower moving it, the side
 //! chain restarting the time shaper through its click guard, the time shaper on its sinc head,
 //! the pitch shaper on its longest grain, the filter warm at 24 dB/oct, the crusher with every one
-//! of its extras, the drive pushed and tilted, the hosted comb and reverb running — a mean per
+//! of its extras, the drive pushed and tilted, a noise per band, the volume gliding, the followers
+//! held and pushing the free rates, the hosted comb and reverb running — a mean per
 //! 128-frame block, each block its least over five passes, against a quarter of the block's
 //! period. And the one spike a curve can cause: the reverb shaper's Clear emptying its hosted
 //! reverb in the block its return closes, held to a quarter of the block on its own.
@@ -64,6 +65,15 @@ fn heaviest() -> Box<dyn StockDevice> {
         (id("pan_delay_mix"), 50.0),
         (id("pan_random"), 50.0),
         (id("swing"), 30.0),
+        // Each noise band its own recipe noise, the volume gliding, the followers held and
+        // pushing the free rates.
+        (id("noise_mid_type"), 46.0),
+        (id("noise_high_type"), 51.0),
+        (id("volume_attack"), 20.0),
+        (id("volume_release"), 50.0),
+        (id("follow_rate"), 1.0),
+        (id("follow_hold"), 20.0),
+        (id("comb_spread"), 12.0),
     ]);
     registry::build_with("shaper", &values, RATE, FRAMES).expect("it builds")
 }

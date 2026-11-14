@@ -234,6 +234,24 @@ fn the_control_indices_name_the_registrys_controls() {
         (specific::REVERB_CLEAR, "reverb_clear"),
         (specific::BANK_SLOT, "bank_slot"),
         (specific::ACCENT, "accent"),
+        (specific::TRIGGER_DIVIDE, "trigger_divide"),
+        (specific::TRIGGER_STEPS, "trigger_steps"),
+        (specific::FOLLOW_THRESHOLD, "follow_threshold"),
+        (specific::FOLLOW_RESPONSE, "follow_response"),
+        (specific::FOLLOW_OFFSET, "follow_offset"),
+        (specific::FOLLOW_RANGE, "follow_range"),
+        (specific::FOLLOW_RATE, "follow_rate"),
+        (specific::FOLLOW_HOLD, "follow_hold"),
+        (specific::LISTEN, "listen"),
+        (specific::VOLUME_ATTACK, "volume_attack"),
+        (specific::VOLUME_RELEASE, "volume_release"),
+        (specific::VOLUME_TENSION, "volume_tension"),
+        (specific::HALF_TIME_FADE, "half_time_fade"),
+        (specific::REVERB_DRY, "reverb_dry"),
+        (specific::NOISE_MID_TYPE, "noise_mid_type"),
+        (specific::NOISE_HIGH_TYPE, "noise_high_type"),
+        (specific::BANK_RESTART, "bank_restart"),
+        (specific::COMB_SPREAD, "comb_spread"),
     ] {
         assert_eq!(spec.params[at].id, id, "control {at}");
     }
@@ -1039,7 +1057,11 @@ fn a_smoothed_shaper_starts_where_its_curve_is_and_glides_only_after() {
     load(device.as_mut(), &drawn(kind::PAN, Curve::flat(1.0)));
     device.set_param(on, 1.0);
     let (l, r) = render(device.as_mut(), &input, &input, 256, &[], None);
-    assert!(loudest(&l) < 1e-9, "on again, the left moved {}", loudest(&l));
+    assert!(
+        loudest(&l) < 1e-9,
+        "on again, the left moved {}",
+        loudest(&l)
+    );
     assert!(r[0] > 0.99, "on again, the right starts at {}", r[0]);
 }
 
@@ -1251,6 +1273,43 @@ fn the_comb_and_the_reverb_are_the_crates_own_devices_driven_by_curves() {
     assert_eq!(out, burst);
 }
 
+#[test]
+fn the_combs_spread_sets_its_left_and_right_centres_apart() {
+    // Pink noise into a four-notch phaser held at its middle: without a spread both sides are
+    // one comb; spread two octaves, the right's notches sit higher than the left's — the
+    // right's level in a band above the left's notches against the left's there.
+    let noise: Vec<f64> = {
+        let mut draw = crate::rng::stream(11, "fx/shaper/test/comb");
+        (0..48_000).map(|_| 0.3 * draw.bipolar()).collect()
+    };
+    let sides = |spread: f64| {
+        let mut device = shaper(&[
+            ("comb_on", 1.0),
+            ("comb_mode", 3.0),
+            ("comb_feedback", 80.0),
+            ("comb_spread", spread),
+        ]);
+        let mut state = drawn(kind::COMB, Curve::flat(0.5));
+        state.curves[kind::COMB][1][0] = Some(Curve::flat(1.0));
+        load(device.as_mut(), &state);
+        render(device.as_mut(), &noise, &noise, 512, &[], None)
+    };
+    let (l, r) = sides(0.0);
+    assert_eq!(l, r, "no spread, one comb");
+    let (l, r) = sides(24.0);
+    assert_ne!(l, r, "spread, two combs");
+    let (left, right) = (third_octaves(&l[4_800..]), third_octaves(&r[4_800..]));
+    let apart = left
+        .iter()
+        .zip(&right)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0_f64, f64::max);
+    assert!(
+        apart > 3.0,
+        "the two sides' spectra are {apart:.1} dB apart at most"
+    );
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // The state, the bank
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1391,6 +1450,17 @@ fn everything_on() -> Vec<(&'static str, f64)> {
         ("drive_bias", 30.0),
         ("swing", 40.0),
         ("pulse_width", 35.0),
+        ("noise_mid_type", 40.0),
+        ("noise_high_type", 20.0),
+        ("volume_attack", 20.0),
+        ("volume_release", 60.0),
+        ("volume_tension", -40.0),
+        ("follow_rate", 0.5),
+        ("follow_hold", 20.0),
+        ("follow_threshold", -40.0),
+        ("follow_offset", 10.0),
+        ("reverb_dry", 80.0),
+        ("comb_spread", 12.0),
     ]);
     all
 }
@@ -1479,4 +1549,646 @@ fn it_takes_a_side_chain_and_plays_the_producers_own_noise_file() {
         input_left < 0.01,
         "Noise Only let the input through: {input_left}"
     );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The triggers, the followers and Listen
+// ─────────────────────────────────────────────────────────────────────────────
+
+#[test]
+fn the_triggers_divide_and_can_step_the_curve_on_rather_than_restart_it() {
+    let quarter = BAR / 4;
+    // A falling ramp over a quarter, restarted by notes — only every second note restarts it.
+    let mut device = shaper(&[
+        ("volume_on", 1.0),
+        ("volume_sync", controls::SYNC_QUARTER),
+        ("volume_trigger", 1.0),
+        ("volume_smoothing", 0.0),
+        ("trigger_divide", 2.0),
+    ]);
+    load(device.as_mut(), &drawn(kind::VOLUME, shapes::ramp_down()));
+    let notes: Vec<(usize, NoteMessage)> = [10_000, 13_000, 16_000]
+        .iter()
+        .map(|frame| (*frame, NoteMessage::on(60, 0.8)))
+        .collect();
+    let input = dc(1.0, 20_000);
+    let (out, _) = render(device.as_mut(), &input, &input, 256, &notes, None);
+    assert!((out[10_000] - 1.0).abs() < 1e-9, "the first moves it");
+    let ran_on = 1.0 - 3_000.0 / quarter as f64;
+    assert!(
+        (out[13_000] - ran_on).abs() < 1e-6,
+        "the second is passed over: {}",
+        out[13_000]
+    );
+    assert!((out[16_000] - 1.0).abs() < 1e-9, "the third moves it");
+    // Stepping by two: each note moves the curve to its other half and holds it there — a
+    // ping-pong, never running on by itself.
+    let mut device = shaper(&[
+        ("volume_on", 1.0),
+        ("volume_sync", controls::SYNC_QUARTER),
+        ("volume_trigger", 1.0),
+        ("volume_smoothing", 0.0),
+        ("trigger_steps", 2.0),
+    ]);
+    load(device.as_mut(), &drawn(kind::VOLUME, shapes::square()));
+    let notes = [
+        (10_000, NoteMessage::on(60, 0.8)),
+        (40_000, NoteMessage::on(60, 0.8)),
+    ];
+    let input = dc(1.0, 70_000);
+    let (out, _) = render(device.as_mut(), &input, &input, 256, &notes, None);
+    for n in [0, 5_000, 9_999] {
+        assert!(
+            (out[n] - 1.0).abs() < 1e-9,
+            "before any note, {n}: {}",
+            out[n]
+        );
+    }
+    for n in [10_000, 25_000, 39_999] {
+        assert!(out[n].abs() < 1e-9, "after the first, {n}: {}", out[n]);
+    }
+    for n in [40_000, 69_999] {
+        assert!(
+            (out[n] - 1.0).abs() < 1e-9,
+            "after the second, {n}: {}",
+            out[n]
+        );
+    }
+}
+
+/// What a volume curve at silence lets through with its follower added at full, over `level`
+/// held: the follower's reading.
+fn reading_of(level: f64, controls: &[(&'static str, f64)]) -> f64 {
+    let mut all = vec![
+        ("volume_on", 1.0),
+        ("volume_smoothing", 0.0),
+        ("volume_follow", 100.0),
+    ];
+    all.extend_from_slice(controls);
+    let mut device = shaper(&all);
+    load(device.as_mut(), &drawn(kind::VOLUME, Curve::flat(0.0)));
+    let input = dc(level, 9_600);
+    let (out, _) = render(device.as_mut(), &input, &input, 480, &[], None);
+    out[9_000] / level
+}
+
+#[test]
+fn every_follower_reads_from_its_threshold_in_proportion_or_as_a_gate_offset_and_ranged() {
+    // −20 dB held: two thirds of the way up from −60 dB, half way up from −40 dB.
+    let close = |a: f64, b: f64| (a - b).abs() < 1e-3;
+    assert!(close(reading_of(0.1, &[]), 40.0 / 60.0));
+    assert!(close(reading_of(0.1, &[("follow_threshold", -40.0)]), 0.5));
+    // As a gate: all over the threshold, nothing under it.
+    let gate = [("follow_threshold", -40.0), ("follow_response", 1.0)];
+    assert!(close(reading_of(0.1, &gate), 1.0));
+    assert!(close(reading_of(0.001, &gate), 0.0));
+    // An offset added; a range that doubles a half amount.
+    assert!(close(
+        reading_of(0.1, &[("follow_offset", 20.0)]),
+        40.0 / 60.0 + 0.2
+    ));
+    assert!(close(
+        reading_of(0.1, &[("volume_follow", 50.0), ("follow_range", 1.0)]),
+        40.0 / 60.0
+    ));
+}
+
+#[test]
+fn a_follower_holds_its_peak_for_its_hold() {
+    // A loud burst, then a floor at −60 dB that reads nothing: without a hold the reading falls
+    // with the release (10 ms); held, it stays at the burst's for 100 ms first.
+    let floor = 0.001;
+    let burst = 4_800;
+    let run = |hold_ms: f64| {
+        let mut device = shaper(&[
+            ("volume_on", 1.0),
+            ("volume_smoothing", 0.0),
+            ("volume_follow", 100.0),
+            ("volume_follow_release", 10.0),
+            ("follow_hold", hold_ms),
+        ]);
+        load(device.as_mut(), &drawn(kind::VOLUME, Curve::flat(0.0)));
+        let mut input = dc(floor, burst + 14_400);
+        input[..burst].fill(1.0);
+        let (out, _) = render(device.as_mut(), &input, &input, 480, &[], None);
+        out
+    };
+    let (free, held) = (run(0.0), run(100.0));
+    let after = burst + 2_400;
+    assert!(free[after] / floor < 0.5, "unheld: {}", free[after] / floor);
+    assert!(
+        (held[after] / floor - 1.0).abs() < 1e-6,
+        "held: {}",
+        held[after] / floor
+    );
+    let later = burst + 9_600;
+    assert!(held[later] / floor < 0.5, "still held after the hold");
+}
+
+#[test]
+fn a_follower_pushes_a_free_cycles_rate_by_octaves() {
+    // A rising ramp at 1 Hz; a full-scale input pushing it an octave runs it at 2 Hz, an octave
+    // down at half a hertz.
+    let x_at = |octaves: f64| {
+        let mut device = shaper(&[
+            ("volume_on", 1.0),
+            ("volume_smoothing", 0.0),
+            ("volume_sync", 0.0),
+            ("volume_rate", 1.0),
+            ("follow_rate", octaves),
+        ]);
+        load(device.as_mut(), &drawn(kind::VOLUME, shapes::ramp_up()));
+        let input = dc(1.0, 24_000);
+        render(device.as_mut(), &input, &input, 480, &[], None).0[12_000]
+    };
+    assert!((x_at(0.0) - 0.25).abs() < 1e-3, "{}", x_at(0.0));
+    assert!((x_at(1.0) - 0.5).abs() < 0.01, "{}", x_at(1.0));
+    assert!((x_at(-1.0) - 0.125).abs() < 0.01, "{}", x_at(-1.0));
+}
+
+#[test]
+fn listen_plays_what_the_detector_or_the_followers_hear() {
+    let peak = |s: &[f64]| s[4_800..].iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+    let low = sine(100.0, 0.5, 9_600, RATE);
+    let high = sine(5_000.0, 0.5, 9_600, RATE);
+    // The detector's band, over 1 kHz: the low tone gone, the high one heard.
+    let detector = |signal: &[f64]| {
+        let mut device = shaper(&[("listen", 1.0), ("detector_low_cut", 1_000.0)]);
+        render(device.as_mut(), signal, signal, 512, &[], None).0
+    };
+    assert!(peak(&detector(&low)) < 0.02, "{}", peak(&detector(&low)));
+    assert!(peak(&detector(&high)) > 0.4, "{}", peak(&detector(&high)));
+    // The detector on the side-chain hears its waveform, its sign kept — not its magnitude.
+    let key = sine(300.0, 0.7, 9_600, RATE);
+    let mut device = shaper(&[("listen", 1.0), ("detector_source", 1.0)]);
+    let (heard, _) = render(device.as_mut(), &low, &low, 512, &[], Some((&key, &key)));
+    assert!(heard.iter().any(|s| *s < -0.5), "a magnitude, not a wave");
+    // The followers on the side-chain: the side-chain itself; on the input: the input.
+    let mut device = shaper(&[("listen", 2.0), ("follow_source", 1.0)]);
+    let (l, r) = render(device.as_mut(), &low, &low, 512, &[], Some((&key, &key)));
+    assert_eq!(l, key);
+    assert_eq!(r, key);
+    let mut device = shaper(&[("listen", 2.0)]);
+    let (l, _) = render(device.as_mut(), &low, &low, 512, &[], None);
+    assert_eq!(l, low);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The volume's glide, the slow-down's fade, the reverb's dry, the bank's one shot
+// ─────────────────────────────────────────────────────────────────────────────
+
+#[test]
+fn the_volume_attack_and_release_slow_a_gates_edges_along_their_tension() {
+    // A one-bar square gate: shut at the half bar, open again on the next bar; a release of
+    // 100 ms (4 800 frames) and an attack of 50 ms (2 400).
+    let run = |tension: f64| {
+        let mut device = shaper(&[
+            ("volume_on", 1.0),
+            ("volume_sync", controls::SYNC_BAR),
+            ("volume_smoothing", 0.0),
+            ("volume_attack", 50.0),
+            ("volume_release", 100.0),
+            ("volume_tension", tension),
+        ]);
+        load(device.as_mut(), &drawn(kind::VOLUME, shapes::square()));
+        let input = dc(1.0, BAR + 4_800);
+        render(device.as_mut(), &input, &input, 441, &[], None).0
+    };
+    let straight = run(0.0);
+    let half = BAR / 2;
+    assert!(
+        (straight[0] - 1.0).abs() < 1e-9,
+        "it starts where its curve is"
+    );
+    assert!((straight[half + 2_400] - 0.5).abs() < 1e-3);
+    assert!(straight[half + 4_800].abs() < 1e-9);
+    assert!((straight[BAR + 1_200] - 0.5).abs() < 1e-3);
+    assert!((straight[BAR + 2_400] - 1.0).abs() < 1e-9);
+    // Fast then slow is past half way at half the time; slow then fast is short of it.
+    let (fast, slow) = (run(-100.0), run(100.0));
+    assert!(
+        fast[half + 2_400] < 0.45,
+        "fast then slow: {}",
+        fast[half + 2_400]
+    );
+    assert!(
+        slow[half + 2_400] > 0.55,
+        "slow then fast: {}",
+        slow[half + 2_400]
+    );
+}
+
+/// Render `input` (both lanes) in 512-frame blocks with the song stopped.
+fn render_stopped(device: &mut dyn StockDevice, input: &[f64]) -> Vec<f64> {
+    let mut out = Vec::with_capacity(input.len());
+    for chunk in input.chunks(512) {
+        let mut l = chunk.to_vec();
+        let mut r = chunk.to_vec();
+        let mut block = Block {
+            lanes: [&mut l, &mut r],
+            notes: &[],
+            context: Context {
+                sample_rate: RATE,
+                rolling: false,
+                ..Context::default()
+            },
+        };
+        device.process(&mut block);
+        out.extend_from_slice(&l);
+    }
+    out
+}
+
+#[test]
+fn the_slow_down_fades_in_and_out_over_its_fade_and_rests_while_the_song_stops() {
+    let quarter = BAR / 4;
+    // Half speed on a quarter-note cycle, fading in over a bar from a drawn curve that plays now.
+    let mut device = shaper(&[
+        ("time_on", 1.0),
+        ("time_sync", controls::SYNC_QUARTER),
+        ("time_fade", 0.0),
+        ("half_time", 1.0),
+        ("half_time_fade", 3.0),
+    ]);
+    load(device.as_mut(), &drawn(kind::TIME, Curve::flat(1.0)));
+    let input = ramp(BAR * 3);
+    let (out, _) = render(device.as_mut(), &input, &input, 512, &[], None);
+    let speed = |out: &[f64], n: usize| out[n] - out[n - 1];
+    assert!(
+        (speed(&out, 100) - 1.0).abs() < 0.01,
+        "barely slowed at first: {}",
+        speed(&out, 100)
+    );
+    for n in [BAR + 100, BAR + quarter / 2, BAR + quarter - 100] {
+        assert!(
+            (speed(&out, n) - 0.5).abs() < 1e-6,
+            "half speed once faded in: {} at {n}",
+            speed(&out, n)
+        );
+    }
+    // Turned off: it eases back out over the next bar rather than at once, then plays the drawn
+    // curve — the input as it comes.
+    device.set_param(index("half_time"), 0.0);
+    let more: Vec<f64> = (BAR * 3..BAR * 5).map(|n| n as f64).collect();
+    let (out, _) = render(device.as_mut(), &more, &more, 512, &[], None);
+    assert!(
+        (speed(&out, 100) - 0.5).abs() < 0.01,
+        "still slowed as it begins to fade out: {}",
+        speed(&out, 100)
+    );
+    for n in [BAR + 100, BAR + quarter / 2, BAR * 2 - 1] {
+        assert!(
+            (out[n] - more[n]).abs() < 1e-6,
+            "faded out at {n}: {} for {}",
+            out[n],
+            more[n]
+        );
+    }
+    // With the song stopped it rests: the drawn curve, here the input as it comes.
+    let mut device = shaper(&[
+        ("time_on", 1.0),
+        ("time_sync", controls::SYNC_QUARTER),
+        ("time_fade", 0.0),
+        ("half_time", 1.0),
+    ]);
+    load(device.as_mut(), &drawn(kind::TIME, Curve::flat(1.0)));
+    let input = ramp(9_600);
+    let out = render_stopped(device.as_mut(), &input);
+    assert!(out.iter().zip(&input).all(|(o, i)| (o - i).abs() < 1e-9));
+}
+
+#[test]
+fn the_reverb_shapers_dry_has_its_own_level_and_the_mix_blends_it_with_the_input() {
+    let input = sine(440.0, 0.5, 9_600, RATE);
+    let out_at = |controls: &[(&'static str, f64)]| {
+        let mut all = vec![("reverb_on", 1.0)];
+        all.extend_from_slice(controls);
+        let mut device = shaper(&all);
+        // Nothing sent and nothing returned: the dry alone.
+        let mut state = drawn(kind::REVERB, Curve::flat(0.0));
+        state.curves[kind::REVERB][1][0] = Some(Curve::flat(0.0));
+        load(device.as_mut(), &state);
+        render(device.as_mut(), &input, &input, 512, &[], None).0
+    };
+    let half = out_at(&[("reverb_dry", 50.0)]);
+    assert!(half
+        .iter()
+        .zip(&input)
+        .skip(100)
+        .all(|(o, i)| (o - 0.5 * i).abs() < 1e-6));
+    let unmixed = out_at(&[("reverb_dry", 50.0), ("reverb_mix", 0.0)]);
+    assert!(unmixed
+        .iter()
+        .zip(&input)
+        .skip(100)
+        .all(|(o, i)| (o - i).abs() < 1e-6));
+}
+
+#[test]
+fn a_one_shot_bank_slot_plays_out_its_cycle_and_a_restart_plays_it_whole() {
+    // A volume drawn open, a bank slot of silence loaded by C♯ for one shot.
+    let quarter = BAR / 4;
+    let run = |restart: f64| {
+        let mut device = shaper(&[
+            ("volume_on", 1.0),
+            ("volume_sync", controls::SYNC_QUARTER),
+            ("volume_smoothing", 0.0),
+            ("bank", 3.0),
+            ("bank_restart", restart),
+        ]);
+        let mut state = drawn(kind::VOLUME, Curve::flat(1.0));
+        state.bank[0] = Some(BankSlot {
+            kind: kind::VOLUME,
+            lane: 0,
+            band: None,
+            curve: Curve::flat(0.0),
+        });
+        load(device.as_mut(), &state);
+        let notes = [(10_000, NoteMessage::on(61, 0.8))];
+        let input = dc(1.0, quarter * 3);
+        render(device.as_mut(), &input, &input, 256, &notes, None).0
+    };
+    // As it lands, to the end of the cycle it landed in.
+    let plain = run(0.0);
+    assert!((plain[9_999] - 1.0).abs() < 1e-9);
+    assert!(plain[10_000].abs() < 1e-9 && plain[quarter - 1].abs() < 1e-9);
+    assert!(
+        (plain[quarter] - 1.0).abs() < 1e-9,
+        "let go at its cycle's end"
+    );
+    // With the restart: a whole cycle from where it lands.
+    let whole = run(1.0);
+    assert!(whole[10_000].abs() < 1e-9 && whole[10_000 + quarter - 1].abs() < 1e-9);
+    assert!((whole[10_000 + quarter] - 1.0).abs() < 1e-9);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The noises
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The third-octave levels of `signal` (dB), from 8 192-point Hann-windowed FFTs.
+fn third_octaves(signal: &[f64]) -> [f64; crate::analysis::BANDS] {
+    use crate::complex::Complex;
+    const N: usize = 8_192;
+    let mut power = vec![0.0_f64; N / 2];
+    for chunk in signal.chunks_exact(N) {
+        let mut data: Vec<Complex> = chunk
+            .iter()
+            .enumerate()
+            .map(|(n, s)| {
+                let w = 0.5 - 0.5 * (core::f64::consts::TAU * n as f64 / N as f64).cos();
+                Complex::new(s * w, 0.0)
+            })
+            .collect();
+        crate::fft::transform(&mut data);
+        for (p, c) in power.iter_mut().zip(&data) {
+            *p += c.norm_sqr();
+        }
+    }
+    let mut bands = [1e-30_f64; crate::analysis::BANDS];
+    for (k, p) in power.iter().enumerate().skip(1) {
+        if let Some(band) = crate::analysis::band_of(k as f64 * RATE / N as f64) {
+            bands[band] += p;
+        }
+    }
+    bands.map(|e| 10.0 * e.log10())
+}
+
+#[test]
+fn over_sixty_noises_each_with_its_own_spectrum_and_the_recipes_at_one_level() {
+    use super::noise::{NoiseKind, NoiseVoice, RECIPES};
+    let made = controls::NOISES.len() - 1;
+    assert!(made > 60, "{made} noises");
+    assert_eq!(controls::NOISES[made], "Your File");
+    let first = controls::NOISES
+        .iter()
+        .position(|name| *name == "Low Band")
+        .expect("the recipes");
+    assert_eq!(first + RECIPES.len(), made);
+    let spectra: Vec<[f64; crate::analysis::BANDS]> = (0..made)
+        .map(|index| {
+            let kind = NoiseKind::from_index(index);
+            if index >= first {
+                assert_eq!(kind, NoiseKind::Recipe((index - first) as u8));
+            }
+            let mut voice = NoiseVoice::new(7, "fx/shaper/test", RATE, 0);
+            let samples: Vec<f64> = (0..2 * RATE as usize)
+                .map(|_| voice.next(kind, 1.0, None))
+                .collect();
+            let name = controls::NOISES[index];
+            assert!(
+                samples.iter().all(|s| s.is_finite() && s.abs() < 8.0),
+                "{name} ran away"
+            );
+            let rms = (samples.iter().map(|s| s * s).sum::<f64>() / samples.len() as f64).sqrt();
+            let db = 20.0 * rms.log10();
+            if index >= first && !RECIPES[index - first].moves_slowly() {
+                assert!((db + 10.0).abs() < 3.0, "{name}: {db:.1} dBFS");
+            } else {
+                // ⚠ The hand-made ones as they were made: a crackle is sparse, a hiss full.
+                assert!(db > -45.0 && db < 0.0, "{name}: {db:.1} dBFS");
+            }
+            third_octaves(&samples)
+        })
+        .collect();
+    for a in 0..made {
+        for b in a + 1..made {
+            let apart = spectra[a]
+                .iter()
+                .zip(&spectra[b])
+                .map(|(x, y)| (x - y).abs())
+                .fold(0.0_f64, f64::max);
+            assert!(
+                apart > 1.0,
+                "{} and {} have one spectrum",
+                controls::NOISES[a],
+                controls::NOISES[b]
+            );
+        }
+    }
+}
+
+#[test]
+fn each_band_can_play_its_own_noise() {
+    let input = sine(220.0, 0.3, 9_600, RATE);
+    let hum = controls::NOISES
+        .iter()
+        .position(|name| *name == "Hum 50")
+        .expect("a hum") as f64;
+    let noise_of = |mid: f64| {
+        let mut device = shaper(&[
+            ("noise_on", 1.0),
+            ("noise_bands", 1.0),
+            ("noise_type", 0.0),
+            ("noise_mid_type", mid),
+            ("noise_only", 1.0),
+            ("noise_trim", 0.0),
+        ]);
+        load(device.as_mut(), &drawn(kind::NOISE, Curve::flat(1.0)));
+        render(device.as_mut(), &input, &input, 512, &[], None).0
+    };
+    // "Same" is the low band's noise, exactly; another is another.
+    let (same, named, hummed) = (noise_of(0.0), noise_of(1.0), noise_of(hum + 1.0));
+    assert_eq!(same, named);
+    let at_150 = |out: &[f64]| magnitude_at(&out[4_800..], 150.0, RATE);
+    assert!(
+        at_150(&hummed) > 5.0 * at_150(&same),
+        "the mid band's hum: {} against {}",
+        at_150(&hummed),
+        at_150(&same)
+    );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The editor's tools
+// ─────────────────────────────────────────────────────────────────────────────
+
+#[test]
+fn the_pens_draw_their_shapes_and_repeat_them_and_keep_the_curve_either_side() {
+    use super::curve::Pen;
+    let close = |a: f64, b: f64| (a - b).abs() < 1e-6;
+    let base = Curve::flat(0.5);
+    // A line from the bottom to the top, twice between a quarter and three quarters.
+    let lines = base
+        .drawn_with(Pen::Line, 0.25, 0.75, 0.0, 1.0, 2)
+        .expect("drawn");
+    assert!(close(lines.value_at(0.1), 0.5), "kept before");
+    assert!(close(lines.value_at(0.25), 0.0), "a jump to its start");
+    assert!(close(lines.value_at(0.375), 0.5));
+    assert!(close(lines.value_at(0.5), 0.0), "the second starts again");
+    assert!(close(lines.value_at(0.625), 0.5));
+    assert!(close(lines.value_at(0.9), 0.5), "kept after");
+    // Flipped by dragging the other way: from the top down.
+    let down = base
+        .drawn_with(Pen::Line, 0.0, 1.0, 1.0, 0.0, 1)
+        .expect("drawn");
+    assert!(close(down.value_at(0.25), 0.75));
+    // An arc runs ahead of the line half way; an S meets it there and lags early on.
+    let arc = base
+        .drawn_with(Pen::Arc, 0.0, 1.0, 0.0, 1.0, 1)
+        .expect("drawn");
+    let s = base
+        .drawn_with(Pen::SCurve, 0.0, 1.0, 0.0, 1.0, 1)
+        .expect("drawn");
+    assert!(arc.value_at(0.5) > 0.55, "{}", arc.value_at(0.5));
+    assert!((s.value_at(0.5) - 0.5).abs() < 1e-3 && s.value_at(0.2) < 0.2);
+    assert!(base.drawn_with(Pen::Line, 0.5, 0.5, 0.0, 1.0, 1).is_none());
+}
+
+#[test]
+fn the_selection_moves_scales_and_skews_and_comes_back_in_order() {
+    use super::curve::Transform;
+    let close = |a: f64, b: f64| (a - b).abs() < 1e-6;
+    let three = Curve::from_points(&[
+        Point::new(0.0, 0.2),
+        Point::new(0.5, 0.4),
+        Point::new(1.0, 0.6),
+    ])
+    .expect("sound");
+    let moved = three
+        .transformed(0.4, 0.6, Transform::Move { dx: 0.0, dy: 0.3 })
+        .expect("moved");
+    assert!(close(moved.value_at(0.5), 0.7) && close(moved.value_at(0.0), 0.2));
+    let scaled = three
+        .transformed(
+            0.0,
+            1.0,
+            Transform::Scale {
+                sx: 1.0,
+                sy: 0.5,
+                about_x: 0.0,
+                about_y: 0.0,
+            },
+        )
+        .expect("scaled");
+    assert!(close(scaled.value_at(1.0), 0.3) && close(scaled.value_at(0.5), 0.2));
+    let skewed = three
+        .transformed(
+            0.0,
+            1.0,
+            Transform::Skew {
+                dy: 0.2,
+                about_x: 0.0,
+            },
+        )
+        .expect("skewed");
+    assert!(close(skewed.value_at(0.0), 0.2));
+    assert!(close(skewed.value_at(0.5), 0.5));
+    assert!(close(skewed.value_at(1.0), 0.8));
+    // Moved past its neighbour, the point is put back in order.
+    let later = three
+        .transformed(0.0, 0.0, Transform::Move { dx: 0.7, dy: 0.0 })
+        .expect("moved");
+    let xs: Vec<f32> = later.points().iter().map(|p| p.x).collect();
+    assert!(xs.windows(2).all(|w| w[0] <= w[1]), "{xs:?}");
+    assert!(close(later.value_at(0.7), 0.2));
+}
+
+#[test]
+fn softening_turns_every_abrupt_change_into_an_eased_one() {
+    // A square's jump becomes a ramp a tenth of the cycle long, half way at its middle.
+    let soft = shapes::square().softened(0.1).expect("soft");
+    assert!((soft.value_at(0.45) - 1.0).abs() < 1e-6);
+    assert!(
+        (soft.value_at(0.55) - 0.5).abs() < 1e-3,
+        "{}",
+        soft.value_at(0.55)
+    );
+    assert!(soft.value_at(0.65).abs() < 1e-6);
+    let mut jumps = 0;
+    soft.for_each_jump(|_, _, _| jumps += 1);
+    assert_eq!(jumps, 0, "a jump was left");
+    // A gate's holds ease over their last stretch.
+    let gate = shapes::gate(2, 0.5).softened(0.05).expect("soft");
+    let mut jumps = 0;
+    gate.for_each_jump(|_, _, _| jumps += 1);
+    assert_eq!(jumps, 0, "a held step was left");
+    assert!((gate.value_at(0.1) - 1.0).abs() < 1e-6);
+    assert!((gate.value_at(0.225) - 0.5).abs() < 1e-3);
+}
+
+#[test]
+fn a_recording_reads_as_a_curve_and_a_curve_writes_out_as_automation() {
+    use super::curve::controller_value;
+    // A tone growing louder: a rising curve, its loudest slice at the top.
+    let swell: Vec<f32> = (0..48_000)
+        .map(|n| {
+            let t = n as f64 / 48_000.0;
+            (t * (core::f64::consts::TAU * 440.0 * t).sin()) as f32
+        })
+        .collect();
+    let read = Curve::from_audio(&swell, 8).expect("read");
+    let ys: Vec<f32> = read.points().iter().map(|p| p.y).collect();
+    assert_eq!(ys.len(), 8);
+    assert!(ys.windows(2).all(|w| w[1] > w[0]), "{ys:?}");
+    assert!((ys[7] - 1.0).abs() < 1e-6);
+    assert!(
+        Curve::from_audio(&[0.0; 100], 8).is_none(),
+        "silence reads as nothing"
+    );
+    // A rising ramp over two four-beat cycles from beat 8, a breakpoint every quarter of a cycle,
+    // and the fall between the cycles two breakpoints on one beat.
+    let lane = shapes::ramp_up().automation(8.0, 4.0, 2, 0.25);
+    let wanted = [
+        (8.0, 0.0),
+        (9.0, 0.25),
+        (10.0, 0.5),
+        (11.0, 0.75),
+        (12.0, 1.0),
+        (12.0, 0.0),
+    ];
+    for ((beat, level), (want_beat, want_level)) in lane.iter().zip(wanted) {
+        assert!(
+            (beat - want_beat).abs() < 1e-9 && (level - want_level).abs() < 1e-6,
+            "{lane:?}"
+        );
+    }
+    let last = *lane.last().expect("a breakpoint");
+    assert!((last.0 - 16.0).abs() < 1e-9 && (last.1 - 1.0).abs() < 1e-6);
+    // A square's jump: both its sides on one beat.
+    let gate_lane = shapes::square().automation(0.0, 4.0, 1, 1.0);
+    assert!(gate_lane.contains(&(2.0, 1.0)) && gate_lane.contains(&(2.0, 0.0)));
+    assert_eq!(controller_value(0.5), 64);
+    assert_eq!(controller_value(1.0), 127);
+    assert_eq!(controller_value(-1.0), 0);
 }

@@ -165,7 +165,11 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Width, the detector's seven, Curve Bank …; Output, Swing and Seed were already labels)
         // and Curve Bank Slot. Translated in the fragment `m13-shaper.json`, merged by the
         // coordinator.
-        1_288,
+        // ⚠ +17 more with Wavelyne Shaper's register rows (TASK-649): Trigger Divide and Steps,
+        // the six Follow controls (Threshold, Response, Offset, Range, Rate, Hold), Volume
+        // Attack, Release and Tension, Half Time Fade, Reverb Dry, Noise Mid and High Type, Curve
+        // Bank Restart and Comb Spread (its Accent and Listen were already labels). Same fragment.
+        1_305,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
