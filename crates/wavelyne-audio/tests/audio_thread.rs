@@ -4731,7 +4731,10 @@ fn the_program_eq_the_channel_strip_and_the_utility_allocate_nothing_on_any_path
         controls.push(("tone_curve", f64::from(stage % 6)));
         cases.push(("program_eq", controls));
     }
-    cases.push(("program_eq", vec![("eq_in", 0.0), ("stage", 9.0), ("hum", 1.0)]));
+    cases.push((
+        "program_eq",
+        vec![("eq_in", 0.0), ("stage", 9.0), ("hum", 1.0)],
+    ));
     // The Channel Strip: each family, each compressor character, each console, every section.
     for family in 0..8 {
         let controls = vec![

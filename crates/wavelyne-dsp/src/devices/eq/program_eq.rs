@@ -676,7 +676,11 @@ impl ProgramEq {
             let moved = Band {
                 freq_hz: band.freq_hz * df,
                 q: band.q * dq,
-                gain_db: if band.gain_db == 0.0 { 0.0 } else { band.gain_db + dg },
+                gain_db: if band.gain_db == 0.0 {
+                    0.0
+                } else {
+                    band.gain_db + dg
+                },
                 ..band
             };
             design.sections[slot] = Some(moved.coefficients(rate));
@@ -697,14 +701,24 @@ impl ProgramEq {
                         Some(Coefficients::analog(hp * df, 2.0, [1.0, 1.0, 0.0], rate));
                 } else {
                     // 12 dB/oct, and the bump an octave above it.
-                    put(design, S_HIGH_PASS, Band::high_pass(hp, PROGRAM_EQ_FLAT_Q), false);
+                    put(
+                        design,
+                        S_HIGH_PASS,
+                        Band::high_pass(hp, PROGRAM_EQ_FLAT_Q),
+                        false,
+                    );
                     put(design, S_HIGH_PASS_2, Band::bell(hp * 2.0, 0.9, 1.5), true);
                 }
             }
             let lp = p.get(program_eq::LOW_PASS);
             if lp < spec.params[program_eq::LOW_PASS].max {
                 if p.index_at(program_eq::LOW_PASS_SLOPE) == 0 {
-                    put(design, S_LOW_PASS, Band::low_pass(lp, PROGRAM_EQ_FLAT_Q), false);
+                    put(
+                        design,
+                        S_LOW_PASS,
+                        Band::low_pass(lp, PROGRAM_EQ_FLAT_Q),
+                        false,
+                    );
                 } else {
                     let (_, df, _) = offsets[S_LOW_PASS];
                     design.sections[S_LOW_PASS] =
@@ -743,12 +757,38 @@ impl ProgramEq {
             );
             // 3. The mid program section.
             for (slot, gain, list, index, q, boosting) in [
-                (S_LOW_PEAK, p.get(program_eq::LOW_PEAK), &LOW_PEAK_HZ[..], program_eq::LOW_PEAK_FREQ, MID_PEAK_Q, true),
-                (S_DIP, -p.get(program_eq::DIP), &DIP_HZ[..], program_eq::DIP_FREQ, MID_DIP_Q, false),
-                (S_HIGH_PEAK, p.get(program_eq::HIGH_PEAK), &HIGH_PEAK_HZ[..], program_eq::HIGH_PEAK_FREQ, MID_PEAK_Q, true),
+                (
+                    S_LOW_PEAK,
+                    p.get(program_eq::LOW_PEAK),
+                    &LOW_PEAK_HZ[..],
+                    program_eq::LOW_PEAK_FREQ,
+                    MID_PEAK_Q,
+                    true,
+                ),
+                (
+                    S_DIP,
+                    -p.get(program_eq::DIP),
+                    &DIP_HZ[..],
+                    program_eq::DIP_FREQ,
+                    MID_DIP_Q,
+                    false,
+                ),
+                (
+                    S_HIGH_PEAK,
+                    p.get(program_eq::HIGH_PEAK),
+                    &HIGH_PEAK_HZ[..],
+                    program_eq::HIGH_PEAK_FREQ,
+                    MID_PEAK_Q,
+                    true,
+                ),
             ] {
                 if gain != 0.0 {
-                    put(design, slot, Band::bell(self.pick(list, index), q, gain), boosting);
+                    put(
+                        design,
+                        slot,
+                        Band::bell(self.pick(list, index), q, gain),
+                        boosting,
+                    );
                 }
             }
             // 4. The tone section.
@@ -772,7 +812,12 @@ impl ProgramEq {
             // The tube colour's network lift at rest (part of the network: out with the EQ).
             if self.colour() == Colour::Tube {
                 let lift = REST_LIFT_DB[self.params.index_at(program_eq::LOW_FREQ).min(3)];
-                put(design, S_REST_LIFT, Band::high_shelf(REST_LIFT_HZ, 0.5, lift), false);
+                put(
+                    design,
+                    S_REST_LIFT,
+                    Band::high_shelf(REST_LIFT_HZ, 0.5, lift),
+                    false,
+                );
             }
             // 5. The air shelf and the tilt (first order).
             let air = p.get(program_eq::AIR);
@@ -789,7 +834,8 @@ impl ProgramEq {
             if tilt != 0.0 {
                 let shelves = tilt_shelves(tilt, p.index_at(program_eq::TILT_MODE) == 1);
                 for (slot, (high, hz, db)) in shelves.into_iter().enumerate() {
-                    design.firsts[F_TILT + slot] = Some(FirstCoefficients::shelf(high, hz, db, rate));
+                    design.firsts[F_TILT + slot] =
+                        Some(FirstCoefficients::shelf(high, hz, db, rate));
                 }
                 // ⛔ The pivot: 0 dB at 1 kHz, whatever the slope.
                 let at_pivot: f64 = design.firsts[F_TILT..]
@@ -854,7 +900,11 @@ impl ProgramEq {
         }
         if high != 0.0 {
             // ⚠ The broadcast module's high cut is a gentle low-pass slope: a very soft shelf.
-            let shelf_q = if family == 0 && high < 0.0 { 0.4 } else { low_shelf_q };
+            let shelf_q = if family == 0 && high < 0.0 {
+                0.4
+            } else {
+                low_shelf_q
+            };
             out.push(
                 S_TONE_HIGH,
                 if high_is_bell {
@@ -897,9 +947,9 @@ impl ProgramEq {
     /// after a move.
     fn redesign(&mut self) {
         let offsets = self.offsets();
-        for channel in 0..CHANNELS {
+        for (channel, offsets) in offsets.iter().enumerate() {
             let was = self.designs[channel];
-            self.designs[channel] = self.design(&offsets[channel]);
+            self.designs[channel] = self.design(offsets);
             let now = self.designs[channel];
             for (slot, section) in self.sections[channel].iter_mut().enumerate() {
                 if let Some(c) = now.sections[slot] {
@@ -1148,7 +1198,11 @@ impl StockDevice for ProgramEq {
         // ⚠ The designs are current after any `settle`; a curve asked for between a control
         // move and the next block is computed fresh, never from a stale design.
         if self.designed == self.generation {
-            Some(self.linear_db_at(freq_hz) + self.params.get(program_eq::OUTPUT) + self.auto_gain_db)
+            Some(
+                self.linear_db_at(freq_hz)
+                    + self.params.get(program_eq::OUTPUT)
+                    + self.auto_gain_db,
+            )
         } else {
             let mut fresh = Self::new(self.params.spec());
             fresh.params = self.params.clone();
@@ -1499,7 +1553,12 @@ mod tests {
             let r_b = r_p * (level::from_db(boost) - 1.0);
             let loading = r_p / (r_p + PROGRAM_EQ_LOADING_KAPPA * r_b);
             let h = shelf(f, corner, q, boost)
-                * shelf(f, corner * PROGRAM_EQ_CUT_SPREAD, PROGRAM_EQ_FLAT_Q, -cut * loading);
+                * shelf(
+                    f,
+                    corner * PROGRAM_EQ_CUT_SPREAD,
+                    PROGRAM_EQ_FLAT_Q,
+                    -cut * loading,
+                );
             level::to_db(h.abs())
         }
         let mut checked = 0;
@@ -1519,7 +1578,9 @@ mod tests {
                     (program_eq::LOW_CUT, cut),
                     (program_eq::BANDWIDTH, q),
                 ]);
-                for f in [15.0, 25.0, 40.0, 63.0, 100.0, 160.0, 250.0, 500.0, 1_000.0, 2_000.0] {
+                for f in [
+                    15.0, 25.0, 40.0, 63.0, 100.0, 160.0, 250.0, 500.0, 1_000.0, 2_000.0,
+                ] {
                     let model = model_db(f, *corner, q, boost, cut);
                     let drawn = device.curve_db_at(f).expect("it draws");
                     assert!(
@@ -1547,10 +1608,17 @@ mod tests {
         assert!(checked > 200);
         // ⛔ The loading: alone, a cut is its knob's depth; under 6 dB of boost it keeps 0.65.
         assert!((cut_loading(0.0) - 1.0).abs() < 1e-12);
-        assert!((cut_loading(6.0) - 0.65).abs() < 0.001, "{}", cut_loading(6.0));
+        assert!(
+            (cut_loading(6.0) - 0.65).abs() < 0.001,
+            "{}",
+            cut_loading(6.0)
+        );
         let alone = with(&[(program_eq::LOW_FREQ, 3.0), (program_eq::LOW_CUT, 8.0)]);
         let deep = alone.curve_db_at(15.0).expect("it draws");
-        assert!((deep - -8.0).abs() < 0.1, "a cut alone reached {deep:.2} dB of its 8");
+        assert!(
+            (deep - -8.0).abs() < 0.1,
+            "a cut alone reached {deep:.2} dB of its 8"
+        );
     }
 
     #[test]
@@ -1627,8 +1695,15 @@ mod tests {
         let right = sine(1_700.0, 0.25, 4_096, GATE_RATE);
         let mut device = with(&[(program_eq::MID_SIDE, 1.0)]);
         let (out_left, out_right) = render_stereo(device.as_mut(), &left, &right, 128);
-        for (got, want) in out_left.iter().zip(&left).chain(out_right.iter().zip(&right)) {
-            assert!((got - want).abs() < 1e-9, "came back {got} rather than {want}");
+        for (got, want) in out_left
+            .iter()
+            .zip(&left)
+            .chain(out_right.iter().zip(&right))
+        {
+            assert!(
+                (got - want).abs() < 1e-9,
+                "came back {got} rather than {want}"
+            );
         }
     }
 
@@ -1642,8 +1717,14 @@ mod tests {
             let (left, right) = render_stereo(device.as_mut(), &tone, &quiet, 128);
             let leaked = right.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
             let passed = left.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
-            assert!(passed > 0.2, "colour {stage}: the tone did not come through: {passed}");
-            assert!(leaked < 1e-9, "colour {stage}: the channels share state: {leaked}");
+            assert!(
+                passed > 0.2,
+                "colour {stage}: the tone did not come through: {passed}"
+            );
+            assert!(
+                leaked < 1e-9,
+                "colour {stage}: the channels share state: {leaked}"
+            );
         }
     }
 
@@ -1652,15 +1733,39 @@ mod tests {
     #[test]
     fn the_mid_program_section_peaks_and_dips_where_it_says() {
         for (gain_index, freq_index, choice, hz, gain, sign) in [
-            (program_eq::LOW_PEAK, program_eq::LOW_PEAK_FREQ, 1.0, 300.0, 8.0, 1.0),
-            (program_eq::DIP, program_eq::DIP_FREQ, 8.0, 4_000.0, 6.0, -1.0),
-            (program_eq::HIGH_PEAK, program_eq::HIGH_PEAK_FREQ, 4.0, 5_000.0, 10.0, 1.0),
+            (
+                program_eq::LOW_PEAK,
+                program_eq::LOW_PEAK_FREQ,
+                1.0,
+                300.0,
+                8.0,
+                1.0,
+            ),
+            (
+                program_eq::DIP,
+                program_eq::DIP_FREQ,
+                8.0,
+                4_000.0,
+                6.0,
+                -1.0,
+            ),
+            (
+                program_eq::HIGH_PEAK,
+                program_eq::HIGH_PEAK_FREQ,
+                4.0,
+                5_000.0,
+                10.0,
+                1.0,
+            ),
         ] {
             let device = with(&[(gain_index, gain), (freq_index, choice)]);
             let at = device.curve_db_at(hz).expect("it draws");
             assert!((at - sign * gain).abs() < 0.05, "{hz} Hz drew {at:.2}");
             let octave_off = device.curve_db_at(hz * 4.0).expect("it draws");
-            assert!(octave_off.abs() < at.abs() * 0.5, "{hz}: two octaves up it drew {octave_off:.2}");
+            assert!(
+                octave_off.abs() < at.abs() * 0.5,
+                "{hz}: two octaves up it drew {octave_off:.2}"
+            );
         }
     }
 
@@ -1668,12 +1773,24 @@ mod tests {
     /// and a low boost a bell (back toward 0 dB far below); a high cut is a gentle slope.
     #[test]
     fn the_broadcast_family_cuts_with_shelves_and_boosts_with_bells() {
-        let cut = with(&[(program_eq::TONE_LOW, -9.0), (program_eq::TONE_LOW_FREQ, 100.0)]);
-        let boost = with(&[(program_eq::TONE_LOW, 9.0), (program_eq::TONE_LOW_FREQ, 100.0)]);
+        let cut = with(&[
+            (program_eq::TONE_LOW, -9.0),
+            (program_eq::TONE_LOW_FREQ, 100.0),
+        ]);
+        let boost = with(&[
+            (program_eq::TONE_LOW, 9.0),
+            (program_eq::TONE_LOW_FREQ, 100.0),
+        ]);
         let deep_cut = cut.curve_db_at(15.0).expect("draws");
         let deep_boost = boost.curve_db_at(15.0).expect("draws");
-        assert!((deep_cut - -9.0).abs() < 0.5, "a low cut far below read {deep_cut:.2}");
-        assert!(deep_boost < 5.0, "a low boost far below read {deep_boost:.2}: not a bell");
+        assert!(
+            (deep_cut - -9.0).abs() < 0.5,
+            "a low cut far below read {deep_cut:.2}"
+        );
+        assert!(
+            deep_boost < 5.0,
+            "a low boost far below read {deep_boost:.2}: not a bell"
+        );
         assert!((boost.curve_db_at(100.0).expect("draws") - 9.0).abs() < 0.1);
     }
 
@@ -1683,7 +1800,10 @@ mod tests {
     fn the_broadcast_mid_narrows_as_its_gain_rises() {
         let mut widths = Vec::new();
         for gain in [2.0, 6.0, 12.0] {
-            let device = with(&[(program_eq::TONE_MID, gain), (program_eq::TONE_MID_FREQ, 1.0)]);
+            let device = with(&[
+                (program_eq::TONE_MID, gain),
+                (program_eq::TONE_MID_FREQ, 1.0),
+            ]);
             // Octaves either side of 1 kHz where the curve falls to half its peak's decibels.
             let mut up = 1_000.0;
             while device.curve_db_at(up).expect("draws") > gain / 2.0 {
@@ -1732,7 +1852,10 @@ mod tests {
         ]);
         let at = stepped.curve_db_at(1_000.0).expect("draws");
         assert!((at - 4.0).abs() < 0.05, "a stepped 4.7 dB drew {at:.2}");
-        let smooth = with(&[(program_eq::TONE_MID, 4.7), (program_eq::TONE_MID_FREQ, 1.0)]);
+        let smooth = with(&[
+            (program_eq::TONE_MID, 4.7),
+            (program_eq::TONE_MID_FREQ, 1.0),
+        ]);
         let at = smooth.curve_db_at(1_000.0).expect("draws");
         assert!((at - 4.7).abs() < 0.05, "a continuous 4.7 dB drew {at:.2}");
     }
@@ -1759,7 +1882,11 @@ mod tests {
         let low = device.curve_db_at(100.0).expect("draws");
         let high = device.curve_db_at(10_000.0).expect("draws");
         assert!(pivot.abs() < 0.01, "the pivot moved {pivot:.3}");
-        assert!((high - low - 6.0).abs() < 1.5, "two decades moved {:.2}", high - low);
+        assert!(
+            (high - low - 6.0).abs() < 1.5,
+            "two decades moved {:.2}",
+            high - low
+        );
         let v = with(&[(program_eq::TILT, 3.0), (program_eq::TILT_MODE, 1.0)]);
         assert!(v.curve_db_at(100.0).expect("draws") > 1.0);
         assert!(v.curve_db_at(10_000.0).expect("draws") > 1.0);
@@ -1775,12 +1902,24 @@ mod tests {
         };
         let hp18 = with(&[(program_eq::HIGH_PASS, 400.0)]);
         let fall = slope(hp18.as_ref(), 100.0, 50.0);
-        assert!((fall - 18.0).abs() < 1.0, "18 dB/oct fell {fall:.2} an octave down");
-        let hp12 = with(&[(program_eq::HIGH_PASS, 400.0), (program_eq::HIGH_PASS_SLOPE, 1.0)]);
+        assert!(
+            (fall - 18.0).abs() < 1.0,
+            "18 dB/oct fell {fall:.2} an octave down"
+        );
+        let hp12 = with(&[
+            (program_eq::HIGH_PASS, 400.0),
+            (program_eq::HIGH_PASS_SLOPE, 1.0),
+        ]);
         let fall = slope(hp12.as_ref(), 100.0, 50.0);
         assert!((fall - 12.0).abs() < 1.0, "12 dB/oct fell {fall:.2}");
-        assert!(hp12.curve_db_at(800.0).expect("draws") > 0.5, "no bump an octave above");
-        let lp6 = with(&[(program_eq::LOW_PASS, 3_000.0), (program_eq::LOW_PASS_SLOPE, 1.0)]);
+        assert!(
+            hp12.curve_db_at(800.0).expect("draws") > 0.5,
+            "no bump an octave above"
+        );
+        let lp6 = with(&[
+            (program_eq::LOW_PASS, 3_000.0),
+            (program_eq::LOW_PASS_SLOPE, 1.0),
+        ]);
         let fall = slope(lp6.as_ref(), 12_000.0, 6_000.0).abs();
         assert!((fall - 6.0).abs() < 1.5, "6 dB/oct fell {fall:.2}");
     }
@@ -1795,12 +1934,18 @@ mod tests {
             (program_eq::STAGE, 1.0),
             (program_eq::DRIVE, 12.0),
         ]);
-        assert!(out.curve_db_at(40.0).expect("draws").abs() < 0.1, "the boost stayed in");
+        assert!(
+            out.curve_db_at(40.0).expect("draws").abs() < 0.1,
+            "the boost stayed in"
+        );
         let mut out = out;
         let tone = sine(200.0, 0.5, 48_000, GATE_RATE);
         let (left, _) = render_stereo(out.as_mut(), &tone, &tone, 480);
         let second = crate::testing::magnitude_at(&left[24_000..], 400.0, GATE_RATE);
-        assert!(second > 1e-3, "the tube stage's second harmonic is gone: {second:e}");
+        assert!(
+            second > 1e-3,
+            "the tube stage's second harmonic is gone: {second:e}"
+        );
     }
 
     /// ⛔ **The tube colour makes even harmonics; the transistor colour odd ones** — the two
@@ -1821,7 +1966,10 @@ mod tests {
         let (tube_2, tube_3) = harmonics(1.0);
         let (transistor_2, transistor_3) = harmonics(2.0);
         assert!(tube_2 > tube_3, "the tube: 2nd {tube_2:e}, 3rd {tube_3:e}");
-        assert!(transistor_3 > 10.0 * transistor_2, "the transistor: 2nd {transistor_2:e}, 3rd {transistor_3:e}");
+        assert!(
+            transistor_3 > 10.0 * transistor_2,
+            "the transistor: 2nd {transistor_2:e}, 3rd {transistor_3:e}"
+        );
     }
 
     /// ⛔ **Every colour is unity at small signals** (its drawn curve is the EQ's) and makes
@@ -1848,7 +1996,10 @@ mod tests {
                 .iter()
                 .map(|h| crate::testing::magnitude_at(tail, *h, GATE_RATE))
                 .sum();
-            assert!(harmonics > 1e-3, "colour {stage} made no harmonics: {harmonics:e}");
+            assert!(
+                harmonics > 1e-3,
+                "colour {stage} made no harmonics: {harmonics:e}"
+            );
         }
     }
 
@@ -1860,21 +2011,35 @@ mod tests {
         let transformer = with(&[(program_eq::STAGE, 7.0)]);
         let at_20k = transformer.curve_db_at(20_000.0).expect("draws");
         let at_10k = transformer.curve_db_at(10_000.0).expect("draws");
-        assert!((at_20k - -0.5).abs() < 0.1, "the loss at 20 kHz: {at_20k:.3}");
-        assert!((-0.15..0.0).contains(&at_10k), "the loss at 10 kHz: {at_10k:.3}");
+        assert!(
+            (at_20k - -0.5).abs() < 0.1,
+            "the loss at 20 kHz: {at_20k:.3}"
+        );
+        assert!(
+            (-0.15..0.0).contains(&at_10k),
+            "the loss at 10 kHz: {at_10k:.3}"
+        );
         let lifts: Vec<f64> = (0..4)
             .map(|corner| {
-                with(&[(program_eq::STAGE, 1.0), (program_eq::LOW_FREQ, f64::from(corner))])
-                    .curve_db_at(14_000.0)
-                    .expect("draws")
+                with(&[
+                    (program_eq::STAGE, 1.0),
+                    (program_eq::LOW_FREQ, f64::from(corner)),
+                ])
+                .curve_db_at(14_000.0)
+                .expect("draws")
             })
             .collect();
         assert!(lifts.windows(2).all(|w| w[1] > w[0]), "{lifts:?}");
         assert!(lifts[3] - lifts[0] > 0.3, "{lifts:?}");
         let out = with(&[(program_eq::STAGE, 1.0), (program_eq::EQ_IN, 0.0)]);
         let bare = out.curve_db_at(14_000.0).expect("draws");
-        let loss = with(&[(program_eq::STAGE, 7.0)]).curve_db_at(14_000.0).expect("draws");
-        assert!((bare - loss).abs() < 1e-9, "EQ out kept the lift at rest: {bare} vs {loss}");
+        let loss = with(&[(program_eq::STAGE, 7.0)])
+            .curve_db_at(14_000.0)
+            .expect("draws");
+        assert!(
+            (bare - loss).abs() < 1e-9,
+            "EQ out kept the lift at rest: {bare} vs {loss}"
+        );
     }
 
     /// ⛔ **Drive is character, not level**: driven 12 dB into each stage, a quiet tone comes
@@ -1901,11 +2066,17 @@ mod tests {
             render_stereo(device.as_mut(), &tone, &tone, 480).0
         };
         let cut_clean = render(&[(program_eq::LOW_CUT, 8.0)]);
-        let cut_saturated = render(&[(program_eq::LOW_CUT, 8.0), (program_eq::BOOST_SATURATION, 1.0)]);
+        let cut_saturated = render(&[
+            (program_eq::LOW_CUT, 8.0),
+            (program_eq::BOOST_SATURATION, 1.0),
+        ]);
         for (a, b) in cut_clean.iter().zip(&cut_saturated).skip(24_000) {
             assert!((a - b).abs() < 1e-9, "a cut alone was coloured");
         }
-        let boosted = render(&[(program_eq::LOW_BOOST, 14.0), (program_eq::BOOST_SATURATION, 1.0)]);
+        let boosted = render(&[
+            (program_eq::LOW_BOOST, 14.0),
+            (program_eq::BOOST_SATURATION, 1.0),
+        ]);
         let third = crate::testing::magnitude_at(&boosted[24_000..], 300.0, GATE_RATE);
         assert!(third > 1e-3, "a hard boost was not coloured: {third:e}");
     }
@@ -1929,7 +2100,11 @@ mod tests {
                 / 24.0
         };
         assert!(mean(loud.as_ref()) > 2.0);
-        assert!(mean(held.as_ref()).abs() < 0.01, "auto gain left {:.3}", mean(held.as_ref()));
+        assert!(
+            mean(held.as_ref()).abs() < 0.01,
+            "auto gain left {:.3}",
+            mean(held.as_ref())
+        );
         let mut out = [0.0_f32; READINGS];
         assert!(held.readings(&mut out));
         assert!(out[reading::AUTO_GAIN] < -2.0, "{out:?}");
@@ -1957,7 +2132,10 @@ mod tests {
             .iter()
             .zip(&a_r)
             .fold(0.0_f64, |most, (l, r)| most.max((l - r).abs()));
-        assert!((1e-5..0.05).contains(&apart), "the two channels differ by {apart}");
+        assert!(
+            (1e-5..0.05).contains(&apart),
+            "the two channels differ by {apart}"
+        );
         let mut other = controls;
         other[3].1 = 8.0;
         let (c_l, _) = render(&other);
@@ -1972,7 +2150,10 @@ mod tests {
         let silence = vec![0.0; 9_600];
         let mut device = with(&[(program_eq::HUM, 1.0)]);
         let (l, r) = render_stereo(device.as_mut(), &silence, &silence, 480);
-        assert!(l.iter().chain(&r).all(|x| *x == 0.0), "a silent track hummed");
+        assert!(
+            l.iter().chain(&r).all(|x| *x == 0.0),
+            "a silent track hummed"
+        );
         let tone = sine(1_000.0, 0.1, 48_000, GATE_RATE);
         let (l, _) = render_stereo(device.as_mut(), &tone, &tone, 480);
         let hum = crate::testing::magnitude_at(&l[24_000..], 50.0, GATE_RATE);
@@ -1996,7 +2177,10 @@ mod tests {
             (program_eq::STAGE, 2.0),
             (program_eq::DRIVE, 12.0),
         ]);
-        assert!(driven < boosted * 0.9, "the stage did not see the boost: {driven} vs {boosted}");
+        assert!(
+            driven < boosted * 0.9,
+            "the stage did not see the boost: {driven} vs {boosted}"
+        );
     }
 
     #[test]

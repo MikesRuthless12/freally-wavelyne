@@ -682,14 +682,30 @@ mod tests {
             render_stereo(device.as_mut(), l, r, 256)
         };
         let (l, r) = run(&[(utility::MID_PAN, 1.0)], &x, &x);
-        assert!(l.iter().all(|s| s.abs() < 1e-12), "the mid stayed on the left");
-        assert!(r.iter().zip(&x).all(|(a, b)| (a - b).abs() < 1e-12), "the mid moved on the right");
+        assert!(
+            l.iter().all(|s| s.abs() < 1e-12),
+            "the mid stayed on the left"
+        );
+        assert!(
+            r.iter().zip(&x).all(|(a, b)| (a - b).abs() < 1e-12),
+            "the mid moved on the right"
+        );
         let (l, r) = run(&[(utility::SIDE_PAN, -1.0)], &x, &inverted);
-        assert!(r.iter().all(|s| s.abs() < 1e-12), "the side stayed on the right");
-        assert!(l.iter().zip(&x).all(|(a, b)| (a - b).abs() < 1e-12), "the side moved on the left");
+        assert!(
+            r.iter().all(|s| s.abs() < 1e-12),
+            "the side stayed on the right"
+        );
+        assert!(
+            l.iter().zip(&x).all(|(a, b)| (a - b).abs() < 1e-12),
+            "the side moved on the left"
+        );
         // Each alone: Side Pan leaves a centred sound where it was.
         let (l, r) = run(&[(utility::SIDE_PAN, 1.0)], &x, &x);
-        assert!(l.iter().chain(&r).zip(x.iter().chain(&x)).all(|(a, b)| (a - b).abs() < 1e-12));
+        assert!(l
+            .iter()
+            .chain(&r)
+            .zip(x.iter().chain(&x))
+            .all(|(a, b)| (a - b).abs() < 1e-12));
     }
 
     // ── M12's TASK-633 ───────────────────────────────────────────────────
@@ -733,7 +749,12 @@ mod tests {
     }
 
     /// `left` and `right` through one algorithm at `width` (0 … 2), in 300-frame blocks.
-    fn through(algorithm: Algorithm, width: f64, left: &[f64], right: &[f64]) -> (Vec<f64>, Vec<f64>) {
+    fn through(
+        algorithm: Algorithm,
+        width: f64,
+        left: &[f64],
+        right: &[f64],
+    ) -> (Vec<f64>, Vec<f64>) {
         let (mut l, mut r) = (left.to_vec(), right.to_vec());
         match algorithm {
             Algorithm::SideScaled => {
@@ -896,14 +917,20 @@ mod tests {
             assert_eq!(spec.params.len(), utility::COUNT);
             let (l, r) = render_stereo(device.as_mut(), &mono, &mono, 300);
             let c = correlation_of(&l[48_000..], &r[48_000..]);
-            assert!(c.abs() < 0.1, "style {style}: a mono noise at 100 % reads {c:.3}");
+            assert!(
+                c.abs() < 0.1,
+                "style {style}: a mono noise at 100 % reads {c:.3}"
+            );
             let worst = l
                 .iter()
                 .zip(&r)
                 .zip(&mono)
                 .map(|((a, b), m)| ((a + b) - 2.0 * m).abs())
                 .fold(0.0_f64, f64::max);
-            assert!(worst < 1e-9, "style {style}: the mono sum moved by {worst:e}");
+            assert!(
+                worst < 1e-9,
+                "style {style}: the mono sum moved by {worst:e}"
+            );
         }
     }
 
@@ -933,13 +960,9 @@ mod tests {
         let quiet = vec![0.0; n];
         let peak = |v: &[f64]| v[n / 2..].iter().fold(0.0_f64, |m, s| m.max(s.abs()));
         let run = |l: &[f64], r: &[f64]| {
-            let mut device = registry::build_with(
-                "utility",
-                &[(utility::ASYMMETRY, 100.0)],
-                GATE_RATE,
-                512,
-            )
-            .expect("it builds");
+            let mut device =
+                registry::build_with("utility", &[(utility::ASYMMETRY, 100.0)], GATE_RATE, 512)
+                    .expect("it builds");
             render_stereo(device.as_mut(), l, r, 256)
         };
         let (cl, cr) = run(&x, &x);
@@ -952,8 +975,14 @@ mod tests {
         let (_, rr) = run(&quiet, &x);
         let left_db = 20.0 * (peak(&ll) / 0.4).log10();
         let right_db = 20.0 * (peak(&rr) / 0.4).log10();
-        assert!((left_db - 1.94).abs() < 0.05, "hard left moved {left_db:.2} dB");
-        assert!((right_db - -2.5).abs() < 0.05, "hard right moved {right_db:.2} dB");
+        assert!(
+            (left_db - 1.94).abs() < 0.05,
+            "hard left moved {left_db:.2} dB"
+        );
+        assert!(
+            (right_db - -2.5).abs() < 0.05,
+            "hard right moved {right_db:.2} dB"
+        );
     }
 
     /// ⛔ **Image Rotation turns the image and keeps its power**: a centre sound at +45° is all
@@ -1053,7 +1082,10 @@ mod tests {
         let g = level::from_db(6.0);
         for i in 0..n {
             assert!((l[i] - g * (a[i] + b[i]) * 0.5).abs() < 1e-12, "mid at {i}");
-            assert!((r[i] - g * (a[i] - b[i]) * 0.5).abs() < 1e-12, "side at {i}");
+            assert!(
+                (r[i] - g * (a[i] - b[i]) * 0.5).abs() < 1e-12,
+                "side at {i}"
+            );
         }
     }
 
@@ -1075,7 +1107,10 @@ mod tests {
         );
         let (l, r) = render_stereo(decode.as_mut(), &m, &s, 256);
         for i in 0..n {
-            assert!((l[i] - a[i]).abs() < 1e-15 && (r[i] - b[i]).abs() < 1e-15, "at {i}");
+            assert!(
+                (l[i] - a[i]).abs() < 1e-15 && (r[i] - b[i]).abs() < 1e-15,
+                "at {i}"
+            );
         }
     }
 
@@ -1108,7 +1143,12 @@ mod tests {
         assert_eq!(l, pl, "the left is not the plain Utility's");
         assert_eq!(r, pr, "the right is not the plain Utility's");
         for (index, value) in kept {
-            assert_eq!(device.param(index), value, "the reset moved {}", spec.params[index].id);
+            assert_eq!(
+                device.param(index),
+                value,
+                "the reset moved {}",
+                spec.params[index].id
+            );
         }
     }
 
@@ -1119,16 +1159,29 @@ mod tests {
         let x = sine(1_000.0, 0.5, 48_000, GATE_RATE);
         let quiet = vec![0.0; 48_000];
         // ⚠ A 50 ms meter, settled to the last hundredth of a decibel inside the second.
-        let mut device = registry::build_with("utility", &[(utility::METER_TIME, 50.0)], GATE_RATE, 512)
-            .expect("it builds");
+        let mut device =
+            registry::build_with("utility", &[(utility::METER_TIME, 50.0)], GATE_RATE, 512)
+                .expect("it builds");
         let _ = render_stereo(device.as_mut(), &x, &quiet, 480);
         let mut out = [0.0_f32; READINGS];
         assert!(device.readings(&mut out));
         let rms_db = |amplitude: f64| 20.0 * (amplitude / 2f64.sqrt()).log10();
-        assert!((f64::from(out[reading::LEFT]) - rms_db(0.5)).abs() < 0.1, "{out:?}");
-        assert!(f64::from(out[reading::RIGHT]) <= READING_FLOOR_DB + 1e-6, "{out:?}");
-        assert!((f64::from(out[reading::MID]) - rms_db(0.25)).abs() < 0.1, "{out:?}");
-        assert!((f64::from(out[reading::SIDE]) - rms_db(0.25)).abs() < 0.1, "{out:?}");
+        assert!(
+            (f64::from(out[reading::LEFT]) - rms_db(0.5)).abs() < 0.1,
+            "{out:?}"
+        );
+        assert!(
+            f64::from(out[reading::RIGHT]) <= READING_FLOOR_DB + 1e-6,
+            "{out:?}"
+        );
+        assert!(
+            (f64::from(out[reading::MID]) - rms_db(0.25)).abs() < 0.1,
+            "{out:?}"
+        );
+        assert!(
+            (f64::from(out[reading::SIDE]) - rms_db(0.25)).abs() < 0.1,
+            "{out:?}"
+        );
         assert!(out[reading::CORRELATION].abs() < 0.05, "{out:?}");
     }
 

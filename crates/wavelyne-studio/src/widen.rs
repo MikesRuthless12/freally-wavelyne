@@ -454,12 +454,17 @@ impl Widener {
     /// ⛔ Every glide where its control is, now — for a rebuild handed its saved values (the
     /// roster's CRD16 rule), never during play.
     pub fn settle(&mut self) {
-        for glide in self.gains.iter_mut().chain(self.solo_weights.iter_mut()).chain([
-            &mut self.solo_mix,
-            &mut self.floor_mix,
-            &mut self.output,
-            &mut self.comb_mix,
-        ]) {
+        for glide in self
+            .gains
+            .iter_mut()
+            .chain(self.solo_weights.iter_mut())
+            .chain([
+                &mut self.solo_mix,
+                &mut self.floor_mix,
+                &mut self.output,
+                &mut self.comb_mix,
+            ])
+        {
             glide.jump(glide.target());
         }
         self.retune = true;
@@ -998,9 +1003,9 @@ mod tests {
 
     /// ⛔ **The comb is a comb**: at 200 % on a mono source each channel is `m + m(t − τ)` within
     /// the mid band, so it is nulled near the odd multiples of `1/(2τ)` — the band filters'
-    /// phase moves each null by a few hertz — and doubled half way between: regular notches,
-    /// `1/τ` apart, which a listener hears as phasey. The mid band's delay at the default
-    /// Strength is 83 whole samples (578.3 Hz between nulls). ▶ Measured, both copies ripple
+    /// phase moves each null — and doubled half way between: regular notches, about `1/τ`
+    /// apart, which a listener hears as phasey. The mid band's delay at the default Strength is
+    /// 83 whole samples (578.3 Hz between nulls for it alone). ▶ Measured, both copies ripple
     /// one channel about as much (8.9 dB over a sweep of tones at 100 %); the comb's notches are
     /// regular and the smooth copy's are not, which is the difference.
     #[test]
@@ -1018,21 +1023,37 @@ mod tests {
             20.0 * (level_at(&l[n / 2..], hz) / 0.5).log10()
         };
         let mut nulls = Vec::new();
-        for k in [2.0, 3.0, 4.0] {
+        // ⚠ Two nulls well inside the mid band (400 Hz – 4 kHz): toward a crossover the next
+        // band's own copy, on its own delay, fills a null in (−3 dB near 2.6 kHz, measured).
+        for k in [2.0, 3.0] {
             let predicted = (2.0 * k + 1.0) * spacing / 2.0;
             // The deepest point within 80 Hz of the prediction, in 2 Hz steps.
             let (at, depth) = (-40..=40)
                 .map(|step| predicted + 2.0 * f64::from(step))
                 .map(|hz| (hz, level(hz)))
-                .fold((0.0, f64::MAX), |best, probe| if probe.1 < best.1 { probe } else { best });
-            assert!(depth < -20.0, "the comb near {predicted:.1} Hz reaches only {depth:.1} dB");
+                .fold(
+                    (0.0, f64::MAX),
+                    |best, probe| if probe.1 < best.1 { probe } else { best },
+                );
+            assert!(
+                depth < -20.0,
+                "the comb near {predicted:.1} Hz reaches only {depth:.1} dB"
+            );
             let peak = level(at + spacing / 2.0);
-            assert!((peak - 6.02).abs() < 1.0, "half way on, {peak:.2} dB rather than +6");
+            assert!(
+                (peak - 6.02).abs() < 1.0,
+                "half way on, {peak:.2} dB rather than +6"
+            );
             nulls.push(at);
         }
+        // ⚠ A little closer than `1/τ`: the band filters' own delay adds to the copy's
+        // (524 Hz measured against 578 for the 83 samples alone).
         for pair in nulls.windows(2) {
             let apart = pair[1] - pair[0];
-            assert!((apart - spacing).abs() < 10.0, "nulls {apart:.1} Hz apart, not {spacing:.1}");
+            assert!(
+                (0.85 * spacing..spacing + 10.0).contains(&apart),
+                "nulls {apart:.1} Hz apart, not about {spacing:.1}"
+            );
         }
     }
 

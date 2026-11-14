@@ -411,7 +411,12 @@ const CHANNEL_STRIP_PARAMS: &[ParamSpec] = &[
     channel_strip_graphic("graphic_4k", "Graphic 4 kHz"),
     channel_strip_graphic("graphic_8k", "Graphic 8 kHz"),
     channel_strip_graphic("graphic_16k", "Graphic 16 kHz"),
-    ParamSpec::choice("eq_channels", "EQ Channels", &["Stereo", "Mid", "Side"], 0.0),
+    ParamSpec::choice(
+        "eq_channels",
+        "EQ Channels",
+        &["Stereo", "Mid", "Side"],
+        0.0,
+    ),
     // ⚠ 12 dB/oct is the slope every project saved before M12 has.
     ParamSpec::choice(
         "hp_slope",
@@ -446,7 +451,12 @@ const CHANNEL_STRIP_PARAMS: &[ParamSpec] = &[
         Taper::Logarithmic,
         2,
     ),
-    ParamSpec::choice("low_resonance", "Low Resonance", &["Off", "+2 dB", "+4 dB"], 0.0),
+    ParamSpec::choice(
+        "low_resonance",
+        "Low Resonance",
+        &["Off", "+2 dB", "+4 dB"],
+        0.0,
+    ),
     // ⛔ **The five sections' order, any of 120** (filters, EQ, dynamics, dynamic bands,
     // saturation), read as a permutation's number; the face drags them. 48 is dynamics, then
     // filters and EQ — the console default.
@@ -684,7 +694,12 @@ const CHANNEL_STRIP_PARAMS: &[ParamSpec] = &[
         0.0,
     ),
     ParamSpec::choice("external_key", "External Key", &["Off", "On"], 0.0),
-    ParamSpec::choice("key_listen", "Key Listen", &["Off", "Compressor", "Gate"], 0.0),
+    ParamSpec::choice(
+        "key_listen",
+        "Key Listen",
+        &["Off", "Compressor", "Gate"],
+        0.0,
+    ),
     ParamSpec::choice("dyn1_on", "Dynamic Band 1", &["Off", "On"], 0.0),
     ParamSpec::choice(
         "dyn1_shape",
@@ -813,7 +828,16 @@ const CHANNEL_STRIP_PARAMS: &[ParamSpec] = &[
         0.0,
     ),
     ParamSpec::choice("console_stage", "Console Stage", &["Channel", "Bus"], 0.0),
-    ParamSpec::new("drive", "Drive", Unit::Decibels, 0.0, 12.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new(
+        "drive",
+        "Drive",
+        Unit::Decibels,
+        0.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
     ParamSpec::choice("mic_input", "Mic Input", &["Off", "On"], 0.0),
     ParamSpec::new(
         "thd",
@@ -8244,7 +8268,16 @@ const PROGRAM_EQ_PARAMS: &[ParamSpec] = &[
         PROGRAM_EQ_LOW_PEAK_LABELS,
         2.0,
     ),
-    ParamSpec::new("dip", "Dip", Unit::Decibels, 0.0, 10.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new(
+        "dip",
+        "Dip",
+        Unit::Decibels,
+        0.0,
+        10.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
     ParamSpec::choice("dip_freq", "Dip Frequency", PROGRAM_EQ_DIP_LABELS, 4.0),
     ParamSpec::new(
         "high_peak",
@@ -8348,10 +8381,28 @@ const PROGRAM_EQ_PARAMS: &[ParamSpec] = &[
         0.0,
     ),
     ParamSpec::choice("tone_steps", "Tone Steps", &["Continuous", "Stepped"], 0.0),
-    ParamSpec::new("air", "Air", Unit::Decibels, 0.0, 12.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new(
+        "air",
+        "Air",
+        Unit::Decibels,
+        0.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
     ParamSpec::choice("air_freq", "Air Frequency", PROGRAM_EQ_AIR_LABELS, 1.0),
     // ⚠ Decibels per decade, turning about 1 kHz.
-    ParamSpec::new("tilt", "Tilt", Unit::Decibels, -6.0, 6.0, 0.0, Taper::Linear, 1),
+    ParamSpec::new(
+        "tilt",
+        "Tilt",
+        Unit::Decibels,
+        -6.0,
+        6.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
     ParamSpec::choice("tilt_mode", "Tilt Mode", &["Tilt", "V"], 0.0),
     // ⛔ Off at their end stops: the high-pass at its minimum, the low-pass at its maximum.
     ParamSpec::new(
@@ -8390,21 +8441,31 @@ const PROGRAM_EQ_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("auto_gain", "Auto Gain", &["Off", "On"], 0.0),
     // ⛔ D5: seeded offsets on the device's own settings, per channel (never component values).
     ParamSpec::choice("variation", "Variation", &["Off", "Dual Mono"], 0.0),
-    ParamSpec::new("seed", "Seed", Unit::None, 0.0, 9_999.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new(
+        "seed",
+        "Seed",
+        Unit::None,
+        0.0,
+        9_999.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
 ];
 
 /// The labels on the mid program section's low peak selector.
 const PROGRAM_EQ_LOW_PEAK_LABELS: &[&str] = &["200 Hz", "300 Hz", "500 Hz", "700 Hz", "1 kHz"];
 /// The labels on its dip selector.
 const PROGRAM_EQ_DIP_LABELS: &[&str] = &[
-    "200 Hz", "300 Hz", "500 Hz", "700 Hz", "1 kHz", "1.5 kHz", "2 kHz", "3 kHz", "4 kHz",
-    "5 kHz", "7 kHz",
+    "200 Hz", "300 Hz", "500 Hz", "700 Hz", "1 kHz", "1.5 kHz", "2 kHz", "3 kHz", "4 kHz", "5 kHz",
+    "7 kHz",
 ];
 /// The labels on its high peak selector.
 const PROGRAM_EQ_HIGH_PEAK_LABELS: &[&str] = &["1.5 kHz", "2 kHz", "3 kHz", "4 kHz", "5 kHz"];
 /// The labels on the tone section's mid selector.
-const PROGRAM_EQ_TONE_MID_LABELS: &[&str] =
-    &["700 Hz", "1 kHz", "1.5 kHz", "2.3 kHz", "3.5 kHz", "5.6 kHz"];
+const PROGRAM_EQ_TONE_MID_LABELS: &[&str] = &[
+    "700 Hz", "1 kHz", "1.5 kHz", "2.3 kHz", "3.5 kHz", "5.6 kHz",
+];
 /// The labels on the air shelf's selector.
 const PROGRAM_EQ_AIR_LABELS: &[&str] = &["10 kHz", "20 kHz", "40 kHz"];
 
@@ -8562,8 +8623,26 @@ const UTILITY_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("ms_matrix", "M/S Matrix", &["Off", "Encode", "Decode"], 0.0),
     // ⚠ The mid and the side each placed on their own (the balance law, unity at centre),
     // after the width.
-    ParamSpec::new("mid_pan", "Mid Pan", Unit::None, -1.0, 1.0, 0.0, Taper::Linear, 2),
-    ParamSpec::new("side_pan", "Side Pan", Unit::None, -1.0, 1.0, 0.0, Taper::Linear, 2),
+    ParamSpec::new(
+        "mid_pan",
+        "Mid Pan",
+        Unit::None,
+        -1.0,
+        1.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "side_pan",
+        "Side Pan",
+        Unit::None,
+        -1.0,
+        1.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
 ];
 
 /// ⛔ `Wavelyne Doubler`'s controls, in panel order — TASK-415, FR-123.

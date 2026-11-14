@@ -279,8 +279,12 @@ fn order_of(number: f64) -> [usize; SECTIONS] {
 const PROPORTIONAL_HZ: [[f64; 7]; 4] = [
     [30.0, 40.0, 50.0, 100.0, 200.0, 300.0, 400.0],
     [75.0, 150.0, 180.0, 240.0, 500.0, 700.0, 1_000.0],
-    [800.0, 1_500.0, 3_000.0, 5_000.0, 8_000.0, 10_000.0, 12_500.0],
-    [2_500.0, 5_000.0, 7_000.0, 10_000.0, 12_500.0, 15_000.0, 20_000.0],
+    [
+        800.0, 1_500.0, 3_000.0, 5_000.0, 8_000.0, 10_000.0, 12_500.0,
+    ],
+    [
+        2_500.0, 5_000.0, 7_000.0, 10_000.0, 12_500.0, 15_000.0, 20_000.0,
+    ],
 ];
 /// The proportional three-band EQ's five per band: low, mid, high.
 const THREE_BAND_HZ: [[f64; 5]; 3] = [
@@ -856,7 +860,10 @@ impl ChannelStrip {
                     }
                 }
                 if low_mid != 0.0 {
-                    put(1, Band::bell(self.low_mid_hz(), q, early_mid_gain(low_mid, q)));
+                    put(
+                        1,
+                        Band::bell(self.low_mid_hz(), q, early_mid_gain(low_mid, q)),
+                    );
                 }
                 if high_mid != 0.0 {
                     put(
@@ -891,7 +898,10 @@ impl ChannelStrip {
                 }
                 if low_mid != 0.0 {
                     let g = late_mid_gain(low_mid, q);
-                    put(1, Band::bell(self.low_mid_hz(), proportional_q(q, g, 20.0), g));
+                    put(
+                        1,
+                        Band::bell(self.low_mid_hz(), proportional_q(q, g, 20.0), g),
+                    );
                 }
                 if high_mid != 0.0 {
                     let g = late_mid_gain(high_mid, high_mid_q);
@@ -953,10 +963,16 @@ impl ChannelStrip {
             // Class A: the inductor EQ.
             5 => {
                 if low != 0.0 {
-                    put(0, Band::low_shelf(snap(&CLASS_A_LOW_HZ, low_hz), FLAT_Q, low));
+                    put(
+                        0,
+                        Band::low_shelf(snap(&CLASS_A_LOW_HZ, low_hz), FLAT_Q, low),
+                    );
                 }
                 if low_mid != 0.0 {
-                    put(1, Band::bell(snap(&CLASS_A_MID_HZ, self.low_mid_hz()), 0.7, low_mid));
+                    put(
+                        1,
+                        Band::bell(snap(&CLASS_A_MID_HZ, self.low_mid_hz()), 0.7, low_mid),
+                    );
                 }
                 if high != 0.0 {
                     put(3, Band::high_shelf(CLASS_A_HIGH_HZ, FLAT_Q, high));
@@ -986,7 +1002,10 @@ impl ChannelStrip {
                     put(1, Band::bell(self.low_mid_hz(), q * 0.7, low_mid));
                 }
                 if high_mid != 0.0 {
-                    put(2, Band::bell(self.high_mid_hz(), high_mid_q * 1.5, high_mid));
+                    put(
+                        2,
+                        Band::bell(self.high_mid_hz(), high_mid_q * 1.5, high_mid),
+                    );
                 }
             }
             // The graphic: ten octave bands, proportional width.
@@ -1011,10 +1030,22 @@ impl ChannelStrip {
         }
         let bus = self.params.index_at(channel_strip::CONSOLE_STAGE) == 1;
         let (low, high) = match console {
-            1 => (Band::low_shelf(40.0, FLAT_Q, -0.5), Band::high_shelf(14_000.0, FLAT_Q, -0.4)),
-            2 => (Band::low_shelf(80.0, FLAT_Q, 0.4), Band::high_shelf(12_000.0, FLAT_Q, -0.8)),
-            3 => (Band::bell(60.0, 0.8, 0.5), Band::high_shelf(15_000.0, FLAT_Q, -0.5)),
-            _ => (Band::low_shelf(50.0, FLAT_Q, 0.2), Band::bell(6_000.0, 0.7, 0.3)),
+            1 => (
+                Band::low_shelf(40.0, FLAT_Q, -0.5),
+                Band::high_shelf(14_000.0, FLAT_Q, -0.4),
+            ),
+            2 => (
+                Band::low_shelf(80.0, FLAT_Q, 0.4),
+                Band::high_shelf(12_000.0, FLAT_Q, -0.8),
+            ),
+            3 => (
+                Band::bell(60.0, 0.8, 0.5),
+                Band::high_shelf(15_000.0, FLAT_Q, -0.5),
+            ),
+            _ => (
+                Band::low_shelf(50.0, FLAT_Q, 0.2),
+                Band::bell(6_000.0, 0.7, 0.3),
+            ),
         };
         let (low, high) = if bus {
             (
@@ -1056,7 +1087,11 @@ impl ChannelStrip {
             side
         };
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let channel = self.params.get(channel_strip::CONSOLE_CHANNEL).round().max(1.0) as u64;
+        let channel = self
+            .params
+            .get(channel_strip::CONSOLE_CHANNEL)
+            .round()
+            .max(1.0) as u64;
         let mut dice = rng::stream(
             channel.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ side as u64,
             "fx/channel_strip/variation",
@@ -1123,7 +1158,9 @@ impl ChannelStrip {
         let rate = self.sample_rate;
         let comp_key = [
             (p.get(channel_strip::COMP_KEY_HP) > p.spec().params[channel_strip::COMP_KEY_HP].min)
-                .then(|| Band::high_pass(p.get(channel_strip::COMP_KEY_HP), FLAT_Q).coefficients(rate)),
+                .then(|| {
+                    Band::high_pass(p.get(channel_strip::COMP_KEY_HP), FLAT_Q).coefficients(rate)
+                }),
             (p.get(channel_strip::COMP_KEY_SHELF) != 0.0).then(|| {
                 Band::low_shelf(
                     p.get(channel_strip::COMP_KEY_SHELF_FREQ),
@@ -1143,9 +1180,13 @@ impl ChannelStrip {
         ];
         let gate_key = [
             (p.get(channel_strip::GATE_KEY_HP) > p.spec().params[channel_strip::GATE_KEY_HP].min)
-                .then(|| Band::high_pass(p.get(channel_strip::GATE_KEY_HP), FLAT_Q).coefficients(rate)),
+                .then(|| {
+                    Band::high_pass(p.get(channel_strip::GATE_KEY_HP), FLAT_Q).coefficients(rate)
+                }),
             (p.get(channel_strip::GATE_KEY_LP) < p.spec().params[channel_strip::GATE_KEY_LP].max)
-                .then(|| Band::low_pass(p.get(channel_strip::GATE_KEY_LP), FLAT_Q).coefficients(rate)),
+                .then(|| {
+                    Band::low_pass(p.get(channel_strip::GATE_KEY_LP), FLAT_Q).coefficients(rate)
+                }),
         ];
         for side in 0..CHANNELS {
             let (offsets, stage) = self.offsets(side);
@@ -1161,7 +1202,11 @@ impl ChannelStrip {
             self.gate_key.set(side, gate_key);
         }
         for (index, design) in self.band_design.iter_mut().enumerate() {
-            let base = if index == 0 { channel_strip::DYN1 } else { channel_strip::DYN2 };
+            let base = if index == 0 {
+                channel_strip::DYN1
+            } else {
+                channel_strip::DYN2
+            };
             let p = &self.params;
             let hz = p.get(base + 2);
             let q = p.get(base + 3);
@@ -1184,8 +1229,12 @@ impl ChannelStrip {
         }
         for side in 0..CHANNELS {
             for (index, state) in self.band_state[side].iter_mut().enumerate() {
-                state.filter.set_coefficients(self.band_design[index].coefficients);
-                state.detect.set_coefficients(self.band_design[index].coefficients);
+                state
+                    .filter
+                    .set_coefficients(self.band_design[index].coefficients);
+                state
+                    .detect
+                    .set_coefficients(self.band_design[index].coefficients);
             }
         }
         let time = |s: f64| (-1.0 / (s * rate)).exp();
@@ -1223,7 +1272,11 @@ impl ChannelStrip {
         let character = p.index_at(channel_strip::COMP_CHARACTER);
         let ratio_max = p.spec().params[channel_strip::COMP_RATIO].max;
         let ratio = p.get(channel_strip::COMP_RATIO);
-        let ratio = if ratio >= ratio_max { f64::INFINITY } else { ratio };
+        let ratio = if ratio >= ratio_max {
+            f64::INFINITY
+        } else {
+            ratio
+        };
         let threshold = p.get(channel_strip::COMP_THRESHOLD);
         let (knee, feedback) = match character {
             1 => (4.0, true),
@@ -1470,7 +1523,11 @@ impl ChannelStrip {
     fn run_console(&mut self, left: &mut [f64], right: &mut [f64], context: Context<'_>) {
         let p = &self.params;
         let drive = level::from_db(p.get(channel_strip::DRIVE))
-            * if p.on(channel_strip::MIC_INPUT) { 4.0 } else { 1.0 };
+            * if p.on(channel_strip::MIC_INPUT) {
+                4.0
+            } else {
+                1.0
+            };
         let crosstalk = p.on(channel_strip::CROSSTALK);
         let hiss = p.on(channel_strip::HISS);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -1518,7 +1575,8 @@ impl ChannelStrip {
                 for (side, leak) in leaks.iter_mut().enumerate() {
                     let other = pair[1 - side];
                     let state = &mut self.console_state[side];
-                    state.leak_low = flush_denormal(leak_pole.mul_add(state.leak_low - other, other));
+                    state.leak_low =
+                        flush_denormal(leak_pole.mul_add(state.leak_low - other, other));
                     *leak = (other - state.leak_low) * self.console[side].crosstalk;
                 }
                 pair[0] += leaks[0];
@@ -1677,15 +1735,19 @@ impl ChannelStrip {
                     }
                 };
                 if linked {
-                    let louder = source(0, &self.comp[0]).abs().max(source(1, &self.comp[0]).abs());
+                    let louder = source(0, &self.comp[0])
+                        .abs()
+                        .max(source(1, &self.comp[0]).abs());
                     let level = self.comp[0].follower.process(louder);
                     let g = comp_gain(&mut self.comp[0], level, &comp, rate);
                     wet = [g, g];
                 } else {
-                    for channel in 0..CHANNELS {
-                        let s = source(channel, &self.comp[channel]);
-                        let level = self.comp[channel].follower.process(s);
-                        wet[channel] = comp_gain(&mut self.comp[channel], level, &comp, rate);
+                    for (channel, (state, gain)) in
+                        self.comp.iter_mut().zip(wet.iter_mut()).enumerate()
+                    {
+                        let s = source(channel, state);
+                        let level = state.follower.process(s);
+                        *gain = comp_gain(state, level, &comp, rate);
                     }
                 }
             }
@@ -1696,7 +1758,8 @@ impl ChannelStrip {
                     gains = [g, g];
                 } else {
                     for channel in 0..CHANNELS {
-                        gains[channel] = gate_gain(&mut self.gate[channel], gate_keys[channel], &gate);
+                        gains[channel] =
+                            gate_gain(&mut self.gate[channel], gate_keys[channel], &gate);
                     }
                 }
             }
@@ -1818,8 +1881,8 @@ impl ChannelStrip {
     /// ⛔ **The saturation**: odd, even, a clipper or a crush, driven by its amount and handed
     /// back its gain (unity at small signals).
     fn run_saturation(&mut self, left: &mut [f64], right: &mut [f64], plan: &Plan) {
-        let drive = level::from_db(plan.sat * 18.0)
-            * if plan.sat_character == 3 { 4.0 } else { 1.0 };
+        let drive =
+            level::from_db(plan.sat * 18.0) * if plan.sat_character == 3 { 4.0 } else { 1.0 };
         let curve = match plan.sat_character {
             2 | 3 => Curve::HardClip,
             _ => Curve::Tanh,
@@ -1856,7 +1919,8 @@ impl ChannelStrip {
                 #[allow(clippy::cast_possible_truncation)]
                 f64::from(response_db(&self.plain, freq_hz as f32, rate as f32))
             } else {
-                self.bands.db_at(if plan.eq_channels == 1 { 0 } else { side }, freq_hz, rate)
+                self.bands
+                    .db_at(if plan.eq_channels == 1 { 0 } else { side }, freq_hz, rate)
             };
         }
         db
@@ -2004,7 +2068,8 @@ impl StockDevice for ChannelStrip {
             self.params.get(channel_strip::INPUT_TRIM) + self.params.get(channel_strip::OUTPUT);
         if self.designed == self.generation {
             let plan = self.plan();
-            let db = (self.side_db_at(0, freq_hz, &plan) + self.side_db_at(1, freq_hz, &plan)) / 2.0;
+            let db =
+                (self.side_db_at(0, freq_hz, &plan) + self.side_db_at(1, freq_hz, &plan)) / 2.0;
             Some(db + trims)
         } else {
             // ⚠ Asked between a move and the next block: drawn from a fresh design, never a
@@ -2202,7 +2267,10 @@ mod tests {
                 #[allow(clippy::cast_possible_truncation)]
                 let was = f64::from(response_db(&old, f as f32, 48_000.0));
                 let now = device.curve_db_at(f).expect("it draws");
-                assert!((was - now).abs() < 0.01, "at {f} Hz it drew {was:.3} and draws {now:.3}");
+                assert!(
+                    (was - now).abs() < 0.01,
+                    "at {f} Hz it drew {was:.3} and draws {now:.3}"
+                );
             }
         }
     }
@@ -2242,7 +2310,10 @@ mod tests {
             let leaked = right.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
             let passed = left.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
             assert!(passed > 0.4, "the tone did not come through: {passed}");
-            assert!(leaked < 1e-12, "family {family}: the channels share state: {leaked}");
+            assert!(
+                leaked < 1e-12,
+                "family {family}: the channels share state: {leaked}"
+            );
         }
     }
 
@@ -2277,12 +2348,18 @@ mod tests {
                 (measured_octaves - analytic).abs() < 0.03,
                 "{gain:.1} dB: bandwidth {measured_octaves:.3} oct against {analytic:.3}"
             );
-            assert!(measured_octaves < last, "{gain:.1} dB did not narrow: {measured_octaves:.3}");
+            assert!(
+                measured_octaves < last,
+                "{gain:.1} dB did not narrow: {measured_octaves:.3}"
+            );
             last = measured_octaves;
             // And what it plays at the half-gain point is the curve's.
             let f = edge(true);
             let played = measure_db_at(device.as_mut(), f, 48_000.0);
-            assert!((played - half).abs() < 0.1, "{gain:.1} dB played {played:.2} at {f:.0}");
+            assert!(
+                (played - half).abs() < 0.1,
+                "{gain:.1} dB played {played:.2} at {f:.0}"
+            );
         }
     }
 
@@ -2293,7 +2370,11 @@ mod tests {
         let boost = strip(&[(EQ_FAMILY, 3.0), (LOW_MID_GAIN, 9.0), (LOW_MID_FREQ, 470.0)]);
         // 470 Hz snaps to 500 Hz; 9 on the ±18 knob is 6 dB on the ±12 steps.
         assert!((boost.curve_db_at(500.0).expect("draws") - 6.0).abs() < 0.01);
-        let cut = strip(&[(EQ_FAMILY, 3.0), (LOW_MID_GAIN, -9.0), (LOW_MID_FREQ, 470.0)]);
+        let cut = strip(&[
+            (EQ_FAMILY, 3.0),
+            (LOW_MID_GAIN, -9.0),
+            (LOW_MID_FREQ, 470.0),
+        ]);
         let flat = strip(&[(EQ_FAMILY, 3.0)]);
         for f in [100.0, 300.0, 500.0, 900.0, 3_000.0] {
             // ⚠ Less the high-pass, which both carry.
@@ -2310,12 +2391,23 @@ mod tests {
     #[test]
     fn the_two_eras_shape_their_outer_bands_their_own_way() {
         let shelf = strip(&[(EQ_FAMILY, 1.0), (LOW_GAIN, 12.0), (LOW_FREQ, 100.0)]);
-        let bell = strip(&[(EQ_FAMILY, 1.0), (LOW_GAIN, 12.0), (LOW_FREQ, 100.0), (LOW_SHAPE, 1.0)]);
+        let bell = strip(&[
+            (EQ_FAMILY, 1.0),
+            (LOW_GAIN, 12.0),
+            (LOW_FREQ, 100.0),
+            (LOW_SHAPE, 1.0),
+        ]);
         let deep_shelf = shelf.curve_db_at(40.0).expect("draws");
         let deep_bell = bell.curve_db_at(20.0).expect("draws");
         // ⚠ ±16.5 dB as a shelf for the knob's ±18: 12 is 11, less a few tenths at 40 Hz.
-        assert!((deep_shelf - 10.7).abs() < 0.4, "the early shelf: {deep_shelf:.2}");
-        assert!(deep_bell < 6.0, "the early bell far below read {deep_bell:.2}");
+        assert!(
+            (deep_shelf - 10.7).abs() < 0.4,
+            "the early shelf: {deep_shelf:.2}"
+        );
+        assert!(
+            deep_bell < 6.0,
+            "the early bell far below read {deep_bell:.2}"
+        );
         let late = strip(&[(EQ_FAMILY, 2.0), (HIGH_GAIN, 12.0), (HIGH_FREQ, 4_000.0)]);
         // ⚠ An overshooting high shelf dips below 0 dB under its corner before it rises.
         let dip = [800.0, 1_200.0, 1_600.0, 2_000.0]
@@ -2341,8 +2433,14 @@ mod tests {
                 .expect("draws")
             };
             let (wide, narrow) = (peak(0.2), peak(3.5));
-            assert!((wide - 15.1).abs() < 0.2, "family {family}: {wide:.2} dB at the widest Q");
-            assert!((narrow - narrow_db).abs() < 0.2, "family {family}: {narrow:.2} at Q 3.5");
+            assert!(
+                (wide - 15.1).abs() < 0.2,
+                "family {family}: {wide:.2} dB at the widest Q"
+            );
+            assert!(
+                (narrow - narrow_db).abs() < 0.2,
+                "family {family}: {narrow:.2} at Q 3.5"
+            );
         }
     }
 
@@ -2350,9 +2448,17 @@ mod tests {
     /// on its ×3 at three times.
     #[test]
     fn the_mid_ranges_divide_and_multiply_by_three() {
-        let low = strip(&[(LOW_MID_GAIN, 6.0), (LOW_MID_FREQ, 600.0), (LOW_MID_RANGE, 1.0)]);
+        let low = strip(&[
+            (LOW_MID_GAIN, 6.0),
+            (LOW_MID_FREQ, 600.0),
+            (LOW_MID_RANGE, 1.0),
+        ]);
         assert!((low.curve_db_at(200.0).expect("draws") - 6.0).abs() < 0.05);
-        let high = strip(&[(HIGH_MID_GAIN, 6.0), (HIGH_MID_FREQ, 2_000.0), (HIGH_MID_RANGE, 1.0)]);
+        let high = strip(&[
+            (HIGH_MID_GAIN, 6.0),
+            (HIGH_MID_FREQ, 2_000.0),
+            (HIGH_MID_RANGE, 1.0),
+        ]);
         assert!((high.curve_db_at(6_000.0).expect("draws") - 6.0).abs() < 0.05);
     }
 
@@ -2362,11 +2468,18 @@ mod tests {
     fn the_console_colours_the_flat_strip() {
         let plain = strip(&[]);
         let mut desk = strip(&[(CONSOLE, 2.0), (HISS, 0.0), (CROSSTALK, 0.0)]);
-        let drawn = desk.curve_db_at(40.0).expect("draws") - plain.curve_db_at(40.0).expect("draws");
-        assert!(drawn > 0.1, "the console's colour drew {drawn:.3} dB at 40 Hz");
+        let drawn =
+            desk.curve_db_at(40.0).expect("draws") - plain.curve_db_at(40.0).expect("draws");
+        assert!(
+            drawn > 0.1,
+            "the console's colour drew {drawn:.3} dB at 40 Hz"
+        );
         let played = crate::testing::measure_db_at_level(desk.as_mut(), 1_000.0, GATE_RATE, -60.0);
         let expected = desk.curve_db_at(1_000.0).expect("draws");
-        assert!((played - expected).abs() < 0.05, "it played {played:.3} and draws {expected:.3}");
+        assert!(
+            (played - expected).abs() < 0.05,
+            "it played {played:.3} and draws {expected:.3}"
+        );
     }
 
     /// ⛔ **The filters' slopes**, the low resonance's lift and the low-pass off at its stop.
@@ -2378,7 +2491,10 @@ mod tests {
         };
         for (slope, expected) in [(0.0, 12.0), (1.0, 18.0), (2.0, 6.0), (3.0, 24.0)] {
             let got = fall(slope);
-            assert!((got - expected).abs() < 1.0, "slope {slope}: {got:.2} dB an octave");
+            assert!(
+                (got - expected).abs() < 1.0,
+                "slope {slope}: {got:.2} dB an octave"
+            );
         }
         for (choice, lift) in [(1.0, 2.0), (2.0, 4.0)] {
             let device = strip(&[(HIGH_PASS, 60.0), (LOW_RESONANCE, choice)]);
@@ -2386,12 +2502,19 @@ mod tests {
                 .iter()
                 .map(|f| device.curve_db_at(*f).expect("draws"))
                 .fold(f64::MIN, f64::max);
-            assert!((peak - lift).abs() < 0.4, "low resonance {choice}: peak {peak:.2}");
+            assert!(
+                (peak - lift).abs() < 0.4,
+                "low resonance {choice}: peak {peak:.2}"
+            );
         }
         // ⚠ Two and four corners up, well under Nyquist, where the bilinear warp adds little.
         let lp = strip(&[(LOW_PASS, 1_000.0), (LP_SLOPE, 3.0)]);
-        let fall = lp.curve_db_at(2_000.0).expect("draws") - lp.curve_db_at(4_000.0).expect("draws");
-        assert!((fall - 24.0).abs() < 2.0, "the 24 dB/oct low-pass fell {fall:.2}");
+        let fall =
+            lp.curve_db_at(2_000.0).expect("draws") - lp.curve_db_at(4_000.0).expect("draws");
+        assert!(
+            (fall - 24.0).abs() < 2.0,
+            "the 24 dB/oct low-pass fell {fall:.2}"
+        );
         let off = strip(&[]);
         assert!(off.curve_db_at(18_000.0).expect("draws").abs() < 0.01);
     }
@@ -2409,7 +2532,10 @@ mod tests {
             seen.insert(order);
         }
         assert_eq!(seen.len(), 120);
-        assert_eq!(order_of(48.0), [DYNAMICS, FILTERS, EQ, DYN_BANDS, SATURATION]);
+        assert_eq!(
+            order_of(48.0),
+            [DYNAMICS, FILTERS, EQ, DYN_BANDS, SATURATION]
+        );
     }
 
     /// ⛔ **The order is heard**: saturation before a cut and after it are two sounds.
@@ -2451,7 +2577,10 @@ mod tests {
             ]);
             let _ = render_stereo(device.as_mut(), &tone, &tone, 480);
             let reduction = device.reduction_db().expect("it compresses");
-            assert!(reduction < -5.0, "character {character}: only {reduction:.2} dB");
+            assert!(
+                reduction < -5.0,
+                "character {character}: only {reduction:.2} dB"
+            );
             let mut out = [0.0_f32; READINGS];
             assert!(device.readings(&mut out));
             assert!((f64::from(out[reading::COMPRESSOR]) - reduction).abs() < 1e-3);
@@ -2516,10 +2645,15 @@ mod tests {
         };
         let (chatter, _) = count_closes(0.0);
         let (steady, out) = count_closes(6.0);
-        assert!(chatter > 1, "a bare threshold did not chatter ({chatter}): the test is blind");
+        assert!(
+            chatter > 1,
+            "a bare threshold did not chatter ({chatter}): the test is blind"
+        );
         assert_eq!(steady, 1, "6 dB of hysteresis still chattered");
         // The floor: closed, the tone is 40 dB down, never more.
-        let tail_in = decaying[n - 4_800..].iter().fold(0.0_f64, |m, x| m.max(x.abs()));
+        let tail_in = decaying[n - 4_800..]
+            .iter()
+            .fold(0.0_f64, |m, x| m.max(x.abs()));
         let tail_out = out[n - 4_800..].iter().fold(0.0_f64, |m, x| m.max(x.abs()));
         let floor = 20.0 * (tail_out / tail_in).log10();
         assert!((floor - -40.0).abs() < 1.0, "the floor is {floor:.2} dB");
@@ -2574,7 +2708,10 @@ mod tests {
         let unkeyed = run(&mut device, &quiet);
         device.reset();
         let keyed = run(&mut device, &loud);
-        assert!((unkeyed - 0.05).abs() < 0.002, "a silent key moved the tone: {unkeyed}");
+        assert!(
+            (unkeyed - 0.05).abs() < 0.002,
+            "a silent key moved the tone: {unkeyed}"
+        );
         assert!(keyed < 0.02, "a loud key did not duck the tone: {keyed}");
     }
 
@@ -2582,11 +2719,7 @@ mod tests {
     #[test]
     fn key_listen_plays_the_filtered_key() {
         let low = sine(50.0, 0.5, 48_000, GATE_RATE);
-        let mut device = strip(&[
-            (COMP_ON, 1.0),
-            (KEY_LISTEN, 1.0),
-            (COMP_KEY_HP, 400.0),
-        ]);
+        let mut device = strip(&[(COMP_ON, 1.0), (KEY_LISTEN, 1.0), (COMP_KEY_HP, 400.0)]);
         let (left, _) = render_stereo(device.as_mut(), &low, &low, 480);
         let heard = crate::testing::magnitude_at(&left[24_000..], 50.0, GATE_RATE);
         assert!(heard < 0.05, "the listen let the 50 Hz through: {heard}");
@@ -2643,10 +2776,21 @@ mod tests {
             spectra.push(harmonics(character as f64, 20.0));
             let mut quiet = strip(&[(SAT_CHARACTER, character as f64), (SAT_AMOUNT, 70.0)]);
             let db = crate::testing::measure_db_at_level(quiet.as_mut(), 1_000.0, GATE_RATE, -60.0);
-            assert!(db.abs() < 0.1, "character {character} moved a quiet tone {db:.3} dB");
+            assert!(
+                db.abs() < 0.1,
+                "character {character} moved a quiet tone {db:.3} dB"
+            );
         }
-        assert!(spectra[1].0 > spectra[1].1, "the even character: {:?}", spectra[1]);
-        assert!(spectra[0].1 > 10.0 * spectra[0].0, "the odd character: {:?}", spectra[0]);
+        assert!(
+            spectra[1].0 > spectra[1].1,
+            "the even character: {:?}",
+            spectra[1]
+        );
+        assert!(
+            spectra[0].1 > 10.0 * spectra[0].0,
+            "the odd character: {:?}",
+            spectra[0]
+        );
     }
 
     /// ⛔⛔ **TASK-629's Verify: the seeded variation identical across runs** — and different
@@ -2675,15 +2819,25 @@ mod tests {
         let again = render(&controls(12.0, 0.0));
         assert_eq!(first, again, "one channel rendered twice differs");
         let (l, r) = &first;
-        let sides = l.iter().zip(r).fold(0.0_f64, |m, (a, b)| m.max((a - b).abs()));
-        assert!((1e-5..0.02).contains(&sides), "the two sides differ by {sides}");
+        let sides = l
+            .iter()
+            .zip(r)
+            .fold(0.0_f64, |m, (a, b)| m.max((a - b).abs()));
+        assert!(
+            (1e-5..0.02).contains(&sides),
+            "the two sides differ by {sides}"
+        );
         let other = render(&controls(13.0, 0.0));
         assert_ne!(first.0, other.0, "two channel numbers are one channel");
         let (ml, mr) = render(&controls(12.0, 1.0));
         assert_eq!(ml, mr, "a matched pair's sides differ");
         // Small: the curve of two channels apart by a fraction of a decibel.
-        let a = strip(&controls(1.0, 1.0)).curve_db_at(900.0).expect("draws");
-        let b = strip(&controls(2.0, 1.0)).curve_db_at(900.0).expect("draws");
+        let a = strip(&controls(1.0, 1.0))
+            .curve_db_at(900.0)
+            .expect("draws");
+        let b = strip(&controls(2.0, 1.0))
+            .curve_db_at(900.0)
+            .expect("draws");
         assert!((1e-4..0.5).contains(&(a - b).abs()), "{a:.4} and {b:.4}");
         // And the console off: no variation, the sides alike.
         let mut off = controls(12.0, 0.0);
@@ -2707,22 +2861,45 @@ mod tests {
             .sqrt();
             (fundamental, harmonics / fundamental)
         };
-        let base = [(CONSOLE, 2.0), (HISS, 0.0), (CROSSTALK, 0.0), (MATCHED_PAIR, 1.0)];
+        let base = [
+            (CONSOLE, 2.0),
+            (HISS, 0.0),
+            (CROSSTALK, 0.0),
+            (MATCHED_PAIR, 1.0),
+        ];
         let with = |extra: &[(usize, f64)]| {
             let mut c = base.to_vec();
             c.extend_from_slice(extra);
             measure(&c)
         };
         let (level, nominal) = with(&[]);
-        assert!((20.0 * (nominal).log10() - -60.0).abs() < 3.0, "THD at nominal {nominal:e}");
-        assert!((level / 0.126 - 1.0).abs() < 0.05, "the console moved the level: {level}");
+        assert!(
+            (20.0 * (nominal).log10() - -60.0).abs() < 3.0,
+            "THD at nominal {nominal:e}"
+        );
+        assert!(
+            (level / 0.126 - 1.0).abs() < 0.05,
+            "the console moved the level: {level}"
+        );
         let (driven_level, driven) = with(&[(DRIVE, 12.0)]);
-        assert!(driven > 3.0 * nominal, "drive did not colour: {driven:e} vs {nominal:e}");
-        assert!((driven_level / 0.126 - 1.0).abs() < 0.1, "drive moved the level: {driven_level}");
+        assert!(
+            driven > 3.0 * nominal,
+            "drive did not colour: {driven:e} vs {nominal:e}"
+        );
+        assert!(
+            (driven_level / 0.126 - 1.0).abs() < 0.1,
+            "drive moved the level: {driven_level}"
+        );
         let (_, mic) = with(&[(DRIVE, 12.0), (MIC_INPUT, 1.0)]);
-        assert!(mic > driven, "the mic input did not cut the headroom: {mic:e}");
+        assert!(
+            mic > driven,
+            "the mic input did not cut the headroom: {mic:e}"
+        );
         let (_, cleaner) = with(&[(THD, -90.0)]);
-        assert!(cleaner < nominal / 10.0, "the Distortion control did nothing: {cleaner:e}");
+        assert!(
+            cleaner < nominal / 10.0,
+            "the Distortion control did nothing: {cleaner:e}"
+        );
     }
 
     /// ⛔ **Noise and crosstalk** only while the track plays, and silence stays silence.
@@ -2731,7 +2908,10 @@ mod tests {
         let silence = vec![0.0; 9_600];
         let mut device = strip(&[(CONSOLE, 1.0), (PREAMP_GAIN, 30.0)]);
         let (l, r) = render_stereo(device.as_mut(), &silence, &silence, 480);
-        assert!(l.iter().chain(&r).all(|x| *x == 0.0), "a silent track hissed");
+        assert!(
+            l.iter().chain(&r).all(|x| *x == 0.0),
+            "a silent track hissed"
+        );
         // A tone on the left alone: the right hears the crosstalk and the noise.
         let tone = sine(5_000.0, 0.5, 48_000, GATE_RATE);
         let quiet = vec![0.0; 48_000];
@@ -2739,12 +2919,18 @@ mod tests {
         let (_, right) = render_stereo(leaky.as_mut(), &tone, &quiet, 480);
         let leak = crate::testing::magnitude_at(&right[24_000..], 5_000.0, GATE_RATE);
         let leak_db = 20.0 * (leak / 0.5).log10();
-        assert!((-90.0..-55.0).contains(&leak_db), "crosstalk at {leak_db:.1} dB");
+        assert!(
+            (-90.0..-55.0).contains(&leak_db),
+            "crosstalk at {leak_db:.1} dB"
+        );
         let mut hissy = strip(&[(CONSOLE, 1.0), (CROSSTALK, 0.0), (PREAMP_GAIN, 30.0)]);
         let (_, right) = render_stereo(hissy.as_mut(), &tone, &quiet, 480);
         let rms = (right[24_000..].iter().map(|x| x * x).sum::<f64>() / 24_000.0).sqrt();
         let rms_db = 20.0 * rms.log10();
-        assert!((-80.0..-55.0).contains(&rms_db), "the noise floor at {rms_db:.1} dB");
+        assert!(
+            (-80.0..-55.0).contains(&rms_db),
+            "the noise floor at {rms_db:.1} dB"
+        );
     }
 
     /// ⛔ **A section that is off costs nothing**, and the console off is today's strip:
@@ -2757,7 +2943,10 @@ mod tests {
         let mut hp = Svf::new(Band::high_pass(16.0, FLAT_Q), GATE_RATE);
         for i in 0..x.len() {
             let want = hp.process(x[i]);
-            assert!((l[i] - want).abs() < 1e-12 && (r[i] - want).abs() < 1e-12, "at {i}");
+            assert!(
+                (l[i] - want).abs() < 1e-12 && (r[i] - want).abs() < 1e-12,
+                "at {i}"
+            );
         }
         assert_eq!(device.reduction_db(), None);
     }
@@ -2773,7 +2962,10 @@ mod tests {
         };
         let (l, r) = run(5.0);
         for i in 0..l.len() {
-            assert!((l[i] - r[i]).abs() < 1e-15, "the side monitor is not on both sides");
+            assert!(
+                (l[i] - r[i]).abs() < 1e-15,
+                "the side monitor is not on both sides"
+            );
         }
         let (l, _) = run(3.0);
         let (_, r_stereo) = run(0.0);
