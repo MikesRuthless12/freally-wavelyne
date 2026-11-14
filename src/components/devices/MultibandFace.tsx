@@ -45,6 +45,19 @@ interface Props {
 type BandTab = 'dynamics' | 'shape' | 'detector' | 'stereo';
 type DeviceTab = 'split' | 'amount' | 'output';
 
+/** ⛔ Each tab's name: the catalogue's own word where it has one. */
+const BAND_TABS: Readonly<Record<BandTab, string>> = {
+  dynamics: 'controlLabels.dynamics',
+  shape: 'controlLabels.shape',
+  detector: 'multibandFace.tabs.detector',
+  stereo: 'controlLabels.stereo',
+};
+const DEVICE_TABS: Readonly<Record<DeviceTab, string>> = {
+  split: 'controlLabels.split',
+  amount: 'controlLabels.amount',
+  output: 'controlLabels.output',
+};
+
 /**
  * ⛔ **The bands now** — the map and each band's figure. ⚠ Its own component, so a read redraws
  * the picture alone, never the knobs under it.
@@ -71,11 +84,13 @@ function MultibandNow({
     readings === null
       ? null
       : Array.from({ length: MULTIBAND_MAX }, (_, slot) => readingAt(readings, slot));
-  const name = (band: number) => t('multibandFace.bandN', { n: band + 1 });
+  const name = (band: number) => t('faceParts.bandN', { n: band + 1 });
   const bands = multibandBands(value, gains, name);
   const figures = bands.flatMap((band, at) => {
     const text = dbText(band.gainDb, true);
-    return text === null ? [] : [{ label: band.label, value: text, testId: `multiband-gain-${String(at)}` }];
+    return text === null
+      ? []
+      : [{ label: band.label, value: text, testId: `multiband-gain-${String(at)}` }];
   });
   const said = bands
     .map((band) => {
@@ -108,9 +123,7 @@ export function MultibandFace({ device, params, onParam }: Props) {
   const [deviceTab, setDeviceTab] = useState<DeviceTab>('split');
   const { value, control } = useFaceControls(params, onParam, 'multiband-param');
   const upAndDown = Math.round(value('mode', 0)) === 1;
-  const count = upAndDown
-    ? 3
-    : Math.min(MULTIBAND_MAX, Math.max(1, Math.round(value('bands', 4))));
+  const count = upAndDown ? 3 : Math.min(MULTIBAND_MAX, Math.max(1, Math.round(value('bands', 4))));
   const chosen = Math.min(picked, count - 1);
   const n = chosen + 1;
   /** One of the chosen band's controls, by its own name in the band (*Threshold*). */
@@ -130,7 +143,7 @@ export function MultibandFace({ device, params, onParam }: Props) {
     <div className="wavelyne-dynface" data-testid="face-multiband">
       <MultibandNow device={device} value={value} chosen={chosen} onChoose={setPicked} />
       <div className="wavelyne-dynface-row">
-        <Group label={t('multibandFace.groups.mode')} testId="multiband-mode">
+        <Group label={t('controlLabels.mode')} testId="multiband-mode">
           <div className="wavelyne-dynface-controls">
             {control('mode')}
             {control('bands', { as: 'dropdown' })}
@@ -145,7 +158,7 @@ export function MultibandFace({ device, params, onParam }: Props) {
         testId="multiband-bands"
         tabs={Array.from({ length: count }, (_, at) => ({
           value: String(at),
-          label: t('multibandFace.bandN', { n: at + 1 }),
+          label: t('faceParts.bandN', { n: at + 1 }),
           panelId: bandsId,
           id: `${bandsId}-${String(at)}`,
         }))}
@@ -154,7 +167,7 @@ export function MultibandFace({ device, params, onParam }: Props) {
         id={bandsId}
         role="tabpanel"
         aria-labelledby={`${bandsId}-${String(chosen)}`}
-        className="wavelyne-dynface-detail"
+        className="wavelyne-dynface-stack"
         data-testid="multiband-band"
         data-band={chosen}
       >
@@ -165,7 +178,7 @@ export function MultibandFace({ device, params, onParam }: Props) {
           testId="multiband-band-tabs"
           tabs={(['dynamics', 'shape', 'detector', 'stereo'] as const).map((tab) => ({
             value: tab,
-            label: t(`multibandFace.tabs.${tab}`),
+            label: t(BAND_TABS[tab]),
             panelId: bandDetailId,
             id: `${bandDetailId}-${tab}`,
           }))}
@@ -179,7 +192,7 @@ export function MultibandFace({ device, params, onParam }: Props) {
         >
           {bandTab === 'dynamics' && (
             <>
-              <Group label={t('multibandFace.groups.level')} testId="multiband-level">
+              <Group label={t('controlLabels.level')} testId="multiband-level">
                 <div className="wavelyne-dynface-controls">
                   {own('threshold', 'controlLabels.threshold', 'lg')}
                   {own('range', 'controlLabels.range')}
@@ -187,7 +200,7 @@ export function MultibandFace({ device, params, onParam }: Props) {
                   {own('gap', 'multibandFace.controls.gap')}
                 </div>
               </Group>
-              <Group label={t('multibandFace.groups.ratio')} testId="multiband-ratio">
+              <Group label={t('controlLabels.ratio')} testId="multiband-ratio">
                 <div className="wavelyne-dynface-controls">
                   {own('mode', 'controlLabels.mode')}
                   {own('ratio_down', 'controlLabels.ratioDown')}
@@ -196,7 +209,7 @@ export function MultibandFace({ device, params, onParam }: Props) {
                   {own('up', 'multibandFace.controls.up')}
                 </div>
               </Group>
-              <Group label={t('multibandFace.groups.timing')} testId="multiband-timing">
+              <Group label={t('controlLabels.timing')} testId="multiband-timing">
                 <div className="wavelyne-dynface-controls">
                   {own('attack', 'controlLabels.attack')}
                   {own('release', 'controlLabels.release')}
@@ -250,7 +263,7 @@ export function MultibandFace({ device, params, onParam }: Props) {
         testId="multiband-device-tabs"
         tabs={(['split', 'amount', 'output'] as const).map((tab) => ({
           value: tab,
-          label: t(`multibandFace.tabs.${tab}`),
+          label: t(DEVICE_TABS[tab]),
           panelId: deviceId,
           id: `${deviceId}-${tab}`,
         }))}

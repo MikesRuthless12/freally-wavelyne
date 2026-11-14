@@ -45,7 +45,8 @@ export function multibandBands(
     upAndDown
       ? (UP_AND_DOWN_CORNERS[slot - 1] ?? AXIS_HIGH_HZ)
       : value(`crossover_${String(slot)}`, AXIS_HIGH_HZ);
-  const floating = (slot: number) => !upAndDown && value(`band${String(slot + 1)}_floating`, 0) >= 1;
+  const floating = (slot: number) =>
+    !upAndDown && value(`band${String(slot + 1)}_floating`, 0) >= 1;
   const splits = Array.from({ length: count }, (_, slot) => slot).filter((slot) => !floating(slot));
   return Array.from({ length: count }, (_, slot) => {
     const state = STATES[Math.round(value(`band${String(slot + 1)}_state`, 0))] ?? 'normal';

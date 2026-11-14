@@ -102,8 +102,8 @@ function GateNow({
   if (readings === null) return null;
   const open = readingAt(readings, GATE_READING.OPEN);
   const figures = [
-    { label: t('gateFace.level'), at: GATE_READING.LEVEL_DB, signed: false, id: 'level' },
-    { label: t('gateFace.gain'), at: GATE_READING.GAIN_DB, signed: true, id: 'gain' },
+    { label: t('gateFace.detector'), at: GATE_READING.LEVEL_DB, signed: false, id: 'level' },
+    { label: t('controlLabels.gain'), at: GATE_READING.GAIN_DB, signed: true, id: 'gain' },
     { label: t('gateFace.in'), at: GATE_READING.IN_PEAK_DB, signed: false, id: 'in' },
     { label: t('gateFace.out'), at: GATE_READING.OUT_PEAK_DB, signed: false, id: 'out' },
   ].flatMap(({ label, at, signed, id }) => {
@@ -158,7 +158,7 @@ export function GateFace({ device, params, onParam }: Props) {
             {control('ratio_up')}
           </div>
         </Group>
-        <Group label={t('gateFace.groups.timing')} testId="gate-timing">
+        <Group label={t('controlLabels.timing')} testId="gate-timing">
           <div className="wavelyne-dynface-controls">
             {control('attack')}
             {control('hold')}
@@ -173,16 +173,16 @@ export function GateFace({ device, params, onParam }: Props) {
         onChange={setTab}
         testId="gate-tabs"
         tabs={[
-          { value: 'key', label: t('gateFace.groups.key'), panelId, id: `${panelId}-key` },
+          { value: 'key', label: t('controlLabels.sidechain'), panelId, id: `${panelId}-key` },
           {
             value: 'stereo',
-            label: t('gateFace.groups.stereo'),
+            label: t('controlLabels.stereo'),
             panelId,
             id: `${panelId}-stereo`,
           },
           {
             value: 'output',
-            label: t('gateFace.groups.output'),
+            label: t('controlLabels.output'),
             panelId,
             id: `${panelId}-output`,
           },
@@ -196,7 +196,7 @@ export function GateFace({ device, params, onParam }: Props) {
         data-testid="gate-detail"
       >
         {tab === 'key' && (
-          <>
+          <div className="wavelyne-dynface-stack">
             <KeyBand
               device={device}
               low={valueOf(params, 'sidechain_hpf', 20)}
@@ -211,7 +211,7 @@ export function GateFace({ device, params, onParam }: Props) {
               {control('listen', { glyph: 'radar' })}
               {control('note_trigger', { as: 'number' })}
             </div>
-          </>
+          </div>
         )}
         {tab === 'stereo' && (
           <div className="wavelyne-dynface-controls">
@@ -293,7 +293,7 @@ export function SmartGateFace({ device, params, onParam }: Props) {
             {control('hysteresis')}
           </div>
         </Group>
-        <Group label={t('gateFace.groups.timing')} testId="smart-gate-timing">
+        <Group label={t('controlLabels.timing')} testId="smart-gate-timing">
           <div className="wavelyne-dynface-controls">
             {control('attack')}
             {control('hold')}
@@ -304,7 +304,7 @@ export function SmartGateFace({ device, params, onParam }: Props) {
         </Group>
       </div>
       <div className="wavelyne-dynface-row">
-        <Group label={t('gateFace.groups.key')} testId="smart-gate-key">
+        <Group label={t('controlLabels.sidechain')} testId="smart-gate-key">
           <KeyBand
             device={device}
             low={valueOf(params, 'range_low', 20)}
@@ -318,7 +318,7 @@ export function SmartGateFace({ device, params, onParam }: Props) {
             {control('sidechain_slope')}
           </div>
         </Group>
-        <Group label={t('gateFace.groups.output')} testId="smart-gate-output">
+        <Group label={t('controlLabels.output')} testId="smart-gate-output">
           <div className="wavelyne-dynface-controls">{control('mix')}</div>
         </Group>
       </div>

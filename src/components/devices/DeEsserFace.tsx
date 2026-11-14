@@ -59,8 +59,12 @@ function DeEsserNow({
   const level = dbText(readingAt(readings, LEVEL_DB));
   const taking = taken === null ? null : dbText(-Math.abs(taken));
   const figures = [
-    ...(level === null ? [] : [{ label: t('deEsserFace.band'), value: level, testId: 'de-esser-now-level' }]),
-    ...(taking === null ? [] : [{ label: t('deEsserFace.taking'), value: taking, testId: 'de-esser-now-taking' }]),
+    ...(level === null
+      ? []
+      : [{ label: t('deEsserFace.band'), value: level, testId: 'de-esser-now-level' }]),
+    ...(taking === null
+      ? []
+      : [{ label: t('deEsserFace.taking'), value: taking, testId: 'de-esser-now-taking' }]),
   ];
   return (
     <div className="wavelyne-dynface-now" data-testid="de-esser-now">
@@ -115,21 +119,21 @@ export function DeEsserFace({ device, params, onParam }: Props) {
         </Group>
       </div>
       <div className="wavelyne-dynface-row">
-        <Group label={t('deEsserFace.groups.timing')} testId="de-esser-timing">
+        <Group label={t('controlLabels.timing')} testId="de-esser-timing">
           <div className="wavelyne-dynface-controls">
             {control('attack')}
             {control('release')}
             {control('lookahead')}
           </div>
         </Group>
-        <Group label={t('deEsserFace.groups.stereo')} testId="de-esser-stereo">
+        <Group label={t('controlLabels.stereo')} testId="de-esser-stereo">
           <div className="wavelyne-dynface-controls">
             {control('channels')}
             {control('stereo_link')}
             {control('trigger')}
           </div>
         </Group>
-        <Group label={t('deEsserFace.groups.quality')} testId="de-esser-quality">
+        <Group label={t('controlLabels.quality')} testId="de-esser-quality">
           <div className="wavelyne-dynface-controls">
             {control('split_phase')}
             {control('oversampling')}

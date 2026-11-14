@@ -73,12 +73,11 @@
   inline-size: min(100%, 360px);
 }
 
-/* The band chooser's tabs and the bands' figures, side by side where there is room. */
-.wavelyne-dynface-bar {
+/* A tab's panel that holds tabs of its own: the tabs over what they show. */
+.wavelyne-dynface-stack {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .wavelyne-dynface-note {

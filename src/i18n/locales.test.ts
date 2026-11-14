@@ -178,6 +178,13 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ── Phase M12's band and gate faces (TASK-635) ───────────────────────────
+  //
+  // *Band* is the word in German, Dutch, Turkish and Indonesian studios (their catalogues' own
+  // `controlLabels.band1Gap` read *Band 1 …*), and a bell's *Q* is written Q in every Latin
+  // script.
+  'faceParts.bandN': ['de', 'id', 'nl', 'tr'],
+  'multibandFace.controls.q': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   // ── Wavelyne Wavetable (TASK-661) ───────────────────────────────────────
   //
   // A synth panel's words as each studio uses them: *Osc*, *LFO*, *Macro*, *Bus*, *Pan*, *Unison*,

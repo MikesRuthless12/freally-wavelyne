@@ -50,6 +50,14 @@ interface Props {
 
 type ShaperTab = 'envelope' | 'bands' | 'spectral' | 'stereo';
 
+/** ⛔ Each tab's name: the catalogue's own word where it has one. */
+const TABS: Readonly<Record<ShaperTab, string>> = {
+  envelope: 'transientFace.tabs.envelope',
+  bands: 'controlLabels.bands',
+  spectral: 'transientFace.tabs.spectral',
+  stereo: 'controlLabels.stereo',
+};
+
 /**
  * ⛔ **The shaper now.** ⚠ Its own component, so a read redraws these alone, never the knobs.
  */
@@ -86,7 +94,11 @@ function ShaperNow({
   return (
     <div className="wavelyne-dynface-now" data-testid="transient-now">
       {figures.length > 0 && (
-        <Display label={t('transientFace.readouts')} testId="transient-readouts" readouts={figures} />
+        <Display
+          label={t('transientFace.readouts')}
+          testId="transient-readouts"
+          readouts={figures}
+        />
       )}
       {overText !== null && (
         <LedWord state="warn" testId="transient-over">
@@ -128,7 +140,7 @@ function ShaperPicture({
       </div>
     );
   }
-  const bands = shaperBands(value, (band) => t('transientFace.bandN', { n: band + 1 }));
+  const bands = shaperBands(value, (band) => t('faceParts.bandN', { n: band + 1 }));
   return (
     <BandMap
       bands={bands}
@@ -157,7 +169,7 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
         spectral={spectral}
       />
       <div className="wavelyne-dynface-row">
-        <Group label={t('transientFace.groups.shape')} testId="transient-shape">
+        <Group label={t('controlLabels.shape')} testId="transient-shape">
           <div className="wavelyne-dynface-controls">
             {control('mode')}
             {control('attack', { size: 'lg' })}
@@ -182,7 +194,7 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
         testId="transient-tabs"
         tabs={(['envelope', 'bands', 'spectral', 'stereo'] as const).map((each) => ({
           value: each,
-          label: t(`transientFace.tabs.${each}`),
+          label: t(TABS[each]),
           panelId,
           id: `${panelId}-${each}`,
         }))}
@@ -196,14 +208,14 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
       >
         {tab === 'envelope' && (
           <>
-            <Group label={t('transientFace.groups.attack')} testId="transient-attack">
+            <Group label={t('controlLabels.attack')} testId="transient-attack">
               <div className="wavelyne-dynface-controls">
                 {control('attack_shape')}
                 {control('attack_time')}
                 {control('attack_sensitivity')}
               </div>
             </Group>
-            <Group label={t('transientFace.groups.sustain')} testId="transient-sustain">
+            <Group label={t('controlLabels.sustain')} testId="transient-sustain">
               <div className="wavelyne-dynface-controls">
                 {control('sustain_shape')}
                 {control('sustain_time')}
@@ -221,7 +233,7 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
           </>
         )}
         {tab === 'bands' && (
-          <>
+          <div className="wavelyne-dynface-stack">
             {!spectral && <ShaperPicture device={device} value={value} spectral={false} />}
             <div className="wavelyne-dynface-controls">
               {control('bands', { as: 'segmented' })}
@@ -233,7 +245,7 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
                 return (
                   <Group
                     key={n}
-                    label={t('transientFace.bandN', { n: at + 1 })}
+                    label={t('faceParts.bandN', { n: at + 1 })}
                     testId={`transient-band-${n}`}
                   >
                     {control(`band${n}_active`, {
@@ -246,10 +258,10 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
                 );
               })}
             </div>
-          </>
+          </div>
         )}
         {tab === 'spectral' && (
-          <>
+          <div className="wavelyne-dynface-stack">
             {spectral && <ShaperPicture device={device} value={value} spectral />}
             <div className="wavelyne-dynface-controls">
               {control('precision')}
@@ -260,7 +272,7 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
               {control('detect_high_cut')}
               {control('detector_tilt')}
             </div>
-          </>
+          </div>
         )}
         {tab === 'stereo' && (
           <div className="wavelyne-dynface-controls">
