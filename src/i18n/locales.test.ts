@@ -1613,6 +1613,28 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.filter4Offset': ['id'],
   'controlLabels.filter4Level': ['id'],
   'controlLabels.filter4Pan': ['id'],
+  // ── The flagship reverbs (TASK-643) ─────────────────────────────────────
+  //
+  // *Chorus* is the effect's own name in these languages (Wavelyne Chorus's panel says it);
+  // *Analog* the German, Indonesian, Polish, Turkish and Vietnamese spelling; *Sweep* the German,
+  // Italian and Dutch studio word; *Compression* and *Era* the French and the Indonesian and
+  // Brazilian Portuguese words; the decay-rate EQ's *Q* the jargon Indonesian and Turkish keep (as
+  // `band1Q`); and Indonesian takes *Preamp*, *Speaker* and *Bell* whole, with Vietnamese's *Bell*
+  // the filter shape's studio name.
+  'controlLabels.analog': ['de', 'id', 'pl', 'tr', 'vi'],
+  'controlLabels.sweep': ['de', 'it', 'nl'],
+  'controlLabels.chorus': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.compression': ['fr'],
+  'controlLabels.era': ['id', 'pt-BR'],
+  'controlLabels.decayEQ1Q': ['id', 'tr'],
+  'controlLabels.decayEQ2Q': ['id', 'tr'],
+  'controlLabels.decayEQ3Q': ['id', 'tr'],
+  'controlLabels.decayEQ4Q': ['id', 'tr'],
+  'controlLabels.decayEQ5Q': ['id', 'tr'],
+  'controlLabels.decayEQ6Q': ['id', 'tr'],
+  'controlLabels.preamp': ['id'],
+  'controlLabels.speaker': ['id'],
+  'controlLabels.bell': ['id', 'vi'],
 };
 
 /**

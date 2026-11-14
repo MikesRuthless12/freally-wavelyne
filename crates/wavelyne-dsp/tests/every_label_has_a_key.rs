@@ -265,7 +265,20 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // ⚠ +2 with Wavelyne Voice Changer (TASK-650): Formant Link and Low Latency (Mode, Pitch,
         // Formant, Root, Scale, Drive, Mix and Output were already labels, each meaning here what
         // it means there). Translated in the fragment `m13-voice-changer.json`.
-        2_230,
+        // ⚠ +94 with the flagship reverbs (TASK-643) — the 117 below, less the twenty-three counted
+        // above (the post EQ's twenty, the EQ's and the compressors', and Echo, Echo Time and
+        // Echo Offset, the Tape's): Wavelyne Reverb's eighty-four (its Era,
+        // Decay Mode and Scale, the early field's seven, the late field's two, the dynamics', the
+        // echoes', the sweep's, the six decay-rate EQ bands' four each, and its post EQ's Band 1–4
+        // Slope and Placement and Band 5–6's six — twenty labels Wavelyne EQ's fragment adds too,
+        // the same words), Wavelyne Plate's fourteen and Wavelyne Room's sixteen (Mode, Rate,
+        // Attack, Distance, Character, Duck, Drive, Input, Output, Pan, Balance, Bypass, Threshold,
+        // Treble, Noise, Mic Type, Sync, Echo Feedback, Pitch Mod, Low and High Cut, Bit Depth,
+        // Resonance, Auto Gain and Band 1–4's Shape, Frequency, Gain and Q were already labels).
+        // Translated in the fragment `m13-reverbs.json`, merged by the coordinator.
+        // ⚠ +3 more there: Wavelyne Reverb's Sweep Sync and Wavelyne Plate's Chorus and Chorus
+        // Position (the plate's third band reuses Band 3's Frequency, Gain and Q).
+        2_324,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
