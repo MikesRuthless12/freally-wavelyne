@@ -37,6 +37,8 @@ mod lowend_pair;
 mod perf;
 // ⛔⛔ MixSir paired — the phone's commands and its sidecar, TASK-437.
 mod phone;
+// ⛔⛔ Every window's web view, quiet — WebView2's own background networking off, TASK-679A.
+mod quiet_window;
 // ⛔⛔ Wavelyne Retro Record — its commands, its save and its opt-in triggers,
 // TASK-481–483.
 mod retro;
@@ -6160,7 +6162,10 @@ fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
     // binary at Phase Gate 5. See `panel_region` and `window::region_of_label`.
     let url = tauri::WebviewUrl::App("index.html".into());
     let (width, height) = panel_window_size(&region);
-    let window = tauri::WebviewWindowBuilder::new(&app, &label, url)
+    // ⛔ Through `quiet_window`, like every window: WebView2's own traffic off
+    // (TASK-679A), and the same arguments as the main window it shares an
+    // environment with.
+    let window = quiet_window::builder(&app, &label, url)
         // ⚠ Borderless, like the main window: Wavelyne draws its own titlebar and
         // a detached panel inherits the same controls and the same drag rules.
         .decorations(false)
@@ -14277,7 +14282,8 @@ thread_local! {
 /// against. A monitor-sized window has no corner anywhere near the mark.
 #[cfg(not(target_os = "macos"))]
 fn open_splash(app: &tauri::AppHandle) -> Option<u64> {
-    let Ok(window) = tauri::WebviewWindowBuilder::new(
+    // ⛔ Through `quiet_window`, like every window (TASK-679A).
+    let Ok(window) = quiet_window::builder(
         app,
         SPLASH_WINDOW,
         tauri::WebviewUrl::App("splash.html".into()),
