@@ -52,6 +52,15 @@ pub(crate) use dynamics::gain_reduction_db;
 mod echo;
 /// ⛔ The echoes' kit: what `Wavelyne Tape Echo` and `Wavelyne Delay` share (TASK-642).
 mod echo_kit;
+/// ⛔ The modulation matrix a flagship effect carries (TASK-642): `Wavelyne Delay`'s, laid
+/// anywhere in a device's controls.
+pub(crate) mod mod_matrix;
+/// ⛔ `Wavelyne Delay`'s choice lists, which the registry spells its controls from (TASK-642).
+pub(crate) mod delay_controls {
+    pub(crate) use super::time::{
+        CHOP_SHAPES, FILTER_ROUTINGS, FILTER_SLOPES, FILTER_STYLES, FILTER_TYPES, TAP_FEEDBACK,
+    };
+}
 mod eq;
 /// ⛔ `Wavelyne Glide` — the 808 slide (TASK-449). ⚠ Public for its lane, curves and presets.
 pub mod glide;

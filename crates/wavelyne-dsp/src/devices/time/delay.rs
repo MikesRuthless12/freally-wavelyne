@@ -1,19 +1,48 @@
-use super::delay;
-use crate::delay::{AllPass, DelayLine, SincKernel};
-use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::{bound_feedback, Params, Smoothed, DIVISIONS};
+//! ⛔⛔ **`Wavelyne Delay` — the clean tempo-synced delay, raised to the flagship class**
+//! (TASK-642).
+//!
+//! ▶ **Two lines** (left and right, mid and side, or a mono input to both), the second at the
+//! first's time scaled by Time Offset or at its own; **up to six filters in the feedback**
+//! ([`filters`]); **feedback routings** (each to itself, crossed, mixed, in series, ping-pong
+//! from either side) with a balance and a polarity per line; **up to sixty-four taps** with
+//! spread, taper and chop ([`taps`]); drive, lo-fi, diffusion, dynamics and a pitch shift in or
+//! after the loop; and **modulation sources dragged onto any knob** — the shared matrix
+//! ([`crate::devices::mod_matrix`]), its fifty slots stored as controls.
+//!
+//! ⛔ **At its defaults it is the delay it was**: one tap, no filter, no effect, the routing each
+//! line to itself — every new stage is skipped rather than run at unity, so an old project's
+//! delay renders the samples it always rendered.
+//!
+//! ⛔ **A delay is not latency** (the dry path is immediate), and every random movement is seeded
+//! (§ F-43).
+
+mod filters;
+mod taps;
+
+pub(crate) use filters::{
+    ROUTINGS as FILTER_ROUTINGS, SLOPES as FILTER_SLOPES, STYLES as FILTER_STYLES,
+    TYPES as FILTER_TYPES,
+};
+pub(crate) use taps::{CHOP_SHAPES, TAP_FEEDBACK};
+
+use crate::delay::{DelayLine, LagrangeKernel, SincKernel};
+use crate::device::{Block, Context, DeviceSpec, StockDevice};
+use crate::devices::echo_kit::{
+    feedback_pair, note_beats, polarity, size_scale, widen, Diffuser, Routing, SatKind, SatTimes,
+    Saturator, TimeChange, TimeHead,
+};
+use crate::devices::mod_matrix::{self, Layout, Modulation};
+use crate::devices::{bound_feedback, gain_reduction_db, Params};
 use crate::envelope::{Detection, Follower};
-use crate::filter::{Band, Svf};
+use crate::filter::{flush_denormal, Band, Svf};
 use crate::level;
+
+use filters::{FilterControls, FilterSet, FilterState, FILTERS};
+use taps::{Chop, Drawn, MAX_TAPS};
 
 /// The longest delay `Wavelyne Delay` offers, in seconds. ⚠ The line is reserved from
 /// this once, at `prepare`.
 const MAX_DELAY_S: f64 = 4.0;
-
-/// ⛔ The diffusers' lengths in samples at 48 kHz — mutually prime, and
-/// scaled to the running rate at `prepare` (CRD20) so a diffusion setting is
-/// the same smear at every rate.
-const DIFFUSER_LENGTHS: [f64; 4] = [142.0, 107.0, 379.0, 277.0];
 
 /// ⚠ The shortest read the line's sinc head can make, in samples: the kernel
 /// reaches fifteen samples either side.
@@ -24,102 +53,14 @@ const SHORTEST_READ: f64 = 15.0;
 /// it was at a 480-frame period when it was counted in blocks.
 const TIME_GLIDE_S: f64 = 0.64;
 
-/// ⛔ **One delay line per channel — which is what makes it a stereo delay.**
-///
-/// ▶ Before the graph could carry two channels this was one line, so a stereo
-/// source went in as a mono sum and came back mono. A delay is the device a
-/// producer most expects to hear *across* the image, and now it can be.
-///
-/// ⚠ The diffusers' lengths are mutually prime so the four do not reinforce
-/// each other into a pitched ring, and each channel gets its own set.
-#[derive(Clone, Debug)]
-struct DelayChannel {
-    /// The line.
-    line: DelayLine,
-    /// The diffusion all-passes.
-    diffusers: [AllPass; 4],
-    /// The feedback path's low cut.
-    low_cut: Svf,
-    /// The feedback path's high cut.
-    high_cut: Svf,
-}
+/// ⛔ How many frames the modulation sources move once — two-thirds of a millisecond.
+const TICK: usize = 32;
 
-impl DelayChannel {
-    /// A channel with its lines and filters at their defaults.
-    fn new() -> Self {
-        Self {
-            line: DelayLine::new(8),
-            diffusers: Self::diffusers_at(48_000.0),
-            low_cut: Svf::default(),
-            high_cut: Svf::default(),
-        }
-    }
+/// ⛔ The pitch shifter's grain, in seconds (`crate::shift`: it is half a grain late).
+const GRAIN_S: f64 = 0.042_7;
 
-    /// The four diffusers, their lengths scaled to `sample_rate` and rounded
-    /// to whole samples — an all-pass at a whole-sample length skips the
-    /// interpolator.
-    fn diffusers_at(sample_rate: f64) -> [AllPass; 4] {
-        core::array::from_fn(|index| {
-            let length = (DIFFUSER_LENGTHS[index] * sample_rate / 48_000.0)
-                .round()
-                .max(1.0);
-            // ⚠ At a coefficient of zero: `process` sets it from the
-            // Diffusion control every block.
-            AllPass::new(length, 0.0)
-        })
-    }
-
-    /// ⛔ **How late the four diffusers make a sample**, in samples, as a pure
-    /// delay — each all-pass reads its line before it writes, so a length of
-    /// `n` is `n + 1` samples late at a coefficient of zero.
-    fn diffuser_delay(sample_rate: f64) -> f64 {
-        DIFFUSER_LENGTHS
-            .iter()
-            .map(|length| (length * sample_rate / 48_000.0).round().max(1.0) + 1.0)
-            .sum()
-    }
-
-    /// Empty everything.
-    fn reset(&mut self) {
-        self.line.reset();
-        for diffuser in &mut self.diffusers {
-            diffuser.reset();
-        }
-        self.low_cut.reset();
-        self.high_cut.reset();
-    }
-}
-
-/// `Wavelyne Delay` — the clean tempo-synced digital delay.
-pub(crate) struct Delay {
-    /// Its controls.
-    params: Params,
-    /// One line and one set of filters per channel.
-    channels: [DelayChannel; CHANNELS],
-    /// ⛔ What the ducker listens to — **shared**, because the ducking is a
-    /// property of the source rather than of a side. Two duckers would move the
-    /// image every time a vocal favoured one channel.
-    ducker: Follower,
-    /// The delay time, smoothed so a knob move glides rather than clicking.
-    time: Smoothed,
-    /// ⛔ How late the diffusers make a sample — see
-    /// [`DelayChannel::diffuser_delay`] and CRD6 in `process`.
-    diffuser_delay: f64,
-    /// ⚠ **Whether the next block starts the time where it IS rather than
-    /// gliding to it** — true after `prepare`, `settle` and `reset`, which do
-    /// not know the session's tempo; the first block does (CRD16).
-    fresh: bool,
-    /// The rate it was prepared at.
-    sample_rate: f64,
-    /// ⛔ **The sinc head's weights, kept while the read's fraction holds** —
-    /// TASK-424: a held delay reads the same fraction frame after frame, and
-    /// solving its 32 weights twice a frame a channel was a quarter of the
-    /// period. ⚠ Two: the read through the diffusers and the direct read sit
-    /// a whole number of samples apart, but a float's rounding can give them
-    /// fractions a bit apart, and one kernel would then be solved every read.
-    /// Both channels read the same fraction, so they share them.
-    heads: [SincKernel; 2],
-}
+/// How long the input must be silent before Oscillation Mute holds the filters back.
+const MUTE_AFTER_S: f64 = 0.25;
 
 // `Wavelyne Delay`'s control indices, in panel order.
 /// Free-running time.
@@ -142,37 +83,594 @@ pub(super) const HIGH_CUT: usize = 7;
 pub(super) const FREEZE: usize = 8;
 /// Dry/wet.
 pub(super) const MIX: usize = 9;
+/// A synced time's scale, percent.
+pub(super) const SYNC_OFFSET: usize = 10;
+/// Line 2 follows line 1.
+pub(super) const LINK: usize = 11;
+/// Line 2's time against line 1's, percent, when linked.
+pub(super) const TIME_OFFSET: usize = 12;
+/// Line 2's own free time.
+pub(super) const TIME2: usize = 13;
+/// Line 2's own division.
+pub(super) const SYNC2: usize = 14;
+/// Bend, fade or jump.
+pub(super) const TIME_CHANGE: usize = 15;
+/// Stereo, mid/side or a mono input.
+pub(super) const CHANNELS_MODE: usize = 16;
+/// Where each line's return goes.
+pub(super) const ROUTING: usize = 17;
+/// How far the Own routing crosses.
+pub(super) const CROSS_FEEDBACK: usize = 18;
+/// The two lines' feedback against each other.
+pub(super) const FEEDBACK_BALANCE: usize = 19;
+/// Which line's polarity is flipped.
+pub(super) const POLARITY: usize = 20;
+/// The filters on the echoes, or on what is fed back only.
+pub(super) const FILTER_PLACE: usize = 21;
+/// Serial, parallel or per channel.
+pub(super) const FILTER_ROUTING: usize = 22;
+/// A self-oscillating filter held back when the input goes quiet.
+pub(super) const OSCILLATION_MUTE: usize = 23;
+/// The first filter's first control.
+pub(super) const FILTER_BASE: usize = 24;
+/// How many controls a filter has.
+pub(super) const FILTER_FIELDS: usize = 7;
+/// A filter's Type.
+pub(super) const F_TYPE: usize = 0;
+/// Its Style.
+pub(super) const F_STYLE: usize = 1;
+/// Its Frequency.
+pub(super) const F_FREQUENCY: usize = 2;
+/// Its Gain.
+pub(super) const F_GAIN: usize = 3;
+/// Its Q.
+pub(super) const F_Q: usize = 4;
+/// Its Slope.
+pub(super) const F_SLOPE: usize = 5;
+/// Its Pan.
+pub(super) const F_PAN: usize = 6;
+/// The input pushed into the loop's saturation.
+pub(super) const DRIVE: usize = FILTER_BASE + FILTERS * FILTER_FIELDS;
+/// Rate and bits reduced together, in the loop.
+pub(super) const LO_FI: usize = DRIVE + 1;
+/// The diffusers' size.
+pub(super) const DIFFUSION_SIZE: usize = DRIVE + 2;
+/// Gate one way, pump the other, on the delay's input.
+pub(super) const DYNAMICS: usize = DRIVE + 3;
+/// The pitch shift, semitones.
+pub(super) const PITCH: usize = DRIVE + 4;
+/// In the loop or after it.
+pub(super) const PITCH_PLACE: usize = DRIVE + 5;
+/// Line 2 shifted the other way.
+pub(super) const MIRROR: usize = DRIVE + 6;
+/// The echoes' width.
+pub(super) const WIDTH: usize = DRIVE + 7;
+/// The echoes' left against their right.
+pub(super) const BALANCE: usize = DRIVE + 8;
+/// The delay's input level.
+pub(super) const INPUT: usize = DRIVE + 9;
+/// The delay's input, left against right.
+pub(super) const INPUT_PAN: usize = DRIVE + 10;
+/// The whole output's level.
+pub(super) const OUTPUT: usize = DRIVE + 11;
+/// How many taps.
+pub(super) const TAPS: usize = DRIVE + 12;
+/// Where the first tap may start.
+pub(super) const PRE_DELAY: usize = DRIVE + 13;
+/// Even, bunched early or late.
+pub(super) const SPREAD: usize = DRIVE + 14;
+/// Faded up or down.
+pub(super) const TAPER: usize = DRIVE + 15;
+/// The chop's depth.
+pub(super) const CHOP: usize = DRIVE + 16;
+/// Its shape.
+pub(super) const CHOP_SHAPE: usize = DRIVE + 17;
+/// Its rate, free.
+pub(super) const CHOP_RATE: usize = DRIVE + 18;
+/// Its rate, synced.
+pub(super) const CHOP_SYNC: usize = DRIVE + 19;
+/// The taps blurred together.
+pub(super) const SMEAR: usize = DRIVE + 20;
+/// Dark or bright taps.
+pub(super) const TONE: usize = DRIVE + 21;
+/// Alternate taps left and right.
+pub(super) const TAP_WIDTH: usize = DRIVE + 22;
+/// The last tap or the whole pattern fed back.
+pub(super) const TAP_FEEDBACK_MODE: usize = DRIVE + 23;
+/// ⛔ Where the modulation matrix's block starts.
+pub(crate) const MOD_BASE: usize = DRIVE + 24;
+/// How many controls it has.
+pub(crate) const COUNT: usize = MOD_BASE + mod_matrix::BLOCK;
+
+/// ⛔ **Where the shared matrix sits in `Wavelyne Delay`, and what its targets move** — the
+/// registry's `DELAY_TARGETS`, each pinned to the control its name names by a test.
+pub(crate) const LAYOUT: Layout = Layout {
+    base: MOD_BASE,
+    targets: &crate::registry::DELAY_TARGETS,
+    midi_trigger: 2,
+};
+
+/// The levels the matrix's followers and envelopes hear: the input and the echoes.
+const LEVEL_INPUT: usize = 0;
+/// See [`LEVEL_INPUT`].
+const LEVEL_ECHOES: usize = 1;
+
+/// The Channels choices past Stereo (0): mid and side on the two lines, or a mono input to both.
+const MID_SIDE: usize = 1;
+/// See [`MID_SIDE`].
+const MONO: usize = 2;
+
+/// The Feedback Routing choices past the shared five: ping-pong from the left, then the right.
+const PING_PONG_LEFT: usize = 5;
+/// See [`PING_PONG_LEFT`].
+const PING_PONG_RIGHT: usize = 6;
+
+/// ⛔ **One line's memory and everything that hangs off it.**
+#[derive(Clone, Debug)]
+struct Line {
+    /// The line.
+    line: DelayLine,
+    /// The diffusion all-passes (the kit's, at a size of one the lengths it always had).
+    diffuser: Diffuser,
+    /// The feedback path's low cut.
+    low_cut: Svf,
+    /// The feedback path's high cut.
+    high_cut: Svf,
+    /// The six filters.
+    filters: [FilterState; FILTERS],
+    /// ⛔ The sinc head's weights, kept while the read's fraction holds (TASK-424): the read
+    /// through the diffusers, and the direct read.
+    sinc: [SincKernel; 2],
+    /// Each extra tap's Lagrange weights, kept likewise.
+    taps: [LagrangeKernel; MAX_TAPS],
+    /// The taps' tone.
+    tone: Svf,
+    /// The taps' smear.
+    smear: Diffuser,
+    /// The lo-fi's held sample and its phase.
+    crush: (f64, f64),
+    /// The loop's saturation, when Drive is up.
+    sat: Saturator,
+    /// The pitch shifter's ring.
+    ring: Vec<f64>,
+    /// Where the ring is written next.
+    write: usize,
+    /// The shifter.
+    shifter: crate::shift::Shifter,
+    /// What goes back round, held for the shifter's latency when the shift is after the loop.
+    back: DelayLine,
+}
+
+impl Line {
+    /// A line with nothing reserved — `prepare` sizes it.
+    fn empty() -> Self {
+        Self {
+            line: DelayLine::new(8),
+            diffuser: Diffuser::new(48_000.0),
+            low_cut: Svf::default(),
+            high_cut: Svf::default(),
+            filters: [FilterState::default(); FILTERS],
+            sinc: [SincKernel::new(), SincKernel::new()],
+            taps: [LagrangeKernel::new(); MAX_TAPS],
+            tone: Svf::default(),
+            smear: Diffuser::new(48_000.0),
+            crush: (0.0, 0.0),
+            sat: Saturator::new(),
+            ring: Vec::new(),
+            write: 0,
+            shifter: crate::shift::Shifter::new(),
+            back: DelayLine::new(8),
+        }
+    }
+
+    /// ⛔ Sized for `rate`. Allocates.
+    fn prepare(&mut self, rate: f64) {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let capacity = (MAX_DELAY_S * rate) as usize + 64;
+        self.line = DelayLine::new(capacity);
+        self.diffuser = Diffuser::new(rate);
+        self.low_cut = Svf::new(Band::high_pass(120.0, 0.707), rate);
+        self.high_cut = Svf::new(Band::low_pass(8_000.0, 0.707), rate);
+        self.smear = Diffuser::new(rate);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let grain = (GRAIN_S * rate) as usize;
+        self.ring = vec![0.0; (grain + 8).next_power_of_two()];
+        self.back = DelayLine::new(grain + 8);
+        self.reset();
+    }
+
+    /// Empty everything.
+    fn reset(&mut self) {
+        self.line.reset();
+        self.diffuser.reset();
+        self.low_cut.reset();
+        self.high_cut.reset();
+        for filter in &mut self.filters {
+            filter.reset();
+        }
+        self.tone.reset();
+        self.smear.reset();
+        self.crush = (0.0, 0.0);
+        self.sat.reset();
+        self.ring.fill(0.0);
+        self.write = 0;
+        self.shifter.restart();
+        self.back.reset();
+    }
+
+    /// ⛔ **The six filters on `x`**, routed.
+    fn filtered(&mut self, x: f64, sets: &[FilterSet; FILTERS], routing: usize, line: usize) -> f64 {
+        match routing {
+            1 => {
+                // Parallel: each on the same signal, averaged over the ones that run.
+                let mut sum = 0.0;
+                let mut running = 0.0;
+                for (state, set) in self.filters.iter_mut().zip(sets) {
+                    if set.active() {
+                        sum += state.process(x, set);
+                        running += 1.0;
+                    }
+                }
+                if running > 0.0 {
+                    sum / running
+                } else {
+                    x
+                }
+            }
+            2 => {
+                // Per channel: the odd filters on line one, the even on line two.
+                let mut signal = x;
+                for (index, (state, set)) in self.filters.iter_mut().zip(sets).enumerate() {
+                    if index % 2 == line && set.active() {
+                        signal = state.process(signal, set);
+                    }
+                }
+                signal
+            }
+            _ => {
+                let mut signal = x;
+                for (state, set) in self.filters.iter_mut().zip(sets) {
+                    if set.active() {
+                        signal = state.process(signal, set);
+                    }
+                }
+                signal
+            }
+        }
+    }
+
+    /// ⛔ **The pitch shifter on `x`** — half a grain late.
+    fn shifted(&mut self, x: f64, grain: f64) -> f64 {
+        let mask = self.ring.len() - 1;
+        self.ring[self.write & mask] = x;
+        self.write = self.write.wrapping_add(1);
+        self.shifter.read(&self.ring, self.write, grain)
+    }
+
+    /// ⛔ **The lo-fi on `x`**: held for `hold` frames (fractional), stepped to `quantum`.
+    fn crushed(&mut self, x: f64, hold: f64, quantum: f64) -> f64 {
+        let (held, phase) = self.crush;
+        let next = phase + 1.0 / hold.max(1.0);
+        if next >= 1.0 || phase == 0.0 {
+            let stepped = if quantum > 0.0 {
+                (x / quantum).round() * quantum
+            } else {
+                x
+            };
+            self.crush = (stepped, (next - next.floor()).max(1e-12));
+            stepped
+        } else {
+            self.crush = (held, next);
+            held
+        }
+    }
+}
+
+/// ⛔ **What the controls ask for this tick** — solved once a block, or once a tick while a
+/// slot moves something.
+#[derive(Clone, Copy, Debug)]
+struct Settings {
+    /// Each line's time, samples, the modulation in it.
+    times: [f64; 2],
+    /// Each line's feedback.
+    feeds: [f64; 2],
+    /// Where each line's return goes, `[to][from]`; `None` is each to itself.
+    matrix: Option<[[f64; 2]; 2]>,
+    /// Which line the input goes to: both, or the left or the right alone (ping-pong).
+    ping: Option<usize>,
+    /// Each line's polarity.
+    flips: [f64; 2],
+    /// The diffusion amount.
+    diffusion: f64,
+    /// The diffusers' size.
+    diffusion_scale: f64,
+    /// The cuts' corners.
+    cuts: [f64; 2],
+    /// The six filters, each line.
+    filters: [[FilterSet; FILTERS]; 2],
+    /// Whether any filter runs.
+    filtering: bool,
+    /// Their routing.
+    filter_routing: usize,
+    /// The filters on what is fed back only.
+    feedback_only: bool,
+    /// The loop's drive (one is off).
+    drive: f64,
+    /// The lo-fi's hold and step (a hold of one and a step of zero are off).
+    crush: (f64, f64),
+    /// The dynamics, `-1 ..= 1`.
+    dynamics: f64,
+    /// Each line's pitch, cents (zero is off), and whether it is after the loop.
+    pitch: ([f64; 2], bool),
+    /// The width.
+    width: f64,
+    /// The echoes' balance.
+    balance: (f64, f64),
+    /// The input's gain, each side.
+    input: (f64, f64),
+    /// The output's gain.
+    output: f64,
+    /// The taps.
+    taps: taps::Layout,
+    /// The Pre-Delay, samples.
+    pre: f64,
+    /// The chop: shape, depth, rate.
+    chop: (usize, f64, f64),
+    /// The smear amount.
+    smear: f64,
+    /// The tone, `-1 ..= 1`.
+    tone: f64,
+    /// The whole pattern fed back.
+    feed_all: bool,
+    /// Dry/wet.
+    mix: f64,
+    /// The duck, dB.
+    duck_db: f64,
+}
+
+/// ⛔ **Every control as the matrix leaves it** (or as set, while no slot runs).
+#[derive(Clone, Copy)]
+struct View<'a> {
+    /// The set values.
+    params: &'a Params,
+    /// The modulated ones, while a slot runs.
+    effective: Option<&'a [f64]>,
+}
+
+impl View<'_> {
+    /// A control's value.
+    fn get(&self, index: usize) -> f64 {
+        match self.effective {
+            Some(values) => values.get(index).copied().unwrap_or(0.0),
+            None => self.params.get(index),
+        }
+    }
+
+    /// A selector's choice.
+    fn index_at(&self, index: usize) -> usize {
+        self.params.index_at(index)
+    }
+
+    /// A switch.
+    fn on(&self, index: usize) -> bool {
+        self.params.on(index)
+    }
+}
+
+/// `Wavelyne Delay` — the clean tempo-synced digital delay.
+pub(crate) struct Delay {
+    /// Its controls.
+    params: Params,
+    /// The two lines.
+    lines: [Line; 2],
+    /// ⛔ What the ducker listens to — **shared**, because the ducking is a
+    /// property of the source rather than of a side. Two duckers would move the
+    /// image every time a vocal favoured one channel.
+    ducker: Follower,
+    /// The dynamics' detector, on the delay's input.
+    dynamics: Follower,
+    /// Each line's read head (the kit's: bent, faded or jumped).
+    heads: [TimeHead; 2],
+    /// The modulation's offset on each line's time last tick, samples — ramped from.
+    offsets: [f64; 2],
+    /// The matrix.
+    modulation: Modulation,
+    /// Every control as the matrix leaves it.
+    effective: Vec<f64>,
+    /// The taps a producer drew.
+    drawn: Drawn,
+    /// Whether a pattern or steps were handed over (a recipe line cannot carry them).
+    custom: bool,
+    /// The chop.
+    chop: Chop,
+    /// How long the input has been quiet, seconds.
+    quiet_for: f64,
+    /// The input's and the echoes' peaks this tick, for the matrix.
+    peaks: [f64; 2],
+    /// The rate it was prepared at.
+    sample_rate: f64,
+}
 
 impl Delay {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            channels: core::array::from_fn(|_| DelayChannel::new()),
+            lines: [Line::empty(), Line::empty()],
             ducker: Follower::new(Detection::Peak, 0.002, 0.15, 48_000.0),
-            time: Smoothed::seconds(0.0, TIME_GLIDE_S),
-            diffuser_delay: DelayChannel::diffuser_delay(48_000.0),
-            fresh: true,
+            dynamics: Follower::new(Detection::Peak, 0.001, 0.08, 48_000.0),
+            heads: [TimeHead::new(TIME_GLIDE_S), TimeHead::new(TIME_GLIDE_S)],
+            offsets: [0.0; 2],
+            modulation: Modulation::new([
+                "relay/lfo1",
+                "relay/lfo2",
+                "relay/lfo3",
+                "relay/lfo4",
+            ]),
+            effective: Vec::new(),
+            drawn: Drawn::default(),
+            custom: false,
+            chop: Chop::new(1),
+            quiet_for: 0.0,
+            peaks: [0.0; 2],
             sample_rate: 48_000.0,
-            heads: [SincKernel::new(), SincKernel::new()],
         }
     }
 
-    /// ⛔ **The delay in samples the controls and the session ask for.**
+    /// ⛔ **The two lines' times the controls and the session ask for**, samples.
     ///
-    /// ⚠ The sync setting reads the *session's* tempo, so a tempo change moves
-    /// the delay without anybody touching the device. A device that cached a
-    /// tempo would be the second opinion this avoids.
-    fn target_samples(&self, tempo_bpm: f64) -> f64 {
-        let choice = self.params.index_at(delay::SYNC);
-        let seconds = match DIVISIONS.get(choice).copied() {
-            Some(division) if division > 0.0 => {
-                let beat = 60.0 / tempo_bpm.clamp(20.0, 400.0);
-                beat * division
+    /// ⚠ The sync setting reads the *session's* tempo, so a tempo change moves the delay
+    /// without anybody touching the device. A device that cached a tempo would be the second
+    /// opinion this avoids.
+    fn times(&self, view: &View<'_>, tempo_bpm: f64) -> [f64; 2] {
+        let beat = 60.0 / tempo_bpm.clamp(20.0, 400.0);
+        let scale = view.get(SYNC_OFFSET) / 100.0;
+        let seconds = |time: usize, sync: usize| {
+            let beats = note_beats(view.index_at(sync));
+            if beats > 0.0 {
+                beat * beats * scale
+            } else {
+                view.get(time) / 1_000.0
             }
-            _ => self.params.get(delay::TIME) / 1_000.0,
         };
-        (seconds * self.sample_rate).clamp(1.0, self.channels[0].line.max_delay())
+        let max = self.lines[0].line.max_delay();
+        let one = (seconds(TIME, SYNC) * self.sample_rate).clamp(1.0, max);
+        let two = if view.on(LINK) {
+            one * view.get(TIME_OFFSET) / 100.0
+        } else {
+            seconds(TIME2, SYNC2) * self.sample_rate
+        };
+        [one, two.clamp(1.0, max)]
+    }
+
+    /// ⛔ **Everything the controls ask for, solved.**
+    #[allow(clippy::too_many_lines)]
+    fn settings(&self, view: &View<'_>, context: &Context<'_>, muted: bool) -> Settings {
+        let rate = self.sample_rate;
+        let routing = view.index_at(ROUTING);
+        let cross = view.get(CROSS_FEEDBACK) / 100.0;
+        let (matrix, ping) = match routing {
+            PING_PONG_LEFT => (Some(Routing::Crossed.matrix(0.0)), Some(0)),
+            PING_PONG_RIGHT => (Some(Routing::Crossed.matrix(0.0)), Some(1)),
+            0 if cross == 0.0 => (None, None),
+            choice => (Some(Routing::from_choice(choice).matrix(cross)), None),
+        };
+        let pitch = view.get(PITCH);
+        let cents = if pitch.abs() < 1e-9 {
+            [0.0; 2]
+        } else if view.on(MIRROR) {
+            [pitch * 100.0, -pitch * 100.0]
+        } else {
+            [pitch * 100.0; 2]
+        };
+        let filters: [[FilterSet; FILTERS]; 2] = core::array::from_fn(|line| {
+            core::array::from_fn(|index| {
+                let at = |field: usize| FILTER_BASE + index * FILTER_FIELDS + field;
+                FilterSet::solve(
+                    &FilterControls {
+                        kind: view.index_at(at(F_TYPE)),
+                        style: view.index_at(at(F_STYLE)),
+                        frequency: view.get(at(F_FREQUENCY)),
+                        gain_db: view.get(at(F_GAIN)),
+                        q: view.get(at(F_Q)),
+                        slope: view.index_at(at(F_SLOPE)),
+                        pan: view.get(at(F_PAN)) / 100.0,
+                    },
+                    line,
+                    rate,
+                    muted,
+                )
+            })
+        });
+        let filtering = filters.iter().flatten().any(FilterSet::active);
+        let lo_fi = view.get(LO_FI) / 100.0;
+        let crush = if lo_fi > 0.0 {
+            // ⛔ From a faint edge to wrecked: the rate down to a sixteenth, the bits to four.
+            (1.0 + 15.0 * lo_fi * lo_fi, (1.0 - (16.0 - 12.0 * lo_fi)).exp2())
+        } else {
+            (1.0, 0.0)
+        };
+        let input_pan = view.get(INPUT_PAN) / 100.0;
+        let input_gain = level::from_db(view.get(INPUT));
+        let input = if input_pan == 0.0 {
+            (input_gain, input_gain)
+        } else {
+            let (left, right) = level::balance_gains(input_pan);
+            (left * input_gain, right * input_gain)
+        };
+        let chop_sync = note_beats(view.index_at(CHOP_SYNC));
+        let chop_hz = if chop_sync > 0.0 {
+            context.tempo_bpm.clamp(20.0, 400.0) / 60.0 / chop_sync
+        } else {
+            view.get(CHOP_RATE)
+        };
+        Settings {
+            times: self.times(view, context.tempo_bpm),
+            feeds: feedback_pair(
+                view.get(FEEDBACK) / 100.0,
+                view.get(FEEDBACK_BALANCE) / 100.0,
+            ),
+            matrix,
+            ping,
+            flips: polarity(view.index_at(POLARITY)),
+            diffusion: view.get(DIFFUSION) / 100.0,
+            diffusion_scale: size_scale(view.get(DIFFUSION_SIZE)),
+            cuts: [view.get(LOW_CUT), view.get(HIGH_CUT)],
+            filters,
+            filtering,
+            filter_routing: view.index_at(FILTER_ROUTING),
+            feedback_only: view.index_at(FILTER_PLACE) == 1,
+            drive: level::from_db(view.get(DRIVE)),
+            crush,
+            dynamics: view.get(DYNAMICS) / 100.0,
+            pitch: (cents, view.index_at(PITCH_PLACE) == 1),
+            width: view.get(WIDTH) / 100.0,
+            balance: level::balance_gains(view.get(BALANCE) / 100.0),
+            input,
+            output: level::from_db(view.get(OUTPUT)),
+            taps: taps::layout(
+                view.index_at(TAPS),
+                view.get(SPREAD) / 100.0,
+                view.get(TAPER) / 100.0,
+                view.get(TAP_WIDTH) / 100.0,
+                &self.drawn,
+            ),
+            pre: view.get(PRE_DELAY) / 1_000.0 * rate,
+            chop: (view.index_at(CHOP_SHAPE), view.get(CHOP) / 100.0, chop_hz),
+            smear: view.get(SMEAR) / 100.0,
+            tone: view.get(TONE) / 100.0,
+            feed_all: view.index_at(TAP_FEEDBACK_MODE) == 1,
+            mix: view.get(MIX) / 100.0,
+            duck_db: view.get(DUCK),
+        }
+    }
+
+    /// ⛔ **One tick's settings set on the lines** — the cuts, the diffusers, the taps' tone.
+    fn apply(&mut self, set: &Settings) {
+        let rate = self.sample_rate;
+        let tone = set.tone;
+        for line in &mut self.lines {
+            line.low_cut.set(Band::high_pass(set.cuts[0], 0.707), rate);
+            line.high_cut.set(Band::low_pass(set.cuts[1], 0.707), rate);
+            line.diffuser.set(set.diffusion, set.diffusion_scale);
+            line.smear.set(set.smear, 0.5);
+            // ⛔ Tone: dark below the middle (a low-pass falling from 20 kHz), bright above (a
+            // high-pass rising from 20 Hz), six octaves each way.
+            if tone < 0.0 {
+                line.tone.set(Band::low_pass(20_000.0 * (6.0 * tone).exp2(), 0.707), rate);
+            } else if tone > 0.0 {
+                line.tone.set(Band::high_pass(20.0 * (6.0 * tone).exp2(), 0.707), rate);
+            }
+        }
+        let grain = self.grain();
+        for (line, cents) in self.lines.iter_mut().zip(set.pitch.0) {
+            line.shifter.tune(cents, grain);
+        }
+    }
+
+    /// The pitch shifter's grain at the rate, samples.
+    fn grain(&self) -> f64 {
+        (GRAIN_S * self.sample_rate).floor()
     }
 }
 
@@ -182,25 +680,28 @@ impl StockDevice for Delay {
     }
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+        let sample_rate = crate::devices::usable_rate(sample_rate);
         self.sample_rate = sample_rate;
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let capacity = (MAX_DELAY_S * sample_rate) as usize + 64;
-        for channel in &mut self.channels {
-            channel.line = DelayLine::new(capacity);
-            channel.diffusers = DelayChannel::diffusers_at(sample_rate);
-            channel.low_cut = Svf::new(Band::high_pass(120.0, 0.707), sample_rate);
-            channel.high_cut = Svf::new(Band::low_pass(8_000.0, 0.707), sample_rate);
+        for line in &mut self.lines {
+            line.prepare(sample_rate);
         }
-        self.diffuser_delay = DelayChannel::diffuser_delay(sample_rate);
         self.ducker = Follower::new(Detection::Peak, 0.002, 0.15, sample_rate);
-        self.time.prepare(sample_rate);
+        self.dynamics = Follower::new(Detection::Peak, 0.001, 0.08, sample_rate);
+        for head in &mut self.heads {
+            head.prepare(sample_rate);
+        }
+        self.modulation.prepare(sample_rate, COUNT);
+        self.effective = vec![0.0; COUNT];
         self.settle();
     }
 
     fn settle(&mut self) {
         // ⚠ The tempo is the session's and arrives with the first block, so
         // the time is put where it is THEN rather than at a guessed 120.
-        self.fresh = true;
+        for head in &mut self.heads {
+            head.reset();
+        }
+        self.offsets = [0.0; 2];
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -221,420 +722,382 @@ impl StockDevice for Delay {
     }
 
     fn reset(&mut self) {
-        for channel in &mut self.channels {
-            channel.reset();
+        for line in &mut self.lines {
+            line.reset();
         }
         self.ducker.reset();
-        self.fresh = true;
+        self.dynamics.reset();
+        for head in &mut self.heads {
+            head.reset();
+        }
+        self.offsets = [0.0; 2];
+        self.modulation.reset();
+        self.chop.reset();
+        self.quiet_for = 0.0;
+        self.peaks = [0.0; 2];
+    }
+
+    fn load_state(&mut self, state: &[u8]) -> bool {
+        match taps::parse(state) {
+            Some((drawn, steps)) => {
+                self.custom = drawn.count > 0 || steps.is_some();
+                self.drawn = drawn;
+                self.modulation.steps = steps.unwrap_or_else(mod_matrix::default_steps);
+                true
+            }
+            None => false,
+        }
+    }
+
+    fn recipe_leaves_out(&self) -> Option<&'static str> {
+        self.custom.then_some("delayPattern")
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let feedback = self.params.get(delay::FEEDBACK) / 100.0;
-        let diffusion = self.params.get(delay::DIFFUSION) / 100.0;
-        let duck_db = self.params.get(delay::DUCK);
-        let freeze = self.params.on(delay::FREEZE);
-        let mix = self.params.get(delay::MIX) / 100.0;
-
-        let target = self.target_samples(block.context.tempo_bpm);
-        if self.fresh {
-            self.time.jump(target);
-            self.fresh = false;
+        let frames = block.frames();
+        let context = block.context;
+        let modulated = Modulation::active(&self.params, &LAYOUT);
+        for note in block.notes {
+            self.modulation.hear(note.message);
         }
-        self.time.set(target);
-        let diffuser_delay = self.diffuser_delay;
-        for channel in &mut self.channels {
-            channel.low_cut.set(
-                Band::high_pass(self.params.get(delay::LOW_CUT), 0.707),
-                self.sample_rate,
+        let mut start = 0;
+        while start < frames {
+            let length = if modulated { TICK.min(frames - start) } else { frames - start };
+            let muted =
+                self.params.on(OSCILLATION_MUTE) && self.quiet_for > MUTE_AFTER_S;
+            // ── The settings, the matrix in them while a slot runs ──
+            let base = self.settings(
+                &View {
+                    params: &self.params,
+                    effective: None,
+                },
+                &context,
+                muted,
             );
-            channel.high_cut.set(
-                Band::low_pass(self.params.get(delay::HIGH_CUT), 0.707),
-                self.sample_rate,
-            );
-            for diffuser in &mut channel.diffusers {
-                diffuser.set_gain(0.7 * diffusion);
+            let set = if modulated {
+                self.modulation.levels[LEVEL_INPUT] = self.peaks[0];
+                self.modulation.levels[LEVEL_ECHOES] = self.peaks[1];
+                self.modulation
+                    .advance(&self.params, &LAYOUT, &context, start, length);
+                let mut effective = core::mem::take(&mut self.effective);
+                self.modulation
+                    .apply(&self.params, &LAYOUT, self.params.spec().params, &mut effective);
+                let set = self.settings(
+                    &View {
+                        params: &self.params,
+                        effective: Some(&effective),
+                    },
+                    &context,
+                    muted,
+                );
+                self.effective = effective;
+                set
+            } else {
+                base
+            };
+            self.peaks = [0.0; 2];
+            self.apply(&set);
+            // ⛔ The heads aim at the times as SET (and glide there as the Time Change says);
+            // the matrix's movement rides on top, ramped across the tick, so an LFO on the time
+            // is a vibrato and not a glide.
+            let change = TimeChange::from_choice(self.params.index_at(TIME_CHANGE));
+            for (head, time) in self.heads.iter_mut().zip(base.times) {
+                head.aim(time, change, false);
+            }
+            let targets = [set.times[0] - base.times[0], set.times[1] - base.times[1]];
+            self.run(block, start, length, &set, targets);
+            self.offsets = targets;
+            start += length;
+        }
+    }
+}
+
+impl Delay {
+    /// ⛔⛔ **`length` frames from `start`, at `set`.** The audio thread: nothing allocated.
+    #[allow(clippy::too_many_lines)]
+    fn run(
+        &mut self,
+        block: &mut Block<'_>,
+        start: usize,
+        length: usize,
+        set: &Settings,
+        targets: [f64; 2],
+    ) {
+        let rate = self.sample_rate;
+        let freeze = self.params.on(FREEZE);
+        let channels = self.params.index_at(CHANNELS_MODE);
+        let diffuser_delay = self.lines[0].diffuser.delay();
+        let smear_delay = if set.smear > 0.0 {
+            self.lines[0].smear.delay()
+        } else {
+            0.0
+        };
+        let grain = self.grain();
+        let shifting = set.pitch.0 != [0.0; 2];
+        // ⛔ The shifter is half a grain late: the line is read that much sooner, and when the
+        // shift is after the loop what goes round is held back by as much again.
+        let pitch_latency = if shifting { grain / 2.0 + 2.0 } else { 0.0 };
+        let max = self.lines[0].line.max_delay();
+        self.ducker
+            .set_times(0.002, self.params.get(DUCK_RELEASE) / 1_000.0, rate);
+        #[allow(clippy::cast_precision_loss)]
+        let ramp_step = 1.0 / length.max(1) as f64;
+        let times = SatTimes::new(rate);
+        let taps = set.taps;
+        let extra = taps.count.saturating_sub(1);
+        // ⛔ Each extra tap's pan as a mix of the two lines' reads: `mixes[tap][line][side]`. ⚠
+        // At the centre a tap stays on its own line, exactly.
+        let mut mixes = [[[1.0, 0.0], [0.0, 1.0]]; MAX_TAPS];
+        for (tap, mix) in mixes.iter_mut().enumerate().take(extra) {
+            let pan = taps.pan[tap];
+            if pan != 0.0 {
+                let (to_left, to_right) = level::pan_gains(pan);
+                let (gl, gr) = (
+                    to_left * core::f64::consts::SQRT_2,
+                    to_right * core::f64::consts::SQRT_2,
+                );
+                let keep = 1.0 - pan.abs();
+                *mix = [
+                    [0.5 * (gl + keep), 0.5 * (gr - keep)],
+                    [0.5 * (gl - keep), 0.5 * (gr + keep)],
+                ];
             }
         }
-        self.ducker.set_times(
-            0.002,
-            self.params.get(delay::DUCK_RELEASE) / 1_000.0,
-            self.sample_rate,
-        );
-
-        let frames = block.frames();
         let [left, right] = &mut block.lanes;
-        for index in 0..frames {
+        for (offset, index) in (start..start + length).enumerate() {
             let inputs = [left[index], right[index]];
-            // ⚠ **The time advances ONCE per frame**, not once per channel: two
-            // advances would glide at twice the rate, and the two channels
-            // would read the line at different distances — which is a chorus,
-            // not a delay.
-            let time = self.time.advance();
-
-            // ⛔ **The ducker's envelope comes from the DRY input, not from the
-            // wet return** — the row says so, and it is the difference between
-            // a delay that gets out of the way of a vocal and one that ducks
-            // itself into silence. ⚠ From the louder side, so the ducking does
-            // not move the image.
-            let loudest = inputs[0].abs().max(inputs[1].abs());
             // ⚠ A NaN on the input must not become a ducker stuck at NaN.
+            let loudest = inputs[0].abs().max(inputs[1].abs());
             let loudest = if loudest.is_finite() { loudest } else { 0.0 };
+            self.peaks[0] = self.peaks[0].max(loudest);
+            self.quiet_for = if loudest > 1e-4 {
+                0.0
+            } else {
+                self.quiet_for + 1.0 / rate
+            };
+            // ⛔ **The ducker's envelope comes from the DRY input, not from the wet return** —
+            // the difference between a delay that gets out of the way of a vocal and one that
+            // ducks itself into silence. ⚠ From the louder side, so the ducking does not move
+            // the image.
             let envelope = self.ducker.process(loudest);
-            let duck = if duck_db > 0.0 {
-                level::from_db(-duck_db * envelope.min(1.0))
+            let duck = if set.duck_db > 0.0 {
+                level::from_db(-set.duck_db * envelope.min(1.0))
             } else {
                 1.0
             };
-
-            for (index_of, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-                let channel = &mut self.channels[index_of];
-                let dry = inputs[index_of];
-                // ⛔ **The sinc head, because a moving read is what a delay
-                // does.** The Lagrange head is 45 dB accurate; on a time knob
-                // being dragged that is audible as a dull sweep. See
-                // `crate::delay`.
-                //
-                // ⛔⛔ **CRD6 — THE DIFFUSERS ARE IN THE LOOP, SO THEIR DELAY
-                // COMES OFF THE LINE'S.** An all-pass at a Diffusion of zero is
-                // a pure delay of its own length, and four of them sat between
-                // the line and the feedback: every repeat came back 909
-                // samples late and the error ADDED UP — the fourth sixteenth
-                // landed a 32nd late. The line is now read that much sooner
-                // (and one sample sooner for its own read-before-write), so
-                // the repeats land on the grid with the diffusers at any
-                // setting. ⚠ A time shorter than the diffusers themselves
-                // cannot be shortened by them: at a Diffusion of zero it reads
-                // the line direct instead, and above zero it is as close as
-                // the diffusers allow.
-                // ⛔ TASK-424: `read_sinc_kept`, `read_sinc`'s own bits.
-                let compensated = time - 1.0 - diffuser_delay;
-                let [diffused_head, direct_head] = &mut self.heads;
-                let mut diffused = channel
-                    .line
-                    .read_sinc_kept(compensated.max(SHORTEST_READ), diffused_head);
-                for diffuser in &mut channel.diffusers {
-                    diffused = diffuser.process(diffused);
+            // ── What goes in: the input level and pan, the channels, the dynamics ──
+            let finite = |sample: f64| if sample.is_finite() { sample } else { 0.0 };
+            let mut into = [finite(inputs[0]), finite(inputs[1])];
+            if set.input != (1.0, 1.0) {
+                into = [into[0] * set.input.0, into[1] * set.input.1];
+            }
+            into = match channels {
+                MID_SIDE => [0.5 * (into[0] + into[1]), 0.5 * (into[0] - into[1])],
+                MONO => [0.5 * (into[0] + into[1]); 2],
+                _ => into,
+            };
+            if set.dynamics != 0.0 {
+                let level = self.dynamics.process(into[0].abs().max(into[1].abs()));
+                let level_db = level::to_db(level.max(1e-9));
+                let gain_db = if set.dynamics > 0.0 {
+                    // ⛔ Pumping: a fast compressor on the delay's input, no make-up.
+                    gain_reduction_db(level_db, -30.0, 1.0 + 19.0 * set.dynamics, 6.0)
+                } else if level_db < -40.0 {
+                    // ⛔ Gating: under −40 dBFS pushed down, harder the further the knob goes.
+                    ((level_db + 40.0) * 3.0 * -set.dynamics).max(-80.0)
+                } else {
+                    0.0
+                };
+                let gain = level::from_db(gain_db);
+                into = [into[0] * gain, into[1] * gain];
+            }
+            if let Some(line) = set.ping {
+                // ⛔ Ping-pong: the input summed into one line; the crossing does the rest.
+                let mono = 0.5 * (into[0] + into[1]);
+                into = [0.0; 2];
+                into[line] = mono;
+            }
+            // ── Each line: read, smear, filter ──
+            let mut wets = [0.0_f64; 2];
+            let mut loops = [0.0_f64; 2];
+            let mut tapped = [0.0_f64; 2];
+            #[allow(clippy::cast_precision_loss)]
+            let ramp = (offset + 1) as f64 * ramp_step;
+            for (which, line) in self.lines.iter_mut().enumerate() {
+                let (now, from, old) = self.heads[which].advance();
+                let moved = (targets[which] - self.offsets[which]).mul_add(ramp, self.offsets[which]);
+                let time = (now + moved).clamp(1.0, max) - pitch_latency;
+                if freeze {
+                    // ⛔ Frozen: the loop is the line read whole, exactly a period on, and
+                    // nothing new comes in (below).
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let whole = (time.round().max(2.0) - 1.0) as usize;
+                    loops[which] = line.line.read_integer(whole);
                 }
-                let mut wet = if compensated >= SHORTEST_READ || diffusion > 0.0 {
+                // ⛔ **The sinc head, because a moving read is what a delay does.** The Lagrange
+                // head is 45 dB accurate; on a time knob being dragged that is audible as a dull
+                // sweep.
+                //
+                // ⛔⛔ **CRD6 — THE DIFFUSERS ARE IN THE LOOP, SO THEIR DELAY COMES OFF THE
+                // LINE'S.** An all-pass at a Diffusion of zero is a pure delay of its own length:
+                // every repeat came back 909 samples late and the error ADDED UP. The line is
+                // read that much sooner (and one sample sooner for its own read-before-write),
+                // so the repeats land on the grid with the diffusers at any setting. ⚠ A time
+                // shorter than the diffusers themselves cannot be shortened by them: at a
+                // Diffusion of zero it reads the line direct instead.
+                let compensated = time - 1.0 - diffuser_delay;
+                let [through, direct] = &mut line.sinc;
+                let mut diffused = line
+                    .line
+                    .read_sinc_kept(compensated.max(SHORTEST_READ), through);
+                if old > 0.0 {
+                    // ⚠ A fade's old read, while it lasts.
+                    let earlier =
+                        (from + moved).clamp(1.0, max) - pitch_latency - 1.0 - diffuser_delay;
+                    let leaving = line.line.read(earlier.max(SHORTEST_READ));
+                    diffused = diffused.mul_add(1.0 - old, leaving * old);
+                }
+                diffused = line.diffuser.process(diffused);
+                let mut wet = if compensated >= SHORTEST_READ || set.diffusion > 0.0 {
                     diffused
                 } else {
-                    channel.line.read_sinc_kept(time - 1.0, direct_head)
+                    line.line.read_sinc_kept(time - 1.0, direct)
                 };
-                let cut = channel.low_cut.process(wet);
-                wet = channel.high_cut.process(cut);
-
-                // ⛔⛔ **Only what RECIRCULATES is bounded — CRD14.** The first
-                // fix bounded dry and feedback together, so a +6 dBFS input
-                // went into the line at 1.48 even at zero feedback and its
-                // echo came back two and a half decibels low and tanh-bent.
-                // The input is written as it came — only a non-finite sample
-                // is written as silence, or it would live in the diffusers'
-                // own loops for ever — and only the fed-back part, which is
-                // what can run away, goes through [`bound_feedback`].
-                let recirculating = if freeze {
-                    // ⚠ Freeze holds what is there rather than muting the
-                    // input: a freeze that stopped writing AND stopped feeding
-                    // back would decay to nothing, which is not what the word
-                    // means.
-                    wet
-                } else {
-                    feedback * wet
-                };
-                let arriving = if freeze || !dry.is_finite() { 0.0 } else { dry };
-                channel.line.write(arriving + bound_feedback(recirculating));
-                lane[index] = mix.mul_add(wet * duck - dry, dry);
+                // ── The cuts and the six filters: on the echoes, or on what goes round ──
+                let mut fed = wet;
+                let cut = line.low_cut.process(fed);
+                fed = line.high_cut.process(cut);
+                if set.filtering {
+                    fed = line.filtered(fed, &set.filters[which], set.filter_routing, which);
+                }
+                if !set.feedback_only {
+                    wet = fed;
+                }
+                // ── The lo-fi and the pitch, in the loop ──
+                if set.crush != (1.0, 0.0) {
+                    fed = line.crushed(fed, set.crush.0, set.crush.1);
+                    if !set.feedback_only {
+                        wet = fed;
+                    }
+                }
+                if shifting {
+                    let shifted = line.shifted(fed, grain);
+                    if set.pitch.1 {
+                        // ⚠ After the loop: what is heard shifted, what goes round held back
+                        // by the shifter's latency so the loop stays on time.
+                        line.back.write(fed);
+                        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                        let late = pitch_latency.round() as usize;
+                        fed = line.back.read_integer(late.saturating_sub(1));
+                        wet = shifted;
+                    } else {
+                        fed = shifted;
+                        wet = shifted;
+                    }
+                }
+                wets[which] = wet;
+                if !freeze {
+                    loops[which] = fed;
+                }
+                // ── The taps before the last: raw reads of the line, smear-early ──
+                if extra > 0 {
+                    let span = (time + pitch_latency - set.pre).max(0.0);
+                    for tap in 0..extra {
+                        let place = if taps.drawn {
+                            time + pitch_latency
+                        } else {
+                            span
+                        } * taps.at[tap]
+                            + if taps.drawn { 0.0 } else { set.pre };
+                        let at = (place - 1.0 - smear_delay - pitch_latency).max(2.0);
+                        let read = line.line.read_kept(at, &mut line.taps[tap]) * taps.gain[tap];
+                        tapped[0] += read * mixes[tap][which][0];
+                        tapped[1] += read * mixes[tap][which][1];
+                    }
+                }
             }
+            self.peaks[1] = self.peaks[1].max(wets[0].abs()).max(wets[1].abs());
+            // ── The tap pattern: the extra taps panned, smeared, joined by the last ──
+            let mut heard = wets;
+            if extra > 0 {
+                let last = taps.gain[taps.count - 1];
+                for (which, line) in self.lines.iter_mut().enumerate() {
+                    // ⚠ The smear blurs the extra taps (read early by its own delay); the last
+                    // tap — the line's time — stays a clean read.
+                    let smeared = if set.smear > 0.0 {
+                        line.smear.process(tapped[which])
+                    } else {
+                        tapped[which]
+                    };
+                    heard[which] = wets[which].mul_add(last, smeared);
+                    if set.feed_all {
+                        // ⛔ The whole pattern fed back, not the last tap alone.
+                        loops[which] = loops[which].mul_add(last, tapped[which]);
+                    }
+                }
+            }
+            if set.tone != 0.0 {
+                for (which, line) in self.lines.iter_mut().enumerate() {
+                    heard[which] = line.tone.process(heard[which]);
+                }
+            }
+            if set.chop.1 > 0.0 {
+                let level = 0.5 * (into[0].abs() + into[1].abs());
+                let gain = self
+                    .chop
+                    .advance(set.chop.0, set.chop.1, set.chop.2, level, rate);
+                heard = [heard[0] * gain, heard[1] * gain];
+            }
+            // ── Back round: routed, bounded, driven, written ──
+            for (which, line) in self.lines.iter_mut().enumerate() {
+                if freeze {
+                    // ⚠ Freeze holds what is there at unity — nothing new arrives, nothing is
+                    // filtered again, so the loop neither decays nor darkens.
+                    line.line.write(loops[which]);
+                    continue;
+                }
+                // ⛔⛔ **Only what RECIRCULATES is bounded — CRD14.** The input is written as it
+                // came — only a non-finite sample is written as silence — and only the fed-back
+                // part, which is what can run away, goes through [`bound_feedback`].
+                let recirculating = match set.matrix {
+                    None => set.feeds[which] * loops[which],
+                    Some(matrix) => {
+                        matrix[which][0] * set.feeds[0] * loops[0]
+                            + matrix[which][1] * set.feeds[1] * loops[1]
+                    }
+                };
+                let mut written = into[which] + bound_feedback(recirculating);
+                if set.drive > 1.0 {
+                    // ⛔ Drive: the input and the loop pushed into the saturation together.
+                    written = line.sat.process(written, SatKind::Classic, set.drive, &times);
+                }
+                line.line.write(flush_denormal(written));
+            }
+            // ── Out: the polarity, the channels back, width, balance, level, mix ──
+            let mut wet = [heard[0] * set.flips[0], heard[1] * set.flips[1]];
+            if set.flips == [1.0, 1.0] {
+                wet = heard;
+            }
+            if channels == MID_SIDE {
+                wet = [wet[0] + wet[1], wet[0] - wet[1]];
+            }
+            let (wide_left, wide_right) = widen(wet[0], wet[1], set.width);
+            wet = [wide_left, wide_right];
+            if set.balance != (1.0, 1.0) {
+                wet = [wet[0] * set.balance.0, wet[1] * set.balance.1];
+            }
+            let mut out = [
+                set.mix.mul_add(wet[0] * duck - inputs[0], inputs[0]),
+                set.mix.mul_add(wet[1] * duck - inputs[1], inputs[1]),
+            ];
+            if set.output != 1.0 {
+                out = [out[0] * set.output, out[1] * set.output];
+            }
+            left[index] = out[0];
+            right[index] = out[1];
         }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::device::Context;
-    use crate::registry;
-    use crate::testing::{render, sine, GATE_RATE};
-
-    #[test]
-    fn a_synced_delay_follows_the_sessions_tempo_and_not_its_own_knob() {
-        // ⛔ The property that stops a device and a session disagreeing. The
-        // Time knob is left alone; only the tempo moves.
-        let spec = registry::find("delay").expect("in the roster");
-        let echo_at = |tempo: f64| {
-            let mut device = Delay::new(spec);
-            device.prepare(GATE_RATE, 512);
-            device.set_param(delay::SYNC, 5.0); // 1/4
-            device.set_param(delay::FEEDBACK, 0.0);
-            device.set_param(delay::MIX, 100.0);
-            device.set_param(delay::LOW_CUT, 20.0);
-            device.set_param(delay::HIGH_CUT, 20_000.0);
-
-            // ⚠ **Planar, so the flat buffer is not the signal.** A block is
-            // the left channel then the right, so chunking one long array and
-            // then scanning it end to end reads L, R, L, R in 256-frame
-            // stripes — which is what made the first version of this test
-            // report an echo at 47935 samples.
-            let block = 512;
-            let frames = 96_000;
-            let context = Context {
-                sample_rate: GATE_RATE,
-                tempo_bpm: tempo,
-                rolling: true,
-                ..Context::default()
-            };
-            let mut scratch = vec![0.0_f64; block * crate::device::CHANNELS];
-            let mut heard = Vec::with_capacity(frames);
-            let mut at = 0;
-            while at < frames {
-                let take = block.min(frames - at);
-                scratch.fill(0.0);
-                if at == 0 {
-                    scratch[64] = 1.0;
-                    scratch[block + 64] = 1.0;
-                }
-                {
-                    let (head, rest) = scratch.split_at_mut(block);
-                    let mut frame = Block {
-                        lanes: [&mut head[..take], &mut rest[..take]],
-                        notes: &[],
-                        context,
-                    };
-                    device.process(&mut frame);
-                }
-                heard.extend_from_slice(&scratch[..take]);
-                at += take;
-            }
-            heard
-                .iter()
-                .enumerate()
-                .skip(200)
-                .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
-                .map(|(index, _)| index - 64)
-        };
-        // A quarter note at 120 bpm is 0.5 s; at 60 bpm it is 1.0 s.
-        let fast = echo_at(120.0).expect("an echo");
-        let slow = echo_at(60.0).expect("an echo");
-        #[allow(clippy::cast_precision_loss)]
-        let expected_fast = (0.5 * GATE_RATE) as usize;
-        assert!(
-            fast.abs_diff(expected_fast) < 2_000,
-            "120 bpm echoed at {fast}, expected about {expected_fast}"
-        );
-        assert!(
-            slow > fast * 3 / 2,
-            "halving the tempo did not lengthen the delay ({fast} then {slow})"
-        );
-    }
-
-    /// Where each of the first `count` repeats of an impulse lands, in samples
-    /// after the impulse.
-    fn repeats(device: &mut dyn StockDevice, count: usize, spacing: usize) -> Vec<usize> {
-        let mut input = vec![0.0_f64; spacing * (count + 1) + 4_800];
-        input[100] = 1.0;
-        let output = render(device, &input, 480);
-        (1..=count)
-            .map(|repeat| {
-                let expected = 100 + spacing * repeat;
-                let from = expected - spacing / 2;
-                let to = (expected + spacing / 2).min(output.len());
-                let (at, _) = output[from..to]
-                    .iter()
-                    .enumerate()
-                    .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
-                    .expect("a window");
-                from + at - 100
-            })
-            .collect()
-    }
-
-    #[test]
-    fn a_sixteenth_at_120_bpm_repeats_every_125_milliseconds() {
-        // ⛔⛔ **CRD6 — THE DIFFUSERS WERE A SECOND DELAY IN THE LOOP.**
-        //
-        // ▶ Four all-passes sat between the line and the feedback, and an
-        // all-pass at a Diffusion of zero is a PURE DELAY of its own length.
-        // So every repeat came back 909 samples — 19 ms — later than the tempo
-        // said, and the error ADDED UP: the fourth sixteenth landed a whole
-        // 32nd late. A tempo-synced delay that drifts off the grid is the one
-        // thing it must not do.
-        let spec = registry::find("delay").expect("in the roster");
-        let mut device = Delay::new(spec);
-        device.prepare(GATE_RATE, 512);
-        device.set_param(delay::SYNC, 1.0); // 1/16
-        device.set_param(delay::FEEDBACK, 70.0);
-        device.set_param(delay::MIX, 100.0);
-        device.set_param(delay::LOW_CUT, 20.0);
-        device.set_param(delay::HIGH_CUT, 20_000.0);
-        let spacing = 6_000; // 125 ms at 48 kHz
-        for (repeat, at) in repeats(&mut device, 4, spacing).into_iter().enumerate() {
-            let expected = spacing * (repeat + 1);
-            assert!(
-                at.abs_diff(expected) <= 1,
-                "repeat {} landed at {at}, expected {expected}",
-                repeat + 1
-            );
-        }
-        // ⚠ And with the diffusers working, the repeats are still on time.
-        //
-        // ⛔ **Measured by where each repeat's ENERGY sits, not by its
-        // loudest sample.** A diffused repeat is a smear, and its loudest
-        // sample can land a diffuser's length either side of the beat
-        // depending on how the smear's taps happen to add — the first version
-        // of this check picked the peak and read 908 samples early on a
-        // repeat that was on time. An all-pass's energy centroid is exactly
-        // its own delay at every coefficient, which is the delay the line is
-        // shortened by; so the centroid is the timing, and it is on the beat.
-        let mut diffused = Delay::new(spec);
-        diffused.prepare(GATE_RATE, 512);
-        diffused.set_param(delay::SYNC, 1.0);
-        diffused.set_param(delay::FEEDBACK, 70.0);
-        diffused.set_param(delay::DIFFUSION, 60.0);
-        diffused.set_param(delay::MIX, 100.0);
-        diffused.set_param(delay::LOW_CUT, 20.0);
-        diffused.set_param(delay::HIGH_CUT, 20_000.0);
-        let mut input = vec![0.0_f64; spacing * 4 + 4_800];
-        input[100] = 1.0;
-        let output = render(&mut diffused, &input, 480);
-        for repeat in 1..=3 {
-            let expected = 100 + spacing * repeat;
-            let (from, to) = (expected - spacing / 2, expected + spacing / 2);
-            let (mut weighted, mut energy) = (0.0, 0.0);
-            for (at, sample) in output.iter().enumerate().take(to).skip(from) {
-                #[allow(clippy::cast_precision_loss)]
-                let at = at as f64;
-                weighted += at * sample * sample;
-                energy += sample * sample;
-            }
-            let centroid = weighted / energy.max(1e-30);
-            #[allow(clippy::cast_precision_loss)]
-            let expected = expected as f64;
-            assert!(
-                (centroid - expected).abs() < 100.0,
-                "diffused, repeat {repeat}'s energy sat at {centroid:.0}, expected {expected}"
-            );
-        }
-    }
-
-    #[test]
-    fn feedback_past_unity_saturates_rather_than_running_away() {
-        // ⛔ **CRD14 — 110 % feedback and nothing to stop it.** Every repeat
-        // was a tenth louder than the last, without limit, until the line held
-        // infinities and then NaN — and a NaN in a feedback loop never leaves.
-        let spec = registry::find("delay").expect("in the roster");
-        let mut device = Delay::new(spec);
-        device.prepare(GATE_RATE, 512);
-        device.set_param(delay::SYNC, 0.0);
-        device.set_param(delay::TIME, 50.0);
-        device.set_param(delay::FEEDBACK, 110.0);
-        device.set_param(delay::MIX, 100.0);
-        device.set_param(delay::LOW_CUT, 20.0);
-        device.set_param(delay::HIGH_CUT, 20_000.0);
-        let mut input = vec![0.0_f64; 48_000 * 20];
-        for (index, slot) in input.iter_mut().take(1_200).enumerate() {
-            #[allow(clippy::cast_precision_loss)]
-            let phase = core::f64::consts::TAU * 440.0 * index as f64 / GATE_RATE;
-            *slot = 0.5 * phase.sin();
-        }
-        let output = render(&mut device, &input, 480);
-        let late = output[48_000 * 19..]
-            .iter()
-            .fold(0.0_f64, |worst, s| worst.max(s.abs()));
-        assert!(
-            late.is_finite() && late < 2.0,
-            "twenty seconds in, the loop was at {late}"
-        );
-        assert!(
-            late > 0.05,
-            "past unity should self-oscillate, not die: {late}"
-        );
-    }
-
-    #[test]
-    fn a_hot_input_is_echoed_whole_rather_than_saturated_at_no_feedback() {
-        // ⛔⛔ **The loop's bound wrapped the INPUT too.** CRD14's first fix
-        // bounded everything written to the line — dry plus feedback — so a
-        // +6 dBFS peak went in as 1.48 even at zero feedback, and its echo
-        // came back two and a half decibels low and tanh-bent. Only what
-        // RECIRCULATES can run away; only that is bounded.
-        let spec = registry::find("delay").expect("in the roster");
-        let mut device = Delay::new(spec);
-        device.prepare(GATE_RATE, 512);
-        device.set_param(delay::SYNC, 0.0);
-        device.set_param(delay::TIME, 50.0);
-        device.set_param(delay::FEEDBACK, 0.0);
-        device.set_param(delay::MIX, 100.0);
-        device.set_param(delay::LOW_CUT, 20.0);
-        device.set_param(delay::HIGH_CUT, 20_000.0);
-        let mut input = vec![0.0_f64; 9_600];
-        for (index, slot) in input.iter_mut().take(1_200).enumerate() {
-            #[allow(clippy::cast_precision_loss)]
-            let phase = core::f64::consts::TAU * 440.0 * index as f64 / GATE_RATE;
-            *slot = 2.0 * phase.sin();
-        }
-        let output = render(&mut device, &input, 480);
-        // ⚠ 50 ms is 2 400 samples: the echo of the burst is 2 400..3 600.
-        let echo = output[2_600..3_400]
-            .iter()
-            .fold(0.0_f64, |most, sample| most.max(sample.abs()));
-        assert!(
-            (echo - 2.0).abs() < 0.1,
-            "a +6 dBFS input came back at {echo:.3} with no feedback"
-        );
-    }
-
-    #[test]
-    fn a_nan_on_the_input_does_not_live_in_the_line_for_ever() {
-        // ⛔ CRD14's other half: one bad sample from upstream is one bad
-        // sample, not a delay that answers NaN until it is rebuilt.
-        let spec = registry::find("delay").expect("in the roster");
-        let mut device = Delay::new(spec);
-        device.prepare(GATE_RATE, 512);
-        device.set_param(delay::SYNC, 0.0);
-        device.set_param(delay::TIME, 50.0);
-        device.set_param(delay::FEEDBACK, 60.0);
-        let mut input = sine(440.0, 0.3, 48_000, GATE_RATE);
-        input[1_000] = f64::NAN;
-        let output = render(&mut device, &input, 480);
-        assert!(
-            output[4_800..].iter().all(|s| s.is_finite()),
-            "a single NaN on the input was still coming out of the line"
-        );
-    }
-
-    #[test]
-    fn a_delay_declares_no_latency_because_a_delay_is_not_latency() {
-        // ⚠ Reporting the delay time would make the graph pull every other
-        // track back by it, which is the opposite of what is wanted.
-        let mut device = registry::build("delay", GATE_RATE, 512).expect("built");
-        assert_eq!(device.latency_samples(), 0);
-        device.set_param(delay::TIME, 4_000.0);
-        assert_eq!(device.latency_samples(), 0);
-    }
-
-    #[test]
-    fn freeze_holds_what_is_in_the_line_rather_than_letting_it_decay() {
-        let spec = registry::find("delay").expect("in the roster");
-        let mut device = Delay::new(spec);
-        device.prepare(GATE_RATE, 512);
-        device.set_param(delay::SYNC, 0.0);
-        device.set_param(delay::TIME, 100.0);
-        device.set_param(delay::FEEDBACK, 50.0);
-        device.set_param(delay::MIX, 100.0);
-        device.set_param(delay::LOW_CUT, 20.0);
-        device.set_param(delay::HIGH_CUT, 20_000.0);
-
-        let input = sine(440.0, 0.5, 24_000, GATE_RATE);
-        let primed = render(&mut device, &input, 256);
-        assert!(primed.iter().any(|sample| sample.abs() > 0.05));
-
-        device.set_param(delay::FREEZE, 1.0);
-        let held = render(&mut device, &vec![0.0; 96_000], 256);
-        let late = &held[80_000..];
-        let energy = late.iter().map(|s| s * s).sum::<f64>() / late.len() as f64;
-        assert!(
-            energy.sqrt() > 0.001,
-            "the freeze decayed to {}",
-            energy.sqrt()
-        );
-    }
-}
+mod tests;

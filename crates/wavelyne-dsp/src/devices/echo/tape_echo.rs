@@ -663,7 +663,13 @@ impl StockDevice for TapeEcho {
             voice,
             heads,
             hiss,
-            wow_depth: WANDER_S * rate,
+            // ⛔ The transport's wow and flutter move a TAPE (and the Machine, on either medium,
+            // as it always did); a bucket or a memory style moves only by its own movement.
+            wow_depth: if matches!(chosen.medium, Medium::Machine | Medium::Tape(_)) {
+                WANDER_S * rate
+            } else {
+                0.0
+            },
             movement: (
                 chosen.movement.0 / 1_000.0 * rate,
                 chosen.movement.1,
@@ -713,7 +719,8 @@ impl StockDevice for TapeEcho {
         };
         let offset = self.params.get(ECHO_OFFSET) / 1_000.0 * rate;
         let pattern = (mode == RHYTHM).then(|| self.rhythm(tempo, feel, adjust));
-        // Each line's time, as heard (before the multiplier divides it into kept samples).
+        // Each line's time in kept samples: heard that many frames late at ×1, `factor` times
+        // that at a multiplier.
         let mut heard = [0.0_f64; 4];
         match mode {
             PING_PONG => {
@@ -742,7 +749,20 @@ impl StockDevice for TapeEcho {
         let syncs = [self.params.index_at(SYNC), self.params.index_at(SYNC2)];
         let wobble_room = wobble_depth + listen.movement.0 * 1.5 + WANDER_S * rate + 8.0;
         for (index, line) in self.lines.iter_mut().enumerate() {
-            let kept = (heard[index] * stretch(index) / factor)
+            line.tone.diffuser.set(diffusion, diffusion_scale);
+            line.finish.diffuser.set(diffusion, diffusion_scale);
+            // ⛔ **A diffuser in the loop is a delay in the loop** (`Wavelyne Delay`'s CRD6):
+            // at any amount its all-passes hold a repeat back by their own length, and the
+            // error would add up repeat by repeat. The line is read that much sooner.
+            let smear = if diffuse_in_loop && line.tone.diffuser.active() {
+                line.tone.diffuser.delay()
+            } else {
+                0.0
+            };
+            // ⛔ **The multiplier doubles the time** (each kept sample spans `factor` frames):
+            // a line set to `t` holds `t` kept samples and is heard `t × factor` late. ⚠ The
+            // loop's diffuser runs at the full rate, so its delay comes off in kept samples.
+            let kept = (heard[index] * stretch(index) - smear / factor)
                 .clamp(listen.shortest + 1.0, line.memory.max_time() - wobble_room - split_centre);
             let sync = syncs[usize::from(index % 2 == 1 && mode != SINGLE)];
             let side_sync = if index % 2 == 1 && mode != SINGLE { 1 } else { 0 };
@@ -750,9 +770,7 @@ impl StockDevice for TapeEcho {
             line.head.aim(kept, change, crossfade);
             line.set_voice(&voice, noise_db - 12.0, multiplier, rate);
             line.tone.apply(&tone);
-            line.tone.diffuser.set(diffusion, diffusion_scale);
             line.finish.apply(&finish);
-            line.finish.diffuser.set(diffusion, diffusion_scale);
         }
         self.last_sync = syncs;
 
@@ -844,14 +862,20 @@ impl StockDevice for TapeEcho {
                     let mut sums = [0.0_f64; CHANNELS];
                     let pairs = PanPlace::from_choice(self.params.index_at(TAP_PAN))
                         == PanPlace::StereoPairs;
+                    let reach = self.lines[0].memory.max_time() - 4.0;
                     for tap in 0..taps.count {
-                        let mut at = taps.at[tap] / factor;
+                        let mut at = taps.at[tap];
+                        if at + offset > reach {
+                            // ⚠ A tap past what the line holds (a long pattern at a slow tempo)
+                            // is dropped, never read at the line's end — a misplaced tap.
+                            continue;
+                        }
                         if pairs {
                             self.pair_phases[tap] =
                                 (self.pair_phases[tap] + (0.3 + 0.11 * f64::from(u8::try_from(tap).unwrap_or(0))) / rate).fract();
-                            at += (core::f64::consts::TAU * self.pair_phases[tap]).sin() * pair_step / factor;
+                            at += (core::f64::consts::TAU * self.pair_phases[tap]).sin() * pair_step;
                         }
-                        let offset_right = offset / factor;
+                        let offset_right = offset;
                         let reads = [
                             self.lines[0].tap(at, listen.shortest),
                             self.lines[1].tap(at + offset_right, listen.shortest),
@@ -907,16 +931,19 @@ impl StockDevice for TapeEcho {
                     } else {
                         (feedback_pair(feedback, feedback_tilt), routing)
                     };
+                    // ⛔ **The routing at BOTH stages**: each repeat passes one line of a pair,
+                    // so a return crosses (or mixes) on every repeat, not every other one. ⚠
+                    // Each return scaled by the feedback of the line it LEFT, so Feedback
+                    // Balance turns one line's repeats down wherever they go.
+                    let routed = |outs: &[(f64, f64); CHANNELS], side: usize| -> f64 {
+                        matrix[side][0] * feeds[0] * outs[0].0 + matrix[side][1] * feeds[1] * outs[1].0
+                    };
                     for side in 0..CHANNELS {
-                        let back = matrix[side][0] * seconds[0].0 + matrix[side][1] * seconds[1].0;
-                        let returned =
-                            self.ahead(side, bound_feedback(feeds[side] * back), feel_ahead);
+                        let back = routed(&seconds, side);
+                        let onward = routed(&firsts, side);
+                        let returned = self.ahead(side, bound_feedback(back), feel_ahead);
                         self.lines[side].record(into[side] + returned, &voice, freeze);
-                        self.lines[side + 2].record(
-                            bound_feedback(feeds[side] * firsts[side].0),
-                            &voice,
-                            freeze,
-                        );
+                        self.lines[side + 2].record(bound_feedback(onward), &voice, freeze);
                     }
                     let mut outs = [0.0_f64; CHANNELS];
                     for (side, out) in outs.iter_mut().enumerate() {
@@ -954,9 +981,11 @@ impl StockDevice for TapeEcho {
         let db = |value: f64| level::to_db(value.max(1e-10));
         self.readings[reading::INPUT_DB] = db(input_peak);
         self.readings[reading::OUTPUT_DB] = db(output_peak);
-        self.readings[reading::TIME1_MS] = heard[0] / rate * 1_000.0;
-        self.readings[reading::TIME2_MS] = heard[1] / rate * 1_000.0;
-        self.readings[reading::PATTERN_MS] = pattern.map_or(0.0, |taps| taps.length / rate * 1_000.0);
+        // ⚠ As heard: the multiplier stretches what the memory holds.
+        self.readings[reading::TIME1_MS] = heard[0] * factor / rate * 1_000.0;
+        self.readings[reading::TIME2_MS] = heard[1] * factor / rate * 1_000.0;
+        self.readings[reading::PATTERN_MS] =
+            pattern.map_or(0.0, |taps| taps.length * factor / rate * 1_000.0);
         self.readings[reading::FROZEN] = if freeze { 1.0 } else { 0.0 };
         self.readings[reading::MULTIPLIER] = factor;
         self.readings[reading::FEEDBACK] = self.feedback.now() * 100.0;

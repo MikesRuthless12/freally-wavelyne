@@ -7,7 +7,7 @@
 //! would be two answers to what a dotted sixteenth is, found by putting both on one track —
 //! *never two of the same*. So they are here, and each device holds the parts it needs.
 //!
-//! - [`NOTE_BEATS`] — every Sync choice's length in beats: [`DIVISIONS`] first, unchanged, then
+//! - [`NOTE_BEATS`] — every Sync choice's length in beats: [`DIVISIONS`](crate::devices::DIVISIONS) first, unchanged, then
 //!   the values TASK-642 added, so a project saved before them recalls the same note.
 //! - [`TimeHead`] — where a read head is, and how it moves when its time does: bent like tape,
 //!   faded like a clean digital unit, or jumped on purpose ([`TimeChange`]).
@@ -19,7 +19,7 @@
 //! - [`widen`], [`POLARITY`], [`Routing`], [`feedback_pair`], [`auto_gain`].
 
 use crate::delay::{AllPass, DelayLine};
-use crate::devices::{Smoothed, DIVISIONS};
+use crate::devices::Smoothed;
 use crate::filter::{flush_denormal, Cascade, Shape};
 use crate::rng;
 use crate::shaper::{Curve, Shaper};
@@ -27,7 +27,7 @@ use crate::shaper::{Curve, Shaper};
 /// ⛔ **Every Sync choice's length in beats** (a beat is a quarter note), in the selectors'
 /// order. Index 0 is Free.
 ///
-/// ⚠ **The first eight are [`DIVISIONS`]**, unchanged, because a project stores a choice by
+/// ⚠ **The first eight are [`DIVISIONS`](crate::devices::DIVISIONS)**, unchanged, because a project stores a choice by
 /// its index: an old project's 1/8 is still 1/8. TASK-642's values follow, appended —
 /// `the_first_eight_note_values_are_the_shared_divisions` holds both.
 pub(crate) const NOTE_BEATS: [f64; 20] = [
@@ -57,7 +57,9 @@ pub(crate) const NOTE_BEATS: [f64; 20] = [
 ];
 
 /// The labels TASK-642 appended to a Sync selector, in [`NOTE_BEATS`]' order after the first
-/// eight. ⚠ The registry spells each device's whole list; this is what both lists end with.
+/// eight. ⚠ The registry spells each device's whole list; this is what both lists end with (the
+/// tests hold them together).
+#[cfg(test)]
 pub(crate) const NOTE_EXTENSION: [&str; 12] = [
     "1/64T", "1/64", "1/32T", "1/64D", "1/32", "1/16T", "1/32D", "1/16D", "1/8D", "1/2T", "1/4D",
     "1/2D",
@@ -395,6 +397,13 @@ impl Saturator {
         let limited = x * gain;
         match kind {
             SatKind::HardLimit => limited.clamp(-threshold, threshold),
+            SatKind::BrightLimit => {
+                // ⚠ Only the lows are turned down: the top goes past at full level, under a
+                // ceiling an octave of headroom higher.
+                let bright = self.low.mul_add(gain, x - self.low);
+                let ceiling = 2.0 * threshold;
+                ceiling * (bright / ceiling).tanh()
+            }
             SatKind::WarmLimit => {
                 // ⚠ The more it limits, the darker: the low part kept, the top let go.
                 let dark = 1.0 - gain;
@@ -835,6 +844,7 @@ pub(crate) const TAP_PRIMES: [f64; 16] = [
 pub(crate) mod tests {
     use super::*;
     use crate::device::{Block, Context, StockDevice, CHANNELS};
+    use crate::devices::DIVISIONS;
 
     /// ⛔ **Render a stereo pair through `device` at `tempo_bpm`**, in blocks of `block`.
     pub(crate) fn render_at(
@@ -966,7 +976,12 @@ pub(crate) mod tests {
             let loud: Vec<f64> = (0..9_600)
                 .map(|n| {
                     #[allow(clippy::cast_precision_loss)]
-                    let x = 0.9 * (core::f64::consts::TAU * 220.0 * n as f64 / 48_000.0).sin();
+                    let t = n as f64 / 48_000.0;
+                    // ⚠ A low and a high together, so a type that treats them apart is heard.
+                    let x = 0.6f64.mul_add(
+                        (core::f64::consts::TAU * 220.0 * t).sin(),
+                        0.3 * (core::f64::consts::TAU * 3_000.0 * t).sin(),
+                    );
                     saturator.process(x, kind, 8.0, &times)
                 })
                 .collect();
@@ -981,7 +996,7 @@ pub(crate) mod tests {
                     .map(|(a, b)| (a - b).abs())
                     .sum::<f64>()
                     / 4_800.0;
-                assert!(difference > 1e-3, "{kind:?} and {other:?} are one type");
+                assert!(difference > 1e-3, "{kind:?} and {other:?} are one type: {difference}");
             }
         }
         // ⚠ Silence in is exactly silence out from an empty saturator, and after a reset.
