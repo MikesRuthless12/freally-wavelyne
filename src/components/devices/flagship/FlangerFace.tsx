@@ -11,29 +11,8 @@
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 
-import { ControlFace, type FaceLayout } from './ControlFace';
-
-/** The Mode selector's positions of the two random walks through zero. */
-const RANDOM_ZERO = 6;
-const RANDOM_ZERO_INVERTED = 7;
-
-/** ⛔ Every control of Wavelyne Flanger, once. */
-export const FLANGER_LAYOUT: FaceLayout = {
-  head: ['mode', 'direction', 'through_zero'],
-  main: ['delay', 'depth', 'feedback', 'rate', 'mix'],
-  sections: [
-    { key: 'sweep', ids: ['sync', 'manual', 'stereo_offset', 'envelope'] },
-    { key: 'tone', ids: ['low_cut', 'pre_delay'] },
-    {
-      key: 'randomWalk',
-      ids: ['seed'],
-      inUse: (value) => {
-        const mode = value('mode');
-        return mode === RANDOM_ZERO || mode === RANDOM_ZERO_INVERTED;
-      },
-    },
-  ],
-};
+import { ControlFace } from './ControlFace';
+import { FLANGER_LAYOUT } from './layouts';
 
 interface Props {
   readonly track: string;

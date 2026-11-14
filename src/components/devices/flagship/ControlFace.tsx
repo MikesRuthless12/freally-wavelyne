@@ -17,74 +17,27 @@
  * controls by group can use it.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 import { LedWord } from '../../kit/Panel';
 import { Tabs } from '../../kit/Tabs';
 
-import { FaceControl, type ControlOptions, type Found } from './FaceControl';
+import { useControls, type ControlOptions, type Found } from './controls';
+import { FaceControl } from './FaceControl';
+import type { ChoiceLabel, FaceLayout, FaceRail, FaceSection, FaceTab, ValueOf } from './layout';
 
-/** A control's value by its id — `NaN` for one the device does not have. */
-export type ValueOf = (id: string) => number;
-
-/** ⛔ A group of controls under its engraved label. */
-export interface FaceSection {
-  /** Its label's key, `m13Faces.<key>`, and its test id's tail. */
-  readonly key: string;
-  readonly ids: readonly string[];
-  /** ⚠ Whether what it sets is heard now (a mode's own part) — an LED word says so. */
-  readonly inUse?: (value: ValueOf) => boolean;
-  /** A picture or an editor the face draws under its controls, by the face's slot name. */
-  readonly slot?: string;
-}
-
-/** One tab of a rail: its sections. */
-export interface FaceTab {
-  readonly key: string;
-  readonly sections: readonly FaceSection[];
-}
-
-/** ⛔ A rail of tabs, for detail too deep to show at once. */
-export interface FaceRail {
-  readonly key: string;
-  readonly tabs: readonly FaceTab[];
-  /**
-   * ⚠ The tab that shows what the device is doing now (Chorus's Mode, the modulation source), or
-   * `null` — the rail opens on it and moves to it when that changes; the producer can still look
-   * at any other.
-   */
-  readonly follow?: (value: ValueOf) => string | null;
-}
-
-/** ⛔⛔ **A face's layout**: every control of the device, once. */
-export interface FaceLayout {
-  readonly head: readonly string[];
-  readonly main: readonly string[];
-  readonly sections?: readonly FaceSection[];
-  readonly rails?: readonly FaceRail[];
-}
-
-/** ⛔ Every control id a layout draws, in the order it draws them. */
-export function idsOf(layout: FaceLayout): string[] {
-  const ofSections = (sections: readonly FaceSection[] | undefined) =>
-    (sections ?? []).flatMap((section) => section.ids);
-  return [
-    ...layout.head,
-    ...layout.main,
-    ...ofSections(layout.sections),
-    ...(layout.rails ?? []).flatMap((rail) => rail.tabs.flatMap((tab) => ofSections(tab.sections))),
-  ];
-}
-
-/** The controls by id, each with its index in the panel's order. */
-export function useControls(params: readonly PanelParam[]) {
-  return useMemo(() => {
-    const byId = new Map<string, Found>(params.map((param, index) => [param.id, { param, index }]));
-    const value: ValueOf = (id) => byId.get(id)?.param.value ?? Number.NaN;
-    return { byId, value };
-  }, [params]);
+/** A section's or a tab's label: its own key's string, or the control's choice it names. */
+function useLabelOf(byId: ReadonlyMap<string, Found>) {
+  const { t } = useTranslation();
+  return (part: { readonly key: string; readonly labelFrom?: ChoiceLabel }): string => {
+    if (part.labelFrom !== undefined) {
+      const [id, choice] = part.labelFrom;
+      return byId.get(id)?.param.choices[choice] ?? part.key;
+    }
+    return t(`m13Faces.${part.key}`);
+  };
 }
 
 interface Props {
@@ -119,7 +72,7 @@ function Section({
   readonly slots: Readonly<Record<string, ReactNode>> | undefined;
 }) {
   const { t } = useTranslation();
-  const label = t(`m13Faces.${section.key}`);
+  const label = useLabelOf(byId)(section);
   const heard = section.inUse?.(value);
   return (
     <section
@@ -158,15 +111,18 @@ function Section({
 function Rail({
   type,
   rail,
+  byId,
   value,
   children,
 }: {
   readonly type: string;
   readonly rail: FaceRail;
+  readonly byId: ReadonlyMap<string, Found>;
   readonly value: ValueOf;
   readonly children: (tab: FaceTab) => ReactNode;
 }) {
   const { t } = useTranslation();
+  const labelOf = useLabelOf(byId);
   const followed = rail.follow?.(value) ?? null;
   const first = rail.tabs[0]?.key ?? '';
   const [chosen, setChosen] = useState(followed ?? first);
@@ -190,7 +146,7 @@ function Rail({
         testId={`${type}-tabs-${rail.key}`}
         tabs={rail.tabs.map((each) => ({
           value: each.key,
-          label: t(`m13Faces.${each.key}`),
+          label: labelOf(each),
           panelId,
           id: `${panelId}-${each.key}`,
         }))}
@@ -260,7 +216,7 @@ export function ControlFace({ type, params, onParam, layout, options, live, slot
         <div className="wavelyne-fp-sections">{(layout.sections ?? []).map(section)}</div>
       )}
       {(layout.rails ?? []).map((rail) => (
-        <Rail key={rail.key} type={type} rail={rail} value={value}>
+        <Rail key={rail.key} type={type} rail={rail} byId={byId} value={value}>
           {(tab) => <div className="wavelyne-fp-sections">{tab.sections.map(section)}</div>}
         </Rail>
       ))}

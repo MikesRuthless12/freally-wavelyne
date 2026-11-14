@@ -14,53 +14,19 @@ import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 
-import { ControlFace, type FaceLayout, useControls } from './ControlFace';
+import { ControlFace } from './ControlFace';
+import { useControls } from './controls';
+import { changeText } from './format';
+import { CLIPPER_LAYOUT, CLIPPER_MODE, CLIPPER_READING } from './layouts';
 import { BipolarMeter, LevelMeter, LiveStrip } from './Meters';
 import { readingAt, useDeviceReadings } from './useDeviceReadings';
 
-/** ⛔ Where each of the Clipper's readings is — `wavelyne_dsp::devices::drive::clipper::reading`. */
-export const CLIPPER_READING = {
-  driveDb: 0,
-  outputDb: 1,
-  reductionDb: 2,
-  changeDb: 3,
-} as const;
-
-/** The Mode selector's positions. */
-const CLIP = 0;
-const SWELL = 1;
-const SLAM = 2;
-
-/** ⛔ Every control of Wavelyne Clipper, once. */
-export const CLIPPER_LAYOUT: FaceLayout = {
-  head: ['mode', 'oversample', 'delta'],
-  main: ['drive', 'ceiling', 'mix', 'output'],
-  sections: [
-    {
-      key: 'clipShape',
-      ids: ['knee', 'knee_width', 'bias'],
-      inUse: (value) => value('mode') === CLIP,
-    },
-    {
-      key: 'swell',
-      ids: ['curve', 'internal_headroom', 'bands'],
-      inUse: (value) => value('mode') === SWELL,
-    },
-    {
-      key: 'slam',
-      ids: ['squash', 'grit', 'release', 'high_cut', 'channel_link'],
-      inUse: (value) => value('mode') === SLAM,
-    },
-  ],
-};
-
-/** A change in level as the strip shows it, signed. */
-function changeText(db: number): string {
-  return `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
-}
-
 /** ⛔ The Clipper's live strip, read while shown. */
-function ClipperLive({ device, ceiling, slam }: {
+function ClipperLive({
+  device,
+  ceiling,
+  slam,
+}: {
   readonly device: string;
   readonly ceiling: number;
   readonly slam: boolean;
@@ -119,7 +85,11 @@ export function ClipperFace({ device, params, onParam }: Props) {
       layout={CLIPPER_LAYOUT}
       options={{ glyphs: { delta: 'compare' } }}
       live={
-        <ClipperLive device={device} ceiling={value('ceiling')} slam={value('mode') === SLAM} />
+        <ClipperLive
+          device={device}
+          ceiling={value('ceiling')}
+          slam={value('mode') === CLIPPER_MODE.slam}
+        />
       }
     />
   );

@@ -135,7 +135,12 @@ describe('⛔ the drawn cycle', () => {
     expect(drawnAt(block, 0.75)).toBeCloseTo(0, 9);
     expect(drawnAt(block, 0.5)).toBeCloseTo(1, 9);
     // ⛔ A step law holds, then jumps at its point.
-    const held = { drawn: [{ x: 0, y: -1 }, { x: 0.5, y: 1, law: 'step' as const }] };
+    const held = {
+      drawn: [
+        { x: 0, y: -1 },
+        { x: 0.5, y: 1, law: 'step' as const },
+      ],
+    };
     expect(drawnAt(held, 0.49)).toBeCloseTo(-1, 9);
     expect(drawnAt(held, 0.5)).toBeCloseTo(1, 9);
   });
@@ -170,7 +175,12 @@ describe('⛔ the drawn cycle', () => {
     expect(withPointRemoved({ drawn: [{ x: 0, y: 0 }] }, 0)).toBeNull();
     expect(withPointRemoved({}, 0)?.drawn).toHaveLength(3);
     expect(withPointLaw({}, 2, 'exponential').drawn?.[2]?.law).toBe('exponential');
-    const gap = widestGap({ drawn: [{ x: 0, y: 0 }, { x: 0.2, y: 0 }] });
+    const gap = widestGap({
+      drawn: [
+        { x: 0, y: 0 },
+        { x: 0.2, y: 0 },
+      ],
+    });
     expect(gap.x).toBeCloseTo(0.6, 9);
   });
 });

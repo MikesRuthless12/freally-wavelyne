@@ -12,72 +12,9 @@
 import type { PanelParam } from '../../../bindings/PanelParam';
 import { HardToggle } from '../../hardware/HardButton';
 
-import { ControlFace, type FaceLayout } from './ControlFace';
-import { useControlLabel, type ControlOptions, type Found } from './FaceControl';
-
-/** The Mode selector's positions. */
-const CHORUS = 0;
-const DOUBLER = 1;
-const ENSEMBLE = 2;
-const DIFFUSE = 3;
-const LUSH = 4;
-
-/** Whether the Mode is one of the chorus's own (Chorus, Diffuse, Lush). */
-const chorusing = (mode: number) => mode === CHORUS || mode === DIFFUSE || mode === LUSH;
-
-/** ⛔ Every control of Wavelyne Chorus, once. */
-export const CHORUS_LAYOUT: FaceLayout = {
-  head: ['mode'],
-  main: ['rate', 'depth', 'feedback', 'width', 'mix'],
-  rails: [
-    {
-      key: 'chorusDetail',
-      follow: (value) => {
-        const mode = value('mode');
-        if (mode === DOUBLER) return 'doubler';
-        if (mode === ENSEMBLE) return 'ensemble';
-        return chorusing(mode) ? 'chorusVoices' : null;
-      },
-      tabs: [
-        {
-          key: 'chorusVoices',
-          sections: [
-            {
-              key: 'chorusVoices',
-              ids: ['voices', 'spread', 'stages', 'companding', 'clock_noise', 'low_cut'],
-              inUse: (value) => chorusing(value('mode')),
-            },
-          ],
-        },
-        {
-          key: 'doubler',
-          sections: [
-            {
-              key: 'doubler',
-              ids: ['doubler_style', 'detune', 'drift', 'voice_balance', 'tone', 'low_keep'],
-              inUse: (value) => value('mode') === DOUBLER,
-            },
-            {
-              key: 'voiceDelays',
-              ids: ['up_delay', 'up_sync', 'down_delay', 'down_sync'],
-              inUse: (value) => value('mode') === DOUBLER,
-            },
-          ],
-        },
-        {
-          key: 'ensemble',
-          sections: [
-            {
-              key: 'ensemble',
-              ids: ['ensemble_1', 'ensemble_2', 'ensemble_3', 'ensemble_4'],
-              inUse: (value) => value('mode') === ENSEMBLE,
-            },
-          ],
-        },
-      ],
-    },
-  ],
-};
+import { ControlFace } from './ControlFace';
+import { useControlLabel, type ControlOptions, type Found } from './controls';
+import { CHORUS_LAYOUT } from './layouts';
 
 /** ⛔ One of the ensemble's four buttons: the hardware set's toggle key, its number its legend. */
 function EnsembleKey({

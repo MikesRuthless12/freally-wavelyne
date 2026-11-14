@@ -15,54 +15,11 @@ import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 
-import { ControlFace, type FaceLayout, useControls } from './ControlFace';
-import { MotionLive, modulationRail, useMotionSlots } from './MotionParts';
-
-/** ⛔ Every control of Wavelyne Phaser, once. */
-export const PHASER_LAYOUT: FaceLayout = {
-  head: ['style', 'mod_source'],
-  main: ['stages', 'centre', 'spread', 'depth', 'feedback', 'rate', 'mix', 'output'],
-  rails: [
-    {
-      key: 'character',
-      tabs: [
-        {
-          key: 'styleEditor',
-          sections: [
-            {
-              key: 'styleEditor',
-              ids: [
-                'peaks',
-                'resonance_offset',
-                'notch_colour',
-                'intensity',
-                'circuit_polarity',
-                'resonance_polarity',
-                'frequency_offset',
-              ],
-            },
-          ],
-        },
-        {
-          key: 'drive',
-          sections: [{ key: 'drive', ids: ['character', 'input_drive', 'output_drive'] }],
-        },
-      ],
-    },
-    modulationRail(
-      ['lfo_shape', 'lfo_range'],
-      [
-        'mod_depth',
-        'mod_phase',
-        'resonance_mod',
-        'offset_mod',
-        'envelope',
-        'smoothing',
-        'seed',
-      ],
-    ),
-  ],
-};
+import { ControlFace } from './ControlFace';
+import { useControls } from './controls';
+import { PHASER_LAYOUT } from './layouts';
+import { MotionLive } from './MotionLive';
+import { useMotionSlots } from './useMotionSlots';
 
 interface Props {
   readonly track: string;

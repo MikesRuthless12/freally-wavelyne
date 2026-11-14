@@ -13,13 +13,15 @@ import { describe, expect, it } from 'vitest';
 
 import { OWN_CONTROLS } from '../ownControls';
 
-import { CHORUS_LAYOUT } from './ChorusFace';
-import { CLIPPER_LAYOUT } from './ClipperFace';
-import { idsOf, type FaceLayout } from './ControlFace';
-import { FILTER_LAYOUT } from './FilterFace';
-import { FLANGER_LAYOUT } from './FlangerFace';
-import { PHASER_LAYOUT } from './PhaserFace';
-import { TAPE_LAYOUT } from './TapeFace';
+import { idsOf, type FaceLayout } from './layout';
+import {
+  CHORUS_LAYOUT,
+  CLIPPER_LAYOUT,
+  FILTER_LAYOUT,
+  FLANGER_LAYOUT,
+  PHASER_LAYOUT,
+  TAPE_LAYOUT,
+} from './layouts';
 
 const REGISTRY = readFileSync(
   join(__dirname, '..', '..', '..', '..', 'crates', 'wavelyne-dsp', 'src', 'registry.rs'),
@@ -42,11 +44,12 @@ function filterIds(): string[] {
   const own = idsIn('FILTER_OWN');
   const macro = REGISTRY.slice(REGISTRY.indexOf('macro_rules! filter_block'));
   const fields = [
-    ...macro
-      .slice(0, macro.indexOf('\n}'))
-      .matchAll(/concat!\("filter", \$n, "_([a-z_]+)"\)/g),
+    ...macro.slice(0, macro.indexOf('\n}')).matchAll(/concat!\("filter", \$n, "_([a-z_]+)"\)/g),
   ].map((match) => match[1] ?? '');
-  return [...own, ...[2, 3, 4].flatMap((n) => fields.map((field) => `filter${String(n)}_${field}`))];
+  return [
+    ...own,
+    ...[2, 3, 4].flatMap((n) => fields.map((field) => `filter${String(n)}_${field}`)),
+  ];
 }
 
 const DEVICES: readonly (readonly [string, FaceLayout, () => string[]])[] = [

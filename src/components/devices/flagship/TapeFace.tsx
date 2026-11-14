@@ -18,93 +18,11 @@ import { Glyph } from '../../glyphs/Glyph';
 import { HardToggle } from '../../hardware/HardButton';
 import { LedWord } from '../../kit/Panel';
 
-import { ControlFace, type FaceLayout } from './ControlFace';
-import { useControlLabel, type ControlOptions } from './FaceControl';
+import { ControlFace } from './ControlFace';
+import { useControlLabel, type ControlOptions } from './controls';
+import { TAPE_LAYOUT, TAPE_READING } from './layouts';
 import { LevelMeter, LiveStrip } from './Meters';
 import { readingAt, useDeviceReadings } from './useDeviceReadings';
-
-/** ⛔ Where each of the Tape's readings is — `wavelyne_dsp::devices::amp::tape::reading`. */
-export const TAPE_READING = {
-  inputDb: 0,
-  outputDb: 1,
-  circuitsDb: 2,
-  tapeDb: 3,
-  transport: 4,
-} as const;
-
-/** The Echo selector's Off, and the Encoder's. */
-const OFF = 0;
-
-/** ⛔ Every control of Wavelyne Tape, once. */
-export const TAPE_LAYOUT: FaceLayout = {
-  head: ['path', 'speed', 'formulation', 'transport'],
-  main: ['input', 'saturation', 'bias', 'head_bump', 'mix', 'output', 'auto_gain'],
-  rails: [
-    {
-      key: 'tapeDetail',
-      tabs: [
-        {
-          key: 'machine',
-          sections: [
-            { key: 'machine', ids: ['varispeed', 'calibration', 'headroom', 'soft_clip', 'wear'] },
-            {
-              key: 'heads',
-              ids: [
-                'hf_loss',
-                'gap_width',
-                'left_azimuth',
-                'right_azimuth',
-                'stereo_tracks',
-                'crosstalk',
-              ],
-            },
-          ],
-        },
-        {
-          key: 'equalisation',
-          sections: [{ key: 'equalisation', ids: ['record_eq', 'playback_eq', 'pre_emphasis'] }],
-        },
-        {
-          key: 'tapeMotion',
-          sections: [
-            { key: 'wowFlutter', ids: ['wow', 'wow_rate', 'flutter', 'flutter_rate'] },
-            { key: 'transport', ids: ['stop_time'] },
-          ],
-        },
-        {
-          key: 'noise',
-          sections: [
-            { key: 'hiss', ids: ['hiss', 'modulation_noise', 'auto_mute'] },
-            {
-              key: 'noiseReduction',
-              ids: ['encoder', 'decoder', 'compander_mix'],
-              inUse: (value) => value('encoder') !== OFF || value('decoder') >= 2,
-            },
-          ],
-        },
-        {
-          key: 'echo',
-          sections: [
-            {
-              key: 'echo',
-              ids: [
-                'echo',
-                'echo_routing',
-                'echo_time',
-                'echo_sync',
-                'echo_mix',
-                'echo_feedback',
-                'echo_offset',
-              ],
-              inUse: (value) => value('echo') !== OFF,
-            },
-            { key: 'echoTone', ids: ['echo_low_cut', 'echo_high_cut'] },
-          ],
-        },
-      ],
-    },
-  ],
-};
 
 /** ⛔ The transport, as the hardware set's toggle key: lit while the tape is stopped. */
 function TransportKey({
@@ -197,12 +115,7 @@ export function TapeFace({ device, params, onParam }: Props) {
     glyphs: { auto_gain: 'loudness', soft_clip: 'bolt', auto_mute: 'silence' },
     custom: {
       transport: (found) => (
-        <TransportKey
-          key="transport"
-          param={found.param}
-          index={found.index}
-          onParam={onParam}
-        />
+        <TransportKey key="transport" param={found.param} index={found.index} onParam={onParam} />
       ),
     },
   };

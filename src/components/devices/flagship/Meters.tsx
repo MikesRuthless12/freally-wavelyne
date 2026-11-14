@@ -19,22 +19,7 @@ import type { ReactNode } from 'react';
 
 import { xOfHz } from '../liveReadings';
 
-/** ⚠ A level this low reads as silence. */
-const SILENT_DB = -119;
-
-/** A level as a readout shows it. */
-export function dbText(db: number | null): string {
-  if (db === null) return '—';
-  if (db <= SILENT_DB) return '−∞ dB';
-  return `${db.toFixed(1)} dB`;
-}
-
-/** Hertz as a readout shows it. */
-export function hzText(hz: number | null): string {
-  if (hz === null) return '—';
-  if (hz >= 1000) return `${(hz / 1000).toFixed(2)} kHz`;
-  return `${hz.toFixed(0)} Hz`;
-}
+import { dbText, hzText } from './format';
 
 /** A share of the bar, `0 ..= 1`. */
 function share(value: number, low: number, high: number): number {
@@ -140,9 +125,7 @@ export function BipolarMeter({
 }) {
   const held = value === null ? null : Math.min(span, Math.max(-span, value));
   const text =
-    value === null
-      ? '—'
-      : (format?.(value) ?? `${value >= 0 ? '+' : ''}${value.toFixed(2)}`);
+    value === null ? '—' : (format?.(value) ?? `${value >= 0 ? '+' : ''}${value.toFixed(2)}`);
   const part = held === null ? 0 : held / span;
   return (
     <Window label={label} text={text} testId={testId} now={held} min={-span} max={span}>

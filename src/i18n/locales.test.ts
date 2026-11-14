@@ -168,6 +168,12 @@ const PRESERVED = new Set<string>([
   // names it** — *User 1* to *User 8* — so the slot on the face is the choice on the panel.
   'chordTrigger.padName',
   'chordTrigger.slot',
+  // ⛔ TASK-654: Phase M13's faces (`components/devices/flagship/`). **LFO, ADSR and MIDI are
+  // names, not words** — an oscillator's, an envelope's and a standard's — the same in all eighteen,
+  // as `settings.midi` records.
+  'm13Faces.lfo',
+  'm13Faces.adsr',
+  'm13Faces.midi',
 ]);
 
 /**
@@ -1613,6 +1619,18 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.filter4Offset': ['id'],
   'controlLabels.filter4Level': ['id'],
   'controlLabels.filter4Pan': ['id'],
+  // ── Phase M13's faces (TASK-654) ─────────────────────────────────────────
+  //
+  // *Echo* is the German, Dutch and Polish word; *Modulation* the German and French; *Filter* the
+  // German, Dutch and Indonesian studio word (as `controlLabels.filter1Delay` records), *Filters*
+  // the Dutch plural. The number is the filter's.
+  'm13Faces.echo': ['de', 'nl', 'pl'],
+  'm13Faces.modulation': ['de', 'fr'],
+  'm13Faces.filters': ['nl'],
+  'm13Faces.filter1': ['de', 'id', 'nl'],
+  'm13Faces.filter2': ['de', 'id', 'nl'],
+  'm13Faces.filter3': ['de', 'id', 'nl'],
+  'm13Faces.filter4': ['de', 'id', 'nl'],
 };
 
 /**
@@ -2365,6 +2383,51 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'level',
     'spinDown',
     'pitchEnv',
+  ],
+  // ⛔ TASK-654: Phase M13's faces — a layout's rails, tabs and sections, each named by its key
+  // (`flagship/ControlFace.tsx`); a part named by a mode's own choice takes no key.
+  m13Faces: [
+    'adsr',
+    'character',
+    'chorusDetail',
+    'chorusVoices',
+    'detector',
+    'drive',
+    'echo',
+    'echoTone',
+    'equalisation',
+    'filter1',
+    'filter2',
+    'filter3',
+    'filter4',
+    'filterCircuit',
+    'filterPlacement',
+    'filterShape',
+    'filterTone',
+    'filters',
+    'follower',
+    'heads',
+    'hiss',
+    'lfo',
+    'lfoShape',
+    'machine',
+    'midi',
+    'modAmounts',
+    'modulation',
+    'noise',
+    'noiseReduction',
+    'randomWalk',
+    'rhythm',
+    'rhythmSteps',
+    'stepSequence',
+    'styleEditor',
+    'sweep',
+    'tapeDetail',
+    'tapeMotion',
+    'tone',
+    'transport',
+    'voiceDelays',
+    'wowFlutter',
   ],
 };
 
