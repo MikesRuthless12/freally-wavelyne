@@ -26,7 +26,7 @@ use wavelyne_dsp::devices::wavetable::engine::modulation::shape::{Point, Shape};
 use wavelyne_dsp::devices::wavetable::engine::modulation::sources::{
     SourceId, SOURCE_IDS, SOURCE_NAMES,
 };
-use wavelyne_dsp::devices::wavetable::engine::modulation::{Matrix, Shaping, Slot};
+use wavelyne_dsp::devices::wavetable::engine::modulation::{Shaping, Slot};
 use wavelyne_dsp::devices::wavetable::engine::state::arpeggios::{Lane, Steps, LANES, PATTERNS};
 use wavelyne_dsp::devices::wavetable::engine::state::clips::{CLIPS, MAX_TICKS};
 use wavelyne_dsp::devices::wavetable::engine::state::granular::NO_TARGET;
@@ -875,11 +875,11 @@ pub enum PatchEdit {
 }
 
 /// The chain a module path's list is in, to change.
-fn chain_at<'a>(
-    patch: &'a mut PatchState,
+fn chain_at(
+    patch: &mut PatchState,
     rack: u8,
     band: Option<(u16, u8)>,
-) -> Result<&'a mut Chain, String> {
+) -> Result<&mut Chain, String> {
     let chain = patch
         .rack
         .chains
@@ -1360,6 +1360,7 @@ pub fn prepare(device: DeviceId, edit: &PatchEdit) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use wavelyne_dsp::devices::wavetable::engine::modulation::Matrix;
     use wavelyne_dsp::devices::wavetable::engine::params::filter;
 
     fn assign(patch: &mut PatchState, source: u16, destination: usize, amount: f32) {
