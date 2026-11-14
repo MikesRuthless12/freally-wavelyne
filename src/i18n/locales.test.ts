@@ -1255,6 +1255,37 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ "Thread" is the computing word in German, Indonesian, Italian, Dutch and Brazilian
   // Portuguese, spelled as English spells it; a number and a percentage follow it.
   'perf.detail.thread': ['de', 'id', 'it', 'nl', 'pt-BR'],
+
+  // ── Wavelyne Compressor and Bus Compressor (TASK-622/623) ──────────────
+  //
+  // ⚠ Bands 5 and 6 of the side-chain EQ say what bands 1 to 4 say above, for the same reason:
+  // *Band* is the German, Dutch, Indonesian and Turkish word, *Gain* and *Q* the jargon those
+  // panels keep. "Limit" is the German, Polish and Turkish word for a limit; "Trigger" the word
+  // German, Italian and Dutch studio panels print for what sets a compressor off; "Fade" the
+  // word these eight catalogues already keep for a fade (`fadeTime`, `fadeDepth`, `fadeRate`);
+  // "Style" the French word; and "Target" the Indonesian loan, as `targetA` says above.
+  'controlLabels.band5Gain': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band5Q': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band6Gain': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band6Q': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.limit': ['de', 'pl', 'tr'],
+  'controlLabels.trigger': ['de', 'it', 'nl'],
+  'controlLabels.fade': ['de', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.style': ['fr'],
+  'controlLabels.target': ['id'],
+  // ── Wavelyne Wavetable's effects racks and filters (TASK-671, TASK-668) ─
+  //
+  // Indonesian takes "Level" as its own word (as `osc1Level` above); "Retrigger" is the German
+  // synth panel's word; "Filter" and "Stereo" are German and Indonesian words (as `filter1Cutoff`
+  // above), and "Morph" is the word the German catalogue already prints (`filterMorph`).
+  'controlLabels.band1Level': ['id'],
+  'controlLabels.band2Level': ['id'],
+  'controlLabels.band3Level': ['id'],
+  'controlLabels.retrigger': ['de'],
+  'controlLabels.filter1Stereo': ['de', 'id'],
+  'controlLabels.filter2Stereo': ['de', 'id'],
+  'controlLabels.filter1Morph': ['de'],
+  'controlLabels.filter2Morph': ['de'],
 };
 
 /**
