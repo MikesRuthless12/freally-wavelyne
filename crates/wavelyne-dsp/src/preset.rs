@@ -84,11 +84,15 @@ pub const TARGET: usize = 200;
 
 /// ⛔ **The longest line that will be looked at**, in bytes.
 ///
-/// ▶ **Checked before anything is allocated.** 4 096 is twenty times § F-18's
-/// 200-character target and still small enough that a hostile paste cannot
-/// spend memory; a line longer than this is not a recipe that any device in this
-/// roster could have produced.
-pub const MAX_RECIPE: usize = 4_096;
+/// ▶ **Checked before anything is allocated.** Still small enough that a hostile
+/// paste cannot spend memory; a line longer than this is not a recipe that any
+/// device in this roster could have produced.
+///
+/// ⚠ **16 384 since TASK-621** (was 4 096, twenty times § F-18's 200-character
+/// target): `Wavelyne EQ`'s 498 controls, every one moved from its default, write
+/// a sparse line of about 4 900 characters — the roster's longest. Four times the
+/// old bound leaves room for that and for the next device of its size.
+pub const MAX_RECIPE: usize = 16_384;
 
 /// ⛔ **What went wrong with a line somebody pasted**, in words they can act on.
 // ⚠ Not `Eq`: `OutOfRange` carries the `f64` that arrived, and comparing two

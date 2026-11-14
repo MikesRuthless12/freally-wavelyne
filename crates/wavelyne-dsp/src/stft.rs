@@ -30,6 +30,12 @@
 //! each way ([`Stft::analyse_pair`], [`Stft::resynthesise_pair`]), and [`Stft::set_overlap`]
 //! hops an eighth or a sixteenth of a frame where a change must follow the sound more closely.
 //!
+//! ## ▶ A shorter frame in place (`Wavelyne EQ`, TASK-621)
+//!
+//! Built [`Stft::with_frame`] at the longest it may need, a transform is set to any shorter power
+//! of two by [`Stft::set_frame`] without allocating — the EQ's linear-phase Resolution, which a
+//! producer moves while it plays. Every call above then works on that frame.
+//!
 //! ## ⚠ Latency is a whole window, and it is declared
 //!
 //! A frame cannot be analysed until it has arrived, so a device built on this is
@@ -199,6 +205,40 @@ impl Stft {
         self.hop
     }
 
+    /// ⛔⛔ **A shorter frame inside the buffers already allocated** — TASK-621,
+    /// `Wavelyne EQ`'s linear-phase Resolution, which a producer changes while
+    /// it plays. ▶ Built [`Self::with_frame`] at the longest it may need, a
+    /// transform is set to any power of two up to that without allocating:
+    /// the window is recomputed into its own buffer (one `cos` a sample, once),
+    /// the overlap it had is kept ([`Self::set_overlap`]), and every buffer is
+    /// emptied, so it starts as a fresh one of that length.
+    /// ⚠ A frame longer than it was built for is refused (`false`), the
+    /// transform unchanged.
+    pub fn set_frame(&mut self, frame: usize) -> bool {
+        let frame = frame.max(64).next_power_of_two();
+        if frame > self.window.len() {
+            return false;
+        }
+        let overlap = self.frame / self.hop.max(1);
+        for (index, slot) in self.window.iter_mut().enumerate() {
+            *slot = if index < frame {
+                hann(index, frame)
+            } else {
+                0.0
+            };
+        }
+        self.frame = frame;
+        self.wrap = frame - 1;
+        self.set_overlap(overlap);
+        true
+    }
+
+    /// The frame it runs now, in samples.
+    #[must_use]
+    pub const fn frame(&self) -> usize {
+        self.frame
+    }
+
     /// ⛔ **How late this makes a device**, in samples. One whole frame.
     #[must_use]
     pub const fn latency_samples(&self) -> usize {
@@ -270,29 +310,31 @@ impl Stft {
         // wraps, and the frame it produces is laid back down in the same
         // places — which puts its first sample where the next `process` will
         // read it, and makes the latency one whole frame.
-        for index in 0..self.frame {
+        let frame = self.frame;
+        for index in 0..frame {
             let from = (self.cursor + index) & self.wrap;
             self.spectrum[index] = Complex::new(self.input[from] * self.window[index], 0.0);
         }
-        fft::transform(&mut self.spectrum);
-        &mut self.spectrum
+        fft::transform(&mut self.spectrum[..frame]);
+        &mut self.spectrum[..frame]
     }
 
     /// The spectrum [`Self::analyse`] last answered, as it stands now.
     #[must_use]
     pub fn spectrum(&self) -> &[Complex] {
-        &self.spectrum
+        &self.spectrum[..self.frame]
     }
 
     /// The same, to change before [`Self::resynthesise`].
     pub fn spectrum_mut(&mut self) -> &mut [Complex] {
-        &mut self.spectrum
+        &mut self.spectrum[..self.frame]
     }
 
     /// ⛔ **The (changed) spectrum back to time and added into the output.**
     pub fn resynthesise(&mut self) {
-        inverse(&mut self.spectrum);
-        for index in 0..self.frame {
+        let frame = self.frame;
+        inverse(&mut self.spectrum[..frame]);
+        for index in 0..frame {
             let into = (self.cursor + index) & self.wrap;
             self.output[into] += self.spectrum[index].re * self.window[index];
         }
@@ -320,7 +362,7 @@ impl Stft {
             let w = a.window[index];
             a.spectrum[index] = Complex::new(a.input[from] * w, b.input[from] * w);
         }
-        fft::transform(&mut a.spectrum);
+        fft::transform(&mut a.spectrum[..frame]);
         for k in 0..=frame / 2 {
             let mirror = (frame - k) & wrap;
             let (z, m) = (a.spectrum[k], a.spectrum[mirror]);
@@ -344,12 +386,12 @@ impl Stft {
             return false;
         }
         let (frame, wrap, cursor) = (a.frame, a.wrap, a.cursor);
-        for (z, y) in a.spectrum.iter_mut().zip(&b.spectrum) {
+        for (z, y) in a.spectrum[..frame].iter_mut().zip(&b.spectrum[..frame]) {
             // Z = A + iB.
             let x = *z;
             *z = Complex::new(x.re - y.im, x.im + y.re);
         }
-        inverse(&mut a.spectrum);
+        inverse(&mut a.spectrum[..frame]);
         for index in 0..frame {
             let into = (cursor + index) & wrap;
             let w = a.window[index];
@@ -629,6 +671,41 @@ mod tests {
             }
             assert_eq!(a.to_bits(), b.to_bits());
         }
+    }
+
+    #[test]
+    fn a_shorter_frame_set_in_place_is_a_fresh_one_of_that_length() {
+        // ⛔ TASK-621: a transform built long and set shorter is a fresh one of that length, at
+        // the overlap it had; a frame past its buffers is refused.
+        let input: Vec<f64> = (0..1 << 13)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = core::f64::consts::TAU * 613.0 * n as f64 / RATE;
+                0.3 * phase.sin() + if n % 97 == 0 { 0.2 } else { 0.0 }
+            })
+            .collect();
+        let mut short = Stft::with_frame(4_096);
+        assert!(short.set_frame(256));
+        assert!(
+            !short.set_frame(8_192),
+            "a frame past its buffers was taken"
+        );
+        assert_eq!(short.latency_samples(), 256);
+        assert_eq!(short.frame(), 256);
+        assert_eq!(short.hop(), 64);
+        let mut fresh = Stft::with_frame(256);
+        let mut nothing = |_: &mut [Complex]| {};
+        for sample in &input {
+            let a = short.process(*sample, &mut nothing);
+            let b = fresh.process(*sample, &mut nothing);
+            assert!(
+                (a - b).abs() < 1e-12,
+                "a shortened frame is not a fresh one: {a} {b}"
+            );
+        }
+        let mut eighths = Stft::with_overlap(4_096, 8);
+        assert!(eighths.set_frame(1_024));
+        assert_eq!(eighths.hop(), 128, "the overlap was not kept");
     }
 
     #[test]
