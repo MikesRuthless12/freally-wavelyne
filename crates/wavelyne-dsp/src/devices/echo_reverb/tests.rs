@@ -188,7 +188,10 @@ fn the_control_indices_name_the_controls_the_registry_has() {
         assert_eq!(spec.params[index].id, id, "index {index}");
     }
     // ⚠ The ranges the reference's manual gives, where it gives one.
-    assert_eq!(spec.params[DELAY].max, 2_000.0, "each line reaches two seconds");
+    assert_eq!(
+        spec.params[DELAY].max, 2_000.0,
+        "each line reaches two seconds"
+    );
     assert_eq!(spec.params[FEEDBACK].max, 100.0);
     assert_eq!(spec.params[WIDTH].min, -100.0, "below zero the sides swap");
     assert_eq!(spec.params[SHIMMER_PITCH].min, -24.0);
@@ -212,7 +215,11 @@ fn warp_and_density_at_zero_are_one_clean_echo_on_the_delay_falling_by_the_feedb
     let input = impulse(frames(1.3), 1.0);
     let (left, right) = hear(device.as_mut(), &input, &input);
     let delay = frames(0.3);
-    assert_eq!(first_past(&left, 0.01), Some(delay), "the first echo is not on the Delay");
+    assert_eq!(
+        first_past(&left, 0.01),
+        Some(delay),
+        "the first echo is not on the Delay"
+    );
     assert_eq!(first_past(&right, 0.01), Some(delay));
     let echo = |k: usize| energy(&left[k * delay - 8..k * delay + 64]);
     for k in 1..4 {
@@ -230,8 +237,11 @@ fn warp_and_density_at_zero_are_one_clean_echo_on_the_delay_falling_by_the_feedb
 
 #[test]
 fn a_synced_delay_lands_on_its_division_at_the_sessions_tempo_and_dotted_is_half_again() {
-    for (tempo, dotted, seconds) in [(120.0, 0.0, 0.25), (120.0, 1.0, 0.375), (90.0, 0.0, 1.0 / 3.0)]
-    {
+    for (tempo, dotted, seconds) in [
+        (120.0, 0.0, 0.25),
+        (120.0, 1.0, 0.375),
+        (90.0, 0.0, 1.0 / 3.0),
+    ] {
         // ⚠ Sync 3 is 1/8 in the one table every delay reads (`devices::DIVISIONS`).
         let mut device = device(&clean(&[
             (MODE, mode("Echo Into Space")),
@@ -290,7 +300,10 @@ fn ping_pong_room_crosses_the_sides_every_pass() {
 
 /// How many frames of `samples` stand above `threshold`.
 fn arrivals(samples: &[f64], threshold: f64) -> usize {
-    samples.iter().filter(|sample| sample.abs() > threshold).count()
+    samples
+        .iter()
+        .filter(|sample| sample.abs() > threshold)
+        .count()
 }
 
 #[test]
@@ -344,7 +357,11 @@ fn the_fixed_density_modes_run_sparse_to_dense() {
         let input = impulse(frames(0.5), 1.0);
         arrivals(&hear(device.as_mut(), &input, &input).0, 1e-4)
     };
-    let (low, medium, high) = (heard("Scatter"), heard("Echo Cluster"), heard("Quick Cloud"));
+    let (low, medium, high) = (
+        heard("Scatter"),
+        heard("Echo Cluster"),
+        heard("Quick Cloud"),
+    );
     assert!(
         low < medium && medium < high,
         "echoes heard: {low} low, {medium} medium, {high} high"
@@ -372,8 +389,7 @@ fn density_turns_lines_apart_into_a_reverb() {
 // ─── Feedback, Freeze, Input Mute ───────────────────────────────────────────────────────────
 
 #[test]
-fn feedback_at_one_hundred_percent_is_bounded_under_a_loud_input_and_endless_after_a_quiet_one()
-{
+fn feedback_at_one_hundred_percent_is_bounded_under_a_loud_input_and_endless_after_a_quiet_one() {
     // ⛔⛔ TASK-651's Verify, its first half: Feedback goes to 100 % with the limiter in the
     // loop. Full-scale noise poured in for ten seconds cannot run it away...
     let settings = [
@@ -469,11 +485,7 @@ fn freeze_and_input_mute_take_nothing_new_in_and_let_go_cleanly() {
     // ⛔ The long-reverb reference's Freeze mutes the input while it holds, and its Kill mutes
     // the input with the tail playing on. A burst, then a loud tone that must not be heard.
     for (control, name) in [(FREEZE, "Freeze"), (INPUT_MUTE, "Input Mute")] {
-        let mut device = device(&[
-            (MODE, mode("Clean Hall")),
-            (MIX, 100.0),
-            (FEEDBACK, 85.0),
-        ]);
+        let mut device = device(&[(MODE, mode("Clean Hall")), (MIX, 100.0), (FEEDBACK, 85.0)]);
         let burst = noise(frames(0.3), 0.3, frames(0.2), "test/echo-reverb/hold");
         let mut input = burst.clone();
         input.extend(tone(3_000.0, 0.8, frames(3.0), 0));
@@ -543,7 +555,11 @@ fn decay_of(name: &str, settings: &[(usize, f64)]) -> f64 {
     let mut device = device(&all);
     let input = impulse(frames(14.0), 1.0);
     let (left, right) = hear(device.as_mut(), &input, &input);
-    let squared: Vec<f64> = left.iter().zip(&right).map(|(l, r)| l.mul_add(*l, r * r)).collect();
+    let squared: Vec<f64> = left
+        .iter()
+        .zip(&right)
+        .map(|(l, r)| l.mul_add(*l, r * r))
+        .collect();
     let mut curve = vec![0.0; squared.len()];
     let mut running = 0.0;
     for (at, value) in squared.iter().enumerate().rev() {
@@ -563,11 +579,19 @@ fn decay_of(name: &str, settings: &[(usize, f64)]) -> f64 {
 #[test]
 fn the_long_modes_decay_longer_than_the_short_ones_at_the_same_feedback() {
     // ⛔ The reference's shorter, longer and very long decays, each answering Feedback.
-    let settings = [(DELAY, 200.0), (WARP, 80.0), (FEEDBACK, 70.0), (DENSITY, 100.0)];
+    let settings = [
+        (DELAY, 200.0),
+        (WARP, 80.0),
+        (FEEDBACK, 70.0),
+        (DENSITY, 100.0),
+    ];
     let short = decay_of("Quick Cloud", &settings);
     let longer = decay_of("Wide Cloud", &settings);
     let very_long = decay_of("Long Haze", &settings);
-    assert!(longer > short * 1.5, "longer {longer:.2} s, short {short:.2} s");
+    assert!(
+        longer > short * 1.5,
+        "longer {longer:.2} s, short {short:.2} s"
+    );
     assert!(
         very_long > longer * 1.5,
         "very long {very_long:.2} s, longer {longer:.2} s"
@@ -607,7 +631,10 @@ fn every_mode_makes_a_bounded_tail() {
         let input = noise(frames(0.3), 0.5, frames(2.0), "test/echo-reverb/modes");
         let (left, right) = hear(device.as_mut(), &input, &input);
         for sample in left.iter().chain(&right) {
-            assert!(sample.is_finite() && sample.abs() < 8.0, "{name} reached {sample}");
+            assert!(
+                sample.is_finite() && sample.abs() < 8.0,
+                "{name} reached {sample}"
+            );
         }
         let late = energy(&left[frames(1.0)..]) + energy(&right[frames(1.0)..]);
         assert!(late > 1e-6, "{name} left nothing after a second");
@@ -660,7 +687,10 @@ fn the_cuts_are_six_decibels_an_octave_on_the_output() {
     assert!(open.abs() < 0.2, "the open path is {open:.2} dB");
     let high = |freq: f64| one_pass_db(freq, &[(HIGH_CUT, 1_000.0)]);
     let at_corner = high(1_000.0);
-    assert!((at_corner + 3.0).abs() < 0.6, "the high cut's corner is {at_corner:.2} dB");
+    assert!(
+        (at_corner + 3.0).abs() < 0.6,
+        "the high cut's corner is {at_corner:.2} dB"
+    );
     let three_octaves = high(8_000.0);
     assert!(
         (three_octaves + 18.0).abs() < 2.0,
@@ -668,7 +698,10 @@ fn the_cuts_are_six_decibels_an_octave_on_the_output() {
     );
     let low = |freq: f64| one_pass_db(freq, &[(LOW_CUT, 1_000.0)]);
     let at_corner = low(1_000.0);
-    assert!((at_corner + 3.0).abs() < 0.6, "the low cut's corner is {at_corner:.2} dB");
+    assert!(
+        (at_corner + 3.0).abs() < 0.6,
+        "the low cut's corner is {at_corner:.2} dB"
+    );
     let three_below = low(125.0);
     assert!(
         (three_below + 18.0).abs() < 1.0,
@@ -700,7 +733,10 @@ fn brightness_by_echo(settings: &[(usize, f64)]) -> Vec<f64> {
     (1..=6)
         .map(|k| {
             let window = &left[k * delay..k * delay + frames(0.02)];
-            let top: f64 = window.windows(2).map(|pair| (pair[1] - pair[0]).powi(2)).sum();
+            let top: f64 = window
+                .windows(2)
+                .map(|pair| (pair[1] - pair[0]).powi(2))
+                .sum();
             top / energy(window).max(1e-300)
         })
         .collect()
@@ -768,7 +804,10 @@ fn mono_input_puts_one_side_on_both() {
     let (l, r) = heard(0.0);
     assert!(r < l * 1e-12, "stereo: {l} left, {r} right");
     let (l, r) = heard(1.0);
-    assert!((l - r).abs() < 1e-12 && r > 0.1, "mono: {l} left, {r} right");
+    assert!(
+        (l - r).abs() < 1e-12 && r > 0.1,
+        "mono: {l} left, {r} right"
+    );
 }
 
 // ─── Modulation ─────────────────────────────────────────────────────────────────────────────
@@ -797,9 +836,15 @@ fn modulation_moves_the_lines_and_without_it_the_network_holds_still() {
             .fold(0.0_f64, |most, (x, y)| most.max((x - y).abs()))
     };
     let still = gap(&answer(0.0, 0), &answer(0.0, 1_000));
-    assert!(still < 1e-12, "without modulation the network moved: {still:e}");
+    assert!(
+        still < 1e-12,
+        "without modulation the network moved: {still:e}"
+    );
     let moving = gap(&answer(100.0, 0), &answer(100.0, 1_000));
-    assert!(moving > 1e-3, "with modulation the network held still: {moving:e}");
+    assert!(
+        moving > 1e-3,
+        "with modulation the network held still: {moving:e}"
+    );
 }
 
 // ─── Shimmer ────────────────────────────────────────────────────────────────────────────────
@@ -818,12 +863,7 @@ fn band(signal: &[f64], centre: f64) -> f64 {
 
 /// The energy around `freq` in each of the first `echoes` repeats of a burst of `played` Hz
 /// through `settings`, the Delay 500 ms.
-fn shimmer_echoes_of(
-    played: f64,
-    settings: &[(usize, f64)],
-    freq: f64,
-    echoes: usize,
-) -> Vec<f64> {
+fn shimmer_echoes_of(played: f64, settings: &[(usize, f64)], freq: f64, echoes: usize) -> Vec<f64> {
     let mut all = clean(&[(DELAY, 500.0), (FEEDBACK, 80.0), (SHIMMER, 100.0)]);
     all.extend_from_slice(settings);
     let mut device = device(&all);
@@ -831,7 +871,12 @@ fn shimmer_echoes_of(
     let (left, _) = hear(device.as_mut(), &input, &input);
     let delay = frames(0.5);
     (1..=echoes)
-        .map(|k| band(&left[k * delay + frames(0.06)..k * delay + frames(0.2)], freq))
+        .map(|k| {
+            band(
+                &left[k * delay + frames(0.06)..k * delay + frames(0.2)],
+                freq,
+            )
+        })
         .collect()
 }
 
@@ -895,12 +940,11 @@ fn both_ways_shimmers_up_and_down_at_once() {
         ];
         let up = shimmer_echoes(&settings, 880.0, 2);
         let down = shimmer_echoes(&settings, 220.0, 2);
-        let off = shimmer_echoes(
-            &[(MODE, mode("Scatter")), (SHIMMER_MODE, 0.0)],
-            880.0,
-            2,
+        let off = shimmer_echoes(&[(MODE, mode("Scatter")), (SHIMMER_MODE, 0.0)], 880.0, 2);
+        assert!(
+            up[1] > off[1] * 10.0,
+            "way {way}: nothing went up: {up:?} against {off:?}"
         );
-        assert!(up[1] > off[1] * 10.0, "way {way}: nothing went up: {up:?} against {off:?}");
         assert!(down[1] > 0.01, "way {way}: nothing went down: {down:?}");
     }
 }
@@ -940,8 +984,14 @@ fn swell_rises_toward_its_end_and_stops() {
     let early = energy(&both[..span / 3]);
     let late = energy(&both[2 * span / 3..span]);
     let after = energy(&both[span + frames(0.6)..]);
-    assert!(late > early * 3.0, "the swell did not rise: {early:.3e} early, {late:.3e} late");
-    assert!(after < late * 1e-3, "the swell did not stop: {after:.3e} after, {late:.3e} at its top");
+    assert!(
+        late > early * 3.0,
+        "the swell did not rise: {early:.3e} early, {late:.3e} late"
+    );
+    assert!(
+        after < late * 1e-3,
+        "the swell did not stop: {after:.3e} after, {late:.3e} at its top"
+    );
 }
 
 #[test]
@@ -961,7 +1011,11 @@ fn the_pre_delay_moves_the_space_back_and_its_echoes_repeat_on_it() {
         let input = impulse(frames(0.6), 1.0);
         let (left, _) = hear(device.as_mut(), &input, &input);
         let step = frames(gap);
-        assert_eq!(first_past(&left, 0.01), Some(step), "the pre-delay of {gap} s");
+        assert_eq!(
+            first_past(&left, 0.01),
+            Some(step),
+            "the pre-delay of {gap} s"
+        );
         let echo = |k: usize| energy(&left[k * step - 4..k * step + 32]);
         let fall = echo(2) / echo(1);
         assert!(
@@ -1031,7 +1085,10 @@ fn a_non_finite_input_is_one_bad_sample_and_never_a_poisoned_loop() {
     input[200] = f64::INFINITY;
     let (left, right) = hear(device.as_mut(), &input, &input);
     assert!(left.iter().chain(&right).all(|sample| sample.is_finite()));
-    assert!(energy(&left[frames(0.5)..]) > 1e-6, "the tail was lost to the bad samples");
+    assert!(
+        energy(&left[frames(0.5)..]) > 1e-6,
+        "the tail was lost to the bad samples"
+    );
 }
 
 #[test]
@@ -1040,7 +1097,10 @@ fn a_decayed_tail_is_silence_rather_than_subnormals() {
     let input = impulse(frames(30.0), 1.0);
     let (left, right) = hear(device.as_mut(), &input, &input);
     for sample in left.iter().chain(&right) {
-        assert!(!sample.is_subnormal(), "a subnormal in the tail: {sample:e}");
+        assert!(
+            !sample.is_subnormal(),
+            "a subnormal in the tail: {sample:e}"
+        );
     }
     assert!(left[frames(29.0)..].iter().all(|sample| *sample == 0.0));
 }
@@ -1057,7 +1117,10 @@ fn a_mode_switch_fades_the_wet_out_and_back_rather_than_clicking() {
             device.set_param(MODE, mode("Clean Hall"));
         }
     });
-    let steps: Vec<f64> = left.windows(2).map(|pair| (pair[1] - pair[0]).abs()).collect();
+    let steps: Vec<f64> = left
+        .windows(2)
+        .map(|pair| (pair[1] - pair[0]).abs())
+        .collect();
     let before = steps[frames(1.0)..switch_at]
         .iter()
         .copied()
@@ -1068,7 +1131,10 @@ fn a_mode_switch_fades_the_wet_out_and_back_rather_than_clicking() {
         .iter()
         .copied()
         .fold(0.0_f64, f64::max);
-    assert!(around <= before * 1.5, "the switch stepped {around:.4} against {before:.4}");
+    assert!(
+        around <= before * 1.5,
+        "the switch stepped {around:.4} against {before:.4}"
+    );
 }
 
 #[test]
@@ -1109,7 +1175,11 @@ fn the_readings_say_what_the_network_is_doing() {
     let _ = hear(device.as_mut(), &input, &input);
     let mut out = [0.0_f32; READINGS];
     assert!(device.readings(&mut out));
-    assert!((out[0] - 375.0).abs() < 0.1, "a dotted eighth at 120 BPM read {} ms", out[0]);
+    assert!(
+        (out[0] - 375.0).abs() < 0.1,
+        "a dotted eighth at 120 BPM read {} ms",
+        out[0]
+    );
     assert!(out[2].is_infinite(), "a frozen decay read {} s", out[2]);
     assert!((out[3] - 1.0).abs() < 1e-6);
 }

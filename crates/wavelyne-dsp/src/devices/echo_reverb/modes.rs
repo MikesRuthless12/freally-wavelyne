@@ -529,8 +529,7 @@ mod tests {
     use crate::registry;
 
     #[test]
-    fn there_are_as_many_modes_as_the_reference_has_and_each_is_named_where_the_panel_names_it()
-    {
+    fn there_are_as_many_modes_as_the_reference_has_and_each_is_named_where_the_panel_names_it() {
         // ⛔ TASK-640's answer: the reference's count — its current version's twenty-two.
         let spec = registry::find("echo_reverb").expect("on the roster");
         let choices = spec.params[super::super::MODE].choices;
@@ -591,9 +590,7 @@ mod tests {
             let ratios = mode.ratios(0.0);
             for (index, ratio) in ratios.iter().enumerate() {
                 let expected = match mode.lengths {
-                    Lengths::Repeats { echoes, period, .. } if index < echoes => {
-                        period * mode.size
-                    }
+                    Lengths::Repeats { echoes, period, .. } if index < echoes => period * mode.size,
                     _ => mode.size,
                 };
                 assert!(
@@ -620,7 +617,11 @@ mod tests {
                     mode.name
                 );
             }
-            assert!(longest <= 1.0 + 1e-12, "{} reaches past the Delay", mode.name);
+            assert!(
+                longest <= 1.0 + 1e-12,
+                "{} reaches past the Delay",
+                mode.name
+            );
             let shortest = ratios.iter().copied().fold(f64::INFINITY, f64::min);
             assert!(
                 shortest < longest * 0.5,

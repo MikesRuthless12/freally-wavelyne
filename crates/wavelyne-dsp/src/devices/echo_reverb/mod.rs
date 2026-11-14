@@ -689,7 +689,8 @@ impl EchoReverb {
         } else {
             swell::LONGEST_S
         };
-        self.swell.lay(span_s.clamp(0.05, swell::LONGEST_S) * self.rate);
+        self.swell
+            .lay(span_s.clamp(0.05, swell::LONGEST_S) * self.rate);
 
         self.wander =
             self.mod_depth.now() * WANDER_S * self.rate * voicing.modulation * (1.0 - freeze);
@@ -823,11 +824,11 @@ impl EchoReverb {
         }
         let now = self.loop_now;
         let (filters, shimmer_slots) = (&mut self.filters, &mut self.shimmer);
-        let mut out = self
-            .tank
-            .process_with(into, self.wander, self.phase, &self.wiring, |state| {
-                run_loop(state, filters, shimmer_slots, now);
-            });
+        let mut out =
+            self.tank
+                .process_with(into, self.wander, self.phase, &self.wiring, |state| {
+                    run_loop(state, filters, shimmer_slots, now);
+                });
         let rate = self.params.get(MOD_RATE);
         self.phase = (self.phase + rate / self.rate).fract();
 
@@ -891,7 +892,9 @@ impl StockDevice for EchoReverb {
         self.predelay = (0..CHANNELS).map(|_| DelayLine::new(reserve)).collect();
         let scale = rate / 48_000.0;
         self.diffusers = (0..CHANNELS)
-            .map(|_| core::array::from_fn(|stage| AllPass::new(DIFFUSER_SAMPLES[stage] * scale, 0.5)))
+            .map(|_| {
+                core::array::from_fn(|stage| AllPass::new(DIFFUSER_SAMPLES[stage] * scale, 0.5))
+            })
             .collect();
         for smoothed in [
             &mut self.mix,
