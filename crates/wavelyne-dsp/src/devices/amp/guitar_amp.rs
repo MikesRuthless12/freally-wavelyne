@@ -2044,8 +2044,10 @@ mod tests {
 
     /// ⚠ **What the suite costs at its heaviest**, against real time: a head, every pedal on,
     /// a cabinet, the tuner, the gate, the chorus, the doubler, the delay, the reverb and the
-    /// limiter, in 128-frame blocks. A measurement to read (`-- --ignored --nocapture`), not
-    /// a gate — the budget tasks come later.
+    /// limiter, in 128-frame blocks, and its parts. A measurement to read (`-- --ignored
+    /// --nocapture`), not a gate — the budget tasks come later. ⚠ The slowest block reads the
+    /// machine as much as the device when other work shares it: under load it lands on a
+    /// different block each run.
     #[test]
     #[ignore = "a measurement to read, not a gate"]
     fn print_what_the_whole_suite_costs() {
@@ -2078,6 +2080,16 @@ mod tests {
             ("Crunch at its defaults", Vec::new()),
             ("a head and its cabinet", head.to_vec()),
             ("a head, its cabinet and every pedal", heads_and_pedals),
+            ("Crunch and the tuner", vec![(guitar::TUNER, 1.0)]),
+            (
+                "Crunch, the chorus, the doubler, the delay and the reverb",
+                vec![
+                    (guitar::CHORUS_PEDAL, 1.0),
+                    (guitar::DOUBLER, 1.0),
+                    (guitar::DELAY_PEDAL, 1.0),
+                    (guitar::REVERB_PEDAL, 1.0),
+                ],
+            ),
             ("THE WHOLE SUITE", whole),
         ] {
             let mut amp = device("guitar_amp");
@@ -2085,11 +2097,28 @@ mod tests {
                 amp.set_param(*index, *value);
             }
             amp.settle();
+            let (mut left, mut right) = (input.clone(), input.clone());
+            let (mut slowest, mut slowest_at) = (0.0_f64, 0);
             let start = std::time::Instant::now();
-            let out = crate::testing::render(amp.as_mut(), &input, 128);
+            for (at, (l, r)) in left.chunks_mut(128).zip(right.chunks_mut(128)).enumerate() {
+                let block_start = std::time::Instant::now();
+                amp.process(&mut Block {
+                    lanes: [l, r],
+                    notes: &[],
+                    context: Context::default(),
+                });
+                let took = block_start.elapsed().as_secs_f64();
+                if took > slowest {
+                    (slowest, slowest_at) = (took, at);
+                }
+            }
             let took = start.elapsed().as_secs_f64();
-            assert!(out.iter().all(|v| v.is_finite()));
-            println!("COST {name}: {:.1} % of real time", 100.0 * took / seconds);
+            assert!(left.iter().all(|v| v.is_finite()));
+            println!(
+                "COST {name}: {:.1} % of real time, slowest block #{slowest_at} at {:.0} %",
+                100.0 * took / seconds,
+                100.0 * slowest / (128.0 / GATE_RATE)
+            );
         }
     }
 }
