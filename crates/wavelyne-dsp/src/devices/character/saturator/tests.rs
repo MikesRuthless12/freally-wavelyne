@@ -2,9 +2,9 @@
 //! defaults, the bands, the loop, the post stages, the modulation, the state, the latency.
 
 use super::controls::{
-    envelope, follower, lfo, midi, slot, ENVELOPE_FIELDS, E_ATTACK, E_DECAY, E_RELEASE,
-    E_SUSTAIN, E_TRIGGER, F_ATTACK, F_RELEASE, F_SOURCE, L_RATE, L_SMOOTH, M_CONTROLLER, M_KIND,
-    SOURCES, S_AMOUNT, S_SOURCE, S_TARGET, TARGETS,
+    envelope, follower, lfo, midi, slot, ENVELOPE_FIELDS, E_ATTACK, E_DECAY, E_RELEASE, E_SUSTAIN,
+    E_TRIGGER, F_ATTACK, F_RELEASE, F_SOURCE, L_RATE, L_SMOOTH, M_CONTROLLER, M_KIND, SOURCES,
+    S_AMOUNT, S_SOURCE, S_TARGET, TARGETS,
 };
 use super::styles::STYLE_NAMES;
 use super::*;
@@ -286,7 +286,11 @@ fn the_first_ten_are_where_they_always_were_with_their_ranges() {
     for (index, (id, min, max, default)) in before.into_iter().enumerate() {
         let param = &spec.params[index];
         assert_eq!(param.id, id);
-        assert_eq!((param.min, param.max, param.default), (min, max, default), "{id}");
+        assert_eq!(
+            (param.min, param.max, param.default),
+            (min, max, default),
+            "{id}"
+        );
     }
 }
 
@@ -313,7 +317,10 @@ fn at_its_defaults_it_renders_within_a_whisper_of_the_old_device() {
         let then = before_the_bands(&input, block, classic(&device));
         let apart = difference_db(&now[2_400..], &then[2_400..]);
         eprintln!("defaults, {block}-frame blocks: {apart:.1} dB from the old device");
-        assert!(apart < -35.0, "{block}-frame blocks differ at {apart:.1} dB");
+        assert!(
+            apart < -35.0,
+            "{block}-frame blocks differ at {apart:.1} dB"
+        );
     }
 }
 
@@ -352,7 +359,10 @@ fn a_project_from_before_the_bands_renders_close_to_what_it_did() {
     let then = before_the_bands(&input, 480, classic(&device));
     let apart = difference_db(&now[2_400..], &then[2_400..]);
     eprintln!("an old project with Bias at 30: {apart:.1} dB from the old device");
-    assert!(moderate_apart < -20.0, "it differs at {moderate_apart:.1} dB");
+    assert!(
+        moderate_apart < -20.0,
+        "it differs at {moderate_apart:.1} dB"
+    );
     assert!(apart < -6.0, "with a bias it differs at {apart:.1} dB");
 }
 
@@ -448,7 +458,10 @@ fn the_harmonics_are_dialled_independently() {
     };
     let (third_off, fifth_off) = harmonics(0.0);
     let (third_on, fifth_on) = harmonics(80.0);
-    assert!(fifth_on > fifth_off * 4.0, "the fifth went from {fifth_off:.5} to {fifth_on:.5}");
+    assert!(
+        fifth_on > fifth_off * 4.0,
+        "the fifth went from {fifth_off:.5} to {fifth_on:.5}"
+    );
     assert!(
         (third_on / third_off.max(1e-12) - 1.0).abs() < 0.6,
         "turning the fifth up moved the third from {third_off:.5} to {third_on:.5}"
@@ -480,7 +493,10 @@ fn each_band_runs_its_own_style() {
     let out_low = render(&mut device, &low, 480);
     let mut device = saturator(&two_bands());
     let out_high = render(&mut device, &high, 480);
-    assert!(third_db(&out_low[24_000..], 200.0) > -30.0, "the low band was not folded");
+    assert!(
+        third_db(&out_low[24_000..], 200.0) > -30.0,
+        "the low band was not folded"
+    );
     assert!(
         third_db(&out_high[24_000..], 5_000.0) < -60.0,
         "the clean band was not clean: {:.1} dB",
@@ -534,13 +550,19 @@ fn solo_mute_and_power_act_on_their_band() {
     // ⚠ The folded band's own fundamental is small — a hard fold spreads it into harmonics — so
     // what is left is measured whole.
     let (_, high, left) = levels(&[(band(1, B_MUTE), 1.0)]);
-    assert!(high < 0.003 && left > -30.0, "mute: {high:.4} at 5 kHz, {left:.1} dB left");
+    assert!(
+        high < 0.003 && left > -30.0,
+        "mute: {high:.4} at 5 kHz, {left:.1} dB left"
+    );
     // Off passes the band dry: no fold, so no third harmonic of the low tone.
     let mut all = two_bands();
     all.push((band(0, B_ON), 0.0));
     let mut device = saturator(&all);
     let out = render(&mut device, &input, 480);
-    assert!(third_db(&out[24_000..], 200.0) < -60.0, "an off band was still folded");
+    assert!(
+        third_db(&out[24_000..], 200.0) < -60.0,
+        "an off band was still folded"
+    );
 }
 
 #[test]
@@ -564,13 +586,24 @@ fn the_loop_rings_at_its_frequency_and_fades_unless_endless() {
     };
     let fading = run(0.0, 90.0);
     let tail = &fading[48_000..72_000];
-    assert!(rms_db(tail) < -80.0, "the loop held on at {:.1} dB", rms_db(tail));
+    assert!(
+        rms_db(tail) < -80.0,
+        "the loop held on at {:.1} dB",
+        rms_db(tail)
+    );
     let endless = run(1.0, 100.0);
     let tail = &endless[48_000..72_000];
-    assert!(rms_db(tail) > -30.0, "an endless loop died: {:.1} dB", rms_db(tail));
+    assert!(
+        rms_db(tail) > -30.0,
+        "an endless loop died: {:.1} dB",
+        rms_db(tail)
+    );
     let ringing = magnitude_at(tail, 1_500.0, GATE_RATE);
     let elsewhere = magnitude_at(tail, 700.0, GATE_RATE);
-    assert!(ringing > elsewhere * 10.0, "it rang at {ringing:.4} at 1.5 kHz and {elsewhere:.4} at 700 Hz");
+    assert!(
+        ringing > elsewhere * 10.0,
+        "it rang at {ringing:.4} at 1.5 kHz and {elsewhere:.4} at 700 Hz"
+    );
 }
 
 #[test]
@@ -585,12 +618,21 @@ fn the_dynamics_knob_compresses_one_way_and_expands_the_other() {
     };
     // Compression: the loud tone is turned down far more than the quiet one.
     let squeeze = gain_at(100.0, 0.5) - gain_at(100.0, 0.01);
-    assert!(squeeze < -20.0, "pumping compression moved the loud tone by only {squeeze:.1} dB");
+    assert!(
+        squeeze < -20.0,
+        "pumping compression moved the loud tone by only {squeeze:.1} dB"
+    );
     // Expansion: the quiet tone is pushed down, the loud one left.
     let open = gain_at(-100.0, 0.5) - gain_at(0.0, 0.5);
     let gated = gain_at(-100.0, 0.001) - gain_at(0.0, 0.001);
-    assert!(open.abs() < 1.0, "expansion touched the loud tone by {open:.1} dB");
-    assert!(gated < -30.0, "expansion left the quiet tone at {gated:.1} dB");
+    assert!(
+        open.abs() < 1.0,
+        "expansion touched the loud tone by {open:.1} dB"
+    );
+    assert!(
+        gated < -30.0,
+        "expansion left the quiet tone at {gated:.1} dB"
+    );
 }
 
 #[test]
@@ -605,12 +647,21 @@ fn the_band_tone_and_tilt_shape_the_band() {
         level::to_db(magnitude_at(&out[12_000..], hz, GATE_RATE) / 0.1)
     };
     let bass = gain(&[(band(0, B_BASS), 12.0)], 60.0) - gain(&[], 60.0);
-    assert!((bass - 12.0).abs() < 1.5, "Bass +12 lifted 60 Hz by {bass:.1} dB");
+    assert!(
+        (bass - 12.0).abs() < 1.5,
+        "Bass +12 lifted 60 Hz by {bass:.1} dB"
+    );
     let treble = gain(&[(band(0, B_TREBLE), -12.0)], 15_000.0) - gain(&[], 15_000.0);
-    assert!((treble + 12.0).abs() < 1.5, "Treble −12 cut 15 kHz by {treble:.1} dB");
+    assert!(
+        (treble + 12.0).abs() < 1.5,
+        "Treble −12 cut 15 kHz by {treble:.1} dB"
+    );
     let low = gain(&[(band(0, B_TILT), 12.0)], 60.0) - gain(&[], 60.0);
     let high = gain(&[(band(0, B_TILT), 12.0)], 15_000.0) - gain(&[], 15_000.0);
-    assert!(low < -4.5 && high > 4.5, "a +12 tilt moved 60 Hz {low:.1} dB and 15 kHz {high:.1} dB");
+    assert!(
+        low < -4.5 && high > 4.5,
+        "a +12 tilt moved 60 Hz {low:.1} dB and 15 kHz {high:.1} dB"
+    );
 }
 
 #[test]
@@ -629,17 +680,29 @@ fn level_mix_and_balance_act_per_band() {
     };
     let (unity, _) = run(&[]);
     let (silenced, _) = run(&[(band(0, B_LEVEL), -60.0)]);
-    assert!(silenced < 1e-9, "the bottom of Level is not silence: {silenced:e}");
+    assert!(
+        silenced < 1e-9,
+        "the bottom of Level is not silence: {silenced:e}"
+    );
     let (lifted, _) = run(&[(band(0, B_LEVEL), 12.0)]);
     assert!((level::to_db(lifted / unity) - 12.0).abs() < 0.1);
     let (left, right) = run(&[(band(0, B_BALANCE), 100.0)]);
-    assert!(left < 1e-9 && (right / unity - 1.0).abs() < 1e-3, "{left} / {right}");
+    assert!(
+        left < 1e-9 && (right / unity - 1.0).abs() < 1e-3,
+        "{left} / {right}"
+    );
     // A band's own mix at nothing is its own dry, delayed to line up.
-    let mut all = vec![(band(0, B_MIX), 0.0), (band(0, B_STYLE), style("Wave Fold"))];
+    let mut all = vec![
+        (band(0, B_MIX), 0.0),
+        (band(0, B_STYLE), style("Wave Fold")),
+    ];
     all.push((band(0, B_DRIVE), 18.0));
     let mut device = saturator(&all);
     let out = render(&mut device, &input, 480);
-    assert!(third_db(&out[12_000..], 500.0) < -80.0, "Mix 0 still folded");
+    assert!(
+        third_db(&out[12_000..], 500.0) < -80.0,
+        "Mix 0 still folded"
+    );
 }
 
 #[test]
@@ -658,15 +721,24 @@ fn drive_balance_and_mid_side_drive_each_side_apart() {
     };
     let mut device = saturator(&edits(0.0));
     let (left, right) = render_stereo(&mut device, &tone, &tone, 480);
-    let (hot, cool) = (third_db(&left[12_000..], 300.0), third_db(&right[12_000..], 300.0));
+    let (hot, cool) = (
+        third_db(&left[12_000..], 300.0),
+        third_db(&right[12_000..], 300.0),
+    );
     assert!(hot > cool + 10.0, "left {hot:.1} dB, right {cool:.1} dB");
     // Mid/side: the middle (L = R) is driven hard, the sides (L = −R) gently.
     let mut device = saturator(&edits(1.0));
     let (middle, _) = render_stereo(&mut device, &tone, &tone, 480);
     let mut device = saturator(&edits(1.0));
     let (side, _) = render_stereo(&mut device, &tone, &negated, 480);
-    let (middle, side) = (third_db(&middle[12_000..], 300.0), third_db(&side[12_000..], 300.0));
-    assert!(middle > side + 10.0, "middle {middle:.1} dB, sides {side:.1} dB");
+    let (middle, side) = (
+        third_db(&middle[12_000..], 300.0),
+        third_db(&side[12_000..], 300.0),
+    );
+    assert!(
+        middle > side + 10.0,
+        "middle {middle:.1} dB, sides {side:.1} dB"
+    );
 }
 
 #[test]
@@ -715,7 +787,10 @@ fn the_character_pushes_a_style_harder_without_making_it_louder() {
     };
     let (gentle, gentle_level) = run(0.0);
     let (hard, hard_level) = run(100.0);
-    assert!(hard > gentle + 6.0, "character 100 made {hard:.1} dB of third against {gentle:.1}");
+    assert!(
+        hard > gentle + 6.0,
+        "character 100 made {hard:.1} dB of third against {gentle:.1}"
+    );
     let louder = level::to_db(hard_level / gentle_level);
     assert!(louder.abs() < 3.0, "and its level moved {louder:.1} dB");
 }
@@ -731,7 +806,13 @@ fn the_default_oversampling_keeps_aliases_under_ninety_decibels() {
     let output = render(&mut device, &input, 480);
     let worst = crate::testing::worst_alias_db(&output[16_384..], tone);
     assert!(worst < -90.0, "Harmonics: aliases at {worst:.1} dB");
-    for name in ["Valve Glow", "Reel Hint", "Reel Clean", "Soft Clip Light", "Soft Clip Firm"] {
+    for name in [
+        "Valve Glow",
+        "Reel Hint",
+        "Reel Clean",
+        "Soft Clip Light",
+        "Soft Clip Firm",
+    ] {
         let mut device = saturator(&[(band(0, B_STYLE), style(name))]);
         let output = render(&mut device, &input, 480);
         let worst = crate::testing::worst_alias_db(&output[16_384..], tone);
@@ -794,7 +875,11 @@ fn the_latency_declared_is_the_latency_measured_at_every_setting() {
 
 /// A one-tap impulse of `gain`, as a producer's file.
 fn one_tap(gain: f32) -> Arc<SampleData> {
-    Arc::new(SampleData::from_lanes(vec![gain; 1], vec![gain; 1], GATE_RATE))
+    Arc::new(SampleData::from_lanes(
+        vec![gain; 1],
+        vec![gain; 1],
+        GATE_RATE,
+    ))
 }
 
 /// The state bytes for these convolution corners, the steps at their defaults.
@@ -824,11 +909,17 @@ fn the_convolution_stage_blends_four_impulses_across_its_pad() {
     };
     let file = run(0.0);
     for (wet, plain) in file.iter().zip(&dry) {
-        assert!((wet - 0.5 * plain).abs() < 1e-9, "the file's one tap is not a gain of a half");
+        assert!(
+            (wet - 0.5 * plain).abs() < 1e-9,
+            "the file's one tap is not a gain of a half"
+        );
     }
     let echoes = run(100.0);
     assert!(
-        echoes.iter().zip(&dry).any(|(a, b)| (a - 0.5 * b).abs() > 1e-3),
+        echoes
+            .iter()
+            .zip(&dry)
+            .any(|(a, b)| (a - 0.5 * b).abs() > 1e-3),
         "corner B played corner A's impulse"
     );
     let halfway = run(50.0);
@@ -843,7 +934,11 @@ fn the_convolution_width_narrows_to_mono_and_the_order_swaps() {
     let tone = sine(300.0, 0.5, 12_000, GATE_RATE);
     let quiet: Vec<f64> = tone.iter().map(|x| 0.3 * x).collect();
     // Width 0: one channel's worth in both.
-    let mut device = saturator(&[(CONVOLUTION, 1.0), (CONVOLUTION_MIX, 100.0), (CONVOLUTION_WIDTH, 0.0)]);
+    let mut device = saturator(&[
+        (CONVOLUTION, 1.0),
+        (CONVOLUTION_MIX, 100.0),
+        (CONVOLUTION_WIDTH, 0.0),
+    ]);
     device.load_sample(0, Some(one_tap(1.0)));
     assert!(device.load_state(&corners([USER_IMPULSE, NO_IMPULSE, NO_IMPULSE, NO_IMPULSE])));
     let (left, right) = render_stereo(&mut device, &tone, &quiet, 480);
@@ -865,7 +960,12 @@ fn the_convolution_width_narrows_to_mono_and_the_order_swaps() {
         let out = render(&mut device, &tone, 480);
         third_db(&out[6_000..], 300.0)
     };
-    assert!(third(1.0) < third(0.0) - 10.0, "first {:.1}, after {:.1}", third(1.0), third(0.0));
+    assert!(
+        third(1.0) < third(0.0) - 10.0,
+        "first {:.1}, after {:.1}",
+        third(1.0),
+        third(0.0)
+    );
 }
 
 #[test]
@@ -884,14 +984,26 @@ fn the_post_filter_sings_past_full_resonance() {
         render(&mut device, &kick, 480)
     };
     let damped = run(60.0);
-    assert!(rms_db(&damped[48_000..]) < -100.0, "a damped filter rang on");
+    assert!(
+        rms_db(&damped[48_000..]) < -100.0,
+        "a damped filter rang on"
+    );
     let singing = run(100.0);
     let tail = &singing[48_000..];
-    assert!(rms_db(tail) > -40.0, "at full resonance it fell to {:.1} dB", rms_db(tail));
+    assert!(
+        rms_db(tail) > -40.0,
+        "at full resonance it fell to {:.1} dB",
+        rms_db(tail)
+    );
     assert!(magnitude_at(tail, 1_000.0, GATE_RATE) > 4.0 * magnitude_at(tail, 1_500.0, GATE_RATE));
     // Below resonance it is a low-pass.
     let low = |hz: f64| {
-        let mut device = saturator(&[(FILTER_ON, 1.0), (FILTER_CUTOFF, 1_000.0), (FILTER_RESONANCE, 0.0), (DYNAMICS, 0.0)]);
+        let mut device = saturator(&[
+            (FILTER_ON, 1.0),
+            (FILTER_CUTOFF, 1_000.0),
+            (FILTER_RESONANCE, 0.0),
+            (DYNAMICS, 0.0),
+        ]);
         let input = sine(hz, 0.05, 24_000, GATE_RATE);
         let out = render(&mut device, &input, 480);
         magnitude_at(&out[12_000..], hz, GATE_RATE)
@@ -912,14 +1024,19 @@ fn the_air_stage_lifts_the_top_and_its_link_moves_both() {
     };
     let top = gain(&[(AIR_ON, 1.0), (AIR_TOP, 100.0)], 14_000.0) - gain(&[], 14_000.0);
     let body = gain(&[(AIR_ON, 1.0), (AIR_BODY, 100.0)], 3_500.0) - gain(&[], 3_500.0);
-    let bass = gain(&[(AIR_ON, 1.0), (AIR_TOP, 100.0), (AIR_BODY, 100.0)], 100.0)
-        - gain(&[], 100.0);
+    let bass =
+        gain(&[(AIR_ON, 1.0), (AIR_TOP, 100.0), (AIR_BODY, 100.0)], 100.0) - gain(&[], 100.0);
     assert!(top > 3.0, "Air Top lifted 14 kHz by {top:.1} dB");
     assert!(body > 3.0, "Air Body lifted 3.5 kHz by {body:.1} dB");
     assert!(bass.abs() < 0.5, "the air moved the bass by {bass:.2} dB");
     // ⛔ Linked, the top follows the body whatever the top is set to.
     let linked = gain(
-        &[(AIR_ON, 1.0), (AIR_BODY, 100.0), (AIR_TOP, 0.0), (AIR_LINK, 1.0)],
+        &[
+            (AIR_ON, 1.0),
+            (AIR_BODY, 100.0),
+            (AIR_TOP, 0.0),
+            (AIR_LINK, 1.0),
+        ],
         14_000.0,
     ) - gain(&[], 14_000.0);
     assert!(linked > 3.0, "linked, the top moved by {linked:.1} dB");
@@ -928,15 +1045,26 @@ fn the_air_stage_lifts_the_top_and_its_link_moves_both() {
 #[test]
 fn auto_gain_matches_the_level_it_was_given_and_the_limiter_holds_its_ceiling() {
     let input = sine(200.0, 0.1, 96_000, GATE_RATE);
-    let mut device = saturator(&[(DRIVE, 30.0), (AUTO_GAIN, 1.0), (band(0, B_STYLE), style("Heavy Stack"))]);
+    let mut device = saturator(&[
+        (DRIVE, 30.0),
+        (AUTO_GAIN, 1.0),
+        (band(0, B_STYLE), style("Heavy Stack")),
+    ]);
     let out = render(&mut device, &input, 480);
     let difference = rms_db(&out[72_000..]) - rms_db(&input[72_000..]);
     assert!(difference.abs() < 1.0, "matched to {difference:.2} dB");
     let loud = sine(200.0, 0.9, 24_000, GATE_RATE);
-    let mut device = saturator(&[(OUTPUT, 12.0), (LIMITER, 1.0), (band(0, B_STYLE), style("Soft Clip Firm"))]);
+    let mut device = saturator(&[
+        (OUTPUT, 12.0),
+        (LIMITER, 1.0),
+        (band(0, B_STYLE), style("Soft Clip Firm")),
+    ]);
     let out = render(&mut device, &loud, 480);
     let ceiling = level::from_db(-0.3);
-    assert!(out.iter().all(|s| s.abs() <= ceiling + 1e-12), "the limiter let a peak through");
+    assert!(
+        out.iter().all(|s| s.abs() <= ceiling + 1e-12),
+        "the limiter let a peak through"
+    );
     assert!(out[12_000..].iter().fold(0.0_f64, |a, s| a.max(s.abs())) > 0.9 * ceiling);
 }
 
@@ -986,7 +1114,11 @@ fn an_lfo_moves_its_target_in_the_audio() {
     let (low, high) = levels
         .iter()
         .fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(*v), hi.max(*v)));
-    assert!(high - low > 24.0, "the LFO moved the output by {:.1} dB", high - low);
+    assert!(
+        high - low > 24.0,
+        "the LFO moved the output by {:.1} dB",
+        high - low
+    );
 }
 
 #[test]
@@ -1009,22 +1141,39 @@ fn midi_in_the_block_moves_the_controls_it_is_routed_to() {
     };
     let lift = |out: &[f64]| rms_db(&out[19_200..28_800]) - rms_db(&out[2_400..9_600]);
     let mut device = routed(0.0, 0.0);
-    let out = render_with_notes(&mut device, &input, 480, &[(9_600, NoteMessage::on(60, 1.0))]);
-    assert!((lift(&out) - 9.0).abs() < 0.5, "velocity lifted it {:.1} dB", lift(&out));
+    let out = render_with_notes(
+        &mut device,
+        &input,
+        480,
+        &[(9_600, NoteMessage::on(60, 1.0))],
+    );
+    assert!(
+        (lift(&out) - 9.0).abs() < 0.5,
+        "velocity lifted it {:.1} dB",
+        lift(&out)
+    );
     let mut device = routed(4.0, 74.0);
     let turn = NoteMessage::Channel(Expression::Controller {
         controller: 74,
         value: 127,
     });
     let out = render_with_notes(&mut device, &input, 480, &[(9_600, turn)]);
-    assert!((lift(&out) - 9.0).abs() < 0.5, "CC 74 lifted it {:.1} dB", lift(&out));
+    assert!(
+        (lift(&out) - 9.0).abs() < 0.5,
+        "CC 74 lifted it {:.1} dB",
+        lift(&out)
+    );
     let mut device = routed(1.0, 0.0);
     let bend = NoteMessage::Channel(Expression::Bend {
         semitones: -2.0,
         position: -0.5,
     });
     let out = render_with_notes(&mut device, &input, 480, &[(9_600, bend)]);
-    assert!((lift(&out) + 4.5).abs() < 0.5, "the wheel moved it {:.1} dB", lift(&out));
+    assert!(
+        (lift(&out) + 4.5).abs() < 0.5,
+        "the wheel moved it {:.1} dB",
+        lift(&out)
+    );
 }
 
 #[test]
@@ -1047,13 +1196,24 @@ fn an_envelope_rises_on_a_note_and_falls_on_its_release() {
         &mut device,
         &input,
         480,
-        &[(9_600, NoteMessage::on(60, 0.7)), (24_000, NoteMessage::off(60))],
+        &[
+            (9_600, NoteMessage::on(60, 0.7)),
+            (24_000, NoteMessage::off(60)),
+        ],
     );
     let before = rms_db(&out[2_400..9_600]);
     let held = rms_db(&out[14_400..24_000]);
     let after = rms_db(&out[36_000..48_000]);
-    assert!((held - before - 9.0).abs() < 0.5, "held: {:.1} dB up", held - before);
-    assert!((after - before).abs() < 0.5, "released: {:.1} dB off", after - before);
+    assert!(
+        (held - before - 9.0).abs() < 0.5,
+        "held: {:.1} dB up",
+        held - before
+    );
+    assert!(
+        (after - before).abs() < 0.5,
+        "released: {:.1} dB off",
+        after - before
+    );
 }
 
 #[test]
@@ -1077,7 +1237,10 @@ fn a_follower_rides_the_level_it_follows() {
         level::to_db(magnitude_at(&out[12_000..], 500.0, GATE_RATE) / amplitude)
     };
     let squeeze = gain_at(0.5) - gain_at(0.01);
-    assert!(squeeze < -8.0, "the follower moved the loud tone only {squeeze:.1} dB further");
+    assert!(
+        squeeze < -8.0,
+        "the follower moved the loud tone only {squeeze:.1} dB further"
+    );
 }
 
 #[test]
@@ -1128,14 +1291,23 @@ fn its_own_data_round_trips_and_a_bad_block_is_refused() {
     assert!(device.load_state(&bytes));
     assert_eq!(device.modulation.steps[2][5], steps[2][5]);
     assert_eq!(device.impulses, [3, NO_IMPULSE, USER_IMPULSE, 0]);
-    assert!(!device.load_state(&bytes[..bytes.len() - 1]), "a short block was taken");
+    assert!(
+        !device.load_state(&bytes[..bytes.len() - 1]),
+        "a short block was taken"
+    );
     let mut wrong = bytes.clone();
     wrong[0] = b'X';
-    assert!(!device.load_state(&wrong), "a block with no magic was taken");
+    assert!(
+        !device.load_state(&wrong),
+        "a block with no magic was taken"
+    );
     let mut far = bytes;
     let last = far.len() - 1;
     far[last] = 200;
-    assert!(!device.load_state(&far), "an impulse past the generated list was taken");
+    assert!(
+        !device.load_state(&far),
+        "an impulse past the generated list was taken"
+    );
 }
 
 #[test]
@@ -1153,14 +1325,26 @@ fn a_randomise_is_the_seeds_and_never_the_harmonics() {
 #[test]
 fn the_readings_report_the_input_the_output_and_each_band() {
     let input = two_tones(24_000);
-    let mut device = saturator(&[(BANDS, 3.0), (CROSSOVER_1, 1_000.0), (CROSSOVER_1 + 1, 4_000.0)]);
+    let mut device = saturator(&[
+        (BANDS, 3.0),
+        (CROSSOVER_1, 1_000.0),
+        (CROSSOVER_1 + 1, 4_000.0),
+    ]);
     let _ = render(&mut device, &input, 480);
     let mut readings = [0.0_f32; READINGS];
     assert!(device.readings(&mut readings));
-    assert!((readings[0] + 4.4).abs() < 1.5, "input read {} dB", readings[0]);
+    assert!(
+        (readings[0] + 4.4).abs() < 1.5,
+        "input read {} dB",
+        readings[0]
+    );
     // The 200 Hz tone in the first band, the 5 kHz one in the third.
     for band_index in [0, 2] {
-        assert!(readings[2 + band_index] > -12.0, "band {band_index} read {}", readings[2 + band_index]);
+        assert!(
+            readings[2 + band_index] > -12.0,
+            "band {band_index} read {}",
+            readings[2 + band_index]
+        );
     }
     assert!(readings[5] <= -119.0, "an unused band read {}", readings[5]);
 }

@@ -5415,8 +5415,11 @@ fn the_saturators_allocate_nothing_on_any_path() {
             device.process(&mut frame);
         }
     };
-    for (type_id, steps) in [("saturator", saturator), ("drive", drive), ("tube_saturator", tube)]
-    {
+    for (type_id, steps) in [
+        ("saturator", saturator),
+        ("drive", drive),
+        ("tube_saturator", tube),
+    ] {
         let spec = registry::find(type_id).expect("on the roster");
         let mut device: Box<dyn StockDevice> =
             registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");

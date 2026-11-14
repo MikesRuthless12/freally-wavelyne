@@ -618,42 +618,159 @@ pub(crate) const fn target(index: usize) -> Target {
 // ── The specs ────────────────────────────────────────────────────────────────────────────────
 
 /// A percentage.
-const fn percent(id: &'static str, name: &'static str, min: f64, max: f64, default: f64) -> ParamSpec {
+const fn percent(
+    id: &'static str,
+    name: &'static str,
+    min: f64,
+    max: f64,
+    default: f64,
+) -> ParamSpec {
     ParamSpec::new(id, name, Unit::Percent, min, max, default, Taper::Linear, 0)
 }
 
 /// Decibels.
-const fn decibels(id: &'static str, name: &'static str, min: f64, max: f64, default: f64) -> ParamSpec {
-    ParamSpec::new(id, name, Unit::Decibels, min, max, default, Taper::Linear, 1)
+const fn decibels(
+    id: &'static str,
+    name: &'static str,
+    min: f64,
+    max: f64,
+    default: f64,
+) -> ParamSpec {
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Decibels,
+        min,
+        max,
+        default,
+        Taper::Linear,
+        1,
+    )
 }
 
 /// Hertz, logarithmic.
-const fn hertz(id: &'static str, name: &'static str, min: f64, max: f64, default: f64) -> ParamSpec {
-    ParamSpec::new(id, name, Unit::Hertz, min, max, default, Taper::Logarithmic, 0)
+const fn hertz(
+    id: &'static str,
+    name: &'static str,
+    min: f64,
+    max: f64,
+    default: f64,
+) -> ParamSpec {
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Hertz,
+        min,
+        max,
+        default,
+        Taper::Logarithmic,
+        0,
+    )
 }
 
 /// Milliseconds, squared, from zero.
 const fn millis(id: &'static str, name: &'static str, max: f64, default: f64) -> ParamSpec {
-    ParamSpec::new(id, name, Unit::Milliseconds, 0.0, max, default, Taper::Squared, 0)
+    ParamSpec::new(
+        id,
+        name,
+        Unit::Milliseconds,
+        0.0,
+        max,
+        default,
+        Taper::Squared,
+        0,
+    )
 }
 
 /// ⛔ **The device before the bands** — every one where it always was.
 const CLASSIC_PARAMS: [ParamSpec; 10] = [
     decibels("drive", "Drive", -12.0, 36.0, 6.0),
-    ParamSpec::new("second", "2nd", Unit::Percent, -100.0, 100.0, 25.0, Taper::Linear, 0),
-    ParamSpec::new("third", "3rd", Unit::Percent, -100.0, 100.0, 15.0, Taper::Linear, 0),
-    ParamSpec::new("fifth", "5th", Unit::Percent, -100.0, 100.0, 0.0, Taper::Linear, 0),
-    ParamSpec::new("seventh", "7th", Unit::Percent, -100.0, 100.0, 0.0, Taper::Linear, 0),
-    ParamSpec::new("bias", "Bias", Unit::Percent, -100.0, 100.0, 0.0, Taper::Linear, 0),
+    ParamSpec::new(
+        "second",
+        "2nd",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        25.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "third",
+        "3rd",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        15.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "fifth",
+        "5th",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "seventh",
+        "7th",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bias",
+        "Bias",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
     hertz("tone", "Tone", 500.0, 12_000.0, 3_000.0),
-    ParamSpec::new("dynamics", "Dynamics", Unit::Percent, 0.0, 100.0, 25.0, Taper::Linear, 0),
+    ParamSpec::new(
+        "dynamics",
+        "Dynamics",
+        Unit::Percent,
+        0.0,
+        100.0,
+        25.0,
+        Taper::Linear,
+        0,
+    ),
     decibels("output", "Output", -24.0, 12.0, 0.0),
-    ParamSpec::new("mix", "Mix", Unit::Percent, 0.0, 100.0, 100.0, Taper::Linear, 0),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
 ];
 
 /// The globals.
 const GLOBAL_PARAMS: [ParamSpec; GLOBALS - 10] = [
-    ParamSpec::new("bands", "Bands", Unit::Count, 1.0, 6.0, 1.0, Taper::Stepped, 0),
+    ParamSpec::new(
+        "bands",
+        "Bands",
+        Unit::Count,
+        1.0,
+        6.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
     hertz("crossover1", "Crossover 1", 20.0, 20_000.0, 120.0),
     hertz("crossover2", "Crossover 2", 20.0, 20_000.0, 500.0),
     hertz("crossover3", "Crossover 3", 20.0, 20_000.0, 2_000.0),

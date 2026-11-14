@@ -241,8 +241,8 @@ mod tests {
                             .any(|c| (x * kernel.negative - c).abs() < 2e-3);
                     if !corner {
                         let h = 1e-6;
-                        let numeric =
-                            (kernel.antiderivative(x + h) - kernel.antiderivative(x - h)) / (2.0 * h);
+                        let numeric = (kernel.antiderivative(x + h) - kernel.antiderivative(x - h))
+                            / (2.0 * h);
                         assert!(
                             (numeric - kernel.evaluate(x)).abs() < 1e-4,
                             "{kernel:?} at {x}: F' = {numeric}, f = {}",

@@ -59,7 +59,10 @@ fn crossover_antiderivative(signal: f64, amount: f64) -> f64 {
     if magnitude < dead {
         0.125 * signal * signal
     } else {
-        (0.5 * signal).mul_add(signal, (0.375 * dead).mul_add(dead, -0.75 * dead * magnitude))
+        (0.5 * signal).mul_add(
+            signal,
+            (0.375 * dead).mul_add(dead, -0.75 * dead * magnitude),
+        )
     }
 }
 
@@ -218,7 +221,11 @@ const CIRCUIT_TABLE: [Circuit; 7] = [
     // A triode stage: strongly asymmetric with its grid bias — mostly even harmonics, warm.
     Circuit {
         post: [band(Shape::LowShelf, 150.0, 0.7, 1.0), None],
-        ..plain(Kernel::asymmetric(Law::Curve(Curve::Tanh), 1.8, 0.6), 0.12, 0.0)
+        ..plain(
+            Kernel::asymmetric(Law::Curve(Curve::Tanh), 1.8, 0.6),
+            0.12,
+            0.0,
+        )
     },
     // A pentode stage: symmetric and harder, a second stage after it — mostly odd harmonics,
     // edgier than the triode.
@@ -499,21 +506,14 @@ impl Drive {
                 Band::high_shelf(TONE_PIVOT, 0.5, 0.5 * tilt).coefficients(rate),
             ],
             toned: tilt != 0.0,
-            low_cut: Band::high_pass(
-                self.params.get(LOW_CUT),
-                if bump { BUMP_Q } else { FLAT_Q },
-            )
-            .coefficients(rate),
+            low_cut: Band::high_pass(self.params.get(LOW_CUT), if bump { BUMP_Q } else { FLAT_Q })
+                .coefficients(rate),
             high_cut: (corner < HIGH_CUT_OFF).then(|| corner.min(0.45 * rate)),
             steep: self.params.on(STEEP),
             choice: self.params.index_at(drive_device::OVERSAMPLE),
             mix: self.params.get(drive_device::MIX) / 100.0,
             // ⛔ At the rate the envelope runs (SD24) — see `sag_pole`.
-            sag_pole: sag_pole(
-                0.030,
-                rate,
-                self.params.index_at(drive_device::OVERSAMPLE),
-            ),
+            sag_pole: sag_pole(0.030, rate, self.params.index_at(drive_device::OVERSAMPLE)),
         }
     }
 }
@@ -544,7 +544,8 @@ fn drive_channel(
             x = state.tone[1].process(x);
         }
         let hitting = (x * set.drive).powi(2);
-        state.meter = crate::filter::flush_denormal(meter_pole.mul_add(state.meter - hitting, hitting));
+        state.meter =
+            crate::filter::flush_denormal(meter_pole.mul_add(state.meter - hitting, hitting));
         *sample = x;
     }
     if set.circuit == TRANSISTOR_PAIR {
@@ -638,9 +639,9 @@ fn circuit(
     }
     let rest = row.first.evaluate(offset);
     let gain = level::from_db(row.gain_db);
-    let (second, second_gain) = row
-        .second
-        .map_or((None, 1.0), |(kernel, db)| (Some(kernel), level::from_db(db)));
+    let (second, second_gain) = row.second.map_or((None, 1.0), |(kernel, db)| {
+        (Some(kernel), level::from_db(db))
+    });
     let undo = 1.0 / (gain * second_gain);
     // ── The fatten: the drive and a compressor at the base rate ───────────────────────────────
     let drive = if set.circuit == FATTEN {
@@ -875,7 +876,10 @@ mod tests {
         let pair = |x: f64| Curve::Cubic.evaluate(crossover_stage(x * d, crossover) / 0.65) * 0.65;
         let measured = span(&mut out[settled..].iter().copied());
         let expected = span(&mut input[settled..].iter().map(|x| pair(*x)));
-        assert!((measured / expected - 1.0).abs() < 0.03, "the pair: {measured:.4} against {expected:.4}");
+        assert!(
+            (measured / expected - 1.0).abs() < 0.03,
+            "the pair: {measured:.4} against {expected:.4}"
+        );
         for (index, row) in CIRCUIT_TABLE.iter().enumerate().take(FATTEN).skip(1) {
             let mut device = drive_with(&[(CIRCUIT, at(index)), (SAG, 0.0), (DRIVE, 6.0)]);
             let out = render(&mut device, &input, 480);
@@ -900,7 +904,9 @@ mod tests {
                     .post
                     .iter()
                     .flatten()
-                    .map(|band| level::from_db(band.coefficients(rate).magnitude_db_at(1_000.0, rate)))
+                    .map(|band| {
+                        level::from_db(band.coefficients(rate).magnitude_db_at(1_000.0, rate))
+                    })
                     .product();
                 y * post / undo
             };
@@ -925,8 +931,16 @@ mod tests {
             let settled = &out[24_000..];
             harmonic_db(settled, 200.0, 2.0) - harmonic_db(settled, 200.0, 3.0)
         };
-        assert!(ratio(4.0) > 6.0, "the triode's second sat {:.1} dB over its third", ratio(4.0));
-        assert!(ratio(5.0) < -20.0, "the pentode's second sat {:.1} dB over its third", ratio(5.0));
+        assert!(
+            ratio(4.0) > 6.0,
+            "the triode's second sat {:.1} dB over its third",
+            ratio(4.0)
+        );
+        assert!(
+            ratio(5.0) < -20.0,
+            "the pentode's second sat {:.1} dB over its third",
+            ratio(5.0)
+        );
     }
 
     #[test]
@@ -947,7 +961,12 @@ mod tests {
                     .iter()
                     .zip(second)
                     .fold(0.0_f64, |w, (x, y)| w.max((x - y).abs()));
-                assert!(apart > 1.0, "{} and {} sound the same", CIRCUITS[a], CIRCUITS[b]);
+                assert!(
+                    apart > 1.0,
+                    "{} and {} sound the same",
+                    CIRCUITS[a],
+                    CIRCUITS[b]
+                );
             }
         }
         for (circuit, plain) in all.iter().enumerate() {
@@ -974,14 +993,22 @@ mod tests {
         let open = harmonic_db(&out[12_000..], 100.0, 3.0);
         // ⚠ Measured against the tone that remains: before the drive, the cut takes the tone
         // down and its harmonics with it, far more than the tone itself.
-        assert!(open - cut > 10.0, "the low cut left the harmonics: {cut:.1} against {open:.1}");
+        assert!(
+            open - cut > 10.0,
+            "the low cut left the harmonics: {cut:.1} against {open:.1}"
+        );
         let high = sine(3_000.0, 0.3, 24_000, GATE_RATE);
         let third = |tilt: f64| {
             let mut device = drive_with(&[(CIRCUIT, 2.0), (DRIVE, 12.0), (TILT, tilt)]);
             let out = render(&mut device, &high, 480);
             level::to_db(magnitude_at(&out[12_000..], 9_000.0, GATE_RATE))
         };
-        assert!(third(12.0) > third(-12.0) + 10.0, "bright {:.1}, dark {:.1}", third(12.0), third(-12.0));
+        assert!(
+            third(12.0) > third(-12.0) + 10.0,
+            "bright {:.1}, dark {:.1}",
+            third(12.0),
+            third(-12.0)
+        );
     }
 
     #[test]
@@ -1012,8 +1039,14 @@ mod tests {
         // From two octaves above the corner to three: one more octave of fall.
         let gentle = gain(0.0, 8_000.0) - gain(0.0, 4_000.0);
         let steep = gain(1.0, 8_000.0) - gain(1.0, 4_000.0);
-        assert!((gentle + 6.0).abs() < 1.5, "gentle fell {gentle:.1} dB an octave");
-        assert!((steep + 30.0).abs() < 3.0, "steep fell {steep:.1} dB an octave");
+        assert!(
+            (gentle + 6.0).abs() < 1.5,
+            "gentle fell {gentle:.1} dB an octave"
+        );
+        assert!(
+            (steep + 30.0).abs() < 3.0,
+            "steep fell {steep:.1} dB an octave"
+        );
         // ⛔ At the top of its travel it is out of the path.
         let mut device = drive_with(&LINEAR);
         let input = sine(18_000.0, 0.01, 48_000, GATE_RATE);
@@ -1064,8 +1097,15 @@ mod tests {
         };
         let (gentle, gentle_third) = run(0.0);
         let (hard, hard_third) = run(30.0);
-        assert!(hard - gentle < 12.0, "thirty decibels in made {:.1} dB more out", hard - gentle);
-        assert!(hard_third > gentle_third + 15.0, "the top was not heavy: {hard_third:.1} dB");
+        assert!(
+            hard - gentle < 12.0,
+            "thirty decibels in made {:.1} dB more out",
+            hard - gentle
+        );
+        assert!(
+            hard_third > gentle_third + 15.0,
+            "the top was not heavy: {hard_third:.1} dB"
+        );
     }
 
     #[test]
@@ -1090,7 +1130,14 @@ mod tests {
         let mut readings = [0.0_f32; READINGS];
         assert!(device.readings(&mut readings));
         // −6 dBFS peak, −9 dB RMS, driven 6 dB: about −3 dB hitting the stage.
-        assert!((readings[0] + 3.0).abs() < 1.0, "the meter read {}", readings[0]);
-        assert!((readings[1] - 1.0).abs() < f32::EPSILON, "the lamp stayed dark");
+        assert!(
+            (readings[0] + 3.0).abs() < 1.0,
+            "the meter read {}",
+            readings[0]
+        );
+        assert!(
+            (readings[1] - 1.0).abs() < f32::EPSILON,
+            "the lamp stayed dark"
+        );
     }
 }

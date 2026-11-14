@@ -23,9 +23,9 @@ mod styles;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use controls::{PARAMS, SAMPLE_SLOTS};
 #[cfg(test)]
 pub(super) use controls::COUNT;
+pub(crate) use controls::{PARAMS, SAMPLE_SLOTS};
 
 use std::sync::Arc;
 
@@ -41,14 +41,14 @@ use crate::oversample::Oversampler;
 use crate::sample::SampleData;
 
 use controls::{
-    band, AIR_BODY, AIR_LINK, AIR_ON, AIR_TOP, AUTO_GAIN, BANDS, BIAS, B_BALANCE, B_BASS, B_BLEND_X,
-    B_BLEND_Y, B_CHARACTER, B_DRIVE, B_DRIVE_BALANCE, B_DYNAMICS, B_FEEDBACK, B_FEEDBACK_FREQ,
-    B_LEVEL, B_MID, B_MIX, B_MUTE, B_ON, B_PRESENCE, B_SOLO, B_STYLE, B_STYLE_B, B_STYLE_C,
-    B_STYLE_D, B_TILT, B_TILT_FREQ, B_TREBLE, CHANNELS as CHANNEL_MODE, CONVOLUTION,
-    CONVOLUTION_MIX, CONVOLUTION_WIDTH, CONVOLUTION_X, CONVOLUTION_Y, CROSSOVER_1,
-    CROSSOVER_MODE, DRIVE, DYNAMICS, ENDLESS, FIFTH, FILTER_CUTOFF, FILTER_DRIVE, FILTER_ON,
-    FILTER_RESONANCE, INPUT, LIMITER, MAX_BANDS, MIX, ORDER, OUTPUT, OVERSAMPLE, PAN, SECOND,
-    SEVENTH, SLOPE, THIRD, TONE,
+    band, AIR_BODY, AIR_LINK, AIR_ON, AIR_TOP, AUTO_GAIN, BANDS, BIAS, B_BALANCE, B_BASS,
+    B_BLEND_X, B_BLEND_Y, B_CHARACTER, B_DRIVE, B_DRIVE_BALANCE, B_DYNAMICS, B_FEEDBACK,
+    B_FEEDBACK_FREQ, B_LEVEL, B_MID, B_MIX, B_MUTE, B_ON, B_PRESENCE, B_SOLO, B_STYLE, B_STYLE_B,
+    B_STYLE_C, B_STYLE_D, B_TILT, B_TILT_FREQ, B_TREBLE, CHANNELS as CHANNEL_MODE, CONVOLUTION,
+    CONVOLUTION_MIX, CONVOLUTION_WIDTH, CONVOLUTION_X, CONVOLUTION_Y, CROSSOVER_1, CROSSOVER_MODE,
+    DRIVE, DYNAMICS, ENDLESS, FIFTH, FILTER_CUTOFF, FILTER_DRIVE, FILTER_ON, FILTER_RESONANCE,
+    INPUT, LIMITER, MAX_BANDS, MIX, ORDER, OUTPUT, OVERSAMPLE, PAN, SECOND, SEVENTH, SLOPE, THIRD,
+    TONE,
 };
 use crossover::Splitter;
 use modulation::{Modulation, Step, STEPS};
@@ -287,7 +287,8 @@ impl Resonant {
         let v1 = a1.mul_add(self.ic1, a2 * v3);
         let v2 = a3.mul_add(v3, a2.mul_add(self.ic1, self.ic2));
         // ⛔ The band state saturated: a loop past unity settles at a level, not at infinity.
-        self.ic1 = crate::filter::flush_denormal(2.0 * (0.5 * 2.0f64.mul_add(v1, -self.ic1)).tanh());
+        self.ic1 =
+            crate::filter::flush_denormal(2.0 * (0.5 * 2.0f64.mul_add(v1, -self.ic1)).tanh());
         self.ic2 = crate::filter::flush_denormal(2.0f64.mul_add(v2, -self.ic2));
         if self.ic1.is_finite() && self.ic2.is_finite() {
             v2
@@ -442,7 +443,10 @@ pub(crate) fn random_styles(seed: u64) -> [(usize, f64); MAX_BANDS * CORNERS] {
     let mut stream = crate::rng::stream(seed, "saturator/randomise");
     let mut out = [(0, 0.0); MAX_BANDS * CORNERS];
     for band_index in 0..MAX_BANDS {
-        for (corner, field) in [B_STYLE, B_STYLE_B, B_STYLE_C, B_STYLE_D].into_iter().enumerate() {
+        for (corner, field) in [B_STYLE, B_STYLE_B, B_STYLE_C, B_STYLE_D]
+            .into_iter()
+            .enumerate()
+        {
             // ⚠ Never the Harmonics style: a randomise is a reach for colours, and the basis
             // with its four dials is a deliberate choice.
             #[allow(clippy::cast_precision_loss)]
@@ -631,12 +635,7 @@ impl Saturator {
                 .map(|field| self.index_of(at(field)).min(STYLES.len() - 1));
             let x = self.value(at(B_BLEND_X)) / 100.0;
             let y = self.value(at(B_BLEND_Y)) / 100.0;
-            set.weights = [
-                (1.0 - x) * (1.0 - y),
-                x * (1.0 - y),
-                (1.0 - x) * y,
-                x * y,
-            ];
+            set.weights = [(1.0 - x) * (1.0 - y), x * (1.0 - y), (1.0 - x) * y, x * y];
             let drive_db = self.value(DRIVE) + self.value(at(B_DRIVE));
             let balance = self.value(at(B_DRIVE_BALANCE)) / 100.0;
             set.drive_db = if balance == 0.0 {
@@ -722,7 +721,11 @@ impl Saturator {
         let input_db = self.value(INPUT);
         let pan = self.value(PAN) / 100.0;
         let (pan_left, pan_right) = level::balance_gains(pan);
-        let input_gain = if input_db == 0.0 { 1.0 } else { level::from_db(input_db) };
+        let input_gain = if input_db == 0.0 {
+            1.0
+        } else {
+            level::from_db(input_db)
+        };
         let mut input_peak = 0.0_f64;
         for (channel, lane) in lanes.iter().enumerate() {
             let dry = &mut self.dry[channel];
@@ -813,7 +816,9 @@ impl Saturator {
             #[allow(clippy::cast_precision_loss)]
             let high = self.sample_rate * POST_FACTOR as f64;
             let filter = filter_on.then(|| {
-                let cutoff = self.value(FILTER_CUTOFF).clamp(20.0, 0.45 * self.sample_rate);
+                let cutoff = self
+                    .value(FILTER_CUTOFF)
+                    .clamp(20.0, 0.45 * self.sample_rate);
                 PostFilter {
                     g: (core::f64::consts::PI * cutoff / high).tan(),
                     k: 2.04f64.mul_add(-self.value(FILTER_RESONANCE) / 100.0, 2.0),
@@ -829,10 +834,7 @@ impl Saturator {
                 };
                 PostAir {
                     amounts: [body, top],
-                    poles: (
-                        (-1.0 / (0.001 * high)).exp(),
-                        (-1.0 / (0.040 * high)).exp(),
-                    ),
+                    poles: ((-1.0 / (0.001 * high)).exp(), (-1.0 / (0.040 * high)).exp()),
                 }
             });
             for channel in 0..CHANNELS {
@@ -1083,7 +1085,12 @@ fn run_lane(
             continue;
         }
         let target = &mut outs[corner];
-        corners[corner].run(set.styles[corner], &signal[..n], &mut target[..n], &corner_set);
+        corners[corner].run(
+            set.styles[corner],
+            &signal[..n],
+            &mut target[..n],
+            &corner_set,
+        );
         if only_first {
             blended[..n].copy_from_slice(&target[..n]);
         } else {
@@ -1370,7 +1377,9 @@ impl Saturator {
             }
             let key_part = key.map(|[key_left, key_right]| {
                 [
-                    key_left.get(at..(at + take).min(key_left.len())).unwrap_or(&[]),
+                    key_left
+                        .get(at..(at + take).min(key_left.len()))
+                        .unwrap_or(&[]),
                     key_right
                         .get(at..(at + take).min(key_right.len()))
                         .unwrap_or(&[]),

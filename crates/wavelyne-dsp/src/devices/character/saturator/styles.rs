@@ -275,7 +275,12 @@ pub(crate) const STYLES: [Voice; 35] = [
         ..voice("Reel Overload", Family::Tape, tanh(1.0, 1.0), 12.0)
     },
     // ── A plain soft clip, three strengths ───────────────────────────────────────────────────
-    voice("Soft Clip Light", Family::SoftClip, algebraic(1.0, 1.0), -6.0),
+    voice(
+        "Soft Clip Light",
+        Family::SoftClip,
+        algebraic(1.0, 1.0),
+        -6.0,
+    ),
     voice("Soft Clip Firm", Family::SoftClip, algebraic(1.0, 1.0), 0.0),
     voice("Soft Clip Hard", Family::SoftClip, algebraic(1.0, 1.0), 9.0),
     // ── Amps: nine, each with a cabinet's top and bottom ─────────────────────────────────────
@@ -536,7 +541,8 @@ fn chain(voice: &Voice, drive: f64, x: f64) -> f64 {
     let stage_gain = crate::level::from_db(voice.stage_gain_db);
     let mut y = voice.first.evaluate(drive * x + voice.bias) - voice.first.evaluate(voice.bias);
     for _ in 1..voice.stages.clamp(1, 3) {
-        y = voice.later.evaluate(stage_gain.mul_add(y, voice.bias)) - voice.later.evaluate(voice.bias);
+        y = voice.later.evaluate(stage_gain.mul_add(y, voice.bias))
+            - voice.later.evaluate(voice.bias);
     }
     y
 }
@@ -557,7 +563,11 @@ fn compensation(voice: &Voice, drive: f64) -> f64 {
     for point in 0..REFERENCE_POINTS {
         #[allow(clippy::cast_precision_loss)]
         let turn = point as f64 / REFERENCE_POINTS as f64;
-        let y = chain(voice, drive, REFERENCE * (core::f64::consts::TAU * turn).sin());
+        let y = chain(
+            voice,
+            drive,
+            REFERENCE * (core::f64::consts::TAU * turn).sin(),
+        );
         sum += y;
         squares += y * y;
     }
@@ -987,7 +997,8 @@ impl Corner {
         let h = set.harmonics;
         self.tone.set_coefficients(h.tone);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let kernel_late = crate::oversample::Oversampler::kernel_latency_at(factor).round() as usize;
+        let kernel_late =
+            crate::oversample::Oversampler::kernel_latency_at(factor).round() as usize;
         self.level_delay.set_delay(kernel_late);
         for index in 0..n {
             let sensed = self.envelope.process(input[index].abs());
@@ -1149,9 +1160,8 @@ mod tests {
                 corner.run(style, piece, slot, &set);
             }
             let span = |values: &mut dyn Iterator<Item = f64>| {
-                let (low, high) = values.fold((f64::MAX, f64::MIN), |(lo, hi), v| {
-                    (lo.min(v), hi.max(v))
-                });
+                let (low, high) =
+                    values.fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
                 high - low
             };
             let measured = span(&mut out[24_000..].iter().copied());
@@ -1163,7 +1173,10 @@ mod tests {
             );
             checked += 1;
         }
-        assert!(checked >= 6, "only {checked} styles had no voicing to test bare");
+        assert!(
+            checked >= 6,
+            "only {checked} styles had no voicing to test bare"
+        );
     }
 
     #[test]

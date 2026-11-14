@@ -276,7 +276,8 @@ fn valve_channel(
             x *= mic_gain;
         }
         let driving = (x * set.drive).powi(2);
-        valve.meter = crate::filter::flush_denormal(meter_pole.mul_add(valve.meter - driving, driving));
+        valve.meter =
+            crate::filter::flush_denormal(meter_pole.mul_add(valve.meter - driving, driving));
         *sample = x;
     }
     // ── The stages, oversampled ──────────────────────────────────────────────────────────────
@@ -523,7 +524,10 @@ mod tests {
             let db = harmonic_db(settled, 1_000.0, f64::from(order));
             assert!(db > -100.0, "harmonic {order} sat at {db:.1} dB");
         }
-        assert!(harmonic_db(settled, 1_000.0, 2.0) > -30.0, "the second is missing");
+        assert!(
+            harmonic_db(settled, 1_000.0, 2.0) > -30.0,
+            "the second is missing"
+        );
     }
 
     #[test]
@@ -538,7 +542,10 @@ mod tests {
         let (quiet, clean) = run(-12.0);
         let (loud, rich) = run(18.0);
         assert!(loud > quiet + 6.0, "louder by {:.1} dB only", loud - quiet);
-        assert!(rich > clean + 10.0, "the third went from {clean:.1} to {rich:.1} dB");
+        assert!(
+            rich > clean + 10.0,
+            "the third went from {clean:.1} to {rich:.1} dB"
+        );
         // ⛔ The single-stage setting takes the second stage out entirely.
         let mut one = tube_with(&[(STAGES, 0.0), (SECOND_STAGE, 18.0), (SAG, 0.0)]);
         let mut gone = tube_with(&[(STAGES, 0.0), (SECOND_STAGE, -12.0), (SAG, 0.0)]);
@@ -556,10 +563,16 @@ mod tests {
             level::to_db(magnitude_at(&out[12_000..], hz, GATE_RATE) / 0.001)
         };
         let at_1k = gain(1.0, 1_000.0) - gain(0.0, 1_000.0);
-        assert!((at_1k - MIC_GAIN_DB).abs() < 1.0, "the mic is {at_1k:.1} dB hotter at 1 kHz");
+        assert!(
+            (at_1k - MIC_GAIN_DB).abs() < 1.0,
+            "the mic is {at_1k:.1} dB hotter at 1 kHz"
+        );
         let lows = (gain(1.0, 80.0) - gain(0.0, 80.0)) - at_1k;
         let top = (gain(1.0, 16_000.0) - gain(0.0, 16_000.0)) - at_1k;
-        assert!(lows > 1.0 && top < -1.0, "the mic's own response: lows {lows:.1}, top {top:.1}");
+        assert!(
+            lows > 1.0 && top < -1.0,
+            "the mic's own response: lows {lows:.1}, top {top:.1}"
+        );
     }
 
     #[test]
@@ -588,9 +601,19 @@ mod tests {
         let mic = hiss(1.0);
         let line = hiss(0.0);
         let expected = HISS_DBU - FULL_SCALE_DBU;
-        assert!((mic - expected).abs() < 2.0, "the mic hissed at {mic:.1} dBFS");
-        assert!((line - (mic - MIC_GAIN_DB)).abs() < 1.0, "the line hissed at {line:.1} dBFS");
-        let mut device = tube_with(&[(CIRCUIT_NOISE, 1.0), (INPUT_TYPE, 1.0), (DRIVE, MOST_DRIVE_DB)]);
+        assert!(
+            (mic - expected).abs() < 2.0,
+            "the mic hissed at {mic:.1} dBFS"
+        );
+        assert!(
+            (line - (mic - MIC_GAIN_DB)).abs() < 1.0,
+            "the line hissed at {line:.1} dBFS"
+        );
+        let mut device = tube_with(&[
+            (CIRCUIT_NOISE, 1.0),
+            (INPUT_TYPE, 1.0),
+            (DRIVE, MOST_DRIVE_DB),
+        ]);
         let silence = vec![0.0; 9_600];
         assert!(render(&mut device, &silence, 480).iter().all(|s| *s == 0.0));
     }
@@ -609,8 +632,14 @@ mod tests {
         let cut = gain(&[(BASS, -10.0)], 40.0) - gain(&[], 40.0);
         let broad = gain(&[(BASS, -10.0)], 300.0) - gain(&[], 300.0);
         let sloped = gain(&[(BASS, 10.0)], 300.0) - gain(&[], 300.0);
-        assert!(lift > 8.0 && cut < -8.0, "bass ±10 moved 40 Hz {lift:.1} / {cut:.1} dB");
-        assert!(broad.abs() > sloped.abs() + 1.0, "the cut is not the broader: {broad:.1} / {sloped:.1}");
+        assert!(
+            lift > 8.0 && cut < -8.0,
+            "bass ±10 moved 40 Hz {lift:.1} / {cut:.1} dB"
+        );
+        assert!(
+            broad.abs() > sloped.abs() + 1.0,
+            "the cut is not the broader: {broad:.1} / {sloped:.1}"
+        );
         let treble = gain(&[(TREBLE, 10.0)], 12_000.0) - gain(&[], 12_000.0);
         assert!(treble > 8.0, "treble +10 lifted 12 kHz {treble:.1} dB");
     }
@@ -637,6 +666,10 @@ mod tests {
         let mut readings = [0.0_f32; READINGS];
         assert!(device.readings(&mut readings));
         // −9 dBFS RMS, driven 6 dB, on an +18 dBu scale: +15 dBu.
-        assert!((readings[0] - 15.0).abs() < 1.0, "the heat read {} dBu", readings[0]);
+        assert!(
+            (readings[0] - 15.0).abs() < 1.0,
+            "the heat read {} dBu",
+            readings[0]
+        );
     }
 }

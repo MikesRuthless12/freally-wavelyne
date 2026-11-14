@@ -366,7 +366,8 @@ mod tests {
     fn summed_db(count: usize, slope: usize, linear: bool, hz: f64) -> f64 {
         let mut splitter = Splitter::default();
         splitter.prepare(GATE_RATE);
-        let corners = Splitter::corners([120.0, 500.0, 2_000.0, 6_000.0, 12_000.0], count, GATE_RATE);
+        let corners =
+            Splitter::corners([120.0, 500.0, 2_000.0, 6_000.0, 12_000.0], count, GATE_RATE);
         splitter.design(corners, slope, count, linear);
         let input = crate::testing::sine(hz, 0.5, 48_000, GATE_RATE);
         let mut out = Vec::with_capacity(input.len());
@@ -421,7 +422,10 @@ mod tests {
                 }
             }
             assert!(level[1] > 0.4, "the middle band held {:.3}", level[1]);
-            assert!(level[0] < 0.1 && level[2] < 0.1, "{level:?}, linear {linear}");
+            assert!(
+                level[0] < 0.1 && level[2] < 0.1,
+                "{level:?}, linear {linear}"
+            );
         }
     }
 
@@ -440,12 +444,18 @@ mod tests {
                 splitter.split(0, piece, &mut bands, 2, false);
                 low.extend_from_slice(&bands[0][..piece.len()]);
             }
-            crate::level::to_db(crate::testing::magnitude_at(&low[12_000..], 2_000.0, GATE_RATE) / 0.5)
+            crate::level::to_db(
+                crate::testing::magnitude_at(&low[12_000..], 2_000.0, GATE_RATE) / 0.5,
+            )
         };
         let slopes: Vec<f64> = (0..4).map(fall).collect();
         for pair in slopes.windows(2) {
             assert!(pair[1] < pair[0] - 3.0, "{slopes:?}");
         }
-        assert!(slopes[3] < -24.0, "48 dB/oct fell only {:.1} dB in an octave", slopes[3]);
+        assert!(
+            slopes[3] < -24.0,
+            "48 dB/oct fell only {:.1} dB in an octave",
+            slopes[3]
+        );
     }
 }

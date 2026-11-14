@@ -25,12 +25,12 @@ use crate::device::{Context, Expression, NoteMessage, ParamSpec};
 use crate::devices::Params;
 
 use super::controls::{
-    envelope, follower, lfo, macro_control, midi, slot, target, Target, COUNT, ENVELOPES,
-    E_ATTACK, E_CURVE, E_DECAY, E_DELAY, E_HOLD, E_RANGE, E_RELEASE, E_SUSTAIN, E_THRESHOLD,
-    E_TRIGGER, FOLLOWERS, F_ATTACK, F_GAIN, F_MODE, F_RELEASE, F_SOURCE, K_POLARITY, K_VALUE,
-    LFOS, LFO_SYNC_BEATS, L_BALANCE, L_CURVE, L_MODE, L_OFFSET, L_PHASE, L_RATE, L_SMOOTH,
-    L_SNAP, L_STEPS, L_SYNC, MACROS, MAX_BANDS, MIDIS, M_CONTROLLER, M_CURVE, M_KIND, SLOTS,
-    S_AMOUNT, S_SOURCE, S_TARGET,
+    envelope, follower, lfo, macro_control, midi, slot, target, Target, COUNT, ENVELOPES, E_ATTACK,
+    E_CURVE, E_DECAY, E_DELAY, E_HOLD, E_RANGE, E_RELEASE, E_SUSTAIN, E_THRESHOLD, E_TRIGGER,
+    FOLLOWERS, F_ATTACK, F_GAIN, F_MODE, F_RELEASE, F_SOURCE, K_POLARITY, K_VALUE, LFOS,
+    LFO_SYNC_BEATS, L_BALANCE, L_CURVE, L_MODE, L_OFFSET, L_PHASE, L_RATE, L_SMOOTH, L_SNAP,
+    L_STEPS, L_SYNC, MACROS, MAX_BANDS, MIDIS, M_CONTROLLER, M_CURVE, M_KIND, SLOTS, S_AMOUNT,
+    S_SOURCE, S_TARGET,
 };
 
 /// How many steps an LFO has.
