@@ -21,6 +21,7 @@ import '../../../i18n';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import { callBackend, callBackendResult } from '../../../lib/backend';
 import { resetFaces } from '../../../state/faces';
+import { violations } from '../../../test/axe';
 import { panelParam } from '../../../test/devices';
 
 import { idsOf, type FaceLayout } from './layout';
@@ -446,5 +447,42 @@ describe('⛔ the modulation block: one undo step a gesture, built on the block 
     vi.mocked(callBackend).mockImplementation(() => new Promise(() => undefined));
     show('phaser', paramsFor('phaser', { mod_source: 6 }));
     expect(screen.queryByTestId('phaser-steps')).toBeNull();
+  });
+});
+
+describe.each(['dark', 'light'] as const)('⛔ axe over the six faces — %s theme', (theme) => {
+  afterEach(() => {
+    delete document.documentElement.dataset.theme;
+  });
+
+  // ⚠ Real timers: axe waits on its own. The readings' first read is at mount.
+  it('finds nothing on any face, its readings live', { timeout: 30_000 }, async () => {
+    document.documentElement.dataset.theme = theme;
+    readings = [-12, -6, 3, -2, 1, 0, 0, 0];
+    for (const type of Object.keys(DEVICES)) {
+      const view = show(type, paramsFor(type));
+      await settled();
+      expect(await violations(), type).toEqual([]);
+      view.unmount();
+    }
+  });
+
+  it('finds nothing in the modulation block’s editors', async () => {
+    document.documentElement.dataset.theme = theme;
+    block = {
+      pattern: [true, false],
+      drawn: [
+        { x: 0, y: -1 },
+        { x: 0.5, y: 1, law: 'sine' },
+      ],
+    };
+    show('filter', paramsFor('filter', { mod_source: 6 }));
+    await settled();
+    expect(screen.getByTestId('filter-steps')).toBeTruthy();
+    expect(screen.getByTestId('filter-pattern')).toBeTruthy();
+    expect(await violations(), 'rhythm and steps').toEqual([]);
+    fireEvent.click(screen.getByTestId('filter-tabs-modulation-lfo'));
+    expect(screen.getByTestId('filter-drawn-point-1')).toBeTruthy();
+    expect(await violations(), 'drawn cycle').toEqual([]);
   });
 });

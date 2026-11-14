@@ -10,7 +10,8 @@
  * ⛔ **A measurement, or nothing**: each takes the device's own reading, and with none (`null`)
  * draws an empty bar and a dash — never a resting value that looks live. ⚠ A bar is never the only
  * signal: the number is beside it always (colour or length alone is not a reading). Each is a
- * real `role="meter"`, its value said in words.
+ * real `role="meter"`, its value said in words — ⚠ and, before any reading, a labelled group with
+ * its dash: a meter with no value is not one (axe's `aria-required-attr`).
  *
  * ⚠ Generic: any face with a level, a modulation or a sweep to show can use them.
  */
@@ -50,12 +51,16 @@ function Window({
   return (
     <div
       className="wavelyne-fp-meter"
-      role="meter"
-      aria-label={label}
-      aria-valuemin={min}
-      aria-valuemax={max}
-      aria-valuenow={now === null ? undefined : Math.min(max, Math.max(min, now))}
-      aria-valuetext={text}
+      {...(now === null
+        ? { role: 'group' }
+        : {
+            role: 'meter',
+            'aria-valuemin': min,
+            'aria-valuemax': max,
+            'aria-valuenow': Math.min(max, Math.max(min, now)),
+            'aria-valuetext': text,
+          })}
+      aria-label={now === null ? `${label}: ${text}` : label}
       data-testid={testId}
       data-live={now !== null}
     >
