@@ -7,10 +7,15 @@
 //!   them by `Arc`: every instance plays the same tables, and the second instance costs nothing.
 //! - [`from_file`] turns a file loaded into an oscillator's slot into a table: frames of 2,048
 //!   samples, the common layout a producer's own tables use (interoperability, § F-44).
+//! - [`editor`] and [`import`]: the wavetable editor (TASK-663) — its commands, and audio, table
+//!   files of any frame size and images brought in, all off the audio thread.
+
+pub mod editor;
+pub mod import;
 
 use std::sync::{Arc, OnceLock};
 
-use wavelyne_wavetable::table::{self, factory as recipes, Fourier, Wavetable};
+use wavelyne_wavetable::table::{self, edit, factory as recipes, Fourier, Wavetable};
 
 use crate::complex::Complex;
 use crate::sample::SampleData;
@@ -80,17 +85,27 @@ pub fn factory() -> &'static Factory {
 }
 
 /// ⛔ **A file loaded into an oscillator's slot, as a table**: its channels averaged, cut into
-/// frames of 2,048 samples (at most 256), levelled as a whole. `None` for a file shorter than one
-/// frame or with anything not a number in it.
+/// frames of 2,048 samples (at most 256), levelled as a whole — the path the editor's export
+/// plays by too (`Frames::build`), so an edited table sounds as it was edited. ⚠ A file shorter
+/// than one frame can only be one cycle, so it is one: resampled to a frame (TASK-663). `None` for
+/// a file too short to be a cycle (`import::MIN_SIZE`) or with anything not a number in it.
 #[must_use]
 pub fn from_file(sample: &SampleData) -> Option<Wavetable> {
-    let (left, right) = (sample.lane(0), sample.lane(1));
-    let mono: Vec<f32> = if right.len() == left.len() {
-        left.iter().zip(right).map(|(l, r)| 0.5 * (l + r)).collect()
-    } else {
-        left.to_vec()
-    };
-    table::from_samples(&mono, &mut Fft::default())
+    let mono = import::mono(sample);
+    let mut fft = Fft::default();
+    if mono.len() < table::FRAME {
+        let cycle = edit::import::import(
+            &mono,
+            sample.source_rate(),
+            edit::import::Method::SingleCycle,
+            None,
+            1,
+            &mut fft,
+        )
+        .ok()?;
+        return Some(cycle.build(&mut fft));
+    }
+    table::from_samples(&mono, &mut fft)
 }
 
 #[cfg(test)]
@@ -144,7 +159,27 @@ mod tests {
         let sample = SampleData::from_lanes(lane.clone(), lane, 48_000.0);
         let built = from_file(&sample).expect("three frames");
         assert_eq!(built.frames(), 3);
-        let short = SampleData::from_lanes(vec![0.1; 100], vec![0.1; 100], 48_000.0);
+        let short = SampleData::from_lanes(vec![0.1; 10], vec![0.1; 10], 48_000.0);
         assert!(from_file(&short).is_none());
+    }
+
+    #[test]
+    fn a_file_shorter_than_a_frame_plays_as_one_cycle() {
+        // ⛔ TASK-663: a single cycle of any length dropped on the slot is a one-frame table at
+        // its own shape, not silence.
+        let cycle: Vec<f32> = (0..600)
+            .map(|n| {
+                #[allow(clippy::cast_possible_truncation)]
+                let value = (0.9 * (core::f64::consts::TAU * f64::from(n) / 600.0).sin()) as f32;
+                value
+            })
+            .collect();
+        let sample = SampleData::from_lanes(cycle.clone(), cycle, 44_100.0);
+        let built = from_file(&sample).expect("one cycle");
+        assert_eq!(built.frames(), 1);
+        // A sine: a quarter of the way through, its peak (levelled to one).
+        let read = built.read(0, 0, 0, 0.0, 0.25);
+        assert!((read - 1.0).abs() < 1e-3, "{read}");
+        assert!(built.read(0, 0, 0, 0.0, 0.5).abs() < 1e-3);
     }
 }

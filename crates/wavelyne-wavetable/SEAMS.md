@@ -62,7 +62,7 @@ with it, and every index that reads them is computed.
 | `Sample` | `params/kinds.rs` | **TASK-664** | empty |
 | `Granular` | `params/kinds.rs` | **TASK-665** | empty |
 | `Spectral` | `params/kinds.rs` | **TASK-666** | empty |
-| `Editor` | `params/kinds.rs` | **TASK-663** | empty |
+| `Editor` | `params/kinds.rs` | **TASK-663** | empty — the editor runs off the audio thread and has no control |
 | `Sequencing` | `params/sequencing.rs` | **TASK-670** | empty |
 | `Effects` | `params/sequencing.rs` | **TASK-671** | empty |
 | `Tuning` | `params/tuning.rs` | **TASK-672** | empty |
@@ -114,7 +114,7 @@ file slot (below).
 | tag | type | file | owner |
 |---|---|---|---|
 | `MTRX` | `Matrix` | `modulation/matrix.rs` | core; TASK-669 grows it |
-| `TBLS` | `Tables` | `state/sections/tables.rs` | TASK-663 |
+| `TBLS` | `Tables` | `state/sections/tables.rs` | TASK-663 (built: each oscillator's `Recipe`) |
 | `LFOS` | `Lfos` | `state/sections/lfos.rs` | TASK-669 |
 | `ENVS` | `Envelopes` | `state/sections/envelopes.rs` | TASK-669 |
 | `SMPL` | `SampleZones` | `state/sections/sample.rs` | TASK-664 |
@@ -266,9 +266,18 @@ aliasing at 48 kHz across the keyboard (`a_saw_keeps_its_aliases_under_minus_nin
 - **Factory tables** (`table/factory.rs`): written in code; TASK-673 appends to `NAMES` (the
   selector's "From File" is index 0, so the list grows at its end for ever) and adds its
   recipes. The device builds them once per process (`devices::wavetable::tables::factory`).
-- **The editor** (TASK-663): a drawn, formula-filled or imported table is a file in the
-  project (exported, then loaded through the oscillator's slot), never samples in the blob; its
-  recipe (formula text, harmonic edits) can go in `TBLS`.
+- **The editor** (TASK-663, built): `table::edit` — the table being edited (`edit::Frames`,
+  32-bit floats, keyframes marked) and every operation as a pure function: `draw` (points and
+  curves, grid tools, nudge, mirror), `formula` (⛔ a bounded math expression, never a script),
+  `spectrum` (each harmonic's magnitude and phase), `morph` (five ways between keyframes),
+  `process` (one frame or the table), `import` (pitch-detected cycles, resynthesis, a spectral
+  split, any frame size resampled, a single cycle), `image`, and `wav` (the export, and a
+  file's frame-size marker). The device's `tables::editor::TableEditor` runs them as
+  serialisable `Command`s for the face, with undo; `tables::import` brings decoded audio in
+  with `wavelyne-studio`'s YIN. A finished table is a file in the project (`export_wav`, then
+  loaded through the oscillator's slot — built by the same path, so it plays to the bit as
+  edited), never samples in the blob; its recipe (formula, drawing, keyframes, morph) is `TBLS`
+  (`state::Recipe`), for the editor to open it again.
 
 ## What every builder keeps green
 

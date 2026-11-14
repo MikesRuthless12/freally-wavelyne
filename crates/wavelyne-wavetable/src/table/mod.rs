@@ -22,8 +22,15 @@
 //! one FFT, `wavelyne_dsp::fft`, handed in by the device. A table reaches a voice as an
 //! `Arc<Wavetable>` through `Engine::set_table`, called off the audio thread; the audio thread
 //! only reads it, and never drops the last reference.
+//!
+//! ## The editor (TASK-663)
+//!
+//! [`edit`]: drawing, formulas, harmonic bins, morphs, processing, audio and image import, and the
+//! export — every operation a pure function over the table being edited ([`edit::Frames`]), off
+//! the audio thread. A finished table reaches the oscillator as a file in its slot.
 
 pub mod build;
+pub mod edit;
 pub mod factory;
 
 pub use build::{build, from_samples, Fourier, Harmonics, Normalise, HARMONICS};

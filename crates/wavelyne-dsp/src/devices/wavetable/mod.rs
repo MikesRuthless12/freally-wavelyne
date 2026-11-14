@@ -63,8 +63,9 @@ use crate::devices::Params;
 use crate::sample::{SampleData, SampleSlot};
 
 /// ⛔ The file slots: each oscillator's own table, read when its *Table* selector is on
-/// "From File" (⚠ a producer's own `.wav` in the common layout, frames of 2,048 samples); then the
-/// effects racks' four impulse files (TASK-671), which a convolver plays as "Own Impulse 1-4".
+/// "From File" (⚠ a producer's own `.wav` in the common layout, frames of 2,048 samples, a single
+/// cycle shorter than a frame, or a table the editor exported — `tables::editor`, TASK-663); then
+/// the effects racks' four impulse files (TASK-671), which a convolver plays as "Own Impulse 1-4".
 /// ⚠ A slot is stored by its id, and routed by its id ([`StockDevice::load_sample`]).
 pub const SAMPLE_SLOTS: &[SampleSlot] = &[
     SampleSlot::new("osc1_table", "Osc 1 Table"),
@@ -283,6 +284,9 @@ impl StockDevice for Wavetable {
         // ⛔ TASK-671: the racks, built here and installed.
         self.racks = read.rack;
         self.install_racks();
+        // ⚠ `TBLS` (the editor's recipes, TASK-663) is the face's, to open a table as it was
+        // made: the tables themselves play from the oscillators' slots, so the sound reads
+        // nothing of it — decoding it whole above is its check.
         true
     }
 

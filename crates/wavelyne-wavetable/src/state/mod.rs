@@ -32,8 +32,8 @@ mod sections;
 /// ⛔ The effects racks' data: [`Rack`]'s chains, modules and routes (TASK-671).
 pub use sections::rack;
 pub use sections::{
-    Arpeggios, Clips, Envelopes, Granular, Layers, Lfos, Rack, SampleZones, SectionError, Spectral,
-    Tables, TuningData,
+    Arpeggios, Clips, Drawing, Envelopes, FormulaText, Granular, Layers, Lfos, Rack, Recipe,
+    SampleZones, SectionError, Spectral, Tables, TuningData,
 };
 
 use crate::modulation::Matrix;
