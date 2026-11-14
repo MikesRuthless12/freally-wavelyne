@@ -1907,12 +1907,7 @@ mod tests {
         // LFO at 2 Hz does — and not as the free rate it leaves behind.
         let quarter = 5.0; // Free, 1/16, 1/8T, 1/8, 1/4T, 1/4, …
         let sweep = |extra: (usize, f64)| -> Vec<f64> {
-            let mut device = wet(&[
-                (SWEEP, 2.0),
-                (SWEEP_DEPTH, 100.0),
-                (RESONANCE, 60.0),
-                extra,
-            ]);
+            let mut device = wet(&[(SWEEP, 2.0), (SWEEP_DEPTH, 100.0), (RESONANCE, 60.0), extra]);
             let (left, right) = crate::testing::host_signal(48_000);
             let (mut l, r) = render_stereo(device.as_mut(), &left, &right, 480);
             l.extend_from_slice(&r);
@@ -2075,7 +2070,8 @@ mod tests {
             ),
         ];
         for (type_id, settings) in cases {
-            let mut device = registry::build_with(type_id, &settings, GATE_RATE, 128).expect("built");
+            let mut device =
+                registry::build_with(type_id, &settings, GATE_RATE, 128).expect("built");
             let (left, right) = crate::testing::host_signal(48_000);
             let started = std::time::Instant::now();
             let _ = render_stereo(device.as_mut(), &left, &right, 128);

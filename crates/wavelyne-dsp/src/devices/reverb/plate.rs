@@ -1480,7 +1480,11 @@ mod tests {
             let at = |answer: &[f64]| crate::testing::magnitude_at(answer, hz, GATE_RATE);
             20.0 * (at(&cut) / at(&flat)).log10()
         };
-        assert!((db(8_000.0) - -18.0).abs() < 1.5, "8 kHz moved {:.2} dB", db(8_000.0));
+        assert!(
+            (db(8_000.0) - -18.0).abs() < 1.5,
+            "8 kHz moved {:.2} dB",
+            db(8_000.0)
+        );
         assert!(db(1_000.0).abs() < 1.0, "1 kHz moved {:.2} dB", db(1_000.0));
     }
 
@@ -1508,7 +1512,10 @@ mod tests {
         let best = (0..=1_200)
             .max_by(|a, b| likeness(*a).total_cmp(&likeness(*b)))
             .expect("lags to try");
-        assert!((432..=720).contains(&best), "the copy lined up at {best} samples");
+        assert!(
+            (432..=720).contains(&best),
+            "the copy lined up at {best} samples"
+        );
     }
 
     #[test]
