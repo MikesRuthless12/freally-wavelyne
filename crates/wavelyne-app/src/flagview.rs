@@ -888,8 +888,14 @@ mod tests {
         let gesture = eq_add_band(&track, id, 2, 3_150.0, -6.0, 4.0).expect("a band placed");
         let values = written(&gesture);
         let at = |id: &str| values[eq_index(id).expect("a control")];
-        assert!((at("gain1") - 4.0).abs() < 1e-12, "band 1 works and keeps its gain");
-        assert!((at("freq2") - 3_150.0).abs() < 1e-9, "band 2 was free and took it");
+        assert!(
+            (at("gain1") - 4.0).abs() < 1e-12,
+            "band 1 works and keeps its gain"
+        );
+        assert!(
+            (at("freq2") - 3_150.0).abs() < 1e-9,
+            "band 2 was free and took it"
+        );
         assert!((at("gain2") + 6.0).abs() < 1e-12);
         assert!((at("q2") - 4.0).abs() < 1e-12);
         assert!(at("on2") >= 0.5);
@@ -907,7 +913,9 @@ mod tests {
         }
         track.chain.devices[0].params = values;
         assert_eq!(
-            eq_add_band(&track, id, 2, 1_000.0, 3.0, 1.0).err().as_deref(),
+            eq_add_band(&track, id, 2, 1_000.0, 3.0, 1.0)
+                .err()
+                .as_deref(),
             Some("that needs 1 bands and 0 are free")
         );
     }
@@ -969,7 +977,10 @@ mod tests {
             .iter()
             .copied()
             .fold(f32::NEG_INFINITY, f32::max);
-        assert!((loudest - 9.0).abs() < 0.2, "its bell peaks at {loudest:.2} dB");
+        assert!(
+            (loudest - 9.0).abs() < 0.2,
+            "its bell peaks at {loudest:.2} dB"
+        );
     }
 
     /// ⛔ The sensitivity curve is written to the device's own block and read back whole; a
@@ -987,16 +998,23 @@ mod tests {
             focus: 0.0,
             listen: "off".to_owned(),
         };
-        let (_, edits) = resonance_set_curve(&track, id, std::slice::from_ref(&node))
-            .expect("a curve written");
+        let (_, edits) =
+            resonance_set_curve(&track, id, std::slice::from_ref(&node)).expect("a curve written");
         let wavelyne_project::op::Value::State(block) = &edits[0].after else {
             panic!("a state write");
         };
         track.chain.devices[0].state.clone_from(block);
         let read = resonance_curve(&track, id).expect("read back");
         assert_eq!(read.nodes, vec![node.clone()]);
-        let loudest = read.curve_db.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        assert!((loudest - 6.0).abs() < 0.3, "the bell draws {loudest:.2} dB");
+        let loudest = read
+            .curve_db
+            .iter()
+            .copied()
+            .fold(f32::NEG_INFINITY, f32::max);
+        assert!(
+            (loudest - 6.0).abs() < 0.3,
+            "the bell draws {loudest:.2} dB"
+        );
         let unknown = SensitivityNode {
             shape: "spiral".to_owned(),
             ..node.clone()
@@ -1052,8 +1070,14 @@ mod tests {
             );
         }
         let text = serde_json::to_string(&serde_json::Value::Object(out)).expect("serialised");
-        std::fs::write(fixture_path(), format!("{text}
-")).expect("written");
+        std::fs::write(
+            fixture_path(),
+            format!(
+                "{text}
+"
+            ),
+        )
+        .expect("written");
     }
 
     /// ⛔ The faces' fixture is the roster's: each device's control ids and choices, in order —
@@ -1065,9 +1089,15 @@ mod tests {
         for type_id in FACED {
             let spec = registry::find(type_id).expect("on the roster");
             let held = fixture[type_id].as_array().expect("its controls");
-            let ids: Vec<&str> = held.iter().filter_map(|param| param["id"].as_str()).collect();
+            let ids: Vec<&str> = held
+                .iter()
+                .filter_map(|param| param["id"].as_str())
+                .collect();
             let want: Vec<&str> = spec.params.iter().map(|param| param.id).collect();
-            assert_eq!(ids, want, "{type_id}'s controls moved: write the fixture again");
+            assert_eq!(
+                ids, want,
+                "{type_id}'s controls moved: write the fixture again"
+            );
             for (param, spec) in held.iter().zip(spec.params) {
                 let choices: Vec<&str> = param["choices"]
                     .as_array()

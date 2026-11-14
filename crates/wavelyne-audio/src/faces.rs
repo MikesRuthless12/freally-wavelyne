@@ -361,8 +361,7 @@ impl FaceSlot {
     pub(crate) fn take_key(&self, key: &[f64]) {
         let (left, right, _) = lanes_and_peak(key);
         self.key.push_iter(mid(left, right));
-        self.key_at
-            .store(self.output.written(), Ordering::Relaxed);
+        self.key_at.store(self.output.written(), Ordering::Relaxed);
     }
 
     /// ⛔ TASK-635: **the newest stretch of the key** into `out`, oldest first — how many
@@ -400,9 +399,7 @@ impl FaceSlot {
     #[must_use]
     pub fn band_readings(&self) -> Option<[f32; READINGS]> {
         self.band_readings_held.load(Ordering::Acquire).then(|| {
-            std::array::from_fn(|at| {
-                f32::from_bits(self.band_readings[at].load(Ordering::Relaxed))
-            })
+            std::array::from_fn(|at| f32::from_bits(self.band_readings[at].load(Ordering::Relaxed)))
         })
     }
 

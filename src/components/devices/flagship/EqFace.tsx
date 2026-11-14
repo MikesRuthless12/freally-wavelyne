@@ -234,6 +234,23 @@ export function EqFace({
   const listed = instances.filter((instance) =>
     instance.trackName.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   );
+  // ⚠ The pictures' paths, worked out when their readings change — never on a pointer's move
+  // (the hover readout re-renders the face at the pointer's rate).
+  const paths = useMemo(
+    () => ({
+      input: spectra === null ? '' : areaPath(spectra.inputDb, W, levelY, H),
+      output: spectra === null ? '' : linePath(spectra.outputDb, W, levelY),
+      key: spectra?.keyDb == null ? '' : linePath(spectra.keyDb, W, levelY),
+      other: view?.otherDb == null ? '' : linePath(view.otherDb, W, levelY),
+      curve: curve
+        .map(
+          (point, at) =>
+            `${at === 0 ? 'M' : 'L'}${xOfHz(point.hz, W).toFixed(1)} ${curveY(point.db).toFixed(1)}`,
+        )
+        .join(' '),
+    }),
+    [spectra, view?.otherDb, curve],
+  );
   const drawnCurve = curve.length > 0 ? curve : null;
 
   return (
@@ -365,19 +382,19 @@ export function EqFace({
                 {showIn && (
                   <path
                     className="wavelyne-flag-spectrum-in"
-                    d={areaPath(spectra.inputDb, W, levelY, H)}
+                    d={paths.input}
                     data-testid="eq-spectrum-in"
                   />
                 )}
                 <path
                   className="wavelyne-flag-spectrum-out"
-                  d={linePath(spectra.outputDb, W, levelY)}
+                  d={paths.output}
                   data-testid="eq-spectrum-out"
                 />
                 {showKey && spectra.keyDb !== null && (
                   <path
                     className="wavelyne-flag-spectrum-key"
-                    d={linePath(spectra.keyDb, W, levelY)}
+                    d={paths.key}
                     data-testid="eq-spectrum-key"
                   />
                 )}
@@ -386,21 +403,12 @@ export function EqFace({
             {view?.otherDb !== null && view?.otherDb !== undefined && (
               <path
                 className="wavelyne-flag-spectrum-other"
-                d={linePath(view.otherDb, W, levelY)}
+                d={paths.other}
                 data-testid="eq-spectrum-other"
               />
             )}
             {drawnCurve !== null && (
-              <path
-                className="wavelyne-flag-curve"
-                data-testid="eq-curve"
-                d={drawnCurve
-                  .map(
-                    (point, at) =>
-                      `${at === 0 ? 'M' : 'L'}${xOfHz(point.hz, W).toFixed(1)} ${curveY(point.db).toFixed(1)}`,
-                  )
-                  .join(' ')}
-              />
+              <path className="wavelyne-flag-curve" data-testid="eq-curve" d={paths.curve} />
             )}
             {/* ⚠ The surface under the handles: a double press places a band, a drag draws a
                 sketch, a press grabs a peak — by the tool. */}

@@ -122,8 +122,8 @@ pub fn analyse_at(signal: &[f32], rate: f64, points: &[f64]) -> Vec<f32> {
             .iter()
             .map(|hz| {
                 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                let nearest = ((hz / hz_per_bin).round() as usize)
-                    .clamp(1, last.saturating_sub(1).max(1));
+                let nearest =
+                    ((hz / hz_per_bin).round() as usize).clamp(1, last.saturating_sub(1).max(1));
                 lobe_db(power, nearest, half, calibration)
             })
             .collect()
@@ -176,11 +176,7 @@ fn lobe_db(power: &[f64], nearest: usize, half: usize, calibration: f64) -> f32 
 /// ⚠ The transform of `signal`'s newest power-of-two stretch, handed to `read` as its raw power,
 /// the analyser's calibration, the hertz a bin and the window's lobe half-width — through the
 /// analysers kept between polls ([`ANALYSERS`]).
-fn with_power<R>(
-    signal: &[f32],
-    rate: f64,
-    read: impl FnOnce(&[f64], f64, f64, usize) -> R,
-) -> R {
+fn with_power<R>(signal: &[f32], rate: f64, read: impl FnOnce(&[f64], f64, f64, usize) -> R) -> R {
     let size = if signal.len() < 2 {
         2
     } else {
@@ -211,7 +207,12 @@ fn with_power<R>(
     let calibration = analyser.calibration();
     let hz_per_bin = analyser.bin_frequency(1);
     let power = analyser.bins_power();
-    read(power, calibration, hz_per_bin, Window::Hann.lobe_half_width())
+    read(
+        power,
+        calibration,
+        hz_per_bin,
+        Window::Hann.lobe_half_width(),
+    )
 }
 
 /// ⛔⛔ **Wavelyne Sub's face, now** — `None` while the face is not being shown (the bank keeps
