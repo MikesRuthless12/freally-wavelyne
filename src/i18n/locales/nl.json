@@ -8361,7 +8361,8 @@
     "vintageBrightLead": "Heldere vintage-lead",
     "voices": "Stemmen",
     "wah": "Wah",
-    "threeBand": "Drie banden"
+    "threeBand": "Drie banden",
+    "dotted": "Gepunteerd"
   },
   "faceParts": {
     "bandN": "Band {{n}}"
@@ -9512,6 +9513,130 @@
       "wave": "Golf",
       "steps": "Treden",
       "full": "Vol"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Live-metingen",
+    "sections": "Onderdelen",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Korrels",
+        "gate": "Gate en ducking",
+        "motion": "Beweging",
+        "effects": "Effecten",
+        "levels": "Klank en niveaus"
+      },
+      "cloud": "Wolk",
+      "trigger": "Aansturing",
+      "delayNow": "Vertraging nu",
+      "pitchNow": "Toonhoogte nu",
+      "feedbackNow": "Terugkoppeling nu",
+      "gateNow": "Gate-opening",
+      "gateOpen": "Gate geopend",
+      "gateShut": "Gate dicht",
+      "morph": "Morphing",
+      "morphAt": "Horizontaal {{x}}, verticaal {{y}}",
+      "shapes": "Getekende vormen",
+      "stairs": "Herhalingen elke {{time}}, elk {{pitch}} van de vorige, terugkoppeling {{feedback}}",
+      "voices": "Klinkende stemmen: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Afwerking",
+        "echo": "Echolus",
+        "setup": "Instellingen"
+      },
+      "about": {
+        "surface": "Eigen ruis onder het geluid: een sis of een bed, gekraak, krassen, netbrom en motorgerommel.",
+        "drift": "De bandsnelheid die zwerft: trage wow en snelle flutter, hoe ver ze trekken en hoe ze bewegen.",
+        "grit": "De slijtage van de groef en een drive met zeven karakters, gericht op een band.",
+        "crush": "Minder bits en een lagere samplefrequentie, afgevlakt, aangedreven of weggevallen.",
+        "ambience": "Een korte ruimte of een staart rond het geluid.",
+        "loss": "Het niveau dat hapert: uitvallers, traag dwalen, fladderen en de veeg van een codec.",
+        "finish": "De laatste trap: filters, klank, het tijdperk, lijm, breedte en de plaat die vertraagt of stopt.",
+        "echo": "Een echo waarvan de herhalingen terug door de gekozen modules lopen.",
+        "setup": "Ingang en uitgang, de oversampling van de drive en de seed waaruit elke beweging komt."
+      },
+      "head": "Verloop nu",
+      "speed": "Snelheid",
+      "movingNow": "{{module}} beweegt nu"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Herhaling",
+        "tapeStop": "Bandstop",
+        "scratch": "Scratchen",
+        "shuffle": "Husselen",
+        "ring": "Ringmod",
+        "distortion": "Vervorming",
+        "phaser": "Phaser",
+        "tuned": "Gestemd",
+        "spectral": "Spectraal"
+      },
+      "families": {
+        "space": "Ruimte"
+      },
+      "family": "Getoonde banen",
+      "laneToEdit": "Te bewerken baan",
+      "step": "Stap {{step}}",
+      "patternN": "Patroon {{n}}",
+      "playing": "Speelt {{pattern}}",
+      "stepNow": "Stap",
+      "lanesNow": "Spelende banen",
+      "randomise": "Patroon willekeurig maken",
+      "randomise1": "Eén baan",
+      "randomise2": "Twee banen",
+      "randomise3": "Drie banen",
+      "mutate": "Patroon muteren",
+      "copyTo": "Patroon kopiëren naar",
+      "clearPattern": "Patroon wissen",
+      "fill": "Baan vullen",
+      "fill1": "Elke stap",
+      "fill2": "Elke tweede stap",
+      "fill4": "Elke vierde stap",
+      "fill8": "Elke achtste stap",
+      "clearLane": "Baan wissen",
+      "sections": {
+        "chance": "Toeval"
+      },
+      "chanceAbout": "Plakjes die bij toeval onder de banen afgaan, zoals het apparaat altijd deed."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Baanmixer",
+      "locks": "Staplocks",
+      "locksAbout": "Een lock houdt een van de regelaars van de baan een heel blok lang op een eigen waarde, vanaf de stap waarop het blok begint.",
+      "locksEmpty": "Schilder een stap op deze baan om er een regelaar op te locken.",
+      "lockStep": "Te locken stap",
+      "lockControl": "Vastgehouden regelaar",
+      "unlocked": "Niets vastgehouden",
+      "lockMoving": "Een preset heeft deze lock laten bewegen; draaien houdt hem op één waarde.",
+      "stepLocked": "Stap {{step}}, gelockt"
+    },
+    "loFi": {
+      "orderAbout": "De modules werken in deze volgorde. {{surface}} werkt als eerste of als laatste. Een vergrendelde module houdt zijn regelaars als er een fabriekspreset laadt.",
+      "earlier": "{{module}} eerder laten werken",
+      "later": "{{module}} later laten werken",
+      "lock": "{{module}} vergrendelen"
+    },
+    "pitchDelay": {
+      "motionAbout": "Elke hoek van het pad houdt de regelaars die je hem geeft op eigen waarden; het pad mengt de vier. Elke vorm beweegt de regelaars die je hem geeft, zo ver als zijn diepte.",
+      "corners": "Hoeken",
+      "corner": "Hoek",
+      "cornerAdd": "Een regelaar op deze hoek vasthouden",
+      "cornerClear": "Deze hoek leegmaken",
+      "cornerRemove": "{{control}} van deze hoek loslaten",
+      "cornerEmpty": "Deze hoek houdt niets vast: daar staat elke regelaar op zijn knop.",
+      "shapes": "Wat de vormen bewegen",
+      "shape": "Te bewerken vorm",
+      "shapeN": "Vorm {{n}}",
+      "targetAdd": "Deze vorm een regelaar geven",
+      "targetRemove": "{{control}} van deze vorm afnemen",
+      "targetsFull": "Een vorm beweegt hoogstens {{most}} regelaars",
+      "targetsEmpty": "Deze vorm beweegt nog niets.",
+      "depthOf": "Diepte van {{control}}",
+      "drawnByPreset": "Getekend door een preset; een golfvorm kiezen tekent hem opnieuw."
     }
   }
 }

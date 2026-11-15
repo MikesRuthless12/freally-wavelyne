@@ -8361,7 +8361,8 @@
     "vintageBrightLead": "Heller Vintage-Lead",
     "voices": "Stimmen",
     "wah": "Wah",
-    "threeBand": "Drei Bänder"
+    "threeBand": "Drei Bänder",
+    "dotted": "Punktiert"
   },
   "faceParts": {
     "bandN": "Band {{n}}"
@@ -9512,6 +9513,130 @@
       "wave": "Welle",
       "steps": "Stufen",
       "full": "Voll"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Live-Werte",
+    "sections": "Bereiche",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Körner",
+        "gate": "Gate und Ducking",
+        "motion": "Bewegung",
+        "effects": "Effekte",
+        "levels": "Klang und Pegel"
+      },
+      "cloud": "Wolke",
+      "trigger": "Auslöser",
+      "delayNow": "Verzögerung jetzt",
+      "pitchNow": "Tonhöhe jetzt",
+      "feedbackNow": "Rückkopplung jetzt",
+      "gateNow": "Gate-Öffnung",
+      "gateOpen": "Gate offen",
+      "gateShut": "Gate zu",
+      "morph": "Morphing",
+      "morphAt": "Quer {{x}}, hoch {{y}}",
+      "shapes": "Gezeichnete Formen",
+      "stairs": "Wiederholungen alle {{time}}, jede {{pitch}} zur vorigen, Rückkopplung {{feedback}}",
+      "voices": "Klingende Stimmen: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Abschluss",
+        "echo": "Echoschleife",
+        "setup": "Einrichtung"
+      },
+      "about": {
+        "surface": "Eigenes Rauschen unter dem Klang: ein Rauschen oder ein Teppich, Knistern, Kratzer, Netzbrummen und Motorrumpeln.",
+        "drift": "Das Schwanken der Bandgeschwindigkeit: langsames Wow und schnelles Flutter, wie weit sie ziehen und wie sie sich bewegen.",
+        "grit": "Der Verschleiß der Rille und eine Sättigung mit sieben Charakteren, auf ein Band fokussiert.",
+        "crush": "Weniger Bits und eine niedrigere Abtastrate, geglättet, angetrieben oder ausgesetzt.",
+        "ambience": "Ein kurzer Raum oder eine Fahne um den Klang.",
+        "loss": "Der Pegel stockt: Aussetzer, langsames Wandern, Flattern und das Verschmieren eines Codecs.",
+        "finish": "Die letzte Stufe: Filter, Klang, die Ära, Zusammenhalt, Breite und die Platte, die langsamer wird oder stoppt.",
+        "echo": "Ein Echo, dessen Wiederholungen durch die gewählten Module zurücklaufen.",
+        "setup": "Eingang und Ausgang, das Oversampling der Sättigung und der Seed, aus dem jede Bewegung gezogen wird."
+      },
+      "head": "Gleichlauf jetzt",
+      "speed": "Geschwindigkeit",
+      "movingNow": "{{module}} bewegt sich gerade"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Wiederholung",
+        "tapeStop": "Bandstopp",
+        "scratch": "Scratchen",
+        "shuffle": "Mischen",
+        "ring": "Ringmod",
+        "distortion": "Verzerrung",
+        "phaser": "Phaser",
+        "tuned": "Gestimmt",
+        "spectral": "Spektral"
+      },
+      "families": {
+        "space": "Raum"
+      },
+      "family": "Gezeigte Spuren",
+      "laneToEdit": "Zu bearbeitende Spur",
+      "step": "Schritt {{step}}",
+      "patternN": "Muster {{n}}",
+      "playing": "Spielt {{pattern}}",
+      "stepNow": "Schritt",
+      "lanesNow": "Aktive Spuren",
+      "randomise": "Muster zufällig erzeugen",
+      "randomise1": "Eine Spur",
+      "randomise2": "Zwei Spuren",
+      "randomise3": "Drei Spuren",
+      "mutate": "Muster variieren",
+      "copyTo": "Muster kopieren nach",
+      "clearPattern": "Muster leeren",
+      "fill": "Spur füllen",
+      "fill1": "Jeder Schritt",
+      "fill2": "Jeder zweite Schritt",
+      "fill4": "Jeder vierte Schritt",
+      "fill8": "Jeder achte Schritt",
+      "clearLane": "Spur leeren",
+      "sections": {
+        "chance": "Zufall"
+      },
+      "chanceAbout": "Zufällig ausgelöste Schnipsel unter den Spuren, wie das Gerät es immer tat."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Spurmixer",
+      "locks": "Schritt-Locks",
+      "locksAbout": "Ein Lock hält einen Regler der Spur einen ganzen Block lang auf einem eigenen Wert, ab dem Schritt, auf dem der Block beginnt.",
+      "locksEmpty": "Male einen Schritt auf diese Spur, um dort einen Regler zu locken.",
+      "lockStep": "Zu lockender Schritt",
+      "lockControl": "Gehaltener Regler",
+      "unlocked": "Nichts gehalten",
+      "lockMoving": "Ein Preset hat diesen Lock beweglich gemacht; Drehen hält ihn auf einem Wert.",
+      "stepLocked": "Schritt {{step}}, gelockt"
+    },
+    "loFi": {
+      "orderAbout": "Die Module arbeiten in dieser Reihenfolge. {{surface}} arbeitet zuerst oder zuletzt. Ein gesperrtes Modul behält seine Regler, wenn ein Werkspreset geladen wird.",
+      "earlier": "{{module}} früher arbeiten lassen",
+      "later": "{{module}} später arbeiten lassen",
+      "lock": "{{module}} sperren"
+    },
+    "pitchDelay": {
+      "motionAbout": "Jede Ecke des Pads hält die Regler, die du ihr gibst, auf eigenen Werten; das Pad mischt die vier. Jede Form bewegt die Regler, die du ihr gibst, um ihre Tiefe.",
+      "corners": "Ecken",
+      "corner": "Ecke",
+      "cornerAdd": "Einen Regler an dieser Ecke halten",
+      "cornerClear": "Diese Ecke leeren",
+      "cornerRemove": "{{control}} von dieser Ecke lösen",
+      "cornerEmpty": "Diese Ecke hält nichts: Dort steht jeder Regler auf seinem Knopf.",
+      "shapes": "Was die Formen bewegen",
+      "shape": "Zu bearbeitende Form",
+      "shapeN": "Form {{n}}",
+      "targetAdd": "Dieser Form einen Regler geben",
+      "targetRemove": "{{control}} von dieser Form nehmen",
+      "targetsFull": "Eine Form bewegt höchstens {{most}} Regler",
+      "targetsEmpty": "Diese Form bewegt noch nichts.",
+      "depthOf": "Tiefe von {{control}}",
+      "drawnByPreset": "Von einem Preset gezeichnet; die Wahl einer Kurve zeichnet sie neu."
     }
   }
 }

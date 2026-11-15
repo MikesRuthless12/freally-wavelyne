@@ -8361,7 +8361,8 @@
     "vintageBrightLead": "Vintage Bright Lead",
     "voices": "Voices",
     "wah": "Wah",
-    "threeBand": "Three-Band"
+    "threeBand": "Three-Band",
+    "dotted": "Dotted"
   },
   "faceParts": {
     "bandN": "Band {{n}}"
@@ -9512,6 +9513,130 @@
       "wave": "Wave",
       "steps": "Steps",
       "full": "Full"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Live readings",
+    "sections": "Sections",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Grains",
+        "gate": "Gate and duck",
+        "motion": "Motion",
+        "effects": "Effects",
+        "levels": "Tone and levels"
+      },
+      "cloud": "Cloud",
+      "trigger": "Triggers",
+      "delayNow": "Delay now",
+      "pitchNow": "Pitch now",
+      "feedbackNow": "Feedback now",
+      "gateNow": "Gate opening",
+      "gateOpen": "Gate open",
+      "gateShut": "Gate shut",
+      "morph": "Morph",
+      "morphAt": "Across {{x}}, up {{y}}",
+      "shapes": "Drawn shapes",
+      "stairs": "Repeats every {{time}}, each {{pitch}} from the last, feedback {{feedback}}",
+      "voices": "Voices sounding: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Finish",
+        "echo": "Echo",
+        "setup": "Setup"
+      },
+      "about": {
+        "surface": "Noise of its own under the sound: a hiss or a bed, crackle, scratches, mains hum and motor rumble.",
+        "drift": "The tape's speed wandering: slow wow and fast flutter, how far they pull, and how they move.",
+        "grit": "The groove's wear and a drive of seven characters, focused on a band.",
+        "crush": "Fewer bits and a lower sample rate, smoothed, driven or cut out.",
+        "ambience": "A short room or a tail around the sound.",
+        "loss": "The level faltering: dropouts, slow wander, flutter and a codec's smear.",
+        "finish": "The last stage: cuts, tone, the era, glue, width, and the record slowing or stopping.",
+        "echo": "An echo whose repeats run back through the modules you choose.",
+        "setup": "Input and output, the drive's oversampling, and the seed every movement is drawn from."
+      },
+      "head": "Drift now",
+      "speed": "Speed",
+      "movingNow": "{{module}} moving now"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Repeat",
+        "tapeStop": "Tape Stop",
+        "scratch": "Scratch",
+        "shuffle": "Shuffle",
+        "ring": "Ring",
+        "distortion": "Distortion",
+        "phaser": "Phaser",
+        "tuned": "Tuned",
+        "spectral": "Spectral"
+      },
+      "families": {
+        "space": "Space"
+      },
+      "family": "Lanes shown",
+      "laneToEdit": "Lane to edit",
+      "step": "Step {{step}}",
+      "patternN": "Pattern {{n}}",
+      "playing": "Playing {{pattern}}",
+      "stepNow": "Step",
+      "lanesNow": "Lanes playing",
+      "randomise": "Randomise the pattern",
+      "randomise1": "One lane",
+      "randomise2": "Two lanes",
+      "randomise3": "Three lanes",
+      "mutate": "Mutate the pattern",
+      "copyTo": "Copy the pattern to",
+      "clearPattern": "Clear the pattern",
+      "fill": "Fill the lane",
+      "fill1": "Every step",
+      "fill2": "Every second step",
+      "fill4": "Every fourth step",
+      "fill8": "Every eighth step",
+      "clearLane": "Clear the lane",
+      "sections": {
+        "chance": "Chance"
+      },
+      "chanceAbout": "Slices fired by chance under the lanes, as the device always did."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Lane mixer",
+      "locks": "Step locks",
+      "locksAbout": "A lock holds one of the lane's controls at a value of its own for a whole block, from the step the block starts on.",
+      "locksEmpty": "Paint a step on this lane to lock a control on it.",
+      "lockStep": "Step to lock",
+      "lockControl": "Control held",
+      "unlocked": "Nothing held",
+      "lockMoving": "A preset set this lock moving; turning it holds one value.",
+      "stepLocked": "Step {{step}}, locked"
+    },
+    "loFi": {
+      "orderAbout": "The modules run in this order. {{surface}} runs first or last. A locked module keeps its controls when a factory preset loads.",
+      "earlier": "Run {{module}} earlier",
+      "later": "Run {{module}} later",
+      "lock": "Lock {{module}}"
+    },
+    "pitchDelay": {
+      "motionAbout": "Each corner of the pad holds the controls you give it, at values of their own; the pad blends the four. Each shape moves the controls you give it, by its depth.",
+      "corners": "Corners",
+      "corner": "Corner",
+      "cornerAdd": "Hold a control at this corner",
+      "cornerClear": "Clear this corner",
+      "cornerRemove": "Let {{control}} go from this corner",
+      "cornerEmpty": "This corner holds nothing: there, every control stands at its knob.",
+      "shapes": "What the shapes move",
+      "shape": "Shape to edit",
+      "shapeN": "Shape {{n}}",
+      "targetAdd": "Give this shape a control",
+      "targetRemove": "Take {{control}} from this shape",
+      "targetsFull": "A shape moves at most {{most}} controls",
+      "targetsEmpty": "This shape moves nothing yet.",
+      "depthOf": "{{control}} depth",
+      "drawnByPreset": "Drawn by a preset; choosing a form draws it again."
     }
   }
 }

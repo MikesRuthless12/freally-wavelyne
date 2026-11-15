@@ -8381,7 +8381,8 @@
     "vintageBrightLead": "Lead vintage brilhante",
     "voices": "Vozes",
     "wah": "Wah",
-    "threeBand": "Três bandas"
+    "threeBand": "Três bandas",
+    "dotted": "Pontuada"
   },
   "faceParts": {
     "bandN": "Banda {{n}}"
@@ -9532,6 +9533,130 @@
       "wave": "Onda",
       "steps": "Degraus",
       "full": "Cheio"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Leituras ao vivo",
+    "sections": "Seções",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Grãos",
+        "gate": "Gate e ducking",
+        "motion": "Movimento",
+        "effects": "Efeitos",
+        "levels": "Timbre e níveis"
+      },
+      "cloud": "Nuvem",
+      "trigger": "Disparos",
+      "delayNow": "Atraso agora",
+      "pitchNow": "Altura agora",
+      "feedbackNow": "Realimentação agora",
+      "gateNow": "Abertura do gate",
+      "gateOpen": "Gate aberto",
+      "gateShut": "Gate fechado",
+      "morph": "Morphing",
+      "morphAt": "Horizontal {{x}}, vertical {{y}}",
+      "shapes": "Formas desenhadas",
+      "stairs": "Repetições a cada {{time}}, cada uma {{pitch}} da anterior, realimentação {{feedback}}",
+      "voices": "Vozes soando: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Acabamento",
+        "echo": "Eco",
+        "setup": "Configuração"
+      },
+      "about": {
+        "surface": "Ruído próprio sob o som: um chiado ou um fundo, estalos, arranhões, zumbido da rede e ronco do motor.",
+        "drift": "A velocidade da fita oscilando: wow lento e flutter rápido, quanto puxam e como se movem.",
+        "grit": "O desgaste do sulco e um drive de sete caracteres, focado numa banda.",
+        "crush": "Menos bits e uma taxa de amostragem menor, suavizados, saturados ou cortados.",
+        "ambience": "Uma sala curta ou uma cauda em volta do som.",
+        "loss": "O nível vacilando: quedas, deriva lenta, tremulação e o borrão de um codec.",
+        "finish": "O último estágio: cortes, timbre, a época, coesão, largura e o disco desacelerando ou parando.",
+        "echo": "Um eco cujas repetições voltam pelos módulos escolhidos.",
+        "setup": "Entrada e saída, a sobreamostragem do drive e a semente de onde vem cada movimento."
+      },
+      "head": "Deriva agora",
+      "speed": "Velocidade",
+      "movingNow": "{{module}} em movimento"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Repetição",
+        "tapeStop": "Parada de fita",
+        "scratch": "Scratching",
+        "shuffle": "Embaralhar",
+        "ring": "Anel",
+        "distortion": "Distorção",
+        "phaser": "Phaser",
+        "tuned": "Afinado",
+        "spectral": "Espectral"
+      },
+      "families": {
+        "space": "Espaço"
+      },
+      "family": "Faixas exibidas",
+      "laneToEdit": "Faixa a editar",
+      "step": "Passo {{step}}",
+      "patternN": "Padrão {{n}}",
+      "playing": "Tocando {{pattern}}",
+      "stepNow": "Passo",
+      "lanesNow": "Faixas tocando",
+      "randomise": "Aleatorizar o padrão",
+      "randomise1": "Uma faixa",
+      "randomise2": "Duas faixas",
+      "randomise3": "Três faixas",
+      "mutate": "Mutar o padrão",
+      "copyTo": "Copiar o padrão para",
+      "clearPattern": "Limpar o padrão",
+      "fill": "Preencher a faixa",
+      "fill1": "Cada passo",
+      "fill2": "A cada dois passos",
+      "fill4": "A cada quatro passos",
+      "fill8": "A cada oito passos",
+      "clearLane": "Limpar a faixa",
+      "sections": {
+        "chance": "Acaso"
+      },
+      "chanceAbout": "Fatias disparadas ao acaso sob as faixas, como o dispositivo sempre fez."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Mixer da faixa",
+      "locks": "Travas de passo",
+      "locksAbout": "Uma trava mantém um dos controles da faixa num valor próprio durante um bloco inteiro, a partir do passo em que o bloco começa.",
+      "locksEmpty": "Pinte um passo nesta faixa para travar um controle nele.",
+      "lockStep": "Passo a travar",
+      "lockControl": "Controle mantido",
+      "unlocked": "Nada mantido",
+      "lockMoving": "Um preset deixou esta trava em movimento; girá-la a mantém num só valor.",
+      "stepLocked": "Passo {{step}}, travado"
+    },
+    "loFi": {
+      "orderAbout": "Os módulos atuam nesta ordem. {{surface}} atua primeiro ou por último. Um módulo travado mantém seus controles quando um preset de fábrica é carregado.",
+      "earlier": "Adiantar {{module}}",
+      "later": "Atrasar {{module}}",
+      "lock": "Travar {{module}}"
+    },
+    "pitchDelay": {
+      "motionAbout": "Cada canto do pad segura os controles que você lhe dá, com valores próprios; o pad mistura os quatro. Cada forma move os controles que você lhe dá, conforme sua profundidade.",
+      "corners": "Cantos",
+      "corner": "Canto",
+      "cornerAdd": "Segurar um controle neste canto",
+      "cornerClear": "Esvaziar este canto",
+      "cornerRemove": "Soltar {{control}} deste canto",
+      "cornerEmpty": "Este canto não segura nada: ali cada controle fica no seu botão.",
+      "shapes": "O que as formas movem",
+      "shape": "Forma a editar",
+      "shapeN": "Forma {{n}}",
+      "targetAdd": "Dar um controle a esta forma",
+      "targetRemove": "Tirar {{control}} desta forma",
+      "targetsFull": "Uma forma move no máximo {{most}} controles",
+      "targetsEmpty": "Esta forma ainda não move nada.",
+      "depthOf": "Profundidade de {{control}}",
+      "drawnByPreset": "Desenhada por um preset; escolher um traçado a desenha de novo."
     }
   }
 }

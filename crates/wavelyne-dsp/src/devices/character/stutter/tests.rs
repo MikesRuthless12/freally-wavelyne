@@ -1074,4 +1074,45 @@ fn its_readings_say_where_the_pattern_is() {
     assert!(it.readings(&mut out));
     assert!((out[0] - 2.0).abs() < 1e-6, "{}", out[0]);
     assert!((out[1] - 1.0).abs() < 1e-6, "{}", out[1]);
+    assert!(
+        (out[face::reading::PLACED] - 1.0).abs() < 1e-6,
+        "rolling, it is placed"
+    );
+}
+
+/// ⛔ TASK-654: an empty pattern still runs on the clock — the face's playhead crosses it while a
+/// producer paints the first block.
+#[test]
+fn an_empty_pattern_is_placed_and_its_step_moves() {
+    let mut it = with_lane(lane::LEVEL, &[], &[]);
+    let _ = render(&mut it, &vec![0.5; 12_300], 123);
+    let mut out = [0.0_f32; READINGS];
+    assert!(it.readings(&mut out));
+    assert!(
+        (out[face::reading::PLACED] - 1.0).abs() < 1e-6,
+        "{}",
+        out[face::reading::PLACED]
+    );
+    assert!(
+        (out[face::reading::STEP] - 2.0).abs() < 1e-6,
+        "{}",
+        out[face::reading::STEP]
+    );
+    assert!(out[face::reading::LANES_PLAYING].abs() < 1e-6);
+}
+
+/// ⛔ TASK-654: a stopped transport is not a pattern on its first step — the face draws no
+/// playhead from it.
+#[test]
+fn a_stopped_pattern_is_not_placed() {
+    let mut it = with_lane(lane::LEVEL, &[(0, 16)], &[]);
+    let _ = render_with(&mut it, &vec![0.5; 12_300], false, &[]);
+    let mut out = [0.0_f32; READINGS];
+    assert!(it.readings(&mut out));
+    assert!(
+        out[face::reading::PLACED].abs() < 1e-6,
+        "{}",
+        out[face::reading::PLACED]
+    );
+    assert!(out[face::reading::STEP].abs() < 1e-6);
 }

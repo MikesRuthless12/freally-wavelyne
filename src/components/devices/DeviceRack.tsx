@@ -65,6 +65,7 @@ import { BusCompressorFace, CompressorFace } from './m12faces/CompressorFaces';
 import { EqFace } from './m12faces/EqFace';
 import { LimiterFace } from './m12faces/LimiterFace';
 import { ResonanceFace } from './m12faces/ResonanceFace';
+import { LoFiFace, PitchDelayFace, StutterFace } from './m13c';
 import { SubFace, WidthFace } from './LowEndFaces';
 import { ChordTriggerFace } from './chordtrigger/ChordTriggerFace';
 import { GlideFace } from './GlideFace';
@@ -658,6 +659,16 @@ function DeviceFace({
           pattern={valueOf('pattern', 0) >= 1}
         />
       );
+    // ⛔ TASK-654 — Wavelyne Pitch Delay, Lo-Fi and Stutter (`m13c/`): every control drawn by the
+    // face (the panel's grid stands aside), their readings live, Stutter's bank and its editor.
+    case 'pitch_delay':
+      return (
+        <PitchDelayFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    case 'lo_fi':
+      return <LoFiFace track={track} device={device} params={panel.params} onParam={onParam} />;
+    case 'stutter':
+      return <StutterFace track={track} device={device} params={panel.params} onParam={onParam} />;
     // ⛔ TASK-462 — Wavelyne Dispersion Delay's curve, asked again as any control moves.
     case 'dispersion_delay':
       return (

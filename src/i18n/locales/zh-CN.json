@@ -8341,7 +8341,8 @@
     "vintageBrightLead": "复古明亮独奏",
     "voices": "复音数",
     "wah": "哇音",
-    "threeBand": "三频段"
+    "threeBand": "三频段",
+    "dotted": "附点"
   },
   "faceParts": {
     "bandN": "频段{{n}}"
@@ -9492,6 +9493,130 @@
       "wave": "波浪",
       "steps": "阶梯",
       "full": "满"
+    }
+  },
+  "m13cFaces": {
+    "readings": "实时读数",
+    "sections": "分区",
+    "pitchDelay": {
+      "sections": {
+        "grains": "颗粒",
+        "gate": "门限与闪避",
+        "motion": "运动",
+        "effects": "效果",
+        "levels": "音色与电平"
+      },
+      "cloud": "颗粒云",
+      "trigger": "触发",
+      "delayNow": "当前延迟",
+      "pitchNow": "当前音高",
+      "feedbackNow": "当前反馈",
+      "gateNow": "门限开度",
+      "gateOpen": "门限开启",
+      "gateShut": "门限关闭",
+      "morph": "变形",
+      "morphAt": "横向 {{x}}，纵向 {{y}}",
+      "shapes": "手绘形状",
+      "stairs": "每 {{time}} 重复一次，每次比上一次 {{pitch}}，反馈 {{feedback}}",
+      "voices": "发声中的声部：{{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "收尾",
+        "echo": "回声",
+        "setup": "设置"
+      },
+      "about": {
+        "surface": "在声音下方加入它自己的噪声：嘶声或底噪、噼啪声、划痕、电源嗡声和电机隆隆声。",
+        "drift": "磁带速度的游移：缓慢的抖晃与快速的颤动，偏离多远，又如何移动。",
+        "grit": "唱片纹槽的磨损，以及七种性格的过载，集中于一个频段。",
+        "crush": "更少的位数、更低的采样率，可平滑、推动或断续。",
+        "ambience": "包裹声音的短房间或尾音。",
+        "loss": "电平的摇摆：掉音、缓慢游移、颤动，以及编解码器的拖影。",
+        "finish": "最后一级：切除、音色、年代、黏合、宽度，以及唱片减速或停转。",
+        "echo": "一个回声，其重复会回流经过你选择的模块。",
+        "setup": "输入与输出、过载的过采样，以及所有运动所依据的种子。"
+      },
+      "head": "当前漂移",
+      "speed": "转速",
+      "movingNow": "{{module}} 当前运动"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "重复",
+        "tapeStop": "磁带停止",
+        "scratch": "搓碟",
+        "shuffle": "乱序",
+        "ring": "环形",
+        "distortion": "失真",
+        "phaser": "相位器",
+        "tuned": "调音",
+        "spectral": "频谱"
+      },
+      "families": {
+        "space": "空间"
+      },
+      "family": "显示的轨道",
+      "laneToEdit": "要编辑的轨道",
+      "step": "第 {{step}} 步",
+      "patternN": "模式 {{n}}",
+      "playing": "正在播放{{pattern}}",
+      "stepNow": "步",
+      "lanesNow": "发声轨道",
+      "randomise": "随机生成模式",
+      "randomise1": "一条轨道",
+      "randomise2": "两条轨道",
+      "randomise3": "三条轨道",
+      "mutate": "变异模式",
+      "copyTo": "将模式复制到",
+      "clearPattern": "清空模式",
+      "fill": "填充轨道",
+      "fill1": "每一步",
+      "fill2": "每两步",
+      "fill4": "每四步",
+      "fill8": "每八步",
+      "clearLane": "清空轨道",
+      "sections": {
+        "chance": "随机"
+      },
+      "chanceAbout": "在轨道之下随机触发的切片，一如该设备一贯的做法。"
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "轨道混音器",
+      "locks": "步进锁定",
+      "locksAbout": "锁定会让轨道的某个控件在整个区块内保持自己的数值，从区块开始的那一步起。",
+      "locksEmpty": "在这条轨道上画一个步进，才能在上面锁定控件。",
+      "lockStep": "要锁定的步进",
+      "lockControl": "保持的控件",
+      "unlocked": "不保持任何控件",
+      "lockMoving": "某个预设让这个锁定处于变化中；转动它会把它保持在一个数值上。",
+      "stepLocked": "第 {{step}} 步，已锁定"
+    },
+    "loFi": {
+      "orderAbout": "模块按此顺序运行。{{surface}}在最前或最后运行。锁定的模块在载入出厂预设时保留自己的控件。",
+      "earlier": "让{{module}}提前运行",
+      "later": "让{{module}}延后运行",
+      "lock": "锁定{{module}}"
+    },
+    "pitchDelay": {
+      "motionAbout": "触控板的每个角以各自的数值保持你交给它的控件，触控板混合这四个角。每个形状按其深度移动你交给它的控件。",
+      "corners": "四角",
+      "corner": "角",
+      "cornerAdd": "在这个角保持一个控件",
+      "cornerClear": "清空这个角",
+      "cornerRemove": "从这个角放开{{control}}",
+      "cornerEmpty": "这个角没有保持任何控件：在那里每个控件都停在自己的旋钮值上。",
+      "shapes": "形状移动的内容",
+      "shape": "要编辑的形状",
+      "shapeN": "形状 {{n}}",
+      "targetAdd": "给这个形状一个控件",
+      "targetRemove": "从这个形状移除{{control}}",
+      "targetsFull": "一个形状最多移动 {{most}} 个控件",
+      "targetsEmpty": "这个形状还没有移动任何控件。",
+      "depthOf": "{{control}}深度",
+      "drawnByPreset": "由预设绘制；选择一个波形会重新绘制它。"
     }
   }
 }

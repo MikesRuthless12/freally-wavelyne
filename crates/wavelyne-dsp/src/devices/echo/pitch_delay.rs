@@ -108,6 +108,28 @@ pub(super) const RETRIGGER: usize = 34;
 pub(super) const MORPH_X: usize = 35;
 /// The morph's Y.
 pub(super) const MORPH_Y: usize = 36;
+
+/// ⛔ **Where each of Wavelyne Pitch Delay's live readings sits** (`StockDevice::readings`) —
+/// what the engine is doing now, after the morph, the drawn shapes, the sync and the scale
+/// (TASK-654, its face). ⚠ The levels in and out are the face bank's own, every shown device's.
+pub mod face_reading {
+    /// The delay now, in milliseconds (the note value when synced).
+    pub const DELAY_MS: usize = 0;
+    /// The pitch now, in semitones: the octave added, snapped to the scale.
+    pub const PITCH_ST: usize = 1;
+    /// The feedback now, in percent.
+    pub const FEEDBACK: usize = 2;
+    /// The morph's X now, in percent (a shape may move it).
+    pub const MORPH_X: usize = 3;
+    /// The morph's Y now, in percent.
+    pub const MORPH_Y: usize = 4;
+    /// How far the gate is open, `0.0 ..= 1.0`.
+    pub const GATE: usize = 5;
+    /// The splice now, in milliseconds (the note value when synced).
+    pub const SPLICE_MS: usize = 6;
+    /// How many grains or splices are sounding.
+    pub const VOICES: usize = 7;
+}
 /// The first drawn shape's rate.
 pub(super) const LFO1_RATE: usize = 37;
 /// Its sync.
@@ -782,7 +804,7 @@ pub(crate) struct PitchDelayState {
 
 /// Whether a control may be morphed or moved by a shape: continuous, and not the morph's own
 /// two, the seed or a selector.
-fn movable(index: usize) -> bool {
+pub(crate) fn movable(index: usize) -> bool {
     let Some(spec) = crate::registry::find("pitch_delay") else {
         return false;
     };
@@ -792,9 +814,8 @@ fn movable(index: usize) -> bool {
 }
 
 impl PitchDelayState {
-    /// ⛔ The blob [`StockDevice::load_state`] reads. Little-endian throughout. ⚠ The face's to
-    /// write (TASK-654); until it is built, its tests are its callers.
-    #[allow(dead_code)]
+    /// ⛔ The blob [`StockDevice::load_state`] reads. Little-endian throughout. ⚠ The face writes
+    /// it ([`face::edit`]).
     #[must_use]
     pub(crate) fn encode(&self) -> Vec<u8> {
         let mut out = STATE_MAGIC.to_vec();
@@ -1154,7 +1175,8 @@ pub(crate) struct PitchDelay {
     wet_right: [f64; TICK],
     /// One piece's mix values.
     mixes: [f64; TICK],
-    /// Live readings: the input, output, the gate, the morph, the shapes, the voices.
+    /// Live readings: the delay, the pitch, the feedback, the morph, the gate, the splice and the
+    /// voices ([`face_reading`]).
     readings: [f32; READINGS],
     /// The rate it was prepared at.
     sample_rate: f64,
@@ -1740,8 +1762,6 @@ impl StockDevice for PitchDelay {
         let frames = block.frames();
         self.clock.begin(&context, frames, self.sample_rate);
         let max_samples = MAX_DELAY_S * self.sample_rate - 4.0;
-        let mut loudest_in = 0.0_f64;
-        let mut loudest_out = 0.0_f64;
         let mut at = 0;
         while at < frames {
             if self.tick_left == 0 {
@@ -1759,7 +1779,6 @@ impl StockDevice for PitchDelay {
                 let [left, right] = &mut block.lanes;
                 let dry = [left[index], right[index]];
                 let source = [dry[0] * gain_in, dry[1] * gain_in];
-                loudest_in = loudest_in.max(source[0].abs()).max(source[1].abs());
                 // ⛔ **Where the feedback returns**: each side to itself, blended, or crossed.
                 let fed = match t.route {
                     1 => {
@@ -1859,7 +1878,6 @@ impl StockDevice for PitchDelay {
                     let gain = level::from_db(reduction + makeup);
                     wet = [wet[0] * gain, wet[1] * gain];
                 }
-                loudest_out = loudest_out.max(wet[0].abs()).max(wet[1].abs());
                 let mix = self.mixes[piece];
                 let [left, right] = &mut block.lanes;
                 left[index] = mix.mul_add(wet[0] - left[index], left[index]);
@@ -1875,14 +1893,17 @@ impl StockDevice for PitchDelay {
         };
         #[allow(clippy::cast_precision_loss)]
         let voices = sounding as f64;
+        // ⛔ TASK-654: what the engine is doing now, for the face — see `face_reading`.
+        let t = self.tick;
+        let ms = 1_000.0 / self.sample_rate.max(1.0);
         self.readings = [
-            reading(level::to_db(loudest_in).max(-120.0)),
-            reading(level::to_db(loudest_out).max(-120.0)),
-            reading(self.open),
+            reading(t.base * ms),
+            reading(t.pitch),
+            reading(t.feedback * 100.0),
             reading(self.moved[MORPH_X]),
             reading(self.moved[MORPH_Y]),
-            reading(self.shapes[0].value),
-            reading(self.shapes[1].value),
+            reading(self.open),
+            reading(t.splice_period[0] * ms),
             reading(voices),
         ];
     }
@@ -1893,6 +1914,10 @@ impl StockDevice for PitchDelay {
 pub(crate) fn reading(value: f64) -> f32 {
     value as f32
 }
+
+/// ⛔ `Wavelyne Pitch Delay`'s face side: the morph's corners and the drawn shapes' targets,
+/// read and edited (TASK-654's seams).
+pub mod face;
 
 #[cfg(test)]
 mod tests {
@@ -3015,14 +3040,38 @@ mod tests {
     }
 
     #[test]
-    fn its_readings_say_what_came_in_what_went_out_and_where_the_morph_is() {
+    fn its_readings_say_the_delay_pitch_and_feedback_now_and_where_the_morph_is() {
+        use super::face_reading as at;
         let mut it = concrete();
         it.set_param(MORPH_X, 25.0);
+        it.set_param(TIME, 250.0);
+        it.set_param(PITCH, 7.0);
+        it.set_param(OCTAVE, -1.0);
+        it.set_param(FEEDBACK, 40.0);
         let _ = render(&mut it, &sine(220.0, 0.5, 4_800, GATE_RATE), 480);
         let mut out = [0.0_f32; READINGS];
         assert!(it.readings(&mut out));
-        assert!((out[0] + 6.0).abs() < 0.2, "the input read {}", out[0]);
-        assert!((out[3] - 25.0).abs() < 1e-6);
-        assert!(out[7] >= 1.0, "no grain was sounding");
+        assert!(
+            (out[at::DELAY_MS] - 250.0).abs() < 0.01,
+            "{}",
+            out[at::DELAY_MS]
+        );
+        assert!(
+            (out[at::PITCH_ST] + 5.0).abs() < 1e-6,
+            "{}",
+            out[at::PITCH_ST]
+        );
+        assert!(
+            (out[at::FEEDBACK] - 40.0).abs() < 1e-4,
+            "{}",
+            out[at::FEEDBACK]
+        );
+        assert!((out[at::MORPH_X] - 25.0).abs() < 1e-6);
+        assert!(
+            (out[at::SPLICE_MS] - 500.0).abs() < 0.01,
+            "{}",
+            out[at::SPLICE_MS]
+        );
+        assert!(out[at::VOICES] >= 1.0, "no grain was sounding");
     }
 }

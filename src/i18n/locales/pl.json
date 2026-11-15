@@ -8401,7 +8401,8 @@
     "vintageBrightLead": "Jasny lead vintage",
     "voices": "Głosy",
     "wah": "Wah",
-    "threeBand": "Trzy pasma"
+    "threeBand": "Trzy pasma",
+    "dotted": "Z kropką"
   },
   "faceParts": {
     "bandN": "Pasmo {{n}}"
@@ -9552,6 +9553,130 @@
       "wave": "Fala",
       "steps": "Stopnie",
       "full": "Pełny"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Odczyty na żywo",
+    "sections": "Sekcje",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Ziarna",
+        "gate": "Bramka i ducking",
+        "motion": "Ruch",
+        "effects": "Efekty",
+        "levels": "Barwa i poziomy"
+      },
+      "cloud": "Chmura",
+      "trigger": "Wyzwalanie",
+      "delayNow": "Opóźnienie teraz",
+      "pitchNow": "Wysokość teraz",
+      "feedbackNow": "Sprzężenie teraz",
+      "gateNow": "Otwarcie bramki",
+      "gateOpen": "Bramka otwarta",
+      "gateShut": "Bramka zamknięta",
+      "morph": "Morfowanie",
+      "morphAt": "Poziomo {{x}}, pionowo {{y}}",
+      "shapes": "Rysowane kształty",
+      "stairs": "Powtórzenia co {{time}}, każde o {{pitch}} od poprzedniego, sprzężenie {{feedback}}",
+      "voices": "Brzmiące głosy: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Wykończenie",
+        "echo": "Pętla echa",
+        "setup": "Ustawienia"
+      },
+      "about": {
+        "surface": "Własny szum pod dźwiękiem: syk lub podkład, trzaski, rysy, przydźwięk sieci i dudnienie silnika.",
+        "drift": "Wędrująca prędkość taśmy: wolne wow i szybki flutter, jak mocno ciągną i jak się poruszają.",
+        "grit": "Zużycie rowka i przester o siedmiu charakterach, skupiony na paśmie.",
+        "crush": "Mniej bitów i niższa częstotliwość próbkowania, wygładzone, przesterowane lub urywane.",
+        "ambience": "Krótkie pomieszczenie lub ogon wokół dźwięku.",
+        "loss": "Chwiejący się poziom: zaniki, powolne wędrowanie, drżenie i rozmazanie kodeka.",
+        "finish": "Ostatni stopień: cięcia, barwa, epoka, klejenie, szerokość i płyta zwalniająca lub stająca.",
+        "echo": "Echo, którego powtórzenia wracają przez wybrane moduły.",
+        "setup": "Wejście i wyjście, nadpróbkowanie przesteru i ziarno, z którego wynika każdy ruch."
+      },
+      "head": "Dryf teraz",
+      "speed": "Prędkość",
+      "movingNow": "{{module}} w ruchu"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Powtórka",
+        "tapeStop": "Zatrzymanie taśmy",
+        "scratch": "Skrecz",
+        "shuffle": "Tasowanie",
+        "ring": "Pierścień",
+        "distortion": "Przester",
+        "phaser": "Phaser",
+        "tuned": "Strojony",
+        "spectral": "Widmowy"
+      },
+      "families": {
+        "space": "Przestrzeń"
+      },
+      "family": "Pokazane ścieżki",
+      "laneToEdit": "Ścieżka do edycji",
+      "step": "Krok {{step}}",
+      "patternN": "Wzór {{n}}",
+      "playing": "Gra {{pattern}}",
+      "stepNow": "Krok",
+      "lanesNow": "Grające ścieżki",
+      "randomise": "Losuj wzór",
+      "randomise1": "Jedna ścieżka",
+      "randomise2": "Dwie ścieżki",
+      "randomise3": "Trzy ścieżki",
+      "mutate": "Mutuj wzór",
+      "copyTo": "Kopiuj wzór do",
+      "clearPattern": "Wyczyść wzór",
+      "fill": "Wypełnij ścieżkę",
+      "fill1": "Każdy krok",
+      "fill2": "Co drugi krok",
+      "fill4": "Co czwarty krok",
+      "fill8": "Co ósmy krok",
+      "clearLane": "Wyczyść ścieżkę",
+      "sections": {
+        "chance": "Przypadek"
+      },
+      "chanceAbout": "Fragmenty odpalane losowo pod ścieżkami, jak urządzenie robiło zawsze."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Mikser ścieżki",
+      "locks": "Blokady kroków",
+      "locksAbout": "Blokada trzyma jeden z regulatorów ścieżki na własnej wartości przez cały blok, od kroku, na którym blok się zaczyna.",
+      "locksEmpty": "Namaluj krok na tej ścieżce, aby zablokować na nim regulator.",
+      "lockStep": "Krok do zablokowania",
+      "lockControl": "Trzymany regulator",
+      "unlocked": "Nic nie jest trzymane",
+      "lockMoving": "Preset sprawił, że ta blokada się porusza; obrót trzyma ją na jednej wartości.",
+      "stepLocked": "Krok {{step}}, zablokowany"
+    },
+    "loFi": {
+      "orderAbout": "Moduły działają w tej kolejności. {{surface}} działa jako pierwszy albo ostatni. Zablokowany moduł zachowuje swoje regulatory przy wczytaniu presetu fabrycznego.",
+      "earlier": "Uruchom {{module}} wcześniej",
+      "later": "Uruchom {{module}} później",
+      "lock": "Zablokuj {{module}}"
+    },
+    "pitchDelay": {
+      "motionAbout": "Każdy róg pada trzyma regulatory, które mu dasz, na ich własnych wartościach; pad miesza wszystkie cztery. Każdy kształt porusza regulatory, które mu dasz, tak daleko, jak sięga jego głębokość.",
+      "corners": "Rogi",
+      "corner": "Róg",
+      "cornerAdd": "Trzymaj regulator w tym rogu",
+      "cornerClear": "Opróżnij ten róg",
+      "cornerRemove": "Zwolnij {{control}} z tego rogu",
+      "cornerEmpty": "Ten róg niczego nie trzyma: tam każdy regulator stoi na swojej gałce.",
+      "shapes": "Co poruszają kształty",
+      "shape": "Kształt do edycji",
+      "shapeN": "Kształt {{n}}",
+      "targetAdd": "Daj temu kształtowi regulator",
+      "targetRemove": "Zabierz {{control}} temu kształtowi",
+      "targetsFull": "Kształt porusza co najwyżej {{most}} regulatorów",
+      "targetsEmpty": "Ten kształt jeszcze niczego nie porusza.",
+      "depthOf": "Głębokość: {{control}}",
+      "drawnByPreset": "Narysowany przez preset; wybór przebiegu rysuje go od nowa."
     }
   }
 }

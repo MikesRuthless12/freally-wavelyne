@@ -8381,7 +8381,8 @@
     "vintageBrightLead": "Lead vintage brillant",
     "voices": "Voix",
     "wah": "Wah",
-    "threeBand": "Trois bandes"
+    "threeBand": "Trois bandes",
+    "dotted": "Pointée"
   },
   "faceParts": {
     "bandN": "Bande {{n}}"
@@ -9532,6 +9533,130 @@
       "wave": "Onde",
       "steps": "Marches",
       "full": "Plein"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Mesures en direct",
+    "sections": "Rubriques",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Granulaire",
+        "gate": "Gate et ducking",
+        "motion": "Mouvement",
+        "effects": "Effets",
+        "levels": "Timbre et niveaux"
+      },
+      "cloud": "Nuage",
+      "trigger": "Déclenchement",
+      "delayNow": "Retard actuel",
+      "pitchNow": "Hauteur actuelle",
+      "feedbackNow": "Réinjection actuelle",
+      "gateNow": "Ouverture du gate",
+      "gateOpen": "Gate ouvert",
+      "gateShut": "Gate fermé",
+      "morph": "Morphing",
+      "morphAt": "Horizontal {{x}}, vertical {{y}}",
+      "shapes": "Formes dessinées",
+      "stairs": "Répétitions toutes les {{time}}, chacune à {{pitch}} de la précédente, réinjection {{feedback}}",
+      "voices": "Voix actives : {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Finition",
+        "echo": "Écho",
+        "setup": "Réglages"
+      },
+      "about": {
+        "surface": "Un bruit à lui sous le son : un souffle ou un fond, des craquements, des rayures, le ronflement secteur et le grondement du moteur.",
+        "drift": "La vitesse de la bande qui flotte : pleurage lent et scintillement rapide, leur ampleur et leur mouvement.",
+        "grit": "L’usure du sillon et une saturation à sept caractères, concentrée sur une bande.",
+        "crush": "Moins de bits et une fréquence d’échantillonnage plus basse, lissés, poussés ou coupés.",
+        "ambience": "Une petite pièce ou une queue autour du son.",
+        "loss": "Le niveau qui flanche : décrochages, dérive lente, papillotement et le bavé d’un codec.",
+        "finish": "Le dernier étage : coupures, timbre, l’époque, cohésion, largeur, et le disque qui ralentit ou s’arrête.",
+        "echo": "Un écho dont les répétitions repassent par les modules choisis.",
+        "setup": "Entrée et sortie, le suréchantillonnage de la saturation et la graine dont chaque mouvement est tiré."
+      },
+      "head": "Dérive actuelle",
+      "speed": "Vitesse",
+      "movingNow": "{{module}} en mouvement"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Répétition",
+        "tapeStop": "Arrêt de bande",
+        "scratch": "Scratching",
+        "shuffle": "Mélange",
+        "ring": "Anneau",
+        "distortion": "Distorsion",
+        "phaser": "Phaser",
+        "tuned": "Accordé",
+        "spectral": "Spectre"
+      },
+      "families": {
+        "space": "Espace"
+      },
+      "family": "Pistes affichées",
+      "laneToEdit": "Piste à modifier",
+      "step": "Pas {{step}}",
+      "patternN": "Motif {{n}}",
+      "playing": "Lecture : {{pattern}}",
+      "stepNow": "Pas",
+      "lanesNow": "Pistes actives",
+      "randomise": "Rendre le motif aléatoire",
+      "randomise1": "Une piste",
+      "randomise2": "Deux pistes",
+      "randomise3": "Trois pistes",
+      "mutate": "Faire muter le motif",
+      "copyTo": "Copier le motif vers",
+      "clearPattern": "Effacer le motif",
+      "fill": "Remplir la piste",
+      "fill1": "Chaque pas",
+      "fill2": "Un pas sur deux",
+      "fill4": "Un pas sur quatre",
+      "fill8": "Un pas sur huit",
+      "clearLane": "Effacer la piste",
+      "sections": {
+        "chance": "Hasard"
+      },
+      "chanceAbout": "Des tranches déclenchées au hasard sous les pistes, comme l’appareil l’a toujours fait."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Mixeur de la piste",
+      "locks": "Verrous de pas",
+      "locksAbout": "Un verrou maintient l’un des contrôles de la piste à une valeur propre pendant tout un bloc, à partir du pas où le bloc commence.",
+      "locksEmpty": "Peignez un pas sur cette piste pour y verrouiller un contrôle.",
+      "lockStep": "Pas à verrouiller",
+      "lockControl": "Contrôle maintenu",
+      "unlocked": "Rien de maintenu",
+      "lockMoving": "Un préréglage a rendu ce verrou mobile ; le tourner le fixe à une seule valeur.",
+      "stepLocked": "Pas {{step}}, verrouillé"
+    },
+    "loFi": {
+      "orderAbout": "Les modules agissent dans cet ordre. {{surface}} agit en premier ou en dernier. Un module verrouillé garde ses contrôles quand un préréglage d’usine se charge.",
+      "earlier": "Faire agir {{module}} plus tôt",
+      "later": "Faire agir {{module}} plus tard",
+      "lock": "Verrouiller {{module}}"
+    },
+    "pitchDelay": {
+      "motionAbout": "Chaque coin du pad tient les contrôles que vous lui donnez, à leurs propres valeurs ; le pad mélange les quatre. Chaque forme fait bouger les contrôles que vous lui donnez, selon sa profondeur.",
+      "corners": "Coins",
+      "corner": "Coin",
+      "cornerAdd": "Tenir un contrôle à ce coin",
+      "cornerClear": "Vider ce coin",
+      "cornerRemove": "Retirer {{control}} de ce coin",
+      "cornerEmpty": "Ce coin ne tient rien : là, chaque contrôle reste à son bouton.",
+      "shapes": "Ce que les formes font bouger",
+      "shape": "Forme à modifier",
+      "shapeN": "Forme {{n}}",
+      "targetAdd": "Donner un contrôle à cette forme",
+      "targetRemove": "Retirer {{control}} de cette forme",
+      "targetsFull": "Une forme fait bouger au plus {{most}} contrôles",
+      "targetsEmpty": "Cette forme ne fait encore rien bouger.",
+      "depthOf": "Profondeur de {{control}}",
+      "drawnByPreset": "Dessinée par un préréglage ; choisir un tracé la redessine."
     }
   }
 }

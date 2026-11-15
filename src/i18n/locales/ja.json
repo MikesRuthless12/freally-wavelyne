@@ -8341,7 +8341,8 @@
     "vintageBrightLead": "ヴィンテージ・ブライトリード",
     "voices": "ボイス数",
     "wah": "ワウ",
-    "threeBand": "3バンド"
+    "threeBand": "3バンド",
+    "dotted": "付点"
   },
   "faceParts": {
     "bandN": "バンド{{n}}"
@@ -9492,6 +9493,130 @@
       "wave": "ウェーブ",
       "steps": "ステップ",
       "full": "フル"
+    }
+  },
+  "m13cFaces": {
+    "readings": "ライブの値",
+    "sections": "セクション",
+    "pitchDelay": {
+      "sections": {
+        "grains": "グレイン",
+        "gate": "ゲート／ダッキング",
+        "motion": "モーション",
+        "effects": "エフェクト",
+        "levels": "トーンとレベル"
+      },
+      "cloud": "クラウド",
+      "trigger": "トリガー",
+      "delayNow": "現在のディレイ",
+      "pitchNow": "現在のピッチ",
+      "feedbackNow": "現在のフィードバック",
+      "gateNow": "ゲートの開き",
+      "gateOpen": "ゲート開",
+      "gateShut": "ゲート閉",
+      "morph": "モーフ",
+      "morphAt": "横 {{x}}、縦 {{y}}",
+      "shapes": "描画シェイプ",
+      "stairs": "{{time}} ごとの反復、前回から {{pitch}}、フィードバック {{feedback}}",
+      "voices": "発音中のボイス: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "仕上げ",
+        "echo": "エコー",
+        "setup": "セットアップ"
+      },
+      "about": {
+        "surface": "音の下に独自のノイズを加えます：ヒスやベッド、クラックル、スクラッチ、電源ハム、モーターのランブル。",
+        "drift": "テープ速度の揺れ：遅いワウと速いフラッター、その幅と動き方。",
+        "grit": "溝の摩耗と7種類のキャラクターのドライブ、帯域に絞って。",
+        "crush": "少ないビット数と低いサンプルレート。スムーズにも、ドライブさせても、途切れさせても。",
+        "ambience": "音を包む短いルームやテール。",
+        "loss": "レベルの揺らぎ：ドロップアウト、ゆっくりした揺れ、フラッター、コーデックのにじみ。",
+        "finish": "最終段：カット、トーン、年代、グルー、幅、そしてレコードの減速や停止。",
+        "echo": "選んだモジュールを通って反復が戻るエコー。",
+        "setup": "入力と出力、ドライブのオーバーサンプリング、そしてすべての動きの元になるシード。"
+      },
+      "head": "現在のドリフト",
+      "speed": "速度",
+      "movingNow": "{{module}} の現在の動き"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "リピート",
+        "tapeStop": "テープストップ",
+        "scratch": "スクラッチ",
+        "shuffle": "シャッフル",
+        "ring": "リング",
+        "distortion": "ディストーション",
+        "phaser": "フェイザー",
+        "tuned": "チューンド",
+        "spectral": "スペクトラル"
+      },
+      "families": {
+        "space": "空間"
+      },
+      "family": "表示するレーン",
+      "laneToEdit": "編集するレーン",
+      "step": "ステップ {{step}}",
+      "patternN": "パターン {{n}}",
+      "playing": "再生中：{{pattern}}",
+      "stepNow": "ステップ",
+      "lanesNow": "再生中のレーン",
+      "randomise": "パターンをランダム化",
+      "randomise1": "1レーン",
+      "randomise2": "2レーン",
+      "randomise3": "3レーン",
+      "mutate": "パターンを変異",
+      "copyTo": "パターンのコピー先",
+      "clearPattern": "パターンを消去",
+      "fill": "レーンを埋める",
+      "fill1": "全ステップ",
+      "fill2": "2ステップごと",
+      "fill4": "4ステップごと",
+      "fill8": "8ステップごと",
+      "clearLane": "レーンを消去",
+      "sections": {
+        "chance": "偶然"
+      },
+      "chanceAbout": "レーンの下で偶然に鳴るスライス。このデバイスが以前から行ってきた動作です。"
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "レーンミキサー",
+      "locks": "ステップロック",
+      "locksAbout": "ロックは、ブロックが始まるステップから、そのブロック全体のあいだ、レーンのコントロールの1つを独自の値に保ちます。",
+      "locksEmpty": "このレーンにステップを描くと、そこにコントロールをロックできます。",
+      "lockStep": "ロックするステップ",
+      "lockControl": "保持するコントロール",
+      "unlocked": "保持なし",
+      "lockMoving": "プリセットがこのロックを動くものにしています。回すと1つの値に保持されます。",
+      "stepLocked": "ステップ {{step}}、ロック中"
+    },
+    "loFi": {
+      "orderAbout": "モジュールはこの順番で働きます。{{surface}}は最初か最後に働きます。ロックしたモジュールは、ファクトリープリセットを読み込んでもコントロールを保ちます。",
+      "earlier": "{{module}}を前へ",
+      "later": "{{module}}を後ろへ",
+      "lock": "{{module}}をロック"
+    },
+    "pitchDelay": {
+      "motionAbout": "パッドの各コーナーは、与えたコントロールをそれぞれの値で保持し、パッドは4つをブレンドします。各シェイプは、与えたコントロールをデプスの分だけ動かします。",
+      "corners": "コーナー",
+      "corner": "対象のコーナー",
+      "cornerAdd": "このコーナーにコントロールを保持",
+      "cornerClear": "このコーナーを空にする",
+      "cornerRemove": "{{control}}をこのコーナーから外す",
+      "cornerEmpty": "このコーナーは何も保持していません。そこでは各コントロールがノブの値のままです。",
+      "shapes": "シェイプが動かすもの",
+      "shape": "編集するシェイプ",
+      "shapeN": "シェイプ {{n}}",
+      "targetAdd": "このシェイプにコントロールを割り当て",
+      "targetRemove": "{{control}}をこのシェイプから外す",
+      "targetsFull": "1つのシェイプが動かせるのは最大{{most}}個のコントロールです",
+      "targetsEmpty": "このシェイプはまだ何も動かしません。",
+      "depthOf": "{{control}}のデプス",
+      "drawnByPreset": "プリセットが描いたシェイプです。形を選ぶと描き直されます。"
     }
   }
 }

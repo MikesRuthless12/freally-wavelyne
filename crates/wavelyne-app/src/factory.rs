@@ -87,7 +87,8 @@ pub(crate) fn preset_at(library: &str, index: usize) -> Result<&'static FactoryP
 /// ⛔ **A device's factory preset — one undo step.** ⚠ Whatever a preset must leave alone on a
 /// pair's device stays where the pair has it ([`crate::pair::hold_for_preset`]); a Sub's own
 /// crossover is the preset's, and `pair::follow` carries it to the Sub's Widths as the same
-/// gesture.
+/// gesture. ⚠ A Lo-Fi's locked modules keep their controls
+/// ([`crate::m13cview::hold_locked_modules`]).
 ///
 /// # Errors
 /// A sentence the face can show.
@@ -99,6 +100,8 @@ pub fn apply_preset(track: &Track, device: DeviceId, index: usize) -> Result<Ges
     };
     let mut values = values_for(preset_at(type_id, index)?, type_id)?;
     crate::pair::hold_for_preset(held, &mut values);
+    // ⛔ And a Lo-Fi's locked modules keep their controls: a lock is a promise about loading.
+    crate::m13cview::hold_locked_modules(held, &mut values);
     chain::set_params(track, device, values)
         .ok_or_else(|| "that device is not on this track".to_owned())
 }

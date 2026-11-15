@@ -92,6 +92,9 @@ pub mod lyrics;
 /// ⛔ The faces of Wavelyne Reverb, Plate, Room and Voice Changer: their curves, the scale, the
 /// impulse-file match (TASK-654).
 pub mod m13bview;
+/// ⛔ Wavelyne Stutter's bank and the editor's moves, for its face — TASK-654 (Phase M13's
+/// faces: Pitch Delay, Lo-Fi and Stutter).
+pub mod m13cview;
 /// ⛔ The masking radar’s analysis side — TASK-123.
 pub mod masking;
 /// ⛔ A hardware MIDI keyboard, played and recorded — TASK-034.

@@ -8341,7 +8341,8 @@
     "vintageBrightLead": "Lead vintage cerah",
     "voices": "Suara",
     "wah": "Wah",
-    "threeBand": "Tiga pita"
+    "threeBand": "Tiga pita",
+    "dotted": "Bertitik"
   },
   "faceParts": {
     "bandN": "Band {{n}}"
@@ -9492,6 +9493,130 @@
       "wave": "Gelombang",
       "steps": "Anak tangga",
       "full": "Penuh"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Bacaan langsung",
+    "sections": "Bagian",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Butiran",
+        "gate": "Gate dan duck",
+        "motion": "Gerak",
+        "effects": "Efek",
+        "levels": "Nada dan level"
+      },
+      "cloud": "Awan",
+      "trigger": "Pemicu",
+      "delayNow": "Tunda kini",
+      "pitchNow": "Nada kini",
+      "feedbackNow": "Umpan balik kini",
+      "gateNow": "Bukaan gate",
+      "gateOpen": "Gate terbuka",
+      "gateShut": "Gate tertutup",
+      "morph": "Morphing",
+      "morphAt": "Mendatar {{x}}, tegak {{y}}",
+      "shapes": "Bentuk gambaran",
+      "stairs": "Pengulangan tiap {{time}}, masing-masing {{pitch}} dari sebelumnya, umpan balik {{feedback}}",
+      "voices": "Suara berbunyi: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Penyelesaian",
+        "echo": "Gema",
+        "setup": "Pengaturan"
+      },
+      "about": {
+        "surface": "Derau sendiri di bawah suara: desis atau latar, kresek, goresan, dengung listrik, dan gemuruh motor.",
+        "drift": "Kecepatan pita yang mengembara: wow lambat dan flutter cepat, seberapa jauh menarik, dan bagaimana bergerak.",
+        "grit": "Keausan alur dan drive tujuh karakter, terfokus pada satu pita.",
+        "crush": "Lebih sedikit bit dan laju sampel lebih rendah, dihaluskan, didorong, atau terputus.",
+        "ambience": "Ruang pendek atau ekor di sekitar suara.",
+        "loss": "Level yang goyah: putus-putus, mengembara pelan, bergetar, dan coreng codec.",
+        "finish": "Tahap terakhir: potongan, nada, era, perekat, lebar, dan piringan yang melambat atau berhenti.",
+        "echo": "Gema yang pengulangannya kembali melewati modul pilihan Anda.",
+        "setup": "Masukan dan keluaran, oversampling drive, dan seed asal setiap gerakan."
+      },
+      "head": "Hanyutan kini",
+      "speed": "Kecepatan",
+      "movingNow": "{{module}} sedang bergerak"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Ulang",
+        "tapeStop": "Henti pita",
+        "scratch": "Gores",
+        "shuffle": "Acak",
+        "ring": "Cincin",
+        "distortion": "Distorsi",
+        "phaser": "Phaser",
+        "tuned": "Bernada",
+        "spectral": "Spektral"
+      },
+      "families": {
+        "space": "Ruang"
+      },
+      "family": "Jalur ditampilkan",
+      "laneToEdit": "Jalur yang diedit",
+      "step": "Langkah {{step}}",
+      "patternN": "Pola {{n}}",
+      "playing": "Memutar {{pattern}}",
+      "stepNow": "Langkah",
+      "lanesNow": "Jalur berbunyi",
+      "randomise": "Acak pola",
+      "randomise1": "Satu jalur",
+      "randomise2": "Dua jalur",
+      "randomise3": "Tiga jalur",
+      "mutate": "Mutasi pola",
+      "copyTo": "Salin pola ke",
+      "clearPattern": "Kosongkan pola",
+      "fill": "Isi jalur",
+      "fill1": "Setiap langkah",
+      "fill2": "Setiap langkah kedua",
+      "fill4": "Setiap langkah keempat",
+      "fill8": "Setiap langkah kedelapan",
+      "clearLane": "Kosongkan jalur",
+      "sections": {
+        "chance": "Peluang"
+      },
+      "chanceAbout": "Potongan yang dipicu secara acak di bawah jalur, seperti yang selalu dilakukan perangkat ini."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Mixer jalur",
+      "locks": "Kunci langkah",
+      "locksAbout": "Kunci menahan salah satu kontrol jalur pada nilainya sendiri selama satu blok penuh, sejak langkah tempat blok dimulai.",
+      "locksEmpty": "Lukis satu langkah di jalur ini untuk mengunci kontrol di sana.",
+      "lockStep": "Langkah yang dikunci",
+      "lockControl": "Kontrol yang ditahan",
+      "unlocked": "Tidak ada yang ditahan",
+      "lockMoving": "Sebuah preset membuat kunci ini bergerak; memutarnya menahannya pada satu nilai.",
+      "stepLocked": "Langkah {{step}}, terkunci"
+    },
+    "loFi": {
+      "orderAbout": "Modul berjalan dalam urutan ini. {{surface}} berjalan paling awal atau paling akhir. Modul yang terkunci mempertahankan kontrolnya saat preset pabrik dimuat.",
+      "earlier": "Jalankan {{module}} lebih awal",
+      "later": "Jalankan {{module}} lebih akhir",
+      "lock": "Kunci {{module}}"
+    },
+    "pitchDelay": {
+      "motionAbout": "Setiap sudut pad menahan kontrol yang Anda berikan, pada nilainya sendiri; pad memadukan keempatnya. Setiap bentuk menggerakkan kontrol yang Anda berikan, sejauh kedalamannya.",
+      "corners": "Sudut-sudut",
+      "corner": "Sudut",
+      "cornerAdd": "Tahan sebuah kontrol di sudut ini",
+      "cornerClear": "Kosongkan sudut ini",
+      "cornerRemove": "Lepaskan {{control}} dari sudut ini",
+      "cornerEmpty": "Sudut ini tidak menahan apa pun: di sana setiap kontrol tetap pada kenopnya.",
+      "shapes": "Yang digerakkan bentuk",
+      "shape": "Bentuk yang diedit",
+      "shapeN": "Bentuk {{n}}",
+      "targetAdd": "Beri bentuk ini sebuah kontrol",
+      "targetRemove": "Ambil {{control}} dari bentuk ini",
+      "targetsFull": "Satu bentuk menggerakkan paling banyak {{most}} kontrol",
+      "targetsEmpty": "Bentuk ini belum menggerakkan apa pun.",
+      "depthOf": "Kedalaman {{control}}",
+      "drawnByPreset": "Digambar oleh preset; memilih pola menggambarnya ulang."
     }
   }
 }

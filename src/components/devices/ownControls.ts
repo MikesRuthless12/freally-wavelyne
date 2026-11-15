@@ -21,6 +21,8 @@
  *   controls large, the detail behind a tab rail.
  * - `shaper` — Wavelyne Shaper (TASK-654): its 335 controls, the stack's switches beside each
  *   shaper and the rest behind tabs, the shown shaper's at a time.
+ * - `pitch_delay`, `lo_fi`, `stutter` — Wavelyne Pitch Delay, Lo-Fi and Stutter (TASK-654,
+ *   `m13c/`): the main controls large, the rest a section at a time.
  */
 export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'grain_layers',
@@ -47,6 +49,9 @@ export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'wavetable',
   'echo_reverb',
   'shaper',
+  'pitch_delay',
+  'lo_fi',
+  'stutter',
 ]);
 
 /**

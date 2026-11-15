@@ -31,6 +31,10 @@ mod bass_unison;
 mod character;
 /// ⛔ `Wavelyne Saturator`'s controls and its one file slot (TASK-641), for the registry.
 pub(crate) use character::{SATURATOR_PARAMS, SATURATOR_SAMPLES};
+/// ⛔ `Wavelyne Lo-Fi`'s face side — the module order and the locks (TASK-654's seams).
+pub use character::lo_fi_face;
+/// ⛔ Where each of `Wavelyne Lo-Fi`'s live readings sits — its face reads by these (TASK-654).
+pub use character::lo_fi_reading;
 /// ⛔ `Wavelyne Chord Trigger` — one-finger chords (TASK-448). ⚠ Public for its shapes and
 /// presets, which a face or a browser reads.
 pub mod chord_trigger;
@@ -76,6 +80,12 @@ pub(crate) mod delay_controls {
         CHOP_SHAPES, FILTER_ROUTINGS, FILTER_SLOPES, FILTER_STYLES, FILTER_TYPES, TAP_FEEDBACK,
     };
 }
+/// ⛔ `Wavelyne Pitch Delay`'s face side — the morph's corners and the shapes' targets (TASK-654's
+/// seams).
+pub use echo::pitch_delay_face;
+/// ⛔ Where each of `Wavelyne Pitch Delay`'s live readings sits — its face reads by these
+/// (TASK-654).
+pub use echo::pitch_delay_reading;
 mod eq;
 /// ⛔ `Wavelyne EQ`'s curve from stored controls (the instance list's) and its packed readings
 /// (TASK-621).
@@ -121,6 +131,8 @@ mod stereo;
 /// ⛔ `Wavelyne Storm` — rain, thunder and wind on a storm map (TASK-467–469). ⚠ Public for its
 /// map, presets and layers, which the app and the face read.
 pub mod storm;
+/// ⛔ `Wavelyne Stutter`'s face side — its bank as a grid and the editor's moves (TASK-654).
+pub use character::stutter_face;
 /// ⛔ `Wavelyne Sub` — a tracking sub, a band sub, Tone and Steady (TASK-605–607).
 mod sub;
 /// ⛔ Where each of Wavelyne Sub's live readings sits — `wavelyne_app::subview` reads by these.

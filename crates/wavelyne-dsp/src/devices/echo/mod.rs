@@ -28,6 +28,12 @@ mod test_util;
 
 pub(crate) use chorus::Chorus;
 pub(crate) use flanger::Flanger;
+/// ⛔ `Wavelyne Pitch Delay`'s face side: the morph's corners and the shapes' targets (TASK-654's
+/// seams).
+pub use pitch_delay::face as pitch_delay_face;
+/// ⛔ Where each of `Wavelyne Pitch Delay`'s live readings sits — its face reads by these
+/// (TASK-654).
+pub use pitch_delay::face_reading as pitch_delay_reading;
 pub(crate) use pitch_delay::PitchDelay;
 /// ⛔ The pitch delay's shared parts (TASK-646): the transport's beat clock, the splice engine
 /// (the one `Wavelyne Lo-Fi`'s echo and `Wavelyne Stutter`'s pitch lane use), and a hosted

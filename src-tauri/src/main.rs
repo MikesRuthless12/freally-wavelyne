@@ -45,6 +45,8 @@ mod lowend_pair;
 // ⛔⛔ The faces of Wavelyne Reverb, Plate, Room and Voice Changer — their curves, the scale and
 // the impulse-file match, TASK-654.
 mod m13b_faces;
+// ⛔⛔ Wavelyne Stutter's face — its bank as a grid and the editor's moves, TASK-654.
+mod m13c_faces;
 // ⛔⛔ The titlebar's performance meter — its worker, its reading and the detail's timing,
 // TASK-638.
 mod perf;
@@ -15045,6 +15047,13 @@ fn main() {
             m13b_faces::room_view,
             m13b_faces::voice_changer_scale,
             m13b_faces::reverb_match_impulse,
+            // ⛔ Wavelyne Stutter's bank and the editor's moves (TASK-654).
+            m13c_faces::stutter_grid,
+            m13c_faces::stutter_edit,
+            m13c_faces::lo_fi_modules,
+            m13c_faces::lo_fi_edit,
+            m13c_faces::pitch_delay_morph,
+            m13c_faces::pitch_delay_edit,
             // ⛔ Wavelyne Grain Layers' layers (TASK-466).
             grain_layers::grain_layers_view,
             grain_layers::grain_layers_pick,

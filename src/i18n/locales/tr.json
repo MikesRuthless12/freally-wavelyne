@@ -8361,7 +8361,8 @@
     "vintageBrightLead": "Parlak vintage lead",
     "voices": "Sesler",
     "wah": "Wah",
-    "threeBand": "Üç bant"
+    "threeBand": "Üç bant",
+    "dotted": "Noktalı"
   },
   "faceParts": {
     "bandN": "Band {{n}}"
@@ -9512,6 +9513,130 @@
       "wave": "Dalga",
       "steps": "Basamaklar",
       "full": "Tam"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Canlı ölçümler",
+    "sections": "Bölümler",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Taneler",
+        "gate": "Gate ve ducking",
+        "motion": "Hareket",
+        "effects": "Efektler",
+        "levels": "Ton ve seviyeler"
+      },
+      "cloud": "Bulut",
+      "trigger": "Tetikleme",
+      "delayNow": "Şu anki gecikme",
+      "pitchNow": "Şu anki perde",
+      "feedbackNow": "Şu anki geri besleme",
+      "gateNow": "Gate açıklığı",
+      "gateOpen": "Gate açık",
+      "gateShut": "Gate kapalı",
+      "morph": "Dönüşüm",
+      "morphAt": "Yatay {{x}}, dikey {{y}}",
+      "shapes": "Çizilmiş şekiller",
+      "stairs": "Her {{time}} bir tekrar, her biri öncekinden {{pitch}}, geri besleme {{feedback}}",
+      "voices": "Çalan sesler: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Son dokunuş",
+        "echo": "Yankı",
+        "setup": "Ayarlar"
+      },
+      "about": {
+        "surface": "Sesin altında kendine ait gürültü: bir hışırtı ya da taban, çıtırtı, çizikler, şebeke uğultusu ve motor gürlemesi.",
+        "drift": "Bant hızının dalgalanması: yavaş wow ve hızlı flutter, ne kadar çektikleri ve nasıl hareket ettikleri.",
+        "grit": "Oluğun aşınması ve yedi karakterli bir sürüş, bir banda odaklı.",
+        "crush": "Daha az bit ve daha düşük örnekleme hızı; yumuşatılmış, sürülmüş ya da kesik.",
+        "ambience": "Sesin çevresinde kısa bir oda ya da kuyruk.",
+        "loss": "Seviyenin sendelemesi: kopmalar, yavaş gezinme, titreşim ve bir kodeğin bulaşması.",
+        "finish": "Son aşama: kesimler, ton, dönem, yapıştırıcı, genişlik ve yavaşlayan ya da duran plak.",
+        "echo": "Tekrarları seçtiğiniz modüllerden geri geçen bir yankı.",
+        "setup": "Giriş ve çıkış, sürüşün aşırı örneklemesi ve her hareketin çekildiği tohum."
+      },
+      "head": "Şu anki kayma",
+      "speed": "Hız",
+      "movingNow": "{{module}} şu an hareket ediyor"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Tekrar",
+        "tapeStop": "Bant durdurma",
+        "scratch": "Scratchleme",
+        "shuffle": "Karıştırma",
+        "ring": "Halka",
+        "distortion": "Bozulma",
+        "phaser": "Phaser",
+        "tuned": "Akortlu",
+        "spectral": "Spektral"
+      },
+      "families": {
+        "space": "Alan"
+      },
+      "family": "Gösterilen şeritler",
+      "laneToEdit": "Düzenlenecek şerit",
+      "step": "Adım {{step}}",
+      "patternN": "Desen {{n}}",
+      "playing": "Çalıyor: {{pattern}}",
+      "stepNow": "Adım",
+      "lanesNow": "Çalan şeritler",
+      "randomise": "Deseni rastgele yap",
+      "randomise1": "Tek şerit",
+      "randomise2": "İki şerit",
+      "randomise3": "Üç şerit",
+      "mutate": "Deseni değiştir",
+      "copyTo": "Deseni şuraya kopyala",
+      "clearPattern": "Deseni temizle",
+      "fill": "Şeridi doldur",
+      "fill1": "Her adım",
+      "fill2": "Her ikinci adım",
+      "fill4": "Her dördüncü adım",
+      "fill8": "Her sekizinci adım",
+      "clearLane": "Şeridi temizle",
+      "sections": {
+        "chance": "Şans"
+      },
+      "chanceAbout": "Şeritlerin altında rastgele tetiklenen dilimler; cihazın hep yaptığı gibi."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Şerit mikseri",
+      "locks": "Adım kilitleri",
+      "locksAbout": "Kilit, şeridin denetimlerinden birini, bloğun başladığı adımdan itibaren bütün blok boyunca kendi değerinde tutar.",
+      "locksEmpty": "Bir denetimi kilitlemek için bu şeride bir adım boyayın.",
+      "lockStep": "Kilitlenecek adım",
+      "lockControl": "Tutulan denetim",
+      "unlocked": "Hiçbiri tutulmuyor",
+      "lockMoving": "Bir ön ayar bu kilidi hareketli yaptı; çevirmek onu tek bir değerde tutar.",
+      "stepLocked": "Adım {{step}}, kilitli"
+    },
+    "loFi": {
+      "orderAbout": "Modüller bu sırayla çalışır. {{surface}} ilk ya da son çalışır. Kilitli bir modül, fabrika ön ayarı yüklendiğinde denetimlerini korur.",
+      "earlier": "{{module}} modülünü öne al",
+      "later": "{{module}} modülünü geriye al",
+      "lock": "{{module}} modülünü kilitle"
+    },
+    "pitchDelay": {
+      "motionAbout": "Pedin her köşesi, ona verdiğiniz denetimleri kendi değerlerinde tutar; ped dördünü harmanlar. Her biçim, ona verdiğiniz denetimleri derinliği kadar hareket ettirir.",
+      "corners": "Köşeler",
+      "corner": "Köşe",
+      "cornerAdd": "Bu köşede bir denetim tut",
+      "cornerClear": "Bu köşeyi boşalt",
+      "cornerRemove": "{{control}} denetimini bu köşeden bırak",
+      "cornerEmpty": "Bu köşe hiçbir şey tutmuyor: orada her denetim kendi düğmesinde durur.",
+      "shapes": "Biçimlerin hareket ettirdikleri",
+      "shape": "Düzenlenecek biçim",
+      "shapeN": "Biçim {{n}}",
+      "targetAdd": "Bu biçime bir denetim ver",
+      "targetRemove": "{{control}} denetimini bu biçimden al",
+      "targetsFull": "Bir biçim en fazla {{most}} denetimi hareket ettirir",
+      "targetsEmpty": "Bu biçim henüz hiçbir şeyi hareket ettirmiyor.",
+      "depthOf": "{{control}} derinliği",
+      "drawnByPreset": "Bir ön ayar çizdi; bir dalga biçimi seçmek onu yeniden çizer."
     }
   }
 }

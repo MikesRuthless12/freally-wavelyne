@@ -8381,7 +8381,8 @@
     "vintageBrightLead": "Lead vintage brillante",
     "voices": "Voci",
     "wah": "Wah",
-    "threeBand": "Tre bande"
+    "threeBand": "Tre bande",
+    "dotted": "Puntata"
   },
   "faceParts": {
     "bandN": "Banda {{n}}"
@@ -9532,6 +9533,130 @@
       "wave": "Onda",
       "steps": "Gradini",
       "full": "Pieno"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Letture dal vivo",
+    "sections": "Sezioni",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Grani",
+        "gate": "Gate e ducking",
+        "motion": "Movimento",
+        "effects": "Effetti",
+        "levels": "Timbro e livelli"
+      },
+      "cloud": "Nuvola",
+      "trigger": "Inneschi",
+      "delayNow": "Ritardo ora",
+      "pitchNow": "Intonazione ora",
+      "feedbackNow": "Retroazione ora",
+      "gateNow": "Apertura del gate",
+      "gateOpen": "Gate aperto",
+      "gateShut": "Gate chiuso",
+      "morph": "Morphing",
+      "morphAt": "Orizzontale {{x}}, verticale {{y}}",
+      "shapes": "Forme disegnate",
+      "stairs": "Ripetizioni ogni {{time}}, ciascuna a {{pitch}} dalla precedente, retroazione {{feedback}}",
+      "voices": "Voci attive: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Finitura",
+        "echo": "Eco",
+        "setup": "Impostazioni"
+      },
+      "about": {
+        "surface": "Un rumore proprio sotto il suono: un fruscio o un tappeto, crepitii, graffi, ronzio di rete e rombo del motore.",
+        "drift": "La velocità del nastro che vaga: wow lento e flutter veloce, quanto tirano e come si muovono.",
+        "grit": "L’usura del solco e una saturazione a sette caratteri, concentrata su una banda.",
+        "crush": "Meno bit e una frequenza di campionamento più bassa, levigati, spinti o interrotti.",
+        "ambience": "Una stanza breve o una coda attorno al suono.",
+        "loss": "Il livello che vacilla: cadute, deriva lenta, sfarfallio e la sbavatura di un codec.",
+        "finish": "L’ultimo stadio: tagli, timbro, l’epoca, coesione, ampiezza e il disco che rallenta o si ferma.",
+        "echo": "Un eco le cui ripetizioni ripassano per i moduli scelti.",
+        "setup": "Ingresso e uscita, il sovracampionamento della saturazione e il seme da cui nasce ogni movimento."
+      },
+      "head": "Deriva ora",
+      "speed": "Velocità",
+      "movingNow": "{{module}} in movimento"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Ripetizione",
+        "tapeStop": "Stop del nastro",
+        "scratch": "Scratching",
+        "shuffle": "Rimescola",
+        "ring": "Anello",
+        "distortion": "Distorsione",
+        "phaser": "Phaser",
+        "tuned": "Accordato",
+        "spectral": "Spettrale"
+      },
+      "families": {
+        "space": "Spazio"
+      },
+      "family": "Corsie mostrate",
+      "laneToEdit": "Corsia da modificare",
+      "step": "Passo {{step}}",
+      "patternN": "Sequenza {{n}}",
+      "playing": "In riproduzione: {{pattern}}",
+      "stepNow": "Passo",
+      "lanesNow": "Corsie attive",
+      "randomise": "Rendi casuale la sequenza",
+      "randomise1": "Una corsia",
+      "randomise2": "Due corsie",
+      "randomise3": "Tre corsie",
+      "mutate": "Muta la sequenza",
+      "copyTo": "Copia la sequenza in",
+      "clearPattern": "Svuota la sequenza",
+      "fill": "Riempi la corsia",
+      "fill1": "Ogni passo",
+      "fill2": "Un passo ogni due",
+      "fill4": "Un passo ogni quattro",
+      "fill8": "Un passo ogni otto",
+      "clearLane": "Svuota la corsia",
+      "sections": {
+        "chance": "Caso"
+      },
+      "chanceAbout": "Frammenti attivati a caso sotto le corsie, come il dispositivo ha sempre fatto."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Mixer della corsia",
+      "locks": "Blocchi di passo",
+      "locksAbout": "Un blocco tiene uno dei controlli della corsia a un valore suo per un intero blocco, dal passo in cui il blocco comincia.",
+      "locksEmpty": "Dipingi un passo su questa corsia per bloccarci un controllo.",
+      "lockStep": "Passo da bloccare",
+      "lockControl": "Controllo tenuto",
+      "unlocked": "Nulla di tenuto",
+      "lockMoving": "Un preset ha reso mobile questo blocco; ruotarlo lo tiene a un solo valore.",
+      "stepLocked": "Passo {{step}}, bloccato"
+    },
+    "loFi": {
+      "orderAbout": "I moduli agiscono in quest’ordine. {{surface}} agisce per primo o per ultimo. Un modulo bloccato mantiene i suoi controlli quando si carica un preset di fabbrica.",
+      "earlier": "Anticipa {{module}}",
+      "later": "Posticipa {{module}}",
+      "lock": "Blocca {{module}}"
+    },
+    "pitchDelay": {
+      "motionAbout": "Ogni angolo del pad tiene i controlli che gli dai, a valori propri; il pad fonde i quattro. Ogni forma muove i controlli che le dai, secondo la sua profondità.",
+      "corners": "Angoli",
+      "corner": "Angolo",
+      "cornerAdd": "Tieni un controllo in questo angolo",
+      "cornerClear": "Svuota questo angolo",
+      "cornerRemove": "Rilascia {{control}} da questo angolo",
+      "cornerEmpty": "Questo angolo non tiene nulla: lì ogni controllo resta sulla sua manopola.",
+      "shapes": "Cosa muovono le forme",
+      "shape": "Forma da modificare",
+      "shapeN": "Forma {{n}}",
+      "targetAdd": "Dai un controllo a questa forma",
+      "targetRemove": "Togli {{control}} da questa forma",
+      "targetsFull": "Una forma muove al massimo {{most}} controlli",
+      "targetsEmpty": "Questa forma non muove ancora nulla.",
+      "depthOf": "Profondità di {{control}}",
+      "drawnByPreset": "Disegnata da un preset; scegliere un tracciato la ridisegna."
     }
   }
 }

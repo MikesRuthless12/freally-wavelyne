@@ -8341,7 +8341,8 @@
     "vintageBrightLead": "Lead cổ điển sáng",
     "voices": "Số giọng",
     "wah": "Wah",
-    "threeBand": "Ba dải"
+    "threeBand": "Ba dải",
+    "dotted": "Chấm dôi"
   },
   "faceParts": {
     "bandN": "Dải {{n}}"
@@ -9492,6 +9493,130 @@
       "wave": "Sóng",
       "steps": "Bậc",
       "full": "Đầy"
+    }
+  },
+  "m13cFaces": {
+    "readings": "Số đo trực tiếp",
+    "sections": "Các phần",
+    "pitchDelay": {
+      "sections": {
+        "grains": "Hạt",
+        "gate": "Gate và ducking",
+        "motion": "Chuyển động",
+        "effects": "Hiệu ứng",
+        "levels": "Âm sắc và mức"
+      },
+      "cloud": "Đám mây",
+      "trigger": "Kích hoạt",
+      "delayNow": "Độ trễ hiện tại",
+      "pitchNow": "Cao độ hiện tại",
+      "feedbackNow": "Phản hồi hiện tại",
+      "gateNow": "Độ mở gate",
+      "gateOpen": "Gate mở",
+      "gateShut": "Gate đóng",
+      "morph": "Biến hình",
+      "morphAt": "Ngang {{x}}, dọc {{y}}",
+      "shapes": "Hình vẽ",
+      "stairs": "Lặp lại mỗi {{time}}, mỗi lần {{pitch}} so với lần trước, phản hồi {{feedback}}",
+      "voices": "Giọng đang phát: {{voices}}"
+    },
+    "loFi": {
+      "sections": {
+        "finish": "Hoàn thiện",
+        "echo": "Tiếng vang",
+        "setup": "Thiết lập"
+      },
+      "about": {
+        "surface": "Tiếng ồn riêng dưới âm thanh: tiếng xì hoặc nền, tiếng lách tách, vết xước, tiếng ù điện lưới và tiếng rền động cơ.",
+        "drift": "Tốc độ băng dao động: wow chậm và flutter nhanh, kéo xa đến đâu và chuyển động thế nào.",
+        "grit": "Độ mòn của rãnh và drive bảy sắc thái, tập trung vào một dải.",
+        "crush": "Ít bit hơn và tần số lấy mẫu thấp hơn, làm mượt, đẩy mạnh hoặc ngắt quãng.",
+        "ambience": "Một căn phòng ngắn hoặc phần đuôi quanh âm thanh.",
+        "loss": "Mức âm chập chờn: mất tiếng, trôi chậm, rung và vệt nhòe của codec.",
+        "finish": "Tầng cuối: cắt tần, âm sắc, thời kỳ, kết dính, độ rộng, và đĩa chậm lại hoặc dừng.",
+        "echo": "Tiếng vang có các lần lặp quay lại qua những mô-đun bạn chọn.",
+        "setup": "Đầu vào và đầu ra, oversampling của drive, và hạt giống sinh ra mọi chuyển động."
+      },
+      "head": "Độ trôi hiện tại",
+      "speed": "Tốc độ",
+      "movingNow": "{{module}} đang chuyển động"
+    },
+    "stutter": {
+      "lanes": {
+        "repeat": "Lặp lại",
+        "tapeStop": "Dừng băng",
+        "scratch": "Cào đĩa",
+        "shuffle": "Xáo trộn",
+        "ring": "Vòng",
+        "distortion": "Méo tiếng",
+        "phaser": "Phaser",
+        "tuned": "Theo cao độ",
+        "spectral": "Phổ"
+      },
+      "families": {
+        "space": "Không gian"
+      },
+      "family": "Làn hiển thị",
+      "laneToEdit": "Làn cần chỉnh",
+      "step": "Bước {{step}}",
+      "patternN": "Mẫu {{n}}",
+      "playing": "Đang phát {{pattern}}",
+      "stepNow": "Bước",
+      "lanesNow": "Làn đang phát",
+      "randomise": "Ngẫu nhiên hóa mẫu",
+      "randomise1": "Một làn",
+      "randomise2": "Hai làn",
+      "randomise3": "Ba làn",
+      "mutate": "Biến đổi mẫu",
+      "copyTo": "Sao chép mẫu sang",
+      "clearPattern": "Xóa mẫu",
+      "fill": "Lấp đầy làn",
+      "fill1": "Mỗi bước",
+      "fill2": "Mỗi bước thứ hai",
+      "fill4": "Mỗi bước thứ tư",
+      "fill8": "Mỗi bước thứ tám",
+      "clearLane": "Xóa làn",
+      "sections": {
+        "chance": "Ngẫu nhiên"
+      },
+      "chanceAbout": "Các lát cắt được kích hoạt ngẫu nhiên bên dưới các làn, như thiết bị vẫn luôn làm."
+    }
+  },
+  "m13cSeams": {
+    "stutter": {
+      "mixer": "Bộ trộn của làn",
+      "locks": "Khóa bước",
+      "locksAbout": "Khóa giữ một nút điều khiển của làn ở giá trị riêng trong suốt cả khối, từ bước mà khối bắt đầu.",
+      "locksEmpty": "Tô một bước trên làn này để khóa một nút điều khiển vào đó.",
+      "lockStep": "Bước cần khóa",
+      "lockControl": "Nút điều khiển được giữ",
+      "unlocked": "Không giữ gì",
+      "lockMoving": "Một preset đã làm khóa này chuyển động; xoay nó sẽ giữ ở một giá trị.",
+      "stepLocked": "Bước {{step}}, đã khóa"
+    },
+    "loFi": {
+      "orderAbout": "Các mô-đun chạy theo thứ tự này. {{surface}} chạy đầu tiên hoặc cuối cùng. Mô-đun bị khóa giữ nguyên các nút điều khiển khi nạp preset gốc.",
+      "earlier": "Cho {{module}} chạy sớm hơn",
+      "later": "Cho {{module}} chạy muộn hơn",
+      "lock": "Khóa {{module}}"
+    },
+    "pitchDelay": {
+      "motionAbout": "Mỗi góc của pad giữ các nút điều khiển bạn giao cho nó, ở giá trị riêng; pad pha trộn cả bốn. Mỗi dạng di chuyển các nút điều khiển bạn giao cho nó, theo độ sâu của nó.",
+      "corners": "Các góc",
+      "corner": "Góc",
+      "cornerAdd": "Giữ một nút điều khiển ở góc này",
+      "cornerClear": "Xóa trống góc này",
+      "cornerRemove": "Thả {{control}} khỏi góc này",
+      "cornerEmpty": "Góc này không giữ gì: ở đó mọi nút điều khiển đứng ở giá trị núm của nó.",
+      "shapes": "Những gì các dạng di chuyển",
+      "shape": "Dạng cần chỉnh",
+      "shapeN": "Dạng {{n}}",
+      "targetAdd": "Giao cho dạng này một nút điều khiển",
+      "targetRemove": "Lấy {{control}} khỏi dạng này",
+      "targetsFull": "Một dạng di chuyển tối đa {{most}} nút điều khiển",
+      "targetsEmpty": "Dạng này chưa di chuyển gì.",
+      "depthOf": "Độ sâu của {{control}}",
+      "drawnByPreset": "Do một preset vẽ; chọn một hình sẽ vẽ lại nó."
     }
   }
 }

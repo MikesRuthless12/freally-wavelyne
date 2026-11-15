@@ -276,6 +276,11 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // script.
   'faceParts.bandN': ['de', 'id', 'nl', 'tr'],
   'multibandFace.controls.q': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  // ── Wavelyne Stutter's face (TASK-654, fragment faces-m13-c.json) ────────
+  //
+  // *Phaser* is the effect's own name in these languages, as their producers write it on a
+  // stompbox and in a DAW.
+  'm13cFaces.stutter.lanes.phaser': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   // ── Wavelyne Wavetable's face (TASK-674) ───────────────────────────────────────────────
   //
   // The synth panel's own words where a producer reads them in English in the languages named
