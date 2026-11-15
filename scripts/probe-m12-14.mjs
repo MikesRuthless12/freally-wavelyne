@@ -1099,7 +1099,10 @@ async function editorPage(win, ears) {
   const already = await find();
   if (already !== null) return already;
   for (let press = 0; press < 3; press += 1) {
-    await win.getByTestId('panel-button-editor').click();
+    await win
+      .getByTestId('panel-button-editor')
+      .click({ timeout: 10_000 })
+      .catch(() => {});
     // ⚠ Made for the first time, the window takes longer than it does after.
     const page = await poll(find, (each) => each !== null, press === 0 ? 25_000 : 12_000);
     if (page !== null) {
@@ -1125,7 +1128,7 @@ async function editorRack(win, track, card, ears) {
   const page = await editorPage(win, ears);
   if (page === null) return null;
   const tab = page.getByTestId('editor-tab-rack');
-  if (await shows(tab, 'visible', 10_000)) await tab.click();
+  if (await shows(tab, 'visible', 10_000)) await tab.click({ timeout: 10_000 }).catch(() => {});
   if (!(await shows(page.getByTestId(`device-card-${card}`), 'visible', 15_000))) {
     await page
       .screenshot({ path: shotPath('flows', 91, `editor-${card}`), style: NO_CURSOR })
@@ -1150,7 +1153,7 @@ async function openCard(page, card) {
   };
   if (await openNow()) return true;
   if (!(await shows(open, 'visible', 10_000))) return false;
-  await open.click();
+  await open.click({ timeout: 10_000 }).catch(() => {});
   return poll(openNow, (yes) => yes, 10_000);
 }
 
@@ -1891,7 +1894,7 @@ async function workKnob(ctx, control) {
   if (element === null) return note(ctx, control, false, 'gone from its view');
   const param = paramFor(ctx, control.testId);
   await element.scrollIntoViewIfNeeded().catch(() => {});
-  await element.focus();
+  await element.focus({ timeout: 5000 });
   // ⚠ The device as the last answer left it (every move and every putting-back answers with it).
   const before =
     ctx.panel !== null && ctx.panel !== undefined ? valuesIn(ctx.panel) : await readValues(ctx);
@@ -1967,7 +1970,7 @@ async function workSelect(ctx, control, depth) {
     const from = ctx.ears.asked.length;
     const here = await locate(ctx, control);
     if (here === null) break;
-    await here.selectOption(value);
+    await here.selectOption(value, { timeout: 5000 });
     await settle(ctx.ears, from);
     const after = await readValues(ctx, from);
     const own = ownCalls(ctx.ears, from);
@@ -2036,7 +2039,7 @@ async function workGroup(ctx, control, members, depth) {
     }
     const from = ctx.ears.asked.length;
     await located.scrollIntoViewIfNeeded().catch(() => {});
-    await located.click();
+    await located.click({ timeout: 5000 });
     await settle(ctx.ears, from);
     const landed = await pollFast(
       () => isOn(located),
@@ -2082,7 +2085,8 @@ async function workGroup(ctx, control, members, depth) {
 /** The values a kit Dropdown offers (its portalled list opened and closed again), and the list. */
 async function dropdownOptions(ctx, element) {
   await element.scrollIntoViewIfNeeded().catch(() => {});
-  if ((await element.getAttribute('aria-expanded')) !== 'true') await element.click();
+  if ((await element.getAttribute('aria-expanded')) !== 'true')
+    await element.click({ timeout: 5000 });
   const listId = await pollFast(
     () => element.getAttribute('aria-controls'),
     (id) => Boolean(id),
@@ -2101,7 +2105,8 @@ async function dropdownOptions(ctx, element) {
 
 /** Chooses `value` on a kit Dropdown, as a producer does. Answers whether the option was there. */
 async function dropdownChoose(ctx, element, value) {
-  if ((await element.getAttribute('aria-expanded')) !== 'true') await element.click();
+  if ((await element.getAttribute('aria-expanded')) !== 'true')
+    await element.click({ timeout: 5000 });
   const listId = await pollFast(
     () => element.getAttribute('aria-controls'),
     (id) => Boolean(id),
@@ -2119,7 +2124,7 @@ async function dropdownChoose(ctx, element, value) {
     .first()
     .scrollIntoViewIfNeeded()
     .catch(() => {});
-  await option.first().click();
+  await option.first().click({ timeout: 5000 });
   return true;
 }
 const CSS_ESCAPE = (value) => String(value).replace(/["\\]/g, '\\$&');
@@ -2242,7 +2247,7 @@ async function workToggle(ctx, control, depth) {
     const was = await stateOf(element);
     const from = ctx.ears.asked.length;
     await element.scrollIntoViewIfNeeded().catch(() => {});
-    await element.click();
+    await element.click({ timeout: 5000 });
     await settle(ctx.ears, from);
     const now = await pollFast(
       async () => stateOf((await locate(ctx, control)) ?? element),
@@ -2285,7 +2290,7 @@ async function workNumber(ctx, control) {
   if (element === null) return note(ctx, control, false, 'gone from its view');
   const param = paramFor(ctx, control.testId);
   await element.scrollIntoViewIfNeeded().catch(() => {});
-  await element.focus();
+  await element.focus({ timeout: 5000 });
   const start = await readValues(ctx);
   const results = [];
   let before = start;
@@ -2451,7 +2456,7 @@ async function workButton(ctx, control, depth) {
   const expanded = await element.getAttribute('aria-expanded').catch(() => null);
   const from = ctx.ears.asked.length;
   await element.scrollIntoViewIfNeeded().catch(() => {});
-  await element.click();
+  await element.click({ timeout: 5000 });
   await settle(ctx.ears, from, { timeout: 8000, quiet: 500 });
   const after = await readValues(ctx, from);
   const own = ownCalls(ctx.ears, from);
