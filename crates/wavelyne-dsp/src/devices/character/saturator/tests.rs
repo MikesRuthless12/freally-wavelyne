@@ -199,6 +199,17 @@ fn classic(device: &Saturator) -> [f64; 10] {
 // ── The controls ────────────────────────────────────────────────────────────────────────────
 
 #[test]
+fn its_default_oversampling_is_4x_with_8x_and_16x_kept() {
+    // ⛔ The owner, 2026-11-15 ("4× default + exception"): the cheaper default, the best kept.
+    let spec = crate::registry::find("saturator").expect("in the roster");
+    let control = &spec.params[OVERSAMPLE];
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let default = control.default as usize;
+    assert_eq!(control.choices[default], "4x");
+    assert!(control.choices.contains(&"8x") && control.choices.contains(&"16x"));
+}
+
+#[test]
 fn the_index_constants_name_the_controls_the_registry_has() {
     let spec = crate::registry::find("saturator").expect("in the roster");
     assert_eq!(spec.params.len(), COUNT);
@@ -296,6 +307,30 @@ fn the_first_ten_are_where_they_always_were_with_their_ranges() {
 
 // ── The old device, kept ────────────────────────────────────────────────────────────────────
 
+/// ⛔ **The device as an old project loads it**: its ten controls from before the bands, then
+/// every control past them at what it meant then (`registry::MOVED_DEFAULTS`: Oversampling
+/// 8×, the default until 2026-11-15) — then `edits`.
+fn as_an_old_project(edits: &[(usize, f64)]) -> Saturator {
+    let spec = crate::registry::find("saturator").expect("in the roster");
+    let mut all: Vec<(usize, f64)> = (10..spec.params.len())
+        .filter_map(|index| crate::registry::moved_default(spec, index).map(|was| (index, was)))
+        .collect();
+    all.extend_from_slice(edits);
+    saturator(&all)
+}
+
+#[test]
+fn an_old_project_keeps_8x_while_a_new_saturator_starts_at_4x() {
+    // ⛔ The owner moved the default to 4× (2026-11-15); a project from before stores no
+    // Oversampling and must still render at the 8× it was made with.
+    let spec = crate::registry::find("saturator").expect("in the roster");
+    assert_eq!(crate::registry::moved_default(spec, OVERSAMPLE), Some(3.0));
+    assert_eq!(spec.params[OVERSAMPLE].default, 2.0);
+    assert_eq!(crate::registry::moved_default(spec, DRIVE), None);
+    assert_eq!(as_an_old_project(&[]).param(OVERSAMPLE), 3.0);
+    assert_eq!(saturator(&[]).param(OVERSAMPLE), 2.0);
+}
+
 /// How far `now` is from `then`, in decibels under `then`.
 fn difference_db(now: &[f64], then: &[f64]) -> f64 {
     let difference: Vec<f64> = now.iter().zip(then).map(|(a, b)| a - b).collect();
@@ -312,7 +347,7 @@ fn at_its_defaults_it_renders_within_a_whisper_of_the_old_device() {
     // host block size.
     let input = sine(220.0, 0.7, 24_000, GATE_RATE);
     for block in [512, 441, 64, 1] {
-        let mut device = saturator(&[]);
+        let mut device = as_an_old_project(&[]);
         let now = render(&mut device, &input, block);
         let then = before_the_bands(&input, block, classic(&device));
         let apart = difference_db(&now[2_400..], &then[2_400..]);
@@ -343,7 +378,7 @@ fn a_project_from_before_the_bands_renders_close_to_what_it_did() {
         (OUTPUT, -3.0),
         (MIX, 70.0),
     ];
-    let mut device = saturator(&moderate);
+    let mut device = as_an_old_project(&moderate);
     let now = render(&mut device, &input, 480);
     let then = before_the_bands(&input, 480, classic(&device));
     let apart = difference_db(&now[2_400..], &then[2_400..]);
@@ -354,7 +389,7 @@ fn a_project_from_before_the_bands_renders_close_to_what_it_did() {
     let moderate_apart = apart;
     let mut biased = moderate.to_vec();
     biased.push((BIAS, 30.0));
-    let mut device = saturator(&biased);
+    let mut device = as_an_old_project(&biased);
     let now = render(&mut device, &input, 480);
     let then = before_the_bands(&input, 480, classic(&device));
     let apart = difference_db(&now[2_400..], &then[2_400..]);

@@ -793,7 +793,15 @@ pub fn set_param(
 ) -> Option<wavelyne_project::ops::Gesture> {
     let held = track.chain.devices.iter().find(|each| each.id == device)?;
     if let DeviceKind::Stock { type_id } = &held.kind {
-        let fresh = defaults_of(type_id);
+        let mut fresh = defaults_of(type_id);
+        // ⚠ The tail it completes is what the old project meant (`registry::MOVED_DEFAULTS`).
+        if let Some(spec) = spec_of(type_id) {
+            for (at, value) in fresh.iter_mut().enumerate().skip(held.params.len()) {
+                if let Some(before) = wavelyne_dsp::registry::moved_default(spec, at) {
+                    *value = before;
+                }
+            }
+        }
         if held.params.len() < fresh.len() && index < fresh.len() {
             return wavelyne_project::chain::set_param_completing(
                 track, device, fresh, index, value,

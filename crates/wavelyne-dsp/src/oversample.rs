@@ -447,6 +447,9 @@ impl Oversampler {
 /// How many outputs [`interpolate`] and [`decimate`] work out side by side.
 const ABREAST: usize = 4;
 
+/// The samples a group of [`ABREAST`] outputs reads on one side of the centre.
+const WINDOW: usize = ABREAST + BRANCH_TAPS - 1;
+
 /// ⛔⛔ **One 2× interpolation. `output` is exactly twice `input`** — and,
 /// since TASK-424, **the same bits a little over twice as fast.**
 ///
@@ -476,13 +479,26 @@ fn interpolate(stage: &mut HalfBand, input: &[f64], output: &mut [f64], line: &m
     let taps = &stage.taps;
     let mut index = 0;
     while index + ABREAST <= frames {
+        // ⛔ The group's two windows, fixed in size (the Saturator's budget, 2026-11-15): lane
+        // `l`'s near tap `t` is `line[newest + 1 + t − half]`, `near[l + t]`; its far tap
+        // `line[newest − half − t]`, `far[l + BRANCH_TAPS − 1 − t]`. Read through arrays whose
+        // length the compiler knows, nothing in the loop is bounds-checked and the compiler is
+        // free to pack the lanes: a round trip at 8× in under half the time it took (48 of
+        // them a tick, the Saturator's six bands' corners: 810 µs a block to 370, the P-cores).
+        // ⚠ Each lane's sum is still taken tap by tap, in order, from the same products: the
+        // same bits (`the_interleaved_stages_are_the_ring_stages_to_the_bit`).
+        let base = back + index;
+        let (Some((near, _)), Some((far, _)), Some((taps, _))) = (
+            line[base + 1 - half..].split_first_chunk::<WINDOW>(),
+            line[base + 1 - half - BRANCH_TAPS..].split_first_chunk::<WINDOW>(),
+            taps.split_first_chunk::<BRANCH_TAPS>(),
+        ) else {
+            break;
+        };
         let mut odd = [0.0_f64; ABREAST];
         for (tap_index, tap) in taps.iter().enumerate() {
             for (lane, sum) in odd.iter_mut().enumerate() {
-                let newest = back + index + lane;
-                let near = line[newest + 1 + tap_index - half];
-                let far = line[newest - half - tap_index];
-                *sum += tap * (near + far);
+                *sum += tap * (near[lane + tap_index] + far[lane + BRANCH_TAPS - 1 - tap_index]);
             }
         }
         for (lane, sum) in odd.iter().enumerate() {
@@ -539,13 +555,21 @@ fn decimate(
     let taps = &stage.taps;
     let mut index = 0;
     while index + ABREAST <= frames {
+        // ⛔ Fixed windows, as [`interpolate`]'s: lane `l`'s near tap `t` is
+        // `line[newest + t − half]`, `near[l + t]`; its far tap `line[newest − half − 1 − t]`,
+        // `far[l + BRANCH_TAPS − 1 − t]`. The same sums in the same order: the same bits.
+        let base = back + index;
+        let (Some((near, _)), Some((far, _)), Some((taps, _))) = (
+            line[base - half..].split_first_chunk::<WINDOW>(),
+            line[base - half - BRANCH_TAPS..].split_first_chunk::<WINDOW>(),
+            taps.split_first_chunk::<BRANCH_TAPS>(),
+        ) else {
+            break;
+        };
         let mut filtered = [0.0_f64; ABREAST];
         for (tap_index, tap) in taps.iter().enumerate() {
             for (lane, sum) in filtered.iter_mut().enumerate() {
-                let newest = back + index + lane;
-                let near = line[newest + tap_index - half];
-                let far = line[newest - half - 1 - tap_index];
-                *sum += tap * (near + far);
+                *sum += tap * (near[lane + tap_index] + far[lane + BRANCH_TAPS - 1 - tap_index]);
             }
         }
         for (lane, sum) in filtered.iter().enumerate() {

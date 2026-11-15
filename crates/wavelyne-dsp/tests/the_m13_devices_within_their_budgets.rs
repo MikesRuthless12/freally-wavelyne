@@ -253,11 +253,30 @@ fn timed(
 }
 
 /// ⛔⛔ **Every setting of `type_id` timed; the held ones to the line.**
+/// ⛔⛔ **The one written exception to the quarter-block line** — the owner, 2026-11-15, asked to
+/// choose for Wavelyne Saturator (92.5 % of a block at its heaviest on the P-cores, the line
+/// 25 %): *"4× default + exception"*. Its default became 4× (8× and 16× kept), about 55 % at
+/// its heaviest — six bands × four pad corners of the high-gain styles, every stage on, 48
+/// driven chains and four long impulses — and it alone may take up to this share there. Typical
+/// use (a few bands, the pad near a corner) is far lighter; the faster CPU build and SIMD are to
+/// bring the heaviest down. ⚠ Read on the P-cores or a quiet machine: loaded E-cores read ~2×.
+/// Every other device keeps the quarter.
+const OVER_THE_LINE: &[(&str, f64)] = &[("saturator", 0.60)];
+
+/// The share of a block `type_id`'s held setting may take on average.
+fn line_of(type_id: &str) -> f64 {
+    OVER_THE_LINE
+        .iter()
+        .find(|(id, _)| *id == type_id)
+        .map_or(0.25, |(_, share)| *share)
+}
+
 fn check(type_id: &str) {
     let _turn = turn();
     let name = registry::find(type_id).expect("on the roster").name;
     #[allow(clippy::cast_precision_loss)]
     let period = Duration::from_secs_f64(FRAMES as f64 / RATE);
+    let line = period.mul_f64(line_of(type_id));
     let mut report = Vec::new();
     let mut failures = Vec::new();
     for setting in settings(type_id) {
@@ -279,7 +298,7 @@ fn check(type_id: &str) {
         failures.push((
             setting.name.clone(),
             peak.is_finite(),
-            !setting.held || mean < period / 4,
+            !setting.held || mean < line,
             !setting.held || slowest < period,
         ));
     }
@@ -291,7 +310,8 @@ fn check(type_id: &str) {
         );
         assert!(
             mean_ok,
-            "⛔ {name}, {setting}, took over a quarter of a block on average:\n{}",
+            "⛔ {name}, {setting}, took over its line ({:.0} % of a block) on average:\n{}",
+            line_of(type_id) * 100.0,
             report.join("\n")
         );
         assert!(
@@ -385,8 +405,14 @@ fn saturator() -> Vec<Setting> {
     let mut heaviest = Setting::held("six bands, four corners each, every stage on", set);
     heaviest.state = Some(saturator_state());
     let linear = heaviest.best("the same in Linear Phase", &[("crossover_mode", 1.0)]);
+    // ⚠ The held setting runs at the default (4× since 2026-11-15); the old default and the best
+    // are printed.
+    let eight = heaviest.best(
+        "the same at 8x, the default until 2026-11-15",
+        &[("oversample", 3.0)],
+    );
     let best = heaviest.best("the same at 16x", &[("oversample", 4.0)]);
-    vec![heaviest, linear, best]
+    vec![heaviest, linear, eight, best]
 }
 
 /// ⛔ **The Stutter's own data at its heaviest**: every one of its nineteen lanes on for every
