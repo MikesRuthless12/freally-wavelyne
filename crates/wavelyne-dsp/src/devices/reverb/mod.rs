@@ -187,6 +187,16 @@ const CHORUS_LINE_S: f64 = 0.05;
 /// 0.8 Hz, the two sides in quadrature, mixed back in. `Wavelyne Reverb`'s
 /// output chorus and `Wavelyne Plate`'s chorus before or after the sheet are
 /// this one, never two.
+///
+/// ⚠ **Not `Wavelyne Chorus`'s engine, on purpose** (checked by the integration
+/// follow-ups, 2026-11-14). That device is a bucket-brigade model
+/// (`crate::delay::Bucket`: the clock's anti-alias and reconstruction filters,
+/// the charge-transfer loss that darkens with length, the compander, the clock's
+/// whine, up to six voices on their own LFOs) — its sound IS those. This is the
+/// clean digital line the classic digital reverbs put on their output: one
+/// full-bandwidth copy per side, nothing coloured. Run on the bucket-brigade,
+/// the tail would come out dulled and companded; so the two stay, each the only
+/// one of its kind.
 #[derive(Clone, Debug)]
 struct Chorus {
     /// One line per side.

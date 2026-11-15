@@ -203,9 +203,11 @@ fn the_roster_carries_the_number_of_choices_the_catalogs_are_written_for() {
     // ▶ 1 540 → 1 775 with the saturators (choices-5).
     // ▶ 1 775 → 1 898 with the echoes (choices-6).
     // ▶ 1 898 → 1 986 with the amp suite (choices-7): every branch's choices are in.
+    // ▶ 1 986 → 1 987: Wavelyne Compressor's Three-Band style (the integration's follow-ups,
+    // TASK-622), translated with it.
     assert_eq!(
         choices().len(),
-        1_986,
+        1_987,
         "the roster's choices changed — translate the new ones and move this number"
     );
 }

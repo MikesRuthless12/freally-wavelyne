@@ -48,7 +48,7 @@
 //! ⛔ **Patents**: gates, expanders and duckers with hysteresis, hold and look-ahead are hardware
 //! practice since the early 1980s (`patents-M12-M14.md`: clear).
 
-use super::{gain_reduction_db, ms_to_samples, MAX_LOOKAHEAD_MS};
+use super::{expansion_below_db, ms_to_samples, MAX_LOOKAHEAD_MS};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::envelope::{Detection, Follower};
@@ -171,17 +171,16 @@ pub(crate) struct GateSettings {
 
 /// ⛔ **The downward expansion below `threshold_db`**, in dB (≤ 0 below the threshold).
 ///
-/// ⚠ **The knee is the one gain computer's** ([`gain_reduction_db`]), mirrored about the
-/// threshold — never a second knee. With no knee it is the old `Wavelyne Gate`'s expression to
-/// the bit, `(level − threshold) · (ratio − 1)`, which is positive above the threshold: callers
-/// that can be above it clamp.
+/// ⚠ **The knee is the one gain computer's**: [`expansion_below_db`], the one set of mirrors
+/// every dynamics device shares — never a second knee. With no knee it is the old `Wavelyne
+/// Gate`'s expression to the bit, `(level − threshold) · (ratio − 1)`, which is positive above
+/// the threshold: callers that can be above it clamp.
 pub(crate) fn expansion_db(level_db: f64, threshold_db: f64, ratio: f64, knee_db: f64) -> f64 {
     let slope = ratio.max(1.0) - 1.0;
     if knee_db <= 0.0 {
         return (level_db - threshold_db) * slope;
     }
-    let under = threshold_db - level_db;
-    slope * gain_reduction_db(threshold_db + under, threshold_db, f64::INFINITY, knee_db)
+    expansion_below_db(level_db, threshold_db, slope, knee_db)
 }
 
 impl GateSettings {
@@ -1241,6 +1240,7 @@ impl StockDevice for Gate {
 mod tests {
     use super::*;
     use crate::device::{Context, PitchSet};
+    use crate::devices::dynamics::gain_reduction_db;
     use crate::devices::dynamics::test_util::steady_gain_db;
     use crate::registry;
     use crate::testing::{magnitude_at, measure_latency, render, render_stereo, sine, GATE_RATE};
