@@ -22,9 +22,14 @@
 //! tags = { type = ["808"], genre = ["trap"], character = ["deep"] }
 //! macros = [{ label = "Depth", param = "sub1_gain" }]
 //! provenance = "code:wavelyne-authored"
+//! # state = "T1NXVAEA…"     # a one-device preset's own device data, base64 (TASK-673)
 //! [preset.set]                 # a chain's preset has [preset.chain.<device>] tables instead
 //! sub1_gain = -6.0
 //! ```
+//!
+//! ⚠ `state` is what a control cannot hold — a synth's matrix, drawn shapes, patterns, racks —
+//! handed to the device's own `load_state` by [`Part::build`]; a blob the device refuses is
+//! [`FactoryError::BadState`], never a preset played without it.
 //!
 //! Every control left out is its default. ⛔ **A value outside its control's range is refused,
 //! never clamped**, and so is a control the device has not got — the rule recipe lines keep
@@ -97,6 +102,14 @@ pub enum FactoryError {
         /// The range.
         range: (f64, f64),
     },
+    /// ⛔ A preset's device data that its device refused (`StockDevice::load_state`) — never
+    /// played without it, since a patch missing its matrix sounds like a different preset.
+    BadState {
+        /// The preset.
+        preset: String,
+        /// The device.
+        device: String,
+    },
 }
 
 impl fmt::Display for FactoryError {
@@ -121,6 +134,9 @@ impl fmt::Display for FactoryError {
                 "{preset}: {control} = {value} is outside {} … {}",
                 range.0, range.1
             ),
+            Self::BadState { preset, device } => {
+                write!(f, "{preset}: {device} refused the preset's data")
+            }
         }
     }
 }
@@ -133,6 +149,11 @@ pub enum Category {
     LowEnd,
     /// A pad, a pluck and drums, both sides: what a stereo device is for ([`phrase::stereo`]).
     Stereo,
+    /// ⛔ **Notes, not audio: what an instrument is for** (TASK-673) — a bass line, held chords,
+    /// a lead line and a staccato run over MIDI 28–96 ([`phrase::INSTRUMENT`]), played into a
+    /// silent input. Its window is absolute ([`gate::INSTRUMENT_LUFS`]), since there is no dry
+    /// audio to match.
+    Instrument,
 }
 
 /// A preset's description, so the browser can be searched.
@@ -168,9 +189,42 @@ pub struct Part {
     pub type_id: String,
     /// Control id → value.
     pub set: Vec<(String, f64)>,
+    /// ⛔ **The device's own data** (`StockDevice::load_state`) — what a control cannot hold: a
+    /// synth's modulation matrix, its drawn shapes, its patterns, its racks. Empty for a device
+    /// whose sound is its controls alone. Written in the file as `state = "<base64>"`.
+    pub state: Vec<u8>,
 }
 
 impl Part {
+    /// ⛔ **The part's device, built and handed its values and its data** — the one way a
+    /// preset is made into sound (the gate's render, and the app's preview).
+    ///
+    /// # Errors
+    /// [`Part::values`]'s errors, [`FactoryError::UnknownDevice`], or
+    /// [`FactoryError::BadState`] when the device refuses the data.
+    pub fn build(
+        &self,
+        preset: &str,
+        rate: f64,
+        max_block: usize,
+    ) -> Result<Box<dyn crate::device::StockDevice>, FactoryError> {
+        let values = self.values(preset)?;
+        let mut device =
+            registry::build_with(&self.type_id, &values, rate, max_block).ok_or_else(|| {
+                FactoryError::UnknownDevice {
+                    preset: preset.to_owned(),
+                    device: self.type_id.clone(),
+                }
+            })?;
+        if !self.state.is_empty() && !device.load_state(&self.state) {
+            return Err(FactoryError::BadState {
+                preset: preset.to_owned(),
+                device: self.type_id.clone(),
+            });
+        }
+        Ok(device)
+    }
+
     /// ⛔ **The part as `(index, value)` pairs its device takes** — every id found and every value
     /// in its range, or the first that is not.
     ///
@@ -277,6 +331,44 @@ struct RawPreset {
     set: BTreeMap<String, f64>,
     #[serde(default)]
     chain: BTreeMap<String, BTreeMap<String, f64>>,
+    /// A one-device preset's device data, base64 (RFC 4648, padded).
+    #[serde(default)]
+    state: String,
+}
+
+/// ⛔ **Base64 (RFC 4648's alphabet, padded) to bytes**, or `None` for anything else — a
+/// preset's device data is a third smaller written this way than in hex.
+fn base64(text: &str) -> Option<Vec<u8>> {
+    let digit = |c: u8| -> Option<u32> {
+        Some(u32::from(match c {
+            b'A'..=b'Z' => c - b'A',
+            b'a'..=b'z' => c - b'a' + 26,
+            b'0'..=b'9' => c - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            _ => return None,
+        }))
+    };
+    let bytes = text.as_bytes();
+    if !bytes.len().is_multiple_of(4) {
+        return None;
+    }
+    let mut out = Vec::with_capacity(bytes.len() / 4 * 3);
+    for (at, quad) in bytes.chunks_exact(4).enumerate() {
+        let last = at + 1 == bytes.len() / 4;
+        let pad = quad.iter().rev().take_while(|c| **c == b'=').count();
+        if pad > 2 || (pad > 0 && !last) {
+            return None;
+        }
+        let mut word = 0u32;
+        for c in &quad[..4 - pad] {
+            word = word << 6 | digit(*c)?;
+        }
+        word <<= 6 * pad;
+        let three = word.to_be_bytes();
+        out.extend_from_slice(&three[1..4 - pad]);
+    }
+    Some(out)
 }
 
 /// ⛔ **A library from its file's text.** ⚠ A chain's preset that leaves out a device of the
@@ -306,11 +398,21 @@ pub fn parse(id: &str, text: &str) -> Result<Library, FactoryError> {
                     raw.name
                 )));
             }
+            let state = base64(raw.state.trim()).ok_or_else(|| {
+                malformed(format!("{}: its state is not base64", raw.name))
+            })?;
             vec![Part {
                 type_id: chain[0].clone(),
                 set: raw.set.into_iter().collect(),
+                state,
             }]
         } else {
+            if !raw.state.is_empty() {
+                return Err(malformed(format!(
+                    "{}: a chain's preset carries no device data",
+                    raw.name
+                )));
+            }
             if !raw.set.is_empty() {
                 return Err(malformed(format!(
                     "{}: a chain's preset sets [preset.chain.<device>]",
@@ -332,6 +434,7 @@ pub fn parse(id: &str, text: &str) -> Result<Library, FactoryError> {
                         .get(device)
                         .map(|set| set.iter().map(|(k, v)| (k.clone(), *v)).collect())
                         .unwrap_or_default(),
+                    state: Vec::new(),
                 })
                 .collect()
         };
@@ -459,6 +562,91 @@ mod tests {
         let stray = text.replace("[preset.chain.eq]", "[preset.chain.compressor]");
         assert!(matches!(
             parse("two", &stray),
+            Err(FactoryError::Malformed { .. })
+        ));
+    }
+
+    /// Bytes as padded base64, for the tests' own files.
+    fn to_base64(bytes: &[u8]) -> String {
+        const ALPHABET: &[u8] =
+            b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let mut out = String::new();
+        for chunk in bytes.chunks(3) {
+            let word = chunk
+                .iter()
+                .enumerate()
+                .fold(0u32, |w, (at, b)| w | u32::from(*b) << (16 - 8 * at));
+            for at in 0..4 {
+                if at <= chunk.len() {
+                    out.push(char::from(ALPHABET[(word >> (18 - 6 * at)) as usize & 63]));
+                } else {
+                    out.push('=');
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn base64_reads_every_padding_and_refuses_what_is_not_it() {
+        for bytes in [&b""[..], b"O", b"OS", b"OSW", b"OSWT\x01\x00"] {
+            assert_eq!(base64(&to_base64(bytes)).as_deref(), Some(bytes));
+        }
+        for bad in ["QQ", "QQ=", "Q===", "QQ==QQ==", "QQ!=", "a b="] {
+            assert_eq!(base64(bad), None, "{bad:?}");
+        }
+    }
+
+    /// ⛔⛔ TASK-673: **a preset carries its device's own data**, the device is built with it,
+    /// and a blob its device refuses is refused, never played without it.
+    #[test]
+    fn a_preset_carries_its_device_data_and_a_blob_its_device_refuses_is_refused() {
+        use wavelyne_wavetable::modulation::{Matrix, Slot, SourceId};
+        use wavelyne_wavetable::state::PatchState;
+
+        let spec = registry::find("wavetable").expect("on the roster");
+        let cutoff = spec.index_of("filter1_cutoff").expect("a control");
+        let patch = PatchState {
+            matrix: Matrix::new(vec![Slot::new(
+                SourceId::MACRO1,
+                u16::try_from(cutoff).expect("small"),
+                0.5,
+            )])
+            .expect("a matrix"),
+            ..PatchState::default()
+        };
+        let blob = patch.encode();
+        let file = |state: &str| {
+            format!(
+                "[library]\ndevice = \"wavetable\"\ncategory = \"instrument\"\n[[preset]]\n\
+                 name = \"Data\"\nprovenance = \"code:test\"\nstate = \"{state}\"\n[preset.set]\n\
+                 filter1_on = 1.0\n"
+            )
+        };
+        let library = parse("wavetable", &file(&to_base64(&blob))).expect("it parses");
+        assert_eq!(library.category, Category::Instrument);
+        let part = &library.presets[0].parts[0];
+        assert_eq!(part.state, blob);
+        let device = part.build("Data", 48_000.0, 512).expect("it builds");
+        assert_eq!(device.recipe_leaves_out(), Some("wavetablePatch"));
+
+        // Not base64: the file is malformed.
+        assert!(matches!(
+            parse("wavetable", &file("not base64!")),
+            Err(FactoryError::Malformed { .. })
+        ));
+        // Base64 of a blob the device refuses: refused when it is built.
+        let refused = parse("wavetable", &file(&to_base64(b"OSWT\x09\x00\x00\x00")))
+            .expect("it parses");
+        assert!(matches!(
+            refused.presets[0].parts[0].build("Data", 48_000.0, 512),
+            Err(FactoryError::BadState { .. })
+        ));
+        // A chain's preset carries none.
+        let chain = "[library]\ndevice = \"two\"\ncategory = \"stereo\"\nchain = [\"utility\"]\n\
+                     [[preset]]\nname = \"x\"\nstate = \"QQ==\"\n";
+        assert!(matches!(
+            parse("two", chain),
             Err(FactoryError::Malformed { .. })
         ));
     }

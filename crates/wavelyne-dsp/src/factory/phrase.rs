@@ -22,7 +22,106 @@ pub fn of(category: Category, rate: f64) -> (Vec<f64>, Vec<f64>) {
     match category {
         Category::LowEnd => low_end(rate),
         Category::Stereo => stereo(rate),
+        Category::Instrument => instrument_input(rate),
     }
+}
+
+/// ⛔ **The notes a category's devices are played** — [`INSTRUMENT`] for an instrument, none
+/// for every audio category.
+#[must_use]
+pub fn notes_of(category: Category) -> &'static [PhraseNote] {
+    match category {
+        Category::Instrument => &INSTRUMENT,
+        _ => &[],
+    }
+}
+
+/// One note of a played phrase, in beats at 120 BPM.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PhraseNote {
+    /// Where it starts, in beats.
+    pub start: f64,
+    /// How long it is held, in beats.
+    pub beats: f64,
+    /// Which key (MIDI).
+    pub note: u8,
+    /// How hard, `0 ..= 1`.
+    pub velocity: f32,
+}
+
+/// A [`PhraseNote`], written short: start and length in beats, key, velocity out of 127.
+#[allow(clippy::cast_lossless)]
+const fn played(start: f64, beats: f64, note: u8, velocity: u8) -> PhraseNote {
+    PhraseNote {
+        start,
+        beats,
+        note,
+        velocity: velocity as f32 / 127.0,
+    }
+}
+
+/// ⛔ How long an instrument's phrase runs, in seconds: four bars, and a bar's half for the
+/// last notes' tails.
+pub const INSTRUMENT_SECONDS: f64 = 9.0;
+
+/// ⛔⛔ **THE INSTRUMENT PHRASE** (TASK-673) — four bars at 120 BPM over MIDI 28–96, every part
+/// there because some sound in a synth's library is for it:
+///
+/// 1. **a bass line** (E1 to E2) in eighths and quarters, accents against ghost notes — what a
+///    bass, a sub and an 808 are for;
+/// 2. **held chords** (two five-note voicings, two beats each) — what a pad, keys and a chord
+///    preset are for, and how a poly patch's voices stack;
+/// 3. **a lead line** whose notes overlap, so a legato patch glides — what a lead is for;
+/// 4. **a staccato run** of sixteenths from E4 up to C7 and back, loud against soft — what a
+///    pluck, a mallet, a stab and an arpeggio are for, and velocity heard.
+///
+/// ⚠ Every note at a velocity of its own (40 … 120 of 127), so a patch that ignores velocity and
+/// one that answers it are two different renders.
+pub const INSTRUMENT: [PhraseNote; 33] = [
+    // Bar 1: the bass line.
+    played(0.0, 0.75, 28, 112),
+    played(1.0, 0.4, 28, 64),
+    played(1.5, 0.4, 31, 96),
+    played(2.0, 0.9, 33, 120),
+    played(3.0, 0.4, 36, 88),
+    played(3.5, 0.4, 40, 70),
+    // Bar 2: held chords — A minor nine, then F major seven.
+    played(4.0, 1.9, 45, 92),
+    played(4.0, 1.9, 52, 84),
+    played(4.0, 1.9, 55, 80),
+    played(4.0, 1.9, 59, 76),
+    played(4.0, 1.9, 60, 82),
+    played(6.0, 1.9, 41, 72),
+    played(6.0, 1.9, 48, 66),
+    played(6.0, 1.9, 52, 62),
+    played(6.0, 1.9, 57, 60),
+    played(6.0, 1.9, 64, 68),
+    // Bar 3: the lead line, each note overlapping the next.
+    played(8.0, 1.1, 69, 100),
+    played(9.0, 0.6, 72, 84),
+    played(9.5, 0.6, 74, 92),
+    played(10.0, 1.1, 76, 118),
+    played(11.0, 0.6, 79, 96),
+    played(11.5, 0.45, 76, 80),
+    // Bar 4: the staccato run, loud against soft, up to C7 and back.
+    played(12.0, 0.12, 64, 120),
+    played(12.25, 0.12, 69, 40),
+    played(12.5, 0.12, 72, 110),
+    played(12.75, 0.12, 76, 48),
+    played(13.0, 0.12, 81, 116),
+    played(13.25, 0.12, 84, 56),
+    played(13.5, 0.12, 88, 108),
+    played(13.75, 0.12, 93, 44),
+    played(14.0, 0.12, 96, 120),
+    played(14.5, 0.25, 88, 72),
+    played(15.0, 0.5, 76, 90),
+];
+
+/// An instrument's input: silence, [`INSTRUMENT_SECONDS`] long — it makes its own sound.
+fn instrument_input(rate: f64) -> (Vec<f64>, Vec<f64>) {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let n = (INSTRUMENT_SECONDS * rate).round() as usize;
+    (vec![0.0; n], vec![0.0; n])
 }
 
 /// A small deterministic noise source: the phrase is the same bytes on every machine.
@@ -231,6 +330,34 @@ mod tests {
                     .fold(0.0f64, |p, x| p.max(x.abs()));
             assert!((peak - PEAK).abs() < 1e-12, "{category:?} peaks at {peak}");
         }
+    }
+
+    /// ⛔ TASK-673: the instrument phrase keeps to MIDI 28–96 and its four bars, every part
+    /// there, loud and soft both, and its input is silence of its own length.
+    #[test]
+    fn the_instrument_phrase_spans_its_range_its_bars_and_its_velocities() {
+        let notes = notes_of(Category::Instrument);
+        assert!(notes.iter().all(|n| (28..=96).contains(&n.note)));
+        assert_eq!(notes.iter().map(|n| n.note).min(), Some(28));
+        assert_eq!(notes.iter().map(|n| n.note).max(), Some(96));
+        assert!(notes
+            .iter()
+            .all(|n| n.start >= 0.0 && n.beats > 0.0 && (n.start + n.beats) * BEAT < SECONDS));
+        let soft = notes.iter().any(|n| n.velocity < 0.35);
+        let loud = notes.iter().any(|n| n.velocity > 0.9);
+        assert!(soft && loud, "both ends of velocity");
+        // Held chords: five notes at once.
+        assert_eq!(
+            notes
+                .iter()
+                .filter(|n| (n.start - 4.0).abs() < 1e-9)
+                .count(),
+            5
+        );
+        let (left, right) = of(Category::Instrument, 48_000.0);
+        assert_eq!(left.len(), 432_000);
+        assert!(left.iter().chain(&right).all(|x| *x == 0.0));
+        assert!(notes_of(Category::Stereo).is_empty());
     }
 
     /// ⛔ The stereo phrase has a side to work on and the low-end phrase is mostly mid, or a
