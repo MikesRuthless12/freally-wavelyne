@@ -82,6 +82,7 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 import { ROOT } from './lib/files.mjs';
 import { coverageGaps, idsIn, spread, tally } from './lib/probe-layout.mjs';
@@ -3514,6 +3515,26 @@ async function runSection(name, body) {
   }
 }
 
+/** How many web view processes of an Wavelyne are running (an earlier run's, on its way out). */
+function webViewsLeft() {
+  if (process.platform !== 'win32') return 0;
+  try {
+    const said = execFileSync(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        "@(Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Where-Object { $_.CommandLine -like '*webview-exe-name=freally-wavelyne.exe*' }).Count",
+      ],
+      { encoding: 'utf8', windowsHide: true },
+    );
+    return Number(said.trim()) || 0;
+  } catch {
+    return 0;
+  }
+}
+
 /** ⛔ `webview-outbound.mjs`'s `watch`, from `--outbound` or the tree; `null` with why where absent. */
 async function outboundWatcher() {
   const path =
@@ -3541,6 +3562,11 @@ async function main() {
     console.error('⛔ an Wavelyne is open: close it first (a launch would reach its profile)');
     process.exit(1);
   }
+  // ⚠ An Wavelyne web view an earlier run left behind (ended, its window gone) can take a minute
+  // to go, and a launch meanwhile never opens its debugger: waited for, a minute at most.
+  const lingering = await poll(webViewsLeft, (count) => count === 0, 60_000);
+  if (lingering > 0)
+    console.log(`  ⚠ ${lingering} Wavelyne web view process(es) still going; launching anyway`);
   mkdirSync(OUT, { recursive: true });
   freshProfile(PROFILE, join(OUT, '.probe-m12-14-profile'), 'scripts/probe-m12-14.mjs');
   freshProfile(SHOTS, join(OUT, '.probe-m12-14-shots'), 'scripts/probe-m12-14.mjs');
