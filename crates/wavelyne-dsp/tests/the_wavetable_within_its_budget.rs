@@ -174,7 +174,12 @@ fn heaviest_shape() -> Patch {
         ("env1_release".to_owned(), 2_000.0),
     ];
     for n in 1..=3 {
-        for (field, value) in [("on", 1.0), ("unison", 16.0), ("detune", 40.0), ("table", 5.0)] {
+        for (field, value) in [
+            ("on", 1.0),
+            ("unison", 16.0),
+            ("detune", 40.0),
+            ("table", 5.0),
+        ] {
             set.push((format!("osc{n}_{field}"), value));
         }
     }
@@ -331,14 +336,12 @@ fn task_675s_shape_with_its_rack_runs_within_half_the_block() {
         ),
         line("the same at 4× — the record", timed(&warped(2.0), 8)),
     ]
-    .join("
-");
+    .join("\n");
     eprintln!("{report}");
     let (mean, slowest) = held;
     assert!(
         mean < period / 2 && slowest < period,
-        "over budget: TASK-675's shape with its rack
-{report}"
+        "over budget: TASK-675's shape with its rack\n{report}"
     );
 }
 
