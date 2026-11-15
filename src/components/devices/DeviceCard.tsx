@@ -27,7 +27,7 @@
  *   disappears — a device that vanishes takes its automation's meaning with it.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DeviceCard as DeviceCardData } from '../../bindings/DeviceCard';
@@ -38,11 +38,13 @@ import { HardToggle } from '../hardware/HardButton';
 import { IconButton } from '../kit/IconButton';
 import { TrackSourcePicker } from '../mixer/TrackSourcePicker';
 import type { TrackSource } from '../mixer/trackSources';
-import { CardPicture, CardPresets } from './look/CardParts';
+import { CardPicture } from './look/CardParts';
 import { Cell } from './look/Cell';
 import { familyOf } from './look/families';
 import { LOOKS } from './look/layouts';
 import { MainRow } from './look/LookFace';
+import { PresetMenu } from './look/PresetMenu';
+import { markEdited, usePresetMark, usePresetRefusal } from './look/presetMark';
 import { PICTURES } from './look/registry';
 import type { Found } from './m13b/controls';
 
@@ -216,11 +218,14 @@ export function DeviceCardView({
       new Map<string, Found>(card.knobs.map(({ at, param }) => [param.id, { param, index: at }])),
     [card.knobs],
   );
-  const onCardParam = (at: number, value: number) => onParam(card.id, at, value);
-  /** The preset this card put on, or the sentence a refusal gave — said under the name. */
-  const [said, setSaid] = useState<{ readonly text: string; readonly refused: boolean } | null>(
-    null,
-  );
+  // ⛔ A card knob's move marks the device's preset edited, as the face's do.
+  const onCardParam = (at: number, value: number) => {
+    markEdited(card.id);
+    onParam(card.id, at, value);
+  };
+  /** The preset this device wears (and whether it has moved since), or a refusal's sentence. */
+  const mark = usePresetMark(card.id);
+  const refused = usePresetRefusal(card.id);
   const knobRevision =
     revision ?? card.knobs.map(({ param }) => `${param.id}=${String(param.value)}`).join(',');
 
@@ -310,13 +315,15 @@ export function DeviceCardView({
           </span>
           {/* ⚠ **The preset under the name** — the one this card put on, or a refusal's
               sentence, or the plugin's own (TASK-679C). */}
-          {said !== null ? (
+          {refused !== undefined || mark !== undefined ? (
             <span
               className="wavelyne-device-preset"
-              data-refused={said.refused ? 'true' : 'false'}
+              data-refused={refused === undefined ? 'false' : 'true'}
+              data-edited={mark?.edited === true ? 'true' : 'false'}
               data-testid={`device-preset-said-${card.id}`}
             >
-              {said.text}
+              {refused ?? mark?.name}
+              {refused === undefined && mark?.edited === true ? ` · ${t('look.edited')}` : ''}
             </span>
           ) : card.presetName !== null && card.presetName !== '' ? (
             <span className="wavelyne-device-preset">{card.presetName}</span>
@@ -327,13 +334,13 @@ export function DeviceCardView({
         {card.vendor === '' ? null : <span className="wavelyne-device-vendor">{card.vendor}</span>}
         {/* ⛔⛔ TASK-679C: **the preset menu**, a stock device's factory library on its head. */}
         {typeId !== undefined && !card.missing ? (
-          <CardPresets
+          <PresetMenu
             typeId={typeId}
             track={track}
             device={card.id}
-            name={card.name}
+            deviceName={card.name}
+            size="card"
             testId={`device-presets-${card.id}`}
-            onSaid={setSaid}
           />
         ) : null}
       </div>

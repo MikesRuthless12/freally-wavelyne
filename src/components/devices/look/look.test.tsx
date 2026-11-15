@@ -19,7 +19,7 @@ import '../../../i18n';
 import type { DeviceCard } from '../../../bindings/DeviceCard';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { TimeView } from '../../../bindings/TimeView';
-import { callBackend } from '../../../lib/backend';
+import { callBackend, callBackendResult } from '../../../lib/backend';
 import { PLUGIN_DRAG_GROUP } from '../../../lib/pointerDrag';
 import { resetFaces } from '../../../state/faces';
 import { usePanels } from '../../../state/panels';
@@ -40,7 +40,8 @@ import {
 } from './geometry';
 import fixture from './look.fixture.json';
 import { DELAY, LOOKS, REVERB, placedIds, sectionIds, unitIds } from './layouts';
-import { DELAY_READINGS, forgetLibraries } from './parts';
+import { DELAY_READINGS, filterPresets, forgetLibraries, groupPresets } from './parts';
+import { forgetPresetMarks } from './presetMark';
 import { LOOK_FACES } from './registry';
 import { DelayPicture, ReverbPicture } from './Pictures';
 
@@ -83,6 +84,7 @@ beforeEach(() => {
     Promise.resolve(answers[command] as never),
   );
   forgetLibraries();
+  forgetPresetMarks();
 });
 
 afterEach(() => {
@@ -612,5 +614,102 @@ describe('⛔ every other card takes the same form', () => {
     const article = screen.getByTestId(`device-card-${card.id}`);
     expect(article).not.toHaveAttribute('data-family');
     expect(screen.queryByTestId(`device-presets-${card.id}`)).toBeNull();
+  });
+});
+
+/** A small factory library, by category. */
+const LIBRARY = [
+  { index: 0, name: 'Velvet Hall', tags: ['hall', 'vocal', 'warm'] },
+  { index: 1, name: 'Tight Booth', tags: ['room', 'drums'] },
+  { index: 2, name: 'Glass Cathedral', tags: ['hall', 'ambient', 'bright'] },
+];
+
+describe('⛔ the preset menu, on the face and on the card', () => {
+  it('groups a library by its first tag and finds by name or any tag', () => {
+    const groups = groupPresets(LIBRARY, 'other');
+    expect(groups.map((group) => group.tag)).toEqual(['hall', 'room']);
+    expect(groups[0]?.entries.map((entry) => entry.name)).toEqual([
+      'Velvet Hall',
+      'Glass Cathedral',
+    ]);
+    expect(filterPresets(LIBRARY, 'bright').map((entry) => entry.index)).toEqual([2]);
+    expect(filterPresets(LIBRARY, 'hall vocal').map((entry) => entry.index)).toEqual([0]);
+    expect(filterPresets(LIBRARY, '')).toHaveLength(3);
+  });
+
+  it('⛔ puts a preset on as one undo step, names it, and marks it edited once a control moves', async () => {
+    answers = { factory_presets: LIBRARY };
+    vi.mocked(callBackendResult).mockResolvedValue({ value: { seam: {}, panel: null } });
+    const onParam = vi.fn();
+    face('reverb', controls('reverb'), onParam);
+    await settle();
+    const trigger = screen.getByTestId('reverb-presets');
+    expect(trigger).not.toBeDisabled();
+    fireEvent.click(trigger);
+    const search = screen.getByTestId('reverb-presets-search');
+    // ⛔ Searchable: one word narrows the list to the presets that carry it.
+    fireEvent.change(search, { target: { value: 'cathedral' } });
+    expect(screen.queryByTestId('reverb-presets-option-0')).toBeNull();
+    fireEvent.change(search, { target: { value: '' } });
+    expect(screen.getByTestId('reverb-presets-sheet').textContent).toContain('room');
+    fireEvent.click(screen.getByTestId('reverb-presets-option-2'));
+    await settle();
+    expect(callBackendResult).toHaveBeenCalledTimes(1);
+    expect(callBackendResult).toHaveBeenCalledWith('factory_apply', {
+      track: TRACK,
+      device: DEVICE,
+      index: 2,
+    });
+    expect(screen.getByTestId('reverb-presets').textContent).toContain('Glass Cathedral');
+    expect(screen.queryByTestId('reverb-presets-edited')).toBeNull();
+    fireEvent.keyDown(screen.getByTestId('param-mix'), { key: 'ArrowUp' });
+    expect(onParam).toHaveBeenCalled();
+    expect(screen.getByTestId('reverb-presets-edited')).toBeInTheDocument();
+  });
+
+  it('works by keyboard: arrows move, Enter puts one on, Escape closes to the trigger', async () => {
+    answers = { factory_presets: LIBRARY };
+    vi.mocked(callBackendResult).mockResolvedValue({ value: { seam: {}, panel: null } });
+    face('reverb');
+    await settle();
+    fireEvent.click(screen.getByTestId('reverb-presets'));
+    const search = screen.getByTestId('reverb-presets-search');
+    fireEvent.keyDown(search, { key: 'ArrowDown' });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    await settle();
+    // ⚠ By category: Velvet Hall, Glass Cathedral (hall), then Tight Booth (room).
+    expect(callBackendResult).toHaveBeenCalledWith(
+      'factory_apply',
+      expect.objectContaining({ index: 2 }),
+    );
+    fireEvent.click(screen.getByTestId('reverb-presets'));
+    fireEvent.keyDown(screen.getByTestId('reverb-presets-search'), { key: 'Escape' });
+    expect(screen.queryByTestId('reverb-presets-sheet')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId('reverb-presets'));
+  });
+
+  it('says why it cannot open on a device with no library', async () => {
+    answers = { factory_presets: [] };
+    face('delay');
+    await settle();
+    expect(screen.getByTestId('delay-presets')).toBeDisabled();
+  });
+
+  it('⛔ the card shows the preset it put on under the name, and edited once a knob moves', async () => {
+    answers = { factory_presets: LIBRARY, time_view: viewOf('reverb') };
+    vi.mocked(callBackendResult).mockResolvedValue({ value: { seam: {}, panel: null } });
+    const card = cardFor('reverb');
+    showCard(card);
+    await settle();
+    fireEvent.click(screen.getByTestId(`device-presets-${card.id}`));
+    fireEvent.click(screen.getByTestId(`device-presets-${card.id}-option-0`));
+    await settle();
+    const said = screen.getByTestId(`device-preset-said-${card.id}`);
+    expect(said.textContent).toBe('Velvet Hall');
+    fireEvent.keyDown(screen.getByTestId(`device-knob-${card.id}-mix`), { key: 'ArrowDown' });
+    expect(screen.getByTestId(`device-preset-said-${card.id}`)).toHaveAttribute(
+      'data-edited',
+      'true',
+    );
   });
 });

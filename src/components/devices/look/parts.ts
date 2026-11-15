@@ -59,6 +59,8 @@ export const DELAY_READINGS = {
 export interface LookFaceProps {
   readonly track: string;
   readonly device: string;
+  /** The device's own name (the panel's), for its preset menu's name. */
+  readonly name?: string;
   readonly params: readonly PanelParam[];
   readonly onParam: (index: number, value: number) => void;
 }
@@ -95,4 +97,44 @@ export function libraryOf(typeId: string): Promise<readonly FactoryEntry[]> {
 /** ⚠ For tests: forget every library read. */
 export function forgetLibraries(): void {
   LIBRARIES.clear();
+}
+
+/** ⛔ The presets whose name or any tag holds every word of `query`, in their library's order. */
+export function filterPresets(
+  entries: readonly FactoryEntry[],
+  query: string,
+): readonly FactoryEntry[] {
+  const words = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word !== '');
+  if (words.length === 0) return entries;
+  return entries.filter((entry) => {
+    const said = [entry.name, ...entry.tags].join(' ').toLowerCase();
+    return words.every((word) => said.includes(word));
+  });
+}
+
+/** A category of presets: its first tag, and its presets in their library's order. */
+export interface PresetGroup {
+  readonly tag: string;
+  readonly entries: readonly FactoryEntry[];
+}
+
+/**
+ * ⛔ **Presets by category** — each preset under its first tag (its kind), the categories in the
+ * order the library first names them; a preset with no tag under `other`.
+ */
+export function groupPresets(
+  entries: readonly FactoryEntry[],
+  other: string,
+): readonly PresetGroup[] {
+  const groups = new Map<string, FactoryEntry[]>();
+  for (const entry of entries) {
+    const tag = entry.tags[0] ?? other;
+    const held = groups.get(tag);
+    if (held === undefined) groups.set(tag, [entry]);
+    else held.push(entry);
+  }
+  return [...groups.entries()].map(([tag, members]) => ({ tag, entries: members }));
 }

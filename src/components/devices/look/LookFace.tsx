@@ -25,11 +25,13 @@ import { HoldFreeze } from '../m13b/HoldFreeze';
 import { ImpulseMatch } from '../m13b/ImpulseMatch';
 import { READINGS, readingAt, useReadings } from '../m13b/readings';
 
-import { Cell, Cells, SyncedCell } from './Cell';
+import { Cell, CellName, Cells, SyncedCell } from './Cell';
 import { dbText, peakText, readoutTime } from './geometry';
 import { DELAY, REVERB, type Look } from './layouts';
 import { DELAY_READINGS, type LookFaceProps, type PictureInput, type ScreenReadout } from './parts';
 import { DelayPicture, ReverbPicture } from './Pictures';
+import { PresetMenu } from './PresetMenu';
+import { markEdited } from './presetMark';
 import { Sections } from './Sections';
 import { useTimeView } from './useTimeView';
 
@@ -170,8 +172,9 @@ export function LookFace({
   look,
   track,
   device,
+  name,
   params,
-  onParam,
+  onParam: send,
   extras,
 }: LookFaceProps & {
   readonly look: Look;
@@ -180,6 +183,11 @@ export function LookFace({
 }) {
   const { t } = useTranslation();
   const found = useMemo(() => byId(params), [params]);
+  // ⛔ Every control's move goes through the one door, and marks the device's preset edited.
+  const onParam = (index: number, value: number) => {
+    markEdited(device);
+    send(index, value);
+  };
   // ⛔ Shown to the engine while mounted, so it copies the device's readings each block.
   useLiveFace(device, 0);
   const readings = useReadings(device);
@@ -197,6 +205,18 @@ export function LookFace({
           <Cells ids={look.head} found={found} onParam={onParam} size="main" />
         </div>
         <div className="wavelyne-look-head-end">
+          {/* ⛔ The device's factory presets, by category and searchable (TASK-679C). */}
+          <div className="wavelyne-look-cell" data-size="main" data-kind="presets">
+            <CellName text={t('look.presets')} />
+            <PresetMenu
+              typeId={look.type}
+              track={track}
+              device={device}
+              deviceName={name ?? look.type}
+              size="face"
+              testId={`${look.type}-presets`}
+            />
+          </div>
           <Cells ids={look.switches} found={found} onParam={onParam} size="main" />
           {look.type === 'reverb' && freeze !== undefined && (
             <HoldFreeze freeze={freeze} onParam={onParam} />

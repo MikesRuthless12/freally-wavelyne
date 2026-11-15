@@ -566,6 +566,7 @@ export function DeviceRack() {
                             typeId={panel.typeId}
                             track={on}
                             device={card.id}
+                            name={panel.name}
                             params={panel.params}
                             onParam={(at, value) => void setDeviceParam(on, card.id, at, value)}
                           />
