@@ -804,7 +804,7 @@ pub(crate) struct PitchDelayState {
 
 /// Whether a control may be morphed or moved by a shape: continuous, and not the morph's own
 /// two, the seed or a selector.
-fn movable(index: usize) -> bool {
+pub(crate) fn movable(index: usize) -> bool {
     let Some(spec) = crate::registry::find("pitch_delay") else {
         return false;
     };
@@ -814,9 +814,8 @@ fn movable(index: usize) -> bool {
 }
 
 impl PitchDelayState {
-    /// ⛔ The blob [`StockDevice::load_state`] reads. Little-endian throughout. ⚠ The face's to
-    /// write (TASK-654); until it is built, its tests are its callers.
-    #[allow(dead_code)]
+    /// ⛔ The blob [`StockDevice::load_state`] reads. Little-endian throughout. ⚠ The face writes
+    /// it ([`face::edit`]).
     #[must_use]
     pub(crate) fn encode(&self) -> Vec<u8> {
         let mut out = STATE_MAGIC.to_vec();
@@ -1915,6 +1914,10 @@ impl StockDevice for PitchDelay {
 pub(crate) fn reading(value: f64) -> f32 {
     value as f32
 }
+
+/// ⛔ `Wavelyne Pitch Delay`'s face side: the morph's corners and the drawn shapes' targets,
+/// read and edited (TASK-654's seams).
+pub mod face;
 
 #[cfg(test)]
 mod tests {

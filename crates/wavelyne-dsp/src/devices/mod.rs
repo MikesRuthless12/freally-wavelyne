@@ -65,6 +65,9 @@ mod echo;
 /// ⛔ Where each of `Wavelyne Pitch Delay`'s live readings sits — its face reads by these
 /// (TASK-654).
 pub use echo::pitch_delay_reading;
+/// ⛔ `Wavelyne Pitch Delay`'s face side — the morph's corners and the shapes' targets (TASK-654's
+/// seams).
+pub use echo::pitch_delay_face;
 mod eq;
 /// ⛔ `Wavelyne EQ`'s curve from stored controls (the instance list's) and its packed readings
 /// (TASK-621).
