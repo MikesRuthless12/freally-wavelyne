@@ -287,6 +287,8 @@ const ALONE = [
   // ⚠ The score bridge's calibration counts the clicks its worker heard inside a window: a clock
   // the lanes can take away (6 of 8 under load, 8 of 8 alone).
   'the_score_bridge_listens',
+  // ⚠ A bar fingered in under 2 ms (wavelyne-score): a clock (4.1 ms under the lanes' load).
+  'fingering_fixtures',
   // ⚠ TASK-437: not a clock but a PORT. It starts the real `wavelyne-mixsir`, which listens
   // on MixSir's fixed 7434 (the QR carries it), and so does `freally_wavelyne`'s phone test
   // below — two binaries in two lanes would take the port from each other (about 3 s).
@@ -312,6 +314,9 @@ const ALONE_TESTS = [
     test: 'sample::tests::a_read_costs_a_fraction_of_solving_its_kernel',
   },
   { binary: 'wavelyne_dsp', test: 'sample::tests::a_read_costs_at_most_its_capped_kernel' },
+  // ⚠ Wavelyne Sub's three qualities timed against each other: under the lanes' load Light read
+  // dearer than Best (79 % against 37 %), the clock and not the order.
+  { binary: 'wavelyne_dsp', test: 'devices::sub::tests::each_quality_is_measured' },
   {
     binary: 'wavelyne_host',
     test: 'sandbox::tests::the_live_voice_declares_the_delay_its_signal_really_has',
