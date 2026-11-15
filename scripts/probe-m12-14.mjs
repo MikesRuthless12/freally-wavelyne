@@ -72,7 +72,14 @@
  * - `--port` opens the web view's debugger on another port than 9239.
  */
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import {
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -146,7 +153,7 @@ function walkOf(ctx, control, all) {
   return spread(all.length, MAX_CHOICES).map((at) => all[at]);
 }
 /** A device's sweep stops here and the inventory says what it never reached. */
-const SWEEP_MS = 10 * 60_000;
+const SWEEP_MS = 20 * 60_000;
 /** ⛔ Set to `true` when `work/midi-to-effects` merges (the coordinator); until then section 4 SKIPs. */
 const MIDI_TO_EFFECTS_MERGED = false;
 const NO_CURSOR = readFileSync(join(ROOT, 'e2e', 'screenshot.css'), 'utf8');
@@ -178,6 +185,8 @@ const skip = (name, why) => {
   console.log(`SKIP  ${name}  — ${why}`);
 };
 let section = '(start)';
+/** Set as the probe ends the app itself, so its exit then is not said as a crash. */
+let ending = false;
 const message = (error) => (error instanceof Error ? error.message : String(error));
 const orNull = (read) => {
   try {
@@ -293,6 +302,8 @@ const DEVICES = [
         id: 'devices.compressor.history',
         said: 'its transfer curve and its level and reduction history, drawn live',
         pictures: ['compressor-transfer', 'compressor-history'],
+        // ⚠ On the generic panel, its level curve and its reduction's trace are the same two.
+        generic: ['face-level-curve', 'face-gain-trace'],
       },
     ],
   },
@@ -645,7 +656,7 @@ const DEVICES = [
     plain: false,
     instrument: true,
     prefix: 'wt-param-',
-    sweepMs: 20 * 60_000,
+    sweepMs: 40 * 60_000,
     live: [{ id: 'wt-live-voices' }, { id: 'wt-live-note', words: true }],
     pictures: ['wt-view-1'],
     features: [
@@ -1030,8 +1041,25 @@ const valuesIn = (panel) =>
 /** ⛔ Plays the phrase from its start. */
 async function playFromStart(win) {
   await invoke(win, 'transport_locate', { subticks: 0 }).catch(() => {});
-  await invoke(win, 'transport_play').catch(() => {});
+  return invoke(win, 'transport_play').catch(() => null);
 }
+
+/** ⛔ Whether the transport is running with its playhead moving: two readings, half a second apart. */
+async function playing(win) {
+  const first = await invoke(win, 'audio_status').catch(() => null);
+  await pause(500);
+  const second = await invoke(win, 'audio_status').catch(() => null);
+  return {
+    ok: second?.running === true && (second?.position ?? 0) > (first?.position ?? 0),
+    why: `${second?.transport ?? '?'}, position ${first?.position ?? '?'} → ${second?.position ?? '?'}`,
+  };
+}
+
+/** ⚠ A readout of what reaches the device that says it hears nothing: an input at −100 dB or under. */
+const hearsNothing = (text) => {
+  const level = /\bIn\s+(-?\d+(?:\.\d+)?)/.exec(String(text ?? ''));
+  return level !== null && Number(level[1]) <= -100;
+};
 const stopPlaying = (win) => invoke(win, 'transport_stop').catch(() => {});
 
 /** ⛔ Wherever the Editor is: its own window or docked (probe-m11's `editorPage`). */
@@ -1370,12 +1398,16 @@ async function restoreValues(ctx, was, changed) {
   for (const id of changed) {
     const index = params.findIndex((param) => param.id === id);
     if (index < 0 || was[id] === undefined) continue;
-    await invoke(ctx.win, 'device_set_param', {
+    const answer = await invoke(ctx.win, 'device_set_param', {
       track: ctx.track,
       device: ctx.device,
       index,
       value: was[id],
-    }).catch(() => {});
+    }).catch(() => null);
+    // ⚠ The panel comes back with the answer: the device as it now stands, with no second read.
+    if (answer?.panel?.id === ctx.device && Array.isArray(answer.panel.params)) {
+      ctx.panel = answer.panel;
+    }
   }
 }
 
@@ -1602,7 +1634,9 @@ async function workKnob(ctx, control) {
   const param = paramFor(ctx, control.testId);
   await element.scrollIntoViewIfNeeded().catch(() => {});
   await element.focus();
-  const before = await readValues(ctx);
+  // ⚠ The device as the last answer left it (every move and every putting-back answers with it).
+  const before =
+    ctx.panel !== null && ctx.panel !== undefined ? valuesIn(ctx.panel) : await readValues(ctx);
   const nowOf = () => element.getAttribute('aria-valuenow').catch(() => null);
   const startedAt = await nowOf();
   const mark = param === null ? await editMark(ctx.win) : null;
@@ -1692,7 +1726,7 @@ async function workSelect(ctx, control, depth) {
     });
     if (!said.ok || own.refused.length > 0) bad.push(`${value}: ${said.why}`);
     ctx.lastChanged = [...(ctx.lastChanged ?? []), ...said.changed];
-    before = await readValues(ctx);
+    before = opened > 0 ? await readValues(ctx) : after;
   }
   const back = await locate(ctx, control);
   if (back !== null && options.includes(original))
@@ -1774,8 +1808,8 @@ async function workGroup(ctx, control, members, depth) {
       ctx.failed.set(member.key, why);
       bad.push(why);
     }
-    if (member !== original) await revealed(ctx, base, depth);
-    before = await readValues(ctx);
+    const opened = member !== original ? await revealed(ctx, base, depth) : 0;
+    before = opened > 0 ? await readValues(ctx) : after;
   }
   if (!tabs) await restoreValues(ctx, start, changedIds(start, await readValues(ctx)));
   return note(
@@ -1888,7 +1922,7 @@ async function workDropdown(ctx, control, depth) {
       await undo(ctx.win);
       await pause(300);
     }
-    before = await readValues(ctx);
+    before = opened > 0 || act ? await readValues(ctx) : after;
   }
   element = await locate(ctx, control);
   if (element !== null && original !== null && choices.length < values.length) {
@@ -2375,7 +2409,12 @@ async function deviceFlow(win, ears, spec, at) {
       .first()
       .textContent()
       .catch(() => null);
-    const reading = readout === null ? { ok: true, why: 'no readout' } : liveReading(readout);
+    const reading =
+      readout === null
+        ? { ok: true, why: 'no readout' }
+        : hearsNothing(readout)
+          ? { ok: false, why: `"${readout}": nothing reaches it` }
+          : liveReading(readout);
     check(
       `${W}: its panel’s live picture (${visual}) arrives while the phrase plays`,
       live && reading.ok,
@@ -2393,6 +2432,13 @@ async function deviceFlow(win, ears, spec, at) {
       `the device declares no live picture (${visual}) and has no face of its own here`,
     );
   }
+
+  const moving = await playing(win);
+  check(
+    `${W}: the phrase plays through it (the transport running, its playhead moving)`,
+    moving.ok,
+    moving.why,
+  );
 
   // ── Its pictures ──
   const ownPictures = face ? (spec.pictures ?? []) : [];
@@ -2536,7 +2582,7 @@ async function deviceFlow(win, ears, spec, at) {
         keys.length > 0 ? `${keys.length} key(s) ${pattern} worked` : `no key ${pattern} worked`,
       );
     }
-    for (const testId of feature.pictures ?? []) {
+    for (const testId of (face ? feature.pictures : (feature.generic ?? feature.pictures)) ?? []) {
       const drawn = await pictureDrawn(page, testId);
       ok = ok && drawn.ok;
       parts.push(drawn.why);
@@ -3112,7 +3158,28 @@ async function main() {
 
   // ⚠ A web view that would not take the debugger's connection is launched once more, on the next
   // port (a stuck one from an earlier run can still hold the first).
-  const launchOn = (port) => driveShippedApp(port, { exe, profile: PROFILE, readySelector: null });
+  // ⛔ What the app writes to its stdout and stderr goes to `<out>/app.log`: a process that ends
+  // without a crash report (a stack overflow, an abort) leaves its last words there.
+  const appLog = createWriteStream(join(OUT, 'app.log'), { flags: 'a' });
+  const launchOn = async (port) => {
+    const launched = await driveShippedApp(port, {
+      exe,
+      profile: PROFILE,
+      readySelector: null,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    launched.child.stdout?.pipe(appLog, { end: false });
+    launched.child.stderr?.pipe(appLog, { end: false });
+    launched.child.on('exit', (code, signal) => {
+      appLog.write(`\n[the app exited: code ${code}, signal ${signal}, during ${section}]\n`);
+      if (!ending) {
+        console.log(
+          `  ⛔ the app exited (code ${code}, signal ${signal}) during ${section}: see app.log`,
+        );
+      }
+    });
+    return launched;
+  };
   const port = ARGS.port ?? PORT;
   const launch = await launchOn(port).catch(async (error) => {
     console.log(
@@ -3157,6 +3224,14 @@ async function main() {
       await fromMenu(win, 'file', 'menu-new');
       await pause(800);
       await invoke(win, 'mixer_set_gain', { track: null, gainDb: MASTER_DB });
+      // ⚠ Play is the song's, so every device's track sounds from its start.
+      const listening = await invoke(win, 'transport_listening').catch(() => null);
+      if (listening?.mode !== 'song') {
+        await invoke(win, 'transport_listen', { mode: 'song', pattern: null });
+      }
+      console.log(
+        `  ▶ listening to the ${listening?.mode ?? '?'}${listening?.mode !== 'song' ? ', now the song' : ''}`,
+      );
     });
 
     let at = 10;
@@ -3251,6 +3326,7 @@ async function main() {
         outbound.why,
       );
     }
+    ending = true;
     launch.kill();
     console.log(`\n▶ the drive took ${Math.round((Date.now() - startedAt) / 60_000)} min`);
   }
