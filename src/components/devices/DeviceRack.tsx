@@ -74,6 +74,7 @@ import { GrainLayersFace } from './grainlayers/GrainLayersFace';
 import { M13B_FACES } from './m13b';
 import { EchoReverbFace } from './echoreverb';
 import { SirenFace } from './SirenFace';
+import { ShaperFace } from './shaper/ShaperFace';
 import { StormFace } from './StormFace';
 import { DeEsserFace } from './DeEsserFace';
 import { GateFace, SmartGateFace } from './GateFaces';
@@ -732,6 +733,10 @@ function DeviceFace({
         <Face track={track} device={device} params={panel.params} onParam={onParam} />
       );
     }
+    // ⛔ TASK-654 — Wavelyne Shaper's stack, curve editor, bank and every one of its controls (the
+    // panel's grid stands aside).
+    case 'shaper':
+      return <ShaperFace track={track} device={device} params={panel.params} onParam={onParam} />;
     default: {
       // ⛔ TASK-654 — Phase M13's six (Tape, Clipper, Chorus, Phaser, Flanger, Filter): every
       // control drawn by the face (the panel's grid stands aside), its readings live.

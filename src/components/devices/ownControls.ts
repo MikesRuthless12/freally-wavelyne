@@ -19,6 +19,8 @@
  *   a time, the macros in its dock (`wavetable/layout.ts`, held by `layout.test.ts`).
  * - `echo_reverb` — Wavelyne Echo Reverb (TASK-654, `echoreverb/`): the head, the four main
  *   controls large, the detail behind a tab rail.
+ * - `shaper` — Wavelyne Shaper (TASK-654): its 335 controls, the stack's switches beside each
+ *   shaper and the rest behind tabs, the shown shaper's at a time.
  */
 export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'grain_layers',
@@ -44,6 +46,7 @@ export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'room',
   'wavetable',
   'echo_reverb',
+  'shaper',
 ]);
 
 /**
