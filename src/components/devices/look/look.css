@@ -72,6 +72,11 @@
 /* ⚠ The face IS the panel's body (`DevicePanel`'s `own`), so the body gives up its padding and
    the panel wears the chassis — groups split by rules, never a box in a box (MASTER § 3, 5). */
 .wavelyne-device:has(> .wavelyne-device-body > .wavelyne-look-face) {
+  /* ⛔ Its own width, whatever the window: the chain scrolls sideways rather than squeeze it, and
+     a window too short for it scrolls the panel rather than cut its foot off. */
+  flex: none;
+  max-block-size: 100%;
+  overflow-y: auto;
   border-color: var(--color-ctl-line);
   border-block-start: 2px solid var(--look-panel-accent, var(--color-ctl-line));
   background: var(--kit-chassis);
@@ -91,16 +96,22 @@
   padding: 0;
 }
 
+/* ⛔⛔ **The chain's slots keep their width** (TASK-099's rule: the cards do not shrink, the chain
+   scrolls). A wide panel open in one slot squeezed every other slot under its card, and the
+   cards were drawn over one another. */
+.wavelyne-chain-slot {
+  flex-shrink: 0;
+}
+
 /* ── The face ───────────────────────────────────────────────────────────── */
 
 .wavelyne-look-face {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   inline-size: 60rem;
-  max-inline-size: 100%;
   box-sizing: border-box;
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
 }
 
 /* The head: what the device is at the start, its switches at the end. */
@@ -298,7 +309,6 @@
   align-items: flex-start;
   justify-content: space-evenly;
   gap: var(--space-4);
-  padding-block: var(--space-1);
 }
 
 /* ── The screen ─────────────────────────────────────────────────────────── */
@@ -649,7 +659,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-block-start: var(--space-4);
+  padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--color-border);
   box-shadow: inset 0 1px 0 var(--kit-lit-edge);
 }
@@ -661,7 +671,7 @@
 }
 
 .wavelyne-look-section {
-  min-block-size: 8.5rem;
+  min-block-size: 7.5rem;
   padding: var(--space-3);
   border-radius: 7px;
   background: var(--kit-chassis-2);

@@ -32,7 +32,7 @@ export interface ScreenReadout {
 export const BOX: Readonly<
   Record<PictureSize, { w: number; plot: number; ruler: number; gutter: number; meter: number }>
 > = {
-  face: { w: 800, plot: 150, ruler: 22, gutter: 36, meter: 14 },
+  face: { w: 800, plot: 132, ruler: 22, gutter: 36, meter: 14 },
   card: { w: 236, plot: 56, ruler: 0, gutter: 0, meter: 0 },
 };
 
