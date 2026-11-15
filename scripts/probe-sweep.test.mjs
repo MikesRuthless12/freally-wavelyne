@@ -55,6 +55,12 @@ describe('the command line', () => {
     expect(parseProbeArgs(['o', 'p']).error).toMatch(/one <out>/);
   });
 
+  it('takes another debugger port, and refuses one that is not a port', () => {
+    expect(parseProbeArgs(['o', '--port=9301']).port).toBe(9301);
+    expect(parseProbeArgs(['o']).port).toBe(null);
+    expect(parseProbeArgs(['o', '--port=80']).error).toMatch(/--port/);
+  });
+
   it('lists its ids with no out folder', () => {
     expect(parseProbeArgs(['--ids']).listIds).toBe(true);
   });

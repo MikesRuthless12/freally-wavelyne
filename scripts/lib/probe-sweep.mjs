@@ -18,13 +18,14 @@ export const ALL_THEMES = ['light', 'dark'];
 
 /**
  * ⛔ **The probe's command line**: `<out> [--only=<id,…>] [--themes=<theme,…>] [--outbound=<path>]
- * [--midi-to-effects] [--ids]`. Answers `{ out, only, themes, outbound, midiToEffects, listIds }`, or
+ * [--midi-to-effects] [--ids] [--port=<n>]`. Answers `{ out, only, themes, outbound, midiToEffects,
+ * listIds, port }`, or
  * `{ error }`. ⚠ `--ids` (the ids it would drive, and nothing driven) needs no `<out>`.
  * `only` is `null` for the whole run. ⚠ The themes keep their run order (light, then dark)
  * whatever order they were asked in.
  */
 export function parseProbeArgs(argv) {
-  const options = { out: null, only: null, themes: [...ALL_THEMES], outbound: null };
+  const options = { out: null, only: null, themes: [...ALL_THEMES], outbound: null, port: null };
   options.midiToEffects = false;
   options.listIds = false;
   for (const arg of argv) {
@@ -51,6 +52,12 @@ export function parseProbeArgs(argv) {
         };
       }
       options.themes = ALL_THEMES.filter((theme) => asked.includes(theme));
+    } else if (flag === '--port') {
+      const port = Number(value);
+      if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+        return { error: '--port takes a port number, 1024 to 65535' };
+      }
+      options.port = port;
     } else if (flag === '--outbound') {
       if (!value) return { error: '--outbound takes the path of webview-outbound.mjs' };
       options.outbound = value;

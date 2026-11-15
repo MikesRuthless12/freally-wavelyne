@@ -61,14 +61,15 @@
  * It never builds it; a missing or stale exe is said and nothing is driven.
  *
  * Usage: node scripts/probe-m12-14.mjs <out> [--only=<id,…>] [--themes=dark] [--outbound=<path>]
- *        [--midi-to-effects] [--ids]
+ *        [--midi-to-effects] [--ids] [--port=<n>]
  *
  * - `--only` runs what names those coverage ids (a prefix runs everything under it: `devices.eq`);
  * - `--themes` photographs only those themes;
  * - `--outbound` takes `webview-outbound.mjs` from another path (it is on `fix/webview-quiet`
  *   until that merges);
  * - `--midi-to-effects` drives section 4 before `MIDI_TO_EFFECTS_MERGED` says it has merged;
- * - `--ids` prints the ids a run (with its `--only`) would drive, and drives nothing.
+ * - `--ids` prints the ids a run (with its `--only`) would drive, and drives nothing;
+ * - `--port` opens the web view's debugger on another port than 9239.
  */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -123,7 +124,7 @@ import {
   shippedExe,
 } from './lib/shipped-app.mjs';
 
-/** ⚠ Not one the other probes use (9223–9228, 9231–9238). */
+/** ⚠ Not one the other probes use (9223–9228, 9231–9238); `--port` names another. */
 const PORT = 9239;
 /** The first run: the splash, the EULA, the audio device. */
 const BOOT_MS = 120_000;
@@ -3109,7 +3110,17 @@ async function main() {
   const before = { store: footprint(owner.store), webview: footprint(owner.webview) };
   const outbound = selected(ARGS.only, ['shell.no-outbound']) ? await outboundWatcher() : null;
 
-  const launch = await driveShippedApp(PORT, { exe, profile: PROFILE, readySelector: null });
+  // ⚠ A web view that would not take the debugger's connection is launched once more, on the next
+  // port (a stuck one from an earlier run can still hold the first).
+  const launchOn = (port) => driveShippedApp(port, { exe, profile: PROFILE, readySelector: null });
+  const port = ARGS.port ?? PORT;
+  const launch = await launchOn(port).catch(async (error) => {
+    console.log(
+      `  ⚠ the first launch failed (${message(error).split('\n')[0]}): once more, on ${port + 1}`,
+    );
+    await pause(5000);
+    return launchOn(port + 1);
+  });
   // ⛔ The web view watched from its first moment to its last.
   const watching =
     outbound?.watch === null || outbound === null
