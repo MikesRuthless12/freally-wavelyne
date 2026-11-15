@@ -10,6 +10,8 @@
  * - `eq`, `resonance`, `compressor`, `bus_compressor`, `limiter` — TASK-635's flagship faces
  *   (`m12faces/`): the main controls large and first, the detail behind tabs, and Wavelyne EQ's
  *   498 one band at a time.
+ * - `tape`, `clipper`, `chorus`, `phaser`, `flanger`, `filter` — Phase M13's six (TASK-654), each
+ *   from its layout in `flagship/`: the head, the main controls large, the detail behind tabs.
  */
 export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'grain_layers',
@@ -23,6 +25,12 @@ export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'compressor',
   'bus_compressor',
   'limiter',
+  'tape',
+  'clipper',
+  'chorus',
+  'phaser',
+  'flanger',
+  'filter',
 ]);
 
 /**

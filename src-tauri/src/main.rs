@@ -26,6 +26,8 @@
 
 // ⛔⛔ A shown device's own readings, for its face — TASK-635 (Phase M12's faces).
 mod face_readings;
+// ⛔⛔ Phase M13's faces — the Phaser's and the Filter's modulation block, TASK-654.
+mod device_faces;
 // ⛔⛔ The Final check window's commands — Phase M6, TASK-417–419, TASK-422.
 mod finalcheck;
 // ⛔⛔ The flagship faces' views and gestures — Wavelyne EQ, Resonance, Compressor, Bus
@@ -14992,6 +14994,10 @@ fn main() {
             flagship::resonance_curve,
             flagship::resonance_preview,
             flagship::resonance_set_curve,
+            // ⛔ Phase M13's faces: the Phaser's and the Filter's modulation block (TASK-654);
+            // their readings come through `face_readings::device_readings` above.
+            device_faces::motion_block_get,
+            device_faces::motion_block_set,
             // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
             storm::storm_view,
             storm::storm_set_map,
