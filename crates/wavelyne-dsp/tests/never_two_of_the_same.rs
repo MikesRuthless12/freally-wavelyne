@@ -1183,3 +1183,37 @@ fn print_what_the_kept_devices_cost() {
         println!("{type_id} {settings:?}: {best:.2} µs a block");
     }
 }
+
+// ── The integration follow-ups (Phases M12–M14, 2026-11-14): each shared piece written once ─────
+//
+// ⛔ Where the builders of one phase wrote the same piece twice, ONE was kept and the other's
+// code removed. These hold it: each unification is named here, and a second copy coming back
+// fails the gate. ⚠ They read the source, because the pieces are the crate's own and not on its
+// public face; the device-level checks beside them prove the behaviour.
+
+/// A source file's code: what comes before its own test module (⚠ not a `mod tests;` line, which
+/// only names a file).
+fn code(source: &str) -> &str {
+    source
+        .split("\n#[cfg(test)]\nmod tests {")
+        .next()
+        .unwrap_or(source)
+}
+
+#[test]
+fn every_shared_piece_is_written_once() {
+    // ⛔ One planned transform: the short-time transform (and through it Wavelyne Resonance,
+    // Noise Reduction, Transient Split, the EQ's linear phase …) and the convolver read
+    // `fft::Plan`'s tables; neither works its twiddles out again every hop.
+    for (file, source) in [
+        ("stft.rs", include_str!("../src/stft.rs")),
+        ("convolve.rs", include_str!("../src/convolve.rs")),
+    ] {
+        let code = code(source);
+        assert!(
+            !code.contains("fft::transform("),
+            "{file} runs the unplanned transform"
+        );
+        assert!(code.contains("plan.forward("), "{file} lost its plan");
+    }
+}

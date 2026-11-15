@@ -36,6 +36,14 @@
 //! of two by [`Stft::set_frame`] without allocating — the EQ's linear-phase Resolution, which a
 //! producer moves while it plays. Every call above then works on that frame.
 //!
+//! ## ⛔ One planned transform (the integration follow-ups, 2026-11-14)
+//!
+//! Every frame runs [`crate::fft::Plan`]: its twiddles and its bit reversal tabled once, when
+//! the transform is built, at the longest frame it may run (a shorter one set in place reads the
+//! same table with a stride). It used to run [`crate::fft::transform`], which works a `sin` and a
+//! `cos` out for every stage and offset of every frame — measured, most of what an STFT device
+//! spent. ⚠ The two agree to rounding (`the_plan_and_the_transform_agree`), not to the bit.
+//!
 //! ## ⚠ Latency is a whole window, and it is declared
 //!
 //! A frame cannot be analysed until it has arrived, so a device built on this is
@@ -96,10 +104,13 @@ pub struct Stft {
     filled: usize,
     /// The frame being analysed.
     ///
-    /// ⚠ Complex rather than two real slices, because [`crate::fft::transform`]
-    /// takes it that way — and one representation is one fewer place for the
-    /// real and imaginary halves to get out of step.
+    /// ⚠ Complex rather than two real slices, because the transform takes it
+    /// that way — and one representation is one fewer place for the real and
+    /// imaginary halves to get out of step.
     spectrum: Vec<Complex>,
+    /// ⛔ **The transform, planned** at the longest frame this was built for —
+    /// see the module note.
+    plan: fft::Plan,
     /// What overlap-add has accumulated, ready to leave.
     output: Vec<f64>,
     /// ⛔ **One cursor for both rings**, because they are the same ring in two
@@ -141,8 +152,8 @@ impl Stft {
     /// ⛔ **A transform of `frame` samples**, hopping a quarter of it.
     ///
     /// ⚠ `frame` is rounded up to a power of two and held at or above 64 —
-    /// [`crate::fft::transform`] is radix-2, and a length it cannot factor
-    /// would be a silent wrong answer rather than a failure.
+    /// the transform is radix-2, and a length it cannot factor would be a
+    /// silent wrong answer rather than a failure.
     #[must_use]
     pub fn with_frame(frame: usize) -> Self {
         let frame = frame.max(64).next_power_of_two();
@@ -152,6 +163,7 @@ impl Stft {
             input: vec![0.0; frame],
             filled: 0,
             spectrum: vec![Complex::ZERO; frame],
+            plan: fft::Plan::new(frame),
             output: vec![0.0; frame],
             cursor: 0,
             scale: 1.0,
@@ -315,7 +327,7 @@ impl Stft {
             let from = (self.cursor + index) & self.wrap;
             self.spectrum[index] = Complex::new(self.input[from] * self.window[index], 0.0);
         }
-        fft::transform(&mut self.spectrum[..frame]);
+        self.plan.forward(&mut self.spectrum[..frame]);
         &mut self.spectrum[..frame]
     }
 
@@ -333,7 +345,7 @@ impl Stft {
     /// ⛔ **The (changed) spectrum back to time and added into the output.**
     pub fn resynthesise(&mut self) {
         let frame = self.frame;
-        inverse(&mut self.spectrum[..frame]);
+        self.plan.inverse(&mut self.spectrum[..frame]);
         for index in 0..frame {
             let into = (self.cursor + index) & self.wrap;
             self.output[into] += self.spectrum[index].re * self.window[index];
@@ -362,7 +374,7 @@ impl Stft {
             let w = a.window[index];
             a.spectrum[index] = Complex::new(a.input[from] * w, b.input[from] * w);
         }
-        fft::transform(&mut a.spectrum[..frame]);
+        a.plan.forward(&mut a.spectrum[..frame]);
         for k in 0..=frame / 2 {
             let mirror = (frame - k) & wrap;
             let (z, m) = (a.spectrum[k], a.spectrum[mirror]);
@@ -391,7 +403,7 @@ impl Stft {
             let x = *z;
             *z = Complex::new(x.re - y.im, x.im + y.re);
         }
-        inverse(&mut a.spectrum[..frame]);
+        a.plan.inverse(&mut a.spectrum[..frame]);
         for index in 0..frame {
             let into = (cursor + index) & wrap;
             let w = a.window[index];
@@ -432,26 +444,6 @@ impl Stft {
         if let Some(nyquist) = spectrum.get_mut(frame / 2) {
             nyquist.im = 0.0;
         }
-    }
-}
-
-/// ⛔ **The inverse transform, from the forward one.**
-///
-/// ▶ **`ifft(x) = conj(fft(conj(x)))/N`**, which is three lines and no second
-/// implementation. `fft::transform` is the only butterfly in the crate; a
-/// separate inverse would be a second place for a sign to be wrong, and a wrong
-/// sign in an inverse transform is a signal that is time-reversed inside every
-/// frame — which sounds almost right.
-fn inverse(spectrum: &mut [Complex]) {
-    for bin in spectrum.iter_mut() {
-        bin.im = -bin.im;
-    }
-    fft::transform(spectrum);
-    #[allow(clippy::cast_precision_loss)]
-    let scale = 1.0 / spectrum.len().max(1) as f64;
-    for bin in spectrum.iter_mut() {
-        bin.re *= scale;
-        bin.im *= -scale;
     }
 }
 
@@ -789,6 +781,55 @@ mod tests {
             assert!(
                 (sum - first).abs() < 1e-9,
                 "the squared window sums to {sum} at offset {offset} and {first} at zero"
+            );
+        }
+    }
+
+    /// ⚠ **What the planned transform saves**, printed (`--ignored --nocapture`): a frame's
+    /// forward and inverse through [`fft::transform`] (the twiddles worked out, the inverse by
+    /// conjugation) against [`fft::Plan`], interleaved in one run so the machine's load moves
+    /// both alike. A measurement, not a gate.
+    #[test]
+    #[ignore = "a measurement, read by hand"]
+    fn what_the_planned_transform_saves() {
+        for frame in [256_usize, 1_024, 2_048, 4_096, 8_192] {
+            let signal: Vec<Complex> = (0..frame)
+                .map(|n| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let x = n as f64;
+                    Complex::new((x * 0.37).sin(), 0.0)
+                })
+                .collect();
+            let plan = fft::Plan::new(frame);
+            let rounds = (1 << 22) / frame;
+            let (mut worked, mut planned) = (f64::INFINITY, f64::INFINITY);
+            let mut data = signal.clone();
+            for _ in 0..5 {
+                let started = std::time::Instant::now();
+                for _ in 0..rounds {
+                    data.copy_from_slice(&signal);
+                    fft::transform(&mut data);
+                    for bin in &mut data {
+                        bin.im = -bin.im;
+                    }
+                    fft::transform(&mut data);
+                }
+                worked = worked.min(started.elapsed().as_secs_f64());
+                let started = std::time::Instant::now();
+                for _ in 0..rounds {
+                    data.copy_from_slice(&signal);
+                    plan.forward(&mut data);
+                    plan.inverse(&mut data);
+                }
+                planned = planned.min(started.elapsed().as_secs_f64());
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let per = |seconds: f64| seconds * 1e6 / rounds as f64;
+            println!(
+                "{frame} points, forward and inverse: {:.2} µs worked out, {:.2} µs planned ({:.2}×)",
+                per(worked),
+                per(planned),
+                worked / planned
             );
         }
     }
