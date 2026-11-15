@@ -2561,7 +2561,20 @@
     "echoBlend": "Доля эха",
     "sweepSync": "Синхронизация свипа",
     "chorus": "Хорус",
-    "chorusPosition": "Положение хоруса"
+    "chorusPosition": "Положение хоруса",
+    "warp": "Деформация",
+    "dotted": "С точкой",
+    "colour": "Окраска",
+    "modRate": "Частота модуляции",
+    "shimmerMode": "Режим шиммера",
+    "shimmer": "Шиммер",
+    "shimmerPitch": "Высота шиммера",
+    "inputMute": "Отключить вход",
+    "swell": "Нарастание",
+    "preDelayFeedback": "Обратная связь предзадержки",
+    "echoPath": "Путь эха",
+    "spaceLevel": "Уровень пространства",
+    "monoInput": "Моновход"
   },
   "controls": {
     "clearClip": "Сбросить индикатор перегрузки на: {{channel}}",

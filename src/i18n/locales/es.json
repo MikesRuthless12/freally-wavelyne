@@ -2560,7 +2560,20 @@
     "echoBlend": "Mezcla del eco",
     "sweepSync": "Sync del barrido",
     "chorus": "Chorus",
-    "chorusPosition": "Posición del chorus"
+    "chorusPosition": "Posición del chorus",
+    "warp": "Deformación",
+    "dotted": "Con puntillo",
+    "colour": "Color",
+    "modRate": "Velocidad de modulación",
+    "shimmerMode": "Modo shimmer",
+    "shimmer": "Shimmer",
+    "shimmerPitch": "Tono del shimmer",
+    "inputMute": "Silenciar entrada",
+    "swell": "Crescendo",
+    "preDelayFeedback": "Feedback del pre-delay",
+    "echoPath": "Ruta del eco",
+    "spaceLevel": "Nivel del espacio",
+    "monoInput": "Entrada mono"
   },
   "controls": {
     "clearClip": "Borrar el indicador de saturación de {{channel}}",

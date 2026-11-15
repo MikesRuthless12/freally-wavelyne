@@ -2559,7 +2559,20 @@
     "echoBlend": "Echo Blend",
     "sweepSync": "Sweep Sync",
     "chorus": "Chorus",
-    "chorusPosition": "Chorus Position"
+    "chorusPosition": "Chorus Position",
+    "warp": "Warp",
+    "dotted": "Dotted",
+    "colour": "Colour",
+    "modRate": "Mod Rate",
+    "shimmerMode": "Shimmer Mode",
+    "shimmer": "Shimmer",
+    "shimmerPitch": "Shimmer Pitch",
+    "inputMute": "Input Mute",
+    "swell": "Swell",
+    "preDelayFeedback": "Pre-Delay Feedback",
+    "echoPath": "Echo Path",
+    "spaceLevel": "Space Level",
+    "monoInput": "Mono Input"
   },
   "controls": {
     "clearClip": "Clear the clip indicator on {{channel}}",

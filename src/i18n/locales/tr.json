@@ -2559,7 +2559,20 @@
     "echoBlend": "Yankı oranı",
     "sweepSync": "Tarama sync",
     "chorus": "Chorus",
-    "chorusPosition": "Chorus konumu"
+    "chorusPosition": "Chorus konumu",
+    "warp": "Çarpıtma",
+    "dotted": "Noktalı",
+    "colour": "Renk",
+    "modRate": "Mod hızı",
+    "shimmerMode": "Shimmer modu",
+    "shimmer": "Shimmer",
+    "shimmerPitch": "Shimmer perdesi",
+    "inputMute": "Girişi sustur",
+    "swell": "Kabarma",
+    "preDelayFeedback": "Pre-delay geri beslemesi",
+    "echoPath": "Yankı yolu",
+    "spaceLevel": "Alan seviyesi",
+    "monoInput": "Mono giriş"
   },
   "controls": {
     "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle",

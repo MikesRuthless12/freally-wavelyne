@@ -2558,7 +2558,20 @@
     "echoBlend": "Tỉ lệ vọng",
     "sweepSync": "Sync quét",
     "chorus": "Chorus",
-    "chorusPosition": "Vị trí chorus"
+    "chorusPosition": "Vị trí chorus",
+    "warp": "Warp",
+    "dotted": "Chấm dôi",
+    "colour": "Màu âm",
+    "modRate": "Tốc độ điều chế",
+    "shimmerMode": "Chế độ shimmer",
+    "shimmer": "Shimmer",
+    "shimmerPitch": "Cao độ shimmer",
+    "inputMute": "Tắt đầu vào",
+    "swell": "Dâng lên",
+    "preDelayFeedback": "Feedback pre-delay",
+    "echoPath": "Đường tiếng vọng",
+    "spaceLevel": "Mức không gian",
+    "monoInput": "Đầu vào mono"
   },
   "controls": {
     "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}",

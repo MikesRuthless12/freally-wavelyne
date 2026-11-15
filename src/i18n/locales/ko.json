@@ -2558,7 +2558,20 @@
     "echoBlend": "에코 블렌드",
     "sweepSync": "스윕 싱크",
     "chorus": "코러스",
-    "chorusPosition": "코러스 위치"
+    "chorusPosition": "코러스 위치",
+    "warp": "워프",
+    "dotted": "점음표",
+    "colour": "컬러",
+    "modRate": "모듈레이션 레이트",
+    "shimmerMode": "시머 모드",
+    "shimmer": "시머",
+    "shimmerPitch": "시머 피치",
+    "inputMute": "입력 음소거",
+    "swell": "스웰",
+    "preDelayFeedback": "프리딜레이 피드백",
+    "echoPath": "에코 경로",
+    "spaceLevel": "공간 레벨",
+    "monoInput": "모노 입력"
   },
   "controls": {
     "clearClip": "{{channel}} 의 클립 표시 지우기",

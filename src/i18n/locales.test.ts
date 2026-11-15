@@ -1635,6 +1635,13 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.preamp': ['id'],
   'controlLabels.speaker': ['id'],
   'controlLabels.bell': ['id', 'vi'],
+  // ── Wavelyne Echo Reverb (TASK-651) ─────────────────────────────────────
+  //
+  // *Shimmer* is the effect's own name in these languages (a pitched reverb's, as the pedals
+  // print it); *Warp* the word German, Indonesian, Dutch, Polish and Vietnamese synth panels
+  // keep, as the wavetable's warp slots say it.
+  'controlLabels.warp': ['de', 'id', 'nl', 'pl', 'vi'],
+  'controlLabels.shimmer': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
 };
 
 /**

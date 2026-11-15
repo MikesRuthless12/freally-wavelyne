@@ -278,7 +278,13 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Translated in the fragment `m13-reverbs.json`, merged by the coordinator.
         // ⚠ +3 more there: Wavelyne Reverb's Sweep Sync and Wavelyne Plate's Chorus and Chorus
         // Position (the plate's third band reuses Band 3's Frequency, Gain and Q).
-        2_324,
+        // ⚠ +13 with Wavelyne Echo Reverb (TASK-651) — 15, less Mod Depth (the modulation
+        // effects') and Pre-Delay Sync (the reverbs'): Warp, Dotted, Colour, Mod Rate, Mod Depth,
+        // Shimmer Mode, Shimmer, Shimmer Pitch, Input Mute, Swell, Pre-Delay Sync, Pre-Delay
+        // Feedback, Echo Path, Space Level and Mono Input (its Mode, Mix, Delay, Feedback, Density,
+        // Sync, Width, Low Cut, High Cut, Resonance, Freeze and Pre-Delay were already labels).
+        // Translated in the fragment `m13-echo-reverb.json`, merged by the coordinator.
+        2_337,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

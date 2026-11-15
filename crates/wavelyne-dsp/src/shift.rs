@@ -40,6 +40,18 @@ impl Shifter {
         self.up = cents >= 0.0;
     }
 
+    /// ⛔⛔ **Set to `cents` with every grain read BACKWARDS** — TASK-651, `Wavelyne Echo
+    /// Reverb`'s smooth shimmer: each grain played reversed at the interval, which blurs the
+    /// shift's flutter into a wash. ⚠ The same two taps and the same windows, no second engine:
+    /// a tap reading backwards at `ratio` moves away from the head by `1 + ratio` a sample, so
+    /// it is a falling sweep ([`Self::read`]'s `up = false`) at that rate — the read itself is
+    /// untouched.
+    pub(crate) fn tune_reversed(&mut self, cents: f64, grain: f64) {
+        let ratio = 2f64.powf(cents / 1_200.0);
+        self.step = (1.0 + ratio) / grain.max(1.0);
+        self.up = false;
+    }
+
     /// ⛔ **One sample out of `ring`** (written up to `write`, exclusive), the phase moved on.
     #[inline]
     pub(crate) fn read(&mut self, ring: &[f64], write: usize, grain: f64) -> f64 {
@@ -111,4 +123,110 @@ pub(crate) fn hermite(ring: &[f64], write: usize, delay: f64) -> f64 {
     let c2 = 2.5f64.mul_add(-p1, p0) + 2.0f64.mul_add(p2, -0.5 * p3);
     let c3 = 0.5 * (p3 - p0) + 1.5 * (p1 - p2);
     ((c3 * u + c2) * u + c1).mul_add(u, p1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testing::magnitude_at;
+
+    const RATE: f64 = 48_000.0;
+    const GRAIN: f64 = 2_048.0;
+
+    /// A second of a 600 Hz sine through one shifter, after a settling second.
+    fn shifted(cents: f64, reversed: bool) -> Vec<f64> {
+        let mut ring = vec![0.0_f64; 4_096];
+        let mut write = 0;
+        let mut shifter = Shifter::new();
+        if reversed {
+            shifter.tune_reversed(cents, GRAIN);
+        } else {
+            shifter.tune(cents, GRAIN);
+        }
+        let mut out = Vec::new();
+        for n in 0..96_000 {
+            let phase = core::f64::consts::TAU * 600.0 * f64::from(n) / RATE;
+            ring[write] = phase.sin();
+            write = (write + 1) & (ring.len() - 1);
+            let sample = shifter.read(&ring, write, GRAIN);
+            if n >= 48_000 {
+                out.push(sample);
+            }
+        }
+        out
+    }
+
+    /// ⛔ The energy of `signal` within ±15 % of `centre`, probed every 0.75 %. ⚠ A granular
+    /// shift lands its energy on sidebands a grain's rate apart around the interval, not on
+    /// one exact frequency, so the band is what is measured.
+    fn band(signal: &[f64], centre: f64) -> f64 {
+        (-20..=20)
+            .map(|step| {
+                let at = centre * f64::from(step).mul_add(0.0075, 1.0);
+                magnitude_at(signal, at, RATE).powi(2)
+            })
+            .sum()
+    }
+
+    #[test]
+    fn a_reversed_grain_lands_on_its_interval() {
+        // ⛔ TASK-651: the smooth shimmer reads every grain backwards — and still
+        // lands on the interval asked for. A sine reversed is a sine at the same
+        // pitch, so the shift's own interval is what is measured.
+        for cents in [1_200.0, -1_200.0, 2_400.0, -2_400.0, 700.0, 0.0] {
+            let out = shifted(cents, true);
+            let target = 600.0 * 2f64.powf(cents / 1_200.0);
+            let at_target = band(&out, target);
+            // ⚠ A third either side: past the target's band, never overlapping it.
+            for other in [target * 0.75, target * 1.33] {
+                let elsewhere = band(&out, other);
+                assert!(
+                    at_target > elsewhere * 4.0,
+                    "{cents} cents reversed: {at_target:.4} around {target:.0} Hz against \
+                     {elsewhere:.4} around {other:.0} Hz"
+                );
+            }
+        }
+    }
+
+    /// How many samples of a rising ramp, read through a shifter at `cents`, come out LOWER
+    /// than the sample before — from the fourth grain on.
+    fn falls(cents: f64, reversed: bool) -> usize {
+        let mut ring = vec![0.0_f64; 4_096];
+        let mut write = 0;
+        let mut shifter = Shifter::new();
+        if reversed {
+            shifter.tune_reversed(cents, GRAIN);
+        } else {
+            shifter.tune(cents, GRAIN);
+        }
+        let mut last = 0.0;
+        let mut falling = 0;
+        for n in 0..20_000_u32 {
+            ring[write] = f64::from(n);
+            write = (write + 1) & (ring.len() - 1);
+            let sample = shifter.read(&ring, write, GRAIN);
+            if n > 8_000 && sample < last {
+                falling += 1;
+            }
+            last = sample;
+        }
+        falling
+    }
+
+    #[test]
+    fn a_reversed_grain_runs_the_other_way() {
+        // ⚠ And it IS reversed, not the forward shift by another name. A rising ramp read
+        // forward an octave up only ever rises; read a grain at a time backwards it FALLS
+        // wherever one grain has the windows to itself — its own slope, `−ratio`, outweighing
+        // the crossfade to the other.
+        assert_eq!(falls(1_200.0, false), 0, "the forward read fell");
+        for cents in [0.0, 1_200.0] {
+            let falling = falls(cents, true);
+            assert!(
+                falling > 1_800,
+                "the reversed read at {cents} cents fell on only {falling} of 12,000 samples"
+            );
+        }
+    }
 }

@@ -116,7 +116,10 @@ pub const LINES: usize = 16;
 /// samples at every rate, so a 96 kHz session halved every room and a 192 kHz
 /// one quartered it. A room is a size in metres, which is a time; the lengths
 /// are that time at [`REFERENCE_RATE`].
-const BASE_LENGTHS: [f64; LINES] = [
+///
+/// ⚠ `pub(crate)` for `Wavelyne Echo Reverb` (TASK-651), whose Warp spreads its
+/// lines by these same mutually prime ratios rather than by a table of its own.
+pub(crate) const BASE_LENGTHS: [f64; LINES] = [
     1_129.0, 1_367.0, 1_559.0, 1_699.0, 1_871.0, 2_027.0, 2_213.0, 2_357.0, 2_531.0, 2_689.0,
     2_837.0, 2_999.0, 3_167.0, 3_301.0, 3_469.0, 3_607.0,
 ];
@@ -205,6 +208,11 @@ pub struct Fdn {
     /// ⛔ **The frequency the decay is held at**, or `None` for broadband —
     /// see [`Fdn::set_decay_reference`].
     reference_hz: Option<f64>,
+    /// ⛔ The lengths the gains were last solved for — TASK-651: a device that
+    /// places its own lines ([`Fdn::set_lengths`]) moves them a little every
+    /// sample while a Delay glides, and the sixteen `powf`s are solved again
+    /// only once a line has moved a thousandth of itself.
+    lengths_solved: [f64; LINES],
 }
 
 impl Fdn {
@@ -212,14 +220,34 @@ impl Fdn {
     #[must_use]
     pub fn new(sample_rate: f64) -> Self {
         let rate_scale = sample_rate.max(1.0) / REFERENCE_RATE;
+        Self::reserving(sample_rate, |base| {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let reserve = (base * MAX_SIZE * rate_scale) as usize + 4;
+            reserve
+        })
+    }
+
+    /// ⛔⛔ **A network whose every line can reach `longest_s` seconds** —
+    /// TASK-651, `Wavelyne Echo Reverb`'s long lines. Allocates, once: each
+    /// line is reserved for the whole reach, so placing a line anywhere inside
+    /// it ([`Self::set_lengths`]) never allocates on the audio thread.
+    ///
+    /// ⚠ The lines start at the base lengths, as [`Self::new`]'s do.
+    #[must_use]
+    pub fn with_reach(sample_rate: f64, longest_s: f64) -> Self {
+        let rate = sample_rate.max(1.0);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let reserve = (longest_s.max(0.0) * rate).ceil() as usize + 8;
+        Self::reserving(sample_rate, |_| reserve)
+    }
+
+    /// The network, each line reserved for `reserve(base length)` samples.
+    fn reserving(sample_rate: f64, reserve: impl Fn(f64) -> usize) -> Self {
+        let rate_scale = sample_rate.max(1.0) / REFERENCE_RATE;
         let lengths = BASE_LENGTHS.map(|base| base * rate_scale);
         let lines = BASE_LENGTHS
             .iter()
-            .map(|base| {
-                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                let reserve = (base * MAX_SIZE * rate_scale) as usize + 4;
-                DelayLine::new(reserve)
-            })
+            .map(|base| DelayLine::new(reserve(*base)))
             .collect();
         Self {
             lines,
@@ -249,6 +277,44 @@ impl Fdn {
             low_corner_hz: 200.0,
             infinite: false,
             reference_hz: None,
+            lengths_solved: lengths,
+        }
+    }
+
+    /// ⛔⛔ **Place every line, in samples** — TASK-651, for a device whose
+    /// lines are its own (`Wavelyne Echo Reverb`'s Delay and Warp).
+    ///
+    /// ⚠ **A line of `L` is heard `L + 1` frames after it was fed**, and comes
+    /// round every `L + 1`: every line is read before it is written (see
+    /// [`Self::process`]). A device that wants an echo at exactly `D` samples
+    /// places its line at `D − 1`.
+    ///
+    /// ⚠ Each is kept inside its reservation when it is read, so a length past
+    /// [`Self::with_reach`]'s is clamped, never grown. ⛔ The decay stays a
+    /// decay TIME: the per-line gains are solved again for the new lengths —
+    /// once a line has moved a thousandth of itself, so a gliding Delay costs
+    /// sixteen `powf`s now and then rather than every sample.
+    pub fn set_lengths(&mut self, lengths: &[f64; LINES]) {
+        let mut moved = false;
+        for ((length, wanted), solved) in self
+            .lengths
+            .iter_mut()
+            .zip(lengths)
+            .zip(self.lengths_solved)
+        {
+            let wanted = if wanted.is_finite() {
+                wanted.max(2.0)
+            } else {
+                *length
+            };
+            *length = wanted;
+            moved |= (wanted - solved).abs() > solved.abs() * 1e-3;
+        }
+        if moved {
+            self.solved_for = [f64::NAN; 4];
+            // ⚠ And the decay-rate EQ, which is solved per line length too (TASK-643).
+            self.tone_solved_for.1 = [f64::NAN; 4];
+            self.solve_gains();
         }
     }
 
@@ -475,6 +541,7 @@ impl Fdn {
             return;
         }
         self.solved_for = key;
+        self.lengths_solved = self.lengths;
         let rt60 = self.rt60_s.max(MIN_DECAY_S);
         let low_rt60 = rt60 * self.low_ratio;
         let rate = self.sample_rate.max(1.0);
@@ -587,23 +654,7 @@ impl Fdn {
     /// step between lines — see [`Self::process`]'s note on why a long tail needs
     /// it. Answers the stereo pair the network taps.
     pub fn process(&mut self, input: [f64; 2], modulation: f64, phase: f64) -> [f64; 2] {
-        // ⚠ **No modulation, no `sin`.** Sixteen per frame for a wander of
-        // `0 · sin(x)`, which is a signed zero, and a line length plus a
-        // signed zero is the line length — every length is at least a few
-        // hundred samples. `Wavelyne Spring`, `Wavelyne Room` and `Wavelyne Cabinet` never modulate, and
-        // `Wavelyne Reverb` and `Wavelyne Plate` do not at a Modulation of zero.
-        let mut offsets = [0.0_f64; LINES];
-        if modulation != 0.0 {
-            for (index, offset) in offsets.iter_mut().enumerate() {
-                // ⚠ **Out of step between lines**, by design: modulation that
-                // moved every line together would be a pitch bend on the whole
-                // tail rather than the slow smear that stops it ringing metallic.
-                #[allow(clippy::cast_precision_loss)]
-                let angle = (phase + index as f64 * 0.618_033_988_75) * core::f64::consts::TAU;
-                *offset = modulation * angle.sin();
-            }
-        }
-        self.process_offsets(input, &offsets)
+        self.process_offsets(input, &Self::wander(modulation, phase))
     }
 
     /// ⛔⛔ **One frame through the tank, each line read `offsets[n]` samples
@@ -628,7 +679,91 @@ impl Fdn {
         // Now each side hears the eight lines its own input feeds, with the
         // input's polarity undone, so what goes in on the left comes out on
         // the left first and the tail decorrelates from there.
+        self.read_lines(offsets);
         let mut out = [0.0_f64; 2];
+        for (index, read) in self.state.iter().enumerate() {
+            // ⚠ The same sign the line's input was fed with — see below.
+            out[index % 2] += read * polarity(index);
+        }
+
+        self.decay_lines();
+
+        match self.mixing {
+            None => hadamard(&mut self.state),
+            Some((cos, sin)) => rotate_mix(&mut self.state, cos, sin),
+        }
+
+        // ⛔ **The input enters with alternating polarity across the lines.**
+        // ⚠ Feeding every line the same sign makes the network's first pass a
+        // sixteen-fold copy of the input, which is heard as a click at the top
+        // of every reverb. Alternating puts it into the network as difference.
+        for (index, line) in self.lines.iter_mut().enumerate() {
+            let feed = input[index % 2] * polarity(index);
+            line.write(self.state[index] + feed);
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let scale = 2.0 / LINES as f64;
+        [out[0] * scale, out[1] * scale]
+    }
+
+    /// ⛔⛔ **One frame through the tank, as `wiring` wires it** — TASK-651.
+    ///
+    /// The order is [`Self::process`]'s: every line read (and heard, through
+    /// `wiring.tap`), then the decay gains, then **`insert`** — the device's own
+    /// loop, handed every line's state after its gain and before the mix (its
+    /// cuts, its shimmer, its limiter) — then the mix ([`Wiring`]), then the
+    /// writes with the input fed through `wiring.feed`.
+    ///
+    /// ⚠ Frozen ([`Self::set_frozen`]), the gains leave the loop as they do in
+    /// [`Self::process`]; `insert` still runs, and a device that wants its
+    /// frozen loop lossless leaves the state alone there.
+    pub fn process_with(
+        &mut self,
+        input: [f64; 2],
+        modulation: f64,
+        phase: f64,
+        wiring: &Wiring,
+        insert: impl FnOnce(&mut [f64; LINES]),
+    ) -> [f64; 2] {
+        self.read_lines(&Self::wander(modulation, phase));
+        let mut out = [0.0_f64; 2];
+        for (read, tap) in self.state.iter().zip(&wiring.tap) {
+            out[0] = read.mul_add(tap[0], out[0]);
+            out[1] = read.mul_add(tap[1], out[1]);
+        }
+        self.decay_lines();
+        insert(&mut self.state);
+        mix_wired(&mut self.state, wiring);
+        for ((line, state), feed) in self.lines.iter_mut().zip(self.state).zip(&wiring.feed) {
+            line.write(feed[1].mul_add(input[1], feed[0].mul_add(input[0], state)));
+        }
+        out
+    }
+
+    /// ⛔ **Each line's read offset for a slow out-of-step sine** of `modulation` samples at
+    /// `phase` — what [`Self::process`] and [`Self::process_with`] read by.
+    ///
+    /// ⚠ **No modulation, no `sin`.** Sixteen per frame for a wander of `0 · sin(x)`, which is
+    /// a signed zero, and a line length plus a signed zero is the line length — every length is
+    /// at least a few hundred samples.
+    fn wander(modulation: f64, phase: f64) -> [f64; LINES] {
+        let mut offsets = [0.0_f64; LINES];
+        if modulation != 0.0 {
+            for (index, offset) in offsets.iter_mut().enumerate() {
+                // ⚠ **Out of step between lines**, by design: modulation that moved every line
+                // together would be a pitch bend on the whole tail rather than the slow smear
+                // that stops it ringing metallic.
+                #[allow(clippy::cast_precision_loss)]
+                let angle = (phase + index as f64 * 0.618_033_988_75) * core::f64::consts::TAU;
+                *offset = modulation * angle.sin();
+            }
+        }
+        offsets
+    }
+
+    /// ⛔ Every line read into `state`, `offsets[n]` samples from its length — at a whole
+    /// sample and still while frozen (TASK-643).
+    fn read_lines(&mut self, offsets: &[f64; LINES]) {
         for (index, line) in self.lines.iter().enumerate() {
             // ⚠ A line length plus a signed zero is the line length, to the
             // bit — see `process`.
@@ -648,13 +783,13 @@ impl Fdn {
             let position = length.clamp(2.0, line.max_delay());
             let read = line.read_kept(position, &mut self.kernels[index]);
             self.state[index] = read;
-            // ⚠ The same sign the line's input was fed with — see below.
-            out[index % 2] += read * polarity(index);
         }
+    }
 
-        // ⛔ Damping and the decay gain, per line, in the feedback path only.
-        // ⛔ **Frozen, the loop is lossless** — neither the damping nor the
-        // tilt is in it (CRD2; see `set_frozen`).
+    /// ⛔ Damping and the decay gain, per line, in the feedback path only.
+    /// ⛔ **Frozen, the loop is lossless** — neither the damping nor the
+    /// tilt is in it (CRD2; see `set_frozen`). Infinite (TASK-643), the damping alone.
+    fn decay_lines(&mut self) {
         if self.infinite && !self.frozen {
             // ⛔ TASK-643: endless and darkening — the damping alone, at a
             // broadband gain of one. See `set_infinite`.
@@ -691,24 +826,114 @@ impl Fdn {
                 self.state[index] = flush_denormal(shaped * self.feedback[index]);
             }
         }
+    }
+}
 
-        match self.mixing {
-            None => hadamard(&mut self.state),
-            Some((cos, sin)) => rotate_mix(&mut self.state, cos, sin),
-        }
+/// ⛔⛔ **A network wired by its device** — TASK-651, `Wavelyne Echo Reverb`'s
+/// modes. See [`Fdn::process_with`].
+///
+/// ▶ [`Fdn::process`] feeds every line, hears every line and mixes all sixteen
+/// by a Hadamard. A device whose modes ARE wirings of one tank says instead, per
+/// line, what it is fed and what it is heard as; where each line's state goes
+/// before the mix (a ring of four lines in series, the sides crossed for a
+/// ping-pong); how many butterfly stages mix them — one mixes pairs, four mixes
+/// all sixteen, which is the echo density — and by how much.
+///
+/// ⛔ **Orthogonal at every setting**, which is the module's whole design: a
+/// permutation, then butterflies each of which ROTATES one pair of lines. A
+/// rotation at 0° mixes nothing (the lines run apart, as parallel combs) and at
+/// 45° mixes the pair evenly; energy is moved and never made or lost at any
+/// angle between (`a_wired_mix_is_orthogonal_at_every_angle_and_every_order`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Wiring {
+    /// How much of the left and right inputs each line is fed.
+    pub feed: [[f64; 2]; LINES],
+    /// How much of each line the left and right outputs hear.
+    pub tap: [[f64; 2]; LINES],
+    /// ⛔ Where each line's state goes before it is mixed: line `i`'s goes to
+    /// `order[i]`. ⚠ A permutation of `0 .. LINES` — the identity leaves every
+    /// line where it is.
+    pub order: [usize; LINES],
+    /// How many butterfly stages mix the lines, `0 ..= 4`.
+    pub stages: u32,
+    /// Every stage's rotation as `(cos, sin)` — [`Wiring::turn`].
+    pub turn: (f64, f64),
+    /// ⛔ **The fourth stage's own rotation**, which mixes the two halves of
+    /// the network into each other: a device that feeds one half and hears the
+    /// other turns this one slowly, and the sound BUILDS as it crosses.
+    pub top_turn: (f64, f64),
+}
 
-        // ⛔ **The input enters with alternating polarity across the lines.**
-        // ⚠ Feeding every line the same sign makes the network's first pass a
-        // sixteen-fold copy of the input, which is heard as a click at the top
-        // of every reverb. Alternating puts it into the network as difference.
-        for (index, line) in self.lines.iter_mut().enumerate() {
-            let feed = input[index % 2] * polarity(index);
-            line.write(self.state[index] + feed);
-        }
+impl Wiring {
+    /// ⛔ The `(cos, sin)` of `angle` radians — the only way a turn is made, so
+    /// a rotation's two numbers always square to one.
+    #[must_use]
+    pub fn turn(angle: f64) -> (f64, f64) {
+        let angle = if angle.is_finite() { angle } else { 0.0 };
+        (angle.cos(), angle.sin())
+    }
+
+    /// Every line left where it is.
+    pub const IN_PLACE: [usize; LINES] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+
+    /// ⛔ **The wiring [`Fdn::process`] has, as a [`Wiring`]**: every line fed
+    /// and heard on its own side with [`polarity`]'s sign, the output scaled as
+    /// that one scales it, mixed fully — by rotations rather than a Hadamard.
+    #[must_use]
+    pub fn every_line() -> Self {
+        let mut feed = [[0.0; 2]; LINES];
+        let mut tap = [[0.0; 2]; LINES];
         #[allow(clippy::cast_precision_loss)]
         let scale = 2.0 / LINES as f64;
-        [out[0] * scale, out[1] * scale]
+        for index in 0..LINES {
+            feed[index][index % 2] = polarity(index);
+            tap[index][index % 2] = polarity(index) * scale;
+        }
+        let full = Self::turn(core::f64::consts::FRAC_PI_4);
+        Self {
+            feed,
+            tap,
+            order: Self::IN_PLACE,
+            stages: 4,
+            turn: full,
+            top_turn: full,
+        }
     }
+}
+
+/// ⛔ **A wired mix, in place**: the permutation, then the butterflies.
+///
+/// ⚠ A stage turned by exactly 0° is skipped — the identity, computed.
+fn mix_wired(values: &mut [f64; LINES], wiring: &Wiring) {
+    let mut moved = [0.0_f64; LINES];
+    for (index, value) in values.iter().enumerate() {
+        // ⚠ A malformed order folds two lines onto one: energy LOST, never
+        // made — and never an index out of bounds.
+        moved[wiring.order[index] % LINES] = *value;
+    }
+    let all = LINES.trailing_zeros();
+    let mut span = 1;
+    for stage in 0..wiring.stages.min(all) {
+        let (cos, sin) = if stage + 1 == all {
+            wiring.top_turn
+        } else {
+            wiring.turn
+        };
+        if sin != 0.0 {
+            let mut start = 0;
+            while start < LINES {
+                for index in start..start + span {
+                    let a = moved[index];
+                    let b = moved[index + span];
+                    moved[index] = cos.mul_add(a, -sin * b);
+                    moved[index + span] = sin.mul_add(a, cos * b);
+                }
+                start += span * 2;
+            }
+        }
+        span *= 2;
+    }
+    *values = moved;
 }
 
 /// ⛔ **The sign line `index` is fed with, and read back with.**
@@ -716,7 +941,7 @@ impl Fdn {
 /// ⚠ Even lines take the left input as it is and odd lines the right one
 /// inverted — see `Fdn::process` — and the output taps undo the same sign, so
 /// the early field comes back on its own side in its own polarity.
-const fn polarity(index: usize) -> f64 {
+pub(crate) const fn polarity(index: usize) -> f64 {
     if index.is_multiple_of(2) {
         1.0
     } else {
@@ -1419,5 +1644,148 @@ mod tests {
             broadband < held * 0.95,
             "unheld, 500 Hz rang {broadband:.3} s against {held:.3} s held"
         );
+    }
+
+    #[test]
+    fn a_wired_mix_is_orthogonal_at_every_angle_and_every_order() {
+        // ⛔⛔ TASK-651: the property the module rests on, for a WIRED mix. A
+        // device's Density turns the butterflies anywhere from 0° to 45°, its
+        // modes put the lines in a ring or cross the sides first, and at every
+        // one of those the sum of squares must come out as it went in — or the
+        // Feedback control is a suggestion and 100 % runs away.
+        let mut rng = crate::rng::stream(651, "test/fdn/wired");
+        let ring: [usize; LINES] = core::array::from_fn(|i| (i & !3) | ((i + 1) & 3));
+        let crossed: [usize; LINES] = core::array::from_fn(|i| i ^ 1);
+        for order in [Wiring::IN_PLACE, ring, crossed] {
+            for stages in 0..=4 {
+                for angle in [
+                    0.0,
+                    0.07,
+                    0.3,
+                    core::f64::consts::FRAC_PI_8,
+                    0.7,
+                    core::f64::consts::FRAC_PI_4,
+                ] {
+                    for top in [0.0, 0.2, core::f64::consts::FRAC_PI_4] {
+                        let wiring = Wiring {
+                            order,
+                            stages,
+                            turn: Wiring::turn(angle),
+                            top_turn: Wiring::turn(top),
+                            ..Wiring::every_line()
+                        };
+                        let mut values = [0.0_f64; LINES];
+                        for value in &mut values {
+                            *value = rng.bipolar();
+                        }
+                        let before: f64 = values.iter().map(|v| v * v).sum();
+                        mix_wired(&mut values, &wiring);
+                        let after: f64 = values.iter().map(|v| v * v).sum();
+                        assert!(
+                            (before - after).abs() < 1e-12,
+                            "{stages} stages at {angle} rad moved the energy from {before} to {after}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_turn_of_nothing_leaves_every_line_alone() {
+        // ⚠ Density at 0 % is lines in parallel: the mix must be the identity
+        // to the bit, or "no mixing" mixes a little.
+        let wiring = Wiring {
+            turn: Wiring::turn(0.0),
+            top_turn: Wiring::turn(0.0),
+            ..Wiring::every_line()
+        };
+        let mut values: [f64; LINES] = core::array::from_fn(|i| (i as f64 * 0.3).sin());
+        let before = values;
+        mix_wired(&mut values, &wiring);
+        assert_eq!(values, before);
+    }
+
+    /// A wiring that feeds and hears line 0 alone, mixing nothing.
+    fn one_line() -> Wiring {
+        let mut feed = [[0.0; 2]; LINES];
+        let mut tap = [[0.0; 2]; LINES];
+        feed[0][0] = 1.0;
+        tap[0][0] = 1.0;
+        Wiring {
+            feed,
+            tap,
+            stages: 0,
+            ..Wiring::every_line()
+        }
+    }
+
+    #[test]
+    fn a_reached_line_holds_two_seconds_to_the_sample() {
+        // ⛔ TASK-651: lines seconds long, reserved once — and a line placed
+        // one short of two seconds answers an impulse two seconds later,
+        // exactly (read first, then written: see `set_lengths`).
+        let mut network = Fdn::with_reach(RATE, 2.0);
+        network.set_damping(RATE, RATE);
+        network.set_decay(f64::INFINITY, RATE);
+        network.set_lengths(&[2.0f64.mul_add(RATE, -1.0); LINES]);
+        let wiring = one_line();
+        let mut first = None;
+        for frame in 0..(RATE as usize * 2 + 10) {
+            let input = if frame == 0 { [1.0, 0.0] } else { [0.0, 0.0] };
+            let out = network.process_with(input, 0.0, 0.0, &wiring, |_| {});
+            if first.is_none() && out[0].abs() > 0.5 {
+                first = Some(frame);
+            }
+        }
+        assert_eq!(first, Some(RATE as usize * 2));
+    }
+
+    #[test]
+    fn placed_lines_keep_the_decay_a_time() {
+        // ⛔ A device's own lengths are still solved for the decay TIME:
+        // a 2 s RT60 through lines a device placed measures 2 s within 5 %.
+        let mut network = Fdn::with_reach(RATE, 1.0);
+        network.set_damping(RATE, RATE);
+        network.set_low_decay(1.0, 200.0, RATE);
+        let lengths: [f64; LINES] = core::array::from_fn(|i| BASE_LENGTHS[i] * 0.7);
+        network.set_lengths(&lengths);
+        network.set_decay(2.0, RATE);
+        let wiring = Wiring::every_line();
+        let frames = (2.0 * 1.2 * RATE) as usize;
+        let mut energy = Vec::with_capacity(frames);
+        for frame in 0..frames {
+            let input = if frame == 0 { [1.0, 1.0] } else { [0.0, 0.0] };
+            let out = network.process_with(input, 0.0, 0.0, &wiring, |_| {});
+            energy.push(out[0].mul_add(out[0], out[1] * out[1]));
+        }
+        let measured = rt60_of(&energy, RATE);
+        assert!(
+            (measured - 2.0).abs() / 2.0 < 0.05,
+            "a 2 s decay through placed lines measured {measured:.3} s"
+        );
+    }
+
+    #[test]
+    fn the_insert_is_inside_the_loop() {
+        // ⛔ What a device does in `insert` is done on every pass round, and
+        // only there: an insert that silences the loop leaves the first pass
+        // and nothing after it.
+        let mut network = Fdn::with_reach(RATE, 0.1);
+        network.set_damping(RATE, RATE);
+        network.set_decay(f64::INFINITY, RATE);
+        network.set_lengths(&[999.0; LINES]);
+        let wiring = one_line();
+        let mut heard = Vec::new();
+        for frame in 0..5_000 {
+            let input = if frame == 0 { [1.0, 0.0] } else { [0.0, 0.0] };
+            let out = network.process_with(input, 0.0, 0.0, &wiring, |state| {
+                *state = [0.0; LINES];
+            });
+            if out[0].abs() > 1e-9 {
+                heard.push(frame);
+            }
+        }
+        assert_eq!(heard, vec![1_000], "the loop came round: {heard:?}");
     }
 }

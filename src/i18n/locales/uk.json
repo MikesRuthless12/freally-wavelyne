@@ -2561,7 +2561,20 @@
     "echoBlend": "Частка луни",
     "sweepSync": "Синхронізація свіпа",
     "chorus": "Хорус",
-    "chorusPosition": "Положення хоруса"
+    "chorusPosition": "Положення хоруса",
+    "warp": "Деформація",
+    "dotted": "З крапкою",
+    "colour": "Забарвлення",
+    "modRate": "Частота модуляції",
+    "shimmerMode": "Режим шимеру",
+    "shimmer": "Шимер",
+    "shimmerPitch": "Висота шимеру",
+    "inputMute": "Вимкнути вхід",
+    "swell": "Наростання",
+    "preDelayFeedback": "Зворотний зв’язок передзатримки",
+    "echoPath": "Шлях луни",
+    "spaceLevel": "Рівень простору",
+    "monoInput": "Моновхід"
   },
   "controls": {
     "clearClip": "Очистити індикатор перевантаження на: {{channel}}",

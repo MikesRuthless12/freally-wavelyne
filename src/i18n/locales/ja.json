@@ -2558,7 +2558,20 @@
     "echoBlend": "エコーブレンド",
     "sweepSync": "スイープシンク",
     "chorus": "コーラス",
-    "chorusPosition": "コーラス位置"
+    "chorusPosition": "コーラス位置",
+    "warp": "ワープ",
+    "dotted": "付点",
+    "colour": "カラー",
+    "modRate": "モジュレーションレート",
+    "shimmerMode": "シマーモード",
+    "shimmer": "シマー",
+    "shimmerPitch": "シマーのピッチ",
+    "inputMute": "入力ミュート",
+    "swell": "スウェル",
+    "preDelayFeedback": "プリディレイのフィードバック",
+    "echoPath": "エコーの経路",
+    "spaceLevel": "スペースのレベル",
+    "monoInput": "モノ入力"
   },
   "controls": {
     "clearClip": "{{channel}} のクリップ表示を消去",

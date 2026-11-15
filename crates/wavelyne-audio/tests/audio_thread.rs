@@ -7254,3 +7254,118 @@ fn the_flagship_reverbs_allocate_nothing_on_their_own_paths() {
         );
     }
 }
+
+#[test]
+fn wavelyne_echo_reverb_allocates_nothing_on_its_own_paths() {
+    // ⛔⛔ **TASK-651's Verify: `no_alloc` over Wavelyne Echo Reverb's every path** — the ones
+    // the roster sweeps, which build it at its defaults, cannot reach: all twenty-two modes
+    // switched on the audio thread (each switch fades, empties the network and rewires it), the
+    // Delay synced and dotted at a tempo that moves, Warp and Density gliding, Feedback at
+    // 100 %, Freeze and Input Mute held and let go, every shimmer way at ±24, Swell, Resonance,
+    // Colour, the pre-delay's echoes back through the space, Mono Input and a swapped Width —
+    // every control turned BETWEEN blocks, as an automation lane turns it. ⚠ Warmed outside the
+    // window, under a signal loud enough to work the limiter in the loop.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("echo_reverb").expect("on the roster");
+    let at = |id: &str| spec.index_of(id).expect("a control");
+    let heavy = [
+        (at("feedback"), 100.0),
+        (at("density"), 100.0),
+        (at("mod_depth"), 80.0),
+        (at("mod_rate"), 4.0),
+        (at("shimmer_mode"), 4.0),
+        (at("shimmer"), 70.0),
+        (at("shimmer_pitch"), 24.0),
+        (at("swell"), 50.0),
+        (at("resonance"), 80.0),
+        (at("colour"), 2.0),
+        (at("predelay"), 300.0),
+        (at("predelay_feedback"), 70.0),
+        (at("echo_path"), 1.0),
+        (at("space_level"), 70.0),
+        (at("mix"), 100.0),
+    ];
+    let mut device: Box<dyn StockDevice> =
+        registry::build_with("echo_reverb", &heavy, 48_000.0, FRAMES).expect("it builds");
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut phase = 0.0_f64;
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+        for n in 0..FRAMES {
+            phase += 330.0 / 48_000.0;
+            let x = 0.9 * (core::f64::consts::TAU * phase).sin();
+            lanes[n] = if (block / 8).is_multiple_of(2) {
+                x
+            } else {
+                0.0
+            };
+            lanes[FRAMES + n] = -0.7 * x;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let tempo = 90.0 + (block % 7) as f64 * 10.0;
+        let context = Context {
+            sample_rate: 48_000.0,
+            tempo_bpm: tempo,
+            rolling: true,
+            ..Context::default()
+        };
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: &[],
+            context,
+        };
+        device.process(&mut frame);
+    };
+    for block in 0..64 {
+        run(&mut device, block);
+    }
+    let steps: Vec<(&str, f64)> = vec![
+        ("sync", 3.0),
+        ("dotted", 1.0),
+        ("warp", 100.0),
+        ("density", 0.0),
+        ("freeze", 1.0),
+        ("freeze", 0.0),
+        ("input_mute", 1.0),
+        ("input_mute", 0.0),
+        ("shimmer_mode", 1.0),
+        ("shimmer_pitch", -24.0),
+        ("shimmer_mode", 2.0),
+        ("shimmer_mode", 3.0),
+        ("shimmer_mode", 0.0),
+        ("echo_path", 0.0),
+        ("mono_input", 1.0),
+        ("width", -100.0),
+        ("low_cut", 800.0),
+        ("high_cut", 900.0),
+        ("colour", 3.0),
+        ("swell", 100.0),
+        ("predelay_sync", 2.0),
+        ("delay", 2_000.0),
+        ("sync", 0.0),
+    ];
+    let ((), counted) = armed(|| {
+        let mut block = 64;
+        for (id, value) in &steps {
+            device.set_param(at(id), *value);
+            for _ in 0..4 {
+                run(&mut device, block);
+                block += 1;
+            }
+        }
+        for mode in 0..22_u32 {
+            device.set_param(at("mode"), f64::from(mode));
+            for _ in 0..4 {
+                run(&mut device, block);
+                block += 1;
+            }
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Echo Reverb allocated on the audio thread with its controls turned: {counted:?}"
+    );
+}

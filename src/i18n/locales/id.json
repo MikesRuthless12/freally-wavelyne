@@ -2558,7 +2558,20 @@
     "echoBlend": "Campuran Gema",
     "sweepSync": "Sync Sapuan",
     "chorus": "Chorus",
-    "chorusPosition": "Posisi Chorus"
+    "chorusPosition": "Posisi Chorus",
+    "warp": "Warp",
+    "dotted": "Bertitik",
+    "colour": "Warna",
+    "modRate": "Laju modulasi",
+    "shimmerMode": "Mode shimmer",
+    "shimmer": "Shimmer",
+    "shimmerPitch": "Pitch shimmer",
+    "inputMute": "Bisukan input",
+    "swell": "Mengembang",
+    "preDelayFeedback": "Feedback pre-delay",
+    "echoPath": "Jalur gema",
+    "spaceLevel": "Level ruang",
+    "monoInput": "Input mono"
   },
   "controls": {
     "clearClip": "Bersihkan indikator klip pada {{channel}}",

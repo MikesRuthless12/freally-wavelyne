@@ -2561,7 +2561,20 @@
     "echoBlend": "Proporcja echa",
     "sweepSync": "Sync przemiatania",
     "chorus": "Chorus",
-    "chorusPosition": "Pozycja chorusa"
+    "chorusPosition": "Pozycja chorusa",
+    "warp": "Warp",
+    "dotted": "Z kropką",
+    "colour": "Zabarwienie",
+    "modRate": "Szybkość modulacji",
+    "shimmerMode": "Tryb shimmer",
+    "shimmer": "Shimmer",
+    "shimmerPitch": "Wysokość shimmeru",
+    "inputMute": "Wycisz wejście",
+    "swell": "Narastanie",
+    "preDelayFeedback": "Feedback pre-delay",
+    "echoPath": "Ścieżka echa",
+    "spaceLevel": "Poziom przestrzeni",
+    "monoInput": "Wejście mono"
   },
   "controls": {
     "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}",

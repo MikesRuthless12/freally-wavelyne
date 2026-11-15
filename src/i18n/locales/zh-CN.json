@@ -2558,7 +2558,20 @@
     "echoBlend": "回声比例",
     "sweepSync": "扫频同步",
     "chorus": "合唱",
-    "chorusPosition": "合唱位置"
+    "chorusPosition": "合唱位置",
+    "warp": "扭曲",
+    "dotted": "附点",
+    "colour": "染色",
+    "modRate": "调制速率",
+    "shimmerMode": "闪烁模式",
+    "shimmer": "闪烁",
+    "shimmerPitch": "闪烁音高",
+    "inputMute": "输入静音",
+    "swell": "渐强",
+    "preDelayFeedback": "预延迟反馈",
+    "echoPath": "回声路径",
+    "spaceLevel": "空间电平",
+    "monoInput": "单声道输入"
   },
   "controls": {
     "clearClip": "清除 {{channel}} 的削波指示",

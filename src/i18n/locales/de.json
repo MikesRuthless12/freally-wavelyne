@@ -2559,7 +2559,20 @@
     "echoBlend": "Echo-Anteil",
     "sweepSync": "Sweep-Sync",
     "chorus": "Chorus",
-    "chorusPosition": "Chorus-Position"
+    "chorusPosition": "Chorus-Position",
+    "warp": "Warp",
+    "dotted": "Punktiert",
+    "colour": "Färbung",
+    "modRate": "Mod-Rate",
+    "shimmerMode": "Shimmer-Modus",
+    "shimmer": "Shimmer",
+    "shimmerPitch": "Shimmer-Tonhöhe",
+    "inputMute": "Eingang stumm",
+    "swell": "Anschwellen",
+    "preDelayFeedback": "Pre-Delay-Feedback",
+    "echoPath": "Echo-Weg",
+    "spaceLevel": "Raum-Pegel",
+    "monoInput": "Mono-Eingang"
   },
   "controls": {
     "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen",

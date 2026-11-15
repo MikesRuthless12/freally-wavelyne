@@ -2559,7 +2559,20 @@
     "echoBlend": "इको ब्लेंड",
     "sweepSync": "स्वीप सिंक",
     "chorus": "कोरस",
-    "chorusPosition": "कोरस स्थिति"
+    "chorusPosition": "कोरस स्थिति",
+    "warp": "वार्प",
+    "dotted": "डॉटेड",
+    "colour": "कलर",
+    "modRate": "मॉड रेट",
+    "shimmerMode": "शिमर मोड",
+    "shimmer": "शिमर",
+    "shimmerPitch": "शिमर पिच",
+    "inputMute": "इनपुट म्यूट",
+    "swell": "स्वेल",
+    "preDelayFeedback": "प्री-डिले फ़ीडबैक",
+    "echoPath": "इको पाथ",
+    "spaceLevel": "स्पेस लेवल",
+    "monoInput": "मोनो इनपुट"
   },
   "controls": {
     "clearClip": "{{channel}} का क्लिप संकेतक साफ़ करें",

@@ -2563,7 +2563,20 @@
     "echoBlend": "نسبة الصدى",
     "sweepSync": "مزامنة المسح",
     "chorus": "كورس",
-    "chorusPosition": "موضع الكورس"
+    "chorusPosition": "موضع الكورس",
+    "warp": "الالتواء",
+    "dotted": "منقوطة",
+    "colour": "التلوين",
+    "modRate": "معدل التعديل",
+    "shimmerMode": "وضع اللمعان",
+    "shimmer": "اللمعان",
+    "shimmerPitch": "طبقة اللمعان",
+    "inputMute": "كتم الدخل",
+    "swell": "التضخّم",
+    "preDelayFeedback": "تغذية التأخير المسبق الراجعة",
+    "echoPath": "مسار الصدى",
+    "spaceLevel": "مستوى الفضاء",
+    "monoInput": "دخل أحادي"
   },
   "controls": {
     "clearClip": "مسح مؤشّر التشويه في {{channel}}",

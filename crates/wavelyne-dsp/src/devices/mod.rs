@@ -49,6 +49,8 @@ mod dynamics;
 pub use dynamics::bus_compressor_reading;
 /// ⛔ Wavelyne Compressor's face side: its readings and its transfer curve (TASK-622).
 pub use dynamics::compressor_face;
+/// ⛔ `Wavelyne Echo Reverb` — a network of long lines in twenty-two wirings (TASK-651).
+mod echo_reverb;
 /// ⛔ The one gain computer — the strip's own compressor (TASK-423) is built on
 /// it too, so there is never a second knee.
 pub(crate) use dynamics::gain_reduction_db;
@@ -198,6 +200,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "wavetable" => Box::new(wavetable::Wavetable::new(spec)),
         "resonance" => Box::new(resonance::Resonance::new(spec)),
         "voice_changer" => Box::new(voice_changer::VoiceChanger::new(spec)),
+        "echo_reverb" => Box::new(echo_reverb::EchoReverb::new(spec)),
         _ => return None,
     })
 }
