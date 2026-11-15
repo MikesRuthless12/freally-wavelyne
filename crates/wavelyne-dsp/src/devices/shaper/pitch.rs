@@ -166,7 +166,7 @@ impl PitchShaper {
                 let (bl, br) = (split_l[band], split_r[band]);
                 let env = common.follow(ctx, i, band, bl.abs().max(br.abs()));
                 let y = common.value(ctx, 0, band, x, env);
-                let mut semitones = 2.0f64.mul_add(y, -1.0) * settings.range * depth;
+                let mut semitones = (2.0 * y + -1.0) * settings.range * depth;
                 if settings.snap {
                     semitones = semitones.round();
                 }
@@ -193,8 +193,8 @@ impl PitchShaper {
                 }
                 dry_l += bl;
                 dry_r += br;
-                wet_l += band_mix.mul_add(shifted[0] - bl, bl);
-                wet_r += band_mix.mul_add(shifted[1] - br, br);
+                wet_l += band_mix * (shifted[0] - bl) + bl;
+                wet_r += band_mix * (shifted[1] - br) + br;
             }
             (left[i], right[i]) = blend(mix, (dry_l, dry_r), (wet_l, wet_r));
         }

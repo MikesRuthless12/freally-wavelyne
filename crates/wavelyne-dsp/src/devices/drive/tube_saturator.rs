@@ -82,6 +82,8 @@ struct TubeSaturatorSettings {
     choice: usize,
     /// Dry/wet.
     mix: f64,
+    /// ⛔ Auto Gain: the wet held at the dry's loudness.
+    auto_gain: bool,
     /// The sag envelope's per-sample coefficient.
     sag_pole: f64,
     /// Whether the second stage is in.
@@ -126,6 +128,8 @@ pub(super) struct ValveChannel {
     pub(super) meter: f64,
     /// The loudest the output was this block.
     pub(super) peak: f64,
+    /// ⛔ Auto Gain's match — the one `level::LevelMatch`, the Drive's and the Saturator's.
+    matched: level::LevelMatch,
 }
 
 impl ValveChannel {
@@ -147,6 +151,7 @@ impl ValveChannel {
             fall: (-1.0 / (ACTIVITY_FALL_S * rate.max(1.0))).exp(),
             meter: 0.0,
             peak: 0.0,
+            matched: level::LevelMatch::new(0.3, rate.max(1.0), (-60.0, 24.0)),
         }
     }
 
@@ -156,6 +161,7 @@ impl ValveChannel {
             filter.reset();
         }
         self.coupling.reset();
+        self.matched.reset();
         self.primed = f64::NAN;
         self.hiss = rng::stream(self.seed, "tube_saturator/hiss");
         self.activity = 0.0;
@@ -217,6 +223,8 @@ pub(super) const CIRCUIT_NOISE: usize = 10;
 pub(super) const BASS: usize = 11;
 /// Its treble.
 pub(super) const TREBLE: usize = 12;
+/// ⛔ Auto Gain: the output held at the input's loudness (appended 2026-11-15).
+pub(super) const AUTO_GAIN: usize = 13;
 
 /// ⛔ **The tone stack's bass at `db`**: a sloping shelf when it lifts, a broader one reaching
 /// higher when it cuts — the reference's two curves.
@@ -260,6 +268,7 @@ impl TubeSaturator {
             sag_amount: self.params.get(tube_saturator::SAG) / 100.0,
             choice,
             mix: self.params.get(tube_saturator::MIX) / 100.0,
+            auto_gain: self.params.on(AUTO_GAIN),
             // ⚠ The 40 ms recovery constant the row names — ⛔ at the rate the
             // envelope RUNS, which is the oversampled one (SD24).
             sag_pole: sag_pole(0.040, self.sample_rate, choice),
@@ -354,7 +363,12 @@ fn valve_channel(
     let mut peak = valve.peak;
     for (sample, dry) in lane.iter_mut().zip(&channel.dry_scratch[..frames]) {
         // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
-        let wet = channel.filters[0].process(*sample) * output.advance();
+        let mut wet = channel.filters[0].process(*sample);
+        if set.auto_gain {
+            // ⚠ Matched before the Output trim, so Output still sets the level.
+            wet *= valve.matched.gain(dry * dry, wet * wet);
+        }
+        let wet = wet * output.advance();
         *sample = set.mix.mul_add(wet - dry, *dry);
         peak = peak.max(sample.abs());
     }
@@ -507,7 +521,32 @@ mod tests {
         ] {
             assert_eq!(spec.params[index].id, id);
         }
-        assert_eq!(spec.params.len(), TREBLE + 1);
+        assert_eq!(spec.params[AUTO_GAIN].id, "auto_gain");
+        assert_eq!(spec.params.len(), AUTO_GAIN + 1);
+    }
+
+    /// ⛔ **Auto Gain holds the output at the input's loudness** (2026-11-15: the factory library
+    /// found the device has no level compensation, its presets' outputs ranging from −1 to −23 dB).
+    /// One `level::LevelMatch`, the Drive's and the Saturator's. Off by default: an old project
+    /// and every preset sound as they did.
+    #[test]
+    fn auto_gain_holds_the_output_at_the_inputs_loudness_across_the_drive() {
+        let input = sine(220.0, 0.25, 4 * 48_000, GATE_RATE);
+        let settled = 2 * 48_000;
+        let wanted = rms_db(&input[settled..]);
+        for drive in [-12.0, 0.0, 12.0, 24.0, 36.0] {
+            let mut device = tube_with(&[(DRIVE, drive), (AUTO_GAIN, 1.0)]);
+            let out = render(&mut device, &input, 480);
+            let got = rms_db(&out[settled..]);
+            assert!(
+                (got - wanted).abs() <= 1.0,
+                "drive {drive} dB: {got:.2} dB out against {wanted:.2} dB in"
+            );
+        }
+        // ⚠ Off by default: an old project and every preset sound as they did.
+        let spec = registry::find("tube_saturator").expect("in the roster");
+        assert_eq!(spec.params[AUTO_GAIN].id, "auto_gain");
+        assert!(spec.params[AUTO_GAIN].default.abs() < f64::EPSILON);
     }
 
     #[test]

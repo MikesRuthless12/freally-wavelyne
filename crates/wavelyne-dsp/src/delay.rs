@@ -142,11 +142,21 @@ impl DelayLine {
     /// the same order and summed as `read` sums them
     /// (`a_kept_lagrange_read_is_the_solved_one_to_the_bit`); a moving read
     /// solves them every frame, as before.
+    ///
+    /// ⚠ The point is kept too (TASK-655): the clamp and the `floor` — a C-runtime call on
+    /// baseline x86-64 — ran on every read of a delay that had not moved, sixteen a frame in a
+    /// tank. It is the same point for the same delay on a line of the same length, so it is
+    /// kept against those two and worked out again when either moves.
     #[must_use]
     pub fn read_kept(&self, delay: f64, kernel: &mut LagrangeKernel) -> f64 {
-        let (whole, at) = self.lagrange_point(delay);
-        kernel.solve(at);
-        weighted_sum(&kernel.weights, &self.taps(whole))
+        let key = (delay.to_bits(), self.buffer.len());
+        if kernel.point != Some(key) {
+            let (whole, at) = self.lagrange_point(delay);
+            kernel.solve(at);
+            kernel.whole = whole;
+            kernel.point = Some(key);
+        }
+        weighted_sum(&kernel.weights, &self.taps(kernel.whole))
     }
 
     /// ⛔ **Where [`Self::read`] reads `delay` from** — clamped to the line:
@@ -334,6 +344,11 @@ pub struct LagrangeKernel {
     at: Option<u64>,
     /// The weights, tap 0 to 5.
     weights: [f64; 6],
+    /// The delay last read, as its bits, and the length of the line it was read on: what
+    /// [`Self::whole`] is the whole-sample point for. `None` until the first read.
+    point: Option<(u64, usize)>,
+    /// The whole samples back for that delay — [`DelayLine::read_kept`]'s kept point.
+    whole: usize,
 }
 
 impl LagrangeKernel {
@@ -343,6 +358,8 @@ impl LagrangeKernel {
         Self {
             at: None,
             weights: [0.0; 6],
+            point: None,
+            whole: 0,
         }
     }
 
@@ -368,20 +385,29 @@ fn lagrange5(taps: &[f64; 6], x: f64) -> f64 {
 /// ⛔ **Fifth-order Lagrange's six weights at `x`**, tap 0 to 5 — the one
 /// place they are solved, for [`lagrange5`] and for a kept kernel
 /// ([`LagrangeKernel`]), so the two can never drift apart (425.1).
+///
+/// ⛔⛔ **Six divisions, not thirty** (TASK-655). Each weight is `Πⱼ≠ᵢ (x − j)` over the
+/// constant `Πⱼ≠ᵢ (i − j)` — `−120, 24, −12, 12, −24, 120`, whole numbers, exact — so the
+/// numerators are taken as products of the five distances either side (a prefix and a suffix,
+/// ten multiplies) and each divided once. ▶ It was `(x − j)/(i − j)` thirty times over, every
+/// read of every line that moves: a modulated reverb tank's sixteen lines, every early
+/// reflection and input echo, the chorus and the tape's wobble. ⚠ The products round in another
+/// order, so a weight moves by rounding alone
+/// (`six_divisions_are_the_thirty_within_rounding`); at a whole sample it is still exactly one
+/// on the centre tap and a zero on the rest, so [`DelayLine::read_whole`] answers what it did.
 fn lagrange_weights(x: f64) -> [f64; 6] {
-    let mut weights = [1.0; 6];
-    for (i, weight) in weights.iter_mut().enumerate() {
-        #[allow(clippy::cast_precision_loss)]
-        let xi = i as f64;
-        for j in 0..6 {
-            if j != i {
-                #[allow(clippy::cast_precision_loss)]
-                let xj = j as f64;
-                *weight *= (x - xj) / (xi - xj);
-            }
-        }
+    const DENOMINATORS: [f64; 6] = [-120.0, 24.0, -12.0, 12.0, -24.0, 120.0];
+    let d = [x, x - 1.0, x - 2.0, x - 3.0, x - 4.0, x - 5.0];
+    // ⚠ `before[i]` is the product of the distances under `i`, `after[i]` of those over it.
+    let mut before = [1.0; 6];
+    for i in 1..6 {
+        before[i] = before[i - 1] * d[i - 1];
     }
-    weights
+    let mut after = [1.0; 6];
+    for i in (0..5).rev() {
+        after[i] = after[i + 1] * d[i + 1];
+    }
+    core::array::from_fn(|i| before[i] * after[i] / DENOMINATORS[i])
 }
 
 /// `Σ weight · tap`, summed from tap 0.
@@ -1125,10 +1151,13 @@ mod tests {
 
     /// ⛔⛔ TASK-424: **the kept Lagrange read is `read`, to the bit** — a held
     /// length (the weights kept), a moving one (solved every read), whole
-    /// samples, one kernel shared by two lines, and both clamps.
+    /// samples, one kernel shared by two lines, and both clamps. ⚠ The lines
+    /// are of different lengths, so a held delay one of them clamps and the
+    /// other does not lands at two points: the kept point is the line's own
+    /// (TASK-655).
     #[test]
     fn a_kept_lagrange_read_is_the_solved_one_to_the_bit() {
-        let mut lines = [DelayLine::new(2_048), DelayLine::new(2_048)];
+        let mut lines = [DelayLine::new(2_048), DelayLine::new(1_024)];
         let mut kernel = LagrangeKernel::new();
         let mut seed = 0x1234_5678_u32;
         for n in 0..9_000_u32 {
@@ -1156,6 +1185,39 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// ⛔ TASK-655: **the six-division weights are the thirty-division ones within rounding** —
+    /// the old solve, written out here, against the new across the kernel's whole segment, and
+    /// exactly one and zeros at a whole sample.
+    #[test]
+    fn six_divisions_are_the_thirty_within_rounding() {
+        let thirty = |x: f64| -> [f64; 6] {
+            let mut weights = [1.0; 6];
+            for (i, weight) in weights.iter_mut().enumerate() {
+                #[allow(clippy::cast_precision_loss)]
+                let xi = i as f64;
+                for j in 0..6 {
+                    if j != i {
+                        #[allow(clippy::cast_precision_loss)]
+                        let xj = j as f64;
+                        *weight *= (x - xj) / (xi - xj);
+                    }
+                }
+            }
+            weights
+        };
+        let mut worst = 0.0_f64;
+        for step in 0..=100_000_u32 {
+            let x = 2.0 + f64::from(step) / 100_000.0;
+            for (new, old) in lagrange_weights(x).iter().zip(thirty(x)) {
+                worst = worst.max((new - old).abs());
+            }
+        }
+        assert!(worst < 1e-15, "the weights moved by {worst:e}");
+        let whole = lagrange_weights(2.0);
+        assert_eq!(whole[2], 1.0);
+        assert!(whole.iter().enumerate().all(|(i, w)| i == 2 || *w == 0.0));
     }
 
     #[test]

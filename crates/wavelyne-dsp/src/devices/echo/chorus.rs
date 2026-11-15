@@ -312,7 +312,7 @@ fn saturate(x: f64, colour: Colour, drive: f64) -> f64 {
             const BIAS: f64 = 0.3;
             let rest = BIAS.tanh();
             let slope = 1.0 - rest * rest;
-            (x.mul_add(drive, BIAS).tanh() - rest) / (drive * slope)
+            ((x * drive + BIAS).tanh() - rest) / (drive * slope)
         }
     }
 }
@@ -504,8 +504,8 @@ impl Chorus {
                     #[allow(clippy::cast_precision_loss)]
                     let phase = (self.phase[voice] + spread * channel as f64).fract();
                     let sweep = (core::f64::consts::TAU * phase).sin();
-                    let position = sweep.mul_add(depth, centre).max(2.0);
-                    let into = feedback.mul_add(self.returned[channel], dry[channel]);
+                    let position = (sweep * depth + centre).max(2.0);
+                    let into = feedback * self.returned[channel] + dry[channel];
                     let slot = Self::slot(voice, channel);
                     pair[channel] = self.voices[slot].process(into, position);
                 }
@@ -559,8 +559,8 @@ impl Chorus {
                 ];
                 [mid + side, mid - side]
             };
-            left[index] = mix.mul_add(wet[0] - dry[0], dry[0]);
-            right[index] = mix.mul_add(wet[1] - dry[1], dry[1]);
+            left[index] = mix * (wet[0] - dry[0]) + dry[0];
+            right[index] = mix * (wet[1] - dry[1]) + dry[1];
         }
     }
 
@@ -646,7 +646,7 @@ impl Chorus {
                     // drift is symmetric, so the voice's long-run pitch is the
                     // setting.
                     let wobble = (core::f64::consts::TAU * voice.pitch_phase).sin();
-                    let cents = detune * (style.pitch_drift * drift).mul_add(wobble, 1.0);
+                    let cents = detune * ((style.pitch_drift * drift) * wobble + 1.0);
                     let signed = if which == 0 { cents } else { -cents };
                     voice.shifter.tune(signed, grain);
                 }
@@ -654,13 +654,10 @@ impl Chorus {
             self.since_retune += 1;
             let mut out = [0.0_f64; CHANNELS];
             for (which, voice) in self.doubler.iter_mut().enumerate() {
-                voice.ring[self.write] = feedback.mul_add(voice.last, high);
-                let swing = 0.6f64.mul_add(
-                    (core::f64::consts::TAU * voice.delay_phase[0]).sin(),
-                    0.4 * (core::f64::consts::TAU * voice.delay_phase[1]).sin(),
-                );
-                let behind = delay_drift
-                    .mul_add(swing + 1.0, behind_ms[which] * per_ms)
+                voice.ring[self.write] = feedback * voice.last + high;
+                let swing = 0.6 * (core::f64::consts::TAU * voice.delay_phase[0]).sin()
+                    + (0.4 * (core::f64::consts::TAU * voice.delay_phase[1]).sin());
+                let behind = (delay_drift * (swing + 1.0) + (behind_ms[which] * per_ms))
                     .clamp(0.0, longest.max(0.0));
                 let read = (self.write + 1) & mask;
                 let shifted =
@@ -682,8 +679,8 @@ impl Chorus {
             let mid = (out[0] + out[1]) * 0.5;
             let side = (out[0] - out[1]) * 0.5 * width;
             let wet = [low + mid + side, low + mid - side];
-            left[index] = mix.mul_add(wet[0] - dry[0], dry[0]);
-            right[index] = mix.mul_add(wet[1] - dry[1], dry[1]);
+            left[index] = mix * (wet[0] - dry[0]) + dry[0];
+            right[index] = mix * (wet[1] - dry[1]) + dry[1];
         }
     }
 
@@ -747,17 +744,17 @@ impl Chorus {
             let dry = [left[index], right[index]];
             let mono = (dry[0] + dry[1]) * 0.5;
             self.ensemble_phase = (self.ensemble_phase + step).fract();
-            let triangle = 4.0f64.mul_add(-(self.ensemble_phase - 0.5).abs(), 1.0);
-            let a = self.voices[0].process(mono, triangle.mul_add(depth, centre).max(2.0));
-            let b = self.voices[1].process(mono, (-triangle).mul_add(depth, centre).max(2.0));
+            let triangle = 4.0 * -(self.ensemble_phase - 0.5).abs() + 1.0;
+            let a = self.voices[0].process(mono, (triangle * depth + centre).max(2.0));
+            let b = self.voices[1].process(mono, ((-triangle) * depth + centre).max(2.0));
             let a = self.cuts[0].process(a) * wet_level;
             let b = self.cuts[1].process(b) * wet_level;
             let wet = [
-                dry[0] + ENSEMBLE_CROSS.mul_add(-b, a),
-                dry[1] + ENSEMBLE_CROSS.mul_add(-a, b),
+                dry[0] + (ENSEMBLE_CROSS * -b + a),
+                dry[1] + (ENSEMBLE_CROSS * -a + b),
             ];
-            left[index] = mix.mul_add(wet[0] - dry[0], dry[0]);
-            right[index] = mix.mul_add(wet[1] - dry[1], dry[1]);
+            left[index] = mix * (wet[0] - dry[0]) + dry[0];
+            right[index] = mix * (wet[1] - dry[1]) + dry[1];
         }
     }
 }

@@ -84,6 +84,100 @@ fn run(
     out
 }
 
+/// ⛔ **A drum phrase at −1 dBFS**: a kick, a snare and hats on a two-step at 120 BPM — loud,
+/// struck, the kind of source a four-head echo stacks up.
+fn a_drum_phrase(frames: usize) -> Vec<f64> {
+    let mut noise = crate::rng::stream(5, "test/tape-echo/drums");
+    let mut out: Vec<f64> = (0..frames)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (n % 24_000) as f64 / GATE_RATE;
+            let kick = (-t / 0.12).exp() * (core::f64::consts::TAU * 55.0 * t).sin();
+            let snare_at = (t - 0.25).max(0.0);
+            let snare = if t >= 0.25 {
+                (-snare_at / 0.08).exp() * noise.bipolar()
+            } else {
+                0.0
+            };
+            #[allow(clippy::cast_precision_loss)]
+            let hat_at = (n % 6_000) as f64 / GATE_RATE;
+            kick + 0.7 * snare + 0.25 * (-hat_at / 0.02).exp() * noise.bipolar()
+        })
+        .collect();
+    let peak = out.iter().fold(0.0_f64, |top, x| top.max(x.abs()));
+    for sample in &mut out {
+        *sample *= 0.89 / peak;
+    }
+    out
+}
+
+#[test]
+fn no_setting_lets_the_echoes_past_full_scale() {
+    // ⛔⛔ **SAFETY** (the M13 libraries' fault, 2026-11-15): four heads sum into the loop at
+    // 1 + 0.6 + 0.6 + 0.6 = 2.8 times the Feedback, so the loop runs away from 36 % — what a
+    // real multi-head echo does, and kept — but it ran away to its bound and four heads read it
+    // back: a drum phrase through a preset of the library (four heads, 45 %, diffused in the loop)
+    // came out at +6.6 dBFS. ⛔ **The ceiling**: the echoes never pass full scale. A drum phrase at
+    // −1 dBFS, fully wet, through every style, one head and four, at 45 % and at the top of
+    // Feedback, in the single, dual and rhythm modes, never comes out over 0 dBFS.
+    let input = a_drum_phrase(72_000);
+    let mut cases = Vec::new();
+    for style in 0..45 {
+        for heads in [0.0, 3.0] {
+            for feedback in [45.0, 110.0] {
+                for mode in [0.0, 1.0, 3.0] {
+                    cases.push((f64::from(style), heads, feedback, mode));
+                }
+            }
+        }
+    }
+    let over: Vec<String> =
+        crate::testing::in_parallel(&cases, |(style, heads, feedback, mode)| {
+            let mut echo = device("tape_echo");
+            for (index, value) in [
+                (STYLE, *style),
+                (HEADS, *heads),
+                (FEEDBACK, *feedback),
+                (MODE, *mode),
+                (TIME, 85.0),
+                (PRIME, 1.0),
+                (DIFFUSION, 70.0),
+                (DIFFUSION_PLACE, 1.0),
+                (MIX, 100.0),
+            ] {
+                echo.set_param(index, value);
+            }
+            echo.settle();
+            let (left, right) = run(echo.as_mut(), &input, &input, 120.0, 480, &[]);
+            let peak = left
+                .iter()
+                .chain(&right)
+                .fold(0.0_f64, |top, x| top.max(x.abs()));
+            (peak > 1.0).then(|| {
+                format!(
+                    "style {style}, heads {heads}, feedback {feedback}, mode {mode}: {:+.1} dBFS",
+                    crate::level::to_db(peak)
+                )
+            })
+        });
+    assert!(
+        over.is_empty(),
+        "the echoes passed full scale:\n{}",
+        over.join("\n")
+    );
+}
+
+/// ⚠ **A quarter-scale impulse's height**: under the echoes' ceiling (Wavelyne Tape's rounded
+/// top from −3 dBFS), where it is the identity — for the tests that read an echo's level exactly.
+const UNDER_THE_CEILING: f64 = 0.25;
+
+/// An impulse at frame `at`, `frames` long, `UNDER_THE_CEILING` high.
+fn quiet_impulse(frames: usize, at: usize) -> Vec<f64> {
+    let mut signal = impulse(frames, at);
+    signal[at] = UNDER_THE_CEILING;
+    signal
+}
+
 /// An impulse at frame `at`, `frames` long.
 fn impulse(frames: usize, at: usize) -> Vec<f64> {
     let mut signal = vec![0.0; frames];
@@ -395,7 +489,7 @@ fn a_bucket_brigade_with_three_heads_still_repeats_at_the_set_time() {
 fn a_fourth_head_reads_a_quarter_of_the_time() {
     // ⛔ TASK-642's fourth head (a four-head echo): a shorter tap of the same line.
     let mut spool = clean(200.0, &[(HEADS, 3.0), (FEEDBACK, 0.0)]);
-    let input = impulse(24_000, 100);
+    let input = quiet_impulse(24_000, 100);
     let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     for (fraction, level) in line::HEADS {
         let at = 100.0 + 9_600.0 * fraction;
@@ -407,7 +501,7 @@ fn a_fourth_head_reads_a_quarter_of_the_time() {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let heard: f64 = left[at as usize - 8..at as usize + 9].iter().sum();
         assert!(
-            (heard - level).abs() < 1e-6,
+            (heard - level * UNDER_THE_CEILING).abs() < 1e-6,
             "its level {heard} for {level}"
         );
     }
@@ -876,7 +970,8 @@ fn feedback_balance_turns_one_lines_feedback_down() {
 
 #[test]
 fn polarity_pan_and_balance_place_each_line() {
-    let input = impulse(24_000, 100);
+    let input = quiet_impulse(24_000, 100);
+    let q = UNDER_THE_CEILING;
     let mut spool = clean(
         100.0,
         &[
@@ -888,10 +983,13 @@ fn polarity_pan_and_balance_place_each_line() {
     );
     let (left, right) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     assert!(
-        left[4_890..4_910].iter().sum::<f64>() < -0.99,
+        left[4_890..4_910].iter().sum::<f64>() < -0.99 * q,
         "line 1 inverted"
     );
-    assert!(right[4_890..4_910].iter().sum::<f64>() > 0.99, "line 2 not");
+    assert!(
+        right[4_890..4_910].iter().sum::<f64>() > 0.99 * q,
+        "line 2 not"
+    );
     // ⚠ Both lines panned to the centre in Dual: each side hears both at the pan law.
     let mut spool = clean(
         100.0,
@@ -906,13 +1004,13 @@ fn polarity_pan_and_balance_place_each_line() {
     let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
     let heard: f64 = left[4_890..4_910].iter().sum();
     assert!(
-        (heard - core::f64::consts::SQRT_2).abs() < 1e-6,
+        (heard - core::f64::consts::SQRT_2 * q).abs() < 1e-6,
         "both at the centre: {heard}"
     );
     // ⚠ Balance hard left in Single: the right side is gone.
     let mut spool = clean(100.0, &[(FEEDBACK, 0.0), (BALANCE, -100.0)]);
     let (left, right) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
-    assert!(peak(&left, 4_890, 4_910) > 0.99 && peak(&right, 4_890, 4_910) < 1e-12);
+    assert!(peak(&left, 4_890, 4_910) > 0.99 * q && peak(&right, 4_890, 4_910) < 1e-12);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -965,12 +1063,12 @@ fn feel_moves_every_repeat_behind_or_ahead_of_the_beat() {
 
 #[test]
 fn accent_makes_the_odd_repeats_or_the_others_louder() {
-    let input = impulse(48_000, 100);
+    let input = quiet_impulse(48_000, 100);
     let level = |accent: f64, repeat: usize| {
         let mut spool = clean(150.0, &[(FEEDBACK, 100.0), (ACCENT, accent)]);
         let (left, _) = run(spool.as_mut(), &input, &input, 120.0, 256, &[]);
         let at = 100 + 7_200 * repeat;
-        left[at - 10..at + 10].iter().sum::<f64>()
+        left[at - 10..at + 10].iter().sum::<f64>() / UNDER_THE_CEILING
     };
     // ⚠ At 100 % feedback every repeat is at one until Accent leans on them.
     assert!((level(0.0, 1) - 1.0).abs() < 1e-6 && (level(0.0, 2) - 1.0).abs() < 1e-6);

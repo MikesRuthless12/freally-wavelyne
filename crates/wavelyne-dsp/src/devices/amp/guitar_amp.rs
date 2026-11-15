@@ -328,8 +328,8 @@ impl Compressor {
     /// `amount` 0..1 and the make-up `level_db`.
     fn set(&mut self, amount: f64, level_db: f64, keyed: bool) {
         let c = amount.clamp(0.0, 1.0);
-        self.threshold_db = c.mul_add(-32.0, -8.0);
-        self.ratio = c.mul_add(10.0, 2.0);
+        self.threshold_db = c * -32.0 + -8.0;
+        self.ratio = c * 10.0 + 2.0;
         let automatic = 0.4 * -self.threshold_db * (1.0 - 1.0 / self.ratio);
         self.makeup = level::from_db(level_db + automatic);
         self.keyed = keyed;
@@ -1289,8 +1289,8 @@ impl GuitarAmp {
                     // first sample after the change down to nothing.
                     #[allow(clippy::cast_precision_loss)]
                     let share = self.fade_left as f64 / whole;
-                    *a = share.mul_add(from_l - *a, *a);
-                    *b = share.mul_add(from_r - *b, *b);
+                    *a = share * (from_l - *a) + *a;
+                    *b = share * (from_r - *b) + *b;
                     self.fade_left -= 1;
                 }
                 if self.fade_left == 0 {
@@ -1350,7 +1350,7 @@ impl GuitarAmp {
                 for (side, lane) in [&mut *l, &mut *r].into_iter().enumerate() {
                     for (sample, dry) in lane.iter_mut().zip(&self.dry_copy[side][..n]) {
                         let delayed = self.dry[side].tick(*dry);
-                        *sample = mix.mul_add(*sample - delayed, delayed);
+                        *sample = mix * (*sample - delayed) + delayed;
                     }
                 }
             }
@@ -1751,7 +1751,7 @@ mod tests {
         let mid = fade / 2;
         #[allow(clippy::cast_precision_loss)]
         let leaving = (fade - mid) as f64 / fade as f64;
-        let blend = leaving.mul_add(crunch[switch + mid] - high[mid], high[mid]);
+        let blend = leaving * (crunch[switch + mid] - high[mid]) + high[mid];
         assert!(
             (heard[switch + mid] - blend).abs() < 1e-12,
             "midway it was {} and the blend is {blend}",

@@ -11,7 +11,7 @@
 
 use super::{cabinet, FLAT_Q};
 use crate::complex::Complex;
-use crate::delay::DelayLine;
+use crate::delay::{DelayLine, LagrangeKernel};
 use crate::device::{Block, DeviceSpec, Idle, StockDevice, CHANNELS};
 use crate::devices::{Params, Smoothed};
 use crate::fdn::Fdn;
@@ -682,6 +682,9 @@ struct MicState {
     position: [Svf; 2],
     cut: Svf,
     air: DelayLine,
+    /// ⚠ The air's read weights, kept while the distance holds ([`DelayLine::read_kept`],
+    /// TASK-655): solving them was thirty divides a microphone a channel a frame.
+    air_kernel: LagrangeKernel,
 }
 
 impl MicState {
@@ -694,6 +697,7 @@ impl MicState {
             position: [Svf::default(); 2],
             cut: Svf::default(),
             air: DelayLine::new(max_delay),
+            air_kernel: LagrangeKernel::new(),
         }
     }
 
@@ -729,7 +733,8 @@ impl MicState {
         }
         signal = self.cut.process(signal);
         self.air.write(signal);
-        self.air.read(air_samples.max(1.0))
+        self.air
+            .read_kept(air_samples.max(1.0), &mut self.air_kernel)
     }
 
     fn reset(&mut self) {

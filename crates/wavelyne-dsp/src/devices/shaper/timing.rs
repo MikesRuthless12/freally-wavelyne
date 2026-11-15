@@ -188,7 +188,7 @@ impl Runner {
     /// The cycles in Hz mode `frames` frames from now.
     pub(crate) fn free_ahead(&self, timing: &Timing, frames: f64, sample_rate: f64) -> f64 {
         match timing.cycle {
-            Cycle::Hertz(rate) => (rate / sample_rate).mul_add(frames, self.free),
+            Cycle::Hertz(rate) => (rate / sample_rate) * frames + self.free,
             Cycle::Quarters(_) => self.free,
         }
     }
@@ -204,7 +204,7 @@ pub(crate) fn warp(x: f64, width: f64, swing: f64) -> f64 {
     } else if x < width {
         0.5 * x / width
     } else {
-        0.5f64.mul_add((x - width) / (1.0 - width), 0.5)
+        0.5 * ((x - width) / (1.0 - width)) + 0.5
     };
     if swing <= 0.0 {
         return x;
@@ -213,14 +213,14 @@ pub(crate) fn warp(x: f64, width: f64, swing: f64) -> f64 {
     // rest — the off-step arrives late.
     let steps = x * 16.0;
     let pair = (steps * 0.5).floor();
-    let into = 2.0f64.mul_add(-pair, steps);
+    let into = 2.0 * -pair + steps;
     let border = 1.0 + swing.min(0.9);
     let warped = if into < border {
         into / border
     } else {
         1.0 + (into - border) / (2.0 - border)
     };
-    (2.0f64.mul_add(pair, warped) / 16.0).min(1.0)
+    ((2.0 * pair + warped) / 16.0).min(1.0)
 }
 
 /// ⛔ The pitch of MIDI note `note` transposed by `semitones`, in Hz.

@@ -810,10 +810,13 @@ impl Smoothed {
     /// the smallest one for ever. Within a part in 10¹² of the target — far
     /// under anything audible — it is the target, exactly, so a device that
     /// asks "is this control at 1.0?" gets a yes.
+    ///
+    /// ⚠ A multiply and an add, not `mul_add` (TASK-655): every device advances one of these a
+    /// sample, and on baseline x86-64 a `mul_add` is a call into the C runtime
+    /// (`crate::filter::Svf::process`'s note). It lands where it always did.
+    #[inline]
     pub(crate) fn advance(&mut self) -> f64 {
-        let next = self
-            .coefficient
-            .mul_add(self.current - self.target, self.target);
+        let next = self.coefficient * (self.current - self.target) + self.target;
         self.current = if (next - self.target).abs() <= 1e-12 * self.target.abs().max(1.0) {
             self.target
         } else {

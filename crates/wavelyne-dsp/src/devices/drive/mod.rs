@@ -281,10 +281,12 @@ mod tests {
                 "circuit_noise",
                 "bass",
                 "treble",
+                "auto_gain",
             ],
         );
         assert_eq!(tube_saturator::OUTPUT, 6);
         assert_eq!(tube_saturator::TREBLE, 12);
+        assert_eq!(tube_saturator::AUTO_GAIN, 13);
         check(
             "drive",
             &[

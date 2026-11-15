@@ -54,7 +54,7 @@ pub(crate) use plate::Plate;
 pub(crate) use reverb_device::Reverb;
 pub(crate) use spring::SpringDevice;
 
-use crate::delay::{AllPass, DelayLine};
+use crate::delay::{AllPass, DelayLine, LagrangeKernel};
 use crate::filter::{Band, Svf};
 
 /// How many input diffusion all-passes each reverb runs.
@@ -92,6 +92,9 @@ struct ReverbChannel {
     diffusers: [AllPass; DIFFUSERS],
     /// The pre-delay.
     predelay: DelayLine,
+    /// ⚠ The pre-delay's read weights, kept while its time holds ([`DelayLine::read_kept`],
+    /// TASK-655): a pre-delay that does not move solved six of them, thirty divides, a frame.
+    predelay_kernel: LagrangeKernel,
     /// Low cut and high cut on the wet path.
     tone: [Svf; 2],
 }
@@ -118,6 +121,7 @@ impl ReverbChannel {
         Self {
             diffusers,
             predelay: DelayLine::new(samples),
+            predelay_kernel: LagrangeKernel::new(),
             tone: [Svf::default(); 2],
         }
     }
@@ -150,7 +154,9 @@ impl ReverbChannel {
     /// One sample on its way into the tank: pre-delayed, then diffused.
     fn feed_tank(&mut self, input: f64, predelay_samples: f64) -> f64 {
         self.predelay.write(input);
-        let mut signal = self.predelay.read(predelay_samples.max(0.0));
+        let mut signal = self
+            .predelay
+            .read_kept(predelay_samples.max(0.0), &mut self.predelay_kernel);
         for stage in &mut self.diffusers {
             signal = stage.process(signal);
         }
@@ -238,8 +244,8 @@ impl Chorus {
             } else {
                 swing.cos()
             };
-            let at = (0.003f64.mul_add(wander, 0.012) * sample_rate).max(1.0);
-            *sample = line.read(at).mul_add(amount * 0.7, *sample);
+            let at = ((0.003 * wander + 0.012) * sample_rate).max(1.0);
+            *sample += line.read(at) * (amount * 0.7);
         }
         out
     }

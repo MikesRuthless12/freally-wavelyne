@@ -84,7 +84,7 @@ impl ConvolverUnit {
                 value(convolver::STRETCH) / 100.0,
                 crate::convolve::max_taps(rate),
             );
-            impulse.normalise();
+            impulse.normalise(rate);
             if value(convolver::MINIMUM_PHASE) >= 0.5 {
                 impulse.minimum_phase();
             }

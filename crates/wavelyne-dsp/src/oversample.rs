@@ -550,7 +550,10 @@ fn decimate(
         }
         for (lane, sum) in filtered.iter().enumerate() {
             let delayed = line_even[index + lane];
-            output[index + lane] = 0.5f64.mul_add(delayed, *sum);
+            // ⚠ A multiply and an add, not `mul_add` (a call into the C runtime on baseline
+            // x86-64, every output of every stage; TASK-655). Halving is exact, so the one
+            // rounding left is the add's: the same bits as the fused form.
+            output[index + lane] = 0.5 * delayed + *sum;
         }
         index += ABREAST;
     }
@@ -562,7 +565,7 @@ fn decimate(
             let far = line[newest - half - 1 - tap_index];
             filtered += tap * (near + far);
         }
-        output[index] = 0.5f64.mul_add(line_even[index], filtered);
+        output[index] = 0.5 * line_even[index] + filtered;
         index += 1;
     }
     for index in 0..frames {
@@ -616,7 +619,7 @@ mod tests {
                 let far = stage.down_odd[(cursor + mask + 1 - half - 1 - tap_index) & mask];
                 filtered += tap * (near + far);
             }
-            *slot = 0.5f64.mul_add(delayed, filtered);
+            *slot = 0.5 * delayed + filtered;
             stage.down_cursor = (cursor + 1) & mask;
         }
     }

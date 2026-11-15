@@ -320,7 +320,7 @@ impl Flanger {
             self.envelope = if loudest > self.envelope {
                 loudest
             } else {
-                (self.envelope - loudest).mul_add(0.9995, loudest)
+                (self.envelope - loudest) * 0.9995 + loudest
             };
             self.phase = (self.phase + step).fract();
 
@@ -329,16 +329,14 @@ impl Flanger {
                 #[allow(clippy::cast_precision_loss)]
                 let lfo_phase = (self.phase + offset * channel as f64).fract();
                 let sweep = if triangle {
-                    4.0f64.mul_add(-(lfo_phase - 0.5).abs(), 1.0)
+                    4.0 * -(lfo_phase - 0.5).abs() + 1.0
                 } else {
                     (core::f64::consts::TAU * lfo_phase).sin()
                 };
                 // ⛔ **The sweep is centred on the DRY delay in through-zero
                 // mode**, so it crosses. Without that it can only approach.
-                let swept = envelope_amount.mul_add(
-                    self.envelope * centre,
-                    sweep.mul_add(depth, resting) * centre,
-                );
+                let swept = envelope_amount * (self.envelope * centre)
+                    + ((sweep * depth + resting) * centre);
                 let position =
                     (dry_delay + pre_delay + swept).clamp(1.0, self.lines[channel].max_delay());
 
@@ -359,7 +357,7 @@ impl Flanger {
                     modulated
                 };
                 self.returned[channel] = wet;
-                out[channel] = mix.mul_add(wet - aligned, aligned);
+                out[channel] = mix * (wet - aligned) + aligned;
             }
             left[index] = out[0];
             right[index] = out[1];
@@ -415,9 +413,8 @@ impl Flanger {
                     }
                     // ⛔ Up: the delay shortens as the place moves on.
                     let travel = if rising { 1.0 - place } else { place };
-                    let position = travel
-                        .mul_add(span, base)
-                        .clamp(1.0, self.lines[channel].max_delay());
+                    let position =
+                        (travel * span + base).clamp(1.0, self.lines[channel].max_delay());
                     sum += weight * self.lines[channel].read(position);
                 }
                 let wet = if cutting {
@@ -427,7 +424,7 @@ impl Flanger {
                 };
                 // ⛔ Bounded: a pole fed back at 95 % spirals, never runs away.
                 self.returned[channel] = bound_feedback(wet);
-                out[channel] = mix.mul_add(wet - source[channel], source[channel]);
+                out[channel] = mix * (wet - source[channel]) + source[channel];
             }
             left[index] = out[0];
             right[index] = out[1];
@@ -464,9 +461,8 @@ impl Flanger {
                     walk.to = self.stream.bipolar();
                 }
                 let ease = 0.5 - 0.5 * (core::f64::consts::PI * walk.along).cos();
-                let place = (walk.to - walk.from).mul_add(ease, walk.from);
-                let position = place
-                    .mul_add(reach, dry_delay + pre_delay)
+                let place = (walk.to - walk.from) * ease + walk.from;
+                let position = (place * reach + (dry_delay + pre_delay))
                     .clamp(1.0, self.lines[channel].max_delay());
                 let into = source[channel] + self.returned[channel] * feedback;
                 self.lines[channel].write(into);
@@ -480,7 +476,7 @@ impl Flanger {
                         modulated
                     };
                 self.returned[channel] = bound_feedback(wet);
-                out[channel] = mix.mul_add(wet - aligned, aligned);
+                out[channel] = mix * (wet - aligned) + aligned;
             }
             left[index] = out[0];
             right[index] = out[1];

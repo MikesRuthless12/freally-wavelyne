@@ -2,13 +2,17 @@
 //! device to its budget).
 //!
 //! Every one of its eleven shapers on, each in three bands with its follower moving it, the side
-//! chain restarting the time shaper through its click guard, the time shaper on its sinc head,
-//! the pitch shaper on its longest grain, the filter warm at 24 dB/oct, the crusher with every one
-//! of its extras, the drive pushed and tilted, a noise per band, the volume gliding, the followers
+//! chain restarting the time shaper through its click guard, the pitch shaper on its longest grain,
+//! the filter warm at 24 dB/oct, the crusher with its dither, jitter and darkening, the drive
+//! pushed and tilted, a noise per band, the volume gliding, the followers
 //! held and pushing the free rates, the hosted comb and reverb running — a mean per
 //! 128-frame block, each block its least over five passes, against a quarter of the block's
 //! period. And the one spike a curve can cause: the reverb shaper's Clear emptying its hosted
 //! reverb in the block its return closes, held to a quarter of the block on its own.
+//!
+//! ⛔ **At its default quality** (TASK-655, the owner’s rule: a cheaper default, the best kept).
+//! The costlier quality it offers — the time shaper’s sinc head, the crusher anti-aliased — is
+//! timed on the same setting and printed as what the best costs, never asserted.
 //!
 //! It prints what each shaper costs on its own as well, for the budget task — never asserted.
 //!
@@ -40,8 +44,10 @@ const FRAMES: usize = 128;
 const BLOCKS: usize = 750;
 const PASSES: usize = 5;
 
-/// The shaper at its heaviest — every shaper on, or only `only`.
-fn heaviest(only: Option<&str>) -> Box<dyn StockDevice> {
+/// The shaper at its heaviest — every shaper on, or only `only` — at its default quality, or
+/// (`best`) with the costlier quality it offers: the time shaper on its sinc head, the crusher
+/// anti-aliased.
+fn heaviest(only: Option<&str>, best: bool) -> Box<dyn StockDevice> {
     let spec = registry::find("shaper").expect("on the roster");
     let id = |name: &str| spec.index_of(name).expect("a control");
     let mut values: Vec<(usize, f64)> = Vec::new();
@@ -54,12 +60,12 @@ fn heaviest(only: Option<&str>) -> Box<dyn StockDevice> {
     }
     values.extend([
         (id("time_trigger"), 2.0),
-        (id("time_quality"), 1.0),
+        (id("time_quality"), if best { 1.0 } else { 0.0 }),
         (id("detector_source"), 1.0),
         (id("pitch_grain"), 2.0),
         (id("filter_character"), 1.0),
         (id("filter_slope"), 2.0),
-        (id("crush_anti_alias"), 1.0),
+        (id("crush_anti_alias"), if best { 1.0 } else { 0.0 }),
         (id("crush_dither"), 50.0),
         (id("crush_jitter"), 50.0),
         (id("crush_darken"), 50.0),
@@ -84,12 +90,12 @@ fn heaviest(only: Option<&str>) -> Box<dyn StockDevice> {
 
 /// The mean and the slowest of `blocks` blocks, each block its least over `passes` — every
 /// shaper on, or only `only`.
-fn timed(only: Option<&str>, passes: usize, blocks: usize) -> (Duration, Duration) {
+fn timed(only: Option<&str>, best: bool, passes: usize, blocks: usize) -> (Duration, Duration) {
     let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
     let mut key = vec![0.0_f64; FRAMES];
     let mut least = vec![Duration::MAX; blocks];
     for _ in 0..passes {
-        let mut device = heaviest(only);
+        let mut device = heaviest(only, best);
         for block in 0..32 + blocks {
             for n in 0..FRAMES {
                 #[allow(clippy::cast_precision_loss)]
@@ -158,14 +164,15 @@ fn the_shaper_runs_within_its_budget_at_its_heaviest() {
     // ⚠ What each shaper costs on its own at its heaviest — printed for the budget task (TASK-655),
     // one pass each, never asserted.
     for kind in KIND_IDS {
-        let (alone, _) = timed(Some(kind), 1, 250);
+        let (alone, _) = timed(Some(kind), false, 1, 250);
         println!(
             "  {kind}: {:.1} µs ({:.1} % of a 128-frame block)",
             alone.as_secs_f64() * 1e6,
             alone.as_secs_f64() / period.as_secs_f64() * 100.0
         );
     }
-    let (mean, slowest) = timed(None, PASSES, BLOCKS);
+    let (mean, slowest) = timed(None, false, PASSES, BLOCKS);
+    let (best, best_slowest) = timed(None, true, PASSES, BLOCKS);
     let share = mean.as_secs_f64() / period.as_secs_f64() * 100.0;
     let clear = clear_took();
     println!(
@@ -174,6 +181,16 @@ fn the_shaper_runs_within_its_budget_at_its_heaviest() {
         mean.as_secs_f64() * 1e6,
         slowest.as_secs_f64() * 1e6,
         clear.as_secs_f64() * 1e6
+    );
+    // ⛔ The owner's rule (TASK-620's table: a cheaper default, the best kept): the best quality
+    // is printed, for the closeout's record, never asserted — a producer who asks for it has
+    // chosen to spend it.
+    println!(
+        "Wavelyne Shaper, the same with the time shaper's sinc head and the crusher anti-aliased \
+         [the best, printed]: mean {:.1} µs ({:.2} % of a 128-frame block), slowest {:.1} µs",
+        best.as_secs_f64() * 1e6,
+        best.as_secs_f64() / period.as_secs_f64() * 100.0,
+        best_slowest.as_secs_f64() * 1e6
     );
     assert!(
         mean < period / 4,

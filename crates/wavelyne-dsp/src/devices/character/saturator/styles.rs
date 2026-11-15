@@ -538,13 +538,55 @@ const REFERENCE_POINTS: usize = 32;
 /// ⛔ **A style's stages composed, uncompensated** — each curve with its offset taken back off,
 /// the gain between them in.
 fn chain(voice: &Voice, drive: f64, x: f64) -> f64 {
-    let stage_gain = crate::level::from_db(voice.stage_gain_db);
-    let mut y = voice.first.evaluate(drive * x + voice.bias) - voice.first.evaluate(voice.bias);
+    chain_resting(voice, drive, x, &Resting::of(voice))
+}
+
+/// ⛔ What [`chain`] reads that the signal does not move: the gain between the stages and each
+/// curve at its offset. ⚠ Solved once a compensation, not once a point (TASK-655: a corner whose
+/// drive the matrix moves measures it again every tick).
+struct Resting {
+    /// The gain into each later stage.
+    stage_gain: f64,
+    /// The first curve at the offset.
+    first: f64,
+    /// Each later curve at it.
+    later: f64,
+}
+
+impl Resting {
+    /// `voice`'s.
+    fn of(voice: &Voice) -> Self {
+        Self {
+            stage_gain: crate::level::from_db(voice.stage_gain_db),
+            first: voice.first.evaluate(voice.bias),
+            later: voice.later.evaluate(voice.bias),
+        }
+    }
+}
+
+/// [`chain`] with its resting values solved — the same operations, so the same bits.
+fn chain_resting(voice: &Voice, drive: f64, x: f64, resting: &Resting) -> f64 {
+    let mut y = voice.first.evaluate(drive * x + voice.bias) - resting.first;
     for _ in 1..voice.stages.clamp(1, 3) {
-        y = voice.later.evaluate(stage_gain.mul_add(y, voice.bias))
-            - voice.later.evaluate(voice.bias);
+        y = voice
+            .later
+            .evaluate(resting.stage_gain.mul_add(y, voice.bias))
+            - resting.later;
     }
     y
+}
+
+/// ⛔ The reference sine's points, solved once for the process — the compensation's
+/// thirty-two `sin`s were paid again every time a drive moved.
+fn reference_points() -> &'static [f64; REFERENCE_POINTS] {
+    static POINTS: std::sync::OnceLock<[f64; REFERENCE_POINTS]> = std::sync::OnceLock::new();
+    POINTS.get_or_init(|| {
+        core::array::from_fn(|point| {
+            #[allow(clippy::cast_precision_loss)]
+            let turn = point as f64 / REFERENCE_POINTS as f64;
+            REFERENCE * (core::f64::consts::TAU * turn).sin()
+        })
+    })
 }
 
 /// ⛔⛔ **What a style is compensated by**: a −12 dBFS sine's RMS over the RMS its stages make of
@@ -560,14 +602,9 @@ fn chain(voice: &Voice, drive: f64, x: f64) -> f64 {
 fn compensation(voice: &Voice, drive: f64) -> f64 {
     let mut sum = 0.0;
     let mut squares = 0.0;
-    for point in 0..REFERENCE_POINTS {
-        #[allow(clippy::cast_precision_loss)]
-        let turn = point as f64 / REFERENCE_POINTS as f64;
-        let y = chain(
-            voice,
-            drive,
-            REFERENCE * (core::f64::consts::TAU * turn).sin(),
-        );
+    let resting = Resting::of(voice);
+    for x in reference_points() {
+        let y = chain_resting(voice, drive, *x, &resting);
         sum += y;
         squares += y * y;
     }
@@ -716,6 +753,8 @@ const SMEAR_SECONDS: [f64; 3] = [0.0047, 0.0083, 0.0131];
 impl Corner {
     /// ⛔ Sized for `rate`. Off the audio thread.
     pub(crate) fn prepare(&mut self, rate: f64) {
+        // ⚠ The compensation's reference points made here, off the audio thread.
+        let _ = reference_points();
         self.rate = rate;
         self.bank.prepare(&FACTORS, TICK);
         for (diffuser, seconds) in self.smear.iter_mut().zip(SMEAR_SECONDS) {
@@ -905,12 +944,14 @@ impl Corner {
                         x = filter.process(x);
                     }
                 }
+                // ⚠ Multiplies and adds, never `mul_add` — a call into the C runtime on baseline
+                // x86-64, here every oversampled sample of every corner (TASK-655).
                 if voice.squash > 0.0 {
-                    squash.0 = squash.1.mul_add(squash.0 - x.abs(), x.abs());
-                    x /= voice.squash.mul_add(squash.0, 1.0);
+                    squash.0 = squash.1 * (squash.0 - x.abs()) + x.abs();
+                    x /= voice.squash * squash.0 + 1.0;
                 }
                 if voice.sag > 0.0 {
-                    sag.0 = sag.1.mul_add(sag.0 - x.abs(), x.abs());
+                    sag.0 = sag.1 * (sag.0 - x.abs()) + x.abs();
                     x *= (1.0 - voice.sag * 0.5 * sag.0).clamp(0.2, 1.0);
                 }
                 x = kernel_stages[0].process(x + voice.bias) - rest[0];
@@ -918,8 +959,7 @@ impl Corner {
                     if voice.interstage_hz > 0.0 {
                         x = inter[index - 1].process(x);
                     }
-                    x = kernel_stages[index].process(stage_gain.mul_add(x, voice.bias))
-                        - rest[index];
+                    x = kernel_stages[index].process(stage_gain * x + voice.bias) - rest[index];
                 }
                 match voice.special {
                     Special::Rattle => {
@@ -929,7 +969,7 @@ impl Corner {
                     Special::Starve => {
                         let level = x.abs();
                         let pole = if level > gate.0 { gate.1 } else { gate.2 };
-                        gate.0 = pole.mul_add(gate.0 - level, level);
+                        gate.0 = pole * (gate.0 - level) + level;
                         let open = (gate.0 / 0.05).min(1.0);
                         x *= open * open;
                     }

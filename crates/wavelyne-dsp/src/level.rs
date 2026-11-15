@@ -37,12 +37,17 @@ pub fn to_db(amplitude: f64) -> f64 {
 }
 
 /// Decibels to amplitude.
+///
+/// ⛔ **`eˣ`, not `10^x`** (TASK-655): `powf` is the C runtime's general power, about two and
+/// a half times an `exp`, and dynamics devices ask for this every sample. `10^(db/20)` is
+/// `e^(db · ln 10 / 20)`: the same number within a few parts in 10¹⁶ across every gain a device
+/// sets (`the_exponential_is_the_power_within_rounding`), and 0 dB is exactly one.
 #[must_use]
 pub fn from_db(db: f64) -> f64 {
     if db <= SILENCE_DB {
         0.0
     } else {
-        10.0_f64.powf(db / 20.0)
+        (db * (core::f64::consts::LN_10 / 20.0)).exp()
     }
 }
 
@@ -156,6 +161,59 @@ impl Correlation {
     }
 }
 
+/// ⛔⛔ **A level match: the wet held at the dry's loudness** — the slow mean square of each
+/// (`seconds` its time constant), the gain the root of their ratio within `range` (as gains).
+/// ▶ `Wavelyne Saturator`'s Auto Gain and `Wavelyne Drive`'s (TASK-641; the Drive's used to
+/// take its drive back off, which is right for a quiet signal and over-corrects one the circuit
+/// is squashing — a factory preset needed +3.7 dB to sit at its matched level). One match, not
+/// two. ⚠ With nothing coming in it answers unity, and the means it holds start the next note
+/// from where the last one left them.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct LevelMatch {
+    /// The means' pole.
+    pole: f64,
+    /// The dry's mean square.
+    dry: f64,
+    /// The wet's.
+    wet: f64,
+    /// The gain's floor and ceiling.
+    range: (f64, f64),
+}
+
+impl LevelMatch {
+    /// A match over `seconds` at `sample_rate`, its gain held within `range_db`.
+    #[must_use]
+    pub(crate) fn new(seconds: f64, sample_rate: f64, range_db: (f64, f64)) -> Self {
+        Self {
+            pole: (-1.0 / (seconds * sample_rate)).exp(),
+            dry: 0.0,
+            wet: 0.0,
+            range: (from_db(range_db.0), from_db(range_db.1)),
+        }
+    }
+
+    /// Forget what it heard.
+    pub(crate) fn reset(&mut self) {
+        self.dry = 0.0;
+        self.wet = 0.0;
+    }
+
+    /// ⛔ **One frame's gain**, from the frame's dry and wet powers.
+    #[inline]
+    pub(crate) fn gain(&mut self, dry: f64, wet: f64) -> f64 {
+        self.dry = self.pole.mul_add(self.dry - dry, dry);
+        self.wet = self.pole.mul_add(self.wet - wet, wet);
+        let gain = (self.dry / self.wet.max(1e-12))
+            .sqrt()
+            .clamp(self.range.0, self.range.1);
+        if self.dry < 1e-12 {
+            1.0
+        } else {
+            gain
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -168,6 +226,19 @@ mod tests {
             let back = to_db(from_db(db));
             assert!((back - db).abs() < 1e-9, "{db} came back as {back}");
         }
+    }
+
+    #[test]
+    fn the_exponential_is_the_power_within_rounding() {
+        let mut worst = 0.0_f64;
+        let mut db = -199.0;
+        while db < 60.0 {
+            let power = 10.0_f64.powf(db / 20.0);
+            worst = worst.max((from_db(db) - power).abs() / power);
+            db += 0.013;
+        }
+        assert!(worst < 1e-14, "it moved by {worst:e} of itself");
+        assert_eq!(from_db(0.0).to_bits(), 1.0_f64.to_bits());
     }
 
     #[test]

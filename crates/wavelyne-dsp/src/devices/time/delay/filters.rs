@@ -184,21 +184,93 @@ const STYLE_TABLE: [Style; 11] = [
     },
 ];
 
-/// ⛔ **A style's curve on `x`** (its bias taken back out, unity slope at zero, scaled so the
-/// integrator's level is what the curve bends).
-fn bend(style: &Style, x: f64) -> f64 {
-    if style.curve == Curve::Linear {
-        return x;
-    }
-    let drive = style.drive.max(1e-6);
-    let bias = style.bias;
-    let slope = match style.curve {
-        Curve::Tanh => 1.0 - bias.tanh().powi(2),
-        Curve::Soft => 1.0 / (1.0 + bias.abs()).powi(2),
-        _ => 1.0,
-    };
-    (style.curve.at(x * drive + bias) - style.curve.at(bias)) / (drive * slope.max(1e-6))
+/// ⛔ **A style's curve, ready to bend** (its bias taken back out, unity slope at zero, scaled
+/// so the integrator's level is what the curve bends).
+///
+/// ⚠ Its constants — what the bias alone gives, and the divisor — are worked out once, when the
+/// block's filter is set (TASK-679D): they were two `tanh` and a `powi` every sample, the same
+/// every time. The same arithmetic, so the same bits.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Bend {
+    /// The curve.
+    curve: Curve,
+    /// How hard `x` is driven into it.
+    drive: f64,
+    /// The curve's bias.
+    bias: f64,
+    /// `curve.at(bias)`: the bias alone, taken back out.
+    rest: f64,
+    /// `drive · slope`: the divisor that makes its slope at zero one.
+    scale: f64,
 }
+
+impl Bend {
+    /// No bend at all.
+    const STRAIGHT: Self = Self {
+        curve: Curve::Linear,
+        drive: 1.0,
+        bias: 0.0,
+        rest: 0.0,
+        scale: 1.0,
+    };
+
+    /// `curve` driven by `drive` about `bias`.
+    fn of(curve: Curve, drive: f64, bias: f64) -> Self {
+        if curve == Curve::Linear {
+            return Self::STRAIGHT;
+        }
+        let drive = drive.max(1e-6);
+        let slope = match curve {
+            Curve::Tanh => 1.0 - bias.tanh().powi(2),
+            Curve::Soft => 1.0 / (1.0 + bias.abs()).powi(2),
+            _ => 1.0,
+        };
+        Self {
+            curve,
+            drive,
+            bias,
+            rest: curve.at(bias),
+            scale: drive * slope.max(1e-6),
+        }
+    }
+
+    /// `x` bent.
+    fn at(&self, x: f64) -> f64 {
+        if self.curve == Curve::Linear {
+            return x;
+        }
+        (self.curve.at(x * self.drive + self.bias) - self.rest) / self.scale
+    }
+}
+
+/// ⛔ **One section's coefficients**, worked out once a block (TASK-679D: a division and three
+/// fused multiply-adds every sample before — each `mul_add` a call into the C runtime on this
+/// build — for numbers that only move with the block's controls). The same arithmetic, so the
+/// same bits.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Section {
+    /// The damping.
+    r: f64,
+    /// `2r + g`, the first integrator's feedback into the high-pass.
+    k: f64,
+    /// `1 / (1 + 2rg + g²)`.
+    h: f64,
+}
+
+impl Section {
+    /// At prewarped frequency `g` and damping `r`.
+    fn of(g: f64, r: f64) -> Self {
+        Self {
+            r,
+            k: 2.0f64.mul_add(r, g),
+            h: 1.0 / (2.0 * r).mul_add(g, g.mul_add(g, 1.0)).max(1e-9),
+        }
+    }
+}
+
+/// The 24 dB/oct cascade's plain first section's damping (a fourth-order Butterworth's low-Q
+/// half).
+const PLAIN_R: f64 = 0.5 / 0.541;
 
 /// The kind of filter a slot runs this block.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -216,12 +288,17 @@ enum Kind {
 pub(super) struct FilterSet {
     /// What it is.
     kind: Kind,
-    /// Its style.
-    style: Style,
+    /// Its style's curve on the band-pass integrator.
+    bend: Bend,
+    /// Its style's curve on the input, when the style drives the input (`None`: the input as
+    /// it is).
+    input: Option<Bend>,
     /// The prewarped frequency.
     g: f64,
-    /// The damping (may go under zero: self-oscillation).
-    r: f64,
+    /// The resonant section (its damping may go under zero: self-oscillation).
+    resonant: Section,
+    /// The 24 dB/oct cascade's plain first section.
+    plain: Section,
     /// How many state-variable sections (one is 12 dB/oct, two 24) — zero is a 6 dB one-pole.
     sections: usize,
     /// A clean band's coefficients.
@@ -232,9 +309,11 @@ impl Default for FilterSet {
     fn default() -> Self {
         Self {
             kind: Kind::Off,
-            style: STYLE_TABLE[0],
+            bend: Bend::STRAIGHT,
+            input: None,
             g: 0.0,
-            r: 1.0,
+            resonant: Section::of(0.0, 1.0),
+            plain: Section::of(0.0, PLAIN_R),
             sections: 1,
             clean: Coefficients::default(),
         }
@@ -309,9 +388,12 @@ impl FilterSet {
         };
         Self {
             kind,
-            style,
+            bend: Bend::of(style.curve, style.drive, style.bias),
+            input: (style.input > 1.0 && style.curve != Curve::Linear)
+                .then(|| Bend::of(style.curve, style.input, style.bias)),
             g,
-            r,
+            resonant: Section::of(g, r),
+            plain: Section::of(g, PLAIN_R),
             sections: controls.slope.min(2),
             clean,
         }
@@ -345,16 +427,21 @@ impl FilterState {
     }
 
     /// ⛔ **One section of the resonant state-variable filter**: `(low, band, high)`.
-    fn section(state: &mut [f64; 2], x: f64, g: f64, r: f64, style: &Style) -> (f64, f64, f64) {
+    fn section(
+        state: &mut [f64; 2],
+        x: f64,
+        g: f64,
+        section: &Section,
+        bend: &Bend,
+    ) -> (f64, f64, f64) {
         let [s1, s2] = *state;
-        let h = 1.0 / (2.0 * r).mul_add(g, g.mul_add(g, 1.0)).max(1e-9);
-        let high = (x - 2.0f64.mul_add(r, g) * s1 - s2) * h;
+        let high = (x - section.k * s1 - s2) * section.h;
         let v1 = g * high;
         let band = v1 + s1;
         let v2 = g * band;
         let low = v2 + s2;
         // ⛔ The saturation on the band-pass integrator: the state the resonance goes round.
-        let next1 = bend(style, band + v1);
+        let next1 = bend.at(band + v1);
         let next2 = low + v2;
         let held = |value: f64| {
             if value.is_finite() {
@@ -379,18 +466,7 @@ impl FilterState {
                 self.clean.process(x)
             }
             Kind::Pass(which) => {
-                let style = &set.style;
-                let driven = if style.input > 1.0 && style.curve != Curve::Linear {
-                    bend(
-                        &Style {
-                            drive: style.input,
-                            ..*style
-                        },
-                        x,
-                    )
-                } else {
-                    x
-                };
+                let driven = set.input.map_or(x, |input| input.at(x));
                 if set.sections == 0 && which != 2 {
                     // ⚠ 6 dB/oct: a one-pole (a band-pass is 6 dB/oct a side already, so it
                     // stays the second-order band).
@@ -405,23 +481,21 @@ impl FilterState {
                     // ⚠ The band normalised to unity at its centre.
                     _ => band * 2.0 * r.max(0.05),
                 };
+                let resonant = &set.resonant;
                 if set.sections < 2 {
                     return pick(
-                        Self::section(&mut self.svf[0], driven, set.g, set.r, style),
-                        set.r,
+                        Self::section(&mut self.svf[0], driven, set.g, resonant, &set.bend),
+                        resonant.r,
                     );
                 }
                 // ⚠ 24 dB/oct: a plain section first (a fourth-order Butterworth's low-Q half),
                 // then the resonant one.
-                let plain = Style {
-                    curve: Curve::Linear,
-                    ..*style
-                };
-                let first = Self::section(&mut self.svf[0], driven, set.g, 0.5 / 0.541, &plain);
-                let into = pick(first, 0.5 / 0.541);
+                let first =
+                    Self::section(&mut self.svf[0], driven, set.g, &set.plain, &Bend::STRAIGHT);
+                let into = pick(first, set.plain.r);
                 pick(
-                    Self::section(&mut self.svf[1], into, set.g, set.r, style),
-                    set.r,
+                    Self::section(&mut self.svf[1], into, set.g, resonant, &set.bend),
+                    resonant.r,
                 )
             }
         }

@@ -104,7 +104,7 @@ impl Crush {
         // floor, on a log scale.
         let crush_a = depth * (1.0 - a);
         let crush_b = depth * (1.0 - b);
-        let bits = (16.0 - settings.bits.clamp(1.0, 16.0)).mul_add(-crush_a, 16.0);
+        let bits = (16.0 - settings.bits.clamp(1.0, 16.0)) * -crush_a + 16.0;
         let steps = (bits - 1.0).exp2();
         let floor = settings.rate_floor.clamp(1.0, 44_100.0);
         let slow_rate = 44_100.0 * (floor / 44_100.0).powf(crush_b);
@@ -132,7 +132,7 @@ impl Crush {
                     state.phase -= state.period_end;
                     state.held = x;
                     state.period_end = if settings.jitter > 0.0 {
-                        (settings.jitter * 0.5).mul_add(self.draw.bipolar(), 1.0)
+                        (settings.jitter * 0.5) * self.draw.bipolar() + 1.0
                     } else {
                         1.0
                     };

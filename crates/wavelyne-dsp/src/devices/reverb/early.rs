@@ -214,7 +214,7 @@ impl Early {
                     left_at = own;
                     own
                 } else {
-                    (1.0 - apart).mul_add(left_at, apart * own)
+                    (1.0 - apart) * left_at + (apart * own)
                 };
                 let seconds = (shape.first_ms + at * (shape.span_ms - shape.first_ms)) / 1_000.0;
                 let fall = crate::level::from_db(-shape.fall_db * at);
@@ -230,7 +230,7 @@ impl Early {
                     gain,
                     crossed: index % 3 == 2,
                 };
-                energy[side] = gain.mul_add(gain, energy[side]);
+                energy[side] += gain * gain;
             }
         }
         // ⛔ **Unit energy per side**, so a pattern of four strong walls and
@@ -271,7 +271,7 @@ impl Early {
         for (side, slot) in out.iter_mut().enumerate() {
             for (index, tap) in self.taps[side].iter().take(self.count).enumerate() {
                 let wander = if drifting {
-                    0.03f64.mul_add(self.drift[side][index], 1.0)
+                    0.03 * self.drift[side][index] + 1.0
                 } else {
                     1.0
                 };
@@ -301,7 +301,7 @@ impl Early {
             .flatten()
             .zip(self.drift_target.iter().flatten())
         {
-            *drift = pole.mul_add(*drift - target, *target);
+            *drift = pole * (*drift - target) + *target;
         }
     }
 }
@@ -346,8 +346,7 @@ impl BuildUp {
     /// `attack` samples.
     pub(super) fn read(&self, line: &DelayLine, base: f64, attack: f64) -> f64 {
         self.taps.iter().fold(0.0, |sum, (at, gain)| {
-            line.read(at.mul_add(attack, base).max(0.0))
-                .mul_add(*gain, sum)
+            line.read((at * attack + base).max(0.0)) * *gain + sum
         })
     }
 }
@@ -454,9 +453,9 @@ impl Shaped {
         let natural = crate::level::from_db(natural_db);
         let reverse = crate::level::from_db(-30.0 * (1.0 - at));
         if shape >= 0.0 {
-            shape.mul_add(natural, 1.0 - shape).clamp(0.0, 1.0)
+            (shape * natural + (1.0 - shape)).clamp(0.0, 1.0)
         } else {
-            (1.0 + shape).mul_add(1.0, -shape * reverse)
+            (1.0 + shape) + (-shape * reverse)
         }
     }
 
@@ -498,7 +497,7 @@ impl Shaped {
             let line = &self.lines[side];
             let mut sum = 0.0;
             for (at, gain) in &self.taps[side] {
-                sum = line.read((at * length).max(1.0)).mul_add(*gain, sum);
+                sum += line.read((at * length).max(1.0)) * *gain;
             }
             for stage in &mut self.diffusers[side] {
                 sum = stage.process(sum);

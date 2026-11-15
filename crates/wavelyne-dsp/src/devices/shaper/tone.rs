@@ -121,7 +121,7 @@ impl Tone {
     /// depth pulling the curve's bottom up towards its top, and the note's key tracking.
     #[must_use]
     pub(crate) fn cutoff(settings: &ToneSettings, a: f64, depth: f64, note: u8) -> f64 {
-        let travel = depth.mul_add(a - 1.0, 1.0);
+        let travel = depth * (a - 1.0) + 1.0;
         let low = settings.low.max(1.0);
         let high = settings.high.max(1.0);
         let track = (settings.key_track * (f64::from(note) - 60.0) / 12.0).exp2();
