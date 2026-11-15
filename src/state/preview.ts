@@ -185,6 +185,9 @@ let requested = 0;
 /** Claims the next ticket. The caller applies its result only if it still holds it. */
 function claim(): number {
   requested += 1;
+  // ⛔ TASK-679D: every press that sounds something (or stops it) claims, so the
+  // player's position is followed fast from here.
+  wakePoll();
   return requested;
 }
 
@@ -571,21 +574,25 @@ export function absorbIndexing(progress: Indexing): void {
 /** ⚠ Holds where it is — distinct from stop, which rewinds. */
 export async function previewPause(): Promise<void> {
   await callBackend('preview_pause', {});
+  wakePoll();
 }
 
 /** ⛔ **Play from a point on the waveform**, `0…1` across it. */
 export async function previewSeek(fraction: number): Promise<void> {
   await callBackend('preview_seek', { fraction });
+  wakePoll();
 }
 
 /** The same without re-triggering, for a drag along the waveform. */
 export async function previewScrub(fraction: number): Promise<void> {
   await callBackend('preview_scrub', { fraction });
+  wakePoll();
 }
 
 /** Start it again from wherever the playhead is. */
 export async function previewPlay(): Promise<void> {
   await callBackend('preview_play', {});
+  wakePoll();
 }
 
 /**
@@ -620,6 +627,7 @@ export async function previewSetLooping(looping: boolean): Promise<void> {
 export async function previewSetReverse(reverse: boolean): Promise<void> {
   await callBackend('preview_set_reverse', { reverse });
   await callBackend('preview_play', {});
+  wakePoll();
 }
 
 /** ⛔ **Narrow the folder to what matches.** */
@@ -664,9 +672,24 @@ export function matching(entries: readonly BrowseEntry[], filter: string): Brows
  */
 const POLL_MS = 33;
 
+/**
+ * ⛔ TASK-679D: how often a player that is not sounding is asked (ms) — four
+ * times a second, so a sound another window started is caught soon enough.
+ */
+export const IDLE_POLL_MS = 250;
+
 let watchers = 0;
-let timer: ReturnType<typeof setInterval> | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
 let lastGeneration = 0;
+/**
+ * ⛔ TASK-679D: whether the last answer was sounding — the next ask comes at
+ * [[POLL_MS]] if so, at [[IDLE_POLL_MS]] if not.
+ */
+let sounding = false;
+/** ⛔ TASK-679D: until when a press holds the fast poll, `performance.now()`. */
+let fastUntil = 0;
+/** ⚠ How long a press holds the fast poll while its sound loads (ms). */
+const PRESS_HOLDS_MS = 1_000;
 /**
  * ⚠ **One `preview_state` in flight at a time**, as `meters.ts`'s `reading`. A
  * tick that lands while one is still out is skipped: the next read reports the
@@ -674,38 +697,81 @@ let lastGeneration = 0;
  */
 let polling = false;
 
+/** ⛔ TASK-679D: whether the next ask comes fast — a sound playing, or a press just made. */
+function fast(): boolean {
+  return sounding || performance.now() < fastUntil;
+}
+
+/** ⚠ The next ask, fast or slow. */
+function next(): void {
+  timer = setTimeout(ask, fast() ? POLL_MS : IDLE_POLL_MS);
+}
+
+/**
+ * ⛔⛔ **THE FAST POLL BACK, NOW** — TASK-679D: a press that sounds, seeks,
+ * scrubs or turns a sound, and held [[PRESS_HOLDS_MS]] while it loads. ⚠ Nothing
+ * while no panel is polling.
+ */
+function wakePoll(): void {
+  fastUntil = performance.now() + PRESS_HOLDS_MS;
+  if (timer === null) return;
+  clearTimeout(timer);
+  next();
+}
+
+function ask(): void {
+  next();
+  if (polling) return;
+  polling = true;
+  void (async () => {
+    let state: PreviewState | undefined;
+    try {
+      state = await callBackend<PreviewState>('preview_state', {});
+    } finally {
+      polling = false;
+    }
+    if (!state) return;
+    // ⛔ TASK-679D: a sound found playing — started in another window — is
+    // followed from the next ask, not after the slow one already waiting.
+    const was = fast();
+    sounding = state.playing;
+    if (!was && sounding && timer !== null) {
+      clearTimeout(timer);
+      next();
+    }
+    // ⚠ **Only when it changed.** Thirty reads a second of a player that is
+    // stopped, or of a readout that has not moved, were thirty store writes
+    // and thirty listener sweeps for the same seven fields. ▶ The rule
+    // `state/convert.ts` and `state/exporting.ts` follow on their channels.
+    if (!shallow(usePreview.getState().state, state)) usePreview.setState({ state });
+    // ⛔ **A new sound needs a new waveform**, and the generation is the only
+    // way to tell one that just started from the one already drawn — both are
+    // at position zero.
+    if (state.generation !== lastGeneration) {
+      lastGeneration = state.generation;
+      await readShape();
+    }
+  })();
+}
+
+/**
+ * ⛔⛔ **ASKED FOUR TIMES A SECOND WHILE NOTHING SOUNDS** — TASK-679D (the
+ * owner, 2026-11-14: *"fast and nimble"*). ▶ This was a thirty-a-second
+ * `setInterval` for as long as the player was on screen — and the Explorer is
+ * open by default — sounding or not: thirty `invoke`s a second for a position
+ * that was not moving. ⚠ A press brings the fast poll back at once
+ * ([[wakePoll]]); a sound another window started is caught within one slow ask.
+ */
 function start(): void {
   if (timer !== null) return;
-  timer = setInterval(() => {
-    if (polling) return;
-    polling = true;
-    void (async () => {
-      let state: PreviewState | undefined;
-      try {
-        state = await callBackend<PreviewState>('preview_state', {});
-      } finally {
-        polling = false;
-      }
-      if (!state) return;
-      // ⚠ **Only when it changed.** Thirty reads a second of a player that is
-      // stopped, or of a readout that has not moved, were thirty store writes
-      // and thirty listener sweeps for the same seven fields. ▶ The rule
-      // `state/convert.ts` and `state/exporting.ts` follow on their channels.
-      if (!shallow(usePreview.getState().state, state)) usePreview.setState({ state });
-      // ⛔ **A new sound needs a new waveform**, and the generation is the only
-      // way to tell one that just started from the one already drawn — both are
-      // at position zero.
-      if (state.generation !== lastGeneration) {
-        lastGeneration = state.generation;
-        await readShape();
-      }
-    })();
-  }, POLL_MS);
+  // ⚠ Opening is a look at the player: the first answers come fast.
+  fastUntil = performance.now() + PRESS_HOLDS_MS;
+  next();
 }
 
 function stop(): void {
   if (timer === null) return;
-  clearInterval(timer);
+  clearTimeout(timer);
   timer = null;
 }
 
