@@ -42,6 +42,8 @@ mod phone;
 mod retro;
 mod room;
 mod score;
+// ⛔⛔ Wavelyne Shaper's face — its block, its curves traced and edited, TASK-654.
+mod shaper_face;
 // ⛔⛔ The explorer's Find Similar — its scan, its search and its A/B audition, TASK-484–485.
 mod similar;
 // ⛔⛔ Wavelyne Storm — its map, its presets and its three layers rendered, TASK-467–469.
@@ -14983,6 +14985,14 @@ fn main() {
             grain_layers::grain_layers_embed,
             grain_layers::grain_layers_preset,
             grain_layers::grain_layers_find,
+            // ⛔ Wavelyne Shaper's face: its block, its curves traced and edited, a curve read off
+            // a recording or written as automation (TASK-654).
+            shaper_face::shaper_state_get,
+            shaper_face::shaper_state_set,
+            shaper_face::shaper_curve_trace,
+            shaper_face::shaper_curve_edit,
+            shaper_face::shaper_curve_from_audio,
+            shaper_face::shaper_curve_automation,
             // ⛔ Drags out of the DAW — a track, several or the arrangement, as
             // MIDI or audio, through `freally-drag` (TASK-367).
             drag_supported,

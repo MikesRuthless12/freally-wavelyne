@@ -67,6 +67,7 @@ import { GlideFace } from './GlideFace';
 import { GrooveFace } from './GrooveFace';
 import { GrainLayersFace } from './grainlayers/GrainLayersFace';
 import { SirenFace } from './SirenFace';
+import { ShaperFace } from './shaper/ShaperFace';
 import { StormFace } from './StormFace';
 import { SAMPLERS } from './samplers';
 import { StripSuggestion } from './StripSuggestion';
@@ -658,6 +659,10 @@ function DeviceFace({
           split={Math.round(panel.params[20]?.value ?? 48)}
         />
       );
+    // ⛔ TASK-654 — Wavelyne Shaper's stack, curve editor, bank and every one of its controls (the
+    // panel's grid stands aside).
+    case 'shaper':
+      return <ShaperFace track={track} device={device} params={panel.params} onParam={onParam} />;
     default:
       return null;
   }

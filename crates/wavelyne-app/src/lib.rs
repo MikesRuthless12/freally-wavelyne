@@ -132,6 +132,8 @@ pub mod session;
 pub mod sessioncard;
 /// ⛔ The sheets' PDF, saved where the producer chooses and nowhere else — TASK-396.
 pub mod sheetpdf;
+/// ⛔⛔ Wavelyne Shaper's face: its block, its curves traced and edited — TASK-654.
+pub mod shaperview;
 /// ⛔ Wavelyne Siren's block and presets, and Wavelyne Dispersion Delay's curve — TASK-461–463.
 pub mod siren;
 /// ⛔ A whole song dropped onto the arrangement, and each part's sound — TASK-361C/D.
