@@ -52,6 +52,7 @@ function param(id: string): PanelParam {
     taper: 'linear',
     decimals: 1,
     choices: [],
+    choiceKeys: [],
   };
 }
 

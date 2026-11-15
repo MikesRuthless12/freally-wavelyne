@@ -27,6 +27,9 @@ export function panelParam(
     taper: 'linear',
     decimals: 0,
     choices,
+    // ⚠ No keys: each choice reads as its English, the panel's own fallback. A test of the
+    // translation names its keys in `over`.
+    choiceKeys: [],
     value,
     travel: 0,
     readout: String(value),

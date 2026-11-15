@@ -43,10 +43,21 @@ pub(crate) use eq_device::EqDevice;
 pub use eq_device::{curve_from_params, unpack_movement};
 pub(crate) use program_eq::ProgramEq;
 
-use crate::device::Block;
 use crate::devices::Narrowed;
 use wavelyne_studio::eq::{EqBand, EqKind, EqSettings, Equalizer};
 use wavelyne_studio::Processor;
+
+/// ⛔⛔ **Proportional Q — the one law** (M12; *never two of the same*): a bell that narrows as
+/// its gain rises, boost and cut mirror images — `q · 10^(|g| / 40)`, the set Q at 0 dB, twice it
+/// at 12 dB and √10 times it at 20. `Wavelyne EQ`'s *Bell Q: Proportional*
+/// (`eq_bands`, TASK-621), `Wavelyne Channel Strip`'s console, discrete and graphic families and
+/// `Wavelyne Program EQ`'s tone mid all run this one (TASK-629's Verify:
+/// `proportional_q_narrows_its_bandwidth_as_the_gain_rises`). ⚠ The Channel Strip's branch
+/// brought a second law (`base · (0.4 + 1.6·min(|g| / full, 1))`); the integration kept the EQ's
+/// (the coordinator's decision, 2026-11-14) — both new this phase, so no project moves.
+pub(super) fn proportional_q(q: f64, gain_db: f64) -> f64 {
+    q * 10f64.powf(gain_db.abs() / 40.0)
+}
 
 /// ⛔ **The studio's EQ on a stereo block of `f64` lanes**, a piece at a time
 /// ([`Narrowed`]).
@@ -75,16 +86,6 @@ impl Core {
     fn jump(&mut self, settings: &EqSettings) {
         self.eq.set(settings);
         self.eq.reset();
-    }
-
-    fn process(&mut self, settings: &EqSettings, block: &mut Block<'_>) {
-        // ⚠ Set every block: a value that moved glides from where it is; one
-        // that did not is a comparison and nothing more.
-        self.eq.set(settings);
-        let [left, right] = &mut block.lanes;
-        let eq = &mut self.eq;
-        self.lanes
-            .run(left, right, |left, right| eq.process(left, right));
     }
 }
 
@@ -171,7 +172,7 @@ mod tests {
             "high_freq"
         );
         assert_eq!(channel_strip.params[channel_strip::OUTPUT].id, "output");
-        assert_eq!(channel_strip.params.len(), channel_strip::OUTPUT + 1);
+        assert_eq!(channel_strip.params.len(), channel_strip::COUNT);
     }
 
     #[test]

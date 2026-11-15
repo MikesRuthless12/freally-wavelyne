@@ -38,6 +38,8 @@ import { NumberField } from '../kit/NumberField';
 import { Group } from '../kit/Panel';
 import { Segmented } from '../kit/Segmented';
 
+import { choiceOptions } from './choices';
+
 import './glide.css';
 
 /** How many steps a bar holds at each Lane Grid choice (1/16, 1/8, 1/4). */
@@ -154,7 +156,12 @@ export function GlideFace({ track, device, params, onParam }: Props) {
     focusCell(to);
   };
 
-  const gridChoices = params[gridAt]?.choices ?? ['1/16', '1/8', '1/4'];
+  // ⛔ The grid's choices in the producer's language (`choices.ts`), its INDEX still the value.
+  const gridParam = params[gridAt];
+  const gridOptions =
+    gridParam === undefined
+      ? ['1/16', '1/8', '1/4'].map((label, index) => ({ value: String(index), label }))
+      : choiceOptions(t, gridParam);
   const scale = lane?.scale[at] ?? 100;
 
   return (
@@ -176,7 +183,7 @@ export function GlideFace({ track, device, params, onParam }: Props) {
             showLabel
             value={String(grid)}
             testId="glide-grid"
-            options={gridChoices.map((label, index) => ({ value: String(index), label }))}
+            options={gridOptions}
             onChange={(value) => {
               if (gridAt >= 0) onParam(gridAt, Number(value));
             }}

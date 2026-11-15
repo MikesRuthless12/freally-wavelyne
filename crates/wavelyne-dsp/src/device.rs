@@ -228,6 +228,32 @@ impl ParamSpec {
         key_for(self.name)
     }
 
+    /// ⛔ **The locale key's leaf for choice `index`** — the panel looks up
+    /// `controlChoices.<this>`, or `None` past the end of the list.
+    ///
+    /// ▶ `"Low Shelf"` → `lowShelf`, `"1/4 T"` → `1Over4T`, `"C#"` → `cSharp`:
+    /// [`choice_key_for`], one key per MEANING across the roster, so `Off` is one
+    /// string for every device and `Peak` the detector is not `Peak` the band.
+    ///
+    /// ⛔ Derived here and carried to the panel, for [`Self::label_key`]'s reason:
+    /// a renamed choice produces a key the locale gate reports as missing, rather
+    /// than a panel that quietly reverts to English.
+    #[must_use]
+    pub fn choice_key(&self, index: usize) -> Option<String> {
+        self.choices
+            .get(index)
+            .map(|choice| choice_key_for(self.name, choice))
+    }
+
+    /// Every choice's key, in the list's order. ⚠ Empty for a continuous control.
+    #[must_use]
+    pub fn choice_keys(&self) -> Vec<String> {
+        self.choices
+            .iter()
+            .map(|choice| choice_key_for(self.name, choice))
+            .collect()
+    }
+
     /// A continuous control.
     #[must_use]
     pub const fn new(
@@ -450,6 +476,404 @@ pub fn key_for(label: &str) -> String {
         }
     }
     out
+}
+
+/// ⛔⛔ **A word that means two things on the roster, given a key for each** — the
+/// exception to [`choice_key_for`]'s rule that a choice's key is its English.
+///
+/// ▶ A control standard means one word, one meaning, one translation — and a few
+/// words do two jobs. `Peak` is a detector's reading on a compressor and a band's
+/// shape on an EQ; German says *Spitze* for the one and *Glocke* for the other.
+/// Sharing a key would put one meaning's translation on the other's control in
+/// every language, and English would still read correctly, so nothing else would
+/// ever notice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChoiceSense {
+    /// The English choice, exactly as a spec writes it.
+    pub choice: &'static str,
+    /// ⛔ The control it is a choice OF, by a word in its label (`"Detector"`
+    /// matches `Band 7 Detector`). The first sense whose word the label holds wins.
+    pub label_word: &'static str,
+    /// The key it takes there, in place of its English's.
+    pub key: &'static str,
+}
+
+/// ⛔ **Every word on the roster that means two things**, and the key each meaning
+/// takes. `every_choice_has_a_key` holds that each sense still reaches a control of
+/// the roster, so a sense cannot outlive its word.
+///
+/// ▶ The word's OTHER meaning keeps the plain key (`Peak` the detector is `peak`).
+/// ⚠ A sense may name a control a builder's branch brings and the roster does not
+/// hold yet (Wavelyne Shaper's `Drive Curve`, the delay's `LFO 1 Curve`): it takes
+/// effect the moment that control arrives, and waits on the test's `AWAITING` list
+/// until then.
+pub const CHOICE_SENSES: &[ChoiceSense] = &[
+    // a filter that peaks, not a detector reading its peaks
+    ChoiceSense {
+        choice: "Peak",
+        label_word: "Spectral Filter",
+        key: "peakFilter",
+    },
+    // a filter that peaks, not a detector reading its peaks
+    ChoiceSense {
+        choice: "Peak",
+        label_word: "Filter Type",
+        key: "peakFilter",
+    },
+    // the struck object, not the EQ band's shape
+    ChoiceSense {
+        choice: "Bell",
+        label_word: "Object",
+        key: "bellObject",
+    },
+    // a pipe, not a valve
+    ChoiceSense {
+        choice: "Tube",
+        label_word: "Object",
+        key: "tubeObject",
+    },
+    // the note's gate as a modulation source, not a gate on the sound
+    ChoiceSense {
+        choice: "Gate",
+        label_word: "Input",
+        key: "gateSignal",
+    },
+    // the key played, not the side-chain key
+    ChoiceSense {
+        choice: "Key",
+        label_word: "Mod",
+        key: "playedKey",
+    },
+    // Wavelyne Grain Layers' rock fold (its Fold control), not wavefolding
+    ChoiceSense {
+        choice: "Fold",
+        label_word: "Mod",
+        key: "rockFold",
+    },
+    // a limiter's snappy character, not snapping to a step
+    ChoiceSense {
+        choice: "Snap",
+        label_word: "Character",
+        key: "snapCharacter",
+    },
+    // the lesser of two inputs, not minimum phase
+    ChoiceSense {
+        choice: "Minimum",
+        label_word: "Operation",
+        key: "minimumOf",
+    },
+    // the greater of two inputs, not the highest setting
+    ChoiceSense {
+        choice: "Maximum",
+        label_word: "Operation",
+        key: "maximumOf",
+    },
+    // multiplying a value, not a musical scale
+    ChoiceSense {
+        choice: "Scale",
+        label_word: "Operation",
+        key: "scaleBy",
+    },
+    // an open-backed cabinet, not an open voicing
+    ChoiceSense {
+        choice: "Open",
+        label_word: "Enclosure",
+        key: "openBack",
+    },
+    // a closed-back cabinet, not a close voicing
+    ChoiceSense {
+        choice: "Closed",
+        label_word: "Enclosure",
+        key: "closedBack",
+    },
+    // an open, airy stage, not an open voicing
+    ChoiceSense {
+        choice: "Open",
+        label_word: "Make-Up",
+        key: "openSound",
+    },
+    // a wide voicing, not a wideband detector
+    ChoiceSense {
+        choice: "Wide",
+        label_word: "Spread",
+        key: "wideVoicing",
+    },
+    // a wide bell, not a wideband detector
+    ChoiceSense {
+        choice: "Wide",
+        label_word: "Width",
+        key: "wideQ",
+    },
+    // a keyboard split, not a split-band de-esser
+    ChoiceSense {
+        choice: "Split",
+        label_word: "Layer Mode",
+        key: "keyboardSplit",
+    },
+    // a glide split in two, not a split-band de-esser
+    ChoiceSense {
+        choice: "Split",
+        label_word: "Past the Range",
+        key: "splitSlide",
+    },
+    // a middling amount, not the mid of mid/side
+    ChoiceSense {
+        choice: "Mid",
+        label_word: "Bass Cut",
+        key: "midAmount",
+    },
+    // the midrange, not the mid of mid/side
+    ChoiceSense {
+        choice: "Mid",
+        label_word: "Voicing",
+        key: "midrange",
+    },
+    // the midrange, not the mid of mid/side
+    ChoiceSense {
+        choice: "Mid",
+        label_word: "Boost",
+        key: "midrange",
+    },
+    // the low band, not a low amount
+    ChoiceSense {
+        choice: "Low",
+        label_word: "Band Solo",
+        key: "bandLow",
+    },
+    // the mid band, not the mid of mid/side
+    ChoiceSense {
+        choice: "Mid",
+        label_word: "Band Solo",
+        key: "bandMid",
+    },
+    // the high band, not a high amount
+    ChoiceSense {
+        choice: "High",
+        label_word: "Band Solo",
+        key: "bandHigh",
+    },
+    // a dynamic microphone, not a dynamic EQ band
+    ChoiceSense {
+        choice: "Dynamic",
+        label_word: "Mic",
+        key: "dynamicMic",
+    },
+    // the engine of hits and booms, not a punchy compressor style
+    ChoiceSense {
+        choice: "Impact",
+        label_word: "Engine",
+        key: "impactEngine",
+    },
+    // a wind instrument, not the weather
+    ChoiceSense {
+        choice: "Wind",
+        label_word: "Engine",
+        key: "windEngine",
+    },
+    // a major chord, not the major scale
+    ChoiceSense {
+        choice: "Major",
+        label_word: "Chord",
+        key: "majorChord",
+    },
+    // a minor chord, not the minor scale
+    ChoiceSense {
+        choice: "Minor",
+        label_word: "Chord",
+        key: "minorChord",
+    },
+    // a major chord, not the major scale
+    ChoiceSense {
+        choice: "Major",
+        label_word: "Shape",
+        key: "majorChord",
+    },
+    // a minor chord, not the minor scale
+    ChoiceSense {
+        choice: "Minor",
+        label_word: "Shape",
+        key: "minorChord",
+    },
+    // an inversion
+    ChoiceSense {
+        choice: "1st",
+        label_word: "Inversion",
+        key: "inversion1st",
+    },
+    // an inversion, not the second harmonic
+    ChoiceSense {
+        choice: "2nd",
+        label_word: "Inversion",
+        key: "inversion2nd",
+    },
+    // an inversion, not the third harmonic
+    ChoiceSense {
+        choice: "3rd",
+        label_word: "Inversion",
+        key: "inversion3rd",
+    },
+    // a chord up to its seventh, not the seventh harmonic
+    ChoiceSense {
+        choice: "7th",
+        label_word: "Degrees",
+        key: "degree7th",
+    },
+    // a chord up to its ninth
+    ChoiceSense {
+        choice: "9th",
+        label_word: "Degrees",
+        key: "degree9th",
+    },
+    // a chord up to its eleventh
+    ChoiceSense {
+        choice: "11th",
+        label_word: "Degrees",
+        key: "degree11th",
+    },
+    // a chord up to its thirteenth
+    ChoiceSense {
+        choice: "13th",
+        label_word: "Degrees",
+        key: "degree13th",
+    },
+    // an amplifier's class, not the note A
+    ChoiceSense {
+        choice: "A",
+        label_word: "Class",
+        key: "ampClassA",
+    },
+    // an amplifier's class
+    ChoiceSense {
+        choice: "AB",
+        label_word: "Class",
+        key: "ampClassAB",
+    },
+    // an arpeggio's direction, not upward and downward compression
+    ChoiceSense {
+        choice: "Up and Down",
+        label_word: "Arp",
+        key: "upThenDown",
+    },
+    // an arpeggio's direction, not upward and downward compression
+    ChoiceSense {
+        choice: "Up and Down",
+        label_word: "Chord Pattern",
+        key: "upThenDown",
+    },
+    // one cycle of the curve, not taking turns
+    ChoiceSense {
+        choice: "Cycle",
+        label_word: "Time Range",
+        key: "oneCycle",
+    },
+    // a crunching noise, not an amp's crunch
+    ChoiceSense {
+        choice: "Crunch",
+        label_word: "Noise",
+        key: "crunchNoise",
+    },
+    // a metallic noise, not the metal amp voicing
+    ChoiceSense {
+        choice: "Metal",
+        label_word: "Noise",
+        key: "metalNoise",
+    },
+    // inside the feedback loop, not a looping playback
+    ChoiceSense {
+        choice: "Loop",
+        label_word: "Placement",
+        key: "feedbackLoop",
+    },
+    // even harmonics, not evenly spaced
+    ChoiceSense {
+        choice: "Even",
+        label_word: "Saturation",
+        key: "evenHarmonics",
+    },
+    // a square-law curve, not a square wave
+    ChoiceSense {
+        choice: "Square",
+        label_word: "Curve",
+        key: "squared",
+    },
+    // a square-root curve, not a root note
+    ChoiceSense {
+        choice: "Root",
+        label_word: "Curve",
+        key: "squareRoot",
+    },
+];
+
+/// ⛔ **A choice's locale key's leaf** — [`key_for`] over its English, with the
+/// symbols that carry meaning spelled out first, unless [`CHOICE_SENSES`] gives the
+/// word a key of its own on this control.
+///
+/// ▶ [`key_for`] drops every symbol, which is right for a label and wrong for a
+/// choice, where `1/2` and `12`, `C` and `C#`, `+12` and `-12` are different
+/// settings. So `#` is `Sharp`, `/` between digits `Over`, `.` between digits
+/// `Point`, a sign `Plus` or `Minus`, `%` `Percent`, `&` `And`, `:` between digits
+/// `To`, `÷` `DividedBy`, `×` `Times`: `"1/4 T"` → `1Over4T`, `"C#"` → `cSharp`,
+/// `"-12 dB"` → `minus12DB`. An accented letter is its plain one.
+#[must_use]
+pub fn choice_key_for(label: &str, choice: &str) -> String {
+    if let Some(sense) = CHOICE_SENSES
+        .iter()
+        .find(|sense| sense.choice == choice && label.contains(sense.label_word))
+    {
+        return sense.key.to_owned();
+    }
+    key_for(&spell_symbols(choice))
+}
+
+/// The symbols a choice's meaning rests on, as words — see [`choice_key_for`].
+fn spell_symbols(choice: &str) -> String {
+    let characters: Vec<char> = choice.chars().collect();
+    let digit = |at: Option<&char>| at.is_some_and(char::is_ascii_digit);
+    let mut out = String::with_capacity(choice.len() + 8);
+    for (at, character) in characters.iter().enumerate() {
+        let before = at.checked_sub(1).and_then(|was| characters.get(was));
+        let after = characters.get(at + 1);
+        let word = match character {
+            '#' | '♯' => Some("Sharp"),
+            '♭' => Some("Flat"),
+            '/' if digit(before) && digit(after) => Some("Over"),
+            '.' | ',' if digit(before) && digit(after) => Some("Point"),
+            ':' if digit(before) && digit(after) => Some("To"),
+            '+' => Some("Plus"),
+            '-' | '−' if digit(after) && !digit(before) => Some("Minus"),
+            '%' => Some("Percent"),
+            '&' => Some("And"),
+            '∞' => Some("Infinity"),
+            '÷' => Some("DividedBy"),
+            '×' => Some("Times"),
+            _ => None,
+        };
+        match word {
+            Some(word) => {
+                out.push(' ');
+                out.push_str(word);
+                out.push(' ');
+            }
+            // ⚠ An accented letter is its plain one (`Bézier` → `bezier`): `key_for`
+            // keeps ASCII letters only, and would otherwise split the word in two.
+            None => out.push(plain_letter(*character)),
+        }
+    }
+    out
+}
+
+/// A Latin letter with its accent taken off, or the character as it was.
+const fn plain_letter(character: char) -> char {
+    match character {
+        'á' | 'à' | 'â' | 'ä' => 'a',
+        'é' | 'è' | 'ê' | 'ë' => 'e',
+        'í' | 'ï' => 'i',
+        'ó' | 'ô' | 'ö' => 'o',
+        'ú' | 'ü' => 'u',
+        'ç' => 'c',
+        'ñ' => 'n',
+        other => other,
+    }
 }
 
 /// ⛔ **One device, described once.**
@@ -1481,6 +1905,18 @@ impl Block<'_> {
 /// ⛔ How many live readings a device may hand its face ([`StockDevice::readings`]).
 pub const READINGS: usize = 8;
 
+/// ⛔ **An instance's identity as one 64-bit seed** — the two halves of the sixteen bytes
+/// [`StockDevice::set_identity`] hands over, folded. The same bytes are the same seed on every
+/// machine.
+#[must_use]
+pub fn identity_seed(identity: [u8; 16]) -> u64 {
+    let mut low = [0_u8; 8];
+    let mut high = [0_u8; 8];
+    low.copy_from_slice(&identity[..8]);
+    high.copy_from_slice(&identity[8..]);
+    u64::from_le_bytes(low) ^ u64::from_le_bytes(high).rotate_left(29)
+}
+
 /// ⛔ **The interface all 75 are written to.**
 #[allow(clippy::module_name_repetitions)]
 pub trait StockDevice: Send {
@@ -1691,6 +2127,19 @@ pub trait StockDevice: Send {
     fn load_state(&mut self, _state: &[u8]) -> bool {
         false
     }
+
+    /// ⛔ **WHO THIS INSTANCE IS** — the project's `DeviceId`, its sixteen bytes, handed over
+    /// once by the engine's one door when it builds the device (M12's TASK-629). ⚠ **Called OFF
+    /// the audio thread**, before the first block, like [`Self::load_state`].
+    ///
+    /// ▶ A device whose sound is seeded per instance draws from it, so every new instance is a
+    /// different one and the same one on every run and render of the project: `Wavelyne
+    /// Channel Strip`'s console channel at its Auto (two tracks never match exactly), `Wavelyne
+    /// Program EQ`'s variation seed at its Auto. ⛔ Never randomness: the id is in the file.
+    ///
+    /// ⚠ The default ignores it: no other device is seeded per instance. A device that takes
+    /// it folds it with [`identity_seed`].
+    fn set_identity(&mut self, _identity: [u8; 16]) {}
 
     /// ⛔ **What a recipe line of this device cannot carry, right now** — a key
     /// a panel says in words (`devices.recipeLeavesOut.<key>`), or `None`.

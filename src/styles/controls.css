@@ -120,6 +120,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ⛔⛔ **A figure reads left to right in every language** (owner, 2026-11-14:
+ * Arabic read every knob's −18 as "18−"). A minus sign takes the direction of
+ * the text around it, so in a right-to-left page it lands on the far side of
+ * the digits; each readout below is isolated left to right (`figure.ts` says
+ * why, and puts `dir="ltr"` on the element too). A knob's caption, and a knob
+ * over a selector reading its choice, are words and keep the page's direction.
+ * `controls.test.tsx` holds this rule. */
+.wavelyne-knob-readout:not([data-caption='true']):not([data-words='true']),
+.wavelyne-fader-readout,
+.wavelyne-face-figure,
+.wavelyne-typed-value,
+.wavelyne-number,
+.wavelyne-kit-number {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* ⚠ The readout is brighter while the control is held — "a value readout that
  * appears on grab". It is always in the accessibility tree; this only changes
  * how loudly it is drawn. */
@@ -478,13 +495,26 @@
 /* ⛔ **A checkbox and its word, on one line** — TASK-097A's *what to write*.
  *
  * ⚠ Three of these sit inside one fieldset, so they wrap as a group rather
- * than each taking a row of its own in a narrow Settings panel. */
+ * than each taking a row of its own in a narrow Settings panel.
+ *
+ * ⛔ **Every native checkbox and radio with words sits in this class, and the
+ * box never touches its words** (the owner, 2026-11-14: *"it doesn't leave a
+ * space"*). The space is the gap alone, `--space-2`: the box's own margin is
+ * zeroed below, so WebView2 and WebKit (whose default margins differ) draw
+ * the same air. `checks.spaced.test.ts` holds both halves. */
 .wavelyne-field-inline {
   align-items: center;
   display: inline-flex;
-  gap: var(--space-1, 0.25rem);
+  gap: var(--space-2, 0.5rem);
   margin-inline-end: var(--space-2, 0.5rem);
+  min-width: 0;
   white-space: nowrap;
+}
+
+.wavelyne-field-inline > input[type='checkbox'],
+.wavelyne-field-inline > input[type='radio'] {
+  flex: none;
+  margin: 0;
 }
 
 /* ⛔ **A refusal stated before it can bite**, not an error after the fact.

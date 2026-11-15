@@ -137,6 +137,29 @@ pub struct Coefficients {
 }
 
 impl Coefficients {
+    /// ⛔ **Any second-order analog response, on the same core** — `(b2·S² + b1·S + b0) /
+    /// (S² + k·S + 1)` with `S` normalised to `freq_hz`, bilinear-transformed with the warp
+    /// matched there (as every [`Band`] is). `numerator` is `[b2, b1, b0]`.
+    ///
+    /// ▶ For a response no [`Shape`] names (M12, `Wavelyne Program EQ` and `Wavelyne Channel
+    /// Strip`): a first-order section is the double pole `k = 2` with a zero on one of them —
+    /// a high-pass `[1, 1, 0]`, a low-pass `[0, 1, 1]`. ⚠ The frequency is held under Nyquist
+    /// as [`Band::coefficients`] holds it.
+    #[must_use]
+    pub fn analog(freq_hz: f64, k: f64, numerator: [f64; 3], sample_rate: f64) -> Self {
+        let nyquist = sample_rate * 0.5;
+        let freq = freq_hz.clamp(1.0, nyquist * 0.999);
+        let [b2, b1, b0] = numerator;
+        let k = k.max(1.0 / MAX_Q);
+        Self {
+            g: (core::f64::consts::PI * freq / sample_rate).tan(),
+            k,
+            m0: b2,
+            m1: b2.mul_add(-k, b1),
+            m2: b0 - b2,
+        }
+    }
+
     /// ⛔ **The same frequency as a band-pass of `q`, 0 dB at its centre** —
     /// for a band whose width moves every sample while its frequency does
     /// not: one division, where a whole design is a `tan` and a `powf`.
@@ -486,6 +509,76 @@ pub struct Taps {
     pub band: f64,
     /// Above the cutoff.
     pub high: f64,
+}
+
+/// ⛔ **A bank of `N` second-order sections run in series**, one row per channel, each slot in
+/// or out of the path on its own design — fixed-size, so it is set and run on the audio thread
+/// with nothing allocated. A slot coming back in starts from silence.
+///
+/// ⚠ Not a [`Cascade`]: that is identical stages built on the heap; this is any mix of shapes,
+/// each slot switchable. `Wavelyne Channel Strip`'s filters, bands and keys run on it, and so
+/// does the console drive's flat colour (`devices::console`).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct SectionBank<const N: usize> {
+    svf: [[Svf; N]; crate::device::CHANNELS],
+    design: [[Option<Coefficients>; N]; crate::device::CHANNELS],
+}
+
+impl<const N: usize> Default for SectionBank<N> {
+    fn default() -> Self {
+        Self {
+            svf: [[Svf::default(); N]; crate::device::CHANNELS],
+            design: [[None; N]; crate::device::CHANNELS],
+        }
+    }
+}
+
+impl<const N: usize> SectionBank<N> {
+    /// `channel`'s slots designed as `designs` (`None` out of the path).
+    pub(crate) fn set(&mut self, channel: usize, designs: [Option<Coefficients>; N]) {
+        for (slot, design) in designs.iter().enumerate() {
+            if let Some(c) = design {
+                if self.design[channel][slot].is_none() {
+                    self.svf[channel][slot].reset();
+                }
+                self.svf[channel][slot].set_coefficients(*c);
+            }
+        }
+        self.design[channel] = designs;
+    }
+
+    /// Whether any slot of either channel is in the path.
+    pub(crate) fn active(&self) -> bool {
+        self.design.iter().flatten().any(Option::is_some)
+    }
+
+    /// One sample of `channel` through its slots that are in.
+    #[inline]
+    pub(crate) fn process(&mut self, channel: usize, x: f64) -> f64 {
+        let mut y = x;
+        for (svf, design) in self.svf[channel].iter_mut().zip(&self.design[channel]) {
+            if design.is_some() {
+                y = svf.process(y);
+            }
+        }
+        y
+    }
+
+    /// `channel`'s response at `freq_hz`, dB.
+    pub(crate) fn db_at(&self, channel: usize, freq_hz: f64, sample_rate: f64) -> f64 {
+        self.design[channel]
+            .iter()
+            .flatten()
+            .map(|c| c.magnitude_db_at(freq_hz, sample_rate))
+            .sum()
+    }
+
+    /// Every slot's state emptied; the designs kept.
+    pub(crate) fn reset(&mut self) {
+        for svf in self.svf.iter_mut().flatten() {
+            svf.reset();
+        }
+    }
 }
 
 /// ⛔ **A cascade of identical stages** — how a cut reaches 96 dB/oct.

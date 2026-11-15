@@ -18,6 +18,7 @@ import type { Face } from '../../bindings/Face';
 import type { PanelParam } from '../../bindings/PanelParam';
 import type { FaceEntry, FaceReading } from '../../lib/faceBridge';
 import { facesWanted, publishFaces, resetFaces } from '../../state/faces';
+import { ltr } from '../controls/figure';
 
 import { DeviceFace } from './DeviceFace';
 import { columnsOf, loudestBand, spectrumPaths, tailOf } from './liveReadings';
@@ -89,6 +90,7 @@ function threshold(value: number): PanelParam {
     taper: 'linear',
     decimals: 1,
     choices: [],
+    choiceKeys: [],
   };
 }
 
@@ -359,8 +361,9 @@ describe('⛔ every face, live', () => {
     expect(container.firstChild).toBeNull();
     const bands = Array.from({ length: 61 }, (_, band) => (band === 34 ? -20 : -80));
     poll({ bandsIn: bands, bandsOut: bands });
+    // ⛔ Each figure isolated left to right (`figure.ts`), so Arabic reads −20 as −20.
     expect(screen.getByTestId('face-spectrum-readout').textContent).toBe(
-      'Loudest at 1000 Hz: -20.0 dBFS',
+      `Loudest at ${ltr(1000)} Hz: ${ltr('-20.0')} dBFS`,
     );
   });
 
@@ -383,7 +386,7 @@ describe('⛔ every face, live', () => {
     expect(screen.getByTestId('face-scope-plot')).not.toBeNull();
     expect(screen.getAllByTestId('face-scope-out')).toHaveLength(1);
     expect(screen.getByTestId('face-scope-readout').textContent).toBe(
-      'Tail falls 30.0 dB/s · RT60 2.0 s',
+      `Tail falls ${ltr('30.0')} dB/s · RT60 ${ltr('2.0')} s`,
     );
   });
 
@@ -403,7 +406,9 @@ describe('⛔ every face, live', () => {
     poll({ entries: [block(0.5, 0.25)] });
     expect(screen.queryByTestId('face-scope-plot')).toBeNull();
     expect(screen.getByTestId('face-scope-still')).not.toBeNull();
-    expect(screen.getByTestId('face-scope-readout').textContent).toBe('In -6.0 · Out -12.0 dBFS');
+    expect(screen.getByTestId('face-scope-readout').textContent).toBe(
+      `In ${ltr('-6.0')} · Out ${ltr('-12.0')} dBFS`,
+    );
   });
 
   it('a face the engine had no room for says so under its resting picture', () => {

@@ -160,7 +160,7 @@ pub(super) fn shape_of(
     let q = if set.shape == Shape::Bell {
         match bell_q {
             BellQ::Constant => q,
-            BellQ::Proportional => q * 10f64.powf(gain_db.abs() / 40.0),
+            BellQ::Proportional => super::proportional_q(q, gain_db),
             BellQ::WiderBoosts if gain_db > 0.0 => q / 10f64.powf(gain_db / 40.0),
             BellQ::WiderBoosts => q,
         }
