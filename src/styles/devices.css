@@ -762,14 +762,54 @@
   min-width: 0;
 }
 
-/* ⚠ Units are NEVER translated — § 3.4 puts dB, Hz, ms and % in `PRESERVED`,
-   because a producer reading a German panel still expects `dB`. */
-.wavelyne-device-unit {
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
+/* ⛔⛔ **No words over a control** (the owner, 2026-11-14: *"there is text over
+   controls and other text for this app"*). A choice's name and its box stood
+   side by side in one 4.5 rem column, wider than the cell, centred, and spilled
+   over the next cells and past the panel's edge. A choice takes two columns,
+   its name stacked above its control, and nothing in it is wider than the
+   cell. `devicegrid.fits.test.tsx` pins it; the release window's CDP check
+   measures it. */
+.wavelyne-device-cell[data-wide='true'] {
+  grid-column: span 2;
+  align-items: stretch;
+}
+
+.wavelyne-device-cell .wavelyne-field-row,
+.wavelyne-device-cell .wavelyne-toggle-row {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+  padding-block: 0;
+}
+
+.wavelyne-device-cell .wavelyne-field-text,
+.wavelyne-device-cell .wavelyne-toggle-text {
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.wavelyne-device-cell .wavelyne-select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+/* ⛔ **Every knob named**, under its readout (the readout already carries the
+   unit; § 3.4 keeps units untranslated). The name wraps inside its column
+   rather than running into the next. */
+.wavelyne-device-knob-name {
+  max-width: 100%;
   color: var(--color-text-2);
-  /* ⛔ Tabular figures, so a value does not shimmy as it counts — § 3.2. */
-  font-variant-numeric: tabular-nums;
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 /* ── The footer: only where there is something honest to report ──────────── */
