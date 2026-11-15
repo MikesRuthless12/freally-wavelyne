@@ -76,7 +76,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { ROOT } from './lib/files.mjs';
-import { coverageGaps, idsIn, tally } from './lib/probe-layout.mjs';
+import { coverageGaps, idsIn, spread, tally } from './lib/probe-layout.mjs';
 import {
   audioThreadVerdict,
   changedIds,
@@ -133,6 +133,17 @@ const MASTER_DB = -40;
 const LIVE_MS = 12_000;
 /** ⛔ How deep a choice, a tab or a disclosure may reveal controls the sweep then works under it. */
 const MAX_DEPTH = 4;
+/**
+ * ⚠ **A choice list longer than this is walked this many, spread from its first to its last**, and
+ * the sweep's line says so: a matrix's destination list of hundreds, in every slot, is hours.
+ */
+const MAX_CHOICES = 48;
+/** The choices a walk visits of `all`, and a note when it is not all of them. */
+function walkOf(ctx, control, all) {
+  if (all.length <= MAX_CHOICES) return all;
+  ctx.notes.push(`${control.key}: ${MAX_CHOICES} of ${all.length} choices walked, spread`);
+  return spread(all.length, MAX_CHOICES).map((at) => all[at]);
+}
 /** A device's sweep stops here and the inventory says what it never reached. */
 const SWEEP_MS = 10 * 60_000;
 /** ⛔ Set to `true` when `work/midi-to-effects` merges (the coordinator); until then section 4 SKIPs. */
@@ -1643,7 +1654,7 @@ async function workSelect(ctx, control, depth) {
   const bad = [];
   let before = await readValues(ctx);
   const start = before;
-  for (const value of options) {
+  for (const value of walkOf(ctx, control, options)) {
     if (value === original && options.length > 1) continue;
     const from = ctx.ears.asked.length;
     const here = await locate(ctx, control);
@@ -1825,7 +1836,7 @@ async function workDropdown(ctx, control, depth) {
   const start = await readValues(ctx);
   let before = start;
   const bad = [];
-  for (const value of choices) {
+  for (const value of walkOf(ctx, control, choices)) {
     if (Date.now() > ctx.deadline) {
       ctx.outOfTime = true;
       break;
@@ -2448,8 +2459,9 @@ async function deviceFlow(win, ears, spec, at) {
             .map(([key, why]) => `${key} (${why.slice(0, 140)})`)
             .join(' | ')}`
         : ''
-    }${ctx.notes.length > 0 ? `; ${ctx.notes.join('; ')}` : ''}`,
+    }${ctx.notes.length > 0 ? `; ${ctx.notes.slice(0, 3).join('; ')}${ctx.notes.length > 3 ? ` (+${ctx.notes.length - 3} more below)` : ''}` : ''}`,
   );
+  for (const said of ctx.notes.slice(3)) console.log(`  ▶ ${spec.type}: ${said}`);
   for (const [key, why] of failures.slice(5, 40))
     console.log(`  ▶ ${spec.type}: ${key} — ${why.slice(0, 200)}`);
   for (const [key, why] of ctx.skipped)
