@@ -53,7 +53,7 @@ function drum(name, base, v, type, genre, character) {
     p.mod('lfo1', 'noise_level', 0.25);
   }
   const dr = drive(p, { mix: v.fxDrive ?? 0 });
-  const rv = reverb(p, { mix: v.space ?? 8 });
+  const rv = reverb(p, { mix: v.space ?? 0 });
   p.macro(
     1,
     'Pitch',
@@ -124,7 +124,8 @@ const D = (name, base, instrument, v, type, genre, characterTags) =>
     s: 100,
     d: 2000,
     r: 600,
-    space: 8,
+    space: 0,
+    character: 0,
     layer: 'Basic Shapes',
     layerLevel: 0,
     layerOct: -1,
@@ -199,7 +200,7 @@ export function drums() {
         noiseAmt: 0.75,
         ntype: 'Band Pass 12',
         ncut: 2500,
-        space: 18,
+        space: 0,
       },
       ['snare'],
       ['hip-hop'],
@@ -216,7 +217,7 @@ export function drums() {
         ncut: 1400,
         nres: 20,
         claps: true,
-        space: 16,
+        space: 0,
       },
       ['clap'],
       ['house', 'trap'],
@@ -263,7 +264,7 @@ export function drums() {
     drum(
       'Round Tom',
       'Tom',
-      { oct: 0, drop: 14, dropD: 120, d: 600, noiseD: 30, noiseAmt: 0.25, space: 16 },
+      { oct: 0, drop: 14, dropD: 120, d: 600, noiseD: 30, noiseAmt: 0.25 },
       ['tom'],
       ['rock', 'electronic'],
       ['round', 'deep'],
@@ -391,7 +392,7 @@ export function drums() {
       'Library Snare',
       'Snare',
       'factory.snare',
-      { space: 22, air: 22, cut: 9000 },
+      {},
       ['snare'],
       ['pop', 'rock'],
       ['natural', 'crisp'],
@@ -412,7 +413,7 @@ export function drums() {
       'Library Rim',
       'Rimshot',
       'factory.rimshot',
-      { space: 22, layer: 'Resonant Pulse', layerPos: 60, layerLevel: 30, layerOct: 1 },
+      {},
       ['rimshot'],
       ['latin'],
       ['natural', 'woody'],

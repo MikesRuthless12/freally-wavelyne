@@ -237,6 +237,19 @@ pub enum Category {
     /// silent input. Its window is absolute ([`gate::INSTRUMENT_LUFS`]), since there is no dry
     /// audio to match.
     Instrument,
+    /// ⛔ **A one-shot hit played across the keys** (TASK-673) — the instrument phrase's notes,
+    /// its level held by sample peak ([`gate::PERCUSSIVE_PEAK_DB`]) the way one-shots are matched,
+    /// and proved a one-shot by the gate ([`gate::one_shot_fall_db`]) — never trusted on its tag.
+    /// ⚠ Given per preset (`category = "percussive"`) inside an instrument's library.
+    Percussive,
+}
+
+impl Category {
+    /// Whether it plays its devices notes rather than audio.
+    #[must_use]
+    pub const fn plays_notes(self) -> bool {
+        matches!(self, Self::Instrument | Self::Percussive)
+    }
 }
 
 /// A preset's description, so the browser can be searched.
@@ -369,6 +382,17 @@ pub struct FactoryPreset {
     pub phrase: Option<Category>,
     /// ⛔ A level change that is its job, dB ([`gate::LEVEL_LU`]).
     pub level: Option<f64>,
+    /// ⛔ Its own category where it is measured otherwise than its library (TASK-673: a
+    /// one-shot in an instrument's library, `category = "percussive"`); `None` is the library's.
+    pub category: Option<Category>,
+}
+
+impl FactoryPreset {
+    /// The category it is measured by: its own, or its library's.
+    #[must_use]
+    pub fn category_in(&self, library: &Library) -> Category {
+        self.category.unwrap_or(library.category)
+    }
 }
 
 /// ⛔ **One library: a device's (or a chain's) factory presets.**
@@ -425,6 +449,9 @@ struct RawPreset {
     /// A one-device preset's device data, base64 (RFC 4648, padded).
     #[serde(default)]
     state: String,
+    /// Its own category, where it differs from its library's (a one-shot in an instrument's).
+    #[serde(default)]
+    category: Option<Category>,
 }
 
 /// ⛔ **Base64 (RFC 4648's alphabet, padded) to bytes**, or `None` for anything else — a
@@ -534,6 +561,16 @@ pub fn parse(id: &str, text: &str) -> Result<Library, FactoryError> {
                 raw.name
             )));
         }
+        // ⚠ A preset's own category plays the same notes as its library's, or the library's
+        // phrase would not be what it was measured by.
+        if let Some(own) = raw.category {
+            if !(own.plays_notes() && file.library.category.plays_notes()) {
+                return Err(malformed(format!(
+                    "{}: a preset's own category plays notes, in a library that plays notes",
+                    raw.name
+                )));
+            }
+        }
         presets.push(FactoryPreset {
             name: raw.name,
             tags: raw.tags,
@@ -542,6 +579,7 @@ pub fn parse(id: &str, text: &str) -> Result<Library, FactoryError> {
             parts,
             phrase: raw.phrase,
             level: raw.level,
+            category: raw.category,
         });
     }
     Ok(Library {

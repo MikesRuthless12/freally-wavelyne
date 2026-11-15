@@ -32,7 +32,7 @@ pub fn of(category: Category, rate: f64) -> (Vec<f64>, Vec<f64>) {
         Category::Bass => bass(rate),
         Category::Guitar => guitar(rate),
         Category::Keys => keys(rate),
-        Category::Instrument => instrument_input(rate),
+        Category::Instrument | Category::Percussive => instrument_input(rate),
     }
 }
 
@@ -41,7 +41,7 @@ pub fn of(category: Category, rate: f64) -> (Vec<f64>, Vec<f64>) {
 #[must_use]
 pub fn notes_of(category: Category) -> &'static [PhraseNote] {
     match category {
-        Category::Instrument => &INSTRUMENT,
+        Category::Instrument | Category::Percussive => &INSTRUMENT,
         _ => &[],
     }
 }
@@ -1576,6 +1576,8 @@ mod tests {
         assert_eq!(left.len(), 432_000);
         assert!(left.iter().chain(&right).all(|x| *x == 0.0));
         assert!(notes_of(Category::Stereo).is_empty());
+        // ⛔ A one-shot is measured at the same notes as the instrument it sits among.
+        assert_eq!(notes_of(Category::Percussive), notes);
     }
 
     /// ⛔ The stereo phrase has a side to work on and the low-end phrase is mostly mid, or a
