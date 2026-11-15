@@ -3602,7 +3602,7 @@
     },
     {
       "id": "devices.wavetable.fx",
-      "name": "Wavelyne Wavetable's effects rack, Wavelyne's own devices inside",
+      "name": "Wavelyne Wavetable's effects rack, Wavelyne's own devices inside; the rack's Synth Filter with Shape, Stereo and Clean Drive (live-routable)",
       "specs": [],
       "tasks": ["TASK-671"]
     },
