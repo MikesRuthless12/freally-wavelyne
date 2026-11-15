@@ -3705,7 +3705,8 @@
     "voice4ModRate": "معدل تعديل الصوت 4",
     "voice4Feedback": "التغذية الراجعة للصوت 4",
     "voice4FeedbackCut": "قطع التغذية الراجعة للصوت 4",
-    "voice4OctaveDown": "أوكتاف أدنى للصوت 4"
+    "voice4OctaveDown": "أوكتاف أدنى للصوت 4",
+    "cleanDrive": "الدفع النظيف"
   },
   "controls": {
     "clearClip": "مسح مؤشّر التشويه في {{channel}}",

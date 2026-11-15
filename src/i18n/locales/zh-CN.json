@@ -3700,7 +3700,8 @@
     "voice4ModRate": "声部4调制速率",
     "voice4Feedback": "声部4反馈",
     "voice4FeedbackCut": "声部4反馈低切",
-    "voice4OctaveDown": "声部4降八度"
+    "voice4OctaveDown": "声部4降八度",
+    "cleanDrive": "纯净驱动"
   },
   "controls": {
     "clearClip": "清除 {{channel}} 的削波指示",

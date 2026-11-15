@@ -3701,7 +3701,8 @@
     "voice4ModRate": "Stimme 4 Mod-Rate",
     "voice4Feedback": "Stimme 4 Feedback",
     "voice4FeedbackCut": "Stimme 4 Feedback-Hochpass",
-    "voice4OctaveDown": "Stimme 4 Oktave tiefer"
+    "voice4OctaveDown": "Stimme 4 Oktave tiefer",
+    "cleanDrive": "Sauberer Drive"
   },
   "controls": {
     "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen",

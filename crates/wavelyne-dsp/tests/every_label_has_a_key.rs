@@ -351,7 +351,10 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Stereo Mode, Latency, Align Direct, Direct and its Gain and Pan, the Low and High
         // Shelf's Frequency and Gain, Mod Reset, and Voice 1 to Voice 4 with ten each (Mode and
         // Output were already labels). Translated in the same fragment.
-        3_466,
+        // ⚠ +1 with the effects racks' Synth Filter taking every field the voice filters gained
+        // (the integration follow-ups): Clean Drive (its Shape and Stereo were already labels).
+        // Translated in the fragment `rack-filter-clean-drive.json`.
+        3_467,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

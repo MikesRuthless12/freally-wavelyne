@@ -3700,7 +3700,8 @@
     "voice4ModRate": "ボイス4モジュレーションレート",
     "voice4Feedback": "ボイス4フィードバック",
     "voice4FeedbackCut": "ボイス4フィードバックカット",
-    "voice4OctaveDown": "ボイス4オクターブダウン"
+    "voice4OctaveDown": "ボイス4オクターブダウン",
+    "cleanDrive": "クリーンドライブ"
   },
   "controls": {
     "clearClip": "{{channel}} のクリップ表示を消去",

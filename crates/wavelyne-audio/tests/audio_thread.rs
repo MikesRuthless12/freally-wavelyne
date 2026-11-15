@@ -5878,8 +5878,17 @@ fn wavelyne_wavetable_racks_allocate_nothing() {
         route(0, SOURCE_MACRO1 + 2, 0.4),
         route(4, SOURCE_MOD_WHEEL, 0.2),
     ];
-    let mut filter = module(units::FILTER, &[1.0, 900.0, 40.0, 30.0, 80.0]);
-    filter.routes = vec![route(1, SOURCE_PRESSURE, 0.3)];
+    // ⚠ With its Shape, Stereo and Clean Drive (the integration follow-ups), Shape and Stereo on
+    // routes too.
+    let mut filter = module(
+        units::FILTER,
+        &[1.0, 900.0, 40.0, 30.0, 80.0, 40.0, 7.0, 1.0],
+    );
+    filter.routes = vec![
+        route(1, SOURCE_PRESSURE, 0.3),
+        route(5, SOURCE_MOD_WHEEL, -0.4),
+        route(6, SOURCE_MACRO1 + 3, 0.5),
+    ];
     let mut linear = module(units::SPLIT, &[0.0, 800.0, 3_000.0, 1.0]);
     linear.bands = vec![
         Chain {

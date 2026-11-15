@@ -3703,7 +3703,8 @@
     "voice4ModRate": "Szybkość modulacji głosu 4",
     "voice4Feedback": "Feedback głosu 4",
     "voice4FeedbackCut": "Odcięcie feedbacku głosu 4",
-    "voice4OctaveDown": "Oktawa w dół głosu 4"
+    "voice4OctaveDown": "Oktawa w dół głosu 4",
+    "cleanDrive": "Czysty drive"
   },
   "controls": {
     "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}",

@@ -3701,7 +3701,8 @@
     "voice4ModRate": "Ses 4 mod hızı",
     "voice4Feedback": "Ses 4 feedback",
     "voice4FeedbackCut": "Ses 4 feedback kesimi",
-    "voice4OctaveDown": "Ses 4 oktav aşağı"
+    "voice4OctaveDown": "Ses 4 oktav aşağı",
+    "cleanDrive": "Temiz drive"
   },
   "controls": {
     "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle",

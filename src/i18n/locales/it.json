@@ -3702,7 +3702,8 @@
     "voice4ModRate": "Velocità di modulazione voce 4",
     "voice4Feedback": "Feedback voce 4",
     "voice4FeedbackCut": "Taglio del feedback voce 4",
-    "voice4OctaveDown": "Ottava sotto voce 4"
+    "voice4OctaveDown": "Ottava sotto voce 4",
+    "cleanDrive": "Drive pulito"
   },
   "controls": {
     "clearClip": "Azzera l'indicatore di clipping di {{channel}}",

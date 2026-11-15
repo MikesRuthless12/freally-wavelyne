@@ -5,9 +5,13 @@
 //! ▶ **The same models the voices run** — never a second set of filters. Each model is built for
 //! one "voice", the bus, by [`crate::devices::wavetable::filters::model`]: the engine's own
 //! constructors ([`wavelyne_wavetable::filter::MODELS`]), and this crate's where the device
-//! installs its own (the frequency-shifting types, TASK-668). ⚠ The rack has no Shape, Stereo or
-//! Clean Drive control: each sits at its default (Shift Both evenly balanced, no offset, the
-//! drive's clip on).
+//! installs its own (the frequency-shifting types, TASK-668).
+//!
+//! ⛔ **Every field of [`FilterSettings`] from a control of its own**, as a voice sets it: the
+//! type's mode, Cutoff, Resonance, Drive and Mix, then Shape, Stereo and Clean Drive (appended,
+//! the integration follow-ups) — written out field by field, never `..Default`, so a field the
+//! filters gain stops this file compiling until the rack decides what sets it. A module saved
+//! before the three existed reads them at their defaults: the sound it was saved with.
 
 use wavelyne_wavetable::filter::{self, FilterModel, FilterSettings};
 use wavelyne_wavetable::state::rack::Module;
@@ -45,7 +49,9 @@ impl FilterUnit {
                 drive: value(units::filter::DRIVE) / 100.0,
                 mix: value(units::filter::MIX) / 100.0,
                 rate: build.rate,
-                ..FilterSettings::default()
+                shape: value(units::filter::SHAPE) / 100.0,
+                stereo: value(units::filter::STEREO),
+                clean: value(units::filter::CLEAN) >= 0.5,
             },
         }
     }
@@ -69,6 +75,9 @@ impl RackUnit for FilterUnit {
                 | units::filter::RESONANCE
                 | units::filter::DRIVE
                 | units::filter::MIX
+                | units::filter::SHAPE
+                | units::filter::STEREO
+                | units::filter::CLEAN
         )
     }
 
@@ -80,6 +89,9 @@ impl RackUnit for FilterUnit {
             units::filter::RESONANCE => self.settings.resonance = (value / 100.0).clamp(0.0, 1.0),
             units::filter::DRIVE => self.settings.drive = (value / 100.0).clamp(0.0, 1.0),
             units::filter::MIX => self.settings.mix = (value / 100.0).clamp(0.0, 1.0),
+            units::filter::SHAPE => self.settings.shape = (value / 100.0).clamp(-1.0, 1.0),
+            units::filter::STEREO => self.settings.stereo = value.clamp(-24.0, 24.0),
+            units::filter::CLEAN => self.settings.clean = value >= 0.5,
             _ => {}
         }
     }

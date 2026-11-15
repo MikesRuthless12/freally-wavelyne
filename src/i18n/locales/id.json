@@ -3700,7 +3700,8 @@
     "voice4ModRate": "Suara 4 Laju Modulasi",
     "voice4Feedback": "Suara 4 Feedback",
     "voice4FeedbackCut": "Suara 4 Potong Feedback",
-    "voice4OctaveDown": "Suara 4 Oktaf Turun"
+    "voice4OctaveDown": "Suara 4 Oktaf Turun",
+    "cleanDrive": "Drive bersih"
   },
   "controls": {
     "clearClip": "Bersihkan indikator klip pada {{channel}}",

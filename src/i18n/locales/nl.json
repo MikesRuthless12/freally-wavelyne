@@ -3701,7 +3701,8 @@
     "voice4ModRate": "Stem 4 mod-snelheid",
     "voice4Feedback": "Stem 4 feedback",
     "voice4FeedbackCut": "Stem 4 feedbackfilter",
-    "voice4OctaveDown": "Stem 4 octaaf omlaag"
+    "voice4OctaveDown": "Stem 4 octaaf omlaag",
+    "cleanDrive": "Schone drive"
   },
   "controls": {
     "clearClip": "De clipindicator van {{channel}} wissen",

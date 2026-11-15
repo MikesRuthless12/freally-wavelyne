@@ -3701,7 +3701,8 @@
     "voice4ModRate": "Voice 4 Mod Rate",
     "voice4Feedback": "Voice 4 Feedback",
     "voice4FeedbackCut": "Voice 4 Feedback Cut",
-    "voice4OctaveDown": "Voice 4 Octave Down"
+    "voice4OctaveDown": "Voice 4 Octave Down",
+    "cleanDrive": "Clean Drive"
   },
   "controls": {
     "clearClip": "Clear the clip indicator on {{channel}}",

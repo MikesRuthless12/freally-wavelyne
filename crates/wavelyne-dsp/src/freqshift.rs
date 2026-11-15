@@ -47,13 +47,28 @@ pub struct Sidebands {
 }
 
 impl Sidebands {
+    /// ⛔⛔ **How much of each sideband a direction takes**, `(up, down)`: all up at `1`, all down
+    /// at `-1`, half each at `0` (a ring modulator's two sidebands), crossfaded between. The one
+    /// law for every steered shift — the rack's Direction and Spread, the filter types' Shift
+    /// Up, Down and Both with its balance — and what a drawn response reads. ⚠ A non-finite
+    /// direction is `0`.
+    #[must_use]
+    pub fn shares(direction: f64) -> (f64, f64) {
+        let direction = if direction.is_finite() {
+            direction.clamp(-1.0, 1.0)
+        } else {
+            0.0
+        };
+        let up = 0.5 * (1.0 + direction);
+        (up, 1.0 - up)
+    }
+
     /// ⛔ **The shift as one signed number**: `up` for a positive direction, `down` for a
-    /// negative one, and their mean — a ring modulator's two sidebands at half level each —
-    /// in between, crossfaded. `direction` is `-1 ..= 1`.
+    /// negative one, crossfaded between by [`Self::shares`]. `direction` is `-1 ..= 1`.
     #[must_use]
     pub fn steered(self, direction: f64) -> f64 {
-        let up = 0.5 * (1.0 + direction.clamp(-1.0, 1.0));
-        self.up * up + self.down * (1.0 - up)
+        let (up, down) = Self::shares(direction);
+        self.up * up + self.down * down
     }
 }
 
@@ -301,5 +316,13 @@ mod tests {
         assert!((both.steered(1.0) - 1.0).abs() < 1e-15);
         assert!((both.steered(-1.0) + 1.0).abs() < 1e-15);
         assert!(both.steered(0.0).abs() < 1e-15);
+        // ⛔ The one law: whole shares at the ends, halves in the middle, past the ends held
+        // there, and a non-finite direction the middle (never a poisoned output).
+        assert_eq!(Sidebands::shares(1.0), (1.0, 0.0));
+        assert_eq!(Sidebands::shares(-1.0), (0.0, 1.0));
+        assert_eq!(Sidebands::shares(0.0), (0.5, 0.5));
+        assert_eq!(Sidebands::shares(7.0), (1.0, 0.0));
+        assert_eq!(Sidebands::shares(f64::NAN), (0.5, 0.5));
+        assert!(both.steered(f64::NAN).abs() < 1e-15);
     }
 }

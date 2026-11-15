@@ -3703,7 +3703,8 @@
     "voice4ModRate": "Частота модуляції голосу 4",
     "voice4Feedback": "Зворотний зв’язок голосу 4",
     "voice4FeedbackCut": "Зріз зворотного зв’язку голосу 4",
-    "voice4OctaveDown": "Октава вниз голосу 4"
+    "voice4OctaveDown": "Октава вниз голосу 4",
+    "cleanDrive": "Чистий драйв"
   },
   "controls": {
     "clearClip": "Очистити індикатор перевантаження на: {{channel}}",
