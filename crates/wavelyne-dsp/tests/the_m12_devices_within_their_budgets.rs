@@ -275,7 +275,11 @@ fn eq_globals(more: &[(&'static str, f64)]) -> Vec<(&'static str, f64)> {
     all
 }
 
-/// The EQ's cases: each phase mode at 24 dynamic bells, and linear phase at each resolution.
+/// The EQ's cases: each phase mode at 24 dynamic bands, and linear phase at each resolution.
+///
+/// ⚠ Each held at its TRUE heaviest (2026-11-15, two rounds back to back on the P-cores): in zero
+/// latency and analog match every band a band-pass (sixteen sections) with Delta listening,
+/// ×3.0–3.2 the 24 bells; in linear phase Delta with band 24 spectral and keyed, ×1.75–1.83.
 fn eq_cases() -> Vec<Case> {
     let case = |name: &'static str, more: &[(&'static str, f64)], held: Held| Case {
         name,
@@ -284,31 +288,57 @@ fn eq_cases() -> Vec<Case> {
         keyed: false,
         held,
     };
+    let band_passes = |name: &'static str, phase: f64| {
+        let mut set = eq_bands(&eq_globals(&[("phase_mode", phase), ("delta", 1.0)]));
+        for n in 1..=24 {
+            set.push((format!("shape{n}"), 6.0));
+        }
+        Case {
+            name,
+            type_id: "eq",
+            set,
+            keyed: false,
+            held: Held::Line,
+        }
+    };
+    let linear = |name: &'static str, resolution: f64| {
+        let mut set = eq_bands(&eq_globals(&[
+            ("phase_mode", 2.0),
+            ("resolution", resolution),
+            ("delta", 1.0),
+        ]));
+        set.push(("dynamics24".to_owned(), 2.0));
+        set.push(("key24".to_owned(), 1.0));
+        Case {
+            name,
+            type_id: "eq",
+            set,
+            keyed: true,
+            held: Held::Line,
+        }
+    };
     vec![
-        case(
-            "Wavelyne EQ, 24 dynamic bells, zero latency",
-            &[("phase_mode", 0.0)],
-            Held::Line,
+        band_passes(
+            "Wavelyne EQ, 24 dynamic band-passes, zero latency, Delta",
+            0.0,
         ),
-        case(
-            "Wavelyne EQ, 24 dynamic bells, analog match",
-            &[("phase_mode", 1.0)],
-            Held::Line,
+        band_passes(
+            "Wavelyne EQ, 24 dynamic band-passes, analog match, Delta",
+            1.0,
         ),
-        case(
-            "Wavelyne EQ, 24 dynamic bells, linear phase, Medium (the default resolution)",
-            &[("phase_mode", 2.0), ("resolution", 1.0)],
-            Held::Line,
+        linear(
+            "Wavelyne EQ, 24 dynamic bells, linear phase, Medium (the default resolution), Delta, \
+             band 24 spectral and keyed",
+            1.0,
         ),
-        case(
-            "Wavelyne EQ, 24 dynamic bells, linear phase, High",
-            &[("phase_mode", 2.0), ("resolution", 2.0)],
-            Held::Line,
+        linear(
+            "Wavelyne EQ, 24 dynamic bells, linear phase, High, Delta, band 24 spectral and keyed",
+            2.0,
         ),
-        case(
-            "Wavelyne EQ, 24 dynamic bells, linear phase, Very high",
-            &[("phase_mode", 2.0), ("resolution", 3.0)],
-            Held::Line,
+        linear(
+            "Wavelyne EQ, 24 dynamic bells, linear phase, Very high, Delta, band 24 spectral and \
+             keyed",
+            3.0,
         ),
         case(
             "Wavelyne EQ, 24 dynamic bells, linear phase, Maximum",
@@ -333,10 +363,13 @@ fn wavelyne_eq_runs_within_its_budget_at_24_dynamic_bands() {
 /// phase at Maximum (riding its frames).
 #[test]
 fn wavelyne_eq_runs_within_its_budget_at_24_spectral_bands() {
-    let spectral = |phase: f64, resolution: f64| {
+    // ⚠ Zero latency held with Delta: ×1.49 the plain 24, two rounds on the P-cores (2026-11-15);
+    // in linear phase Delta reads no heavier.
+    let spectral = |phase: f64, resolution: f64, delta: f64| {
         let mut set = eq_bands(&eq_globals(&[
             ("phase_mode", phase),
             ("resolution", resolution),
+            ("delta", delta),
         ]));
         for n in 1..=24 {
             set.push((format!("dynamics{n}"), 2.0));
@@ -345,16 +378,16 @@ fn wavelyne_eq_runs_within_its_budget_at_24_spectral_bands() {
     };
     hold(&[
         Case {
-            name: "Wavelyne EQ, 24 spectral bells, zero latency",
+            name: "Wavelyne EQ, 24 spectral bells, zero latency, Delta",
             type_id: "eq",
-            set: spectral(0.0, 1.0),
+            set: spectral(0.0, 1.0, 1.0),
             keyed: false,
             held: Held::Line,
         },
         Case {
             name: "Wavelyne EQ, 24 spectral bells, linear phase, Maximum",
             type_id: "eq",
-            set: spectral(2.0, 4.0),
+            set: spectral(2.0, 4.0, 0.0),
             keyed: false,
             held: Held::Line,
         },
@@ -690,13 +723,17 @@ fn wavelyne_transient_shaper_runs_within_its_budget_at_its_heaviest() {
             held: Held::Line,
         },
         Case {
-            name: "Wavelyne Transient Shaper, envelope, four bands unlinked, RMS, every shape",
+            // ⚠ Its true heaviest (2026-11-15, two rounds on the P-cores, ×1.61–1.68): the
+            // fastest attack time with the sharp attack and the curved sustain.
+            name: "Wavelyne Transient Shaper, envelope, four bands unlinked, RMS, attack 0.5 ms, \
+                   sharp and curved",
             type_id: "transient_shaper",
             set: pairs(&[
                 ("bands", 4.0),
                 ("stereo_link", 0.0),
                 ("detect", 1.0),
-                ("attack_shape", 3.0),
+                ("attack_time", 0.5),
+                ("attack_shape", 1.0),
                 ("sustain_shape", 2.0),
                 ("sustain", 6.0),
                 ("attack", 6.0),
