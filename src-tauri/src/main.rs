@@ -520,13 +520,29 @@ struct Audio {
     peaks: Arc<Mutex<wavelyne_explorer::index::PeakCache>>,
 }
 
-/// How often the playback worker tops the streams up.
-///
-/// ⚠ Twenty milliseconds against a ring that holds about seven hundred — so
-/// the worker has to miss more than thirty passes in a row before a producer
-/// hears anything, and it costs one wake-up per fiftieth of a second when a
-/// session is idle.
-const PLAYBACK_TICK_MS: u64 = 20;
+/// ⛔⛔ **THE PLAYBACK WORKER'S BELL** — TASK-679D. It slept twenty
+/// milliseconds whatever it found, and took the project's lock on every pass:
+/// fifty a second with the transport stopped and every stream full. ⚠ Now it
+/// sleeps while there is nothing to do (`wavelyne_app::pacing::Pacer`) and
+/// every request to the transport ([`ask_transport`]) and every change to what
+/// the engine plays ([`reproject_with`]) rings it.
+static PLAYBACK_WAKE: wavelyne_app::pacing::Waker = wavelyne_app::pacing::Waker::new();
+
+/// ⛔ **Wakes the playback worker**: the transport or the project moved, and
+/// the streams follow now rather than at the worker's next look.
+fn wake_playback() {
+    PLAYBACK_WAKE.wake();
+}
+
+/// ⛔⛔ **EVERY REQUEST TO THE TRANSPORT, AND THE PLAYBACK WORKER WOKEN FOR IT**
+/// — TASK-679D. ⚠ The one caller of `Controls::play`, `stop`, `record` and
+/// `locate` in this crate (`tests/the_workers_sleep_until_rung.rs`): a request
+/// that did not ring would leave a sleeping worker a quarter of a second late
+/// to top the streams up behind the playhead.
+pub(crate) fn ask_transport(audio: &Audio, request: impl FnOnce(&Controls)) {
+    request(&audio.controls);
+    wake_playback();
+}
 
 /// ⛔ **The master's running loudness**, and which slot it is reading.
 struct LoudnessMeasure {
@@ -603,6 +619,10 @@ fn masking_enable(on: bool, audio: tauri::State<'_, Audio>) -> Result<MaskingVie
     // other panel too — see `refresh_taps`.
     drop(guard);
     refresh_taps(&audio);
+    // ⛔ TASK-679D: and the analysis thread, parked while the radar was off.
+    if on {
+        MASKING_WAKE.wake();
+    }
     // ⚠ One reader, so switching on and polling cannot ever disagree about what
     // the radar is doing.
     masking_state(audio)
@@ -626,32 +646,42 @@ fn masking_state(audio: tauri::State<'_, Audio>) -> Result<MaskingView, String> 
     }))
 }
 
+/// ⛔ TASK-679D: the masking radar's thread's bell — rung by `masking_enable`.
+static MASKING_WAKE: wavelyne_app::pacing::Waker = wavelyne_app::pacing::Waker::new();
+
 /// ⛔⛔ **THE ANALYSIS THREAD — NEVER THE AUDIO THREAD.** § F-16.
 ///
-/// ▶ It sleeps while the radar is off, so a producer who never opens the panel
-/// pays one wake-up every tenth of a second and nothing else. When it is on it
-/// pulls one window per watched slot, transforms it, and advances the smoothed
-/// scores by the WALL-CLOCK time that actually passed — not by a frame count,
-/// so the ~1 s smoothing means the same thing on a busy machine.
+/// ▶ When the radar is on it pulls one window per watched slot, transforms it,
+/// and advances the smoothed scores by the WALL-CLOCK time that actually
+/// passed — not by a frame count, so the ~1 s smoothing means the same thing on
+/// a busy machine.
+///
+/// ⛔ TASK-679D: **parked while the radar is off** — it woke ten times a second
+/// for the life of the application, for a panel most sessions never open — and
+/// `masking_enable` rings it ([`MASKING_WAKE`]).
 fn start_masking(app: tauri::AppHandle) {
     use tauri::Manager;
     let _ = std::thread::Builder::new()
         .name("wavelyne-masking".to_owned())
         .spawn(move || {
-            let mut last = std::time::Instant::now();
-            loop {
-                std::thread::sleep(std::time::Duration::from_millis(MASKING_TICK_MS));
-                let audio = app.state::<Audio>();
-                let dt = last.elapsed().as_secs_f64();
-                last = std::time::Instant::now();
-                let Ok(mut guard) = audio.masking.lock() else {
-                    continue;
-                };
-                let Some(run) = guard.as_mut() else {
-                    continue;
-                };
-                run.worker.step(&audio.taps, &mut run.radar, dt);
-            }
+            wavelyne_app::pacing::tick_while_on(
+                &MASKING_WAKE,
+                std::time::Duration::from_millis(MASKING_TICK_MS),
+                |since| {
+                    let audio = app.state::<Audio>();
+                    // ⚠ A wedged lock keeps ticking, as it did: never parked
+                    // for ever on a failure nobody rings for.
+                    let Ok(mut guard) = audio.masking.lock() else {
+                        return Some(true);
+                    };
+                    let Some(run) = guard.as_mut() else {
+                        return Some(false);
+                    };
+                    run.worker
+                        .step(&audio.taps, &mut run.radar, since.as_secs_f64());
+                    Some(true)
+                },
+            );
         });
 }
 
@@ -693,6 +723,10 @@ fn loudness_enable(
         }
     }
     refresh_taps(&audio);
+    // ⛔ TASK-679D: and the meter's thread, parked while it was off.
+    if on {
+        LOUDNESS_WAKE.wake();
+    }
     loudness_state(audio)
 }
 
@@ -717,25 +751,37 @@ fn loudness_state(
         }))
 }
 
+/// ⛔ TASK-679D: the loudness meter's thread's bell — rung by `loudness_enable`.
+static LOUDNESS_WAKE: wavelyne_app::pacing::Waker = wavelyne_app::pacing::Waker::new();
+
 /// ⛔ **The master's loudness, on its own thread.**
 ///
 /// ⚠ Separate from the radar's because the two are switched independently: a
 /// producer watching LUFS should not have to pay for a masking matrix, and the
 /// radar's tick is chosen for transforms rather than for a meter.
+///
+/// ⛔ TASK-679D: **parked while the meter is off**, as the radar's is, and
+/// `loudness_enable` rings it ([`LOUDNESS_WAKE`]).
 fn start_loudness(app: tauri::AppHandle) {
     use tauri::Manager;
     let _ = std::thread::Builder::new()
         .name("wavelyne-loudness".to_owned())
-        .spawn(move || loop {
-            std::thread::sleep(std::time::Duration::from_millis(MASKING_TICK_MS));
-            let audio = app.state::<Audio>();
-            let Ok(mut guard) = audio.loudness.lock() else {
-                continue;
-            };
-            let Some(measure) = guard.as_mut() else {
-                continue;
-            };
-            measure.run.step(&audio.taps, measure.slot);
+        .spawn(move || {
+            wavelyne_app::pacing::tick_while_on(
+                &LOUDNESS_WAKE,
+                std::time::Duration::from_millis(MASKING_TICK_MS),
+                |_| {
+                    let audio = app.state::<Audio>();
+                    let Ok(mut guard) = audio.loudness.lock() else {
+                        return Some(true);
+                    };
+                    let Some(measure) = guard.as_mut() else {
+                        return Some(false);
+                    };
+                    measure.run.step(&audio.taps, measure.slot);
+                    Some(true)
+                },
+            );
         });
 }
 
@@ -811,111 +857,146 @@ fn start_sample_worker(app: tauri::AppHandle) {
 /// across a disk read would freeze the window for as long as the disk took, and
 /// Wavelyne draws its own titlebar — there is no OS chrome to fall back on. See
 /// `wavelyne_app::playback::Playback::plan`.
+///
+/// ⛔⛔ TASK-679D: **it sleeps while there is nothing to do** — the transport
+/// stopped, every stream full, nothing moved — and a request to the transport
+/// or a change to what plays rings it ([`PLAYBACK_WAKE`]). It ticks at
+/// `pacing::TICK` while the transport rolls, while a pass had work and for a
+/// moment after every ring. See `wavelyne_app::pacing::Pacer`.
 fn start_playback(app: tauri::AppHandle) {
-    use tauri::Manager;
     let _ = std::thread::Builder::new()
         .name("wavelyne-playback".to_owned())
-        .spawn(move || loop {
-            std::thread::sleep(std::time::Duration::from_millis(PLAYBACK_TICK_MS));
-
-            let audio = app.state::<Audio>();
-            let project = app.state::<Project>();
-
-            let Ok(bank) = audio.players.lock().map(|bank| Arc::clone(&bank)) else {
-                continue;
-            };
-            if bank.is_empty() {
-                continue;
-            }
-
-            // ⚠ Where the engine says the playhead ACTUALLY is, in frames.
-            // Subticks through the project's own tempo map, so a session at 174
-            // BPM reads its clips from where they really are.
-            //
-            // ⛔⛔ **AND EVERY RING'S CLOCK AT THAT SAME MOMENT, PLUS THE JUMPS
-            // AND THE LOOP** — CRAPP8, CRPA11. Read through `observe`, which
-            // retries until no audio block ran in between: a seek stamped with
-            // a clock from a different block than the playhead lands a block
-            // early or late. The worker used to learn of a locate only by the
-            // playhead drifting half a second, and of a loop not at all.
-            let (seen, clocks) = audio.controls.observe(|| bank.clocks());
-            let position = seen.position;
-            // ⚠ The device's rate, re-read each pass: a reopen after an
-            // unplug can come back at a different one.
-
-            // ⛔ **The lock is held for the planning and given back before a
-            // single byte is read.** See the note on this function.
-            //
-            // ⛔ **THE PROJECT FIRST, THEN PLAYBACK — and that order is the whole
-            // of it.** `reproject` takes the project's lock and then `playback`;
-            // this took them the other way round, which is an ABBA deadlock. Any
-            // mixer or arrangement command overlapping one of these twenty-
-            // millisecond ticks would have wedged the IPC thread for ever — and
-            // Wavelyne draws its own titlebar, so there is no OS chrome left to
-            // close the window with. Found by the Phase Gate review.
-            //
-            // ⚠ A plain `let` and a `match`, not a `let ... else` over a block:
-            // a `let-else` extends the block's temporaries — the `MutexGuard`
-            // among them — to the end of the enclosing statement, which holds
-            // the project's lock across the read this whole shape exists to
-            // avoid.
-            // ⚠ **Where the playhead is AND what to play, under one acquisition
-            // of each lock.** This used to take the project's lock to convert the
-            // position and again to plan, and `playback` three separate times —
-            // fifty times a second, on a worker whose whole design note is about
-            // not contending with the IPC thread. The conversion needs the same
-            // `session` the planning does.
-            let rate = session_rate(&audio);
-            let planned = with_session(&project, |session| {
-                // ⛔⛔ **WHAT PLAY PLAYS** — TASK-387C. The song, or in pattern
-                // mode the copy that holds the open pattern at bar 1 and loops
-                // it (`patternplay::Listening::heard`): the same worker, the
-                // same rings, the tracks' own instruments and chains. ⚠ Taken
-                // before `playback`, the order `reproject_with` takes them in.
-                let listening = audio.listening.lock();
-                let heard = match &listening {
-                    Ok(listening) => listening.heard(session.project()),
-                    Err(_) => session.project(),
-                };
-                plan_pass(&audio, heard, &bank, position, &seen, clocks, rate)
-            });
-            let Ok(Some(wanted)) = planned else {
-                continue;
-            };
-
-            // ⚠ The semicolon is load-bearing: as the block's tail expression
-            // this match's temporaries would outlive the locals above it, and
-            // the guard borrows `audio`.
-            match audio.playback.lock() {
-                Ok(mut playback) => playback.render(&wanted, &bank),
-                Err(_) => continue,
-            };
-
-            automate_pass(&audio, &project);
-
-            // ⛔ TASK-437S: the launcher's follow actions and its recorded take.
-            launcher_pass(&audio, &project);
-
-            // ⛔⛔ **A CARRIED DEVICE WHOSE NEW CONTROLS MOVED ITS LATENCY** —
-            // ST1. The plan was compensated with the latency it had before the
-            // swap applied them; the audio thread reads the new figure back,
-            // and this is the one more plan that puts it into the compensation.
-            // ⚠ Also a carry that could not be completed, which the next plan
-            // builds fresh. See `wavelyne_audio::rack`.
-            //
-            // ⛔ **IT4 — and a HOSTED plugin whose delay moved on its own** (a
-            // VST 3 `restartComponent(kLatencyChanged)`). ⚠ After the scheduler's
-            // lock is let go — `is_ok_and` consumes the guard — and without the
-            // cell's lock the audio thread `try_lock`s. See
-            // `hosting::latency_moved`.
-            let moved = audio.scheduler.lock().is_ok_and(|slot| {
-                slot.as_ref()
-                    .is_some_and(schedule::Scheduler::latency_moved)
-            }) || hosting::latency_moved(&audio.voices);
-            if moved {
-                republish(&audio);
+        .spawn(move || {
+            PLAYBACK_WAKE.adopt();
+            let mut pacer = wavelyne_app::pacing::Pacer::new();
+            let mut wait = wavelyne_app::pacing::TICK;
+            loop {
+                if PLAYBACK_WAKE.sleep(Some(wait)) {
+                    pacer.woken();
+                }
+                wait = playback_pass(&app, &mut pacer);
             }
         });
+}
+
+/// ⛔ **What one pass reads before it plans** — the transport's one reading,
+/// the bank and the rate: anything that can move without a ring.
+type PlaybackSeen = (wavelyne_audio::engine::Observed, usize, u32);
+
+/// ⛔ **One pass of the playback worker**; answers how long it may sleep.
+fn playback_pass(
+    app: &tauri::AppHandle,
+    pacer: &mut wavelyne_app::pacing::Pacer<PlaybackSeen>,
+) -> std::time::Duration {
+    use wavelyne_app::pacing::{IDLE, TICK};
+    use tauri::Manager;
+    let audio = app.state::<Audio>();
+    let project = app.state::<Project>();
+
+    let Ok(bank) = audio.players.lock().map(|bank| Arc::clone(&bank)) else {
+        return TICK;
+    };
+    // ⚠ No stream at all: nothing to plan until a track comes, and a
+    // track comes through `reproject_with`, which rings.
+    if bank.is_empty() {
+        return IDLE;
+    }
+
+    // ⚠ Where the engine says the playhead ACTUALLY is, in frames.
+    // Subticks through the project's own tempo map, so a session at 174
+    // BPM reads its clips from where they really are.
+    //
+    // ⛔⛔ **AND EVERY RING'S CLOCK AT THAT SAME MOMENT, PLUS THE JUMPS
+    // AND THE LOOP** — CRAPP8, CRPA11. Read through `observe`, which
+    // retries until no audio block ran in between: a seek stamped with
+    // a clock from a different block than the playhead lands a block
+    // early or late. The worker used to learn of a locate only by the
+    // playhead drifting half a second, and of a loop not at all.
+    let (seen, clocks) = audio.controls.observe(|| bank.clocks());
+    let position = seen.position;
+    // ⚠ The device's rate, re-read each pass: a reopen after an
+    // unplug can come back at a different one.
+
+    // ⛔ **The lock is held for the planning and given back before a
+    // single byte is read.** See the note on this function.
+    //
+    // ⛔ **THE PROJECT FIRST, THEN PLAYBACK — and that order is the whole
+    // of it.** `reproject` takes the project's lock and then `playback`;
+    // this took them the other way round, which is an ABBA deadlock. Any
+    // mixer or arrangement command overlapping one of these twenty-
+    // millisecond ticks would have wedged the IPC thread for ever — and
+    // Wavelyne draws its own titlebar, so there is no OS chrome left to
+    // close the window with. Found by the Phase Gate review.
+    //
+    // ⚠ A plain `let` and a `match`, not a `let ... else` over a block:
+    // a `let-else` extends the block's temporaries — the `MutexGuard`
+    // among them — to the end of the enclosing statement, which holds
+    // the project's lock across the read this whole shape exists to
+    // avoid.
+    // ⚠ **Where the playhead is AND what to play, under one acquisition
+    // of each lock.** This used to take the project's lock to convert the
+    // position and again to plan, and `playback` three separate times —
+    // fifty times a second, on a worker whose whole design note is about
+    // not contending with the IPC thread. The conversion needs the same
+    // `session` the planning does.
+    let rate = session_rate(&audio);
+    let planned = with_session(&project, |session| {
+        // ⛔⛔ **WHAT PLAY PLAYS** — TASK-387C. The song, or in pattern
+        // mode the copy that holds the open pattern at bar 1 and loops
+        // it (`patternplay::Listening::heard`): the same worker, the
+        // same rings, the tracks' own instruments and chains. ⚠ Taken
+        // before `playback`, the order `reproject_with` takes them in.
+        let listening = audio.listening.lock();
+        let heard = match &listening {
+            Ok(listening) => listening.heard(session.project()),
+            Err(_) => session.project(),
+        };
+        plan_pass(&audio, heard, &bank, position, &seen, clocks, rate)
+    });
+    let Ok(Some(wanted)) = planned else {
+        return TICK;
+    };
+
+    // ⚠ The semicolon is load-bearing: as the block's tail expression
+    // this match's temporaries would outlive the locals above it, and
+    // the guard borrows `audio`.
+    match audio.playback.lock() {
+        Ok(mut playback) => playback.render(&wanted, &bank),
+        Err(_) => return TICK,
+    };
+
+    automate_pass(&audio, &project);
+
+    // ⛔ TASK-437S: the launcher's follow actions and its recorded take.
+    let launching = launcher_pass(&audio, &project);
+
+    // ⛔⛔ **A CARRIED DEVICE WHOSE NEW CONTROLS MOVED ITS LATENCY** —
+    // ST1. The plan was compensated with the latency it had before the
+    // swap applied them; the audio thread reads the new figure back,
+    // and this is the one more plan that puts it into the compensation.
+    // ⚠ Also a carry that could not be completed, which the next plan
+    // builds fresh. See `wavelyne_audio::rack`.
+    //
+    // ⛔ **IT4 — and a HOSTED plugin whose delay moved on its own** (a
+    // VST 3 `restartComponent(kLatencyChanged)`). ⚠ After the scheduler's
+    // lock is let go — `is_ok_and` consumes the guard — and without the
+    // cell's lock the audio thread `try_lock`s. See
+    // `hosting::latency_moved`.
+    let moved = audio.scheduler.lock().is_ok_and(|slot| {
+        slot.as_ref()
+            .is_some_and(schedule::Scheduler::latency_moved)
+    }) || hosting::latency_moved(&audio.voices);
+    if moved {
+        republish(&audio);
+    }
+
+    // ⛔ TASK-679D: how long it may sleep — see `pacing::Pacer`.
+    let worked = !wanted.is_empty() || launching || moved;
+    pacer.after(
+        (seen, Arc::as_ptr(&bank).addr(), rate),
+        seen.rolling,
+        worked,
+    )
 }
 
 /// ⛔ **One pass of the playback worker's planning, under the project's lock**
@@ -1462,6 +1543,9 @@ fn start_audio() -> Audio {
                                 }
                             }
                         }
+                        // ⛔ TASK-679D: a device open, perhaps at another rate,
+                        // and the playback worker re-plans the streams for it now.
+                        wake_playback();
 
                         // ⛔ Hold the stream until it fails or *Resume* asks for
                         // a reopen. `park_timeout` rather than `park`, so a
@@ -4697,6 +4781,10 @@ fn reproject_with<T>(
     // reached the disk and never became a clip. Found by the Phase Gate review.
     // ⚠ Here, because this is the one path from the model to the engine.
     sync_arm(audio, project);
+    // ⛔⛔ TASK-679D: **and the playback worker is rung**, for the same reason:
+    // a clip moved, a pattern stepped, a track added or a relocation posted
+    // above is heard from its next pass, never a sleeping worker's net later.
+    wake_playback();
     Ok(state)
 }
 
@@ -5411,14 +5499,15 @@ fn land_launcher_take(
 /// worker: a scene's follow action that is due is laid a beat before it is
 /// needed (`Performance::advance`), and a take the transport stopped under on
 /// its own (a marker that stops it, a lesson's cue) lands where it stopped. ⚠
-/// The session is taken only while the launcher has something to watch.
-fn launcher_pass(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) {
+/// The session is taken only while the launcher has something to watch;
+/// answers whether it had (TASK-679D: the worker keeps ticking while it has).
+fn launcher_pass(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) -> bool {
     let busy = audio.listening.lock().is_ok_and(|listening| {
         listening.mode() == wavelyne_app::patternplay::Mode::Song
             && listening.performance().wants_pass()
     });
     if !busy {
-        return;
+        return false;
     }
     let rolling = audio.controls.state().is_rolling();
     let playhead = playhead_tick(audio);
@@ -5441,7 +5530,7 @@ fn launcher_pass(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Pro
         Err(_) => (Vec::new(), None),
     });
     let Ok((touched, ended)) = outcome else {
-        return;
+        return true;
     };
     if !touched.is_empty() {
         // ⚠ As a launch does (`launch_change`): the launched tracks' audio is
@@ -5452,6 +5541,7 @@ fn launcher_pass(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Pro
         let _ = reproject(audio, project);
     }
     land_launcher_take(audio, project, ended, true);
+    true
 }
 
 /// ⛔⛔ **LAUNCHES ONE CLIP ON ONE TRACK**, on the next boundary.
@@ -9027,7 +9117,7 @@ fn transport_play(audio: tauri::State<'_, Audio>) -> wavelyne_app::TransportStat
     // ⛔ TASK-437S: with *Record the performance* on, the launcher's take
     // begins where Play starts.
     begin_launcher_take(&audio);
-    audio.controls.play();
+    ask_transport(&audio, Controls::play);
     transport_state(&audio)
 }
 
@@ -9043,7 +9133,7 @@ fn transport_stop(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
 ) -> wavelyne_app::TransportState {
-    audio.controls.stop();
+    ask_transport(&audio, Controls::stop);
     // ⚠ In the same command rather than as a second call from the front end.
     // Owner's requirement: recording stops on the press, and a round trip
     // between the two is a round trip of audio nobody asked to keep.
@@ -9075,7 +9165,7 @@ fn transport_toggle_record(
         .map(|slot| slot.is_some())
         .unwrap_or(false);
     if writing {
-        audio.controls.stop();
+        ask_transport(&audio, Controls::stop);
         stop_take(&app, &audio)?;
         // ⛔ TASK-437S: as Stop does, the launcher's take lands.
         end_launcher_take(&audio, &project);
@@ -9115,7 +9205,7 @@ fn transport_toggle_record(
         start_take(&audio)?;
         // ⛔ TASK-437S: as Play does, the launcher's take begins.
         begin_launcher_take(&audio);
-        audio.controls.record();
+        ask_transport(&audio, Controls::record);
     }
     Ok(transport_state(&audio))
 }
@@ -9175,7 +9265,7 @@ fn transport_locate(
     let subticks = listening
         .as_ref()
         .map_or(subticks, |listening| listening.locate(subticks));
-    audio.controls.locate(subticks);
+    ask_transport(&audio, |transport| transport.locate(subticks));
     drop(listening);
     transport_state(&audio)
 }
@@ -9224,7 +9314,7 @@ fn transport_listen(
             // ⛔ R6A-3: posted while the listening lock is held — see
             // `transport_locate`.
             if let Some(subticks) = moved {
-                audio.controls.locate(subticks);
+                ask_transport(&audio, |transport| transport.locate(subticks));
             }
             Ok((moved, listening.state()))
         }

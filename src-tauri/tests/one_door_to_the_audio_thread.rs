@@ -199,7 +199,9 @@ fn the_relocation_after_a_commit_never_overrides_a_newer_locate() {
     ] {
         let body = squeezed_body(&source, name);
         let locked = body.find(".listening.lock()");
-        let posted = body.find(".controls.locate(");
+        // ⚠ TASK-679D: through `ask_transport`, the one door that also wakes the
+        // playback worker (`tests/the_workers_sleep_until_rung.rs`).
+        let posted = body.find("|transport|transport.locate(");
         let released = body.find(held_until);
         assert!(
             matches!((locked, posted, released), (Some(locked), Some(posted), Some(released))
