@@ -855,6 +855,19 @@ const BACKGROUND = new Set([
   'armed_instrument_panel',
 ]);
 
+/**
+ * ⛔ **The polls this window makes by itself, learnt by listening**: every command asked while
+ * nothing is pressed for `ms` joins `BACKGROUND`, so a dead key is never passed by a poll that
+ * happened to answer while it was pressed. Answers the commands learnt.
+ */
+async function learnBackground(ears, ms = 2500) {
+  const from = ears.asked.length;
+  await pause(ms);
+  const learnt = [...new Set(ears.asked.slice(from))].filter((command) => !BACKGROUND.has(command));
+  for (const command of learnt) BACKGROUND.add(command);
+  return learnt;
+}
+
 /** The commands asked since place `from` that are a control's own (not a read, not a poll). */
 const ownAsked = (ears, from) =>
   ears.asked.slice(from).filter((command) => !BACKGROUND.has(command));
@@ -1211,9 +1224,13 @@ function gatherInPage({ roots, mark, art }) {
       ) {
         kind = 'drag';
       }
-      const tag = `${mark}-${n}`;
-      n += 1;
-      element.setAttribute('data-probe', tag);
+      // ⚠ An element keeps the tag it was given first, so a view read again names it the same.
+      let tag = element.getAttribute('data-probe');
+      if (!tag) {
+        tag = `${mark}-${n}`;
+        n += 1;
+        element.setAttribute('data-probe', tag);
+      }
       tags.set(element, tag);
       out.push({
         tag,
@@ -1226,6 +1243,18 @@ function gatherInPage({ roots, mark, art }) {
         group: group !== null && group !== element ? (tags.get(group) ?? null) : null,
         value: element.getAttribute('data-value'),
         art: art.some((name) => element.closest(`.${name}`) !== null),
+        // ⚠ What the control shows of itself: a press elsewhere that moved it is a press that did something.
+        state: [
+          'aria-pressed',
+          'aria-checked',
+          'aria-selected',
+          'aria-expanded',
+          'data-value',
+          'aria-valuenow',
+        ]
+          .map((name) => element.getAttribute(name) ?? '')
+          .concat(String(element.value ?? ''))
+          .join('|'),
       });
     }
   }
@@ -2002,28 +2031,27 @@ async function workDrag(ctx, control) {
 }
 
 /** What a press can change that is not a stored value: the view's size and what floats over it. */
-const viewSignature = (ctx) =>
-  ctx.page
-    .evaluate((roots) => {
-      const document = globalThis.document;
-      const count = roots.reduce(
-        (sum, id) =>
-          sum +
-          (document.querySelector(`[data-testid="${id}"]`)?.querySelectorAll('*').length ?? 0),
-        0,
-      );
-      const floating = [
-        ...document.querySelectorAll(
-          '[role="dialog"],[role="listbox"],[role="menu"],[role="alertdialog"]',
-        ),
-      ].filter((element) => element.getBoundingClientRect().width > 0).length;
-      const text = roots
-        .map((id) => document.querySelector(`[data-testid="${id}"]`)?.textContent ?? '')
-        .join('|')
-        .slice(0, 20_000);
-      return { count, floating, text };
-    }, ctx.roots)
-    .catch(() => ({ count: 0, floating: 0, text: '' }));
+/**
+ * What a press can change that is not a stored value: the face's controls and what each shows
+ * of itself, and what floats over the window. ⚠ Never the readouts' text, which moves with the
+ * sound on its own and would pass a key wired to nothing.
+ */
+async function viewSignature(ctx) {
+  const controls = (await gather(ctx))
+    .map((control) => `${control.key}=${control.state}`)
+    .join(';');
+  const floating = await ctx.page
+    .evaluate(
+      () =>
+        [
+          ...globalThis.document.querySelectorAll(
+            '[role="dialog"],[role="listbox"],[role="menu"],[role="alertdialog"]',
+          ),
+        ].filter((element) => element.getBoundingClientRect().width > 0).length,
+    )
+    .catch(() => 0);
+  return { controls, floating };
+}
 
 /**
  * ⛔⛔ **A KEY THAT IS NOT A STORED VALUE**: pressed, and what it did found — a stored value
@@ -2056,12 +2084,13 @@ async function workButton(ctx, control, depth) {
   if (changed.length > 0) did.push(`${changed.length} stored value(s)`);
   if (own.answered.length > 0) did.push(`answered by ${[...new Set(own.answered)].join(', ')}`);
   if (nowShape.floating > shape.floating) did.push('opened something over the window');
-  if (nowShape.count !== shape.count || nowShape.text !== shape.text) did.push('changed its view');
+  if (nowShape.controls !== shape.controls) did.push('changed its controls');
   if (nowExpanded !== expanded) did.push(`aria-expanded ${expanded}→${nowExpanded}`);
   if (edited) did.push('an undo step');
   // ⛔ What it opened inside the face is swept before it is taken back.
-  if (nowShape.count !== shape.count && nowShape.floating <= shape.floating)
+  if (nowShape.controls !== shape.controls && nowShape.floating <= shape.floating) {
     await revealed(ctx, base, depth);
+  }
   if (nowShape.floating > shape.floating) {
     await ctx.page.keyboard.press('Escape');
     await pause(150);
@@ -2202,6 +2231,8 @@ async function deviceFlow(win, ears, spec, at) {
       1,
     )}\n`,
   );
+  // ⚠ What the lines below judge: the face where it landed, else the device on its generic panel.
+  const W = face ? F : P;
   check(
     `${F}: its face (${faceRootId}) drawn beside its panel`,
     face,
@@ -2215,11 +2246,12 @@ async function deviceFlow(win, ears, spec, at) {
   playingPhase = spec.phase === 'm14' ? 'm14' : spec.phase;
   const visual = panel?.face?.visual ?? 'none';
   const generic = GENERIC_LIVE[visual] ?? GENERIC_LIVE.none;
-  if (face && (spec.live ?? []).length > 0) {
+  const ownLive = face ? (spec.live ?? []) : [];
+  if (ownLive.length > 0) {
     const read = await poll(
       async () => {
         const figures = [];
-        for (const each of spec.live) {
+        for (const each of ownLive) {
           // ⚠ A picture that appears only with sound is a reading by being drawn.
           const text = each.drawn
             ? (await exists(page, each.id))
@@ -2239,12 +2271,6 @@ async function deviceFlow(win, ears, spec, at) {
       verdict.ok,
       verdict.why,
     );
-  } else if (face) {
-    check(
-      `${F}: its live readings arrive as figures while the phrase plays, not dashes`,
-      false,
-      `no readout named for face-${spec.type} in this probe's table (DEVICES): name them`,
-    );
   } else if (generic.live !== null) {
     const live = await poll(
       () => exists(page, generic.live),
@@ -2258,9 +2284,15 @@ async function deviceFlow(win, ears, spec, at) {
       .catch(() => null);
     const reading = readout === null ? { ok: true, why: 'no readout' } : liveReading(readout);
     check(
-      `${P}: its generic panel’s live picture (${visual}) arrives while the phrase plays`,
+      `${W}: its panel’s live picture (${visual}) arrives while the phrase plays`,
       live && reading.ok,
       `${generic.live} ${live ? 'drawn' : 'never drawn'}; readout ${reading.why}`,
+    );
+  } else if (face) {
+    check(
+      `${F}: its live readings arrive as figures while the phrase plays, not dashes`,
+      false,
+      `no readout named for face-${spec.type} in this probe's table (DEVICES), and no live picture on its panel (${visual})`,
     );
   } else {
     skip(
@@ -2270,23 +2302,24 @@ async function deviceFlow(win, ears, spec, at) {
   }
 
   // ── Its pictures ──
-  const wanted = face ? (spec.pictures ?? []) : [generic.picture].filter(Boolean);
+  const ownPictures = face ? (spec.pictures ?? []) : [];
+  const wanted = ownPictures.length > 0 ? ownPictures : [generic.picture].filter(Boolean);
   if (wanted.length > 0) {
     const drawn = [];
     for (const testId of wanted) drawn.push(await pictureDrawn(page, testId));
     check(
-      `${face ? F : P}: its picture draws (${wanted.join(', ')})`,
+      `${W}: its picture draws (${wanted.join(', ')})`,
       drawn.every((each) => each.ok),
       drawn.map((each) => each.why).join(', '),
     );
-  } else if (!face && visual === 'eqCurve') {
+  } else if (visual === 'eqCurve') {
     // ⚠ `DeviceCurve`'s line, on the panel's own picture.
     const d = await page
       .locator(`[data-testid="${panelRoot}"] .wavelyne-device-curve-line`)
       .first()
       .getAttribute('d', { timeout: 4000 })
       .catch(() => null);
-    check(`${P}: its curve draws`, Boolean(d), d ? 'the curve drawn' : 'no curve line');
+    check(`${W}: its curve draws`, Boolean(d), d ? 'the curve drawn' : 'no curve line');
   } else if (face) {
     skip(`${F}: its picture`, `no picture named for face-${spec.type} in this probe's table`);
   }
@@ -2327,7 +2360,10 @@ async function deviceFlow(win, ears, spec, at) {
     playedAt: Date.now(),
     tokens: await tokensOf(page),
   };
-  await cursorChecks(ctx, F);
+  const learnt = await learnBackground(ears);
+  if (learnt.length > 0)
+    console.log(`  ▶ ${spec.type}: polls heard and set aside: ${learnt.join(', ')}`);
+  await cursorChecks(ctx, W);
 
   // ── The sweep ──
   section = `(2) ${spec.name}: the sweep`;
@@ -2337,7 +2373,7 @@ async function deviceFlow(win, ears, spec, at) {
   const seconds = Math.round((Date.now() - sweptAt) / 1000);
   const failures = [...ctx.failed.entries()];
   check(
-    `${both}: the sweep — every control worked, each change read back from the backend`,
+    `${face ? both : P}: the sweep — every control worked, each change read back from the backend`,
     failures.length === 0 && ctx.worked.size > 0,
     `${ctx.worked.size} worked in ${seconds} s${
       failures.length > 0
@@ -2371,7 +2407,7 @@ async function deviceFlow(win, ears, spec, at) {
     skipped: ctx.skipped,
   });
   check(
-    `${F}: the inventory — every interactive control of ${face ? 'its face' : 'its panel'} was worked (by role)`,
+    `${W}: the inventory — every interactive control of ${face ? 'its face' : 'its panel'} was worked (by role)`,
     inventory.ok && !ctx.outOfTime,
     `${inventory.why}${ctx.disabled.size > 0 ? `; ${ctx.disabled.size} disabled` : ''}${ctx.outOfTime ? `; the sweep ran out of its ${Math.round((spec.sweepMs ?? SWEEP_MS) / 60_000)} min` : ''}`,
   );
@@ -2416,7 +2452,7 @@ async function deviceFlow(win, ears, spec, at) {
 
   // ── A factory preset and one Undo ──
   section = `(2) ${spec.name}: a factory preset`;
-  await presetFlow(ctx, spec, { F, presetsId: ids.presets, face });
+  await presetFlow(ctx, spec, { F: W, presetsId: ids.presets, face });
 
   // ── What a sweep cannot reach ──
   if (spec.steps) {
@@ -2448,7 +2484,7 @@ async function deviceFlow(win, ears, spec, at) {
   const alone = face ? faceRootId : panelRoot;
   const said = await photograph(win, page, at, spec.type, alone);
   check(
-    `${F}: ${face ? 'its face' : 'its panel'} photographed in ${THEMES.join(' and ')}`,
+    `${W}: ${face ? 'its face' : 'its panel'} photographed in ${THEMES.join(' and ')}`,
     themesLanded(said),
     themesSaid(said),
   );
