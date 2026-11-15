@@ -7357,6 +7357,9 @@ fn room_adopt_snapshot(
             // ⛔ **The disk, with the lock given back.** Playback keeps its 20 ms
             // tick throughout, however long and however hostile the snapshot.
             finish_relink(&project, work)?;
+            // ⛔ TASK-674: the room's synths' library instruments, made here before the
+            // rebuild (outside every lock it holds), as an opened project's are.
+            wavetable::prepare_opened(&project);
             // ⛔ CRT2 — the room's project replaces this one, plugins and all.
             sync_hosted_devices(&app, true);
             Ok(wavelyne_app::Admitted::applied(seam_state(
@@ -9634,7 +9637,10 @@ fn project_open(
 ///
 /// ⚠ Only after `project_open` has refused it and the producer has been told
 /// why — which is why this is a separate command rather than a flag.
-#[tauri::command]
+///
+/// ⚠ `async` (TASK-674): it renders the project's library instruments first
+/// (`wavetable::prepare_opened`), which must not hold the window's thread.
+#[tauri::command(async)]
 fn project_open_read_only(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
@@ -10005,7 +10011,9 @@ fn project_recovery_offer(
 /// recovery is the parked session's — its journal offered it — and the
 /// lesson's scratch in the window has none: *Accept* did nothing, and said so
 /// nowhere.
-#[tauri::command]
+///
+/// ⚠ `async` (TASK-674): as `project_open_read_only`.
+#[tauri::command(async)]
 fn project_recovery_accept(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,

@@ -113,6 +113,9 @@ export function MsegEditor({ n, view, line, onDraw }: Props) {
   const [chosen, setChosen] = useState(0);
   const hand = useRef<Hold | null>(null);
   const dirty = useRef(false);
+  /** ⚠ The time scale held still while a gesture is under way, so the pad never slides under
+   * the pointer as the last node is dragged out. */
+  const frozen = useRef<number | null>(null);
   useEffect(() => setHeld(view?.drawing ?? null), [view]);
   if (held === null || view === undefined) return null;
   const drawing = held;
@@ -122,7 +125,7 @@ export function MsegEditor({ n, view, line, onDraw }: Props) {
   const tempo = valueOf(byId, `mseg${String(n)}_tempo`) >= 0.5;
   const unit = tempo ? t('wavetable.mseg.beats') : 's';
   // ⚠ Room past the end to add a node there.
-  const span = Math.max(total(drawing) * 1.15, 0.05);
+  const span = frozen.current ?? Math.max(total(drawing) * 1.15, 0.05);
   const marks = ends(drawing);
   const toX = (time: number) => (time / span) * PAD_WIDTH;
   const toY = (level: number) => ((1 - Math.max(-1, Math.min(1, level))) / 2) * PAD_HEIGHT;
@@ -182,6 +185,7 @@ export function MsegEditor({ n, view, line, onDraw }: Props) {
     }
     event.currentTarget.setPointerCapture(event.pointerId);
     dirty.current = false;
+    frozen.current = span;
     if (found !== null) {
       hand.current = found;
       if (found.kind !== 'start') setChosen(found.index);
@@ -214,6 +218,8 @@ export function MsegEditor({ n, view, line, onDraw }: Props) {
     });
   };
   const onUp = () => {
+    // ⚠ Let go whatever the press held (a full envelope adds nothing, but froze the scale).
+    frozen.current = null;
     if (hand.current === null) return;
     hand.current = null;
     if (dirty.current) onDraw(drawing);
