@@ -1,0 +1,735 @@
+# ⛔ Wavelyne Bus Compressor's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "bus_compressor"
+category = "mix"
+
+[[preset]]
+name = "Drums Glued Punch"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 1.0
+attack = 10.0
+release = 1.0
+makeup = 3.0
+output = 4.3
+
+[[preset]]
+name = "Drums Slam Ten"
+tags = { type = ["drum bus"], genre = ["hip-hop"], character = ["slammed"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 2.0
+attack = 3.0
+release = 0.0
+makeup = 7.0
+output = 1.3
+
+[[preset]]
+name = "Drums Breathing Room"
+tags = { type = ["drum bus"], genre = ["indie"], character = ["breathing"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 1.0
+attack = 30.0
+release = 2.0
+makeup = 4.0
+analogue = 1.0
+output = 4.5
+
+[[preset]]
+name = "Drums Kick Untouched"
+tags = { type = ["drum bus"], genre = ["house"], character = ["clean"] }
+macros = [{ label = "Key Low Cut", param = "sidechain_hpf" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 1.0
+attack = 1.0
+release = 1.0
+sidechain_hpf = 200.0
+makeup = 3.0
+output = 2.6
+
+[[preset]]
+name = "Drums Fast Snap"
+tags = { type = ["drum bus"], genre = ["funk"], character = ["snappy"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 1.0
+attack = 0.3
+release = 0.0
+makeup = 4.0
+knee = 2.0
+output = 5.4
+
+[[preset]]
+name = "Drums Big Room Sustain"
+tags = { type = ["drum bus"], genre = ["cinematic"], character = ["huge"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -25.0
+ratio = 2.0
+attack = 10.0
+release = 3.0
+makeup = 8.0
+low_colour = 1.0
+output = 0.4
+
+[[preset]]
+name = "Drums Crisp Top"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["crisp"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 1.0
+attack = 3.0
+release = 4.0
+makeup = 3.0
+high_colour = 1.0
+output = 6.3
+
+[[preset]]
+name = "Drums Hip-Hop Knock"
+tags = { type = ["drum bus"], genre = ["hip-hop"], character = ["knocking"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 1.0
+attack = 30.0
+release = 1.0
+makeup = 4.0
+sidechain_hpf = 60.0
+analogue = 1.0
+output = 3.0
+
+[[preset]]
+name = "Drums Feedback Smooth"
+tags = { type = ["drum bus"], genre = ["soul"], character = ["smooth"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 0.0
+attack = 10.0
+release = 2.0
+topology = 1.0
+makeup = 3.0
+output = 2.0
+
+[[preset]]
+name = "Mix Two dB Of Glue"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["glued"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -22.0
+ratio = 0.0
+attack = 30.0
+release = 4.0
+makeup = 2.0
+output = 0.7
+
+[[preset]]
+name = "Mix Four To One Classic"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["glued"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -24.0
+ratio = 1.0
+attack = 10.0
+release = 4.0
+makeup = 3.0
+analogue = 1.0
+output = 3.8
+
+[[preset]]
+name = "Mix Bass Free Glue"
+tags = { type = ["mix bus"], genre = ["hip-hop"], character = ["clean"] }
+macros = [{ label = "Key Low Cut", param = "sidechain_hpf" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 1.0
+attack = 10.0
+release = 4.0
+sidechain_hpf = 150.0
+sidechain_slope = 0.0
+makeup = 3.0
+output = 0.9
+
+[[preset]]
+name = "Mix Warm Colour"
+tags = { type = ["mix bus"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -24.0
+ratio = 0.0
+attack = 10.0
+release = 2.0
+makeup = 2.0
+analogue = 1.0
+low_colour = 1.0
+output = 2.8
+
+[[preset]]
+name = "Mix Bright Colour"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -24.0
+ratio = 0.0
+attack = 3.0
+release = 4.0
+makeup = 2.0
+analogue = 1.0
+high_colour = 1.0
+output = 3.4
+
+[[preset]]
+name = "Mix Rock Energy"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["energetic"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 1.0
+attack = 3.0
+release = 1.0
+makeup = 5.0
+analogue = 1.0
+output = 4.9
+
+[[preset]]
+name = "Parallel Drums Thick"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["thick"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -30.0
+ratio = 2.0
+attack = 0.3
+release = 0.0
+makeup = 12.0
+mix = 40.0
+output = 0.8
+
+[[preset]]
+name = "Parallel Smash Coloured"
+tags = { type = ["drum bus"], genre = ["industrial"], character = ["crushed"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -36.0
+ratio = 2.0
+attack = 0.1
+release = 0.0
+makeup = 16.0
+mix = 30.0
+analogue = 1.0
+low_colour = 1.0
+high_colour = 1.0
+output = 1.1
+
+[[preset]]
+name = "Vocal Bus Blend"
+tags = { type = ["vocal bus"], genre = ["pop"], character = ["blended"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 0.0
+attack = 10.0
+release = 4.0
+makeup = 3.0
+sidechain_hpf = 120.0
+output = 0.8
+
+[[preset]]
+name = "Guitar Bus Wall"
+tags = { type = ["guitar bus"], genre = ["metal"], character = ["dense"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 1.0
+attack = 10.0
+release = 1.0
+makeup = 4.0
+analogue = 1.0
+output = 5.0
+
+[[preset]]
+name = "Synth Bus Pump Lite"
+tags = { type = ["synth bus"], genre = ["house"], character = ["bouncy"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 1.0
+attack = 3.0
+release = 1.0
+makeup = 3.0
+knee = 3.0
+output = 5.5
+
+[[preset]]
+name = "Bass Bus Locked"
+tags = { type = ["bass bus"], genre = ["funk"], character = ["locked"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 1.0
+attack = 10.0
+release = 1.0
+makeup = 3.0
+low_colour = 1.0
+output = 5.1
+
+[[preset]]
+name = "Pump Kick Breath"
+tags = { type = ["pumping"], genre = ["house"], character = ["pumping"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 2.0
+attack = 0.1
+release = 1.0
+makeup = 8.0
+output = 3.7
+
+[[preset]]
+name = "Pump Long Swell"
+tags = { type = ["pumping"], genre = ["edm"], character = ["swelling"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 2.0
+attack = 0.3
+release = 3.0
+makeup = 10.0
+output = 3.9
+
+[[preset]]
+name = "Coloured Feedback Squash"
+tags = { type = ["effect"], genre = ["lo-fi"], character = ["saturated"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 2.0
+attack = 3.0
+release = 2.0
+topology = 1.0
+makeup = 8.0
+analogue = 1.0
+low_colour = 1.0
+high_colour = 1.0
+output = 1.8
+
+[[preset]]
+name = "Mono Detector Steady Image"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["steady"] }
+macros = [{ label = "Stereo Detect", param = "stereo_sensitivity" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 1.0
+attack = 10.0
+release = 4.0
+target = 1.0
+makeup = 3.0
+output = 4.8
+
+[[preset]]
+name = "Centre Only Glue"
+tags = { type = ["mid/side"], genre = ["pop"], character = ["focused"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 1.0
+attack = 10.0
+release = 4.0
+target = 2.0
+makeup = 2.0
+output = 5.3
+
+[[preset]]
+name = "Drum Bus Ten To One Colour"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["coloured"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -24.0
+ratio = 2.0
+attack = 3.0
+release = 1.0
+makeup = 6.0
+analogue = 1.0
+low_colour = 1.0
+high_colour = 1.0
+output = 2.5
+
+[[preset]]
+name = "Drum Bus Two To One Air"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["open"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 0.0
+attack = 10.0
+release = 4.0
+makeup = 2.0
+high_colour = 1.0
+output = 3.5
+
+[[preset]]
+name = "Mix Four To One Fast Analogue"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["driven"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 1.0
+attack = 0.3
+release = 0.0
+makeup = 4.0
+analogue = 1.0
+output = 4.9
+
+[[preset]]
+name = "Mix Two To One Feedback Warm"
+tags = { type = ["mix bus"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 0.0
+attack = 10.0
+release = 2.0
+topology = 1.0
+makeup = 2.0
+low_colour = 1.0
+output = 3.1
+
+[[preset]]
+name = "Master Low Shelf Heavy"
+tags = { type = ["mastering"], genre = ["hip-hop"], character = ["deep"] }
+macros = [{ label = "Shape", param = "ratio_shape_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+threshold = -28.0
+mastering_ratio = 3.0
+peak_offset = 6.0
+peak_release = 40.0
+rms_release = 500.0
+ratio_shape = 1.0
+ratio_shape_amount = 100.0
+makeup = 2.0
+output = 6.4
+
+[[preset]]
+name = "Mono Detector Pump"
+tags = { type = ["pumping"], genre = ["house"], character = ["pumping"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 2.0
+attack = 0.3
+release = 1.0
+target = 1.0
+makeup = 6.0
+output = 7.1
+
+[[preset]]
+name = "Left Right Detect Wide"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["wide"] }
+macros = [{ label = "Stereo Detect", param = "stereo_sensitivity" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 1.0
+attack = 10.0
+release = 4.0
+stereo_sensitivity = 0.0
+makeup = 3.0
+output = 4.7
+
+[[preset]]
+name = "Mix Four To One Air And Weight"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["polished"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 1.0
+attack = 10.0
+release = 4.0
+makeup = 3.0
+analogue = 1.0
+low_colour = 1.0
+high_colour = 1.0
+output = 5.7
+
+[[preset]]
+name = "Mix Two To One Weight"
+tags = { type = ["mix bus"], genre = ["hip-hop"], character = ["heavy"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 0.0
+attack = 30.0
+release = 2.0
+makeup = 2.0
+low_colour = 1.0
+output = 2.9
+
+[[preset]]
+name = "Drums Ten To One Air"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["crisp"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 2.0
+attack = 1.0
+release = 1.0
+makeup = 5.0
+high_colour = 1.0
+output = 6.4
+
+[[preset]]
+name = "Drums Four To One Weight Slow"
+tags = { type = ["drum bus"], genre = ["soul"], character = ["heavy"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 1.0
+attack = 30.0
+release = 3.0
+makeup = 4.0
+low_colour = 1.0
+analogue = 1.0
+output = 4.2
+
+[[preset]]
+name = "Sides Ten To One Coloured"
+tags = { type = ["mid/side"], genre = ["rock"], character = ["coloured"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -34.0
+ratio = 2.0
+attack = 1.0
+release = 1.0
+target = 3.0
+makeup = 2.0
+analogue = 1.0
+high_colour = 1.0
+output = -1.7
+
+[[preset]]
+name = "Centre Ten To One Pump"
+tags = { type = ["mid/side"], genre = ["edm"], character = ["pumping"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 2.0
+attack = 0.3
+release = 1.0
+target = 2.0
+makeup = 5.0
+output = 6.8
+
+[[preset]]
+name = "Parallel Air Smash"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -34.0
+ratio = 2.0
+attack = 0.1
+release = 0.0
+makeup = 14.0
+mix = 30.0
+high_colour = 1.0
+output = 1.1
+
+[[preset]]
+name = "Parallel Weight Smash"
+tags = { type = ["drum bus"], genre = ["hip-hop"], character = ["heavy"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -34.0
+ratio = 2.0
+attack = 0.1
+release = 0.0
+makeup = 14.0
+mix = 30.0
+low_colour = 1.0
+output = 1.0
+
+[[preset]]
+name = "Mastering Analogue Body"
+tags = { type = ["mastering"], genre = ["rock"], character = ["warm"] }
+macros = [{ label = "Body Release", param = "rms_release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+threshold = -28.0
+mastering_ratio = 3.0
+peak_offset = 4.0
+peak_release = 30.0
+rms_release = 600.0
+makeup = 3.0
+analogue = 1.0
+low_colour = 1.0
+output = 4.8
+
+[[preset]]
+name = "Mastering Analogue Air"
+tags = { type = ["mastering"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Body Release", param = "rms_release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+threshold = -28.0
+mastering_ratio = 3.0
+peak_offset = 4.0
+peak_release = 30.0
+rms_release = 600.0
+makeup = 3.0
+analogue = 1.0
+high_colour = 1.0
+output = 4.7
+
+[[preset]]
+name = "Drums Two To One Slow Weight"
+tags = { type = ["drum bus"], genre = ["soul"], character = ["heavy"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 0.0
+attack = 30.0
+release = 3.0
+makeup = 2.0
+low_colour = 1.0
+output = 4.2
+
+[[preset]]
+name = "Drums Four To One Fastest Air"
+tags = { type = ["drum bus"], genre = ["edm"], character = ["crisp"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 1.0
+attack = 0.1
+release = 0.0
+makeup = 4.0
+analogue = 1.0
+high_colour = 1.0
+output = 5.8
+
+[[preset]]
+name = "Mix Ten To One Auto Colour"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["coloured"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -26.0
+ratio = 2.0
+attack = 10.0
+release = 4.0
+makeup = 5.0
+analogue = 1.0
+low_colour = 1.0
+high_colour = 1.0
+output = 3.7
+
+[[preset]]
+name = "Mix Two To One Fastest"
+tags = { type = ["mix bus"], genre = ["house"], character = ["tight"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -28.0
+ratio = 0.0
+attack = 0.1
+release = 0.0
+makeup = 2.0
+output = 5.0
+
+[[preset]]
+name = "Mix Four To One Medium Air"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -27.0
+ratio = 1.0
+attack = 3.0
+release = 2.0
+makeup = 3.0
+high_colour = 1.0
+output = 6.3
+
+[[preset]]
+name = "Sides Four To One Weight"
+tags = { type = ["mid/side"], genre = ["indie"], character = ["wide"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -32.0
+ratio = 1.0
+attack = 10.0
+release = 2.0
+target = 3.0
+makeup = 1.0
+low_colour = 1.0
+output = -0.7
+
+[[preset]]
+name = "Parallel Mix Air And Weight"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["lifted"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+threshold = -32.0
+ratio = 2.0
+attack = 0.3
+release = 1.0
+makeup = 11.0
+mix = 35.0
+low_colour = 1.0
+high_colour = 1.0
+output = 1.8

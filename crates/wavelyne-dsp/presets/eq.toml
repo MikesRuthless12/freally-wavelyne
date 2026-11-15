@@ -1,0 +1,3226 @@
+# ⛔ Wavelyne EQ's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "eq"
+category = "mix"
+
+[[preset]]
+name = "Kick Tight And Deep"
+tags = { type = ["kick"], genre = ["hip-hop"], character = ["tight"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Body", param = "gain2" }, { label = "Presence", param = "gain4" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 28.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 58.0
+gain2 = 3.5
+q2 = 1.4
+shape3 = 2.0
+freq3 = 380.0
+gain3 = -5.0
+q3 = 1.6
+shape4 = 2.0
+freq4 = 4000.0
+gain4 = 3.0
+q4 = 1.2
+output = -1.2
+
+[[preset]]
+name = "Kick Click Up Front"
+tags = { type = ["kick"], genre = ["edm"], character = ["punchy"] }
+macros = [{ label = "Presence", param = "gain2" }, { label = "Mud", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 32.0
+q1 = 0.71
+slope1 = 18.0
+shape2 = 2.0
+freq2 = 3300.0
+gain2 = 5.5
+q2 = 2.0
+shape3 = 2.0
+freq3 = 260.0
+gain3 = -3.0
+q3 = 1.4
+shape4 = 3.0
+freq4 = 9500.0
+gain4 = -3.0
+q4 = 0.71
+output = 0.4
+
+[[preset]]
+name = "Kick Boom Trimmed"
+tags = { type = ["kick"], genre = ["rock"], character = ["controlled"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 95.0
+gain1 = -4.5
+q1 = 1.2
+shape2 = 2.0
+freq2 = 48.0
+gain2 = 2.0
+q2 = 1.5
+shape3 = 2.0
+freq3 = 2400.0
+gain3 = 2.5
+q3 = 1.4
+output = 0.5
+
+[[preset]]
+name = "Kick Round And Vintage"
+tags = { type = ["kick"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Highs", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 70.0
+gain1 = 3.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 320.0
+gain2 = -2.0
+q2 = 1.0
+shape3 = 4.0
+freq3 = 6500.0
+q3 = 0.71
+slope3 = 12.0
+output = -0.4
+
+[[preset]]
+name = "Kick Sub Weighted"
+tags = { type = ["kick"], genre = ["trap"], character = ["deep"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 52.0
+gain1 = 4.5
+q1 = 0.9
+shape2 = 2.0
+freq2 = 210.0
+gain2 = -4.0
+q2 = 1.3
+shape3 = 4.0
+freq3 = 5000.0
+q3 = 0.71
+slope3 = 18.0
+
+[[preset]]
+name = "Kick Box Scooped Out"
+tags = { type = ["kick"], genre = ["metal"], character = ["clicky"] }
+macros = [{ label = "Mud", param = "gain1" }, { label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 420.0
+gain1 = -8.0
+q1 = 2.5
+shape2 = 2.0
+freq2 = 5200.0
+gain2 = 4.0
+q2 = 1.6
+shape3 = 0.0
+freq3 = 35.0
+q3 = 0.71
+slope3 = 24.0
+output = 0.3
+
+[[preset]]
+name = "Snare Crack Lift"
+tags = { type = ["snare"], genre = ["pop"], character = ["crisp"] }
+macros = [{ label = "Body", param = "gain2" }, { label = "Presence", param = "gain4" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 85.0
+q1 = 0.71
+slope1 = 18.0
+shape2 = 2.0
+freq2 = 210.0
+gain2 = 2.0
+q2 = 1.2
+shape3 = 2.0
+freq3 = 900.0
+gain3 = -3.0
+q3 = 1.4
+shape4 = 2.0
+freq4 = 5200.0
+gain4 = 4.0
+q4 = 1.0
+output = 1.1
+
+[[preset]]
+name = "Snare Fat Body"
+tags = { type = ["snare"], genre = ["rock"], character = ["fat"] }
+macros = [{ label = "Body", param = "gain1" }, { label = "Highs", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 180.0
+gain1 = 4.0
+q1 = 1.1
+shape2 = 2.0
+freq2 = 650.0
+gain2 = -2.0
+q2 = 1.0
+shape3 = 3.0
+freq3 = 8000.0
+gain3 = 1.5
+q3 = 0.71
+output = -1.2
+
+[[preset]]
+name = "Snare Ring Notched"
+tags = { type = ["snare"], genre = ["funk"], character = ["dry"] }
+macros = [{ label = "Tone", param = "freq1" }, { label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 5.0
+freq1 = 228.0
+q1 = 12.0
+shape2 = 2.0
+freq2 = 6000.0
+gain2 = 3.0
+q2 = 1.2
+shape3 = 0.0
+freq3 = 70.0
+q3 = 0.71
+slope3 = 12.0
+output = 1.4
+
+[[preset]]
+name = "Snare Bright Pop"
+tags = { type = ["snare"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Body", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 7500.0
+gain1 = 5.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 240.0
+gain2 = -2.0
+q2 = 1.0
+shape3 = 0.0
+freq3 = 110.0
+q3 = 0.71
+slope3 = 24.0
+output = 2.6
+
+[[preset]]
+name = "Snare Dark And Heavy"
+tags = { type = ["snare"], genre = ["indie"], character = ["dark"] }
+macros = [{ label = "Highs", param = "gain1" }, { label = "Body", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 5500.0
+gain1 = -5.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 160.0
+gain2 = 3.0
+q2 = 1.4
+output = -0.6
+
+[[preset]]
+name = "Snare Ghost Note Clarity"
+tags = { type = ["snare"], genre = ["r&b"], character = ["detailed"] }
+macros = [{ label = "Presence", param = "gain2" }, { label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 140.0
+q1 = 0.71
+slope1 = 12.0
+shape2 = 2.0
+freq2 = 2800.0
+gain2 = 3.5
+q2 = 0.9
+shape3 = 2.0
+freq3 = 450.0
+gain3 = -3.0
+q3 = 1.2
+output = 3.6
+
+[[preset]]
+name = "Toms Weight And Stick"
+tags = { type = ["toms"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Body", param = "gain1" }, { label = "Presence", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 110.0
+gain1 = 3.0
+q1 = 1.2
+shape2 = 2.0
+freq2 = 500.0
+gain2 = -4.5
+q2 = 1.4
+shape3 = 2.0
+freq3 = 4500.0
+gain3 = 3.5
+q3 = 1.2
+shape4 = 0.0
+freq4 = 55.0
+q4 = 0.71
+slope4 = 18.0
+
+[[preset]]
+name = "Floor Tom Weight"
+tags = { type = ["toms"], genre = ["rock"], character = ["deep"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 85.0
+gain1 = 4.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 380.0
+gain2 = -3.5
+q2 = 1.3
+shape3 = 4.0
+freq3 = 9000.0
+q3 = 0.71
+slope3 = 12.0
+output = -1.3
+
+[[preset]]
+name = "Rack Tom Cleaned Up"
+tags = { type = ["toms"], genre = ["pop"], character = ["clean"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 90.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 600.0
+gain2 = -4.0
+q2 = 1.6
+shape3 = 2.0
+freq3 = 3500.0
+gain3 = 2.5
+q3 = 1.0
+output = 2.4
+
+[[preset]]
+name = "Toms Ring Held Back"
+tags = { type = ["toms"], genre = ["jazz"], character = ["natural"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 160.0
+gain1 = 0.0
+q1 = 3.0
+dynamics1 = 1.0
+threshold1 = -30.0
+range1 = -8.0
+ratio1 = 3.0
+attack1 = 20.0
+release1 = 300.0
+shape2 = 2.0
+freq2 = 2200.0
+gain2 = 2.0
+q2 = 0.8
+output = 0.3
+
+[[preset]]
+name = "Hats Crisp Not Harsh"
+tags = { type = ["hi-hat"], genre = ["pop"], character = ["crisp"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Air", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 320.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 3800.0
+gain2 = -2.5
+q2 = 1.5
+shape3 = 3.0
+freq3 = 11000.0
+gain3 = 3.0
+q3 = 0.71
+output = 5.8
+
+[[preset]]
+name = "Hats Thinned Out"
+tags = { type = ["hi-hat"], genre = ["house"], character = ["thin"] }
+macros = [{ label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 600.0
+q1 = 0.71
+slope1 = 36.0
+shape2 = 2.0
+freq2 = 8000.0
+gain2 = 1.5
+q2 = 1.0
+output = 7.6
+
+[[preset]]
+name = "Cymbals Glassy Air"
+tags = { type = ["cymbals"], genre = ["ambient"], character = ["open"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Low Cut", param = "freq2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 12000.0
+gain1 = 4.5
+q1 = 0.71
+shape2 = 0.0
+freq2 = 250.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 2.0
+freq3 = 2500.0
+gain3 = -2.0
+q3 = 1.0
+output = 4.8
+
+[[preset]]
+name = "Ride Ping Detail"
+tags = { type = ["cymbals"], genre = ["jazz"], character = ["detailed"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 5500.0
+gain1 = 3.5
+q1 = 2.2
+shape2 = 0.0
+freq2 = 200.0
+q2 = 0.71
+slope2 = 12.0
+shape3 = 2.0
+freq3 = 900.0
+gain3 = -2.0
+q3 = 0.8
+output = 4.5
+
+[[preset]]
+name = "Cymbal Wash Calmed"
+tags = { type = ["cymbals"], genre = ["rock"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 3600.0
+gain1 = 0.0
+q1 = 1.2
+dynamics1 = 1.0
+threshold1 = -34.0
+range1 = -6.0
+ratio1 = 4.0
+attack1 = 5.0
+release1 = 120.0
+shape2 = 0.0
+freq2 = 180.0
+q2 = 0.71
+slope2 = 12.0
+output = 4.5
+
+[[preset]]
+name = "Overheads Whole Kit Picture"
+tags = { type = ["overheads"], genre = ["rock"], character = ["natural"] }
+macros = [{ label = "Lows", param = "gain2" }, { label = "Air", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 60.0
+q1 = 0.71
+slope1 = 12.0
+shape2 = 1.0
+freq2 = 150.0
+gain2 = 1.5
+q2 = 0.71
+shape3 = 3.0
+freq3 = 10000.0
+gain3 = 2.0
+q3 = 0.71
+shape4 = 2.0
+freq4 = 450.0
+gain4 = -2.0
+q4 = 0.9
+output = 0.7
+
+[[preset]]
+name = "Overheads Cymbals Only"
+tags = { type = ["overheads"], genre = ["metal"], character = ["bright"] }
+macros = [{ label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 500.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 3000.0
+gain2 = -1.5
+q2 = 1.0
+shape3 = 3.0
+freq3 = 9000.0
+gain3 = 2.5
+q3 = 0.71
+output = 7.2
+
+[[preset]]
+name = "Room Mic Thick"
+tags = { type = ["room"], genre = ["indie"], character = ["fat"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 120.0
+gain1 = 3.5
+q1 = 0.71
+shape2 = 2.0
+freq2 = 800.0
+gain2 = -3.0
+q2 = 1.0
+shape3 = 4.0
+freq3 = 8000.0
+q3 = 0.71
+slope3 = 12.0
+output = -1.7
+
+[[preset]]
+name = "Room Mic Far Away"
+tags = { type = ["room"], genre = ["ambient"], character = ["distant"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 4500.0
+q1 = 0.71
+slope1 = 12.0
+shape2 = 0.0
+freq2 = 100.0
+q2 = 0.71
+slope2 = 12.0
+shape3 = 2.0
+freq3 = 1200.0
+gain3 = 2.0
+q3 = 0.7
+output = 2.9
+
+[[preset]]
+name = "Clap Snap"
+tags = { type = ["percussion"], genre = ["house"], character = ["snappy"] }
+macros = [{ label = "Presence", param = "gain2" }, { label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 200.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 1900.0
+gain2 = 4.0
+q2 = 1.2
+shape3 = 3.0
+freq3 = 9000.0
+gain3 = 2.0
+q3 = 0.71
+output = 3.9
+
+[[preset]]
+name = "Shaker Sparkle"
+tags = { type = ["percussion"], genre = ["latin"], character = ["open"] }
+macros = [{ label = "Air", param = "gain2" }, { label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 450.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 3.0
+freq2 = 10000.0
+gain2 = 4.0
+q2 = 0.71
+output = 6.3
+
+[[preset]]
+name = "Hand Drums Warm Skin"
+tags = { type = ["percussion"], genre = ["world"], character = ["warm"] }
+macros = [{ label = "Body", param = "gain1" }, { label = "Highs", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 200.0
+gain1 = 3.0
+q1 = 0.9
+shape2 = 2.0
+freq2 = 1000.0
+gain2 = -2.0
+q2 = 1.0
+shape3 = 3.0
+freq3 = 7000.0
+gain3 = 1.5
+q3 = 0.71
+output = -1.0
+
+[[preset]]
+name = "Breakbeat Knock"
+tags = { type = ["drum loop"], genre = ["hip-hop"], character = ["dusty"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Highs", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 90.0
+gain1 = 4.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 2000.0
+gain2 = 2.0
+q2 = 0.8
+shape3 = 4.0
+freq3 = 11000.0
+q3 = 0.71
+slope3 = 12.0
+output = -1.9
+
+[[preset]]
+name = "Drum Bus Punch Curve"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Presence", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 65.0
+gain1 = 2.5
+q1 = 1.0
+shape2 = 2.0
+freq2 = 400.0
+gain2 = -2.5
+q2 = 1.0
+shape3 = 2.0
+freq3 = 4000.0
+gain3 = 2.0
+q3 = 0.9
+shape4 = 3.0
+freq4 = 12000.0
+gain4 = 1.5
+q4 = 0.71
+output = -1.0
+
+[[preset]]
+name = "Drum Bus Low Mids Cleared"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["clean"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 320.0
+gain1 = -3.5
+q1 = 0.8
+shape2 = 0.0
+freq2 = 30.0
+q2 = 0.71
+slope2 = 24.0
+output = 0.8
+
+[[preset]]
+name = "Drum Bus Air Lift"
+tags = { type = ["drum bus"], genre = ["edm"], character = ["open"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 9000.0
+gain1 = 3.5
+q1 = 0.71
+shape2 = 0.0
+freq2 = 25.0
+q2 = 0.71
+slope2 = 24.0
+
+[[preset]]
+name = "Drum Bus Old Record"
+tags = { type = ["drum bus"], genre = ["soul"], character = ["vintage"] }
+macros = [{ label = "Highs", param = "gain1" }, { label = "Lows", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 7500.0
+q1 = 0.71
+slope1 = 12.0
+shape2 = 0.0
+freq2 = 70.0
+q2 = 0.71
+slope2 = 12.0
+shape3 = 2.0
+freq3 = 1200.0
+gain3 = 2.5
+q3 = 0.7
+output = 1.6
+
+[[preset]]
+name = "Drum Bus Heavy Floor"
+tags = { type = ["drum bus"], genre = ["metal"], character = ["heavy"] }
+macros = [{ label = "Lows", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 100.0
+gain1 = 3.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 700.0
+gain2 = -3.0
+q2 = 1.2
+shape3 = 2.0
+freq3 = 5000.0
+gain3 = 2.5
+q3 = 1.0
+output = -1.5
+
+[[preset]]
+name = "Bass DI Growl"
+tags = { type = ["bass"], genre = ["rock"], character = ["growling"] }
+macros = [{ label = "Presence", param = "gain2" }, { label = "Lows", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 80.0
+gain1 = 2.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 800.0
+gain2 = 3.5
+q2 = 1.2
+shape3 = 2.0
+freq3 = 250.0
+gain3 = -2.5
+q3 = 1.2
+shape4 = 0.0
+freq4 = 32.0
+q4 = 0.71
+slope4 = 24.0
+output = -0.5
+
+[[preset]]
+name = "Bass Finger Warmth"
+tags = { type = ["bass"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Highs", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 110.0
+gain1 = 2.5
+q1 = 0.71
+shape2 = 4.0
+freq2 = 5000.0
+q2 = 0.71
+slope2 = 12.0
+shape3 = 2.0
+freq3 = 400.0
+gain3 = -1.5
+q3 = 1.0
+output = -0.8
+
+[[preset]]
+name = "Bass Pick Definition"
+tags = { type = ["bass"], genre = ["punk"], character = ["defined"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1800.0
+gain1 = 4.0
+q1 = 1.3
+shape2 = 2.0
+freq2 = 300.0
+gain2 = -3.0
+q2 = 1.0
+shape3 = 0.0
+freq3 = 38.0
+q3 = 0.71
+slope3 = 24.0
+output = 0.6
+
+[[preset]]
+name = "Bass Mud Cleared"
+tags = { type = ["bass"], genre = ["pop"], character = ["clean"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 220.0
+gain1 = -4.5
+q1 = 1.4
+shape2 = 0.0
+freq2 = 35.0
+q2 = 0.71
+slope2 = 24.0
+shape3 = 2.0
+freq3 = 70.0
+gain3 = 1.5
+q3 = 1.0
+
+[[preset]]
+name = "Bass Slap Bright"
+tags = { type = ["bass"], genre = ["funk"], character = ["bright"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 4000.0
+gain1 = 4.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 500.0
+gain2 = -3.0
+q2 = 1.0
+shape3 = 2.0
+freq3 = 90.0
+gain3 = 2.0
+q3 = 1.2
+output = -0.9
+
+[[preset]]
+name = "Synth Bass Focus"
+tags = { type = ["synth bass"], genre = ["house"], character = ["focused"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 40.0
+q1 = 0.71
+slope1 = 36.0
+shape2 = 2.0
+freq2 = 300.0
+gain2 = -3.5
+q2 = 1.0
+shape3 = 4.0
+freq3 = 4500.0
+q3 = 0.71
+slope3 = 24.0
+output = 1.3
+
+[[preset]]
+name = "Reese Body Shaped"
+tags = { type = ["synth bass"], genre = ["drum and bass"], character = ["gritty"] }
+macros = [{ label = "Mud", param = "gain1" }, { label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 180.0
+gain1 = -3.0
+q1 = 1.0
+shape2 = 2.0
+freq2 = 1100.0
+gain2 = 3.0
+q2 = 1.4
+shape3 = 0.0
+freq3 = 30.0
+q3 = 0.71
+slope3 = 24.0
+output = 0.7
+
+[[preset]]
+name = "Sub Bass Clean Floor"
+tags = { type = ["sub bass"], genre = ["dubstep"], character = ["clean"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Highs", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 28.0
+q1 = 0.71
+slope1 = 36.0
+shape2 = 4.0
+freq2 = 200.0
+q2 = 0.71
+slope2 = 24.0
+output = 1.7
+
+[[preset]]
+name = "Acid Bass Bite"
+tags = { type = ["synth bass"], genre = ["techno"], character = ["aggressive"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1500.0
+gain1 = 4.0
+q1 = 2.0
+shape2 = 2.0
+freq2 = 90.0
+gain2 = -2.0
+q2 = 1.0
+shape3 = 3.0
+freq3 = 6000.0
+gain3 = 2.0
+q3 = 0.71
+output = 0.5
+
+[[preset]]
+name = "808 Speaker Ready"
+tags = { type = ["808"], genre = ["trap"], character = ["audible"] }
+macros = [{ label = "Presence", param = "gain1" }, { label = "Lows", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 850.0
+gain1 = 4.0
+q1 = 1.1
+shape2 = 1.0
+freq2 = 45.0
+gain2 = -2.0
+q2 = 0.71
+shape3 = 0.0
+freq3 = 22.0
+q3 = 0.71
+slope3 = 36.0
+
+[[preset]]
+name = "808 Low Shelf Boom"
+tags = { type = ["808"], genre = ["hip-hop"], character = ["booming"] }
+macros = [{ label = "Lows", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 60.0
+gain1 = 5.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 320.0
+gain2 = -3.0
+q2 = 1.2
+output = -1.1
+
+[[preset]]
+name = "808 Knock In The Mids"
+tags = { type = ["808"], genre = ["drill"], character = ["knocking"] }
+macros = [{ label = "Presence", param = "gain1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1200.0
+gain1 = 3.0
+q1 = 1.5
+shape2 = 2.0
+freq2 = 180.0
+gain2 = -2.5
+q2 = 1.1
+shape3 = 0.0
+freq3 = 25.0
+q3 = 0.71
+slope3 = 24.0
+output = 0.5
+
+[[preset]]
+name = "Upright Bass Wood"
+tags = { type = ["upright bass"], genre = ["jazz"], character = ["woody"] }
+macros = [{ label = "Body", param = "gain1" }, { label = "Highs", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 280.0
+gain1 = 2.5
+q1 = 0.9
+shape2 = 2.0
+freq2 = 120.0
+gain2 = -2.0
+q2 = 1.1
+shape3 = 3.0
+freq3 = 5000.0
+gain3 = 2.0
+q3 = 0.71
+
+[[preset]]
+name = "Double Bass Bow Air"
+tags = { type = ["upright bass"], genre = ["orchestral"], character = ["open"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 3500.0
+gain1 = 3.0
+q1 = 0.71
+shape2 = 0.0
+freq2 = 35.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 2.0
+freq3 = 600.0
+gain3 = -1.5
+q3 = 1.0
+
+[[preset]]
+name = "Clean Guitar Chime"
+tags = { type = ["electric guitar"], genre = ["indie"], character = ["chiming"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Low Cut", param = "freq2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 5500.0
+gain1 = 3.5
+q1 = 0.71
+shape2 = 0.0
+freq2 = 110.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 2.0
+freq3 = 400.0
+gain3 = -2.0
+q3 = 1.0
+output = 2.6
+
+[[preset]]
+name = "Clean Guitar Jazz Warmth"
+tags = { type = ["electric guitar"], genre = ["jazz"], character = ["warm"] }
+macros = [{ label = "Highs", param = "gain1" }, { label = "Body", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 5500.0
+q1 = 0.71
+slope1 = 12.0
+shape2 = 2.0
+freq2 = 250.0
+gain2 = 2.0
+q2 = 0.8
+output = -0.3
+
+[[preset]]
+name = "Crunch Guitar Mid Push"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["gritty"] }
+macros = [{ label = "Presence", param = "gain1" }, { label = "Low Cut", param = "freq2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1100.0
+gain1 = 3.0
+q1 = 0.9
+shape2 = 0.0
+freq2 = 90.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 4.0
+freq3 = 9000.0
+q3 = 0.71
+slope3 = 12.0
+output = 2.3
+
+[[preset]]
+name = "High Gain Fizz Cut"
+tags = { type = ["electric guitar"], genre = ["metal"], character = ["tight"] }
+macros = [{ label = "Highs", param = "gain1" }, { label = "Low Cut", param = "freq2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 7000.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 0.0
+freq2 = 100.0
+q2 = 0.71
+slope2 = 24.0
+shape3 = 2.0
+freq3 = 3000.0
+gain3 = -2.0
+q3 = 1.5
+output = 3.2
+
+[[preset]]
+name = "Metal Rhythm Scoop"
+tags = { type = ["electric guitar"], genre = ["metal"], character = ["scooped"] }
+macros = [{ label = "Mud", param = "gain1" }, { label = "Lows", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 650.0
+gain1 = -5.0
+q1 = 0.9
+shape2 = 2.0
+freq2 = 110.0
+gain2 = 2.5
+q2 = 1.2
+shape3 = 2.0
+freq3 = 4200.0
+gain3 = 2.0
+q3 = 1.0
+shape4 = 0.0
+freq4 = 70.0
+q4 = 0.71
+slope4 = 24.0
+output = 1.0
+
+[[preset]]
+name = "Lead Guitar Presence"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["present"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2500.0
+gain1 = 4.0
+q1 = 1.0
+shape2 = 0.0
+freq2 = 150.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 2.0
+freq3 = 500.0
+gain3 = -2.0
+q3 = 1.2
+output = 3.6
+
+[[preset]]
+name = "Guitar Amp Box Removed"
+tags = { type = ["electric guitar"], genre = ["blues"], character = ["open"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 500.0
+gain1 = -5.0
+q1 = 2.0
+shape2 = 3.0
+freq2 = 6000.0
+gain2 = 1.5
+q2 = 0.71
+
+[[preset]]
+name = "Acoustic Strum Sparkle"
+tags = { type = ["acoustic guitar"], genre = ["folk"], character = ["sparkling"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Low Cut", param = "freq2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 8000.0
+gain1 = 4.0
+q1 = 0.71
+shape2 = 0.0
+freq2 = 90.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 2.0
+freq3 = 250.0
+gain3 = -2.5
+q3 = 1.0
+output = 2.5
+
+[[preset]]
+name = "Acoustic Body Boom Fixed"
+tags = { type = ["acoustic guitar"], genre = ["country"], character = ["balanced"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 200.0
+gain1 = -4.5
+q1 = 1.3
+shape2 = 2.0
+freq2 = 3000.0
+gain2 = 2.0
+q2 = 1.0
+shape3 = 0.0
+freq3 = 70.0
+q3 = 0.71
+slope3 = 12.0
+output = 2.5
+
+[[preset]]
+name = "Acoustic Fingerstyle Close"
+tags = { type = ["acoustic guitar"], genre = ["folk"], character = ["intimate"] }
+macros = [{ label = "Body", param = "gain1" }, { label = "Air", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 320.0
+gain1 = 2.0
+q1 = 0.8
+shape2 = 3.0
+freq2 = 10000.0
+gain2 = 2.5
+q2 = 0.71
+output = -0.7
+
+[[preset]]
+name = "Nylon Strings Warm"
+tags = { type = ["acoustic guitar"], genre = ["latin"], character = ["warm"] }
+macros = [{ label = "Highs", param = "gain1" }, { label = "Body", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 6000.0
+gain1 = -2.5
+q1 = 0.71
+shape2 = 2.0
+freq2 = 220.0
+gain2 = 2.5
+q2 = 0.9
+shape3 = 0.0
+freq3 = 60.0
+q3 = 0.71
+slope3 = 12.0
+output = 0.4
+
+[[preset]]
+name = "Twelve String Shimmer"
+tags = { type = ["acoustic guitar"], genre = ["folk"], character = ["shimmering"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 7000.0
+gain1 = 5.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 1500.0
+gain2 = -2.0
+q2 = 1.0
+shape3 = 0.0
+freq3 = 120.0
+q3 = 0.71
+slope3 = 24.0
+output = 2.3
+
+[[preset]]
+name = "Slide Guitar Honk Tamed"
+tags = { type = ["electric guitar"], genre = ["blues"], character = ["smooth"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1000.0
+gain1 = -4.0
+q1 = 1.8
+shape2 = 2.0
+freq2 = 200.0
+gain2 = 1.5
+q2 = 1.0
+output = -0.3
+
+[[preset]]
+name = "Guitar Out Of The Vocal Way"
+tags = { type = ["electric guitar"], genre = ["pop"], character = ["tucked"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2800.0
+gain1 = -4.0
+q1 = 0.8
+shape2 = 0.0
+freq2 = 120.0
+q2 = 0.71
+slope2 = 18.0
+output = 3.5
+
+[[preset]]
+name = "Grand Piano Open Lid"
+tags = { type = ["piano"], genre = ["classical"], character = ["open"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Lows", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 9000.0
+gain1 = 3.0
+q1 = 0.71
+shape2 = 1.0
+freq2 = 100.0
+gain2 = 1.5
+q2 = 0.71
+shape3 = 2.0
+freq3 = 500.0
+gain3 = -1.5
+q3 = 0.8
+output = -0.7
+
+[[preset]]
+name = "Piano In A Pop Mix"
+tags = { type = ["piano"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 120.0
+q1 = 0.71
+slope1 = 18.0
+shape2 = 2.0
+freq2 = 3000.0
+gain2 = 3.0
+q2 = 1.0
+shape3 = 2.0
+freq3 = 300.0
+gain3 = -2.5
+q3 = 1.0
+output = 3.5
+
+[[preset]]
+name = "Piano Felt Softened"
+tags = { type = ["piano"], genre = ["ambient"], character = ["soft"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 4000.0
+q1 = 0.71
+slope1 = 12.0
+shape2 = 2.0
+freq2 = 200.0
+gain2 = 1.5
+q2 = 0.9
+
+[[preset]]
+name = "Upright Piano Honky"
+tags = { type = ["piano"], genre = ["country"], character = ["honky"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1300.0
+gain1 = 3.5
+q1 = 1.5
+shape2 = 0.0
+freq2 = 90.0
+q2 = 0.71
+slope2 = 12.0
+shape3 = 3.0
+freq3 = 8000.0
+gain3 = -2.0
+q3 = 0.71
+output = 2.2
+
+[[preset]]
+name = "Electric Piano Bell Tone"
+tags = { type = ["electric piano"], genre = ["soul"], character = ["bell-like"] }
+macros = [{ label = "Presence", param = "gain1" }, { label = "Lows", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2200.0
+gain1 = 3.0
+q1 = 1.2
+shape2 = 1.0
+freq2 = 150.0
+gain2 = 2.0
+q2 = 0.71
+output = -1.3
+
+[[preset]]
+name = "Electric Piano Bark"
+tags = { type = ["electric piano"], genre = ["funk"], character = ["barking"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 900.0
+gain1 = 4.0
+q1 = 1.2
+shape2 = 3.0
+freq2 = 5000.0
+gain2 = 1.5
+q2 = 0.71
+shape3 = 0.0
+freq3 = 70.0
+q3 = 0.71
+slope3 = 12.0
+output = 1.0
+
+[[preset]]
+name = "Organ Drawbar Clarity"
+tags = { type = ["organ"], genre = ["gospel"], character = ["clear"] }
+macros = [{ label = "Mud", param = "gain1" }, { label = "Highs", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 350.0
+gain1 = -3.0
+q1 = 1.0
+shape2 = 3.0
+freq2 = 5000.0
+gain2 = 2.0
+q2 = 0.71
+output = 0.3
+
+[[preset]]
+name = "Organ Rock Snarl"
+tags = { type = ["organ"], genre = ["rock"], character = ["snarling"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1600.0
+gain1 = 4.0
+q1 = 1.4
+shape2 = 0.0
+freq2 = 90.0
+q2 = 0.71
+slope2 = 18.0
+output = 2.0
+
+[[preset]]
+name = "Pad Out Of The Way"
+tags = { type = ["pad"], genre = ["pop"], character = ["tucked"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 250.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 2500.0
+gain2 = -3.0
+q2 = 0.7
+shape3 = 3.0
+freq3 = 10000.0
+gain3 = 2.0
+q3 = 0.71
+output = 5.4
+
+[[preset]]
+name = "Pad Warm Bed"
+tags = { type = ["pad"], genre = ["ambient"], character = ["warm"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 6000.0
+gain1 = -4.0
+q1 = 0.71
+shape2 = 1.0
+freq2 = 200.0
+gain2 = 2.0
+q2 = 0.71
+output = -1.2
+
+[[preset]]
+name = "Pad Halo On Top"
+tags = { type = ["pad"], genre = ["cinematic"], character = ["open"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 11000.0
+gain1 = 5.0
+q1 = 0.71
+shape2 = 0.0
+freq2 = 150.0
+q2 = 0.71
+slope2 = 18.0
+output = 3.1
+
+[[preset]]
+name = "Synth Lead Cut Through"
+tags = { type = ["synth lead"], genre = ["edm"], character = ["cutting"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2800.0
+gain1 = 4.5
+q1 = 1.0
+shape2 = 0.0
+freq2 = 180.0
+q2 = 0.71
+slope2 = 24.0
+shape3 = 2.0
+freq3 = 600.0
+gain3 = -2.0
+q3 = 1.0
+output = 4.0
+
+[[preset]]
+name = "Synth Lead Warm Mono"
+tags = { type = ["synth lead"], genre = ["synthwave"], character = ["warm"] }
+macros = [{ label = "Highs", param = "gain1" }, { label = "Body", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 6000.0
+q1 = 0.71
+slope1 = 12.0
+shape2 = 2.0
+freq2 = 400.0
+gain2 = 2.0
+q2 = 1.0
+
+[[preset]]
+name = "Pluck Snap"
+tags = { type = ["pluck"], genre = ["house"], character = ["snappy"] }
+macros = [{ label = "Presence", param = "gain1" }, { label = "Low Cut", param = "freq2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 3800.0
+gain1 = 3.5
+q1 = 1.4
+shape2 = 0.0
+freq2 = 200.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 3.0
+freq3 = 12000.0
+gain3 = 2.0
+q3 = 0.71
+output = 3.9
+
+[[preset]]
+name = "Pluck Soft Mallet"
+tags = { type = ["pluck"], genre = ["lo-fi"], character = ["soft"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 3500.0
+q1 = 0.71
+slope1 = 12.0
+shape2 = 2.0
+freq2 = 700.0
+gain2 = 2.0
+q2 = 0.9
+
+[[preset]]
+name = "Supersaw Wall Polished"
+tags = { type = ["supersaw"], genre = ["trance"], character = ["huge"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 9000.0
+gain1 = 3.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 350.0
+gain2 = -3.0
+q2 = 0.9
+shape3 = 0.0
+freq3 = 150.0
+q3 = 0.71
+slope3 = 18.0
+output = 4.3
+
+[[preset]]
+name = "Supersaw Harsh Edge Off"
+tags = { type = ["supersaw"], genre = ["edm"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 3200.0
+gain1 = 0.0
+q1 = 1.4
+dynamics1 = 1.0
+threshold1 = -28.0
+range1 = -6.0
+ratio1 = 4.0
+attack1 = 3.0
+release1 = 80.0
+shape2 = 0.0
+freq2 = 120.0
+q2 = 0.71
+slope2 = 12.0
+output = 3.1
+
+[[preset]]
+name = "Arp Sparkle On Top"
+tags = { type = ["arpeggio"], genre = ["trance"], character = ["sparkling"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 7000.0
+gain1 = 4.0
+q1 = 0.71
+shape2 = 0.0
+freq2 = 300.0
+q2 = 0.71
+slope2 = 24.0
+output = 4.6
+
+[[preset]]
+name = "Impact Low Weight"
+tags = { type = ["fx"], genre = ["cinematic"], character = ["huge"] }
+macros = [{ label = "Lows", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 60.0
+gain1 = 6.0
+q1 = 0.71
+shape2 = 4.0
+freq2 = 9000.0
+q2 = 0.71
+slope2 = 12.0
+output = -1.7
+
+[[preset]]
+name = "Strings Silk"
+tags = { type = ["strings"], genre = ["orchestral"], character = ["silky"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Mud", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 10000.0
+gain1 = 3.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 400.0
+gain2 = -2.0
+q2 = 0.8
+shape3 = 0.0
+freq3 = 60.0
+q3 = 0.71
+slope3 = 12.0
+output = 1.5
+
+[[preset]]
+name = "Solo Violin Rosin"
+tags = { type = ["strings"], genre = ["classical"], character = ["detailed"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 3500.0
+gain1 = 2.5
+q1 = 1.5
+shape2 = 2.0
+freq2 = 800.0
+gain2 = -1.5
+q2 = 1.0
+shape3 = 0.0
+freq3 = 180.0
+q3 = 0.71
+slope3 = 24.0
+output = 4.3
+
+[[preset]]
+name = "Cello Warm Depth"
+tags = { type = ["strings"], genre = ["cinematic"], character = ["deep"] }
+macros = [{ label = "Body", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 180.0
+gain1 = 3.0
+q1 = 0.9
+shape2 = 3.0
+freq2 = 7000.0
+gain2 = -2.0
+q2 = 0.71
+output = -1.0
+
+[[preset]]
+name = "Brass Section Bite"
+tags = { type = ["brass"], genre = ["funk"], character = ["biting"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1800.0
+gain1 = 3.5
+q1 = 1.0
+shape2 = 0.0
+freq2 = 90.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 3.0
+freq3 = 9000.0
+gain3 = 1.5
+q3 = 0.71
+output = 1.8
+
+[[preset]]
+name = "Brass Mellow Round"
+tags = { type = ["brass"], genre = ["jazz"], character = ["mellow"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 4500.0
+gain1 = -4.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 350.0
+gain2 = 2.0
+q2 = 0.9
+output = -0.3
+
+[[preset]]
+name = "Saxophone Reed Tamed"
+tags = { type = ["saxophone"], genre = ["jazz"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2400.0
+gain1 = 0.0
+q1 = 1.6
+dynamics1 = 1.0
+threshold1 = -30.0
+range1 = -5.0
+ratio1 = 4.0
+attack1 = 8.0
+release1 = 120.0
+shape2 = 0.0
+freq2 = 80.0
+q2 = 0.71
+slope2 = 12.0
+output = 1.9
+
+[[preset]]
+name = "Flute Breath Air"
+tags = { type = ["winds"], genre = ["world"], character = ["breathy"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 8000.0
+gain1 = 3.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 1000.0
+gain2 = -1.5
+q2 = 1.0
+shape3 = 0.0
+freq3 = 200.0
+q3 = 0.71
+slope3 = 24.0
+output = 4.2
+
+[[preset]]
+name = "Male Vocal Chest And Air"
+tags = { type = ["vocal"], genre = ["pop"], character = ["full"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Body", param = "gain2" }, { label = "Air", param = "gain4" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 85.0
+q1 = 0.71
+slope1 = 18.0
+shape2 = 2.0
+freq2 = 180.0
+gain2 = 2.0
+q2 = 1.0
+shape3 = 2.0
+freq3 = 450.0
+gain3 = -2.5
+q3 = 1.2
+shape4 = 3.0
+freq4 = 10000.0
+gain4 = 3.0
+q4 = 0.71
+output = 1.5
+
+[[preset]]
+name = "Male Vocal Rock Edge"
+tags = { type = ["vocal"], genre = ["rock"], character = ["edgy"] }
+macros = [{ label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 110.0
+q1 = 0.71
+slope1 = 18.0
+shape2 = 2.0
+freq2 = 2200.0
+gain2 = 3.5
+q2 = 1.0
+shape3 = 2.0
+freq3 = 350.0
+gain3 = -2.0
+q3 = 1.0
+output = 3.1
+
+[[preset]]
+name = "Male Vocal Low Crooner"
+tags = { type = ["vocal"], genre = ["jazz"], character = ["velvet"] }
+macros = [{ label = "Body", param = "gain1" }, { label = "Highs", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 150.0
+gain1 = 3.0
+q1 = 0.9
+shape2 = 3.0
+freq2 = 6000.0
+gain2 = -1.5
+q2 = 0.71
+shape3 = 0.0
+freq3 = 60.0
+q3 = 0.71
+slope3 = 12.0
+
+[[preset]]
+name = "Male Vocal Nasal Fixed"
+tags = { type = ["vocal"], genre = ["indie"], character = ["open"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1100.0
+gain1 = -4.0
+q1 = 2.0
+shape2 = 0.0
+freq2 = 90.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 3.0
+freq3 = 9000.0
+gain3 = 1.5
+q3 = 0.71
+output = 2.3
+
+[[preset]]
+name = "Male Vocal Boxy Room Fixed"
+tags = { type = ["vocal"], genre = ["folk"], character = ["clean"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 380.0
+gain1 = -4.5
+q1 = 1.8
+shape2 = 0.0
+freq2 = 100.0
+q2 = 0.71
+slope2 = 18.0
+output = 3.3
+
+[[preset]]
+name = "Female Vocal Silk Top"
+tags = { type = ["vocal"], genre = ["pop"], character = ["silky"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Low Cut", param = "freq2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 12000.0
+gain1 = 4.0
+q1 = 0.71
+shape2 = 0.0
+freq2 = 120.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 2.0
+freq3 = 3000.0
+gain3 = -1.5
+q3 = 1.2
+output = 2.9
+
+[[preset]]
+name = "Female Vocal Breathy Close"
+tags = { type = ["vocal"], genre = ["r&b"], character = ["breathy"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Body", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 9000.0
+gain1 = 3.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 250.0
+gain2 = 1.5
+q2 = 0.9
+shape3 = 2.0
+freq3 = 900.0
+gain3 = -2.0
+q3 = 1.0
+output = -0.5
+
+[[preset]]
+name = "Female Vocal Belt Smoothed"
+tags = { type = ["vocal"], genre = ["soul"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2800.0
+gain1 = 0.0
+q1 = 1.3
+dynamics1 = 1.0
+threshold1 = -26.0
+range1 = -5.0
+ratio1 = 4.0
+attack1 = 5.0
+release1 = 100.0
+shape2 = 0.0
+freq2 = 110.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 3.0
+freq3 = 10000.0
+gain3 = 2.0
+q3 = 0.71
+output = 2.7
+
+[[preset]]
+name = "Female Vocal Thin Fixed"
+tags = { type = ["vocal"], genre = ["indie"], character = ["full"] }
+macros = [{ label = "Body", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 220.0
+gain1 = 3.0
+q1 = 0.8
+shape2 = 0.0
+freq2 = 90.0
+q2 = 0.71
+slope2 = 12.0
+shape3 = 2.0
+freq3 = 4500.0
+gain3 = -1.5
+q3 = 1.0
+output = 0.9
+
+[[preset]]
+name = "Female Vocal Shrill Tamed"
+tags = { type = ["vocal"], genre = ["country"], character = ["tamed"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 3400.0
+gain1 = -3.5
+q1 = 1.6
+shape2 = 2.0
+freq2 = 1200.0
+gain2 = 1.5
+q2 = 0.8
+shape3 = 0.0
+freq3 = 120.0
+q3 = 0.71
+slope3 = 18.0
+output = 3.1
+
+[[preset]]
+name = "Rap Vocal Upfront"
+tags = { type = ["vocal"], genre = ["hip-hop"], character = ["upfront"] }
+macros = [{ label = "Presence", param = "gain2" }, { label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 100.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 3500.0
+gain2 = 3.5
+q2 = 1.0
+shape3 = 2.0
+freq3 = 300.0
+gain3 = -3.0
+q3 = 1.2
+output = 2.9
+
+[[preset]]
+name = "Rap Vocal Deep Weight"
+tags = { type = ["vocal"], genre = ["trap"], character = ["heavy"] }
+macros = [{ label = "Body", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 140.0
+gain1 = 3.0
+q1 = 1.0
+shape2 = 3.0
+freq2 = 8000.0
+gain2 = 2.0
+q2 = 0.71
+shape3 = 2.0
+freq3 = 600.0
+gain3 = -2.0
+q3 = 1.0
+output = -1.1
+
+[[preset]]
+name = "Rap Ad Libs Phone Side"
+tags = { type = ["vocal"], genre = ["hip-hop"], character = ["thin"] }
+macros = [{ label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 500.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 4.0
+freq2 = 5000.0
+q2 = 0.71
+slope2 = 24.0
+shape3 = 2.0
+freq3 = 1500.0
+gain3 = 4.0
+q3 = 1.2
+output = 8.9
+
+[[preset]]
+name = "Rap Vocal Clear Diction"
+tags = { type = ["vocal"], genre = ["hip-hop"], character = ["clear"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 5000.0
+gain1 = 3.0
+q1 = 1.4
+shape2 = 2.0
+freq2 = 250.0
+gain2 = -2.5
+q2 = 1.0
+shape3 = 0.0
+freq3 = 80.0
+q3 = 0.71
+slope3 = 18.0
+output = 2.5
+
+[[preset]]
+name = "Backing Vocals Tucked"
+tags = { type = ["backing vocals"], genre = ["pop"], character = ["tucked"] }
+macros = [{ label = "Presence", param = "gain1" }, { label = "Low Cut", param = "freq2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2800.0
+gain1 = -3.0
+q1 = 0.9
+shape2 = 0.0
+freq2 = 180.0
+q2 = 0.71
+slope2 = 24.0
+shape3 = 3.0
+freq3 = 11000.0
+gain3 = 2.0
+q3 = 0.71
+output = 4.5
+
+[[preset]]
+name = "Backing Vocals Light Stack"
+tags = { type = ["backing vocals"], genre = ["r&b"], character = ["open"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 10000.0
+gain1 = 5.0
+q1 = 0.71
+shape2 = 0.0
+freq2 = 200.0
+q2 = 0.71
+slope2 = 24.0
+shape3 = 2.0
+freq3 = 500.0
+gain3 = -2.0
+q3 = 1.0
+output = 4.3
+
+[[preset]]
+name = "Backing Vocals Gang Shout"
+tags = { type = ["backing vocals"], genre = ["punk"], character = ["raw"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1500.0
+gain1 = 3.0
+q1 = 1.0
+shape2 = 0.0
+freq2 = 150.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 4.0
+freq3 = 10000.0
+q3 = 0.71
+slope3 = 12.0
+output = 3.8
+
+[[preset]]
+name = "Harmonies Warm Blend"
+tags = { type = ["backing vocals"], genre = ["country"], character = ["warm"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 5000.0
+gain1 = -2.5
+q1 = 0.71
+shape2 = 2.0
+freq2 = 300.0
+gain2 = 1.5
+q2 = 0.9
+shape3 = 0.0
+freq3 = 120.0
+q3 = 0.71
+slope3 = 12.0
+output = 2.7
+
+[[preset]]
+name = "Choir Warm Pad"
+tags = { type = ["choir"], genre = ["cinematic"], character = ["warm"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 7000.0
+q1 = 0.71
+slope1 = 12.0
+shape2 = 1.0
+freq2 = 180.0
+gain2 = 2.0
+q2 = 0.71
+output = -1.1
+
+[[preset]]
+name = "Podcast Voice Broadcast"
+tags = { type = ["spoken voice"], genre = ["podcast"], character = ["broadcast"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Body", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 80.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 150.0
+gain2 = 2.5
+q2 = 1.0
+shape3 = 2.0
+freq3 = 3000.0
+gain3 = 2.5
+q3 = 1.2
+shape4 = 2.0
+freq4 = 500.0
+gain4 = -2.0
+q4 = 1.0
+output = 1.0
+
+[[preset]]
+name = "Podcast Voice Laptop Mic"
+tags = { type = ["spoken voice"], genre = ["podcast"], character = ["repaired"] }
+macros = [{ label = "Body", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 200.0
+gain1 = 4.0
+q1 = 0.8
+shape2 = 0.0
+freq2 = 70.0
+q2 = 0.71
+slope2 = 18.0
+shape3 = 2.0
+freq3 = 2500.0
+gain3 = -3.0
+q3 = 1.2
+shape4 = 3.0
+freq4 = 8000.0
+gain4 = 2.0
+q4 = 0.71
+output = -0.3
+
+[[preset]]
+name = "Podcast Guest Over Phone"
+tags = { type = ["spoken voice"], genre = ["podcast"], character = ["clear"] }
+macros = [{ label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 250.0
+q1 = 0.71
+slope1 = 18.0
+shape2 = 2.0
+freq2 = 1800.0
+gain2 = 3.0
+q2 = 0.9
+shape3 = 4.0
+freq3 = 7000.0
+q3 = 0.71
+slope3 = 18.0
+output = 5.7
+
+[[preset]]
+name = "Podcast Plosives Under"
+tags = { type = ["spoken voice"], genre = ["podcast"], character = ["controlled"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 150.0
+gain1 = 0.0
+q1 = 0.71
+dynamics1 = 1.0
+threshold1 = -26.0
+range1 = -9.0
+ratio1 = 4.0
+attack1 = 1.0
+release1 = 80.0
+shape2 = 0.0
+freq2 = 60.0
+q2 = 0.71
+slope2 = 18.0
+output = 3.4
+
+[[preset]]
+name = "Voice Over Deep Trailer"
+tags = { type = ["voice-over"], genre = ["film"], character = ["deep"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 120.0
+gain1 = 4.0
+q1 = 0.71
+shape2 = 2.0
+freq2 = 4000.0
+gain2 = 2.5
+q2 = 1.0
+shape3 = 2.0
+freq3 = 700.0
+gain3 = -2.0
+q3 = 1.2
+output = -2.3
+
+[[preset]]
+name = "Voice Over Clean Narration"
+tags = { type = ["voice-over"], genre = ["film"], character = ["neutral"] }
+macros = [{ label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 75.0
+q1 = 0.71
+slope1 = 18.0
+shape2 = 2.0
+freq2 = 350.0
+gain2 = -1.5
+q2 = 1.0
+shape3 = 3.0
+freq3 = 9000.0
+gain3 = 1.5
+q3 = 0.71
+output = 2.1
+
+[[preset]]
+name = "Dialogue Location Clean Up"
+tags = { type = ["dialogue"], genre = ["film"], character = ["repaired"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Highs", param = "gain3" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 100.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 250.0
+gain2 = -2.5
+q2 = 1.0
+shape3 = 4.0
+freq3 = 12000.0
+q3 = 0.71
+slope3 = 12.0
+output = 3.8
+
+[[preset]]
+name = "Dialogue Lav Mic Opened"
+tags = { type = ["dialogue"], genre = ["film"], character = ["open"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 5000.0
+gain1 = 3.5
+q1 = 0.71
+shape2 = 2.0
+freq2 = 800.0
+gain2 = -2.0
+q2 = 1.2
+shape3 = 0.0
+freq3 = 90.0
+q3 = 0.71
+slope3 = 18.0
+output = 1.8
+
+[[preset]]
+name = "Vocal Harsh Spots Spectral"
+tags = { type = ["vocal"], genre = ["pop"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 3000.0
+gain1 = 0.0
+q1 = 0.6
+dynamics1 = 2.0
+threshold1 = -36.0
+range1 = -8.0
+ratio1 = 3.0
+attack1 = 2.0
+release1 = 60.0
+shape2 = 0.0
+freq2 = 100.0
+q2 = 0.71
+slope2 = 18.0
+output = 2.6
+
+[[preset]]
+name = "Vocal Mud Only When Loud"
+tags = { type = ["vocal"], genre = ["rock"], character = ["clean"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 300.0
+gain1 = 0.0
+q1 = 1.2
+dynamics1 = 1.0
+threshold1 = -24.0
+range1 = -6.0
+ratio1 = 4.0
+attack1 = 15.0
+release1 = 200.0
+shape2 = 0.0
+freq2 = 100.0
+q2 = 0.71
+slope2 = 18.0
+output = 3.2
+
+[[preset]]
+name = "Master Gentle Air"
+tags = { type = ["mastering"], genre = ["pop"], character = ["open"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 14000.0
+gain1 = 2.0
+q1 = 0.71
+shape2 = 0.0
+freq2 = 20.0
+q2 = 0.71
+slope2 = 36.0
+
+[[preset]]
+name = "Master Low End Tightened"
+tags = { type = ["mastering"], genre = ["edm"], character = ["tight"] }
+macros = [{ label = "Low Cut", param = "freq1" }, { label = "Lows", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 28.0
+q1 = 0.71
+slope1 = 36.0
+shape2 = 2.0
+freq2 = 55.0
+gain2 = 1.0
+q2 = 1.2
+shape3 = 2.0
+freq3 = 220.0
+gain3 = -1.5
+q3 = 0.8
+
+[[preset]]
+name = "Master Mid Scoop Gentle"
+tags = { type = ["mastering"], genre = ["rock"], character = ["open"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 700.0
+gain1 = -2.0
+q1 = 0.5
+output = 0.4
+
+[[preset]]
+name = "Master Warmth Tilt"
+tags = { type = ["mastering"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Tilt", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 7.0
+freq1 = 1000.0
+gain1 = -2.0
+q1 = 0.71
+output = -0.8
+
+[[preset]]
+name = "Master Bright Tilt"
+tags = { type = ["mastering"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Tilt", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 7.0
+freq1 = 900.0
+gain1 = 2.5
+q1 = 0.71
+output = 0.8
+
+[[preset]]
+name = "Master Mud Cleared"
+tags = { type = ["mastering"], genre = ["hip-hop"], character = ["clean"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 250.0
+gain1 = -2.0
+q1 = 0.9
+shape2 = 3.0
+freq2 = 12000.0
+gain2 = 1.0
+q2 = 0.71
+output = 0.5
+
+[[preset]]
+name = "Master Harshness Shelved"
+tags = { type = ["mastering"], genre = ["rock"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 3500.0
+gain1 = 0.0
+q1 = 0.9
+dynamics1 = 1.0
+threshold1 = -30.0
+range1 = -3.0
+ratio1 = 2.0
+attack1 = 10.0
+release1 = 150.0
+shape2 = 0.0
+freq2 = 22.0
+q2 = 0.71
+slope2 = 24.0
+
+[[preset]]
+name = "Master Linear Phase Polish"
+tags = { type = ["mastering"], genre = ["classical"], character = ["transparent"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Lows", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 12000.0
+gain1 = 1.5
+q1 = 0.71
+shape2 = 1.0
+freq2 = 60.0
+gain2 = 1.0
+q2 = 0.71
+shape3 = 2.0
+freq3 = 3000.0
+gain3 = -0.8
+q3 = 0.7
+phase_mode = 2.0
+resolution = 2.0
+output = -0.3
+
+[[preset]]
+name = "Master Loud Genre Curve"
+tags = { type = ["mastering"], genre = ["trap"], character = ["hyped"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Air", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 55.0
+gain1 = 3.0
+q1 = 0.71
+shape2 = 3.0
+freq2 = 11000.0
+gain2 = 3.0
+q2 = 0.71
+shape3 = 2.0
+freq3 = 400.0
+gain3 = -2.0
+q3 = 0.8
+output = -0.5
+
+[[preset]]
+name = "Mix Bus Clarity"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["clear"] }
+macros = [{ label = "Mud", param = "gain1" }, { label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 300.0
+gain1 = -1.5
+q1 = 0.8
+shape2 = 2.0
+freq2 = 4000.0
+gain2 = 1.0
+q2 = 0.7
+output = 0.3
+
+[[preset]]
+name = "Mix Bus Analog Warmth"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["warm"] }
+macros = [{ label = "Lows", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 100.0
+gain1 = 1.5
+q1 = 0.71
+shape2 = 3.0
+freq2 = 15000.0
+gain2 = -1.5
+q2 = 0.71
+character = 1.0
+output = -0.7
+
+[[preset]]
+name = "Mix Bus Sub Cleanup"
+tags = { type = ["mix bus"], genre = ["edm"], character = ["tight"] }
+macros = [{ label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 32.0
+q1 = 0.71
+slope1 = 48.0
+shape2 = 2.0
+freq2 = 4500.0
+gain2 = 1.0
+q2 = 0.6
+
+[[preset]]
+name = "Mid Side Wide Air"
+tags = { type = ["mid/side"], genre = ["pop"], character = ["wide"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 8000.0
+gain1 = 4.0
+q1 = 0.71
+place1 = 4.0
+
+[[preset]]
+name = "Mid Side Mono Lows"
+tags = { type = ["mid/side"], genre = ["edm"], character = ["focused"] }
+macros = [{ label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 150.0
+q1 = 0.71
+slope1 = 24.0
+place1 = 4.0
+
+[[preset]]
+name = "Mid Side Centre Focus"
+tags = { type = ["mid/side"], genre = ["hip-hop"], character = ["focused"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2500.0
+gain1 = 2.5
+q1 = 0.9
+place1 = 3.0
+shape2 = 2.0
+freq2 = 2500.0
+gain2 = -2.0
+q2 = 0.9
+place2 = 4.0
+
+[[preset]]
+name = "Mid Side Vocal Space"
+tags = { type = ["mid/side"], genre = ["pop"], character = ["spacious"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 3000.0
+gain1 = -3.0
+q1 = 0.8
+place1 = 4.0
+shape2 = 3.0
+freq2 = 10000.0
+gain2 = 2.0
+q2 = 0.71
+place2 = 4.0
+
+[[preset]]
+name = "Mid Side Side Mud Cleared"
+tags = { type = ["mid/side"], genre = ["rock"], character = ["clean"] }
+macros = [{ label = "Mud", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 300.0
+gain1 = -4.0
+q1 = 0.8
+place1 = 4.0
+shape2 = 0.0
+freq2 = 90.0
+q2 = 0.71
+slope2 = 12.0
+place2 = 4.0
+
+[[preset]]
+name = "Mid Side Kick And Bass Centre"
+tags = { type = ["mid/side"], genre = ["house"], character = ["solid"] }
+macros = [{ label = "Lows", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 90.0
+gain1 = 2.0
+q1 = 0.71
+place1 = 3.0
+shape2 = 0.0
+freq2 = 200.0
+q2 = 0.71
+slope2 = 24.0
+place2 = 4.0
+output = -0.9
+
+[[preset]]
+name = "Mid Side Mastering Width"
+tags = { type = ["mid/side"], genre = ["any"], character = ["wide"] }
+macros = [{ label = "Air", param = "gain1" }, { label = "Low Cut", param = "freq2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 5000.0
+gain1 = 2.5
+q1 = 0.71
+place1 = 4.0
+shape2 = 0.0
+freq2 = 120.0
+q2 = 0.71
+slope2 = 12.0
+place2 = 4.0
+shape3 = 2.0
+freq3 = 250.0
+gain3 = -1.0
+q3 = 0.8
+place3 = 3.0
+output = 0.3
+
+[[preset]]
+name = "Mid Side Narrow Highs"
+tags = { type = ["mid/side"], genre = ["lo-fi"], character = ["narrow"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 6000.0
+gain1 = -6.0
+q1 = 0.71
+place1 = 4.0
+
+[[preset]]
+name = "Mid Side Dark Centre Wide Top"
+tags = { type = ["mid/side"], genre = ["ambient"], character = ["wide"] }
+macros = [{ label = "Air", param = "gain2" }, { label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 7000.0
+gain1 = -3.0
+q1 = 0.71
+place1 = 3.0
+shape2 = 3.0
+freq2 = 7000.0
+gain2 = 4.0
+q2 = 0.71
+place2 = 4.0
+
+[[preset]]
+name = "Mid Side Mic Pair Opened"
+tags = { type = ["mid/side"], genre = ["classical"], character = ["open"] }
+macros = [{ label = "Air", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1200.0
+gain1 = 2.5
+q1 = 0.6
+place1 = 4.0
+shape2 = 0.0
+freq2 = 70.0
+q2 = 0.71
+slope2 = 12.0
+place2 = 4.0
+input_format = 1.0
+output = -2.5
+
+[[preset]]
+name = "Dynamic De-Harsh Presence"
+tags = { type = ["dynamic"], genre = ["any"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 3000.0
+gain1 = 0.0
+q1 = 1.2
+dynamics1 = 1.0
+threshold1 = -30.0
+range1 = -6.0
+ratio1 = 4.0
+attack1 = 3.0
+release1 = 90.0
+
+[[preset]]
+name = "Dynamic Low Mid Mud Control"
+tags = { type = ["dynamic"], genre = ["any"], character = ["clean"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 200.0
+gain1 = 0.0
+q1 = 1.4
+dynamics1 = 1.0
+threshold1 = -32.0
+range1 = -8.0
+ratio1 = 4.0
+attack1 = 20.0
+release1 = 250.0
+output = 1.1
+
+[[preset]]
+name = "Dynamic Boom Catcher"
+tags = { type = ["dynamic"], genre = ["hip-hop"], character = ["controlled"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 110.0
+gain1 = 0.0
+q1 = 0.71
+dynamics1 = 1.0
+threshold1 = -20.0
+range1 = -6.0
+ratio1 = 4.0
+attack1 = 5.0
+release1 = 150.0
+output = 1.6
+
+[[preset]]
+name = "Dynamic S Band"
+tags = { type = ["dynamic"], genre = ["pop"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }, { label = "Tone", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 6800.0
+gain1 = 0.0
+q1 = 2.0
+dynamics1 = 1.0
+threshold1 = -36.0
+range1 = -9.0
+ratio1 = 6.0
+attack1 = 1.0
+release1 = 50.0
+
+[[preset]]
+name = "Dynamic Presence When Quiet"
+tags = { type = ["dynamic"], genre = ["podcast"], character = ["present"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2800.0
+gain1 = 0.0
+q1 = 0.9
+dynamics1 = 1.0
+threshold1 = -30.0
+range1 = 5.0
+ratio1 = 3.0
+attack1 = 20.0
+release1 = 300.0
+trigger1 = 1.0
+output = -0.3
+
+[[preset]]
+name = "Dynamic Air When Quiet"
+tags = { type = ["dynamic"], genre = ["ambient"], character = ["open"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 9000.0
+gain1 = 0.0
+q1 = 0.71
+dynamics1 = 1.0
+threshold1 = -42.0
+range1 = 5.0
+ratio1 = 2.0
+attack1 = 30.0
+release1 = 400.0
+trigger1 = 1.0
+
+[[preset]]
+name = "Dynamic Bass Note Evener"
+tags = { type = ["dynamic"], genre = ["funk"], character = ["even"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 90.0
+gain1 = 0.0
+q1 = 1.4
+dynamics1 = 1.0
+threshold1 = -18.0
+range1 = -6.0
+ratio1 = 4.0
+attack1 = 10.0
+release1 = 120.0
+shape2 = 2.0
+freq2 = 160.0
+gain2 = 0.0
+q2 = 1.4
+dynamics2 = 1.0
+threshold2 = -20.0
+range2 = -5.0
+ratio2 = 4.0
+attack2 = 10.0
+release2 = 120.0
+output = 0.8
+
+[[preset]]
+name = "Spectral Resonance Smoother"
+tags = { type = ["spectral"], genre = ["any"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 2500.0
+gain1 = 0.0
+q1 = 0.35
+dynamics1 = 2.0
+threshold1 = -62.0
+range1 = -9.0
+ratio1 = 3.0
+attack1 = 3.0
+release1 = 70.0
+spectral_density = 70.0
+output = 0.7
+
+[[preset]]
+name = "Spectral Cymbal Tamer"
+tags = { type = ["spectral"], genre = ["rock"], character = ["smooth"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 6000.0
+gain1 = 0.0
+q1 = 0.71
+dynamics1 = 2.0
+threshold1 = -64.0
+range1 = -8.0
+ratio1 = 3.0
+attack1 = 2.0
+release1 = 80.0
+output = 0.3
+
+[[preset]]
+name = "Spectral Low Mid Unclouded"
+tags = { type = ["spectral"], genre = ["pop"], character = ["clear"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 350.0
+gain1 = 0.0
+q1 = 0.6
+dynamics1 = 2.0
+threshold1 = -56.0
+range1 = -7.0
+ratio1 = 2.5
+attack1 = 10.0
+release1 = 150.0
+spectral_density = 40.0
+output = 1.6
+
+[[preset]]
+name = "Spectral Ring Hunter"
+tags = { type = ["spectral"], genre = ["film"], character = ["repaired"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 1200.0
+gain1 = 0.0
+q1 = 0.3
+dynamics1 = 2.0
+threshold1 = -45.0
+range1 = -10.0
+ratio1 = 4.0
+attack1 = 5.0
+release1 = 120.0
+spectral_density = 85.0
+output = 1.0
+
+[[preset]]
+name = "Dynamic Kick Duck In Bass"
+tags = { type = ["dynamic"], genre = ["house"], character = ["pumping"] }
+macros = [{ label = "Depth", param = "range1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 60.0
+gain1 = 0.0
+q1 = 1.2
+dynamics1 = 1.0
+threshold1 = -26.0
+range1 = -7.0
+ratio1 = 4.0
+attack1 = 1.0
+release1 = 90.0
+shape2 = 0.0
+freq2 = 30.0
+q2 = 0.71
+slope2 = 24.0
+output = 1.8
+
+[[preset]]
+name = "Hum Remover 50 Hz"
+tags = { type = ["repair"], genre = ["film"], character = ["clean"] }
+macros = [{ label = "Hum", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 5.0
+freq1 = 50.0
+q1 = 14.0
+shape2 = 5.0
+freq2 = 100.0
+q2 = 14.0
+shape3 = 5.0
+freq3 = 150.0
+q3 = 14.0
+shape4 = 5.0
+freq4 = 200.0
+q4 = 14.0
+on5 = 1.0
+shape5 = 5.0
+freq5 = 250.0
+q5 = 14.0
+output = 1.1
+
+[[preset]]
+name = "Hum Remover 60 Hz"
+tags = { type = ["repair"], genre = ["film"], character = ["clean"] }
+macros = [{ label = "Hum", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 5.0
+freq1 = 60.0
+q1 = 14.0
+shape2 = 5.0
+freq2 = 120.0
+q2 = 14.0
+shape3 = 5.0
+freq3 = 180.0
+q3 = 14.0
+shape4 = 5.0
+freq4 = 240.0
+q4 = 14.0
+on5 = 1.0
+shape5 = 5.0
+freq5 = 300.0
+q5 = 14.0
+output = 0.8
+
+[[preset]]
+name = "Rumble Removed"
+tags = { type = ["repair"], genre = ["any"], character = ["clean"] }
+macros = [{ label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 45.0
+q1 = 0.71
+slope1 = 48.0
+
+[[preset]]
+name = "Subsonic Guard"
+tags = { type = ["repair"], genre = ["any"], character = ["transparent"] }
+macros = [{ label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 22.0
+q1 = 0.71
+slope1 = 72.0
+
+[[preset]]
+name = "Hiss Shelved Down"
+tags = { type = ["repair"], genre = ["any"], character = ["quiet"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 9000.0
+gain1 = -5.0
+q1 = 0.71
+
+[[preset]]
+name = "Brickwall Above 16k"
+tags = { type = ["repair"], genre = ["broadcast"], character = ["controlled"] }
+macros = [{ label = "Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 16000.0
+q1 = 0.71
+slope1 = 96.0
+
+[[preset]]
+name = "Whistle Notched Out"
+tags = { type = ["repair"], genre = ["film"], character = ["repaired"] }
+macros = [{ label = "Tone", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 5.0
+freq1 = 3100.0
+q1 = 18.0
+
+[[preset]]
+name = "Telephone Line"
+tags = { type = ["character"], genre = ["any"], character = ["lo-fi"] }
+macros = [{ label = "Tone", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 6.0
+freq1 = 1400.0
+q1 = 0.9
+shape2 = 0.0
+freq2 = 350.0
+q2 = 0.71
+slope2 = 24.0
+shape3 = 4.0
+freq3 = 3400.0
+q3 = 0.71
+slope3 = 24.0
+output = 15.5
+
+[[preset]]
+name = "AM Radio Box"
+tags = { type = ["character"], genre = ["any"], character = ["vintage"] }
+macros = [{ label = "Tone", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 6.0
+freq1 = 1100.0
+q1 = 0.6
+shape2 = 2.0
+freq2 = 1800.0
+gain2 = 4.0
+q2 = 1.5
+output = 10.7
+
+[[preset]]
+name = "Megaphone Shout"
+tags = { type = ["character"], genre = ["punk"], character = ["aggressive"] }
+macros = [{ label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 700.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 2.0
+freq2 = 2000.0
+gain2 = 8.0
+q2 = 1.6
+shape3 = 4.0
+freq3 = 4500.0
+q3 = 0.71
+slope3 = 24.0
+output = 8.7
+
+[[preset]]
+name = "Small Speaker Check"
+tags = { type = ["character"], genre = ["any"], character = ["thin"] }
+macros = [{ label = "Low Cut", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 0.0
+freq1 = 220.0
+q1 = 0.71
+slope1 = 36.0
+shape2 = 4.0
+freq2 = 9000.0
+q2 = 0.71
+slope2 = 12.0
+shape3 = 2.0
+freq3 = 1000.0
+gain3 = 2.0
+q3 = 0.8
+output = 5.1
+
+[[preset]]
+name = "Walkie Talkie"
+tags = { type = ["character"], genre = ["film"], character = ["crushed"] }
+macros = [{ label = "Tone", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 6.0
+freq1 = 1800.0
+q1 = 1.4
+shape2 = 0.0
+freq2 = 500.0
+q2 = 0.71
+slope2 = 48.0
+shape3 = 4.0
+freq3 = 3000.0
+q3 = 0.71
+slope3 = 48.0
+character = 2.0
+output = 17.9
+
+[[preset]]
+name = "Next Room Party"
+tags = { type = ["character"], genre = ["house"], character = ["muffled"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 600.0
+q1 = 0.71
+slope1 = 24.0
+shape2 = 1.0
+freq2 = 100.0
+gain2 = 3.0
+q2 = 0.71
+output = -0.9
+
+[[preset]]
+name = "Underwater"
+tags = { type = ["character"], genre = ["cinematic"], character = ["submerged"] }
+macros = [{ label = "Highs", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 4.0
+freq1 = 350.0
+q1 = 0.71
+slope1 = 36.0
+shape2 = 2.0
+freq2 = 200.0
+gain2 = 4.0
+q2 = 1.5
+
+[[preset]]
+name = "Hollow Notches"
+tags = { type = ["character"], genre = ["experimental"], character = ["hollow"] }
+macros = [{ label = "Tone", param = "freq1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 5.0
+freq1 = 400.0
+q1 = 4.0
+shape2 = 5.0
+freq2 = 1250.0
+q2 = 4.0
+shape3 = 5.0
+freq3 = 3900.0
+q3 = 4.0
+output = 0.4
+
+[[preset]]
+name = "Old Tape Curve"
+tags = { type = ["character"], genre = ["lo-fi"], character = ["vintage"] }
+macros = [{ label = "Highs", param = "gain2" }, { label = "Lows", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 90.0
+gain1 = 2.5
+q1 = 1.2
+shape2 = 3.0
+freq2 = 10000.0
+gain2 = -6.0
+q2 = 0.71
+shape3 = 0.0
+freq3 = 40.0
+q3 = 0.71
+slope3 = 12.0
+character = 1.0
+output = -0.4
+
+[[preset]]
+name = "Boxy Demo Sound"
+tags = { type = ["character"], genre = ["indie"], character = ["boxy"] }
+macros = [{ label = "Presence", param = "gain1" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 2.0
+freq1 = 500.0
+gain1 = 6.0
+q1 = 1.4
+shape2 = 3.0
+freq2 = 6000.0
+gain2 = -4.0
+q2 = 0.71
+output = -0.7
+
+[[preset]]
+name = "Parallel Bright Blend"
+tags = { type = ["character"], genre = ["rock"], character = ["bright"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 3.0
+freq1 = 5000.0
+gain1 = 10.0
+q1 = 0.71
+shape2 = 0.0
+freq2 = 200.0
+q2 = 0.71
+slope2 = 12.0
+mix = 40.0
+output = 1.9
+
+[[preset]]
+name = "Smile Curve Gentle"
+tags = { type = ["character"], genre = ["edm"], character = ["hyped"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Highs", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 100.0
+gain1 = 3.5
+q1 = 0.71
+shape2 = 3.0
+freq2 = 8000.0
+gain2 = 3.5
+q2 = 0.71
+shape3 = 2.0
+freq3 = 1000.0
+gain3 = -2.0
+q3 = 0.6
+output = -1.8
+
+[[preset]]
+name = "Gentle Vintage Console"
+tags = { type = ["character"], genre = ["rock"], character = ["warm"] }
+macros = [{ label = "Lows", param = "gain1" }, { label = "Presence", param = "gain2" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+shape1 = 1.0
+freq1 = 100.0
+gain1 = 1.5
+q1 = 0.71
+shape2 = 2.0
+freq2 = 3000.0
+gain2 = 1.5
+q2 = 0.6
+shape3 = 4.0
+freq3 = 18000.0
+q3 = 0.71
+slope3 = 6.0
+character = 1.0
+bell_q = 2.0
+output = -0.7

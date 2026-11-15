@@ -14,7 +14,7 @@
 //! ```toml
 //! [library]
 //! device = "sub"            # a roster type id, or a name of its own for a chain
-//! category = "low-end"      # which test phrase, and which loudness window
+//! category = "low-end"      # which test phrase, and which loudness window (phrase::of)
 //! # chain = ["sub", "width"]   # only for a library of chains: the devices, in order
 //!
 //! [[preset]]
@@ -58,6 +58,24 @@ pub const FILES: &[(&str, &str)] = &[
     ("sub", include_str!("../presets/sub.toml")),
     ("width", include_str!("../presets/width.toml")),
     ("pair", include_str!("../presets/pair.toml")),
+    // ⛔ Phase M12 (TASK-634): ten devices' libraries, composed and level-matched by
+    // `scripts/presets/m12-libraries.mjs`.
+    ("eq", include_str!("../presets/eq.toml")),
+    ("resonance", include_str!("../presets/resonance.toml")),
+    ("compressor", include_str!("../presets/compressor.toml")),
+    (
+        "bus_compressor",
+        include_str!("../presets/bus_compressor.toml"),
+    ),
+    ("limiter", include_str!("../presets/limiter.toml")),
+    ("multiband", include_str!("../presets/multiband.toml")),
+    ("de_esser", include_str!("../presets/de_esser.toml")),
+    ("gate", include_str!("../presets/gate.toml")),
+    ("smart_gate", include_str!("../presets/smart_gate.toml")),
+    (
+        "transient_shaper",
+        include_str!("../presets/transient_shaper.toml"),
+    ),
 ];
 
 /// What can be wrong with a library.
@@ -126,6 +144,11 @@ impl fmt::Display for FactoryError {
 }
 
 /// ⛔ **Which test phrase a library is rendered through, and which loudness window it keeps.**
+///
+/// ⚠ Each window is its own phrase's integrated loudness ± [`gate::WINDOW_LU`] (rule 2), so a
+/// library is level-matched to the material its devices are for. The four Phase M12 added
+/// (TASK-634) sit at: Mix −18.5 LUFS, Master −13.5 LUFS, Vocal −17.6 LUFS, Drums −21.8 LUFS
+/// (`gate::tests::each_phrase_sits_where_its_window_says`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Category {
@@ -133,6 +156,17 @@ pub enum Category {
     LowEnd,
     /// A pad, a pluck and drums, both sides: what a stereo device is for ([`phrase::stereo`]).
     Stereo,
+    /// A whole song's parts at mix level — drums, bass, chords and a sung line: what an EQ, a
+    /// compressor or a resonance tamer on a track or a bus is for ([`phrase::mix`]).
+    Mix,
+    /// The same mix finished hot, peaking at −1 dBFS: what a limiter is for ([`phrase::master`]).
+    Master,
+    /// A sung line alone, its sibilants hard against its vowels: what a de-esser is for
+    /// ([`phrase::vocal`]).
+    Vocal,
+    /// A drum kit in a room — ghost notes, tom tails, a crash and the room's own noise between the
+    /// hits: what a gate and a transient shaper are for ([`phrase::drums`]).
+    Drums,
 }
 
 /// A preset's description, so the browser can be searched.
