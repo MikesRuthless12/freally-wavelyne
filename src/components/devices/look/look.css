@@ -96,6 +96,12 @@
   padding: 0;
 }
 
+/* The panel's own tools (Suggest, Recipe) under a look face: on its grid, nothing below them. */
+.wavelyne-device-body:has(> .wavelyne-look-face) > .wavelyne-device-tools {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-2);
+}
+
 /* ⛔⛔ **The chain's slots keep their width** (TASK-099's rule: the cards do not shrink, the chain
    scrolls). A wide panel open in one slot squeezed every other slot under its card, and the
    cards were drawn over one another. */
@@ -108,10 +114,10 @@
 .wavelyne-look-face {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   inline-size: 60rem;
   box-sizing: border-box;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-2);
 }
 
 /* The head: what the device is at the start, its switches at the end. */
@@ -199,6 +205,15 @@
 
 .wavelyne-look-cell[data-size='card'] .wavelyne-look-label {
   min-block-size: 15px;
+}
+
+/* ⚠ A face's head and main row name their controls on one line (28 px holds a tempo switch). */
+.wavelyne-look-head .wavelyne-look-label {
+  min-block-size: 18px;
+}
+
+.wavelyne-look-main .wavelyne-look-label {
+  min-block-size: 28px;
 }
 
 /* ⛔ A control's name: the control type — 12 px, Title Case, never under the control. */
@@ -671,8 +686,8 @@
 }
 
 .wavelyne-look-section {
-  min-block-size: 7.5rem;
-  padding: var(--space-3);
+  min-block-size: 7rem;
+  padding: var(--space-2) var(--space-3);
   border-radius: 7px;
   background: var(--kit-chassis-2);
   box-shadow: inset 0 1px 0 var(--kit-lit-edge);
