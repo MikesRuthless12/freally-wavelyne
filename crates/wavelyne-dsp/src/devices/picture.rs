@@ -58,7 +58,10 @@ const WARM: usize = 4_096;
 /// ⛔ **Whether a device's answer is echoes** — a delay's discrete repeats, each found and
 /// measured; a reverb's is a dense tail, drawn as its energy alone.
 fn echoes(type_id: &str) -> bool {
-    matches!(type_id, "delay" | "tape_echo" | "pitch_delay" | "ducking_delay")
+    matches!(
+        type_id,
+        "delay" | "tape_echo" | "pitch_delay" | "ducking_delay"
+    )
 }
 
 /// ⛔ **How long each device's picture may run**, seconds, at most: a reverb's long tail, a
@@ -329,6 +332,7 @@ fn render(device: &mut dyn StockDevice, tempo_bpm: f64, longest: f64) -> Steps {
     let mut done = 0;
     // ⚠ Stopped early once a whole second has stayed 90 dB under the loudest step.
     let mut quiet_steps = 0;
+    let mut loudest = 0.0_f64;
     while done < total {
         buffer.fill(0.0);
         if done == 0 {
@@ -347,15 +351,23 @@ fn render(device: &mut dyn StockDevice, tempo_bpm: f64, longest: f64) -> Steps {
             }
             in_step += 1;
             if in_step == STEP {
-                let loudest = steps.loudest();
-                for side in 0..CHANNELS {
-                    steps.whole[side].push(step[side]);
-                    for band in 0..3 {
-                        steps.bands[side][band].push(step_bands[side][band]);
+                for ((whole, bands), (energy, parts)) in steps
+                    .whole
+                    .iter_mut()
+                    .zip(steps.bands.iter_mut())
+                    .zip(step.iter().zip(step_bands.iter()))
+                {
+                    whole.push(*energy);
+                    for (lane, part) in bands.iter_mut().zip(parts) {
+                        lane.push(*part);
                     }
                 }
                 let now = step[0].max(step[1]);
-                quiet_steps = if loudest > 0.0 && now < loudest * 1e-9 {
+                // ⚠ The loudest so far, kept as it goes: asking every step for it again was a
+                // pass over every step before it, a millisecond at a time.
+                let before = loudest;
+                loudest = loudest.max(now);
+                quiet_steps = if before > 0.0 && now < before * 1e-9 {
                     quiet_steps + 1
                 } else {
                     0
