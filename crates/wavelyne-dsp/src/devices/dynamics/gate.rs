@@ -48,7 +48,9 @@
 //! ⛔ **Patents**: gates, expanders and duckers with hysteresis, hold and look-ahead are hardware
 //! practice since the early 1980s (`patents-M12-M14.md`: clear).
 
-use super::{expansion_below_db, ms_to_samples, MAX_LOOKAHEAD_MS};
+use super::{
+    coefficient, expansion_below_db, finite, hold_finite, ms_to_samples, MAX_LOOKAHEAD_MS,
+};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::envelope::{Detection, Follower};
@@ -234,15 +236,6 @@ impl GateSettings {
                 .min(self.lift_cap()),
             GateStyle::Duck => self.floor_db - if open { 0.0 } else { closed },
         }
-    }
-}
-
-/// The one-pole coefficient for `seconds` — the old `Wavelyne Gate`'s expression exactly.
-fn coefficient(seconds: f64, sample_rate: f64) -> f64 {
-    if seconds <= 0.0 {
-        0.0
-    } else {
-        (-1.0 / (seconds * sample_rate)).exp()
     }
 }
 
@@ -667,12 +660,7 @@ impl KeyFilter {
 /// ⛔ A key's sample, silence where it is not a number (a broken key is one silent sample —
 /// `Wavelyne Ducker`'s 425.2) or past its end.
 pub(crate) fn key_sample(lane: &[f64], index: usize) -> f64 {
-    let sample = lane.get(index).copied().unwrap_or(0.0);
-    if sample.is_finite() {
-        sample
-    } else {
-        0.0
-    }
+    finite(lane.get(index).copied().unwrap_or(0.0))
 }
 
 /// Left and right to mid and side.
@@ -868,6 +856,7 @@ impl Gate {
 
     /// ⛔⛔ **One block, keyed by `key` when there is one.**
     fn run(&mut self, block: &mut Block<'_>, key: Option<[&[f64]; CHANNELS]>) {
+        hold_finite(&mut block.lanes);
         let law = GateLaw::new(self.settings(), self.sample_rate);
         for lane in &mut self.lanes {
             lane.hear_through(&law);

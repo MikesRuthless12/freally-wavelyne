@@ -39,8 +39,8 @@ use super::detect::{
 };
 use super::key_eq::{KeyBandSettings, KeyEq, KEY_BANDS};
 use super::{
-    expansion_above_db, expansion_below_db, gain_reduction_db, guard_clip, ms_to_samples,
-    upward_gain_db, Sidechain,
+    expansion_above_db, expansion_below_db, finite, gain_reduction_db, guard_clip, key_sample,
+    ms_to_samples, upward_gain_db, Sidechain,
 };
 use crate::device::{Block, Context, DeviceSpec, StockDevice, TimedNote, CHANNELS, READINGS};
 use crate::devices::drive::OversamplerBank;
@@ -1291,8 +1291,12 @@ impl Compressor {
         match plan.law.post {
             Post::None => {}
             Post::Opto => {
+                // ⚠ The cell lets go of a reduction; a lift above the threshold (Upward
+                // Expansion) is no reduction, so it passes the cell as the curve answered it —
+                // the face draws it, and the other styles all give it.
                 let law = lane.opto_law;
-                gain = -lane.opto.process(-gain, &law);
+                let reduced = -lane.opto.process(-gain, &law);
+                gain = if gain > 0.0 { reduced + gain } else { reduced };
             }
             Post::Tube => {
                 if gain < lane.shaped {
@@ -1321,6 +1325,100 @@ impl Compressor {
         }
         lane.gain_db = gain;
         gain
+    }
+
+    /// ⛔ **What every style sets once a block**: the side-chain's high-pass and EQ, and the
+    /// make-up, input, output and dry gains the smoothers glide to.
+    fn set_block(&mut self, plan: &Plan) {
+        let rate = self.sample_rate;
+        self.sidechain
+            .set(self.params.get(SIDECHAIN_HPF), None, rate);
+        let bands = self.key_bands();
+        self.key_eq.set(&bands, rate);
+        self.makeup.set(level::from_db(plan.makeup_total_db()));
+        self.input.set(level::from_db(plan.input_db));
+        self.output.set(level::from_db(plan.output_db));
+        self.dry_level.set(Self::dry_gain(plan.dry_db));
+    }
+
+    /// ⛔ **What the side-chain hears at frame `at` of the host's block** — every style's, the
+    /// three-band one's included. The notes up to `at` are heard first. The tempo pulse and the
+    /// held notes are a level of their own, past the filters; otherwise the key (Trigger Key,
+    /// when there is one), the fed-back OUTPUT (a style fed back) or the input `towards`,
+    /// trimmed and through the high-pass and the side-chain EQ.
+    fn hear(
+        &mut self,
+        plan: &Plan,
+        notes: &[TimedNote],
+        context: &Context<'_>,
+        at: usize,
+        keyed: Option<[f64; CHANNELS]>,
+        towards: [f64; CHANNELS],
+    ) -> [f64; CHANNELS] {
+        while let Some(note) = notes.get(self.note_cursor) {
+            if (note.frame as usize) > at {
+                break;
+            }
+            self.notes.hear(note.message);
+            self.note_cursor += 1;
+        }
+        let level = match plan.trigger {
+            2 => self
+                .pulse
+                .level(context, at, plan.pulse_period, plan.pulse_length),
+            3 => {
+                if self.notes.any() {
+                    1.0
+                } else {
+                    0.0
+                }
+            }
+            _ => {
+                let source = match (plan.trigger, keyed) {
+                    (1, Some(keyed)) => keyed,
+                    _ if plan.feedback => self.last_out,
+                    _ => towards,
+                };
+                let trimmed = [
+                    source[0] * plan.sidechain_gain,
+                    source[1] * plan.sidechain_gain,
+                ];
+                return self.key_eq.process(self.sidechain.filter(trimmed));
+            }
+        };
+        [level, level]
+    }
+
+    /// ⛔ **The block's readings**: the detector's level and the threshold in force as the
+    /// style has them, the rest as every style reads them.
+    #[allow(clippy::cast_possible_truncation)]
+    fn write_readings(
+        &mut self,
+        plan: &Plan,
+        detector_db: f64,
+        threshold_db: f64,
+        key_peak: f64,
+        gain_max: f64,
+        clipped: bool,
+    ) {
+        let makeup_db = level::to_db(self.makeup.now());
+        let readings = &mut self.readings;
+        readings[face::reading::DETECTOR_DB] = detector_db as f32;
+        readings[face::reading::THRESHOLD_DB] = threshold_db as f32;
+        readings[face::reading::RATIO] = if plan.curve.ratio.is_finite() {
+            plan.curve.ratio as f32
+        } else {
+            RATIO_INFINITE_READING
+        };
+        readings[face::reading::KNEE_DB] = plan.curve.knee as f32;
+        readings[face::reading::MAKEUP_DB] = makeup_db as f32;
+        readings[face::reading::KEY_DB] = level::to_db(key_peak) as f32;
+        readings[face::reading::GAIN_MAX_DB] = if gain_max.is_finite() {
+            gain_max as f32
+        } else {
+            0.0
+        };
+        readings[face::reading::CLIP] = if clipped { 1.0 } else { 0.0 };
     }
 
     /// ⛔⛔ **ONE CHUNK, NO LONGER THAN `max_block`.** `offset` is where it starts in the
@@ -1386,10 +1484,7 @@ impl Compressor {
             self.dry_align[channel].set_delay(round_trip);
             self.listen[channel].set_delay(audio_delay + round_trip - detector_delay);
         }
-        self.sidechain
-            .set(self.params.get(SIDECHAIN_HPF), None, rate);
-        let bands = self.key_bands();
-        self.key_eq.set(&bands, rate);
+        self.set_block(&plan);
         if link_filter_on {
             let band = match plan.link_filter {
                 1 => Band::high_pass(200.0, core::f64::consts::FRAC_1_SQRT_2),
@@ -1401,10 +1496,6 @@ impl Compressor {
                 filter.set_coefficients(coefficients);
             }
         }
-        self.makeup.set(level::from_db(plan.makeup_total_db()));
-        self.input.set(level::from_db(plan.input_db));
-        self.output.set(level::from_db(plan.output_db));
-        self.dry_level.set(Self::dry_gain(plan.dry_db));
 
         let mut gain_min = f64::INFINITY;
         let mut gain_max = f64::NEG_INFINITY;
@@ -1428,45 +1519,11 @@ impl Compressor {
             ];
             let keyed = key.map(|[key_left, key_right]| {
                 [
-                    self.key_delay[0].tick(finite(key_left.get(index).copied().unwrap_or(0.0))),
-                    self.key_delay[1].tick(finite(key_right.get(index).copied().unwrap_or(0.0))),
+                    self.key_delay[0].tick(key_sample(key_left, index)),
+                    self.key_delay[1].tick(key_sample(key_right, index)),
                 ]
             });
-            // Notes up to this frame.
-            while let Some(note) = notes.get(self.note_cursor) {
-                if (note.frame as usize) > offset + index {
-                    break;
-                }
-                self.notes.hear(note.message);
-                self.note_cursor += 1;
-            }
-            // ⛔ What the detector hears. Feed-back reads the OUTPUT; a key reads the key; the
-            // tempo and the notes are a level of their own, past the filters.
-            let synthetic = match plan.trigger {
-                2 => Some(self.pulse.level(
-                    context,
-                    offset + index,
-                    plan.pulse_period,
-                    plan.pulse_length,
-                )),
-                3 => Some(if self.notes.any() { 1.0 } else { 0.0 }),
-                _ => None,
-            };
-            let filtered = synthetic.map_or_else(
-                || {
-                    let source = match (plan.trigger, keyed) {
-                        (1, Some(keyed)) => keyed,
-                        _ if plan.feedback => self.last_out,
-                        _ => towards,
-                    };
-                    let trimmed = [
-                        source[0] * plan.sidechain_gain,
-                        source[1] * plan.sidechain_gain,
-                    ];
-                    self.key_eq.process(self.sidechain.filter(trimmed))
-                },
-                |level| [level, level],
-            );
+            let filtered = self.hear(&plan, notes, context, offset + index, keyed, towards);
             self.heard[0][index] = filtered[0];
             self.heard[1][index] = filtered[1];
             key_peak = key_peak.max(filtered[0].abs()).max(filtered[1].abs());
@@ -1635,25 +1692,7 @@ impl Compressor {
         } else {
             0.0
         };
-        #[allow(clippy::cast_possible_truncation)]
-        {
-            self.readings[face::reading::DETECTOR_DB] = loudest as f32;
-            self.readings[face::reading::THRESHOLD_DB] = threshold_now as f32;
-            self.readings[face::reading::RATIO] = if plan.curve.ratio.is_finite() {
-                plan.curve.ratio as f32
-            } else {
-                RATIO_INFINITE_READING
-            };
-            self.readings[face::reading::KNEE_DB] = plan.curve.knee as f32;
-            self.readings[face::reading::MAKEUP_DB] = level::to_db(self.makeup.now()) as f32;
-            self.readings[face::reading::KEY_DB] = level::to_db(key_peak) as f32;
-            self.readings[face::reading::GAIN_MAX_DB] = if gain_max.is_finite() {
-                gain_max as f32
-            } else {
-                0.0
-            };
-            self.readings[face::reading::CLIP] = if clipped { 1.0 } else { 0.0 };
-        }
+        self.write_readings(&plan, loudest, threshold_now, key_peak, gain_max, clipped);
     }
 
     /// ⛔ **The output stage every style shares**: the make-up (and its balance), the mix and the
@@ -1744,14 +1783,7 @@ impl Compressor {
             self.dry_align[channel].set_delay(latency);
             self.listen[channel].set_delay(latency);
         }
-        self.sidechain
-            .set(self.params.get(SIDECHAIN_HPF), None, rate);
-        let bands = self.key_bands();
-        self.key_eq.set(&bands, rate);
-        self.makeup.set(level::from_db(plan.makeup_total_db()));
-        self.input.set(level::from_db(plan.input_db));
-        self.output.set(level::from_db(plan.output_db));
-        self.dry_level.set(Self::dry_gain(plan.dry_db));
+        self.set_block(plan);
         let ms_lanes = plan.channel_mode == 1;
         let mut key_peak = 0.0_f64;
         for index in 0..frames {
@@ -1763,42 +1795,12 @@ impl Compressor {
             self.held_dry[0][index] = raw[0];
             self.held_dry[1][index] = raw[1];
             let towards = [raw[0] * input_gain, raw[1] * input_gain];
-            while let Some(note) = notes.get(self.note_cursor) {
-                if (note.frame as usize) > offset + index {
-                    break;
-                }
-                self.notes.hear(note.message);
-                self.note_cursor += 1;
-            }
-            // ⛔ The side-chain, as every style hears it (feed-forward: the engine's bands read
-            // their own input, never an output).
-            let synthetic = match plan.trigger {
-                2 => Some(self.pulse.level(
-                    context,
-                    offset + index,
-                    plan.pulse_period,
-                    plan.pulse_length,
-                )),
-                3 => Some(if self.notes.any() { 1.0 } else { 0.0 }),
-                _ => None,
-            };
-            let filtered = synthetic.map_or_else(
-                || {
-                    let source = match (plan.trigger, key) {
-                        (1, Some([key_left, key_right])) => [
-                            finite(key_left.get(index).copied().unwrap_or(0.0)),
-                            finite(key_right.get(index).copied().unwrap_or(0.0)),
-                        ],
-                        _ => towards,
-                    };
-                    let trimmed = [
-                        source[0] * plan.sidechain_gain,
-                        source[1] * plan.sidechain_gain,
-                    ];
-                    self.key_eq.process(self.sidechain.filter(trimmed))
-                },
-                |level| [level, level],
-            );
+            // ⛔ The side-chain, as every style hears it (feed-forward: the style's law is never
+            // fed back, so the engine's bands read their own input, never an output).
+            let keyed = key.map(|[key_left, key_right]| {
+                [key_sample(key_left, index), key_sample(key_right, index)]
+            });
+            let filtered = self.hear(plan, notes, context, offset + index, keyed, towards);
             self.heard[0][index] = filtered[0];
             self.heard[1][index] = filtered[1];
             key_peak = key_peak.max(filtered[0].abs()).max(filtered[1].abs());
@@ -1844,26 +1846,15 @@ impl Compressor {
             .copied()
             .fold(f64::NEG_INFINITY, f64::max);
         self.last_reduction_db = self.three_band.reduction_db();
-        #[allow(clippy::cast_possible_truncation)]
-        {
-            let key_db = level::to_db(key_peak) as f32;
-            self.readings[face::reading::DETECTOR_DB] = key_db;
-            self.readings[face::reading::THRESHOLD_DB] = plan.curve.threshold as f32;
-            self.readings[face::reading::RATIO] = if plan.curve.ratio.is_finite() {
-                plan.curve.ratio as f32
-            } else {
-                RATIO_INFINITE_READING
-            };
-            self.readings[face::reading::KNEE_DB] = plan.curve.knee as f32;
-            self.readings[face::reading::MAKEUP_DB] = level::to_db(self.makeup.now()) as f32;
-            self.readings[face::reading::KEY_DB] = key_db;
-            self.readings[face::reading::GAIN_MAX_DB] = if gain_max.is_finite() {
-                gain_max as f32
-            } else {
-                0.0
-            };
-            self.readings[face::reading::CLIP] = if clipped { 1.0 } else { 0.0 };
-        }
+        let key_db = level::to_db(key_peak);
+        self.write_readings(
+            plan,
+            key_db,
+            plan.curve.threshold,
+            key_peak,
+            gain_max,
+            clipped,
+        );
     }
 
     /// ⛔ **The whole block**, in chunks the buffers were sized for.
@@ -1899,16 +1890,6 @@ impl Compressor {
             self.notes.hear(note.message);
             self.note_cursor += 1;
         }
-    }
-}
-
-/// ⛔ A sample the detector and the lines can hold: anything not finite is silence, so one bad
-/// sample from upstream is one bad sample and never a follower that answers NaN for ever.
-fn finite(sample: f64) -> f64 {
-    if sample.is_finite() {
-        sample
-    } else {
-        0.0
     }
 }
 
@@ -3147,6 +3128,35 @@ mod tests {
             (down - -10.0).abs() < 0.5,
             "ten under a 1:2 expander: {down:.2}"
         );
+    }
+
+    /// ⛔ Review of M12 (slice 4): the optical cell let go of reductions only, so in the Opto
+    /// styles Upward Expansion did nothing while the face drew it. Peak and feed-forward, so the
+    /// level read is the one the Flexible test above reads.
+    #[test]
+    fn the_opto_styles_give_the_upward_expansion_the_face_draws() {
+        for style in [(CELL, 1.0), (STYLE, 6.0)] {
+            let up = steady_gain(
+                compressor(&[
+                    (RATIO, 1.0),
+                    (THRESHOLD, -30.0),
+                    (KNEE, 0.0),
+                    (UPWARD_EXPANSION, 50.0),
+                    (SENSE, 0.0),
+                    (TOPOLOGY, 0.0),
+                    style,
+                    (ATTACK, 0.1),
+                ])
+                .as_mut(),
+                -20.0,
+            );
+            // The cell's own knee and detector set the size (Slow Opto: RMS, an 18 dB knee);
+            // before the fix it was nothing at all.
+            assert!(
+                up > 1.0,
+                "{style:?}: the lift was {up:.2} dB; the curve lifts it"
+            );
+        }
     }
 
     #[test]

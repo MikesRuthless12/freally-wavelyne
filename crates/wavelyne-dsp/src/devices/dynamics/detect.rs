@@ -6,6 +6,7 @@
 //! its release time (the programme release), or shapes the gain the one gain computer answered
 //! (the optical cell). The ballistics a producer sets on a panel are still `Follower`'s.
 
+use super::coefficient;
 use crate::device::Context;
 use crate::filter::{flush_denormal, OnePole};
 
@@ -98,7 +99,7 @@ pub(super) struct ProgramRelease {
 impl ProgramRelease {
     /// Ready for `sample_rate`. ⚠ Allocates nothing.
     pub(super) fn prepare(&mut self, sample_rate: f64) {
-        self.peak_fall = (-1.0 / (CREST_WINDOW_S * sample_rate)).exp();
+        self.peak_fall = coefficient(CREST_WINDOW_S, sample_rate);
         self.mean_square = OnePole::from_time(CREST_WINDOW_S, sample_rate);
         self.long = LONG_PASSAGE_S * sample_rate;
         self.reset();
@@ -233,14 +234,10 @@ impl OptoCell {
     /// Set its law for `sample_rate`. ⚠ No allocation; per block.
     pub(super) fn set(&mut self, law: &OptoLaw, sample_rate: f64) {
         self.rate = sample_rate.max(1.0);
-        self.attack_k = if law.attack_s > 0.0 {
-            (-1.0 / (law.attack_s * self.rate)).exp()
-        } else {
-            0.0
-        };
-        self.fast_k = (-1.0 / (law.fast_s.max(1e-6) * self.rate)).exp();
-        self.charge_k = (-1.0 / (law.charge_s.max(1e-6) * self.rate)).exp();
-        self.forget_k = (-1.0 / (law.forget_s.max(1e-6) * self.rate)).exp();
+        self.attack_k = coefficient(law.attack_s, self.rate);
+        self.fast_k = coefficient(law.fast_s.max(1e-6), self.rate);
+        self.charge_k = coefficient(law.charge_s.max(1e-6), self.rate);
+        self.forget_k = coefficient(law.forget_s.max(1e-6), self.rate);
     }
 
     /// Empty it.
@@ -260,7 +257,7 @@ impl OptoCell {
     /// the cell gives.
     pub(super) fn process(&mut self, target: f64, law: &OptoLaw) -> f64 {
         let target = target.max(0.0);
-        let slow_k = (-1.0 / (law.slow_at(self.memory).max(1e-6) * self.rate)).exp();
+        let slow_k = coefficient(law.slow_at(self.memory).max(1e-6), self.rate);
         let fall = |part: f64, k: f64| {
             let k = if target >= part { self.attack_k } else { k };
             flush_denormal(k.mul_add(part - target, target))

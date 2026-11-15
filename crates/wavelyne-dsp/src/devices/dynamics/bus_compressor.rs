@@ -27,7 +27,7 @@
 
 use super::colour::{CircuitVoice, ColourStage, EvenColour, Noise};
 use super::detect::{release_between, ProgramRelease};
-use super::{gain_reduction_db, Sidechain};
+use super::{finite, gain_reduction_db, key_sample, Sidechain};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{Params, Smoothed};
 use crate::envelope::{Detection, Follower};
@@ -509,10 +509,9 @@ impl BusCompressor {
             let output = self.output.advance();
             let inputs = [finite(left[index]), finite(right[index])];
             let source = match key {
-                Some([key_left, key_right]) if keyed => [
-                    finite(key_left.get(index).copied().unwrap_or(0.0)),
-                    finite(key_right.get(index).copied().unwrap_or(0.0)),
-                ],
+                Some([key_left, key_right]) if keyed => {
+                    [key_sample(key_left, index), key_sample(key_right, index)]
+                }
                 _ if feedback => self.last_out,
                 _ => inputs,
             };
@@ -671,15 +670,6 @@ impl BusCompressor {
             self.readings[reading::RATIO] = ratio_now as f32;
             self.readings[reading::GAIN_DB] = self.last_gain_db as f32;
         }
-    }
-}
-
-/// ⛔ A sample the detector can hold: anything not finite is silence.
-fn finite(sample: f64) -> f64 {
-    if sample.is_finite() {
-        sample
-    } else {
-        0.0
     }
 }
 

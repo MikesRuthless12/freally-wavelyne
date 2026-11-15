@@ -54,7 +54,9 @@ mod envelope;
 #[cfg(test)]
 mod tests;
 
-use super::{gain_reduction_db, ms_to_samples, MAX_LOOKAHEAD_MS};
+use super::{
+    coefficient, gain_reduction_db, hold_finite, key_sample, ms_to_samples, MAX_LOOKAHEAD_MS,
+};
 use crate::crossover::{
     band_curve, linear_frame, BandFrames, CurveShape, FrameWork, Slope, Tree, MAX_BANDS,
     MAX_CORNERS,
@@ -68,7 +70,7 @@ use crate::oversample::Oversampler;
 use crate::rng;
 use crate::shaper::Curve;
 use detector::{Detector, FACTORS};
-use envelope::{coefficient, Law, Pair, Voicing, MAX_HOLD_MS, VOICINGS};
+use envelope::{Law, Pair, Voicing, MAX_HOLD_MS, VOICINGS};
 use wavelyne_studio::loudness::{LoudnessMeter, TruePeak};
 
 // `Wavelyne Limiter`'s control indices, in panel order. ⛔ Never reordered: a project keeps its
@@ -854,7 +856,7 @@ impl Limiter {
                 lane[index] = sample;
                 self.reference_scratch[channel][index] = sample;
                 if let Some(key) = key {
-                    let keyed = key[channel].get(index).copied().unwrap_or(0.0) * gain;
+                    let keyed = key_sample(key[channel], index) * gain;
                     self.key_scratch[channel][index] = self.key_align[channel].tick(keyed);
                 }
             }
@@ -1066,6 +1068,7 @@ impl Limiter {
     /// ⛔ **One block** — through [`Self::run_chunk`] a stretch at a time, never longer than every
     /// buffer was built for.
     fn run(&mut self, block: &mut Block<'_>, key: Option<[&[f64]; CHANNELS]>) {
+        hold_finite(&mut block.lanes);
         let frames = block.frames();
         if frames == 0 || self.max_block == 0 {
             return;

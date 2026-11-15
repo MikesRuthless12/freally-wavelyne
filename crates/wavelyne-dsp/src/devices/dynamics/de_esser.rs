@@ -35,6 +35,7 @@
 //! detector stays at the host's rate, its gain interpolated up.
 
 use super::de_esser;
+use super::{hold_finite, key_sample};
 use crate::crossover::{band_curve, BandFrames, CurveShape, FrameWork, Slope, MAX_BANDS};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{DryPath, Params};
@@ -705,10 +706,7 @@ impl DeEsser {
         for index in 0..frames {
             let input = [left[index], right[index]];
             let source = match (plan.keyed, key) {
-                (true, Some([l, r])) => [
-                    l.get(index).copied().unwrap_or(0.0),
-                    r.get(index).copied().unwrap_or(0.0),
-                ],
+                (true, Some([l, r])) => [key_sample(l, index), key_sample(r, index)],
                 _ => input,
             };
             let lanes = match plan.lanes {
@@ -1060,6 +1058,7 @@ impl StockDevice for DeEsser {
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
+        hold_finite(&mut block.lanes);
         let [left, right] = &mut block.lanes;
         let frames = left.len().min(right.len());
         let mut at = 0;
@@ -1071,6 +1070,7 @@ impl StockDevice for DeEsser {
     }
 
     fn process_keyed(&mut self, block: &mut Block<'_>, key: [&[f64]; CHANNELS]) {
+        hold_finite(&mut block.lanes);
         let [left, right] = &mut block.lanes;
         let frames = left.len().min(right.len());
         let mut at = 0;

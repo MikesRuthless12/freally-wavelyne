@@ -52,7 +52,7 @@
 //! not built: the only way to it from per-bin gains is the construction D3 forbids.
 
 use super::gate::linked;
-use super::{transient_shaper, Sidechain};
+use super::{coefficient, hold_finite, transient_shaper, Sidechain};
 use crate::crossover::{Slope, Tree, MAX_BANDS as SPLIT_BANDS};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{DryPath, Params, Smoothed};
@@ -274,15 +274,6 @@ struct ShapeLaw {
     fast_s: f64,
     /// The slow envelope, in seconds.
     slow_s: f64,
-}
-
-/// A one-pole coefficient for `seconds`.
-fn pole(seconds: f64, sample_rate: f64) -> f64 {
-    if seconds <= 0.0 {
-        0.0
-    } else {
-        (-1.0 / (seconds * sample_rate)).exp()
-    }
 }
 
 /// ⛔ **One step of the attack envelope** of `shape`: `rise` is the attack measure now (≥ 0).
@@ -859,10 +850,10 @@ impl TransientShaper {
                 .params
                 .index_at(SUSTAIN_SHAPE)
                 .min(SUSTAIN_SHAPES.len() - 1),
-            sharp_fall: pole(attack_time / 5.0, sample_rate),
+            sharp_fall: coefficient(attack_time / 5.0, sample_rate),
             ramp_step: 1.0 / (attack_time * sample_rate).max(1.0),
-            soft_rise: pole(attack_time / 8.0, sample_rate),
-            soft_fall: pole(attack_time / 2.0, sample_rate),
+            soft_rise: coefficient(attack_time / 8.0, sample_rate),
+            soft_fall: coefficient(attack_time / 2.0, sample_rate),
             sustain_samples: times(SUSTAIN_TIME) * sample_rate,
             active: !split || self.params.on(BAND_ACTIVE + band),
             detection: if self.params.index_at(DETECT) == 0 {
@@ -1239,6 +1230,7 @@ impl StockDevice for TransientShaper {
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
+        hold_finite(&mut block.lanes);
         let mode = self.params.index_at(MODE).min(1);
         if mode != self.last_mode {
             // ⚠ An engine coming into use starts empty rather than with what it held.
@@ -1264,7 +1256,7 @@ impl StockDevice for TransientShaper {
             mode: self.params.index_at(GUARD_MODE).min(GUARD_MODES.len() - 1),
             delta: self.params.on(DELTA),
             ceiling: level::from_db(GUARD_CEILING_DB),
-            release: (-1.0 / (GUARD_RELEASE_S * self.sample_rate.max(1.0))).exp(),
+            release: coefficient(GUARD_RELEASE_S, self.sample_rate.max(1.0)),
         };
         let in_peak = block
             .lanes
@@ -1574,10 +1566,10 @@ mod tests {
             sustain_ratio: 1.0,
             attack_shape: 1,
             sustain_shape: 1,
-            sharp_fall: pole(attack_time_s / 5.0, GATE_RATE),
+            sharp_fall: coefficient(attack_time_s / 5.0, GATE_RATE),
             ramp_step: 1.0 / (attack_time_s * GATE_RATE),
-            soft_rise: pole(attack_time_s / 8.0, GATE_RATE),
-            soft_fall: pole(attack_time_s / 2.0, GATE_RATE),
+            soft_rise: coefficient(attack_time_s / 8.0, GATE_RATE),
+            soft_fall: coefficient(attack_time_s / 2.0, GATE_RATE),
             sustain_samples: 0.2 * GATE_RATE,
             active: true,
             detection: Detection::Peak,

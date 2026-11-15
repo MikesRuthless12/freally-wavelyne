@@ -342,15 +342,6 @@ pub(super) struct Law {
     pub(super) release_link: f64,
 }
 
-/// A one-pole's coefficient for a time constant of `seconds` at `rate`; an instant one at zero.
-pub(super) fn coefficient(seconds: f64, rate: f64) -> f64 {
-    if seconds <= 0.0 {
-        0.0
-    } else {
-        (-1.0 / (seconds * rate)).exp()
-    }
-}
-
 /// ⛔ `own` moved `amount` of the way to `linked`, exact at both ends — so a full link is the
 /// linked value to the bit, as the always-linked limiter's was.
 #[inline]
@@ -457,6 +448,7 @@ impl Pair {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::devices::dynamics::coefficient;
 
     fn law(shape: Shape) -> Law {
         Law {

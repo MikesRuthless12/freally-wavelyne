@@ -48,9 +48,10 @@ pub(crate) use bus_compressor::BusCompressor;
 pub use compressor::face as compressor_face;
 pub(crate) use compressor::Compressor;
 pub(crate) use de_esser::DeEsser;
-/// ⛔ Where each of Wavelyne Limiter's live readings sits (TASK-635's face).
+/// ⛔ Where each of Wavelyne Gate's live readings sits.
 pub(crate) use gate::reading as gate_reading;
 pub(crate) use gate::Gate;
+/// ⛔ Where each of Wavelyne Limiter's live readings sits (TASK-635's face).
 pub use limiter::reading as limiter_reading;
 // ⛔ TASK-627: the one gate engine, which `Wavelyne Smart Gate` runs on too.
 #[cfg(test)]
@@ -254,6 +255,39 @@ impl Sidechain {
 /// milliseconds. ⚠ The reservation is made from this, once, at `prepare`.
 const MAX_LOOKAHEAD_MS: f64 = 10.0;
 
+/// ⛔ **A one-pole's coefficient for a time constant of `seconds` at `rate`**; an instant one
+/// (zero) at no time. The one copy every dynamics device's ballistics are solved with — the old
+/// `Wavelyne Gate`'s expression exactly.
+fn coefficient(seconds: f64, rate: f64) -> f64 {
+    if seconds <= 0.0 {
+        0.0
+    } else {
+        (-1.0 / (seconds * rate)).exp()
+    }
+}
+
+/// ⛔ A sample a detector and a line can hold: anything not finite is silence, so one bad sample
+/// from upstream is one bad sample and never a follower that answers NaN for ever.
+fn finite(sample: f64) -> f64 {
+    if sample.is_finite() {
+        sample
+    } else {
+        0.0
+    }
+}
+
+/// ⛔ **A block made safe to hold** — every sample that is not finite becomes silence before a
+/// filter, a follower or a line can hold it, so one bad sample from upstream is one bad sample
+/// and never a device that answers NaN until it is reset (nothing in the host stops one reaching
+/// a device). A finite block passes to the bit.
+fn hold_finite(lanes: &mut [&mut [f64]; CHANNELS]) {
+    for lane in lanes.iter_mut() {
+        for sample in lane.iter_mut() {
+            *sample = finite(*sample);
+        }
+    }
+}
+
 /// How many samples `ms` is at `sample_rate`.
 fn ms_to_samples(ms: f64, sample_rate: f64) -> usize {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -268,6 +302,36 @@ mod tests {
     use crate::device::StockDevice;
     use crate::registry;
     use crate::testing::{measure_latency, silence_in_silence_out, GATE_RATE};
+
+    /// ⛔ Review of M12 (slice 4): **a sample that is not a number is one bad sample** in every
+    /// dynamics device — never a filter, a follower or a line that answers NaN until it is reset.
+    /// The Gate, the Limiter, the Transient Shaper and the De-Esser held it for ever.
+    #[test]
+    fn a_non_finite_sample_is_one_bad_sample_in_every_dynamics_device() {
+        for type_id in [
+            "compressor",
+            "bus_compressor",
+            "gate",
+            "limiter",
+            "transient_shaper",
+            "de_esser",
+        ] {
+            let mut device = registry::build_with(type_id, &[], GATE_RATE, 512).expect("it builds");
+            let mut input = crate::testing::sine(1_000.0, 0.5, 48_000, GATE_RATE);
+            input[1_000] = f64::NAN;
+            input[1_001] = f64::INFINITY;
+            let out = crate::testing::render(device.as_mut(), &input, 480);
+            let tail = &out[24_000..];
+            assert!(
+                tail.iter().all(|x| x.is_finite()),
+                "{type_id} still answers NaN half a second on"
+            );
+            assert!(
+                tail.iter().any(|x| x.abs() > 0.01),
+                "{type_id} fell silent after it"
+            );
+        }
+    }
 
     #[test]
     fn the_index_constants_name_the_controls_the_registry_has() {

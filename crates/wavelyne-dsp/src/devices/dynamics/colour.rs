@@ -230,6 +230,10 @@ pub(super) struct Noise {
     fall: f64,
     /// The rate.
     rate: f64,
+    /// The hiss's level, linear — [`HISS_DB`], solved once rather than every sample.
+    hiss_level: f64,
+    /// The hum's level, linear — [`HUM_DB`].
+    hum_level: f64,
 }
 
 impl Noise {
@@ -244,13 +248,15 @@ impl Noise {
             activity: 0.0,
             fall: 0.0,
             rate: 48_000.0,
+            hiss_level: level::from_db(HISS_DB),
+            hum_level: level::from_db(HUM_DB),
         }
     }
 
     /// Ready for `sample_rate`.
     pub(super) fn prepare(&mut self, sample_rate: f64) {
         self.rate = sample_rate.max(1.0);
-        self.fall = (-1.0 / (ACTIVITY_FALL_S * self.rate)).exp();
+        self.fall = super::coefficient(ACTIVITY_FALL_S, self.rate);
     }
 
     /// Back to where it was seeded.
@@ -278,10 +284,10 @@ impl Noise {
             return 0.0;
         }
         let ride = self.activity.min(1.0);
-        let mut noise = self.hiss.bipolar() * level::from_db(HISS_DB);
+        let mut noise = self.hiss.bipolar() * self.hiss_level;
         if hum_hz > 0.0 {
             let turn = core::f64::consts::TAU * self.phase;
-            noise += 0.3f64.mul_add((3.0 * turn).sin(), turn.sin()) * level::from_db(HUM_DB);
+            noise += 0.3f64.mul_add((3.0 * turn).sin(), turn.sin()) * self.hum_level;
         }
         noise * ride
     }
