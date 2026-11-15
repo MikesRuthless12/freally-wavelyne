@@ -577,3 +577,32 @@ export function overlapHits({ boxes, root, tolerance = 1, most = 200 }) {
   }
   return hits;
 }
+
+// ── Every knob of the generic grid named (the owner, 2026-11-14) ──────────
+
+/**
+ * ⛔ **WHETHER THE GENERIC GRID NAMES WHAT IT SHOWS** (`@devices.grid-named`): `knobs` are each
+ * knob's cell as read (`{ id, label, name, readout, under }`: its own accessible name, the name
+ * drawn in its cell, its readout, and whether the name sits under the readout), `choices` each
+ * dropdown's (`{ id, label, above }`: its name, and whether it sits above the box). ⚠ A grid with
+ * nothing read is never a pass.
+ */
+export function gridNamedVerdict({ knobs = [], choices = [] }) {
+  if (knobs.length + choices.length === 0) return { ok: false, why: 'no knob or dropdown read' };
+  const wrong = [];
+  for (const knob of knobs) {
+    if (!knob.name) wrong.push(`${knob.id}: no name drawn`);
+    else if (knob.label && knob.name.trim() !== knob.label.trim()) {
+      wrong.push(`${knob.id}: drawn "${knob.name}", named "${knob.label}"`);
+    } else if (!String(knob.readout ?? '').trim()) wrong.push(`${knob.id}: no value shown`);
+    else if (knob.under !== true) wrong.push(`${knob.id}: its name is not under its value`);
+  }
+  for (const choice of choices) {
+    if (!String(choice.label ?? '').trim()) wrong.push(`${choice.id}: no name`);
+    else if (choice.above !== true) wrong.push(`${choice.id}: its name is not above it`);
+  }
+  const said = `${knobs.length} knob(s) named under their values, ${choices.length} dropdown(s) named above`;
+  return wrong.length === 0
+    ? { ok: true, why: said }
+    : { ok: false, why: `${wrong.length} wrong: ${wrong.slice(0, 5).join('; ')}` };
+}

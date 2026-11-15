@@ -13,6 +13,7 @@ import {
   audioThreadVerdict,
   boxesCross,
   gapsVerdict,
+  gridNamedVerdict,
   hitSaid,
   overlapHits,
   overlapVerdict,
@@ -469,5 +470,39 @@ describe('a box’s air before its words', () => {
     expect(gapsVerdict([{ id: 'a', text: 'Stems', gap: 3.5 }]).why).toMatch(/3\.5 px/);
     expect(gapsVerdict([{ id: 'a', text: '', gap: null }]).ok).toBe(false);
     expect(gapsVerdict([]).ok).toBe(false);
+  });
+});
+
+describe('every knob of the generic grid named', () => {
+  const knob = (over) => ({
+    id: 'param-gain',
+    label: 'Gain',
+    name: 'Gain',
+    readout: '0.0 dB',
+    under: true,
+    ...over,
+  });
+
+  it('passes knobs named under their values and dropdowns named above', () => {
+    expect(
+      gridNamedVerdict({
+        knobs: [knob()],
+        choices: [{ id: 'param-mode', label: 'Mode', above: true }],
+      }).ok,
+    ).toBe(true);
+  });
+
+  it('fails a knob with no name, a name not its own, no value, or a name not under it', () => {
+    expect(gridNamedVerdict({ knobs: [knob({ name: '' })] }).why).toMatch(/no name drawn/);
+    expect(gridNamedVerdict({ knobs: [knob({ name: 'dB' })] }).why).toMatch(/drawn "dB"/);
+    expect(gridNamedVerdict({ knobs: [knob({ readout: '' })] }).why).toMatch(/no value/);
+    expect(gridNamedVerdict({ knobs: [knob({ under: false })] }).why).toMatch(/not under/);
+  });
+
+  it('fails a dropdown named beside its box, and a grid with nothing read', () => {
+    expect(
+      gridNamedVerdict({ choices: [{ id: 'param-mode', label: 'Mode', above: false }] }).ok,
+    ).toBe(false);
+    expect(gridNamedVerdict({}).ok).toBe(false);
   });
 });

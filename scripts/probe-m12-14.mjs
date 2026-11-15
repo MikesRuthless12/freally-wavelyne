@@ -42,7 +42,7 @@
  *    titlebar, the arrangement's toolbar and track headers, the mixer and Settings' every section,
  *    in each theme; each hit said (test id, words, both boxes), photographed with the two boxes
  *    outlined into `<out>/shots/overlap/<theme>/`, and all of them in `<out>/overlap.json`; and
- *    **a box's air** (`@settings.box-spacing`, *"all checkboxes and radio buttons have a space
+ *    **a box's air** (`@shell.box-spacing`, *"all checkboxes and radio buttons have a space
  *    before their text"*): each box in Settings ▸ MIDI, Export and Plugins 6 px or more from its
  *    words;
  * 3c. **every other generic panel**: each stock device not in `ownControls.ts` and not already
@@ -104,6 +104,7 @@ import { coverageGaps, idsIn, spread, tally } from './lib/probe-layout.mjs';
 import {
   audioThreadVerdict,
   gapsVerdict,
+  gridNamedVerdict,
   hitSaid,
   overlapHits,
   overlapVerdict,
@@ -786,7 +787,8 @@ const ALL_IDS = [
     'shell.cursor',
     'shell.toggles',
     'shell.no-overlap',
-    'settings.box-spacing',
+    'shell.box-spacing',
+    'devices.grid-named',
   ]),
 ];
 const WANTED = ALL_IDS.filter((id) => selected(ARGS.only, [id]));
@@ -2761,6 +2763,7 @@ async function deviceFlow(win, ears, spec, at) {
     playedAt: Date.now(),
     tokens: await tokensOf(page),
   };
+  if (!face) await gridNamed(page, `${spec.name}’s generic panel`, `[data-testid="${panelRoot}"]`);
   const learnt = await learnBackground(ears);
   if (learnt.length > 0)
     console.log(`  ▶ ${spec.type}: polls heard and set aside: ${learnt.join(', ')}`);
@@ -3312,7 +3315,7 @@ function ownControls() {
 }
 
 /**
- * ⛔ **A box's air before its words** (`@settings.box-spacing`, the owner, 2026-11-14: *"all
+ * ⛔ **A box's air before its words** (`@shell.box-spacing`, the owner, 2026-11-14: *"all
  * checkboxes and radio buttons have a space before their text"*): every checkbox and radio in
  * `selector`, the pixels between its box and the first of its words (the far side in a right-to-
  * left language).
@@ -3357,6 +3360,59 @@ function boxGapsInPage({ selector }) {
     });
   }
   return out;
+}
+
+/**
+ * ⛔ **The generic grid's names, as the page draws them** (`@devices.grid-named`): each knob's
+ * cell — its own accessible name, the name drawn under it, its value — and each dropdown's name
+ * and whether it sits above the box.
+ */
+function gridNamesInPage({ selector }) {
+  const document = globalThis.document;
+  const grid = document.querySelector(selector)?.querySelector('.wavelyne-device-grid');
+  if (!grid) return { knobs: [], choices: [], grid: false };
+  const knobs = [];
+  const choices = [];
+  for (const cell of grid.querySelectorAll('.wavelyne-device-cell')) {
+    const knob = cell.querySelector('[role="slider"]');
+    const select = cell.querySelector('select');
+    if (knob !== null) {
+      const name = cell.querySelector('.wavelyne-device-knob-name');
+      const readout = cell.querySelector('.wavelyne-knob-readout');
+      const nameBox = name?.getBoundingClientRect();
+      const readoutBox = readout?.getBoundingClientRect();
+      knobs.push({
+        id: knob.getAttribute('data-testid'),
+        label: knob.getAttribute('aria-label') ?? '',
+        name: name !== null && nameBox.width > 0 ? (name.textContent ?? '').trim() : '',
+        readout: (readout?.textContent ?? '').trim(),
+        under:
+          nameBox !== undefined && readoutBox !== undefined && nameBox.top >= readoutBox.bottom - 1,
+      });
+    } else if (select !== null) {
+      const label = cell.querySelector('label');
+      const labelBox = label?.getBoundingClientRect();
+      const box = select.getBoundingClientRect();
+      choices.push({
+        id: select.getAttribute('data-testid'),
+        label: (label?.textContent ?? '').trim(),
+        above: labelBox !== undefined && labelBox.bottom <= box.top + 1,
+      });
+    }
+  }
+  return { knobs, choices, grid: true };
+}
+
+/** ⛔ The generic grid of the panel `selector` in `page` names each knob and each dropdown. */
+async function gridNamed(page, name, selector) {
+  const read = await page.evaluate(gridNamesInPage, { selector }).catch(() => null);
+  if (read === null || !read.grid) return;
+  const verdict = gridNamedVerdict(read);
+  check(
+    `@devices.grid-named: ${name} — every knob named under its value, every dropdown named above it`,
+    verdict.ok,
+    verdict.why,
+  );
 }
 
 /** Where a region is drawn: its own window's page, or the main window's. */
@@ -3428,7 +3484,7 @@ async function appOverlap(win, ears) {
         const gaps = await win.evaluate(boxGapsInPage, { selector: '[data-testid="settings"]' });
         if (gaps.length === 0) {
           skip(
-            `@settings.box-spacing: Settings ▸ ${name} — each box 6 px or more from its words`,
+            `@shell.box-spacing: Settings ▸ ${name} — each box 6 px or more from its words`,
             name === 'plugins'
               ? 'no plugin folder is listed on this profile, so there is no box to measure'
               : 'no box drawn in it',
@@ -3436,7 +3492,7 @@ async function appOverlap(win, ears) {
         } else {
           const verdict = gapsVerdict(gaps, 6);
           check(
-            `@settings.box-spacing: Settings ▸ ${name} — each box 6 px or more from its words`,
+            `@shell.box-spacing: Settings ▸ ${name} — each box 6 px or more from its words`,
             verdict.ok,
             verdict.why,
           );
@@ -3495,6 +3551,8 @@ async function rosterOverlap(win, ears) {
         'its card has no Open key (no knobs on the card), so no panel to open',
       );
     } else if (await openCard(page, card.id)) {
+      await pause(300);
+      await gridNamed(page, `${type}’s generic panel`, `[data-testid="device-panel-${type}"]`);
       for (const theme of THEMES) {
         await setTheme(win, theme);
         await parkIn(page);
@@ -3767,10 +3825,10 @@ async function main() {
     if (selected(ARGS.only, ['shell.performance-meter'])) {
       await runSection('(3) the performance meter', () => performanceMeter(win, ears));
     }
-    if (selected(ARGS.only, ['shell.no-overlap', 'settings.box-spacing'])) {
+    if (selected(ARGS.only, ['shell.no-overlap', 'shell.box-spacing'])) {
       await runSection('(3b) no words over a control, across the app', () => appOverlap(win, ears));
     }
-    if (selected(ARGS.only, ['shell.no-overlap'])) {
+    if (selected(ARGS.only, ['shell.no-overlap', 'devices.grid-named'])) {
       await runSection('(3c) every generic panel', () => rosterOverlap(win, ears));
     }
     if (overlapLog.length > 0) {
