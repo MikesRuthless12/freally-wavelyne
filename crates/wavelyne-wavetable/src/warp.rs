@@ -618,6 +618,85 @@ pub fn amplitude(warp: Warp, y: f64, theta: f64, amount: f64, source: f64) -> f6
     }
 }
 
+// ── A drawn Curve Map ────────────────────────────────────────────────────────────────
+
+/// ⛔ How many points a drawn Curve Map's table holds across `-1 ..= 1` (an odd count, so the
+/// middle point is exactly zero in).
+pub const CURVE_POINTS: usize = 257;
+
+/// ⛔⛔ **A drawn Curve Map, as the audio thread reads it** (TASK-674) — the drawn shape's
+/// transfer, `-1 ..= 1` in to `-1 ..= 1` out, worked out once off the audio thread into a fixed
+/// table of [`CURVE_POINTS`] and read between its points. ⚠ Built whole in the patch's drawings
+/// (`ModData::from_state`) and handed over with them, so the audio thread never makes or grows
+/// one.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CurveTable {
+    /// The output at each of the inputs `-1 + 2k / (CURVE_POINTS − 1)`.
+    values: [f32; CURVE_POINTS],
+}
+
+impl CurveTable {
+    /// ⛔ **A drawn shape's table** — the input `y` read at the shape's `t = (y + 1) / 2`, as an
+    /// open curve (before its first point its first value, past its last its last). `None` for
+    /// a shape with nothing drawn: the warp stays the fixed S-curve.
+    #[must_use]
+    pub fn from_shape(shape: &crate::modulation::shape::Shape) -> Option<Self> {
+        if shape.is_empty() {
+            return None;
+        }
+        let mut values = [0.0_f32; CURVE_POINTS];
+        for (at, value) in values.iter_mut().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let t = at as f64 / (CURVE_POINTS - 1) as f64;
+            #[allow(clippy::cast_possible_truncation)]
+            let out = shape.value(t, false).clamp(-1.0, 1.0) as f32;
+            *value = out;
+        }
+        Some(Self { values })
+    }
+
+    /// ⛔ The curve's output for `y` (held to `-1 ..= 1`), read between its two nearest points.
+    /// ⚠ Per sample: a truncation, never `floor`.
+    #[inline]
+    #[must_use]
+    pub fn map(&self, y: f64) -> f64 {
+        if !y.is_finite() {
+            return 0.0;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let last = (CURVE_POINTS - 1) as f64;
+        let at = (y.clamp(-1.0, 1.0) + 1.0) * 0.5 * last;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let first = (at as usize).min(CURVE_POINTS - 2);
+        #[allow(clippy::cast_precision_loss)]
+        let mix = at - first as f64;
+        let (a, b) = (
+            f64::from(self.values[first]),
+            f64::from(self.values[first + 1]),
+        );
+        (b - a) * mix + a
+    }
+}
+
+/// ⛔⛔ **The amplitude stage, a drawn Curve Map in it** — `curve` (the oscillator's slot's
+/// drawing) replaces the fixed S-curve, faded in by the amount as the fixed one is; every other
+/// warp, and a Curve Map with nothing drawn, is [`amplitude`]'s.
+#[inline]
+#[must_use]
+pub fn amplitude_drawn(
+    warp: Warp,
+    y: f64,
+    theta: f64,
+    amount: f64,
+    source: f64,
+    curve: Option<&CurveTable>,
+) -> f64 {
+    match (warp, curve) {
+        (Warp::CurveMap, Some(curve)) => (curve.map(y) - y) * amount.clamp(0.0, 1.0) + y,
+        _ => amplitude(warp, y, theta, amount, source),
+    }
+}
+
 // ── The filter stage ─────────────────────────────────────────────────────────────────
 
 /// ⛔ **The filter warps' one-pole coefficient** at `amount` and `rate`: the low pass closes
@@ -975,5 +1054,53 @@ mod tests {
         assert!(phase(Warp::PhaseMod, 0.3, 1.0, f64::NAN).is_finite());
         assert!(increment(Warp::FmExponential, 0.01, 1.0, f64::INFINITY).is_finite());
         assert!(amplitude(Warp::RingMod, 0.5, 0.2, 1.0, f64::NAN).is_finite());
+    }
+
+    /// ⛔⛔ **A drawn Curve Map is the drawing** (TASK-674): its table passes through the drawn
+    /// points, the warp at full amount is the table and at none the plain read; with nothing
+    /// drawn it is the fixed S-curve, bit for bit; every other warp ignores a drawing.
+    #[test]
+    fn a_drawn_curve_map_is_its_drawing() {
+        use crate::modulation::shape::{Point, Shape};
+        // A fold: −1 → 0.5, 0 → −1, 1 → 1 — nothing the S-curve could be.
+        let shape = Shape::new(vec![
+            Point::at(0.0, 0.5),
+            Point::at(0.5, -1.0),
+            Point::at(1.0, 1.0),
+        ])
+        .expect("sound");
+        let curve = CurveTable::from_shape(&shape).expect("drawn");
+        assert!(CurveTable::from_shape(&Shape::default()).is_none());
+        for (y, want) in [
+            (-1.0, 0.5),
+            (0.0, -1.0),
+            (1.0, 1.0),
+            (0.5, 0.0),
+            (-0.5, -0.25),
+        ] {
+            let got = amplitude_drawn(Warp::CurveMap, y, 0.3, 1.0, 0.0, Some(&curve));
+            assert!((got - want).abs() < 1e-6, "{y}: {got} against {want}");
+        }
+        // Held past its ends, and silence for a sample that is no number.
+        assert!((curve.map(4.0) - 1.0).abs() < 1e-9);
+        assert!(curve.map(f64::NAN).abs() < 1e-12);
+        // The amount fades it in.
+        let half = amplitude_drawn(Warp::CurveMap, 0.0, 0.3, 0.5, 0.0, Some(&curve));
+        assert!((half + 0.5).abs() < 1e-6);
+        assert!(
+            (amplitude_drawn(Warp::CurveMap, 0.3, 0.3, 0.0, 0.0, Some(&curve)) - 0.3).abs() < 1e-12
+        );
+        // Nothing drawn: the fixed S-curve, exactly.
+        for step in 0..50 {
+            let y = f64::from(step) / 25.0 - 1.0;
+            assert_eq!(
+                amplitude_drawn(Warp::CurveMap, y, 0.3, 0.7, 0.0, None).to_bits(),
+                amplitude(Warp::CurveMap, y, 0.3, 0.7, 0.0).to_bits()
+            );
+            assert_eq!(
+                amplitude_drawn(Warp::Tube, y, 0.3, 0.7, 0.0, Some(&curve)).to_bits(),
+                amplitude(Warp::Tube, y, 0.3, 0.7, 0.0).to_bits()
+            );
+        }
     }
 }

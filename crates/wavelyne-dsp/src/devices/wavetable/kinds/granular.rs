@@ -769,9 +769,23 @@ impl OscKind for GranularKind {
                         };
                         match kind.stage() {
                             Stage::Amplitude => {
-                                y_left = warp::amplitude(kind, y_left, theta, amount, source_value);
-                                y_right =
-                                    warp::amplitude(kind, y_right, theta, amount, source_value);
+                                let curve = frame.curves[slot];
+                                y_left = warp::amplitude_drawn(
+                                    kind,
+                                    y_left,
+                                    theta,
+                                    amount,
+                                    source_value,
+                                    curve,
+                                );
+                                y_right = warp::amplitude_drawn(
+                                    kind,
+                                    y_right,
+                                    theta,
+                                    amount,
+                                    source_value,
+                                    curve,
+                                );
                             }
                             Stage::Filter => {
                                 let [state_left, state_right] = &mut cloud.filters[copy][slot];

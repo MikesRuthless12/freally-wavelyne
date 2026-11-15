@@ -53,6 +53,8 @@ pub use sources::SourceId;
 
 use crate::params::modulation::{LFO_COUNT, UNITS};
 use crate::state::{Envelopes, Lfos};
+use crate::warp::CurveTable;
+use crate::OSCILLATORS;
 use mseg::Mseg;
 use shape::Shape;
 
@@ -62,7 +64,8 @@ use shape::Shape;
 pub const RELEASE_NEUTRAL: f64 = 64.0 / 127.0;
 
 /// ⛔⛔ **The patch's drawings, ready to read**: the LFOs' shapes and paths, the multi-segment
-/// envelopes, the trackers' curves, the voice table. Built off the audio thread from the state
+/// envelopes, the trackers' curves, the voice table, and each oscillator's drawn Curve Map warps
+/// (TASK-674, as the tables the audio thread reads). Built off the audio thread from the state
 /// blob's `LFOS` and `ENVS` and handed to the engine whole (`Engine::set_modulation`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ModData {
@@ -76,6 +79,9 @@ pub struct ModData {
     pub trackers: [Shape; UNITS],
     /// The voice table's rows.
     pub voice_table: Vec<[f32; 2]>,
+    /// ⛔ Each oscillator's two warp slots' drawn Curve Map, as its table (`None`: the
+    /// fixed S-curve). Built here, off the audio thread, so a voice only reads it.
+    pub warp_curves: [[Option<CurveTable>; 2]; OSCILLATORS],
 }
 
 impl ModData {
@@ -88,6 +94,11 @@ impl ModData {
             msegs: core::array::from_fn(|n| envelopes.msegs[n].clone().unwrap_or_default()),
             trackers: envelopes.trackers.clone(),
             voice_table: envelopes.voice_table.clone(),
+            warp_curves: core::array::from_fn(|oscillator| {
+                core::array::from_fn(|slot| {
+                    CurveTable::from_shape(&envelopes.warp_curves[oscillator][slot])
+                })
+            }),
         }
     }
 }

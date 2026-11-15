@@ -34,7 +34,7 @@ pub use sections::rack;
 pub use sections::{
     Arpeggios, Clip, ClipNote, Clips, Drawing, Envelopes, FormulaText, Granular, Lane, Layers,
     Lfos, Pattern, Rack, Recipe, SampleZones, SectionError, Spectral, SpectralImage, Steps, Tables,
-    TuningData, IMAGE_ROWS, MASK_POINTS, MAX_IMAGE_COLUMNS,
+    TuningData, IMAGE_ROWS, MASK_POINTS, MAX_IMAGE_COLUMNS, VOICE_ROWS,
 };
 
 /// ⛔ The arpeggiator's and the clip sequencer's sections, with their bounds (TASK-670).
@@ -86,7 +86,7 @@ pub const SECTIONS: [([u8; 4], &str); 12] = [
     (*b"LFOS", "drawn LFO shapes and paths (TASK-669)"),
     (
         *b"ENVS",
-        "envelope curves and the multi-segment envelope (TASK-669)",
+        "envelope curves, the multi-segment envelope (TASK-669), the Curve Maps (TASK-674)",
     ),
     (
         *b"SMPL",

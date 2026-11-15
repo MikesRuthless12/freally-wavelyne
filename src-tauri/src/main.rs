@@ -55,6 +55,8 @@ mod wave1;
 mod wave1_notes;
 // ⛔⛔ Wavelyne Siren's block and presets, and Wavelyne Dispersion Delay's curve — TASK-461–463.
 mod wave2_siren;
+// ⛔⛔ Wavelyne Wavetable's face and its wavetable editor — TASK-674, TASK-663.
+mod wavetable;
 // ⛔⛔ **THE NATIVE macOS SPLASH — TASK-134A.** It replaces the webview splash on
 // macOS alone, which is what let `macos-private-api` go. Windows and Linux keep
 // the webview one: two implementations of one screen is a real cost and it is
@@ -7355,6 +7357,9 @@ fn room_adopt_snapshot(
             // ⛔ **The disk, with the lock given back.** Playback keeps its 20 ms
             // tick throughout, however long and however hostile the snapshot.
             finish_relink(&project, work)?;
+            // ⛔ TASK-674: the room's synths' library instruments, made here before the
+            // rebuild (outside every lock it holds), as an opened project's are.
+            wavetable::prepare_opened(&project);
             // ⛔ CRT2 — the room's project replaces this one, plugins and all.
             sync_hosted_devices(&app, true);
             Ok(wavelyne_app::Admitted::applied(seam_state(
@@ -9615,6 +9620,9 @@ fn project_open(
     let opened = with_session(&project, |session| session.open(&chosen, now_ms()))?;
     match opened {
         Ok(()) => {
+            // ⛔ TASK-674: its synths' library instruments made here, on this worker, before
+            // the plan the open causes is built (outside every lock that build holds).
+            wavetable::prepare_opened(&project);
             persist_recent(&project);
             // ⛔ CRT2 — the reopened project's plugins load from ITS state, and
             // the previous project's processes and windows go.
@@ -9629,7 +9637,10 @@ fn project_open(
 ///
 /// ⚠ Only after `project_open` has refused it and the producer has been told
 /// why — which is why this is a separate command rather than a flag.
-#[tauri::command]
+///
+/// ⚠ `async` (TASK-674): it renders the project's library instruments first
+/// (`wavetable::prepare_opened`), which must not hold the window's thread.
+#[tauri::command(async)]
 fn project_open_read_only(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
@@ -9649,6 +9660,8 @@ fn project_open_read_only(
         session.open_read_only(&chosen, now_ms())
     })?
     .map_err(|error| error.to_string())?;
+    // ⛔ TASK-674: as `project_open`.
+    wavetable::prepare_opened(&project);
     persist_recent(&project);
     // ⛔ CRT2 — a read-only project still plays, with its own plugins.
     sync_hosted_devices(&app, true);
@@ -9998,7 +10011,9 @@ fn project_recovery_offer(
 /// recovery is the parked session's — its journal offered it — and the
 /// lesson's scratch in the window has none: *Accept* did nothing, and said so
 /// nowhere.
-#[tauri::command]
+///
+/// ⚠ `async` (TASK-674): as `project_open_read_only`.
+#[tauri::command(async)]
 fn project_recovery_accept(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
@@ -10008,6 +10023,8 @@ fn project_recovery_accept(
     with_session(&project, |session| {
         session.accept_recovery();
     })?;
+    // ⛔ TASK-674: the recovered synths' library instruments, made before the rebuild.
+    wavetable::prepare_opened(&project);
     // ⛔ CRT2 — the recovered session's plugins, from ITS state.
     sync_hosted_devices(&app, true);
     // ⛔ A recovery replays a whole session's operations, so the rack and the
@@ -14983,6 +15000,25 @@ fn main() {
             grain_layers::grain_layers_embed,
             grain_layers::grain_layers_preset,
             grain_layers::grain_layers_find,
+            // ⛔ Wavelyne Wavetable's face and its wavetable editor (TASK-674, TASK-663).
+            wavetable::wavetable_live,
+            wavetable::wavetable_table,
+            wavetable::wavetable_curves,
+            wavetable::wavetable_patch,
+            wavetable::wavetable_catalogue,
+            wavetable::wavetable_edit,
+            wavetable::wavetable_tuning_pick,
+            wavetable::wavetable_image_pick,
+            wavetable::wavetable_editor_open,
+            wavetable::wavetable_editor_apply,
+            wavetable::wavetable_editor_show,
+            wavetable::wavetable_editor_audio,
+            wavetable::wavetable_editor_image,
+            wavetable::wavetable_editor_save,
+            wavetable::wavetable_editor_close,
+            wavetable::wavetable_sample,
+            wavetable::wavetable_detect_slices,
+            wavetable::wavetable_spectrum,
             // ⛔ Drags out of the DAW — a track, several or the arrangement, as
             // MIDI or audio, through `freally-drag` (TASK-367).
             drag_supported,
@@ -15368,6 +15404,8 @@ fn open_from_argv(app: &tauri::AppHandle, argv: &[String]) -> bool {
     if !matches!(opened, Ok(Ok(()))) {
         return false;
     }
+    // ⛔ TASK-674: its synths' library instruments, made before the engine re-reads.
+    wavetable::prepare_opened(&project);
     persist_recent(&project);
     // ⛔ CRT2 — the double-clicked project's plugins, from ITS state, and the
     // previous project's processes and windows go.

@@ -87,6 +87,25 @@ impl Held {
     }
 }
 
+/// ⛔⛔ **What a face shows of the synth now** ([`Engine::glance`], TASK-674): measured from the
+/// voices' own state, never worked out from the controls. `None` is "nothing to show": no voice
+/// sounding, an oscillator or filter that is off, an envelope or LFO that does not run.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Glance {
+    /// How many voices sound (released ones included, fading ones not).
+    pub voices: usize,
+    /// The newest voice's note.
+    pub note: Option<u8>,
+    /// Each oscillator's position in its table, `0 ..= 1`, modulation included.
+    pub positions: [Option<f64>; OSCILLATORS],
+    /// Envelopes 1–4's levels, `0 ..= 1`.
+    pub envelopes: [Option<f64>; 4],
+    /// LFOs 1–10's values, as the matrix reads them.
+    pub lfos: [Option<f64>; 10],
+    /// Each filter's cutoff, Hz, key tracking and modulation included.
+    pub cutoffs: [Option<f64>; 2],
+}
+
 /// ⛔⛔ **Wavelyne Wavetable's engine.**
 pub struct Engine {
     /// The sample rate.
@@ -496,6 +515,30 @@ impl Engine {
     #[must_use]
     pub fn active_voices(&self) -> usize {
         self.voices.iter().filter(|voice| voice.counts()).count()
+    }
+
+    /// ⛔⛔ **What a face shows of the synth now** (TASK-674): how many voices sound, and the
+    /// newest one's note, oscillator positions, envelope levels, LFO values and filter cutoffs,
+    /// as its last tick left them — or nothing of a voice while none sounds. ⚠ The audio
+    /// thread may ask it (`StockDevice::readings`): reads and a walk of the slots, nothing else.
+    #[must_use]
+    pub fn glance(&self) -> Glance {
+        let voices = self.active_voices();
+        let newest = self
+            .voices
+            .iter()
+            .filter(|voice| voice.counts())
+            .max_by_key(|voice| voice.order);
+        newest.map_or(
+            Glance {
+                voices,
+                ..Glance::default()
+            },
+            |voice| Glance {
+                voices,
+                ..voice.glance(&self.modulation.uses)
+            },
+        )
     }
 
     /// ⛔ How late the synth's output is: its master chain's latency, and the buses' together
