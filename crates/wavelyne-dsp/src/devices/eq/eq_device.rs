@@ -28,7 +28,7 @@
 //! now run in `f64` end to end where the studio's core ran it in `f32` samples with `f64` state:
 //! the same curve to a millionth of a decibel, and the gliding of every knob the same 30 ms.
 
-use super::eq_bands::{shape_of, BandSetting, Chain, BANDS};
+use super::eq_bands::{shape_of, BandSetting, Chain, State, BANDS};
 use super::eq_frames::{grid_frame, linear_frame, linear_latency, Frames};
 use super::eq_layout::{
     self, globals, Character, Globals, Mode, Place, G_PHASE_MODE, G_RESOLUTION, W_AUTO_GAIN,
@@ -64,27 +64,12 @@ const RICH_DC_HZ: f64 = 5.0;
 /// The floor `curve_db_at` reads where a curve has nothing, dB.
 const CURVE_FLOOR_DB: f64 = -200.0;
 
-/// One section's state, transposed direct form II (solo's and the ear's audition).
-#[derive(Clone, Copy, Debug, Default)]
-struct State {
-    z1: f64,
-    z2: f64,
-}
-
-/// `sections` over one sample on `lane`.
+/// `sections` over one sample on `lane` — solo's audition, on the chain's own section step
+/// ([`State::run`]: plain multiplies and adds, never `mul_add`, TASK-655), not a second copy.
 fn through(sections: &Sections, lane: &mut [State; MAX_SECTIONS], x: f64) -> f64 {
     let mut y = x;
-    for (s, state) in sections.as_slice().iter().zip(lane.iter_mut()) {
-        let out = s.b0.mul_add(y, state.z1);
-        state.z1 = s.b1.mul_add(y, -s.a1.mul_add(out, -state.z2));
-        state.z2 = s.b2.mul_add(y, -(s.a2 * out));
-        if state.z1.abs() < 1e-30 {
-            state.z1 = 0.0;
-        }
-        if state.z2.abs() < 1e-30 {
-            state.z2 = 0.0;
-        }
-        y = out;
+    for (section, state) in sections.as_slice().iter().zip(lane.iter_mut()) {
+        y = state.run(section, y);
     }
     y
 }

@@ -177,9 +177,10 @@ pub(super) fn shape_of(
     }
 }
 
-/// One section's state, transposed direct form II.
+/// One section's state, transposed direct form II — the chain's, and the EQ device's solo
+/// audition's (`eq_device::through`).
 #[derive(Clone, Copy, Debug, Default)]
-struct State {
+pub(super) struct State {
     z1: f64,
     z2: f64,
 }
@@ -190,7 +191,7 @@ impl State {
     /// 24 bands of 96 dB/oct, 192 sections a channel, that was most of the EQ's time. The same
     /// filter, to rounding.
     #[inline]
-    fn run(&mut self, s: &Section, x: f64) -> f64 {
+    pub(super) fn run(&mut self, s: &Section, x: f64) -> f64 {
         let y = s.b0 * x + self.z1;
         self.z1 = s.b1 * x - (s.a1 * y - self.z2);
         self.z2 = s.b2 * x - s.a2 * y;
