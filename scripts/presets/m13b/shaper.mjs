@@ -1062,6 +1062,9 @@ const HALF_TIMES = [
   ['Two Thirds Fade Two Bars', 2, 4],
   ['Quarter Time Crawl', 3, 0],
   ['Quarter Time Slow Sink', 3, 3],
+  // ⚠ Heard only since Half Time's fade comes in from the music at speed with nothing drawn.
+  ['Half Time Fade In Bar', 1, 3],
+  ['Half Time Two Bar Glide', 1, 4],
 ].map(([name, half, fade], at) =>
   shaped(
     name,
@@ -2856,6 +2859,10 @@ const LEAST_DISTINCT = [
   ['Hard Drive Swell', 'Hard Drive On The Beat'],
   ['Three Band Ripple', 'Split Pump Offset'],
   ['Ghost Habanera Gate', 'Ghost Rolling Gate'],
+  // ⚠ Measured again once Half Time's fade was heard from the start (TASK-653's fault): its two
+  // fade presets back, and two over.
+  ['Inverted Flanger Eighth Swirl', 'Reverse Tail Swell'],
+  ['Gentle Pulse Wash', 'dry'],
 ];
 
 const PRESETS = [

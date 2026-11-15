@@ -351,10 +351,10 @@ const CONVERTERS = [
   ['Digital Dust', 10, 14000, 0, 1, ['idm', 'glitch'], 'dusty'],
   ['Aliased Shimmer', 16, 4000, 0, 0, ['experimental', 'noise'], 'metallic'],
   ['Bitcrushed Breaks', 8, 20000, 0, 1, ['breaks', 'jungle'], 'crunchy'],
-  ['Crunchy Lofi Keys', 12, 18000, 40, 1, ['lo-fi', 'chillhop'], 'mellow'],
+  ['Crunchy Lofi Keys', 10, 18000, 40, 1, ['lo-fi', 'chillhop'], 'mellow'],
   ['Smoothed Low Rate', 12, 9000, 70, 0, ['lo-fi', 'downtempo'], 'muffled'],
   ['Cut-Out Converter', 8, 16000, 0, 1, ['glitch', 'idm'], 'stuttering'],
-  ['Low Rate Bass Grit', 8, 3000, 0, 1, ['dubstep', 'bass'], 'gnarly'],
+  ['Low Rate Bass Grit', 8, 3000, 50, 1, ['dubstep', 'bass'], 'gnarly'],
   ['Sixteen Bit Air', 16, 44100, 0, 0, ['pop', 'electronica'], 'subtle'],
 ].map(([name, bits, rate, smooth, drive, genre, character], at) =>
   row(name, ['converter', 'digital'], genre, character, [BITS, RATE, AMOUNT], {

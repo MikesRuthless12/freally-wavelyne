@@ -413,7 +413,7 @@
     "Half Time Drop": 2.2,
     "Two Thirds Fade Two Bars": 0.6,
     "Quarter Time Crawl": 5,
-    "Quarter Time Slow Sink": 5,
+    "Quarter Time Slow Sink": 4.1,
     "Shaker Eighths": -2.8,
     "White Riser Four Bars": -1.2,
     "Wind Riser Four Bars": -1,
@@ -813,7 +813,9 @@
     "Ticks Sixteenths": -1.3,
     "Breath Snare Layer": -0.6,
     "Surf Swish Bar": -0.7,
-    "Steam Hiss Offbeats": -0.8
+    "Steam Hiss Offbeats": -0.8,
+    "Half Time Fade In Bar": 2.3,
+    "Half Time Two Bar Glide": 1.7
   },
   "lo_fi": {
     "Thirties Record Clean Pressing": 4.8,
@@ -1092,10 +1094,10 @@
     "Filter Muffled Bar": 1.8,
     "Filter Thin Eighths": 2.2,
     "Filter Vowel Ah Backbeat": 1.4,
-    "Filter Vowel Oh Second Half": 0.8,
+    "Filter Vowel Oh Second Half": 0.3,
     "Filter Vowel Ee Offbeats": 0.9,
-    "Filter Vowel Oo Syncopated": 2.5,
-    "Filter Talking Bar": 1,
+    "Filter Vowel Oo Syncopated": 0.4,
+    "Filter Talking Bar": 6,
     "Filter Vowel Aw Last Beat": 0.8,
     "Phase Second Half Sweep": -0.6,
     "Phase Slow Bar": -0.7,
@@ -1189,7 +1191,7 @@
     "Drive Shifter Bar Ends": -2,
     "Filter Band Sweep Fill": 2.7,
     "Filter Low Pass Offbeats": 0.9,
-    "Vowel Eh Fill": 1.2,
+    "Vowel Eh Fill": 0.2,
     "Modulate Chorus Backbeat": 0.6,
     "Echo Pickup Spill": -0.7,
     "Verb Tight Room Every Eighth": -0.6,
@@ -1263,6 +1265,7 @@
     "Shuffle And Comb": 1.1,
     "Shuffle And Octave Up": 0.7,
     "Shuffle And Octave Down": 1.9,
-    "Drive Fold Pickup": -4.1
+    "Drive Fold Pickup": -4.1,
+    "Ambient Shimmer Breaks": -0.6
   }
 }

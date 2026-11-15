@@ -1459,14 +1459,14 @@ macros = [{ label = "Bits", param = "bits" }, { label = "Sample Rate", param = "
 provenance = "code:wavelyne-authored"
 [preset.set]
 medium = 2.0
-bits = 12.0
+bits = 10.0
 sample_rate = 18000.0
 crush_smooth = 40.0
 crush_drive = 8.0
 cut_out = 0.0
 wow = 0.0
 flutter = 0.0
-dither = 1.0
+dither = 0.0
 drift = 0.0
 era = 0.0
 seed = 215.0
@@ -1520,7 +1520,7 @@ provenance = "code:wavelyne-authored"
 medium = 2.0
 bits = 8.0
 sample_rate = 3000.0
-crush_smooth = 0.0
+crush_smooth = 50.0
 crush_drive = 8.0
 cut_out = 0.0
 wow = 0.0
