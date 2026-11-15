@@ -1071,7 +1071,13 @@ mod tests {
         .expect("sound");
         let curve = CurveTable::from_shape(&shape).expect("drawn");
         assert!(CurveTable::from_shape(&Shape::default()).is_none());
-        for (y, want) in [(-1.0, 0.5), (0.0, -1.0), (1.0, 1.0), (0.5, 0.0), (-0.5, -0.25)] {
+        for (y, want) in [
+            (-1.0, 0.5),
+            (0.0, -1.0),
+            (1.0, 1.0),
+            (0.5, 0.0),
+            (-0.5, -0.25),
+        ] {
             let got = amplitude_drawn(Warp::CurveMap, y, 0.3, 1.0, 0.0, Some(&curve));
             assert!((got - want).abs() < 1e-6, "{y}: {got} against {want}");
         }
@@ -1082,8 +1088,7 @@ mod tests {
         let half = amplitude_drawn(Warp::CurveMap, 0.0, 0.3, 0.5, 0.0, Some(&curve));
         assert!((half + 0.5).abs() < 1e-6);
         assert!(
-            (amplitude_drawn(Warp::CurveMap, 0.3, 0.3, 0.0, 0.0, Some(&curve)) - 0.3).abs()
-                < 1e-12
+            (amplitude_drawn(Warp::CurveMap, 0.3, 0.3, 0.0, 0.0, Some(&curve)) - 0.3).abs() < 1e-12
         );
         // Nothing drawn: the fixed S-curve, exactly.
         for step in 0..50 {

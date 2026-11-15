@@ -368,12 +368,7 @@ pub fn curves(project: &Project, track: TrackId, device: DeviceId) -> Result<Cur
         .flat_map(|oscillator| {
             let data = &data;
             (0..2).map(move |slot| {
-                narrow(&face::warp_curve_line(
-                    data,
-                    oscillator,
-                    slot,
-                    CURVE_POINTS,
-                ))
+                narrow(&face::warp_curve_line(data, oscillator, slot, CURVE_POINTS))
             })
         })
         .collect();

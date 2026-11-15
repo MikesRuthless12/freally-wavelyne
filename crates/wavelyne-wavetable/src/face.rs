@@ -11,9 +11,9 @@ use crate::modulation::envelope::{EnvelopeMode, EnvelopeTimes};
 use crate::modulation::lfo::{Direction, Lfo, LfoMode, LfoShape, LfoTime};
 use crate::modulation::mseg::LoopMode;
 use crate::modulation::{math, Envelope, ModData};
-use crate::warp::{self, Warp};
 use crate::params::filter as filter_params;
 use crate::params::modulation::{self as mp, env, lfo as lfo_field};
+use crate::warp::{self, Warp};
 use crate::Engine;
 
 /// A control's value, its default where `params` is short.
@@ -171,7 +171,11 @@ pub fn mseg_line(data: &ModData, n: usize, points: usize) -> (Vec<f64>, f64) {
     let Some(mseg) = data.msegs.get(n) else {
         return (Vec::new(), 0.0);
     };
-    let total: f64 = mseg.nodes().iter().map(|node| f64::from(node.duration)).sum();
+    let total: f64 = mseg
+        .nodes()
+        .iter()
+        .map(|node| f64::from(node.duration))
+        .sum();
     let points = points.clamp(2, 4_096);
     let line = (0..points)
         .map(|at| {
@@ -299,21 +303,37 @@ mod tests {
         let (line, total) = mseg_line(&data, 0, 721);
         assert!((total - 0.72).abs() < 1e-6, "{total}");
         assert!(line[0].abs() < 1e-9);
-        assert!((line[20] - 1.0).abs() < 1e-6, "the peak at 20 ms: {}", line[20]);
+        assert!(
+            (line[20] - 1.0).abs() < 1e-6,
+            "the peak at 20 ms: {}",
+            line[20]
+        );
         assert!((line[350] - 0.5).abs() < 1e-6, "the hold: {}", line[350]);
         assert!(line[720].abs() < 1e-6);
         let straight = tracker_line(&data, 1, 5);
         assert_eq!(straight, vec![0.0, 0.25, 0.5, 0.75, 1.0]);
-        data.trackers[1] = Shape::new(vec![Point::at(0.0, 1.0), Point::at(1.0, -1.0)]).expect("sound");
+        data.trackers[1] =
+            Shape::new(vec![Point::at(0.0, 1.0), Point::at(1.0, -1.0)]).expect("sound");
         let falling = tracker_line(&data, 1, 3);
-        assert!((falling[0] - 1.0).abs() < 1e-9 && falling[1].abs() < 1e-9 && (falling[2] + 1.0).abs() < 1e-9);
+        assert!(
+            (falling[0] - 1.0).abs() < 1e-9
+                && falling[1].abs() < 1e-9
+                && (falling[2] + 1.0).abs() < 1e-9
+        );
         let fixed = warp_curve_line(&data, 0, 0, 5);
-        assert!((fixed[1] + 0.6875).abs() < 1e-9, "the S-curve at −½: {}", fixed[1]);
+        assert!(
+            (fixed[1] + 0.6875).abs() < 1e-9,
+            "the S-curve at −½: {}",
+            fixed[1]
+        );
         data.warp_curves[2][1] = CurveTable::from_shape(
             &Shape::new(vec![Point::at(0.0, 1.0), Point::at(1.0, -1.0)]).expect("sound"),
         );
         let drawn = warp_curve_line(&data, 2, 1, 5);
-        assert!((drawn[0] - 1.0).abs() < 1e-6 && (drawn[4] + 1.0).abs() < 1e-6, "{drawn:?}");
+        assert!(
+            (drawn[0] - 1.0).abs() < 1e-6 && (drawn[4] + 1.0).abs() < 1e-6,
+            "{drawn:?}"
+        );
         assert!(warp_curve_line(&data, 7, 0, 5).len() == 5);
     }
 

@@ -102,7 +102,11 @@ fn checked(oscillator: usize) -> Result<usize, String> {
 
 /// ⛔ The sample `oscillator`'s Sample and Granular kinds play — the file on its slot, the
 /// patch's edits applied as the device applies them — and the file's name.
-fn played(project: &Project, device: &Device, oscillator: usize) -> Option<(String, Arc<SampleData>)> {
+fn played(
+    project: &Project,
+    device: &Device,
+    oscillator: usize,
+) -> Option<(String, Arc<SampleData>)> {
     let slot = slot_of(&format!("osc{}_sample", oscillator + 1))?;
     let file = crate::samples::decoded_slots(project, device)
         .get(slot)
@@ -200,8 +204,16 @@ pub fn detect_slices(
     let (_, held) = found(project, track, device)?;
     let (_, data) = played(project, held, oscillator)
         .ok_or_else(|| "that oscillator has no sample to slice".to_owned())?;
-    let threshold = if threshold.is_finite() { threshold } else { 0.5 };
-    let gap = if gap.is_finite() { gap.clamp(0.0, 10.0) } else { 0.05 };
+    let threshold = if threshold.is_finite() {
+        threshold
+    } else {
+        0.5
+    };
+    let gap = if gap.is_finite() {
+        gap.clamp(0.0, 10.0)
+    } else {
+        0.05
+    };
     #[allow(clippy::cast_possible_truncation)]
     Ok(source::detect_slices(&data, threshold.clamp(0.0, 1.0), gap)
         .into_iter()
@@ -267,8 +279,7 @@ pub fn average_db(mono: &[f32], rate: f64, freqs: &[f64]) -> Vec<f32> {
                 #[allow(clippy::cast_precision_loss)]
                 let mix = at - first as f64;
                 let p = (power[first + 1] - power[first]) * mix + power[first];
-                wavelyne_dsp::level::to_db((p / count * calibration).max(0.0).sqrt())
-                    .max(FLOOR_DB)
+                wavelyne_dsp::level::to_db((p / count * calibration).max(0.0).sqrt()).max(FLOOR_DB)
             };
             #[allow(clippy::cast_possible_truncation)]
             let narrow = db as f32;

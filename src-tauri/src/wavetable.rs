@@ -354,9 +354,7 @@ pub fn wavetable_spectrum(
 /// open causes is built — so that plan finds every one made, and no lock is held (the mixer's,
 /// which the audio device's thread takes too) while an instrument renders.
 pub(crate) fn prepare_opened(project: &Project) {
-    if let Ok(found) = with_session(project, |session| {
-        patch::instruments_of(session.project())
-    }) {
+    if let Ok(found) = with_session(project, |session| patch::instruments_of(session.project())) {
         patch::prepare_instruments(found);
     }
 }

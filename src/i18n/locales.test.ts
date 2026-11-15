@@ -225,6 +225,38 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'wavetable.sequence.note': ['fr'],
   'wavetable.sequence.pattern': ['it'],
   'wavetable.view.frame': ['de', 'es', 'it', 'nl'],
+  // ── Its second half (TASK-674: the node editor, the drawn curves, the waveform, the mask) ──
+  //
+  // A frequency and a file's length read as numbers and their units (*Hz*, *s*) wherever the
+  // studio keeps the Latin symbol; and the words those languages spell as English does
+  // (*Position*, *Point*, *Segment*, *Gain*, *Level*, *Curve*, *Velocity*).
+  'wavetable.clip.velocity': ['id'],
+  'wavetable.draw.along': ['de', 'fr'],
+  'wavetable.draw.level': ['id'],
+  'wavetable.draw.point': ['fr'],
+  'wavetable.mask.at': [
+    'de',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'tr',
+    'vi',
+    'zh-CN',
+  ],
+  'wavetable.mask.gain': ['fr'],
+  'wavetable.mask.point': ['fr'],
+  'wavetable.mseg.curve': ['nl'],
+  'wavetable.mseg.kind': ['de', 'fr', 'nl', 'pl', 'tr'],
+  'wavetable.mseg.kinds.sCurve': ['nl'],
+  'wavetable.mseg.level': ['id'],
+  'wavetable.wave.file': ['de', 'es', 'fr', 'hi', 'it', 'nl', 'pl', 'pt-BR', 'vi'],
   // ── Wavelyne Wavetable (TASK-661) ───────────────────────────────────────
   //
   // A synth panel's words as each studio uses them: *Osc*, *LFO*, *Macro*, *Bus*, *Pan*, *Unison*,

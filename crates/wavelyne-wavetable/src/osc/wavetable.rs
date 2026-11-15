@@ -356,9 +356,9 @@ mod tests {
     use super::*;
     use crate::osc::Ramp;
     use crate::table::{build, factory, Harmonics, Normalise, Wavetable};
-    use crate::warp::CurveTable;
     use crate::testing::{amplitude_at, TestFourier};
     use crate::unison::{Layout, Settings};
+    use crate::warp::CurveTable;
     use core::f64::consts::TAU;
 
     fn sine() -> Wavetable {
@@ -474,13 +474,34 @@ mod tests {
             amount: Ramp::hold(1.0),
         };
         let warps = [slot, WarpSlot::default()];
-        let plain = render(&mut fresh(), &table, 440.0, [WarpSlot::default(); 2], [&[], &[]], 1, 2_400);
-        let drawn = render_with(&mut fresh(), &table, 440.0, warps, [&[], &[]], [Some(&turned), None], 1, 2_400);
+        let plain = render(
+            &mut fresh(),
+            &table,
+            440.0,
+            [WarpSlot::default(); 2],
+            [&[], &[]],
+            1,
+            2_400,
+        );
+        let drawn = render_with(
+            &mut fresh(),
+            &table,
+            440.0,
+            warps,
+            [&[], &[]],
+            [Some(&turned), None],
+            1,
+            2_400,
+        );
         for (n, (a, b)) in plain.iter().zip(&drawn).enumerate() {
             assert!((a + b).abs() < 1e-5, "{n}: {a} {b}");
         }
         let fixed = render(&mut fresh(), &table, 440.0, warps, [&[], &[]], 1, 2_400);
-        let far = plain.iter().zip(&fixed).map(|(a, b)| (a + b).abs()).fold(0.0_f64, f64::max);
+        let far = plain
+            .iter()
+            .zip(&fixed)
+            .map(|(a, b)| (a + b).abs())
+            .fold(0.0_f64, f64::max);
         assert!(far > 0.5, "the fixed S-curve is no sine turned over: {far}");
     }
 

@@ -1409,7 +1409,10 @@ pub fn apply(patch: &mut PatchState, edit: &PatchEdit) -> Result<(), String> {
             if rows.len() > VOICE_ROWS {
                 return Err("the voice table has at most thirty-two rows".to_owned());
             }
-            if rows.iter().any(|row| !row.a.is_finite() || !row.b.is_finite()) {
+            if rows
+                .iter()
+                .any(|row| !row.a.is_finite() || !row.b.is_finite())
+            {
                 return Err("a voice table's value is a number".to_owned());
             }
             patch.envelopes.voice_table = rows
@@ -2122,7 +2125,10 @@ mod tests {
         apply(
             &mut patch,
             &PatchEdit::VoiceTable {
-                rows: vec![VoiceRowView { a: 2.0, b: -0.5 }, VoiceRowView { a: 0.0, b: 0.25 }],
+                rows: vec![
+                    VoiceRowView { a: 2.0, b: -0.5 },
+                    VoiceRowView { a: 0.0, b: 0.25 },
+                ],
             },
         )
         .expect("a voice table");
@@ -2133,7 +2139,10 @@ mod tests {
         assert!(view.warp_curves[4].is_empty());
         assert_eq!(
             view.voice_table,
-            vec![VoiceRowView { a: 1.0, b: -0.5 }, VoiceRowView { a: 0.0, b: 0.25 }]
+            vec![
+                VoiceRowView { a: 1.0, b: -0.5 },
+                VoiceRowView { a: 0.0, b: 0.25 }
+            ]
         );
         assert!(apply(
             &mut patch,
@@ -2237,7 +2246,10 @@ mod tests {
             .cloned()
             .expect("held for the device's oscillator");
         let found = multisample::prepared(&instrument, &layout.layout()).expect("found");
-        assert!(Arc::ptr_eq(&made, &found), "the device finds the one made here");
+        assert!(
+            Arc::ptr_eq(&made, &found),
+            "the device finds the one made here"
+        );
         let empty = Project::new(AuthorId::new(), "Empty", 0);
         assert_eq!(prepare_project(&empty), 0);
         assert!(!held()
