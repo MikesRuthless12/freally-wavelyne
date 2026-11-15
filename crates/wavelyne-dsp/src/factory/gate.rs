@@ -980,8 +980,7 @@ pub fn alone(library: &Library, phrases: &Phrases, at: usize, rate: f64) -> Alon
                 detail: error.to_string(),
             }),
         }
-    } else if let Some(finding) = in_window(&rendered, rate, window_for(phrases, library, preset))
-    {
+    } else if let Some(finding) = in_window(&rendered, rate, window_for(phrases, library, preset)) {
         findings.push(finding);
     }
     let mine = features(&rendered, rate);
