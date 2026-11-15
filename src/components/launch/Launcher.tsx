@@ -30,6 +30,7 @@ import { listOf } from '../../i18n/list';
 import { refusalText } from '../../lib/refusal';
 
 import { useArrangement } from '../../state/arrangement';
+import { useTransportPhase } from '../../state/meters';
 import {
   FOLLOW,
   FOLLOW_BARS,
@@ -64,6 +65,12 @@ import '../../styles/launch.css';
 
 /** How often the launcher re-reads what plays, so a queued slot lights on its boundary. */
 const POLL_MS = 150;
+/**
+ * ⛔ TASK-679D: how often it re-reads with nothing to light — stopped, nothing
+ * queued, taking or recording (ms). A launch armed here answers with its view,
+ * so the fast poll is back the moment one is queued.
+ */
+const IDLE_POLL_MS = 1_000;
 
 function cssColour(colour: number | null | undefined): string | undefined {
   return colour === null || colour === undefined ? undefined : hexOf(colour);
@@ -122,14 +129,29 @@ export function Launcher({ atTick }: { atTick: () => number }) {
   useEffect(() => {
     void refreshLaunch();
   }, [revision, tracksShown]);
+  // ⛔⛔ **FAST ONLY WHILE SOMETHING CAN LIGHT** — TASK-679D. ▶ This re-read
+  // every 150 ms for as long as the launcher was open; stopped with nothing
+  // queued there is no boundary to light on. ⚠ The transport's phase rides the
+  // meter snapshot, so a Play pressed anywhere brings the fast poll back at once.
+  const phase = useTransportPhase();
+  const busy =
+    view === undefined ||
+    view.rolling ||
+    view.taking ||
+    view.recording ||
+    (phase !== null && phase !== 'stopped') ||
+    view.tracks.some((track) => track.queued !== null);
   useEffect(() => {
-    const timer = setInterval(() => {
-      void refreshLaunch();
-    }, POLL_MS);
+    const timer = setInterval(
+      () => {
+        void refreshLaunch();
+      },
+      busy ? POLL_MS : IDLE_POLL_MS,
+    );
     return () => {
       clearInterval(timer);
     };
-  }, []);
+  }, [busy]);
 
   if (view === undefined) {
     return (
