@@ -16,13 +16,7 @@
 
 /** A detail section — its label is `sectionLabel`'s. */
 export type SectionKey =
-  | 'space'
-  | 'modulation'
-  | 'shimmer'
-  | 'swellFreeze'
-  | 'preDelay'
-  | 'cuts'
-  | 'output';
+  'space' | 'modulation' | 'shimmer' | 'swellFreeze' | 'preDelay' | 'cuts' | 'output';
 
 export interface Section {
   readonly key: SectionKey;
@@ -61,10 +55,5 @@ export const SECTIONS: readonly Section[] = [
 
 /** ⛔ **Every control the layout places**, in the order a producer meets them. */
 export function placedIds(): readonly string[] {
-  return [
-    ...HEAD,
-    ...MAIN,
-    ...DELAY_TIMING,
-    ...SECTIONS.flatMap((section) => section.ids),
-  ];
+  return [...HEAD, ...MAIN, ...DELAY_TIMING, ...SECTIONS.flatMap((section) => section.ids)];
 }

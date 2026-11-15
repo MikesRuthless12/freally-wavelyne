@@ -94,9 +94,7 @@ async function settle() {
 }
 
 function face(params = controls(), onParam = vi.fn()) {
-  return render(
-    <EchoReverbFace track={TRACK} device={DEVICE} params={params} onParam={onParam} />,
-  );
+  return render(<EchoReverbFace track={TRACK} device={DEVICE} params={params} onParam={onParam} />);
 }
 
 /** Every `param-…` test id now on screen, each as often as it is drawn. */
@@ -124,7 +122,9 @@ const RING_VIEW: EchoReverbView = {
   ...DEFAULT_VIEW,
   mode: 17,
   fed: Array.from({ length: 16 }, (_, line) => (line % 4 === 0 ? Math.floor(line / 4) % 2 : null)),
-  heard: Array.from({ length: 16 }, (_, line) => (line % 4 === 3 ? Math.floor(line / 4) % 2 : null)),
+  heard: Array.from({ length: 16 }, (_, line) =>
+    line % 4 === 3 ? Math.floor(line / 4) % 2 : null,
+  ),
   order: Array.from({ length: 16 }, (_, line) => (line & ~3) | ((line + 1) & 3)),
   turn: 0,
   build: null,
@@ -371,7 +371,9 @@ describe('⛔ the network is the device’s own answer', () => {
     expect(picture.querySelectorAll('path.wavelyne-echoreverb-mark')).toHaveLength(16);
     expect(picture.querySelectorAll('circle.wavelyne-echoreverb-mark')).toHaveLength(16);
     expect(picture.querySelectorAll('.wavelyne-echoreverb-link')).toHaveLength(0);
-    expect(picture.querySelectorAll('.wavelyne-echoreverb-stage')).toHaveLength(DEFAULT_VIEW.stages);
+    expect(picture.querySelectorAll('.wavelyne-echoreverb-stage')).toHaveLength(
+      DEFAULT_VIEW.stages,
+    );
     expect(picture.getAttribute('aria-label')).toContain('Quick Cloud');
     // No readings, no meters: never a resting energy that looks live.
     expect(screen.queryByTestId('echo-reverb-network-meter-0')).toBeNull();
@@ -557,7 +559,12 @@ describe('⛔ the fleet’s rules', () => {
   /** [ink, ground, the least ratio, why]: text 4.5:1, a line or a state 3:1 (1.4.3, 1.4.11). */
   const PAIRS = [
     ['--color-display-ink', '--color-display-bg', 3, 'a line, a mark, a meter’s fill'],
-    ['--color-display-label', '--color-display-bg', 3, 'a link, a stage left apart, a meter’s well'],
+    [
+      '--color-display-label',
+      '--color-display-bg',
+      3,
+      'a link, a stage left apart, a meter’s well',
+    ],
     ['--color-primary-ink', '--color-cap-latched', 3, 'the held cap’s icon and edge'],
   ] as const;
   const dark = themeDeclarations('dark');

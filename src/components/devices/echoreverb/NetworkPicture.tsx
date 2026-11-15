@@ -111,7 +111,9 @@ export function NetworkPicture({
           />
         ))}
         {view.fed.map((side, line) =>
-          side === null ? null : <SideMark key={`f${String(line)}`} kind="fed" side={side} line={line} />,
+          side === null ? null : (
+            <SideMark key={`f${String(line)}`} kind="fed" side={side} line={line} />
+          ),
         )}
         {view.heard.map((side, line) =>
           side === null ? null : (

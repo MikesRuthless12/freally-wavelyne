@@ -95,9 +95,7 @@ export function readingAt(readings: readonly number[] | null, slot: number): num
 /** ⛔ Each four lines' energy (linear RMS), lines 1–4 first; `null` before any reading. */
 export function energies(readings: readonly number[] | null): readonly (number | null)[] | null {
   if (readings === null) return null;
-  return Array.from({ length: GROUPS }, (_, group) =>
-    readingAt(readings, READINGS.energy + group),
-  );
+  return Array.from({ length: GROUPS }, (_, group) => readingAt(readings, READINGS.energy + group));
 }
 
 /** ⚠ At or under this a level is silence, drawn as `−∞`. */

@@ -110,7 +110,10 @@ export function stagePath(stage: Stage): string {
 export const APART = 0.02;
 
 /** A group's meter: its well, and the height its energy fills from the bottom. */
-export function meterBox(group: number, fill: number): {
+export function meterBox(
+  group: number,
+  fill: number,
+): {
   readonly x: number;
   readonly y: number;
   readonly width: number;
