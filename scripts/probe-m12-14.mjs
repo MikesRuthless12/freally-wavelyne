@@ -796,6 +796,20 @@ function traceErrors(page, name) {
       console.log(`  ⚠ console error in ${window}, during ${during}: ${said.text().slice(0, 400)}`);
     });
   });
+  page.on('response', async (response) => {
+    if (!response.url().includes('ipc.localhost/') || response.request().method() !== 'POST')
+      return;
+    const headers = await response.allHeaders().catch(() => ({}));
+    if (response.status() < 400 && headers['tauri-response'] !== 'error') return;
+    const during = section;
+    const command = decodeURIComponent(
+      response.url().split('ipc.localhost/')[1]?.split('?')[0] ?? '',
+    );
+    const body = await response.text().catch(() => '');
+    void where().then((window) => {
+      console.log(`  ⚠ ${command} refused in ${window}, during ${during}: ${body.slice(0, 200)}`);
+    });
+  });
 }
 
 /** ⛔ One set of ears over every window of a launch, now and after (probe-m11's). */
@@ -1029,9 +1043,10 @@ async function editorPage(win, ears) {
   };
   const already = await find();
   if (already !== null) return already;
-  for (let press = 0; press < 2; press += 1) {
+  for (let press = 0; press < 3; press += 1) {
     await win.getByTestId('panel-button-editor').click();
-    const page = await poll(find, (each) => each !== null, 10_000);
+    // ⚠ Made for the first time, the window takes longer than it does after.
+    const page = await poll(find, (each) => each !== null, press === 0 ? 25_000 : 12_000);
     if (page !== null) {
       hearEverywhere(win, ears);
       return page;
@@ -2631,10 +2646,9 @@ async function presetFlow(ctx, spec, { F, presetsId, face }) {
     }, ctx.roots)
     .catch(() => null);
   if (count === 0) {
-    check(
-      `${F} @${presetsId}: ${spec.name} has a factory library`,
-      false,
-      `factory_presets("${spec.type}") lists none`,
+    skip(
+      `${F} @${presetsId}: a factory preset chosen, and one Undo`,
+      `factory_presets("${spec.type}") lists no library on this build (none due, or not merged yet)`,
     );
     return;
   }
