@@ -115,7 +115,15 @@ describe('the generic control grid: no words over a control, every knob named', 
       expect(at, `${selector} is defined`).toBeGreaterThanOrEqual(0);
       return css.slice(at, css.indexOf('}', at));
     };
-    expect(block(".wavelyne-device-cell[data-wide='true']")).toMatch(/grid-column:\s*span 2/);
+    // ⛔ Two columns only where two columns FIT (the release-window probe, 2026-11-15: Wavelyne
+    // Width's 110 px panel holds one 4.5 rem column, and an unconditional `span 2` made an
+    // implicit second one, so the knobs beside it ran past the panel's edge). The grid is a size
+    // container, and the span lives in a query that needs room for two columns and their gap.
+    expect(block('.wavelyne-device-grid')).toMatch(/container:\s*device-grid\s*\/\s*inline-size/);
+    expect(block(".wavelyne-device-cell[data-wide='true']")).not.toMatch(/span 2/);
+    expect(css).toMatch(
+      /@container device-grid \(min-width: 10rem\) \{\s*\.wavelyne-device-cell\[data-wide='true'\] \{\s*grid-column: span 2;/,
+    );
     const row = block(
       '.wavelyne-device-cell .wavelyne-field-row,\n.wavelyne-device-cell .wavelyne-toggle-row',
     );
