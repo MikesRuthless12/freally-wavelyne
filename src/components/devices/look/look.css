@@ -144,7 +144,7 @@
 }
 
 .wavelyne-look-cell[data-kind='knob'][data-size='main'] {
-  inline-size: 5.5rem;
+  inline-size: 6rem;
 }
 
 .wavelyne-look-cell[data-kind='knob'][data-size='detail'],
@@ -159,6 +159,15 @@
 .wavelyne-look-cell[data-kind='segmented'],
 .wavelyne-look-cell[data-kind='dropdown'] {
   align-items: flex-start;
+  min-inline-size: max-content;
+}
+
+/* ⛔ A choice's name is as wide as it needs: its cell grows to it, never its neighbour's room. */
+.wavelyne-look-cell[data-kind='segmented'] .wavelyne-look-name,
+.wavelyne-look-cell[data-kind='dropdown'] .wavelyne-look-name {
+  display: block;
+  text-align: start;
+  white-space: nowrap;
 }
 
 /* ⛔ The name row: one height across a row of cells, the name at its foot. */
@@ -230,6 +239,12 @@
   white-space: nowrap;
 }
 
+/* ⛔ A figure reads sign first in every language (`controls/figure.ts`). */
+.wavelyne-look-value {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 .wavelyne-look-cell[data-size='card'] .wavelyne-knob-readout {
   min-inline-size: 0;
   inline-size: 100%;
@@ -250,11 +265,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  block-size: 56px;
+  block-size: 64px;
 }
 
 .wavelyne-look-cell[data-size='card'] .wavelyne-look-synced-dial {
   block-size: 34px;
+}
+
+/* ⚠ On a card the division's window is as narrow as the cell: the chevron without its rule. */
+.wavelyne-look-cell[data-size='card'] .wavelyne-kit-selwin {
+  gap: 2px;
+  min-block-size: 26px;
+  padding-inline: 6px 2px;
+  font-size: 12px;
+}
+
+.wavelyne-look-cell[data-size='card'] .wavelyne-kit-selwin-chevron {
+  inline-size: 14px;
+  padding-inline-start: 0;
+  border-inline-start: 0;
 }
 
 .wavelyne-look-synced .wavelyne-kit-selwin {
@@ -378,6 +407,8 @@
 }
 
 .wavelyne-look-readout dd {
+  direction: ltr;
+  unicode-bidi: isolate;
   min-inline-size: 5.5em;
   margin: 0;
   color: var(--color-display-ink);
@@ -431,7 +462,9 @@
 
 /* ── The plot ───────────────────────────────────────────────────────────── */
 
+/* ⛔ A picture's time runs left to right in every language, and its figures read sign first. */
 .wavelyne-look-plot {
+  direction: ltr;
   display: block;
   inline-size: 100%;
   block-size: auto;
@@ -681,7 +714,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-2) var(--space-1);
+  gap: var(--space-2);
 }
 
 /* ⚠ A run of units sits on its own row under the clusters, a rule above it. */
@@ -763,7 +796,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-evenly;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-2) var(--space-1);
 }
 

@@ -16,7 +16,7 @@ import type { Found } from '../m13b/controls';
 export type CellSize = 'main' | 'detail' | 'card';
 
 /** ⛔ The knob's cap at each size, px (the cell's column is the stylesheet's). */
-export const KNOB_PX: Readonly<Record<CellSize, number>> = { main: 56, detail: 40, card: 34 };
+export const KNOB_PX: Readonly<Record<CellSize, number>> = { main: 64, detail: 40, card: 34 };
 
 /** Where a picture is drawn: a face, large; a card, small. */
 export type PictureSize = 'face' | 'card';

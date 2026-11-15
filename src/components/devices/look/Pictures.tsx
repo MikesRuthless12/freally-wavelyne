@@ -101,7 +101,9 @@ export function Screen({
             {readouts.map((readout) => (
               <div key={readout.key} className="wavelyne-look-readout">
                 <dt>{readout.label}</dt>
-                <dd data-testid={`${testId ?? 'screen'}-${readout.key}`}>{readout.value}</dd>
+                <dd dir="ltr" data-testid={`${testId ?? 'screen'}-${readout.key}`}>
+                  {readout.value}
+                </dd>
               </div>
             ))}
           </dl>

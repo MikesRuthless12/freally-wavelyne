@@ -172,8 +172,7 @@ function SectionBody({
         </div>
       )}
       {extra !== null && extra !== undefined && (
-        <div className="wavelyne-look-cluster-slot">
-          <span className="wavelyne-look-rule" aria-hidden="true" />
+        <div className="wavelyne-look-units-row" data-under="true">
           {extra}
         </div>
       )}

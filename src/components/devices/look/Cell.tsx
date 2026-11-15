@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
@@ -19,6 +20,7 @@ import type { GlyphName } from '../../glyphs/geometry';
 import { Dropdown } from '../../kit/Dropdown';
 import { IconToggle } from '../../kit/IconButton';
 import { Segmented } from '../../kit/Segmented';
+import { choiceOptions } from '../choices';
 import { ParamKnob } from '../ParamKnob';
 import { choiceOf, isOn, kindOf, type Found } from '../m13b/controls';
 
@@ -59,9 +61,12 @@ export function CellName({
   );
 }
 
-/** The divisions a synced time offers: every choice but the first (*Free*). */
-function divisions(param: PanelParam): readonly { value: string; label: string }[] {
-  return param.choices.slice(1).map((choice, at) => ({ value: String(at + 1), label: choice }));
+/**
+ * The divisions a synced time offers: every choice but the first (*Free*), each in the producer's
+ * language (`choices.ts`).
+ */
+function divisions(t: TFunction, param: PanelParam): readonly { value: string; label: string }[] {
+  return choiceOptions(t, param).slice(1);
 }
 
 /** ⚠ The division a time is synced to when its switch is first turned on: an eighth. */
@@ -133,13 +138,13 @@ export function SyncedCell({
               hideLabel
               testId={testId === undefined ? `param-${sync.param.id}` : `${testId}-division`}
               value={String(chosen)}
-              options={divisions(sync.param)}
+              options={divisions(t, sync.param)}
               onChange={(next) => onParam(sync.index, Number(next))}
             />
           </div>
           {/* ⚠ A card reads no readings: its window waits for none. */}
           {(liveSeconds !== null || size !== 'card') && (
-            <span className="wavelyne-look-value" data-testid={`${id}-now`}>
+            <span className="wavelyne-look-value" dir="ltr" data-testid={`${id}-now`}>
               {readoutTime(liveSeconds)}
             </span>
           )}
@@ -169,11 +174,13 @@ export function Cell({
   /** ⚠ The control's test id, where it is not the panel's `param-<id>` (a card's knobs). */
   readonly testId?: string;
 }) {
+  const { t } = useTranslation();
   const { param, index } = found;
   const label = useControlLabel(param);
   const id = testId ?? `param-${param.id}`;
   const kind = kindOf(param);
-  const choices = param.choices.map((choice, at) => ({ value: String(at), label: choice }));
+  // ⛔ The choices in the producer's language (`choices.ts`), never `param.choices` as they come.
+  const choices = choiceOptions(t, param);
   const choose = (next: string) => onParam(index, Number(next));
   return (
     <div className="wavelyne-look-cell" data-size={size} data-kind={kind} data-control={param.id}>
