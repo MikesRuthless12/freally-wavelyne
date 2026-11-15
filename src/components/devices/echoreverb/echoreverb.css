@@ -52,6 +52,23 @@
   align-items: center;
 }
 
+/* ⛔ A knob: its name above the cap, its value under it — each on its own line, wrapping in
+   eighteen languages rather than running into a neighbour. */
+.wavelyne-echoreverb-knob {
+  align-items: center;
+  max-inline-size: 96px;
+}
+
+.wavelyne-echoreverb-knob[data-main='true'] {
+  max-inline-size: 112px;
+}
+
+.wavelyne-echoreverb-knob-name {
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
+}
+
 /* ⛔ The hold engaged: the latched cap's look while the hand is on it, the pointer over it or not. */
 .wavelyne-echoreverb-hold[data-held='true'] > .wavelyne-kit-cap,
 .wavelyne-echoreverb-hold[data-held='true'] > .wavelyne-kit-cap:hover:not(:disabled) {

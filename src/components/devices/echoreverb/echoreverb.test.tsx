@@ -221,6 +221,38 @@ describe('⛔ every control drawn once, and reached through the one door', () =>
     expect(onParam).toHaveBeenLastCalledWith(indexOf('echo_path'), 1);
   });
 
+  it('every knob is named above its cap and shows its value under it, nothing over either', () => {
+    const { container } = face();
+    const check = () => {
+      for (const slider of container.querySelectorAll<HTMLElement>('[role="slider"]')) {
+        const id = (slider.dataset.testid ?? '').replace(/^param-/, '');
+        const param = controls()[indexOf(id)];
+        const cell = slider.closest('.wavelyne-echoreverb-knob');
+        const name = cell?.querySelector('.wavelyne-echoreverb-knob-name');
+        const value = cell?.querySelector('.wavelyne-knob-readout');
+        expect(param, id).toBeDefined();
+        expect(name?.textContent, id).toBe(slider.getAttribute('aria-label'));
+        expect((name?.textContent ?? '').trim(), id).not.toBe('');
+        expect(value?.textContent, id).toBe(param?.readout);
+        // ⛔ The name, then the cap, then the value: each in its own place, in reading order.
+        expect(name?.compareDocumentPosition(slider), id).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(
+          value === null || value === undefined ? 0 : slider.compareDocumentPosition(value),
+          id,
+        ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      }
+    };
+    check();
+    for (const tab of within(screen.getByTestId('echo-reverb-sections')).getAllByRole('tab')) {
+      fireEvent.click(tab);
+      check();
+    }
+    const css = readFileSync(join(__dirname, 'echoreverb.css'), 'utf8');
+    // ⚠ A long name wraps under its knob rather than running into its neighbour.
+    expect(css).toMatch(/\.wavelyne-echoreverb-knob-name \{[^}]*white-space: normal;/);
+    expect(css).not.toMatch(/position:\s*absolute/);
+  });
+
   it('a synced Delay says what it plays, as the device measured it', async () => {
     answers.device_readings = readings({ [READINGS.delayMs]: 375 });
     face(controls({ sync: 3, dotted: 1 }));

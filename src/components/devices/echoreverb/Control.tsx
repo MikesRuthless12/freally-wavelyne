@@ -61,14 +61,21 @@ export function Control({
     );
   }
   if (kind === 'knob') {
+    // ⛔ Named and read at a glance (owner, 2026-11-14): its name engraved above the cap, its
+    // value under it, never one over the other or over the cap.
     return (
-      <ParamKnob
-        param={param}
-        label={label}
-        testId={testId}
-        onChange={(value) => onParam(index, value)}
-        {...(main ? { size: MAIN_KNOB } : {})}
-      />
+      <span className="wavelyne-kit-field wavelyne-echoreverb-knob" data-main={main}>
+        <span className="wavelyne-kit-eng wavelyne-echoreverb-knob-name" aria-hidden="true">
+          {label}
+        </span>
+        <ParamKnob
+          param={param}
+          label={label}
+          testId={testId}
+          onChange={(value) => onParam(index, value)}
+          {...(main ? { size: MAIN_KNOB } : {})}
+        />
+      </span>
     );
   }
   const choices = param.choices.map((choice, at) => ({ value: String(at), label: choice }));
