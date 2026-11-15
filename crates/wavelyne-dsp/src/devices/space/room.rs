@@ -7,8 +7,13 @@
 // echo before the room whose repeats feed it, with its loop filters, drive and
 // modulation; filters on the way into the room; the balance of the tape path
 // against the room; and input and output trims with meters. "Your Room" — the
-// room built in metres — is the device every old project was saved with, and
-// sounds exactly as it did (`the_defaults_sound_as_they_did_before_the_flagship`).
+// room built in metres — is the device every old project was saved with.
+//
+// ⛔ The integration follow-ups (2026-11-14, the owner: *"the new sound"*): "Your
+// Room"'s Decay is now its RT60 in the 1 kHz octave across its whole range, held
+// there (`YOUR_ROOM_REFERENCE_HZ`); it used to fall short past its 2.2 s default
+// (5.41 s for 6 s). Its tail is pinned anew by
+// `the_defaults_sound_as_they_did_before_the_flagship`.
 
 use super::chamber::{ChamberModel, CHAMBERS, MICS};
 use super::{room, FLAT_Q};
@@ -124,6 +129,11 @@ const ECHO_LONGEST_S: f64 = 1.0;
 
 /// Where each of the three bell positions sits, in hertz.
 const BELL_HZ: [f64; 3] = [400.0, 1_200.0, 3_000.0];
+
+/// ⛔ **Where "Your Room"'s Decay is its RT60**: the 1 kHz octave, held there whatever the Air
+/// takes off each pass (`Fdn::set_decay_reference`, as `Wavelyne Plate` holds 500 Hz). ▶ The
+/// owner, 2026-11-14 (*"the new sound"*): broadband gains drew a 6 s room 9.8 % short.
+const YOUR_ROOM_REFERENCE_HZ: f64 = 1_000.0;
 
 /// ⛔⛔ **The tape echo before the chamber** — TASK-643.
 ///
@@ -551,6 +561,7 @@ impl Room {
                 * self.params.get(room::WIDTH)
                 * self.params.get(room::HEIGHT);
             self.tank.set_size((volume / 200.0).cbrt().clamp(0.25, 4.0));
+            self.tank.set_decay_reference(Some(YOUR_ROOM_REFERENCE_HZ));
             self.tank
                 .set_decay(self.params.get(room::DECAY), self.sample_rate);
             self.tank
@@ -564,6 +575,8 @@ impl Room {
             self.tank
                 .set_decay_bands(&[DecayBand::default(); DECAY_BANDS]);
         } else {
+            // ⚠ A chamber's Sabine decay is broadband, and measures within 5 % as it is.
+            self.tank.set_decay_reference(None);
             self.configure_chamber(chamber);
             model.design(
                 chamber - 1,
@@ -1086,39 +1099,43 @@ mod tests {
     #[test]
     fn the_defaults_sound_as_they_did_before_the_flagship() {
         // ⛔⛔ An old project sounds as it was saved: Your Room, the echo, the
-        // filters and the trims at rest.
+        // filters and the trims at rest. ⚠ Re-pinned 2026-11-14 (the
+        // integration follow-ups; the owner: "the new sound"): Your Room's
+        // decay is held at 1 kHz now, so its tail is a little longer — energy
+        // +0.08 % left, +0.12 % right at its 2.2 s default. Everything else
+        // here is as it was.
         assert_unchanged(
             "room",
             &[],
-            (766.878_839_975_952, 463.188_780_133_057_15),
+            (767.481_750_747_825_8, 463.739_631_942_027_36),
             &[
                 -0.153_083_936_841_466_48,
                 -0.052_471_104_095_647_76,
-                -0.167_113_040_104_163_64,
-                0.010_478_396_237_182_344,
-                0.044_324_741_378_914_03,
-                -0.014_826_589_638_785_961,
-                -0.001_589_497_051_994_658_6,
-                0.003_397_053_133_499_777_3,
-                -0.001_193_355_530_354_947_1,
-                0.000_704_790_376_157_688_2,
+                -0.166_935_695_109_788_62,
+                0.010_595_770_311_912_188,
+                0.044_541_575_013_323_585,
+                -0.014_893_987_482_164_184,
+                -0.001_468_152_435_117_020_7,
+                0.003_472_221_899_167_764,
+                -0.001_261_784_124_556_167_6,
+                0.000_804_320_444_642_629_8,
             ],
         );
         assert_unchanged(
             "room",
             &[(room::SHAPE, 1.0), (room::DIFFUSION, 0.0)],
-            (769.915_368_978_549_5, 469.631_732_494_657_23),
+            (770.528_620_018_430_2, 470.201_174_780_418_85),
             &[
                 -0.153_151_194_396_005_4,
                 -0.048_782_410_326_342_44,
-                -0.161_959_818_094_264_35,
-                0.008_821_028_493_066_114,
-                0.045_395_212_452_632_06,
-                -0.012_040_834_331_702_66,
-                -0.002_007_625_876_126_797,
-                0.002_657_034_688_174_9,
-                -0.001_275_508_754_292_897_7,
-                0.000_452_337_151_914_516_26,
+                -0.161_747_229_081_378_54,
+                0.008_941_828_739_329_891,
+                0.045_686_885_761_836_4,
+                -0.012_080_759_926_018_378,
+                -0.001_903_286_607_667_345_8,
+                0.002_714_084_590_351_128_5,
+                -0.001_390_002_575_756_737_4,
+                0.000_563_342_724_661_737_8,
             ],
         );
     }
@@ -1204,20 +1221,45 @@ mod tests {
     }
 
     #[test]
-    fn your_rooms_rt60_is_its_decay_within_five_percent_to_its_default() {
+    fn your_rooms_rt60_is_its_decay_within_five_percent_across_its_range() {
         // ⛔ The room built in metres: its Decay control is its RT60 in the
-        // 1 kHz octave, up to its 2.2 s default (measured 0.820 s and 2.175 s).
-        // ⚠ Past it the air's damping, taken a little every pass, draws the
-        // middle under the control — 5.41 s for 6 s. Left as every old project
-        // was saved with it (holding the decay at 1 kHz, as the plate holds it
-        // at 500 Hz, would change their tails); the owner's to decide.
+        // 1 kHz octave, across the control's whole range and at both ends of
+        // the Air. ▶ The integration follow-ups (2026-11-14, the owner: "the
+        // new sound"): the decay is held at 1 kHz (`YOUR_ROOM_REFERENCE_HZ`);
+        // before, the air's damping, taken a little every pass, drew the
+        // middle under the control past its 2.2 s default — 5.41 s for 6 s.
+        // ⚠ At a heavy Air (2 kHz) the octave spans 0.5 to 1.8 dB of damping
+        // a pass, so no one decay holds all of it, and past a few seconds the
+        // air takes more each pass than the decay leaves (no line's gain
+        // passes one): there it is held to never ringing longer than asked —
+        // a tilted tank whose middle the reference raised once grew there.
         let mut wrong = Vec::new();
-        for decay in [0.8_f64, 2.2] {
-            let mut room = wet(&[(room::EARLY_LATE, 100.0), (room::DECAY, decay)]);
-            let measured = rt60_at(room.as_mut(), 1_000.0, decay * 1.1);
-            println!("your room at {decay} s: {measured:.3} s");
-            if (measured - decay).abs() / decay >= 0.05 {
-                wrong.push(format!("{decay} s rang {measured:.3} s"));
+        for decay in [2.2, 6.0, 12.0] {
+            let mut room = wet(&[
+                (room::EARLY_LATE, 100.0),
+                (room::DECAY, decay),
+                (room::AIR, 2.0),
+            ]);
+            let measured = rt60_at(room.as_mut(), 1_000.0, decay * 1.5 + 0.2);
+            if measured > decay * 1.25 {
+                wrong.push(format!("{decay} s at air 2 rang {measured:.3} s"));
+            }
+        }
+        for (air, decays) in [
+            (8.0, &[0.3_f64, 0.8, 2.2, 4.0, 6.0, 9.0, 12.0][..]),
+            (20.0, &[0.8, 2.2, 6.0, 12.0][..]),
+        ] {
+            for &decay in decays {
+                let mut room = wet(&[
+                    (room::EARLY_LATE, 100.0),
+                    (room::DECAY, decay),
+                    (room::AIR, air),
+                ]);
+                let measured = rt60_at(room.as_mut(), 1_000.0, decay * 1.2 + 0.2);
+                println!("your room at {decay} s, air {air}: {measured:.3} s");
+                if (measured - decay).abs() / decay >= 0.05 {
+                    wrong.push(format!("{decay} s at air {air} rang {measured:.3} s"));
+                }
             }
         }
         assert!(wrong.is_empty(), "{wrong:?}");
