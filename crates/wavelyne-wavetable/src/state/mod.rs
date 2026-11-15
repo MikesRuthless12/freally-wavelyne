@@ -14,10 +14,11 @@
 //!
 //! - **One section per builder**, each its own type in its own file here, so eight builders never
 //!   edit the same lines ([`SECTIONS`] is the map). A section with nothing in it is not written.
-//! - ⛔ **Refused whole**: a blob past [`MAX_BYTES`] (the project's own bound on a device's
-//!   data, `wavelyne_project::chain::MAX_DEVICE_STATE`), a wrong magic, a version newer than
-//!   [`VERSION`], a section length past the end, a tag this build does not know, a tag twice,
-//!   bytes after the last section, or any section its own decoder refuses.
+//! - ⛔ **Refused whole**: a blob past [`MAX_BYTES`] (this device's own bound; the project's,
+//!   `wavelyne_project::chain::MAX_DEVICE_STATE`, is only the edge's and is larger), a wrong
+//!   magic, a version newer than [`VERSION`], a section length past the end, a tag this build
+//!   does not know, a tag twice, bytes after the last section, or any section its own decoder
+//!   refuses.
 //! - ⚠ **Not for a table's samples**: 64 KiB is two frames. A table arrives as a file through a
 //!   sample slot (`StockDevice::load_sample`), never in here.
 //!
@@ -55,7 +56,10 @@ pub const MAGIC: [u8; 4] = *b"OSWT";
 /// ⛔ The newest layout this build writes and reads.
 pub const VERSION: u16 = 1;
 
-/// ⛔ The most bytes a blob may be — the project's bound on a stock device's own data.
+/// ⛔ The most bytes a blob may be — this device's own reader's bound. ⚠ Not the project's:
+/// `wavelyne_project::chain::MAX_DEVICE_STATE` is the edge's bound against a file claiming
+/// megabytes (512 KiB since 2026-11-15, for Wavelyne Shaper), and a block between the two is
+/// refused here, never trusted.
 pub const MAX_BYTES: usize = 64 * 1024;
 
 /// Why a blob was refused.
