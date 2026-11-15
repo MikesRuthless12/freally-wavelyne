@@ -1,0 +1,1559 @@
+# ⛔ Wavelyne Flanger's factory library (TASK-653; the gate: TASK-604, crate::factory::gate). Its bar (110) is provisional: see the register's spacemod row.
+# ⚠ Written by scripts/presets/m13a-libraries.mjs from its table in scripts/presets/m13a/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "flanger"
+category = "stereo"
+
+[[preset]]
+name = "Classic Drift"
+tags = { type = ["subtle", "sweep", "guitar"], genre = ["ambient"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.08
+depth = 55.0
+delay = 3.0
+feedback = 25.0
+mix = 40.0
+
+[[preset]]
+name = "Classic Jet"
+tags = { type = ["extreme", "sweep", "synth"], genre = ["psychedelic"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.2
+depth = 90.0
+delay = 3.0
+feedback = 88.0
+mix = 50.0
+
+[[preset]]
+name = "Classic Quarters"
+tags = { type = ["rhythmic", "sweep", "drums"], genre = ["electro"], character = ["locked"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+sync = 6.0
+depth = 75.0
+delay = 5.0
+feedback = 55.0
+mix = 50.0
+
+[[preset]]
+name = "Classic Bars"
+tags = { type = ["rhythmic", "sweep", "pad"], genre = ["trance"], character = ["building"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+sync = 7.0
+depth = 90.0
+delay = 6.0
+feedback = 60.0
+mix = 38.0
+
+[[preset]]
+name = "Classic Hollow"
+tags = { type = ["extreme", "sweep", "keys"], genre = ["experimental"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.4
+depth = 80.0
+delay = 4.0
+feedback = -82.0
+mix = 50.0
+
+[[preset]]
+name = "Classic Wide"
+tags = { type = ["wide", "sweep", "bass"], genre = ["cinematic"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "stereo_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.22
+depth = 70.0
+delay = 4.0
+feedback = 45.0
+stereo_offset = 180.0
+mix = 36.0
+
+[[preset]]
+name = "Classic Comb"
+tags = { type = ["extreme", "sweep", "vocal"], genre = ["electronic"], character = ["metallic"] }
+macros = [{ label = "Manual", param = "manual" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+depth = 0.0
+rate = 0.01
+manual = 0.4
+delay = 1.0
+feedback = 85.0
+mix = 50.0
+
+[[preset]]
+name = "Classic Follow"
+tags = { type = ["envelope", "sweep", "guitar"], genre = ["breakbeat"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.05
+depth = 30.0
+envelope = 1.6
+delay = 2.0
+feedback = 50.0
+mix = 50.0
+
+[[preset]]
+name = "Classic Tape"
+tags = { type = ["vintage", "sweep", "synth"], genre = ["psychedelic"], character = ["tape"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+through_zero = 1.0
+rate = 0.14
+depth = 95.0
+delay = 1.6
+feedback = 10.0
+mix = 50.0
+
+[[preset]]
+name = "Classic Thick"
+tags = { type = ["subtle", "sweep", "drums"], genre = ["synthwave"], character = ["thick"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Delay", param = "delay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+through_zero = 0.0
+rate = 0.5
+depth = 35.0
+delay = 10.0
+feedback = 25.0
+low_cut = 60.0
+mix = 27.0
+
+[[preset]]
+name = "Endless Drift"
+tags = { type = ["subtle", "barber pole", "synth"], genre = ["pop"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+rate = 0.12
+depth = 55.0
+delay = 4.0
+feedback = 25.0
+mix = 29.0
+direction = 1.0
+
+[[preset]]
+name = "Endless Jet"
+tags = { type = ["extreme", "barber pole", "drums"], genre = ["drum and bass"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+rate = 0.3
+depth = 90.0
+delay = 1.5
+feedback = 75.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Endless Quarters"
+tags = { type = ["rhythmic", "barber pole", "pad"], genre = ["house"], character = ["locked"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+sync = 5.0
+depth = 75.0
+delay = 4.0
+feedback = 55.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Endless Bars"
+tags = { type = ["rhythmic", "barber pole", "keys"], genre = ["edm"], character = ["building"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+sync = 7.0
+depth = 90.0
+delay = 8.0
+feedback = 70.0
+mix = 27.0
+direction = 0.0
+
+[[preset]]
+name = "Endless Hollow"
+tags = { type = ["extreme", "barber pole", "bass"], genre = ["dubstep"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+rate = 0.15
+depth = 80.0
+delay = 1.8
+feedback = -60.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Endless Wide"
+tags = { type = ["wide", "barber pole", "vocal"], genre = ["dream pop"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "stereo_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+rate = 0.1
+depth = 70.0
+delay = 5.0
+feedback = 45.0
+stereo_offset = 180.0
+mix = 26.0
+direction = 0.0
+
+[[preset]]
+name = "Endless Climb"
+tags = { type = ["extreme", "barber pole", "guitar"], genre = ["cinematic"], character = ["endless"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+rate = 0.06
+depth = 100.0
+delay = 7.0
+feedback = 75.0
+mix = 25.0
+direction = 1.0
+
+[[preset]]
+name = "Endless Follow"
+tags = { type = ["envelope", "barber pole", "synth"], genre = ["garage rock"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+rate = 0.05
+depth = 30.0
+envelope = 0.8
+delay = 5.0
+feedback = 50.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Endless Tape"
+tags = { type = ["vintage", "barber pole", "drums"], genre = ["sixties rock"], character = ["tape"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+through_zero = 1.0
+rate = 0.06
+depth = 95.0
+delay = 1.2
+feedback = 10.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Endless Rush"
+tags = { type = ["extreme", "barber pole", "pad"], genre = ["psychedelic"], character = ["spinning"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+rate = 2.0
+depth = 60.0
+delay = 3.0
+feedback = 65.0
+mix = 29.0
+direction = 0.0
+
+[[preset]]
+name = "Staircase Drift"
+tags = { type = ["subtle", "barber pole", "drums"], genre = ["chillout"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+rate = 0.18
+depth = 55.0
+delay = 6.0
+feedback = 25.0
+mix = 29.0
+direction = 0.0
+
+[[preset]]
+name = "Staircase Jet"
+tags = { type = ["extreme", "barber pole", "pad"], genre = ["rock"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+rate = 0.12
+depth = 90.0
+delay = 2.0
+feedback = 80.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Staircase Quarters"
+tags = { type = ["rhythmic", "barber pole", "keys"], genre = ["techno"], character = ["locked"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+sync = 4.0
+depth = 75.0
+delay = 2.5
+feedback = 55.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Staircase Bars"
+tags = { type = ["rhythmic", "barber pole", "bass"], genre = ["progressive house"], character = ["building"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+sync = 7.0
+depth = 90.0
+delay = 3.5
+feedback = 50.0
+mix = 27.0
+direction = 1.0
+
+[[preset]]
+name = "Staircase Hollow"
+tags = { type = ["extreme", "barber pole", "vocal"], genre = ["industrial"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+rate = 0.25
+depth = 80.0
+delay = 2.5
+feedback = -70.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Staircase Wide"
+tags = { type = ["wide", "barber pole", "guitar"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "stereo_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+rate = 0.16
+depth = 70.0
+delay = 7.0
+feedback = 45.0
+stereo_offset = 180.0
+mix = 26.0
+direction = 1.0
+
+[[preset]]
+name = "Staircase Climb"
+tags = { type = ["extreme", "barber pole", "synth"], genre = ["trance"], character = ["endless"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+rate = 0.09
+depth = 100.0
+delay = 9.0
+feedback = 75.0
+mix = 25.0
+direction = 0.0
+
+[[preset]]
+name = "Staircase Follow"
+tags = { type = ["envelope", "barber pole", "drums"], genre = ["funk"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+rate = 0.05
+depth = 30.0
+envelope = 1.2
+delay = 3.0
+feedback = 50.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Staircase Tape"
+tags = { type = ["vintage", "barber pole", "pad"], genre = ["soul"], character = ["tape"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+through_zero = 1.0
+rate = 0.09
+depth = 95.0
+delay = 0.8
+feedback = 10.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Staircase Rush"
+tags = { type = ["extreme", "barber pole", "keys"], genre = ["drum and bass"], character = ["spinning"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+rate = 3.0
+depth = 60.0
+delay = 4.0
+feedback = 65.0
+mix = 29.0
+direction = 1.0
+
+[[preset]]
+name = "Split Pole Drift"
+tags = { type = ["subtle", "barber pole", "pad"], genre = ["ambient"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+rate = 0.08
+depth = 55.0
+delay = 3.0
+feedback = 25.0
+mix = 29.0
+direction = 1.0
+
+[[preset]]
+name = "Split Pole Jet"
+tags = { type = ["extreme", "barber pole", "keys"], genre = ["psychedelic"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+rate = 0.2
+depth = 90.0
+delay = 3.0
+feedback = 88.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Split Pole Quarters"
+tags = { type = ["rhythmic", "barber pole", "bass"], genre = ["electro"], character = ["locked"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+sync = 6.0
+depth = 75.0
+delay = 5.0
+feedback = 55.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Split Pole Bars"
+tags = { type = ["rhythmic", "barber pole", "vocal"], genre = ["trance"], character = ["building"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+sync = 7.0
+depth = 90.0
+delay = 6.0
+feedback = 60.0
+mix = 27.0
+direction = 0.0
+
+[[preset]]
+name = "Split Pole Hollow"
+tags = { type = ["extreme", "barber pole", "guitar"], genre = ["experimental"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+rate = 0.4
+depth = 80.0
+delay = 4.0
+feedback = -82.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Split Pole Wide"
+tags = { type = ["wide", "barber pole", "synth"], genre = ["cinematic"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "stereo_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+rate = 0.22
+depth = 70.0
+delay = 4.0
+feedback = 45.0
+stereo_offset = 180.0
+mix = 26.0
+direction = 0.0
+
+[[preset]]
+name = "Split Pole Climb"
+tags = { type = ["extreme", "barber pole", "drums"], genre = ["edm"], character = ["endless"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+rate = 0.04
+depth = 100.0
+delay = 5.0
+feedback = 75.0
+mix = 25.0
+direction = 1.0
+
+[[preset]]
+name = "Split Pole Follow"
+tags = { type = ["envelope", "barber pole", "pad"], genre = ["breakbeat"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+rate = 0.05
+depth = 30.0
+envelope = 1.6
+delay = 2.0
+feedback = 50.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Split Pole Tape"
+tags = { type = ["vintage", "barber pole", "keys"], genre = ["psychedelic"], character = ["tape"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+through_zero = 1.0
+rate = 0.14
+depth = 95.0
+delay = 1.6
+feedback = 10.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Split Pole Rush"
+tags = { type = ["extreme", "barber pole", "bass"], genre = ["electronic"], character = ["spinning"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+rate = 1.2
+depth = 60.0
+delay = 2.0
+feedback = 65.0
+mix = 29.0
+direction = 0.0
+
+[[preset]]
+name = "Split Staircase Drift"
+tags = { type = ["subtle", "barber pole", "keys"], genre = ["pop"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+rate = 0.12
+depth = 55.0
+delay = 4.0
+feedback = 25.0
+mix = 29.0
+direction = 0.0
+
+[[preset]]
+name = "Split Staircase Jet"
+tags = { type = ["extreme", "barber pole", "bass"], genre = ["drum and bass"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+rate = 0.3
+depth = 90.0
+delay = 1.5
+feedback = 75.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Split Staircase Quarters"
+tags = { type = ["rhythmic", "barber pole", "vocal"], genre = ["house"], character = ["locked"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+sync = 5.0
+depth = 75.0
+delay = 4.0
+feedback = 55.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Split Staircase Bars"
+tags = { type = ["rhythmic", "barber pole", "guitar"], genre = ["edm"], character = ["building"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+sync = 7.0
+depth = 90.0
+delay = 8.0
+feedback = 70.0
+mix = 27.0
+direction = 1.0
+
+[[preset]]
+name = "Split Staircase Hollow"
+tags = { type = ["extreme", "barber pole", "synth"], genre = ["dubstep"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+rate = 0.15
+depth = 80.0
+delay = 1.8
+feedback = -60.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Split Staircase Wide"
+tags = { type = ["wide", "barber pole", "drums"], genre = ["dream pop"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "stereo_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+rate = 0.1
+depth = 70.0
+delay = 5.0
+feedback = 45.0
+stereo_offset = 180.0
+mix = 26.0
+direction = 1.0
+
+[[preset]]
+name = "Split Staircase Climb"
+tags = { type = ["extreme", "barber pole", "pad"], genre = ["cinematic"], character = ["endless"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+rate = 0.06
+depth = 100.0
+delay = 7.0
+feedback = 75.0
+mix = 25.0
+direction = 0.0
+
+[[preset]]
+name = "Split Staircase Follow"
+tags = { type = ["envelope", "barber pole", "keys"], genre = ["garage rock"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+rate = 0.05
+depth = 30.0
+envelope = 0.8
+delay = 5.0
+feedback = 50.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Split Staircase Tape"
+tags = { type = ["vintage", "barber pole", "bass"], genre = ["sixties rock"], character = ["tape"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+through_zero = 1.0
+rate = 0.06
+depth = 95.0
+delay = 1.2
+feedback = 10.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Split Staircase Rush"
+tags = { type = ["extreme", "barber pole", "vocal"], genre = ["psychedelic"], character = ["spinning"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+rate = 2.0
+depth = 60.0
+delay = 3.0
+feedback = 65.0
+mix = 29.0
+direction = 1.0
+
+[[preset]]
+name = "Smooth Pole Drift"
+tags = { type = ["subtle", "barber pole", "bass"], genre = ["chillout"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+rate = 0.18
+depth = 55.0
+delay = 6.0
+feedback = -25.0
+mix = 29.0
+direction = 1.0
+
+[[preset]]
+name = "Smooth Pole Jet"
+tags = { type = ["extreme", "barber pole", "vocal"], genre = ["rock"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+rate = 0.12
+depth = 90.0
+delay = 2.0
+feedback = -80.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Smooth Pole Hollow"
+tags = { type = ["extreme", "barber pole", "drums"], genre = ["industrial"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+rate = 0.25
+depth = 80.0
+delay = 2.5
+feedback = 70.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Smooth Pole Wide"
+tags = { type = ["wide", "barber pole", "pad"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "stereo_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+rate = 0.16
+depth = 70.0
+delay = 7.0
+feedback = -45.0
+stereo_offset = 180.0
+mix = 26.0
+direction = 0.0
+
+[[preset]]
+name = "Smooth Pole Climb"
+tags = { type = ["extreme", "barber pole", "keys"], genre = ["trance"], character = ["endless"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+rate = 0.09
+depth = 100.0
+delay = 9.0
+feedback = -75.0
+mix = 25.0
+direction = 1.0
+
+[[preset]]
+name = "Smooth Pole Follow"
+tags = { type = ["envelope", "barber pole", "bass"], genre = ["funk"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+rate = 0.05
+depth = 30.0
+envelope = 1.2
+delay = 3.0
+feedback = -50.0
+mix = 36.0
+direction = 0.0
+
+[[preset]]
+name = "Smooth Pole Tape"
+tags = { type = ["vintage", "barber pole", "vocal"], genre = ["soul"], character = ["tape"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+through_zero = 1.0
+rate = 0.09
+depth = 95.0
+delay = 0.8
+feedback = -10.0
+mix = 36.0
+direction = 1.0
+
+[[preset]]
+name = "Wander Drift"
+tags = { type = ["subtle", "random", "vocal"], genre = ["ambient"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+rate = 0.08
+depth = 55.0
+delay = 3.0
+feedback = 25.0
+mix = 40.0
+seed = 161.0
+
+[[preset]]
+name = "Wander Jet"
+tags = { type = ["extreme", "random", "guitar"], genre = ["psychedelic"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+rate = 0.2
+depth = 90.0
+delay = 3.0
+feedback = 88.0
+mix = 50.0
+seed = 162.0
+
+[[preset]]
+name = "Wander Quarters"
+tags = { type = ["rhythmic", "random", "synth"], genre = ["electro"], character = ["locked"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+sync = 6.0
+depth = 75.0
+delay = 5.0
+feedback = 55.0
+mix = 50.0
+seed = 163.0
+
+[[preset]]
+name = "Wander Bars"
+tags = { type = ["rhythmic", "random", "drums"], genre = ["trance"], character = ["building"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+sync = 7.0
+depth = 90.0
+delay = 6.0
+feedback = 60.0
+mix = 38.0
+seed = 164.0
+
+[[preset]]
+name = "Wander Hollow"
+tags = { type = ["extreme", "random", "pad"], genre = ["experimental"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+rate = 0.4
+depth = 80.0
+delay = 4.0
+feedback = -82.0
+mix = 50.0
+seed = 165.0
+
+[[preset]]
+name = "Wander Wide"
+tags = { type = ["wide", "random", "keys"], genre = ["cinematic"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "stereo_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+rate = 0.22
+depth = 70.0
+delay = 4.0
+feedback = 45.0
+stereo_offset = 180.0
+mix = 36.0
+seed = 166.0
+
+[[preset]]
+name = "Wander Comb"
+tags = { type = ["extreme", "random", "bass"], genre = ["electronic"], character = ["metallic"] }
+macros = [{ label = "Manual", param = "manual" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+depth = 0.0
+rate = 0.01
+manual = 0.4
+delay = 1.0
+feedback = 85.0
+mix = 50.0
+seed = 167.0
+
+[[preset]]
+name = "Wander Follow"
+tags = { type = ["envelope", "random", "vocal"], genre = ["breakbeat"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+rate = 0.05
+depth = 30.0
+envelope = 1.6
+delay = 2.0
+feedback = 50.0
+mix = 50.0
+seed = 168.0
+
+[[preset]]
+name = "Wander Tape"
+tags = { type = ["vintage", "random", "guitar"], genre = ["psychedelic"], character = ["tape"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+through_zero = 1.0
+rate = 0.14
+depth = 95.0
+delay = 1.6
+feedback = 10.0
+mix = 50.0
+seed = 169.0
+
+[[preset]]
+name = "Wander Thick"
+tags = { type = ["subtle", "random", "synth"], genre = ["synthwave"], character = ["thick"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Delay", param = "delay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+through_zero = 0.0
+rate = 0.5
+depth = 35.0
+delay = 10.0
+feedback = 25.0
+low_cut = 60.0
+mix = 27.0
+seed = 170.0
+
+[[preset]]
+name = "Hollow Wander Drift"
+tags = { type = ["subtle", "random", "guitar"], genre = ["pop"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+rate = 0.12
+depth = 55.0
+delay = 4.0
+feedback = 19.0
+mix = 100.0
+seed = 171.0
+
+[[preset]]
+name = "Hollow Wander Jet"
+tags = { type = ["extreme", "random", "synth"], genre = ["drum and bass"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+rate = 0.3
+depth = 90.0
+delay = 1.5
+feedback = 56.0
+mix = 100.0
+seed = 172.0
+
+[[preset]]
+name = "Hollow Wander Quarters"
+tags = { type = ["rhythmic", "random", "drums"], genre = ["house"], character = ["locked"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+sync = 5.0
+depth = 75.0
+delay = 4.0
+feedback = 41.0
+mix = 100.0
+seed = 173.0
+
+[[preset]]
+name = "Hollow Wander Bars"
+tags = { type = ["rhythmic", "random", "pad"], genre = ["edm"], character = ["building"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+sync = 7.0
+depth = 90.0
+delay = 8.0
+feedback = 53.0
+mix = 100.0
+seed = 174.0
+
+[[preset]]
+name = "Hollow Wander Hollow"
+tags = { type = ["extreme", "random", "keys"], genre = ["dubstep"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+rate = 0.15
+depth = 80.0
+delay = 1.8
+feedback = -45.0
+mix = 100.0
+seed = 175.0
+
+[[preset]]
+name = "Hollow Wander Wide"
+tags = { type = ["wide", "random", "bass"], genre = ["dream pop"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "stereo_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+rate = 0.1
+depth = 70.0
+delay = 5.0
+feedback = 34.0
+stereo_offset = 180.0
+mix = 100.0
+seed = 176.0
+
+[[preset]]
+name = "Hollow Wander Comb"
+tags = { type = ["extreme", "random", "vocal"], genre = ["idm"], character = ["metallic"] }
+macros = [{ label = "Manual", param = "manual" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+depth = 0.0
+rate = 0.01
+manual = 0.8
+delay = 2.5
+feedback = -64.0
+mix = 100.0
+seed = 177.0
+
+[[preset]]
+name = "Hollow Wander Follow"
+tags = { type = ["envelope", "random", "guitar"], genre = ["garage rock"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+rate = 0.05
+depth = 30.0
+envelope = 0.8
+delay = 5.0
+feedback = 38.0
+mix = 100.0
+seed = 178.0
+
+[[preset]]
+name = "Hollow Wander Tape"
+tags = { type = ["vintage", "random", "synth"], genre = ["sixties rock"], character = ["tape"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+through_zero = 1.0
+rate = 0.06
+depth = 95.0
+delay = 1.2
+feedback = 8.0
+mix = 100.0
+seed = 179.0
+
+[[preset]]
+name = "Hollow Wander Thick"
+tags = { type = ["subtle", "random", "drums"], genre = ["indie"], character = ["thick"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Delay", param = "delay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+through_zero = 0.0
+rate = 0.7
+depth = 35.0
+delay = 14.0
+feedback = 19.0
+low_cut = 60.0
+mix = 100.0
+seed = 180.0
+
+[[preset]]
+name = "Wide Triangle Drift"
+tags = { type = ["subtle", "triangle", "synth"], genre = ["chillout"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+rate = 0.18
+depth = 55.0
+delay = 6.0
+feedback = 25.0
+mix = 40.0
+
+[[preset]]
+name = "Wide Triangle Jet"
+tags = { type = ["extreme", "triangle", "drums"], genre = ["rock"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+rate = 0.12
+depth = 90.0
+delay = 2.0
+feedback = 80.0
+mix = 50.0
+
+[[preset]]
+name = "Wide Triangle Quarters"
+tags = { type = ["rhythmic", "triangle", "pad"], genre = ["techno"], character = ["locked"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+sync = 4.0
+depth = 75.0
+delay = 2.5
+feedback = 55.0
+mix = 50.0
+
+[[preset]]
+name = "Wide Triangle Bars"
+tags = { type = ["rhythmic", "triangle", "keys"], genre = ["progressive house"], character = ["building"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+sync = 7.0
+depth = 90.0
+delay = 3.5
+feedback = 50.0
+mix = 38.0
+
+[[preset]]
+name = "Wide Triangle Hollow"
+tags = { type = ["extreme", "triangle", "bass"], genre = ["industrial"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+rate = 0.25
+depth = 80.0
+delay = 2.5
+feedback = -70.0
+mix = 50.0
+
+[[preset]]
+name = "Wide Triangle Wide"
+tags = { type = ["wide", "triangle", "vocal"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "stereo_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+rate = 0.16
+depth = 70.0
+delay = 7.0
+feedback = 45.0
+stereo_offset = 180.0
+mix = 36.0
+
+[[preset]]
+name = "Wide Triangle Comb"
+tags = { type = ["extreme", "triangle", "guitar"], genre = ["sound design"], character = ["metallic"] }
+macros = [{ label = "Manual", param = "manual" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+depth = 0.0
+rate = 0.01
+manual = 1.4
+delay = 6.0
+feedback = 80.0
+mix = 50.0
+
+[[preset]]
+name = "Wide Triangle Follow"
+tags = { type = ["envelope", "triangle", "synth"], genre = ["funk"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+rate = 0.05
+depth = 30.0
+envelope = 1.2
+delay = 3.0
+feedback = 50.0
+mix = 50.0
+
+[[preset]]
+name = "Wide Triangle Tape"
+tags = { type = ["vintage", "triangle", "drums"], genre = ["soul"], character = ["tape"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+through_zero = 1.0
+rate = 0.09
+depth = 95.0
+delay = 0.8
+feedback = 10.0
+mix = 50.0
+
+[[preset]]
+name = "Wide Triangle Thick"
+tags = { type = ["subtle", "triangle", "pad"], genre = ["r&b"], character = ["thick"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Delay", param = "delay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+through_zero = 0.0
+rate = 0.9
+depth = 35.0
+delay = 18.0
+feedback = 25.0
+low_cut = 60.0
+mix = 27.0
+
+[[preset]]
+name = "Rock Guitar Classic Flange"
+tags = { type = ["vintage", "sweep", "guitar"], genre = ["rock"], character = ["classic"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.3
+depth = 70.0
+delay = 3.0
+feedback = 60.0
+mix = 50.0
+
+[[preset]]
+name = "Clean Guitar Shimmer Flange"
+tags = { type = ["subtle", "sweep", "guitar"], genre = ["indie"], character = ["shimmering"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.6
+depth = 40.0
+delay = 2.0
+feedback = 45.0
+low_cut = 100.0
+mix = 26.0
+
+[[preset]]
+name = "Funk Guitar Envelope Flange"
+tags = { type = ["envelope", "sweep", "guitar"], genre = ["funk"], character = ["snappy"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.05
+depth = 20.0
+envelope = 1.8
+delay = 1.5
+feedback = 65.0
+mix = 50.0
+
+[[preset]]
+name = "Drum Bus Through Zero"
+tags = { type = ["vintage", "sweep", "drums"], genre = ["breakbeat"], character = ["swooshing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+through_zero = 1.0
+rate = 0.12
+depth = 100.0
+delay = 1.0
+feedback = 0.0
+mix = 50.0
+
+[[preset]]
+name = "Hi-Hat Jet Air"
+tags = { type = ["extreme", "sweep", "hats"], genre = ["house"], character = ["airy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.2
+depth = 80.0
+delay = 1.0
+feedback = 85.0
+low_cut = 500.0
+mix = 26.0
+
+[[preset]]
+name = "Snare Flam Comb"
+tags = { type = ["extreme", "sweep", "snare"], genre = ["trap"], character = ["metallic"] }
+macros = [{ label = "Manual", param = "manual" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+depth = 0.0
+rate = 0.01
+manual = 1.0
+delay = 4.0
+feedback = 70.0
+mix = 45.0
+
+[[preset]]
+name = "Bass Safe Flange"
+tags = { type = ["subtle", "sweep", "bass"], genre = ["funk"], character = ["focused"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.25
+depth = 60.0
+delay = 2.0
+feedback = 55.0
+low_cut = 120.0
+mix = 30.0
+
+[[preset]]
+name = "Synth Pad Endless Rise"
+tags = { type = ["wide", "barber pole", "pad"], genre = ["ambient"], character = ["rising"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+direction = 0.0
+rate = 0.05
+depth = 80.0
+delay = 6.0
+feedback = 65.0
+stereo_offset = 150.0
+mix = 32.0
+
+[[preset]]
+name = "Riser Endless Climb"
+tags = { type = ["extreme", "barber pole", "fx"], genre = ["edm"], character = ["climbing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+direction = 0.0
+rate = 0.25
+depth = 100.0
+delay = 4.0
+feedback = 80.0
+mix = 55.0
+
+[[preset]]
+name = "Downlifter Endless Fall"
+tags = { type = ["extreme", "barber pole", "fx"], genre = ["edm"], character = ["falling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+direction = 1.0
+rate = 0.3
+depth = 100.0
+delay = 5.0
+feedback = 75.0
+mix = 55.0
+
+[[preset]]
+name = "Vocal Thin Flange"
+tags = { type = ["subtle", "sweep", "vocal"], genre = ["pop"], character = ["airy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.15
+depth = 45.0
+delay = 2.5
+feedback = 30.0
+low_cut = 150.0
+mix = 25.0
+
+[[preset]]
+name = "Psychedelic Vocal Tape"
+tags = { type = ["vintage", "sweep", "vocal"], genre = ["psychedelic"], character = ["trippy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+through_zero = 1.0
+rate = 0.07
+depth = 100.0
+delay = 1.5
+feedback = 30.0
+mix = 50.0
+
+[[preset]]
+name = "Electric Piano Wide Flange"
+tags = { type = ["wide", "triangle", "electric piano"], genre = ["neo-soul"], character = ["wide"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Stereo Offset", param = "stereo_offset" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+rate = 0.2
+depth = 60.0
+delay = 4.0
+feedback = 35.0
+mix = 45.0
+
+[[preset]]
+name = "Arp Eighth Flange"
+tags = { type = ["rhythmic", "sweep", "synth"], genre = ["synthpop"], character = ["bouncing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+sync = 3.0
+depth = 70.0
+delay = 3.0
+feedback = 50.0
+mix = 50.0
+
+[[preset]]
+name = "Dubstep Growl Flange"
+tags = { type = ["extreme", "sweep", "bass"], genre = ["dubstep"], character = ["growling"] }
+macros = [{ label = "Feedback", param = "feedback" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+sync = 1.0
+depth = 90.0
+delay = 1.2
+feedback = -88.0
+mix = 55.0
+
+[[preset]]
+name = "Lo-Fi Wander Keys"
+tags = { type = ["vintage", "random", "keys"], genre = ["lo-fi"], character = ["wobbly"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+seed = 9001.0
+rate = 0.3
+depth = 60.0
+delay = 3.0
+feedback = 20.0
+mix = 45.0
+
+[[preset]]
+name = "Stair Steps Riser Snare"
+tags = { type = ["rhythmic", "barber pole", "snare"], genre = ["trance"], character = ["stepping"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+direction = 0.0
+sync = 5.0
+depth = 90.0
+delay = 3.0
+feedback = 60.0
+mix = 50.0
+
+[[preset]]
+name = "Space Rock Wide Jet"
+tags = { type = ["wide", "triangle", "guitar"], genre = ["space rock"], character = ["soaring"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+rate = 0.1
+depth = 90.0
+delay = 3.0
+feedback = 80.0
+mix = 50.0
+
+[[preset]]
+name = "Orchestral Air Flange"
+tags = { type = ["subtle", "sweep", "strings"], genre = ["cinematic"], character = ["airy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+rate = 0.05
+depth = 50.0
+delay = 8.0
+feedback = 20.0
+mix = 30.0
+
+[[preset]]
+name = "Jangle Guitar Sparkle"
+tags = { type = ["subtle", "sweep", "guitar"], genre = ["jangle pop"], character = ["sparkling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+through_zero = 0.0
+rate = 0.9
+depth = 30.0
+delay = 0.6
+feedback = 65.0
+low_cut = 150.0
+mix = 26.0
+
+[[preset]]
+name = "Drum Loop Triangle Swoosh"
+tags = { type = ["wide", "triangle", "drums"], genre = ["big beat"], character = ["swooshing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+sync = 6.0
+depth = 95.0
+delay = 2.0
+feedback = 65.0
+mix = 45.0
+
+[[preset]]
+name = "Breakdown Slow Flange"
+tags = { type = ["extreme", "sweep", "drums"], genre = ["trance"], character = ["swelling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+sync = 7.0
+depth = 100.0
+delay = 9.0
+feedback = 80.0
+mix = 40.0
+
+[[preset]]
+name = "Pre-Delayed Flange Echo"
+tags = { type = ["wide", "sweep", "guitar"], genre = ["dub"], character = ["echoing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+pre_delay = 120.0
+rate = 0.2
+depth = 70.0
+delay = 3.0
+feedback = 55.0
+mix = 38.0
