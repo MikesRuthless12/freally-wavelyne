@@ -4,50 +4,50 @@
  * ⛔ **Wavelyne Echo Reverb's network, as its face draws it** — the wiring of the mode chosen,
  * at the Warp and Density stored, asked of the device's own table.
  */
-export type EchoReverbView = {
+export type EchoReverbView = { 
 /**
  * The mode wired, by its place in the Mode control's list.
  */
-mode: number,
+mode: number, 
 /**
  * ⛔ Each line's length as a share of the Delay, line 0 (the longest) first.
  */
-lengths: Array<number>,
+lengths: Array<number>, 
 /**
  * The side each line is fed from — 0 the left, 1 the right — or `None` for a line not fed.
  */
-fed: Array<number | null>,
+fed: Array<number | null>, 
 /**
  * The side each line is heard on, the same way.
  */
-heard: Array<number | null>,
+heard: Array<number | null>, 
 /**
  * ⛔ Where each line's state goes before the mix: itself (the lines apart), its pair's other
  * line (the sides swapping each pass) or the next line of its ring of four.
  */
-order: Array<number>,
+order: Array<number>, 
 /**
  * How many butterfly stages mix the lines: 1 mixes pairs, 2 fours, 3 eights, 4 all sixteen.
  */
-stages: number,
+stages: number, 
 /**
  * ⛔ How far the mix turns, as a share of a whole (45°) turn: 0 the lines apart, 1 fully
  * mixed. Density moves it within the mode's own range.
  */
-turn: number,
+turn: number, 
 /**
  * ⚠ The fourth stage's own slow turn — the network fed in one half and heard from the other,
  * so the sound swells as it crosses — or `None` where it turns with the others.
  */
-build: number | null,
+build: number | null, 
 /**
  * Where the low and high cuts sit: `output`, `loop`, `loopSteep` or `interleaved`.
  */
-cuts: string,
+cuts: string, 
 /**
  * How much the input is diffused before the network, `0 ..= 0.75`.
  */
-diffusion: number,
+diffusion: number, 
 /**
  * ⛔ Whether Density lengthens the decay as well, whatever Feedback is.
  */
