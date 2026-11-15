@@ -122,9 +122,61 @@ export function libraryText(library, levels) {
   ].join('\n');
   const trims = levels[library.device] ?? {};
   const body = library.presets
-    .map((preset) => table(preset, settled(library, preset, trims[preset.name] ?? 0)))
+    .map((preset) =>
+      table(preset, settled(leveller(library, preset), preset, trims[preset.name] ?? 0)),
+    )
     .join('\n\n');
   return `${head}\n\n${body}\n`;
+}
+
+/**
+ * ⛔ **The control a preset's level trim moves**: its library's (the output), or the preset's own
+ * (`levelParam`) where the makeup belongs to one shaper — a gate's makeup in the volume shaper's
+ * own trim, so turning its mix or the device's amount down returns to the dry level rather than
+ * to the dry level plus the gate's makeup. ⚠ Only where that trim moves the whole output a
+ * decibel a decibel (the table's own rule), so a measured offset folds in the same way.
+ */
+function leveller(library, preset) {
+  return preset.levelParam
+    ? { ...library, level: { ...library.level, param: preset.levelParam, default: 0 } }
+    : library;
+}
+
+/**
+ * ⛔ **A wet trim behind a crossfade, solved rather than stepped** (`level.crossfade`): where the
+ * device's mix is a crossfade and its output is the wet path's alone, a decibel of output moves
+ * the loudness anywhere from almost nothing (a faint cloud under the dry) to a decibel (an echo
+ * as loud as the voice), so no one `follow` fits. The dry's share of the measured power is known
+ * from the mix — `(1 − mix)²`, the two taken as uncorrelated — so the rest is the wet's, and the
+ * trim that takes the whole to `aim` (inside the window, on the side it was out) is solved for.
+ * ⚠ A preset already inside the window keeps its trim; one whose wet is too faint to carry the
+ * level is named, to be recomposed (a higher mix), never pushed past its control's range.
+ */
+export function crossfaded(levels, measured, library) {
+  const report = measured[library.device];
+  if (!report) return levels;
+  const next = structuredClone(levels);
+  const trims = (next[library.device] ??= {});
+  const { window = 2.4, aim = 2.0, mixParam = 'mix', mixDefault = 40 } = library.level;
+  for (const found of report.presets) {
+    const preset = library.presets.find((p) => p.name === found.name);
+    if (!preset || !Number.isFinite(found.offset) || Math.abs(found.offset) <= window) continue;
+    const mix = (preset.set[mixParam] ?? mixDefault) / 100;
+    const dry = (1 - mix) ** 2;
+    const wet = 10 ** (found.offset / 10) - dry;
+    const want = 10 ** ((Math.sign(found.offset) * aim) / 10) - dry;
+    if (wet <= 1e-6 || want <= 1e-6) {
+      process.stderr.write(
+        `⚠ ${library.device} · ${found.name}: its wet cannot carry the level at mix ${mix * 100}; recompose it\n`,
+      );
+      continue;
+    }
+    trims[found.name] =
+      Math.round(((trims[found.name] ?? 0) + 10 * Math.log10(want / wet)) * 10) / 10;
+  }
+  const names = new Set(library.presets.map((p) => p.name));
+  for (const name of Object.keys(trims)) if (!names.has(name)) delete trims[name];
+  return next;
 }
 
 function main() {
@@ -148,7 +200,14 @@ function main() {
   }
   let levels = JSON.parse(readFileSync(LEVELS, 'utf8'));
   if (args.level) {
-    levels = leveled(levels, JSON.parse(readFileSync(String(args.level), 'utf8')), libraries);
+    const measured = JSON.parse(readFileSync(String(args.level), 'utf8'));
+    levels = leveled(
+      levels,
+      measured,
+      libraries.filter((library) => !library.level?.crossfade),
+    );
+    for (const library of libraries.filter((l) => l.level?.crossfade))
+      levels = crossfaded(levels, measured, library);
     writeFileSync(LEVELS, `${JSON.stringify(levels, null, 2)}\n`);
   }
   const out = args.out ? String(args.out) : OUT;

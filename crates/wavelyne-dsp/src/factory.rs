@@ -88,12 +88,21 @@ pub const FILES: &[(&str, &str)] = &[
     ("phaser", include_str!("../presets/phaser.toml")),
     ("flanger", include_str!("../presets/flanger.toml")),
     ("filter", include_str!("../presets/filter.toml")),
-    ("voice_changer", include_str!("../presets/voice_changer.toml")),
+    (
+        "voice_changer",
+        include_str!("../presets/voice_changer.toml"),
+    ),
     ("reverb", include_str!("../presets/reverb.toml")),
     ("plate", include_str!("../presets/plate.toml")),
     ("room", include_str!("../presets/room.toml")),
     ("echo_reverb", include_str!("../presets/echo_reverb.toml")),
     ("wavetable", include_str!("../presets/wavetable.toml")),
+    // ⛔ Phase M13 (TASK-653): scripts/presets/m13b-libraries.mjs writes these four. The Shaper's
+    // presets carry their drawn curves and the Stutter's their step patterns, as device data.
+    ("shaper", include_str!("../presets/shaper.toml")),
+    ("pitch_delay", include_str!("../presets/pitch_delay.toml")),
+    ("lo_fi", include_str!("../presets/lo_fi.toml")),
+    ("stutter", include_str!("../presets/stutter.toml")),
 ];
 
 /// What can be wrong with a library.
