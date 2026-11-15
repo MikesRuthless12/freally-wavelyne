@@ -10,6 +10,9 @@
  *
  * ⚠ Let go on every way a hold can end: the pointer up, cancelled or lost; the key up; the cap
  * losing focus; the window losing focus; the face going away.
+ *
+ * ⛔ Held, the cap is ON — the kit's own on state (`pressed`: `aria-pressed` and its lit pip), so
+ * it wears the toggles' gray, white and green like every toggle (TASK-678), never a look of its own.
  */
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -86,10 +89,7 @@ export function HoldFreeze({
   const pressKey = (event: KeyboardEvent) => event.key === ' ' || event.key === 'Enter';
 
   return (
-    <span
-      className="wavelyne-kit-field wavelyne-echoreverb-switch wavelyne-echoreverb-hold"
-      data-held={held}
-    >
+    <span className="wavelyne-kit-field wavelyne-echoreverb-switch">
       <span className="wavelyne-kit-eng" aria-hidden="true">
         {t('echoReverbFace.holdFreeze')}
       </span>
@@ -98,6 +98,7 @@ export function HoldFreeze({
         label={t('echoReverbFace.holdFreeze')}
         description={t('echoReverbFace.holdFreezeHint')}
         testId="echo-reverb-hold-freeze"
+        pressed={held}
         disabled={latched}
         disabledReason={t('echoReverbFace.holdFreezeLatched')}
         onPointerDown={(event) => {

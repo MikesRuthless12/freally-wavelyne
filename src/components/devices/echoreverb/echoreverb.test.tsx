@@ -274,8 +274,11 @@ describe('⛔⛔ Hold to freeze: a performance, never an edit', () => {
     const hold = screen.getByTestId('echo-reverb-hold-freeze');
     fireEvent.pointerDown(hold, { pointerId: 1 });
     expect(holds().at(-1)).toEqual({ track: TRACK, device: DEVICE, held: true });
-    expect(hold.closest('[data-held]')?.getAttribute('data-held')).toBe('true');
+    // ⛔ Held, the cap is on — the kit's own on state (`aria-pressed`), so it is green with the
+    // pointer over it or not (TASK-678); let go, it is off again.
+    expect(hold.getAttribute('aria-pressed')).toBe('true');
     fireEvent.pointerUp(hold, { pointerId: 1 });
+    expect(hold.getAttribute('aria-pressed')).toBe('false');
     expect(holds().at(-1)).toEqual({ track: TRACK, device: DEVICE, held: false });
     fireEvent.keyDown(hold, { key: ' ' });
     fireEvent.keyDown(hold, { key: ' ', repeat: true });
@@ -523,14 +526,12 @@ describe('⛔ the fleet’s rules', () => {
     expect(css).not.toMatch(/\b(?:rgb|rgba|hsl|hsla)\(/);
     expect(css).not.toMatch(/\b(?:margin|padding|border)-(?:left|right)\b|\b(?:left|right)\s*:/);
     expect(css).not.toMatch(/cursor\s*:/);
-    expect(css).not.toMatch(/aria-pressed|aria-checked|data-on/);
+    // ⛔ TOGGLES UNDER THE POINTER (TASK-678): no toggle look of its own — the hold draws through
+    // the kit's on state, so the kit's gray, white and green are the only ones.
+    expect(css).not.toMatch(/aria-pressed|aria-checked|data-on|data-held/);
     expect(css).not.toMatch(/transition|animation/);
     // ⚠ The picture reads as the signal runs, left to right, in every language.
     expect(css).toMatch(/\.wavelyne-echoreverb-network > svg \{\s*direction: ltr;/);
-    // ⛔ The held cap keeps its look under the pointer: the rule has its own `:hover`.
-    expect(css).toMatch(
-      /\.wavelyne-echoreverb-hold\[data-held='true'\] > \.wavelyne-kit-cap:hover:not\(:disabled\)/,
-    );
   });
 
   it('no file of its names a cursor, asks :focus-visible, or turns anything in 3D', () => {

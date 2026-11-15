@@ -69,14 +69,6 @@
   white-space: normal;
 }
 
-/* ⛔ The hold engaged: the latched cap's look while the hand is on it, the pointer over it or not. */
-.wavelyne-echoreverb-hold[data-held='true'] > .wavelyne-kit-cap,
-.wavelyne-echoreverb-hold[data-held='true'] > .wavelyne-kit-cap:hover:not(:disabled) {
-  border-color: var(--color-primary-ink);
-  background: var(--color-cap-latched);
-  color: var(--color-primary-ink);
-}
-
 .wavelyne-echoreverb-live {
   display: flex;
   flex-wrap: wrap;
