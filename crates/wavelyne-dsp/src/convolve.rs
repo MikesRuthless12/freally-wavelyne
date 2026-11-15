@@ -300,23 +300,65 @@ impl Impulse {
         }
     }
 
-    /// ⛔ **Normalised** so the two sides' mean energy is one: a sustained white signal through
-    /// it comes out at the level it went in, whatever the room. ⚠ An impulse with no energy is
-    /// left as it is.
-    pub fn normalise(&mut self) {
-        let energy: f64 = self
-            .left
-            .iter()
-            .chain(self.right.iter())
-            .map(|tap| tap * tap)
-            .sum::<f64>()
+    /// ⛔ **Normalised to a programme at `rate`**: the two sides' mean [`programme_power`] is
+    /// one, so music through it comes out at about the level it went in, whatever the room or
+    /// object. ⚠ Not white noise's energy (2026-11-15, presets-m13-c's finding): a resonant
+    /// object such as the Speaker Box puts its energy where music is loudest, and played music
+    /// 17 dB hot while the rooms played it within 3. ⚠ An impulse with no energy is left as it
+    /// is.
+    pub fn normalise(&mut self, rate: f64) {
+        let rate = if rate.is_finite() && rate > 0.0 {
+            rate
+        } else {
+            48_000.0
+        };
+        let plan = fft::Plan::new(self.len().max(PROGRAMME_POINTS));
+        let power = (programme_power(&self.left, rate, &plan)
+            + programme_power(&self.right, rate, &plan))
             / 2.0;
-        if energy > 0.0 && energy.is_finite() {
-            let gain = 1.0 / energy.sqrt();
+        if power > 0.0 && power.is_finite() {
+            let gain = 1.0 / power.sqrt();
             for tap in self.left.iter_mut().chain(self.right.iter_mut()) {
                 *tap *= gain;
             }
         }
+    }
+}
+
+/// The band a programme's level is weighed over, in hertz.
+const PROGRAMME_HZ: (f64, f64) = (20.0, 20_000.0);
+
+/// The fewest points [`programme_power`] transforms, so a short impulse's spectrum is still
+/// read finely at the bottom of the band (2.9 Hz apart at 48 kHz).
+const PROGRAMME_POINTS: usize = 1 << 14;
+
+/// ⛔ **`taps`' power gain on a programme**: its squared magnitude averaged over
+/// [`PROGRAMME_HZ`] with pink weight (each octave counts the same, as music's long-term
+/// spectrum falls), through `plan`'s transform (at least `taps`' length). Off the audio thread.
+fn programme_power(taps: &[f64], rate: f64, plan: &fft::Plan) -> f64 {
+    let size = plan.size();
+    let mut spectrum = vec![Complex::ZERO; size];
+    for (slot, tap) in spectrum.iter_mut().zip(taps) {
+        slot.re = *tap;
+    }
+    plan.forward(&mut spectrum);
+    let (low, high) = (PROGRAMME_HZ.0, PROGRAMME_HZ.1.min(0.45 * rate));
+    #[allow(clippy::cast_precision_loss)]
+    let spacing = rate / size as f64;
+    let (mut weighed, mut weights) = (0.0, 0.0);
+    for (bin, value) in spectrum.iter().enumerate().take(size / 2 + 1).skip(1) {
+        #[allow(clippy::cast_precision_loss)]
+        let hz = bin as f64 * spacing;
+        if (low..=high).contains(&hz) {
+            let weight = 1.0 / hz;
+            weighed += weight * value.norm_sqr();
+            weights += weight;
+        }
+    }
+    if weights > 0.0 {
+        weighed / weights
+    } else {
+        0.0
     }
 }
 
@@ -798,7 +840,7 @@ pub fn generated(index: usize, rate: f64) -> Impulse {
         ),
         _ => taps(rate),
     };
-    impulse.normalise();
+    impulse.normalise(rate);
     impulse
 }
 
@@ -1102,14 +1144,12 @@ mod tests {
             let impulse = generated(index, 48_000.0);
             assert!(impulse.len() > 64, "{name}");
             assert!(impulse.len() <= max_taps(48_000.0), "{name}");
-            let energy: f64 = impulse
-                .left()
-                .iter()
-                .chain(impulse.right())
-                .map(|t| t * t)
-                .sum::<f64>()
+            // ⛔ Normalised to a programme (the level test below is its proof on music).
+            let plan = fft::Plan::new(impulse.len().max(PROGRAMME_POINTS));
+            let power = (programme_power(impulse.left(), 48_000.0, &plan)
+                + programme_power(impulse.right(), 48_000.0, &plan))
                 / 2.0;
-            assert!((energy - 1.0).abs() < 1e-9, "{name}: {energy}");
+            assert!((power - 1.0).abs() < 1e-9, "{name}: {power}");
             assert!(impulse.left().iter().all(|t| t.is_finite()), "{name}");
             assert_ne!(impulse.left(), impulse.right(), "{name}: the sides are one");
             assert_eq!(
@@ -1119,6 +1159,58 @@ mod tests {
             );
         }
         assert_eq!(generated(999, 48_000.0), generated(0, 48_000.0));
+    }
+
+    /// Seeded pink noise (equal energy per octave, as music's long-term spectrum falls), by
+    /// Paul Kellett's filter on white noise.
+    fn pink(length: usize, domain: &str) -> Vec<f64> {
+        let mut draw = crate::rng::stream(7, domain);
+        let mut b = [0.0_f64; 7];
+        (0..length)
+            .map(|_| {
+                let white = draw.bipolar();
+                b[0] = 0.998_86 * b[0] + white * 0.055_517_9;
+                b[1] = 0.993_32 * b[1] + white * 0.075_075_9;
+                b[2] = 0.969_00 * b[2] + white * 0.153_852_0;
+                b[3] = 0.866_50 * b[3] + white * 0.310_485_6;
+                b[4] = 0.550_00 * b[4] + white * 0.532_952_2;
+                b[5] = -0.761_6 * b[5] - white * 0.016_898_0;
+                let out = b.iter().sum::<f64>() + white * 0.536_2;
+                b[6] = white * 0.115_926;
+                out
+            })
+            .collect()
+    }
+
+    #[test]
+    fn every_generated_impulse_plays_music_at_the_level_it_came_in() {
+        // ⛔ presets-m13-c's finding: normalised to white noise's energy, the Speaker Box played
+        // music ~19 dB hot, so moving the Saturator's pad between corners (or the rack's
+        // Impulse between rooms) jumped the level by tens of dB. Pink noise for music, its
+        // steady state measured once the longest tail is full.
+        let rate = 48_000.0;
+        let mut levels = Vec::new();
+        for (index, name) in GENERATED.iter().enumerate() {
+            let impulse = generated(index, rate);
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let measured = (3.0 * rate) as usize;
+            let length = impulse.len() + measured;
+            let (left, right) = (pink(length, "left"), pink(length, "right"));
+            let (out_left, out_right) = run(&mut Convolver::new(&impulse), &left, &right, 4_096);
+            let power = |side: &[f64]| {
+                #[allow(clippy::cast_precision_loss)]
+                let count = measured as f64;
+                side[impulse.len()..].iter().map(|s| s * s).sum::<f64>() / count
+            };
+            let into = power(&left) + power(&right);
+            let out = power(&out_left) + power(&out_right);
+            levels.push((*name, 10.0 * (out / into).log10()));
+        }
+        let shown: Vec<String> = levels
+            .iter()
+            .map(|(name, db)| format!("{name} {db:+.1} dB"))
+            .collect();
+        assert!(levels.iter().all(|(_, db)| db.abs() <= 3.0), "{shown:?}");
     }
 
     #[test]
