@@ -1,25 +1,30 @@
-//! ⛔⛔ **WAVELYNE WAVETABLE WITHIN ITS BUDGET — THE FIRST BENCH** (Phase M14, TASK-661; TASK-675
-//! holds the whole synth to it once the filters, the modulation and the rack are in).
+//! ⛔⛔ **WAVELYNE WAVETABLE WITHIN ITS BUDGET** (Phase M14: TASK-661's first bench; TASK-675).
 //!
-//! **The shape TASK-675 names:** eight voices of three 16-copy unison oscillators, both filters on
-//! — 384 oscillator copies a sample — run in 128-frame blocks for two seconds at 48 kHz, its time
-//! per block measured and printed. Then, for the record, the same at 2× with a warp in every
-//! oscillator (the sync among them, which D9 runs oversampled), and at 4×.
+//! **The shape TASK-675 names, in full:** eight voices of three 16-copy unison oscillators, both
+//! filters on — 384 oscillator copies a sample — **and the rack**: the master rack the factory
+//! library reaches for ([`THE_RACK`]: a drive, a chorus, a delay, a reverb and the limiter its
+//! presets end on, each Wavelyne's own device hosted inside, at its defaults). 128-frame blocks
+//! at 48 kHz for two seconds, each block's time measured. Printed beside it: the engine alone
+//! (no rack), and — for the record, held to nothing — the same with a warp in every oscillator
+//! (the sync among them, which D9 runs oversampled) at 2× and at 4×.
 //!
-//! ⛔ **The line this first bench states: the mean under HALF the block's period and no block
-//! over the whole of it, for TASK-675's shape.** ▶ Measured 2026-11-12 on the owner's shared
-//! machine (the E-cores, below-normal priority, seven other builds beside it): mean 38 %, slowest
-//! 43 % — the four-point read of each copy each sample, about 20 ns. ⚠ Not yet the devices' quarter
-//! (PRD § 7, *The devices (M8–M10)*): TASK-675 holds the whole synth — filters, modulation and
-//! rack in — to the PRD's line, and the read across copies is where that speed is (four copies at
-//! once). The heavier settings are printed for the record, held to nothing yet. ⚠ Each device runs
-//! [`PASSES`] times, fresh, and each block keeps its least time over the passes: the work is the
-//! same every pass, so what the extra passes take away is the scheduler's. The machine is the
-//! owner's, shared, at below-normal priority beside other builds; the figures, not the line, are
-//! what the closeout records.
+//! ⛔ **The line held: TASK-675's shape with its rack, the mean under HALF the block's period
+//! and no block over the whole of it.** ▶ TASK-675, 2026-11-15: the first bench held the engine
+//! alone to this line; it now holds the shape the task names, the rack in. Before → after (the
+//! four-copy single-precision read, `wavelyne_wavetable::table`; base and after binaries
+//! alternated on one core): on a P-core 41–44 % → 26–30 %; on an E-core, the machine loaded with
+//! builds, 63 % → 53 %. The engine alone: 29–31 % → 15–18 % (P-core), 48–67 % → 29–37 % (E-core,
+//! loaded). ⚠ **Still not the devices' quarter** (PRD § 7): the rack's five devices alone take
+//! 11–13 % (P-core) / 21 % (E-core) at their defaults — each held to its own quarter by its own
+//! bench — and the 384 four-point reads, four copies an SSE instruction on this workspace's
+//! baseline x86-64, the rest; the next step is the target's (`Live-To-Do.md`'s question on
+//! building for FMA/AVX, or a run-time choice). ⚠ Each device runs [`PASSES`] times, fresh, and
+//! each block keeps its least time over the passes: the work is the same every pass, so what the
+//! extra passes take away is the scheduler's. The machine is the owner's, shared, at below-normal
+//! priority beside other builds; the closeout re-runs this alone on a quiet machine.
 //!
 //! ⚠ **The no-allocation half is `wavelyne-audio`'s `audio_thread.rs`**
-//! (`wavelyne_wavetable_allocates_nothing_at_full_polyphony`).
+//! (`wavelyne_wavetable_allocates_nothing_at_full_polyphony` and the kinds' own).
 
 #![allow(clippy::expect_used)]
 
@@ -52,6 +57,8 @@ const FRAMES: usize = 128;
 const BLOCKS: usize = 750;
 /// Fresh runs per setting; each block keeps its least time.
 const PASSES: usize = 5;
+/// Blocks each pass plays before the timed ones.
+const WARM: usize = 32;
 const RATE: f64 = 48_000.0;
 
 /// What a device is handed before it plays: its patch data and its files.
@@ -59,12 +66,15 @@ const RATE: f64 = 48_000.0;
 struct Patch {
     /// The controls (by id) over the defaults.
     set: Vec<(String, f64)>,
-    /// ⛔ TASK-675's rack on the master.
-    rack: bool,
+    /// ⛔ The modules of the master rack (TASK-675's: [`THE_RACK`]).
+    rack: &'static [&'static str],
     /// A sample in every oscillator's sample and spectral slots.
     samples: bool,
     /// A library instrument as every oscillator's multisample.
     multisample: Option<String>,
+    /// ⚠ Every oscillator's position moved a little each block (automation), so each tick's
+    /// position glides — the read that follows a moving position, not a still one.
+    sweep: bool,
 }
 
 impl Patch {
@@ -82,7 +92,7 @@ impl Patch {
     }
 
     fn racked(mut self) -> Self {
-        self.rack = true;
+        self.rack = THE_RACK;
         self
     }
 }
@@ -90,11 +100,11 @@ impl Patch {
 /// ⛔ **The rack TASK-675 names**: the master rack Wavelyne Wavetable's factory library reaches
 /// for (its recipes' `fxkit`) — a drive, a chorus, a delay and a reverb, and the limiter its
 /// presets end on — each Wavelyne's own device hosted inside, at its defaults.
-fn the_rack() -> Rack {
-    let modules = ["drive", "chorus", "delay", "reverb", "limiter"]
-        .into_iter()
-        .map(Module::new)
-        .collect();
+const THE_RACK: &[&str] = &["drive", "chorus", "delay", "reverb", "limiter"];
+
+/// A master rack of `modules`, each at its defaults.
+fn rack_of(modules: &[&str]) -> Rack {
+    let modules = modules.iter().map(|kind| Module::new(kind)).collect();
     Rack {
         chains: [Chain { modules }, Chain::default(), Chain::default()],
     }
@@ -135,8 +145,8 @@ fn synth(patch: &Patch) -> Box<dyn StockDevice> {
         }
     }
     let mut state = PatchState::default();
-    if patch.rack {
-        state.rack = the_rack();
+    if !patch.rack.is_empty() {
+        state.rack = rack_of(patch.rack);
     }
     if let Some(instrument) = &patch.multisample {
         let mut zones = SampleZones::default();
@@ -221,14 +231,25 @@ fn chord(voices: u8, root: u8) -> Vec<TimedNote> {
         .collect()
 }
 
-/// Each block's least time over [`PASSES`] fresh devices, [`BLOCKS`] blocks after 32 to settle,
-/// `script` saying each block's notes (the block's index counted from the first rendered).
+/// Each block's least time over [`PASSES`] fresh devices, [`BLOCKS`] blocks after [`WARM`] to
+/// settle, `script` saying each block's notes (the block's index counted from the first
+/// rendered: the timed blocks are `WARM ..`).
 fn per_block(patch: &Patch, script: &dyn Fn(usize) -> Vec<TimedNote>) -> Vec<Duration> {
     let mut least = vec![Duration::MAX; BLOCKS];
     let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let spec = registry::find("wavetable").expect("on the roster");
+    let positions = ["osc1_position", "osc2_position", "osc3_position"]
+        .map(|id| spec.index_of(id).expect("a control"));
     for _ in 0..PASSES {
         let mut device = synth(patch);
         let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            if patch.sweep {
+                for (n, index) in positions.iter().enumerate() {
+                    #[allow(clippy::cast_precision_loss)]
+                    let at = ((block + 13 * n) % 200) as f64 / 2.0;
+                    device.set_param(*index, at.min(100.0 - at) * 2.0);
+                }
+            }
             let notes = script(block);
             let (head, rest) = lanes.split_at_mut(FRAMES);
             let mut frame = Block {
@@ -240,10 +261,10 @@ fn per_block(patch: &Patch, script: &dyn Fn(usize) -> Vec<TimedNote>) -> Vec<Dur
             device.process(&mut frame);
             started.elapsed()
         };
-        for block in 0..32 {
+        for block in 0..WARM {
             run(&mut device, block);
         }
-        for (slot, block) in least.iter_mut().zip(32..32 + BLOCKS) {
+        for (slot, block) in least.iter_mut().zip(WARM..WARM + BLOCKS) {
             *slot = (*slot).min(run(&mut device, block));
         }
     }
@@ -251,14 +272,14 @@ fn per_block(patch: &Patch, script: &dyn Fn(usize) -> Vec<TimedNote>) -> Vec<Dur
 }
 
 /// Mean and slowest per block over [`BLOCKS`], each block its least over [`PASSES`] passes,
-/// each pass a fresh synth, `voices` notes held from the first block and one more struck every
-/// fifty blocks (a voice stolen each time).
+/// each pass a fresh synth, `voices` notes held from the first block and — past one voice — one
+/// more struck every fifty blocks (a voice stolen each time).
 fn timed(patch: &Patch, voices: u8) -> (Duration, Duration) {
     let held = chord(voices, 40);
     let least = per_block(patch, &|block| {
         if block == 0 {
             held.clone()
-        } else if block.is_multiple_of(50) {
+        } else if voices > 1 && block.is_multiple_of(50) {
             vec![TimedNote {
                 frame: 64,
                 message: NoteMessage::on(90, 0.8),
@@ -291,35 +312,33 @@ fn line(name: &str, (mean, slowest): (Duration, Duration)) -> String {
     )
 }
 
+/// ⛔ **The line** (the file's note): TASK-675's shape with its rack under half the block, no
+/// block over it — red on the engine before TASK-675's read (63 % on a loaded E-core).
 #[test]
-fn eight_voices_of_three_sixteen_copy_oscillators_run_within_half_the_block() {
+fn task_675s_shape_with_its_rack_runs_within_half_the_block() {
     let period = period();
-    let mut report = Vec::new();
-    let mut failures = Vec::new();
-    for (name, patch, held) in [
-        (
-            "TASK-675's shape: 8 voices × 3 oscillators × 16 copies, both filters, 1×",
-            heaviest_shape(),
-            true,
+    let shape = heaviest_shape();
+    let held = timed(&shape.clone().racked(), 8);
+    let report = [
+        line(
+            "TASK-675's shape: 8 voices × 3 oscillators × 16 copies, both filters, the rack, 1×",
+            held,
         ),
-        (
-            "the same, a warp in each (sync, bend, FM), 2×",
-            warped(1.0),
-            false,
+        line("its engine alone (no rack)", timed(&shape, 8)),
+        line(
+            "the engine, a warp in each oscillator (sync, bend, FM), 2× — the record",
+            timed(&warped(1.0), 8),
         ),
-        ("the same at 4×", warped(2.0), false),
-    ] {
-        let (mean, slowest) = timed(&patch, 8);
-        report.push(line(name, (mean, slowest)));
-        if held && (mean >= period / 2 || slowest >= period) {
-            failures.push(name);
-        }
-    }
-    eprintln!("{}", report.join("\n"));
+        line("the same at 4× — the record", timed(&warped(2.0), 8)),
+    ]
+    .join("
+");
+    eprintln!("{report}");
+    let (mean, slowest) = held;
     assert!(
-        failures.is_empty(),
-        "over budget: {failures:?}\n{}",
-        report.join("\n")
+        mean < period / 2 && slowest < period,
+        "over budget: TASK-675's shape with its rack
+{report}"
     );
 }
 
@@ -341,10 +360,33 @@ fn what_task_675_costs() {
         line("TASK-675's shape, no rack", timed(&shape, 8)),
         line("one voice of it, no rack", timed(&shape, 1)),
         line(
+            "TASK-675's shape, no rack, every position moving",
+            timed(
+                &Patch {
+                    sweep: true,
+                    ..shape.clone()
+                },
+                8,
+            ),
+        ),
+        line(
             "the rack alone, over one copy of one oscillator",
             timed(&Patch::of(&[("voices", 8.0)]).racked(), 1),
         ),
     ];
+    for module in THE_RACK {
+        let modules: &'static [&'static str] = std::slice::from_ref(module);
+        report.push(line(
+            &format!("  {module} alone in the rack, over one copy of one oscillator"),
+            timed(
+                &Patch {
+                    rack: modules,
+                    ..Patch::of(&[("voices", 8.0)])
+                },
+                1,
+            ),
+        ));
+    }
     let library = wavelyne_dsp::secretarium::catalogue()
         .iter()
         .find(|row| row.pitched && row.name.contains("Piano"))
@@ -378,7 +420,11 @@ fn what_task_675_costs() {
                 })
                 .collect()
         };
+        // ⚠ The chords on the timed blocks (`least[0]`, `least[100]`, …), the warm-up silent.
         let least = per_block(&patch, &|block| {
+            let Some(block) = block.checked_sub(WARM) else {
+                return Vec::new();
+            };
             if !block.is_multiple_of(100) {
                 return Vec::new();
             }
@@ -402,13 +448,27 @@ fn what_task_675_costs() {
             times.iter().sum::<Duration>() / u32::try_from(times.len().max(1)).unwrap_or(1)
         };
         let max = |times: &[Duration]| times.iter().copied().max().unwrap_or_default();
+        // Where the slowest block falls after its chord, and the blocks just after a chord.
+        let slowest_at = least
+            .iter()
+            .enumerate()
+            .max_by_key(|(_, time)| **time)
+            .map_or(0, |(at, _)| at % 100);
+        let after: Vec<String> = (0..8)
+            .map(|k| {
+                let times: Vec<Duration> = least.iter().skip(k).step_by(100).copied().collect();
+                format!("{:.0}", share(mean(&times)))
+            })
+            .collect();
         report.push(format!(
             "{name}, 8 × 3 × 16: mean {:.2} %, a chord's block {:.1} % (slowest {:.1} %), \
-             the slowest other block {:.1} %",
+             the slowest other block {:.1} % ({slowest_at} blocks after its chord); \
+             the eight blocks from a chord, % each: {}",
             share(mean(&least)),
             share(mean(&chords)),
             share(max(&chords)),
             share(max(&others)),
+            after.join(" "),
         ));
     }
     eprintln!("{}", report.join("\n"));

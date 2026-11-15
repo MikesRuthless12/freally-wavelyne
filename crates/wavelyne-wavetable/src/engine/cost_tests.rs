@@ -38,7 +38,12 @@ pub(super) fn heaviest() -> Vec<(&'static str, f64)> {
         ("env1_release", 2_000.0),
     ];
     for n in 1..=3 {
-        for (field, value) in [("on", 1.0), ("unison", 16.0), ("detune", 40.0), ("table", 5.0)] {
+        for (field, value) in [
+            ("on", 1.0),
+            ("unison", 16.0),
+            ("detune", 40.0),
+            ("table", 5.0),
+        ] {
             set.push((leak(format!("osc{n}_{field}")), value));
         }
     }
@@ -66,7 +71,8 @@ fn engine(set: &[(&str, f64)]) -> Engine {
     engine
 }
 
-/// Mean and slowest per block, the chord struck at block 0 and a note stealing every fifty.
+/// Mean and slowest per block, the chord struck at block 0 and — past one voice — a note
+/// stealing every fifty.
 pub(super) fn timed(set: &[(&str, f64)], voices: u8) -> (Duration, Duration) {
     let chord: Vec<TimedEvent> = (0..voices)
         .map(|n| on(u32::from(n) * 5, 40 + n * 5))
@@ -86,7 +92,7 @@ pub(super) fn timed(set: &[(&str, f64)], voices: u8) -> (Duration, Duration) {
         let mut run = |engine: &mut Engine, block: usize| {
             let events: &[TimedEvent] = if block == 0 {
                 &chord
-            } else if block.is_multiple_of(50) {
+            } else if voices > 1 && block.is_multiple_of(50) {
                 &steal
             } else {
                 &[]
@@ -139,7 +145,16 @@ fn cost_of_the_engine_at_task_675s_shape() {
     );
     with(
         "8 voices, one copy each",
-        &[("osc1_unison", 1.0), ("osc2_unison", 1.0), ("osc3_unison", 1.0)],
+        &[
+            ("osc1_unison", 1.0),
+            ("osc2_unison", 1.0),
+            ("osc3_unison", 1.0),
+        ],
+        8,
+    );
+    with(
+        "8 voices, every oscillator off (the voice's own work)",
+        &[("osc1_on", 0.0), ("osc2_on", 0.0), ("osc3_on", 0.0)],
         8,
     );
     eprintln!("{}", rows.join("\n"));

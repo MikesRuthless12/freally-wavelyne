@@ -267,8 +267,9 @@ const ALONE = [
   // timing on against off, block by block on one plan, each block its least over five passes. A
   // difference of two means of about a microsecond, which a neighbour in the lanes would swamp.
   'the_track_timing_within_its_budget',
-  // ⚠ Phase M14 (TASK-661): Wavelyne Wavetable's first bench — eight voices of three 16-copy
-  // oscillators against half a 128-frame block, a clock the lanes can take away (about 60 s).
+  // ⚠ Phase M14 (TASK-661, TASK-675): Wavelyne Wavetable's bench — eight voices of three 16-copy
+  // oscillators, both filters and the factory rack, against half a 128-frame block; the engine
+  // alone and the warped 2×/4× printed beside it. A clock the lanes can take away (about 60 s).
   'the_wavetable_within_its_budget',
   // ⚠ Phase M13 (TASK-650): Wavelyne Voice Changer's bench — its heaviest settings in both
   // latency modes against a quarter of a 128-frame block, a clock the lanes can take away.
