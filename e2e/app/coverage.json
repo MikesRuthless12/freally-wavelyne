@@ -1021,6 +1021,12 @@
       "tasks": ["TASK-081", "TASK-641"]
     },
     {
+      "id": "devices.tube-saturator.auto-gain",
+      "name": "Wavelyne Tube Saturator's Auto Gain: the output held within 1 dB of the input's loudness across the drive, before the Output trim; off by default",
+      "specs": [],
+      "tasks": ["TASK-641", "TASK-679E"]
+    },
+    {
       "id": "devices.tape",
       "name": "Wavelyne Tape, a core effect",
       "specs": [],
