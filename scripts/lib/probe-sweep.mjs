@@ -545,8 +545,15 @@ export function overlapHits({ boxes, root, tolerance = 1, most = 200 }) {
     for (let j = i + 1; j < boxes.length && hits.length < most; j += 1) {
       const b = boxes[j];
       if (inside(a.path, b.path) || inside(b.path, a.path)) continue;
-      // ⚠ Two lines of one text are one text.
-      if (a.kind === 'text' && b.kind === 'text' && a.path === b.path) continue;
+      // ⚠ Two lines of one text are one text; copies of the same words in one part, stacked on
+      // purpose (a wordmark drawn in layers), are one picture.
+      if (
+        a.kind === 'text' &&
+        b.kind === 'text' &&
+        (a.path === b.path || (a.id === b.id && a.text === b.text))
+      ) {
+        continue;
+      }
       if (boxesCross(a.rect, b.rect, tolerance)) hits.push({ why: 'crosses', a, b });
     }
   }

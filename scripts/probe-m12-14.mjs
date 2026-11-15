@@ -1210,6 +1210,11 @@ function measureInPage({ selector }) {
       ) {
         return true;
       }
+      // ⚠ Words kept for a screen reader only: a box of a pixel or less that clips what is in it.
+      if (style.overflow !== 'visible' || style.clipPath.startsWith('inset')) {
+        const box = at.getBoundingClientRect();
+        if (box.width <= 1 || box.height <= 1) return true;
+      }
     }
     return false;
   };
@@ -1314,7 +1319,25 @@ async function overlapCheck(page, { name, selector, theme }) {
   );
   for (const hit of hits) overlapLog.push({ part: name, theme, said: hitSaid(hit), hit });
   for (const [at, hit] of hits.slice(0, OVERLAP_SHOTS).entries()) {
-    const boxes = [hit.a.rect, hit.b.rect];
+    const moved = await page
+      .evaluate(
+        ({ selector: within, path }) => {
+          const root = globalThis.document.querySelector(within);
+          let element = root;
+          for (const step of path.split('#')[0].split('/').slice(1)) {
+            element = element?.children[Number(step)] ?? null;
+          }
+          if (!element) return { dx: 0, dy: 0 };
+          const was = element.getBoundingClientRect();
+          element.scrollIntoView({ block: 'center', inline: 'center' });
+          const now = element.getBoundingClientRect();
+          return { dx: now.x - was.x, dy: now.y - was.y };
+        },
+        { selector, path: hit.a.path },
+      )
+      .catch(() => ({ dx: 0, dy: 0 }));
+    const shift = (box) => ({ ...box, x: box.x + moved.dx, y: box.y + moved.dy });
+    const boxes = [shift(hit.a.rect), shift(hit.b.rect)];
     await page
       .evaluate((marks) => {
         for (const [index, mark] of marks.entries()) {
@@ -1628,10 +1651,14 @@ async function keepPlaying(ctx) {
 /** The look of an element now: its ink and its fill, as the engine computed them. */
 const lookOf = (locator) =>
   locator
-    .evaluate((element) => {
-      const style = globalThis.getComputedStyle(element);
-      return { color: style.color, background: style.backgroundColor };
-    })
+    .evaluate(
+      (element) => {
+        const style = globalThis.getComputedStyle(element);
+        return { color: style.color, background: style.backgroundColor };
+      },
+      undefined,
+      { timeout: 3000 },
+    )
     .catch(() => null);
 
 /** ⛔ The toggles' tokens in `page`'s theme, computed as the engine computes a toggle's. */
@@ -1664,6 +1691,8 @@ const stateOf = (locator) =>
         element.getAttribute('aria-pressed') ??
         element.getAttribute('aria-checked') ??
         String(element.checked === true),
+      undefined,
+      { timeout: 3000 },
     )
     .catch(() => null);
 
@@ -1672,24 +1701,28 @@ async function cursorOver(page, locator) {
   await locator.hover({ timeout: 3000 }).catch(() => {});
   await pause(80);
   return locator
-    .evaluate((element) => {
-      const ring = globalThis.document.querySelector('.freally-cursor');
-      const typing =
-        element.tagName === 'TEXTAREA' ||
-        (element.tagName === 'INPUT' &&
-          !['checkbox', 'radio', 'range', 'button'].includes(element.type));
-      return {
-        cursor: globalThis.getComputedStyle(element).cursor,
-        typing,
-        on: globalThis.document.documentElement.classList.contains('freally-cursor-on'),
-        box: {
-          present: ring !== null,
-          shown: ring?.hasAttribute('data-shown') === true,
-          hover: ring?.hasAttribute('data-hover') === true,
-          native: ring?.hasAttribute('data-native') === true,
-        },
-      };
-    })
+    .evaluate(
+      (element) => {
+        const ring = globalThis.document.querySelector('.freally-cursor');
+        const typing =
+          element.tagName === 'TEXTAREA' ||
+          (element.tagName === 'INPUT' &&
+            !['checkbox', 'radio', 'range', 'button'].includes(element.type));
+        return {
+          cursor: globalThis.getComputedStyle(element).cursor,
+          typing,
+          on: globalThis.document.documentElement.classList.contains('freally-cursor-on'),
+          box: {
+            present: ring !== null,
+            shown: ring?.hasAttribute('data-shown') === true,
+            hover: ring?.hasAttribute('data-hover') === true,
+            native: ring?.hasAttribute('data-native') === true,
+          },
+        };
+      },
+      undefined,
+      { timeout: 3000 },
+    )
     .catch(() => null);
 }
 
@@ -2836,6 +2869,8 @@ async function deviceFlow(win, ears, spec, at) {
 
 /** ⛔ The fleet cursor over a face's controls: one of each kind hovered, and no inline cursor. */
 async function cursorChecks(ctx, F) {
+  // ⚠ A panel just opened draws again once its answer lands: the hover waits for that.
+  await pause(500);
   const view = await gather(ctx);
   const sample = [];
   for (const kind of ['knob', 'toggle', 'button', 'dropdown', 'select', 'segmented', 'number']) {

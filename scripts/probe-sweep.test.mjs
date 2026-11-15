@@ -404,6 +404,11 @@ describe('no words over a control', () => {
     expect(pokesOut(box(0.5, 390, 20, 30), panel)).toBe(false);
   });
 
+  it('never says copies of the same words in one part cross', () => {
+    const layer = (at) => part('text', 'wordmark', box(10 + at, 4, 120, 16), `0/1/${at}#t${at}`);
+    expect(overlapHits({ boxes: [layer(0), layer(1), layer(2)], root: panel })).toHaveLength(0);
+  });
+
   it('finds a name over the next control, and never a box inside another', () => {
     const hits = overlapHits({
       boxes: [
