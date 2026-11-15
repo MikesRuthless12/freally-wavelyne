@@ -482,10 +482,20 @@ impl Svf {
     /// the answer moves by rounding alone (`the_filter_core_is_its_fused_self_within_rounding`).
     #[inline]
     pub fn process(&mut self, input: f64) -> f64 {
-        let Coefficients { g, k, m0, m1, m2 } = self.coefficients;
-        let a1 = 1.0 / (g * (g + k) + 1.0);
-        let a2 = g * a1;
-        let a3 = g * a2;
+        let gains = self.coefficients.gains();
+        self.process_solved(input, gains)
+    }
+
+    /// ⛔ **[`Self::process`] with its integrator gains already solved** — `gains` must be
+    /// [`Coefficients::gains`] of the coefficients this section runs. For a cascade whose
+    /// sections share one design every sample (`Wavelyne Filter`'s inner sections): the
+    /// division solved once for all of them, not once a section. ⛔ The same arithmetic as
+    /// [`Self::process`], which is this with its own gains — the same bits
+    /// (`a_solved_section_is_the_section_to_the_bit`).
+    #[inline]
+    pub fn process_solved(&mut self, input: f64, gains: Gains) -> f64 {
+        let Coefficients { m0, m1, m2, .. } = self.coefficients;
+        let Gains { a1, a2, a3 } = gains;
 
         let v3 = input - self.ic2;
         let v1 = a1 * self.ic1 + a2 * v3;
@@ -524,6 +534,33 @@ impl Svf {
             band: v1,
             high: (input - k * v1) - v2,
         }
+    }
+}
+
+/// ⛔ **The integrator gains [`Svf::process`] solves every sample** — `a1 = 1/(g·(g+k)+1)`,
+/// `a2 = g·a1`, `a3 = g·a2` — kept apart so a cascade of sections sharing one design solves
+/// them once ([`Coefficients::gains`], [`Svf::process_solved`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Gains {
+    /// `1/(g·(g+k)+1)`.
+    a1: f64,
+    /// `g·a1`.
+    a2: f64,
+    /// `g·a2`.
+    a3: f64,
+}
+
+impl Coefficients {
+    /// ⛔ **The integrator gains these coefficients run at** — [`Svf::process`]'s own
+    /// arithmetic, one division.
+    #[must_use]
+    #[inline]
+    pub fn gains(self) -> Gains {
+        let Self { g, k, .. } = self;
+        let a1 = 1.0 / (g * (g + k) + 1.0);
+        let a2 = g * a1;
+        let a3 = g * a2;
+        Gains { a1, a2, a3 }
     }
 }
 
@@ -1489,6 +1526,49 @@ mod tests {
             }
         }
         assert!(worst < 1e-9, "the plain core moved by {worst:e}");
+    }
+
+    /// ⛔ **A section run with its gains solved elsewhere is the section, to the bit**
+    /// ([`Svf::process_solved`], the budget, 2026-11-15): every shape, a low and a high
+    /// frequency, a tame and a sharp Q, the design moving every sample as `Wavelyne Filter`
+    /// moves it.
+    #[test]
+    fn a_solved_section_is_the_section_to_the_bit() {
+        for shape in [
+            Shape::LowPass,
+            Shape::HighPass,
+            Shape::BandPass,
+            Shape::Notch,
+            Shape::AllPass,
+            Shape::Bell,
+            Shape::LowShelf,
+            Shape::HighShelf,
+        ] {
+            for (freq_hz, q) in [(40.0, 0.7), (1_000.0, 12.0), (15_000.0, 2.0)] {
+                let mut own = Svf::default();
+                let mut solved = Svf::default();
+                let mut noise = crate::rng::stream(11, "test/filter/solved");
+                for at in 0..20_000_u32 {
+                    let band = Band {
+                        shape,
+                        freq_hz: freq_hz * (1.0 + 0.5 * f64::from(at % 97) / 97.0),
+                        q,
+                        gain_db: 9.0,
+                    };
+                    let coefficients = band.coefficients(RATE);
+                    own.set_coefficients(coefficients);
+                    solved.set_coefficients(coefficients);
+                    let x = noise.bipolar();
+                    let a = own.process(x);
+                    let b = solved.process_solved(x, coefficients.gains());
+                    assert_eq!(
+                        a.to_bits(),
+                        b.to_bits(),
+                        "{shape:?} at {freq_hz} Hz, Q {q}, sample {at}"
+                    );
+                }
+            }
+        }
     }
 
     /// The measured magnitude of a filter at one frequency, by Goertzel over a
