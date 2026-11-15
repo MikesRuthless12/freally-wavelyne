@@ -331,7 +331,8 @@ fn saturator_state() -> Vec<u8> {
 fn saturator() -> Vec<Setting> {
     let mut set = ids(&[
         ("bands", 6.0),
-        ("crossover_mode", 1.0),
+        // ⚠ The default crossover (Minimum Phase): Linear Phase is a costlier quality, printed below.
+        ("crossover_mode", 0.0),
         ("slope", 3.0),
         ("channels", 1.0),
         ("auto_gain", 1.0),
@@ -383,8 +384,9 @@ fn saturator() -> Vec<Setting> {
     }
     let mut heaviest = Setting::held("six bands, four corners each, every stage on", set);
     heaviest.state = Some(saturator_state());
+    let linear = heaviest.best("the same in Linear Phase", &[("crossover_mode", 1.0)]);
     let best = heaviest.best("the same at 16x", &[("oversample", 4.0)]);
-    vec![heaviest, best]
+    vec![heaviest, linear, best]
 }
 
 /// ⛔ **The Stutter's own data at its heaviest**: every one of its nineteen lanes on for every
