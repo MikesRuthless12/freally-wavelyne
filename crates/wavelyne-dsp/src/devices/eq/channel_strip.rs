@@ -2214,6 +2214,82 @@ mod tests {
         assert!((high.curve_db_at(6_000.0).expect("draws") - 6.0).abs() < 0.05);
     }
 
+    /// ⛔⛔ **Every other family renders as it did before the class-A mid reached its upper
+    /// centres (2026-11-15)**, and the class-A family too wherever its high mid is at 0 dB, as
+    /// every setting saved before then has it. Each family renders the host signal at two
+    /// settings: every band set on its normal ranges, and every band set on its other ranges with
+    /// the split Q, the outer shapes and the console's seeded offsets. Pinned on the code before
+    /// the change, one digest a family.
+    ///
+    /// ⚠ **The digest is of each sample rounded to f32**: 24 bits, about 144 dB under the sample.
+    /// A last-bit difference between two platforms' maths libraries (Windows' and Linux's `sin`
+    /// and `powf` are not one library) cannot fail it; any change to a sound does.
+    #[test]
+    fn the_other_families_render_as_they_did_before_the_class_a_mid_moved() {
+        // ⛔ Rendered by the code before the change (453e3bcc), 2026-11-15.
+        const PINNED: [u64; 8] = [
+            0xca8e_0364_15eb_2761,
+            0x0f7d_aca0_7ff4_ea69,
+            0x5f4d_0833_a7fd_340b,
+            0x3b29_a89e_eb0c_351c,
+            0xedd8_94c8_af33_ed26,
+            0x1b7e_6445_4d90_3e5e,
+            0x791a_f8a8_011a_4fa9,
+            0x37c3_f812_7794_fcd3,
+        ];
+        let (left, right) = crate::testing::host_signal(6_000);
+        let mut digests = [0_u64; 8];
+        for (family, digest) in digests.iter_mut().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let family_value = family as f64;
+            let high_mid = if family == 5 { 0.0 } else { 3.5 };
+            *digest = 0xcbf2_9ce4_8422_2325;
+            for other_ranges in [0.0, 1.0] {
+                let controls = [
+                    (EQ_FAMILY, family_value),
+                    (HIGH_PASS, 60.0),
+                    (LOW_GAIN, 5.0),
+                    (LOW_FREQ, 120.0),
+                    (LOW_MID_GAIN, -4.0),
+                    (LOW_MID_FREQ, 500.0),
+                    (HIGH_MID_GAIN, high_mid),
+                    (HIGH_MID_FREQ, 3_000.0),
+                    (MID_Q, 1.3),
+                    (HIGH_GAIN, -2.5),
+                    (HIGH_FREQ, 9_000.0),
+                    (GRAPHIC + 2, 4.0),
+                    (GRAPHIC + 6, -3.0),
+                    (LOW_MID_RANGE, other_ranges),
+                    (HIGH_MID_RANGE, other_ranges),
+                    (SPLIT_Q, other_ranges),
+                    (HIGH_MID_Q, 2.2),
+                    (LOW_SHAPE, other_ranges),
+                    (HIGH_SHAPE, 2.0 * other_ranges),
+                    (OUTER_Q, 1.5),
+                    (CONSOLE, other_ranges),
+                    (CONSOLE_CHANNEL, 7.0),
+                ];
+                let mut device = strip(&controls);
+                let (l, r) = render_stereo(device.as_mut(), &left, &right, 480);
+                for sample in l.iter().chain(&r) {
+                    #[allow(clippy::cast_possible_truncation)]
+                    let bits = (*sample as f32).to_bits();
+                    for byte in bits.to_le_bytes() {
+                        *digest = (*digest ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
+                    }
+                }
+            }
+        }
+        let moved: Vec<String> = digests
+            .iter()
+            .zip(PINNED)
+            .enumerate()
+            .filter(|(_, (now, was))| **now != *was)
+            .map(|(family, (now, was))| format!("family {family}: {now:#018x}, was {was:#018x}"))
+            .collect();
+        assert!(moved.is_empty(), "a family's sound moved:\n{}", moved.join("\n"));
+    }
+
     /// ⛔ **A section left out still sounds through the console**: with the console on and
     /// every section at rest, its own flat colour is in the curve and in the sound.
     #[test]
