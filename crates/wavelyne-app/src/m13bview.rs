@@ -452,9 +452,29 @@ mod tests {
         let text = std::fs::read_to_string(fixture_path()).expect("the fixture");
         let held: serde_json::Value = serde_json::from_str(&text).expect("JSON");
         assert_eq!(
-            held,
-            fixture_now(),
+            rounded(&held),
+            rounded(&fixture_now()),
             "a device's controls or readings moved: write the fixture again"
         );
+    }
+
+    /// ⚠ `value` with every real rounded to nine places: JSON's text of a float reads back a
+    /// unit in the last place away, which is no change to a control.
+    fn rounded(value: &serde_json::Value) -> serde_json::Value {
+        use serde_json::Value;
+        match value {
+            Value::Number(number) if number.is_f64() => {
+                let real = number.as_f64().unwrap_or(f64::NAN);
+                serde_json::json!((real * 1e9).round() / 1e9)
+            }
+            Value::Array(items) => Value::Array(items.iter().map(rounded).collect()),
+            Value::Object(fields) => Value::Object(
+                fields
+                    .iter()
+                    .map(|(key, each)| (key.clone(), rounded(each)))
+                    .collect(),
+            ),
+            other => other.clone(),
+        }
     }
 }
