@@ -30,9 +30,10 @@
  * Five whose peaks stood too far over their loudness to be matched under the clip were given a
  * faster attack, a clipper or a softer curve.
  *
- * ⚠ The class-A family's mid takes the low mid's frequency (100 Hz – 2 kHz) and snaps it to its
- * six centres, so its three upper centres (3.2, 4.8 and 7.2 kHz) cannot be reached from the
- * panel: these presets use 1.6 kHz there (a device finding, reported with this library).
+ * ⚠ The class-A family's broad mid plays on either mid row, each knob stepped to the nearest of
+ * its six centres: the low mid's (100 Hz – 2 kHz) reaches 360 Hz, 700 Hz and 1.6 kHz, the high
+ * mid's (600 Hz – 12 kHz) 700 Hz up to 7.2 kHz. So a preset composed at 3.2 kHz sets it on the
+ * high mid (until 2026-11-15 the family read only the low mid, and six presets stood at 1.6 kHz).
  */
 
 import { knob, row } from './row.mjs';
@@ -243,7 +244,7 @@ const vocals = [
     [BODY, SQUEEZE, DRIVE],
     V,
     hp(80),
-    eq('classA', { low: [110, 2], lowMid: [1_600, 2.5], high: [12_000, 3] }),
+    eq('classA', { low: [110, 2], highMid: [3_200, 2.5], high: [12_000, 3] }),
     comp('optical', -24, 3, { release: 300 }),
     desk('classA', 4),
   ),
@@ -452,7 +453,7 @@ const vocals = [
     [PRESENCE, SQUEEZE],
     V,
     hp(160),
-    eq('classA', { low: [220, -3], lowMid: [1_600, 4], high: [12_000, 4] }),
+    eq('classA', { low: [220, -3], highMid: [3_200, 4], high: [12_000, 4] }),
     comp('feedback', -26, 5, { attack: 4, release: 90 }),
   ),
   s(
@@ -1250,7 +1251,7 @@ const drums = [
     [AIR, DRIVE],
     D,
     hp(160),
-    eq('classA', { lowMid: [1_600, 2], high: [12_000, -4] }),
+    eq('classA', { highMid: [3_200, 2], high: [12_000, -4] }),
     desk('vintage', 5),
     comp('feedback', -20, 3, { release: 300 }),
   ),
@@ -2333,7 +2334,7 @@ const guitars = [
     G,
     desk('classA', 8),
     hp(80),
-    eq('classA', { low: [220, -2], lowMid: [1_600, 3], high: [12_000, 3] }),
+    eq('classA', { low: [220, -2], highMid: [3_200, 3], high: [12_000, 3] }),
   ),
   s(
     'Guitar Discrete Desk Punch',
@@ -2430,7 +2431,7 @@ const keys = [
     'warm',
     [BODY, SQUEEZE],
     K,
-    eq('classA', { low: [110, 2], lowMid: [1_600, -2] }),
+    eq('classA', { low: [110, 2], highMid: [3_200, -2] }),
     comp('optical', -20, 2, { release: 500 }),
     desk('classA', 3),
   ),
@@ -2983,7 +2984,7 @@ const mix = [
     [DRIVE, AIR],
     M,
     desk('classA', 6, { bus: true }),
-    eq('classA', { low: [35, 2], lowMid: [1_600, 1], high: [12_000, 2] }),
+    eq('classA', { low: [35, 2], highMid: [3_200, 1], high: [12_000, 2] }),
   ),
   s(
     'Mix Bus Smile',
