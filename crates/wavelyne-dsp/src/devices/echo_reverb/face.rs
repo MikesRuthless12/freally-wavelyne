@@ -242,21 +242,23 @@ mod tests {
         assert!(apart[0] > 1e-4, "{apart:?}");
         assert!(apart[1..].iter().all(|level| *level == 0.0), "{apart:?}");
 
-        // ⛔ Frozen, the loop keeps what it holds — the whole network's, a second of silence
-        // later, within a decibel (the mix moves energy between the groups, never out of them).
+        // ⛔ Frozen, the loop keeps what it holds — the whole network's, averaged over whole
+        // seconds (a block sees a tenth of a line), two seconds apart, within a decibel: the mix
+        // moves energy between the groups, never out of them. Frozen from a steady tail, with the
+        // sound still playing (Freeze shuts it out).
         let mut frozen = registry::build_with(
             "echo_reverb",
-            &[(MIX, 100.0), (FEEDBACK, 80.0)],
+            &[(MIX, 100.0), (FEEDBACK, 50.0)],
             GATE_RATE,
             512,
         )
         .expect("it builds");
-        play(frozen.as_mut(), 0.5, noise);
+        play(frozen.as_mut(), 2.0, noise);
         frozen.set_param(FREEZE, 1.0);
-        play(frozen.as_mut(), 0.5, |_| 0.0);
-        let held = total(energies(frozen.as_ref()));
-        play(frozen.as_mut(), 1.0, |_| 0.0);
-        let later = total(energies(frozen.as_ref()));
+        play(frozen.as_mut(), 0.5, noise);
+        let held = heard(frozen.as_mut(), 1.0);
+        play(frozen.as_mut(), 1.0, noise);
+        let later = heard(frozen.as_mut(), 1.0);
         assert!(held > 1e-4, "{held}");
         let db = 20.0 * (later / held).log10();
         assert!(db.abs() < 1.0, "frozen energy moved {db} dB: {held} → {later}");
@@ -273,6 +275,22 @@ mod tests {
         let ringing = total(energies(falling.as_ref()));
         play(falling.as_mut(), 1.0, |_| 0.0);
         assert!(total(energies(falling.as_ref())) < ringing * 0.1);
+    }
+
+    /// ⛔ The whole network's energy over `seconds` of noise, read after every block: the RMS of
+    /// the block RMSs.
+    fn heard(device: &mut dyn StockDevice, seconds: f64) -> f64 {
+        const BLOCK_S: f64 = 0.01;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let blocks = (seconds / BLOCK_S).round() as usize;
+        let mut sum = 0.0;
+        for _ in 0..blocks {
+            play(device, BLOCK_S, noise);
+            sum = total(energies(device)).mul_add(total(energies(device)), sum);
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let count = blocks.max(1) as f64;
+        (sum / count).sqrt()
     }
 
     /// The whole network's energy, from its four groups' (each an RMS over four lines).
