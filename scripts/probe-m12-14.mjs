@@ -3624,13 +3624,22 @@ async function main() {
     return launched;
   };
   const port = ARGS.port ?? PORT;
-  const launch = await launchOn(port).catch(async (error) => {
-    console.log(
-      `  ⚠ the first launch failed (${message(error).split('\n')[0]}): once more, on ${port + 1}`,
-    );
-    await pause(5000);
-    return launchOn(port + 1);
-  });
+  // ⚠ Twice more at most, each after the failed one's web view has gone (a minute at most): on a
+  // loaded machine a fresh profile's web view can miss the debugger's 40 s.
+  const launch = await (async () => {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return await launchOn(port + attempt);
+      } catch (error) {
+        if (attempt === 2) throw error;
+        console.log(
+          `  ⚠ launch ${attempt + 1} failed (${message(error).split('\n')[0]}): once more, on ${port + attempt + 1}`,
+        );
+        await poll(webViewsLeft, (count) => count === 0, 60_000);
+        await pause(3000);
+      }
+    }
+  })();
   // ⛔ The web view watched from its first moment to its last.
   const watching =
     outbound?.watch === null || outbound === null
