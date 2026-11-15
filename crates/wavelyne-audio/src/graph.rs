@@ -117,7 +117,7 @@ use std::collections::VecDeque;
 // ⛔ **The crate's one door to the registry** (`one_door_to_a_stock_device`): a stock device is
 // built here, and an old project's moved defaults are read here — the rack takes `moved_default`
 // from this module rather than asking the registry itself.
-pub(crate) use wavelyne_dsp::registry::{build as build_stock, moved_default};
+pub(crate) use wavelyne_dsp::registry;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
@@ -1325,7 +1325,7 @@ impl GraphBuilder {
             max_block,
             key,
             true,
-            || build_stock(type_id, sample_rate, max_block),
+            || registry::build(type_id, sample_rate, max_block),
         )
     }
 
@@ -1448,7 +1448,7 @@ impl GraphBuilder {
         // (`registry::MOVED_DEFAULTS`), so an old project still sounds as it did.
         let spec = device.spec();
         for index in params.len()..spec.params.len() {
-            if let Some(before) = moved_default(spec, index) {
+            if let Some(before) = registry::moved_default(spec, index) {
                 device.set_param(index, before);
             }
         }

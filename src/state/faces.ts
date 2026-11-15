@@ -311,6 +311,9 @@ function tick(): void {
   if (!wasAwake) {
     cursors.clear();
     wasAwake = true;
+    // ⚠ Woken, the beat starts again from now (`readClock`): the first frame reads, never one
+    // that came within a period of the last read before the window hid.
+    turns.reset();
   }
   ride(Date.now());
   if (reading) return;

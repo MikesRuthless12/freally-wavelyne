@@ -79,8 +79,8 @@ fn spelling(choice: &str) -> String {
 }
 
 /// ⛔ **Every choice key the roster asks for, with the English it reads** — the built roster's
-/// and Wavelyne Wavetable's effects racks' own units (TASK-671), as `every_choice_has_a_key`
-/// counts them. ⚠ One of the spellings when the roster spells a meaning two ways.
+/// Wavelyne Wavetable's effects racks' own units (TASK-671), as `every_choice_has_a_key`
+/// counts them, and Wavelyne Stutter's lane mixer. ⚠ One of the spellings when the roster spells a meaning two ways.
 fn wanted() -> BTreeMap<String, &'static str> {
     let roster = registry::ALL
         .iter()
@@ -89,8 +89,11 @@ fn wanted() -> BTreeMap<String, &'static str> {
     let rack_units = wavelyne_dsp::devices::wavetable::rack::units::UNITS
         .iter()
         .flat_map(|(_, _, params)| params.iter());
+    // ⚠ And Wavelyne Stutter's lane mixer, which its face draws as panel controls (TASK-652):
+    // its Timing's *Dotted* is asked for there and nowhere else in the roster.
+    let stutter_lanes = wavelyne_dsp::devices::stutter_face::MIXER.iter();
     let mut wanted = BTreeMap::new();
-    for param in roster.chain(rack_units) {
+    for param in roster.chain(rack_units).chain(stutter_lanes) {
         let param: &ParamSpec = param;
         for (key, choice) in param.choice_keys().into_iter().zip(param.choices) {
             wanted.insert(key, *choice);

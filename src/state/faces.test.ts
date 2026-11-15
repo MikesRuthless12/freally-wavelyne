@@ -79,6 +79,7 @@ afterEach(() => {
   resetFaces();
   usePanels.setState({ awake: true });
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('the watch', () => {
@@ -221,6 +222,9 @@ const sent = () => readFaces.mock.calls.map(([wants]) => wants.map((want) => wan
 
 describe('⛔⛔ a window that cannot be seen shows the engine no face (425.2, F1R6)', () => {
   it('⛔ releases every face the moment the window goes hidden, and asks again when it shows', async () => {
+    // ⚠ One instant throughout: the poll after waking must not wait on the wall clock (it went
+    // red under load, when the frames came within a read period of each other).
+    vi.spyOn(performance, 'now').mockReturnValue(1_000);
     // ▶ A hidden window polled nothing, and so told the engine nothing: up to sixteen faces stayed
     // shown, the audio thread copying each one every block, for a window nobody could see.
     readFaces.mockImplementationOnce(() => Promise.resolve({ faces: [reading()], full: false }));
