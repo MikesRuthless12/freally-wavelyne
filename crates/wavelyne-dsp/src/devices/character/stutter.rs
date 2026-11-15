@@ -32,7 +32,7 @@ use crate::devices::character::{CrushSettings, Crusher, TapeStop};
 use crate::devices::echo::{reading, BeatClock, Hosted, SpliceSettings, Splicer};
 use crate::devices::{Params, Smoothed};
 use crate::envelope::{Detection, Follower};
-use crate::filter::{Band, Svf};
+use crate::filter::{flush_denormal, Band, Coefficients, Svf};
 use crate::shaper::Curve;
 use crate::{level, rng};
 
@@ -425,6 +425,72 @@ const CHORDS: [[f64; 4]; 11] = [
     [0.0, 4.0, 7.0, 10.0],
     [0.0, 3.0, 6.0, 9.0],
 ];
+
+/// ⛔ The spectral lines' band-passes' Q.
+const SPECTRAL_Q: f64 = 6.0;
+/// ⛔⛔ **The most the spectral loop gives back a pass** — Feedback at its most, and the ceiling on
+/// whatever a lock or a modulation asks of it (TASK-653's fault).
+const SPECTRAL_MOST: f64 = 0.95;
+/// ⛔⛔ **The spectral lines' ceiling over what came in**: twice (+6 dB) the input's held peak.
+/// ⚠ A safety, not a sound: a stable loop at an ordinary setting never reaches it; it holds a
+/// sustained tone sitting on a line's resonance at the top of the Feedback, which a loop under
+/// unity still builds up by its `1/(1 − feedback)`.
+const SPECTRAL_CEILING: f64 = 2.0;
+/// How finely [`spectral_overlap`] cuts each gap between two lines' centres.
+const SPECTRAL_STRETCHES: u32 = 8;
+
+/// ⛔ One spectral line's band-pass at `centre`: [`SPECTRAL_Q`] wide, ⛔ **its peak one**. ▶ It
+/// peaked at its Q (+15.6 dB), and the loop passed unity at ordinary Feedback (TASK-653's fault).
+fn spectral_band(centre: f64, rate: f64) -> Coefficients {
+    Band::band_pass(centre, SPECTRAL_Q)
+        .coefficients(rate)
+        .normalised_band_pass(SPECTRAL_Q)
+}
+
+/// ⛔⛔ **The most the spectral lines' band-passes can add up to at any frequency — never under
+/// it.** The loop is scaled by its inverse, so a pass gives back no more than its Feedback at any
+/// frequency, however many lines there are and however they bunch (a scattered spread can lay
+/// several on one frequency) — TASK-653's fault, the lane that rang at +40 LU.
+///
+/// ⚠ On the prewarped axis `w = tan(πf / rate)` each line's TPT band-pass is exactly its analog
+/// prototype: `|H| = 1/√(1 + Q²(ρ − 1/ρ)²)` with `ρ = w / w_k`, one at its centre and falling
+/// away either side. Beyond the outermost centres every term only falls, so the sum's most lies
+/// between them; each gap between neighbouring centres is cut into [`SPECTRAL_STRETCHES`]
+/// stretches, and over a stretch no term is above its value at the stretch's nearest point to
+/// its centre — so the largest such sum bounds the sum from above. A delay's phase only takes
+/// from a sum of magnitudes, never adds. ⚠ Allocates nothing: the centres are sorted in a copy
+/// on the stack.
+fn spectral_overlap(centres: &[f64], rate: f64) -> f64 {
+    let mut warped = [0.0_f64; 32];
+    let count = centres.len().min(warped.len());
+    for (w, hz) in warped.iter_mut().zip(&centres[..count]) {
+        *w = (core::f64::consts::PI * hz.clamp(1.0, rate * 0.4995) / rate).tan();
+    }
+    let warped = &mut warped[..count];
+    warped.sort_unstable_by(f64::total_cmp);
+    let q2 = SPECTRAL_Q * SPECTRAL_Q;
+    let gain = |w: f64, centre: f64| {
+        let ratio = w / centre;
+        let off = ratio - ratio.recip();
+        q2.mul_add(off * off, 1.0).sqrt().recip()
+    };
+    let mut most = 1.0_f64;
+    for gap in warped.windows(2) {
+        let (low, high) = (gap[0], gap[1]);
+        let step = (high / low).powf(1.0 / f64::from(SPECTRAL_STRETCHES));
+        let mut from = low;
+        for _ in 0..SPECTRAL_STRETCHES {
+            let to = (from * step).min(high);
+            let sum: f64 = warped
+                .iter()
+                .map(|&centre| gain(centre.clamp(from, to), centre))
+                .sum();
+            most = most.max(sum);
+            from = to;
+        }
+    }
+    most
+}
 
 /// ⛔ Nine vowels' first three formants, in hertz, in `STUTTER_VOWELS` order.
 const VOWELS: [[f64; 3]; 9] = [
@@ -950,6 +1016,13 @@ struct Lanes {
     spectral_bands: Vec<[Svf; 32]>,
     /// The spectral loop's last output, per side.
     spectral_back: [f64; CHANNELS],
+    /// ⛔ The spectral loop's gain — one over the most its band-passes add up to
+    /// ([`spectral_overlap`]) — and the lines, spread and seed it was found for.
+    spectral_loop: (f64, Option<(usize, usize, u64)>),
+    /// ⛔ The spectral ceiling's held input peak, and the frames left in its hold.
+    spectral_held: (f64, f64),
+    /// ⛔ The spectral ceiling's follower of what the lines answer.
+    spectral_answer: f64,
     /// The level lane's limiter follower.
     limiter: Follower,
     /// Each lane's mixer filter, per side.
@@ -989,6 +1062,9 @@ impl Lanes {
             spectral: Vec::new(),
             spectral_bands: Vec::new(),
             spectral_back: [0.0; CHANNELS],
+            spectral_loop: (1.0, None),
+            spectral_held: (0.0, 0.0),
+            spectral_answer: 0.0,
             limiter: Follower::new(Detection::Peak, 0.0005, 0.08, 48_000.0),
             mixer_filters: [[Svf::default(); CHANNELS]; LANES],
             hosted: Vec::new(),
@@ -1025,6 +1101,8 @@ impl Lanes {
         let spectral = (2.1 * sample_rate) as usize + 64;
         self.spectral = (0..CHANNELS).map(|_| DelayLine::new(spectral)).collect();
         self.spectral_bands = (0..CHANNELS).map(|_| [Svf::default(); 32]).collect();
+        // ⚠ The loop's gain was found at the old rate.
+        self.spectral_loop = (1.0, None);
         self.ring_follow = Follower::new(Detection::Peak, 0.005, 0.1, sample_rate);
         self.limiter = Follower::new(Detection::Peak, 0.0005, 0.08, sample_rate);
         self.hosted = HOSTED
@@ -1081,6 +1159,8 @@ impl Lanes {
         self.ring_follow.reset();
         self.crusher.reset();
         self.spectral_back = [0.0; CHANNELS];
+        self.spectral_held = (0.0, 0.0);
+        self.spectral_answer = 0.0;
         self.limiter.reset();
         for device in &mut self.hosted {
             device.idle();
@@ -2160,12 +2240,15 @@ impl Stutter {
                     let lines = (self.lane_value(which, 0, &event, envelope_in).round() as usize)
                         .clamp(1, 32);
                     let longest = self.lane_value(which, 1, &event, envelope_in) / 1_000.0 * rate;
-                    let feedback = self.lane_value(which, 2, &event, envelope_in) / 100.0;
+                    // ⛔ Never past its most, whatever a lock or a modulation asks.
+                    let feedback = (self.lane_value(which, 2, &event, envelope_in) / 100.0)
+                        .clamp(0.0, SPECTRAL_MOST);
                     let spread = self
                         .lane_value(which, 3, &event, envelope_in)
                         .round()
                         .max(0.0) as usize;
-                    for (line, band) in (0..lines).zip(0..32) {
+                    let mut centres = [0.0_f64; 32];
+                    for (line, at) in centres.iter_mut().enumerate().take(lines) {
                         #[allow(clippy::cast_precision_loss)]
                         let travel = (line as f64 + 0.5) / lines as f64;
                         let place = match spread {
@@ -2177,13 +2260,43 @@ impl Stutter {
                             }
                             _ => travel,
                         };
-                        let centre = 100.0 * (place * 6.6).exp2();
+                        *at = (100.0 * (place * 6.6).exp2()).min(rate * 0.45);
+                        let band = spectral_band(*at, rate);
                         for bands in &mut self.lanes.spectral_bands {
-                            bands[band].set(Band::band_pass(centre.min(rate * 0.45), 6.0), rate);
+                            bands[line].set_coefficients(band);
                         }
                     }
+                    // ⛔ The loop scaled so a pass gives back at most its Feedback at any
+                    // frequency — found again only when the lines move.
+                    let key = (lines, spread, if spread == 2 { self.seed() } else { 0 });
+                    if self.lanes.spectral_loop.1 != Some(key) {
+                        self.lanes.spectral_loop =
+                            (spectral_overlap(&centres[..lines], rate).recip(), Some(key));
+                    }
+                    let around = self.lanes.spectral_loop.0;
+                    #[allow(clippy::cast_precision_loss)]
+                    let scale = 2.0 / (lines as f64).sqrt();
+                    // ⛔ The ceiling: the input's peak held for the longest line (every line has
+                    // answered by then), then let go no faster than the slowest tail the loop
+                    // can have — its Feedback a pass of the longest line, or a halving — and
+                    // what the lines answer followed, at once up and 50 ms down.
+                    let hold = longest.max(1.0);
+                    let release = feedback.max(0.5).powf(hold.recip());
+                    let fall = (-1.0 / (0.05 * rate)).exp();
+                    let (mut held, mut holding) = self.lanes.spectral_held;
+                    let mut answered = self.lanes.spectral_answer;
                     for piece in 0..take {
-                        for side in 0..CHANNELS {
+                        let coming = left[piece].abs().max(right[piece].abs()) * gains[piece];
+                        if coming >= held {
+                            held = coming;
+                            holding = hold;
+                        } else if holding > 0.0 {
+                            holding -= 1.0;
+                        } else {
+                            held = flush_denormal(held * release);
+                        }
+                        let mut sums = [0.0; CHANNELS];
+                        for (side, sum) in sums.iter_mut().enumerate() {
                             let input = if side == 0 { left[piece] } else { right[piece] };
                             let fed = input.mul_add(
                                 gains[piece],
@@ -2192,19 +2305,28 @@ impl Stutter {
                                 ),
                             );
                             self.lanes.spectral[side].write(fed);
-                            let mut sum = 0.0;
                             for line in 0..lines {
                                 #[allow(clippy::cast_precision_loss)]
                                 let delay = longest * (line as f64 + 1.0) / lines as f64;
                                 let tap = self.lanes.spectral[side].read(delay.max(2.0));
-                                sum += self.lanes.spectral_bands[side][line].process(tap);
+                                *sum += self.lanes.spectral_bands[side][line].process(tap);
                             }
-                            #[allow(clippy::cast_precision_loss)]
-                            let scale = 2.0 / (lines as f64).sqrt();
-                            self.lanes.spectral_back[side] = sum * scale;
-                            out[side][piece] = sum * scale;
+                        }
+                        let answer = sums[0].abs().max(sums[1].abs()) * scale;
+                        answered = flush_denormal(answer.max(answered * fall));
+                        let ceiling = SPECTRAL_CEILING * held;
+                        let under = if answered > ceiling {
+                            ceiling / answered
+                        } else {
+                            1.0
+                        };
+                        for (side, sum) in sums.into_iter().enumerate() {
+                            self.lanes.spectral_back[side] = flush_denormal(sum * around * under);
+                            out[side][piece] = sum * scale * under;
                         }
                     }
+                    self.lanes.spectral_held = (held, holding);
+                    self.lanes.spectral_answer = answered;
                 }
                 lane::LEVEL => {
                     let event = events[0];

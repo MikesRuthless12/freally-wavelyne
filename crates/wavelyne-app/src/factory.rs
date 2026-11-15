@@ -97,10 +97,37 @@ pub fn apply_preset(track: &Track, device: DeviceId, index: usize) -> Result<Ges
         DeviceKind::Stock { type_id } if factory::library(type_id).is_some() => type_id.as_str(),
         _ => return Err("that device has no factory library here".to_owned()),
     };
-    let mut values = values_for(preset_at(type_id, index)?, type_id)?;
+    let preset = preset_at(type_id, index)?;
+    let mut values = values_for(preset, type_id)?;
     crate::pair::hold_for_preset(held, &mut values);
-    chain::set_params(track, device, values)
-        .ok_or_else(|| "that device is not on this track".to_owned())
+    let mut gesture = chain::set_params(track, device, values)
+        .ok_or_else(|| "that device is not on this track".to_owned())?;
+    // ⛔ TASK-673: a library whose presets carry device data (a synth's matrix, racks,
+    // patterns) puts the preset's data on too — or clears what the last one left, so a preset
+    // never plays with another's matrix. In the same gesture: one undo step.
+    if carries_data(type_id) {
+        let state = preset
+            .parts
+            .iter()
+            .find(|part| part.type_id == type_id)
+            .map(|part| part.state.clone())
+            .unwrap_or_default();
+        let edit = chain::set_device_state(track, device, state)
+            .ok_or_else(|| "that preset's data will not fit its device".to_owned())?;
+        gesture.1.push(edit);
+    }
+    Ok(gesture)
+}
+
+/// Whether any preset of `type_id`'s library carries its device's own data.
+fn carries_data(type_id: &str) -> bool {
+    factory::library(type_id).is_some_and(|library| {
+        library
+            .presets
+            .iter()
+            .flat_map(|preset| &preset.parts)
+            .any(|part| part.type_id == type_id && !part.state.is_empty())
+    })
 }
 
 #[cfg(test)]
@@ -143,5 +170,25 @@ mod tests {
             apply_preset(&track, other_id, 0).err().as_deref(),
             Some("that device has no factory library here")
         );
+    }
+
+    /// ⛔ TASK-673: a preset that carries its device's data puts it on in the same gesture —
+    /// one undo step — and a library that carries none (the Sub's) writes only its controls.
+    #[test]
+    fn a_preset_with_device_data_puts_it_on_in_the_same_gesture() {
+        let mut track = Track::new(TrackKind::Midi, "Synth");
+        let synth = stock_device("wavetable").expect("on the roster");
+        let synth_id = synth.id;
+        track.chain.devices.push(synth);
+        let library = factory::library("wavetable").expect("the wavetable's library");
+        let index = library
+            .presets
+            .iter()
+            .position(|preset| !preset.parts[0].state.is_empty())
+            .expect("a preset with data");
+        let (_, edits) = apply_preset(&track, synth_id, index).expect("a preset");
+        assert_eq!(edits.len(), 2, "its controls and its data, one gesture");
+        assert!(carries_data("wavetable"));
+        assert!(!carries_data("sub"));
     }
 }

@@ -7,8 +7,8 @@
 //! wow, a vibrato or a chorus. **Half Time** puts a tape-style slow-down in place of the curve:
 //! half speed (an octave down), two thirds (a fifth down, a triplet feel) or a quarter, caught up
 //! at every cycle — coming in and going over its **fade** (instant to 16 bars, a glide in speed
-//! between it and the drawn curve, turned back from wherever it is), and resting while the song
-//! is stopped.
+//! between it and the drawn curve — or, with nothing drawn, the music at speed — turned back from
+//! wherever it is), and resting while the song is stopped.
 //!
 //! ## ⛔ The click guard, and why it is one read head
 //!
@@ -23,6 +23,7 @@
 
 use super::bands::Splitter;
 use super::common::{blend, read_past, Ctx, KindCommon};
+use super::controls::kind;
 use super::state::BANDS;
 use super::timing::{self, Cycle};
 use crate::delay::{DelayLine, SincKernel};
@@ -313,6 +314,8 @@ impl TimeShaper {
                     1.0
                 };
                 let (bl, br) = (split_l[band], split_r[band]);
+                let at_speed = common.overrides[0][band].is_none()
+                    && !ctx.curves.is_drawn(kind::TIME, 0, band);
                 let level = bl.abs().max(br.abs());
                 let env = common.follow(ctx, i, band, level);
                 // ⛔ The drawn curve's distance, and — while a slow-down plays or fades — the
@@ -326,12 +329,25 @@ impl TimeShaper {
                 let (distance, distance_ahead) = match slow {
                     Some((speed, amount)) => {
                         let slowed = |x: f64| slow_range * depth * (1.0 - speed) * x;
+                        // ⛔⛔ **What the fade glides from: the drawn curve — or, with nothing
+                        // drawn and no bank slot playing, the music at speed** (TASK-653's
+                        // fault). ▶ The time shaper's own default is itself a half-speed
+                        // slow-down (`shapes::default_a`), so with nothing drawn a fade glided from
+                        // half speed: into Half it was no glide at all, and into two thirds or a
+                        // quarter it began already slowed.
+                        let from = |y: f64| {
+                            if at_speed {
+                                0.0
+                            } else {
+                                drawn(y)
+                            }
+                        };
                         if amount >= 1.0 {
                             (slowed(x), slowed(x_ahead))
                         } else {
                             (
-                                amount.mul_add(slowed(x) - drawn(y), drawn(y)),
-                                amount.mul_add(slowed(x_ahead) - drawn(y_ahead), drawn(y_ahead)),
+                                amount.mul_add(slowed(x) - from(y), from(y)),
+                                amount.mul_add(slowed(x_ahead) - from(y_ahead), from(y_ahead)),
                             )
                         }
                     }

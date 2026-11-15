@@ -1857,6 +1857,79 @@ fn the_slow_down_fades_in_and_out_over_its_fade_and_rests_while_the_song_stops()
     assert!(out.iter().zip(&input).all(|(o, i)| (o - i).abs() < 1e-9));
 }
 
+/// ⛔⛔ **Half Time's fade is heard however Half Time comes in** (TASK-653's fault). ▶ The fade
+/// glided from the drawn curve, and with nothing drawn that is the time shaper's own default —
+/// itself a half-speed slow-down ([`shapes::default_a`]). So a Half Time set from the start (a
+/// preset) faded from half speed into half speed: nothing to hear, and a fade to two thirds or a
+/// quarter started already slowed. ⛔ With nothing drawn, the fade comes in from the music at
+/// speed — from the start of the song, and when Half Time is chosen while it plays.
+#[test]
+fn half_times_fade_is_heard_from_the_start_and_mid_song_with_nothing_drawn() {
+    let quarter = BAR / 4;
+    let speed = |out: &[f64], n: usize| out[n] - out[n - 1];
+    for (half_time, slowed) in [(1.0, 0.5), (2.0, 2.0 / 3.0), (3.0, 0.25)] {
+        // From the start: a preset with Half Time set and a bar's fade, nothing drawn.
+        let mut device = shaper(&[
+            ("time_on", 1.0),
+            ("time_sync", controls::SYNC_QUARTER),
+            ("time_fade", 0.0),
+            ("half_time", half_time),
+            ("half_time_fade", 3.0),
+        ]);
+        let input = ramp(BAR * 3);
+        let (out, _) = render(device.as_mut(), &input, &input, 512, &[], None);
+        assert!(
+            (speed(&out, 100) - 1.0).abs() < 0.01,
+            "half time {half_time}: already slowed at the start: {}",
+            speed(&out, 100)
+        );
+        for n in [BAR + 100, BAR + quarter / 2, BAR + quarter - 100] {
+            assert!(
+                (speed(&out, n) - slowed).abs() < 1e-6,
+                "half time {half_time}: {} once faded in, at {n}",
+                speed(&out, n)
+            );
+        }
+        // Mid-song: chosen a bar in, it fades in over the next bar from the music at speed.
+        let mut device = shaper(&[
+            ("time_on", 1.0),
+            ("time_sync", controls::SYNC_QUARTER),
+            ("time_fade", 0.0),
+            ("half_time_fade", 3.0),
+        ]);
+        let (_, _) = render(device.as_mut(), &ramp(BAR), &ramp(BAR), 512, &[], None);
+        device.set_param(index("half_time"), half_time);
+        let more: Vec<f64> = (BAR..BAR * 4).map(|n| n as f64).collect();
+        let (out, _) = render(device.as_mut(), &more, &more, 512, &[], None);
+        assert!(
+            (speed(&out, 100) - 1.0).abs() < 0.01,
+            "half time {half_time} chosen mid-song: {} as it begins",
+            speed(&out, 100)
+        );
+        for n in [BAR + 100, BAR + quarter / 2, BAR + quarter - 100] {
+            assert!(
+                (speed(&out, n) - slowed).abs() < 1e-6,
+                "half time {half_time} chosen mid-song: {} once faded in, at {n}",
+                speed(&out, n)
+            );
+        }
+    }
+    // ⚠ Instant is still instant: slowed from the first frame.
+    let mut device = shaper(&[
+        ("time_on", 1.0),
+        ("time_sync", controls::SYNC_QUARTER),
+        ("time_fade", 0.0),
+        ("half_time", 1.0),
+    ]);
+    let input = ramp(BAR);
+    let (out, _) = render(device.as_mut(), &input, &input, 512, &[], None);
+    assert!(
+        (speed(&out, 100) - 0.5).abs() < 1e-6,
+        "{}",
+        speed(&out, 100)
+    );
+}
+
 #[test]
 fn the_reverb_shapers_dry_has_its_own_level_and_the_mix_blends_it_with_the_input() {
     let input = sine(440.0, 0.5, 9_600, RATE);
