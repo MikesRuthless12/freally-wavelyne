@@ -21,6 +21,23 @@
  * unmount does, and the next poll after it wakes asks again. ⚠ Either release
  * waits for a poll still on its way, so the engine hears the release last.
  *
+ * ⛔⛔ **A SILENT FACE IS READ TEN TIMES A SECOND, NOT SIXTY** — TASK-679D (L2;
+ * the owner, 2026-11-14: *"fast and nimble, not slow and hogging the ram and cpu
+ * usage"*). ▶ Every shown face was read on every frame, the transport stopped and
+ * its device silent. Once [[QUIET_POLLS]] polls in a row have said nothing new
+ * ([[quietPoll]]: the transport stopped, every block at the floor with no
+ * reduction, every spectrum settled, every rider still), the poller reads every
+ * [[IDLE_FACES_MS]] on a timer and asks for no frames; a poll with news, a key or
+ * a press in the window, and a face newly shown bring it back to frame rate at
+ * once.
+ *
+ * ⛔⛔ **AND A FACE'S HISTORY IS APPENDED, NOT COPIED** — TASK-679D (L2). ▶ Each
+ * poll built every shown face a new array of its whole history (up to
+ * [[HISTORY_KEPT]] blocks), sixty times a second, whether or not anything drew
+ * it. ⚠ Now the blocks are appended in place to one store per face, and a face's
+ * `history` is an array made the first time it is read (and kept for that face),
+ * holding exactly the blocks that face was folded with.
+ *
  * ## ⛔ What is a reading and what is drawing
  *
  * The bytes are what the engine measured. The spectrum's FALL — a band dropping
@@ -30,7 +47,7 @@
  * for show (FR-122).
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 
 import {
@@ -40,6 +57,7 @@ import {
   type FacesSnapshot,
   type FaceWant,
 } from '../lib/faceBridge';
+import { useMeterState } from './meters';
 import { reducedMotion } from './motion';
 import { isPanelAwake, usePanels } from './panels';
 
@@ -47,6 +65,19 @@ import { isPanelAwake, usePanels } from './panels';
 export const HISTORY_KEPT = 3_000;
 /** ⛔ How long a spectrum band takes to fall 63 % of the way, in milliseconds. */
 export const SPECTRUM_FALL_MS = 300;
+/** ⛔ TASK-679D: polls in a row that said nothing new before the poller slows. */
+export const QUIET_POLLS = 30;
+/** ⛔ TASK-679D: how often a quiet poller reads (ms) — ten a second, not sixty. */
+export const IDLE_FACES_MS = 100;
+/** ⛔ TASK-679D: how often a rider ([[useFaceRider]]) reads while the poller is quiet (ms). */
+export const RIDE_IDLE_MS = 1_000;
+
+/** A level under this is silence, as every meter in the product draws it: −60 dBFS. */
+const SILENT_LEVEL = 0.001;
+/** ⚠ A reduction under this is none (dB). */
+const NO_REDUCTION_DB = 0.01;
+/** ⚠ A band this close to its reading has finished falling (dB). */
+const SETTLED_DB = 0.5;
 
 /** ⛔ One face, as the page draws it. */
 export interface LiveFace {
@@ -83,7 +114,24 @@ export const useFaces = create<FacesState>(() => ({ faces: {}, full: false }));
 const wanted = new Map<string, number[]>();
 /** The history cursor this window last read, by face. */
 const cursors = new Map<string, number>();
+/**
+ * ⛔ TASK-679D: **each face's blocks, appended in place.** `base` is the number
+ * of blocks let go from the front, so a face's `end` (blocks folded, in all)
+ * still finds its own after the store is trimmed.
+ */
+interface Kept {
+  readonly entries: FaceEntry[];
+  base: number;
+}
+const kept = new Map<string, Kept>();
+/** ⚠ How many history arrays have been made — a test reads it. */
+let copies = 0;
+/** The `requestAnimationFrame` handle, when the loop reads at frame rate. */
 let frame: number | undefined;
+/** ⛔ TASK-679D: the slow timer, when the loop reads a quiet face. */
+let slow: ReturnType<typeof setTimeout> | undefined;
+/** ⛔ TASK-679D: how many polls in a row have said nothing new. */
+let quiet = 0;
 let reading = false;
 let wasAwake = true;
 /**
@@ -91,6 +139,19 @@ let wasAwake = true;
  * ([[releaseAll]]).
  */
 let inFlight: Promise<void> | null = null;
+
+/**
+ * ⛔ TASK-679D: **a reading a face takes beyond the snapshot**, run on this
+ * loop ([[useFaceRider]]). `moving` is whether its last reading said anything
+ * is sounding.
+ */
+interface Rider {
+  readonly read: () => void;
+  readonly everyMs: number;
+  last: number;
+  moving: boolean;
+}
+const riders = new Set<Rider>();
 
 /** ⛔ This window's watch, as the next poll sends it. */
 export function facesWanted(): FaceWant[] {
@@ -101,35 +162,170 @@ export function facesWanted(): FaceWant[] {
   }));
 }
 
-function tick(): void {
+/** Whether anything keeps the loop going: a face shown or a rider riding. */
+function busy(): boolean {
+  return wanted.size > 0 || riders.size > 0;
+}
+
+/** ⚠ The next tick: on a frame, or — a quiet face — on the slow timer. */
+function schedule(): void {
+  if (quiet >= QUIET_POLLS) slow = setTimeout(tick, IDLE_FACES_MS);
+  else frame = requestAnimationFrame(tick);
+}
+
+/** ⛔ The loop, if it is not already running. */
+function start(): void {
+  if (frame !== undefined || slow !== undefined) return;
+  if (typeof requestAnimationFrame !== 'function') return;
   frame = requestAnimationFrame(tick);
+}
+
+/** ⚠ Every tick let go. */
+function stop(): void {
+  if (frame !== undefined && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(frame);
+  }
+  if (slow !== undefined) clearTimeout(slow);
+  frame = undefined;
+  slow = undefined;
+}
+
+/**
+ * ⛔ **Back to frame rate, now** — a poll said something, a face was shown, or
+ * the producer pressed something. ⚠ Nothing while nothing is shown.
+ */
+function wake(): void {
+  quiet = 0;
+  if (!busy() || slow === undefined) return;
+  clearTimeout(slow);
+  slow = undefined;
+  start();
+}
+
+/** ⚠ A key or a press is a producer about to want the faces live. */
+const INPUTS = ['keydown', 'pointerdown'] as const;
+let listening = false;
+
+function listen(on: boolean): void {
+  if (on === listening || typeof window === 'undefined') return;
+  listening = on;
+  for (const type of INPUTS) {
+    if (on) window.addEventListener(type, wake, { capture: true, passive: true });
+    else window.removeEventListener(type, wake, { capture: true });
+  }
+}
+
+/** ⚠ Whether two bands say the same, near enough, or both say nothing. */
+function settled(shown: readonly number[] | null, read: readonly number[] | null): boolean {
+  if (shown === null || read === null) return shown === read;
+  if (shown.length !== read.length) return false;
+  return read.every((level, band) => {
+    const at = shown[band] ?? level;
+    return !Number.isFinite(at) || !Number.isFinite(level) || Math.abs(at - level) < SETTLED_DB;
+  });
+}
+
+/**
+ * ⛔⛔ **WHETHER A POLL SAID NOTHING NEW** — TASK-679D. The transport stopped
+ * (the meters' own reading), every block since the cursor at the floor with no
+ * reduction, every face's spectrum done falling, and every rider still. ⚠
+ * Anything else is news, and news reads at frame rate.
+ */
+function quietPoll(snapshot: FacesSnapshot | null): boolean {
+  const transport = useMeterState.getState().snapshot?.transport;
+  if (transport !== undefined && (transport.state !== 'stopped' || transport.countIn > 0)) {
+    return false;
+  }
+  for (const rider of riders) if (rider.moving) return false;
+  if (snapshot === null) return true;
+  const shown = useFaces.getState().faces;
+  return snapshot.faces.every((face) => {
+    const loud = face.entries.some(
+      (entry) =>
+        entry.levelIn >= SILENT_LEVEL ||
+        entry.levelOut >= SILENT_LEVEL ||
+        entry.reductionDb > NO_REDUCTION_DB,
+    );
+    if (loud) return false;
+    const drawn = shown[face.device];
+    return (
+      drawn === undefined ||
+      (settled(drawn.bandsIn, face.bandsIn) && settled(drawn.bandsOut, face.bandsOut))
+    );
+  });
+}
+
+/** ⛔ TASK-679D: every rider whose reading is due, at its quiet rate while quiet. */
+function ride(now: number): void {
+  for (const rider of riders) {
+    const every = quiet >= QUIET_POLLS ? Math.max(rider.everyMs, RIDE_IDLE_MS) : rider.everyMs;
+    if (now - rider.last < every) continue;
+    rider.last = now;
+    rider.read();
+  }
+}
+
+/** ⚠ What a poll's answer causes, news counted before it is published. */
+function landed(snapshot: FacesSnapshot | null): void {
+  if (snapshot !== null) {
+    const news = !quietPoll(snapshot);
+    publishFaces(snapshot, performance.now(), reducedMotion());
+    count(news);
+  } else {
+    count(!quietPoll(null));
+  }
+}
+
+/** ⚠ One poll's verdict: news wakes the loop; enough quiet ones slow it. */
+function count(news: boolean): void {
+  if (news) wake();
+  else if (quiet < QUIET_POLLS && (quiet += 1) === QUIET_POLLS) slowDown();
+}
+
+/** ⛔ Quiet long enough: the frame already asked for becomes the slow timer. */
+function slowDown(): void {
+  if (!busy() || frame === undefined) return;
+  if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+  frame = undefined;
+  slow = setTimeout(tick, IDLE_FACES_MS);
+}
+
+function tick(): void {
+  frame = undefined;
+  slow = undefined;
   const awake = isPanelAwake();
-  // ⛔ A hidden window polls nothing; woken, its cursors start again, because
-  // the engine let its faces go meanwhile and gave them slots afresh.
+  // ⛔ A hidden window polls nothing and asks for no tick; woken, its cursors
+  // start again, because the engine let its faces go meanwhile and gave them
+  // slots afresh (the panels' subscription below starts the loop again).
   if (!awake) {
     wasAwake = false;
     return;
   }
+  schedule();
   if (!wasAwake) {
     cursors.clear();
     wasAwake = true;
   }
-  if (reading || wanted.size === 0) return;
+  ride(Date.now());
+  if (reading) return;
+  if (wanted.size === 0) {
+    // ⚠ Riders alone: their own readings decide whether anything moves.
+    count(!quietPoll(null));
+    return;
+  }
   reading = true;
   const poll = readFaces(facesWanted())
-    .then((snapshot) => {
-      if (snapshot !== null) publishFaces(snapshot, performance.now(), reducedMotion());
-    })
+    .then(landed)
     .finally(() => {
       reading = false;
     });
-  const settled = poll.then(
+  const settledPoll = poll.then(
     () => undefined,
     () => undefined,
   );
-  inFlight = settled;
-  void settled.then(() => {
-    if (inFlight === settled) inFlight = null;
+  inFlight = settledPoll;
+  void settledPoll.then(() => {
+    if (inFlight === settledPoll) inFlight = null;
   });
 }
 
@@ -149,10 +345,19 @@ function releaseAll(): void {
 
 // ⛔ 425.2 (F1R6): the window going hidden lets its faces go at once; woken, the
 // next poll starts their cursors again (`tick`), whether or not frames ran while
-// it was hidden.
+// it was hidden. ⛔ TASK-679D: and the loop, which asks for no tick while
+// hidden, starts again at frame rate.
 usePanels.subscribe((state, before) => {
-  if (!before.awake || state.awake) return;
+  if (before.awake === state.awake) return;
+  if (state.awake) {
+    if (busy()) {
+      quiet = 0;
+      start();
+    }
+    return;
+  }
   wasAwake = false;
+  stop();
   if (wanted.size > 0) releaseAll();
 });
 
@@ -182,6 +387,16 @@ function bandsAfter(
   return now.map((level, band) => fall(before[band] ?? level, level, elapsed));
 }
 
+/**
+ * ⛔ TASK-679D: **`store`'s blocks up to `end`, the newest [[HISTORY_KEPT]]** —
+ * made when a face first reads its history, never on a poll.
+ */
+function historyOf(store: Kept, end: number): readonly FaceEntry[] {
+  copies += 1;
+  const from = Math.max(end - HISTORY_KEPT, store.base);
+  return store.entries.slice(from - store.base, end - store.base);
+}
+
 /** ⛔ One face's reading folded into what the page already drew. */
 function fold(
   before: LiveFace | undefined,
@@ -189,13 +404,31 @@ function fold(
   now: number,
   reduced: boolean,
 ): LiveFace {
-  const history = [...(before?.history ?? []), ...reading.entries];
-  const kept = history.length > HISTORY_KEPT ? history.slice(-HISTORY_KEPT) : history;
+  let store = kept.get(reading.device);
+  if (store === undefined) {
+    store = { entries: [], base: 0 };
+    kept.set(reading.device, store);
+  }
+  for (const entry of reading.entries) store.entries.push(entry);
+  // ⚠ Trimmed to half again what is kept, never to the bone: a face folded a
+  // few polls ago still finds its own blocks.
+  if (store.entries.length > 2 * HISTORY_KEPT) {
+    const gone = store.entries.length - Math.ceil(1.5 * HISTORY_KEPT);
+    store.entries.splice(0, gone);
+    store.base += gone;
+  }
+  const held = store;
+  const end = held.base + held.entries.length;
+  const latest = held.entries[held.entries.length - 1] ?? null;
   const elapsed = before === undefined ? 0 : Math.max(0, now - before.at);
+  let history: readonly FaceEntry[] | undefined;
   return {
     device: reading.device,
-    history: kept,
-    latest: kept[kept.length - 1] ?? null,
+    get history() {
+      history ??= historyOf(held, end);
+      return history;
+    },
+    latest,
     bandsIn: bandsAfter(before?.bandsIn, reading.bandsIn, elapsed, reduced),
     bandsOut: bandsAfter(before?.bandsOut, reading.bandsOut, elapsed, reduced),
     scope: reading.scope.length > 0 ? reading.scope : (before?.scope ?? []),
@@ -230,6 +463,13 @@ export function publishFaces(snapshot: FacesSnapshot, now: number, reduced: bool
   useFaces.setState({ faces, full: snapshot.full });
 }
 
+/** ⚠ The loop let go with nothing left to keep it: no face, no rider. */
+function idle(): void {
+  if (busy()) return;
+  stop();
+  listen(false);
+}
+
 /**
  * ⛔ **Shows a face for as long as the returned function is not called.**
  * Reference-counted: two panels drawing one device keep it shown until both go.
@@ -238,9 +478,10 @@ export function showFace(device: string, needs: number): () => void {
   const held = wanted.get(device) ?? [];
   held.push(needs);
   wanted.set(device, held);
-  if (frame === undefined && typeof requestAnimationFrame === 'function') {
-    frame = requestAnimationFrame(tick);
-  }
+  listen(true);
+  // ⛔ TASK-679D: a face newly shown reads at frame rate at once.
+  wake();
+  start();
   let released = false;
   return () => {
     if (released) return;
@@ -251,13 +492,13 @@ export function showFace(device: string, needs: number): () => void {
     if (still.length > 0) return;
     wanted.delete(device);
     cursors.delete(device);
+    kept.delete(device);
     const rest = Object.fromEntries(
-      Object.entries(useFaces.getState().faces).filter(([held]) => held !== device),
+      Object.entries(useFaces.getState().faces).filter(([shown]) => shown !== device),
     );
     useFaces.setState({ faces: rest });
     if (wanted.size === 0) {
-      if (frame !== undefined) cancelAnimationFrame(frame);
-      frame = undefined;
+      idle();
       // ⛔ Tell the engine now: nothing is shown.
       releaseAll();
     }
@@ -277,16 +518,77 @@ export function useLiveFace(device: string | undefined, needs: number): LiveFace
   return useFaces((state) => (device === undefined ? undefined : state.faces[device]));
 }
 
+/**
+ * ⛔⛔ **A READING A FACE TAKES BEYOND THE SNAPSHOT, ON THE FACES' ONE LOOP** —
+ * TASK-679D (L2). ▶ A face that asks the engine something of its own (Wavelyne
+ * Sub's analyser, `sub_view`) opened its own `setInterval` beside the faces'
+ * loop: ten reads a second for as long as it was mounted, hidden window or not,
+ * silent or not.
+ *
+ * ⚠ Here `read` answers what it read (`undefined`: nothing, no backend), and runs
+ * on this loop: at most every `everyMs` while anything moves, at most every
+ * [[RIDE_IDLE_MS]] once the loop is quiet, never in a hidden window. `moving`
+ * says whether a reading is sounding; one that is wakes the loop. Answers the
+ * last reading, or `undefined` before the first. `key` changes start it afresh
+ * (a new device, a new resolution).
+ */
+export function useFaceRider<T>(
+  read: () => Promise<T | undefined>,
+  moving: (value: T) => boolean,
+  everyMs: number,
+  key: string,
+): T | undefined {
+  const [value, setValue] = useState<T | undefined>(undefined);
+  const latest = useRef({ read, moving });
+  latest.current = { read, moving };
+  useEffect(() => {
+    let current = true;
+    const rider: Rider = {
+      everyMs,
+      last: Number.NEGATIVE_INFINITY,
+      moving: false,
+      read: () => {
+        void latest.current.read().then((next) => {
+          if (!current || next === undefined) return;
+          const sounding = latest.current.moving(next);
+          rider.moving = sounding;
+          if (sounding) wake();
+          setValue(next);
+        });
+      },
+    };
+    riders.add(rider);
+    listen(true);
+    wake();
+    // ⚠ The first reading at once, not a frame later.
+    rider.last = Date.now();
+    rider.read();
+    start();
+    return () => {
+      current = false;
+      riders.delete(rider);
+      idle();
+    };
+  }, [everyMs, key]);
+  return value;
+}
+
+/** ⚠ For tests: how many history arrays have been made. */
+export function historyCopiesForTest(): number {
+  return copies;
+}
+
 /** ⚠ For tests: forget every face, cursor and poll. */
 export function resetFaces(): void {
   wanted.clear();
   cursors.clear();
-  if (frame !== undefined && typeof cancelAnimationFrame === 'function') {
-    cancelAnimationFrame(frame);
-  }
-  frame = undefined;
+  kept.clear();
+  riders.clear();
+  stop();
+  listen(false);
   reading = false;
   wasAwake = true;
   inFlight = null;
+  quiet = 0;
   useFaces.setState({ faces: {}, full: false });
 }
