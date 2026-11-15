@@ -306,7 +306,15 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // `m13-pitchdelay-lofi-stutter.json`, merged by the coordinator. (Stretch, Retrigger,
         // Compressor, Hum, Drift, Grit, Era, Soft Clip, Varispeed, Echo Time, Mix Law, Stop Time and
         // Mod Depth are also in other builders' fragments: thirteen shared keys.)
-        2_818,
+        // ⚠ +105 with M12's Wavelyne Program EQ, Wavelyne Channel Strip and Wavelyne Utility —
+        // its 109, less Hum, Filter Resonance, Compressor and Crosstalk, counted above
+        // (TASK-628, TASK-629, TASK-633): the Program EQ's twenty-seven (its mid program
+        // section, tone section, stage, filters and variation), the Channel Strip's seventy-six
+        // (its families, ten graphic bands, filters, order, compressor, gate, keys, two dynamic
+        // bands, saturation and console) and the Utility's six (Air, Tilt, High Pass, Low Pass,
+        // Auto Gain, Seed, Spread, Drive, Hysteresis, Polarity and Monitor were already labels).
+        // Translated in the fragment `m12-programeq-strip-utility.json`, merged by the coordinator.
+        2_923,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

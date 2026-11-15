@@ -1481,6 +1481,18 @@ impl Block<'_> {
 /// ⛔ How many live readings a device may hand its face ([`StockDevice::readings`]).
 pub const READINGS: usize = 8;
 
+/// ⛔ **An instance's identity as one 64-bit seed** — the two halves of the sixteen bytes
+/// [`StockDevice::set_identity`] hands over, folded. The same bytes are the same seed on every
+/// machine.
+#[must_use]
+pub fn identity_seed(identity: [u8; 16]) -> u64 {
+    let mut low = [0_u8; 8];
+    let mut high = [0_u8; 8];
+    low.copy_from_slice(&identity[..8]);
+    high.copy_from_slice(&identity[8..]);
+    u64::from_le_bytes(low) ^ u64::from_le_bytes(high).rotate_left(29)
+}
+
 /// ⛔ **The interface all 75 are written to.**
 #[allow(clippy::module_name_repetitions)]
 pub trait StockDevice: Send {
@@ -1691,6 +1703,19 @@ pub trait StockDevice: Send {
     fn load_state(&mut self, _state: &[u8]) -> bool {
         false
     }
+
+    /// ⛔ **WHO THIS INSTANCE IS** — the project's `DeviceId`, its sixteen bytes, handed over
+    /// once by the engine's one door when it builds the device (M12's TASK-629). ⚠ **Called OFF
+    /// the audio thread**, before the first block, like [`Self::load_state`].
+    ///
+    /// ▶ A device whose sound is seeded per instance draws from it, so every new instance is a
+    /// different one and the same one on every run and render of the project: `Wavelyne
+    /// Channel Strip`'s console channel at its Auto (two tracks never match exactly), `Wavelyne
+    /// Program EQ`'s variation seed at its Auto. ⛔ Never randomness: the id is in the file.
+    ///
+    /// ⚠ The default ignores it: no other device is seeded per instance. A device that takes
+    /// it folds it with [`identity_seed`].
+    fn set_identity(&mut self, _identity: [u8; 16]) {}
 
     /// ⛔ **What a recipe line of this device cannot carry, right now** — a key
     /// a panel says in words (`devices.recipeLeavesOut.<key>`), or `None`.

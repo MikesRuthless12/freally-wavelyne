@@ -1335,6 +1335,13 @@ impl GraphBuilder {
             }
         }
         let mut device = build()?;
+        // ⛔ M12's TASK-629: **who it is**, before its controls — the project's
+        // `DeviceId`, so a device seeded per instance (the Channel Strip's
+        // console channel at its Auto) is a different one on every track and
+        // the same one on every run. A strip's own section has no `DeviceId`.
+        if let Some(crate::rack::DeviceKey::Device(identity)) = key {
+            device.set_identity(identity);
+        }
         for (index, value) in params.iter().enumerate() {
             device.set_param(index, *value);
         }

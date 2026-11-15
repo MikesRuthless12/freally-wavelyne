@@ -1665,6 +1665,15 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.effect1': ['nl'],
   'controlLabels.effect2': ['nl'],
   'controlLabels.compressor': ['nl', 'pt-BR'],
+  // ── Wavelyne Program EQ, Channel Strip and Utility (TASK-628, 629, 633) ─
+  //
+  // *Variation* is the German and the French word; *Expander* and *Gate* the jargon these panels
+  // keep (as `gate`); *Console* the French, Italian and Brazilian Portuguese word for a mixing
+  // desk; and Dutch takes *Dip* whole.
+  'controlLabels.variation': ['de', 'fr'],
+  'controlLabels.expanderGate': ['de', 'id', 'it', 'tr', 'vi'],
+  'controlLabels.console': ['fr', 'it', 'pt-BR'],
+  'controlLabels.dip': ['nl'],
 };
 
 /**
