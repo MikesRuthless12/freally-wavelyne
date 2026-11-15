@@ -7369,3 +7369,182 @@ fn wavelyne_echo_reverb_allocates_nothing_on_its_own_paths() {
         "⛔ Wavelyne Echo Reverb allocated on the audio thread with its controls turned: {counted:?}"
     );
 }
+
+/// ⛔⛔ **AN EFFECT THAT HEARS ITS TRACK'S NOTES, ON THE AUDIO THREAD, ALLOCATES NOTHING** — the
+/// routing the M12–M14 effects were proved without (`an_effect_hears_its_tracks_notes.rs`).
+///
+/// Two tracks, every path the notes take to an effect: a lane (the voice through `Wavelyne
+/// Scale`, then `Wavelyne Voice Changer` in Monotone and `Wavelyne Compressor` on its Notes
+/// trigger) and the trunk (the interface through `Wavelyne Phaser`, its Filter's MIDI source and
+/// a hosted effect with a note input), the clip's notes struck and let go across the blocks and a
+/// key played by hand. ⚠ Built and warmed outside the window. ⛔ The presence half: the hosted
+/// effect counts what it was handed inside the window, and the voice's track renders as a lane,
+/// or this measured a route that never ran.
+#[test]
+fn an_effect_hearing_its_tracks_notes_allocates_nothing() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, HostedSlot, Mixer, StockSlot, Voices};
+    use wavelyne_audio::notes::{NoteBank, NoteEvent};
+    use wavelyne_audio::rack::ForeignDevice;
+    use wavelyne_dsp::device::{Context, TimedNote};
+
+    const FRAMES: usize = 256;
+    const COUNTING: [u8; 16] = [7; 16];
+
+    /// A hosted effect with a note input that counts the notes it is handed — atomically, so
+    /// counting allocates nothing.
+    struct Counting(Arc<AtomicUsize>);
+
+    impl ForeignDevice for Counting {
+        fn process_foreign(
+            &mut self,
+            _samples: &mut [f64],
+            notes: &[TimedNote],
+            _events_out: &mut Vec<TimedNote>,
+            _context: Context,
+        ) {
+            self.0.fetch_add(notes.len(), Ordering::Relaxed);
+        }
+
+        fn takes_notes(&self) -> bool {
+            true
+        }
+
+        fn latency_samples(&self) -> u32 {
+            0
+        }
+
+        fn name(&self) -> &str {
+            "Counting"
+        }
+    }
+
+    struct Plugins(Arc<AtomicUsize>);
+
+    impl Voices for Plugins {
+        fn take(&mut self, key: [u8; 16]) -> Option<Box<dyn ForeignDevice>> {
+            (key == COUNTING)
+                .then(|| Box::new(Counting(Arc::clone(&self.0))) as Box<dyn ForeignDevice>)
+        }
+    }
+
+    let stock = |type_id: &str, controls: &[(&str, f64)]| -> ChainSlot {
+        let Some(spec) = wavelyne_dsp::registry::find(type_id) else {
+            panic!("{type_id} is not on the roster");
+        };
+        let mut params = spec.defaults();
+        for (id, value) in controls {
+            if let Some(at) = spec.index_of(id) {
+                params[at] = *value;
+            }
+        }
+        StockSlot {
+            type_id: type_id.to_owned(),
+            params,
+            state: Vec::new(),
+            samples: Vec::new(),
+            key: None,
+        }
+        .into()
+    };
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let lead = mixer.add(ChannelKind::Track, "Lead");
+    let pad = mixer.add(ChannelKind::Track, "Pad");
+    if let Some(strip) = mixer.get_mut(lead) {
+        strip.player = Some(0);
+        strip.notes = Some(0);
+        strip.notes_chain = vec![stock("scale", &[("direction", 1.0)])];
+        strip.chain = vec![
+            stock("voice_changer", &[("mode", 2.0)]),
+            stock("compressor", &[("trigger", 3.0), ("threshold", -20.0)]),
+        ];
+    }
+    if let Some(strip) = mixer.get_mut(pad) {
+        strip.input = Some(0);
+        strip.monitor = true;
+        strip.notes = Some(1);
+        strip.chain = vec![
+            stock("phaser", &[]),
+            stock("filter", &[]),
+            HostedSlot {
+                key: COUNTING,
+                name: "Counting".to_owned(),
+                latency: 0,
+            }
+            .into(),
+        ];
+    }
+    let heard = Arc::new(AtomicUsize::new(0));
+    let mut plan = match mixer.to_graph(FRAMES, &mut Plugins(Arc::clone(&heard))) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    };
+    assert!(
+        plan.lane_count() >= 1,
+        "the voice's track did not render as a lane, so the lane's path is not measured"
+    );
+
+    // ⛔ A clip on each track: a key struck and let go every 100 subticks, over 40 blocks.
+    let bank = Arc::new(NoteBank::new(2));
+    for slot in 0..2 {
+        if let Some(ring) = bank.ring(slot) {
+            let events: Vec<NoteEvent> = (0..100_u64)
+                .map(|at| {
+                    let note = 48 + u8::try_from(at % 24).unwrap_or(0);
+                    if at % 2 == 0 {
+                        NoteEvent::on(at * 100 + 7, note, 100)
+                    } else {
+                        NoteEvent::off(at * 100 + 7, note - 1)
+                    }
+                })
+                .collect();
+            ring.push(&events);
+        }
+    }
+    let players = Arc::new(wavelyne_audio::player::PlayerBank::new(2));
+    let live = Arc::new(wavelyne_audio::live::LiveNotes::new(4));
+    plan.set_notes(Arc::clone(&bank));
+    plan.set_players(Arc::clone(&players));
+    plan.set_live(Arc::clone(&live));
+    plan.set_rolling(true);
+    let meters = Meters::new(4);
+    let taps = wavelyne_audio::taps::Taps::none();
+    let input: Vec<f32> = (0..FRAMES).map(|n| 0.3 * (n as f32 * 0.05).sin()).collect();
+    let voice: Vec<f32> = (0..FRAMES * 2)
+        .map(|n| 0.2 * ((n / 2) as f32 * 0.03).sin())
+        .collect();
+    let mut output = vec![0.0_f32; FRAMES * 2];
+    let feed = |block: u64| {
+        if let Some(ring) = players.ring(0) {
+            ring.push(&voice);
+        }
+        let from = block * FRAMES as u64;
+        (from, from + FRAMES as u64)
+    };
+    // Warm-up outside the window: a block, the plan's first.
+    let (from, to) = feed(0);
+    plan.set_span(from, to);
+    let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+    // ⚠ The key is pushed here, off the audio thread; the block inside the window drains it.
+    let lane = mixer.index_of(pad).unwrap_or(0);
+    assert!(live.push(lane, wavelyne_audio::midi::Message::note_on(72, 90)));
+    let before = heard.load(Ordering::Relaxed);
+    let spans: Vec<(u64, u64)> = (1..40).map(feed).collect();
+    let ((), counted) = armed(|| {
+        for (from, to) in &spans {
+            plan.set_span(*from, *to);
+            let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ handing a track's notes to its effects allocated on the audio thread: {counted:?}"
+    );
+    assert!(
+        heard.load(Ordering::Relaxed) > before + 10,
+        "the hosted effect was handed no notes inside the window, so this measured nothing"
+    );
+}

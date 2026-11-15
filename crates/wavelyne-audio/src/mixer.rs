@@ -498,6 +498,11 @@ pub struct Channel {
     /// loaded and keeps its latency in the compensation, and the project side
     /// filters here so a bypassed device costs no CPU while still costing its
     /// samples. See [`Self::device_latency`].
+    ///
+    /// ⛔ **One that hears notes is handed this track's** — its clips, its keyboard and
+    /// [`Self::notes_from`]'s part, after [`Self::notes_chain`] — when it says so
+    /// (`StockDevice::takes_notes`, `ForeignDevice::takes_notes`). See
+    /// `GraphBuilder::add_stock_device`.
     pub chain: Vec<ChainSlot>,
     /// ⛔ **The delay of every device on the strip that the graph does NOT
     /// run** — switched off, in a switched-off group, or a stock device this

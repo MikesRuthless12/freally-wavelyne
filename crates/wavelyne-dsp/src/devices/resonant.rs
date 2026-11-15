@@ -1274,6 +1274,11 @@ impl StockDevice for Filter {
         true
     }
 
+    /// ⛔ Its MIDI modulation source: its track's notes, on their frames.
+    fn takes_notes(&self) -> bool {
+        true
+    }
+
     fn process_keyed(&mut self, block: &mut Block<'_>, key: [&[f64]; CHANNELS]) {
         self.run(block, Some(key));
     }

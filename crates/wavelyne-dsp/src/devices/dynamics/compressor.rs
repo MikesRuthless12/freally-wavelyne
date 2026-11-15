@@ -1781,6 +1781,11 @@ impl StockDevice for Compressor {
         true
     }
 
+    /// ⛔ Its Notes trigger: a held key of its track is a full-scale trigger.
+    fn takes_notes(&self) -> bool {
+        true
+    }
+
     fn process(&mut self, block: &mut Block<'_>) {
         self.run(block, None);
     }

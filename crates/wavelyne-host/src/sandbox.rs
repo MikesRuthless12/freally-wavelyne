@@ -257,6 +257,10 @@ pub struct SandboxState {
     /// review, from its layout when it loads ([`BusLayout::note_outputs`]).
     /// See [`Self::emits_notes`].
     emits_notes: AtomicBool,
+    /// ⛔⛔ **Whether the plugin has a note input** — a VST 3 event input bus, a CLAP note
+    /// port — from its layout when it loads ([`BusLayout::note_inputs`]). See
+    /// [`Self::takes_notes`].
+    takes_notes: AtomicBool,
 }
 
 impl Default for SandboxState {
@@ -269,6 +273,7 @@ impl Default for SandboxState {
             block: AtomicU32::new(0),
             key_channels: AtomicU32::new(0),
             emits_notes: AtomicBool::new(false),
+            takes_notes: AtomicBool::new(false),
         }
     }
 }
@@ -288,6 +293,15 @@ impl SandboxState {
     #[must_use]
     pub fn emits_notes(&self) -> bool {
         self.emits_notes.load(Ordering::Relaxed)
+    }
+
+    /// ⛔ **Whether the plugin takes notes in** — an effect with a note input (a vocoder, a
+    /// harmoniser played from the keys), which the graph hands its track's notes beside its
+    /// block. ⚠ Asked while a plan is built, as [`Self::key_channels`] is. An instrument has one
+    /// too, and is handed its notes whatever this says.
+    #[must_use]
+    pub fn takes_notes(&self) -> bool {
+        self.takes_notes.load(Ordering::Relaxed)
     }
 
     /// Whether the plugin has been activated.
@@ -1193,6 +1207,10 @@ impl Sandbox {
                 self.state
                     .emits_notes
                     .store(self.layout.note_outputs > 0, Ordering::Relaxed);
+                // ⛔ And whether it takes notes in: an effect's note input is fed its track's.
+                self.state
+                    .takes_notes
+                    .store(self.layout.note_inputs > 0, Ordering::Relaxed);
                 Ok(())
             }
             ControlResponse::Failed { message } => Err(DeviceError::NotLoadable {
