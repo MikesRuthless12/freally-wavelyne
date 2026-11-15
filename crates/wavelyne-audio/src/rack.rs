@@ -165,6 +165,8 @@ pub(crate) struct Carried {
     live_params: bool,
     /// ⛔ TASK-416: whether it has a side-chain input — see [`Stock::keyed`].
     keyed: bool,
+    /// ⛔ Whether it hears its track's notes — see [`Stock::noted`].
+    noted: bool,
     /// The latency that plan was compensated with.
     assumed: u32,
     report: Arc<Report>,
@@ -428,6 +430,17 @@ struct Stock {
     /// routes a key — never the registry: this crate builds devices through
     /// one door and asks the roster nothing else.
     keyed: bool,
+    /// ⛔⛔ **Whether its device hears its track's notes** — `StockDevice::takes_notes`, read from
+    /// the device as it was built and carried with it, exactly as [`Self::keyed`] is.
+    noted: bool,
+    /// ⛔⛔ **The notes its track handed it for the block it is about to run** — written by the
+    /// track's instrument node ([`DeviceRack::hand_notes`]), read by the device's own block
+    /// ([`Self::run`]) and emptied there, so a note is heard once.
+    ///
+    /// ⚠ **Room is made off the audio thread, and only for a device a track hands notes to**
+    /// ([`DeviceRack::open_notes`]): every other slot's is a `Vec` that never allocated, and an
+    /// audio track costs nothing.
+    heard: Vec<wavelyne_dsp::device::TimedNote>,
     /// ⛔ **Built at zero, to glide to its controls rather than be settled at
     /// them** — a strip placed while the stream was already heard. See
     /// [`Carry::has_published`] and [`hand_on`], which must not settle it.
@@ -466,6 +479,8 @@ impl Stock {
             source: Source::Missing,
             live_params: false,
             keyed: false,
+            noted: false,
+            heard: Vec::new(),
             glides_in: false,
             assumed: 0,
             report: Arc::new(Report::default()),
@@ -486,6 +501,10 @@ impl Stock {
     /// every render but the live stream's — costs nothing at all. ⚠ A slot
     /// whose device has not arrived (a carry that found nothing) leaves the
     /// block alone, like a slot the rack lacks.
+    ///
+    /// ⛔⛔ **And the notes its track handed it** ([`Self::heard`]) in [`Block::notes`] — then
+    /// emptied, so a note is heard in the block it was handed for and never again. ⚠ Empty for
+    /// every device that does not hear notes, which is what it was always handed.
     fn run(
         &mut self,
         samples: &mut [f64],
@@ -494,6 +513,7 @@ impl Stock {
         faces: Option<&crate::faces::FaceBank>,
     ) {
         let Some(device) = self.device.as_mut() else {
+            self.heard.clear();
             return;
         };
         let face = faces.and_then(|bank| self.shown.face(bank, self.key));
@@ -502,7 +522,7 @@ impl Stock {
         if let (Some(face), Some(key)) = (face, key) {
             face.take_key(key);
         }
-        let mut block = Block::split(samples, context);
+        let mut block = Block::split_with_notes(samples, &self.heard, context);
         match key {
             // ⚠ The key split the way `Block::split` splits the signal: the
             // left lane, then the right, each as long as the block's.
@@ -533,6 +553,8 @@ impl Stock {
                 face.take_band_readings(&readings);
             }
         }
+        // ⚠ A `clear`, never a free: the room stays for the next block's.
+        self.heard.clear();
     }
 }
 
@@ -624,6 +646,18 @@ pub trait ForeignDevice: Send {
         false
     }
 
+    /// ⛔⛔ **Whether a hosted AUDIO EFFECT has a note input to feed** — a VST 3 with an event
+    /// input bus, a CLAP with a note port, beside its audio. Asked off the audio thread, while a
+    /// plan is built.
+    ///
+    /// ⚠ **`false` unless the device says so**, exactly as [`Self::takes_key`]: the graph hands
+    /// the notes that reach its track (`StockDevice::takes_notes`'s, the same list) only to an
+    /// effect that answers `true`, in `notes` beside its block. ⚠ An instrument and a note
+    /// device are handed their notes whatever this says.
+    fn takes_notes(&self) -> bool {
+        false
+    }
+
     /// ⛔⛔ **HOW LATE THE NOTES IT JUST EMITTED ARE**, in frames — TASK-361.
     ///
     /// ▶ **A hosted plugin answers one block behind** (`wavelyne_host::sandbox`)
@@ -703,6 +737,10 @@ enum Slot {
         /// [`DeviceRack::push_foreign`] time, which is off the audio thread,
         /// and **cleared** rather than reallocated per block.
         events: Vec<wavelyne_dsp::device::TimedNote>,
+        /// ⛔⛔ **The notes its track handed it**, for a hosted effect with a note input
+        /// ([`ForeignDevice::takes_notes`]) — [`Stock::heard`]'s twin, made room for by
+        /// [`DeviceRack::open_notes`] and emptied after each block.
+        heard: Vec<wavelyne_dsp::device::TimedNote>,
     },
 }
 
@@ -837,6 +875,7 @@ impl DeviceRack {
     ) -> u32 {
         let live_params = live_params(device.as_ref());
         let keyed = device.takes_key();
+        let noted = device.takes_notes();
         self.push_slot(Slot::Stock(Stock {
             type_id: device.spec().type_id,
             device: Some(device),
@@ -848,6 +887,8 @@ impl DeviceRack {
             source: Source::Owned,
             live_params,
             keyed,
+            noted,
+            heard: Vec::new(),
             glides_in,
             assumed: latency,
             report: Report::new(latency),
@@ -879,6 +920,8 @@ impl DeviceRack {
             source: Source::Wanted,
             live_params: carried.live_params,
             keyed: carried.keyed,
+            noted: carried.noted,
+            heard: Vec::new(),
             // ⚠ A carried device is playing, never settled; should it come
             // from an unheard plan instead, `hand_on` copies that plan's flag.
             glides_in: false,
@@ -987,6 +1030,7 @@ impl DeviceRack {
                     state_print: stock.state_print,
                     live_params: stock.live_params,
                     keyed: stock.keyed,
+                    noted: stock.noted,
                     assumed: stock.assumed,
                     report: Arc::clone(&stock.report),
                 },
@@ -1043,6 +1087,8 @@ impl DeviceRack {
         self.push_slot(Slot::Foreign {
             device,
             events: Vec::with_capacity(wavelyne_dsp::device::MAX_BLOCK_NOTES),
+            // ⚠ No room until a track hands it notes — `open_notes`.
+            heard: Vec::new(),
         })
     }
 
@@ -1084,6 +1130,71 @@ impl DeviceRack {
             Some(Slot::Stock(stock)) => stock.keyed,
             Some(Slot::Foreign { device, .. }) => device.takes_key(),
             None => false,
+        }
+    }
+
+    /// ⛔⛔ **Whether the device in `slot` hears its track's notes** — an audio effect that
+    /// answers MIDI. Off the audio thread, while a plan is built: a hosted one answers for itself
+    /// ([`ForeignDevice::takes_notes`]); a stock one by what it said when it was built
+    /// ([`Stock::noted`]), even before a carried one has arrived. ⚠ `false` for a slot the rack
+    /// does not have.
+    #[must_use]
+    pub fn takes_notes(&self, slot: usize) -> bool {
+        match self.devices.get(slot) {
+            Some(Slot::Stock(stock)) => stock.noted,
+            Some(Slot::Foreign { device, .. }) => device.takes_notes(),
+            None => false,
+        }
+    }
+
+    /// ⛔ **Room for a block's notes in `slot`** — a device its track will hand notes to
+    /// ([`Self::hand_notes`]). Off the audio thread, when the plan is built: the audio thread then
+    /// never grows it. ⚠ A slot the rack does not have is left alone.
+    pub(crate) fn open_notes(&mut self, slot: usize) {
+        if let Some(heard) = self.heard_mut(slot) {
+            heard.reserve_exact(wavelyne_dsp::device::MAX_BLOCK_NOTES);
+        }
+    }
+
+    /// ⛔⛔ **HAND THE DEVICE IN `slot` THE NOTES THAT REACHED ITS TRACK THIS BLOCK.** The
+    /// audio thread: the track's instrument node, before the device's own block runs.
+    ///
+    /// ⚠ What it held is replaced, never added to. Each note is moved inside the block
+    /// ([`inside`]) — B-2's rule for anything a device is handed — and the list put in time
+    /// order, stably: a key played by hand arrives at frame 0 after the clip's notes, and a
+    /// note-off and a note-on on one frame keep the order they came in.
+    ///
+    /// ⛔ **Never past the room [`Self::open_notes`] made**, which is a whole block's: a slot it
+    /// was not opened for takes nothing, and nothing allocates.
+    pub(crate) fn hand_notes(
+        &mut self,
+        slot: usize,
+        notes: &[wavelyne_dsp::device::TimedNote],
+        frames: usize,
+    ) {
+        let Some(heard) = self.heard_mut(slot) else {
+            return;
+        };
+        heard.clear();
+        let room = heard.capacity();
+        heard.extend(notes.iter().take(room).map(|note| inside(*note, frames)));
+        // ⚠ An insertion sort: stable, in place, and one pass over a list already in order —
+        // which nearly every block's is.
+        for at in 1..heard.len() {
+            let mut back = at;
+            while back > 0 && heard[back - 1].frame > heard[back].frame {
+                heard.swap(back - 1, back);
+                back -= 1;
+            }
+        }
+    }
+
+    /// The notes `slot` was handed, of either kind of device.
+    fn heard_mut(&mut self, slot: usize) -> Option<&mut Vec<wavelyne_dsp::device::TimedNote>> {
+        match self.devices.get_mut(slot) {
+            Some(Slot::Stock(stock)) => Some(&mut stock.heard),
+            Some(Slot::Foreign { heard, .. }) => Some(heard),
+            None => None,
         }
     }
 
@@ -1152,9 +1263,15 @@ impl DeviceRack {
             // arpeggiator following a chord device does. ⛔ Its OWN buffer,
             // because a fresh `Vec` here would allocate on the audio thread —
             // see `Slot::Foreign::events`.
-            Some(Slot::Foreign { device, events }) => {
+            // ⛔ And the notes its track handed it, when it has a note input — then emptied.
+            Some(Slot::Foreign {
+                device,
+                events,
+                heard,
+            }) => {
                 events.clear();
-                device.process_foreign(samples, &[], events, context);
+                device.process_foreign(samples, heard, events, context);
+                heard.clear();
             }
         }
     }
@@ -1180,9 +1297,14 @@ impl DeviceRack {
         faces: Option<&crate::faces::FaceBank>,
     ) {
         match self.devices.get_mut(slot) {
-            Some(Slot::Foreign { device, events }) => {
+            Some(Slot::Foreign {
+                device,
+                events,
+                heard,
+            }) => {
                 events.clear();
-                device.process_foreign_keyed(samples, key, &[], events, context);
+                device.process_foreign_keyed(samples, key, heard, events, context);
+                heard.clear();
             }
             Some(Slot::Stock(stock)) => stock.run(samples, Some(key), context, faces),
             None => {}
@@ -1285,7 +1407,7 @@ impl DeviceRack {
             // ⚠ `silence` is the caller's scratch, at least `CHANNELS · frames`
             // long and free at this point of the block; zeroed here, so a
             // device can never hear the previous block's instrument.
-            Some(Slot::Foreign { device, events }) => {
+            Some(Slot::Foreign { device, events, .. }) => {
                 events.clear();
                 let wanted = (stream.frames * crate::graph::CHANNELS).min(silence.len());
                 let silence = &mut silence[..wanted];

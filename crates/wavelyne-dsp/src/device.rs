@@ -1990,6 +1990,22 @@ pub trait StockDevice: Send {
         self.process(block);
     }
 
+    /// ⛔⛔ **WHETHER THIS AUDIO EFFECT HEARS ITS TRACK'S NOTES** — the routing the M12–M14
+    /// effects were proved without.
+    ///
+    /// ▶ An instrument was the only device the graph handed notes to, so an effect that
+    /// answers MIDI (`Wavelyne Compressor`'s note trigger, the Filter's and the Phaser's MIDI
+    /// source, `Wavelyne Voice Changer`'s Monotone) ran every block with an empty
+    /// [`Block::notes`] and its MIDI controls were dead in the app. ⚠ **`false` unless the device
+    /// says so**: the graph hands notes only to a device that answers `true` — what reaches its
+    /// track, after the note devices before it, in [`Block::notes`] on their frames, through
+    /// [`Self::process`] and [`Self::process_keyed`] alike — and a track whose effects all
+    /// answer `false` costs exactly what it did. Asked off the audio thread, when a plan is
+    /// built. ⚠ An instrument hears its notes whatever this says.
+    fn takes_notes(&self) -> bool {
+        false
+    }
+
     /// ⛔ **Which of a note's own expressions this instrument takes per note** — TASK-437T.
     /// See [`NoteAxes`]. ⚠ The default takes neither — the truth about every device that does
     /// not move one voice by a per-note [`NoteMessage::Timbre`] or [`NoteMessage::Pressure`].

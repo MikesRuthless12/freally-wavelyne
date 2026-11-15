@@ -509,6 +509,11 @@ impl StockDevice for Phaser {
         self.params.spec()
     }
 
+    /// ⛔ Its MIDI modulation source: its track's notes, on their frames.
+    fn takes_notes(&self) -> bool {
+        true
+    }
+
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         for channel in &mut self.channels {

@@ -30,9 +30,10 @@
 //! The pitch wheel bends whichever it is. ⛔ **On its frame, in the voice's own time**: the engine
 //! lays each grain a latency after its voice arrived and asks what to sing *there* ([`Aims`]), so
 //! a key moves the voice from the frame it was struck at, not a latency's worth of voice early;
-//! the Pitch and Mode controls the same. ⚠ **Today's graph hands notes to an instrument, not to
-//! an audio effect** (`wavelyne_audio::rack`'s `process_notes_out`), so this is proved with notes
-//! in the block (`tests`) and the routing of a track's notes to it is the graph's to add.
+//! the Pitch and Mode controls the same. ⛔ **It hears its track's notes because it says so**
+//! (`StockDevice::takes_notes`): the graph hands it what reaches the track — its clips, a
+//! keyboard, a routed part — after the note devices before it, on their frames
+//! (`wavelyne_audio`'s `tests/an_effect_hears_its_tracks_notes.rs`).
 //!
 //! ## ⛔ The project's scale
 //!
@@ -547,6 +548,11 @@ impl VoiceChanger {
 impl StockDevice for VoiceChanger {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
+    }
+
+    /// ⛔ Monotone's held key, and the interval a key sets in Shift and Snap to Scale.
+    fn takes_notes(&self) -> bool {
+        true
     }
 
     #[allow(clippy::cast_possible_truncation)]

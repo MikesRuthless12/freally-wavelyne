@@ -333,6 +333,18 @@ pub enum NodeKind {
         /// ⚠ An empty range is a track with no note devices, which is most of
         /// them: the instrument hears exactly what the arrangement holds.
         note_chain: (u32, u32),
+        /// ⛔⛔ **THE AUDIO EFFECTS ON THIS TRACK THAT HEAR ITS NOTES** — a range into
+        /// [`RenderPlan::note_chain`], after the note devices', of the rack slots this node hands
+        /// what left the note chain, every block ([`crate::rack::DeviceRack::hand_notes`]),
+        /// before any of them runs.
+        ///
+        /// ▶ An instrument was the only device the graph handed notes to, so an effect that
+        /// answers MIDI — a compressor's note trigger, a filter's MIDI source, a voice changer
+        /// played from the keys — ran every block with none, and its controls were dead in the
+        /// app. ⚠ Empty for nearly every track: only a device that says it hears notes
+        /// (`StockDevice::takes_notes`, `ForeignDevice::takes_notes`) is in it, put there by
+        /// [`GraphBuilder::add_stock_device`] and [`GraphBuilder::add_foreign_device`].
+        listeners: (u32, u32),
         /// ⛔ **Which of the plan's rack slots turns those notes into sound** —
         /// Phase 7, and the thing this variant's own comment has been waiting
         /// for since Phase 5.
@@ -608,6 +620,20 @@ pub struct GraphBuilder {
     /// the strip compressor's reduction is read after every block and folded
     /// into the strip's meter (`Meters::reduce`), its light.
     strip_meters: Vec<(u32, u32)>,
+    /// ⛔⛔ **The instrument node of the channel being built, if it has one** — where an effect
+    /// that hears notes ([`Self::listen`]) is handed them from. Set by
+    /// [`Self::add_instrument_routed`]; cleared by [`Self::set_lane`], so one channel's effects
+    /// never hear another's notes and a channel with no note stream (a bus, the master) hands
+    /// its effects none.
+    notes_source: Option<NodeId>,
+    /// ⛔ **The tag [`Self::set_lane`] gave the channel being built**, and its first node — what
+    /// [`Self::listen`] puts back over a keyed device's split.
+    channel_tag: Option<u32>,
+    /// See [`Self::channel_tag`].
+    channel_from: usize,
+    /// ⛔ **An effect on the channel being built hears its notes** — so a keyed device after it
+    /// does not split the channel. See [`Self::listen`].
+    listening: bool,
 }
 
 /// ⛔⛔ **HOW THIS BLOCK MAPS ONTO THE TIMELINE, IN ONE PLACE.**
@@ -1100,6 +1126,9 @@ impl GraphBuilder {
         let (slot, latency) =
             self.rack_device(type_id, params, state, samples, sample_rate, max_block, key)?;
         let kind = NodeKind::Device { slot, channel };
+        // ⛔⛔ **Its track's notes, if it hears them** — before the key decides whether to split
+        // the channel, which a device that hears notes must not be split from.
+        self.listen(slot);
         let keyed = sidechain.filter(|_| self.rack.takes_key(slot as usize));
         let Some(sidechain) = keyed else {
             return Some((self.add(kind, &[input]), latency));
@@ -1111,7 +1140,9 @@ impl GraphBuilder {
         // after it; only this device on waits for the key. ⚠ A tag of its
         // own, past every channel's index, from here to the next channel's
         // `set_lane`: the delays that level the two (below) are on this side.
-        if self.lane.is_some() {
+        // ⛔ **Not on a channel whose effects hear its notes**: the node that hands them over
+        // and every device it hands them to render together (see `listen`).
+        if self.lane.is_some() && !self.listening {
             self.splits = self.splits.saturating_add(1);
             self.lane = Some(SPLIT_TAGS | self.splits);
         }
@@ -1155,12 +1186,71 @@ impl GraphBuilder {
     ) -> (NodeId, u32) {
         let latency = device.latency_samples();
         let slot = self.rack.push_foreign(device);
+        // ⛔ Its track's notes, when it has a note input — see `listen`.
+        self.listen(slot);
         let kind = NodeKind::Device { slot, channel };
         let node = match key {
             Some(key) => self.add(kind, &[input, key]),
             None => self.add(kind, &[input]),
         };
         (node, latency)
+    }
+
+    /// ⛔⛔ **THE EFFECT IN `slot` HEARS THIS CHANNEL'S NOTES** — when it says it does
+    /// (`DeviceRack::takes_notes`) and the channel has an instrument node to hand them from
+    /// ([`Self::notes_source`]). Off the audio thread.
+    ///
+    /// ▶ The node names it among its listeners ([`NodeKind::Instrument::listeners`]) and hands
+    /// it, every block, what left the note chain — the track's clips, its keyboard and a part
+    /// routed in, after the note devices — on their frames. The rack makes room for a block's
+    /// notes in the slot here, so the audio thread never does.
+    ///
+    /// ⛔⛔ **And the channel renders as one.** The node writes into the device's slot, so the
+    /// two must be in the same lane or both on the trunk: a lane is lent the slots its nodes
+    /// name, and a slot lent to two lanes is a device one of them runs vacant. TASK-424 splits a
+    /// keyed device and what follows it into a lane of their own; a channel whose effects hear
+    /// its notes is put back together ([`Self::channel_tag`] over every node it has built), and a
+    /// keyed device after one does not split it ([`Self::listening`]). ⚠ What that costs: such a
+    /// channel waits for its key from its first node rather than from the keyed device's.
+    fn listen(&mut self, slot: u32) {
+        if !self.rack.takes_notes(slot as usize) {
+            return;
+        }
+        let Some(source) = self.notes_source else {
+            return;
+        };
+        let end = u32::try_from(self.note_chain.len()).unwrap_or(u32::MAX);
+        let Some(NodeSpec {
+            kind: NodeKind::Instrument { listeners, .. },
+            ..
+        }) = self.nodes.get_mut(source.0 as usize)
+        else {
+            return;
+        };
+        // ⚠ The range is this channel's alone, so it ends where the flat list does. A list
+        // somebody else wrote to since is not one this node can name: no notes, rather than
+        // another device's.
+        let contiguous = listeners.0.saturating_add(listeners.1) == end;
+        debug_assert!(
+            contiguous,
+            "a channel's listeners are not where its node expects them"
+        );
+        if !contiguous {
+            return;
+        }
+        listeners.1 += 1;
+        self.note_chain.push(slot);
+        self.rack.open_notes(slot as usize);
+        self.listening = true;
+        if self.lane != self.channel_tag {
+            let tag = self.channel_tag;
+            for at in self.lane_of.iter_mut().skip(self.channel_from) {
+                if at.is_some() {
+                    *at = tag;
+                }
+            }
+            self.lane = tag;
+        }
     }
 
     /// ⛔ **Either kind, into the rack, with the latency it declared.**
@@ -1513,21 +1603,25 @@ impl GraphBuilder {
                 _ => passed,
             };
         }
-        (
-            self.add(
-                NodeKind::Instrument {
-                    slot,
-                    device,
-                    note_chain: (start, length),
-                    channel,
-                    emits_to,
-                    notes_from,
-                    capture,
-                },
-                &[],
-            ),
-            latency,
-        )
+        // ⛔⛔ The effects on this channel that hear its notes are named after its note devices,
+        // each as it is added (`listen`) — from here, and from this node.
+        #[allow(clippy::cast_possible_truncation)]
+        let heard_from = self.note_chain.len() as u32;
+        let node = self.add(
+            NodeKind::Instrument {
+                slot,
+                device,
+                note_chain: (start, length),
+                listeners: (heard_from, 0),
+                channel,
+                emits_to,
+                notes_from,
+                capture,
+            },
+            &[],
+        );
+        self.notes_source = Some(node);
+        (node, latency)
     }
 
     /// Adds a node and returns its id.
@@ -1561,8 +1655,15 @@ impl GraphBuilder {
     /// last. ⚠ A tag is an offer, not a promise: [`Self::build`] keeps a
     /// channel as a lane only when it can render apart — see [`Self::lanes`].
     /// A builder nobody tags renders in one pass, exactly as before.
+    ///
+    /// ⚠ **A new channel**, too: its effects hear its own notes and nobody else's (see
+    /// [`Self::listen`]).
     pub fn set_lane(&mut self, lane: Option<u32>) {
         self.lane = lane;
+        self.channel_tag = lane;
+        self.channel_from = self.nodes.len();
+        self.notes_source = None;
+        self.listening = false;
     }
 
     /// How many nodes have been added.
@@ -2038,6 +2139,7 @@ impl GraphBuilder {
                 NodeKind::Instrument {
                     device,
                     note_chain: (start, length),
+                    listeners: (from, count),
                     emits_to,
                     notes_from,
                     ..
@@ -2047,10 +2149,23 @@ impl GraphBuilder {
                             .get(at as usize)
                             .is_some_and(|&slot| foreign(slot))
                     });
+                    // ⚠ Every effect it hands notes to renders with it — `listen` makes it so;
+                    // one that somehow did not would be a slot lent twice.
+                    let heard_apart = (from..from.saturating_add(count)).any(|at| {
+                        self.note_chain.get(at as usize).is_some_and(|&slot| {
+                            !members.iter().any(|node| {
+                                matches!(
+                                    self.nodes[node.0 as usize].kind,
+                                    NodeKind::Device { slot: own, .. } if own == slot
+                                )
+                            })
+                        })
+                    });
                     if emits_to.is_some()
                         || notes_from.is_some()
                         || device.is_some_and(foreign)
                         || hosted_note_device
+                        || heard_apart
                     {
                         return false;
                     }
@@ -2124,6 +2239,7 @@ impl GraphBuilder {
                     slot,
                     device,
                     note_chain: (start, length),
+                    listeners: (from, count),
                     channel,
                     emits_to,
                     notes_from,
@@ -2135,12 +2251,25 @@ impl GraphBuilder {
                             note_chain.push(local(global, &mut lent));
                         }
                     }
+                    let chain = (
+                        u32::try_from(first).unwrap_or(u32::MAX),
+                        u32::try_from(note_chain.len() - first).unwrap_or(0),
+                    );
+                    // ⛔ The effects it hands notes to, as this lane numbers them — the same
+                    // local slots their own `Device` steps run.
+                    let heard_from = note_chain.len();
+                    for at in from..from.saturating_add(count) {
+                        if let Some(&global) = self.note_chain.get(at as usize) {
+                            note_chain.push(local(global, &mut lent));
+                        }
+                    }
                     NodeKind::Instrument {
                         slot,
                         device: device.map(|device| local(device, &mut lent)),
-                        note_chain: (
-                            u32::try_from(first).unwrap_or(u32::MAX),
-                            u32::try_from(note_chain.len() - first).unwrap_or(0),
+                        note_chain: chain,
+                        listeners: (
+                            u32::try_from(heard_from).unwrap_or(u32::MAX),
+                            u32::try_from(note_chain.len() - heard_from).unwrap_or(0),
                         ),
                         channel,
                         emits_to,
@@ -3042,7 +3171,8 @@ pub struct RenderPlan {
     span_from: u64,
     /// Where it ends. ⚠ Equal to `span_from` when the transport is stopped.
     span_to: u64,
-    /// ⛔ **The note devices, flat.** See `NodeKind::Instrument::note_chain`.
+    /// ⛔ **The note devices, flat** — and after each instrument's, the effects it hands its
+    /// notes to. See `NodeKind::Instrument::note_chain` and `NodeKind::Instrument::listeners`.
     note_chain: Box<[u32]>,
     /// ⛔ How many notes a note chain has had to drop for want of room, ever.
     ///
@@ -4519,6 +4649,7 @@ impl<'a> Stage<'a> {
                 slot,
                 device,
                 note_chain,
+                listeners,
                 channel,
                 emits_to,
                 notes_from,
@@ -4924,6 +5055,24 @@ impl<'a> Stage<'a> {
                                 emitted: 0,
                             };
                         }
+                    }
+                }
+
+                // ⛔⛔ **AND THE EFFECTS ON THIS TRACK THAT HEAR ITS NOTES** — what left the
+                // note chain: the clips, the keyboard and a routed part, after the note devices,
+                // each moved inside the block and in time order. ▶ Until this, the instrument was
+                // the only device handed a note, and every effect that answers MIDI ran deaf.
+                // ⚠ Handed before any of them runs: each is a step after this one, on this
+                // track (`GraphBuilder::listen`). An empty range — nearly every track — is a loop
+                // that runs no times.
+                let (from, count) = (listeners.0 as usize, listeners.1 as usize);
+                for at in from..from.saturating_add(count) {
+                    if let Some(&listener) = self.note_chain.get(at) {
+                        self.rack.hand_notes(
+                            listener as usize,
+                            &self.kit.timed[..note_count],
+                            frames,
+                        );
                     }
                 }
 

@@ -1028,6 +1028,9 @@ pub struct Hosted {
     /// ⛔ **Whether the installed plugin has a note output** — B-1, from its
     /// layout, set by [`Self::install`]. See [`Self::emits_notes`].
     emits: AtomicBool,
+    /// ⛔ **Whether the installed plugin has a note input** — its layout's, set by
+    /// [`Self::install`]. See [`Self::takes_notes`].
+    notes_in: AtomicBool,
 }
 
 impl Hosted {
@@ -1042,6 +1045,7 @@ impl Hosted {
             seen: AtomicU32::new(0),
             keyed: AtomicBool::new(false),
             emits: AtomicBool::new(false),
+            notes_in: AtomicBool::new(false),
         }
     }
 
@@ -1069,6 +1073,8 @@ impl Hosted {
         self.keyed.store(keyed, Ordering::Relaxed);
         // ⛔ B-1: and whether it has a note output, which its layout fixed too.
         self.emits.store(state.emits_notes(), Ordering::Relaxed);
+        // ⛔ And whether it takes notes in: an effect's note input hears its track's.
+        self.notes_in.store(state.takes_notes(), Ordering::Relaxed);
         if let Ok(mut watched) = self.watched.lock() {
             *watched = Some(state);
         }
@@ -1118,6 +1124,14 @@ impl Hosted {
     #[must_use]
     pub fn emits_notes(&self) -> bool {
         self.emits.load(Ordering::Relaxed)
+    }
+
+    /// ⛔ **Whether the loaded plugin takes notes in** — a VST 3 event input bus, a CLAP note
+    /// port — from the layout it loaded with. ⚠ A relaxed load, for the same reason as
+    /// [`Self::takes_key`]. See [`wavelyne_audio::rack::ForeignDevice::takes_notes`].
+    #[must_use]
+    pub fn takes_notes(&self) -> bool {
+        self.notes_in.load(Ordering::Relaxed)
     }
 
     /// ⛔ **The callback the live voice runs behind**, as it measured it —
@@ -1249,6 +1263,9 @@ struct Voice<P> {
     /// read when the plan was built: the block a live voice runs behind,
     /// nothing for an export's instance — never the plugin's own delay.
     emitted: Option<u32>,
+    /// ⛔ **Whether the plugin has a note input** — read when the plan was built. An effect with
+    /// one is handed its track's notes beside its block, live and in an export alike.
+    notes_in: bool,
     /// ⛔ **How late the notes it handed back last block are** — TASK-361,
     /// [`Renders::render`]'s answer, kept here so the graph can ask after the
     /// block without taking the cell again.
@@ -1270,8 +1287,16 @@ impl<P: Renders> Voice<P> {
             latency,
             keyed,
             emitted,
+            notes_in: false,
             late: 0,
         }
+    }
+
+    /// ⛔ **The same voice, told whether the plugin has a note input** — see
+    /// [`Self::notes_in`].
+    const fn with_notes(mut self, notes_in: bool) -> Self {
+        self.notes_in = notes_in;
+        self
     }
 }
 
@@ -1630,6 +1655,10 @@ impl<P: Renders + 'static> ForeignDevice for Voice<P> {
         self.keyed
     }
 
+    fn takes_notes(&self) -> bool {
+        self.notes_in
+    }
+
     fn emitted_notes_late_by(&self) -> Option<u32> {
         self.emitted
     }
@@ -1828,14 +1857,17 @@ impl wavelyne_audio::mixer::Voices for HostedVoices<'_> {
         // ⛔ **Two pointer clones and a `u32`.** This used to allocate ~128 kB of
         // scratch and `format!` a name **per plugin, per plan rebuild** — fifty
         // times a second while the transport rolls. See `Hosted`.
-        Some(Box::new(HostedVoice::new(
-            Arc::clone(shared),
-            latency,
-            shared.takes_key(),
-            // ⛔ The review of B-1: its notes are as late as the block it runs
-            // behind — never its own delay, which `latency` counts too.
-            shared.emits_notes().then(|| shared.runs_behind()),
-        )))
+        Some(Box::new(
+            HostedVoice::new(
+                Arc::clone(shared),
+                latency,
+                shared.takes_key(),
+                // ⛔ The review of B-1: its notes are as late as the block it runs
+                // behind — never its own delay, which `latency` counts too.
+                shared.emits_notes().then(|| shared.runs_behind()),
+            )
+            .with_notes(shared.takes_notes()),
+        ))
     }
 }
 
@@ -2230,20 +2262,19 @@ impl wavelyne_audio::mixer::Voices for OfflineVoices {
         // step with the render. See `Sandbox::process_offline`.
         // ⛔ The review of B-1: and what it emits is not late at all — in
         // step, whatever delay its sound has.
-        let (latency, keyed, emitted) = {
+        let (latency, keyed, emitted, notes_in) = {
             let sandbox = shared.lock_sandbox();
             (
                 sandbox.state().latency(),
                 sandbox.state().key_channels() > 0,
                 sandbox.state().emits_notes().then_some(0),
+                // ⛔ An export hands an effect's note input its track's notes, as the mix does.
+                sandbox.state().takes_notes(),
             )
         };
-        Some(Box::new(OfflineVoice::new(
-            Arc::clone(shared),
-            latency,
-            keyed,
-            emitted,
-        )))
+        Some(Box::new(
+            OfflineVoice::new(Arc::clone(shared), latency, keyed, emitted).with_notes(notes_in),
+        ))
     }
 }
 
