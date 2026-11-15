@@ -444,3 +444,7 @@ mod tests;
 
 #[cfg(test)]
 mod playing_tests;
+
+/// ⛔ TASK-673: its factory library — every family covered, every preset played across its range.
+#[cfg(test)]
+mod library_tests;

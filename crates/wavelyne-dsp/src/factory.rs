@@ -63,6 +63,7 @@ pub const FILES: &[(&str, &str)] = &[
     ("sub", include_str!("../presets/sub.toml")),
     ("width", include_str!("../presets/width.toml")),
     ("pair", include_str!("../presets/pair.toml")),
+    ("wavetable", include_str!("../presets/wavetable.toml")),
 ];
 
 /// What can be wrong with a library.
