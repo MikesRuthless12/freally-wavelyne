@@ -222,12 +222,16 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
   const threeBands = value(`${kindId}_bands`) >= 1;
   const shownLane = hasB(kindId) ? lane : 0;
   const shownBand = threeBands ? band : 0;
+  // ⚠ A slot opened in the editor and since emptied (an undo, a peer) gives the editor back to
+  // the shaper's own curve.
+  const heldSlot = slot === null ? null : (view?.block.bank[slot] ?? null);
   const target: Target =
-    slot !== null ? { on: 'slot', slot } : { on: 'lane', kind, lane: shownLane, band: shownBand };
+    slot !== null && heldSlot !== null
+      ? { on: 'slot', slot }
+      : { on: 'lane', kind, lane: shownLane, band: shownBand };
   const held = view === null ? null : pointsAt(view.block, view.playing, target);
   const points = draft ?? held;
   const maxPoints = view?.maxPoints ?? 64;
-  const heldSlot = slot === null ? null : (view?.block.bank[slot] ?? null);
 
   // ⛔ The curve as the engine reads it, asked again whenever the points move (a frame at most).
   useEffect(() => {
@@ -327,10 +331,13 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
       : null;
   const bandWords = ['low', 'mid', 'high'] as const;
   const point = points !== null && selected !== null ? (points[selected] ?? null) : null;
-  // ⚠ The song's time signature as the engine last played it, else four quarters.
-  const face = useFaces((state) => state.faces[device]);
-  const beatsPerBar = face !== undefined && face.beatsPerBar > 0 ? face.beatsPerBar : 4;
-  const beatUnit = face !== undefined && face.beatUnit > 0 ? face.beatUnit : 4;
+  // ⚠ The song's time signature as the engine last played it, else four quarters. ⛔ Two numbers
+  // selected, never the live face itself: it changes every frame the panel's scope is polled, and
+  // the whole face with its knobs would be drawn again with it.
+  const heardBeats = useFaces((state) => state.faces[device]?.beatsPerBar ?? 0);
+  const heardUnit = useFaces((state) => state.faces[device]?.beatUnit ?? 0);
+  const beatsPerBar = heardBeats > 0 ? heardBeats : 4;
+  const beatUnit = heardUnit > 0 ? heardUnit : 4;
   const bar = beatsPerBar * (4 / beatUnit);
 
   const clearLabel =
