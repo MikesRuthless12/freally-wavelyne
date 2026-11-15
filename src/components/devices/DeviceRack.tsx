@@ -66,6 +66,7 @@ import { ChordTriggerFace } from './chordtrigger/ChordTriggerFace';
 import { GlideFace } from './GlideFace';
 import { GrooveFace } from './GrooveFace';
 import { GrainLayersFace } from './grainlayers/GrainLayersFace';
+import { M13B_FACES } from './m13b';
 import { SirenFace } from './SirenFace';
 import { StormFace } from './StormFace';
 import { SAMPLERS } from './samplers';
@@ -658,6 +659,17 @@ function DeviceFace({
           split={Math.round(panel.params[20]?.value ?? 48)}
         />
       );
+    // ⛔ TASK-654 — Wavelyne Voice Changer, Reverb, Plate and Room: every control drawn by the
+    // face (the panel's grid stands aside), their readings and curves live.
+    case 'voice_changer':
+    case 'reverb':
+    case 'plate':
+    case 'room': {
+      const Face = M13B_FACES[panel.typeId];
+      return Face === undefined ? null : (
+        <Face track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    }
     default:
       return null;
   }
