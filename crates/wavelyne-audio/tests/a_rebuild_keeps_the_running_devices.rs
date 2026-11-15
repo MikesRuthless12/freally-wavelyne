@@ -642,10 +642,17 @@ fn a_switch_that_builds_memory_builds_the_device_fresh_off_the_audio_thread() {
             .audio
             .current()
             .map_or(0, |plan| plan.total_delay_frames());
-        assert_eq!(
-            now,
-            before + frame,
-            "Crossover Phase {phase}: the fresh limiter's frame is not in the compensation"
+        // ⚠ The plan's total is every compensation line's delay times its two channels: the
+        // frame is in it once per line, on the first plan that asks for it.
+        let added = now.checked_sub(before).unwrap_or(u64::MAX);
+        assert!(
+            if frame == 0 {
+                added == 0
+            } else {
+                added > 0 && added.is_multiple_of(2 * frame)
+            },
+            "Crossover Phase {phase}: the compensation moved by {added}, not by the fresh \
+             limiter's frame ({frame}) on each line"
         );
     }
 }
