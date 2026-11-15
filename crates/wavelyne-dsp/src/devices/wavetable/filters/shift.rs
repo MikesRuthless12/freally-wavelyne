@@ -14,7 +14,7 @@
 use wavelyne_wavetable::filter::math::{self, Cx, Drive};
 use wavelyne_wavetable::filter::{FilterModel, FilterSettings};
 
-use crate::freqshift::Shifter;
+use crate::freqshift::{Shifter, Sidebands};
 
 /// Where the shift starts on the cutoff's travel.
 pub const ZERO_HZ: f64 = 20.0;
@@ -35,21 +35,15 @@ pub struct ShiftFilter {
     lanes: Vec<[Lane; 2]>,
 }
 
-/// The up and down shares at a mode and shape.
+/// ⛔ The up and down shares at a mode and shape: the shifter's own law
+/// ([`Sidebands::shares`]), steered all up (Shift Up), all down (Shift Down) or by the balance
+/// (Shift Both) — never a second crossfade.
 fn shares(mode: usize, shape: f64) -> (f64, f64) {
-    let shape = if shape.is_finite() {
-        shape.clamp(-1.0, 1.0)
-    } else {
-        0.0
-    };
-    match mode {
-        1 => (0.0, 1.0),
-        2 => {
-            let up = (shape + 1.0) * 0.5;
-            (up, 1.0 - up)
-        }
-        _ => (1.0, 0.0),
-    }
+    Sidebands::shares(match mode {
+        1 => -1.0,
+        2 => shape,
+        _ => 1.0,
+    })
 }
 
 /// The shift a cutoff asks for, in hertz.
@@ -185,6 +179,31 @@ mod tests {
         // At the knob's bottom, nothing moves.
         let none = run("Shift Up", ZERO_HZ, 0.0, 0.0);
         assert!((amplitude_at(&none, 1_000.0, 48_000.0) - 0.5).abs() < 0.01);
+    }
+
+    #[test]
+    fn the_types_steer_by_the_shifters_own_law() {
+        // ⛔ One crossfade between the sidebands in the product: Shift Up, Shift Down and Shift
+        // Both at every balance are the bare shifter steered by `Sidebands::steered` (the rack's
+        // Direction and Spread), to rounding — the mix's dry taken out and put back.
+        let mut bare = Shifter::new();
+        bare.set_shift(shift_of(320.0), 48_000.0);
+        let both: Vec<Sidebands> = (0..48_000)
+            .map(|n| bare.process(0.5 * (TAU * 1_000.0 * f64::from(n) / 48_000.0).sin()))
+            .collect();
+        for (name, shape, direction) in [
+            ("Shift Up", 0.0, 1.0),
+            ("Shift Down", 0.0, -1.0),
+            ("Shift Both", 0.0, 0.0),
+            ("Shift Both", 0.6, 0.6),
+            ("Shift Both", -1.0, -1.0),
+        ] {
+            let filtered = run(name, 320.0, 0.0, shape);
+            for (got, sides) in filtered.iter().zip(&both[24_000..]) {
+                let want = sides.steered(direction);
+                assert!((got - want).abs() < 1e-12, "{name} {shape}: {got} {want}");
+            }
+        }
     }
 
     #[test]
