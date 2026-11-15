@@ -78,6 +78,7 @@ fn stamp(kata: KataId) -> Stamp {
         offset: 0.0,
         variance: 0.0,
         seed: 7,
+        reach: None,
     }
 }
 
@@ -208,6 +209,56 @@ fn a_value_can_never_leave_zero_to_one() {
         };
         assert!((0.0..=1.0).contains(&value), "{value} at {tick}");
     }
+}
+
+#[test]
+fn a_stamp_s_reach_holds_it_where_it_always_held() {
+    // ⛔ The lane migration of 2026-11-14 narrows a stamp on a widened control to the old
+    // range's place in the new travel: a ramp offset past the top holds at that ceiling.
+    let kata = ramp(KataId::new(), "Rise");
+    let held = Stamp {
+        offset: 0.5,
+        reach: Some((0.1, 0.6)),
+        ..stamp(kata.id)
+    };
+    let values: Vec<f32> = (0..BAR)
+        .step_by(31)
+        .filter_map(|tick| wavelyne_project::kata::stamp_at(&kata, &held, tick))
+        .collect();
+    assert!(values.iter().all(|value| (0.1..=0.6).contains(value)));
+    assert!(values
+        .iter()
+        .any(|value| (*value - 0.6).abs() < f32::EPSILON));
+    // ⚠ A reach that is no range inside the travel is the whole of it, never a panic.
+    let wild = Stamp {
+        reach: Some((0.9, 0.2)),
+        ..held
+    };
+    assert_eq!(wild.reach(), (0.0, 1.0));
+    assert!(wavelyne_project::kata::stamp_at(&kata, &wild, BAR / 2).is_some());
+}
+
+#[test]
+fn a_stamp_whose_reach_is_no_range_is_refused() {
+    let (mut project, track) = session();
+    let id = KataId::new();
+    commit(&mut project, ops::set_kata(ramp(id, "Rise")), 2);
+    let wild = Stamp {
+        reach: Some((0.7, 0.2)),
+        ..stamp(id)
+    };
+    let gesture = ops::stamp_kata(&project, track, AutomationTarget::Volume, wild);
+    assert!(
+        project.commit(gesture, 3).is_err(),
+        "a reach high before low was taken"
+    );
+    let fine = Stamp {
+        reach: Some((0.2, 0.7)),
+        ..stamp(id)
+    };
+    let gesture = ops::stamp_kata(&project, track, AutomationTarget::Volume, fine);
+    commit(&mut project, gesture, 4);
+    assert_eq!(lane_of(&project, track).stamps[0].reach, Some((0.2, 0.7)));
 }
 
 #[test]

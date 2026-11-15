@@ -93,6 +93,8 @@ pub mod strip;
 pub mod testing;
 /// ⛔ Freally Handscore's voice layer — `Wavelyne Modelled Synth`'s per-voice path (TASK-378).
 pub mod voicelayer;
+/// ⛔ The stock controls whose travel changed, and how an old lane on one is read (2026-11-14).
+pub mod widened;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.

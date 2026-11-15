@@ -125,6 +125,10 @@ const ALLOWED: &[(&str, &str)] = &[
          left an undo step nobody made, and wiped peers' stored states.",
     ),
     (
+        "Project::migrate_lanes",
+        "⛔⛔ Reads an OLD file's automation lanes on a widened stock control across to this          build's ranges — the owner's answer of 2026-11-14 (TASK-620's second table: *an old          project's lanes rewritten on load so it sounds as it did*). ⚠ It changes what a stored          fraction MEANS, never what the producer made: every value it asks for is the one the          file always asked for. As an operation it would be an undo step nobody made, dirty every          old project on open, and go to a room whose peers read it at their own ranges. It runs          once, at the door a project arrives through (`wavelyne_app::widened::read_across`,          from `Session::adopt`, `adopt_snapshot` and `accept_recovery`), before anything reads          the project, and the version it records makes the next call a no-op.",
+    ),
+    (
         "Sync::wrote",
         "⛔ TASK-106's last-writer-wins table. ⚠ It records the STAMP a target          was last written at and holds no project content at all — the only question it answers is whether something newer has already written there.          Holding values would make it a second model that could disagree with          the first, which is the thing this gate exists to prevent.",
     ),
@@ -405,6 +409,9 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     "ChainPreset",
     "PresetDevice",
     "Loaded",
+    // ⚠ What `Project::migrate_lanes` read across — two counts handed back, never project
+    // state, and never inside a `Project`.
+    "LanesRead",
     "PluginIdentity",
     "InputRouting",
     "OutputRouting",

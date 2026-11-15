@@ -83,7 +83,7 @@ pub use id::{
 pub use length::MAX_LENGTH_MINUTES;
 pub use log::OperationLog;
 pub use op::{Edit, OpKind, Operation, Target, Value};
-pub use project::{ApplyError, Project, SCHEMA_VERSION};
+pub use project::{ApplyError, Project, LANE_RANGES, SCHEMA_VERSION};
 pub use source::{AudioSource, MidiSource, Need, Note};
 pub use track::{Track, TrackKind};
 
