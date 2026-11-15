@@ -338,11 +338,16 @@ extend it over your own path); `the_wavetable_within_its_budget` (in the ALONE l
   builds for baseline x86-64, where each is a call into the C runtime: taking them out of the read
   path halved the oscillators' cost. Write `a * b + c`; `warp::floor` / `warp::fraction` truncate.
 - Read a table through `Wavetable::view` once a segment (`View::read` per sample), not
-  `Wavetable::read` per sample.
-- The bench (`the_wavetable_within_its_budget`, TASK-675's shape: 8 voices × 3 × 16 copies, both
-  filters) measured 38 % of a 128-frame block on the owner's shared E-cores; it states half the
-  block as its line for now. TASK-675 brings the whole synth to the PRD's line — the four-point
-  read across copies (four at once) is where that speed is.
+  `Wavetable::read` per sample; many copies of one oscillator, four at once (`table::read4`, as
+  the wavetable kind's plain path does). ⛔ The read is single precision (`table::lagrange4`) on
+  the table's own `f32` samples, and its whole part comes from rounding against 1.5·2⁵² and the
+  level's power-of-two mask (`table::split`) — no float-to-integer cast, which on baseline x86-64
+  is a saturating dozen instructions (TASK-675: 14 → 6 ns a copy on a P-core).
+- The bench (`the_wavetable_within_its_budget`) holds TASK-675's shape **with the rack** (8 voices ×
+  3 × 16 copies, both filters, the factory library's master rack) under half a 128-frame block,
+  no block over it: 26–30 % on a P-core, 53 % on a loaded E-core (TASK-675, 2026-11-15; 41–44 %
+  and 63 % before). ⚠ The devices' quarter is not met yet: the rack's own devices take 11–13 %
+  (P-core) at their defaults, and the reads the rest; see the bench's note for what is next.
 
 ## Left open by the core (for the builders and the face)
 

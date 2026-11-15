@@ -5,7 +5,7 @@
 //! ([`from_samples`]). Each mip level is then the inverse transform of the harmonics it keeps, at
 //! its own length ([`super::length`]): exact, with nothing above its top harmonic.
 //!
-//! ⛔ **The transform is handed in** ([`Fourier`]): `wavelyne_dsp::fft::transform`, wrapped by
+//! ⛔ **The transform is handed in** ([`Fourier`]): `wavelyne_dsp::fft::Plan`, wrapped by
 //! the device. This crate sits below `wavelyne-dsp` and keeps no FFT of its own.
 
 use super::{harmonics, length, Wavetable, FRAME, LEVELS, MAX_FRAMES};

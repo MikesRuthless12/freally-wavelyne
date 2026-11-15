@@ -1099,3 +1099,6 @@ mod tests;
 
 #[cfg(test)]
 mod modulation_tests;
+
+#[cfg(test)]
+mod cost_tests;
