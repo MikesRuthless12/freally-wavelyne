@@ -18,7 +18,7 @@ use crate::delay::{AllPass, DelayLine};
 use crate::rng;
 
 /// ⛔ How many reflections a channel's pattern has at most.
-pub(super) const EARLY_TAPS: usize = 18;
+pub(crate) const EARLY_TAPS: usize = 18;
 
 /// One reflection: how late, in seconds at unit size, and how loud.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -241,6 +241,24 @@ impl Early {
                 tap.gain *= scale;
             }
         }
+    }
+
+    /// ⛔ TASK-679C: **each reflection as [`Self::read`] places it**, without the drift: its
+    /// arrival in seconds (`base_s` the pre-delay, at `size`) and its gain × `level`, per side.
+    /// The count written; nothing allocated.
+    pub(super) fn taps(
+        &self,
+        base_s: f64,
+        size: f64,
+        level: f64,
+        out: &mut [[(f64, f64); EARLY_TAPS]; 2],
+    ) -> usize {
+        for (side, row) in out.iter_mut().enumerate() {
+            for (slot, tap) in row.iter_mut().zip(self.taps[side].iter()).take(self.count) {
+                *slot = (tap.seconds.mul_add(size, base_s), tap.gain * level);
+            }
+        }
+        self.count
     }
 
     /// Back to rest: the drift recentred and its stream restarted.
