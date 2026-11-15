@@ -216,7 +216,13 @@ fn library_frames(index: usize, fourier: &mut dyn Fourier) -> Vec<Harmonics> {
             registrations
                 .iter()
                 .map(|bars| {
-                    Harmonics::sines(|h| if (1..=8).contains(&h) { bars[h - 1] } else { 0.0 })
+                    Harmonics::sines(|h| {
+                        if (1..=8).contains(&h) {
+                            bars[h - 1]
+                        } else {
+                            0.0
+                        }
+                    })
                 })
                 .collect()
         }
@@ -277,7 +283,9 @@ fn library_frames(index: usize, fourier: &mut dyn Fourier) -> Vec<Harmonics> {
             let mix = span - first as f64;
             let f = |k: usize| PATH[first][k] * (PATH[first + 1][k] / PATH[first][k]).powf(mix);
             let (f1, f2) = (f(0), f(1));
-            shaped(80.0, move |hz| 0.01 + peak(hz, f1, 50.0) + 0.8 * peak(hz, f2, 70.0))
+            shaped(80.0, move |hz| {
+                0.01 + peak(hz, f1, 50.0) + 0.8 * peak(hz, f2, 70.0)
+            })
         }),
         // Choir Vowels: soft, wide formants for many voices at once, with air above them.
         21 => sweep(|at| {
@@ -292,12 +300,18 @@ fn library_frames(index: usize, fourier: &mut dyn Fourier) -> Vec<Harmonics> {
         // Grit Sweep: a ramp whose third to ninth harmonics are pushed forward, seeded phases.
         22 => {
             let mut seed = Seeded(0x6772_6974);
-            let phases: Vec<f64> = (0..16).map(|_| seed.next() * core::f64::consts::TAU).collect();
+            let phases: Vec<f64> = (0..16)
+                .map(|_| seed.next() * core::f64::consts::TAU)
+                .collect();
             sweep(|at| {
                 let mut frame = Harmonics::default();
                 for h in 1..=HARMONICS {
                     let base = 2.0 / (PI * h as f64);
-                    let push = if (3..=9).contains(&h) { 1.0 + 3.0 * at } else { 1.0 };
+                    let push = if (3..=9).contains(&h) {
+                        1.0 + 3.0 * at
+                    } else {
+                        1.0
+                    };
                     let turn = if h < 16 { phases[h] * at } else { 0.0 };
                     frame.sin[h - 1] = base * push * turn.cos();
                     frame.cos[h - 1] = base * push * turn.sin();

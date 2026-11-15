@@ -32,7 +32,10 @@ export function amp(p, a, d, s, r, extra = {}) {
  * ⛔ A filter's own envelope: envelope `env` (2–4) with its times, moving filter `unit`'s
  * cutoff by `amount` of its sweep.
  */
-export function filterEnv(p, { unit = 1, env = 2, amount, a = 1, d = 300, s = 0, r = 300, vel = 0 }) {
+export function filterEnv(
+  p,
+  { unit = 1, env = 2, amount, a = 1, d = 300, s = 0, r = 300, vel = 0 },
+) {
   p.env(env, { attack: a, decay: d, sustain: s, release: r });
   if (vel) p.v(`env${env}_velocity`, vel);
   return p.mod(`env${env}`, `filter${unit}_cutoff`, amount);
@@ -48,7 +51,10 @@ export function pitchEnv(p, { env = 3, semis, d = 60, oscs = [1], sub = false })
 }
 
 /** Vibrato: LFO `lfo` at `rate` Hz, `cents` deep, rising in over `rise` ms. */
-export function vibrato(p, { lfo = 8, rate = 5.5, cents = 18, rise = 400, oscs = [1], delay = 200 }) {
+export function vibrato(
+  p,
+  { lfo = 8, rate = 5.5, cents = 18, rise = 400, oscs = [1], delay = 200 },
+) {
   p.lfo(lfo, { shape: 'Sine', rate, rise, delay });
   for (const n of oscs) p.mod(`lfo${lfo}`, `osc${n}_coarse`, cents / 100 / 96, { bipolar: false });
   return p;
@@ -75,7 +81,10 @@ export const spread = (a, b, n) =>
   Array.from({ length: n }, (_, i) => (n === 1 ? a : a + ((b - a) * i) / (n - 1)));
 
 /** A preset entry. */
-export function preset(name, { family, base, range, type, genre, character, patch, library = false }) {
+export function preset(
+  name,
+  { family, base, range, type, genre, character, patch, library = false },
+) {
   if (!patch.macroList || patch.macroList.length !== 8) {
     throw new Error(`${name}: ${patch.macroList?.length ?? 0} macros, eight wanted`);
   }

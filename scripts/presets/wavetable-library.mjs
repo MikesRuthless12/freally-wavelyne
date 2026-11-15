@@ -105,7 +105,8 @@ function main() {
     if (names.has(e.name)) problems.push(`${e.name}: named twice`);
     names.add(e.name);
     const hits = hitsIn(matchers, 'name', 'preset', e.name);
-    if (hits.length > 0) problems.push(`${e.name}: carries ${hits.map((h) => h.mark ?? h).join(', ')}`);
+    if (hits.length > 0)
+      problems.push(`${e.name}: carries ${hits.map((h) => h.mark ?? h).join(', ')}`);
     if (!/^[A-Za-z0-9][A-Za-z0-9 '&.-]*$/.test(e.name)) problems.push(`${e.name}: odd characters`);
     // ⛔ Every macro moves something audible: a knob on nothing is not a macro filled.
     e.patch.finalize();
@@ -128,7 +129,9 @@ function main() {
   const decisions = {};
   for (const e of entries) {
     const p = e.patch;
-    const decision = relevel ? decide(e, decided[e.name], levels[e.name]) : decided[e.name] ?? decide(e, null, null);
+    const decision = relevel
+      ? decide(e, decided[e.name], levels[e.name])
+      : (decided[e.name] ?? decide(e, null, null));
     decisions[e.name] = decision;
     if (decision.limit !== null) {
       p.fx(0, 'limiter', { ceiling: -1, gain: decision.limit, lookahead: 0.5, release: 80 });
@@ -138,11 +141,15 @@ function main() {
     const list = (xs) => `[${xs.map(q).join(', ')}]`;
     lines.push('[[preset]]');
     lines.push(`name = ${q(e.name)}`);
-    lines.push(`tags = { type = ${list(t.type)}, genre = ${list(t.genre)}, character = ${list(t.character)} }`);
+    lines.push(
+      `tags = { type = ${list(t.type)}, genre = ${list(t.genre)}, character = ${list(t.character)} }`,
+    );
     lines.push(
       `macros = [${p.macroList.map((m) => `{ label = ${q(m.label)}, param = ${q(m.param)} }`).join(', ')}]`,
     );
-    lines.push(`provenance = ${q(p.usesLibrary() ? `midi-master-library@${LIBRARY_TAG}` : 'code:wavetable-library')}`);
+    lines.push(
+      `provenance = ${q(p.usesLibrary() ? `midi-master-library@${LIBRARY_TAG}` : 'code:wavetable-library')}`,
+    );
     const state = p.state();
     if (state) lines.push(`state = ${q(state)}`);
     lines.push('[preset.set]');

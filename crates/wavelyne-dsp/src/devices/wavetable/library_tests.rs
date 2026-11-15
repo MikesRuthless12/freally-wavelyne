@@ -29,7 +29,9 @@ const BLOCK: usize = 512;
 
 /// The repository's root.
 fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
 }
 
 /// ⚠ Read from disk, not the build's copy: a library regenerated between two runs of an
@@ -55,7 +57,8 @@ fn manifest() -> BTreeMap<String, (String, String, (u8, u8))> {
         .iter()
         .map(|entry| {
             let range = entry["range"].as_array().expect("a range");
-            let note = |at: usize| u8::try_from(range[at].as_u64().expect("a note")).expect("small");
+            let note =
+                |at: usize| u8::try_from(range[at].as_u64().expect("a note")).expect("small");
             (
                 entry["name"].as_str().expect("a name").to_owned(),
                 (
@@ -234,10 +237,16 @@ fn playing_problems(preset: &FactoryPreset, range: (u8, u8)) -> Vec<String> {
     for (note, soft, hard) in struck {
         for (velocity, (db, peak)) in [(40, soft), (120, hard)] {
             if db < loudest - 40.0 || db < -75.0 {
-                problems.push(format!("{}: note {note} at {velocity} is dead ({db:.1} dB)", preset.name));
+                problems.push(format!(
+                    "{}: note {note} at {velocity} is dead ({db:.1} dB)",
+                    preset.name
+                ));
             }
             if peak > gate::CLIP {
-                problems.push(format!("{}: note {note} at {velocity} clips ({peak:.3})", preset.name));
+                problems.push(format!(
+                    "{}: note {note} at {velocity} clips ({peak:.3})",
+                    preset.name
+                ));
             }
         }
         if hard.0 <= soft.0 {
@@ -268,7 +277,12 @@ fn every_preset_plays_across_its_range_and_answers_velocity() {
     .into_iter()
     .flatten()
     .collect();
-    assert!(problems.is_empty(), "{} problem(s):\n{}", problems.len(), problems.join("\n"));
+    assert!(
+        problems.is_empty(),
+        "{} problem(s):\n{}",
+        problems.len(),
+        problems.join("\n")
+    );
 }
 
 /// ⛔ **The generator's control map is the device's** — every control's index, range and
@@ -330,21 +344,33 @@ fn write_the_control_map() {
     use super::rack::units;
     let spec = registry::find("wavetable").expect("on the roster");
     let mut params = specs_json(spec.params);
-    for (at, param) in params.as_array_mut().expect("a list").iter_mut().enumerate() {
+    for (at, param) in params
+        .as_array_mut()
+        .expect("a list")
+        .iter_mut()
+        .enumerate()
+    {
         param["mod"] = Value::from(wavelyne_wavetable::params::PARAMS[at].modulatable);
     }
     // ⚠ Only the devices the recipes host: the map is pinned, so it holds what they use.
     let hosted: Vec<Value> = units::hostable_devices()
-        .filter(|s| ["reverb", "delay", "chorus", "drive", "phaser", "limiter"].contains(&s.type_id))
+        .filter(|s| {
+            ["reverb", "delay", "chorus", "drive", "phaser", "limiter"].contains(&s.type_id)
+        })
         .map(|s| serde_json::json!({ "type": s.type_id, "params": specs_json(s.params) }))
         .collect();
-    let own: Vec<Value> = [units::SPLIT, units::CONVOLVER, units::SHIFTER, units::FILTER]
-        .iter()
-        .map(|kind| {
-            serde_json::json!({ "type": kind,
+    let own: Vec<Value> = [
+        units::SPLIT,
+        units::CONVOLVER,
+        units::SHIFTER,
+        units::FILTER,
+    ]
+    .iter()
+    .map(|kind| {
+        serde_json::json!({ "type": kind,
                 "params": specs_json(units::controls_of(kind).expect("a unit")) })
-        })
-        .collect();
+    })
+    .collect();
     let library: Vec<Value> = secretarium::catalogue()
         .iter()
         .filter(|row| row.collection == secretarium::Collection::Factory)
@@ -403,7 +429,11 @@ fn measure_the_library() {
     });
     let mut out = serde_json::Map::new();
     for (name, lufs, peak, level) in measured {
-        let lufs = if lufs.is_finite() { Value::from(lufs) } else { Value::Null };
+        let lufs = if lufs.is_finite() {
+            Value::from(lufs)
+        } else {
+            Value::Null
+        };
         out.insert(
             name,
             serde_json::json!({ "lufs": lufs, "peak": peak, "level": level }),
@@ -415,8 +445,11 @@ fn measure_the_library() {
             .to_string_lossy()
             .into_owned()
     });
-    std::fs::write(path, serde_json::to_string_pretty(&Value::Object(out)).expect("json"))
-        .expect("written");
+    std::fs::write(
+        path,
+        serde_json::to_string_pretty(&Value::Object(out)).expect("json"),
+    )
+    .expect("written");
 }
 
 /// ⛔ **The preset gate over the library as it is on disk** — what `tests/the_preset_gate.rs`
@@ -435,5 +468,9 @@ fn gate_the_library_on_disk() {
         Ok(path) => std::fs::write(path, &text).expect("written"),
         Err(_) => println!("{text}"),
     }
-    println!("{} finding(s) over {} presets", findings.len(), library.presets.len());
+    println!(
+        "{} finding(s) over {} presets",
+        findings.len(),
+        library.presets.len()
+    );
 }

@@ -17,7 +17,9 @@ export const hosts = (kind) => HOSTED.has(kind);
 function control(kind, ...ids) {
   const d = HOSTED.get(kind);
   for (const id of ids) if (d.params.some((p) => p.id === id)) return id;
-  throw new Error(`${kind} has none of ${ids.join(', ')} (${d.params.map((p) => p.id).join(', ')})`);
+  throw new Error(
+    `${kind} has none of ${ids.join(', ')} (${d.params.map((p) => p.id).join(', ')})`,
+  );
 }
 
 /** A hosted module's controls by the first id each list names. */

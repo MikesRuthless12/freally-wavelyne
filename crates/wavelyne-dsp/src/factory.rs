@@ -363,7 +363,7 @@ fn base64(text: &str) -> Option<Vec<u8>> {
         }
         let mut word = 0u32;
         for c in &quad[..4 - pad] {
-            word = word << 6 | digit(*c)?;
+            word = (word << 6) | digit(*c)?;
         }
         word <<= 6 * pad;
         let three = word.to_be_bytes();
@@ -399,9 +399,8 @@ pub fn parse(id: &str, text: &str) -> Result<Library, FactoryError> {
                     raw.name
                 )));
             }
-            let state = base64(raw.state.trim()).ok_or_else(|| {
-                malformed(format!("{}: its state is not base64", raw.name))
-            })?;
+            let state = base64(raw.state.trim())
+                .ok_or_else(|| malformed(format!("{}: its state is not base64", raw.name)))?;
             vec![Part {
                 type_id: chain[0].clone(),
                 set: raw.set.into_iter().collect(),
@@ -569,17 +568,18 @@ mod tests {
 
     /// Bytes as padded base64, for the tests' own files.
     fn to_base64(bytes: &[u8]) -> String {
-        const ALPHABET: &[u8] =
-            b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
         let mut out = String::new();
         for chunk in bytes.chunks(3) {
             let word = chunk
                 .iter()
                 .enumerate()
-                .fold(0u32, |w, (at, b)| w | u32::from(*b) << (16 - 8 * at));
+                .fold(0u32, |w, (at, b)| w | (u32::from(*b) << (16 - 8 * at)));
             for at in 0..4 {
                 if at <= chunk.len() {
-                    out.push(char::from(ALPHABET[(word >> (18 - 6 * at)) as usize & 63]));
+                    out.push(char::from(
+                        ALPHABET[((word >> (18 - 6 * at)) & 63) as usize],
+                    ));
                 } else {
                     out.push('=');
                 }
@@ -637,8 +637,8 @@ mod tests {
             Err(FactoryError::Malformed { .. })
         ));
         // Base64 of a blob the device refuses: refused when it is built.
-        let refused = parse("wavetable", &file(&to_base64(b"OSWT\x09\x00\x00\x00")))
-            .expect("it parses");
+        let refused =
+            parse("wavetable", &file(&to_base64(b"OSWT\x09\x00\x00\x00"))).expect("it parses");
         assert!(matches!(
             refused.presets[0].parts[0].build("Data", 48_000.0, 512),
             Err(FactoryError::BadState { .. })

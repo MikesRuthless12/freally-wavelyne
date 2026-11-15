@@ -76,9 +76,17 @@ export function matrix(slots) {
     const amount = s.amount;
     if (!(amount >= -1 && amount <= 1)) throw new Error(`matrix amount ${amount}`);
     if (s.bipolar && s.unipolar) throw new Error('a slot is bipolar or unipolar, not both');
-    w.u16(s.source).u16(s.destination).f32(amount).f32(s.curve ?? 0).u16(s.aux ?? 0);
+    w.u16(s.source)
+      .u16(s.destination)
+      .f32(amount)
+      .f32(s.curve ?? 0)
+      .u16(s.aux ?? 0);
     const flags = (s.bipolar ? 1 : 0) | (s.unipolar ? 2 : 0) | (s.rectify ? 8 : 0);
-    w.u8(flags).f32(0).f32(s.rise ?? 0).f32(s.fall ?? 0).u8(s.quantize ?? 0);
+    w.u8(flags)
+      .f32(0)
+      .f32(s.rise ?? 0)
+      .f32(s.fall ?? 0)
+      .u8(s.quantize ?? 0);
   }
   return w.out;
 }
@@ -94,7 +102,9 @@ export function matrix(slots) {
 /** @param {Bytes} w @param {Module} m */
 function writeModule(w, m) {
   if (!/^[A-Za-z0-9_.@-]{1,64}$/.test(m.kind)) throw new Error(`module kind ${m.kind}`);
-  w.u8(m.kind.length).ascii(m.kind).u8(m.on === false ? 0 : 1);
+  w.u8(m.kind.length)
+    .ascii(m.kind)
+    .u8(m.on === false ? 0 : 1);
   w.u16(m.controls.length);
   for (const v of m.controls) w.f64(v);
   w.u32(0); // no device data
@@ -140,7 +150,12 @@ export function samples(oscillators) {
   const w = new Bytes().u8(1);
   for (const o of oscillators) {
     const layout = { ...DEFAULT_LAYOUT, ...(o?.layout ?? {}) };
-    w.u8(0).f32(o?.root ?? 60).f32(0).f32(0).f32(0).f32(1);
+    w.u8(0)
+      .f32(o?.root ?? 60)
+      .f32(0)
+      .f32(0)
+      .f32(0)
+      .f32(1);
     w.u16(0);
     const id = o?.instrument ?? '';
     if (!/^[\x20-\x7e]{0,128}$/.test(id)) throw new Error(`instrument id ${id}`);

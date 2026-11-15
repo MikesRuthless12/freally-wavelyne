@@ -37,7 +37,10 @@ export function fromLibrary(name, v) {
   if (v.sustained) {
     // ⛔ A held note holds: the zone's steady middle loops until the key is let go, then its
     // own release plays.
-    p.v('osc1_loop_mode', 'Until Release').v('osc1_loop_start', 30).v('osc1_loop_end', 60).v('osc1_loop_crossfade', 40);
+    p.v('osc1_loop_mode', 'Until Release')
+      .v('osc1_loop_start', 30)
+      .v('osc1_loop_end', 60)
+      .v('osc1_loop_crossfade', 40);
   }
   if (v.semi) p.v('osc1_semi', v.semi);
   // ⚠ The synth layer is always present, at its level (zero leaves it to the Layer macro).
@@ -52,7 +55,12 @@ export function fromLibrary(name, v) {
   });
   if (v.sub) p.sub({ shape: 'Sine', octave: -1, level: v.sub, route: 'Direct' });
   if (v.air) p.noise({ type: 'Pink', level: v.air, route: 'Filter 1' });
-  p.filter(1, { type: v.ftype ?? 'Low Pass 12', cutoff: v.cut ?? 6000, resonance: v.res ?? 5, key_track: 30 });
+  p.filter(1, {
+    type: v.ftype ?? 'Low Pass 12',
+    cutoff: v.cut ?? 6000,
+    resonance: v.res ?? 5,
+    key_track: 30,
+  });
   if (v.oneShot) {
     // ⛔ A hit plays its whole length however short the key: held, then let go.
     amp(p, 0, 100, 100, v.r ?? 1500, { mode: 'One Shot', hold: v.oneShot });
@@ -75,9 +83,22 @@ export function fromLibrary(name, v) {
     ],
     v.character ?? 25,
   );
-  p.macro(2, 'Tone', [['filter1_cutoff', 0.25], ['filter1_resonance', 0.1]], 0);
+  p.macro(
+    2,
+    'Tone',
+    [
+      ['filter1_cutoff', 0.25],
+      ['filter1_resonance', 0.1],
+    ],
+    0,
+  );
   p.macro(3, 'Layer', [['osc2_level', 0.5]], 0);
-  p.macro(4, v.tremolo ? 'Tremolo' : 'Movement', [{ aux: ['lfo1', moveTo, v.tremolo ? 0.3 : 0.08] }], 0);
+  p.macro(
+    4,
+    v.tremolo ? 'Tremolo' : 'Movement',
+    [{ aux: ['lfo1', moveTo, v.tremolo ? 0.3 : 0.08] }],
+    0,
+  );
   p.macro(5, 'Attack', [['env1_attack', 0.25]], 0);
   p.macro(6, 'Release', [['env1_release', 0.3]], 0);
   p.macro(7, 'Drive', [route(p, dr, ['mix', 'wet', 'dry_wet'], 0.7)], 0);

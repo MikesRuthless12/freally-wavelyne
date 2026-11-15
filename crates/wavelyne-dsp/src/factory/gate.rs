@@ -635,9 +635,11 @@ mod tests {
             (INSTRUMENT_LUFS - WINDOW_LU, INSTRUMENT_LUFS + WINDOW_LU)
         );
         let notes = phrase::notes_of(library.category);
-        let plays =
-            render_playing(&dry, notes, &library.presets[0], RATE).expect("it renders");
-        assert!(!clean(&plays).contains(&Finding::Silent), "the default patch plays");
+        let plays = render_playing(&dry, notes, &library.presets[0], RATE).expect("it renders");
+        assert!(
+            !clean(&plays).contains(&Finding::Silent),
+            "the default patch plays"
+        );
         assert!(lufs(&plays, RATE) > -40.0, "{} LUFS", lufs(&plays, RATE));
         let findings = check(&library, RATE);
         assert!(

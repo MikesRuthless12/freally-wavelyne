@@ -63,7 +63,11 @@ function choiceOf(param, label) {
 /** A control's value, checked. */
 function checked(param, value) {
   const v =
-    typeof value === 'boolean' ? Number(value) : param.choices.length > 0 ? choiceOf(param, value) : value;
+    typeof value === 'boolean'
+      ? Number(value)
+      : param.choices.length > 0
+        ? choiceOf(param, value)
+        : value;
   if (!Number.isFinite(v) || v < param.min || v > param.max) {
     throw new Error(`${param.id} = ${value} is outside ${param.min} … ${param.max}`);
   }
@@ -103,19 +107,27 @@ export class Patch {
     if ((m = /^osc([123])_(.+)$/.exec(id))) {
       const [, n, field] = m;
       if (!on(`osc${n}_on`)) return false;
-      const kind = CONTROLS.params.find((p) => p.id === `osc${n}_kind`).choices[this.get(`osc${n}_kind`)];
-      const table = CONTROLS.params.find((p) => p.id === `osc${n}_table`).choices[this.get(`osc${n}_table`)];
+      const kind = CONTROLS.params.find((p) => p.id === `osc${n}_kind`).choices[
+        this.get(`osc${n}_kind`)
+      ];
+      const table = CONTROLS.params.find((p) => p.id === `osc${n}_table`).choices[
+        this.get(`osc${n}_table`)
+      ];
       if (field === 'position') {
         if (kind === 'Multisample') return false;
         if (kind === 'Spectral') {
-          const src = CONTROLS.params.find((p) => p.id === `osc${n}_spectral_source`).choices[this.get(`osc${n}_spectral_source`)];
+          const src = CONTROLS.params.find((p) => p.id === `osc${n}_spectral_source`).choices[
+            this.get(`osc${n}_spectral_source`)
+          ];
           return src === 'Harmonics' || !['Saw', 'Square'].includes(table);
         }
         return !['Saw', 'Square', 'From File'].includes(table);
       }
-      if (['detune', 'blend', 'width', 'position_spread', 'warp_spread'].includes(field)) return this.get(`osc${n}_unison`) > 1;
+      if (['detune', 'blend', 'width', 'position_spread', 'warp_spread'].includes(field))
+        return this.get(`osc${n}_unison`) > 1;
       if ((m = /^warp([12])_amount$/.exec(field))) return this.get(`osc${n}_warp${m[1]}`) !== 0;
-      if ((m = /^spectral_warp([12])_amount$/.exec(field))) return kind === 'Spectral' && this.get(`osc${n}_spectral_warp${m[1]}`) !== 0;
+      if ((m = /^spectral_warp([12])_amount$/.exec(field)))
+        return kind === 'Spectral' && this.get(`osc${n}_spectral_warp${m[1]}`) !== 0;
       return true;
     }
     if ((m = /^filter([12])_(.+)$/.exec(id))) return on(`filter${m[1]}_on`);
@@ -124,7 +136,8 @@ export class Patch {
     if ((m = /^env([1-4])_(.+)$/.exec(id))) {
       const n = Number(m[1]);
       if (n > 1 && !this.slots.some((s) => s.source === n || s.aux === n)) return false;
-      if (m[2] === 'decay' && n === 1) return this.get('env1_sustain') < 100 || this.get('env1_mode') === 1;
+      if (m[2] === 'decay' && n === 1)
+        return this.get('env1_sustain') < 100 || this.get('env1_mode') === 1;
       return true;
     }
     if ((m = /^lfo(10|[1-9])_/.exec(id))) {
@@ -171,7 +184,8 @@ export class Patch {
   widthRoutes(chorusAt, amount = 0.3) {
     const routes = [];
     for (const n of [1, 2, 3]) {
-      if (this.live(`osc${n}_detune`)) routes.push([`osc${n}_detune`, amount], [`osc${n}_width`, 0.2]);
+      if (this.live(`osc${n}_detune`))
+        routes.push([`osc${n}_detune`, amount], [`osc${n}_width`, 0.2]);
     }
     if (routes.length > 0) return routes;
     const at = chorusAt ?? this.addChorus();
@@ -208,15 +222,26 @@ export class Patch {
   deadMacroRoutes() {
     const dead = [];
     for (const slot of this.slots) {
-      const macro = slot.source >= 24 && slot.source <= 31 ? slot.source - 23 : slot.aux >= 24 && slot.aux <= 31 ? slot.aux - 23 : 0;
+      const macro =
+        slot.source >= 24 && slot.source <= 31
+          ? slot.source - 23
+          : slot.aux >= 24 && slot.aux <= 31
+            ? slot.aux - 23
+            : 0;
       if (!macro) continue;
       const id = CONTROLS.params[slot.destination].id;
       if (!this.live(id)) dead.push(`macro${macro} → ${id}`);
     }
     for (let n = 1; n <= 8; n++) {
       const moves =
-        this.slots.some((s) => (s.source === 23 + n || s.aux === 23 + n) && this.live(CONTROLS.params[s.destination].id)) ||
-        this.racks.some((chain) => chain.some((m) => (m.routes ?? []).some((r) => r.source === n - 1)));
+        this.slots.some(
+          (s) =>
+            (s.source === 23 + n || s.aux === 23 + n) &&
+            this.live(CONTROLS.params[s.destination].id),
+        ) ||
+        this.racks.some((chain) =>
+          chain.some((m) => (m.routes ?? []).some((r) => r.source === n - 1)),
+        );
       if (!moves) dead.push(`macro${n} moves nothing`);
     }
     return dead;
@@ -250,21 +275,24 @@ export class Patch {
   /** The sub: `sub_<field>`. */
   sub(fields) {
     this.v('sub_on', fields.on ?? true);
-    for (const [key, value] of Object.entries(fields)) if (key !== 'on') this.v(`sub_${key}`, value);
+    for (const [key, value] of Object.entries(fields))
+      if (key !== 'on') this.v(`sub_${key}`, value);
     return this;
   }
 
   /** The noise: `noise_<field>`. */
   noise(fields) {
     this.v('noise_on', fields.on ?? true);
-    for (const [key, value] of Object.entries(fields)) if (key !== 'on') this.v(`noise_${key}`, value);
+    for (const [key, value] of Object.entries(fields))
+      if (key !== 'on') this.v(`noise_${key}`, value);
     return this;
   }
 
   /** Filter `n` (1–2): `filterN_<field>`; `on` defaults to true. */
   filter(n, fields) {
     this.v(`filter${n}_on`, fields.on ?? true);
-    for (const [key, value] of Object.entries(fields)) if (key !== 'on') this.v(`filter${n}_${key}`, value);
+    for (const [key, value] of Object.entries(fields))
+      if (key !== 'on') this.v(`filter${n}_${key}`, value);
     return this;
   }
 
@@ -320,7 +348,11 @@ export class Patch {
         const param = unit.byId.get(route.control);
         if (!param) throw new Error(`${module.kind} has no control ${route.control}`);
         module.routes = module.routes ?? [];
-        module.routes.push({ control: unit.params.indexOf(param), source: n - 1, amount: route.amount });
+        module.routes.push({
+          control: unit.params.indexOf(param),
+          source: n - 1,
+          amount: route.amount,
+        });
         any = true;
       }
     }
@@ -340,7 +372,8 @@ export class Patch {
     const values = unit.params.map((p) => p.default);
     for (const [id, value] of Object.entries(controls)) {
       const param = unit.byId.get(id);
-      if (!param) throw new Error(`${kind} has no control ${id} (${[...unit.byId.keys()].join(', ')})`);
+      if (!param)
+        throw new Error(`${kind} has no control ${id} (${[...unit.byId.keys()].join(', ')})`);
       values[unit.params.indexOf(param)] = checked(param, value);
     }
     this.racks[chain].push({ kind, controls: values, routes: [] });
