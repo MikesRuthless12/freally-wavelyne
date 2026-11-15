@@ -1,0 +1,630 @@
+# ⛔ Wavelyne Echo Reverb's factory library (TASK-653; the gate: TASK-604, crate::factory::gate). Its bar (50) is provisional: see the register's supermassive row.
+# ⚠ Written by scripts/presets/m13a-libraries.mjs from its table in scripts/presets/m13a/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "echo_reverb"
+category = "vocal"
+
+[[preset]]
+name = "Quick Cloud Vocal"
+tags = { type = ["cloud", "vocal"], genre = ["pop"], character = ["soft"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+delay = 120.0
+feedback = 45.0
+density = 80.0
+mix = 25.0
+
+[[preset]]
+name = "Quick Cloud Snare"
+tags = { type = ["cloud", "snare"], genre = ["indie"], character = ["smeared"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+delay = 60.0
+feedback = 55.0
+density = 90.0
+warp = 70.0
+mix = 30.0
+high_cut = 7000.0
+
+[[preset]]
+name = "Rising Cloud Lead"
+tags = { type = ["cloud", "lead"], genre = ["synthwave"], character = ["rising"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+delay = 200.0
+feedback = 60.0
+density = 75.0
+mix = 30.0
+
+[[preset]]
+name = "Rising Cloud Dark"
+tags = { type = ["cloud", "pad"], genre = ["ambient"], character = ["dark"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+delay = 300.0
+feedback = 70.0
+colour = 2.0
+high_cut = 4000.0
+mix = 35.0
+
+[[preset]]
+name = "Wide Cloud Keys"
+tags = { type = ["cloud", "keys"], genre = ["chillwave"], character = ["wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+delay = 180.0
+feedback = 55.0
+width = 100.0
+mix = 30.0
+
+[[preset]]
+name = "Wide Cloud Narrow Sides"
+tags = { type = ["cloud", "guitar"], genre = ["shoegaze"], character = ["swirling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Mod Depth", param = "mod_depth" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+delay = 250.0
+feedback = 65.0
+width = -60.0
+mod_depth = 60.0
+mix = 32.0
+
+[[preset]]
+name = "Slow Wash Pad"
+tags = { type = ["wash", "pad"], genre = ["ambient"], character = ["washed"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+delay = 400.0
+feedback = 75.0
+density = 85.0
+mix = 35.0
+
+[[preset]]
+name = "Slow Wash Piano"
+tags = { type = ["wash", "piano"], genre = ["neo-classical"], character = ["gentle"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+delay = 250.0
+feedback = 60.0
+colour = 1.0
+mix = 28.0
+
+[[preset]]
+name = "Long Haze Strings"
+tags = { type = ["wash", "strings"], genre = ["cinematic"], character = ["hazy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Mod Depth", param = "mod_depth" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+delay = 600.0
+feedback = 80.0
+mod_depth = 50.0
+mix = 32.0
+
+[[preset]]
+name = "Long Haze Lo-Fi"
+tags = { type = ["wash", "keys"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+delay = 350.0
+feedback = 70.0
+colour = 3.0
+high_cut = 2500.0
+low_cut = 200.0
+mix = 35.0
+
+[[preset]]
+name = "Endless Bloom Drone"
+tags = { type = ["wash", "drone"], genre = ["drone"], character = ["endless"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+delay = 800.0
+feedback = 92.0
+density = 95.0
+mix = 30.0
+
+[[preset]]
+name = "Endless Bloom Choir"
+tags = { type = ["wash", "choir"], genre = ["sacred"], character = ["blooming"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Swell", param = "swell" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+delay = 500.0
+feedback = 85.0
+swell = 60.0
+mix = 32.0
+
+[[preset]]
+name = "Scattered Echoes"
+tags = { type = ["echoes", "vocal"], genre = ["electronic"], character = ["scattered"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+delay = 300.0
+feedback = 50.0
+density = 30.0
+mix = 28.0
+
+[[preset]]
+name = "Scatter Percussion"
+tags = { type = ["echoes", "percussion"], genre = ["idm"], character = ["glitchy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 6.0
+delay = 140.0
+feedback = 60.0
+density = 10.0
+warp = 90.0
+mix = 30.0
+
+[[preset]]
+name = "Echo Cluster Lead"
+tags = { type = ["echoes", "lead"], genre = ["trance"], character = ["clustered"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+sync = 5.0
+feedback = 55.0
+density = 40.0
+mix = 28.0
+
+[[preset]]
+name = "Echo Cluster Dotted"
+tags = { type = ["echoes", "guitar"], genre = ["post-rock"], character = ["dotted"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 7.0
+sync = 3.0
+dotted = 1.0
+feedback = 60.0
+mix = 30.0
+
+[[preset]]
+name = "Long Repeats Quarter"
+tags = { type = ["echoes", "vocal"], genre = ["pop"], character = ["repeating"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+sync = 5.0
+feedback = 50.0
+density = 50.0
+mix = 26.0
+
+[[preset]]
+name = "Long Repeats Dark Dub"
+tags = { type = ["echoes", "snare"], genre = ["dub"], character = ["dark"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 8.0
+sync = 6.0
+feedback = 70.0
+colour = 3.0
+high_cut = 2200.0
+low_cut = 300.0
+mix = 30.0
+
+[[preset]]
+name = "Longer Repeats Half"
+tags = { type = ["echoes", "synth"], genre = ["ambient"], character = ["spacious"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 9.0
+sync = 6.0
+feedback = 65.0
+density = 60.0
+mix = 28.0
+
+[[preset]]
+name = "Longer Repeats Bar"
+tags = { type = ["echoes", "pad"], genre = ["cinematic"], character = ["slow"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 9.0
+sync = 7.0
+feedback = 70.0
+density = 70.0
+mix = 30.0
+
+[[preset]]
+name = "Uneven Pattern Pluck"
+tags = { type = ["echoes", "pluck"], genre = ["house"], character = ["syncopated"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 10.0
+sync = 3.0
+feedback = 55.0
+density = 35.0
+mix = 28.0
+
+[[preset]]
+name = "Uneven Pattern Triplet"
+tags = { type = ["echoes", "percussion"], genre = ["afrobeat"], character = ["rolling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 10.0
+sync = 2.0
+feedback = 50.0
+density = 25.0
+mix = 28.0
+
+[[preset]]
+name = "Small Pattern Tight"
+tags = { type = ["echoes", "vocal"], genre = ["r&b"], character = ["tight"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 11.0
+delay = 90.0
+feedback = 40.0
+density = 45.0
+mix = 22.0
+
+[[preset]]
+name = "Small Pattern Sixteenths"
+tags = { type = ["echoes", "hats"], genre = ["techno"], character = ["busy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 11.0
+sync = 1.0
+feedback = 55.0
+density = 20.0
+mix = 25.0
+
+[[preset]]
+name = "Grow Behind Vocal"
+tags = { type = ["grow", "vocal"], genre = ["ballad"], character = ["swelling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Swell", param = "swell" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 12.0
+delay = 200.0
+feedback = 60.0
+swell = 40.0
+mix = 28.0
+
+[[preset]]
+name = "Grow Into Light"
+tags = { type = ["grow", "pad"], genre = ["ambient"], character = ["luminous"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 12.0
+delay = 350.0
+feedback = 72.0
+colour = 0.0
+mix = 32.0
+
+[[preset]]
+name = "Grow Large Hall"
+tags = { type = ["grow", "strings"], genre = ["orchestral"], character = ["expanding"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 13.0
+delay = 500.0
+feedback = 78.0
+density = 85.0
+mix = 30.0
+
+[[preset]]
+name = "Grow Large Dark"
+tags = { type = ["grow", "drone"], genre = ["dark ambient"], character = ["ominous"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 13.0
+delay = 700.0
+feedback = 85.0
+colour = 3.0
+high_cut = 3000.0
+mix = 32.0
+
+[[preset]]
+name = "Echo Into Space Quarter"
+tags = { type = ["echo into space", "vocal"], genre = ["pop"], character = ["trailing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 14.0
+sync = 5.0
+feedback = 55.0
+mix = 26.0
+
+[[preset]]
+name = "Echo Into Space Through"
+tags = { type = ["echo into space", "guitar"], genre = ["indie"], character = ["blurred"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 14.0
+delay = 380.0
+feedback = 60.0
+predelay_feedback = 40.0
+echo_path = 1.0
+mix = 28.0
+
+[[preset]]
+name = "Echo Into Space Wide"
+tags = { type = ["echo into space", "synth"], genre = ["synthwave"], character = ["wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 15.0
+sync = 3.0
+dotted = 1.0
+feedback = 60.0
+mix = 28.0
+
+[[preset]]
+name = "Echo Into Space Mono In"
+tags = { type = ["echo into space", "lead"], genre = ["edm"], character = ["focused"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 15.0
+delay = 260.0
+feedback = 55.0
+mono_input = 1.0
+mix = 26.0
+
+[[preset]]
+name = "Ping-Pong Room Eighths"
+tags = { type = ["echo into space", "keys"], genre = ["pop"], character = ["bouncing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 16.0
+sync = 3.0
+feedback = 50.0
+density = 30.0
+mix = 26.0
+
+[[preset]]
+name = "Ping-Pong Room Dark"
+tags = { type = ["echo into space", "snare"], genre = ["trip-hop"], character = ["bouncing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 16.0
+sync = 4.0
+feedback = 60.0
+colour = 2.0
+high_cut = 3500.0
+mix = 28.0
+
+[[preset]]
+name = "Fourfold Long Echo"
+tags = { type = ["echo into space", "vocal"], genre = ["dub"], character = ["long"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 17.0
+delay = 150.0
+feedback = 55.0
+density = 20.0
+mix = 26.0
+
+[[preset]]
+name = "Fourfold Cascade"
+tags = { type = ["echo into space", "pad"], genre = ["ambient"], character = ["cascading"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 17.0
+delay = 300.0
+feedback = 70.0
+density = 60.0
+warp = 60.0
+mix = 30.0
+
+[[preset]]
+name = "Deep Hall Vocal"
+tags = { type = ["hall", "vocal"], genre = ["soul"], character = ["deep"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 18.0
+delay = 220.0
+feedback = 65.0
+density = 85.0
+mix = 25.0
+
+[[preset]]
+name = "Deep Hall Cinematic"
+tags = { type = ["hall", "strings"], genre = ["cinematic"], character = ["vast"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 18.0
+delay = 450.0
+feedback = 82.0
+density = 95.0
+mix = 30.0
+
+[[preset]]
+name = "Grain Room Texture"
+tags = { type = ["room", "guitar"], genre = ["experimental"], character = ["grainy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Mod Depth", param = "mod_depth" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 19.0
+delay = 80.0
+feedback = 50.0
+mod_depth = 70.0
+mod_rate = 3.0
+mix = 26.0
+
+[[preset]]
+name = "Grain Room Small"
+tags = { type = ["room", "vocal"], genre = ["lo-fi"], character = ["textured"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 19.0
+delay = 40.0
+feedback = 35.0
+density = 60.0
+mix = 22.0
+
+[[preset]]
+name = "Clear Space Vocal"
+tags = { type = ["space", "vocal"], genre = ["pop"], character = ["clear"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 20.0
+delay = 180.0
+feedback = 55.0
+mix = 24.0
+
+[[preset]]
+name = "Clear Space Wide Pad"
+tags = { type = ["space", "pad"], genre = ["ambient"], character = ["open"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 20.0
+delay = 400.0
+feedback = 75.0
+width = 100.0
+mix = 30.0
+
+[[preset]]
+name = "Clean Hall Piano"
+tags = { type = ["hall", "piano"], genre = ["classical"], character = ["clean"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 21.0
+delay = 250.0
+feedback = 62.0
+density = 80.0
+mix = 25.0
+
+[[preset]]
+name = "Clean Hall Long"
+tags = { type = ["hall", "choir"], genre = ["sacred"], character = ["long"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 21.0
+delay = 500.0
+feedback = 80.0
+density = 90.0
+mix = 28.0
+
+[[preset]]
+name = "Octave Shimmer Pad"
+tags = { type = ["shimmer", "pad"], genre = ["ambient"], character = ["shimmering"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Shimmer", param = "shimmer" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 5.0
+delay = 450.0
+feedback = 80.0
+shimmer_mode = 1.0
+shimmer = 45.0
+shimmer_pitch = 12.0
+mix = 30.0
+
+[[preset]]
+name = "Fifth Shimmer Keys"
+tags = { type = ["shimmer", "keys"], genre = ["cinematic"], character = ["glowing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Shimmer", param = "shimmer" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+delay = 300.0
+feedback = 70.0
+shimmer_mode = 3.0
+shimmer = 40.0
+shimmer_pitch = 7.0
+mix = 28.0
+
+[[preset]]
+name = "Octave Down Shimmer"
+tags = { type = ["shimmer", "guitar"], genre = ["post-rock"], character = ["heavy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Shimmer", param = "shimmer" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 18.0
+delay = 350.0
+feedback = 72.0
+shimmer_mode = 1.0
+shimmer = 40.0
+shimmer_pitch = -12.0
+mix = 28.0
+
+[[preset]]
+name = "Both Ways Shimmer"
+tags = { type = ["shimmer", "synth"], genre = ["ambient"], character = ["iridescent"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Shimmer", param = "shimmer" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+delay = 280.0
+feedback = 75.0
+shimmer_mode = 4.0
+shimmer = 50.0
+shimmer_pitch = 12.0
+mix = 30.0
+
+[[preset]]
+name = "Two Octave Sparkle"
+tags = { type = ["shimmer", "vocal"], genre = ["dream pop"], character = ["sparkling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Shimmer", param = "shimmer" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+delay = 500.0
+feedback = 70.0
+shimmer_mode = 3.0
+shimmer = 35.0
+shimmer_pitch = 24.0
+mix = 26.0
+
+[[preset]]
+name = "Shimmer Behind Pre-Delay"
+tags = { type = ["shimmer", "vocal"], genre = ["worship"], character = ["heavenly"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "delay" }, { label = "Feedback", param = "feedback" }, { label = "Density", param = "density" }, { label = "Warp", param = "warp" }, { label = "Shimmer", param = "shimmer" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 21.0
+delay = 400.0
+feedback = 75.0
+shimmer_mode = 1.0
+shimmer = 40.0
+predelay = 120.0
+mix = 28.0

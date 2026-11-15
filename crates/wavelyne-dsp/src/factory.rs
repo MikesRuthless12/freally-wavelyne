@@ -76,6 +76,18 @@ pub const FILES: &[(&str, &str)] = &[
         "transient_shaper",
         include_str!("../presets/transient_shaper.toml"),
     ),
+    // ⛔ Phase M13 (TASK-653): scripts/presets/m13a-libraries.mjs writes these eleven.
+    ("tape", include_str!("../presets/tape.toml")),
+    ("clipper", include_str!("../presets/clipper.toml")),
+    ("chorus", include_str!("../presets/chorus.toml")),
+    ("phaser", include_str!("../presets/phaser.toml")),
+    ("flanger", include_str!("../presets/flanger.toml")),
+    ("filter", include_str!("../presets/filter.toml")),
+    ("voice_changer", include_str!("../presets/voice_changer.toml")),
+    ("reverb", include_str!("../presets/reverb.toml")),
+    ("plate", include_str!("../presets/plate.toml")),
+    ("room", include_str!("../presets/room.toml")),
+    ("echo_reverb", include_str!("../presets/echo_reverb.toml")),
 ];
 
 /// What can be wrong with a library.
