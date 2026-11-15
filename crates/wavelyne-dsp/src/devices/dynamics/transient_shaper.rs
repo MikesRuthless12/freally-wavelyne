@@ -53,10 +53,10 @@
 
 use super::gate::linked;
 use super::{transient_shaper, Sidechain};
+use crate::crossover::{Slope, Tree, MAX_BANDS as SPLIT_BANDS};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::envelope::{Detection, Follower};
-use crate::filter::LinkwitzRiley;
 use crate::level;
 use crate::stft::Stft;
 
@@ -148,8 +148,8 @@ const OVERLAPS: [usize; 3] = [4, 8, 16];
 const MAX_BANDS: usize = 4;
 /// The crossovers that takes.
 const CROSSOVERS: usize = MAX_BANDS - 1;
-/// Each crossover is LR4.
-const SECTIONS: usize = 2;
+/// ⛔ Each crossover is LR4, on the crate's one crossover tree (`crate::crossover`).
+const SLOPE: Slope = Slope::TwentyFour;
 /// ⛔ The smallest ratio between two crossovers — clamped, so dragging one past the next stops.
 const MIN_SPREAD: f64 = 1.05;
 /// ⛔ How far over the slow envelope a rise must go to count at 0 % sensitivity, in dB.
@@ -403,77 +403,34 @@ impl ShaperLane {
     }
 }
 
-/// ⛔ **The crossover tree for one channel**, as `Wavelyne Multiband` builds its own: cascaded
-/// LR4 splits, the lower bands put through the all-passes of the corners they skipped, so the
-/// bands sum flat.
+/// ⛔ **The crossover tree for one channel** — the crate's one (`crate::crossover::Tree`,
+/// `Wavelyne Multiband`'s and `Wavelyne Limiter`'s): cascaded LR4 splits, the lower bands put
+/// through the all-passes of the corners they skipped, so the bands sum flat. ⚠ One band is no
+/// split at all: the input itself, to the bit (the old wideband shaper).
 #[derive(Clone, Debug, Default)]
 struct Split {
-    /// The splits, in cascade order.
-    splits: [LinkwitzRiley; CROSSOVERS],
-    /// The corrections: band 1 at the second corner, band 1 at the third, band 2 at the third.
-    correctors: [LinkwitzRiley; CROSSOVERS],
+    /// The tree.
+    tree: Tree,
 }
 
 impl Split {
-    /// A tree at `corners`.
-    fn new(corners: [f64; CROSSOVERS], sample_rate: f64) -> Self {
-        Self {
-            splits: core::array::from_fn(|i| LinkwitzRiley::new(corners[i], SECTIONS, sample_rate)),
-            correctors: [
-                LinkwitzRiley::new(corners[1], SECTIONS, sample_rate),
-                LinkwitzRiley::new(corners[2], SECTIONS, sample_rate),
-                LinkwitzRiley::new(corners[2], SECTIONS, sample_rate),
-            ],
-        }
-    }
-
-    /// Move the corners, keeping the state.
-    fn retune(&mut self, corners: [f64; CROSSOVERS], sample_rate: f64) {
-        for (split, corner) in self.splits.iter_mut().zip(corners) {
-            split.set_frequency(corner, sample_rate);
-        }
-        self.correctors[0].set_frequency(corners[1], sample_rate);
-        self.correctors[1].set_frequency(corners[2], sample_rate);
-        self.correctors[2].set_frequency(corners[2], sample_rate);
+    /// ⛔ Lay `bands` bands in at `corners` — the state kept when only a corner moved; a different
+    /// band count starts the tree from silence (the tree's own rule).
+    fn design(&mut self, corners: [f64; CROSSOVERS], bands: usize, sample_rate: f64) {
+        let used = bands.clamp(1, MAX_BANDS) - 1;
+        self.tree.design(&corners[..used], SLOPE, sample_rate);
     }
 
     /// Empty it.
     fn reset(&mut self) {
-        for filter in self.splits.iter_mut().chain(self.correctors.iter_mut()) {
-            filter.reset();
-        }
+        self.tree.reset();
     }
 
-    /// ⚠ An LR crossover's two halves added back together is an all-pass at its corner.
-    fn all_pass(filter: &mut LinkwitzRiley, input: f64) -> f64 {
-        let (low, high) = filter.split(input);
-        low + high
-    }
-
-    /// ⛔ One sample into `bands` bands that sum back to it (in magnitude).
-    fn split(&mut self, input: f64, bands: usize) -> [f64; MAX_BANDS] {
-        match bands {
-            0 | 1 => [input, 0.0, 0.0, 0.0],
-            2 => {
-                let (low, high) = self.splits[0].split(input);
-                [low, high, 0.0, 0.0]
-            }
-            3 => {
-                let (low, rest) = self.splits[0].split(input);
-                let (mid, high) = self.splits[1].split(rest);
-                let low = Self::all_pass(&mut self.correctors[0], low);
-                [low, mid, high, 0.0]
-            }
-            _ => {
-                let (low, rest) = self.splits[0].split(input);
-                let (mid_low, rest) = self.splits[1].split(rest);
-                let (mid_high, high) = self.splits[2].split(rest);
-                let low = Self::all_pass(&mut self.correctors[0], low);
-                let low = Self::all_pass(&mut self.correctors[1], low);
-                let mid_low = Self::all_pass(&mut self.correctors[2], mid_low);
-                [low, mid_low, mid_high, high]
-            }
-        }
+    /// ⛔ One sample into the bands it was laid in with, which sum back to it (in magnitude).
+    fn split(&mut self, input: f64) -> [f64; MAX_BANDS] {
+        let mut out = [0.0; SPLIT_BANDS];
+        self.tree.split(input, &mut out);
+        core::array::from_fn(|band| out[band])
     }
 }
 
@@ -1076,25 +1033,13 @@ impl TransientShaper {
     ) {
         let rate = block.context.sample_rate;
         let corners = self.corners();
-        match self.corners {
-            Some((was, at)) if at == rate && was == corners => {}
-            Some((_, at)) if at == rate => {
-                for split in &mut self.split {
-                    split.retune(corners, rate);
-                }
-            }
-            _ => {
-                for split in &mut self.split {
-                    *split = Split::new(corners, rate);
-                }
-            }
-        }
-        self.corners = Some((corners, rate));
-        if bands != self.last_bands {
-            // ⚠ A different tree starts empty rather than with another's state.
+        if self.corners != Some((corners, rate)) || bands != self.last_bands {
+            // ⚠ A different band count starts the tree empty rather than with another's state;
+            // a corner moved keeps it, so a drag does not click.
             for split in &mut self.split {
-                split.reset();
+                split.design(corners, bands, rate);
             }
+            self.corners = Some((corners, rate));
             self.last_bands = bands;
         }
         let laws: [ShapeLaw; MAX_BANDS] = core::array::from_fn(|band| self.law(band, bands, rate));
@@ -1115,8 +1060,8 @@ impl TransientShaper {
             let inputs = [left[index], right[index]];
             let shaped_in = if mid_side { encode(inputs) } else { inputs };
             let parts = [
-                self.split[0].split(shaped_in[0], bands),
-                self.split[1].split(shaped_in[1], bands),
+                self.split[0].split(shaped_in[0]),
+                self.split[1].split(shaped_in[1]),
             ];
             let mut wet = [0.0_f64; CHANNELS];
             let mut dry = [0.0_f64; CHANNELS];
@@ -1233,8 +1178,13 @@ impl StockDevice for TransientShaper {
         self.lanes = [[ShaperLane::new(sample_rate); CHANNELS]; MAX_BANDS];
         self.sidechain.set(20.0, None, sample_rate);
         let corners = self.corners();
-        self.split = core::array::from_fn(|_| Split::new(corners, sample_rate));
+        let bands = self.bands();
+        for split in &mut self.split {
+            split.design(corners, bands, sample_rate);
+            split.reset();
+        }
         self.corners = Some((corners, sample_rate));
+        self.last_bands = bands;
         for path in &mut self.dry {
             path.prepare(WINDOWS[WINDOWS.len() - 1] + 1);
         }

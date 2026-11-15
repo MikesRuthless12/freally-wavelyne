@@ -172,13 +172,21 @@ impl FirstOrder {
 
 /// ⛔ **One crossover**: a low half and a high half that sum to an all-pass (or, at 6 dB/oct, to the
 /// input). Fixed arrays, so nothing allocates and it is `Copy`.
+///
+/// ⚠ **The first section of both halves is one filter.** Each half is a list of state variable
+/// sections at the same corner and Q's, and a state variable filter hands its low and its high
+/// at once — so the first low-pass and the first high-pass, fed the same input, are one section
+/// read twice (`Wavelyne Limiter`'s measured saving, TASK-624: three sections a split at 24
+/// dB/oct where four did the same, and the same bits it had).
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Crossover {
-    /// The low half's sections.
-    low: [Svf; MAX_SECTIONS],
+    /// The first section, both halves': its low tap and its high tap.
+    shared: Svf,
+    /// The low half's other sections.
+    low: [Svf; MAX_SECTIONS - 1],
     /// The high half's.
-    high: [Svf; MAX_SECTIONS],
-    /// How many of each are in use. ⚠ Zero is the first-order pair.
+    high: [Svf; MAX_SECTIONS - 1],
+    /// How many sections each half has, the shared one counted. ⚠ Zero is the first-order pair.
     sections: usize,
     /// The first-order pair's low-pass.
     first: FirstOrder,
@@ -199,14 +207,20 @@ impl Crossover {
         self.sections = count;
         self.invert = slope.inverts();
         self.first.set(corner_hz, sample_rate);
-        for (index, q) in qs.iter().take(count).enumerate() {
-            self.low[index].set(Band::low_pass(corner_hz, *q), sample_rate);
-            self.high[index].set(Band::high_pass(corner_hz, *q), sample_rate);
+        if count > 0 {
+            // ⚠ Its own mode is never read: the split takes its taps.
+            self.shared
+                .set(Band::low_pass(corner_hz, qs[0]), sample_rate);
+        }
+        for (index, q) in qs.iter().take(count).enumerate().skip(1) {
+            self.low[index - 1].set(Band::low_pass(corner_hz, *q), sample_rate);
+            self.high[index - 1].set(Band::high_pass(corner_hz, *q), sample_rate);
         }
     }
 
     /// Empty every section.
     pub(crate) fn reset(&mut self) {
+        self.shared.reset();
         for section in self.low.iter_mut().chain(self.high.iter_mut()) {
             section.reset();
         }
@@ -214,14 +228,15 @@ impl Crossover {
     }
 
     /// ⛔ One sample into `(low, high)`.
+    #[inline]
     pub(crate) fn split(&mut self, input: f64) -> (f64, f64) {
         if self.sections == 0 {
             let low = self.first.process(input);
             return (low, input - low);
         }
-        let mut low = input;
-        let mut high = input;
-        for index in 0..self.sections {
+        let taps = self.shared.process_taps(input);
+        let (mut low, mut high) = (taps.low, taps.high);
+        for index in 0..self.sections - 1 {
             low = self.low[index].process(low);
             high = self.high[index].process(high);
         }

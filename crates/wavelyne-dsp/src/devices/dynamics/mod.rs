@@ -520,6 +520,7 @@ mod tests {
                 "separation",
                 "band_solo",
                 "priority_link",
+                "crossover_phase",
             ],
         );
         assert_eq!(limiter::DELTA, 6);
@@ -538,6 +539,7 @@ mod tests {
         assert_eq!(limiter::BAND_GAIN_1, 25);
         assert_eq!(limiter::BAND_PRIORITY_1, 30);
         assert_eq!(limiter::PRIORITY_LINK, 37);
+        assert_eq!(limiter::CROSSOVER_PHASE, 38);
         check(
             "transient_shaper",
             &[

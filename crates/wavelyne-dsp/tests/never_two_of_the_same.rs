@@ -1256,4 +1256,27 @@ fn every_shared_piece_is_written_once() {
     ] {
         assert!(mirrors.contains(helper), "dynamics/mod.rs lost {helper}");
     }
+
+    // ⛔ One crossover (`crate::crossover`): Wavelyne Limiter's and Wavelyne Transient Shaper's
+    // bands split on it, never on a tree of their own.
+    for (file, source) in [
+        (
+            "limiter.rs",
+            include_str!("../src/devices/dynamics/limiter.rs"),
+        ),
+        (
+            "transient_shaper.rs",
+            include_str!("../src/devices/dynamics/transient_shaper.rs"),
+        ),
+    ] {
+        let code = code(source);
+        assert!(
+            code.contains("crate::crossover::"),
+            "{file} splits on its own"
+        );
+        assert!(
+            !code.contains("LinkwitzRiley") && !code.contains("mod bands"),
+            "{file} has a crossover of its own again"
+        );
+    }
 }
