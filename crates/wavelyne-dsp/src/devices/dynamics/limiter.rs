@@ -191,6 +191,14 @@ const BAND_RELEASE_SPREAD: [f64; BANDS] = [2.0, 1.4, 1.0, 0.7, 0.5];
 /// The domains the dither streams are drawn from, one a channel.
 const DITHER_DOMAINS: [&str; CHANNELS] = ["fx/limiter/dither/left", "fx/limiter/dither/right"];
 
+/// ⛔ **The seed a limiter's dither is drawn from**: the project's, with the instance's own
+/// identity folded in — so two limiters in one project draw two noises (the integration
+/// follow-ups, 2026-11-14), and one limiter draws the same noise on every render. ⚠ An identity
+/// of zero is the project's seed itself: the noise every limiter drew before.
+fn dither_seed(project: u64, identity: u64) -> u64 {
+    project ^ identity.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+}
+
 /// What the static clipper does this block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Clipping {
@@ -329,8 +337,10 @@ pub(crate) struct Limiter {
     clippers: [Oversampler; CHANNELS],
     /// The requantisers, per channel.
     requantisers: [Requantiser; CHANNELS],
-    /// The project seed the dither was last drawn under.
+    /// The seed the dither was last drawn under ([`dither_seed`]).
     seeded_with: Option<u64>,
+    /// ⛔ The instance's identity, folded into the dither's seed ([`Self::set_identity_seed`]).
+    identity: u64,
     /// ⛔ The loudness meter on the output (BS.1770-5, EBU Tech 3341 and 3342) — the studio's.
     meter: LoudnessMeter,
     /// The loudest momentary and short-term readings since the meter's reset, LUFS.
@@ -359,6 +369,21 @@ pub(crate) struct Limiter {
 }
 
 impl Limiter {
+    /// ⛔ **The instance's identity, as one seed** — folded into the dither's ([`dither_seed`]),
+    /// so two limiters in one project draw different noise. The dither starts again from it on the
+    /// next block.
+    ///
+    /// ⚠ **Nothing hands it over yet.** The device's project identity reaches a device through
+    /// `StockDevice::set_identity`, which arrives with `Wavelyne Channel Strip`'s merge (B6,
+    /// TASK-629; `identity_seed` folds its sixteen bytes into this one number). That merge wires
+    /// it: `fn set_identity(&mut self, id: [u8; 16]) { self.set_identity_seed(identity_seed(id)) }`.
+    /// Until then every limiter's identity is zero, and its dither is the project's, as before.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn set_identity_seed(&mut self, identity: u64) {
+        self.identity = identity;
+        self.seeded_with = None;
+    }
+
     /// A new one at its defaults. ⚠ Builds every detector and its buffers, so it allocates: off
     /// the audio thread, as every device is built.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
@@ -389,6 +414,7 @@ impl Limiter {
             clippers: core::array::from_fn(|_| Oversampler::new(CLIP_FACTOR, 1)),
             requantisers: DITHER_DOMAINS.map(|domain| Requantiser::new(rng::stream(0, domain))),
             seeded_with: None,
+            identity: 0,
             meter: LoudnessMeter::new(48_000.0),
             loudest_momentary: wavelyne_studio::util::FLOOR_DB,
             loudest_short_term: wavelyne_studio::util::FLOOR_DB,
@@ -999,11 +1025,12 @@ impl Limiter {
             return;
         }
         let context = block.context;
-        if self.seeded_with != Some(context.seed) {
+        let seed = dither_seed(context.seed, self.identity);
+        if self.seeded_with != Some(seed) {
             for (requantiser, domain) in self.requantisers.iter_mut().zip(DITHER_DOMAINS) {
-                requantiser.reset(rng::stream(context.seed, domain));
+                requantiser.reset(rng::stream(seed, domain));
             }
-            self.seeded_with = Some(context.seed);
+            self.seeded_with = Some(seed);
         }
         self.follow_meter(context.rolling);
         self.aim();

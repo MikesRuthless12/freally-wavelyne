@@ -1041,6 +1041,42 @@ fn the_bit_depth_requantises_and_silence_stays_silence() {
 }
 
 #[test]
+fn two_limiters_draw_two_dithers_and_one_draws_the_same_every_time() {
+    // ⛔ The integration follow-ups (2026-11-14): the dither's seed folds in the instance's
+    // identity, so two limiters in one project (one seed) no longer add the same noise — and one
+    // limiter adds the same noise on every render. ⚠ Identity zero is the project's seed alone:
+    // the noise every limiter drew before, to the bit.
+    let render_with = |identity: Option<u64>| -> Vec<f64> {
+        let spec = registry::find("limiter").expect("on the roster");
+        let mut device = Limiter::new(spec);
+        device.set_param(BIT_DEPTH, 5.0);
+        device.set_param(DITHER, 1.0);
+        device.prepare(GATE_RATE, 512);
+        device.settle();
+        if let Some(identity) = identity {
+            device.set_identity_seed(identity);
+        }
+        render(&mut device, &sine(440.0, 0.3, 9_600, GATE_RATE), 480)
+    };
+    let bits = |samples: &[f64]| samples.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+    let (one, two) = (render_with(Some(1)), render_with(Some(2)));
+    assert_ne!(bits(&one), bits(&two), "two limiters drew the same dither");
+    assert_eq!(
+        bits(&one),
+        bits(&render_with(Some(1))),
+        "one limiter's dither moved"
+    );
+    let before = render(
+        limiter(&[(BIT_DEPTH, 5.0), (DITHER, 1.0)]).as_mut(),
+        &sine(440.0, 0.3, 9_600, GATE_RATE),
+        480,
+    );
+    assert_eq!(bits(&render_with(Some(0))), bits(&before));
+    assert_eq!(bits(&render_with(None)), bits(&before));
+    assert_eq!(dither_seed(42, 0), 42);
+}
+
+#[test]
 fn an_outside_key_triggers_the_limiting() {
     // ⛔ Stem mastering: a quiet stem limited by the mix's peaks on the key. Without a key it
     // passes untouched.
