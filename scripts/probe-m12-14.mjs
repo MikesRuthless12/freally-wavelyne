@@ -31,10 +31,22 @@
  *    - a factory preset chosen on its face's picker, and one Undo putting every control back;
  *    - its toggles' four looks (`@shell.toggles`) and the fleet cursor over its controls
  *      (`@shell.cursor`);
- *    - photographed in each theme;
+ *    - photographed in each theme, its panel and its face swept for words over a control
+ *      (`@shell.no-overlap`, below);
  * 3. **the performance meter** (`@shell.performance-meter`): left of the panel buttons, its figures
  *    numbers, ▾ arming the per-track timing (the five heaviest tracks), Esc closing it, Settings
  *    hiding it;
+ * 3b. ⛔ **no words over a control** (`@shell.no-overlap`, the owner, 2026-11-14: *"there is text over
+ *    controls and other text for this app"*): every visible text and control box measured, none
+ *    crossing another (1 px of tolerance), cut off by its part, or poking out of its panel — the
+ *    titlebar, the arrangement's toolbar and track headers, the mixer and Settings' every section,
+ *    in each theme; each hit said (test id, words, both boxes), photographed with the two boxes
+ *    outlined into `<out>/shots/overlap/<theme>/`, and all of them in `<out>/overlap.json`; and
+ *    **a box's air** (`@settings.box-spacing`, *"all checkboxes and radio buttons have a space
+ *    before their text"*): each box in Settings ▸ MIDI, Export and Plugins 6 px or more from its
+ *    words;
+ * 3c. **every other generic panel**: each stock device not in `ownControls.ts` and not already
+ *    photographed, on a track of its own, its panel swept for overlaps in each theme;
  * 4. **a track's MIDI reaching an audio effect** (`work/midi-to-effects`): Wavelyne Voice Changer's
  *    Monotone and Wavelyne Compressor's note trigger, read through their readings;
  * 5. **the audio thread** while each phase's devices played (`@perf.m12`, `@perf.m13`,
@@ -54,7 +66,10 @@
  * folder there); the owner's own two folders are compared before and after. It refuses to start
  * while an Wavelyne is open. ⚠ It opens the real audio device (the release build has no dummy one)
  * and plays through it, the master at −40 dB. Screenshots go to `<out>/shots/<theme>/`, each
- * device's controls to `<out>/params/<type>.json`.
+ * device's controls to `<out>/params/<type>.json`, the app's own output to `<out>/app.log` (an
+ * exit the probe did not ask for is said there with its section). ⚠ An `<out>` inside the repo
+ * (`target/probe-runs/<name>`) launches faster: the repo is excluded from Defender's scan, and a
+ * fresh WebView2 profile scanned file by file can miss the debugger's 40 s.
  *
  * # ⛔ BUILD THE RELEASE APP FIRST
  *
