@@ -147,12 +147,10 @@ impl Coefficients {
     /// as [`Band::coefficients`] holds it.
     #[must_use]
     pub fn analog(freq_hz: f64, k: f64, numerator: [f64; 3], sample_rate: f64) -> Self {
-        let nyquist = sample_rate * 0.5;
-        let freq = freq_hz.clamp(1.0, nyquist * 0.999);
         let [b2, b1, b0] = numerator;
         let k = k.max(1.0 / MAX_Q);
         Self {
-            g: (core::f64::consts::PI * freq / sample_rate).tan(),
+            g: Band::warp(freq_hz, sample_rate),
             k,
             m0: b2,
             m1: b2.mul_add(-k, b1),
@@ -495,16 +493,7 @@ impl Svf {
     #[inline]
     pub fn process_solved(&mut self, input: f64, gains: Gains) -> f64 {
         let Coefficients { m0, m1, m2, .. } = self.coefficients;
-        let Gains { a1, a2, a3 } = gains;
-
-        let v3 = input - self.ic2;
-        let v1 = a1 * self.ic1 + a2 * v3;
-        let v2 = a3 * v3 + (a2 * self.ic1 + self.ic2);
-        // ⛔ Flushed: a decaying integrator goes to zero, not subnormal —
-        // see [`flush_denormal`].
-        self.ic1 = flush_denormal(2.0 * v1 - self.ic1);
-        self.ic2 = flush_denormal(2.0 * v2 - self.ic2);
-
+        let (v1, v2) = integrate(&mut self.ic1, &mut self.ic2, gains, input);
         m2 * v2 + (m0 * input + m1 * v1)
     }
 
@@ -516,23 +505,12 @@ impl Svf {
     /// ⛔ Multiplies and adds, as [`Self::process`] — the same integrators to the bit.
     #[inline]
     pub fn process_taps(&mut self, input: f64) -> Taps {
-        let Coefficients { g, k, .. } = self.coefficients;
-        let a1 = 1.0 / (g * (g + k) + 1.0);
-        let a2 = g * a1;
-        let a3 = g * a2;
-
-        let v3 = input - self.ic2;
-        let v1 = a1 * self.ic1 + a2 * v3;
-        let v2 = a3 * v3 + (a2 * self.ic1 + self.ic2);
-        // ⛔ Flushed: a decaying integrator goes to zero, not subnormal —
-        // see [`flush_denormal`].
-        self.ic1 = flush_denormal(2.0 * v1 - self.ic1);
-        self.ic2 = flush_denormal(2.0 * v2 - self.ic2);
-
+        let gains = self.coefficients.gains();
+        let (v1, v2) = integrate(&mut self.ic1, &mut self.ic2, gains, input);
         Taps {
             low: v2,
             band: v1,
-            high: (input - k * v1) - v2,
+            high: (input - self.coefficients.k * v1) - v2,
         }
     }
 }
@@ -592,12 +570,12 @@ impl HeldSvf {
     /// The band-pass and low-pass states for `input`, the integrators moved on.
     #[inline]
     fn step(&mut self, input: f64) -> (f64, f64) {
-        let v3 = input - self.ic2;
-        let v1 = self.a1 * self.ic1 + self.a2 * v3;
-        let v2 = self.a3 * v3 + (self.a2 * self.ic1 + self.ic2);
-        self.ic1 = flush_denormal(2.0 * v1 - self.ic1);
-        self.ic2 = flush_denormal(2.0 * v2 - self.ic2);
-        (v1, v2)
+        let gains = Gains {
+            a1: self.a1,
+            a2: self.a2,
+            a3: self.a3,
+        };
+        integrate(&mut self.ic1, &mut self.ic2, gains, input)
     }
 
     /// One sample through, its mode's mix.
@@ -630,6 +608,21 @@ pub struct Gains {
     a2: f64,
     /// `g·a2`.
     a3: f64,
+}
+
+/// ⛔ **One sample through the state variable filter's two integrators** — Simper's step at
+/// `gains`, the band-pass and low-pass states for `input` answered and the integrators moved
+/// on: the one copy [`Svf`] and [`HeldSvf`] both run (multiplies and adds, never `mul_add`).
+/// ⛔ Flushed: a decaying integrator goes to zero, not subnormal — see [`flush_denormal`].
+#[inline]
+fn integrate(ic1: &mut f64, ic2: &mut f64, gains: Gains, input: f64) -> (f64, f64) {
+    let Gains { a1, a2, a3 } = gains;
+    let v3 = input - *ic2;
+    let v1 = a1 * *ic1 + a2 * v3;
+    let v2 = a3 * v3 + (a2 * *ic1 + *ic2);
+    *ic1 = flush_denormal(2.0 * v1 - *ic1);
+    *ic2 = flush_denormal(2.0 * v2 - *ic2);
+    (v1, v2)
 }
 
 impl Coefficients {

@@ -201,16 +201,17 @@ impl LevelMatch {
     /// ⛔ **One frame's gain**, from the frame's dry and wet powers.
     #[inline]
     pub(crate) fn gain(&mut self, dry: f64, wet: f64) -> f64 {
-        self.dry = self.pole.mul_add(self.dry - dry, dry);
-        self.wet = self.pole.mul_add(self.wet - wet, wet);
-        let gain = (self.dry / self.wet.max(1e-12))
-            .sqrt()
-            .clamp(self.range.0, self.range.1);
+        // ⛔ Multiplies and adds, never `mul_add` (TASK-655: a C-runtime call on this build,
+        // two a sample here) — the same smoothing to rounding.
+        self.dry = self.pole * (self.dry - dry) + dry;
+        self.wet = self.pole * (self.wet - wet) + wet;
+        // ⚠ Silence in: unity, with no square root taken for it.
         if self.dry < 1e-12 {
-            1.0
-        } else {
-            gain
+            return 1.0;
         }
+        (self.dry / self.wet.max(1e-12))
+            .sqrt()
+            .clamp(self.range.0, self.range.1)
     }
 }
 
