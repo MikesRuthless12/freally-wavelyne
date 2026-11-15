@@ -1279,4 +1279,77 @@ fn every_shared_piece_is_written_once() {
             "{file} has a crossover of its own again"
         );
     }
+
+    // ⛔ One multiband engine: Wavelyne Compressor's Three-Band style is Wavelyne Multiband's.
+    let compressor = code(include_str!("../src/devices/dynamics/compressor.rs"));
+    assert!(compressor.contains("crate::devices::multiband::"));
+    assert!(compressor.contains("self.three_band.process("));
+}
+
+#[test]
+fn the_compressors_three_band_style_is_the_multibands_engine() {
+    // ⛔ Device against device: Wavelyne Compressor at Three-Band and Wavelyne Multiband split
+    // at the style's corners (88 Hz, 2.5 kHz), each band down and up at the same ratio, knee,
+    // threshold and times, sound the same. ⚠ Not to the bit: the compressor's bands hear its
+    // side-chain, whose high-pass (at its 20 Hz floor) the multiband has none of.
+    let (threshold, ratio, knee, attack, release) = (-30.0, 3.0, 6.0, 5.0, 150.0);
+    let mut compressor = device(
+        "compressor",
+        &[
+            ("style", 10.0),
+            ("threshold", threshold),
+            ("ratio", ratio),
+            ("knee", knee),
+            ("attack", attack),
+            ("release", release),
+        ],
+    );
+    let per_band: Vec<(String, f64)> = ["band1", "band2", "band3"]
+        .iter()
+        .flat_map(|band| {
+            [
+                ("threshold", threshold),
+                ("ratio_down", ratio),
+                ("ratio_up", ratio),
+                ("knee", knee),
+                ("attack", attack),
+                ("release", release),
+            ]
+            .map(|(control, value)| (format!("{band}_{control}"), value))
+        })
+        .collect();
+    let mut settings = vec![
+        ("bands", 3.0),
+        ("crossover_1", 88.0),
+        ("crossover_2", 2_500.0),
+    ];
+    settings.extend(per_band.iter().map(|(id, value)| (id.as_str(), *value)));
+    let mut multiband = device("multiband", &settings);
+    assert_eq!(compressor.latency_samples(), multiband.latency_samples());
+    let (left, right) = music(3.0);
+    let (mut a_left, mut a_right) = (left.clone(), right.clone());
+    let (mut b_left, mut b_right) = (left.clone(), right.clone());
+    run(&mut *compressor, &mut a_left, &mut a_right);
+    run(&mut *multiband, &mut b_left, &mut b_right);
+    let from = RATE as usize;
+    let difference: Vec<f64> = a_left[from..]
+        .iter()
+        .zip(&b_left[from..])
+        .map(|(a, b)| a - b)
+        .collect();
+    let apart = amp_db(rms(&difference) / rms(&b_left[from..]));
+    let moved: Vec<f64> = b_left[from..]
+        .iter()
+        .zip(&left[from..])
+        .map(|(b, x)| b - x)
+        .collect();
+    let worked = amp_db(rms(&moved) / rms(&left[from..]));
+    assert!(
+        worked > -30.0,
+        "the bands did little ({worked:.1} dB), so agreeing proves little"
+    );
+    assert!(
+        apart < -50.0,
+        "the style and the multiband are {apart:.1} dB apart"
+    );
 }

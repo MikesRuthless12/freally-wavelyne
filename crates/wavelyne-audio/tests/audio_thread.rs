@@ -5262,6 +5262,7 @@ fn the_flagship_compressors_allocate_nothing_on_any_path() {
         (7.0, 0.0),
         (8.0, 0.0),
         (9.0, 0.0),
+        (10.0, 0.0),
     ] {
         check(
             "compressor",
@@ -5269,6 +5270,30 @@ fn the_flagship_compressors_allocate_nothing_on_any_path() {
             &[("auto_release", 1.0), ("hold", 120.0), ("limit", 1.0)],
         );
     }
+    // ⛔ The Three-Band style on Wavelyne Multiband's engine (the integration follow-ups):
+    // its oversampling, its lookahead held inside a Lookahead Max, every channel mode (the key
+    // crossed over for each heard from the other), every trigger and both auditions.
+    check(
+        "compressor",
+        &[
+            ("style", 10.0),
+            ("threshold", -36.0),
+            ("oversampling", 4.0),
+            ("lookahead_max", 12.0),
+            ("lookahead", 6.0),
+        ],
+        &[
+            ("channel_mode", 1.0),
+            ("channel_mode", 4.0),
+            ("channel_mode", 5.0),
+            ("oversampling", 1.0),
+        ],
+    );
+    check(
+        "compressor",
+        &[("style", 10.0), ("trigger", 1.0), ("audition", 1.0)],
+        &[("trigger", 2.0), ("trigger", 3.0), ("audition", 2.0)],
+    );
     for oversampling in 1..=4 {
         check(
             "compressor",

@@ -7,8 +7,8 @@
 //! `Config` once a block and hands the engine its block. ⛔ **`Wavelyne Compressor`'s three-band
 //! upward-and-downward style runs on this engine, never on a second one** (never two of the same):
 //! it builds [`Config::up_and_down`] from its own threshold, ratio, knee and times, holds an
-//! [`Engine`], and calls [`Engine::configure`] and [`Engine::process`] — see the report of
-//! TASK-625 for the wiring.
+//! [`Engine`], and calls [`Engine::configure`] and [`Engine::process`], its side-chain the key
+//! every band hears (`compressor::run_three_band`).
 //!
 //! ## ⛔ The three crossover phases (`crate::crossover`)
 //!
@@ -442,10 +442,7 @@ impl Config {
     /// `threshold_db` and upward below it at `ratio`, with one `knee_db` blending the two stages
     /// (the threshold is the target level), and one attack and release. Everything else at its
     /// default; the caller moves what it has (`depth`, `input_db`, a band's `gain_db`).
-    ///
-    /// ⚠ Called by this module's tests until the coordinator wires the compressor's style to it
-    /// (TASK-622's merge); allowed unused until then rather than written twice.
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// ⛔ `Wavelyne Compressor`'s Three-Band style is this (`compressor::three_band_config`).
     pub(crate) fn up_and_down(
         threshold_db: f64,
         ratio: f64,
@@ -712,7 +709,6 @@ impl Engine {
     /// ⛔ **[`Self::prepare`] without the linear phase's frames** — for a host that never asks for
     /// it (`Wavelyne Compressor`'s style): the frames are most of the engine's memory (about
     /// 3 MB at 48 kHz), and a config asking for linear phase here runs minimum phase instead.
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn prepare_without_linear_phase(&mut self, sample_rate: f64, max_block: usize) {
         self.prepare_with(sample_rate, max_block, false);
     }

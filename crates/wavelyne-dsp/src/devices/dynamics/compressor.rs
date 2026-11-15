@@ -1,6 +1,6 @@
-//! `Wavelyne Compressor` — TASK-622: thirteen styles on the one gain computer (a fourteenth,
-//! the three-band upward-and-downward style, runs on Wavelyne Multiband's engine and is wired
-//! in after the merge — see [`STYLES`]), with the controls a flagship compressor has around them.
+//! `Wavelyne Compressor` — TASK-622: thirteen styles on the one gain computer and a fourteenth,
+//! the three-band upward-and-downward style, on `Wavelyne Multiband`'s engine (see
+//! [`STYLES`]), with the controls a flagship compressor has around them.
 //!
 //! ## ⛔ The styles, and what makes each one itself
 //!
@@ -24,6 +24,7 @@
 //! | Voice | hybrid | input | the knobs | ratio and knee follow the threshold |
 //! | Polish | hybrid | input | the release programme-dependent | the knobs |
 //! | Pump | peak | input | a held, then sudden release | half as deep again |
+//! | Three-Band | each band its own, on the side-chain | input | the knobs | each band down above the threshold, up below it |
 //!
 //! ## ⛔ One gain computer, and nothing else decides a gain
 //!
@@ -43,6 +44,10 @@ use super::{
 };
 use crate::device::{Block, Context, DeviceSpec, StockDevice, TimedNote, CHANNELS, READINGS};
 use crate::devices::drive::OversamplerBank;
+use crate::devices::multiband::{
+    band_gain_db, BandConfig, Config as BandsConfig, Engine as BandsEngine, Lanes as BandLanes,
+    Trigger as BandTrigger,
+};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, OnePole, Svf};
@@ -149,11 +154,12 @@ pub(super) const COUNT: usize = MAKEUP_BALANCE + 1;
 
 /// ⛔ **The Style selector's choices**, in order. Index 0 hands the choice to [`CELL`].
 ///
-/// ⚠ **The fourteenth is appended by the coordinator**: a three-band upward-and-downward style
-/// on Wavelyne Multiband's engine (never two of the same; TASK-625). No released build has
-/// saved a Style, so appending it before `v0.20.0` moves nobody's project.
+/// ⚠ **The fourteenth, Three-Band, is appended at the end** (the integration follow-ups,
+/// 2026-11-14): three bands compressed upward and downward on `Wavelyne Multiband`'s engine,
+/// never a second one (TASK-625). No released build has saved a Style, so appending it before
+/// `v0.20.0` moves nobody's project.
 #[cfg(test)]
-pub(super) const STYLES: [&str; 10] = [
+pub(super) const STYLES: [&str; 11] = [
     "Circuit",
     "Pure",
     "Flexible",
@@ -164,6 +170,7 @@ pub(super) const STYLES: [&str; 10] = [
     "Voice",
     "Polish",
     "Pump",
+    "Three-Band",
 ];
 
 /// The Trigger selector's choices.
@@ -191,6 +198,9 @@ pub(super) const AUDITIONS: [&str; 3] = ["Off", "Trigger", "Delta"];
 pub(super) const OVERSAMPLINGS: [&str; 5] = ["Off", "2x", "4x", "8x", "16x"];
 /// The factors.
 const OVERSAMPLE_FACTORS: [usize; 5] = [1, 2, 4, 8, 16];
+/// ⚠ The most `Wavelyne Multiband`'s engine oversamples: the three-band style runs a higher
+/// choice at this.
+const THREE_BAND_TOP_FACTOR: usize = 4;
 
 /// The longest lookahead, in milliseconds (Lookahead Max's top).
 const LONGEST_LOOKAHEAD_MS: f64 = 20.0;
@@ -268,7 +278,7 @@ pub(super) const OPTO_SLOW: OptoLaw = OptoLaw {
     forget_s: 8.0,
 };
 
-/// ⛔ **The thirteen behaviours.**
+/// ⛔ **The fourteen behaviours.**
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Style {
     /// The VCA bus channel (Circuit · VCA).
@@ -297,16 +307,17 @@ pub(super) enum Style {
     Polish,
     /// Exaggerated pumping.
     Pump,
+    /// ⛔ Three bands, each compressed down above the threshold and up below it — `Wavelyne
+    /// Multiband`'s engine (`Config::up_and_down`), never a second one.
+    ThreeBand,
 }
 
 impl Style {
     /// ⛔ The style the two selectors name.
     #[must_use]
     pub(super) const fn of(style: usize, cell: usize) -> Self {
-        // ⚠ Style 10 — the three-band upward-and-downward style — plugs in here after the
-        // merge: a variant of its own, and `Compressor::run_chunk` handing the chunk to
-        // Wavelyne Multiband's up-and-down engine (never a second one). Until then a Style
-        // past the list reads as Circuit.
+        // ⚠ Style 10 is the three-band style: `Compressor::run_chunk` hands its chunks to
+        // Wavelyne Multiband's up-and-down engine. A Style past the list reads as Circuit.
         match style {
             1 => Self::Pure,
             2 => Self::Flexible,
@@ -317,6 +328,7 @@ impl Style {
             7 => Self::Voice,
             8 => Self::Polish,
             9 => Self::Pump,
+            10 => Self::ThreeBand,
             _ => match cell {
                 1 => Self::Opto,
                 2 => Self::Fet,
@@ -351,6 +363,9 @@ pub(super) enum Shape {
     TubeRising,
     /// Upward compression.
     Lift,
+    /// ⛔ The three-band style's: each band down above the threshold and up below it, the
+    /// engine's own band curve ([`band_gain_db`]).
+    UpDown,
 }
 
 /// ⛔ **A style's law** — how it hears, how fast it moves and what it does after the curve.
@@ -485,7 +500,19 @@ const fn law(style: Style, vintage: bool) -> Law {
             post: Post::Pump,
             ..base
         },
+        // ⚠ The engine's detectors are its own (RMS): this keeps the face reading as they do.
+        Style::ThreeBand => Law {
+            detection: Some(Detection::Rms),
+            feedback: Some(false),
+            ..base
+        },
     }
+}
+
+/// ⛔ **One band of the three-band style**, as `Wavelyne Multiband`'s engine runs it: the
+/// threshold, ratio and knee of `Config::up_and_down`.
+fn up_and_down_band(threshold_db: f64, ratio: f64, knee_db: f64) -> BandConfig {
+    BandsConfig::up_and_down(threshold_db, ratio, knee_db, 0.0, 0.0).band[0]
 }
 
 /// ⛔ **The Voice style's ratio**, from the threshold: 2:1 at −18 dB, a step of 1 every 6 dB
@@ -563,8 +590,16 @@ impl Curve {
                 knee,
             ),
             Shape::Lift => upward_gain_db(level_db, threshold, ratio, knee).min(LIFT_MAX_DB),
+            // ⛔ A band's curve, the engine's own: the face draws what the bands do to a level
+            // inside one of them.
+            Shape::UpDown => band_gain_db(
+                level_db,
+                &up_and_down_band(threshold, ratio, knee),
+                1.0,
+                1.0,
+            ),
         };
-        if self.expander > EXPANDER_OFF_DB {
+        if self.expander > EXPANDER_OFF_DB && self.shape != Shape::UpDown {
             // ⚠ A 1:2 expander: a slope of one.
             gain += expansion_below_db(level_db, self.expander, 1.0, EXPANDER_KNEE_DB)
                 .max(-EXPANDER_FLOOR_DB);
@@ -723,8 +758,8 @@ impl Plan {
             threshold += fet_rise_db(if limit { 20.0 } else { ratio });
         }
         // ⛔ The character's drive is reverse-linked to the threshold: more colour, less
-        // compression, one move.
-        if character != 0 {
+        // compression, one move. ⚠ Not the three-band style's, which has no colour stage.
+        if character != 0 && style != Style::ThreeBand {
             threshold += drive_db;
         }
         if limit {
@@ -735,6 +770,7 @@ impl Plan {
             Style::Fet if limit => Shape::AllRatios,
             Style::Tube => Shape::TubeRising,
             Style::Lift => Shape::Lift,
+            Style::ThreeBand => Shape::UpDown,
             _ => Shape::Down,
         };
         let lookahead_max = read(LOOKAHEAD_MAX);
@@ -1008,6 +1044,10 @@ pub(crate) struct Compressor {
     oversamplers: [OversamplerBank; 2],
     /// One colour stage per audio lane.
     colour: [ColourStage; 2],
+    /// ⛔ The three-band style: `Wavelyne Multiband`'s engine, never a second one.
+    three_band: BandsEngine,
+    /// What its bands' detectors hear, per lane: the side-chain.
+    three_band_key: [Vec<f64>; 2],
     /// The noise, per channel.
     noise: [Noise; CHANNELS],
     /// Make-up, smoothed (linear).
@@ -1068,6 +1108,8 @@ impl Compressor {
             listen: core::array::from_fn(|_| DryPath::default()),
             oversamplers: core::array::from_fn(|_| OversamplerBank::default()),
             colour: [ColourStage::default(); 2],
+            three_band: BandsEngine::new(),
+            three_band_key: core::array::from_fn(|_| Vec::new()),
             noise: core::array::from_fn(|channel| Noise::new(channel, "compressor/noise")),
             makeup: Smoothed::glide(1.0),
             input: Smoothed::glide(1.0),
@@ -1115,6 +1157,46 @@ impl Compressor {
     /// The side-chain EQ's settings, from the controls.
     fn key_bands(&self) -> [KeyBandSettings; KEY_BANDS] {
         key_bands_from(&|index| self.params.get(index))
+    }
+
+    /// ⛔⛔ **The three-band style's config for `Wavelyne Multiband`'s engine** —
+    /// `Config::up_and_down` at the curve's threshold, ratio and knee, and the knobs around it:
+    /// Exaggerate is the engine's depth, Range each band's, the Lookahead Max (or the Lookahead)
+    /// the audio's delay with each band's detector the Lookahead into it, the link and the
+    /// channels. ⛔ Every band hears the compressor's own side-chain (its high-pass, its EQ, its
+    /// trim — the input, the key, the pulse or the notes), so those knobs work here too.
+    fn three_band_config(plan: &Plan) -> BandsConfig {
+        let curve = &plan.curve;
+        let mut config = BandsConfig::up_and_down(
+            curve.threshold,
+            curve.ratio,
+            curve.knee,
+            plan.attack_s,
+            plan.release_s,
+        );
+        config.depth = plan.exaggerate;
+        config.oversampling = OVERSAMPLE_FACTORS[plan.oversampling].min(THREE_BAND_TOP_FACTOR);
+        config.lookahead_s = plan.audio_delay_ms / 1_000.0;
+        let share = if plan.audio_delay_ms > 0.0 {
+            (plan.lookahead_ms / plan.audio_delay_ms).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        // ⚠ Mid and Side, and each heard from the other, are the engine's own lanes (the key
+        // crossed over in `run_three_band`); Mid/Side both is left and right encoded around it.
+        let lanes = match plan.channel_mode {
+            2 | 4 => BandLanes::Mid,
+            3 | 5 => BandLanes::Side,
+            _ => BandLanes::Stereo,
+        };
+        for band in &mut config.band {
+            band.trigger = BandTrigger::Key;
+            band.range_db = curve.range;
+            band.lookahead = share;
+            band.link = plan.link;
+            band.lanes = lanes;
+        }
+        config
     }
 
     /// ⛔ The release the follower of `lane` runs at, seconds.
@@ -1244,6 +1326,10 @@ impl Compressor {
             return;
         }
         let plan = self.plan();
+        if plan.style == Style::ThreeBand {
+            self.run_three_band([left, right], key, notes, context, offset, &plan);
+            return;
+        }
         let rate = self.sample_rate;
         let link_filter_on = plan.link_filter > 0;
         let lanes_used = if plan.fully_linked() || matches!(plan.channel_mode, 2..=5) {
@@ -1518,6 +1604,56 @@ impl Compressor {
         }
 
         // ── The output: make-up, mix, dry, audition, noise, guard, trim ─────────────────────
+        let clipped = self.output_stage([&mut *left, &mut *right], frames, &plan, ms_lanes);
+
+        // ⛔ The gain history the oversampler reaches back into, carried to the next chunk.
+        for line in self.gain_line.iter_mut().chain(self.depth_line.iter_mut()) {
+            line.copy_within(frames..frames + GAIN_PAD, 0);
+        }
+
+        // ── Readings ────────────────────────────────────────────────────────────────────────
+        let loudest = self.lanes[..lanes_used]
+            .iter()
+            .map(|lane| lane.level_db)
+            .fold(level::SILENCE_DB, f64::max);
+        self.last_reduction_db = if gain_min.is_finite() {
+            gain_min.min(0.0)
+        } else {
+            0.0
+        };
+        #[allow(clippy::cast_possible_truncation)]
+        {
+            self.readings[face::reading::DETECTOR_DB] = loudest as f32;
+            self.readings[face::reading::THRESHOLD_DB] = threshold_now as f32;
+            self.readings[face::reading::RATIO] = if plan.curve.ratio.is_finite() {
+                plan.curve.ratio as f32
+            } else {
+                RATIO_INFINITE_READING
+            };
+            self.readings[face::reading::KNEE_DB] = plan.curve.knee as f32;
+            self.readings[face::reading::MAKEUP_DB] = level::to_db(self.makeup.now()) as f32;
+            self.readings[face::reading::KEY_DB] = level::to_db(key_peak) as f32;
+            self.readings[face::reading::GAIN_MAX_DB] = if gain_max.is_finite() {
+                gain_max as f32
+            } else {
+                0.0
+            };
+            self.readings[face::reading::CLIP] = if clipped { 1.0 } else { 0.0 };
+        }
+    }
+
+    /// ⛔ **The output stage every style shares**: the make-up (and its balance), the mix and the
+    /// dry, the auditions, the circuit noise, the guard and the trim — the gain stage's work in
+    /// `self.work` (mid and side when `ms_lanes`) into the host's lanes. Answers whether the
+    /// guard shaved anything.
+    fn output_stage(
+        &mut self,
+        lanes: [&mut [f64]; CHANNELS],
+        frames: usize,
+        plan: &Plan,
+        ms_lanes: bool,
+    ) -> bool {
+        let [left, right] = lanes;
         let mut clipped = false;
         // ⛔ The make-up's balance: off at the centre, so the wet passes as it always did.
         let balanced = plan.makeup_balance != 0.0;
@@ -1564,26 +1700,141 @@ impl Compressor {
                 lane[index] = out * output;
             }
         }
+        clipped
+    }
 
-        // ⛔ The gain history the oversampler reaches back into, carried to the next chunk.
-        for line in self.gain_line.iter_mut().chain(self.depth_line.iter_mut()) {
-            line.copy_within(frames..frames + GAIN_PAD, 0);
+    /// ⛔⛔ **THE THREE-BAND STYLE: one chunk through `Wavelyne Multiband`'s engine** — never a
+    /// second one (the integration follow-ups, 2026-11-14; `never_two_of_the_same`).
+    ///
+    /// The compressor's side-chain makes the key every band hears (the input or the key, the
+    /// pulse or the notes, through its high-pass, its EQ and its trim); the engine splits the
+    /// input-gained audio at 88 Hz and 2.5 kHz and compresses each band down above the threshold
+    /// and up below it; the output stage every style shares does the rest. The dry and the
+    /// trigger audition wait out the engine's latency. ⚠ No colour stage (Character), no
+    /// expander, no Auto Threshold or Auto Release, no Hold: the engine's bands are the curve.
+    fn run_three_band(
+        &mut self,
+        lanes: [&mut [f64]; CHANNELS],
+        key: Option<[&[f64]; CHANNELS]>,
+        notes: &[TimedNote],
+        context: &Context<'_>,
+        offset: usize,
+        plan: &Plan,
+    ) {
+        let [left, right] = lanes;
+        let frames = left.len().min(right.len()).min(self.max_block);
+        let rate = self.sample_rate;
+        let config = Self::three_band_config(plan);
+        let latency = config.latency_at(rate);
+        for channel in 0..CHANNELS {
+            self.dry_align[channel].set_delay(latency);
+            self.listen[channel].set_delay(latency);
         }
+        self.sidechain
+            .set(self.params.get(SIDECHAIN_HPF), None, rate);
+        let bands = self.key_bands();
+        self.key_eq.set(&bands, rate);
+        self.makeup.set(level::from_db(plan.makeup_total_db()));
+        self.input.set(level::from_db(plan.input_db));
+        self.output.set(level::from_db(plan.output_db));
+        self.dry_level.set(Self::dry_gain(plan.dry_db));
+        let ms_lanes = plan.channel_mode == 1;
+        let mut key_peak = 0.0_f64;
+        for index in 0..frames {
+            let makeup = self.makeup.advance();
+            let input_gain = self.input.advance();
+            self.makeup_line[index] = makeup;
+            self.input_line[index] = input_gain;
+            let raw = [finite(left[index]), finite(right[index])];
+            self.held_dry[0][index] = raw[0];
+            self.held_dry[1][index] = raw[1];
+            let towards = [raw[0] * input_gain, raw[1] * input_gain];
+            while let Some(note) = notes.get(self.note_cursor) {
+                if (note.frame as usize) > offset + index {
+                    break;
+                }
+                self.notes.hear(note.message);
+                self.note_cursor += 1;
+            }
+            // ⛔ The side-chain, as every style hears it (feed-forward: the engine's bands read
+            // their own input, never an output).
+            let synthetic = match plan.trigger {
+                2 => Some(self.pulse.level(
+                    context,
+                    offset + index,
+                    plan.pulse_period,
+                    plan.pulse_length,
+                )),
+                3 => Some(if self.notes.any() { 1.0 } else { 0.0 }),
+                _ => None,
+            };
+            let filtered = synthetic.map_or_else(
+                || {
+                    let source = match (plan.trigger, key) {
+                        (1, Some([key_left, key_right])) => [
+                            finite(key_left.get(index).copied().unwrap_or(0.0)),
+                            finite(key_right.get(index).copied().unwrap_or(0.0)),
+                        ],
+                        _ => towards,
+                    };
+                    let trimmed = [
+                        source[0] * plan.sidechain_gain,
+                        source[1] * plan.sidechain_gain,
+                    ];
+                    self.key_eq.process(self.sidechain.filter(trimmed))
+                },
+                |level| [level, level],
+            );
+            self.heard[0][index] = filtered[0];
+            self.heard[1][index] = filtered[1];
+            key_peak = key_peak.max(filtered[0].abs()).max(filtered[1].abs());
+            // ⛔ What the bands' detectors hear: mid and side for Mid/Side, and crossed over for
+            // each heard from the other (the engine's mid of `[s, s]` is `s`, its side of
+            // `[m, −m]` is `m`).
+            let [heard_left, heard_right] = filtered;
+            let mid = 0.5 * (heard_left + heard_right);
+            let side = 0.5 * (heard_left - heard_right);
+            let detected = match plan.channel_mode {
+                1 => [mid, side],
+                4 => [side, side],
+                5 => [mid, -mid],
+                _ => filtered,
+            };
+            self.three_band_key[0][index] = detected[0];
+            self.three_band_key[1][index] = detected[1];
+            if ms_lanes {
+                self.work[0][index] = 0.5 * (towards[0] + towards[1]);
+                self.work[1][index] = 0.5 * (towards[0] - towards[1]);
+            } else {
+                self.work[0][index] = towards[0];
+                self.work[1][index] = towards[1];
+            }
+        }
+        self.three_band.configure(&config);
+        {
+            let [work_left, work_right] = &mut self.work;
+            let [key_left, key_right] = &self.three_band_key;
+            self.three_band.process(
+                &mut work_left[..frames],
+                &mut work_right[..frames],
+                Some([&key_left[..frames], &key_right[..frames]]),
+            );
+        }
+        let clipped = self.output_stage([&mut *left, &mut *right], frames, plan, ms_lanes);
 
-        // ── Readings ────────────────────────────────────────────────────────────────────────
-        let loudest = self.lanes[..lanes_used]
+        // ── Readings: the bands' deepest and highest gain changes ──────────────────────────
+        let gains = self.three_band.band_gains_db();
+        let gain_max = gains
             .iter()
-            .map(|lane| lane.level_db)
-            .fold(level::SILENCE_DB, f64::max);
-        self.last_reduction_db = if gain_min.is_finite() {
-            gain_min.min(0.0)
-        } else {
-            0.0
-        };
+            .take(config.bands)
+            .copied()
+            .fold(f64::NEG_INFINITY, f64::max);
+        self.last_reduction_db = self.three_band.reduction_db();
         #[allow(clippy::cast_possible_truncation)]
         {
-            self.readings[face::reading::DETECTOR_DB] = loudest as f32;
-            self.readings[face::reading::THRESHOLD_DB] = threshold_now as f32;
+            let key_db = level::to_db(key_peak) as f32;
+            self.readings[face::reading::DETECTOR_DB] = key_db;
+            self.readings[face::reading::THRESHOLD_DB] = plan.curve.threshold as f32;
             self.readings[face::reading::RATIO] = if plan.curve.ratio.is_finite() {
                 plan.curve.ratio as f32
             } else {
@@ -1591,7 +1842,7 @@ impl Compressor {
             };
             self.readings[face::reading::KNEE_DB] = plan.curve.knee as f32;
             self.readings[face::reading::MAKEUP_DB] = level::to_db(self.makeup.now()) as f32;
-            self.readings[face::reading::KEY_DB] = level::to_db(key_peak) as f32;
+            self.readings[face::reading::KEY_DB] = key_db;
             self.readings[face::reading::GAIN_MAX_DB] = if gain_max.is_finite() {
                 gain_max as f32
             } else {
@@ -1681,6 +1932,9 @@ impl StockDevice for Compressor {
         for bank in &mut self.oversamplers {
             bank.prepare(&OVERSAMPLE_FACTORS, self.max_block);
         }
+        // ⚠ Without the linear phase's frames: the three-band style never asks for them.
+        self.three_band
+            .prepare_without_linear_phase(sample_rate, self.max_block);
         for noise in &mut self.noise {
             noise.prepare(sample_rate);
         }
@@ -1690,6 +1944,7 @@ impl StockDevice for Compressor {
         self.work = core::array::from_fn(|_| vec![0.0; frames]);
         self.held_dry = core::array::from_fn(|_| vec![0.0; frames]);
         self.heard = core::array::from_fn(|_| vec![0.0; frames]);
+        self.three_band_key = core::array::from_fn(|_| vec![0.0; frames]);
         self.gain_line = core::array::from_fn(|_| vec![1.0; frames + GAIN_PAD + 1]);
         self.depth_line = core::array::from_fn(|_| vec![0.0; frames + GAIN_PAD + 1]);
         self.makeup_line = vec![1.0; frames];
@@ -1720,10 +1975,17 @@ impl StockDevice for Compressor {
         self.input.jump(level::from_db(plan.input_db));
         self.output.jump(level::from_db(plan.output_db));
         self.dry_level.jump(Self::dry_gain(plan.dry_db));
+        self.three_band.configure(&Self::three_band_config(&plan));
+        self.three_band.settle();
     }
 
     fn latency_samples(&self) -> u32 {
         let plan = self.plan();
+        if plan.style == Style::ThreeBand {
+            // ⛔ The engine's own: its oversampler's round trip and the lookahead it holds.
+            return u32::try_from(Self::three_band_config(&plan).latency_at(self.sample_rate))
+                .unwrap_or(u32::MAX);
+        }
         u32::try_from(
             ms_to_samples(plan.audio_delay_ms, self.sample_rate)
                 + Self::oversampler_latency(plan.oversampling),
@@ -1763,6 +2025,7 @@ impl StockDevice for Compressor {
         for colour in &mut self.colour {
             colour.reset();
         }
+        self.three_band.reset();
         for noise in &mut self.noise {
             noise.reset();
         }
@@ -1867,8 +2130,8 @@ mod tests {
         )
     }
 
-    /// The thirteen styles as (Style, Cell) settings.
-    const EVERY_STYLE: [(f64, f64); 13] = [
+    /// The fourteen styles as (Style, Cell) settings.
+    const EVERY_STYLE: [(f64, f64); 14] = [
         (0.0, 0.0),
         (0.0, 1.0),
         (0.0, 2.0),
@@ -1882,6 +2145,7 @@ mod tests {
         (7.0, 0.0),
         (8.0, 0.0),
         (9.0, 0.0),
+        (10.0, 0.0),
     ];
 
     // ── Back-compat ─────────────────────────────────────────────────────────────────────────
@@ -2009,7 +2273,7 @@ mod tests {
     #[test]
     fn every_style_is_a_behaviour_of_its_own() {
         // ⛔ "Two devices in a batch turn out to be the same device → they are, and one of them
-        // is wrong." Thirteen styles, one burst, thirteen different answers.
+        // is wrong." Fourteen styles, one burst, fourteen different answers.
         let mut input = sine(300.0, 0.7, 24_000, RATE);
         input.extend(sine(300.0, 0.02, 24_000, RATE));
         let outputs: Vec<Vec<f64>> = EVERY_STYLE
@@ -2045,8 +2309,10 @@ mod tests {
         // ⛔ TASK-622's Verify: each circuit's static curve against its formula. The formula is
         // `face::transfer_db` — the curve the panel draws — and each style's tone settles where
         // it says, at the level the style's detector reads (an RMS detector reads a sine
-        // 3.01 dB under its peak).
-        for (style, cell) in EVERY_STYLE {
+        // 3.01 dB under its peak). ⚠ Not the three-band style: its curve is each band's, and a
+        // tone's leak into the bands beside its own is lifted by their upward stage — it has its
+        // own tests below.
+        for (style, cell) in EVERY_STYLE.into_iter().filter(|(style, _)| *style < 10.0) {
             let held_pairs = [
                 (STYLE, style),
                 (CELL, cell),
@@ -3047,5 +3313,177 @@ mod tests {
             out[1_000..].iter().all(|x| x.is_finite()),
             "one bad sample poisoned it"
         );
+    }
+
+    // ── The three-band style: Wavelyne Multiband's engine ──────────────────────────────────
+
+    #[test]
+    fn the_three_band_style_is_wavelyne_multibands_engine() {
+        // ⛔⛔ Never two of the same: the style's output is `Wavelyne Multiband`'s engine run on
+        // `Config::up_and_down`, hearing the compressor's side-chain — reproduced here from the
+        // engine itself and the side-chain's own parts, sample for sample (to the output stage's
+        // rounding: its mix is `1·(wet − dry) + dry`).
+        let saved = [
+            (STYLE, 10.0),
+            (THRESHOLD, -28.0),
+            (RATIO, 3.0),
+            (KNEE, 6.0),
+            (ATTACK, 4.0),
+            (RELEASE, 120.0),
+            (SIDECHAIN_HPF, 80.0),
+        ];
+        let mut device = compressor(&saved);
+        assert_eq!(device.latency_samples(), 0);
+        let (left, right) = crate::testing::host_signal(24_000);
+        let (out_left, out_right) = render_stereo(device.as_mut(), &left, &right, 480);
+
+        let spec = registry::find("compressor").expect("in the roster");
+        let mut held = spec.defaults();
+        for (index, value) in saved {
+            held[index] = value;
+        }
+        let plan = Plan::read(&|index| held[index]);
+        let config = Compressor::three_band_config(&plan);
+        assert_eq!(config.bands, 3);
+        let mut engine = BandsEngine::new();
+        engine.prepare_without_linear_phase(RATE, 512);
+        engine.configure(&config);
+        engine.settle();
+        let mut sidechain = Sidechain::default();
+        sidechain.set(80.0, None, RATE);
+        let mut key_eq = KeyEq::default();
+        key_eq.set(&key_bands_from(&|index| held[index]), RATE);
+        let (mut want_left, mut want_right) = (left.clone(), right.clone());
+        let mut key = [vec![0.0; 480], vec![0.0; 480]];
+        for (chunk_left, chunk_right) in want_left.chunks_mut(480).zip(want_right.chunks_mut(480)) {
+            for (index, (l, r)) in chunk_left.iter().zip(chunk_right.iter()).enumerate() {
+                let heard = key_eq.process(sidechain.filter([*l, *r]));
+                key[0][index] = heard[0];
+                key[1][index] = heard[1];
+            }
+            let frames = chunk_left.len();
+            engine.configure(&config);
+            engine.process(
+                chunk_left,
+                chunk_right,
+                Some([&key[0][..frames], &key[1][..frames]]),
+            );
+        }
+        let worst = out_left
+            .iter()
+            .zip(&want_left)
+            .chain(out_right.iter().zip(&want_right))
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0_f64, f64::max);
+        assert!(worst < 1e-12, "the style left the engine by {worst:e}");
+        // ⚠ …and the engine did something: this is not a null between two silences.
+        let moved = out_left
+            .iter()
+            .zip(&left)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0_f64, f64::max);
+        assert!(moved > 0.01, "the three bands moved nothing ({moved})");
+    }
+
+    #[test]
+    fn the_three_band_style_raises_the_quiet_and_lowers_the_loud() {
+        // ⛔ TASK-622's fourteenth style: a loud tone comes down toward the threshold and a quiet
+        // one comes up toward it — the quiet one by its band's curve, which is the curve the face
+        // draws (the engine's detectors read RMS: a sine 3.01 dB under its peak). ⚠ A loud tone
+        // is not held to the drawn curve: its leak into the bands either side sits far under the
+        // threshold, and their upward stage lifts it — the style's nature, not an error.
+        let saved = [
+            (STYLE, 10.0),
+            (THRESHOLD, -30.0),
+            (RATIO, 4.0),
+            (KNEE, 0.0),
+            (ATTACK, 10.0),
+            (RELEASE, 100.0),
+        ];
+        let spec = registry::find("compressor").expect("in the roster");
+        let mut held = spec.defaults();
+        for (index, value) in saved {
+            held[index] = value;
+        }
+        let loud = steady_gain(compressor(&saved).as_mut(), -10.0);
+        assert!(loud < -6.0, "a loud tone moved {loud:.2} dB");
+        let quiet = steady_gain(compressor(&saved).as_mut(), -50.0);
+        let detected = -50.0 - 3.0103;
+        let drawn = face::transfer_db(&held, 0.0, detected) - detected;
+        assert!(quiet > 10.0, "a quiet tone moved {quiet:.2} dB");
+        assert!(
+            (quiet - drawn).abs() < 1.0,
+            "a quiet tone: measured {quiet:.2} dB, the face draws {drawn:.2} dB"
+        );
+    }
+
+    #[test]
+    fn the_three_band_style_declares_the_engines_latency_and_hears_its_side_chain() {
+        // ⛔ Its oversampling (the engine's 2× and 4×; a higher choice runs at 4×) and its
+        // Lookahead Max, declared; the dry lined up with them (all dry is the input that late,
+        // to the bit) and the wet (an impulse through the bands at 1:1 peaks there).
+        for (choice, lookahead_max) in [(0_usize, 0.0), (1, 0.0), (2, 5.0), (4, 0.0)] {
+            #[allow(clippy::cast_precision_loss)]
+            let settings = [
+                (STYLE, 10.0),
+                (RATIO, 1.0),
+                (OVERSAMPLING, choice as f64),
+                (LOOKAHEAD_MAX, lookahead_max),
+            ];
+            let mut device = compressor(&settings);
+            let declared = device.latency_samples() as usize;
+            assert_eq!(
+                declared,
+                Compressor::oversampler_latency(choice.min(2)) + ms_to_samples(lookahead_max, RATE),
+                "oversampling {choice}, Lookahead Max {lookahead_max}"
+            );
+            let mut impulse = vec![0.0_f64; 8_192];
+            impulse[1_000] = 1.0;
+            let out = render(device.as_mut(), &impulse, 480);
+            let (peak, _) = out
+                .iter()
+                .enumerate()
+                .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
+                .expect("an output");
+            assert!(
+                (declared..=declared + 4).contains(&(peak - 1_000)),
+                "oversampling {choice}: declared {declared}, peaked at {}",
+                peak - 1_000
+            );
+            let mut dry = settings.to_vec();
+            dry.push((MIX, 0.0));
+            let (left, _) = crate::testing::host_signal(9_600);
+            let out = render(compressor(&dry).as_mut(), &left, 480);
+            // ⚠ By value: the mix answers `+0.0` for an input's `−0.0`.
+            for (at, sample) in out.iter().enumerate().skip(declared) {
+                assert!(
+                    (sample - left[at - declared]).abs() == 0.0,
+                    "oversampling {choice}: the dry missed at {at}"
+                );
+            }
+        }
+        // ⛔ The key: a quiet stem pushed down by a loud key, the trigger set to it.
+        let stem = sine(1_000.0, 0.05, 24_000, RATE);
+        let loud = sine(1_000.0, 0.9, 24_000, RATE);
+        let mut device = compressor(&[
+            (STYLE, 10.0),
+            (THRESHOLD, -30.0),
+            (RATIO, 4.0),
+            (TRIGGER, 1.0),
+        ]);
+        let mut out = Vec::new();
+        let mut lanes = vec![0.0; 960];
+        for (chunk, key) in stem.chunks(480).zip(loud.chunks(480)) {
+            lanes[..480].copy_from_slice(chunk);
+            lanes[480..].copy_from_slice(chunk);
+            let mut block = Block::split(&mut lanes, Context::default());
+            device.process_keyed(&mut block, [key, key]);
+            out.extend_from_slice(&lanes[..480]);
+        }
+        let gain = level::to_db(
+            magnitude_at(&out[12_000..], 1_000.0, RATE)
+                / magnitude_at(&stem[12_000..], 1_000.0, RATE),
+        );
+        assert!(gain < -10.0, "the key moved the stem {gain:.2} dB");
     }
 }

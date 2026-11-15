@@ -749,6 +749,8 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
             "Voice",
             "Polish",
             "Pump",
+            // ⛔ Appended at the end (the integration follow-ups): `Wavelyne Multiband`'s engine.
+            "Three-Band",
         ],
         0.0,
     ),
