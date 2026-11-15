@@ -106,4 +106,10 @@ knobs: Array<CardKnob>,
  * (`wavelyne_dsp::registry::takes_key`, pinned to the device's), filled
  * here. Every other stock device carries `None`, as before.
  */
-sidechain?: boolean, };
+sidechain?: boolean, 
+/**
+ * ⛔⛔ **Which of Wavelyne's own devices it is** — TASK-679C: the card draws a device's
+ * picture in small and lists its factory library, and both are the type's. `None` for a
+ * hosted plugin.
+ */
+typeId?: string, };

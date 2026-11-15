@@ -77,6 +77,8 @@ pub mod intake;
 pub mod kickbass;
 /// ⛔⛔ The clip launcher: clips launched on the beat, scenes in rows — TASK-437S.
 pub mod launch;
+/// ⛔ TASK-679C: the look samples' pictures — a time device's own answer to a hit.
+pub mod lookview;
 /// ⛔ Honest master metering and the platform table — TASK-124.
 pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
