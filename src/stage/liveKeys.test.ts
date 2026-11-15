@@ -286,16 +286,13 @@ describe('⛔ the keys held and the wheels, while the stage plays live', () => {
   it('asks every door’s held keys and the wheels, and tells the stage', async () => {
     vi.useFakeTimers();
     callBackend.mockImplementation((command: string) =>
-      Promise.resolve(command === 'keys_held' ? [60, 64] : wheels),
+      Promise.resolve(command === 'live_keys' ? [[60, 64], wheels] : undefined),
     );
     const stage = fakeStage();
     const seen: MidiWheels[] = [];
     const stop = watchLive(stage, (w) => seen.push(w));
     await vi.advanceTimersByTimeAsync(LIVE_POLL_MS);
-    expect(sent()).toEqual([
-      ['keys_held', undefined],
-      ['midi_input_wheels', undefined],
-    ]);
+    expect(sent()).toEqual([['live_keys', undefined]]);
     expect(stage.told).toEqual([['host', [60, 64]]]);
     expect(seen).toEqual([wheels]);
     // ⛔ Stopped: the keys come up, the wheels read at rest, and nothing more is asked.
@@ -318,8 +315,45 @@ describe('⛔ the keys held and the wheels, while the stage plays live', () => {
     );
     const stop = watchLive(fakeStage(), () => undefined);
     await vi.advanceTimersByTimeAsync(LIVE_POLL_MS * 5);
-    expect(sent()).toHaveLength(2);
-    answer([]);
+    expect(sent()).toHaveLength(1);
+    answer([[], AT_REST_WHEELS]);
+    stop();
+  });
+
+  /**
+   * ⛔⛔ TASK-679D: **one question a poll, and an answer that says nothing new tells nobody.** The
+   * stage asked two (sixty a second, one of them on the window's own thread) and handed every
+   * answer on, so the stage re-rendered thirty times a second with nothing held.
+   */
+  it('⛔ asks one question a poll, and tells the stage only what changed', async () => {
+    vi.useFakeTimers();
+    let answer: unknown = [[], AT_REST_WHEELS];
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(command === 'live_keys' ? answer : undefined),
+    );
+    const stage = fakeStage();
+    const seen: MidiWheels[] = [];
+    const stop = watchLive(stage, (w) => seen.push(w));
+    await vi.advanceTimersByTimeAsync(LIVE_POLL_MS * 30);
+    // ⚠ About a second of polls: thirty questions, not sixty.
+    expect(sent().length).toBeGreaterThanOrEqual(25);
+    expect(sent().length).toBeLessThanOrEqual(30);
+    // ⚠ Nothing held, the wheels at rest, thirty times: said once.
+    expect(stage.told).toEqual([['host', []]]);
+    expect(seen).toEqual([AT_REST_WHEELS]);
+    // ⛔ A key down is told at the next poll; the wheels, which did not move, are not.
+    answer = [[60], AT_REST_WHEELS];
+    await vi.advanceTimersByTimeAsync(LIVE_POLL_MS);
+    expect(stage.told).toEqual([
+      ['host', []],
+      ['host', [60]],
+    ]);
+    expect(seen).toEqual([AT_REST_WHEELS]);
+    // ⛔ A wheel moved is told; the held key, unchanged, is not again.
+    answer = [[60], wheels];
+    await vi.advanceTimersByTimeAsync(LIVE_POLL_MS);
+    expect(stage.told).toHaveLength(2);
+    expect(seen).toEqual([AT_REST_WHEELS, wheels]);
     stop();
   });
 

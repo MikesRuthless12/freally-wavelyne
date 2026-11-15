@@ -1977,28 +1977,26 @@ fn midi_last_struck(audio: tauri::State<'_, Audio>) -> wavelyne_app::midiin::Mid
     audio.midi_in.last_struck()
 }
 
-/// ⛔⛔ **WHERE THE HARDWARE KEYBOARD'S WHEELS ARE** — TASK-381's stage half:
-/// the pitch wheel in semitones, the mod wheel and pressure as a share of
-/// their travel, for the stage's readout (`src/stage/liveKeys.ts`, asked every
-/// 33 ms while the stage plays live). ⚠ Atomics read, nothing locked: `async`
-/// only so a poll never waits on the UI thread.
+/// ⛔⛔ **THE NOTES EVERY KEYBOARD HOLDS DOWN ON THE ARMED TRACK, AND WHERE THE
+/// HARDWARE KEYBOARD'S WHEELS ARE** — TASK-381's stage half, for the stage
+/// (`src/stage/liveKeys.ts`, asked every 33 ms while it plays live).
+///
+/// - The keys: the on-screen door's (the stage's mouse, the roll's board and
+///   its typing bed) and the hardware keyboard's, as they sound — transposed, a
+///   Chords key's whole chord — sorted, each once (`midiin::Keys::held`).
+/// - The wheels: the pitch wheel in semitones, the mod wheel and pressure as a
+///   share of their travel, for the stage's readout.
+///
+/// ⛔ TASK-679D: **one answer**, where the stage asked two questions a poll,
+/// sixty a second. ⚠ Atomics read, nothing locked: `async` only so a poll never
+/// waits on the UI thread.
 #[tauri::command(async)]
-fn midi_input_wheels(audio: tauri::State<'_, Audio>) -> wavelyne_app::midiin::MidiWheels {
-    audio.midi_in.wheels()
-}
-
-/// ⛔⛔ **THE NOTES EVERY KEYBOARD HOLDS DOWN ON THE ARMED TRACK** — TASK-381's
-/// stage half: the on-screen door's (the stage's mouse, the roll's board and
-/// its typing bed) and the hardware keyboard's, as they sound — transposed, a
-/// Chords key's whole chord — sorted, each once (`midiin::Keys::held`). The
-/// stage lays them on its keys while it follows the armed track.
-#[tauri::command(async)]
-fn keys_held(audio: tauri::State<'_, Audio>) -> Vec<u8> {
+fn live_keys(audio: tauri::State<'_, Audio>) -> (Vec<u8>, wavelyne_app::midiin::MidiWheels) {
     let mut held = audio.keys.held();
     held.extend(audio.midi_in.held());
     held.sort_unstable();
     held.dedup();
-    held
+    (held, audio.midi_in.wheels())
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -14720,9 +14718,9 @@ fn main() {
             // ⛔ TASK-380C: the pad controller, and Learn's counter.
             midi_input_pads,
             midi_last_struck,
-            // ⛔ TASK-381's stage half: the wheels, and what every keyboard holds.
-            midi_input_wheels,
-            keys_held,
+            // ⛔ TASK-381's stage half: what every keyboard holds, and the wheels
+            // (TASK-679D: one answer).
+            live_keys,
             preview_device,
             preview_file,
             preview_midi,

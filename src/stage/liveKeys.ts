@@ -11,12 +11,13 @@
  *   track with everything the door does: Chords (each key a chord in the project's scale), the
  *   release on the track it was struck on, the wheels brought along (`midiin.rs`' `Keys`). ⚠ The
  *   stage puts the key down at once (`Stage.press`), never waiting on the round trip.
- * - ⛔ **What every door holds on the armed track** (`keys_held`: the screen's — this mouse, the
+ * - ⛔ **What every door holds on the armed track** (`live_keys`: the screen's — this mouse, the
  *   roll's board and its typing bed — and a MIDI keyboard's), as they sound: transposed, a Chords
  *   key's whole chord. Asked every [[LIVE_POLL_MS]], one question out at a time, and laid on the
  *   stage's keys (`Stage.setHostPitches`, Handscore's own). ⚠ So the typing bed is shown, not
  *   doubled: the bed stays the roll's, and a second bed here would strike every typed key twice.
- * - ⛔ **And where the keyboard's wheels are** (`midi_input_wheels`) — see [[wheelReadings]].
+ * - ⛔ **And where the keyboard's wheels are** (the same answer's second half) — see
+ *   [[wheelReadings]].
  *
  * ⚠ **Only while the stage plays live** — `StagePanel` decides: the stage follows the armed track,
  * a piano or a guitar or a bass standing (TASK-374: the mouse plucks a string at its fret, and the
@@ -185,11 +186,28 @@ export function playKeys(canvas: HTMLElement, stage: LiveStage): () => void {
   };
 }
 
+/** ⚠ Whether two answers hold the same keys, in the same order (the engine sorts them). */
+function sameKeys(a: readonly number[] | null, b: readonly number[]): boolean {
+  return a !== null && a.length === b.length && a.every((note, at) => note === b[at]);
+}
+
+/** ⚠ Whether two readings put every wheel in the same place. */
+function sameWheels(a: MidiWheels | null, b: MidiWheels): boolean {
+  return (
+    a !== null && a.bend === b.bend && a.modulation === b.modulation && a.pressure === b.pressure
+  );
+}
+
 /**
  * ⛔ **Asks what every door holds on the armed track, and where the wheels are**, every
  * [[LIVE_POLL_MS]] — ⚠ one question out at a time, and none while the window is hidden — and lays
  * the keys on `stage` and the wheels on `onWheels`. ⚠ An answer that is not one (no Rust behind a
  * browser render) reads as nothing held and every wheel at rest, never as the last answer kept.
+ *
+ * ⛔⛔ TASK-679D: **one question a poll** (`live_keys`, both answers at once, off the window's own
+ * thread), where it asked two — sixty a second while the stage played live — **and only what
+ * changed is handed on**: the same keys and the same wheels thirty times a second re-rendered the
+ * stage thirty times a second with nothing held.
  *
  * Answers the stop: the keys come up, the wheels read at rest, and nothing more is asked.
  */
@@ -199,17 +217,25 @@ export function watchLive(
 ): () => void {
   let asking = false;
   let stopped = false;
+  let keysTold: readonly number[] | null = null;
+  let wheelsTold: MidiWheels | null = null;
   const timer = window.setInterval(() => {
     if (asking || document.hidden) return;
     asking = true;
-    void Promise.all([
-      callBackend<number[]>('keys_held'),
-      callBackend<MidiWheels>('midi_input_wheels'),
-    ])
-      .then(([held, wheels]) => {
+    void callBackend<[number[], MidiWheels]>('live_keys')
+      .then((answer) => {
         if (stopped) return;
-        stage.setHostPitches(Array.isArray(held) ? held : []);
-        onWheels(wheels ?? AT_REST_WHEELS);
+        const [held, wheels] = Array.isArray(answer) ? answer : [];
+        const keys = Array.isArray(held) ? held : [];
+        const at = wheels ?? AT_REST_WHEELS;
+        if (!sameKeys(keysTold, keys)) {
+          keysTold = keys;
+          stage.setHostPitches(keys);
+        }
+        if (!sameWheels(wheelsTold, at)) {
+          wheelsTold = at;
+          onWheels(at);
+        }
       })
       .finally(() => {
         asking = false;
