@@ -104,6 +104,8 @@ pub mod mixer;
 /// their faces edit it — TASK-654.
 pub mod motionstate;
 pub mod notecapture;
+/// ⛔ A worker that sleeps until a command gives it work — TASK-679D.
+pub mod pacing;
 /// ⛔ PACK — up to 25 one-shots from any of the 1,648 instruments, auditioned,
 /// swapped and exported — TASK-382, FR-102A.
 pub mod pack;

@@ -3,7 +3,7 @@
  * Track menu's *New track* share.
  */
 
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import i18n from '../../i18n';
 
@@ -12,6 +12,11 @@ import { freshTrackName } from './trackName';
 const t = i18n.getFixedT('en');
 
 describe('freshTrackName', () => {
+  // ⚠ TASK-679D: each language is a chunk loaded when chosen; `getFixedT` reads only what is loaded.
+  beforeAll(async () => {
+    await i18n.loadLanguages(['de', 'ja']);
+  });
+
   it('starts at 1 in an empty session', () => {
     expect(freshTrackName(t, [])).toBe('Track 1');
   });

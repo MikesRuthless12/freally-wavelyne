@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { EditorNote } from '../../../bindings/EditorNote';
 
 import { prepareCanvas } from '../../arrangement/draw';
+import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
 import { useEditor } from '../../../state/editor';
 
 import { readRollPalette, type RollPalette } from './draw';
@@ -65,6 +66,8 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
   /** ⛔ What a drag has changed so far, applied as ONE operation on release. */
   const pending = useRef(new Map<string, number>());
   const dragging = useRef(false);
+  // ⛔ TASK-679D: the lane paints when its picture changed — see the key in `frame`.
+  const gate = usePaintGate();
 
   const view = useEditor((state) => state.view);
   const selection = useEditor((state) => state.selection);
@@ -91,6 +94,11 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
     const { ctx, width, height } = prepared;
     if (palette.current === null) palette.current = readRollPalette(holder);
     const colours = palette.current;
+    // ⛔ TASK-679D: painted only when the picture changed. ⚠ The notes in flight are the
+    // roll's (`preview.ts`) and the pending bars move only under a pointer, which the gate
+    // hears: what this lane draws can change in no other way between two renders.
+    const notes = previewNotes(view.notes);
+    if (!gate.due([width, height, window.devicePixelRatio, colours, notes])) return;
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = colours.surface;
@@ -109,7 +117,7 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
       ctx.fillStyle = colours.border;
       ctx.fillRect(GUTTER_WIDTH, Math.round(height / 2), width - GUTTER_WIDTH, 1);
     }
-    for (const note of previewNotes(view.notes)) {
+    for (const note of notes) {
       const x = GUTTER_WIDTH + tickToX(note.startTick, layout);
       if (x < GUTTER_WIDTH - BAR_WIDTH || x > width) continue;
       const value = Math.min(max, Math.max(min, pending.current.get(note.id) ?? read(note)));
@@ -134,19 +142,9 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
     // found in four places at once, reintroduced. ⚠ They are constant for the
     // life of a lane, so a stale closure over them cannot be wrong.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, chosen, layout]);
+  }, [view, chosen, layout, gate]);
 
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  useFrameLoop(frame, gate);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {

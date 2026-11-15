@@ -11,6 +11,11 @@
 //! ⛔ **The pointers are all owned by the webview**, which outlives this handler
 //! for the life of the window — nothing here allocates, frees, or keeps a raw
 //! pointer past the call that produced it.
+//!
+//! ⛔ TASK-679D adds two more, in [`tell_shown`] and nowhere else:
+//! `ICoreWebView2Controller::SetIsVisible` and
+//! `ICoreWebView2_19::SetMemoryUsageTargetLevel` — a minimised or hidden window
+//! tells its page it is not seen ([`Sight`]).
 #![allow(unsafe_code)]
 //!
 //! # ⛔⛔ THIS IS NOT OPTIONAL, AND IT WAS MEASURED RATHER THAN READ ABOUT
@@ -476,9 +481,163 @@ pub fn install(
     Ok(())
 }
 
+/// ⛔⛔ **WHETHER EACH WINDOW'S PAGE HAS BEEN TOLD IT IS SEEN** — TASK-679D
+/// (L1, L6; the owner, 2026-11-14: *"fast and nimble, not slow and hogging the
+/// ram and cpu usage across the board e2e"*).
+///
+/// ▶ wry 0.57.1 skips `WM_SIZE` with `SIZE_MINIMIZED` and never calls
+/// `SetIsVisible(false)`, and a panel window's ✕ hides the native window
+/// (TASK-063A: never destroyed, so it comes back at once) without telling
+/// WebView2. So a minimised main window and every hidden panel kept a page that
+/// believed it was on screen: its animation frames, its meter and face pollers,
+/// its timers at full rate. Microsoft's guidance for a minimised or hidden host
+/// is `put_IsVisible(FALSE)` and a low memory target; the page then reads
+/// `document.visibilityState === 'hidden'`, which every poller here already
+/// rests on (`isPanelAwake`).
+///
+/// ⛔⛔ **Never while a microphone or camera is live** ([`MediaConsent::wanted`],
+/// which the page derives from what it holds open). A hidden page's timers are
+/// cut to once a second unless it is audible, and the room's noise gate decides
+/// every 10 ms (`src/lib/room/gate.ts`): a call minimised would gate the
+/// producer's voice once a second.
+///
+/// ⚠ Once per change, per window: a page is told only when what it should
+/// believe differs from what it was last told. A window's page starts shown.
+#[derive(Debug, Default)]
+pub struct Sight {
+    told: Mutex<std::collections::HashMap<String, bool>>,
+}
+
+impl Sight {
+    /// ⛔ **Whether `label`'s page must be told it is seen**, the window being
+    /// `minimised` or not, `visible` (not hidden) or not, and a device `live`
+    /// or not: `Some(shown)` to tell it, `None` when it was already told.
+    pub fn follow(&self, label: &str, minimised: bool, visible: bool, live: bool) -> Option<bool> {
+        let shown = live || (visible && !minimised);
+        let mut told = self
+            .told
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let was = told.get(label).copied().unwrap_or(true);
+        if was == shown {
+            return None;
+        }
+        told.insert(label.to_owned(), shown);
+        Some(shown)
+    }
+
+    /// ⚠ The window is gone, and its page with it: a new window by that label
+    /// starts shown.
+    pub fn forget(&self, label: &str) {
+        self.told
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(label);
+    }
+}
+
+/// ⛔ **Tells `window`'s page whether it is seen** — `SetIsVisible`, and the
+/// memory target low while it is not. See [`Sight`].
+///
+/// ⚠ Best-effort, like the permission handler: a runtime too old for
+/// `ICoreWebView2_19` still gets the visibility, and a failure costs only the
+/// saving.
+#[cfg(windows)]
+pub fn tell_shown(window: &tauri::WebviewWindow, shown: bool) -> Result<(), String> {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+    };
+    use windows_core::Interface;
+
+    window
+        .with_webview(move |webview| {
+            let controller = webview.controller();
+            // SAFETY: the controller is the webview's own, alive for this call
+            // (see the module header); `SetIsVisible` takes a plain bool.
+            let _ = unsafe { controller.SetIsVisible(shown) };
+            // SAFETY: as above; the core webview is the controller's own.
+            let Ok(core) = (unsafe { controller.CoreWebView2() }) else {
+                return;
+            };
+            if let Ok(nineteen) = core.cast::<ICoreWebView2_19>() {
+                let level = if shown {
+                    COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+                } else {
+                    COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+                };
+                // SAFETY: an interface the cast just proved the runtime has.
+                let _ = unsafe { nineteen.SetMemoryUsageTargetLevel(level) };
+            }
+        })
+        .map_err(|error| format!("the webview could not be reached: {error}"))
+}
+
+/// ⚠ macOS and Linux: WKWebView and WebKitGTK follow their window's visibility
+/// themselves, so there is nothing to tell.
+#[cfg(not(windows))]
+pub fn tell_shown(_window: &tauri::WebviewWindow, _shown: bool) -> Result<(), String> {
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔⛔ TASK-679D (L1): **minimised, the page is told it is not seen;
+    /// restored, that it is** — once each, however many events arrive.
+    #[test]
+    fn a_minimised_window_tells_its_page_and_a_restored_one_too() {
+        let sight = Sight::default();
+        // ⚠ Shown from the start: nothing to say.
+        assert_eq!(sight.follow("main", false, true, false), None);
+        // Minimised.
+        assert_eq!(sight.follow("main", true, true, false), Some(false));
+        assert_eq!(sight.follow("main", true, true, false), None, "once");
+        // Restored.
+        assert_eq!(sight.follow("main", false, true, false), Some(true));
+        assert_eq!(sight.follow("main", false, true, false), None, "once");
+    }
+
+    /// ⛔ TASK-679D (L6): **a panel's ✕ hides its window, and its page is told**;
+    /// shown again, told again. Each window is its own.
+    #[test]
+    fn a_hidden_panel_tells_its_page_and_each_window_is_its_own() {
+        let sight = Sight::default();
+        assert_eq!(
+            sight.follow("panel-mixer", false, false, false),
+            Some(false)
+        );
+        assert_eq!(sight.follow("main", false, true, false), None);
+        assert_eq!(sight.follow("panel-mixer", false, true, false), Some(true));
+        // ⚠ Gone and made again: it starts shown.
+        sight.follow("panel-mixer", false, false, false);
+        sight.forget("panel-mixer");
+        assert_eq!(sight.follow("panel-mixer", false, true, false), None);
+    }
+
+    /// ⛔⛔ TASK-679D: **never hidden while a microphone or camera is live** — the
+    /// room's noise gate decides every 10 ms, and a hidden page's timers run
+    /// once a second. ⚠ And when the device is let go, a window still minimised
+    /// is told then.
+    #[test]
+    fn a_live_microphone_keeps_every_page_seen() {
+        let sight = Sight::default();
+        assert_eq!(
+            sight.follow("main", true, true, true),
+            None,
+            "minimised mid-call"
+        );
+        assert_eq!(
+            sight.follow("panel-peers", false, false, true),
+            None,
+            "hidden mid-call"
+        );
+        // The call ends, the window still minimised.
+        assert_eq!(sight.follow("main", true, true, false), Some(false));
+        // ⛔ A call that starts while a page is hidden shows it again.
+        assert_eq!(sight.follow("main", true, true, true), Some(true));
+    }
 
     /// ⛔ **"They said yes and it still did not work" has to be sayable.**
     #[test]

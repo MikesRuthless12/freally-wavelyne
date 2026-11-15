@@ -16,6 +16,7 @@ import { create } from 'zustand';
 
 import type { AudioStatus } from '../bindings/AudioStatus';
 import { callBackend } from '../lib/backend';
+import { isPanelAwake } from './panels';
 
 interface Store {
   /** `null` until the first read answers, and outside Tauri for ever. */
@@ -57,7 +58,11 @@ export function watchAudio(): () => void {
   watchers += 1;
   if (timer === undefined) {
     void read();
-    timer = setInterval(() => void read(), POLL_MS);
+    // ⛔ TASK-679D (L6): nothing asked while this window is out of sight — a
+    // hidden panel window lives on by design, and this ran in every one of them.
+    timer = setInterval(() => {
+      if (isPanelAwake()) void read();
+    }, POLL_MS);
   }
   return () => {
     watchers -= 1;

@@ -10,12 +10,34 @@
  * ⚠ **It runs only while something is watching.** `subscribe` starts the loop on
  * the first listener and stops it on the last, so a session with the mixer panel
  * hidden is not doing 60 fetches a second for nobody.
+ *
+ * ⛔⛔ **AND A QUIET SESSION IS READ TEN TIMES A SECOND, NOT SIXTY** — TASK-679D
+ * (the owner, 2026-11-14: *"fast and nimble, not slow and hogging the ram and
+ * cpu usage"*). ▶ Every window read the snapshot on every frame for its whole
+ * life, the transport stopped and everything silent — sixty requests a second
+ * through WebView2 into the application and back, per window, for numbers that
+ * had not moved. Once [[QUIET_FRAMES]] snapshots in a row say nothing new
+ * ([[quietSince]]), the poller reads every [[IDLE_POLL_MS]] on a timer and asks
+ * for no frames; the first snapshot that says anything, and the first key or
+ * press in the window, bring it back to frame rate at once. ⚠ The bank drains on
+ * read, so a peak that lands while it is slow is reported by the next read —
+ * late by at most [[IDLE_POLL_MS]], never lost.
  */
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { create } from 'zustand';
 
-import { readMeters, type MeterSnapshot, type TransportReading } from '../lib/meterBridge';
+import {
+  CONVERT_NONE,
+  DROP_NONE,
+  EXPORT_NONE,
+  readMeters,
+  type MeterSnapshot,
+  type Signals,
+  type TransportReading,
+} from '../lib/meterBridge';
+import { wakeFrameLoops } from '../lib/paintGate';
+import { readClock } from '../lib/readClock';
 import { isPanelAwake } from './panels';
 import { pushTakePeak } from './takeScope';
 
@@ -53,6 +75,11 @@ function feedTakeEnvelope(snapshot: MeterSnapshot): void {
   pushTakePeak(reading.peak);
 }
 
+/** ⛔ TASK-679D: snapshots in a row that said nothing new before the poller slows. */
+export const QUIET_FRAMES = 30;
+/** ⛔ TASK-679D: how often a quiet poller reads (ms) — ten a second, not sixty. */
+export const IDLE_POLL_MS = 100;
+
 /** How many components currently want meters. */
 let watchers = 0;
 /**
@@ -68,13 +95,101 @@ let watchers = 0;
  * would have counted down to nothing.
  */
 const listeners = new Set<(snapshot: MeterSnapshot) => void>();
-/** The `requestAnimationFrame` handle, when the loop is running. */
+/** The `requestAnimationFrame` handle, when the loop is running at frame rate. */
 let frame: number | undefined;
+/** ⛔ TASK-679D: the slow timer, when the loop is reading a quiet session. */
+let slow: ReturnType<typeof setTimeout> | undefined;
+/** ⛔ TASK-679D: how many snapshots in a row have said nothing new. */
+let quiet = 0;
+/** The snapshot before the last, to tell what moved. */
+let previous: MeterSnapshot | null = null;
 /** ⚠ Guards against two reads overlapping on a slow frame — see `tick`. */
 let reading = false;
+/** ⛔ TASK-679D (L8): the snapshot last published, to tell news from a quiet one. */
+let published: MeterSnapshot | null = null;
+/**
+ * ⛔ TASK-679D: **at most sixty reads a second** whatever the display's frame rate — a 240 Hz
+ * screen asked two hundred a second. See `lib/readClock.ts`.
+ */
+const turns = readClock();
+
+/** A peak under this is silence to every meter in the product: −60 dBFS, the floor. */
+const SILENT_PEAK = 0.001;
+
+/** ⚠ Whether two sets of counters say the same — every field, compared. */
+function sameSignals(a: Signals, b: Signals): boolean {
+  return (Object.keys(a) as (keyof Signals)[]).every((key) => a[key] === b[key]);
+}
+
+/**
+ * ⛔⛔ **WHETHER A SNAPSHOT SAID NOTHING NEW** — TASK-679D. The transport
+ * stopped where it was, no count-in, no take open, no channel above the floor
+ * or reducing or with a new clip, no drag, conversion or export under way, and
+ * every cross-window counter where it was. ⚠ Anything else is news, and news
+ * reads at frame rate.
+ */
+export function quietSince(now: MeterSnapshot, before: MeterSnapshot | null): boolean {
+  if (before === null || recordingSlot !== null) return false;
+  const { transport, signals, channels } = now;
+  if (
+    transport.state !== 'stopped' ||
+    transport.countIn > 0 ||
+    transport.position !== before.transport.position ||
+    transport.xruns !== before.transport.xruns
+  ) {
+    return false;
+  }
+  if (
+    signals.dropState !== DROP_NONE ||
+    signals.convertState !== CONVERT_NONE ||
+    signals.exportFile !== 0 ||
+    signals.exportState !== EXPORT_NONE ||
+    !sameSignals(signals, before.signals)
+  ) {
+    return false;
+  }
+  if (channels.length !== before.channels.length) return false;
+  return channels.every(
+    (channel, at) =>
+      channel.peak < SILENT_PEAK &&
+      (channel.reduction ?? 0) === 0 &&
+      channel.clipped === before.channels[at]?.clipped,
+  );
+}
+
+/** ⚠ The next read: on a frame, or — a quiet session — on the slow timer. */
+function schedule(): void {
+  if (quiet >= QUIET_FRAMES) slow = setTimeout(tick, IDLE_POLL_MS);
+  else frame = requestAnimationFrame(tick);
+}
+
+/**
+ * ⛔ **Back to frame rate, now** — a snapshot said something, or the producer
+ * pressed something. ⚠ Nothing while nobody watches.
+ */
+function wake(): void {
+  quiet = 0;
+  if (watchers <= 0 || slow === undefined) return;
+  clearTimeout(slow);
+  slow = undefined;
+  if (frame === undefined) frame = requestAnimationFrame(tick);
+}
+
+/** ⛔ Quiet long enough: the frame already asked for becomes the slow timer. */
+function slowDown(): void {
+  if (watchers <= 0 || frame === undefined) return;
+  cancelAnimationFrame(frame);
+  frame = undefined;
+  slow = setTimeout(tick, IDLE_POLL_MS);
+}
+
+/** ⚠ A key or a press is a producer about to want the meters live. */
+const INPUTS = ['keydown', 'pointerdown'] as const;
 
 function tick(): void {
-  frame = requestAnimationFrame(tick);
+  frame = undefined;
+  slow = undefined;
+  schedule();
   // ⛔ **A HIDDEN WINDOW DOES NO FRAME-RATE WORK** — TASK-063A, FR-008.
   //
   // ⛔ **A hidden webview is not an idle one, and this is the trap.** A
@@ -93,10 +208,18 @@ function tick(): void {
   // under load. Skipping a frame is the correct answer: the accumulator means
   // the next read still reports the loudest thing that happened.
   if (reading) return;
+  // ⛔ TASK-679D: a frame faster than sixty a second draws the last snapshot.
+  if (!turns.due()) return;
   reading = true;
   void readMeters()
     .then((snapshot) => {
-      if (snapshot !== null) publishSnapshot(snapshot);
+      if (snapshot === null) return;
+      // ⛔ TASK-679D: counted before it is published, so news wakes the loop
+      // before any listener runs.
+      if (!quietSince(snapshot, previous)) wake();
+      else if ((quiet += 1) === QUIET_FRAMES) slowDown();
+      previous = snapshot;
+      publishSnapshot(snapshot);
     })
     .finally(() => {
       reading = false;
@@ -113,6 +236,10 @@ function tick(): void {
  * project keeps finding.
  */
 export function publishSnapshot(snapshot: MeterSnapshot): void {
+  // ⛔ TASK-679D (L8): news — the playhead, a level, a drag — wakes the canvas
+  // loops asleep over a still picture (`lib/paintGate.ts`); a quiet one does not.
+  if (!quietSince(snapshot, published)) wakeFrameLoops();
+  published = snapshot;
   useMeterState.setState({ snapshot });
   // ⛔ **The take's envelope is fed HERE**, from the snapshot the engine just
   // published, and nowhere else. It is the same accumulator-drained peak the
@@ -132,15 +259,31 @@ export function publishSnapshot(snapshot: MeterSnapshot): void {
  */
 export function watchMeters(): () => void {
   watchers += 1;
-  if (frame === undefined) frame = requestAnimationFrame(tick);
+  if (watchers === 1) {
+    quiet = 0;
+    previous = null;
+    for (const type of INPUTS)
+      window.addEventListener(type, wake, { capture: true, passive: true });
+  }
+  if (frame === undefined && slow === undefined) frame = requestAnimationFrame(tick);
   return () => {
     watchers -= 1;
-    if (watchers <= 0 && frame !== undefined) {
-      cancelAnimationFrame(frame);
-      frame = undefined;
+    if (watchers <= 0) {
+      stopPolling();
       watchers = 0;
     }
   };
+}
+
+/** ⚠ Every read and every listener let go — the last watcher left. */
+function stopPolling(): void {
+  if (frame !== undefined) cancelAnimationFrame(frame);
+  if (slow !== undefined) clearTimeout(slow);
+  frame = undefined;
+  slow = undefined;
+  if (typeof window !== 'undefined') {
+    for (const type of INPUTS) window.removeEventListener(type, wake, { capture: true });
+  }
 }
 
 /**
@@ -343,7 +486,10 @@ export function useMeterClipped(slot: number | null): boolean {
 export function resetMetersForTest(): void {
   useMeterState.setState({ snapshot: null });
   watchers = 0;
-  if (frame !== undefined) cancelAnimationFrame(frame);
-  frame = undefined;
+  stopPolling();
   reading = false;
+  quiet = 0;
+  previous = null;
+  published = null;
+  turns.reset();
 }

@@ -52,6 +52,7 @@ import { useArrangement, useMixer } from '../../state/seam';
 import { useTransport } from '../../state/transport';
 import { currentItem, followClip, paintAt, paintsOn, strokeStarts } from '../../state/picker';
 
+import { usePaintGate, useFrameLoop } from '../../lib/paintGate';
 import { THRESHOLD_PX } from '../../lib/pointerDrag';
 import { useWheel } from '../../lib/useWheel';
 
@@ -436,6 +437,8 @@ export function Timeline() {
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<Palette | null>(null);
   const gesture = useRef<Gesture>({ kind: 'none' });
+  // ⛔ TASK-679D: the canvas paints when its picture changed — see the key below.
+  const gate = usePaintGate();
 
   /**
    * ⛔⛔ **THE ONLY DOOR TO `gesture.current`, AND THAT IS THE WHOLE POINT.**
@@ -629,6 +632,28 @@ export function Timeline() {
     const g = gesture.current;
 
     const drag = dragNow();
+    const envelope = takeEnvelope();
+    // ⛔⛔ **PAINTED ONLY WHEN THE PICTURE CHANGED** — TASK-679D. ▶ This painted
+    // every bar, clip and waveform sixty times a second with the transport
+    // stopped and nothing under the pointer. Everything the paint reads that is
+    // not in `frame`'s own dependencies is in this key; a new `frame` resets the
+    // gate (`useFrameLoop`). ⚠ After the drop and the follow above, which are
+    // not drawing and run every frame.
+    if (
+      !gate.due([
+        width,
+        height,
+        window.devicePixelRatio,
+        palette.current,
+        g,
+        now?.position ?? null,
+        drag,
+        envelope,
+        envelope.length,
+      ])
+    ) {
+      return;
+    }
     const hovering = drag === null ? null : landingFor(drag);
 
     const painted: Frame = {
@@ -701,7 +726,7 @@ export function Timeline() {
               endTick: now === null ? take.recordFromTick : now.position / SUBTICKS_PER_TICK,
               // ⚠ Read in the frame, like the playhead. It grows sixty times a
               // second and only the canvas draws it.
-              envelope: takeEnvelope(),
+              envelope,
             }
           : null,
     };
@@ -718,21 +743,13 @@ export function Timeline() {
     rows,
     take,
     armedTrack,
+    gate,
   ]);
 
   // ⛔ **One loop for the surface.** The playhead moves every frame whether or
-  // not React re-renders, so the draw cannot be a render effect.
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  // not React re-renders, so the draw cannot be a render effect. ⚠ What it
+  // paints is the gate's to decide (TASK-679D).
+  useFrameLoop(frame, gate);
 
   // ⚠ The palette is resolved once and re-read when the theme changes, because
   // resolving a custom property is a style recalculation — see `draw.ts`.

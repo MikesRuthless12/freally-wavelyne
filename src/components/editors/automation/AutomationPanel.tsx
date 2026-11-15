@@ -28,6 +28,7 @@ import type { AutomationMode } from '../../../bindings/AutomationMode';
 import type { AutomationPoint } from '../../../bindings/AutomationPoint';
 import type { AutomationTarget } from '../../../bindings/AutomationTarget';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
+import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
 import { edit as editorEdit, snapTicks, useEditor } from '../../../state/editor';
 
 import { Toggle } from '../../controls/Toggle';
@@ -140,6 +141,8 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
   const traced = useRef(new Map<number, number>());
   const anchor = useRef<{ tick: number; value: number; y: number } | null>(null);
   const grabbed = useRef<number | undefined>(undefined);
+  // ⛔ TASK-679D: the lane paints when its picture changed — see the key in `frame`.
+  const gate = usePaintGate();
 
   const view = useEditor((state) => state.view);
   const [tool, setTool] = useState<AutoTool>('draw');
@@ -222,6 +225,23 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
     if (palette.current === null) palette.current = readPalette(holder);
     const colours = palette.current;
     const drawn = layoutAt(holder.getBoundingClientRect().left, width, height);
+    // ⛔ TASK-679D: painted only when the picture changed. ⚠ The axis is measured above (a
+    // drum grid's steps move with the layout, not with React), so it is in the key; the
+    // gesture's points move only under a pointer, which the gate hears.
+    if (
+      !gate.due([
+        width,
+        height,
+        window.devicePixelRatio,
+        colours,
+        drawn.scrollTicks,
+        drawn.pixelsPerTick,
+        anchor.current,
+        traced.current.size,
+      ])
+    ) {
+      return;
+    }
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = colours.surface;
@@ -290,19 +310,9 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
         ctx.fillRect(tickToX(point.tick, drawn) - 3, valueToY(point.value, drawn) - 3, 6, 6);
       }
     }
-  }, [view, points, resolved, layoutAt, tool]);
+  }, [view, points, resolved, layoutAt, tool, gate]);
 
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  useFrameLoop(frame, gate);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {

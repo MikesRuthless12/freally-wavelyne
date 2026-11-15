@@ -28,6 +28,7 @@ import { create } from 'zustand';
 import { listOf } from '../i18n/list';
 import { callBackendResult } from '../lib/backend';
 import { DROP_DROPPED, DROP_NONE, type MeterSnapshot } from '../lib/meterBridge';
+import { wakeFrameLoops } from '../lib/paintGate';
 import { commitSeam, type Refuse } from './commit';
 import { onSnapshot } from './meters';
 
@@ -167,6 +168,10 @@ function release(): void {
   }
   landed = { x: pending.x, y: pending.y, files: offer.files };
   pending = null;
+  // ⛔ TASK-679D (L8): a drop let go late — its answer came after the snapshot
+  // that carried the release — wakes the canvas loops that take it
+  // (`lib/paintGate.ts`), which may be asleep over a still picture by then.
+  wakeFrameLoops();
 }
 
 /**

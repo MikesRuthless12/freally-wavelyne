@@ -18,6 +18,7 @@ import { create } from 'zustand';
 
 import type { PerfReading } from '../bindings/PerfReading';
 import { callBackend } from '../lib/backend';
+import { isPanelAwake } from './panels';
 
 interface Store {
   /** `null` until the first reading answers, and outside Tauri for ever. */
@@ -49,7 +50,10 @@ export function watchPerf(): () => void {
   watchers += 1;
   if (timer === undefined) {
     void read();
-    timer = setInterval(() => void read(), POLL_MS);
+    // ⛔ TASK-679D (L6): nothing asked while this window is out of sight.
+    timer = setInterval(() => {
+      if (isPanelAwake()) void read();
+    }, POLL_MS);
   }
   return () => {
     watchers -= 1;

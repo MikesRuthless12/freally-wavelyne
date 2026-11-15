@@ -93,8 +93,15 @@ void loadPreferences().then(async () => {
   // it here made the parameter unreachable and meant a corrupted `locale` — a
   // language Wavelyne does not ship — was handed straight to i18next instead of
   // falling back to English.
+  //
+  // ⛔ TASK-679D: **awaited**, because a language other than English is a chunk
+  // of its own now (`i18n/index.ts`) — loaded here, before the first render, so
+  // the first frame is already in it. It is the bundle's own file: no request
+  // leaves the machine.
   const chosen = initialLocale(locale);
-  if (chosen !== i18n.language) void i18n.changeLanguage(chosen);
+  if (chosen !== i18n.language || !i18n.hasResourceBundle(chosen, 'translation')) {
+    await i18n.changeLanguage(chosen);
+  }
 
   // ⛔ **The count-in preference reaches the engine at startup, not when
   // Settings happens to be opened.** It was pushed by a `useEffect` inside the

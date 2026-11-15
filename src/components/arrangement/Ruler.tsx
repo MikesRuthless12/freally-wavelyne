@@ -36,6 +36,7 @@ import {
   setGestureInFlight,
   snapTick,
 } from '../../state/arrangement';
+import { usePaintGate, useFrameLoop } from '../../lib/paintGate';
 import { playheadNow, useSnapshotAttr } from '../../state/meters';
 import { useArrangement } from '../../state/seam';
 
@@ -169,6 +170,8 @@ export function Ruler() {
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<Palette | null>(null);
   const gesture = useRef<Gesture>({ kind: 'none' });
+  // ⛔ TASK-679D: the ruler paints when its picture changed — see the key in `frame`.
+  const gate = usePaintGate();
 
   /**
    * ⛔⛔ **THE ONLY DOOR TO `gesture.current`, AND THIS SURFACE IS WHY THE DOOR
@@ -242,6 +245,15 @@ export function Ruler() {
     const { ctx, width, height } = prepared;
     if (palette.current === null) palette.current = readPalette(holder);
     const colours = palette.current;
+    // ⛔ TASK-679D: the playhead and the drag, read once — the key and the paint
+    // see the same values. ⚠ Everything else the paint reads is `frame`'s own.
+    const g = gesture.current;
+    const playhead = playheadNow();
+    if (
+      !gate.due([width, height, window.devicePixelRatio, colours, g, playhead?.position ?? null])
+    ) {
+      return;
+    }
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = colours.surface;
@@ -276,7 +288,6 @@ export function Ruler() {
     }
 
     // ⛔ IB5: the drag in flight, drawn where it is. See [[outcomeOf]].
-    const g = gesture.current;
     const dragged = 'at' in g ? outcomeOf(view, g, g.at) : null;
     const loop = dragged?.loop ?? view.loopSpan;
     // ⚠ A brace being DRAWN is shown lit: the release turns it on.
@@ -338,7 +349,6 @@ export function Ruler() {
     }
 
     // ⛔ The playhead's head. `--color-signal`, reserved for exactly this.
-    const playhead = playheadNow();
     if (playhead !== null) {
       const x = Math.round(
         tickToX(playhead.position / SUBTICKS_PER_TICK, scrollTicks, pixelsPerTick),
@@ -357,19 +367,9 @@ export function Ruler() {
 
     ctx.fillStyle = colours.border;
     ctx.fillRect(0, height - 1, width, 1);
-  }, [view, scrollTicks, pixelsPerTick]);
+  }, [view, scrollTicks, pixelsPerTick, gate]);
 
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  useFrameLoop(frame, gate);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {
