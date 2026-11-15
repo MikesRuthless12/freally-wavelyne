@@ -129,6 +129,15 @@ pub fn grid(state: &[u8]) -> Grid {
     out
 }
 
+/// ⛔ **Whether two blocks hold the same bank** — each read as the device reads it and written out
+/// again, so an empty block and the defaults written out are the same (a mixer's numbers are kept
+/// as `f32`, so the defaults read back a unit in the last place away), and a move that changed
+/// nothing is told apart from one that did (the app writes no undo step for it).
+#[must_use]
+pub fn same(a: &[u8], b: &[u8]) -> bool {
+    read(a).encode() == read(b).encode()
+}
+
 /// ⚠ A seed of its own for each random move, drawn from the pattern's seed and its blocks: the
 /// same block and the same move give the same answer, and the next press another.
 fn next_seed(state: &StutterState, pattern: usize, salt: u64) -> u64 {
@@ -337,6 +346,23 @@ mod tests {
         // ⚠ A mutate keeps every block's length: the steps covered are as many as before.
         let ones = |state: &[u8]| -> u32 { grid(state).on[0].iter().map(|m| m.count_ones()).sum() };
         assert_eq!(ones(&edit(&once, mutate)), ones(&once));
+    }
+
+    /// ⛔ An empty block and the defaults written out are the same bank; a painted step is not.
+    #[test]
+    fn the_same_bank_is_told_from_another() {
+        let empty = StutterState::default().encode();
+        assert!(same(&[], &empty));
+        let painted = after(&[Edit::Toggle {
+            pattern: 0,
+            lane: 0,
+            step: 0,
+        }]);
+        assert!(!same(&empty, &painted));
+        assert!(same(
+            &edit(&[], Edit::Clear { pattern: 0, lane: 4 }),
+            &[]
+        ));
     }
 
     /// ⛔ The device reads what the face writes: a painted block plays on its step.

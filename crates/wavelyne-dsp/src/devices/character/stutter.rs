@@ -1675,6 +1675,15 @@ impl StockDevice for Stutter {
                 shown_step = step;
                 placed = here;
             } else {
+                // ⛔ TASK-654: an empty pattern still runs on the clock — the face's playhead
+                // crosses it while a producer paints the first block.
+                match self.position(self.clock.beats(), context.rolling) {
+                    Some((step, _, _)) => {
+                        shown_step = step;
+                        placed = true;
+                    }
+                    None => placed = false,
+                }
                 self.clock.skip(take);
                 self.now += frames_of(take);
             }
