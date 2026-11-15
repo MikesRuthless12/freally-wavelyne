@@ -1069,7 +1069,7 @@ impl ChannelStrip {
                     .set_coefficients(self.band_design[index].coefficients);
             }
         }
-        let time = |s: f64| (-1.0 / (s * rate)).exp();
+        let time = |s: f64| crate::filter::time_coefficient(s, rate);
         self.band_env = (time(0.001), time(0.06), time(0.002), time(0.08));
         self.designed = self.generation;
     }

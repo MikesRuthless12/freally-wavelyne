@@ -1091,10 +1091,8 @@ impl Filter {
         }
         if self.seeded != Some(block.context.seed) {
             let variation = u64::try_from(self.params.index_at(filter::SEED)).unwrap_or(0);
-            self.motion.reseed(
-                block.context.seed ^ variation.wrapping_mul(0x9E37_79B9_7F4A_7C15),
-                DOMAIN,
-            );
+            self.motion
+                .reseed(crate::rng::vary(block.context.seed, variation), DOMAIN);
             self.seeded = Some(block.context.seed);
         }
         self.motion.begin(&settings, &block.context);

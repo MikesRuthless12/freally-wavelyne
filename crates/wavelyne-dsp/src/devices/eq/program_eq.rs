@@ -356,7 +356,7 @@ struct StageRate {
 impl StageRate {
     fn at(rate: f64) -> Self {
         let pole = |hz: f64| (-core::f64::consts::TAU * hz / rate).exp();
-        let time = |s: f64| (-1.0 / (s * rate)).exp();
+        let time = |s: f64| crate::filter::time_coefficient(s, rate);
         Self {
             high: pole(3_000.0),
             low: pole(200.0),

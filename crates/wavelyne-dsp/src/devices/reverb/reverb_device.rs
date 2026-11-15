@@ -256,7 +256,7 @@ impl AutoGate {
         #[allow(clippy::cast_precision_loss)]
         let release_s = (hold as f64 / sample_rate / 8.0).clamp(0.01, 0.08);
         let seconds = if target > self.gain { 0.001 } else { release_s };
-        let pole = (-1.0 / (seconds * sample_rate)).exp();
+        let pole = crate::filter::time_coefficient(seconds, sample_rate);
         self.gain = crate::filter::flush_denormal(pole * (self.gain - target) + target);
         self.gain
     }

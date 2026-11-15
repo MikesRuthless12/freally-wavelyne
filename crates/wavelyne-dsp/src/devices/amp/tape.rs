@@ -669,7 +669,7 @@ impl StockDevice for Tape {
         let ping_pong = echo_mode == ECHO_PING_PONG;
         let echo_only = self.params.index_at(tape::ECHO_ROUTING) == 1;
         let echo_targets = self.echo_targets(&context);
-        let echo_glide = 1.0 - (-1.0 / (ECHO_GLIDE_S * rate)).exp();
+        let echo_glide = 1.0 - crate::filter::time_coefficient(ECHO_GLIDE_S, rate);
         let echo_low =
             Band::high_pass(self.params.get(tape::ECHO_LOW_CUT), FLAT_Q_ECHO).coefficients(rate);
         let echo_high =

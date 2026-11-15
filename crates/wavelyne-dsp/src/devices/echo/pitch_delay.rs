@@ -1454,8 +1454,8 @@ impl PitchDelay {
         let attack = (m[GATE_ATTACK] / 1_000.0).max(1e-5);
         let release = (m[GATE_RELEASE] / 1_000.0).max(1e-4);
         self.gate_coefficients = [
-            (-1.0 / (attack * rate)).exp(),
-            (-1.0 / (release * rate)).exp(),
+            crate::filter::time_coefficient(attack, rate),
+            crate::filter::time_coefficient(release, rate),
         ];
         let seed = self.seed();
         if seed != self.seeded {

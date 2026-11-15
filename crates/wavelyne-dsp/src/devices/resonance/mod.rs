@@ -990,7 +990,7 @@ impl StockDevice for Resonance {
         for smoothed in self.smoothed() {
             smoothed.prepare(rate);
         }
-        self.meter_pole = (-1.0 / (METER_FALL_S * self.rate)).exp();
+        self.meter_pole = crate::filter::time_coefficient(METER_FALL_S, self.rate);
         self.lay_out();
         self.settle();
         self.reset();

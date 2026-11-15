@@ -346,7 +346,7 @@ impl Shaper {
     fn seed_of(&self, context_seed: u64) -> u64 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let own = self.params.get(controls::SEED).round().max(0.0) as u64;
-        context_seed ^ own.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        crate::rng::vary(context_seed, own)
     }
 
     /// ⛔ Every stream back to its start from `seed` (when it has changed, or after a reset).

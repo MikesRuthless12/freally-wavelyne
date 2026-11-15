@@ -119,8 +119,8 @@ impl DriveStage {
             ),
             sample_rate,
         );
-        self.pump_attack = (-1.0 / (0.002 * sample_rate)).exp();
-        self.pump_release = (-1.0 / (0.25 * sample_rate)).exp();
+        self.pump_attack = crate::filter::time_coefficient(0.002, sample_rate);
+        self.pump_release = crate::filter::time_coefficient(0.25, sample_rate);
         self.reset();
     }
 

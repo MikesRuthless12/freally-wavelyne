@@ -130,11 +130,7 @@ impl Correlation {
     #[must_use]
     pub fn new(seconds: f64, sample_rate: f64) -> Self {
         Self {
-            pole: if seconds <= 0.0 {
-                0.0
-            } else {
-                (-1.0 / (seconds * sample_rate)).exp()
-            },
+            pole: crate::filter::time_coefficient(seconds, sample_rate),
             cross: 0.0,
             left_power: 0.0,
             right_power: 0.0,
@@ -185,7 +181,7 @@ impl LevelMatch {
     #[must_use]
     pub(crate) fn new(seconds: f64, sample_rate: f64, range_db: (f64, f64)) -> Self {
         Self {
-            pole: (-1.0 / (seconds * sample_rate)).exp(),
+            pole: crate::filter::time_coefficient(seconds, sample_rate),
             dry: 0.0,
             wet: 0.0,
             range: (from_db(range_db.0), from_db(range_db.1)),

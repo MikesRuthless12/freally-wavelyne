@@ -346,7 +346,7 @@ impl StockDevice for BassUnison {
             gain.prepare(self.rate);
         }
         self.mix.prepare(self.rate);
-        self.measure_pole = (-1.0 / (MEASURE_S * self.rate)).exp();
+        self.measure_pole = crate::filter::time_coefficient(MEASURE_S, self.rate);
         self.apply_controls();
         self.reset();
     }

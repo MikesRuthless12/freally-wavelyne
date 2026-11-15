@@ -511,7 +511,7 @@ impl Clipper {
         let link = self.params.get(clipper::CHANNEL_LINK) / 100.0;
         let fast = self.params.index_at(clipper::RELEASE) == 1;
         let scale = if fast { 0.5 } else { 1.0 };
-        let attack = 1.0 - (-1.0 / (SLAM_ATTACK_S * rate)).exp();
+        let attack = 1.0 - crate::filter::time_coefficient(SLAM_ATTACK_S, rate);
         let release_base = 1.0 / (SLAM_RELEASE_S[0] * scale * rate);
         let stretch = (SLAM_RELEASE_S[1] / SLAM_RELEASE_S[0]).ln();
         for frame in 0..frames {

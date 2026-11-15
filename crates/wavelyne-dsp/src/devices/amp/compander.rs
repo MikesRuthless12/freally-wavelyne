@@ -166,8 +166,8 @@ impl Compander {
             envelopes: [0.0; 4],
             gains: [0.0; 4],
             active: [false; 4],
-            attack: 1.0 - (-1.0 / (BAND_ATTACK_S * sample_rate)).exp(),
-            release: 1.0 - (-1.0 / (BAND_RELEASE_S * sample_rate)).exp(),
+            attack: 1.0 - crate::filter::time_coefficient(BAND_ATTACK_S, sample_rate),
+            release: 1.0 - crate::filter::time_coefficient(BAND_RELEASE_S, sample_rate),
             emphasis: Shelf::default(),
             de_emphasis: Shelf::default(),
             weighting: Shelf::default(),
@@ -231,7 +231,7 @@ impl Compander {
                 self.emphasis = Shelf::treble(from, to, rate);
                 self.de_emphasis = Shelf::treble(to, from, rate);
                 self.weighting = Shelf::treble(weight_from, weight_to, rate);
-                self.power_pole = (-1.0 / (seconds * rate)).exp();
+                self.power_pole = crate::filter::time_coefficient(seconds, rate);
             }
         }
         for (unit, band) in self.unit.iter_mut().zip(&self.bands) {

@@ -263,7 +263,7 @@ impl SatTimes {
     /// Solved for `sample_rate`.
     pub(crate) fn new(sample_rate: f64) -> Self {
         let rate = sample_rate.max(1.0);
-        let fall = |seconds: f64| (-1.0 / (seconds * rate)).exp();
+        let fall = |seconds: f64| crate::filter::time_coefficient(seconds, rate);
         Self {
             fast: fall(0.06),
             slow: fall(0.3),

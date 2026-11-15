@@ -198,7 +198,7 @@ const DITHER_DOMAINS: [&str; CHANNELS] = ["fx/limiter/dither/left", "fx/limiter/
 /// follow-ups, 2026-11-14), and one limiter draws the same noise on every render. ⚠ An identity
 /// of zero is the project's seed itself: the noise every limiter drew before.
 fn dither_seed(project: u64, identity: u64) -> u64 {
-    project ^ identity.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+    rng::vary(project, identity)
 }
 
 /// What the static clipper does this block.

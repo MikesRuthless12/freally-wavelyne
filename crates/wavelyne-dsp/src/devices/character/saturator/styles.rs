@@ -853,7 +853,7 @@ impl Corner {
             },
             high,
         );
-        let pole = |seconds: f64| (-1.0 / (seconds * high)).exp();
+        let pole = |seconds: f64| crate::filter::time_coefficient(seconds, high);
         self.squash.1 = pole(0.020);
         self.sag.1 = pole(0.060);
         self.gate.1 = pole(0.001);

@@ -606,7 +606,7 @@ fn design_band(live: &mut Live, rate: f64, how: Discretise, bell_q: BellQ, value
             Listen::Free { low_hz, high_hz } => low_hz.min(high_hz),
         };
         let seconds = (2.0 / lowest.max(1.0)).clamp(0.001, 0.040);
-        live.ear.coefficient = (-1.0 / (seconds * rate)).exp();
+        live.ear.coefficient = crate::filter::time_coefficient(seconds, rate);
     }
     live.sections = if offset == 0.0 {
         live.still

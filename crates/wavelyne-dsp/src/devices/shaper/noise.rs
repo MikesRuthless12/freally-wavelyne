@@ -765,7 +765,7 @@ impl NoiseVoice {
                 if self.draw.unit() < 300.0 / self.rate {
                     self.burst = self.draw.unit() * 0.7 + 0.3;
                 }
-                self.burst *= (-1.0 / (0.002 * self.rate)).exp();
+                self.burst *= crate::filter::time_coefficient(0.002, self.rate);
                 self.filters[0].process(white * self.burst) * 6.0
             }
             NoiseKind::Crackle => {

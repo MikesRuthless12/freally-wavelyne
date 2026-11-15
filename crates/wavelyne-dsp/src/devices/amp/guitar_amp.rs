@@ -451,8 +451,8 @@ impl InputGate {
             follower: Follower::new(Detection::Peak, 0.0005, 0.05, rate),
             open: false,
             gain: 0.0,
-            attack: 1.0 - (-1.0 / (0.001 * rate)).exp(),
-            release: 1.0 - (-1.0 / (0.06 * rate)).exp(),
+            attack: 1.0 - crate::filter::time_coefficient(0.001, rate),
+            release: 1.0 - crate::filter::time_coefficient(0.06, rate),
         }
     }
 
@@ -588,7 +588,7 @@ impl Limiter {
     fn new(rate: f64) -> Self {
         Self {
             envelope: 0.0,
-            release: (-1.0 / (0.08 * rate)).exp(),
+            release: crate::filter::time_coefficient(0.08, rate),
         }
     }
 

@@ -1321,12 +1321,12 @@ mod tests {
             let attack_coefficient = if attack_s <= 0.0 {
                 0.0
             } else {
-                (-1.0 / (attack_s * rate)).exp()
+                crate::filter::time_coefficient(attack_s, rate)
             };
             let release_coefficient = if release_s <= 0.0 {
                 0.0
             } else {
-                (-1.0 / (release_s * rate)).exp()
+                crate::filter::time_coefficient(release_s, rate)
             };
             for index in 0..left.len() {
                 let inputs = [left[index], right[index]];

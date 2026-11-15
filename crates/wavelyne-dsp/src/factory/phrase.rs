@@ -547,8 +547,8 @@ fn voice(rate: f64, noise: &mut Noise) -> Vec<f64> {
     let mut phase = 0.0;
     let mut hz = midi_hz(LINE[0].note);
     let mut shape = LINE[0].vowel.formants();
-    let glide = 1.0 - (-1.0 / (0.025 * rate)).exp();
-    let morph = 1.0 - (-1.0 / (0.03 * rate)).exp();
+    let glide = 1.0 - crate::filter::time_coefficient(0.025, rate);
+    let morph = 1.0 - crate::filter::time_coefficient(0.03, rate);
     for (i, sample) in out.iter_mut().enumerate() {
         let t = at(i, rate);
         let mut voiced = 0.0;
@@ -1298,7 +1298,7 @@ fn strike(left: &mut [f64], right: &mut [f64], rate: f64, note: Struck, noise: &
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let end = (release + (0.5 * rate) as usize).min(left.len());
     let (to_left, to_right) = pan_gains(((midi - 60.0) / 30.0).clamp(-0.6, 0.6));
-    let damper = (-1.0 / (0.07 * rate)).exp();
+    let damper = crate::filter::time_coefficient(0.07, rate);
     for n in 1..=14u32 {
         let k = f64::from(n);
         let hz = k * f0 * STIFFNESS.mul_add(k * k, 1.0).sqrt();

@@ -170,11 +170,7 @@ mod controls {
 /// ⛔ **The doubler's seed for a project seeded `project_seed` and a `Seed`
 /// control at `variation`.** ⚠ A `Seed` of 0 is the project's own stream.
 fn seed_for(project_seed: u64, variation: u64) -> u64 {
-    crate::rng::stream(
-        project_seed ^ variation.wrapping_mul(0x9E37_79B9_7F4A_7C15),
-        DOMAIN,
-    )
-    .next_u64()
+    crate::rng::stream(crate::rng::vary(project_seed, variation), DOMAIN).next_u64()
 }
 
 // ── TASK-648: the Voices mode ────────────────────────────────────────────────

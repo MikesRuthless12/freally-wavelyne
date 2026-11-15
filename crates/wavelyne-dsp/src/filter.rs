@@ -870,6 +870,19 @@ pub fn butterworth_q(index: usize, sections: usize) -> f64 {
     1.0 / (2.0 * theta.cos())
 }
 
+/// ⛔⛔ **A one-pole's coefficient for a time constant of `seconds` at `sample_rate`** — the one
+/// copy (review of M12–M14, slice 11): [`OnePole::set_time`], every follower, glide and decay
+/// in the crate solve their time constants here rather than writing it out again. ⚠ Zero (or
+/// less) is an instant one, `0.0`, never a division by zero.
+#[must_use]
+pub fn time_coefficient(seconds: f64, sample_rate: f64) -> f64 {
+    if seconds <= 0.0 {
+        0.0
+    } else {
+        (-1.0 / (seconds * sample_rate)).exp()
+    }
+}
+
 /// ⛔ **A Linkwitz-Riley crossover** — two identical Butterworth sections, so the
 /// low and high halves sum flat.
 ///
@@ -1325,11 +1338,7 @@ impl OnePole {
     /// Move the time constant. ⚠ Zero seconds is an instant follower, not a
     /// division by zero.
     pub fn set_time(&mut self, seconds: f64, sample_rate: f64) {
-        self.a = if seconds <= 0.0 {
-            0.0
-        } else {
-            (-1.0 / (seconds * sample_rate)).exp()
-        };
+        self.a = time_coefficient(seconds, sample_rate);
     }
 
     /// Empty it.

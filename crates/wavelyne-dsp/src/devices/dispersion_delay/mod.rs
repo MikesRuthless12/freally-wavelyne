@@ -633,7 +633,7 @@ impl StockDevice for DispersionDelay {
         }
         let loop_length = (self.loop_delay + 2).next_power_of_two();
         self.loops = [vec![0.0; loop_length], vec![0.0; loop_length]];
-        self.meter_pole = (-1.0 / (0.05 * self.rate)).exp();
+        self.meter_pole = crate::filter::time_coefficient(0.05, self.rate);
         for smoothed in [&mut self.mix, &mut self.echo, &mut self.output] {
             smoothed.prepare(self.rate);
         }
@@ -716,7 +716,7 @@ impl StockDevice for DispersionDelay {
         let spread = self.params.get(controls::SPREAD) / 1_000.0 * self.rate;
         let base = self.tape_samples(tempo);
         let times = [base, (base + spread).min(LONGEST_S * self.rate - 8.0)];
-        let slew = 1.0 - (-1.0 / (SLEW_S * self.rate)).exp();
+        let slew = 1.0 - crate::filter::time_coefficient(SLEW_S, self.rate);
         let mask = self.loops[0].len() - 1;
         let [left, right] = &mut block.lanes;
         for n in 0..frames {

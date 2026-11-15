@@ -1831,7 +1831,7 @@ impl StockDevice for Storm {
         #[allow(clippy::cast_precision_loss)]
         let release = self.params.get(controls::RELEASE).max(0.01) * self.rate;
         let fall = (-1.0 / release).exp();
-        let rise = (-1.0 / (0.03 * self.rate)).exp();
+        let rise = crate::filter::time_coefficient(0.03, self.rate);
         let mut next_note = 0;
         let [left, right] = &mut block.lanes;
         for n in 0..frames {

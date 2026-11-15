@@ -63,7 +63,9 @@ pub(crate) use test_util::decaying_tone;
 pub(crate) use transient_shaper::TransientShaper;
 
 use crate::device::CHANNELS;
-use crate::filter::{Band, Svf};
+// ⛔ `coefficient`: the time-constant coefficient every dynamics device's ballistics are solved
+// with — the crate's one, the old `Wavelyne Gate`'s expression exactly.
+use crate::filter::{time_coefficient as coefficient, Band, Svf};
 
 /// ⛔ **The static transfer curve** — how many decibels come off at this level.
 ///
@@ -254,17 +256,6 @@ impl Sidechain {
 /// The longest look-ahead any dynamics device in this module offers, in
 /// milliseconds. ⚠ The reservation is made from this, once, at `prepare`.
 const MAX_LOOKAHEAD_MS: f64 = 10.0;
-
-/// ⛔ **A one-pole's coefficient for a time constant of `seconds` at `rate`**; an instant one
-/// (zero) at no time. The one copy every dynamics device's ballistics are solved with — the old
-/// `Wavelyne Gate`'s expression exactly.
-fn coefficient(seconds: f64, rate: f64) -> f64 {
-    if seconds <= 0.0 {
-        0.0
-    } else {
-        (-1.0 / (seconds * rate)).exp()
-    }
-}
 
 /// ⛔ A sample a detector and a line can hold: anything not finite is silence, so one bad sample
 /// from upstream is one bad sample and never a follower that answers NaN for ever.

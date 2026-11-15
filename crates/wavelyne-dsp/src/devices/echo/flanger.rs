@@ -236,8 +236,7 @@ impl Flanger {
     /// control's variation): the same seed, the same walk.
     fn reseed(&mut self, seed: u64) {
         let variation = u64::try_from(self.params.index_at(flanger::SEED)).unwrap_or(0);
-        self.stream =
-            crate::rng::stream(seed ^ variation.wrapping_mul(0x9E37_79B9_7F4A_7C15), DOMAIN);
+        self.stream = crate::rng::stream(crate::rng::vary(seed, variation), DOMAIN);
         for walk in &mut self.walks {
             walk.from = 0.0;
             walk.to = self.stream.bipolar();

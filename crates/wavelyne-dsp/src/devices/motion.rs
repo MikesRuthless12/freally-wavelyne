@@ -799,7 +799,8 @@ impl Motion {
         if settings.smoothing_s <= 0.0 {
             self.smoothed = self.target;
         } else {
-            let coefficient = (-1.0 / (settings.smoothing_s * self.sample_rate)).exp();
+            let coefficient =
+                crate::filter::time_coefficient(settings.smoothing_s, self.sample_rate);
             self.smoothed = coefficient.mul_add(self.smoothed - self.target, self.target);
         }
         self.smoothed

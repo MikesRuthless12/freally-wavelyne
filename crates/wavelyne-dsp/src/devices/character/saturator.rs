@@ -845,7 +845,10 @@ impl Saturator {
                 };
                 PostAir {
                     amounts: [body, top],
-                    poles: ((-1.0 / (0.001 * high)).exp(), (-1.0 / (0.040 * high)).exp()),
+                    poles: (
+                        crate::filter::time_coefficient(0.001, high),
+                        crate::filter::time_coefficient(0.040, high),
+                    ),
                 }
             });
             for channel in 0..CHANNELS {
@@ -880,7 +883,7 @@ impl Saturator {
         }
         if limiting {
             let ceiling = level::from_db(-0.3);
-            let release = (-1.0 / (0.1 * self.sample_rate)).exp();
+            let release = crate::filter::time_coefficient(0.1, self.sample_rate);
             for index in 0..n {
                 let peak = self.work[0][index].abs().max(self.work[1][index].abs());
                 let wanted = if peak > ceiling { ceiling / peak } else { 1.0 };

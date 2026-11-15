@@ -497,7 +497,7 @@ impl Bucket {
             loss: OnePole::new(12_000.0, sample_rate),
             envelope: 0.0,
             // ⚠ About 15 ms, which is a compander and not a limiter.
-            envelope_coefficient: (-1.0 / (0.015 * sample_rate)).exp(),
+            envelope_coefficient: crate::filter::time_coefficient(0.015, sample_rate),
             clock_phase: 0.0,
             whine: 0.0,
             companding: true,

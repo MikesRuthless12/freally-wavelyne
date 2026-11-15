@@ -287,7 +287,10 @@ impl Chop {
             // ⚠ Solved when the rate changes: a frame pays a compare, not two `exp`s.
             let rate = rate.max(1.0);
             self.rate = rate;
-            self.poles = ((-1.0 / (0.03 * rate)).exp(), (-1.0 / (0.002 * rate)).exp());
+            self.poles = (
+                crate::filter::time_coefficient(0.03, rate),
+                crate::filter::time_coefficient(0.002, rate),
+            );
         }
         let (fall, glide) = self.poles;
         self.envelope = crate::filter::flush_denormal(level.max(self.envelope * fall));

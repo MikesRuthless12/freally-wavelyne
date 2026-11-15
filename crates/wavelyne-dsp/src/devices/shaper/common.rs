@@ -212,7 +212,7 @@ impl KindSettings {
             end: params.get(at(offset::END)) / 100.0,
             phase: params.get(at(offset::PHASE)) / 100.0,
             smoothing: if smoothing_ms > 0.0 {
-                (-1.0 / (smoothing_ms / 1_000.0 * rate)).exp()
+                crate::filter::time_coefficient(smoothing_ms / 1_000.0, rate)
             } else {
                 0.0
             },

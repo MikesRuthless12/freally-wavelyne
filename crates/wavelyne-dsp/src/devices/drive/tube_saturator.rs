@@ -297,7 +297,7 @@ fn valve_channel(
     let lane = &mut lane[..frames];
     // ── The input: its type, its hiss, the meter ─────────────────────────────────────────────
     let mic_gain = level::from_db(MIC_GAIN_DB);
-    let meter_pole = (-1.0 / (0.3 * rate)).exp();
+    let meter_pole = crate::filter::time_coefficient(0.3, rate);
     for sample in lane.iter_mut() {
         let mut x = *sample;
         if set.mic {

@@ -25,6 +25,19 @@ const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 /// The 64-bit FNV-1a prime.
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 
+/// The golden-ratio increment (2⁶⁴ / φ): SplitMix64's step, and the spread [`vary`] gives a
+/// variation.
+const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
+
+/// ⛔⛔ **A seed varied by `variation`** — `seed ^ variation · GOLDEN`, so a variation of zero is
+/// the seed itself (a project saved before a Seed control renders as it did) and every other one
+/// a stream of its own. The one copy every device's Seed, Variation or salt mixes with (review
+/// of M12–M14, slice 11: it was written out in eight devices).
+#[must_use]
+pub const fn vary(seed: u64, variation: u64) -> u64 {
+    seed ^ variation.wrapping_mul(GOLDEN)
+}
+
 /// A deterministic sequence, identified by a project seed and a domain.
 ///
 /// ⛔ **Two streams with different domains are independent**, and that is the
@@ -65,7 +78,7 @@ impl Stream {
     /// zero is legal — unlike xorshift, where zero is a fixed point that emits
     /// zero for ever.
     pub fn next_u64(&mut self) -> u64 {
-        self.state = self.state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        self.state = self.state.wrapping_add(GOLDEN);
         let mut z = self.state;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);

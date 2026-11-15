@@ -583,10 +583,10 @@ impl VowelMatch {
         let span = 0.05 * rate;
         self.rates = VowelRates {
             length: VOWEL_MATCH_S * rate,
-            moment: 1.0 - (-1.0 / (VOWEL_MOMENT_S * rate)).exp(),
+            moment: 1.0 - crate::filter::time_coefficient(VOWEL_MOMENT_S, rate),
             glide: (
-                1.0 - (-1.0 / (VOWEL_GLIDE_S.0 * rate)).exp(),
-                1.0 - (-1.0 / (VOWEL_GLIDE_S.1 * rate)).exp(),
+                1.0 - crate::filter::time_coefficient(VOWEL_GLIDE_S.0, rate),
+                1.0 - crate::filter::time_coefficient(VOWEL_GLIDE_S.1, rate),
             ),
             most: 10f64.powf(VOWEL_MATCH_DB / 20.0),
             span,
@@ -2495,7 +2495,7 @@ impl Stutter {
                     // what the lines answer followed, at once up and 50 ms down.
                     let hold = longest.max(1.0);
                     let release = feedback.max(0.5).powf(hold.recip());
-                    let fall = (-1.0 / (0.05 * rate)).exp();
+                    let fall = crate::filter::time_coefficient(0.05, rate);
                     let (mut held, mut holding) = self.lanes.spectral_held;
                     let mut answered = self.lanes.spectral_answer;
                     for piece in 0..take {

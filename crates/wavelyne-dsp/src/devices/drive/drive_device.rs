@@ -536,7 +536,7 @@ fn drive_channel(
     for (filter, design) in state.tone.iter_mut().zip(set.tone) {
         filter.set_coefficients(design);
     }
-    let meter_pole = (-1.0 / (0.3 * rate)).exp();
+    let meter_pole = crate::filter::time_coefficient(0.3, rate);
     for sample in lane.iter_mut() {
         let mut x = state.low_cut.process(*sample);
         if set.toned {

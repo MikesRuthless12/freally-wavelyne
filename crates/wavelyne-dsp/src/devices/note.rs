@@ -5177,7 +5177,7 @@ impl StockDevice for MpeShaper {
         // bend is a click on every instrument that reads it.
         let coefficient = if smoothing_s > 0.0 {
             #[allow(clippy::cast_possible_truncation)]
-            let step = (1.0 - (-1.0 / (smoothing_s * rate_hz)).exp()) as f32;
+            let step = (1.0 - crate::filter::time_coefficient(smoothing_s, rate_hz)) as f32;
             step
         } else {
             1.0

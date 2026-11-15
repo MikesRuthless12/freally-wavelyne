@@ -558,7 +558,7 @@ fn echo_samples(tempo_bpm: f64, sample_rate: f64) -> f64 {
 
 /// The per-sample coefficient of a one-pole that covers 63 % in `seconds`.
 fn coefficient(seconds: f64, sample_rate: f64) -> f64 {
-    1.0 - (-1.0 / (seconds * sample_rate)).exp()
+    1.0 - crate::filter::time_coefficient(seconds, sample_rate)
 }
 
 /// ⛔⛔ **THE STRIP'S SEVEN EFFECTS, AS ONE STEREO INSERT.**
@@ -754,7 +754,7 @@ impl StripFx {
 
     /// The core's seed for the project seeded `project`, on this strip.
     fn granular_seed(&self, project: u64) -> u64 {
-        seed_for(project) ^ self.granular_salt.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        crate::rng::vary(seed_for(project), self.granular_salt)
     }
 
     /// ⛔ **Nothing is running and nothing will** — every knob at rest and every
