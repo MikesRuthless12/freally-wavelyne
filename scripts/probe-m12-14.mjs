@@ -3889,9 +3889,22 @@ async function main() {
       .catch(() => {});
   }, 2000);
   const startedAt = Date.now();
+  let trimmer = null;
   try {
     const win = await mainWindow(launch.page, BOOT_MS);
     const ears = listen(win);
+    // ⛔ The ears keep every answer whole, and a sweep's answers carry the device's whole panel
+    // (100 KB a move for Wavelyne EQ): all but the newest few hundred are cut to 4 KB, which keeps
+    // a refusal's words and a bridge answer whole. Uncut, a full run held gigabytes.
+    let trimmed = 0;
+    trimmer = setInterval(() => {
+      const keep = ears.calls.length - 400;
+      for (; trimmed < keep; trimmed += 1) {
+        const call = ears.calls[trimmed];
+        if (typeof call.body === 'string' && call.body.length > 4096)
+          call.body = call.body.slice(0, 4096);
+      }
+    }, 5000);
     traceErrors(win, 'the main window');
 
     await runSection('(1) the first run', async () => {
@@ -4000,6 +4013,7 @@ async function main() {
     });
   } finally {
     clearInterval(sampler);
+    if (trimmer !== null) clearInterval(trimmer);
     activeWin = null;
     if (watching !== null) {
       section = '(6) nothing phones home';
