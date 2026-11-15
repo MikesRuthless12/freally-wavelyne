@@ -1,0 +1,349 @@
+/**
+ * ⛔ **THE VERDICTS OF PHASES M12 TO M14'S RELEASE-WINDOW PROBE** (`probe-m12-14.mjs`;
+ * `lib/probe-sweep.mjs`): its command line and `--only`, a reading against a dash, the toggles'
+ * four looks, the fleet cursor, a move read back, the inventory, a feature's controls, the web
+ * view's connections, the audio thread, and the performance meter's place and lists. The probe
+ * judges a window no unit test reaches with these, so each is pinned here on readings worked out
+ * by hand, and ⛔ each against the vacuous pass: nothing read, nothing pressed, nothing to compare.
+ */
+
+import { describe, expect, it } from 'vitest';
+
+import {
+  audioThreadVerdict,
+  changedIds,
+  cursorVerdict,
+  featureVerdict,
+  figuresVerdict,
+  heaviestVerdict,
+  inventoryVerdict,
+  leftOf,
+  liveReading,
+  outboundVerdict,
+  parseProbeArgs,
+  readBack,
+  sameColor,
+  selected,
+  toggleLookVerdict,
+} from './lib/probe-sweep.mjs';
+
+describe('the command line', () => {
+  it('takes an out folder, a subset, a theme and the outbound script', () => {
+    const args = parseProbeArgs([
+      'C:/out',
+      '--only=devices.eq,@shell.cursor',
+      '--themes=dark',
+      '--outbound=C:/x/webview-outbound.mjs',
+    ]);
+    expect(args.out).toBe('C:/out');
+    expect([...args.only]).toEqual(['devices.eq', 'shell.cursor']);
+    expect(args.themes).toEqual(['dark']);
+    expect(args.outbound).toBe('C:/x/webview-outbound.mjs');
+    expect(args.midiToEffects).toBe(false);
+  });
+
+  it('keeps the themes in run order, light first, whatever order they are asked in', () => {
+    expect(parseProbeArgs(['o', '--themes=dark,light']).themes).toEqual(['light', 'dark']);
+    expect(parseProbeArgs(['o']).themes).toEqual(['light', 'dark']);
+  });
+
+  it('refuses what it does not know, an empty subset and a missing out folder', () => {
+    expect(parseProbeArgs(['o', '--themes=sepia']).error).toMatch(/--themes/);
+    expect(parseProbeArgs(['o', '--only=']).error).toMatch(/--only/);
+    expect(parseProbeArgs(['o', '--fast']).error).toMatch(/unknown/);
+    expect(parseProbeArgs([]).error).toMatch(/<out>/);
+    expect(parseProbeArgs(['o', 'p']).error).toMatch(/one <out>/);
+  });
+
+  it('lists its ids with no out folder', () => {
+    expect(parseProbeArgs(['--ids']).listIds).toBe(true);
+  });
+});
+
+describe('--only', () => {
+  const only = new Set(['devices.eq', 'shell.cursor']);
+
+  it('runs an id asked for and everything under a prefix asked for', () => {
+    expect(selected(only, ['devices.eq.face'])).toBe(true);
+    expect(selected(only, ['devices.eq'])).toBe(true);
+    expect(selected(only, ['shell.cursor'])).toBe(true);
+  });
+
+  it('never runs a neighbour whose id only starts with the same letters', () => {
+    expect(selected(only, ['devices.equaliser'])).toBe(false);
+    expect(selected(only, ['devices.compressor', 'devices.compressor.face'])).toBe(false);
+  });
+
+  it('runs everything with no subset', () => {
+    expect(selected(null, ['anything'])).toBe(true);
+  });
+});
+
+describe('a reading', () => {
+  it('is a figure: a level, a frequency, a percentage', () => {
+    expect(liveReading('−12.4 dB').ok).toBe(true);
+    expect(liveReading('2.1 kHz').ok).toBe(true);
+    expect(liveReading('48 %').ok).toBe(true);
+  });
+
+  it('is never empty, never a dash, never words where a figure is wanted', () => {
+    expect(liveReading('').ok).toBe(false);
+    expect(liveReading('—').ok).toBe(false);
+    expect(liveReading(' – ').ok).toBe(false);
+    expect(liveReading('-- dB'.replace(' dB', '')).ok).toBe(false);
+    expect(liveReading('Measuring').ok).toBe(false);
+    expect(liveReading(null).ok).toBe(false);
+  });
+
+  it('takes a state in words where the readout is a light', () => {
+    expect(liveReading('Sibilant', { words: true }).ok).toBe(true);
+    expect(liveReading('—', { words: true }).ok).toBe(false);
+  });
+
+  it('judges a set of figures: none read, or one dash, is a fail', () => {
+    expect(figuresVerdict([]).ok).toBe(false);
+    expect(
+      figuresVerdict([
+        { testId: 'a', text: '1.0 dB' },
+        { testId: 'b', text: '—' },
+      ]),
+    ).toMatchObject({ ok: false });
+    expect(figuresVerdict([{ testId: 'a', text: 'C4', words: true }]).ok).toBe(true);
+    expect(figuresVerdict([{ testId: 'a', text: '44.1 kHz' }]).ok).toBe(true);
+  });
+});
+
+describe('the toggles’ four looks', () => {
+  const tokens = {
+    gray: 'rgb(140, 140, 140)',
+    white: 'rgb(240, 240, 240)',
+    ink: 'rgb(121, 217, 32)',
+    fill: 'rgb(60, 160, 20)',
+  };
+  const look = (color, background = 'rgba(0, 0, 0, 0)') => ({ color, background });
+
+  it('passes gray, white, green, green — green as an ink or as a fill', () => {
+    expect(
+      toggleLookVerdict({
+        looks: {
+          offRest: look('rgb(140, 140, 140)'),
+          offHover: look('rgb(240,240,240)'),
+          onRest: look('rgb(121, 217, 32)'),
+          onHover: look('rgb(10, 10, 10)', 'rgb(60, 160, 20)'),
+        },
+        tokens,
+      }).ok,
+    ).toBe(true);
+  });
+
+  it('fails the hover rule winning over the on rule (white over a toggle that is on)', () => {
+    const verdict = toggleLookVerdict({
+      looks: {
+        offRest: look(tokens.gray),
+        offHover: look(tokens.white),
+        onRest: look(tokens.ink),
+        onHover: look(tokens.white),
+      },
+      tokens,
+    });
+    expect(verdict.ok).toBe(false);
+    expect(verdict.why).toMatch(/on under the pointer/);
+  });
+
+  it('fails a look not read, and tokens not read', () => {
+    expect(toggleLookVerdict({ looks: {}, tokens }).ok).toBe(false);
+    const looks = {
+      offRest: look(tokens.gray),
+      offHover: look(tokens.white),
+      onRest: look(tokens.ink),
+      onHover: look(tokens.ink),
+    };
+    expect(toggleLookVerdict({ looks, tokens: null }).ok).toBe(false);
+  });
+
+  it('compares colours as the engine wrote them, spaces aside, and never two empties', () => {
+    expect(sameColor('rgb(1, 2, 3)', 'rgb(1,2,3)')).toBe(true);
+    expect(sameColor('', '')).toBe(false);
+  });
+});
+
+describe('the fleet cursor', () => {
+  const box = { present: true, shown: true, hover: true, native: false };
+
+  it('passes the ring over a control, and a cursor that means something', () => {
+    expect(cursorVerdict({ cursor: 'none', box }).ok).toBe(true);
+    expect(cursorVerdict({ cursor: 'ew-resize', box }).ok).toBe(true);
+    expect(cursorVerdict({ cursor: 'auto', typing: true, box }).ok).toBe(true);
+  });
+
+  it('fails the system’s arrow and hand, and no ring in the page', () => {
+    expect(cursorVerdict({ cursor: 'pointer', box }).why).toMatch(/hand/);
+    expect(cursorVerdict({ cursor: 'default', box }).ok).toBe(false);
+    expect(cursorVerdict({ cursor: 'auto', box }).ok).toBe(false);
+    expect(cursorVerdict({ cursor: 'none', box: { present: false } }).ok).toBe(false);
+    expect(cursorVerdict({ cursor: 'none', box: { ...box, shown: false } }).ok).toBe(false);
+  });
+});
+
+describe('a move read back', () => {
+  const param = { id: 'gain', min: -24, max: 24 };
+
+  it('passes a stored value at the end it was sent to', () => {
+    expect(readBack({ param, want: 'max', before: { gain: 0 }, after: { gain: 24 } }).ok).toBe(
+      true,
+    );
+    expect(readBack({ param, want: 'min', before: { gain: 24 }, after: { gain: -24 } }).ok).toBe(
+      true,
+    );
+    expect(readBack({ param, want: 2, before: { gain: 0 }, after: { gain: 2 } }).ok).toBe(true);
+  });
+
+  it('fails a value short of its end, and a value missing from the answer', () => {
+    expect(readBack({ param, want: 'max', before: { gain: 0 }, after: { gain: 12 } }).ok).toBe(
+      false,
+    );
+    expect(readBack({ param, want: 'max', before: {}, after: {} }).ok).toBe(false);
+  });
+
+  it('passes a change to any value where no aim was given, never no change', () => {
+    expect(readBack({ param, before: { gain: 0 }, after: { gain: 3 } }).ok).toBe(true);
+    expect(readBack({ param, before: { gain: 0 }, after: { gain: 0 } }).ok).toBe(false);
+  });
+
+  it('takes a command’s answer for a control that is no stored value, only if it shows the move', () => {
+    const same = { gain: 0 };
+    expect(
+      readBack({ before: same, after: same, answered: ['wavetable_patch'], moved: true }).ok,
+    ).toBe(true);
+    expect(
+      readBack({ before: same, after: same, answered: ['wavetable_patch'], moved: false }).ok,
+    ).toBe(false);
+    expect(readBack({ before: same, after: same, answered: [], moved: true }).ok).toBe(false);
+  });
+
+  it('names what changed', () => {
+    expect(changedIds({ a: 1, b: 2 }, { a: 1, b: 3 })).toEqual(['b']);
+    expect(changedIds(null, { a: 1 })).toEqual([]);
+  });
+});
+
+describe('the inventory', () => {
+  it('passes when every control seen was worked or said to be unworkable here', () => {
+    const verdict = inventoryVerdict({
+      seen: ['a', 'b', 'c'],
+      worked: ['a', 'b'],
+      skipped: new Map([['c', 'a system dialog']]),
+    });
+    expect(verdict.ok).toBe(true);
+  });
+
+  it('fails a control no step touched, by its key', () => {
+    const verdict = inventoryVerdict({ seen: ['a', 'b'], worked: ['a'] });
+    expect(verdict.ok).toBe(false);
+    expect(verdict.untouched).toEqual(['b']);
+  });
+
+  it('fails a face with no control at all', () => {
+    expect(inventoryVerdict({ seen: [], worked: [] }).ok).toBe(false);
+  });
+});
+
+describe('a feature’s controls', () => {
+  const params = ['threshold1', 'ratio1', 'attack1', 'release1', 'freq1', 'output'];
+
+  it('passes when every control the feature names was swept and read back', () => {
+    const verdict = featureVerdict({
+      pattern: /^(threshold|ratio|attack|release)\d+$/,
+      params,
+      worked: ['threshold1', 'ratio1', 'attack1', 'release1'],
+      needs: [/^ratio/],
+    });
+    expect(verdict.ok).toBe(true);
+  });
+
+  it('fails a control read back wrong, one never swept, and a part with no control', () => {
+    const pattern = /^(threshold|ratio)\d+$/;
+    expect(featureVerdict({ pattern, params, worked: ['threshold1'], failed: ['ratio1'] }).ok).toBe(
+      false,
+    );
+    expect(featureVerdict({ pattern, params, worked: ['threshold1'] }).ok).toBe(false);
+    expect(
+      featureVerdict({ pattern, params, worked: ['threshold1', 'ratio1'], needs: [/^key/] }).why,
+    ).toMatch(/no control for/);
+  });
+
+  it('fails a feature with no control on this build', () => {
+    expect(featureVerdict({ pattern: /^tap/, params, worked: params }).ok).toBe(false);
+  });
+});
+
+describe('nothing phones home', () => {
+  const row = (remote) => ({ pid: 9, local: '127.0.0.1:5000', remote, state: 'ESTABLISHED' });
+
+  it('passes a watch that saw only loopback', () => {
+    expect(
+      outboundVerdict({
+        samples: 40,
+        pids: [9],
+        connections: [row('127.0.0.1:9239')],
+        outbound: [],
+      }).ok,
+    ).toBe(true);
+  });
+
+  it('fails a connection off the machine, and names it', () => {
+    const verdict = outboundVerdict({
+      samples: 40,
+      pids: [9],
+      connections: [row('13.107.42.14:443')],
+      outbound: [row('13.107.42.14:443')],
+    });
+    expect(verdict.ok).toBe(false);
+    expect(verdict.why).toMatch(/13\.107\.42\.14:443/);
+  });
+
+  it('fails a watch that sampled nothing, or watched no process', () => {
+    expect(outboundVerdict(null).ok).toBe(false);
+    expect(outboundVerdict({ samples: 0, pids: [9], outbound: [] }).ok).toBe(false);
+    expect(outboundVerdict({ samples: 3, pids: [], outbound: [] }).ok).toBe(false);
+  });
+});
+
+describe('the audio thread', () => {
+  const load = (late, peakUs = 1000) => ({
+    meanUs: 500,
+    peakUs,
+    budgetUs: 5333,
+    blocks: 180,
+    late,
+  });
+
+  it('passes windows with no late block', () => {
+    expect(audioThreadVerdict([load(0), load(0), load(0)]).ok).toBe(true);
+  });
+
+  it('fails a late block, and too few windows', () => {
+    expect(audioThreadVerdict([load(0), load(2), load(0)]).ok).toBe(false);
+    expect(audioThreadVerdict([load(0)]).ok).toBe(false);
+    expect(audioThreadVerdict([]).ok).toBe(false);
+  });
+});
+
+describe('the performance meter', () => {
+  it('sits left of the panel buttons on one row', () => {
+    const meter = { x: 600, y: 4, width: 300, height: 24 };
+    expect(leftOf(meter, { x: 910, y: 2, width: 200, height: 28 }).ok).toBe(true);
+    expect(leftOf(meter, { x: 850, y: 2, width: 200, height: 28 }).ok).toBe(false);
+    expect(leftOf(meter, { x: 910, y: 60, width: 200, height: 28 }).ok).toBe(false);
+    expect(leftOf(null, meter).ok).toBe(false);
+  });
+
+  it('lists its five heaviest of what is playing, never none and never more', () => {
+    const items = (n) => Array.from({ length: n }, (_, at) => ({ name: `Load ${at + 1}` }));
+    expect(heaviestVerdict({ items: items(5), sounding: 6 }).ok).toBe(true);
+    expect(heaviestVerdict({ items: items(2), sounding: 2 }).ok).toBe(true);
+    expect(heaviestVerdict({ items: items(3), sounding: 6 }).ok).toBe(false);
+    expect(heaviestVerdict({ items: items(6), sounding: 6 }).ok).toBe(false);
+    expect(heaviestVerdict({ items: [], sounding: 6 }).ok).toBe(false);
+  });
+});
