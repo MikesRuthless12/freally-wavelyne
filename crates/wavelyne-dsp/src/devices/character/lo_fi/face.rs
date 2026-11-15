@@ -217,7 +217,10 @@ mod tests {
             ],
             locks: 0,
         };
-        assert!(apart(&plays(&[]), &plays(&moved)) > 1e-3, "the order was not heard");
+        assert!(
+            apart(&plays(&[]), &plays(&moved)) > 1e-3,
+            "the order was not heard"
+        );
         assert_eq!(plays(&moved), plays(&as_written.encode()));
         // ⚠ Moved back, it is the old order again: the same bank as an empty block.
         let back = edit(
@@ -265,7 +268,10 @@ mod tests {
                 locked: true,
             },
         );
-        assert_eq!(modules(&locked).locked, [false, false, true, false, false, false]);
+        assert_eq!(
+            modules(&locked).locked,
+            [false, false, true, false, false, false]
+        );
         // The device's grit driven at 24 dB; a preset that drives it at nothing and crushes to 8.
         let mut current = spec.defaults();
         current[GRIT_DRIVE] = 24.0;
@@ -274,8 +280,14 @@ mod tests {
         preset[BITS] = 8.0;
         let mut loaded = preset.clone();
         hold_locked(&locked, &current, &mut loaded);
-        assert!((loaded[GRIT_DRIVE] - 24.0).abs() < 1e-12, "the locked grit moved");
-        assert!((loaded[BITS] - 8.0).abs() < 1e-12, "an unlocked module did not load");
+        assert!(
+            (loaded[GRIT_DRIVE] - 24.0).abs() < 1e-12,
+            "the locked grit moved"
+        );
+        assert!(
+            (loaded[BITS] - 8.0).abs() < 1e-12,
+            "an unlocked module did not load"
+        );
         // ⛔ Heard: the device with the loaded controls drives as it did, not as the preset says.
         let heard = |values: &[f64]| -> Vec<f64> {
             let mut it = grit_and_crush();

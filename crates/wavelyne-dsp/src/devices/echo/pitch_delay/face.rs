@@ -350,7 +350,10 @@ mod tests {
         let (at_corner, corner_feedback) = plays(&corner, 100.0);
         assert!((knob_feedback - 30.0).abs() < 1e-3, "{knob_feedback}");
         assert!((corner_feedback - 90.0).abs() < 1e-3, "{corner_feedback}");
-        assert!(apart(&at_knob, &at_corner) > 1e-3, "the corner was not heard");
+        assert!(
+            apart(&at_knob, &at_corner) > 1e-3,
+            "the corner was not heard"
+        );
         // ⚠ A value past the control's range is held at its edge.
         let over = edit(
             &[],
@@ -360,7 +363,9 @@ mod tests {
                 value: 400.0,
             },
         );
-        let range = crate::registry::find("pitch_delay").expect("in the roster").params[PITCH];
+        let range = crate::registry::find("pitch_delay")
+            .expect("in the roster")
+            .params[PITCH];
         assert_eq!(morph(&over).corners[2], vec![(PITCH, range.max)]);
         // ⚠ Set again, the corner's value moves; it is never named twice.
         let again = edit(
@@ -439,7 +444,10 @@ mod tests {
         for (n, value) in tables[form::SINE].iter().enumerate() {
             #[allow(clippy::cast_precision_loss)]
             let expected = 0.5 + 0.5 * (core::f64::consts::TAU * n as f64 / 32.0).sin();
-            assert!((value - expected).abs() < 0.02, "{n}: {value} against {expected}");
+            assert!(
+                (value - expected).abs() < 0.02,
+                "{n}: {value} against {expected}"
+            );
         }
         let custom = PitchDelayState {
             shapes: [

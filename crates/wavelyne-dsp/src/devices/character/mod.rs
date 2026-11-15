@@ -20,10 +20,10 @@ mod stutter;
 #[cfg(test)]
 mod test_util;
 
-/// ⛔ Where each of `Wavelyne Lo-Fi`'s live readings sits — its face reads by these (TASK-654).
-pub use lo_fi::face_reading as lo_fi_reading;
 /// ⛔ `Wavelyne Lo-Fi`'s face side: the module order and the locks (TASK-654's seams).
 pub use lo_fi::face as lo_fi_face;
+/// ⛔ Where each of `Wavelyne Lo-Fi`'s live readings sits — its face reads by these (TASK-654).
+pub use lo_fi::face_reading as lo_fi_reading;
 pub(crate) use lo_fi::LoFi;
 /// ⛔ The lo-fi's crusher and tape stop — `Wavelyne Pitch Delay`'s bit reducer and
 /// `Wavelyne Stutter`'s crush and tape-stop lanes run them (TASK-646, TASK-652), never a second.

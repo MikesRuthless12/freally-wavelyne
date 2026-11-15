@@ -361,7 +361,8 @@ pub fn grid(state: &[u8]) -> Grid {
         });
         out.locks.push(shown);
     }
-    out.locks.sort_by_key(|lock| (lock.pattern, lock.lane, lock.step));
+    out.locks
+        .sort_by_key(|lock| (lock.pattern, lock.lane, lock.step));
     out
 }
 
@@ -741,7 +742,10 @@ mod tests {
             },
         );
         let heard = plays(&doubled, 50.0)[3_000];
-        assert!((heard - 0.8).abs() < 1e-9, "the lane's level 200 % gave {heard}");
+        assert!(
+            (heard - 0.8).abs() < 1e-9,
+            "the lane's level 200 % gave {heard}"
+        );
         let dry = edit(
             &block,
             Edit::Mixer {
@@ -751,7 +755,10 @@ mod tests {
             },
         );
         let heard = plays(&dry, 50.0)[3_000];
-        assert!((heard - 0.8).abs() < 1e-9, "the lane's mix 0 % gave {heard}");
+        assert!(
+            (heard - 0.8).abs() < 1e-9,
+            "the lane's mix 0 % gave {heard}"
+        );
         assert!((grid(&doubled).mixers[LEVEL][mixer::LEVEL] - 200.0).abs() < 1e-9);
         let over = edit(
             &block,
@@ -819,7 +826,11 @@ mod tests {
             },
         );
         let out = plays(&locked, 50.0);
-        assert!(out[3_000].abs() < 1e-9, "the locked block played {}", out[3_000]);
+        assert!(
+            out[3_000].abs() < 1e-9,
+            "the locked block played {}",
+            out[3_000]
+        );
         assert!(
             (out[27_000] - 0.4).abs() < 1e-9,
             "the unlocked block moved: {}",
@@ -828,7 +839,10 @@ mod tests {
         let shown = grid(&locked).locks;
         assert_eq!(shown.len(), 1);
         let lock = shown[0];
-        assert_eq!((lock.pattern, lock.lane, lock.step, lock.slot), (0, LEVEL, 0, 0));
+        assert_eq!(
+            (lock.pattern, lock.lane, lock.step, lock.slot),
+            (0, LEVEL, 0, 0)
+        );
         assert_eq!(lock.control, super::super::LEVEL_VOLUME);
         assert!(!lock.moving);
         assert!(lock.value.abs() < 1e-9);
@@ -927,7 +941,11 @@ mod tests {
                 step: 6,
             },
         );
-        assert_eq!(grid(&erased).locks.len(), 1, "the erased block's lock stayed");
+        assert_eq!(
+            grid(&erased).locks.len(),
+            1,
+            "the erased block's lock stayed"
+        );
         let cleared = edit(
             &locked,
             Edit::Clear {
@@ -980,7 +998,10 @@ mod tests {
         for (spec, value) in MIXER.iter().zip(defaults) {
             assert!((spec.default - value).abs() < 1e-6, "{}", spec.id);
             for edge in [spec.min, spec.max] {
-                let field = MIXER.iter().position(|each| each.id == spec.id).unwrap_or(0);
+                let field = MIXER
+                    .iter()
+                    .position(|each| each.id == spec.id)
+                    .unwrap_or(0);
                 let next = edit(
                     &[],
                     Edit::Mixer {
@@ -989,7 +1010,11 @@ mod tests {
                         value: edge,
                     },
                 );
-                assert!(StutterState::decode(&next).is_some(), "{} at {edge}", spec.id);
+                assert!(
+                    StutterState::decode(&next).is_some(),
+                    "{} at {edge}",
+                    spec.id
+                );
             }
         }
     }
