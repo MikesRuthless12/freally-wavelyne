@@ -1247,6 +1247,30 @@ function measureInPage({ selector }) {
     }
     return { kind: 'root' };
   };
+  // ⚠ What of a box is on screen: cut to every part around it that clips or scrolls (an
+  // ellipsis's whole line is wider than what shows; a row scrolled away shows nothing).
+  const shownOf = (element, box) => {
+    let shown = { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
+    for (let at = element.parentElement; at !== null; at = at.parentElement) {
+      const style = globalThis.getComputedStyle(at);
+      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+        const clip = at.getBoundingClientRect();
+        shown = {
+          left: Math.max(shown.left, clip.left),
+          top: Math.max(shown.top, clip.top),
+          right: Math.min(shown.right, clip.right),
+          bottom: Math.min(shown.bottom, clip.bottom),
+        };
+      }
+      if (at === root) break;
+    }
+    return {
+      x: shown.left,
+      y: shown.top,
+      width: Math.max(0, shown.right - shown.left),
+      height: Math.max(0, shown.bottom - shown.top),
+    };
+  };
   const idOf = (element) =>
     element.closest('[data-testid]')?.getAttribute('data-testid') ?? element.tagName.toLowerCase();
   const SELECTOR =
@@ -1257,8 +1281,11 @@ function measureInPage({ selector }) {
     const box = element.getBoundingClientRect();
     // ⚠ A native box drawn over by its own look is a pixel square, and no box to a producer.
     if (box.width < 3 || box.height < 3) continue;
+    const shown = shownOf(element, box);
+    if (shown.width < 1 || shown.height < 1) continue;
     boxes.push({
       kind: 'control',
+      shown,
       id: idOf(element),
       text: (element.getAttribute('aria-label') ?? element.textContent ?? '')
         .replace(/\s+/g, ' ')
@@ -1283,8 +1310,11 @@ function measureInPage({ selector }) {
     count += 1;
     for (const box of range.getClientRects()) {
       if (box.width < 1 || box.height < 1) continue;
+      const shown = shownOf(parent, box);
+      if (shown.width < 1 || shown.height < 1) continue;
       boxes.push({
         kind: 'text',
+        shown,
         id: idOf(parent),
         text: words.slice(0, 40),
         rect: rect(box),

@@ -404,6 +404,19 @@ describe('no words over a control', () => {
     expect(pokesOut(box(0.5, 390, 20, 30), panel)).toBe(false);
   });
 
+  it('judges a crossing by what shows: an ellipsis cut short of its neighbour does not cross it', () => {
+    const path = {
+      ...part('text', 'plugin-path', box(10, 10, 900, 16), '0/1#t0', {
+        kind: 'clip',
+        rect: box(10, 10, 200, 16),
+        ellipsis: true,
+      }),
+      shown: box(10, 10, 200, 16),
+    };
+    const next = part('text', 'not-there', box(240, 10, 60, 16), '0/2#t1');
+    expect(overlapHits({ boxes: [path, next], root: box(0, 0, 400, 100) })).toHaveLength(0);
+  });
+
   it('never says copies of the same words in one part cross', () => {
     const layer = (at) => part('text', 'wordmark', box(10 + at, 4, 120, 16), `0/1/${at}#t${at}`);
     expect(overlapHits({ boxes: [layer(0), layer(1), layer(2)], root: panel })).toHaveLength(0);

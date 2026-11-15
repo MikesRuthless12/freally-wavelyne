@@ -529,7 +529,8 @@ export function gapsVerdict(gaps, least = 6) {
 
 /**
  * ⛔⛔ **EVERY CROSSING IN A PANEL** — `boxes` are what the page measured, each `{ kind ('text' or
- * 'control'), id, text, rect, path, clip }`: `path` its place in the panel's tree (`0/3/1`, a
+ * 'control'), id, text, rect, shown, path, clip }`: `shown` what of `rect` is on screen (cut by
+ * every part that clips or scrolls), `path` its place in the panel's tree (`0/3/1`, a
  * text's `0/3/1#t0`), so a box inside another (a button's own words, a radio in its group) is
  * never said to cross it; `clip` the box that bounds it (`{ kind: 'root' | 'clip' | 'scroll',
  * rect, ellipsis }`). Answers each hit, `{ why: 'crosses' | 'clipped' | 'outside', a, b }`.
@@ -554,7 +555,10 @@ export function overlapHits({ boxes, root, tolerance = 1, most = 200 }) {
       ) {
         continue;
       }
-      if (boxesCross(a.rect, b.rect, tolerance)) hits.push({ why: 'crosses', a, b });
+      // ⚠ What shows of each, where the page says (an ellipsis's line is cut to what shows).
+      if (boxesCross(a.shown ?? a.rect, b.shown ?? b.rect, tolerance)) {
+        hits.push({ why: 'crosses', a, b });
+      }
     }
   }
   for (const box of boxes) {
