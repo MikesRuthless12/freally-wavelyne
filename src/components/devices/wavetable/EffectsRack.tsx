@@ -9,6 +9,11 @@
  * ⛔ Every change is one edit of the patch (`wavetable_edit`), one undo step; a knob's drag is
  * sent at most every 120 ms and once more where it stops. A convolver's own impulses are four
  * files on the synth's slots (`fx_impulse1` …), chosen here.
+ *
+ * ⛔ **A module's routes** (TASK-674): behind a disclosure on its card, each route a source (a
+ * macro, the mod wheel, pressure — the rack's own list), the module's control it moves, and how
+ * far (−100 to +100 % of the control's sweep); added and removed there, at most sixteen. Every
+ * change replaces the module's routes whole (`moduleRoutes`), one undo step.
  */
 
 import { useEffect, useState } from 'react';
@@ -20,9 +25,11 @@ import type { ModuleView } from '../../../bindings/ModuleView';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { PatchEdit } from '../../../bindings/PatchEdit';
 import type { PatchView } from '../../../bindings/PatchView';
+import type { RouteView } from '../../../bindings/RouteView';
 import type { WavetableCatalogue } from '../../../bindings/WavetableCatalogue';
 import { Dropdown } from '../../kit/Dropdown';
 import { IconButton, IconToggle } from '../../kit/IconButton';
+import { NumberField } from '../../kit/NumberField';
 import { LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { ParamKnob } from '../ParamKnob';
@@ -154,6 +161,124 @@ function DraftKnob({
   );
 }
 
+/** The most routes a module holds (`MAX_ROUTES`). */
+export const MOST_ROUTES = 16;
+
+/** ⛔ **A module's routes**: each its source, its control and its depth, behind a disclosure. */
+function RouteList({
+  module,
+  name,
+  at,
+  testId,
+  sources,
+  edit,
+}: {
+  readonly module: ModuleView;
+  readonly name: string;
+  readonly at: ModulePath;
+  readonly testId: string;
+  readonly sources: readonly string[];
+  readonly edit: (edit: PatchEdit) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const routes = module.routes;
+  // ⚠ Only a continuous control can be moved by a route.
+  const movable = module.controls
+    .map((param, control) => ({ param, control }))
+    .filter(({ param }) => kindOf(param) === 'knob');
+  const send = (next: RouteView[]) => void edit({ op: 'moduleRoutes', at, routes: next });
+  const listId = `${testId}-routes-list`;
+  if (movable.length === 0 || sources.length === 0) return null;
+  return (
+    <div className="wavelyne-wt-routes" data-testid={`${testId}-routes`}>
+      <button
+        type="button"
+        className="wavelyne-wt-disclosure"
+        aria-expanded={open}
+        aria-controls={listId}
+        data-testid={`${testId}-routes-toggle`}
+        onClick={() => setOpen((was) => !was)}
+      >
+        {t('wavetable.routes.label', { count: routes.length })}
+      </button>
+      {open && (
+        <div
+          id={listId}
+          className="wavelyne-wt-route-list"
+          role="group"
+          aria-label={t('wavetable.routes.of', { name })}
+        >
+          {routes.length === 0 && (
+            <p className="wavelyne-wt-note">{t('wavetable.routes.empty')}</p>
+          )}
+          {routes.map((route, index) => {
+            const change = (next: Partial<RouteView>) =>
+              send(routes.map((each, place) => (place === index ? { ...each, ...next } : each)));
+            const n = index + 1;
+            return (
+              <div
+                key={index}
+                className="wavelyne-wt-controls"
+                data-testid={`${testId}-route-${String(n)}`}
+              >
+                <Dropdown
+                  label={t('wavetable.routes.source', { n })}
+                  testId={`${testId}-route-${String(n)}-source`}
+                  value={String(route.source)}
+                  options={sources.map((source, place) => ({
+                    value: String(place),
+                    label: source,
+                  }))}
+                  onChange={(value) => change({ source: Number(value) })}
+                />
+                <Dropdown
+                  label={t('wavetable.routes.control', { n })}
+                  testId={`${testId}-route-${String(n)}-control`}
+                  value={String(route.control)}
+                  options={movable.map(({ param, control }) => ({
+                    value: String(control),
+                    label: t(`controlLabels.${param.labelKey}`, { defaultValue: param.name }),
+                  }))}
+                  onChange={(value) => change({ control: Number(value) })}
+                />
+                <NumberField
+                  label={t('wavetable.routes.depth', { n })}
+                  value={Math.round(route.amount * 100)}
+                  min={-100}
+                  max={100}
+                  unit="%"
+                  width="7em"
+                  testId={`${testId}-route-${String(n)}-depth`}
+                  onCommit={(depth) => change({ amount: depth / 100 })}
+                />
+                <IconButton
+                  glyph="trash"
+                  size="sm"
+                  label={t('wavetable.routes.remove', { n })}
+                  testId={`${testId}-route-${String(n)}-remove`}
+                  onClick={() => send(routes.filter((_, place) => place !== index))}
+                />
+              </div>
+            );
+          })}
+          <IconButton
+            glyph="add"
+            size="sm"
+            label={t('wavetable.routes.add', { name })}
+            testId={`${testId}-route-add`}
+            disabled={routes.length >= MOST_ROUTES}
+            disabledReason={t('wavetable.routes.full')}
+            onClick={() =>
+              send([...routes, { control: movable[0]?.control ?? 0, source: 0, amount: 0.5 }])
+            }
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** ⛔ One module's card. */
 function ModuleCard({
   module,
@@ -226,6 +351,14 @@ function ModuleCard({
           />
         ))}
       </div>
+      <RouteList
+        module={module}
+        name={name}
+        at={at}
+        testId={testId}
+        sources={catalogue?.rackSources ?? []}
+        edit={edit}
+      />
       {module.kind === 'rack.split' && at.band === undefined && (
         <div className="wavelyne-wt-bands">
           {Array.from({ length: bandsOf(mode) }, (_, band) => {

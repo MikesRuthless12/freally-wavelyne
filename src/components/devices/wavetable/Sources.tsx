@@ -9,11 +9,17 @@
  * ⛔ The table's view is the table's own samples (`wavetable_table`), its lit frame the newest
  * voice's position, measured (`wavetable_live`). The wavetable editor opens from the head
  * (`TableEditor`).
+ *
+ * ⛔ TASK-674's second half: a Sample or Granular oscillator's waveform with its region, loop and
+ * slices dragged over it and its slicing (`SampleWave`); a Spectral oscillator's drawn mask over
+ * its measured spectrum (`MaskDraw`); and a warp slot set to *Curve Map* its curve drawn, the
+ * engine's own transfer under the points (`ShapePad`).
  */
 
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { CurvesView } from '../../../bindings/CurvesView';
 import type { DeviceSampleSlot } from '../../../bindings/DeviceSampleSlot';
 import type { PatchEdit } from '../../../bindings/PatchEdit';
 import type { PatchView } from '../../../bindings/PatchView';
@@ -45,9 +51,62 @@ import {
 } from './layout';
 import { useBlockLabel } from './labels';
 import { useLive } from './live';
+import { MaskDraw } from './MaskDraw';
+import { SampleWave } from './SampleWave';
+import { ShapePad } from './ShapePad';
+import type { ShapePointView } from '../../../bindings/ShapePointView';
 import { TableEditor } from './TableEditor';
 import { useTable } from './reads';
 import { WaveView } from './WaveView';
+
+/** The warp the face draws a curve for (its place in the warps' list is its name). */
+const CURVE_MAP = 'Curve Map';
+/** ⚠ One empty drawing, so a slot with none is not a new list each render. */
+const UNDRAWN: readonly ShapePointView[] = [];
+/** ⛔ What a Curve Map's drawing starts from: the fixed S-curve's own points (input along). */
+export const S_CURVE: readonly ShapePointView[] = [-1, -0.5, 0, 0.5, 1].map((y, at) => ({
+  t: at / 4,
+  y: 0.5 * y * (3 - y * y),
+  curve: 0,
+  step: false,
+}));
+
+/** ⛔ A warp slot's Curve Map, drawn — shown while the slot's warp is Curve Map. */
+function CurveMapPad({
+  n,
+  slot,
+  curves,
+  patch,
+  edit,
+}: {
+  readonly n: number;
+  readonly slot: number;
+  readonly curves: CurvesView | null;
+  readonly patch: PatchView | null;
+  readonly edit: (edit: PatchEdit) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const { byId } = useFace();
+  const warp = byId.get(osc(n, `warp${String(slot + 1)}`))?.param;
+  if (warp?.choices[Math.round(warp.value)] !== CURVE_MAP) return null;
+  const at = (n - 1) * 2 + slot;
+  return (
+    <Group
+      label={t('wavetable.curveMap.label', { n: slot + 1 })}
+      testId={`wt-osc${String(n)}-curve${String(slot + 1)}-group`}
+    >
+      <ShapePad
+        points={patch?.warpCurves[at] ?? UNDRAWN}
+        base={S_CURVE}
+        line={curves?.warpCurves[at]}
+        label={t('wavetable.curveMap.pad', { n: slot + 1 })}
+        clearLabel={t('wavetable.curveMap.clear', { n: slot + 1 })}
+        testId={`wt-osc${String(n)}-curve${String(slot + 1)}`}
+        onDraw={(points) => void edit({ op: 'drawWarpCurve', oscillator: n - 1, slot, points })}
+      />
+    </Group>
+  );
+}
 
 /** ⛔ Groups of controls, each under its name. */
 export function Blocks({
@@ -433,12 +492,14 @@ function XyTarget({
 /** ⛔⛔ **One oscillator, opened.** */
 function Oscillator({
   n,
+  curves,
   patch,
   catalogue,
   edit,
   ask,
 }: {
   readonly n: number;
+  readonly curves: CurvesView | null;
   readonly patch: PatchView | null;
   readonly catalogue: WavetableCatalogue | null;
   readonly edit: (edit: PatchEdit) => Promise<void>;
@@ -510,6 +571,8 @@ function Oscillator({
       )}
       {editing && <TableEditor oscillator={oscillator} onClose={() => setEditing(false)} />}
       <Blocks blocks={oscBlocks(n).slice(1)} testId={`wt-osc${String(n)}-detail`} />
+      <CurveMapPad n={n} slot={0} curves={curves} patch={patch} edit={edit} />
+      <CurveMapPad n={n} slot={1} curves={curves} patch={patch} edit={edit} />
       {kind !== 'wavetable' && (
         <section
           className="wavelyne-wt-kind"
@@ -523,6 +586,12 @@ function Oscillator({
                 label={t('wavetable.files.sample')}
                 slots={slots}
                 answered={answered}
+              />
+              <SampleWave
+                n={n}
+                file={slots.find((slot) => slot.id === `osc${String(n)}_sample`)?.file ?? null}
+                patch={patch}
+                edit={edit}
               />
               <SampleEdits oscillator={oscillator} patch={patch} edit={(e) => void edit(e)} />
             </>
@@ -540,6 +609,19 @@ function Oscillator({
                 answered={answered}
               />
               <SpectralPicture patch={patch} ask={ask} edit={edit} />
+              <MaskDraw
+                n={n}
+                revision={[
+                  valueOf(byId, osc(n, 'spectral_source')),
+                  valueOf(byId, osc(n, 'spectral_cutoff')),
+                  valueOf(byId, osc(n, 'position')),
+                  valueOf(byId, osc(n, 'table')),
+                  slots.find((slot) => slot.id === `osc${String(n)}_spectral`)?.file ?? '',
+                  tableSlot?.file ?? '',
+                ].join('|')}
+                patch={patch}
+                edit={edit}
+              />
             </>
           )}
           <Blocks blocks={kindBlocks(n, kind)} testId={`wt-osc${String(n)}-${kind}`} />
@@ -556,11 +638,13 @@ function Oscillator({
 
 /** ⛔⛔ **The sources section.** */
 export function SourcesSection({
+  curves,
   patch,
   catalogue,
   edit,
   ask,
 }: {
+  readonly curves: CurvesView | null;
   readonly patch: PatchView | null;
   readonly catalogue: WavetableCatalogue | null;
   readonly edit: (edit: PatchEdit) => Promise<void>;
@@ -594,13 +678,34 @@ export function SourcesSection({
         onChange={setOpen}
       />
       {open === 'osc1' && (
-        <Oscillator n={1} patch={patch} catalogue={catalogue} edit={edit} ask={ask} />
+        <Oscillator
+          n={1}
+          curves={curves}
+          patch={patch}
+          catalogue={catalogue}
+          edit={edit}
+          ask={ask}
+        />
       )}
       {open === 'osc2' && (
-        <Oscillator n={2} patch={patch} catalogue={catalogue} edit={edit} ask={ask} />
+        <Oscillator
+          n={2}
+          curves={curves}
+          patch={patch}
+          catalogue={catalogue}
+          edit={edit}
+          ask={ask}
+        />
       )}
       {open === 'osc3' && (
-        <Oscillator n={3} patch={patch} catalogue={catalogue} edit={edit} ask={ask} />
+        <Oscillator
+          n={3}
+          curves={curves}
+          patch={patch}
+          catalogue={catalogue}
+          edit={edit}
+          ask={ask}
+        />
       )}
       {open === 'sub' && (
         <div className="wavelyne-wt-source" data-testid="wt-sub">

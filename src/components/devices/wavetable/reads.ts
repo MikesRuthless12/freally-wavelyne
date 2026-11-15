@@ -1,12 +1,16 @@
 /**
  * ⛔ **What the face asks the app for, and asks again when it moves** (TASK-674): an oscillator's
- * table (`wavetable_table`) and the synth's shapes (`wavetable_curves`). ⚠ Only the newest answer
+ * table (`wavetable_table`), the synth's shapes (`wavetable_curves`), an oscillator's sample as
+ * its waveform (`wavetable_sample`) and a Spectral oscillator's spectrum under its mask
+ * (`wavetable_spectrum`). ⚠ Only the newest answer
  * lands; each follows the project through the open panel (`whenOpenPanelFollows`).
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { CurvesView } from '../../../bindings/CurvesView';
+import type { SampleView } from '../../../bindings/SampleView';
+import type { SpectrumView } from '../../../bindings/SpectrumView';
 import type { TableView } from '../../../bindings/TableView';
 import { callBackend } from '../../../lib/backend';
 import { whenOpenPanelFollows } from '../openPanel';
@@ -63,4 +67,52 @@ export function useCurves(track: string, device: string, revision: string): Curv
   }, [read, revision]);
   useEffect(() => whenOpenPanelFollows(read), [read]);
   return curves;
+}
+
+/** How many columns a sample's waveform is drawn with. */
+const WAVE_COLUMNS = 600;
+
+/**
+ * ⛔ **One reading of `command`, asked again when `revision` moves or the project follows** —
+ * only the newest answer lands.
+ */
+function useReading<T>(command: string, args: Record<string, unknown>, revision: string): T | null {
+  const [held, setHeld] = useState<T | null>(null);
+  const ticket = useRef(0);
+  const key = JSON.stringify(args);
+  const read = useCallback(async () => {
+    ticket.current += 1;
+    const asked = ticket.current;
+    const answer = await callBackend<T>(command, JSON.parse(key) as Record<string, unknown>);
+    if (asked === ticket.current && answer !== undefined) setHeld(answer);
+  }, [command, key]);
+  useEffect(() => {
+    void read();
+    return whenOpenPanelFollows(read);
+  }, [read, revision]);
+  return held;
+}
+
+/** ⛔ An oscillator's sample as its waveform — read again when its file or edits move. */
+export function useSampleView(
+  track: string,
+  device: string,
+  oscillator: number,
+  revision: string,
+): SampleView | null {
+  return useReading<SampleView>(
+    'wavetable_sample',
+    { track, device, oscillator, columns: WAVE_COLUMNS },
+    revision,
+  );
+}
+
+/** ⛔ A Spectral oscillator's spectrum under its mask — read again when what it measures moves. */
+export function useSpectrum(
+  track: string,
+  device: string,
+  oscillator: number,
+  revision: string,
+): SpectrumView | null {
+  return useReading<SpectrumView>('wavetable_spectrum', { track, device, oscillator }, revision);
 }

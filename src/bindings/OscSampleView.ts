@@ -14,7 +14,7 @@ root: number,
 /**
  * How many slices it has.
  */
-slices: number, 
+slices: number, sliceStarts: Array<number>, 
 /**
  * Its edits.
  */

@@ -3,14 +3,15 @@
  * half). The arpeggiator's controls, and its pattern — the one its *Arp Pattern* names — lane by
  * lane (trigger, velocity, chance, octave, transpose, length, key), each lane its own length;
  * the clip sequencer's controls, and its clip — the one its *Clip Slot* names — on a grid of
- * sixteenths, transposed or pulled to the grid in one press.
+ * sixteenths, each note held through its length (dragged longer or shorter), its velocity in a
+ * lane under the grid, transposed or pulled to the grid in one press.
  *
  * ⛔ A step and a cell are real buttons: a trigger step cycles rest, note and tie (said in words
  * as well as drawn), a value step is a slider the arrows move, a clip cell is a toggle (the
  * toggles' four looks). Every change is one edit of the patch, one undo step.
  */
 
-import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -21,9 +22,21 @@ import { Dropdown } from '../../kit/Dropdown';
 import { IconButton } from '../../kit/IconButton';
 import { NumberField } from '../../kit/NumberField';
 import { Group } from '../../kit/Panel';
+import { Segmented } from '../../kit/Segmented';
 import { pitchName } from '../../../lib/notes';
 import { useFace, valueOf } from './face';
-import { SIXTEENTH, TICKS_PER_BEAT, nextTrigger, noteAt, toggled } from './clipGrid';
+import {
+  SIXTEENTH,
+  TICKS_PER_BEAT,
+  cellOf,
+  covering,
+  nextTrigger,
+  resized,
+  spanOf,
+  toggled,
+  velocityAt,
+  withVelocity,
+} from './clipGrid';
 import { ARP_BLOCKS, CLIP_BLOCKS } from './layout';
 import { Blocks } from './Sources';
 
@@ -167,7 +180,30 @@ function PatternEditor({
   );
 }
 
-/** ⛔ One clip, on a grid of sixteenths. */
+/** The lengths a new note can be drawn at, sixteenths. */
+const DRAW_LENGTHS = [1, 2, 4, 8, 16] as const;
+
+/** A drawn length's name. */
+function lengthName(t: TFunction, sixteenths: number): string {
+  return sixteenths === 16 ? t('wavetable.clip.bar') : `1/${String(16 / sixteenths)}`;
+}
+
+/** The column under a point, from the cell it lies over — or `null`. */
+function columnAt(x: number, y: number): number | null {
+  // ⚠ A page with no layout (a test's) has no point to look under.
+  const under =
+    typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null;
+  const cell = under?.closest<HTMLElement>('[data-column]');
+  const column = cell?.dataset['column'];
+  return column === undefined ? null : Number(column);
+}
+
+/**
+ * ⛔ One clip, on a grid of sixteenths: each note held through the cells its length covers (drag
+ * a note's first cell sideways to lengthen or shorten it, or Shift and the arrows), a new note
+ * drawn at the length chosen, and a lane of velocities under the grid (drag a bar, or the
+ * arrows). Every change is one edit (`setClip`), a drag's when the press lets go.
+ */
 function ClipEditor({
   index,
   patch,
@@ -181,10 +217,88 @@ function ClipEditor({
   const clip = patch?.clips[index];
   const lowest = clip?.notes.reduce((low, note) => Math.min(low, note.pitch), 127) ?? 60;
   const [base, setBase] = useState(clip !== undefined && clip.notes.length > 0 ? lowest : 60);
+  const [drawLength, setDrawLength] = useState(1);
+  const [draft, setDraft] = useState<readonly ClipNoteView[] | null>(null);
+  const resizing = useRef<{ readonly note: ClipNoteView; readonly column: number } | null>(null);
+  const painting = useRef(false);
+  /** ⚠ A drag ends in a click too; the click after a drag does nothing. */
+  const dragged = useRef(false);
   if (clip === undefined) return null;
+  const notes = draft ?? clip.notes;
   const columns = Math.max(1, Math.min(64, Math.round(clip.length / SIXTEENTH)));
-  const set = (notes: readonly ClipNoteView[], length = clip.length) =>
-    void edit({ op: 'setClip', clip: index, length, notes: [...notes] });
+  const set = (next: readonly ClipNoteView[], length = clip.length) =>
+    void edit({ op: 'setClip', clip: index, length, notes: [...next] });
+  const template = `auto repeat(${String(columns)}, minmax(14px, 1fr))`;
+
+  const onCellDown = (
+    event: PointerEvent<HTMLButtonElement>,
+    note: ClipNoteView,
+    column: number,
+  ) => {
+    if (event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    resizing.current = { note, column };
+    dragged.current = false;
+  };
+  const onCellMove = (event: PointerEvent<HTMLButtonElement>) => {
+    const held = resizing.current;
+    if (held === null) return;
+    const column = columnAt(event.clientX, event.clientY);
+    if (column === null) return;
+    const span = column - held.column + 1;
+    if (span === spanOf(held.note) && !dragged.current) return;
+    dragged.current = true;
+    setDraft(resized(clip.notes, held.note, span, clip.length));
+  };
+  const onCellUp = () => {
+    if (resizing.current === null) return;
+    resizing.current = null;
+    if (dragged.current && draft !== null) set(draft);
+    setDraft(null);
+  };
+  const onCellKey = (event: KeyboardEvent<HTMLButtonElement>, note: ClipNoteView | undefined) => {
+    if (note === undefined || !event.shiftKey) return;
+    const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (by === 0) return;
+    event.preventDefault();
+    set(resized(clip.notes, note, spanOf(note) + by, clip.length));
+  };
+  const velocityFrom = (event: PointerEvent<HTMLElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    return box.height > 0
+      ? Math.round((1 - (event.clientY - box.top) / box.height) * 126 + 1)
+      : null;
+  };
+  const onLaneDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const column = columnAt(event.clientX, event.clientY);
+    const velocity = velocityFrom(event);
+    if (column === null || velocity === null || velocityAt(clip.notes, column) === undefined)
+      return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    painting.current = true;
+    setDraft(withVelocity(clip.notes, column, velocity));
+  };
+  const onLaneMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!painting.current) return;
+    const column = columnAt(event.clientX, event.clientY);
+    const velocity = velocityFrom(event);
+    if (column === null || velocity === null) return;
+    setDraft((was) => withVelocity(was ?? clip.notes, column, velocity));
+  };
+  const onLaneUp = () => {
+    if (!painting.current) return;
+    painting.current = false;
+    if (draft !== null) set(draft);
+    setDraft(null);
+  };
+  const onVelocityKey = (event: KeyboardEvent<HTMLSpanElement>, column: number, now: number) => {
+    const by = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0;
+    if (by === 0) return;
+    event.preventDefault();
+    set(withVelocity(clip.notes, column, now + (event.shiftKey ? by * 10 : by)));
+  };
+
   return (
     <Group label={t('wavetable.sequence.clip', { n: index + 1 })} testId="wt-clip">
       <div className="wavelyne-wt-controls">
@@ -199,10 +313,23 @@ function ClipEditor({
           onCommit={(beats) => {
             const length = Math.round(beats * TICKS_PER_BEAT);
             set(
-              clip.notes.filter((note) => note.start < length),
+              clip.notes
+                .filter((note) => note.start < length)
+                .map((note) => ({ ...note, length: Math.min(note.length, length - note.start) })),
               length,
             );
           }}
+        />
+        <Segmented
+          label={t('wavetable.clip.drawLength')}
+          showLabel
+          testId="wt-clip-draw-length"
+          value={String(drawLength)}
+          options={DRAW_LENGTHS.map((each) => ({
+            value: String(each),
+            label: lengthName(t, each),
+          }))}
+          onChange={(value) => setDrawLength(Number(value))}
         />
         <IconButton
           glyph="stepLess"
@@ -252,12 +379,13 @@ function ClipEditor({
           onClick={() => setBase((b) => Math.min(127 - ROWS + 1, b + 12))}
         />
       </div>
+      <p className="wavelyne-wt-note">{t('wavetable.clip.hint')}</p>
       <div
         className="wavelyne-wt-clip-grid"
         role="grid"
         aria-label={t('wavetable.sequence.grid', { n: index + 1 })}
         data-testid="wt-clip-grid"
-        style={{ gridTemplateColumns: `auto repeat(${String(columns)}, minmax(14px, 1fr))` }}
+        style={{ gridTemplateColumns: template }}
       >
         {Array.from({ length: ROWS }, (_, row) => {
           const pitch = base + ROWS - 1 - row;
@@ -267,25 +395,98 @@ function ClipEditor({
                 {pitchName(pitch)}
               </span>
               {Array.from({ length: columns }, (_, column) => {
-                const on = noteAt(clip.notes, column, pitch);
+                const state = cellOf(notes, column, pitch);
+                const note = covering(notes, column, pitch);
+                const said =
+                  note === undefined
+                    ? t('wavetable.sequence.cell', { pitch: pitchName(pitch), step: column + 1 })
+                    : state === 'start'
+                      ? t('wavetable.clip.noteCell', {
+                          pitch: pitchName(pitch),
+                          step: column + 1,
+                          length: spanOf(note),
+                          velocity: note.velocity,
+                        })
+                      : t('wavetable.clip.heldCell', {
+                          pitch: pitchName(pitch),
+                          step: column + 1,
+                          from: Math.floor(note.start / SIXTEENTH) + 1,
+                        });
                 return (
                   <span key={column} role="gridcell">
                     <button
                       type="button"
                       className="wavelyne-wt-cell"
-                      aria-pressed={on}
-                      aria-label={t('wavetable.sequence.cell', {
-                        pitch: pitchName(pitch),
-                        step: column + 1,
-                      })}
+                      aria-pressed={state !== 'off'}
+                      aria-label={said}
                       data-beat={column % 4 === 0 ? 'true' : undefined}
+                      data-held={state === 'held' ? 'true' : undefined}
+                      data-column={column}
                       data-testid={`wt-clip-cell-${String(pitch)}-${String(column + 1)}`}
-                      onClick={() => set(toggled(clip.notes, column, pitch))}
+                      onPointerDown={(event) => {
+                        if (state === 'start' && note !== undefined)
+                          onCellDown(event, note, column);
+                      }}
+                      onPointerMove={onCellMove}
+                      onPointerUp={onCellUp}
+                      onPointerCancel={onCellUp}
+                      onKeyDown={(event) => onCellKey(event, state === 'start' ? note : undefined)}
+                      onClick={() => {
+                        if (dragged.current) {
+                          dragged.current = false;
+                          return;
+                        }
+                        set(toggled(clip.notes, column, pitch, drawLength, clip.length));
+                      }}
                     />
                   </span>
                 );
               })}
             </div>
+          );
+        })}
+      </div>
+      <div
+        className="wavelyne-wt-velocity-lane"
+        role="group"
+        aria-label={t('wavetable.clip.velocities')}
+        data-testid="wt-clip-velocities"
+        style={{ gridTemplateColumns: template }}
+        onPointerDown={onLaneDown}
+        onPointerMove={onLaneMove}
+        onPointerUp={onLaneUp}
+        onPointerCancel={onLaneUp}
+      >
+        <span className="wavelyne-wt-clip-pitch" aria-hidden="true">
+          {t('wavetable.clip.velocity')}
+        </span>
+        {Array.from({ length: columns }, (_, column) => {
+          const velocity = velocityAt(notes, column);
+          if (velocity === undefined) {
+            return (
+              <span key={column} data-column={column} className="wavelyne-wt-velocity-slot" />
+            );
+          }
+          return (
+            <span key={column} data-column={column} className="wavelyne-wt-velocity-slot">
+              <span
+                role="slider"
+                tabIndex={0}
+                className="wavelyne-wt-velocity-bar"
+                aria-label={t('wavetable.clip.velocityAt', { step: column + 1 })}
+                aria-valuemin={1}
+                aria-valuemax={127}
+                aria-valuenow={velocity}
+                data-testid={`wt-clip-velocity-${String(column + 1)}`}
+                onKeyDown={(event) => onVelocityKey(event, column, velocity)}
+              >
+                <span
+                  className="wavelyne-wt-velocity-fill"
+                  aria-hidden="true"
+                  style={{ blockSize: `${String(Math.round((velocity / 127) * 100))}%` }}
+                />
+              </span>
+            </span>
           );
         })}
       </div>

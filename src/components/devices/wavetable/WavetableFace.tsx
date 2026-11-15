@@ -18,7 +18,7 @@
  * newest voice's glance), and a picture whose data has not arrived draws nothing.
  */
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { MatrixSlotView } from '../../../bindings/MatrixSlotView';
@@ -28,7 +28,7 @@ import { useLiveFace } from '../../../state/faces';
 import { Display } from '../../kit/Panel';
 import { Tabs } from '../../kit/Tabs';
 import { FaceProvider } from './controls';
-import { useById, type FaceState } from './face';
+import { useById, type FaceState, type Routed } from './face';
 import { EffectsSection } from './EffectsRack';
 import { GLOBAL_BLOCKS, SECTIONS, type Section } from './layout';
 import { useLive, useWavetableLivePoll } from './live';
@@ -121,22 +121,26 @@ export function WavetableFace({ track, device, params, onParam }: Props) {
   const sectionName = useSectionName();
 
   const routes = useMemo(() => {
-    const out = new Map<number, MatrixSlotView[]>();
-    for (const slot of patch?.matrix ?? []) {
+    const out = new Map<number, Routed[]>();
+    (patch?.matrix ?? []).forEach((slot, index) => {
       const held = out.get(slot.destination) ?? [];
-      held.push(slot);
+      held.push({ slot, index });
       out.set(slot.destination, held);
-    }
+    });
     return out;
   }, [patch]);
+  const onDepth = useCallback(
+    (index: number, slot: MatrixSlotView) => void edit({ op: 'setSlot', index, slot }),
+    [edit],
+  );
   const sources = useMemo(
     () => new Map((catalogue?.sources ?? []).map((source) => [source.id, source] as const)),
     [catalogue],
   );
   const destinations = useMemo(() => new Set(catalogue?.destinations ?? []), [catalogue]);
   const face: FaceState = useMemo(
-    () => ({ track, device, byId, onParam, routes, sources, destinations }),
-    [track, device, byId, onParam, routes, sources, destinations],
+    () => ({ track, device, byId, onParam, routes, onDepth, sources, destinations }),
+    [track, device, byId, onParam, routes, onDepth, sources, destinations],
   );
   // ⚠ The shapes are read again when a control or the patch moves (an LFO's drawing).
   const revision = useMemo(
@@ -175,7 +179,13 @@ export function WavetableFace({ track, device, params, onParam }: Props) {
             data-testid={`wt-section-${section}`}
           >
             {section === 'sources' && (
-              <SourcesSection patch={patch} catalogue={catalogue} edit={edit} ask={ask} />
+              <SourcesSection
+                curves={curves}
+                patch={patch}
+                catalogue={catalogue}
+                edit={edit}
+                ask={ask}
+              />
             )}
             {section === 'shape' && <ShapeSection curves={curves} />}
             {section === 'motion' && (

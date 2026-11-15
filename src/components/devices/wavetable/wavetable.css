@@ -134,15 +134,31 @@
   inline-size: 40px;
 }
 
+/* ⛔ TASK-674: a depth is a tick to drag sideways — the system's own sideways cursor, the one
+ * that means something (TASK-677); the tick's whole row is its target, the bar its depth. */
 .wavelyne-wt-ring-tick {
+  display: flex;
+  align-items: center;
+  block-size: 9px;
+  border-radius: 2px;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.wavelyne-wt-ring-tick:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-wt-ring-bar {
   display: block;
-  block-size: 3px;
+  block-size: 4px;
   border-radius: 2px;
   background: var(--color-primary-ink);
 }
 
 /* ⚠ A depth downward is hollow, so its sign is a shape too. */
-.wavelyne-wt-ring-tick[data-sign='down'] {
+.wavelyne-wt-ring-tick[data-sign='down'] .wavelyne-wt-ring-bar {
   background: none;
   box-shadow: inset 0 0 0 1px var(--color-primary-ink);
 }
@@ -605,6 +621,60 @@
   border-color: var(--color-primary-ink);
 }
 
+/* ⛔ TASK-674: a note held on past its first cell is a narrower bar — its length told by shape. */
+.wavelyne-wt-cell[data-held='true'],
+.wavelyne-wt-cell[data-held='true']:hover:not(:disabled) {
+  box-shadow:
+    inset 0 4px 0 var(--color-well),
+    inset 0 -4px 0 var(--color-well);
+}
+
+/* A note's first cell is dragged sideways to lengthen it. */
+.wavelyne-wt-cell[aria-pressed='true']:not([data-held='true']) {
+  cursor: ew-resize;
+}
+
+/* ⛔ The clip's velocities, a bar under each column a note starts in. */
+.wavelyne-wt-velocity-lane {
+  display: grid;
+  gap: 2px;
+  margin-block-start: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 7px;
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.wavelyne-wt-velocity-slot {
+  position: relative;
+  min-inline-size: 14px;
+  block-size: 48px;
+}
+
+.wavelyne-wt-velocity-bar {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 3px;
+  background: var(--color-surface-2);
+}
+
+.wavelyne-wt-velocity-bar:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-wt-velocity-fill {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  border-radius: 2px;
+  background: var(--color-primary-ink);
+}
+
 /* ── The effects racks ────────────────────────────────────────────────────────────────── */
 
 .wavelyne-wt-cards {
@@ -799,6 +869,182 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
+}
+
+/* ── TASK-674's second half: the drawn shapes, the node editor, the voice table ─────────── */
+
+.wavelyne-wt-shape,
+.wavelyne-wt-mseg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wavelyne-wt-shape-fields {
+  align-items: flex-end;
+}
+
+/* The point chosen for the keyboard: a hollow ring, told from the rest by shape. */
+.wavelyne-wt-point[data-chosen='true'] {
+  fill: var(--color-display-bg);
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The points joined straight, until the engine's own line arrives: dashed. */
+.wavelyne-wt-line-path[data-kind='joined'] {
+  stroke-dasharray: 5 3;
+}
+
+/* A segment's bend: a hollow diamond at its middle. */
+.wavelyne-wt-bend {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A loop, behind the line: the display's ink, faint. */
+.wavelyne-wt-loop-band {
+  fill: var(--color-display-ink);
+  fill-opacity: 0.14;
+}
+
+/* The voice table: two lanes of bars, each from the middle up or down. */
+.wavelyne-wt-voice-lane {
+  display: flex;
+  gap: 2px;
+  margin-block-start: 6px;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.wavelyne-wt-voice-bar {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 10px;
+  block-size: 64px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 3px;
+  background: var(--color-surface-2);
+}
+
+.wavelyne-wt-voice-bar:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-wt-voice-fill {
+  position: absolute;
+  inset-inline: 1px;
+  background: var(--color-primary-ink);
+}
+
+.wavelyne-wt-voice-fill[data-sign='up'] {
+  inset-block-end: 50%;
+}
+
+.wavelyne-wt-voice-fill[data-sign='down'] {
+  inset-block-start: 50%;
+}
+
+/* ── A sample's waveform, its markers and its slices ──────────────────────────────────── */
+
+.wavelyne-wt-wave {
+  direction: ltr;
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 720px;
+  block-size: 120px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+  touch-action: none;
+  /* ⚠ Its markers are dragged sideways: the system's own cursor for it (TASK-677). */
+  cursor: ew-resize;
+}
+
+.wavelyne-wt-wave-peaks {
+  stroke: var(--color-display-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Outside the region: the display's floor laid over the wave, dimming it. */
+.wavelyne-wt-wave-outside {
+  fill: var(--color-display-bg);
+  fill-opacity: 0.65;
+}
+
+.wavelyne-wt-wave-marker {
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⚠ A slice is dashed, a region's edge solid: told apart by shape. */
+.wavelyne-wt-wave-marker[data-kind='slice'] {
+  stroke-dasharray: 4 3;
+  stroke-width: 1.5;
+}
+
+.wavelyne-wt-wave-marker[data-chosen='true'] {
+  stroke-width: 3;
+}
+
+/* A spectrum under a drawn mask: the display's label ink, filled faint. */
+.wavelyne-wt-spectrum {
+  fill: var(--color-display-label);
+  fill-opacity: 0.35;
+  stroke: none;
+}
+
+.wavelyne-wt-readout {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+}
+
+/* ── A rack module's routes, behind a disclosure ──────────────────────────────────────── */
+
+.wavelyne-wt-routes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wavelyne-wt-disclosure {
+  align-self: flex-start;
+  block-size: 28px;
+  padding-inline: 10px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  background: none;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  cursor: pointer;
+}
+
+.wavelyne-wt-disclosure:hover {
+  border-color: var(--color-ctl-line-hover);
+}
+
+.wavelyne-wt-disclosure:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-wt-route-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {

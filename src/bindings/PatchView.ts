@@ -2,10 +2,12 @@
 import type { ClipView } from "./ClipView";
 import type { MatrixSlotView } from "./MatrixSlotView";
 import type { ModuleView } from "./ModuleView";
+import type { MsegView } from "./MsegView";
 import type { OscSampleView } from "./OscSampleView";
 import type { PatternView } from "./PatternView";
 import type { ShapePointView } from "./ShapePointView";
 import type { TuningView } from "./TuningView";
+import type { VoiceRowView } from "./VoiceRowView";
 
 /**
  * ⛔⛔ **The patch as the face shows it.**
@@ -58,4 +60,4 @@ recipes: Array<boolean>,
 /**
  * The control each oscillator's granular X/Y point drives up, or `None`.
  */
-xyTargets: Array<number | null>, };
+xyTargets: Array<number | null>, msegs: Array<MsegView>, trackers: Array<Array<ShapePointView>>, voiceTable: Array<VoiceRowView>, warpCurves: Array<Array<ShapePointView>>, };

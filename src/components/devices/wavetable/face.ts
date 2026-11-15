@@ -26,6 +26,12 @@ export interface Held {
   readonly index: number;
 }
 
+/** ⛔ One matrix slot that moves a control, and its place in the matrix. */
+export interface Routed {
+  readonly slot: MatrixSlotView;
+  readonly index: number;
+}
+
 /** ⛔ What every part of the face reads: the device, its controls, its routes. */
 export interface FaceState {
   readonly track: string;
@@ -35,7 +41,9 @@ export interface FaceState {
   /** Turns a control, in its own units. */
   readonly onParam: (index: number, value: number) => void;
   /** The matrix's slots that move each control, by its index. */
-  readonly routes: ReadonlyMap<number, readonly MatrixSlotView[]>;
+  readonly routes: ReadonlyMap<number, readonly Routed[]>;
+  /** ⛔ A slot's depth set again — its ring dragged (`setSlot`, one undo step). */
+  readonly onDepth: (index: number, slot: MatrixSlotView) => void;
   /** The modulation sources, by id. */
   readonly sources: ReadonlyMap<number, SourceEntry>;
   /** The controls the matrix can move, by index. */

@@ -2,15 +2,15 @@
  * ⛔⛔ **MOTION: THE SYNTH'S MODULATION** — TASK-674 (TASK-669's sources and matrix, the face's
  * half). One kind of source at a time, by its tab: the four envelopes (each drawn as the engine
  * runs it, the newest voice's level on it), the ten LFOs (each cycle as the engine reads it, its
- * value now; a drawn one drawn here), the multi-segment envelopes, the random sources, the math
- * units, the trackers, **the matrix as a table**, and the whole synth's scales and each voice's
- * variation.
+ * value now; a drawn one drawn here), the multi-segment envelopes (each its node editor, TASK-674),
+ * the random sources, the math units, the trackers (each its curve drawn), **the matrix as a
+ * table**, and the whole synth's scales and each voice's variation (with the voice table drawn).
  *
  * ⛔ Every control the matrix can move is also a drop target for the dock's sources, in every
  * section; the matrix table is the keyboard's way to the same routings.
  */
 
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CurvesView } from '../../../bindings/CurvesView';
@@ -18,7 +18,6 @@ import type { PatchEdit } from '../../../bindings/PatchEdit';
 import type { PatchView } from '../../../bindings/PatchView';
 import type { ShapePointView } from '../../../bindings/ShapePointView';
 import type { SourceEntry } from '../../../bindings/SourceEntry';
-import { IconButton } from '../../kit/IconButton';
 import { Tabs } from '../../kit/Tabs';
 import { Cluster } from './controls';
 import { useFace } from './face';
@@ -34,16 +33,23 @@ import {
   randomIds,
   trackerIds,
 } from './layout';
-import { EnvelopeView, LINE_HEIGHT, LINE_WIDTH, LfoView } from './Lines';
+import { EnvelopeView, LfoView } from './Lines';
 import { useLive } from './live';
 import { MatrixTable } from './MatrixTable';
+import { MsegEditor } from './MsegEditor';
+import { ShapePad } from './ShapePad';
+import { line } from './shapes';
 import { Blocks } from './Sources';
+import { VoiceTable } from './VoiceTable';
 
 type Page =
   'envelopes' | 'lfos' | 'msegs' | 'randoms' | 'maths' | 'trackers' | 'matrix' | 'variation';
 
 /** ⚠ One empty drawing, so an LFO with none is not a new list each render. */
 const UNDRAWN: readonly ShapePointView[] = [];
+/** What an LFO's drawing starts from, and a tracker's (its straight line). */
+const FLAT = line(0, 0);
+const STRAIGHT = line(0, 1);
 
 /** The LFO shape the face draws by hand (its place in `LFO_SHAPES`). */
 const DRAWN_SHAPE = 'Drawn';
@@ -77,131 +83,33 @@ function Envelope({ n, curves }: { readonly n: number; readonly curves: CurvesVi
 }
 
 /**
- * ⛔ **A drawn LFO's points, drawn here**: a press adds a point, a drag moves it, a press with
- * Alt (or a double press) takes it off; each change is one edit of the patch (`DrawLfo`).
- * ⚠ The first point stays at the cycle's start, as the engine asks.
+ * ⛔ **A drawn LFO's points, drawn here** (the shared pad, `ShapePad`): a press adds a point, a
+ * drag moves it, Alt-press (or a double press) takes it off; each gesture is one edit of the
+ * patch (`DrawLfo`). ⚠ The first point stays at the cycle's start, as the engine asks.
  */
 export function LfoDraw({
   n,
   points,
+  cycle,
   onDraw,
 }: {
   readonly n: number;
   readonly points: readonly ShapePointView[];
+  /** The engine's cycle through it. */
+  readonly cycle?: readonly number[] | undefined;
   readonly onDraw: (points: readonly ShapePointView[]) => void;
 }) {
   const { t } = useTranslation();
-  const [held, setHeld] = useState<readonly ShapePointView[]>(points);
-  const moving = useRef<number | null>(null);
-  useEffect(() => setHeld(points), [points]);
-  const shown =
-    held.length >= 2
-      ? held
-      : [
-          { t: 0, y: 0, curve: 0, step: false },
-          { t: 1, y: 0, curve: 0, step: false },
-        ];
-  const at = (event: PointerEvent<SVGSVGElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const x = box.width > 0 ? (event.clientX - box.left) / box.width : 0;
-    const y = box.height > 0 ? 1 - ((event.clientY - box.top) / box.height) * 2 : 0;
-    return { t: Math.max(0, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) };
-  };
-  const nearest = (where: { t: number; y: number }) => {
-    let best = -1;
-    let distance = 0.04;
-    shown.forEach((point, index) => {
-      const d = Math.hypot(point.t - where.t, (point.y - where.y) / 2);
-      if (d < distance) {
-        distance = d;
-        best = index;
-      }
-    });
-    return best;
-  };
-  const sorted = (list: readonly ShapePointView[]) => {
-    const out = [...list].sort((a, b) => a.t - b.t);
-    if (out[0] !== undefined) out[0] = { ...out[0], t: 0 };
-    return out;
-  };
-  const onDown = (event: PointerEvent<SVGSVGElement>) => {
-    if (event.button !== 0) return;
-    const where = at(event);
-    const found = nearest(where);
-    if (event.altKey && found > 0) {
-      const next = shown.filter((_, index) => index !== found);
-      setHeld(next);
-      onDraw(next);
-      return;
-    }
-    event.currentTarget.setPointerCapture(event.pointerId);
-    if (found >= 0) {
-      moving.current = found;
-      return;
-    }
-    const next = sorted([...shown, { t: where.t, y: where.y, curve: 0, step: false }]);
-    setHeld(next);
-    moving.current = next.findIndex((point) => point.t === where.t && point.y === where.y);
-  };
-  const onMove = (event: PointerEvent<SVGSVGElement>) => {
-    const index = moving.current;
-    if (index === null) return;
-    const where = at(event);
-    setHeld((list) =>
-      list.map((point, at2) =>
-        at2 === index ? { ...point, t: index === 0 ? 0 : where.t, y: where.y } : point,
-      ),
-    );
-  };
-  const onUp = () => {
-    if (moving.current === null) return;
-    moving.current = null;
-    const next = sorted(held);
-    setHeld(next);
-    onDraw(next);
-  };
-  const toX = (value: number) => value * LINE_WIDTH;
-  const toY = (value: number) => ((1 - value) / 2) * LINE_HEIGHT;
   return (
-    <div className="wavelyne-wt-lfo-draw">
-      <svg
-        className="wavelyne-wt-line wavelyne-wt-draw-pad"
-        viewBox={`0 0 ${String(LINE_WIDTH)} ${String(LINE_HEIGHT)}`}
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={t('wavetable.motion.drawLfo', { n })}
-        data-testid={`wt-lfo${String(n)}-draw`}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-      >
-        <path
-          className="wavelyne-wt-line-path"
-          d={`M${shown.map((point) => `${toX(point.t).toFixed(1)},${toY(point.y).toFixed(1)}`).join(' L')}`}
-        />
-        {shown.map((point, index) => (
-          <circle
-            key={index}
-            className="wavelyne-wt-point"
-            cx={toX(point.t)}
-            cy={toY(point.y)}
-            r={3}
-          />
-        ))}
-      </svg>
-      <IconButton
-        glyph="erase"
-        size="sm"
-        label={t('wavetable.motion.clearDrawing', { n })}
-        testId={`wt-lfo${String(n)}-clear`}
-        disabled={held.length < 2}
-        onClick={() => {
-          setHeld([]);
-          onDraw([]);
-        }}
-      />
-    </div>
+    <ShapePad
+      points={points}
+      base={FLAT}
+      line={cycle}
+      label={t('wavetable.motion.drawLfo', { n })}
+      clearLabel={t('wavetable.motion.clearDrawing', { n })}
+      testId={`wt-lfo${String(n)}`}
+      onDraw={onDraw}
+    />
   );
 }
 
@@ -234,6 +142,7 @@ function Lfo({
         <LfoDraw
           n={n}
           points={patch?.drawn[n - 1] ?? UNDRAWN}
+          cycle={curves?.lfos[n - 1]}
           onDraw={(points) => void edit({ op: 'drawLfo', lfo: n - 1, points: [...points] })}
         />
       )}
@@ -243,6 +152,67 @@ function Lfo({
         </p>
       )}
       <Blocks blocks={lfoBlocks(n)} testId={`wt-lfo${String(n)}-blocks`} />
+    </div>
+  );
+}
+
+/** ⛔ Multi-segment envelope `n`: its controls and its node editor. */
+function Mseg({
+  n,
+  curves,
+  patch,
+  edit,
+}: {
+  readonly n: number;
+  readonly curves: CurvesView | null;
+  readonly patch: PatchView | null;
+  readonly edit: (edit: PatchEdit) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="wavelyne-wt-unit" data-testid={`wt-msegs-${String(n)}`}>
+      <Cluster label={t('wavetable.motion.msegN', { n })} ids={msegIds(n)} />
+      <MsegEditor
+        n={n}
+        view={patch?.msegs[n - 1]}
+        line={curves?.msegs[n - 1]}
+        onDraw={(drawing) =>
+          void edit({
+            op: 'drawMseg',
+            mseg: n - 1,
+            ...(drawing === null ? {} : { envelope: drawing }),
+          })
+        }
+      />
+    </div>
+  );
+}
+
+/** ⛔ Tracker `n`: its controls and its curve, drawn (input along, output up). */
+function Tracker({
+  n,
+  curves,
+  patch,
+  edit,
+}: {
+  readonly n: number;
+  readonly curves: CurvesView | null;
+  readonly patch: PatchView | null;
+  readonly edit: (edit: PatchEdit) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="wavelyne-wt-unit" data-testid={`wt-trackers-${String(n)}`}>
+      <Cluster label={t('wavetable.motion.trackerN', { n })} ids={trackerIds(n)} />
+      <ShapePad
+        points={patch?.trackers[n - 1] ?? UNDRAWN}
+        base={STRAIGHT}
+        line={curves?.trackers[n - 1]}
+        label={t('wavetable.trackers.pad', { n })}
+        clearLabel={t('wavetable.trackers.clear', { n })}
+        testId={`wt-tracker${String(n)}`}
+        onDraw={(points) => void edit({ op: 'drawTracker', tracker: n - 1, points })}
+      />
     </div>
   );
 }
@@ -292,6 +262,8 @@ export function MotionSection({
   const [page, setPage] = useState<Page>('envelopes');
   const [envelope, setEnvelope] = useState('1');
   const [lfo, setLfo] = useState('1');
+  const [mseg, setMseg] = useState('1');
+  const [tracker, setTracker] = useState('1');
   useEffect(() => {
     if (pending !== null) setPage('matrix');
   }, [pending]);
@@ -353,12 +325,16 @@ export function MotionSection({
         )}
         {page === 'msegs' && (
           <>
-            <p className="wavelyne-wt-note">{t('wavetable.motion.msegNote')}</p>
-            <Units
-              label={(n) => t('wavetable.motion.msegN', { n })}
-              ids={msegIds}
-              testId="wt-msegs"
+            <Tabs
+              label={t('wavetable.mseg.which')}
+              value={mseg}
+              onChange={setMseg}
+              testId="wt-motion-mseg"
+              tabs={numbered(UNITS, unitPanel)}
             />
+            <div id={unitPanel} role="tabpanel" data-testid="wt-msegs">
+              <Mseg n={Number(mseg)} curves={curves} patch={patch} edit={edit} />
+            </div>
           </>
         )}
         {page === 'randoms' && (
@@ -376,11 +352,18 @@ export function MotionSection({
           />
         )}
         {page === 'trackers' && (
-          <Units
-            label={(n) => t('wavetable.motion.trackerN', { n })}
-            ids={trackerIds}
-            testId="wt-trackers"
-          />
+          <>
+            <Tabs
+              label={t('wavetable.trackers.which')}
+              value={tracker}
+              onChange={setTracker}
+              testId="wt-motion-tracker"
+              tabs={numbered(UNITS, unitPanel)}
+            />
+            <div id={unitPanel} role="tabpanel" data-testid="wt-trackers">
+              <Tracker n={Number(tracker)} curves={curves} patch={patch} edit={edit} />
+            </div>
+          </>
         )}
         {page === 'matrix' && (
           <MatrixTable
@@ -391,7 +374,15 @@ export function MotionSection({
             onPendingDone={onPendingDone}
           />
         )}
-        {page === 'variation' && <Blocks blocks={VARIATION_BLOCKS} testId="wt-variation" />}
+        {page === 'variation' && (
+          <>
+            <Blocks blocks={VARIATION_BLOCKS} testId="wt-variation" />
+            <VoiceTable
+              rows={patch?.voiceTable ?? []}
+              onTable={(rows) => void edit({ op: 'voiceTable', rows })}
+            />
+          </>
+        )}
       </div>
       <p className="wavelyne-wt-note">{t('wavetable.motion.dragHint')}</p>
     </div>

@@ -3,9 +3,11 @@ import type { ClipNoteView } from "./ClipNoteView";
 import type { LayoutView } from "./LayoutView";
 import type { MatrixSlotView } from "./MatrixSlotView";
 import type { ModulePath } from "./ModulePath";
+import type { MsegDrawing } from "./MsegDrawing";
 import type { RouteView } from "./RouteView";
 import type { SampleEditsView } from "./SampleEditsView";
 import type { ShapePointView } from "./ShapePointView";
+import type { VoiceRowView } from "./VoiceRowView";
 
 /**
  * ⛔⛔ **One edit of the patch's own data** — each one undo step ([`gesture`]).
@@ -206,4 +208,4 @@ oscillator: number,
 /**
  * The control, by index.
  */
-target?: number, };
+target?: number, } | { "op": "drawMseg", mseg: number, envelope?: MsegDrawing, } | { "op": "drawTracker", tracker: number, points: Array<ShapePointView>, } | { "op": "voiceTable", rows: Array<VoiceRowView>, } | { "op": "drawWarpCurve", oscillator: number, slot: number, points: Array<ShapePointView>, } | { "op": "setSlices", oscillator: number, slices: Array<number>, };

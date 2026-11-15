@@ -3,6 +3,12 @@
  * through the one door (`onParam`); every picture drawn from the data it is given and nothing
  * without it (the table, the envelopes, the LFOs, the filters, the newest voice); a source
  * dragged from the dock onto a knob routed there; the matrix as a table; the racks as cards.
+ *
+ * ⛔ TASK-674's second half: the multi-segment envelopes' node editor, the trackers' curves and
+ * the voice table drawn, the spectral mask over its spectrum, the racks' routes, a sample's
+ * waveform with its region, loop and slices (found, gridded, by hand), the modulation ring
+ * dragged, the clip's note lengths and velocities, and a warp slot's Curve Map drawn — each a
+ * gesture one edit, each picture drawn from its data and nothing without it.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +17,10 @@ import '../../../i18n';
 
 import type { CurvesView } from '../../../bindings/CurvesView';
 import type { PanelParam } from '../../../bindings/PanelParam';
+import type { MsegDrawing } from '../../../bindings/MsegDrawing';
 import type { PatchView } from '../../../bindings/PatchView';
+import type { SampleView } from '../../../bindings/SampleView';
+import type { SpectrumView } from '../../../bindings/SpectrumView';
 import type { TableView } from '../../../bindings/TableView';
 import type { WavetableCatalogue } from '../../../bindings/WavetableCatalogue';
 import type { WavetableLive } from '../../../bindings/WavetableLive';
@@ -85,6 +94,7 @@ function patchWith(change: Partial<PatchView> = {}): PatchView {
     samples: Array.from({ length: 3 }, () => ({
       root: 0,
       slices: 0,
+      sliceStarts: [],
       edits: {
         fadeIn: 0,
         fadeOut: 0,
@@ -102,8 +112,51 @@ function patchWith(change: Partial<PatchView> = {}): PatchView {
     drawn: Array.from({ length: 10 }, () => []),
     recipes: [false, false, false],
     xyTargets: [null, null, null],
+    msegs: Array.from({ length: 4 }, () => ({ drawing: MSEG, drawn: false })),
+    trackers: Array.from({ length: 4 }, () => []),
+    voiceTable: [],
+    warpCurves: Array.from({ length: 6 }, () => []),
     ...change,
   };
+}
+
+/** The engine's default multi-segment envelope. */
+const MSEG: MsegDrawing = {
+  start: 0,
+  nodes: [
+    { duration: 0.02, level: 1, kind: 0, curve: 0, setting: 0 },
+    { duration: 0.3, level: 0.5, kind: 0, curve: 0.6, setting: 0 },
+    { duration: 0.1, level: 0.5, kind: 1, curve: 0, setting: 0 },
+    { duration: 0.3, level: 0, kind: 0, curve: 0.6, setting: 0 },
+  ],
+  loopStart: 2,
+  loopEnd: 2,
+};
+
+/** Every curve the face asks for, none of the new lines yet. */
+const NO_LINES = { msegs: [], trackers: [], warpCurves: [] };
+
+/** A pad laid out at 0,0 and `width` × `height` (jsdom lays nothing out). */
+function laidOut(element: Element, width = 480, height = 160) {
+  vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    width,
+    height,
+    right: width,
+    bottom: height,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  });
+}
+
+/** The edits sent, in order. */
+function edits(): unknown[] {
+  return vi
+    .mocked(callBackendResult)
+    .mock.calls.filter(([command]) => command === 'wavetable_edit')
+    .map(([, args]) => (args as { edit: unknown }).edit);
 }
 
 let patch = patchWith();
@@ -211,6 +264,13 @@ describe("Wavelyne Wavetable's face", () => {
           if (page === 'lfos') {
             for (let n = 2; n <= 10; n += 1) {
               await press(screen.getByTestId(`wt-motion-lfo-${String(n)}`));
+              drawn().forEach((id) => seen.add(id));
+            }
+          }
+          if (page === 'msegs' || page === 'trackers') {
+            const tabs = page === 'msegs' ? 'wt-motion-mseg' : 'wt-motion-tracker';
+            for (let n = 2; n <= 4; n += 1) {
+              await press(screen.getByTestId(`${tabs}-${String(n)}`));
               drawn().forEach((id) => seen.add(id));
             }
           }
@@ -355,6 +415,7 @@ describe('the shapes and the voice now', () => {
     lfos: [[0, 1, 0, -1]],
     freqs: [20, 200, 2000, 20000],
     filters: [{ main: [0, 0, -12, -40], morph: null, morphAmount: 0 }],
+    ...NO_LINES,
   };
 
   it('draws nothing without its line', () => {
@@ -418,6 +479,7 @@ describe('the dock', () => {
       byId: new Map(PARAMS.map((param, index) => [param.id, { param, index }] as const)),
       onParam: vi.fn(),
       routes: new Map(),
+      onDepth: vi.fn(),
       sources: new Map(CATALOGUE.sources.map((source) => [source.id, source] as const)),
       destinations: new Set(CATALOGUE.destinations),
     };
@@ -528,6 +590,440 @@ describe('the matrix and the racks', () => {
       track: 't1',
       device: 'd1',
       edit: { op: 'removeModule', at: { rack: 0, module: 0 } },
+    });
+  });
+});
+
+/** A matrix slot moving `destination` from `source` at `amount`. */
+function slotOf(source: number, destination: number, amount: number) {
+  return {
+    source,
+    destination,
+    amount,
+    curve: 0,
+    aux: 0,
+    bipolar: false,
+    unipolar: false,
+    rectify: false,
+    quantize: 0,
+    rise: 0,
+    fall: 0,
+    auxCurve: 0,
+    auxInvert: false,
+    bypass: false,
+    locked: false,
+  };
+}
+
+/** Real time passing, for the reads that wait a little (the shapes' 80 ms). */
+async function wait(ms: number) {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+  });
+}
+
+/** A number typed into a field and kept. */
+async function typeInto(field: HTMLElement, value: string) {
+  await act(async () => {
+    fireEvent.change(field, { target: { value } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await Promise.resolve();
+  });
+}
+
+/** Answers the face's reads the default fixtures do not: the shapes, a sample, a spectrum. */
+function answering(answers: {
+  readonly curves?: CurvesView;
+  readonly sample?: SampleView;
+  readonly spectrum?: SpectrumView;
+  readonly slices?: number[];
+}) {
+  vi.mocked(callBackend).mockImplementation((command: string) => {
+    if (command === 'wavetable_patch') return Promise.resolve(patch as never);
+    if (command === 'wavetable_catalogue') return Promise.resolve(CATALOGUE as never);
+    if (command === 'device_samples') return Promise.resolve([] as never);
+    if (command === 'wavetable_curves') return Promise.resolve(answers.curves as never);
+    if (command === 'wavetable_sample') return Promise.resolve(answers.sample as never);
+    if (command === 'wavetable_spectrum') return Promise.resolve(answers.spectrum as never);
+    return Promise.resolve(undefined as never);
+  });
+  vi.mocked(callBackendResult).mockImplementation((command: string) =>
+    Promise.resolve(
+      command === 'wavetable_detect_slices'
+        ? { value: (answers.slices ?? []) as never }
+        : { value: patch as never },
+    ),
+  );
+}
+
+/** Every line the face asks the engine for, as \`CurvesView\`. */
+const LINES: CurvesView = {
+  envelopes: [],
+  lfos: [],
+  freqs: [],
+  filters: [],
+  msegs: Array.from({ length: 4 }, () => ({ points: [0, 1, 0.5, 0.5, 0], length: 0.72 })),
+  trackers: Array.from({ length: 4 }, () => [0, 0.5, 1]),
+  warpCurves: Array.from({ length: 6 }, () => [-1, -0.69, 0, 0.69, 1]),
+};
+
+describe('⛔ the multi-segment envelopes’ node editor (TASK-674)', () => {
+  async function opened() {
+    await shown();
+    await press(screen.getByTestId('wt-sections-motion'));
+    await press(screen.getByTestId('wt-motion-pages-msegs'));
+  }
+
+  it('draws its nodes from the patch and the engine’s own line; says the default plays', async () => {
+    answering({ curves: LINES });
+    await opened();
+    await wait(120);
+    expect(screen.getByTestId('wt-mseg1-default')).toBeTruthy();
+    expect(screen.getAllByTestId(/^wt-mseg1-node-\d+$/)).toHaveLength(4);
+    expect(screen.getByTestId('wt-mseg1-line').getAttribute('data-kind')).toBe('engine');
+    // ⚠ Its loop is drawn while its loop mode is on (While Held by default).
+    expect(screen.getByTestId('wt-mseg1-loop')).toBeTruthy();
+  });
+
+  it('⛔ adds, changes and removes a node from the keyboard, each one edit', async () => {
+    await opened();
+    await press(screen.getByTestId('wt-mseg1-add'));
+    const grown = edits().at(-1) as { op: string; mseg: number; envelope: MsegDrawing };
+    expect(grown.op).toBe('drawMseg');
+    expect(grown.mseg).toBe(0);
+    expect(grown.envelope.nodes).toHaveLength(5);
+    await typeInto(screen.getByTestId('wt-mseg1-level'), '-50');
+    const levelled = edits().at(-1) as { envelope: MsegDrawing };
+    expect(levelled.envelope.nodes.some((node) => node.level === -0.5)).toBe(true);
+    await press(screen.getByTestId('wt-mseg1-remove'));
+    expect((edits().at(-1) as { envelope: MsegDrawing }).envelope.nodes).toHaveLength(4);
+  });
+
+  it('⛔ a press on the pad adds a node there — the whole gesture one edit', async () => {
+    await opened();
+    const pad = screen.getByTestId('wt-mseg1-pad');
+    laidOut(pad);
+    const before = edits().length;
+    fireEvent.pointerDown(pad, { button: 0, clientX: 300, clientY: 20, pointerId: 1 });
+    fireEvent.pointerMove(pad, { clientX: 310, clientY: 30, pointerId: 1 });
+    fireEvent.pointerUp(pad, { clientX: 310, clientY: 30, pointerId: 1 });
+    await settle();
+    expect(edits().length - before).toBe(1);
+    const drawn = edits().at(-1) as { envelope: MsegDrawing };
+    expect(drawn.envelope.nodes).toHaveLength(5);
+  });
+
+  it('⛔ goes back to the default shape: the edit carries no drawing', async () => {
+    patch = patchWith({
+      msegs: Array.from({ length: 4 }, (_, n) => ({ drawing: MSEG, drawn: n === 0 })),
+    });
+    await opened();
+    expect(screen.getByTestId('wt-mseg1-drawn')).toBeTruthy();
+    await press(screen.getByTestId('wt-mseg1-reset'));
+    expect(edits().at(-1)).toEqual({ op: 'drawMseg', mseg: 0 });
+  });
+});
+
+describe('⛔ the trackers’ curves and the voice table (TASK-674)', () => {
+  it('draws a tracker’s curve: a press adds a point, one edit; the engine’s line its data', async () => {
+    answering({ curves: LINES });
+    await shown();
+    await press(screen.getByTestId('wt-sections-motion'));
+    await press(screen.getByTestId('wt-motion-pages-trackers'));
+    await wait(120);
+    expect(screen.getByTestId('wt-tracker1-line').getAttribute('data-kind')).toBe('engine');
+    expect(screen.getByTestId('wt-tracker1-clear')).toHaveProperty('disabled', true);
+    const pad = screen.getByTestId('wt-tracker1-draw');
+    laidOut(pad);
+    fireEvent.pointerDown(pad, { button: 0, clientX: 240, clientY: 20, pointerId: 1 });
+    fireEvent.pointerUp(pad, { clientX: 240, clientY: 20, pointerId: 1 });
+    await settle();
+    const drawn = edits().at(-1) as { op: string; tracker: number; points: unknown[] };
+    expect(drawn.op).toBe('drawTracker');
+    expect(drawn.tracker).toBe(0);
+    expect(drawn.points).toHaveLength(3);
+  });
+
+  it('sets the voice table’s rows and steps a bar, each one edit', async () => {
+    await shown();
+    await press(screen.getByTestId('wt-sections-motion'));
+    await press(screen.getByTestId('wt-motion-pages-variation'));
+    await typeInto(screen.getByTestId('wt-voice-table-rows'), '4');
+    expect(edits().at(-1)).toEqual({
+      op: 'voiceTable',
+      rows: Array.from({ length: 4 }, () => ({ a: 0, b: 0 })),
+    });
+    await act(async () => {
+      fireEvent.keyDown(screen.getByTestId('wt-voice-table-b-2'), { key: 'ArrowUp' });
+      await Promise.resolve();
+    });
+    const stepped = edits().at(-1) as { rows: { a: number; b: number }[] };
+    expect(stepped.rows[1]?.b).toBeCloseTo(0.05);
+  });
+});
+
+describe('⛔ a warp slot’s Curve Map, drawn (TASK-674)', () => {
+  it('shows its pad only while the slot is Curve Map, and a drawing is one edit', async () => {
+    answering({ curves: LINES });
+    const view = await shown();
+    expect(screen.queryByTestId('wt-osc1-curve1')).toBeNull();
+    view.unmount();
+    await shown(paramsWith({ osc1_warp1: 12 }));
+    await wait(120);
+    expect(screen.getByTestId('wt-osc1-curve1')).toBeTruthy();
+    expect(screen.queryByTestId('wt-osc1-curve2')).toBeNull();
+    expect(screen.getByTestId('wt-osc1-curve1-line').getAttribute('data-kind')).toBe('engine');
+    const pad = screen.getByTestId('wt-osc1-curve1-draw');
+    laidOut(pad);
+    fireEvent.pointerDown(pad, { button: 0, clientX: 60, clientY: 150, pointerId: 1 });
+    fireEvent.pointerUp(pad, { clientX: 60, clientY: 150, pointerId: 1 });
+    await settle();
+    const drawn = edits().at(-1) as {
+      op: string;
+      oscillator: number;
+      slot: number;
+      points: unknown[];
+    };
+    expect([drawn.op, drawn.oscillator, drawn.slot]).toEqual(['drawWarpCurve', 0, 0]);
+    // ⚠ The fixed S-curve's five points it started from, and the one pressed.
+    expect(drawn.points).toHaveLength(6);
+  });
+});
+
+describe('⛔ a sample’s waveform and its slices (TASK-674)', () => {
+  const SAMPLE: SampleView = {
+    file: 'loop.wav',
+    seconds: 2,
+    columns: 4,
+    peaks: [-0.5, 0.5, -1, 1, 0, 0, -0.25, 0.25],
+  };
+
+  it('draws its waveform from its own peaks and its slices over it; nothing without a file', async () => {
+    answering({ sample: SAMPLE });
+    patch = patchWith({
+      samples: patchWith().samples.map((held, at) =>
+        at === 0 ? { ...held, slices: 2, sliceStarts: [0, 0.5] } : held,
+      ),
+    });
+    const view = await shown(paramsWith({ osc1_kind: 1 }));
+    expect(screen.getByTestId('wt-osc1-wave-picture')).toBeTruthy();
+    expect(document.querySelector('.wavelyne-wt-wave-peaks')?.getAttribute('d')).toMatch(/^M/);
+    expect(screen.getAllByTestId(/^wt-osc1-wave-slice-\d+$/)).toHaveLength(2);
+    view.unmount();
+    answering({ sample: { file: '', seconds: 0, columns: 600, peaks: [] } });
+    await shown(paramsWith({ osc1_kind: 3 }));
+    expect(screen.getByTestId('wt-osc1-wave-empty')).toBeTruthy();
+    expect(screen.queryByTestId('wt-osc1-wave-picture')).toBeNull();
+  });
+
+  it('⛔ slices on a grid, at the transients and clears them — each one edit', async () => {
+    answering({ sample: SAMPLE, slices: [0, 0.25, 0.75] });
+    await shown(paramsWith({ osc1_kind: 1 }));
+    await press(screen.getByTestId('wt-osc1-wave-grid'));
+    expect(edits().at(-1)).toEqual({
+      op: 'setSlices',
+      oscillator: 0,
+      slices: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875],
+    });
+    await press(screen.getByTestId('wt-osc1-wave-detect'));
+    await settle();
+    expect(callBackendResult).toHaveBeenCalledWith('wavetable_detect_slices', {
+      track: 't1',
+      device: 'd1',
+      oscillator: 0,
+      threshold: 0.5,
+      gap: 0.05,
+    });
+    expect(edits().at(-1)).toEqual({ op: 'setSlices', oscillator: 0, slices: [0, 0.25, 0.75] });
+  });
+
+  it('⛔ drags the region’s start through the one door', async () => {
+    answering({ sample: SAMPLE });
+    const { onParam } = await shown(paramsWith({ osc1_kind: 1 }));
+    const picture = screen.getByTestId('wt-osc1-wave-picture');
+    laidOut(picture, 600, 120);
+    fireEvent.pointerDown(picture, { button: 0, clientX: 2, clientY: 60, pointerId: 1 });
+    fireEvent.pointerMove(picture, { clientX: 150, clientY: 60, pointerId: 1 });
+    fireEvent.pointerUp(picture, { clientX: 150, clientY: 60, pointerId: 1 });
+    expect(onParam).toHaveBeenCalledWith(at('osc1_sample_start'), 25);
+  });
+});
+
+describe('⛔ a spectral mask over its spectrum (TASK-674)', () => {
+  const SPECTRUM: SpectrumView = {
+    source: 'sample',
+    cutoff: 1_000,
+    octaves: 10,
+    db: [-60, -20, -6, -20, -60],
+  };
+
+  it('draws the spectrum it is given, and says when there is none to draw', async () => {
+    answering({ spectrum: SPECTRUM });
+    const view = await shown(paramsWith({ osc1_kind: 4 }));
+    expect(screen.getByTestId('wt-osc1-mask-spectrum').getAttribute('data-source')).toBe('sample');
+    // ⚠ The mask is heard only through the Drawn Mask filter: said while it is not.
+    expect(screen.getByTestId('wt-osc1-mask-unheard')).toBeTruthy();
+    view.unmount();
+    answering({ spectrum: { ...SPECTRUM, source: 'none', db: [] } });
+    await shown(paramsWith({ osc1_kind: 4, osc1_spectral_filter: 9 }));
+    expect(screen.getByTestId('wt-osc1-mask-no-spectrum')).toBeTruthy();
+    expect(screen.queryByTestId('wt-osc1-mask-spectrum')).toBeNull();
+    expect(screen.queryByTestId('wt-osc1-mask-unheard')).toBeNull();
+  });
+
+  it('⛔ paints the mask in one edit; flat and off are one edit each', async () => {
+    answering({ spectrum: SPECTRUM });
+    patch = patchWith({ masks: [Array.from({ length: 64 }, () => 128), null, null] });
+    await shown(paramsWith({ osc1_kind: 4 }));
+    const pad = screen.getByTestId('wt-osc1-mask-pad');
+    laidOut(pad, 512, 140);
+    const before = edits().length;
+    fireEvent.pointerDown(pad, { button: 0, clientX: 0, clientY: 140, pointerId: 1 });
+    fireEvent.pointerMove(pad, { clientX: 512, clientY: 140, pointerId: 1 });
+    fireEvent.pointerUp(pad, { clientX: 512, clientY: 140, pointerId: 1 });
+    await settle();
+    expect(edits().length - before).toBe(1);
+    expect(edits().at(-1)).toEqual({
+      op: 'spectralMask',
+      oscillator: 0,
+      mask: Array.from({ length: 64 }, () => 0),
+    });
+    await press(screen.getByTestId('wt-osc1-mask-flat'));
+    expect(edits().at(-1)).toEqual({
+      op: 'spectralMask',
+      oscillator: 0,
+      mask: Array.from({ length: 64 }, () => 255),
+    });
+    await press(screen.getByTestId('wt-osc1-mask-off'));
+    expect(edits().at(-1)).toEqual({ op: 'spectralMask', oscillator: 0 });
+  });
+});
+
+describe('⛔ a rack module’s routes (TASK-674)', () => {
+  const card = (routes: { control: number; source: number; amount: number }[]) =>
+    patchWith({
+      racks: [
+        [
+          {
+            kind: 'chorus',
+            name: 'Wavelyne Chorus',
+            known: true,
+            unit: false,
+            on: true,
+            controls: [PARAMS[at('level')] as PanelParam],
+            routes,
+            bands: [],
+          },
+        ],
+        [],
+        [],
+      ],
+    });
+
+  it('adds a route, sets its depth and takes it out — each one edit', async () => {
+    patch = card([]);
+    const view = await shown();
+    await press(screen.getByTestId('wt-sections-effects'));
+    await press(screen.getByTestId('wt-card-master-1-routes-toggle'));
+    await press(screen.getByTestId('wt-card-master-1-route-add'));
+    expect(edits().at(-1)).toEqual({
+      op: 'moduleRoutes',
+      at: { rack: 0, module: 0 },
+      routes: [{ control: 0, source: 0, amount: 0.5 }],
+    });
+    view.unmount();
+    patch = card([{ control: 0, source: 0, amount: 0.5 }]);
+    await shown();
+    await press(screen.getByTestId('wt-sections-effects'));
+    await press(screen.getByTestId('wt-card-master-1-routes-toggle'));
+    await typeInto(screen.getByTestId('wt-card-master-1-route-1-depth'), '-25');
+    expect(edits().at(-1)).toEqual({
+      op: 'moduleRoutes',
+      at: { rack: 0, module: 0 },
+      routes: [{ control: 0, source: 0, amount: -0.25 }],
+    });
+    await press(screen.getByTestId('wt-card-master-1-route-1-remove'));
+    expect(edits().at(-1)).toEqual({ op: 'moduleRoutes', at: { rack: 0, module: 0 }, routes: [] });
+  });
+});
+
+describe('⛔ the modulation ring, dragged (TASK-674)', () => {
+  it('sets its routing’s depth in one edit when the press lets go; the arrows step it', async () => {
+    patch = patchWith({ matrix: [slotOf(8, at('osc1_position'), 0.5)] });
+    await shown();
+    const tick = screen.getByTestId(`wt-ring-${String(at('osc1_position'))}-0`);
+    expect(tick.getAttribute('role')).toBe('slider');
+    expect(tick.getAttribute('aria-valuenow')).toBe('50');
+    const before = edits().length;
+    fireEvent.pointerDown(tick, { button: 0, clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(tick, { clientX: 105, pointerId: 1 });
+    fireEvent.pointerMove(tick, { clientX: 110, pointerId: 1 });
+    expect(tick.getAttribute('aria-valuenow')).toBe('75');
+    fireEvent.pointerUp(tick, { clientX: 110, pointerId: 1 });
+    await settle();
+    expect(edits().length - before).toBe(1);
+    expect(edits().at(-1)).toEqual({
+      op: 'setSlot',
+      index: 0,
+      slot: slotOf(8, at('osc1_position'), 0.75),
+    });
+    await act(async () => {
+      fireEvent.keyDown(tick, { key: 'ArrowLeft' });
+      await Promise.resolve();
+    });
+    const stepped = edits().at(-1) as { slot: { amount: number } };
+    expect(stepped.slot.amount).toBeCloseTo(0.45);
+  });
+});
+
+describe('⛔ the clip’s note lengths and velocities (TASK-674)', () => {
+  it('draws a note at the length chosen', async () => {
+    await shown();
+    await press(screen.getByTestId('wt-sections-sequence'));
+    await press(screen.getByTestId('wt-clip-draw-length-4'));
+    await press(screen.getByTestId('wt-clip-cell-60-1'));
+    expect(edits().at(-1)).toEqual({
+      op: 'setClip',
+      clip: 0,
+      length: 384,
+      notes: [{ start: 0, length: 96, pitch: 60, velocity: 100 }],
+    });
+  });
+
+  it('holds a note through its cells; Shift and the arrows lengthen it; its velocity steps', async () => {
+    patch = patchWith({
+      clips: Array.from({ length: 12 }, () => ({
+        length: 384,
+        notes: [{ start: 0, length: 48, pitch: 60, velocity: 100 }],
+      })),
+    });
+    await shown();
+    await press(screen.getByTestId('wt-sections-sequence'));
+    expect(screen.getByTestId('wt-clip-cell-60-1').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('wt-clip-cell-60-2').getAttribute('data-held')).toBe('true');
+    expect(screen.getByTestId('wt-clip-cell-60-3').getAttribute('aria-pressed')).toBe('false');
+    await act(async () => {
+      fireEvent.keyDown(screen.getByTestId('wt-clip-cell-60-1'), {
+        key: 'ArrowRight',
+        shiftKey: true,
+      });
+      await Promise.resolve();
+    });
+    expect(edits().at(-1)).toEqual({
+      op: 'setClip',
+      clip: 0,
+      length: 384,
+      notes: [{ start: 0, length: 72, pitch: 60, velocity: 100 }],
+    });
+    await act(async () => {
+      fireEvent.keyDown(screen.getByTestId('wt-clip-velocity-1'), { key: 'ArrowUp' });
+      await Promise.resolve();
+    });
+    expect(edits().at(-1)).toEqual({
+      op: 'setClip',
+      clip: 0,
+      length: 384,
+      notes: [{ start: 0, length: 48, pitch: 60, velocity: 101 }],
     });
   });
 });
