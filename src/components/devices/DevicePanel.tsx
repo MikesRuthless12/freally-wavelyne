@@ -31,6 +31,7 @@ import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 
 import { choiceOptions } from './choices';
+import { useControlLabel as useLabel } from './controlLabel';
 import { DeviceFace } from './DeviceFace';
 import { bandsOf } from './bands';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
@@ -66,23 +67,6 @@ export interface DevicePanelProps {
    * own is measured, so an instrument's or a note device's panel has none.
    */
   readonly suggest?: Pick<SuggestionKeyProps, 'measure' | 'apply'> | undefined;
-}
-
-/**
- * ⛔ **What a control is called, in the producer's own language.**
- *
- * ▶ The key comes from the BACKEND (`ParamSpec::label_key`), not from slugging
- * `param.name` here — so a renamed control produces a key the locale gate
- * reports as missing rather than a panel that quietly reverts to English.
- *
- * ⚠ **`param.name` is the fallback and it is the right one.** A control whose
- * translation has not been written yet reads in English, which a producer can
- * still use; rendering the key would put `controlLabels.lowMidRatioUp` in the middle
- * of a panel.
- */
-function useLabel(param: PanelParam): string {
-  const { t } = useTranslation();
-  return t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
 }
 
 /** One control, drawn as whatever kind of control it is. */

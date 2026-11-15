@@ -6,8 +6,8 @@
  */
 
 import { useTranslation } from 'react-i18next';
+import { useControlLabel } from '../controlLabel';
 
-import type { PanelParam } from '../../../bindings/PanelParam';
 import type { GlyphName } from '../../glyphs/geometry';
 import { Dropdown } from '../../kit/Dropdown';
 import { IconToggle } from '../../kit/IconButton';
@@ -24,12 +24,6 @@ const GLYPHS: Readonly<Record<string, GlyphName>> = {
   mono_input: 'collapse',
   dotted: 'stretch',
 };
-
-/** A control's name in the producer's language — the panel's own (`controlLabels`). */
-function useControlLabel(param: PanelParam): string {
-  const { t } = useTranslation();
-  return t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-}
 
 export function Control({
   found,

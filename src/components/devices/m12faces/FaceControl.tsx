@@ -11,6 +11,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
+import { useControlLabel } from '../controlLabel';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { GlyphName } from '../../glyphs/geometry';
@@ -32,12 +33,6 @@ export interface ControlLook {
   readonly glyph?: GlyphName;
   /** A dropdown even for a short list (a list whose order reads as a scale). */
   readonly dropdown?: boolean;
-}
-
-/** One control's word, in the producer's language. */
-function useControlLabel(param: PanelParam): string {
-  const { t } = useTranslation();
-  return t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
 }
 
 /** Whether a control is an on/off switch (its two choices start with `Off`). */

@@ -6,7 +6,6 @@
  */
 
 import { useMemo, type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { GlyphName } from '../../glyphs/geometry';
@@ -49,11 +48,8 @@ export function isSegmented(param: PanelParam): boolean {
   );
 }
 
-/** A control's name in the producer's language — its English name for a key no catalogue has. */
-export function useControlLabel(param: PanelParam): string {
-  const { t } = useTranslation();
-  return t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-}
+/** ⛔ A control's name in the producer's language — the one copy, `../controlLabel`. */
+export { useControlLabel } from '../controlLabel';
 
 /** The controls by id, each with its index in the panel's order, and a value by id. */
 export function useControls(params: readonly PanelParam[]) {

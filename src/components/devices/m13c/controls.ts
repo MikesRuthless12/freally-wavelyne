@@ -5,7 +5,6 @@
  */
 
 import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 
@@ -55,8 +54,5 @@ export function useFound(params: readonly PanelParam[]): ReadonlyMap<string, Fou
   );
 }
 
-/** A control's name in the producer's language — the panel's own (`controlLabels`). */
-export function useControlLabel(param: Pick<PanelParam, 'labelKey' | 'name'>): string {
-  const { t } = useTranslation();
-  return t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-}
+/** ⛔ A control's name in the producer's language — the one copy, `../controlLabel`. */
+export { useControlLabel } from '../controlLabel';

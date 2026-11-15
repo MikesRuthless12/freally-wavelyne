@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { callBackend } from '../../../lib/backend';
 import { pitchName } from '../../../lib/notes';
 import { isPanelAwake } from '../../../state/panels';
+import { readingAt } from '../faceReadings';
 
 /** ⛔ How often a shown face reads its device's readings, in milliseconds. */
 export const READINGS_POLL_MS = 100;
@@ -83,11 +84,8 @@ export function useReadings(
   return readings;
 }
 
-/** One reading by its slot, or `null` for none (no readings yet, or not a number). */
-export function readingAt(readings: readonly number[] | null, slot: number): number | null {
-  const value = readings?.[slot];
-  return value === undefined || Number.isNaN(value) ? null : value;
-}
+/** ⛔ The reading in `slot`, or `null` — the one copy, `../faceReadings`. */
+export { readingAt };
 
 /** ⚠ At or under this a level is silence, drawn as `−∞`. */
 const SILENT_DB = -119;

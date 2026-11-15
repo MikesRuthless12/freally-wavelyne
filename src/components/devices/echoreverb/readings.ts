@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { callBackend } from '../../../lib/backend';
 import { showFace } from '../../../state/faces';
 import { isPanelAwake } from '../../../state/panels';
+import { readingAt } from '../faceReadings';
 
 /** ⛔ How often a shown face reads its device's readings, in milliseconds. */
 export const READINGS_POLL_MS = 100;
@@ -86,11 +87,8 @@ export function useEchoReadings(
   return readings;
 }
 
-/** One reading by its slot, or `null` for none (no readings yet, or not a number). */
-export function readingAt(readings: readonly number[] | null, slot: number): number | null {
-  const value = readings?.[slot];
-  return value === undefined || Number.isNaN(value) ? null : value;
-}
+/** ⛔ The reading in `slot`, or `null` — the one copy, `../faceReadings`. */
+export { readingAt };
 
 /** ⛔ Each four lines' energy (linear RMS), lines 1–4 first; `null` before any reading. */
 export function energies(readings: readonly number[] | null): readonly (number | null)[] | null {
