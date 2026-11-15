@@ -72,6 +72,7 @@ import { GrooveFace } from './GrooveFace';
 import { FLAGSHIP_FACES } from './flagship';
 import { GrainLayersFace } from './grainlayers/GrainLayersFace';
 import { M13B_FACES } from './m13b';
+import { EchoReverbFace } from './echoreverb';
 import { SirenFace } from './SirenFace';
 import { StormFace } from './StormFace';
 import { DeEsserFace } from './DeEsserFace';
@@ -639,6 +640,12 @@ function DeviceFace({
     case 'wavetable':
       return (
         <WavetableFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    // ⛔ TASK-654 — Wavelyne Echo Reverb: every control drawn by the face (the panel's grid stands
+    // aside), its readings and its network live, and a hold-to-freeze that writes nothing.
+    case 'echo_reverb':
+      return (
+        <EchoReverbFace track={track} device={device} params={panel.params} onParam={onParam} />
       );
     // ⛔ TASK-461, TASK-463 — Wavelyne Siren's sounds, alarm pattern, sequence and matrix.
     case 'siren':

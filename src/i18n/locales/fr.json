@@ -9306,5 +9306,48 @@
       "badSize": "La taille de cette image ne peut pas être lue comme une table.",
       "wrongLength": "Les pixels de cette image ne correspondent pas à sa taille."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Maintenir pour geler",
+    "holdFreezeHint": "Gèle la queue tant que vous maintenez ; relâchez et elle s’éteint de nouveau. Ne crée aucune étape d’annulation.",
+    "holdFreezeLatched": "Geler est activé",
+    "freezeWhere": "Geler et Maintenir pour geler sont en haut. Maintenue, la queue reste gelée jusqu’à ce que vous relâchiez, sans aucune étape d’annulation.",
+    "playsAt": "Joue à {{time}}",
+    "readings": "Le réseau en ce moment",
+    "frozen": "Gelé",
+    "detail": "Détail",
+    "network": "Le réseau",
+    "allLines": "les seize lignes",
+    "fedLines": "Alimentées : {{lines}}",
+    "heardLines": "Entendues : {{lines}}",
+    "orderApart": "Chaque ligne revient sur elle-même",
+    "orderSwap": "Chaque paire échange ses côtés à chaque passage",
+    "orderRing": "Quatre lignes en anneau, chacune alimente la suivante",
+    "mixedPairs": "Mélangées par paires, rotation de {{turn}}",
+    "mixedFours": "Mélangées par quatre, rotation de {{turn}}",
+    "mixedEights": "Mélangées par huit, rotation de {{turn}}",
+    "mixedAll": "Les seize mélangées, rotation de {{turn}}",
+    "builds": "Les deux moitiés se croisent lentement, rotation de {{turn}}",
+    "cutsOutput": "Les filtres de coupure en sortie",
+    "cutsLoop": "Les filtres de coupure dans la boucle",
+    "cutsLoopSteep": "Des coupures plus raides dans la boucle",
+    "cutsInterleaved": "Les filtres de coupure dans la boucle, ligne par ligne",
+    "grows": "La densité allonge le decay",
+    "diffused": "Diffusé avant le réseau",
+    "lengthsSaid": "Lignes de {{shortest}} à {{longest}}",
+    "groupLevel": "lignes {{from}}–{{to}} : {{level}}",
+    "energySaid": "Énergie : {{levels}}",
+    "legendFedLeft": "Alimentée, gauche",
+    "legendFedRight": "Alimentée, droite",
+    "legendHeardLeft": "Entendue, gauche",
+    "legendHeardRight": "Entendue, droite",
+    "legendEnergy": "Énergie, quatre lignes chacune",
+    "sections": {
+      "space": "Espace",
+      "modulation": "Modulation",
+      "swellFreeze": "Crescendo et gel",
+      "cuts": "Coupures",
+      "output": "Sortie"
+    }
   }
 }

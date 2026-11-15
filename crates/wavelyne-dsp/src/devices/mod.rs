@@ -61,6 +61,9 @@ mod echo_reverb;
 pub(crate) use dynamics::gain_reduction_db;
 /// ⛔ Where each of Wavelyne Limiter's live readings sits (TASK-635's face).
 pub use dynamics::limiter_reading;
+/// ⛔ What Wavelyne Echo Reverb's face reads: its readings' places and its network's wiring
+/// (TASK-654) — `wavelyne_app::echoreverbview` reads by these.
+pub use echo_reverb::face as echo_reverb_face;
 mod echo;
 /// ⛔ The echoes' kit: what `Wavelyne Tape Echo` and `Wavelyne Delay` share (TASK-642).
 mod echo_kit;

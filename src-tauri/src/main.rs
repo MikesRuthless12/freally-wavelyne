@@ -28,6 +28,9 @@
 mod face_readings;
 // ⛔⛔ Phase M13's faces — the Phaser's and the Filter's modulation block, TASK-654.
 mod device_faces;
+// ⛔⛔ Wavelyne Echo Reverb's face — its network's wiring and Hold to freeze, played and never
+// recorded, TASK-654.
+mod echo_reverb_face;
 // ⛔⛔ The Final check window's commands — Phase M6, TASK-417–419, TASK-422.
 mod finalcheck;
 // ⛔⛔ The flagship faces' views and gestures — Wavelyne EQ, Resonance, Compressor, Bus
@@ -15018,6 +15021,9 @@ fn main() {
             // their readings come through `face_readings::device_readings` above.
             device_faces::motion_block_get,
             device_faces::motion_block_set,
+            // ⛔ TASK-654: Wavelyne Echo Reverb's network, and Hold to freeze (never recorded).
+            echo_reverb_face::echo_reverb_view,
+            echo_reverb_face::echo_reverb_hold,
             // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
             storm::storm_view,
             storm::storm_set_map,

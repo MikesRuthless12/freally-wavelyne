@@ -9266,5 +9266,48 @@
       "badSize": "その画像のサイズはテーブルとして読み込めません。",
       "wrongLength": "その画像のピクセル数がサイズと一致しません。"
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "押してフリーズ",
+    "holdFreezeHint": "押している間テールをフリーズします。離すと再びディケイします。元に戻す手順は作られません。",
+    "holdFreezeLatched": "フリーズがオンです",
+    "freezeWhere": "フリーズと押してフリーズは上部にあります。押している間はテールが離すまでフリーズし、元に戻す手順は作られません。",
+    "playsAt": "再生中: {{time}}",
+    "readings": "いまのネットワーク",
+    "frozen": "フリーズ中",
+    "detail": "詳細",
+    "network": "ネットワーク",
+    "allLines": "16 本すべてのライン",
+    "fedLines": "入力: {{lines}}",
+    "heardLines": "出力: {{lines}}",
+    "orderApart": "各ラインは自分自身に戻ります",
+    "orderSwap": "各ペアは周回ごとに左右を入れ替えます",
+    "orderRing": "4 本のラインのリング。各ラインが次へ送ります",
+    "mixedPairs": "ペアでミックス、回転 {{turn}}",
+    "mixedFours": "4 本ずつミックス、回転 {{turn}}",
+    "mixedEights": "8 本ずつミックス、回転 {{turn}}",
+    "mixedAll": "16 本すべてをミックス、回転 {{turn}}",
+    "builds": "前半と後半がゆっくり交差、回転 {{turn}}",
+    "cutsOutput": "カットフィルターは出力に",
+    "cutsLoop": "カットフィルターはループ内に",
+    "cutsLoopSteep": "ループ内に急峻なカットフィルター",
+    "cutsInterleaved": "カットフィルターはループ内に、ラインごとに交互",
+    "grows": "密度がディケイを延ばします",
+    "diffused": "ネットワークの前で拡散",
+    "lengthsSaid": "ラインは {{shortest}} から {{longest}}",
+    "groupLevel": "ライン {{from}}–{{to}}: {{level}}",
+    "energySaid": "エネルギー: {{levels}}",
+    "legendFedLeft": "入力、左",
+    "legendFedRight": "入力、右",
+    "legendHeardLeft": "出力、左",
+    "legendHeardRight": "出力、右",
+    "legendEnergy": "エネルギー、4 本ずつ",
+    "sections": {
+      "space": "スペース",
+      "modulation": "モジュレーション",
+      "swellFreeze": "スウェルとフリーズ",
+      "cuts": "カットフィルター",
+      "output": "出力"
+    }
   }
 }

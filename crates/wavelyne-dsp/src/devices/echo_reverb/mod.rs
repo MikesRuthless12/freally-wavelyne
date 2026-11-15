@@ -22,12 +22,15 @@
 //!
 //! ⛔ **Latency: none.** The wet path is late on purpose; the dry path is not late at all.
 
+/// ⛔ What its face reads: its readings' places and its network's wiring (TASK-654).
+pub mod face;
 mod modes;
 mod shimmer;
 mod swell;
 #[cfg(test)]
 mod tests;
 
+use face::reading;
 use modes::{voicing, Cuts, Voicing};
 use shimmer::{Shimmer, Way};
 use swell::Swell;
@@ -399,6 +402,11 @@ pub(crate) struct EchoReverb {
     through_space: bool,
     /// The Colour the loop's darkening was last set for.
     coloured: usize,
+    /// ⛔ Each four lines' energy this block: the sum of the squares of what each line gave back
+    /// on its way round (TASK-654, the face's picture of the network).
+    energy: [f64; reading::GROUPS],
+    /// The RMS of each four lines over the last block — what the face is handed.
+    energy_now: [f32; reading::GROUPS],
 }
 
 /// A small line, until [`StockDevice::prepare`] sizes the real ones.
@@ -468,6 +476,8 @@ impl EchoReverb {
             goals: (12_000.0, 0.4),
             through_space: false,
             coloured: usize::MAX,
+            energy: [0.0; reading::GROUPS],
+            energy_now: [0.0; reading::GROUPS],
         }
     }
 
@@ -824,10 +834,16 @@ impl EchoReverb {
         }
         let now = self.loop_now;
         let (filters, shimmer_slots) = (&mut self.filters, &mut self.shimmer);
+        let energy = &mut self.energy;
         let mut out =
             self.tank
                 .process_with(into, self.wander, self.phase, &self.wiring, |state| {
                     run_loop(state, filters, shimmer_slots, now);
+                    // ⛔ What each line gives back, measured where it is: the face's energy.
+                    for (line, value) in state.iter().enumerate() {
+                        let group = &mut energy[line / reading::GROUP];
+                        *group = value.mul_add(*value, *group);
+                    }
                 });
         let rate = self.params.get(MOD_RATE);
         self.phase = (self.phase + rate / self.rate).fract();
@@ -965,6 +981,8 @@ impl StockDevice for EchoReverb {
         self.phase = 0.0;
         self.frame = 0;
         self.last_wet = [0.0; CHANNELS];
+        self.energy = [0.0; reading::GROUPS];
+        self.energy_now = [0.0; reading::GROUPS];
         // ⚠ A reset device is a fresh one: its controls where they are set, its mode wired
         // (which empties the network, the loop and the diffusers).
         self.settle();
@@ -990,25 +1008,37 @@ impl StockDevice for EchoReverb {
             self.falling = true;
         }
         let frames = block.frames();
+        self.energy = [0.0; reading::GROUPS];
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
             let out = self.frame([left[index], right[index]]);
             left[index] = out[0];
             right[index] = out[1];
         }
+        if frames > 0 {
+            #[allow(clippy::cast_precision_loss)]
+            let samples = (frames * reading::GROUP) as f64;
+            for (now, sum) in self.energy_now.iter_mut().zip(self.energy) {
+                #[allow(clippy::cast_possible_truncation)]
+                {
+                    *now = (sum / samples).sqrt() as f32;
+                }
+            }
+        }
     }
 
     fn readings(&self, out: &mut [f32; READINGS]) -> bool {
         // ⚠ What the face needs and cannot work out: the Delay and pre-delay as played (synced
-        // at the session's tempo), the decay asked of the network (endless as infinity), and
-        // how far Freeze has arrived.
+        // at the session's tempo), the decay asked of the network (endless as infinity), how
+        // far Freeze has arrived, and how much each four lines hold (`face::reading`).
         #[allow(clippy::cast_possible_truncation)]
         {
-            out[0] = (self.delay.now() / self.rate * 1_000.0) as f32;
-            out[1] = (self.predelay_time.now() / self.rate * 1_000.0) as f32;
-            out[2] = self.decay_s as f32;
-            out[3] = self.freeze.now() as f32;
+            out[reading::DELAY_MS] = (self.delay.now() / self.rate * 1_000.0) as f32;
+            out[reading::PREDELAY_MS] = (self.predelay_time.now() / self.rate * 1_000.0) as f32;
+            out[reading::DECAY_S] = self.decay_s as f32;
+            out[reading::FREEZE] = self.freeze.now() as f32;
         }
+        out[reading::ENERGY..reading::ENERGY + reading::GROUPS].copy_from_slice(&self.energy_now);
         true
     }
 }

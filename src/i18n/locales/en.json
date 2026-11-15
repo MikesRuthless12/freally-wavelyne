@@ -9286,5 +9286,48 @@
       "badSize": "That picture's size cannot be read as a table.",
       "wrongLength": "That picture's pixels do not match its size."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Hold to freeze",
+    "holdFreezeHint": "Freezes the tail while held; let go and it decays again. Makes no undo step.",
+    "holdFreezeLatched": "Freeze is on",
+    "freezeWhere": "Freeze and Hold to freeze sit at the top. Held, the tail freezes until you let go, and no undo step is made.",
+    "playsAt": "Plays {{time}}",
+    "readings": "The network now",
+    "frozen": "Frozen",
+    "detail": "Detail",
+    "network": "The network",
+    "allLines": "all sixteen lines",
+    "fedLines": "Fed: {{lines}}",
+    "heardLines": "Heard: {{lines}}",
+    "orderApart": "Each line comes back into itself",
+    "orderSwap": "Each pair swaps sides every pass",
+    "orderRing": "Four lines in a ring, each feeding the next",
+    "mixedPairs": "Mixed in pairs, {{turn}} turned",
+    "mixedFours": "Mixed in fours, {{turn}} turned",
+    "mixedEights": "Mixed in eights, {{turn}} turned",
+    "mixedAll": "All sixteen mixed, {{turn}} turned",
+    "builds": "The halves cross slowly, {{turn}} turned",
+    "cutsOutput": "The cuts on the output",
+    "cutsLoop": "The cuts in the loop",
+    "cutsLoopSteep": "Steeper cuts in the loop",
+    "cutsInterleaved": "The cuts in the loop, line by line",
+    "grows": "Density lengthens the decay",
+    "diffused": "Diffused before the network",
+    "lengthsSaid": "Lines from {{shortest}} to {{longest}}",
+    "groupLevel": "lines {{from}}–{{to}}: {{level}}",
+    "energySaid": "Energy: {{levels}}",
+    "legendFedLeft": "Fed, left",
+    "legendFedRight": "Fed, right",
+    "legendHeardLeft": "Heard, left",
+    "legendHeardRight": "Heard, right",
+    "legendEnergy": "Energy, four lines each",
+    "sections": {
+      "space": "Space",
+      "modulation": "Modulation",
+      "swellFreeze": "Swell and Freeze",
+      "cuts": "Cuts",
+      "output": "Output"
+    }
   }
 }

@@ -101,7 +101,12 @@ function Cap({
   );
 }
 
-export function IconButton({ onClick, ...rest }: Base) {
+/**
+ * ⚠ `pressed`: a momentary cap held down (Wavelyne Echo Reverb's hold-to-freeze) wears the
+ * toggle's on state while the hand is on it — `aria-pressed` and its pip — so it takes the
+ * toggles' gray, white and green (TASK-678) rather than a look of its own.
+ */
+export function IconButton({ onClick, ...rest }: Base & { pressed?: boolean }) {
   return (
     <Cap
       {...rest}

@@ -9286,5 +9286,48 @@
       "badSize": "Bu resmin boyutu tablo olarak okunamıyor.",
       "wrongLength": "Bu resmin pikselleri boyutuyla eşleşmiyor."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Dondurmak için basılı tut",
+    "holdFreezeHint": "Basılı tuttuğun sürece kuyruğu dondurur; bırakınca yeniden söner. Geri al adımı oluşturmaz.",
+    "holdFreezeLatched": "Dondur açık",
+    "freezeWhere": "Dondur ve Dondurmak için basılı tut üstte. Basılı tutarken kuyruk sen bırakana kadar donar ve geri al adımı oluşmaz.",
+    "playsAt": "Çalıyor: {{time}}",
+    "readings": "Ağ şu an",
+    "frozen": "Donduruldu",
+    "detail": "Ayrıntı",
+    "network": "Ağ",
+    "allLines": "on altı hattın tümü",
+    "fedLines": "Beslenen: {{lines}}",
+    "heardLines": "Duyulan: {{lines}}",
+    "orderApart": "Her hat kendi içine döner",
+    "orderSwap": "Her çift her geçişte taraf değiştirir",
+    "orderRing": "Halkada dört hat, her biri sonrakini besler",
+    "mixedPairs": "Çiftler hâlinde karıştırılmış, dönüş {{turn}}",
+    "mixedFours": "Dörtlüler hâlinde karıştırılmış, dönüş {{turn}}",
+    "mixedEights": "Sekizliler hâlinde karıştırılmış, dönüş {{turn}}",
+    "mixedAll": "On altısı birden karıştırılmış, dönüş {{turn}}",
+    "builds": "Yarılar yavaşça kesişir, dönüş {{turn}}",
+    "cutsOutput": "Kesme filtreleri çıkışta",
+    "cutsLoop": "Kesme filtreleri döngüde",
+    "cutsLoopSteep": "Döngüde daha dik kesme filtreleri",
+    "cutsInterleaved": "Kesme filtreleri döngüde, hat hat",
+    "grows": "Yoğunluk decay süresini uzatır",
+    "diffused": "Ağdan önce dağıtılmış",
+    "lengthsSaid": "Hatlar {{shortest}} ile {{longest}} arası",
+    "groupLevel": "hat {{from}}–{{to}}: {{level}}",
+    "energySaid": "Enerji: {{levels}}",
+    "legendFedLeft": "Beslenen, sol",
+    "legendFedRight": "Beslenen, sağ",
+    "legendHeardLeft": "Duyulan, sol",
+    "legendHeardRight": "Duyulan, sağ",
+    "legendEnergy": "Enerji, her biri dört hat",
+    "sections": {
+      "space": "Mekân",
+      "modulation": "Modülasyon",
+      "swellFreeze": "Kabarma ve dondurma",
+      "cuts": "Kesme filtreleri",
+      "output": "Çıkış"
+    }
   }
 }

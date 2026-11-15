@@ -68,6 +68,9 @@ use crate::{ChannelStrip, MixerState};
 #[derive(Debug, Default, Clone)]
 pub struct Projection {
     channels: BTreeMap<TrackId, ChannelId>,
+    /// ⛔ Controls a hand is holding — played over the project's own, never recorded (TASK-654,
+    /// [`crate::echoreverbview::Held`]).
+    held: crate::echoreverbview::Held,
 }
 
 impl Projection {
@@ -81,6 +84,13 @@ impl Projection {
     #[must_use]
     pub fn channel_of(&self, track: TrackId) -> Option<ChannelId> {
         self.channels.get(&track).copied()
+    }
+
+    /// ⛔ **The controls a hand is holding** (TASK-654) — written over the project's own at the
+    /// end of every [`Self::apply`], so an edit made while a hand is down does not let go of
+    /// them. Never in the project: no operation, no undo step.
+    pub fn held_mut(&mut self) -> &mut crate::echoreverbview::Held {
+        &mut self.held
     }
 
     /// ⛔ **Makes the engine's mixer say what the project says.**
@@ -238,6 +248,9 @@ impl Projection {
             strip.device_latency =
                 latency_of(chain.devices.iter().filter(|device| !is_rendered(device)));
         }
+
+        // ── What a hand is holding, over the project's own (TASK-654) ──────
+        self.held.over(mixer);
     }
 
     /// ⛔ **Every note route and key the mixer can still order, and none it

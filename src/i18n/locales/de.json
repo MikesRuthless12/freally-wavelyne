@@ -9286,5 +9286,48 @@
       "badSize": "Die Größe dieses Bildes lässt sich nicht als Wavetable lesen.",
       "wrongLength": "Die Pixel dieses Bildes passen nicht zu seiner Größe."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Halten zum Einfrieren",
+    "holdFreezeHint": "Friert den Ausklang ein, solange du hältst; lässt du los, klingt er wieder aus. Kein Rückgängig-Schritt.",
+    "holdFreezeLatched": "Einfrieren ist an",
+    "freezeWhere": "Einfrieren und Halten zum Einfrieren sitzen oben. Gehalten friert der Ausklang ein, bis du loslässt, und es entsteht kein Rückgängig-Schritt.",
+    "playsAt": "Spielt {{time}}",
+    "readings": "Das Netzwerk jetzt",
+    "frozen": "Eingefroren",
+    "detail": "Details",
+    "network": "Das Netzwerk",
+    "allLines": "alle sechzehn Leitungen",
+    "fedLines": "Gespeist: {{lines}}",
+    "heardLines": "Hörbar: {{lines}}",
+    "orderApart": "Jede Leitung führt in sich selbst zurück",
+    "orderSwap": "Jedes Paar tauscht bei jedem Durchlauf die Seiten",
+    "orderRing": "Vier Leitungen im Ring, jede speist die nächste",
+    "mixedPairs": "Paarweise gemischt, {{turn}} gedreht",
+    "mixedFours": "In Vierergruppen gemischt, {{turn}} gedreht",
+    "mixedEights": "In Achtergruppen gemischt, {{turn}} gedreht",
+    "mixedAll": "Alle sechzehn gemischt, {{turn}} gedreht",
+    "builds": "Die Hälften kreuzen sich langsam, {{turn}} gedreht",
+    "cutsOutput": "Die Cut-Filter am Ausgang",
+    "cutsLoop": "Die Cut-Filter in der Schleife",
+    "cutsLoopSteep": "Steilere Cut-Filter in der Schleife",
+    "cutsInterleaved": "Die Cut-Filter in der Schleife, Leitung für Leitung",
+    "grows": "Dichte verlängert das Decay",
+    "diffused": "Vor dem Netzwerk diffus gemacht",
+    "lengthsSaid": "Leitungen von {{shortest}} bis {{longest}}",
+    "groupLevel": "Leitungen {{from}}–{{to}}: {{level}}",
+    "energySaid": "Energie: {{levels}}",
+    "legendFedLeft": "Gespeist, links",
+    "legendFedRight": "Gespeist, rechts",
+    "legendHeardLeft": "Hörbar, links",
+    "legendHeardRight": "Hörbar, rechts",
+    "legendEnergy": "Energie, je vier Leitungen",
+    "sections": {
+      "space": "Raum",
+      "modulation": "Modulation",
+      "swellFreeze": "Anschwellen und Einfrieren",
+      "cuts": "Cut-Filter",
+      "output": "Ausgang"
+    }
   }
 }

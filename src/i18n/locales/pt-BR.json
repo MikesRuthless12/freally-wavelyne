@@ -9306,5 +9306,48 @@
       "badSize": "O tamanho dessa imagem não pode ser lido como tabela.",
       "wrongLength": "Os pixels dessa imagem não correspondem ao tamanho dela."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Segure para congelar",
+    "holdFreezeHint": "Congela a cauda enquanto você segura; solte e ela volta a decair. Não cria nenhum passo de desfazer.",
+    "holdFreezeLatched": "Congelar está ligado",
+    "freezeWhere": "Congelar e Segure para congelar ficam no topo. Enquanto você segura, a cauda fica congelada até soltar, sem criar nenhum passo de desfazer.",
+    "playsAt": "Toca em {{time}}",
+    "readings": "A rede agora",
+    "frozen": "Congelado",
+    "detail": "Detalhe",
+    "network": "A rede",
+    "allLines": "as dezesseis linhas",
+    "fedLines": "Alimentadas: {{lines}}",
+    "heardLines": "Audíveis: {{lines}}",
+    "orderApart": "Cada linha volta para si mesma",
+    "orderSwap": "Cada par troca de lado a cada passagem",
+    "orderRing": "Quatro linhas em anel, cada uma alimenta a seguinte",
+    "mixedPairs": "Misturadas em pares, giro de {{turn}}",
+    "mixedFours": "Misturadas de quatro em quatro, giro de {{turn}}",
+    "mixedEights": "Misturadas de oito em oito, giro de {{turn}}",
+    "mixedAll": "As dezesseis misturadas, giro de {{turn}}",
+    "builds": "As metades se cruzam devagar, giro de {{turn}}",
+    "cutsOutput": "Os cortes na saída",
+    "cutsLoop": "Os cortes dentro do loop",
+    "cutsLoopSteep": "Cortes mais íngremes dentro do loop",
+    "cutsInterleaved": "Os cortes dentro do loop, linha por linha",
+    "grows": "A densidade alonga o decay",
+    "diffused": "Difundido antes da rede",
+    "lengthsSaid": "Linhas de {{shortest}} a {{longest}}",
+    "groupLevel": "linhas {{from}}–{{to}}: {{level}}",
+    "energySaid": "Energia: {{levels}}",
+    "legendFedLeft": "Alimentada, esquerda",
+    "legendFedRight": "Alimentada, direita",
+    "legendHeardLeft": "Audível, esquerda",
+    "legendHeardRight": "Audível, direita",
+    "legendEnergy": "Energia, quatro linhas cada",
+    "sections": {
+      "space": "Espaço",
+      "modulation": "Modulação",
+      "swellFreeze": "Crescendo e congelar",
+      "cuts": "Cortes",
+      "output": "Saída"
+    }
   }
 }

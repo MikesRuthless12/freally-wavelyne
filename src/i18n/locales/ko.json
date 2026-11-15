@@ -9266,5 +9266,48 @@
       "badSize": "그 이미지의 크기는 테이블로 읽을 수 없습니다.",
       "wrongLength": "그 이미지의 픽셀이 크기와 맞지 않습니다."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "눌러서 프리즈",
+    "holdFreezeHint": "누르고 있는 동안 테일을 프리즈합니다. 떼면 다시 감쇠합니다. 실행 취소 단계는 만들지 않습니다.",
+    "holdFreezeLatched": "프리즈가 켜져 있습니다",
+    "freezeWhere": "프리즈와 눌러서 프리즈는 위쪽에 있습니다. 누르고 있으면 뗄 때까지 테일이 프리즈되고, 실행 취소 단계는 만들어지지 않습니다.",
+    "playsAt": "재생 중: {{time}}",
+    "readings": "지금 네트워크",
+    "frozen": "프리즈됨",
+    "detail": "세부",
+    "network": "네트워크",
+    "allLines": "열여섯 라인 전체",
+    "fedLines": "입력: {{lines}}",
+    "heardLines": "출력: {{lines}}",
+    "orderApart": "각 라인이 자기 자신으로 돌아갑니다",
+    "orderSwap": "각 쌍이 매 패스마다 좌우를 바꿉니다",
+    "orderRing": "링으로 이어진 네 라인, 각 라인이 다음 라인으로 보냅니다",
+    "mixedPairs": "쌍으로 믹스, 회전 {{turn}}",
+    "mixedFours": "넷씩 믹스, 회전 {{turn}}",
+    "mixedEights": "여덟씩 믹스, 회전 {{turn}}",
+    "mixedAll": "열여섯 전체 믹스, 회전 {{turn}}",
+    "builds": "두 절반이 천천히 교차, 회전 {{turn}}",
+    "cutsOutput": "컷 필터가 출력에",
+    "cutsLoop": "컷 필터가 루프 안에",
+    "cutsLoopSteep": "루프 안의 더 가파른 컷 필터",
+    "cutsInterleaved": "컷 필터가 루프 안에, 라인마다 번갈아",
+    "grows": "밀도가 디케이를 늘립니다",
+    "diffused": "네트워크 전에 확산됨",
+    "lengthsSaid": "라인 길이 {{shortest}}부터 {{longest}}까지",
+    "groupLevel": "라인 {{from}}–{{to}}: {{level}}",
+    "energySaid": "에너지: {{levels}}",
+    "legendFedLeft": "입력, 왼쪽",
+    "legendFedRight": "입력, 오른쪽",
+    "legendHeardLeft": "출력, 왼쪽",
+    "legendHeardRight": "출력, 오른쪽",
+    "legendEnergy": "에너지, 네 라인씩",
+    "sections": {
+      "space": "공간",
+      "modulation": "모듈레이션",
+      "swellFreeze": "스웰과 프리즈",
+      "cuts": "컷 필터",
+      "output": "출력"
+    }
   }
 }

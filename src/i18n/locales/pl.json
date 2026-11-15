@@ -9326,5 +9326,48 @@
       "badSize": "Rozmiaru tego obrazu nie da się odczytać jako tablicy.",
       "wrongLength": "Piksele tego obrazu nie zgadzają się z jego rozmiarem."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Przytrzymaj, by zamrozić",
+    "holdFreezeHint": "Zamraża ogon, dopóki trzymasz; puść, a znów wybrzmi. Nie tworzy kroku cofania.",
+    "holdFreezeLatched": "Zamrożenie jest włączone",
+    "freezeWhere": "Zamroź i Przytrzymaj, by zamrozić są na górze. Przytrzymany ogon zostaje zamrożony, dopóki nie puścisz, i nie powstaje żaden krok cofania.",
+    "playsAt": "Gra {{time}}",
+    "readings": "Sieć teraz",
+    "frozen": "Zamrożone",
+    "detail": "Szczegóły",
+    "network": "Sieć",
+    "allLines": "wszystkie szesnaście linii",
+    "fedLines": "Zasilane: {{lines}}",
+    "heardLines": "Słyszalne: {{lines}}",
+    "orderApart": "Każda linia wraca do siebie",
+    "orderSwap": "Każda para zamienia strony przy każdym przejściu",
+    "orderRing": "Cztery linie w pierścieniu, każda zasila następną",
+    "mixedPairs": "Mieszane parami, obrót {{turn}}",
+    "mixedFours": "Mieszane czwórkami, obrót {{turn}}",
+    "mixedEights": "Mieszane ósemkami, obrót {{turn}}",
+    "mixedAll": "Wszystkie szesnaście zmieszane, obrót {{turn}}",
+    "builds": "Połówki krzyżują się powoli, obrót {{turn}}",
+    "cutsOutput": "Filtry cięcia na wyjściu",
+    "cutsLoop": "Filtry cięcia w pętli",
+    "cutsLoopSteep": "Bardziej strome filtry cięcia w pętli",
+    "cutsInterleaved": "Filtry cięcia w pętli, linia po linii",
+    "grows": "Gęstość wydłuża decay",
+    "diffused": "Rozproszone przed siecią",
+    "lengthsSaid": "Linie od {{shortest}} do {{longest}}",
+    "groupLevel": "linie {{from}}–{{to}}: {{level}}",
+    "energySaid": "Energia: {{levels}}",
+    "legendFedLeft": "Zasilana, lewa",
+    "legendFedRight": "Zasilana, prawa",
+    "legendHeardLeft": "Słyszalna, lewa",
+    "legendHeardRight": "Słyszalna, prawa",
+    "legendEnergy": "Energia, po cztery linie",
+    "sections": {
+      "space": "Przestrzeń",
+      "modulation": "Modulacja",
+      "swellFreeze": "Narastanie i zamrożenie",
+      "cuts": "Filtry cięcia",
+      "output": "Wyjście"
+    }
   }
 }

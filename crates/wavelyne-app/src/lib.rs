@@ -56,6 +56,9 @@ pub mod drumgrid;
 pub mod drummap;
 /// ⛔ The drum machine's pads, as its face sees and edits them — TASK-380.
 pub mod drumpads;
+/// ⛔ Wavelyne Echo Reverb's face: its network's wiring, and a control held by a hand —
+/// played, never recorded (TASK-654).
+pub mod echoreverbview;
 pub mod editor;
 pub mod exporting;
 pub mod external;

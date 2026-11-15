@@ -9306,5 +9306,48 @@
       "badSize": "El tamaño de esa imagen no se puede leer como tabla.",
       "wrongLength": "Los píxeles de esa imagen no coinciden con su tamaño."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Mantén para congelar",
+    "holdFreezeHint": "Congela la cola mientras lo mantienes; al soltarlo vuelve a decaer. No crea ningún paso de deshacer.",
+    "holdFreezeLatched": "Congelar está activado",
+    "freezeWhere": "Congelar y Mantén para congelar están arriba. Mientras lo mantienes, la cola se congela hasta que sueltas, sin crear ningún paso de deshacer.",
+    "playsAt": "Suena a {{time}}",
+    "readings": "La red ahora",
+    "frozen": "Congelado",
+    "detail": "Detalle",
+    "network": "La red",
+    "allLines": "las dieciséis líneas",
+    "fedLines": "Alimentadas: {{lines}}",
+    "heardLines": "Audibles: {{lines}}",
+    "orderApart": "Cada línea vuelve sobre sí misma",
+    "orderSwap": "Cada par intercambia lados en cada pasada",
+    "orderRing": "Cuatro líneas en anillo, cada una alimenta a la siguiente",
+    "mixedPairs": "Mezcladas por pares, giro del {{turn}}",
+    "mixedFours": "Mezcladas de cuatro en cuatro, giro del {{turn}}",
+    "mixedEights": "Mezcladas de ocho en ocho, giro del {{turn}}",
+    "mixedAll": "Las dieciséis mezcladas, giro del {{turn}}",
+    "builds": "Las mitades se cruzan despacio, giro del {{turn}}",
+    "cutsOutput": "Los cortes en la salida",
+    "cutsLoop": "Los cortes dentro del bucle",
+    "cutsLoopSteep": "Cortes más pronunciados dentro del bucle",
+    "cutsInterleaved": "Los cortes dentro del bucle, línea a línea",
+    "grows": "La densidad alarga el decay",
+    "diffused": "Difuminada antes de la red",
+    "lengthsSaid": "Líneas de {{shortest}} a {{longest}}",
+    "groupLevel": "líneas {{from}}–{{to}}: {{level}}",
+    "energySaid": "Energía: {{levels}}",
+    "legendFedLeft": "Alimentada, izquierda",
+    "legendFedRight": "Alimentada, derecha",
+    "legendHeardLeft": "Audible, izquierda",
+    "legendHeardRight": "Audible, derecha",
+    "legendEnergy": "Energía, cuatro líneas cada una",
+    "sections": {
+      "space": "Espacio",
+      "modulation": "Modulación",
+      "swellFreeze": "Crescendo y congelar",
+      "cuts": "Cortes",
+      "output": "Salida"
+    }
   }
 }

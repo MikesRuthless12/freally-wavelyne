@@ -17,6 +17,8 @@
  * - `wavetable` — Wavelyne Wavetable (TASK-674): every one of its controls in its own sections
  *   (sources, shape, motion, sequence, tuning, effects, global), one source, envelope and LFO at
  *   a time, the macros in its dock (`wavetable/layout.ts`, held by `layout.test.ts`).
+ * - `echo_reverb` — Wavelyne Echo Reverb (TASK-654, `echoreverb/`): the head, the four main
+ *   controls large, the detail behind a tab rail.
  */
 export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'grain_layers',
@@ -41,6 +43,7 @@ export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'plate',
   'room',
   'wavetable',
+  'echo_reverb',
 ]);
 
 /**

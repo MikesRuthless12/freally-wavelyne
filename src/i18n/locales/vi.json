@@ -9266,5 +9266,48 @@
       "badSize": "Không thể đọc kích thước của ảnh đó thành bảng.",
       "wrongLength": "Điểm ảnh của ảnh đó không khớp với kích thước của nó."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Giữ để đóng băng",
+    "holdFreezeHint": "Đóng băng đuôi âm khi bạn giữ; thả ra thì đuôi tắt dần trở lại. Không tạo bước hoàn tác.",
+    "holdFreezeLatched": "Đóng băng đang bật",
+    "freezeWhere": "Đóng băng và Giữ để đóng băng nằm ở trên cùng. Khi giữ, đuôi âm bị đóng băng cho đến lúc bạn thả, và không tạo bước hoàn tác nào.",
+    "playsAt": "Đang phát {{time}}",
+    "readings": "Mạng lúc này",
+    "frozen": "Đã đóng băng",
+    "detail": "Chi tiết",
+    "network": "Mạng",
+    "allLines": "cả mười sáu đường",
+    "fedLines": "Được cấp: {{lines}}",
+    "heardLines": "Được nghe: {{lines}}",
+    "orderApart": "Mỗi đường quay về chính nó",
+    "orderSwap": "Mỗi cặp đổi bên sau mỗi vòng",
+    "orderRing": "Bốn đường thành vòng, đường này cấp cho đường kế",
+    "mixedPairs": "Trộn theo cặp, xoay {{turn}}",
+    "mixedFours": "Trộn theo nhóm bốn, xoay {{turn}}",
+    "mixedEights": "Trộn theo nhóm tám, xoay {{turn}}",
+    "mixedAll": "Trộn cả mười sáu, xoay {{turn}}",
+    "builds": "Hai nửa giao nhau chậm, xoay {{turn}}",
+    "cutsOutput": "Bộ cắt ở đầu ra",
+    "cutsLoop": "Bộ cắt trong vòng lặp",
+    "cutsLoopSteep": "Bộ cắt dốc hơn trong vòng lặp",
+    "cutsInterleaved": "Bộ cắt trong vòng lặp, từng đường một",
+    "grows": "Mật độ kéo dài decay",
+    "diffused": "Được khuếch tán trước mạng",
+    "lengthsSaid": "Các đường từ {{shortest}} đến {{longest}}",
+    "groupLevel": "đường {{from}}–{{to}}: {{level}}",
+    "energySaid": "Năng lượng: {{levels}}",
+    "legendFedLeft": "Được cấp, trái",
+    "legendFedRight": "Được cấp, phải",
+    "legendHeardLeft": "Được nghe, trái",
+    "legendHeardRight": "Được nghe, phải",
+    "legendEnergy": "Năng lượng, mỗi nhóm bốn đường",
+    "sections": {
+      "space": "Không gian",
+      "modulation": "Điều biến",
+      "swellFreeze": "Dâng lên và đóng băng",
+      "cuts": "Bộ cắt",
+      "output": "Đầu ra"
+    }
   }
 }

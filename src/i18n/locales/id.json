@@ -9266,5 +9266,48 @@
       "badSize": "Ukuran gambar itu tidak bisa dibaca sebagai tabel.",
       "wrongLength": "Piksel gambar itu tidak cocok dengan ukurannya."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Tahan untuk membekukan",
+    "holdFreezeHint": "Membekukan ekor selama ditahan; lepaskan dan ekor meluruh lagi. Tidak membuat langkah urungkan.",
+    "holdFreezeLatched": "Bekukan sedang aktif",
+    "freezeWhere": "Bekukan dan Tahan untuk membekukan ada di atas. Selama ditahan, ekor membeku sampai kamu melepasnya, tanpa membuat langkah urungkan.",
+    "playsAt": "Berbunyi {{time}}",
+    "readings": "Jaringan sekarang",
+    "frozen": "Beku",
+    "detail": "Detail",
+    "network": "Jaringan",
+    "allLines": "keenam belas jalur",
+    "fedLines": "Diumpan: {{lines}}",
+    "heardLines": "Terdengar: {{lines}}",
+    "orderApart": "Setiap jalur kembali ke dirinya sendiri",
+    "orderSwap": "Setiap pasangan bertukar sisi di setiap putaran",
+    "orderRing": "Empat jalur dalam cincin, masing-masing mengumpan jalur berikutnya",
+    "mixedPairs": "Dicampur berpasangan, putaran {{turn}}",
+    "mixedFours": "Dicampur berempat, putaran {{turn}}",
+    "mixedEights": "Dicampur berdelapan, putaran {{turn}}",
+    "mixedAll": "Keenam belasnya dicampur, putaran {{turn}}",
+    "builds": "Kedua paruh bersilangan perlahan, putaran {{turn}}",
+    "cutsOutput": "Filter potong di output",
+    "cutsLoop": "Filter potong di dalam loop",
+    "cutsLoopSteep": "Filter potong yang lebih curam di dalam loop",
+    "cutsInterleaved": "Filter potong di dalam loop, jalur demi jalur",
+    "grows": "Kerapatan memperpanjang decay",
+    "diffused": "Didifusikan sebelum jaringan",
+    "lengthsSaid": "Jalur dari {{shortest}} sampai {{longest}}",
+    "groupLevel": "jalur {{from}}–{{to}}: {{level}}",
+    "energySaid": "Energi: {{levels}}",
+    "legendFedLeft": "Diumpan, kiri",
+    "legendFedRight": "Diumpan, kanan",
+    "legendHeardLeft": "Terdengar, kiri",
+    "legendHeardRight": "Terdengar, kanan",
+    "legendEnergy": "Energi, masing-masing empat jalur",
+    "sections": {
+      "space": "Ruang",
+      "modulation": "Modulasi",
+      "swellFreeze": "Mengembang dan bekukan",
+      "cuts": "Filter potong",
+      "output": "Output"
+    }
   }
 }

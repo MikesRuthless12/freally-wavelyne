@@ -9286,5 +9286,48 @@
       "badSize": "De afmetingen van die afbeelding kunnen niet als wavetable worden gelezen.",
       "wrongLength": "De pixels van die afbeelding passen niet bij de afmetingen."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Vasthouden om te bevriezen",
+    "holdFreezeHint": "Bevriest de staart zolang je vasthoudt; laat los en hij sterft weer uit. Maakt geen stap om ongedaan te maken.",
+    "holdFreezeLatched": "Bevriezen staat aan",
+    "freezeWhere": "Bevriezen en Vasthouden om te bevriezen staan bovenaan. Vastgehouden blijft de staart bevroren tot je loslaat, zonder stap om ongedaan te maken.",
+    "playsAt": "Speelt {{time}}",
+    "readings": "Het netwerk nu",
+    "frozen": "Bevroren",
+    "detail": "Details",
+    "network": "Het netwerk",
+    "allLines": "alle zestien lijnen",
+    "fedLines": "Gevoed: {{lines}}",
+    "heardLines": "Hoorbaar: {{lines}}",
+    "orderApart": "Elke lijn keert in zichzelf terug",
+    "orderSwap": "Elk paar wisselt bij elke doorgang van kant",
+    "orderRing": "Vier lijnen in een ring, elk voedt de volgende",
+    "mixedPairs": "Per paar gemengd, {{turn}} gedraaid",
+    "mixedFours": "Per vier gemengd, {{turn}} gedraaid",
+    "mixedEights": "Per acht gemengd, {{turn}} gedraaid",
+    "mixedAll": "Alle zestien gemengd, {{turn}} gedraaid",
+    "builds": "De helften kruisen langzaam, {{turn}} gedraaid",
+    "cutsOutput": "De cutfilters op de uitgang",
+    "cutsLoop": "De cutfilters in de lus",
+    "cutsLoopSteep": "Steilere cutfilters in de lus",
+    "cutsInterleaved": "De cutfilters in de lus, lijn voor lijn",
+    "grows": "Dichtheid verlengt de decay",
+    "diffused": "Gediffundeerd vóór het netwerk",
+    "lengthsSaid": "Lijnen van {{shortest}} tot {{longest}}",
+    "groupLevel": "lijnen {{from}}–{{to}}: {{level}}",
+    "energySaid": "Energie: {{levels}}",
+    "legendFedLeft": "Gevoed, links",
+    "legendFedRight": "Gevoed, rechts",
+    "legendHeardLeft": "Hoorbaar, links",
+    "legendHeardRight": "Hoorbaar, rechts",
+    "legendEnergy": "Energie, per vier lijnen",
+    "sections": {
+      "space": "Ruimte",
+      "modulation": "Modulatie",
+      "swellFreeze": "Aanzwellen en bevriezen",
+      "cuts": "Cutfilters",
+      "output": "Uitgang"
+    }
   }
 }

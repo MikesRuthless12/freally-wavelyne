@@ -9306,5 +9306,48 @@
       "badSize": "Le dimensioni di quell’immagine non si possono leggere come wavetable.",
       "wrongLength": "I pixel di quell’immagine non corrispondono alle sue dimensioni."
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "Tieni premuto per congelare",
+    "holdFreezeHint": "Congela la coda finché tieni premuto; rilascia e torna a decadere. Non crea alcun passo da annullare.",
+    "holdFreezeLatched": "Congela è attivo",
+    "freezeWhere": "Congela e Tieni premuto per congelare sono in alto. Tenendo premuto, la coda resta congelata finché non rilasci, senza creare alcun passo da annullare.",
+    "playsAt": "Suona a {{time}}",
+    "readings": "La rete adesso",
+    "frozen": "Congelato",
+    "detail": "Dettaglio",
+    "network": "La rete",
+    "allLines": "tutte e sedici le linee",
+    "fedLines": "Alimentate: {{lines}}",
+    "heardLines": "Udibili: {{lines}}",
+    "orderApart": "Ogni linea torna su sé stessa",
+    "orderSwap": "Ogni coppia scambia i lati a ogni passaggio",
+    "orderRing": "Quattro linee ad anello, ognuna alimenta la successiva",
+    "mixedPairs": "Mescolate a coppie, rotazione del {{turn}}",
+    "mixedFours": "Mescolate a gruppi di quattro, rotazione del {{turn}}",
+    "mixedEights": "Mescolate a gruppi di otto, rotazione del {{turn}}",
+    "mixedAll": "Tutte e sedici mescolate, rotazione del {{turn}}",
+    "builds": "Le due metà si incrociano lentamente, rotazione del {{turn}}",
+    "cutsOutput": "I tagli sull’uscita",
+    "cutsLoop": "I tagli dentro il loop",
+    "cutsLoopSteep": "Tagli più ripidi dentro il loop",
+    "cutsInterleaved": "I tagli dentro il loop, linea per linea",
+    "grows": "La densità allunga il decay",
+    "diffused": "Diffuso prima della rete",
+    "lengthsSaid": "Linee da {{shortest}} a {{longest}}",
+    "groupLevel": "linee {{from}}–{{to}}: {{level}}",
+    "energySaid": "Energia: {{levels}}",
+    "legendFedLeft": "Alimentata, sinistra",
+    "legendFedRight": "Alimentata, destra",
+    "legendHeardLeft": "Udibile, sinistra",
+    "legendHeardRight": "Udibile, destra",
+    "legendEnergy": "Energia, quattro linee ciascuna",
+    "sections": {
+      "space": "Spazio",
+      "modulation": "Modulazione",
+      "swellFreeze": "Crescendo e congelamento",
+      "cuts": "Tagli",
+      "output": "Uscita"
+    }
   }
 }

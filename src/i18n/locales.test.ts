@@ -433,6 +433,13 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.osc1Fine': ['it'],
   'controlLabels.osc2Fine': ['it'],
   'controlLabels.osc3Fine': ['it'],
+  // ── Wavelyne Echo Reverb's face (TASK-654) ──────────────────────────────
+  //
+  // *Modulation* is the German and French word, as their synth panels write it; Indonesian
+  // producers say *Detail* and *Output*, as the catalogue's own `controlLabels.output` does.
+  'echoReverbFace.sections.modulation': ['de', 'fr'],
+  'echoReverbFace.detail': ['id'],
+  'echoReverbFace.sections.output': ['id'],
   // ── The low-end pair (TASK-611) ──────────────────────────────────────────
   //
   // *Sub 1* and *Sub 2* are what the generators are called in every Latin-script language: *sub*

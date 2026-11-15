@@ -9266,5 +9266,48 @@
       "badSize": "该图像的尺寸无法读作波表。",
       "wrongLength": "该图像的像素与其尺寸不符。"
     }
+  },
+  "echoReverbFace": {
+    "holdFreeze": "按住冻结",
+    "holdFreezeHint": "按住时冻结尾音；松开后尾音重新衰减。不会产生撤销步骤。",
+    "holdFreezeLatched": "冻结已开启",
+    "freezeWhere": "冻结和按住冻结位于顶部。按住时尾音一直冻结到松开，且不会产生撤销步骤。",
+    "playsAt": "正在播放：{{time}}",
+    "readings": "网络当前状态",
+    "frozen": "已冻结",
+    "detail": "细节",
+    "network": "网络",
+    "allLines": "全部十六条线路",
+    "fedLines": "输入：{{lines}}",
+    "heardLines": "输出：{{lines}}",
+    "orderApart": "每条线路回到自身",
+    "orderSwap": "每对线路每次循环交换左右",
+    "orderRing": "四条线路成环，每条送入下一条",
+    "mixedPairs": "两两混合，旋转 {{turn}}",
+    "mixedFours": "四条一组混合，旋转 {{turn}}",
+    "mixedEights": "八条一组混合，旋转 {{turn}}",
+    "mixedAll": "十六条全部混合，旋转 {{turn}}",
+    "builds": "前后两半缓慢交叉，旋转 {{turn}}",
+    "cutsOutput": "切除滤波器在输出端",
+    "cutsLoop": "切除滤波器在环路内",
+    "cutsLoopSteep": "环路内更陡的切除滤波器",
+    "cutsInterleaved": "切除滤波器在环路内，逐条交替",
+    "grows": "密度会延长衰减",
+    "diffused": "进入网络前已扩散",
+    "lengthsSaid": "线路长度从 {{shortest}} 到 {{longest}}",
+    "groupLevel": "线路 {{from}}–{{to}}：{{level}}",
+    "energySaid": "能量：{{levels}}",
+    "legendFedLeft": "输入，左",
+    "legendFedRight": "输入，右",
+    "legendHeardLeft": "输出，左",
+    "legendHeardRight": "输出，右",
+    "legendEnergy": "能量，每四条线路",
+    "sections": {
+      "space": "空间",
+      "modulation": "调制",
+      "swellFreeze": "渐强与冻结",
+      "cuts": "切除滤波器",
+      "output": "输出"
+    }
   }
 }
