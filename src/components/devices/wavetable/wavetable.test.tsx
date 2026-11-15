@@ -847,6 +847,35 @@ describe('⛔ a sample’s waveform and its slices (TASK-674)', () => {
     fireEvent.pointerUp(picture, { clientX: 150, clientY: 60, pointerId: 1 });
     expect(onParam).toHaveBeenCalledWith(at('osc1_sample_start'), 25);
   });
+
+  it('⛔ drags a slice, one edit when the press lets go; Alt-press takes one out', async () => {
+    answering({ sample: SAMPLE });
+    patch = patchWith({
+      samples: patchWith().samples.map((held, at) =>
+        at === 0 ? { ...held, slices: 3, sliceStarts: [0, 0.25, 0.5] } : held,
+      ),
+    });
+    await shown(paramsWith({ osc1_kind: 1 }));
+    const picture = screen.getByTestId('wt-osc1-wave-picture');
+    laidOut(picture, 600, 120);
+    const before = edits().length;
+    fireEvent.pointerDown(picture, { button: 0, clientX: 150, clientY: 60, pointerId: 1 });
+    fireEvent.pointerMove(picture, { clientX: 200, clientY: 60, pointerId: 1 });
+    fireEvent.pointerMove(picture, { clientX: 240, clientY: 60, pointerId: 1 });
+    fireEvent.pointerUp(picture, { clientX: 240, clientY: 60, pointerId: 1 });
+    await settle();
+    expect(edits().length - before).toBe(1);
+    expect(edits().at(-1)).toEqual({ op: 'setSlices', oscillator: 0, slices: [0, 0.4, 0.5] });
+    fireEvent.pointerDown(picture, {
+      button: 0,
+      clientX: 300,
+      clientY: 60,
+      pointerId: 1,
+      altKey: true,
+    });
+    await settle();
+    expect(edits().at(-1)).toEqual({ op: 'setSlices', oscillator: 0, slices: [0, 0.4] });
+  });
 });
 
 describe('⛔ a spectral mask over its spectrum (TASK-674)', () => {
@@ -1025,6 +1054,45 @@ describe('⛔ the clip’s note lengths and velocities (TASK-674)', () => {
       length: 384,
       notes: [{ start: 0, length: 48, pitch: 60, velocity: 101 }],
     });
+  });
+
+  it('⛔ a note’s first cell dragged sideways sets its length — one edit, and no toggle after', async () => {
+    patch = patchWith({
+      clips: Array.from({ length: 12 }, () => ({
+        length: 384,
+        notes: [{ start: 0, length: 24, pitch: 60, velocity: 100 }],
+      })),
+    });
+    await shown();
+    await press(screen.getByTestId('wt-sections-sequence'));
+    const first = screen.getByTestId('wt-clip-cell-60-1');
+    // ⚠ jsdom lays nothing out: the cell under the pointer is the fourth, by hand.
+    if (typeof document.elementFromPoint !== 'function') {
+      Object.defineProperty(document, 'elementFromPoint', {
+        value: () => null,
+        configurable: true,
+      });
+    }
+    const spy = vi
+      .spyOn(document, 'elementFromPoint')
+      .mockReturnValue(screen.getByTestId('wt-clip-cell-60-4'));
+    const before = edits().length;
+    fireEvent.pointerDown(first, { button: 0, clientX: 0, clientY: 0, pointerId: 1 });
+    fireEvent.pointerMove(first, { clientX: 60, clientY: 0, pointerId: 1 });
+    expect(screen.getByTestId('wt-clip-cell-60-3').getAttribute('data-held')).toBe('true');
+    fireEvent.pointerUp(first, { clientX: 60, clientY: 0, pointerId: 1 });
+    await act(async () => {
+      fireEvent.click(first);
+      await Promise.resolve();
+    });
+    expect(edits().length - before).toBe(1);
+    expect(edits().at(-1)).toEqual({
+      op: 'setClip',
+      clip: 0,
+      length: 384,
+      notes: [{ start: 0, length: 96, pitch: 60, velocity: 100 }],
+    });
+    spy.mockRestore();
   });
 });
 
