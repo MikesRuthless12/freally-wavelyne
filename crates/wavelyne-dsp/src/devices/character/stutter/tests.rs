@@ -1296,3 +1296,23 @@ fn a_tone_on_a_vowels_own_formant_is_never_louder_than_it_came_in() {
 fn db(ratio: f64) -> f64 {
     20.0 * ratio.abs().max(1e-12).log10()
 }
+
+/// ⛔ Review of M13 (slice 6): **a pattern copied onto itself keeps its locks** — the copy
+/// dropped the target's locks before reading the source's, and they were the same ones.
+#[test]
+fn a_pattern_copied_onto_itself_keeps_its_locks() {
+    let mut state = StutterState::default();
+    state.locks.push(StepLock {
+        pattern: 1,
+        lane: 0,
+        step: 3,
+        slot: 0,
+        source: 0,
+        a: 0.5,
+        b: 0.5,
+        c: 1.0,
+    });
+    let before = state.clone();
+    state.copy(1, 1);
+    assert_eq!(state, before, "copying pattern 1 onto itself changed it");
+}

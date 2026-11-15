@@ -2342,6 +2342,14 @@ impl StockDevice for LoFi {
         self.params.set(index, value);
     }
 
+    /// ⛔ **The Oversampling is built off the audio thread** ([`Self::settle`]): moved live it
+    /// was a stored number the modules never heard, its latency unchanged, until something else
+    /// rebuilt the device (review of M13, slice 6). Answering no makes the graph build the
+    /// device fresh for it, as Wavelyne Limiter's Crossover Phase is.
+    fn param_is_realtime(&self, index: usize) -> bool {
+        index != OVERSAMPLING
+    }
+
     fn param(&self, index: usize) -> f64 {
         self.params.get(index)
     }
@@ -3842,6 +3850,18 @@ mod tests {
         // ⚠ Pitched, the repeats move.
         let pitched = run(&[(ECHO_FEEDBACK, 0.0), (ECHO_PITCH, 12.0)]);
         assert!(apart(&pitched, &run(&[(ECHO_FEEDBACK, 0.0)])) > 0.1);
+    }
+
+    /// ⛔ Review of M13 (slice 6): **the Oversampling moves by a fresh build, never live** — a
+    /// live move changed nothing the modules ran until the next rebuild.
+    #[test]
+    fn the_oversampling_moves_by_a_fresh_build_never_live() {
+        let it = device("lo_fi");
+        assert!(!it.param_is_realtime(OVERSAMPLING));
+        assert!(
+            it.param_is_realtime(MIX),
+            "every other control still moves live"
+        );
     }
 
     #[test]

@@ -838,9 +838,10 @@ impl StutterState {
         }
     }
 
-    /// ⛔ `from` copied over `to`, its locks with it.
+    /// ⛔ `from` copied over `to`, its locks with it. ⚠ A pattern copied onto itself is
+    /// itself: nothing moves (it used to drop every lock it had, review of M13 slice 6).
     pub(crate) fn copy(&mut self, from: usize, to: usize) {
-        if from >= PATTERNS || to >= PATTERNS {
+        if from >= PATTERNS || to >= PATTERNS || from == to {
             return;
         }
         self.patterns[to] = self.patterns[from];
