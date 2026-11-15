@@ -178,7 +178,11 @@ export function PitchDelayFace({ device, params, onParam }: Props) {
             ...(live.levelIn === null
               ? []
               : [
-                  { label: t('lowEnd.in'), value: ltr(peakDb(live.levelIn)), testId: 'pitch-delay-in' },
+                  {
+                    label: t('lowEnd.in'),
+                    value: ltr(peakDb(live.levelIn)),
+                    testId: 'pitch-delay-in',
+                  },
                   {
                     label: t('lowEnd.out'),
                     value: ltr(peakDb(live.levelOut)),

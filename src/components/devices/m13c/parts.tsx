@@ -47,7 +47,11 @@ export function Meter({
           style={{ insetInlineStart: `${start.toFixed(2)}%`, inlineSize: `${size.toFixed(2)}%` }}
         />
       </span>
-      <span className="wavelyne-m13c-meter-text wavelyne-face-figure" dir="ltr" aria-hidden="true">
+      <span
+        className="wavelyne-m13c-meter-text wavelyne-face-figure"
+        dir="ltr"
+        aria-hidden="true"
+      >
         {text}
       </span>
     </span>
