@@ -1,0 +1,1372 @@
+# ⛔ Wavelyne Multiband's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "multiband"
+category = "mix"
+
+[[preset]]
+name = "Master Four Band Gentle"
+tags = { type = ["mastering"], genre = ["pop"], character = ["polished"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_phase = 1.0
+crossover_1 = 120.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 1.8
+band1_attack = 30.0
+band1_release = 250.0
+band2_threshold = -24.0
+band2_ratio_down = 1.5
+band2_attack = 20.0
+band2_release = 200.0
+band3_threshold = -26.0
+band3_ratio_down = 1.6
+band3_attack = 10.0
+band3_release = 150.0
+band4_threshold = -28.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+output = 1.1
+
+[[preset]]
+name = "Master Low End Locked"
+tags = { type = ["mastering"], genre = ["hip-hop"], character = ["tight"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 140.0
+crossover_2 = 900.0
+crossover_3 = 6000.0
+band1_threshold = -28.0
+band1_ratio_down = 4.0
+band1_attack = 20.0
+band1_release = 120.0
+band1_gain = 1.5
+band2_threshold = -22.0
+band2_ratio_down = 1.5
+band2_attack = 20.0
+band2_release = 200.0
+band3_threshold = -22.0
+band3_ratio_down = 1.5
+band3_attack = 10.0
+band3_release = 150.0
+band4_threshold = -24.0
+band4_ratio_down = 1.5
+band4_attack = 5.0
+band4_release = 100.0
+output = 2.0
+
+[[preset]]
+name = "Master Harsh Mids Held"
+tags = { type = ["mastering"], genre = ["rock"], character = ["smooth"] }
+macros = [{ label = "High Mid Threshold", param = "band3_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band2_threshold = -22.0
+band2_ratio_down = 1.5
+band2_attack = 20.0
+band2_release = 180.0
+band3_threshold = -30.0
+band3_ratio_down = 3.0
+band3_attack = 5.0
+band3_release = 90.0
+band4_threshold = -26.0
+band4_ratio_down = 2.0
+band4_attack = 3.0
+band4_release = 80.0
+output = 0.5
+
+[[preset]]
+name = "Master Air Lift Upward"
+tags = { type = ["mastering"], genre = ["pop"], character = ["open"] }
+macros = [{ label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 900.0
+crossover_3 = 7000.0
+band3_threshold = -30.0
+band3_ratio_down = 1.5
+band3_ratio_up = 1.3
+band3_attack = 10.0
+band3_release = 150.0
+band4_threshold = -34.0
+band4_ratio_down = 1.5
+band4_ratio_up = 1.6
+band4_attack = 5.0
+band4_release = 120.0
+band4_gain = 1.0
+
+[[preset]]
+name = "Master Five Band Dense"
+tags = { type = ["mastering"], genre = ["edm"], character = ["dense"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 5.0
+release_mode = 2.0
+crossover_1 = 90.0
+crossover_2 = 400.0
+crossover_3 = 2000.0
+crossover_4 = 8000.0
+band1_threshold = -26.0
+band1_ratio_down = 3.0
+band1_attack = 15.0
+band1_release = 100.0
+band2_threshold = -26.0
+band2_ratio_down = 2.5
+band2_attack = 10.0
+band2_release = 100.0
+band3_threshold = -26.0
+band3_ratio_down = 2.5
+band3_attack = 8.0
+band3_release = 90.0
+band4_threshold = -28.0
+band4_ratio_down = 3.0
+band4_attack = 5.0
+band4_release = 80.0
+band5_threshold = -30.0
+band5_ratio_down = 3.0
+band5_attack = 3.0
+band5_release = 60.0
+output = 2.2
+
+[[preset]]
+name = "Master Mud Band Only"
+tags = { type = ["mastering"], genre = ["indie"], character = ["clean"] }
+macros = [{ label = "Low Mid Threshold", param = "band2_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 500.0
+crossover_3 = 5000.0
+band2_threshold = -30.0
+band2_ratio_down = 3.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = -1.0
+output = 1.2
+
+[[preset]]
+name = "Master Linear Phase Transparent"
+tags = { type = ["mastering"], genre = ["classical"], character = ["transparent"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_phase = 1.0
+lookahead = 5.0
+crossover_1 = 100.0
+crossover_2 = 1000.0
+crossover_3 = 8000.0
+band1_threshold = -20.0
+band1_ratio_down = 1.5
+band1_attack = 30.0
+band1_release = 300.0
+band1_knee = 12.0
+band2_threshold = -20.0
+band2_ratio_down = 1.3
+band2_attack = 30.0
+band2_release = 300.0
+band2_knee = 12.0
+band3_threshold = -22.0
+band3_ratio_down = 1.4
+band3_attack = 20.0
+band3_release = 250.0
+band3_knee = 12.0
+band4_threshold = -24.0
+band4_ratio_down = 1.5
+band4_attack = 10.0
+band4_release = 200.0
+band4_knee = 12.0
+output = 0.3
+
+[[preset]]
+name = "Master Loud Six Band"
+tags = { type = ["mastering"], genre = ["trap"], character = ["loud"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 6.0
+crossover_1 = 80.0
+crossover_2 = 300.0
+crossover_3 = 1500.0
+crossover_4 = 4000.0
+crossover_5 = 10000.0
+band1_threshold = -28.0
+band1_ratio_down = 4.0
+band1_attack = 20.0
+band1_release = 100.0
+band1_gain = 2.0
+band2_threshold = -28.0
+band2_ratio_down = 3.0
+band2_attack = 15.0
+band2_release = 100.0
+band2_gain = 1.0
+band3_threshold = -26.0
+band3_ratio_down = 2.5
+band3_attack = 10.0
+band3_release = 100.0
+band3_gain = 1.0
+band4_threshold = -28.0
+band4_ratio_down = 3.0
+band4_attack = 5.0
+band4_release = 80.0
+band4_gain = 1.0
+band5_threshold = -30.0
+band5_ratio_down = 3.0
+band5_attack = 3.0
+band5_release = 60.0
+band5_gain = 1.5
+band6_threshold = -32.0
+band6_ratio_down = 3.0
+band6_attack = 2.0
+band6_release = 50.0
+band6_gain = 2.0
+output = 1.2
+
+[[preset]]
+name = "Mix Bus Bass Tamed"
+tags = { type = ["mix bus"], genre = ["house"], character = ["tight"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 900.0
+crossover_3 = 5000.0
+band1_threshold = -30.0
+band1_ratio_down = 4.0
+band1_attack = 10.0
+band1_release = 90.0
+output = 2.5
+
+[[preset]]
+name = "Mix Bus Top Smooth"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["smooth"] }
+macros = [{ label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 1000.0
+crossover_3 = 4000.0
+band4_threshold = -32.0
+band4_ratio_down = 4.0
+band4_attack = 2.0
+band4_release = 70.0
+output = 0.7
+
+[[preset]]
+name = "Mix Bus Low End Lift"
+tags = { type = ["mix bus"], genre = ["hip-hop"], character = ["heavy"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 100.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -36.0
+band1_ratio_down = 1.5
+band1_ratio_up = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 1.0
+output = 1.5
+
+[[preset]]
+name = "Drum Bus Kick And Snare Split"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }, { label = "Low Mid Threshold", param = "band2_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 1000.0
+crossover_3 = 6000.0
+band1_threshold = -26.0
+band1_ratio_down = 4.0
+band1_attack = 25.0
+band1_release = 80.0
+band2_threshold = -26.0
+band2_ratio_down = 4.0
+band2_attack = 15.0
+band2_release = 100.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 5.0
+band3_release = 100.0
+band4_threshold = -28.0
+band4_ratio_down = 3.0
+band4_attack = 2.0
+band4_release = 60.0
+output = 2.5
+
+[[preset]]
+name = "Drum Bus Cymbals Calmed"
+tags = { type = ["drum bus"], genre = ["metal"], character = ["controlled"] }
+macros = [{ label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band3_threshold = -30.0
+band3_ratio_down = 3.0
+band3_attack = 3.0
+band3_release = 80.0
+band4_threshold = -34.0
+band4_ratio_down = 5.0
+band4_attack = 1.0
+band4_release = 60.0
+output = 0.7
+
+[[preset]]
+name = "Kick Sub And Click"
+tags = { type = ["kick"], genre = ["edm"], character = ["punchy"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }, { label = "High Mid Threshold", param = "band3_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 80.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band1_threshold = -30.0
+band1_ratio_down = 6.0
+band1_attack = 20.0
+band1_release = 60.0
+band1_gain = 1.0
+band2_threshold = -24.0
+band2_ratio_down = 1.5
+band2_attack = 10.0
+band2_release = 80.0
+band3_threshold = -32.0
+band3_ratio_down = 1.0
+band3_ratio_up = 2.5
+band3_attack = 1.0
+band3_release = 40.0
+output = 1.8
+
+[[preset]]
+name = "Snare Body Controlled"
+tags = { type = ["snare"], genre = ["pop"], character = ["controlled"] }
+macros = [{ label = "Low Mid Threshold", param = "band2_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 600.0
+crossover_3 = 4000.0
+band2_threshold = -28.0
+band2_ratio_down = 4.0
+band2_attack = 10.0
+band2_release = 100.0
+band3_threshold = -26.0
+band3_ratio_down = 2.0
+band3_attack = 5.0
+band3_release = 80.0
+output = 1.0
+
+[[preset]]
+name = "Overheads Even"
+tags = { type = ["overheads"], genre = ["jazz"], character = ["even"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 2000.0
+crossover_3 = 8000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 10.0
+band2_release = 150.0
+band3_threshold = -28.0
+band3_ratio_down = 2.5
+band3_attack = 5.0
+band3_release = 100.0
+band4_threshold = -30.0
+band4_ratio_down = 2.5
+band4_attack = 3.0
+band4_release = 80.0
+output = 1.8
+
+[[preset]]
+name = "Drum Loop Rebalanced"
+tags = { type = ["drum loop"], genre = ["hip-hop"], character = ["punchy"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 100.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -30.0
+band1_ratio_down = 1.5
+band1_ratio_up = 1.8
+band1_attack = 15.0
+band1_release = 150.0
+band1_gain = 1.5
+band2_threshold = -24.0
+band2_ratio_down = 2.5
+band2_attack = 10.0
+band2_release = 100.0
+band3_threshold = -26.0
+band3_ratio_down = 2.0
+band3_attack = 3.0
+band3_release = 80.0
+band4_threshold = -30.0
+band4_ratio_down = 3.0
+band4_attack = 1.0
+band4_release = 60.0
+band4_gain = -1.0
+output = 1.5
+
+[[preset]]
+name = "Bass Lows Even Highs Free"
+tags = { type = ["bass"], genre = ["pop"], character = ["even"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 1000.0
+crossover_3 = 5000.0
+band1_threshold = -28.0
+band1_ratio_down = 5.0
+band1_attack = 15.0
+band1_release = 150.0
+output = 2.8
+
+[[preset]]
+name = "Synth Bass Fizz Tamed"
+tags = { type = ["synth bass"], genre = ["dubstep"], character = ["controlled"] }
+macros = [{ label = "High Mid Threshold", param = "band3_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 1500.0
+crossover_3 = 5000.0
+band1_threshold = -26.0
+band1_ratio_down = 3.0
+band1_attack = 10.0
+band1_release = 100.0
+band3_threshold = -32.0
+band3_ratio_down = 4.0
+band3_attack = 2.0
+band3_release = 60.0
+band4_threshold = -34.0
+band4_ratio_down = 5.0
+band4_attack = 1.0
+band4_release = 50.0
+output = 2.6
+
+[[preset]]
+name = "808 Mid Knock Kept"
+tags = { type = ["808"], genre = ["trap"], character = ["knocking"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 100.0
+crossover_2 = 1000.0
+crossover_3 = 5000.0
+band1_threshold = -30.0
+band1_ratio_down = 6.0
+band1_attack = 30.0
+band1_release = 200.0
+band2_threshold = -26.0
+band2_ratio_down = 1.0
+band2_ratio_up = 1.5
+band2_attack = 10.0
+band2_release = 100.0
+output = 1.9
+
+[[preset]]
+name = "Upright Bass Boom Held"
+tags = { type = ["upright bass"], genre = ["jazz"], character = ["natural"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 800.0
+crossover_3 = 4000.0
+band1_threshold = -28.0
+band1_ratio_down = 3.0
+band1_attack = 20.0
+band1_release = 200.0
+output = 2.0
+
+[[preset]]
+name = "Vocal Proximity Boom Caught"
+tags = { type = ["vocal"], genre = ["podcast"], character = ["clean"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 1000.0
+crossover_3 = 6000.0
+band1_threshold = -32.0
+band1_ratio_down = 4.0
+band1_attack = 5.0
+band1_release = 100.0
+output = 4.1
+
+[[preset]]
+name = "Vocal Harsh Band Floating"
+tags = { type = ["vocal"], genre = ["pop"], character = ["smooth"] }
+macros = [{ label = "Spot", param = "band2_frequency" }, { label = "Spot Threshold", param = "band2_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 2.0
+band1_ratio_down = 1.0
+band2_threshold = -34.0
+band2_ratio_down = 4.0
+band2_attack = 3.0
+band2_release = 80.0
+band2_floating = 1.0
+band2_frequency = 3200.0
+band2_q = 2.0
+
+[[preset]]
+name = "Vocal S Band Floating"
+tags = { type = ["vocal"], genre = ["pop"], character = ["tamed"] }
+macros = [{ label = "Spot", param = "band2_frequency" }, { label = "Spot Threshold", param = "band2_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 2.0
+band1_ratio_down = 1.0
+band2_threshold = -38.0
+band2_ratio_down = 6.0
+band2_attack = 0.5
+band2_release = 50.0
+band2_floating = 1.0
+band2_frequency = 7000.0
+band2_q = 2.5
+
+[[preset]]
+name = "Vocal Nasal Spot Floating"
+tags = { type = ["vocal"], genre = ["indie"], character = ["open"] }
+macros = [{ label = "Spot", param = "band2_frequency" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 2.0
+band1_ratio_down = 1.0
+band2_threshold = -32.0
+band2_ratio_down = 3.0
+band2_attack = 10.0
+band2_release = 120.0
+band2_floating = 1.0
+band2_frequency = 1100.0
+band2_q = 2.0
+
+[[preset]]
+name = "Vocal Body Even Air Free"
+tags = { type = ["vocal"], genre = ["r&b"], character = ["smooth"] }
+macros = [{ label = "Low Mid Threshold", param = "band2_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 300.0
+crossover_2 = 2500.0
+crossover_3 = 8000.0
+band2_threshold = -28.0
+band2_ratio_down = 3.0
+band2_attack = 10.0
+band2_release = 150.0
+band3_threshold = -30.0
+band3_ratio_down = 2.0
+band3_attack = 5.0
+band3_release = 100.0
+band4_threshold = -36.0
+band4_ratio_down = 1.0
+band4_ratio_up = 1.8
+band4_attack = 5.0
+band4_release = 120.0
+output = -0.4
+
+[[preset]]
+name = "Vocal Rap Dense"
+tags = { type = ["vocal"], genre = ["hip-hop"], character = ["dense"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band1_threshold = -30.0
+band1_ratio_down = 4.0
+band1_attack = 5.0
+band1_release = 80.0
+band2_threshold = -32.0
+band2_ratio_down = 4.0
+band2_attack = 3.0
+band2_release = 80.0
+band3_threshold = -32.0
+band3_ratio_down = 3.0
+band3_attack = 2.0
+band3_release = 60.0
+band4_threshold = -34.0
+band4_ratio_down = 3.0
+band4_attack = 1.0
+band4_release = 50.0
+output = 6.3
+
+[[preset]]
+name = "Acoustic Boom And Pick"
+tags = { type = ["acoustic guitar"], genre = ["folk"], character = ["balanced"] }
+macros = [{ label = "Low Threshold", param = "band1_threshold" }, { label = "High Mid Threshold", param = "band3_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band1_threshold = -28.0
+band1_ratio_down = 3.0
+band1_attack = 15.0
+band1_release = 150.0
+band3_threshold = -30.0
+band3_ratio_down = 2.5
+band3_attack = 2.0
+band3_release = 80.0
+output = 3.1
+
+[[preset]]
+name = "Electric Piano Bark Band"
+tags = { type = ["electric piano"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Low Mid Threshold", param = "band2_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 300.0
+crossover_2 = 1500.0
+crossover_3 = 5000.0
+band2_threshold = -30.0
+band2_ratio_down = 1.0
+band2_ratio_up = 2.0
+band2_attack = 10.0
+band2_release = 120.0
+band2_gain = 1.0
+output = 0.6
+
+[[preset]]
+name = "Supersaw Even Wall"
+tags = { type = ["supersaw"], genre = ["trance"], character = ["dense"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band1_threshold = -26.0
+band1_ratio_down = 3.0
+band1_attack = 10.0
+band1_release = 100.0
+band2_threshold = -28.0
+band2_ratio_down = 3.0
+band2_attack = 5.0
+band2_release = 100.0
+band3_threshold = -30.0
+band3_ratio_down = 3.0
+band3_attack = 3.0
+band3_release = 80.0
+band4_threshold = -32.0
+band4_ratio_down = 3.0
+band4_attack = 2.0
+band4_release = 60.0
+output = 3.5
+
+[[preset]]
+name = "Pad Movement Held"
+tags = { type = ["pad"], genre = ["ambient"], character = ["steady"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 2000.0
+crossover_3 = 8000.0
+band1_threshold = -26.0
+band1_ratio_down = 2.0
+band1_attack = 50.0
+band1_release = 500.0
+band2_threshold = -26.0
+band2_ratio_down = 2.0
+band2_attack = 40.0
+band2_release = 500.0
+band3_threshold = -28.0
+band3_ratio_down = 2.0
+band3_attack = 30.0
+band3_release = 400.0
+band4_threshold = -30.0
+band4_ratio_down = 2.0
+band4_attack = 20.0
+band4_release = 300.0
+output = 2.2
+
+[[preset]]
+name = "Lead Bite Brought Up"
+tags = { type = ["synth lead"], genre = ["edm"], character = ["biting"] }
+macros = [{ label = "High Mid Threshold", param = "band3_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 300.0
+crossover_2 = 2000.0
+crossover_3 = 7000.0
+band3_threshold = -32.0
+band3_ratio_down = 1.5
+band3_ratio_up = 2.5
+band3_attack = 2.0
+band3_release = 60.0
+band3_gain = 1.0
+output = 0.6
+
+[[preset]]
+name = "Up And Down Full Squash"
+tags = { type = ["up and down"], genre = ["edm"], character = ["squashed"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Time", param = "time" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+depth = 100.0
+time = 100.0
+upward = 100.0
+downward = 100.0
+band1_range = 18.0
+band2_range = 18.0
+band3_range = 18.0
+output = -6.0
+
+[[preset]]
+name = "Up And Down Gentle Third"
+tags = { type = ["up and down"], genre = ["pop"], character = ["lifted"] }
+macros = [{ label = "Depth", param = "depth" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+depth = 30.0
+time = 100.0
+upward = 100.0
+downward = 100.0
+band1_range = 10.0
+band2_range = 10.0
+band3_range = 10.0
+output = -0.8
+
+[[preset]]
+name = "Up And Down Half Way"
+tags = { type = ["up and down"], genre = ["house"], character = ["energetic"] }
+macros = [{ label = "Depth", param = "depth" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+depth = 55.0
+time = 100.0
+upward = 100.0
+downward = 100.0
+band1_range = 12.0
+band2_range = 12.0
+band3_range = 12.0
+output = -1.7
+
+[[preset]]
+name = "Up And Down Upward Only"
+tags = { type = ["up and down"], genre = ["ambient"], character = ["detailed"] }
+macros = [{ label = "Upward", param = "upward" }, { label = "Depth", param = "depth" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+depth = 60.0
+time = 120.0
+upward = 150.0
+downward = 0.0
+band1_range = 12.0
+band2_range = 12.0
+band3_range = 12.0
+output = -3.5
+
+[[preset]]
+name = "Up And Down Slow Swell"
+tags = { type = ["up and down"], genre = ["cinematic"], character = ["swelling"] }
+macros = [{ label = "Time", param = "time" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+depth = 60.0
+time = 400.0
+upward = 120.0
+downward = 80.0
+band1_range = 12.0
+band2_range = 12.0
+band3_range = 12.0
+output = -3.8
+
+[[preset]]
+name = "Up And Down Fast Fizz"
+tags = { type = ["up and down"], genre = ["dubstep"], character = ["aggressive"] }
+macros = [{ label = "Time", param = "time" }, { label = "Depth", param = "depth" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+depth = 120.0
+time = 30.0
+upward = 120.0
+downward = 120.0
+input = 3.0
+band1_range = 14.0
+band2_range = 14.0
+band3_range = 14.0
+output = -5.5
+
+[[preset]]
+name = "Expand Drum Bleed Tightened"
+tags = { type = ["expander"], genre = ["rock"], character = ["tight"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band1_threshold = -36.0
+band1_ratio_down = 2.0
+band1_attack = 1.0
+band1_release = 120.0
+band1_mode = 1.0
+band2_threshold = -36.0
+band2_ratio_down = 2.0
+band2_attack = 1.0
+band2_release = 100.0
+band2_mode = 1.0
+band3_threshold = -40.0
+band3_ratio_down = 2.0
+band3_attack = 1.0
+band3_release = 80.0
+band3_mode = 1.0
+
+[[preset]]
+name = "Side Highs Brought Up"
+tags = { type = ["mid/side"], genre = ["pop"], character = ["wide"] }
+macros = [{ label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 1000.0
+crossover_3 = 6000.0
+band4_threshold = -40.0
+band4_ratio_down = 1.0
+band4_ratio_up = 2.0
+band4_attack = 5.0
+band4_release = 120.0
+band4_gain = 1.0
+band4_channels = 2.0
+output = 0.4
+
+[[preset]]
+name = "Centre Mids Held"
+tags = { type = ["mid/side"], genre = ["rock"], character = ["focused"] }
+macros = [{ label = "Low Mid Threshold", param = "band2_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band2_threshold = -28.0
+band2_ratio_down = 3.0
+band2_attack = 10.0
+band2_release = 120.0
+band2_channels = 1.0
+band3_threshold = -30.0
+band3_ratio_down = 2.5
+band3_attack = 5.0
+band3_release = 100.0
+band3_channels = 1.0
+output = 0.9
+
+[[preset]]
+name = "Master Warm Four Band"
+tags = { type = ["mastering"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 1.5
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = 0.5
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 0.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = -1.0
+output = 0.6
+
+[[preset]]
+name = "Master Bright Four Band"
+tags = { type = ["mastering"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = -0.5
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = 0.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 1.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 2.0
+output = 1.2
+
+[[preset]]
+name = "Master Mid Lift Four Band"
+tags = { type = ["mastering"], genre = ["rock"], character = ["forward"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 0.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = 1.5
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 1.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 0.0
+output = 0.7
+
+[[preset]]
+name = "Master Both Ends Four Band"
+tags = { type = ["mastering"], genre = ["edm"], character = ["hyped"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 2.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = -1.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 0.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 2.0
+output = 0.6
+
+[[preset]]
+name = "Mix Bus Air Glue"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["open"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 0.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = 0.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 0.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 2.5
+output = 1.1
+
+[[preset]]
+name = "Mix Bus Mud Cut Glue"
+tags = { type = ["mix bus"], genre = ["indie"], character = ["clean"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 0.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = -2.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 0.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 0.0
+output = 2.1
+
+[[preset]]
+name = "Mix Bus Harsh Cut Glue"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["smooth"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 120.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 0.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = 0.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = -2.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 0.0
+output = 1.6
+
+[[preset]]
+name = "Drum Bus Low And Crack"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 2.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = 0.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 1.5
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 0.0
+output = 0.5
+
+[[preset]]
+name = "Bass Low Even Lifted"
+tags = { type = ["bass"], genre = ["funk"], character = ["deep"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 150.0
+crossover_2 = 1000.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 2.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = -1.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 0.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 0.0
+output = 0.8
+
+[[preset]]
+name = "Vocal Bus Presence Even"
+tags = { type = ["vocal bus"], genre = ["pop"], character = ["present"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 250.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = -1.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = 0.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 2.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 1.0
+output = 2.1
+
+[[preset]]
+name = "Guitar Bus Mid Push"
+tags = { type = ["guitar bus"], genre = ["rock"], character = ["forward"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 1200.0
+crossover_3 = 5000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = -1.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = 2.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 1.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = -1.0
+output = 1.5
+
+[[preset]]
+name = "Keys Bus Soft Top"
+tags = { type = ["keys"], genre = ["soul"], character = ["soft"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 0.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = 1.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 0.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = -2.0
+output = 1.6
+
+[[preset]]
+name = "Synth Bus Bright Even"
+tags = { type = ["synth bus"], genre = ["synthwave"], character = ["bright"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }, { label = "Low Threshold", param = "band1_threshold" }, { label = "High Threshold", param = "band4_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 200.0
+crossover_2 = 1500.0
+crossover_3 = 6000.0
+band1_threshold = -24.0
+band1_ratio_down = 2.0
+band1_attack = 20.0
+band1_release = 200.0
+band1_gain = 0.0
+band2_threshold = -24.0
+band2_ratio_down = 2.0
+band2_attack = 15.0
+band2_release = 150.0
+band2_gain = -1.0
+band3_threshold = -24.0
+band3_ratio_down = 2.0
+band3_attack = 8.0
+band3_release = 120.0
+band3_gain = 1.0
+band4_threshold = -24.0
+band4_ratio_down = 2.0
+band4_attack = 5.0
+band4_release = 100.0
+band4_gain = 2.0
+output = 1.7
+
+[[preset]]
+name = "Six Band Master Tilt Up"
+tags = { type = ["mastering"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Threshold Offset", param = "threshold_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 6.0
+crossover_1 = 60.0
+crossover_2 = 250.0
+crossover_3 = 1500.0
+crossover_4 = 4000.0
+crossover_5 = 10000.0
+band1_threshold = -26.0
+band1_ratio_down = 2.0
+band1_attack = 10.0
+band1_release = 150.0
+band1_gain = -1.0
+band2_threshold = -26.0
+band2_ratio_down = 2.0
+band2_attack = 10.0
+band2_release = 150.0
+band2_gain = -0.5
+band3_threshold = -26.0
+band3_ratio_down = 2.0
+band3_attack = 10.0
+band3_release = 150.0
+band3_gain = 0.0
+band4_threshold = -26.0
+band4_ratio_down = 2.0
+band4_attack = 10.0
+band4_release = 150.0
+band4_gain = 0.5
+band5_threshold = -26.0
+band5_ratio_down = 2.0
+band5_attack = 10.0
+band5_release = 150.0
+band5_gain = 1.0
+band6_threshold = -26.0
+band6_ratio_down = 2.0
+band6_attack = 10.0
+band6_release = 150.0
+band6_gain = 1.5
+output = 1.9
