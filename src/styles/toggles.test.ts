@@ -302,3 +302,41 @@ describe('a toggle that is off', () => {
     expect(wrong).toEqual([]);
   });
 });
+
+/**
+ * ⛔ The hardware set's components draw their own lit state (the owner, 2026-10-06), so a
+ * toggle they render needs no on rule of its own.
+ */
+const ART_COMPONENTS = new Set(['HardButton', 'HardToggle']);
+
+describe('every toggle has an on look (TASK-678: the M12–M14 faces and everything after)', () => {
+  it('⛔ an element that wears aria-pressed under a class of its own has that class drawn on', () => {
+    // ⚠ A toggle whose class no stylesheet draws `[aria-pressed='true']` for looks the same on
+    // and off: the rules above cannot catch it, because there is no rule to read.
+    // ⚠ On, as the rules above read it (`ON`), or picked: the state a toggle shows itself by —
+    // on the element itself or on an ancestor (Wavelyne Storm's point lights with its bolt).
+    const state = /\[(?:aria-pressed|aria-checked|data-on|data-picked)(?:='true')?\]/;
+    const drawnOn = new Set(
+      RULES.filter((rule) => state.test(rule.selector)).flatMap((rule) =>
+        [...rule.selector.matchAll(/\.([\w-]+)/g)].map((m) => m[1] ?? ''),
+      ),
+    );
+    const missing: string[] = [];
+    for (const file of FILES.filter((name) => name.endsWith('.tsx') && !isTestFile(name))) {
+      const source = readFileSync(file, 'utf8');
+      for (const m of source.matchAll(/<(\w+)\b([^>]*?)aria-pressed=\{[^}]*\}([^>]*)>/gs)) {
+        if (ART_COMPONENTS.has(m[1] ?? '')) continue;
+        const attributes = (m[2] ?? '') + (m[3] ?? '');
+        const found = /className=(?:"([^"]+)"|\{`([^`]+)`\}|\{'([^']+)'\})/.exec(attributes);
+        const classes = (found?.[1] ?? found?.[2] ?? found?.[3] ?? '')
+          .split(/\s+/)
+          .filter((name) => name !== '' && !name.includes('${'));
+        if (classes.length === 0 || classes.some((name) => ART.has(name))) continue;
+        if (!classes.some((name) => drawnOn.has(name))) {
+          missing.push(`${file.slice(SRC.length + 1)}: <${m[1]} className="${classes.join(' ')}">`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+});

@@ -13,6 +13,7 @@ use wavelyne_project::track::{Device, DeviceKind, Domain, Track};
 use wavelyne_project::{chain, ops, TrackKind};
 
 use serde as _;
+use serde_json as _;
 use syn as _;
 use thiserror as _;
 use ts_rs as _;

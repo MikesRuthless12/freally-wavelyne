@@ -1964,13 +1964,13 @@
     },
     {
       "id": "shell.cursor",
-      "name": "The fleet cursor: a ring and its dot",
+      "name": "The fleet cursor: a ring and its dot, on every surface including M12–M14's (every device face, Wavelyne Wavetable and its editor, the performance meter and its popover)",
       "specs": [],
       "tasks": ["TASK-212A", "TASK-339", "TASK-677"]
     },
     {
       "id": "shell.toggles",
-      "name": "Toggles under the pointer: gray, white, green",
+      "name": "Toggles under the pointer: gray, white, green, on every surface including M12–M14's (every face's power, bypass, solo, listen, delta, link, freeze, sync and mode toggles; the Wavetable's switches; the meter's open state); every toggle has an on look",
       "specs": [],
       "tasks": ["TASK-212B", "TASK-340", "TASK-678"]
     },
