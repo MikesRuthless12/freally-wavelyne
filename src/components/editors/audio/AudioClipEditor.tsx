@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 import type { ArrangementEdit } from '../../../bindings/ArrangementEdit';
 import type { EditorGainPoint } from '../../../bindings/EditorGainPoint';
 import type { Peaks } from '../../../bindings/Peaks';
+import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
 import { THRESHOLD_PX } from '../../../lib/pointerDrag';
 import { useWheel } from '../../../lib/useWheel';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
@@ -109,6 +110,8 @@ export function AudioClipEditor() {
   const palette = useRef<Palette | null>(null);
   /** ⛔ What a drag has drawn so far, committed as ONE operation on release. */
   const pending = useRef(new Map<number, EditorGainPoint>());
+  // ⛔ TASK-679D: the waveform paints when its picture changed — see the key in `frame`.
+  const gate = usePaintGate();
   /**
    * What the current press has hold of, where it began, and — for a handle —
    * where the pointer is now and whether it has travelled far enough to be a
@@ -193,6 +196,26 @@ export function AudioClipEditor() {
       held === null || held.kind === 'surface' || !held.dragging
         ? null
         : gripOutcome(held.kind, held.at, view);
+    // ⛔⛔ **PAINTED ONLY WHEN THE PICTURE CHANGED** — TASK-679D: the waveform was painted
+    // sixty times a second while open, nothing moving. ⚠ The grip and the drawn points are
+    // moved by the pointer handlers alone, some in place, so the gate's input count covers
+    // them; they are in the key as well.
+    if (
+      !gate.due([
+        drawn,
+        height,
+        window.devicePixelRatio,
+        palette.current,
+        playheadTick,
+        held,
+        held?.at,
+        held?.dragging,
+        pending.current,
+        pending.current.size,
+      ])
+    ) {
+      return;
+    }
 
     paintWave({
       ctx,
@@ -215,19 +238,9 @@ export function AudioClipEditor() {
     // ⚠ `transients` is in the list because the canvas draws them: without it
     // the markers arrive in the store and the waveform does not repaint until
     // something else moves. ESLint's exhaustive-deps caught it.
-  }, [view, layout, peaks, read, selection, transients]);
+  }, [view, layout, peaks, read, selection, transients, gate]);
 
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  useFrameLoop(frame, gate);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {

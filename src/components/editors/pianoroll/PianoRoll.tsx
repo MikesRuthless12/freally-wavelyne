@@ -58,6 +58,7 @@ import {
   type Drawn,
 } from '../../../state/editor';
 
+import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
 import { useWheel } from '../../../lib/useWheel';
 import { silence, sound } from '../../../state/audition';
 import { playheadNow } from '../../../state/meters';
@@ -152,6 +153,8 @@ export function PianoRoll() {
   const motion = useRef<Motion | null>(null);
   /** ⛔ TASK-437E: a draw-drag, an erase sweep, or Select's press on empty grid. */
   const held = useRef<Held | null>(null);
+  // ⛔ TASK-679D: the roll paints when its picture changed — see the key in `frame`.
+  const gate = usePaintGate();
 
   const view = useEditor((state) => state.view);
   const selection = useEditor((state) => state.selection);
@@ -250,13 +253,38 @@ export function PianoRoll() {
           })()
         : null;
 
+    // ⛔ TASK-437E: in flight, the notes where they are going (`preview.ts`) — ⚠ the same
+    // array as `view.notes` while nothing is in flight, so the key below holds still.
+    const notes = previewNotes(view.notes);
+    const gridTicks = gridStep();
+    // ⛔⛔ **PAINTED ONLY WHEN THE PICTURE CHANGED** — TASK-679D: the roll was painted sixty
+    // times a second while open, nothing moving. Everything the paint reads that `frame`'s own
+    // dependencies do not carry is in this key (the arrangement whole: its clips, its metre
+    // and its markers); the gesture refs move only under a pointer, which the gate also hears.
+    if (
+      !gate.due([
+        width,
+        height,
+        window.devicePixelRatio,
+        palette.current,
+        grid.current,
+        arrangement,
+        playheadTick,
+        notes,
+        gridTicks,
+        mine,
+        drag,
+      ])
+    ) {
+      return;
+    }
+
     paintRoll(ctx, {
       layout,
       palette: palette.current,
       width,
       height,
-      // ⛔ TASK-437E: in flight, the notes where they are going (`preview.ts`).
-      notes: previewNotes(view.notes),
+      notes,
       // ⛔ **B5-1.** ⚠ Straight off the view — the roll never assembles its own
       // list of somebody else's notes. See `EditorView::ghosts`.
       ghosts: view.ghosts,
@@ -265,7 +293,7 @@ export function PianoRoll() {
       lengthTicks: view.lengthTicks,
       ppq: view.ppq,
       // ⛔ R3-8: the steps the snap lands on, and only those.
-      gridTicks: gridStep(),
+      gridTicks,
       signatures: arrangement.view?.timeSigMap ?? [],
       offset,
       grid: grid.current,
@@ -281,21 +309,11 @@ export function PianoRoll() {
           ? []
           : (arrangement.view?.markers ?? []).map((marker) => ({ tick: marker.tick - offset })),
     });
-  }, [view, selected, layout, timeSelection]);
+  }, [view, selected, layout, timeSelection, gate]);
 
   // ⛔ One loop for the surface, like the arrangement's — a gesture in flight
-  // moves every frame whether or not React re-renders.
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  // moves every frame whether or not React re-renders. ⚠ The gate decides what paints.
+  useFrameLoop(frame, gate);
 
   // ⛔⛔ **B5-7: THE ROLL CLOSING IS THE FOURTH WAY A PRESS ENDS.**
   //

@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { EditorCcPoint } from '../../../bindings/EditorCcPoint';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
+import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
 import {
   LFO_WAVES,
   editNotes,
@@ -59,6 +60,8 @@ export function CcLane({ controller }: Props) {
   /** ⛔ What a drag has drawn so far, committed as ONE operation on release. */
   const pending = useRef(new Map<number, EditorCcPoint>());
   const dragging = useRef(false);
+  // ⛔ TASK-679D: the lane paints when its picture changed — see `frame`.
+  const gate = usePaintGate();
 
   const view = useEditor((state) => state.view);
   // ⛔ TASK-437T: the lanes' LFO — one choice for every lane, as a stamp is.
@@ -85,6 +88,9 @@ export function CcLane({ controller }: Props) {
     const { ctx, width, height } = prepared;
     if (palette.current === null) palette.current = readPalette(holder);
     const colours = palette.current;
+    // ⛔ TASK-679D: painted only when the picture changed. ⚠ The drag's points move only
+    // under a pointer, which the gate hears; everything else is `frame`'s own.
+    if (!gate.due([width, height, window.devicePixelRatio, colours])) return;
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = colours.surface;
@@ -108,19 +114,9 @@ export function CcLane({ controller }: Props) {
       else ctx.lineTo(x, y);
     });
     ctx.stroke();
-  }, [view, lane, layout]);
+  }, [view, lane, layout, gate]);
 
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  useFrameLoop(frame, gate);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {
