@@ -155,9 +155,7 @@ struct FirstOrder {
 impl FirstOrder {
     /// Point it at `freq_hz`, keeping the state.
     fn set(&mut self, freq_hz: f64, sample_rate: f64) {
-        let nyquist = sample_rate * 0.5;
-        let warped =
-            (core::f64::consts::PI * freq_hz.clamp(1.0, nyquist * 0.999) / sample_rate).tan();
+        let warped = Band::warp(freq_hz, sample_rate);
         self.g = warped / (1.0 + warped);
     }
 
@@ -344,8 +342,8 @@ impl AllPass {
         }
         let mut signal = inputs;
         if a.odd {
-            signal[0] = 2.0f64.mul_add(a.first.process(signal[0]), -signal[0]);
-            signal[1] = 2.0f64.mul_add(b.first.process(signal[1]), -signal[1]);
+            signal[0] = 2.0 * a.first.process(signal[0]) - signal[0];
+            signal[1] = 2.0 * b.first.process(signal[1]) - signal[1];
         }
         for (first, second) in a
             .sections
@@ -364,7 +362,7 @@ impl AllPass {
         let mut signal = input;
         if self.odd {
             // ⚠ `2·L − 1` of the first-order low-pass is `(1 − s)/(1 + s)`.
-            signal = 2.0f64.mul_add(self.first.process(signal), -signal);
+            signal = 2.0 * self.first.process(signal) - signal;
         }
         for section in self.sections.iter_mut().take(self.count) {
             signal = section.process(signal);
