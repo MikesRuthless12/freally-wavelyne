@@ -1,0 +1,1883 @@
+# ⛔ Wavelyne Delay's factory library (TASK-653; the gate: TASK-604, crate::factory::gate). Its bar (117) is counted: see the register's timeless row.
+# ⚠ Written by scripts/presets/m13d-libraries.mjs from its table in scripts/presets/m13d/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "delay"
+category = "vocal"
+
+[[preset]]
+name = "Clean Vocal Slap"
+tags = { type = ["slapback", "vocal"], genre = ["rock", "country"], character = ["clean"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Time", param = "time" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 85.0
+feedback = 0.0
+mix = 22.0
+low_cut = 200.0
+high_cut = 9000.0
+output = 1.7
+
+[[preset]]
+name = "Rockabilly Slap"
+phrase = "guitar"
+tags = { type = ["slapback", "guitar"], genre = ["rockabilly", "country"], character = ["driven"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Time", param = "time" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 120.0
+feedback = 18.0
+mix = 30.0
+high_cut = 5000.0
+drive = 6.0
+output = 2.6
+
+[[preset]]
+name = "Wide Slap Double"
+tags = { type = ["double", "vocal"], genre = ["pop", "indie"], character = ["wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Time Offset", param = "time_offset" }, { label = "Time", param = "time" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 24.0
+time_offset = 160.0
+feedback = 0.0
+mix = 32.0
+low_cut = 150.0
+high_cut = 12000.0
+output = 2.0
+
+[[preset]]
+name = "Snare Slap Room"
+phrase = "drums"
+tags = { type = ["slapback", "drums"], genre = ["rock", "indie"], character = ["roomy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Time", param = "time" }, { label = "Diffusion", param = "diffusion" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 62.0
+feedback = 12.0
+mix = 24.0
+low_cut = 300.0
+diffusion = 30.0
+output = 2.4
+
+[[preset]]
+name = "Mono Guitar Slap"
+phrase = "guitar"
+tags = { type = ["slapback", "guitar"], genre = ["blues", "rock"], character = ["focused"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Time", param = "time" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+channels = 2.0
+time = 105.0
+feedback = 10.0
+mix = 28.0
+low_cut = 150.0
+high_cut = 6000.0
+output = 2.4
+
+[[preset]]
+name = "Dark Keys Slap"
+phrase = "keys"
+tags = { type = ["slapback", "keys"], genre = ["soul", "gospel"], character = ["dark"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Time", param = "time" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 110.0
+feedback = 15.0
+mix = 30.0
+high_cut = 2400.0
+output = 2.8
+
+[[preset]]
+name = "Bright Synth Slap"
+phrase = "stereo"
+tags = { type = ["slapback", "synth"], genre = ["synthpop", "edm"], character = ["bright"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Time", param = "time" }, { label = "Low Cut", param = "low_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 90.0
+feedback = 10.0
+mix = 28.0
+low_cut = 700.0
+high_cut = 16000.0
+output = 2.7
+
+[[preset]]
+name = "Lo Fi Drum Slap"
+phrase = "drums"
+tags = { type = ["slapback", "drums"], genre = ["lo-fi", "boom bap"], character = ["crunchy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Lo-Fi", param = "lo_fi" }, { label = "Time", param = "time" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 75.0
+feedback = 15.0
+mix = 26.0
+lo_fi = 45.0
+high_cut = 6000.0
+output = 2.0
+
+[[preset]]
+name = "Rap Vocal Slap"
+tags = { type = ["slapback", "vocal"], genre = ["hip-hop", "trap"], character = ["tight"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Time", param = "time" }, { label = "Low Cut", param = "low_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 60.0
+feedback = 0.0
+mix = 18.0
+low_cut = 500.0
+high_cut = 7000.0
+width = 160.0
+time_offset = 140.0
+output = 1.6
+
+[[preset]]
+name = "Quarter Vocal Echo"
+tags = { type = ["quarter", "vocal"], genre = ["pop", "rock"], character = ["clean"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Duck", param = "duck" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 30.0
+mix = 22.0
+duck = 8.0
+low_cut = 250.0
+high_cut = 6000.0
+output = 2.2
+
+[[preset]]
+name = "Dotted Vocal Ping Pong"
+tags = { type = ["dotted", "vocal"], genre = ["pop", "edm"], character = ["bouncing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Duck", param = "duck" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+routing = 5.0
+feedback = 32.0
+mix = 22.0
+duck = 6.0
+low_cut = 250.0
+high_cut = 7000.0
+output = 2.0
+
+[[preset]]
+name = "Eighth Vocal Ping Pong"
+tags = { type = ["ping-pong", "vocal"], genre = ["dance", "pop"], character = ["lively"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+routing = 6.0
+feedback = 38.0
+mix = 20.0
+low_cut = 300.0
+high_cut = 5500.0
+output = 1.8
+
+[[preset]]
+name = "Half Note Ducked Vocal"
+tags = { type = ["throw", "vocal"], genre = ["ballad", "r&b"], character = ["ducked"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Duck", param = "duck" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 6.0
+feedback = 42.0
+mix = 30.0
+duck = 14.0
+duck_release = 400.0
+low_cut = 300.0
+high_cut = 5000.0
+output = 3.0
+
+[[preset]]
+name = "Mid Side Vocal Echo"
+tags = { type = ["stereo", "vocal"], genre = ["indie", "alternative"], character = ["spacious"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Time Offset", param = "time_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+channels = 1.0
+sync = 5.0
+time_offset = 150.0
+feedback = 30.0
+mix = 26.0
+low_cut = 200.0
+high_cut = 6000.0
+output = 2.5
+
+[[preset]]
+name = "Dotted Guitar Clean"
+phrase = "guitar"
+tags = { type = ["dotted", "guitar"], genre = ["rock", "worship"], character = ["clean"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+feedback = 45.0
+mix = 32.0
+low_cut = 150.0
+high_cut = 7000.0
+output = 2.6
+
+[[preset]]
+name = "Quarter And Dotted Guitar"
+phrase = "guitar"
+tags = { type = ["dual", "guitar"], genre = ["rock", "post-rock"], character = ["interlocking"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+link = 0.0
+sync = 5.0
+sync2 = 16.0
+feedback = 40.0
+mix = 30.0
+low_cut = 150.0
+high_cut = 6500.0
+output = 2.5
+
+[[preset]]
+name = "Triplet Guitar Echo"
+phrase = "guitar"
+tags = { type = ["triplet", "guitar"], genre = ["blues", "country"], character = ["rolling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 4.0
+feedback = 35.0
+mix = 28.0
+low_cut = 150.0
+high_cut = 5000.0
+output = 2.4
+
+[[preset]]
+name = "Guitar Ping Pong Quarters"
+phrase = "guitar"
+tags = { type = ["ping-pong", "guitar"], genre = ["indie", "pop"], character = ["wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+routing = 5.0
+feedback = 45.0
+mix = 30.0
+low_cut = 200.0
+high_cut = 6000.0
+output = 2.9
+
+[[preset]]
+name = "Eighth Keys Ping Pong"
+phrase = "keys"
+tags = { type = ["ping-pong", "keys"], genre = ["pop", "soul"], character = ["bouncing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+routing = 5.0
+feedback = 40.0
+mix = 26.0
+low_cut = 200.0
+high_cut = 7000.0
+output = 2.3
+
+[[preset]]
+name = "Triplet Keys Wide"
+phrase = "keys"
+tags = { type = ["triplet", "keys"], genre = ["neo-soul", "jazz"], character = ["wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Time Offset", param = "time_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 2.0
+time_offset = 150.0
+feedback = 40.0
+mix = 26.0
+low_cut = 150.0
+output = 2.0
+
+[[preset]]
+name = "Dotted Keys Swing"
+phrase = "keys"
+tags = { type = ["dotted", "keys"], genre = ["r&b", "gospel"], character = ["swung"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Sync Offset", param = "sync_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+sync_offset = 115.0
+feedback = 35.0
+mix = 26.0
+low_cut = 200.0
+high_cut = 6000.0
+output = 2.3
+
+[[preset]]
+name = "Sixteenth Synth Echo"
+phrase = "stereo"
+tags = { type = ["sixteenths", "synth"], genre = ["trance", "techno"], character = ["driving"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 1.0
+feedback = 55.0
+mix = 26.0
+width = 150.0
+low_cut = 300.0
+high_cut = 9000.0
+time_offset = 200.0
+output = 2.3
+
+[[preset]]
+name = "Swung Synth Eighths"
+phrase = "stereo"
+tags = { type = ["swing", "synth"], genre = ["house", "garage"], character = ["swung"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Sync Offset", param = "sync_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+sync_offset = 133.0
+feedback = 40.0
+mix = 26.0
+low_cut = 250.0
+output = 2.5
+
+[[preset]]
+name = "Dotted Ping Pong Synth"
+phrase = "stereo"
+tags = { type = ["ping-pong", "synth"], genre = ["edm", "synthwave"], character = ["bouncing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+routing = 6.0
+feedback = 50.0
+mix = 28.0
+low_cut = 250.0
+high_cut = 9000.0
+output = 2.8
+
+[[preset]]
+name = "Snare Quarter Throw"
+phrase = "drums"
+tags = { type = ["throw", "drums"], genre = ["pop", "hip-hop"], character = ["punchy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Low Cut", param = "low_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 35.0
+mix = 22.0
+low_cut = 400.0
+high_cut = 6000.0
+output = 2.1
+
+[[preset]]
+name = "Hat Sixteenths Echo"
+phrase = "drums"
+tags = { type = ["sixteenths", "drums"], genre = ["house", "techno"], character = ["airy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Low Cut", param = "low_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 1.0
+feedback = 30.0
+mix = 20.0
+low_cut = 2000.0
+high_cut = 14000.0
+width = 170.0
+time_offset = 150.0
+output = 1.8
+
+[[preset]]
+name = "Clap Dotted Throw"
+phrase = "drums"
+tags = { type = ["dotted", "drums"], genre = ["house", "pop"], character = ["wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+routing = 5.0
+feedback = 40.0
+mix = 24.0
+low_cut = 500.0
+high_cut = 7000.0
+output = 2.3
+
+[[preset]]
+name = "Triplet Drum Echo"
+phrase = "drums"
+tags = { type = ["triplet", "drums"], genre = ["trap", "drill"], character = ["rolling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 2.0
+feedback = 30.0
+mix = 22.0
+low_cut = 350.0
+high_cut = 8000.0
+output = 2.0
+
+[[preset]]
+name = "Crossed Lines Keys"
+phrase = "keys"
+tags = { type = ["crossed", "keys"], genre = ["ambient", "jazz"], character = ["crossing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Time Offset", param = "time_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+time_offset = 75.0
+routing = 1.0
+feedback = 45.0
+mix = 26.0
+low_cut = 200.0
+high_cut = 6000.0
+output = 2.2
+
+[[preset]]
+name = "Series Lines Guitar"
+phrase = "guitar"
+tags = { type = ["series", "guitar"], genre = ["post-rock", "ambient"], character = ["cascading"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Time Offset", param = "time_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+time_offset = 300.0
+routing = 4.0
+feedback = 40.0
+mix = 30.0
+low_cut = 200.0
+high_cut = 5500.0
+output = 2.6
+
+[[preset]]
+name = "Mixed Lines Synth"
+phrase = "stereo"
+tags = { type = ["mixed", "synth"], genre = ["electronica", "idm"], character = ["dense"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Time Offset", param = "time_offset" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+time_offset = 125.0
+routing = 3.0
+feedback = 60.0
+mix = 26.0
+low_cut = 300.0
+high_cut = 7000.0
+output = 2.4
+
+[[preset]]
+name = "Inverted Wide Echo"
+phrase = "mix"
+tags = { type = ["wide", "mix"], genre = ["ambient", "pop"], character = ["wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+time_offset = 110.0
+polarity = 2.0
+feedback = 35.0
+mix = 18.0
+width = 180.0
+low_cut = 300.0
+high_cut = 7000.0
+output = 1.6
+
+[[preset]]
+name = "Cross Fed Pad"
+phrase = "stereo"
+tags = { type = ["crossed", "pad"], genre = ["ambient", "cinematic"], character = ["blooming"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Cross Feedback", param = "cross_feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 18.0
+time_offset = 133.0
+cross_feedback = 45.0
+feedback = 60.0
+mix = 30.0
+low_cut = 250.0
+high_cut = 6000.0
+output = 2.7
+
+[[preset]]
+name = "Bass Dub Echo"
+phrase = "bass"
+tags = { type = ["dub", "bass"], genre = ["dub", "reggae"], character = ["deep"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+feedback = 45.0
+mix = 24.0
+low_cut = 60.0
+high_cut = 1500.0
+output = 2.1
+
+[[preset]]
+name = "Half Bar Ambient Guitar"
+phrase = "guitar"
+tags = { type = ["long", "guitar"], genre = ["ambient", "post-rock"], character = ["vast"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Diffusion", param = "diffusion" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 6.0
+time_offset = 150.0
+feedback = 65.0
+mix = 34.0
+diffusion = 40.0
+low_cut = 200.0
+high_cut = 5000.0
+output = 2.9
+
+[[preset]]
+name = "Whole Bar Drift"
+phrase = "stereo"
+tags = { type = ["long", "pad"], genre = ["ambient", "drone"], character = ["drifting"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Diffusion", param = "diffusion" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 7.0
+feedback = 70.0
+mix = 32.0
+diffusion = 50.0
+low_cut = 300.0
+high_cut = 4000.0
+width = 170.0
+output = 3.1
+
+[[preset]]
+name = "Dotted Half Vocal Trail"
+tags = { type = ["long", "vocal"], genre = ["ballad", "cinematic"], character = ["trailing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Duck", param = "duck" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 19.0
+feedback = 55.0
+mix = 26.0
+duck = 10.0
+low_cut = 350.0
+high_cut = 4500.0
+output = 2.6
+
+[[preset]]
+name = "Endless Pad Echo"
+phrase = "stereo"
+tags = { type = ["long", "pad"], genre = ["ambient", "drone"], character = ["endless"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 18.0
+time_offset = 133.0
+feedback = 92.0
+mix = 36.0
+diffusion = 35.0
+low_cut = 400.0
+high_cut = 3500.0
+output = 2.9
+
+[[preset]]
+name = "Long Dark Keys"
+phrase = "keys"
+tags = { type = ["long", "keys"], genre = ["cinematic", "neo-classical"], character = ["dark"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 6.0
+feedback = 60.0
+mix = 28.0
+low_cut = 150.0
+high_cut = 1800.0
+output = 1.4
+
+[[preset]]
+name = "Free Long Throw"
+tags = { type = ["long", "vocal"], genre = ["experimental", "ambient"], character = ["distant"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Time", param = "time" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 1300.0
+time_offset = 117.0
+feedback = 50.0
+mix = 30.0
+duck = 8.0
+low_cut = 400.0
+high_cut = 4000.0
+output = 2.9
+
+[[preset]]
+name = "Cathedral Echoes"
+tags = { type = ["space", "vocal"], genre = ["choir", "cinematic"], character = ["vast"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Diffusion", param = "diffusion" }, { label = "Size", param = "diffusion_size" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 70.0
+mix = 30.0
+diffusion = 85.0
+diffusion_size = 90.0
+low_cut = 250.0
+high_cut = 5000.0
+output = 2.5
+
+[[preset]]
+name = "Echo Into Hall"
+phrase = "guitar"
+tags = { type = ["space", "guitar"], genre = ["ambient", "shoegaze"], character = ["washy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Diffusion", param = "diffusion" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+time_offset = 125.0
+feedback = 75.0
+mix = 34.0
+diffusion = 90.0
+diffusion_size = 70.0
+low_cut = 200.0
+high_cut = 6000.0
+output = 2.2
+
+[[preset]]
+name = "Plate Like Echoes"
+tags = { type = ["space", "vocal"], genre = ["pop", "r&b"], character = ["smooth"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Diffusion", param = "diffusion" }, { label = "Size", param = "diffusion_size" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 45.0
+time_offset = 130.0
+feedback = 65.0
+mix = 22.0
+diffusion = 95.0
+diffusion_size = 45.0
+low_cut = 400.0
+high_cut = 9000.0
+output = 2.0
+
+[[preset]]
+name = "Snare Space"
+phrase = "drums"
+tags = { type = ["space", "drums"], genre = ["rock", "pop"], character = ["big"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Diffusion", param = "diffusion" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 1.0
+feedback = 70.0
+mix = 24.0
+diffusion = 75.0
+diffusion_size = 60.0
+low_cut = 350.0
+high_cut = 6500.0
+output = 2.5
+
+[[preset]]
+name = "Mix Glue Echo"
+phrase = "mix"
+tags = { type = ["ambience", "mix"], genre = ["pop", "any"], character = ["subtle"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Diffusion", param = "diffusion" }, { label = "Low Cut", param = "low_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 1.0
+feedback = 35.0
+mix = 14.0
+diffusion = 60.0
+low_cut = 600.0
+high_cut = 9000.0
+width = 160.0
+output = 1.3
+
+[[preset]]
+name = "Master Air Echo"
+phrase = "master"
+tags = { type = ["ambience", "master"], genre = ["any", "pop"], character = ["airy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Low Cut", param = "low_cut" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 55.0
+time_offset = 140.0
+feedback = 20.0
+mix = 12.0
+diffusion = 50.0
+low_cut = 900.0
+high_cut = 11000.0
+width = 190.0
+output = 1.1
+
+[[preset]]
+name = "Resonant Low Pass Echo"
+phrase = "stereo"
+tags = { type = ["filtered", "synth"], genre = ["techno", "electro"], character = ["resonant"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Filter", param = "filter1_cutoff" }, { label = "Resonance", param = "filter1_q" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+feedback = 55.0
+mix = 28.0
+filter1_type = 1.0
+filter1_style = 2.0
+filter1_cutoff = 1400.0
+filter1_q = 4.0
+output = -3.9
+
+[[preset]]
+name = "Band Pass Phone Echo"
+tags = { type = ["filtered", "vocal"], genre = ["hip-hop", "alternative"], character = ["thin"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Filter", param = "filter1_cutoff" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 40.0
+mix = 26.0
+filter1_type = 3.0
+filter1_style = 6.0
+filter1_cutoff = 1500.0
+filter1_q = 2.0
+output = 2.6
+
+[[preset]]
+name = "Thinning High Pass Echo"
+tags = { type = ["filtered", "vocal"], genre = ["pop", "edm"], character = ["thinning"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Filter", param = "filter1_cutoff" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+feedback = 55.0
+mix = 24.0
+filter1_type = 2.0
+filter1_style = 1.0
+filter1_cutoff = 900.0
+filter1_q = 1.0
+filter1_slope = 2.0
+filter2_type = 4.0
+filter2_cutoff = 3200.0
+filter2_gain = 3.0
+filter2_q = 1.2
+output = 2.3
+
+[[preset]]
+name = "Singing Band Pass Dub"
+phrase = "drums"
+tags = { type = ["dub", "drums"], genre = ["dub", "techno"], character = ["singing"] }
+macros = [{ label = "Filter", param = "filter1_cutoff" }, { label = "Resonance", param = "filter1_q" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+feedback = 70.0
+mix = 26.0
+filter1_type = 3.0
+filter1_style = 3.0
+filter1_cutoff = 800.0
+filter1_q = 22.0
+output = 2.5
+
+[[preset]]
+name = "Notched Echoes"
+phrase = "guitar"
+tags = { type = ["filtered", "guitar"], genre = ["indie", "psychedelic"], character = ["hollow"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Filter", param = "filter1_cutoff" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 55.0
+mix = 30.0
+filter1_type = 7.0
+filter1_cutoff = 1100.0
+filter1_q = 3.0
+output = 2.7
+
+[[preset]]
+name = "Darkening Shelves"
+phrase = "keys"
+tags = { type = ["filtered", "keys"], genre = ["ambient", "cinematic"], character = ["darkening"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Shelf", param = "filter1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 60.0
+mix = 28.0
+filter1_type = 6.0
+filter1_cutoff = 2500.0
+filter1_gain = -6.0
+filter2_type = 5.0
+filter2_cutoff = 200.0
+filter2_gain = -3.0
+output = 2.0
+
+[[preset]]
+name = "Brightening Echoes"
+phrase = "stereo"
+tags = { type = ["filtered", "synth"], genre = ["trance", "pop"], character = ["brightening"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Shelf", param = "filter1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+feedback = 50.0
+mix = 26.0
+low_cut = 400.0
+high_cut = 16000.0
+filter1_type = 6.0
+filter1_cutoff = 4000.0
+filter1_gain = 2.5
+filter2_type = 5.0
+filter2_cutoff = 300.0
+filter2_gain = -4.0
+output = 2.5
+
+[[preset]]
+name = "Stereo Split Filters"
+phrase = "stereo"
+tags = { type = ["filtered", "synth"], genre = ["electronica", "idm"], character = ["spread"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Filter", param = "filter1_cutoff" }, { label = "Filter Spread", param = "filter1_stereo" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+feedback = 55.0
+mix = 28.0
+filter1_type = 3.0
+filter1_style = 1.0
+filter1_cutoff = 1200.0
+filter1_q = 3.0
+filter1_stereo = 12.0
+output = 2.8
+
+[[preset]]
+name = "Vowel Echoes"
+tags = { type = ["filtered", "vocal"], genre = ["experimental", "electronica"], character = ["vocal-like"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Filter", param = "filter1_cutoff" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+feedback = 55.0
+mix = 30.0
+filter_routing = 1.0
+filter1_type = 3.0
+filter1_cutoff = 700.0
+filter1_q = 6.0
+filter2_type = 3.0
+filter2_cutoff = 1200.0
+filter2_q = 6.0
+filter3_type = 3.0
+filter3_cutoff = 2600.0
+filter3_q = 6.0
+output = 3.1
+
+[[preset]]
+name = "Two Colour Lines"
+phrase = "guitar"
+tags = { type = ["filtered", "guitar"], genre = ["shoegaze", "ambient"], character = ["two-tone"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Filter", param = "filter1_cutoff" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+time_offset = 150.0
+feedback = 55.0
+mix = 30.0
+filter_routing = 2.0
+filter1_type = 1.0
+filter1_style = 8.0
+filter1_cutoff = 1200.0
+filter1_q = 1.5
+filter2_type = 2.0
+filter2_style = 8.0
+filter2_cutoff = 1500.0
+filter2_q = 1.5
+output = 2.3
+
+[[preset]]
+name = "Gritty Low Pass Dub"
+phrase = "drums"
+tags = { type = ["dub", "drums"], genre = ["dub", "reggae"], character = ["gritty"] }
+macros = [{ label = "Filter", param = "filter1_cutoff" }, { label = "Feedback", param = "feedback" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 18.0
+feedback = 75.0
+mix = 26.0
+drive = 6.0
+filter1_type = 1.0
+filter1_style = 6.0
+filter1_cutoff = 900.0
+filter1_q = 6.0
+filter1_slope = 2.0
+output = -0.7
+
+[[preset]]
+name = "Biting Band Echo"
+phrase = "guitar"
+tags = { type = ["filtered", "guitar"], genre = ["rock", "garage"], character = ["biting"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Filter", param = "filter1_cutoff" }, { label = "Resonance", param = "filter1_q" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+feedback = 50.0
+mix = 28.0
+filter1_type = 3.0
+filter1_style = 7.0
+filter1_cutoff = 2200.0
+filter1_q = 5.0
+output = 2.8
+
+[[preset]]
+name = "Glassy High Pass Echo"
+phrase = "keys"
+tags = { type = ["filtered", "keys"], genre = ["ambient", "chill"], character = ["glassy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Filter", param = "filter1_cutoff" }, { label = "Resonance", param = "filter1_q" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 4.0
+feedback = 55.0
+mix = 26.0
+filter1_type = 2.0
+filter1_style = 10.0
+filter1_cutoff = 1800.0
+filter1_q = 5.0
+output = 1.3
+
+[[preset]]
+name = "Feedback Only Filter"
+tags = { type = ["filtered", "vocal"], genre = ["pop", "r&b"], character = ["evolving"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Filter", param = "filter1_cutoff" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 60.0
+mix = 24.0
+filter_place = 1.0
+duck = 6.0
+filter1_type = 1.0
+filter1_style = 1.0
+filter1_cutoff = 1800.0
+filter1_q = 2.0
+output = 1.8
+
+[[preset]]
+name = "Wah Echoes"
+phrase = "guitar"
+tags = { type = ["swept", "guitar"], genre = ["funk", "psychedelic"], character = ["wah"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Rate", param = "lfo1_rate" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+feedback = 55.0
+mix = 30.0
+filter1_type = 3.0
+filter1_style = 1.0
+filter1_cutoff = 1000.0
+filter1_q = 5.0
+lfo1_rate = 0.5
+mod1_source = 1.0
+mod1_target = 13.0
+mod1_amount = 25.0
+output = 3.0
+
+[[preset]]
+name = "Slow Sweep Dub"
+phrase = "drums"
+tags = { type = ["swept", "drums"], genre = ["dub", "techno"], character = ["sweeping"] }
+macros = [{ label = "Feedback", param = "feedback" }, { label = "Rate", param = "lfo1_rate" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+feedback = 72.0
+mix = 26.0
+filter1_type = 1.0
+filter1_style = 2.0
+filter1_cutoff = 1100.0
+filter1_q = 8.0
+lfo1_rate = 0.12
+mod1_source = 1.0
+mod1_target = 13.0
+mod1_amount = 30.0
+output = -0.9
+
+[[preset]]
+name = "Stepped Filter Echo"
+phrase = "stereo"
+tags = { type = ["swept", "synth"], genre = ["techno", "idm"], character = ["stepped"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Rate", param = "lfo1_rate" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbXSwibGZvU3RlcHMiOltbeyJyYW5kb20iOnRydWV9LHsicmFuZG9tIjp0cnVlfSx7InJhbmRvbSI6dHJ1ZX0seyJyYW5kb20iOnRydWV9LHsicmFuZG9tIjp0cnVlfSx7InJhbmRvbSI6dHJ1ZX0seyJyYW5kb20iOnRydWV9LHsicmFuZG9tIjp0cnVlfSx7InJhbmRvbSI6dHJ1ZX0seyJyYW5kb20iOnRydWV9LHsicmFuZG9tIjp0cnVlfSx7InJhbmRvbSI6dHJ1ZX0seyJyYW5kb20iOnRydWV9LHsicmFuZG9tIjp0cnVlfSx7InJhbmRvbSI6dHJ1ZX0seyJyYW5kb20iOnRydWV9XV19"
+[preset.set]
+sync = 1.0
+feedback = 50.0
+mix = 28.0
+filter1_type = 1.0
+filter1_style = 3.0
+filter1_cutoff = 1500.0
+filter1_q = 6.0
+lfo1_rate = 0.8
+lfo1_smooth = 0.0
+mod1_source = 1.0
+mod1_target = 13.0
+mod1_amount = 25.0
+output = 1.4
+
+[[preset]]
+name = "Touch Wah Echoes"
+phrase = "keys"
+tags = { type = ["swept", "keys"], genre = ["funk", "soul"], character = ["responsive"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+feedback = 45.0
+mix = 28.0
+filter1_type = 3.0
+filter1_style = 4.0
+filter1_cutoff = 600.0
+filter1_q = 4.0
+follower1_attack = 5.0
+follower1_release = 200.0
+mod1_source = 7.0
+mod1_target = 13.0
+mod1_amount = 40.0
+output = 2.9
+
+[[preset]]
+name = "Opening Envelope Echo"
+phrase = "drums"
+tags = { type = ["swept", "drums"], genre = ["house", "disco"], character = ["opening"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+feedback = 50.0
+mix = 24.0
+filter1_type = 1.0
+filter1_style = 8.0
+filter1_cutoff = 500.0
+filter1_q = 3.0
+env1_attack = 30.0
+env1_decay = 400.0
+env1_sustain = 20.0
+env1_threshold = -24.0
+mod1_source = 5.0
+mod1_target = 13.0
+mod1_amount = 45.0
+output = 2.4
+
+[[preset]]
+name = "Ladder Sweep Synth"
+phrase = "stereo"
+tags = { type = ["swept", "synth"], genre = ["acid", "techno"], character = ["squelchy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Rate", param = "lfo1_rate" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+feedback = 60.0
+mix = 28.0
+filter1_type = 1.0
+filter1_style = 5.0
+filter1_cutoff = 900.0
+filter1_q = 10.0
+filter1_slope = 2.0
+lfo1_rate = 0.25
+lfo1_curve = 1.0
+mod1_source = 1.0
+mod1_target = 13.0
+mod1_amount = 35.0
+mod2_source = 1.0
+mod2_target = 15.0
+mod2_amount = 15.0
+output = 2.2
+
+[[preset]]
+name = "Chorus Echo"
+phrase = "guitar"
+tags = { type = ["modulated", "guitar"], genre = ["pop", "indie"], character = ["chorused"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Depth", param = "mod1_amount" }, { label = "Rate", param = "lfo1_rate" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 28.0
+time_offset = 140.0
+feedback = 20.0
+mix = 34.0
+lfo1_rate = 0.9
+mod1_source = 1.0
+mod1_target = 0.0
+mod1_amount = 3.0
+output = 2.6
+
+[[preset]]
+name = "Tape Wow Delay"
+tags = { type = ["modulated", "vocal"], genre = ["lo-fi", "indie"], character = ["wobbly"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Depth", param = "mod1_amount" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbXSwibGZvU3RlcHMiOltbeyJyYW5kb20iOnRydWV9LHsicmFuZG9tIjp0cnVlfSx7InJhbmRvbSI6dHJ1ZX0seyJyYW5kb20iOnRydWV9LHsicmFuZG9tIjp0cnVlfSx7InJhbmRvbSI6dHJ1ZX0seyJyYW5kb20iOnRydWV9LHsicmFuZG9tIjp0cnVlfV1dfQ=="
+[preset.set]
+sync = 5.0
+feedback = 40.0
+mix = 24.0
+high_cut = 5000.0
+lfo1_rate = 0.6
+lfo1_smooth = 100.0
+mod1_source = 1.0
+mod1_target = 0.0
+mod1_amount = 0.6
+output = 2.2
+
+[[preset]]
+name = "Vibrato Repeats"
+phrase = "keys"
+tags = { type = ["modulated", "keys"], genre = ["psychedelic", "soul"], character = ["vibrato"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Depth", param = "mod1_amount" }, { label = "Rate", param = "lfo1_rate" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+feedback = 40.0
+mix = 28.0
+lfo1_rate = 5.5
+mod1_source = 1.0
+mod1_target = 0.0
+mod1_amount = 0.4
+output = 2.3
+
+[[preset]]
+name = "Flanged Echo"
+phrase = "drums"
+tags = { type = ["modulated", "drums"], genre = ["psychedelic", "rock"], character = ["jet"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Depth", param = "mod1_amount" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 4.0
+feedback = 70.0
+mix = 40.0
+low_cut = 60.0
+high_cut = 14000.0
+lfo1_rate = 0.2
+mod1_source = 1.0
+mod1_target = 0.0
+mod1_amount = 10.0
+output = 2.2
+
+[[preset]]
+name = "Auto Pan Echoes"
+phrase = "stereo"
+tags = { type = ["modulated", "synth"], genre = ["house", "pop"], character = ["panning"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Rate", param = "lfo1_rate" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+feedback = 45.0
+mix = 30.0
+lfo1_rate = 1.0
+mod1_source = 1.0
+mod1_target = 43.0
+mod1_amount = 45.0
+output = 2.7
+
+[[preset]]
+name = "Breathing Width Echo"
+phrase = "stereo"
+tags = { type = ["modulated", "pad"], genre = ["ambient", "chill"], character = ["breathing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Rate", param = "lfo1_rate" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 55.0
+mix = 30.0
+width = 120.0
+lfo1_rate = 0.15
+mod1_source = 1.0
+mod1_target = 42.0
+mod1_amount = 40.0
+output = 2.4
+
+[[preset]]
+name = "Blooming Vocal Echo"
+tags = { type = ["dynamic", "vocal"], genre = ["pop", "ballad"], character = ["blooming"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 45.0
+mix = 34.0
+follower1_release = 300.0
+mod1_source = 7.0
+mod1_target = 7.0
+mod1_amount = -30.0
+low_cut = 250.0
+high_cut = 6000.0
+output = 0.9
+
+[[preset]]
+name = "Feedback Swell Guitar"
+phrase = "guitar"
+tags = { type = ["dynamic", "guitar"], genre = ["ambient", "post-rock"], character = ["swelling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Depth", param = "mod1_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 18.0
+feedback = 80.0
+mix = 32.0
+follower1_release = 500.0
+mod1_source = 7.0
+mod1_target = 1.0
+mod1_amount = -30.0
+low_cut = 200.0
+high_cut = 5000.0
+output = 3.0
+
+[[preset]]
+name = "Drifting Times Pad"
+phrase = "stereo"
+tags = { type = ["modulated", "pad"], genre = ["ambient", "cinematic"], character = ["drifting"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Depth", param = "mod1_amount" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 18.0
+time_offset = 125.0
+feedback = 65.0
+mix = 32.0
+diffusion = 30.0
+lfo1_rate = 0.07
+lfo2_rate = 0.11
+lfo2_phase = 90.0
+mod1_source = 1.0
+mod1_target = 0.0
+mod1_amount = 1.2
+mod2_source = 2.0
+mod2_target = 10.0
+mod2_amount = 1.2
+output = 2.4
+
+[[preset]]
+name = "Space Macro Vocal"
+tags = { type = ["macro", "vocal"], genre = ["pop", "r&b"], character = ["adjustable"] }
+macros = [{ label = "Space", param = "macro1" }, { label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+feedback = 30.0
+mix = 22.0
+duck = 6.0
+low_cut = 250.0
+high_cut = 6000.0
+macro1 = 50.0
+mod1_source = 11.0
+mod1_target = 1.0
+mod1_amount = 25.0
+mod2_source = 11.0
+mod2_target = 2.0
+mod2_amount = 70.0
+mod3_source = 11.0
+mod3_target = 42.0
+mod3_amount = 30.0
+output = 2.2
+
+[[preset]]
+name = "Grit Macro Drums"
+phrase = "drums"
+tags = { type = ["macro", "drums"], genre = ["hip-hop", "lo-fi"], character = ["adjustable"] }
+macros = [{ label = "Grit", param = "macro1" }, { label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+feedback = 35.0
+mix = 24.0
+low_cut = 300.0
+macro1 = 40.0
+mod1_source = 11.0
+mod1_target = 37.0
+mod1_amount = 50.0
+mod2_source = 11.0
+mod2_target = 38.0
+mod2_amount = 50.0
+mod3_source = 11.0
+mod3_target = 6.0
+mod3_amount = -30.0
+output = 2.2
+
+[[preset]]
+name = "Sweep Speed Macro Synth"
+phrase = "stereo"
+tags = { type = ["macro", "synth"], genre = ["techno", "trance"], character = ["adjustable"] }
+macros = [{ label = "Sweep", param = "macro1" }, { label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 1.0
+feedback = 55.0
+mix = 28.0
+filter1_type = 1.0
+filter1_style = 2.0
+filter1_cutoff = 1500.0
+filter1_q = 5.0
+lfo1_rate = 0.3
+mod1_source = 1.0
+mod1_target = 13.0
+mod1_amount = 25.0
+macro1 = 50.0
+mod2_source = 11.0
+mod2_target = 55.0
+mod2_amount = 60.0
+output = 0.8
+
+[[preset]]
+name = "Four Even Taps"
+phrase = "stereo"
+tags = { type = ["multi-tap", "synth"], genre = ["electronica", "pop"], character = ["even"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Taps", param = "taps" }, { label = "Taper", param = "taper" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 7.0
+taps = 4.0
+taper = 30.0
+feedback = 30.0
+mix = 28.0
+low_cut = 200.0
+output = 1.8
+
+[[preset]]
+name = "Eight Rising Taps"
+tags = { type = ["multi-tap", "vocal"], genre = ["cinematic", "experimental"], character = ["rising"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Taps", param = "taps" }, { label = "Taper", param = "taper" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 7.0
+taps = 8.0
+taper = -60.0
+feedback = 20.0
+mix = 30.0
+low_cut = 300.0
+high_cut = 6000.0
+output = 3.0
+
+[[preset]]
+name = "Sixteen Fading Taps"
+phrase = "drums"
+tags = { type = ["multi-tap", "drums"], genre = ["techno", "minimal"], character = ["fading"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Taps", param = "taps" }, { label = "Taper", param = "taper" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 7.0
+taps = 16.0
+taper = 80.0
+feedback = 10.0
+mix = 28.0
+low_cut = 300.0
+output = 2.7
+
+[[preset]]
+name = "Early Bunched Taps"
+phrase = "guitar"
+tags = { type = ["multi-tap", "guitar"], genre = ["ambient", "experimental"], character = ["clustered"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Spread", param = "spread" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 6.0
+taps = 8.0
+spread = 80.0
+feedback = 25.0
+mix = 28.0
+low_cut = 200.0
+output = 2.7
+
+[[preset]]
+name = "Late Bunched Taps"
+phrase = "keys"
+tags = { type = ["multi-tap", "keys"], genre = ["ambient", "cinematic"], character = ["gathering"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Spread", param = "spread" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 6.0
+taps = 8.0
+spread = -80.0
+feedback = 25.0
+mix = 28.0
+low_cut = 200.0
+output = 2.2
+
+[[preset]]
+name = "Tap Cloud"
+phrase = "stereo"
+tags = { type = ["multi-tap", "pad"], genre = ["ambient", "drone"], character = ["cloudy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Smear", param = "smear" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 6.0
+taps = 64.0
+smear = 70.0
+taper = 40.0
+feedback = 40.0
+mix = 30.0
+low_cut = 300.0
+high_cut = 6000.0
+output = 3.0
+
+[[preset]]
+name = "Chopped Square Taps"
+phrase = "stereo"
+tags = { type = ["multi-tap", "synth"], genre = ["edm", "dubstep"], character = ["chopped"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Chop", param = "chop" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+taps = 6.0
+chop = 90.0
+chop_shape = 3.0
+chop_sync = 1.0
+feedback = 35.0
+mix = 30.0
+output = 2.5
+
+[[preset]]
+name = "Gated Tap Tails"
+phrase = "drums"
+tags = { type = ["multi-tap", "drums"], genre = ["pop", "electronic"], character = ["gated"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Chop", param = "chop" }, { label = "Chop Rate", param = "chop_rate" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+taps = 8.0
+chop = 100.0
+chop_shape = 6.0
+chop_rate = 3.0
+feedback = 40.0
+mix = 26.0
+low_cut = 300.0
+output = 2.6
+
+[[preset]]
+name = "Swelling Taps"
+phrase = "guitar"
+tags = { type = ["multi-tap", "guitar"], genre = ["ambient", "post-rock"], character = ["swelling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Chop", param = "chop" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+taps = 5.0
+chop = 100.0
+chop_shape = 5.0
+chop_rate = 1.5
+feedback = 50.0
+mix = 32.0
+low_cut = 200.0
+output = 2.3
+
+[[preset]]
+name = "Alternating Wide Taps"
+phrase = "keys"
+tags = { type = ["multi-tap", "keys"], genre = ["pop", "soul"], character = ["wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Tap Width", param = "tap_width" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 18.0
+taps = 6.0
+tap_width = 100.0
+feedback = 25.0
+mix = 28.0
+output = 2.1
+
+[[preset]]
+name = "Dark Tap Trail"
+tags = { type = ["multi-tap", "vocal"], genre = ["trip-hop", "downtempo"], character = ["dark"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Tone", param = "tone" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 6.0
+taps = 5.0
+tone = -55.0
+taper = 20.0
+feedback = 35.0
+mix = 28.0
+duck = 6.0
+output = 3.0
+
+[[preset]]
+name = "Bright Tap Sparkle"
+phrase = "keys"
+tags = { type = ["multi-tap", "keys"], genre = ["pop", "chill"], character = ["sparkling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Tone", param = "tone" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+taps = 6.0
+tone = 45.0
+feedback = 30.0
+mix = 26.0
+output = 2.1
+
+[[preset]]
+name = "Whole Pattern Feedback"
+phrase = "stereo"
+tags = { type = ["multi-tap", "synth"], genre = ["idm", "electronica"], character = ["dense"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 7.0
+taps = 5.0
+spread = 30.0
+tap_feedback = 1.0
+feedback = 35.0
+mix = 26.0
+low_cut = 300.0
+output = 2.5
+
+[[preset]]
+name = "Random Chop Taps"
+phrase = "drums"
+tags = { type = ["multi-tap", "drums"], genre = ["glitch", "idm"], character = ["random"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Chop", param = "chop" }, { label = "Chop Rate", param = "chop_rate" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 6.0
+taps = 12.0
+chop = 80.0
+chop_shape = 4.0
+chop_rate = 8.0
+feedback = 20.0
+mix = 28.0
+output = 2.8
+
+[[preset]]
+name = "Sawtooth Chop Echo"
+tags = { type = ["multi-tap", "vocal"], genre = ["edm", "future bass"], character = ["pulsing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Chop", param = "chop" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+taps = 4.0
+chop = 85.0
+chop_shape = 1.0
+chop_sync = 3.0
+feedback = 30.0
+mix = 28.0
+low_cut = 300.0
+output = 2.7
+
+[[preset]]
+name = "Pre Delayed Taps"
+phrase = "drums"
+tags = { type = ["multi-tap", "drums"], genre = ["rock", "alternative"], character = ["delayed"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Pre-Delay", param = "pre_delay" }, { label = "Taps", param = "taps" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 6.0
+taps = 6.0
+pre_delay = 300.0
+taper = 40.0
+feedback = 15.0
+mix = 26.0
+low_cut = 300.0
+output = 2.7
+
+[[preset]]
+name = "Drawn Gallop Taps"
+phrase = "stereo"
+tags = { type = ["pattern", "synth"], genre = ["trance", "edm"], character = ["galloping"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Sync Offset", param = "sync_offset" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbeyJhdCI6MC4yNSwiZGIiOjAsInBhbiI6LTAuNn0seyJhdCI6MC4zNzUsImRiIjotMywicGFuIjowLjZ9LHsiYXQiOjAuNzUsImRiIjotNCwicGFuIjotMC4zfSx7ImF0IjoxLCJkYiI6LTIsInBhbiI6MH1dfQ=="
+[preset.set]
+sync = 6.0
+feedback = 30.0
+mix = 28.0
+output = 1.3
+
+[[preset]]
+name = "Drawn Clave Taps"
+phrase = "drums"
+tags = { type = ["pattern", "drums"], genre = ["latin", "house"], character = ["syncopated"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbeyJhdCI6MC4xODc1LCJkYiI6MCwicGFuIjotMC43fSx7ImF0IjowLjM3NSwiZGIiOi0xLCJwYW4iOjAuN30seyJhdCI6MC42MjUsImRiIjotMiwicGFuIjotMC40fSx7ImF0IjowLjc1LCJkYiI6LTMsInBhbiI6MC40fSx7ImF0IjoxLCJkYiI6LTQsInBhbiI6MH1dfQ=="
+[preset.set]
+sync = 7.0
+feedback = 20.0
+mix = 26.0
+low_cut = 250.0
+output = 1.2
+
+[[preset]]
+name = "Drawn Ramp Down"
+tags = { type = ["pattern", "vocal"], genre = ["cinematic", "pop"], character = ["cascading"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Duck", param = "duck" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbeyJhdCI6MC4xMjUsImRiIjowLCJwYW4iOi0wLjh9LHsiYXQiOjAuMjUsImRiIjotMiwicGFuIjowLjh9LHsiYXQiOjAuMzc1LCJkYiI6LTQsInBhbiI6LTAuNn0seyJhdCI6MC41LCJkYiI6LTYsInBhbiI6MC42fSx7ImF0IjowLjYyNSwiZGIiOi04LCJwYW4iOi0wLjR9LHsiYXQiOjAuNzUsImRiIjotMTAsInBhbiI6MC40fSx7ImF0IjowLjg3NSwiZGIiOi0xMiwicGFuIjotMC4yfSx7ImF0IjoxLCJkYiI6LTE0LCJwYW4iOjB9XX0="
+[preset.set]
+sync = 7.0
+feedback = 15.0
+mix = 26.0
+duck = 8.0
+low_cut = 300.0
+high_cut = 6000.0
+output = 1.8
+
+[[preset]]
+name = "Drawn Stereo Scatter"
+phrase = "keys"
+tags = { type = ["pattern", "keys"], genre = ["ambient", "experimental"], character = ["scattered"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Smear", param = "smear" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbeyJhdCI6MC4wNywiZGIiOi02LCJwYW4iOjAuOX0seyJhdCI6MC4xOSwiZGIiOi0zLCJwYW4iOi0wLjV9LHsiYXQiOjAuMzEsImRiIjotOSwicGFuIjowLjJ9LHsiYXQiOjAuNDYsImRiIjotMiwicGFuIjotMC45fSx7ImF0IjowLjU4LCJkYiI6LTcsInBhbiI6MC43fSx7ImF0IjowLjczLCJkYiI6LTQsInBhbiI6LTAuMn0seyJhdCI6MC44OCwiZGIiOi04LCJwYW4iOjAuNX0seyJhdCI6MSwiZGIiOi0zLCJwYW4iOjB9XX0="
+[preset.set]
+sync = 6.0
+feedback = 25.0
+mix = 28.0
+smear = 25.0
+output = 1.1
+
+[[preset]]
+name = "Drawn Triplet Taps"
+phrase = "guitar"
+tags = { type = ["pattern", "guitar"], genre = ["blues", "indie"], character = ["rolling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbeyJhdCI6MC4zMzMzMzMzMzMzMzMzMzMzLCJkYiI6MCwicGFuIjotMC41fSx7ImF0IjowLjY2NjY2NjY2NjY2NjY2NjYsImRiIjotMywicGFuIjowLjV9LHsiYXQiOjEsImRiIjotNSwicGFuIjowfV19"
+[preset.set]
+sync = 6.0
+feedback = 35.0
+mix = 28.0
+low_cut = 150.0
+output = 2.3
+
+[[preset]]
+name = "Drawn Fill Taps"
+phrase = "drums"
+tags = { type = ["pattern", "drums"], genre = ["hip-hop", "trap"], character = ["filling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbeyJhdCI6MC43NSwiZGIiOi02LCJwYW4iOi0wLjV9LHsiYXQiOjAuODEyNSwiZGIiOi00LCJwYW4iOjAuNX0seyJhdCI6MC44NzUsImRiIjotMiwicGFuIjotMC41fSx7ImF0IjowLjkzNzUsImRiIjotMSwicGFuIjowLjV9LHsiYXQiOjEsImRiIjowLCJwYW4iOjB9XX0="
+[preset.set]
+sync = 7.0
+feedback = 0.0
+mix = 30.0
+output = 1.7
+
+[[preset]]
+name = "Drawn Swell Taps"
+phrase = "stereo"
+tags = { type = ["pattern", "pad"], genre = ["ambient", "cinematic"], character = ["swelling"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "Smear", param = "smear" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbeyJhdCI6MC4xMjUsImRiIjotMTIsInBhbiI6LTAuM30seyJhdCI6MC4yNSwiZGIiOi05LCJwYW4iOjAuM30seyJhdCI6MC4zNzUsImRiIjotNiwicGFuIjotMC42fSx7ImF0IjowLjUsImRiIjotMywicGFuIjowLjZ9LHsiYXQiOjAuNjI1LCJkYiI6LTEsInBhbiI6LTAuOX0seyJhdCI6MC43NSwiZGIiOjAsInBhbiI6MC45fSx7ImF0IjoxLCJkYiI6LTIsInBhbiI6MH1dfQ=="
+[preset.set]
+sync = 7.0
+feedback = 40.0
+mix = 30.0
+smear = 40.0
+output = 0.9
+
+[[preset]]
+name = "Drawn Off Beat Taps"
+phrase = "guitar"
+tags = { type = ["pattern", "guitar"], genre = ["reggae", "ska"], character = ["skanking"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Feedback", param = "feedback" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+state = "eyJ2ZXJzaW9uIjoxLCJ0YXBzIjpbeyJhdCI6MC4xMjUsImRiIjowLCJwYW4iOi0wLjZ9LHsiYXQiOjAuMzc1LCJkYiI6LTIsInBhbiI6MC42fSx7ImF0IjowLjYyNSwiZGIiOi00LCJwYW4iOi0wLjZ9LHsiYXQiOjAuODc1LCJkYiI6LTYsInBhbiI6MC42fSx7ImF0IjoxLCJkYiI6LTksInBhbiI6MH1dfQ=="
+[preset.set]
+sync = 7.0
+feedback = 25.0
+mix = 28.0
+high_cut = 4000.0
+output = 2.2
+
+[[preset]]
+name = "Rising Octave Spiral"
+phrase = "stereo"
+tags = { type = ["pitch", "pad"], genre = ["ambient", "cinematic"], character = ["heavenly"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Pitch", param = "pitch" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+pitch = 12.0
+feedback = 55.0
+mix = 30.0
+diffusion = 40.0
+low_cut = 300.0
+high_cut = 7000.0
+output = 2.8
+
+[[preset]]
+name = "Falling Octave Spiral"
+phrase = "stereo"
+tags = { type = ["pitch", "synth"], genre = ["dark ambient", "experimental"], character = ["sinking"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Pitch", param = "pitch" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+pitch = -12.0
+feedback = 55.0
+mix = 30.0
+low_cut = 80.0
+high_cut = 6000.0
+output = 2.8
+
+[[preset]]
+name = "Climbing Fifths"
+tags = { type = ["pitch", "vocal"], genre = ["experimental", "pop"], character = ["climbing"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Pitch", param = "pitch" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 5.0
+pitch = 7.0
+feedback = 45.0
+mix = 28.0
+duck = 6.0
+low_cut = 300.0
+output = 2.7
+
+[[preset]]
+name = "Mirrored Fifths"
+phrase = "keys"
+tags = { type = ["pitch", "keys"], genre = ["ambient", "jazz"], character = ["harmonic"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Pitch", param = "pitch" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 4.0
+pitch = 7.0
+mirror = 1.0
+feedback = 40.0
+mix = 28.0
+low_cut = 200.0
+output = 2.6
+
+[[preset]]
+name = "Detuned Doubling Echo"
+tags = { type = ["pitch", "vocal"], genre = ["pop", "r&b"], character = ["thick"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Pitch", param = "pitch" }, { label = "Time", param = "time" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+time = 32.0
+pitch = 0.15
+mirror = 1.0
+feedback = 10.0
+mix = 32.0
+low_cut = 200.0
+output = 2.8
+
+[[preset]]
+name = "Octave Up Echo After"
+phrase = "guitar"
+tags = { type = ["pitch", "guitar"], genre = ["indie", "shoegaze"], character = ["octave"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Pitch", param = "pitch" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+pitch = 12.0
+pitch_place = 1.0
+feedback = 40.0
+mix = 30.0
+low_cut = 200.0
+output = 2.5
+
+[[preset]]
+name = "Fourth Down Descent"
+phrase = "drums"
+tags = { type = ["pitch", "drums"], genre = ["idm", "experimental"], character = ["descending"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Pitch", param = "pitch" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+pitch = -5.0
+feedback = 60.0
+mix = 28.0
+output = 2.6
+
+[[preset]]
+name = "Bit Crushed Echo"
+phrase = "drums"
+tags = { type = ["lo-fi", "drums"], genre = ["lo-fi", "chiptune"], character = ["crushed"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Lo-Fi", param = "lo_fi" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+lo_fi = 70.0
+feedback = 40.0
+mix = 26.0
+low_cut = 200.0
+output = 2.3
+
+[[preset]]
+name = "Overdriven Dub Echo"
+phrase = "drums"
+tags = { type = ["dub", "drums"], genre = ["dub", "reggae"], character = ["overdriven"] }
+macros = [{ label = "Feedback", param = "feedback" }, { label = "Drive", param = "drive" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 18.0
+drive = 15.0
+feedback = 70.0
+mix = 26.0
+low_cut = 350.0
+high_cut = 2500.0
+output = 2.6
+
+[[preset]]
+name = "Sampler Echo Keys"
+phrase = "keys"
+tags = { type = ["lo-fi", "keys"], genre = ["lo-fi", "hip-hop"], character = ["grainy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Lo-Fi", param = "lo_fi" }, { label = "High Cut", param = "high_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+lo_fi = 40.0
+feedback = 35.0
+mix = 28.0
+high_cut = 4000.0
+output = 2.4
+
+[[preset]]
+name = "Crunchy Hat Echo"
+phrase = "drums"
+tags = { type = ["lo-fi", "drums"], genre = ["house", "lo-fi"], character = ["crunchy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Lo-Fi", param = "lo_fi" }, { label = "Low Cut", param = "low_cut" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 1.0
+lo_fi = 55.0
+drive = 6.0
+feedback = 30.0
+mix = 22.0
+low_cut = 2000.0
+output = 2.1
+
+[[preset]]
+name = "Fuzzy Guitar Echo"
+phrase = "guitar"
+tags = { type = ["saturated", "guitar"], genre = ["garage", "stoner"], character = ["fuzzy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Drive", param = "drive" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 3.0
+drive = 20.0
+feedback = 45.0
+mix = 30.0
+low_cut = 200.0
+high_cut = 3500.0
+output = 2.8
+
+[[preset]]
+name = "Pumping Echo"
+phrase = "stereo"
+tags = { type = ["dynamic", "synth"], genre = ["edm", "house"], character = ["pumping"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Dynamics", param = "dynamics" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 16.0
+dynamics = 100.0
+feedback = 55.0
+mix = 36.0
+low_cut = 250.0
+output = 3.8
+
+[[preset]]
+name = "Gated Echo Drums"
+phrase = "drums"
+tags = { type = ["dynamic", "drums"], genre = ["pop", "rock"], character = ["gated"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Dynamics", param = "dynamics" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sync = 1.0
+dynamics = -70.0
+feedback = 45.0
+mix = 26.0
+low_cut = 300.0
+output = 2.5
+
+[[preset]]
+name = "Mono Tape Style Echo"
+phrase = "guitar"
+tags = { type = ["mono", "guitar"], genre = ["blues", "country"], character = ["focused"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Drive", param = "drive" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+channels = 2.0
+time = 300.0
+drive = 5.0
+lo_fi = 15.0
+feedback = 40.0
+mix = 28.0
+high_cut = 3500.0
+output = 2.4

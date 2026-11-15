@@ -129,6 +129,10 @@ pub const FILES: &[(&str, &str)] = &[
         "tube_saturator",
         include_str!("../presets/tube_saturator.toml"),
     ),
+    // ⛔ Phase M13 (TASK-653): scripts/presets/m13d-libraries.mjs writes these two. A Tape Echo
+    // rhythm preset carries its drawn taps, a Delay preset its drawn taps and its LFOs' steps.
+    ("tape_echo", include_str!("../presets/tape_echo.toml")),
+    ("delay", include_str!("../presets/delay.toml")),
 ];
 
 /// What can be wrong with a library.

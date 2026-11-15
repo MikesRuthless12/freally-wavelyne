@@ -1116,3 +1116,113 @@ fn a_stopped_pattern_is_not_placed() {
     );
     assert!(out[face::reading::STEP].abs() < 1e-6);
 }
+
+/// The drum phrase, both sides: what the Stutter's library is heard through
+/// ([`crate::factory::Category::Drums`]).
+fn drum_phrase() -> (Vec<f64>, Vec<f64>) {
+    crate::factory::phrase::of(crate::factory::Category::Drums, GATE_RATE)
+}
+
+/// Integrated loudness of a stereo take, LUFS (the gate's own meter).
+fn lufs_of(left: &[f64], right: &[f64]) -> f64 {
+    crate::factory::gate::lufs(
+        &crate::factory::gate::Rendered {
+            left: left.to_vec(),
+            right: right.to_vec(),
+        },
+        GATE_RATE,
+    )
+}
+
+/// ⛔⛔ **The spectral lane can never run away, and its tail always dies** (TASK-653's fault).
+/// ▶ Its band-passes peaked at their Q (+15.6 dB), so the loop passed unity at ordinary Feedback
+/// and rang against the loop's bound: about +40 LU, +20 dBFS peaks, on the drum phrase. ⛔ Now,
+/// at every Feedback from none to its most, one line to thirty-two, rising, falling or scattered,
+/// short or long, a burst is answered no louder than twice (+6 dB) the burst's own peak, and once
+/// the burst has stopped the tail's last half-second is at least 3 dB under its first.
+#[test]
+fn the_spectral_lane_never_runs_away_and_its_tail_dies() {
+    let burst = 48_000;
+    let mut input = noise(burst, 0.3);
+    input.resize(4 * 48_000, 0.0);
+    let loudest_in = input.iter().fold(0.0_f64, |most, x| most.max(x.abs()));
+    let mut cases = Vec::new();
+    for lines in [1.0, 2.0, 4.0, 8.0, 32.0] {
+        for (spread, seed) in [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (2.0, 7.0)] {
+            for time in [20.0, 150.0] {
+                for feedback in [0.0, 25.0, 50.0, 75.0, 90.0, 95.0] {
+                    cases.push((lines, spread, seed, time, feedback));
+                }
+            }
+        }
+    }
+    let failures = crate::testing::in_parallel(&cases, |&(lines, spread, seed, time, feedback)| {
+        let mut it = with_lane(
+            lane::SPECTRAL,
+            &[(0, 16)],
+            &[
+                (SPECTRAL_LINES, lines),
+                (SPECTRAL_SPREAD, spread),
+                (SEED, seed),
+                (SPECTRAL_TIME, time),
+                (SPECTRAL_FEEDBACK, feedback),
+            ],
+        );
+        let out = render(&mut it, &input, 128);
+        let wet: Vec<f64> = out.iter().zip(&input).map(|(o, i)| o - i).collect();
+        let loudest = wet.iter().fold(0.0_f64, |most, x| most.max(x.abs()));
+        let first = rms(&wet, burst + 2_400..burst + 26_400);
+        let last = rms(&wet, wet.len() - 24_000..wet.len());
+        let what = format!(
+            "{lines} lines, spread {spread}, seed {seed}, {time} ms, feedback {feedback} %"
+        );
+        if !loudest.is_finite() || loudest > 2.0 * loudest_in {
+            Some(format!(
+                "{what}: answered {:+.1} dB over the burst's peak",
+                db(loudest / loudest_in)
+            ))
+        } else if last > first * 10f64.powf(-3.0 / 20.0) && last > 1e-9 {
+            Some(format!(
+                "{what}: the tail did not die ({:.2e} after the burst, {:.2e} at the end)",
+                first, last
+            ))
+        } else {
+            None
+        }
+    });
+    assert!(
+        failures.is_empty(),
+        "{} of {} settings ran away:\n{}",
+        failures.len(),
+        cases.len(),
+        failures.join("\n")
+    );
+}
+
+/// ⛔ **The spectral lane at its defaults is a send at a sane level** — its answer on the drum
+/// phrase sits under the phrase, never over it.
+#[test]
+fn the_spectral_lane_at_its_defaults_sits_under_the_phrase() {
+    let (left, right) = drum_phrase();
+    let mut it = with_lane(lane::SPECTRAL, &[(0, 16)], &[]);
+    let (out_l, out_r) = crate::testing::render_stereo(&mut it, &left, &right, 128);
+    let wet_l: Vec<f64> = out_l.iter().zip(&left).map(|(o, i)| o - i).collect();
+    let wet_r: Vec<f64> = out_r.iter().zip(&right).map(|(o, i)| o - i).collect();
+    let dry = lufs_of(&left, &right);
+    let wet = lufs_of(&wet_l, &wet_r);
+    assert!(
+        wet < dry,
+        "the lines answered at {wet:.1} LUFS over a {dry:.1} LUFS phrase"
+    );
+    let whole = lufs_of(&out_l, &out_r);
+    assert!(
+        whole - dry < 3.0,
+        "with its lines the phrase is {:+.1} LU",
+        whole - dry
+    );
+}
+
+/// Decibels of an amplitude ratio.
+fn db(ratio: f64) -> f64 {
+    20.0 * ratio.abs().max(1e-12).log10()
+}

@@ -31,7 +31,7 @@ use crate::devices::echo::{reading, BeatClock, SpliceSettings, Splicer};
 use crate::devices::{bound_feedback, DryPath, Params, Smoothed, Wobble, DIVISIONS};
 use crate::envelope::{Detection, Follower};
 use crate::fdn::Fdn;
-use crate::filter::{Band, LinkwitzRiley, Svf};
+use crate::filter::{flush_denormal, Band, LinkwitzRiley, Svf};
 use crate::oversample::Oversampler;
 use crate::shaper::{Curve, Shaper};
 use crate::{level, rng};
@@ -1394,7 +1394,13 @@ impl Modules {
             if s.crush_smooth > 0.0 {
                 let keep = (s.crush_smooth * 0.95).clamp(0.0, 0.95);
                 for (side, sample) in signal.iter_mut().enumerate() {
-                    *sample = keep.mul_add(self.crush_last[side] - *sample, *sample);
+                    // ⛔ Flushed — see [`flush_denormal`]. ▶ Once the requantiser rounded a dying
+                    // tail to exact zero this decayed by `keep` a sample through the subnormals
+                    // and, at a `keep` over one half, stuck on the smallest for good: every
+                    // sample after a smoothed crush at ten bits or fewer cost a subnormal's price
+                    // (TASK-653's fault).
+                    *sample =
+                        flush_denormal(keep.mul_add(self.crush_last[side] - *sample, *sample));
                     self.crush_last[side] = *sample;
                 }
             }
@@ -1416,7 +1422,8 @@ impl Modules {
                 }
                 let choked = held < s.cut_out * s.cut_out * 0.3 || self.cutting > 0.0;
                 let target = if choked { 0.0 } else { 1.0 };
-                self.cut_gain = 0.995f64.mul_add(self.cut_gain - target, target);
+                // ⛔ Flushed the same way: closing, it fell to the smallest subnormal and stayed.
+                self.cut_gain = flush_denormal(0.995f64.mul_add(self.cut_gain - target, target));
                 for sample in &mut signal {
                     *sample *= self.cut_gain;
                 }
@@ -3899,6 +3906,103 @@ mod tests {
         assert!(
             (loaded[BITS] - 8.0).abs() < 1e-12,
             "an unlocked module did not load"
+        );
+    }
+
+    /// Whether `x` is subnormal: not zero, and under the smallest normal `f64`.
+    fn subnormal(x: f64) -> bool {
+        x != 0.0 && x.abs() < f64::MIN_POSITIVE
+    }
+
+    /// ⛔⛔ **A smoothed crush dies to zero, never into the subnormals** (TASK-653's fault). ▶ The
+    /// smoothing one-pole in [`LoFi::crush`] had no flush: once the requantiser rounded a dying
+    /// tail to exact zero, the one-pole decayed by its `keep` a sample down through the
+    /// subnormals and, at a `keep` over one half, stuck at the smallest of them for good — the
+    /// gate's rule 1 caught it on two drafts. The Cut-Out's gain, the module's other one-pole,
+    /// closed the same way. ⛔ After a phrase, ten seconds of silence at ten bits and under:
+    /// neither one-pole's state nor any sample out is ever subnormal.
+    #[test]
+    fn a_smoothed_crush_dies_to_zero_never_into_the_subnormals() {
+        let phrase = sine(330.0, 0.5, 24_000, GATE_RATE);
+        let silence = vec![0.0; 480];
+        for bits in [10.0, 8.0, 4.0] {
+            for (smooth, cut_out) in [(60.0, 0.0), (100.0, 0.0), (90.0, 60.0)] {
+                let mut it = concrete();
+                alone(&mut it, 3);
+                it.set_param(BITS, bits);
+                it.set_param(CRUSH_SMOOTH, smooth);
+                it.set_param(CUT_OUT, cut_out);
+                let _ = render_stereo(&mut it, &phrase, &phrase, 128);
+                for block in 0..1_000 {
+                    let (left, right) = render_stereo(&mut it, &silence, &silence, 128);
+                    let stuck = left.iter().chain(&right).find(|x| subnormal(**x));
+                    let state = [&it.chain, &it.looped]
+                        .iter()
+                        .flat_map(|modules| {
+                            [
+                                modules.crush_last[0],
+                                modules.crush_last[1],
+                                modules.cut_gain,
+                            ]
+                        })
+                        .find(|x| subnormal(*x));
+                    assert!(
+                        stuck.is_none() && state.is_none(),
+                        "{bits} bits, smooth {smooth} %, cut-out {cut_out} %: subnormal {:?} out, {:?} in its state, {block} blocks into the silence",
+                        stuck,
+                        state
+                    );
+                }
+            }
+        }
+    }
+
+    /// ⚠ **Measuring, not a gate** (`-- --ignored --nocapture`): a 480-frame block's cost in the
+    /// silence after a smoothed crush's tail, against the same crush unsmoothed — what the
+    /// subnormals cost before the flush (TASK-653's fault).
+    #[test]
+    #[ignore = "measuring: run by hand with --nocapture"]
+    fn measure_a_smoothed_crush_in_the_silence() {
+        let cost = |smooth: f64| -> f64 {
+            let mut it = concrete();
+            alone(&mut it, 3);
+            it.set_param(BITS, 8.0);
+            it.set_param(CRUSH_SMOOTH, smooth);
+            let _ = render_stereo(
+                &mut it,
+                &sine(330.0, 0.5, 24_000, GATE_RATE),
+                &sine(330.0, 0.5, 24_000, GATE_RATE),
+                480,
+            );
+            let (mut left, mut right) = (vec![0.0; 480], vec![0.0; 480]);
+            let mut run = |blocks: u32| {
+                for _ in 0..blocks {
+                    left.fill(0.0);
+                    right.fill(0.0);
+                    let mut block = crate::device::Block {
+                        lanes: [&mut left, &mut right],
+                        notes: &[],
+                        context: crate::device::Context {
+                            sample_rate: GATE_RATE,
+                            rolling: true,
+                            ..crate::device::Context::default()
+                        },
+                    };
+                    it.process(&mut block);
+                    std::hint::black_box(&left);
+                }
+            };
+            // Two seconds for the tail to die (or stick), then ten measured.
+            run(200);
+            let blocks = 1_000;
+            let start = std::time::Instant::now();
+            run(blocks);
+            start.elapsed().as_secs_f64() / f64::from(blocks) * 1e6
+        };
+        let (plain, smoothed) = (cost(0.0), cost(90.0));
+        println!(
+            "a 480-frame block of silence after the tail: unsmoothed {plain:.2} us, smoothed {smoothed:.2} us ({:.2}x)",
+            smoothed / plain
         );
     }
 
