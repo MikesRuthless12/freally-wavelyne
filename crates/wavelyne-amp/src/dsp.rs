@@ -28,6 +28,27 @@ pub(crate) fn flush(x: &mut f64) {
     }
 }
 
+/// `a / b`, complex (TASK-648); a vanishing `b` answers zero.
+pub(crate) fn complex_div(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let den = b.0 * b.0 + b.1 * b.1;
+    if den < 1e-300 {
+        return (0.0, 0.0);
+    }
+    ((a.0 * b.0 + a.1 * b.1) / den, (a.1 * b.0 - a.0 * b.1) / den)
+}
+
+/// `a · b`, complex (TASK-648).
+pub(crate) fn complex_mul(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    (a.0 * b.0 - a.1 * b.1, a.0 * b.1 + a.1 * b.0)
+}
+
+/// ⛔ **An antiderivative-averaged bend's small-signal response** at `hz` at `rate`:
+/// `(1 + z⁻¹) / 2`, complex (TASK-648) — the same filter [`mean_db`] gives the size of.
+pub(crate) fn mean_response(rate: f64, hz: f64) -> (f64, f64) {
+    let w = 2.0 * PI * hz / rate;
+    (0.5 * (1.0 + w.cos()), -0.5 * w.sin())
+}
+
 /// A biquad's coefficients (normalised by `a0`) and its two states.
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Biquad {
@@ -142,8 +163,26 @@ impl Biquad {
         20.0 * (num / den).log10()
     }
 
+    /// ⛔ **Its complex gain at `hz` at `rate`** (TASK-648): the coefficients that run, on
+    /// the unit circle — for a curve that multiplies filters with their phase.
+    pub(crate) fn response(&self, rate: f64, hz: f64) -> (f64, f64) {
+        let w = 2.0 * PI * hz / rate;
+        let (c1, s1) = (w.cos(), -w.sin());
+        let (c2, s2) = ((2.0 * w).cos(), -(2.0 * w).sin());
+        let num = (
+            self.b0 + self.b1 * c1 + self.b2 * c2,
+            self.b1 * s1 + self.b2 * s2,
+        );
+        let den = (
+            1.0 + self.a1 * c1 + self.a2 * c2,
+            self.a1 * s1 + self.a2 * s2,
+        );
+        complex_div(num, den)
+    }
+
+    /// One sample through.
     #[inline]
-    fn tick(&mut self, x: f64) -> f64 {
+    pub(crate) fn tick(&mut self, x: f64) -> f64 {
         let y = self.b0 * x + self.s1;
         self.s1 = self.b1 * x - self.a1 * y + self.s2;
         self.s2 = self.b2 * x - self.a2 * y;
@@ -153,6 +192,15 @@ impl Biquad {
     pub(crate) fn reset(&mut self) {
         self.s1 = 0.0;
         self.s2 = 0.0;
+    }
+
+    /// ⛔ These coefficients with `from`'s state (TASK-648): a knob that moves a filter mid-note
+    /// re-designs it without emptying it.
+    #[must_use]
+    pub(crate) fn with_state(mut self, from: &Self) -> Self {
+        self.s1 = from.s1;
+        self.s2 = from.s2;
+        self
     }
 
     pub(crate) fn flush(&mut self) {
@@ -221,12 +269,89 @@ impl OnePole {
         20.0 * (num / den).log10()
     }
 
+    /// ⛔ The low-pass's complex gain at `hz` at `rate`, `a / (1 − (1 − a)·z⁻¹)` (TASK-648).
+    pub(crate) fn lowpass_response(&self, rate: f64, hz: f64) -> (f64, f64) {
+        let w = 2.0 * PI * hz / rate;
+        let b = 1.0 - self.a;
+        complex_div((self.a, 0.0), (1.0 - b * w.cos(), b * w.sin()))
+    }
+
+    /// The high-pass's complex gain: one minus the low-pass's.
+    pub(crate) fn highpass_response(&self, rate: f64, hz: f64) -> (f64, f64) {
+        let (re, im) = self.lowpass_response(rate, hz);
+        (1.0 - re, -im)
+    }
+
     pub(crate) fn reset(&mut self) {
         self.z = 0.0;
     }
 
+    /// These coefficients with `from`'s state (TASK-648).
+    #[must_use]
+    pub(crate) fn with_state(mut self, from: &Self) -> Self {
+        self.z = from.z;
+        self
+    }
+
     pub(crate) fn flush(&mut self) {
         flush(&mut self.z);
+    }
+}
+
+/// ⛔⛔ **A bend the crate averages**: its curve and its antiderivative — all [`Mean`] needs
+/// of it (TASK-648).
+pub(crate) trait Bend {
+    /// The curve at `x`.
+    fn value(&self, x: f64) -> f64;
+    /// Its antiderivative at `x`.
+    fn area(&self, x: f64) -> f64;
+}
+
+/// Below this step between two inputs the mean is taken at their midpoint.
+pub(crate) const STEP_FLOOR: f64 = 1e-9;
+
+/// ⛔⛔ **THE ONE ANTIDERIVATIVE MEAN** (TASK-648): every bend the crate has besides the
+/// [`Shaper`] — the pedals' clips, the dead zone, the power valves, the pentode's knee and the
+/// triode stages' solved curves — is averaged here and nowhere else: `(F(x) − F(x₋₁)) /
+/// (x − x₋₁)`, the bend's mean between the last input and this one, and the bend itself at
+/// their midpoint when the step is too small to divide by ([`STEP_FLOOR`]). ⚠ The [`Shaper`]
+/// keeps its own branch-free form, which the soft clip's square roots allow and no other
+/// curve here does. ⚠ The crate's own and not `wavelyne-dsp`'s `shaper`: `wavelyne-amp`
+/// has no dependencies at all, by its rule (`Cargo.toml`).
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Mean {
+    last_x: f64,
+    last_area: f64,
+}
+
+impl Mean {
+    /// At rest at `x` under `bend`.
+    pub(crate) fn at(bend: &impl Bend, x: f64) -> Self {
+        Self {
+            last_x: x,
+            last_area: bend.area(x),
+        }
+    }
+
+    /// ⛔ `bend` changed its shape: the history is re-read under the new curve, so the next
+    /// sample does not spike.
+    pub(crate) fn reread(&mut self, bend: &impl Bend) {
+        self.last_area = bend.area(self.last_x);
+    }
+
+    /// One sample through `bend`, averaged.
+    #[inline]
+    pub(crate) fn tick(&mut self, bend: &impl Bend, x: f64) -> f64 {
+        let area = bend.area(x);
+        let dx = x - self.last_x;
+        let y = if dx.abs() > STEP_FLOOR {
+            (area - self.last_area) / dx
+        } else {
+            bend.value(0.5 * (x + self.last_x))
+        };
+        self.last_x = x;
+        self.last_area = area;
+        y
     }
 }
 

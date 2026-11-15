@@ -748,6 +748,8 @@
    4, 6, 8 or 12 columns; nothing between. ▶ Seventy-five devices laid out ad
    hoc is seventy-five devices to learn. */
 .wavelyne-device-grid {
+  /* A size container, so a choice spans two columns only where two fit (below). */
+  container: device-grid / inline-size;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--device-col), 1fr));
   gap: var(--space-3);
@@ -768,10 +770,19 @@
    over the next cells and past the panel's edge. A choice takes two columns,
    its name stacked above its control, and nothing in it is wider than the
    cell. `devicegrid.fits.test.tsx` pins it; the release window's CDP check
-   measures it. */
+   measures it.
+   ⚠ Two columns only where two FIT (the probe, 2026-11-15): Wavelyne Width's
+   110 px panel holds one 4.5 rem column, and an unconditional span made an
+   implicit second one, pushing its knobs past the panel's edge. 10 rem is two
+   4.5 rem columns and their gap. */
 .wavelyne-device-cell[data-wide='true'] {
-  grid-column: span 2;
   align-items: stretch;
+}
+
+@container device-grid (min-width: 10rem) {
+  .wavelyne-device-cell[data-wide='true'] {
+    grid-column: span 2;
+  }
 }
 
 .wavelyne-device-cell .wavelyne-field-row,

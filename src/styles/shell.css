@@ -312,8 +312,11 @@
 /* ⚠ **Smaller and set back from the name**, so the mark still reads as the
  * product name with a build stamp rather than as one long string. It inherits
  * its layer's colour, which is what keeps it part of the same extrusion. */
+/* ⚠ 0.9em, not 0.7em (the release-window probe, 2026-11-15): at the turn's nearest
+ * frames the name's near end swells toward the viewer and its box crossed the
+ * version by ~2 px. The extra air keeps them apart at every frame. */
 .wavelyne-wordmark__version {
-  margin-inline-start: 0.7em;
+  margin-inline-start: 0.9em;
   font-size: 0.82em;
   letter-spacing: 0.1em;
   opacity: 0.72;

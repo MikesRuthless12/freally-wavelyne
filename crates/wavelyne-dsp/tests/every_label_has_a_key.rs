@@ -336,7 +336,22 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // (the shared modulation matrix's LFO, Envelope, Follower, MIDI, Macro and Mod labels as
         // `m13-saturators.json` and `m14-modulation.json` spell them; Filter N Style, Slope and
         // Stereo; Style, Channels, Echo Offset).
-        3_302,
+        // ⚠ +164 with the amp line and Wavelyne Doubler's Voices mode (TASK-648) — the 179 below, less
+        // fifteen counted above (Mains, Mic Position, Gate Threshold, Tuning, Compressor,
+        // Compression, Octave, Boost, Drive Tone, Delay Time and Feedback, Reverb Decay and Mix,
+        // Sidechain, Limiter). The amp line raised to the amp-suite class: Wavelyne Amp Head's
+        // expert panel (Voltage, Rectifier, Supply Response, Mains, Ripple, Tremolo Depth and
+        // Rate); Wavelyne Cabinet's Cabinet, Room and the first microphone's Position, Level,
+        // Pan, Polarity and Solo, and Mic 2 to Mic 8 with nine each; Wavelyne Guitar Amp's input,
+        // tuner, pedalboard (compressor, wah, octave, boost, drive, fuzz, seven EQ bands), hosted
+        // chorus, doubler, delay and reverb, Sidechain and Limiter (Model, Gain, Bass, Mid, Treble,
+        // Presence, Master, Bright, Sag, Bias, Drive, Mic Type, Mic Distance, Room Blend and Mix
+        // were already labels). Translated in the fragment `m13-amp-suite.json`.
+        // ⚠ +51 with Wavelyne Doubler's Voices mode (TASK-648, the amp suite's doubler):
+        // Stereo Mode, Latency, Align Direct, Direct and its Gain and Pan, the Low and High
+        // Shelf's Frequency and Gain, Mod Reset, and Voice 1 to Voice 4 with ten each (Mode and
+        // Output were already labels). Translated in the same fragment.
+        3_466,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

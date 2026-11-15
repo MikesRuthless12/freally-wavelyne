@@ -110,7 +110,7 @@ fn every_choice_produces_a_usable_key() {
 /// ⛔ **The senses whose control a builder's branch brings** (M12–M14, 2026-11-14): Wavelyne
 /// Shaper's, the Pitch Delay, Lo-Fi and Stutter's, the Program EQ and Channel Strip's, the
 /// saturators', the echoes' and the amp suite's. ⚠ Each leaves this list when its branch lands.
-const AWAITING: &[(&str, &str)] = &[("Mid", "Boost")];
+const AWAITING: &[(&str, &str)] = &[];
 
 #[test]
 fn every_sense_still_names_a_word_the_roster_offers() {
@@ -202,9 +202,10 @@ fn the_roster_carries_the_number_of_choices_the_catalogs_are_written_for() {
     // (choices-2, choices-3, choices-4).
     // ▶ 1 540 → 1 775 with the saturators (choices-5).
     // ▶ 1 775 → 1 898 with the echoes (choices-6).
+    // ▶ 1 898 → 1 986 with the amp suite (choices-7): every branch's choices are in.
     assert_eq!(
         choices().len(),
-        1_898,
+        1_986,
         "the roster's choices changed — translate the new ones and move this number"
     );
 }

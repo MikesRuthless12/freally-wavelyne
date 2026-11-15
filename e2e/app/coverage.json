@@ -3787,6 +3787,12 @@
       "tasks": ["TASK-654"]
     },
     {
+      "id": "devices.stutter.grid",
+      "name": "Wavelyne Stutter's step grid: the bank as the device holds it, a press paints a step or erases its block, the engine's step lit down the grid, keyboard-walkable, each edit one undo",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-652"]
+    },
+    {
       "id": "devices.guitar-amp.face",
       "name": "Wavelyne Guitar Amp's face on the fleet knob and the hardware set, both themes",
       "specs": [],
