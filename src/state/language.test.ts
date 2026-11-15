@@ -23,15 +23,13 @@ afterEach(async () => {
 describe('another window changes the language', () => {
   it('⛔ this window follows it', async () => {
     await i18n.changeLanguage('en');
-    followLanguage(prefs('de'), prefs('en'));
-    await Promise.resolve();
+    await followLanguage(prefs('de'), prefs('en'));
     expect(i18n.language).toBe('de');
   });
 
   it('⚠ a locale Wavelyne does not ship falls back as it does at startup', async () => {
     await i18n.changeLanguage('de');
-    followLanguage(prefs('xx-not-a-locale'), prefs('de'));
-    await Promise.resolve();
+    await followLanguage(prefs('xx-not-a-locale'), prefs('de'));
     expect(i18n.language).toBe('en');
   });
 });

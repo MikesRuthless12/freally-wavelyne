@@ -13,7 +13,7 @@
  * this project keeps finding.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DROP_DROPPED, DROP_NONE, DROP_OVER, type MeterSnapshot } from '../lib/meterBridge';
 
@@ -199,6 +199,11 @@ describe('the drag courier', () => {
 });
 
 describe('what a drop says it landed — TASK-361C, TASK-361D', () => {
+  // ⚠ TASK-679D: German is a chunk loaded when chosen; `getFixedT` reads only what is loaded.
+  beforeAll(async () => {
+    await i18n.loadLanguages('de');
+  });
+
   // ⚠ **Through the real catalogue**, so a key that is missing renders as the
   // key and fails here rather than on a producer's screen.
   const en = i18n.getFixedT('en');

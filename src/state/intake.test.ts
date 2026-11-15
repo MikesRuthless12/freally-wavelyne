@@ -11,7 +11,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import i18n from '../i18n';
-import { CATALOGS } from '../i18n';
+import { CATALOGUE_CODES } from '../i18n';
 import { useMeterState } from './meters';
 import {
   cancelIntake,
@@ -370,7 +370,7 @@ describe('⛔ what it says', () => {
         { song: null, parts: ['bass'] },
       ],
     };
-    for (const code of Object.keys(CATALOGS)) {
+    for (const code of CATALOGUE_CODES) {
       await i18n.changeLanguage(code);
       const all = [
         ...every.map((why) => refusalLine({ why, format: 'MP3', detail: '' }, t)),
