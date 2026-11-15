@@ -256,7 +256,11 @@ impl OscKind for WavetableOsc {
             for (i, step) in steps.iter_mut().take(frames).enumerate() {
                 let increment = increments_at(i);
                 // ⚠ Never a step that is not a number: a phase it reached would stay one.
-                *step = if increment.is_finite() { increment } else { 0.0 };
+                *step = if increment.is_finite() {
+                    increment
+                } else {
+                    0.0
+                };
             }
             let steps = &steps[..frames];
             // ⚠ Every copy that reads is read four at once, the last few one by one, in the same
@@ -281,7 +285,8 @@ impl OscKind for WavetableOsc {
                 } else {
                     start
                 };
-                let (a, b, mix) = table.frames_at((position + layout.position[copy]).clamp(0.0, 1.0));
+                let (a, b, mix) =
+                    table.frames_at((position + layout.position[copy]).clamp(0.0, 1.0));
                 table.view(level, a, b, mix).unwrap_or(View::SILENT)
             };
             let mut quads = lanes[..count].chunks_exact(4);
@@ -302,7 +307,15 @@ impl OscKind for WavetableOsc {
             }
             for &(copy, level) in quads.remainder() {
                 if moving {
-                    read_one(state, layout, copy, |i| view_at(copy, level, i), steps, left, right);
+                    read_one(
+                        state,
+                        layout,
+                        copy,
+                        |i| view_at(copy, level, i),
+                        steps,
+                        left,
+                        right,
+                    );
                 } else {
                     let view = view_at(copy, level, 0);
                     read_one(state, layout, copy, |_| view, steps, left, right);
@@ -658,7 +671,12 @@ mod tests {
             origin: 0.2,
             step: 0.003,
         };
-        for (copies, position) in [(16, Ramp::hold(0.4)), (7, Ramp::hold(0.4)), (16, moving), (7, moving)] {
+        for (copies, position) in [
+            (16, Ramp::hold(0.4)),
+            (7, Ramp::hold(0.4)),
+            (16, moving),
+            (7, moving),
+        ] {
             let layout = Layout::new(
                 &Settings {
                     copies,

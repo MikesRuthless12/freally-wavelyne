@@ -441,11 +441,8 @@ fn crossfade(first: [f32; 4], second: [f32; 4], mix: f32) -> [f32; 4] {
 pub fn read4(views: &[View<'_>; 4], phases: &[f64; 4]) -> [f32; 4] {
     let mut fractions = [0.0_f32; 4];
     let mut lanes = [[0.0_f32; 4]; 4];
-    for (((view, phase), fraction), points4) in views
-        .iter()
-        .zip(phases)
-        .zip(&mut fractions)
-        .zip(&mut lanes)
+    for (((view, phase), fraction), points4) in
+        views.iter().zip(phases).zip(&mut fractions).zip(&mut lanes)
     {
         let (whole, x) = split(phase * view.scale, view.mask);
         *fraction = x;
@@ -577,9 +574,8 @@ mod tests {
             table.view(9, 3, 0, 0.5).expect("a view"),
         ];
         for step in 0..10_000_u32 {
-            let phases = [0.0, 0.31, 0.62, 0.93].map(|offset: f64| {
-                (offset + f64::from(step) * 0.000_173_1).fract()
-            });
+            let phases = [0.0, 0.31, 0.62, 0.93]
+                .map(|offset: f64| (offset + f64::from(step) * 0.000_173_1).fract());
             let together = read4(&views, &phases);
             for ((view, phase), read) in views.iter().zip(phases).zip(together) {
                 let alone = view.read(phase);
