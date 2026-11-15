@@ -120,6 +120,13 @@ pub const FILES: &[(&str, &str)] = &[
     ("pitch_delay", include_str!("../presets/pitch_delay.toml")),
     ("lo_fi", include_str!("../presets/lo_fi.toml")),
     ("stutter", include_str!("../presets/stutter.toml")),
+    // ⛔ Phase M13 (TASK-653): scripts/presets/amp-libraries.mjs writes these four — the amp line
+    // TASK-648 raised and Wavelyne Doubler's Voices mode, each preset heard through its source.
+    // The Guitar Amp's that are wired otherwise carry their pedal order, as device data.
+    ("guitar_amp", include_str!("../presets/guitar_amp.toml")),
+    ("amp_head", include_str!("../presets/amp_head.toml")),
+    ("cabinet", include_str!("../presets/cabinet.toml")),
+    ("doubler", include_str!("../presets/doubler.toml")),
 ];
 
 /// What can be wrong with a library.
