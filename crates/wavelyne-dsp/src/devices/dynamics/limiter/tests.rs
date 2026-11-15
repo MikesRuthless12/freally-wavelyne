@@ -1527,3 +1527,35 @@ fn in_linear_phase_it_holds_the_ceiling_and_an_outside_key_stays_level_with_the_
         );
     }
 }
+
+#[test]
+fn only_crossover_phase_is_kept_off_the_audio_thread_and_the_bank_follows_it() {
+    // ⛔ TASK-679D: the one control that builds or lets go memory (the linear split's bank) answers
+    // no to `param_is_realtime`, so the graph builds the limiter fresh when it moves; every other
+    // control moves live.
+    let device = limiter(&[]);
+    let kept: Vec<&str> = device
+        .spec()
+        .params
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| !device.param_is_realtime(*index))
+        .map(|(_, param)| param.id)
+        .collect();
+    assert_eq!(kept, ["crossover_phase"]);
+    // ⛔ The bank follows the control, at the rate's frame, through a re-prepare at another rate,
+    // and the latency declared is the frame the bank has.
+    let mut device = limiter(&[(LOOKAHEAD, 1.5), (MULTIBAND, 1.0), (CROSSOVER_PHASE, 1.0)]);
+    device.prepare(96_000.0, 512);
+    assert_eq!(
+        device.latency_samples() as usize,
+        ms_to_samples(1.5, 96_000.0).max(TruePeak::SPAN + 1) + 48 + linear_frame(96_000.0),
+        "re-prepared at 96 kHz, the frame is 96 kHz's"
+    );
+    device.set_param(CROSSOVER_PHASE, 0.0);
+    assert_eq!(
+        device.latency_samples() as usize,
+        ms_to_samples(1.5, 96_000.0).max(TruePeak::SPAN + 1) + 48,
+        "back in Minimum, no frame"
+    );
+}

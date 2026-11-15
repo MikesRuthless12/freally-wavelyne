@@ -1275,8 +1275,18 @@ fn every_control_the_swap_may_move_allocates_nothing() {
         let Some(mut device) = registry::build(spec.type_id, 48_000.0, 512) else {
             continue;
         };
+        // ⛔ TASK-679D: a control the device keeps off the audio thread
+        // (`param_is_realtime`, a quality switch that builds or lets go memory)
+        // is never moved by the swap — `rack::carries` builds the device fresh
+        // instead — so it is not the swap's to hold. Asked before arming.
+        let live: Vec<bool> = (0..spec.params.len())
+            .map(|index| device.param_is_realtime(index))
+            .collect();
         let ((), counted) = armed(|| {
             for (index, param) in spec.params.iter().enumerate() {
+                if !live[index] {
+                    continue;
+                }
                 for value in [param.min, param.max, param.default] {
                     device.set_param(index, value);
                 }
@@ -4828,7 +4838,10 @@ fn the_multiband_and_the_de_esser_allocate_nothing_on_their_own_paths() {
     // Voice detection (the voice frames, YIN, the decision), Split, Wide and Highs, full band, the
     // key, mid and side, lookahead, 2× and 4×, both listens — every control turned ON THE AUDIO
     // THREAD between blocks, HEARING A KEY, as an automation lane and a routed key would. ⚠ Each
-    // device warmed outside the window.
+    // device warmed outside the window. ⛔ TASK-679D: Wavelyne Multiband's Crossover Phase is
+    // kept off the audio thread (it builds or lets go the linear phase's frames; the graph builds
+    // the multiband fresh when it moves), so its walk runs once in each phase, built in it off the
+    // thread as the graph builds it.
     use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
     use wavelyne_dsp::registry;
 
@@ -4842,12 +4855,10 @@ fn the_multiband_and_the_de_esser_allocate_nothing_on_their_own_paths() {
         ("bands", 6.0),
         ("band2_ratio_up", 3.0),
         ("band3_threshold", -40.0),
-        ("crossover_phase", 1.0),
         ("slope", 4.0),
         ("band5_floating", 1.0),
         ("band5_ratio_down", 8.0),
         ("band5_threshold", -50.0),
-        ("crossover_phase", 2.0),
         ("band2_mode", 1.0),
         ("band2_channels", 1.0),
         ("band4_channels", 2.0),
@@ -4862,15 +4873,12 @@ fn the_multiband_and_the_de_esser_allocate_nothing_on_their_own_paths() {
         ("lookahead", 12.0),
         ("band3_lookahead", 40.0),
         ("oversampling", 1.0),
-        ("crossover_phase", 1.0),
         ("oversampling", 2.0),
-        ("crossover_phase", 0.0),
         ("band2_state", 2.0),
         ("listen", 1.0),
         ("listen", 2.0),
         ("listen", 0.0),
         ("band2_state", 3.0),
-        ("crossover_phase", 2.0),
         ("band1_state", 1.0),
         ("mode", 1.0),
         ("depth", 180.0),
@@ -4905,10 +4913,19 @@ fn the_multiband_and_the_de_esser_allocate_nothing_on_their_own_paths() {
         ("shape_sense", 100.0),
         ("oversampling", 0.0),
     ];
-    for (type_id, steps) in [("multiband", multiband_steps), ("de_esser", de_esser_steps)] {
+    for (type_id, steps, phase_set) in [
+        ("multiband", multiband_steps, Some(0.0)),
+        ("multiband", multiband_steps, Some(1.0)),
+        ("multiband", multiband_steps, Some(2.0)),
+        ("de_esser", de_esser_steps, None),
+    ] {
         let spec = registry::find(type_id).expect("on the roster");
+        let built: Vec<(usize, f64)> = phase_set
+            .map(|phase| (spec.index_of("crossover_phase").expect("a control"), phase))
+            .into_iter()
+            .collect();
         let mut device: Box<dyn StockDevice> =
-            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+            registry::build_with(type_id, &built, 48_000.0, FRAMES).expect("it builds");
         let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
         let mut key = vec![0.0_f64; FRAMES];
         let mut phase = 0.0_f64;
@@ -4953,7 +4970,8 @@ fn the_multiband_and_the_de_esser_allocate_nothing_on_their_own_paths() {
         });
         assert!(
             counted.is_clean(),
-            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+            "⛔ {type_id} (crossover phase {phase_set:?}) allocated on the audio thread with its \
+             controls turned: {counted:?}"
         );
     }
 }
@@ -6425,6 +6443,10 @@ fn the_limiter_allocates_nothing_on_its_own_paths() {
     // with its crossovers, gains, priorities, separation and solo, and an outside key — every
     // control turned ON THE AUDIO THREAD between blocks, as an automation lane turns it, and the
     // transport stopped and started for the meter's auto reset. ⚠ Warmed outside the window.
+    // ⛔ TASK-679D: Crossover Phase is the one control kept off the audio thread (it builds or lets
+    // go the linear split's bank; the graph builds the limiter fresh when it moves), so the whole
+    // walk runs twice — on a limiter built in Minimum phase and on one built in Linear, each built
+    // off the thread as the graph builds it.
     use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
     use wavelyne_dsp::registry;
 
@@ -6459,7 +6481,6 @@ fn the_limiter_allocates_nothing_on_its_own_paths() {
         ("lookahead", 10.0),
         ("multiband", 1.0),
         ("crossover1", 300.0),
-        ("crossover_phase", 1.0),
         ("crossover2", 250.0),
         ("crossover4", 16_000.0),
         ("band3_gain", 6.0),
@@ -6469,14 +6490,12 @@ fn the_limiter_allocates_nothing_on_its_own_paths() {
         ("separation", 100.0),
         ("band_solo", 3.0),
         ("band_solo", 0.0),
-        ("crossover_phase", 0.0),
         ("oversample", 0.0),
         ("delta", 1.0),
         ("multiband", 0.0),
         ("character", 5.0),
     ];
-    let mut device: Box<dyn StockDevice> =
-        registry::build_with("limiter", &[], 48_000.0, FRAMES).expect("it builds");
+    let phase = spec.index_of("crossover_phase").expect("a control");
     let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
     let mut key = vec![0.0_f64; FRAMES];
     let mut run = |device: &mut Box<dyn StockDevice>, block: usize, rolling: bool, keyed: bool| {
@@ -6507,29 +6526,39 @@ fn the_limiter_allocates_nothing_on_its_own_paths() {
             device.process(&mut frame);
         }
     };
-    for block in 0..8 {
-        run(&mut device, block, true, false);
-    }
-    let ((), counted) = armed(|| {
-        for (at, (id, value)) in steps.iter().enumerate() {
-            device.set_param(spec.index_of(id).expect("a control"), *value);
-            for block in 0..4 {
-                // ⚠ Every fifth step stopped and started (the meter's auto reset), every third
-                // keyed by another track.
-                let rolling = !(at.is_multiple_of(5) && block == 0);
-                run(
-                    &mut device,
-                    8 + at * 4 + block,
-                    rolling,
-                    at.is_multiple_of(3),
-                );
-            }
+    for (name, crossover_phase) in [("Minimum", 0.0), ("Linear", 1.0)] {
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with("limiter", &[(phase, crossover_phase)], 48_000.0, FRAMES)
+                .expect("it builds");
+        assert!(
+            !device.param_is_realtime(phase),
+            "⛔ Crossover Phase builds memory and must be kept off the audio thread"
+        );
+        for block in 0..8 {
+            run(&mut device, block, true, false);
         }
-    });
-    assert!(
-        counted.is_clean(),
-        "⛔ Wavelyne Limiter allocated on the audio thread with its controls turned: {counted:?}"
-    );
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..4 {
+                    // ⚠ Every fifth step stopped and started (the meter's auto reset), every
+                    // third keyed by another track.
+                    let rolling = !(at.is_multiple_of(5) && block == 0);
+                    run(
+                        &mut device,
+                        8 + at * 4 + block,
+                        rolling,
+                        at.is_multiple_of(3),
+                    );
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ Wavelyne Limiter ({name} phase) allocated on the audio thread with its controls \
+             turned: {counted:?}"
+        );
+    }
 }
 
 #[test]

@@ -331,6 +331,8 @@ pub(crate) struct Limiter {
     curves: [Vec<f64>; MAX_BANDS],
     /// Whether the split ran in linear phase the last block.
     active_linear: bool,
+    /// The frame the key's alignment line was last sized for (`provision_linear`).
+    key_align_for: Option<usize>,
     /// The DC filter, per channel.
     dc: [DcBlocker; CHANNELS],
     /// The static clippers' oversamplers, per channel.
@@ -410,6 +412,7 @@ impl Limiter {
             frame_work: FrameWork::default(),
             curves: core::array::from_fn(|_| Vec::new()),
             active_linear: false,
+            key_align_for: None,
             dc: [DcBlocker::default(); CHANNELS],
             clippers: core::array::from_fn(|_| Oversampler::new(CLIP_FACTOR, 1)),
             requantisers: DITHER_DOMAINS.map(|domain| Requantiser::new(rng::stream(0, domain))),
@@ -471,9 +474,48 @@ impl Limiter {
         samples
     }
 
-    /// Whether the multiband split runs in linear phase.
+    /// Whether the multiband split runs in linear phase. ⚠ And only with its bank built
+    /// ([`Self::provision_linear`]), so the split never runs on rings it does not have and its
+    /// latency is never declared for a frame that is not there.
     fn linear(&self) -> bool {
-        self.params.on(MULTIBAND) && self.params.index_at(CROSSOVER_PHASE) == 1
+        self.params.on(MULTIBAND)
+            && self.params.index_at(CROSSOVER_PHASE) == 1
+            && self.frames.latency() > 0
+    }
+
+    /// ⛔⛔ **The linear-phase split's bank, held only while Crossover Phase asks for it** —
+    /// TASK-679D's RAM rule. About 0.75 MB at 48 kHz (the frame's rings for two lanes and every
+    /// band, its planned transform, its spectra, the band curves, and the key's alignment line
+    /// sized for a frame), which every limiter held in Minimum phase too — and every master builds
+    /// one. Built when Linear is chosen, at the rate's frame, and let go when it is not.
+    ///
+    /// ⚠ **Allocates and frees**: called by `prepare` and by `set_param` for Crossover Phase only,
+    /// which [`StockDevice::param_is_realtime`] keeps off the audio thread (the graph builds the
+    /// device fresh when it moves, as an instrument whose controls changed is built).
+    fn provision_linear(&mut self) {
+        let frame = if self.params.index_at(CROSSOVER_PHASE) == 1 {
+            linear_frame(self.sample_rate)
+        } else {
+            0
+        };
+        if self.frames.latency() == frame && self.key_align_for == Some(frame) {
+            return;
+        }
+        if frame == 0 {
+            self.frames = BandFrames::default();
+            self.frame_work = FrameWork::default();
+            self.curves = core::array::from_fn(|_| Vec::new());
+        } else {
+            self.frames = BandFrames::new(frame, CHANNELS);
+            self.frame_work = FrameWork::new(frame);
+            self.curves = core::array::from_fn(|_| vec![0.0; frame / 2 + 1]);
+        }
+        self.curves_for = None;
+        let clipper = self.clipper_latency();
+        for path in &mut self.key_align {
+            path.prepare(clipper.max(frame) + 2);
+        }
+        self.key_align_for = Some(frame);
     }
 
     /// ⛔ What the split itself delays: a frame in linear phase, nothing in minimum.
@@ -1082,16 +1124,12 @@ impl StockDevice for Limiter {
         {
             path.prepare(longest + 2);
         }
-        // ⛔ The linear split, sized for the rate: its frame is its latency.
-        let frame = linear_frame(sample_rate);
-        self.frames = BandFrames::new(frame, CHANNELS);
-        self.frame_work = FrameWork::new(frame);
-        self.curves = core::array::from_fn(|_| vec![0.0; frame / 2 + 1]);
+        // ⛔ The linear split, sized for the rate (its frame is its latency), and only while
+        // Crossover Phase asks for it (TASK-679D's RAM rule; see `provision_linear`).
+        self.key_align_for = None;
+        self.provision_linear();
         for path in &mut self.reference {
             path.prepare(longest + clipper + 2);
-        }
-        for path in &mut self.key_align {
-            path.prepare(clipper.max(frame) + 2);
         }
         for path in &mut self.guard_bypass {
             path.prepare(clipper + 2);
@@ -1133,6 +1171,16 @@ impl StockDevice for Limiter {
 
     fn set_param(&mut self, index: usize, value: f64) {
         self.params.set(index, value);
+        if index == CROSSOVER_PHASE {
+            // ⚠ Off the audio thread only (`param_is_realtime`): it builds or lets go the bank.
+            self.provision_linear();
+        }
+    }
+
+    fn param_is_realtime(&self, index: usize) -> bool {
+        // ⛔ Crossover Phase builds or lets go the linear split's bank, so the graph moves it by
+        // building the limiter fresh, off the audio thread.
+        index != CROSSOVER_PHASE
     }
 
     fn param(&self, index: usize) -> f64 {
