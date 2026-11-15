@@ -31,6 +31,8 @@ mod bass_unison;
 mod character;
 /// ⛔ Where each of `Wavelyne Lo-Fi`'s live readings sits — its face reads by these (TASK-654).
 pub use character::lo_fi_reading;
+/// ⛔ `Wavelyne Lo-Fi`'s face side — the module order and the locks (TASK-654's seams).
+pub use character::lo_fi_face;
 /// ⛔ `Wavelyne Chord Trigger` — one-finger chords (TASK-448). ⚠ Public for its shapes and
 /// presets, which a face or a browser reads.
 pub mod chord_trigger;

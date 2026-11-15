@@ -1681,8 +1681,7 @@ impl Default for LoFiState {
 }
 
 impl LoFiState {
-    /// The blob. ⚠ The face's to write (TASK-654); until it is built, its tests are its callers.
-    #[allow(dead_code)]
+    /// The blob — the face writes it ([`face::edit`]).
     #[must_use]
     pub(crate) fn encode(&self) -> Vec<u8> {
         let mut out = STATE_MAGIC.to_vec();
@@ -1713,9 +1712,7 @@ impl LoFiState {
 }
 
 /// ⛔ **The controls each module owns** — what a lock keeps when a preset loads. ⚠ The medium is
-/// the transport's (Drift); the age, the groove's (Grit); the crackle, Surface's. ⚠ The face's
-/// preset load is its caller (TASK-654); until then, its tests.
-#[allow(dead_code)]
+/// the transport's (Drift); the age, the groove's (Grit); the crackle, Surface's.
 #[must_use]
 pub(crate) fn module_controls(module: usize) -> &'static [usize] {
     const SURFACE_CONTROLS: [usize; 15] = [
@@ -1812,10 +1809,9 @@ pub(crate) fn module_controls(module: usize) -> &'static [usize] {
     }
 }
 
-/// ⛔⛔ **A preset loaded over `current`, the locked modules left as they are** — what the face
-/// hands the operation that loads a preset (a module lock is a promise about loading, so it is
-/// kept here, beside the controls it names, and tested).
-#[allow(dead_code)]
+/// ⛔⛔ **A preset loaded over `current`, the locked modules left as they are** — what loading a
+/// factory preset hands the device ([`face::hold_locked`]; a module lock is a promise about
+/// loading, so it is kept here, beside the controls it names, and tested).
 #[must_use]
 pub(crate) fn keep_locked(current: &[f64], incoming: &[f64], locks: u8) -> Vec<f64> {
     let mut out = incoming.to_vec();
@@ -2904,6 +2900,10 @@ impl LoFi {
         }
     }
 }
+
+/// ⛔ `Wavelyne Lo-Fi`'s face side: the module order and the locks, read and edited, and a
+/// preset laid over the locked modules (TASK-654's seams).
+pub mod face;
 
 #[cfg(test)]
 mod tests {
