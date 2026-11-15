@@ -986,7 +986,7 @@ impl Sandbox {
         // temporary file beside "the current directory" writes it here rather
         // than into the user's project folder.
         let working = std::env::temp_dir();
-        let mut command = Command::new(&binary);
+        let mut command = sandbox_command(&binary);
         // ⛔⛔ **NO CONSOLE WINDOW.** `wavelyne-hostproc` is a console-subsystem
         // binary that talks over pipes, so Windows gives it a console of its own
         // — and a producer opening one plugin got a black terminal window on
@@ -2040,6 +2040,34 @@ pub fn hostproc_binary() -> Result<PathBuf, DeviceError> {
     sidecar_binary(HOST_BINARY, HOSTPROC_ENV).map_err(DeviceError::NotFound)
 }
 
+/// ⛔ **The host's WebView2 variables, which a plugin's own web view must not
+/// inherit** (TASK-679B, 2026-11-14).
+///
+/// ▶ A harness that drives Wavelyne's release window sets both: the debugger
+/// port, and the profile folder that keeps the run off the owner's own
+/// WebView2 profile (`scripts/lib/shipped-app.mjs`' `launchPlan`; Tauri pins the
+/// profile to the Windows known folder, so `LOCALAPPDATA` alone cannot move it).
+/// A sandbox inherited them, and a plugin that draws in WebView2 (Freally MIDI
+/// Master) then met the host's folder opened with other arguments — two
+/// environments on one profile with different options, which WebView2 refuses
+/// — and the host's debugger port, already taken. ⚠ Unset for every producer,
+/// so this changes nothing outside a harness: a plugin's web view keeps its
+/// own profile and its own arguments, as it does in any other host.
+pub(crate) const HOST_ONLY_ENV: [&str; 2] = [
+    "WEBVIEW2_USER_DATA_FOLDER",
+    "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+];
+
+/// The sandbox's command before its pipes: the binary, with the host's own
+/// WebView2 variables ([`HOST_ONLY_ENV`]) left behind.
+fn sandbox_command(binary: &Path) -> Command {
+    let mut command = Command::new(binary);
+    for name in HOST_ONLY_ENV {
+        command.env_remove(name);
+    }
+    command
+}
+
 /// What a sandbox describes itself as before it has loaded anything.
 fn placeholder_descriptor() -> DeviceDescriptor {
     DeviceDescriptor {
@@ -2074,6 +2102,28 @@ mod tests {
         ($($arg:tt)*) => {
             eprintln!("[sandbox-split] {}", format!($($arg)*));
         };
+    }
+
+    // -- The sandbox's environment -----------------------------------------
+
+    /// ⛔ A PLUGIN'S WEB VIEW NEVER INHERITS THE HOST'S WEBVIEW2 PROFILE OR PORT
+    /// (TASK-679B): each variable is removed from the sandbox's environment,
+    /// not merely left unset here.
+    #[test]
+    fn the_sandbox_leaves_the_hosts_webview2_variables_behind() {
+        let command = sandbox_command(Path::new("wavelyne-hostproc"));
+        let removed: Vec<_> = command
+            .get_envs()
+            .filter(|(_, value)| value.is_none())
+            .map(|(name, _)| name.to_string_lossy().into_owned())
+            .collect();
+        for name in HOST_ONLY_ENV {
+            assert!(
+                removed.iter().any(|gone| gone.eq_ignore_ascii_case(name)),
+                "the sandbox would inherit {name}: {removed:?}"
+            );
+        }
+        assert_eq!(command.get_program(), "wavelyne-hostproc");
     }
 
     // -- The split: a control half and an audio half ------------------------
