@@ -314,7 +314,10 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // meaning (the shared modulation matrix's LFO, Envelope, Follower, MIDI, Macro and Mod
         // labels as `m13-saturators.json` and `m14-modulation.json` spell them; Filter N
         // Style, Slope and Stereo; Style, Channels, Echo Offset) or the catalogues already hold.
-        3_073,
+        // ⚠ Merged with the M12–M14 integration for the look samples (TASK-679C): the two
+        // counts summed are 3 073, less 23 words both sides added with the same meaning — 3 050,
+        // measured.
+        3_050,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
