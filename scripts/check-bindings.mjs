@@ -36,11 +36,19 @@
  * must not leave a developer's tree emptier than it found it.
  */
 
-import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
-import { ROOT, walk } from './lib/files.mjs';
+import { runCargo } from './lib/cargo.mjs';
+import { ROOT as REPOSITORY, walk } from './lib/files.mjs';
+
+/**
+ * The tree the gate checks: this repository, or the one `--root=<dir>` names (its tests run
+ * the gate on a scratch tree with a fake cargo, never on this one).
+ */
+const ROOT = resolve(
+  process.argv.find((arg) => arg.startsWith('--root='))?.slice('--root='.length) ?? REPOSITORY,
+);
 
 const BINDINGS = join(ROOT, 'src', 'bindings');
 
@@ -75,7 +83,7 @@ for (const name of before.keys()) rmSync(join(BINDINGS, name));
 // exported type that moved under `tests/` would stop being generated, and the
 // drift check below reports exactly that — as a `stale` binding. A type that
 // crosses the seam has no business there anyway.
-const exported = spawnSync('cargo', ['test', '--workspace', '--lib', '--bins', 'export_bindings'], {
+const exported = runCargo(['test', '--workspace', '--lib', '--bins', 'export_bindings'], {
   cwd: ROOT,
   stdio: 'inherit',
 }).status;
