@@ -3047,4 +3047,90 @@ mod tests {
             "one bad sample poisoned it"
         );
     }
+
+    // ── The widened ranges ──────────────────────────────────────────────────────────────────
+
+    #[test]
+    fn the_widened_ranges_reach_the_gain_computer() {
+        // ⛔ The owner's answer of 2026-11-14 (TASK-620's second table): the knee to 72 dB, the
+        // attack down to 5 µs, the release up to 5 s, the ratio up to 50:1 and the make-up down to
+        // −60 dB — each one TAKEN by the DSP, never only drawn wider on the panel. Each is compared
+        // with the old end of its travel, which a control still clamped there cannot tell apart.
+        // (An old project's lanes on these five are read across by `crate::widened`.)
+        for (index, value) in [
+            (KNEE, 72.0),
+            (ATTACK, 0.005),
+            (RELEASE, 5_000.0),
+            (RATIO, 50.0),
+            (MAKEUP, -60.0),
+        ] {
+            assert!(
+                (compressor(&[(index, value)]).param(index) - value).abs() < 1e-12,
+                "control {index} does not reach {value}"
+            );
+        }
+        // VCA, on the knobs: 40 dB over, 50:1 takes more than 20:1 (39.2 against 38 dB).
+        let gain = |saved: &[(usize, f64)]| steady_gain(compressor(saved).as_mut(), -10.0);
+        let at_twenty = gain(&[(THRESHOLD, -50.0), (RATIO, 20.0), (KNEE, 0.0)]);
+        let at_fifty = gain(&[(THRESHOLD, -50.0), (RATIO, 50.0), (KNEE, 0.0)]);
+        assert!(
+            at_fifty < at_twenty - 0.8,
+            "50:1 gave {at_fifty:.2} dB and 20:1 {at_twenty:.2} dB"
+        );
+        // A 72 dB knee is inside its parabola 20 dB over, where a 24 dB knee is past it.
+        let hard = gain(&[(THRESHOLD, -30.0), (RATIO, 4.0), (KNEE, 24.0)]);
+        let soft = gain(&[(THRESHOLD, -30.0), (RATIO, 4.0), (KNEE, 72.0)]);
+        assert!(
+            soft < hard - 1.0,
+            "a 72 dB knee gave {soft:.2} dB and a 24 dB one {hard:.2} dB"
+        );
+        // Nothing compressed, the make-up alone: −60 dB.
+        let made_up = gain(&[(RATIO, 1.0), (MAKEUP, -60.0)]);
+        assert!(
+            (made_up + 60.0).abs() < 0.5,
+            "a −60 dB make-up gave {made_up:.2} dB"
+        );
+        // The attack: the detector's peak follower crosses 63 % of a step sooner at 5 µs than at
+        // the old floor of 50 µs (the first frame against the third, at 48 kHz).
+        let signal = steps(&[(0.01, 4_800), (0.5, 4_800)]);
+        let crossing = |attack_ms: f64| {
+            let mut device = compressor(&[
+                (SENSE, 0.0),
+                (RATIO, 1.0),
+                (THRESHOLD, 0.0),
+                (ATTACK, attack_ms),
+            ]);
+            let run = trace(device.as_mut(), &signal, &signal, None);
+            let envelope = envelope(&run.readings);
+            let before = envelope[4_799];
+            envelope[4_800..]
+                .iter()
+                .position(|v| *v >= before + 0.632_12 * (0.5 - before))
+                .expect("it rose")
+        };
+        assert!(
+            crossing(0.005) < crossing(0.05),
+            "5 µs crossed at frame {} and 50 µs at frame {}",
+            crossing(0.005),
+            crossing(0.05)
+        );
+        // The release: half a second after a drop, a 5 s release has let go less than 3 s has.
+        let signal = steps(&[(0.5, 9_600), (0.01, 24_000)]);
+        let held_after = |release_ms: f64| {
+            let mut device = compressor(&[
+                (SENSE, 0.0),
+                (RATIO, 1.0),
+                (THRESHOLD, 0.0),
+                (ATTACK, 1.0),
+                (RELEASE, release_ms),
+            ]);
+            let run = trace(device.as_mut(), &signal, &signal, None);
+            envelope(&run.readings)[signal.len() - 1]
+        };
+        let (five, three) = (held_after(5_000.0), held_after(3_000.0));
+        assert!(
+            five > three + 0.01,
+            "after 0.5 s a 5 s release held {five:.4} and a 3 s one {three:.4}"
+        );
+    }
 }

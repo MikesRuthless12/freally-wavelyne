@@ -636,6 +636,10 @@ const CHANNEL_STRIP_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+// ⛔⛔ The owner's answer of 2026-11-14 (TASK-620's second table): the Ratio to 50:1, the Attack
+// down to 5 µs, the Release up to 5 s, the Knee to 72 dB and the Makeup down to −60 dB. ⚠ An old
+// project's VALUES load as they were (each is inside its wider range); its automation LANES on
+// these five are fractions of the old travel, read across at open (`crate::widened`).
 /// vise's controls, in panel order.
 const COMPRESSOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
@@ -653,7 +657,7 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
         "Ratio",
         Unit::Ratio,
         1.0,
-        20.0,
+        50.0,
         4.0,
         Taper::Logarithmic,
         1,
@@ -662,18 +666,19 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
         "attack",
         "Attack",
         Unit::Milliseconds,
-        0.05,
+        0.005,
         300.0,
         10.0,
         Taper::Logarithmic,
-        2,
+        // ⚠ Three places, so the bottom of the travel reads as 0.005 ms rather than 0.01.
+        3,
     ),
     ParamSpec::new(
         "release",
         "Release",
         Unit::Milliseconds,
         5.0,
-        3000.0,
+        5000.0,
         150.0,
         Taper::Logarithmic,
         0,
@@ -683,7 +688,7 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
         "Knee",
         Unit::Decibels,
         0.0,
-        24.0,
+        72.0,
         6.0,
         Taper::Linear,
         1,
@@ -727,14 +732,15 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
         "makeup",
         "Makeup",
         Unit::Decibels,
-        -12.0,
+        -60.0,
         24.0,
         0.0,
         Taper::Linear,
         1,
     ),
-    // ⛔⛔ TASK-622 from here, APPENDED: the twelve above keep their places, ids and ranges, so
-    // every project saved before opens as it was saved (`devices::dynamics::compressor`).
+    // ⛔⛔ TASK-622 from here, APPENDED: the twelve above keep their places and ids, so every
+    // project saved before opens as it was saved (`devices::dynamics::compressor`) — five of
+    // them wider since 2026-11-14, their old lanes read across (`crate::widened`).
     ParamSpec::choice(
         "style",
         "Style",

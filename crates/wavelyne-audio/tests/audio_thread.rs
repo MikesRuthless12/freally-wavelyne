@@ -5330,6 +5330,26 @@ fn the_flagship_compressors_allocate_nothing_on_any_path() {
         ],
         &[("lookahead", 2.0), ("circuit_noise", 1.0), ("input", 9.0)],
     );
+    // ⛔ The five ranges widened on 2026-11-14 (TASK-620's second table), at their new ends and
+    // moved across the whole of each while it plays.
+    check(
+        "compressor",
+        &[
+            ("ratio", 50.0),
+            ("attack", 0.005),
+            ("release", 5_000.0),
+            ("knee", 72.0),
+            ("makeup", -60.0),
+            ("threshold", -40.0),
+        ],
+        &[
+            ("release", 5.0),
+            ("attack", 300.0),
+            ("ratio", 1.0),
+            ("knee", 0.0),
+            ("makeup", 24.0),
+        ],
+    );
     // ── Wavelyne Bus Compressor ───────────────────────────────────────────────────────────
     check(
         "bus_compressor",
