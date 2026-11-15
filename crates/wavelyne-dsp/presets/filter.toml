@@ -1,0 +1,5005 @@
+# ⛔ Wavelyne Filter's factory library (TASK-653; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m13a-libraries.mjs from its table in scripts/presets/m13a/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "filter"
+category = "drums"
+
+[[preset]]
+name = "Ladder Sweep Glacial"
+tags = { type = ["sweep", "drums"], genre = ["house"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 0.0
+lfo_rate = 0.04
+filter1_mod_depth = 2.0
+cutoff = 250.0
+resonance = 25.0
+output = 2.6
+
+[[preset]]
+name = "Diode Sweep Slow"
+tags = { type = ["sweep", "drum bus"], genre = ["techno"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 1.0
+lfo_rate = 0.13
+filter1_mod_depth = 3.0
+cutoff = 291.0
+resonance = 45.0
+output = 4.9
+
+[[preset]]
+name = "Smooth State Sweep Lazy"
+tags = { type = ["sweep", "synth"], genre = ["ambient"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 0.0
+lfo_rate = 0.42
+filter1_mod_depth = 4.0
+cutoff = 340.0
+resonance = 60.0
+output = -3.4
+
+[[preset]]
+name = "Creamy Sweep Steady"
+tags = { type = ["sweep", "bass"], genre = ["disco"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 1.0
+lfo_rate = 0.09
+filter1_mod_depth = 2.5
+cutoff = 396.0
+resonance = 35.0
+
+[[preset]]
+name = "Overdrive Sweep Rolling"
+tags = { type = ["sweep", "keys"], genre = ["house"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 0.0
+lfo_rate = 0.3
+filter1_mod_depth = 2.0
+cutoff = 462.0
+resonance = 25.0
+output = 3.3
+
+[[preset]]
+name = "Whistle Sweep Breathing"
+tags = { type = ["sweep", "guitar"], genre = ["techno"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 1.0
+lfo_rate = 0.07
+filter1_mod_depth = 3.0
+cutoff = 539.0
+resonance = 45.0
+output = 3.1
+
+[[preset]]
+name = "Low Growl Sweep Tidal"
+tags = { type = ["sweep", "vocal"], genre = ["ambient"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 0.0
+lfo_rate = 0.22
+filter1_mod_depth = 4.0
+cutoff = 628.0
+resonance = 60.0
+
+[[preset]]
+name = "Wild Sweep Long"
+tags = { type = ["sweep", "loop"], genre = ["disco"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 1.0
+lfo_rate = 0.05
+filter1_mod_depth = 2.5
+cutoff = 732.0
+resonance = 35.0
+output = 3.6
+
+[[preset]]
+name = "Warm Sweep Easy"
+tags = { type = ["sweep", "drums"], genre = ["house"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 0.0
+lfo_rate = 0.15
+filter1_mod_depth = 2.0
+cutoff = 854.0
+resonance = 25.0
+output = 3.2
+
+[[preset]]
+name = "Soft Warm Sweep Drifting"
+tags = { type = ["sweep", "drum bus"], genre = ["techno"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 1.0
+lfo_rate = 0.5
+filter1_mod_depth = 3.0
+cutoff = 995.0
+resonance = 45.0
+output = 3.2
+
+[[preset]]
+name = "Clean Sweep Even"
+tags = { type = ["sweep", "synth"], genre = ["ambient"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 0.0
+lfo_rate = 0.11
+filter1_mod_depth = 4.0
+cutoff = 1160.0
+resonance = 60.0
+output = -1.8
+
+[[preset]]
+name = "Ladder Sweep Gentle"
+tags = { type = ["sweep", "bass"], genre = ["disco"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 1.0
+lfo_rate = 0.36
+filter1_mod_depth = 2.5
+cutoff = 1353.0
+resonance = 35.0
+output = 3.1
+
+[[preset]]
+name = "Diode Sweep Wide"
+tags = { type = ["sweep", "keys"], genre = ["house"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 0.0
+lfo_rate = 0.08
+filter1_mod_depth = 2.0
+cutoff = 1577.0
+resonance = 25.0
+output = 2.7
+
+[[preset]]
+name = "Smooth State Sweep Patient"
+tags = { type = ["sweep", "guitar"], genre = ["techno"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 1.0
+lfo_rate = 0.25
+filter1_mod_depth = 3.0
+cutoff = 1839.0
+resonance = 45.0
+output = -1.3
+
+[[preset]]
+name = "Creamy Sweep Calm"
+tags = { type = ["sweep", "vocal"], genre = ["ambient"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 0.0
+lfo_rate = 0.06
+filter1_mod_depth = 4.0
+cutoff = 2144.0
+resonance = 60.0
+
+[[preset]]
+name = "Overdrive Sweep Floating"
+tags = { type = ["sweep", "loop"], genre = ["disco"], character = ["sweeping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_shape = 1.0
+lfo_rate = 0.18
+filter1_mod_depth = 2.5
+cutoff = 2500.0
+resonance = 35.0
+output = 4.0
+
+[[preset]]
+name = "Whistle Chop Quarters"
+tags = { type = ["rhythmic", "drum bus"], genre = ["edm"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 0.0
+lfo_shape = 0.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 3.0
+cutoff = 300.0
+resonance = 40.0
+output = 2.3
+
+[[preset]]
+name = "Low Growl Chop Eighths"
+tags = { type = ["rhythmic", "synth"], genre = ["dubstep"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 0.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 2.5
+cutoff = 450.0
+resonance = 55.0
+output = 0.5
+
+[[preset]]
+name = "Wild Chop Sixteenths"
+tags = { type = ["rhythmic", "bass"], genre = ["electro"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 0.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 3.5
+cutoff = 650.0
+resonance = 30.0
+output = 3.5
+
+[[preset]]
+name = "Warm Chop Triplets"
+tags = { type = ["rhythmic", "keys"], genre = ["house"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 4.0
+lfo_shape = 1.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 3.0
+cutoff = 900.0
+resonance = 65.0
+output = 2.8
+
+[[preset]]
+name = "Soft Warm Chop Fast Triplets"
+tags = { type = ["rhythmic", "guitar"], genre = ["edm"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 5.0
+lfo_shape = 1.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 2.5
+cutoff = 300.0
+resonance = 40.0
+output = 3.6
+
+[[preset]]
+name = "Clean Chop Thirty Twos"
+tags = { type = ["rhythmic", "vocal"], genre = ["dubstep"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 3.0
+lfo_shape = 0.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 3.5
+cutoff = 450.0
+resonance = 55.0
+output = -1.2
+
+[[preset]]
+name = "Ladder Chop Eighths Ramp"
+tags = { type = ["rhythmic", "loop"], genre = ["electro"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 2.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 3.0
+cutoff = 650.0
+resonance = 30.0
+output = 3.8
+
+[[preset]]
+name = "Diode Chop Sixteenths Ramp"
+tags = { type = ["rhythmic", "drums"], genre = ["house"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 2.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 2.5
+cutoff = 900.0
+resonance = 65.0
+output = 1.8
+
+[[preset]]
+name = "Smooth State Chop Quarters Ramp"
+tags = { type = ["rhythmic", "drum bus"], genre = ["edm"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 0.0
+lfo_shape = 2.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 3.5
+cutoff = 300.0
+resonance = 40.0
+output = -2.4
+
+[[preset]]
+name = "Creamy Chop Eighths Square"
+tags = { type = ["rhythmic", "synth"], genre = ["dubstep"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 3.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 3.0
+cutoff = 450.0
+resonance = 55.0
+output = -0.7
+
+[[preset]]
+name = "Overdrive Chop Sixteenths Square"
+tags = { type = ["rhythmic", "bass"], genre = ["electro"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 3.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 2.5
+cutoff = 650.0
+resonance = 30.0
+output = 4.1
+
+[[preset]]
+name = "Whistle Chop Triplets Square"
+tags = { type = ["rhythmic", "keys"], genre = ["house"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 4.0
+lfo_shape = 3.0
+swing = 0.0
+bars = 1.0
+filter1_mod_depth = 3.5
+cutoff = 900.0
+resonance = 65.0
+output = -4.2
+
+[[preset]]
+name = "Low Growl Chop Swung Eighths"
+tags = { type = ["rhythmic", "guitar"], genre = ["edm"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 1.0
+swing = 45.0
+bars = 1.0
+filter1_mod_depth = 3.0
+cutoff = 300.0
+resonance = 40.0
+output = 1.0
+
+[[preset]]
+name = "Wild Chop Swung Sixteenths"
+tags = { type = ["rhythmic", "vocal"], genre = ["dubstep"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 1.0
+swing = 45.0
+bars = 1.0
+filter1_mod_depth = 2.5
+cutoff = 450.0
+resonance = 55.0
+output = 2.0
+
+[[preset]]
+name = "Warm Chop Two Bar"
+tags = { type = ["rhythmic", "loop"], genre = ["electro"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 1.0
+swing = 0.0
+bars = 2.0
+filter1_mod_depth = 3.5
+cutoff = 650.0
+resonance = 30.0
+output = 4.0
+
+[[preset]]
+name = "Soft Warm Chop Four Bar"
+tags = { type = ["rhythmic", "drums"], genre = ["house"], character = ["chopping"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 1.0
+swing = 0.0
+bars = 4.0
+filter1_mod_depth = 3.0
+cutoff = 900.0
+resonance = 65.0
+output = 2.9
+
+[[preset]]
+name = "Clean Sequence Eight Step"
+tags = { type = ["rhythmic", "synth"], genre = ["acid house"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 8.0
+step_glide = 0.0
+grid = 2.0
+filter1_mod_depth = 3.0
+cutoff = 350.0
+resonance = 60.0
+output = -4.4
+
+[[preset]]
+name = "Ladder Sequence Sixteen Step"
+tags = { type = ["rhythmic", "bass"], genre = ["techno"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 6.0
+steps = 16.0
+step_glide = 0.0
+grid = 2.0
+filter1_mod_depth = 4.0
+cutoff = 500.0
+resonance = 70.0
+output = 7.2
+
+[[preset]]
+name = "Diode Sequence Twelve Step"
+tags = { type = ["rhythmic", "keys"], genre = ["synthpop"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 12.0
+step_glide = 0.0
+grid = 2.0
+filter1_mod_depth = 3.5
+cutoff = 700.0
+resonance = 45.0
+output = 3.5
+
+[[preset]]
+name = "Smooth State Sequence Six Step"
+tags = { type = ["rhythmic", "guitar"], genre = ["trance"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 6.0
+step_glide = 0.0
+grid = 2.0
+filter1_mod_depth = 3.0
+cutoff = 250.0
+resonance = 80.0
+output = -6.7
+
+[[preset]]
+name = "Creamy Sequence Four Step"
+tags = { type = ["rhythmic", "vocal"], genre = ["acid house"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 4.0
+step_glide = 0.0
+grid = 1.0
+filter1_mod_depth = 4.0
+cutoff = 350.0
+resonance = 60.0
+output = 2.2
+
+[[preset]]
+name = "Overdrive Sequence Glide Eight"
+tags = { type = ["rhythmic", "loop"], genre = ["techno"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 6.0
+steps = 8.0
+step_glide = 60.0
+grid = 2.0
+filter1_mod_depth = 3.5
+cutoff = 500.0
+resonance = 70.0
+output = -6.4
+
+[[preset]]
+name = "Whistle Sequence Glide Sixteen"
+tags = { type = ["rhythmic", "drums"], genre = ["synthpop"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 16.0
+step_glide = 60.0
+grid = 2.0
+filter1_mod_depth = 3.0
+cutoff = 700.0
+resonance = 45.0
+output = 2.0
+
+[[preset]]
+name = "Low Growl Sequence Triplet Six"
+tags = { type = ["rhythmic", "drum bus"], genre = ["trance"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 6.0
+step_glide = 0.0
+grid = 5.0
+filter1_mod_depth = 4.0
+cutoff = 250.0
+resonance = 80.0
+
+[[preset]]
+name = "Wild Sequence Fast Sixteen"
+tags = { type = ["rhythmic", "synth"], genre = ["acid house"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 16.0
+step_glide = 0.0
+grid = 3.0
+filter1_mod_depth = 3.5
+cutoff = 350.0
+resonance = 60.0
+output = 1.6
+
+[[preset]]
+name = "Warm Sequence Slow Eight"
+tags = { type = ["rhythmic", "bass"], genre = ["techno"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 6.0
+steps = 8.0
+step_glide = 0.0
+grid = 1.0
+filter1_mod_depth = 3.0
+cutoff = 500.0
+resonance = 70.0
+output = -7.2
+
+[[preset]]
+name = "Soft Warm Sequence Five Step"
+tags = { type = ["rhythmic", "keys"], genre = ["synthpop"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 5.0
+step_glide = 0.0
+grid = 2.0
+filter1_mod_depth = 4.0
+cutoff = 700.0
+resonance = 45.0
+output = 3.6
+
+[[preset]]
+name = "Clean Sequence Seven Step"
+tags = { type = ["rhythmic", "guitar"], genre = ["trance"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 7.0
+step_glide = 0.0
+grid = 2.0
+filter1_mod_depth = 3.5
+cutoff = 250.0
+resonance = 80.0
+output = -2.7
+
+[[preset]]
+name = "Ladder Sequence Three Step"
+tags = { type = ["rhythmic", "vocal"], genre = ["acid house"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 3.0
+step_glide = 0.0
+grid = 1.0
+filter1_mod_depth = 3.0
+cutoff = 350.0
+resonance = 60.0
+output = 3.9
+
+[[preset]]
+name = "Diode Sequence Ten Step"
+tags = { type = ["rhythmic", "loop"], genre = ["techno"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 6.0
+steps = 10.0
+step_glide = 0.0
+grid = 2.0
+filter1_mod_depth = 4.0
+cutoff = 500.0
+resonance = 70.0
+output = 6.0
+
+[[preset]]
+name = "Smooth State Sequence Glide Twelve"
+tags = { type = ["rhythmic", "drums"], genre = ["synthpop"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 12.0
+step_glide = 80.0
+grid = 2.0
+filter1_mod_depth = 3.5
+cutoff = 700.0
+resonance = 45.0
+output = -2.5
+
+[[preset]]
+name = "Creamy Sequence Half Glide"
+tags = { type = ["rhythmic", "drum bus"], genre = ["trance"], character = ["sequenced"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 6.0
+steps = 16.0
+step_glide = 40.0
+grid = 2.0
+filter1_mod_depth = 3.0
+cutoff = 250.0
+resonance = 80.0
+output = -3.0
+
+[[preset]]
+name = "Overdrive Wah Quack"
+tags = { type = ["envelope", "bass"], genre = ["funk"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 60.0
+attack = 2.0
+release = 60.0
+cutoff = 180.0
+resonance = 60.0
+output = -8.2
+
+[[preset]]
+name = "Whistle Wah Funk"
+tags = { type = ["envelope", "keys"], genre = ["disco"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 75.0
+attack = 5.0
+release = 129.0
+cutoff = 248.0
+resonance = 75.0
+output = 2.1
+
+[[preset]]
+name = "Low Growl Wah Bounce"
+tags = { type = ["envelope", "guitar"], genre = ["breakbeat"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 90.0
+attack = 10.0
+release = 278.0
+cutoff = 343.0
+resonance = 50.0
+output = 1.2
+
+[[preset]]
+name = "Wild Wah Talk"
+tags = { type = ["envelope", "vocal"], genre = ["reggae"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 50.0
+attack = 1.0
+release = 600.0
+cutoff = 473.0
+resonance = 85.0
+output = -7.9
+
+[[preset]]
+name = "Warm Wah Snap"
+tags = { type = ["envelope", "loop"], genre = ["funk"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 60.0
+attack = 2.0
+release = 111.0
+cutoff = 652.0
+resonance = 60.0
+output = 12.9
+
+[[preset]]
+name = "Soft Warm Wah Bloom"
+tags = { type = ["envelope", "drums"], genre = ["disco"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 75.0
+attack = 5.0
+release = 239.0
+cutoff = 900.0
+resonance = 75.0
+output = 4.5
+
+[[preset]]
+name = "Clean Wah Yap"
+tags = { type = ["envelope", "drum bus"], genre = ["breakbeat"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 90.0
+attack = 10.0
+release = 515.0
+cutoff = 223.0
+resonance = 50.0
+output = 5.5
+
+[[preset]]
+name = "Ladder Wah Squelch"
+tags = { type = ["envelope", "synth"], genre = ["reggae"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 50.0
+attack = 1.0
+release = 95.0
+cutoff = 308.0
+resonance = 85.0
+output = 1.6
+
+[[preset]]
+name = "Diode Wah Pop"
+tags = { type = ["envelope", "bass"], genre = ["funk"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 60.0
+attack = 2.0
+release = 205.0
+cutoff = 425.0
+resonance = 60.0
+output = 9.2
+
+[[preset]]
+name = "Smooth State Wah Bark"
+tags = { type = ["envelope", "keys"], genre = ["disco"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 75.0
+attack = 5.0
+release = 441.0
+cutoff = 586.0
+resonance = 75.0
+
+[[preset]]
+name = "Creamy Wah Chirp"
+tags = { type = ["envelope", "guitar"], genre = ["breakbeat"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 90.0
+attack = 10.0
+release = 82.0
+cutoff = 808.0
+resonance = 50.0
+
+[[preset]]
+name = "Overdrive Wah Gulp"
+tags = { type = ["envelope", "vocal"], genre = ["reggae"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 50.0
+attack = 1.0
+release = 176.0
+cutoff = 200.0
+resonance = 85.0
+
+[[preset]]
+name = "Whistle Wah Spit"
+tags = { type = ["envelope", "loop"], genre = ["funk"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 60.0
+attack = 2.0
+release = 379.0
+cutoff = 276.0
+resonance = 60.0
+output = -2.2
+
+[[preset]]
+name = "Low Growl Wah Flick"
+tags = { type = ["envelope", "drums"], genre = ["disco"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 75.0
+attack = 5.0
+release = 70.0
+cutoff = 381.0
+resonance = 75.0
+
+[[preset]]
+name = "Wild Wah Throat"
+tags = { type = ["envelope", "drum bus"], genre = ["breakbeat"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 90.0
+attack = 10.0
+release = 151.0
+cutoff = 526.0
+resonance = 50.0
+output = 12.1
+
+[[preset]]
+name = "Warm Wah Honk"
+tags = { type = ["envelope", "synth"], genre = ["reggae"], character = ["vocal"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = 50.0
+attack = 1.0
+release = 325.0
+cutoff = 726.0
+resonance = 85.0
+output = 4.8
+
+[[preset]]
+name = "Soft Warm Duck Soft"
+tags = { type = ["envelope", "keys"], genre = ["techno"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -50.0
+attack = 1.0
+release = 80.0
+cutoff = 2500.0
+resonance = 20.0
+output = 2.7
+
+[[preset]]
+name = "Clean Duck Hard"
+tags = { type = ["envelope", "guitar"], genre = ["house"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -70.0
+attack = 3.0
+release = 248.0
+cutoff = 2776.0
+resonance = 40.0
+
+[[preset]]
+name = "Ladder Duck Pump"
+tags = { type = ["envelope", "vocal"], genre = ["drum and bass"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -90.0
+attack = 8.0
+release = 766.0
+cutoff = 3082.0
+resonance = 30.0
+output = 3.1
+
+[[preset]]
+name = "Diode Duck Breath"
+tags = { type = ["envelope", "loop"], genre = ["hip-hop"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -60.0
+attack = 1.0
+release = 179.0
+cutoff = 3421.0
+resonance = 55.0
+output = 3.7
+
+[[preset]]
+name = "Smooth State Duck Sink"
+tags = { type = ["envelope", "drums"], genre = ["techno"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -50.0
+attack = 3.0
+release = 555.0
+cutoff = 3798.0
+resonance = 20.0
+
+[[preset]]
+name = "Creamy Duck Dip"
+tags = { type = ["envelope", "drum bus"], genre = ["house"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -70.0
+attack = 8.0
+release = 130.0
+cutoff = 4217.0
+resonance = 40.0
+
+[[preset]]
+name = "Overdrive Duck Hush"
+tags = { type = ["envelope", "synth"], genre = ["drum and bass"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -90.0
+attack = 1.0
+release = 402.0
+cutoff = 4682.0
+resonance = 30.0
+output = 3.8
+
+[[preset]]
+name = "Whistle Duck Lull"
+tags = { type = ["envelope", "bass"], genre = ["hip-hop"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -60.0
+attack = 3.0
+release = 94.0
+cutoff = 5198.0
+resonance = 55.0
+output = 3.1
+
+[[preset]]
+name = "Low Growl Duck Muffle"
+tags = { type = ["envelope", "keys"], genre = ["techno"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -50.0
+attack = 8.0
+release = 291.0
+cutoff = 5771.0
+resonance = 20.0
+output = 0.9
+
+[[preset]]
+name = "Wild Duck Swallow"
+tags = { type = ["envelope", "guitar"], genre = ["house"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -70.0
+attack = 1.0
+release = 900.0
+cutoff = 6407.0
+resonance = 40.0
+output = 3.8
+
+[[preset]]
+name = "Warm Duck Fold"
+tags = { type = ["envelope", "vocal"], genre = ["drum and bass"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -90.0
+attack = 3.0
+release = 211.0
+cutoff = 7114.0
+resonance = 30.0
+output = 3.3
+
+[[preset]]
+name = "Soft Warm Duck Settle"
+tags = { type = ["envelope", "loop"], genre = ["hip-hop"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -60.0
+attack = 8.0
+release = 652.0
+cutoff = 7898.0
+resonance = 55.0
+output = 3.3
+
+[[preset]]
+name = "Clean Duck Hide"
+tags = { type = ["envelope", "drums"], genre = ["techno"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -50.0
+attack = 1.0
+release = 153.0
+cutoff = 8769.0
+resonance = 20.0
+
+[[preset]]
+name = "Ladder Duck Close"
+tags = { type = ["envelope", "drum bus"], genre = ["house"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -70.0
+attack = 3.0
+release = 472.0
+cutoff = 9735.0
+resonance = 40.0
+output = 3.0
+
+[[preset]]
+name = "Diode Duck Shade"
+tags = { type = ["envelope", "synth"], genre = ["drum and bass"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -90.0
+attack = 8.0
+release = 110.0
+cutoff = 10808.0
+resonance = 30.0
+output = 2.9
+
+[[preset]]
+name = "Smooth State Duck Dim"
+tags = { type = ["envelope", "bass"], genre = ["hip-hop"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+envelope = -60.0
+attack = 1.0
+release = 342.0
+cutoff = 12000.0
+resonance = 55.0
+output = -1.5
+
+[[preset]]
+name = "Creamy Pluck Short"
+tags = { type = ["rhythmic", "guitar"], genre = ["trance"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 1.0
+decay = 60.0
+sustain = 0.0
+release = 200.0
+filter1_mod_depth = 4.0
+cutoff = 150.0
+resonance = 45.0
+output = -1.8
+
+[[preset]]
+name = "Overdrive Pluck Snappy"
+tags = { type = ["rhythmic", "vocal"], genre = ["future bass"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 3.0
+decay = 103.0
+sustain = 10.0
+release = 200.0
+filter1_mod_depth = 3.0
+cutoff = 238.0
+resonance = 60.0
+output = 1.4
+
+[[preset]]
+name = "Whistle Pluck Tight"
+tags = { type = ["rhythmic", "loop"], genre = ["electro"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 10.0
+decay = 177.0
+sustain = 25.0
+release = 200.0
+filter1_mod_depth = 5.0
+cutoff = 378.0
+resonance = 35.0
+output = 12.8
+
+[[preset]]
+name = "Low Growl Pluck Medium"
+tags = { type = ["rhythmic", "drums"], genre = ["synthwave"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 0.5
+decay = 305.0
+sustain = 0.0
+release = 200.0
+filter1_mod_depth = 3.5
+cutoff = 600.0
+resonance = 70.0
+output = 0.7
+
+[[preset]]
+name = "Wild Pluck Round"
+tags = { type = ["rhythmic", "drum bus"], genre = ["trance"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 1.0
+decay = 524.0
+sustain = 10.0
+release = 200.0
+filter1_mod_depth = 4.0
+cutoff = 217.0
+resonance = 45.0
+output = 0.8
+
+[[preset]]
+name = "Warm Pluck Long"
+tags = { type = ["rhythmic", "synth"], genre = ["future bass"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 3.0
+decay = 900.0
+sustain = 25.0
+release = 200.0
+filter1_mod_depth = 3.0
+cutoff = 345.0
+resonance = 60.0
+output = 9.9
+
+[[preset]]
+name = "Soft Warm Pluck Bright"
+tags = { type = ["rhythmic", "bass"], genre = ["electro"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 10.0
+decay = 86.0
+sustain = 0.0
+release = 200.0
+filter1_mod_depth = 5.0
+cutoff = 547.0
+resonance = 35.0
+output = 2.9
+
+[[preset]]
+name = "Clean Pluck Dark"
+tags = { type = ["rhythmic", "keys"], genre = ["synthwave"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 0.5
+decay = 148.0
+sustain = 10.0
+release = 200.0
+filter1_mod_depth = 3.5
+cutoff = 198.0
+resonance = 70.0
+output = -4.3
+
+[[preset]]
+name = "Ladder Pluck Ringing"
+tags = { type = ["rhythmic", "guitar"], genre = ["trance"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 1.0
+decay = 254.0
+sustain = 25.0
+release = 200.0
+filter1_mod_depth = 4.0
+cutoff = 314.0
+resonance = 45.0
+output = 8.9
+
+[[preset]]
+name = "Diode Pluck Clicky"
+tags = { type = ["rhythmic", "vocal"], genre = ["future bass"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 3.0
+decay = 437.0
+sustain = 0.0
+release = 200.0
+filter1_mod_depth = 3.0
+cutoff = 499.0
+resonance = 60.0
+output = 3.4
+
+[[preset]]
+name = "Smooth State Pluck Soft"
+tags = { type = ["rhythmic", "loop"], genre = ["electro"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 10.0
+decay = 751.0
+sustain = 10.0
+release = 200.0
+filter1_mod_depth = 5.0
+cutoff = 180.0
+resonance = 35.0
+output = -4.5
+
+[[preset]]
+name = "Creamy Pluck Sharp"
+tags = { type = ["rhythmic", "drums"], genre = ["synthwave"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 0.5
+decay = 72.0
+sustain = 25.0
+release = 200.0
+filter1_mod_depth = 3.5
+cutoff = 286.0
+resonance = 70.0
+output = 15.9
+
+[[preset]]
+name = "Overdrive Pluck Bouncy"
+tags = { type = ["rhythmic", "drum bus"], genre = ["trance"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 1.0
+decay = 124.0
+sustain = 0.0
+release = 200.0
+filter1_mod_depth = 4.0
+cutoff = 455.0
+resonance = 45.0
+output = 3.3
+
+[[preset]]
+name = "Whistle Pluck Smooth"
+tags = { type = ["rhythmic", "synth"], genre = ["future bass"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 3.0
+decay = 212.0
+sustain = 10.0
+release = 200.0
+filter1_mod_depth = 3.0
+cutoff = 165.0
+resonance = 60.0
+output = -1.7
+
+[[preset]]
+name = "Low Growl Pluck Punchy"
+tags = { type = ["rhythmic", "bass"], genre = ["electro"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 10.0
+decay = 365.0
+sustain = 25.0
+release = 200.0
+filter1_mod_depth = 5.0
+cutoff = 261.0
+resonance = 35.0
+output = 8.1
+
+[[preset]]
+name = "Wild Pluck Slow"
+tags = { type = ["rhythmic", "keys"], genre = ["synthwave"], character = ["plucked"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 5.0
+trigger_source = 0.0
+threshold = -30.0
+attack = 0.5
+decay = 627.0
+sustain = 0.0
+release = 200.0
+filter1_mod_depth = 3.5
+cutoff = 415.0
+resonance = 70.0
+output = 3.5
+
+[[preset]]
+name = "Warm Scatter Hop"
+tags = { type = ["rhythmic", "vocal"], genre = ["idm"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 0.0
+seed = 300.0
+filter1_mod_depth = 2.5
+cutoff = 400.0
+resonance = 50.0
+output = -1.3
+
+[[preset]]
+name = "Soft Warm Scatter Jump"
+tags = { type = ["rhythmic", "loop"], genre = ["breakbeat"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 15.0
+seed = 301.0
+filter1_mod_depth = 3.0
+cutoff = 1024.0
+resonance = 65.0
+output = 3.7
+
+[[preset]]
+name = "Clean Scatter Skip"
+tags = { type = ["rhythmic", "drums"], genre = ["glitch"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 40.0
+seed = 302.0
+filter1_mod_depth = 2.0
+cutoff = 2623.0
+resonance = 40.0
+output = 8.6
+
+[[preset]]
+name = "Ladder Scatter Toss"
+tags = { type = ["rhythmic", "drum bus"], genre = ["experimental"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 2.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 90.0
+seed = 303.0
+filter1_mod_depth = 2.5
+cutoff = 783.0
+resonance = 50.0
+output = -4.0
+
+[[preset]]
+name = "Diode Scatter Flip"
+tags = { type = ["rhythmic", "synth"], genre = ["idm"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 0.0
+seed = 304.0
+filter1_mod_depth = 3.0
+cutoff = 2005.0
+resonance = 65.0
+output = -10.8
+
+[[preset]]
+name = "Smooth State Scatter Dice"
+tags = { type = ["rhythmic", "bass"], genre = ["breakbeat"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 15.0
+seed = 305.0
+filter1_mod_depth = 2.0
+cutoff = 599.0
+resonance = 40.0
+
+[[preset]]
+name = "Creamy Scatter Shuffle"
+tags = { type = ["rhythmic", "keys"], genre = ["glitch"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 40.0
+seed = 306.0
+filter1_mod_depth = 2.5
+cutoff = 1533.0
+resonance = 50.0
+output = 10.8
+
+[[preset]]
+name = "Overdrive Scatter Spray"
+tags = { type = ["rhythmic", "guitar"], genre = ["experimental"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 2.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 90.0
+seed = 307.0
+filter1_mod_depth = 3.0
+cutoff = 458.0
+resonance = 65.0
+output = 1.1
+
+[[preset]]
+name = "Whistle Scatter Leap"
+tags = { type = ["rhythmic", "vocal"], genre = ["idm"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 0.0
+seed = 308.0
+filter1_mod_depth = 2.0
+cutoff = 1172.0
+resonance = 40.0
+output = 7.7
+
+[[preset]]
+name = "Low Growl Scatter Bounce"
+tags = { type = ["rhythmic", "loop"], genre = ["breakbeat"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 15.0
+seed = 309.0
+filter1_mod_depth = 2.5
+cutoff = 3000.0
+resonance = 50.0
+
+[[preset]]
+name = "Wild Scatter Jolt"
+tags = { type = ["rhythmic", "drums"], genre = ["glitch"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 40.0
+seed = 310.0
+filter1_mod_depth = 3.0
+cutoff = 896.0
+resonance = 65.0
+output = -8.0
+
+[[preset]]
+name = "Warm Scatter Twitch"
+tags = { type = ["rhythmic", "drum bus"], genre = ["experimental"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 2.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 90.0
+seed = 311.0
+filter1_mod_depth = 2.0
+cutoff = 2293.0
+resonance = 40.0
+output = 7.4
+
+[[preset]]
+name = "Soft Warm Scatter Fidget"
+tags = { type = ["rhythmic", "synth"], genre = ["idm"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 0.0
+seed = 312.0
+filter1_mod_depth = 2.5
+cutoff = 685.0
+resonance = 50.0
+output = 3.5
+
+[[preset]]
+name = "Clean Scatter Glance"
+tags = { type = ["rhythmic", "bass"], genre = ["breakbeat"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 15.0
+seed = 313.0
+filter1_mod_depth = 3.0
+cutoff = 1753.0
+resonance = 65.0
+
+[[preset]]
+name = "Ladder Scatter Wink"
+tags = { type = ["rhythmic", "keys"], genre = ["glitch"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 40.0
+seed = 314.0
+filter1_mod_depth = 2.0
+cutoff = 523.0
+resonance = 40.0
+output = 9.1
+
+[[preset]]
+name = "Diode Scatter Blink"
+tags = { type = ["rhythmic", "guitar"], genre = ["experimental"], character = ["random"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 2.0
+mod_source = 4.0
+trigger_source = 0.0
+threshold = -28.0
+smoothing = 90.0
+seed = 315.0
+filter1_mod_depth = 2.5
+cutoff = 1340.0
+resonance = 50.0
+output = -10.3
+
+[[preset]]
+name = "Smooth State Drift Wander"
+tags = { type = ["sweep", "loop"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 100.0
+seed = 500.0
+filter1_mod_depth = 2.0
+cutoff = 300.0
+resonance = 30.0
+output = -3.8
+
+[[preset]]
+name = "Creamy Drift Haze"
+tags = { type = ["sweep", "drums"], genre = ["lo-fi"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 262.0
+seed = 501.0
+filter1_mod_depth = 3.0
+cutoff = 475.0
+resonance = 50.0
+output = 5.4
+
+[[preset]]
+name = "Overdrive Drift Float"
+tags = { type = ["sweep", "drum bus"], genre = ["downtempo"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 2.0
+smoothing = 687.0
+seed = 502.0
+filter1_mod_depth = 2.5
+cutoff = 754.0
+resonance = 40.0
+output = 4.1
+
+[[preset]]
+name = "Whistle Drift Meander"
+tags = { type = ["sweep", "synth"], genre = ["cinematic"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 4.0
+smoothing = 1800.0
+seed = 503.0
+filter1_mod_depth = 2.0
+cutoff = 1194.0
+resonance = 30.0
+output = 3.3
+
+[[preset]]
+name = "Low Growl Drift Roam"
+tags = { type = ["sweep", "bass"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 216.0
+seed = 504.0
+filter1_mod_depth = 3.0
+cutoff = 1893.0
+resonance = 50.0
+output = -0.7
+
+[[preset]]
+name = "Wild Drift Mist"
+tags = { type = ["sweep", "keys"], genre = ["lo-fi"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 566.0
+seed = 505.0
+filter1_mod_depth = 2.5
+cutoff = 3000.0
+resonance = 40.0
+output = 4.2
+
+[[preset]]
+name = "Warm Drift Stray"
+tags = { type = ["sweep", "guitar"], genre = ["downtempo"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 2.0
+smoothing = 1485.0
+seed = 506.0
+filter1_mod_depth = 2.0
+cutoff = 408.0
+resonance = 30.0
+output = 2.4
+
+[[preset]]
+name = "Soft Warm Drift Ramble"
+tags = { type = ["sweep", "vocal"], genre = ["cinematic"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 3.0
+grid = 4.0
+smoothing = 178.0
+seed = 507.0
+filter1_mod_depth = 3.0
+cutoff = 646.0
+resonance = 50.0
+output = 4.9
+
+[[preset]]
+name = "Clean Drift Saunter"
+tags = { type = ["sweep", "loop"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 467.0
+seed = 508.0
+filter1_mod_depth = 2.5
+cutoff = 1024.0
+resonance = 40.0
+
+[[preset]]
+name = "Ladder Drift Wisp"
+tags = { type = ["sweep", "drums"], genre = ["lo-fi"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 1224.0
+seed = 509.0
+filter1_mod_depth = 2.0
+cutoff = 1624.0
+resonance = 30.0
+output = 3.1
+
+[[preset]]
+name = "Diode Drift Fog"
+tags = { type = ["sweep", "drum bus"], genre = ["downtempo"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 3.0
+grid = 2.0
+smoothing = 147.0
+seed = 510.0
+filter1_mod_depth = 3.0
+cutoff = 2573.0
+resonance = 50.0
+output = 9.2
+
+[[preset]]
+name = "Smooth State Drift Cloud"
+tags = { type = ["sweep", "synth"], genre = ["cinematic"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 4.0
+smoothing = 385.0
+seed = 511.0
+filter1_mod_depth = 2.5
+cutoff = 350.0
+resonance = 40.0
+output = -1.3
+
+[[preset]]
+name = "Creamy Drift Murmur"
+tags = { type = ["sweep", "bass"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 1010.0
+seed = 512.0
+filter1_mod_depth = 2.0
+cutoff = 554.0
+resonance = 30.0
+
+[[preset]]
+name = "Overdrive Drift Ripple"
+tags = { type = ["sweep", "keys"], genre = ["lo-fi"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 121.0
+seed = 513.0
+filter1_mod_depth = 3.0
+cutoff = 879.0
+resonance = 50.0
+output = -3.5
+
+[[preset]]
+name = "Whistle Drift Shimmer"
+tags = { type = ["sweep", "guitar"], genre = ["downtempo"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 2.0
+smoothing = 318.0
+seed = 514.0
+filter1_mod_depth = 2.5
+cutoff = 1392.0
+resonance = 40.0
+output = 3.6
+
+[[preset]]
+name = "Low Growl Drift Wave"
+tags = { type = ["sweep", "vocal"], genre = ["cinematic"], character = ["wandering"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 3.0
+grid = 4.0
+smoothing = 833.0
+seed = 515.0
+filter1_mod_depth = 2.0
+cutoff = 2207.0
+resonance = 30.0
+output = 1.0
+
+[[preset]]
+name = "Wild Tone Underwater"
+tags = { type = ["tone", "drums"], genre = ["lo-fi"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 150.0
+resonance = 20.0
+drive = 0.0
+output = 3.9
+
+[[preset]]
+name = "Warm Tone Behind Wall"
+tags = { type = ["tone", "drum bus"], genre = ["boom bap"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 194.0
+resonance = 45.0
+drive = 4.0
+output = -1.3
+
+[[preset]]
+name = "Soft Warm Tone Next Room"
+tags = { type = ["tone", "synth"], genre = ["jazz"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 250.0
+resonance = 65.0
+drive = 8.0
+output = -4.8
+
+[[preset]]
+name = "Clean Tone Blanket"
+tags = { type = ["tone", "bass"], genre = ["soul"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 324.0
+resonance = 35.0
+drive = 0.0
+output = -1.8
+
+[[preset]]
+name = "Ladder Tone Muffled"
+tags = { type = ["tone", "keys"], genre = ["lo-fi"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 418.0
+resonance = 20.0
+drive = 4.0
+output = -1.9
+
+[[preset]]
+name = "Diode Tone Smoky"
+tags = { type = ["tone", "guitar"], genre = ["boom bap"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 540.0
+resonance = 45.0
+drive = 8.0
+output = -4.7
+
+[[preset]]
+name = "Smooth State Tone Felt"
+tags = { type = ["tone", "vocal"], genre = ["jazz"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 698.0
+resonance = 65.0
+drive = 0.0
+
+[[preset]]
+name = "Creamy Tone Dull"
+tags = { type = ["tone", "loop"], genre = ["soul"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 901.0
+resonance = 35.0
+drive = 4.0
+output = -3.8
+
+[[preset]]
+name = "Overdrive Tone Velvet"
+tags = { type = ["tone", "drums"], genre = ["lo-fi"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1165.0
+resonance = 20.0
+drive = 8.0
+output = -2.5
+
+[[preset]]
+name = "Whistle Tone Round"
+tags = { type = ["tone", "drum bus"], genre = ["boom bap"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1505.0
+resonance = 45.0
+drive = 0.0
+output = 3.9
+
+[[preset]]
+name = "Low Growl Tone Mellow"
+tags = { type = ["tone", "synth"], genre = ["jazz"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1944.0
+resonance = 65.0
+drive = 4.0
+output = -2.6
+
+[[preset]]
+name = "Wild Tone Shaded"
+tags = { type = ["tone", "bass"], genre = ["soul"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 2512.0
+resonance = 35.0
+drive = 8.0
+output = -2.3
+
+[[preset]]
+name = "Warm Tone Warm Top"
+tags = { type = ["tone", "keys"], genre = ["lo-fi"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 3246.0
+resonance = 20.0
+drive = 0.0
+output = 2.8
+
+[[preset]]
+name = "Soft Warm Tone Rolled"
+tags = { type = ["tone", "guitar"], genre = ["boom bap"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 4193.0
+resonance = 45.0
+drive = 4.0
+
+[[preset]]
+name = "Clean Tone Soft Top"
+tags = { type = ["tone", "vocal"], genre = ["jazz"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 5418.0
+resonance = 65.0
+drive = 8.0
+output = -8.7
+
+[[preset]]
+name = "Ladder Tone Darkened"
+tags = { type = ["tone", "loop"], genre = ["soul"], character = ["dark"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 7000.0
+resonance = 35.0
+drive = 0.0
+output = 3.0
+
+[[preset]]
+name = "Diode Thin Lean"
+tags = { type = ["tone", "drum bus"], genre = ["pop"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 80.0
+resonance = 10.0
+output = -3.3
+
+[[preset]]
+name = "Smooth State Thin Light"
+tags = { type = ["tone", "synth"], genre = ["rock"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 105.0
+resonance = 35.0
+output = -5.8
+
+[[preset]]
+name = "Creamy Thin Breezy"
+tags = { type = ["tone", "bass"], genre = ["indie"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 139.0
+resonance = 55.0
+output = -2.7
+
+[[preset]]
+name = "Overdrive Thin Crisp"
+tags = { type = ["tone", "keys"], genre = ["edm"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 183.0
+resonance = 25.0
+output = 4.8
+
+[[preset]]
+name = "Whistle Thin Lifted"
+tags = { type = ["tone", "guitar"], genre = ["pop"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 241.0
+resonance = 10.0
+output = 7.3
+
+[[preset]]
+name = "Low Growl Thin Bright"
+tags = { type = ["tone", "vocal"], genre = ["rock"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 317.0
+resonance = 35.0
+output = 2.0
+
+[[preset]]
+name = "Wild Thin Kickless"
+tags = { type = ["tone", "loop"], genre = ["indie"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 418.0
+resonance = 55.0
+output = 1.6
+
+[[preset]]
+name = "Warm Thin Skinny"
+tags = { type = ["tone", "drums"], genre = ["edm"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 551.0
+resonance = 25.0
+output = 5.7
+
+[[preset]]
+name = "Soft Warm Thin Tight Low"
+tags = { type = ["tone", "drum bus"], genre = ["pop"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 726.0
+resonance = 10.0
+output = 7.9
+
+[[preset]]
+name = "Clean Thin Top Only"
+tags = { type = ["tone", "synth"], genre = ["rock"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 956.0
+resonance = 35.0
+output = 8.1
+
+[[preset]]
+name = "Ladder Thin Sizzle"
+tags = { type = ["tone", "bass"], genre = ["indie"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1260.0
+resonance = 55.0
+output = 2.0
+
+[[preset]]
+name = "Diode Thin Clear"
+tags = { type = ["tone", "keys"], genre = ["edm"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1660.0
+resonance = 25.0
+output = 4.4
+
+[[preset]]
+name = "Smooth State Thin Brittle"
+tags = { type = ["tone", "guitar"], genre = ["pop"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 2187.0
+resonance = 10.0
+output = 7.0
+
+[[preset]]
+name = "Creamy Thin Hollow"
+tags = { type = ["tone", "vocal"], genre = ["rock"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 2881.0
+resonance = 35.0
+output = 7.0
+
+[[preset]]
+name = "Overdrive Thin Glass"
+tags = { type = ["tone", "loop"], genre = ["indie"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 3795.0
+resonance = 55.0
+output = 6.4
+
+[[preset]]
+name = "Whistle Thin Pinpoint"
+tags = { type = ["tone", "drums"], genre = ["edm"], character = ["thin"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 2.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 5000.0
+resonance = 25.0
+output = 11.0
+
+[[preset]]
+name = "Low Growl Speaker Phone"
+tags = { type = ["lo-fi", "synth"], genre = ["lo-fi"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 700.0
+resonance = 20.0
+drive = 6.0
+filter1_character = 5.0
+output = 6.3
+
+[[preset]]
+name = "Wild Speaker Radio"
+tags = { type = ["lo-fi", "bass"], genre = ["hip-hop"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1337.0
+resonance = 35.0
+drive = 12.0
+filter1_character = 2.0
+
+[[preset]]
+name = "Warm Speaker Megaphone"
+tags = { type = ["lo-fi", "keys"], genre = ["indie"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 2553.0
+resonance = 50.0
+drive = 18.0
+filter1_character = 6.0
+output = -10.0
+
+[[preset]]
+name = "Soft Warm Speaker Walkie"
+tags = { type = ["lo-fi", "guitar"], genre = ["trip-hop"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1111.0
+resonance = 10.0
+drive = 9.0
+filter1_character = 3.0
+output = 9.2
+
+[[preset]]
+name = "Clean Speaker Intercom"
+tags = { type = ["lo-fi", "vocal"], genre = ["lo-fi"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 2122.0
+resonance = 20.0
+drive = 6.0
+filter1_character = 7.0
+output = 13.4
+
+[[preset]]
+name = "Ladder Speaker Transistor"
+tags = { type = ["lo-fi", "loop"], genre = ["hip-hop"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 924.0
+resonance = 35.0
+drive = 12.0
+filter1_character = 5.0
+output = 2.5
+
+[[preset]]
+name = "Diode Speaker Gramophone"
+tags = { type = ["lo-fi", "drums"], genre = ["indie"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1764.0
+resonance = 50.0
+drive = 18.0
+filter1_character = 2.0
+output = -9.9
+
+[[preset]]
+name = "Smooth State Speaker Cheap"
+tags = { type = ["lo-fi", "drum bus"], genre = ["trip-hop"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 768.0
+resonance = 10.0
+drive = 9.0
+filter1_character = 6.0
+output = 14.2
+
+[[preset]]
+name = "Creamy Speaker Laptop"
+tags = { type = ["lo-fi", "synth"], genre = ["lo-fi"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1466.0
+resonance = 20.0
+drive = 6.0
+filter1_character = 3.0
+output = 14.1
+
+[[preset]]
+name = "Overdrive Speaker Tin Can"
+tags = { type = ["lo-fi", "bass"], genre = ["hip-hop"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 2800.0
+resonance = 35.0
+drive = 12.0
+filter1_character = 7.0
+output = 3.7
+
+[[preset]]
+name = "Whistle Speaker Old Record"
+tags = { type = ["lo-fi", "keys"], genre = ["indie"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1219.0
+resonance = 50.0
+drive = 18.0
+filter1_character = 5.0
+output = -6.1
+
+[[preset]]
+name = "Low Growl Speaker Drive-In"
+tags = { type = ["lo-fi", "guitar"], genre = ["trip-hop"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 2327.0
+resonance = 10.0
+drive = 9.0
+filter1_character = 2.0
+output = 1.3
+
+[[preset]]
+name = "Wild Speaker AM Band"
+tags = { type = ["lo-fi", "vocal"], genre = ["lo-fi"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1013.0
+resonance = 20.0
+drive = 6.0
+filter1_character = 6.0
+output = 9.0
+
+[[preset]]
+name = "Warm Speaker Pocket"
+tags = { type = ["lo-fi", "loop"], genre = ["hip-hop"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1935.0
+resonance = 35.0
+drive = 12.0
+filter1_character = 3.0
+output = -1.6
+
+[[preset]]
+name = "Soft Warm Speaker Boombox"
+tags = { type = ["lo-fi", "drums"], genre = ["indie"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 842.0
+resonance = 50.0
+drive = 18.0
+filter1_character = 7.0
+output = 10.9
+
+[[preset]]
+name = "Clean Speaker Payphone"
+tags = { type = ["lo-fi", "drum bus"], genre = ["trip-hop"], character = ["lo-fi"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 1.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+cutoff = 1608.0
+resonance = 10.0
+drive = 9.0
+filter1_character = 5.0
+output = 8.9
+
+[[preset]]
+name = "Ladder Notch Carve"
+tags = { type = ["tone", "bass"], genre = ["psychedelic"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.05
+filter1_mod_depth = 0.0
+cutoff = 200.0
+resonance = 20.0
+output = -7.1
+
+[[preset]]
+name = "Diode Notch Scoop"
+tags = { type = ["tone", "keys"], genre = ["house"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.1
+filter1_mod_depth = 1.5
+cutoff = 621.0
+resonance = 40.0
+output = -11.0
+
+[[preset]]
+name = "Smooth State Notch Gap"
+tags = { type = ["tone", "guitar"], genre = ["indie"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.2
+filter1_mod_depth = 2.0
+cutoff = 1931.0
+resonance = 60.0
+
+[[preset]]
+name = "Creamy Notch Hole"
+tags = { type = ["tone", "vocal"], genre = ["experimental"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.4
+filter1_mod_depth = 1.0
+cutoff = 6000.0
+resonance = 20.0
+
+[[preset]]
+name = "Overdrive Notch Pocket Cut"
+tags = { type = ["tone", "loop"], genre = ["psychedelic"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.05
+filter1_mod_depth = 0.0
+cutoff = 495.0
+resonance = 40.0
+
+[[preset]]
+name = "Whistle Notch Valley"
+tags = { type = ["tone", "drums"], genre = ["house"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.1
+filter1_mod_depth = 2.0
+cutoff = 1539.0
+resonance = 60.0
+output = -1.3
+
+[[preset]]
+name = "Low Growl Notch Hollow Out"
+tags = { type = ["tone", "drum bus"], genre = ["indie"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.2
+filter1_mod_depth = 1.0
+cutoff = 4783.0
+resonance = 20.0
+
+[[preset]]
+name = "Wild Notch Dent"
+tags = { type = ["tone", "synth"], genre = ["experimental"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.4
+filter1_mod_depth = 1.5
+cutoff = 395.0
+resonance = 40.0
+output = -1.3
+
+[[preset]]
+name = "Warm Notch Cleft"
+tags = { type = ["tone", "bass"], genre = ["psychedelic"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.05
+filter1_mod_depth = 0.0
+cutoff = 1227.0
+resonance = 60.0
+
+[[preset]]
+name = "Soft Warm Notch Groove"
+tags = { type = ["tone", "keys"], genre = ["house"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.1
+filter1_mod_depth = 1.0
+cutoff = 3812.0
+resonance = 20.0
+output = 1.8
+
+[[preset]]
+name = "Clean Notch Slot"
+tags = { type = ["tone", "guitar"], genre = ["indie"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.2
+filter1_mod_depth = 1.5
+cutoff = 315.0
+resonance = 40.0
+output = 1.8
+
+[[preset]]
+name = "Ladder Notch Trench"
+tags = { type = ["tone", "vocal"], genre = ["experimental"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.4
+filter1_mod_depth = 2.0
+cutoff = 978.0
+resonance = 60.0
+output = -7.5
+
+[[preset]]
+name = "Diode Notch Bite"
+tags = { type = ["tone", "loop"], genre = ["psychedelic"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.05
+filter1_mod_depth = 0.0
+cutoff = 3039.0
+resonance = 20.0
+
+[[preset]]
+name = "Smooth State Notch Crease"
+tags = { type = ["tone", "drums"], genre = ["house"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.1
+filter1_mod_depth = 1.5
+cutoff = 251.0
+resonance = 40.0
+
+[[preset]]
+name = "Creamy Notch Rift"
+tags = { type = ["tone", "drum bus"], genre = ["indie"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.2
+filter1_mod_depth = 2.0
+cutoff = 780.0
+resonance = 60.0
+output = 0.5
+
+[[preset]]
+name = "Overdrive Notch Notch Slow"
+tags = { type = ["tone", "synth"], genre = ["experimental"], character = ["hollow"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 3.0
+mod_source = 0.0
+lfo_rate = 0.4
+filter1_mod_depth = 1.0
+cutoff = 2422.0
+resonance = 20.0
+output = 1.9
+
+[[preset]]
+name = "Whistle Band Narrow"
+tags = { type = ["lo-fi", "keys"], genre = ["downtempo"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 100.0
+resonance = 20.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 0.0
+filter2_frequency = 1500.0
+filter2_resonance = 30.0
+filter2_mod_depth = 1.5
+output = 5.4
+
+[[preset]]
+name = "Low Growl Band Breath"
+tags = { type = ["lo-fi", "guitar"], genre = ["trip-hop"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 155.0
+resonance = 40.0
+filter1_mod_depth = 0.0
+mod_source = 1.0
+lfo_rate = 0.25
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 1.0
+filter2_frequency = 2726.0
+filter2_resonance = 55.0
+filter2_mod_depth = 2.5
+
+[[preset]]
+name = "Wild Band Squeeze"
+tags = { type = ["lo-fi", "vocal"], genre = ["house"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 241.0
+resonance = 20.0
+filter1_mod_depth = 0.0
+mod_source = 3.0
+lfo_rate = 0.5
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 2.0
+filter2_frequency = 4953.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.0
+output = 3.1
+
+[[preset]]
+name = "Warm Band Pinch"
+tags = { type = ["lo-fi", "loop"], genre = ["garage"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 374.0
+resonance = 40.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 3.0
+filter2_frequency = 9000.0
+filter2_resonance = 30.0
+filter2_mod_depth = 1.5
+output = 2.5
+
+[[preset]]
+name = "Soft Warm Band Corridor"
+tags = { type = ["lo-fi", "drums"], genre = ["downtempo"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 580.0
+resonance = 20.0
+filter1_mod_depth = 0.0
+mod_source = 1.0
+lfo_rate = 0.25
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 4.0
+filter2_frequency = 2419.0
+filter2_resonance = 55.0
+filter2_mod_depth = 2.5
+output = 7.3
+
+[[preset]]
+name = "Clean Band Window"
+tags = { type = ["lo-fi", "drum bus"], genre = ["trip-hop"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 900.0
+resonance = 40.0
+filter1_mod_depth = 0.0
+mod_source = 3.0
+lfo_rate = 0.5
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 5.0
+filter2_frequency = 4395.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.0
+output = 9.8
+
+[[preset]]
+name = "Ladder Band Keyhole"
+tags = { type = ["lo-fi", "synth"], genre = ["house"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 134.0
+resonance = 20.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 6.0
+filter2_frequency = 7987.0
+filter2_resonance = 30.0
+filter2_mod_depth = 1.5
+output = -3.8
+
+[[preset]]
+name = "Diode Band Funnel"
+tags = { type = ["lo-fi", "bass"], genre = ["garage"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 208.0
+resonance = 40.0
+filter1_mod_depth = 0.0
+mod_source = 1.0
+lfo_rate = 0.25
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 7.0
+filter2_frequency = 2146.0
+filter2_resonance = 55.0
+filter2_mod_depth = 2.5
+output = -2.8
+
+[[preset]]
+name = "Smooth State Band Strait"
+tags = { type = ["lo-fi", "keys"], genre = ["downtempo"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 323.0
+resonance = 20.0
+filter1_mod_depth = 0.0
+mod_source = 3.0
+lfo_rate = 0.5
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 8.0
+filter2_frequency = 3900.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.0
+output = 6.3
+
+[[preset]]
+name = "Creamy Band Channel"
+tags = { type = ["lo-fi", "guitar"], genre = ["trip-hop"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 501.0
+resonance = 40.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 9.0
+filter2_frequency = 7087.0
+filter2_resonance = 30.0
+filter2_mod_depth = 1.5
+output = 9.5
+
+[[preset]]
+name = "Overdrive Band Slit"
+tags = { type = ["lo-fi", "vocal"], genre = ["house"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 777.0
+resonance = 20.0
+filter1_mod_depth = 0.0
+mod_source = 1.0
+lfo_rate = 0.25
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 10.0
+filter2_frequency = 1905.0
+filter2_resonance = 55.0
+filter2_mod_depth = 2.5
+output = 3.7
+
+[[preset]]
+name = "Whistle Band Tunnel"
+tags = { type = ["lo-fi", "loop"], genre = ["garage"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 116.0
+resonance = 40.0
+filter1_mod_depth = 0.0
+mod_source = 3.0
+lfo_rate = 0.5
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 0.0
+filter2_frequency = 3461.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.0
+output = 3.7
+
+[[preset]]
+name = "Low Growl Band Waist"
+tags = { type = ["lo-fi", "drums"], genre = ["downtempo"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 180.0
+resonance = 20.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 1.0
+filter2_frequency = 6289.0
+filter2_resonance = 30.0
+filter2_mod_depth = 1.5
+output = 4.7
+
+[[preset]]
+name = "Wild Band Lane"
+tags = { type = ["lo-fi", "drum bus"], genre = ["trip-hop"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 279.0
+resonance = 40.0
+filter1_mod_depth = 0.0
+mod_source = 1.0
+lfo_rate = 0.25
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 2.0
+filter2_frequency = 1690.0
+filter2_resonance = 55.0
+filter2_mod_depth = 2.5
+output = -0.6
+
+[[preset]]
+name = "Warm Band Gully"
+tags = { type = ["lo-fi", "synth"], genre = ["house"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 433.0
+resonance = 20.0
+filter1_mod_depth = 0.0
+mod_source = 3.0
+lfo_rate = 0.5
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 3.0
+filter2_frequency = 3072.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.0
+output = 6.5
+
+[[preset]]
+name = "Soft Warm Band Seam"
+tags = { type = ["lo-fi", "bass"], genre = ["garage"], character = ["breathing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Resonance", param = "resonance" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 0.0
+cutoff = 671.0
+resonance = 40.0
+filter1_mod_depth = 0.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter2_shape = 0.0
+filter2_style = 4.0
+filter2_frequency = 5581.0
+filter2_resonance = 30.0
+filter2_mod_depth = 1.5
+output = 6.7
+
+[[preset]]
+name = "Clean Vowel Ah"
+tags = { type = ["vocal", "guitar"], genre = ["funk"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 800.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 1200.0
+filter2_resonance = 70.0
+mod_source = 0.0
+lfo_rate = 0.5
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.0
+filter2_mod_depth = 0.0
+drive = 0.0
+output = 12.5
+
+[[preset]]
+name = "Ladder Vowel Ee"
+tags = { type = ["vocal", "vocal"], genre = ["electro"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 300.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 2300.0
+filter2_resonance = 70.0
+mod_source = 0.0
+lfo_rate = 1.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.0
+filter2_mod_depth = 0.0
+drive = 6.0
+
+[[preset]]
+name = "Diode Vowel Oh"
+tags = { type = ["vocal", "loop"], genre = ["dubstep"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 500.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 900.0
+filter2_resonance = 70.0
+mod_source = 0.0
+lfo_rate = 2.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.0
+filter2_mod_depth = 0.0
+drive = 0.0
+output = 9.6
+
+[[preset]]
+name = "Smooth State Vowel Oo"
+tags = { type = ["vocal", "drums"], genre = ["pop"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 320.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 800.0
+filter2_resonance = 70.0
+mod_source = 0.0
+lfo_rate = 0.5
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.0
+filter2_mod_depth = 0.0
+drive = 6.0
+output = -9.9
+
+[[preset]]
+name = "Creamy Vowel Eh"
+tags = { type = ["vocal", "drum bus"], genre = ["funk"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 500.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 1900.0
+filter2_resonance = 70.0
+mod_source = 0.0
+lfo_rate = 1.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.0
+filter2_mod_depth = 0.0
+drive = 0.0
+output = 6.4
+
+[[preset]]
+name = "Overdrive Vowel Ah To Ee"
+tags = { type = ["vocal", "synth"], genre = ["electro"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 650.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 1600.0
+filter2_resonance = 70.0
+mod_source = 1.0
+lfo_rate = 2.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.5
+filter2_mod_depth = 0.8
+drive = 6.0
+output = 0.6
+
+[[preset]]
+name = "Whistle Vowel Oh To Ah"
+tags = { type = ["vocal", "bass"], genre = ["dubstep"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 600.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 1000.0
+filter2_resonance = 70.0
+mod_source = 6.0
+lfo_rate = 0.5
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.7
+filter2_mod_depth = 1.0
+drive = 0.0
+output = 5.4
+
+[[preset]]
+name = "Low Growl Vowel Ee To Oo"
+tags = { type = ["vocal", "keys"], genre = ["pop"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 310.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 1500.0
+filter2_resonance = 70.0
+mod_source = 3.0
+lfo_rate = 1.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 1.0
+filter2_mod_depth = 1.3
+drive = 6.0
+output = -9.9
+
+[[preset]]
+name = "Wild Vowel Talking"
+tags = { type = ["vocal", "guitar"], genre = ["funk"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 550.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 1400.0
+filter2_resonance = 70.0
+mod_source = 0.0
+lfo_rate = 2.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.5
+filter2_mod_depth = 0.8
+drive = 0.0
+output = 4.5
+
+[[preset]]
+name = "Warm Vowel Yawning"
+tags = { type = ["vocal", "vocal"], genre = ["electro"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 700.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 1100.0
+filter2_resonance = 70.0
+mod_source = 1.0
+lfo_rate = 0.5
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.7
+filter2_mod_depth = 1.0
+drive = 6.0
+output = 0.5
+
+[[preset]]
+name = "Soft Warm Vowel Whisper Ah"
+tags = { type = ["vocal", "loop"], genre = ["dubstep"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 850.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 1250.0
+filter2_resonance = 70.0
+mod_source = 6.0
+lfo_rate = 1.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 1.0
+filter2_mod_depth = 1.3
+drive = 0.0
+output = 5.2
+
+[[preset]]
+name = "Clean Vowel Wow"
+tags = { type = ["vocal", "drums"], genre = ["pop"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 450.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 950.0
+filter2_resonance = 70.0
+mod_source = 3.0
+lfo_rate = 2.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.5
+filter2_mod_depth = 0.8
+drive = 6.0
+output = 3.7
+
+[[preset]]
+name = "Ladder Vowel Yeah"
+tags = { type = ["vocal", "drum bus"], genre = ["funk"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 550.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 1800.0
+filter2_resonance = 70.0
+mod_source = 0.0
+lfo_rate = 0.5
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.7
+filter2_mod_depth = 1.0
+drive = 0.0
+output = 4.0
+
+[[preset]]
+name = "Diode Vowel Ay"
+tags = { type = ["vocal", "synth"], genre = ["electro"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 600.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 2000.0
+filter2_resonance = 70.0
+mod_source = 1.0
+lfo_rate = 1.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 1.0
+filter2_mod_depth = 1.3
+drive = 6.0
+output = 1.2
+
+[[preset]]
+name = "Smooth State Vowel Aw"
+tags = { type = ["vocal", "bass"], genre = ["dubstep"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 600.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 850.0
+filter2_resonance = 70.0
+mod_source = 6.0
+lfo_rate = 2.0
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.5
+filter2_mod_depth = 0.8
+drive = 0.0
+output = 8.2
+
+[[preset]]
+name = "Creamy Vowel Ih"
+tags = { type = ["vocal", "keys"], genre = ["pop"], character = ["talking"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+cutoff = 400.0
+resonance = 70.0
+filter2_shape = 1.0
+filter2_style = 2.0
+filter2_frequency = 2000.0
+filter2_resonance = 70.0
+mod_source = 3.0
+lfo_rate = 0.5
+grid = 1.0
+steps = 8.0
+smoothing = 120.0
+filter1_mod_depth = 0.7
+filter2_mod_depth = 1.0
+drive = 6.0
+
+[[preset]]
+name = "Overdrive Split Apart"
+tags = { type = ["stereo", "vocal"], genre = ["dream pop"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 0.0
+lfo_rate = 0.2
+grid = 1.0
+smoothing = 200.0
+cutoff = 400.0
+resonance = 30.0
+filter1_mod_depth = 2.0
+filter2_shape = 0.0
+filter2_style = 3.0
+filter2_frequency = 600.0
+filter2_resonance = 30.0
+filter2_mod_depth = 2.0
+output = 1.0
+
+[[preset]]
+name = "Whistle Split Crossing"
+tags = { type = ["stereo", "loop"], genre = ["electronic"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 1.0
+lfo_rate = 0.4
+grid = 2.0
+smoothing = 200.0
+cutoff = 783.0
+resonance = 50.0
+filter1_mod_depth = 3.0
+filter2_shape = 1.0
+filter2_style = 4.0
+filter2_frequency = 1454.0
+filter2_resonance = 50.0
+filter2_mod_depth = 3.0
+output = -2.7
+
+[[preset]]
+name = "Low Growl Split Seesaw"
+tags = { type = ["stereo", "drums"], genre = ["cinematic"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 2.0
+mod_phase = 1.0
+mod_source = 0.0
+lfo_rate = 0.8
+grid = 1.0
+smoothing = 200.0
+cutoff = 1533.0
+resonance = 40.0
+filter1_mod_depth = 2.5
+filter2_shape = 0.0
+filter2_style = 5.0
+filter2_frequency = 3525.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.5
+
+[[preset]]
+name = "Wild Split Ping"
+tags = { type = ["stereo", "drum bus"], genre = ["house"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 3.0
+lfo_rate = 0.2
+grid = 2.0
+smoothing = 200.0
+cutoff = 3000.0
+resonance = 30.0
+filter1_mod_depth = 2.0
+filter2_shape = 2.0
+filter2_style = 6.0
+filter2_frequency = 1129.0
+filter2_resonance = 30.0
+filter2_mod_depth = 2.0
+output = 4.7
+
+[[preset]]
+name = "Warm Split Opposite"
+tags = { type = ["stereo", "synth"], genre = ["dream pop"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 0.0
+lfo_rate = 0.4
+grid = 1.0
+smoothing = 200.0
+cutoff = 685.0
+resonance = 50.0
+filter1_mod_depth = 3.0
+filter2_shape = 0.0
+filter2_style = 7.0
+filter2_frequency = 2737.0
+filter2_resonance = 50.0
+filter2_mod_depth = 3.0
+output = 2.9
+
+[[preset]]
+name = "Soft Warm Split Mirror"
+tags = { type = ["stereo", "bass"], genre = ["electronic"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 2.0
+mod_phase = 1.0
+mod_source = 1.0
+lfo_rate = 0.8
+grid = 2.0
+smoothing = 200.0
+cutoff = 1340.0
+resonance = 40.0
+filter1_mod_depth = 2.5
+filter2_shape = 1.0
+filter2_style = 8.0
+filter2_frequency = 877.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.5
+output = 1.8
+
+[[preset]]
+name = "Clean Split Tug"
+tags = { type = ["stereo", "keys"], genre = ["cinematic"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 0.0
+lfo_rate = 0.2
+grid = 1.0
+smoothing = 200.0
+cutoff = 2623.0
+resonance = 30.0
+filter1_mod_depth = 2.0
+filter2_shape = 0.0
+filter2_style = 9.0
+filter2_frequency = 2125.0
+filter2_resonance = 30.0
+filter2_mod_depth = 2.0
+output = 1.3
+
+[[preset]]
+name = "Ladder Split Swing"
+tags = { type = ["stereo", "guitar"], genre = ["house"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 3.0
+lfo_rate = 0.4
+grid = 2.0
+smoothing = 200.0
+cutoff = 599.0
+resonance = 50.0
+filter1_mod_depth = 3.0
+filter2_shape = 2.0
+filter2_style = 10.0
+filter2_frequency = 681.0
+filter2_resonance = 50.0
+filter2_mod_depth = 3.0
+output = 1.0
+
+[[preset]]
+name = "Diode Split Sides"
+tags = { type = ["stereo", "vocal"], genre = ["dream pop"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 2.0
+mod_phase = 1.0
+mod_source = 0.0
+lfo_rate = 0.8
+grid = 1.0
+smoothing = 200.0
+cutoff = 1172.0
+resonance = 40.0
+filter1_mod_depth = 2.5
+filter2_shape = 0.0
+filter2_style = 0.0
+filter2_frequency = 1650.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.5
+output = 2.3
+
+[[preset]]
+name = "Smooth State Split Weave"
+tags = { type = ["stereo", "loop"], genre = ["electronic"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 1.0
+lfo_rate = 0.2
+grid = 2.0
+smoothing = 200.0
+cutoff = 2293.0
+resonance = 30.0
+filter1_mod_depth = 2.0
+filter2_shape = 1.0
+filter2_style = 1.0
+filter2_frequency = 4000.0
+filter2_resonance = 30.0
+filter2_mod_depth = 2.0
+output = 6.9
+
+[[preset]]
+name = "Creamy Split Diverge"
+tags = { type = ["stereo", "drums"], genre = ["cinematic"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 0.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 0.0
+lfo_rate = 0.4
+grid = 1.0
+smoothing = 200.0
+cutoff = 523.0
+resonance = 50.0
+filter1_mod_depth = 3.0
+filter2_shape = 0.0
+filter2_style = 2.0
+filter2_frequency = 1281.0
+filter2_resonance = 50.0
+filter2_mod_depth = 3.0
+output = -1.0
+
+[[preset]]
+name = "Overdrive Split Echo Sides"
+tags = { type = ["stereo", "drum bus"], genre = ["house"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 2.0
+mod_phase = 1.0
+mod_source = 3.0
+lfo_rate = 0.8
+grid = 2.0
+smoothing = 200.0
+cutoff = 1024.0
+resonance = 40.0
+filter1_mod_depth = 2.5
+filter2_shape = 2.0
+filter2_style = 3.0
+filter2_frequency = 3106.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.5
+output = 5.0
+
+[[preset]]
+name = "Whistle Split Halves"
+tags = { type = ["stereo", "synth"], genre = ["dream pop"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 0.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 0.0
+lfo_rate = 0.2
+grid = 1.0
+smoothing = 200.0
+cutoff = 2005.0
+resonance = 30.0
+filter1_mod_depth = 2.0
+filter2_shape = 0.0
+filter2_style = 4.0
+filter2_frequency = 995.0
+filter2_resonance = 30.0
+filter2_mod_depth = 2.0
+output = 3.4
+
+[[preset]]
+name = "Low Growl Split Facing"
+tags = { type = ["stereo", "bass"], genre = ["electronic"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 1.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 1.0
+lfo_rate = 0.4
+grid = 2.0
+smoothing = 200.0
+cutoff = 458.0
+resonance = 50.0
+filter1_mod_depth = 3.0
+filter2_shape = 1.0
+filter2_style = 5.0
+filter2_frequency = 2412.0
+filter2_resonance = 50.0
+filter2_mod_depth = 3.0
+output = -2.6
+
+[[preset]]
+name = "Wild Split Counter"
+tags = { type = ["stereo", "keys"], genre = ["cinematic"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 0.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 2.0
+mod_phase = 1.0
+mod_source = 0.0
+lfo_rate = 0.8
+grid = 1.0
+smoothing = 200.0
+cutoff = 896.0
+resonance = 40.0
+filter1_mod_depth = 2.5
+filter2_shape = 0.0
+filter2_style = 6.0
+filter2_frequency = 773.0
+filter2_resonance = 40.0
+filter2_mod_depth = 2.5
+output = 2.7
+
+[[preset]]
+name = "Warm Split Balance"
+tags = { type = ["stereo", "guitar"], genre = ["house"], character = ["wide"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Filter 2 Frequency", param = "filter2_frequency" }, { label = "Mod Depth", param = "filter1_mod_depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 2.0
+filter_count = 1.0
+routing = 1.0
+channel_split = 1.0
+mod_phase = 1.0
+mod_source = 3.0
+lfo_rate = 0.2
+grid = 2.0
+smoothing = 200.0
+cutoff = 1753.0
+resonance = 30.0
+filter1_mod_depth = 2.0
+filter2_shape = 2.0
+filter2_style = 7.0
+filter2_frequency = 1873.0
+filter2_resonance = 30.0
+filter2_mod_depth = 2.0
+output = 6.3
+
+[[preset]]
+name = "Soft Warm Sing Whistle Tone"
+tags = { type = ["resonant", "loop"], genre = ["experimental"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_rate = 0.05
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 1.0
+cutoff = 180.0
+resonance = 88.0
+mix = 60.0
+output = 2.2
+
+[[preset]]
+name = "Clean Sing Siren"
+tags = { type = ["resonant", "drums"], genre = ["acid house"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 2.0
+cutoff = 603.0
+resonance = 92.0
+mix = 80.0
+output = -7.0
+
+[[preset]]
+name = "Ladder Sing Ring"
+tags = { type = ["resonant", "drum bus"], genre = ["industrial"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+lfo_rate = 0.3
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 0.5
+cutoff = 2019.0
+resonance = 95.0
+mix = 100.0
+output = -5.8
+
+[[preset]]
+name = "Diode Sing Laser"
+tags = { type = ["resonant", "synth"], genre = ["ambient"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 3.0
+lfo_rate = 1.5
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 1.5
+cutoff = 427.0
+resonance = 85.0
+mix = 60.0
+output = 8.2
+
+[[preset]]
+name = "Smooth State Sing Moan"
+tags = { type = ["resonant", "bass"], genre = ["experimental"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_rate = 0.05
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 1.0
+cutoff = 1430.0
+resonance = 88.0
+mix = 80.0
+output = -0.9
+
+[[preset]]
+name = "Creamy Sing Cry"
+tags = { type = ["resonant", "keys"], genre = ["acid house"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 1.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 2.0
+cutoff = 302.0
+resonance = 92.0
+mix = 100.0
+output = -1.9
+
+[[preset]]
+name = "Overdrive Sing Whine"
+tags = { type = ["resonant", "guitar"], genre = ["industrial"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 2.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+lfo_rate = 0.3
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 0.5
+cutoff = 1012.0
+resonance = 95.0
+mix = 60.0
+output = 3.5
+
+[[preset]]
+name = "Whistle Sing Howl"
+tags = { type = ["resonant", "vocal"], genre = ["ambient"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 3.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 3.0
+lfo_rate = 1.5
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 1.5
+cutoff = 214.0
+resonance = 85.0
+mix = 80.0
+output = -12.3
+
+[[preset]]
+name = "Low Growl Sing Hum"
+tags = { type = ["resonant", "loop"], genre = ["experimental"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 4.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_rate = 0.05
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 1.0
+cutoff = 717.0
+resonance = 88.0
+mix = 100.0
+
+[[preset]]
+name = "Wild Sing Chime"
+tags = { type = ["resonant", "drums"], genre = ["acid house"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 5.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 2.0
+cutoff = 2400.0
+resonance = 92.0
+mix = 60.0
+output = -18.7
+
+[[preset]]
+name = "Warm Sing Glide"
+tags = { type = ["resonant", "drum bus"], genre = ["industrial"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 6.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+lfo_rate = 0.3
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 0.5
+cutoff = 507.0
+resonance = 95.0
+mix = 80.0
+output = 2.0
+
+[[preset]]
+name = "Soft Warm Sing Sweep Tone"
+tags = { type = ["resonant", "synth"], genre = ["ambient"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 7.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 3.0
+lfo_rate = 1.5
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 1.5
+cutoff = 1699.0
+resonance = 85.0
+mix = 100.0
+output = -3.6
+
+[[preset]]
+name = "Clean Sing Beam"
+tags = { type = ["resonant", "bass"], genre = ["experimental"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 8.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 0.0
+lfo_rate = 0.05
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 1.0
+cutoff = 359.0
+resonance = 88.0
+mix = 60.0
+
+[[preset]]
+name = "Ladder Sing Kettle"
+tags = { type = ["resonant", "keys"], genre = ["acid house"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 0.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 0.0
+lfo_rate = 0.1
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 2.0
+cutoff = 1203.0
+resonance = 92.0
+mix = 80.0
+output = -1.2
+
+[[preset]]
+name = "Diode Sing Call"
+tags = { type = ["resonant", "guitar"], genre = ["industrial"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 1.0
+filter1_shape = 0.0
+mode = 0.0
+mod_source = 1.0
+lfo_rate = 0.3
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 0.5
+cutoff = 254.0
+resonance = 95.0
+mix = 100.0
+output = -4.7
+
+[[preset]]
+name = "Smooth State Sing Choir Tone"
+tags = { type = ["resonant", "vocal"], genre = ["ambient"], character = ["singing"] }
+macros = [{ label = "Cutoff", param = "cutoff" }, { label = "Resonance", param = "resonance" }, { label = "LFO Rate", param = "lfo_rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+filter1_style = 0.0
+topology = 2.0
+filter1_shape = 0.0
+mode = 1.0
+mod_source = 3.0
+lfo_rate = 1.5
+grid = 1.0
+smoothing = 300.0
+filter1_mod_depth = 1.5
+cutoff = 852.0
+resonance = 85.0
+mix = 60.0
+output = 12.6

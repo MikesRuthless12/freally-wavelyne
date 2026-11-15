@@ -1,0 +1,4077 @@
+# ⛔ Wavelyne Pitch Delay's factory library (TASK-653; the gate: TASK-604, crate::factory::gate). Its bar (201) is counted: see the register's crystallizer row.
+# ⚠ Written by scripts/presets/m13b-libraries.mjs from its table in scripts/presets/m13b/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "pitch_delay"
+category = "vocal"
+
+[[preset]]
+name = "Two Down Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["cinematic", "ambient"], character = ["deep"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 5.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = -24.0
+output = 6.1
+
+[[preset]]
+name = "Two Down Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["cinematic", "ambient"], character = ["deep"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = -24.0
+output = 10.8
+
+[[preset]]
+name = "Two Down Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["cinematic", "ambient"], character = ["deep"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 380.0
+time = 120.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = -24.0
+output = 7.0
+
+[[preset]]
+name = "Octave Down Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["hip hop", "trap"], character = ["dark"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 3.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = -12.0
+output = 3.0
+
+[[preset]]
+name = "Octave Down Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["hip hop", "trap"], character = ["dark"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = -12.0
+output = 4.3
+
+[[preset]]
+name = "Octave Down Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["hip hop", "trap"], character = ["dark"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 450.0
+time = 200.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = -12.0
+output = 5.4
+
+[[preset]]
+name = "Fifth Down Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["indie", "ambient"], character = ["moody"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 4.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = -7.0
+output = 2.5
+
+[[preset]]
+name = "Fifth Down Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["indie", "ambient"], character = ["moody"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = -7.0
+output = 3.3
+
+[[preset]]
+name = "Fifth Down Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["indie", "ambient"], character = ["moody"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 320.0
+time = 90.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = -7.0
+output = 4.4
+
+[[preset]]
+name = "Fourth Down Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["alternative", "downtempo"], character = ["hollow"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 5.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = -5.0
+output = 1.9
+
+[[preset]]
+name = "Fourth Down Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["alternative", "downtempo"], character = ["hollow"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = -5.0
+output = 3.0
+
+[[preset]]
+name = "Fourth Down Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["alternative", "downtempo"], character = ["hollow"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 380.0
+time = 120.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = -5.0
+output = 3.5
+
+[[preset]]
+name = "Fourth Up Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["pop", "indie"], character = ["open"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 3.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = 5.0
+output = 2.0
+
+[[preset]]
+name = "Fourth Up Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["pop", "indie"], character = ["open"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = 5.0
+output = 3.0
+
+[[preset]]
+name = "Fourth Up Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["pop", "indie"], character = ["open"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 450.0
+time = 200.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = 5.0
+output = 1.8
+
+[[preset]]
+name = "Fifth Up Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["edm", "pop"], character = ["bright"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 4.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = 7.0
+output = 2.5
+
+[[preset]]
+name = "Fifth Up Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["edm", "pop"], character = ["bright"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = 7.0
+output = 2.4
+
+[[preset]]
+name = "Fifth Up Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["edm", "pop"], character = ["bright"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 320.0
+time = 90.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = 7.0
+output = 1.3
+
+[[preset]]
+name = "Octave Up Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["pop", "future bass"], character = ["sparkling"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 5.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = 12.0
+output = 1.6
+
+[[preset]]
+name = "Octave Up Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["pop", "future bass"], character = ["sparkling"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = 12.0
+output = 2.1
+
+[[preset]]
+name = "Octave Up Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["pop", "future bass"], character = ["sparkling"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 380.0
+time = 120.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = 12.0
+
+[[preset]]
+name = "Twelfth Up Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["ambient", "dream pop"], character = ["glassy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 3.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = 19.0
+output = 1.0
+
+[[preset]]
+name = "Twelfth Up Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["ambient", "dream pop"], character = ["glassy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = 19.0
+output = 1.7
+
+[[preset]]
+name = "Twelfth Up Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["ambient", "dream pop"], character = ["glassy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 450.0
+time = 200.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = 19.0
+
+[[preset]]
+name = "Two Up Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["ambient", "experimental"], character = ["shimmering"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 4.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = 24.0
+
+[[preset]]
+name = "Two Up Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["ambient", "experimental"], character = ["shimmering"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = 24.0
+output = 1.3
+
+[[preset]]
+name = "Two Up Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["ambient", "experimental"], character = ["shimmering"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 320.0
+time = 90.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = 24.0
+
+[[preset]]
+name = "Detuned Echo"
+tags = { type = ["pitch echo", "vocal"], genre = ["pop", "r&b"], character = ["thick"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 5.0
+splice_fade = 20.0
+feedback = 30.0
+filter = 9000.0
+low_cut = 150.0
+mix = 35.0
+pitch = 0.0
+pitch_offset = 18.0
+output = 2.5
+
+[[preset]]
+name = "Detuned Reverse"
+tags = { type = ["reverse", "vocal"], genre = ["pop", "r&b"], character = ["thick"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 0.0
+time = 30.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 35.0
+filter = 7000.0
+low_cut = 200.0
+mix = 40.0
+pitch = 0.0
+pitch_offset = 18.0
+output = 3.0
+
+[[preset]]
+name = "Detuned Spiral"
+tags = { type = ["spiral", "vocal"], genre = ["pop", "r&b"], character = ["thick"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 380.0
+time = 120.0
+splice_fade = 40.0
+feedback = 62.0
+feedback_mode = 1.0
+filter = 6000.0
+low_cut = 250.0
+mix = 38.0
+pitch = 0.0
+pitch_offset = 18.0
+output = 3.1
+
+[[preset]]
+name = "Backwards Sixteenths"
+tags = { type = ["reverse", "vocal"], genre = ["glitch hop", "edm"], character = ["stuttering"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 1.0
+sync = 0.0
+time = 20.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 25.0
+filter = 4000.0
+low_cut = 180.0
+mix = 42.0
+output = 4.8
+
+[[preset]]
+name = "Backwards Eighths"
+tags = { type = ["reverse", "vocal"], genre = ["pop", "edm"], character = ["rhythmic"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 0.0
+time = 20.0
+reverse = 100.0
+splice_fade = 30.0
+feedback = 30.0
+filter = 6000.0
+low_cut = 180.0
+mix = 42.0
+output = 3.6
+
+[[preset]]
+name = "Backwards Triplets"
+tags = { type = ["reverse", "vocal"], genre = ["trap", "hip hop"], character = ["rolling"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 2.0
+sync = 0.0
+time = 20.0
+reverse = 100.0
+splice_fade = 120.0
+feedback = 30.0
+filter = 6500.0
+low_cut = 180.0
+mix = 42.0
+output = 4.4
+
+[[preset]]
+name = "Backwards Quarters"
+tags = { type = ["reverse", "vocal"], genre = ["indie", "pop"], character = ["swelling"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 0.0
+time = 20.0
+reverse = 100.0
+splice_fade = 120.0
+feedback = 45.0
+filter = 8000.0
+low_cut = 180.0
+mix = 42.0
+output = 2.9
+
+[[preset]]
+name = "Backwards Halves"
+tags = { type = ["reverse", "vocal"], genre = ["ambient", "post rock"], character = ["swelling"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 20.0
+reverse = 100.0
+splice_fade = 30.0
+feedback = 50.0
+filter = 7000.0
+low_cut = 180.0
+mix = 42.0
+output = 2.5
+
+[[preset]]
+name = "Backwards Bar"
+tags = { type = ["reverse", "vocal"], genre = ["ambient", "cinematic"], character = ["dreamy"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 7.0
+sync = 0.0
+time = 20.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 55.0
+filter = 5500.0
+low_cut = 180.0
+mix = 42.0
+output = 4.9
+
+[[preset]]
+name = "Backwards Dotted Trail"
+tags = { type = ["reverse", "vocal"], genre = ["pop", "synthpop"], character = ["trailing"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 6.0
+time = 300.0
+reverse = 100.0
+splice_fade = 120.0
+feedback = 50.0
+filter = 9000.0
+low_cut = 180.0
+mix = 42.0
+output = 3.3
+
+[[preset]]
+name = "Backwards Ghost Halo"
+tags = { type = ["reverse", "vocal"], genre = ["r&b", "pop"], character = ["ghostly"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 7.0
+time = 300.0
+reverse = 100.0
+splice_fade = 30.0
+feedback = 40.0
+filter = 12000.0
+low_cut = 180.0
+mix = 42.0
+pitch = 12.0
+output = 4.7
+
+[[preset]]
+name = "Backwards Dark Bloom"
+tags = { type = ["reverse", "vocal"], genre = ["downtempo", "trip hop"], character = ["dark"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 20.0
+reverse = 100.0
+splice_fade = 30.0
+feedback = 60.0
+filter = 2500.0
+low_cut = 180.0
+mix = 42.0
+output = 2.9
+
+[[preset]]
+name = "Backwards Air Bloom"
+tags = { type = ["reverse", "vocal"], genre = ["dream pop", "indie"], character = ["airy"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 0.0
+time = 20.0
+reverse = 100.0
+splice_fade = 120.0
+feedback = 45.0
+filter = 16000.0
+low_cut = 180.0
+mix = 42.0
+output = 2.2
+
+[[preset]]
+name = "Backwards Down Octave Bar"
+tags = { type = ["reverse", "vocal"], genre = ["cinematic", "trailer"], character = ["ominous"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 7.0
+sync = 0.0
+time = 20.0
+reverse = 100.0
+splice_fade = 60.0
+feedback = 50.0
+filter = 5000.0
+low_cut = 180.0
+mix = 42.0
+pitch = -12.0
+output = 6.9
+
+[[preset]]
+name = "Climbing Semitones"
+tags = { type = ["spiral", "fx"], genre = ["experimental", "idm"], character = ["climbing"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 420.0
+time = 140.0
+splice_fade = 30.0
+feedback = 70.0
+feedback_mode = 0.0
+filter = 7000.0
+low_cut = 300.0
+mix = 40.0
+pitch = 1.0
+output = 1.6
+
+[[preset]]
+name = "Falling Semitones"
+tags = { type = ["spiral", "fx"], genre = ["experimental", "idm"], character = ["falling"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 420.0
+time = 140.0
+splice_fade = 30.0
+feedback = 70.0
+feedback_mode = 0.0
+filter = 11000.0
+low_cut = 120.0
+mix = 40.0
+pitch = -1.0
+
+[[preset]]
+name = "Climbing Whole Tones"
+tags = { type = ["spiral", "fx"], genre = ["cinematic", "sound design"], character = ["rising"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 360.0
+time = 120.0
+splice_fade = 30.0
+feedback = 66.0
+feedback_mode = 0.0
+filter = 7000.0
+low_cut = 300.0
+mix = 40.0
+pitch = 2.0
+output = 1.2
+
+[[preset]]
+name = "Falling Whole Tones"
+tags = { type = ["spiral", "fx"], genre = ["cinematic", "sound design"], character = ["sinking"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 360.0
+time = 120.0
+splice_fade = 30.0
+feedback = 66.0
+feedback_mode = 0.0
+filter = 11000.0
+low_cut = 120.0
+mix = 40.0
+pitch = -2.0
+
+[[preset]]
+name = "Climbing Thirds"
+tags = { type = ["spiral", "fx"], genre = ["ambient", "experimental"], character = ["cascading"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 300.0
+time = 100.0
+splice_fade = 30.0
+feedback = 60.0
+feedback_mode = 0.0
+filter = 7000.0
+low_cut = 300.0
+mix = 40.0
+pitch = 4.0
+output = 2.1
+
+[[preset]]
+name = "Falling Minor Thirds"
+tags = { type = ["spiral", "fx"], genre = ["dark ambient", "experimental"], character = ["tumbling"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 300.0
+time = 100.0
+splice_fade = 30.0
+feedback = 62.0
+feedback_mode = 0.0
+filter = 11000.0
+low_cut = 120.0
+mix = 40.0
+pitch = -3.0
+
+[[preset]]
+name = "Endless Fifths Up"
+tags = { type = ["spiral", "fx"], genre = ["ambient", "post rock"], character = ["soaring"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 500.0
+time = 167.0
+splice_fade = 30.0
+feedback = 58.0
+feedback_mode = 0.0
+filter = 7000.0
+low_cut = 300.0
+mix = 40.0
+pitch = 7.0
+output = 2.1
+
+[[preset]]
+name = "Endless Fourths Down"
+tags = { type = ["spiral", "fx"], genre = ["drone", "ambient"], character = ["descending"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 500.0
+time = 167.0
+splice_fade = 30.0
+feedback = 58.0
+feedback_mode = 0.0
+filter = 11000.0
+low_cut = 120.0
+mix = 40.0
+pitch = -5.0
+output = 1.7
+
+[[preset]]
+name = "Octave Ladder Up"
+tags = { type = ["spiral", "fx"], genre = ["ambient", "cinematic"], character = ["heavenly"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 600.0
+time = 200.0
+splice_fade = 30.0
+feedback = 55.0
+feedback_mode = 0.0
+filter = 7000.0
+low_cut = 300.0
+mix = 40.0
+pitch = 12.0
+output = 1.0
+
+[[preset]]
+name = "Octave Ladder Down"
+tags = { type = ["spiral", "fx"], genre = ["drone", "cinematic"], character = ["subterranean"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 600.0
+time = 200.0
+splice_fade = 30.0
+feedback = 55.0
+feedback_mode = 0.0
+filter = 11000.0
+low_cut = 120.0
+mix = 40.0
+pitch = -12.0
+output = 2.3
+
+[[preset]]
+name = "Microtone Drift Up"
+tags = { type = ["spiral", "fx"], genre = ["psychedelic", "experimental"], character = ["woozy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 260.0
+time = 87.0
+splice_fade = 30.0
+feedback = 75.0
+feedback_mode = 0.0
+filter = 7000.0
+low_cut = 300.0
+mix = 40.0
+pitch = 0.3
+output = 1.5
+
+[[preset]]
+name = "Microtone Drift Down"
+tags = { type = ["spiral", "fx"], genre = ["psychedelic", "experimental"], character = ["seasick"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Tone", param = "filter" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 260.0
+time = 87.0
+splice_fade = 30.0
+feedback = 75.0
+feedback_mode = 0.0
+filter = 11000.0
+low_cut = 120.0
+mix = 40.0
+pitch = -0.3
+
+[[preset]]
+name = "Robot Tin"
+tags = { type = ["metallic", "fx"], genre = ["electro", "hip hop"], character = ["robotic"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 8.0
+splice_fade = 2.0
+time = 10.0
+feedback = 20.0
+filter = 12000.0
+low_cut = 80.0
+mix = 45.0
+pitch = 0.0
+
+[[preset]]
+name = "Robot Octave Tin"
+tags = { type = ["metallic", "fx"], genre = ["electro", "idm"], character = ["robotic"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 8.0
+splice_fade = 2.0
+time = 10.0
+feedback = 20.0
+filter = 12000.0
+low_cut = 80.0
+mix = 45.0
+pitch = 12.0
+output = 1.3
+
+[[preset]]
+name = "Comb Grit Voice"
+tags = { type = ["metallic", "fx"], genre = ["industrial", "experimental"], character = ["metallic"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 4.0
+splice_fade = 2.0
+time = 10.0
+feedback = 35.0
+filter = 12000.0
+low_cut = 80.0
+mix = 45.0
+pitch = 0.0
+
+[[preset]]
+name = "Buzzing Splice"
+tags = { type = ["metallic", "fx"], genre = ["industrial", "techno"], character = ["buzzing"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 3.0
+splice_fade = 2.0
+time = 10.0
+feedback = 30.0
+filter = 12000.0
+low_cut = 80.0
+mix = 45.0
+pitch = -12.0
+output = 3.0
+
+[[preset]]
+name = "Ring Splice Fifth"
+tags = { type = ["metallic", "fx"], genre = ["idm", "glitch"], character = ["ringing"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 12.0
+splice_fade = 2.0
+time = 10.0
+feedback = 25.0
+filter = 12000.0
+low_cut = 80.0
+mix = 45.0
+pitch = 7.0
+output = 1.7
+
+[[preset]]
+name = "Short Splice Chorus"
+tags = { type = ["metallic", "fx"], genre = ["pop", "synthpop"], character = ["chorused"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 25.0
+splice_fade = 2.0
+time = 10.0
+feedback = 15.0
+filter = 12000.0
+low_cut = 80.0
+mix = 45.0
+pitch = 0.0
+output = 2.9
+
+[[preset]]
+name = "Short Splice Octave Chorus"
+tags = { type = ["metallic", "fx"], genre = ["dream pop", "pop"], character = ["shimmering"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 22.0
+splice_fade = 2.0
+time = 10.0
+feedback = 15.0
+filter = 12000.0
+low_cut = 80.0
+mix = 45.0
+pitch = 12.0
+output = 1.4
+
+[[preset]]
+name = "Granite Splice"
+tags = { type = ["metallic", "fx"], genre = ["industrial", "noise"], character = ["harsh"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 6.0
+splice_fade = 2.0
+time = 10.0
+feedback = 40.0
+filter = 12000.0
+low_cut = 80.0
+mix = 45.0
+pitch = -5.0
+
+[[preset]]
+name = "Phone Splice"
+tags = { type = ["metallic", "fx"], genre = ["lo-fi", "hip hop"], character = ["thin"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 15.0
+splice_fade = 2.0
+time = 10.0
+feedback = 25.0
+filter = 3500.0
+low_cut = 600.0
+mix = 45.0
+pitch = 0.0
+output = 7.5
+
+[[preset]]
+name = "Alien Transmission"
+tags = { type = ["metallic", "fx"], genre = ["sci-fi", "sound design"], character = ["alien"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 5.0
+splice_fade = 2.0
+time = 10.0
+feedback = 45.0
+filter = 12000.0
+low_cut = 80.0
+mix = 45.0
+pitch = 19.0
+output = 1.0
+
+[[preset]]
+name = "Wide Double Tight"
+tags = { type = ["stereo", "vocal"], genre = ["pop", "r&b"], character = ["wide"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 120.0
+time = 60.0
+splice_offset = 0.0
+delay_offset = 0.0
+feedback_mode = 0.0
+feedback = 25.0
+pitch_offset = 10.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 8.0
+output = 2.2
+
+[[preset]]
+name = "Wide Double Loose"
+tags = { type = ["stereo", "vocal"], genre = ["indie", "alternative"], character = ["spacious"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 220.0
+time = 110.0
+splice_offset = 10.0
+delay_offset = 15.0
+feedback_mode = 0.0
+feedback = 30.0
+pitch_offset = 16.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 22.0
+output = 1.0
+
+[[preset]]
+name = "Wide Double Octaves"
+tags = { type = ["stereo", "vocal"], genre = ["edm", "house"], character = ["bouncing"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 300.0
+time = 150.0
+splice_offset = 0.0
+delay_offset = 0.0
+feedback_mode = 1.0
+feedback = 35.0
+pitch_offset = 6.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 12.0
+output = 2.0
+
+[[preset]]
+name = "Spread Fifths"
+tags = { type = ["stereo", "vocal"], genre = ["pop", "r&b"], character = ["wide"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 375.0
+time = 188.0
+splice_offset = 0.0
+delay_offset = 25.0
+feedback_mode = 0.0
+feedback = 35.0
+pitch_offset = 0.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 7.0
+output = 2.1
+
+[[preset]]
+name = "Ping Pong Octave Up"
+tags = { type = ["stereo", "vocal"], genre = ["indie", "alternative"], character = ["spacious"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 250.0
+time = 125.0
+splice_offset = 0.0
+delay_offset = 0.0
+feedback_mode = 2.0
+feedback = 30.0
+pitch_offset = 0.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 12.0
+output = 1.7
+
+[[preset]]
+name = "Ping Pong Octave Down"
+tags = { type = ["stereo", "vocal"], genre = ["edm", "house"], character = ["bouncing"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 250.0
+time = 125.0
+splice_offset = 0.0
+delay_offset = 0.0
+feedback_mode = 2.0
+feedback = 30.0
+pitch_offset = 0.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = -12.0
+output = 4.2
+
+[[preset]]
+name = "Ping Pong Reverse"
+tags = { type = ["stereo", "vocal"], genre = ["pop", "r&b"], character = ["wide"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 375.0
+time = 188.0
+splice_offset = 0.0
+delay_offset = 50.0
+feedback_mode = 2.0
+feedback = 30.0
+pitch_offset = 0.0
+reverse = 100.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 0.0
+output = 2.4
+
+[[preset]]
+name = "Crossed Fifths Spiral"
+tags = { type = ["stereo", "vocal"], genre = ["indie", "alternative"], character = ["spacious"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 300.0
+time = 150.0
+splice_offset = 0.0
+delay_offset = 50.0
+feedback_mode = 2.0
+feedback = 55.0
+pitch_offset = 0.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 7.0
+output = 1.0
+
+[[preset]]
+name = "Stereo Splice Shuffle"
+tags = { type = ["stereo", "vocal"], genre = ["edm", "house"], character = ["bouncing"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 180.0
+time = 90.0
+splice_offset = 35.0
+delay_offset = 40.0
+feedback_mode = 0.0
+feedback = 35.0
+pitch_offset = 0.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 0.0
+output = 0.7
+
+[[preset]]
+name = "Wide Detune Wash"
+tags = { type = ["stereo", "vocal"], genre = ["pop", "r&b"], character = ["wide"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 500.0
+time = 250.0
+splice_offset = 0.0
+delay_offset = 30.0
+feedback_mode = 1.0
+feedback = 50.0
+pitch_offset = 25.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 0.0
+output = 1.8
+
+[[preset]]
+name = "Wide Fourths Shimmer"
+tags = { type = ["stereo", "vocal"], genre = ["indie", "alternative"], character = ["spacious"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 400.0
+time = 200.0
+splice_offset = 0.0
+delay_offset = 20.0
+feedback_mode = 1.0
+feedback = 45.0
+pitch_offset = 0.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 5.0
+output = 2.2
+
+[[preset]]
+name = "Split Octave Spread"
+tags = { type = ["stereo", "vocal"], genre = ["edm", "house"], character = ["bouncing"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 320.0
+time = 160.0
+splice_offset = 0.0
+delay_offset = 0.0
+feedback_mode = 0.0
+feedback = 25.0
+pitch_offset = 1200.0
+reverse = 0.0
+filter = 10000.0
+low_cut = 150.0
+mix = 38.0
+pitch = 0.0
+output = 2.7
+
+[[preset]]
+name = "Ducked Octave Up Echo"
+tags = { type = ["ducked", "vocal"], genre = ["pop", "r&b"], character = ["clean"] }
+macros = [{ label = "Duck", param = "gate_duck" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+reverse = 0.0
+feedback = 40.0
+gate_duck = -70.0
+gate_target = 0.0
+threshold = -30.0
+gate_attack = 15.0
+gate_release = 250.0
+filter = 9000.0
+low_cut = 180.0
+input = 6.0
+mix = 28.0
+pitch = 12.0
+output = 6.2
+
+[[preset]]
+name = "Ducked Octave Down Echo"
+tags = { type = ["ducked", "vocal"], genre = ["hip hop", "trap"], character = ["clean"] }
+macros = [{ label = "Duck", param = "gate_duck" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+reverse = 0.0
+feedback = 40.0
+gate_duck = -70.0
+gate_target = 0.0
+threshold = -30.0
+gate_attack = 15.0
+gate_release = 250.0
+filter = 9000.0
+low_cut = 180.0
+input = 6.0
+mix = 22.0
+pitch = -12.0
+output = 9.0
+
+[[preset]]
+name = "Ducked Reverse Halo"
+tags = { type = ["ducked", "vocal"], genre = ["indie", "pop"], character = ["clean"] }
+macros = [{ label = "Duck", param = "gate_duck" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+reverse = 100.0
+feedback = 40.0
+gate_duck = -80.0
+gate_target = 0.0
+threshold = -28.0
+gate_attack = 15.0
+gate_release = 250.0
+filter = 9000.0
+low_cut = 180.0
+input = 6.0
+mix = 28.0
+pitch = 0.0
+output = 10.3
+
+[[preset]]
+name = "Ducked Fifth Trail"
+tags = { type = ["ducked", "vocal"], genre = ["pop", "r&b"], character = ["clean"] }
+macros = [{ label = "Duck", param = "gate_duck" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+reverse = 0.0
+feedback = 40.0
+gate_duck = -60.0
+gate_target = 2.0
+threshold = -32.0
+gate_attack = 15.0
+gate_release = 250.0
+filter = 9000.0
+low_cut = 180.0
+input = 6.0
+mix = 28.0
+pitch = 7.0
+output = 3.8
+
+[[preset]]
+name = "Gated Splice Chop"
+tags = { type = ["gated", "vocal"], genre = ["hip hop", "trap"], character = ["chopped"] }
+macros = [{ label = "Duck", param = "gate_duck" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+reverse = 0.0
+feedback = 40.0
+gate_duck = 80.0
+gate_target = 0.0
+threshold = -26.0
+gate_attack = 15.0
+gate_release = 250.0
+filter = 9000.0
+low_cut = 180.0
+input = 6.0
+mix = 28.0
+pitch = 0.0
+
+[[preset]]
+name = "Gated Octave Sparks"
+tags = { type = ["gated", "vocal"], genre = ["indie", "pop"], character = ["chopped"] }
+macros = [{ label = "Duck", param = "gate_duck" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+reverse = 0.0
+feedback = 40.0
+gate_duck = 70.0
+gate_target = 0.0
+threshold = -24.0
+gate_attack = 15.0
+gate_release = 250.0
+filter = 9000.0
+low_cut = 180.0
+input = 6.0
+mix = 28.0
+pitch = 12.0
+
+[[preset]]
+name = "Ducked Spiral Tail"
+tags = { type = ["ducked", "vocal"], genre = ["pop", "r&b"], character = ["clean"] }
+macros = [{ label = "Duck", param = "gate_duck" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+reverse = 0.0
+feedback = 60.0
+gate_duck = -75.0
+gate_target = 1.0
+threshold = -30.0
+gate_attack = 15.0
+gate_release = 250.0
+filter = 9000.0
+low_cut = 180.0
+input = 6.0
+mix = 28.0
+pitch = 5.0
+
+[[preset]]
+name = "Gated Reverse Pulses"
+tags = { type = ["gated", "vocal"], genre = ["hip hop", "trap"], character = ["chopped"] }
+macros = [{ label = "Duck", param = "gate_duck" }, { label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+reverse = 100.0
+feedback = 40.0
+gate_duck = 65.0
+gate_target = 0.0
+threshold = -26.0
+gate_attack = 15.0
+gate_release = 250.0
+filter = 9000.0
+low_cut = 180.0
+input = 6.0
+mix = 28.0
+pitch = -5.0
+
+[[preset]]
+name = "Reverse Into Hall"
+tags = { type = ["slots", "vocal"], genre = ["pop", "edm"], character = ["lush"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+time = 250.0
+reverse = 100.0
+feedback = 35.0
+effect1 = 6.0
+effect1_mix = 60.0
+effect2 = 0.0
+effect2_mix = 0.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 0.0
+output = 5.1
+
+[[preset]]
+name = "Octave Up Into Hall"
+tags = { type = ["slots", "vocal"], genre = ["ambient", "cinematic"], character = ["glitchy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 5.0
+time = 250.0
+reverse = 0.0
+feedback = 35.0
+effect1 = 6.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 0.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 12.0
+output = 8.2
+
+[[preset]]
+name = "Fifth Up Phased"
+tags = { type = ["slots", "vocal"], genre = ["hip hop", "lo-fi"], character = ["saturated"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 250.0
+reverse = 0.0
+feedback = 35.0
+effect1 = 5.0
+effect1_mix = 80.0
+effect2 = 0.0
+effect2_mix = 0.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 7.0
+output = 4.0
+
+[[preset]]
+name = "Octave Down Distorted"
+tags = { type = ["slots", "vocal"], genre = ["pop", "edm"], character = ["lush"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+time = 250.0
+reverse = 0.0
+feedback = 35.0
+effect1 = 3.0
+effect1_mix = 50.0
+effect2 = 0.0
+effect2_mix = 0.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = -12.0
+output = 9.9
+
+[[preset]]
+name = "Crushed Reverse Echo"
+tags = { type = ["slots", "vocal"], genre = ["ambient", "cinematic"], character = ["glitchy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 5.0
+time = 250.0
+reverse = 100.0
+feedback = 35.0
+effect1 = 1.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 0.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 0.0
+output = 3.0
+
+[[preset]]
+name = "Chorused Octave Double"
+tags = { type = ["slots", "vocal"], genre = ["hip hop", "lo-fi"], character = ["saturated"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 250.0
+reverse = 0.0
+feedback = 35.0
+effect1 = 2.0
+effect1_mix = 80.0
+effect2 = 0.0
+effect2_mix = 0.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 12.0
+output = 3.4
+
+[[preset]]
+name = "Filtered Reverse Pulse"
+tags = { type = ["slots", "vocal"], genre = ["pop", "edm"], character = ["lush"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+time = 250.0
+reverse = 100.0
+feedback = 35.0
+effect1 = 4.0
+effect1_mix = 90.0
+effect2 = 0.0
+effect2_mix = 0.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 0.0
+output = 10.2
+
+[[preset]]
+name = "Fourth Up Stereo Delay"
+tags = { type = ["slots", "vocal"], genre = ["ambient", "cinematic"], character = ["glitchy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 5.0
+time = 250.0
+reverse = 0.0
+feedback = 35.0
+effect1 = 7.0
+effect1_mix = 60.0
+effect2 = 0.0
+effect2_mix = 0.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 5.0
+output = 5.3
+
+[[preset]]
+name = "Squashed Octave Splash"
+tags = { type = ["slots", "vocal"], genre = ["hip hop", "lo-fi"], character = ["saturated"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 250.0
+reverse = 0.0
+feedback = 35.0
+effect1 = 6.0
+effect1_mix = 50.0
+effect2 = 1.0
+effect2_mix = 60.0
+compressor = 70.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 12.0
+
+[[preset]]
+name = "Glitched Reverse Room"
+tags = { type = ["slots", "vocal"], genre = ["pop", "edm"], character = ["lush"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+time = 250.0
+reverse = 100.0
+feedback = 35.0
+effect1 = 1.0
+effect1_mix = 60.0
+effect2 = 6.0
+effect2_mix = 50.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = -5.0
+output = 6.9
+
+[[preset]]
+name = "Phased Spiral"
+tags = { type = ["slots", "vocal"], genre = ["ambient", "cinematic"], character = ["glitchy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 5.0
+time = 250.0
+reverse = 0.0
+feedback = 60.0
+effect1 = 5.0
+effect1_mix = 70.0
+effect2 = 7.0
+effect2_mix = 40.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 3.0
+output = 7.9
+
+[[preset]]
+name = "Dirty Octave Down Tail"
+tags = { type = ["slots", "vocal"], genre = ["hip hop", "lo-fi"], character = ["saturated"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 250.0
+reverse = 0.0
+feedback = 35.0
+effect1 = 3.0
+effect1_mix = 60.0
+effect2 = 6.0
+effect2_mix = 40.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 22.0
+pitch = -12.0
+output = 9.0
+
+[[preset]]
+name = "Chorus Reverse Haze"
+tags = { type = ["slots", "vocal"], genre = ["pop", "edm"], character = ["lush"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+sync = 3.0
+time = 250.0
+reverse = 100.0
+feedback = 35.0
+effect1 = 2.0
+effect1_mix = 70.0
+effect2 = 6.0
+effect2_mix = 60.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 0.0
+output = 8.2
+
+[[preset]]
+name = "Compressed Fifth Bloom"
+tags = { type = ["slots", "vocal"], genre = ["ambient", "cinematic"], character = ["glitchy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 5.0
+time = 250.0
+reverse = 0.0
+feedback = 35.0
+effect1 = 6.0
+effect1_mix = 60.0
+effect2 = 0.0
+effect2_mix = 0.0
+compressor = 70.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 7.0
+
+[[preset]]
+name = "Crushed Octave Sparkle"
+tags = { type = ["slots", "vocal"], genre = ["hip hop", "lo-fi"], character = ["saturated"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 6.0
+sync = 0.0
+time = 250.0
+reverse = 0.0
+feedback = 35.0
+effect1 = 1.0
+effect1_mix = 50.0
+effect2 = 2.0
+effect2_mix = 50.0
+compressor = 0.0
+filter = 10000.0
+low_cut = 160.0
+mix = 32.0
+pitch = 12.0
+output = 6.3
+
+[[preset]]
+name = "Major Scatter"
+tags = { type = ["grains", "scale"], genre = ["pop", "ambient"], character = ["happy"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 1.0
+pitch_spray = 12.0
+density = 10.0
+grain_size = 120.0
+spray = 40.0
+feedback = 25.0
+time = 180.0
+pan_width = 70.0
+filter = 11000.0
+mix = 40.0
+pitch = 0.0
+
+[[preset]]
+name = "Major Sparkle"
+tags = { type = ["grains", "scale"], genre = ["pop", "ambient"], character = ["happy"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 1.0
+pitch_spray = 24.0
+density = 4.0
+grain_size = 60.0
+spray = 60.0
+feedback = 15.0
+time = 250.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 12.0
+output = 3.1
+
+[[preset]]
+name = "Major Swarm"
+tags = { type = ["grains", "scale"], genre = ["pop", "ambient"], character = ["happy"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 1.0
+pitch_spray = 7.0
+density = 30.0
+grain_size = 200.0
+spray = 80.0
+feedback = 45.0
+time = 330.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 0.0
+
+[[preset]]
+name = "Minor Scatter"
+tags = { type = ["grains", "scale"], genre = ["cinematic", "ambient"], character = ["melancholic"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 2.0
+pitch_spray = 12.0
+density = 10.0
+grain_size = 120.0
+spray = 60.0
+feedback = 25.0
+time = 250.0
+pan_width = 70.0
+filter = 11000.0
+mix = 40.0
+pitch = 0.0
+
+[[preset]]
+name = "Minor Sparkle"
+tags = { type = ["grains", "scale"], genre = ["cinematic", "ambient"], character = ["melancholic"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 2.0
+pitch_spray = 24.0
+density = 4.0
+grain_size = 60.0
+spray = 80.0
+feedback = 15.0
+time = 330.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 12.0
+output = 4.2
+
+[[preset]]
+name = "Minor Swarm"
+tags = { type = ["grains", "scale"], genre = ["cinematic", "ambient"], character = ["melancholic"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 2.0
+pitch_spray = 7.0
+density = 30.0
+grain_size = 200.0
+spray = 40.0
+feedback = 45.0
+time = 180.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 0.0
+
+[[preset]]
+name = "Pentatonic Scatter"
+tags = { type = ["grains", "scale"], genre = ["world", "ambient"], character = ["floating"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 3.0
+pitch_spray = 12.0
+density = 10.0
+grain_size = 120.0
+spray = 80.0
+feedback = 25.0
+time = 330.0
+pan_width = 70.0
+filter = 11000.0
+mix = 40.0
+pitch = 0.0
+
+[[preset]]
+name = "Pentatonic Sparkle"
+tags = { type = ["grains", "scale"], genre = ["world", "ambient"], character = ["floating"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 3.0
+pitch_spray = 24.0
+density = 4.0
+grain_size = 60.0
+spray = 40.0
+feedback = 15.0
+time = 180.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 12.0
+output = 3.8
+
+[[preset]]
+name = "Pentatonic Swarm"
+tags = { type = ["grains", "scale"], genre = ["world", "ambient"], character = ["floating"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 3.0
+pitch_spray = 7.0
+density = 30.0
+grain_size = 200.0
+spray = 60.0
+feedback = 45.0
+time = 250.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 0.0
+
+[[preset]]
+name = "Minor Pentatonic Scatter"
+tags = { type = ["grains", "scale"], genre = ["hip hop", "neo-soul"], character = ["soulful"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 4.0
+pitch_spray = 12.0
+density = 10.0
+grain_size = 120.0
+spray = 40.0
+feedback = 25.0
+time = 180.0
+pan_width = 70.0
+filter = 11000.0
+mix = 40.0
+pitch = 0.0
+
+[[preset]]
+name = "Minor Pentatonic Sparkle"
+tags = { type = ["grains", "scale"], genre = ["hip hop", "neo-soul"], character = ["soulful"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 4.0
+pitch_spray = 24.0
+density = 4.0
+grain_size = 60.0
+spray = 60.0
+feedback = 15.0
+time = 250.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 12.0
+output = 3.1
+
+[[preset]]
+name = "Minor Pentatonic Swarm"
+tags = { type = ["grains", "scale"], genre = ["hip hop", "neo-soul"], character = ["soulful"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 4.0
+pitch_spray = 7.0
+density = 30.0
+grain_size = 200.0
+spray = 80.0
+feedback = 45.0
+time = 330.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 0.0
+
+[[preset]]
+name = "Octaves Scatter"
+tags = { type = ["grains", "scale"], genre = ["edm", "ambient"], character = ["pure"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 5.0
+pitch_spray = 12.0
+density = 10.0
+grain_size = 120.0
+spray = 60.0
+feedback = 25.0
+time = 250.0
+pan_width = 70.0
+filter = 11000.0
+mix = 40.0
+pitch = 0.0
+
+[[preset]]
+name = "Octaves Sparkle"
+tags = { type = ["grains", "scale"], genre = ["edm", "ambient"], character = ["pure"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 5.0
+pitch_spray = 24.0
+density = 4.0
+grain_size = 60.0
+spray = 80.0
+feedback = 15.0
+time = 330.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 12.0
+output = 4.6
+
+[[preset]]
+name = "Octaves Swarm"
+tags = { type = ["grains", "scale"], genre = ["edm", "ambient"], character = ["pure"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 5.0
+pitch_spray = 7.0
+density = 30.0
+grain_size = 200.0
+spray = 40.0
+feedback = 45.0
+time = 180.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 0.0
+output = 6.3
+
+[[preset]]
+name = "Fifths Scatter"
+tags = { type = ["grains", "scale"], genre = ["cinematic", "drone"], character = ["open"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 6.0
+pitch_spray = 12.0
+density = 10.0
+grain_size = 120.0
+spray = 80.0
+feedback = 25.0
+time = 330.0
+pan_width = 70.0
+filter = 11000.0
+mix = 40.0
+pitch = 0.0
+
+[[preset]]
+name = "Fifths Sparkle"
+tags = { type = ["grains", "scale"], genre = ["cinematic", "drone"], character = ["open"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 6.0
+pitch_spray = 24.0
+density = 4.0
+grain_size = 60.0
+spray = 40.0
+feedback = 15.0
+time = 180.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 12.0
+output = 3.8
+
+[[preset]]
+name = "Fifths Swarm"
+tags = { type = ["grains", "scale"], genre = ["cinematic", "drone"], character = ["open"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 6.0
+pitch_spray = 7.0
+density = 30.0
+grain_size = 200.0
+spray = 60.0
+feedback = 45.0
+time = 250.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 0.0
+output = 3.2
+
+[[preset]]
+name = "Major Chord Scatter"
+tags = { type = ["grains", "scale"], genre = ["pop", "future bass"], character = ["bright"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 7.0
+pitch_spray = 12.0
+density = 10.0
+grain_size = 120.0
+spray = 40.0
+feedback = 25.0
+time = 180.0
+pan_width = 70.0
+filter = 11000.0
+mix = 40.0
+pitch = 0.0
+
+[[preset]]
+name = "Major Chord Sparkle"
+tags = { type = ["grains", "scale"], genre = ["pop", "future bass"], character = ["bright"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 7.0
+pitch_spray = 24.0
+density = 4.0
+grain_size = 60.0
+spray = 60.0
+feedback = 15.0
+time = 250.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 12.0
+output = 2.9
+
+[[preset]]
+name = "Major Chord Swarm"
+tags = { type = ["grains", "scale"], genre = ["pop", "future bass"], character = ["bright"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 7.0
+pitch_spray = 7.0
+density = 30.0
+grain_size = 200.0
+spray = 80.0
+feedback = 45.0
+time = 330.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 0.0
+
+[[preset]]
+name = "Minor Chord Scatter"
+tags = { type = ["grains", "scale"], genre = ["trap", "cinematic"], character = ["dark"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 8.0
+pitch_spray = 12.0
+density = 10.0
+grain_size = 120.0
+spray = 60.0
+feedback = 25.0
+time = 250.0
+pan_width = 70.0
+filter = 11000.0
+mix = 40.0
+pitch = 0.0
+
+[[preset]]
+name = "Minor Chord Sparkle"
+tags = { type = ["grains", "scale"], genre = ["trap", "cinematic"], character = ["dark"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 8.0
+pitch_spray = 24.0
+density = 4.0
+grain_size = 60.0
+spray = 80.0
+feedback = 15.0
+time = 330.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 12.0
+output = 4.5
+
+[[preset]]
+name = "Minor Chord Swarm"
+tags = { type = ["grains", "scale"], genre = ["trap", "cinematic"], character = ["dark"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 8.0
+pitch_spray = 7.0
+density = 30.0
+grain_size = 200.0
+spray = 40.0
+feedback = 45.0
+time = 180.0
+pan_width = 70.0
+filter = 11000.0
+mix = 30.0
+pitch = 0.0
+output = 2.0
+
+[[preset]]
+name = "Grain Shimmer Octave"
+tags = { type = ["shimmer", "grains"], genre = ["ambient", "cinematic"], character = ["heavenly"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 20.0
+grain_size = 160.0
+spray = 80.0
+spread = 12.0
+feedback = 55.0
+time = 300.0
+pan_width = 85.0
+effect1 = 6.0
+effect1_mix = 60.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = 12.0
+output = 3.0
+
+[[preset]]
+name = "Grain Shimmer Twelfth"
+tags = { type = ["shimmer", "grains"], genre = ["dream pop", "shoegaze"], character = ["shimmering"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 18.0
+grain_size = 180.0
+spray = 80.0
+spread = 12.0
+feedback = 55.0
+time = 300.0
+pan_width = 85.0
+effect1 = 6.0
+effect1_mix = 60.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = 19.0
+output = 2.4
+
+[[preset]]
+name = "Grain Shimmer Two Octaves"
+tags = { type = ["shimmer", "grains"], genre = ["worship", "ambient"], character = ["ethereal"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 14.0
+grain_size = 140.0
+spray = 80.0
+spread = 12.0
+feedback = 50.0
+time = 300.0
+pan_width = 85.0
+effect1 = 6.0
+effect1_mix = 70.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = 24.0
+
+[[preset]]
+name = "Grain Shimmer Fifth"
+tags = { type = ["shimmer", "grains"], genre = ["ambient", "cinematic"], character = ["heavenly"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 22.0
+grain_size = 200.0
+spray = 80.0
+spread = 12.0
+feedback = 50.0
+time = 300.0
+pan_width = 85.0
+effect1 = 6.0
+effect1_mix = 50.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = 7.0
+output = 5.0
+
+[[preset]]
+name = "Grain Glass Octave"
+tags = { type = ["shimmer", "grains"], genre = ["dream pop", "shoegaze"], character = ["shimmering"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 40.0
+grain_size = 50.0
+spray = 80.0
+spread = 12.0
+feedback = 30.0
+time = 300.0
+pan_width = 85.0
+effect1 = 2.0
+effect1_mix = 60.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = 12.0
+
+[[preset]]
+name = "Grain Choir Octave Down"
+tags = { type = ["shimmer", "grains"], genre = ["worship", "ambient"], character = ["ethereal"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 25.0
+grain_size = 220.0
+spray = 80.0
+spread = 12.0
+feedback = 45.0
+time = 300.0
+pan_width = 85.0
+effect1 = 6.0
+effect1_mix = 50.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = -12.0
+output = 6.2
+
+[[preset]]
+name = "Grain Halo Fourth"
+tags = { type = ["shimmer", "grains"], genre = ["ambient", "cinematic"], character = ["heavenly"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 18.0
+grain_size = 240.0
+spray = 80.0
+spread = 12.0
+feedback = 55.0
+time = 300.0
+pan_width = 85.0
+effect1 = 2.0
+effect1_mix = 50.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = 5.0
+output = 4.1
+
+[[preset]]
+name = "Grain Angel Dust"
+tags = { type = ["shimmer", "grains"], genre = ["dream pop", "shoegaze"], character = ["shimmering"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 60.0
+grain_size = 25.0
+spray = 80.0
+spread = 12.0
+feedback = 20.0
+time = 300.0
+pan_width = 85.0
+effect1 = 7.0
+effect1_mix = 40.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = 24.0
+
+[[preset]]
+name = "Grain Shimmer Wash"
+tags = { type = ["shimmer", "grains"], genre = ["worship", "ambient"], character = ["ethereal"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 30.0
+grain_size = 300.0
+spray = 80.0
+spread = 12.0
+feedback = 70.0
+time = 300.0
+pan_width = 85.0
+effect1 = 6.0
+effect1_mix = 80.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = 12.0
+output = 9.4
+
+[[preset]]
+name = "Grain Shimmer Phased"
+tags = { type = ["shimmer", "grains"], genre = ["ambient", "cinematic"], character = ["heavenly"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 20.0
+grain_size = 160.0
+spray = 80.0
+spread = 12.0
+feedback = 50.0
+time = 300.0
+pan_width = 85.0
+effect1 = 5.0
+effect1_mix = 70.0
+filter = 12000.0
+low_cut = 250.0
+mix = 32.0
+pitch = 12.0
+
+[[preset]]
+name = "Slow Grain Smear"
+tags = { type = ["stretch", "grains"], genre = ["ambient", "experimental"], character = ["smeared"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 2.0
+retrigger = 0.0
+grain_size = 80.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 0.0
+
+[[preset]]
+name = "Slower Grain Smear"
+tags = { type = ["stretch", "grains"], genre = ["glitch", "idm"], character = ["frozen"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 4.0
+retrigger = 0.0
+grain_size = 120.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 0.0
+
+[[preset]]
+name = "Frozen Grain Pad"
+tags = { type = ["stretch", "grains"], genre = ["cinematic", "drone"], character = ["stuttering"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 8.0
+retrigger = 0.0
+grain_size = 250.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 0.0
+
+[[preset]]
+name = "Stretched Quarter Repeats"
+tags = { type = ["stretch", "grains"], genre = ["ambient", "experimental"], character = ["smeared"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 4.0
+retrigger = 5.0
+grain_size = 150.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 0.0
+
+[[preset]]
+name = "Stretched Half Repeats"
+tags = { type = ["stretch", "grains"], genre = ["glitch", "idm"], character = ["frozen"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 4.0
+retrigger = 6.0
+grain_size = 200.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 0.0
+output = 0.8
+
+[[preset]]
+name = "Stretched Bar Repeats"
+tags = { type = ["stretch", "grains"], genre = ["cinematic", "drone"], character = ["stuttering"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 8.0
+retrigger = 7.0
+grain_size = 260.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 0.0
+output = 1.0
+
+[[preset]]
+name = "Stretched Eighth Stutter"
+tags = { type = ["stretch", "grains"], genre = ["ambient", "experimental"], character = ["smeared"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 2.0
+retrigger = 3.0
+grain_size = 60.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 0.0
+output = 0.5
+
+[[preset]]
+name = "Stretched Triplet Stutter"
+tags = { type = ["stretch", "grains"], genre = ["glitch", "idm"], character = ["frozen"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 3.0
+retrigger = 2.0
+grain_size = 70.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 0.0
+
+[[preset]]
+name = "Stretched Octave Freeze"
+tags = { type = ["stretch", "grains"], genre = ["cinematic", "drone"], character = ["stuttering"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 8.0
+retrigger = 0.0
+grain_size = 220.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 12.0
+
+[[preset]]
+name = "Stretched Octave Down Freeze"
+tags = { type = ["stretch", "grains"], genre = ["ambient", "experimental"], character = ["smeared"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 8.0
+retrigger = 0.0
+grain_size = 220.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = -12.0
+
+[[preset]]
+name = "Stretched Dotted Glide"
+tags = { type = ["stretch", "grains"], genre = ["glitch", "idm"], character = ["frozen"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 3.0
+retrigger = 4.0
+grain_size = 140.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 7.0
+
+[[preset]]
+name = "Stretched Sixteenth Glitch"
+tags = { type = ["stretch", "grains"], genre = ["cinematic", "drone"], character = ["stuttering"] }
+macros = [{ label = "Stretch", param = "stretch" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+stretch = 2.0
+retrigger = 1.0
+grain_size = 40.0
+density = 16.0
+size_lock = 0.0
+spray = 15.0
+feedback = 20.0
+time = 120.0
+pan_width = 60.0
+filter = 12000.0
+mix = 45.0
+pitch = 0.0
+output = 2.1
+
+[[preset]]
+name = "Reverse Grain Cloud"
+tags = { type = ["reverse", "grains"], genre = ["ambient", "cinematic"], character = ["backwards"] }
+macros = [{ label = "Reverse", param = "reverse" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+reverse = 100.0
+density = 12.0
+grain_size = 150.0
+spray = 60.0
+feedback = 30.0
+time = 220.0
+pan_width = 75.0
+filter = 10000.0
+mix = 42.0
+pitch = 0.0
+
+[[preset]]
+name = "Half Reverse Grain Cloud"
+tags = { type = ["reverse", "grains"], genre = ["idm", "glitch"], character = ["swirling"] }
+macros = [{ label = "Reverse", param = "reverse" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+reverse = 50.0
+density = 14.0
+grain_size = 120.0
+spray = 60.0
+feedback = 30.0
+time = 220.0
+pan_width = 75.0
+filter = 10000.0
+mix = 42.0
+pitch = 0.0
+
+[[preset]]
+name = "Reverse Grain Octave"
+tags = { type = ["reverse", "grains"], genre = ["dream pop", "indie"], character = ["ghostly"] }
+macros = [{ label = "Reverse", param = "reverse" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+reverse = 100.0
+density = 10.0
+grain_size = 180.0
+spray = 60.0
+feedback = 30.0
+time = 220.0
+pan_width = 75.0
+filter = 10000.0
+mix = 42.0
+pitch = 12.0
+
+[[preset]]
+name = "Reverse Grain Low"
+tags = { type = ["reverse", "grains"], genre = ["ambient", "cinematic"], character = ["backwards"] }
+macros = [{ label = "Reverse", param = "reverse" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+reverse = 100.0
+density = 10.0
+grain_size = 250.0
+spray = 60.0
+feedback = 30.0
+time = 220.0
+pan_width = 75.0
+filter = 10000.0
+mix = 42.0
+pitch = -12.0
+
+[[preset]]
+name = "Reverse Grain Dust"
+tags = { type = ["reverse", "grains"], genre = ["idm", "glitch"], character = ["swirling"] }
+macros = [{ label = "Reverse", param = "reverse" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+reverse = 80.0
+density = 40.0
+grain_size = 30.0
+spray = 60.0
+feedback = 30.0
+time = 220.0
+pan_width = 75.0
+filter = 10000.0
+mix = 42.0
+pitch = 0.0
+
+[[preset]]
+name = "Reverse Grain Fifths"
+tags = { type = ["reverse", "grains"], genre = ["dream pop", "indie"], character = ["ghostly"] }
+macros = [{ label = "Reverse", param = "reverse" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+reverse = 100.0
+density = 12.0
+grain_size = 160.0
+spray = 60.0
+feedback = 30.0
+time = 220.0
+pan_width = 75.0
+filter = 10000.0
+mix = 42.0
+pitch = 7.0
+
+[[preset]]
+name = "Reverse Grain Swell"
+tags = { type = ["reverse", "grains"], genre = ["ambient", "cinematic"], character = ["backwards"] }
+macros = [{ label = "Reverse", param = "reverse" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+reverse = 100.0
+density = 6.0
+grain_size = 400.0
+spray = 60.0
+feedback = 30.0
+time = 220.0
+pan_width = 75.0
+filter = 10000.0
+mix = 42.0
+pitch = 0.0
+
+[[preset]]
+name = "Reverse Grain Shiver"
+tags = { type = ["reverse", "grains"], genre = ["idm", "glitch"], character = ["swirling"] }
+macros = [{ label = "Reverse", param = "reverse" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+reverse = 70.0
+density = 50.0
+grain_size = 20.0
+spray = 60.0
+feedback = 30.0
+time = 220.0
+pan_width = 75.0
+filter = 10000.0
+mix = 42.0
+pitch = 5.0
+
+[[preset]]
+name = "Grain Blips"
+tags = { type = ["sparse", "grains"], genre = ["glitch", "idm"], character = ["glitchy"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 1.5
+grain_size = 30.0
+grain_count = 1.0
+grain_offset = 0.0
+offset_lock = 0.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 22.0
+pitch = 0.0
+output = 9.0
+
+[[preset]]
+name = "Grain Blips Octave"
+tags = { type = ["sparse", "grains"], genre = ["experimental", "electronica"], character = ["sparse"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 1.5
+grain_size = 30.0
+grain_count = 1.0
+grain_offset = 0.0
+offset_lock = 0.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 30.0
+pitch = 12.0
+output = 11.5
+
+[[preset]]
+name = "Grain Pairs"
+tags = { type = ["sparse", "grains"], genre = ["hip hop", "lo-fi"], character = ["playful"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 3.0
+grain_size = 50.0
+grain_count = 2.0
+grain_offset = 80.0
+offset_lock = 0.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 30.0
+pitch = 0.0
+output = 6.2
+
+[[preset]]
+name = "Grain Triples"
+tags = { type = ["sparse", "grains"], genre = ["glitch", "idm"], character = ["glitchy"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 2.0
+grain_size = 40.0
+grain_count = 3.0
+grain_offset = 60.0
+offset_lock = 0.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 30.0
+pitch = 0.0
+output = 10.7
+
+[[preset]]
+name = "Grain Flock"
+tags = { type = ["sparse", "grains"], genre = ["experimental", "electronica"], character = ["sparse"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 4.0
+grain_size = 45.0
+grain_count = 6.0
+grain_offset = 0.0
+offset_lock = 1.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 22.0
+pitch = 0.0
+output = 9.0
+
+[[preset]]
+name = "Grain Quarter Ticks"
+tags = { type = ["sparse", "grains"], genre = ["hip hop", "lo-fi"], character = ["playful"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 2.0
+grain_size = 25.0
+grain_count = 1.0
+grain_offset = 0.0
+offset_lock = 0.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 500.0
+pan_width = 90.0
+filter = 14000.0
+mix = 22.0
+pitch = 0.0
+output = 9.0
+
+[[preset]]
+name = "Grain Eighth Ticks"
+tags = { type = ["sparse", "grains"], genre = ["glitch", "idm"], character = ["glitchy"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 4.0
+grain_size = 25.0
+grain_count = 1.0
+grain_offset = 0.0
+offset_lock = 0.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 250.0
+pan_width = 90.0
+filter = 14000.0
+mix = 30.0
+pitch = 7.0
+output = 7.0
+
+[[preset]]
+name = "Grain Rain"
+tags = { type = ["sparse", "grains"], genre = ["experimental", "electronica"], character = ["sparse"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 8.0
+grain_size = 15.0
+grain_count = 4.0
+grain_offset = 0.0
+offset_lock = 1.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 30.0
+pitch = 0.0
+output = 11.6
+
+[[preset]]
+name = "Grain Chirps"
+tags = { type = ["sparse", "grains"], genre = ["hip hop", "lo-fi"], character = ["playful"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 6.0
+grain_size = 12.0
+grain_count = 2.0
+grain_offset = 30.0
+offset_lock = 0.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 30.0
+pitch = 19.0
+output = 10.7
+
+[[preset]]
+name = "Grain Crickets"
+tags = { type = ["sparse", "grains"], genre = ["glitch", "idm"], character = ["glitchy"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 12.0
+grain_size = 8.0
+grain_count = 3.0
+grain_offset = 20.0
+offset_lock = 1.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 30.0
+pitch = 24.0
+output = 8.5
+
+[[preset]]
+name = "Grain Pebbles"
+tags = { type = ["sparse", "grains"], genre = ["experimental", "electronica"], character = ["sparse"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 3.0
+grain_size = 35.0
+grain_count = 2.0
+grain_offset = 50.0
+offset_lock = 0.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 30.0
+pitch = -12.0
+output = 8.9
+
+[[preset]]
+name = "Grain Morse"
+tags = { type = ["sparse", "grains"], genre = ["hip hop", "lo-fi"], character = ["playful"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 5.0
+grain_size = 18.0
+grain_count = 1.0
+grain_offset = 0.0
+offset_lock = 0.0
+grain_shape = 20.0
+spray = 150.0
+feedback = 10.0
+time = 150.0
+pan_width = 90.0
+filter = 14000.0
+mix = 30.0
+pitch = 12.0
+output = 8.1
+
+[[preset]]
+name = "Grain Fog"
+tags = { type = ["texture", "grains"], genre = ["ambient", "drone"], character = ["soft"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 30.0
+grain_size = 300.0
+spray = 400.0
+spread = 30.0
+pan_width = 100.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 8000.0
+mix = 30.0
+output = 6.1
+
+[[preset]]
+name = "Grain Velvet"
+tags = { type = ["texture", "grains"], genre = ["cinematic", "soundtrack"], character = ["textured"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 20.0
+grain_size = 250.0
+spray = 200.0
+spread = 15.0
+pan_width = 80.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 8000.0
+mix = 30.0
+output = 4.5
+
+[[preset]]
+name = "Grain Sand"
+tags = { type = ["texture", "grains"], genre = ["downtempo", "chillout"], character = ["diffuse"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 60.0
+grain_size = 25.0
+spray = 300.0
+spread = 40.0
+pan_width = 100.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 16000.0
+mix = 30.0
+
+[[preset]]
+name = "Grain Smoke"
+tags = { type = ["texture", "grains"], genre = ["ambient", "drone"], character = ["soft"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 25.0
+grain_size = 400.0
+spray = 500.0
+spread = 50.0
+pan_width = 90.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 8000.0
+mix = 30.0
+output = 6.8
+
+[[preset]]
+name = "Grain Silk"
+tags = { type = ["texture", "grains"], genre = ["cinematic", "soundtrack"], character = ["textured"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 18.0
+grain_size = 180.0
+spray = 120.0
+spread = 8.0
+pan_width = 60.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 8000.0
+mix = 30.0
+
+[[preset]]
+name = "Grain Static Field"
+tags = { type = ["texture", "grains"], genre = ["downtempo", "chillout"], character = ["diffuse"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 70.0
+grain_size = 15.0
+spray = 450.0
+spread = 60.0
+pan_width = 100.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 16000.0
+mix = 30.0
+output = -3.0
+
+[[preset]]
+name = "Grain Wide Haze"
+tags = { type = ["texture", "grains"], genre = ["ambient", "drone"], character = ["soft"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 22.0
+grain_size = 220.0
+spray = 350.0
+spread = 25.0
+pan_width = 100.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 8000.0
+mix = 30.0
+output = 3.4
+
+[[preset]]
+name = "Grain Narrow Haze"
+tags = { type = ["texture", "grains"], genre = ["cinematic", "soundtrack"], character = ["textured"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 22.0
+grain_size = 220.0
+spray = 350.0
+spread = 25.0
+pan_width = 10.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 8000.0
+mix = 30.0
+output = 3.4
+
+[[preset]]
+name = "Grain Soft Bed"
+tags = { type = ["texture", "grains"], genre = ["downtempo", "chillout"], character = ["diffuse"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 14.0
+grain_size = 320.0
+spray = 150.0
+spread = 10.0
+pan_width = 70.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 8000.0
+mix = 30.0
+output = 5.3
+
+[[preset]]
+name = "Grain Detuned Cloud"
+tags = { type = ["texture", "grains"], genre = ["ambient", "drone"], character = ["soft"] }
+macros = [{ label = "Density", param = "density" }, { label = "Grain Size", param = "grain_size" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+density = 16.0
+grain_size = 200.0
+spray = 100.0
+spread = 45.0
+pan_width = 85.0
+grain_shape = 80.0
+feedback = 35.0
+time = 260.0
+filter = 8000.0
+mix = 30.0
+
+[[preset]]
+name = "Grain Crusher"
+tags = { type = ["slots", "grains"], genre = ["electronica", "idm"], character = ["processed"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 1.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 100.0
+compressor = 0.0
+density = 12.0
+grain_size = 100.0
+spray = 80.0
+pitch_spray = 0.0
+scale = 0.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+
+[[preset]]
+name = "Grain Chorus Cloud"
+tags = { type = ["slots", "grains"], genre = ["ambient", "cinematic"], character = ["lush"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 2.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 100.0
+compressor = 0.0
+density = 14.0
+grain_size = 160.0
+spray = 80.0
+pitch_spray = 7.0
+scale = 6.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+
+[[preset]]
+name = "Grain Fuzz"
+tags = { type = ["slots", "grains"], genre = ["lo-fi", "hip hop"], character = ["gritty"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 3.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 100.0
+compressor = 0.0
+density = 10.0
+grain_size = 120.0
+spray = 80.0
+pitch_spray = 0.0
+scale = 0.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+output = 3.3
+
+[[preset]]
+name = "Grain Filter Sweep"
+tags = { type = ["slots", "grains"], genre = ["electronica", "idm"], character = ["processed"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 4.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 100.0
+compressor = 0.0
+density = 12.0
+grain_size = 140.0
+spray = 80.0
+pitch_spray = 7.0
+scale = 6.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+output = 2.3
+
+[[preset]]
+name = "Grain Phaser Cloud"
+tags = { type = ["slots", "grains"], genre = ["ambient", "cinematic"], character = ["lush"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 5.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 100.0
+compressor = 0.0
+density = 14.0
+grain_size = 150.0
+spray = 80.0
+pitch_spray = 0.0
+scale = 0.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+
+[[preset]]
+name = "Grain Into Hall"
+tags = { type = ["slots", "grains"], genre = ["lo-fi", "hip hop"], character = ["gritty"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 6.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 100.0
+compressor = 0.0
+density = 12.0
+grain_size = 180.0
+spray = 80.0
+pitch_spray = 7.0
+scale = 6.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+
+[[preset]]
+name = "Grain Stereo Echoes"
+tags = { type = ["slots", "grains"], genre = ["electronica", "idm"], character = ["processed"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 7.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 100.0
+compressor = 0.0
+density = 10.0
+grain_size = 120.0
+spray = 80.0
+pitch_spray = 0.0
+scale = 0.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+output = 1.7
+
+[[preset]]
+name = "Grain Crushed Hall"
+tags = { type = ["slots", "grains"], genre = ["ambient", "cinematic"], character = ["lush"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 1.0
+effect1_mix = 70.0
+effect2 = 6.0
+effect2_mix = 50.0
+compressor = 0.0
+density = 12.0
+grain_size = 140.0
+spray = 80.0
+pitch_spray = 7.0
+scale = 6.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+
+[[preset]]
+name = "Grain Fuzz Phaser"
+tags = { type = ["slots", "grains"], genre = ["lo-fi", "hip hop"], character = ["gritty"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 3.0
+effect1_mix = 70.0
+effect2 = 5.0
+effect2_mix = 50.0
+compressor = 0.0
+density = 10.0
+grain_size = 110.0
+spray = 80.0
+pitch_spray = 0.0
+scale = 0.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+output = 7.4
+
+[[preset]]
+name = "Grain Compressed Bloom"
+tags = { type = ["slots", "grains"], genre = ["electronica", "idm"], character = ["processed"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 6.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 100.0
+compressor = 80.0
+density = 16.0
+grain_size = 200.0
+spray = 80.0
+pitch_spray = 7.0
+scale = 6.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+
+[[preset]]
+name = "Grain Squashed Crush"
+tags = { type = ["slots", "grains"], genre = ["ambient", "cinematic"], character = ["lush"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 1.0
+effect1_mix = 70.0
+effect2 = 0.0
+effect2_mix = 100.0
+compressor = 80.0
+density = 20.0
+grain_size = 60.0
+spray = 80.0
+pitch_spray = 0.0
+scale = 0.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+
+[[preset]]
+name = "Grain Chorus Hall"
+tags = { type = ["slots", "grains"], genre = ["lo-fi", "hip hop"], character = ["gritty"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 2.0
+effect1_mix = 70.0
+effect2 = 6.0
+effect2_mix = 50.0
+compressor = 0.0
+density = 12.0
+grain_size = 200.0
+spray = 80.0
+pitch_spray = 7.0
+scale = 6.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+output = 3.2
+
+[[preset]]
+name = "Grain Echo Phaser"
+tags = { type = ["slots", "grains"], genre = ["electronica", "idm"], character = ["processed"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 7.0
+effect1_mix = 70.0
+effect2 = 5.0
+effect2_mix = 50.0
+compressor = 0.0
+density = 10.0
+grain_size = 130.0
+spray = 80.0
+pitch_spray = 0.0
+scale = 0.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+output = 3.7
+
+[[preset]]
+name = "Grain Filtered Echoes"
+tags = { type = ["slots", "grains"], genre = ["ambient", "cinematic"], character = ["lush"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 4.0
+effect1_mix = 70.0
+effect2 = 7.0
+effect2_mix = 50.0
+compressor = 0.0
+density = 8.0
+grain_size = 110.0
+spray = 80.0
+pitch_spray = 7.0
+scale = 6.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 22.0
+output = 9.0
+
+[[preset]]
+name = "Grain Grimy Cathedral"
+tags = { type = ["slots", "grains"], genre = ["lo-fi", "hip hop"], character = ["gritty"] }
+macros = [{ label = "Density", param = "density" }, { label = "Slot Mix", param = "effect1_mix" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+effect1 = 3.0
+effect1_mix = 70.0
+effect2 = 6.0
+effect2_mix = 50.0
+compressor = 40.0
+density = 12.0
+grain_size = 170.0
+spray = 80.0
+pitch_spray = 0.0
+scale = 0.0
+feedback = 30.0
+time = 240.0
+pan_width = 70.0
+filter = 11000.0
+mix = 32.0
+
+[[preset]]
+name = "Hook Octave Stack"
+tags = { type = ["pitch echo", "vocal"], genre = ["pop"], character = ["polished"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 3.0
+sync = 3.0
+feedback = 20.0
+filter = 12000.0
+low_cut = 250.0
+mix = 30.0
+pitch = 12.0
+octave = 0.0
+
+[[preset]]
+name = "Ad-Lib Octave Drop"
+tags = { type = ["pitch echo", "vocal"], genre = ["trap"], character = ["dark"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 2.0
+sync = 2.0
+feedback = 25.0
+filter = 5000.0
+low_cut = 90.0
+mix = 40.0
+pitch = -12.0
+output = 2.9
+
+[[preset]]
+name = "Guitar Reverse Bloom"
+tags = { type = ["reverse", "guitar"], genre = ["post rock"], character = ["blooming"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 900.0
+reverse = 100.0
+splice_fade = 200.0
+time = 40.0
+feedback = 55.0
+filter = 6000.0
+low_cut = 120.0
+mix = 45.0
+output = 3.0
+
+[[preset]]
+name = "Synth Arp Fifths"
+tags = { type = ["pitch echo", "synth"], genre = ["synthwave"], character = ["retro"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 1.0
+sync = 3.0
+feedback = 45.0
+feedback_mode = 2.0
+filter = 9000.0
+mix = 35.0
+pitch = 7.0
+output = 1.5
+
+[[preset]]
+name = "Keys Detune Halo"
+tags = { type = ["stereo", "keys"], genre = ["neo-soul"], character = ["warm"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 180.0
+time = 60.0
+pitch_offset = 12.0
+feedback = 25.0
+filter = 6000.0
+mix = 35.0
+output = 3.6
+
+[[preset]]
+name = "Snare Reverse Pre-Echo"
+tags = { type = ["reverse", "drums"], genre = ["pop"], character = ["sucking"] }
+macros = [{ label = "Splice", param = "splice" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 5.0
+reverse = 100.0
+splice_fade = 10.0
+feedback = 20.0
+filter = 8000.0
+low_cut = 400.0
+mix = 50.0
+output = 4.8
+
+[[preset]]
+name = "Vocal Chop Octaves"
+tags = { type = ["chop", "vocal"], genre = ["future bass"], character = ["choppy"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Splice", param = "splice" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice_sync = 1.0
+sync = 1.0
+feedback = 15.0
+splice_fade = 4.0
+filter = 14000.0
+mix = 45.0
+pitch = 12.0
+pitch_offset = 1200.0
+output = 1.3
+
+[[preset]]
+name = "Ambient Octave Cathedral"
+tags = { type = ["shimmer", "pad"], genre = ["ambient"], character = ["vast"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 1400.0
+splice_fade = 400.0
+time = 600.0
+feedback = 72.0
+feedback_mode = 1.0
+effect1 = 6.0
+effect1_mix = 80.0
+filter = 7000.0
+low_cut = 300.0
+mix = 40.0
+pitch = 12.0
+output = 8.7
+
+[[preset]]
+name = "Lo-Fi Warble Echo"
+tags = { type = ["pitch echo", "lo-fi"], genre = ["lo-fi"], character = ["wobbly"] }
+macros = [{ label = "Detune", param = "pitch_offset" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 250.0
+time = 330.0
+pitch_offset = -30.0
+feedback = 45.0
+effect1 = 1.0
+effect1_mix = 40.0
+filter = 4000.0
+low_cut = 200.0
+mix = 38.0
+output = 2.8
+
+[[preset]]
+name = "Horror Descent"
+tags = { type = ["spiral", "fx"], genre = ["horror"], character = ["eerie"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Recycle", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 1.0
+splice = 700.0
+time = 250.0
+feedback = 80.0
+reverse = 100.0
+filter = 5000.0
+mix = 40.0
+pitch = -1.0
+
+[[preset]]
+name = "Bell Tower Grains"
+tags = { type = ["grains", "fx"], genre = ["cinematic"], character = ["bell-like"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 7.0
+pitch_spray = 24.0
+density = 5.0
+grain_size = 300.0
+grain_shape = 10.0
+spray = 200.0
+feedback = 40.0
+time = 500.0
+effect1 = 6.0
+effect1_mix = 60.0
+pan_width = 90.0
+filter = 9000.0
+mix = 40.0
+pitch = 12.0
+output = 1.4
+
+[[preset]]
+name = "Choir Of One"
+tags = { type = ["grains", "vocal"], genre = ["gospel"], character = ["choral"] }
+macros = [{ label = "Pitch Spray", param = "pitch_spray" }, { label = "Density", param = "density" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+engine = 0.0
+input = 6.0
+scale = 7.0
+pitch_spray = 12.0
+density = 24.0
+grain_count = 4.0
+grain_offset = 30.0
+grain_size = 260.0
+spray = 60.0
+spread = 20.0
+feedback = 20.0
+time = 80.0
+pan_width = 100.0
+filter = 9000.0
+mix = 30.0
+output = 5.9

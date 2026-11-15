@@ -10,6 +10,10 @@ package-lock.json
 
 # ⛔ Generated — regenerating them is the only way they may change.
 src/assets/credits.generated.json
+# Wavelyne Wavetable's factory library (TASK-673): the control map, the measured levels,
+# the levelling and the manifest, written by `scripts/presets/wavetable-library.mjs` and
+# `devices::wavetable::library_tests` — byte for byte what they write.
+scripts/presets/wavetable/*.json
 # The lessons' baked starts and their index, written by `tools/bake-starts`
 # (TASK-401A); `--check` there holds them byte for byte to the bake.
 crates/wavelyne-score/data/lesson-starts/
