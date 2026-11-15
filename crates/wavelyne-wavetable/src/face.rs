@@ -9,7 +9,9 @@
 use crate::filter::{self, FilterSettings, Kind};
 use crate::modulation::envelope::{EnvelopeMode, EnvelopeTimes};
 use crate::modulation::lfo::{Direction, Lfo, LfoMode, LfoShape, LfoTime};
-use crate::modulation::{Envelope, ModData};
+use crate::modulation::mseg::LoopMode;
+use crate::modulation::{math, Envelope, ModData};
+use crate::warp::{self, Warp};
 use crate::params::filter as filter_params;
 use crate::params::modulation::{self as mp, env, lfo as lfo_field};
 use crate::Engine;
@@ -160,6 +162,66 @@ pub fn filter_curve(
     }
 }
 
+/// ⛔ **Multi-segment envelope `n`'s line** (0 = the first): `points` levels from its start to
+/// the end of its last segment, once through, as the engine plays it ([`crate::modulation::mseg::Mseg::value`]:
+/// each segment's kind, curve and setting; its random segments at seed 0) — and how long that is,
+/// in its own units (seconds, or beats with its *Tempo* on), its speed not applied.
+#[must_use]
+pub fn mseg_line(data: &ModData, n: usize, points: usize) -> (Vec<f64>, f64) {
+    let Some(mseg) = data.msegs.get(n) else {
+        return (Vec::new(), 0.0);
+    };
+    let total: f64 = mseg.nodes().iter().map(|node| f64::from(node.duration)).sum();
+    let points = points.clamp(2, 4_096);
+    let line = (0..points)
+        .map(|at| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = total * at as f64 / (points - 1) as f64;
+            mseg.value(t, None, LoopMode::Off, 0).clamp(-1.0, 1.0)
+        })
+        .collect();
+    (line, total)
+}
+
+/// ⛔ **Tracker `n`'s response** (0 = the first): its output at `points` inputs across
+/// `0 ..= 1`, through the engine's own [`math::track`] with no glide — the drawn curve, or the
+/// straight line before one is drawn.
+#[must_use]
+pub fn tracker_line(data: &ModData, n: usize, points: usize) -> Vec<f64> {
+    let Some(curve) = data.trackers.get(n) else {
+        return Vec::new();
+    };
+    let points = points.clamp(2, 4_096);
+    (0..points)
+        .map(|at| {
+            #[allow(clippy::cast_precision_loss)]
+            let x = at as f64 / (points - 1) as f64;
+            math::track(x, false, curve, 0.0, None, 0.0)
+        })
+        .collect()
+}
+
+/// ⛔ **Oscillator `oscillator`'s warp slot `slot` as a Curve Map** (TASK-674): its output at
+/// `points` inputs across `-1 ..= 1`, at full amount, through the very stage a voice runs
+/// ([`warp::amplitude_drawn`]) — the drawn curve's table, or the fixed S-curve while nothing is
+/// drawn.
+#[must_use]
+pub fn warp_curve_line(data: &ModData, oscillator: usize, slot: usize, points: usize) -> Vec<f64> {
+    let curve = data
+        .warp_curves
+        .get(oscillator)
+        .and_then(|slots| slots.get(slot))
+        .and_then(Option::as_ref);
+    let points = points.clamp(2, 4_096);
+    (0..points)
+        .map(|at| {
+            #[allow(clippy::cast_precision_loss)]
+            let y = 2.0 * at as f64 / (points - 1) as f64 - 1.0;
+            warp::amplitude_drawn(Warp::CurveMap, y, 0.0, 1.0, 0.0, curve)
+        })
+        .collect()
+}
+
 /// [`filter_curve`]'s answer.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FilterCurve {
@@ -223,6 +285,36 @@ mod tests {
         set(&mut p, mp::lfo(2, lfo_field::SHAPE), square as f64);
         let cycle = lfo_cycle(&p, &data, 2, 64);
         assert!(cycle.iter().all(|v| (v.abs() - 1.0).abs() < 1e-9));
+    }
+
+    /// ⛔ TASK-674: a multi-segment envelope's line is its segments as the engine plays them —
+    /// the default rises to full, falls to half, holds and falls to nothing; a tracker's line is
+    /// its curve (straight before one is drawn); a Curve Map's line is the fixed S-curve until
+    /// one is drawn, then the drawing.
+    #[test]
+    fn the_drawn_lines_are_the_engines() {
+        use crate::modulation::shape::{Point, Shape};
+        use crate::warp::CurveTable;
+        let mut data = ModData::default();
+        let (line, total) = mseg_line(&data, 0, 721);
+        assert!((total - 0.72).abs() < 1e-6, "{total}");
+        assert!(line[0].abs() < 1e-9);
+        assert!((line[20] - 1.0).abs() < 1e-6, "the peak at 20 ms: {}", line[20]);
+        assert!((line[350] - 0.5).abs() < 1e-6, "the hold: {}", line[350]);
+        assert!(line[720].abs() < 1e-6);
+        let straight = tracker_line(&data, 1, 5);
+        assert_eq!(straight, vec![0.0, 0.25, 0.5, 0.75, 1.0]);
+        data.trackers[1] = Shape::new(vec![Point::at(0.0, 1.0), Point::at(1.0, -1.0)]).expect("sound");
+        let falling = tracker_line(&data, 1, 3);
+        assert!((falling[0] - 1.0).abs() < 1e-9 && falling[1].abs() < 1e-9 && (falling[2] + 1.0).abs() < 1e-9);
+        let fixed = warp_curve_line(&data, 0, 0, 5);
+        assert!((fixed[1] + 0.6875).abs() < 1e-9, "the S-curve at −½: {}", fixed[1]);
+        data.warp_curves[2][1] = CurveTable::from_shape(
+            &Shape::new(vec![Point::at(0.0, 1.0), Point::at(1.0, -1.0)]).expect("sound"),
+        );
+        let drawn = warp_curve_line(&data, 2, 1, 5);
+        assert!((drawn[0] - 1.0).abs() < 1e-6 && (drawn[4] + 1.0).abs() < 1e-6, "{drawn:?}");
+        assert!(warp_curve_line(&data, 7, 0, 5).len() == 5);
     }
 
     /// ⛔ A low pass's curve passes the lows and falls past its cutoff; a nominal type draws no

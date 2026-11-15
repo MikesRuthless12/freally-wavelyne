@@ -22,7 +22,7 @@ mod tuning;
 
 pub use arpeggios::{Arpeggios, Lane, Pattern, Steps};
 pub use clips::{Clip, ClipNote, Clips};
-pub use envelopes::Envelopes;
+pub use envelopes::{Envelopes, VOICE_ROWS};
 pub use granular::Granular;
 pub use layers::Layers;
 pub use lfos::Lfos;

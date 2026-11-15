@@ -111,6 +111,7 @@ fn play_kind(kind: &mut dyn OscKind, take: &Take<'_>) -> (Vec<f64>, Vec<f64>) {
             position: Ramp::hold(take.position),
             warps: take.warps,
             sources: [&[], &[]],
+            curves: [None, None],
             unison: &take.unison,
             factor: take.factor,
             table: None,

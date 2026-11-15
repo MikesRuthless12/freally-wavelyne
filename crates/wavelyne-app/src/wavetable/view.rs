@@ -41,6 +41,10 @@ const LFO_POINTS: usize = 128;
 const FILTER_POINTS: usize = 128;
 /// How long an envelope's line holds the key, after its attack, hold and decay, seconds.
 const HELD: f64 = 0.4;
+/// How many points a multi-segment envelope's line has.
+const MSEG_POINTS: usize = 256;
+/// How many points a tracker's or a Curve Map's line has.
+const CURVE_POINTS: usize = 96;
 
 /// ⛔ **One oscillator's table, as its face draws it.**
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
@@ -105,6 +109,24 @@ pub struct CurvesView {
     pub freqs: Vec<f32>,
     /// Filters 1 and 2.
     pub filters: Vec<FilterLine>,
+    /// ⛔ The four multi-segment envelopes, each once through as the engine plays it.
+    pub msegs: Vec<MsegLine>,
+    /// The four trackers' responses, each across its input `0 ..= 1`.
+    pub trackers: Vec<Vec<f32>>,
+    /// ⛔ Each oscillator's two warp slots as Curve Maps (`2·o + s`), each across `-1 ..= 1` in
+    /// — the drawn curve's table, or the fixed S-curve.
+    pub warp_curves: Vec<Vec<f32>>,
+}
+
+/// One multi-segment envelope's line.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct MsegLine {
+    /// Its levels from its start to the end of its last segment, `-1 ..= 1`.
+    pub points: Vec<f32>,
+    /// How long that is, seconds (or beats), its speed not applied.
+    pub length: f64,
 }
 
 /// The tables built from files, kept by their source while a face draws them — a 256-frame file
@@ -330,11 +352,39 @@ pub fn curves(project: &Project, track: TrackId, device: DeviceId) -> Result<Cur
         })
         .collect();
     drop(engine);
+    let msegs = (0..mp::UNITS)
+        .map(|n| {
+            let (points, length) = face::mseg_line(&data, n, MSEG_POINTS);
+            MsegLine {
+                points: narrow(&points),
+                length,
+            }
+        })
+        .collect();
+    let trackers = (0..mp::UNITS)
+        .map(|n| narrow(&face::tracker_line(&data, n, CURVE_POINTS)))
+        .collect();
+    let warp_curves = (0..OSCILLATORS)
+        .flat_map(|oscillator| {
+            let data = &data;
+            (0..2).map(move |slot| {
+                narrow(&face::warp_curve_line(
+                    data,
+                    oscillator,
+                    slot,
+                    CURVE_POINTS,
+                ))
+            })
+        })
+        .collect();
     Ok(CurvesView {
         envelopes,
         lfos,
         freqs: narrow(&freqs),
         filters,
+        msegs,
+        trackers,
+        warp_curves,
     })
 }
 

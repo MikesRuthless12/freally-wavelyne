@@ -1159,6 +1159,7 @@ impl Voice {
                     position: Ramp::hold(position),
                     warps: [WarpSlot::default(); 2],
                     sources: [&[], &[]],
+                    curves: [None, None],
                     unison: &layout,
                     factor: 1,
                     table: Some(table),
@@ -1246,6 +1247,12 @@ impl Voice {
                     position: tick.position,
                     warps: tick.warps,
                     sources,
+                    // ⛔ TASK-674: the slots' drawn Curve Maps, read in place — the patch's
+                    // drawings own them; nothing is made here.
+                    curves: [
+                        shared.modulation.data.warp_curves[oscillator][0].as_ref(),
+                        shared.modulation.data.warp_curves[oscillator][1].as_ref(),
+                    ],
                     unison: &tick.layout,
                     factor,
                     table: shared.tables[oscillator],

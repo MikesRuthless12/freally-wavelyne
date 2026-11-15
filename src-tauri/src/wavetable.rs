@@ -8,6 +8,7 @@
 use wavelyne_app::wavetable::editor::{self, TableEditorView};
 use wavelyne_app::wavetable::live::WavetableLive;
 use wavelyne_app::wavetable::patch::{self, PatchEdit, PatchView, WavetableCatalogue};
+use wavelyne_app::wavetable::sample::{self, SampleView, SpectrumView};
 use wavelyne_app::wavetable::view::{self, CurvesView, TableView};
 use wavelyne_dsp::devices::wavetable::tables::editor::{Command, ImportBy};
 
@@ -289,6 +290,75 @@ pub fn wavetable_editor_save(
     let seam = seam_state(&audio, &project)?;
     let panel = panel_now(&audio, &project, track, device)?;
     Ok(wavelyne_app::ParamChanged { seam, panel })
+}
+
+/// ⛔ **An oscillator's sample as its waveform** — what its Sample and Granular kinds play, its
+/// edits applied, `columns` wide (TASK-674).
+#[tauri::command(async)]
+pub fn wavetable_sample(
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+    oscillator: u32,
+    columns: u32,
+) -> Result<SampleView, String> {
+    let (track, device) = (parse_track(&track)?, parse_device(&device)?);
+    let snapshot = with_session(&project, |session| session.project().clone())?;
+    sample::sample_view(
+        &snapshot,
+        track,
+        device,
+        oscillator as usize,
+        columns as usize,
+    )
+}
+
+/// ⛔ **Slices found in an oscillator's sample** by the device's own onset finder — the face
+/// lays them on with one edit (`setSlices`).
+#[tauri::command(async)]
+pub fn wavetable_detect_slices(
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+    oscillator: u32,
+    threshold: f64,
+    gap: f64,
+) -> Result<Vec<f32>, String> {
+    let (track, device) = (parse_track(&track)?, parse_device(&device)?);
+    let snapshot = with_session(&project, |session| session.project().clone())?;
+    sample::detect_slices(
+        &snapshot,
+        track,
+        device,
+        oscillator as usize,
+        threshold,
+        gap,
+    )
+}
+
+/// ⛔ **What a Spectral oscillator resynthesises, measured under its drawn mask.**
+#[tauri::command(async)]
+pub fn wavetable_spectrum(
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+    oscillator: u32,
+) -> Result<SpectrumView, String> {
+    let (track, device) = (parse_track(&track)?, parse_device(&device)?);
+    let snapshot = with_session(&project, |session| session.project().clone())?;
+    sample::spectrum(&snapshot, track, device, oscillator as usize)
+}
+
+/// ⛔⛔ **A project's library multisamples, made as it opens** (TASK-674): what its synths ask of
+/// the library read under the session's lock (cheap), rendered OUTSIDE it, before the plan the
+/// open causes is built — so that plan finds every one made, and no lock is held (the mixer's,
+/// which the audio device's thread takes too) while an instrument renders.
+pub(crate) fn prepare_opened(project: &Project) {
+    if let Ok(found) = with_session(project, |session| {
+        patch::instruments_of(session.project())
+    }) {
+        patch::prepare_instruments(found);
+    }
 }
 
 /// ⛔ The editor let go, its undo with it.

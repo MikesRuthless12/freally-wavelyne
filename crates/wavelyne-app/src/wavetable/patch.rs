@@ -22,6 +22,9 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use wavelyne_dsp::device::ParamSpec;
+use wavelyne_dsp::devices::wavetable::engine::modulation::mseg::{
+    Mseg, Node, SegmentKind, MAX_NODES,
+};
 use wavelyne_dsp::devices::wavetable::engine::modulation::shape::{Point, Shape};
 use wavelyne_dsp::devices::wavetable::engine::modulation::sources::{
     SourceId, SOURCE_IDS, SOURCE_NAMES,
@@ -33,9 +36,10 @@ use wavelyne_dsp::devices::wavetable::engine::state::granular::NO_TARGET;
 use wavelyne_dsp::devices::wavetable::engine::state::rack::{
     Chain, Module, Route, MAX_MODULES, MAX_ROUTES, SOURCES,
 };
-use wavelyne_dsp::devices::wavetable::engine::state::sample::Layout;
+use wavelyne_dsp::devices::wavetable::engine::state::sample::{Layout, MAX_SLICES};
 use wavelyne_dsp::devices::wavetable::engine::state::{
     Clip, ClipNote, Layers, PatchState, SpectralImage, TuningData, MASK_POINTS, MAX_BYTES,
+    VOICE_ROWS,
 };
 use wavelyne_dsp::devices::wavetable::engine::tuning::scala::{KeyboardMap, Scale};
 use wavelyne_dsp::devices::wavetable::engine::OSCILLATORS;
@@ -284,6 +288,9 @@ pub struct OscSampleView {
     pub root: f32,
     /// How many slices it has.
     pub slices: u32,
+    /// ⛔ Where each slice starts, a share of the sample as it plays (its edits applied),
+    /// rising.
+    pub slice_starts: Vec<f32>,
     /// Its edits.
     pub edits: SampleEditsView,
     /// The library instrument's id, empty for none.
@@ -322,6 +329,145 @@ pub struct ShapePointView {
     pub step: bool,
 }
 
+/// ⛔ One node of a multi-segment envelope: the segment that arrives at it.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct MsegNodeView {
+    /// How long its segment takes, seconds (or beats with its *Tempo* on).
+    pub duration: f32,
+    /// The level it arrives at, `-1 ..= 1`.
+    pub level: f32,
+    /// What the segment does, by its place in the kinds (line, hold, S-curve, bump, sine,
+    /// triangle, square, stairs, smooth stairs, random).
+    pub kind: u8,
+    /// Its curve, `-1 ..= 1`.
+    pub curve: f32,
+    /// Its kind's own setting, `0 ..= 1`.
+    pub setting: f32,
+}
+
+/// ⛔ A multi-segment envelope as drawn: its start, its nodes and its loop.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct MsegDrawing {
+    /// Where it starts, `-1 ..= 1`.
+    pub start: f32,
+    /// Its segments, in order.
+    pub nodes: Vec<MsegNodeView>,
+    /// The loop's first segment.
+    pub loop_start: u8,
+    /// The loop's last.
+    pub loop_end: u8,
+}
+
+/// One multi-segment envelope as the face shows it.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct MsegView {
+    /// Its drawing — the default shape's while none is drawn.
+    pub drawing: MsegDrawing,
+    /// Whether it is drawn (else the default shape plays).
+    pub drawn: bool,
+}
+
+impl MsegDrawing {
+    fn of(mseg: &Mseg) -> Self {
+        let (loop_start, loop_end) = mseg.looped();
+        Self {
+            start: mseg.start(),
+            nodes: mseg
+                .nodes()
+                .iter()
+                .map(|node| MsegNodeView {
+                    duration: node.duration,
+                    level: node.level,
+                    kind: SegmentKind::ALL
+                        .iter()
+                        .position(|kind| *kind == node.kind)
+                        .and_then(|at| u8::try_from(at).ok())
+                        .unwrap_or(0),
+                    curve: node.curve,
+                    setting: node.setting,
+                })
+                .collect(),
+            loop_start,
+            loop_end,
+        }
+    }
+
+    /// ⛔ The envelope it draws, by the engine's own checks.
+    fn mseg(&self) -> Result<Mseg, String> {
+        if self.nodes.len() > MAX_NODES {
+            return Err("a multi-segment envelope has at most 128 segments".to_owned());
+        }
+        let nodes = self
+            .nodes
+            .iter()
+            .map(|node| {
+                let kind = SegmentKind::ALL
+                    .get(usize::from(node.kind))
+                    .copied()
+                    .ok_or_else(|| "there is no such segment kind".to_owned())?;
+                Ok(Node {
+                    duration: node.duration,
+                    level: node.level,
+                    kind,
+                    curve: node.curve,
+                    setting: node.setting,
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        Mseg::new(self.start, nodes, self.loop_start, self.loop_end)
+            .map_err(|_| "that drawing cannot be a multi-segment envelope".to_owned())
+    }
+}
+
+/// One row of the voice table: its two values.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct VoiceRowView {
+    /// Its first value, `-1 ..= 1`.
+    pub a: f32,
+    /// Its second, `-1 ..= 1`.
+    pub b: f32,
+}
+
+/// A drawn shape's points, as the face shows them.
+fn points_of(shape: &Shape) -> Vec<ShapePointView> {
+    shape
+        .points()
+        .iter()
+        .map(|point| ShapePointView {
+            t: point.t,
+            y: point.y,
+            curve: point.curve,
+            step: point.step,
+        })
+        .collect()
+}
+
+/// ⛔ A shape from the face's points — fewer than two takes the drawing off (empty).
+fn shape_of(points: &[ShapePointView], what: &str) -> Result<Shape, String> {
+    if points.len() < 2 {
+        return Ok(Shape::default());
+    }
+    Shape::new(
+        points
+            .iter()
+            .map(|point| Point {
+                curve: point.curve,
+                step: point.step,
+                ..Point::at(point.t, point.y)
+            })
+            .collect(),
+    )
+    .map_err(|_| format!("that drawing cannot be {what}"))
+}
+
 /// ⛔⛔ **The patch as the face shows it.**
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -351,6 +497,15 @@ pub struct PatchView {
     pub recipes: Vec<bool>,
     /// The control each oscillator's granular X/Y point drives up, or `None`.
     pub xy_targets: Vec<Option<u16>>,
+    /// ⛔ The four multi-segment envelopes as drawn (TASK-674's node editor).
+    pub msegs: Vec<MsegView>,
+    /// The four trackers' drawn curves (empty: a straight line).
+    pub trackers: Vec<Vec<ShapePointView>>,
+    /// The voice table's rows (empty: none — eight rows of nothing).
+    pub voice_table: Vec<VoiceRowView>,
+    /// ⛔ Each oscillator's two warp slots' drawn Curve Map, oscillator by oscillator (`2·o + s`;
+    /// empty: the fixed S-curve).
+    pub warp_curves: Vec<Vec<ShapePointView>>,
 }
 
 /// A module's controls as panel knobs.
@@ -481,6 +636,7 @@ pub fn view_of(patch: &PatchState) -> PatchView {
             .map(|osc| OscSampleView {
                 root: osc.root,
                 slices: u32::try_from(osc.slices.len()).unwrap_or(0),
+                slice_starts: osc.slices.clone(),
                 edits: SampleEditsView {
                     fade_in: osc.operations.fade_in,
                     fade_out: osc.operations.fade_out,
@@ -505,29 +661,38 @@ pub fn view_of(patch: &PatchState) -> PatchView {
             .image
             .as_ref()
             .map_or(0, |image| u32::try_from(image.columns()).unwrap_or(0)),
-        drawn: patch
-            .lfos
-            .drawn
-            .iter()
-            .map(|shape| {
-                shape
-                    .points()
-                    .iter()
-                    .map(|point| ShapePointView {
-                        t: point.t,
-                        y: point.y,
-                        curve: point.curve,
-                        step: point.step,
-                    })
-                    .collect()
-            })
-            .collect(),
+        drawn: patch.lfos.drawn.iter().map(points_of).collect(),
         recipes: patch.tables.recipes.iter().map(Option::is_some).collect(),
         xy_targets: patch
             .granular
             .xy_targets
             .iter()
             .map(|target| (*target != NO_TARGET).then_some(*target))
+            .collect(),
+        msegs: patch
+            .envelopes
+            .msegs
+            .iter()
+            .map(|mseg| MsegView {
+                drawing: MsegDrawing::of(mseg.as_ref().unwrap_or(&Mseg::default())),
+                drawn: mseg.is_some(),
+            })
+            .collect(),
+        trackers: patch.envelopes.trackers.iter().map(points_of).collect(),
+        voice_table: patch
+            .envelopes
+            .voice_table
+            .iter()
+            .map(|row| VoiceRowView {
+                a: row[0],
+                b: row[1],
+            })
+            .collect(),
+        warp_curves: patch
+            .envelopes
+            .warp_curves
+            .iter()
+            .flat_map(|slots| slots.iter().map(points_of))
             .collect(),
     }
 }
@@ -872,6 +1037,44 @@ pub enum PatchEdit {
         #[ts(optional)]
         target: Option<u16>,
     },
+    /// ⛔ A multi-segment envelope drawn (its nodes, curves and loop), or set back to the default
+    /// shape (none).
+    DrawMseg {
+        /// Which, `0 ..= 3`.
+        mseg: u8,
+        /// Its drawing.
+        #[serde(default)]
+        #[ts(optional)]
+        envelope: Option<MsegDrawing>,
+    },
+    /// A tracker's curve drawn (fewer than two points: the straight line again).
+    DrawTracker {
+        /// Which, `0 ..= 3`.
+        tracker: u8,
+        /// Its points; `t` the input `0 ..= 1`, `y` the output.
+        points: Vec<ShapePointView>,
+    },
+    /// The voice table's rows (none takes it off).
+    VoiceTable {
+        /// Up to thirty-two rows.
+        rows: Vec<VoiceRowView>,
+    },
+    /// ⛔ A warp slot's Curve Map drawn (fewer than two points: the fixed S-curve again).
+    DrawWarpCurve {
+        /// Which oscillator.
+        oscillator: u8,
+        /// Which of its two warp slots.
+        slot: u8,
+        /// Its points; `t` the input (`0` is −1, `1` is +1), `y` the output.
+        points: Vec<ShapePointView>,
+    },
+    /// ⛔ An oscillator's sample's slices — found, laid on a grid or placed by hand.
+    SetSlices {
+        /// Which oscillator.
+        oscillator: u8,
+        /// Where each starts, a share of the sample as it plays; put in order here.
+        slices: Vec<f32>,
+    },
 }
 
 /// The chain a module path's list is in, to change.
@@ -1168,21 +1371,7 @@ pub fn apply(patch: &mut PatchState, edit: &PatchEdit) -> Result<(), String> {
                 .drawn
                 .get_mut(at)
                 .ok_or_else(|| "there is no such LFO".to_owned())?;
-            *slot = if points.len() < 2 {
-                Shape::default()
-            } else {
-                Shape::new(
-                    points
-                        .iter()
-                        .map(|point| Point {
-                            curve: point.curve,
-                            step: point.step,
-                            ..Point::at(point.t, point.y)
-                        })
-                        .collect(),
-                )
-                .map_err(|_| "that drawing cannot be an LFO's shape".to_owned())?
-            };
+            *slot = shape_of(points, "an LFO's shape")?;
         }
         PatchEdit::ClearTuning => patch.tuning = TuningData::default(),
         PatchEdit::XyTarget {
@@ -1200,8 +1389,72 @@ pub fn apply(patch: &mut PatchState, edit: &PatchEdit) -> Result<(), String> {
             }
             patch.granular.xy_targets[at] = target;
         }
+        PatchEdit::DrawMseg { mseg, envelope } => {
+            let slot = patch
+                .envelopes
+                .msegs
+                .get_mut(usize::from(*mseg))
+                .ok_or_else(|| "there is no such multi-segment envelope".to_owned())?;
+            *slot = envelope.as_ref().map(MsegDrawing::mseg).transpose()?;
+        }
+        PatchEdit::DrawTracker { tracker, points } => {
+            let curve = shape_of(points, "a tracker's curve")?;
+            *patch
+                .envelopes
+                .trackers
+                .get_mut(usize::from(*tracker))
+                .ok_or_else(|| "there is no such tracker".to_owned())? = curve;
+        }
+        PatchEdit::VoiceTable { rows } => {
+            if rows.len() > VOICE_ROWS {
+                return Err("the voice table has at most thirty-two rows".to_owned());
+            }
+            if rows.iter().any(|row| !row.a.is_finite() || !row.b.is_finite()) {
+                return Err("a voice table's value is a number".to_owned());
+            }
+            patch.envelopes.voice_table = rows
+                .iter()
+                .map(|row| [row.a.clamp(-1.0, 1.0), row.b.clamp(-1.0, 1.0)])
+                .collect();
+        }
+        PatchEdit::DrawWarpCurve {
+            oscillator: index,
+            slot,
+            points,
+        } => {
+            let at = oscillator(*index)?;
+            let curve = shape_of(points, "a Curve Map")?;
+            *patch.envelopes.warp_curves[at]
+                .get_mut(usize::from(*slot))
+                .ok_or_else(|| "an oscillator has two warp slots".to_owned())? = curve;
+        }
+        PatchEdit::SetSlices {
+            oscillator: index,
+            slices,
+        } => {
+            let at = oscillator(*index)?;
+            patch.samples.oscillators[at].slices = slices_of(slices)?;
+        }
     }
     Ok(())
+}
+
+/// ⛔ Slices as the sample keeps them: each a share `0 ..= 1`, in order, none twice, at most
+/// [`MAX_SLICES`].
+///
+/// # Errors
+/// A start that is no number, or too many.
+pub fn slices_of(starts: &[f32]) -> Result<Vec<f32>, String> {
+    if starts.len() > MAX_SLICES {
+        return Err("a sample has at most 256 slices".to_owned());
+    }
+    if starts.iter().any(|start| !start.is_finite()) {
+        return Err("a slice starts at a number".to_owned());
+    }
+    let mut kept: Vec<f32> = starts.iter().map(|start| start.clamp(0.0, 1.0)).collect();
+    kept.sort_by(f32::total_cmp);
+    kept.dedup_by(|later, earlier| *later <= *earlier);
+    Ok(kept)
 }
 
 /// A pattern's place and a lane, checked.
@@ -1355,6 +1608,111 @@ pub fn prepare(device: DeviceId, edit: &PatchEdit) -> Result<(), String> {
         .unwrap_or_else(PoisonError::into_inner)
         .insert((device, at), made);
     Ok(())
+}
+
+/// ⛔⛔ **Every library multisample a project's synths play, made before the project is heard**
+/// (TASK-674): each Wavelyne Wavetable's oscillators that name a library instrument rendered
+/// (or found made) HERE — on the caller's worker, as a project opens — and held for that
+/// device's oscillator, so the plan the opened project causes finds every one made
+/// (`kinds::multisample::prepared` answers what anything still holds) and the device thread
+/// renders none. ⚠ Different instruments render side by side, on up to four workers.
+///
+/// What was held for a device this project does not have is let go — the last project's
+/// instruments are not kept for ever. A synth whose patch does not read, or an instrument the
+/// library cannot render with its layout, is passed over: its device plays it as it would have.
+///
+/// Answers how many oscillators' instruments are held.
+pub fn prepare_project(project: &Project) -> usize {
+    prepare_instruments(instruments_of(project))
+}
+
+/// ⛔ **What a project's synths ask of the library** — read under the session's lock, cheaply
+/// (each synth's patch decoded, nothing rendered), for [`prepare_instruments`] to render outside
+/// it.
+#[derive(Clone, Debug, Default)]
+pub struct Instruments {
+    /// Each instrument wanted: the device's oscillator, the instrument and its layout.
+    wanted: Vec<((DeviceId, usize), String, Layout)>,
+    /// Every device the project has, so what was held for others is let go.
+    devices: Vec<DeviceId>,
+}
+
+/// ⛔ The library instruments `project`'s synths play ([`Instruments`]).
+#[must_use]
+pub fn instruments_of(project: &Project) -> Instruments {
+    let mut found = Instruments::default();
+    for track in project.tracks() {
+        for device in &track.chain.devices {
+            found.devices.push(device.id);
+            if !crate::plugins::is_stock(device, super::TYPE_ID) || device.state.is_empty() {
+                continue;
+            }
+            let Ok(patch) = PatchState::decode(&device.state) else {
+                continue;
+            };
+            for (at, osc) in patch.samples.oscillators.iter().enumerate() {
+                if !osc.instrument.is_empty() && osc.layout.is_sound() {
+                    found
+                        .wanted
+                        .push(((device.id, at), osc.instrument.clone(), osc.layout));
+                }
+            }
+        }
+    }
+    found
+}
+
+/// ⛔⛔ **The instruments [`instruments_of`] found, rendered (or found made) and held** — on the
+/// caller's worker, OUTSIDE the session's lock ([`prepare_project`]'s whole story).
+///
+/// Answers how many oscillators' instruments are held.
+pub fn prepare_instruments(found: Instruments) -> usize {
+    let Instruments { wanted, devices } = found;
+    // ⚠ Each distinct instrument and layout rendered once, outside the lock, side by side.
+    let mut distinct: Vec<(String, Layout)> = Vec::new();
+    for (_, id, layout) in &wanted {
+        if !distinct
+            .iter()
+            .any(|(known, held)| known == id && held == layout)
+        {
+            distinct.push((id.clone(), *layout));
+        }
+    }
+    let workers = distinct.len().clamp(1, 4);
+    let made: Vec<(String, Layout, Arc<Multisample>)> = std::thread::scope(|scope| {
+        let chunks: Vec<_> = distinct
+            .chunks(distinct.len().div_ceil(workers).max(1))
+            .map(|chunk| {
+                scope.spawn(move || {
+                    chunk
+                        .iter()
+                        .filter_map(|(id, layout)| {
+                            multisample::prepared(id, layout)
+                                .map(|made| (id.clone(), *layout, made))
+                        })
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        chunks
+            .into_iter()
+            .filter_map(|worker| worker.join().ok())
+            .flatten()
+            .collect()
+    });
+    let mut kept = held().lock().unwrap_or_else(PoisonError::into_inner);
+    kept.retain(|(device, _), _| devices.contains(device));
+    let mut count = 0;
+    for (key, id, layout) in wanted {
+        if let Some((_, _, multisample)) = made
+            .iter()
+            .find(|(known, held, _)| *known == id && *held == layout)
+        {
+            kept.insert(key, Arc::clone(multisample));
+            count += 1;
+        }
+    }
+    count
 }
 
 #[cfg(test)]
@@ -1649,6 +2007,243 @@ mod tests {
             layout,
         };
         assert!(prepare(device, &past).is_err());
+    }
+
+    /// ⛔ TASK-674: a multi-segment envelope is drawn by its nodes and loop, read back as drawn,
+    /// set back to the default shape by none; a drawing the engine refuses (a loop past its
+    /// last segment, a kind it has not) leaves the patch as it was.
+    #[test]
+    fn a_multi_segment_envelope_is_drawn_and_set_back() {
+        let mut patch = PatchState::default();
+        let node = |duration: f32, level: f32, kind: u8| MsegNodeView {
+            duration,
+            level,
+            kind,
+            curve: 0.25,
+            setting: 0.5,
+        };
+        let drawing = MsegDrawing {
+            start: -0.5,
+            nodes: vec![node(0.1, 1.0, 0), node(0.5, -1.0, 4), node(0.25, 0.0, 9)],
+            loop_start: 1,
+            loop_end: 2,
+        };
+        apply(
+            &mut patch,
+            &PatchEdit::DrawMseg {
+                mseg: 2,
+                envelope: Some(drawing.clone()),
+            },
+        )
+        .expect("drawn");
+        let view = view_of(&PatchState::decode(&patch.encode()).expect("whole"));
+        assert!(view.msegs[2].drawn);
+        assert_eq!(view.msegs[2].drawing, drawing);
+        assert!(!view.msegs[0].drawn);
+        assert_eq!(view.msegs[0].drawing.nodes.len(), 4, "the default shape's");
+        let before = patch.clone();
+        for bad in [
+            MsegDrawing {
+                loop_end: 3,
+                ..drawing.clone()
+            },
+            MsegDrawing {
+                nodes: vec![node(0.1, 1.0, 10)],
+                loop_start: 0,
+                loop_end: 0,
+                ..drawing.clone()
+            },
+        ] {
+            assert!(apply(
+                &mut patch,
+                &PatchEdit::DrawMseg {
+                    mseg: 2,
+                    envelope: Some(bad)
+                }
+            )
+            .is_err());
+            assert_eq!(patch, before);
+        }
+        apply(
+            &mut patch,
+            &PatchEdit::DrawMseg {
+                mseg: 2,
+                envelope: None,
+            },
+        )
+        .expect("set back");
+        assert!(!view_of(&patch).msegs[2].drawn);
+        assert!(apply(
+            &mut patch,
+            &PatchEdit::DrawMseg {
+                mseg: 4,
+                envelope: None
+            }
+        )
+        .is_err());
+    }
+
+    /// ⛔ TASK-674: a tracker's curve, the voice table and a warp slot's Curve Map are drawn,
+    /// read back whole, and taken off; the voice table is held to its range and its size.
+    #[test]
+    fn trackers_the_voice_table_and_a_curve_map_are_drawn() {
+        let mut patch = PatchState::default();
+        let points = vec![
+            ShapePointView {
+                t: 0.0,
+                y: 1.0,
+                curve: 0.0,
+                step: false,
+            },
+            ShapePointView {
+                t: 1.0,
+                y: -1.0,
+                curve: -0.5,
+                step: false,
+            },
+        ];
+        apply(
+            &mut patch,
+            &PatchEdit::DrawTracker {
+                tracker: 3,
+                points: points.clone(),
+            },
+        )
+        .expect("a tracker");
+        apply(
+            &mut patch,
+            &PatchEdit::DrawWarpCurve {
+                oscillator: 2,
+                slot: 1,
+                points: points.clone(),
+            },
+        )
+        .expect("a curve map");
+        apply(
+            &mut patch,
+            &PatchEdit::VoiceTable {
+                rows: vec![VoiceRowView { a: 2.0, b: -0.5 }, VoiceRowView { a: 0.0, b: 0.25 }],
+            },
+        )
+        .expect("a voice table");
+        let view = view_of(&PatchState::decode(&patch.encode()).expect("whole"));
+        assert_eq!(view.trackers[3], points);
+        assert_eq!(view.warp_curves.len(), 6);
+        assert_eq!(view.warp_curves[5], points);
+        assert!(view.warp_curves[4].is_empty());
+        assert_eq!(
+            view.voice_table,
+            vec![VoiceRowView { a: 1.0, b: -0.5 }, VoiceRowView { a: 0.0, b: 0.25 }]
+        );
+        assert!(apply(
+            &mut patch,
+            &PatchEdit::VoiceTable {
+                rows: vec![VoiceRowView { a: 0.0, b: 0.0 }; 33]
+            }
+        )
+        .is_err());
+        assert!(apply(
+            &mut patch,
+            &PatchEdit::DrawWarpCurve {
+                oscillator: 0,
+                slot: 2,
+                points: points.clone()
+            }
+        )
+        .is_err());
+        apply(
+            &mut patch,
+            &PatchEdit::DrawWarpCurve {
+                oscillator: 2,
+                slot: 1,
+                points: Vec::new(),
+            },
+        )
+        .expect("taken off");
+        apply(&mut patch, &PatchEdit::VoiceTable { rows: Vec::new() }).expect("taken off");
+        let view = view_of(&patch);
+        assert!(view.warp_curves[5].is_empty());
+        assert!(view.voice_table.is_empty());
+    }
+
+    /// ⛔ TASK-674: slices are kept in order, once each, inside the sample — a start that is no
+    /// number, or too many, refused.
+    #[test]
+    fn slices_are_kept_in_order_once_each() {
+        let mut patch = PatchState::default();
+        apply(
+            &mut patch,
+            &PatchEdit::SetSlices {
+                oscillator: 1,
+                slices: vec![0.5, 0.0, 0.25, 0.25, 2.0],
+            },
+        )
+        .expect("sliced");
+        let view = view_of(&PatchState::decode(&patch.encode()).expect("whole"));
+        assert_eq!(view.samples[1].slice_starts, vec![0.0, 0.25, 0.5, 1.0]);
+        assert_eq!(view.samples[1].slices, 4);
+        assert!(slices_of(&[f32::NAN]).is_err());
+        assert!(slices_of(&vec![0.5; 257]).is_err());
+        assert!(apply(
+            &mut patch,
+            &PatchEdit::SetSlices {
+                oscillator: 3,
+                slices: Vec::new()
+            }
+        )
+        .is_err());
+    }
+
+    /// ⛔⛔ **A project's library multisamples are made as it opens** (TASK-674): every synth's
+    /// oscillator that names an instrument is held, made, for its device — the very one the
+    /// device's `load_state` then finds, so the device thread renders nothing; a project that
+    /// no longer has the device lets it go.
+    #[test]
+    fn a_projects_instruments_are_made_as_it_opens() {
+        use wavelyne_project::ops;
+        use wavelyne_project::track::{Track, TrackKind};
+        use wavelyne_project::AuthorId;
+        let instrument = catalogue().instruments[0].id.clone();
+        let layout = LayoutView {
+            step: 12,
+            low: 48,
+            high: 48,
+            layers: 1,
+            takes: 1,
+            hold: 0.25,
+        };
+        let mut patch = PatchState::default();
+        apply(
+            &mut patch,
+            &PatchEdit::Instrument {
+                oscillator: 2,
+                instrument: instrument.clone(),
+                layout,
+            },
+        )
+        .expect("an instrument");
+        let mut device = crate::plugins::stock_device(super::super::TYPE_ID).expect("the synth");
+        device.state = patch.encode();
+        let id = device.id;
+        let mut project = Project::new(AuthorId::new(), "Open", 0);
+        let mut track = Track::new(TrackKind::Midi, "Keys");
+        track.chain.devices.push(device);
+        project.commit(ops::add_track(track), 0).expect("a track");
+        assert_eq!(prepare_project(&project), 1);
+        let made = held()
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&(id, 2))
+            .cloned()
+            .expect("held for the device's oscillator");
+        let found = multisample::prepared(&instrument, &layout.layout()).expect("found");
+        assert!(Arc::ptr_eq(&made, &found), "the device finds the one made here");
+        let empty = Project::new(AuthorId::new(), "Empty", 0);
+        assert_eq!(prepare_project(&empty), 0);
+        assert!(!held()
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains_key(&(id, 2)));
     }
 
     /// ⛔ Matrix slot views carry a slot through and back unchanged.

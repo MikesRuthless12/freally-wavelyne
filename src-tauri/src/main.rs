@@ -9617,6 +9617,9 @@ fn project_open(
     let opened = with_session(&project, |session| session.open(&chosen, now_ms()))?;
     match opened {
         Ok(()) => {
+            // ⛔ TASK-674: its synths' library instruments made here, on this worker, before
+            // the plan the open causes is built (outside every lock that build holds).
+            wavetable::prepare_opened(&project);
             persist_recent(&project);
             // ⛔ CRT2 — the reopened project's plugins load from ITS state, and
             // the previous project's processes and windows go.
@@ -9651,6 +9654,8 @@ fn project_open_read_only(
         session.open_read_only(&chosen, now_ms())
     })?
     .map_err(|error| error.to_string())?;
+    // ⛔ TASK-674: as `project_open`.
+    wavetable::prepare_opened(&project);
     persist_recent(&project);
     // ⛔ CRT2 — a read-only project still plays, with its own plugins.
     sync_hosted_devices(&app, true);
@@ -10010,6 +10015,8 @@ fn project_recovery_accept(
     with_session(&project, |session| {
         session.accept_recovery();
     })?;
+    // ⛔ TASK-674: the recovered synths' library instruments, made before the rebuild.
+    wavetable::prepare_opened(&project);
     // ⛔ CRT2 — the recovered session's plugins, from ITS state.
     sync_hosted_devices(&app, true);
     // ⛔ A recovery replays a whole session's operations, so the rack and the
@@ -15001,6 +15008,9 @@ fn main() {
             wavetable::wavetable_editor_image,
             wavetable::wavetable_editor_save,
             wavetable::wavetable_editor_close,
+            wavetable::wavetable_sample,
+            wavetable::wavetable_detect_slices,
+            wavetable::wavetable_spectrum,
             // ⛔ Drags out of the DAW — a track, several or the arrangement, as
             // MIDI or audio, through `freally-drag` (TASK-367).
             drag_supported,
@@ -15386,6 +15396,8 @@ fn open_from_argv(app: &tauri::AppHandle, argv: &[String]) -> bool {
     if !matches!(opened, Ok(Ok(()))) {
         return false;
     }
+    // ⛔ TASK-674: its synths' library instruments, made before the engine re-reads.
+    wavetable::prepare_opened(&project);
     persist_recent(&project);
     // ⛔ CRT2 — the double-clicked project's plugins, from ITS state, and the
     // previous project's processes and windows go.

@@ -2039,8 +2039,9 @@ impl OscKind for SpectralKind {
                     match stages[slot] {
                         Stage::Amplitude => {
                             let source = frame.sources[slot].get(i).copied().unwrap_or(0.0);
-                            l = waveform::amplitude(warp, l, theta, amount, source);
-                            r = waveform::amplitude(warp, r, theta, amount, source);
+                            let curve = frame.curves[slot];
+                            l = waveform::amplitude_drawn(warp, l, theta, amount, source, curve);
+                            r = waveform::amplitude_drawn(warp, r, theta, amount, source, curve);
                         }
                         Stage::Filter => {
                             let [fl, fr] = &mut state.filters[slot];

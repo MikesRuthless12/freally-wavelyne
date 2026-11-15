@@ -566,10 +566,23 @@ impl Player {
                     let kind = warps[slot].warp;
                     match kind.stage() {
                         Stage::Amplitude => {
-                            y_left =
-                                warp::amplitude(kind, y_left, theta, amounts[slot], sources[slot]);
-                            y_right =
-                                warp::amplitude(kind, y_right, theta, amounts[slot], sources[slot]);
+                            let curve = frame.curves[slot];
+                            y_left = warp::amplitude_drawn(
+                                kind,
+                                y_left,
+                                theta,
+                                amounts[slot],
+                                sources[slot],
+                                curve,
+                            );
+                            y_right = warp::amplitude_drawn(
+                                kind,
+                                y_right,
+                                theta,
+                                amounts[slot],
+                                sources[slot],
+                                curve,
+                            );
                         }
                         Stage::Filter => {
                             let [state_left, state_right] = &mut head.filters[slot];

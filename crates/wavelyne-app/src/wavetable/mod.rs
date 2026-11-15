@@ -12,6 +12,9 @@
 //! - [`patch`]: the patch's own data (the state blob, `wavelyne_wavetable::state`) as the face
 //!   shows it — the matrix, the effects racks, the arpeggiator's patterns, the clips, the
 //!   tuning, the layers, the samples' zones — and every edit to it, one undo step each.
+//! - [`sample`]: an oscillator's sample as its waveform (its edits applied), the slices the
+//!   device's own onset finder finds in it, and the spectrum a Spectral oscillator's drawn mask
+//!   lies over.
 //! - [`editor`]: the wavetable editor's sessions (`tables::editor::TableEditor`), one per
 //!   oscillator a face has open, and the table it makes written into the project and played.
 //!
@@ -21,6 +24,7 @@
 pub mod editor;
 pub mod live;
 pub mod patch;
+pub mod sample;
 pub mod view;
 
 use wavelyne_project::id::{DeviceId, TrackId};

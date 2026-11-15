@@ -34,7 +34,7 @@ pub use sections::rack;
 pub use sections::{
     Arpeggios, Clip, ClipNote, Clips, Drawing, Envelopes, FormulaText, Granular, Lane, Layers,
     Lfos, Pattern, Rack, Recipe, SampleZones, SectionError, Spectral, SpectralImage, Steps, Tables,
-    TuningData, IMAGE_ROWS, MASK_POINTS, MAX_IMAGE_COLUMNS,
+    TuningData, IMAGE_ROWS, MASK_POINTS, MAX_IMAGE_COLUMNS, VOICE_ROWS,
 };
 
 /// ⛔ The arpeggiator's and the clip sequencer's sections, with their bounds (TASK-670).
