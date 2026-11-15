@@ -2577,22 +2577,28 @@ async function deviceFlow(win, ears, spec, at) {
       verdict.why,
     );
   } else if (generic.live !== null) {
-    const live = await poll(
-      () => exists(page, generic.live),
-      (yes) => yes,
+    // ⛔ Waited for until the picture is drawn AND its readout hears the phrase: the first frames
+    // after Play are the silence before the first note, and read then they say nothing reaches it.
+    const readNow = async () => {
+      const drawn = await exists(page, generic.live);
+      const readout = await page
+        .locator(`[data-testid="${panelRoot}"] .wavelyne-face-readout`)
+        .first()
+        .textContent({ timeout: 1000 })
+        .catch(() => null);
+      const reading =
+        readout === null
+          ? { ok: true, why: 'no readout' }
+          : hearsNothing(readout)
+            ? { ok: false, why: `"${readout}": nothing reaches it` }
+            : liveReading(readout);
+      return { drawn, reading };
+    };
+    const { drawn: live, reading } = await poll(
+      readNow,
+      (now) => now.drawn && now.reading.ok,
       LIVE_MS,
     );
-    const readout = await page
-      .locator(`[data-testid="${panelRoot}"] .wavelyne-face-readout`)
-      .first()
-      .textContent()
-      .catch(() => null);
-    const reading =
-      readout === null
-        ? { ok: true, why: 'no readout' }
-        : hearsNothing(readout)
-          ? { ok: false, why: `"${readout}": nothing reaches it` }
-          : liveReading(readout);
     check(
       `${W}: its panel’s live picture (${visual}) arrives while the phrase plays`,
       live && reading.ok,
