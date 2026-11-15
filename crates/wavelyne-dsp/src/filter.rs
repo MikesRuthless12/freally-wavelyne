@@ -616,6 +616,9 @@ impl HeldSvf {
             band: v1,
             high: (input - self.k * v1) - v2,
         }
+    }
+}
+
 /// ⛔ **The integrator gains [`Svf::process`] solves every sample** — `a1 = 1/(g·(g+k)+1)`,
 /// `a2 = g·a1`, `a3 = g·a2` — kept apart so a cascade of sections sharing one design solves
 /// them once ([`Coefficients::gains`], [`Svf::process_solved`]).

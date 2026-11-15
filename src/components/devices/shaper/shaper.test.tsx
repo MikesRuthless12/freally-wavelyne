@@ -93,6 +93,8 @@ function paramsOf(values: Record<string, number> = {}): PanelParam[] {
       taper: 'linear',
       decimals: 1,
       choices,
+      // The choices' catalogue keys (work/choices-i18n) are not in this fixture: English names.
+      choiceKeys: [],
       value,
       travel: value / 100,
       readout: String(value),
