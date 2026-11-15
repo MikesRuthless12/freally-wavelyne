@@ -87,6 +87,34 @@ const COMPRESSOR_HEAVIEST: &[(&str, f64)] = &[
     ("lookahead", 10.0),
 ];
 
+/// ⛔ Wavelyne Compressor's **Three-Band** style at its heaviest (TASK-636, after the follow-ups
+/// appended it): three bands compressed up and down on Wavelyne Multiband's engine, its top
+/// oversampling (16×, which the engine runs at 4×), the longest lookahead, mid and side apart with
+/// a filtered link, all six side-chain bands on, the upward depth, the output stage.
+const THREE_BAND_HEAVIEST: &[(&str, f64)] = &[
+    ("style", 10.0),
+    ("threshold", -30.0),
+    ("ratio", 6.0),
+    ("channel_mode", 1.0),
+    ("stereo_link", 50.0),
+    ("link_filter", 3.0),
+    ("key_shape1", 1.0),
+    ("key_shape2", 2.0),
+    ("key_shape3", 3.0),
+    ("key_shape4", 8.0),
+    ("key_shape5", 6.0),
+    ("key_shape6", 7.0),
+    ("key_place3", 1.0),
+    ("key_place4", 2.0),
+    ("exaggerate", 100.0),
+    ("range", 30.0),
+    ("oversampling", 4.0),
+    ("makeup", 6.0),
+    ("makeup_balance", 40.0),
+    ("lookahead_max", 20.0),
+    ("lookahead", 10.0),
+];
+
 /// Wavelyne Bus Compressor at its heaviest.
 const BUS_HEAVIEST: &[(&str, f64)] = &[
     ("mode", 1.0),
@@ -159,6 +187,11 @@ fn the_compressors_run_within_their_budget_at_their_heaviest() {
             COMPRESSOR_HEAVIEST,
         ),
         (
+            "Wavelyne Compressor Three-Band (16x run at 4x, mid/side, six key bands, 20 ms)",
+            "compressor",
+            THREE_BAND_HEAVIEST,
+        ),
+        (
             "Wavelyne Bus Compressor (mastering, loudness lean, 3 dB/oct key, colours, feed-back)",
             "bus_compressor",
             BUS_HEAVIEST,
@@ -196,5 +229,9 @@ fn the_compressors_report_their_latency() {
     assert_eq!(compressor, 960 + 60);
     let bus = heaviest("bus_compressor", BUS_HEAVIEST).latency_samples();
     assert_eq!(bus, 0);
-    println!("Wavelyne Compressor at its heaviest: {compressor} samples; Wavelyne Bus Compressor: {bus}");
+    let three_band = heaviest("compressor", THREE_BAND_HEAVIEST).latency_samples();
+    println!(
+        "Wavelyne Compressor at its heaviest: {compressor} samples; its Three-Band style: \
+         {three_band}; Wavelyne Bus Compressor: {bus}"
+    );
 }
