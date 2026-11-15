@@ -19,10 +19,11 @@
  * value stays the choice's INDEX; only what is drawn is translated.
  */
 
-import type { TFunction } from 'i18next';
+import i18next, { type ResourceStore, type TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../bindings/PanelParam';
+import { LOCALE_CODES } from '../../i18n/locales';
 
 /** What these helpers read of a control: its English choices and their keys, in order. */
 export type ChoiceParam = Pick<PanelParam, 'choices' | 'choiceKeys'>;
@@ -74,4 +75,91 @@ export function useChoiceLabel(
 ): string {
   const { t } = useTranslation();
   return choiceLabel(t, param, index);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * What a face draws a control as — THE LAYOUT PASS's look (`design-system/freally-wavelyne/
+ * MASTER.md`): a continuous control a knob, on and off an icon toggle, two to five short choices
+ * a segmented switch, anything else a dropdown.
+ */
+export type ChoiceControlKind = 'knob' | 'toggle' | 'segmented' | 'dropdown';
+
+/** ⚠ A segmented switch holds this many choices at most. */
+const SEGMENTS = 5;
+
+/** ⚠ …and each of them this many columns at most, in every language. */
+const SHORT = 9;
+
+/**
+ * ⚠ **The wide scripts: a character of these fills two columns** — Hangul, the CJK ideographs and
+ * their punctuation, kana, and the fullwidth forms. Four Japanese characters take the room of
+ * eight Latin ones.
+ */
+const WIDE =
+  /[\u{1100}-\u{115F}\u{2E80}-\u{A4CF}\u{AC00}-\u{D7A3}\u{F900}-\u{FAFF}\u{FE30}-\u{FE4F}\u{FF00}-\u{FF60}\u{FFE0}-\u{FFE6}]/u;
+
+/** A string's characters as a reader counts them: a base and its marks are one. */
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/** How many columns `text` fills: a character one, a wide script's two. */
+function columns(text: string): number {
+  let width = 0;
+  for (const { segment } of graphemes.segment(text)) width += WIDE.test(segment) ? 2 : 1;
+  return width;
+}
+
+/** Each choice key's widest string in any language, read once; forgotten when a string is added. */
+let widest = new Map<string, number>();
+/** The store `widest` was read from, so a store that is new (or re-initialised) is read afresh. */
+let readFrom: ResourceStore | undefined;
+
+/** The widest of choice key `key`'s strings in the 18 catalogues; 0 for a key none of them has. */
+function widestTranslation(key: string): number {
+  // ⚠ `undefined` until i18next is initialised: then only the English choice is measured.
+  const store = i18next.store as ResourceStore | undefined;
+  if (store === undefined) return 0;
+  if (store !== readFrom) {
+    readFrom = store;
+    widest = new Map();
+    const forget = () => {
+      widest = new Map();
+    };
+    store.on('added', forget);
+    store.on('removed', forget);
+  }
+  const known = widest.get(key);
+  if (known !== undefined) return known;
+  let width = 0;
+  for (const code of LOCALE_CODES) {
+    const text: unknown = i18next.getResource(code, 'translation', `controlChoices.${key}`);
+    if (typeof text === 'string') width = Math.max(width, columns(text));
+  }
+  widest.set(key, width);
+  return width;
+}
+
+/**
+ * ⛔⛔ **What a face draws `param` as, by its choices in EVERY language** — one rule for every
+ * face.
+ *
+ * ▶ GrainLayersFace picked a segmented switch when its choices were few and each was short — in
+ * English. The panel draws them in the producer's language (`choiceLabel`), so a list that fitted
+ * in English gave Erosion Clock's `Синхронизация` the room of `Sync`. ⚠ A choice is measured by
+ * its widest string in any of the 18 catalogues (and its English, for a key none has yet), never
+ * the current language's: a face whose controls changed shape when the language changed would be
+ * a different layout in every language, and the one nobody checked would crowd.
+ */
+export function choiceControlKind(param: ChoiceParam): ChoiceControlKind {
+  const { choices, choiceKeys } = param;
+  if (choices.length === 0) return 'knob';
+  if (choices.length === 2 && choices[0] === 'Off') return 'toggle';
+  if (choices.length > SEGMENTS) return 'dropdown';
+  const fits = choices.every((choice, index) => {
+    const key = choiceKeys[index];
+    const translated = key === undefined || key === '' ? 0 : widestTranslation(key);
+    return Math.max(columns(choice), translated) <= SHORT;
+  });
+  return fits ? 'segmented' : 'dropdown';
 }

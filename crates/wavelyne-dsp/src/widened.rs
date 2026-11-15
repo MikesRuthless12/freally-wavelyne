@@ -605,6 +605,169 @@ mod tests {
         (0..=steps).map(move |step| f64::from(step) / f64::from(steps))
     }
 
+    /// ⛔ **Every stock control as the last release shipped it** — written from the tag by
+    /// `scripts/freeze-control-specs.mjs`, each device by the id it has now, no labels.
+    const RELEASED: &str = include_str!("../data/released-control-specs.json");
+
+    /// The frozen release.
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Released {
+        tag: String,
+        /// [`VERSION`] as the tag shipped it: a row past it is a change since.
+        #[serde(default)]
+        widened_version: u32,
+        devices: Vec<ReleasedDevice>,
+    }
+
+    /// One device of the frozen release.
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct ReleasedDevice {
+        type_id: String,
+        params: Vec<ReleasedControl>,
+    }
+
+    /// One control of the frozen release: what decides its travel, and what a row's old spec
+    /// carries. ⚠ `choices` is how many there were, never their labels.
+    #[derive(serde::Deserialize)]
+    struct ReleasedControl {
+        id: String,
+        unit: Unit,
+        min: f64,
+        max: f64,
+        default: f64,
+        taper: Taper,
+        decimals: u8,
+        choices: usize,
+    }
+
+    impl ReleasedControl {
+        /// ⛔ Whether `spec` reads a lane as this did: the same ends, taper and choices.
+        fn same_travel(&self, spec: &ParamSpec) -> bool {
+            spec.min.to_bits() == self.min.to_bits()
+                && spec.max.to_bits() == self.max.to_bits()
+                && spec.taper == self.taper
+                && spec.choices.len() == self.choices
+        }
+
+        /// Whether `spec` is this control exactly, as a row's frozen old spec must be.
+        fn is(&self, spec: &ParamSpec) -> bool {
+            spec.id == self.id
+                && spec.unit == self.unit
+                && spec.default.to_bits() == self.default.to_bits()
+                && spec.decimals == self.decimals
+                && self.same_travel(spec)
+        }
+
+        /// The spec, for a message.
+        fn said(&self) -> String {
+            format!(
+                "{} ..= {} {:?} ({} choices)",
+                self.min, self.max, self.taper, self.choices
+            )
+        }
+    }
+
+    /// A spec, for a message.
+    fn said(spec: &ParamSpec) -> String {
+        format!(
+            "{} ..= {} {:?} ({} choices)",
+            spec.min,
+            spec.max,
+            spec.taper,
+            spec.choices.len()
+        )
+    }
+
+    /// ⛔⛔ **EVERY CONTROL THAT MOVED SINCE THE RELEASE HAS ITS ROW** — 2026-11-15.
+    ///
+    /// ▶ Twenty-four stock controls widened between v0.17.0 and the M12–M14 integration, and they
+    /// were found by a hand scan after the fact. A lane keeps a FRACTION OF ITS CONTROL'S
+    /// TRAVEL, so a range, a taper or a choice list that moves without a row in [`WIDENED`] plays
+    /// every old project's automation on that control somewhere else — silently.
+    ///
+    /// ⛔ So, for every control of every device the release had, at its place in the list:
+    /// - **moved** (its ends, its taper or how many choices it has): the first row past the
+    ///   release's table version must start from the release's spec exactly — the row that
+    ///   reads an old lane across;
+    /// - **not moved**: no row past the release may name it, because a row there would rewrite
+    ///   lanes that were right;
+    /// - **moved place** (another id at its index) or gone: red, because a lane on it now drives
+    ///   another control or none.
+    ///
+    /// ⚠ Controls appended since and devices new since are not in the release, and need nothing.
+    #[test]
+    fn every_control_that_moved_since_the_release_has_a_row() {
+        let released: Released = serde_json::from_str(RELEASED).expect("the frozen release reads");
+        let controls: usize = released.devices.iter().map(|d| d.params.len()).sum();
+        // ⛔ A file that read as nothing would make this pass for ever.
+        assert!(
+            released.devices.len() >= 80 && controls >= 1_000,
+            "the frozen release holds {} devices and {controls} controls",
+            released.devices.len()
+        );
+        let since = |type_id: &str, index: u32| {
+            WIDENED.iter().find(|row| {
+                row.version > released.widened_version
+                    && row.type_id == type_id
+                    && row.index == index
+            })
+        };
+        let mut wrong = Vec::new();
+        for device in &released.devices {
+            let Some(spec) = registry::find(&device.type_id) else {
+                wrong.push(format!(
+                    "{}: on {}'s roster and not on this one",
+                    device.type_id, released.tag
+                ));
+                continue;
+            };
+            for (at, was) in device.params.iter().enumerate() {
+                let index = u32::try_from(at).expect("a device has few controls");
+                let name = format!("{}[{index}] {}", device.type_id, was.id);
+                let Some(now) = spec.params.get(at) else {
+                    wrong.push(format!("{name}: gone, and a lane on it with it"));
+                    continue;
+                };
+                if now.id != was.id {
+                    wrong.push(format!(
+                        "{name}: `{}` stands in its place, and a lane on it now drives that",
+                        now.id
+                    ));
+                    continue;
+                }
+                match (was.same_travel(now), since(&device.type_id, index)) {
+                    (true, None) => {}
+                    (true, Some(_)) => wrong.push(format!(
+                        "{name}: has a WIDENED row past version {}, but it did not move since {}",
+                        released.widened_version, released.tag
+                    )),
+                    (false, None) => wrong.push(format!(
+                        "{name}: {} at {}, {} now, and no WIDENED row reads its old lanes",
+                        was.said(),
+                        released.tag,
+                        said(now)
+                    )),
+                    (false, Some(row)) if !was.is(&row.old) => wrong.push(format!(
+                        "{name}: its first WIDENED row starts from {}, but {} shipped {}",
+                        said(&row.old),
+                        released.tag,
+                        was.said()
+                    )),
+                    (false, Some(_)) => {}
+                }
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} of {}'s controls:\n{}",
+            wrong.len(),
+            released.tag,
+            wrong.join("\n")
+        );
+    }
+
     /// ⛔⛔ **THE CROSS-CHECK: the newest row of each control is what the registry ships.**
     ///
     /// ⚠ **Red on `fix/lane-migration` alone, by design**: the Program EQ's and the Utility's

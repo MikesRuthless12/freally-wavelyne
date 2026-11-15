@@ -14,6 +14,9 @@ src/assets/credits.generated.json
 # the levelling and the manifest, written by `scripts/presets/wavetable-library.mjs` and
 # `devices::wavetable::library_tests` — byte for byte what they write.
 scripts/presets/wavetable/*.json
+# The last release's stock controls, one per line (`scripts/freeze-control-specs.mjs`), held
+# against the registry by `wavelyne-dsp`'s `widened.rs`.
+crates/wavelyne-dsp/data/released-control-specs.json
 # The lessons' baked starts and their index, written by `tools/bake-starts`
 # (TASK-401A); `--check` there holds them byte for byte to the bake.
 crates/wavelyne-score/data/lesson-starts/

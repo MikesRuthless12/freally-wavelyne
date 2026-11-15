@@ -20,6 +20,7 @@ import type { PanelParam } from '../../bindings/PanelParam';
 import { panelParam } from '../../test/devices';
 
 import {
+  choiceControlKind,
   choiceLabel,
   choiceLabels,
   choiceOptions,
@@ -125,5 +126,64 @@ describe('the panel draws every choice through it', () => {
   it('a knob over a selector reads its choice in the language', () => {
     render(<ParamKnob param={shape(1)} onChange={vi.fn()} testId="knob" />);
     expect(screen.getByTestId('knob')).toHaveAttribute('aria-valuetext', 'Glocke');
+  });
+});
+
+describe('choiceControlKind: what a face draws a control as', () => {
+  // ▶ GrainLayersFace picked a segmented switch by the ENGLISH choices' lengths, so a list that
+  // fitted in English drew a segment its German or Russian could not fit in. ⚠ The pick reads
+  // every language's string for every choice, and the face's layout is the same in all 18.
+
+  /** Erosion Clock's three choices, each under its own key. */
+  const clock = (keys: string[]) =>
+    panelParam('clock', 0, ['Free', 'Sync', 'Per Note'], { choiceKeys: keys });
+
+  beforeAll(() => {
+    // ⚠ Planted, one language each: the rest of the 18 have no string for these keys at all.
+    i18n.addResource('de', 'translation', 'controlChoices.testKindSyncDe', 'Synchronisiert');
+    i18n.addResource('ru', 'translation', 'controlChoices.testKindPerNoteRu', 'На каждую ноту');
+    i18n.addResource('ja', 'translation', 'controlChoices.testKindSyncJa', '同期モード設定');
+  });
+
+  it('⛔ a list whose English fits but whose German does not is a dropdown', () => {
+    expect(choiceControlKind(clock(['testKindFree', 'testKindSync', 'testKindPerNote']))).toBe(
+      'segmented',
+    );
+    expect(choiceControlKind(clock(['testKindFree', 'testKindSyncDe', 'testKindPerNote']))).toBe(
+      'dropdown',
+    );
+  });
+
+  it('⛔ and so is one whose Russian does not', () => {
+    expect(choiceControlKind(clock(['testKindFree', 'testKindSync', 'testKindPerNoteRu']))).toBe(
+      'dropdown',
+    );
+  });
+
+  it('⛔ reads the shipped catalogues: Erosion Clock’s Sync is Синхронизация in Russian', () => {
+    expect(choiceControlKind(clock(['free', 'sync', 'perNote']))).toBe('dropdown');
+  });
+
+  it('counts a wide script’s characters twice: seven Japanese ones fill fourteen columns', () => {
+    expect(choiceControlKind(clock(['testKindFree', 'testKindSyncJa', 'testKindPerNote']))).toBe(
+      'dropdown',
+    );
+  });
+
+  it('a string planted after a pick is read by the next one', () => {
+    const late = clock(['testKindFree', 'testKindLate', 'testKindPerNote']);
+    expect(choiceControlKind(late)).toBe('segmented');
+    i18n.addResource('fr', 'translation', 'controlChoices.testKindLate', 'Synchronisé au tempo');
+    expect(choiceControlKind(late)).toBe('dropdown');
+  });
+
+  it('keeps the rest of the rule: on and off a toggle, a number a knob, six or a long word a dropdown', () => {
+    expect(choiceControlKind(panelParam('crack', 0, ['Off', 'On']))).toBe('toggle');
+    expect(choiceControlKind(panelParam('level', 0))).toBe('knob');
+    expect(choiceControlKind(panelParam('six', 0, ['A', 'B', 'C', 'D', 'E', 'F']))).toBe(
+      'dropdown',
+    );
+    expect(choiceControlKind(panelParam('five', 0, ['A', 'B', 'C', 'D', 'E']))).toBe('segmented');
+    expect(choiceControlKind(panelParam('long', 0, ['Exponential', 'Hann']))).toBe('dropdown');
   });
 });

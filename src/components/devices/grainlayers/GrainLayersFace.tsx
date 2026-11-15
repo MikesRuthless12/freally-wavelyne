@@ -33,7 +33,7 @@ import { IconButton, IconToggle } from '../../kit/IconButton';
 import { Display, Group, LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
-import { choiceOptions } from '../choices';
+import { choiceControlKind, choiceOptions } from '../choices';
 import { ParamKnob } from '../ParamKnob';
 import { whenOpenPanelFollows } from '../openPanel';
 import { bytesText } from './bytes';
@@ -91,10 +91,6 @@ const GROUPS = {
   expression: ['velocity_to_drill', 'slide_to_drill', 'pressure_to', 'pressure_depth'],
 } as const;
 
-/** ⚠ A choice of this many or fewer, each short, is a segmented switch; more is a dropdown. */
-const SEGMENTS = 5;
-const SHORT = 9;
-
 interface Props {
   readonly track: string;
   readonly device: string;
@@ -117,7 +113,10 @@ function Control({
   const { t } = useTranslation();
   const label = t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
   const testId = `grain-param-${param.id}`;
-  if (param.choices.length === 2 && param.choices[0] === 'Off') {
+  // ⛔ What it is drawn as, by its choices in every language (`choices.ts`): a list that fits a
+  // segment in English and not in Russian is a dropdown in all 18.
+  const kind = choiceControlKind(param);
+  if (kind === 'toggle') {
     return (
       <IconToggle
         glyph="blade"
@@ -128,14 +127,11 @@ function Control({
       />
     );
   }
-  if (param.choices.length > 0) {
+  if (kind !== 'knob') {
     // ⛔ Each choice in the producer's language (`choices.ts`), its INDEX still the value.
     const options = choiceOptions(t, param);
     const value = String(Math.round(param.value));
-    if (
-      param.choices.length <= SEGMENTS &&
-      param.choices.every((choice) => choice.length <= SHORT)
-    ) {
+    if (kind === 'segmented') {
       return (
         <Segmented
           label={label}
