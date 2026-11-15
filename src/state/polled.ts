@@ -35,6 +35,7 @@
 import { create } from 'zustand';
 
 import { callBackend } from '../lib/backend';
+import { isPanelAwake } from './panels';
 
 import type { StoreApi, UseBoundStore } from 'zustand';
 
@@ -117,6 +118,8 @@ export function polledPanel<View extends { on: boolean }>(
       // stops a timer.
       if (!on || !running) return;
       timer = setInterval(() => {
+        // ⛔ TASK-679D (L6): nothing asked while this window is out of sight.
+        if (!isPanelAwake()) return;
         void (async () => {
           const next = await callBackend<View>(stateCommand);
           if (generation !== mine) return;

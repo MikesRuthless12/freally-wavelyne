@@ -28,6 +28,7 @@ import type { Overtaken } from '../bindings/Overtaken';
 import type { Rendered } from '../bindings/Rendered';
 import type { Sounded } from '../bindings/Sounded';
 import { callBackend } from '../lib/backend';
+import { isPanelAwake } from './panels';
 
 export { formatSeconds } from '../lib/bars';
 
@@ -721,7 +722,9 @@ function wakePoll(): void {
 
 function ask(): void {
   next();
-  if (polling) return;
+  // ⛔ TASK-679D (L6): nothing asked while this window is out of sight — the
+  // Explorer is a window of its own by default, and a hidden one lives on.
+  if (polling || !isPanelAwake()) return;
   polling = true;
   void (async () => {
     let state: PreviewState | undefined;

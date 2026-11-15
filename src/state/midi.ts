@@ -29,6 +29,7 @@ import type { MidiPlaying } from '../bindings/MidiPlaying';
 import type { MidiPort } from '../bindings/MidiPort';
 import type { MidiStatus } from '../bindings/MidiStatus';
 import { callBackend } from '../lib/backend';
+import { isPanelAwake } from './panels';
 
 interface Store {
   /** The ports, or `null` before the first answer. */
@@ -182,8 +183,13 @@ export function watchMidi(): () => void {
     const pollPorts = guarded(refreshMidiPorts);
     pollStatus();
     pollPorts();
-    statusTimer = setInterval(pollStatus, STATUS_MS);
-    portsTimer = setInterval(pollPorts, PORTS_MS);
+    // ⛔ TASK-679D (L6): nothing asked while this window is out of sight.
+    statusTimer = setInterval(() => {
+      if (isPanelAwake()) pollStatus();
+    }, STATUS_MS);
+    portsTimer = setInterval(() => {
+      if (isPanelAwake()) pollPorts();
+    }, PORTS_MS);
   }
   let stopped = false;
   return () => {

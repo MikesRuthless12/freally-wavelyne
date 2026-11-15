@@ -31,6 +31,7 @@ import { refusalText } from '../../lib/refusal';
 
 import { useArrangement } from '../../state/arrangement';
 import { useTransportPhase } from '../../state/meters';
+import { isPanelAwake } from '../../state/panels';
 import {
   FOLLOW,
   FOLLOW_BARS,
@@ -144,7 +145,8 @@ export function Launcher({ atTick }: { atTick: () => number }) {
   useEffect(() => {
     const timer = setInterval(
       () => {
-        void refreshLaunch();
+        // ⛔ TASK-679D (L6): nothing asked while this window is out of sight.
+        if (isPanelAwake()) void refreshLaunch();
       },
       busy ? POLL_MS : IDLE_POLL_MS,
     );
