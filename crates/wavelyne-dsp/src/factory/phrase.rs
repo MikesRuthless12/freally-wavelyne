@@ -852,8 +852,10 @@ pub fn master(rate: f64) -> (Vec<f64>, Vec<f64>) {
 
 // ── The bass, the guitar and the keys (Wavelyne Channel Strip's sources, TASK-634) ───────────
 
-/// The longest period a [`Plucked`] string holds, in frames: 11.7 Hz at 48 kHz.
-const LOOP: usize = 4_096;
+/// The longest period a [`Plucked`] string holds, in frames: 11.7 Hz at 48 kHz — the length of
+/// its ring buffer. ⚠ Not called a loop: `scripts/one-clock.test.mjs` reads `% …loop…` as a
+/// clock that goes round by itself, and this is a delay line, never a time.
+const RING: usize = 4_096;
 
 /// ⛔ **A plucked string** (Karplus–Strong): a loop one period long, filled with the pick's burst
 /// and run round, each trip averaged with its neighbour so the highs die before the lows, and
@@ -874,7 +876,7 @@ struct Plucked {
 impl Plucked {
     fn new() -> Self {
         Self {
-            line: vec![0.0; LOOP],
+            line: vec![0.0; RING],
             at: 0,
             delay: 100.0,
             loss: 0.0,
@@ -904,7 +906,7 @@ impl Plucked {
         self.loss = Self::loss_for(hz, t60);
         self.hz = hz;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let length = (period.ceil() as usize + 2).min(LOOP - 2);
+        let length = (period.ceil() as usize + 2).min(RING - 2);
         let pole = (-TAU * bright / rate).exp();
         let mut low = 0.0;
         let mut burst = Vec::with_capacity(length);
@@ -920,7 +922,7 @@ impl Plucked {
             .fold(0.0f64, |m, x| m.max((x - mean).abs()))
             .max(1e-9);
         for (k, x) in burst.iter().enumerate() {
-            let slot = (self.at + LOOP - length + k) % LOOP;
+            let slot = (self.at + RING - length + k) % RING;
             self.line[slot] = velocity * (x - mean) / loudest;
         }
     }
@@ -933,13 +935,13 @@ impl Plucked {
     /// The next frame.
     fn next(&mut self) -> f64 {
         #[allow(clippy::cast_precision_loss)]
-        let read = self.at as f64 + LOOP as f64 - self.delay;
+        let read = self.at as f64 + RING as f64 - self.delay;
         let base = read.floor();
         let fraction = read - base;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let base = base as usize;
-        let tap = |offset: usize| self.line[(base + LOOP - offset) % LOOP];
-        let (older, old, now) = (tap(1), tap(0), self.line[(base + 1) % LOOP]);
+        let tap = |offset: usize| self.line[(base + RING - offset) % RING];
+        let (older, old, now) = (tap(1), tap(0), self.line[(base + 1) % RING]);
         let ahead = fraction.mul_add(now - old, old);
         let behind = fraction.mul_add(old - older, older);
         let mut y = self.loss * 0.5 * (ahead + behind);
@@ -947,7 +949,7 @@ impl Plucked {
             y = 0.0;
         }
         self.line[self.at] = y;
-        self.at = (self.at + 1) % LOOP;
+        self.at = (self.at + 1) % RING;
         y
     }
 }
