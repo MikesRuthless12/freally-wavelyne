@@ -52,6 +52,14 @@ impl Shifter {
         self.up = false;
     }
 
+    /// ⛔ **Backwards**, at the pitch it came in: a ratio of −1, each tap sweeping half a grain
+    /// of the ring the wrong way (TASK-642: `Wavelyne Tape Echo`'s reversed-grain style). ⚠ The
+    /// same taps and windows as [`Self::tune`] — only the sweep's speed and sense differ.
+    pub(crate) fn reverse(&mut self, grain: f64) {
+        self.step = 2.0 / grain.max(1.0);
+        self.up = false;
+    }
+
     /// ⛔ **One sample out of `ring`** (written up to `write`, exclusive), the phase moved on.
     #[inline]
     pub(crate) fn read(&mut self, ring: &[f64], write: usize, grain: f64) -> f64 {

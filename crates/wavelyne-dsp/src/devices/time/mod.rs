@@ -9,6 +9,9 @@ mod delay;
 mod phaser;
 
 pub(crate) use delay::Delay;
+pub(crate) use delay::{
+    CHOP_SHAPES, FILTER_ROUTINGS, FILTER_SLOPES, FILTER_STYLES, FILTER_TYPES, TAP_FEEDBACK,
+};
 pub(crate) use phaser::Phaser;
 
 #[cfg(test)]
@@ -26,21 +29,27 @@ mod tests {
                 assert_eq!(spec.params[index].id, *id, "{type_id} at {index}");
             }
         };
-        check(
-            "delay",
-            &[
-                "time",
-                "sync",
-                "feedback",
-                "diffusion",
-                "duck",
-                "duck_release",
-                "low_cut",
-                "high_cut",
-                "freeze",
-                "mix",
-            ],
-        );
+        // ⚠ `Wavelyne Delay`'s list is checked whole by its own tests (TASK-642 made it 328
+        // long); its first ten are what they always were.
+        let spec = registry::find("delay").expect("in the roster");
+        assert_eq!(spec.params.len(), delay::COUNT);
+        for (index, id) in [
+            "time",
+            "sync",
+            "feedback",
+            "diffusion",
+            "duck",
+            "duck_release",
+            "low_cut",
+            "high_cut",
+            "freeze",
+            "mix",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            assert_eq!(spec.params[index].id, id, "delay at {index}");
+        }
         assert_eq!(delay::MIX, 9);
         check(
             "phaser",

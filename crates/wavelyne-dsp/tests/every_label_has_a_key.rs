@@ -306,7 +306,15 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // `m13-pitchdelay-lofi-stutter.json`, merged by the coordinator. (Stretch, Retrigger,
         // Compressor, Hum, Drift, Grit, Era, Soft Clip, Varispeed, Echo Time, Mix Law, Stop Time and
         // Mod Depth are also in other builders' fragments: thirteen shared keys.)
-        2_818,
+        // ⚠ +255 with Wavelyne Tape Echo's and Wavelyne Delay's raise (TASK-642): eighty new
+        // words (Line 2 Time, Groove, Feel, the rhythm's, the style editor's, Wobble's six,
+        // Multiplier, Adjust, Time Change, Sync and Time Offset, the filters' Gain and Q and
+        // Filter 3–6, Lo-Fi, Taps, Taper, Chop's four, Smear…) translated in the fragment
+        // `m13-echoes.json`; the rest are words other builders' fragments carry with the same
+        // meaning (the shared modulation matrix's LFO, Envelope, Follower, MIDI, Macro and Mod
+        // labels as `m13-saturators.json` and `m14-modulation.json` spell them; Filter N
+        // Style, Slope and Stereo; Style, Channels, Echo Offset) or the catalogues already hold.
+        3_073,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
