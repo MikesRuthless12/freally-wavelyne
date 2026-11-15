@@ -550,7 +550,7 @@ impl Default for StutterState {
 const STATE_MAGIC: &[u8; 4] = b"STS1";
 
 /// The most locks a bank holds.
-const MAX_LOCKS: usize = 4_096;
+pub(crate) const MAX_LOCKS: usize = 4_096;
 
 /// ⚠ The editor's moves and the blob's writer are the face's to call (TASK-654), through
 /// [`face::edit`].
@@ -652,13 +652,15 @@ impl StutterState {
     }
 
     /// ⛔⛔ **Mutate `pattern`, seeded** — small moves of its blocks: each block shifted a step
-    /// either way, or left, by a seeded draw.
+    /// either way, or left, by a seeded draw. ⚠ Each lane's locks move with its blocks (a lock is
+    /// read on its block's start), round the same 32 steps.
     pub(crate) fn mutate(&mut self, pattern: usize, seed: u64) {
         let Some(it) = self.patterns.get_mut(pattern) else {
             return;
         };
         let mut dice = rng::stream(seed, "fx/feint/mutate");
-        for which in 0..LANES {
+        let mut shifts = [0_i64; LANES];
+        for (which, moved) in shifts.iter_mut().enumerate() {
             let (on, start) = (it.on[which], it.start[which]);
             let shift = dice.between(1);
             let rotate = |mask: u32| -> u32 {
@@ -670,6 +672,17 @@ impl StutterState {
             };
             it.on[which] = rotate(on);
             it.start[which] = rotate(start);
+            *moved = shift;
+        }
+        for lock in &mut self.locks {
+            if usize::from(lock.pattern) != pattern {
+                continue;
+            }
+            let shift = shifts.get(usize::from(lock.lane)).copied().unwrap_or(0);
+            #[allow(clippy::cast_possible_wrap)]
+            let steps = MAX_STEPS as i64;
+            let moved = (i64::from(lock.step) + shift).rem_euclid(steps);
+            lock.step = u8::try_from(moved).unwrap_or(lock.step);
         }
     }
 
