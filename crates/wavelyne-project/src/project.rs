@@ -45,6 +45,10 @@ use crate::track::{DeviceChain, Track};
 mod whole;
 pub(crate) use whole::sort_marks;
 
+// ⛔⛔ 2026-11-14 — an old project's lanes on a widened control, read across once.
+mod lane_ranges;
+pub use lane_ranges::LanesRead;
+
 // ⛔⛔ TASK-437S — the arrangements and the launcher's scenes, inside `apply`.
 mod timelines;
 pub use timelines::MAX_SCENES;
@@ -66,6 +70,18 @@ pub const PPQ: u32 = 960;
 /// versions, and never silently drops fields it does not understand** — FR-010
 /// and `prd.md` § 12.
 pub const SCHEMA_VERSION: u32 = 1;
+
+/// ⛔⛔ **THE VERSION OF THE WIDENED-CONTROLS TABLE THIS BUILD WRITES LANES AT** — the owner's
+/// answer of 2026-11-14 (TASK-620's second table): *"Widen, migrate the lanes"*.
+///
+/// ▶ A lane on a stock device's control is a fraction of that control's travel
+/// ([`crate::automation`]), so a control whose range grew plays an old lane somewhere else.
+/// `wavelyne_dsp::widened` is every such control and how its lanes read across;
+/// [`Project::lane_ranges`] is the version a project's lanes were written at, and
+/// [`Project::migrate_lanes`] brings them to this one, once. ⚠ The same number as
+/// `wavelyne_dsp::widened::VERSION` — this crate depends on nothing internal, so
+/// `wavelyne-app`'s `the_project_s_lane_version_is_the_table_s` holds the two together.
+pub const LANE_RANGES: u32 = 1;
 
 /// The slowest tempo a project may hold.
 pub const MIN_TEMPO: f64 = 5.0;
@@ -859,6 +875,15 @@ pub struct Project {
     /// written, never skipped when empty: see [`Self::battle`].
     #[serde(default)]
     arrangements: Vec<crate::arrangements::Arrangement>,
+    /// ⛔⛔ **WHICH TABLE OF WIDENED CONTROLS ITS LANES WERE WRITTEN AT** — see [`LANE_RANGES`].
+    ///
+    /// ⚠ `serde(default)`: a `.wavelyne` written before it reads `0` — lanes drawn against the
+    /// ranges v0.17.0 shipped — and [`Self::migrate_lanes`] brings them across once, then
+    /// writes the version here so the next open moves nothing. A new project starts at
+    /// [`LANE_RANGES`]: its lanes are drawn on this build's ranges. No schema bump (FR-010), as
+    /// for every additive field. ⛔ Always written, never skipped: see [`Self::battle`].
+    #[serde(default)]
+    lane_ranges: u32,
     log: OperationLog,
     /// ⛔ **Which clips sit on which track, in tick order.**
     ///
@@ -1080,6 +1105,8 @@ impl Project {
             ),
             // ⚠ TASK-437S: one arrangement, with no list until a second.
             arrangements: Vec::new(),
+            // ⛔ Its lanes are drawn on this build's ranges.
+            lane_ranges: LANE_RANGES,
             log: OperationLog::new(author),
             index: ClipIndex::default(),
         }
@@ -1094,6 +1121,12 @@ impl Project {
     #[must_use]
     pub const fn schema_version(&self) -> u32 {
         self.schema_version
+    }
+
+    /// ⛔ **The widened-controls table version its lanes are at** — see [`LANE_RANGES`].
+    #[must_use]
+    pub const fn lane_ranges(&self) -> u32 {
+        self.lane_ranges
     }
 
     /// Its identity.
@@ -1503,6 +1536,8 @@ impl Project {
             length_ticks: self.length_ticks,
             // ⚠ TASK-437S: a copy plays what it is given, never another timeline.
             arrangements: Vec::new(),
+            // ⚠ Its tracks' lanes are the session's, so their version is too.
+            lane_ranges: self.lane_ranges,
             // ⚠ Nobody's log: nothing is ever committed to this copy.
             log: OperationLog::new(AuthorId::nil()),
             index: ClipIndex::default(),
@@ -1587,6 +1622,7 @@ impl Project {
             audio_midi_balance: self.audio_midi_balance,
             length_ticks: self.length_ticks,
             arrangements: self.arrangements.clone(),
+            lane_ranges: self.lane_ranges,
             // ⛔ The one field left behind.
             log: OperationLog::new(self.log.author()),
             index: self.index.clone(),
@@ -5363,6 +5399,17 @@ fn check_stamps(stamps: &[crate::kata::Stamp]) -> Result<(), ApplyError> {
                 "amount {}, offset {}, variance {} — each runs 0.0 to 1.0",
                 bad.amount, bad.offset, bad.variance
             ),
+        });
+    }
+    // ⛔ 2026-11-14: a reach is a range inside the travel, low before high.
+    if let Some((low, high)) = stamps.iter().find_map(|stamp| {
+        stamp
+            .reach
+            .filter(|(low, high)| !((0.0..=1.0).contains(low) && (*low..=1.0).contains(high)))
+    }) {
+        return Err(ApplyError::OutOfRange {
+            what: "a Kata stamp's reach".to_owned(),
+            detail: format!("{low} to {high} — a range inside 0.0 to 1.0, low first"),
         });
     }
     Ok(())

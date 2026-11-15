@@ -11,6 +11,13 @@
 //! turns out to be. It is the same reason a gain envelope is a fraction and not
 //! decibels — see `Clip::gain_points`.
 //!
+//! ⛔⛔ **A STOCK control whose range widened is the one case decided the other
+//! way** — the owner, 2026-11-14: *"an old project's values and automation lanes
+//! rewritten on load so it sounds as it did"*. A stock device is ours, so what a
+//! lane on one asked for is known: [`crate::project::Project::migrate_lanes`]
+//! reads an old project's lanes across at open, by `wavelyne_dsp::widened`'s
+//! table, so each asks for the value it always did.
+//!
 //! ⛔ **The curve is READ, never re-interpolated.** Build Philosophy § 5: the
 //! drawing and the audio thread must not each work out what the value is at a
 //! tick. [`value_at`] is the one answer, and both callers ask it.
