@@ -3979,6 +3979,124 @@ fn every_shown_face_allocates_nothing() {
     assert_eq!(bank.shown(), 0);
 }
 
+/// ⛔⛔ **EVERY INSTRUMENT'S FACE SHOWN, PLAYING, AND THE AUDIO THREAD STILL ALLOCATES NOTHING**
+/// — the M12–M14 release-window probe (2026-11-14).
+///
+/// ▶ An instrument runs through `DeviceRack::process_notes_out`, which took no face, so no
+/// instrument's face was ever drawn live (Wavelyne Wavetable's spectrum never came). That door
+/// now copies around the instrument as [`every_shown_face_allocates_nothing`]'s effects are
+/// copied — and this holds it to the same zero: every instrument on the roster on a track of its
+/// own, a note held on each, every face shown sixteen at a time, each set shown off the window
+/// and its blocks rendered inside it. ⚠ The presence half: every shown face received its blocks.
+#[test]
+fn every_shown_instrument_face_allocates_nothing() {
+    use std::sync::Arc;
+
+    use wavelyne_audio::faces::{Entry, FaceBank, MAX_SHOWN};
+    use wavelyne_audio::live::{LiveNotes, Target};
+    use wavelyne_audio::midi::Message;
+    use wavelyne_audio::mixer::{ChannelKind, Mixer, StockSlot};
+    use wavelyne_audio::rack::DeviceKey;
+    use wavelyne_dsp::device::{Domain, Status};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 128;
+    let instruments: Vec<&str> = registry::ALL
+        .iter()
+        .filter(|spec| spec.status == Status::Built && spec.domain == Domain::Instrument)
+        .map(|spec| spec.type_id)
+        .collect();
+    assert!(
+        instruments.len() > 10,
+        "only {} instruments",
+        instruments.len()
+    );
+    let key_of = |at: usize| {
+        let mut bytes = [0x6b_u8; 16];
+        bytes[..8].copy_from_slice(&(at as u64 + 1).to_be_bytes());
+        bytes
+    };
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let mut tracks = Vec::new();
+    for (at, type_id) in instruments.iter().enumerate() {
+        let id = mixer.add(ChannelKind::Track, *type_id);
+        if let Some(strip) = mixer.get_mut(id) {
+            strip.notes = Some(u32::try_from(at).unwrap_or(u32::MAX));
+            strip.instrument = Some(
+                StockSlot {
+                    type_id: (*type_id).to_owned(),
+                    params: Vec::new(),
+                    state: Vec::new(),
+                    samples: Vec::new(),
+                    key: Some(key_of(at)),
+                }
+                .into(),
+            );
+        }
+        tracks.push(id);
+    }
+    let mut plan = match mixer.to_graph(FRAMES, &mut NoVoices) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan of every instrument did not build: {error:?}"),
+    };
+    plan.set_rolling(true);
+    // ⚠ A note held on every instrument, so each face copies something it played.
+    let lanes = tracks.len() + 1;
+    let target = Target::new(lanes);
+    target.follow(&mixer);
+    let live = Arc::new(LiveNotes::new(lanes));
+    plan.set_live(Arc::clone(&live));
+    for id in &tracks {
+        let Some(lane) = target.lane_of(*id) else {
+            panic!("an instrument's track has no lane");
+        };
+        assert!(live.push(lane, Message::note_on(57, 100)));
+    }
+    let bank: &'static FaceBank = Box::leak(Box::new(FaceBank::new()));
+    let taps = wavelyne_audio::taps::Taps::none().with_faces(bank);
+    let meters = Meters::new(tracks.len() + 4);
+    let input = vec![0.0_f32; FRAMES];
+    let mut output = vec![0.0_f32; FRAMES * 2];
+    // Warm-up outside the window: every instrument's first blocks, and the notes taken.
+    for _ in 0..4 {
+        let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+    }
+    let keys: Vec<DeviceKey> = (0..instruments.len())
+        .map(|at| DeviceKey::Device(key_of(at)))
+        .collect();
+    let mut history = vec![Entry::default(); 64];
+    let mut seen = 0_usize;
+    for shown in keys.chunks(MAX_SHOWN) {
+        assert_eq!(bank.show(shown), 0, "the bank refused a face");
+        let ((), counted) = armed(|| {
+            for _ in 0..16 {
+                let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ rendering with {} instruments' faces shown allocated on the audio thread: {counted:?}",
+            shown.len()
+        );
+        for key in shown {
+            let Some(face) = bank.face(*key) else {
+                panic!("a shown face lost its slot");
+            };
+            let read = face.history(0, &mut history);
+            assert_eq!(
+                read.filled, 16,
+                "⛔ an instrument's shown face received {} of 16 blocks — the tap never ran for it",
+                read.filled
+            );
+            seen += 1;
+        }
+    }
+    assert_eq!(seen, instruments.len(), "not every instrument's face was shown");
+    bank.show(&[]);
+    assert_eq!(bank.shown(), 0);
+}
+
 #[test]
 fn device_wave_one_allocates_nothing_on_its_own_paths() {
     // ⛔⛔ **TASK-450: `no_alloc` over every new `process`** — the paths the two roster sweeps

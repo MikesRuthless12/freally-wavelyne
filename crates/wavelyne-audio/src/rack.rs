@@ -486,10 +486,19 @@ impl Stock {
     /// every render but the live stream's — costs nothing at all. ⚠ A slot
     /// whose device has not arrived (a carry that found nothing) leaves the
     /// block alone, like a slot the rack lacks.
+    ///
+    /// ⛔⛔ **An instrument comes here too, with its notes** — the M12–M14
+    /// release-window probe (2026-11-14): Wavelyne Wavetable's open panel never
+    /// drew its live spectrum, because [`DeviceRack::process_notes_out`] ran the
+    /// instrument itself and copied nothing for its face, so no instrument's face
+    /// was ever drawn live. ⚠ `notes` is empty for an effect, which is what an
+    /// effect was always handed; what goes IN to an instrument is the silence
+    /// its block starts as.
     fn run(
         &mut self,
         samples: &mut [f64],
         key: Option<&[f64]>,
+        notes: &[wavelyne_dsp::device::TimedNote],
         context: Context,
         faces: Option<&crate::faces::FaceBank>,
     ) {
@@ -498,7 +507,7 @@ impl Stock {
         };
         let face = faces.and_then(|bank| self.shown.face(bank, self.key));
         let level_in = face.map_or(0.0, |face| face.take_in(samples));
-        let mut block = Block::split(samples, context);
+        let mut block = Block::split_with_notes(samples, notes, context);
         match key {
             // ⚠ The key split the way `Block::split` splits the signal: the
             // left lane, then the right, each as long as the block's.
@@ -1137,7 +1146,7 @@ impl DeviceRack {
         faces: Option<&crate::faces::FaceBank>,
     ) {
         match self.devices.get_mut(slot) {
-            Some(Slot::Stock(stock)) => stock.run(samples, None, context, faces),
+            Some(Slot::Stock(stock)) => stock.run(samples, None, &[], context, faces),
             None => {}
             // ⚠ A foreign device with no notes still gets an events list: it
             // may emit without being sent anything, which is exactly what an
@@ -1176,7 +1185,7 @@ impl DeviceRack {
                 events.clear();
                 device.process_foreign_keyed(samples, key, &[], events, context);
             }
-            Some(Slot::Stock(stock)) => stock.run(samples, Some(key), context, faces),
+            Some(Slot::Stock(stock)) => stock.run(samples, Some(key), &[], context, faces),
             None => {}
         }
     }
@@ -1222,6 +1231,28 @@ impl DeviceRack {
         events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
         context: Context,
     ) {
+        self.process_notes_out_shown(slot, samples, notes, events_out, context, None);
+    }
+
+    /// ⛔⛔ **[`Self::process_notes_out`], with the live faces' bank** — the M12–M14
+    /// release-window probe (2026-11-14). ▶ The instrument ran here with no face,
+    /// so the engine copied nothing for ANY instrument: Wavelyne Wavetable's open
+    /// panel never drew its declared spectrum while a phrase played, and no
+    /// instrument's face was ever live. ⛔ A stock instrument now runs through
+    /// [`Stock::run`], as an effect does: a shown card's sound copied around it
+    /// into the bank's rings (relaxed stores, nothing allocated —
+    /// `every_shown_instrument_face_allocates_nothing`), a hidden one a load,
+    /// `faces` `None` nothing at all. ⚠ The spectrum and the rest are worked out
+    /// by the poll, off the audio thread, as an effect's are.
+    pub fn process_notes_out_shown(
+        &mut self,
+        slot: usize,
+        samples: &mut [f64],
+        notes: &mut [wavelyne_dsp::device::TimedNote],
+        events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+        context: Context,
+        faces: Option<&crate::faces::FaceBank>,
+    ) {
         events_out.clear();
         let frames = samples.len() / crate::graph::CHANNELS;
         for note in notes.iter_mut() {
@@ -1229,17 +1260,12 @@ impl DeviceRack {
         }
         let notes = &*notes;
         match self.devices.get_mut(slot) {
-            Some(Slot::Stock(Stock {
-                device: Some(device),
-                ..
-            })) => {
-                let mut block = Block::split_with_notes(samples, notes, context);
-                device.process(&mut block);
-            }
+            // ⚠ A slot whose device has not arrived leaves the block alone (`Stock::run`).
+            Some(Slot::Stock(stock)) => stock.run(samples, None, notes, context, faces),
             Some(Slot::Foreign { device, .. }) => {
                 device.process_foreign(samples, notes, events_out, context);
             }
-            Some(Slot::Stock(_)) | None => {}
+            None => {}
         }
     }
 
