@@ -253,6 +253,27 @@ describe('the curve editor', () => {
     expect(writes()[0]?.block.curves[0]?.a[0]?.[1]).toMatchObject({ x: 0.25, y: 0.8 });
   });
 
+  it('takes a point away on a double press, even with the pointer captured by the graph', async () => {
+    const three = [p(0, 0), p(0.5, 1), p(1, 0)];
+    const view = viewOf();
+    view.playing[0] = [
+      [three, three, three],
+      [FLAT, FLAT, FLAT],
+    ];
+    answers.shaper_state_get = view;
+    face();
+    const point = await screen.findByTestId('shaper-point-1');
+    const graph = screen.getByTestId('shaper-graph');
+    fireEvent.pointerDown(point, { button: 0, clientX: 0, clientY: 0, pointerId: 1 });
+    fireEvent.pointerUp(graph, { pointerId: 1 });
+    // ⚠ The graph holds the pointer, so the double press lands on the graph itself.
+    fireEvent.doubleClick(graph);
+    await waitFor(() => {
+      expect(writes()).toHaveLength(1);
+    });
+    expect(writes()[0]?.block.curves[0]?.a[0]).toEqual([p(0, 0), p(1, 0)]);
+  });
+
   it('runs a tool as the device’s own edit, and writes its answer as one undo step', async () => {
     const flipped = [p(0, 1), p(1, 0)];
     results.shaper_curve_edit = [{ value: flipped }];

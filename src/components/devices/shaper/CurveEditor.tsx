@@ -152,6 +152,11 @@ export function CurveEditor({
   const surface = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const latest = useRef<readonly ShaperPoint[] | null>(null);
+  /**
+   * ⚠ The point the last press landed on. With the pointer captured by the graph, a double
+   * press's own target is the graph, not the point — so the press says which point it was.
+   */
+  const pressed = useRef<number | null>(null);
   const keys = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [ghost, setGhost] = useState<Drag | null>(null);
   const hint = useId();
@@ -185,8 +190,10 @@ export function CurveEditor({
     const handle = (event.target as Element).closest('[data-handle]');
     const { x, y } = at(event);
     let next: Drag | null = null;
+    pressed.current = null;
     if (handle !== null) {
       const index = Number(handle.getAttribute('data-index'));
+      if (handle.getAttribute('data-handle') === 'point') pressed.current = index;
       onSelect(index);
       next =
         handle.getAttribute('data-handle') === 'point'
@@ -380,10 +387,11 @@ export function CurveEditor({
       onPointerCancel={(event) => {
         finish(event, true);
       }}
-      onDoubleClick={(event) => {
-        const handle = (event.target as Element).closest('[data-handle="point"]');
-        if (handle === null) return;
-        const fewer = removePoint(points, Number(handle.getAttribute('data-index')));
+      onDoubleClick={() => {
+        const index = pressed.current;
+        pressed.current = null;
+        if (index === null) return;
+        const fewer = removePoint(points, index);
         if (fewer === null) return;
         onSelect(null);
         onCommit(fewer);
