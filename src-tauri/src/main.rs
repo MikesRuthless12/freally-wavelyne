@@ -6232,6 +6232,8 @@ fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
     // second one. This is the whole reason hiding beats destroying.
     if let Some(held) = app.get_webview_window(&label) {
         held.show().map_err(|error| error.to_string())?;
+        // ⛔ TASK-679D (L6): its page, told it was hidden, is told it is seen.
+        follow_sight(&app, &label);
         held.set_focus().map_err(|error| error.to_string())?;
         broadcast_panels(&app);
         return Ok(());
@@ -6386,6 +6388,8 @@ fn panel_attach(app: tauri::AppHandle, region: String) -> Result<(), String> {
         save_panel_geometry(&held, &region);
     }
     held.hide().map_err(|error| error.to_string())?;
+    // ⛔ TASK-679D (L6): and its page is told it is not seen.
+    follow_sight(&app, &panel_label(&region));
     broadcast_panels(&app);
     Ok(())
 }
@@ -6465,6 +6469,47 @@ static MAIN_CLOSING: AtomicBool = AtomicBool::new(false);
 /// begun (425.2, HR9).
 fn main_window_up(app: &tauri::AppHandle) -> bool {
     !MAIN_CLOSING.load(Ordering::Acquire) && app.get_webview_window(MAIN_WINDOW).is_some()
+}
+
+/// ⛔ TASK-679D (L1, L6): what each window's page was last told about being
+/// seen — see `webview::Sight`.
+static SIGHT: std::sync::LazyLock<webview::Sight> =
+    std::sync::LazyLock::new(webview::Sight::default);
+
+/// ⛔⛔ **TELLS `label`'s PAGE WHETHER IT IS SEEN** — TASK-679D (L1, L6): the
+/// window minimised, hidden (a panel's ✕) or shown, read as it stands now, and
+/// a microphone or camera live keeps it seen (`webview::Sight`). ⚠ Called on
+/// every window event that can change it ([`moves_sight`]), after every hide
+/// and show this crate makes, and when a device is let go.
+fn follow_sight(app: &tauri::AppHandle, label: &str) {
+    let Some(window) = app.get_webview_window(label) else {
+        return;
+    };
+    let live = app
+        .try_state::<Arc<webview::MediaConsent>>()
+        .is_some_and(|consent| consent.wanted());
+    let minimised = window.is_minimized().unwrap_or(false);
+    let visible = window.is_visible().unwrap_or(true);
+    if let Some(shown) = SIGHT.follow(label, minimised, visible, live) {
+        if let Err(problem) = webview::tell_shown(&window, shown) {
+            eprintln!(
+                "⚠ {label}'s page could not be told it is {}: {problem}",
+                if shown { "seen" } else { "hidden" }
+            );
+        }
+    }
+}
+
+/// ⛔ TASK-679D (L1): **the window events after which a page may be seen or
+/// not**: a resize (minimising and restoring are resizes on Windows: `WM_SIZE`),
+/// the focus (a restore that sends no resize) and a move to another screen.
+const fn moves_sight(event: &tauri::WindowEvent) -> bool {
+    matches!(
+        event,
+        tauri::WindowEvent::Resized(_)
+            | tauri::WindowEvent::Focused(_)
+            | tauri::WindowEvent::ScaleFactorChanged { .. }
+    )
 }
 
 /// ⛔⛔ **WHETHER A WINDOW'S CLOSE ONLY HIDES IT** — 425.2's review (HR9).
@@ -7873,8 +7918,17 @@ fn session_author(project: tauri::State<'_, Project>) -> Result<String, String> 
 /// and that is the page's job — saying otherwise here would be a promise this
 /// function cannot keep.
 #[tauri::command]
-fn media_consent_set(consent: tauri::State<'_, std::sync::Arc<webview::MediaConsent>>, yes: bool) {
+fn media_consent_set(
+    app: tauri::AppHandle,
+    consent: tauri::State<'_, std::sync::Arc<webview::MediaConsent>>,
+    yes: bool,
+) {
     consent.set_wanted(yes);
+    // ⛔ TASK-679D (L1): a device let go lets a minimised or hidden window's
+    // page rest now; one opened keeps every page seen (`webview::Sight`).
+    for label in app.webview_windows().into_keys() {
+        follow_sight(&app, &label);
+    }
 }
 
 /// ⛔⛔ **WHAT THE WEBVIEW DID THE LAST TIME SOMETHING ASKED** — TASK-109A, and
@@ -15227,6 +15281,15 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            // ⛔⛔ TASK-679D (L1): **a minimised window's page is told it is not
+            // seen, and a restored one's that it is** — wry never tells
+            // WebView2 (see `webview::Sight`).
+            if moves_sight(event) {
+                follow_sight(window.app_handle(), window.label());
+            }
+            if matches!(event, tauri::WindowEvent::Destroyed) {
+                SIGHT.forget(window.label());
+            }
             // ⛔⛔ **A DRAG OF FILES IS THE ONLY WAY THE PAGE CAN LEARN
             // ABOUT ONE** — TASK-049. Tauri owns the drop (`dragDropEnabled`
             // defaults on) and the webview never sees it, which is why the
@@ -15343,6 +15406,8 @@ fn main() {
                         save_panel_geometry(&webview, region);
                     }
                     let _ = window.hide();
+                    // ⛔ TASK-679D (L6): and its page is told it is not seen.
+                    follow_sight(window.app_handle(), window.label());
                     // ⛔ **And the application is told.** This is the one way a
                     // panel can vanish that no page asked for, so without this
                     // the main window would go on believing the region was
@@ -15515,6 +15580,27 @@ mod tests {
     // than at the top of the file: see the note on this module.
     use minisign_verify as _;
     use semver as _;
+
+    /// ⛔ TASK-679D (L1): **minimising and restoring reach the page** — both are
+    /// a `Resized` on Windows, a restore with no resize is a `Focused`, and a
+    /// move between screens is a scale change; a plain move is none of them.
+    #[test]
+    fn minimising_and_restoring_are_followed() {
+        assert!(moves_sight(&tauri::WindowEvent::Resized(
+            PhysicalSize::new(0, 0)
+        )));
+        assert!(moves_sight(&tauri::WindowEvent::Resized(
+            PhysicalSize::new(1280, 800)
+        )));
+        assert!(moves_sight(&tauri::WindowEvent::Focused(true)));
+        assert!(moves_sight(&tauri::WindowEvent::Focused(false)));
+        assert!(!moves_sight(&tauri::WindowEvent::Moved(
+            PhysicalPosition::new(10, 10)
+        )));
+        assert!(!moves_sight(&tauri::WindowEvent::ThemeChanged(
+            tauri::Theme::Dark
+        )));
+    }
 
     /// ⛔⛔ **R5-2 — A STOP OUTRANKS AN AUDITION STILL RENDERING** (M3's
     /// closeout, 2026-10-31).
