@@ -90,6 +90,8 @@ describe("Wavelyne Wavetable's face and the fleet's rules", () => {
       '.wavelyne-wt-line',
       '.wavelyne-wt-draw-pad',
       '.wavelyne-wt-wave',
+      '.wavelyne-wt-clip-grid',
+      '.wavelyne-wt-velocity-lane',
     ]) {
       expect(rule(picture), picture).toMatch(/direction:\s*ltr/);
     }

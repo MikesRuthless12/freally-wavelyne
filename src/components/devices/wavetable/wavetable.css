@@ -573,6 +573,8 @@
 }
 
 .wavelyne-wt-clip-grid {
+  /* ⚠ A time axis: left to right in every language (THE LAYOUT PASS, rule 8). */
+  direction: ltr;
   display: grid;
   gap: 2px;
   padding: 4px;
@@ -636,6 +638,8 @@
 
 /* ⛔ The clip's velocities, a bar under each column a note starts in. */
 .wavelyne-wt-velocity-lane {
+  /* ⚠ Under the grid, column for column: left to right as it is. */
+  direction: ltr;
   display: grid;
   gap: 2px;
   margin-block-start: 4px;
