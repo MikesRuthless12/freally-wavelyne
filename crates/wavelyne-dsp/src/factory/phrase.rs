@@ -2,10 +2,11 @@
 //! bytes every time (THE FLAGSHIP STANDARD rule 5: no outside sample, even in a test).
 //!
 //! Each is four bars at 120 BPM (eight seconds), stereo, peaking at −6 dBFS so a preset has the
-//! headroom a mix gives it. ⚠ Not music to be judged, a fixture to be measured: every part is
-//! there because some device in the category acts on it.
+//! headroom a mix gives it — but the master phrase, which is a finished mix at −1 dBFS, because a
+//! limiter is given one. ⚠ Not music to be judged, a fixture to be measured: every part is there
+//! because some device in the category acts on it.
 
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 
 use super::Category;
 
@@ -15,6 +16,8 @@ pub const SECONDS: f64 = 8.0;
 const BEAT: f64 = 0.5;
 /// What the louder of the two channels peaks at.
 const PEAK: f64 = 0.5;
+/// What the master phrase's louder channel peaks at: −1 dBFS.
+const MASTER_PEAK: f64 = 0.891;
 
 /// ⛔ **The category's phrase at `rate`**, left and right.
 #[must_use]
@@ -22,6 +25,10 @@ pub fn of(category: Category, rate: f64) -> (Vec<f64>, Vec<f64>) {
     match category {
         Category::LowEnd => low_end(rate),
         Category::Stereo => stereo(rate),
+        Category::Mix => mix(rate),
+        Category::Master => master(rate),
+        Category::Vocal => vocal(rate),
+        Category::Drums => drums(rate),
     }
 }
 
@@ -200,14 +207,659 @@ pub fn stereo(rate: f64) -> (Vec<f64>, Vec<f64>) {
     normalised(left, right)
 }
 
+// ── The voice, the kit and the mix (Phase M12's libraries, TASK-634) ─────────────────────────
+
+/// A state-variable filter in the trapezoidal form, its coefficients worked out every sample so
+/// a formant can glide. ⚠ Its state is flushed to zero under 1e-25, so a filter left ringing into
+/// silence never hands a device a subnormal number the gate would blame on the preset.
+#[derive(Clone, Copy, Default)]
+struct Svf {
+    ic1: f64,
+    ic2: f64,
+}
+
+/// One sample through an [`Svf`]: its low-pass, its band-pass (unity at the centre) and its
+/// high-pass.
+struct Taps {
+    low: f64,
+    band: f64,
+    high: f64,
+}
+
+impl Svf {
+    fn run(&mut self, x: f64, hz: f64, q: f64, rate: f64) -> Taps {
+        let g = (PI * hz.min(0.45 * rate) / rate).tan();
+        let k = 1.0 / q;
+        let a1 = 1.0 / g.mul_add(g + k, 1.0);
+        let a2 = g * a1;
+        let a3 = g * a2;
+        let v3 = x - self.ic2;
+        let v1 = a1.mul_add(self.ic1, a2 * v3);
+        let v2 = a3.mul_add(v3, a2.mul_add(self.ic1, self.ic2));
+        self.ic1 = 2.0f64.mul_add(v1, -self.ic1);
+        self.ic2 = 2.0f64.mul_add(v2, -self.ic2);
+        for state in [&mut self.ic1, &mut self.ic2] {
+            if state.abs() < 1e-25 {
+                *state = 0.0;
+            }
+        }
+        Taps {
+            low: v2,
+            band: k * v1,
+            high: k.mul_add(-v1, x) - v2,
+        }
+    }
+}
+
+/// A MIDI note's frequency.
+fn midi_hz(note: f64) -> f64 {
+    440.0 * 2f64.powf((note - 69.0) / 12.0)
+}
+
+/// A level in decibels, as a gain.
+fn gain_of(db: f64) -> f64 {
+    10f64.powf(db / 20.0)
+}
+
+/// A saw that does not alias much: the naive ramp with its step smoothed (the polynomial
+/// band-limited step), at `phase` 0 … 1 moving `step` a frame.
+fn saw(phase: f64, step: f64) -> f64 {
+    let ramp = phase.mul_add(2.0, -1.0);
+    let smooth = if phase < step {
+        let x = phase / step;
+        x + x - x * x - 1.0
+    } else if phase > 1.0 - step {
+        let x = (phase - 1.0) / step;
+        x.mul_add(x, x + x) + 1.0
+    } else {
+        0.0
+    };
+    ramp - smooth
+}
+
+/// Left and right gains for a pan of −1 (left) … 1 (right), the centre at unity on both.
+fn pan_gains(pan: f64) -> (f64, f64) {
+    let angle = (pan + 1.0) * PI / 4.0;
+    (angle.cos() * 2f64.sqrt(), angle.sin() * 2f64.sqrt())
+}
+
+/// A consonant at a syllable's edge.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Consonant {
+    /// None.
+    No,
+    /// A hissed "s", its energy near 7 kHz.
+    S,
+    /// A hushed "sh", its energy near 3.8 kHz.
+    Sh,
+    /// A "t": a short closure, then a bright burst.
+    T,
+    /// A "k": a closure, then a darker burst.
+    K,
+}
+
+impl Consonant {
+    /// How long it takes, in seconds.
+    const fn seconds(self) -> f64 {
+        match self {
+            Self::No => 0.0,
+            Self::S => 0.11,
+            Self::Sh => 0.13,
+            Self::T => 0.035,
+            Self::K => 0.045,
+        }
+    }
+}
+
+/// The vowels the line is sung on.
+#[derive(Clone, Copy)]
+enum Vowel {
+    Ah,
+    Eh,
+    Ee,
+    Oh,
+    Oo,
+}
+
+impl Vowel {
+    /// Its first four formants: hertz, bandwidth in hertz, and gain.
+    const fn formants(self) -> [(f64, f64, f64); 4] {
+        match self {
+            Self::Ah => [
+                (750.0, 90.0, 1.0),
+                (1_200.0, 110.0, 0.55),
+                (2_600.0, 160.0, 0.3),
+                (3_400.0, 200.0, 0.18),
+            ],
+            Self::Eh => [
+                (550.0, 80.0, 1.0),
+                (1_800.0, 110.0, 0.6),
+                (2_550.0, 160.0, 0.35),
+                (3_500.0, 200.0, 0.2),
+            ],
+            Self::Ee => [
+                (300.0, 70.0, 1.0),
+                (2_300.0, 120.0, 0.55),
+                (3_000.0, 170.0, 0.4),
+                (3_700.0, 220.0, 0.22),
+            ],
+            Self::Oh => [
+                (500.0, 80.0, 1.0),
+                (900.0, 100.0, 0.6),
+                (2_500.0, 150.0, 0.22),
+                (3_300.0, 200.0, 0.12),
+            ],
+            Self::Oo => [
+                (330.0, 70.0, 1.0),
+                (850.0, 100.0, 0.45),
+                (2_400.0, 150.0, 0.15),
+                (3_300.0, 200.0, 0.08),
+            ],
+        }
+    }
+}
+
+/// One sung syllable.
+#[derive(Clone, Copy)]
+struct Syllable {
+    /// Where it starts, in beats.
+    start: f64,
+    /// How long it lasts, in beats.
+    beats: f64,
+    /// Its note (MIDI).
+    note: f64,
+    /// Its vowel.
+    vowel: Vowel,
+    /// How much louder or softer than the line it is sung, in dB.
+    accent: f64,
+    /// Its first consonant.
+    onset: Consonant,
+    /// Its last.
+    coda: Consonant,
+}
+
+/// A [`Syllable`], written short.
+const fn syllable(
+    (start, beats, note): (f64, f64, f64),
+    vowel: Vowel,
+    accent: f64,
+    onset: Consonant,
+    coda: Consonant,
+) -> Syllable {
+    Syllable {
+        start,
+        beats,
+        note,
+        vowel,
+        accent,
+        onset,
+        coda,
+    }
+}
+
+/// ⛔ **The sung line**: two phrases of two bars, the second higher and louder (the belt a
+/// vocal compressor and a resonance tamer are for), nine sibilants hard against their vowels
+/// (what a de-esser is for), and a quiet, low ending.
+const LINE: [Syllable; 14] = {
+    use Consonant::{No, Sh, K, S, T};
+    use Vowel::{Ah, Ee, Eh, Oh, Oo};
+    [
+        syllable((0.5, 1.0, 57.0), Ah, 0.0, S, No),
+        syllable((1.5, 0.5, 59.0), Ee, -4.0, T, No),
+        syllable((2.0, 1.0, 60.0), Oh, -2.0, No, No),
+        syllable((3.0, 1.0, 64.0), Ah, 2.0, Sh, No),
+        syllable((4.0, 1.5, 62.0), Eh, 0.0, K, S),
+        syllable((5.5, 0.5, 60.0), Oo, -5.0, S, No),
+        syllable((6.0, 1.5, 57.0), Ee, -1.0, No, S),
+        syllable((8.0, 1.0, 64.0), Ah, 3.0, S, No),
+        syllable((9.0, 1.0, 67.0), Ee, 5.0, T, No),
+        syllable((10.0, 1.0, 69.0), Ah, 6.0, No, S),
+        syllable((11.0, 0.5, 67.0), Oh, 1.0, Sh, No),
+        syllable((11.5, 0.5, 64.0), Eh, -3.0, S, No),
+        syllable((12.0, 2.0, 62.0), Oo, 0.0, K, No),
+        syllable((14.0, 1.5, 57.0), Ah, -6.0, No, S),
+    ]
+};
+
+/// The breaths, (start, length) in seconds: before each phrase.
+const BREATHS: [(f64, f64); 2] = [(0.02, 0.2), (3.77, 0.2)];
+
+/// The filters one voice keeps from frame to frame.
+#[derive(Default)]
+struct VoiceState {
+    formants: [Svf; 4],
+    ring: Svf,
+    hiss: [Svf; 2],
+    burst: Svf,
+    breath: Svf,
+}
+
+/// ⛔ **The sung line**, mono: a glottal pulse (a band-limited saw) through four formant
+/// resonators that glide from vowel to vowel, a narrow ring near 3.1 kHz that grows harsher as
+/// the voice gets louder, vibrato that grows on held notes, breath, and the consonants — each
+/// "s" and "sh" hard against a vowel on either side, as a sung one is.
+fn voice(rate: f64, noise: &mut Noise) -> Vec<f64> {
+    let n = frames(rate);
+    let mut out = vec![0.0; n];
+    let mut state = VoiceState::default();
+    let mut phase = 0.0;
+    let mut hz = midi_hz(LINE[0].note);
+    let mut shape = LINE[0].vowel.formants();
+    let glide = 1.0 - (-1.0 / (0.025 * rate)).exp();
+    let morph = 1.0 - (-1.0 / (0.03 * rate)).exp();
+    for (i, sample) in out.iter_mut().enumerate() {
+        let t = at(i, rate);
+        let mut voiced = 0.0;
+        let mut vibrato = 0.0;
+        let mut consonant = (Consonant::No, 0.0, 0.0);
+        if let Some(s) = LINE
+            .iter()
+            .find(|s| t >= s.start * BEAT && t < (s.start + s.beats) * BEAT)
+        {
+            let begin = s.start * BEAT;
+            let end = (s.start + s.beats) * BEAT;
+            let vowel_from = begin + s.onset.seconds();
+            let vowel_to = end - s.coda.seconds() - 0.015;
+            hz += (midi_hz(s.note) - hz) * glide;
+            for (now, target) in shape.iter_mut().zip(s.vowel.formants()) {
+                now.0 += (target.0 - now.0) * morph;
+                now.1 += (target.1 - now.1) * morph;
+                now.2 += (target.2 - now.2) * morph;
+            }
+            if t >= vowel_from && t < vowel_to {
+                let rise = ((t - vowel_from) / 0.025).min(1.0);
+                let fall = ((vowel_to - t) / 0.04).min(1.0);
+                voiced = gain_of(s.accent) * rise * fall;
+                vibrato = 0.3 * ((t - vowel_from - 0.2) / 0.3).clamp(0.0, 1.0);
+            }
+            if t < vowel_from {
+                consonant = (s.onset, t - begin, s.onset.seconds());
+            } else if t >= end - s.coda.seconds() {
+                consonant = (s.coda, t - (end - s.coda.seconds()), s.coda.seconds());
+            }
+        }
+        let pitch = hz * 2f64.powf(vibrato * (TAU * 5.6 * t).sin() / 12.0);
+        let step = pitch / rate;
+        phase = (phase + step) % 1.0;
+        let source = voiced * 0.03f64.mul_add(noise.next(), saw(phase, step));
+        let mut sung = 0.0;
+        for (filter, (centre, width, gain)) in state.formants.iter_mut().zip(shape) {
+            sung += gain * filter.run(source, centre, centre / width, rate).band;
+        }
+        sung += 0.3 * voiced * state.ring.run(source, 3_150.0, 45.0, rate).band;
+        *sample = sung
+            + consonant_at(&mut state, consonant, noise.next(), rate)
+            + breath_at(&mut state, t, noise.next(), rate);
+    }
+    out
+}
+
+/// A consonant's sample, `since` seconds into one `length` long.
+fn consonant_at(
+    state: &mut VoiceState,
+    (kind, since, length): (Consonant, f64, f64),
+    white: f64,
+    rate: f64,
+) -> f64 {
+    let edges = |rise: f64, fall: f64| (since / rise).min(1.0) * ((length - since) / fall).min(1.0);
+    match kind {
+        Consonant::No => 0.0,
+        Consonant::S | Consonant::Sh => {
+            let (corner, centre, q, level) = if kind == Consonant::S {
+                (4_500.0, 7_200.0, 2.0, 0.8)
+            } else {
+                (2_200.0, 3_800.0, 1.6, 0.6)
+            };
+            let high = state.hiss[0].run(white, corner, 0.7, rate).high;
+            let band = state.hiss[1].run(high, centre, q, rate).band;
+            level * edges(0.015, 0.025) * 0.65f64.mul_add(band, 0.35 * high)
+        }
+        Consonant::T | Consonant::K => {
+            let (closure, centre, q, decay) = if kind == Consonant::T {
+                (0.012, 3_500.0, 0.8, 0.006)
+            } else {
+                (0.015, 1_900.0, 1.2, 0.01)
+            };
+            let band = state.burst.run(white, centre, q, rate).band;
+            if since < closure {
+                0.0
+            } else {
+                0.7 * band * (-(since - closure) / decay).exp()
+            }
+        }
+    }
+}
+
+/// The breath's sample at `t`, or nothing between breaths.
+fn breath_at(state: &mut VoiceState, t: f64, white: f64, rate: f64) -> f64 {
+    let band = state.breath.run(white, 1_600.0, 0.6, rate).band;
+    BREATHS
+        .iter()
+        .find(|(start, length)| t >= *start && t < start + length)
+        .map_or(0.0, |(start, length)| {
+            0.06 * band * (PI * (t - start) / length).sin().powi(2)
+        })
+}
+
+/// The voice in a small room: two early reflections a side, so the side carries a little of it,
+/// and the room's own hiss under it, independent on each side.
+fn in_a_room(dry: &[f64], rate: f64, noise: &mut Noise, floor: f64) -> (Vec<f64>, Vec<f64>) {
+    let delay = |ms: f64| {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frames = (ms / 1_000.0 * rate).round() as usize;
+        frames
+    };
+    let taps = [
+        [(delay(11.0), 0.1), (delay(23.0), 0.06)],
+        [(delay(15.0), 0.1), (delay(29.0), 0.06)],
+    ];
+    let side = |taps: &[(usize, f64); 2], noise: &mut Noise| -> Vec<f64> {
+        (0..dry.len())
+            .map(|i| {
+                let echoes: f64 = taps
+                    .iter()
+                    .filter(|(d, _)| i >= *d)
+                    .map(|(d, g)| g * dry[i - d])
+                    .sum();
+                dry[i] + echoes + floor * noise.next()
+            })
+            .collect()
+    };
+    let left = side(&taps[0], noise);
+    let right = side(&taps[1], noise);
+    (left, right)
+}
+
+/// ⛔ **The vocal phrase**: the sung line alone, in a small room with its hiss 70 dB down.
+#[must_use]
+pub fn vocal(rate: f64) -> (Vec<f64>, Vec<f64>) {
+    let mut noise = Noise(0x2545_F491_4F6C_DD1D);
+    let dry = voice(rate, &mut noise);
+    let (left, right) = in_a_room(&dry, rate, &mut noise, 0.000_4);
+    normalised(left, right)
+}
+
+/// What a drum hit is.
+#[derive(Clone, Copy)]
+enum Drum {
+    Kick,
+    Snare,
+    ClosedHat,
+    OpenHat,
+    /// A tom at its settled pitch, hertz.
+    Tom(f64),
+    Crash,
+}
+
+impl Drum {
+    /// How long it sounds, in seconds.
+    const fn seconds(self) -> f64 {
+        match self {
+            Self::Kick => 0.6,
+            Self::Snare => 0.9,
+            Self::ClosedHat => 0.15,
+            Self::OpenHat => 1.0,
+            Self::Tom(_) => 1.6,
+            Self::Crash => 2.5,
+        }
+    }
+}
+
+/// ⛔ **One drum hit added in**: `drum` at `beat`, `velocity` 0 … 1, panned `pan`.
+fn hit(
+    (left, right): (&mut [f64], &mut [f64]),
+    rate: f64,
+    beat: f64,
+    drum: Drum,
+    velocity: f64,
+    pan: f64,
+    noise: &mut Noise,
+) {
+    let start = beat * BEAT;
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let first = (start * rate).round() as usize;
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let count = (drum.seconds() * rate).round() as usize;
+    let (to_left, to_right) = pan_gains(pan);
+    let mut filters = [Svf::default(); 2];
+    for i in first..(first + count).min(left.len()) {
+        let t = at(i, rate);
+        let since = t - start;
+        let white = noise.next();
+        let x = match drum {
+            Drum::Kick => kick(t, start, noise),
+            Drum::Snare => {
+                let body = 0.3f64.mul_add(
+                    (TAU * 330.0 * since).sin(),
+                    0.6 * (TAU * 185.0 * since).sin(),
+                ) * (-since / 0.07).exp();
+                let wires = filters[0].run(white, 2_800.0, 0.8, rate).band * (-since / 0.11).exp();
+                let ring = 0.08 * (TAU * 226.0 * since).sin() * (-since / 0.35).exp();
+                body + 0.9 * wires + ring
+            }
+            Drum::ClosedHat => {
+                0.35 * filters[0].run(white, 7_000.0, 0.7, rate).high * (-since / 0.025).exp()
+            }
+            Drum::OpenHat => {
+                0.3 * filters[0].run(white, 6_500.0, 0.7, rate).high * (-since / 0.28).exp()
+            }
+            Drum::Tom(hz) => {
+                // ⚠ The pitch falls from 1.25× to its own: the phase is the frequency's integral.
+                let tau = 0.06;
+                let phase = hz.mul_add(since, 0.25 * hz * tau * (1.0 - (-since / tau).exp()));
+                let body = (TAU * phase).sin() * (-since / 0.45).exp();
+                let stick = 0.2 * white * (-since / 0.004).exp();
+                0.8 * (body + stick)
+            }
+            Drum::Crash => {
+                let high = filters[0].run(white, 3_500.0, 0.7, rate).high;
+                let shimmer = filters[1].run(high, 5_500.0, 0.5, rate).band;
+                0.35 * shimmer * (since / 0.002).min(1.0) * (-since / 0.6).exp()
+            }
+        };
+        left[i] += velocity * to_left * x;
+        right[i] += velocity * to_right * x;
+    }
+}
+
+/// The room's own noise, a little darker than white, independent on each side.
+fn room_tone(left: &mut [f64], right: &mut [f64], rate: f64, level: f64, noise: &mut Noise) {
+    let pole = (-TAU * 2_500.0 / rate).exp();
+    let mut dark = [0.0f64; 2];
+    for (l, r) in left.iter_mut().zip(right.iter_mut()) {
+        for (side, sample) in [l, r].into_iter().enumerate() {
+            let white = noise.next();
+            dark[side] = pole.mul_add(dark[side] - white, white);
+            *sample += level * dark[side];
+        }
+    }
+}
+
+/// ⛔ **The drum phrase**: a kit in a room — kick and snare with the snare's ghost notes 18 dB
+/// down, closed hats in eighths with an open hat at two bar ends, a crash at bars 1 and 3, a
+/// tom fill over bar 4 with the toms' long tails, and the room's own noise about 50 dB under the
+/// hits. Everything a gate opens for, closes on and leaves, and the attacks a transient shaper
+/// moves.
+#[must_use]
+pub fn drums(rate: f64) -> (Vec<f64>, Vec<f64>) {
+    let n = frames(rate);
+    let mut noise = Noise(0xA076_1D64_78BD_642F);
+    let (mut left, mut right) = (vec![0.0; n], vec![0.0; n]);
+    let mut add = |beat: f64, drum: Drum, velocity: f64, pan: f64, noise: &mut Noise| {
+        hit(
+            (&mut left[..], &mut right[..]),
+            rate,
+            beat,
+            drum,
+            velocity,
+            pan,
+            noise,
+        );
+    };
+    for bar in 0..4u8 {
+        let base = f64::from(bar) * 4.0;
+        let fill = bar == 3;
+        for kick in [0.0, 2.5] {
+            add(base + kick, Drum::Kick, 1.0, 0.0, &mut noise);
+        }
+        if bar == 1 {
+            add(base + 1.75, Drum::Kick, 0.8, 0.0, &mut noise);
+        }
+        if fill {
+            add(base + 1.5, Drum::Kick, 0.85, 0.0, &mut noise);
+        }
+        add(base + 1.0, Drum::Snare, 1.0, 0.05, &mut noise);
+        if !fill {
+            add(base + 3.0, Drum::Snare, 1.0, 0.05, &mut noise);
+            add(base + 1.75, Drum::Snare, 0.12, 0.05, &mut noise);
+            add(base + 3.25, Drum::Snare, 0.12, 0.05, &mut noise);
+        }
+        let hats = if fill { 4 } else { 8 };
+        for eighth in 0..hats {
+            let at = base + 0.5 * f64::from(eighth);
+            if eighth == 7 && bar % 2 == 0 {
+                add(at, Drum::OpenHat, 0.8, 0.35, &mut noise);
+            } else {
+                let accent = if eighth % 2 == 0 { 1.0 } else { 0.6 };
+                add(at, Drum::ClosedHat, accent, 0.35, &mut noise);
+            }
+        }
+        if bar % 2 == 0 {
+            add(base, Drum::Crash, 0.9, -0.4, &mut noise);
+        }
+    }
+    for (beat, hz, velocity, pan) in [
+        (14.0, 200.0, 1.0, -0.3),
+        (14.5, 200.0, 0.8, -0.3),
+        (15.0, 140.0, 1.0, 0.0),
+        (15.25, 140.0, 0.7, 0.0),
+        (15.5, 95.0, 1.0, 0.3),
+        (15.75, 95.0, 0.9, 0.3),
+    ] {
+        add(beat, Drum::Tom(hz), velocity, pan, &mut noise);
+    }
+    room_tone(&mut left, &mut right, rate, 0.002_5, &mut noise);
+    normalised(left, right)
+}
+
+/// The chords, bar by bar (A minor, F, C, G), and the bass's root under each.
+const CHORDS: [([f64; 3], f64); 4] = [
+    ([220.0, 261.63, 329.63], 55.0),
+    ([174.61, 220.0, 261.63], 43.65),
+    ([196.0, 261.63, 329.63], 65.41),
+    ([196.0, 246.94, 293.66], 49.0),
+];
+
+/// ⛔ **The mix, before it is scaled**: a pop beat (kick, snare, eighth hats, a crash), a
+/// syncopated saw bass, a detuned pad on the chords, and the sung line on top, in its room.
+fn mix_parts(rate: f64) -> (Vec<f64>, Vec<f64>) {
+    let n = frames(rate);
+    let mut noise = Noise(0x6A09_E667_F3BC_C909);
+    let sung = voice(rate, &mut noise);
+    let (sung_left, sung_right) = in_a_room(&sung, rate, &mut noise, 0.0);
+    let (mut left, mut right) = (vec![0.0; n], vec![0.0; n]);
+    for bar in 0..4u8 {
+        let base = f64::from(bar) * 4.0;
+        let mut add = |beat: f64, drum: Drum, velocity: f64, pan: f64| {
+            hit(
+                (&mut left[..], &mut right[..]),
+                rate,
+                base + beat,
+                drum,
+                velocity,
+                pan,
+                &mut noise,
+            );
+        };
+        for kick in [0.0, 2.0, 2.5] {
+            add(kick, Drum::Kick, 0.9, 0.0);
+        }
+        add(1.0, Drum::Snare, 0.7, 0.0);
+        add(3.0, Drum::Snare, 0.7, 0.0);
+        for eighth in 0..8u8 {
+            let accent = if eighth % 2 == 0 { 0.5 } else { 0.3 };
+            add(0.5 * f64::from(eighth), Drum::ClosedHat, accent, 0.3);
+        }
+        if bar == 0 || bar == 2 {
+            add(0.0, Drum::Crash, 0.5, -0.4);
+        }
+    }
+    // The bass and the pad, sample by sample.
+    let mut bass_phase = 0.0;
+    let mut bass_filter = Svf::default();
+    let mut pad_phase = [[0.0f64; 2]; 3];
+    let mut pad_low = [0.0f64; 2];
+    let pad_pole = (-TAU * 2_000.0 / rate).exp();
+    for i in 0..n {
+        let t = at(i, rate);
+        let beat = t / BEAT;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let bar = ((beat / 4.0).floor() as usize).min(3);
+        let (chord, root) = CHORDS[bar];
+        let in_bar = beat - 4.0 * (beat / 4.0).floor();
+        let note = [0.0, 0.75, 1.5, 2.0, 2.75, 3.5]
+            .into_iter()
+            .rev()
+            .find(|start| in_bar >= *start);
+        let mut bass = 0.0;
+        if let Some(start) = note {
+            let since = (in_bar - start) * BEAT;
+            let length = 0.45 * BEAT;
+            let hz = if (start - 3.5).abs() < 1e-9 {
+                2.0 * root
+            } else {
+                root
+            };
+            let step = hz / rate;
+            bass_phase = (bass_phase + step) % 1.0;
+            let envelope = (since / 0.005).min(1.0) * ((length - since) / 0.03).clamp(0.0, 1.0);
+            let tone = 0.6f64.mul_add((TAU * bass_phase).sin(), saw(bass_phase, step));
+            bass = 0.35 * envelope * bass_filter.run(tone, 700.0, 0.9, rate).low;
+        }
+        let mut pad = [0.0; 2];
+        for (phases, hz) in pad_phase.iter_mut().zip(chord) {
+            for ((phase, cents), sum) in phases.iter_mut().zip([-8.0, 8.0]).zip(&mut pad) {
+                let step = hz * 2f64.powf(cents / 1_200.0) / rate;
+                *phase = (*phase + step) % 1.0;
+                *sum += 0.05 * saw(*phase, step);
+            }
+        }
+        for side in 0..2 {
+            pad_low[side] = pad_pole.mul_add(pad_low[side] - pad[side], pad[side]);
+        }
+        left[i] += bass + pad_low[0] + 0.55 * sung_left[i];
+        right[i] += bass + pad_low[1] + 0.55 * sung_right[i];
+    }
+    (left, right)
+}
+
+/// ⛔ **The mix phrase**: [`mix_parts`] at −6 dBFS, the level a track or a bus is given.
+#[must_use]
+pub fn mix(rate: f64) -> (Vec<f64>, Vec<f64>) {
+    let (left, right) = mix_parts(rate);
+    normalised(left, right)
+}
+
+/// ⛔ **The master phrase**: the same mix finished hot, at −1 dBFS, the level a limiter is given.
+#[must_use]
+pub fn master(rate: f64) -> (Vec<f64>, Vec<f64>) {
+    let (left, right) = mix_parts(rate);
+    scaled(left, right, MASTER_PEAK)
+}
+
 /// Scaled so the louder channel peaks at [`PEAK`].
-fn normalised(mut left: Vec<f64>, mut right: Vec<f64>) -> (Vec<f64>, Vec<f64>) {
-    let peak = left
+fn normalised(left: Vec<f64>, right: Vec<f64>) -> (Vec<f64>, Vec<f64>) {
+    scaled(left, right, PEAK)
+}
+
+/// Scaled so the louder channel peaks at `peak`.
+fn scaled(mut left: Vec<f64>, mut right: Vec<f64>, peak: f64) -> (Vec<f64>, Vec<f64>) {
+    let loudest = left
         .iter()
         .chain(right.iter())
-        .fold(0.0f64, |peak, x| peak.max(x.abs()));
-    if peak > 0.0 {
-        let gain = PEAK / peak;
+        .fold(0.0f64, |loudest, x| loudest.max(x.abs()));
+    if loudest > 0.0 {
+        let gain = peak / loudest;
         for x in left.iter_mut().chain(right.iter_mut()) {
             *x *= gain;
         }
@@ -219,18 +871,114 @@ fn normalised(mut left: Vec<f64>, mut right: Vec<f64>) -> (Vec<f64>, Vec<f64>) {
 mod tests {
     use super::*;
 
+    const RATE: f64 = 48_000.0;
+
     #[test]
     fn each_phrase_is_the_same_bytes_every_time_and_peaks_where_it_says() {
-        for category in [Category::LowEnd, Category::Stereo] {
-            let (a, b) = (of(category, 48_000.0), of(category, 48_000.0));
+        for category in [
+            Category::LowEnd,
+            Category::Stereo,
+            Category::Mix,
+            Category::Master,
+            Category::Vocal,
+            Category::Drums,
+        ] {
+            let (a, b) = (of(category, RATE), of(category, RATE));
             assert_eq!(a, b, "{category:?} differs between two renders");
             assert_eq!(a.0.len(), 384_000);
             let peak =
                 a.0.iter()
                     .chain(a.1.iter())
                     .fold(0.0f64, |p, x| p.max(x.abs()));
-            assert!((peak - PEAK).abs() < 1e-12, "{category:?} peaks at {peak}");
+            let should = if category == Category::Master {
+                MASTER_PEAK
+            } else {
+                PEAK
+            };
+            assert!(
+                (peak - should).abs() < 1e-12,
+                "{category:?} peaks at {peak}"
+            );
+            assert!(
+                a.0.iter()
+                    .chain(a.1.iter())
+                    .all(|x| x.is_finite() && !x.is_subnormal()),
+                "{category:?} hands a device a number the gate would blame on the preset"
+            );
         }
+    }
+
+    /// Each 10 ms window's mean square, left and right together.
+    fn windows(left: &[f64], right: &[f64]) -> Vec<f64> {
+        left.chunks(480)
+            .zip(right.chunks(480))
+            .map(|(l, r)| {
+                let sum: f64 = l.iter().chain(r).map(|x| x * x).sum();
+                #[allow(clippy::cast_precision_loss)]
+                let count = (l.len() + r.len()) as f64;
+                sum / count
+            })
+            .collect()
+    }
+
+    /// ⛔ The vocal phrase hisses where a de-esser listens: runs of 10 ms windows that are loud
+    /// and mostly high (a first difference carries most of their power), and most of them with a
+    /// sung vowel within 150 ms on both sides — which is how the De-Esser's voice detection knows
+    /// an "s" (design-around D4).
+    #[test]
+    fn the_vocal_phrase_hisses_against_its_vowels() {
+        let (left, right) = vocal(RATE);
+        let power = windows(&left, &right);
+        let difference: Vec<f64> = left
+            .iter()
+            .zip(left.iter().skip(1))
+            .map(|(a, b)| b - a)
+            .collect();
+        let bright = windows(&difference, &difference);
+        let loudest = power.iter().fold(0.0f64, |m, x| m.max(*x));
+        let hissing: Vec<bool> = power
+            .iter()
+            .zip(&bright)
+            .map(|(p, d)| *p > loudest * 1e-3 && d / p > 0.5)
+            .collect();
+        // Each run of hissing windows, as (first, last).
+        let mut events: Vec<(usize, usize)> = Vec::new();
+        for (window, _) in hissing.iter().enumerate().filter(|(_, h)| **h) {
+            match events.last_mut() {
+                Some((_, last)) if *last + 1 == window => *last = window,
+                _ => events.push((window, window)),
+            }
+        }
+        let sung = |window: &usize| {
+            power[*window] > loudest * 1e-2 && bright[*window] / power[*window] < 0.1
+        };
+        let framed = events
+            .iter()
+            .filter(|(first, last)| {
+                (first.saturating_sub(15)..*first).any(|w| sung(&w))
+                    && (last + 1..(last + 16).min(power.len())).any(|w| sung(&w))
+            })
+            .count();
+        assert!(
+            events.len() >= 6 && framed >= 4,
+            "{} sibilants, {framed} of them between two vowels: {events:?}",
+            events.len()
+        );
+    }
+
+    /// ⛔ The drum phrase has a room between its hits for a gate to close on: its quietest 10 ms
+    /// lies well under its loudest (a kit's tails and its room, 30–75 dB down), never silence.
+    #[test]
+    fn the_drum_phrase_leaves_a_room_between_its_hits() {
+        let (left, right) = drums(RATE);
+        let power = windows(&left, &right);
+        let loudest = power.iter().fold(0.0f64, |m, x| m.max(*x));
+        let quietest = power.iter().fold(f64::INFINITY, |m, x| m.min(*x));
+        let under = 10.0 * (loudest / quietest).log10();
+        assert!(
+            (30.0..75.0).contains(&under),
+            "the room sits {under:.1} dB under the hits"
+        );
     }
 
     /// ⛔ The stereo phrase has a side to work on and the low-end phrase is mostly mid, or a

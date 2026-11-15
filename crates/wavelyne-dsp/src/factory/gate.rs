@@ -7,8 +7,13 @@
 //! 2. **It sits in its loudness window**: the integrated loudness within [`WINDOW_LU`] of the dry
 //!    phrase's own, so browsing a library is level-matched.
 //! 3. **It is not a near-copy** of another in its library ([`alike`]): two renders whose every
-//!    third-octave band, mid and side, lies within [`BAND_DB_APART`] and whose correlations lie
-//!    within [`CORRELATION_APART`] are one preset counted twice — MIDI Master's *no two alike*.
+//!    third-octave band, mid and side, lies within [`BAND_DB_APART`], whose correlations lie
+//!    within [`CORRELATION_APART`], **and whose dynamics match** — each band group's short-term
+//!    level spread and fill within [`SPREAD_DB_APART`] and its peaks over its mean within
+//!    [`CREST_DB_APART`] ([`dynamic_distance`]) — are one preset counted twice: MIDI Master's
+//!    *no two alike*, extended in Phase M12 (TASK-634) so a compressor's or a limiter's presets,
+//!    which change the sound in time and leave its long-term spectrum nearly where it was, are
+//!    told apart by what they do.
 //! 4. **It is described**: a type, a genre and a character tag, and one to eight macros, each on
 //!    a control its device has.
 //! 5. **Its name is ours** — checked against the clean-room list by `tests/the_clean_room.rs`,
@@ -38,6 +43,35 @@ pub const BAND_DB_APART: f64 = 1.0;
 pub const CORRELATION_APART: f64 = 0.05;
 /// Bands quieter than this (dB under the render's loudest) are not compared: noise floors.
 const BAND_FLOOR_DB: f64 = 60.0;
+/// ⛔ **Two renders whose short-term level spread differs by this much in some band group (dB)
+/// do different things in time.** The spread is the distance between a band group's loud
+/// moments and its quiet ones (the 95th and the 10th percentile of its 50 ms levels), so a
+/// change of 1 dB means the loud moments moved 1 dB against the quiet ones — about the smallest
+/// level change a listener hears (the just-noticeable difference for a steady sound is near
+/// 1 dB) — which is what a compressor's depth, its release or a gate's floor change. ⚠ The same
+/// threshold holds the fill (the 95th percentile over the median): how full the moments between
+/// the loud ones are, which a tail's length, a reverb's decay or an echo's feedback moves.
+pub const SPREAD_DB_APART: f64 = 1.0;
+/// ⛔ **… or whose peaks stand over their mean by this much more or less (dB)**: the 99th
+/// percentile of a band group's 5 ms levels over its mean level, which is what an attack time, a
+/// lookahead or a limiter's algorithm change. ⚠ Wider than [`SPREAD_DB_APART`] on purpose: a
+/// level change in a burst of a few milliseconds is heard less finely than a steady one (the
+/// ear integrates over about 200 ms, and the just-noticeable difference grows as a sound gets
+/// shorter), so 1.5 dB is where a moved transient is heard, not merely measured.
+pub const CREST_DB_APART: f64 = 1.5;
+/// A band group this far (dB) under the louder render's loudest group is not compared for its
+/// dynamics: nothing there to hear move.
+const GROUP_FLOOR_DB: f64 = 40.0;
+/// The band groups dynamics are read in, split at these frequencies (Hz): lows, low mids, high
+/// mids, highs — the kick and the bass, the body, the presence, the cymbals and the air.
+const GROUP_EDGES: [f64; 3] = [200.0, 1_000.0, 5_000.0];
+/// How many band groups.
+pub const GROUPS: usize = GROUP_EDGES.len() + 1;
+/// A short-term level's length, seconds: long enough to hold a note's level, short enough to
+/// follow a compressor's release.
+const SHORT_SECONDS: f64 = 0.05;
+/// A peak level's length, seconds: as short as a drum's attack.
+const BRIEF_SECONDS: f64 = 0.005;
 /// The block size the gate renders in.
 const BLOCK: usize = 512;
 
@@ -179,8 +213,8 @@ pub fn in_window(render: &Rendered, rate: f64, window: (f64, f64)) -> Option<Fin
     (!(lufs >= window.0 && lufs <= window.1)).then_some(Finding::Loudness { lufs, window })
 }
 
-/// What two renders are compared by: each third-octave band's level, mid and side, and the
-/// correlation of the two channels.
+/// What two renders are compared by: each third-octave band's level, mid and side, the
+/// correlation of the two channels, and each band group's dynamics.
 #[derive(Clone, Debug)]
 pub struct Features {
     /// The mid's bands, dB.
@@ -189,6 +223,22 @@ pub struct Features {
     pub side_db: [f64; BANDS],
     /// −1 … 1.
     pub correlation: f64,
+    /// Each band group's dynamics, lows first ([`GROUP_EDGES`]).
+    pub dynamics: [Dynamics; GROUPS],
+}
+
+/// ⛔ **How one band group moves in time** — both channels' power together.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Dynamics {
+    /// Its mean level over the whole render, dB.
+    pub level_db: f64,
+    /// Its 50 ms levels' 95th percentile over their 10th, dB: loud moments against quiet ones.
+    pub spread_db: f64,
+    /// Its 50 ms levels' 95th percentile over their median, dB: how full the moments between
+    /// the loud ones are — what a tail, a reverb's decay or an echo's repeats fill in.
+    pub fill_db: f64,
+    /// Its 5 ms levels' 99th percentile over its mean level, dB: how far its peaks stand out.
+    pub crest_db: f64,
 }
 
 /// ⛔ **A render's features** — one transform over the whole of it, mid and side together.
@@ -210,7 +260,109 @@ pub fn features(render: &Rendered, rate: f64) -> Features {
         mid_db,
         side_db,
         correlation: correlation.clamp(-1.0, 1.0),
+        dynamics: dynamics(render, rate),
     }
+}
+
+/// A two-pole Butterworth low- or high-pass (the cookbook biquad), run over a whole signal.
+fn butterworth(signal: &[f64], hz: f64, rate: f64, high: bool) -> Vec<f64> {
+    let w = std::f64::consts::TAU * hz / rate;
+    let (sin, cos) = w.sin_cos();
+    let alpha = sin / std::f64::consts::SQRT_2;
+    let a0 = 1.0 + alpha;
+    let (b0, b1) = if high {
+        ((1.0 + cos) / 2.0, -(1.0 + cos))
+    } else {
+        ((1.0 - cos) / 2.0, 1.0 - cos)
+    };
+    let (b0, b1, b2, a1, a2) = (
+        b0 / a0,
+        b1 / a0,
+        b0 / a0,
+        -2.0 * cos / a0,
+        (1.0 - alpha) / a0,
+    );
+    let (mut x1, mut x2, mut y1, mut y2) = (0.0, 0.0, 0.0, 0.0);
+    signal
+        .iter()
+        .map(|&x| {
+            let y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+            (x2, x1, y2, y1) = (x1, x, y1, y);
+            y
+        })
+        .collect()
+}
+
+/// The `fraction` percentile of `values` (0 … 1), by the nearest rank.
+fn percentile(values: &mut [f64], fraction: f64) -> f64 {
+    if values.is_empty() {
+        return 0.0;
+    }
+    values.sort_by(f64::total_cmp);
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss
+    )]
+    let at = ((values.len() - 1) as f64 * fraction).round() as usize;
+    values[at.min(values.len() - 1)]
+}
+
+/// Power in decibels, a silence held at −300 dB rather than minus infinity.
+fn power_db(power: f64) -> f64 {
+    10.0 * power.max(1e-30).log10()
+}
+
+/// ⛔ **Each band group's dynamics** ([`Dynamics`]): the render split by two-pole filters at
+/// [`GROUP_EDGES`], each group's power (left and right together) read in 50 ms and in 5 ms
+/// frames.
+fn dynamics(render: &Rendered, rate: f64) -> [Dynamics; GROUPS] {
+    let mut groups = [Dynamics::default(); GROUPS];
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let (short, brief) = (
+        ((SHORT_SECONDS * rate).round() as usize).max(1),
+        ((BRIEF_SECONDS * rate).round() as usize).max(1),
+    );
+    for (group, slot) in groups.iter_mut().enumerate() {
+        let band = |signal: &[f64]| {
+            let mut out = signal.to_vec();
+            if group > 0 {
+                out = butterworth(&out, GROUP_EDGES[group - 1], rate, true);
+            }
+            if group < GROUP_EDGES.len() {
+                out = butterworth(&out, GROUP_EDGES[group], rate, false);
+            }
+            out
+        };
+        let (left, right) = (band(&render.left), band(&render.right));
+        let power: Vec<f64> = left
+            .iter()
+            .zip(&right)
+            .map(|(l, r)| l * l + r * r)
+            .collect();
+        let framed = |length: usize| -> Vec<f64> {
+            power
+                .chunks(length)
+                .map(|frame| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let mean = frame.iter().sum::<f64>() / frame.len() as f64;
+                    power_db(mean)
+                })
+                .collect()
+        };
+        #[allow(clippy::cast_precision_loss)]
+        let level_db = power_db(power.iter().sum::<f64>() / power.len().max(1) as f64);
+        let mut shorts = framed(short);
+        let mut briefs = framed(brief);
+        let loud = percentile(&mut shorts, 0.95);
+        *slot = Dynamics {
+            level_db,
+            fill_db: loud - percentile(&mut shorts, 0.50),
+            spread_db: loud - percentile(&mut shorts, 0.10),
+            crest_db: percentile(&mut briefs, 0.99) - level_db,
+        };
+    }
+    groups
 }
 
 /// The render's mid and side in the analysers' third-octave bands ([`crate::analysis`]), in dB.
@@ -253,11 +405,29 @@ fn bin_hz(bin: usize, size: usize, rate: f64) -> f64 {
     bin as f64 * rate / size as f64
 }
 
-/// ⛔ **Rule 3: whether two renders are one preset counted twice.** ⚠ Only bands within
-/// [`BAND_FLOOR_DB`] of either render's loudest are compared: two noise floors that differ say
-/// nothing about two presets.
+/// ⛔ **Rule 3: whether two renders are one preset counted twice** — [`distance`] under 1.
 #[must_use]
 pub fn alike(a: &Features, b: &Features) -> bool {
+    distance(a, b) < 1.0
+}
+
+/// ⛔ **How far apart two renders are, in the gate's own units**: the largest of each measure's
+/// difference over its threshold — the widest band over [`BAND_DB_APART`], the correlation over
+/// [`CORRELATION_APART`], and each band group's spread and fill over [`SPREAD_DB_APART`] and
+/// crest over [`CREST_DB_APART`]. Under 1 on every measure is one preset counted twice ([`alike`]); a
+/// generator reads how near it came. ⚠ Only bands within [`BAND_FLOOR_DB`] of either render's
+/// loudest, and band groups within [`GROUP_FLOOR_DB`] of the louder render's loudest group, are
+/// compared: two noise floors that differ say nothing about two presets.
+#[must_use]
+pub fn distance(a: &Features, b: &Features) -> f64 {
+    let (spectrum, correlation) = spectral_distance(a, b);
+    spectrum.max(correlation).max(dynamic_distance(a, b))
+}
+
+/// The spectrum's and the correlation's part of [`distance`], each in its threshold's units —
+/// rule 3 as it stood before Phase M12 added the dynamics.
+#[must_use]
+pub fn spectral_distance(a: &Features, b: &Features) -> (f64, f64) {
     let loudest = a
         .mid_db
         .iter()
@@ -266,15 +436,35 @@ pub fn alike(a: &Features, b: &Features) -> bool {
         .chain(&b.side_db)
         .fold(f64::NEG_INFINITY, |m, x| m.max(*x));
     let floor = loudest - BAND_FLOOR_DB;
-    let close = |x: &[f64; BANDS], y: &[f64; BANDS]| {
+    let widest = |x: &[f64; BANDS], y: &[f64; BANDS]| {
         x.iter()
             .zip(y)
             .filter(|(p, q)| **p > floor || **q > floor)
-            .all(|(p, q)| (p - q).abs() < BAND_DB_APART)
+            .fold(0.0f64, |m, (p, q)| m.max((p - q).abs()))
     };
-    close(&a.mid_db, &b.mid_db)
-        && close(&a.side_db, &b.side_db)
-        && (a.correlation - b.correlation).abs() < CORRELATION_APART
+    (
+        widest(&a.mid_db, &b.mid_db).max(widest(&a.side_db, &b.side_db)) / BAND_DB_APART,
+        (a.correlation - b.correlation).abs() / CORRELATION_APART,
+    )
+}
+
+/// The dynamics' part of [`distance`], in the thresholds' units.
+#[must_use]
+pub fn dynamic_distance(a: &Features, b: &Features) -> f64 {
+    let loudest = a
+        .dynamics
+        .iter()
+        .chain(&b.dynamics)
+        .fold(f64::NEG_INFINITY, |m, g| m.max(g.level_db));
+    a.dynamics
+        .iter()
+        .zip(&b.dynamics)
+        .filter(|(p, q)| p.level_db.max(q.level_db) > loudest - GROUP_FLOOR_DB)
+        .fold(0.0f64, |m, (p, q)| {
+            m.max((p.spread_db - q.spread_db).abs() / SPREAD_DB_APART)
+                .max((p.fill_db - q.fill_db).abs() / SPREAD_DB_APART)
+                .max((p.crest_db - q.crest_db).abs() / CREST_DB_APART)
+        })
 }
 
 /// ⛔ **Rule 4: described** — every tag kind filled, one to eight macros, each on a control of
@@ -561,6 +751,145 @@ mod tests {
             for (a, b) in one.iter().zip(&own) {
                 assert!((a - b).abs() < 1e-6, "{one:?}\n{own:?}");
             }
+        }
+    }
+
+    /// A Wavelyne Compressor preset with `set` as its controls.
+    fn compressor(set: &str) -> FactoryPreset {
+        let text = format!(
+            "[library]\ndevice = \"compressor\"\ncategory = \"mix\"\n[[preset]]\nname = \"C\"\n\
+             provenance = \"code:planted\"\n[preset.set]\n{set}\n"
+        );
+        parse("planted", &text)
+            .expect("the planted library parses")
+            .presets
+            .remove(0)
+    }
+
+    /// ⛔ **A signal that moves in time and holds still in frequency**: white noise in two bursts
+    /// a second, each 12 dB over the bed and 250 ms long — so any two renders of it through a
+    /// broadband compressor, level-matched, keep one long-term spectrum and differ only in how
+    /// they move.
+    fn bursts() -> Rendered {
+        let mut state = 0x2545_F491_4F6C_DD1Du64;
+        let mut white = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            #[allow(clippy::cast_precision_loss)]
+            let unit = (state >> 11) as f64 / (1u64 << 53) as f64;
+            unit.mul_add(2.0, -1.0)
+        };
+        let (left, right): (Vec<f64>, Vec<f64>) = (0..384_000)
+            .map(|n| {
+                let in_burst = n % 24_000 < 12_000;
+                let gain = if in_burst { 0.25 } else { 0.063 };
+                (gain * white(), gain * white())
+            })
+            .unzip();
+        Rendered { left, right }
+    }
+
+    /// Two presets' renders of [`bursts`], the second scaled to the first's loudness, as features.
+    fn matched_pair(a: &str, b: &str) -> (Features, Features) {
+        let dry = bursts();
+        let first = render(&dry, &compressor(a), RATE).expect("renders");
+        let mut second = render(&dry, &compressor(b), RATE).expect("renders");
+        let gain = 10f64.powf((lufs(&first, RATE) - lufs(&second, RATE)) / 20.0);
+        for x in second.left.iter_mut().chain(second.right.iter_mut()) {
+            *x *= gain;
+        }
+        (features(&first, RATE), features(&second, RATE))
+    }
+
+    const BASE: &str = "threshold = -24.0\nratio = 4.0\nattack = 10.0\nrelease = 150.0";
+
+    /// ⛔ The same render twice is one preset, and turning one down changes nothing about how it
+    /// moves: the spread and the crest are levels against levels.
+    #[test]
+    fn identical_renders_are_alike_and_a_level_change_leaves_the_dynamics_alone() {
+        let (left, right) = phrase::mix(RATE);
+        let render = Rendered { left, right };
+        let quieter = Rendered {
+            left: render.left.iter().map(|x| x * 0.9).collect(),
+            right: render.right.iter().map(|x| x * 0.9).collect(),
+        };
+        let mine = features(&render, RATE);
+        assert!(distance(&mine, &mine) < 1e-12);
+        assert!(alike(&mine, &features(&render, RATE)));
+        assert!(dynamic_distance(&mine, &features(&quieter, RATE)) < 0.01);
+    }
+
+    /// ⛔ **A trivial change is still one preset counted twice**: attack 10 → 10.5 ms and release
+    /// 150 → 153 ms (2 %) on the real mix phrase and on the bursts — the dynamics measure must not
+    /// let a near-copy through by nudging a time.
+    #[test]
+    fn a_trivial_change_of_attack_or_release_is_still_one_preset() {
+        let nudged = "threshold = -24.0\nratio = 4.0\nattack = 10.5\nrelease = 153.0";
+        let (a, b) = matched_pair(BASE, nudged);
+        assert!(alike(&a, &b), "on the bursts: {}", distance(&a, &b));
+        let (left, right) = phrase::mix(RATE);
+        let dry = Rendered { left, right };
+        let on_mix = |set: &str| {
+            features(
+                &render(&dry, &compressor(set), RATE).expect("renders"),
+                RATE,
+            )
+        };
+        let (a, b) = (on_mix(BASE), on_mix(nudged));
+        assert!(alike(&a, &b), "on the mix: {}", distance(&a, &b));
+    }
+
+    /// ⛔⛔ **An audible change of release or attack is now two presets** (TASK-634's extension
+    /// of rule 3): level-matched renders of one compressor whose spectra the rule as it stood
+    /// called one preset (each measure under 1 — asserted, so the test cannot pass by a spectral
+    /// difference), told apart by how they move.
+    #[test]
+    fn an_audible_change_of_release_or_attack_is_two_presets() {
+        for (other, what) in [
+            (
+                "threshold = -24.0\nratio = 4.0\nattack = 10.0\nrelease = 900.0",
+                "release 150 → 900 ms",
+            ),
+            (
+                "threshold = -24.0\nratio = 4.0\nattack = 10.0\nrelease = 20.0",
+                "release 150 → 20 ms",
+            ),
+            (
+                "threshold = -24.0\nratio = 4.0\nattack = 0.1\nrelease = 150.0",
+                "attack 10 → 0.1 ms",
+            ),
+        ] {
+            let (a, b) = matched_pair(BASE, other);
+            let (spectrum, correlation) = spectral_distance(&a, &b);
+            assert!(
+                spectrum < 1.0 && correlation < 1.0,
+                "{what}: the spectra differ ({spectrum:.2}, {correlation:.2}), so this pair proves nothing"
+            );
+            assert!(
+                !alike(&a, &b),
+                "{what}: still one preset ({:.2})",
+                distance(&a, &b)
+            );
+        }
+    }
+
+    /// ⛔ Each of Phase M12's phrases sits where its window is documented (`factory::Category`):
+    /// a phrase that drifted would move every one of its library's windows unseen.
+    #[test]
+    fn each_phrase_sits_where_its_window_says() {
+        for (category, documented) in [
+            (crate::factory::Category::Mix, -18.5),
+            (crate::factory::Category::Master, -13.5),
+            (crate::factory::Category::Vocal, -17.6),
+            (crate::factory::Category::Drums, -21.8),
+        ] {
+            let (left, right) = phrase::of(category, RATE);
+            let measured = lufs(&Rendered { left, right }, RATE);
+            assert!(
+                (measured - documented).abs() < 0.1,
+                "{category:?} sits at {measured:.2} LUFS, documented {documented}"
+            );
         }
     }
 
