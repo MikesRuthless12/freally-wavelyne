@@ -29,6 +29,8 @@ mod amp;
 /// ⛔ `Wavelyne Bass Unison` — a mono-safe reese (TASK-443).
 mod bass_unison;
 mod character;
+/// ⛔ `Wavelyne Saturator`'s controls and its one file slot (TASK-641), for the registry.
+pub(crate) use character::{SATURATOR_PARAMS, SATURATOR_SAMPLES};
 /// ⛔ `Wavelyne Chord Trigger` — one-finger chords (TASK-448). ⚠ Public for its shapes and
 /// presets, which a face or a browser reads.
 pub mod chord_trigger;

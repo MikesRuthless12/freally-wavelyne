@@ -8079,3 +8079,237 @@ fn the_engine_hands_each_device_its_identity() {
     assert_eq!(first, render(a), "one device built twice is two channels");
     assert_ne!(first, render(b), "two devices are one channel");
 }
+
+/// ⛔⛔ **TASK-641: `no_alloc` over every path Wavelyne Saturator, Wavelyne Drive and Wavelyne
+/// Tube Saturator grew** — the roster's sweep builds each at its defaults with no key, no notes
+/// and no file, and reaches none of them. Here: the Saturator's six bands in both crossover
+/// phases at every oversampling factor, every special style, the four-corner blend, the loop
+/// ringing and endless, the dynamics both ways, mid/side, the convolution stage on the
+/// producer's own file and three generated impulses in either order, the post filter singing,
+/// the air, the level match and the limiter, and the modulation — LFOs free and synced with
+/// random steps, an envelope and the MIDI sources moved by notes in the block, a follower on the
+/// key, a macro, a slot moving a slot; the Drive's seven circuits, the boost, the bump, the
+/// steep high cut and the auto gain; the Tube Saturator's two stages, both inputs, the hiss and
+/// the tone stack — every control switched ON THE AUDIO THREAD between blocks. ⚠ The file and
+/// the device's own data are loaded and the devices warmed outside the window: `load_sample` and
+/// `load_state` allocate by contract, off the thread.
+#[test]
+fn the_saturators_allocate_nothing_on_any_path() {
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, Expression, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let notes = [
+        TimedNote {
+            frame: 17,
+            message: NoteMessage::on(60, 0.9),
+        },
+        TimedNote {
+            frame: 90,
+            message: NoteMessage::Channel(Expression::Controller {
+                controller: 74,
+                value: 100,
+            }),
+        },
+        TimedNote {
+            frame: 140,
+            message: NoteMessage::Channel(Expression::Bend {
+                semitones: 2.0,
+                position: 0.5,
+            }),
+        },
+        TimedNote {
+            frame: 200,
+            message: NoteMessage::off(60),
+        },
+    ];
+    let saturator: &[(&str, f64)] = &[
+        ("bands", 6.0),
+        ("band2_style", 23.0),
+        ("band3_style", 24.0),
+        ("band4_style", 28.0),
+        ("band5_style", 31.0),
+        ("band6_style", 34.0),
+        ("band1_style", 26.0),
+        ("band2_feedback", 80.0),
+        ("band2_feedback_freq", 900.0),
+        ("endless", 1.0),
+        ("band3_dynamics", 70.0),
+        ("band4_dynamics", -70.0),
+        ("band1_blend_x", 40.0),
+        ("band1_blend_y", 60.0),
+        ("band5_tilt", 6.0),
+        ("band6_bass", 6.0),
+        ("band6_presence", -4.0),
+        ("band2_drive_balance", 50.0),
+        ("channels", 1.0),
+        ("crossover_mode", 1.0),
+        ("slope", 3.0),
+        ("oversample", 0.0),
+        ("oversample", 4.0),
+        ("crossover_mode", 0.0),
+        ("slope", 0.0),
+        ("oversample", 2.0),
+        ("convolution", 1.0),
+        ("convolution_x", 70.0),
+        ("convolution_y", 30.0),
+        ("convolution_width", 160.0),
+        ("order", 1.0),
+        ("filter_on", 1.0),
+        ("filter_resonance", 100.0),
+        ("filter_drive", 18.0),
+        ("air", 1.0),
+        ("air_body", 60.0),
+        ("air_link", 1.0),
+        ("auto_gain", 1.0),
+        ("limiter", 1.0),
+        ("lfo1_rate", 5.0),
+        ("mod1_source", 1.0),
+        ("mod1_target", 26.0),
+        ("mod1_amount", 40.0),
+        ("lfo2_sync", 9.0),
+        ("lfo2_mode", 1.0),
+        ("mod2_source", 2.0),
+        ("mod2_target", 10.0),
+        ("mod2_amount", -30.0),
+        ("env1_trigger", 8.0),
+        ("mod3_source", 5.0),
+        ("mod3_target", 8.0),
+        ("mod3_amount", 20.0),
+        ("follower1_source", 1.0),
+        ("follower1_mode", 1.0),
+        ("mod4_source", 7.0),
+        ("mod4_target", 21.0),
+        ("mod4_amount", 50.0),
+        ("midi1_kind", 4.0),
+        ("midi1_controller", 74.0),
+        ("mod5_source", 9.0),
+        ("mod5_target", 19.0),
+        ("mod5_amount", 60.0),
+        ("midi2_kind", 1.0),
+        ("macro1", 80.0),
+        ("macro1_polarity", 1.0),
+        ("mod6_source", 11.0),
+        ("mod6_target", 128.0),
+        ("mod6_amount", -50.0),
+        ("oversample", 3.0),
+        ("bands", 2.0),
+    ];
+    let drive: &[(&str, f64)] = &[
+        ("circuit", 1.0),
+        ("boost", 1.0),
+        ("circuit", 2.0),
+        ("low_bump", 1.0),
+        ("circuit", 3.0),
+        ("high_cut", 4_000.0),
+        ("steep", 1.0),
+        ("circuit", 4.0),
+        ("auto_gain", 1.0),
+        ("circuit", 5.0),
+        ("oversample", 2.0),
+        ("circuit", 6.0),
+        ("tilt", -6.0),
+        ("oversample", 0.0),
+        ("circuit", 0.0),
+        ("bias", 0.4),
+    ];
+    let tube: &[(&str, f64)] = &[
+        ("stages", 0.0),
+        ("stages", 1.0),
+        ("second_stage", 18.0),
+        ("input_type", 1.0),
+        ("circuit_noise", 1.0),
+        ("bass", 8.0),
+        ("treble", -6.0),
+        ("bass", -8.0),
+        ("oversample", 2.0),
+        ("oversample", 0.0),
+        ("bias", 0.5),
+    ];
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut key = [vec![0.0_f64; FRAMES], vec![0.0_f64; FRAMES]];
+    let mut phase = 0.0_f64;
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+        for n in 0..FRAMES {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            phase += 220.0 / 48_000.0;
+            let tone = 0.4 * (core::f64::consts::TAU * phase).sin();
+            let fizz = 0.05 * (core::f64::consts::TAU * 6_100.0 * t).sin();
+            lanes[n] = tone + fizz;
+            lanes[FRAMES + n] = 0.6 * tone - fizz;
+            key[0][n] = 0.3 * (core::f64::consts::TAU * 3.0 * t).sin().abs();
+            key[1][n] = key[0][n];
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let here: &[TimedNote] = if block.is_multiple_of(3) { &notes } else { &[] };
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: here,
+            context,
+        };
+        if block.is_multiple_of(2) {
+            device.process_keyed(&mut frame, [key[0].as_slice(), key[1].as_slice()]);
+        } else {
+            device.process(&mut frame);
+        }
+    };
+    for (type_id, steps) in [
+        ("saturator", saturator),
+        ("drive", drive),
+        ("tube_saturator", tube),
+    ] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        if type_id == "saturator" {
+            // ⚠ The device's own data written out by hand — the magic, the version, four LFOs
+            // of sixteen steps (every third one random) and the four impulse corners: the
+            // producer's file and three generated ones.
+            let mut state = b"OSAT".to_vec();
+            state.push(1);
+            for _ in 0..4 {
+                for step in 0_u8..16 {
+                    let value = f32::from(step) / 8.0 - 1.0;
+                    state.extend_from_slice(&value.to_le_bytes());
+                    state.push(u8::from(step % 3 == 0));
+                }
+            }
+            state.extend_from_slice(&[254, 3, 7, 10]);
+            let file = std::sync::Arc::new(SampleData::from_lanes(
+                (0..4_800).map(|n| 0.9_f32.powi(n)).collect(),
+                (0..4_800).map(|n| 0.8_f32.powi(n)).collect(),
+                48_000.0,
+            ));
+            device.load_sample(0, Some(file));
+            assert!(device.load_state(&state), "the state was refused");
+        }
+        for block in 0..30 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..12 {
+                    run(&mut device, 30 + at * 12 + block);
+                }
+            }
+            device.reset();
+            for block in 0..12 {
+                run(&mut device, 2_000 + block);
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}

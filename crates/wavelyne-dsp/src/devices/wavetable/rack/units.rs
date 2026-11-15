@@ -416,7 +416,8 @@ pub const UNITS: &[(&str, &str, &[ParamSpec])] = &[
 /// Limiter its outside key (TASK-624), Wavelyne Multiband its bands' keys (TASK-625), Wavelyne
 /// De-Esser its trigger's (TASK-626) and Wavelyne Gate and Smart Gate theirs (TASK-627) after the
 /// rack hosted them; Wavelyne Filter its side chain (TASK-645) after TASK-671 named the filter;
-/// Wavelyne Channel Strip its External Key (TASK-629) after the rack hosted it.
+/// Wavelyne Channel Strip its External Key (TASK-629) and Wavelyne Saturator its side chain
+/// (TASK-641) after the rack hosted them.
 const KEY_OPTIONAL: &[&str] = &[
     "eq",
     "filter",
@@ -428,6 +429,7 @@ const KEY_OPTIONAL: &[&str] = &[
     "gate",
     "smart_gate",
     "channel_strip",
+    "saturator",
 ];
 
 /// ⛔ **Whether the rack may host the roster's device `spec`**: a built audio effect that needs

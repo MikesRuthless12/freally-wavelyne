@@ -314,7 +314,21 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // bands, saturation and console) and the Utility's six (Air, Tilt, High Pass, Low Pass,
         // Auto Gain, Seed, Spread, Drive, Hysteresis, Polarity and Monitor were already labels).
         // Translated in the fragment `m12-programeq-strip-utility.json`, merged by the coordinator.
-        2_923,
+        // ⚠ +299 with Wavelyne Saturator, Wavelyne Drive and Wavelyne Tube Saturator (TASK-641) —
+        // its 330, less the thirty-one counted above; Boost and Limiter, the amp suite's words,
+        // come in here with their strings from `m13-amp-suite.json`:
+        // the Saturator's six bands' twenty-four each (Band 1 to 6 Style … Tilt Frequency, 141),
+        // thirty of its four LFOs' forty, eleven of its two envelopes' twenty, its two followers'
+        // ten and two MIDI sources' six, Macro 1 to 6 Polarity, Mod 17 to 50's three (102), and
+        // Bands, Crossover 4 and 5, Endless Feedback, Limiter, Order, Convolution and its Mix, X,
+        // Y and Width, Filter On, Cutoff, Resonance and Drive, Air Body, Top and Link; the Drive's
+        // Circuit, Boost, Low Bump and Steep; the Tube Saturator's Second Stage and Input Type
+        // (Band 1 to 3 Level, Drive, Mix, Input, Output, Pan, Slope, Oversampling, Crossover Mode,
+        // Channels, Auto Gain, Air, Crossover 1 to 3, LFO 1 to 4 Rate and Sync, LFO 1 Phase and Mode,
+        // Envelope 1 and 2's ADSR and 1's Hold, Mod 1 to 16, Macro 1 to 6, High Cut, Low Cut, Stages,
+        // Bass, Treble and Circuit Noise were already labels). Translated in the fragment
+        // `m13-saturators.json` (the 297 keys no catalogue or other fragment already has).
+        3_222,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
