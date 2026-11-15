@@ -4,7 +4,7 @@
 //!
 //! ▶ What a producer turns and automates is here; the patterns and the clips themselves are data,
 //! in the state blob's `ARPS` and `CLIP` sections ([`crate::state::Arpeggios`],
-//! [`crate::state::Clips`]). The note stage that plays them is [`crate::note_stage::Sequencer`].
+//! [`crate::state::Clips`]). The note stage that plays them is [`crate::note_stage::NoteSequencer`].
 //!
 //! ⚠ Every control here is read once a block by the note stage, which is not a voice: the
 //! matrix cannot reach them, so none is a modulation destination (automation and the face move

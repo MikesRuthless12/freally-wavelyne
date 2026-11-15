@@ -1642,6 +1642,29 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // keep, as the wavetable's warp slots say it.
   'controlLabels.warp': ['de', 'id', 'nl', 'pl', 'vi'],
   'controlLabels.shimmer': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  // ── Wavelyne Pitch Delay, Lo-Fi and Stutter (TASK-646, 647, 652) ───────
+  //
+  // *Gate*, *Duck* and *Morph* are the studio's jargon these panels keep (as `gate`, `duck` and
+  // `filterMorph`), the X and Y a pad's axes; *Codec* the technical word these languages take
+  // whole; German keeps *Splice*, *Drift*, *Crush*, *Ambience*, *Glue* and *Shuffle* as its
+  // producers say them; French's *Octave* and *Surface*, Dutch's *Effect* and the Dutch and
+  // Brazilian Portuguese *Compressor* are their own words (as `suggest.compressor` says).
+  'controlLabels.splice': ['de'],
+  'controlLabels.gateDuck': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.morphX': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.morphY': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.driftStereo': ['de'],
+  'controlLabels.crush': ['de'],
+  'controlLabels.ambience': ['de'],
+  'controlLabels.codec': ['de', 'fr', 'id', 'it', 'nl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.glue': ['de'],
+  'controlLabels.shuffleMin': ['de'],
+  'controlLabels.shuffleMax': ['de'],
+  'controlLabels.octave': ['fr'],
+  'controlLabels.surface': ['fr'],
+  'controlLabels.effect1': ['nl'],
+  'controlLabels.effect2': ['nl'],
+  'controlLabels.compressor': ['nl', 'pt-BR'],
 };
 
 /**

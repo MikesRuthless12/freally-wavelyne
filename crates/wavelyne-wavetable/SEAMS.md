@@ -251,11 +251,11 @@ block's start beat, rolling, the seed) and the whole control table come with eac
 patterns land on the song's grid. A stage holding notes past a block keeps them itself, and lets
 every one up on `NoteEvent::AllOff`.
 
-✅ **Built (TASK-670):** the engine's own stage is `note_stage::Sequencer` — the keyboard
+✅ **Built (TASK-670):** the engine's own stage is `note_stage::NoteSequencer` — the keyboard
 (`keyboard.rs`: transpose, scale snap, key switch), the clip sequencer (`clips.rs`) and the
 arpeggiator (`arp.rs`) in a row, on one beat clock locked to the transport (`clock.rs`). At its
 defaults it is exactly a wire. Its controls are the `Sequencing` block; its banks arrive through
-`ARPS` / `CLIP` in `Wavetable::load_state` (`note_stage_mut().as_any_mut()` → `Sequencer`).
+`ARPS` / `CLIP` in `Wavetable::load_state` (`note_stage_mut().as_any_mut()` → `NoteSequencer`).
 
 ## Tuning (TASK-672)
 
