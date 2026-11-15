@@ -21099,6 +21099,31 @@ pub fn note_axes(type_id: &str) -> crate::device::NoteAxes {
         .map_or(crate::device::NoteAxes::NONE, |(_, axes)| *axes)
 }
 
+/// ⛔⛔ **DEFAULTS THAT MOVED AFTER A RELEASE** — `(type_id, control id, what the device did before)`.
+///
+/// A project writes the controls its build knew, so a list saved before a control was appended
+/// stops short of it, and the control takes its value from here. An appended control's default
+/// is what the device did before it existed, so for every other control that is simply its
+/// default; a row here is one whose default moved after it was released. There the old value
+/// stands, so an old project still sounds as it did, while a new device (whose list is written
+/// whole, `plugins::device_from`) starts at today's default.
+///
+/// - Wavelyne Saturator's Oversampling: 4× since 2026-11-15 (the owner: *"4× default +
+///   exception"*); the device before the bands ran at 8×.
+pub const MOVED_DEFAULTS: &[(&str, &str, f64)] = &[("saturator", "oversample", 3.0)];
+
+/// ⛔ **What control `index` of `spec` holds when a stored list stops before it** — the old value
+/// for a [`MOVED_DEFAULTS`] row, else `None` (its default). Allocates nothing: the audio thread
+/// reads it.
+#[must_use]
+pub fn moved_default(spec: &DeviceSpec, index: usize) -> Option<f64> {
+    let id = spec.params.get(index)?.id;
+    MOVED_DEFAULTS
+        .iter()
+        .find(|(type_id, control, _)| *type_id == spec.type_id && *control == id)
+        .map(|(_, _, before)| *before)
+}
+
 /// The device with this `type_id`, or `None`.
 ///
 /// ⚠ A `.wavelyne` file naming a device this build does not have is ordinary — a

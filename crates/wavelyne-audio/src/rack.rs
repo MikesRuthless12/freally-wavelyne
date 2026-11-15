@@ -324,7 +324,10 @@ fn move_controls(device: &mut dyn StockDevice, had: &[f64], want: &[f64], allowe
     let spec = device.spec();
     let mut refused = false;
     for index in 0..had.len().max(want.len()) {
-        let default = spec.params.get(index).map_or(0.0, |param| param.default);
+        // ⚠ A list that stops before `index` means what an old project meant there
+        // (`registry::MOVED_DEFAULTS`), else the default.
+        let default = wavelyne_dsp::registry::moved_default(spec, index)
+            .unwrap_or_else(|| spec.params.get(index).map_or(0.0, |param| param.default));
         let from = had.get(index).copied().unwrap_or(default);
         let to = want.get(index).copied().unwrap_or(default);
         if from.to_bits() == to.to_bits() {

@@ -778,7 +778,10 @@ const GLOBAL_PARAMS: [ParamSpec; GLOBALS - 10] = [
     hertz("crossover5", "Crossover 5", 20.0, 20_000.0, 12_000.0),
     ParamSpec::choice("slope", "Slope", SLOPES, 2.0),
     ParamSpec::choice("crossover_mode", "Crossover Mode", CROSSOVER_MODES, 0.0),
-    ParamSpec::choice("oversample", "Oversampling", OVERSAMPLING, 3.0),
+    // ⛔ 4× by default — the owner, 2026-11-15 ("4× default + exception"; his rule: a cheaper
+    // default, the best kept). 8× and 16× stay in the menu for the cleanest top end; 8× was the
+    // default until then.
+    ParamSpec::choice("oversample", "Oversampling", OVERSAMPLING, 2.0),
     ParamSpec::choice("channels", "Channels", CHANNEL_MODES, 0.0),
     ParamSpec::choice("endless", "Endless Feedback", OFF_ON, 0.0),
     decibels("input", "Input", -36.0, 36.0, 0.0),

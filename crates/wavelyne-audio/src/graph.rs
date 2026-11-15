@@ -1345,6 +1345,14 @@ impl GraphBuilder {
         for (index, value) in params.iter().enumerate() {
             device.set_param(index, *value);
         }
+        // ⛔ A list from before a control whose default has since moved: the old value
+        // (`registry::MOVED_DEFAULTS`), so an old project still sounds as it did.
+        let spec = device.spec();
+        for index in params.len()..spec.params.len() {
+            if let Some(before) = wavelyne_dsp::registry::moved_default(spec, index) {
+                device.set_param(index, before);
+            }
+        }
         // ⛔ TASK-378: its own data, here, off the audio thread — a block it
         // cannot read is refused by the device, which keeps its starting
         // shapes, and the plan still places it.
