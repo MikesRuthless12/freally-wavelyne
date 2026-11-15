@@ -504,8 +504,14 @@ export function DeviceCardView({
           Both numbers, because samples is what the graph compensates and
           milliseconds is what a producer feels. */}
         <div className="wavelyne-device-card-foot">
+          {/* ⚠ A stock card's badge is said, not drawn: its family's edge and its preset menu
+              already show it is Wavelyne's own, and the foot keeps its room for the latency in
+              samples and milliseconds. */}
           {stock ? (
-            <span className="wavelyne-device-badge" data-format={card.badge}>
+            <span
+              className="wavelyne-device-badge wavelyne-visually-hidden"
+              data-format={card.badge}
+            >
               {card.badge}
             </span>
           ) : null}

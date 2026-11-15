@@ -27,7 +27,7 @@ import { KNOB_PX, useControlLabel, type CellSize } from './parts';
 
 /** ⚠ A switch's glyph, where the family has one that says what it does; else the tick. */
 const GLYPHS: Readonly<Record<string, GlyphName>> = {
-  freeze: 'pause',
+  freeze: 'repeat',
   link: 'link',
   mirror: 'mirror',
   auto_gain: 'loudness',
@@ -112,26 +112,31 @@ export function SyncedCell({
       <CellName
         text={label}
         accessory={
-          <IconToggle
-            glyph="link"
-            size="sm"
-            label={t('look.syncToTempo', { name: label })}
-            testId={`${id}-sync`}
-            on={synced}
-            onChange={(on) => onParam(sync.index, on ? last.current : 0)}
-          />
+          // ⚠ On a card the switch is the face's: the card shows what the time is, either way.
+          size === 'card' ? undefined : (
+            <IconToggle
+              glyph="link"
+              size="sm"
+              label={t('look.syncToTempo', { name: label })}
+              testId={`${id}-sync`}
+              on={synced}
+              onChange={(on) => onParam(sync.index, on ? last.current : 0)}
+            />
+          )
         }
       />
       {synced ? (
         <div className="wavelyne-look-synced">
-          <Dropdown
-            label={syncLabel}
-            hideLabel
-            testId={testId === undefined ? `param-${sync.param.id}` : `${testId}-division`}
-            value={String(chosen)}
-            options={divisions(sync.param)}
-            onChange={(next) => onParam(sync.index, Number(next))}
-          />
+          <div className="wavelyne-look-synced-dial">
+            <Dropdown
+              label={syncLabel}
+              hideLabel
+              testId={testId === undefined ? `param-${sync.param.id}` : `${testId}-division`}
+              value={String(chosen)}
+              options={divisions(sync.param)}
+              onChange={(next) => onParam(sync.index, Number(next))}
+            />
+          </div>
           {/* ⚠ A card reads no readings: its window waits for none. */}
           {(liveSeconds !== null || size !== 'card') && (
             <span className="wavelyne-look-value" data-testid={`${id}-now`}>

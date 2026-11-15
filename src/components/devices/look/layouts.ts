@@ -138,7 +138,7 @@ export const REVERB: Look = {
     {
       key: 'echoes',
       clusters: [
-        { key: 'gap', ids: ['predelay_sync', 'predelay_offset', 'dry_delay'] },
+        { key: 'gap', ids: ['predelay_sync', 'predelay_offset'] },
         { key: 'inputEchoes', ids: ['input_echoes', 'echo_route', 'echo_time', 'echo_level'] },
         { key: 'outputEchoes', ids: ['output_echoes', 'echo_spacing', 'echo_tone'] },
       ],
@@ -179,7 +179,7 @@ export const REVERB: Look = {
     {
       key: 'output',
       clusters: [
-        { key: 'trim', ids: ['input', 'output'] },
+        { key: 'trim', ids: ['input', 'output', 'dry_delay'] },
         { key: 'image', ids: ['pan', 'balance'] },
         { key: 'bypass', ids: ['bypass'] },
       ],

@@ -161,8 +161,7 @@ function SectionBody({
         </div>
       ))}
       {section.pages !== undefined && (
-        <div className="wavelyne-look-cluster-slot">
-          {clusters.length > 0 && <span className="wavelyne-look-rule" aria-hidden="true" />}
+        <div className="wavelyne-look-units-row" data-under={clusters.length > 0}>
           <Units
             device={device}
             section={section.key}

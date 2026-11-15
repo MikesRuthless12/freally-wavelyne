@@ -175,9 +175,9 @@ export function levelTop(view: TimeView): number {
 }
 
 /** A level at `db` on a plot `height` tall whose top is `top`. */
-export function yOf(db: number, top: number, height: number): number {
+export function yOf(db: number, top: number, height: number, pad = 0): number {
   const share = (top - db) / RANGE_DB;
-  return Math.min(Math.max(share, 0), 1) * height;
+  return pad + Math.min(Math.max(share, 0), 1) * (height - pad);
 }
 
 /**
@@ -192,12 +192,13 @@ export function bandArea(
   x: (seconds: number) => number,
   top: number,
   height: number,
+  pad = 0,
 ): string {
   if (values.length === 0 || values.every((db) => db <= top - RANGE_DB)) return '';
   const width = (to - from) / values.length;
   const points = values.map((db, at) => ({
     x: x(from + (at + 0.5) * width),
-    y: yOf(db, top, height),
+    y: yOf(db, top, height, pad),
   }));
   const first = points[0];
   const last = points[points.length - 1];
@@ -214,13 +215,14 @@ export function bandLine(
   x: (seconds: number) => number,
   top: number,
   height: number,
+  pad = 0,
 ): string {
   if (values.length === 0 || values.every((db) => db <= top - RANGE_DB)) return '';
   const width = (to - from) / values.length;
   return values
     .map((db, at) => {
       const px = x(from + (at + 0.5) * width).toFixed(1);
-      return `${at === 0 ? 'M' : 'L'}${px} ${yOf(db, top, height).toFixed(1)}`;
+      return `${at === 0 ? 'M' : 'L'}${px} ${yOf(db, top, height, pad).toFixed(1)}`;
     })
     .join(' ');
 }
@@ -257,6 +259,21 @@ export function bothSides(sides: readonly BandsView[]): Readonly<Record<Band, re
   return { low: mean('low'), mid: mean('mid'), high: mean('high') };
 }
 
+/**
+ * ⛔ **The fall of one side's echoes** — a line through the tips of `side`'s stems, in time order,
+ * so the feedback's decay reads as a shape. Empty with fewer than two echoes that reach anywhere.
+ */
+export function fallLine(drawn: readonly Stem[], side: number, half: number): string {
+  const tips = drawn
+    .filter((stem) => stem.side === side && stem.reach > 0.5)
+    .sort((a, b) => a.x - b.x)
+    .map((stem) => ({ x: stem.x, y: side === 0 ? half - stem.reach : half + stem.reach }));
+  if (tips.length < 2) return '';
+  return tips
+    .map((tip, at) => `${at === 0 ? 'M' : 'L'}${tip.x.toFixed(1)} ${tip.y.toFixed(1)}`)
+    .join(' ');
+}
+
 /** ⛔ **An echo's stem, in its three bands** — each band's share of its height. */
 export interface Stem {
   readonly x: number;
@@ -277,6 +294,7 @@ export function stems(view: TimeView, x: (seconds: number) => number, half: numb
   const top = levelTop(view);
   return view.echoes.map((echo) => {
     const reach = half - yOf(echo.db, top, half);
+    // ⚠ `yOf` with no pad: a stem's reach is the whole half below its own top.
     const energies = BANDS.map((_, at) => 10 ** ((echo.bandsDb[at] ?? -200) / 10));
     const total = energies.reduce((sum, each) => sum + each, 0);
     const share = (at: number) => (total > 0 ? (energies[at] ?? 0) / total : 1 / 3);

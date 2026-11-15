@@ -35,6 +35,7 @@ import {
   binsWithin,
   bothSides,
   delayAxis,
+  fallLine,
   levelTop,
   reverbAxis,
   stems,
@@ -158,12 +159,15 @@ function LevelGrid({
   x0,
   width,
   gutter,
+  pad = 0,
   halves = false,
 }: {
   height: number;
   x0: number;
   width: number;
   gutter: number;
+  /** The band at the plot's top kept for its words. */
+  pad?: number;
   /** ⚠ Two mirrored halves (a delay's lines), each from its own 0 dB. */
   halves?: boolean;
 }) {
@@ -176,7 +180,7 @@ function LevelGrid({
           { y: height / 2 + reach, db, at: 'down' },
         ];
       })
-    : steps.map((db) => ({ y: (db / RANGE_DB) * height, db, at: 'one' }));
+    : steps.map((db) => ({ y: pad + (db / RANGE_DB) * (height - pad), db, at: 'one' }));
   return (
     <g className="wavelyne-look-grid">
       {rows.map((row) => (
@@ -250,6 +254,7 @@ function BandShapes({
   x,
   top,
   height,
+  pad,
   only,
 }: {
   bands: Readonly<Record<Band, readonly number[]>>;
@@ -260,6 +265,8 @@ function BandShapes({
   x: (seconds: number) => number;
   top: number;
   height: number;
+  /** The band at the plot's top kept for its words. */
+  pad: number;
   /** ⚠ A card draws the middle band alone. */
   only?: Band;
 }) {
@@ -267,8 +274,8 @@ function BandShapes({
     <>
       {BANDS.filter((band) => only === undefined || band === only).map((band) => {
         const window = binsWithin(bands[band], from, to, start, end);
-        const area = bandArea(window.values, window.from, window.to, x, top, height);
-        const line = bandLine(window.values, window.from, window.to, x, top, height);
+        const area = bandArea(window.values, window.from, window.to, x, top, height, pad);
+        const line = bandLine(window.values, window.from, window.to, x, top, height, pad);
         return (
           <g key={band} className="wavelyne-look-band" data-band={band}>
             {area !== '' && band !== 'high' && (
@@ -330,6 +337,8 @@ export function ReverbPicture({
   const fine = bothSides(view.fine);
   const coarse = bothSides(view.coarse);
   const only = size === 'card' ? 'mid' : undefined;
+  // ⛔ The plot's top band holds the zones' names, so no word stands on a mark.
+  const pad = size === 'face' ? 20 : 4;
   return screen(
     <svg
       className="wavelyne-look-plot"
@@ -338,7 +347,7 @@ export function ReverbPicture({
       data-testid={testId === undefined ? undefined : `${testId}-plot`}
     >
       {size === 'face' && (
-        <LevelGrid height={height} x0={box.gutter} width={plotW} gutter={box.gutter} />
+        <LevelGrid height={height} x0={box.gutter} width={plotW} gutter={box.gutter} pad={pad} />
       )}
       {axis.split !== null && (
         <>
@@ -358,10 +367,10 @@ export function ReverbPicture({
           />
           {size === 'face' && (
             <>
-              <text x={box.gutter + 6} y={14} className="wavelyne-look-zone-text">
+              <text x={box.gutter + 6} y={13} className="wavelyne-look-zone-text">
                 {t('look.walls')}
               </text>
-              <text x={box.gutter + axis.split + 6} y={14} className="wavelyne-look-zone-text">
+              <text x={box.gutter + axis.split + 6} y={13} className="wavelyne-look-zone-text">
                 {t('look.tail')}
               </text>
             </>
@@ -379,6 +388,7 @@ export function ReverbPicture({
             x={x}
             top={top}
             height={height}
+            pad={pad}
             {...(only === undefined ? {} : { only })}
           />
         )}
@@ -391,13 +401,14 @@ export function ReverbPicture({
           x={x}
           top={top}
           height={height}
+          pad={pad}
           {...(only === undefined ? {} : { only })}
         />
       </g>
       <g data-testid={testId === undefined ? undefined : `${testId}-walls`}>
         {view.early.map((tap, at) => {
           const tx = x(tap.atS);
-          const ty = yOf(tap.db, top, height);
+          const ty = yOf(tap.db, top, height, pad);
           return (
             <g key={`${String(tap.side)}-${String(at)}`} data-side={tap.side}>
               <line x1={tx} y1={height} x2={tx} y2={ty} className="wavelyne-look-tap" />
@@ -492,7 +503,7 @@ export function DelayPicture({
       ? Array.from({ length: Math.floor(view.spanS / beat) }, (_, at) => (at + 1) * beat)
       : [];
   const drawn = stems(view, (seconds) => x(seconds), half - 2);
-  const stemW = size === 'face' ? 3 : 2;
+  const stemW = size === 'face' ? 4 : 2;
   return screen(
     <svg
       className="wavelyne-look-plot"
@@ -558,6 +569,7 @@ export function DelayPicture({
                     y={y}
                     width={stemW}
                     height={part}
+                    rx={size === 'face' ? 1 : 0}
                     className="wavelyne-look-echo-part"
                     data-band={band}
                   />
@@ -567,6 +579,13 @@ export function DelayPicture({
           );
         })}
       </g>
+      {size === 'face' &&
+        [0, 1].map((side) => {
+          const fall = fallLine(drawn, side, half - 2);
+          return fall === '' ? null : (
+            <path key={`fall-${String(side)}`} d={fall} className="wavelyne-look-fall" />
+          );
+        })}
       {size === 'face' &&
         lines.map((seconds, line) =>
           seconds === null ||
