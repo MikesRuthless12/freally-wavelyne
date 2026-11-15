@@ -38,7 +38,7 @@ use super::detect::{
 };
 use super::key_eq::{KeyBandSettings, KeyEq, KEY_BANDS};
 use super::{
-    expander_gain_db, expansion_gain_db, gain_reduction_db, guard_clip, ms_to_samples,
+    expansion_above_db, expansion_below_db, gain_reduction_db, guard_clip, ms_to_samples,
     upward_gain_db, Sidechain,
 };
 use crate::device::{Block, Context, DeviceSpec, StockDevice, TimedNote, CHANNELS, READINGS};
@@ -545,7 +545,7 @@ impl Curve {
         let mut gain = match self.shape {
             Shape::Down => {
                 gain_reduction_db(level_db, threshold, ratio, knee)
-                    + expansion_gain_db(level_db, threshold, self.expansion, knee)
+                    + expansion_above_db(level_db, threshold, self.expansion, knee)
             }
             Shape::AllRatios => {
                 gain_reduction_db(level_db, threshold, f64::INFINITY, knee)
@@ -565,8 +565,9 @@ impl Curve {
             Shape::Lift => upward_gain_db(level_db, threshold, ratio, knee).min(LIFT_MAX_DB),
         };
         if self.expander > EXPANDER_OFF_DB {
-            gain +=
-                expander_gain_db(level_db, self.expander, EXPANDER_KNEE_DB).max(-EXPANDER_FLOOR_DB);
+            // ⚠ A 1:2 expander: a slope of one.
+            gain += expansion_below_db(level_db, self.expander, 1.0, EXPANDER_KNEE_DB)
+                .max(-EXPANDER_FLOOR_DB);
         }
         self.bounded(gain * self.depth)
     }

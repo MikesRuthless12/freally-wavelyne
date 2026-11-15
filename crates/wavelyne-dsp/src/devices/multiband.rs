@@ -38,7 +38,9 @@ use crate::crossover::{
     ShelfCascade, Slope, Tree, MAX_BANDS, MAX_CORNERS,
 };
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
-use crate::devices::dynamics::gain_reduction_db;
+use crate::devices::dynamics::{
+    expansion_above_db, expansion_below_db, gain_reduction_db, upward_gain_db,
+};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Coefficients, OnePole, Svf};
@@ -492,13 +494,15 @@ fn lookahead_samples(seconds: f64, sample_rate: f64) -> usize {
     samples
 }
 
-/// ⛔⛔ **The gain one band applies at this level**, in dB — every stage on the one gain computer.
+/// ⛔⛔ **The gain one band applies at this level**, in dB — every stage on the one gain computer
+/// and its one set of mirrors (`devices::dynamics`).
 ///
-/// - Compression: `gain_reduction_db` above the threshold (downward), and the same curve
-///   mirrored about the lower threshold below it (upward), floored [`UPWARD_RANGE_DB`] under it.
-/// - Expansion: below the lower threshold every dB under takes `ratio_down − 1` more away
-///   (gating at high ratios); above the threshold every dB over adds `ratio_up − 1` (transients
-///   lifted).
+/// - Compression: [`gain_reduction_db`] above the threshold (downward), and
+///   [`upward_gain_db`] about the lower threshold below it (upward), floored
+///   [`UPWARD_RANGE_DB`] under it.
+/// - Expansion: [`expansion_below_db`] under the lower threshold, every dB under taking
+///   `ratio_down − 1` more away (gating at high ratios); [`expansion_above_db`] over the
+///   threshold, every dB over adding `ratio_up − 1` (transients lifted).
 ///
 /// `down_scale` and `up_scale` scale each direction (depth, the up-and-down amounts); the sum is
 /// held within the band's range.
@@ -513,13 +517,12 @@ pub(crate) fn band_gain_db(
     let knee = band.knee_db;
     let (down, up) = if band.expand {
         let down = if band.down_on && band.ratio_down > 1.0 {
-            (band.ratio_down - 1.0)
-                * gain_reduction_db(2.0f64.mul_add(low, -level_db), low, f64::INFINITY, knee)
+            expansion_below_db(level_db, low, band.ratio_down - 1.0, knee)
         } else {
             0.0
         };
         let up = if band.up_on && band.ratio_up > 1.0 {
-            (1.0 - band.ratio_up) * gain_reduction_db(level_db, high, f64::INFINITY, knee)
+            expansion_above_db(level_db, high, band.ratio_up - 1.0, knee)
         } else {
             0.0
         };
@@ -532,8 +535,12 @@ pub(crate) fn band_gain_db(
         };
         let up = if band.up_on && band.ratio_up > 1.0 {
             // ⛔ Floored: below `low − UPWARD_RANGE_DB` the lift stops growing.
-            let level = level_db.max(low - UPWARD_RANGE_DB);
-            -gain_reduction_db(2.0f64.mul_add(low, -level), low, band.ratio_up, knee)
+            upward_gain_db(
+                level_db.max(low - UPWARD_RANGE_DB),
+                low,
+                band.ratio_up,
+                knee,
+            )
         } else {
             0.0
         };

@@ -1216,4 +1216,44 @@ fn every_shared_piece_is_written_once() {
         );
         assert!(code.contains("plan.forward("), "{file} lost its plan");
     }
+
+    // ⛔ One set of mirrored gain computers (`devices::dynamics`): no device mirrors
+    // `gain_reduction_db` about a threshold itself.
+    for (file, source) in [
+        (
+            "compressor.rs",
+            include_str!("../src/devices/dynamics/compressor.rs"),
+        ),
+        ("multiband.rs", include_str!("../src/devices/multiband.rs")),
+        ("gate.rs", include_str!("../src/devices/dynamics/gate.rs")),
+        (
+            "bus_compressor.rs",
+            include_str!("../src/devices/dynamics/bus_compressor.rs"),
+        ),
+        (
+            "de_esser.rs",
+            include_str!("../src/devices/dynamics/de_esser.rs"),
+        ),
+        (
+            "limiter.rs",
+            include_str!("../src/devices/dynamics/limiter.rs"),
+        ),
+    ] {
+        let code = code(source);
+        for (at, _) in code.match_indices("gain_reduction_db(") {
+            let call: String = code[at..].chars().take(120).collect();
+            assert!(
+                !call.contains("mul_add(") && !call.contains("+ under"),
+                "{file} mirrors the gain computer itself: {call}"
+            );
+        }
+    }
+    let mirrors = code(include_str!("../src/devices/dynamics/mod.rs"));
+    for helper in [
+        "fn upward_gain_db(",
+        "fn expansion_below_db(",
+        "fn expansion_above_db(",
+    ] {
+        assert!(mirrors.contains(helper), "dynamics/mod.rs lost {helper}");
+    }
 }
