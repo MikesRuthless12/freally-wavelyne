@@ -9638,5 +9638,16 @@
       "depthOf": "Diepte van {{control}}",
       "drawnByPreset": "Getekend door een preset; een golfvorm kiezen tekent hem opnieuw."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "Op ‘Gekoppeld’ spelen Crunch en High-gain hun eigen vaste 4×12-kast, zonder microfoon om te verplaatsen. Kies een kast om er een te plaatsen.",
+    "noCabinet": "Er zit geen kast in het signaalpad, dus er is geen microfoon of ruimte om in te stellen.",
+    "headsOnly": "Crunch en High-gain zijn vaste schakelingen zonder dit onderdeel. Het werkt op de versterkertoppen.",
+    "wahAutoOnly": "Beweegt de automatische wah. Deze wah volgt zijn pedaal.",
+    "customCabinetOnly": "Vormt de aangepaste kast. Een gekozen kast brengt zijn eigen luidspreker en behuizing mee.",
+    "portedOnly": "Stemt een basreflexbehuizing af. Deze heeft geen poort.",
+    "voicesModeOnly": "Werkt in de modus Stemmen. De modus Met seed stelt zijn stemmen zelf in.",
+    "seededModeOnly": "Werkt in de modus Met seed. In de modus Stemmen stel je elke stem met de hand in.",
+    "monoNoPan": "Mono zet alles in het midden, dus er valt niets te pannen."
   }
 }

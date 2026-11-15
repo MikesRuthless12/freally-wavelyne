@@ -35,6 +35,7 @@ import { DeviceFace } from './DeviceFace';
 import { bandsOf } from './bands';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
+import { useIdle } from './idle';
 import { EnvelopeEditor, type EnvelopeEditorProps } from './envelopes/EnvelopeEditor';
 import { OWN_CONTROLS, OWN_PICTURE } from './ownControls';
 import { ParamKnob } from './ParamKnob';
@@ -96,6 +97,9 @@ function Control({
 }) {
   const { t } = useTranslation();
   const label = useLabel(param);
+  // ⛔ Disabled with its reason while its device says it does nothing — see `useIdle`.
+  const idle = useIdle(param);
+  const disabled = idle !== undefined;
   // ⚠ A two-state selector is a switch and gets a switch, not a two-item list.
   // A producer flips a bypass; they do not choose from a menu of two.
   if (param.choices.length === 2 && param.choices[0] === 'Off') {
@@ -104,6 +108,8 @@ function Control({
         label={label}
         checked={param.value >= 1}
         onChange={(on) => onParam(index, on ? 1 : 0)}
+        disabled={disabled}
+        {...(idle === undefined ? {} : { hint: idle })}
         testId={`param-${param.id}`}
       />
     );
@@ -117,12 +123,15 @@ function Control({
         // ⛔ Each choice in the producer's language (`choices.ts`), its INDEX still the value.
         options={choiceOptions(t, param)}
         onChange={(next) => onParam(index, Number(next))}
+        disabled={disabled}
+        hint={idle}
         testId={`param-${param.id}`}
       />
     );
   }
 
   return (
+    // ⚠ The knob reads its own idle state (`ParamKnob`), as it does on a rack card.
     <ParamKnob
       param={param}
       label={label}
@@ -158,7 +167,12 @@ function GridCell({
   const label = useLabel(param);
   const choice = param.choices.length > 0;
   return (
-    <div className="wavelyne-device-cell" data-wide={choice ? 'true' : undefined}>
+    <div
+      className="wavelyne-device-cell"
+      data-wide={choice ? 'true' : undefined}
+      // ⛔ Dimmed while its device says it does nothing (`useIdle`): the why is its hint.
+      data-idle={param.idleKey === undefined ? undefined : 'true'}
+    >
       <Control param={param} index={index} onParam={onParam} />
       {!choice && (
         <span className="wavelyne-device-knob-name" aria-hidden="true">

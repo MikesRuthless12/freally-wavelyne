@@ -9618,5 +9618,16 @@
       "depthOf": "Kedalaman {{control}}",
       "drawnByPreset": "Digambar oleh preset; memilih pola menggambarnya ulang."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "Pada Berpasangan, Crunch dan Gain tinggi memainkan kabinet 4×12 tetap milik mereka sendiri, tanpa mikrofon untuk dipindah. Pilih kabinet untuk menempatkannya.",
+    "noCabinet": "Tidak ada kabinet di jalur sinyal, jadi tidak ada mikrofon atau ruang untuk diatur.",
+    "headsOnly": "Crunch dan Gain tinggi adalah rangkaian tetap tanpa bagian ini. Ini bekerja pada head ampli.",
+    "wahAutoOnly": "Menggerakkan wah otomatis. Wah ini mengikuti pedalnya.",
+    "customCabinetOnly": "Membentuk kabinet Kustom. Kabinet yang dipilih membawa speaker dan kotaknya sendiri.",
+    "portedOnly": "Menala kotak berlubang. Kotak ini tidak punya port.",
+    "voicesModeOnly": "Bekerja di mode Suara. Mode Berbenih mengatur suaranya sendiri.",
+    "seededModeOnly": "Bekerja di mode Berbenih. Di mode Suara, setiap suara diatur dengan tangan.",
+    "monoNoPan": "Mono menaruh semuanya di tengah, jadi tidak ada yang bisa digeser kiri-kanan."
   }
 }

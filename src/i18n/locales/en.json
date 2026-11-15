@@ -9638,5 +9638,16 @@
       "depthOf": "{{control}} depth",
       "drawnByPreset": "Drawn by a preset; choosing a form draws it again."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "On Paired, Crunch and High Gain play their own fixed 4×12, with no microphone to move. Choose a cabinet to place one.",
+    "noCabinet": "No cabinet is in the path, so there is no microphone or room to set.",
+    "headsOnly": "Crunch and High Gain are fixed circuits without this part. It works on the heads.",
+    "wahAutoOnly": "Moves the automatic wah. This wah follows its pedal.",
+    "customCabinetOnly": "Shapes the Custom cabinet. A chosen cabinet brings its own speaker and box.",
+    "portedOnly": "Tunes a ported enclosure. This one has no port.",
+    "voicesModeOnly": "Works in Voices mode. Seeded mode sets its voices itself.",
+    "seededModeOnly": "Works in Seeded mode. In Voices mode each voice is set by hand.",
+    "monoNoPan": "Mono puts everything in the middle, so there is nothing to pan."
   }
 }

@@ -9678,5 +9678,16 @@
       "depthOf": "Głębokość: {{control}}",
       "drawnByPreset": "Narysowany przez preset; wybór przebiegu rysuje go od nowa."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "W trybie „Sparowany” Crunch i High gain grają przez własną, stałą kolumnę 4×12, bez mikrofonu do przesunięcia. Wybierz kolumnę, aby go ustawić.",
+    "noCabinet": "Na torze nie ma kolumny, więc nie ma mikrofonu ani pomieszczenia do ustawienia.",
+    "headsOnly": "Crunch i High gain to stałe układy bez tej części. Działa w głowach wzmacniaczy.",
+    "wahAutoOnly": "Porusza automatycznym wah. Ten wah podąża za swoim pedałem.",
+    "customCabinetOnly": "Kształtuje własną kolumnę. Wybrana kolumna ma własny głośnik i obudowę.",
+    "portedOnly": "Stroi obudowę bas-refleks. Ta nie ma portu.",
+    "voicesModeOnly": "Działa w trybie Głosy. Tryb Z ziarnem sam ustawia swoje głosy.",
+    "seededModeOnly": "Działa w trybie Z ziarnem. W trybie Głosy każdy głos ustawia się ręcznie.",
+    "monoNoPan": "Mono stawia wszystko na środku, więc nie ma czego panoramować."
   }
 }

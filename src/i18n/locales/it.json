@@ -9658,5 +9658,16 @@
       "depthOf": "Profondità di {{control}}",
       "drawnByPreset": "Disegnata da un preset; scegliere un tracciato la ridisegna."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "Su «Abbinato», Crunch e High gain suonano la propria cassa 4×12 fissa, senza microfono da spostare. Scegli una cassa per posizionarne uno.",
+    "noCabinet": "Nel percorso non c’è nessuna cassa, quindi non ci sono microfono né stanza da regolare.",
+    "headsOnly": "Crunch e High gain sono circuiti fissi senza questa parte. Agisce sulle testate.",
+    "wahAutoOnly": "Muove il wah automatico. Questo wah segue il suo pedale.",
+    "customCabinetOnly": "Modella la cassa Personalizzata. Una cassa scelta porta il proprio altoparlante e il proprio mobile.",
+    "portedOnly": "Accorda un mobile bass reflex. Questo non ha condotto.",
+    "voicesModeOnly": "Agisce nella modalità Voci. La modalità Con seme imposta da sé le sue voci.",
+    "seededModeOnly": "Agisce nella modalità Con seme. Nella modalità Voci ogni voce si imposta a mano.",
+    "monoNoPan": "Mono mette tutto al centro, quindi non c’è nulla da spostare nel panorama."
   }
 }

@@ -9658,5 +9658,16 @@
       "depthOf": "Profondeur de {{control}}",
       "drawnByPreset": "Dessinée par un préréglage ; choisir un tracé la redessine."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "En « Apparié », Crunch et Haut gain jouent leur propre baffle 4×12 fixe, sans micro à déplacer. Choisissez un baffle pour en placer un.",
+    "noCabinet": "Aucun baffle n’est sur le trajet : il n’y a ni micro ni pièce à régler.",
+    "headsOnly": "Crunch et Haut gain sont des circuits fixes sans cette partie. Elle agit sur les têtes.",
+    "wahAutoOnly": "Déplace le wah automatique. Ce wah suit sa pédale.",
+    "customCabinetOnly": "Façonne le baffle Personnalisé. Un baffle choisi apporte son propre haut-parleur et son propre caisson.",
+    "portedOnly": "Accorde un caisson bass-reflex. Celui-ci n’a pas d’évent.",
+    "voicesModeOnly": "Agit en mode Voix. Le mode Avec graine règle ses voix lui-même.",
+    "seededModeOnly": "Agit en mode Avec graine. En mode Voix, chaque voix se règle à la main.",
+    "monoNoPan": "Mono place tout au centre : il n’y a rien à répartir dans le panoramique."
   }
 }

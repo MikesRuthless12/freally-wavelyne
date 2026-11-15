@@ -12,7 +12,7 @@
 use super::{cabinet, FLAT_Q};
 use crate::complex::Complex;
 use crate::delay::DelayLine;
-use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
+use crate::device::{Block, DeviceSpec, Idle, StockDevice, CHANNELS};
 use crate::devices::{Params, Smoothed};
 use crate::fdn::Fdn;
 use crate::filter::{Band, Svf};
@@ -796,6 +796,39 @@ struct Setup {
     pan: (f64, f64),
 }
 
+/// ⛔ **A chosen cabinet is its own speaker and box**: the Custom panel's knobs shape only the
+/// Custom one ([`Speaker::from_knobs`]).
+const CUSTOM_CABINET_ONLY: Idle = Idle {
+    key: "customCabinetOnly",
+    english: "Shapes the Custom cabinet. A chosen cabinet brings its own speaker and box.",
+};
+/// An open or closed box has no port to tune.
+const PORTED_ONLY: Idle = Idle {
+    key: "portedOnly",
+    english: "Tunes a ported enclosure. This one has no port.",
+};
+
+/// ⛔⛔ **WHY CONTROL `index` DOES NOTHING, AS THE CABINET STANDS** — [`StockDevice::idle`], and
+/// `registry::idle` for a rack card: one answer, from the controls alone.
+pub(crate) fn idle_at(params: &Params, index: usize) -> Option<Idle> {
+    let custom = params.index_at(cabinet::CABINET) == 0;
+    match index {
+        cabinet::DRIVER_SIZE
+        | cabinet::BREAK_UP
+        | cabinet::ENCLOSURE
+        | cabinet::PORT_TUNE
+        | cabinet::DAMPING
+            if !custom =>
+        {
+            Some(CUSTOM_CABINET_ONLY)
+        }
+        cabinet::PORT_TUNE if params.index_at(cabinet::ENCLOSURE) <= ENCLOSURE_CLOSED => {
+            Some(PORTED_ONLY)
+        }
+        _ => None,
+    }
+}
+
 /// The two rooms.
 const ROOMS: [(f64, f64, f64); 2] = [(0.3, 0.35, 5_000.0), (0.8, 0.9, 4_000.0)];
 
@@ -1021,6 +1054,10 @@ impl StockDevice for Cabinet {
 
     fn curve_db_at(&self, freq_hz: f64) -> Option<f64> {
         Some(self.response_db_at(freq_hz))
+    }
+
+    fn idle(&self, index: usize) -> Option<Idle> {
+        idle_at(&self.params, index)
     }
 
     fn process(&mut self, block: &mut Block<'_>) {

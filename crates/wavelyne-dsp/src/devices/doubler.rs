@@ -85,7 +85,7 @@ use wavelyne_amp::Octave;
 use wavelyne_studio::doubler::{Doubler, DoublerSettings};
 use wavelyne_studio::Processor;
 
-use crate::device::{Block, DeviceSpec, StockDevice, READINGS};
+use crate::device::{Block, DeviceSpec, Idle, StockDevice, READINGS};
 use crate::devices::{bound_feedback, DryPath, Narrowed, Params, Smoothed};
 use crate::filter::{Band, Svf};
 use crate::level::Correlation;
@@ -214,6 +214,48 @@ const VOICES: usize = 1;
 /// Stereo Mode's choices.
 const MONO: usize = 0;
 const STEREO: usize = 2;
+
+/// ⛔ **Voices mode's controls, in Seeded mode** — which draws its voices from the seed.
+const VOICES_MODE_ONLY: Idle = Idle {
+    key: "voicesModeOnly",
+    english: "Works in Voices mode. Seeded mode sets its voices itself.",
+};
+/// Seeded mode's controls, in Voices mode — where each voice is set by hand.
+const SEEDED_MODE_ONLY: Idle = Idle {
+    key: "seededModeOnly",
+    english: "Works in Seeded mode. In Voices mode each voice is set by hand.",
+};
+/// A pan, in Mono.
+const MONO_NO_PAN: Idle = Idle {
+    key: "monoNoPan",
+    english: "Mono puts everything in the middle, so there is nothing to pan.",
+};
+
+/// ⛔⛔ **WHY CONTROL `index` DOES NOTHING, AS THE DOUBLER STANDS** — [`StockDevice::idle`],
+/// and `registry::idle` for a rack card: one answer, from the controls alone. ▶ Each Mode is its
+/// own engine, so the other one's controls do nothing (TASK-648 put both on one panel).
+pub(crate) fn idle_at(params: &Params, index: usize) -> Option<Idle> {
+    let voices = params.index_at(controls::MODE) == VOICES;
+    let mono = params.index_at(controls::STEREO_MODE) == MONO;
+    match index {
+        // ⚠ Heard in both: the mode itself, how much of the voices, and the output.
+        controls::MODE | controls::MIX | controls::OUTPUT => None,
+        controls::VOICES
+        | controls::DETUNE
+        | controls::DELAY
+        | controls::SPREAD
+        | controls::SEED => voices.then_some(SEEDED_MODE_ONLY),
+        _ if !voices => Some(VOICES_MODE_ONLY),
+        controls::DIRECT_PAN if mono => Some(MONO_NO_PAN),
+        _ if mono
+            && index >= controls::VOICE_FIRST
+            && (index - controls::VOICE_FIRST) % controls::PER_VOICE == controls::V_PAN =>
+        {
+            Some(MONO_NO_PAN)
+        }
+        _ => None,
+    }
+}
 
 /// Where each live reading sits ([`StockDevice::readings`]): the output meters, their held
 /// peaks (the peak counters), how many samples clipped (the clip light) and the correlation.
@@ -764,6 +806,10 @@ impl StockDevice for WavelyneDoubler {
         // ⚠ Off the audio thread, before a sample is heard: every glide lands
         // where its control is (the line it clears is still empty).
         self.reset();
+    }
+
+    fn idle(&self, index: usize) -> Option<Idle> {
+        idle_at(&self.params, index)
     }
 
     fn set_param(&mut self, index: usize, value: f64) {

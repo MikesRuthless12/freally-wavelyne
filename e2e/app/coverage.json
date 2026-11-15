@@ -3475,6 +3475,18 @@
       "tasks": ["TASK-648"]
     },
     {
+      "id": "devices.idle-controls",
+      "name": "A control its device says does nothing as it stands is drawn disabled, on the open panel and on a rack card, and says why under the pointer and to a screen reader; nothing moves it, and it turns again when the choice that silenced it changes: Wavelyne Guitar Amp's microphone and room on Crunch or High Gain with the cabinet Paired and on No Cabinet, its heads-only parts (Bright, Bias and the supply) on Crunch and High Gain, and Wah Sensitivity on the pedal's wah; Wavelyne Cabinet's own-box knobs once a cabinet is chosen, and Port Tune with no port; Wavelyne Doubler's Seeded controls in Voices mode, its Voices controls in Seeded mode, and its pans in Mono",
+      "specs": [],
+      "tasks": ["TASK-653"]
+    },
+    {
+      "id": "devices.guitar-amp-mix-law",
+      "name": "Wavelyne Guitar Amp's chorus, doubler, delay and spring hold the level at any Mix (within a decibel of the amp alone), each effect sitting against the amp as it always did; a Mix of zero is the pedal off; Output and the limiter after it act on the whole output, the dry side of Mix included",
+      "specs": [],
+      "tasks": ["TASK-653"]
+    },
+    {
       "id": "devices.shaper",
       "name": "Wavelyne Shaper: a stack of drawn-curve shapers (volume, pan, filter, width, time, noise, crush, drive), synced or triggered",
       "specs": [],

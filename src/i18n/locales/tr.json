@@ -9638,5 +9638,16 @@
       "depthOf": "{{control}} derinliği",
       "drawnByPreset": "Bir ön ayar çizdi; bir dalga biçimi seçmek onu yeniden çizer."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "Eşli modda Crunch ve Yüksek kazanç kendi sabit 4×12 kabinleriyle çalar; taşınacak mikrofon yoktur. Mikrofon yerleştirmek için bir kabin seçin.",
+    "noCabinet": "Sinyal yolunda kabin yok, bu yüzden ayarlanacak mikrofon ya da oda yok.",
+    "headsOnly": "Crunch ve Yüksek kazanç bu parçası olmayan sabit devrelerdir. Amfi kafalarında çalışır.",
+    "wahAutoOnly": "Otomatik wah’ı hareket ettirir. Bu wah kendi pedalını izler.",
+    "customCabinetOnly": "Özel kabini biçimlendirir. Seçilen bir kabin kendi hoparlörünü ve kutusunu getirir.",
+    "portedOnly": "Bas refleksli bir kutuyu akort eder. Bu kutunun portu yok.",
+    "voicesModeOnly": "Sesler modunda çalışır. Tohumlu mod seslerini kendisi ayarlar.",
+    "seededModeOnly": "Tohumlu modda çalışır. Sesler modunda her ses elle ayarlanır.",
+    "monoNoPan": "Mono her şeyi ortaya koyar, bu yüzden panlanacak bir şey yok."
   }
 }

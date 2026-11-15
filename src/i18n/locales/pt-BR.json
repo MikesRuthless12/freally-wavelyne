@@ -9658,5 +9658,16 @@
       "depthOf": "Profundidade de {{control}}",
       "drawnByPreset": "Desenhada por um preset; escolher um traçado a desenha de novo."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "Em “Pareado”, Crunch e Alto ganho tocam o próprio gabinete 4×12 fixo, sem microfone para mover. Escolha um gabinete para posicionar um.",
+    "noCabinet": "Não há gabinete no caminho, então não há microfone nem sala para ajustar.",
+    "headsOnly": "Crunch e Alto ganho são circuitos fixos sem esta parte. Ela funciona nos cabeçotes.",
+    "wahAutoOnly": "Move o wah automático. Este wah segue o pedal.",
+    "customCabinetOnly": "Molda o gabinete Personalizado. Um gabinete escolhido traz o próprio alto-falante e a própria caixa.",
+    "portedOnly": "Afina uma caixa bass-reflex. Esta não tem duto.",
+    "voicesModeOnly": "Funciona no modo Vozes. O modo Com semente ajusta as próprias vozes.",
+    "seededModeOnly": "Funciona no modo Com semente. No modo Vozes, cada voz é ajustada à mão.",
+    "monoNoPan": "Mono põe tudo no centro, então não há nada para panoramizar."
   }
 }

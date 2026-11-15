@@ -4565,6 +4565,25 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'wave',
     'halfSine',
   ],
+  // ── For src/i18n/locales.test.ts › TEMPLATED_GROUPS (amp-fixes; merge with fragment amp-fixes.json) ──
+  //
+  // ⛔⛔ **Why a device control does nothing as its device stands** — `useIdle`
+  // (`src/components/devices/idle.ts`) builds `` t(`controlIdle.${param.idleKey}`) `` from a key
+  // the BACKEND computed (`StockDevice::idle`, carried as `PanelParam.idleKey`). Every key a
+  // device can report: Wavelyne Guitar Amp's (`guitar_amp.rs`), Wavelyne Cabinet's
+  // (`cabinet.rs`) and Wavelyne Doubler's (`doubler.rs`), each an `Idle` const there. ⚠ A key
+  // missing from a catalogue reads its English (`defaultValue`), never the key itself.
+  controlIdle: [
+    'pairedCabinetFixed',
+    'noCabinet',
+    'headsOnly',
+    'wahAutoOnly',
+    'customCabinetOnly',
+    'portedOnly',
+    'voicesModeOnly',
+    'seededModeOnly',
+    'monoNoPan',
+  ],
 };
 
 /** Flattens a nested catalog to `a.b.c` → value. */

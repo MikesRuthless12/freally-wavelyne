@@ -9618,5 +9618,16 @@
       "depthOf": "Độ sâu của {{control}}",
       "drawnByPreset": "Do một preset vẽ; chọn một hình sẽ vẽ lại nó."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "Ở chế độ Ghép cặp, Crunch và Gain cao dùng thùng loa 4×12 cố định của riêng chúng, không có micro để dời. Hãy chọn một thùng loa để đặt micro.",
+    "noCabinet": "Không có thùng loa trên đường tín hiệu, nên không có micro hay phòng để chỉnh.",
+    "headsOnly": "Crunch và Gain cao là mạch cố định không có bộ phận này. Nó hoạt động trên các đầu amply.",
+    "wahAutoOnly": "Điều khiển wah tự động. Wah này đi theo pedal của nó.",
+    "customCabinetOnly": "Định hình thùng loa Tùy chỉnh. Thùng loa được chọn mang theo loa và hộp của riêng nó.",
+    "portedOnly": "Chỉnh một hộp có lỗ thông hơi. Hộp này không có lỗ thông hơi.",
+    "voicesModeOnly": "Hoạt động ở chế độ Số giọng. Chế độ Có hạt giống tự đặt các giọng của nó.",
+    "seededModeOnly": "Hoạt động ở chế độ Có hạt giống. Ở chế độ Số giọng, mỗi giọng được chỉnh bằng tay.",
+    "monoNoPan": "Mono đặt mọi thứ vào giữa, nên không có gì để chỉnh trái phải."
   }
 }

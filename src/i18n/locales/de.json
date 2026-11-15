@@ -9638,5 +9638,16 @@
       "depthOf": "Tiefe von {{control}}",
       "drawnByPreset": "Von einem Preset gezeichnet; die Wahl einer Kurve zeichnet sie neu."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "Bei „Gekoppelt“ spielen Crunch und High-Gain ihre eigene feste 4×12-Box, ohne Mikrofon zum Verschieben. Wähle eine Box, um eines zu platzieren.",
+    "noCabinet": "Im Signalweg ist keine Box, also gibt es weder Mikrofon noch Aufnahmeraum einzustellen.",
+    "headsOnly": "Crunch und High-Gain sind feste Schaltungen ohne dieses Bauteil. Es wirkt bei den Topteilen.",
+    "wahAutoOnly": "Bewegt das automatische Wah. Dieses Wah folgt seinem Pedal.",
+    "customCabinetOnly": "Formt die Box „Eigene“. Eine gewählte Box bringt ihren eigenen Lautsprecher und ihr eigenes Gehäuse mit.",
+    "portedOnly": "Stimmt ein Bassreflexgehäuse ab. Dieses hat keine Reflexöffnung.",
+    "voicesModeOnly": "Wirkt im Modus „Stimmen“. „Mit Seed“ stellt seine Stimmen selbst ein.",
+    "seededModeOnly": "Wirkt im Modus „Mit Seed“. Im Modus „Stimmen“ wird jede Stimme von Hand eingestellt.",
+    "monoNoPan": "Mono setzt alles in die Mitte, also gibt es nichts im Panorama zu verteilen."
   }
 }

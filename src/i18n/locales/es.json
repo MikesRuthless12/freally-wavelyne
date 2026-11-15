@@ -9658,5 +9658,16 @@
       "depthOf": "Profundidad de {{control}}",
       "drawnByPreset": "Dibujada por un preset; elegir una figura la vuelve a dibujar."
     }
+  },
+  "controlIdle": {
+    "pairedCabinetFixed": "En «Emparejado», Crunch y Alta ganancia suenan con su propio bafle 4×12 fijo, sin micrófono que mover. Elige un bafle para colocar uno.",
+    "noCabinet": "No hay ningún bafle en el recorrido, así que no hay micrófono ni sala que ajustar.",
+    "headsOnly": "Crunch y Alta ganancia son circuitos fijos sin esta parte. Funciona en los cabezales.",
+    "wahAutoOnly": "Mueve el wah automático. Este wah sigue su pedal.",
+    "customCabinetOnly": "Da forma al bafle Personalizado. Un bafle elegido trae su propio altavoz y su propia caja.",
+    "portedOnly": "Afina una caja bass-reflex. Esta no tiene puerto.",
+    "voicesModeOnly": "Funciona en el modo Voces. El modo Con semilla ajusta sus voces por sí mismo.",
+    "seededModeOnly": "Funciona en el modo Con semilla. En el modo Voces cada voz se ajusta a mano.",
+    "monoNoPan": "Mono pone todo en el centro, así que no hay nada que panoramizar."
   }
 }

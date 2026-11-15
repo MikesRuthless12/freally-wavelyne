@@ -1917,6 +1917,16 @@ pub fn identity_seed(identity: [u8; 16]) -> u64 {
     u64::from_le_bytes(low) ^ u64::from_le_bytes(high).rotate_left(29)
 }
 
+/// ⛔⛔ **Why a control does nothing as its device stands** — what [`StockDevice::idle`]
+/// answers, and what a panel draws the control disabled with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Idle {
+    /// The locale key's leaf: the panel says `controlIdle.<this>`.
+    pub key: &'static str,
+    /// The sentence in English — the fallback, as a control's `name` is its label's.
+    pub english: &'static str,
+}
+
 /// ⛔ **The interface all 75 are written to.**
 #[allow(clippy::module_name_repetitions)]
 pub trait StockDevice: Send {
@@ -2175,6 +2185,24 @@ pub trait StockDevice: Send {
     /// envelopes — makes a line that does not hold it. ⛔ Said, never dropped
     /// in silence.
     fn recipe_leaves_out(&self) -> Option<&'static str> {
+        None
+    }
+
+    /// ⛔⛔ **WHY CONTROL `index` DOES NOTHING, AS THE DEVICE STANDS NOW**, or `None` while it
+    /// is heard — the owner's rule for every release: no control may be dead, unwired or doing
+    /// other than it says.
+    ///
+    /// ▶ A control another CHOICE silences — a mode, a model, a cabinet, an enclosure — is
+    /// drawn disabled on the panel with this reason (`controlIdle.<key>`), so nothing on it
+    /// moves without being heard. ⚠ A control behind its own section's switch — a pedal Off, a
+    /// voice Off, a depth of nothing — is NOT idle: the switch is on the panel beside it and
+    /// says so, and its knobs stay ready to set before it is switched on.
+    ///
+    /// ⛔ Held to its word by `tests/every_control_is_heard_or_idle.rs`: an idle control changes
+    /// nothing, and a control that changes nothing is idle or has a switch that wakes it.
+    /// ⚠ Read off the audio thread, by the panel, from the device it builds. The default:
+    /// every control is heard.
+    fn idle(&self, _index: usize) -> Option<Idle> {
         None
     }
 
