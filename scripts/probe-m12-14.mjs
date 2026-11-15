@@ -1292,8 +1292,8 @@ function measureInPage({ selector }) {
     paths.set(element, path);
     return path;
   };
-  const clipOf = (element) => {
-    for (let at = element.parentElement; at !== null; at = at.parentElement) {
+  const clipOf = (element, from = element.parentElement) => {
+    for (let at = from; at !== null; at = at.parentElement) {
       const style = globalThis.getComputedStyle(at);
       const x = style.overflowX;
       if (x === 'auto' || x === 'scroll') return { kind: 'scroll' };
@@ -1315,9 +1315,11 @@ function measureInPage({ selector }) {
   };
   // ⚠ What of a box is on screen: cut to every part around it that clips or scrolls (an
   // ellipsis's whole line is wider than what shows; a row scrolled away shows nothing).
-  const shownOf = (element, box) => {
+  // ⚠ A run of words is cut by its own element too (`from` the element itself); a control by those
+  // around it only (its own overflow clips what is inside it, not itself).
+  const shownOf = (element, box, from = element.parentElement) => {
     let shown = { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
-    for (let at = element.parentElement; at !== null; at = at.parentElement) {
+    for (let at = from; at !== null; at = at.parentElement) {
       const style = globalThis.getComputedStyle(at);
       if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
         const clip = at.getBoundingClientRect();
@@ -1376,7 +1378,7 @@ function measureInPage({ selector }) {
     count += 1;
     for (const box of range.getClientRects()) {
       if (box.width < 1 || box.height < 1) continue;
-      const shown = shownOf(parent, box);
+      const shown = shownOf(parent, box, parent);
       if (shown.width < 1 || shown.height < 1) continue;
       boxes.push({
         kind: 'text',
@@ -1385,7 +1387,7 @@ function measureInPage({ selector }) {
         text: words.slice(0, 40),
         rect: rect(box),
         path: `${pathOf(parent)}#t${at}`,
-        clip: clipOf(parent),
+        clip: clipOf(parent, parent),
       });
     }
   }
@@ -3520,11 +3522,21 @@ async function appOverlap(win, ears) {
     });
     // ── The mixer ──
     await openPanel(win, 'mixer');
-    const mixer = await poll(
+    // ⚠ Made for the first time, its window takes longer; a key that missed is pressed again.
+    let mixer = await poll(
       () => regionPage(win, 'mixer'),
       (page) => page !== null,
-      15_000,
+      30_000,
     );
+    if (mixer === null) {
+      await closePanel(win, 'mixer');
+      await openPanel(win, 'mixer');
+      mixer = await poll(
+        () => regionPage(win, 'mixer'),
+        (page) => page !== null,
+        20_000,
+      );
+    }
     if (mixer !== null) {
       hearEverywhere(win, ears);
       await shows(mixer.getByTestId('region-mixer'), 'visible', 10_000);
@@ -3612,6 +3624,23 @@ async function rosterOverlap(win, ears) {
       check(`@shell.no-overlap: ${type}’s panel`, false, 'no track to put it on');
       continue;
     }
+    try {
+      await oneGenericPanel(win, ears, type, track);
+    } catch (error) {
+      check(
+        `@shell.no-overlap: ${type}’s panel`,
+        false,
+        `threw: ${message(error).split('\n')[0].slice(0, 160)}`,
+      );
+      await win.keyboard.press('Escape').catch(() => {});
+    }
+    await invoke(win, 'mixer_remove_track', { track }).catch(() => {});
+  }
+}
+
+/** One stock device's generic panel, on \`track\`: its names, and its overlaps in each theme. */
+async function oneGenericPanel(win, ears, type, track) {
+  {
     const card = await addDevice(win, track, type).catch(() => null);
     const page = card === null ? null : await editorRack(win, track, card.id, ears);
     const open = page !== null && (await exists(page, `device-open-${card.id}`));
@@ -3642,7 +3671,6 @@ async function rosterOverlap(win, ears) {
     } else {
       check(`@shell.no-overlap: ${type}’s panel`, false, 'its panel did not open');
     }
-    await invoke(win, 'mixer_remove_track', { track }).catch(() => {});
   }
 }
 
