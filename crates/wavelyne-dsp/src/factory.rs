@@ -86,6 +86,13 @@ pub const FILES: &[(&str, &str)] = &[
         "transient_shaper",
         include_str!("../presets/transient_shaper.toml"),
     ),
+    // ⛔ TASK-634's rest: three more, each preset heard through its own source's phrase.
+    ("program_eq", include_str!("../presets/program_eq.toml")),
+    (
+        "channel_strip",
+        include_str!("../presets/channel_strip.toml"),
+    ),
+    ("utility", include_str!("../presets/utility.toml")),
 ];
 
 /// What can be wrong with a library.

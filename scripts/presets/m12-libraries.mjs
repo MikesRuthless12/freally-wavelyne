@@ -4,8 +4,9 @@
  * § F-48; THE FLAGSHIP STANDARD rule 6: each device's library as large as its primary
  * reference's).
  *
- * Ten devices, one table each under `scripts/presets/m12/`: Wavelyne EQ, Resonance, Compressor,
- * Bus Compressor, Limiter, Multiband, De-Esser, Gate, Smart Gate and Transient Shaper. Every
+ * Thirteen devices, one table each under `scripts/presets/m12/`: Wavelyne EQ, Resonance,
+ * Compressor, Bus Compressor, Limiter, Multiband, De-Esser, Gate, Smart Gate and Transient Shaper;
+ * then Program EQ, Channel Strip and Utility (TASK-634's rest). Every
  * preset is a setting of the device's own controls, composed for a job a producer has (a kick
  * that needs its click, a harsh vocal, a drum bus that needs glue, a master for a streaming
  * service) and named by us. ⛔ None is a copy of another product's preset, by its settings or by
@@ -24,6 +25,12 @@
  *   3. `node scripts/presets/m12-libraries.mjs --level=<file>` folds each preset's measured
  *      distance from its target into its trim, and writes the libraries again;
  *   4. the gate (`tests/the_preset_gate.rs`) and `check-flagship-register.mjs`.
+ *
+ * ⛔ **A preset may name the phrase its job is for** (`phrase`: a strip's vocal preset in a
+ * library heard on the mix) and **a level change that is its job** (`level`, a utility's trim):
+ * both are written into its table and held by the gate (`crate::factory::gate`'s module note).
+ * The measure reports each preset's offset from its own target — its phrase's dry loudness,
+ * moved by its declared level — so the loop below needs nothing else for them.
  *
  * A trim is a level, never a sound: it moves only the table's level control, after everything
  * else the preset sets. ⛔ A trim that would leave its control's range is refused, never clamped —
@@ -46,15 +53,18 @@ import { DENYLIST, hitsIn, matchersOf } from '../check-clean-room.mjs';
 import { ROOT } from '../lib/files.mjs';
 
 import busCompressor from './m12/bus-compressor.mjs';
+import channelStrip from './m12/channel-strip.mjs';
 import compressor from './m12/compressor.mjs';
 import deEsser from './m12/de-esser.mjs';
 import eq from './m12/eq.mjs';
 import gate from './m12/gate.mjs';
 import limiter from './m12/limiter.mjs';
 import multiband from './m12/multiband.mjs';
+import programEq from './m12/program-eq.mjs';
 import resonance from './m12/resonance.mjs';
 import smartGate from './m12/smart-gate.mjs';
 import transientShaper from './m12/transient-shaper.mjs';
+import utility from './m12/utility.mjs';
 
 /** Every library this file writes. */
 export const LIBRARIES = [
@@ -68,6 +78,9 @@ export const LIBRARIES = [
   gate,
   smartGate,
   transientShaper,
+  programEq,
+  channelStrip,
+  utility,
 ];
 
 const PROVENANCE = 'code:wavelyne-authored';
@@ -111,6 +124,8 @@ function table(preset, set) {
   return [
     '[[preset]]',
     `name = ${JSON.stringify(preset.name)}`,
+    ...(preset.phrase ? [`phrase = ${JSON.stringify(preset.phrase)}`] : []),
+    ...(preset.level !== undefined ? [`level = ${value(preset.level)}`] : []),
     `tags = { type = ${list(asList(preset.kind))}, genre = ${list(asList(preset.genre))}, character = ${list(asList(preset.character))} }`,
     `macros = [${preset.macros.map((m) => `{ label = ${JSON.stringify(m.label)}, param = ${JSON.stringify(m.param)} }`).join(', ')}]`,
     `provenance = ${JSON.stringify(PROVENANCE)}`,
