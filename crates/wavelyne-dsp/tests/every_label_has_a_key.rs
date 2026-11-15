@@ -295,7 +295,18 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // the six Follow controls (Threshold, Response, Offset, Range, Rate, Hold), Volume
         // Attack, Release and Tension, Half Time Fade, Reverb Dry, Noise Mid and High Type, Curve
         // Bank Restart and Comb Spread (its Accent and Listen were already labels). Same fragment.
-        2_655,
+        // ⚠ +163 with Phase M13's C6 (TASK-646, 647, 652) — its 179, less the sixteen counted above
+        // (Stretch, Retrigger, Noise Follow, Drift, Grit, Era, Soft Clip, Varispeed, Echo Time, Mix
+        // Law, Stop Time, Crush Bits, Mod Rate, Mod Depth, Reverb Size and Reverb Decay): Wavelyne
+        // Pitch Delay's splice, offsets,
+        // routing, gate/duck, grains, stretch, morph, shapes, slots, compressor, Octave, the
+        // density and size sprays, Size Lock, Grain Mix and Offset Lock (26);
+        // Wavelyne Lo-Fi's six modules, finishing section and echo (73); Wavelyne Stutter's
+        // sequencer, nineteen lanes and Scratch Position (80). Translated in the fragment
+        // `m13-pitchdelay-lofi-stutter.json`, merged by the coordinator. (Stretch, Retrigger,
+        // Compressor, Hum, Drift, Grit, Era, Soft Clip, Varispeed, Echo Time, Mix Law, Stop Time and
+        // Mod Depth are also in other builders' fragments: thirteen shared keys.)
+        2_818,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

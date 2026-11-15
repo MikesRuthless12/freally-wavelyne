@@ -55,7 +55,7 @@ use std::sync::Arc;
 use wavelyne_wavetable::event::{EventBuffer, NoteEvent, TimedEvent, Transport, MAX_EVENTS};
 use wavelyne_wavetable::mixer::{Bus, EffectChain, EmptyChain};
 use wavelyne_wavetable::modulation::ModData;
-use wavelyne_wavetable::note_stage::Sequencer;
+use wavelyne_wavetable::note_stage::NoteSequencer;
 use wavelyne_wavetable::osc::KindId;
 use wavelyne_wavetable::params::modulation;
 use wavelyne_wavetable::state::rack::{Rack, SOURCES, SOURCE_MOD_WHEEL, SOURCE_PRESSURE};
@@ -371,7 +371,7 @@ impl StockDevice for Wavetable {
             .engine
             .note_stage_mut()
             .as_any_mut()
-            .downcast_mut::<Sequencer>()
+            .downcast_mut::<NoteSequencer>()
         {
             stage.set_patterns(read.arpeggios);
             drop(stage.set_clips(read.clips));

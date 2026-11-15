@@ -7,7 +7,7 @@
 //! grid; it writes into a bounded buffer and says when it ran out of room
 //! ([`crate::event::EventBuffer::overflowed`]).
 //!
-//! ## [`Sequencer`] — the synth's own, three stages in a row
+//! ## [`NoteSequencer`] — the synth's own, three stages in a row
 //!
 //! 1. **The keyboard** ([`keyboard`]): the twelve keys of the *Key Switch Octave* pick the
 //!    pattern and the clip (and sound nothing); every other key is moved by the *Transpose* and,
@@ -307,8 +307,12 @@ impl Choice {
 }
 
 /// ⛔⛔ **The synth's note stage**: the keyboard, the clip sequencer and the arpeggiator.
+///
+/// ⚠ Not Handscore's `Sequencer` (`scripts/one-clock.test.mjs`, TASK-366): it keeps no time of
+/// its own — its [`clock::Clock`] is the transport's, anchored to the host's playhead and
+/// counting frames from there, as `wavelyne_dsp::devices::note`'s step clock does.
 #[derive(Clone, Debug)]
-pub struct Sequencer {
+pub struct NoteSequencer {
     /// The beat clock.
     clock: clock::Clock,
     /// Per played key, the note it became.
@@ -335,7 +339,7 @@ pub struct Sequencer {
     bank: Clips,
 }
 
-impl Default for Sequencer {
+impl Default for NoteSequencer {
     fn default() -> Self {
         Self {
             clock: clock::Clock::default(),
@@ -354,7 +358,7 @@ impl Default for Sequencer {
     }
 }
 
-impl Sequencer {
+impl NoteSequencer {
     /// ⛔ The arpeggiator's bank. Off the audio thread.
     pub fn set_patterns(&mut self, patterns: Arpeggios) {
         self.patterns = patterns;
@@ -471,7 +475,7 @@ fn copy(from: &EventBuffer, to: &mut EventBuffer) {
     }
 }
 
-impl NoteStage for Sequencer {
+impl NoteStage for NoteSequencer {
     fn prepare(&mut self, _rate: f64, _max_block: usize) {
         self.reset();
     }

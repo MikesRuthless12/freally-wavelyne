@@ -29,6 +29,10 @@ mod test_util;
 pub(crate) use chorus::Chorus;
 pub(crate) use flanger::Flanger;
 pub(crate) use pitch_delay::PitchDelay;
+/// ⛔ The pitch delay's shared parts (TASK-646): the transport's beat clock, the splice engine
+/// (the one `Wavelyne Lo-Fi`'s echo and `Wavelyne Stutter`'s pitch lane use), and a hosted
+/// Wavelyne device (a slot, a lane).
+pub(crate) use pitch_delay::{reading, BeatClock, Hosted, SpliceSettings, Splicer};
 pub(crate) use tape_echo::TapeEcho;
 
 use crate::delay::MAX_BUCKET_STAGES;

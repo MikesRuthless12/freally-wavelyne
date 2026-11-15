@@ -714,6 +714,12 @@ impl DampedComb {
         self.feedback = feedback.clamp(-0.999, 0.999);
     }
 
+    /// ⛔ **Move the delay, keeping the line** — `Wavelyne Stutter`'s tuned lane tunes its combs
+    /// to a chord (TASK-652). ⚠ Clamped to the line it was built with, which never grows.
+    pub fn set_delay(&mut self, delay: f64) {
+        self.delay = delay.clamp(0.0, self.line.max_delay());
+    }
+
     /// Move the damping corner.
     pub fn set_damping(&mut self, damping_hz: f64, sample_rate: f64) {
         self.damping.set_frequency(damping_hz, sample_rate);

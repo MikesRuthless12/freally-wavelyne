@@ -147,13 +147,15 @@ const JOBS: &[(&str, Job)] = &[
     ("filter", Job::Matched),
     ("voice_changer", Job::Matched),
     ("shaper", Job::Matched),
+    // ⛔ Wavelyne Lo-Fi and Wavelyne Stutter gained an output of their own (TASK-647, TASK-652):
+    // matched in level, no longer left to taste.
+    ("lo_fi", Job::Matched),
+    ("stutter", Job::Matched),
     // Matters of taste, with no level of their own to match: nothing to measure.
     ("granular_wash", Job::Taste),
     ("chorus", Job::Taste),
     ("midi_modulator", Job::Taste),
     ("harmony", Job::Taste),
-    ("stutter", Job::Taste),
-    ("lo_fi", Job::Taste),
     ("resonator", Job::Taste),
     ("transient_split", Job::Taste),
     ("resynth", Job::Taste),

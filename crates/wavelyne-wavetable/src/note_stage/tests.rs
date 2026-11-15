@@ -68,7 +68,7 @@ fn steady(frame: u64) -> Transport {
 /// ⛔ Run the stage over `script` (sorted, absolute frames) for `frames`, in blocks of `block`;
 /// every event out, at its absolute frame.
 fn run(
-    stage: &mut Sequencer,
+    stage: &mut NoteSequencer,
     params: &[f64],
     script: &[At],
     frames: u64,
@@ -176,7 +176,7 @@ fn at_its_defaults_the_stage_is_a_wire() {
         (40, NoteEvent::AllOff),
     ];
     for block in [1, 7, 64] {
-        let mut stage = Sequencer::default();
+        let mut stage = NoteSequencer::default();
         let out = run(&mut stage, &controls(&[]), &script, 64, block, &steady);
         assert_eq!(out, script, "block {block}");
     }
@@ -231,7 +231,7 @@ fn the_arp_lands_on_the_song_grid_at_every_block_size_and_through_tempo_changes(
         .collect();
     let mut first = None;
     for block in [32, 64, 100, 480, 500, 1] {
-        let mut stage = Sequencer::default();
+        let mut stage = NoteSequencer::default();
         let out = run(&mut stage, &params, &script, 144_000, block, &host);
         assert_eq!(ons(&out), expected, "block {block}");
         // Each Off half a step after its On, on the tempo of its moment.
@@ -265,7 +265,7 @@ fn a_locate_moves_the_pattern_with_the_song_and_back_onto_its_grid() {
             ..steady(frame)
         }
     };
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     let out = run(
         &mut stage,
         &arp(&[(s(seq::ARP_RESTART), 0.0)]),
@@ -285,14 +285,14 @@ fn a_locate_moves_the_pattern_with_the_song_and_back_onto_its_grid() {
 #[test]
 fn a_new_chord_starts_the_pattern_at_the_key_and_never_waits_for_the_grid() {
     let script = chord(10_000, 60_000, &[60, 64]);
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     let out = run(&mut stage, &arp(&[]), &script, 60_000, 256, &steady);
     let got = ons(&out);
     assert_eq!(got[0], (10_000, 60));
     assert_eq!(got[1], (16_000, 64));
     assert_eq!(got[2], (22_000, 60));
     // Never: the first step waits for the next sixteenth.
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     let out = run(
         &mut stage,
         &arp(&[(s(seq::ARP_RESTART), 0.0)]),
@@ -312,7 +312,7 @@ fn every_order_plays_the_chord_its_own_way() {
     let order = |mode: usize, changes: &[(usize, f64)]| -> Vec<u8> {
         let mut all = vec![(s(seq::ARP_MODE), mode as f64)];
         all.extend_from_slice(changes);
-        let mut stage = Sequencer::default();
+        let mut stage = NoteSequencer::default();
         let out = run(&mut stage, &arp(&all), &script, 6_000 * 12, 512, &steady);
         assert_balanced(&out);
         notes(&out)
@@ -384,7 +384,7 @@ fn every_order_plays_the_chord_its_own_way() {
 #[test]
 fn a_pattern_rests_ties_accents_and_runs_its_lanes_against_each_other() {
     // Rhythm: note, rest, note, tie (four steps); velocity over three steps; octave over two.
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     let mut bank = Arpeggios::default();
     bank.patterns[3] = Pattern::default()
         .with(
@@ -453,7 +453,7 @@ fn latch_keeps_the_chord_until_a_new_one_and_all_off_lets_everything_go() {
         off(31_000, 62),
         (60_000, NoteEvent::AllOff),
     ];
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     let out = run(
         &mut stage,
         &arp(&[(s(seq::ARP_LATCH), 1.0)]),
@@ -481,7 +481,7 @@ fn latch_keeps_the_chord_until_a_new_one_and_all_off_lets_everything_go() {
 fn chance_and_the_random_orders_come_from_the_seed() {
     let script = chord(0, 500_000, &[60, 62, 64, 65, 67]);
     let play = |seed: u64| {
-        let mut stage = Sequencer::default();
+        let mut stage = NoteSequencer::default();
         let transport = move |frame: u64| Transport {
             seed,
             ..steady(frame)
@@ -500,7 +500,7 @@ fn chance_and_the_random_orders_come_from_the_seed() {
 fn velocity_moves_toward_its_target_and_a_fixed_one_holds() {
     let script = chord(0, 500_000, &[60]);
     let velocities = |mode: f64| -> Vec<f32> {
-        let mut stage = Sequencer::default();
+        let mut stage = NoteSequencer::default();
         let params = arp(&[
             (s(seq::ARP_VELOCITY_MODE), mode),
             (s(seq::ARP_VELOCITY), 20.0),
@@ -524,7 +524,7 @@ fn velocity_moves_toward_its_target_and_a_fixed_one_holds() {
 
 #[test]
 fn swing_pushes_every_second_sixteenth_late() {
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     let params = arp(&[
         (s(seq::ARP_RESTART), 0.0),
         (t(tuning::SWING), 50.0),
@@ -556,7 +556,7 @@ fn the_arp_takes_only_its_keys_and_velocities_and_the_rest_play_as_they_are() {
         off(20_000, 64),
         off(20_000, 67),
     ];
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     let out = run(&mut stage, &params, &script, 24_000, 512, &steady);
     let played = ons(&out);
     assert!(played.contains(&(0, 48)));
@@ -586,7 +586,7 @@ fn the_keyboard_transposes_snaps_and_lets_go_of_what_it_started() {
         off(5, 60),
         off(6, 64),
     ];
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     let out = run(&mut stage, &params, &script, 16, 16, &steady);
     assert_eq!(notes(&out), [62, 67]);
     assert!(out.contains(&(
@@ -598,7 +598,7 @@ fn the_keyboard_transposes_snaps_and_lets_go_of_what_it_started() {
     )));
     // The transpose moved while a key was down: it still lets go of the note it started.
     let mut moved = params.clone();
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     let first = run(&mut stage, &params, &[on(0, 60, 0.8)], 8, 8, &steady);
     assert_eq!(notes(&first), [62]);
     moved[t(tuning::TRANSPOSE)] = 7.0;
@@ -612,7 +612,7 @@ fn the_keyboard_transposes_snaps_and_lets_go_of_what_it_started() {
     )));
     // Snapping only the pattern notes leaves the played ones alone.
     let pattern_only = controls(&[(t(tuning::SCALE), 0.0), (t(tuning::SCALE_SNAP), 2.0)]);
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     assert_eq!(
         notes(&run(
             &mut stage,
@@ -653,7 +653,7 @@ fn clip_controls(changes: &[(usize, f64)]) -> Vec<f64> {
 
 #[test]
 fn a_clip_plays_moved_by_its_key_on_the_song_grid_and_loops() {
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bar_clip()));
     // Key D4 (62): two above the root, at frame 1,000.
     let script = vec![on(1_000, 62, 1.0), off(200_000, 62)];
@@ -684,7 +684,7 @@ fn a_clip_plays_moved_by_its_key_on_the_song_grid_and_loops() {
         assert_balanced(&out);
     }
     // A launch on the next beat; played once (no loop); a half-speed rate.
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bar_clip()));
     let params = clip_controls(&[
         (s(seq::CLIP_LAUNCH), 3.0),
@@ -711,7 +711,7 @@ fn a_clip_swings_with_the_keyboard_and_starts_on_its_key() {
     )
     .expect("a clip");
     let params = clip_controls(&[(t(tuning::SWING), 50.0)]);
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bank.clone()));
     let out = run(
         &mut stage,
@@ -733,7 +733,7 @@ fn a_clip_swings_with_the_keyboard_and_starts_on_its_key() {
     );
     assert_balanced(&out);
     // A key struck between the lines: the clip's first note on the key, to the sample.
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bank));
     let out = run(
         &mut stage,
@@ -749,7 +749,7 @@ fn a_clip_swings_with_the_keyboard_and_starts_on_its_key() {
 #[test]
 fn a_released_key_stops_its_clip_unless_asked_not_to_and_poly_plays_one_per_key() {
     let script = vec![on(0, 60, 1.0), off(30_000, 60)];
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bar_clip()));
     let stopped = run(
         &mut stage,
@@ -761,7 +761,7 @@ fn a_released_key_stops_its_clip_unless_asked_not_to_and_poly_plays_one_per_key(
     );
     assert_eq!(notes(&stopped), [60, 64]);
     assert_balanced(&stopped);
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bar_clip()));
     let carried = run(
         &mut stage,
@@ -779,7 +779,7 @@ fn a_released_key_stops_its_clip_unless_asked_not_to_and_poly_plays_one_per_key(
         off(30_000, 60),
         off(30_000, 67),
     ];
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bar_clip()));
     let poly = run(
         &mut stage,
@@ -797,7 +797,7 @@ fn a_released_key_stops_its_clip_unless_asked_not_to_and_poly_plays_one_per_key(
 
 #[test]
 fn the_key_switch_picks_the_clip_and_sounds_nothing() {
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bar_clip()));
     // The switch octave C0 (notes 12 to 23): F0 (17) picks clip six.
     let params = clip_controls(&[(s(seq::KEY_SWITCH), 2.0)]);
@@ -828,7 +828,7 @@ fn a_random_slice_replays_from_the_same_seed() {
         .collect();
     long.clips[0] = Clip::new(8 * TICKS_PER_BEAT, notes_in).expect("a clip");
     let play = |seed: u64, playback: f64| {
-        let mut stage = Sequencer::default();
+        let mut stage = NoteSequencer::default();
         drop(stage.set_clips(long.clone()));
         let transport = move |frame: u64| Transport {
             seed,
@@ -851,7 +851,7 @@ fn a_random_slice_replays_from_the_same_seed() {
 
 #[test]
 fn a_clip_can_be_arpeggiated_and_everything_is_let_up() {
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bar_clip()));
     let params = controls(&[
         (s(seq::CLIPS), 1.0),
@@ -871,7 +871,7 @@ fn a_clip_can_be_arpeggiated_and_everything_is_let_up() {
     assert!(played.contains(&60) && played.contains(&72) && played.contains(&76));
     assert_balanced(&out);
     // Switched off mid-note, both let everything up.
-    let mut stage = Sequencer::default();
+    let mut stage = NoteSequencer::default();
     drop(stage.set_clips(bar_clip()));
     let mut out = run(&mut stage, &params, &[on(0, 60, 1.0)], 7_000, 200, &steady);
     let quiet = controls(&[]);
@@ -901,7 +901,7 @@ fn a_long_busy_run_never_strands_a_note() {
     }
     script.sort_by_key(|(frame, _)| *frame);
     for mode in 0..16 {
-        let mut stage = Sequencer::default();
+        let mut stage = NoteSequencer::default();
         stage.set_patterns(bank);
         drop(stage.set_clips(bar_clip()));
         let params = controls(&[

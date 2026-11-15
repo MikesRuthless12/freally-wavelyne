@@ -28,7 +28,7 @@ use crate::mixer::{Alignment, Bus, EffectChain, EmptyChain};
 use crate::modulation::bank::{uses_of, EngineModulation};
 use crate::modulation::{chaos, Matrix, ModData};
 use crate::noise::{self, Bank};
-use crate::note_stage::{NoteStage, Sequencer};
+use crate::note_stage::{NoteSequencer, NoteStage};
 use crate::osc::noise::NoisePlayer;
 use crate::osc::wavetable::WavetableOsc;
 use crate::osc::{self, KindId, OscKind};
@@ -198,7 +198,7 @@ impl Engine {
                 Box::new(EmptyChain),
             ],
             alignment: Alignment::default(),
-            stage: Box::new(Sequencer::default()),
+            stage: Box::new(NoteSequencer::default()),
             piece: EventBuffer::default(),
             staged: EventBuffer::default(),
             matrix: Matrix::default(),
