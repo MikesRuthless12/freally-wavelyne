@@ -183,14 +183,19 @@ export async function unblock(path: string): Promise<void> {
   absorbPlugins(await callBackend<PluginsState>('plugins_unblock', { path }));
 }
 
-/** Read the rack for one track. */
-export async function refreshRack(track: string | null): Promise<void> {
+/**
+ * Read the rack for one track. ⚠ Answers the rack it landed — `undefined` when nothing answered
+ * — so a caller can act on what the backend said rather than on whatever the store holds by the
+ * time it looks (the open panel's follow, `followRackAndPanel`). ⚠ A track the project no longer
+ * has answers an empty rack whose `track` is `null`: `wavelyne_app::plugins::rack` never refuses.
+ */
+export async function refreshRack(track: string | null): Promise<RackView | undefined> {
   if (track === null) {
     useRack.setState({ view: EMPTY_RACK, refusal: undefined });
-    return;
+    return EMPTY_RACK;
   }
   const view = await callBackend<RackView>('device_rack', { track });
-  if (view === undefined) return;
+  if (view === undefined) return undefined;
   // ⛔ **The producer's own collapse choice survives a refresh.** `view.collapsed`
   // is Rust's *suggestion* — "this rack is long enough to fold" — and it is
   // recomputed on every read. Re-seeding from it meant a rack you had expanded
@@ -205,6 +210,7 @@ export async function refreshRack(track: string | null): Promise<void> {
     collapsed: sameTrack ? useRack.getState().collapsed : view.collapsed,
     refusal: undefined,
   });
+  return view;
 }
 
 /**

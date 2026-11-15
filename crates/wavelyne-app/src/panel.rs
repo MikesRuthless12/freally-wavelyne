@@ -1135,6 +1135,40 @@ mod tests {
         }
     }
 
+    /// ⛔⛔ **EVERY DEVICE THAT DECLARES AN EQ CURVE CARRIES ONE ON ITS PANEL** — the M12–M14
+    /// release-window probe (2026-11-14). ▶ `Wavelyne Filter` declared `Visual::EqCurve` and
+    /// had no `curve_db_at`, so its panel carried no curve and its card drew nothing: no curve,
+    /// and no live spectrum either, which is drawn into the curve's own axes. ⚠ The whole
+    /// roster, so the next device to declare one without answering for it is caught here.
+    #[test]
+    fn every_device_that_declares_an_eq_curve_carries_one() {
+        let declared: Vec<&str> = wavelyne_dsp::registry::ALL
+            .iter()
+            .filter(|spec| {
+                spec.status == wavelyne_dsp::device::Status::Built
+                    && spec.face.visual == wavelyne_dsp::face::Visual::EqCurve
+            })
+            .map(|spec| spec.type_id)
+            .collect();
+        assert!(
+            declared.contains(&"filter"),
+            "Wavelyne Filter no longer declares an EQ curve, so this gate is watching the wrong devices"
+        );
+        for id in declared {
+            let Some(view) = device_panel_at(&stock(id)) else {
+                panic!("{id} built no panel")
+            };
+            assert!(
+                !view.curve.is_empty(),
+                "⛔ {id} declares an EQ curve and its panel carried none — its card draws no curve and no live spectrum"
+            );
+            assert!(
+                view.curve.iter().all(|point| point.db.is_finite()),
+                "{id}'s curve has a point that is not a number"
+            );
+        }
+    }
+
     /// ⚠ **The negative control.** Without it the gate above passes on a panel
     /// that attaches a curve to everything, which is the "picture of the panel"
     /// § 3.5 forbids arriving by a different door.

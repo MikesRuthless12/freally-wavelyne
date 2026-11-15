@@ -21,7 +21,7 @@
  * detail. Four bytes at frame rate; the detail once per change.
  */
 
-import { refreshOpenDevicePanel } from '../components/devices/openPanel';
+import { followRackAndPanel } from '../components/devices/openPanel';
 import { openEditorFor } from '../components/editors/routing';
 
 import { readAttention, type Attention, type OpenedClip } from './across';
@@ -31,7 +31,6 @@ import { watchExporting } from './exporting';
 import { closeEditor, refreshOpenEditors } from './editor';
 import { onSnapshot, watchMeters } from './meters';
 import { useMixer } from './mixer';
-import { refreshRack } from './plugins';
 import { detachPanel, takePanelMask, usePanels, watchPanelVisibility } from './panels';
 import { rereadPreferences, type DetachableId } from './preferences';
 import { refreshArrangement } from './arrangement';
@@ -129,16 +128,19 @@ export function connectWindows(region: DetachableId | undefined): () => void {
       // reads the clips only when their revision moved — see its note.
       void Promise.allSettled([
         refreshArrangement(),
-        // ⛔ **And the device rack** — Phase 6. It is not part of `SeamState`: a
-        // rack is one track's chain and pushing it into every answer would put
-        // a device list on every fader move. ⚠ But an edit it does not hear
-        // about is a card for a device that is no longer there — press Ctrl+Z
-        // after adding a plugin and Bypass would then send a `DeviceId` the
-        // project does not have, which the seam refuses and `callBackend`
-        // swallows, so the button silently does nothing.
-        refreshRack(useMixer.getState().selected),
         // ⛔ **And whatever is open** — IT1. Another window's edit is a path
         // this window's editors did not take.
+        //
+        // ⛔ **The device rack is in it** — Phase 6. It is not part of
+        // `SeamState`: a rack is one track's chain and pushing it into every
+        // answer would put a device list on every fader move. ⚠ But an edit it
+        // does not hear about is a card for a device that is no longer there —
+        // press Ctrl+Z after adding a plugin and Bypass would then send a
+        // `DeviceId` the project does not have, which the seam refuses and
+        // `callBackend` swallows, so the button silently does nothing. ⛔ It was
+        // read HERE, beside the open panel's re-read, so the panel asked about a
+        // track the same change had taken away (the M12–M14 probe): the follow
+        // now reads the rack first and the panel against it.
         followTheProject(),
       ]).then(() => {
         if (refreshingFor === target) refreshingFor = -1;
@@ -195,11 +197,17 @@ export function connectWindows(region: DetachableId | undefined): () => void {
 }
 
 /**
- * ⛔ **Re-reads every editor and panel that is open** — both no-ops when
- * nothing is. See the note where it is registered.
+ * ⛔ **Re-reads every editor that is open, the selected track's rack, and the
+ * device panel open on it** — the editors and the panel no-ops when nothing is.
+ * See the note where it is registered.
+ *
+ * ⛔⛔ **The rack before the panel** (the M12–M14 probe, 2026-11-14): a panel
+ * whose track or device went is closed without being asked about —
+ * `followRackAndPanel`. ⚠ Exported for its test (`gonetrack.test.tsx`), which
+ * registers it as this file does.
  */
-async function followTheProject(): Promise<void> {
-  await Promise.allSettled([refreshOpenEditors(), refreshOpenDevicePanel()]);
+export async function followTheProject(): Promise<void> {
+  await Promise.allSettled([refreshOpenEditors(), followRackAndPanel()]);
 }
 
 /**

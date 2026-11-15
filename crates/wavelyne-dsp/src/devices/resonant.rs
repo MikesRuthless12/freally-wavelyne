@@ -39,6 +39,7 @@
 //! moves, and at 1 kHz a resonant filter sounds 28 cents higher than it used to
 //! — where its panel always said it was.
 
+use crate::complex::Complex;
 use crate::delay::DelayLine;
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::drive_character::{Character, DriveStage};
@@ -200,6 +201,20 @@ impl FilterShape {
             Self::LowPass | Self::BandPass | Self::HighPass | Self::Notch
         )
     }
+
+    /// The state-variable core's shape for it.
+    const fn svf(self) -> Shape {
+        match self {
+            Self::LowPass => Shape::LowPass,
+            Self::BandPass => Shape::BandPass,
+            Self::HighPass => Shape::HighPass,
+            Self::Notch => Shape::Notch,
+            Self::Bell => Shape::Bell,
+            Self::LowShelf => Shape::LowShelf,
+            Self::HighShelf => Shape::HighShelf,
+            Self::AllPass => Shape::AllPass,
+        }
+    }
 }
 
 /// ⛔ Filter 1's Shape selector: `Mode` (the old control's four) and the four
@@ -280,6 +295,152 @@ fn self_oscillation_gain(poles: usize) -> f64 {
     #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
     let count = poles as i32;
     1.0 / per_pole.cos().powi(count)
+}
+
+/// ⛔ **How a ladder style saturates and feeds back** — one table, read by the ladder
+/// ([`Core::ladder`]) and by the curve it draws ([`ladder_response`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Voice {
+    /// The feedback round the loop.
+    feedback_gain: f64,
+    /// The saturator's offset (a biased style's asymmetry).
+    bias: f64,
+    /// How much of the passband loss the feedback costs is put back.
+    compensation: f64,
+    /// The saturator in the loop.
+    curve: Curve,
+    /// Each stage's clip, for the styles that saturate per stage.
+    stage_clip: Option<f64>,
+    /// The style's own push into the loop, put back down after.
+    pre: f64,
+}
+
+impl Voice {
+    /// ⚠ Whether its saturator is the anti-aliased one, which reads half a sample late — every
+    /// unbiased style, and the old diode; a biased new style's plain curve does not.
+    fn anti_aliased(&self, style: Style) -> bool {
+        style == Style::Diode || self.bias == 0.0
+    }
+}
+
+/// ⛔ **A ladder style's voice** at `resonance` and `poles`.
+fn ladder_voice(style: Style, resonance: f64, poles: usize) -> Voice {
+    let (feedback_gain, bias, compensation, curve, stage_clip, pre) = match style {
+        // ⛔ The two the filter always had, at their old feedback laws —
+        // the ladder's with a lift in its top fifth (`0.2·r⁸`: +0.03 at
+        // 80 %, +0.2 at 100 %), so that at full resonance it SINGS rather
+        // than balancing on the edge of oscillation (TASK-645).
+        Style::Ladder => (
+            0.2f64.mul_add(resonance.powi(8), resonance * 4.0),
+            0.0,
+            0.5,
+            Curve::Tanh,
+            None,
+            1.0,
+        ),
+        Style::Diode => (resonance * 4.5, 0.15, 0.5, Curve::Tanh, Some(1.5), 1.0),
+        Style::Overdrive => (
+            resonance * self_oscillation_gain(poles) * 1.05,
+            0.08,
+            0.5,
+            Curve::Tanh,
+            Some(1.2),
+            3.0,
+        ),
+        Style::Whistle => (
+            resonance * self_oscillation_gain(poles) * 1.12,
+            0.0,
+            0.5,
+            Curve::HardClip,
+            None,
+            1.4,
+        ),
+        Style::LowGrowl => (
+            resonance * self_oscillation_gain(poles) * 1.1,
+            0.0,
+            0.9,
+            Curve::Cubic,
+            None,
+            1.6,
+        ),
+        Style::Wild => (
+            resonance * self_oscillation_gain(poles) * 1.25,
+            0.2,
+            0.5,
+            Curve::Fold,
+            Some(1.0),
+            2.5,
+        ),
+        Style::Warm => (
+            resonance * self_oscillation_gain(poles) * 1.05,
+            0.0,
+            0.5,
+            Curve::Tanh,
+            None,
+            2.0,
+        ),
+        _ => (
+            resonance * self_oscillation_gain(poles) * 1.02,
+            0.0,
+            0.5,
+            Curve::Arctan,
+            None,
+            1.3,
+        ),
+    };
+    Voice {
+        feedback_gain,
+        bias,
+        compensation,
+        curve,
+        stage_clip,
+        pre,
+    }
+}
+
+/// ⛔ **How the state-variable path cascades a filter**: its poles, its two-pole sections and
+/// whether a one-pole goes first (an odd slope). ⚠ The old state variable was one section
+/// whatever the Slope said; the old filter keeps it so.
+fn cascade(slot: &Slot) -> (usize, usize, bool) {
+    let poles = if slot.legacy && slot.style == Style::StateVariable {
+        2
+    } else {
+        slot.poles.max(1)
+    };
+    let pairs = (poles / 2).max(usize::from(!slot.shape.classic()));
+    let odd = poles % 2 == 1 && slot.shape.classic();
+    let sections = pairs.clamp(if odd { 0 } else { 1 }, MAX_POLES / 2);
+    (poles, sections, odd)
+}
+
+/// ⛔ **A state-variable section's Q**: the resonance's on the last, a Butterworth pair's on the
+/// others; a bell's and the shelves' width from the slope.
+fn section_q(slot: &Slot, poles: usize, resonance: f64, last: bool) -> f64 {
+    const WIDTH_Q: [f64; 9] = [0.4, 0.7, 1.0, 1.4, 1.4, 2.5, 2.5, 4.0, 4.0];
+    if !last {
+        return core::f64::consts::FRAC_1_SQRT_2;
+    }
+    match slot.shape {
+        FilterShape::Bell | FilterShape::LowShelf | FilterShape::HighShelf => {
+            WIDTH_Q[poles.min(WIDTH_Q.len() - 1)]
+        }
+        _ => match slot.style {
+            // ⚠ The old state variable's law, kept to the bit: 0.5 to
+            // 12.5.
+            Style::StateVariable => 0.5 + resonance * 12.0,
+            Style::Creamy => resonance.mul_add(5.5, 0.5),
+            _ => resonance.mul_add(10.0, 0.6),
+        },
+    }
+}
+
+/// ⛔ How much of a ringing state variable's saturated band is added back: Creamy's softer.
+fn ringing_share(style: Style) -> f64 {
+    if style == Style::Creamy {
+        0.15
+    } else {
+        0.2
+    }
 }
 
 /// ⛔ **One filter's settings, resolved for a block.**
@@ -384,43 +545,8 @@ impl Core {
             input
         };
         let gain_db = (resonance - 0.5) * 48.0;
-        // ⚠ The old state variable was one section whatever the Slope said; the
-        // old filter keeps it so.
-        let poles = if slot.legacy && slot.style == Style::StateVariable {
-            2
-        } else {
-            slot.poles.max(1)
-        };
-        let pairs = (poles / 2).max(usize::from(!slot.shape.classic()));
-        let odd = poles % 2 == 1 && slot.shape.classic();
-        let width_q = [0.4, 0.7, 1.0, 1.4, 1.4, 2.5, 2.5, 4.0, 4.0];
-        let q_for = |last: bool| -> f64 {
-            if !last {
-                return core::f64::consts::FRAC_1_SQRT_2;
-            }
-            match slot.shape {
-                FilterShape::Bell | FilterShape::LowShelf | FilterShape::HighShelf => {
-                    width_q[poles.min(width_q.len() - 1)]
-                }
-                _ => match slot.style {
-                    // ⚠ The old state variable's law, kept to the bit: 0.5 to
-                    // 12.5.
-                    Style::StateVariable => 0.5 + resonance * 12.0,
-                    Style::Creamy => resonance.mul_add(5.5, 0.5),
-                    _ => resonance.mul_add(10.0, 0.6),
-                },
-            }
-        };
-        let shape = match slot.shape {
-            FilterShape::LowPass => Shape::LowPass,
-            FilterShape::BandPass => Shape::BandPass,
-            FilterShape::HighPass => Shape::HighPass,
-            FilterShape::Notch => Shape::Notch,
-            FilterShape::Bell => Shape::Bell,
-            FilterShape::LowShelf => Shape::LowShelf,
-            FilterShape::HighShelf => Shape::HighShelf,
-            FilterShape::AllPass => Shape::AllPass,
-        };
+        let (poles, sections, odd) = cascade(slot);
+        let shape = slot.shape.svf();
         let mut signal = driven;
         if odd {
             // ⚠ A trapezoidal one-pole for the odd half-section.
@@ -434,7 +560,6 @@ impl Core {
                 low
             };
         }
-        let sections = pairs.clamp(if odd { 0 } else { 1 }, MAX_POLES / 2);
         for at in 0..sections {
             let last = at + 1 == sections;
             let section = &mut self.sections[at];
@@ -446,7 +571,7 @@ impl Core {
                         Shape::AllPass
                     },
                     freq_hz: freq,
-                    q: q_for(last),
+                    q: section_q(slot, poles, resonance, last),
                     gain_db,
                 },
                 rate,
@@ -460,11 +585,7 @@ impl Core {
                     self.shaper = Shaper::new(Curve::Tanh);
                 }
                 let Taps { low, band, high } = section.process_taps(signal);
-                let share = if slot.style == Style::Creamy {
-                    0.15
-                } else {
-                    0.2
-                };
+                let share = ringing_share(slot.style);
                 let resonant = self.shaper.process(band * resonance);
                 signal = match slot.shape {
                     FilterShape::BandPass => band + resonant * share,
@@ -487,75 +608,21 @@ impl Core {
         // naive Euler update puts its corner at the wrong place — at 1 kHz near
         // 500, so a four-pole ladder set to 1 kHz was 24 dB down on its own
         // cutoff and resonance read as "did nothing".
-        let (feedback_gain, bias, compensation, curve, stage_clip, pre) = match slot.style {
-            // ⛔ The two the filter always had, at their old feedback laws —
-            // the ladder's with a lift in its top fifth (`0.2·r⁸`: +0.03 at
-            // 80 %, +0.2 at 100 %), so that at full resonance it SINGS rather
-            // than balancing on the edge of oscillation (TASK-645).
-            Style::Ladder => (
-                0.2f64.mul_add(resonance.powi(8), resonance * 4.0),
-                0.0,
-                0.5,
-                Curve::Tanh,
-                None,
-                1.0,
-            ),
-            Style::Diode => (resonance * 4.5, 0.15, 0.5, Curve::Tanh, Some(1.5), 1.0),
-            Style::Overdrive => (
-                resonance * self_oscillation_gain(poles) * 1.05,
-                0.08,
-                0.5,
-                Curve::Tanh,
-                Some(1.2),
-                3.0,
-            ),
-            Style::Whistle => (
-                resonance * self_oscillation_gain(poles) * 1.12,
-                0.0,
-                0.5,
-                Curve::HardClip,
-                None,
-                1.4,
-            ),
-            Style::LowGrowl => (
-                resonance * self_oscillation_gain(poles) * 1.1,
-                0.0,
-                0.9,
-                Curve::Cubic,
-                None,
-                1.6,
-            ),
-            Style::Wild => (
-                resonance * self_oscillation_gain(poles) * 1.25,
-                0.2,
-                0.5,
-                Curve::Fold,
-                Some(1.0),
-                2.5,
-            ),
-            Style::Warm => (
-                resonance * self_oscillation_gain(poles) * 1.05,
-                0.0,
-                0.5,
-                Curve::Tanh,
-                None,
-                2.0,
-            ),
-            _ => (
-                resonance * self_oscillation_gain(poles) * 1.02,
-                0.0,
-                0.5,
-                Curve::Arctan,
-                None,
-                1.3,
-            ),
-        };
+        let voice = ladder_voice(slot.style, resonance, poles);
+        let Voice {
+            feedback_gain,
+            bias,
+            compensation,
+            curve,
+            stage_clip,
+            pre,
+        } = voice;
         if self.shaper.curve() != curve {
             self.shaper = Shaper::new(curve);
         }
         // ⚠ The anti-aliased shaper reads half a sample late; a biased new
         // style's plain curve does not (see `fed` below).
-        let anti_aliased = slot.style == Style::Diode || bias == 0.0;
+        let anti_aliased = voice.anti_aliased(slot.style);
         let g = tuned_gain(freq, rate, poles, if anti_aliased { 1.0 } else { 0.5 });
         let one_pole = g / (1.0 + g);
         // ⚠ The style's own push, put back down, so a style is a character and
@@ -1206,6 +1273,327 @@ impl Filter {
     }
 }
 
+// ─── The curve it draws ─────────────────────────────────────────────────────
+
+/// ⛔ **One trapezoidal one-pole** (`v = (x − s)·G; y = v + s; s ← y + v`, `G = g/(1 + g)`) — a
+/// ladder's stage and the state variable's odd section — as three transfer functions of its
+/// input: what it puts out, its state as a sample begins (what a ladder's feedback reads, a
+/// sample late) and its state as the sample ends (what the old band pass mixes back).
+struct OnePole {
+    /// `G·(1 + z⁻¹) / (1 − (1 − 2G)·z⁻¹)`.
+    out: Complex,
+    /// `z⁻¹·2G / (1 − (1 − 2G)·z⁻¹)`.
+    before: Complex,
+    /// `2G / (1 − (1 − 2G)·z⁻¹)`.
+    after: Complex,
+}
+
+/// ⛔ [`OnePole`] at warped gain `g`, on the unit circle at `z_inv`.
+fn one_pole(g: f64, z_inv: Complex) -> OnePole {
+    let gain = g / (1.0 + g);
+    let denominator = Complex::ONE - z_inv * 2.0f64.mul_add(-gain, 1.0);
+    let after = Complex::new(2.0 * gain, 0.0) / denominator;
+    OnePole {
+        out: (Complex::ONE + z_inv) * gain / denominator,
+        before: z_inv * after,
+        after,
+    }
+}
+
+/// ⛔ **The slope of `curve` at `x`** — what a saturator is to a quiet signal resting there. ⚠ A
+/// central difference: every curve a filter style uses is smooth, or straight, where a quiet
+/// signal sits.
+fn slope_at(curve: Curve, x: f64) -> f64 {
+    const STEP: f64 = 1e-6;
+    (curve.evaluate(x + STEP) - curve.evaluate(x - STEP)) / (2.0 * STEP)
+}
+
+/// ⛔ **Where a biased, anti-aliased ladder loop rests with nothing coming in** — the old diode's.
+/// ▶ Its bias goes round the loop as DC (every stage passes DC, and the feedback reads the last),
+/// so the saturator does not rest at its bias but where `x = bias − feedback·f(x)`; a quiet
+/// signal rides on that point, and the slope there is what the resonance meets. ⚠ `x + k·f(x)`
+/// rises with `x` for every curve here, so halving the bracket finds the one point.
+fn resting_point(curve: Curve, bias: f64, feedback: f64) -> f64 {
+    let (mut low, mut high) = (-bias.abs() - 1.0, bias.abs() + 1.0);
+    for _ in 0..80 {
+        let mid = 0.5 * (low + high);
+        if feedback.mul_add(curve.evaluate(mid), mid) > bias {
+            high = mid;
+        } else {
+            low = mid;
+        }
+    }
+    0.5 * (low + high)
+}
+
+/// The sign of term `k` of a binomial mix: `(−1)ᵏ`.
+fn alternating(k: usize) -> f64 {
+    if k.is_multiple_of(2) {
+        1.0
+    } else {
+        -1.0
+    }
+}
+
+/// ⛔⛔ **A LADDER'S RESPONSE TO A QUIET SIGNAL** — [`Core::ladder`], its saturators at their
+/// slopes where a quiet signal rests.
+///
+/// The loop: `fed = shaper·(C·x − k·sₙ)`, the last stage's state `sₙ` read as the sample begins
+/// (`before·outᴺ⁻¹·fed`), `C` the passband compensation; the anti-aliased shaper averages this
+/// sample and the last (`(1 + z⁻¹)/2`), the half sample [`tuned_gain`] tunes for. Then the mix
+/// the shape takes of the stages, the old filter's or the multimode ladder's binomial ones.
+/// ⚠ The style's push (`tanh(x·p)/p`) and each stage's clip are straight through a quiet signal.
+fn ladder_response(slot: &Slot, freq: f64, resonance: f64, rate: f64, z_inv: Complex) -> Complex {
+    let poles = slot.poles.clamp(1, MAX_POLES);
+    let voice = ladder_voice(slot.style, resonance, poles);
+    let anti_aliased = voice.anti_aliased(slot.style);
+    let g = tuned_gain(freq, rate, poles, if anti_aliased { 1.0 } else { 0.5 });
+    let stage = one_pole(g, z_inv);
+    let feedback = voice.feedback_gain;
+    // ⚠ A biased new style takes its bias back out (`f(x + b) − f(b)`), so it rests at its bias;
+    // the old diode's goes round the loop — see `resting_point`.
+    let rest = if anti_aliased && voice.bias != 0.0 {
+        resting_point(voice.curve, voice.bias, feedback)
+    } else {
+        voice.bias
+    };
+    let slope = slope_at(voice.curve, rest);
+    let shaper = if anti_aliased {
+        (Complex::ONE + z_inv) * (0.5 * slope)
+    } else {
+        Complex::new(slope, 0.0)
+    };
+    let mut powers = [Complex::ONE; MAX_POLES + 1];
+    for at in 1..=poles {
+        powers[at] = powers[at - 1] * stage.out;
+    }
+    let compensated = feedback.mul_add(voice.compensation, 1.0);
+    let fed = shaper * compensated
+        / (Complex::ONE + shaper * stage.before * powers[poles - 1] * feedback);
+    let taps = |at: usize| fed * powers[at];
+    if slot.legacy {
+        // ⛔ The old filter's mixes, as `Core::ladder` keeps them.
+        return match slot.shape {
+            FilterShape::BandPass => {
+                taps(poles) - stage.after * taps(poles.saturating_sub(2)) * 0.5
+            }
+            FilterShape::HighPass => fed - taps(poles),
+            FilterShape::Notch => fed - taps(poles) * 2.0,
+            _ => taps(poles),
+        };
+    }
+    let band = || {
+        let half = (poles / 2).max(1);
+        let sum = (0..=half).fold(Complex::ZERO, |sum, k| {
+            sum + taps((poles - half + k).min(poles)) * (alternating(k) * BINOMIAL[half][k])
+        });
+        #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
+        let scale = 2.0_f64.powi(half as i32);
+        sum * scale
+    };
+    match slot.shape {
+        FilterShape::HighPass => (0..=poles).fold(Complex::ZERO, |sum, k| {
+            sum + taps(k) * (alternating(k) * BINOMIAL[poles][k])
+        }),
+        FilterShape::BandPass => band(),
+        FilterShape::Notch => fed - band(),
+        _ => taps(poles),
+    }
+}
+
+/// ⛔⛔ **THE STATE-VARIABLE PATH'S RESPONSE** — [`Core::process`]'s cascade: the odd one-pole,
+/// then the sections (all-passes ahead of a bell, a shelf or an all-pass), each the
+/// state-variable core's own realised response (`Band::response_at`, the EQ's). ⚠ A ringing
+/// style's last section mixes its band back through the anti-aliased tanh, which a quiet signal
+/// meets at a slope of one, half a sample late. ⚠ The style's soft clip ahead of it
+/// (`atan(x·s)/s`) is straight through a quiet signal.
+fn svf_response(
+    slot: &Slot,
+    freq: f64,
+    resonance: f64,
+    rate: f64,
+    probe: f64,
+    z_inv: Complex,
+) -> Complex {
+    let gain_db = (resonance - 0.5) * 48.0;
+    let (poles, sections, odd) = cascade(slot);
+    let shape = slot.shape.svf();
+    let mut response = Complex::ONE;
+    if odd {
+        let low = one_pole((core::f64::consts::PI * freq / rate).tan(), z_inv).out;
+        response = if slot.shape == FilterShape::HighPass {
+            Complex::ONE - low
+        } else {
+            low
+        };
+    }
+    let ringing = matches!(slot.style, Style::StateVariable | Style::Creamy);
+    for at in 0..sections {
+        let last = at + 1 == sections;
+        let band = Band {
+            shape: if last || slot.shape.classic() {
+                shape
+            } else {
+                Shape::AllPass
+            },
+            freq_hz: freq,
+            q: section_q(slot, poles, resonance, last),
+            gain_db,
+        };
+        let section = if last && ringing && slot.shape.classic() {
+            let tap = |shape: Shape| Band { shape, ..band }.response_at(probe, rate);
+            let (low, middle, high) = (
+                tap(Shape::LowPass),
+                tap(Shape::BandPass),
+                tap(Shape::HighPass),
+            );
+            let resonant = middle * (Complex::ONE + z_inv) * (0.5 * resonance);
+            let direct = match slot.shape {
+                FilterShape::BandPass => middle,
+                FilterShape::HighPass => high,
+                FilterShape::Notch => low + high,
+                _ => low,
+            };
+            direct + resonant * ringing_share(slot.style)
+        } else {
+            band.response_at(probe, rate)
+        };
+        response = response * section;
+    }
+    response
+}
+
+/// ⛔ **One filter's response on one channel** at `probe` hertz — at the oversampled `rate`, its
+/// own (already offset) frequency and its resonance, clamped as [`Core::process`] clamps them.
+fn core_response(slot: &Slot, freq: f64, resonance: f64, rate: f64, probe: f64) -> Complex {
+    let freq = freq.clamp(20.0, rate * 0.45);
+    let resonance = resonance.clamp(0.0, 1.0);
+    let z_inv = Complex::from_angle(-core::f64::consts::TAU * probe / rate);
+    if slot.style.ladder() && slot.shape.classic() {
+        ladder_response(slot, freq, resonance, rate, z_inv)
+    } else {
+        svf_response(slot, freq, resonance, rate, probe, z_inv)
+    }
+}
+
+impl Filter {
+    /// ⛔⛔ **WHAT IT DOES TO A QUIET TONE AT `freq_hz`, FED TO BOTH SIDES ALIKE** — each side's
+    /// output against the tone, as complex gains: [`Self::run`]'s routing, split, delays, levels
+    /// and pans, the output trim and the mix against the dry, around [`core_response`], and the
+    /// oversampler's round trip (its top-octave droop; its delay is the dry path's too).
+    ///
+    /// ⚠ **Mirrors `run`'s routing by hand**, its feeds and its sums in complex numbers instead
+    /// of samples; `the_curve_it_draws_is_the_response_it_has` holds the two together across
+    /// every routing, split, delay and pan. ⚠ Every modulation source at rest (0): the LFO at
+    /// its centre, the envelope and the follower at rest — and so the Resonance Mod and the
+    /// Level Mod too.
+    #[allow(clippy::too_many_lines)]
+    fn response_at(&self, freq_hz: f64) -> [Complex; CHANNELS] {
+        let count = self.count();
+        let mut slots = [self.slot(0); MAX_FILTERS];
+        for (which, slot) in slots.iter_mut().enumerate().take(count).skip(1) {
+            *slot = self.slot(which);
+        }
+        let routing = self.params.index_at(filter::ROUTING);
+        let split = self.params.index_at(filter::CHANNEL_SPLIT);
+        let output_gain = level::from_db(self.params.get(filter::OUTPUT));
+        let mix = self.params.get(filter::MIX) / 100.0;
+        #[allow(clippy::cast_precision_loss)]
+        let rate = self.sample_rate * EDGE_FACTOR as f64;
+        // ⚠ A centred tone: in a mid/side split, a mid of one and no side.
+        let pair = if split == 2 {
+            [Complex::ONE, Complex::ZERO]
+        } else {
+            [Complex::ONE; CHANNELS]
+        };
+        let mut outputs = [[Complex::ZERO; CHANNELS]; MAX_FILTERS];
+        let mut first_pair = [Complex::ZERO; CHANNELS];
+        for which in 0..count {
+            let slot = &slots[which];
+            let (feed, summed) = match routing {
+                1 => (pair, true),
+                2 => (
+                    if which.is_multiple_of(2) {
+                        pair
+                    } else {
+                        outputs[which - 1]
+                    },
+                    which == 2 && count == 3,
+                ),
+                3 => (
+                    if which < 2 { pair } else { first_pair },
+                    which < 2 || count == 4,
+                ),
+                _ => (if which == 0 { pair } else { outputs[which - 1] }, false),
+            };
+            for channel in 0..CHANNELS {
+                if split != 0 && count > 1 && which % 2 != channel {
+                    outputs[which][channel] = if summed { Complex::ZERO } else { feed[channel] };
+                    continue;
+                }
+                let side = if channel == 0 { -0.5 } else { 0.5 };
+                let freq = (slot.freq * 2.0_f64.powf(slot.offset * side)).clamp(20.0, rate * 0.45);
+                let mut out =
+                    feed[channel] * core_response(slot, freq, slot.resonance, rate, freq_hz);
+                // ⚠ Read back through the fifth-order Lagrange line: a pure delay to a quiet
+                // tone, its interpolation's error under −45 dB at four times the rate.
+                let delay = slot.delay_s * rate;
+                if delay > 0.0 {
+                    out = out
+                        * Complex::from_angle(
+                            -core::f64::consts::TAU * freq_hz / rate * delay.max(1.0),
+                        );
+                }
+                outputs[which][channel] = out;
+            }
+            if slot.level != 1.0 || slot.pan != 0.0 {
+                let pan = slot.pan.clamp(-1.0, 1.0);
+                outputs[which][0] = outputs[which][0] * (slot.level * (1.0 - pan.max(0.0)));
+                outputs[which][1] = outputs[which][1] * (slot.level * (1.0 + pan.min(0.0)));
+            }
+            if routing == 3 && which < 2 {
+                first_pair[0] = first_pair[0] + outputs[which][0];
+                first_pair[1] = first_pair[1] + outputs[which][1];
+            }
+        }
+        let add = |a: [Complex; CHANNELS], b: [Complex; CHANNELS]| [a[0] + b[0], a[1] + b[1]];
+        let mut wet = match routing {
+            1 => outputs
+                .iter()
+                .take(count)
+                .fold([Complex::ZERO; CHANNELS], |sum, output| add(sum, *output)),
+            2 => {
+                let first_end = outputs[1.min(count - 1)];
+                if count >= 3 {
+                    add(first_end, outputs[count - 1])
+                } else {
+                    first_end
+                }
+            }
+            3 => {
+                if count <= 2 {
+                    first_pair
+                } else {
+                    outputs
+                        .iter()
+                        .take(count)
+                        .skip(2)
+                        .fold([Complex::ZERO; CHANNELS], |sum, output| add(sum, *output))
+                }
+            }
+            _ => outputs[count - 1],
+        };
+        if split == 2 {
+            wet = [wet[0] + wet[1], wet[0] - wet[1]];
+        }
+        let through = mix
+            * output_gain
+            * crate::oversample::round_trip_gain_at(EDGE_FACTOR, freq_hz, self.sample_rate);
+        let dry = Complex::new(1.0 - mix, 0.0);
+        [wet[0] * through + dry, wet[1] * through + dry]
+    }
+}
+
 impl StockDevice for Filter {
     fn spec(&self) -> &'static DeviceSpec {
         self.params.spec()
@@ -1290,6 +1678,38 @@ impl StockDevice for Filter {
     fn readings(&self, out: &mut [f32; READINGS]) -> bool {
         *out = self.readings;
         true
+    }
+
+    /// ⛔⛔ **ITS CURVE: WHAT IT DOES TO A QUIET TONE AT `freq_hz`** — the M12–M14 release-window
+    /// probe (2026-11-14): it declares an EQ curve and drew none, so its panel drew no curve and
+    /// no live spectrum (drawn into the curve's axes).
+    ///
+    /// ⛔ **Its real response at its settings** ([`Filter::response_at`]): every filter's type,
+    /// slope and style — the ladders with their saturators at the slope a quiet signal meets,
+    /// the old diode's bias resting round its loop — its frequency and resonance, the left–right
+    /// offset, the routing (series, parallel, the pairs) and the channel split, each filter's
+    /// delay, level and pan, the output trim, the mix against the dry, and the oversampler's
+    /// top-octave droop. ⚠ A tone fed to both sides alike, and both sides' power: the one curve a
+    /// stereo device with an offset, a pan or a split draws.
+    ///
+    /// ⚠ **What it leaves out, and why**:
+    /// - **the Drive** (each filter's, and its Character's drive stage) **and the Input trim**:
+    ///   they push the saturating stages, so what they do to the level depends on how loud the
+    ///   signal is, not on its frequency; the curve is each filter fed at unity. A quiet signal
+    ///   is lifted by them as a plain gain, which the curve does not draw;
+    /// - **the modulation**: every source at rest (the LFO at its centre, the envelope and the
+    ///   follower at rest) — a sweep is not a magnitude response, and the live spectrum shows it;
+    /// - **past self-oscillation** (a ladder near the top of its resonance) the loop sings at its
+    ///   cutoff whatever comes in, and the linear loop's peak is what is drawn, held under
+    ///   +120 dB.
+    fn curve_db_at(&self, freq_hz: f64) -> Option<f64> {
+        let [left, right] = self.response_at(freq_hz);
+        let power = left.norm_sqr().mul_add(0.5, right.norm_sqr() * 0.5);
+        Some(if power.is_nan() || power <= 1e-20 {
+            -200.0
+        } else {
+            (10.0 * power.log10()).min(120.0)
+        })
     }
 
     fn load_state(&mut self, state: &[u8]) -> bool {
@@ -1803,5 +2223,315 @@ mod tests {
         };
         assert_eq!(take(1.0), take(1.0));
         assert_ne!(take(1.0), take(2.0));
+    }
+
+    /// ⛔ **What a quiet, centred tone at `probe` comes out at**: both sides' power, in decibels
+    /// against the tone — measured at −40 dBFS, where a saturating loop is linear, with the
+    /// steady state's DC taken out (a biased style's) and the window a whole number of cycles
+    /// ([`on_bin`]).
+    fn heard_db(device: &mut Filter, probe: f64) -> f64 {
+        const FRAMES: usize = 32_768;
+        let amplitude = 0.01;
+        let tone = sine(probe, amplitude, FRAMES, GATE_RATE);
+        let (left, right) = render_stereo(device, &tone, &tone, 256);
+        let level = |lane: &[f64]| {
+            let settled = &lane[FRAMES / 2..];
+            #[allow(clippy::cast_precision_loss)]
+            let mean = settled.iter().sum::<f64>() / settled.len() as f64;
+            let centred: Vec<f64> = settled.iter().map(|sample| sample - mean).collect();
+            crate::testing::magnitude_at(&centred, probe, GATE_RATE) / amplitude
+        };
+        let (l, r) = (level(&left), level(&right));
+        10.0 * (l.mul_add(l, r * r) * 0.5).max(1e-30).log10()
+    }
+
+    /// The probe nearest `hz` with a whole number of cycles in [`heard_db`]'s window.
+    fn on_bin(hz: f64) -> f64 {
+        let bin = GATE_RATE / 16_384.0;
+        (hz / bin).round() * bin
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)]
+    fn the_curve_it_draws_is_the_response_it_has() {
+        // ⛔⛔ **THE M12–M14 RELEASE-WINDOW PROBE** (2026-11-14): `Wavelyne Filter` declares an
+        // EQ curve and drew none — it had no `curve_db_at`, so its panel drew no curve and, with
+        // no curve to draw it into, no live spectrum. ⛔ The curve is the device's own response,
+        // measured here against what the device does to a tone: every type, every slope, every
+        // style, every routing and split, the delays, pans and levels, the mix. ⚠ Modulation
+        // held still (Mod Amount 0): a curve is drawn at the controls, and a sweep is not a
+        // magnitude response — the gate suite holds it still the same way.
+        const PROBES: [f64; 11] = [
+            50.0, 120.0, 300.0, 600.0, 1_000.0, 1_400.0, 2_200.0, 3_500.0, 6_000.0, 10_000.0,
+            17_000.0,
+        ];
+        /// ⚠ Within this of the measurement wherever either is above [`DEEP`].
+        const TOLERANCE_DB: f64 = 0.3;
+        /// ⚠ Deep in a stopband or a notch both are only "very far down".
+        const DEEP: f64 = -40.0;
+        let f2 = |at: usize| filter::FILTER2 + at;
+        let f3 = |at: usize| filter::FILTER2 + filter::PER_FILTER + at;
+        let f4 = |at: usize| filter::FILTER2 + 2 * filter::PER_FILTER + at;
+        let cases: Vec<(&str, Vec<(usize, f64)>)> = vec![
+            ("the defaults", vec![]),
+            ("a resonant ladder", vec![(filter::RESONANCE, 70.0)]),
+            (
+                "the ladder's band pass",
+                vec![(filter::MODE, 1.0), (filter::RESONANCE, 30.0)],
+            ),
+            ("the ladder's high pass", vec![(filter::MODE, 2.0)]),
+            (
+                "the ladder's notch",
+                vec![(filter::MODE, 3.0), (filter::RESONANCE, 10.0)],
+            ),
+            ("12 dB a octave", vec![(filter::SLOPE, 0.0)]),
+            (
+                "18 dB a octave, high",
+                vec![(filter::SLOPE, 1.0), (filter::MODE, 2.0)],
+            ),
+            (
+                "the diode",
+                vec![(filter::TOPOLOGY, 1.0), (filter::RESONANCE, 50.0)],
+            ),
+            (
+                "the diode's band pass",
+                vec![
+                    (filter::TOPOLOGY, 1.0),
+                    (filter::MODE, 1.0),
+                    (filter::RESONANCE, 40.0),
+                ],
+            ),
+            (
+                "the state variable",
+                vec![(filter::TOPOLOGY, 2.0), (filter::RESONANCE, 50.0)],
+            ),
+            (
+                "the state variable's band pass",
+                vec![
+                    (filter::TOPOLOGY, 2.0),
+                    (filter::MODE, 1.0),
+                    (filter::RESONANCE, 30.0),
+                ],
+            ),
+            (
+                "the state variable's high pass",
+                vec![
+                    (filter::TOPOLOGY, 2.0),
+                    (filter::MODE, 2.0),
+                    (filter::RESONANCE, 50.0),
+                ],
+            ),
+            (
+                "the state variable's notch",
+                vec![(filter::TOPOLOGY, 2.0), (filter::MODE, 3.0)],
+            ),
+            (
+                "Creamy",
+                vec![(filter::FILTER1_STYLE, 1.0), (filter::RESONANCE, 50.0)],
+            ),
+            (
+                "Overdrive",
+                vec![(filter::FILTER1_STYLE, 2.0), (filter::RESONANCE, 40.0)],
+            ),
+            (
+                "Whistle",
+                vec![(filter::FILTER1_STYLE, 3.0), (filter::RESONANCE, 40.0)],
+            ),
+            (
+                "Low Growl",
+                vec![(filter::FILTER1_STYLE, 4.0), (filter::RESONANCE, 40.0)],
+            ),
+            (
+                "Wild",
+                vec![(filter::FILTER1_STYLE, 5.0), (filter::RESONANCE, 40.0)],
+            ),
+            (
+                "Warm",
+                vec![(filter::FILTER1_STYLE, 6.0), (filter::RESONANCE, 40.0)],
+            ),
+            (
+                "Soft Warm",
+                vec![(filter::FILTER1_STYLE, 7.0), (filter::RESONANCE, 40.0)],
+            ),
+            (
+                "Clean, high",
+                vec![
+                    (filter::FILTER1_STYLE, 8.0),
+                    (filter::MODE, 2.0),
+                    (filter::RESONANCE, 60.0),
+                ],
+            ),
+            (
+                "a bell",
+                vec![
+                    (filter::FILTER1_SHAPE, 1.0),
+                    (filter::RESONANCE, 75.0),
+                    (filter::CUTOFF, 1_000.0),
+                ],
+            ),
+            (
+                "a low shelf",
+                vec![(filter::FILTER1_SHAPE, 2.0), (filter::RESONANCE, 25.0)],
+            ),
+            (
+                "a high shelf",
+                vec![(filter::FILTER1_SHAPE, 3.0), (filter::RESONANCE, 80.0)],
+            ),
+            ("an all pass", vec![(filter::FILTER1_SHAPE, 4.0)]),
+            ("6 dB a octave", vec![(filter::FILTER1_SLOPE, 1.0)]),
+            (
+                "6 dB a octave, high",
+                vec![(filter::FILTER1_SLOPE, 1.0), (filter::MODE, 2.0)],
+            ),
+            (
+                "36 dB a octave, high",
+                vec![(filter::FILTER1_SLOPE, 2.0), (filter::MODE, 2.0)],
+            ),
+            (
+                "48 dB a octave, band pass",
+                vec![
+                    (filter::FILTER1_SLOPE, 3.0),
+                    (filter::MODE, 1.0),
+                    (filter::RESONANCE, 30.0),
+                ],
+            ),
+            (
+                "36 dB a octave, notch",
+                vec![(filter::FILTER1_SLOPE, 2.0), (filter::MODE, 3.0)],
+            ),
+            (
+                "a 9 dB bell behind two all-passes (36 dB a octave)",
+                vec![
+                    (filter::TOPOLOGY, 2.0),
+                    (filter::FILTER1_SHAPE, 1.0),
+                    (filter::FILTER1_SLOPE, 2.0),
+                    (filter::RESONANCE, 69.0),
+                ],
+            ),
+            (
+                "two in series",
+                vec![
+                    (filter::FILTER_COUNT, 1.0),
+                    (filter::CUTOFF, 3_000.0),
+                    (f2(filter::SHAPE), 2.0),
+                    (f2(filter::FREQUENCY), 300.0),
+                ],
+            ),
+            (
+                "two in parallel",
+                vec![
+                    (filter::FILTER_COUNT, 1.0),
+                    (filter::ROUTING, 1.0),
+                    (filter::CUTOFF, 500.0),
+                    (f2(filter::SHAPE), 2.0),
+                    (f2(filter::FREQUENCY), 4_000.0),
+                    (f2(filter::STYLE), 2.0),
+                ],
+            ),
+            (
+                "three in series pairs",
+                vec![
+                    (filter::FILTER_COUNT, 2.0),
+                    (filter::ROUTING, 2.0),
+                    (f2(filter::SHAPE), 2.0),
+                    (f2(filter::FREQUENCY), 200.0),
+                    (f3(filter::SHAPE), 1.0),
+                    (f3(filter::FREQUENCY), 3_000.0),
+                    (f3(filter::STYLE), 1.0),
+                ],
+            ),
+            (
+                "four in parallel pairs",
+                vec![
+                    (filter::FILTER_COUNT, 3.0),
+                    (filter::ROUTING, 3.0),
+                    (f2(filter::SHAPE), 2.0),
+                    (f2(filter::FREQUENCY), 2_500.0),
+                    (f3(filter::SHAPE), 4.0),
+                    (f3(filter::FREQUENCY), 900.0),
+                    (f3(filter::RESONANCE_AT), 70.0),
+                    (f4(filter::SHAPE), 0.0),
+                    (f4(filter::FREQUENCY), 7_000.0),
+                    (f4(filter::SLOPE_AT), 5.0),
+                    (f4(filter::STYLE), 10.0),
+                ],
+            ),
+            (
+                "split left and right",
+                vec![
+                    (filter::FILTER_COUNT, 1.0),
+                    (filter::CHANNEL_SPLIT, 1.0),
+                    (filter::CUTOFF, 400.0),
+                    (f2(filter::FREQUENCY), 5_000.0),
+                ],
+            ),
+            (
+                "split mid and side, in parallel",
+                vec![
+                    (filter::FILTER_COUNT, 1.0),
+                    (filter::ROUTING, 1.0),
+                    (filter::CHANNEL_SPLIT, 2.0),
+                    (filter::CUTOFF, 700.0),
+                    (f2(filter::SHAPE), 2.0),
+                ],
+            ),
+            (
+                "an offset between the sides",
+                vec![(filter::FILTER1_OFFSET, 1.5), (filter::RESONANCE, 40.0)],
+            ),
+            (
+                "a level and a pan",
+                vec![(filter::FILTER1_LEVEL, -6.0), (filter::FILTER1_PAN, 60.0)],
+            ),
+            (
+                "a delayed filter beside a wide one",
+                vec![
+                    (filter::FILTER_COUNT, 1.0),
+                    (filter::ROUTING, 1.0),
+                    (filter::CUTOFF, 20_000.0),
+                    (filter::RESONANCE, 0.0),
+                    (filter::FILTER1_DELAY, 0.37),
+                    (f2(filter::FREQUENCY), 20_000.0),
+                    (f2(filter::RESONANCE_AT), 0.0),
+                    (f2(filter::LEVEL), -3.0),
+                ],
+            ),
+            (
+                "half wet, the output down",
+                vec![
+                    (filter::MIX, 50.0),
+                    (filter::OUTPUT, -6.0),
+                    (filter::RESONANCE, 60.0),
+                ],
+            ),
+        ];
+        let mut compared = 0_usize;
+        for (name, settings) in &cases {
+            let build = || {
+                let mut device = edge();
+                device.set_param(filter::MOD_AMOUNT, 0.0);
+                for (index, value) in settings {
+                    device.set_param(*index, *value);
+                }
+                device
+            };
+            let drawn_by = build();
+            for probe in PROBES.map(on_bin) {
+                let Some(drawn) = drawn_by.curve_db_at(probe) else {
+                    panic!("⛔ {name}: Wavelyne Filter draws no curve");
+                };
+                let heard = heard_db(&mut build(), probe);
+                if drawn < DEEP && heard < DEEP {
+                    continue;
+                }
+                assert!(
+                    (drawn - heard).abs() < TOLERANCE_DB,
+                    "⛔ {name} at {probe:.0} Hz: draws {drawn:.2} dB and does {heard:.2} dB"
+                );
+                compared += 1;
+            }
+        }
+        // ⚠ The presence half: a curve that was deep everywhere would compare nothing.
+        assert!(compared > 250, "only {compared} points were compared");
     }
 }

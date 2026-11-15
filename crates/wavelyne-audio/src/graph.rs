@@ -5098,12 +5098,16 @@ impl<'a> Stage<'a> {
                     // ⛔ B-2: the instrument's own copy, moved inside
                     // the block by the rack — the bus above already has
                     // what left the chain, at the frames it was made at.
-                    self.rack.process_notes_out(
+                    // ⛔⛔ And its face, when its card is shown — the M12–M14 probe:
+                    // an instrument's face was never drawn live, because this door
+                    // copied nothing for it. ⚠ A hidden card costs a load.
+                    self.rack.process_notes_out_shown(
                         device as usize,
                         &mut self.kit.device[..wanted],
                         &mut self.kit.timed[..note_count],
                         &mut self.kit.emitted,
                         context,
+                        self.moment.faces,
                     );
                     // ⛔ Appended to the bus AFTER the chain's own output —
                     // see `emits_to`. ⚠ A device that emitted more than a
