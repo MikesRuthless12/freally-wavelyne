@@ -662,7 +662,10 @@ fn still(device: &mut dyn StockDevice) {
         .params
         .iter()
         .enumerate()
-        .filter(|(_, param)| param.id == "wow" || param.id == "flutter")
+        // ⛔ And `Wavelyne Filter`'s Mod Amount (the M12–M14 probe): its LFO sweeps the cutoff
+        // two octaves at its defaults, which is a moving filter, not a magnitude response — held
+        // still the way wow and flutter are, its curve drawn at the controls.
+        .filter(|(_, param)| matches!(param.id, "wow" | "flutter" | "mod_amount"))
         .map(|(index, _)| index)
         .collect();
     for index in indices {
