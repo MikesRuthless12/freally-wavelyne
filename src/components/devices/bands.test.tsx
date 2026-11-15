@@ -38,6 +38,7 @@ function param(id: string, value: number, min: number, max: number): PanelParam 
     taper: 'linear',
     decimals: 0,
     choices: [],
+    choiceKeys: [],
     value,
     travel: 0.5,
     readout: `${value}`,

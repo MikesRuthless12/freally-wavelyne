@@ -87,6 +87,7 @@ function param(id: string, name: string): PanelParam {
     taper: 'linear',
     decimals: 0,
     choices: [],
+    choiceKeys: [],
     value: 0,
     travel: 0,
     readout: '0 %',

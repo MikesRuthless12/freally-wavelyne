@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import type { PanelParam } from '../../bindings/PanelParam';
 import { Knob } from '../controls/Knob';
 
+import { choiceLabel } from './choices';
 import { travelFromValue, valueFromTravel } from './taper';
 
 export interface ParamKnobProps {
@@ -58,7 +59,16 @@ export function ParamKnob({ param, onChange, testId, label, size }: ParamKnobPro
       // ⛔ The readouts the BACKEND made, not ones this file could make. Both
       // come from one formatter, so the fine one cannot contradict the coarse —
       // and the panel, the card and the rack cannot format one number three ways.
-      format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
+      // ⚠ A knob over a selector reads its choice in the producer's language (`choices.ts`), as
+      // words that keep the page's direction rather than a figure isolated left to right.
+      words={param.choices.length > 0}
+      format={(_value, fine) =>
+        param.choices.length > 0
+          ? choiceLabel(t, param, Math.round(param.value))
+          : fine
+            ? param.readoutFine
+            : param.readout
+      }
       // ⛔ § 3.3's detent, decided by the backend — see `PanelParam::detent`.
       // ⚠ In TRAVEL, because that is what this knob's value is.
       detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}

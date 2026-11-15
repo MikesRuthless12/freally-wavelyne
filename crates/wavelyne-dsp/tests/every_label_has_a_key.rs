@@ -306,6 +306,14 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // `m13-pitchdelay-lofi-stutter.json`, merged by the coordinator. (Stretch, Retrigger,
         // Compressor, Hum, Drift, Grit, Era, Soft Clip, Varispeed, Echo Time, Mix Law, Stop Time and
         // Mod Depth are also in other builders' fragments: thirteen shared keys.)
+        // ⚠ +105 with M12's Wavelyne Program EQ, Wavelyne Channel Strip and Wavelyne Utility —
+        // its 109, less Hum, Filter Resonance, Compressor and Crosstalk, counted above
+        // (TASK-628, TASK-629, TASK-633): the Program EQ's twenty-seven (its mid program
+        // section, tone section, stage, filters and variation), the Channel Strip's seventy-six
+        // (its families, ten graphic bands, filters, order, compressor, gate, keys, two dynamic
+        // bands, saturation and console) and the Utility's six (Air, Tilt, High Pass, Low Pass,
+        // Auto Gain, Seed, Spread, Drive, Hysteresis, Polarity and Monitor were already labels).
+        // Translated in the fragment `m12-programeq-strip-utility.json`, merged by the coordinator.
         // ⚠ +255 with Wavelyne Tape Echo's and Wavelyne Delay's raise (TASK-642): eighty new
         // words (Line 2 Time, Groove, Feel, the rhythm's, the style editor's, Wobble's six,
         // Multiplier, Adjust, Time Change, Sync and Time Offset, the filters' Gain and Q and
@@ -317,7 +325,8 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // ⚠ Merged with the M12–M14 integration for the look samples (TASK-679C): the two
         // counts summed are 3 073, less 23 words both sides added with the same meaning — 3 050,
         // measured.
-        3_050,
+        // ⚠ And with M12's Program EQ, Channel Strip and Utility merged in (+105): to be measured.
+        3_155,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

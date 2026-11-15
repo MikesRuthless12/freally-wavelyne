@@ -50,6 +50,7 @@ function param(at: number, id: string, name: string): CardKnob {
       taper: 'linear',
       decimals: 0,
       choices: [],
+      choiceKeys: [],
       value: 50,
       travel: 0.5,
       readout: '50 %',

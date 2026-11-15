@@ -36,6 +36,7 @@ function param(over: Partial<PanelParam>): PanelParam {
     taper: 'linear',
     decimals: 1,
     choices: [],
+    choiceKeys: [],
     value: 0,
     travel: 0.8333333333333334,
     readout: '0.0 dB',

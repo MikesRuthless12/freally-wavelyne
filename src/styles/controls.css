@@ -120,6 +120,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ⛔⛔ **A figure reads left to right in every language** (owner, 2026-11-14:
+ * Arabic read every knob's −18 as "18−"). A minus sign takes the direction of
+ * the text around it, so in a right-to-left page it lands on the far side of
+ * the digits; each readout below is isolated left to right (`figure.ts` says
+ * why, and puts `dir="ltr"` on the element too). A knob's caption, and a knob
+ * over a selector reading its choice, are words and keep the page's direction.
+ * `controls.test.tsx` holds this rule. */
+.wavelyne-knob-readout:not([data-caption='true']):not([data-words='true']),
+.wavelyne-fader-readout,
+.wavelyne-face-figure,
+.wavelyne-typed-value,
+.wavelyne-number,
+.wavelyne-kit-number {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* ⚠ The readout is brighter while the control is held — "a value readout that
  * appears on grab". It is always in the accessibility tree; this only changes
  * how loudly it is drawn. */

@@ -126,6 +126,8 @@ export function NumberField({
           step={step}
           disabled={disabled}
           data-testid={testId}
+          // ⛔ A typed figure reads left to right in every language (`figure.ts`).
+          dir="ltr"
           className="wavelyne-number"
           onChange={(event) => {
             setText(event.target.value);
