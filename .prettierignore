@@ -10,6 +10,9 @@ package-lock.json
 
 # ⛔ Generated — regenerating them is the only way they may change.
 src/assets/credits.generated.json
+# The last release's stock controls, one per line (`scripts/freeze-control-specs.mjs`), held
+# against the registry by `wavelyne-dsp`'s `widened.rs`.
+crates/wavelyne-dsp/data/released-control-specs.json
 # The lessons' baked starts and their index, written by `tools/bake-starts`
 # (TASK-401A); `--check` there holds them byte for byte to the bake.
 crates/wavelyne-score/data/lesson-starts/
