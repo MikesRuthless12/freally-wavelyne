@@ -3685,6 +3685,12 @@
       "tasks": ["TASK-635"]
     },
     {
+      "id": "devices.smart-gate.readings",
+      "name": "Wavelyne Smart Gate's own readings on its face: open or closed, its detector against both thresholds, the gain it applied and the peaks in and out",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
       "id": "devices.transient-shaper.face",
       "name": "Wavelyne Transient Shaper's face on the fleet knob and the hardware set, both themes",
       "specs": [],
