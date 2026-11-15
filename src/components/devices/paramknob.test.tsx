@@ -29,6 +29,7 @@ const GAIN: PanelParam = {
   taper: 'linear',
   decimals: 1,
   choices: [],
+  choiceKeys: [],
   value: -6,
   travel: 0.5,
   readout: '-6.0 dB',

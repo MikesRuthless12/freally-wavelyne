@@ -63,6 +63,12 @@ export interface KnobProps {
    * glance and is exact in the hand. Without it, the value is always shown.
    */
   readonly caption?: string | undefined;
+  /**
+   * ⚠ **The readout is words, not a figure** — a knob over a selector, reading its choice. A
+   * figure is isolated left to right in every language (`figure.ts`); words keep the page's own
+   * direction, as the caption does.
+   */
+  readonly words?: boolean;
 }
 
 /** The point on the arc for a fraction of the way round. */
@@ -93,6 +99,7 @@ export function Knob({
   size = 44,
   testId,
   caption,
+  words = false,
 }: KnobProps) {
   const { dragging, turned, fine, handlers, id, fraction, editor } = useValueControl({
     label,
@@ -220,9 +227,13 @@ export function Knob({
       {/* ⚠ The readout appears on grab and is always in the accessibility tree.
           `product-vision.md` § Component philosophy: "a value readout that
           appears on grab". */}
+      {/* ⛔ The figure reads left to right in every language (`figure.ts`): Arabic read −18 as
+          "18−". The caption is a word, and runs the language's own way. */}
       <span
         id={id}
         className="wavelyne-knob-readout"
+        dir={named || words ? undefined : 'ltr'}
+        data-words={words ? true : undefined}
         data-dragging={dragging}
         data-fine={fine}
         data-caption={named ? true : undefined}

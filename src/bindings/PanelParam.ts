@@ -58,9 +58,21 @@ taper: string,
  */
 decimals: number, 
 /**
- * The labels, when this is a selector. ⚠ Empty otherwise.
+ * The labels, when this is a selector. ⚠ Empty otherwise. ⛔ In ENGLISH: the
+ * FALLBACK, as [`Self::name`] is — the panel shows [`Self::choice_keys`]'
+ * translations.
  */
 choices: Array<string>, 
+/**
+ * ⛔ **Each choice's locale key's leaf**, in [`Self::choices`]' order — the
+ * panel looks up `controlChoices.<this>` (`src/components/devices/choices.ts`).
+ *
+ * ▶ `ParamSpec::choice_key`: one key per MEANING across the roster, so `Off`
+ * is one string for every device and `Peak` the detector is not `Peak` the
+ * band's shape. ⚠ Computed here rather than slugged in TypeScript, for
+ * [`Self::label_key`]'s reason. Empty for a continuous control.
+ */
+choiceKeys: Array<string>, 
 /**
  * Where it is.
  */

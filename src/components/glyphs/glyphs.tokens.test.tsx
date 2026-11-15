@@ -26,7 +26,7 @@
 
 import { render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { stripComments } from '../../styles/tokens.parse';
 import { isTestFile, walk } from '../../test/files';
@@ -58,6 +58,23 @@ describe('the panel glyphs take the theme', () => {
     // Without this, a rename of the directory makes every assertion below pass
     // over an empty list.
     expect(sources.length).toBeGreaterThan(1);
+  });
+
+  it('renders every glyph without a word in the console', () => {
+    // ⛔ React 19 warns when a props object carrying `key` is spread into JSX, and `draw` once
+    // spread its `key` in with the stroke and fill: every polyline glyph put *"A props object
+    // containing a "key" prop is being spread into JSX"* in the dev console. Whatever React has
+    // to say about a glyph, it says here first. ⚠ FIRST in the file: React says each warning
+    // once per component, so a test that rendered a glyph before this one would have used it up.
+    const said = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      for (const name of GLYPH_NAMES) shapesOf(name);
+      expect([...said.mock.calls, ...warned.mock.calls].map((call) => String(call[0]))).toEqual([]);
+    } finally {
+      said.mockRestore();
+      warned.mockRestore();
+    }
   });
 
   it('draws every primitive of every glyph', () => {

@@ -33,6 +33,7 @@ import { IconButton, IconToggle } from '../../kit/IconButton';
 import { Display, Group, LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
+import { choiceOptions } from '../choices';
 import { ParamKnob } from '../ParamKnob';
 import { whenOpenPanelFollows } from '../openPanel';
 import { bytesText } from './bytes';
@@ -128,7 +129,8 @@ function Control({
     );
   }
   if (param.choices.length > 0) {
-    const options = param.choices.map((choice, at) => ({ value: String(at), label: choice }));
+    // ⛔ Each choice in the producer's language (`choices.ts`), its INDEX still the value.
+    const options = choiceOptions(t, param);
     const value = String(Math.round(param.value));
     if (
       param.choices.length <= SEGMENTS &&
