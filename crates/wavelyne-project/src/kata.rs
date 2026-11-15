@@ -89,6 +89,37 @@ pub struct Stamp {
     pub variance: f32,
     /// ⛔ **Its own seed.** The same seed gives the same wander, for ever.
     pub seed: u32,
+    /// ⛔⛔ **The part of the lane's travel this stamp may reach**, when not all of it — the
+    /// lane migration of 2026-11-14 (`Project::migrate_lanes`).
+    ///
+    /// ▶ A stamp on a control whose range then WIDENED is carried across by its own numbers —
+    /// amount, offset and wander rescaled onto the new travel, the Kata itself untouched, so
+    /// every other lane stamped with it is exactly as it was. ⚠ What the rescale cannot carry is
+    /// the clamp: an offset and an amount that once ran into the top of the old range and held
+    /// there would now run on past it. So the migration records the old range's ends here, in
+    /// the new travel, and the stamp holds there as it always did.
+    ///
+    /// ⚠ `serde(default)` and left out when `None` — the whole travel — so every stamp written
+    /// before it, and every one not migrated, reads and writes exactly as it did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub reach: Option<(f32, f32)>,
+}
+
+impl Stamp {
+    /// ⛔ **The travel this stamp is held inside**: [its `reach`](field@Self::reach), or the
+    /// whole of it. ⚠ A reach that is not a range inside 0.0 to 1.0 is the whole travel — the
+    /// model refuses one (`Project::check_stamps`), and a render must not panic on a value it
+    /// was never meant to see.
+    #[must_use]
+    pub fn reach(&self) -> (f32, f32) {
+        match self.reach {
+            Some((low, high)) if (0.0..=1.0).contains(&low) && (low..=1.0).contains(&high) => {
+                (low, high)
+            }
+            _ => (0.0, 1.0),
+        }
+    }
 }
 
 /// The most points one Kata may hold.
@@ -152,7 +183,9 @@ pub fn shape_at(points: &[KataPoint], through: f32) -> Option<f32> {
 ///
 /// ⛔ **The result can never leave 0.0 to 1.0** after amount, offset and
 /// variance — § F-12 names that too. A parameter driven past its own range is a
-/// fader that pins, or worse, a `NaN` on the audio thread.
+/// fader that pins, or worse, a `NaN` on the audio thread. ⚠ Nor its
+/// [`reach`](field@Stamp::reach), which is the whole travel unless the lane migration
+/// narrowed it to where the stamp always held.
 ///
 /// ⚠ `None` outside the stamp's own span: a stamp is not a curve over the whole
 /// timeline, and pretending otherwise would make one stamp silence the rest of
@@ -181,7 +214,8 @@ pub fn stamp_at(kata: &Kata, stamp: &Stamp, tick: u64) -> Option<f32> {
         noise(stamp.seed, into) * stamp.variance
     };
 
-    Some((stamp.offset + shape * stamp.amount + wander).clamp(0.0, 1.0))
+    let (low, high) = stamp.reach();
+    Some((stamp.offset + shape * stamp.amount + wander).clamp(low, high))
 }
 
 /// ⛔ **Deterministic noise in −0.5 to 0.5**, from a seed and a position.

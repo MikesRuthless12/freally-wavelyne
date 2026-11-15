@@ -214,6 +214,7 @@ fn a_kata_stamp_moves_the_fader() {
         offset: 0.0,
         variance: 0.0,
         seed: 1,
+        reach: None,
     };
     let gesture = ops::stamp_kata(&project, id, AutomationTarget::Volume, stamp);
     commit(&mut project, gesture, 4);

@@ -164,6 +164,14 @@ impl OperationLog {
         &self.operations
     }
 
+    /// ⛔ **Every operation, to be read across** — the lane migration of 2026-11-14
+    /// (`Project::migrate_lanes`) and nothing else. ⚠ Not a door for edits: it may rewrite
+    /// what a recorded value MEANS in this build's ranges, never which operations there
+    /// are, their ids, their stamps or their order.
+    pub(crate) fn operations_mut(&mut self) -> &mut [Operation] {
+        &mut self.operations
+    }
+
     /// The most recent operation.
     #[must_use]
     pub fn last(&self) -> Option<&Operation> {
