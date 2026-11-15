@@ -839,3 +839,36 @@ impl Admitted {
         }
     }
 }
+
+/// ⛔ **The project holds every stock device's own data** — the seam between
+/// `wavelyne-project`'s edge bound and each device's reader (TASK-654's
+/// follow-up, 2026-11-15: a busy Wavelyne Shaper drawing was refused at the
+/// project's old 64 KiB while the device reads 512 KiB). The project's bound
+/// must be at least every reader's limit, or a block a device would read is
+/// refused before it gets there.
+#[cfg(test)]
+mod the_project_holds_every_stock_devices_data {
+    #[test]
+    fn the_projects_bound_covers_every_readers_limit() {
+        let bound = wavelyne_project::chain::MAX_DEVICE_STATE;
+        for (reader, limit) in [
+            (
+                "the envelopes (contour)",
+                wavelyne_dsp::contour::MAX_STATE_BYTES,
+            ),
+            (
+                "the drum machine",
+                wavelyne_dsp::devices::drums::MAX_STATE_BYTES,
+            ),
+            (
+                "Wavelyne Shaper",
+                wavelyne_dsp::devices::shaper::state::MAX_STATE_BYTES,
+            ),
+        ] {
+            assert!(
+                bound >= limit,
+                "{reader} reads {limit} bytes but the project keeps {bound}"
+            );
+        }
+    }
+}

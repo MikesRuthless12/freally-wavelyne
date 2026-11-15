@@ -329,14 +329,20 @@ pub fn with_latency(chain: &DeviceChain, id: DeviceId, samples: u32) -> Option<D
 pub const MAX_DEVICE_PARAMS: usize = 1_024;
 
 /// ⛔ **The most bytes a stock device keeps as its own data** — TASK-378's
-/// drawn envelopes (`Target::DeviceState`). ⚠ The same 64 KiB the device's own
-/// reader refuses past (`wavelyne_dsp::contour::MAX_STATE_BYTES`), so a block
-/// the project took is never one the device refuses for its length; a hosted
+/// drawn envelopes (`Target::DeviceState`). ⚠ The LARGEST any stock device's
+/// own reader takes: Wavelyne Shaper's drawn curves, 512 KiB
+/// (`wavelyne_dsp::devices::shaper::state::MAX_STATE_BYTES`; the envelopes'
+/// reader takes 64 KiB). It was 64 KiB until 2026-11-15, which turned a busy
+/// Shaper drawing away though the device reads it whole. ⚠ So this is the
+/// edge's bound against a file or a peer claiming megabytes, not each
+/// device's: a block between a device's own limit and this one is refused by
+/// that device's reader (`StockDevice::load_state`), never trusted. A hosted
 /// plugin's state is not written through this target and is not bound by it.
 /// ⛔ R3-1: held wherever a stock device arrives — this target, and a whole
 /// track or chain (`Project`'s `check_chain`) — since its state now crosses a
-/// room (`Device::shared`).
-pub const MAX_DEVICE_STATE: usize = 64 * 1024;
+/// room (`Device::shared`). `the_project_holds_every_stock_devices_data` (in
+/// `wavelyne-app`) pins it at or above every reader's limit.
+pub const MAX_DEVICE_STATE: usize = 512 * 1024;
 
 /// ⚠ The stock device `id` in `track`'s chain, or `None` — the one device the
 /// two device-grained doors below open on.
