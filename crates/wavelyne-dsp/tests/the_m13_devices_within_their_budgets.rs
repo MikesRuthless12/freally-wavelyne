@@ -459,7 +459,7 @@ fn settings(type_id: &str) -> Vec<Setting> {
         "saturator" => saturator(),
         "drive" => {
             let heaviest = Setting::held(
-                "every stage on",
+                "every stage on, the Valve Edge circuit",
                 ids(&[
                     ("drive", 30.0),
                     ("bias", 0.4),
@@ -467,7 +467,9 @@ fn settings(type_id: &str) -> Vec<Setting> {
                     ("tilt", 6.0),
                     ("low_cut", 80.0),
                     ("mix", 70.0),
-                    ("circuit", 4.0),
+                    // ⚠ Valve Edge, the costliest circuit: ×1.46–1.51 the Valve Warm this held
+                    // before, side by side on the P-cores (2026-11-15).
+                    ("circuit", 5.0),
                     ("boost", 1.0),
                     ("low_bump", 1.0),
                     ("high_cut", 9_000.0),
@@ -499,7 +501,7 @@ fn settings(type_id: &str) -> Vec<Setting> {
             vec![heaviest, best]
         }
         "tape" => vec![Setting::held(
-            "every stage on, the echo ping-ponging",
+            "every stage on, under-biased into the crossover, the echo ping-ponging",
             ids(&[
                 ("input", 9.0),
                 ("speed", 0.0),
@@ -510,15 +512,20 @@ fn settings(type_id: &str) -> Vec<Setting> {
                 ("mix", 80.0),
                 ("auto_gain", 1.0),
                 ("saturation", 60.0),
+                // ⚠ No bias: the crossover stage and the bias tilt both run, and no headroom:
+                // ×1.42–1.49 the setting this held before (2026-11-15, P-cores).
+                ("bias", 0.0),
+                ("headroom", 0.0),
                 ("record_eq", 3.0),
-                ("playback_eq", 2.0),
-                ("pre_emphasis", 50.0),
+                ("playback_eq", 4.0),
+                ("decoder", 2.0),
+                ("pre_emphasis", 100.0),
                 ("modulation_noise", -60.0),
                 ("crosstalk", -30.0),
-                ("left_azimuth", 1.0),
-                ("right_azimuth", -1.0),
+                ("left_azimuth", 2.0),
+                ("right_azimuth", 2.0),
                 ("stereo_tracks", 1.0),
-                ("varispeed", 10.0),
+                ("varispeed", 100.0),
                 ("soft_clip", 1.0),
                 ("encoder", 1.0),
                 ("echo", 3.0),
@@ -554,11 +561,19 @@ fn settings(type_id: &str) -> Vec<Setting> {
         }
         "tape_echo" => vec![
             Setting::held(
-                "the rhythm of sixteen taps on studio tape",
+                "the rhythm of sixteen taps through a split-compressed, tape-saturated loop",
                 ids(&[
                     ("mode", 3.0),
                     ("repeats", 16.0),
-                    ("style", 1.0),
+                    // ⚠ All sixteen on the pattern: at a 1/8 grid over four beats only seven
+                    // fitted. 1/16T over eight beats holds sixteen.
+                    ("grid", 5.0),
+                    ("pattern_length", 8.0),
+                    // ⚠ The style with the three-band compressor in its loop, and the tape
+                    // saturation over it: ×1.78 the seven taps on studio tape this held
+                    // before (2026-11-15, P-cores, two rounds).
+                    ("style", 27.0),
+                    ("saturation_type", 2.0),
                     ("wobble", 50.0),
                     ("diffusion", 50.0),
                     ("diffusion_place", 1.0),
@@ -585,37 +600,47 @@ fn settings(type_id: &str) -> Vec<Setting> {
                 ]),
             ),
         ],
-        "delay" => vec![Setting::held(
-            "64 taps, six filters, pitch, two slots moving",
-            ids(&[
+        "delay" => {
+            let mut set = ids(&[
                 ("taps", 64.0),
                 ("smear", 50.0),
                 ("tone", 30.0),
                 ("chop", 50.0),
-                ("filter1_type", 1.0),
-                ("filter1_style", 9.0),
-                ("filter2_type", 2.0),
-                ("filter2_slope", 2.0),
-                ("filter3_type", 3.0),
-                ("filter4_type", 4.0),
-                ("filter5_type", 5.0),
-                ("filter6_type", 7.0),
                 ("pitch", 7.0),
                 ("lo_fi", 30.0),
                 ("drive", 6.0),
                 ("dynamics", 40.0),
                 ("diffusion", 50.0),
-                ("mod1_source", 1.0),
-                ("mod1_amount", 10.0),
-                ("mod2_source", 2.0),
-                ("mod2_target", 14.0),
-                ("mod2_amount", 20.0),
-            ]),
-        )],
+            ]);
+            // ⚠ Every filter a band-pass at 24 dB/oct in the Warm style (its input and its
+            // resonant integrator both bent through a biased `tanh`), and the matrix's fifty
+            // slots each moving one of the device's own controls: ×1.28–1.34 the setting this
+            // held before (one driven low-pass, the rest clean, two slots), side by side on the
+            // P-cores in two rounds (2026-11-15; six low-passes read ×1.26–1.31 in three).
+            for filter in 1..=6 {
+                let at = |field: &str| format!("filter{filter}_{field}");
+                set.extend([(at("type"), 3.0), (at("slope"), 2.0), (at("style"), 2.0)]);
+            }
+            for slot in 1..=50 {
+                set.extend([
+                    (format!("mod{slot}_source"), f64::from(1 + (slot - 1) % 16)),
+                    (format!("mod{slot}_target"), f64::from((slot - 1) % 55)),
+                    (format!("mod{slot}_amount"), 30.0),
+                ]);
+            }
+            vec![Setting::held(
+                "64 taps, six driven band-passes at 24 dB, pitch, fifty slots moving",
+                set,
+            )]
+        }
         "reverb" => vec![Setting::held(
-            "every section on",
+            "every section on, the shaped tail over its tank, six steep cuts",
             ids(&[
-                ("mode", 7.0),
+                // ⚠ Shaped Tail: its 32-tap multitap and diffusers run, and the tank still runs
+                // under them (on silence, so a move back finds it empty). With the four other
+                // bands at 96 dB/oct cuts too: ×1.30–1.34 the Halo this held before
+                // (2026-11-15, P-cores, two rounds).
+                ("mode", 14.0),
                 ("era", 2.0),
                 ("size", 60.0),
                 ("attack", 2_000.0),
@@ -641,16 +666,28 @@ fn settings(type_id: &str) -> Vec<Setting> {
                 ("band1_slope", 6.0),
                 ("band2_shape", 5.0),
                 ("band2_slope", 6.0),
-                ("band3_shape", 1.0),
-                ("band3_gain", 6.0),
-                ("band4_shape", 1.0),
-                ("band5_shape", 2.0),
-                ("band6_shape", 3.0),
+                ("band3_shape", 4.0),
+                ("band3_slope", 6.0),
+                ("band4_shape", 5.0),
+                ("band4_slope", 6.0),
+                ("band5_shape", 4.0),
+                ("band5_slope", 6.0),
+                ("band6_shape", 5.0),
+                ("band6_slope", 6.0),
             ]),
         )],
         "plate" => vec![Setting::held(
-            "twin plates, every stage on",
+            "twin thin sheets at their largest, every stage on, the chorus in",
             ids(&[
+                // ⚠ The Thin Sheet at its largest, moving fastest, the chorus in, the bass cut
+                // and the damper on: ×1.27–1.30 the Steel this held before (2026-11-15).
+                ("plate", 1.0),
+                ("size", 8.0),
+                ("chorus", 100.0),
+                ("bass_cut", 3.0),
+                ("rate", 8.0),
+                ("modulation", 100.0),
+                ("damper", 9.0),
                 ("inputs", 2.0),
                 ("preamp", 3.0),
                 ("warble", 50.0),
@@ -694,7 +731,7 @@ fn settings(type_id: &str) -> Vec<Setting> {
             ]),
         )],
         "phaser" => vec![Setting::held(
-            "24 stages, its peaks and drives",
+            "24 stages high and wide, its peaks and drives squeezed, the ADSR sweeping",
             ids(&[
                 ("stages", 24.0),
                 ("peaks", 12.0),
@@ -702,8 +739,14 @@ fn settings(type_id: &str) -> Vec<Setting> {
                 ("envelope", 50.0),
                 ("input_drive", 12.0),
                 ("output_drive", 12.0),
-                ("mod_source", 1.0),
-                ("mod_depth", 2.0),
+                // ⚠ The centre high and the stages spread their widest, the Low Squeeze
+                // character on both drives, the ADSR sweeping ten octaves: ×1.67 the setting
+                // this held before (2026-11-15, P-cores, two rounds).
+                ("centre", 8_000.0),
+                ("spread", 5.0),
+                ("character", 3.0),
+                ("mod_source", 5.0),
+                ("mod_depth", 10.0),
                 ("resonance_mod", 50.0),
                 ("offset_mod", 50.0),
                 ("smoothing", 50.0),
@@ -762,25 +805,37 @@ fn settings(type_id: &str) -> Vec<Setting> {
             )]
         }
         "pitch_delay" => vec![Setting::held(
-            "eight grains, both effects, reverse and spray",
+            "eight long grains retriggered, the reverb and the filter, reverse and spray",
             ids(&[
                 ("grain_count", 8.0),
                 ("density", 80.0),
                 ("pitch", 7.0),
-                ("spread", 50.0),
                 ("spray", 200.0),
                 ("reverse", 50.0),
                 ("feedback", 60.0),
-                ("pitch_spray", 12.0),
                 ("effect1", 6.0),
-                ("effect2", 7.0),
                 ("compressor", 50.0),
-                ("stretch", 2.0),
+                // ⚠ The two dearest slots (the hosted Reverb and Filter, where the Stereo Delay
+                // was), the longest grains stretched furthest and retriggered, two octaves
+                // down, every pitch sprayed onto a scale. Measured as this whole set: ×1.23–1.30
+                // the setting this held before (2026-11-15, P-cores, two rounds).
+                ("effect2", 4.0),
+                ("grain_size", 500.0),
+                ("stretch", 8.0),
+                ("retrigger", 2.0),
+                ("octave", -2.0),
+                ("spread", 0.0),
+                ("grain_shape", 0.0),
+                ("delay_offset", 0.0),
+                ("lfo1_rate", 0.01),
+                ("lfo2_rate", 0.01),
+                ("pitch_spray", 24.0),
+                ("scale", 1.0),
             ]),
         )],
         "lo_fi" => {
             let heaviest = Setting::held(
-                "every module on and moving, the echo pitched",
+                "every module on and moving, again in the pitched echo's loop, the varispeed on",
                 ids(&[
                     ("dropouts", 60.0),
                     ("crackle", -40.0),
@@ -822,6 +877,11 @@ fn settings(type_id: &str) -> Vec<Setting> {
                     ("echo_mix", 30.0),
                     ("echo_feedback", 60.0),
                     ("echo_pitch", 5.0),
+                    // ⚠ All five modules in the echo's loop as well (a second Drift, Grit,
+                    // Crush, Ambience and Loss), and the varispeed at a quarter: ×1.77–1.81 the
+                    // setting this held before (2026-11-15, P-cores, two rounds).
+                    ("echo_loop", 31.0),
+                    ("varispeed", 2.0),
                 ]),
             );
             let best = heaviest.best("the same, oversampled 4x", &[("oversampling", 2.0)]);
@@ -882,13 +942,34 @@ fn settings(type_id: &str) -> Vec<Setting> {
             ]),
         )],
         "cabinet" => {
-            let mut set = ids(&[("room_blend", 50.0), ("bass", 3.0), ("treble", 3.0)]);
-            for mic in 2..=8 {
-                set.push((format!("mic{mic}"), 1.0));
-                set.push((format!("mic{mic}_cabinet"), f64::from(mic)));
-                set.push((format!("mic{mic}_delay"), 2.0));
+            // ⚠ Every microphone a condenser on the cone, a centimetre off, each on one of the
+            // cabinets that read dearest (the bass and ported ones), the main one too, the
+            // enclosure ported and the large room: ×1.17–1.22 the eight dynamics on the first
+            // cabinets this held before (2026-11-15, P-cores).
+            let mut set = ids(&[
+                ("room_blend", 50.0),
+                ("bass", 3.0),
+                ("treble", 3.0),
+                ("cabinet", 19.0),
+                ("mic_type", 1.0),
+                ("mic_position", 2.0),
+                ("mic_distance", 1.0),
+                ("enclosure", 2.0),
+                ("room", 1.0),
+            ]);
+            for (mic, cabinet) in (2..=8).zip([19.0, 18.0, 26.0, 24.0, 23.0, 21.0, 15.0]) {
+                set.extend([
+                    (format!("mic{mic}"), 2.0),
+                    (format!("mic{mic}_cabinet"), cabinet),
+                    (format!("mic{mic}_position"), 2.0),
+                    (format!("mic{mic}_distance"), 1.0),
+                    (format!("mic{mic}_delay"), 2.0),
+                ]);
             }
-            vec![Setting::held("eight microphones and the room", set)]
+            vec![Setting::held(
+                "eight condensers close on the cones of big cabinets, and the large room",
+                set,
+            )]
         }
         "doubler" => {
             let mut set = ids(&[
