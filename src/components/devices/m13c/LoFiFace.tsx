@@ -6,31 +6,41 @@
  * - **The head**: the medium, and the three a producer reaches for first, large — Amount (every
  *   module and the finish, dry to full), Age, Mix — with the levels in and out, the record's speed
  *   and where the drift's head sits, live.
- * - **The six modules in a row** (Surface, Drift, Grit, Crush, Ambience, Loss): each one's switch
- *   and amount, and its own movement as the ENGINE is moving it now.
+ * - **The six modules in a row, in the order they run**: each one's switch and amount, its own
+ *   movement as the ENGINE is moving it now, its place (run earlier, run later) and its lock.
  * - **The sections**, one at a time — each module's detail with a line on what it does, then the
  *   Finish, the Echo and the Setup.
  *
  * ⛔ Every control the device has is drawn here exactly once (`OWN_CONTROLS`), each through the
- * one door the knobs use (`onParam`). ⚠ The module order and the locks are the device's own data
- * and have no editor yet; the face says nothing of them rather than draw a fixed order as if it
- * could be changed.
+ * one door the knobs use (`onParam`). ⛔ The order of the five movable modules and the six locks
+ * are the device's own data: read from it (`lo_fi_modules`), each move one undo step
+ * (`lo_fi_edit`). ⚠ Surface runs first or last — its Noise Routing control, Before or After — so
+ * moving it is that control's move. A locked module keeps its controls when a factory preset
+ * loads.
  */
 
-import { useId, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { LoFiEdit } from '../../../bindings/LoFiEdit';
+import type { LoFiModulesView } from '../../../bindings/LoFiModulesView';
 import type { PanelParam } from '../../../bindings/PanelParam';
+import type { ParamChanged } from '../../../bindings/ParamChanged';
+import { callBackend, callBackendResult } from '../../../lib/backend';
+import { landParamChanged } from '../../../state/plugins';
 import type { GlyphName } from '../../glyphs/geometry';
 import { MultiDropdown } from '../../kit/Dropdown';
+import { IconButton, IconToggle } from '../../kit/IconButton';
 import { Display, Group } from '../../kit/Panel';
 import { ltr } from '../../controls/figure';
+import { whenOpenPanelFollows } from '../openPanel';
 
 import { Control, Controls } from './Control';
 import { useControlLabel, useFound, type Found } from './controls';
 import { useLive } from './live';
 import { Meter, Sections } from './parts';
 import { LO_FI, at, peakDb, percentText } from './readings';
+import { runOrder } from './seams';
 
 import './m13c.css';
 
@@ -165,9 +175,34 @@ const GLYPHS: Readonly<Record<string, GlyphName>> = {
 };
 
 interface Props {
+  readonly track: string;
   readonly device: string;
   readonly params: readonly PanelParam[];
   readonly onParam: (index: number, value: number) => void;
+}
+
+/** ⛔ Noise Routing's Before: Surface runs ahead of every other module. */
+const SURFACE_BEFORE = 1;
+
+/**
+ * ⛔ **The order and the locks, as the device holds them** — read as the face opens, after each
+ * of its own moves, and whenever the open panel is read again (an undo, a redo, a peer's edit).
+ * ⚠ Only the newest read lands.
+ */
+function useModules(track: string, device: string) {
+  const [modules, setModules] = useState<LoFiModulesView | null>(null);
+  const ticket = useRef(0);
+  const read = useCallback(async () => {
+    ticket.current += 1;
+    const asked = ticket.current;
+    const answer = await callBackend<LoFiModulesView | null>('lo_fi_modules', { track, device });
+    if (asked === ticket.current && answer !== undefined) setModules(answer);
+  }, [track, device]);
+  useEffect(() => {
+    void read();
+    return whenOpenPanelFollows(read);
+  }, [read]);
+  return [modules, read] as const;
 }
 
 /** ⛔ The echo loop's modules as a multi-select: each a bit of its mask. */
@@ -200,12 +235,48 @@ function EchoLoop({
   );
 }
 
-export function LoFiFace({ device, params, onParam }: Props) {
+export function LoFiFace({ track, device, params, onParam }: Props) {
   const { t } = useTranslation();
   const found = useFound(params);
   const live = useLive(device);
   const panelId = `${useId()}-lo-fi`;
   const [section, setSection] = useState<LoFiSection>('surface');
+  const [modules, read] = useModules(track, device);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const routing = found.get('noise_routing');
+  const surfaceFirst = Math.round(routing?.param.value ?? 0) === SURFACE_BEFORE;
+  const order = runOrder(LO_FI_MODULES, modules, surfaceFirst);
+
+  /** ⛔ One of the face's moves — one undo step, or why not, in the backend's words. */
+  const edit = async (move: LoFiEdit): Promise<void> => {
+    const { value, error } = await callBackendResult<ParamChanged | null>('lo_fi_edit', {
+      track,
+      device,
+      edit: move,
+    });
+    setRefusal(error ?? null);
+    if (value !== undefined && value !== null) landParamChanged(device, value);
+    await read();
+  };
+  /**
+   * ⛔ Module `module` run one place earlier (`by` −1) or later (+1): among the five, one undo step
+   * on the block; Surface, its Noise Routing turned (before them all, or after the finish).
+   */
+  const move = (module: LoFiModule, by: -1 | 1) => {
+    if (module === 'surface') {
+      if (routing !== undefined) onParam(routing.index, by < 0 ? SURFACE_BEFORE : 0);
+      return;
+    }
+    const place = (modules?.order ?? []).indexOf(LO_FI_MODULES.indexOf(module));
+    if (place < 0) return;
+    void edit({ do: 'move', module: LO_FI_MODULES.indexOf(module), place: place + by });
+  };
+  /** Whether `module` can run one place earlier (`by` −1) or later (+1). */
+  const canMove = (module: LoFiModule, by: -1 | 1): boolean => {
+    if (module === 'surface') return routing !== undefined && by < 0 !== surfaceFirst;
+    const place = (modules?.order ?? []).indexOf(LO_FI_MODULES.indexOf(module));
+    return place >= 0 && place + by >= 0 && place + by < (modules?.order.length ?? 0);
+  };
   const reading = (slot: number) => at(live.readings, slot);
   const moduleNames = {
     surface: t('controlLabels.surface'),
@@ -280,16 +351,51 @@ export function LoFiFace({ device, params, onParam }: Props) {
           testId="lo-fi-head"
         />
       </div>
+      <p className="wavelyne-m13c-note" data-testid="lo-fi-order-about">
+        {t('m13cSeams.loFi.orderAbout', { surface: moduleNames.surface })}
+      </p>
       <ol className="wavelyne-m13c-modules" data-testid="lo-fi-modules">
-        {LO_FI_MODULES.map((module) => {
+        {order.map((module, place) => {
           const moving = reading(LO_FI[module]);
+          const name = moduleNames[module];
+          const number = LO_FI_MODULES.indexOf(module);
+          const locked = modules?.locked[number] === true;
           return (
             <li
               key={module}
               className="wavelyne-m13c-module"
               data-testid={`lo-fi-module-${module}`}
+              data-place={place}
             >
-              <Group label={moduleNames[module]}>
+              <Group label={name}>
+                {modules === null ? null : (
+                  <span className="wavelyne-m13c-module-tools">
+                    <IconButton
+                      glyph="nudgeEarlier"
+                      size="sm"
+                      label={t('m13cSeams.loFi.earlier', { module: name })}
+                      testId={`lo-fi-earlier-${module}`}
+                      disabled={!canMove(module, -1)}
+                      onClick={() => move(module, -1)}
+                    />
+                    <IconButton
+                      glyph="nudgeLater"
+                      size="sm"
+                      label={t('m13cSeams.loFi.later', { module: name })}
+                      testId={`lo-fi-later-${module}`}
+                      disabled={!canMove(module, 1)}
+                      onClick={() => move(module, 1)}
+                    />
+                    <IconToggle
+                      glyph="scaleLock"
+                      size="sm"
+                      label={t('m13cSeams.loFi.lock', { module: name })}
+                      testId={`lo-fi-lock-${module}`}
+                      on={locked}
+                      onChange={(on) => void edit({ do: 'lock', module: number, locked: on })}
+                    />
+                  </span>
+                )}
                 <div className="wavelyne-m13c-row">
                   <Controls
                     ids={LO_FI_LAYOUT.modules[module]}
@@ -312,6 +418,11 @@ export function LoFiFace({ device, params, onParam }: Props) {
           );
         })}
       </ol>
+      {refusal !== null ? (
+        <p className="wavelyne-m13c-said" role="alert" data-testid="lo-fi-refusal">
+          {refusal}
+        </p>
+      ) : null}
       <Sections
         label={t('m13cFaces.sections')}
         value={section}

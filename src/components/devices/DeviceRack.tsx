@@ -636,9 +636,11 @@ function DeviceFace({
     // ⛔ TASK-654 — Wavelyne Pitch Delay, Lo-Fi and Stutter (`m13c/`): every control drawn by the
     // face (the panel's grid stands aside), their readings live, Stutter's bank and its editor.
     case 'pitch_delay':
-      return <PitchDelayFace device={device} params={panel.params} onParam={onParam} />;
+      return (
+        <PitchDelayFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
     case 'lo_fi':
-      return <LoFiFace device={device} params={panel.params} onParam={onParam} />;
+      return <LoFiFace track={track} device={device} params={panel.params} onParam={onParam} />;
     case 'stutter':
       return <StutterFace track={track} device={device} params={panel.params} onParam={onParam} />;
     // ⛔ TASK-462 — Wavelyne Dispersion Delay's curve, asked again as any control moves.

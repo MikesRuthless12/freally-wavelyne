@@ -8,8 +8,9 @@
  *   beside the repeats drawn as a staircase of notes and the voice ring, both from what the ENGINE
  *   is doing now (after the morph, the shapes, the sync and the scale), and a strip of the same
  *   figures with the levels in and out.
- * - **The sections**, one at a time: Grains, Splice, Pitch, Stereo, Gate, Motion (the morph pad
- *   and the two drawn shapes), Effects, Levels.
+ * - **The sections**, one at a time: Grains, Splice, Pitch, Stereo, Gate, Motion (the morph pad,
+ *   the two drawn shapes, and what each corner holds and each shape moves — [[PitchMotion]]),
+ *   Effects, Levels.
  *
  * ⛔ Every control the device has is drawn here exactly once (`OWN_CONTROLS`: the panel's grid
  * stands aside), each through the one door the knobs use (`onParam`).
@@ -27,6 +28,7 @@ import { Control, Controls } from './Control';
 import { useFound } from './controls';
 import { useLive } from './live';
 import { Meter, Sections } from './parts';
+import { PitchMotion } from './PitchMotion';
 import { MorphPad, RepeatStairs, VoiceRing } from './PitchPictures';
 import { PITCH_DELAY, at, msText, peakDb, percentText, stText } from './readings';
 
@@ -79,12 +81,13 @@ const GLYPHS: Readonly<Record<string, GlyphName>> = {
 };
 
 interface Props {
+  readonly track: string;
   readonly device: string;
   readonly params: readonly PanelParam[];
   readonly onParam: (index: number, value: number) => void;
 }
 
-export function PitchDelayFace({ device, params, onParam }: Props) {
+export function PitchDelayFace({ track, device, params, onParam }: Props) {
   const { t } = useTranslation();
   const found = useFound(params);
   const live = useLive(device);
@@ -247,7 +250,7 @@ export function PitchDelayFace({ device, params, onParam }: Props) {
               </div>
             ) : null}
             {group(t('m13cFaces.pitchDelay.shapes'), layout.motion.shapes, 'shapes')}
-            <p className="wavelyne-m13c-note">{t('m13cFaces.pitchDelay.shapesNote')}</p>
+            <PitchMotion track={track} device={device} found={found} />
           </>
         ) : null}
         {section === 'effects' ? group(names.effects, layout.effects.effects, 'effects') : null}

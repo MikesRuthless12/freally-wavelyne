@@ -11,14 +11,16 @@
  * - **The step grid** ([[StepGrid]]): the lanes, a family at a time (Time, Tone, Space, or all
  *   nineteen), read from the device's bank, the engine's step lit down it while the pattern is
  *   placed.
- * - **The sections**: the chosen lane's controls (with Fill and Clear), the chance layer the
- *   device always had, and the output.
+ * - **The sections**: the chosen lane's controls (with Fill and Clear), its mixer and its step
+ *   locks; the chance layer the device always had; and the output.
  *
  * ⛔ Every control the device has is drawn here exactly once (`OWN_CONTROLS`), each through the
- * one door the knobs use (`onParam`). ⚠ The lanes' mixers and the per-step locks are the bank's
- * too and have no editor yet: the face draws nothing of them rather than a fixed mixer.
+ * one door the knobs use (`onParam`). ⛔ The lanes' mixers and the per-step locks are the bank's:
+ * each read from it (`stutter_grid`) and each move one undo step (`stutter_edit`) — a knob's when
+ * it comes to rest ([[HeldControl]]).
  */
 
+import type { TFunction } from 'i18next';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -30,17 +32,20 @@ import { callBackend, callBackendResult } from '../../../lib/backend';
 import { landParamChanged } from '../../../state/plugins';
 import { IconButton } from '../../kit/IconButton';
 import { IconMenu } from '../../kit/IconMenu';
+import { Dropdown } from '../../kit/Dropdown';
 import { Display, Group, LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { whenOpenPanelFollows } from '../openPanel';
 import { ltr } from '../../controls/figure';
 
 import { Control, Controls } from './Control';
-import { useControlLabel, useFound } from './controls';
+import { useControlLabel, useFound, type Found } from './controls';
+import { HeldControl } from './Held';
 import { useLive } from './live';
 import { Sections } from './parts';
 import { STUTTER, at } from './readings';
 import { familyName, fillName, laneName, strengthName, type LaneFamily } from './labels';
+import { blockStarts } from './seams';
 import { GateSteps, LANE_KEYS, StepGrid } from './StepGrid';
 
 import './m13c.css';
@@ -169,7 +174,7 @@ export function StutterFace({ track, device, params, onParam }: Props) {
   const patternName = (n: number) => t('m13cFaces.stutter.patternN', { n: ltr(n + 1) });
 
   /** ⛔ One of the editor's moves — one undo step, or why not, in the backend's words. */
-  const edit = async (move: StutterEdit) => {
+  const edit = async (move: StutterEdit): Promise<void> => {
     const { value, error } = await callBackendResult<ParamChanged | null>('stutter_edit', {
       track,
       device,
@@ -184,6 +189,12 @@ export function StutterFace({ track, device, params, onParam }: Props) {
   const gatePattern = found.get('gate_pattern');
   const gateLabel = useControlLabel(
     gatePattern?.param ?? { labelKey: 'gatePattern', name: 'Gate Pattern' },
+  );
+  /** ⛔ The shown pattern's locks, by lane and the step their block starts on. */
+  const locked = new Set(
+    (grid?.locks ?? [])
+      .filter((lock) => lock.pattern === shown)
+      .map((lock) => `${String(lock.lane)}:${String(lock.step)}`),
   );
 
   return (
@@ -277,6 +288,7 @@ export function StutterFace({ track, device, params, onParam }: Props) {
           steps={steps}
           playing={playhead}
           chosen={lane}
+          locked={locked}
           onChoose={(next) => {
             setLane(next);
             setSection('lane');
@@ -339,6 +351,17 @@ export function StutterFace({ track, device, params, onParam }: Props) {
             </span>
           </div>
         ) : null}
+        {section === 'lane' && grid !== null ? (
+          <LaneBank
+            grid={grid}
+            pattern={shown}
+            lane={lane}
+            steps={steps}
+            controls={laneControls}
+            found={found}
+            edit={edit}
+          />
+        ) : null}
         {section === 'chance' ? (
           <>
             <p className="wavelyne-m13c-note">{t('m13cFaces.stutter.chanceAbout')}</p>
@@ -355,4 +378,129 @@ export function StutterFace({ track, device, params, onParam }: Props) {
       </Sections>
     </div>
   );
+}
+
+/**
+ * ⛔⛔ **THE CHOSEN LANE'S MIXER AND ITS STEP LOCKS** — the bank's own, each move one undo step
+ * through `stutter_edit`.
+ *
+ * - **The mixer**: the lane's filter, its corner and resonance, its mix, pan and level, and its
+ *   timing (Even, Triplet, Dotted, Free) — as the device plays the lane.
+ * - **The locks**: a step of the lane's (a block's start, where the device reads a lock) picked,
+ *   then the lane's control it holds and the value it holds it at for the whole block — or
+ *   nothing held. A painted grid cell under a lock is marked (`data-locked`).
+ */
+function LaneBank({
+  grid,
+  pattern,
+  lane,
+  steps,
+  controls,
+  found,
+  edit,
+}: {
+  readonly grid: StutterGridView;
+  readonly pattern: number;
+  readonly lane: number;
+  readonly steps: number;
+  /** The lane's controls' ids, in the device's lock-slot order. */
+  readonly controls: readonly string[];
+  readonly found: ReadonlyMap<string, Found>;
+  readonly edit: (move: StutterEdit) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const [picked, setPicked] = useState<number | null>(null);
+  const mixer = grid.mixers[lane] ?? [];
+  const shown = grid.patterns[pattern];
+  const starts = blockStarts(shown?.on[lane] ?? 0, shown?.start[lane] ?? 0, steps);
+  const step = picked !== null && starts.includes(picked) ? picked : (starts[0] ?? null);
+  const lock =
+    step === null
+      ? undefined
+      : grid.locks.find(
+          (each) => each.pattern === pattern && each.lane === lane && each.step === step,
+        );
+  const stepName = (at: number) => t('m13cFaces.stutter.step', { step: ltr(at + 1) });
+  return (
+    <>
+      <Group label={t('m13cSeams.stutter.mixer')} testId="stutter-mixer">
+        <div className="wavelyne-m13c-row">
+          {mixer.map((param, field) => (
+            <HeldControl
+              key={`${String(lane)}-${param.id}`}
+              param={param}
+              testId={`stutter-mixer-${param.id}`}
+              onWrite={(value) => edit({ do: 'mixer', lane, field, value })}
+            />
+          ))}
+        </div>
+      </Group>
+      <Group label={t('m13cSeams.stutter.locks')} testId="stutter-locks">
+        <p className="wavelyne-m13c-note">{t('m13cSeams.stutter.locksAbout')}</p>
+        {step === null ? (
+          <p className="wavelyne-m13c-note" data-testid="stutter-locks-empty">
+            {t('m13cSeams.stutter.locksEmpty')}
+          </p>
+        ) : (
+          <div className="wavelyne-m13c-row">
+            <Dropdown
+              label={t('m13cSeams.stutter.lockStep')}
+              testId="stutter-lock-step"
+              value={String(step)}
+              options={starts.map((at) => ({ value: String(at), label: stepName(at) }))}
+              onChange={(next) => setPicked(Number(next))}
+            />
+            <Dropdown
+              label={t('m13cSeams.stutter.lockControl')}
+              testId="stutter-lock-control"
+              value={lock === undefined ? UNLOCKED : String(lock.slot)}
+              options={[
+                { value: UNLOCKED, label: t('m13cSeams.stutter.unlocked') },
+                ...controls.flatMap((id, slot) => {
+                  const control = found.get(id);
+                  return control === undefined
+                    ? []
+                    : [{ value: String(slot), label: controlName(t, control.param) }];
+                }),
+              ]}
+              onChange={(next) => {
+                if (next === UNLOCKED) {
+                  void edit({ do: 'unlock', pattern, lane, step });
+                  return;
+                }
+                const slot = Number(next);
+                const control = found.get(controls[slot] ?? '');
+                if (control === undefined) return;
+                // ⚠ Held first at the knob's own value: the lock is silent until it is turned.
+                void edit({ do: 'lock', pattern, lane, step, slot, value: control.param.value });
+              }}
+            />
+            {lock === undefined ? null : (
+              <HeldControl
+                key={`${String(lock.step)}-${String(lock.slot)}`}
+                param={lock.control}
+                testId="stutter-lock-value"
+                onWrite={(value) =>
+                  edit({ do: 'lock', pattern, lane, step: lock.step, slot: lock.slot, value })
+                }
+              />
+            )}
+            {lock?.moving === true ? (
+              <p className="wavelyne-m13c-note" data-testid="stutter-lock-moving">
+                {t('m13cSeams.stutter.lockMoving')}
+              </p>
+            ) : null}
+          </div>
+        )}
+      </Group>
+    </>
+  );
+}
+
+/** The lock dropdown's "nothing held". */
+const UNLOCKED = 'none';
+
+/** A control's name in the producer's language, as the panel says it. */
+function controlName(t: TFunction, param: PanelParam): string {
+  return t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
 }

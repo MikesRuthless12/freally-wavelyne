@@ -413,3 +413,30 @@
   border-block-end-width: 3px;
   border-block-end-color: var(--color-text);
 }
+
+/* ⛔ A block holding a step lock: a bar along its start step's head (the playhead's is its foot). */
+.wavelyne-m13c-cell[data-locked='true'] {
+  border-block-start-width: 3px;
+  border-block-start-color: var(--color-text);
+}
+
+/* ── The seams' editors: a held value and the button that lets it go, side by side ─ */
+.wavelyne-m13c-held {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+/* Lo-Fi: a module's place and lock, beside its name's row. */
+.wavelyne-m13c-module-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Pitch Delay: the corners' and the shapes' editor, under the pad. */
+.wavelyne-m13c-motion-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

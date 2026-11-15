@@ -8,6 +8,8 @@
  *   Up and Down move and pick.
  * - **The steps**: one tab stop for the whole grid; the arrows move (Left and Right along a lane,
  *   Up and Down between lanes), Home and End to a lane's ends, Enter or Space toggles.
+ * - **The locks**: a block whose start holds a lock is marked on that step (`data-locked`), and its
+ *   name says so.
  *
  * ⚠ Time runs left to right in every language, as the roll's does (MASTER rule 8). ⚠ Nothing on
  * this grid moves on its own: the playhead is the engine's step, drawn as it reports it.
@@ -56,6 +58,7 @@ export function StepGrid({
   steps,
   playing,
   chosen,
+  locked,
   onChoose,
   onToggle,
 }: {
@@ -71,6 +74,8 @@ export function StepGrid({
   readonly playing: number | null;
   /** The lane whose controls are shown. */
   readonly chosen: number;
+  /** ⛔ The blocks holding a lock, as `<lane>:<step>` of the step each starts on. */
+  readonly locked?: ReadonlySet<string> | undefined;
   readonly onChoose: (lane: number) => void;
   readonly onToggle: (lane: number, step: number) => void;
 }) {
@@ -178,6 +183,7 @@ export function StepGrid({
             >
               {columns.map((at) => {
                 const on = has(pattern.on[lane], at);
+                const lock = on && locked?.has(`${String(lane)}:${String(at)}`) === true;
                 return (
                   <button
                     key={at}
@@ -189,10 +195,15 @@ export function StepGrid({
                     type="button"
                     className="wavelyne-m13c-cell"
                     aria-pressed={on}
-                    aria-label={t('m13cFaces.stutter.step', { step: ltr(at + 1) })}
+                    aria-label={
+                      lock
+                        ? t('m13cSeams.stutter.stepLocked', { step: ltr(at + 1) })
+                        : t('m13cFaces.stutter.step', { step: ltr(at + 1) })
+                    }
                     tabIndex={r === row && at === step ? 0 : -1}
                     data-testid={`stutter-cell-${String(lane)}-${String(at)}`}
                     data-start={on && has(pattern.start[lane], at)}
+                    data-locked={lock}
                     data-beat={at % 4 === 0}
                     data-now={playing === at}
                     onFocus={() => setFocus({ row: r, step: at })}
