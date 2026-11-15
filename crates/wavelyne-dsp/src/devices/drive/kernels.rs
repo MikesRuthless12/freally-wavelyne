@@ -49,7 +49,9 @@ impl Law {
     pub(crate) fn evaluate(self, x: f64) -> f64 {
         match self {
             Self::Curve(curve) => curve.evaluate(x),
-            Self::Algebraic => x / x.mul_add(x, 1.0).sqrt(),
+            // ⚠ `x·x + 1`, not `mul_add`: a call into the C runtime on baseline x86-64, per
+            // oversampled sample (TASK-655).
+            Self::Algebraic => x / (x * x + 1.0).sqrt(),
             Self::Exponential => (1.0 - (-x.abs()).exp()).copysign(x),
             Self::Rational => x / (1.0 + x.abs()),
             Self::FullWave => x.abs(),
@@ -60,7 +62,7 @@ impl Law {
     pub(crate) fn antiderivative(self, x: f64) -> f64 {
         match self {
             Self::Curve(curve) => curve.antiderivative(x),
-            Self::Algebraic => x.mul_add(x, 1.0).sqrt() - 1.0,
+            Self::Algebraic => (x * x + 1.0).sqrt() - 1.0,
             Self::Exponential => x.abs() + (-x.abs()).exp() - 1.0,
             // ⚠ `ln_1p` keeps the digits a quiet signal would lose in `ln(1 + |x|)`.
             Self::Rational => x.abs() - x.abs().ln_1p(),

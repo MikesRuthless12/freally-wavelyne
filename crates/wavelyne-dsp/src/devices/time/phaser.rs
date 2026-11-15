@@ -65,7 +65,7 @@ impl FirstOrder {
         let v = (x - self.state) * g / (1.0 + g);
         let low = v + self.state;
         self.state = crate::filter::flush_denormal(low + v);
-        2.0f64.mul_add(low, -x)
+        2.0 * low + -x
     }
 }
 
@@ -158,7 +158,7 @@ fn circuit(style: usize) -> Circuit {
             Circuit {
                 stages,
                 loop_stages: peaks(stages, 0),
-                spread: 0.15f64.mul_add((k % 6) as f64, 1.6) + if k >= 8 { 0.4 } else { 0.0 },
+                spread: (0.15 * ((k % 6) as f64) + 1.6) + if k >= 8 { 0.4 } else { 0.0 },
                 resonance_negative: k % 5 == 3,
                 deep: k % 7 == 6,
                 negative: k % 8 == 5,
@@ -173,7 +173,7 @@ fn circuit(style: usize) -> Circuit {
             Circuit {
                 stages: 4,
                 loop_stages: peaks(4, PEAKS[k]) - OFFSET[k],
-                spread: 0.3f64.mul_add(k as f64, 2.0),
+                spread: (0.3 * (k as f64) + 2.0),
                 deep: k >= 3,
                 high: k == 5,
                 vibe: true,
@@ -188,7 +188,7 @@ fn circuit(style: usize) -> Circuit {
             Circuit {
                 stages,
                 loop_stages: peaks(stages, 0),
-                spread: 0.2f64.mul_add((k % 5) as f64, 2.5),
+                spread: (0.2 * ((k % 5) as f64) + 2.5),
                 deep: k % 2 == 1,
                 negative: k % 3 == 2,
                 resonance_negative: k % 4 == 1,
@@ -204,7 +204,7 @@ fn circuit(style: usize) -> Circuit {
             Circuit {
                 stages,
                 loop_stages: peaks(stages, 0),
-                spread: 0.25f64.mul_add((k % 4) as f64, 2.0),
+                spread: (0.25 * ((k % 4) as f64) + 2.0),
                 deep: k % 2 == 1,
                 negative: k == 5,
                 resonance_negative: k == 6,
@@ -219,7 +219,7 @@ fn circuit(style: usize) -> Circuit {
             Circuit {
                 stages,
                 loop_stages: peaks(stages, 0),
-                spread: 0.1f64.mul_add(k as f64, 2.0),
+                spread: (0.1 * (k as f64) + 2.0),
                 deep: k % 3 == 2,
                 negative: k % 4 == 3,
                 ..plain
@@ -236,7 +236,7 @@ fn circuit(style: usize) -> Circuit {
             Circuit {
                 stages,
                 loop_stages: peaks(stages, PEAKS[k]) - offset,
-                spread: 0.2f64.mul_add((k % 7) as f64, 1.5),
+                spread: (0.2 * ((k % 7) as f64) + 1.5),
                 deep: k.is_multiple_of(2),
                 high: k % 3 != 1,
                 negative: k % 5 == 4,
@@ -686,17 +686,17 @@ impl StockDevice for Phaser {
                 // chain does and a bank of independent notches does not: one
                 // sweep value sets the whole ladder and the spread fans them
                 // across it.
-                let sweep = depth.mul_add(moved, envelope_amount * envelope.min(1.0));
+                let sweep = depth * moved + (envelope_amount * envelope.min(1.0));
                 let side = if which == 0 { -0.5 } else { 0.5 };
                 let mut octaves = sweep * sweep_spread * 0.5;
                 if mod_depth != 0.0 || frequency_offset != 0.0 {
-                    octaves += mod_depth.mul_add(moved, frequency_offset * side);
+                    octaves += mod_depth * moved + (frequency_offset * side);
                 }
                 let shaped = if circuit.vibe {
                     // ⛔ The lamp lights fast and fades slow: the sweep spends
                     // longer low than high.
-                    let unit = (0.5f64.mul_add(octaves.clamp(-8.0, 8.0) / 8.0, 0.5)).powf(1.6);
-                    unit.mul_add(16.0, -8.0)
+                    let unit = (0.5 * (octaves.clamp(-8.0, 8.0) / 8.0) + 0.5).powf(1.6);
+                    unit * 16.0 + -8.0
                 } else {
                     octaves
                 };
@@ -706,9 +706,7 @@ impl StockDevice for Phaser {
                 }
 
                 let resonance = feedback + resonance_mod * moved;
-                let loop_at = offset_mod
-                    .mul_add(-moved, circuit.loop_stages)
-                    .clamp(1.0, count as f64);
+                let loop_at = (offset_mod * -moved + circuit.loop_stages).clamp(1.0, count as f64);
                 // ⛔ The wet path's drive, before the chain: its distortion is
                 // phased.
                 let fed = if input_driven {
@@ -718,7 +716,7 @@ impl StockDevice for Phaser {
                 };
                 let resonance = resonance.clamp(-1.2, 1.2);
                 let injected = resonance * channel.feedback_store;
-                let mut signal = resonance.mul_add(channel.feedback_store, fed);
+                let mut signal = resonance * channel.feedback_store + fed;
                 // ⛔ The taps either side of where the feedback is taken.
                 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                 let lower = loop_at.floor() as usize;
@@ -770,7 +768,7 @@ impl StockDevice for Phaser {
                 }
                 // ⛔ Feedback taken at the loop's place; at a whole number of
                 // stages it is that stage's input exactly.
-                let tapped = (tap_high - tap_low).mul_add(between, tap_low);
+                let tapped = (tap_high - tap_low) * between + tap_low;
                 channel.feedback_store = bound_feedback(tapped);
                 if circuit.dual {
                     // ⛔ The second chain, swept the other way round the centre.
@@ -801,7 +799,7 @@ impl StockDevice for Phaser {
                 } else {
                     wet
                 };
-                lane[index] = mix.mul_add(wet - dry, dry) * output;
+                lane[index] = (mix * (wet - dry) + dry) * output;
             }
         }
         #[allow(clippy::cast_possible_truncation)]

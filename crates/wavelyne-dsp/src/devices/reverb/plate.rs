@@ -937,8 +937,8 @@ impl StockDevice for Plate {
                 // ⛔ True stereo: each side feeds its own lines; Twin: each
                 // side its own sheet.
                 1 | 2 => [
-                    cross.mul_add(source[1] - source[0], source[0]),
-                    cross.mul_add(source[0] - source[1], source[1]),
+                    cross * (source[1] - source[0]) + source[0],
+                    cross * (source[0] - source[1]) + source[1],
                 ],
                 _ => {
                     let struck = (source[0] + source[1]) * 0.5;
@@ -968,7 +968,7 @@ impl StockDevice for Plate {
                         (self.phase + line as f64 * 0.618_033_988_75) * core::f64::consts::TAU;
                     #[allow(clippy::cast_precision_loss)]
                     let slow = (self.warble_phase + line as f64 * 0.05) * core::f64::consts::TAU;
-                    *slot = modulation.mul_add(angle.sin(), warble * slow.sin());
+                    *slot = modulation * angle.sin() + (warble * slow.sin());
                 }
             }
             let out = if twin {
@@ -1028,7 +1028,7 @@ impl StockDevice for Plate {
                 pair
             };
             if drive > 0.0 {
-                let gain = drive.mul_add(4.0, 1.0);
+                let gain = drive * 4.0 + 1.0;
                 toned = [
                     (toned[0] * gain).tanh() / gain,
                     (toned[1] * gain).tanh() / gain,
@@ -1057,7 +1057,7 @@ impl StockDevice for Plate {
                     + 0.4 * (self.hum_phase * 3.0 * core::f64::consts::TAU).sin();
                 for sample in &mut toned {
                     let hiss = self.noise.bipolar();
-                    *sample = (noise_level * gate).mul_add(0.5f64.mul_add(hum, hiss), *sample);
+                    *sample += (noise_level * gate) * (0.5 * hum + hiss);
                 }
             }
             let mut wet = widen(toned, spread * 2.0);
@@ -1076,13 +1076,13 @@ impl StockDevice for Plate {
                 let wet_gain = (mix / 0.7).min(1.0);
                 let dry_gain = if mix <= 0.7 { 1.0 } else { (1.0 - mix) / 0.3 };
                 [
-                    wet[0].mul_add(wet_gain, dry[0] * dry_gain),
-                    wet[1].mul_add(wet_gain, dry[1] * dry_gain),
+                    wet[0] * wet_gain + (dry[0] * dry_gain),
+                    wet[1] * wet_gain + (dry[1] * dry_gain),
                 ]
             } else {
                 [
-                    mix.mul_add(wet[0] - dry[0], dry[0]),
-                    mix.mul_add(wet[1] - dry[1], dry[1]),
+                    mix * (wet[0] - dry[0]) + dry[0],
+                    mix * (wet[1] - dry[1]) + dry[1],
                 ]
             };
             out_peak = out_peak.max(out[0].abs()).max(out[1].abs());

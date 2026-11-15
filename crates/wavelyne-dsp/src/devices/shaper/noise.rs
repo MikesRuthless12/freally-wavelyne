@@ -626,7 +626,7 @@ impl NoiseVoice {
             Source::White => white * 0.55,
             Source::Pink => self.pink_step(white),
             Source::Brown => {
-                self.brown = 0.02f64.mul_add(white, self.brown) / 1.02;
+                self.brown = (0.02 * white + self.brown) / 1.02;
                 self.brown * 4.0
             }
             Source::Held(hz, levels) => {
@@ -652,17 +652,17 @@ impl NoiseVoice {
                 let (mut below, mut harmonic) = (0.0, first);
                 let mut hum = first;
                 for k in 2..=harmonics {
-                    let next = (2.0 * cosine).mul_add(harmonic, -below);
+                    let next = (2.0 * cosine) * harmonic + -below;
                     below = harmonic;
                     harmonic = next;
                     hum += harmonic / f64::from(k);
                 }
-                0.3f64.mul_add(hum, white * 0.01)
+                0.3 * hum + (white * 0.01)
             }
         };
         let excited = if recipe.burst_rate > 0.0 {
             if self.draw.unit() < f64::from(recipe.burst_rate) / rate {
-                self.burst = self.draw.unit().mul_add(0.7, 0.3);
+                self.burst = self.draw.unit() * 0.7 + 0.3;
             }
             let excited = source * self.burst;
             self.burst = crate::filter::flush_denormal(self.burst * self.burst_keep);
@@ -696,7 +696,7 @@ impl NoiseVoice {
                         1.0 - depth
                     }
                 } else {
-                    depth.mul_add(-draw * draw, 1.0)
+                    depth * (-draw * draw) + 1.0
                 };
                 self.grain = (level, frames);
             }
@@ -705,8 +705,8 @@ impl NoiseVoice {
         }
         if recipe.swell_rate > 0.0 && !self.measuring {
             self.swell = (self.swell + f64::from(recipe.swell_rate) / rate).fract();
-            let dip = 0.5f64.mul_add(-(core::f64::consts::TAU * self.swell).cos(), 0.5);
-            out *= f64::from(recipe.swell_depth).mul_add(-dip, 1.0);
+            let dip = 0.5 * -(core::f64::consts::TAU * self.swell).cos() + 0.5;
+            out *= f64::from(recipe.swell_depth) * -dip + 1.0;
         }
         out
     }
@@ -763,7 +763,7 @@ impl NoiseVoice {
             NoiseKind::Rain => {
                 // ⚠ About three hundred drops a second, each a 2 ms decaying burst.
                 if self.draw.unit() < 300.0 / self.rate {
-                    self.burst = self.draw.unit().mul_add(0.7, 0.3);
+                    self.burst = self.draw.unit() * 0.7 + 0.3;
                 }
                 self.burst *= (-1.0 / (0.002 * self.rate)).exp();
                 self.filters[0].process(white * self.burst) * 6.0
@@ -803,7 +803,7 @@ impl NoiseVoice {
             NoiseKind::Sizzle => {
                 if self.countdown == 0 {
                     self.countdown = (self.rate * 0.003) as u32 + 1;
-                    self.slow = self.draw.unit().mul_add(0.6, 0.4);
+                    self.slow = self.draw.unit() * 0.6 + 0.4;
                 }
                 self.countdown -= 1;
                 self.filters[0].process(white) * self.slow * 1.8
@@ -825,8 +825,8 @@ impl NoiseVoice {
             NoiseKind::Ocean => {
                 // ⚠ A swell every fourteen seconds or so, from a dark brown noise.
                 self.swell = (self.swell + 0.07 / self.rate).fract();
-                let swell = 0.45f64.mul_add((core::f64::consts::TAU * self.swell).sin(), 0.55);
-                self.brown = 0.02f64.mul_add(white, self.brown) / 1.02;
+                let swell = 0.45 * (core::f64::consts::TAU * self.swell).sin() + 0.55;
+                self.brown = (0.02 * white + self.brown) / 1.02;
                 self.filters[0].process(self.brown * 6.0) * swell
             }
             NoiseKind::Steam => {
@@ -838,7 +838,7 @@ impl NoiseVoice {
                 self.filters[0].process(white) * self.slow * 0.8
             }
             NoiseKind::Fire | NoiseKind::Rumble => {
-                self.brown = 0.02f64.mul_add(white, self.brown) / 1.02;
+                self.brown = (0.02 * white + self.brown) / 1.02;
                 let roar = self.filters[0].process(self.brown) * 9.0;
                 if kind == NoiseKind::Rumble {
                     return roar;
@@ -888,12 +888,12 @@ impl NoiseVoice {
     /// One step of a pink filter (a sum of seven poles spread over the band).
     fn pink_step(&mut self, white: f64) -> f64 {
         let p = &mut self.pink;
-        p[0] = 0.998_86f64.mul_add(p[0], white * 0.055_517_9);
-        p[1] = 0.993_32f64.mul_add(p[1], white * 0.075_075_9);
-        p[2] = 0.969_00f64.mul_add(p[2], white * 0.153_852_0);
-        p[3] = 0.866_50f64.mul_add(p[3], white * 0.310_485_6);
-        p[4] = 0.550_00f64.mul_add(p[4], white * 0.532_952_2);
-        p[5] = (-0.761_6f64).mul_add(p[5], -white * 0.016_898_0);
+        p[0] = 0.998_86f64 * p[0] + (white * 0.055_517_9);
+        p[1] = 0.993_32f64 * p[1] + (white * 0.075_075_9);
+        p[2] = 0.969_00f64 * p[2] + (white * 0.153_852_0);
+        p[3] = 0.866_50f64 * p[3] + (white * 0.310_485_6);
+        p[4] = 0.550_00f64 * p[4] + (white * 0.532_952_2);
+        p[5] = (-0.761_6f64) * p[5] + (-white * 0.016_898_0);
         let pink = p[0] + p[1] + p[2] + p[3] + p[4] + p[5] + p[6] + white * 0.536_2;
         p[6] = white * 0.115_926;
         for pole in p.iter_mut() {
@@ -923,16 +923,15 @@ impl NoiseVoice {
             let fraction = self.file_at - self.file_at.floor();
             let a = f64::from(lane[whole % lane.len()]);
             let b = f64::from(lane[(whole + 1) % lane.len()]);
-            self.file_at = ratio
-                .mul_add(sample.native_ratio(self.rate), self.file_at)
-                .rem_euclid(length);
-            return (b - a).mul_add(fraction, a);
+            self.file_at =
+                (ratio * sample.native_ratio(self.rate) + self.file_at).rem_euclid(length);
+            return (b - a) * fraction + a;
         }
         self.phase += ratio;
         while self.phase >= 1.0 {
             self.phase -= 1.0;
             self.pair = [self.pair[1], self.generate(kind)];
         }
-        (self.pair[1] - self.pair[0]).mul_add(self.phase, self.pair[0])
+        (self.pair[1] - self.pair[0]) * self.phase + self.pair[0]
     }
 }

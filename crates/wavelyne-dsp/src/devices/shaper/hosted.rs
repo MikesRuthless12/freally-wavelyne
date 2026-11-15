@@ -449,8 +449,8 @@ impl HostedKinds {
         }
         for i in 0..frames {
             let mix = common.mix.advance();
-            left[i] = mix.mul_add(self.scratch.wet[0][i] - self.scratch.send[0][i], left[i]);
-            right[i] = mix.mul_add(self.scratch.wet[1][i] - self.scratch.send[1][i], right[i]);
+            left[i] += mix * (self.scratch.wet[0][i] - self.scratch.send[0][i]);
+            right[i] += mix * (self.scratch.wet[1][i] - self.scratch.send[1][i]);
         }
     }
 
@@ -479,7 +479,7 @@ impl HostedKinds {
         let depth = common.settings.depth;
         for channel in 0..CHANNELS {
             for i in 0..frames {
-                let send = depth.mul_add(self.scratch.a[i] - 1.0, 1.0);
+                let send = depth * (self.scratch.a[i] - 1.0) + 1.0;
                 self.scratch.wet[channel][i] = self.scratch.send[channel][i] * send;
             }
         }
@@ -508,8 +508,8 @@ impl HostedKinds {
             let mix = common.mix.advance();
             let back = self.scratch.b[i];
             let (l, r) = (left[i], right[i]);
-            left[i] = mix.mul_add(back.mul_add(self.scratch.wet[0][i], dry * l), l);
-            right[i] = mix.mul_add(back.mul_add(self.scratch.wet[1][i], dry * r), r);
+            left[i] = mix * (back * self.scratch.wet[0][i] + (dry * l)) + l;
+            right[i] = mix * (back * self.scratch.wet[1][i] + (dry * r)) + r;
         }
     }
 }

@@ -133,7 +133,7 @@ impl Drive {
         a: f64,
         depth: f64,
     ) -> [f64; CHANNELS] {
-        let amount = depth.mul_add(a - 1.0, 1.0).clamp(0.0, 1.0);
+        let amount = (depth * (a - 1.0) + 1.0).clamp(0.0, 1.0);
         let gain = 10f64.powf(settings.gain_db * amount / 20.0);
         // ⚠ Accent 0 holds the level as the drive rises; 1 lets the driven peaks out louder.
         let compensation = gain.powf(settings.accent - 1.0).min(4.0);

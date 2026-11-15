@@ -276,6 +276,9 @@ const ALONE = [
   // ⚠ Phase M13 (TASK-649): Wavelyne Shaper's bench — all eleven shapers on in three bands, a mean
   // per 128-frame block against a quarter of it, a clock the lanes can take away.
   'the_shaper_within_its_budget',
+  // ⚠ Phase M13 (TASK-655): every other M13 device's bench — each at its heaviest at its default
+  // quality against a quarter of a 128-frame block, its best quality printed; a clock.
+  'the_m13_devices_within_their_budgets',
   // ⚠ TASK-437: not a clock but a PORT. It starts the real `wavelyne-mixsir`, which listens
   // on MixSir's fixed 7434 (the QR carries it), and so does `freally_wavelyne`'s phone test
   // below — two binaries in two lanes would take the port from each other (about 3 s).

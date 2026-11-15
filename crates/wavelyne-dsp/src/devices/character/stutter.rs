@@ -1366,7 +1366,7 @@ pub(crate) fn lock_value(lock: &StepLock, travel: f64, envelope: f64) -> f64 {
     let (a, b, c) = (lock.a, lock.b, lock.c.max(1.0));
     let cycle = (travel * c).rem_euclid(1.0);
     let value = match lock.source {
-        1 => cycle.mul_add(b - a, a),
+        1 => cycle * (b - a) + a,
         2 => {
             let index = (travel * c).floor();
             if index % 2.0 == 0.0 {
@@ -1375,8 +1375,8 @@ pub(crate) fn lock_value(lock: &StepLock, travel: f64, envelope: f64) -> f64 {
                 b
             }
         }
-        3 => (-6.0 * cycle).exp().mul_add(a - b, b),
-        4 => (envelope * 4.0).min(1.0).mul_add(b - a, a),
+        3 => (-6.0 * cycle).exp() * (a - b) + b,
+        4 => (envelope * 4.0).min(1.0) * (b - a) + a,
         5 => {
             let attack = (b * 0.5).max(1e-3);
             let shape = if travel < attack {
@@ -1386,7 +1386,7 @@ pub(crate) fn lock_value(lock: &StepLock, travel: f64, envelope: f64) -> f64 {
             };
             shape * a
         }
-        6 => (core::f64::consts::TAU * cycle).sin().mul_add(0.5 * a, b),
+        6 => (core::f64::consts::TAU * cycle).sin() * (0.5 * a) + b,
         7 => {
             if cycle < 0.5 {
                 b + 0.5 * a
@@ -1394,15 +1394,15 @@ pub(crate) fn lock_value(lock: &StepLock, travel: f64, envelope: f64) -> f64 {
                 b - 0.5 * a
             }
         }
-        8 => (1.0 - 4.0 * (cycle - 0.5).abs()).mul_add(0.5 * a, b),
-        9 => (2.0f64.mul_add(cycle, -1.0)).mul_add(0.5 * a, b),
+        8 => (1.0 - 4.0 * (cycle - 0.5).abs()) * (0.5 * a) + b,
+        9 => (2.0 * cycle + -1.0) * (0.5 * a) + b,
         10 => {
             let index = (travel * c).floor();
             let mut draw = rng::stream(index.to_bits(), "fx/feint/lock");
             let from = draw.unit();
             let to = draw.unit();
-            let eased = cycle * cycle * 2.0f64.mul_add(-cycle, 3.0);
-            eased.mul_add(to - from, from).mul_add(a, b * (1.0 - a))
+            let eased = cycle * cycle * (2.0 * -cycle + 3.0);
+            (eased * (to - from) + from) * a + (b * (1.0 - a))
         }
         _ => a,
     };
@@ -1414,7 +1414,7 @@ fn window(shape: usize, x: f64) -> f64 {
     let x = x.clamp(0.0, 1.0);
     let tau = core::f64::consts::TAU;
     match shape {
-        1 => 1.0 - (2.0f64.mul_add(x, -1.0)).abs(),
+        1 => 1.0 - (2.0 * x + -1.0).abs(),
         2 => {
             if x < 0.15 {
                 0.5 * (1.0 - (core::f64::consts::PI * x / 0.15).cos())
@@ -1425,10 +1425,7 @@ fn window(shape: usize, x: f64) -> f64 {
             }
         }
         3 => (-0.5 * ((x - 0.5) / 0.18).powi(2)).exp(),
-        4 => 0.08f64.mul_add(
-            (2.0 * tau * x).cos(),
-            0.5f64.mul_add(-(tau * x).cos(), 0.42),
-        ),
+        4 => 0.08 * (2.0 * tau * x).cos() + (0.5 * -(tau * x).cos() + 0.42),
         5 => (core::f64::consts::PI * x).sin(),
         6 => (x / 0.25).min(1.0).min((1.0 - x) / 0.25),
         _ => 0.5 * (1.0 - (tau * x).cos()),
@@ -1443,8 +1440,8 @@ fn direction(pattern: usize, repeat: u32, draw: f64) -> (bool, f64) {
         1 => (k % 2 == 1, 1.0),
         2 => ((k / 2) % 2 == 1, 1.0),
         3 => (!k.is_multiple_of(4), 1.0),
-        4 => (false, 1.0 / 0.15f64.mul_add(f64::from(k), 1.0)),
-        5 => (false, 0.15f64.mul_add(f64::from(k), 1.0)),
+        4 => (false, 1.0 / (0.15 * f64::from(k) + 1.0)),
+        5 => (false, 0.15 * f64::from(k) + 1.0),
         6 => (draw < 0.5, 1.0),
         7 => (
             [false, false, true, false, true, true, false, true][(k % 8) as usize],
@@ -1460,7 +1457,7 @@ fn carrier(shape: usize, phase: f64) -> f64 {
     let phase = phase.rem_euclid(1.0);
     match shape {
         1 => 1.0 - 4.0 * (phase - 0.5).abs(),
-        2 => 2.0f64.mul_add(phase, -1.0),
+        2 => 2.0 * phase + -1.0,
         3 => {
             if phase < 0.5 {
                 1.0
@@ -1690,18 +1687,12 @@ impl StockDevice for Stutter {
                     1 => {
                         let angle = mix * core::f64::consts::FRAC_PI_2;
                         let (keep, add) = (angle.cos(), angle.sin());
-                        [
-                            keep.mul_add(d[0], add * w[0]),
-                            keep.mul_add(d[1], add * w[1]),
-                        ]
+                        [keep * d[0] + (add * w[0]), keep * d[1] + (add * w[1])]
                     }
-                    2 => [mix.mul_add(w[0], d[0]), mix.mul_add(w[1], d[1])],
+                    2 => [mix * w[0] + d[0], mix * w[1] + d[1]],
                     3 => [mix * w[0], mix * w[1]],
                     // ⛔ Linear, as it always was.
-                    _ => [
-                        mix.mul_add(w[0] - d[0], d[0]),
-                        mix.mul_add(w[1] - d[1], d[1]),
-                    ],
+                    _ => [mix * (w[0] - d[0]) + d[0], mix * (w[1] - d[1]) + d[1]],
                 };
                 let gain = self.output.advance();
                 if gain != 1.0 {
@@ -1783,7 +1774,7 @@ impl Stutter {
                     let first = usize::from(first);
                     #[allow(clippy::cast_precision_loss)]
                     let into_steps = (step - first) as f64;
-                    let age_beats = into_steps.mul_add(step_len, local);
+                    let age_beats = into_steps * step_len + local;
                     #[allow(clippy::cast_precision_loss)]
                     let length = f64::from(steps) * step_len * spb;
                     let fresh = !carried.active
@@ -1938,7 +1929,7 @@ impl Stutter {
                         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                         let bit = ((event.age / step.max(1.0)).floor() as u32) % 16;
                         let open = if bits & (1 << bit) != 0 { 1.0 } else { 0.0 };
-                        self.lanes.gate = pole.mul_add(self.lanes.gate - open, open);
+                        self.lanes.gate = pole * (self.lanes.gate - open) + open;
                         out[0][piece] = left[piece] * self.lanes.gate;
                         out[1][piece] = right[piece] * self.lanes.gate;
                     }
@@ -1963,12 +1954,12 @@ impl Stutter {
                         self.lanes.ring.1 = (self.lanes.ring.1 + lfo_rate / rate).rem_euclid(1.0);
                         let wobble =
                             (core::f64::consts::TAU * self.lanes.ring.1).sin() * lfo_amount * 2.0;
-                        let hz = frequency * wobble.exp2() * follow.mul_add(held * 4.0, 1.0);
+                        let hz = frequency * wobble.exp2() * (follow * (held * 4.0) + 1.0);
                         self.lanes.ring.0[0] = (self.lanes.ring.0[0] + hz / rate).rem_euclid(1.0);
                         self.lanes.ring.0[1] = self.lanes.ring.0[0] + spread;
                         for (side, input) in [left[piece], right[piece]].into_iter().enumerate() {
                             let wave = carrier(shape, self.lanes.ring.0[side]);
-                            out[side][piece] = input * depth.mul_add(wave - 1.0, 1.0);
+                            out[side][piece] = input * (depth * (wave - 1.0) + 1.0);
                         }
                     }
                 }
@@ -2017,7 +2008,7 @@ impl Stutter {
                             let shaped = match mode {
                                 1 => Curve::Tanh.evaluate(pushed),
                                 2 => Curve::Fold.evaluate(pushed),
-                                3 => Curve::Tanh.evaluate(2.0f64.mul_add(pushed.abs(), -0.5)),
+                                3 => Curve::Tanh.evaluate(2.0 * pushed.abs() + -0.5),
                                 _ => Curve::HardClip.evaluate(pushed),
                             };
                             out[side][piece] = self.lanes.tone[side].process(shaped);
@@ -2064,8 +2055,8 @@ impl Stutter {
                     }
                     for side in 0..CHANNELS {
                         for piece in 0..take {
-                            out[side][piece] = blend
-                                .mul_add(voiced[side][piece] - out[side][piece], out[side][piece]);
+                            out[side][piece] =
+                                blend * (voiced[side][piece] - out[side][piece]) + out[side][piece];
                         }
                     }
                 }
@@ -2087,7 +2078,7 @@ impl Stutter {
                             if flanger {
                                 depth
                             } else {
-                                (depth / 100.0).mul_add(7.9, 0.1)
+                                (depth / 100.0) * 7.9 + 0.1
                             },
                         )
                     };
@@ -2146,7 +2137,7 @@ impl Stutter {
                                 let weight = if side == 0 {
                                     1.0 - place * 0.6
                                 } else {
-                                    0.4f64.mul_add(place, 0.6)
+                                    0.4 * place + 0.6
                                 };
                                 sum += comb.process(fed) * weight * 0.4;
                             }
@@ -2185,12 +2176,10 @@ impl Stutter {
                     for piece in 0..take {
                         for side in 0..CHANNELS {
                             let input = if side == 0 { left[piece] } else { right[piece] };
-                            let fed = input.mul_add(
-                                gains[piece],
-                                crate::devices::bound_feedback(
+                            let fed = input * gains[piece]
+                                + crate::devices::bound_feedback(
                                     feedback * self.lanes.spectral_back[side],
-                                ),
-                            );
+                                );
                             self.lanes.spectral[side].write(fed);
                             let mut sum = 0.0;
                             for line in 0..lines {
@@ -2274,12 +2263,12 @@ impl Stutter {
                     out[1][piece] * mixer.volume * mixer_right,
                 ];
                 if send {
-                    left[piece] = mixer.mix.mul_add(lane_out[0], left[piece]);
-                    right[piece] = mixer.mix.mul_add(lane_out[1], right[piece]);
+                    left[piece] += mixer.mix * lane_out[0];
+                    right[piece] += mixer.mix * lane_out[1];
                 } else {
                     let blend = gains[piece] * mixer.mix;
-                    left[piece] = blend.mul_add(lane_out[0] - left[piece], left[piece]);
-                    right[piece] = blend.mul_add(lane_out[1] - right[piece], right[piece]);
+                    left[piece] = blend * (lane_out[0] - left[piece]) + left[piece];
+                    right[piece] = blend * (lane_out[1] - right[piece]) + right[piece];
                 }
             }
         }
@@ -2366,13 +2355,13 @@ impl Stutter {
                     looper.captured = true;
                 }
                 let (_, speed_scale) = direction(pattern, looper.repeat, 0.0);
-                let speed = travel.mul_add(speed_end - 1.0, 1.0) * speed_scale;
+                let speed = (travel * (speed_end - 1.0) + 1.0) * speed_scale;
                 let step = speed * (f64::from(looper.repeat) * pitch / 12.0).exp2();
                 looper.position += step.max(0.0);
                 if looper.position >= looper.length {
                     looper.position -= looper.length;
                     looper.repeat += 1;
-                    looper.length = travel.mul_add(end - size, size).max(32.0);
+                    looper.length = (travel * (end - size) + size).max(32.0);
                     looper.gain *= 1.0 - decay;
                     let mut draw = rng::stream(
                         seed ^ event.index ^ u64::from(looper.repeat),
@@ -2415,11 +2404,7 @@ impl Stutter {
                 let within = event.age - segment * size;
                 let edge = (within / 64.0).min((size - within) / 64.0).clamp(0.0, 1.0);
                 let forward = back_and_forth && segment % 2.0 == 1.0;
-                let behind = if forward {
-                    size
-                } else {
-                    2.0f64.mul_add(within, 2.0)
-                };
+                let behind = if forward { size } else { 2.0 * within + 2.0 };
                 [
                     read(&self.lanes, 0, behind) * edge,
                     read(&self.lanes, 1, behind) * edge,
@@ -2444,14 +2429,14 @@ impl Stutter {
                         if travel < 0.5 {
                             slowing(travel * 2.0, stop)
                         } else {
-                            rising(travel.mul_add(2.0, -1.0), start)
+                            rising(travel * 2.0 + -1.0, start)
                         }
                     }
                     3 => {
                         if travel < 0.5 {
                             rising(travel * 2.0, start)
                         } else {
-                            slowing(travel.mul_add(2.0, -1.0), stop)
+                            slowing(travel * 2.0 + -1.0, stop)
                         }
                     }
                     _ => slowing(travel, stop),
@@ -2478,8 +2463,7 @@ impl Stutter {
                     );
                     let back = draw.unit() * jitter * grain;
                     let origin = now - event.age;
-                    stretch.grains[stretch.turn] =
-                        (event.age, event.age.mul_add(speed, origin) - back);
+                    stretch.grains[stretch.turn] = (event.age, (event.age * speed + origin) - back);
                     stretch.turn = 1 - stretch.turn;
                     stretch.next = event.age + grain * 0.5;
                 }
@@ -2509,7 +2493,7 @@ impl Stutter {
                 // ⛔ How far back the record is pulled: a sine, a triangle, a drag and snap,
                 // or a hand's quick push and slow return.
                 let pulled = match curve {
-                    1 => 1.0 - 2.0f64.mul_add(phase, -1.0).abs(),
+                    1 => 1.0 - (2.0 * phase + -1.0).abs(),
                     2 => phase,
                     3 => {
                         if phase < 0.3 {
@@ -2546,7 +2530,7 @@ impl Stutter {
                 } else {
                     (*fade - 1.0 / ramp).max(target)
                 };
-                let behind = pulled.mul_add(amount, 2.0);
+                let behind = pulled * amount + 2.0;
                 let gain = self.lanes.scratch.1;
                 [
                     read(&self.lanes, 0, behind) * gain,

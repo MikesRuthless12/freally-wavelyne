@@ -265,7 +265,7 @@ fn tuned_gain(freq: f64, sample_rate: f64, poles: usize, late: f64) -> f64 {
         return warped;
     }
     #[allow(clippy::cast_precision_loss)]
-    let per_pole = (2.0 * late).mul_add(-half, core::f64::consts::PI) / poles as f64;
+    let per_pole = ((2.0 * late) * -half + core::f64::consts::PI) / poles as f64;
     warped / per_pole.tan()
 }
 
@@ -406,8 +406,8 @@ impl Core {
                     // ⚠ The old state variable's law, kept to the bit: 0.5 to
                     // 12.5.
                     Style::StateVariable => 0.5 + resonance * 12.0,
-                    Style::Creamy => resonance.mul_add(5.5, 0.5),
-                    _ => resonance.mul_add(10.0, 0.6),
+                    Style::Creamy => resonance * 5.5 + 0.5,
+                    _ => resonance * 10.0 + 0.6,
                 },
             }
         };
@@ -422,9 +422,12 @@ impl Core {
             FilterShape::AllPass => Shape::AllPass,
         };
         let mut signal = driven;
+        // ⛔ One `tan` for every section and the odd pole (TASK-655): they share the frequency,
+        // and each designed its own — the same bits (`Band::warp`).
+        let warped = Band::warp(freq, rate);
         if odd {
             // ⚠ A trapezoidal one-pole for the odd half-section.
-            let g = (core::f64::consts::PI * freq / rate).tan();
+            let g = warped;
             let v = (signal - self.odd) * g / (1.0 + g);
             let low = v + self.odd;
             self.odd = crate::filter::flush_denormal(low + v);
@@ -438,7 +441,7 @@ impl Core {
         for at in 0..sections {
             let last = at + 1 == sections;
             let section = &mut self.sections[at];
-            section.set(
+            section.set_coefficients(
                 Band {
                     shape: if last || slot.shape.classic() {
                         shape
@@ -448,8 +451,8 @@ impl Core {
                     freq_hz: freq,
                     q: q_for(last),
                     gain_db,
-                },
-                rate,
+                }
+                .coefficients_warped(warped),
             );
             let ringing = matches!(slot.style, Style::StateVariable | Style::Creamy);
             if last && ringing && slot.shape.classic() {
@@ -493,7 +496,7 @@ impl Core {
             // 80 %, +0.2 at 100 %), so that at full resonance it SINGS rather
             // than balancing on the edge of oscillation (TASK-645).
             Style::Ladder => (
-                0.2f64.mul_add(resonance.powi(8), resonance * 4.0),
+                0.2 * resonance.powi(8) + (resonance * 4.0),
                 0.0,
                 0.5,
                 Curve::Tanh,
@@ -567,8 +570,8 @@ impl Core {
         };
         // ⚠ The passband loss the feedback costs is put back, which is what
         // stops a resonance knob doubling as a volume knob.
-        let compensated = input * feedback_gain.mul_add(compensation, 1.0);
-        let driving = feedback_gain.mul_add(-self.ladder[poles - 1], compensated);
+        let compensated = input * (feedback_gain * compensation + 1.0);
+        let driving = feedback_gain * -self.ladder[poles - 1] + compensated;
         // ⚠ A new biased style's bias is taken back out, so silence stays
         // silence; it reads its curve directly, as the anti-aliased shaper's
         // first sample after a reset would not be its rest. The old diode keeps
@@ -1108,16 +1111,14 @@ impl Filter {
                             // ⛔ Filter 1 keeps the old law: the envelope over
                             // four octaves, the LFO over its depth (2 by
                             // default).
-                            let octaves = envelope_amount.mul_add(
-                                envelope * 4.0,
-                                (slot.mod_depth * mod_amount).mul_add(moved, slot.offset * side),
-                            );
+                            let octaves = envelope_amount * (envelope * 4.0)
+                                + ((slot.mod_depth * mod_amount) * moved + (slot.offset * side));
                             let freq = (slot.freq * 2.0_f64.powf(octaves))
                                 .clamp(20.0, oversample_rate * 0.45);
                             if which == 0 && channel == 0 {
                                 swept = freq;
                             }
-                            let resonance = resonance_mod.mul_add(moved, slot.resonance);
+                            let resonance = resonance_mod * moved + slot.resonance;
                             let states = if channel == 0 {
                                 &mut first.cores[which]
                             } else {
@@ -1193,7 +1194,7 @@ impl Filter {
         for (lane, channel) in [&mut **left, &mut **right].into_iter().zip(&self.channels) {
             for (sample, dry) in lane.iter_mut().zip(&channel.dry_scratch).take(frames) {
                 let wet = *sample * output_gain;
-                *sample = mix.mul_add(wet - dry, *dry);
+                *sample = mix * (wet - dry) + *dry;
             }
         }
         #[allow(clippy::cast_possible_truncation)]

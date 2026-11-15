@@ -737,14 +737,14 @@ impl Fdn {
         self.read_lines(&Self::wander(modulation, phase));
         let mut out = [0.0_f64; 2];
         for (read, tap) in self.state.iter().zip(&wiring.tap) {
-            out[0] = read.mul_add(tap[0], out[0]);
-            out[1] = read.mul_add(tap[1], out[1]);
+            out[0] += read * tap[0];
+            out[1] += read * tap[1];
         }
         self.decay_lines();
         insert(&mut self.state);
         mix_wired(&mut self.state, wiring);
         for ((line, state), feed) in self.lines.iter_mut().zip(self.state).zip(&wiring.feed) {
-            line.write(feed[1].mul_add(input[1], feed[0].mul_add(input[0], state)));
+            line.write(feed[1] * input[1] + (feed[0] * input[0] + state));
         }
         out
     }
@@ -820,7 +820,7 @@ impl Fdn {
                     // `solve_gains`. At DC the pass gain is `feedback ×
                     // multiplier`, which is the low band's RT60 exactly.
                     let low = self.lift[index].process(shaped);
-                    shaped = low.mul_add(self.low_multiplier[index] - 1.0, shaped);
+                    shaped += low * (self.low_multiplier[index] - 1.0);
                 }
                 if self.toned {
                     // ⛔ TASK-643: the decay-rate EQ, this line's own lifts.
@@ -934,8 +934,8 @@ fn mix_wired(values: &mut [f64; LINES], wiring: &Wiring) {
                 for index in start..start + span {
                     let a = moved[index];
                     let b = moved[index + span];
-                    moved[index] = cos.mul_add(a, -sin * b);
-                    moved[index + span] = sin.mul_add(a, cos * b);
+                    moved[index] = cos * a + (-sin * b);
+                    moved[index + span] = sin * a + (cos * b);
                 }
                 start += span * 2;
             }
@@ -1003,8 +1003,8 @@ pub fn rotate_mix(values: &mut [f64; LINES], cos: f64, sin: f64) {
             for index in start..start + span {
                 let a = values[index];
                 let b = values[index + span];
-                values[index] = a.mul_add(cos, b * sin);
-                values[index + span] = a.mul_add(sin, -b * cos);
+                values[index] = a * cos + (b * sin);
+                values[index + span] = a * sin + (-b * cos);
             }
             start += span * 2;
         }
@@ -1179,7 +1179,7 @@ mod tests {
             for frame in 0..frames {
                 let input = if frame == 0 { [1.0, 1.0] } else { [0.0, 0.0] };
                 let out = network.process(input, 0.0, 0.0);
-                energy.push(out[0].mul_add(out[0], out[1] * out[1]));
+                energy.push(out[0] * out[0] + (out[1] * out[1]));
             }
 
             let measured = rt60_of(&energy, RATE);
@@ -1221,7 +1221,7 @@ mod tests {
         let mut sums = vec![0.0_f64; seconds];
         for frame in 0..second * seconds {
             let out = network.process(input(frame), 0.0, 0.0);
-            sums[frame / second] += out[0].mul_add(out[0], out[1] * out[1]);
+            sums[frame / second] += out[0] * out[0] + (out[1] * out[1]);
         }
         sums
     }
@@ -1412,7 +1412,7 @@ mod tests {
             .map(|frame| {
                 let input = if frame == 0 { [1.0, 1.0] } else { [0.0, 0.0] };
                 let out = network.process(input, 0.0, 0.0);
-                out[0].mul_add(out[0], out[1] * out[1])
+                out[0] * out[0] + (out[1] * out[1])
             })
             .collect()
     }
@@ -1770,7 +1770,7 @@ mod tests {
         let mut network = Fdn::with_reach(RATE, 2.0);
         network.set_damping(RATE, RATE);
         network.set_decay(f64::INFINITY, RATE);
-        network.set_lengths(&[2.0f64.mul_add(RATE, -1.0); LINES]);
+        network.set_lengths(&[2.0 * RATE + -1.0; LINES]);
         let wiring = one_line();
         let mut first = None;
         for frame in 0..(RATE as usize * 2 + 10) {
@@ -1799,7 +1799,7 @@ mod tests {
         for frame in 0..frames {
             let input = if frame == 0 { [1.0, 1.0] } else { [0.0, 0.0] };
             let out = network.process_with(input, 0.0, 0.0, &wiring, |_| {});
-            energy.push(out[0].mul_add(out[0], out[1] * out[1]));
+            energy.push(out[0] * out[0] + (out[1] * out[1]));
         }
         let measured = rt60_of(&energy, RATE);
         assert!(

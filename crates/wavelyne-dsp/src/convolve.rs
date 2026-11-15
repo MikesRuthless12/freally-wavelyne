@@ -577,10 +577,11 @@ fn split(work: &[Complex], bin: usize) -> (Bin, Bin) {
 pub struct Convolver {
     /// Each side's head taps, reversed.
     head: [Vec<f64>; 2],
-    /// Each side's last `head` inputs, written twice so a window is one slice.
-    history: [Vec<f64>; 2],
-    /// Where the next input goes in the history.
-    cursor: usize,
+    /// ⛔ Each side's last `head` inputs and then the piece being run — `head + HEAD` long —
+    /// so every output's window is one slice of it.
+    line: [Vec<f64>; 2],
+    /// Each side's head sums for the piece, [`HEAD`] long.
+    sums: [Vec<f64>; 2],
     /// The partitioned tiers, small then large.
     tiers: Vec<Tier>,
     /// How many taps it plays.
@@ -605,8 +606,8 @@ impl Convolver {
         }
         Self {
             head: [reversed(&impulse.left), reversed(&impulse.right)],
-            history: [vec![0.0; 2 * head], vec![0.0; 2 * head]],
-            cursor: 0,
+            line: [vec![0.0; head + HEAD], vec![0.0; head + HEAD]],
+            sums: [vec![0.0; HEAD], vec![0.0; HEAD]],
             tiers,
             taps,
         }
@@ -626,10 +627,9 @@ impl Convolver {
 
     /// Empty every buffer.
     pub fn reset(&mut self) {
-        for side in &mut self.history {
+        for side in &mut self.line {
             side.fill(0.0);
         }
-        self.cursor = 0;
         for tier in &mut self.tiers {
             tier.reset();
         }
@@ -637,6 +637,15 @@ impl Convolver {
 
     /// ⛔⛔ **One block, in place: each side replaced by its convolution.** The audio thread:
     /// nothing allocated. ⚠ A convolver with no impulse answers silence.
+    ///
+    /// ⛔⛔ **The head, tap by tap over a piece** (TASK-655). Each output's head was a
+    /// 128-term sum, each term waiting on the one before it — two such chains a sample, the
+    /// adder's latency every term. ⚠ Now every output of a piece of up to [`HEAD`] is summed
+    /// together, one tap at a time across all of them: each output still starts at zero and
+    /// takes the same products in the same order, so every bit is what it was
+    /// (`a_long_impulse_is_the_direct_convolution_at_zero_latency` and
+    /// `the_head_by_the_piece_is_the_head_by_the_sample_to_the_bit`), and the tiers add theirs
+    /// after it, frame by frame, as before.
     pub fn process(&mut self, left: &mut [f64], right: &mut [f64]) {
         let head = self.head[0].len();
         if head == 0 {
@@ -644,29 +653,41 @@ impl Convolver {
             right.fill(0.0);
             return;
         }
-        for (l, r) in left.iter_mut().zip(right.iter_mut()) {
-            let input = (finite(*l), finite(*r));
-            let cursor = self.cursor;
-            self.history[0][cursor] = input.0;
-            self.history[0][cursor + head] = input.0;
-            self.history[1][cursor] = input.1;
-            self.history[1][cursor + head] = input.1;
-            self.cursor = (cursor + 1) % head;
-            let from = self.cursor;
-            let mut out = (0.0, 0.0);
-            for (tap, x) in self.head[0].iter().zip(&self.history[0][from..from + head]) {
-                out.0 += tap * x;
+        let frames = left.len().min(right.len());
+        let mut at = 0;
+        while at < frames {
+            let take = (frames - at).min(HEAD);
+            for (side, lane) in [&*left, &*right].into_iter().enumerate() {
+                for (slot, x) in self.line[side][head..head + take]
+                    .iter_mut()
+                    .zip(&lane[at..at + take])
+                {
+                    *slot = finite(*x);
+                }
+                let sums = &mut self.sums[side][..take];
+                sums.fill(0.0);
+                for (offset, tap) in self.head[side].iter().enumerate() {
+                    let window = &self.line[side][offset + 1..offset + 1 + take];
+                    for (sum, x) in sums.iter_mut().zip(window) {
+                        *sum += tap * x;
+                    }
+                }
             }
-            for (tap, x) in self.head[1].iter().zip(&self.history[1][from..from + head]) {
-                out.1 += tap * x;
+            for index in 0..take {
+                let input = (self.line[0][head + index], self.line[1][head + index]);
+                let mut out = (self.sums[0][index], self.sums[1][index]);
+                for tier in &mut self.tiers {
+                    let (a, b) = tier.tick(input.0, input.1);
+                    out.0 += a;
+                    out.1 += b;
+                }
+                left[at + index] = out.0;
+                right[at + index] = out.1;
             }
-            for tier in &mut self.tiers {
-                let (a, b) = tier.tick(input.0, input.1);
-                out.0 += a;
-                out.1 += b;
+            for side in &mut self.line {
+                side.copy_within(take..take + head, 0);
             }
-            *l = out.0;
-            *r = out.1;
+            at += take;
         }
     }
 }
@@ -1012,6 +1033,41 @@ mod tests {
                     worst < 1e-10,
                     "{length} taps, blocks of {block}: off by {worst}"
                 );
+            }
+        }
+    }
+
+    /// ⛔ TASK-655: **the head run a piece at a time is the head run a sample at a time, to the
+    /// bit** — the old per-sample sum written out here (each output from zero, its taps in order,
+    /// the newest last), against the convolver in pieces that never line up with [`HEAD`].
+    #[test]
+    fn the_head_by_the_piece_is_the_head_by_the_sample_to_the_bit() {
+        for length in [1, 77, HEAD] {
+            let taps = seeded(length, "head-left");
+            let impulse = Impulse::new(taps.clone(), taps.clone()).expect("taps");
+            let input = seeded(5_000, "head-input");
+            let reversed: Vec<f64> = taps.iter().rev().copied().collect();
+            let want: Vec<f64> = (0..input.len())
+                .map(|n| {
+                    let mut sum = 0.0;
+                    for (at, tap) in reversed.iter().enumerate() {
+                        let back = length - 1 - at;
+                        let x = if n >= back { input[n - back] } else { 0.0 };
+                        sum += tap * x;
+                    }
+                    sum
+                })
+                .collect();
+            for block in [1, 61, 128, 480] {
+                let mut convolver = Convolver::new(&impulse);
+                let (out, _) = run(&mut convolver, &input, &input, block);
+                for (n, (got, wanted)) in out.iter().zip(&want).enumerate() {
+                    assert_eq!(
+                        got.to_bits(),
+                        wanted.to_bits(),
+                        "{length} taps, blocks of {block}, frame {n}"
+                    );
+                }
             }
         }
     }

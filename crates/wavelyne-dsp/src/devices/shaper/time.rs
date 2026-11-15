@@ -330,8 +330,8 @@ impl TimeShaper {
                             (slowed(x), slowed(x_ahead))
                         } else {
                             (
-                                amount.mul_add(slowed(x) - drawn(y), drawn(y)),
-                                amount.mul_add(slowed(x_ahead) - drawn(y_ahead), drawn(y_ahead)),
+                                amount * (slowed(x) - drawn(y)) + drawn(y),
+                                amount * (slowed(x_ahead) - drawn(y_ahead)) + drawn(y_ahead),
                             )
                         }
                     }
@@ -359,8 +359,8 @@ impl TimeShaper {
                 }
                 dry_l += bl;
                 dry_r += br;
-                wet_l += band_mix.mul_add(read[0] - bl, bl);
-                wet_r += band_mix.mul_add(read[1] - br, br);
+                wet_l += band_mix * (read[0] - bl) + bl;
+                wet_r += band_mix * (read[1] - br) + br;
             }
             (left[i], right[i]) = blend(mix, (dry_l, dry_r), (wet_l, wet_r));
         }

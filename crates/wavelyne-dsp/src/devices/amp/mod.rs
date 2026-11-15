@@ -85,7 +85,7 @@ mod test_util;
 pub(crate) use amp_head::AmpHead;
 pub(crate) use cabinet::Cabinet;
 pub(crate) use guitar_amp::GuitarAmp;
-pub(crate) use tape::Tape;
+pub(crate) use tape::{soft_clip, Tape};
 
 /// The flat Q every simple section in this module uses.
 const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;

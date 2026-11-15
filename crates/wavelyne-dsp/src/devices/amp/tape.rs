@@ -321,8 +321,9 @@ fn read_behind(line: &DelayLine, lag: f64) -> f64 {
 }
 
 /// ⛔ **The output's soft clip**: linear to −3 dBFS, then a rounded top that
-/// never passes full scale.
-fn soft_clip(sample: f64) -> f64 {
+/// never passes full scale. ⚠ `Wavelyne Tape Echo`'s echoes go through it too (its ceiling,
+/// `no_setting_lets_the_echoes_past_full_scale`): the one tape's rounded top, not a second.
+pub(crate) fn soft_clip(sample: f64) -> f64 {
     /// Where it starts to bend.
     const KNEE: f64 = 0.707;
     let magnitude = sample.abs();

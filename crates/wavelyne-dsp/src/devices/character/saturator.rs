@@ -161,8 +161,18 @@ impl SaturatorBasis {
     /// ⚠ **One run of the recurrence for all four orders**: every `Tₙ` here is
     /// the value [`resting_term`] answers, step for step, so the sum is the same
     /// to the bit.
+    ///
+    /// ⛔⛔ **Never handed more than ±1** (SAFETY, the M13 libraries' fault, 2026-11-15). The
+    /// signal comes in normalised by its level at the base rate, and at the oversampled rate an
+    /// onset's samples overshoot it — as does a Bias pushing a loud signal past the top. Past ±1
+    /// a Chebyshev polynomial is no longer a harmonic but a cliff (`T₇(1.5) = 421`; the old
+    /// bound was ±1.5), and a sung phrase at −6 dBFS with the seventh at 30 % came out at
+    /// +26.7 dBFS. Within ±1 every `Tₙ` is within ±1, so the answer is under twice the level the
+    /// signal was normalised by (`the_harmonics_style_never_rises_past_its_ceiling`). ⚠ Where
+    /// the input was within ±1 — every steady tone — nothing moves; past it, the top is held
+    /// flat, where `Tₙ(±1)` meets it.
     pub(crate) fn shape(&self, x: f64) -> f64 {
-        let driven = (x + self.bias).clamp(-1.5, 1.5);
+        let driven = (x + self.bias).clamp(-1.0, 1.0);
         let mut sum = driven;
         let mut previous = 1.0;
         let mut current = driven;
@@ -279,17 +289,18 @@ impl Resonant {
     /// One sample through: `g` the prewarped cutoff, `k` the damping (below zero it sings),
     /// `drive` its input gain.
     fn process(&mut self, x: f64, g: f64, k: f64, drive: f64) -> f64 {
+        // ⚠ Multiplies and adds, never `mul_add` — a call into the C runtime on baseline
+        // x86-64, here every sample of the post stage's 4× (TASK-655; `crate::filter::Svf`).
         let input = (drive * x).tanh() / drive.sqrt();
-        let a1 = 1.0 / g.mul_add(g + k, 1.0);
+        let a1 = 1.0 / (g * (g + k) + 1.0);
         let a2 = g * a1;
         let a3 = g * a2;
         let v3 = input - self.ic2;
-        let v1 = a1.mul_add(self.ic1, a2 * v3);
-        let v2 = a3.mul_add(v3, a2.mul_add(self.ic1, self.ic2));
+        let v1 = a1 * self.ic1 + a2 * v3;
+        let v2 = a3 * v3 + (a2 * self.ic1 + self.ic2);
         // ⛔ The band state saturated: a loop past unity settles at a level, not at infinity.
-        self.ic1 =
-            crate::filter::flush_denormal(2.0 * (0.5 * 2.0f64.mul_add(v1, -self.ic1)).tanh());
-        self.ic2 = crate::filter::flush_denormal(2.0f64.mul_add(v2, -self.ic2));
+        self.ic1 = crate::filter::flush_denormal(2.0 * (0.5 * (2.0 * v1 - self.ic1)).tanh());
+        self.ic2 = crate::filter::flush_denormal(2.0 * v2 - self.ic2);
         if self.ic1.is_finite() && self.ic2.is_finite() {
             v2
         } else {
@@ -495,8 +506,8 @@ pub(crate) struct Saturator {
     post: [Post; CHANNELS],
     /// ⛔ The levels heard so far this tick: the modulation reads the last whole tick's.
     heard: modulation::Levels,
-    /// The level match's slow powers, in and out.
-    matched: (f64, f64),
+    /// The level match (Auto Gain) — the one `level::LevelMatch`, the Drive's too.
+    matched: level::LevelMatch,
     /// The limiter's gain.
     limit: f64,
     /// Output, smoothed.
@@ -530,7 +541,7 @@ impl Saturator {
             convolved: [[[0.0; TICK]; CHANNELS]; 2],
             post: [Post::default(), Post::default()],
             heard: modulation::Levels::default(),
-            matched: (0.0, 0.0),
+            matched: level::LevelMatch::default(),
             limit: 1.0,
             output: Smoothed::glide(1.0),
             side: 0.0,
@@ -847,16 +858,10 @@ impl Saturator {
             }
         }
         if self.index_of(AUTO_GAIN) == 1 {
-            let pole = (-1.0 / (0.3 * self.sample_rate)).exp();
             for index in 0..n {
                 let dry = 0.5 * (self.dry_tick[0][index].powi(2) + self.dry_tick[1][index].powi(2));
                 let wet = 0.5 * (self.work[0][index].powi(2) + self.work[1][index].powi(2));
-                self.matched.0 = pole.mul_add(self.matched.0 - dry, dry);
-                self.matched.1 = pole.mul_add(self.matched.1 - wet, wet);
-                let gain = (self.matched.0 / self.matched.1.max(1e-12))
-                    .sqrt()
-                    .clamp(level::from_db(-24.0), level::from_db(24.0));
-                let gain = if self.matched.0 < 1e-12 { 1.0 } else { gain };
+                let gain = self.matched.gain(dry, wet);
                 self.work[0][index] *= gain;
                 self.work[1][index] *= gain;
             }
@@ -882,7 +887,7 @@ impl Saturator {
                 self.limit = if wanted < self.limit {
                     wanted
                 } else {
-                    release.mul_add(self.limit - wanted, wanted)
+                    release * (self.limit - wanted) + wanted
                 };
                 for channel in 0..CHANNELS {
                     self.work[channel][index] =
@@ -897,7 +902,7 @@ impl Saturator {
                 .zip(&self.work[channel][..n])
                 .zip(&self.dry_tick[channel][..n])
             {
-                *out = mix.mul_add(shaped - dry, *dry);
+                *out = mix * (shaped - dry) + *dry;
                 output_peak = output_peak.max(out.abs());
             }
         }
@@ -946,8 +951,8 @@ impl Saturator {
         {
             let mid = 0.5 * (l + r);
             let side = 0.5 * (l - r) * width;
-            *left = mix.mul_add(mid + side - *left, *left);
-            *right = mix.mul_add(mid - side - *right, *right);
+            *left = mix * (mid + side - *left) + *left;
+            *right = mix * (mid - side - *right) + *right;
         }
     }
 }
@@ -1019,7 +1024,7 @@ fn run_lane(
                 // ⛔ Unless the loop may ring for ever, it is held by the input: when the input
                 // stops, the loop's gain fades with it.
                 let level = sample.abs();
-                lane.gate = gate_pole.mul_add(lane.gate - level, level).max(level);
+                lane.gate = (gate_pole * (lane.gate - level) + level).max(level);
                 let gate = if endless {
                     1.0
                 } else {
@@ -1032,22 +1037,19 @@ fn run_lane(
     // ── The dynamics knob ────────────────────────────────────────────────────────────────────
     if set.dynamics != 0.0 {
         if let Some(detector) = lane.detector.as_mut() {
+            // ⚠ The ratio is the tick's, solved once — the same number every sample (TASK-655).
+            let ratio = 9.0f64.mul_add(set.dynamics, 1.0);
             for sample in &mut signal[..n] {
                 let level_db = level::to_db(detector.process(*sample));
                 let gain_db = if set.dynamics > 0.0 {
                     // ⛔ The one gain computer and its knee.
                     let threshold = -10.0 - 30.0 * set.dynamics;
-                    crate::devices::dynamics::gain_reduction_db(
-                        level_db,
-                        threshold,
-                        9.0f64.mul_add(set.dynamics, 1.0),
-                        6.0,
-                    )
+                    crate::devices::dynamics::gain_reduction_db(level_db, threshold, ratio, 6.0)
                 } else {
                     // Expansion below the threshold: the same knee, the level mirrored.
                     let threshold = -40.0;
                     let below = -crate::devices::dynamics::gain_reduction_db(
-                        2.0f64.mul_add(threshold, -level_db),
+                        2.0 * threshold - level_db,
                         threshold,
                         1_000.0,
                         6.0,
@@ -1119,7 +1121,7 @@ fn run_lane(
     for index in 0..n {
         let mut y = blended[index];
         if set.mix < 1.0 {
-            y = set.mix.mul_add(y - dry[index], dry[index]);
+            y = set.mix * (y - dry[index]) + dry[index];
         }
         if let Some(ring) = lane.ring.as_mut() {
             ring.write(y);
@@ -1164,15 +1166,14 @@ fn run_post(post: &mut Post, lane: &mut [f64], filter: Option<PostFilter>, air: 
                 for (which, band) in bands.into_iter().enumerate() {
                     let (quick, steady) = &mut envelopes[which];
                     let level = band.abs();
-                    *quick =
-                        crate::filter::flush_denormal(air.poles.0.mul_add(*quick - level, level));
+                    *quick = crate::filter::flush_denormal(air.poles.0 * (*quick - level) + level);
                     *steady =
-                        crate::filter::flush_denormal(air.poles.1.mul_add(*steady - level, level));
+                        crate::filter::flush_denormal(air.poles.1 * (*steady - level) + level);
                     // ⚠ Where a transient jumps over the steady level, the excitation backs off.
                     let ease = ((*steady + 1e-9) / (*quick + 1e-9)).min(1.0);
                     lift += stages[which].process(3.0 * band * air.amounts[which] * ease) / 3.0;
                 }
-                x = 1.4f64.mul_add(lift, x);
+                x += 1.4 * lift;
             }
             *sample = x;
         }
@@ -1223,6 +1224,7 @@ impl StockDevice for Saturator {
         }
         self.build_convolvers();
         self.output.prepare(rate);
+        self.matched = level::LevelMatch::new(0.3, rate, (-24.0, 24.0));
         self.reset();
         self.settle();
     }
@@ -1287,7 +1289,7 @@ impl StockDevice for Saturator {
         }
         self.heard = modulation::Levels::default();
         self.modulation.reset();
-        self.matched = (0.0, 0.0);
+        self.matched.reset();
         self.limit = 1.0;
         self.clock = 0;
         self.side = 0.0;

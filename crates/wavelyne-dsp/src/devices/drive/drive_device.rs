@@ -12,7 +12,7 @@
 //
 // low cut (with an optional resonant bump at its corner) → tone (a tilt, dark to bright) →
 // drive, with an optional +20 dB boost → the circuit, oversampled and anti-aliased → high cut
-// (6 dB/oct, or 30 dB/oct with Steep) → output (or auto gain, falling as the drive rises) → mix.
+// (6 dB/oct, or 30 dB/oct with Steep) → output (and auto gain, the wet held at the dry's loudness) → mix.
 //
 // ⚠ **The tone and the low cut sit BEFORE the drive** (they used to sit after it): they decide
 // what distorts, which is the point of them. An old project with a Tilt or a Low Cut set sounds
@@ -410,8 +410,10 @@ pub(crate) struct Drive {
     pub(super) channels: [DriveChannel; CHANNELS],
     /// The circuits' state per channel.
     pub(super) circuits: [CircuitChannel; CHANNELS],
-    /// Output, smoothed — the auto gain in it.
+    /// Output, smoothed.
     output: Smoothed,
+    /// ⛔ Auto Gain: the wet held at the dry's loudness — the one `level::LevelMatch`.
+    matched: level::LevelMatch,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -447,7 +449,7 @@ pub(super) const LOW_BUMP: usize = 12;
 pub(super) const HIGH_CUT: usize = 13;
 /// 30 dB/oct rather than 6.
 pub(super) const STEEP: usize = 14;
-/// The output falling as the drive rises.
+/// The wet held at the dry's loudness, whatever the drive.
 pub(super) const AUTO_GAIN: usize = 15;
 
 impl Drive {
@@ -458,6 +460,7 @@ impl Drive {
             channels: core::array::from_fn(|_| DriveChannel::default()),
             circuits: core::array::from_fn(|_| CircuitChannel::default()),
             output: Smoothed::glide(1.0),
+            matched: level::LevelMatch::default(),
             sample_rate: 48_000.0,
         }
     }
@@ -476,16 +479,12 @@ impl Drive {
         self.params.get(DRIVE) + boost
     }
 
-    /// ⛔ **What the output is multiplied by**: the Output control, and — with Auto Gain on —
-    /// the drive taken back off, so a quiet signal leaves at the level it came whatever the
-    /// drive (the output falling as the drive rises).
+    /// ⛔ **What the output is multiplied by**: the Output control. ⚠ Auto Gain is not in it any
+    /// more: it was the drive taken back off, right for a quiet signal and over-correcting one
+    /// the circuit squashes (a factory preset needed +3.7 dB to sit at its matched level). It is
+    /// [`Self::matched`] now, the wet measured against the dry.
     fn output_gain(&self) -> f64 {
-        let auto = if self.params.on(AUTO_GAIN) {
-            -self.drive_db()
-        } else {
-            0.0
-        };
-        level::from_db(self.params.get(OUTPUT) + auto)
+        level::from_db(self.params.get(OUTPUT))
     }
 
     /// The controls, read once.
@@ -518,15 +517,16 @@ impl Drive {
     }
 }
 
-/// ⛔⛔ **One channel of `Wavelyne Drive`.** The audio thread: nothing allocated.
+/// ⛔⛔ **One channel of `Wavelyne Drive`, to its wet** — the output and the mix are both
+/// channels' at once ([`Drive::process`]), so Auto Gain hears the pair. The audio thread: nothing
+/// allocated. Answers how many frames it ran (the dry, delayed, is in `channel.dry_scratch`).
 fn drive_channel(
     channel: &mut DriveChannel,
     state: &mut CircuitChannel,
     lane: &mut [f64],
     set: DriveSettings,
-    output: &mut Smoothed,
     rate: f64,
-) {
+) -> usize {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let latency = channel.oversamplers.latency(set.choice).round() as usize;
     let frames = channel.capture_dry(lane, latency);
@@ -566,14 +566,7 @@ fn drive_channel(
             *sample = y;
         }
     }
-    let mut peak = state.peak;
-    for (sample, dry) in lane.iter_mut().zip(&channel.dry_scratch[..frames]) {
-        // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
-        let wet = *sample * output.advance();
-        *sample = set.mix.mul_add(wet - dry, *dry);
-        peak = peak.max(sample.abs());
-    }
-    state.peak = peak;
+    frames
 }
 
 /// ⛔ **The transistor pair** — the device as it always was: supply sag, the class-AB dead band
@@ -714,6 +707,8 @@ impl StockDevice for Drive {
             };
         }
         self.output.prepare(sample_rate);
+        // ⚠ The Saturator's match: 0.3 s, but with the room a drive of 56 dB needs below.
+        self.matched = level::LevelMatch::new(0.3, sample_rate, (-60.0, 24.0));
         self.settle();
     }
 
@@ -743,26 +738,50 @@ impl StockDevice for Drive {
             channel.reset();
             state.reset();
         }
+        self.matched.reset();
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
         let set = self.settings();
         self.output.set(self.output_gain());
-        // ⚠ One glide for both channels — see `Clipper::process`.
-        let from = self.output;
         let rate = self.sample_rate;
-        for state in &mut self.circuits {
-            state.peak = 0.0;
-        }
+        let mut frames = usize::MAX;
         for ((lane, channel), state) in block
             .lanes
             .iter_mut()
             .zip(self.channels.iter_mut())
             .zip(self.circuits.iter_mut())
         {
-            let mut output = from;
-            drive_channel(channel, state, lane, set, &mut output, rate);
-            self.output = output;
+            frames = frames.min(drive_channel(channel, state, lane, set, rate));
+        }
+        // ── The output, Auto Gain and the mix, both channels a frame at a time ──────────────────
+        let auto = self.params.on(AUTO_GAIN);
+        let [left, right] = &mut block.lanes;
+        let [dry_left, dry_right] = [&self.channels[0].dry_scratch, &self.channels[1].dry_scratch];
+        let mut peaks = [0.0_f64; CHANNELS];
+        for index in 0..frames.min(left.len()).min(right.len()) {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16). One glide for both channels.
+            let mut gain = self.output.advance();
+            let (dry, wet) = (
+                [dry_left[index], dry_right[index]],
+                [left[index], right[index]],
+            );
+            if auto {
+                gain *= self.matched.gain(
+                    0.5 * dry[0].mul_add(dry[0], dry[1] * dry[1]),
+                    0.5 * wet[0].mul_add(wet[0], wet[1] * wet[1]),
+                );
+            }
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let out = set
+                    .mix
+                    .mul_add(wet[channel] * gain - dry[channel], dry[channel]);
+                lane[index] = out;
+                peaks[channel] = peaks[channel].max(out.abs());
+            }
+        }
+        for (state, peak) in self.circuits.iter_mut().zip(peaks) {
+            state.peak = peak;
         }
     }
 
@@ -1078,6 +1097,61 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn auto_gain_holds_the_output_at_the_inputs_loudness_across_the_drive() {
+        // ⛔ The M13 libraries' fault (2026-11-15): Auto Gain took the drive back off, which a
+        // circuit squashing a loud signal does not give back — a factory preset needed +3.7 dB to
+        // sit at its matched level. ⛔ Now the output's loudness is the input's within a decibel,
+        // at every drive (with the boost at the top), through every circuit, on a played level:
+        // two tones and a struck noise at −12 dBFS, measured once the match has settled.
+        let mut noise = crate::rng::stream(11, "test/drive/auto-gain");
+        let input: Vec<f64> = (0..72_000)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let t = n as f64 / GATE_RATE;
+                #[allow(clippy::cast_precision_loss)]
+                let since = (n % 12_000) as f64 / GATE_RATE;
+                0.15 * (core::f64::consts::TAU * 110.0 * t).sin()
+                    + 0.06 * (core::f64::consts::TAU * 1_370.0 * t).sin()
+                    + 0.04 * noise.bipolar() * (-since / 0.03).exp()
+            })
+            .collect();
+        let rms = |signal: &[f64]| {
+            #[allow(clippy::cast_precision_loss)]
+            let mean = signal.iter().map(|s| s * s).sum::<f64>() / signal.len() as f64;
+            mean.sqrt()
+        };
+        let loudness_in = rms(&input[24_000..]);
+        let mut worst = (0.0_f64, String::new());
+        for (circuit, name) in CIRCUITS.iter().enumerate() {
+            for (drive, boost) in [
+                (-12.0, 0.0),
+                (0.0, 0.0),
+                (12.0, 0.0),
+                (24.0, 0.0),
+                (36.0, 1.0),
+            ] {
+                let mut device = drive_with(&[
+                    (CIRCUIT, at(circuit)),
+                    (DRIVE, drive),
+                    (BOOST, boost),
+                    (AUTO_GAIN, 1.0),
+                ]);
+                let out = render(&mut device, &input, 480);
+                let apart = level::to_db(rms(&out[24_000..]) / loudness_in);
+                if apart.abs() > worst.0.abs() {
+                    worst = (apart, format!("{name} at {drive} dB (boost {boost})"));
+                }
+            }
+        }
+        assert!(
+            worst.0.abs() <= 1.0,
+            "Auto Gain left {} {:.1} dB from the input's loudness",
+            worst.1,
+            worst.0
+        );
     }
 
     #[test]

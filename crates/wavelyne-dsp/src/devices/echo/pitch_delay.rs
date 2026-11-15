@@ -193,7 +193,7 @@ fn pitch_delay_floor(depth: f64) -> f64 {
         1.0
     } else if depth < PITCH_DELAY_OVERLAPPING {
         let travel = (depth - 1.0) / (PITCH_DELAY_OVERLAPPING - 1.0);
-        travel.mul_add(deep - 1.0, 1.0)
+        travel * (deep - 1.0) + 1.0
     } else {
         PITCH_DELAY_FLOOR * (depth * 0.5).min(1.0)
     }
@@ -230,7 +230,7 @@ pub(crate) fn snap_to_scale(semitones: f64, scale: usize) -> f64 {
             best = tone;
         }
     }
-    octave.mul_add(12.0, best)
+    octave * 12.0 + best
 }
 
 /// ⛔ **One grain: a window sliding over the delay line at its own rate**, each side at its own
@@ -705,10 +705,10 @@ impl Hosted {
                 self.device.process(&mut block);
             }
             for (out, made) in left[at..at + take].iter_mut().zip(&self.left[..take]) {
-                *out = mix.mul_add(*made - *out, *out);
+                *out = mix * (*made - *out) + *out;
             }
             for (out, made) in right[at..at + take].iter_mut().zip(&self.right[..take]) {
-                *out = mix.mul_add(*made - *out, *out);
+                *out = mix * (*made - *out) + *out;
             }
             at += take;
         }
@@ -944,7 +944,7 @@ pub(crate) fn shape_at(points: &[ShapePoint], travel: f64) -> f64 {
     } else {
         ((bend * x).exp() - 1.0) / (bend.exp() - 1.0)
     };
-    eased.mul_add(to.value - from.value, from.value)
+    eased * (to.value - from.value) + from.value
 }
 
 /// ⛔ One drawn shape, tabled for the audio thread.
@@ -989,7 +989,7 @@ impl DrawnShape {
         let whole = position as usize % SHAPE_TABLE;
         let fraction = position - position.floor();
         let next = self.table[(whole + 1) % SHAPE_TABLE];
-        fraction.mul_add(next - self.table[whole], self.table[whole])
+        fraction * (next - self.table[whole]) + self.table[whole]
     }
 }
 
@@ -1262,7 +1262,7 @@ impl PitchDelay {
                 } else {
                     knob
                 };
-                value = weight.mul_add(held, value);
+                value += weight * held;
             }
             *slot = spec
                 .params
@@ -1275,7 +1275,7 @@ impl PitchDelay {
                     continue;
                 };
                 let span = param.max - param.min;
-                let moved = (depth * shape.value).mul_add(span, self.moved[*index]);
+                let moved = (depth * shape.value) * span + self.moved[*index];
                 self.moved[*index] = param.clamp(moved);
             }
         }
@@ -1364,7 +1364,7 @@ impl PitchDelay {
         let low_cut_hz = m[LOW_CUT];
         let filter_hz = m[FILTER];
         let scale = self.params.index_at(SCALE);
-        let main_pitch = self.params.get(OCTAVE).mul_add(12.0, m[PITCH]);
+        let main_pitch = self.params.get(OCTAVE) * 12.0 + m[PITCH];
         let pitch = if scale == 0 {
             main_pitch
         } else {
@@ -1470,8 +1470,8 @@ impl PitchDelay {
             // ⛔ Each grain's own length, when Size Spray asks — its own stream, so the cloud at
             // no spray draws exactly what it always drew.
             let length = if t.size_spray > 0.0 {
-                let varied = (0.9 * t.size_spray * self.size_dice.bipolar())
-                    .mul_add(t.grain_length, t.grain_length);
+                let varied = (0.9 * t.size_spray * self.size_dice.bipolar()) * t.grain_length
+                    + t.grain_length;
                 varied.clamp(16.0, max_samples * 0.5)
             } else {
                 t.grain_length
@@ -1542,7 +1542,7 @@ impl PitchDelay {
         if self.until_next <= 0.0 {
             // ⛔ Density Spray: each wait its own length, drawn from its own stream.
             let wait = if t.density_spray > 0.0 {
-                (0.9 * t.density_spray * self.timing_dice.bipolar()).mul_add(t.hop, t.hop)
+                (0.9 * t.density_spray * self.timing_dice.bipolar()) * t.hop + t.hop
             } else {
                 t.hop
             };
@@ -1592,8 +1592,8 @@ impl PitchDelay {
                     let [cl, cr] = self
                         .crusher
                         .process([*l, *r], &SLOT_CRUSH, self.sample_rate);
-                    *l = mix.mul_add(cl - *l, *l);
-                    *r = mix.mul_add(cr - *r, *r);
+                    *l = mix * (cl - *l) + *l;
+                    *r = mix * (cr - *r) + *r;
                 }
                 continue;
             }
@@ -1774,7 +1774,7 @@ impl StockDevice for PitchDelay {
                     // away — bit for bit what the line was always written.
                     let back = t.feedback * fed;
                     let written = if back.abs() <= 1.0 {
-                        t.feedback.mul_add(fed, source)
+                        t.feedback * fed + source
                     } else {
                         source + bound_feedback(back)
                     };
@@ -1799,11 +1799,11 @@ impl StockDevice for PitchDelay {
                     } else {
                         self.gate_coefficients[1]
                     };
-                    self.open = coefficient.mul_add(self.open - target, target);
+                    self.open = coefficient * (self.open - target) + target;
                     if t.gate < 0.0 {
-                        t.gate.mul_add(self.open, 1.0)
+                        t.gate * self.open + 1.0
                     } else {
-                        (-t.gate).mul_add(1.0 - self.open, 1.0)
+                        (-t.gate) * (1.0 - self.open) + 1.0
                     }
                 } else {
                     1.0
@@ -1825,9 +1825,7 @@ impl StockDevice for PitchDelay {
                     }
                     // ⛔ The granulator's own dry/wet, before the slots (the loop keeps the grains).
                     if t.grain_mix < 1.0 {
-                        heard = t
-                            .grain_mix
-                            .mul_add(heard - source[channel], source[channel]);
+                        heard = t.grain_mix * (heard - source[channel]) + source[channel];
                     }
                     if channel == 0 {
                         self.wet_left[piece] = heard;
@@ -1847,8 +1845,8 @@ impl StockDevice for PitchDelay {
                 }
                 if t.compress > 0.0 {
                     let level = self.squeeze.process(wet[0].abs().max(wet[1].abs()));
-                    let threshold = (-30.0f64).mul_add(t.compress, -6.0);
-                    let ratio = 7.0f64.mul_add(t.compress, 1.0);
+                    let threshold = (-30.0f64) * t.compress + -6.0;
+                    let ratio = 7.0 * t.compress + 1.0;
                     let reduction = crate::devices::gain_reduction_db(
                         level::to_db(level),
                         threshold,
@@ -1862,8 +1860,8 @@ impl StockDevice for PitchDelay {
                 loudest_out = loudest_out.max(wet[0].abs()).max(wet[1].abs());
                 let mix = self.mixes[piece];
                 let [left, right] = &mut block.lanes;
-                left[index] = mix.mul_add(wet[0] - left[index], left[index]);
-                right[index] = mix.mul_add(wet[1] - right[index], right[index]);
+                left[index] = mix * (wet[0] - left[index]) + left[index];
+                right[index] = mix * (wet[1] - right[index]) + right[index];
             }
             at += take;
             self.tick_left -= take;

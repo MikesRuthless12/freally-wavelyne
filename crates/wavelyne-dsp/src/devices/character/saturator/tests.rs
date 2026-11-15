@@ -366,6 +366,121 @@ fn a_project_from_before_the_bands_renders_close_to_what_it_did() {
     assert!(apart < -6.0, "with a bias it differs at {apart:.1} dB");
 }
 
+/// ⛔ **A sung phrase at −6 dBFS**: syllables that start at once (a glottal train at 180 Hz with
+/// vibrato, its harmonics falling away), consonant bursts between them, and gaps — the onsets
+/// are where a normaliser that follows the level can be caught behind it.
+fn a_sung_phrase(frames: usize) -> Vec<f64> {
+    let mut noise = crate::rng::stream(3, "test/saturator/phrase");
+    let mut phase = 0.0_f64;
+    let mut out: Vec<f64> = (0..frames)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = n as f64 / GATE_RATE;
+            let syllable = (t / 0.21).fract();
+            let hz = 180.0 * (1.0 + 0.02 * (core::f64::consts::TAU * 5.5 * t).sin());
+            phase = (phase + hz / GATE_RATE).fract();
+            if syllable < 0.7 {
+                let voiced: f64 = (1..=24)
+                    .map(|k| {
+                        let k = f64::from(k);
+                        (core::f64::consts::TAU * k * phase).sin() / k.powf(1.2)
+                    })
+                    .sum();
+                voiced * (1.0 - syllable / 0.7).mul_add(0.4, 0.6)
+            } else if syllable < 0.8 {
+                0.5 * noise.bipolar()
+            } else {
+                0.0
+            }
+        })
+        .collect();
+    let peak = out.iter().fold(0.0_f64, |top, x| top.max(x.abs()));
+    for sample in &mut out {
+        *sample *= 0.5 / peak;
+    }
+    out
+}
+
+#[test]
+fn the_harmonics_style_never_rises_past_its_ceiling() {
+    // ⛔⛔ **SAFETY** (the M13 libraries' fault, 2026-11-15): the style normalises the signal by
+    // its level at the base rate and runs the basis at the oversampled one, where an onset's
+    // samples overshoot that level; past ±1 a Chebyshev polynomial is no longer a harmonic but a
+    // cliff (T₇(1.5) = 421), and a sung phrase at −6 dBFS with the seventh at 30 % and 8 dB of
+    // drive came out at +26.7 dBFS. ⛔ **The ceiling**: the basis is never handed more than ±1,
+    // where every Tₙ is within ±1, so the shape is under twice the level it was normalised by
+    // (`SaturatorBasis::shape`) — and that level is the driven signal's: the input, the drive,
+    // the tone's +6 dB shelf and the dynamics' lift (half again for the envelope's own reach on
+    // an onset). Every harmonic weight, drive, bias and oversampling, swept.
+    let input = a_sung_phrase(24_000);
+    let peak_in = input.iter().fold(0.0_f64, |top, x| top.max(x.abs()));
+    let weights: [[f64; 4]; 16] = [
+        [25.0, 15.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 30.0],
+        [0.0, 45.0, 20.0, 8.0],
+        [100.0, 100.0, 100.0, 100.0],
+        [-100.0, -100.0, -100.0, -100.0],
+        [100.0, 0.0, 0.0, 0.0],
+        [-100.0, 0.0, 0.0, 0.0],
+        [0.0, 100.0, 0.0, 0.0],
+        [0.0, -100.0, 0.0, 0.0],
+        [0.0, 0.0, 100.0, 0.0],
+        [0.0, 0.0, -100.0, 0.0],
+        [0.0, 0.0, 0.0, 100.0],
+        [0.0, 0.0, 0.0, -100.0],
+        [30.0, -30.0, 30.0, -30.0],
+        [0.0, 0.0, 30.0, 30.0],
+        [0.0, 0.0, 0.0, 0.0],
+    ];
+    let mut worst = (f64::NEG_INFINITY, String::new());
+    for weight in weights {
+        for drive in [-12.0, 8.0, 36.0] {
+            for bias in [0.0, 100.0, -100.0] {
+                for oversample in 0..5 {
+                    let mut device = saturator(&[
+                        (SECOND, weight[0]),
+                        (THIRD, weight[1]),
+                        (FIFTH, weight[2]),
+                        (SEVENTH, weight[3]),
+                        (DRIVE, drive),
+                        (BIAS, bias),
+                        (OVERSAMPLE, f64::from(oversample)),
+                    ]);
+                    let out = render(&mut device, &input, 480);
+                    let peak_out = out.iter().fold(0.0_f64, |top, x| top.max(x.abs()));
+                    let dynamics = device.param(DYNAMICS) / 100.0;
+                    let driven = peak_in
+                        * level::from_db(drive)
+                        * 2.0
+                        * 2.0f64.mul_add(dynamics * peak_in, 1.0);
+                    let over = level::to_db(peak_out / driven);
+                    if over > worst.0 {
+                        worst = (
+                            over,
+                            format!(
+                                "{weight:?}, drive {drive}, bias {bias}, oversampling {oversample}: \
+                                 {:.1} dBFS out",
+                                level::to_db(peak_out)
+                            ),
+                        );
+                    }
+                }
+            }
+        }
+    }
+    eprintln!(
+        "the worst against the driven level: {:.1} dB ({})",
+        worst.0, worst.1
+    );
+    // ⚠ Twice the level, and half again for the envelope's reach: 9.5 dB.
+    assert!(
+        worst.0 < 9.6,
+        "the Harmonics style rose {:.1} dB past the driven level at {}",
+        worst.0,
+        worst.1
+    );
+}
+
 #[test]
 fn the_saturators_normaliser_does_not_step_where_the_host_splits_the_blocks() {
     // ⛔ **CRD11 — one normalising scale a block, taken from the block's END.** The scale

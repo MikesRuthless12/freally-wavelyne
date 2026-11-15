@@ -141,16 +141,18 @@ impl Curve {
             // ⚠ `ln(cosh x)` overflows `cosh` above about 710. The asymptote is
             // exact to machine precision well before that, so the branch is at
             // 20 where both forms still agree to 1e-16.
+            // ⛔ TASK-655: `|x| + ln(1 + e^(−2|x|)) − ln 2` — the same function, one `exp`
+            // and one `ln` where `ln(cosh x)` was a `cosh` (the C runtime's, about three times
+            // an `exp`) and a `ln`, every oversampled sample of every tanh stage in the crate.
+            // ⚠ Within a few parts in 10¹⁵ of the old form (`the_tanh_antiderivative_is_ln_cosh`),
+            // and it never overflows, so the old branch at 20 has gone.
             Self::Tanh => {
-                if x.abs() > 20.0 {
-                    x.abs() - core::f64::consts::LN_2
-                } else {
-                    x.cosh().ln()
-                }
+                let magnitude = x.abs();
+                magnitude + (1.0 + (-2.0 * magnitude).exp()).ln() - core::f64::consts::LN_2
             }
             Self::Arctan => {
                 let u = x * core::f64::consts::FRAC_PI_2;
-                let integral = u.mul_add(u.atan(), -(0.5 * u.mul_add(u, 1.0).ln()));
+                let integral = u * u.atan() - 0.5 * (u * u + 1.0).ln();
                 integral * (4.0 / (core::f64::consts::PI * core::f64::consts::PI))
             }
             Self::Fold => {
@@ -343,6 +345,25 @@ mod tests {
     use super::*;
 
     const RATE: f64 = 48_000.0;
+
+    /// ⛔ TASK-655: **the tanh antiderivative is still `ln(cosh x)`** — the form it replaced,
+    /// written out here, within a few parts in 10¹⁵ wherever it was taken, and `|x| − ln 2`
+    /// where it was taken that way.
+    #[test]
+    fn the_tanh_antiderivative_is_ln_cosh() {
+        let mut worst = 0.0_f64;
+        let mut x = -40.0_f64;
+        while x < 40.0 {
+            let old = if x.abs() > 20.0 {
+                x.abs() - core::f64::consts::LN_2
+            } else {
+                x.cosh().ln()
+            };
+            worst = worst.max((Curve::Tanh.antiderivative(x) - old).abs());
+            x += 0.000_731;
+        }
+        assert!(worst < 1e-14, "it moved by {worst:e}");
+    }
 
     #[test]
     fn every_antiderivative_differentiates_back_to_its_curve() {

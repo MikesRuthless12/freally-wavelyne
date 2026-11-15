@@ -257,7 +257,7 @@ impl AutoGate {
         let release_s = (hold as f64 / sample_rate / 8.0).clamp(0.01, 0.08);
         let seconds = if target > self.gain { 0.001 } else { release_s };
         let pole = (-1.0 / (seconds * sample_rate)).exp();
-        self.gain = crate::filter::flush_denormal(pole.mul_add(self.gain - target, target));
+        self.gain = crate::filter::flush_denormal(pole * (self.gain - target) + target);
         self.gain
     }
 }
@@ -487,8 +487,8 @@ impl Reverb {
         let echoes = (self.params.get(CHARACTER) / 100.0).min(0.5) / 0.5;
         voicing.early
             * level_or_off(self.params.get(EARLY_LEVEL))
-            * 0.8f64.mul_add(-distance, 1.0)
-            * 2.0f64.mul_add(echoes, 1.0)
+            * (0.8 * -distance + 1.0)
+            * (2.0 * echoes + 1.0)
     }
 
     /// Dry delay in samples.
@@ -671,7 +671,7 @@ impl StockDevice for Reverb {
         let echoes = character.min(0.5) / 0.5;
         let density = self.params.get(LATE_DIFFUSION) / 100.0
             * (thickness / 0.5).min(1.0)
-            * 0.6f64.mul_add(-echoes, 1.0)
+            * (0.6 * -echoes + 1.0)
             * voicing.density;
         self.tank.set_density(density);
         self.tank.set_decay_bands(&self.decay_bands());
@@ -680,7 +680,7 @@ impl StockDevice for Reverb {
         let thick_diffusion = if thickness == 0.5 {
             1.0
         } else {
-            0.8f64.mul_add(thickness, 0.6)
+            0.8 * thickness + 0.6
         };
         let diffusion = self.params.get(reverb_device::DIFFUSION) / 100.0
             * 0.85
@@ -706,8 +706,8 @@ impl StockDevice for Reverb {
         // ⚠ Up to two samples of wander. More is a chorus on the tail, which is
         // a different device; less does not stop a long tail ringing.
         let chorus_depth = (character - 0.5).max(0.0) / 0.5 * 8.0;
-        let modulation = (self.params.get(reverb_device::MODULATION) / 100.0 * 2.0)
-            .mul_add(voicing.depth, chorus_depth);
+        let modulation = (self.params.get(reverb_device::MODULATION) / 100.0 * 2.0) * voicing.depth
+            + chorus_depth;
         let step = self.params.get(RATE) / self.sample_rate;
         let plain_motion = voicing.motion == Motion::Sine && era.jitter == 0.0;
         let era_scale = rate / 48_000.0;
@@ -781,7 +781,7 @@ impl StockDevice for Reverb {
             }
         }
         let thick_drive = (thickness - 0.5).max(0.0) * 2.0;
-        let saturation = thick_drive.mul_add(0.6, voicing.saturation);
+        let saturation = thick_drive * 0.6 + voicing.saturation;
         self.feed.set(if frozen { 0.0 } else { 1.0 });
 
         // ── The era ─────────────────────────────────────────────────────────
@@ -806,10 +806,8 @@ impl StockDevice for Reverb {
         let air_hz = match (voicing.air_hz > 0.0, distance > 0.0) {
             (false, false) => 0.0,
             (true, false) => voicing.air_hz,
-            (false, true) => 20_000.0 * 0.7f64.mul_add(-distance, 1.0),
-            (true, true) => voicing
-                .air_hz
-                .min(20_000.0 * 0.7f64.mul_add(-distance, 1.0)),
+            (false, true) => 20_000.0 * (0.7 * -distance + 1.0),
+            (true, true) => voicing.air_hz.min(20_000.0 * (0.7 * -distance + 1.0)),
         };
         if air_hz > 0.0 {
             for filter in &mut self.air {
@@ -832,9 +830,7 @@ impl StockDevice for Reverb {
         let duck_db = self.params.get(DUCK);
         self.ducker
             .set_times(0.002, self.params.get(DUCK_RELEASE) / 1_000.0, rate);
-        let compression = thick_drive
-            .mul_add(0.4, self.params.get(COMPRESSION) / 100.0)
-            .min(1.0);
+        let compression = (thick_drive * 0.4 + (self.params.get(COMPRESSION) / 100.0)).min(1.0);
         let gated = self.params.on(AUTO_GATE);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let gate_hold = Self::synced(
@@ -920,8 +916,8 @@ impl StockDevice for Reverb {
             }
             if cross > 0.0 {
                 source = [
-                    cross.mul_add(source[1] - source[0], source[0]),
-                    cross.mul_add(source[0] - source[1], source[1]),
+                    cross * (source[1] - source[0]) + source[0],
+                    cross * (source[0] - source[1]) + source[1],
                 ];
             }
             if drive > 1.0 {
@@ -936,8 +932,8 @@ impl StockDevice for Reverb {
                 self.motion_phase = (self.motion_phase + 0.25 / rate).fract();
                 let sweep = (self.motion_phase * core::f64::consts::TAU).sin();
                 source = [
-                    source[0] * (motion * 0.5).mul_add(-(1.0 + sweep), 1.0),
-                    source[1] * (motion * 0.5).mul_add(-(1.0 - sweep), 1.0),
+                    source[0] * ((motion * 0.5) * -(1.0 + sweep) + 1.0),
+                    source[1] * ((motion * 0.5) * -(1.0 - sweep) + 1.0),
                 ];
             }
             if de_ess > 0.0 {
@@ -953,14 +949,11 @@ impl StockDevice for Reverb {
                 let cut = gain_reduction_db(
                     level::to_db(heard.max(1e-9)),
                     -36.0 + 12.0 * (1.0 - de_ess),
-                    de_ess.mul_add(7.0, 1.0),
+                    de_ess * 7.0 + 1.0,
                     6.0,
                 );
                 let keep = level::from_db(cut) - 1.0;
-                source = [
-                    keep.mul_add(high[0], source[0]),
-                    keep.mul_add(high[1], source[1]),
-                ];
+                source = [keep * high[0] + source[0], keep * high[1] + source[1]];
             }
 
             // ── The pre-delay line, and what is read from it ────────────────
@@ -971,7 +964,7 @@ impl StockDevice for Reverb {
             for (channel, &sample) in source.iter().enumerate() {
                 let mut write = sample;
                 if early_feedback > 0.0 {
-                    write = bound_feedback(early_feedback.mul_add(self.early_last[channel], write));
+                    write = bound_feedback(early_feedback * self.early_last[channel] + write);
                 }
                 self.channels[channel].predelay.write(write);
             }
@@ -998,8 +991,7 @@ impl StockDevice for Reverb {
                 for (channel, slot) in echoed.iter_mut().enumerate() {
                     let line = &self.channels[channel].predelay;
                     *slot = echo_taps.iter().fold(0.0, |sum, (at, gain)| {
-                        line.read((at * echo_time).max(1.0))
-                            .mul_add(gain * echo_level, sum)
+                        line.read((at * echo_time).max(1.0)) * (gain * echo_level) + sum
                     });
                 }
             }
@@ -1084,10 +1076,7 @@ impl StockDevice for Reverb {
             }
             if early_on {
                 let gain = self.early_gain.advance();
-                wet = [
-                    early[0].mul_add(gain, wet[0]),
-                    early[1].mul_add(gain, wet[1]),
-                ];
+                wet = [early[0] * gain + wet[0], early[1] * gain + wet[1]];
             }
             if !echo_into && !echo_taps.is_empty() {
                 wet = [wet[0] + echoed[0], wet[1] + echoed[1]];
@@ -1146,8 +1135,8 @@ impl StockDevice for Reverb {
                 let heard = self.squeeze.process(toned[0].abs().max(toned[1].abs()));
                 let cut = gain_reduction_db(
                     level::to_db(heard.max(1e-9)),
-                    (-30.0f64).mul_add(compression, -10.0),
-                    compression.mul_add(3.0, 1.0),
+                    (-30.0f64) * compression + -10.0,
+                    compression * 3.0 + 1.0,
                     6.0,
                 );
                 gain *= level::from_db(cut);
@@ -1195,14 +1184,10 @@ impl StockDevice for Reverb {
                     for echo in 1..=4 {
                         #[allow(clippy::cast_precision_loss)]
                         let at = echo_spacing * f64::from(echo);
-                        echoes_sum = line
-                            .read(at.min(line.max_delay()))
-                            .mul_add(level, echoes_sum);
+                        echoes_sum += line.read(at.min(line.max_delay())) * level;
                         level *= 0.65;
                     }
-                    *sample = self.echo_tone[channel]
-                        .process(echoes_sum)
-                        .mul_add(output_echoes, *sample);
+                    *sample += self.echo_tone[channel].process(echoes_sum) * output_echoes;
                 }
             }
             if chorus > 0.0 {
@@ -1234,14 +1219,14 @@ impl StockDevice for Reverb {
                 dry
             };
             let mut out = [
-                mix.mul_add(wet[0] - aligned[0], aligned[0]),
-                mix.mul_add(wet[1] - aligned[1], aligned[1]),
+                mix * (wet[0] - aligned[0]) + aligned[0],
+                mix * (wet[1] - aligned[1]) + aligned[1],
             ];
             let bypass = self.bypass.advance();
             if bypass != 0.0 {
                 out = [
-                    bypass.mul_add(aligned[0] - out[0], out[0]),
-                    bypass.mul_add(aligned[1] - out[1], out[1]),
+                    bypass * (aligned[0] - out[0]) + out[0],
+                    bypass * (aligned[1] - out[1]) + out[1],
                 ];
             }
             out_peak = out_peak.max(out[0].abs()).max(out[1].abs());

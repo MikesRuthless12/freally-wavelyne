@@ -1045,7 +1045,16 @@ impl StockDevice for TapeEcho {
                 wet[1] *= flips[1] * line_levels.1;
             }
             let (wide_left, wide_right) = widen(wet[0], wet[1], width);
-            let wet = [wide_left * gain * duck, wide_right * gain * duck];
+            // ⛔⛔ **The ceiling** (SAFETY, the M13 libraries' fault, 2026-11-15): four heads read
+            // the loop back at 2.8 times the Feedback, so it runs away from 36 % — a real
+            // multi-head echo's character, kept — and a drum phrase came out at +6.6 dBFS. The
+            // echoes go out through Wavelyne Tape's own rounded top (linear to −3 dBFS, never
+            // past full scale), so no setting clips a converter
+            // (`no_setting_lets_the_echoes_past_full_scale`).
+            let wet = [
+                crate::devices::amp::soft_clip(wide_left * gain * duck),
+                crate::devices::amp::soft_clip(wide_right * gain * duck),
+            ];
             output_peak = output_peak.max(wet[0].abs()).max(wet[1].abs());
             left[index] = mix.mul_add(wet[0] - dry[0], dry[0]);
             right[index] = mix.mul_add(wet[1] - dry[1], dry[1]);

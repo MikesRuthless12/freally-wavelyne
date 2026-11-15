@@ -595,9 +595,7 @@ impl KindCommon {
 
     /// The pulse width now, moved by the last velocity.
     pub(crate) fn width(&self, ctx: &Ctx<'_>) -> f64 {
-        ctx.velocity_width
-            .mul_add(self.velocity - 0.5, ctx.pulse_width)
-            .clamp(0.01, 0.99)
+        (ctx.velocity_width * (self.velocity - 0.5) + ctx.pulse_width).clamp(0.01, 0.99)
     }
 
     /// ⛔ **Lane `lane` of band `band` at `x`** as drawn — or the bank slot it holds, or (the
@@ -666,13 +664,13 @@ impl KindCommon {
         if amount != 0.0 {
             y = if self.settings.follow_multiply {
                 let scale = if amount >= 0.0 {
-                    amount.mul_add(env - 1.0, 1.0)
+                    amount * (env - 1.0) + 1.0
                 } else {
-                    amount.mul_add(env, 1.0)
+                    amount * env + 1.0
                 };
                 y * scale.max(0.0)
             } else {
-                amount.mul_add(env, y)
+                amount * env + y
             }
             .clamp(0.0, 1.0);
         }
@@ -681,13 +679,13 @@ impl KindCommon {
         // not see coming would click.
         if lane == 0 && self.accent_scale < 1.0 && self.kind != kind::TIME {
             let neutral = super::controls::NEUTRAL[self.kind];
-            y = self.accent_scale.mul_add(y - neutral, neutral);
+            y = self.accent_scale * (y - neutral) + neutral;
         }
         let held = &mut self.smooth[lane][band];
         let primed = &mut self.primed[lane][band];
         let coefficient = self.settings.smoothing;
         *held = if coefficient > 0.0 && *primed {
-            crate::filter::flush_denormal(coefficient.mul_add(*held - y, y))
+            crate::filter::flush_denormal(coefficient * (*held - y) + y)
         } else {
             y
         };
@@ -734,7 +732,7 @@ pub(crate) fn read_past(line: &crate::delay::DelayLine, delay: f64) -> f64 {
         return near;
     }
     let far = line.read_integer(at + 1);
-    (far - near).mul_add(fraction, near)
+    (far - near) * fraction + near
 }
 
 /// ⛔ What a per-sample kind is handed for one band of one frame.
@@ -816,8 +814,8 @@ pub(crate) fn run_stereo(
             });
             dry_l += bl;
             dry_r += br;
-            wet_l += band_mix.mul_add(pl - bl, bl);
-            wet_r += band_mix.mul_add(pr - br, br);
+            wet_l += band_mix * (pl - bl) + bl;
+            wet_r += band_mix * (pr - br) + br;
         }
         (left[i], right[i]) = blend(mix, (dry_l, dry_r), (wet_l, wet_r));
     }
@@ -830,9 +828,6 @@ pub(crate) fn blend(mix: f64, dry: (f64, f64), wet: (f64, f64)) -> (f64, f64) {
     if mix == 1.0 {
         wet
     } else {
-        (
-            mix.mul_add(wet.0 - dry.0, dry.0),
-            mix.mul_add(wet.1 - dry.1, dry.1),
-        )
+        (mix * (wet.0 - dry.0) + dry.0, mix * (wet.1 - dry.1) + dry.1)
     }
 }

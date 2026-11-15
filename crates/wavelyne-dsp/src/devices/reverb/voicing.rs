@@ -485,7 +485,7 @@ impl Movement {
                 self.walk_step(rate * 3.0, sample_rate);
                 let wobble = self.wobble.advance(1.0, 0.6, sample_rate);
                 for (slot, walk) in out.iter_mut().zip(&self.walk) {
-                    *slot = depth * 0.6f64.mul_add(*walk, 0.8 * wobble);
+                    *slot = depth * (0.6 * *walk + (0.8 * wobble));
                 }
             }
         }
@@ -493,7 +493,7 @@ impl Movement {
             let reach = era.jitter * era_scale;
             self.jitter_step(era.jitter_hz, sample_rate);
             for (slot, noise) in out.iter_mut().zip(&self.jitter) {
-                *slot = reach.mul_add(*noise, *slot);
+                *slot += reach * *noise;
             }
         }
     }
@@ -514,7 +514,7 @@ impl Movement {
         // a stepped read position is a click.
         let pole = (-core::f64::consts::TAU * rate / sample_rate).exp();
         for (walk, target) in self.walk.iter_mut().zip(&self.target) {
-            *walk = pole.mul_add(*walk - target, *target);
+            *walk = pole * (*walk - target) + *target;
         }
     }
 
@@ -531,7 +531,7 @@ impl Movement {
         self.jitter_countdown -= 1;
         let pole = (-core::f64::consts::TAU * rate * 2.0 / sample_rate).exp();
         for (noise, target) in self.jitter.iter_mut().zip(&self.jitter_target) {
-            *noise = pole.mul_add(*noise - target, *target);
+            *noise = pole * (*noise - target) + *target;
         }
     }
 }

@@ -317,7 +317,7 @@ impl Saturator {
     /// The curve through the shaper, its bias taken back out, at unity slope.
     fn curved(&mut self, curve: Curve, x: f64, gain: f64, bias: f64) -> f64 {
         self.shaper.set_curve(curve);
-        let input = gain.mul_add(x, bias);
+        let input = gain * x + bias;
         if x == 0.0 {
             // ⚠ Exactly silence: no antiderivative step across the bias.
             self.shaper.prime(input);
@@ -345,9 +345,9 @@ impl Saturator {
                 self.level = magnitude.max(self.level * times.fast);
                 let corner = 16_000.0 / (1.0 + 3.0 * self.level * drive);
                 let pole = (-core::f64::consts::TAU * corner / times.rate).exp();
-                self.low = flush_denormal(pole.mul_add(self.low - x, x));
+                self.low = flush_denormal(pole * (self.low - x) + x);
                 let high = x - self.low;
-                let squashed = high.mul_add(1.0 / (1.0 + 2.0 * self.level * drive), self.low);
+                let squashed = high * (1.0 / (1.0 + 2.0 * self.level * drive)) + self.low;
                 self.curved(Curve::Tanh, squashed, drive, 0.0)
             }
             SatKind::Warm => self.curved(Curve::Tanh, x, drive, WARM_BIAS),
@@ -377,7 +377,7 @@ impl Saturator {
     fn limit(&mut self, x: f64, kind: SatKind, drive: f64, times: &SatTimes) -> f64 {
         let threshold = 1.0 / drive;
         // ⚠ The bright one listens to the lows only, so the highs get past.
-        self.low = flush_denormal(times.split.mul_add(self.low - x, x));
+        self.low = flush_denormal(times.split * (self.low - x) + x);
         let heard = if kind == SatKind::BrightLimit {
             self.low.abs()
         } else {
@@ -400,14 +400,14 @@ impl Saturator {
             SatKind::BrightLimit => {
                 // ⚠ Only the lows are turned down: the top goes past at full level, under a
                 // ceiling an octave of headroom higher.
-                let bright = self.low.mul_add(gain, x - self.low);
+                let bright = self.low * gain + (x - self.low);
                 let ceiling = 2.0 * threshold;
                 ceiling * (bright / ceiling).tanh()
             }
             SatKind::WarmLimit => {
                 // ⚠ The more it limits, the darker: the low part kept, the top let go.
                 let dark = 1.0 - gain;
-                let toned = (self.low * gain).mul_add(dark, limited * (1.0 - dark));
+                let toned = (self.low * gain) * dark + (limited * (1.0 - dark));
                 threshold * (toned / threshold).tanh()
             }
             _ => threshold * (limited / threshold).tanh(),
@@ -455,7 +455,7 @@ impl WobbleShape {
             Self::Sine => (core::f64::consts::TAU * phase).sin(),
             // ⚠ A tanh-rounded square: steep, never a step.
             Self::Square => ((core::f64::consts::TAU * phase).sin() * 8.0).tanh(),
-            Self::Ramp => 2.0f64.mul_add(phase, -1.0),
+            Self::Ramp => 2.0 * phase + -1.0,
             Self::SmoothRandom | Self::SteppedRandom => 0.0,
         }
     }
@@ -524,7 +524,7 @@ impl WobbleLfo {
         match shape {
             WobbleShape::SmoothRandom => {
                 let blend = 0.5 * (1.0 - (core::f64::consts::PI * self.phase).cos());
-                (self.to - self.from).mul_add(blend, self.from)
+                (self.to - self.from) * blend + self.from
             }
             WobbleShape::SteppedRandom => self.from,
             _ => shape.at(self.phase + offset),
@@ -947,10 +947,8 @@ mod tests {
                     #[allow(clippy::cast_precision_loss)]
                     let t = n as f64 / 48_000.0;
                     // ⚠ A low and a high together, so a type that treats them apart is heard.
-                    let x = 0.6f64.mul_add(
-                        (core::f64::consts::TAU * 220.0 * t).sin(),
-                        0.3 * (core::f64::consts::TAU * 3_000.0 * t).sin(),
-                    );
+                    let x = 0.6 * (core::f64::consts::TAU * 220.0 * t).sin()
+                        + (0.3 * (core::f64::consts::TAU * 3_000.0 * t).sin());
                     saturator.process(x, kind, 8.0, &times)
                 })
                 .collect();

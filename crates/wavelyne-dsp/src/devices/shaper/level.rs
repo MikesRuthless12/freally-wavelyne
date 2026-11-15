@@ -17,7 +17,7 @@ use crate::device::CHANNELS;
 #[inline]
 #[must_use]
 pub(crate) fn volume_gain(y: f64, depth: f64, trim: f64) -> f64 {
-    depth.mul_add(y - 1.0, 1.0) * trim
+    (depth * (y - 1.0) + 1.0) * trim
 }
 
 /// ⛔⛔ **The volume's rises and falls slowed** — an attack for a step up of the curve, a release
@@ -75,7 +75,7 @@ impl Glide {
         }
         self.progress = (self.progress + 1.0 / span).min(1.0);
         let along = super::curve::fraction(super::curve::Segment::Curve, tension, self.progress);
-        self.out = (self.goal - self.start).mul_add(along, self.start);
+        self.out = (self.goal - self.start) * along + self.start;
         self.out
     }
 }
@@ -136,9 +136,9 @@ pub(crate) fn pan_level(left: f64, right: f64, place: f64, law: PanLaw) -> (f64,
         ),
         PanLaw::Rotate => {
             if place >= 0.0 {
-                (left * (1.0 - place), place.mul_add(left, right))
+                (left * (1.0 - place), place * left + right)
             } else {
-                ((-place).mul_add(right, left), right * (1.0 + place))
+                ((-place) * right + left, right * (1.0 + place))
             }
         }
     }
@@ -212,7 +212,7 @@ pub(crate) fn widen(left: f64, right: f64, width: f64, compensate: bool) -> (f64
     let mid = 0.5 * (left + right);
     let side = 0.5 * (left - right) * width;
     let gain = if compensate {
-        (2.0 / width.mul_add(width, 1.0)).sqrt()
+        (2.0 / (width * width + 1.0)).sqrt()
     } else {
         1.0
     };

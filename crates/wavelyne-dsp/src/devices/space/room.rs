@@ -738,10 +738,11 @@ impl Room {
                 // ⚠ The machine's transport at its own rates: wow and half the flutter.
                 let swing = tape.transport.advance(1.0, 0.5, 1.0, 1.0, rate);
                 let amp = (echo.amp_mod * 0.5)
-                    .mul_add(-(1.0 + (tape.phase * core::f64::consts::TAU).sin()), 1.0);
+                    * -(1.0 + (tape.phase * core::f64::consts::TAU).sin())
+                    + 1.0;
                 for side in 0..CHANNELS {
                     let read = tape.lines[side]
-                        .read(echo.pitch_mod.mul_add(swing, echo.times[side]).max(1.0))
+                        .read((echo.pitch_mod * swing + echo.times[side]).max(1.0))
                         * amp;
                     let mut looped = read;
                     if echo.high_cut {
@@ -758,8 +759,7 @@ impl Room {
                     looped = tape.record(side, looped);
                     // ⛔ Bounded: a loop past unity runs away at a level, never
                     // to infinity (`devices::bound_feedback`).
-                    tape.lines[side]
-                        .write(bound_feedback(echo.feedback.mul_add(looped, source[side])));
+                    tape.lines[side].write(bound_feedback(echo.feedback * looped + source[side]));
                     tape.last[side] = read;
                     taped[side] = read;
                 }
@@ -815,8 +815,8 @@ impl Room {
                 }
                 let late = self.tank.process(into, 0.0, 0.0);
                 for channel in 0..CHANNELS {
-                    let wet = early_late
-                        .mul_add(late[channel] - reflections[channel], reflections[channel]);
+                    let wet =
+                        early_late * (late[channel] - reflections[channel]) + reflections[channel];
                     into[channel] = self.air[channel].process(wet);
                 }
                 // ⚠ The width matrix every reverb here shares — the same function,
@@ -838,8 +838,8 @@ impl Room {
                     // ⚠ Left and right, each with the centre beside it.
                     let scale = 1.0 / (1.0 + core::f64::consts::FRAC_1_SQRT_2);
                     [
-                        core::f64::consts::FRAC_1_SQRT_2.mul_add(mics[1], mics[0]) * scale,
-                        core::f64::consts::FRAC_1_SQRT_2.mul_add(mics[1], mics[2]) * scale,
+                        (core::f64::consts::FRAC_1_SQRT_2 * mics[1] + mics[0]) * scale,
+                        (core::f64::consts::FRAC_1_SQRT_2 * mics[1] + mics[2]) * scale,
                     ]
                 };
                 let late_feed = self.predelay[0].read((predelay - self.diffuser_delay).max(1.0))
@@ -855,7 +855,7 @@ impl Room {
                 for channel in 0..CHANNELS {
                     let heard = early[channel] * CHAMBER_EARLY_LEVEL;
                     wet[channel] = self.mic_tone[channel]
-                        .process(early_late.mul_add(late[channel] - heard, heard));
+                        .process(early_late * (late[channel] - heard) + heard);
                 }
                 super::super::reverb::widen(wet, width)
             };
@@ -863,15 +863,15 @@ impl Room {
                 // ⛔ The tape path against the room.
                 let path = if echo_on { taped } else { source };
                 [
-                    blend.mul_add(path[0] - spread[0], spread[0]),
-                    blend.mul_add(path[1] - spread[1], spread[1]),
+                    blend * (path[0] - spread[0]) + spread[0],
+                    blend * (path[1] - spread[1]) + spread[1],
                 ]
             } else {
                 spread
             };
             let mut out = [
-                mix.mul_add(wet[0] - dry[0], dry[0]),
-                mix.mul_add(wet[1] - dry[1], dry[1]),
+                mix * (wet[0] - dry[0]) + dry[0],
+                mix * (wet[1] - dry[1]) + dry[1],
             ];
             let output_gain = self.output_gain.advance();
             if output_gain != 1.0 {
