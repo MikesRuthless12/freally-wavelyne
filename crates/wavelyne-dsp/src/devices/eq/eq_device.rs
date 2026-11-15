@@ -29,8 +29,11 @@
 //! the same curve to a millionth of a decibel, and the gliding of every knob the same 30 ms.
 
 use super::eq_bands::{shape_of, BandSetting, Chain, BANDS};
-use super::eq_frames::{grid_frame, linear_frame, Frames};
-use super::eq_layout::{self, globals, Character, Globals, Mode, Place, W_AUTO_GAIN, W_OUTPUT};
+use super::eq_frames::{grid_frame, linear_frame, linear_latency, Frames};
+use super::eq_layout::{
+    self, globals, Character, Globals, Mode, Place, G_PHASE_MODE, G_RESOLUTION, W_AUTO_GAIN,
+    W_OUTPUT,
+};
 use crate::complex::Complex;
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{DryPath, Params, Smoothed};
@@ -121,6 +124,8 @@ pub(crate) struct EqDevice {
     auto_gain_db: f64,
     /// The latency the last refresh set, samples.
     latency_now: usize,
+    /// The latency the dry line was last sized for ([`Self::provision_dry`]).
+    dry_for: Option<usize>,
 }
 
 impl EqDevice {
@@ -152,7 +157,41 @@ impl EqDevice {
             rich: [(0.0, 0.0); CHANNELS],
             auto_gain_db: 0.0,
             latency_now: 0,
+            dry_for: None,
         }
+    }
+
+    /// ⛔ TASK-679D: **the controls that build or let go memory** — Phase Mode and Resolution,
+    /// which decide whether the linear-phase frames are held and how long they are.
+    const fn builds_memory(index: usize) -> bool {
+        index == G_PHASE_MODE || index == G_RESOLUTION
+    }
+
+    /// The linear-phase frame the controls ask for: the Resolution's, in Linear phase only.
+    fn linear_wanted(&self) -> Option<usize> {
+        let g = globals(&self.params);
+        (g.mode == Mode::Linear).then(|| linear_frame(g.resolution, self.rate))
+    }
+
+    /// ⛔ The dry line, as long as the latency the controls can ask for without building again:
+    /// the spectral frames' (a band turned spectral moves live), or the linear frame's. ⚠
+    /// Allocates when that moves: off the audio thread, with the frames.
+    fn provision_dry(&mut self) {
+        let g = globals(&self.params);
+        let linear = if g.mode == Mode::Linear {
+            linear_latency(g.resolution, self.rate)
+        } else {
+            0
+        };
+        let longest = grid_frame(self.rate).max(linear);
+        if self.dry_for == Some(longest) {
+            return;
+        }
+        for path in self.dry.iter_mut() {
+            path.prepare(longest + 1);
+        }
+        self.dry_for = Some(longest);
+        self.dirty = true;
     }
 
     /// The discretisation a mode designs with.
@@ -299,7 +338,7 @@ impl EqDevice {
     fn latency(&self) -> usize {
         let g = globals(&self.params);
         if g.mode == Mode::Linear {
-            return linear_frame(g.resolution, self.rate);
+            return linear_latency(g.resolution, self.rate);
         }
         let spectral =
             (0..BANDS).any(|band| eq_layout::band_setting(&self.params, band, 1.0).is_spectral());
@@ -680,12 +719,10 @@ impl StockDevice for EqDevice {
         self.rate = rate;
         self.max_block = max_block.max(1);
         self.chain = Chain::new(rate);
-        self.frames = Some(Frames::new(rate));
+        self.frames = Some(Frames::new(rate, self.linear_wanted()));
+        self.dry_for = None;
+        self.provision_dry();
         let grid = grid_frame(rate);
-        let longest = linear_frame(usize::MAX, rate).max(grid);
-        for path in self.dry.iter_mut() {
-            path.prepare(longest + 1);
-        }
         for path in self.delta_delay.iter_mut() {
             path.prepare(grid + 1);
         }
@@ -704,6 +741,20 @@ impl StockDevice for EqDevice {
     fn set_param(&mut self, index: usize, value: f64) {
         self.params.set(index, value);
         self.dirty = true;
+        if Self::builds_memory(index) {
+            // ⚠ Off the audio thread only (`param_is_realtime`): it builds or lets go frames.
+            let wanted = self.linear_wanted();
+            if let Some(frames) = self.frames.as_mut() {
+                frames.provision_linear(wanted);
+                self.provision_dry();
+            }
+        }
+    }
+
+    fn param_is_realtime(&self, index: usize) -> bool {
+        // ⛔ TASK-679D: Phase Mode and Resolution build or let go the linear-phase frames, so the
+        // graph moves them by building the EQ fresh, off the audio thread.
+        !Self::builds_memory(index)
     }
 
     fn param(&self, index: usize) -> f64 {
@@ -931,8 +982,14 @@ mod tests {
             settings.push((G_RESOLUTION, resolution as f64));
             let mut device = eq(&settings);
             let declared = device.latency_samples() as usize;
+            // ⛔ TASK-636: from 8,192 points a frame is spread over the hop after it, a hop later.
             let want = if mode > 1.5 {
-                frame_at(RESOLUTIONS[resolution], RATE)
+                let frame = frame_at(RESOLUTIONS[resolution], RATE);
+                if frame >= 8_192 {
+                    frame + frame / 4
+                } else {
+                    frame
+                }
             } else {
                 0
             };
@@ -1546,6 +1603,91 @@ mod tests {
                 "{corner}: drawn {drawn:.2}, measured {measured:.2}"
             );
             assert!(drawn > 23.0, "{corner}: no longer compensated: {drawn:.2}");
+        }
+    }
+
+    #[test]
+    fn only_phase_mode_and_resolution_are_kept_off_the_audio_thread() {
+        // ⛔ TASK-679D: the two controls that build or let go the linear-phase frames answer no to
+        // `param_is_realtime` (the graph builds the EQ fresh when they move); every other moves
+        // live. Moved off the thread, the frames follow and the latency is the new frame's.
+        let mut device = eq(&[]);
+        let kept: Vec<&str> = device
+            .spec()
+            .params
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| !device.param_is_realtime(*index))
+            .map(|(_, param)| param.id)
+            .collect();
+        assert_eq!(kept, ["phase_mode", "resolution"]);
+        for (mode, resolution, latency) in [
+            (2.0, 4.0, linear_latency(4, RATE)),
+            (2.0, 0.0, linear_latency(0, RATE)),
+            (0.0, 0.0, 0),
+            (2.0, 1.0, linear_latency(1, RATE)),
+        ] {
+            device.set_param(G_PHASE_MODE, mode);
+            device.set_param(G_RESOLUTION, resolution);
+            assert_eq!(device.latency_samples() as usize, latency);
+            let tone = sine(1_000.0, 0.25, latency + 9_600, RATE);
+            let (out, _) = render_stereo(&mut device, &tone, &tone, 480);
+            let late = &out[latency + 4_800..];
+            assert!(
+                (magnitude_at(late, 1_000.0, RATE) / 0.25 - 1.0).abs() < 1e-3,
+                "phase {mode}, resolution {resolution}: a flat EQ moved the tone"
+            );
+        }
+    }
+
+    #[test]
+    fn a_spread_frame_is_the_frame_a_hop_later() {
+        // ⛔⛔ TASK-636: at the longest Resolutions each frame's work is spread over the hop after
+        // it — the frame taken when it is due, its transforms, bands and bins worked a slice at a
+        // time — and laid down a hop later. What is heard is what the same EQ heard at once plays,
+        // one hop later, TO THE BIT: 24 dynamic bells moving, a static shelf, a mid band, a
+        // spectral band and Delta, each in blocks a host hands over (480 and 441) and one frame at a
+        // time — the schedule follows the samples, never the blocks.
+        let mut settings = Vec::new();
+        for b in 1..=24 {
+            #[allow(clippy::cast_precision_loss)]
+            let freq = 60.0 * 250f64.powf((b - 1) as f64 / 23.0);
+            settings.extend(band(b, 2.0, freq, 4.0, 2.0, 48.0));
+            settings.push((at(b, Field::Dynamics), 1.0));
+            settings.push((at(b, Field::Threshold), -40.0));
+            settings.push((at(b, Field::Attack), 2.0));
+        }
+        settings.extend(band(3, 1.0, 200.0, -3.0, 0.7, 12.0));
+        settings.push((at(3, Field::Dynamics), 0.0));
+        settings.push((at(7, Field::Placement), 3.0));
+        settings.push((at(9, Field::Dynamics), 2.0));
+        settings.push((at(9, Field::Threshold), -50.0));
+        settings.push((G_PHASE_MODE, 2.0));
+        settings.push((G_RESOLUTION, 2.0));
+        let (left, right) = crate::testing::host_signal(48_000);
+        for (delta, block) in [(0.0, 480), (1.0, 441), (0.0, 1)] {
+            let mut with = settings.clone();
+            with.push((G_DELTA, delta));
+            let mut spread = eq(&with);
+            let mut at_once = eq(&with);
+            at_once.frames.as_mut().expect("prepared").unspread();
+            let frame = linear_frame(2, RATE);
+            let hop = frame / 4;
+            assert_eq!(spread.latency_samples() as usize, frame + hop);
+            let (spread_left, spread_right) = render_stereo(&mut spread, &left, &right, block);
+            let (once_left, once_right) = render_stereo(&mut at_once, &left, &right, block);
+            let heard = once_left[..left.len() - hop]
+                .iter()
+                .any(|sample| sample.abs() > 1e-3);
+            assert!(heard, "the at-once EQ played nothing to compare against");
+            for (spread, once) in [(&spread_left, &once_left), (&spread_right, &once_right)] {
+                let apart =
+                    (0..left.len() - hop).find(|n| spread[n + hop].to_bits() != once[*n].to_bits());
+                assert_eq!(
+                    apart, None,
+                    "delta {delta}, {block}-frame blocks: the spread frame left the frame at once"
+                );
+            }
         }
     }
 }

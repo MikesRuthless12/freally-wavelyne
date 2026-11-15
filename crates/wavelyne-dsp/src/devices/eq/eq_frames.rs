@@ -30,7 +30,8 @@ use super::eq_bands::{movement, BandSetting, Chain, AUTO_CENTRE_DB, BANDS};
 use super::eq_layout::{Globals, Place};
 use crate::complex::Complex;
 use crate::eqdesign::{self, phi_at, Discretise, Power, MAX_SECTIONS};
-use crate::stft::Stft;
+use crate::fft;
+use crate::stft::{self, Stft};
 use core::f64::consts::TAU;
 
 /// The linear-phase frame at each Resolution, at 48 kHz.
@@ -45,6 +46,29 @@ const AUTO_SECONDS: f64 = 2.0;
 /// The linear-phase frame — and latency — at Resolution `resolution` and `rate`.
 pub(super) fn linear_frame(resolution: usize, rate: f64) -> usize {
     frame_at(RESOLUTIONS[resolution.min(RESOLUTIONS.len() - 1)], rate)
+}
+
+/// ⛔⛔ **From this frame up, each frame's work is spread over the hop after it** ([`Spread`]) —
+/// TASK-636. A hop's work (two transforms of the frame and every bin of 24 dynamic bands) landed
+/// in the one block its hop ended in: at 32,768 points that block took 7.7 ms against a 2.7 ms
+/// period. Spread, no block carries more than a slice of it; the price is one hop of latency.
+/// ⚠ From 8,192 points: at 4,096 (Medium at 48 kHz) the whole hop fits a block with room.
+const SPREAD_FROM: usize = 8_192;
+
+/// Whether a linear-phase frame of `frame` points is spread ([`SPREAD_FROM`]).
+const fn spreads(frame: usize) -> bool {
+    frame >= SPREAD_FROM
+}
+
+/// ⛔ **The linear phase's latency** at Resolution `resolution` and `rate`: its frame, and a hop
+/// more where the frame is spread ([`SPREAD_FROM`]).
+pub(super) fn linear_latency(resolution: usize, rate: f64) -> usize {
+    let frame = linear_frame(resolution, rate);
+    if spreads(frame) {
+        frame + frame / 4
+    } else {
+        frame
+    }
 }
 
 /// The spectral frames' length at `rate` — their latency in the minimum-phase modes.
@@ -121,6 +145,35 @@ struct Work {
     /// is the movement alone and not the band's own gain as well.
     moving_still: [([Power; MAX_SECTIONS], usize); BANDS],
     moving_count: usize,
+    /// ⛔ TASK-636: what this frame's shaping reads from outside its own work, taken when the
+    /// frame was due ([`Work::take`]) — so a frame shaped over the hop after it ([`Spread`])
+    /// shapes exactly what it would have shaped at once.
+    taken: Option<Taken>,
+    /// The static bands' designs taken with it, read into `still` ([`Work::still_bins`]) when
+    /// `still_due`.
+    still_terms: [([Power; MAX_SECTIONS], usize, Place); BANDS],
+    still_count: usize,
+    still_due: bool,
+    /// The side chain's levels as they stood when the frame was taken.
+    key_taken: [Vec<f64>; READINGS],
+    /// Whether the spectral bands moved this frame, and whether it lays mid and side.
+    moved: bool,
+    mid_side: bool,
+}
+
+/// ⛔ TASK-636: **what one frame's shaping reads from outside its own work** — taken when the frame
+/// is due, so the frame can be shaped then or over the hop after it, to the bit the same.
+#[derive(Clone, Copy, Debug)]
+struct Taken {
+    /// The bands are laid on (linear phase), or only the spectral ones move.
+    eq: bool,
+    globals: Globals,
+    hop_seconds: f64,
+    /// Whether any band is spectral.
+    spectral: bool,
+    /// Each band's settings, and its glided shape where it is spectral (its weights' source).
+    settings: [Option<BandSetting>; BANDS],
+    shapes: [Option<eqdesign::BandShape>; BANDS],
 }
 
 impl Work {
@@ -152,6 +205,13 @@ impl Work {
             moving: [([Power::default(); MAX_SECTIONS], 0, Place::Stereo); BANDS],
             moving_still: [([Power::default(); MAX_SECTIONS], 0); BANDS],
             moving_count: 0,
+            taken: None,
+            still_terms: [([Power::default(); MAX_SECTIONS], 0, Place::Stereo); BANDS],
+            still_count: 0,
+            still_due: false,
+            key_taken: [reading(), reading(), reading(), reading(), reading()],
+            moved: false,
+            mid_side: false,
         }
     }
 
@@ -168,42 +228,94 @@ impl Work {
         }
     }
 
-    /// ⛔ The static bands' power at every bin of a frame of `frame`, per lane.
-    fn read_still(&mut self, chain: &Chain, frame: usize) {
-        let bins = frame / 2 + 1;
-        self.still_lanes = [false; LANES];
-        for lane in &mut self.still {
-            lane[..bins].fill(1.0);
-        }
-        for band in 0..BANDS {
-            let Some(set) = chain.setting(band) else {
-                continue;
-            };
-            if !chain.sounds(band) || set.is_dynamic() {
-                continue;
-            }
-            let Some(shape) = chain.shape_now(band, false) else {
-                continue;
-            };
-            let sections = eqdesign::design(&shape, Discretise::Matched, self.rate);
-            let mut terms = [Power::default(); MAX_SECTIONS];
-            for (slot, section) in terms.iter_mut().zip(sections.as_slice()) {
-                *slot = section.power_terms();
-            }
-            let count = sections.count;
-            let (first, second) = lane_of(set.place);
-            for lane in [Some(first), second].into_iter().flatten() {
-                self.still_lanes[lane] = true;
-                for (k, power) in self.still[lane][..bins].iter_mut().enumerate() {
-                    #[allow(clippy::cast_precision_loss)]
-                    let phi = phi_at(TAU * k as f64 / frame as f64);
-                    for term in &terms[..count] {
-                        *power *= term.at(phi);
-                    }
+    /// ⛔⛔ **A frame taken** — TASK-636: everything its shaping reads from outside its own work,
+    /// as it stands now: the static bands' designs (when they are stale or gliding), this hop's
+    /// dynamic bands' designs, the settings and shapes the spectral bands read, the device-wide
+    /// controls, and the side chain's levels. Designs only — the per-bin work is the stages'.
+    fn take(&mut self, chain: &Chain, globals: &Globals, eq: bool, hop_seconds: f64) {
+        self.still_due = false;
+        if eq && (self.stale || chain.gliding()) {
+            self.still_lanes = [false; LANES];
+            self.still_count = 0;
+            for band in 0..BANDS {
+                let Some(set) = chain.setting(band) else {
+                    continue;
+                };
+                if !chain.sounds(band) || set.is_dynamic() {
+                    continue;
                 }
+                let Some(shape) = chain.shape_now(band, false) else {
+                    continue;
+                };
+                let sections = eqdesign::design(&shape, Discretise::Matched, self.rate);
+                let slot = &mut self.still_terms[self.still_count];
+                for (term, section) in slot.0.iter_mut().zip(sections.as_slice()) {
+                    *term = section.power_terms();
+                }
+                slot.1 = sections.count;
+                slot.2 = set.place;
+                let (first, second) = lane_of(set.place);
+                for lane in [Some(first), second].into_iter().flatten() {
+                    self.still_lanes[lane] = true;
+                }
+                self.still_count += 1;
+            }
+            self.still_due = true;
+            self.stale = false;
+        }
+        if eq {
+            self.read_moving(chain, globals.delta);
+        } else {
+            self.moving_count = 0;
+        }
+        let mut settings = [None; BANDS];
+        let mut shapes = [None; BANDS];
+        let mut keyed = false;
+        for (band, (setting, shape)) in settings.iter_mut().zip(shapes.iter_mut()).enumerate() {
+            *setting = chain.setting(band).copied();
+            if let Some(set) = setting.filter(BandSetting::is_spectral) {
+                *shape = chain.shape_now(band, false);
+                keyed |= set.external;
             }
         }
-        self.stale = false;
+        let spectral = settings.iter().flatten().any(BandSetting::is_spectral);
+        if keyed {
+            for (taken, now) in self.key_taken.iter_mut().zip(&self.key_levels) {
+                taken.copy_from_slice(now);
+            }
+        }
+        self.taken = Some(Taken {
+            eq,
+            globals: *globals,
+            hop_seconds,
+            spectral,
+            settings,
+            shapes,
+        });
+    }
+
+    /// ⛔ The static bands taken ([`Self::take`]) read into `still` at bins `from..to` of a
+    /// `frame`, when they were stale; `from` a multiple of [`CHUNK`].
+    fn still_bins(&mut self, frame: usize, from: usize, to: usize) {
+        if !self.still_due {
+            return;
+        }
+        let mut chunk = Chunk::default();
+        let mut at = from;
+        while at < to {
+            let length = CHUNK.min(to - at);
+            chunk.read(
+                at,
+                length,
+                frame,
+                &self.still_terms[..self.still_count],
+                None,
+            );
+            for (lane, power) in self.still.iter_mut().zip(&chunk.moving) {
+                lane[at..at + length].copy_from_slice(&power[..length]);
+            }
+            at += length;
+        }
     }
 
     /// ⛔ This hop's dynamic bands, designed where their ears have moved them — and, with
@@ -249,7 +361,8 @@ impl Work {
 
     /// ⛔⛔ **Each spectral band moves the bins over its threshold** — D3's per-bin gain, into
     /// `gains` (linear, per lane, on the grid). Answers whether any lane moved.
-    fn move_spectral(&mut self, chain: &Chain, globals: &Globals, hop_seconds: f64) -> bool {
+    fn move_spectral(&mut self, taken: &Taken) -> bool {
+        let (globals, hop_seconds) = (&taken.globals, taken.hop_seconds);
         let bins = self.grid_bins();
         for lane in &mut self.gains {
             lane[..bins].fill(0.0);
@@ -261,16 +374,16 @@ impl Work {
         let width = ((1.0 - globals.density.clamp(0.0, 1.0)) * 8.0).round() as usize;
         let follow = 1.0 - (-hop_seconds / AUTO_SECONDS).exp();
         for band in 0..BANDS {
-            let Some(set) = chain.setting(band).copied() else {
+            let Some(set) = taken.settings[band] else {
                 continue;
             };
             if !set.is_spectral() {
                 self.deepest[band] = 0.0;
                 continue;
             }
-            self.weigh(chain, band, &set);
+            self.weigh(band, &set, taken.shapes[band]);
             let source = if set.external {
-                &self.key_levels[reading_of(set.place)]
+                &self.key_taken[reading_of(set.place)]
             } else {
                 &self.levels[reading_of(set.hears())]
             };
@@ -341,8 +454,8 @@ impl Work {
 
     /// A spectral band's weights: its own curve's size at each grid bin over its largest —
     /// read again only when its shape changes.
-    fn weigh(&mut self, chain: &Chain, band: usize, set: &BandSetting) {
-        let Some(shape) = chain.shape_now(band, false) else {
+    fn weigh(&mut self, band: usize, set: &BandSetting, shape: Option<eqdesign::BandShape>) {
+        let Some(shape) = shape else {
             return;
         };
         let print = [
@@ -382,8 +495,8 @@ impl Work {
     }
 
     /// ⛔⛔ **One frame of both channels**: the static bands (`eq`), this hop's dynamic ones and
-    /// the spectral gains laid on each bin; with `delta`, only what the movement changed.
-    #[allow(clippy::too_many_lines)]
+    /// the spectral gains laid on each bin; with `delta`, only what the movement changed. ▶ Taken
+    /// and every stage run at once: [`Spread`] runs the same stages over the hop after it.
     fn shape_frame(
         &mut self,
         left: &mut [Complex],
@@ -395,19 +508,23 @@ impl Work {
     ) {
         let frame = left.len().min(right.len());
         let bins = frame / 2 + 1;
-        if eq && (self.stale || chain.gliding()) {
-            self.read_still(chain, frame);
-        }
-        if eq {
-            self.read_moving(chain, globals.delta);
-        } else {
-            self.moving_count = 0;
-        }
-        let spectral =
-            (0..BANDS).any(|band| chain.setting(band).is_some_and(BandSetting::is_spectral));
-        if spectral {
-            // The level each band hears: after the static bands, before any movement.
-            let still = if eq { Some(&self.still) } else { None };
+        self.take(chain, globals, eq, hop_seconds);
+        self.still_bins(frame, 0, bins);
+        self.spectral_stage(left, right, frame);
+        self.shape_bins(left, right, frame, 0, bins);
+        Stft::mirror(left);
+        Stft::mirror(right);
+    }
+
+    /// ⛔ The stage between the static bands and the bins: the levels each spectral band hears
+    /// (after the static bands, before any movement) and their movement, and whether the frame
+    /// lays mid and side.
+    fn spectral_stage(&mut self, left: &[Complex], right: &[Complex], frame: usize) {
+        let Some(taken) = self.taken else {
+            return;
+        };
+        let moved = if taken.spectral {
+            let still = if taken.eq { Some(&self.still) } else { None };
             read_levels(
                 left,
                 right,
@@ -416,19 +533,50 @@ impl Work {
                 &mut self.levels,
                 still.map(|s| (s, self.still_lanes)),
             );
-        }
-        let moved = spectral && self.move_spectral(chain, globals, hop_seconds);
-        let mid_side_still = eq && (self.still_lanes[2] || self.still_lanes[3]);
+            self.move_spectral(&taken)
+        } else {
+            false
+        };
+        let mid_side_still = taken.eq && (self.still_lanes[2] || self.still_lanes[3]);
         let mid_side_moving = self.moving[..self.moving_count]
             .iter()
             .any(|(_, _, place)| place.is_mid_side());
-        let mid_side = mid_side_still
+        self.moved = moved;
+        self.mid_side = mid_side_still
             || mid_side_moving
             || (moved && (self.lanes_moved[2] || self.lanes_moved[3]));
+    }
+
+    /// ⛔ **The gains laid on bins `from..to`** of a frame of both channels — the static bands,
+    /// this hop's dynamic ones (TASK-636: band by band over a chunk of bins, [`band_power`]) and
+    /// the spectral gains; with Delta, only what the movement changed. `from` a multiple of
+    /// [`CHUNK`].
+    fn shape_bins(
+        &mut self,
+        left: &mut [Complex],
+        right: &mut [Complex],
+        frame: usize,
+        from: usize,
+        to: usize,
+    ) {
+        let Some(taken) = self.taken else {
+            return;
+        };
+        let (eq, delta, moved, mid_side) =
+            (taken.eq, taken.globals.delta, self.moved, self.mid_side);
         let ratio = (frame / self.grid).max(1);
-        for k in 0..bins {
-            #[allow(clippy::cast_precision_loss)]
-            let phi = phi_at(TAU * k as f64 / frame as f64);
+        let mut chunk = Chunk::default();
+        for k in from..to {
+            let at = (k - from) % CHUNK;
+            if at == 0 {
+                chunk.read(
+                    k,
+                    CHUNK.min(to - k),
+                    frame,
+                    &self.moving[..self.moving_count],
+                    delta.then_some(&self.moving_still[..self.moving_count]),
+                );
+            }
             let mut power = [1.0; LANES];
             if eq {
                 for (lane, slot) in power.iter_mut().enumerate() {
@@ -438,23 +586,13 @@ impl Work {
                 }
             }
             let mut still = power;
-            for (index, (terms, count, place)) in
-                self.moving[..self.moving_count].iter().enumerate()
+            for ((power, still), (moving, standing)) in power
+                .iter_mut()
+                .zip(still.iter_mut())
+                .zip(chunk.moving.iter().zip(&chunk.standing))
             {
-                let through = |terms: &[Power]| terms.iter().fold(1.0, |p, term| p * term.at(phi));
-                let p = through(&terms[..*count]);
-                // ⚠ Delta's reference holds the band where it stands with no movement.
-                let standing = if globals.delta {
-                    let (terms, count) = &self.moving_still[index];
-                    through(&terms[..*count])
-                } else {
-                    1.0
-                };
-                let (first, second) = lane_of(*place);
-                for lane in [Some(first), second].into_iter().flatten() {
-                    power[lane] *= p;
-                    still[lane] *= standing;
-                }
+                *power *= moving[at];
+                *still *= standing[at];
             }
             let mut gain = power.map(f64::sqrt);
             if moved {
@@ -476,7 +614,7 @@ impl Work {
                 }
             };
             let (mut out_left, mut out_right) = lay(gain);
-            if globals.delta {
+            if delta {
                 let (still_left, still_right) = lay(still.map(f64::sqrt));
                 out_left = out_left - still_left;
                 out_right = out_right - still_right;
@@ -484,8 +622,117 @@ impl Work {
             left[k] = out_left;
             right[k] = out_right;
         }
-        Stft::mirror(left);
-        Stft::mirror(right);
+    }
+}
+
+/// How many bins [`Chunk`] reads at once: small enough for the stack of the audio thread, long
+/// enough for the loops to vectorise.
+const CHUNK: usize = 64;
+
+/// ⛔ TASK-636: **this hop's dynamic bands at a run of bins** — the product of the moving bands'
+/// power on each lane, and Delta's standing reference beside it.
+struct Chunk {
+    /// `[φ0, φ1, φ2]` at each bin ([`phi_at`]), apart, so the loops over them vectorise.
+    phi: [[f64; CHUNK]; 3],
+    /// The moving bands' power on each lane.
+    moving: [[f64; CHUNK]; LANES],
+    /// Delta's reference: the same bands standing still (1 without Delta).
+    standing: [[f64; CHUNK]; LANES],
+    /// One band's power.
+    band: [f64; CHUNK],
+}
+
+impl Default for Chunk {
+    fn default() -> Self {
+        Self {
+            phi: [[0.0; CHUNK]; 3],
+            moving: [[1.0; CHUNK]; LANES],
+            standing: [[1.0; CHUNK]; LANES],
+            band: [1.0; CHUNK],
+        }
+    }
+}
+
+impl Chunk {
+    /// The `length` bins from `first` of a `frame`: each moving band's power laid on its lanes,
+    /// and with `standing` (Delta) each one's standing power too.
+    #[allow(clippy::needless_range_loop)]
+    fn read(
+        &mut self,
+        first: usize,
+        length: usize,
+        frame: usize,
+        moving: &[([Power; MAX_SECTIONS], usize, Place)],
+        standing: Option<&[([Power; MAX_SECTIONS], usize)]>,
+    ) {
+        let length = length.min(CHUNK);
+        for index in 0..length {
+            #[allow(clippy::cast_precision_loss)]
+            let phi = phi_at(TAU * (first + index) as f64 / frame as f64);
+            for (term, value) in self.phi.iter_mut().zip(phi) {
+                term[index] = value;
+            }
+        }
+        for lane in self.moving.iter_mut().chain(&mut self.standing) {
+            lane[..length].fill(1.0);
+        }
+        for (index, (terms, count, place)) in moving.iter().enumerate() {
+            let (first_lane, second_lane) = lane_of(*place);
+            band_power(&terms[..*count], &self.phi, &mut self.band[..length]);
+            for lane in [Some(first_lane), second_lane].into_iter().flatten() {
+                for (power, band) in self.moving[lane][..length].iter_mut().zip(&self.band) {
+                    *power *= band;
+                }
+            }
+            if let Some((terms, count)) = standing.and_then(|standing| standing.get(index)) {
+                band_power(&terms[..*count], &self.phi, &mut self.band[..length]);
+                for lane in [Some(first_lane), second_lane].into_iter().flatten() {
+                    for (power, band) in self.standing[lane][..length].iter_mut().zip(&self.band) {
+                        *power *= band;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// ⛔ **One band's power `|H|²` at a run of bins** — its sections' [`Power`] terms, each read as
+/// [`Power::at`] reads it (Vicanek's form), the numerators and denominators multiplied apart and
+/// divided once: what was a division per section is one per band. ⚠ The same zeroes as `at`: a
+/// denominator at or under zero, or a numerator under it, makes the band nothing there.
+// ⚠ Indexed loops on purpose: several arrays in step, written for the vectoriser.
+#[allow(clippy::needless_range_loop)]
+fn band_power(terms: &[Power], phi: &[[f64; CHUNK]; 3], out: &mut [f64]) {
+    let length = out.len().min(CHUNK);
+    let [phi0, phi1, phi2] = phi;
+    let mut bottom = [1.0_f64; CHUNK];
+    let mut lowest_top = [f64::INFINITY; CHUNK];
+    let mut lowest_bottom = [f64::INFINITY; CHUNK];
+    out[..length].fill(1.0);
+    for term in terms {
+        let [t0, t1, t2] = term.top;
+        let [b0, b1, b2] = term.bottom;
+        for index in 0..length {
+            let (x0, x1, x2) = (phi0[index], phi1[index], phi2[index]);
+            let top = t0 * x0 + (t1 * x1 + t2 * x2);
+            let under = b0 * x0 + (b1 * x1 + b2 * x2);
+            out[index] *= top;
+            bottom[index] *= under;
+            if top < lowest_top[index] {
+                lowest_top[index] = top;
+            }
+            if under < lowest_bottom[index] {
+                lowest_bottom[index] = under;
+            }
+        }
+    }
+    for index in 0..length {
+        let ratio = out[index] / bottom[index];
+        out[index] = if lowest_bottom[index] > 0.0 && lowest_top[index] >= 0.0 && ratio >= 0.0 {
+            ratio
+        } else {
+            0.0
+        };
     }
 }
 
@@ -589,9 +836,239 @@ fn smooth(levels: &[f64], width: usize, out: &mut [f64]) {
     }
 }
 
+/// ⛔ **One frame of both channels**: analysed, `change`d, resynthesised — the two sides through
+/// ONE transform each way (TASK-636: `Stft::analyse_pair` and `resynthesise_pair`, half the
+/// transforms of two, the same to rounding), or each through its own when the two are not in step.
+/// ⚠ `change` leaves each spectrum conjugate-symmetric (`Work::shape_frame` mirrors them).
+fn frame_pair(a: &mut Stft, b: &mut Stft, change: impl FnOnce(&mut [Complex], &mut [Complex])) {
+    let paired = Stft::analyse_pair(a, b);
+    if !paired {
+        let _ = a.analyse();
+        let _ = b.analyse();
+    }
+    change(a.spectrum_mut(), b.spectrum_mut());
+    if !(paired && Stft::resynthesise_pair(a, b)) {
+        a.resynthesise();
+        b.resynthesise();
+    }
+}
+
+/// How many bins one of [`Spread`]'s shaping slices covers: a run of [`CHUNK`]s.
+const SLICE_BINS: usize = 8 * CHUNK;
+
+/// ⛔⛔ **Linear-phase frames of both channels whose work is spread over the hop after them** —
+/// TASK-636, Wavelyne EQ's longest Resolutions ([`SPREAD_FROM`]).
+///
+/// ▶ The same frames as [`frame_pair`] over two [`Stft`]s — a Hann window in and out at a
+/// quarter-frame hop, both channels through one complex transform each way, the same stages of
+/// [`Work`] — but a frame due now is only windowed and taken ([`Work::take`]); its transforms
+/// (stage by stage, [`fft::Plan::stage`]), its static bands, its spectral movement and its bins
+/// (slice by slice) are worked a few at a time over the next hop's samples, and its result is
+/// laid into the output when the next frame is due. So each frame is heard one hop later than at
+/// once — the latency is a hop longer ([`linear_latency`]) — and is otherwise what it would have
+/// been, to the bit (`a_spread_frame_is_the_frame_a_hop_later`). ⚠ The work is scheduled by the
+/// samples since the frame was due, never by blocks: a host's block size moves nothing.
+struct Spread {
+    /// The Hann window.
+    window: Vec<f64>,
+    /// The planned transform.
+    plan: fft::Plan,
+    /// Each channel's last frame of input, and what overlap-add has gathered, as rings.
+    input: [Vec<f64>; 2],
+    output: [Vec<f64>; 2],
+    /// The frame in flight: both channels in one transform, then each channel's spectrum.
+    packed: Vec<Complex>,
+    sides: [Vec<Complex>; 2],
+    /// The frame (a power of two), a quarter of it, and the mask of a ring.
+    frame: usize,
+    hop: usize,
+    wrap: usize,
+    /// The window square's overlap sum, inverted.
+    scale: f64,
+    /// The rings' cursor, and the samples since the last frame was due.
+    cursor: usize,
+    filled: usize,
+    /// The frame in flight's work: the steps done and how many there are.
+    done: usize,
+    steps: usize,
+    in_flight: bool,
+}
+
+impl Spread {
+    /// ⛔ Every buffer at `frame` points. Off the audio thread.
+    fn new(frame: usize) -> Self {
+        let frame = frame.max(64).next_power_of_two();
+        let hop = frame / 4;
+        let window: Vec<f64> = (0..frame).map(|index| stft::hann(index, frame)).collect();
+        // ⚠ The sum of the window's square across the overlaps, as `Stft::set_overlap` takes it.
+        let mut sum = 0.0;
+        let mut at = 0;
+        while at < frame {
+            sum += window[at] * window[at];
+            at += hop;
+        }
+        Self {
+            window,
+            plan: fft::Plan::new(frame),
+            input: [vec![0.0; frame], vec![0.0; frame]],
+            output: [vec![0.0; frame], vec![0.0; frame]],
+            packed: vec![Complex::ZERO; frame],
+            sides: [vec![Complex::ZERO; frame], vec![Complex::ZERO; frame]],
+            frame,
+            hop,
+            wrap: frame - 1,
+            scale: 1.0 / sum.max(1e-12),
+            cursor: 0,
+            filled: 0,
+            done: 0,
+            steps: 0,
+            in_flight: false,
+        }
+    }
+
+    /// Every ring emptied, nothing in flight.
+    fn reset(&mut self) {
+        for ring in self.input.iter_mut().chain(&mut self.output) {
+            ring.fill(0.0);
+        }
+        self.cursor = 0;
+        self.filled = 0;
+        self.done = 0;
+        self.steps = 0;
+        self.in_flight = false;
+    }
+
+    /// One sample of each channel in, each one out — and whether a frame is due ([`Stft::exchange`]'s
+    /// order: in, out, advance).
+    fn exchange(&mut self, samples: [f64; 2]) -> ([f64; 2], bool) {
+        let mut out = [0.0; 2];
+        for (lane, sample) in samples.into_iter().enumerate() {
+            self.input[lane][self.cursor] = sample;
+            out[lane] = self.output[lane][self.cursor] * self.scale;
+            self.output[lane][self.cursor] = 0.0;
+        }
+        self.cursor = (self.cursor + 1) & self.wrap;
+        self.filled += 1;
+        let due = self.filled >= self.hop;
+        if due {
+            self.filled = 0;
+        }
+        (out, due)
+    }
+
+    /// The transform's passes each way.
+    const fn passes(&self) -> usize {
+        self.frame.trailing_zeros() as usize
+    }
+
+    /// The shaping slices.
+    const fn slices(&self) -> usize {
+        (self.frame / 2 + 1).div_ceil(SLICE_BINS)
+    }
+
+    /// ⛔ The frame due now, windowed: both channels into one transform (`Stft::analyse_pair`'s
+    /// first loop).
+    fn pack(&mut self) {
+        for (index, slot) in self.packed.iter_mut().enumerate() {
+            let from = (self.cursor + index) & self.wrap;
+            let w = self.window[index];
+            *slot = Complex::new(self.input[0][from] * w, self.input[1][from] * w);
+        }
+    }
+
+    /// The frame packed and taken: its steps begin.
+    fn begin(&mut self) {
+        self.done = 0;
+        self.steps = 2 * self.passes() + 2 * self.slices() + 4;
+        self.in_flight = true;
+    }
+
+    /// ⛔ The steps the samples since the frame was due have earned.
+    fn advance(&mut self, work: &mut Work) {
+        if !self.in_flight {
+            return;
+        }
+        let earned = self.steps * self.filled / self.hop;
+        while self.done < earned.min(self.steps) {
+            self.step(self.done, work);
+            self.done += 1;
+        }
+    }
+
+    /// ⛔ The frame in flight finished — whatever steps are left — and laid into the output
+    /// (`Stft::resynthesise_pair`'s last loop), now that the next one is due.
+    fn complete(&mut self, work: &mut Work) {
+        if !self.in_flight {
+            return;
+        }
+        while self.done < self.steps {
+            self.step(self.done, work);
+            self.done += 1;
+        }
+        for (index, value) in self.packed.iter().enumerate() {
+            let into = (self.cursor + index) & self.wrap;
+            let w = self.window[index];
+            self.output[0][into] += value.re * w;
+            self.output[1][into] += value.im * w;
+        }
+        self.in_flight = false;
+    }
+
+    /// ⛔⛔ **Step `step` of the frame in flight**: the forward transform's passes; the two
+    /// channels apart; the static bands, slice by slice; the spectral bands' movement; the bins,
+    /// slice by slice; the mirrors and the two channels together again; the inverse's passes and
+    /// its scale. The same work as [`frame_pair`] with [`Work::shape_frame`], in the same order.
+    fn step(&mut self, step: usize, work: &mut Work) {
+        let (passes, slices, frame) = (self.passes(), self.slices(), self.frame);
+        let bins = frame / 2 + 1;
+        let slice = |index: usize| {
+            let from = index * SLICE_BINS;
+            (from, (from + SLICE_BINS).min(bins))
+        };
+        let [first, second] = &mut self.sides;
+        if step < passes {
+            self.plan.stage(&mut self.packed, false, step);
+        } else if step == passes {
+            // `Stft::analyse_pair`'s second loop: A = (Z + conj M) / 2, B = (Z − conj M) / 2i.
+            for k in 0..=frame / 2 {
+                let mirror = (frame - k) & self.wrap;
+                let (z, m) = (self.packed[k], self.packed[mirror]);
+                let left = Complex::new(0.5 * (z.re + m.re), 0.5 * (z.im - m.im));
+                let right = Complex::new(0.5 * (z.im + m.im), -0.5 * (z.re - m.re));
+                first[k] = left;
+                second[k] = right;
+                first[mirror] = Complex::new(left.re, -left.im);
+                second[mirror] = Complex::new(right.re, -right.im);
+            }
+        } else if step <= passes + slices {
+            let (from, to) = slice(step - passes - 1);
+            work.still_bins(frame, from, to);
+        } else if step == passes + slices + 1 {
+            work.spectral_stage(first, second, frame);
+        } else if step <= passes + 2 * slices + 1 {
+            let (from, to) = slice(step - passes - slices - 2);
+            work.shape_bins(first, second, frame, from, to);
+        } else if step == passes + 2 * slices + 2 {
+            Stft::mirror(first);
+            Stft::mirror(second);
+            // `Stft::resynthesise_pair`'s first loop: Z = A + iB.
+            for ((z, a), b) in self.packed.iter_mut().zip(first.iter()).zip(second.iter()) {
+                *z = Complex::new(a.re - b.im, a.im + b.re);
+            }
+        } else {
+            self.plan
+                .stage(&mut self.packed, true, step - passes - 2 * slices - 3);
+        }
+    }
+}
+
 /// ⛔⛔ **The frames, for both channels and the side chain.**
 pub(super) struct Frames {
-    linear: [Stft; 2],
+    /// ⛔ TASK-679D: the linear-phase frames, built at the chosen Resolution's frame only while
+    /// Linear phase is chosen ([`Self::provision_linear`]); `None` otherwise.
+    linear: Option<[Stft; 2]>,
+    /// ⛔ TASK-636: or, at [`SPREAD_FROM`] and longer, the spread frames.
+    spread: Option<Spread>,
     spectral: [Stft; 2],
     key: [Stft; 2],
     work: Work,
@@ -603,23 +1080,52 @@ pub(super) struct Frames {
 }
 
 impl Frames {
-    /// ⛔ Everything a frame could need at `rate`, allocated here: the linear frames at the
-    /// longest Resolution, the spectral ones and the side chain's at the grid.
-    pub(super) fn new(rate: f64) -> Self {
-        let most = frame_at(RESOLUTIONS[4], rate);
+    /// ⛔ Everything a frame could need at `rate`, allocated here: the spectral frames and the
+    /// side chain's at the grid, and the linear frames at `linear` (the chosen Resolution's frame)
+    /// only when Linear phase is chosen — TASK-679D's RAM rule: at the longest Resolution they
+    /// were about 4 MB at 48 kHz (both channels' rings, spectra and plans, and every lane's static
+    /// curve), held by every Wavelyne EQ in every mode.
+    pub(super) fn new(rate: f64, linear: Option<usize>) -> Self {
         let grid = frame_at(RESOLUTIONS[0], rate);
-        let linear = || Stft::with_frame(most);
         let small = || Stft::with_frame(grid);
-        Self {
-            linear: [linear(), linear()],
+        let mut frames = Self {
+            linear: None,
+            spread: None,
             spectral: [small(), small()],
             key: [small(), small()],
-            work: Work::new(rate, most / 2 + 1, grid),
-            linear_frame: most,
+            work: Work::new(rate, 0, grid),
+            linear_frame: 0,
             linear_on: false,
             spectral_on: false,
             key_on: false,
+        };
+        frames.provision_linear(linear);
+        frames
+    }
+
+    /// ⛔⛔ **The linear-phase frames built at `frame`, or let go (`None`)** — TASK-679D. ⚠
+    /// Allocates and frees: off the audio thread only — `prepare`, and `set_param` for Phase
+    /// Mode and Resolution, which `StockDevice::param_is_realtime` keeps off it (the graph builds
+    /// the EQ fresh when either moves).
+    pub(super) fn provision_linear(&mut self, frame: Option<usize>) {
+        let held = self
+            .linear
+            .as_ref()
+            .map(|[stft, _]| stft.frame())
+            .or_else(|| self.spread.as_ref().map(|spread| spread.frame));
+        let wanted = frame.map(|frame| frame.max(64).next_power_of_two());
+        if held == wanted {
+            return;
         }
+        self.linear = wanted
+            .filter(|frame| !spreads(*frame))
+            .map(|frame| [Stft::with_frame(frame), Stft::with_frame(frame)]);
+        self.spread = wanted.filter(|frame| spreads(*frame)).map(Spread::new);
+        let bins = wanted.map_or(0, |frame| frame / 2 + 1);
+        self.work.still = core::array::from_fn(|_| vec![1.0; bins]);
+        self.linear_frame = wanted.unwrap_or(0);
+        self.linear_on = false;
+        self.work.stale = true;
     }
 
     /// The linear frame at Resolution `resolution`.
@@ -629,9 +1135,13 @@ impl Frames {
 
     /// Every buffer emptied, every movement at rest.
     pub(super) fn reset(&mut self) {
+        if let Some(spread) = self.spread.as_mut() {
+            spread.reset();
+        }
         for stft in self
             .linear
             .iter_mut()
+            .flatten()
             .chain(&mut self.spectral)
             .chain(&mut self.key)
         {
@@ -639,6 +1149,19 @@ impl Frames {
         }
         self.work.rest();
         self.work.stale = true;
+    }
+
+    /// ⚠ For a test: the spread frames, if there are, run at once instead — the same frames on two
+    /// [`Stft`]s, as the shorter Resolutions run.
+    #[cfg(test)]
+    pub(super) fn unspread(&mut self) {
+        if let Some(spread) = self.spread.take() {
+            self.linear = Some([
+                Stft::with_frame(spread.frame),
+                Stft::with_frame(spread.frame),
+            ]);
+            self.linear_on = false;
+        }
     }
 
     /// ⛔ The static bands changed: read again at the next frame.
@@ -653,18 +1176,26 @@ impl Frames {
 
     /// ⛔ Ready the linear stage at `resolution` — its frames set (and emptied) when it starts or
     /// the Resolution moves.
-    fn ready_linear(&mut self, resolution: usize) {
+    /// ⚠ Answers whether they are there at that Resolution's frame: built for it by
+    /// [`Self::provision_linear`], never here.
+    fn ready_linear(&mut self, resolution: usize) -> bool {
         let frame = self.linear_frame_for(resolution);
-        if !self.linear_on || frame != self.linear_frame {
-            for stft in &mut self.linear {
-                stft.set_frame(frame);
+        if frame != self.linear_frame || (self.linear.is_none() && self.spread.is_none()) {
+            return false;
+        }
+        if !self.linear_on {
+            for stft in self.linear.iter_mut().flatten() {
+                stft.reset();
             }
-            self.linear_frame = frame;
+            if let Some(spread) = self.spread.as_mut() {
+                spread.reset();
+            }
             self.work.stale = true;
             self.work.rest();
         }
         self.linear_on = true;
         self.spectral_on = false;
+        true
     }
 
     /// ⛔ Ready the side chain's frames, when a spectral band listens to it.
@@ -692,9 +1223,12 @@ impl Frames {
         let (_, due) = a.exchange(kl);
         let _ = b.exchange(kr);
         if due {
-            let left = a.analyse();
-            let right = b.analyse();
-            self.work.hear_key(left, right);
+            // ⛔ TASK-636: both sides through one transform (`Stft::analyse_pair`).
+            if !Stft::analyse_pair(a, b) {
+                let _ = a.analyse();
+                let _ = b.analyse();
+            }
+            self.work.hear_key(a.spectrum(), b.spectrum());
         }
     }
 
@@ -708,27 +1242,72 @@ impl Frames {
         globals: &Globals,
         keyed: bool,
     ) {
-        self.ready_linear(globals.resolution);
+        if !self.ready_linear(globals.resolution) {
+            // ⚠ Never built for this Resolution (a contract broken: see `provision_linear`):
+            // nothing allocated here, the block left as it came.
+            return;
+        }
         self.ready_key(keyed);
+        if self.spread.is_some() {
+            self.linear_spread(left, right, key, chain, globals);
+            return;
+        }
+        let hop = self.linear.as_ref().map_or(1, |[stft, _]| stft.hop());
         #[allow(clippy::cast_precision_loss)]
-        let hop_seconds = self.linear[0].hop() as f64 / self.work.rate;
+        let hop_seconds = hop as f64 / self.work.rate;
         let frames = left.len().min(right.len());
         for at in 0..frames {
             if self.key_on {
                 self.hear_key(key, at);
             }
-            let [a, b] = &mut self.linear;
+            let Some([a, b]) = self.linear.as_mut() else {
+                return;
+            };
             let (out_left, due) = a.exchange(left[at]);
             let (out_right, _) = b.exchange(right[at]);
             left[at] = out_left;
             right[at] = out_right;
             if due {
-                let (x_left, x_right) = (a.analyse(), b.analyse());
-                self.work
-                    .shape_frame(x_left, x_right, chain, globals, true, hop_seconds);
-                a.resynthesise();
-                b.resynthesise();
+                frame_pair(a, b, |x_left, x_right| {
+                    self.work
+                        .shape_frame(x_left, x_right, chain, globals, true, hop_seconds);
+                });
             }
+        }
+    }
+
+    /// ⛔⛔ **One block through the spread frames** ([`Spread`]), in place: each frame taken when
+    /// it is due and worked over the hop after it, a slice a sample, its result laid down when the
+    /// next one is due. The audio thread: nothing allocated.
+    fn linear_spread(
+        &mut self,
+        left: &mut [f64],
+        right: &mut [f64],
+        key: Option<[&[f64]; 2]>,
+        chain: &Chain,
+        globals: &Globals,
+    ) {
+        let hop = self.spread.as_ref().map_or(1, |spread| spread.hop);
+        #[allow(clippy::cast_precision_loss)]
+        let hop_seconds = hop as f64 / self.work.rate;
+        let frames = left.len().min(right.len());
+        for at in 0..frames {
+            if self.key_on {
+                self.hear_key(key, at);
+            }
+            let Some(spread) = self.spread.as_mut() else {
+                return;
+            };
+            let ([out_left, out_right], due) = spread.exchange([left[at], right[at]]);
+            left[at] = out_left;
+            right[at] = out_right;
+            if due {
+                spread.complete(&mut self.work);
+                spread.pack();
+                self.work.take(chain, globals, true, hop_seconds);
+                spread.begin();
+            }
+            spread.advance(&mut self.work);
         }
     }
 
@@ -766,11 +1345,10 @@ impl Frames {
             left[at] = out_left;
             right[at] = out_right;
             if due {
-                let (x_left, x_right) = (a.analyse(), b.analyse());
-                self.work
-                    .shape_frame(x_left, x_right, chain, globals, false, hop_seconds);
-                a.resynthesise();
-                b.resynthesise();
+                frame_pair(a, b, |x_left, x_right| {
+                    self.work
+                        .shape_frame(x_left, x_right, chain, globals, false, hop_seconds);
+                });
             }
         }
     }
