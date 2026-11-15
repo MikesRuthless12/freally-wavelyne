@@ -13,6 +13,11 @@
  * ⛔ **Every gesture is one undo step**: it is drawn while it moves (`onDraft`) and written once,
  * when it ends (`onCommit`, `onPen`, `onSelectionMove`). Keys held down write once they stop.
  *
+ * ⚠ **For the unification task**: Wavelyne Wavetable's face draws curves too (its
+ * `wavetable/ShapePad.tsx` and `MsegEditor.tsx`), which were not in this face's base. This is the
+ * shaper's own pad until that task folds the two into one drawn-curve editor; its arithmetic is
+ * apart (`curveMath.ts`) so the fold can take it whole.
+ *
  * ⚠ The time axis runs left to right in every language (`dir="ltr"`), as the roll's does. The
  * cursors that mean something — a crosshair for drawing, a grab for a point, up-and-down for a
  * bend — are the system's, from the stylesheet, never inline.

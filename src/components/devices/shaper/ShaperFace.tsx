@@ -68,7 +68,7 @@ import { ShaperIcon } from './icons';
 import { useCurveClipboard, useShaperLive, useShaperReadings } from './live';
 import { ShaperAutomation } from './ShaperAutomation';
 import { ShaperBank } from './ShaperBank';
-import { useControlLabel, useControls } from './ShaperControl';
+import { useControlLabel, useControls } from './useControls';
 import { LivePlayhead, ShaperLiveView } from './ShaperLive';
 import { ShaperStack } from './ShaperStack';
 import { ShaperTools } from './ShaperTools';

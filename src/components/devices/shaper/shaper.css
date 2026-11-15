@@ -277,6 +277,12 @@
   gap: 8px;
 }
 
+/* ⚠ Seven tabs in eighteen languages: the rail wraps before it would overflow (rule 9). */
+.wavelyne-shaper-details > .wavelyne-kit-tabs {
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+}
+
 .wavelyne-shaper-panel {
   display: flex;
   flex-direction: column;

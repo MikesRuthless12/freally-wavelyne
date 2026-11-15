@@ -283,8 +283,9 @@ pub fn block_of(state: &ShaperState) -> ShaperBlock {
 ///
 /// # Errors
 /// A sentence the face can show.
-pub fn state_of_block(block: &ShaperBlock) -> Result<ShaperState, String> {
-    let mut out = ShaperState::default();
+pub fn state_of_block(block: &ShaperBlock) -> Result<Box<ShaperState>, String> {
+    // ⚠ Boxed: every curve is a fixed array, so a whole state is tens of kilobytes.
+    let mut out = Box::<ShaperState>::default();
     if block.order.len() != KINDS {
         return Err("the chain must name every shaper once".to_owned());
     }
@@ -332,8 +333,8 @@ pub fn state_of_block(block: &ShaperBlock) -> Result<ShaperState, String> {
 }
 
 /// ⛔ **The state a shaper holds** — a block it cannot read is the defaults, as it plays one.
-fn held_state(device: &Device) -> ShaperState {
-    state::decode(&device.state).map_or_else(ShaperState::default, |boxed| *boxed)
+fn held_state(device: &Device) -> Box<ShaperState> {
+    state::decode(&device.state).unwrap_or_default()
 }
 
 /// ⛔⛔ **What the face reads** — `None` for a device that is not Wavelyne Shaper.
@@ -402,7 +403,7 @@ pub fn set_block_over(
     }
     let next = state_of_block(block)?;
     let bytes = state::encode(&next);
-    if state::decode(&bytes).as_deref() != Some(&next) {
+    if state::decode(&bytes) != Some(next) {
         return Err(UNSOUND.to_owned());
     }
     let edit = wavelyne_project::chain::set_device_state(track, device, bytes)
@@ -724,7 +725,7 @@ pub fn automation(
         .cycle_beats
         .mul_add(f64::from(span.cycles), span.start_beat);
     let (first, last) = (tick(span.start_beat), tick(end_beat));
-    // ⚠ A twentieth of a cycle between breakpoints follows a bow closely enough to hear.
+    // ⚠ A sixty-fourth of a cycle between breakpoints follows a bow closely enough to hear.
     let written = curve.automation(
         span.start_beat,
         span.cycle_beats,
@@ -773,7 +774,7 @@ mod tests {
         assert_eq!(block.curves.len(), KINDS);
         assert_eq!(block.bank.len(), BANK_SLOTS);
         assert_eq!(
-            state_of_block(&block).expect("the defaults"),
+            *state_of_block(&block).expect("the defaults"),
             ShaperState::default()
         );
     }
@@ -794,7 +795,7 @@ mod tests {
         let held = state_of_block(&block).expect("sound");
         let bytes = state::encode(&held);
         let read = state::decode(&bytes).expect("the device reads it");
-        assert_eq!(*read, held);
+        assert_eq!(read, held);
         assert_eq!(block_of(&read), block);
     }
 
@@ -867,12 +868,8 @@ mod tests {
         )
         .expect("drawn");
         assert!(pen.iter().any(|p| (p.x - 0.5).abs() < 1e-6 && p.y == 1.0));
-        let too_many: Vec<ShaperPoint> = (0..40)
-            .map(|at| {
-                #[allow(clippy::cast_precision_loss)]
-                point(at as f32 / 39.0, 0.5)
-            })
-            .collect();
+        #[allow(clippy::cast_precision_loss)]
+        let too_many: Vec<ShaperPoint> = (0..40).map(|at| point(at as f32 / 39.0, 0.5)).collect();
         assert_eq!(
             edit(&too_many, &ShaperEdit::Repeat { times: 2 }).expect_err("too many"),
             TOO_MANY
@@ -883,7 +880,7 @@ mod tests {
     /// until it is drawn.
     #[test]
     fn the_view_plays_the_defaults_until_drawn() {
-        let held = ShaperState::default();
+        let held = Box::<ShaperState>::default();
         let lanes_b = kinds().iter().filter(|kind| kind.has_lane_b).count();
         assert_eq!(kinds().len(), KINDS);
         assert_eq!(lanes_b, 5);

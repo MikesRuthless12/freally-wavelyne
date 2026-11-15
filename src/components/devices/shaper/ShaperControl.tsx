@@ -6,7 +6,6 @@
  * door the panel's knobs use (`onParam`).
  */
 
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
@@ -20,12 +19,6 @@ import { ShaperIcon } from './icons';
 const SEGMENTS = 5;
 const SHORT = 10;
 
-/** A control's name in the producer's language — its own English as the fallback. */
-export function useControlLabel(): (param: PanelParam) => string {
-  const { t } = useTranslation();
-  return (param) => t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-}
-
 export function ShaperControl({
   param,
   index,
@@ -35,7 +28,8 @@ export function ShaperControl({
   readonly index: number;
   readonly onParam: (index: number, value: number) => void;
 }) {
-  const label = useControlLabel()(param);
+  const { t } = useTranslation();
+  const label = t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
   const testId = `shaper-param-${param.id}`;
   if (param.choices.length === 2 && param.choices[0] === 'Off') {
     return (
@@ -99,27 +93,4 @@ export function ShaperControl({
       testId={testId}
     />
   );
-}
-
-/** ⛔ The device's controls by id: each control's place in the panel, and its value. */
-export function useControls(
-  params: readonly PanelParam[],
-  onParam: (index: number, value: number) => void,
-) {
-  return useMemo(() => {
-    const byId = new Map(params.map((param, index) => [param.id, { param, index }]));
-    const value = (id: string, fallback = 0) => byId.get(id)?.param.value ?? fallback;
-    const indexOf = (id: string) => byId.get(id)?.index;
-    const set = (id: string, next: number) => {
-      const found = byId.get(id);
-      if (found !== undefined) onParam(found.index, next);
-    };
-    const control = (id: string) => {
-      const found = byId.get(id);
-      return found === undefined ? null : (
-        <ShaperControl key={id} param={found.param} index={found.index} onParam={onParam} />
-      );
-    };
-    return { byId, value, indexOf, set, control };
-  }, [params, onParam]);
 }

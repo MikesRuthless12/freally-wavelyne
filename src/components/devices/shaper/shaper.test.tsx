@@ -19,6 +19,7 @@ import type { ShaperBlock } from '../../../bindings/ShaperBlock';
 import type { ShaperPoint } from '../../../bindings/ShaperPoint';
 import type { ShaperView } from '../../../bindings/ShaperView';
 import { callBackend, callBackendResult } from '../../../lib/backend';
+import type * as Plugins from '../../../state/plugins';
 import { useProject } from '../../../state/project';
 import { everyDrawnId, KIND_IDS } from './controls';
 import { useCurveClipboard } from './live';
@@ -31,7 +32,7 @@ vi.mock('../../../lib/backend', () => ({
 }));
 
 vi.mock('../../../state/plugins', async (original) => ({
-  ...(await original<typeof import('../../../state/plugins')>()),
+  ...(await original<typeof Plugins>()),
   landParamChanged: vi.fn(),
 }));
 
@@ -132,14 +133,14 @@ beforeEach(() => {
   vi.mocked(callBackend).mockImplementation((command: string, args?: Record<string, unknown>) => {
     const answer = answers[command];
     return Promise.resolve(
-      (typeof answer === 'function' ? (answer as (a: unknown) => unknown)(args) : answer) as never,
+      typeof answer === 'function' ? (answer as (a: unknown) => unknown)(args) : answer,
     );
   });
-  vi.mocked(callBackendResult).mockImplementation(((command: string) => {
+  vi.mocked(callBackendResult).mockImplementation((command: string) => {
     const queue = results[command];
     const next = queue !== undefined && queue.length > 1 ? queue.shift() : queue?.[0];
     return Promise.resolve(next ?? {});
-  }) as never);
+  });
   useCurveClipboard.setState({ points: null });
 });
 
