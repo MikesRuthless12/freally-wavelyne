@@ -75,34 +75,55 @@ fn stock_type(device: &Device) -> Option<&str> {
     }
 }
 
-/// ⛔⛔ **`device` on `track` drawn as the space `type_id`** — `Ok(None)` for a device that is
-/// not that one of Wavelyne Reverb, Plate or Room.
+/// ⛔ **`device`'s stored controls, if it is the space `type_id`** — what the lock is held for:
+/// a copy, and nothing built (`space_view_of` builds, after the lock is given back). `Ok(None)` for
+/// a device that is not that one of Wavelyne Reverb, Plate or Room.
 ///
 /// # Errors
 ///
 /// The sentence that says the device is not on the track.
+pub fn space_params(
+    track: &Track,
+    device: DeviceId,
+    type_id: &str,
+) -> Result<Option<Vec<f64>>, String> {
+    let held = device_in(track, device)?;
+    Ok(
+        (SPACES.contains(&type_id) && stock_type(held) == Some(type_id))
+            .then(|| held.params.clone()),
+    )
+}
+
+/// ⛔⛔ **The space `type_id` with `params` its stored controls, drawn** — the device built and
+/// asked (`wavelyne_dsp::devices::space_curves`). ⚠ Off the session's lock: it allocates a
+/// device and runs a block through it.
+#[must_use]
 #[allow(clippy::cast_possible_truncation)]
+pub fn space_view_of(type_id: &str, params: &[f64]) -> Option<SpaceView> {
+    let hz: Vec<f64> = (0..POINTS).map(point_hz).collect();
+    space_curves(type_id, params, &hz, DRAWN_RATE).map(|curves| SpaceView {
+        hz: hz.iter().map(|each| *each as f32).collect(),
+        decay_s: curves
+            .decay_s
+            .iter()
+            .map(|seconds| seconds.is_finite().then_some(*seconds as f32))
+            .collect(),
+        tone_db: curves.tone_db.iter().map(|db| *db as f32).collect(),
+    })
+}
+
+/// ⛔ **`device` on `track` drawn as the space `type_id`** — [`space_params`], then
+/// [`space_view_of`].
+///
+/// # Errors
+///
+/// The sentence that says the device is not on the track.
 pub fn space_view(
     track: &Track,
     device: DeviceId,
     type_id: &str,
 ) -> Result<Option<SpaceView>, String> {
-    let held = device_in(track, device)?;
-    if !SPACES.contains(&type_id) || stock_type(held) != Some(type_id) {
-        return Ok(None);
-    }
-    let hz: Vec<f64> = (0..POINTS).map(point_hz).collect();
-    Ok(
-        space_curves(type_id, &held.params, &hz, DRAWN_RATE).map(|curves| SpaceView {
-            hz: hz.iter().map(|each| *each as f32).collect(),
-            decay_s: curves
-                .decay_s
-                .iter()
-                .map(|seconds| seconds.is_finite().then_some(*seconds as f32))
-                .collect(),
-            tone_db: curves.tone_db.iter().map(|db| *db as f32).collect(),
-        }),
-    )
+    Ok(space_params(track, device, type_id)?.and_then(|params| space_view_of(type_id, &params)))
 }
 
 /// ⛔ **The twelve pitch classes Wavelyne Voice Changer's Snap to Scale keeps**, C first.
@@ -182,25 +203,35 @@ pub fn read_impulse(path: &Path) -> Result<(Vec<f64>, f64), Refused> {
     Ok((mono, f64::from(rate)))
 }
 
-/// ⛔⛔ **Wavelyne Reverb `device` on `track` set to match `response`** (mono, at `sample_rate`)
-/// — every setting the analysis names written over the device's own, ONE undo step.
+/// ⛔ **The reverb's settings that match `response`** (mono, at `sample_rate`) — the analysis,
+/// by control id. ⚠ Off the session's lock: it filters the whole file seven times.
 ///
 /// # Errors
 ///
-/// [`Refused`]: the device is not a reverb on this track, or the file is not an impulse response
-/// the analysis can read.
-pub fn match_impulse(
-    track: &Track,
-    device: DeviceId,
+/// [`Refused`] for a file that is not an impulse response the analysis can read.
+pub fn matched_settings(
     response: &[f64],
     sample_rate: f64,
+) -> Result<Vec<(&'static str, f64)>, Refused> {
+    Ok(match_reverb(response, sample_rate)?)
+}
+
+/// ⛔⛔ **Wavelyne Reverb `device` on `track` set to `settings`** — every setting the analysis
+/// named written over the device's own, ONE undo step.
+///
+/// # Errors
+///
+/// [`Refused::NotAReverb`] when the device is not an Wavelyne Reverb on this track.
+pub fn apply_match(
+    track: &Track,
+    device: DeviceId,
+    settings: &[(&'static str, f64)],
 ) -> Result<Gesture, Refused> {
     let held = device_in(track, device).map_err(|_| Refused::NotAReverb)?;
     if stock_type(held) != Some("reverb") {
         return Err(Refused::NotAReverb);
     }
     let spec = registry::find("reverb").ok_or(Refused::NotAReverb)?;
-    let settings = match_reverb(response, sample_rate)?;
     // ⚠ The device's own values first (a short list from an old project filled with defaults),
     // then each matched setting over its control, clamped to the control's range.
     let mut values: Vec<f64> = spec
@@ -211,10 +242,30 @@ pub fn match_impulse(
         .collect();
     for (id, value) in settings {
         if let Some(at) = spec.index_of(id) {
-            values[at] = spec.params[at].clamp(value);
+            values[at] = spec.params[at].clamp(*value);
         }
     }
     chain::set_params(track, device, values).ok_or(Refused::NotAReverb)
+}
+
+/// ⛔ **Wavelyne Reverb `device` on `track` set to match `response`** — [`matched_settings`],
+/// then [`apply_match`].
+///
+/// # Errors
+///
+/// [`Refused`]: the file is not an impulse response the analysis can read, or the device is not
+/// a reverb on this track.
+pub fn match_impulse(
+    track: &Track,
+    device: DeviceId,
+    response: &[f64],
+    sample_rate: f64,
+) -> Result<Gesture, Refused> {
+    let held = device_in(track, device).map_err(|_| Refused::NotAReverb)?;
+    if stock_type(held) != Some("reverb") {
+        return Err(Refused::NotAReverb);
+    }
+    apply_match(track, device, &matched_settings(response, sample_rate)?)
 }
 
 #[cfg(test)]

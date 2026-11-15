@@ -3,15 +3,15 @@
 /**
  * ⛔ **A space device's two curves, as its face draws them.**
  */
-export type SpaceView = {
+export type SpaceView = { 
 /**
  * Each point's frequency, Hz.
  */
-hz: Array<number>,
+hz: Array<number>, 
 /**
  * How long each rings, seconds — `None` where it never dies (frozen, or held for ever).
  */
-decayS: Array<number | null>,
+decayS: Array<number | null>, 
 /**
  * What the tone stages do there, dB.
  */

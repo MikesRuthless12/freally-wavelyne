@@ -9,7 +9,8 @@ use wavelyne_app::m13bview::{self, SpaceView};
 use crate::{commit_with_panel, parse_device, parse_track, pick_file, track_in, with_session};
 use crate::{Audio, Project};
 
-/// `type_id` device `device` on `track`, drawn as a space — `None` for any other device.
+/// `type_id` device `device` on `track`, drawn as a space — `None` for any other device. ⛔ The
+/// lock is held for a copy of its controls; the device is built and asked after it is given back.
 fn space_of(
     project: &Project,
     track: &str,
@@ -17,10 +18,11 @@ fn space_of(
     type_id: &str,
 ) -> Result<Option<SpaceView>, String> {
     let (track_id, device_id) = (parse_track(track)?, parse_device(device)?);
-    with_session(project, |session| {
+    let params = with_session(project, |session| {
         let found = track_in(session.project(), track_id)?;
-        m13bview::space_view(found, device_id, type_id)
-    })?
+        m13bview::space_params(found, device_id, type_id)
+    })??;
+    Ok(params.and_then(|params| m13bview::space_view_of(type_id, &params)))
 }
 
 /// ⛔ **Wavelyne Reverb's curves**: its decay across frequency and its post EQ.
@@ -77,11 +79,13 @@ pub fn reverb_match_impulse(
     let Some(file) = pick_file(&app, "Audio", &wavelyne_app::intake::AUDIO_EXTENSIONS) else {
         return Ok(None);
     };
-    let (response, rate) =
-        m13bview::read_impulse(&file).map_err(|refused| refused.word().to_owned())?;
+    // ⛔ Read and measured before the lock is taken: the lock is held for the write alone.
+    let settings = m13bview::read_impulse(&file)
+        .and_then(|(response, rate)| m13bview::matched_settings(&response, rate))
+        .map_err(|refused| refused.word().to_owned())?;
     commit_with_panel(&audio, &project, track_id, device_id, |session| {
         let found = track_in(session.project(), track_id)?;
-        m13bview::match_impulse(found, device_id, &response, rate)
+        m13bview::apply_match(found, device_id, &settings)
             .map_err(|refused| refused.word().to_owned())
     })
     .map(Some)

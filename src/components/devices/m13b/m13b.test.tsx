@@ -10,9 +10,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import '../../../i18n';
+import i18n from '../../../i18n';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { SpaceView } from '../../../bindings/SpaceView';
@@ -370,6 +370,13 @@ function view(held = false): SpaceView {
 }
 
 describe('⛔ the curves are the device’s own answer', () => {
+  // ⚠ The words the pictures are said in, as the catalogues hold them once this face's fragment
+  // is merged — so the numbers are asserted whether it has been or not.
+  beforeAll(() => {
+    i18n.addResource('en', 'translation', 'm13bFaces.decayAt', '{{decay}} at {{hz}}');
+    i18n.addResource('en', 'translation', 'm13bFaces.toneAt', '{{level}} at {{hz}}');
+  });
+
   it.each([
     ['reverb', 'reverb_view'],
     ['plate', 'plate_view'],
