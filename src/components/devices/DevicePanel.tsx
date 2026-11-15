@@ -30,6 +30,7 @@ import type { PanelParam } from '../../bindings/PanelParam';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 
+import { choiceOptions } from './choices';
 import { DeviceFace } from './DeviceFace';
 import { bandsOf } from './bands';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
@@ -93,6 +94,7 @@ function Control({
   readonly index: number;
   readonly onParam: (index: number, value: number) => void;
 }) {
+  const { t } = useTranslation();
   const label = useLabel(param);
   // ⚠ A two-state selector is a switch and gets a switch, not a two-item list.
   // A producer flips a bypass; they do not choose from a menu of two.
@@ -112,7 +114,8 @@ function Control({
       <Selector
         label={label}
         value={String(Math.round(param.value))}
-        options={param.choices.map((label, at) => ({ value: String(at), label }))}
+        // ⛔ Each choice in the producer's language (`choices.ts`), its INDEX still the value.
+        options={choiceOptions(t, param)}
         onChange={(next) => onParam(index, Number(next))}
         testId={`param-${param.id}`}
       />

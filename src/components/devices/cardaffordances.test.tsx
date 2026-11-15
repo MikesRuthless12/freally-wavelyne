@@ -73,6 +73,7 @@ function knob(at: number, id: string, name: string): CardKnob {
       taper: 'linear',
       decimals: 1,
       choices: [],
+      choiceKeys: [],
       value: -18,
       travel: 0.7,
       readout: '-18.0 dB',

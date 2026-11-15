@@ -41,6 +41,11 @@
 //!
 //! ## ⛔ The control labels ARE localised, and the key comes from here
 //!
+//! ▶ And so are a selector's choices: [`PanelParam::choice_keys`] is
+//! `ParamSpec::choice_key` for each, looked up as `controlChoices.<key>` and
+//! held by `every_choice_has_a_key` and `the_catalogs_name_every_choice` as the
+//! labels are by the two below.
+//!
 //! [`PanelParam::label_key`] is `ParamSpec::label_key` — **319 keys, one per
 //! distinct label across the whole roster**, so `Gain` is one string rather
 //! than the eleven it would be if the key were `device.<type_id>.<id>`. The
@@ -404,8 +409,18 @@ pub struct PanelParam {
     pub taper: String,
     /// How many decimals the readout shows before `Shift`.
     pub decimals: u32,
-    /// The labels, when this is a selector. ⚠ Empty otherwise.
+    /// The labels, when this is a selector. ⚠ Empty otherwise. ⛔ In ENGLISH: the
+    /// FALLBACK, as [`Self::name`] is — the panel shows [`Self::choice_keys`]'
+    /// translations.
     pub choices: Vec<String>,
+    /// ⛔ **Each choice's locale key's leaf**, in [`Self::choices`]' order — the
+    /// panel looks up `controlChoices.<this>` (`src/components/devices/choices.ts`).
+    ///
+    /// ▶ `ParamSpec::choice_key`: one key per MEANING across the roster, so `Off`
+    /// is one string for every device and `Peak` the detector is not `Peak` the
+    /// band's shape. ⚠ Computed here rather than slugged in TypeScript, for
+    /// [`Self::label_key`]'s reason. Empty for a continuous control.
+    pub choice_keys: Vec<String>,
     /// Where it is.
     pub value: f64,
     /// ⛔ Where the control sits, in `0.0 ..= 1.0`, **through this control's
@@ -559,6 +574,7 @@ pub(crate) fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
             .iter()
             .map(|label| (*label).to_owned())
             .collect(),
+        choice_keys: spec.choice_keys(),
         value,
         travel: spec.to_travel(value),
         readout,
@@ -1300,6 +1316,8 @@ mod tests {
             .expect("a cell selector");
         assert_eq!(cell.readout, "VCA");
         assert_eq!(cell.choices, ["VCA", "Opto", "FET", "Tube"]);
+        // ⛔ And each choice's key, so the panel can say it in the producer's language.
+        assert_eq!(cell.choice_keys, ["vCA", "opto", "fET", "tube"]);
         assert_eq!(cell.taper, "stepped");
         assert!(cell.unit.is_empty());
     }
