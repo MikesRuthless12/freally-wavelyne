@@ -179,6 +179,36 @@ impl Plan {
             return;
         }
         self.run(data, true);
+        Self::scale(data);
+    }
+
+    /// ⛔⛔ **How many stages a transform of `length` points runs** in [`Self::stage`] — for a
+    /// caller that spreads one transform over several blocks (TASK-636: Wavelyne EQ's longest
+    /// linear-phase frames). The butterfly passes, `log2(length)` of them (the first with the bit
+    /// reversal), and for the inverse one more, its `1 / n`. Zero for a length it does not take.
+    #[must_use]
+    pub const fn stages(&self, length: usize, inverse: bool) -> usize {
+        if !self.takes(length) {
+            return 0;
+        }
+        length.trailing_zeros() as usize + if inverse { 1 } else { 0 }
+    }
+
+    /// ⛔ **Stage `stage` of the forward or inverse transform of `data`** — run every stage from 0
+    /// up to [`Self::stages`] in order and `data` is [`Self::forward`]'s or [`Self::inverse`]'s
+    /// answer, to the bit (`a_staged_transform_is_the_transform_to_the_bit`): they are the same
+    /// passes. Allocates nothing; a stage out of range, or a length it does not take, does nothing.
+    pub fn stage(&self, data: &mut [Complex], inverse: bool, stage: usize) {
+        let passes = self.stages(data.len(), false);
+        if stage < passes {
+            self.pass(data, inverse, stage);
+        } else if inverse && stage == passes && passes > 0 {
+            Self::scale(data);
+        }
+    }
+
+    /// The inverse's `1 / n`.
+    fn scale(data: &mut [Complex]) {
         #[allow(clippy::cast_precision_loss)]
         let scale = 1.0 / data.len() as f64;
         for value in data.iter_mut() {
@@ -189,46 +219,51 @@ impl Plan {
 
     /// The butterflies, the twiddles conjugated for the inverse.
     fn run(&self, data: &mut [Complex], inverse: bool) {
+        for stage in 0..self.stages(data.len(), false) {
+            self.pass(data, inverse, stage);
+        }
+    }
+
+    /// One pass of the butterflies: the bit reversal and the first stage at `0`, then the stage
+    /// whose groups span `2^(stage + 1)` points. ⚠ `data`'s length is one [`Self::takes`].
+    fn pass(&self, data: &mut [Complex], inverse: bool, stage: usize) {
         let size = data.len();
-        if !self.takes(size) {
+        if stage == 0 {
+            if size == self.size {
+                for (index, &partner) in self.reversed.iter().enumerate() {
+                    let partner = partner as usize;
+                    if index < partner {
+                        data.swap(index, partner);
+                    }
+                }
+            } else {
+                bit_reverse(data);
+            }
+            // ⚠ The first stage's twiddle is one: a sum and a difference.
+            for pair in data.chunks_exact_mut(2) {
+                let (low, high) = (pair[0], pair[1]);
+                pair[0] = Complex::new(low.re + high.re, low.im + high.im);
+                pair[1] = Complex::new(low.re - high.re, low.im - high.im);
+            }
             return;
         }
-        if size == self.size {
-            for (index, &partner) in self.reversed.iter().enumerate() {
-                let partner = partner as usize;
-                if index < partner {
-                    data.swap(index, partner);
-                }
-            }
-        } else {
-            bit_reverse(data);
-        }
         let sign = if inverse { -1.0 } else { 1.0 };
-        // ⚠ The first stage's twiddle is one: a sum and a difference.
-        for pair in data.chunks_exact_mut(2) {
-            let (low, high) = (pair[0], pair[1]);
-            pair[0] = Complex::new(low.re + high.re, low.im + high.im);
-            pair[1] = Complex::new(low.re - high.re, low.im - high.im);
-        }
-        let mut span = 4;
-        while span <= size {
-            let half = span / 2;
-            let stride = self.size / span;
-            for group in data.chunks_exact_mut(span) {
-                let (lows, highs) = group.split_at_mut(half);
-                for ((low, high), twiddle) in lows
-                    .iter_mut()
-                    .zip(highs.iter_mut())
-                    .zip(self.twiddles.iter().step_by(stride))
-                {
-                    let (wr, wi) = (twiddle.re, sign * twiddle.im);
-                    let (tr, ti) = (high.re * wr - high.im * wi, high.re * wi + high.im * wr);
-                    let (lr, li) = (low.re, low.im);
-                    *low = Complex::new(lr + tr, li + ti);
-                    *high = Complex::new(lr - tr, li - ti);
-                }
+        let span = 2_usize << stage;
+        let half = span / 2;
+        let stride = self.size / span;
+        for group in data.chunks_exact_mut(span) {
+            let (lows, highs) = group.split_at_mut(half);
+            for ((low, high), twiddle) in lows
+                .iter_mut()
+                .zip(highs.iter_mut())
+                .zip(self.twiddles.iter().step_by(stride))
+            {
+                let (wr, wi) = (twiddle.re, sign * twiddle.im);
+                let (tr, ti) = (high.re * wr - high.im * wi, high.re * wi + high.im * wr);
+                let (lr, li) = (low.re, low.im);
+                *low = Complex::new(lr + tr, li + ti);
+                *high = Complex::new(lr - tr, li - ti);
             }
-            span <<= 1;
         }
     }
 }
@@ -642,6 +677,48 @@ mod tests {
             assert!((back.re - original[index].re).abs() < 1e-9);
             assert!((back.im - original[index].im).abs() < 1e-9);
         }
+    }
+
+    #[test]
+    fn a_staged_transform_is_the_transform_to_the_bit() {
+        // ⛔ TASK-636: every stage of `Plan::stage` in order is `forward`/`inverse`, to the bit,
+        // at the plan's size and below it.
+        let plan = Plan::new(4_096);
+        for length in [2_usize, 64, 1_024, 4_096] {
+            let data: Vec<Complex> = (0..length)
+                .map(|index| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let x = index as f64;
+                    Complex::new((x * 0.37).sin(), (x * 0.11).cos())
+                })
+                .collect();
+            for inverse in [false, true] {
+                let mut whole = data.clone();
+                if inverse {
+                    plan.inverse(&mut whole);
+                } else {
+                    plan.forward(&mut whole);
+                }
+                let mut staged = data.clone();
+                for stage in 0..plan.stages(length, inverse) {
+                    plan.stage(&mut staged, inverse, stage);
+                }
+                let bits = |values: &[Complex]| {
+                    values
+                        .iter()
+                        .flat_map(|value| [value.re.to_bits(), value.im.to_bits()])
+                        .collect::<Vec<_>>()
+                };
+                assert_eq!(
+                    bits(&whole),
+                    bits(&staged),
+                    "{length} points, inverse {inverse}"
+                );
+            }
+        }
+        assert_eq!(plan.stages(4_096, false), 12);
+        assert_eq!(plan.stages(4_096, true), 13);
+        assert_eq!(plan.stages(8_192, false), 0);
     }
 
     #[test]
