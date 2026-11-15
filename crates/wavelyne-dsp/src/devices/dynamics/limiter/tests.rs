@@ -740,13 +740,15 @@ fn delta_nulls_with_the_output_against_the_input() {
                     level::from_db(9.0)
                 };
                 let mut tree = Tree::default();
-                tree.prepare([120.0, 600.0, 2_500.0, 8_000.0], GATE_RATE);
+                tree.design(&[120.0, 600.0, 2_500.0, 8_000.0], SLOPE, GATE_RATE);
                 let reference: Vec<f64> = left
                     .iter()
                     .map(|x| {
                         let x = x * level::from_db(9.0);
                         let x = if multiband > 0.0 {
-                            tree.split(x).iter().sum()
+                            let mut bands = [0.0; MAX_BANDS];
+                            tree.split(x, &mut bands);
+                            bands[..BANDS].iter().sum()
                         } else {
                             x
                         };
@@ -1039,6 +1041,42 @@ fn the_bit_depth_requantises_and_silence_stays_silence() {
 }
 
 #[test]
+fn two_limiters_draw_two_dithers_and_one_draws_the_same_every_time() {
+    // ⛔ The integration follow-ups (2026-11-14): the dither's seed folds in the instance's
+    // identity, so two limiters in one project (one seed) no longer add the same noise — and one
+    // limiter adds the same noise on every render. ⚠ Identity zero is the project's seed alone:
+    // the noise every limiter drew before, to the bit.
+    let render_with = |identity: Option<u64>| -> Vec<f64> {
+        let spec = registry::find("limiter").expect("on the roster");
+        let mut device = Limiter::new(spec);
+        device.set_param(BIT_DEPTH, 5.0);
+        device.set_param(DITHER, 1.0);
+        device.prepare(GATE_RATE, 512);
+        device.settle();
+        if let Some(identity) = identity {
+            device.set_identity_seed(identity);
+        }
+        render(&mut device, &sine(440.0, 0.3, 9_600, GATE_RATE), 480)
+    };
+    let bits = |samples: &[f64]| samples.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+    let (one, two) = (render_with(Some(1)), render_with(Some(2)));
+    assert_ne!(bits(&one), bits(&two), "two limiters drew the same dither");
+    assert_eq!(
+        bits(&one),
+        bits(&render_with(Some(1))),
+        "one limiter's dither moved"
+    );
+    let before = render(
+        limiter(&[(BIT_DEPTH, 5.0), (DITHER, 1.0)]).as_mut(),
+        &sine(440.0, 0.3, 9_600, GATE_RATE),
+        480,
+    );
+    assert_eq!(bits(&render_with(Some(0))), bits(&before));
+    assert_eq!(bits(&render_with(None)), bits(&before));
+    assert_eq!(dither_seed(42, 0), 42);
+}
+
+#[test]
 fn an_outside_key_triggers_the_limiting() {
     // ⛔ Stem mastering: a quiet stem limited by the mix's peaks on the key. Without a key it
     // passes untouched.
@@ -1305,4 +1343,187 @@ fn the_readings_are_handed_over() {
     assert!(device.readings(&mut out));
     assert!(out[reading::MOMENTARY] > -30.0 && out[reading::MOMENTARY] < -15.0);
     assert!((out[reading::TRUE_PEAK] + 20.0).abs() < 0.2);
+}
+
+// ── The multiband split on the crate's one crossover (the integration follow-ups) ───────────────
+
+#[test]
+fn crossovers_dragged_past_each_other_stop() {
+    let corners = ordered([500.0, 100.0, 100.0, 30_000.0], GATE_RATE);
+    assert!(corners
+        .windows(2)
+        .all(|pair| pair[1] >= pair[0] * MIN_SPREAD - 1e-9));
+    assert!(corners[3] <= GATE_RATE * 0.45);
+}
+
+/// The multiband limiter's gain at `hz` with `controls`, no limiting: a quiet tone through it,
+/// read over a second once it has settled. ⚠ No separation, so the guard is its plain delay
+/// rather than its oversampler.
+fn multiband_gain_db(controls: &[(usize, f64)], hz: f64) -> f64 {
+    let mut settings = vec![(SEPARATION, 0.0)];
+    settings.extend_from_slice(controls);
+    let mut device = limiter(&settings);
+    let latency = device.latency_samples() as usize;
+    let input = sine(hz, 0.05, 96_000, GATE_RATE);
+    let output = render(device.as_mut(), &input, 480);
+    20.0 * (crate::testing::magnitude_at(&output[48_000 + latency..], hz, GATE_RATE)
+        / crate::testing::magnitude_at(&input[48_000..96_000 - latency], hz, GATE_RATE))
+    .log10()
+}
+
+#[test]
+fn in_both_phases_the_five_bands_sum_flat_and_each_holds_its_own_range() {
+    // ⛔ The split is `crate::crossover`'s, minimum phase or linear: across the crossover regions
+    // and between them the five sum within 0.05 dB of the input, and a tone in the middle of a
+    // band is loudest with that band soloed.
+    for phase in [0.0, 1.0] {
+        for hz in [
+            30.0, 90.0, 120.0, 400.0, 600.0, 1_500.0, 2_500.0, 5_000.0, 8_000.0, 15_000.0,
+        ] {
+            let db = multiband_gain_db(&[(MULTIBAND, 1.0), (CROSSOVER_PHASE, phase)], hz);
+            assert!(
+                db.abs() < 0.05,
+                "phase {phase}: at {hz} Hz the bands summed to {db:.3} dB"
+            );
+        }
+        for (band, hz) in [50.0, 280.0, 1_200.0, 4_500.0, 14_000.0].iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let levels: Vec<f64> = (0..BANDS)
+                .map(|solo| {
+                    multiband_gain_db(
+                        &[
+                            (MULTIBAND, 1.0),
+                            (CROSSOVER_PHASE, phase),
+                            (BAND_SOLO, (solo + 1) as f64),
+                        ],
+                        *hz,
+                    )
+                })
+                .collect();
+            let (loudest, _) = levels
+                .iter()
+                .enumerate()
+                .max_by(|a, b| a.1.total_cmp(b.1))
+                .expect("five bands");
+            assert_eq!(
+                loudest,
+                band,
+                "phase {phase}: {hz} Hz was loudest in band {}",
+                loudest + 1
+            );
+        }
+    }
+}
+
+#[test]
+fn the_linear_split_is_the_input_one_frame_late_and_declares_it() {
+    // ⛔ Linear phase: the five bands sum to the input itself, a frame late — so a multiband
+    // limiter that limits nothing (no separation: the guard's plain delay) is its input delayed
+    // by exactly what it declares, to rounding, where minimum phase is an all-pass of it.
+    let (left, right) = programme(48_000, 0.05);
+    let frame = linear_frame(GATE_RATE);
+    for lookahead in [1.5, 4.0] {
+        let minimum = limiter(&[(LOOKAHEAD, lookahead), (MULTIBAND, 1.0), (SEPARATION, 0.0)])
+            .latency_samples() as usize;
+        let mut device = limiter(&[
+            (LOOKAHEAD, lookahead),
+            (MULTIBAND, 1.0),
+            (SEPARATION, 0.0),
+            (CROSSOVER_PHASE, 1.0),
+        ]);
+        let declared = device.latency_samples() as usize;
+        assert_eq!(
+            declared,
+            minimum + frame,
+            "the frame is the linear split's latency"
+        );
+        let (out_left, out_right) = render_stereo(device.as_mut(), &left, &right, 441);
+        let worst = (declared..left.len())
+            .map(|n| {
+                (out_left[n] - left[n - declared])
+                    .abs()
+                    .max((out_right[n] - right[n - declared]).abs())
+            })
+            .fold(0.0_f64, f64::max);
+        assert!(
+            worst < 1e-9,
+            "lookahead {lookahead}: the linear split missed its input by {worst:e}"
+        );
+    }
+    assert_eq!(
+        limiter(&[(LOOKAHEAD, 1.5), (MULTIBAND, 1.0), (CROSSOVER_PHASE, 1.0)]).latency_samples(),
+        72 + 48 + 4_096,
+        "the look-ahead, the guard's round trip and the frame"
+    );
+    assert_eq!(
+        limiter(&[(LOOKAHEAD, 1.5), (CROSSOVER_PHASE, 1.0)]).latency_samples(),
+        72,
+        "wideband, the split's phase changes nothing"
+    );
+}
+
+#[test]
+fn in_linear_phase_it_holds_the_ceiling_and_an_outside_key_stays_level_with_the_audio() {
+    // ⛔ The ceiling, held in linear phase as in minimum.
+    let (left, right) = programme(48_000, 1.0);
+    let ceiling = level::from_db(-1.0);
+    let mut device = limiter(&[(CEILING, -1.0), (MULTIBAND, 1.0), (CROSSOVER_PHASE, 1.0)]);
+    let (out_left, out_right) = render_stereo(device.as_mut(), &left, &right, 480);
+    let peak = out_left
+        .iter()
+        .chain(&out_right)
+        .fold(0.0_f64, |most, x| most.max(x.abs()));
+    assert!(peak <= ceiling + 1e-12, "linear phase let {peak} through");
+    assert!(peak > 0.5 * ceiling, "it limited to nothing: {peak}");
+    // ⛔ The key, a frame late with the audio: a quiet stem ducked by a loud key exactly where
+    // the key was, in both phases (a key a frame early would duck 85 ms too soon).
+    let frames = 24_000;
+    let stem = sine(330.0, 0.1, frames, GATE_RATE);
+    let mix: Vec<f64> = (0..frames)
+        .map(|n| {
+            if (12_000..14_400).contains(&n) {
+                3.0
+            } else {
+                0.05
+            }
+        })
+        .collect();
+    for phase in [0.0, 1.0] {
+        let mut device = limiter(&[
+            (CEILING, -1.0),
+            (MULTIBAND, 1.0),
+            (SEPARATION, 0.0),
+            (CROSSOVER_PHASE, phase),
+        ]);
+        let latency = device.latency_samples() as usize;
+        let mut scratch = vec![0.0_f64; 2 * 480];
+        let mut out = Vec::new();
+        for (chunk, key) in stem.chunks(480).zip(mix.chunks(480)) {
+            scratch[..480].copy_from_slice(chunk);
+            scratch[480..].copy_from_slice(chunk);
+            let (head, rest) = scratch.split_at_mut(480);
+            let mut block = Block {
+                lanes: [head, rest],
+                notes: &[],
+                context: Context {
+                    sample_rate: GATE_RATE,
+                    rolling: true,
+                    ..Context::default()
+                },
+            };
+            device.process_keyed(&mut block, [key, key]);
+            out.extend_from_slice(&scratch[..480]);
+        }
+        let during =
+            rms_db(&out[13_000 + latency..14_000 + latency]) - rms_db(&stem[13_000..14_000]);
+        let before = rms_db(&out[6_000 + latency..9_600 + latency]) - rms_db(&stem[6_000..9_600]);
+        assert!(
+            during < -8.0,
+            "phase {phase}: the key ducked the stem by {during:.2} dB"
+        );
+        assert!(
+            before.abs() < 0.05,
+            "phase {phase}: before the key it moved {before:.3} dB"
+        );
+    }
 }

@@ -39,14 +39,26 @@
 //! no attack, no unity gain, no DC filter, no requantisation, wideband. The algorithms' first
 //! three are the three characters it had, at their indices, with their law to the bit
 //! (`the_three_old_characters_render_as_they_always_did`).
+//!
+//! ## ⛔ The multiband split is the crate's one crossover (`crate::crossover`)
+//!
+//! Five bands on four fourth-order Linkwitz-Riley corners: in **minimum** phase the tree with its
+//! all-pass corrections (`crossover::Tree`, the five summing to an all-pass of the input, no
+//! latency — the same bits the limiter's own tree had); in **linear** phase the same magnitudes
+//! as zero-phase gains on a frame's bins (`crossover::BandFrames`, `Wavelyne Multiband`'s), the
+//! five summing to the input itself one frame (about 85 ms) late. ⛔ Never a crossover of its
+//! own (the integration follow-ups, 2026-11-14; `never_two_of_the_same`).
 
-mod bands;
 mod detector;
 mod envelope;
 #[cfg(test)]
 mod tests;
 
 use super::{gain_reduction_db, ms_to_samples, MAX_LOOKAHEAD_MS};
+use crate::crossover::{
+    band_curve, linear_frame, BandFrames, CurveShape, FrameWork, Slope, Tree, MAX_BANDS,
+    MAX_CORNERS,
+};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::dither::{Noise, Requantiser, Shaping};
@@ -55,7 +67,6 @@ use crate::level;
 use crate::oversample::Oversampler;
 use crate::rng;
 use crate::shaper::Curve;
-use bands::{Tree, BANDS, CROSSOVERS};
 use detector::{Detector, FACTORS};
 use envelope::{coefficient, Law, Pair, Voicing, MAX_HOLD_MS, VOICINGS};
 use wavelyne_studio::loudness::{LoudnessMeter, TruePeak};
@@ -121,6 +132,33 @@ pub(super) const SEPARATION: usize = BAND_PRIORITY_1 + BANDS;
 pub(super) const BAND_SOLO: usize = SEPARATION + 1;
 /// A band's gain lifts its priority with it.
 pub(super) const PRIORITY_LINK: usize = BAND_SOLO + 1;
+/// ⛔ The integration follow-ups (2026-11-14), appended: the multiband split's phase — minimum
+/// (the tree, no latency) or linear (zero-phase bands, a frame late).
+pub(super) const CROSSOVER_PHASE: usize = PRIORITY_LINK + 1;
+
+/// How many bands the multiband mode splits into.
+pub(super) const BANDS: usize = 5;
+/// How many crossovers that takes.
+pub(super) const CROSSOVERS: usize = BANDS - 1;
+/// ⚠ The smallest ratio between two neighbouring crossovers: dragged past each other, they stop.
+const MIN_SPREAD: f64 = 1.05;
+/// ⛔ The split's slope: fourth-order Linkwitz-Riley, what the multiband mode always had.
+const SLOPE: Slope = Slope::TwentyFour;
+
+/// ⛔ The corners in order, each at least [`MIN_SPREAD`] above the last and under Nyquist.
+pub(super) fn ordered(corners: [f64; CROSSOVERS], sample_rate: f64) -> [f64; CROSSOVERS] {
+    let top = sample_rate * 0.45;
+    let mut out = corners;
+    for index in 0..CROSSOVERS {
+        let floor = if index == 0 {
+            10.0
+        } else {
+            out[index - 1] * MIN_SPREAD
+        };
+        out[index] = out[index].max(floor).min(top);
+    }
+    out
+}
 
 /// The word lengths the Bit Depth selector offers after Off, in its order.
 const BIT_DEPTHS: [u32; 7] = [24, 22, 20, 18, 16, 12, 8];
@@ -152,6 +190,14 @@ const BAND_RELEASE_SPREAD: [f64; BANDS] = [2.0, 1.4, 1.0, 0.7, 0.5];
 
 /// The domains the dither streams are drawn from, one a channel.
 const DITHER_DOMAINS: [&str; CHANNELS] = ["fx/limiter/dither/left", "fx/limiter/dither/right"];
+
+/// ⛔ **The seed a limiter's dither is drawn from**: the project's, with the instance's own
+/// identity folded in — so two limiters in one project draw two noises (the integration
+/// follow-ups, 2026-11-14), and one limiter draws the same noise on every render. ⚠ An identity
+/// of zero is the project's seed itself: the noise every limiter drew before.
+fn dither_seed(project: u64, identity: u64) -> u64 {
+    project ^ identity.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+}
 
 /// What the static clipper does this block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -222,6 +268,8 @@ struct Settings {
     delta: bool,
     dc: bool,
     multiband: bool,
+    /// The multiband split in linear phase (only ever with `multiband`).
+    linear: bool,
     clipping: Clipping,
     law: Law,
     band_laws: [Law; BANDS],
@@ -267,17 +315,32 @@ pub(crate) struct Limiter {
     envelope: Pair,
     /// The multiband mode's, per band.
     band_envelopes: [Pair; BANDS],
-    /// The multiband split, per channel — the audio's and an outside key's.
+    /// ⛔ The multiband split in minimum phase, per channel — the audio's and an outside key's
+    /// (`crate::crossover`'s tree). ⚠ In linear phase the key still splits here, a frame late
+    /// ([`Self::key_align`]): a detector reads a band's level, which the two phases share.
     trees: [Tree; CHANNELS],
     key_trees: [Tree; CHANNELS],
+    /// The corners the trees and the linear curves were laid at, ordered.
+    tree_corners: Option<[f64; CROSSOVERS]>,
+    curves_for: Option<[f64; CROSSOVERS]>,
+    /// ⛔ The multiband split in linear phase: both channels through one frame's transform
+    /// (`crate::crossover::BandFrames`, `Wavelyne Multiband`'s), the bands' zero-phase gains
+    /// in `curves`, the spectra worked in `frame_work`. All sized at `prepare`.
+    frames: BandFrames,
+    frame_work: FrameWork,
+    curves: [Vec<f64>; MAX_BANDS],
+    /// Whether the split ran in linear phase the last block.
+    active_linear: bool,
     /// The DC filter, per channel.
     dc: [DcBlocker; CHANNELS],
     /// The static clippers' oversamplers, per channel.
     clippers: [Oversampler; CHANNELS],
     /// The requantisers, per channel.
     requantisers: [Requantiser; CHANNELS],
-    /// The project seed the dither was last drawn under.
+    /// The seed the dither was last drawn under ([`dither_seed`]).
     seeded_with: Option<u64>,
+    /// ⛔ The instance's identity, folded into the dither's seed ([`Self::set_identity_seed`]).
+    identity: u64,
     /// ⛔ The loudness meter on the output (BS.1770-5, EBU Tech 3341 and 3342) — the studio's.
     meter: LoudnessMeter,
     /// The loudest momentary and short-term readings since the meter's reset, LUFS.
@@ -306,6 +369,21 @@ pub(crate) struct Limiter {
 }
 
 impl Limiter {
+    /// ⛔ **The instance's identity, as one seed** — folded into the dither's ([`dither_seed`]),
+    /// so two limiters in one project draw different noise. The dither starts again from it on the
+    /// next block.
+    ///
+    /// ⚠ **Nothing hands it over yet.** The device's project identity reaches a device through
+    /// `StockDevice::set_identity`, which arrives with `Wavelyne Channel Strip`'s merge (B6,
+    /// TASK-629; `identity_seed` folds its sixteen bytes into this one number). That merge wires
+    /// it: `fn set_identity(&mut self, id: [u8; 16]) { self.set_identity_seed(identity_seed(id)) }`.
+    /// Until then every limiter's identity is zero, and its dither is the project's, as before.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn set_identity_seed(&mut self, identity: u64) {
+        self.identity = identity;
+        self.seeded_with = None;
+    }
+
     /// A new one at its defaults. ⚠ Builds every detector and its buffers, so it allocates: off
     /// the audio thread, as every device is built.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
@@ -326,10 +404,17 @@ impl Limiter {
             band_envelopes: core::array::from_fn(|_| Pair::default()),
             trees: core::array::from_fn(|_| Tree::default()),
             key_trees: core::array::from_fn(|_| Tree::default()),
+            tree_corners: None,
+            curves_for: None,
+            frames: BandFrames::default(),
+            frame_work: FrameWork::default(),
+            curves: core::array::from_fn(|_| Vec::new()),
+            active_linear: false,
             dc: [DcBlocker::default(); CHANNELS],
             clippers: core::array::from_fn(|_| Oversampler::new(CLIP_FACTOR, 1)),
             requantisers: DITHER_DOMAINS.map(|domain| Requantiser::new(rng::stream(0, domain))),
             seeded_with: None,
+            identity: 0,
             meter: LoudnessMeter::new(48_000.0),
             loudest_momentary: wavelyne_studio::util::FLOOR_DB,
             loudest_short_term: wavelyne_studio::util::FLOOR_DB,
@@ -386,14 +471,29 @@ impl Limiter {
         samples
     }
 
-    /// ⛔ The whole delay: the look-ahead, and the static clipper's oversampler when one runs.
+    /// Whether the multiband split runs in linear phase.
+    fn linear(&self) -> bool {
+        self.params.on(MULTIBAND) && self.params.index_at(CROSSOVER_PHASE) == 1
+    }
+
+    /// ⛔ What the split itself delays: a frame in linear phase, nothing in minimum.
+    fn split_latency(&self) -> usize {
+        if self.linear() {
+            self.frames.latency()
+        } else {
+            0
+        }
+    }
+
+    /// ⛔ The whole delay: the look-ahead, the static clipper's oversampler when one runs, and
+    /// the linear-phase split's frame.
     fn latency(&self) -> usize {
         let clipper = if self.clipping() == Clipping::None {
             0
         } else {
             self.clipper_latency()
         };
-        self.lookahead() + clipper
+        self.lookahead() + clipper + self.split_latency()
     }
 
     /// The ceiling's linear level, the target under it, the input gain, unity gain's blend and
@@ -478,6 +578,7 @@ impl Limiter {
             delta: self.params.on(DELTA),
             dc: self.params.on(DC_FILTER),
             multiband: self.params.on(MULTIBAND),
+            linear: self.linear(),
             clipping: self.clipping(),
             law: self.law(voicing, lookahead, 1.0),
             band_laws: core::array::from_fn(|band| {
@@ -505,9 +606,44 @@ impl Limiter {
         }
     }
 
-    /// The crossovers, as the panel says.
+    /// The crossovers, as the panel says, in order.
     fn corners(&self) -> [f64; CROSSOVERS] {
-        core::array::from_fn(|index| self.params.get(CROSSOVER_1 + index))
+        ordered(
+            core::array::from_fn(|index| self.params.get(CROSSOVER_1 + index)),
+            self.sample_rate,
+        )
+    }
+
+    /// ⛔ **The split laid at `corners`**: the trees (their state kept — a corner being dragged
+    /// does not click) and, for the linear phase, each band's zero-phase gains. Each only when its
+    /// corners moved; the curves only when the linear phase reads them. Allocates nothing.
+    fn lay_split(&mut self, corners: [f64; CROSSOVERS], linear: bool) {
+        let rate = self.sample_rate;
+        if self.tree_corners != Some(corners) {
+            for tree in self.trees.iter_mut().chain(self.key_trees.iter_mut()) {
+                tree.design(&corners, SLOPE, rate);
+            }
+            self.tree_corners = Some(corners);
+        }
+        if linear && self.curves_for != Some(corners) {
+            let mut padded = [0.0; MAX_CORNERS];
+            padded[..CROSSOVERS].copy_from_slice(&corners);
+            let frame = self.frames.latency();
+            for (index, curve) in self.curves.iter_mut().enumerate().take(BANDS) {
+                band_curve(
+                    curve,
+                    frame,
+                    rate,
+                    CurveShape::Split {
+                        corners: padded,
+                        count: CROSSOVERS,
+                        index,
+                    },
+                    SLOPE,
+                );
+            }
+            self.curves_for = Some(corners);
+        }
     }
 
     /// ⛔ The meter's own state follows the panel and the transport: a reset held while Reset is
@@ -543,11 +679,15 @@ impl Limiter {
             }
             self.active_choice = settings.choice;
         }
-        if settings.multiband != self.active_multiband {
+        let split_moved = settings.multiband && settings.linear != self.active_linear;
+        if settings.multiband != self.active_multiband || split_moved {
             if settings.multiband {
+                // ⚠ The split switched in, or from one phase to the other: every band's state
+                // starts from silence rather than another split's.
                 for tree in self.trees.iter_mut().chain(self.key_trees.iter_mut()) {
                     tree.reset();
                 }
+                self.frames.reset();
                 for envelope in &mut self.band_envelopes {
                     envelope.reset();
                 }
@@ -567,6 +707,7 @@ impl Limiter {
                 }
             }
             self.active_multiband = settings.multiband;
+            self.active_linear = settings.linear;
         }
         if settings.clipping != self.active_clipping {
             for clipper in &mut self.clippers {
@@ -595,23 +736,24 @@ impl Limiter {
         {
             line.set_delay(lookahead);
         }
-        let latency = self.latency();
+        // ⚠ The multiband reference is the bands at unity, which the linear split has already
+        // delayed by its frame.
+        let reference = self.latency() - self.split_latency();
         for line in &mut self.reference {
-            line.set_delay(latency);
+            line.set_delay(reference);
         }
+        // ⚠ An outside key kept level with the audio: past Dense's pre-clip, or past the linear
+        // split's frame (the key itself splits in the tree).
         let align = if settings.clipping == Clipping::Before {
             self.clipper_latency()
         } else {
-            0
+            self.split_latency()
         };
         for line in &mut self.key_align {
             line.set_delay(align);
         }
         if settings.multiband {
-            let corners = self.corners();
-            for tree in self.trees.iter_mut().chain(self.key_trees.iter_mut()) {
-                tree.retune(corners, self.sample_rate);
-            }
+            self.lay_split(self.corners(), settings.linear);
         }
         let bits = self.params.index_at(BIT_DEPTH);
         let bits = if bits == 0 {
@@ -702,17 +844,35 @@ impl Limiter {
                     core::array::from_fn(|band| self.band_gains[band].advance());
                 let mut gained = [[0.0_f64; CHANNELS]; BANDS];
                 let mut required = [[1.0_f64; CHANNELS]; BANDS];
-                for (channel, lane) in [&*left, &*right].into_iter().enumerate() {
-                    let split = self.trees[channel].split(lane[index]);
-                    let sensed = if key.is_some() {
-                        self.key_trees[channel].split(self.key_scratch[channel][index])
-                    } else {
-                        split
-                    };
+                // ⛔ The split: the tree, or the linear frames (both channels at once).
+                let mut splits = [[0.0_f64; MAX_BANDS]; CHANNELS];
+                if settings.linear {
+                    self.frames.process_pair(
+                        [left[index], right[index]],
+                        &self.curves,
+                        BANDS,
+                        &mut self.frame_work,
+                        &mut splits,
+                    );
+                } else {
+                    for (tree, (split, lane)) in self
+                        .trees
+                        .iter_mut()
+                        .zip(splits.iter_mut().zip([&*left, &*right]))
+                    {
+                        tree.split(lane[index], split);
+                    }
+                }
+                for (channel, split) in splits.iter().enumerate() {
+                    let mut sensed = *split;
+                    if key.is_some() {
+                        self.key_trees[channel]
+                            .split(self.key_scratch[channel][index], &mut sensed);
+                    }
                     // ⚠ The reference: the five at unity (the soloed one alone).
                     self.reference_scratch[channel][index] = match settings.solo {
                         Some(band) => split[band],
-                        None => split.iter().sum(),
+                        None => split[..BANDS].iter().sum(),
                     };
                     let mut weighted = [0.0_f64; BANDS];
                     for band in 0..BANDS {
@@ -865,11 +1025,12 @@ impl Limiter {
             return;
         }
         let context = block.context;
-        if self.seeded_with != Some(context.seed) {
+        let seed = dither_seed(context.seed, self.identity);
+        if self.seeded_with != Some(seed) {
             for (requantiser, domain) in self.requantisers.iter_mut().zip(DITHER_DOMAINS) {
-                requantiser.reset(rng::stream(context.seed, domain));
+                requantiser.reset(rng::stream(seed, domain));
             }
-            self.seeded_with = Some(context.seed);
+            self.seeded_with = Some(seed);
         }
         self.follow_meter(context.rolling);
         self.aim();
@@ -921,11 +1082,16 @@ impl StockDevice for Limiter {
         {
             path.prepare(longest + 2);
         }
+        // ⛔ The linear split, sized for the rate: its frame is its latency.
+        let frame = linear_frame(sample_rate);
+        self.frames = BandFrames::new(frame, CHANNELS);
+        self.frame_work = FrameWork::new(frame);
+        self.curves = core::array::from_fn(|_| vec![0.0; frame / 2 + 1]);
         for path in &mut self.reference {
             path.prepare(longest + clipper + 2);
         }
         for path in &mut self.key_align {
-            path.prepare(clipper + 2);
+            path.prepare(clipper.max(frame) + 2);
         }
         for path in &mut self.guard_bypass {
             path.prepare(clipper + 2);
@@ -934,10 +1100,11 @@ impl StockDevice for Limiter {
         for envelope in core::iter::once(&mut self.envelope).chain(self.band_envelopes.iter_mut()) {
             envelope.prepare(hold, longest + 2);
         }
-        let corners = self.corners();
-        for tree in self.trees.iter_mut().chain(self.key_trees.iter_mut()) {
-            tree.prepare(corners, sample_rate);
-        }
+        // ⚠ Laid from silence; the linear curves drawn now if they are in use, else when the
+        // phase is first switched to them (as a corner move draws them).
+        self.tree_corners = None;
+        self.curves_for = None;
+        self.lay_split(self.corners(), self.linear());
         self.dc = [DcBlocker::new(DC_HZ, sample_rate); CHANNELS];
         #[allow(clippy::cast_possible_truncation)]
         {
@@ -1007,6 +1174,7 @@ impl StockDevice for Limiter {
         for tree in self.trees.iter_mut().chain(self.key_trees.iter_mut()) {
             tree.reset();
         }
+        self.frames.reset();
         for filter in &mut self.dc {
             filter.reset();
         }

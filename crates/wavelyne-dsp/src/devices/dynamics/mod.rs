@@ -84,52 +84,73 @@ pub fn gain_reduction_db(level_db: f64, threshold_db: f64, ratio: f64, knee_db: 
     }
 }
 
-/// ⛔ **Upward expansion above the threshold, on the one gain computer** — TASK-622, the
-/// expanding side of a ratio under 1:1. `amount` is `0.0 ..= 1.0`: the extra decibels of gain per
-/// decibel over, so 1.0 is a 1:2 expansion (a ratio of 0.5:1).
-///
-/// ⚠ It is [`gain_reduction_db`] with its sign turned over: a compression slope of `−amount`
-/// is the ratio `1 / (1 − amount)`, and the same knee — never a second one.
-#[must_use]
-pub(crate) fn expansion_gain_db(
-    level_db: f64,
-    threshold_db: f64,
-    amount: f64,
-    knee_db: f64,
-) -> f64 {
-    if amount <= 0.0 {
-        return 0.0;
-    }
-    let ratio = 1.0 / (1.0 - amount.min(1.0));
-    -gain_reduction_db(level_db, threshold_db, ratio, knee_db)
+// ── ⛔⛔ THE ONE SET OF MIRRORS ───────────────────────────────────────────────────────────────
+//
+// The four stages a dynamics device can have, every one of them [`gain_reduction_db`] — its
+// curve, its knee — asked a different question. ⛔ Never written again in a device: `Wavelyne
+// Compressor` (its lift, its upward expansion, its expander), `Wavelyne Multiband` (every band's
+// four stages) and `Wavelyne Gate` (its knee'd expansion) all call these (the integration
+// follow-ups, 2026-11-14: they had each mirrored it themselves). `never_two_of_the_same` holds it.
+//
+// | stage | where | answers |
+// |---|---|---|
+// | downward compression | above the threshold | [`gain_reduction_db`] |
+// | upward compression | below it | [`upward_gain_db`] |
+// | downward expansion | below it | [`expansion_below_db`] |
+// | upward expansion | above it | [`expansion_above_db`] |
+
+/// ⛔ **A level `d` dB under `threshold_db` read as one `d` dB over it** — the mirror every
+/// stage below the threshold is drawn through, so its knee is the one curve's knee.
+fn mirrored_db(level_db: f64, threshold_db: f64) -> f64 {
+    2.0f64.mul_add(threshold_db, -level_db)
 }
 
-/// ⛔ **Upward compression below the threshold, on the one gain computer** — TASK-622's
-/// lifting style: what falls `d` decibels under the threshold is raised by `d · (1 − 1/ratio)`.
-///
-/// ⚠ The curve [`gain_reduction_db`] draws, mirrored about the threshold, so its knee is the
-/// same parabola. Unbounded by itself: the caller caps it.
+/// ⛔ **Upward compression below the threshold** — what falls `d` decibels under it is raised
+/// by `d · (1 − 1/ratio)` (`Wavelyne Compressor`'s Lift, `Wavelyne Multiband`'s upward
+/// stage). Unbounded by itself: the caller floors or caps it.
 #[must_use]
 pub(crate) fn upward_gain_db(level_db: f64, threshold_db: f64, ratio: f64, knee_db: f64) -> f64 {
     -gain_reduction_db(
-        2.0f64.mul_add(threshold_db, -level_db),
+        mirrored_db(level_db, threshold_db),
         threshold_db,
         ratio,
         knee_db,
     )
 }
 
-/// ⛔ **A 1:2 downward expander below `threshold_db`**, on the one gain computer — the
-/// noise-floor expander ahead of the compressor (TASK-622, the one-knob vocal mode's).
-/// Every decibel under the threshold takes one more away.
+/// ⛔ **Downward expansion below the threshold** — every decibel under it takes `slope` more
+/// away (a ratio of `slope + 1`:1; `1.0` is the 1:2 expander ahead of `Wavelyne Compressor`,
+/// a high slope a gate). Zero or less above it.
 #[must_use]
-pub(crate) fn expander_gain_db(level_db: f64, threshold_db: f64, knee_db: f64) -> f64 {
-    gain_reduction_db(
-        2.0f64.mul_add(threshold_db, -level_db),
-        threshold_db,
-        f64::INFINITY,
-        knee_db,
-    )
+pub(crate) fn expansion_below_db(
+    level_db: f64,
+    threshold_db: f64,
+    slope: f64,
+    knee_db: f64,
+) -> f64 {
+    slope
+        * gain_reduction_db(
+            mirrored_db(level_db, threshold_db),
+            threshold_db,
+            f64::INFINITY,
+            knee_db,
+        )
+}
+
+/// ⛔ **Upward expansion above the threshold** — every decibel over it adds `slope` more
+/// (`Wavelyne Compressor`'s Upward Expansion, its `slope` at most one; `Wavelyne Multiband`'s
+/// transients lifted, a ratio of `slope + 1`:1). Zero below it; nothing at all at no slope.
+#[must_use]
+pub(crate) fn expansion_above_db(
+    level_db: f64,
+    threshold_db: f64,
+    slope: f64,
+    knee_db: f64,
+) -> f64 {
+    if slope <= 0.0 {
+        return 0.0;
+    }
+    -slope * gain_reduction_db(level_db, threshold_db, f64::INFINITY, knee_db)
 }
 
 /// ⛔ **The output's guard: never past full scale** — the compressors' safety clip (TASK-622).
@@ -499,6 +520,7 @@ mod tests {
                 "separation",
                 "band_solo",
                 "priority_link",
+                "crossover_phase",
             ],
         );
         assert_eq!(limiter::DELTA, 6);
@@ -517,6 +539,7 @@ mod tests {
         assert_eq!(limiter::BAND_GAIN_1, 25);
         assert_eq!(limiter::BAND_PRIORITY_1, 30);
         assert_eq!(limiter::PRIORITY_LINK, 37);
+        assert_eq!(limiter::CROSSOVER_PHASE, 38);
         check(
             "transient_shaper",
             &[
@@ -606,6 +629,48 @@ mod tests {
         assert!((gain_reduction_db(-30.0, -18.0, 4.0, 0.0) - 0.0).abs() < 1e-12);
         assert!((gain_reduction_db(-6.0, -18.0, 4.0, 0.0) - -9.0).abs() < 1e-12);
         assert!((gain_reduction_db(-18.0, -18.0, 4.0, 0.0) - 0.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_four_stages_are_the_one_curve_mirrored() {
+        // ⛔ The one set of mirrors (the integration follow-ups, 2026-11-14): outside the knee each
+        // stage is its formula — downward `(L − T)(1/r − 1)`, upward `(T − L)(1 − 1/r)`, downward
+        // expansion `−(T − L)·s`, upward expansion `(L − T)·s` — and inside it each is the one
+        // parabola, reflected: the curve at the mirrored level, to the bit.
+        let (threshold, ratio, slope) = (-20.0, 4.0, 2.0);
+        assert!((upward_gain_db(-32.0, threshold, ratio, 0.0) - 12.0 * 0.75).abs() < 1e-12);
+        assert!(upward_gain_db(-8.0, threshold, ratio, 0.0).abs() < 1e-12);
+        assert!((expansion_below_db(-32.0, threshold, slope, 0.0) + 24.0).abs() < 1e-12);
+        assert!(expansion_below_db(-8.0, threshold, slope, 0.0).abs() < 1e-12);
+        assert!((expansion_above_db(-8.0, threshold, slope, 0.0) - 24.0).abs() < 1e-12);
+        assert!(expansion_above_db(-32.0, threshold, slope, 0.0).abs() < 1e-12);
+        assert_eq!(
+            expansion_above_db(-8.0, threshold, 0.0, 6.0).to_bits(),
+            0.0_f64.to_bits()
+        );
+        for level in [-40.0, -26.0, -23.0, -21.0, -20.0, -19.0, -17.0, -14.0, 0.0] {
+            let knee = 8.0;
+            let mirror = 2.0f64.mul_add(threshold, -level);
+            assert_eq!(
+                upward_gain_db(level, threshold, ratio, knee).to_bits(),
+                (-gain_reduction_db(mirror, threshold, ratio, knee)).to_bits()
+            );
+            assert_eq!(
+                expansion_below_db(level, threshold, slope, knee).to_bits(),
+                (slope * gain_reduction_db(mirror, threshold, f64::INFINITY, knee)).to_bits()
+            );
+            assert_eq!(
+                expansion_above_db(level, threshold, slope, knee).to_bits(),
+                ((1.0 - (slope + 1.0)) * gain_reduction_db(level, threshold, f64::INFINITY, knee))
+                    .to_bits(),
+                "Wavelyne Multiband's upward expansion, written as it always was"
+            );
+            // ⚠ The compressor's Upward Expansion used to ask for it as the ratio `1/(1 − s)`;
+            // the same curve, a rounding apart.
+            let amount = 0.37;
+            let was = -gain_reduction_db(level, threshold, 1.0 / (1.0 - amount), knee);
+            assert!((expansion_above_db(level, threshold, amount, knee) - was).abs() < 1e-12);
+        }
     }
 
     #[test]

@@ -25,6 +25,10 @@
 //! imaginary, split by the transform's symmetry. A stereo impulse (decorrelated sides) costs one
 //! forward and one inverse transform a block, as a mono one does.
 //!
+//! ⛔ **Each tier's transform is planned** ([`fft::Plan`], its tables made with the convolver —
+//! the integration follow-ups, 2026-11-14): no `sin` or `cos` on the audio thread, where every
+//! block used to work its twiddles out twice.
+//!
 //! ## The impulse
 //!
 //! [`Impulse`] is the data: a producer's own file ([`Impulse::from_sample`]: untrusted, bounded,
@@ -288,8 +292,9 @@ impl Impulse {
         let size = (16 * taps)
             .next_power_of_two()
             .min((2 * MINIMUM_PHASE_TAPS).max((2 * taps).next_power_of_two()));
-        let left = minimum_phase_side(&self.left[..taps], size);
-        let right = minimum_phase_side(&self.right[..taps], size);
+        let plan = fft::Plan::new(size);
+        let left = minimum_phase_side(&self.left[..taps], &plan);
+        let right = minimum_phase_side(&self.right[..taps], &plan);
         if let Some(converted) = Self::new(left, right) {
             *self = converted;
         }
@@ -315,13 +320,14 @@ impl Impulse {
     }
 }
 
-/// One side, minimum phase, through a transform of `size`.
-fn minimum_phase_side(taps: &[f64], size: usize) -> Vec<f64> {
+/// One side, minimum phase, through `plan`'s transform.
+fn minimum_phase_side(taps: &[f64], plan: &fft::Plan) -> Vec<f64> {
+    let size = plan.size();
     let mut spectrum = vec![Complex::ZERO; size];
     for (slot, tap) in spectrum.iter_mut().zip(taps) {
         slot.re = *tap;
     }
-    fft::transform(&mut spectrum);
+    plan.forward(&mut spectrum);
     let peak = spectrum.iter().map(|bin| bin.abs()).fold(0.0_f64, f64::max);
     if peak <= 0.0 {
         return taps.to_vec();
@@ -332,7 +338,7 @@ fn minimum_phase_side(taps: &[f64], size: usize) -> Vec<f64> {
     for bin in &mut spectrum {
         *bin = Complex::new(bin.abs().max(floor).ln(), 0.0);
     }
-    inverse(&mut spectrum);
+    plan.inverse(&mut spectrum);
     // Fold the cepstrum: causal part doubled, anti-causal part dropped.
     let half = size / 2;
     for (at, value) in spectrum.iter_mut().enumerate() {
@@ -346,27 +352,13 @@ fn minimum_phase_side(taps: &[f64], size: usize) -> Vec<f64> {
         }
         value.im = 0.0;
     }
-    fft::transform(&mut spectrum);
+    plan.forward(&mut spectrum);
     for bin in &mut spectrum {
         let magnitude = bin.re.exp();
         *bin = Complex::new(magnitude * bin.im.cos(), magnitude * bin.im.sin());
     }
-    inverse(&mut spectrum);
+    plan.inverse(&mut spectrum);
     spectrum.iter().take(taps.len()).map(|bin| bin.re).collect()
-}
-
-/// The inverse transform in place, scaled: `conj(fft(conj(x))) / n`.
-fn inverse(data: &mut [Complex]) {
-    for value in data.iter_mut() {
-        value.im = -value.im;
-    }
-    fft::transform(data);
-    #[allow(clippy::cast_precision_loss)]
-    let scale = 1.0 / data.len().max(1) as f64;
-    for value in data.iter_mut() {
-        value.re *= scale;
-        value.im = -value.im * scale;
-    }
 }
 
 /// A complex number as a pair, multiplied and added without `mul_add` (a call into the C
@@ -398,6 +390,8 @@ struct Tier {
     fill: usize,
     /// The transform's working buffer.
     work: Vec<Complex>,
+    /// ⛔ Its transform, planned (`2·size` points).
+    plan: fft::Plan,
     /// Each side's sum of products, `size + 1` bins.
     sums: [Vec<Bin>; 2],
     /// Each side's output for the current block.
@@ -427,6 +421,7 @@ impl Tier {
             window: [vec![0.0; 2 * size], vec![0.0; 2 * size]],
             fill: 0,
             work: vec![Complex::ZERO; 2 * size],
+            plan: fft::Plan::new(2 * size),
             sums: [vec![Bin::default(); bins], vec![Bin::default(); bins]],
             out: [vec![0.0; size], vec![0.0; size]],
             step: (size / slices.max(1)).max(1),
@@ -442,7 +437,7 @@ impl Tier {
                     impulse.right.get(tap).copied().unwrap_or(0.0),
                 );
             }
-            fft::transform(&mut tier.work);
+            tier.plan.forward(&mut tier.work);
             for bin in 0..bins {
                 let (left, right) = split(&tier.work, bin);
                 tier.filter[0][partition * bins + bin] = left;
@@ -509,7 +504,7 @@ impl Tier {
         for at in 0..n {
             self.work[at] = Complex::new(self.window[0][at], self.window[1][at]);
         }
-        fft::transform(&mut self.work);
+        self.plan.forward(&mut self.work);
         self.newest = (self.newest + 1) % self.partitions;
         let base = self.newest * bins;
         for bin in 0..bins {
@@ -524,7 +519,8 @@ impl Tier {
             }
         }
         // ⚠ Both sides back into one spectrum, `left + j·right`, its upper half from the
-        // symmetry of each — then one inverse transform (conjugated forward).
+        // symmetry of each — then one inverse transform: the left its real part, the right its
+        // imaginary.
         for bin in 0..n {
             let (left, right) = if bin <= size {
                 (self.sums[0][bin], self.sums[1][bin])
@@ -542,16 +538,14 @@ impl Tier {
                     },
                 )
             };
-            // conj(left + j·right)
-            self.work[bin] = Complex::new(left.re - right.im, -(left.im + right.re));
+            // left + j·right
+            self.work[bin] = Complex::new(left.re - right.im, left.im + right.re);
         }
-        fft::transform(&mut self.work);
-        #[allow(clippy::cast_precision_loss)]
-        let scale = 1.0 / n as f64;
+        self.plan.inverse(&mut self.work);
         for at in 0..size {
             let value = self.work[size + at];
-            self.out[0][at] = value.re * scale;
-            self.out[1][at] = -value.im * scale;
+            self.out[0][at] = value.re;
+            self.out[1][at] = value.im;
         }
         for side in 0..2 {
             self.sums[side].fill(Bin::default());
@@ -1171,5 +1165,36 @@ mod tests {
         let file = Arc::new(SampleData::from_lanes(short.clone(), short, 24_000.0));
         let impulse = Impulse::from_sample(&file, 48_000.0).expect("taps");
         assert!(impulse.len() >= 6, "{}", impulse.len());
+    }
+
+    /// ⚠ **What a long impulse costs**, printed (`--ignored --nocapture`): a measurement for the
+    /// budget tasks (TASK-636/655/675), not a gate — a clock on a shared machine is not one. Each
+    /// figure is the least of five passes, per 128-frame block at 48 kHz.
+    #[test]
+    #[ignore = "a measurement, read by hand"]
+    fn what_a_long_impulse_costs() {
+        let block = 128;
+        let frames = 48_000 * 4;
+        let input_left = seeded(frames, "cost-left");
+        let input_right = seeded(frames, "cost-right");
+        for seconds in [0.5_f64, 2.0, 8.0] {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let taps = (seconds * 48_000.0) as usize;
+            let impulse = Impulse::new(seeded(taps, "cost-ir-left"), seeded(taps, "cost-ir-right"))
+                .expect("taps");
+            let mut best = f64::INFINITY;
+            for _ in 0..5 {
+                let mut convolver = Convolver::new(&impulse);
+                let started = std::time::Instant::now();
+                let _ = run(&mut convolver, &input_left, &input_right, block);
+                best = best.min(started.elapsed().as_secs_f64());
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let per_block = best * 1e6 / (frames / block) as f64;
+            println!(
+                "a {seconds} s stereo impulse: {per_block:.2} µs a 128-frame block ({:.2} % of it)",
+                100.0 * per_block / (1e6 * 128.0 / 48_000.0)
+            );
+        }
     }
 }

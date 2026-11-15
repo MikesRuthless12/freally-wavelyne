@@ -559,10 +559,19 @@ impl Fdn {
             .zip(self.lengths)
         {
             *gain = 10.0_f64.powf(-3.0 * length / (rt60 * rate));
-            if let Some(kept) = kept {
-                *gain = (*gain / kept).min(1.0);
-            }
             *multiplier = 10.0_f64.powf(-3.0 * length / rate * (1.0 / low_rt60 - 1.0 / rt60));
+            if let Some(kept) = kept {
+                let broadband = *gain;
+                *gain = (broadband / kept).min(1.0);
+                // ⛔⛔ **The raise is the reference's, never the low band's** (the integration
+                // follow-ups, 2026-11-14, `Wavelyne Room`'s "Your Room"): the damping takes
+                // almost nothing at the bottom, so at DC the pass gain stays `broadband ×
+                // multiplier` — the low band's own RT60, under one. ⚠ Raised with the middle, a
+                // tilted tank whose gain the reference had capped at one passed one at DC and
+                // grew: a 6 s room at an Air of 2 kHz rang 14 s. (Untilted, the multiplier is
+                // never read.)
+                *multiplier *= broadband / *gain;
+            }
         }
         self.solve_tone();
     }
@@ -1644,6 +1653,39 @@ mod tests {
             broadband < held * 0.95,
             "unheld, 500 Hz rang {broadband:.3} s against {held:.3} s held"
         );
+    }
+
+    #[test]
+    fn a_reference_never_lifts_the_low_band_past_its_own_decay() {
+        // ⛔ The integration follow-ups (2026-11-14): with a low-band tilt, a reference that
+        // raises the middle's gains leaves the bottom's alone — every line's pass gain at DC is
+        // the low band's own decay, under one, however dark the damping or long the decay.
+        for (damping, decay) in [
+            (8_000.0, 2.0),
+            (8_000.0, 12.0),
+            (2_000.0, 6.0),
+            (1_000.0, 12.0),
+        ] {
+            let mut network = Fdn::new(RATE);
+            network.set_size(1.2);
+            network.set_low_decay(1.52, 250.0, RATE);
+            network.set_decay_reference(Some(1_000.0));
+            network.set_decay(decay, RATE);
+            network.set_damping(damping, RATE);
+            for ((gain, multiplier), length) in network
+                .feedback
+                .iter()
+                .zip(&network.low_multiplier)
+                .zip(network.lengths)
+            {
+                let low = 10.0_f64.powf(-3.0 * length / (1.52 * decay * RATE));
+                let at_dc = gain * multiplier;
+                assert!(
+                    at_dc < 1.0 && (at_dc - low).abs() < 1e-12,
+                    "damping {damping}, decay {decay}: a line passed {at_dc} at DC, its low                      band asks {low}"
+                );
+            }
+        }
     }
 
     #[test]

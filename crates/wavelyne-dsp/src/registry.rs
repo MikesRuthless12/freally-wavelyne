@@ -1301,6 +1301,8 @@ const COMPRESSOR_PARAMS: &[ParamSpec] = &[
             "Voice",
             "Polish",
             "Pump",
+            // ⛔ Appended at the end (the integration follow-ups): `Wavelyne Multiband`'s engine.
+            "Three-Band",
         ],
         0.0,
     ),
@@ -2299,6 +2301,15 @@ const LIMITER_PARAMS: &[ParamSpec] = &[
         0.0,
     ),
     ParamSpec::choice("priority_link", "Priority Link", &["Off", "On"], 0.0),
+    // ⛔ The integration follow-ups (2026-11-14), APPENDED: the multiband split's phase, on the
+    // crate's one crossover (`crate::crossover`) — Minimum, the tree it always had; Linear,
+    // `Wavelyne Multiband`'s zero-phase bands, a frame late.
+    ParamSpec::choice(
+        "crossover_phase",
+        "Crossover Phase",
+        &["Minimum", "Linear"],
+        0.0,
+    ),
 ];
 
 /// shear's controls, in panel order.
