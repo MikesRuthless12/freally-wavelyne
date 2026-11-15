@@ -15,6 +15,7 @@ import type { PanelParam } from '../../bindings/PanelParam';
 import { Knob } from '../controls/Knob';
 
 import { choiceLabel } from './choices';
+import { useIdle } from './idle';
 import { travelFromValue, valueFromTravel } from './taper';
 
 export interface ParamKnobProps {
@@ -33,6 +34,9 @@ export interface ParamKnobProps {
 
 export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
   const { t } = useTranslation();
+  // ⛔⛔ **Drawn disabled, saying why, while its device says it does nothing** (`useIdle`) —
+  // here rather than in each caller, so the panel, a rack card and a face all honour it.
+  const idle = useIdle(param);
   return (
     <Knob
       // ⚠ **`param.name` is the fallback, and the right one.** A control whose
@@ -77,6 +81,8 @@ export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
       }}
       onChange={(travel) => onChange(valueFromTravel(param, travel))}
       testId={testId}
+      disabled={idle !== undefined}
+      hint={idle}
     />
   );
 }

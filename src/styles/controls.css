@@ -112,6 +112,17 @@
   stroke: var(--color-focus);
 }
 
+/* ⛔⛔ **A knob drawn disabled** — a device control its device says does nothing as it stands
+ * (`StockDevice::idle`; the owner's rule that no control may be dead): no gesture reaches it
+ * (`Knob`), so it offers none — no resize cursor, its fill quiet. Its reason is its hint. */
+.wavelyne-knob[data-disabled='true'] {
+  cursor: default;
+}
+
+.wavelyne-knob[data-disabled='true'] .wavelyne-knob-fill {
+  stroke: var(--color-text-3);
+}
+
 .wavelyne-knob-readout,
 .wavelyne-fader-readout {
   color: var(--color-text-2);

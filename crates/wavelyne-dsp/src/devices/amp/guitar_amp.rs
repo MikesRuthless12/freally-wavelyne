@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 use super::guitar_amp as guitar;
-use crate::device::{Block, Context, DeviceSpec, StockDevice, CHANNELS, READINGS};
+use crate::device::{Block, Context, DeviceSpec, Idle, StockDevice, CHANNELS, READINGS};
 use crate::devices::{gain_reduction_db, DryPath, Params, Smoothed};
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Svf};
@@ -232,6 +232,62 @@ pub(crate) mod reading {
     pub(crate) const INPUT_DB: usize = 6;
     /// The output's peak this block, dBFS.
     pub(crate) const OUTPUT_DB: usize = 7;
+}
+
+/// ⛔ **Paired on a voicing is its own built-in 4×12** — a fixed curve, the cabinet as Handscore
+/// shipped it, with no microphone in it to move (TASK-653 §5.1; amp-fixes: the owner's rule that
+/// no control may be dead).
+const PAIRED_CABINET_FIXED: Idle = Idle {
+    key: "pairedCabinetFixed",
+    english: "On Paired, Crunch and High Gain play their own fixed 4×12, with no microphone to \
+              move. Choose a cabinet to place one.",
+};
+/// No Cabinet: nothing to place a microphone at, and no room.
+const NO_CABINET: Idle = Idle {
+    key: "noCabinet",
+    english: "No cabinet is in the path, so there is no microphone or room to set.",
+};
+/// ⛔ **The heads' parts Handscore's two voicings do not have**: the bright capacitor, the
+/// output valves' bias and the whole supply (`AmpTone` takes none of them).
+const HEADS_ONLY: Idle = Idle {
+    key: "headsOnly",
+    english: "Crunch and High Gain are fixed circuits without this part. It works on the heads.",
+};
+/// The wah on its pedal sweeps nothing by itself.
+const WAH_AUTO_ONLY: Idle = Idle {
+    key: "wahAutoOnly",
+    english: "Moves the automatic wah. This wah follows its pedal.",
+};
+
+/// ⛔⛔ **WHY CONTROL `index` DOES NOTHING, AS THE SUITE STANDS** — what
+/// [`StockDevice::idle`] says, and what `registry::idle` says for a rack card that is never
+/// built: one answer, from the controls alone. Held to its word by
+/// `tests/every_control_is_heard_or_idle.rs`.
+pub(crate) fn idle_at(params: &Params, index: usize) -> Option<Idle> {
+    // ⚠ The same test as `GuitarAmp::wanted_head`: the first two models are the voicings.
+    let voicing = params.index_at(guitar::MODEL) < 2;
+    match index {
+        guitar::MIC_TYPE | guitar::MIC_POSITION | guitar::MIC_DISTANCE | guitar::ROOM_BLEND => {
+            match params.index_at(guitar::CABINET) {
+                0 if voicing => Some(PAIRED_CABINET_FIXED),
+                1 => Some(NO_CABINET),
+                _ => None,
+            }
+        }
+        guitar::BRIGHT
+        | guitar::BIAS
+        | guitar::VOLTAGE
+        | guitar::RECTIFIER
+        | guitar::SUPPLY
+        | guitar::MAINS
+        | guitar::RIPPLE
+            if voicing =>
+        {
+            Some(HEADS_ONLY)
+        }
+        guitar::WAH_SENSITIVITY if params.index_at(guitar::WAH) == 1 => Some(WAH_AUTO_ONLY),
+        _ => None,
+    }
 }
 
 /// Which engine is heard: one of Handscore's two voicings, or a head in slot 0 or 1.
@@ -588,6 +644,97 @@ impl Hosted {
     }
 }
 
+/// ⛔ **The chorus's wet against what goes into it**: its voices are the input moved in time, a
+/// little louder together — +0.73 dB, the mean over Rate × Depth (each within 0.75 dB of it).
+/// ⚠ This and the three below are measured on a played part through the amp by
+/// `print_each_hosted_effects_wet_level`; re-measure if the hosted device changes.
+const CHORUS_LEVEL: f64 = 1.088;
+
+/// ⛔ **The doubler's voices against the part**: −3.0 dB at every Width.
+const DOUBLER_VOICES_LEVEL: f64 = 0.7055;
+
+/// ⛔ **The delay's wet**: its echo train, a geometric series in what each pass keeps — the
+/// first echo at −0.19 dB, and each pass keeping `0.9885·g²` of the energy at Feedback `g` (the
+/// repeats darken a little as they go). Within 0.05 dB of the settled train from 0 to 95 %.
+fn delay_level(feedback: f64) -> f64 {
+    let kept = 0.9885 * feedback.clamp(0.0, 0.95).powi(2);
+    (0.9583 / (1.0 - kept)).sqrt()
+}
+
+/// ⛔ **The spring's wet**: a reverb's energy grows with how long it rings — `0.0424 +
+/// 0.0398·decay` of the input's, within 0.3 dB from 0.3 to 6 s.
+fn spring_level(decay: f64) -> f64 {
+    0.0398f64.mul_add(decay.clamp(0.3, 6.0), 0.0424).sqrt()
+}
+
+/// ⛔⛔ **THE HOSTED EFFECTS' MIX LAW** (amp-fixes; the owner's rule that a control does what it
+/// says — a Mix is how much of the effect, never how loud).
+///
+/// ▶ Each Mix was the hosted device's own straight crossfade, `(1 − m)·dry + m·wet`: two
+/// unrelated halves at 50 % lose 3 dB, and a wet quieter than its input loses more (the amp
+/// libraries measured a 45 % spring −5 dB, a 35 % echo −3 dB, a 45 % chorus −3 dB — TASK-653
+/// §5.4 — and lifted 128 presets' Masters to make up for it).
+///
+/// ⛔ **Now: the same crossfade, given back the level it cost.** The effect runs at 100 % (its
+/// pure wet); its level against its input is known (`level`, measured for each — see
+/// [`CHORUS_LEVEL`] and the rest); and the crossfade is scaled by `1 / √((1 − m)² + (m·level)²)`,
+/// so the sum's power is the dry's for a wet that is not the dry in phase (a chorus's, an echo's
+/// or a spring's is not, over a played part). ⚠ **The balance is the device's own**: at any Mix
+/// the effect sits against the dry exactly as the hosted device sets it, so a preset keeps the
+/// sound it was made with and only stops losing level. (An equal-power fade alone still loses
+/// 2.6 dB on a spring at 50 %; one with the wet brought to the dry's level first would put a
+/// 25 % spring 13 dB further forward than it was.) At 0 % it is the dry exactly.
+fn compensated(mix: f64, level: f64) -> (f64, f64) {
+    let mix = mix.clamp(0.0, 1.0);
+    let dry = 1.0 - mix;
+    let back = 1.0 / dry.hypot(mix * level).max(f64::MIN_POSITIVE);
+    (back * dry, back * mix)
+}
+
+/// ⛔ **The doubler's law, the same idea**: its Mix ADDS its voices to the part (Wavelyne
+/// Doubler's own `dry + mix · voices`, kept — at 100 % the part is still there, doubled), and the
+/// sum is given back the part's level. The hosted doubler runs at 100 %, so what comes out of it
+/// is the part and every voice: `c·(x + m·v) = c·(1 − m)·x + c·m·(x + v)`, `c` the level back.
+fn added(mix: f64, voices: f64) -> (f64, f64) {
+    let mix = mix.clamp(0.0, 1.0);
+    let heard = mix * voices;
+    let back = 1.0 / heard.mul_add(heard, 1.0).sqrt();
+    (back * (1.0 - mix), back * mix)
+}
+
+/// ⛔ **A hosted effect's blend** ([`compensated`]): the dry's gain and the effect's, each gliding
+/// per sample, so an automated Mix never steps and the output never depends on how the host
+/// splits it.
+#[derive(Clone, Copy, Debug)]
+struct Blend {
+    dry: Smoothed,
+    wet: Smoothed,
+}
+
+impl Blend {
+    fn new() -> Self {
+        Self {
+            dry: Smoothed::glide(1.0),
+            wet: Smoothed::glide(0.0),
+        }
+    }
+
+    fn prepare(&mut self, sample_rate: f64) {
+        self.dry.prepare(sample_rate);
+        self.wet.prepare(sample_rate);
+    }
+
+    fn set(&mut self, (dry, wet): (f64, f64)) {
+        self.dry.set(dry);
+        self.wet.set(wet);
+    }
+
+    fn jump(&mut self, (dry, wet): (f64, f64)) {
+        self.dry.jump(dry);
+        self.wet.jump(wet);
+    }
+}
+
 /// `Wavelyne Guitar Amp` — the amp suite: Freally Handscore's amp and the twenty-five heads,
 /// a pedalboard, a tuner, a gate, the cabinets, and Wavelyne's own chorus, doubler, delay
 /// and spring hosted after them.
@@ -648,6 +795,10 @@ pub(crate) struct GuitarAmp {
     doubler: Option<Hosted>,
     delay: Option<Hosted>,
     reverb: Option<Hosted>,
+    /// ⛔ The chorus's, the doubler's, the delay's and the spring's blends ([`compensated`]).
+    blends: [Blend; 4],
+    /// What went into the hosted effect running now — its dry, for its blend.
+    fx_dry: [Vec<f64>; CHANNELS],
     /// Input trim, smoothed.
     input: Smoothed,
     /// Output trim, smoothed.
@@ -684,6 +835,8 @@ impl GuitarAmp {
             doubler: None,
             delay: None,
             reverb: None,
+            blends: [Blend::new(); 4],
+            fx_dry: [Vec::new(), Vec::new()],
             input: Smoothed::glide(1.0),
             output: Smoothed::glide(1.0),
             readings: [0.0; READINGS],
@@ -920,27 +1073,50 @@ impl GuitarAmp {
                 p.get(guitar::ROOM_BLEND),
             ]);
         }
+        // ⛔ Each effect at 100 %: its own Mix is the suite's blend now ([`compensated`]).
         if let Some(chorus) = &mut self.chorus {
             chorus.set(&[
                 p.get(guitar::CHORUS_RATE),
                 p.get(guitar::CHORUS_DEPTH),
-                p.get(guitar::CHORUS_MIX),
+                100.0,
             ]);
         }
         if let Some(doubler) = &mut self.doubler {
-            doubler.set(&[p.get(guitar::DOUBLER_WIDTH), p.get(guitar::DOUBLER_MIX)]);
+            doubler.set(&[p.get(guitar::DOUBLER_WIDTH), 100.0]);
         }
         if let Some(delay) = &mut self.delay {
             delay.set(&[
                 p.get(guitar::DELAY_TIME),
                 p.get(guitar::DELAY_FEEDBACK),
-                p.get(guitar::DELAY_MIX),
+                100.0,
                 0.0,
             ]);
         }
         if let Some(reverb) = &mut self.reverb {
-            reverb.set(&[p.get(guitar::REVERB_DECAY), p.get(guitar::REVERB_MIX)]);
+            reverb.set(&[p.get(guitar::REVERB_DECAY), 100.0]);
         }
+        let targets = self.blend_targets();
+        for (blend, target) in self.blends.iter_mut().zip(targets) {
+            blend.set(target);
+        }
+    }
+
+    /// ⛔ **Each hosted effect's (dry, wet) gains** as its Mix and its own settings stand — the
+    /// chorus, the doubler, the delay, the spring.
+    fn blend_targets(&self) -> [(f64, f64); 4] {
+        let p = &self.params;
+        [
+            compensated(p.get(guitar::CHORUS_MIX) / 100.0, CHORUS_LEVEL),
+            added(p.get(guitar::DOUBLER_MIX) / 100.0, DOUBLER_VOICES_LEVEL),
+            compensated(
+                p.get(guitar::DELAY_MIX) / 100.0,
+                delay_level(p.get(guitar::DELAY_FEEDBACK) / 100.0),
+            ),
+            compensated(
+                p.get(guitar::REVERB_MIX) / 100.0,
+                spring_level(p.get(guitar::REVERB_DECAY)),
+            ),
+        ]
     }
 
     /// ⛔ **One engine over `left` and `right`**, the pedalboard inside its oversampler. ⚠ A
@@ -1136,24 +1312,39 @@ impl GuitarAmp {
                 }
             }
             // ⛔ After the amp: the cabinet, then the effects a guitarist puts after it.
-            for (on, hosted) in [
-                (hosted_cabinet, &mut self.cabinet),
+            if hosted_cabinet {
+                if let Some(cabinet) = &mut self.cabinet {
+                    cabinet.run(l, r, context);
+                }
+            }
+            // ⛔⛔ Each effect at 100 %, blended with what went into it by its Mix
+            // ([`compensated`]).
+            let fx_dry = &mut self.fx_dry;
+            for ((on, hosted), blend) in [
                 (chorus_on, &mut self.chorus),
                 (doubler_on, &mut self.doubler),
                 (delay_on, &mut self.delay),
                 (reverb_on, &mut self.reverb),
-            ] {
-                if let (true, Some(device)) = (on, hosted) {
-                    device.run(l, r, context);
+            ]
+            .into_iter()
+            .zip(self.blends.iter_mut())
+            {
+                let (true, Some(device)) = (on, hosted) else {
+                    continue;
+                };
+                fx_dry[0][..n].copy_from_slice(l);
+                fx_dry[1][..n].copy_from_slice(r);
+                device.run(l, r, context);
+                for ((a, b), (x, y)) in l
+                    .iter_mut()
+                    .zip(r.iter_mut())
+                    .zip(fx_dry[0][..n].iter().zip(&fx_dry[1][..n]))
+                {
+                    let dry = blend.dry.advance();
+                    let wet = blend.wet.advance();
+                    *a = wet.mul_add(*a, dry * x);
+                    *b = wet.mul_add(*b, dry * y);
                 }
-            }
-            for (a, b) in l.iter_mut().zip(r.iter_mut()) {
-                let trim = self.output.advance();
-                *a *= trim;
-                *b *= trim;
-            }
-            if limiter_on {
-                self.limiter.run(l, r);
             }
             if mix < 1.0 {
                 for (side, lane) in [&mut *l, &mut *r].into_iter().enumerate() {
@@ -1162,6 +1353,17 @@ impl GuitarAmp {
                         *sample = mix.mul_add(*sample - delayed, delayed);
                     }
                 }
+            }
+            // ⛔ Output, then the limiter, over the WHOLE output — the dry side of Mix too
+            // (amp-fixes: Output moved only the amp's side while Mix was under 100 %, and the
+            // limiter held only that side to its ceiling).
+            for (a, b) in l.iter_mut().zip(r.iter_mut()) {
+                let trim = self.output.advance();
+                *a *= trim;
+                *b *= trim;
+            }
+            if limiter_on {
+                self.limiter.run(l, r);
             }
             if tuner == 2 {
                 l.fill(0.0);
@@ -1239,6 +1441,10 @@ impl StockDevice for GuitarAmp {
         ];
         self.scratch = [vec![0.0; block], vec![0.0; block]];
         self.dry_copy = [vec![0.0; block], vec![0.0; block]];
+        self.fx_dry = [vec![0.0; block], vec![0.0; block]];
+        for blend in &mut self.blends {
+            blend.prepare(sample_rate);
+        }
         let latency = wavelyne_amp::LATENCY as usize;
         self.dry = [DryPath::delayed(latency), DryPath::delayed(latency)];
         self.key_gains = vec![1.0; block];
@@ -1290,6 +1496,10 @@ impl StockDevice for GuitarAmp {
         self.output
             .jump(level::from_db(self.params.get(guitar::OUTPUT)));
         self.set_hosted();
+        let targets = self.blend_targets();
+        for (blend, target) in self.blends.iter_mut().zip(targets) {
+            blend.jump(target);
+        }
         for hosted in [
             &mut self.cabinet,
             &mut self.chorus,
@@ -1397,6 +1607,10 @@ impl StockDevice for GuitarAmp {
 
     fn recipe_leaves_out(&self) -> Option<&'static str> {
         (self.board.order != DEFAULT_ORDER).then_some("pedalOrder")
+    }
+
+    fn idle(&self, index: usize) -> Option<Idle> {
+        idle_at(&self.params, index)
     }
 
     /// ⛔⛔ **ITS CARD IS THE AMP'S TONE** — TASK-387 (its review's R2-4):
@@ -1920,6 +2134,56 @@ mod tests {
     }
 
     #[test]
+    fn a_microphone_no_cabinet_can_hear_is_reported_idle() {
+        // ⛔⛔ The owner's rule: no control may be dead. Paired on Crunch and High Gain is their
+        // own built-in 4×12 (and No Cabinet is none), so there the microphone and the room must
+        // be reported idle rather than sit live doing nothing; on a head, or with a cabinet
+        // chosen, they are Wavelyne Cabinet's and must move what is heard. ▶ Found by the amp
+        // libraries (TASK-653, section 5.1): Crunch on Paired with Room Blend at 10 and at 50
+        // rendered the same.
+        let input = note(24_000);
+        for (model, cabinet, heard) in [
+            (0.0, 0.0, false),
+            (1.0, 0.0, false),
+            (0.0, 1.0, false),
+            (8.0, 1.0, false),
+            (8.0, 0.0, true),
+            (0.0, 12.0, true),
+        ] {
+            let at = [(guitar::MODEL, model), (guitar::CABINET, cabinet)];
+            let base = with(&at, &input);
+            let mut amp = device("guitar_amp");
+            for (index, value) in at {
+                amp.set_param(index, value);
+            }
+            amp.settle();
+            for (index, value) in [
+                (guitar::MIC_TYPE, 2.0),
+                (guitar::MIC_POSITION, 2.0),
+                (guitar::MIC_DISTANCE, 20.0),
+                (guitar::ROOM_BLEND, 50.0),
+            ] {
+                let moved = with(&[at[0], at[1], (index, value)], &input);
+                let apart = moved
+                    .iter()
+                    .zip(&base)
+                    .fold(0.0_f64, |most, (a, b)| most.max((a - b).abs()));
+                let idle = amp.idle(index);
+                assert_eq!(
+                    apart > 1e-9,
+                    heard,
+                    "model {model}, cabinet {cabinet}: control {index} moved the sound by {apart}"
+                );
+                assert_eq!(
+                    idle.is_some(),
+                    !heard,
+                    "model {model}, cabinet {cabinet}: control {index} reported {idle:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn the_limiter_holds_the_ceiling() {
         let input = note(24_000);
         let out = with(&[(guitar::OUTPUT, 24.0), (guitar::LIMITER, 1.0)], &input);
@@ -2040,6 +2304,206 @@ mod tests {
         let tail_heard = rms(&heard[8_000..]);
         let tail_fresh = rms(&whole[8_000..]);
         assert!((20.0 * (tail_heard / tail_fresh).log10()).abs() < 1.0);
+    }
+
+    /// ⛔ **A played part, as far as an echo can tell**: noise with its top rolled off (a
+    /// one-pole at about 1.1 kHz), at a guitar DI's level (about −22 dBFS).
+    ///
+    /// ▶ **Not a held chord.** A perfectly periodic chord interferes with its own echo: through a
+    /// 380 ms delay a held E chord cancelled about a third of itself (ρ ≈ −0.3), and its repeats
+    /// summed or cancelled with each other, which no played part does for long. Noise's echo is a
+    /// stranger to it at any delay a pedal has, so what an effect costs or adds is its energy.
+    fn part(frames: usize) -> Vec<f64> {
+        let mut noise = crate::rng::stream(653, "guitar_amp/tests/part");
+        let mut low = 0.0;
+        (0..frames)
+            .map(|_| {
+                low += 0.15 * (noise.bipolar() - low);
+                0.5 * low
+            })
+            .collect()
+    }
+
+    /// The level of both sides together, dB, over `out`'s last second.
+    fn level_db(left: &[f64], right: &[f64]) -> f64 {
+        let from = left.len().saturating_sub(48_000);
+        let power = left[from..]
+            .iter()
+            .chain(&right[from..])
+            .map(|v| v * v)
+            .sum::<f64>();
+        #[allow(clippy::cast_precision_loss)]
+        let mean = power / (2 * (left.len() - from)) as f64;
+        10.0 * mean.max(1e-30).log10()
+    }
+
+    /// The amp at `settings`, the part in, both sides out.
+    fn stereo_with(settings: &[(usize, f64)], input: &[f64]) -> (Vec<f64>, Vec<f64>) {
+        let mut amp = device("guitar_amp");
+        for (index, value) in settings {
+            amp.set_param(*index, *value);
+        }
+        amp.settle();
+        crate::testing::render_stereo(amp.as_mut(), input, input, 480)
+    }
+
+    #[test]
+    fn a_hosted_effects_mix_keeps_the_dry_level_and_at_nothing_is_the_pedal_off() {
+        // ⛔⛔ A Mix is how much of the effect, never how loud: at 25, 50 and 75 % a played part
+        // comes out within 1 dB of the amp with the effect off. ▶ The amp libraries measured the
+        // linear crossfades it replaced (TASK-653 §5.4): a 45 % spring −5 dB, a 35 % echo
+        // −3 dB, a 45 % chorus −3 dB, a 60 % doubler +0.7 dB — so 128 clean presets needed
+        // their Master lifted to be heard at all. ⚠ And at 0 % the pedal on is the pedal off,
+        // sample for sample: the effect still runs, and none of it is heard.
+        let input = part(144_000);
+        let (l, r) = stereo_with(&[], &input);
+        let dry = level_db(&l, &r);
+        let mut moved = Vec::new();
+        for (name, pedal, mix, more) in [
+            ("chorus", guitar::CHORUS_PEDAL, guitar::CHORUS_MIX, None),
+            ("doubler", guitar::DOUBLER, guitar::DOUBLER_MIX, None),
+            ("delay", guitar::DELAY_PEDAL, guitar::DELAY_MIX, None),
+            (
+                "delay at 80 % feedback",
+                guitar::DELAY_PEDAL,
+                guitar::DELAY_MIX,
+                Some((guitar::DELAY_FEEDBACK, 80.0)),
+            ),
+            ("spring", guitar::REVERB_PEDAL, guitar::REVERB_MIX, None),
+            (
+                "short spring",
+                guitar::REVERB_PEDAL,
+                guitar::REVERB_MIX,
+                Some((guitar::REVERB_DECAY, 0.3)),
+            ),
+            (
+                "long spring",
+                guitar::REVERB_PEDAL,
+                guitar::REVERB_MIX,
+                Some((guitar::REVERB_DECAY, 6.0)),
+            ),
+        ] {
+            for amount in [0.0, 25.0, 50.0, 75.0] {
+                let settings: Vec<(usize, f64)> = [(pedal, 1.0), (mix, amount)]
+                    .into_iter()
+                    .chain(more)
+                    .collect();
+                let (wet_l, wet_r) = stereo_with(&settings, &input);
+                if amount <= 0.0 {
+                    assert!(
+                        wet_l == l && wet_r == r,
+                        "{name} at 0 % is not the pedal off"
+                    );
+                    continue;
+                }
+                let by = level_db(&wet_l, &wet_r) - dry;
+                println!("{name} at {amount} %: {by:+.2} dB");
+                if by.abs() > 1.0 {
+                    moved.push(format!("{name} at {amount} % {by:+.2} dB"));
+                }
+            }
+        }
+        assert!(
+            moved.is_empty(),
+            "these moved the level: {}",
+            moved.join(", ")
+        );
+    }
+
+    #[test]
+    fn output_trims_the_whole_output_and_the_limiter_holds_it_at_any_mix() {
+        // ⛔ Output is the suite's last level, dry and wet together: with Mix under 100 % it
+        // moved only the amp's side (TASK-653 §5.4), so a mixed preset's trim moved half of
+        // it. ⛔ And the limiter holds its ceiling over the whole output, the dry included.
+        let input = note(24_000);
+        let half = with(&[(guitar::MIX, 50.0)], &input);
+        let quieter = with(&[(guitar::MIX, 50.0), (guitar::OUTPUT, -6.0)], &input);
+        let trim = level::from_db(-6.0);
+        for (a, b) in quieter.iter().zip(&half) {
+            assert!((a - b * trim).abs() < 1e-12, "{a} is not {b} at -6 dB");
+        }
+        let hot: Vec<f64> = input.iter().map(|v| v * 6.0).collect();
+        let out = with(
+            &[
+                (guitar::MIX, 50.0),
+                (guitar::OUTPUT, 12.0),
+                (guitar::LIMITER, 1.0),
+            ],
+            &hot,
+        );
+        let peak = out.iter().fold(0.0_f64, |most, v| most.max(v.abs()));
+        assert!(peak <= CEILING + 1e-12, "the output peaked at {peak}");
+    }
+
+    /// ⚠ **Each hosted effect's wet level against what goes into it**, for the part through
+    /// Crunch: the numbers the mix law's level match is set from. A measurement to read
+    /// (`-- --ignored --nocapture`), not a gate.
+    #[test]
+    #[ignore = "a measurement to read, not a gate"]
+    fn print_each_hosted_effects_wet_level() {
+        let input = part(144_000);
+        let (l, r) = stereo_with(&[], &input);
+        let dry = level_db(&l, &r);
+        let row = |name: String, settings: &[(usize, f64)]| {
+            let (l, r) = stereo_with(settings, &input);
+            println!("WET {name}: {:+.2} dB", level_db(&l, &r) - dry);
+        };
+        for rate in [0.3, 0.6, 2.0, 6.0] {
+            for depth in [1.0, 2.5, 6.0] {
+                row(
+                    format!("chorus rate {rate} depth {depth}"),
+                    &[
+                        (guitar::CHORUS_PEDAL, 1.0),
+                        (guitar::CHORUS_MIX, 100.0),
+                        (guitar::CHORUS_RATE, rate),
+                        (guitar::CHORUS_DEPTH, depth),
+                    ],
+                );
+            }
+        }
+        for width in [0.0, 50.0, 80.0, 100.0] {
+            let at = |mix: f64| {
+                stereo_with(
+                    &[
+                        (guitar::DOUBLER, 1.0),
+                        (guitar::DOUBLER_MIX, mix),
+                        (guitar::DOUBLER_WIDTH, width),
+                    ],
+                    &input,
+                )
+            };
+            let (none_l, none_r) = at(0.0);
+            let (all_l, all_r) = at(100.0);
+            let voices_l: Vec<f64> = all_l.iter().zip(&none_l).map(|(a, b)| a - b).collect();
+            let voices_r: Vec<f64> = all_r.iter().zip(&none_r).map(|(a, b)| a - b).collect();
+            println!(
+                "WET doubler voices width {width}: {:+.2} dB",
+                level_db(&voices_l, &voices_r) - dry
+            );
+        }
+        for time in [40.0, 380.0, 1_000.0] {
+            for feedback in [0.0, 35.0, 60.0, 80.0, 95.0] {
+                row(
+                    format!("delay time {time} feedback {feedback}"),
+                    &[
+                        (guitar::DELAY_PEDAL, 1.0),
+                        (guitar::DELAY_MIX, 100.0),
+                        (guitar::DELAY_TIME, time),
+                        (guitar::DELAY_FEEDBACK, feedback),
+                    ],
+                );
+            }
+        }
+        for decay in [0.3, 0.5, 0.8, 1.2, 1.6, 2.5, 4.0, 6.0] {
+            row(
+                format!("spring decay {decay}"),
+                &[
+                    (guitar::REVERB_PEDAL, 1.0),
+                    (guitar::REVERB_MIX, 100.0),
+                    (guitar::REVERB_DECAY, decay),
+                ],
+            );
+        }
     }
 
     /// ⚠ **What the suite costs at its heaviest**, against real time: a head, every pedal on,

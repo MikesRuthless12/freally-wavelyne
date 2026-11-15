@@ -29,6 +29,34 @@ verified but not published.
   `Wavelyne Folder Kit` needs the producer's sample library, which is the File
   Explorer's job; and `Wavelyne Hardware` plays external hardware over a MIDI
   port, which Wavelyne does not have yet.
+- **Wavelyne Guitar Amp's chorus, doubler, delay and spring hold their level as
+  you mix them in.** Each Mix was a straight crossfade, so a spring at 45 % came
+  out 5 dB quieter than the amp alone, a 35 % echo 3 dB and a 45 % chorus 3 dB.
+  Each Mix now keeps the balance it had and gives back the level the crossfade
+  cost, so what you play comes out within a decibel of the amp alone at any Mix;
+  the doubler still adds its voices to the part, and the sum keeps the part's
+  level. ⚠ A sound change: a project or preset with the chorus, the delay or the
+  spring on is louder than before, by up to the losses above (a spring at 100 %
+  by up to 13 dB), and one with the doubler on up to 1.8 dB quieter, with each
+  effect sitting against the amp exactly as it did.
+- **Wavelyne Guitar Amp's Output is the last level on everything.** With Mix
+  under 100 % it moved only the amp's side and left the dry where it was; it now
+  trims the whole output, and the limiter after it holds its ceiling over the
+  dry as well.
+
+### Fixed
+
+- **No control on Wavelyne Guitar Amp, Wavelyne Cabinet or Wavelyne Doubler
+  sits live doing nothing.** On Crunch and High Gain with the cabinet Paired, the
+  Guitar Amp plays their own fixed 4×12, so Mic Type, Mic Position, Mic Distance
+  and Room Blend did nothing while they looked ready to turn; with No Cabinet they
+  did nothing on any amp; and Bright, Bias and the supply controls do nothing on
+  Crunch and High Gain, which have no such parts. The Cabinet's own-box knobs do
+  nothing once a cabinet is chosen, and Port Tune nothing without a port; the
+  Doubler's Seeded controls do nothing in Voices mode and its Voices controls
+  nothing in Seeded mode. Each is now drawn disabled, on the panel and on the
+  rack card, and says why when you point at it; choose what wakes it and it
+  turns again.
 
 ## [0.17.0] — 2026-11-12
 

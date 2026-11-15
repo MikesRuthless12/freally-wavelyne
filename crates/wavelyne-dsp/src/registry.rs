@@ -21223,6 +21223,21 @@ pub fn build(type_id: &str, sample_rate: f64, max_block: usize) -> Option<Box<dy
     Some(device)
 }
 
+/// ⛔⛔ **WHY CONTROL `index` OF A `type_id` SET TO `values` DOES NOTHING — WITHOUT BUILDING IT**
+/// (the owner's rule: no control may be dead). The answer its built device gives
+/// ([`StockDevice::idle`](crate::device::StockDevice::idle)), for a rack card, which is never
+/// built: a rack of twelve would pay twelve builds on every refresh. `None` while it is heard,
+/// for a device that reports nothing, and for a `type_id` the roster does not have.
+#[must_use]
+pub fn idle(type_id: &str, values: &[f64], index: usize) -> Option<crate::device::Idle> {
+    let spec = find(type_id)?;
+    let mut params = crate::devices::Params::new(spec);
+    for (at, value) in values.iter().enumerate() {
+        params.set(at, *value);
+    }
+    crate::devices::idle(type_id, &params, index)
+}
+
 /// ⛔⛔ **[`build`], with the saved controls applied and SETTLED before a sample
 /// is heard** — CRD16.
 ///

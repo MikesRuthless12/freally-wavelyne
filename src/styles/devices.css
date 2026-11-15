@@ -779,6 +779,13 @@
   align-items: stretch;
 }
 
+/* ⛔⛔ **A control its device says does nothing as it stands** (`StockDevice::idle` — the
+   owner's rule that no control may be dead): dimmed as a bypassed device is, and drawn
+   disabled, its reason its hint (`DevicePanel`'s `useIdle`). */
+.wavelyne-device-cell[data-idle='true'] {
+  opacity: 0.45;
+}
+
 @container device-grid (min-width: 10rem) {
   .wavelyne-device-cell[data-wide='true'] {
     grid-column: span 2;

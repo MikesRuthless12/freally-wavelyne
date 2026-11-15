@@ -26,6 +26,19 @@
 use crate::device::{DeviceSpec, StockDevice};
 
 mod amp;
+
+/// ⛔⛔ **Why control `index` of a `type_id` set to `params` does nothing**, for the devices that
+/// say (`StockDevice::idle`), without building one — `registry::idle`'s answer for a rack card.
+/// ⚠ Each arm is the very function its device's own `idle` calls, and
+/// `tests/every_control_is_heard_or_idle.rs` holds the two to one answer.
+pub(crate) fn idle(type_id: &str, params: &Params, index: usize) -> Option<crate::device::Idle> {
+    match type_id {
+        "guitar_amp" => amp::guitar_amp_idle(params, index),
+        "cabinet" => amp::cabinet_idle(params, index),
+        "doubler" => doubler::idle_at(params, index),
+        _ => None,
+    }
+}
 /// ⛔ `Wavelyne Bass Unison` — a mono-safe reese (TASK-443).
 mod bass_unison;
 mod character;

@@ -443,6 +443,21 @@ pub struct PanelParam {
     /// find. A panel inferring it from the numbers would infer it differently
     /// the first time a range changed.
     pub detent: Option<f64>,
+    /// ⛔⛔ **Why this control does nothing as the device stands**, as a locale key's leaf —
+    /// the panel draws it disabled, saying `controlIdle.<this>` — or `None` while it is heard.
+    ///
+    /// ▶ The owner's rule for every release: no control may be dead. Wavelyne Guitar Amp on
+    /// Crunch with its cabinet Paired ignored the microphone and the room while the panel left
+    /// them live (TASK-653 §5.1). ⚠ **From the device itself** (`StockDevice::idle`), built with
+    /// these settings — never a rule the panel keeps about another device's controls.
+    /// ⚠ Absent while heard, so optional on the page's side.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub idle_key: Option<String>,
+    /// ⛔ **The same reason in English** — the FALLBACK, as [`Self::name`] is the label's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub idle: Option<String>,
 }
 
 /// A stock device's whole panel.
@@ -580,6 +595,9 @@ pub(crate) fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
         readout,
         readout_fine,
         detent,
+        // ⚠ Only a built device can say; `panel_of` asks the one it builds.
+        idle_key: None,
+        idle: None,
     }
 }
 
@@ -906,7 +924,7 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
     // or a factory instrument added before CRAPP5 — reads what a freshly built
     // one holds, which is what a device a producer has not touched actually is.
     let fresh = defaults_of(type_id);
-    let params = spec
+    let mut params: Vec<PanelParam> = spec
         .params
         .iter()
         .enumerate()
@@ -956,6 +974,15 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
         None
     };
     if let Some(mut built) = built {
+        // ⛔⛔ **WHICH CONTROLS DO NOTHING AS IT STANDS, AND WHY** — the device's own answer
+        // (`StockDevice::idle`), so the panel draws each disabled with its reason rather than
+        // live and dead (the owner's rule: no control may be dead).
+        for (index, param) in params.iter_mut().enumerate() {
+            if let Some(idle) = built.idle(index) {
+                param.idle_key = Some(idle.key.to_owned());
+                param.idle = Some(idle.english.to_owned());
+            }
+        }
         if built.curve_db_at(1_000.0).is_some() {
             curve = (0..wavelyne_dsp::fft::AXIS_POINTS)
                 .filter_map(|index| {
@@ -1256,6 +1283,44 @@ mod tests {
         for (drawn, declared) in panel.params.iter().zip(spec.params) {
             assert_eq!(drawn.id, declared.id);
         }
+    }
+
+    #[test]
+    fn a_control_the_device_cannot_hear_reaches_the_panel_with_its_reason() {
+        // ⛔⛔ The owner's rule: no control may be dead. Wavelyne Guitar Amp at its defaults
+        // is Crunch on Paired — its own built-in 4×12 — so the microphone and the room do
+        // nothing there, and the panel must be told why (TASK-653 §5.1). ⚠ From the device's
+        // own `idle`, so a cabinet chosen wakes them on the same panel.
+        let idle = |panel: &DevicePanelView, id: &str| {
+            panel
+                .params
+                .iter()
+                .find(|param| param.id == id)
+                .map(|param| (param.idle_key.clone(), param.idle.clone()))
+                .expect("on the panel")
+        };
+        let mut amp = stock("guitar_amp");
+        let panel = device_panel_at(&amp).expect("a panel");
+        for id in ["mic_type", "mic_position", "mic_distance", "room_blend"] {
+            let (key, english) = idle(&panel, id);
+            assert!(key.is_some(), "{id} is drawn live on Paired Crunch");
+            assert!(
+                english.as_deref().is_some_and(|text| !text.is_empty()),
+                "{id} has no reason in English"
+            );
+        }
+        assert_eq!(idle(&panel, "gain"), (None, None), "Gain is heard");
+        let cabinet = wavelyne_dsp::registry::find("guitar_amp")
+            .and_then(|spec| spec.index_of("cabinet"))
+            .expect("a Cabinet control");
+        amp.params = defaults_of("guitar_amp");
+        amp.params[cabinet] = 12.0;
+        let chosen = device_panel_at(&amp).expect("a panel");
+        assert_eq!(
+            idle(&chosen, "room_blend"),
+            (None, None),
+            "a chosen cabinet hears its room"
+        );
     }
 
     #[test]

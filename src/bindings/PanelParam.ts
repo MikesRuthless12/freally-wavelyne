@@ -104,4 +104,19 @@ readoutFine: string,
  * find. A panel inferring it from the numbers would infer it differently
  * the first time a range changed.
  */
-detent: number | null, };
+detent: number | null, 
+/**
+ * ⛔⛔ **Why this control does nothing as the device stands**, as a locale key's leaf —
+ * the panel draws it disabled, saying `controlIdle.<this>` — or `None` while it is heard.
+ *
+ * ▶ The owner's rule for every release: no control may be dead. Wavelyne Guitar Amp on
+ * Crunch with its cabinet Paired ignored the microphone and the room while the panel left
+ * them live (TASK-653 §5.1). ⚠ **From the device itself** (`StockDevice::idle`), built with
+ * these settings — never a rule the panel keeps about another device's controls.
+ * ⚠ Absent while heard, so optional on the page's side.
+ */
+idleKey?: string, 
+/**
+ * ⛔ **The same reason in English** — the FALLBACK, as [`Self::name`] is the label's.
+ */
+idle?: string, };

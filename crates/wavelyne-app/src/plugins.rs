@@ -903,18 +903,31 @@ fn card_knobs(device: &Device) -> Vec<CardKnob> {
     // the same: `headline` is a claim about layout, and a card that filled a
     // rack row with eleven knobs would be a claim about the rack.
     let headline = usize::from(spec.face.headline).min(CARD_KNOBS);
+    // ⚠ A device whose parameters were never written reads its defaults,
+    // which is what a device a producer has not touched actually is.
+    let values: Vec<f64> = spec
+        .params
+        .iter()
+        .enumerate()
+        .map(|(index, param)| device.params.get(index).copied().unwrap_or(param.default))
+        .collect();
     spec.params
         .iter()
         .enumerate()
         .filter(|(_, param)| param.choices.is_empty())
         .take(headline)
         .map(|(index, param)| {
-            // ⚠ A device whose parameters were never written reads its defaults,
-            // which is what a device a producer has not touched actually is.
-            let value = device.params.get(index).copied().unwrap_or(param.default);
+            let mut param = crate::panel::panel_param(param, values[index]);
+            // ⛔⛔ **A headline knob its device says does nothing is drawn disabled here too**
+            // (the owner's rule: no control may be dead) — asked of the registry, from the
+            // settings alone, because a card is never built (above).
+            if let Some(idle) = wavelyne_dsp::registry::idle(type_id, &values, index) {
+                param.idle_key = Some(idle.key.to_owned());
+                param.idle = Some(idle.english.to_owned());
+            }
             CardKnob {
                 at: u32::try_from(index).unwrap_or(u32::MAX),
-                param: crate::panel::panel_param(param, value),
+                param,
             }
         })
         .collect()

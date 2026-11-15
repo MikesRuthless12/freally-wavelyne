@@ -167,6 +167,28 @@ describe('a device card', () => {
     expect(spies.onParam.mock.calls[0]?.[1]).toBe(1);
   });
 
+  it('draws a knob its device says does nothing disabled, and says why', async () => {
+    // ⛔⛔ The owner's rule: no control may be dead — on the rack card as on the panel. The
+    // backend asks the registry which headline knobs the device's settings silence
+    // (`registry::idle`: a card is never built); the card draws each disabled with the reason.
+    const user = userEvent.setup();
+    const why = 'Tunes a ported enclosure. This one has no port.';
+    const port = param(3, 'port_tune', 'Port Tune');
+    const spies = show({
+      knobs: [
+        param(1, 'cutoff', 'Cutoff'),
+        { ...port, param: { ...port.param, idleKey: 'portedOnly', idle: why } },
+      ],
+    });
+    const idle = screen.getByTestId(`device-knob-${ID}-port_tune`);
+    expect(idle).toHaveAttribute('aria-disabled', 'true');
+    expect(idle).toHaveAccessibleDescription(new RegExp(why));
+    idle.focus();
+    await user.keyboard('{ArrowUp}');
+    expect(spies.onParam).not.toHaveBeenCalled();
+    expect(screen.getByTestId(`device-knob-${ID}-cutoff`)).not.toHaveAttribute('aria-disabled');
+  });
+
   it('draws no knobs of ours on a hosted plugin', () => {
     // ⛔⛔ **THE NEGATIVE CASE THAT MATTERS.** A VST3's parameters and its window
     // are the vendor's; knobs of ours over them would be a second opinion about
