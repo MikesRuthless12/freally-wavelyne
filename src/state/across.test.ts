@@ -47,6 +47,10 @@ vi.mock('../lib/backend', () => ({
     asked.push({ name, args });
     if (name === 'attention') return Promise.resolve(attention);
     if (name === 'arrangement_state' || name === 'mixer_state') return Promise.resolve(reread);
+    // ⚠ The rack, as the backend answers it: the selected track's, with the open panel's device
+    // on it. The open panel follows the rack (`followRackAndPanel`, the M12–M14 probe), and a
+    // backend that answered no rack would leave it nothing to follow.
+    if (name === 'device_rack') return Promise.resolve(rackOf(args.track));
     return Promise.resolve(undefined);
   }),
   callBackendResult: vi.fn((name: string, args: Record<string, unknown> = {}) => {
@@ -54,6 +58,13 @@ vi.mock('../lib/backend', () => ({
     return Promise.resolve({ value: undefined, error: undefined });
   }),
 }));
+
+/** ⚠ `device_rack`'s answer: `track-1` carries `device-1`; any other track is gone. */
+function rackOf(track: unknown): unknown {
+  return track === 'track-1'
+    ? { track, cards: [{ id: 'device-1' }], groups: [], drops: [] }
+    : { track: null, cards: [], groups: [], drops: [] };
+}
 
 /** A seam answer with a given serial. ⚠ Only the fields `absorb` reads. */
 function seam(serial: number, name = 'Kick'): SeamState {
@@ -75,11 +86,12 @@ function snapshot(signals: Partial<MeterSnapshot['signals']> = {}): MeterSnapsho
   };
 }
 
-/** Lets every awaited chain in a handler settle. */
+/**
+ * Lets every awaited chain in a handler settle. ⚠ Eight turns: the open panel's follow reads the
+ * rack before it asks for the panel, a few turns deeper than the editor's.
+ */
 async function settle(): Promise<void> {
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
+  for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
 }
 
 /** ⚠ An editor and a device panel open, as a producer would have them — IT1. */
