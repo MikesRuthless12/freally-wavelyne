@@ -231,6 +231,12 @@ impl PostEq {
         };
     }
 
+    /// ⛔ TASK-654: **the level Auto Gain gives back**, in decibels (0 with it off) — the face
+    /// draws the curve the tail hears.
+    pub(super) fn makeup_db(&self) -> f64 {
+        crate::level::to_db(self.makeup)
+    }
+
     /// Empty every filter.
     pub(super) fn reset(&mut self) {
         for filter in self.sections.iter_mut().flatten().flatten() {

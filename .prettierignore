@@ -20,6 +20,10 @@ src/components/devices/grainlayers/section.fixture.json
 # ⛔ Written by `wavelyne-app`'s `write_the_faces_fixture` (TASK-635: the flagship faces' panels at
 # their defaults) and held to the roster by `the_faces_fixture_is_the_rosters`.
 src/components/devices/m12faces/panels.fixture.json
+# ⛔ Written by `wavelyne-app`'s `m13bview::write_the_faces_fixture` (TASK-654: Wavelyne Voice
+# Changer's, Reverb's, Plate's and Room's controls and readings' places) and held to the roster by
+# `the_faces_fixture_is_the_rosters`.
+src/components/devices/m13b/controls.fixture.json
 # ts-rs writes these from the Rust structs on every `cargo test export_bindings`.
 # Formatting them would make `check-bindings.mjs` report drift on a tree nobody
 # changed, every time — the gate would cry wolf until somebody turned it off.

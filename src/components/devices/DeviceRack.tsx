@@ -71,6 +71,7 @@ import { GlideFace } from './GlideFace';
 import { GrooveFace } from './GrooveFace';
 import { FLAGSHIP_FACES } from './flagship';
 import { GrainLayersFace } from './grainlayers/GrainLayersFace';
+import { M13B_FACES } from './m13b';
 import { SirenFace } from './SirenFace';
 import { StormFace } from './StormFace';
 import { DeEsserFace } from './DeEsserFace';
@@ -705,6 +706,17 @@ function DeviceFace({
       return <SmartGateFace device={device} params={panel.params} onParam={onParam} />;
     case 'transient_shaper':
       return <TransientShaperFace device={device} params={panel.params} onParam={onParam} />;
+    // ⛔ TASK-654 — Wavelyne Voice Changer, Reverb, Plate and Room: every control drawn by the
+    // face (the panel's grid stands aside), their readings and curves live.
+    case 'voice_changer':
+    case 'reverb':
+    case 'plate':
+    case 'room': {
+      const Face = M13B_FACES[panel.typeId];
+      return Face === undefined ? null : (
+        <Face track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    }
     default: {
       // ⛔ TASK-654 — Phase M13's six (Tape, Clipper, Chorus, Phaser, Flanger, Filter): every
       // control drawn by the face (the panel's grid stands aside), its readings live.

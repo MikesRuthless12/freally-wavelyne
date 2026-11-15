@@ -151,6 +151,8 @@ pub(super) trait PlateCore: Send {
     fn reset(&mut self);
     /// The decay it is set to, in seconds.
     fn rt60(&self) -> f64;
+    /// ⛔ TASK-654: how long `freq_hz` rings in it, in seconds — what the face draws.
+    fn rt60_at(&self, freq_hz: f64) -> f64;
 }
 
 /// ⛔ **A block's settings for a core.**
@@ -226,6 +228,10 @@ impl PlateCore for NetworkCore {
 
     fn rt60(&self) -> f64 {
         self.tank.rt60()
+    }
+
+    fn rt60_at(&self, freq_hz: f64) -> f64 {
+        self.tank.rt60_at(freq_hz)
     }
 }
 
@@ -605,6 +611,28 @@ impl Plate {
                 .iter_mut()
                 .fold(input, |signal, section| section.process(signal))
         }
+    }
+
+    /// ⛔ TASK-654, **what the face draws at `freq_hz`**, as the last block set the device: how
+    /// long the plate rings there (s), and what its tone stages do there (dB) — the driver's
+    /// bass cut, the treble shelf and the type's air, and the post EQ, each only while it runs
+    /// (`crate::devices::m13b_curves`).
+    pub(crate) fn drawn_at(&self, freq_hz: f64) -> (f64, f64) {
+        let rate = self.sample_rate;
+        let voice = TYPES[self.params.index_at(PLATE_TYPE).min(TYPES.len() - 1)];
+        let mut tone = self.post.response_db(freq_hz);
+        if self.params.get(TREBLE) != 0.0 || voice.air_db != 0.0 {
+            tone += self.shelves[0]
+                .iter()
+                .map(|filter| filter.coefficients().magnitude_db_at(freq_hz, rate))
+                .sum::<f64>();
+        }
+        if self.params.index_at(BASS_CUT) > 0 {
+            tone += self.bass_cut[0]
+                .coefficients()
+                .magnitude_db_at(freq_hz, rate);
+        }
+        (self.cores[0].rt60_at(freq_hz), tone)
     }
 }
 

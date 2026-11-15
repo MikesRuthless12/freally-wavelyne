@@ -39,6 +39,9 @@ mod hosting;
 // ⛔⛔ The low-end pair — Wavelyne Sub and Wavelyne Width linked, their factory libraries and
 // Sub's live face, TASK-607, TASK-610–612.
 mod lowend_pair;
+// ⛔⛔ The faces of Wavelyne Reverb, Plate, Room and Voice Changer — their curves, the scale and
+// the impulse-file match, TASK-654.
+mod m13b_faces;
 // ⛔⛔ The titlebar's performance meter — its worker, its reading and the detail's timing,
 // TASK-638.
 mod perf;
@@ -15011,6 +15014,12 @@ fn main() {
             wave2_siren::siren_presets,
             wave2_siren::siren_preset_apply,
             wave2_siren::dispersion_curve,
+            // ⛔ TASK-654: the faces of Wavelyne Reverb, Plate, Room and Voice Changer.
+            m13b_faces::reverb_view,
+            m13b_faces::plate_view,
+            m13b_faces::room_view,
+            m13b_faces::voice_changer_scale,
+            m13b_faces::reverb_match_impulse,
             // ⛔ Wavelyne Grain Layers' layers (TASK-466).
             grain_layers::grain_layers_view,
             grain_layers::grain_layers_pick,

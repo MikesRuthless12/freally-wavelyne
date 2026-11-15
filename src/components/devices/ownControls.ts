@@ -12,6 +12,8 @@
  *   498 one band at a time.
  * - `tape`, `clipper`, `chorus`, `phaser`, `flanger`, `filter` — Phase M13's six (TASK-654), each
  *   from its layout in `flagship/`: the head, the main controls large, the detail behind tabs.
+ * - `voice_changer`, `reverb`, `plate`, `room` — TASK-654's faces (`m13b/`): the head, the main
+ *   controls large, the detail behind a tab rail, an equaliser one band at a time.
  */
 export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'grain_layers',
@@ -31,6 +33,10 @@ export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'phaser',
   'flanger',
   'filter',
+  'voice_changer',
+  'reverb',
+  'plate',
+  'room',
 ]);
 
 /**

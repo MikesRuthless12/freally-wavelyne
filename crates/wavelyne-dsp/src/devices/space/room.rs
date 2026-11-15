@@ -463,6 +463,22 @@ impl Room {
         }
         images
     }
+
+    /// ⛔ TASK-654, **what the face draws at `freq_hz`**, as the last block set the device: how
+    /// long the room rings there (s), and what its tone stages do there (dB) — the room EQ while
+    /// it is on, and a chamber's loudspeaker and microphone — `crate::devices::m13b_curves`.
+    pub(crate) fn drawn_at(&self, freq_hz: f64) -> (f64, f64) {
+        let rate = self.sample_rate;
+        let db = |filter: &Svf| filter.coefficients().magnitude_db_at(freq_hz, rate);
+        let mut tone = 0.0;
+        if self.params.on(ROOM_EQ) {
+            tone += self.room_eq[0].iter().map(db).sum::<f64>();
+        }
+        if self.params.index_at(CHAMBER) > 0 {
+            tone += self.speaker.iter().map(db).sum::<f64>() + db(&self.mic_tone[0]);
+        }
+        (self.tank.rt60_at(freq_hz), tone)
+    }
 }
 
 impl StockDevice for Room {

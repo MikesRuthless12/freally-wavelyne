@@ -398,6 +398,57 @@ impl Fdn {
         self.rt60_s
     }
 
+    /// ⛔⛔ **How long `freq_hz` rings**, in seconds — TASK-654: the decay a reverb's face draws
+    /// across frequency, read off the very filters and gains the lines run (the damping, the low
+    /// tilt, the decay-rate EQ's bands and each line's gain), never redrawn from the controls.
+    ///
+    /// ▶ Every line feeds every other, so the tail's energy is spread over the lines as their
+    /// lengths are, and a frequency loses what they all lose in a pass of each, over the time all
+    /// of them hold: the decibels the lines lose there, summed, over their lengths summed, turned
+    /// back into a time. `f64::INFINITY` where nothing is lost — frozen, or a loop that keeps all.
+    #[must_use]
+    pub fn rt60_at(&self, freq_hz: f64) -> f64 {
+        if self.frozen {
+            return f64::INFINITY;
+        }
+        let rate = self.sample_rate.max(1.0);
+        let mut lost_db = 0.0;
+        let mut held = 0.0;
+        for (index, length) in self.lengths.iter().enumerate() {
+            let mut kept_db = 0.0;
+            if self.damped {
+                kept_db += one_pole_db(self.damping_hz, freq_hz, rate);
+            }
+            // ⚠ Infinite keeps the damping alone (see `process_offsets`).
+            if !self.infinite {
+                if self.tilted {
+                    kept_db += tilt_db(
+                        self.low_corner_hz,
+                        self.low_multiplier[index],
+                        freq_hz,
+                        rate,
+                    );
+                }
+                if self.toned {
+                    for (band, filter) in self.tone[index].iter().enumerate() {
+                        if self.tone_active[band] {
+                            kept_db += filter.coefficients().magnitude_db_at(freq_hz, rate);
+                        }
+                    }
+                }
+                kept_db += 20.0 * self.feedback[index].max(1e-12).log10();
+            }
+            lost_db -= kept_db;
+            held += length.max(1.0);
+        }
+        let per_second = lost_db * rate / held;
+        if per_second <= 1e-9 {
+            f64::INFINITY
+        } else {
+            60.0 / per_second
+        }
+    }
+
     /// ⛔ **The band filters, solved per line** — see [`Self::set_decay_bands`].
     ///
     /// ⛔⛔ **And scaled back where overlapping bands would ask for a decay
@@ -1049,6 +1100,23 @@ fn one_pole_db(corner_hz: f64, freq_hz: f64, sample_rate: f64) -> f64 {
     20.0 * one_pole_gain(corner_hz, freq_hz, sample_rate)
         .max(1e-12)
         .log10()
+}
+
+/// ⛔ **What the low tilt keeps at `freq_hz`**, in decibels: `x + (m − 1)·low(x)`, the low band
+/// a [`OnePole`] at `corner_hz` — as `Fdn::process_offsets` runs it. ⚠ Complex: the low band is
+/// out of phase with the rest above its corner, so the magnitudes do not simply add.
+fn tilt_db(corner_hz: f64, multiplier: f64, freq_hz: f64, sample_rate: f64) -> f64 {
+    let nyquist = sample_rate * 0.5;
+    let corner = corner_hz.clamp(0.001, nyquist * 0.999);
+    let a = (-core::f64::consts::TAU * corner / sample_rate).exp();
+    let omega = core::f64::consts::TAU * freq_hz / sample_rate;
+    // `(1 − a)/(1 − a·e^{−jω})`, its real and imaginary parts.
+    let denominator = (a * a - 2.0 * a * omega.cos() + 1.0).max(1e-300);
+    let low_re = (1.0 - a) * (1.0 - a * omega.cos()) / denominator;
+    let low_im = -(1.0 - a) * a * omega.sin() / denominator;
+    let re = (multiplier - 1.0).mul_add(low_re, 1.0);
+    let im = (multiplier - 1.0) * low_im;
+    20.0 * re.hypot(im).max(1e-12).log10()
 }
 
 #[cfg(test)]
@@ -1829,5 +1897,67 @@ mod tests {
             }
         }
         assert_eq!(heard, vec![1_000], "the loop came round: {heard:?}");
+    }
+
+    /// ⛔ TASK-654: **the decay a face draws at a frequency is the decay the tank rings there** —
+    /// the damping, the low tilt and a decay band all in the loop.
+    ///
+    /// ⚠ **Measured against the plain tank, by a few tones.** One tone excites a handful of the
+    /// network's modes, and their beating moves a tone's T30 by a fifth either way even on a tank
+    /// whose every line decays alike (a flat 1.2 s tank read 0.96 s at 4 kHz and 1.35 s at 1 kHz).
+    /// So each frequency is read as five tones a quarter-tone apart, and what the loop's stages
+    /// add is the ratio of that reading to the plain tank's at the same five — which is what the
+    /// face's curve shows against the decay a producer set.
+    #[test]
+    fn the_decay_drawn_at_a_frequency_is_the_decay_it_rings_there() {
+        let build = |shaped: bool| {
+            let mut network = Fdn::new(RATE);
+            network.set_size(1.0);
+            network.set_decay(1.2, RATE);
+            network.set_damping(if shaped { 5_000.0 } else { RATE * 0.5 }, RATE);
+            network.set_low_decay(if shaped { 1.6 } else { 1.0 }, 250.0, RATE);
+            let mut bands = [DecayBand::default(); DECAY_BANDS];
+            if shaped {
+                bands[0] = DecayBand {
+                    shape: DecayShape::Bell,
+                    freq_hz: 2_000.0,
+                    q: 0.7,
+                    multiplier: 2.0,
+                };
+            }
+            network.set_decay_bands(&bands);
+            network
+        };
+        let read = |shaped: bool, hz: f64| -> f64 {
+            (-2..=2)
+                .map(|step| {
+                    let tone = hz * 2.0_f64.powf(f64::from(step) / 24.0);
+                    rt60_of(&band_energy(&mut build(shaped), tone, 5.0), RATE)
+                })
+                .sum::<f64>()
+                / 5.0
+        };
+        let mut seen = Vec::new();
+        for hz in [150.0, 1_000.0, 2_000.0, 8_000.0] {
+            let drawn = build(true).rt60_at(hz) / build(false).rt60_at(hz);
+            let rang = read(true, hz) / read(false, hz);
+            seen.push((hz, drawn, rang));
+        }
+        for (hz, drawn, rang) in &seen {
+            assert!(
+                (drawn - rang).abs() / rang < 0.15,
+                "{hz} Hz: drawn ×{drawn:.3} of the plain tank, rang ×{rang:.3} — all: {seen:?}"
+            );
+        }
+        // ⚠ With nothing in the loop but the gains, every frequency is the tank's own decay.
+        let mut plain = Fdn::new(RATE);
+        plain.set_decay(2.0, RATE);
+        plain.set_damping(RATE * 0.5, RATE);
+        for hz in [50.0, 1_000.0, 15_000.0] {
+            assert!((plain.rt60_at(hz) - 2.0).abs() < 1e-9, "{hz} Hz");
+        }
+        // ⛔ Frozen, nothing decays.
+        plain.set_frozen(true);
+        assert!(plain.rt60_at(1_000.0).is_infinite());
     }
 }

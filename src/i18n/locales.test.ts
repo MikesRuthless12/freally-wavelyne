@@ -150,6 +150,9 @@ const PRESERVED = new Set<string>([
   'score:listen.tuner.a4',
   'score:import.mixParts',
   'score:lessons.word.aaba',
+  // ⛔ TASK-654: the faces of Wavelyne Reverb, Plate and Room. **RT60 is the measure's own name**
+  // (the time a sound takes to fall sixty decibels), written so in every studio and every standard.
+  'm13bFaces.rt60',
   // ⛔ TASK-481: **Wavelyne Retro Record is a product name**, the same in all eighteen — the
   // panel's title, its menu item (the title and an ellipsis) and the tray icon's tooltip.
   'retro.title',
@@ -362,6 +365,10 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'lowEnd.sub1': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'lowEnd.sub2': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'controlLabels.stereo': ['de', 'id', 'it', 'nl', 'pl', 'tr'],
+  // ── The faces of Wavelyne Reverb and Room (TASK-654) ───────────────────────
+  //
+  // An equaliser's *Band* is the German studio word, as `controlLabels.band1Gain` writes it.
+  'm13bFaces.band': ['de'],
   // ── Final check's layout (TASK-437C) ─────────────────────────────────────
   //
   // "Masters" is the studio's word in French, Dutch and Brazilian Portuguese (les masters, de

@@ -86,6 +86,9 @@ pub mod launch;
 pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
 pub mod lyrics;
+/// ⛔ The faces of Wavelyne Reverb, Plate, Room and Voice Changer: their curves, the scale, the
+/// impulse-file match (TASK-654).
+pub mod m13bview;
 /// ⛔ The masking radar’s analysis side — TASK-123.
 pub mod masking;
 /// ⛔ A hardware MIDI keyboard, played and recorded — TASK-034.
