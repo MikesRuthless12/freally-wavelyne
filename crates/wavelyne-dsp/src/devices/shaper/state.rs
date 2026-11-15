@@ -285,6 +285,9 @@ pub fn encode(state: &ShaperState) -> Vec<u8> {
 pub(crate) struct CurveSet {
     /// `[kind][lane][band]`, flattened.
     drawn: Box<[Table]>,
+    /// ⛔ `[kind][lane][band]`, flattened: whether the band plays a curve somebody drew (its own or
+    /// a band below's) rather than its kind's default.
+    is_drawn: Box<[bool]>,
     /// The bank's slots.
     bank: Box<[Table]>,
 }
@@ -294,11 +297,15 @@ impl CurveSet {
     /// the audio thread.
     pub(crate) fn of(state: &ShaperState) -> Self {
         let mut drawn = vec![Table::flat(0.0); KINDS * LANES * BANDS].into_boxed_slice();
+        let mut is_drawn = vec![false; KINDS * LANES * BANDS].into_boxed_slice();
         for kind in 0..KINDS {
             for lane in 0..LANES {
                 for band in 0..BANDS {
-                    drawn[(kind * LANES + lane) * BANDS + band]
-                        .fill(&state.curve(kind, lane, band));
+                    let at = (kind * LANES + lane) * BANDS + band;
+                    drawn[at].fill(&state.curve(kind, lane, band));
+                    is_drawn[at] = state.curves[kind][lane][..=band]
+                        .iter()
+                        .any(Option::is_some);
                 }
             }
         }
@@ -308,13 +315,24 @@ impl CurveSet {
                 table.fill(&slot.curve);
             }
         }
-        Self { drawn, bank }
+        Self {
+            drawn,
+            is_drawn,
+            bank,
+        }
     }
 
     /// Kind `kind`'s lane `lane`, band `band`, as drawn.
     #[inline]
     pub(crate) fn drawn(&self, kind: usize, lane: usize, band: usize) -> &Table {
         &self.drawn[(kind * LANES + lane) * BANDS + band]
+    }
+
+    /// ⛔ Whether kind `kind`'s lane `lane`, band `band`, plays a drawn curve rather than its kind's
+    /// default ([`ShaperState::curve`]).
+    #[inline]
+    pub(crate) fn is_drawn(&self, kind: usize, lane: usize, band: usize) -> bool {
+        self.is_drawn[(kind * LANES + lane) * BANDS + band]
     }
 
     /// Bank slot `slot`.
