@@ -478,13 +478,26 @@
 /* ⛔ **A checkbox and its word, on one line** — TASK-097A's *what to write*.
  *
  * ⚠ Three of these sit inside one fieldset, so they wrap as a group rather
- * than each taking a row of its own in a narrow Settings panel. */
+ * than each taking a row of its own in a narrow Settings panel.
+ *
+ * ⛔ **Every native checkbox and radio with words sits in this class, and the
+ * box never touches its words** (the owner, 2026-11-14: *"it doesn't leave a
+ * space"*). The space is the gap alone, `--space-2`: the box's own margin is
+ * zeroed below, so WebView2 and WebKit (whose default margins differ) draw
+ * the same air. `checks.spaced.test.ts` holds both halves. */
 .wavelyne-field-inline {
   align-items: center;
   display: inline-flex;
-  gap: var(--space-1, 0.25rem);
+  gap: var(--space-2, 0.5rem);
   margin-inline-end: var(--space-2, 0.5rem);
+  min-width: 0;
   white-space: nowrap;
+}
+
+.wavelyne-field-inline > input[type='checkbox'],
+.wavelyne-field-inline > input[type='radio'] {
+  flex: none;
+  margin: 0;
 }
 
 /* ⛔ **A refusal stated before it can bite**, not an error after the fact.

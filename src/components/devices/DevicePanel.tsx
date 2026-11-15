@@ -129,6 +129,43 @@ function Control({
   );
 }
 
+/**
+ * ⛔⛔ **One cell of the generic grid: no words over a control, every knob
+ * named** (the owner, 2026-11-14, two screenshots: *"there is text over
+ * controls and other text for this app"*).
+ *
+ * ▶ A dropdown's name and its box stood side by side in one 4.5 rem column,
+ * wider than the cell, centred, so they spilled over the next cells and out
+ * past the panel's edge. A choice now takes two columns with its name stacked
+ * above its control (`devices.css`). ▶ And the knobs carried no name at all:
+ * the cell showed the readout and then the unit again. A knob's cell names it
+ * under its readout; the readout already carries the unit (§ 3.4: units are
+ * never translated, and still shown). The name is `aria-hidden` because the
+ * knob's own `aria-label` already says it to a screen reader.
+ */
+function GridCell({
+  param,
+  index,
+  onParam,
+}: {
+  readonly param: PanelParam;
+  readonly index: number;
+  readonly onParam: (index: number, value: number) => void;
+}) {
+  const label = useLabel(param);
+  const choice = param.choices.length > 0;
+  return (
+    <div className="wavelyne-device-cell" data-wide={choice ? 'true' : undefined}>
+      <Control param={param} index={index} onParam={onParam} />
+      {!choice && (
+        <span className="wavelyne-device-knob-name" aria-hidden="true">
+          {label}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function DevicePanel({
   panel,
   enabled,
@@ -216,13 +253,7 @@ export function DevicePanel({
       ) : OWN_CONTROLS.has(panel.typeId) ? null : (
         <div className="wavelyne-device-grid">
           {panel.params.map((param, index) => (
-            <div className="wavelyne-device-cell" key={param.id}>
-              <Control param={param} index={index} onParam={onParam} />
-              {/* ⚠ The unit is beside the label rather than only inside the
-                  readout, so a producer can see what a control IS without
-                  grabbing it. § 3.4: unit strings are never translated. */}
-              <span className="wavelyne-device-unit">{param.unit}</span>
-            </div>
+            <GridCell key={param.id} param={param} index={index} onParam={onParam} />
           ))}
         </div>
       )}
