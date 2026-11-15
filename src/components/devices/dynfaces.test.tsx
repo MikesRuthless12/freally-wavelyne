@@ -382,16 +382,45 @@ describe('⛔ the device now: drawn from what the engine measured, and nothing b
     expect(screen.getByTestId('transient-over').textContent).toMatch(/\+1\.2 dB/);
   });
 
-  it('the Smart Gate: the level that went in against its threshold, and what it takes', async () => {
+  it('the Smart Gate: nothing while the engine has said nothing', async () => {
     render(
       <SmartGateFace device={DEVICE} params={controls('smart_gate')} onParam={() => undefined} />,
     );
     await settle();
     expect(screen.queryByTestId('smart-gate-now')).toBeNull();
-    await hear(liveFace(0.1, 6));
-    expect(screen.getByTestId('smart-gate-input-readout').textContent).toBe('−20.0 dB');
-    expect(screen.getByTestId('smart-gate-taking').textContent).toBe('−6.0 dB');
+    expect(screen.queryByTestId('smart-gate-key-band')).toBeNull();
+  });
+
+  it('the Smart Gate: its own readings — open, its detector against both thresholds, its figures', async () => {
+    // ⛔ #51 (the gap faces/m12-b left): the Smart Gate reads out what its engine measured, in
+    // `Wavelyne Gate`'s slots, drawn by the Gate's own part — not the faces' generic level.
+    readings = [-6, -20, 1, -18, -24, 0, 0, 0];
+    render(
+      <SmartGateFace
+        device={DEVICE}
+        params={controls('smart_gate', { threshold: -40, hysteresis: 6 })}
+        onParam={() => undefined}
+      />,
+    );
+    await settle();
+    expect(callBackend).toHaveBeenCalledWith('device_readings', { device: DEVICE });
+    expect(screen.getByTestId('smart-gate-open').textContent).toBe('Open');
+    expect(screen.getByTestId('smart-gate-detector-fill').style.inlineSize).toBe('75%');
+    expect(screen.getByTestId('smart-gate-detector-threshold').style.insetInlineStart).toBe('50%');
+    expect(screen.getByTestId('smart-gate-detector-close').style.insetInlineStart).toBe('42.5%');
+    expect(screen.getByTestId('smart-gate-now-gain').textContent).toBe('−6.0 dB');
+    expect(screen.getByTestId('smart-gate-now-out').textContent).toBe('−24.0 dB');
+    await hear(liveFace());
     expect(screen.getByTestId('smart-gate-key-band')).toBeTruthy();
+  });
+
+  it('the Smart Gate closed says so', async () => {
+    readings = [-40, -55, 0, -50, -90, 0, 0, 0];
+    render(
+      <SmartGateFace device={DEVICE} params={controls('smart_gate')} onParam={() => undefined} />,
+    );
+    await settle();
+    expect(screen.getByTestId('smart-gate-open').textContent).toBe('Closed');
   });
 });
 

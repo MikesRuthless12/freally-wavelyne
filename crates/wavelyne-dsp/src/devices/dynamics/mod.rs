@@ -48,8 +48,9 @@ pub(crate) use bus_compressor::BusCompressor;
 pub use compressor::face as compressor_face;
 pub(crate) use compressor::Compressor;
 pub(crate) use de_esser::DeEsser;
-pub(crate) use gate::Gate;
 /// ⛔ Where each of Wavelyne Limiter's live readings sits (TASK-635's face).
+pub(crate) use gate::reading as gate_reading;
+pub(crate) use gate::Gate;
 pub use limiter::reading as limiter_reading;
 // ⛔ TASK-627: the one gate engine, which `Wavelyne Smart Gate` runs on too.
 #[cfg(test)]

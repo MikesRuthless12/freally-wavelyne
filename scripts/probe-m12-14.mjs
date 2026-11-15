@@ -422,8 +422,13 @@ const DEVICES = [
     name: 'Wavelyne Smart Gate',
     phase: 'm12',
     prefix: 'smart-gate-param-',
-    live: [{ id: 'smart-gate-readouts' }],
-    pictures: ['smart-gate-input'],
+    // ⛔ #51: its own readings, drawn by the Gate's part (`GateNow`) — the same ids under its stem.
+    live: [
+      { id: 'smart-gate-detector-readout' },
+      { id: 'smart-gate-now-in' },
+      { id: 'smart-gate-now-out' },
+    ],
+    pictures: ['smart-gate-detector'],
   },
   { type: 'utility', key: 'utility', name: 'Wavelyne Utility', phase: 'm12' },
   {
