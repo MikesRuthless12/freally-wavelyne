@@ -59,4 +59,48 @@ strength: number, } | { "do": "mutate",
 /**
  * Which pattern.
  */
-pattern: number, };
+pattern: number, } | { "do": "mixer", 
+/**
+ * Which lane.
+ */
+lane: number, 
+/**
+ * Which of the seven, in `stutter_face::mixer`'s order.
+ */
+field: number, 
+/**
+ * Its new value.
+ */
+value: number, } | { "do": "lock", 
+/**
+ * Which pattern.
+ */
+pattern: number, 
+/**
+ * Which lane.
+ */
+lane: number, 
+/**
+ * Which step.
+ */
+step: number, 
+/**
+ * Which of the lane's controls.
+ */
+slot: number, 
+/**
+ * The value it holds.
+ */
+value: number, } | { "do": "unlock", 
+/**
+ * Which pattern.
+ */
+pattern: number, 
+/**
+ * Which lane.
+ */
+lane: number, 
+/**
+ * Which step.
+ */
+step: number, };

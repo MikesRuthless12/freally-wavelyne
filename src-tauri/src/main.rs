@@ -14985,6 +14985,10 @@ fn main() {
             // ⛔ Wavelyne Stutter's bank and the editor's moves (TASK-654).
             m13c_faces::stutter_grid,
             m13c_faces::stutter_edit,
+            m13c_faces::lo_fi_modules,
+            m13c_faces::lo_fi_edit,
+            m13c_faces::pitch_delay_morph,
+            m13c_faces::pitch_delay_edit,
             // ⛔ Wavelyne Grain Layers' layers (TASK-466).
             grain_layers::grain_layers_view,
             grain_layers::grain_layers_pick,

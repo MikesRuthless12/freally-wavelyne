@@ -7548,18 +7548,31 @@ fn stutter_bank() -> Vec<u8> {
         }
     }
     out.extend((0_u8..19).collect::<Vec<u8>>());
-    for _ in 0..19 {
-        out.push(1);
-        for value in [1_000.0_f32, 0.707, 1.0, 0.0, 1.0] {
+    // ⛔ TASK-654's seams: every lane's mixer as the face can set it — each filter, a pan, a level
+    // up to double, and each timing (even, triplet, dotted, free).
+    for lane in 0_u8..19 {
+        out.push(lane % 5);
+        let pan = f32::from(lane % 3) - 1.0;
+        let volume = f32::from(lane % 3) * 0.5 + 0.5;
+        for value in [1_000.0_f32, 0.707, 1.0, pan, volume] {
             out.extend_from_slice(&value.to_le_bytes());
         }
-        out.push(0);
+        out.push(lane % 4);
     }
     out.extend_from_slice(&1_u16.to_le_bytes());
     out.extend_from_slice(&[0, 18, 0, 0, 6]);
     for value in [0.5_f32, 0.5, 2.0] {
         out.extend_from_slice(&value.to_le_bytes());
     }
+    out
+}
+
+/// ⛔ `Wavelyne Lo-Fi`'s own data blob (`LFS1`) as its face writes it (TASK-654's seams): the
+/// five movable modules in another order (Crush, Drift, Grit, Ambience, Loss) and three locked.
+fn lo_fi_order() -> Vec<u8> {
+    let mut out = b"LFS1".to_vec();
+    out.extend_from_slice(&[2, 0, 1, 3, 4]);
+    out.push(0b10_0101);
     out
 }
 
@@ -7751,7 +7764,7 @@ fn m13_pitch_delay_lo_fi_and_stutter_allocate_nothing_on_their_own_paths() {
     ];
     let states = [
         ("pitch_delay", Some(pitch_delay_morph()), pitch_steps),
-        ("lo_fi", None, lo_fi_steps.as_slice()),
+        ("lo_fi", Some(lo_fi_order()), lo_fi_steps.as_slice()),
         ("stutter", Some(stutter_bank()), stutter_steps),
     ];
     for (type_id, state, steps) in states {
