@@ -356,10 +356,15 @@
   flex: 1 1 320px;
 }
 
-.wavelyne-wt-lfo-draw {
-  display: flex;
-  align-items: flex-start;
+/* The table editor's three ways in (draw, formula, harmonics) and a motion page: each a stack
+   of its controls and its pad. */
+.wavelyne-wt-draw,
+.wavelyne-wt-formula,
+.wavelyne-wt-harmonics,
+.wavelyne-wt-page {
+  display: grid;
   gap: 8px;
+  min-inline-size: 0;
 }
 
 .wavelyne-wt-point {
@@ -482,12 +487,21 @@
   cursor: grab;
 }
 
-.wavelyne-wt-chip:hover {
+.wavelyne-wt-chip:hover:not(:disabled) {
   color: var(--color-text);
   border-color: var(--color-ctl-line-hover);
 }
 
-.wavelyne-wt-chip[data-dragging='true'] {
+/* A source's name on its chip: one line, cut short rather than widening the dock. */
+.wavelyne-wt-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ⚠ Dragging outranks hover: the same suffix, so the green edge holds under the pointer. */
+.wavelyne-wt-chip[data-dragging='true'],
+.wavelyne-wt-chip[data-dragging='true']:hover:not(:disabled) {
   cursor: grabbing;
   border-color: var(--color-primary-ink);
 }
@@ -534,7 +548,7 @@
   cursor: pointer;
 }
 
-.wavelyne-wt-step:hover {
+.wavelyne-wt-step:hover:not(:disabled) {
   border-color: var(--color-text);
 }
 
@@ -794,12 +808,13 @@
   block-size: 100%;
 }
 
-.wavelyne-wt-strip-frame:hover {
+.wavelyne-wt-strip-frame:hover:not(:disabled) {
   border-color: var(--color-display-label);
 }
 
 /* ⚠ The frame being edited: a solid edge in the display's ink (a choice, not a toggle). */
-.wavelyne-wt-strip-frame[aria-current='true'] {
+.wavelyne-wt-strip-frame[aria-current='true'],
+.wavelyne-wt-strip-frame[aria-current='true']:hover:not(:disabled) {
   border-color: var(--color-display-ink);
 }
 
@@ -1036,7 +1051,7 @@
   cursor: pointer;
 }
 
-.wavelyne-wt-disclosure:hover {
+.wavelyne-wt-disclosure:hover:not(:disabled) {
   border-color: var(--color-ctl-line-hover);
 }
 

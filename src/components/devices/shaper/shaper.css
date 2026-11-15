@@ -211,12 +211,13 @@
   content: '';
 }
 
-/* A bend's handle: a small diamond, by its shape. */
+/* A bend's handle: a small diamond, by its shape — its square turned and scaled to the same
+   diagonal, never a clip (the one wipe is motion.css's, § F-22). */
 .wavelyne-shaper-bend::after {
   position: absolute;
   inset: 6px;
   background: var(--color-display-label);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  transform: rotate(45deg) scale(0.7071);
   content: '';
 }
 
