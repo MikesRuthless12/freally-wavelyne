@@ -145,7 +145,13 @@ pub fn space_curves(
             rate,
             Plate::drawn_at,
         )),
-        "room" => Some(curves_of(Room::new(spec), values, freqs, rate, Room::drawn_at)),
+        "room" => Some(curves_of(
+            Room::new(spec),
+            values,
+            freqs,
+            rate,
+            Room::drawn_at,
+        )),
         _ => None,
     }
 }
@@ -248,8 +254,8 @@ mod tests {
     #[test]
     fn the_reverbs_tone_curve_is_its_post_eq() {
         let mut values = defaults("reverb");
-        let flat = space_curves("reverb", &values, &[100.0, 1_000.0, 10_000.0], RATE)
-            .expect("a reverb");
+        let flat =
+            space_curves("reverb", &values, &[100.0, 1_000.0, 10_000.0], RATE).expect("a reverb");
         assert!(flat.tone_db.iter().all(|db| db.abs() < 1e-9), "{flat:?}");
         values[index("reverb", "band3_shape")] = 1.0;
         values[index("reverb", "band3_frequency")] = 1_000.0;
@@ -300,7 +306,10 @@ mod tests {
         let on = space_curves("room", &values, &[60.0, 5_000.0], RATE).expect("a room");
         assert!(on.tone_db[0] < -20.0, "{on:?}");
         assert!(on.tone_db[1].abs() < 1.0, "{on:?}");
-        assert!(on.decay_s.iter().all(|s| *s > 0.1 && s.is_finite()), "{on:?}");
+        assert!(
+            on.decay_s.iter().all(|s| *s > 0.1 && s.is_finite()),
+            "{on:?}"
+        );
         values[index("room", "room_eq")] = 0.0;
         values[index("room", "chamber")] = 1.0;
         let chamber = space_curves("room", &values, &[60.0], RATE).expect("a room");
@@ -335,11 +344,23 @@ mod tests {
     fn every_reading_sits_where_its_face_reads_it() {
         let mut reverb = built("reverb", &[("decay", 3.0), ("mode", 5.0), ("era", 2.0)]);
         let read = read_after(reverb.as_mut(), 0.5);
-        assert!((read[readings::reverb::RT60] - 3.0).abs() < 1e-3, "{read:?}");
-        assert!((read[readings::reverb::IN_PEAK] - 0.5).abs() < 1e-6, "{read:?}");
-        assert!((read[readings::reverb::MODE] - 5.0).abs() < 1e-6, "{read:?}");
+        assert!(
+            (read[readings::reverb::RT60] - 3.0).abs() < 1e-3,
+            "{read:?}"
+        );
+        assert!(
+            (read[readings::reverb::IN_PEAK] - 0.5).abs() < 1e-6,
+            "{read:?}"
+        );
+        assert!(
+            (read[readings::reverb::MODE] - 5.0).abs() < 1e-6,
+            "{read:?}"
+        );
         assert!((read[readings::reverb::ERA] - 2.0).abs() < 1e-6, "{read:?}");
-        assert!(read[readings::reverb::DYNAMICS_DB].abs() < 1e-6, "nothing is taken: {read:?}");
+        assert!(
+            read[readings::reverb::DYNAMICS_DB].abs() < 1e-6,
+            "nothing is taken: {read:?}"
+        );
 
         let mut plate = built("plate", &[("decay", 4.0)]);
         let read = read_after(plate.as_mut(), 0.25);
@@ -349,14 +370,23 @@ mod tests {
 
         let mut room = built("room", &[("decay", 1.5)]);
         let read = read_after(room.as_mut(), 1.5);
-        assert!((read[readings::room::IN_PEAK] - 1.5).abs() < 1e-6, "{read:?}");
-        assert!((read[readings::room::IN_CLIP] - 1.0).abs() < 1e-6, "{read:?}");
+        assert!(
+            (read[readings::room::IN_PEAK] - 1.5).abs() < 1e-6,
+            "{read:?}"
+        );
+        assert!(
+            (read[readings::room::IN_CLIP] - 1.0).abs() < 1e-6,
+            "{read:?}"
+        );
         assert!((read[readings::room::RT60] - 1.5).abs() < 1e-3, "{read:?}");
 
         let mut voice = built("voice_changer", &[]);
         let read = read_after(voice.as_mut(), 0.1);
         assert!(read[readings::voice_changer::LATENCY_MS] > 1.0, "{read:?}");
-        assert!((read[readings::voice_changer::KEY] + 1.0).abs() < 1e-6, "no key: {read:?}");
+        assert!(
+            (read[readings::voice_changer::KEY] + 1.0).abs() < 1e-6,
+            "no key: {read:?}"
+        );
     }
 
     #[test]
@@ -368,6 +398,9 @@ mod tests {
             [true, false, true, false, true, true, false, true, false, true, false, true]
         );
         assert_eq!(voice_changer_scale(9, 1), major);
-        assert!(voice_changer_scale(4, 7).iter().all(|class| *class), "chromatic");
+        assert!(
+            voice_changer_scale(4, 7).iter().all(|class| *class),
+            "chromatic"
+        );
     }
 }

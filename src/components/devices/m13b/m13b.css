@@ -1,0 +1,207 @@
+/*
+ * ⛔ The faces of Wavelyne Voice Changer, Reverb, Plate and Room — TASK-654. THE LAYOUT PASS's look
+ * (direction C, Hardware Modern): the head's switches and choices, the main knobs large, the live
+ * figures in a display strip, each picture in a recessed display window, the detail behind the kit's
+ * tab rail. ⚠ A frequency axis runs low to high and a trace's time runs left to right in every
+ * language, as the roll's time axis does; everything else is logical, so Arabic reads right to left.
+ * ⛔ Lines differ by shape (dashed, solid) as well as ink, never by colour alone. ⛔ Every colour is a
+ * theme's token; no cursor is named (the arrow and the hand are the fleet's).
+ */
+.wavelyne-m13b-face {
+  display: grid;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-m13b-head,
+.wavelyne-m13b-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.wavelyne-m13b-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-m13b-switch {
+  align-items: center;
+}
+
+.wavelyne-m13b-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wavelyne-m13b-lights {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wavelyne-m13b-curves {
+  display: grid;
+  gap: 8px;
+  inline-size: min(100%, 360px);
+}
+
+.wavelyne-m13b-plot {
+  display: grid;
+  gap: 4px;
+}
+
+.wavelyne-m13b-plot svg,
+.wavelyne-m13b-trace {
+  direction: ltr;
+  inline-size: 100%;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-m13b-plot svg {
+  block-size: 84px;
+}
+
+.wavelyne-m13b-plot + .wavelyne-m13b-plot svg {
+  block-size: 60px;
+}
+
+.wavelyne-m13b-trace {
+  inline-size: min(100%, 360px);
+  block-size: 104px;
+}
+
+.wavelyne-m13b-grid {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  opacity: 0.35;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-m13b-grid[data-kind='unity'] {
+  opacity: 0.7;
+}
+
+.wavelyne-m13b-line {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⚠ What never dies, and the voice as it came in: dashed, so the shape says it. */
+.wavelyne-m13b-line[data-kind='held'],
+.wavelyne-m13b-line[data-kind='heard'] {
+  stroke-dasharray: 4 3;
+}
+
+.wavelyne-m13b-line[data-kind='heard'] {
+  stroke: var(--color-display-label);
+  stroke-width: 1.5;
+}
+
+/* The scale's rows behind the trace, while Snap to Scale holds the voice to them. */
+.wavelyne-m13b-row {
+  fill: var(--color-display-ink);
+  opacity: 0.12;
+}
+
+.wavelyne-m13b-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.wavelyne-m13b-keys {
+  direction: ltr;
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-m13b-key {
+  display: grid;
+  place-items: end center;
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 30px;
+  padding-block-end: 2px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 3px;
+  background: var(--color-well);
+  color: var(--color-text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⚠ A key the scale keeps: its name in full ink and a stronger edge — shape and words, not hue alone. */
+.wavelyne-m13b-key[data-kept='true'] {
+  border-color: var(--color-text-2);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* ⛔ The note being sung, lit — the measurement, as a display lights it. */
+.wavelyne-m13b-key[data-sung='true'] {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* ⛔ The detail: the kit's tab rail down the start side, the chosen section beside it. */
+.wavelyne-m13b-rail {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.wavelyne-m13b-section {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.wavelyne-m13b-match {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.wavelyne-m13b-note,
+.wavelyne-m13b-said {
+  margin: 0;
+  max-inline-size: 40em;
+  font-size: 12px;
+}
+
+.wavelyne-m13b-note {
+  color: var(--color-text-2);
+}
+
+.wavelyne-m13b-said {
+  color: var(--color-text);
+}
+
+.wavelyne-m13b-said[data-ok='false'] {
+  color: var(--color-error);
+}
