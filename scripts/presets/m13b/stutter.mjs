@@ -618,17 +618,16 @@ const FILTERS = laneFamily(
       'Thin Eighths',
     ],
     ['Fill', { lane_filter_type: 1, lane_cutoff: 2500, lane_resonance: 80 }, 'Screaming Fill'],
-    ['Backbeat', { vowel: 0, vowel_blend: 100 }, 'Vowel Ah Backbeat', { volume: 0.4 }],
-    ['Second Half', { vowel: 3, vowel_blend: 100 }, 'Vowel Oh Second Half', { volume: 0.2 }],
-    ['Offbeats', { vowel: 2, vowel_blend: 80 }, 'Vowel Ee Offbeats', { volume: 0.4 }],
-    ['Syncopated', { vowel: 4, vowel_blend: 100 }, 'Vowel Oo Syncopated', { volume: 0.35 }],
+    ['Backbeat', { vowel: 0, vowel_blend: 100 }, 'Vowel Ah Backbeat'],
+    ['Second Half', { vowel: 3, vowel_blend: 100 }, 'Vowel Oh Second Half'],
+    ['Offbeats', { vowel: 2, vowel_blend: 80 }, 'Vowel Ee Offbeats'],
+    ['Syncopated', { vowel: 4, vowel_blend: 100 }, 'Vowel Oo Syncopated'],
     [
       'Whole Bar',
       { vowel: 8, vowel_blend: 60, lane_filter_type: 0, lane_cutoff: 2000 },
       'Talking Bar',
-      { volume: 0.5 },
     ],
-    ['Last Beat', { vowel: 6, vowel_blend: 100 }, 'Vowel Aw Last Beat', { volume: 0.4 }],
+    ['Last Beat', { vowel: 6, vowel_blend: 100 }, 'Vowel Aw Last Beat'],
   ],
 );
 
@@ -769,39 +768,38 @@ const SPECTRALS = laneFamily(
   [
     [
       'Backbeat',
-      { spectral_lines: 8, spectral_time: 400, spectral_feedback: 0 },
+      { spectral_lines: 8, spectral_time: 400, spectral_feedback: 50 },
       'Rising Backbeat',
-      { volume: 0.1 },
     ],
     [
       'Second Half',
-      { spectral_lines: 16, spectral_time: 800, spectral_feedback: 5, spectral_spread: 1 },
+      { spectral_lines: 16, spectral_time: 800, spectral_feedback: 70, spectral_spread: 1 },
       'Falling Half',
-      { volume: 0.1 },
     ],
     [
       'Last Beat',
-      { spectral_lines: 32, spectral_time: 300, spectral_feedback: 0, spectral_spread: 2 },
+      { spectral_lines: 32, spectral_time: 300, spectral_feedback: 60, spectral_spread: 2 },
       'Scattered Last Beat',
-      { volume: 0.1 },
+    ],
+    [
+      'Offbeats',
+      { spectral_lines: 4, spectral_time: 120, spectral_feedback: 30 },
+      'Sparse Offbeats',
     ],
     [
       'Fill',
-      { spectral_lines: 24, spectral_time: 1500, spectral_feedback: 10, spectral_spread: 2 },
+      { spectral_lines: 24, spectral_time: 1500, spectral_feedback: 85, spectral_spread: 2 },
       'Cloud Fill',
-      { volume: 0.1 },
     ],
     [
       'Whole Bar',
-      { spectral_lines: 12, spectral_time: 200, spectral_feedback: 0, spectral_spread: 1 },
+      { spectral_lines: 12, spectral_time: 200, spectral_feedback: 40, spectral_spread: 1 },
       'Smear Bar',
-      { volume: 0.1 },
     ],
     [
       'Syncopated',
-      { spectral_lines: 6, spectral_time: 60, spectral_feedback: 0 },
+      { spectral_lines: 6, spectral_time: 60, spectral_feedback: 20 },
       'Syncopated Glints',
-      { volume: 0.1 },
     ],
   ],
 );
@@ -907,9 +905,8 @@ const COMBOS = [
     'Ambient Shimmer Breaks',
     ['ambient', 'idm'],
     'shimmering',
-    { spectral_lines: 16, spectral_feedback: 0, reverb_size: 50, reverb_decay: 8 },
+    { spectral_lines: 16, spectral_feedback: 80, reverb_size: 50, reverb_decay: 8 },
     { spectral: '--------x=======', reverb: '------------x===' },
-    { spectral: { volume: 0.1 } },
   ],
   [
     'Pop Vocal Chop Fill',
@@ -1058,9 +1055,8 @@ const COMBOS = [
     'Spectral Stutter Rain',
     ['idm', 'ambient'],
     'glittering',
-    { spectral_lines: 24, spectral_time: 90, spectral_feedback: 0, repeat_size: D['1/32T'] },
+    { spectral_lines: 24, spectral_time: 90, spectral_feedback: 50, repeat_size: D['1/32T'] },
     { spectral: 'x-x-x-x-x-x-x-x-', repeat: '----x=------x=--' },
-    { spectral: { volume: 0.1 } },
   ],
   [
     'Trap Snare Riser',
@@ -1418,11 +1414,7 @@ const MORE_SINGLES = [
     [MIX, SWING, OUT],
     set,
     { [lane]: PLACES[place] },
-    lane === 'distortion'
-      ? { mixers: { distortion: madeUp(set.distortion_drive) } }
-      : lane === 'filter' && set.vowel_blend
-        ? { mixers: { filter: { volume: 0.4 } } }
-        : {},
+    lane === 'distortion' ? { mixers: { distortion: madeUp(set.distortion_drive) } } : {},
   ),
 );
 
@@ -1570,8 +1562,11 @@ function layered() {
  * Each is named with the preset it sat closest to (`dry` where that was the device doing nothing).
  */
 const LEAST_DISTINCT = [
-  ['Spectral Syncopated Glints', 'Spectral Scattered Last Beat'],
   ['Backward Roll', 'Accelerating Roll'],
+  // ⚠ Measured again once the spectral lane's feedback and the vowels' level were fixed (TASK-653's
+  // faults): the lane's presets back at the feedback they were composed with, and two over.
+  ['Spectral Sparse Offbeats', 'Spectral Scattered Last Beat'],
+  ['Spectral Cloud Fill', 'Echo Throw Last Beat'],
 ];
 
 const PRESETS = [

@@ -3797,20 +3797,6 @@ volume_smoothing = 0.0
 volume_trim = 1.5
 
 [[preset]]
-name = "Gentle Pulse Wash"
-tags = { type = ["tremolo", "free"], genre = ["soul", "gospel"], character = ["wobbly"] }
-macros = [{ label = "Rate", param = "volume_rate" }, { label = "Depth", param = "volume_depth" }, { label = "Amount", param = "master_mix" }]
-provenance = "code:wavelyne-authored"
-state = "eyJ2ZXJzaW9uIjoxLCJjdXJ2ZXMiOnsidm9sdW1lIjp7ImEiOlt7InBvaW50cyI6W3sieCI6MCwieSI6MC41LCJ0ZW5zaW9uIjowLCJzZWdtZW50IjoiY3VydmUifSx7IngiOjAuMjUsInkiOjEsInRlbnNpb24iOjAsInNlZ21lbnQiOiJzQ3VydmUifSx7IngiOjAuNzUsInkiOjAsInRlbnNpb24iOjAsInNlZ21lbnQiOiJzQ3VydmUifSx7IngiOjEsInkiOjAuNSwidGVuc2lvbiI6MCwic2VnbWVudCI6InNDdXJ2ZSJ9XX1dLCJiIjpbXX19fQ=="
-[preset.set]
-volume_on = 1.0
-volume_sync = 0.0
-volume_rate = 2.4
-volume_depth = 35.0
-volume_smoothing = 0.0
-volume_trim = 1.6
-
-[[preset]]
 name = "Ring Tremolo Sub"
 tags = { type = ["tremolo", "free"], genre = ["rock", "blues"], character = ["vintage"] }
 macros = [{ label = "Rate", param = "volume_rate" }, { label = "Depth", param = "volume_depth" }, { label = "Amount", param = "master_mix" }]
@@ -6070,7 +6056,41 @@ time_fade = 4.0
 time_quality = 1.0
 half_time = 3.0
 half_time_fade = 3.0
-output = 5.0
+output = 4.1
+
+[[preset]]
+name = "Half Time Fade In Bar"
+tags = { type = ["half time", "time"], genre = ["future bass", "edm"], character = ["dragging"] }
+macros = [{ label = "Mix", param = "time_mix" }, { label = "Half Time", param = "half_time" }, { label = "Amount", param = "master_mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+volume_on = 0.0
+time_on = 1.0
+time_sync = 22.0
+time_depth = 100.0
+time_range = 0.0
+time_fade = 4.0
+time_quality = 1.0
+half_time = 1.0
+half_time_fade = 3.0
+output = 2.3
+
+[[preset]]
+name = "Half Time Two Bar Glide"
+tags = { type = ["half time", "time"], genre = ["trap", "dubstep"], character = ["slowed"] }
+macros = [{ label = "Mix", param = "time_mix" }, { label = "Half Time", param = "half_time" }, { label = "Amount", param = "master_mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+volume_on = 0.0
+time_on = 1.0
+time_sync = 22.0
+time_depth = 100.0
+time_range = 0.0
+time_fade = 4.0
+time_quality = 1.0
+half_time = 1.0
+half_time_fade = 4.0
+output = 1.7
 
 [[preset]]
 name = "Snare Body Layer"
@@ -11310,24 +11330,6 @@ comb_range = 100.0
 comb_feedback = 75.0
 comb_spread = 7.0
 output = 1.4
-
-[[preset]]
-name = "Inverted Flanger Eighth Swirl"
-tags = { type = ["comb", "flanger"], genre = ["trance", "progressive"], character = ["rising"] }
-macros = [{ label = "Feedback", param = "comb_feedback" }, { label = "Depth", param = "comb_depth" }, { label = "Mix", param = "comb_mix" }]
-provenance = "code:wavelyne-authored"
-state = "eyJ2ZXJzaW9uIjoxLCJjdXJ2ZXMiOnsiY29tYiI6eyJhIjpbeyJwb2ludHMiOlt7IngiOjAsInkiOjAuNSwidGVuc2lvbiI6MCwic2VnbWVudCI6ImN1cnZlIn0seyJ4IjowLjI1LCJ5IjoxLCJ0ZW5zaW9uIjowLCJzZWdtZW50Ijoic0N1cnZlIn0seyJ4IjowLjc1LCJ5IjowLCJ0ZW5zaW9uIjowLCJzZWdtZW50Ijoic0N1cnZlIn0seyJ4IjoxLCJ5IjowLjUsInRlbnNpb24iOjAsInNlZ21lbnQiOiJzQ3VydmUifV19XSwiYiI6W3sicG9pbnRzIjpbeyJ4IjowLCJ5IjowLjYsInRlbnNpb24iOjAsInNlZ21lbnQiOiJjdXJ2ZSJ9LHsieCI6MSwieSI6MC42LCJ0ZW5zaW9uIjowLCJzZWdtZW50IjoiY3VydmUifV19XX19fQ=="
-[preset.set]
-volume_on = 0.0
-comb_on = 1.0
-comb_sync = 13.0
-comb_depth = 100.0
-comb_mix = 50.0
-comb_mode = 1.0
-comb_range = 70.0
-comb_feedback = 40.0
-comb_spread = 0.0
-output = 1.2
 
 [[preset]]
 name = "Two Notch Phaser Eighth Swirl"
