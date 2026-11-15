@@ -1,0 +1,3052 @@
+{
+ "Clean Floor": {
+  "level": -12.2,
+  "limit": null
+ },
+ "Round Low": {
+  "level": -9.4,
+  "limit": null
+ },
+ "Warm Sub Glide": {
+  "level": -16.4,
+  "limit": null
+ },
+ "Sub Pressure": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Octave Floor": {
+  "level": -13.5,
+  "limit": null
+ },
+ "Square Under": {
+  "level": -8.6,
+  "limit": null
+ },
+ "Clicked Sub": {
+  "level": -12.2,
+  "limit": null
+ },
+ "Saturated Sub": {
+  "level": -13.1,
+  "limit": null
+ },
+ "Dub Pressure": {
+  "level": -10.4,
+  "limit": null
+ },
+ "Thud Sub": {
+  "level": -12.2,
+  "limit": null
+ },
+ "Hollow Sub": {
+  "level": -10.7,
+  "limit": null
+ },
+ "Tape Sub": {
+  "level": -14,
+  "limit": null
+ },
+ "Folded Floor": {
+  "level": -12,
+  "limit": null
+ },
+ "Felt Sub": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Rounded Square Sub": {
+  "level": -13.1,
+  "limit": null
+ },
+ "Long Boom": {
+  "level": -11.3,
+  "limit": null
+ },
+ "Hard Knock 808": {
+  "level": -10.6,
+  "limit": null
+ },
+ "Tape Boom": {
+  "level": -10.9,
+  "limit": null
+ },
+ "Folded Boom": {
+  "level": -9.3,
+  "limit": null
+ },
+ "Gritty Slide": {
+  "level": -8.2,
+  "limit": null
+ },
+ "Short Punch 808": {
+  "level": -11.1,
+  "limit": null
+ },
+ "Velvet Boom": {
+  "level": -9.2,
+  "limit": null
+ },
+ "Diode Boom": {
+  "level": -6.4,
+  "limit": null
+ },
+ "Lopsided Boom": {
+  "level": -7.7,
+  "limit": null
+ },
+ "Octave Boom": {
+  "level": -11.9,
+  "limit": null
+ },
+ "Drive Boom": {
+  "level": -10.9,
+  "limit": null
+ },
+ "Glide Monster": {
+  "level": -11,
+  "limit": null
+ },
+ "Soft Boom": {
+  "level": -7.7,
+  "limit": null
+ },
+ "Rattle Boom": {
+  "level": -2.8,
+  "limit": null
+ },
+ "Punch Tail 808": {
+  "level": -9.6,
+  "limit": null
+ },
+ "Cloud Boom": {
+  "level": -11.4,
+  "limit": null
+ },
+ "Square Boom": {
+  "level": -9,
+  "limit": null
+ },
+ "Zero Boom": {
+  "level": -7,
+  "limit": null
+ },
+ "Classic Reese": {
+  "level": -8.8,
+  "limit": null
+ },
+ "Dark Reese": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Phased Reese": {
+  "level": -8.4,
+  "limit": null
+ },
+ "Grit Reese": {
+  "level": -7.8,
+  "limit": null
+ },
+ "Hollow Reese": {
+  "level": -9.3,
+  "limit": null
+ },
+ "Comb Reese": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Wide Reese": {
+  "level": -9,
+  "limit": null
+ },
+ "Narrow Reese": {
+  "level": -9.4,
+  "limit": null
+ },
+ "Ice Reese": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Tar Reese": {
+  "level": -7.2,
+  "limit": null
+ },
+ "Choral Reese": {
+  "level": -8.8,
+  "limit": null
+ },
+ "Resonant Reese": {
+  "level": -8.6,
+  "limit": null
+ },
+ "Undertow Reese": {
+  "level": -7.5,
+  "limit": null
+ },
+ "Brass Reese": {
+  "level": -9.2,
+  "limit": null
+ },
+ "Fog Reese": {
+  "level": -9.6,
+  "limit": null
+ },
+ "Pinpoint Reese": {
+  "level": -8.8,
+  "limit": null
+ },
+ "Slate Reese": {
+  "level": -8.5,
+  "limit": null
+ },
+ "Sour Reese": {
+  "level": -8.9,
+  "limit": null
+ },
+ "Quarter Wub": {
+  "level": -9.3,
+  "limit": null
+ },
+ "Eighth Wub": {
+  "level": -8.2,
+  "limit": null
+ },
+ "Triplet Talker": {
+  "level": -8.9,
+  "limit": null
+ },
+ "Vowel Throb": {
+  "level": -8,
+  "limit": null
+ },
+ "Half Time Throb": {
+  "level": -7.7,
+  "limit": null
+ },
+ "Sixteenth Chatter": {
+  "level": -7.9,
+  "limit": null
+ },
+ "Dotted Wub": {
+  "level": -9.4,
+  "limit": null
+ },
+ "Squelch Throb": {
+  "level": -7.9,
+  "limit": null
+ },
+ "Formant Wub": {
+  "level": -9.1,
+  "limit": null
+ },
+ "Dual Band Wub": {
+  "level": -8.2,
+  "limit": null
+ },
+ "Slow Swell Wub": {
+  "level": -9.2,
+  "limit": null
+ },
+ "Wah Bass": {
+  "level": -11,
+  "limit": null
+ },
+ "Warp Wub": {
+  "level": -9.4,
+  "limit": null
+ },
+ "Comb Wub": {
+  "level": -8.2,
+  "limit": null
+ },
+ "Bounce Wub": {
+  "level": -9.4,
+  "limit": null
+ },
+ "Throat Growl": {
+  "level": -10,
+  "limit": null
+ },
+ "Iron Growl": {
+  "level": -8.1,
+  "limit": null
+ },
+ "Chew Growl": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Saw Throat": {
+  "level": -8.3,
+  "limit": null
+ },
+ "Spit Growl": {
+  "level": -9.2,
+  "limit": null
+ },
+ "Howl Growl": {
+  "level": -7.9,
+  "limit": null
+ },
+ "Folded Growl": {
+  "level": -10,
+  "limit": null
+ },
+ "Trench Growl": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Wasp Growl": {
+  "level": -8.2,
+  "limit": null
+ },
+ "Murk Growl": {
+  "level": -8.2,
+  "limit": null
+ },
+ "Bark Growl": {
+  "level": -11.2,
+  "limit": null
+ },
+ "Ripsaw Growl": {
+  "level": -8.1,
+  "limit": null
+ },
+ "Sermon Growl": {
+  "level": -7.7,
+  "limit": null
+ },
+ "Steel Growl": {
+  "level": -15.2,
+  "limit": null
+ },
+ "Flint Growl": {
+  "level": -8.7,
+  "limit": null
+ },
+ "Brine Growl": {
+  "level": -9.1,
+  "limit": null
+ },
+ "Squall Growl": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Collapse Growl": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Engine Growl": {
+  "level": -7.4,
+  "limit": null
+ },
+ "Velcro Growl": {
+  "level": -7.7,
+  "limit": null
+ },
+ "Rubber Pluck Bass": {
+  "level": -4.2,
+  "limit": null
+ },
+ "Saw Pluck Bass": {
+  "level": -2,
+  "limit": null
+ },
+ "Deep House Pluck": {
+  "level": -4.3,
+  "limit": null
+ },
+ "Garage Pluck": {
+  "level": -0.6,
+  "limit": null
+ },
+ "Knock Pluck": {
+  "level": 0,
+  "limit": 2.8
+ },
+ "Disco Octave Pluck": {
+  "level": -6.3,
+  "limit": null
+ },
+ "Muted Pluck Bass": {
+  "level": -1.1,
+  "limit": null
+ },
+ "Pulse Pluck Bass": {
+  "level": 0,
+  "limit": 0.3
+ },
+ "Wooden Pluck Bass": {
+  "level": -3.1,
+  "limit": null
+ },
+ "Fat Pluck Bass": {
+  "level": -0.2,
+  "limit": null
+ },
+ "Glass Pluck Bass": {
+  "level": -4,
+  "limit": null
+ },
+ "Drip Pluck Bass": {
+  "level": 0,
+  "limit": 1.5
+ },
+ "Acid Line": {
+  "level": 0,
+  "limit": 15.7
+ },
+ "Square Acid": {
+  "level": 0,
+  "limit": 15.7
+ },
+ "Ladder Squelch": {
+  "level": 5.9,
+  "limit": null
+ },
+ "Rubber Acid": {
+  "level": 0,
+  "limit": 20.7
+ },
+ "Screaming Acid": {
+  "level": 0,
+  "limit": 10.4
+ },
+ "Soft Acid": {
+  "level": 0.6,
+  "limit": null
+ },
+ "Acid Bend": {
+  "level": 0,
+  "limit": 18.5
+ },
+ "Bubble Acid": {
+  "level": 8.6,
+  "limit": null
+ },
+ "Distorted Acid": {
+  "level": -6.1,
+  "limit": null
+ },
+ "Glass Acid": {
+  "level": 0,
+  "limit": 20.4
+ },
+ "Tine Bass": {
+  "level": -10.2,
+  "limit": null
+ },
+ "Bell Bass": {
+  "level": -13,
+  "limit": null
+ },
+ "Clang Bass": {
+  "level": -11.2,
+  "limit": null
+ },
+ "Glass FM Bass": {
+  "level": -12.6,
+  "limit": null
+ },
+ "Wire Bass": {
+  "level": -11.5,
+  "limit": null
+ },
+ "Chrome Bass": {
+  "level": -13.4,
+  "limit": null
+ },
+ "Ivory Bass": {
+  "level": -11.8,
+  "limit": null
+ },
+ "Ember FM Bass": {
+  "level": -11.7,
+  "limit": null
+ },
+ "Frost FM Bass": {
+  "level": -13.8,
+  "limit": null
+ },
+ "Copper FM Bass": {
+  "level": -8.9,
+  "limit": null
+ },
+ "Slap FM Bass": {
+  "level": -10.4,
+  "limit": null
+ },
+ "Deep FM Bass": {
+  "level": -12.2,
+  "limit": null
+ },
+ "Hard Kick Bass": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Raw Saw Bass": {
+  "level": -5.6,
+  "limit": null
+ },
+ "Rave Stab Bass": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Pumping Hard Bass": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Overdriven Bass": {
+  "level": -7.1,
+  "limit": null
+ },
+ "Crushed Bass": {
+  "level": -6.5,
+  "limit": null
+ },
+ "Donk Bounce": {
+  "level": 0,
+  "limit": 1.4
+ },
+ "Boing Bass": {
+  "level": 0,
+  "limit": 3
+ },
+ "Bouncing Ball Bass": {
+  "level": -0.3,
+  "limit": 0
+ },
+ "Tub Bass": {
+  "level": 0,
+  "limit": 2.2
+ },
+ "Ladder Mono": {
+  "level": -5.1,
+  "limit": null
+ },
+ "Three Saw Mono": {
+  "level": -5.4,
+  "limit": null
+ },
+ "Sync Bass": {
+  "level": -7,
+  "limit": null
+ },
+ "Pulse Width Bass": {
+  "level": -6.3,
+  "limit": null
+ },
+ "Velvet Mono": {
+  "level": -6.5,
+  "limit": null
+ },
+ "Copper Mono": {
+  "level": -5.7,
+  "limit": null
+ },
+ "Midnight Mono": {
+  "level": -4.4,
+  "limit": null
+ },
+ "Brute Mono": {
+  "level": -5.1,
+  "limit": null
+ },
+ "Pillow Mono": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Neon Mono": {
+  "level": -8.5,
+  "limit": null
+ },
+ "Chalk Mono": {
+  "level": -8.6,
+  "limit": null
+ },
+ "Hoover Bass": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Upright Night": {
+  "level": -4.8,
+  "limit": null
+ },
+ "Upright Studio": {
+  "level": -0.7,
+  "limit": null
+ },
+ "Upright Dub": {
+  "level": -8.1,
+  "limit": null
+ },
+ "Slap Funk": {
+  "level": -1.9,
+  "limit": null
+ },
+ "Slap Round": {
+  "level": -6.8,
+  "limit": null
+ },
+ "Slap Synth Hybrid": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Contrabass Low": {
+  "level": -7.4,
+  "limit": null
+ },
+ "Bright Saw Lead": {
+  "level": -5,
+  "limit": null
+ },
+ "Classic Mono Lead": {
+  "level": 0.8,
+  "limit": null
+ },
+ "Detuned Saw Lead": {
+  "level": -9.3,
+  "limit": null
+ },
+ "Soft Saw Lead": {
+  "level": -6.8,
+  "limit": null
+ },
+ "Octave Saw Lead": {
+  "level": -9,
+  "limit": null
+ },
+ "Fifth Saw Lead": {
+  "level": -9.2,
+  "limit": null
+ },
+ "Rock Saw Lead": {
+  "level": -7,
+  "limit": null
+ },
+ "Filter Sweep Lead": {
+  "level": -7.2,
+  "limit": null
+ },
+ "Velvet Saw Lead": {
+  "level": -7.9,
+  "limit": null
+ },
+ "Gliding Saw Lead": {
+  "level": -4.9,
+  "limit": null
+ },
+ "Hollow Square Lead": {
+  "level": -9.5,
+  "limit": null
+ },
+ "Pulse Lead": {
+  "level": -3.3,
+  "limit": null
+ },
+ "PWM Lead": {
+  "level": -7.7,
+  "limit": null
+ },
+ "Square Whistle": {
+  "level": -11.8,
+  "limit": null
+ },
+ "Retro Square": {
+  "level": -10.4,
+  "limit": null
+ },
+ "Narrow Pulse Lead": {
+  "level": 0,
+  "limit": 0.9
+ },
+ "Odd Lead": {
+  "level": -12.1,
+  "limit": null
+ },
+ "Square Chorus Lead": {
+  "level": -12.4,
+  "limit": null
+ },
+ "Muted Square Lead": {
+  "level": -10.9,
+  "limit": null
+ },
+ "Bouncing Square Lead": {
+  "level": -11.6,
+  "limit": null
+ },
+ "Festival Lead": {
+  "level": -6.7,
+  "limit": null
+ },
+ "Trance Supersaw": {
+  "level": -5.8,
+  "limit": null
+ },
+ "Wide Hyper Lead": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Soft Hyper Lead": {
+  "level": -6.8,
+  "limit": null
+ },
+ "Hyper Fifths": {
+  "level": -9,
+  "limit": null
+ },
+ "Shimmer Hyper": {
+  "level": -4.4,
+  "limit": null
+ },
+ "Anthem Lead": {
+  "level": -7.7,
+  "limit": null
+ },
+ "Gritty Hyper": {
+  "level": -9,
+  "limit": null
+ },
+ "Glass Hyper": {
+  "level": -7.2,
+  "limit": null
+ },
+ "Velvet Hyper": {
+  "level": -6.6,
+  "limit": null
+ },
+ "Bright Pluck Lead": {
+  "level": 0,
+  "limit": 0.5
+ },
+ "Sparkle Lead": {
+  "level": -0.4,
+  "limit": 0
+ },
+ "Marimba-ish Lead": {
+  "level": -3,
+  "limit": 0
+ },
+ "Snappy Lead": {
+  "level": -3.8,
+  "limit": 0
+ },
+ "Bell Pluck Lead": {
+  "level": -4.1,
+  "limit": null
+ },
+ "Tine Lead": {
+  "level": -2.3,
+  "limit": null
+ },
+ "Comb Pluck Lead": {
+  "level": -0.9,
+  "limit": 0
+ },
+ "Chiptune Pluck Lead": {
+  "level": -0.6,
+  "limit": 0
+ },
+ "Resonant Pluck Lead": {
+  "level": -0.1,
+  "limit": 0
+ },
+ "Kalimba-ish Lead": {
+  "level": -2.2,
+  "limit": 0
+ },
+ "Sync Shriek": {
+  "level": -5.5,
+  "limit": null
+ },
+ "Distorted Lead": {
+  "level": -10.2,
+  "limit": null
+ },
+ "Hardstyle Screech": {
+  "level": -13,
+  "limit": null
+ },
+ "Fuzz Lead": {
+  "level": -8.4,
+  "limit": null
+ },
+ "Rave Lead": {
+  "level": -13,
+  "limit": null
+ },
+ "Metal Lead": {
+  "level": -8.4,
+  "limit": null
+ },
+ "Folded Lead": {
+  "level": -12,
+  "limit": null
+ },
+ "Sync Sweep Lead": {
+  "level": -3.8,
+  "limit": null
+ },
+ "Screamer Lead": {
+  "level": 0,
+  "limit": 11.9
+ },
+ "Overdrive Square Lead": {
+  "level": -15.9,
+  "limit": null
+ },
+ "Arcade Hero": {
+  "level": -9.6,
+  "limit": null
+ },
+ "Chip Pulse": {
+  "level": 1.2,
+  "limit": null
+ },
+ "Bit Whistle": {
+  "level": -8.9,
+  "limit": null
+ },
+ "Console Triangle": {
+  "level": -10,
+  "limit": null
+ },
+ "Pocket Square": {
+  "level": -10.4,
+  "limit": null
+ },
+ "Chip Arp Lead": {
+  "level": -4,
+  "limit": null
+ },
+ "Buzzy Chip Lead": {
+  "level": -3.6,
+  "limit": null
+ },
+ "Synth Flute": {
+  "level": -7.9,
+  "limit": null
+ },
+ "Breathy Lead": {
+  "level": 2,
+  "limit": null
+ },
+ "Whistle Lead": {
+  "level": -7.4,
+  "limit": null
+ },
+ "Pan Lead": {
+  "level": -8.5,
+  "limit": null
+ },
+ "Ocarina Lead": {
+  "level": -10.1,
+  "limit": null
+ },
+ "Recorder Lead": {
+  "level": -8.8,
+  "limit": null
+ },
+ "Shakuhachi Lead": {
+  "level": -0.2,
+  "limit": null
+ },
+ "Vowel Lead": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Talk Lead": {
+  "level": -3.4,
+  "limit": null
+ },
+ "Formant Lead": {
+  "level": -3.4,
+  "limit": null
+ },
+ "Ah Lead": {
+  "level": -5.8,
+  "limit": null
+ },
+ "Ooh Lead": {
+  "level": -7.8,
+  "limit": null
+ },
+ "Robot Lead": {
+  "level": -6.4,
+  "limit": null
+ },
+ "Vocoder-ish Lead": {
+  "level": 1.7,
+  "limit": null
+ },
+ "Wah Lead": {
+  "level": 1.1,
+  "limit": null
+ },
+ "Warm Analog Pad": {
+  "level": -4.7,
+  "limit": null
+ },
+ "Velvet Pad": {
+  "level": -8,
+  "limit": null
+ },
+ "Sunset Pad": {
+  "level": -6.6,
+  "limit": null
+ },
+ "Blanket Pad": {
+  "level": -4.2,
+  "limit": null
+ },
+ "Honey Pad": {
+  "level": -6.5,
+  "limit": null
+ },
+ "Tape Pad": {
+  "level": -8.6,
+  "limit": null
+ },
+ "Soft Square Pad": {
+  "level": -9.6,
+  "limit": null
+ },
+ "Fifths Pad": {
+  "level": -4.5,
+  "limit": null
+ },
+ "Pulse Warmth": {
+  "level": -2.5,
+  "limit": null
+ },
+ "Dusk Pad": {
+  "level": -1.8,
+  "limit": null
+ },
+ "Glow Pad": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Silk Pad": {
+  "level": -6.6,
+  "limit": null
+ },
+ "Synth Strings": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Ensemble Strings": {
+  "level": -4.5,
+  "limit": null
+ },
+ "Dark Strings Pad": {
+  "level": -2.8,
+  "limit": null
+ },
+ "Bowed Glass Strings": {
+  "level": -4,
+  "limit": null
+ },
+ "Slow Strings": {
+  "level": 0.6,
+  "limit": null
+ },
+ "Bright Strings Pad": {
+  "level": -4.8,
+  "limit": null
+ },
+ "Octave Strings": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Vintage Machine Strings": {
+  "level": -6.5,
+  "limit": null
+ },
+ "Choir Pad": {
+  "level": -3.7,
+  "limit": null
+ },
+ "Ooh Choir Pad": {
+  "level": -4.2,
+  "limit": null
+ },
+ "Vowel Drift Pad": {
+  "level": -3.6,
+  "limit": null
+ },
+ "Angel Pad": {
+  "level": 1.5,
+  "limit": null
+ },
+ "Formant Choir Pad": {
+  "level": 3.8,
+  "limit": null
+ },
+ "Breath Choir": {
+  "level": -2.7,
+  "limit": 0
+ },
+ "Hymn Pad": {
+  "level": -4.1,
+  "limit": null
+ },
+ "Glass Pad": {
+  "level": -6.2,
+  "limit": null
+ },
+ "Crystal Pad": {
+  "level": -9.2,
+  "limit": null
+ },
+ "Frost Pad": {
+  "level": -4.2,
+  "limit": null
+ },
+ "Prism Pad": {
+  "level": -8.7,
+  "limit": null
+ },
+ "Bell Pad": {
+  "level": -5.7,
+  "limit": null
+ },
+ "Shimmer Glass": {
+  "level": 0,
+  "limit": 12.3
+ },
+ "Digital Glass Pad": {
+  "level": -0.7,
+  "limit": null
+ },
+ "Evolving Saw Pad": {
+  "level": -6.5,
+  "limit": null
+ },
+ "Morphing Vowels": {
+  "level": -2.8,
+  "limit": null
+ },
+ "Tidal Pad": {
+  "level": -2.4,
+  "limit": null
+ },
+ "Spectral Bloom": {
+  "level": -1.9,
+  "limit": null
+ },
+ "Comb Drift Pad": {
+  "level": -4.6,
+  "limit": null
+ },
+ "Sync Drift Pad": {
+  "level": -2.8,
+  "limit": null
+ },
+ "Pulse Bloom": {
+  "level": -7.8,
+  "limit": null
+ },
+ "Fold Drift Pad": {
+  "level": -8.5,
+  "limit": null
+ },
+ "Random Steps Pad": {
+  "level": -1.8,
+  "limit": null
+ },
+ "Aurora Pad": {
+  "level": -1.2,
+  "limit": null
+ },
+ "Low Drone": {
+  "level": 3.9,
+  "limit": null
+ },
+ "Hum Drone": {
+  "level": -3.9,
+  "limit": null
+ },
+ "Bowed Drone": {
+  "level": 0,
+  "limit": 4.3
+ },
+ "Organ Drone": {
+  "level": 0,
+  "limit": 0.3
+ },
+ "Metal Drone": {
+  "level": -0.5,
+  "limit": null
+ },
+ "Cave Drone": {
+  "level": 0,
+  "limit": 12.3
+ },
+ "Wind Drone": {
+  "level": 0,
+  "limit": 5.7
+ },
+ "Engine Drone": {
+  "level": 8.9,
+  "limit": null
+ },
+ "Concert Grand": {
+  "level": 6.1,
+  "limit": null
+ },
+ "Felt Piano": {
+  "level": 7.4,
+  "limit": null
+ },
+ "Pop Piano Bright": {
+  "level": 5.3,
+  "limit": null
+ },
+ "Piano Pad Layer": {
+  "level": -3,
+  "limit": null
+ },
+ "Upright Parlour": {
+  "level": 3.2,
+  "limit": null
+ },
+ "Upright Lo-Fi": {
+  "level": 3.9,
+  "limit": null
+ },
+ "Saloon Keys": {
+  "level": 0,
+  "limit": 7.9
+ },
+ "Honky Barroom": {
+  "level": 0,
+  "limit": 8.4
+ },
+ "Stage Tine EP": {
+  "level": -9.8,
+  "limit": null
+ },
+ "Dreamy EP": {
+  "level": -8.9,
+  "limit": null
+ },
+ "Tine Keys": {
+  "level": -4.8,
+  "limit": null
+ },
+ "Bark Tine EP": {
+  "level": -10.6,
+  "limit": null
+ },
+ "FM Tine Keys": {
+  "level": -6.2,
+  "limit": null
+ },
+ "Reed Keys Classic": {
+  "level": -8.8,
+  "limit": null
+ },
+ "Reed Keys Dirty": {
+  "level": -8.2,
+  "limit": null
+ },
+ "Reed Keys Synth": {
+  "level": -5,
+  "limit": null
+ },
+ "Funk Clav": {
+  "level": 0.2,
+  "limit": null
+ },
+ "Comb Clav": {
+  "level": 2.2,
+  "limit": null
+ },
+ "Wah Clav": {
+  "level": 0,
+  "limit": 11.8
+ },
+ "Phased Clav": {
+  "level": -4.9,
+  "limit": null
+ },
+ "Drawbar Organ": {
+  "level": -8.6,
+  "limit": null
+ },
+ "Jazz Drawbars": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Gospel Drawbars": {
+  "level": -6.6,
+  "limit": null
+ },
+ "House Organ": {
+  "level": 0,
+  "limit": 1.3
+ },
+ "Rock Organ Roar": {
+  "level": -7.5,
+  "limit": null
+ },
+ "Overdrive Organ": {
+  "level": -8.5,
+  "limit": null
+ },
+ "Cathedral Organ": {
+  "level": -7.5,
+  "limit": null
+ },
+ "Pipe Flutes": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Baroque Harpsichord": {
+  "level": 0,
+  "limit": 0.3
+ },
+ "Synth Harpsichord": {
+  "level": -3.3,
+  "limit": null
+ },
+ "Celesta Glow": {
+  "level": -8.9,
+  "limit": null
+ },
+ "Toy Piano Box": {
+  "level": -6.3,
+  "limit": null
+ },
+ "Toy Keys Synth": {
+  "level": -3,
+  "limit": null
+ },
+ "Accordion Musette": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Synth Accordion": {
+  "level": -6.2,
+  "limit": null
+ },
+ "Harmonium Hymn": {
+  "level": -8.1,
+  "limit": null
+ },
+ "Blues Harp": {
+  "level": -3.8,
+  "limit": null
+ },
+ "Melodica Street": {
+  "level": -7.5,
+  "limit": null
+ },
+ "Suitcase Tine": {
+  "level": -4.5,
+  "limit": null
+ },
+ "Glass FM Piano": {
+  "level": -8.3,
+  "limit": null
+ },
+ "Lo-Fi Tine Keys": {
+  "level": -4.6,
+  "limit": null
+ },
+ "Digital Piano": {
+  "level": -6.1,
+  "limit": null
+ },
+ "Reed Keys Mellow": {
+  "level": -5.5,
+  "limit": null
+ },
+ "Cheese Organ": {
+  "level": -6.6,
+  "limit": null
+ },
+ "Bubble Organ": {
+  "level": 0,
+  "limit": 5.9
+ },
+ "Combo Organ": {
+  "level": -4.7,
+  "limit": null
+ },
+ "Pulse Clav": {
+  "level": 0,
+  "limit": 7.2
+ },
+ "Felt Clav": {
+  "level": -3.7,
+  "limit": null
+ },
+ "Bell Celesta": {
+  "level": -8.2,
+  "limit": null
+ },
+ "Glass Celesta": {
+  "level": -4.3,
+  "limit": null
+ },
+ "Buzz Harpsichord": {
+  "level": -3.9,
+  "limit": null
+ },
+ "Synth Harmonica": {
+  "level": -7.5,
+  "limit": null
+ },
+ "Synth Melodica": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Bandoneon Night": {
+  "level": -6.4,
+  "limit": null
+ },
+ "Future Pluck": {
+  "level": 0,
+  "limit": 3.1
+ },
+ "House Pluck": {
+  "level": -0.1,
+  "limit": 0
+ },
+ "Deep Pluck": {
+  "level": 0,
+  "limit": 2.9
+ },
+ "Glass Pluck": {
+  "level": -0.6,
+  "limit": null
+ },
+ "Tropic Pluck": {
+  "level": -2.3,
+  "limit": 0
+ },
+ "Rubber Pluck": {
+  "level": 0,
+  "limit": 5
+ },
+ "Bell Pluck": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Stab Pluck": {
+  "level": 0,
+  "limit": 2
+ },
+ "Comb Pluck": {
+  "level": -1,
+  "limit": 0
+ },
+ "Digital Pluck": {
+  "level": 0,
+  "limit": 6.6
+ },
+ "Dewdrop Pluck": {
+  "level": 0,
+  "limit": 1.7
+ },
+ "Resonant Pluck": {
+  "level": 0,
+  "limit": 5.6
+ },
+ "Lo-Fi Pluck": {
+  "level": 0,
+  "limit": 1.2
+ },
+ "Kalimba Pluck": {
+  "level": -0.1,
+  "limit": 0
+ },
+ "Wide Saw Pluck": {
+  "level": 0,
+  "limit": 3.2
+ },
+ "Square Pluck": {
+  "level": -1.8,
+  "limit": 0
+ },
+ "Vowel Pluck": {
+  "level": 1.5,
+  "limit": null
+ },
+ "Harp Synth Pluck": {
+  "level": -3.6,
+  "limit": null
+ },
+ "Koto Synth": {
+  "level": 0,
+  "limit": null
+ },
+ "Sitar Synth": {
+  "level": 5.2,
+  "limit": null
+ },
+ "Dulcimer Synth": {
+  "level": -3.8,
+  "limit": null
+ },
+ "Muted Synth Guitar": {
+  "level": 0,
+  "limit": 2.9
+ },
+ "Steel Acoustic": {
+  "level": -0.9,
+  "limit": null
+ },
+ "Campfire Guitar": {
+  "level": -0.3,
+  "limit": null
+ },
+ "Guitar Shimmer Layer": {
+  "level": -1.7,
+  "limit": null
+ },
+ "Nylon Classical": {
+  "level": -0.7,
+  "limit": null
+ },
+ "Nylon Lo-Fi": {
+  "level": -0.8,
+  "limit": null
+ },
+ "Clean Electric": {
+  "level": -2.4,
+  "limit": null
+ },
+ "Crunch Electric": {
+  "level": -2.7,
+  "limit": null
+ },
+ "Muted Electric": {
+  "level": 0,
+  "limit": 12
+ },
+ "Concert Harp": {
+  "level": -1.7,
+  "limit": null
+ },
+ "Harp Dream": {
+  "level": -2,
+  "limit": null
+ },
+ "Raga Sitar": {
+  "level": 2.5,
+  "limit": null
+ },
+ "Koto Garden": {
+  "level": 2.5,
+  "limit": null
+ },
+ "Bluegrass Banjo": {
+  "level": 0,
+  "limit": 2.5
+ },
+ "Mandolin Tremolo": {
+  "level": 0,
+  "limit": 2.6
+ },
+ "Island Ukulele": {
+  "level": 0.7,
+  "limit": null
+ },
+ "Hammered Dulcimer": {
+  "level": 0,
+  "limit": 2.3
+ },
+ "FM Bell": {
+  "level": -10.1,
+  "limit": null
+ },
+ "Glass Bell": {
+  "level": -4.9,
+  "limit": null
+ },
+ "Dark Bell": {
+  "level": -8.5,
+  "limit": null
+ },
+ "Bell Tree": {
+  "level": -5.7,
+  "limit": null
+ },
+ "Marimba Studio": {
+  "level": -7.5,
+  "limit": null
+ },
+ "Synth Marimba": {
+  "level": -2.7,
+  "limit": null
+ },
+ "Soft Marimba": {
+  "level": -3.4,
+  "limit": 0
+ },
+ "Kalimba Thumb": {
+  "level": -5.9,
+  "limit": null
+ },
+ "Vibes Club": {
+  "level": -8.7,
+  "limit": null
+ },
+ "Synth Vibes": {
+  "level": -6.2,
+  "limit": null
+ },
+ "Glockenspiel Bright": {
+  "level": -7.1,
+  "limit": null
+ },
+ "Music Box Lullaby": {
+  "level": -7,
+  "limit": null
+ },
+ "Clockwork Box": {
+  "level": -4.8,
+  "limit": null
+ },
+ "Music Box Dream": {
+  "level": -1.1,
+  "limit": null
+ },
+ "Wind Chimes": {
+  "level": -4.7,
+  "limit": null
+ },
+ "Steel Pan Island": {
+  "level": -7,
+  "limit": null
+ },
+ "Synth Steel Drum": {
+  "level": -4.9,
+  "limit": null
+ },
+ "Church Bell Toll": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Tubular Bells Hall": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Handbell Choir": {
+  "level": -9.2,
+  "limit": null
+ },
+ "Xylophone Wood": {
+  "level": -5.2,
+  "limit": null
+ },
+ "Gong Swell": {
+  "level": -6.6,
+  "limit": null
+ },
+ "Synth Gong": {
+  "level": -10.2,
+  "limit": null
+ },
+ "Handpan Soul": {
+  "level": -9.2,
+  "limit": null
+ },
+ "Timpani Roll": {
+  "level": -3.8,
+  "limit": null
+ },
+ "Celesta Bars": {
+  "level": -7.4,
+  "limit": null
+ },
+ "Crystal Mallet": {
+  "level": -6.5,
+  "limit": null
+ },
+ "Tine Bell": {
+  "level": -4.3,
+  "limit": null
+ },
+ "Bowl Ring": {
+  "level": -8.1,
+  "limit": null
+ },
+ "Wood Block Mallet": {
+  "level": 0,
+  "limit": 6.5
+ },
+ "Synth Brass Stab": {
+  "level": 0,
+  "limit": 2.4
+ },
+ "Poly Brass": {
+  "level": -3.8,
+  "limit": null
+ },
+ "Brass Swell": {
+  "level": -1.2,
+  "limit": null
+ },
+ "Hard Synth Brass": {
+  "level": 1.2,
+  "limit": null
+ },
+ "Soft Synth Brass": {
+  "level": -2,
+  "limit": null
+ },
+ "Fifths Brass": {
+  "level": -4.1,
+  "limit": null
+ },
+ "Brass Bloom Section": {
+  "level": -4.8,
+  "limit": null
+ },
+ "Retro Horn": {
+  "level": -2.9,
+  "limit": null
+ },
+ "Octave Brass": {
+  "level": -3.6,
+  "limit": null
+ },
+ "Trap Brass": {
+  "level": 2.9,
+  "limit": null
+ },
+ "Brass Section": {
+  "level": -4.5,
+  "limit": null
+ },
+ "Brass Section Soft": {
+  "level": -4,
+  "limit": null
+ },
+ "Brass Section Blare": {
+  "level": -5.6,
+  "limit": null
+ },
+ "Solo Trumpet": {
+  "level": -1.2,
+  "limit": null
+ },
+ "Mellow Trombone": {
+  "level": 1.2,
+  "limit": null
+ },
+ "French Horn Hall": {
+  "level": -3.4,
+  "limit": null
+ },
+ "Tuba Low": {
+  "level": -6.7,
+  "limit": null
+ },
+ "String Ensemble": {
+  "level": -4.9,
+  "limit": null
+ },
+ "Strings Slow Swell": {
+  "level": -1.6,
+  "limit": null
+ },
+ "Strings Hybrid": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Strings Short": {
+  "level": 0,
+  "limit": 23.4
+ },
+ "Solo Violin": {
+  "level": -2.6,
+  "limit": null
+ },
+ "Viola Warm": {
+  "level": -6.5,
+  "limit": null
+ },
+ "Cello Solo": {
+  "level": -3,
+  "limit": null
+ },
+ "Double Bass Bowed": {
+  "level": -5.1,
+  "limit": null
+ },
+ "Chamber Strings": {
+  "level": -6.4,
+  "limit": null
+ },
+ "Erhu Song": {
+  "level": -3.7,
+  "limit": null
+ },
+ "Folk Fiddle": {
+  "level": -8.3,
+  "limit": null
+ },
+ "Concert Flute": {
+  "level": -1.7,
+  "limit": null
+ },
+ "Flute Breath": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Flute Ensemble": {
+  "level": -6.6,
+  "limit": null
+ },
+ "Piccolo Bright": {
+  "level": -7.2,
+  "limit": null
+ },
+ "Clarinet Woody": {
+  "level": -1.8,
+  "limit": null
+ },
+ "Oboe Pastoral": {
+  "level": -6,
+  "limit": null
+ },
+ "English Horn Dusk": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Bassoon Low": {
+  "level": -5.6,
+  "limit": null
+ },
+ "Tenor Sax": {
+  "level": 1.5,
+  "limit": null
+ },
+ "Sax Breathy Night": {
+  "level": -3.9,
+  "limit": null
+ },
+ "Sax Section": {
+  "level": -6.2,
+  "limit": null
+ },
+ "Pan Flute Hills": {
+  "level": -4.6,
+  "limit": null
+ },
+ "Recorder Folk": {
+  "level": -6.6,
+  "limit": null
+ },
+ "Ocarina Cave": {
+  "level": -5.5,
+  "limit": null
+ },
+ "Shakuhachi Mist": {
+  "level": -5.2,
+  "limit": null
+ },
+ "Whistler": {
+  "level": -3.3,
+  "limit": null
+ },
+ "Synth Violin": {
+  "level": -8,
+  "limit": null
+ },
+ "Synth Cello": {
+  "level": -9.1,
+  "limit": null
+ },
+ "Synth Flute Section": {
+  "level": -9.1,
+  "limit": null
+ },
+ "Synth Sax": {
+  "level": -6.2,
+  "limit": null
+ },
+ "Synth Brass Trumpet": {
+  "level": -7.1,
+  "limit": null
+ },
+ "Synth Horn Section": {
+  "level": -4.8,
+  "limit": null
+ },
+ "Cathedral Choir": {
+  "level": -4.4,
+  "limit": null
+ },
+ "Choir Close": {
+  "level": -6.5,
+  "limit": null
+ },
+ "Choir Synth Halo": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Synth Choir Ah": {
+  "level": -4.2,
+  "limit": null
+ },
+ "Men of the Hall": {
+  "level": -4.5,
+  "limit": null
+ },
+ "Women of the Hall": {
+  "level": -4.5,
+  "limit": null
+ },
+ "Boys Choir Clear": {
+  "level": -5.1,
+  "limit": null
+ },
+ "Soprano Aria": {
+  "level": -4.6,
+  "limit": null
+ },
+ "Tenor Line": {
+  "level": -1.8,
+  "limit": null
+ },
+ "Vox Chop Bright": {
+  "level": 0,
+  "limit": 1.6
+ },
+ "Vox Chop Synth": {
+  "level": 0,
+  "limit": 6.9
+ },
+ "Vox Chop Pitch": {
+  "level": 0,
+  "limit": 7
+ },
+ "Vox Chop Stutter": {
+  "level": 0,
+  "limit": 11.4
+ },
+ "Formant Voice": {
+  "level": -4.8,
+  "limit": null
+ },
+ "Formant Talker": {
+  "level": -3.8,
+  "limit": null
+ },
+ "Formant Drift": {
+  "level": -7.5,
+  "limit": null
+ },
+ "Whisper Breath": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Synth Whisper": {
+  "level": 0.4,
+  "limit": null
+ },
+ "Throat Drone Song": {
+  "level": -1.7,
+  "limit": null
+ },
+ "Overtone Singer": {
+  "level": -13,
+  "limit": null
+ },
+ "Ooh Pad Voice": {
+  "level": -4.9,
+  "limit": null
+ },
+ "Ah Choir Wide": {
+  "level": -3.2,
+  "limit": null
+ },
+ "Low Men Synth Choir": {
+  "level": -5.9,
+  "limit": null
+ },
+ "High Women Synth Choir": {
+  "level": -2.3,
+  "limit": null
+ },
+ "Boys Synth Choir": {
+  "level": -4.3,
+  "limit": null
+ },
+ "Soprano Synth Line": {
+  "level": -3.4,
+  "limit": null
+ },
+ "Tenor Synth Line": {
+  "level": -4,
+  "limit": null
+ },
+ "Vocoder Choir": {
+  "level": 2.3,
+  "limit": null
+ },
+ "Mm Hum Voice": {
+  "level": -5.9,
+  "limit": null
+ },
+ "Deep Kick": {
+  "level": -7.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Short Kick": {
+  "level": -6.4,
+  "limit": null,
+  "percussive": true
+ },
+ "Distorted Kick": {
+  "level": -10.5,
+  "limit": null,
+  "percussive": true
+ },
+ "Boom Kick": {
+  "level": -11,
+  "limit": null
+ },
+ "Synth Snare": {
+  "level": -7.6,
+  "limit": null,
+  "percussive": true
+ },
+ "Fat Snare": {
+  "level": -6.8,
+  "limit": null,
+  "percussive": true
+ },
+ "Snap Clap": {
+  "level": 3.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Tight Hat": {
+  "level": -4.3,
+  "limit": null,
+  "percussive": true
+ },
+ "Open Hat Sizzle": {
+  "level": -3.8,
+  "limit": null,
+  "percussive": true
+ },
+ "Round Tom": {
+  "level": -8.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Synth Tom": {
+  "level": -6.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Rim Click": {
+  "level": -0.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Metal Cowbell": {
+  "level": -10.7,
+  "limit": null,
+  "percussive": true
+ },
+ "Crash Wash": {
+  "level": -4,
+  "limit": null
+ },
+ "Ride Ping": {
+  "level": -1.3,
+  "limit": null
+ },
+ "Shaker Grain": {
+  "level": 1.4,
+  "limit": null,
+  "percussive": true
+ },
+ "Conga Tone": {
+  "level": -6.4,
+  "limit": null,
+  "percussive": true
+ },
+ "Wood Perc": {
+  "level": -3.6,
+  "limit": null,
+  "percussive": true
+ },
+ "Zap Perc": {
+  "level": -8.6,
+  "limit": null,
+  "percussive": true
+ },
+ "Library Kick": {
+  "level": -7.6,
+  "limit": null,
+  "percussive": true
+ },
+ "Library Snare": {
+  "level": 10.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Library Clap": {
+  "level": -1.3,
+  "limit": null,
+  "percussive": true
+ },
+ "Library Hat": {
+  "level": 1.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Library Open Hat": {
+  "level": 4.8,
+  "limit": null,
+  "percussive": true
+ },
+ "Library Tom": {
+  "level": -3,
+  "limit": 0
+ },
+ "Library Rim": {
+  "level": 8.5,
+  "limit": null,
+  "percussive": true
+ },
+ "Library Cowbell": {
+  "level": 10.8,
+  "limit": null,
+  "percussive": true
+ },
+ "Library Cymbal": {
+  "level": -4.5,
+  "limit": null
+ },
+ "Library Hand Perc": {
+  "level": 11,
+  "limit": null,
+  "percussive": true
+ },
+ "Library Shaker": {
+  "level": 3.5,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Boom Kick": {
+  "level": -8.1,
+  "limit": null
+ },
+ "Machine Snare Snap": {
+  "level": -9.5,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Hat Tick": {
+  "level": 7.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Clap Burst": {
+  "level": -4.4,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Cowbell Clang": {
+  "level": -5.2,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Open Hat Hiss": {
+  "level": 8.3,
+  "limit": null
+ },
+ "Machine Rim Tick": {
+  "level": -5.8,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Clave": {
+  "level": -7.3,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Tom Drop": {
+  "level": -10.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Conga": {
+  "level": -10.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Maraca": {
+  "level": 0.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Machine Cymbal Shimmer": {
+  "level": 0.1,
+  "limit": null
+ },
+ "House Machine Kick": {
+  "level": -9.8,
+  "limit": null,
+  "percussive": true
+ },
+ "House Machine Snare": {
+  "level": -7.5,
+  "limit": null,
+  "percussive": true
+ },
+ "House Machine Hat": {
+  "level": -0.2,
+  "limit": null,
+  "percussive": true
+ },
+ "House Machine Clap": {
+  "level": -3.3,
+  "limit": null,
+  "percussive": true
+ },
+ "House Machine Ride": {
+  "level": -0.6,
+  "limit": null
+ },
+ "House Machine Open Hat": {
+  "level": -0.7,
+  "limit": null,
+  "percussive": true
+ },
+ "House Machine Rim": {
+  "level": -9.3,
+  "limit": null,
+  "percussive": true
+ },
+ "House Machine Tom": {
+  "level": -9.9,
+  "limit": null,
+  "percussive": true
+ },
+ "House Machine Crash": {
+  "level": -2.1,
+  "limit": null
+ },
+ "Digital Machine Kick": {
+  "level": -9.7,
+  "limit": null,
+  "percussive": true
+ },
+ "Digital Machine Snare": {
+  "level": -7.2,
+  "limit": null,
+  "percussive": true
+ },
+ "Digital Machine Hat": {
+  "level": -1.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Digital Machine Open Hat": {
+  "level": 0,
+  "limit": 4.4
+ },
+ "Digital Machine Tom": {
+  "level": -10,
+  "limit": null,
+  "percussive": true
+ },
+ "Digital Machine Cowbell": {
+  "level": -5.8,
+  "limit": null,
+  "percussive": true
+ },
+ "Digital Machine Clap": {
+  "level": -2.8,
+  "limit": null,
+  "percussive": true
+ },
+ "Little Machine Kick": {
+  "level": -9.7,
+  "limit": null,
+  "percussive": true
+ },
+ "Little Machine Snare": {
+  "level": -6,
+  "limit": null,
+  "percussive": true
+ },
+ "Little Machine Hat": {
+  "level": 8.7,
+  "limit": null,
+  "percussive": true
+ },
+ "Little Machine Open Hat": {
+  "level": 11.5,
+  "limit": null
+ },
+ "Little Machine Tom": {
+  "level": -10,
+  "limit": null,
+  "percussive": true
+ },
+ "Little Machine Cymbal": {
+  "level": 2.6,
+  "limit": null
+ },
+ "Trance Gate Arp": {
+  "level": 0,
+  "limit": 2
+ },
+ "Rolling Up Arp": {
+  "level": -2.8,
+  "limit": null
+ },
+ "Down Cascade": {
+  "level": 1.6,
+  "limit": null
+ },
+ "Bounce Arp": {
+  "level": 0,
+  "limit": 9.6
+ },
+ "Triplet Ripple": {
+  "level": -1,
+  "limit": null
+ },
+ "Random Sparkle": {
+  "level": -0.4,
+  "limit": null
+ },
+ "Acid Arp": {
+  "level": 0,
+  "limit": 12.9
+ },
+ "Pluck Sequence": {
+  "level": 0,
+  "limit": 3.6
+ },
+ "Chip Arp": {
+  "level": 0,
+  "limit": 5.5
+ },
+ "Dreamy Arp": {
+  "level": 2.9,
+  "limit": null
+ },
+ "Converging Arp": {
+  "level": 1.8,
+  "limit": null
+ },
+ "Pedal Low Arp": {
+  "level": -2.6,
+  "limit": null
+ },
+ "Chance Arp": {
+  "level": 0,
+  "limit": 9.5
+ },
+ "Dotted Echo Arp": {
+  "level": 0,
+  "limit": 5.8
+ },
+ "Berlin Sequence": {
+  "level": 10.1,
+  "limit": null
+ },
+ "Bell Arp": {
+  "level": -1.2,
+  "limit": null
+ },
+ "Vowel Arp": {
+  "level": 3.1,
+  "limit": null
+ },
+ "Deep Arp": {
+  "level": 4,
+  "limit": null
+ },
+ "Hyper Arp": {
+  "level": -0.8,
+  "limit": null
+ },
+ "Random Walk Arp": {
+  "level": 1.4,
+  "limit": null
+ },
+ "Steps Down Arp": {
+  "level": -0.1,
+  "limit": null
+ },
+ "Gated Pad Arp": {
+  "level": -3.9,
+  "limit": null
+ },
+ "Kalimba Arp": {
+  "level": 3.9,
+  "limit": null
+ },
+ "Diverging Sync Arp": {
+  "level": 1.9,
+  "limit": null
+ },
+ "Lo-Fi Arp": {
+  "level": 1.1,
+  "limit": null
+ },
+ "Pedal High Arp": {
+  "level": -2,
+  "limit": null
+ },
+ "Comb Ripple Arp": {
+  "level": 1.3,
+  "limit": null
+ },
+ "Octave Jump Arp": {
+  "level": 3.6,
+  "limit": null
+ },
+ "Minor Chord Pad": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Major Chord Pad": {
+  "level": -7.4,
+  "limit": null
+ },
+ "Seventh Chord Keys": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Major Seven Glow": {
+  "level": -10.9,
+  "limit": null
+ },
+ "Sus Chord": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Fourth Chord": {
+  "level": -10.5,
+  "limit": null
+ },
+ "Power Chord Synth": {
+  "level": -10,
+  "limit": null
+ },
+ "Minor Nine Chord": {
+  "level": -6.9,
+  "limit": null
+ },
+ "Diminished Tension": {
+  "level": -6.1,
+  "limit": null
+ },
+ "Add Nine Shimmer": {
+  "level": -8.2,
+  "limit": null
+ },
+ "Future Chords": {
+  "level": -5.3,
+  "limit": null
+ },
+ "Organ Chord": {
+  "level": -10,
+  "limit": null
+ },
+ "Rave Stab": {
+  "level": 0,
+  "limit": 2.7
+ },
+ "House Organ Stab": {
+  "level": 0,
+  "limit": 0.9
+ },
+ "Dub Chord Stab": {
+  "level": 0,
+  "limit": 6.5
+ },
+ "Trance Stab": {
+  "level": 0,
+  "limit": 2.6
+ },
+ "Brass Hit Stab": {
+  "level": -1,
+  "limit": null
+ },
+ "Orchestra Hit": {
+  "level": 0,
+  "limit": 0.5
+ },
+ "Garage Stab": {
+  "level": -0.9,
+  "limit": 0
+ },
+ "Pluck Chord Stab": {
+  "level": -0.3,
+  "limit": 0
+ },
+ "Detroit Stab": {
+  "level": -1.8,
+  "limit": 0
+ },
+ "Hoover Stab": {
+  "level": 0,
+  "limit": 0.7
+ },
+ "Glass Stab": {
+  "level": 0,
+  "limit": 0
+ },
+ "Detuned Stab": {
+  "level": -0.1,
+  "limit": 0
+ },
+ "Chord Pluck Stab": {
+  "level": -1.5,
+  "limit": 0
+ },
+ "Rubber Stab": {
+  "level": 0,
+  "limit": 6
+ },
+ "Vowel Stab": {
+  "level": 0,
+  "limit": 1.6
+ },
+ "White Noise Riser": {
+  "level": 0,
+  "limit": 12
+ },
+ "Saw Pitch Riser": {
+  "level": -0.6,
+  "limit": null
+ },
+ "Hyper Riser": {
+  "level": -0.8,
+  "limit": null
+ },
+ "Siren Riser": {
+  "level": -1.5,
+  "limit": null
+ },
+ "Tension Strings Riser": {
+  "level": -4.6,
+  "limit": null
+ },
+ "Filtered Hiss Riser": {
+  "level": 9.6,
+  "limit": null
+ },
+ "Metal Riser": {
+  "level": -4.9,
+  "limit": null
+ },
+ "Vocal Riser": {
+  "level": 4.5,
+  "limit": null
+ },
+ "Noise Downlifter": {
+  "level": 6.1,
+  "limit": null
+ },
+ "Pitch Dive": {
+  "level": -2.8,
+  "limit": null
+ },
+ "Sub Drop": {
+  "level": -4.5,
+  "limit": null
+ },
+ "Tape Stop Fall": {
+  "level": 0,
+  "limit": 1.1
+ },
+ "Wind Down": {
+  "level": 3.7,
+  "limit": null
+ },
+ "Cinematic Impact": {
+  "level": -7.1,
+  "limit": null
+ },
+ "Metal Impact": {
+  "level": -7.4,
+  "limit": null
+ },
+ "Boom Hit": {
+  "level": -8.8,
+  "limit": null
+ },
+ "Glass Shatter Hit": {
+  "level": -1.3,
+  "limit": null
+ },
+ "Reverse Swell": {
+  "level": -5.6,
+  "limit": null
+ },
+ "Noise Sweep": {
+  "level": 0.6,
+  "limit": null
+ },
+ "Phaser Sweep": {
+  "level": -4.8,
+  "limit": null
+ },
+ "Laser Sweep": {
+  "level": 4.3,
+  "limit": null
+ },
+ "Wash Sweep": {
+  "level": 8.2,
+  "limit": null
+ },
+ "Dark Matter Drone": {
+  "level": 0,
+  "limit": 10.1
+ },
+ "Signal Drone": {
+  "level": 1.1,
+  "limit": null
+ },
+ "Machine Hum": {
+  "level": -3.9,
+  "limit": null
+ },
+ "Night Atmosphere": {
+  "level": 7.6,
+  "limit": null
+ },
+ "Rain Atmosphere": {
+  "level": 0,
+  "limit": 4.8
+ },
+ "Space Station": {
+  "level": 0,
+  "limit": 11.7
+ },
+ "Ocean Atmosphere": {
+  "level": 7.9,
+  "limit": null
+ },
+ "Haunted Atmosphere": {
+  "level": 0,
+  "limit": 12.8
+ },
+ "Forest Atmosphere": {
+  "level": 0,
+  "limit": 14.7
+ },
+ "Digital Rain Texture": {
+  "level": -0.5,
+  "limit": null
+ },
+ "Record Dust Texture": {
+  "level": 0,
+  "limit": 16.6
+ },
+ "Granular Shimmer": {
+  "level": 1.1,
+  "limit": null
+ },
+ "Comb Texture": {
+  "level": 1.9,
+  "limit": null
+ },
+ "Tape Hiss Texture": {
+  "level": -0.6,
+  "limit": null
+ },
+ "Bitcrush Texture": {
+  "level": -6.3,
+  "limit": null
+ },
+ "Spectral Smear": {
+  "level": -4.4,
+  "limit": null
+ },
+ "Pink Noise Bed": {
+  "level": -4.2,
+  "limit": null
+ },
+ "Brown Noise Rumble": {
+  "level": 0,
+  "limit": 0.1
+ },
+ "Blue Noise Air": {
+  "level": -5.7,
+  "limit": null
+ },
+ "Noise Snare Burst": {
+  "level": 0,
+  "limit": 9.7
+ },
+ "Stretched Bell": {
+  "level": -6.3,
+  "limit": null
+ },
+ "Glass Spectrum Bell": {
+  "level": -5.1,
+  "limit": null
+ },
+ "Gamelan Spectrum": {
+  "level": -19.4,
+  "limit": null
+ },
+ "Smeared Saw Pad": {
+  "level": -6.6,
+  "limit": null
+ },
+ "Blurred Choir Pad": {
+  "level": 3.4,
+  "limit": null
+ },
+ "Spectral Shift Pad": {
+  "level": -6.1,
+  "limit": null
+ },
+ "Odd Partials Pad": {
+  "level": -21.5,
+  "limit": null
+ },
+ "Sparse Partials Pad": {
+  "level": -2.6,
+  "limit": null
+ },
+ "Spectral Drone Low": {
+  "level": 3.3,
+  "limit": null
+ },
+ "Formant Mover Lead": {
+  "level": -13.4,
+  "limit": null
+ },
+ "Crushed Spectrum Lead": {
+  "level": -11.5,
+  "limit": null
+ },
+ "Tilted Harmonic Lead": {
+  "level": -24.6,
+  "limit": null
+ },
+ "Stretch Pluck": {
+  "level": 0,
+  "limit": 0.6
+ },
+ "Phase Scatter Texture": {
+  "level": -3.8,
+  "limit": 0
+ },
+ "Random Partials Texture": {
+  "level": -5.5,
+  "limit": null
+ },
+ "Time Skew Atmosphere": {
+  "level": 5.5,
+  "limit": null
+ },
+ "Vocoded Hiss Texture": {
+  "level": -1.3,
+  "limit": 0
+ },
+ "Formant Hold Voice": {
+  "level": -9.6,
+  "limit": null
+ },
+ "Spectral Ensemble Strings": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Hollow Organ Spectrum": {
+  "level": -4,
+  "limit": null
+ },
+ "Acoustic Snare Crack": {
+  "level": -9.8,
+  "limit": null,
+  "percussive": true
+ },
+ "Acoustic Kick Thud": {
+  "level": -10.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Rack Tom High": {
+  "level": -8.1,
+  "limit": null
+ },
+ "Floor Tom Low": {
+  "level": 0,
+  "limit": 4.1
+ },
+ "Ride Bell Wash": {
+  "level": -8.5,
+  "limit": null
+ },
+ "Crash Burst": {
+  "level": -9.8,
+  "limit": null
+ },
+ "Closed Hat Tight": {
+  "level": -2.3,
+  "limit": null,
+  "percussive": true
+ },
+ "Open Hat Breath": {
+  "level": -4.3,
+  "limit": null,
+  "percussive": true
+ },
+ "Conga Slap": {
+  "level": -10.2,
+  "limit": null,
+  "percussive": true
+ },
+ "Bongo Pair": {
+  "level": -10.4,
+  "limit": null,
+  "percussive": true
+ },
+ "Djembe Bass Tone": {
+  "level": -9.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Tabla Bol": {
+  "level": -7.9,
+  "limit": null
+ },
+ "Cajon Box": {
+  "level": -10,
+  "limit": null,
+  "percussive": true
+ },
+ "Wood Block Knock": {
+  "level": -10.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Claves Click": {
+  "level": -9.2,
+  "limit": null,
+  "percussive": true
+ },
+ "Triangle Ting": {
+  "level": -11.6,
+  "limit": null
+ },
+ "Tambourine Jingle": {
+  "level": -8.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Cowbell Acoustic": {
+  "level": -9.8,
+  "limit": null,
+  "percussive": true
+ },
+ "Agogo Bells": {
+  "level": -10.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Guiro Scrape": {
+  "level": -7.7,
+  "limit": null,
+  "percussive": true
+ },
+ "Shaker Acoustic": {
+  "level": -3.5,
+  "limit": null,
+  "percussive": true
+ },
+ "Cabasa Rattle": {
+  "level": -9.3,
+  "limit": null,
+  "percussive": true
+ },
+ "Caxixi Shake": {
+  "level": -9.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Castanets Clack": {
+  "level": -10.3,
+  "limit": null,
+  "percussive": true
+ },
+ "Vibraslap Rattle": {
+  "level": -7.2,
+  "limit": null
+ },
+ "Maracas Pair": {
+  "level": -10.4,
+  "limit": null,
+  "percussive": true
+ },
+ "Sleigh Bells": {
+  "level": -10.3,
+  "limit": null,
+  "percussive": true
+ },
+ "Finger Cymbals": {
+  "level": -8.6,
+  "limit": null
+ },
+ "Bell Tree Gliss": {
+  "level": -9.8,
+  "limit": null
+ },
+ "Temple Blocks": {
+  "level": -10.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Wooden Fish": {
+  "level": -9.6,
+  "limit": null,
+  "percussive": true
+ },
+ "Anvil Strike": {
+  "level": -7.9,
+  "limit": null
+ },
+ "Rainstick Fall": {
+  "level": -8.6,
+  "limit": null,
+  "percussive": true
+ },
+ "Ocean Drum Wash": {
+  "level": -7.4,
+  "limit": null
+ },
+ "Darbuka Doum": {
+  "level": -10.2,
+  "limit": null,
+  "percussive": true
+ },
+ "Riq Jingle": {
+  "level": -6.5,
+  "limit": null,
+  "percussive": true
+ },
+ "Frame Drum Pulse": {
+  "level": -9.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Talking Drum Bend": {
+  "level": -10,
+  "limit": null,
+  "percussive": true
+ },
+ "Udu Bloop": {
+  "level": -8.5,
+  "limit": null,
+  "percussive": true
+ },
+ "Surdo Boom": {
+  "level": 0,
+  "limit": 4.2
+ },
+ "Timbale Ring": {
+  "level": -9.1,
+  "limit": null,
+  "percussive": true
+ },
+ "Cuica Squeak": {
+  "level": -9,
+  "limit": null,
+  "percussive": true
+ },
+ "Berimbau Twang": {
+  "level": -7.6,
+  "limit": null
+ },
+ "Chau Gong Swell": {
+  "level": -9.7,
+  "limit": null
+ },
+ "Opera Gong High": {
+  "level": -9.9,
+  "limit": null,
+  "percussive": true
+ },
+ "Opera Gong Low": {
+  "level": -8,
+  "limit": null
+ },
+ "Wind Gong Shimmer": {
+  "level": -9.4,
+  "limit": null
+ },
+ "Nipple Gong Tone": {
+  "level": -9.1,
+  "limit": null
+ },
+ "Trailer Boom Hit": {
+  "level": -10.2,
+  "limit": null
+ },
+ "Sub Drop Library": {
+  "level": -12.3,
+  "limit": null
+ },
+ "Braam Blast": {
+  "level": -10,
+  "limit": null
+ },
+ "Metal Hit Clang": {
+  "level": -8.5,
+  "limit": null
+ },
+ "Glass Shatter": {
+  "level": -7.3,
+  "limit": null
+ },
+ "Cinematic Stab Hit": {
+  "level": -8.1,
+  "limit": null
+ },
+ "Whoosh Into Hit": {
+  "level": -10.6,
+  "limit": null
+ },
+ "Reverse Into Hit": {
+  "level": -11.6,
+  "limit": null
+ },
+ "Distorted Slam": {
+  "level": -10.4,
+  "limit": null
+ },
+ "Taiko Thunder": {
+  "level": -8.9,
+  "limit": null
+ },
+ "Anvil Doom Strike": {
+  "level": -10.6,
+  "limit": null
+ },
+ "Granular Collapse": {
+  "level": -10,
+  "limit": null
+ },
+ "Riser Into Impact": {
+  "level": -11.5,
+  "limit": null
+ },
+ "Thunder Crack": {
+  "level": -11.1,
+  "limit": null
+ },
+ "Concrete Slam": {
+  "level": -9.3,
+  "limit": null
+ },
+ "Bell Impact Toll": {
+  "level": -9.5,
+  "limit": null
+ },
+ "Doomsday Hit": {
+  "level": -10.7,
+  "limit": null
+ },
+ "Impact Stack": {
+  "level": -11.8,
+  "limit": null
+ },
+ "Hymnal Wash": {
+  "level": -16.1,
+  "limit": null
+ },
+ "Omen Swell": {
+  "level": -11,
+  "limit": null
+ },
+ "Glass Wake Drift": {
+  "level": -12.5,
+  "limit": null
+ },
+ "Wounded Machine": {
+  "level": -11.3,
+  "limit": null
+ },
+ "Next Room Muffle": {
+  "level": -11.9,
+  "limit": null
+ },
+ "Oxide Bloom Texture": {
+  "level": -7,
+  "limit": null
+ },
+ "Leviathan Groan": {
+  "level": -16.2,
+  "limit": null
+ },
+ "Shatter Peal": {
+  "level": -6.3,
+  "limit": null
+ },
+ "Filament Hum": {
+  "level": -13.6,
+  "limit": null
+ },
+ "Nave Inhale": {
+  "level": -12.5,
+  "limit": null
+ },
+ "Drowned Lyre": {
+  "level": -7.2,
+  "limit": null
+ },
+ "Loom Weave": {
+  "level": 2,
+  "limit": null
+ },
+ "Held Breath": {
+  "level": -5.4,
+  "limit": null
+ },
+ "Bowed Iron": {
+  "level": -3,
+  "limit": null
+ },
+ "Parallax Drift": {
+  "level": -8.5,
+  "limit": null
+ },
+ "Undertow Pull": {
+  "level": -9.1,
+  "limit": null
+ },
+ "Dark Pad Library": {
+  "level": -6.2,
+  "limit": null
+ },
+ "Dark Pad Shimmer Layer": {
+  "level": -5.9,
+  "limit": null
+ },
+ "Grand Piano Hall": {
+  "level": 4.9,
+  "limit": null
+ },
+ "Grand Piano Close": {
+  "level": 3.7,
+  "limit": null
+ },
+ "Dark Strings Section": {
+  "level": -5.1,
+  "limit": null
+ }
+}

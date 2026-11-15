@@ -1,0 +1,172 @@
+# ⛔ Wavelyne Clipper's factory library (TASK-653; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m13a-libraries.mjs from its table in scripts/presets/m13a/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "clipper"
+category = "drums"
+
+[[preset]]
+name = "Drum Bus Peak Shave"
+tags = { type = ["clip", "drum bus"], genre = ["pop"], character = ["transparent"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Ceiling", param = "ceiling" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 4.0
+ceiling = -1.0
+knee = 0.0
+knee_width = 3.0
+oversample = 2.0
+output = -3.0
+
+[[preset]]
+name = "Snare Crack Clip"
+tags = { type = ["clip", "snare"], genre = ["rock"], character = ["cracking"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Ceiling", param = "ceiling" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 9.0
+ceiling = -2.0
+knee = 0.0
+knee_width = 1.0
+oversample = 2.0
+output = -7.0
+
+[[preset]]
+name = "Kick Square Off"
+tags = { type = ["clip", "kick"], genre = ["trap"], character = ["square"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 12.0
+ceiling = -3.0
+knee = 1.0
+bias = 0.12
+oversample = 3.0
+output = -7.5
+
+[[preset]]
+name = "Round Tanh Edge"
+tags = { type = ["clip", "mix bus"], genre = ["any"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 7.0
+ceiling = -1.5
+knee = 2.0
+oversample = 1.0
+output = -5.1
+
+[[preset]]
+name = "Arctan Parallel Glue"
+tags = { type = ["clip", "drum bus"], genre = ["funk"], character = ["glued"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 16.0
+ceiling = -4.0
+knee = 3.0
+mix = 55.0
+oversample = 2.0
+output = -7.9
+
+[[preset]]
+name = "Swell Gentle Lift"
+tags = { type = ["swell", "mix bus"], genre = ["pop"], character = ["dense"] }
+macros = [{ label = "Curve", param = "curve" }, { label = "Drive", param = "drive" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+drive = 3.0
+curve = -25.0
+oversample = 2.0
+output = -5.4
+
+[[preset]]
+name = "Swell Loud And Even"
+tags = { type = ["swell", "master"], genre = ["edm"], character = ["loud"] }
+macros = [{ label = "Curve", param = "curve" }, { label = "Drive", param = "drive" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+drive = 6.0
+curve = 30.0
+internal_headroom = 1.0
+oversample = 2.0
+output = -4.8
+
+[[preset]]
+name = "Swell Three Band Drums"
+tags = { type = ["swell", "drum bus"], genre = ["hip-hop"], character = ["punchy"] }
+macros = [{ label = "Curve", param = "curve" }, { label = "Drive", param = "drive" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+drive = 5.0
+curve = 10.0
+bands = 1.0
+oversample = 2.0
+output = -8.9
+
+[[preset]]
+name = "Slam Room Crush"
+tags = { type = ["crush", "room mics"], genre = ["rock"], character = ["crushed"] }
+macros = [{ label = "Squash", param = "squash" }, { label = "Grit", param = "grit" }, { label = "Tone", param = "high_cut" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+squash = 70.0
+grit = 40.0
+release = 0.0
+high_cut = 9000.0
+output = -12.8
+
+[[preset]]
+name = "Slam Fast Pump"
+tags = { type = ["crush", "drum bus"], genre = ["electronic"], character = ["pumping"] }
+macros = [{ label = "Squash", param = "squash" }, { label = "Grit", param = "grit" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+squash = 85.0
+grit = 25.0
+release = 1.0
+output = -9.1
+
+[[preset]]
+name = "Slam Dusty Break"
+tags = { type = ["crush", "breakbeat"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "Squash", param = "squash" }, { label = "Grit", param = "grit" }, { label = "Tone", param = "high_cut" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+squash = 60.0
+grit = 65.0
+release = 1.0
+high_cut = 4200.0
+output = -17.5
+
+[[preset]]
+name = "Slam Parallel Smash"
+tags = { type = ["crush", "drum bus"], genre = ["hip-hop"], character = ["parallel"] }
+macros = [{ label = "Squash", param = "squash" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+squash = 95.0
+grit = 50.0
+mix = 40.0
+output = -14.4
+
+[[preset]]
+name = "Slam Wide Unlinked"
+tags = { type = ["crush", "overheads"], genre = ["indie"], character = ["wide"] }
+macros = [{ label = "Squash", param = "squash" }, { label = "Grit", param = "grit" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+squash = 75.0
+grit = 35.0
+channel_link = 0.0
+release = 0.0
+high_cut = 14000.0
+output = -11.8
