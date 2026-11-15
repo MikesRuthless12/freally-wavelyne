@@ -40,7 +40,7 @@
 //! — where its panel always said it was.
 
 use crate::complex::Complex;
-use crate::delay::DelayLine;
+use crate::delay::{DelayLine, LagrangeKernel};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
 use crate::devices::drive_character::{Character, DriveStage};
 use crate::devices::motion::{
@@ -323,8 +323,9 @@ impl Voice {
     }
 }
 
-/// ⛔ **A ladder style's voice** at `resonance` and `poles`.
-fn ladder_voice(style: Style, resonance: f64, poles: usize) -> Voice {
+/// ⛔ **A ladder style's voice** at `resonance`, its self-oscillation gain `oscillation`
+/// ([`self_oscillation_gain`], worked out once a block in the slot — the budget, 2026-11-15).
+fn ladder_voice(style: Style, resonance: f64, oscillation: f64) -> Voice {
     let (feedback_gain, bias, compensation, curve, stage_clip, pre) = match style {
         // ⛔ The two the filter always had, at their old feedback laws —
         // the ladder's with a lift in its top fifth (`0.2·r⁸`: +0.03 at
@@ -340,7 +341,7 @@ fn ladder_voice(style: Style, resonance: f64, poles: usize) -> Voice {
         ),
         Style::Diode => (resonance * 4.5, 0.15, 0.5, Curve::Tanh, Some(1.5), 1.0),
         Style::Overdrive => (
-            resonance * self_oscillation_gain(poles) * 1.05,
+            resonance * oscillation * 1.05,
             0.08,
             0.5,
             Curve::Tanh,
@@ -348,7 +349,7 @@ fn ladder_voice(style: Style, resonance: f64, poles: usize) -> Voice {
             3.0,
         ),
         Style::Whistle => (
-            resonance * self_oscillation_gain(poles) * 1.12,
+            resonance * oscillation * 1.12,
             0.0,
             0.5,
             Curve::HardClip,
@@ -356,7 +357,7 @@ fn ladder_voice(style: Style, resonance: f64, poles: usize) -> Voice {
             1.4,
         ),
         Style::LowGrowl => (
-            resonance * self_oscillation_gain(poles) * 1.1,
+            resonance * oscillation * 1.1,
             0.0,
             0.9,
             Curve::Cubic,
@@ -364,7 +365,7 @@ fn ladder_voice(style: Style, resonance: f64, poles: usize) -> Voice {
             1.6,
         ),
         Style::Wild => (
-            resonance * self_oscillation_gain(poles) * 1.25,
+            resonance * oscillation * 1.25,
             0.2,
             0.5,
             Curve::Fold,
@@ -372,7 +373,7 @@ fn ladder_voice(style: Style, resonance: f64, poles: usize) -> Voice {
             2.5,
         ),
         Style::Warm => (
-            resonance * self_oscillation_gain(poles) * 1.05,
+            resonance * oscillation * 1.05,
             0.0,
             0.5,
             Curve::Tanh,
@@ -380,7 +381,7 @@ fn ladder_voice(style: Style, resonance: f64, poles: usize) -> Voice {
             2.0,
         ),
         _ => (
-            resonance * self_oscillation_gain(poles) * 1.02,
+            resonance * oscillation * 1.02,
             0.0,
             0.5,
             Curve::Arctan,
@@ -452,6 +453,10 @@ struct Slot {
     shape: FilterShape,
     /// Its poles.
     poles: usize,
+    /// ⛔ [`self_oscillation_gain`] of its poles, solved once a block rather than every
+    /// oversampled sample (a `cos` and a division the new ladder styles paid per sample, for a
+    /// number the Slope alone decides; the budget, 2026-11-15).
+    oscillation: f64,
     /// Its frequency, in hertz, before modulation.
     freq: f64,
     /// Its resonance, `0 ..= 1`.
@@ -490,6 +495,10 @@ struct Core {
     drive: DriveStage,
     /// The output delay.
     delay: DelayLine,
+    /// ⛔ The output delay's read weights, kept while the delay holds (the budget,
+    /// 2026-11-15): a Delay knob that is not moving read six weights solved afresh every
+    /// oversampled sample. [`DelayLine::read_kept`] is `read` to the bit.
+    kernel: LagrangeKernel,
 }
 
 impl Core {
@@ -502,6 +511,7 @@ impl Core {
             shaper: Shaper::new(Curve::Tanh),
             drive: DriveStage::default(),
             delay: DelayLine::new(8),
+            kernel: LagrangeKernel::new(),
         }
     }
 
@@ -563,24 +573,44 @@ impl Core {
                 low
             };
         }
+        // ⛔ **The inner sections share one design** (the budget, 2026-11-15): every section
+        // but the last is the shape (or, under a bell, shelf or all-pass, an all-pass) at the
+        // same frequency and a Q of 1/√2, so it is designed and its integrator gains solved once
+        // a sample, not once a section — three times over in a 48 dB cascade. The same
+        // arithmetic, the same bits (`the_inner_sections_share_one_design_to_the_bit`).
+        let inner = (sections > 1).then(|| {
+            let coefficients = Band {
+                shape: if slot.shape.classic() {
+                    shape
+                } else {
+                    Shape::AllPass
+                },
+                freq_hz: freq,
+                q: section_q(slot, poles, resonance, false),
+                gain_db,
+            }
+            .coefficients_warped(warped);
+            (coefficients, coefficients.gains())
+        });
+        let ringing = matches!(slot.style, Style::StateVariable | Style::Creamy);
         for at in 0..sections {
             let last = at + 1 == sections;
             let section = &mut self.sections[at];
+            if let (false, Some((coefficients, gains))) = (last, inner) {
+                section.set_coefficients(coefficients);
+                signal = section.process_solved(signal, gains);
+                continue;
+            }
             section.set_coefficients(
                 Band {
-                    shape: if last || slot.shape.classic() {
-                        shape
-                    } else {
-                        Shape::AllPass
-                    },
+                    shape,
                     freq_hz: freq,
                     q: section_q(slot, poles, resonance, last),
                     gain_db,
                 }
                 .coefficients_warped(warped),
             );
-            let ringing = matches!(slot.style, Style::StateVariable | Style::Creamy);
-            if last && ringing && slot.shape.classic() {
+            if ringing && slot.shape.classic() {
                 // ⛔ State variable: the saturation is only in the resonance
                 // path, which is what keeps it clean at low resonance and lets
                 // it scream at high. Creamy: the same, softer.
@@ -611,7 +641,7 @@ impl Core {
         // naive Euler update puts its corner at the wrong place — at 1 kHz near
         // 500, so a four-pole ladder set to 1 kHz was 24 dB down on its own
         // cutoff and resonance read as "did nothing".
-        let voice = ladder_voice(slot.style, resonance, poles);
+        let voice = ladder_voice(slot.style, resonance, slot.oscillation);
         let Voice {
             feedback_gain,
             bias,
@@ -950,6 +980,7 @@ impl Filter {
                 style,
                 shape,
                 poles,
+                oscillation: self_oscillation_gain(poles.clamp(1, MAX_POLES)),
                 freq: self.params.get(filter::CUTOFF),
                 resonance: self.params.get(filter::RESONANCE) / 100.0,
                 drive: level::from_db(self.params.get(filter::DRIVE)),
@@ -965,13 +996,15 @@ impl Filter {
         let base = filter::FILTER2 + (which - 1) * filter::PER_FILTER;
         let get = |at: usize| self.params.get(base + at);
         let index = |at: usize| self.params.index_at(base + at);
+        let poles = SLOPE_POLES
+            .get(index(filter::SLOPE_AT))
+            .copied()
+            .unwrap_or(4);
         Slot {
             style: Style::at(index(filter::STYLE)),
             shape: FilterShape::at(index(filter::SHAPE)),
-            poles: SLOPE_POLES
-                .get(index(filter::SLOPE_AT))
-                .copied()
-                .unwrap_or(4),
+            poles,
+            oscillation: self_oscillation_gain(poles.clamp(1, MAX_POLES)),
             freq: get(filter::FREQUENCY),
             resonance: get(filter::RESONANCE_AT) / 100.0,
             drive: level::from_db(get(filter::DRIVE_AT)),
@@ -1196,7 +1229,9 @@ impl Filter {
                                 states.process(input, slot, freq, resonance, oversample_rate);
                             if delays[which] > 0.0 {
                                 states.delay.write(out);
-                                out = states.delay.read(delays[which].max(1.0));
+                                out = states
+                                    .delay
+                                    .read_kept(delays[which].max(1.0), &mut states.kernel);
                             }
                             outputs[which][channel] = out;
                         }
@@ -1346,7 +1381,7 @@ fn alternating(k: usize) -> f64 {
 /// ⚠ The style's push (`tanh(x·p)/p`) and each stage's clip are straight through a quiet signal.
 fn ladder_response(slot: &Slot, freq: f64, resonance: f64, rate: f64, z_inv: Complex) -> Complex {
     let poles = slot.poles.clamp(1, MAX_POLES);
-    let voice = ladder_voice(slot.style, resonance, poles);
+    let voice = ladder_voice(slot.style, resonance, self_oscillation_gain(poles));
     let anti_aliased = voice.anti_aliased(slot.style);
     let g = tuned_gain(freq, rate, poles, if anti_aliased { 1.0 } else { 0.5 });
     let stage = one_pole(g, z_inv);
@@ -1737,6 +1772,105 @@ mod tests {
         let mut device = Filter::new(spec);
         device.prepare(GATE_RATE, 512);
         device
+    }
+
+    /// ⛔ **The state-variable cascade with its inner sections sharing one design is every
+    /// section designed on its own, to the bit** (the budget, 2026-11-15): the Clean style
+    /// (no saturation, so the cascade is all there is) at every slope, a classic shape and a
+    /// bell, the frequency and resonance moving every sample as a swept filter moves them —
+    /// against each section designed from its own [`Band`] and run by [`Svf::process`], as the
+    /// cascade ran before.
+    #[test]
+    fn the_inner_sections_share_one_design_to_the_bit() {
+        let rate = GATE_RATE * 4.0;
+        for shape in [
+            FilterShape::LowPass,
+            FilterShape::HighPass,
+            FilterShape::Bell,
+        ] {
+            for poles in SLOPE_POLES {
+                let slot = Slot {
+                    style: Style::Clean,
+                    shape,
+                    poles,
+                    oscillation: self_oscillation_gain(poles),
+                    freq: 1_000.0,
+                    resonance: 0.5,
+                    drive: 1.0,
+                    character: Character::Off,
+                    mod_depth: 0.0,
+                    offset: 0.0,
+                    delay_s: 0.0,
+                    level: 1.0,
+                    pan: 0.0,
+                    legacy: false,
+                };
+                let mut core = Core::new();
+                core.sections = [Svf::new(Band::low_pass(1_200.0, 0.7), rate); MAX_POLES / 2];
+                let mut reference = core.sections;
+                let mut odd = 0.0_f64;
+                let mut noise = crate::rng::stream(5, "test/filter/inner");
+                for at in 0..8_000_u32 {
+                    let freq = 200.0 * (1.0 + 30.0 * f64::from(at % 211) / 211.0);
+                    let resonance = f64::from(at % 89) / 89.0;
+                    let x = noise.bipolar();
+                    let got = core.process(x, &slot, freq, resonance, rate);
+                    // The cascade as it ran before: every section its own design.
+                    let classic = shape.classic();
+                    let pairs = (poles / 2).max(usize::from(!classic));
+                    let has_odd = poles % 2 == 1 && classic;
+                    let sections = pairs.clamp(usize::from(!has_odd), MAX_POLES / 2);
+                    let warped = Band::warp(freq, rate);
+                    let mut signal = x;
+                    if has_odd {
+                        let g = warped;
+                        let v = (signal - odd) * g / (1.0 + g);
+                        let low = v + odd;
+                        odd = crate::filter::flush_denormal(low + v);
+                        signal = if shape == FilterShape::HighPass {
+                            signal - low
+                        } else {
+                            low
+                        };
+                    }
+                    for (index, section) in reference.iter_mut().enumerate().take(sections) {
+                        let last = index + 1 == sections;
+                        let (own_shape, q) = match (last, shape) {
+                            (true, FilterShape::Bell) => (
+                                Shape::Bell,
+                                [0.4, 0.7, 1.0, 1.4, 1.4, 2.5, 2.5, 4.0, 4.0][poles],
+                            ),
+                            (true, FilterShape::HighPass) => {
+                                (Shape::HighPass, resonance * 10.0 + 0.6)
+                            }
+                            (true, _) => (Shape::LowPass, resonance * 10.0 + 0.6),
+                            (false, FilterShape::Bell) => {
+                                (Shape::AllPass, core::f64::consts::FRAC_1_SQRT_2)
+                            }
+                            (false, FilterShape::HighPass) => {
+                                (Shape::HighPass, core::f64::consts::FRAC_1_SQRT_2)
+                            }
+                            (false, _) => (Shape::LowPass, core::f64::consts::FRAC_1_SQRT_2),
+                        };
+                        section.set(
+                            Band {
+                                shape: own_shape,
+                                freq_hz: freq,
+                                q,
+                                gain_db: (resonance - 0.5) * 48.0,
+                            },
+                            rate,
+                        );
+                        signal = section.process(signal);
+                    }
+                    assert_eq!(
+                        got.to_bits(),
+                        signal.to_bits(),
+                        "{shape:?}, {poles} poles, sample {at}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

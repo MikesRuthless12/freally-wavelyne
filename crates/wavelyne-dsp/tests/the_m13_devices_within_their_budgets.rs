@@ -693,14 +693,23 @@ fn settings(type_id: &str) -> Vec<Setting> {
             ]),
         )],
         "filter" => {
+            // ⛔ **Creamy, all four, on the ADSR** (the budget, 2026-11-15): the state-variable
+            // styles run a cascade of sections, each designed every oversampled sample, and
+            // Creamy adds its arctangent push and the saturated resonance — all four filters at
+            // Creamy cost 1.9× the four ladders this setting held before (P-cores, side by side,
+            // the bench's own length). The ADSR, one-sided, holds the resonance in its clamp and
+            // the cutoff an octave up, a few percent heavier again than the LFO. Every other
+            // style, shape, slope, routing, character and source measured beside it came out
+            // lighter or within its noise.
             let mut set = ids(&[
                 ("filter_count", 3.0),
                 ("routing", 0.0),
                 ("resonance", 70.0),
                 ("drive", 12.0),
                 ("envelope", 50.0),
-                ("mod_source", 0.0),
+                ("mod_source", 5.0),
                 ("mod_amount", 50.0),
+                ("filter1_style", 1.0),
                 ("filter1_slope", 3.0),
                 ("filter1_character", 2.0),
                 ("filter1_mod_depth", 2.0),
@@ -712,6 +721,7 @@ fn settings(type_id: &str) -> Vec<Setting> {
                 let at = |field: &str| format!("filter{filter}_{field}");
                 set.extend([
                     (at("resonance"), 60.0),
+                    (at("style"), 3.0),
                     (at("slope"), 5.0),
                     (at("drive"), 6.0),
                     (at("character"), 2.0),
@@ -721,7 +731,7 @@ fn settings(type_id: &str) -> Vec<Setting> {
                 ]);
             }
             vec![Setting::held(
-                "four filters at their steepest, driven, moving and apart",
+                "four Creamy filters at their steepest, driven, on the ADSR and apart",
                 set,
             )]
         }
