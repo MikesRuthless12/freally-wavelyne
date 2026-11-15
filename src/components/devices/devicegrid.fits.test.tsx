@@ -59,7 +59,9 @@ function param(id: string, name: string, extra: Partial<PanelParam> = {}): Panel
 function panel(): DevicePanelView {
   return {
     id: 7,
-    typeId: 'reverb',
+    // ⚠ A device that still draws the grid: Wavelyne Reverb's own face draws its controls now
+    // (`OWN_CONTROLS`; TASK-654, TASK-679C), so the grid is held on a spring reverb's type.
+    typeId: 'spring',
     name: 'Wavelyne Reverb',
     whatItIs: 'a reverb',
     latencySamples: 0,
