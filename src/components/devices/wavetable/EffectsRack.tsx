@@ -200,7 +200,7 @@ function RouteList({
         data-testid={`${testId}-routes-toggle`}
         onClick={() => setOpen((was) => !was)}
       >
-        {t('wavetable.routes.label', { count: routes.length })}
+        {t('wavetable.routes.label', { n: routes.length })}
       </button>
       {open && (
         <div

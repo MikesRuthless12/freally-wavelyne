@@ -43,6 +43,19 @@ describe("Wavelyne Wavetable's face and the fleet's rules", () => {
     expect(rule('.wavelyne-wt-draw-pad')).toMatch(/cursor:\s*crosshair/);
     expect(rule('.wavelyne-wt-chip')).toMatch(/cursor:\s*grab/);
     expect(rule('.wavelyne-wt-view-picture')).toMatch(/cursor:\s*ns-resize/);
+    // ⛔ TASK-674: a ring's depth and a waveform's markers move sideways, bars up and down.
+    expect(rule('.wavelyne-wt-ring-tick')).toMatch(/cursor:\s*ew-resize/);
+    expect(rule('.wavelyne-wt-wave')).toMatch(/cursor:\s*ew-resize/);
+    expect(rule('.wavelyne-wt-voice-lane')).toMatch(/cursor:\s*ns-resize/);
+    expect(rule('.wavelyne-wt-velocity-lane')).toMatch(/cursor:\s*ns-resize/);
+  });
+
+  it('tells a held note from its start by shape, under the pointer too', () => {
+    const held =
+      /\.wavelyne-wt-cell\[data-held='true'\],\s*\.wavelyne-wt-cell\[data-held='true'\]:hover:not\(:disabled\)\s*\{([^}]*)\}/.exec(
+        CSS,
+      );
+    expect(held?.[1]).toMatch(/box-shadow:/);
   });
 
   it('paints with the tokens only, in both themes', () => {
@@ -72,7 +85,12 @@ describe("Wavelyne Wavetable's face and the fleet's rules", () => {
   });
 
   it('keeps a picture’s axis left to right in every language, and the rest logical', () => {
-    for (const picture of ['.wavelyne-wt-view', '.wavelyne-wt-line', '.wavelyne-wt-draw-pad']) {
+    for (const picture of [
+      '.wavelyne-wt-view',
+      '.wavelyne-wt-line',
+      '.wavelyne-wt-draw-pad',
+      '.wavelyne-wt-wave',
+    ]) {
       expect(rule(picture), picture).toMatch(/direction:\s*ltr/);
     }
     expect(CSS).not.toMatch(/\b(?:margin|padding)-(?:left|right)\b|\b(?:left|right):/);
