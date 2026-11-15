@@ -108,23 +108,23 @@ mod mode {
 }
 
 /// ⛔ **Where each of the face's live readings sits** ([`StockDevice::readings`]).
-pub(crate) mod reading {
+pub mod reading {
     /// The pitch heard, in Hz (0: none).
-    pub(crate) const HEARD_HZ: usize = 0;
+    pub const HEARD_HZ: usize = 0;
     /// The pitch sung, in Hz (0: none).
-    pub(crate) const SUNG_HZ: usize = 1;
+    pub const SUNG_HZ: usize = 1;
     /// How far the voice is moved, in semitones.
-    pub(crate) const SHIFT: usize = 2;
+    pub const SHIFT: usize = 2;
     /// How far the formants are moved, in semitones (a link's share included).
-    pub(crate) const FORMANT: usize = 3;
+    pub const FORMANT: usize = 3;
     /// 1 while the voice is voiced, else 0.
-    pub(crate) const VOICED: usize = 4;
+    pub const VOICED: usize = 4;
     /// The MIDI key held (−1: none).
-    pub(crate) const KEY: usize = 5;
+    pub const KEY: usize = 5;
     /// The latency, in milliseconds.
-    pub(crate) const LATENCY_MS: usize = 6;
+    pub const LATENCY_MS: usize = 6;
     /// The note sung, as a MIDI number with its fraction (−1: none).
-    pub(crate) const NOTE: usize = 7;
+    pub const NOTE: usize = 7;
 }
 
 /// ⛔ The note Monotone sings with Pitch at 0, and the note a played key sings in it: the C an
@@ -259,8 +259,9 @@ fn note_of(hz: f32) -> f32 {
     69.0 + 12.0 * (hz / 440.0).log2()
 }
 
-/// The pitch classes of `scale` (an index into `SCALES`) on `root`, as bits.
-fn classes(root: usize, scale: usize) -> u16 {
+/// The pitch classes of `scale` (an index into `SCALES`) on `root`, as bits. ⚠ Also what the
+/// face draws as the scale's keys (TASK-654, `crate::devices::m13b_curves`).
+pub(crate) fn classes(root: usize, scale: usize) -> u16 {
     SCALES
         .get(scale)
         .copied()

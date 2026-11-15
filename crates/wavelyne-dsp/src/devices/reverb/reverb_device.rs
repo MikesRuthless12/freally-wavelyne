@@ -498,6 +498,16 @@ impl Reverb {
             .round() as usize;
         samples
     }
+
+    /// ⛔ TASK-654, **what the face draws at `freq_hz`**, as the last block set the device: how
+    /// long the tank rings there (s) and what the post EQ does there (dB, Auto Gain's return
+    /// included) — `crate::devices::m13b_curves`.
+    pub(crate) fn drawn_at(&self, freq_hz: f64) -> (f64, f64) {
+        (
+            self.tank.rt60_at(freq_hz),
+            self.post.response_db(freq_hz) + self.post.makeup_db(),
+        )
+    }
 }
 
 impl StockDevice for Reverb {

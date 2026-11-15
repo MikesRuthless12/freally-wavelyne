@@ -67,6 +67,10 @@ pub mod groove;
 pub mod instrument;
 /// ⛔ `Wavelyne Kick Carve` — the bass ducked by the kick's own spectrum (TASK-442).
 mod kick_carve;
+/// ⛔ What the faces of Wavelyne Reverb, Plate, Room and Voice Changer draw from the DSP — their
+/// decay and tone curves, the scale, the readings' places (TASK-654).
+mod m13b_curves;
+pub use m13b_curves::{readings as m13b_readings, space_curves, voice_changer_scale, SpaceCurves};
 // ⛔ TASK-644/645: the modulation source `Wavelyne Phaser` and `Wavelyne
 // Filter` share.
 pub(crate) mod motion;
