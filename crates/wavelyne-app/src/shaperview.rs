@@ -149,7 +149,12 @@ fn curve_of(points: &[ShaperPoint]) -> Result<Curve, String> {
 
 /// A curve's points as the face holds them.
 fn points_of(curve: &Curve) -> Vec<ShaperPoint> {
-    curve.points().iter().copied().map(ShaperPoint::from).collect()
+    curve
+        .points()
+        .iter()
+        .copied()
+        .map(ShaperPoint::from)
+        .collect()
 }
 
 /// ⛔ **One kind's drawn curves**: each band's own, or `None` (it plays the band below's, else the
@@ -244,7 +249,10 @@ fn kind_of(id: &str) -> Result<usize, String> {
 #[must_use]
 pub fn block_of(state: &ShaperState) -> ShaperBlock {
     let lane = |bands: &[Option<Curve>; BANDS]| -> Vec<Option<Vec<ShaperPoint>>> {
-        bands.iter().map(|held| held.as_ref().map(points_of)).collect()
+        bands
+            .iter()
+            .map(|held| held.as_ref().map(points_of))
+            .collect()
     };
     ShaperBlock {
         order: state
@@ -501,7 +509,11 @@ pub enum ShaperTransform {
 
 /// ⛔⛔ **The editor's tools** — each one of `Curve`'s own edits.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "tool")]
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "tool"
+)]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub enum ShaperEdit {
     /// Upside down.
@@ -642,7 +654,9 @@ pub fn edit(points: &[ShaperPoint], tool: &ShaperEdit) -> Result<Vec<ShaperPoint
         }
         ShaperEdit::Soften { width } => curve.softened(width),
     };
-    edited.map(|curve| points_of(&curve)).ok_or_else(|| TOO_MANY.to_owned())
+    edited
+        .map(|curve| points_of(&curve))
+        .ok_or_else(|| TOO_MANY.to_owned())
 }
 
 /// ⛔⛔ **A curve read off a recording** — its first [`LONGEST_RECORDING_S`] seconds, mixed to one
@@ -923,7 +937,10 @@ mod tests {
             set_block_over(&track, id, &defaults, &drawn),
             Ok(BlockPlan::Moved)
         ));
-        assert_eq!(view_of(&track.chain.devices[0]).expect("a shaper").block, drawn);
+        assert_eq!(
+            view_of(&track.chain.devices[0]).expect("a shaper").block,
+            drawn
+        );
         let (other, other_id) = on_a_track("siren");
         assert_eq!(
             set_block_over(&other, other_id, &defaults, &drawn).expect_err("not a shaper"),

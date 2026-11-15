@@ -6,9 +6,7 @@
 //! ⚠ Each edit is one undo step, synced in a room like any edit, and comes back with the panel —
 //! one round trip, as a knob's.
 
-use crate::{
-    commit_over, commit_planned, device_now, parse_device, parse_track, Audio, Project,
-};
+use crate::{commit_over, commit_planned, device_now, parse_device, parse_track, Audio, Project};
 use wavelyne_app::shaperview::{
     ShaperAnswer, ShaperAutomationSpan, ShaperBlock, ShaperEdit, ShaperPoint, ShaperView,
 };
