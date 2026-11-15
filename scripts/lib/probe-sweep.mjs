@@ -454,3 +454,115 @@ export function heaviestVerdict({ items, sounding, most = 5 }) {
   if (items.length < want) return { ok: false, why: `${items.length} listed of ${want} playing` };
   return { ok: true, why: `${items.length}: ${items.map((item) => item.name).join(', ')}` };
 }
+
+// ── No words over a control (the owner, 2026-11-14) ───────────────────────
+
+/** A box as `getBoundingClientRect` gives it: `{ x, y, width, height }`. */
+const right = (box) => box.x + box.width;
+const bottom = (box) => box.y + box.height;
+
+/**
+ * ⛔ **WHETHER TWO BOXES CROSS** — by more than `tolerance` pixels on both axes. ⚠ Two boxes that
+ * only touch, or share a pixel's edge, do not cross.
+ */
+export function boxesCross(a, b, tolerance = 1) {
+  if (!a || !b) return false;
+  const across = Math.min(right(a), right(b)) - Math.max(a.x, b.x);
+  const down = Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y);
+  return across > tolerance && down > tolerance;
+}
+
+/**
+ * ⛔ **WHETHER A BOX POKES OUT OF ITS PANEL** — sideways, by more than `tolerance` pixels. ⚠ Only
+ * sideways: a panel that scrolls down is a panel, and the page says which ones scroll.
+ */
+export function pokesOut(box, panel, tolerance = 1) {
+  if (!box || !panel) return false;
+  return box.x < panel.x - tolerance || right(box) > right(panel) + tolerance;
+}
+
+/** A hit, said in one line: what crossed what, and where. */
+export function hitSaid(hit) {
+  const at = (box) =>
+    `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}×${Math.round(box.height)}`;
+  const one = (part) =>
+    `${part.kind} ${part.id}${part.text ? ` "${part.text}"` : ''} [${at(part.rect)}]`;
+  return hit.why === 'crosses'
+    ? `${one(hit.a)} crosses ${one(hit.b)}`
+    : `${one(hit.a)} ${hit.why === 'clipped' ? 'is cut off by' : 'pokes out of'} ${hit.b.id} [${at(hit.b.rect)}]`;
+}
+
+/**
+ * ⛔⛔ **WHETHER A PANEL HAS NO WORDS OVER A CONTROL** — `reading` is what the page found
+ * (`{ boxes, hits }`: how many text and control boxes it measured, and each crossing, clipping or
+ * poking out). ⚠ A panel not found, or with no box at all, is never a pass.
+ */
+export function overlapVerdict(reading) {
+  if (reading === null || reading === undefined) return { ok: false, why: 'not found' };
+  if (!(reading.boxes > 0)) return { ok: false, why: 'no text or control measured' };
+  const hits = reading.hits ?? [];
+  return hits.length === 0
+    ? { ok: true, why: `${reading.boxes} text and control boxes, none crossing` }
+    : {
+        ok: false,
+        why: `${hits.length} hit(s) in ${reading.boxes} boxes: ${hits.slice(0, 3).map(hitSaid).join(' | ')}`,
+      };
+}
+
+/**
+ * ⛔ **WHETHER EVERY BOX HAS AIR BEFORE ITS WORDS** — `gaps` are `{ id, text, gap }` (the pixels
+ * between a checkbox's or radio's box and its words), `least` the air it must have. ⚠ None
+ * measured is never a pass; a box whose words were not found is a fail.
+ */
+export function gapsVerdict(gaps, least = 6) {
+  if (!Array.isArray(gaps) || gaps.length === 0) return { ok: false, why: 'no box measured' };
+  const close = gaps.filter((each) => typeof each.gap !== 'number' || each.gap < least);
+  const said = (each) =>
+    `${each.id ?? '?'} "${each.text ?? ''}" ${typeof each.gap === 'number' ? `${each.gap.toFixed(1)} px` : 'no words found'}`;
+  return close.length === 0
+    ? { ok: true, why: `${gaps.length} box(es): ${gaps.map(said).join(', ')}` }
+    : {
+        ok: false,
+        why: `${close.length} of ${gaps.length} under ${least} px: ${close.slice(0, 5).map(said).join(', ')}`,
+      };
+}
+
+/**
+ * ⛔⛔ **EVERY CROSSING IN A PANEL** — `boxes` are what the page measured, each `{ kind ('text' or
+ * 'control'), id, text, rect, path, clip }`: `path` its place in the panel's tree (`0/3/1`, a
+ * text's `0/3/1#t0`), so a box inside another (a button's own words, a radio in its group) is
+ * never said to cross it; `clip` the box that bounds it (`{ kind: 'root' | 'clip' | 'scroll',
+ * rect, ellipsis }`). Answers each hit, `{ why: 'crosses' | 'clipped' | 'outside', a, b }`.
+ * ⚠ A box in a scrolling part is never "outside"; a word cut off by a part that ends in an
+ * ellipsis is the part's design, not a hit.
+ */
+export function overlapHits({ boxes, root, tolerance = 1, most = 200 }) {
+  const hits = [];
+  const inside = (outer, inner) =>
+    inner === outer || inner.startsWith(`${outer}/`) || inner.startsWith(`${outer}#`);
+  for (let i = 0; i < boxes.length && hits.length < most; i += 1) {
+    const a = boxes[i];
+    for (let j = i + 1; j < boxes.length && hits.length < most; j += 1) {
+      const b = boxes[j];
+      if (inside(a.path, b.path) || inside(b.path, a.path)) continue;
+      // ⚠ Two lines of one text are one text.
+      if (a.kind === 'text' && b.kind === 'text' && a.path === b.path) continue;
+      if (boxesCross(a.rect, b.rect, tolerance)) hits.push({ why: 'crosses', a, b });
+    }
+  }
+  for (const box of boxes) {
+    if (hits.length >= most) break;
+    const clip = box.clip ?? { kind: 'root', rect: root };
+    if (clip.kind === 'scroll') continue;
+    if (clip.kind === 'clip') {
+      if (!clip.ellipsis && box.kind === 'text' && pokesOut(box.rect, clip.rect, tolerance)) {
+        hits.push({ why: 'clipped', a: box, b: { id: clip.id ?? 'its part', rect: clip.rect } });
+      }
+      continue;
+    }
+    if (pokesOut(box.rect, root, tolerance)) {
+      hits.push({ why: 'outside', a: box, b: { id: 'its panel', rect: root } });
+    }
+  }
+  return hits;
+}

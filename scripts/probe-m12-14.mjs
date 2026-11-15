@@ -87,6 +87,10 @@ import { ROOT } from './lib/files.mjs';
 import { coverageGaps, idsIn, spread, tally } from './lib/probe-layout.mjs';
 import {
   audioThreadVerdict,
+  gapsVerdict,
+  hitSaid,
+  overlapHits,
+  overlapVerdict,
   changedIds,
   cursorVerdict,
   featureVerdict,
@@ -114,6 +118,8 @@ import {
   listen,
   mainWindow,
   newestAsked,
+  closePanel,
+  openPanel,
   openPanelCard,
   pause,
   poll,
@@ -763,6 +769,8 @@ const ALL_IDS = [
     'shell.no-outbound',
     'shell.cursor',
     'shell.toggles',
+    'shell.no-overlap',
+    'settings.box-spacing',
   ]),
 ];
 const WANTED = ALL_IDS.filter((id) => selected(ARGS.only, [id]));
@@ -1132,7 +1140,7 @@ async function openCard(page, card) {
  * ⛔ **Photographed in each theme**: the theme set through Settings in the main window, waited for
  * in `page`, then the window and `alone` by itself into `<out>/shots/<theme>/`.
  */
-async function photograph(win, page, at, name, alone) {
+async function photograph(win, page, at, name, alone, overlap = []) {
   const said = [];
   for (const theme of THEMES) {
     await setTheme(win, theme);
@@ -1152,6 +1160,8 @@ async function photograph(win, page, at, name, alone) {
       .first()
       .screenshot({ path: shotPath(theme, at, `${name}-alone`), style: NO_CURSOR })
       .catch(() => {});
+    // ⛔ No words over a control, in this theme, in each part photographed.
+    for (const part of overlap) await overlapCheck(page, { ...part, theme });
     said.push({ theme, landed });
   }
   return said;
@@ -1159,6 +1169,173 @@ async function photograph(win, page, at, name, alone) {
 const themesLanded = (said) =>
   said.length === THEMES.length && said.every((each) => each.landed === each.theme);
 const themesSaid = (said) => said.map((each) => `${each.theme}→${each.landed}`).join(', ');
+
+// ── No words over a control (the owner, 2026-11-14) ───────────────────────
+
+/**
+ * ⛔ **EVERY TEXT AND CONTROL BOX IN A PANEL, AS THE PAGE DRAWS IT** — read in the page: each
+ * visible control (by role) and each visible run of words, its box, its place in the panel's tree
+ * (`path`, so a box inside another is never said to cross it) and the box that bounds it (the
+ * panel, a part that clips, or a part that scrolls). ⚠ Pictures (`svg`) are drawings, whose
+ * marks sit on each other by design, and stay out; so does whatever is hidden or transparent.
+ */
+function measureInPage({ selector }) {
+  const document = globalThis.document;
+  const root = document.querySelector(selector);
+  if (root === null) return null;
+  const rect = (box) => ({ x: box.x, y: box.y, width: box.width, height: box.height });
+  const hidden = (element) => {
+    for (let at = element; at !== null && at !== root.parentElement; at = at.parentElement) {
+      const style = globalThis.getComputedStyle(at);
+      if (
+        style.display === 'none' ||
+        style.visibility === 'hidden' ||
+        Number(style.opacity) === 0
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+  const paths = new Map([[root, '0']]);
+  const pathOf = (element) => {
+    if (paths.has(element)) return paths.get(element);
+    const parent = element.parentElement;
+    const path = `${pathOf(parent)}/${[...parent.children].indexOf(element)}`;
+    paths.set(element, path);
+    return path;
+  };
+  const clipOf = (element) => {
+    for (let at = element.parentElement; at !== null; at = at.parentElement) {
+      const style = globalThis.getComputedStyle(at);
+      const x = style.overflowX;
+      if (x === 'auto' || x === 'scroll') return { kind: 'scroll' };
+      if (x === 'hidden' || x === 'clip') {
+        const ellipsis = [element, at].some(
+          (each) => globalThis.getComputedStyle(each).textOverflow === 'ellipsis',
+        );
+        return {
+          kind: at === root ? 'root' : 'clip',
+          rect: rect(at.getBoundingClientRect()),
+          ellipsis,
+          id:
+            at.getAttribute('data-testid') ?? at.className?.toString().split(' ')[0] ?? at.tagName,
+        };
+      }
+      if (at === root) break;
+    }
+    return { kind: 'root' };
+  };
+  const idOf = (element) =>
+    element.closest('[data-testid]')?.getAttribute('data-testid') ?? element.tagName.toLowerCase();
+  const SELECTOR =
+    '[role="slider"],select,[role="radiogroup"],[role="radio"],[role="switch"],[aria-pressed],[role="checkbox"],input:not([type="hidden"]),textarea,[role="tablist"],[role="tab"],[aria-haspopup="listbox"],[role="spinbutton"],button,[role="button"],[role="menuitem"],a[href]';
+  const boxes = [];
+  for (const element of root.querySelectorAll(SELECTOR)) {
+    if (element.closest('svg') !== null || hidden(element)) continue;
+    const box = element.getBoundingClientRect();
+    // ⚠ A native box drawn over by its own look is a pixel square, and no box to a producer.
+    if (box.width < 3 || box.height < 3) continue;
+    boxes.push({
+      kind: 'control',
+      id: idOf(element),
+      text: (element.getAttribute('aria-label') ?? element.textContent ?? '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 40),
+      rect: rect(box),
+      path: pathOf(element),
+      clip: clipOf(element),
+    });
+  }
+  const walker = document.createTreeWalker(root, 4);
+  let count = 0;
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const words = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const parent = node.parentElement;
+    if (words === '' || parent === null) continue;
+    if (parent.closest('svg,select,option,textarea,script,style') !== null || hidden(parent))
+      continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const at = count;
+    count += 1;
+    for (const box of range.getClientRects()) {
+      if (box.width < 1 || box.height < 1) continue;
+      boxes.push({
+        kind: 'text',
+        id: idOf(parent),
+        text: words.slice(0, 40),
+        rect: rect(box),
+        path: `${pathOf(parent)}#t${at}`,
+        clip: clipOf(parent),
+      });
+    }
+  }
+  return { root: rect(root.getBoundingClientRect()), boxes };
+}
+
+/** Every overlap hit of the run, by part and theme, for `<out>/overlap.json`. */
+const overlapLog = [];
+/** ⚠ Hits photographed per part and theme, the rest said in `overlap.json`. */
+const OVERLAP_SHOTS = 8;
+
+/**
+ * ⛔⛔ **NO WORDS OVER A CONTROL** (`@shell.no-overlap`, the owner, 2026-11-14: *"there is text
+ * over controls and other text for this app"*): every visible text and control box of `selector`
+ * in `page` measured, none may cross another (1 px of tolerance) or poke out of its panel. Each
+ * hit is said with its test id, its words and both boxes, and photographed with the two boxes
+ * outlined, into `<out>/shots/overlap/<theme>/`.
+ */
+async function overlapCheck(page, { name, selector, theme }) {
+  const measured = await page.evaluate(measureInPage, { selector }).catch(() => null);
+  const hits = measured === null ? [] : overlapHits({ boxes: measured.boxes, root: measured.root });
+  const verdict = overlapVerdict(measured === null ? null : { boxes: measured.boxes.length, hits });
+  check(
+    `@shell.no-overlap: ${name} (${theme}) — no words over a control, nothing past its panel`,
+    verdict.ok,
+    verdict.why,
+  );
+  for (const hit of hits) overlapLog.push({ part: name, theme, said: hitSaid(hit), hit });
+  for (const [at, hit] of hits.slice(0, OVERLAP_SHOTS).entries()) {
+    const boxes = [hit.a.rect, hit.b.rect];
+    await page
+      .evaluate((marks) => {
+        for (const [index, mark] of marks.entries()) {
+          const outline = globalThis.document.createElement('div');
+          outline.setAttribute('data-probe-mark', '');
+          Object.assign(outline.style, {
+            position: 'fixed',
+            left: `${mark.x}px`,
+            top: `${mark.y}px`,
+            width: `${mark.width}px`,
+            height: `${mark.height}px`,
+            outline: `2px solid ${index === 0 ? '#ff2d55' : '#2d9cff'}`,
+            pointerEvents: 'none',
+            zIndex: '2147483647',
+          });
+          globalThis.document.body.appendChild(outline);
+        }
+      }, boxes)
+      .catch(() => {});
+    const x = Math.max(0, Math.min(...boxes.map((box) => box.x)) - 24);
+    const y = Math.max(0, Math.min(...boxes.map((box) => box.y)) - 24);
+    const width = Math.max(...boxes.map((box) => box.x + box.width)) + 24 - x;
+    const height = Math.max(...boxes.map((box) => box.y + box.height)) + 24 - y;
+    const dir = join(SHOTS, 'overlap', theme);
+    mkdirSync(dir, { recursive: true });
+    const file = `${name.replace(/[^\w.-]+/g, '-')}-${String(at + 1).padStart(2, '0')}.png`;
+    await page.screenshot({ path: join(dir, file), clip: { x, y, width, height } }).catch(() => {});
+    await page
+      .evaluate(() => {
+        for (const mark of globalThis.document.querySelectorAll('[data-probe-mark]')) mark.remove();
+      })
+      .catch(() => {});
+  }
+  for (const hit of hits.slice(0, 20))
+    console.log(`  ▶ overlap in ${name} (${theme}): ${hitSaid(hit)}`);
+  return { hits: hits.length, ok: verdict.ok };
+}
 
 // ── The sweep ─────────────────────────────────────────────────────────────
 
@@ -2622,7 +2799,11 @@ async function deviceFlow(win, ears, spec, at) {
   // ── Photographed ──
   section = `(2) ${spec.name}: photographed`;
   const alone = face ? faceRootId : panelRoot;
-  const said = await photograph(win, page, at, spec.type, alone);
+  const said = await photograph(win, page, at, spec.type, alone, [
+    { name: `${spec.name}’s panel`, selector: `[data-testid="${panelRoot}"]` },
+    ...(face ? [{ name: `${spec.name}’s face`, selector: `[data-testid="${faceRootId}"]` }] : []),
+  ]);
+  checkedPanels.add(spec.type);
   check(
     `${W}: ${face ? 'its face' : 'its panel'} photographed in ${THEMES.join(' and ')}`,
     themesLanded(said),
@@ -3029,6 +3210,221 @@ async function performanceMeter(win, ears) {
   for (const track of tracks) await invoke(win, 'mixer_remove_track', { track }).catch(() => {});
 }
 
+// ── (3b) No words over a control, across the app; a box's air ─────────────
+
+/** The roster's types whose panels this run has already swept for overlaps. */
+const checkedPanels = new Set();
+
+/** ⛔ The devices whose faces draw every control themselves (`ownControls.ts`), read from the tree. */
+function ownControls() {
+  const text = orNull(() =>
+    readFileSync(join(ROOT, 'src', 'components', 'devices', 'ownControls.ts'), 'utf8'),
+  );
+  const set = /OWN_CONTROLS[^=]*=\s*new Set\(\[([^\]]*)\]/.exec(text ?? '');
+  return new Set([...(set?.[1] ?? '').matchAll(/'([^']+)'/g)].map((found) => found[1]));
+}
+
+/**
+ * ⛔ **A box's air before its words** (`@settings.box-spacing`, the owner, 2026-11-14: *"all
+ * checkboxes and radio buttons have a space before their text"*): every checkbox and radio in
+ * `selector`, the pixels between its box and the first of its words (the far side in a right-to-
+ * left language).
+ */
+function boxGapsInPage({ selector }) {
+  const document = globalThis.document;
+  const root = document.querySelector(selector);
+  if (root === null) return [];
+  const out = [];
+  for (const input of root.querySelectorAll('input[type="checkbox"],input[type="radio"]')) {
+    const box = input.getBoundingClientRect();
+    if (box.width < 2 || box.height < 2) continue;
+    const label =
+      input.closest('label') ??
+      (input.id ? document.querySelector(`label[for="${input.id}"]`) : null);
+    const id =
+      input.getAttribute('data-testid') ??
+      input.closest('[data-testid]')?.getAttribute('data-testid') ??
+      null;
+    let words = null;
+    if (label !== null) {
+      const walker = document.createTreeWalker(label, 4);
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        const text = node.textContent ?? '';
+        const first = text.search(/\S/);
+        if (first < 0 || !(input.compareDocumentPosition(node) & 4)) continue;
+        const range = document.createRange();
+        range.setStart(node, first);
+        range.setEnd(node, first + 1);
+        const glyph = range.getClientRects()[0];
+        if (glyph) {
+          words = { text: text.trim().slice(0, 40), box: glyph };
+          break;
+        }
+      }
+    }
+    const rtl = globalThis.getComputedStyle(label ?? input).direction === 'rtl';
+    out.push({
+      id,
+      text: words?.text ?? '',
+      gap: words === null ? null : rtl ? box.left - words.box.right : words.box.left - box.right,
+    });
+  }
+  return out;
+}
+
+/** Where a region is drawn: its own window's page, or the main window's. */
+async function regionPage(win, id) {
+  const own = await windowOf(win, id);
+  if (own !== null) return own.page;
+  return (await win.getByTestId(`region-${id}`).count()) > 0 ? win : null;
+}
+
+/**
+ * ⛔⛔ **NO WORDS OVER A CONTROL, ACROSS THE APP**: the titlebar, the arrangement's toolbar and its
+ * track headers, the mixer, and Settings' every section, in each theme; and each box's air in
+ * Settings ▸ MIDI, Export and Plugins.
+ */
+async function appOverlap(win, ears) {
+  for (const [index, theme] of THEMES.entries()) {
+    await setTheme(win, theme);
+    await parkIn(win);
+    await overlapCheck(win, { name: 'the titlebar', selector: '[data-testid="titlebar"]', theme });
+    await overlapCheck(win, {
+      name: 'the arrangement’s toolbar',
+      selector: '.wavelyne-arr-toolbar',
+      theme,
+    });
+    await overlapCheck(win, {
+      name: 'the arrangement’s track headers',
+      selector: '[data-testid="arrangement-headers"]',
+      theme,
+    });
+    // ── The mixer ──
+    await openPanel(win, 'mixer');
+    const mixer = await poll(
+      () => regionPage(win, 'mixer'),
+      (page) => page !== null,
+      15_000,
+    );
+    if (mixer !== null) {
+      hearEverywhere(win, ears);
+      await shows(mixer.getByTestId('region-mixer'), 'visible', 10_000);
+      await parkIn(mixer);
+      await pause(300);
+      await overlapCheck(mixer, {
+        name: 'the mixer',
+        selector: '[data-testid="region-mixer"]',
+        theme,
+      });
+    } else {
+      check(`@shell.no-overlap: the mixer (${theme})`, false, 'its region never showed');
+    }
+    await closePanel(win, 'mixer');
+    // ── Settings, every section ──
+    await win.getByTestId('panel-button-settings').click();
+    await shows(win.getByTestId('settings'), 'visible', 10_000);
+    const sections = await win
+      .locator('[data-testid^="settings-tab-"]')
+      .evaluateAll((tabs) => tabs.map((tab) => tab.getAttribute('data-testid')));
+    for (const tab of sections) {
+      const name = tab.slice('settings-tab-'.length);
+      await win.getByTestId(tab).click();
+      await pause(350);
+      await parkIn(win);
+      await overlapCheck(win, {
+        name: `Settings ▸ ${name}`,
+        selector: '[data-testid="settings"]',
+        theme,
+      });
+      // ⛔ A box's air is the same in each theme: measured once.
+      if (index === 0 && ['midi', 'export', 'plugins'].includes(name)) {
+        const gaps = await win.evaluate(boxGapsInPage, { selector: '[data-testid="settings"]' });
+        if (gaps.length === 0) {
+          skip(
+            `@settings.box-spacing: Settings ▸ ${name} — each box 6 px or more from its words`,
+            name === 'plugins'
+              ? 'no plugin folder is listed on this profile, so there is no box to measure'
+              : 'no box drawn in it',
+          );
+        } else {
+          const verdict = gapsVerdict(gaps, 6);
+          check(
+            `@settings.box-spacing: Settings ▸ ${name} — each box 6 px or more from its words`,
+            verdict.ok,
+            verdict.why,
+          );
+        }
+      }
+    }
+    await win.keyboard.press('Escape');
+    await shows(win.getByTestId('settings'), 'detached', 5000);
+  }
+}
+
+/**
+ * ⛔ **EVERY OTHER PANEL THAT DRAWS THE GENERIC GRID** — each stock device of the roster not in
+ * `ownControls.ts` and not already photographed by this run, added to a track of its own, its
+ * panel opened, swept for overlaps in each theme, and the track taken away again.
+ */
+async function rosterOverlap(win, ears) {
+  const own = ownControls();
+  const types = new Map();
+  for (const place of ['instruments', 'audioEffects', 'midiEffects']) {
+    const rows = await invoke(win, 'browser_place', { place, lane: null }).catch(() => []);
+    for (const row of rows ?? []) {
+      if (typeof row.typeId === 'string' && !row.typeId.includes('.'))
+        types.set(row.typeId, row.domain);
+    }
+  }
+  const todo = [...types].filter(([type]) => !own.has(type) && !checkedPanels.has(type));
+  console.log(
+    `  ▶ ${types.size} stock devices listed; ${todo.length} generic panels to sweep (${own.size} draw their own)`,
+  );
+  for (const [type, domain] of todo) {
+    section = `(3c) the generic panel of ${type}`;
+    const seam = await invoke(win, 'mixer_add_track', {
+      kind: domain === 'audio' ? 'audio' : 'midi',
+      name: `Grid ${type}`,
+    }).catch(() => null);
+    const track = seam?.arrangement.tracks
+      .filter((each) => each.name === `Grid ${type}`)
+      .at(-1)?.id;
+    if (track === undefined) {
+      check(`@shell.no-overlap: ${type}’s panel`, false, 'no track to put it on');
+      continue;
+    }
+    const card = await addDevice(win, track, type).catch(() => null);
+    const page = card === null ? null : await editorRack(win, track, card.id, ears);
+    const open = page !== null && (await exists(page, `device-open-${card.id}`));
+    if (card === null || page === null) {
+      check(
+        `@shell.no-overlap: ${type}’s panel`,
+        false,
+        card === null ? 'it was not added' : 'its rack never showed',
+      );
+    } else if (!open) {
+      skip(
+        `@shell.no-overlap: ${type}’s panel`,
+        'its card has no Open key (no knobs on the card), so no panel to open',
+      );
+    } else if (await openCard(page, card.id)) {
+      for (const theme of THEMES) {
+        await setTheme(win, theme);
+        await parkIn(page);
+        await pause(250);
+        await overlapCheck(page, {
+          name: `${type}’s panel`,
+          selector: `[data-testid="device-panel-${type}"]`,
+          theme,
+        });
+      }
+    } else {
+      check(`@shell.no-overlap: ${type}’s panel`, false, 'its panel did not open');
+    }
+    await invoke(win, 'mixer_remove_track', { track }).catch(() => {});
+  }
+}
+
 // ── (4) A track's MIDI reaching an audio effect (work/midi-to-effects) ────
 
 /** The choice of `param` whose label `wanted` matches, or `null`. */
@@ -3249,6 +3645,16 @@ async function main() {
 
     if (selected(ARGS.only, ['shell.performance-meter'])) {
       await runSection('(3) the performance meter', () => performanceMeter(win, ears));
+    }
+    if (selected(ARGS.only, ['shell.no-overlap', 'settings.box-spacing'])) {
+      await runSection('(3b) no words over a control, across the app', () => appOverlap(win, ears));
+    }
+    if (selected(ARGS.only, ['shell.no-overlap'])) {
+      await runSection('(3c) every generic panel', () => rosterOverlap(win, ears));
+    }
+    if (overlapLog.length > 0) {
+      writeFileSync(join(OUT, 'overlap.json'), `${JSON.stringify(overlapLog, null, 1)}\n`);
+      console.log(`  ▶ ${overlapLog.length} overlap hit(s) in ${join(OUT, 'overlap.json')}`);
     }
     if (selected(ARGS.only, ['devices.voice-changer', 'devices.compressor'])) {
       await runSection('(4) a track’s MIDI reaching an audio effect', () =>

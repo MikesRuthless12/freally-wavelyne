@@ -11,6 +11,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
   audioThreadVerdict,
+  boxesCross,
+  gapsVerdict,
+  hitSaid,
+  overlapHits,
+  overlapVerdict,
+  pokesOut,
   changedIds,
   cursorVerdict,
   featureVerdict,
@@ -370,5 +376,80 @@ describe('the performance meter', () => {
     expect(heaviestVerdict({ items: items(3), sounding: 6 }).ok).toBe(false);
     expect(heaviestVerdict({ items: items(6), sounding: 6 }).ok).toBe(false);
     expect(heaviestVerdict({ items: [], sounding: 6 }).ok).toBe(false);
+  });
+});
+
+describe('no words over a control', () => {
+  const box = (x, y, width, height) => ({ x, y, width, height });
+  const panel = box(0, 0, 300, 400);
+  const part = (kind, id, rect, path, clip = { kind: 'root' }) => ({
+    kind,
+    id,
+    text: id,
+    rect,
+    path,
+    clip,
+  });
+
+  it('says two boxes cross only past a pixel each way', () => {
+    expect(boxesCross(box(0, 0, 10, 10), box(5, 5, 10, 10))).toBe(true);
+    expect(boxesCross(box(0, 0, 10, 10), box(9, 0, 10, 10))).toBe(false);
+    expect(boxesCross(box(0, 0, 10, 10), box(10, 0, 10, 10))).toBe(false);
+    expect(boxesCross(null, box(0, 0, 1, 1))).toBe(false);
+  });
+
+  it('says a box pokes out of its panel sideways, never down', () => {
+    expect(pokesOut(box(-4, 10, 20, 10), panel)).toBe(true);
+    expect(pokesOut(box(290, 10, 20, 10), panel)).toBe(true);
+    expect(pokesOut(box(0.5, 390, 20, 30), panel)).toBe(false);
+  });
+
+  it('finds a name over the next control, and never a box inside another', () => {
+    const hits = overlapHits({
+      boxes: [
+        part('text', 'param-mode', box(10, 10, 120, 16), '0/1/0#t0'),
+        part('control', 'param-shape', box(100, 8, 80, 22), '0/2/1'),
+        // a button's own words, inside it
+        part('control', 'device-power', box(200, 50, 40, 20), '0/3'),
+        part('text', 'device-power', box(205, 52, 30, 16), '0/3#t1'),
+      ],
+      root: panel,
+    });
+    expect(hits).toHaveLength(1);
+    expect(hits[0].why).toBe('crosses');
+    expect(hitSaid(hits[0])).toMatch(/param-mode .*crosses control param-shape/);
+  });
+
+  it('finds words past the panel and words cut off by their part, but not in a part that scrolls or ends in an ellipsis', () => {
+    const clip = { kind: 'clip', rect: box(10, 10, 50, 20), id: 'cell', ellipsis: false };
+    const hits = overlapHits({
+      boxes: [
+        part('text', 'label-left', box(-12, 100, 60, 16), '0/4#t0'),
+        part('text', 'cut', box(12, 12, 90, 16), '0/5#t0', clip),
+        part('text', 'dots', box(12, 40, 90, 16), '0/6#t0', { ...clip, ellipsis: true }),
+        part('text', 'scrolls', box(-50, 200, 40, 16), '0/7#t0', { kind: 'scroll' }),
+      ],
+      root: panel,
+    });
+    expect(hits.map((hit) => [hit.why, hit.a.id])).toEqual([
+      ['outside', 'label-left'],
+      ['clipped', 'cut'],
+    ]);
+  });
+
+  it('passes a panel with no crossing, never one not found or with nothing measured', () => {
+    expect(overlapVerdict({ boxes: 40, hits: [] }).ok).toBe(true);
+    expect(overlapVerdict(null).ok).toBe(false);
+    expect(overlapVerdict({ boxes: 0, hits: [] }).ok).toBe(false);
+  });
+});
+
+describe('a box’s air before its words', () => {
+  it('passes 6 px and more, fails less, a box with no words, and nothing measured', () => {
+    expect(gapsVerdict([{ id: 'a', text: 'Master', gap: 8 }]).ok).toBe(true);
+    expect(gapsVerdict([{ id: 'a', text: 'Master', gap: 6 }]).ok).toBe(true);
+    expect(gapsVerdict([{ id: 'a', text: 'Stems', gap: 3.5 }]).why).toMatch(/3\.5 px/);
+    expect(gapsVerdict([{ id: 'a', text: '', gap: null }]).ok).toBe(false);
+    expect(gapsVerdict([]).ok).toBe(false);
   });
 });
