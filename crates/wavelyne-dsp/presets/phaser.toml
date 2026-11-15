@@ -1,0 +1,4149 @@
+# ⛔ Wavelyne Phaser's factory library (TASK-653; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m13a-libraries.mjs from its table in scripts/presets/m13a/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "phaser"
+category = "stereo"
+
+[[preset]]
+name = "Bubble Pedal Wash"
+tags = { type = ["subtle", "pedal", "guitar"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+rate = 0.08
+depth = 85.0
+centre = 320.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 1.8
+
+[[preset]]
+name = "Bubble Pedal Follow"
+tags = { type = ["envelope", "pedal", "pad"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+depth = 0.0
+envelope = -60.0
+attack = 5.0
+release = 180.0
+centre = 312.0
+feedback = 55.0
+mix = 50.0
+output = 2.8
+
+[[preset]]
+name = "Bubble Pedal Jet"
+tags = { type = ["extreme", "pedal", "vocal"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+rate = 5.0
+depth = 70.0
+centre = 2400.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = -8.0
+
+[[preset]]
+name = "Hollow Pedal Swirl"
+tags = { type = ["vintage", "pedal", "keys"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+rate = 0.6
+depth = 75.0
+centre = 1100.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = -1.2
+
+[[preset]]
+name = "Hollow Pedal Drift"
+tags = { type = ["extreme", "pedal", "drums"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 1200.0
+seed = 13.0
+depth = 90.0
+centre = 320.0
+feedback = 40.0
+mix = 50.0
+output = 2.4
+
+[[preset]]
+name = "Hollow Pedal Burn"
+tags = { type = ["vintage", "pedal", "strings"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+rate = 0.3
+depth = 70.0
+centre = 1600.0
+feedback = 55.0
+input_drive = 9.0
+character = 6.0
+mix = 55.0
+output = -1.2
+
+[[preset]]
+name = "Liquid Pedal Pulse"
+tags = { type = ["rhythmic", "pedal", "synth"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+mod_source = 1.0
+grid = 4.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 1100.0
+feedback = 50.0
+mix = 55.0
+
+[[preset]]
+name = "Liquid Pedal Hits"
+tags = { type = ["rhythmic", "pedal", "bass"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 10.0
+seed = 32.0
+depth = 85.0
+centre = 780.0
+feedback = 50.0
+mix = 50.0
+output = 1.3
+
+[[preset]]
+name = "Liquid Pedal Spread"
+tags = { type = ["wide", "pedal", "guitar"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+rate = 0.25
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.0
+centre = 780.0
+feedback = 45.0
+mix = 55.0
+output = 0.9
+
+[[preset]]
+name = "Smoky Pedal Steps"
+tags = { type = ["rhythmic", "pedal", "pad"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+mod_source = 6.0
+grid = 2.0
+steps = 12.0
+step_glide = 0.0
+depth = 90.0
+centre = 320.0
+feedback = 45.0
+mix = 55.0
+output = 2.0
+
+[[preset]]
+name = "Smoky Pedal Bloom"
+tags = { type = ["envelope", "pedal", "vocal"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+mod_source = 5.0
+threshold = -24.0
+attack = 60.0
+decay = 500.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 224.0
+feedback = 55.0
+mix = 50.0
+output = 1.8
+
+[[preset]]
+name = "Smoky Pedal Notch"
+tags = { type = ["subtle", "pedal", "keys"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+depth = 0.0
+centre = 1600.0
+spread = 3.5
+feedback = 70.0
+mix = 50.0
+output = 1.7
+
+[[preset]]
+name = "Rubber Pedal Follow"
+tags = { type = ["envelope", "pedal", "drums"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 5.0
+depth = 0.0
+envelope = 70.0
+attack = 5.0
+release = 180.0
+centre = 960.0
+feedback = 55.0
+mix = 50.0
+output = 0.5
+
+[[preset]]
+name = "Rubber Pedal Jet"
+tags = { type = ["extreme", "pedal", "strings"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 5.0
+rate = 3.5
+depth = 70.0
+centre = 780.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = 0.7
+
+[[preset]]
+name = "Rubber Pedal Wash"
+tags = { type = ["subtle", "pedal", "synth"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 5.0
+rate = 0.16
+depth = 85.0
+centre = 320.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 3.3
+
+[[preset]]
+name = "Velvet Pedal Drift"
+tags = { type = ["extreme", "pedal", "bass"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 6.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 1200.0
+seed = 16.0
+depth = 90.0
+centre = 1100.0
+feedback = 40.0
+mix = 50.0
+output = 3.6
+
+[[preset]]
+name = "Velvet Pedal Burn"
+tags = { type = ["vintage", "pedal", "guitar"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 6.0
+rate = 0.3
+depth = 70.0
+centre = 520.0
+feedback = 55.0
+input_drive = 9.0
+character = 5.0
+mix = 55.0
+output = 2.0
+
+[[preset]]
+name = "Velvet Pedal Swirl"
+tags = { type = ["vintage", "pedal", "pad"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 6.0
+rate = 1.1
+depth = 75.0
+centre = 1100.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 2.0
+
+[[preset]]
+name = "Tin Pedal Hits"
+tags = { type = ["rhythmic", "pedal", "vocal"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 7.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 10.0
+seed = 35.0
+depth = 85.0
+centre = 2400.0
+feedback = 50.0
+mix = 50.0
+output = -2.4
+
+[[preset]]
+name = "Tin Pedal Spread"
+tags = { type = ["wide", "pedal", "keys"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 7.0
+rate = 0.25
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.0
+centre = 2400.0
+feedback = 45.0
+mix = 55.0
+output = -2.6
+
+[[preset]]
+name = "Tin Pedal Pulse"
+tags = { type = ["rhythmic", "pedal", "drums"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 7.0
+mod_source = 1.0
+grid = 4.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 1100.0
+feedback = 50.0
+mix = 55.0
+output = -1.0
+
+[[preset]]
+name = "Amber Pedal Bloom"
+tags = { type = ["envelope", "pedal", "strings"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 8.0
+mod_source = 5.0
+threshold = -24.0
+attack = 60.0
+decay = 500.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 770.0
+feedback = 55.0
+mix = 50.0
+output = 3.5
+
+[[preset]]
+name = "Amber Pedal Notch"
+tags = { type = ["subtle", "pedal", "synth"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 8.0
+depth = 0.0
+centre = 520.0
+spread = 3.5
+feedback = 70.0
+mix = 50.0
+output = 3.5
+
+[[preset]]
+name = "Amber Pedal Steps"
+tags = { type = ["rhythmic", "pedal", "bass"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 8.0
+mod_source = 6.0
+grid = 2.0
+steps = 16.0
+step_glide = 0.0
+depth = 90.0
+centre = 320.0
+feedback = 45.0
+mix = 55.0
+output = 3.6
+
+[[preset]]
+name = "Copper Pedal Jet"
+tags = { type = ["extreme", "pedal", "guitar"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 9.0
+rate = 2.5
+depth = 70.0
+centre = 2400.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = 0.7
+
+[[preset]]
+name = "Copper Pedal Wash"
+tags = { type = ["subtle", "pedal", "pad"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 9.0
+rate = 0.12
+depth = 85.0
+centre = 1100.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 1.7
+
+[[preset]]
+name = "Copper Pedal Follow"
+tags = { type = ["envelope", "pedal", "vocal"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 9.0
+depth = 0.0
+envelope = 90.0
+attack = 5.0
+release = 180.0
+centre = 960.0
+feedback = 55.0
+mix = 50.0
+output = 1.9
+
+[[preset]]
+name = "Muddy Pedal Burn"
+tags = { type = ["vintage", "pedal", "keys"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 10.0
+rate = 0.3
+depth = 70.0
+centre = 1600.0
+feedback = 55.0
+input_drive = 9.0
+character = 3.0
+mix = 55.0
+output = 1.2
+
+[[preset]]
+name = "Muddy Pedal Swirl"
+tags = { type = ["vintage", "pedal", "drums"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 10.0
+rate = 0.8
+depth = 75.0
+centre = 320.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 3.2
+
+[[preset]]
+name = "Muddy Pedal Drift"
+tags = { type = ["extreme", "pedal", "strings"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 10.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 1200.0
+seed = 22.0
+depth = 90.0
+centre = 1100.0
+feedback = 40.0
+mix = 50.0
+
+[[preset]]
+name = "Glassy Pedal Spread"
+tags = { type = ["wide", "pedal", "synth"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 11.0
+rate = 0.25
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.0
+centre = 780.0
+feedback = 45.0
+mix = 55.0
+output = 1.1
+
+[[preset]]
+name = "Glassy Pedal Pulse"
+tags = { type = ["rhythmic", "pedal", "bass"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 11.0
+mod_source = 1.0
+grid = 4.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 320.0
+feedback = 50.0
+mix = 55.0
+output = 2.6
+
+[[preset]]
+name = "Glassy Pedal Hits"
+tags = { type = ["rhythmic", "pedal", "guitar"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 11.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 10.0
+seed = 41.0
+depth = 85.0
+centre = 2400.0
+feedback = 50.0
+mix = 50.0
+output = -2.0
+
+[[preset]]
+name = "Throaty Pedal Notch"
+tags = { type = ["subtle", "pedal", "pad"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 12.0
+depth = 0.0
+centre = 1600.0
+spread = 3.5
+feedback = 70.0
+mix = 50.0
+output = -0.9
+
+[[preset]]
+name = "Throaty Pedal Steps"
+tags = { type = ["rhythmic", "pedal", "vocal"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 12.0
+mod_source = 6.0
+grid = 2.0
+steps = 8.0
+step_glide = 0.0
+depth = 90.0
+centre = 1100.0
+feedback = 45.0
+mix = 55.0
+output = 4.0
+
+[[preset]]
+name = "Throaty Pedal Bloom"
+tags = { type = ["envelope", "pedal", "keys"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 12.0
+mod_source = 5.0
+threshold = -24.0
+attack = 60.0
+decay = 500.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 770.0
+feedback = 55.0
+mix = 50.0
+output = 2.0
+
+[[preset]]
+name = "Paper Pedal Wash"
+tags = { type = ["subtle", "pedal", "drums"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 13.0
+rate = 0.12
+depth = 85.0
+centre = 520.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+
+[[preset]]
+name = "Paper Pedal Follow"
+tags = { type = ["envelope", "pedal", "strings"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 13.0
+depth = 0.0
+envelope = 90.0
+attack = 5.0
+release = 180.0
+centre = 468.0
+feedback = 55.0
+mix = 50.0
+output = -0.9
+
+[[preset]]
+name = "Paper Pedal Jet"
+tags = { type = ["extreme", "pedal", "synth"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 13.0
+rate = 6.5
+depth = 70.0
+centre = 320.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = -1.4
+
+[[preset]]
+name = "Honey Pedal Swirl"
+tags = { type = ["vintage", "pedal", "bass"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 14.0
+rate = 0.8
+depth = 75.0
+centre = 1600.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 8.6
+
+[[preset]]
+name = "Honey Pedal Drift"
+tags = { type = ["extreme", "pedal", "guitar"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 14.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 250.0
+seed = 26.0
+depth = 90.0
+centre = 520.0
+feedback = 40.0
+mix = 50.0
+output = 5.8
+
+[[preset]]
+name = "Honey Pedal Burn"
+tags = { type = ["vintage", "pedal", "pad"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 14.0
+rate = 0.5
+depth = 70.0
+centre = 2400.0
+feedback = 55.0
+input_drive = 12.0
+character = 2.0
+mix = 55.0
+output = 9.0
+
+[[preset]]
+name = "Rusty Pedal Pulse"
+tags = { type = ["rhythmic", "pedal", "vocal"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 15.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 1600.0
+feedback = 50.0
+mix = 55.0
+output = -0.7
+
+[[preset]]
+name = "Rusty Pedal Hits"
+tags = { type = ["rhythmic", "pedal", "keys"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 15.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 40.0
+seed = 45.0
+depth = 85.0
+centre = 1100.0
+feedback = 50.0
+mix = 50.0
+
+[[preset]]
+name = "Rusty Pedal Spread"
+tags = { type = ["wide", "pedal", "drums"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 15.0
+rate = 0.35
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.4
+centre = 1100.0
+feedback = 45.0
+mix = 55.0
+
+[[preset]]
+name = "Silver Pedal Steps"
+tags = { type = ["rhythmic", "pedal", "strings"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 16.0
+mod_source = 6.0
+grid = 2.0
+steps = 8.0
+step_glide = 25.0
+depth = 90.0
+centre = 520.0
+feedback = 45.0
+mix = 55.0
+output = 2.0
+
+[[preset]]
+name = "Silver Pedal Bloom"
+tags = { type = ["envelope", "pedal", "synth"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 16.0
+mod_source = 5.0
+threshold = -24.0
+attack = 150.0
+decay = 900.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 364.0
+feedback = 55.0
+mix = 50.0
+output = 1.1
+
+[[preset]]
+name = "Silver Pedal Notch"
+tags = { type = ["subtle", "pedal", "bass"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 16.0
+depth = 0.0
+centre = 2400.0
+spread = 1.5
+feedback = -50.0
+mix = 50.0
+output = 1.8
+
+[[preset]]
+name = "Lamp Vibe Follow"
+tags = { type = ["envelope", "vibe", "guitar"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 17.0
+depth = 0.0
+envelope = -60.0
+attack = 5.0
+release = 180.0
+centre = 1440.0
+feedback = 55.0
+mix = 50.0
+output = 3.6
+
+[[preset]]
+name = "Lamp Vibe Jet"
+tags = { type = ["extreme", "vibe", "pad"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 17.0
+rate = 5.0
+depth = 70.0
+centre = 1100.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+
+[[preset]]
+name = "Lamp Vibe Wash"
+tags = { type = ["subtle", "vibe", "vocal"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 17.0
+rate = 0.22
+depth = 85.0
+centre = 520.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 3.5
+
+[[preset]]
+name = "Ember Vibe Drift"
+tags = { type = ["extreme", "vibe", "keys"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 18.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 250.0
+seed = 29.0
+depth = 90.0
+centre = 1600.0
+feedback = 40.0
+mix = 50.0
+output = 1.9
+
+[[preset]]
+name = "Ember Vibe Burn"
+tags = { type = ["vintage", "vibe", "drums"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 18.0
+rate = 0.5
+depth = 70.0
+centre = 780.0
+feedback = 55.0
+input_drive = 12.0
+character = 6.0
+mix = 55.0
+output = 5.2
+
+[[preset]]
+name = "Ember Vibe Swirl"
+tags = { type = ["vintage", "vibe", "strings"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 18.0
+rate = 0.45
+depth = 75.0
+centre = 1600.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 2.5
+
+[[preset]]
+name = "Candle Vibe Hits"
+tags = { type = ["rhythmic", "vibe", "synth"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 19.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 40.0
+seed = 48.0
+depth = 85.0
+centre = 320.0
+feedback = 50.0
+mix = 50.0
+output = 2.0
+
+[[preset]]
+name = "Candle Vibe Spread"
+tags = { type = ["wide", "vibe", "bass"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 19.0
+rate = 0.35
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.4
+centre = 320.0
+feedback = 45.0
+mix = 55.0
+output = 2.5
+
+[[preset]]
+name = "Candle Vibe Pulse"
+tags = { type = ["rhythmic", "vibe", "guitar"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 19.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 1600.0
+feedback = 50.0
+mix = 55.0
+output = 2.4
+
+[[preset]]
+name = "Dusk Vibe Bloom"
+tags = { type = ["envelope", "vibe", "pad"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 20.0
+mod_source = 5.0
+threshold = -24.0
+attack = 150.0
+decay = 900.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 1120.0
+feedback = 55.0
+mix = 50.0
+
+[[preset]]
+name = "Dusk Vibe Notch"
+tags = { type = ["subtle", "vibe", "vocal"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 20.0
+depth = 0.0
+centre = 780.0
+spread = 1.5
+feedback = -50.0
+mix = 50.0
+output = 3.9
+
+[[preset]]
+name = "Dusk Vibe Steps"
+tags = { type = ["rhythmic", "vibe", "keys"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 20.0
+mod_source = 6.0
+grid = 2.0
+steps = 6.0
+step_glide = 25.0
+depth = 90.0
+centre = 520.0
+feedback = 45.0
+mix = 55.0
+
+[[preset]]
+name = "Warm Glow Vibe Jet"
+tags = { type = ["extreme", "vibe", "drums"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 21.0
+rate = 3.5
+depth = 70.0
+centre = 320.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = 4.3
+
+[[preset]]
+name = "Warm Glow Vibe Wash"
+tags = { type = ["subtle", "vibe", "strings"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 21.0
+rate = 0.16
+depth = 85.0
+centre = 1600.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 0.5
+
+[[preset]]
+name = "Warm Glow Vibe Follow"
+tags = { type = ["envelope", "vibe", "synth"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 21.0
+depth = 0.0
+envelope = -80.0
+attack = 5.0
+release = 180.0
+centre = 1440.0
+feedback = 55.0
+mix = 50.0
+output = 1.4
+
+[[preset]]
+name = "Lantern Vibe Burn"
+tags = { type = ["vintage", "vibe", "bass"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 22.0
+rate = 0.5
+depth = 70.0
+centre = 2400.0
+feedback = 55.0
+input_drive = 12.0
+character = 5.0
+mix = 55.0
+
+[[preset]]
+name = "Lantern Vibe Swirl"
+tags = { type = ["vintage", "vibe", "guitar"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 22.0
+rate = 1.1
+depth = 75.0
+centre = 520.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 2.1
+
+[[preset]]
+name = "Lantern Vibe Drift"
+tags = { type = ["extreme", "vibe", "pad"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 22.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 250.0
+seed = 35.0
+depth = 90.0
+centre = 1600.0
+feedback = 40.0
+mix = 50.0
+
+[[preset]]
+name = "Studio Rack Spread"
+tags = { type = ["wide", "rack", "vocal"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 23.0
+rate = 0.35
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.4
+centre = 1100.0
+feedback = 45.0
+mix = 55.0
+
+[[preset]]
+name = "Studio Rack Pulse"
+tags = { type = ["rhythmic", "rack", "keys"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 23.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 520.0
+feedback = 50.0
+mix = 55.0
+output = 2.4
+
+[[preset]]
+name = "Studio Rack Hits"
+tags = { type = ["rhythmic", "rack", "drums"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 23.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 40.0
+seed = 54.0
+depth = 85.0
+centre = 320.0
+feedback = 50.0
+mix = 50.0
+output = 3.6
+
+[[preset]]
+name = "Console Rack Notch"
+tags = { type = ["subtle", "rack", "strings"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 24.0
+depth = 0.0
+centre = 2400.0
+spread = 1.5
+feedback = -50.0
+mix = 50.0
+output = -2.7
+
+[[preset]]
+name = "Console Rack Steps"
+tags = { type = ["rhythmic", "rack", "synth"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 24.0
+mod_source = 6.0
+grid = 2.0
+steps = 16.0
+step_glide = 25.0
+depth = 90.0
+centre = 1600.0
+feedback = 45.0
+mix = 55.0
+output = 4.3
+
+[[preset]]
+name = "Console Rack Bloom"
+tags = { type = ["envelope", "rack", "bass"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 24.0
+mod_source = 5.0
+threshold = -24.0
+attack = 150.0
+decay = 900.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 1120.0
+feedback = 55.0
+mix = 50.0
+output = 4.2
+
+[[preset]]
+name = "Rail Rack Wash"
+tags = { type = ["subtle", "rack", "guitar"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 25.0
+rate = 0.16
+depth = 85.0
+centre = 780.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 3.0
+
+[[preset]]
+name = "Rail Rack Follow"
+tags = { type = ["envelope", "rack", "pad"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 25.0
+depth = 0.0
+envelope = -80.0
+attack = 5.0
+release = 180.0
+centre = 660.0
+feedback = 55.0
+mix = 50.0
+output = 2.0
+
+[[preset]]
+name = "Rail Rack Jet"
+tags = { type = ["extreme", "rack", "vocal"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 25.0
+rate = 2.5
+depth = 70.0
+centre = 520.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = -0.9
+
+[[preset]]
+name = "Steel Rack Swirl"
+tags = { type = ["vintage", "rack", "keys"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 26.0
+rate = 1.1
+depth = 75.0
+centre = 2400.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = -4.7
+
+[[preset]]
+name = "Steel Rack Drift"
+tags = { type = ["extreme", "rack", "drums"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 26.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 600.0
+seed = 39.0
+depth = 90.0
+centre = 780.0
+feedback = 40.0
+mix = 50.0
+output = 0.6
+
+[[preset]]
+name = "Steel Rack Burn"
+tags = { type = ["vintage", "rack", "strings"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 26.0
+rate = 0.7
+depth = 70.0
+centre = 320.0
+feedback = 55.0
+input_drive = 15.0
+character = 3.0
+mix = 55.0
+output = 4.2
+
+[[preset]]
+name = "Clean Room Rack Pulse"
+tags = { type = ["rhythmic", "rack", "synth"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 27.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 2400.0
+feedback = 50.0
+mix = 55.0
+
+[[preset]]
+name = "Clean Room Rack Hits"
+tags = { type = ["rhythmic", "rack", "bass"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 27.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 90.0
+seed = 58.0
+depth = 85.0
+centre = 1600.0
+feedback = 50.0
+mix = 50.0
+
+[[preset]]
+name = "Clean Room Rack Spread"
+tags = { type = ["wide", "rack", "guitar"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 27.0
+rate = 0.15
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 0.6
+centre = 1600.0
+feedback = 45.0
+mix = 55.0
+output = 0.7
+
+[[preset]]
+name = "Slate Rack Steps"
+tags = { type = ["rhythmic", "rack", "pad"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 28.0
+mod_source = 6.0
+grid = 2.0
+steps = 16.0
+step_glide = 50.0
+depth = 90.0
+centre = 780.0
+feedback = 45.0
+mix = 55.0
+
+[[preset]]
+name = "Slate Rack Bloom"
+tags = { type = ["envelope", "rack", "vocal"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 28.0
+mod_source = 5.0
+threshold = -24.0
+attack = 20.0
+decay = 250.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 546.0
+feedback = 55.0
+mix = 50.0
+output = -0.9
+
+[[preset]]
+name = "Slate Rack Notch"
+tags = { type = ["subtle", "rack", "keys"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 28.0
+depth = 0.0
+centre = 320.0
+spread = 2.5
+feedback = 40.0
+mix = 50.0
+
+[[preset]]
+name = "Polished Rack Follow"
+tags = { type = ["envelope", "rack", "drums"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 29.0
+depth = 0.0
+envelope = 90.0
+attack = 5.0
+release = 180.0
+centre = 192.0
+feedback = 55.0
+mix = 50.0
+output = 2.6
+
+[[preset]]
+name = "Polished Rack Jet"
+tags = { type = ["extreme", "rack", "strings"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 29.0
+rate = 6.5
+depth = 70.0
+centre = 1600.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+
+[[preset]]
+name = "Polished Rack Wash"
+tags = { type = ["subtle", "rack", "synth"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 29.0
+rate = 0.08
+depth = 85.0
+centre = 780.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 2.5
+
+[[preset]]
+name = "Graphite Rack Drift"
+tags = { type = ["extreme", "rack", "bass"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 30.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 600.0
+seed = 42.0
+depth = 90.0
+centre = 2400.0
+feedback = 40.0
+mix = 50.0
+output = -1.5
+
+[[preset]]
+name = "Graphite Rack Burn"
+tags = { type = ["vintage", "rack", "guitar"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 30.0
+rate = 0.7
+depth = 70.0
+centre = 1100.0
+feedback = 55.0
+input_drive = 15.0
+character = 2.0
+mix = 55.0
+output = 1.2
+
+[[preset]]
+name = "Graphite Rack Swirl"
+tags = { type = ["vintage", "rack", "pad"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 30.0
+rate = 0.6
+depth = 75.0
+centre = 2400.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = -3.0
+
+[[preset]]
+name = "Brushed Rack Hits"
+tags = { type = ["rhythmic", "rack", "vocal"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 31.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 90.0
+seed = 61.0
+depth = 85.0
+centre = 520.0
+feedback = 50.0
+mix = 50.0
+output = 2.2
+
+[[preset]]
+name = "Brushed Rack Spread"
+tags = { type = ["wide", "rack", "keys"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 31.0
+rate = 0.15
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 0.6
+centre = 520.0
+feedback = 45.0
+mix = 55.0
+output = 2.3
+
+[[preset]]
+name = "Brushed Rack Pulse"
+tags = { type = ["rhythmic", "rack", "drums"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 31.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 2400.0
+feedback = 50.0
+mix = 55.0
+output = 2.1
+
+[[preset]]
+name = "Mirror Rack Bloom"
+tags = { type = ["envelope", "rack", "strings"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 32.0
+mod_source = 5.0
+threshold = -24.0
+attack = 20.0
+decay = 250.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 1680.0
+feedback = 55.0
+mix = 50.0
+output = 4.7
+
+[[preset]]
+name = "Mirror Rack Notch"
+tags = { type = ["subtle", "rack", "synth"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 32.0
+depth = 0.0
+centre = 1100.0
+spread = 2.5
+feedback = 40.0
+mix = 50.0
+output = 4.2
+
+[[preset]]
+name = "Mirror Rack Steps"
+tags = { type = ["rhythmic", "rack", "bass"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 32.0
+mod_source = 6.0
+grid = 2.0
+steps = 12.0
+step_glide = 50.0
+depth = 90.0
+centre = 780.0
+feedback = 45.0
+mix = 55.0
+output = 4.3
+
+[[preset]]
+name = "Ivory Rack Jet"
+tags = { type = ["extreme", "rack", "guitar"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 33.0
+rate = 5.0
+depth = 70.0
+centre = 520.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = -2.1
+
+[[preset]]
+name = "Ivory Rack Wash"
+tags = { type = ["subtle", "rack", "pad"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 33.0
+rate = 0.22
+depth = 85.0
+centre = 2400.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 2.1
+
+[[preset]]
+name = "Ivory Rack Follow"
+tags = { type = ["envelope", "rack", "vocal"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 33.0
+depth = 0.0
+envelope = 70.0
+attack = 5.0
+release = 180.0
+centre = 192.0
+feedback = 55.0
+mix = 50.0
+output = 2.7
+
+[[preset]]
+name = "Cobble Rack Burn"
+tags = { type = ["vintage", "rack", "keys"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 34.0
+rate = 0.7
+depth = 70.0
+centre = 320.0
+feedback = 55.0
+input_drive = 15.0
+character = 6.0
+mix = 55.0
+output = 4.2
+
+[[preset]]
+name = "Cobble Rack Swirl"
+tags = { type = ["vintage", "rack", "drums"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 34.0
+rate = 0.45
+depth = 75.0
+centre = 780.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 4.0
+
+[[preset]]
+name = "Cobble Rack Drift"
+tags = { type = ["extreme", "rack", "strings"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 34.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 600.0
+seed = 48.0
+depth = 90.0
+centre = 2400.0
+feedback = 40.0
+mix = 50.0
+output = 4.1
+
+[[preset]]
+name = "Crossing Twin Spread"
+tags = { type = ["wide", "dual", "synth"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 35.0
+rate = 0.15
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 0.6
+centre = 1600.0
+feedback = 45.0
+mix = 55.0
+output = -0.7
+
+[[preset]]
+name = "Crossing Twin Pulse"
+tags = { type = ["rhythmic", "dual", "bass"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 35.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 780.0
+feedback = 50.0
+mix = 55.0
+output = 1.0
+
+[[preset]]
+name = "Crossing Twin Hits"
+tags = { type = ["rhythmic", "dual", "guitar"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 35.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 90.0
+seed = 67.0
+depth = 85.0
+centre = 520.0
+feedback = 50.0
+mix = 50.0
+output = 2.5
+
+[[preset]]
+name = "Mirrored Twin Notch"
+tags = { type = ["subtle", "dual", "pad"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 36.0
+depth = 0.0
+centre = 320.0
+spread = 2.5
+feedback = 40.0
+mix = 50.0
+output = 2.2
+
+[[preset]]
+name = "Mirrored Twin Steps"
+tags = { type = ["rhythmic", "dual", "vocal"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 36.0
+mod_source = 6.0
+grid = 2.0
+steps = 6.0
+step_glide = 50.0
+depth = 90.0
+centre = 2400.0
+feedback = 45.0
+mix = 55.0
+output = -3.4
+
+[[preset]]
+name = "Mirrored Twin Bloom"
+tags = { type = ["envelope", "dual", "keys"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 36.0
+mod_source = 5.0
+threshold = -24.0
+attack = 20.0
+decay = 250.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 1680.0
+feedback = 55.0
+mix = 50.0
+output = -4.4
+
+[[preset]]
+name = "Braided Twin Wash"
+tags = { type = ["subtle", "dual", "drums"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 37.0
+rate = 0.22
+depth = 85.0
+centre = 1100.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 1.7
+
+[[preset]]
+name = "Braided Twin Follow"
+tags = { type = ["envelope", "dual", "strings"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 37.0
+depth = 0.0
+envelope = 70.0
+attack = 5.0
+release = 180.0
+centre = 960.0
+feedback = 55.0
+mix = 50.0
+output = 1.1
+
+[[preset]]
+name = "Braided Twin Jet"
+tags = { type = ["extreme", "dual", "synth"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 37.0
+rate = 3.5
+depth = 70.0
+centre = 780.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = 0.8
+
+[[preset]]
+name = "Facing Twin Swirl"
+tags = { type = ["vintage", "dual", "bass"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 38.0
+rate = 0.45
+depth = 75.0
+centre = 320.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 2.6
+
+[[preset]]
+name = "Facing Twin Drift"
+tags = { type = ["extreme", "dual", "guitar"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 38.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 1200.0
+seed = 52.0
+depth = 90.0
+centre = 1100.0
+feedback = 40.0
+mix = 50.0
+output = -0.7
+
+[[preset]]
+name = "Facing Twin Burn"
+tags = { type = ["vintage", "dual", "pad"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 38.0
+rate = 0.3
+depth = 70.0
+centre = 520.0
+feedback = 55.0
+input_drive = 9.0
+character = 5.0
+mix = 55.0
+output = 0.8
+
+[[preset]]
+name = "Woven Twin Pulse"
+tags = { type = ["rhythmic", "dual", "vocal"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 39.0
+mod_source = 1.0
+grid = 4.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 320.0
+feedback = 50.0
+mix = 55.0
+output = 3.1
+
+[[preset]]
+name = "Woven Twin Hits"
+tags = { type = ["rhythmic", "dual", "keys"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 39.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 10.0
+seed = 71.0
+depth = 85.0
+centre = 2400.0
+feedback = 50.0
+mix = 50.0
+
+[[preset]]
+name = "Woven Twin Spread"
+tags = { type = ["wide", "dual", "drums"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 39.0
+rate = 0.25
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.0
+centre = 2400.0
+feedback = 45.0
+mix = 55.0
+
+[[preset]]
+name = "Parallel Twin Steps"
+tags = { type = ["rhythmic", "dual", "strings"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 40.0
+mod_source = 6.0
+grid = 2.0
+steps = 6.0
+step_glide = 0.0
+depth = 90.0
+centre = 1100.0
+feedback = 45.0
+mix = 55.0
+output = 1.9
+
+[[preset]]
+name = "Parallel Twin Bloom"
+tags = { type = ["envelope", "dual", "synth"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 40.0
+mod_source = 5.0
+threshold = -24.0
+attack = 60.0
+decay = 500.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 770.0
+feedback = 55.0
+mix = 50.0
+
+[[preset]]
+name = "Parallel Twin Notch"
+tags = { type = ["subtle", "dual", "bass"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 40.0
+depth = 0.0
+centre = 520.0
+spread = 3.5
+feedback = 70.0
+mix = 50.0
+output = 1.8
+
+[[preset]]
+name = "Split Twin Follow"
+tags = { type = ["envelope", "dual", "guitar"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 41.0
+depth = 0.0
+envelope = -80.0
+attack = 5.0
+release = 180.0
+centre = 312.0
+feedback = 55.0
+mix = 50.0
+output = 2.0
+
+[[preset]]
+name = "Split Twin Jet"
+tags = { type = ["extreme", "dual", "pad"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 41.0
+rate = 2.5
+depth = 70.0
+centre = 2400.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = -1.2
+
+[[preset]]
+name = "Split Twin Wash"
+tags = { type = ["subtle", "dual", "vocal"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 41.0
+rate = 0.12
+depth = 85.0
+centre = 1100.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 3.4
+
+[[preset]]
+name = "Counter Twin Drift"
+tags = { type = ["extreme", "dual", "keys"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 42.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 1200.0
+seed = 55.0
+depth = 90.0
+centre = 320.0
+feedback = 40.0
+mix = 50.0
+output = 3.1
+
+[[preset]]
+name = "Counter Twin Burn"
+tags = { type = ["vintage", "dual", "drums"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 42.0
+rate = 0.3
+depth = 70.0
+centre = 1600.0
+feedback = 55.0
+input_drive = 9.0
+character = 3.0
+mix = 55.0
+output = 1.7
+
+[[preset]]
+name = "Counter Twin Swirl"
+tags = { type = ["vintage", "dual", "strings"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 42.0
+rate = 0.8
+depth = 75.0
+centre = 320.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 2.4
+
+[[preset]]
+name = "Leaning Tilt Hits"
+tags = { type = ["rhythmic", "odd-stage", "synth"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 43.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 10.0
+seed = 74.0
+depth = 85.0
+centre = 780.0
+feedback = 50.0
+mix = 50.0
+output = -0.6
+
+[[preset]]
+name = "Leaning Tilt Spread"
+tags = { type = ["wide", "odd-stage", "bass"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 43.0
+rate = 0.25
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.0
+centre = 780.0
+feedback = 45.0
+mix = 55.0
+
+[[preset]]
+name = "Leaning Tilt Pulse"
+tags = { type = ["rhythmic", "odd-stage", "guitar"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 43.0
+mod_source = 1.0
+grid = 4.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 320.0
+feedback = 50.0
+mix = 55.0
+output = 2.1
+
+[[preset]]
+name = "Sloped Tilt Bloom"
+tags = { type = ["envelope", "odd-stage", "pad"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 44.0
+mod_source = 5.0
+threshold = -24.0
+attack = 60.0
+decay = 500.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 224.0
+feedback = 55.0
+mix = 50.0
+output = 5.3
+
+[[preset]]
+name = "Sloped Tilt Notch"
+tags = { type = ["subtle", "odd-stage", "vocal"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 44.0
+depth = 0.0
+centre = 1600.0
+spread = 3.5
+feedback = 70.0
+mix = 50.0
+output = -2.9
+
+[[preset]]
+name = "Sloped Tilt Steps"
+tags = { type = ["rhythmic", "odd-stage", "keys"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 44.0
+mod_source = 6.0
+grid = 2.0
+steps = 8.0
+step_glide = 0.0
+depth = 90.0
+centre = 1100.0
+feedback = 45.0
+mix = 55.0
+output = 0.9
+
+[[preset]]
+name = "Uneven Tilt Jet"
+tags = { type = ["extreme", "odd-stage", "drums"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 45.0
+rate = 6.5
+depth = 70.0
+centre = 780.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = -3.5
+
+[[preset]]
+name = "Uneven Tilt Wash"
+tags = { type = ["subtle", "odd-stage", "strings"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 45.0
+rate = 0.08
+depth = 85.0
+centre = 320.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 2.0
+
+[[preset]]
+name = "Uneven Tilt Follow"
+tags = { type = ["envelope", "odd-stage", "synth"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 45.0
+depth = 0.0
+envelope = -60.0
+attack = 5.0
+release = 180.0
+centre = 312.0
+feedback = 55.0
+mix = 50.0
+output = 2.5
+
+[[preset]]
+name = "Crooked Tilt Burn"
+tags = { type = ["vintage", "odd-stage", "bass"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 46.0
+rate = 0.3
+depth = 70.0
+centre = 520.0
+feedback = 55.0
+input_drive = 9.0
+character = 2.0
+mix = 55.0
+output = 2.6
+
+[[preset]]
+name = "Crooked Tilt Swirl"
+tags = { type = ["vintage", "odd-stage", "guitar"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 46.0
+rate = 0.6
+depth = 75.0
+centre = 1100.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 1.9
+
+[[preset]]
+name = "Crooked Tilt Drift"
+tags = { type = ["extreme", "odd-stage", "pad"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 46.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 1200.0
+seed = 61.0
+depth = 90.0
+centre = 320.0
+feedback = 40.0
+mix = 50.0
+output = 2.0
+
+[[preset]]
+name = "Lopsided Low Tilt Spread"
+tags = { type = ["wide", "odd-stage", "vocal"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 47.0
+rate = 0.25
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.0
+centre = 2400.0
+feedback = 45.0
+mix = 55.0
+
+[[preset]]
+name = "Lopsided Low Tilt Pulse"
+tags = { type = ["rhythmic", "odd-stage", "keys"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 47.0
+mod_source = 1.0
+grid = 4.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 1100.0
+feedback = 50.0
+mix = 55.0
+output = 1.4
+
+[[preset]]
+name = "Lopsided Low Tilt Hits"
+tags = { type = ["rhythmic", "odd-stage", "drums"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 47.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 10.0
+seed = 80.0
+depth = 85.0
+centre = 780.0
+feedback = 50.0
+mix = 50.0
+output = 4.2
+
+[[preset]]
+name = "Tipped Tilt Notch"
+tags = { type = ["subtle", "odd-stage", "strings"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 48.0
+depth = 0.0
+centre = 520.0
+spread = 3.5
+feedback = 70.0
+mix = 50.0
+
+[[preset]]
+name = "Tipped Tilt Steps"
+tags = { type = ["rhythmic", "odd-stage", "synth"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 48.0
+mod_source = 6.0
+grid = 2.0
+steps = 12.0
+step_glide = 0.0
+depth = 90.0
+centre = 320.0
+feedback = 45.0
+mix = 55.0
+output = 0.9
+
+[[preset]]
+name = "Tipped Tilt Bloom"
+tags = { type = ["envelope", "odd-stage", "bass"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 48.0
+mod_source = 5.0
+threshold = -24.0
+attack = 60.0
+decay = 500.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 224.0
+feedback = 55.0
+mix = 50.0
+output = 1.5
+
+[[preset]]
+name = "Slanted Tilt Wash"
+tags = { type = ["subtle", "odd-stage", "guitar"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 49.0
+rate = 0.08
+depth = 85.0
+centre = 1600.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 0.6
+
+[[preset]]
+name = "Slanted Tilt Follow"
+tags = { type = ["envelope", "odd-stage", "pad"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 49.0
+depth = 0.0
+envelope = -60.0
+attack = 5.0
+release = 180.0
+centre = 1440.0
+feedback = 55.0
+mix = 50.0
+output = 1.7
+
+[[preset]]
+name = "Slanted Tilt Jet"
+tags = { type = ["extreme", "odd-stage", "vocal"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 49.0
+rate = 5.0
+depth = 70.0
+centre = 1100.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+
+[[preset]]
+name = "Skewed Tilt Swirl"
+tags = { type = ["vintage", "odd-stage", "keys"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 50.0
+rate = 0.6
+depth = 75.0
+centre = 520.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 1.9
+
+[[preset]]
+name = "Skewed Tilt Drift"
+tags = { type = ["extreme", "odd-stage", "drums"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 50.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 250.0
+seed = 65.0
+depth = 90.0
+centre = 1600.0
+feedback = 40.0
+mix = 50.0
+output = 3.2
+
+[[preset]]
+name = "Skewed Tilt Burn"
+tags = { type = ["vintage", "odd-stage", "strings"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 50.0
+rate = 0.5
+depth = 70.0
+centre = 780.0
+feedback = 55.0
+input_drive = 12.0
+character = 6.0
+mix = 55.0
+output = 2.7
+
+[[preset]]
+name = "Bent Tilt Pulse"
+tags = { type = ["rhythmic", "odd-stage", "synth"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 51.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 520.0
+feedback = 50.0
+mix = 55.0
+output = 0.6
+
+[[preset]]
+name = "Bent Tilt Hits"
+tags = { type = ["rhythmic", "odd-stage", "bass"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 51.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 40.0
+seed = 84.0
+depth = 85.0
+centre = 320.0
+feedback = 50.0
+mix = 50.0
+output = -0.8
+
+[[preset]]
+name = "Bent Tilt Spread"
+tags = { type = ["wide", "odd-stage", "guitar"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 51.0
+rate = 0.35
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.4
+centre = 320.0
+feedback = 45.0
+mix = 55.0
+output = 1.1
+
+[[preset]]
+name = "Listing Tilt Steps"
+tags = { type = ["rhythmic", "odd-stage", "pad"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 52.0
+mod_source = 6.0
+grid = 2.0
+steps = 12.0
+step_glide = 25.0
+depth = 90.0
+centre = 1600.0
+feedback = 45.0
+mix = 55.0
+output = 1.3
+
+[[preset]]
+name = "Listing Tilt Bloom"
+tags = { type = ["envelope", "odd-stage", "vocal"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 52.0
+mod_source = 5.0
+threshold = -24.0
+attack = 150.0
+decay = 900.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 1120.0
+feedback = 55.0
+mix = 50.0
+output = 2.3
+
+[[preset]]
+name = "Listing Tilt Notch"
+tags = { type = ["subtle", "odd-stage", "keys"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 52.0
+depth = 0.0
+centre = 780.0
+spread = 1.5
+feedback = -50.0
+mix = 50.0
+output = 2.5
+
+[[preset]]
+name = "Laser Modern Follow"
+tags = { type = ["envelope", "modern", "drums"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 53.0
+depth = 0.0
+envelope = 70.0
+attack = 5.0
+release = 180.0
+centre = 468.0
+feedback = 55.0
+mix = 50.0
+output = 1.6
+
+[[preset]]
+name = "Laser Modern Jet"
+tags = { type = ["extreme", "modern", "strings"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 53.0
+rate = 3.5
+depth = 70.0
+centre = 320.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+
+[[preset]]
+name = "Laser Modern Wash"
+tags = { type = ["subtle", "modern", "synth"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 53.0
+rate = 0.16
+depth = 85.0
+centre = 1600.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = -1.4
+
+[[preset]]
+name = "Neon Modern Drift"
+tags = { type = ["extreme", "modern", "bass"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 54.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 250.0
+seed = 68.0
+depth = 90.0
+centre = 520.0
+feedback = 40.0
+mix = 50.0
+output = 1.6
+
+[[preset]]
+name = "Neon Modern Burn"
+tags = { type = ["vintage", "modern", "guitar"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 54.0
+rate = 0.5
+depth = 70.0
+centre = 2400.0
+feedback = 55.0
+input_drive = 12.0
+character = 5.0
+mix = 55.0
+output = -2.2
+
+[[preset]]
+name = "Neon Modern Swirl"
+tags = { type = ["vintage", "modern", "pad"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 54.0
+rate = 1.1
+depth = 75.0
+centre = 520.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 0.7
+
+[[preset]]
+name = "Prism Modern Hits"
+tags = { type = ["rhythmic", "modern", "vocal"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 55.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 40.0
+seed = 87.0
+depth = 85.0
+centre = 1100.0
+feedback = 50.0
+mix = 50.0
+output = 3.1
+
+[[preset]]
+name = "Prism Modern Spread"
+tags = { type = ["wide", "modern", "keys"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 55.0
+rate = 0.35
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.4
+centre = 1100.0
+feedback = 45.0
+mix = 55.0
+output = 3.5
+
+[[preset]]
+name = "Prism Modern Pulse"
+tags = { type = ["rhythmic", "modern", "drums"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 55.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 520.0
+feedback = 50.0
+mix = 55.0
+output = 2.0
+
+[[preset]]
+name = "Vapour Modern Bloom"
+tags = { type = ["envelope", "modern", "strings"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 56.0
+mod_source = 5.0
+threshold = -24.0
+attack = 150.0
+decay = 900.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 364.0
+feedback = 55.0
+mix = 50.0
+output = 3.5
+
+[[preset]]
+name = "Vapour Modern Notch"
+tags = { type = ["subtle", "modern", "synth"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 56.0
+depth = 0.0
+centre = 2400.0
+spread = 1.5
+feedback = -50.0
+mix = 50.0
+output = 2.6
+
+[[preset]]
+name = "Vapour Modern Steps"
+tags = { type = ["rhythmic", "modern", "bass"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 56.0
+mod_source = 6.0
+grid = 2.0
+steps = 16.0
+step_glide = 25.0
+depth = 90.0
+centre = 1600.0
+feedback = 45.0
+mix = 55.0
+
+[[preset]]
+name = "Circuit Modern Jet"
+tags = { type = ["extreme", "modern", "guitar"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 57.0
+rate = 2.5
+depth = 70.0
+centre = 1100.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+
+[[preset]]
+name = "Circuit Modern Wash"
+tags = { type = ["subtle", "modern", "pad"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 57.0
+rate = 0.12
+depth = 85.0
+centre = 520.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 2.6
+
+[[preset]]
+name = "Circuit Modern Follow"
+tags = { type = ["envelope", "modern", "vocal"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 57.0
+depth = 0.0
+envelope = 90.0
+attack = 5.0
+release = 180.0
+centre = 468.0
+feedback = 55.0
+mix = 50.0
+output = 1.9
+
+[[preset]]
+name = "Pixel Modern Burn"
+tags = { type = ["vintage", "modern", "keys"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 58.0
+rate = 0.5
+depth = 70.0
+centre = 780.0
+feedback = 55.0
+input_drive = 12.0
+character = 3.0
+mix = 55.0
+output = 4.6
+
+[[preset]]
+name = "Pixel Modern Swirl"
+tags = { type = ["vintage", "modern", "drums"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 58.0
+rate = 0.8
+depth = 75.0
+centre = 1600.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 2.2
+
+[[preset]]
+name = "Pixel Modern Drift"
+tags = { type = ["extreme", "modern", "strings"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 58.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 250.0
+seed = 74.0
+depth = 90.0
+centre = 520.0
+feedback = 40.0
+mix = 50.0
+output = 2.7
+
+[[preset]]
+name = "Opal Modern Spread"
+tags = { type = ["wide", "modern", "synth"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 59.0
+rate = 0.35
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 1.4
+centre = 320.0
+feedback = 45.0
+mix = 55.0
+output = 2.4
+
+[[preset]]
+name = "Opal Modern Pulse"
+tags = { type = ["rhythmic", "modern", "bass"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 59.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 1600.0
+feedback = 50.0
+mix = 55.0
+output = -2.0
+
+[[preset]]
+name = "Opal Modern Hits"
+tags = { type = ["rhythmic", "modern", "guitar"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 59.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 40.0
+seed = 93.0
+depth = 85.0
+centre = 1100.0
+feedback = 50.0
+mix = 50.0
+
+[[preset]]
+name = "Signal Modern Notch"
+tags = { type = ["subtle", "modern", "pad"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 60.0
+depth = 0.0
+centre = 780.0
+spread = 1.5
+feedback = -50.0
+mix = 50.0
+output = 2.5
+
+[[preset]]
+name = "Signal Modern Steps"
+tags = { type = ["rhythmic", "modern", "vocal"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 60.0
+mod_source = 6.0
+grid = 2.0
+steps = 8.0
+step_glide = 25.0
+depth = 90.0
+centre = 520.0
+feedback = 45.0
+mix = 55.0
+output = 4.9
+
+[[preset]]
+name = "Signal Modern Bloom"
+tags = { type = ["envelope", "modern", "keys"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 60.0
+mod_source = 5.0
+threshold = -24.0
+attack = 150.0
+decay = 900.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 364.0
+feedback = 55.0
+mix = 50.0
+output = 3.7
+
+[[preset]]
+name = "Static Modern Wash"
+tags = { type = ["subtle", "modern", "drums"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 61.0
+rate = 0.12
+depth = 85.0
+centre = 2400.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 3.2
+
+[[preset]]
+name = "Static Modern Follow"
+tags = { type = ["envelope", "modern", "strings"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 61.0
+depth = 0.0
+envelope = 90.0
+attack = 5.0
+release = 180.0
+centre = 192.0
+feedback = 55.0
+mix = 50.0
+output = 1.3
+
+[[preset]]
+name = "Static Modern Jet"
+tags = { type = ["extreme", "modern", "synth"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 61.0
+rate = 6.5
+depth = 70.0
+centre = 1600.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = -0.9
+
+[[preset]]
+name = "Plasma Modern Swirl"
+tags = { type = ["vintage", "modern", "bass"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 62.0
+rate = 0.8
+depth = 75.0
+centre = 780.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+
+[[preset]]
+name = "Plasma Modern Drift"
+tags = { type = ["extreme", "modern", "guitar"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 62.0
+mod_source = 3.0
+grid = 1.0
+smoothing = 600.0
+seed = 78.0
+depth = 90.0
+centre = 2400.0
+feedback = 40.0
+mix = 50.0
+output = 3.6
+
+[[preset]]
+name = "Plasma Modern Burn"
+tags = { type = ["vintage", "modern", "pad"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 62.0
+rate = 0.7
+depth = 70.0
+centre = 1100.0
+feedback = 55.0
+input_drive = 15.0
+character = 2.0
+mix = 55.0
+output = 3.6
+
+[[preset]]
+name = "Carbon Modern Pulse"
+tags = { type = ["rhythmic", "modern", "vocal"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 63.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 780.0
+feedback = 50.0
+mix = 55.0
+output = -1.0
+
+[[preset]]
+name = "Carbon Modern Hits"
+tags = { type = ["rhythmic", "modern", "keys"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 63.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 90.0
+seed = 97.0
+depth = 85.0
+centre = 520.0
+feedback = 50.0
+mix = 50.0
+output = 3.5
+
+[[preset]]
+name = "Carbon Modern Spread"
+tags = { type = ["wide", "modern", "drums"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 63.0
+rate = 0.15
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 0.6
+centre = 520.0
+feedback = 45.0
+mix = 55.0
+output = 0.7
+
+[[preset]]
+name = "Hyper Modern Steps"
+tags = { type = ["rhythmic", "modern", "strings"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 64.0
+mod_source = 6.0
+grid = 2.0
+steps = 8.0
+step_glide = 50.0
+depth = 90.0
+centre = 2400.0
+feedback = 45.0
+mix = 55.0
+output = 2.2
+
+[[preset]]
+name = "Hyper Modern Bloom"
+tags = { type = ["envelope", "modern", "synth"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 64.0
+mod_source = 5.0
+threshold = -24.0
+attack = 20.0
+decay = 250.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 1680.0
+feedback = 55.0
+mix = 50.0
+output = 1.8
+
+[[preset]]
+name = "Hyper Modern Notch"
+tags = { type = ["subtle", "modern", "bass"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 64.0
+depth = 0.0
+centre = 1100.0
+spread = 2.5
+feedback = 40.0
+mix = 50.0
+output = 2.9
+
+[[preset]]
+name = "Nova Modern Follow"
+tags = { type = ["envelope", "modern", "guitar"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 65.0
+depth = 0.0
+envelope = -60.0
+attack = 5.0
+release = 180.0
+centre = 660.0
+feedback = 55.0
+mix = 50.0
+output = -1.8
+
+[[preset]]
+name = "Nova Modern Jet"
+tags = { type = ["extreme", "modern", "pad"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 65.0
+rate = 5.0
+depth = 70.0
+centre = 520.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = -4.3
+
+[[preset]]
+name = "Nova Modern Wash"
+tags = { type = ["subtle", "modern", "vocal"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 65.0
+rate = 0.22
+depth = 85.0
+centre = 2400.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = -2.6
+
+[[preset]]
+name = "Vector Modern Drift"
+tags = { type = ["extreme", "modern", "keys"], genre = ["ambient"], character = ["wandering"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 66.0
+mod_source = 3.0
+grid = 0.0
+smoothing = 600.0
+seed = 81.0
+depth = 90.0
+centre = 780.0
+feedback = 40.0
+mix = 50.0
+output = 1.5
+
+[[preset]]
+name = "Vector Modern Burn"
+tags = { type = ["vintage", "modern", "drums"], genre = ["garage rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 66.0
+rate = 0.7
+depth = 70.0
+centre = 320.0
+feedback = 55.0
+input_drive = 15.0
+character = 6.0
+mix = 55.0
+output = 3.9
+
+[[preset]]
+name = "Vector Modern Swirl"
+tags = { type = ["vintage", "modern", "strings"], genre = ["funk"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 66.0
+rate = 0.45
+depth = 75.0
+centre = 780.0
+feedback = 60.0
+mix = 50.0
+lfo_shape = 1.0
+output = 1.3
+
+[[preset]]
+name = "Fibre Modern Hits"
+tags = { type = ["rhythmic", "modern", "synth"], genre = ["hip-hop"], character = ["jumping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 67.0
+mod_source = 4.0
+threshold = -24.0
+smoothing = 90.0
+seed = 100.0
+depth = 85.0
+centre = 1600.0
+feedback = 50.0
+mix = 50.0
+output = 5.4
+
+[[preset]]
+name = "Fibre Modern Spread"
+tags = { type = ["wide", "modern", "bass"], genre = ["shoegaze"], character = ["wide"] }
+macros = [{ label = "Stereo Offset", param = "frequency_offset" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 67.0
+rate = 0.15
+depth = 80.0
+mod_phase = 1.0
+frequency_offset = 0.6
+centre = 1600.0
+feedback = 45.0
+mix = 55.0
+output = 4.3
+
+[[preset]]
+name = "Fibre Modern Pulse"
+tags = { type = ["rhythmic", "modern", "guitar"], genre = ["techno"], character = ["pulsing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 67.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 1.0
+depth = 80.0
+centre = 780.0
+feedback = 50.0
+mix = 55.0
+output = 3.4
+
+[[preset]]
+name = "Ion Modern Bloom"
+tags = { type = ["envelope", "modern", "pad"], genre = ["pop"], character = ["blooming"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 68.0
+mod_source = 5.0
+threshold = -24.0
+attack = 20.0
+decay = 250.0
+sustain = 30.0
+release = 400.0
+depth = 80.0
+centre = 546.0
+feedback = 55.0
+mix = 50.0
+output = 4.3
+
+[[preset]]
+name = "Ion Modern Notch"
+tags = { type = ["subtle", "modern", "vocal"], genre = ["lo-fi"], character = ["static"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 68.0
+depth = 0.0
+centre = 320.0
+spread = 2.5
+feedback = 40.0
+mix = 50.0
+output = 2.9
+
+[[preset]]
+name = "Ion Modern Steps"
+tags = { type = ["rhythmic", "modern", "keys"], genre = ["edm"], character = ["stepped"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 68.0
+mod_source = 6.0
+grid = 2.0
+steps = 6.0
+step_glide = 50.0
+depth = 90.0
+centre = 2400.0
+feedback = 45.0
+mix = 55.0
+output = 1.3
+
+[[preset]]
+name = "Orbit Modern Jet"
+tags = { type = ["extreme", "modern", "drums"], genre = ["dubstep"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 69.0
+rate = 3.5
+depth = 70.0
+centre = 1600.0
+feedback = 85.0
+intensity = 2.0
+mix = 50.0
+output = 0.6
+
+[[preset]]
+name = "Orbit Modern Wash"
+tags = { type = ["subtle", "modern", "strings"], genre = ["ambient"], character = ["washing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 69.0
+rate = 0.16
+depth = 85.0
+centre = 780.0
+feedback = 35.0
+mix = 50.0
+lfo_shape = 0.0
+output = 3.3
+
+[[preset]]
+name = "Orbit Modern Follow"
+tags = { type = ["envelope", "modern", "synth"], genre = ["disco"], character = ["responsive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 69.0
+depth = 0.0
+envelope = -80.0
+attack = 5.0
+release = 180.0
+centre = 660.0
+feedback = 55.0
+mix = 50.0
+output = 3.1
+
+[[preset]]
+name = "Funk Guitar Four Stage"
+tags = { type = ["custom", "vintage", "guitar"], genre = ["funk"], character = ["chewy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 4.0
+rate = 0.7
+depth = 80.0
+centre = 700.0
+feedback = 55.0
+mix = 50.0
+output = 1.9
+
+[[preset]]
+name = "Clean Guitar Slow Six"
+tags = { type = ["custom", "subtle", "guitar"], genre = ["indie"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+rate = 0.2
+depth = 70.0
+centre = 900.0
+feedback = 30.0
+mix = 45.0
+output = 2.2
+
+[[preset]]
+name = "Lead Guitar Twelve"
+tags = { type = ["custom", "vintage", "guitar"], genre = ["rock"], character = ["vocal"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 12.0
+rate = 0.5
+depth = 75.0
+centre = 1200.0
+feedback = 65.0
+mix = 50.0
+output = 3.2
+
+[[preset]]
+name = "Rhythm Guitar Quarter Lock"
+tags = { type = ["custom", "rhythmic", "guitar"], genre = ["pop rock"], character = ["locked"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+mod_source = 1.0
+grid = 0.0
+depth = 85.0
+centre = 800.0
+feedback = 50.0
+mix = 50.0
+output = 2.4
+
+[[preset]]
+name = "Acoustic Strum Air"
+tags = { type = ["custom", "subtle", "acoustic guitar"], genre = ["folk"], character = ["airy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 4.0
+rate = 0.25
+depth = 60.0
+centre = 2600.0
+spread = 2.0
+feedback = 20.0
+mix = 35.0
+output = 0.7
+
+[[preset]]
+name = "Fuzz Guitar Sixteen Stage"
+tags = { type = ["custom", "extreme", "guitar"], genre = ["stoner rock"], character = ["thick"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 16.0
+rate = 0.35
+depth = 85.0
+centre = 600.0
+feedback = 75.0
+mix = 55.0
+output = 1.5
+
+[[preset]]
+name = "Surf Guitar Fast Ripple"
+tags = { type = ["custom", "extreme", "guitar"], genre = ["surf"], character = ["rippling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+rate = 4.5
+depth = 50.0
+centre = 1500.0
+feedback = 40.0
+mix = 50.0
+output = 1.2
+
+[[preset]]
+name = "Slide Guitar Envelope"
+tags = { type = ["custom", "envelope", "guitar"], genre = ["blues"], character = ["expressive"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+depth = 0.0
+envelope = 85.0
+centre = 500.0
+feedback = 60.0
+mix = 50.0
+output = 3.6
+
+[[preset]]
+name = "Electric Piano Classic Phase"
+tags = { type = ["custom", "vintage", "electric piano"], genre = ["soul"], character = ["classic"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 4.0
+rate = 0.55
+depth = 70.0
+centre = 650.0
+feedback = 45.0
+mix = 50.0
+output = 2.3
+
+[[preset]]
+name = "Electric Piano Slow Bloom"
+tags = { type = ["custom", "subtle", "electric piano"], genre = ["neo-soul"], character = ["lush"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+rate = 0.15
+depth = 85.0
+centre = 900.0
+feedback = 40.0
+mix = 50.0
+output = 2.2
+
+[[preset]]
+name = "Organ Wide Twelve"
+tags = { type = ["custom", "wide", "organ"], genre = ["gospel"], character = ["wide"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Stereo Offset", param = "frequency_offset" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 12.0
+rate = 0.4
+depth = 70.0
+centre = 1000.0
+mod_phase = 1.0
+frequency_offset = 0.8
+feedback = 45.0
+mix = 50.0
+output = 3.2
+
+[[preset]]
+name = "Keys Funk Follow"
+tags = { type = ["custom", "envelope", "keys"], genre = ["funk"], character = ["snappy"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+depth = 0.0
+envelope = 75.0
+follower_mode = 1.0
+centre = 900.0
+feedback = 60.0
+mix = 50.0
+output = 3.4
+
+[[preset]]
+name = "Piano Gentle Shade"
+tags = { type = ["custom", "subtle", "piano"], genre = ["pop"], character = ["soft"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 4.0
+rate = 0.1
+depth = 55.0
+centre = 1800.0
+spread = 2.0
+feedback = 20.0
+mix = 35.0
+output = 0.9
+
+[[preset]]
+name = "String Machine Eight"
+tags = { type = ["custom", "vintage", "strings"], genre = ["disco"], character = ["lush"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+rate = 0.3
+depth = 80.0
+centre = 1100.0
+feedback = 50.0
+mix = 55.0
+output = 1.9
+
+[[preset]]
+name = "Funky Keys Quack"
+tags = { type = ["custom", "envelope", "keys"], genre = ["funk"], character = ["quacking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+depth = 0.0
+envelope = -70.0
+centre = 1600.0
+feedback = 65.0
+mix = 55.0
+
+[[preset]]
+name = "Pad Glacier Twenty Four"
+tags = { type = ["custom", "subtle", "pad"], genre = ["ambient"], character = ["glacial"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 24.0
+rate = 0.05
+depth = 90.0
+centre = 700.0
+spread = 4.0
+feedback = 50.0
+mix = 55.0
+output = 3.0
+
+[[preset]]
+name = "Pad Breathing Sixteen"
+tags = { type = ["custom", "subtle", "pad"], genre = ["cinematic"], character = ["breathing"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 16.0
+rate = 0.12
+depth = 80.0
+centre = 1300.0
+spread = 3.0
+feedback = 40.0
+mix = 50.0
+output = 2.7
+
+[[preset]]
+name = "Synth Lead Sweep"
+tags = { type = ["custom", "vintage", "synth lead"], genre = ["synthwave"], character = ["sweeping"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 10.0
+rate = 0.9
+depth = 75.0
+centre = 1500.0
+feedback = 60.0
+mix = 50.0
+output = 2.6
+
+[[preset]]
+name = "Saw Stack Sixteenth Gate"
+tags = { type = ["custom", "rhythmic", "synth"], genre = ["trance"], character = ["gated"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 12.0
+mod_source = 1.0
+grid = 2.0
+lfo_shape = 3.0
+depth = 80.0
+centre = 1400.0
+feedback = 55.0
+mix = 55.0
+output = 1.4
+
+[[preset]]
+name = "Bass Synth Low Phase"
+tags = { type = ["custom", "vintage", "bass"], genre = ["electro"], character = ["deep"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+rate = 0.35
+depth = 70.0
+centre = 260.0
+spread = 2.0
+feedback = 45.0
+mix = 45.0
+output = 3.4
+
+[[preset]]
+name = "Acid Line Steps"
+tags = { type = ["custom", "rhythmic", "synth"], genre = ["acid house"], character = ["squelchy"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+mod_source = 6.0
+grid = 2.0
+steps = 16.0
+depth = 90.0
+centre = 900.0
+feedback = 70.0
+mix = 55.0
+output = 1.2
+
+[[preset]]
+name = "Arp Triplet Lock"
+tags = { type = ["custom", "rhythmic", "synth"], genre = ["synthpop"], character = ["bouncing"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+mod_source = 1.0
+grid = 4.0
+depth = 80.0
+centre = 1200.0
+feedback = 50.0
+mix = 50.0
+output = 1.6
+
+[[preset]]
+name = "Pluck Square Chop"
+tags = { type = ["custom", "rhythmic", "pluck"], genre = ["future bass"], character = ["choppy"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 3.0
+depth = 85.0
+centre = 1700.0
+feedback = 45.0
+mix = 55.0
+
+[[preset]]
+name = "Drone Hundred Hertz Sweep"
+tags = { type = ["custom", "extreme", "drone"], genre = ["drone"], character = ["droning"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Centre", param = "centre" }, { label = "Feedback", param = "feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 20.0
+rate = 0.03
+depth = 95.0
+centre = 200.0
+spread = 5.0
+feedback = 70.0
+mix = 55.0
+output = 2.4
+
+[[preset]]
+name = "Drum Bus Jet"
+tags = { type = ["custom", "extreme", "drums"], genre = ["rock"], character = ["jet"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 12.0
+rate = 0.25
+depth = 90.0
+centre = 1500.0
+feedback = 80.0
+mix = 50.0
+output = 1.4
+
+[[preset]]
+name = "Hi-Hat Shimmer Phase"
+tags = { type = ["custom", "subtle", "hats"], genre = ["house"], character = ["shimmering"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+rate = 0.6
+depth = 60.0
+centre = 4500.0
+spread = 1.5
+feedback = 40.0
+mix = 45.0
+
+[[preset]]
+name = "Breakbeat Bar Sweep"
+tags = { type = ["custom", "rhythmic", "drums"], genre = ["breakbeat"], character = ["sweeping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 10.0
+mod_source = 1.0
+grid = 0.0
+bars = 2.0
+lfo_shape = 2.0
+depth = 90.0
+centre = 1100.0
+feedback = 60.0
+mix = 55.0
+output = 3.3
+
+[[preset]]
+name = "Snare Trigger Flicks"
+tags = { type = ["custom", "rhythmic", "snare"], genre = ["trap"], character = ["flicking"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+mod_source = 4.0
+threshold = -20.0
+depth = 90.0
+centre = 1700.0
+feedback = 55.0
+mix = 50.0
+output = 1.1
+
+[[preset]]
+name = "Kick Ducked Phase"
+tags = { type = ["custom", "envelope", "drums"], genre = ["techno"], character = ["ducking"] }
+macros = [{ label = "Envelope", param = "envelope" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+depth = 0.0
+envelope = -90.0
+follower_mode = 1.0
+centre = 2000.0
+feedback = 45.0
+mix = 50.0
+
+[[preset]]
+name = "Drum Room Swirl"
+tags = { type = ["custom", "vintage", "drums"], genre = ["indie"], character = ["roomy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 4.0
+rate = 0.4
+depth = 70.0
+centre = 900.0
+feedback = 35.0
+mix = 40.0
+output = 1.7
+
+[[preset]]
+name = "Percussion Random Shift"
+tags = { type = ["custom", "extreme", "percussion"], genre = ["idm"], character = ["shifting"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+mod_source = 3.0
+grid = 2.0
+smoothing = 30.0
+seed = 7.0
+depth = 90.0
+centre = 1300.0
+feedback = 50.0
+mix = 50.0
+output = 2.0
+
+[[preset]]
+name = "Tops ADSR Sweep"
+tags = { type = ["custom", "envelope", "hats"], genre = ["drum and bass"], character = ["swooping"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 12.0
+mod_source = 5.0
+threshold = -26.0
+attack = 40.0
+decay = 300.0
+sustain = 20.0
+release = 300.0
+depth = 90.0
+centre = 2400.0
+feedback = 50.0
+mix = 55.0
+
+[[preset]]
+name = "Vocal Subtle Motion"
+tags = { type = ["custom", "subtle", "vocal"], genre = ["pop"], character = ["moving"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 4.0
+rate = 0.3
+depth = 50.0
+centre = 1500.0
+spread = 2.0
+feedback = 20.0
+mix = 30.0
+output = 1.0
+
+[[preset]]
+name = "Vocal Psychedelic Twelve"
+tags = { type = ["custom", "extreme", "vocal"], genre = ["psychedelic"], character = ["trippy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 12.0
+rate = 0.7
+depth = 85.0
+centre = 1000.0
+feedback = 70.0
+mix = 55.0
+output = 2.3
+
+[[preset]]
+name = "Backing Vocal Wide"
+tags = { type = ["custom", "wide", "backing vocals"], genre = ["r&b"], character = ["wide"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Stereo Offset", param = "frequency_offset" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+rate = 0.2
+depth = 70.0
+centre = 1300.0
+mod_phase = 1.0
+frequency_offset = 1.0
+feedback = 30.0
+mix = 45.0
+output = 1.7
+
+[[preset]]
+name = "Robot Vocal Comb"
+tags = { type = ["custom", "extreme", "vocal"], genre = ["electro"], character = ["robotic"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 18.0
+depth = 0.0
+centre = 1100.0
+spread = 1.0
+feedback = 85.0
+mix = 55.0
+output = 1.0
+
+[[preset]]
+name = "Dub Delay Feed Phase"
+tags = { type = ["custom", "vintage", "fx"], genre = ["dub"], character = ["dubby"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+rate = 0.12
+depth = 90.0
+centre = 600.0
+feedback = 70.0
+mix = 55.0
+output = 2.4
+
+[[preset]]
+name = "Disco Strings Lift"
+tags = { type = ["custom", "vintage", "strings"], genre = ["disco"], character = ["lifting"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+rate = 0.25
+depth = 80.0
+centre = 1400.0
+feedback = 40.0
+mix = 50.0
+output = 1.4
+
+[[preset]]
+name = "Lo-Fi Tape Phase"
+tags = { type = ["custom", "subtle", "keys"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Drive", param = "input_drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 4.0
+rate = 0.18
+depth = 65.0
+centre = 800.0
+feedback = 30.0
+input_drive = 6.0
+character = 2.0
+mix = 45.0
+output = 2.0
+
+[[preset]]
+name = "Shoegaze Wall"
+tags = { type = ["custom", "wide", "guitar"], genre = ["shoegaze"], character = ["immense"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 20.0
+rate = 0.08
+depth = 95.0
+centre = 900.0
+spread = 4.5
+mod_phase = 1.0
+feedback = 65.0
+mix = 60.0
+output = 0.8
+
+[[preset]]
+name = "Trap Hats Triplet"
+tags = { type = ["custom", "rhythmic", "hats"], genre = ["trap"], character = ["rolling"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+mod_source = 1.0
+grid = 5.0
+depth = 75.0
+centre = 3800.0
+feedback = 40.0
+mix = 50.0
+output = -0.7
+
+[[preset]]
+name = "Garage Swing Lock"
+tags = { type = ["custom", "rhythmic", "drums"], genre = ["uk garage"], character = ["swung"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+mod_source = 1.0
+grid = 2.0
+swing = 40.0
+depth = 80.0
+centre = 1200.0
+feedback = 50.0
+mix = 50.0
+output = 1.6
+
+[[preset]]
+name = "Dubstep Growl Phase"
+tags = { type = ["custom", "extreme", "bass"], genre = ["dubstep"], character = ["growling"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 14.0
+mod_source = 1.0
+grid = 1.0
+lfo_shape = 2.0
+depth = 90.0
+centre = 500.0
+feedback = 80.0
+input_drive = 8.0
+character = 3.0
+mix = 60.0
+output = 2.5
+
+[[preset]]
+name = "Chillwave Sway"
+tags = { type = ["custom", "subtle", "synth"], genre = ["chillwave"], character = ["swaying"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 8.0
+rate = 0.14
+depth = 75.0
+centre = 1000.0
+feedback = 35.0
+mix = 50.0
+output = 2.7
+
+[[preset]]
+name = "Synthpop Bright Twelve"
+tags = { type = ["custom", "vintage", "synth"], genre = ["synthpop"], character = ["bright"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 12.0
+rate = 0.45
+depth = 70.0
+centre = 2600.0
+feedback = 45.0
+mix = 50.0
+output = 1.0
+
+[[preset]]
+name = "Ambient Glass Notches"
+tags = { type = ["custom", "subtle", "pad"], genre = ["ambient"], character = ["glassy"] }
+macros = [{ label = "Centre", param = "centre" }, { label = "Spread", param = "spread" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 16.0
+depth = 0.0
+centre = 1800.0
+spread = 3.0
+feedback = 55.0
+mix = 50.0
+output = 3.4
+
+[[preset]]
+name = "Hip-Hop Loop Dust"
+tags = { type = ["custom", "vintage", "drums"], genre = ["boom bap"], character = ["dusty"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Drive", param = "input_drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+rate = 0.3
+depth = 75.0
+centre = 700.0
+feedback = 45.0
+input_drive = 10.0
+character = 6.0
+mix = 50.0
+output = 3.2
+
+[[preset]]
+name = "Industrial Pump Phase"
+tags = { type = ["custom", "extreme", "drums"], genre = ["industrial"], character = ["pumping"] }
+macros = [{ label = "Drive", param = "input_drive" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 10.0
+mod_source = 1.0
+grid = 0.0
+depth = 80.0
+centre = 800.0
+feedback = 70.0
+input_drive = 14.0
+character = 7.0
+mix = 55.0
+output = 6.7
+
+[[preset]]
+name = "Psych Rock Slow Twenty"
+tags = { type = ["custom", "vintage", "guitar"], genre = ["psychedelic"], character = ["swirling"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 20.0
+rate = 0.2
+depth = 85.0
+centre = 800.0
+spread = 3.5
+feedback = 60.0
+mix = 55.0
+output = 2.9
+
+[[preset]]
+name = "Jazz Organ Gentle"
+tags = { type = ["custom", "subtle", "organ"], genre = ["jazz"], character = ["gentle"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 4.0
+rate = 0.35
+depth = 55.0
+centre = 1100.0
+feedback = 25.0
+mix = 40.0
+output = 1.3
+
+[[preset]]
+name = "Reggae Skank Phase"
+tags = { type = ["custom", "rhythmic", "guitar"], genre = ["reggae"], character = ["skanking"] }
+macros = [{ label = "Depth", param = "depth" }, { label = "Centre", param = "centre" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 6.0
+mod_source = 1.0
+grid = 1.0
+depth = 70.0
+centre = 1300.0
+feedback = 40.0
+mix = 50.0
+output = 1.0
+
+[[preset]]
+name = "Stereo Bus Slow Width"
+tags = { type = ["custom", "wide", "bus"], genre = ["mixing"], character = ["wide"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Stereo Offset", param = "frequency_offset" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 4.0
+rate = 0.1
+depth = 60.0
+mod_phase = 1.0
+frequency_offset = 0.5
+centre = 1200.0
+feedback = 20.0
+mix = 35.0
+output = 1.3
+
+[[preset]]
+name = "Negative Resonance Hollow"
+tags = { type = ["custom", "extreme", "synth"], genre = ["experimental"], character = ["hollow"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+stages = 10.0
+rate = 0.5
+depth = 80.0
+centre = 900.0
+feedback = -75.0
+mix = 55.0
+output = 0.7

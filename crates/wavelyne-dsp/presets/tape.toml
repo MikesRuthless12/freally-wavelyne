@@ -1,0 +1,872 @@
+# ⛔ Wavelyne Tape's factory library (TASK-653; the gate: TASK-604, crate::factory::gate). Its bar (50) is provisional: see the register's waves-tape row.
+# ⚠ Written by scripts/presets/m13a-libraries.mjs from its table in scripts/presets/m13a/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "tape"
+category = "mix"
+
+[[preset]]
+name = "Master Thirty Clean"
+tags = { type = ["mastering", "master"], genre = ["any"], character = ["transparent"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Head Bump", param = "head_bump" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 2.0
+formulation = 2.0
+record_eq = 4.0
+wow = 3.0
+flutter = 4.0
+hiss = -110.0
+input = 0.0
+head_bump = 1.2
+hf_loss = 19.0
+output = 1.8
+
+[[preset]]
+name = "Master Thirty Warm"
+tags = { type = ["mastering", "master"], genre = ["pop"], character = ["warm"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Head Bump", param = "head_bump" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 2.0
+formulation = 2.0
+record_eq = 4.0
+wow = 3.0
+flutter = 4.0
+hiss = -110.0
+input = 4.0
+head_bump = 2.5
+hf_loss = 16.0
+saturation = 15.0
+output = -2.5
+
+[[preset]]
+name = "Master Glue Thirty"
+tags = { type = ["mastering", "master"], genre = ["rock"], character = ["glued"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Saturation", param = "saturation" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 2.0
+formulation = 2.0
+record_eq = 4.0
+wow = 3.0
+flutter = 4.0
+hiss = -110.0
+input = 7.0
+calibration = 400.0
+saturation = 25.0
+soft_clip = 1.0
+output = -4.3
+
+[[preset]]
+name = "Master Air Lift"
+tags = { type = ["mastering", "master"], genre = ["edm"], character = ["airy"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 2.0
+formulation = 2.0
+record_eq = 4.0
+wow = 3.0
+flutter = 4.0
+hiss = -110.0
+input = 2.0
+pre_emphasis = 45.0
+hf_loss = 20.0
+head_bump = 0.8
+
+[[preset]]
+name = "Master Round Lows"
+tags = { type = ["mastering", "master"], genre = ["hip-hop"], character = ["round"] }
+macros = [{ label = "Head Bump", param = "head_bump" }, { label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 2.0
+formulation = 2.0
+record_eq = 4.0
+wow = 3.0
+flutter = 4.0
+hiss = -110.0
+input = 3.0
+head_bump = 5.0
+hf_loss = 15.0
+output = -2.6
+
+[[preset]]
+name = "Master Compander Sheen"
+tags = { type = ["mastering", "master"], genre = ["pop"], character = ["polished"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 2.0
+formulation = 2.0
+record_eq = 4.0
+wow = 3.0
+flutter = 4.0
+hiss = -110.0
+encoder = 4.0
+decoder = 1.0
+compander_mix = 100.0
+input = 3.0
+output = 1.2
+
+[[preset]]
+name = "Bus Fifteen American"
+tags = { type = ["mix bus", "bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Head Bump", param = "head_bump" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 3.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+input = 5.0
+head_bump = 3.5
+output = -7.7
+
+[[preset]]
+name = "Bus Fifteen European"
+tags = { type = ["mix bus", "bus"], genre = ["pop"], character = ["smooth"] }
+macros = [{ label = "Drive", param = "input" }, { label = "HF Loss", param = "hf_loss" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 2.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+input = 4.0
+head_bump = 2.0
+hf_loss = 13.0
+output = -6.1
+
+[[preset]]
+name = "Bus Gentle Glue"
+tags = { type = ["mix bus", "bus"], genre = ["any"], character = ["subtle"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 3.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+input = 2.0
+mix = 60.0
+output = -3.9
+
+[[preset]]
+name = "Bus Pushed Hard"
+tags = { type = ["mix bus", "bus"], genre = ["rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Saturation", param = "saturation" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 3.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+input = 11.0
+saturation = 35.0
+calibration = 520.0
+output = -8.9
+
+[[preset]]
+name = "Bus Sixties Valve"
+tags = { type = ["mix bus", "bus"], genre = ["soul"], character = ["vintage"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Bias", param = "bias" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 2.0
+wow = 15.0
+flutter = 20.0
+hiss = -88.0
+input = 6.0
+bias = 0.4
+headroom = 12.0
+hf_loss = 10.0
+output = -5.6
+
+[[preset]]
+name = "Bus Seventies Fat"
+tags = { type = ["mix bus", "bus"], genre = ["funk"], character = ["fat"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Head Bump", param = "head_bump" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 3.0
+wow = 12.0
+flutter = 16.0
+hiss = -92.0
+input = 7.0
+head_bump = 6.0
+hf_loss = 12.0
+output = -8.7
+
+[[preset]]
+name = "Bus Circuits Only"
+tags = { type = ["mix bus", "bus"], genre = ["pop"], character = ["colour"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 3.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+path = 1.0
+input = 9.0
+headroom = 8.0
+output = -8.9
+
+[[preset]]
+name = "Bus Full Band Drive"
+tags = { type = ["mix bus", "bus"], genre = ["electronic"], character = ["open"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Saturation", param = "saturation" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 2.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+path = 2.0
+input = 8.0
+saturation = 30.0
+output = -9.4
+
+[[preset]]
+name = "Drums Hit The Tape"
+tags = { type = ["drums", "drum bus"], genre = ["rock"], character = ["compressed"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Head Bump", param = "head_bump" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 3.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+input = 13.0
+calibration = 600.0
+head_bump = 4.0
+output = -9.1
+
+[[preset]]
+name = "Drums Soft Transients"
+tags = { type = ["drums", "drum bus"], genre = ["r&b"], character = ["rounded"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Bias", param = "bias" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 3.0
+wow = 12.0
+flutter = 16.0
+hiss = -92.0
+input = 9.0
+bias = 0.3
+soft_clip = 1.0
+output = -7.8
+
+[[preset]]
+name = "Drums Seven Inch Thud"
+tags = { type = ["drums", "drum bus"], genre = ["hip-hop"], character = ["thuddy"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Head Bump", param = "head_bump" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 0.0
+record_eq = 1.0
+wow = 22.0
+flutter = 25.0
+hiss = -84.0
+input = 10.0
+head_bump = 7.0
+hf_loss = 7.0
+output = -8.1
+
+[[preset]]
+name = "Drums Bright Overheads"
+tags = { type = ["drums", "overheads"], genre = ["indie"], character = ["bright"] }
+macros = [{ label = "Drive", param = "input" }, { label = "HF Loss", param = "hf_loss" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 2.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+input = 5.0
+pre_emphasis = 60.0
+hf_loss = 18.0
+saturation = 40.0
+output = -5.9
+
+[[preset]]
+name = "Drums Parallel Squash"
+tags = { type = ["drums", "drum bus"], genre = ["funk"], character = ["parallel"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 3.0
+wow = 12.0
+flutter = 16.0
+hiss = -92.0
+input = 16.0
+calibration = 800.0
+mix = 45.0
+output = -5.1
+
+[[preset]]
+name = "Drums Metal Oxide Snap"
+tags = { type = ["drums", "snare"], genre = ["pop"], character = ["snappy"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Saturation", param = "saturation" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 2.0
+record_eq = 4.0
+wow = 3.0
+flutter = 4.0
+hiss = -110.0
+input = 8.0
+saturation = 55.0
+output = -6.1
+
+[[preset]]
+name = "Vocal Velvet"
+tags = { type = ["vocals", "vocal"], genre = ["soul"], character = ["velvet"] }
+macros = [{ label = "Drive", param = "input" }, { label = "HF Loss", param = "hf_loss" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 3.0
+wow = 12.0
+flutter = 16.0
+hiss = -92.0
+input = 4.0
+hf_loss = 11.0
+head_bump = 1.5
+output = -3.6
+
+[[preset]]
+name = "Vocal Forward Push"
+tags = { type = ["vocals", "vocal"], genre = ["pop"], character = ["present"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Saturation", param = "saturation" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 3.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+input = 6.0
+pre_emphasis = 35.0
+saturation = 30.0
+output = -7.4
+
+[[preset]]
+name = "Vocal Old Radio Tape"
+tags = { type = ["vocals", "vocal"], genre = ["lo-fi"], character = ["nostalgic"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Wow", param = "wow" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 0.0
+record_eq = 1.0
+wow = 30.0
+flutter = 25.0
+hiss = -84.0
+input = 8.0
+hf_loss = 5.0
+head_bump = 0.0
+output = -5.6
+
+[[preset]]
+name = "Vocal Sixties Double"
+tags = { type = ["vocals", "vocal"], genre = ["rock"], character = ["vintage"] }
+macros = [{ label = "Echo Mix", param = "echo_mix" }, { label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 2.0
+wow = 15.0
+flutter = 20.0
+hiss = -88.0
+input = 5.0
+echo = 1.0
+echo_time = 32.0
+echo_mix = 45.0
+output = -4.8
+
+[[preset]]
+name = "Bass Bump Thirty"
+tags = { type = ["bass", "bass"], genre = ["r&b"], character = ["deep"] }
+macros = [{ label = "Head Bump", param = "head_bump" }, { label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 2.0
+formulation = 2.0
+record_eq = 4.0
+wow = 3.0
+flutter = 4.0
+hiss = -110.0
+head_bump = 7.5
+input = 5.0
+output = -5.8
+
+[[preset]]
+name = "Bass Growl Fifteen"
+tags = { type = ["bass", "bass"], genre = ["rock"], character = ["growling"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Saturation", param = "saturation" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 3.0
+wow = 12.0
+flutter = 16.0
+hiss = -92.0
+input = 12.0
+saturation = 45.0
+head_bump = 4.5
+output = -11.9
+
+[[preset]]
+name = "Bass Soft Felt"
+tags = { type = ["bass", "bass"], genre = ["neo-soul"], character = ["soft"] }
+macros = [{ label = "Drive", param = "input" }, { label = "HF Loss", param = "hf_loss" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 0.0
+record_eq = 1.0
+wow = 10.0
+flutter = 10.0
+hiss = -84.0
+input = 6.0
+hf_loss = 6.0
+head_bump = 5.0
+output = -4.8
+
+[[preset]]
+name = "Keys Seventies Warmth"
+tags = { type = ["keys", "keys"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Wow", param = "wow" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 3.0
+wow = 25.0
+flutter = 16.0
+hiss = -92.0
+input = 5.0
+hf_loss = 9.0
+output = -5.0
+
+[[preset]]
+name = "Guitar Crunch Tape"
+tags = { type = ["guitar", "guitar"], genre = ["rock"], character = ["crunchy"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Saturation", param = "saturation" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 3.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+input = 15.0
+saturation = 60.0
+headroom = 6.0
+output = -14.0
+
+[[preset]]
+name = "Synth Chrome Sheen"
+tags = { type = ["synth", "synth"], genre = ["synthwave"], character = ["sheen"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 1.0
+record_eq = 2.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+encoder = 3.0
+decoder = 1.0
+input = 4.0
+pre_emphasis = 25.0
+output = -5.5
+
+[[preset]]
+name = "Worn Cassette Dub"
+tags = { type = ["lo-fi", "bus"], genre = ["lo-fi"], character = ["worn"] }
+macros = [{ label = "Wow", param = "wow" }, { label = "Flutter", param = "flutter" }, { label = "Hiss", param = "hiss" }, { label = "Wear", param = "wear" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 3.0
+record_eq = 1.0
+wow = 45.0
+flutter = 40.0
+hiss = -70.0
+wear = 0.7
+input = 6.0
+hf_loss = 4.0
+output = -8.1
+
+[[preset]]
+name = "Warped Summer Reel"
+tags = { type = ["lo-fi", "keys"], genre = ["chillhop"], character = ["warped"] }
+macros = [{ label = "Wow", param = "wow" }, { label = "Flutter", param = "flutter" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 3.0
+record_eq = 1.0
+wow = 75.0
+flutter = 30.0
+hiss = -70.0
+wear = 0.7
+wow_rate = 60.0
+hf_loss = 6.0
+output = -3.4
+
+[[preset]]
+name = "Flutter Shiver"
+tags = { type = ["lo-fi", "pad"], genre = ["ambient"], character = ["shivering"] }
+macros = [{ label = "Flutter", param = "flutter" }, { label = "Wow", param = "wow" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 0.0
+record_eq = 1.0
+wow = 10.0
+flutter = 85.0
+hiss = -84.0
+flutter_rate = 160.0
+hf_loss = 8.0
+output = 0.6
+
+[[preset]]
+name = "Hissy Home Four Track"
+tags = { type = ["lo-fi", "bus"], genre = ["bedroom pop"], character = ["hissy"] }
+macros = [{ label = "Hiss", param = "hiss" }, { label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 0.0
+record_eq = 1.0
+wow = 22.0
+flutter = 25.0
+hiss = -58.0
+auto_mute = 0.0
+input = 7.0
+hf_loss = 5.0
+output = -5.2
+
+[[preset]]
+name = "Dropout Memory"
+tags = { type = ["lo-fi", "bus"], genre = ["lo-fi"], character = ["damaged"] }
+macros = [{ label = "Wear", param = "wear" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 3.0
+record_eq = 1.0
+wow = 45.0
+flutter = 40.0
+hiss = -70.0
+wear = 1.0
+modulation_noise = -60.0
+hf_loss = 3.5
+input = 4.0
+output = -6.6
+
+[[preset]]
+name = "Dark Basement Reel"
+tags = { type = ["lo-fi", "drum bus"], genre = ["boom bap"], character = ["dark"] }
+macros = [{ label = "Drive", param = "input" }, { label = "HF Loss", param = "hf_loss" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 3.0
+record_eq = 1.0
+wow = 22.0
+flutter = 25.0
+hiss = -84.0
+hf_loss = 3.0
+head_bump = 6.0
+input = 9.0
+output = -10.6
+
+[[preset]]
+name = "Skewed Heads Stereo"
+tags = { type = ["lo-fi", "bus"], genre = ["indie"], character = ["phasey"] }
+macros = [{ label = "Wow", param = "wow" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 3.0
+wow = 12.0
+flutter = 16.0
+hiss = -92.0
+left_azimuth = 1.5
+right_azimuth = -1.2
+stereo_tracks = 1.0
+crosstalk = -35.0
+output = -0.9
+
+[[preset]]
+name = "Compander Breathing"
+tags = { type = ["lo-fi", "bus"], genre = ["experimental"], character = ["breathing"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 0.0
+record_eq = 1.0
+wow = 22.0
+flutter = 25.0
+hiss = -84.0
+encoder = 1.0
+decoder = 0.0
+input = 3.0
+output = -2.1
+
+[[preset]]
+name = "Slow Varispeed Sag"
+tags = { type = ["lo-fi", "keys"], genre = ["chillhop"], character = ["sagging"] }
+macros = [{ label = "Wow", param = "wow" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 0.0
+record_eq = 1.0
+wow = 35.0
+flutter = 25.0
+hiss = -84.0
+varispeed = -12.0
+hf_loss = 7.0
+output = 0.7
+
+[[preset]]
+name = "Undecoded Treble Rush"
+tags = { type = ["lo-fi", "guitar"], genre = ["shoegaze"], character = ["bright"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 3.0
+wow = 12.0
+flutter = 16.0
+hiss = -92.0
+encoder = 2.0
+decoder = 0.0
+input = 5.0
+output = -4.4
+
+[[preset]]
+name = "Echo Short Slap"
+tags = { type = ["echo", "vocal"], genre = ["rockabilly"], character = ["slapback"] }
+macros = [{ label = "Echo Mix", param = "echo_mix" }, { label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 2.0
+wow = 15.0
+flutter = 20.0
+hiss = -88.0
+echo = 1.0
+echo_time = 110.0
+echo_mix = 50.0
+input = 4.0
+output = -5.3
+
+[[preset]]
+name = "Echo Quarter Repeats"
+tags = { type = ["echo", "guitar"], genre = ["rock"], character = ["rhythmic"] }
+macros = [{ label = "Echo Mix", param = "echo_mix" }, { label = "Repeats", param = "echo_feedback" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 3.0
+wow = 12.0
+flutter = 16.0
+hiss = -92.0
+echo = 2.0
+echo_sync = 5.0
+echo_feedback = 40.0
+echo_mix = 35.0
+echo_high_cut = 5000.0
+output = -1.7
+
+[[preset]]
+name = "Echo Dotted Dub"
+tags = { type = ["echo", "keys"], genre = ["dub"], character = ["deep"] }
+macros = [{ label = "Echo Mix", param = "echo_mix" }, { label = "Repeats", param = "echo_feedback" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 0.0
+record_eq = 1.0
+wow = 22.0
+flutter = 25.0
+hiss = -84.0
+echo = 2.0
+echo_sync = 4.0
+echo_feedback = 62.0
+echo_mix = 40.0
+echo_low_cut = 300.0
+echo_high_cut = 2800.0
+
+[[preset]]
+name = "Echo Ping-Pong Eighths"
+tags = { type = ["echo", "synth"], genre = ["synthpop"], character = ["bouncing"] }
+macros = [{ label = "Echo Mix", param = "echo_mix" }, { label = "Repeats", param = "echo_feedback" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 2.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+echo = 3.0
+echo_sync = 3.0
+echo_feedback = 45.0
+echo_mix = 35.0
+echo_offset = 12.0
+output = -3.8
+
+[[preset]]
+name = "Echo Only Wash"
+tags = { type = ["echo", "send"], genre = ["ambient"], character = ["washed"] }
+macros = [{ label = "Repeats", param = "echo_feedback" }, { label = "Echo Mix", param = "echo_mix" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 3.0
+record_eq = 1.0
+wow = 45.0
+flutter = 40.0
+hiss = -70.0
+wear = 0.4
+echo = 2.0
+echo_routing = 1.0
+echo_time = 420.0
+echo_feedback = 70.0
+echo_mix = 100.0
+echo_high_cut = 3500.0
+output = -10.7
+
+[[preset]]
+name = "Echo Tight Doubling"
+tags = { type = ["echo", "vocal"], genre = ["pop"], character = ["doubled"] }
+macros = [{ label = "Echo Mix", param = "echo_mix" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 1.0
+record_eq = 3.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+echo = 1.0
+echo_time = 45.0
+echo_offset = 9.0
+echo_mix = 40.0
+output = -3.6
+
+[[preset]]
+name = "Fifties Mono Deck"
+tags = { type = ["era", "bus"], genre = ["rockabilly"], character = ["mono"] }
+macros = [{ label = "Drive", param = "input" }, { label = "HF Loss", param = "hf_loss" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 0.0
+record_eq = 2.0
+wow = 15.0
+flutter = 20.0
+hiss = -88.0
+crosstalk = -20.0
+hf_loss = 6.0
+head_bump = 3.0
+input = 6.0
+output = -5.0
+
+[[preset]]
+name = "Sixties Studio Reel"
+tags = { type = ["era", "bus"], genre = ["sixties soul"], character = ["vintage"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Head Bump", param = "head_bump" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 0.0
+record_eq = 2.0
+wow = 15.0
+flutter = 20.0
+hiss = -88.0
+input = 8.0
+head_bump = 4.0
+hf_loss = 11.0
+output = -8.2
+
+[[preset]]
+name = "Eighties Digital Era Tape"
+tags = { type = ["era", "bus"], genre = ["synthpop"], character = ["clean"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 1.0
+formulation = 2.0
+record_eq = 3.0
+wow = 8.0
+flutter = 12.0
+hiss = -100.0
+encoder = 5.0
+decoder = 1.0
+input = 2.0
+hf_loss = 18.0
+output = 2.0
+
+[[preset]]
+name = "Nineties Demo Deck"
+tags = { type = ["era", "bus"], genre = ["grunge"], character = ["gritty"] }
+macros = [{ label = "Drive", param = "input" }, { label = "Saturation", param = "saturation" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+speed = 0.0
+formulation = 1.0
+record_eq = 1.0
+wow = 22.0
+flutter = 25.0
+hiss = -84.0
+input = 12.0
+saturation = 40.0
+hf_loss = 8.0
+output = -10.7
