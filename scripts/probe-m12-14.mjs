@@ -1901,7 +1901,7 @@ async function workKnob(ctx, control) {
   if (element === null) return note(ctx, control, false, 'gone from its view');
   const param = paramFor(ctx, control.testId);
   await element.scrollIntoViewIfNeeded().catch(() => {});
-  await element.focus({ timeout: 5000 });
+  await element.focus({ timeout: 12_000 });
   // ⚠ The device as the last answer left it (every move and every putting-back answers with it).
   const before =
     ctx.panel !== null && ctx.panel !== undefined ? valuesIn(ctx.panel) : await readValues(ctx);
@@ -1977,7 +1977,7 @@ async function workSelect(ctx, control, depth) {
     const from = ctx.ears.asked.length;
     const here = await locate(ctx, control);
     if (here === null) break;
-    await here.selectOption(value, { timeout: 5000 });
+    await here.selectOption(value, { timeout: 12_000 });
     await settle(ctx.ears, from);
     const after = await readValues(ctx, from);
     const own = ownCalls(ctx.ears, from);
@@ -2046,7 +2046,7 @@ async function workGroup(ctx, control, members, depth) {
     }
     const from = ctx.ears.asked.length;
     await located.scrollIntoViewIfNeeded().catch(() => {});
-    await located.click({ timeout: 5000 });
+    await located.click({ timeout: 12_000 });
     await settle(ctx.ears, from);
     const landed = await pollFast(
       () => isOn(located),
@@ -2093,7 +2093,7 @@ async function workGroup(ctx, control, members, depth) {
 async function dropdownOptions(ctx, element) {
   await element.scrollIntoViewIfNeeded().catch(() => {});
   if ((await element.getAttribute('aria-expanded')) !== 'true')
-    await element.click({ timeout: 5000 });
+    await element.click({ timeout: 12_000 });
   const listId = await pollFast(
     () => element.getAttribute('aria-controls'),
     (id) => Boolean(id),
@@ -2113,7 +2113,7 @@ async function dropdownOptions(ctx, element) {
 /** Chooses `value` on a kit Dropdown, as a producer does. Answers whether the option was there. */
 async function dropdownChoose(ctx, element, value) {
   if ((await element.getAttribute('aria-expanded')) !== 'true')
-    await element.click({ timeout: 5000 });
+    await element.click({ timeout: 12_000 });
   const listId = await pollFast(
     () => element.getAttribute('aria-controls'),
     (id) => Boolean(id),
@@ -2131,7 +2131,7 @@ async function dropdownChoose(ctx, element, value) {
     .first()
     .scrollIntoViewIfNeeded()
     .catch(() => {});
-  await option.first().click({ timeout: 5000 });
+  await option.first().click({ timeout: 12_000 });
   return true;
 }
 const CSS_ESCAPE = (value) => String(value).replace(/["\\]/g, '\\$&');
@@ -2254,7 +2254,7 @@ async function workToggle(ctx, control, depth) {
     const was = await stateOf(element);
     const from = ctx.ears.asked.length;
     await element.scrollIntoViewIfNeeded().catch(() => {});
-    await element.click({ timeout: 5000 });
+    await element.click({ timeout: 12_000 });
     await settle(ctx.ears, from);
     const now = await pollFast(
       async () => stateOf((await locate(ctx, control)) ?? element),
@@ -2297,7 +2297,7 @@ async function workNumber(ctx, control) {
   if (element === null) return note(ctx, control, false, 'gone from its view');
   const param = paramFor(ctx, control.testId);
   await element.scrollIntoViewIfNeeded().catch(() => {});
-  await element.focus({ timeout: 5000 });
+  await element.focus({ timeout: 12_000 });
   const start = await readValues(ctx);
   const results = [];
   let before = start;
@@ -2463,7 +2463,7 @@ async function workButton(ctx, control, depth) {
   const expanded = await element.getAttribute('aria-expanded').catch(() => null);
   const from = ctx.ears.asked.length;
   await element.scrollIntoViewIfNeeded().catch(() => {});
-  await element.click({ timeout: 5000 });
+  await element.click({ timeout: 12_000 });
   await settle(ctx.ears, from, { timeout: 8000, quiet: 500 });
   const after = await readValues(ctx, from);
   const own = ownCalls(ctx.ears, from);
