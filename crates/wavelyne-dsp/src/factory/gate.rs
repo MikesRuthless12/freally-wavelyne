@@ -3,9 +3,11 @@
 //!
 //! 1. **It renders clean**: its category's phrase ([`super::phrase`]) through every device of
 //!    its chain, with no NaN or infinity, no subnormal number (the sign of a state decaying into
-//!    a denormal stall), and no sample past [`CLIP`].
+//!    a denormal stall), no sample past [`CLIP`], and not silent ([`SILENT_PEAK`]). An
+//!    instrument's chain is played its category's notes ([`phrase::notes_of`]).
 //! 2. **It sits in its loudness window**: the integrated loudness within [`WINDOW_LU`] of the dry
-//!    phrase's own, so browsing a library is level-matched.
+//!    phrase's own — an instrument's, of [`INSTRUMENT_LUFS`] — so browsing a library is
+//!    level-matched.
 //! 3. **It is not a near-copy** of another in its library ([`alike`]): two renders whose every
 //!    third-octave band, mid and side, lies within [`BAND_DB_APART`], whose correlations lie
 //!    within [`CORRELATION_APART`], **and whose dynamics match** — each band group's short-term
@@ -35,6 +37,17 @@ use crate::testing;
 
 /// No sample may reach this (−0.01 dBFS).
 pub const CLIP: f64 = 0.999;
+/// ⛔ **A render whose loudest sample stays under this (−60 dBFS) is silent** — a preset that
+/// makes no sound is broken, whatever else it passes (TASK-673).
+pub const SILENT_PEAK: f64 = 0.001;
+/// ⛔⛔ **Where an instrument's presets sit: −16 LUFS integrated, ± [`WINDOW_LU`]** (TASK-673).
+///
+/// ▶ An instrument is played notes into silence, so there is no dry phrase to be level-matched
+/// to. A synth's factory presets sit around −16 LUFS on a phrase like this one — loud enough to
+/// audition, under a mix bus's headroom — so holding every instrument preset there keeps a
+/// library level-matched to itself, which is what the window is for: browsing from a sub to a
+/// pad to a pluck changes the sound, never the volume.
+pub const INSTRUMENT_LUFS: f64 = -16.0;
 /// How far from the dry phrase's integrated loudness a preset may land, in LU either way.
 pub const WINDOW_LU: f64 = 3.0;
 /// Two renders this close in every band (dB) …
@@ -87,6 +100,8 @@ pub enum Finding {
         /// The highest sample.
         peak: f64,
     },
+    /// ⛔ No sample reaches [`SILENT_PEAK`]: it makes no sound.
+    Silent,
     /// Outside the loudness window.
     Loudness {
         /// Its integrated loudness, LUFS.
@@ -151,22 +166,118 @@ pub fn dry_phrase(library: &Library, rate: f64) -> Rendered {
 /// # Errors
 /// The part's [`FactoryError`] when a value is refused or a device is not on the roster.
 pub fn render(dry: &Rendered, preset: &FactoryPreset, rate: f64) -> Result<Rendered, FactoryError> {
+    render_playing(dry, &[], preset, rate)
+}
+
+/// ⛔ **[`render`], the chain's first device also played `notes`** ([`phrase::notes_of`]) —
+/// how an instrument's preset is heard (TASK-673). Each part is built with its values and its
+/// own data ([`super::Part::build`]).
+///
+/// # Errors
+/// The part's [`FactoryError`] when a value or its data is refused, or a device is not on the
+/// roster.
+pub fn render_playing(
+    dry: &Rendered,
+    notes: &[phrase::PhraseNote],
+    preset: &FactoryPreset,
+    rate: f64,
+) -> Result<Rendered, FactoryError> {
     let mut wet: Option<Rendered> = None;
     for part in &preset.parts {
-        let values = part.values(&preset.name)?;
-        let mut device =
-            registry::build_with(&part.type_id, &values, rate, BLOCK).ok_or_else(|| {
-                FactoryError::UnknownDevice {
-                    preset: preset.name.clone(),
-                    device: part.type_id.clone(),
-                }
-            })?;
+        let mut device = part.build(&preset.name, rate, BLOCK)?;
         let input = wet.as_ref().unwrap_or(dry);
-        let (left, right) =
-            testing::render_stereo(device.as_mut(), &input.left, &input.right, BLOCK);
+        let played = if wet.is_none() { notes } else { &[] };
+        let (left, right) = played_through(device.as_mut(), input, played, rate);
         wet = Some(Rendered { left, right });
     }
     Ok(wet.unwrap_or_else(|| dry.clone()))
+}
+
+/// `input` through `device` in [`BLOCK`]s, the transport rolling at 120 BPM from the top, each
+/// of `notes` struck and let go on its frame. With no notes, exactly
+/// [`testing::render_stereo`].
+fn played_through(
+    device: &mut dyn crate::device::StockDevice,
+    input: &Rendered,
+    notes: &[phrase::PhraseNote],
+    rate: f64,
+) -> (Vec<f64>, Vec<f64>) {
+    use crate::device::{Block, Context, NoteMessage, Place, TimedNote, CHANNELS};
+    if notes.is_empty() {
+        return testing::render_stereo(device, &input.left, &input.right, BLOCK);
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let frame = |beats: f64| (beats * 0.5 * rate).round() as usize;
+    // Every strike and every release, in time order (a release before a strike on one frame).
+    let mut events: Vec<(usize, NoteMessage)> = notes
+        .iter()
+        .flat_map(|n| {
+            [
+                (
+                    frame(n.start),
+                    NoteMessage::On {
+                        note: n.note,
+                        velocity: n.velocity,
+                        place: Place::CENTRE,
+                    },
+                ),
+                (
+                    frame(n.start + n.beats),
+                    NoteMessage::Off {
+                        note: n.note,
+                        velocity: NoteMessage::DEFAULT_RELEASE,
+                    },
+                ),
+            ]
+        })
+        .collect();
+    events.sort_by_key(|(at, message)| (*at, matches!(message, NoteMessage::On { .. })));
+    let frames = input.left.len().min(input.right.len());
+    let mut scratch = vec![0.0_f64; BLOCK * CHANNELS];
+    let (mut left, mut right) = (Vec::with_capacity(frames), Vec::with_capacity(frames));
+    let mut here: Vec<TimedNote> = Vec::with_capacity(events.len());
+    let mut at = 0;
+    while at < frames {
+        let take = BLOCK.min(frames - at);
+        scratch[..take].copy_from_slice(&input.left[at..at + take]);
+        scratch[BLOCK..BLOCK + take].copy_from_slice(&input.right[at..at + take]);
+        here.clear();
+        here.extend(
+            events
+                .iter()
+                .filter(|(frame, _)| (at..at + take).contains(frame))
+                .map(|(frame, message)| TimedNote {
+                    frame: u32::try_from(frame - at).unwrap_or(0),
+                    message: *message,
+                }),
+        );
+        // ⚠ 960 a beat at 120 BPM: two beats a second.
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            clippy::cast_precision_loss
+        )]
+        let playhead_ticks = (at as f64 / rate * 2.0 * 960.0) as u64;
+        let context = Context {
+            sample_rate: rate,
+            rolling: true,
+            playhead_ticks,
+            ..Context::default()
+        };
+        {
+            let (head, rest) = scratch.split_at_mut(BLOCK);
+            let mut block = Block {
+                lanes: [&mut head[..take], &mut rest[..take]],
+                notes: &here,
+                context,
+            };
+            device.process(&mut block);
+        }
+        left.extend_from_slice(&scratch[..take]);
+        right.extend_from_slice(&scratch[BLOCK..BLOCK + take]);
+        at += take;
+    }
+    (left, right)
 }
 
 /// ⛔ **Rule 1: a clean render** — every sample finite, none subnormal, none past [`CLIP`].
@@ -186,6 +297,9 @@ pub fn clean(render: &Rendered) -> Vec<Finding> {
     if peak > CLIP {
         findings.push(Finding::Clips { peak });
     }
+    if peak < SILENT_PEAK {
+        findings.push(Finding::Silent);
+    }
     findings
 }
 
@@ -204,6 +318,17 @@ pub fn lufs(render: &Rendered, rate: f64) -> f64 {
 pub fn window(dry: &Rendered, rate: f64) -> (f64, f64) {
     let dry = lufs(dry, rate);
     (dry - WINDOW_LU, dry + WINDOW_LU)
+}
+
+/// ⛔ **Rule 2's window for `library`**: [`window`] of its dry phrase, or for an instrument —
+/// played into silence, with no dry level to match — [`INSTRUMENT_LUFS`] ± [`WINDOW_LU`].
+#[must_use]
+pub fn window_of(library: &Library, dry: &Rendered, rate: f64) -> (f64, f64) {
+    if library.category == super::Category::Instrument {
+        (INSTRUMENT_LUFS - WINDOW_LU, INSTRUMENT_LUFS + WINDOW_LU)
+    } else {
+        window(dry, rate)
+    }
 }
 
 /// Rule 2 for one render.
@@ -529,7 +654,8 @@ type Alone = (usize, Vec<Finding>, Option<Features>);
 /// ⛔ **One preset rendered and measured alone** — what can run beside the others.
 fn alone(library: &Library, dry: &Rendered, at: usize, rate: f64, window: (f64, f64)) -> Alone {
     let preset = &library.presets[at];
-    let rendered = match render(dry, preset, rate) {
+    let notes = phrase::notes_of(library.category);
+    let rendered = match render_playing(dry, notes, preset, rate) {
         Ok(rendered) => rendered,
         Err(error) => {
             return (
@@ -559,7 +685,7 @@ fn alone(library: &Library, dry: &Rendered, at: usize, rate: f64, window: (f64, 
 #[must_use]
 pub fn check(library: &Library, rate: f64) -> Vec<(String, Finding)> {
     let dry = dry_phrase(library, rate);
-    let window = window(&dry, rate);
+    let window = window_of(library, &dry, rate);
     let indices: Vec<usize> = (0..library.presets.len()).collect();
     let mut renders =
         crate::testing::in_parallel(&indices, |at| Some(alone(library, &dry, *at, rate, window)));
@@ -677,6 +803,46 @@ mod tests {
             vec![&Finding::Provenance {
                 value: "sample:a-sample-site/12345".to_owned()
             }]
+        );
+    }
+
+    /// ⛔⛔ TASK-673: **an instrument's preset is played its phrase**, measured against the
+    /// instrument window, and one that makes no sound is caught as silent.
+    #[test]
+    fn an_instrument_preset_is_played_its_notes_and_a_silent_one_is_caught() {
+        let text = "[library]\ndevice = \"wavetable\"\ncategory = \"instrument\"\n\
+                    [[preset]]\nname = \"Plays\"\nprovenance = \"code:planted\"\n\
+                    tags = { type = [\"lead\"], genre = [\"any\"], character = [\"plain\"] }\n\
+                    macros = [{ label = \"Level\", param = \"level\" }]\n[preset.set]\n\
+                    [[preset]]\nname = \"Mute\"\nprovenance = \"code:planted\"\n\
+                    tags = { type = [\"lead\"], genre = [\"any\"], character = [\"plain\"] }\n\
+                    macros = [{ label = \"Level\", param = \"level\" }]\n[preset.set]\n\
+                    osc1_on = 0.0\n";
+        let library = parse("wavetable", text).expect("it parses");
+        let dry = dry_phrase(&library, RATE);
+        assert_eq!(
+            window_of(&library, &dry, RATE),
+            (INSTRUMENT_LUFS - WINDOW_LU, INSTRUMENT_LUFS + WINDOW_LU)
+        );
+        let notes = phrase::notes_of(library.category);
+        let plays = render_playing(&dry, notes, &library.presets[0], RATE).expect("it renders");
+        assert!(
+            !clean(&plays).contains(&Finding::Silent),
+            "the default patch plays"
+        );
+        assert!(lufs(&plays, RATE) > -40.0, "{} LUFS", lufs(&plays, RATE));
+        let findings = check(&library, RATE);
+        assert!(
+            findings
+                .iter()
+                .any(|(name, f)| name == "Mute" && *f == Finding::Silent),
+            "{findings:?}"
+        );
+        assert!(
+            !findings
+                .iter()
+                .any(|(name, f)| name == "Plays" && *f == Finding::Silent),
+            "{findings:?}"
         );
     }
 
