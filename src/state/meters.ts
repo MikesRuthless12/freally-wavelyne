@@ -36,6 +36,7 @@ import {
   type Signals,
   type TransportReading,
 } from '../lib/meterBridge';
+import { wakeFrameLoops } from '../lib/paintGate';
 import { isPanelAwake } from './panels';
 import { pushTakePeak } from './takeScope';
 
@@ -103,6 +104,8 @@ let quiet = 0;
 let previous: MeterSnapshot | null = null;
 /** ⚠ Guards against two reads overlapping on a slow frame — see `tick`. */
 let reading = false;
+/** ⛔ TASK-679D (L8): the snapshot last published, to tell news from a quiet one. */
+let published: MeterSnapshot | null = null;
 
 /** A peak under this is silence to every meter in the product: −60 dBFS, the floor. */
 const SILENT_PEAK = 0.001;
@@ -225,6 +228,10 @@ function tick(): void {
  * project keeps finding.
  */
 export function publishSnapshot(snapshot: MeterSnapshot): void {
+  // ⛔ TASK-679D (L8): news — the playhead, a level, a drag — wakes the canvas
+  // loops asleep over a still picture (`lib/paintGate.ts`); a quiet one does not.
+  if (!quietSince(snapshot, published)) wakeFrameLoops();
+  published = snapshot;
   useMeterState.setState({ snapshot });
   // ⛔ **The take's envelope is fed HERE**, from the snapshot the engine just
   // published, and nowhere else. It is the same accumulator-drained peak the
@@ -475,4 +482,5 @@ export function resetMetersForTest(): void {
   reading = false;
   quiet = 0;
   previous = null;
+  published = null;
 }
