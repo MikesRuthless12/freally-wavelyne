@@ -305,16 +305,19 @@ fn library_frames(index: usize, fourier: &mut dyn Fourier) -> Vec<Harmonics> {
                 .collect();
             sweep(|at| {
                 let mut frame = Harmonics::default();
-                for h in 1..=HARMONICS {
+                let Harmonics { sin, cos, .. } = &mut frame;
+                for (index, (sin, cos)) in sin.iter_mut().zip(cos.iter_mut()).enumerate() {
+                    let h = index + 1;
                     let base = 2.0 / (PI * h as f64);
                     let push = if (3..=9).contains(&h) {
                         1.0 + 3.0 * at
                     } else {
                         1.0
                     };
-                    let turn = if h < 16 { phases[h] * at } else { 0.0 };
-                    frame.sin[h - 1] = base * push * turn.cos();
-                    frame.cos[h - 1] = base * push * turn.sin();
+                    // ⚠ The first fifteen harmonics turn; the rest keep their phase.
+                    let turn = phases.get(h).map_or(0.0, |phase| phase * at);
+                    *sin = base * push * turn.cos();
+                    *cos = base * push * turn.sin();
                 }
                 frame
             })
