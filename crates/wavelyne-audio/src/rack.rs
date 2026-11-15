@@ -566,7 +566,11 @@ impl Stock {
         }
         // ⚠ An instrument's own notes when it is handed some (the probe's fix); else the
         // notes its track handed an effect (`Self::heard`).
-        let heard = if notes.is_empty() { &self.heard[..] } else { notes };
+        let heard = if notes.is_empty() {
+            &self.heard[..]
+        } else {
+            notes
+        };
         let mut block = Block::split_with_notes(samples, heard, context);
         match key {
             // ⚠ The key split the way `Block::split` splits the signal: the
@@ -600,6 +604,21 @@ impl Stock {
         }
         // ⚠ A `clear`, never a free: the room stays for the next block's.
         self.heard.clear();
+    }
+}
+
+/// ⛔⛔ **A block held finite** — review of M12–M14 (slices 4, 5 and 12). Nothing between devices
+/// stopped a NaN or an infinity: one from a device's bug, a hosted plugin or a float file with
+/// one in it was held by the next device's filters for ever (a dynamics device answered NaN
+/// until it was reset). Every slot's block passes through here on its way in and on its way
+/// out, so a device never holds one and never hands one on: anything not finite becomes
+/// silence, one bad sample rather than a dead chain. ⚠ A finite block is untouched, so nothing
+/// that plays right moves; a pass of compares, nothing allocated.
+fn hold_finite(samples: &mut [f64]) {
+    for sample in samples.iter_mut() {
+        if !sample.is_finite() {
+            *sample = 0.0;
+        }
     }
 }
 
@@ -1287,6 +1306,8 @@ impl DeviceRack {
 
     /// ⛔ **Run one block through the device in `slot`.** The audio thread.
     ///
+    /// ⛔ The block is held finite on its way in and out ([`hold_finite`]).
+    ///
     /// ⚠ A slot the rack does not have leaves the block alone rather than
     /// panicking, exactly as every other slot-holding node in this crate does:
     /// a plan can be published a moment before the rack that goes with it.
@@ -1306,6 +1327,7 @@ impl DeviceRack {
         context: Context,
         faces: Option<&crate::faces::FaceBank>,
     ) {
+        hold_finite(samples);
         match self.devices.get_mut(slot) {
             Some(Slot::Stock(stock)) => stock.run(samples, None, &[], context, faces),
             None => {}
@@ -1325,6 +1347,7 @@ impl DeviceRack {
                 heard.clear();
             }
         }
+        hold_finite(samples);
     }
 
     /// ⛔⛔ **RUN ONE BLOCK THROUGH THE DEVICE IN `slot`, WITH ITS KEY** —
@@ -1347,6 +1370,7 @@ impl DeviceRack {
         context: Context,
         faces: Option<&crate::faces::FaceBank>,
     ) {
+        hold_finite(samples);
         match self.devices.get_mut(slot) {
             Some(Slot::Foreign {
                 device,
@@ -1360,6 +1384,7 @@ impl DeviceRack {
             Some(Slot::Stock(stock)) => stock.run(samples, Some(key), &[], context, faces),
             None => {}
         }
+        hold_finite(samples);
     }
 
     /// ⛔ **How late the notes the device in `slot` last emitted are**, in
@@ -1431,6 +1456,7 @@ impl DeviceRack {
             *note = inside(*note, frames);
         }
         let notes = &*notes;
+        hold_finite(samples);
         match self.devices.get_mut(slot) {
             // ⚠ A slot whose device has not arrived leaves the block alone (`Stock::run`).
             Some(Slot::Stock(stock)) => stock.run(samples, None, notes, context, faces),
@@ -1439,6 +1465,7 @@ impl DeviceRack {
             }
             None => {}
         }
+        hold_finite(samples);
     }
 
     /// ⛔ **Run one block of NOTES through the device in `slot`.** The audio
@@ -1683,6 +1710,24 @@ mod tests {
     /// only ever hold one of Wavelyne's own seventy-five - so the signal went
     /// straight past it. Audio in, changed audio out, through something
     /// `registry::build` cannot make.
+    /// ⛔ Review of M12–M14 (slice 12): **what a device hands on is finite** — a device that
+    /// answers NaN hands the next one silence, never the NaN its filters would hold for ever.
+    #[test]
+    fn a_device_that_answers_nan_hands_the_next_one_silence() {
+        let blocks = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let mut rack = DeviceRack::new();
+        let slot = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::clone(&blocks),
+            latency: 0,
+            emits: Vec::new(),
+            gain: f64::NAN,
+        })) as usize;
+        let mut samples = [1.0_f64; 8];
+        rack.process(slot, &mut samples, Context::default());
+        assert_eq!(blocks.load(std::sync::atomic::Ordering::Relaxed), 1);
+        assert!(samples.iter().all(|s| *s == 0.0), "{samples:?}");
+    }
+
     #[test]
     fn a_foreign_device_in_the_rack_actually_processes() {
         let blocks = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
