@@ -40,7 +40,11 @@ export function ShaperStack({
 }: Props) {
   const { t } = useTranslation();
   return (
-    <ol className="wavelyne-shaper-stack" aria-label={t('shaperFace.stack')} data-testid="shaper-stack">
+    <ol
+      className="wavelyne-shaper-stack"
+      aria-label={t('shaperFace.stack')}
+      data-testid="shaper-stack"
+    >
       {order.map((kind, at) => {
         const name = t(`shaperFace.kinds.${kind as KindId}`);
         const on = isOn(kind);

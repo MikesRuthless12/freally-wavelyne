@@ -6,15 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ShaperBlock } from '../../../bindings/ShaperBlock';
 import type { ShaperPoint } from '../../../bindings/ShaperPoint';
-import {
-  ownCurve,
-  playsBand,
-  pointsAt,
-  withCurve,
-  withMoved,
-  withPoints,
-  withSlot,
-} from './block';
+import { ownCurve, playsBand, pointsAt, withCurve, withMoved, withPoints, withSlot } from './block';
 import { KIND_IDS } from './controls';
 
 const p = (x: number, y: number): ShaperPoint => ({ x, y, tension: 0, segment: 'curve' });
@@ -78,6 +70,8 @@ describe('the bank and the editor’s target', () => {
     const flat = [p(0, 0.5), p(1, 0.5)];
     expect(withPoints(block, { on: 'slot', slot: 2 }, flat).bank[2]?.points).toEqual(flat);
     expect(withPoints(block, { on: 'slot', slot: 3 }, flat)).toBe(block);
-    expect(ownCurve(withPoints(block, { on: 'lane', kind: 5, lane: 1, band: 0 }, flat), 5, 1, 0)).toEqual(flat);
+    expect(
+      ownCurve(withPoints(block, { on: 'lane', kind: 5, lane: 1, band: 0 }, flat), 5, 1, 0),
+    ).toEqual(flat);
   });
 });

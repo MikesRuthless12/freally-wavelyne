@@ -2395,6 +2395,52 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'spinDown',
     'pitchEnv',
   ],
+  // ⛔ TASK-654 — Wavelyne Shaper's face (`devices/shaper/`): each kind's name, each kind's lane
+  // names (A, and B where it draws a second curve), the three bands and every band, and the
+  // nine segment shapes.
+  'shaperFace.kinds': [
+    'volume',
+    'pan',
+    'width',
+    'filter',
+    'time',
+    'noise',
+    'crush',
+    'drive',
+    'pitch',
+    'comb',
+    'reverb',
+  ],
+  'shaperFace.lanes': [
+    'volumeA',
+    'panA',
+    'widthA',
+    'filterA',
+    'filterB',
+    'timeA',
+    'noiseA',
+    'noiseB',
+    'crushA',
+    'crushB',
+    'driveA',
+    'pitchA',
+    'combA',
+    'combB',
+    'reverbA',
+    'reverbB',
+  ],
+  'shaperFace.bands': ['low', 'mid', 'high', 'every'],
+  'shaperFace.segments': [
+    'curve',
+    'sCurve',
+    'hold',
+    'power',
+    'stairs',
+    'smoothStairs',
+    'pulse',
+    'wave',
+    'halfSine',
+  ],
 };
 
 /** Flattens a nested catalog to `a.b.c` → value. */

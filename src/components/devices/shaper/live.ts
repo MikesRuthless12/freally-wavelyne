@@ -10,7 +10,7 @@
  * one): the face draws nothing from it then, never a resting value that looks live.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { create } from 'zustand';
 
 import type { ShaperPoint } from '../../../bindings/ShaperPoint';
@@ -50,8 +50,30 @@ export interface ShaperLive {
   readonly past: readonly (readonly number[])[];
 }
 
-export function useShaperReadings(device: string): ShaperLive | null {
-  const [live, setLive] = useState<ShaperLive | null>(null);
+/**
+ * ⛔ **Every shown shaper's readings, by device** — a store, so only what draws a reading (the
+ * playhead, the live strip, the bank's lit slot) is drawn again twenty times a second, never the
+ * whole face with its knobs.
+ */
+export const useShaperLive = create<{ readonly byDevice: Readonly<Record<string, ShaperLive>> }>(
+  () => ({ byDevice: {} }),
+);
+
+/** The store with `device`'s readings set, or taken away. */
+function hold(device: string, live: ShaperLive | null): void {
+  useShaperLive.setState((state) => {
+    const byDevice = { ...state.byDevice };
+    if (live === null) delete byDevice[device];
+    else byDevice[device] = live;
+    return { byDevice };
+  });
+}
+
+/**
+ * ⛔ **Reads `device`'s readings while the face is mounted** into [[useShaperLive]]. ⚠ Subscribes
+ * to nothing itself, so the face that mounts it is not drawn again by it.
+ */
+export function useShaperReadings(device: string): void {
   useEffect(() => {
     let current = true;
     let asking = false;
@@ -63,10 +85,8 @@ export function useShaperReadings(device: string): ShaperLive | null {
       void callBackend<number[] | null>('device_readings', { device }).then((next) => {
         asking = false;
         if (!current || next === undefined || next === null) return;
-        setLive((held) => ({
-          now: next,
-          past: [...(held?.past ?? []), next].slice(-SCOPE_KEPT),
-        }));
+        const held = useShaperLive.getState().byDevice[device];
+        hold(device, { now: next, past: [...(held?.past ?? []), next].slice(-SCOPE_KEPT) });
       });
     };
     read();
@@ -75,10 +95,19 @@ export function useShaperReadings(device: string): ShaperLive | null {
       current = false;
       clearInterval(timer);
       release();
-      setLive(null);
+      hold(device, null);
     };
   }, [device]);
-  return live;
+}
+
+/** ⛔ `device`'s readings and their past, or `null` before the engine has answered. */
+export function useShaperLiveOf(device: string): ShaperLive | null {
+  return useShaperLive((state) => state.byDevice[device] ?? null);
+}
+
+/** ⛔ One of `device`'s readings, or `null` — drawn again only when it changes. */
+export function useReading(device: string, at: number): number | null {
+  return useShaperLive((state) => readingAt(state.byDevice[device]?.now, at));
 }
 
 /** ⛔ A reading by its place, or `null` when there is none (or it is not a number). */
@@ -88,6 +117,6 @@ export function readingAt(values: readonly number[] | null | undefined, at: numb
 }
 
 /** ⛔ **The curve clipboard** — one curve, copied from any shaper, lane, band or slot. */
-export const useCurveClipboard = create<{ readonly points: readonly ShaperPoint[] | null }>(
-  () => ({ points: null }),
-);
+export const useCurveClipboard = create<{ readonly points: readonly ShaperPoint[] | null }>(() => ({
+  points: null,
+}));

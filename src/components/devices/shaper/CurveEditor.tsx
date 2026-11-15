@@ -18,7 +18,15 @@
  * bend — are the system's, from the stylesheet, never inline.
  */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ShaperPen } from '../../../bindings/ShaperPen';
@@ -55,8 +63,8 @@ interface Props {
   readonly points: readonly ShaperPoint[];
   /** The device's table of the curve, or `null` before it has answered. */
   readonly trace: readonly number[] | null;
-  /** ⛔ The engine's phase, 0 → 1, or `null` where it reports none. */
-  readonly playhead: number | null;
+  /** ⛔ The engine's playhead, drawn over the graph — or `null` where it reports none. */
+  readonly playhead: ReactNode;
   readonly grid: number;
   readonly snap: boolean;
   readonly mode: EditorMode;
@@ -451,18 +459,8 @@ export function CurveEditor({
             data-testid="shaper-pen-ghost"
           />
         )}
-        {playhead !== null && (
-          <line
-            className="wavelyne-shaper-playhead"
-            x1={unit(playhead) * WIDE}
-            x2={unit(playhead) * WIDE}
-            y1={0}
-            y2={TALL}
-            vectorEffect="non-scaling-stroke"
-            data-testid="shaper-playhead"
-          />
-        )}
       </svg>
+      {playhead}
       {points.map((point, index) => {
         const before = points[index - 1];
         if (before === undefined || !bends(point.segment) || point.x <= before.x) return null;
@@ -477,7 +475,10 @@ export function CurveEditor({
             data-index={index}
             data-selected={selected === index}
             aria-label={t('shaperFace.bendOf', { n: index, tension: point.tension.toFixed(2) })}
-            style={{ left: `${(mid * 100).toFixed(2)}%`, top: `${((1 - level) * 100).toFixed(2)}%` }}
+            style={{
+              left: `${(mid * 100).toFixed(2)}%`,
+              top: `${((1 - level) * 100).toFixed(2)}%`,
+            }}
             data-testid={`shaper-bend-${index}`}
             onKeyDown={(event) => {
               onBendKey(event, index);

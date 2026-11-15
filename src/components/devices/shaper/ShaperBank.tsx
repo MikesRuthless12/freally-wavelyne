@@ -13,11 +13,12 @@ import { IconButton } from '../../kit/IconButton';
 import { LedWord } from '../../kit/Panel';
 import type { KindId } from './controls';
 import { SLOT_NOTES } from './curveMath';
+import { READING, useReading } from './live';
 
 interface Props {
   readonly block: ShaperBlock;
-  /** The slot the engine last loaded, or `null`. */
-  readonly lit: number | null;
+  /** The device, whose reading says which slot the engine last loaded. */
+  readonly device: string;
   /** The slot open in the editor, or `null`. */
   readonly editing: number | null;
   /** Each kind's lane name, by kind and lane. */
@@ -27,12 +28,20 @@ interface Props {
   readonly onClear: (slot: number) => void;
 }
 
-export function ShaperBank({ block, lit, editing, laneName, onStore, onEdit, onClear }: Props) {
+export function ShaperBank({ block, device, editing, laneName, onStore, onEdit, onClear }: Props) {
   const { t } = useTranslation();
+  const last = useReading(device, READING.bank);
+  const lit = last === null || last < 0 ? null : Math.round(last);
   const bandName = (band: number | null) =>
-    band === null ? t('shaperFace.bands.every') : t(`shaperFace.bands.${['low', 'mid', 'high'][band]}`);
+    band === null
+      ? t('shaperFace.bands.every')
+      : t(`shaperFace.bands.${['low', 'mid', 'high'][band]}`);
   return (
-    <ol className="wavelyne-shaper-slots" aria-label={t('shaperFace.bank')} data-testid="shaper-slots">
+    <ol
+      className="wavelyne-shaper-slots"
+      aria-label={t('shaperFace.bank')}
+      data-testid="shaper-slots"
+    >
       {SLOT_NOTES.map((note, slot) => {
         const held = block.bank[slot] ?? null;
         const where =

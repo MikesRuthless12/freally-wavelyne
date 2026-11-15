@@ -55,13 +55,21 @@ import {
 } from './block';
 import { DEVICE_GROUPS, KIND_GROUPS, KIND_IDS, KIND_OWN, type KindId } from './controls';
 import { CurveEditor, type EditorMode, type Span } from './CurveEditor';
-import { cycleBeats, removePoint, SLOT_NOTES, tapped, tapRate, unit, withSegment } from './curveMath';
+import {
+  cycleBeats,
+  removePoint,
+  SLOT_NOTES,
+  tapped,
+  tapRate,
+  unit,
+  withSegment,
+} from './curveMath';
 import { ShaperIcon } from './icons';
-import { READING, readingAt, useCurveClipboard, useShaperReadings } from './live';
+import { useCurveClipboard, useShaperLive, useShaperReadings } from './live';
 import { ShaperAutomation } from './ShaperAutomation';
 import { ShaperBank } from './ShaperBank';
 import { useControlLabel, useControls } from './ShaperControl';
-import { ShaperLiveView } from './ShaperLive';
+import { LivePlayhead, ShaperLiveView } from './ShaperLive';
 import { ShaperStack } from './ShaperStack';
 import { ShaperTools } from './ShaperTools';
 
@@ -131,7 +139,8 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
     state.loaded?.kind === 'file' ? state.loaded.path : undefined,
   );
   const summary = useProject((state) => state.summary);
-  const live = useShaperReadings(device);
+  useShaperReadings(device);
+  const heard = useShaperLive((state) => state.byDevice[device] !== undefined);
   const panelId = useId();
 
   const read = useCallback(async (): Promise<ShaperBlock | null> => {
@@ -208,15 +217,12 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
     t(`shaperFace.lanes.${id as KindId}${which === 0 ? 'A' : 'B'}`, {
       defaultValue: which === 0 ? 'A' : 'B',
     });
-  const hasB = (id: string) =>
-    view?.kinds.find((info) => info.id === id)?.hasLaneB === true;
+  const hasB = (id: string) => view?.kinds.find((info) => info.id === id)?.hasLaneB === true;
   const threeBands = value(`${kindId}_bands`) >= 1;
   const shownLane = hasB(kindId) ? lane : 0;
   const shownBand = threeBands ? band : 0;
   const target: Target =
-    slot !== null
-      ? { on: 'slot', slot }
-      : { on: 'lane', kind, lane: shownLane, band: shownBand };
+    slot !== null ? { on: 'slot', slot } : { on: 'lane', kind, lane: shownLane, band: shownBand };
   const held = view === null ? null : pointsAt(view.block, view.playing, target);
   const points = draft ?? held;
   const maxPoints = view?.maxPoints ?? 64;
@@ -309,15 +315,15 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
   };
   const tappedRate = tapRate(taps);
 
-  const lastSlot = readingAt(live?.now, READING.bank);
+  // ⛔ The engine reports the phase of the first shaper on in the chain: drawn on that one alone.
   const playhead =
-    target.on === 'lane' && kindId === leading ? readingAt(live?.now, READING.position) : null;
+    target.on === 'lane' && kindId === leading ? <LivePlayhead device={device} /> : null;
   const ownHere =
-    view !== null && target.on === 'lane'
-      ? ownCurve(view.block, kind, shownLane, shownBand)
-      : null;
+    view !== null && target.on === 'lane' ? ownCurve(view.block, kind, shownLane, shownBand) : null;
   const follows =
-    view !== null && target.on === 'lane' ? playsBand(view.block, kind, shownLane, shownBand) : null;
+    view !== null && target.on === 'lane'
+      ? playsBand(view.block, kind, shownLane, shownBand)
+      : null;
   const bandWords = ['low', 'mid', 'high'] as const;
   const point = points !== null && selected !== null ? (points[selected] ?? null) : null;
   // ⚠ The song's time signature as the engine last played it, else four quarters.
@@ -477,7 +483,9 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
                     <LedWord state="off" testId="shaper-follows">
                       {follows === null
                         ? t('shaperFace.playsDefault')
-                        : t('shaperFace.playsBand', { band: t(`shaperFace.bands.${bandWords[follows]}`) })}
+                        : t('shaperFace.playsBand', {
+                            band: t(`shaperFace.bands.${bandWords[follows]}`),
+                          })}
                     </LedWord>
                   ) : null}
                 </>
@@ -515,9 +523,7 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
               onTension={(tension) => {
                 if (points === null || selected === null) return;
                 const next = points.map((held, at) =>
-                  at === selected
-                    ? { ...held, tension: Math.min(1, Math.max(-1, tension)) }
-                    : held,
+                  at === selected ? { ...held, tension: Math.min(1, Math.max(-1, tension)) } : held,
                 );
                 // ⚠ A knob turning is drawn at once and written once it rests: one undo step.
                 setDraft(next);
@@ -630,7 +636,7 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
                 }}
               />
             ) : null}
-            {live !== null && target.on === 'lane' && leading !== null && kindId !== leading ? (
+            {heard && target.on === 'lane' && leading !== null && kindId !== leading ? (
               <p className="wavelyne-shaper-note" data-testid="shaper-playhead-note">
                 {t('shaperFace.playheadFollows', { name: kindName(leading) })}
               </p>
@@ -640,7 +646,7 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
                 {refusal}
               </p>
             ) : null}
-            <ShaperLiveView device={device} kind={kindId} live={live} reduced={reduced} />
+            <ShaperLiveView device={device} kind={kindId} reduced={reduced} />
           </div>
         </div>
       ) : null}
@@ -672,7 +678,11 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
                   testId="shaper-tap"
                 />
                 {tappedRate !== null ? (
-                  <span className="wavelyne-shaper-tapped" role="status" data-testid="shaper-tapped">
+                  <span
+                    className="wavelyne-shaper-tapped"
+                    role="status"
+                    data-testid="shaper-tapped"
+                  >
                     {t('shaperFace.tapped', { hz: tappedRate.toFixed(2) })}
                   </span>
                 ) : null}
@@ -719,7 +729,7 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
               {view !== null ? (
                 <ShaperBank
                   block={view.block}
-                  lit={lastSlot === null || lastSlot < 0 ? null : Math.round(lastSlot)}
+                  device={device}
                   editing={slot}
                   laneName={laneName}
                   onStore={(at) => {

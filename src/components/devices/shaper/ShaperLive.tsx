@@ -17,7 +17,7 @@ import { useLiveFace } from '../../../state/faces';
 import { Display, LedWord } from '../../kit/Panel';
 import { Vectorscope } from '../LiveFace';
 import { SLOT_NOTES, unit } from './curveMath';
-import { READING, readingAt, type ShaperLive } from './live';
+import { READING, readingAt, useReading, useShaperLiveOf } from './live';
 
 /** The scope's box. */
 const WIDE = 300;
@@ -40,7 +40,10 @@ const SCOPED: Readonly<Record<string, { at: number; level: (value: number) => nu
     level: (gain) => unit((20 * Math.log10(Math.max(gain, 1e-6)) + 48) / 60),
   },
   pan: { at: READING.pan, level: (place) => unit((place + 1) / 2) },
-  filter: { at: READING.cutoff, level: (hz) => unit(Math.log(Math.max(hz, 20) / 20) / Math.log(1000)) },
+  filter: {
+    at: READING.cutoff,
+    level: (hz) => unit(Math.log(Math.max(hz, 20) / 20) / Math.log(1000)),
+  },
   width: { at: READING.width, level: (width) => unit(width / 2) },
   time: { at: READING.time, level: unit },
 };
@@ -96,19 +99,18 @@ function ReadingScope({
 export function ShaperLiveView({
   device,
   kind,
-  live,
   reduced,
 }: {
   readonly device: string;
   /** The kind the editor shows. */
   readonly kind: string;
-  readonly live: ShaperLive | null;
   readonly reduced: boolean;
 }) {
   const { t } = useTranslation();
   const stereo = kind === 'pan' || kind === 'width';
   // ⚠ The stereo field is asked for only while the pan or the width is shown.
   const field = useLiveFace(stereo ? device : undefined, NEED_STEREO);
+  const live = useShaperLiveOf(device);
   if (live === null) return null;
   const now = live.now;
   const value = (at: number) => readingAt(now, at);
@@ -171,5 +173,37 @@ export function ShaperLiveView({
         <Vectorscope live={field} label={t('shaperFace.live.stereo')} />
       ) : null}
     </div>
+  );
+}
+
+/** The editor's box, as `CurveEditor` draws it. */
+const EDITOR_WIDE = 1000;
+const EDITOR_TALL = 400;
+
+/**
+ * ⛔ **The playhead: the engine's own phase** of the first shaper on in the chain (its reading),
+ * over the editor — drawn again as it moves, alone. ⚠ Nothing before the engine reports one.
+ */
+export function LivePlayhead({ device }: { readonly device: string }) {
+  const at = useReading(device, READING.position);
+  if (at === null) return null;
+  const x = unit(at) * EDITOR_WIDE;
+  return (
+    <svg
+      className="wavelyne-shaper-plot"
+      viewBox={`0 0 ${EDITOR_WIDE} ${EDITOR_TALL}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <line
+        className="wavelyne-shaper-playhead"
+        x1={x}
+        x2={x}
+        y1={0}
+        y2={EDITOR_TALL}
+        vectorEffect="non-scaling-stroke"
+        data-testid="shaper-playhead"
+      />
+    </svg>
   );
 }

@@ -72,23 +72,17 @@ function freshSeed(): number {
 
 export function ShaperTools(props: Props) {
   const { t } = useTranslation();
-  const {
-    mode,
-    grid,
-    snap,
-    repeats,
-    point,
-    pointIndex,
-    selection,
-    onTool,
-    onTransform,
-  } = props;
+  const { mode, grid, snap, repeats, point, pointIndex, selection, onTool, onTransform } = props;
   const pen = mode === 'line' || mode === 'arc' || mode === 'sCurve';
   const step = 1 / Math.max(1, grid);
   const mid = selection === null ? 0.5 : (selection.from + selection.to) / 2;
   return (
     <div className="wavelyne-shaper-tools" data-testid="shaper-tools">
-      <div className="wavelyne-shaper-toolrow" role="toolbar" aria-label={t('shaperFace.tools.draw')}>
+      <div
+        className="wavelyne-shaper-toolrow"
+        role="toolbar"
+        aria-label={t('shaperFace.tools.draw')}
+      >
         <Segmented
           label={t('shaperFace.tools.mode')}
           testId="shaper-mode"
@@ -158,7 +152,11 @@ export function ShaperTools(props: Props) {
           testId="shaper-redo"
         />
       </div>
-      <div className="wavelyne-shaper-toolrow" role="toolbar" aria-label={t('shaperFace.tools.shape')}>
+      <div
+        className="wavelyne-shaper-toolrow"
+        role="toolbar"
+        aria-label={t('shaperFace.tools.shape')}
+      >
         <IconButton
           glyph="invert"
           label={t('shaperFace.tools.flipLevel')}
