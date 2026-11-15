@@ -3012,6 +3012,9 @@ const TUBE_SATURATOR_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
+    // ⛔ 2026-11-15, appended: the output held at the input's loudness — off, so an old
+    // project and every preset sound as they did.
+    ParamSpec::choice("auto_gain", "Auto Gain", &["Off", "On"], 0.0),
 ];
 
 /// `Wavelyne Drive`'s controls, in panel order.
