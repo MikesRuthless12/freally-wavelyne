@@ -224,6 +224,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn a_sleeping_worker_answers_a_ring_at_once() {
         let waker = Arc::new(Waker::new());
         let woke = Arc::new(std::sync::Mutex::new(None::<Instant>));
@@ -298,6 +299,7 @@ mod tests {
     /// (the old worker's next pass came anywhere up to a [`TICK`] after a
     /// press), and then holds [`TICK`] while the transport rolls.
     #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn play_is_answered_at_once_and_then_every_tick() {
         let waker = Arc::new(Waker::new());
         let rolling = Arc::new(AtomicBool::new(false));
@@ -364,6 +366,7 @@ mod tests {
 
     /// ⛔ **The analysis threads park while their panels are closed.**
     #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn a_switched_off_worker_parks_and_a_ring_brings_it_back() {
         const ON: u8 = 1;
         const END: u8 = 2;

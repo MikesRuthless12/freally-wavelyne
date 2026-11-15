@@ -405,6 +405,7 @@ mod tests {
     /// once, espeak-ng's reading ended; the cancel still runs, and what is handed
     /// after it runs after it.
     #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn stop_never_waits_for_speech_dispatcher() {
         use std::time::{Duration, Instant};
         let dispatch = super::Dispatch::new();

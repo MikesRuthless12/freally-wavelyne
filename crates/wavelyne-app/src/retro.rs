@@ -1996,6 +1996,7 @@ mod tests {
     /// second for the life of the application, and a hundred while a buffer was held with
     /// capture off — **and a trigger, a learned pedal, capture and a wipe wake it at once.**
     #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn the_worker_sleeps_until_something_needs_it() {
         let (controls, retro) = controls_and_retro();
         retro.start_worker();

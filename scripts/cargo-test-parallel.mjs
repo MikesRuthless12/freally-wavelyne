@@ -284,6 +284,9 @@ const ALONE = [
   // ⚠ TASK-636: M12's devices at their heaviest, the same clock as the M13 bench above (ran in
   // the lanes after the merge and read 33 % for a 14 % EQ: its neighbours, not its maths).
   'the_m12_devices_within_their_budgets',
+  // ⚠ The score bridge's calibration counts the clicks its worker heard inside a window: a clock
+  // the lanes can take away (6 of 8 under load, 8 of 8 alone).
+  'the_score_bridge_listens',
   // ⚠ TASK-437: not a clock but a PORT. It starts the real `wavelyne-mixsir`, which listens
   // on MixSir's fixed 7434 (the QR carries it), and so does `freally_wavelyne`'s phone test
   // below — two binaries in two lanes would take the port from each other (about 3 s).
@@ -313,6 +316,17 @@ const ALONE_TESTS = [
     binary: 'wavelyne_host',
     test: 'sandbox::tests::the_live_voice_declares_the_delay_its_signal_really_has',
   },
+  // ⚠ The app's wake-up clocks (review of M12–M14's gates): a worker answering a ring, a
+  // parked or sleeping worker's pass count, Stop never waiting on speech. Each read a wall
+  // clock the lanes took away (green alone, red under the lanes' full load).
+  {
+    binary: 'wavelyne_app',
+    test: 'pacing::tests::a_switched_off_worker_parks_and_a_ring_brings_it_back',
+  },
+  { binary: 'wavelyne_app', test: 'pacing::tests::a_sleeping_worker_answers_a_ring_at_once' },
+  { binary: 'wavelyne_app', test: 'pacing::tests::play_is_answered_at_once_and_then_every_tick' },
+  { binary: 'wavelyne_app', test: 'retro::tests::the_worker_sleeps_until_something_needs_it' },
+  { binary: 'wavelyne_app', test: 'score::speech::tests::stop_never_waits_for_speech_dispatcher' },
   // ⚠ TASK-437: MixSir's port, not a clock — see `the_sidecar_actually_serves` in ALONE.
   {
     binary: 'freally_wavelyne',
