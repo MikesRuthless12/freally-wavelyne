@@ -208,4 +208,44 @@ oscillator: number,
 /**
  * The control, by index.
  */
-target?: number, } | { "op": "drawMseg", mseg: number, envelope?: MsegDrawing, } | { "op": "drawTracker", tracker: number, points: Array<ShapePointView>, } | { "op": "voiceTable", rows: Array<VoiceRowView>, } | { "op": "drawWarpCurve", oscillator: number, slot: number, points: Array<ShapePointView>, } | { "op": "setSlices", oscillator: number, slices: Array<number>, };
+target?: number, } | { "op": "drawMseg", 
+/**
+ * Which, `0 ..= 3`.
+ */
+mseg: number, 
+/**
+ * Its drawing.
+ */
+envelope?: MsegDrawing, } | { "op": "drawTracker", 
+/**
+ * Which, `0 ..= 3`.
+ */
+tracker: number, 
+/**
+ * Its points; `t` the input `0 ..= 1`, `y` the output.
+ */
+points: Array<ShapePointView>, } | { "op": "voiceTable", 
+/**
+ * Up to thirty-two rows.
+ */
+rows: Array<VoiceRowView>, } | { "op": "drawWarpCurve", 
+/**
+ * Which oscillator.
+ */
+oscillator: number, 
+/**
+ * Which of its two warp slots.
+ */
+slot: number, 
+/**
+ * Its points; `t` the input (`0` is −1, `1` is +1), `y` the output.
+ */
+points: Array<ShapePointView>, } | { "op": "setSlices", 
+/**
+ * Which oscillator.
+ */
+oscillator: number, 
+/**
+ * Where each starts, a share of the sample as it plays; put in order here.
+ */
+slices: Array<number>, };

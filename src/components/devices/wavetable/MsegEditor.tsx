@@ -220,8 +220,10 @@ export function MsegEditor({ n, view, line, onDraw }: Props) {
     dirty.current = false;
   };
 
+  // ⚠ Mid-edit the engine's line is the last drawing's: the nodes are joined instead.
+  const settled = drawing === view.drawing;
   const engine =
-    line !== undefined && line.points.length >= 2 && line.length > 0
+    settled && line !== undefined && line.points.length >= 2 && line.length > 0
       ? `M${line.points
           .map(
             (v, k) =>
@@ -287,7 +289,7 @@ export function MsegEditor({ n, view, line, onDraw }: Props) {
         />
         <path
           className="wavelyne-wt-line-path"
-          data-kind={line === undefined ? 'joined' : 'engine'}
+          data-kind={settled && line !== undefined ? 'engine' : 'joined'}
           data-testid={`${stem}-line`}
           d={engine}
         />

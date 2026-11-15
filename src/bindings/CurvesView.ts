@@ -22,4 +22,17 @@ freqs: Array<number>,
 /**
  * Filters 1 and 2.
  */
-filters: Array<FilterLine>, msegs: Array<MsegLine>, trackers: Array<Array<number>>, warpCurves: Array<Array<number>>, };
+filters: Array<FilterLine>, 
+/**
+ * ⛔ The four multi-segment envelopes, each once through as the engine plays it.
+ */
+msegs: Array<MsegLine>, 
+/**
+ * The four trackers' responses, each across its input `0 ..= 1`.
+ */
+trackers: Array<Array<number>>, 
+/**
+ * ⛔ Each oscillator's two warp slots as Curve Maps (`2·o + s`), each across `-1 ..= 1` in
+ * — the drawn curve's table, or the fixed S-curve.
+ */
+warpCurves: Array<Array<number>>, };

@@ -243,17 +243,14 @@ export function SampleWave({ n, file, patch, edit }: Props) {
               width={Math.max(0, WIDTH - toX(hi))}
               height={HEIGHT}
             />
-            {[
-              ['start', lo],
-              ['end', hi],
-            ].map(([kind, place]) => (
+            {(['start', 'end'] as const).map((edge) => (
               <line
-                key={kind as string}
+                key={edge}
                 className="wavelyne-wt-wave-marker"
                 data-kind="region"
-                data-testid={`${stem}-${kind as string}`}
-                x1={toX(place as number)}
-                x2={toX(place as number)}
+                data-testid={`${stem}-${edge}`}
+                x1={toX(edge === 'start' ? lo : hi)}
+                x2={toX(edge === 'start' ? lo : hi)}
                 y1={0}
                 y2={HEIGHT}
               />

@@ -110,8 +110,10 @@ export function ShapePad({ points, base, line, label, clearLabel, testId, onDraw
 
   const toX = (value: number) => value * PAD_WIDTH;
   const toY = (value: number) => ((1 - Math.max(-1, Math.min(1, value))) / 2) * PAD_HEIGHT;
+  // ⚠ Mid-edit (a drag, or an edit not yet answered) the engine's line is the last drawing's:
+  // the points are joined instead, dashed, until the answer and its line arrive.
   const engine =
-    line !== undefined && line.length >= 2
+    held === points && line !== undefined && line.length >= 2
       ? `M${line.map((v, n) => `${toX(n / (line.length - 1)).toFixed(1)},${toY(v).toFixed(1)}`).join(' L')}`
       : null;
   const joined = `M${shown.map((p) => `${toX(p.t).toFixed(1)},${toY(p.y).toFixed(1)}`).join(' L')}`;

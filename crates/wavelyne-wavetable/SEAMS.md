@@ -120,7 +120,7 @@ file slot (below).
 | `MTRX` | `Matrix` | `modulation/matrix.rs` | core; TASK-669 grows it |
 | `TBLS` | `Tables` | `state/sections/tables.rs` | TASK-663 (built: each oscillator's `Recipe`) |
 | `LFOS` | `Lfos` | `state/sections/lfos.rs` | TASK-669 |
-| `ENVS` | `Envelopes` | `state/sections/envelopes.rs` | TASK-669 |
+| `ENVS` | `Envelopes` | `state/sections/envelopes.rs` | TASK-669 (TASK-674: the Curve Maps' drawn curves) |
 | `SMPL` | `SampleZones` | `state/sections/sample.rs` | TASK-664 (built: root, slices, edits, library instrument + layout) |
 | `GRAN` | `Granular` | `state/sections/granular.rs` | TASK-665 (built: each X/Y point's second axis) |
 | `SPEC` | `Spectral` | `state/sections/spectral.rs` | TASK-666 (built: masks, the image) |
@@ -351,7 +351,11 @@ extend it over your own path); `the_wavetable_within_its_budget` (in the ALONE l
 - **Pitch modes**: Semitones, Harmonics and Scale Steps (TASK-672) are built; Ratio appends to
   `PITCH_MODES`.
 - **Sync's smoothness** is two warps (Hard Sync, Soft Sync), not a continuous control.
-- **Curve Map** is a fixed S-curve until TASK-663/669 give it a drawn curve (`TBLS` or `LFOS`).
+- **Curve Map**: built (TASK-674). Each oscillator's two warp slots may hold a drawn curve (`ENVS`
+  tags 9–14, `Envelopes::warp_curves`), turned off the audio thread into a fixed 257-point table
+  (`warp::CurveTable`, in `ModData`) and handed to every kind through `OscFrame::curves`; the
+  amplitude stage reads it through `warp::amplitude_drawn`. Nothing drawn is the fixed S-curve,
+  bit for bit. The face draws it over the engine's own transfer (`face::warp_curve_line`).
 - **The noise** plays six colours made in code; a wavetable frame sent to it is TASK-663's.
 - **Per-voice variation** (random pan, detune, cutoff, envelope times per voice): built by
   TASK-669 (`voice_*_variation`, each voice's seeded draws in its bank).

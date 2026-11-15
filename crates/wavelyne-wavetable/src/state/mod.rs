@@ -86,7 +86,7 @@ pub const SECTIONS: [([u8; 4], &str); 12] = [
     (*b"LFOS", "drawn LFO shapes and paths (TASK-669)"),
     (
         *b"ENVS",
-        "envelope curves and the multi-segment envelope (TASK-669)",
+        "envelope curves, the multi-segment envelope (TASK-669), the Curve Maps (TASK-674)",
     ),
     (
         *b"SMPL",

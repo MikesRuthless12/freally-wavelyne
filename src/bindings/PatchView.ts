@@ -60,4 +60,21 @@ recipes: Array<boolean>,
 /**
  * The control each oscillator's granular X/Y point drives up, or `None`.
  */
-xyTargets: Array<number | null>, msegs: Array<MsegView>, trackers: Array<Array<ShapePointView>>, voiceTable: Array<VoiceRowView>, warpCurves: Array<Array<ShapePointView>>, };
+xyTargets: Array<number | null>, 
+/**
+ * ⛔ The four multi-segment envelopes as drawn (TASK-674's node editor).
+ */
+msegs: Array<MsegView>, 
+/**
+ * The four trackers' drawn curves (empty: a straight line).
+ */
+trackers: Array<Array<ShapePointView>>, 
+/**
+ * The voice table's rows (empty: none — eight rows of nothing).
+ */
+voiceTable: Array<VoiceRowView>, 
+/**
+ * ⛔ Each oscillator's two warp slots' drawn Curve Map, oscillator by oscillator (`2·o + s`;
+ * empty: the fixed S-curve).
+ */
+warpCurves: Array<Array<ShapePointView>>, };

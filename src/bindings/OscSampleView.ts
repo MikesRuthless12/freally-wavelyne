@@ -14,7 +14,12 @@ root: number,
 /**
  * How many slices it has.
  */
-slices: number, sliceStarts: Array<number>, 
+slices: number, 
+/**
+ * ⛔ Where each slice starts, a share of the sample as it plays (its edits applied),
+ * rising.
+ */
+sliceStarts: Array<number>, 
 /**
  * Its edits.
  */
