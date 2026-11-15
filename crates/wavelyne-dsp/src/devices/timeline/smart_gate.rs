@@ -17,7 +17,8 @@
 // an external key, the steeper sidechain slopes, and a dry/wet mix.
 
 use super::{beats_away, smart_gate, BEATS_PER_BAR};
-use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
+use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
+use crate::devices::dynamics::gate_reading as reading;
 use crate::devices::dynamics::{key_sample, GateLane, GateLaw, GateSettings, GateStyle, KeyFilter};
 use crate::devices::{Params, Smoothed};
 use crate::level;
@@ -76,6 +77,9 @@ pub(crate) struct SmartGate {
     mix: Smoothed,
     /// What it last took off.
     last_reduction_db: f64,
+    /// ⛔ The last block's readings, for its face — `Wavelyne Gate`'s slots ([`reading`]), so
+    /// the one face part reads both (#51, the gap faces/m12-b left).
+    shown: [f32; READINGS],
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -89,6 +93,7 @@ impl SmartGate {
             lane: GateLane::new(48_000.0),
             mix: Smoothed::glide(1.0),
             last_reduction_db: 0.0,
+            shown: [0.0; READINGS],
             sample_rate: 48_000.0,
         }
     }
@@ -155,6 +160,7 @@ impl SmartGate {
         // decibels once, after the loop, rather than a `log10` every sample
         // for values nobody reads.
         let mut last_applied = None;
+        let (mut in_peak, mut out_peak) = (0.0_f64, 0.0_f64);
         for index in 0..frames {
             // ⚠ Still AHEAD, or arriving now. One that has passed inside the
             // block is sounding, and the level and the hold keep the gate for
@@ -176,6 +182,7 @@ impl SmartGate {
             let sensed = self.key.sense(heard);
             let applied = self.lane.tick(sensed, expected, &law);
             last_applied = Some(applied);
+            in_peak = in_peak.max(left[index].abs()).max(right[index].abs());
             if resting {
                 left[index] *= applied;
                 right[index] *= applied;
@@ -186,10 +193,22 @@ impl SmartGate {
                     lane[index] = mix.mul_add(dry * applied - dry, dry);
                 }
             }
+            out_peak = out_peak.max(left[index].abs()).max(right[index].abs());
         }
         if let Some(applied) = last_applied {
             self.last_reduction_db = level::to_db(applied.max(1e-9));
+            self.read_out(in_peak, out_peak);
         }
+    }
+
+    /// The block's readings, for the face — as `Wavelyne Gate` reads its own out.
+    #[allow(clippy::cast_possible_truncation)]
+    fn read_out(&mut self, in_peak: f64, out_peak: f64) {
+        self.shown[reading::GAIN_DB] = level::to_db(self.lane.applied().max(1e-9)) as f32;
+        self.shown[reading::LEVEL_DB] = self.lane.level_db() as f32;
+        self.shown[reading::OPEN] = if self.lane.is_open() { 1.0 } else { 0.0 };
+        self.shown[reading::IN_PEAK_DB] = level::to_db(in_peak) as f32;
+        self.shown[reading::OUT_PEAK_DB] = level::to_db(out_peak) as f32;
     }
 }
 
@@ -229,6 +248,7 @@ impl StockDevice for SmartGate {
         self.key.reset();
         self.lane.reset();
         self.last_reduction_db = 0.0;
+        self.shown = [0.0; READINGS];
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -241,6 +261,11 @@ impl StockDevice for SmartGate {
 
     fn process_keyed(&mut self, block: &mut Block<'_>, key: [&[f64]; CHANNELS]) {
         self.run(block, Some(key));
+    }
+
+    fn readings(&self, out: &mut [f32; READINGS]) -> bool {
+        *out = self.shown;
+        true
     }
 }
 
@@ -326,6 +351,41 @@ mod tests {
             near > 0.002 * 0.5,
             "a note inside the bias did not open the gate: {near:.6}"
         );
+    }
+
+    #[test]
+    fn its_readings_say_open_or_closed_its_detector_its_gain_and_its_peaks() {
+        // ⛔ #51 (the gap faces/m12-b left): its face draws what the engine measured — open or
+        // closed, the detector against the threshold, the gain it applied and the peaks — in
+        // `Wavelyne Gate`'s slots, so the one face part reads both.
+        let read = |db: f64| {
+            let mut gate = device("smart_gate");
+            gate.set_param(smart_gate::THRESHOLD, -30.0);
+            gate.set_param(smart_gate::FLOOR, -40.0);
+            let tone = sine(1_000.0, level::from_db(db), 24_000, GATE_RATE);
+            let _ = render_with(gate.as_mut(), &tone, Lookahead::default());
+            let mut shown = [0.0_f32; READINGS];
+            assert!(gate.readings(&mut shown), "it has no readings");
+            shown.map(f64::from)
+        };
+        let closed = read(-50.0);
+        assert_eq!(closed[reading::OPEN], 0.0, "{closed:?}");
+        assert!((closed[reading::GAIN_DB] - -40.0).abs() < 0.5, "{closed:?}");
+        assert!(closed[reading::LEVEL_DB] < -45.0, "{closed:?}");
+        assert!(
+            (closed[reading::IN_PEAK_DB] - -50.0).abs() < 0.2,
+            "{closed:?}"
+        );
+        assert!(
+            (closed[reading::OUT_PEAK_DB] - -90.0).abs() < 0.5,
+            "{closed:?}"
+        );
+        let open = read(-10.0);
+        assert_eq!(open[reading::OPEN], 1.0, "{open:?}");
+        assert!(open[reading::GAIN_DB].abs() < 0.1, "{open:?}");
+        assert!((open[reading::LEVEL_DB] - -10.0).abs() < 3.0, "{open:?}");
+        assert!((open[reading::IN_PEAK_DB] - -10.0).abs() < 0.2, "{open:?}");
+        assert!((open[reading::OUT_PEAK_DB] - -10.0).abs() < 0.2, "{open:?}");
     }
 
     #[test]

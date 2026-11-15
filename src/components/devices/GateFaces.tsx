@@ -9,9 +9,9 @@
  *   beside its LED), the detector's level against the threshold it opens at and the one it
  *   closes at (the hysteresis), the gain it applied, the peaks in and out; the key filter's band
  *   over the live spectrum. The key, the stereo and the output behind tabs.
- * - **Wavelyne Smart Gate**: no readings of its own, so the level that went in (the faces'
- *   own measurement) against its threshold, and what it is taking; the key's range over the
- *   live spectrum.
+ * - **Wavelyne Smart Gate**: its own readings in the Gate's slots (#51, the gap faces/m12-b
+ *   left), drawn by the same part — open or closed, its detector against both thresholds, the
+ *   gain it applied, the peaks in and out; the key's range over the live spectrum.
  *
  * ⛔ Every control is drawn here, so the panel's grid stands aside (`OWN_CONTROLS`).
  */
@@ -29,7 +29,6 @@ import { useFaceControls } from './faceControls';
 import { LevelMeter } from './faceParts';
 import { dbText, readingAt, useDeviceReadings } from './faceReadings';
 import { BandSpectrum } from './LiveFace';
-import { dbfs } from './liveReadings';
 
 import './dynfaces.css';
 
@@ -85,17 +84,21 @@ function KeyBand({
 }
 
 /**
- * ⛔ **Wavelyne Gate now**: open or closed, its detector against its two thresholds, and its
- * figures. ⚠ Its own component, so a read redraws these alone, never the knobs beside them.
+ * ⛔ **A gate now** (`Wavelyne Gate`'s and `Wavelyne Smart Gate`'s: one layout of readings,
+ * `gate::reading`): open or closed, its detector against its two thresholds, and its figures.
+ * ⚠ Its own component, so a read redraws these alone, never the knobs beside them.
  */
 function GateNow({
   device,
   threshold,
   hysteresis,
+  prefix,
 }: {
   readonly device: string;
   readonly threshold: number;
   readonly hysteresis: number;
+  /** The face's test ids' stem: `gate` or `smart-gate`. */
+  readonly prefix: 'gate' | 'smart-gate';
 }) {
   const { t } = useTranslation();
   const readings = useDeviceReadings(device);
@@ -108,12 +111,12 @@ function GateNow({
     { label: t('gateFace.out'), at: GATE_READING.OUT_PEAK_DB, signed: false, id: 'out' },
   ].flatMap(({ label, at, signed, id }) => {
     const value = dbText(readingAt(readings, at), signed);
-    return value === null ? [] : [{ label, value, testId: `gate-now-${id}` }];
+    return value === null ? [] : [{ label, value, testId: `${prefix}-now-${id}` }];
   });
   return (
-    <div className="wavelyne-dynface-now" data-testid="gate-now">
+    <div className="wavelyne-dynface-now" data-testid={`${prefix}-now`}>
       {open !== null && (
-        <LedWord state={open >= 0.5 ? 'on' : 'off'} testId="gate-open">
+        <LedWord state={open >= 0.5 ? 'on' : 'off'} testId={`${prefix}-open`}>
           {open >= 0.5 ? t('gateFace.open') : t('gateFace.closed')}
         </LedWord>
       )}
@@ -122,10 +125,10 @@ function GateNow({
         thresholdDb={threshold}
         closeDb={hysteresis > 0 ? threshold - hysteresis : null}
         label={t('gateFace.detector')}
-        testId="gate-detector"
+        testId={`${prefix}-detector`}
       />
       {figures.length > 0 && (
-        <Display label={t('gateFace.readouts')} testId="gate-readouts" readouts={figures} />
+        <Display label={t('gateFace.readouts')} testId={`${prefix}-readouts`} readouts={figures} />
       )}
     </div>
   );
@@ -145,6 +148,7 @@ export function GateFace({ device, params, onParam }: Props) {
         device={device}
         threshold={valueOf(params, 'threshold', -40)}
         hysteresis={valueOf(params, 'hysteresis', 0)}
+        prefix="gate"
       />
       <div className="wavelyne-dynface-row">
         <Group label={t('gateFace.groups.opening')} testId="gate-opening">
@@ -232,55 +236,17 @@ export function GateFace({ device, params, onParam }: Props) {
   );
 }
 
-/**
- * ⛔ **Wavelyne Smart Gate now**: the level that went in (the faces' own measurement, this
- * block's loudest sample) against its threshold, and what it is taking. ⚠ Nothing until the
- * engine has measured a block.
- */
-function SmartGateNow({
-  device,
-  threshold,
-  hysteresis,
-}: {
-  readonly device: string;
-  readonly threshold: number;
-  readonly hysteresis: number;
-}) {
-  const { t } = useTranslation();
-  const live = useLiveFace(device, 0);
-  const latest = live?.latest ?? null;
-  if (latest === null) return null;
-  const taking = dbText(-Math.abs(latest.reductionDb));
-  return (
-    <div className="wavelyne-dynface-now" data-testid="smart-gate-now">
-      <LevelMeter
-        levelDb={dbfs(latest.levelIn)}
-        thresholdDb={threshold}
-        closeDb={hysteresis > 0 ? threshold - hysteresis : null}
-        label={t('gateFace.input')}
-        testId="smart-gate-input"
-      />
-      {taking !== null && (
-        <Display
-          label={t('gateFace.readouts')}
-          testId="smart-gate-readouts"
-          readouts={[{ label: t('gateFace.taking'), value: taking, testId: 'smart-gate-taking' }]}
-        />
-      )}
-    </div>
-  );
-}
-
 /** ⛔⛔ **Wavelyne Smart Gate's face.** */
 export function SmartGateFace({ device, params, onParam }: Props) {
   const { t } = useTranslation();
   const { control } = useFaceControls(params, onParam, 'smart-gate-param');
   return (
     <div className="wavelyne-dynface" data-testid="face-smart_gate">
-      <SmartGateNow
+      <GateNow
         device={device}
         threshold={valueOf(params, 'threshold', -40)}
         hysteresis={valueOf(params, 'hysteresis', 0)}
+        prefix="smart-gate"
       />
       <div className="wavelyne-dynface-row">
         <Group label={t('gateFace.groups.opening')} testId="smart-gate-opening">
