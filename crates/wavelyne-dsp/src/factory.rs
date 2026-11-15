@@ -26,6 +26,16 @@
 //! sub1_gain = -6.0
 //! ```
 //!
+//! ⛔ Two keys a preset may add (TASK-634, Phase M12's second libraries), each read by the gate:
+//!
+//! - `phrase = "vocal"` — **the material its job is for**, when the library's own phrase is not
+//!   (a channel strip's vocal preset in a library whose phrase is the mix). Its render through
+//!   that phrase is what rules 1 and 2 hold; rule 3 still hears it through the library's phrase
+//!   beside every other preset ([`gate`]).
+//! - `level = -6.0` — **a level change that is its job** (a utility's trim, its mid/side
+//!   encode's), in dB: its window is that far from the dry phrase's loudness and narrower
+//!   ([`gate::LEVEL_LU`]), never wider.
+//!
 //! Every control left out is its default. ⛔ **A value outside its control's range is refused,
 //! never clamped**, and so is a control the device has not got — the rule recipe lines keep
 //! (`crate::preset`), for the same reason: a clamped preset looks fine and sounds wrong.
@@ -148,7 +158,8 @@ impl fmt::Display for FactoryError {
 /// ⚠ Each window is its own phrase's integrated loudness ± [`gate::WINDOW_LU`] (rule 2), so a
 /// library is level-matched to the material its devices are for. The four Phase M12 added
 /// (TASK-634) sit at: Mix −18.5 LUFS, Master −13.5 LUFS, Vocal −17.6 LUFS, Drums −21.8 LUFS
-/// (`gate::tests::each_phrase_sits_where_its_window_says`).
+/// (`gate::tests::each_phrase_sits_where_its_window_says`), and the three the channel strip's
+/// sources added after them: Bass −17.9 LUFS, Guitar −21.2 LUFS, Keys −18.9 LUFS.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Category {
@@ -167,6 +178,15 @@ pub enum Category {
     /// A drum kit in a room — ghost notes, tom tails, a crash and the room's own noise between the
     /// hits: what a gate and a transient shaper are for ([`phrase::drums`]).
     Drums,
+    /// ⛔ A fingered bass guitar, direct: what a channel strip's bass presets are for
+    /// ([`phrase::bass`]; TASK-634, Phase M12's second libraries).
+    Bass,
+    /// A clean electric guitar strummed, double-tracked left and right: what its guitar presets
+    /// are for ([`phrase::guitar`]).
+    Guitar,
+    /// A piano — the left hand's roots, the right hand's chords and a melody: what its keys
+    /// presets are for ([`phrase::keys`]).
+    Keys,
 }
 
 /// A preset's description, so the browser can be searched.
@@ -262,6 +282,10 @@ pub struct FactoryPreset {
     pub provenance: String,
     /// Each device's part, in chain order (one for a single device).
     pub parts: Vec<Part>,
+    /// ⛔ The phrase its job is for, when it is not its library's ([`gate`]'s rules 1 and 2).
+    pub phrase: Option<Category>,
+    /// ⛔ A level change that is its job, dB ([`gate::LEVEL_LU`]).
+    pub level: Option<f64>,
 }
 
 /// ⛔ **One library: a device's (or a chain's) factory presets.**
@@ -311,6 +335,10 @@ struct RawPreset {
     set: BTreeMap<String, f64>,
     #[serde(default)]
     chain: BTreeMap<String, BTreeMap<String, f64>>,
+    #[serde(default)]
+    phrase: Option<Category>,
+    #[serde(default)]
+    level: Option<f64>,
 }
 
 /// ⛔ **A library from its file's text.** ⚠ A chain's preset that leaves out a device of the
@@ -369,12 +397,20 @@ pub fn parse(id: &str, text: &str) -> Result<Library, FactoryError> {
                 })
                 .collect()
         };
+        if raw.level.is_some_and(|db| !db.is_finite() || db == 0.0) {
+            return Err(malformed(format!(
+                "{}: a declared level is a change, in dB",
+                raw.name
+            )));
+        }
         presets.push(FactoryPreset {
             name: raw.name,
             tags: raw.tags,
             macros: raw.macros,
             provenance: raw.provenance,
             parts,
+            phrase: raw.phrase,
+            level: raw.level,
         });
     }
     Ok(Library {
@@ -493,6 +529,25 @@ mod tests {
         let stray = text.replace("[preset.chain.eq]", "[preset.chain.compressor]");
         assert!(matches!(
             parse("two", &stray),
+            Err(FactoryError::Malformed { .. })
+        ));
+    }
+
+    /// ⛔ A preset's own phrase and its declared level are read; a level of nothing is refused.
+    #[test]
+    fn a_presets_own_phrase_and_declared_level_are_read() {
+        let text =
+            "[library]\ndevice = \"utility\"\ncategory = \"mix\"\n[[preset]]\nname = \"Trim\"\n\
+                    phrase = \"keys\"\nlevel = -6.0\n[preset.set]\ngain = -6.0\n";
+        let library = parse("t", text).expect("it parses");
+        assert_eq!(library.presets[0].phrase, Some(Category::Keys));
+        assert_eq!(library.presets[0].level, Some(-6.0));
+        assert!(matches!(
+            parse("t", &text.replace("level = -6.0", "level = 0.0")),
+            Err(FactoryError::Malformed { .. })
+        ));
+        assert!(matches!(
+            parse("t", &text.replace("\"keys\"", "\"kazoo\"")),
             Err(FactoryError::Malformed { .. })
         ));
     }

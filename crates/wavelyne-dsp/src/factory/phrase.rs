@@ -29,6 +29,9 @@ pub fn of(category: Category, rate: f64) -> (Vec<f64>, Vec<f64>) {
         Category::Master => master(rate),
         Category::Vocal => vocal(rate),
         Category::Drums => drums(rate),
+        Category::Bass => bass(rate),
+        Category::Guitar => guitar(rate),
+        Category::Keys => keys(rate),
     }
 }
 
@@ -847,6 +850,470 @@ pub fn master(rate: f64) -> (Vec<f64>, Vec<f64>) {
     scaled(left, right, MASTER_PEAK)
 }
 
+// ── The bass, the guitar and the keys (Wavelyne Channel Strip's sources, TASK-634) ───────────
+
+/// The longest period a [`Plucked`] string holds, in frames: 11.7 Hz at 48 kHz.
+const LOOP: usize = 4_096;
+
+/// ⛔ **A plucked string** (Karplus–Strong): a loop one period long, filled with the pick's burst
+/// and run round, each trip averaged with its neighbour so the highs die before the lows, and
+/// damped to the string's ring. ⚠ Plucking again replaces what the loop held, as a pick stops
+/// what the string was doing; muting it shortens its ring from that frame. Its state is flushed
+/// to zero under 1e-25, so a string left to die never hands a device a subnormal number.
+struct Plucked {
+    line: Vec<f64>,
+    at: usize,
+    /// The loop's length less the averager's half frame, frames.
+    delay: f64,
+    /// What a trip round keeps.
+    loss: f64,
+    /// The note's frequency, for a mute's loss.
+    hz: f64,
+}
+
+impl Plucked {
+    fn new() -> Self {
+        Self {
+            line: vec![0.0; LOOP],
+            at: 0,
+            delay: 100.0,
+            loss: 0.0,
+            hz: 100.0,
+        }
+    }
+
+    /// A trip's loss for a ring of `t60` seconds at `hz`: 60 dB down over `hz·t60` trips.
+    fn loss_for(hz: f64, t60: f64) -> f64 {
+        10f64.powf(-3.0 / (hz * t60))
+    }
+
+    /// ⛔ **The string plucked**: at `hz`, as hard as `velocity`, ringing `t60` seconds, its
+    /// burst darkened above `bright` hertz (a finger, a pick, a palm). The burst's mean is taken
+    /// out, so the loop carries no offset.
+    fn pluck(
+        &mut self,
+        hz: f64,
+        velocity: f64,
+        t60: f64,
+        bright: f64,
+        rate: f64,
+        noise: &mut Noise,
+    ) {
+        let period = rate / hz;
+        self.delay = period - 0.5;
+        self.loss = Self::loss_for(hz, t60);
+        self.hz = hz;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let length = (period.ceil() as usize + 2).min(LOOP - 2);
+        let pole = (-TAU * bright / rate).exp();
+        let mut low = 0.0;
+        let mut burst = Vec::with_capacity(length);
+        for _ in 0..length {
+            let white = noise.next();
+            low = pole.mul_add(low - white, white);
+            burst.push(low);
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let mean = burst.iter().sum::<f64>() / length as f64;
+        let loudest = burst
+            .iter()
+            .fold(0.0f64, |m, x| m.max((x - mean).abs()))
+            .max(1e-9);
+        for (k, x) in burst.iter().enumerate() {
+            let slot = (self.at + LOOP - length + k) % LOOP;
+            self.line[slot] = velocity * (x - mean) / loudest;
+        }
+    }
+
+    /// Its ring cut to `t60` seconds from now (a palm, a lifted finger).
+    fn mute(&mut self, t60: f64) {
+        self.loss = self.loss.min(Self::loss_for(self.hz, t60));
+    }
+
+    /// The next frame.
+    fn next(&mut self) -> f64 {
+        #[allow(clippy::cast_precision_loss)]
+        let read = self.at as f64 + LOOP as f64 - self.delay;
+        let base = read.floor();
+        let fraction = read - base;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let base = base as usize;
+        let tap = |offset: usize| self.line[(base + LOOP - offset) % LOOP];
+        let (older, old, now) = (tap(1), tap(0), self.line[(base + 1) % LOOP]);
+        let ahead = fraction.mul_add(now - old, old);
+        let behind = fraction.mul_add(old - older, older);
+        let mut y = self.loss * 0.5 * (ahead + behind);
+        if y.abs() < 1e-25 {
+            y = 0.0;
+        }
+        self.line[self.at] = y;
+        self.at = (self.at + 1) % LOOP;
+        y
+    }
+}
+
+/// The frame a time in beats falls on.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn frame_of(beats: f64, rate: f64) -> usize {
+    (beats * BEAT * rate).round() as usize
+}
+
+/// ⛔ **The bass phrase**: a fingered bass guitar, direct — the chords' roots (A, F, C, G) with
+/// their octaves and fifths, pickups and dead ghost notes between, played from 0.35 to 1.0 of
+/// full (the evenness a bass's compressor is for), each note stopped by the next or a lifted
+/// finger. Centred, as a bass is.
+#[must_use]
+pub fn bass(rate: f64) -> (Vec<f64>, Vec<f64>) {
+    let n = frames(rate);
+    let mut noise = Noise(0xBF58_476D_1CE4_E5B9);
+    // Each bar: (beat, semitones over the root, velocity, length in beats); a length of 0 is a
+    // dead note (a ghost).
+    let pattern: [(f64, f64, f64, f64); 9] = [
+        (0.0, 0.0, 1.0, 0.7),
+        (0.75, 0.0, 0.55, 0.2),
+        (1.0, 12.0, 0.7, 0.35),
+        (1.25, 0.0, 0.35, 0.0),
+        (1.5, 0.0, 0.85, 0.45),
+        (2.0, 7.0, 0.75, 0.45),
+        (2.5, 0.0, 0.9, 0.8),
+        (3.25, 0.0, 0.35, 0.0),
+        (3.5, 10.0, 0.6, 0.4),
+    ];
+    let roots = [33.0, 29.0, 36.0, 31.0];
+    // (start frame, end frame, hz, velocity, dead)
+    let mut notes = Vec::new();
+    for (bar, root) in roots.iter().enumerate() {
+        #[allow(clippy::cast_precision_loss)]
+        let base = 4.0 * bar as f64;
+        for (beat, interval, velocity, length) in pattern {
+            notes.push((
+                frame_of(base + beat, rate),
+                frame_of(base + beat + length.max(0.1), rate),
+                midi_hz(root + interval),
+                velocity,
+                length == 0.0,
+            ));
+        }
+    }
+    let mut string = Plucked::new();
+    let mut tone = Svf::default();
+    let mut out = vec![0.0; n];
+    let mut next = 0;
+    for (i, sample) in out.iter_mut().enumerate() {
+        while next < notes.len() && notes[next].0 == i {
+            let (_, _, hz, velocity, dead) = notes[next];
+            let (t60, bright) = if dead { (0.04, 900.0) } else { (2.8, 1_400.0) };
+            string.pluck(hz, velocity, t60, bright, rate, &mut noise);
+            next += 1;
+        }
+        if notes[..next].last().is_some_and(|note| note.1 == i) {
+            string.mute(0.08);
+        }
+        // ⚠ A pickup's gentle resonance near 2 kHz over the string's own darkening.
+        let x = string.next();
+        *sample = x + 0.3 * tone.run(x, 2_000.0, 1.2, rate).band;
+    }
+    normalised(out.clone(), out)
+}
+
+/// The guitar's chords, bar by bar, as six strings fretted (MIDI notes, low E to high E;
+/// `None` a string not played): A minor, F, C, G — the mix's progression.
+const SHAPES: [[Option<f64>; 6]; 4] = [
+    [
+        None,
+        Some(45.0),
+        Some(52.0),
+        Some(57.0),
+        Some(60.0),
+        Some(64.0),
+    ],
+    [
+        Some(41.0),
+        Some(48.0),
+        Some(53.0),
+        Some(57.0),
+        Some(60.0),
+        Some(65.0),
+    ],
+    [
+        None,
+        Some(48.0),
+        Some(52.0),
+        Some(55.0),
+        Some(60.0),
+        Some(64.0),
+    ],
+    [
+        Some(43.0),
+        Some(47.0),
+        Some(50.0),
+        Some(55.0),
+        Some(62.0),
+        Some(67.0),
+    ],
+];
+
+/// What one guitar take does: (beat, down or up, velocity, palm-muted).
+type Strum = (f64, bool, f64, bool);
+
+/// ⛔ **One take of the strummed guitar**, mono: six [`Plucked`] strings, each strum crossing
+/// them a few milliseconds apart (down low to high, up the top four high to low), the take's
+/// own timing pushed by `push` seconds a strum; bar 4 palm-muted chugs on its two lowest
+/// strings, then its chord let ring. A clean pickup's top: a resonant low-pass near 4.5 kHz.
+fn guitar_take(rate: f64, noise: &mut Noise, push: &[f64; 6]) -> Vec<f64> {
+    let n = frames(rate);
+    let bars: [&[Strum]; 4] = [
+        &[
+            (0.0, true, 1.0, false),
+            (1.0, true, 0.75, false),
+            (1.5, false, 0.55, false),
+            (2.5, false, 0.55, false),
+            (3.0, true, 0.85, false),
+            (3.5, false, 0.55, false),
+        ],
+        &[
+            (0.0, true, 1.0, false),
+            (1.0, true, 0.75, false),
+            (1.5, false, 0.55, false),
+            (2.5, false, 0.55, false),
+            (3.0, true, 0.85, false),
+            (3.5, false, 0.55, false),
+        ],
+        &[
+            (0.0, true, 1.0, false),
+            (1.0, true, 0.75, false),
+            (1.5, false, 0.55, false),
+            (2.5, false, 0.55, false),
+            (3.0, true, 0.85, false),
+            (3.5, false, 0.55, false),
+        ],
+        &[
+            (0.0, true, 0.9, true),
+            (0.5, true, 0.7, true),
+            (1.0, true, 0.9, true),
+            (1.5, true, 0.7, true),
+            (2.0, true, 1.0, false),
+        ],
+    ];
+    // (frame, string, hz, velocity, muted)
+    let mut plucks: Vec<(usize, usize, f64, f64, bool)> = Vec::new();
+    let mut count = 0usize;
+    for (bar, strums) in bars.iter().enumerate() {
+        let shape = SHAPES[bar];
+        for &(beat, down, velocity, muted) in *strums {
+            #[allow(clippy::cast_precision_loss)]
+            let start = (4.0 * bar as f64 + beat) * BEAT + push[count % push.len()];
+            count += 1;
+            // ⚠ A chug is the chord's root and fifth: its lowest string and the one two over.
+            let strings: Vec<usize> = if muted {
+                [0, 2].into_iter().filter(|s| shape[*s].is_some()).collect()
+            } else if down {
+                (0..6).filter(|s| shape[*s].is_some()).collect()
+            } else {
+                (2..6).rev().filter(|s| shape[*s].is_some()).collect()
+            };
+            let gap = if down { 0.007 } else { 0.005 };
+            for (k, string) in strings.into_iter().enumerate() {
+                let Some(note) = shape[string] else { continue };
+                #[allow(clippy::cast_precision_loss)]
+                let when = (k as f64).mul_add(gap, start).max(0.0);
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let frame = (when * rate).round() as usize;
+                // ⚠ The strum loses a little as it crosses the strings.
+                #[allow(clippy::cast_precision_loss)]
+                let lost = 0.04 * k as f64;
+                plucks.push((frame, string, midi_hz(note), velocity * (1.0 - lost), muted));
+            }
+        }
+    }
+    plucks.sort_by_key(|p| p.0);
+    let mut strings: Vec<Plucked> = (0..6).map(|_| Plucked::new()).collect();
+    let mut pickup = Svf::default();
+    let mut out = vec![0.0; n];
+    let mut next = 0;
+    for (i, sample) in out.iter_mut().enumerate() {
+        while next < plucks.len() && plucks[next].0 <= i {
+            let (_, string, hz, velocity, muted) = plucks[next];
+            let (t60, bright) = if muted {
+                (0.12, 1_800.0)
+            } else {
+                (2.5, 5_000.0)
+            };
+            strings[string].pluck(hz, velocity, t60, bright, rate, noise);
+            next += 1;
+        }
+        let x: f64 = strings.iter_mut().map(Plucked::next).sum();
+        *sample = pickup.run(x, 4_500.0, 1.1, rate).low;
+    }
+    out
+}
+
+/// ⛔ **The guitar phrase**: a clean electric guitar strummed over the mix's chords, double-
+/// tracked — two takes, each its own timing and its own strings, one panned left and one right
+/// — the way a rhythm part is recorded, with palm-muted chugs in bar 4 and its last chord let
+/// ring.
+#[must_use]
+pub fn guitar(rate: f64) -> (Vec<f64>, Vec<f64>) {
+    let mut noise = Noise(0x94D0_49BB_1331_11EB);
+    let first = guitar_take(
+        rate,
+        &mut noise,
+        &[0.0, 0.004, -0.003, 0.006, -0.002, 0.003],
+    );
+    let second = guitar_take(
+        rate,
+        &mut noise,
+        &[0.008, -0.004, 0.005, 0.0, 0.007, -0.005],
+    );
+    let (near, far) = pan_gains(0.7);
+    let left: Vec<f64> = first
+        .iter()
+        .zip(&second)
+        .map(|(a, b)| near.mul_add(*a, far * b))
+        .collect();
+    let right: Vec<f64> = first
+        .iter()
+        .zip(&second)
+        .map(|(a, b)| far.mul_add(*a, near * b))
+        .collect();
+    normalised(left, right)
+}
+
+/// One struck piano note: (beat, MIDI note, velocity, length in beats).
+type Struck = (f64, f64, f64, f64);
+
+/// ⛔ **One piano note added in**: partials stretched as a stiff string's are
+/// (`n·f·√(1 + B·n²)`), the hammer's strike near an eighth of the string (so the eighth partial
+/// is weak), more partials the harder it is struck, each dying faster than the one under it and
+/// the low notes ringing longest; a felt thump at the strike; the damper's fall when it is let
+/// go. Panned by its pitch, as a piano is heard from its stool.
+fn strike(left: &mut [f64], right: &mut [f64], rate: f64, note: Struck, noise: &mut Noise) {
+    const STIFFNESS: f64 = 0.000_3;
+    let (beat, midi, velocity, length) = note;
+    let f0 = midi_hz(midi);
+    let start = frame_of(beat, rate);
+    let release = frame_of(beat + length, rate);
+    let ring = (4.0 * (110.0 / f0).powf(0.6)).clamp(0.6, 6.0);
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let end = (release + (0.5 * rate) as usize).min(left.len());
+    let (to_left, to_right) = pan_gains(((midi - 60.0) / 30.0).clamp(-0.6, 0.6));
+    let damper = (-1.0 / (0.07 * rate)).exp();
+    for n in 1..=14u32 {
+        let k = f64::from(n);
+        let hz = k * f0 * STIFFNESS.mul_add(k * k, 1.0).sqrt();
+        if hz > 0.4 * rate {
+            break;
+        }
+        let strike_at = (k * PI / 8.0).sin().abs().mul_add(0.9, 0.1);
+        let brightness = (-(k - 1.0) * 0.25f64.mul_add(-velocity, 0.38)).exp();
+        let amplitude = velocity * strike_at * brightness / k;
+        let decay = (-1.0 / (ring / 0.25f64.mul_add(k - 1.0, 1.0) * rate)).exp();
+        // ⚠ A damped resonator run by recursion: y = 2r·cos(ω)·y₁ − r²·y₂, seeded on its phase.
+        let w = TAU * hz / rate;
+        let coefficient = 2.0 * decay * w.cos();
+        let (mut y1, mut y2) = (0.0, -decay * w.sin());
+        let mut envelope = 1.0;
+        for i in start..end {
+            let y = coefficient.mul_add(y1, -decay * decay * y2);
+            y2 = y1;
+            y1 = y;
+            if i >= release {
+                envelope *= damper;
+            }
+            let x = amplitude * envelope * y;
+            left[i] += to_left * x;
+            right[i] += to_right * x;
+        }
+    }
+    let mut felt = Svf::default();
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let thump = ((0.03 * rate) as usize).min(left.len() - start.min(left.len()));
+    for i in start..start + thump {
+        let since = at(i - start, rate);
+        let x = 0.06
+            * velocity
+            * felt.run(noise.next(), 1_800.0, 0.7, rate).low
+            * (-since / 0.008).exp();
+        left[i] += to_left * x;
+        right[i] += to_right * x;
+    }
+}
+
+/// ⛔ **The keys phrase**: a piano over the mix's chords — the left hand's root and octave each
+/// half bar, the right hand's chords pushed against the beat, and a melody over them, struck
+/// from 0.4 to 0.95 of full, stretched across the stereo field by pitch, low notes ringing.
+#[must_use]
+pub fn keys(rate: f64) -> (Vec<f64>, Vec<f64>) {
+    let n = frames(rate);
+    let mut noise = Noise(0xD6E8_FEB8_6659_FD93);
+    let (mut left, mut right) = (vec![0.0; n], vec![0.0; n]);
+    let roots = [45.0, 41.0, 48.0, 43.0];
+    let chords = [
+        [57.0, 60.0, 64.0],
+        [57.0, 60.0, 65.0],
+        [55.0, 60.0, 64.0],
+        [55.0, 59.0, 62.0],
+    ];
+    let melody: [&[(f64, f64, f64)]; 4] = [
+        &[
+            (0.0, 76.0, 0.8),
+            (1.0, 74.0, 0.6),
+            (1.5, 72.0, 0.7),
+            (2.5, 71.0, 0.55),
+            (3.0, 72.0, 0.75),
+        ],
+        &[
+            (0.0, 77.0, 0.85),
+            (0.5, 76.0, 0.6),
+            (1.5, 74.0, 0.65),
+            (2.0, 72.0, 0.7),
+            (3.5, 69.0, 0.5),
+        ],
+        &[
+            (0.0, 76.0, 0.9),
+            (1.0, 79.0, 0.95),
+            (2.0, 76.0, 0.7),
+            (2.5, 74.0, 0.6),
+            (3.0, 72.0, 0.7),
+        ],
+        &[
+            (0.0, 74.0, 0.8),
+            (1.0, 71.0, 0.6),
+            (1.5, 74.0, 0.65),
+            (2.0, 79.0, 0.9),
+        ],
+    ];
+    let mut notes: Vec<Struck> = Vec::new();
+    for bar in 0..4 {
+        #[allow(clippy::cast_precision_loss)]
+        let base = 4.0 * bar as f64;
+        let root = roots[bar];
+        for (beat, velocity) in [(0.0, 0.75), (2.0, 0.6)] {
+            notes.push((base + beat, root, velocity, 1.9));
+            notes.push((base + beat, root - 12.0, velocity * 0.8, 1.9));
+        }
+        for (beat, velocity, length) in [
+            (0.0, 0.6, 0.9),
+            (1.5, 0.45, 0.4),
+            (2.0, 0.55, 0.9),
+            (3.5, 0.4, 0.4),
+        ] {
+            for note in chords[bar] {
+                notes.push((base + beat, note, velocity, length));
+            }
+        }
+        for &(beat, note, velocity) in melody[bar] {
+            let length = if bar == 3 && beat >= 2.0 { 1.9 } else { 0.45 };
+            notes.push((base + beat, note, velocity, length));
+        }
+    }
+    for note in notes {
+        strike(&mut left, &mut right, rate, note, &mut noise);
+    }
+    room_tone(&mut left, &mut right, rate, 0.000_2, &mut noise);
+    normalised(left, right)
+}
+
 /// Scaled so the louder channel peaks at [`PEAK`].
 fn normalised(left: Vec<f64>, right: Vec<f64>) -> (Vec<f64>, Vec<f64>) {
     scaled(left, right, PEAK)
@@ -882,6 +1349,9 @@ mod tests {
             Category::Master,
             Category::Vocal,
             Category::Drums,
+            Category::Bass,
+            Category::Guitar,
+            Category::Keys,
         ] {
             let (a, b) = (of(category, RATE), of(category, RATE));
             assert_eq!(a, b, "{category:?} differs between two renders");
@@ -982,7 +1452,8 @@ mod tests {
     }
 
     /// ⛔ The stereo phrase has a side to work on and the low-end phrase is mostly mid, or a
-    /// widener's and a sub's presets would be measured on the wrong material.
+    /// widener's and a sub's presets would be measured on the wrong material; so with the
+    /// double-tracked guitar (wide), the bass (a direct bass, centred) and the piano (between).
     #[test]
     fn the_stereo_phrase_is_wide_and_the_low_end_phrase_is_centred() {
         let side_share = |(l, r): &(Vec<f64>, Vec<f64>)| {
@@ -1003,5 +1474,43 @@ mod tests {
             centred < 0.02,
             "the low-end phrase's side is {centred:.3} of its power"
         );
+        let doubled = side_share(&guitar(48_000.0));
+        assert!(
+            doubled > 0.15,
+            "the guitar phrase's side is {doubled:.3} of its power"
+        );
+        assert!(
+            side_share(&bass(48_000.0)) < 1e-12,
+            "the bass is not centred"
+        );
+        let piano = side_share(&keys(48_000.0));
+        assert!(
+            (0.01..0.3).contains(&piano),
+            "the keys phrase's side is {piano:.3} of its power"
+        );
+    }
+
+    /// ⛔ **The sources play as they are written**: the bass's notes come and go, the guitar's
+    /// chugs and strums, the piano's struck notes die away — its loud 50 ms each well over its
+    /// quiet ones (the unevenness a strip's compressor is for), none of the three a drone.
+    #[test]
+    fn the_bass_the_guitar_and_the_keys_move_in_time() {
+        for (name, (left, right)) in [
+            ("bass", bass(RATE)),
+            ("guitar", guitar(RATE)),
+            ("keys", keys(RATE)),
+        ] {
+            let mut power: Vec<f64> = left
+                .chunks(2_400)
+                .zip(right.chunks(2_400))
+                .map(|(l, r)| l.iter().chain(r).map(|x| x * x).sum::<f64>())
+                .collect();
+            power.sort_by(f64::total_cmp);
+            let spread = 10.0 * (power[power.len() * 95 / 100] / power[power.len() / 10]).log10();
+            assert!(
+                (6.0..60.0).contains(&spread),
+                "{name}: its loud moments stand {spread:.1} dB over its quiet ones"
+            );
+        }
     }
 }

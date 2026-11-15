@@ -21,11 +21,31 @@
 //!    no name is used twice in one library ([`Finding::DuplicateName`]).
 //! 6. **It says where it came from** ([`provenance`]).
 //!
+//! ## ⛔ A preset's own phrase, and a level that is its job (TASK-634, M12's second libraries)
+//!
+//! Two keys a preset may carry, each only ever adding to what the rules ask:
+//!
+//! - **`phrase`: the material its job is for** ([`phrase_of`]). A channel strip's library holds
+//!   vocal, drum, bass, guitar, keys and bus presets; level-matched on the mix, a vocal preset's
+//!   trim would be set by the kick and the bass its high-pass takes away, and be wrong on a voice.
+//!   So rules 1 and 2 hold its render through its own phrase. ⛔ **Rule 3 still hears every
+//!   preset through the library's phrase**, as it always has, and two presets of one phrase
+//!   through that phrase too ([`heard_alike`]): one setting filed under two sources is caught on
+//!   the library's phrase, and two presets that differ only on a phrase neither is for are not
+//!   let through by it. A preset's own phrase adds a render; it never takes a comparison away.
+//! - **`level`: a level change that is its job** (a utility's −6 dB trim, its mid/side encode's
+//!   −3 dB). Level-matching a trim would make it the dry signal again — a preset that does
+//!   nothing — so rule 2 holds it to the level it declares instead, and **narrower** than the
+//!   window: within [`LEVEL_LU`] of the dry phrase's loudness moved by its level, where any other
+//!   preset has [`WINDOW_LU`]. A preset that says −6 dB and lands at −4 is caught; one that
+//!   declares nothing is held to the window as before. Rules 1 and 3 are unchanged for it: it may
+//!   not clip, and two trims that render alike are still one preset.
+//!
 //! ⚠ Off the audio thread, and slow on purpose: a render is eight seconds of audio per device.
 
 use wavelyne_studio::loudness;
 
-use super::{phrase, FactoryError, FactoryPreset, Library};
+use super::{phrase, Category, FactoryError, FactoryPreset, Library};
 use crate::analysis::masking::BandEnergies;
 use crate::analysis::BANDS;
 use crate::complex::Complex;
@@ -37,6 +57,12 @@ use crate::testing;
 pub const CLIP: f64 = 0.999;
 /// How far from the dry phrase's integrated loudness a preset may land, in LU either way.
 pub const WINDOW_LU: f64 = 3.0;
+/// ⛔ **How far from its declared level a preset whose job is a level change may land**, in LU
+/// either way (`FactoryPreset::level`). ⚠ A sixth of [`WINDOW_LU`], and under the decibel a
+/// listener can hear: a gain moves the integrated loudness by exactly its decibels (BS.1770's
+/// gates move with it), so all this allows for is a device that does a little more than its gain
+/// (a mid/side matrix, a fold's crossover) — never a trim that misses its number.
+pub const LEVEL_LU: f64 = 0.5;
 /// Two renders this close in every band (dB) …
 pub const BAND_DB_APART: f64 = 1.0;
 /// … and this close in correlation, are one preset counted twice.
@@ -211,6 +237,73 @@ pub fn window(dry: &Rendered, rate: f64) -> (f64, f64) {
 pub fn in_window(render: &Rendered, rate: f64, window: (f64, f64)) -> Option<Finding> {
     let lufs = lufs(render, rate);
     (!(lufs >= window.0 && lufs <= window.1)).then_some(Finding::Loudness { lufs, window })
+}
+
+/// ⛔ **The phrase `preset` is heard through**: its own when it names one, else its library's.
+#[must_use]
+pub fn phrase_of(library: &Library, preset: &FactoryPreset) -> Category {
+    preset.phrase.unwrap_or(library.category)
+}
+
+/// ⛔ **Every phrase a library's presets are heard through, each made once** — the library's
+/// own and each preset's own ([`phrase_of`]) — with its integrated loudness.
+pub struct Phrases {
+    made: Vec<(Category, Rendered, f64)>,
+}
+
+impl Phrases {
+    /// The phrases `library` needs, at `rate`.
+    #[must_use]
+    pub fn of(library: &Library, rate: f64) -> Self {
+        let mut wanted = vec![library.category];
+        for preset in &library.presets {
+            let category = phrase_of(library, preset);
+            if !wanted.contains(&category) {
+                wanted.push(category);
+            }
+        }
+        let made = wanted
+            .into_iter()
+            .map(|category| {
+                let (left, right) = phrase::of(category, rate);
+                let dry = Rendered { left, right };
+                let loudness = lufs(&dry, rate);
+                (category, dry, loudness)
+            })
+            .collect();
+        Self { made }
+    }
+
+    /// `category`'s phrase and its loudness (the library's when it was not asked for).
+    fn find(&self, category: Category) -> &(Category, Rendered, f64) {
+        self.made
+            .iter()
+            .find(|(made, ..)| *made == category)
+            .unwrap_or(&self.made[0])
+    }
+
+    /// `category`'s dry phrase.
+    #[must_use]
+    pub fn dry(&self, category: Category) -> &Rendered {
+        &self.find(category).1
+    }
+
+    /// `category`'s dry phrase's integrated loudness, LUFS.
+    #[must_use]
+    pub fn lufs(&self, category: Category) -> f64 {
+        self.find(category).2
+    }
+}
+
+/// ⛔ **Rule 2's window for one preset**: its phrase's loudness ± [`WINDOW_LU`], or — for a
+/// preset whose job is a level change — that loudness moved by its level, ± [`LEVEL_LU`].
+#[must_use]
+pub fn window_for(phrases: &Phrases, library: &Library, preset: &FactoryPreset) -> (f64, f64) {
+    let dry = phrases.lufs(phrase_of(library, preset));
+    match preset.level {
+        Some(level) => (dry + level - LEVEL_LU, dry + level + LEVEL_LU),
+        None => (dry - WINDOW_LU, dry + WINDOW_LU),
+    }
 }
 
 /// What two renders are compared by: each third-octave band's level, mid and side, the
@@ -523,51 +616,150 @@ pub fn provenance(value: &str) -> Option<Finding> {
     })
 }
 
-/// What one preset's render says, alone: its findings, and its features when it rendered clean.
-type Alone = (usize, Vec<Finding>, Option<Features>);
+/// ⛔ **What rule 3 hears one preset by**: its render through its library's phrase, and through
+/// its own when that is another ([`phrase_of`]).
+#[derive(Clone, Debug)]
+pub struct Heard {
+    /// The phrase it is for.
+    pub phrase: Category,
+    /// Its render through the library's phrase.
+    pub library: Features,
+    /// Its render through its own phrase, when that is not the library's.
+    pub own: Option<Features>,
+}
+
+/// ⛔ **The comparisons rule 3 makes between two presets**: through the library's phrase always,
+/// and through their own phrase too when they share one that is not the library's — each a pair
+/// of features, the library's first.
+#[must_use]
+pub fn comparisons<'a>(a: &'a Heard, b: &'a Heard) -> Vec<(&'a Features, &'a Features)> {
+    let mut pairs = vec![(&a.library, &b.library)];
+    if a.phrase == b.phrase {
+        if let (Some(x), Some(y)) = (&a.own, &b.own) {
+            pairs.push((x, y));
+        }
+    }
+    pairs
+}
+
+/// ⛔ **How far apart two heard presets are**: the nearer of rule 3's comparisons
+/// ([`comparisons`]), in the gate's units — alike on either is one preset counted twice.
+#[must_use]
+pub fn heard_distance(a: &Heard, b: &Heard) -> f64 {
+    comparisons(a, b)
+        .into_iter()
+        .map(|(x, y)| distance(x, y))
+        .fold(f64::INFINITY, f64::min)
+}
+
+/// ⛔ **Rule 3 for two heard presets** — [`heard_distance`] under 1.
+#[must_use]
+pub fn heard_alike(a: &Heard, b: &Heard) -> bool {
+    heard_distance(a, b) < 1.0
+}
 
 /// ⛔ **One preset rendered and measured alone** — what can run beside the others.
-fn alone(library: &Library, dry: &Rendered, at: usize, rate: f64, window: (f64, f64)) -> Alone {
+#[derive(Clone, Debug)]
+pub struct Alone {
+    /// Rules 1 and 2 on its own phrase's render, and a broken number in its library-phrase one.
+    pub findings: Vec<Finding>,
+    /// Its own phrase's render's integrated loudness, LUFS.
+    pub lufs: f64,
+    /// That render's loudest sample.
+    pub peak: f64,
+    /// What rule 3 compares it by, when it rendered finite.
+    pub heard: Option<Heard>,
+}
+
+/// ⛔ **`library`'s preset `at`, rendered through its own phrase and (when that is another)
+/// through the library's** ([`Phrases`]), and held to rules 1 and 2.
+#[must_use]
+pub fn alone(library: &Library, phrases: &Phrases, at: usize, rate: f64) -> Alone {
     let preset = &library.presets[at];
-    let rendered = match render(dry, preset, rate) {
-        Ok(rendered) => rendered,
-        Err(error) => {
-            return (
-                at,
-                vec![Finding::Broken {
-                    detail: error.to_string(),
-                }],
-                None,
-            )
-        }
+    let broken = |error: FactoryError| Alone {
+        findings: vec![Finding::Broken {
+            detail: error.to_string(),
+        }],
+        lufs: f64::NAN,
+        peak: f64::NAN,
+        heard: None,
     };
-    let mut found = clean(&rendered);
-    if found.contains(&Finding::NotFinite) {
-        return (at, found, None);
+    let own = phrase_of(library, preset);
+    let rendered = match render(phrases.dry(own), preset, rate) {
+        Ok(rendered) => rendered,
+        Err(error) => return broken(error),
+    };
+    let mut findings = clean(&rendered);
+    let peak = rendered
+        .left
+        .iter()
+        .chain(&rendered.right)
+        .filter(|x| x.is_finite())
+        .fold(0.0f64, |p, x| p.max(x.abs()));
+    if findings.contains(&Finding::NotFinite) {
+        return Alone {
+            findings,
+            lufs: f64::NAN,
+            peak,
+            heard: None,
+        };
     }
-    if let Some(finding) = in_window(&rendered, rate, window) {
-        found.push(finding);
+    let loudness = lufs(&rendered, rate);
+    if let Some(finding) = in_window(&rendered, rate, window_for(phrases, library, preset)) {
+        findings.push(finding);
     }
-    (at, found, Some(features(&rendered, rate)))
+    let mine = features(&rendered, rate);
+    let heard = if own == library.category {
+        Some(Heard {
+            phrase: own,
+            library: mine,
+            own: None,
+        })
+    } else {
+        // ⚠ The library's phrase is not this preset's material, so its level and its peaks there
+        // say nothing; a number that is not finite, or a subnormal one, is a fault anywhere.
+        let there = match render(phrases.dry(library.category), preset, rate) {
+            Ok(there) => there,
+            Err(error) => return broken(error),
+        };
+        let faults: Vec<Finding> = clean(&there)
+            .into_iter()
+            .filter(|f| matches!(f, Finding::NotFinite | Finding::Subnormal))
+            .filter(|f| !findings.contains(f))
+            .collect();
+        let finite = !faults.contains(&Finding::NotFinite);
+        findings.extend(faults);
+        finite.then(|| Heard {
+            phrase: own,
+            library: features(&there, rate),
+            own: Some(mine),
+        })
+    };
+    Alone {
+        findings,
+        lufs: loudness,
+        peak,
+        heard,
+    }
 }
 
 /// ⛔⛔ **THE WHOLE GATE OVER ONE LIBRARY** — every preset's findings, by name. (Whose names
-/// they are is the clean-room gate's: `tests/the_clean_room.rs`.) ⚠ The library's phrase is made
-/// once; the renders run side by side (`crate::testing::in_parallel`); the near-copy comparison
-/// runs after, in the library's order, so the first of two alike is the one kept — ▶ one render
-/// after another took a minute and a half over the pair's 112.
+/// they are is the clean-room gate's: `tests/the_clean_room.rs`.) ⚠ Each phrase is made once
+/// ([`Phrases`]); the renders run side by side (`crate::testing::in_parallel`); the near-copy
+/// comparison runs after, in the library's order, so the first of two alike is the one kept — ▶
+/// one render after another took a minute and a half over the pair's 112.
 #[must_use]
 pub fn check(library: &Library, rate: f64) -> Vec<(String, Finding)> {
-    let dry = dry_phrase(library, rate);
-    let window = window(&dry, rate);
+    let phrases = Phrases::of(library, rate);
     let indices: Vec<usize> = (0..library.presets.len()).collect();
-    let mut renders =
-        crate::testing::in_parallel(&indices, |at| Some(alone(library, &dry, *at, rate, window)));
-    renders.sort_by_key(|(at, _, _)| *at);
+    let mut renders = crate::testing::in_parallel(&indices, |at| {
+        Some((*at, alone(library, &phrases, *at, rate)))
+    });
+    renders.sort_by_key(|(at, _)| *at);
     let mut findings = Vec::new();
-    let mut seen: Vec<(String, Features)> = Vec::new();
+    let mut seen: Vec<(String, Heard)> = Vec::new();
     let mut names = std::collections::BTreeSet::new();
-    for ((_, rendered, mine), preset) in renders.into_iter().zip(&library.presets) {
+    for ((_, rendered), preset) in renders.into_iter().zip(&library.presets) {
         let mut found = |finding: Finding| findings.push((preset.name.clone(), finding));
         if !names.insert(preset.name.clone()) {
             found(Finding::DuplicateName);
@@ -578,11 +770,11 @@ pub fn check(library: &Library, rate: f64) -> Vec<(String, Finding)> {
         for finding in described(preset, &library.chain) {
             found(finding);
         }
-        for finding in rendered {
+        for finding in rendered.findings {
             found(finding);
         }
-        if let Some(mine) = mine {
-            if let Some((other, _)) = seen.iter().find(|(_, theirs)| alike(&mine, theirs)) {
+        if let Some(mine) = rendered.heard {
+            if let Some((other, _)) = seen.iter().find(|(_, theirs)| heard_alike(&mine, theirs)) {
                 found(Finding::NearCopy { of: other.clone() });
             }
             seen.push((preset.name.clone(), mine));
@@ -678,6 +870,129 @@ mod tests {
                 value: "sample:a-sample-site/12345".to_owned()
             }]
         );
+    }
+
+    /// A utility preset of `set`, heard through `phrase` (none: the library's) and declaring
+    /// `level`.
+    fn heard_preset(name: &str, phrase: Option<&str>, level: Option<f64>, set: &str) -> String {
+        let phrase = phrase.map_or_else(String::new, |p| format!("phrase = \"{p}\"\n"));
+        let level = level.map_or_else(String::new, |db| format!("level = {db:?}\n"));
+        format!(
+            "[[preset]]\nname = \"{name}\"\n{phrase}{level}tags = {{ type = [\"bus\"], genre = [\"any\"], character = [\"clean\"] }}\n\
+             macros = [{{ label = \"Level\", param = \"gain\" }}]\nprovenance = \"code:planted\"\n[preset.set]\n{set}\n"
+        )
+    }
+
+    /// The findings `check` has for `name`.
+    fn findings_of<'a>(findings: &'a [(String, Finding)], name: &str) -> Vec<&'a Finding> {
+        findings
+            .iter()
+            .filter(|(n, _)| n == name)
+            .map(|(_, f)| f)
+            .collect()
+    }
+
+    /// ⛔⛔ **A preset's own phrase holds its rules 1 and 2** (TASK-634): turned down 5 dB, a
+    /// preset is in no phrase's window, and the window it is caught against is the one of the
+    /// phrase it names — the drums', not the library's.
+    #[test]
+    fn a_preset_is_held_to_the_window_of_the_phrase_it_names() {
+        let library = utility_library(
+            &[
+                heard_preset("On The Drums", Some("drums"), None, "width = 120.0"),
+                heard_preset(
+                    "Too Quiet There",
+                    Some("drums"),
+                    None,
+                    "gain = -5.0\nwidth = 80.0",
+                ),
+            ]
+            .concat(),
+        );
+        let findings = check(&library, RATE);
+        assert!(
+            findings_of(&findings, "On The Drums").is_empty(),
+            "{findings:?}"
+        );
+        let (left, right) = phrase::drums(RATE);
+        let drums = lufs(&Rendered { left, right }, RATE);
+        match findings_of(&findings, "Too Quiet There").as_slice() {
+            [Finding::Loudness { window, .. }] => {
+                assert!((window.0 - (drums - WINDOW_LU)).abs() < 1e-9, "{window:?}");
+                assert!((window.1 - (drums + WINDOW_LU)).abs() < 1e-9, "{window:?}");
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    /// ⛔⛔ **One setting filed under two phrases is still one preset**: rule 3 hears both
+    /// through the library's phrase, whatever each names — and two of one phrase through it too.
+    #[test]
+    fn one_setting_under_two_phrases_is_still_one_preset() {
+        let library = utility_library(
+            &[
+                heard_preset("For Keys", Some("keys"), None, "width = 150.0"),
+                heard_preset("For Guitar", Some("guitar"), None, "width = 151.0"),
+                heard_preset("Vocal A", Some("vocal"), None, "width = 60.0"),
+                heard_preset("Vocal B", Some("vocal"), None, "width = 60.5"),
+            ]
+            .concat(),
+        );
+        let findings = check(&library, RATE);
+        assert_eq!(
+            findings_of(&findings, "For Guitar"),
+            vec![&Finding::NearCopy {
+                of: "For Keys".to_owned()
+            }]
+        );
+        assert_eq!(
+            findings_of(&findings, "Vocal B"),
+            vec![&Finding::NearCopy {
+                of: "Vocal A".to_owned()
+            }]
+        );
+        assert!(
+            findings_of(&findings, "For Keys").is_empty(),
+            "{findings:?}"
+        );
+        assert!(findings_of(&findings, "Vocal A").is_empty(), "{findings:?}");
+    }
+
+    /// ⛔⛔ **A level that is a preset's job is held to that level, narrowly**: a −6 dB trim that
+    /// says so passes; a trim that says −3 and lands near −7, a trim 0.8 dB off its word (one
+    /// side's polarity flipped, which keeps each channel's power: no copy, and no louder), and a
+    /// trim that says nothing (held to the ±3 LU window as ever) are each caught, for their level
+    /// alone.
+    #[test]
+    fn a_declared_level_is_held_to_its_level_narrowly() {
+        let library = utility_library(
+            &[
+                heard_preset("Trim Six", None, Some(-6.0), "gain = -6.0"),
+                heard_preset("Says Three", None, Some(-3.0), "gain = -6.0\nwidth = 0.0"),
+                heard_preset(
+                    "Nearly Six",
+                    None,
+                    Some(-6.0),
+                    "gain = -5.2\ninvert_l = 1.0",
+                ),
+                heard_preset("Says Nothing", None, None, "gain = -6.0\nwidth = 160.0"),
+            ]
+            .concat(),
+        );
+        let findings = check(&library, RATE);
+        assert!(
+            findings_of(&findings, "Trim Six").is_empty(),
+            "{findings:?}"
+        );
+        for caught in ["Says Three", "Nearly Six", "Says Nothing"] {
+            assert!(
+                matches!(
+                    findings_of(&findings, caught).as_slice(),
+                    [Finding::Loudness { .. }]
+                ),
+                "{caught}: {findings:?}"
+            );
+        }
     }
 
     #[test]
@@ -883,6 +1198,9 @@ mod tests {
             (crate::factory::Category::Master, -13.5),
             (crate::factory::Category::Vocal, -17.6),
             (crate::factory::Category::Drums, -21.8),
+            (crate::factory::Category::Bass, -17.9),
+            (crate::factory::Category::Guitar, -21.2),
+            (crate::factory::Category::Keys, -18.9),
         ] {
             let (left, right) = phrase::of(category, RATE);
             let measured = lufs(&Rendered { left, right }, RATE);
