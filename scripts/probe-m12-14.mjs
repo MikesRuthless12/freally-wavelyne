@@ -1219,7 +1219,7 @@ function gatherInPage({ roots, mark, art }) {
       const testId = element.getAttribute('data-testid');
       if (
         kind === 'button' &&
-        element.tagName.toLowerCase() === 'g' &&
+        element.namespaceURI === 'http://www.w3.org/2000/svg' &&
         /handle|-node-\d+$|-point-\d+$|curve-band/.test(testId ?? '')
       ) {
         kind = 'drag';
@@ -1441,15 +1441,18 @@ async function cursorOver(page, locator) {
     .catch(() => null);
 }
 
-/** ⛔ Sweeps whatever a move revealed: the controls of the view now that were not in `baseline`. */
+/**
+ * ⛔ Sweeps whatever a move revealed: the controls of the view now that were not in `baseline`.
+ * Answers how many there were.
+ */
 async function revealed(ctx, baseline, depth) {
   const now = await gather(ctx);
   for (const control of now) if (control.kind !== 'link') ctx.seen.set(control.key, control);
   const fresh = now.filter((control) => !baseline.has(control.key));
-  if (fresh.length === 0) return;
+  if (fresh.length === 0) return 0;
   if (depth >= MAX_DEPTH) {
     ctx.notes.push(`${fresh.length} control(s) revealed past depth ${MAX_DEPTH}`);
-    return;
+    return fresh.length;
   }
   // ⛔ A new tab or choice in a row already there is worked by that row, again.
   const rows = now.filter(
@@ -1459,6 +1462,7 @@ async function revealed(ctx, baseline, depth) {
       fresh.some((member) => member.group === control.tag),
   );
   await sweepControls(ctx, now, [...fresh, ...rows], depth + 1);
+  return fresh.length;
 }
 
 /** ⛔ Whether a control has had its turn: a row when every member has, anything else by its key. */
@@ -1648,6 +1652,7 @@ async function workSelect(ctx, control, depth) {
     await settle(ctx.ears, from);
     const after = await readValues(ctx, from);
     const own = ownCalls(ctx.ears, from);
+    const opened = await revealed(ctx, base, depth);
     const said = readBack({
       param,
       want: param !== null && /^\d+$/.test(value) ? Number(value) : null,
@@ -1655,10 +1660,11 @@ async function workSelect(ctx, control, depth) {
       after,
       answered: own.answered,
       moved: true,
+      local: param === null,
+      revealed: opened,
     });
     if (!said.ok || own.refused.length > 0) bad.push(`${value}: ${said.why}`);
     ctx.lastChanged = [...(ctx.lastChanged ?? []), ...said.changed];
-    await revealed(ctx, base, depth);
     before = await readValues(ctx);
   }
   const back = await locate(ctx, control);
@@ -1730,6 +1736,7 @@ async function workGroup(ctx, control, members, depth) {
         after,
         answered: own.answered,
         moved: landed === 'true',
+        local: param === null,
       });
       ok = ok && said.ok;
       why = `${why}, ${said.why}`;
@@ -1836,6 +1843,7 @@ async function workDropdown(ctx, control, depth) {
     const after = await readValues(ctx, from);
     const own = ownCalls(ctx.ears, from);
     const act = now !== value && (await editMark(ctx.win)) !== label;
+    const opened = await revealed(ctx, base, depth);
     const said = readBack({
       param,
       want: param !== null && /^\d+$/.test(value) ? Number(value) : null,
@@ -1843,10 +1851,11 @@ async function workDropdown(ctx, control, depth) {
       after,
       answered: own.answered,
       moved: now === value || act,
+      local: param === null,
+      revealed: opened,
     });
     if (!said.ok || own.refused.length > 0) bad.push(`${value}: ${said.why}`);
     ctx.lastChanged = [...(ctx.lastChanged ?? []), ...said.changed];
-    await revealed(ctx, base, depth);
     if (act) {
       await pause(1100);
       await undo(ctx.win);
@@ -1923,6 +1932,7 @@ async function workToggle(ctx, control, depth) {
     );
     const after = await readValues(ctx, from);
     const own = ownCalls(ctx.ears, from);
+    const opened = press === 0 ? await revealed(ctx, base, depth) : 0;
     const said = readBack({
       param,
       want: null,
@@ -1930,6 +1940,8 @@ async function workToggle(ctx, control, depth) {
       after,
       answered: own.answered,
       moved: now !== was,
+      local: param === null,
+      revealed: opened,
     });
     ctx.lastChanged = [...(ctx.lastChanged ?? []), ...said.changed];
     presses.push({
@@ -1937,7 +1949,6 @@ async function workToggle(ctx, control, depth) {
       why: `${was}→${now}, ${said.why}${own.refused.length > 0 ? `, refused ${own.refused[0].command}` : ''}`,
     });
     await lookNow(now);
-    if (press === 0) await revealed(ctx, base, depth);
     before = after;
   }
   await restoreValues(ctx, start, changedIds(start, await readValues(ctx)));
@@ -1967,7 +1978,15 @@ async function workNumber(ctx, control) {
     const after = await readValues(ctx, from);
     const own = ownCalls(ctx.ears, from);
     const moved = (await element.inputValue().catch(() => null)) !== shown;
-    const said = readBack({ param, want: null, before, after, answered: own.answered, moved });
+    const said = readBack({
+      param,
+      want: null,
+      before,
+      after,
+      answered: own.answered,
+      moved,
+      local: param === null,
+    });
     ctx.lastChanged = [...(ctx.lastChanged ?? []), ...said.changed];
     results.push(said);
     before = after;
@@ -2032,6 +2051,49 @@ async function workDrag(ctx, control) {
 
 /** What a press can change that is not a stored value: the view's size and what floats over it. */
 /**
+ * ⛔ **Which member each row has chosen** — every tab row's and segmented switch's chosen member
+ * by key, from a gather (`state`'s `aria-checked` and `aria-selected`).
+ */
+function choicesIn(view) {
+  const chosen = new Map();
+  for (const row of view.filter((each) => each.kind === 'tabs' || each.kind === 'segmented')) {
+    const on = view.find((member) => {
+      if (member.group !== row.tag) return false;
+      const [, checked, picked] = member.state.split('|');
+      return checked === 'true' || picked === 'true';
+    });
+    if (on) chosen.set(row.key, on.key);
+  }
+  return chosen;
+}
+
+/**
+ * ⛔ **Puts every row back on the member it had chosen** (`was`, from [`choicesIn`]) — what a key
+ * that jumps to another section (a source chip to the matrix) moved. Answers how many it put back.
+ */
+async function restoreChoices(ctx, was) {
+  let back = 0;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const view = await gather(ctx);
+    const now = choicesIn(view);
+    const moved = [...was].filter(([row, member]) => now.has(row) && now.get(row) !== member);
+    if (moved.length === 0) break;
+    for (const [, member] of moved) {
+      const target = view.find((each) => each.key === member);
+      if (target === undefined) continue;
+      await ctx.page
+        .locator(`[data-probe="${target.tag}"]`)
+        .first()
+        .click()
+        .catch(() => {});
+      back += 1;
+      await pause(120);
+    }
+  }
+  return back;
+}
+
+/**
  * What a press can change that is not a stored value: the face's controls and what each shows
  * of itself, and what floats over the window. ⚠ Never the readouts' text, which moves with the
  * sound on its own and would pass a key wired to nothing.
@@ -2066,6 +2128,7 @@ async function workButton(ctx, control, depth) {
   const label = await editMark(ctx.win);
   const shape = await viewSignature(ctx);
   const base = await keysNow(ctx);
+  const choices = choicesIn(await gather(ctx));
   const expanded = await element.getAttribute('aria-expanded').catch(() => null);
   const from = ctx.ears.asked.length;
   await element.scrollIntoViewIfNeeded().catch(() => {});
@@ -2104,6 +2167,9 @@ async function workButton(ctx, control, depth) {
     await undo(ctx.win);
     await pause(300);
   }
+  // ⚠ A key that jumped to another section is put back where the sweep was.
+  const putBack = await restoreChoices(ctx, choices);
+  if (putBack > 0) did.push(`moved ${putBack} row(s), put back`);
   await restoreValues(ctx, before, changedIds(before, await readValues(ctx)));
   const ok = did.length > 0 && own.refused.length === 0;
   return note(

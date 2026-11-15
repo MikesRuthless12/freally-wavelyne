@@ -248,7 +248,9 @@ export function changedIds(before, after) {
  * aimed at (`'min'`, `'max'`, a number, or `null` for "any change"), and `before`/`after` the
  * stored values around the move. ⚠ A move that changed nothing stored is never a pass, unless
  * `answered` says a command the control called answered (a face control that is not one of the
- * device's stored values, e.g. a table edit) and `moved` says the control itself shows the move.
+ * device's stored values, e.g. a table edit) and `moved` says the control itself shows the move —
+ * or, for a control that names no stored value (`local`), the control shows the move or the view
+ * opened `revealed` controls (a band chooser, a picture's switch: said as a view control).
  */
 export function readBack({
   param = null,
@@ -257,6 +259,8 @@ export function readBack({
   after,
   answered = [],
   moved = false,
+  local = false,
+  revealed = 0,
 }) {
   const changed = changedIds(before, after);
   if (param !== null && param !== undefined) {
@@ -291,6 +295,16 @@ export function readBack({
   }
   if (moved && answered.length > 0) {
     return { ok: true, changed, why: `answered by ${[...new Set(answered)].join(', ')}` };
+  }
+  // ⚠ A view's own control (a band chooser, a picture's switch) stores nothing and asks nothing:
+  // what it shows of itself moving, or the view it opens, is its read-back.
+  if (local && (moved || revealed > 0)) {
+    return {
+      ok: true,
+      changed,
+      view: true,
+      why: `a view control: ${revealed > 0 ? `${revealed} control(s) revealed` : 'its own state moved'}`,
+    };
   }
   return {
     ok: false,

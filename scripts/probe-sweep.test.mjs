@@ -221,6 +221,25 @@ describe('a move read back', () => {
     expect(readBack({ before: same, after: same, answered: [], moved: true }).ok).toBe(false);
   });
 
+  it('passes a view control by its own state or the view it opened, and only a view control', () => {
+    const same = { gain: 0 };
+    expect(readBack({ before: same, after: same, moved: true, local: true }).ok).toBe(true);
+    expect(readBack({ before: same, after: same, revealed: 12, local: true }).why).toMatch(
+      /12 control/,
+    );
+    expect(readBack({ before: same, after: same, moved: false, local: true }).ok).toBe(false);
+    // ⚠ A control that names a stored value is judged by it, view or not.
+    expect(
+      readBack({
+        param: { id: 'gain', min: 0, max: 1 },
+        before: same,
+        after: same,
+        moved: true,
+        local: true,
+      }).ok,
+    ).toBe(false);
+  });
+
   it('names what changed', () => {
     expect(changedIds({ a: 1, b: 2 }, { a: 1, b: 3 })).toEqual(['b']);
     expect(changedIds(null, { a: 1 })).toEqual([]);
