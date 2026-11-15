@@ -8352,11 +8352,9 @@
     "open": "開",
     "closed": "閉",
     "detector": "検出レベル",
-    "input": "入力レベル",
     "readouts": "現在のゲート",
     "in": "入力",
     "out": "出力",
-    "taking": "減衰量",
     "keyBand": "音に重ねたサイドチェインフィルターの帯域",
     "detail": "ゲートの詳細",
     "groups": {

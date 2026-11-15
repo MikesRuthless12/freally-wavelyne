@@ -8392,11 +8392,9 @@
     "open": "Aberto",
     "closed": "Fechado",
     "detector": "Nível do detector",
-    "input": "Nível de entrada",
     "readouts": "O gate agora",
     "in": "Entrada",
     "out": "Saída",
-    "taking": "Redução",
     "keyBand": "A banda do filtro de sidechain sobre o som",
     "detail": "Detalhes do gate",
     "groups": {

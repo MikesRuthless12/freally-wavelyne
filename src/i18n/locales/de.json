@@ -8372,11 +8372,9 @@
     "open": "Offen",
     "closed": "Geschlossen",
     "detector": "Detektorpegel",
-    "input": "Eingangspegel",
     "readouts": "Das Gate jetzt",
     "in": "Ein",
     "out": "Aus",
-    "taking": "Absenkung",
     "keyBand": "Das Band des Sidechain-Filters über dem Signal",
     "detail": "Gate-Details",
     "groups": {

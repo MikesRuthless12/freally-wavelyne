@@ -8372,11 +8372,9 @@
     "open": "Open",
     "closed": "Closed",
     "detector": "Detector level",
-    "input": "Level in",
     "readouts": "The gate now",
     "in": "In",
     "out": "Out",
-    "taking": "Taking",
     "keyBand": "The sidechain filter's band over the sound",
     "detail": "Gate detail",
     "groups": {

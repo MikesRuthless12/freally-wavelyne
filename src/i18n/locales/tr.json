@@ -8372,11 +8372,9 @@
     "open": "Açık",
     "closed": "Kapalı",
     "detector": "Algılayıcı seviyesi",
-    "input": "Giriş seviyesi",
     "readouts": "Gate şu an",
     "in": "Giriş",
     "out": "Çıkış",
-    "taking": "Azaltma",
     "keyBand": "Sidechain filtresinin bandı sesin üzerinde",
     "detail": "Gate ayrıntıları",
     "groups": {

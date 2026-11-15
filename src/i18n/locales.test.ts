@@ -54,6 +54,9 @@ const SCORE_NOT_A_CATALOGUE = 'left-out.json';
  * is how a locale gate stops finding anything.
  */
 const PRESERVED = new Set<string>([
+  // ⛔ Wavelyne Shaper's slot line is only its three names joined by middle dots
+  // (`{{name}} · {{lane}} · {{band}}`): nothing in it is a word to translate.
+  'shaperFace.slotHolds',
   // ── The Factory Expansion shelves ───────────────────────────────
   //
   // ⛔ **These are PACK NAMES, not category names**, and that is the whole
@@ -281,6 +284,72 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // *Phaser* is the effect's own name in these languages, as their producers write it on a
   // stompbox and in a DAW.
   'm13cFaces.stutter.lanes.phaser': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  // ── Wavelyne Shaper's face (TASK-654, review of M12–M14's gates) ───────────────────────
+  //
+  // Each of these is the word that language's producers use on a panel: the same word
+  // (*Filter*, *Volume*, *Triangle*, *Centre*) or the studio loanword (*Drive*, *Crush*,
+  // *Cutoff*, *Send*, *Return*, *Feedback*, *Gain*, *Slot*, *Timing*), kept by its translator;
+  // `{{hz}} Hz` keeps the unit symbol where that script writes Hz.
+  'shaperFace.automation.cycles': ['fr'],
+  'shaperFace.band': ['de', 'nl'],
+  'shaperFace.kinds.crush': [
+    'de',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+  ],
+  'shaperFace.kinds.drive': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pt-BR', 'tr', 'vi'],
+  'shaperFace.kinds.filter': ['de', 'id', 'nl'],
+  'shaperFace.kinds.pan': ['id', 'it', 'pt-BR', 'tr', 'vi'],
+  'shaperFace.kinds.reverb': ['es', 'pt-BR', 'tr'],
+  'shaperFace.kinds.volume': ['fr', 'id', 'it', 'nl', 'pt-BR'],
+  'shaperFace.lane': ['nl'],
+  'shaperFace.lanes.combA': ['fr'],
+  'shaperFace.lanes.combB': ['de', 'it', 'nl'],
+  'shaperFace.lanes.crushA': ['de', 'es', 'fr', 'nl', 'pt-BR'],
+  'shaperFace.lanes.crushB': ['de', 'nl'],
+  'shaperFace.lanes.driveA': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pt-BR', 'tr', 'vi'],
+  'shaperFace.lanes.filterA': ['de', 'id', 'nl'],
+  'shaperFace.lanes.noiseA': ['id'],
+  'shaperFace.lanes.reverbA': ['de', 'nl'],
+  'shaperFace.lanes.reverbB': ['de', 'nl'],
+  'shaperFace.lanes.volumeA': ['fr', 'id', 'nl'],
+  'shaperFace.live.cutoff': ['de', 'id', 'nl'],
+  'shaperFace.live.gain': ['fr', 'id', 'nl'],
+  'shaperFace.live.hit': ['pl'],
+  'shaperFace.live.pan': ['id', 'it', 'pt-BR', 'tr', 'vi'],
+  'shaperFace.live.slot': ['de', 'id', 'it', 'pl', 'pt-BR'],
+  'shaperFace.segments.sCurve': ['nl'],
+  'shaperFace.shapes.triangle': ['fr'],
+  'shaperFace.slotEditing': ['de', 'id', 'it', 'pl', 'pt-BR'],
+  'shaperFace.tabs.follower': ['de', 'it'],
+  'shaperFace.tabs.timing': ['de', 'nl'],
+  'shaperFace.tabs.triggers': ['nl'],
+  'shaperFace.tapped': [
+    'de',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'tr',
+    'vi',
+    'zh-CN',
+  ],
+  'shaperFace.tools.point': ['fr'],
   // ── Wavelyne Wavetable's face (TASK-674) ───────────────────────────────────────────────
   //
   // The synth panel's own words where a producer reads them in English in the languages named

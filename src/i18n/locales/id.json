@@ -8352,11 +8352,9 @@
     "open": "Terbuka",
     "closed": "Tertutup",
     "detector": "Level detektor",
-    "input": "Level masuk",
     "readouts": "Gate saat ini",
     "in": "Masuk",
     "out": "Keluar",
-    "taking": "Pengurangan",
     "keyBand": "Pita filter sidechain di atas suara",
     "detail": "Detail gate",
     "groups": {

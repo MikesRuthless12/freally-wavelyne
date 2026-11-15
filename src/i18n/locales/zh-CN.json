@@ -8352,11 +8352,9 @@
     "open": "打开",
     "closed": "关闭",
     "detector": "检测电平",
-    "input": "输入电平",
     "readouts": "噪声门当前状态",
     "in": "输入",
     "out": "输出",
-    "taking": "衰减量",
     "keyBand": "叠加在声音上的侧链滤波频段",
     "detail": "噪声门详情",
     "groups": {

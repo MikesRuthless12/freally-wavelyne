@@ -198,7 +198,8 @@ impl Granular {
             until_next: 0.0,
             amount: 0.0,
             // ⚠ Handscore's `glide_step(rate, 1.0)`, written out.
-            glide: 1.0 - crate::filter::time_coefficient(GLIDE_SECONDS, rate),
+            // ⚠ In `f32`, as this engine is: not `crate::filter::time_coefficient` (an `f64` one).
+            glide: 1.0 - (-1.0 / (GLIDE_SECONDS * rate)).exp(),
             started: false,
             wet: false,
             stale: false,

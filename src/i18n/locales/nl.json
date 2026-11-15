@@ -8372,11 +8372,9 @@
     "open": "Geopend",
     "closed": "Gesloten",
     "detector": "Detectorniveau",
-    "input": "Ingangsniveau",
     "readouts": "De gate nu",
     "in": "Ingang",
     "out": "Uitgang",
-    "taking": "Verzwakking",
     "keyBand": "De band van het sidechainfilter over het geluid",
     "detail": "Gatedetails",
     "groups": {

@@ -8412,11 +8412,9 @@
     "open": "Otwarta",
     "closed": "Zamknięta",
     "detector": "Poziom detektora",
-    "input": "Poziom wejścia",
     "readouts": "Bramka teraz",
     "in": "Wejście",
     "out": "Wyjście",
-    "taking": "Tłumienie",
     "keyBand": "Pasmo filtra sidechaina na tle dźwięku",
     "detail": "Szczegóły bramki",
     "groups": {

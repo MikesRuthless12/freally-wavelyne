@@ -8352,11 +8352,9 @@
     "open": "열림",
     "closed": "닫힘",
     "detector": "검출 레벨",
-    "input": "입력 레벨",
     "readouts": "지금의 게이트",
     "in": "입력",
     "out": "출력",
-    "taking": "감쇠량",
     "keyBand": "소리 위에 겹친 사이드체인 필터 대역",
     "detail": "게이트 세부 설정",
     "groups": {

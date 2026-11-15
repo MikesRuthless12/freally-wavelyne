@@ -8352,11 +8352,9 @@
     "open": "Mở",
     "closed": "Đóng",
     "detector": "Mức bộ phát hiện",
-    "input": "Mức vào",
     "readouts": "Gate lúc này",
     "in": "Vào",
     "out": "Ra",
-    "taking": "Mức giảm",
     "keyBand": "Dải của bộ lọc sidechain trên âm thanh",
     "detail": "Chi tiết gate",
     "groups": {
