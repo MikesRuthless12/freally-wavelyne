@@ -1682,7 +1682,9 @@ function paramFor(ctx, testId) {
       if (at >= 0) return { ...params[at], index: at };
     }
   }
-  // ⚠ Otherwise the longest control id the test id ends with, after a hyphen.
+  // ⚠ Otherwise the longest control id the test id ends with, after a hyphen — never for the
+  // shell's own keys (`device-power` is no device's Power control).
+  if (testId.startsWith('device-')) return null;
   let best = -1;
   for (let at = 0; at < params.length; at += 1) {
     const id = params[at].id;
@@ -2045,7 +2047,8 @@ async function workSelect(ctx, control, depth) {
     const from = markOf(ctx.ears);
     const here = await locate(ctx, control);
     if (here === null) break;
-    await here.selectOption(value, { timeout: 12_000 });
+    // ⚠ By its value alone: a choice labelled "1" is not the option valued "1".
+    await here.selectOption({ value }, { timeout: 12_000 });
     await settle(ctx.ears, from);
     const after = await readValues(ctx, from);
     const own = ownCalls(ctx.ears, from);
@@ -2066,7 +2069,7 @@ async function workSelect(ctx, control, depth) {
   }
   const back = await locate(ctx, control);
   if (back !== null && options.includes(original))
-    await back.selectOption(original).catch(() => {});
+    await back.selectOption({ value: original }).catch(() => {});
   await pause(150);
   await restoreValues(ctx, start, changedIds(start, await readValues(ctx)));
   return note(
@@ -3077,7 +3080,7 @@ async function presetFlow(ctx, spec, { F, presetsId, face }) {
         : ((await dropdownOptions(ctx, element)).values ?? []);
     for (const value of values.filter((each) => each !== '' && each !== '0').slice(0, 3)) {
       chosen = value;
-      if (tag === 'SELECT') await element.selectOption(value);
+      if (tag === 'SELECT') await element.selectOption({ value });
       else await dropdownChoose(ctx, element, value);
       after = await landed();
       if (changedIds(before, after).length > 0) break;
