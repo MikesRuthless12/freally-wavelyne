@@ -24,6 +24,9 @@
 // a Tauri command is how you find out what the front end asked for.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+// ⛔⛔ Wavelyne Echo Reverb's face — its network's wiring and Hold to freeze, played and never
+// recorded, TASK-654.
+mod echo_reverb_face;
 // ⛔⛔ The Final check window's commands — Phase M6, TASK-417–419, TASK-422.
 mod finalcheck;
 // ⛔⛔ Wavelyne Grain Layers — its layers' files, its budget, its embedding and presets, TASK-466.
@@ -14963,6 +14966,9 @@ fn main() {
             lowend_pair::factory_apply,
             lowend_pair::pair_apply_preset,
             lowend_pair::sub_view,
+            // ⛔ TASK-654: Wavelyne Echo Reverb's network, and Hold to freeze (never recorded).
+            echo_reverb_face::echo_reverb_view,
+            echo_reverb_face::echo_reverb_hold,
             // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
             storm::storm_view,
             storm::storm_set_map,

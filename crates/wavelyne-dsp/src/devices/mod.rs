@@ -51,6 +51,9 @@ pub use dynamics::bus_compressor_reading;
 pub use dynamics::compressor_face;
 /// ⛔ `Wavelyne Echo Reverb` — a network of long lines in twenty-two wirings (TASK-651).
 mod echo_reverb;
+/// ⛔ What Wavelyne Echo Reverb's face reads: its readings' places and its network's wiring
+/// (TASK-654) — `wavelyne_app::echoreverbview` reads by these.
+pub use echo_reverb::face as echo_reverb_face;
 /// ⛔ The one gain computer — the strip's own compressor (TASK-423) is built on
 /// it too, so there is never a second knee.
 pub(crate) use dynamics::gain_reduction_db;

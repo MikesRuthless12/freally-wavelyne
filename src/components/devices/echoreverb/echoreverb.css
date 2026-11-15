@@ -1,0 +1,191 @@
+/*
+ * ⛔ Wavelyne Echo Reverb's face — TASK-654. THE LAYOUT PASS's look (direction C, Hardware
+ * Modern): the head's choices and switches, the main knobs large, the live figures in a display
+ * strip, the network in a recessed display window, the detail behind the kit's tab rail.
+ * ⚠ The network's picture runs as the signal does, left to right, in every language (a picture's
+ * axis, as the roll's time axis); everything else is logical, so Arabic reads right to left.
+ * ⛔ A side is told by shape (filled, hollow) and a stage left apart by a dash, never by colour
+ * alone. ⛔ Every colour is a theme's token; no cursor is named (the arrow and the hand are the
+ * fleet's); nothing moves, so reduced motion has nothing to stop.
+ */
+.wavelyne-echoreverb-face {
+  display: grid;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-echoreverb-head,
+.wavelyne-echoreverb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.wavelyne-echoreverb-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-echoreverb-delay {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.wavelyne-echoreverb-timing {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+}
+
+.wavelyne-echoreverb-switch {
+  align-items: center;
+}
+
+/* ⛔ The hold engaged: the latched cap's look while the hand is on it, the pointer over it or not. */
+.wavelyne-echoreverb-hold[data-held='true'] > .wavelyne-kit-cap,
+.wavelyne-echoreverb-hold[data-held='true'] > .wavelyne-kit-cap:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  background: var(--color-cap-latched);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-echoreverb-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wavelyne-echoreverb-figures {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.wavelyne-echoreverb-network {
+  display: grid;
+  gap: 4px;
+  inline-size: min(100%, 400px);
+  margin: 0;
+}
+
+.wavelyne-echoreverb-network > svg {
+  direction: ltr;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: auto;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+/* Each line, its length a share of the Delay. */
+.wavelyne-echoreverb-bar {
+  stroke: var(--color-display-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* A hand-over before the mix: the sides swapping, a ring of four. */
+.wavelyne-echoreverb-link {
+  fill: none;
+  stroke: var(--color-display-label);
+  stroke-width: 1.25;
+}
+
+/* Fed and heard: the left side filled, the right hollow. */
+.wavelyne-echoreverb-mark {
+  fill: var(--color-display-ink);
+  stroke: var(--color-display-ink);
+  stroke-width: 1;
+}
+
+.wavelyne-echoreverb-mark[data-side='right'] {
+  fill: none;
+  stroke-width: 1.25;
+}
+
+/* A mixing stage: solid as it turns, dashed while it leaves its lines apart. */
+.wavelyne-echoreverb-stage {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 1.5;
+}
+
+.wavelyne-echoreverb-stage[data-apart='true'] {
+  stroke: var(--color-display-label);
+  stroke-dasharray: 2 2;
+}
+
+/* Each four lines' energy: a well, filled from the bottom. */
+.wavelyne-echoreverb-well {
+  fill: none;
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+}
+
+.wavelyne-echoreverb-fill {
+  fill: var(--color-display-ink);
+}
+
+.wavelyne-echoreverb-said,
+.wavelyne-echoreverb-note {
+  margin: 0;
+  max-inline-size: 40em;
+  color: var(--color-text-2);
+  font-size: 12px;
+}
+
+.wavelyne-echoreverb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-2);
+  font-size: 12px;
+  list-style: none;
+}
+
+.wavelyne-echoreverb-legend > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* A legend's mark in a chip of the display it stands for. */
+.wavelyne-echoreverb-key {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 3px;
+  background: var(--color-display-bg);
+}
+
+/* ⛔ The detail: the kit's tab rail down the start side, the chosen section beside it. */
+.wavelyne-echoreverb-rail {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.wavelyne-echoreverb-section {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}

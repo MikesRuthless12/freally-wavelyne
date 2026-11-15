@@ -66,6 +66,7 @@ import { ChordTriggerFace } from './chordtrigger/ChordTriggerFace';
 import { GlideFace } from './GlideFace';
 import { GrooveFace } from './GrooveFace';
 import { GrainLayersFace } from './grainlayers/GrainLayersFace';
+import { EchoReverbFace } from './echoreverb';
 import { SirenFace } from './SirenFace';
 import { StormFace } from './StormFace';
 import { SAMPLERS } from './samplers';
@@ -621,6 +622,12 @@ function DeviceFace({
     case 'grain_layers':
       return (
         <GrainLayersFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    // ⛔ TASK-654 — Wavelyne Echo Reverb: every control drawn by the face (the panel's grid stands
+    // aside), its readings and its network live, and a hold-to-freeze that writes nothing.
+    case 'echo_reverb':
+      return (
+        <EchoReverbFace track={track} device={device} params={panel.params} onParam={onParam} />
       );
     // ⛔ TASK-461, TASK-463 — Wavelyne Siren's sounds, alarm pattern, sequence and matrix.
     case 'siren':
