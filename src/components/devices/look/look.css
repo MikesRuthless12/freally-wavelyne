@@ -1,0 +1,786 @@
+/*
+ * ⛔⛔ **THE LOOK** — TASK-679C (the owner, 2026-11-14: *"i want my plugins to look "REALLY
+ * GOOD" like Ableton's and FL Studio's not bad looking"*). Direction C · Hardware Modern
+ * (`design-system/freally-wavelyne/MASTER.md`): a matte chassis, a recessed screen, the fleet's
+ * knob, engraved group titles, mono readouts in display windows.
+ *
+ * ⚠ **The look's one grid**: every gap a `--space-*`; a cell's column by its size (a main knob
+ * 5.5rem, a detail knob 4.5rem, a card's 3.5rem); a name row of one height across a row of
+ * cells, so every control below it sits on one line. Every colour a token: the family's accent
+ * (`--look-accent`, from `--family-*`) is the picture's ink and the panel's top edge — never a
+ * control's (the knobs keep the fleet's green, the toggles their four looks).
+ */
+
+/* ── The family's accent ────────────────────────────────────────────────── */
+
+.wavelyne-look-face,
+.wavelyne-look-screen,
+.wavelyne-device-card {
+  --look-accent: var(--family-utility);
+}
+
+.wavelyne-look-face[data-family='space'],
+.wavelyne-look-screen[data-family='space'],
+.wavelyne-device-card[data-family='space'] {
+  --look-accent: var(--family-space);
+}
+
+.wavelyne-look-face[data-family='time'],
+.wavelyne-look-screen[data-family='time'],
+.wavelyne-device-card[data-family='time'] {
+  --look-accent: var(--family-time);
+}
+
+.wavelyne-look-face[data-family='dynamics'],
+.wavelyne-look-screen[data-family='dynamics'],
+.wavelyne-device-card[data-family='dynamics'] {
+  --look-accent: var(--family-dynamics);
+}
+
+.wavelyne-look-face[data-family='tone'],
+.wavelyne-look-screen[data-family='tone'],
+.wavelyne-device-card[data-family='tone'] {
+  --look-accent: var(--family-tone);
+}
+
+.wavelyne-look-face[data-family='colour'],
+.wavelyne-look-screen[data-family='colour'],
+.wavelyne-device-card[data-family='colour'] {
+  --look-accent: var(--family-colour);
+}
+
+.wavelyne-look-face[data-family='motion'],
+.wavelyne-look-screen[data-family='motion'],
+.wavelyne-device-card[data-family='motion'] {
+  --look-accent: var(--family-motion);
+}
+
+.wavelyne-look-face[data-family='instrument'],
+.wavelyne-look-screen[data-family='instrument'],
+.wavelyne-device-card[data-family='instrument'] {
+  --look-accent: var(--family-instrument);
+}
+
+.wavelyne-look-face[data-family='note'],
+.wavelyne-look-screen[data-family='note'],
+.wavelyne-device-card[data-family='note'] {
+  --look-accent: var(--family-note);
+}
+
+/* ── The panel a look face is drawn in: one chassis, its family on its top edge ── */
+
+/* ⚠ The face IS the panel's body (`DevicePanel`'s `own`), so the body gives up its padding and
+   the panel wears the chassis — groups split by rules, never a box in a box (MASTER § 3, 5). */
+.wavelyne-device:has(> .wavelyne-device-body > .wavelyne-look-face) {
+  border-color: var(--color-ctl-line);
+  border-block-start: 2px solid var(--look-panel-accent, var(--color-ctl-line));
+  background: var(--kit-chassis);
+  background-image: var(--kit-brush);
+  box-shadow: var(--kit-raise);
+}
+
+.wavelyne-device:has(.wavelyne-look-face[data-family='space']) {
+  --look-panel-accent: var(--family-space);
+}
+
+.wavelyne-device:has(.wavelyne-look-face[data-family='time']) {
+  --look-panel-accent: var(--family-time);
+}
+
+.wavelyne-device-body:has(> .wavelyne-look-face) {
+  padding: 0;
+}
+
+/* ── The face ───────────────────────────────────────────────────────────── */
+
+.wavelyne-look-face {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inline-size: 54rem;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding: var(--space-4);
+}
+
+/* The head: what the device is at the start, its switches at the end. */
+.wavelyne-look-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.wavelyne-look-head-start,
+.wavelyne-look-head-end {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.wavelyne-look-head .wavelyne-look-cell[data-kind='dropdown'] .wavelyne-kit-selwin {
+  min-inline-size: 12rem;
+}
+
+/* ── A cell: its name, its control, its value ───────────────────────────── */
+
+.wavelyne-look-cell {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.wavelyne-look-cell[data-kind='knob'][data-size='main'] {
+  inline-size: 5.5rem;
+}
+
+.wavelyne-look-cell[data-kind='knob'][data-size='detail'],
+.wavelyne-look-cell[data-kind='toggle'][data-size='detail'] {
+  inline-size: 4.5rem;
+}
+
+.wavelyne-look-cell[data-kind='knob'][data-size='card'] {
+  inline-size: 3.5rem;
+}
+
+.wavelyne-look-cell[data-kind='segmented'],
+.wavelyne-look-cell[data-kind='dropdown'] {
+  align-items: flex-start;
+}
+
+/* ⛔ The name row: one height across a row of cells, the name at its foot. */
+.wavelyne-look-label {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 30px;
+}
+
+.wavelyne-look-cell[data-kind='segmented'] .wavelyne-look-label,
+.wavelyne-look-cell[data-kind='dropdown'] .wavelyne-look-label {
+  justify-content: flex-start;
+}
+
+.wavelyne-look-cell[data-size='card'] .wavelyne-look-label {
+  min-block-size: 15px;
+}
+
+/* ⛔ A control's name: the control type — 12 px, Title Case, never under the control. */
+.wavelyne-look-name {
+  display: -webkit-box;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--color-text-2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 0 var(--kit-lit-edge);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.wavelyne-look-cell[data-size='card'] .wavelyne-look-name {
+  -webkit-line-clamp: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+/* ⛔ The value in its window: the mono readout, recessed, the display's ink. */
+.wavelyne-look-cell .wavelyne-knob-readout,
+.wavelyne-look-value {
+  box-sizing: border-box;
+  min-inline-size: 4.5em;
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 2px var(--space-1);
+  border-radius: 4px;
+  background: var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+  color: var(--color-display-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-shadow: var(--kit-display-glow);
+  white-space: nowrap;
+}
+
+.wavelyne-look-cell[data-size='card'] .wavelyne-knob-readout {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+/* ⚠ Synced, the division sits where the knob was, the time the engine reads under it. */
+.wavelyne-look-synced {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-block-size: 56px;
+  inline-size: 100%;
+}
+
+.wavelyne-look-cell[data-size='card'] .wavelyne-look-synced {
+  min-block-size: 34px;
+}
+
+.wavelyne-look-synced .wavelyne-kit-selwin {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* ── The main row ───────────────────────────────────────────────────────── */
+
+.wavelyne-look-main {
+  display: flex;
+  justify-content: space-evenly;
+  gap: var(--space-4);
+  padding-block: var(--space-1);
+}
+
+/* ── The screen ─────────────────────────────────────────────────────────── */
+
+.wavelyne-look-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-look-screen[data-size='card'] {
+  border-radius: 7px;
+}
+
+.wavelyne-look-screen-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: 28px;
+  padding: var(--space-1) var(--space-3);
+  border-block-end: 1px solid color-mix(in srgb, var(--color-display-label) 22%, transparent);
+}
+
+.wavelyne-look-screen-title {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-display-label);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wavelyne-look-screen-led {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--look-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--look-accent) var(--look-glow), transparent);
+}
+
+.wavelyne-look-screen-frozen {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-display-ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: var(--kit-display-glow);
+}
+
+.wavelyne-look-screen-frozen::before {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: var(--kit-led-glow);
+}
+
+.wavelyne-look-readouts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  margin-inline-start: auto;
+  min-inline-size: 0;
+}
+
+.wavelyne-look-readout {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.wavelyne-look-readout dt {
+  color: var(--color-display-label);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wavelyne-look-readout dd {
+  min-inline-size: 5.5em;
+  margin: 0;
+  color: var(--color-display-ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  text-shadow: var(--kit-display-glow);
+  white-space: nowrap;
+}
+
+/* The bands' key: a swatch drawn as each band is drawn, and its word. */
+.wavelyne-look-legend {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-display-label);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wavelyne-look-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-look-swatch {
+  inline-size: 16px;
+  block-size: 8px;
+}
+
+.wavelyne-look-swatch line {
+  stroke: var(--look-accent);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.wavelyne-look-swatch[data-band='low'] line {
+  stroke-opacity: 0.38;
+  stroke-width: 6;
+}
+
+.wavelyne-look-swatch[data-band='high'] line {
+  stroke-dasharray: 3 2;
+  stroke-width: 2;
+}
+
+/* ── The plot ───────────────────────────────────────────────────────────── */
+
+.wavelyne-look-plot {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  box-sizing: border-box;
+}
+
+.wavelyne-look-screen[data-size='card'] .wavelyne-look-plot {
+  padding: var(--space-1);
+}
+
+.wavelyne-look-screen[data-frozen='true'] .wavelyne-look-plot {
+  opacity: 0.5;
+}
+
+.wavelyne-look-grid line {
+  stroke: var(--color-display-label);
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.2;
+  stroke-width: 1;
+}
+
+.wavelyne-look-grid line[data-zero='true'] {
+  stroke-dasharray: none;
+  stroke-opacity: 0.3;
+}
+
+.wavelyne-look-grid-text,
+.wavelyne-look-ruler-text,
+.wavelyne-look-span-text {
+  fill: var(--color-display-label);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-look-zone {
+  fill: var(--look-accent);
+  fill-opacity: 0.06;
+}
+
+.wavelyne-look-split {
+  stroke: var(--color-display-label);
+  stroke-dasharray: 3 3;
+  stroke-opacity: 0.45;
+}
+
+.wavelyne-look-zone-text {
+  fill: var(--color-display-label);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ⛔ The bands: the low a soft fill, the middle filled and lined, the high a dashed line. */
+.wavelyne-look-band-fill {
+  fill: var(--look-accent);
+  fill-opacity: 0.3;
+}
+
+.wavelyne-look-band[data-band='low'] .wavelyne-look-band-fill {
+  fill-opacity: 0.16;
+}
+
+.wavelyne-look-band-line {
+  fill: none;
+  stroke: var(--look-accent);
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--look-accent) var(--look-glow), transparent));
+}
+
+.wavelyne-look-band[data-band='high'] .wavelyne-look-band-line {
+  stroke-dasharray: 4 3;
+  stroke-width: 1.25;
+}
+
+.wavelyne-look-tap {
+  stroke: var(--look-accent);
+  stroke-opacity: 0.85;
+  stroke-width: 1.25;
+}
+
+.wavelyne-look-tap-head {
+  fill: var(--look-accent);
+  stroke: var(--look-accent);
+  stroke-width: 1.25;
+}
+
+/* ⚠ The right's walls hollow, the left's filled: the side told by shape, not colour. */
+.wavelyne-look-tap-head[data-side='1'] {
+  fill: var(--color-display-bg);
+}
+
+.wavelyne-look-marker line {
+  stroke: var(--color-display-ink);
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+}
+
+.wavelyne-look-marker-text {
+  fill: var(--color-display-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wavelyne-look-ruler-base {
+  stroke: var(--color-display-label);
+  stroke-opacity: 0.45;
+}
+
+.wavelyne-look-ruler-tick {
+  stroke: var(--color-display-label);
+  stroke-opacity: 0.6;
+}
+
+.wavelyne-look-meter-well {
+  fill: var(--color-display-label);
+  fill-opacity: 0.14;
+}
+
+.wavelyne-look-meter-fill {
+  fill: var(--color-display-ink);
+}
+
+.wavelyne-look-waiting {
+  fill: var(--color-display-label);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.wavelyne-look-centre {
+  stroke: var(--color-display-label);
+  stroke-opacity: 0.45;
+}
+
+.wavelyne-look-beat {
+  stroke: var(--color-display-label);
+  stroke-opacity: 0.1;
+}
+
+.wavelyne-look-beat[data-bar='true'] {
+  stroke-opacity: 0.24;
+}
+
+/* ⛔ An echo's three bands: its root the low, its tip the high — the filter shows as the tip. */
+.wavelyne-look-echo {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--look-accent) var(--look-glow), transparent));
+}
+
+.wavelyne-look-echo-part {
+  fill: var(--look-accent);
+}
+
+.wavelyne-look-echo-part[data-band='low'] {
+  fill-opacity: 0.38;
+}
+
+.wavelyne-look-echo-part[data-band='mid'] {
+  fill-opacity: 0.7;
+}
+
+.wavelyne-look-line-now {
+  fill: var(--color-display-ink);
+}
+
+/* ── The detail ─────────────────────────────────────────────────────────── */
+
+.wavelyne-look-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-look-sections > .wavelyne-kit-tabs {
+  align-self: flex-start;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.wavelyne-look-section {
+  min-block-size: 8.5rem;
+  padding: var(--space-3);
+  border-radius: 7px;
+  background: var(--kit-chassis-2);
+  box-shadow: inset 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-look-section-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  row-gap: var(--space-3);
+}
+
+.wavelyne-look-cluster-slot {
+  display: flex;
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+/* ⛔ Groups split by rules: 1 px, with the lit edge beside it. */
+.wavelyne-look-rule {
+  flex: none;
+  inline-size: 1px;
+  margin-inline: var(--space-3);
+  background: var(--color-ctl-line);
+  box-shadow: 1px 0 0 var(--kit-lit-edge);
+}
+
+.wavelyne-look-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.wavelyne-look-cluster-title,
+.wavelyne-look-units-name {
+  color: var(--color-text-2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-shadow: 0 1px 0 var(--kit-lit-edge);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wavelyne-look-cluster-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-1);
+}
+
+.wavelyne-look-units {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.wavelyne-look-units-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* ── The card: the face in small ────────────────────────────────────────── */
+
+/* ⛔⛔ **One height per row of cards** (TASK-679C): every card the same, its foot on its floor.
+   ⚠ Collapsed, a rack keeps names and order only, so a card is as tall as what it still shows. */
+.wavelyne-device-card {
+  box-sizing: border-box;
+  block-size: var(--device-card-h);
+  align-self: flex-start;
+}
+
+.wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-card {
+  block-size: auto;
+}
+
+/* ⛔ The family's accent on the card's top edge, its head tinted with it. */
+.wavelyne-device-card[data-family] {
+  border-block-start: 2px solid var(--look-accent);
+}
+
+.wavelyne-device-card[data-family] .wavelyne-device-card-head {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--look-accent) 14%, var(--color-surface-2)),
+    var(--color-surface-2)
+  );
+}
+
+/* ⚠ The power key's own LED is the card's dot: the painted one beside it would be a second. */
+.wavelyne-device-card-head::before {
+  content: none;
+}
+
+.wavelyne-device-card-head {
+  box-sizing: border-box;
+  min-block-size: 38px;
+}
+
+.wavelyne-device-card-head .wavelyne-device-name {
+  font-size: 13px;
+}
+
+.wavelyne-device-card-body {
+  gap: var(--space-2);
+}
+
+.wavelyne-device-card-picture {
+  flex: none;
+}
+
+/* ⚠ A card's cells sit in one row of one height (the look's grid), centred. */
+.wavelyne-device-card-knobs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-1);
+}
+
+/* ⛔ The foot: the badge and the latency at its start, the acts at its end, on the card's floor. */
+.wavelyne-device-card-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin-block-start: auto;
+  padding-block-start: var(--space-1);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-device-card-foot .wavelyne-device-latency {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-device-card-foot .wavelyne-device-card-actions {
+  flex: none;
+  flex-wrap: nowrap;
+  margin-inline-start: auto;
+}
+
+/* ⚠ A hosted plugin's way into its own window stays the card's whole width (THE LAYOUT PASS):
+   its foot wraps, the acts on a row of their own under the latency. */
+.wavelyne-device-card[data-hosted='true'] .wavelyne-device-card-foot {
+  flex-wrap: wrap;
+}
+
+.wavelyne-device-card[data-hosted='true']
+  .wavelyne-device-card-foot
+  .wavelyne-device-card-actions {
+  flex-wrap: wrap;
+  inline-size: 100%;
+  margin-inline-start: 0;
+}
+
+/* ⛔ The card's name, and the preset it put on under it. */
+.wavelyne-device-titles {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.wavelyne-device-titles .wavelyne-device-preset {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.wavelyne-device-titles .wavelyne-device-preset[data-refused='true'] {
+  color: var(--color-warning);
+}

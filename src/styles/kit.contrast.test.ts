@@ -47,6 +47,21 @@ const PAIRS: readonly (readonly [string, string, number, string])[] = [
   // ring is `--color-primary-ink` (the dark green in light), and that is what
   // tells it from an unlit one — with its word beside it, always.
   ['--color-primary-ink', '--color-led-off', 3, 'a lit LED’s ring against one unlit'],
+  // ⛔ TASK-679C: a look face's picture is drawn in its family's accent on the display window.
+  ['--family-space', '--color-display-bg', 4.5, 'the space family’s picture and its figures'],
+  ['--family-time', '--color-display-bg', 4.5, 'the time family’s picture and its figures'],
+  ['--family-dynamics', '--color-display-bg', 4.5, 'the dynamics family’s picture and its figures'],
+  ['--family-tone', '--color-display-bg', 4.5, 'the tone family’s picture and its figures'],
+  ['--family-colour', '--color-display-bg', 4.5, 'the colour family’s picture and its figures'],
+  ['--family-motion', '--color-display-bg', 4.5, 'the motion family’s picture and its figures'],
+  [
+    '--family-instrument',
+    '--color-display-bg',
+    4.5,
+    'the instrument family’s picture and its figures',
+  ],
+  ['--family-note', '--color-display-bg', 4.5, 'the note family’s picture and its figures'],
+  ['--family-utility', '--color-display-bg', 4.5, 'the utility family’s picture and its figures'],
 ];
 
 describe('⛔ the layout pass’s pairs (TASK-437B)', () => {
