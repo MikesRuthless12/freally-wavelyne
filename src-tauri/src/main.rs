@@ -24,6 +24,8 @@
 // a Tauri command is how you find out what the front end asked for.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+// ⛔⛔ A shown device's own readings, for its face — TASK-635 (Phase M12's faces).
+mod face_readings;
 // ⛔⛔ The Final check window's commands — Phase M6, TASK-417–419, TASK-422.
 mod finalcheck;
 // ⛔⛔ Wavelyne Grain Layers — its layers' files, its budget, its embedding and presets, TASK-466.
@@ -32,6 +34,8 @@ mod hosting;
 // ⛔⛔ The low-end pair — Wavelyne Sub and Wavelyne Width linked, their factory libraries and
 // Sub's live face, TASK-607, TASK-610–612.
 mod lowend_pair;
+// ⛔⛔ Wavelyne Stutter's face — its bank as a grid and the editor's moves, TASK-654.
+mod m13c_faces;
 // ⛔⛔ The titlebar's performance meter — its worker, its reading and the detail's timing,
 // TASK-638.
 mod perf;
@@ -14963,6 +14967,8 @@ fn main() {
             lowend_pair::factory_apply,
             lowend_pair::pair_apply_preset,
             lowend_pair::sub_view,
+            // ⛔ A shown device's own readings, for its face (TASK-635).
+            face_readings::device_readings,
             // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
             storm::storm_view,
             storm::storm_set_map,
@@ -14976,6 +14982,9 @@ fn main() {
             wave2_siren::siren_presets,
             wave2_siren::siren_preset_apply,
             wave2_siren::dispersion_curve,
+            // ⛔ Wavelyne Stutter's bank and the editor's moves (TASK-654).
+            m13c_faces::stutter_grid,
+            m13c_faces::stutter_edit,
             // ⛔ Wavelyne Grain Layers' layers (TASK-466).
             grain_layers::grain_layers_view,
             grain_layers::grain_layers_pick,

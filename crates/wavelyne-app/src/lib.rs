@@ -59,6 +59,8 @@ pub mod drumpads;
 pub mod editor;
 pub mod exporting;
 pub mod external;
+/// ⛔ A shown device's own readings, for its face — TASK-635 (Phase M12's faces).
+pub mod facereadings;
 /// ⛔ The factory libraries, as a face lists them and puts one onto its device — TASK-612.
 pub mod factory;
 /// ⛔⛔ The Final check window's backend — Phase M6, TASK-417–419: a master for
@@ -81,6 +83,9 @@ pub mod launch;
 pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
 pub mod lyrics;
+/// ⛔ Wavelyne Stutter's bank and the editor's moves, for its face — TASK-654 (Phase M13's
+/// faces: Pitch Delay, Lo-Fi and Stutter).
+pub mod m13cview;
 /// ⛔ The masking radar’s analysis side — TASK-123.
 pub mod masking;
 /// ⛔ A hardware MIDI keyboard, played and recorded — TASK-034.

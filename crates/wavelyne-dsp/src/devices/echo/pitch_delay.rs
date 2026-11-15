@@ -3048,11 +3048,27 @@ mod tests {
         let _ = render(&mut it, &sine(220.0, 0.5, 4_800, GATE_RATE), 480);
         let mut out = [0.0_f32; READINGS];
         assert!(it.readings(&mut out));
-        assert!((out[at::DELAY_MS] - 250.0).abs() < 0.01, "{}", out[at::DELAY_MS]);
-        assert!((out[at::PITCH_ST] + 5.0).abs() < 1e-6, "{}", out[at::PITCH_ST]);
-        assert!((out[at::FEEDBACK] - 40.0).abs() < 1e-4, "{}", out[at::FEEDBACK]);
+        assert!(
+            (out[at::DELAY_MS] - 250.0).abs() < 0.01,
+            "{}",
+            out[at::DELAY_MS]
+        );
+        assert!(
+            (out[at::PITCH_ST] + 5.0).abs() < 1e-6,
+            "{}",
+            out[at::PITCH_ST]
+        );
+        assert!(
+            (out[at::FEEDBACK] - 40.0).abs() < 1e-4,
+            "{}",
+            out[at::FEEDBACK]
+        );
         assert!((out[at::MORPH_X] - 25.0).abs() < 1e-6);
-        assert!((out[at::SPLICE_MS] - 500.0).abs() < 0.01, "{}", out[at::SPLICE_MS]);
+        assert!(
+            (out[at::SPLICE_MS] - 500.0).abs() < 0.01,
+            "{}",
+            out[at::SPLICE_MS]
+        );
         assert!(out[at::VOICES] >= 1.0, "no grain was sounding");
     }
 }

@@ -335,9 +335,17 @@ mod tests {
         };
         let empty = StutterState::default().encode();
         let once = edit(&empty, randomise);
-        assert_eq!(once, edit(&empty, randomise), "the same block, the same answer");
+        assert_eq!(
+            once,
+            edit(&empty, randomise),
+            "the same block, the same answer"
+        );
         let twice = edit(&once, randomise);
-        assert_ne!(grid(&once).on[0], grid(&twice).on[0], "the next press moves on");
+        assert_ne!(
+            grid(&once).on[0],
+            grid(&twice).on[0],
+            "the next press moves on"
+        );
         let lanes = grid(&once).on[0].iter().filter(|mask| **mask != 0).count();
         assert!((1..=2).contains(&lanes), "{lanes} lanes painted");
 
@@ -360,7 +368,13 @@ mod tests {
         }]);
         assert!(!same(&empty, &painted));
         assert!(same(
-            &edit(&[], Edit::Clear { pattern: 0, lane: 4 }),
+            &edit(
+                &[],
+                Edit::Clear {
+                    pattern: 0,
+                    lane: 4
+                }
+            ),
             &[]
         ));
     }

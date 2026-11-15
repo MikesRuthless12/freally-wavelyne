@@ -3912,9 +3912,17 @@ mod tests {
         let mut out = [0.0_f32; READINGS];
         assert!(it.readings(&mut out));
         // ⛔ A module that moves reads its movement now; one that does not reads nothing.
-        assert!(out[at::GRIT] != 0.0 && out[at::GRIT].abs() <= 1.0, "{}", out[at::GRIT]);
+        assert!(
+            out[at::GRIT] != 0.0 && out[at::GRIT].abs() <= 1.0,
+            "{}",
+            out[at::GRIT]
+        );
         assert!(out[at::CRUSH].abs() < 1e-9, "{}", out[at::CRUSH]);
-        assert!((out[at::PLATTER] - 1.0).abs() < 1e-6, "{}", out[at::PLATTER]);
+        assert!(
+            (out[at::PLATTER] - 1.0).abs() < 1e-6,
+            "{}",
+            out[at::PLATTER]
+        );
         assert!(
             out[at::HEAD] != 0.0 && out[at::HEAD].abs() <= 1.0,
             "{}",
