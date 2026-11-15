@@ -1,6 +1,6 @@
 //! ⛔ **Wavelyne Wavetable's tables, made off the audio thread through the crate's one FFT.**
 //!
-//! - [`Fft`] hands `crate::fft::transform` to the engine's table builder
+//! - [`Fft`] hands the crate's FFT (`crate::fft::Plan`, planned once) to the engine's table builder
 //!   (`wavelyne_wavetable::table::Fourier`) — the engine sits below this crate and keeps no FFT
 //!   of its own (*never two of the same*).
 //! - [`factory`] builds the factory tables and the sub's shapes **once per process** and shares
@@ -20,17 +20,30 @@ use wavelyne_wavetable::table::{self, edit, factory as recipes, Fourier, Wavetab
 use crate::complex::Complex;
 use crate::sample::SampleData;
 
-/// ⛔ The crate's FFT, as the engine's table builder takes it.
+/// ⛔ The crate's FFT, as the engine's table builder takes it — planned (TASK-675).
+///
+/// ▶ **On [`crate::fft::Plan`], its tables worked out once** and held, grown to the longest
+/// length asked for (a plan reads any shorter power of two with a stride), so a table's hundreds
+/// of transforms — ten levels a frame, a forward one a frame of a file — never work their
+/// twiddles out again. Every `Fft` lives off the audio thread (it builds tables), so planning
+/// here allocates nowhere the audio thread runs. The plan agrees with `crate::fft::transform`
+/// to rounding (`the_plan_and_the_transform_agree`).
 #[derive(Debug, Default)]
 pub struct Fft {
     /// The transform's working buffer, grown to the longest length asked for.
     buffer: Vec<Complex>,
+    /// The plan, as long as the longest transform asked for.
+    plan: crate::fft::Plan,
 }
 
 impl Fft {
-    /// Run `crate::fft::transform` over `re`/`im`, conjugating around it for the inverse.
+    /// Run the planned forward transform over `re`/`im`, conjugating around it for the inverse
+    /// (unscaled, as the engine's `Fourier` takes it).
     fn run(&mut self, re: &mut [f64], im: &mut [f64], inverse: bool) {
         let len = re.len().min(im.len());
+        if len > self.plan.size() {
+            self.plan = crate::fft::Plan::new(len);
+        }
         self.buffer.clear();
         let sign = if inverse { -1.0 } else { 1.0 };
         self.buffer.extend(
@@ -39,7 +52,7 @@ impl Fft {
                 .take(len)
                 .map(|(r, i)| Complex::new(*r, sign * i)),
         );
-        crate::fft::transform(&mut self.buffer);
+        self.plan.forward(&mut self.buffer);
         for ((r, i), value) in re.iter_mut().zip(im.iter_mut()).zip(&self.buffer) {
             *r = value.re;
             *i = sign * value.im;
@@ -133,6 +146,91 @@ mod tests {
         let mut im = vec![0.0; 64];
         fft.forward(&mut re, &mut im);
         assert!((im[1] + 32.0).abs() < 1e-9, "{}", im[1]);
+    }
+
+    /// The engine's builder on the unplanned `crate::fft::transform` — what [`Fft`] was before
+    /// TASK-675 — to hold the planned one to.
+    #[derive(Default)]
+    struct Unplanned(Vec<Complex>);
+
+    impl Fourier for Unplanned {
+        fn forward(&mut self, re: &mut [f64], im: &mut [f64]) {
+            self.0.clear();
+            self.0
+                .extend(re.iter().zip(im.iter()).map(|(r, i)| Complex::new(*r, *i)));
+            crate::fft::transform(&mut self.0);
+            for ((r, i), value) in re.iter_mut().zip(im.iter_mut()).zip(&self.0) {
+                *r = value.re;
+                *i = value.im;
+            }
+        }
+
+        fn inverse(&mut self, re: &mut [f64], im: &mut [f64]) {
+            self.0.clear();
+            self.0
+                .extend(re.iter().zip(im.iter()).map(|(r, i)| Complex::new(*r, -*i)));
+            crate::fft::transform(&mut self.0);
+            for ((r, i), value) in re.iter_mut().zip(im.iter_mut()).zip(&self.0) {
+                *r = value.re;
+                *i = -value.im;
+            }
+        }
+    }
+
+    /// ⛔ TASK-675: every factory table built through the planned transform is the table the
+    /// unplanned one built, every level of every frame, to the stored samples' own rounding
+    /// (2⁻²² of full scale: a few `f32` steps).
+    #[test]
+    fn a_table_built_through_the_plan_is_the_table_the_transform_built() {
+        for (index, name) in recipes::NAMES.iter().enumerate() {
+            let planned = recipes::make(index, &mut Fft::default()).expect("a table");
+            let unplanned = recipes::make(index, &mut Unplanned::default()).expect("a table");
+            assert_eq!(planned.frames(), unplanned.frames());
+            let mut worst = 0.0_f32;
+            for level in 0..table::LEVELS {
+                let (a, b) = (
+                    planned.level(level).expect("a level"),
+                    unplanned.level(level).expect("a level"),
+                );
+                for frame in 0..planned.frames() {
+                    for (x, y) in a.frame(frame).iter().zip(b.frame(frame)) {
+                        worst = worst.max((x - y).abs());
+                    }
+                }
+            }
+            assert!(worst < 1.0 / 4_194_304.0, "{name}: {worst:e}");
+        }
+    }
+
+    #[test]
+    #[ignore = "a clock-reading measurement, run alone and by hand"]
+    fn what_the_factory_tables_cost_to_build() {
+        // ▶ TASK-675: the factory set, built through the planned transform and the unplanned
+        // one, each the least of three — what a process pays the first time a synth is made.
+        let time = |planned: bool| {
+            (0..3)
+                .map(|_| {
+                    let started = std::time::Instant::now();
+                    for index in 0..recipes::NAMES.len() {
+                        let built = if planned {
+                            recipes::make(index, &mut Fft::default())
+                        } else {
+                            recipes::make(index, &mut Unplanned::default())
+                        };
+                        assert!(built.is_some());
+                    }
+                    started.elapsed()
+                })
+                .min()
+                .unwrap_or_default()
+        };
+        let (unplanned, planned) = (time(false), time(true));
+        eprintln!(
+            "the factory tables: unplanned {:.1} ms, planned {:.1} ms ({:.2}×)",
+            unplanned.as_secs_f64() * 1e3,
+            planned.as_secs_f64() * 1e3,
+            unplanned.as_secs_f64() / planned.as_secs_f64().max(1e-9)
+        );
     }
 
     #[test]
