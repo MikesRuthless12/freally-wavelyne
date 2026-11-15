@@ -1732,8 +1732,8 @@ const stateOf = (locator) =>
     .catch(() => null);
 
 /** ⛔ The fleet cursor over `locator`: the cursor the engine computes there, and the ring's state. */
-async function cursorOver(page, locator) {
-  await locator.hover({ timeout: 3000 }).catch(() => {});
+async function cursorOver(page, locator, wait = 3000) {
+  await locator.hover({ timeout: wait }).catch(() => {});
   await pause(80);
   return locator
     .evaluate(
@@ -1756,7 +1756,7 @@ async function cursorOver(page, locator) {
         };
       },
       undefined,
-      { timeout: 3000 },
+      { timeout: wait },
     )
     .catch(() => null);
 }
@@ -2934,7 +2934,10 @@ async function cursorChecks(ctx, F) {
   for (const control of sample) {
     const element = await locate(ctx, control);
     if (element === null) continue;
-    const over = await cursorOver(ctx.page, element);
+    // ⚠ Once more, longer, on a machine loaded enough to miss the first 3 s.
+    const over =
+      (await cursorOver(ctx.page, element)) ??
+      (await cursorOver(ctx.page, (await locate(ctx, control)) ?? element, 10_000));
     if (over === null) continue;
     const verdict = cursorVerdict(over);
     verdicts.push({ key: control.key, on: over.on, ...verdict });
