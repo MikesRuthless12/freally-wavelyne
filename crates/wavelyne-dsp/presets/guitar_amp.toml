@@ -39,7 +39,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 11.1
+output = 9.7
 
 [[preset]]
 name = "Crunch Amp Warm Clean"
@@ -85,7 +85,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
 master = 0.96
-output = 16.3
+output = 15.2
 
 [[preset]]
 name = "Crunch Amp Funk Clean"
@@ -144,7 +144,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
 master = 0.92
-output = 16.4
+output = 12.1
 
 [[preset]]
 name = "Crunch Amp Surf Spring"
@@ -163,7 +163,7 @@ reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
 master = 0.87
-output = 16.4
+output = 11.7
 
 [[preset]]
 name = "Crunch Amp Tremolo Clean"
@@ -180,7 +180,7 @@ reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
 master = 0.99
-output = 16.5
+output = 14.5
 
 [[preset]]
 name = "Crunch Amp Country Twang"
@@ -201,7 +201,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 9.1
+output = 7.5
 
 [[preset]]
 name = "Crunch Amp Ambient Swell Clean"
@@ -226,7 +226,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
 master = 0.77
-output = 16.5
+output = 9.7
 
 [[preset]]
 name = "Crunch Amp Dotted Echo Clean"
@@ -250,7 +250,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 14.8
+output = 11.2
 
 [[preset]]
 name = "Crunch Amp Indie Jangle"
@@ -293,7 +293,7 @@ delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
 master = 0.78
-output = 16.4
+output = 13.2
 
 [[preset]]
 name = "Crunch Amp Neo Soul Clean"
@@ -314,7 +314,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 14.7
+output = 12.5
 
 [[preset]]
 name = "Crunch Amp Wide Doubled Clean"
@@ -332,7 +332,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 16.0
+output = 16.7
 
 [[preset]]
 name = "Crunch Amp Slapback Clean"
@@ -352,7 +352,7 @@ delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
 master = 0.73
-output = 16.2
+output = 13.8
 
 [[preset]]
 name = "Crunch Amp Clean Octave Up"
@@ -370,7 +370,7 @@ chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
 master = 0.74
-output = 16.1
+output = 14.1
 
 [[preset]]
 name = "Crunch Amp Clean Arpeggio Echo"
@@ -390,7 +390,7 @@ chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
 master = 0.95
-output = 16.4
+output = 12.3
 
 [[preset]]
 name = "Crunch Amp Vibrato Clean"
@@ -408,7 +408,7 @@ chorus_mix = 100.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
-output = 18.0
+output = 17.3
 
 [[preset]]
 name = "Crunch Amp Lush Clean Ballad"
@@ -432,7 +432,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 17.7
+output = 12.0
 
 [[preset]]
 name = "Crunch Amp Glassy Clean"
@@ -480,7 +480,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 12.8
+output = 11.4
 
 [[preset]]
 name = "Crunch Amp Edge Tremolo"
@@ -496,7 +496,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 15.4
+output = 13.7
 
 [[preset]]
 name = "Crunch Amp Edge With Spring"
@@ -510,7 +510,7 @@ input = -18.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 14.8
+output = 11.8
 
 [[preset]]
 name = "Crunch Amp Edge Slapback"
@@ -529,7 +529,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 13.4
+output = 11.1
 
 [[preset]]
 name = "Crunch Amp Treble Boosted Edge"
@@ -577,7 +577,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 16.1
+output = 11.7
 
 [[preset]]
 name = "Crunch Amp Edge Echo Ballad"
@@ -599,7 +599,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 16.6
+output = 12.5
 
 [[preset]]
 name = "Crunch Amp Rootsy Edge"
@@ -633,7 +633,7 @@ input = -18.0
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 11.1
+output = 11.7
 
 [[preset]]
 name = "Crunch Amp Crunch Rhythm"
@@ -737,7 +737,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = 6.0
+output = 6.7
 
 [[preset]]
 name = "Crunch Amp Mid Boosted Crunch"
@@ -769,7 +769,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 8.2
+output = 6.9
 
 [[preset]]
 name = "Crunch Amp Britpop Crunch"
@@ -826,7 +826,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 11.2
+output = 7.3
 
 [[preset]]
 name = "Crunch Amp Roomy Crunch"
@@ -893,7 +893,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = 3.0
+output = 3.8
 
 [[preset]]
 name = "Crunch Amp Stoner Rhythm"
@@ -930,7 +930,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 7.0
+output = 3.9
 
 [[preset]]
 name = "Crunch Amp Pub Rock Drive"
@@ -972,7 +972,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 6.7
+output = 5.4
 
 [[preset]]
 name = "Crunch Amp Drive With Slapback"
@@ -991,7 +991,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 5.8
+output = 3.5
 
 [[preset]]
 name = "Crunch Amp Fat Mid Drive"
@@ -1026,7 +1026,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = 2.2
+output = 0.5
 
 [[preset]]
 name = "Crunch Amp Singing Lead"
@@ -1047,7 +1047,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 4.8
+output = 1.1
 
 [[preset]]
 name = "Crunch Amp Eighties Lead"
@@ -1065,7 +1065,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 5.5
+output = 1.1
 
 [[preset]]
 name = "Crunch Amp Fusion Lead"
@@ -1089,7 +1089,6 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 3.1
 
 [[preset]]
 name = "Crunch Amp Cocked Wah Lead"
@@ -1105,7 +1104,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 3.8
+output = 2.5
 
 [[preset]]
 name = "Crunch Amp Shred Lead"
@@ -1123,6 +1122,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.4
 
 [[preset]]
 name = "Crunch Amp Ambient Lead"
@@ -1139,7 +1139,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 7.7
+output = 1.3
 
 [[preset]]
 name = "Crunch Amp Legato Lead"
@@ -1159,7 +1159,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 2.0
+output = 0.2
 
 [[preset]]
 name = "Crunch Amp Neo Classical Lead"
@@ -1181,6 +1181,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
+output = -1.6
 
 [[preset]]
 name = "Crunch Amp Throaty Wah Lead"
@@ -1195,7 +1196,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 7.3
+output = 5.9
 
 [[preset]]
 name = "Crunch Amp Doubled Lead"
@@ -1212,7 +1213,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.3
+output = 1.2
 
 [[preset]]
 name = "Crunch Amp Octave Up Lead"
@@ -1228,7 +1229,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 2.4
+output = 1.1
 
 [[preset]]
 name = "Crunch Amp Dry Lead"
@@ -1263,7 +1264,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 5.9
+output = 1.2
 
 [[preset]]
 name = "Crunch Amp Soaring Lead"
@@ -1286,7 +1287,6 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 4.6
 
 [[preset]]
 name = "Crunch Amp Metal Rhythm"
@@ -1363,7 +1363,7 @@ bass = 0.55
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = -1.6
+output = -0.9
 
 [[preset]]
 name = "Crunch Amp Nu Metal Scoop"
@@ -1419,7 +1419,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.55
 presence = 0.5
-output = -1.3
+output = -0.8
 
 [[preset]]
 name = "Crunch Amp Tight Chug"
@@ -1459,7 +1459,7 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 1.8
+output = -1.2
 
 [[preset]]
 name = "Crunch Amp Death Metal Rhythm"
@@ -1494,7 +1494,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 50.0
-output = -1.3
+output = -0.8
 
 [[preset]]
 name = "Crunch Amp Sludge Rhythm"
@@ -1572,7 +1572,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 5.5
+output = -0.6
 
 [[preset]]
 name = "Crunch Amp Prog Metal Rhythm"
@@ -1629,7 +1629,7 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 5.4
+output = -0.3
 
 [[preset]]
 name = "Crunch Amp High Gain Lead"
@@ -1656,7 +1656,7 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 3.7
+output = -0.5
 
 [[preset]]
 name = "Crunch Amp Lo-Fi Bedroom"
@@ -1718,7 +1718,7 @@ delay_mix = 40.0
 reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
-output = 18.4
+output = 11.0
 
 [[preset]]
 name = "High Gain Amp Singing Lead"
@@ -1740,7 +1740,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 8.6
+output = 4.9
 
 [[preset]]
 name = "High Gain Amp Eighties Lead"
@@ -1759,7 +1759,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 9.4
+output = 4.9
 
 [[preset]]
 name = "High Gain Amp Fusion Lead"
@@ -1784,7 +1784,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 6.7
+output = 3.6
 
 [[preset]]
 name = "High Gain Amp Cocked Wah Lead"
@@ -1801,7 +1801,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 8.1
+output = 6.8
 
 [[preset]]
 name = "High Gain Amp Shred Lead"
@@ -1820,7 +1820,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 4.1
+output = 2.5
 
 [[preset]]
 name = "High Gain Amp Ambient Lead"
@@ -1838,7 +1838,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 11.5
+output = 5.1
 
 [[preset]]
 name = "High Gain Amp Legato Lead"
@@ -1859,7 +1859,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 5.3
+output = 3.4
 
 [[preset]]
 name = "High Gain Amp Neo Classical Lead"
@@ -1882,7 +1882,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = 3.7
+output = 2.4
 
 [[preset]]
 name = "High Gain Amp Throaty Wah Lead"
@@ -1898,7 +1898,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 12.8
+output = 11.4
 
 [[preset]]
 name = "High Gain Amp Doubled Lead"
@@ -1916,7 +1916,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 6.0
+output = 4.9
 
 [[preset]]
 name = "High Gain Amp Octave Up Lead"
@@ -1933,7 +1933,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 6.2
+output = 4.9
 
 [[preset]]
 name = "High Gain Amp Dry Lead"
@@ -1971,7 +1971,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 9.8
+output = 5.0
 
 [[preset]]
 name = "High Gain Amp Soaring Lead"
@@ -1995,7 +1995,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 8.4
+output = 3.8
 
 [[preset]]
 name = "High Gain Amp Metal Rhythm"
@@ -2072,7 +2072,7 @@ bass = 0.55
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = 1.6
+output = 2.3
 
 [[preset]]
 name = "High Gain Amp Nu Metal Scoop"
@@ -2168,7 +2168,7 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 5.6
+output = 2.7
 
 [[preset]]
 name = "High Gain Amp Death Metal Rhythm"
@@ -2203,7 +2203,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 50.0
-output = 1.5
+output = 2.0
 
 [[preset]]
 name = "High Gain Amp Sludge Rhythm"
@@ -2281,7 +2281,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 8.5
+output = 2.5
 
 [[preset]]
 name = "High Gain Amp Prog Metal Rhythm"
@@ -2339,7 +2339,7 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 8.1
+output = 2.4
 
 [[preset]]
 name = "High Gain Amp High Gain Lead"
@@ -2366,7 +2366,7 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 8.0
+output = 3.8
 
 [[preset]]
 name = "Fifties Small Clean Rhythm"
@@ -2401,7 +2401,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 13.7
+output = 12.3
 
 [[preset]]
 name = "Fifties Small Warm Clean"
@@ -2443,7 +2443,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
 master = 0.59
-output = 15.9
+output = 14.8
 
 [[preset]]
 name = "Fifties Small Funk Clean"
@@ -2499,7 +2499,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
 master = 0.68
-output = 16.1
+output = 11.7
 
 [[preset]]
 name = "Fifties Small Surf Spring"
@@ -2517,7 +2517,7 @@ reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
 master = 0.64
-output = 16.3
+output = 11.6
 
 [[preset]]
 name = "Fifties Small Tremolo Clean"
@@ -2533,7 +2533,7 @@ reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
 master = 0.69
-output = 16.1
+output = 14.2
 
 [[preset]]
 name = "Fifties Small Country Twang"
@@ -2553,7 +2553,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 16.1
+output = 14.5
 
 [[preset]]
 name = "Fifties Small Ambient Swell Clean"
@@ -2577,7 +2577,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
 master = 0.66
-output = 16.2
+output = 9.3
 
 [[preset]]
 name = "Fifties Small Dotted Echo Clean"
@@ -2600,7 +2600,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 18.0
+output = 14.4
 
 [[preset]]
 name = "Fifties Small Worship Pad Clean"
@@ -2626,7 +2626,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.84
-output = 16.5
+output = 6.9
 
 [[preset]]
 name = "Fifties Small Indie Jangle"
@@ -2667,7 +2667,7 @@ delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
 master = 0.63
-output = 16.2
+output = 13.1
 
 [[preset]]
 name = "Fifties Small Neo Soul Clean"
@@ -2687,7 +2687,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 17.9
+output = 15.6
 
 [[preset]]
 name = "Fifties Small Wide Doubled Clean"
@@ -2704,7 +2704,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 17.9
+output = 18.7
 
 [[preset]]
 name = "Fifties Small Slapback Clean"
@@ -2723,7 +2723,7 @@ delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
 master = 0.61
-output = 16.2
+output = 13.8
 
 [[preset]]
 name = "Fifties Small Clean Octave Up"
@@ -2740,7 +2740,7 @@ chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
 master = 0.63
-output = 15.9
+output = 14.0
 
 [[preset]]
 name = "Fifties Small Clean Arpeggio Echo"
@@ -2759,7 +2759,7 @@ chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
 master = 0.69
-output = 16.2
+output = 12.2
 
 [[preset]]
 name = "Fifties Small Vibrato Clean"
@@ -2777,7 +2777,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
 master = 0.59
-output = 16.2
+output = 15.5
 
 [[preset]]
 name = "Fifties Small Lush Clean Ballad"
@@ -2801,7 +2801,7 @@ reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
 master = 0.63
-output = 15.9
+output = 10.2
 
 [[preset]]
 name = "Fifties Small Glassy Clean"
@@ -2847,7 +2847,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 15.4
+output = 14.0
 
 [[preset]]
 name = "Fifties Small Edge Tremolo"
@@ -2863,7 +2863,7 @@ reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
 master = 0.56
-output = 16.1
+output = 14.4
 
 [[preset]]
 name = "Fifties Small Edge With Spring"
@@ -2876,7 +2876,7 @@ gain = 0.75
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 18.0
+output = 15.0
 
 [[preset]]
 name = "Fifties Small Edge Slapback"
@@ -2894,7 +2894,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 16.1
+output = 13.8
 
 [[preset]]
 name = "Fifties Small Treble Boosted Edge"
@@ -2940,7 +2940,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
 master = 0.58
-output = 16.2
+output = 11.8
 
 [[preset]]
 name = "Fifties Small Edge Echo Ballad"
@@ -2962,7 +2962,7 @@ mid = 0.5
 treble = 0.45
 presence = 0.45
 master = 0.57
-output = 16.2
+output = 12.0
 
 [[preset]]
 name = "Fifties Small Rootsy Edge"
@@ -2994,7 +2994,7 @@ gain = 0.75
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 14.2
+output = 14.8
 
 [[preset]]
 name = "Fifties Small Crunch Rhythm"
@@ -3055,7 +3055,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 50.0
-output = 8.9
+output = 9.4
 
 [[preset]]
 name = "Fifties Small Garage Crunch"
@@ -3090,7 +3090,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = 9.1
+output = 9.8
 
 [[preset]]
 name = "Fifties Small Mid Boosted Crunch"
@@ -3120,7 +3120,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 11.0
+output = 9.8
 
 [[preset]]
 name = "Fifties Small Britpop Crunch"
@@ -3174,7 +3174,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 14.7
+output = 10.8
 
 [[preset]]
 name = "Fifties Small Roomy Crunch"
@@ -3207,7 +3207,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 15.2
+output = 13.7
 
 [[preset]]
 name = "Fifties Small Germanium Fuzz"
@@ -3241,7 +3241,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 18.7
+output = 17.4
 
 [[preset]]
 name = "Fifties Small Gated Synth Fuzz"
@@ -3353,7 +3353,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 12.4
+output = 11.0
 
 [[preset]]
 name = "Fifties Small Shoegaze Wall"
@@ -3380,7 +3380,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.76
-output = 16.3
+output = 6.1
 
 [[preset]]
 name = "Fifties Small Psychedelic Fuzz Wah"
@@ -3500,7 +3500,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
 master = 0.7
-output = 16.0
+output = 8.6
 
 [[preset]]
 name = "Fifties Big Clean Rhythm"
@@ -3534,7 +3534,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 6.1
+output = 4.7
 
 [[preset]]
 name = "Fifties Big Warm Clean"
@@ -3576,7 +3576,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
 master = 0.71
-output = 16.4
+output = 15.3
 
 [[preset]]
 name = "Fifties Big Funk Clean"
@@ -3631,7 +3631,7 @@ chorus_mix = 50.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 17.9
+output = 13.6
 
 [[preset]]
 name = "Fifties Big Surf Spring"
@@ -3648,7 +3648,7 @@ presence = 0.6
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
-output = 17.3
+output = 12.6
 
 [[preset]]
 name = "Fifties Big Tremolo Clean"
@@ -3664,7 +3664,7 @@ reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
 master = 0.56
-output = 16.1
+output = 14.2
 
 [[preset]]
 name = "Fifties Big Country Twang"
@@ -3684,7 +3684,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 11.9
+output = 10.2
 
 [[preset]]
 name = "Fifties Big Ambient Swell Clean"
@@ -3707,7 +3707,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
-output = 17.8
+output = 11.0
 
 [[preset]]
 name = "Fifties Big Dotted Echo Clean"
@@ -3730,7 +3730,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 12.4
+output = 8.8
 
 [[preset]]
 name = "Fifties Big Worship Pad Clean"
@@ -3756,7 +3756,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.72
-output = 16.7
+output = 7.0
 
 [[preset]]
 name = "Fifties Big Indie Jangle"
@@ -3796,7 +3796,7 @@ delay_pedal = 1.0
 delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 16.1
+output = 12.9
 
 [[preset]]
 name = "Fifties Big Neo Soul Clean"
@@ -3816,7 +3816,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 12.5
+output = 10.2
 
 [[preset]]
 name = "Fifties Big Wide Doubled Clean"
@@ -3833,7 +3833,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 12.6
+output = 13.3
 
 [[preset]]
 name = "Fifties Big Slapback Clean"
@@ -3851,7 +3851,7 @@ delay_pedal = 1.0
 delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
-output = 15.5
+output = 13.1
 
 [[preset]]
 name = "Fifties Big Clean Octave Up"
@@ -3867,7 +3867,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
-output = 15.9
+output = 13.9
 
 [[preset]]
 name = "Fifties Big Clean Arpeggio Echo"
@@ -3886,7 +3886,7 @@ chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
 master = 0.56
-output = 16.1
+output = 12.0
 
 [[preset]]
 name = "Fifties Big Vibrato Clean"
@@ -3903,7 +3903,7 @@ chorus_mix = 100.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
-output = 15.2
+output = 14.5
 
 [[preset]]
 name = "Fifties Big Lush Clean Ballad"
@@ -3926,7 +3926,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 15.7
+output = 10.0
 
 [[preset]]
 name = "Fifties Big Glassy Clean"
@@ -3973,7 +3973,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 9.6
+output = 8.2
 
 [[preset]]
 name = "Fifties Big Edge Tremolo"
@@ -3989,7 +3989,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 12.0
+output = 10.3
 
 [[preset]]
 name = "Fifties Big Edge With Spring"
@@ -4003,7 +4003,7 @@ input = -12.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 11.7
+output = 8.7
 
 [[preset]]
 name = "Fifties Big Edge Slapback"
@@ -4022,7 +4022,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 9.9
+output = 7.6
 
 [[preset]]
 name = "Fifties Big Treble Boosted Edge"
@@ -4070,7 +4070,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 13.1
+output = 8.7
 
 [[preset]]
 name = "Fifties Big Edge Echo Ballad"
@@ -4092,7 +4092,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 13.7
+output = 9.6
 
 [[preset]]
 name = "Fifties Big Rootsy Edge"
@@ -4125,7 +4125,7 @@ input = -12.0
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 8.0
+output = 8.6
 
 [[preset]]
 name = "Fifties Big Crunch Rhythm"
@@ -4186,7 +4186,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 50.0
-output = 4.5
+output = 5.1
 
 [[preset]]
 name = "Fifties Big Garage Crunch"
@@ -4221,7 +4221,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = 4.4
+output = 5.1
 
 [[preset]]
 name = "Fifties Big Mid Boosted Crunch"
@@ -4251,7 +4251,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 7.0
+output = 5.7
 
 [[preset]]
 name = "Fifties Big Britpop Crunch"
@@ -4305,7 +4305,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 10.2
+output = 6.3
 
 [[preset]]
 name = "Fifties Big Roomy Crunch"
@@ -4367,7 +4367,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = 0.6
+output = 1.4
 
 [[preset]]
 name = "Fifties Big Stoner Rhythm"
@@ -4402,7 +4402,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 4.6
+output = 1.6
 
 [[preset]]
 name = "Fifties Big Pub Rock Drive"
@@ -4440,7 +4440,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 6.8
+output = 5.5
 
 [[preset]]
 name = "Fifties Big Drive With Slapback"
@@ -4458,7 +4458,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 3.2
+output = 1.0
 
 [[preset]]
 name = "Fifties Big Fat Mid Drive"
@@ -4491,7 +4491,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = 0.6
+output = -1.1
 
 [[preset]]
 name = "Fifties Big Singing Lead"
@@ -4512,7 +4512,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 3.5
+output = -0.2
 
 [[preset]]
 name = "Fifties Big Eighties Lead"
@@ -4530,7 +4530,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 4.2
+output = -0.3
 
 [[preset]]
 name = "Fifties Big Fusion Lead"
@@ -4554,7 +4554,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.6
+output = -0.5
 
 [[preset]]
 name = "Fifties Big Cocked Wah Lead"
@@ -4570,7 +4570,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 3.7
+output = 2.5
 
 [[preset]]
 name = "Fifties Big Shred Lead"
@@ -4588,6 +4588,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.4
 
 [[preset]]
 name = "Fifties Big Ambient Lead"
@@ -4604,7 +4605,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 6.3
+output = -0.1
 
 [[preset]]
 name = "Fifties Big Legato Lead"
@@ -4624,7 +4625,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 1.2
+output = -0.6
 
 [[preset]]
 name = "Fifties Big Neo Classical Lead"
@@ -4646,6 +4647,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
+output = -1.5
 
 [[preset]]
 name = "Fifties Big Throaty Wah Lead"
@@ -4660,7 +4662,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 7.4
+output = 6.0
 
 [[preset]]
 name = "Fifties Big Doubled Lead"
@@ -4677,7 +4679,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 0.7
+output = -0.4
 
 [[preset]]
 name = "Fifties Big Octave Up Lead"
@@ -4693,7 +4695,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 0.8
+output = -0.5
 
 [[preset]]
 name = "Fifties Big Dry Lead"
@@ -4728,7 +4730,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 4.6
+output = -0.2
 
 [[preset]]
 name = "Fifties Big Soaring Lead"
@@ -4751,7 +4753,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 4.1
+output = -0.5
 
 [[preset]]
 name = "Fifties Big Silicon Fuzz Lead"
@@ -4770,7 +4772,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 12.9
+output = 11.4
 
 [[preset]]
 name = "Fifties Big Germanium Fuzz"
@@ -4804,7 +4806,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 12.7
+output = 11.4
 
 [[preset]]
 name = "Fifties Big Gated Synth Fuzz"
@@ -4916,7 +4918,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 9.5
+output = 8.1
 
 [[preset]]
 name = "Fifties Big Shoegaze Wall"
@@ -4943,7 +4945,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.72
-output = 16.7
+output = 6.5
 
 [[preset]]
 name = "Fifties Big Psychedelic Fuzz Wah"
@@ -5064,7 +5066,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
 master = 0.58
-output = 16.2
+output = 8.7
 
 [[preset]]
 name = "Sixties Clean Rhythm"
@@ -5098,6 +5100,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
+output = -1.5
 
 [[preset]]
 name = "Sixties Warm Clean"
@@ -5138,7 +5141,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
 master = 0.63
-output = 16.0
+output = 14.9
 
 [[preset]]
 name = "Sixties Funk Clean"
@@ -5193,7 +5196,7 @@ chorus_mix = 50.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 12.0
+output = 7.7
 
 [[preset]]
 name = "Sixties Surf Spring"
@@ -5210,7 +5213,7 @@ presence = 0.6
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
-output = 11.3
+output = 6.6
 
 [[preset]]
 name = "Sixties Tremolo Clean"
@@ -5225,7 +5228,7 @@ tremolo_rate = 5.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
-output = 12.9
+output = 11.0
 
 [[preset]]
 name = "Sixties Country Twang"
@@ -5245,7 +5248,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 5.8
+output = 4.1
 
 [[preset]]
 name = "Sixties Ambient Swell Clean"
@@ -5268,7 +5271,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
-output = 12.3
+output = 5.5
 
 [[preset]]
 name = "Sixties Dotted Echo Clean"
@@ -5291,7 +5294,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 6.5
+output = 2.9
 
 [[preset]]
 name = "Sixties Worship Pad Clean"
@@ -5317,7 +5320,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.57
-output = 16.4
+output = 6.7
 
 [[preset]]
 name = "Sixties Indie Jangle"
@@ -5357,7 +5360,7 @@ delay_pedal = 1.0
 delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 10.5
+output = 7.3
 
 [[preset]]
 name = "Sixties Neo Soul Clean"
@@ -5377,7 +5380,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 7.3
+output = 5.0
 
 [[preset]]
 name = "Sixties Wide Doubled Clean"
@@ -5394,7 +5397,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 6.8
+output = 7.5
 
 [[preset]]
 name = "Sixties Slapback Clean"
@@ -5412,7 +5415,7 @@ delay_pedal = 1.0
 delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
-output = 9.8
+output = 7.4
 
 [[preset]]
 name = "Sixties Clean Octave Up"
@@ -5428,7 +5431,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
-output = 10.4
+output = 8.5
 
 [[preset]]
 name = "Sixties Clean Arpeggio Echo"
@@ -5446,7 +5449,7 @@ chorus_pedal = 1.0
 chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
-output = 13.1
+output = 9.0
 
 [[preset]]
 name = "Sixties Vibrato Clean"
@@ -5463,7 +5466,7 @@ chorus_mix = 100.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
-output = 9.8
+output = 9.0
 
 [[preset]]
 name = "Sixties Lush Clean Ballad"
@@ -5486,7 +5489,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 10.2
+output = 4.5
 
 [[preset]]
 name = "Sixties Glassy Clean"
@@ -5531,7 +5534,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 3.8
+output = 2.4
 
 [[preset]]
 name = "Sixties Edge Tremolo"
@@ -5546,7 +5549,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 5.8
+output = 4.1
 
 [[preset]]
 name = "Sixties Edge With Spring"
@@ -5559,7 +5562,7 @@ gain = 0.45
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 5.6
+output = 2.6
 
 [[preset]]
 name = "Sixties Edge Slapback"
@@ -5577,7 +5580,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 3.6
+output = 1.3
 
 [[preset]]
 name = "Sixties Treble Boosted Edge"
@@ -5622,7 +5625,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 6.9
+output = 2.6
 
 [[preset]]
 name = "Sixties Edge Echo Ballad"
@@ -5643,7 +5646,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 7.8
+output = 3.7
 
 [[preset]]
 name = "Sixties Rootsy Edge"
@@ -5674,7 +5677,7 @@ gain = 0.45
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 2.0
+output = 2.6
 
 [[preset]]
 name = "Sixties Crunch Rhythm"
@@ -5735,7 +5738,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 50.0
-output = -3.7
+output = -3.2
 
 [[preset]]
 name = "Sixties Garage Crunch"
@@ -5770,7 +5773,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = -3.9
+output = -3.1
 
 [[preset]]
 name = "Sixties Mid Boosted Crunch"
@@ -5800,7 +5803,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = -1.0
+output = -2.2
 
 [[preset]]
 name = "Sixties Britpop Crunch"
@@ -5854,7 +5857,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 2.1
+output = -1.8
 
 [[preset]]
 name = "Sixties Roomy Crunch"
@@ -5916,7 +5919,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = -6.2
+output = -5.3
 
 [[preset]]
 name = "Sixties Stoner Rhythm"
@@ -5951,7 +5954,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = -1.8
+output = -4.9
 
 [[preset]]
 name = "Sixties Pub Rock Drive"
@@ -5989,6 +5992,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
+output = -1.6
 
 [[preset]]
 name = "Sixties Drive With Slapback"
@@ -6006,7 +6010,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = -3.7
+output = -6.0
 
 [[preset]]
 name = "Sixties Fat Mid Drive"
@@ -6039,7 +6043,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = -6.8
+output = -8.4
 
 [[preset]]
 name = "Sixties Singing Lead"
@@ -6060,7 +6064,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = -3.0
+output = -6.7
 
 [[preset]]
 name = "Sixties Eighties Lead"
@@ -6078,7 +6082,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = -2.3
+output = -6.8
 
 [[preset]]
 name = "Sixties Fusion Lead"
@@ -6102,7 +6106,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -5.2
+output = -8.3
 
 [[preset]]
 name = "Sixties Cocked Wah Lead"
@@ -6118,7 +6122,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = -1.7
+output = -3.0
 
 [[preset]]
 name = "Sixties Shred Lead"
@@ -6136,7 +6140,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -8.1
+output = -9.6
 
 [[preset]]
 name = "Sixties Ambient Lead"
@@ -6153,6 +6157,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
+output = -6.4
 
 [[preset]]
 name = "Sixties Legato Lead"
@@ -6172,7 +6177,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = -6.4
+output = -8.2
 
 [[preset]]
 name = "Sixties Neo Classical Lead"
@@ -6194,7 +6199,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -8.4
+output = -9.6
 
 [[preset]]
 name = "Sixties Throaty Wah Lead"
@@ -6209,7 +6214,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 4.5
+output = 3.1
 
 [[preset]]
 name = "Sixties Doubled Lead"
@@ -6226,7 +6231,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -5.8
+output = -6.9
 
 [[preset]]
 name = "Sixties Octave Up Lead"
@@ -6242,7 +6247,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = -5.7
+output = -7.0
 
 [[preset]]
 name = "Sixties Dry Lead"
@@ -6277,7 +6282,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = -2.0
+output = -6.8
 
 [[preset]]
 name = "Sixties Soaring Lead"
@@ -6300,7 +6305,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = -3.6
+output = -8.2
 
 [[preset]]
 name = "Sixties Silicon Fuzz Lead"
@@ -6319,7 +6324,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 7.9
+output = 6.4
 
 [[preset]]
 name = "Sixties Germanium Fuzz"
@@ -6353,7 +6358,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 7.4
+output = 6.1
 
 [[preset]]
 name = "Sixties Gated Synth Fuzz"
@@ -6465,7 +6470,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 3.7
+output = 2.3
 
 [[preset]]
 name = "Sixties Shoegaze Wall"
@@ -6492,7 +6497,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.59
-output = 16.2
+output = 6.1
 
 [[preset]]
 name = "Sixties Psychedelic Fuzz Wah"
@@ -6610,7 +6615,7 @@ delay_mix = 40.0
 reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
-output = 13.9
+output = 6.4
 
 [[preset]]
 name = "Sixties Big Clean Rhythm"
@@ -6646,6 +6651,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
+output = -1.2
 
 [[preset]]
 name = "Sixties Big Warm Clean"
@@ -6689,7 +6695,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
 master = 0.68
-output = 15.9
+output = 14.8
 
 [[preset]]
 name = "Sixties Big Funk Clean"
@@ -6747,7 +6753,7 @@ chorus_mix = 50.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 12.9
+output = 8.6
 
 [[preset]]
 name = "Sixties Big Surf Spring"
@@ -6765,7 +6771,7 @@ presence = 0.6
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
-output = 12.1
+output = 7.4
 
 [[preset]]
 name = "Sixties Big Tremolo Clean"
@@ -6781,7 +6787,7 @@ tremolo_rate = 5.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
-output = 13.8
+output = 11.9
 
 [[preset]]
 name = "Sixties Big Country Twang"
@@ -6802,7 +6808,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 6.5
+output = 4.8
 
 [[preset]]
 name = "Sixties Big Ambient Swell Clean"
@@ -6826,7 +6832,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
-output = 13.1
+output = 6.3
 
 [[preset]]
 name = "Sixties Big Dotted Echo Clean"
@@ -6850,7 +6856,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 7.2
+output = 3.6
 
 [[preset]]
 name = "Sixties Big Worship Pad Clean"
@@ -6877,7 +6883,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.6
-output = 16.0
+output = 6.4
 
 [[preset]]
 name = "Sixties Big Indie Jangle"
@@ -6919,7 +6925,7 @@ delay_pedal = 1.0
 delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 11.4
+output = 8.2
 
 [[preset]]
 name = "Sixties Big Neo Soul Clean"
@@ -6940,7 +6946,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 8.1
+output = 5.8
 
 [[preset]]
 name = "Sixties Big Wide Doubled Clean"
@@ -6958,7 +6964,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 7.7
+output = 8.4
 
 [[preset]]
 name = "Sixties Big Slapback Clean"
@@ -6977,7 +6983,7 @@ delay_pedal = 1.0
 delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
-output = 10.6
+output = 8.2
 
 [[preset]]
 name = "Sixties Big Clean Octave Up"
@@ -6994,7 +7000,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
-output = 11.4
+output = 9.4
 
 [[preset]]
 name = "Sixties Big Clean Arpeggio Echo"
@@ -7013,7 +7019,7 @@ chorus_pedal = 1.0
 chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
-output = 14.1
+output = 10.0
 
 [[preset]]
 name = "Sixties Big Vibrato Clean"
@@ -7031,7 +7037,7 @@ chorus_mix = 100.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
-output = 10.7
+output = 10.0
 
 [[preset]]
 name = "Sixties Big Lush Clean Ballad"
@@ -7055,7 +7061,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 11.0
+output = 5.2
 
 [[preset]]
 name = "Sixties Big Glassy Clean"
@@ -7103,7 +7109,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = -2.6
+output = -4.0
 
 [[preset]]
 name = "Sixties Big Edge Tremolo"
@@ -7119,7 +7125,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = -0.6
+output = -2.3
 
 [[preset]]
 name = "Sixties Big Edge With Spring"
@@ -7133,7 +7139,7 @@ cabinet = 9.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = -0.8
+output = -3.8
 
 [[preset]]
 name = "Sixties Big Edge Slapback"
@@ -7152,7 +7158,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = -2.8
+output = -5.0
 
 [[preset]]
 name = "Sixties Big Treble Boosted Edge"
@@ -7200,7 +7206,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 0.6
+output = -3.7
 
 [[preset]]
 name = "Sixties Big Edge Echo Ballad"
@@ -7222,7 +7228,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 1.4
+output = -2.8
 
 [[preset]]
 name = "Sixties Big Rootsy Edge"
@@ -7255,7 +7261,7 @@ cabinet = 9.0
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = -4.4
+output = -3.8
 
 [[preset]]
 name = "Sixties Big Crunch Rhythm"
@@ -7320,7 +7326,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 50.0
-output = -8.6
+output = -8.1
 
 [[preset]]
 name = "Sixties Big Garage Crunch"
@@ -7357,7 +7363,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = -8.8
+output = -8.1
 
 [[preset]]
 name = "Sixties Big Mid Boosted Crunch"
@@ -7389,7 +7395,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = -5.9
+output = -7.2
 
 [[preset]]
 name = "Sixties Big Britpop Crunch"
@@ -7446,7 +7452,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = -3.0
+output = -6.9
 
 [[preset]]
 name = "Sixties Big Roomy Crunch"
@@ -7512,7 +7518,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = -10.9
+output = -10.1
 
 [[preset]]
 name = "Sixties Big Stoner Rhythm"
@@ -7549,7 +7555,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = -6.5
+output = -9.6
 
 [[preset]]
 name = "Sixties Big Pub Rock Drive"
@@ -7589,7 +7595,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = -4.8
+output = -6.1
 
 [[preset]]
 name = "Sixties Big Drive With Slapback"
@@ -7608,7 +7614,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = -8.4
+output = -10.7
 
 [[preset]]
 name = "Sixties Big Fat Mid Drive"
@@ -7643,7 +7649,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = -11.8
+output = -13.5
 
 [[preset]]
 name = "Sixties Big Silicon Fuzz Lead"
@@ -7663,7 +7669,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 8.5
+output = 7.0
 
 [[preset]]
 name = "Sixties Big Germanium Fuzz"
@@ -7699,7 +7705,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 7.7
+output = 6.4
 
 [[preset]]
 name = "Sixties Big Gated Synth Fuzz"
@@ -7818,7 +7824,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 4.8
+output = 3.4
 
 [[preset]]
 name = "Sixties Big Shoegaze Wall"
@@ -7846,7 +7852,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.61
-output = 16.3
+output = 6.1
 
 [[preset]]
 name = "Sixties Big Psychedelic Fuzz Wah"
@@ -7948,7 +7954,7 @@ delay_mix = 40.0
 reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
-output = 14.7
+output = 7.3
 
 [[preset]]
 name = "Chime Clean Rhythm"
@@ -7982,7 +7988,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 6.4
+output = 5.0
 
 [[preset]]
 name = "Chime Warm Clean"
@@ -8058,7 +8064,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
 master = 0.56
-output = 16.0
+output = 11.7
 
 [[preset]]
 name = "Chime Tremolo Clean"
@@ -8074,7 +8080,7 @@ reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
 master = 0.6
-output = 16.1
+output = 14.2
 
 [[preset]]
 name = "Chime Country Twang"
@@ -8094,7 +8100,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 10.8
+output = 9.1
 
 [[preset]]
 name = "Chime Ambient Swell Clean"
@@ -8118,7 +8124,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
 master = 0.57
-output = 16.2
+output = 9.4
 
 [[preset]]
 name = "Chime Dotted Echo Clean"
@@ -8141,7 +8147,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 12.1
+output = 8.5
 
 [[preset]]
 name = "Chime Worship Pad Clean"
@@ -8167,7 +8173,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.74
-output = 16.4
+output = 6.7
 
 [[preset]]
 name = "Chime Indie Jangle"
@@ -8207,7 +8213,7 @@ delay_pedal = 1.0
 delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 15.7
+output = 12.5
 
 [[preset]]
 name = "Chime Neo Soul Clean"
@@ -8227,7 +8233,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 13.8
+output = 11.6
 
 [[preset]]
 name = "Chime Wide Doubled Clean"
@@ -8244,7 +8250,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 13.2
+output = 13.9
 
 [[preset]]
 name = "Chime Slapback Clean"
@@ -8262,7 +8268,7 @@ delay_pedal = 1.0
 delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
-output = 15.8
+output = 13.4
 
 [[preset]]
 name = "Chime Clean Octave Up"
@@ -8278,7 +8284,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
-output = 17.3
+output = 15.3
 
 [[preset]]
 name = "Chime Clean Arpeggio Echo"
@@ -8297,7 +8303,7 @@ chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
 master = 0.59
-output = 16.1
+output = 12.1
 
 [[preset]]
 name = "Chime Vibrato Clean"
@@ -8314,7 +8320,7 @@ chorus_mix = 100.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
-output = 16.4
+output = 15.7
 
 [[preset]]
 name = "Chime Lush Clean Ballad"
@@ -8337,7 +8343,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 17.1
+output = 11.3
 
 [[preset]]
 name = "Chime Glassy Clean"
@@ -8382,7 +8388,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 10.2
+output = 8.8
 
 [[preset]]
 name = "Chime Edge Tremolo"
@@ -8397,7 +8403,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 13.3
+output = 11.6
 
 [[preset]]
 name = "Chime Edge With Spring"
@@ -8410,7 +8416,7 @@ gain = 0.6
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 12.8
+output = 9.8
 
 [[preset]]
 name = "Chime Edge Slapback"
@@ -8428,7 +8434,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 9.8
+output = 7.6
 
 [[preset]]
 name = "Chime Treble Boosted Edge"
@@ -8473,7 +8479,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 14.2
+output = 9.8
 
 [[preset]]
 name = "Chime Edge Echo Ballad"
@@ -8494,7 +8500,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 14.7
+output = 10.6
 
 [[preset]]
 name = "Chime Rootsy Edge"
@@ -8525,7 +8531,7 @@ gain = 0.6
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 9.1
+output = 9.7
 
 [[preset]]
 name = "Chime Crunch Rhythm"
@@ -8586,7 +8592,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 50.0
-output = 3.1
+output = 3.6
 
 [[preset]]
 name = "Chime Garage Crunch"
@@ -8621,7 +8627,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = 3.1
+output = 3.8
 
 [[preset]]
 name = "Chime Mid Boosted Crunch"
@@ -8651,7 +8657,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 6.0
+output = 4.7
 
 [[preset]]
 name = "Chime Britpop Crunch"
@@ -8687,6 +8693,7 @@ bass = 0.45
 mid = 0.5
 treble = 0.65
 presence = 0.5
+output = 0.6
 
 [[preset]]
 name = "Chime Chorused Crunch"
@@ -8704,7 +8711,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 9.4
+output = 5.5
 
 [[preset]]
 name = "Chime Roomy Crunch"
@@ -8766,7 +8773,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = 1.2
+output = 2.1
 
 [[preset]]
 name = "Chime Stoner Rhythm"
@@ -8801,7 +8808,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 5.1
+output = 2.0
 
 [[preset]]
 name = "Chime Pub Rock Drive"
@@ -8839,7 +8846,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 5.1
+output = 3.8
 
 [[preset]]
 name = "Chime Drive With Slapback"
@@ -8857,7 +8864,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 2.7
+output = 0.4
 
 [[preset]]
 name = "Chime Fat Mid Drive"
@@ -8890,7 +8897,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = 1.6
+output = -0.1
 
 [[preset]]
 name = "Chime Singing Lead"
@@ -8912,7 +8919,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 3.1
+output = -0.6
 
 [[preset]]
 name = "Chime Eighties Lead"
@@ -8931,7 +8938,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 4.2
+output = -0.3
 
 [[preset]]
 name = "Chime Fusion Lead"
@@ -8956,7 +8963,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.6
+output = -0.5
 
 [[preset]]
 name = "Chime Cocked Wah Lead"
@@ -8973,7 +8980,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 2.3
+output = 1.0
 
 [[preset]]
 name = "Chime Shred Lead"
@@ -8992,7 +8999,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.6
+output = -2.1
 
 [[preset]]
 name = "Chime Ambient Lead"
@@ -9010,7 +9017,6 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 6.4
 
 [[preset]]
 name = "Chime Legato Lead"
@@ -9031,7 +9037,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 1.4
+output = -0.4
 
 [[preset]]
 name = "Chime Neo Classical Lead"
@@ -9054,7 +9060,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -3.6
+output = -4.9
 
 [[preset]]
 name = "Chime Throaty Wah Lead"
@@ -9070,7 +9076,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 4.2
+output = 2.8
 
 [[preset]]
 name = "Chime Doubled Lead"
@@ -9088,7 +9094,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 0.9
+output = -0.2
 
 [[preset]]
 name = "Chime Octave Up Lead"
@@ -9105,7 +9111,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.0
+output = -0.2
 
 [[preset]]
 name = "Chime Dry Lead"
@@ -9142,7 +9148,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 4.6
+output = -0.1
 
 [[preset]]
 name = "Chime Soaring Lead"
@@ -9166,7 +9172,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 4.0
+output = -0.6
 
 [[preset]]
 name = "Chime Silicon Fuzz Lead"
@@ -9185,7 +9191,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 13.4
+output = 11.9
 
 [[preset]]
 name = "Chime Germanium Fuzz"
@@ -9219,7 +9225,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 13.3
+output = 12.0
 
 [[preset]]
 name = "Chime Gated Synth Fuzz"
@@ -9331,7 +9337,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 8.4
+output = 7.0
 
 [[preset]]
 name = "Chime Shoegaze Wall"
@@ -9358,7 +9364,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.71
-output = 16.1
+output = 6.0
 
 [[preset]]
 name = "Chime Psychedelic Fuzz Wah"
@@ -9477,7 +9483,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
 master = 0.59
-output = 16.3
+output = 8.9
 
 [[preset]]
 name = "Chime Bright Clean Rhythm"
@@ -9514,7 +9520,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 5.9
+output = 4.5
 
 [[preset]]
 name = "Chime Bright Funk Clean"
@@ -9573,7 +9579,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
 master = 0.65
-output = 16.3
+output = 12.0
 
 [[preset]]
 name = "Chime Bright Tremolo Clean"
@@ -9590,7 +9596,7 @@ reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
 master = 0.7
-output = 16.3
+output = 14.4
 
 [[preset]]
 name = "Chime Bright Country Twang"
@@ -9611,7 +9617,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 8.3
+output = 6.6
 
 [[preset]]
 name = "Chime Bright Ambient Swell Clean"
@@ -9636,7 +9642,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
 master = 0.64
-output = 16.4
+output = 9.6
 
 [[preset]]
 name = "Chime Bright Dotted Echo Clean"
@@ -9660,7 +9666,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 14.6
+output = 11.0
 
 [[preset]]
 name = "Chime Bright Worship Pad Clean"
@@ -9687,7 +9693,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.85
-output = 16.8
+output = 7.2
 
 [[preset]]
 name = "Chime Bright Indie Jangle"
@@ -9730,7 +9736,7 @@ delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
 master = 0.58
-output = 16.3
+output = 13.1
 
 [[preset]]
 name = "Chime Bright Neo Soul Clean"
@@ -9751,7 +9757,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 17.7
+output = 15.5
 
 [[preset]]
 name = "Chime Bright Wide Doubled Clean"
@@ -9769,7 +9775,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 17.1
+output = 17.8
 
 [[preset]]
 name = "Chime Bright Slapback Clean"
@@ -9789,7 +9795,7 @@ delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
 master = 0.59
-output = 16.0
+output = 13.6
 
 [[preset]]
 name = "Chime Bright Clean Octave Up"
@@ -9807,7 +9813,7 @@ chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
 master = 0.63
-output = 16.2
+output = 14.2
 
 [[preset]]
 name = "Chime Bright Clean Arpeggio Echo"
@@ -9827,7 +9833,7 @@ chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
 master = 0.69
-output = 16.3
+output = 12.2
 
 [[preset]]
 name = "Chime Bright Vibrato Clean"
@@ -9846,7 +9852,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
 master = 0.61
-output = 16.2
+output = 15.4
 
 [[preset]]
 name = "Chime Bright Lush Clean Ballad"
@@ -9871,7 +9877,7 @@ reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
 master = 0.6
-output = 16.3
+output = 10.5
 
 [[preset]]
 name = "Chime Bright Glassy Clean"
@@ -9919,7 +9925,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 14.7
+output = 13.3
 
 [[preset]]
 name = "Chime Bright Edge Tremolo"
@@ -9935,7 +9941,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 17.9
+output = 16.2
 
 [[preset]]
 name = "Chime Bright Edge With Spring"
@@ -9949,7 +9955,7 @@ input = -18.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 17.2
+output = 14.2
 
 [[preset]]
 name = "Chime Bright Edge Slapback"
@@ -9968,7 +9974,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 13.9
+output = 11.6
 
 [[preset]]
 name = "Chime Bright Treble Boosted Edge"
@@ -10017,7 +10023,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
 master = 0.56
-output = 16.1
+output = 11.7
 
 [[preset]]
 name = "Chime Bright Edge Echo Ballad"
@@ -10040,7 +10046,7 @@ mid = 0.5
 treble = 0.45
 presence = 0.45
 master = 0.58
-output = 16.3
+output = 12.1
 
 [[preset]]
 name = "Chime Bright Rootsy Edge"
@@ -10074,7 +10080,7 @@ input = -18.0
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 13.6
+output = 14.2
 
 [[preset]]
 name = "Chime Bright Crunch Rhythm"
@@ -10176,7 +10182,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = 6.5
+output = 7.2
 
 [[preset]]
 name = "Chime Bright Mid Boosted Crunch"
@@ -10208,7 +10214,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 10.0
+output = 8.7
 
 [[preset]]
 name = "Chime Bright Britpop Crunch"
@@ -10265,7 +10271,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 13.4
+output = 9.5
 
 [[preset]]
 name = "Chime Bright Roomy Crunch"
@@ -10331,7 +10337,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = 6.3
+output = 7.2
 
 [[preset]]
 name = "Chime Bright Stoner Rhythm"
@@ -10368,7 +10374,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 10.3
+output = 7.2
 
 [[preset]]
 name = "Chime Bright Pub Rock Drive"
@@ -10408,7 +10414,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 11.4
+output = 10.1
 
 [[preset]]
 name = "Chime Bright Drive With Slapback"
@@ -10427,7 +10433,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 7.2
+output = 5.0
 
 [[preset]]
 name = "Chime Bright Fat Mid Drive"
@@ -10462,7 +10468,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = 5.7
+output = 4.1
 
 [[preset]]
 name = "Chime Bright Singing Lead"
@@ -10483,7 +10489,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 6.2
+output = 2.5
 
 [[preset]]
 name = "Chime Bright Eighties Lead"
@@ -10501,7 +10507,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 7.3
+output = 2.8
 
 [[preset]]
 name = "Chime Bright Fusion Lead"
@@ -10525,7 +10531,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 5.4
+output = 2.2
 
 [[preset]]
 name = "Chime Bright Cocked Wah Lead"
@@ -10541,7 +10547,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 6.2
+output = 4.9
 
 [[preset]]
 name = "Chime Bright Shred Lead"
@@ -10559,7 +10565,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.5
+output = 1.0
 
 [[preset]]
 name = "Chime Bright Ambient Lead"
@@ -10576,7 +10582,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 9.5
+output = 3.1
 
 [[preset]]
 name = "Chime Bright Legato Lead"
@@ -10596,7 +10602,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 4.0
+output = 2.2
 
 [[preset]]
 name = "Chime Bright Neo Classical Lead"
@@ -10618,7 +10624,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -0.7
+output = -2.0
 
 [[preset]]
 name = "Chime Bright Throaty Wah Lead"
@@ -10633,7 +10639,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 8.7
+output = 7.3
 
 [[preset]]
 name = "Chime Bright Doubled Lead"
@@ -10650,7 +10656,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 4.0
+output = 2.9
 
 [[preset]]
 name = "Chime Bright Octave Up Lead"
@@ -10666,7 +10672,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 4.1
+output = 2.8
 
 [[preset]]
 name = "Chime Bright Dry Lead"
@@ -10700,7 +10706,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 7.8
+output = 3.0
 
 [[preset]]
 name = "Chime Bright Soaring Lead"
@@ -10723,7 +10729,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 7.0
+output = 2.4
 
 [[preset]]
 name = "Chime Bright Lo-Fi Bedroom"
@@ -10786,7 +10792,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
 master = 0.62
-output = 16.4
+output = 9.0
 
 [[preset]]
 name = "British Clean Rhythm"
@@ -10820,7 +10826,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 4.8
+output = 3.4
 
 [[preset]]
 name = "British Warm Clean"
@@ -10862,7 +10868,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
 master = 0.86
-output = 16.4
+output = 15.3
 
 [[preset]]
 name = "British Funk Clean"
@@ -10917,7 +10923,7 @@ chorus_mix = 50.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 17.5
+output = 13.2
 
 [[preset]]
 name = "British Surf Spring"
@@ -10934,7 +10940,7 @@ presence = 0.6
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
-output = 17.1
+output = 12.4
 
 [[preset]]
 name = "British Tremolo Clean"
@@ -10949,7 +10955,7 @@ tremolo_rate = 5.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
-output = 18.0
+output = 16.1
 
 [[preset]]
 name = "British Country Twang"
@@ -10969,7 +10975,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 11.8
+output = 10.1
 
 [[preset]]
 name = "British Ambient Swell Clean"
@@ -10992,7 +10998,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
-output = 17.4
+output = 10.6
 
 [[preset]]
 name = "British Dotted Echo Clean"
@@ -11015,7 +11021,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 12.0
+output = 8.4
 
 [[preset]]
 name = "British Worship Pad Clean"
@@ -11041,7 +11047,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.71
-output = 16.3
+output = 6.7
 
 [[preset]]
 name = "British Indie Jangle"
@@ -11081,7 +11087,7 @@ delay_pedal = 1.0
 delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 15.7
+output = 12.5
 
 [[preset]]
 name = "British Neo Soul Clean"
@@ -11101,7 +11107,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 11.9
+output = 9.6
 
 [[preset]]
 name = "British Wide Doubled Clean"
@@ -11118,7 +11124,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 12.2
+output = 13.0
 
 [[preset]]
 name = "British Slapback Clean"
@@ -11136,7 +11142,7 @@ delay_pedal = 1.0
 delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
-output = 15.1
+output = 12.7
 
 [[preset]]
 name = "British Clean Octave Up"
@@ -11152,7 +11158,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
-output = 15.4
+output = 13.4
 
 [[preset]]
 name = "British Clean Arpeggio Echo"
@@ -11170,7 +11176,7 @@ chorus_pedal = 1.0
 chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
-output = 18.0
+output = 13.9
 
 [[preset]]
 name = "British Vibrato Clean"
@@ -11187,7 +11193,7 @@ chorus_mix = 100.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
-output = 14.8
+output = 14.0
 
 [[preset]]
 name = "British Lush Clean Ballad"
@@ -11210,7 +11216,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 15.3
+output = 9.5
 
 [[preset]]
 name = "British Glassy Clean"
@@ -11257,7 +11263,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 6.5
+output = 5.1
 
 [[preset]]
 name = "British Edge Tremolo"
@@ -11273,7 +11279,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 8.8
+output = 7.1
 
 [[preset]]
 name = "British Edge With Spring"
@@ -11287,7 +11293,7 @@ input = -6.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 8.5
+output = 5.5
 
 [[preset]]
 name = "British Edge Slapback"
@@ -11306,7 +11312,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 6.8
+output = 4.6
 
 [[preset]]
 name = "British Treble Boosted Edge"
@@ -11352,7 +11358,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 9.9
+output = 5.5
 
 [[preset]]
 name = "British Edge Echo Ballad"
@@ -11374,7 +11380,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 10.5
+output = 6.3
 
 [[preset]]
 name = "British Rootsy Edge"
@@ -11407,7 +11413,7 @@ input = -6.0
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 4.9
+output = 5.5
 
 [[preset]]
 name = "British Crunch Rhythm"
@@ -11503,7 +11509,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = 2.1
+output = 2.8
 
 [[preset]]
 name = "British Mid Boosted Crunch"
@@ -11533,7 +11539,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 4.4
+output = 3.1
 
 [[preset]]
 name = "British Britpop Crunch"
@@ -11587,7 +11593,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 7.7
+output = 3.8
 
 [[preset]]
 name = "British Roomy Crunch"
@@ -11633,6 +11639,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 80.0
 doubler_mix = 40.0
+output = 0.7
 
 [[preset]]
 name = "British Alternative Wall"
@@ -11650,7 +11657,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = -0.7
+output = 0.1
 
 [[preset]]
 name = "British Stoner Rhythm"
@@ -11687,7 +11694,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 3.3
+output = 0.3
 
 [[preset]]
 name = "British Pub Rock Drive"
@@ -11727,7 +11734,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 4.5
+output = 3.2
 
 [[preset]]
 name = "British Drive With Slapback"
@@ -11746,7 +11753,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 2.0
+output = -0.3
 
 [[preset]]
 name = "British Fat Mid Drive"
@@ -11781,6 +11788,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
+output = -2.0
 
 [[preset]]
 name = "British Singing Lead"
@@ -11801,7 +11809,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 1.8
+output = -1.9
 
 [[preset]]
 name = "British Eighties Lead"
@@ -11819,7 +11827,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 2.4
+output = -2.1
 
 [[preset]]
 name = "British Fusion Lead"
@@ -11843,7 +11851,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 1.3
+output = -1.8
 
 [[preset]]
 name = "British Cocked Wah Lead"
@@ -11859,7 +11867,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.3
+output = 0.1
 
 [[preset]]
 name = "British Shred Lead"
@@ -11877,7 +11885,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.7
+output = -2.2
 
 [[preset]]
 name = "British Ambient Lead"
@@ -11894,7 +11902,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 4.6
+output = -1.8
 
 [[preset]]
 name = "British Legato Lead"
@@ -11914,6 +11922,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
+output = -1.9
 
 [[preset]]
 name = "British Neo Classical Lead"
@@ -11935,7 +11944,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -1.1
+output = -2.4
 
 [[preset]]
 name = "British Throaty Wah Lead"
@@ -11950,7 +11959,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 3.9
+output = 2.5
 
 [[preset]]
 name = "British Doubled Lead"
@@ -11967,7 +11976,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.9
+output = -2.0
 
 [[preset]]
 name = "British Octave Up Lead"
@@ -11983,7 +11992,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = -0.8
+output = -2.0
 
 [[preset]]
 name = "British Dry Lead"
@@ -12018,7 +12027,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 2.8
+output = -2.0
 
 [[preset]]
 name = "British Soaring Lead"
@@ -12041,7 +12050,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 2.8
+output = -1.8
 
 [[preset]]
 name = "British Silicon Fuzz Lead"
@@ -12060,7 +12069,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 12.8
+output = 11.3
 
 [[preset]]
 name = "British Germanium Fuzz"
@@ -12094,7 +12103,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 12.2
+output = 11.0
 
 [[preset]]
 name = "British Gated Synth Fuzz"
@@ -12205,7 +12214,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 8.3
+output = 6.9
 
 [[preset]]
 name = "British Shoegaze Wall"
@@ -12232,7 +12241,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.71
-output = 16.5
+output = 6.3
 
 [[preset]]
 name = "British Psychedelic Fuzz Wah"
@@ -12352,7 +12361,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
 master = 0.57
-output = 16.2
+output = 8.7
 
 [[preset]]
 name = "British Lead Hard Rock Rhythm"
@@ -12403,6 +12412,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
+output = 1.0
 
 [[preset]]
 name = "British Lead Stoner Rhythm"
@@ -12439,7 +12449,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 4.2
+output = 1.1
 
 [[preset]]
 name = "British Lead Pub Rock Drive"
@@ -12479,7 +12489,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 5.9
+output = 4.6
 
 [[preset]]
 name = "British Lead Drive With Slapback"
@@ -12498,7 +12508,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 2.8
+output = 0.6
 
 [[preset]]
 name = "British Lead Fat Mid Drive"
@@ -12533,6 +12543,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
+output = -1.3
 
 [[preset]]
 name = "British Lead Singing Lead"
@@ -12553,7 +12564,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 2.1
+output = -1.6
 
 [[preset]]
 name = "British Lead Eighties Lead"
@@ -12571,7 +12582,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 2.7
+output = -1.8
 
 [[preset]]
 name = "British Lead Fusion Lead"
@@ -12595,7 +12606,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 1.5
+output = -1.6
 
 [[preset]]
 name = "British Lead Cocked Wah Lead"
@@ -12611,7 +12622,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.5
+output = 0.3
 
 [[preset]]
 name = "British Lead Shred Lead"
@@ -12629,7 +12640,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.5
+output = -2.0
 
 [[preset]]
 name = "British Lead Ambient Lead"
@@ -12646,7 +12657,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 4.9
+output = -1.5
 
 [[preset]]
 name = "British Lead Legato Lead"
@@ -12666,6 +12677,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
+output = -1.6
 
 [[preset]]
 name = "British Lead Neo Classical Lead"
@@ -12687,7 +12699,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -0.8
+output = -2.1
 
 [[preset]]
 name = "British Lead Throaty Wah Lead"
@@ -12702,7 +12714,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 2.7
+output = 1.3
 
 [[preset]]
 name = "British Lead Doubled Lead"
@@ -12719,7 +12731,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.6
+output = -1.7
 
 [[preset]]
 name = "British Lead Octave Up Lead"
@@ -12735,6 +12747,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
+output = -1.8
 
 [[preset]]
 name = "British Lead Dry Lead"
@@ -12769,7 +12782,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 3.1
+output = -1.6
 
 [[preset]]
 name = "British Lead Soaring Lead"
@@ -12792,7 +12805,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 3.0
+output = -1.6
 
 [[preset]]
 name = "British Lead Metal Rhythm"
@@ -12868,7 +12881,7 @@ bass = 0.55
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = -1.5
+output = -0.8
 
 [[preset]]
 name = "British Lead Nu Metal Scoop"
@@ -12923,7 +12936,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.55
 presence = 0.5
-output = -1.3
+output = -0.8
 
 [[preset]]
 name = "British Lead Black Metal Tremolo Pick"
@@ -12940,7 +12953,7 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 2.3
+output = -0.7
 
 [[preset]]
 name = "British Lead Death Metal Rhythm"
@@ -13051,7 +13064,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 5.5
+output = -0.5
 
 [[preset]]
 name = "British Lead Prog Metal Rhythm"
@@ -13123,7 +13136,7 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 5.1
+output = -0.7
 
 [[preset]]
 name = "British Lead High Gain Lead"
@@ -13149,7 +13162,6 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 4.2
 
 [[preset]]
 name = "Hot British Singing Lead"
@@ -13171,7 +13183,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 2.2
+output = -1.5
 
 [[preset]]
 name = "Hot British Eighties Lead"
@@ -13190,7 +13202,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 2.8
+output = -1.7
 
 [[preset]]
 name = "Hot British Fusion Lead"
@@ -13215,7 +13227,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 1.4
+output = -1.8
 
 [[preset]]
 name = "Hot British Cocked Wah Lead"
@@ -13232,7 +13244,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 2.7
+output = 1.4
 
 [[preset]]
 name = "Hot British Shred Lead"
@@ -13251,7 +13263,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.8
+output = -2.3
 
 [[preset]]
 name = "Hot British Ambient Lead"
@@ -13269,7 +13281,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 5.0
+output = -1.4
 
 [[preset]]
 name = "Hot British Legato Lead"
@@ -13290,6 +13302,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
+output = -1.8
 
 [[preset]]
 name = "Hot British Neo Classical Lead"
@@ -13312,7 +13325,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -1.1
+output = -2.4
 
 [[preset]]
 name = "Hot British Throaty Wah Lead"
@@ -13328,7 +13341,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 6.2
+output = 4.8
 
 [[preset]]
 name = "Hot British Doubled Lead"
@@ -13346,7 +13359,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.6
+output = -1.7
 
 [[preset]]
 name = "Hot British Octave Up Lead"
@@ -13363,6 +13376,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
+output = -1.7
 
 [[preset]]
 name = "Hot British Dry Lead"
@@ -13399,7 +13413,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 3.3
+output = -1.5
 
 [[preset]]
 name = "Hot British Soaring Lead"
@@ -13423,7 +13437,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 2.9
+output = -1.7
 
 [[preset]]
 name = "Hot British Metal Rhythm"
@@ -13500,7 +13514,7 @@ bass = 0.55
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = -2.0
+output = -1.3
 
 [[preset]]
 name = "Hot British Nu Metal Scoop"
@@ -13555,7 +13569,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.55
 presence = 0.5
-output = -1.8
+output = -1.3
 
 [[preset]]
 name = "Hot British Tight Chug"
@@ -13594,7 +13608,7 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 1.8
+output = -1.2
 
 [[preset]]
 name = "Hot British Death Metal Rhythm"
@@ -13706,7 +13720,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 4.9
+output = -1.1
 
 [[preset]]
 name = "Hot British Prog Metal Rhythm"
@@ -13762,7 +13776,7 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 4.5
+output = -1.2
 
 [[preset]]
 name = "Hot British High Gain Lead"
@@ -13788,7 +13802,7 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 3.9
+output = -0.3
 
 [[preset]]
 name = "Low Voltage Sparkle Clean"
@@ -13811,7 +13825,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 1.1
+output = 0.2
 
 [[preset]]
 name = "Low Voltage Funk Auto Wah"
@@ -13852,7 +13866,7 @@ presence = 0.6
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
-output = 11.5
+output = 6.8
 
 [[preset]]
 name = "Low Voltage Ambient Swell Clean"
@@ -13878,7 +13892,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
-output = 12.0
+output = 5.1
 
 [[preset]]
 name = "Low Voltage Dotted Echo Clean"
@@ -13904,7 +13918,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 6.9
+output = 3.3
 
 [[preset]]
 name = "Low Voltage Indie Jangle"
@@ -13950,7 +13964,7 @@ delay_pedal = 1.0
 delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 10.1
+output = 6.9
 
 [[preset]]
 name = "Low Voltage Neo Soul Clean"
@@ -13973,7 +13987,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 6.5
+output = 4.2
 
 [[preset]]
 name = "Low Voltage Lush Clean Ballad"
@@ -13999,7 +14013,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 9.9
+output = 4.1
 
 [[preset]]
 name = "Low Voltage Glassy Clean"
@@ -14055,7 +14069,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 5.2
+output = 3.8
 
 [[preset]]
 name = "Low Voltage Edge Tremolo"
@@ -14074,7 +14088,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 7.4
+output = 5.7
 
 [[preset]]
 name = "Low Voltage Edge With Spring"
@@ -14091,7 +14105,7 @@ sag = 0.85
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 7.2
+output = 4.2
 
 [[preset]]
 name = "Low Voltage Edge Slapback"
@@ -14113,7 +14127,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 5.6
+output = 3.3
 
 [[preset]]
 name = "Low Voltage Treble Boosted Edge"
@@ -14170,7 +14184,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 8.6
+output = 4.2
 
 [[preset]]
 name = "Low Voltage Edge Echo Ballad"
@@ -14195,7 +14209,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 9.1
+output = 5.0
 
 [[preset]]
 name = "Low Voltage Rootsy Edge"
@@ -14234,7 +14248,7 @@ sag = 0.85
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 3.6
+output = 4.2
 
 [[preset]]
 name = "Low Voltage Crunch Rhythm"
@@ -14311,6 +14325,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 50.0
+output = 1.0
 
 [[preset]]
 name = "Low Voltage Garage Crunch"
@@ -14353,6 +14368,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
+output = 1.0
 
 [[preset]]
 name = "Low Voltage Mid Boosted Crunch"
@@ -14390,7 +14406,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 2.2
+output = 1.2
 
 [[preset]]
 name = "Low Voltage Britpop Crunch"
@@ -14411,6 +14427,7 @@ presence = 0.6
 doubler = 1.0
 doubler_width = 70.0
 doubler_mix = 35.0
+output = 0.7
 
 [[preset]]
 name = "Low Voltage Power Pop Crunch"
@@ -14455,7 +14472,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 5.4
+output = 1.7
 
 [[preset]]
 name = "Low Voltage Roomy Crunch"
@@ -14510,6 +14527,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 80.0
 doubler_mix = 40.0
+output = 0.8
 
 [[preset]]
 name = "Low Voltage Alternative Wall"
@@ -14529,7 +14547,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = -0.5
+output = 0.3
 
 [[preset]]
 name = "Low Voltage Stoner Rhythm"
@@ -14570,7 +14588,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 3.5
+output = 0.4
 
 [[preset]]
 name = "Low Voltage Pub Rock Drive"
@@ -14614,7 +14632,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 4.7
+output = 3.4
 
 [[preset]]
 name = "Low Voltage Drive With Slapback"
@@ -14635,7 +14653,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 2.3
+output = 0.1
 
 [[preset]]
 name = "Low Voltage Fat Mid Drive"
@@ -14674,7 +14692,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = 1.2
+output = -0.4
 
 [[preset]]
 name = "Low Voltage Singing Lead"
@@ -14698,7 +14716,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 4.2
+output = 0.5
 
 [[preset]]
 name = "Low Voltage Eighties Lead"
@@ -14719,7 +14737,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 4.7
+output = 0.2
 
 [[preset]]
 name = "Low Voltage Fusion Lead"
@@ -14746,7 +14764,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 4.5
+output = 1.4
 
 [[preset]]
 name = "Low Voltage Cocked Wah Lead"
@@ -14765,7 +14783,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 2.8
+output = 1.5
 
 [[preset]]
 name = "Low Voltage Ambient Lead"
@@ -14785,7 +14803,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 7.0
+output = 0.6
 
 [[preset]]
 name = "Low Voltage Legato Lead"
@@ -14808,7 +14826,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 3.1
+output = 1.3
 
 [[preset]]
 name = "Low Voltage Neo Classical Lead"
@@ -14833,7 +14851,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = 2.3
+output = 1.0
 
 [[preset]]
 name = "Low Voltage Throaty Wah Lead"
@@ -14851,7 +14869,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 4.0
+output = 2.7
 
 [[preset]]
 name = "Low Voltage Doubled Lead"
@@ -14871,7 +14889,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 1.5
+output = 0.4
 
 [[preset]]
 name = "Low Voltage Octave Up Lead"
@@ -14890,7 +14908,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.6
+output = 0.3
 
 [[preset]]
 name = "Low Voltage Dry Lead"
@@ -14931,7 +14949,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 5.2
+output = 0.4
 
 [[preset]]
 name = "Low Voltage Soaring Lead"
@@ -14957,7 +14975,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 6.0
+output = 1.4
 
 [[preset]]
 name = "Low Voltage Silicon Fuzz Lead"
@@ -14979,7 +14997,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 7.2
+output = 5.7
 
 [[preset]]
 name = "Low Voltage Germanium Fuzz"
@@ -15019,7 +15037,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 8.0
+output = 6.9
 
 [[preset]]
 name = "Low Voltage Gated Synth Fuzz"
@@ -15152,7 +15170,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 3.1
+output = 1.7
 
 [[preset]]
 name = "Low Voltage Shoegaze Wall"
@@ -15182,7 +15200,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.59
-output = 15.6
+output = 5.4
 
 [[preset]]
 name = "Low Voltage Stoner Fuzz Wall"
@@ -15306,7 +15324,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 11.6
+output = 10.2
 
 [[preset]]
 name = "Blues Combo Edge Tremolo"
@@ -15322,7 +15340,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 13.8
+output = 12.1
 
 [[preset]]
 name = "Blues Combo Edge With Spring"
@@ -15336,7 +15354,7 @@ input = -24.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 13.5
+output = 10.5
 
 [[preset]]
 name = "Blues Combo Edge Slapback"
@@ -15355,7 +15373,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 11.4
+output = 9.2
 
 [[preset]]
 name = "Blues Combo Treble Boosted Edge"
@@ -15403,7 +15421,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 14.9
+output = 10.6
 
 [[preset]]
 name = "Blues Combo Edge Echo Ballad"
@@ -15425,7 +15443,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 15.7
+output = 11.6
 
 [[preset]]
 name = "Blues Combo Rootsy Edge"
@@ -15458,7 +15476,7 @@ input = -24.0
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 9.9
+output = 10.5
 
 [[preset]]
 name = "Blues Combo Crunch Rhythm"
@@ -15523,7 +15541,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 50.0
-output = 3.6
+output = 4.2
 
 [[preset]]
 name = "Blues Combo Garage Crunch"
@@ -15560,7 +15578,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = 3.5
+output = 4.2
 
 [[preset]]
 name = "Blues Combo Mid Boosted Crunch"
@@ -15591,7 +15609,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 6.4
+output = 5.1
 
 [[preset]]
 name = "Blues Combo Britpop Crunch"
@@ -15629,6 +15647,7 @@ bass = 0.45
 mid = 0.5
 treble = 0.65
 presence = 0.5
+output = 0.6
 
 [[preset]]
 name = "Blues Combo Chorused Crunch"
@@ -15647,7 +15666,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 9.5
+output = 5.6
 
 [[preset]]
 name = "Blues Combo Roomy Crunch"
@@ -15713,6 +15732,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
+output = 1.0
 
 [[preset]]
 name = "Blues Combo Stoner Rhythm"
@@ -15749,7 +15769,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 4.5
+output = 1.4
 
 [[preset]]
 name = "Blues Combo Pub Rock Drive"
@@ -15789,7 +15809,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 6.6
+output = 5.3
 
 [[preset]]
 name = "Blues Combo Drive With Slapback"
@@ -15808,7 +15828,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 2.7
+output = 0.4
 
 [[preset]]
 name = "Blues Combo Fat Mid Drive"
@@ -15843,6 +15863,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
+output = -1.6
 
 [[preset]]
 name = "Blues Combo Singing Lead"
@@ -15863,7 +15884,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 2.6
+output = -1.1
 
 [[preset]]
 name = "Blues Combo Eighties Lead"
@@ -15881,7 +15902,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 3.2
+output = -1.2
 
 [[preset]]
 name = "Blues Combo Fusion Lead"
@@ -15905,7 +15926,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 1.3
+output = -1.9
 
 [[preset]]
 name = "Blues Combo Cocked Wah Lead"
@@ -15921,7 +15942,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 3.8
+output = 2.5
 
 [[preset]]
 name = "Blues Combo Shred Lead"
@@ -15939,7 +15960,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.7
+output = -2.3
 
 [[preset]]
 name = "Blues Combo Ambient Lead"
@@ -15956,7 +15977,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 5.4
+output = -1.0
 
 [[preset]]
 name = "Blues Combo Legato Lead"
@@ -15976,6 +15997,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
+output = -2.0
 
 [[preset]]
 name = "Blues Combo Neo Classical Lead"
@@ -15997,7 +16019,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -1.0
+output = -2.3
 
 [[preset]]
 name = "Blues Combo Throaty Wah Lead"
@@ -16012,7 +16034,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 9.6
+output = 8.2
 
 [[preset]]
 name = "Blues Combo Doubled Lead"
@@ -16029,6 +16051,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.3
 
 [[preset]]
 name = "Blues Combo Octave Up Lead"
@@ -16044,6 +16067,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
+output = -1.3
 
 [[preset]]
 name = "Blues Combo Dry Lead"
@@ -16078,7 +16102,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 3.6
+output = -1.2
 
 [[preset]]
 name = "Blues Combo Soaring Lead"
@@ -16101,7 +16125,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 2.9
+output = -1.7
 
 [[preset]]
 name = "Blues Combo Lo-Fi Bedroom"
@@ -16163,7 +16187,7 @@ delay_mix = 40.0
 reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
-output = 12.5
+output = 5.0
 
 [[preset]]
 name = "Smooth Singing Lead"
@@ -16184,7 +16208,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 4.1
+output = 0.3
 
 [[preset]]
 name = "Smooth Eighties Lead"
@@ -16202,7 +16226,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 4.8
+output = 0.4
 
 [[preset]]
 name = "Smooth Fusion Lead"
@@ -16226,7 +16250,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 3.4
+output = 0.3
 
 [[preset]]
 name = "Smooth Cocked Wah Lead"
@@ -16242,7 +16266,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 3.4
+output = 2.1
 
 [[preset]]
 name = "Smooth Shred Lead"
@@ -16260,7 +16284,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 0.9
+output = -0.6
 
 [[preset]]
 name = "Smooth Ambient Lead"
@@ -16277,7 +16301,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 7.0
+output = 0.6
 
 [[preset]]
 name = "Smooth Legato Lead"
@@ -16297,7 +16321,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 2.0
+output = 0.2
 
 [[preset]]
 name = "Smooth Throaty Wah Lead"
@@ -16312,7 +16336,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 5.6
+output = 4.2
 
 [[preset]]
 name = "Smooth Doubled Lead"
@@ -16329,7 +16353,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 1.5
+output = 0.4
 
 [[preset]]
 name = "Smooth Octave Up Lead"
@@ -16345,7 +16369,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.7
+output = 0.4
 
 [[preset]]
 name = "Smooth Dry Lead"
@@ -16380,7 +16404,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 5.3
+output = 0.5
 
 [[preset]]
 name = "Smooth Soaring Lead"
@@ -16403,7 +16427,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 4.9
+output = 0.3
 
 [[preset]]
 name = "Smooth Metal Rhythm"
@@ -16572,7 +16596,7 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 3.6
+output = 0.7
 
 [[preset]]
 name = "Smooth Death Metal Rhythm"
@@ -16665,6 +16689,7 @@ gate_threshold = -42.0
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 40.0
+output = 0.6
 
 [[preset]]
 name = "Smooth Post Metal Wall"
@@ -16681,7 +16706,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 6.6
+output = 0.6
 
 [[preset]]
 name = "Smooth Prog Metal Rhythm"
@@ -16737,7 +16762,7 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 6.1
+output = 0.4
 
 [[preset]]
 name = "Smooth High Gain Lead"
@@ -16763,7 +16788,7 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 5.3
+output = 1.1
 
 [[preset]]
 name = "Studio Hard Rock Rhythm"
@@ -16814,7 +16839,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = 2.4
+output = 3.2
 
 [[preset]]
 name = "Studio Stoner Rhythm"
@@ -16851,7 +16876,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 6.7
+output = 3.6
 
 [[preset]]
 name = "Studio Pub Rock Drive"
@@ -16891,7 +16916,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 8.9
+output = 7.7
 
 [[preset]]
 name = "Studio Drive With Slapback"
@@ -16910,7 +16935,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 4.8
+output = 2.6
 
 [[preset]]
 name = "Studio Fat Mid Drive"
@@ -16945,7 +16970,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = 1.8
+output = 0.2
 
 [[preset]]
 name = "Studio Singing Lead"
@@ -16967,7 +16992,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 4.9
+output = 1.2
 
 [[preset]]
 name = "Studio Eighties Lead"
@@ -16986,7 +17011,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 5.6
+output = 1.1
 
 [[preset]]
 name = "Studio Fusion Lead"
@@ -17011,7 +17036,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.8
+output = -0.4
 
 [[preset]]
 name = "Studio Cocked Wah Lead"
@@ -17028,7 +17053,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 7.2
+output = 5.9
 
 [[preset]]
 name = "Studio Shred Lead"
@@ -17047,6 +17072,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.2
 
 [[preset]]
 name = "Studio Ambient Lead"
@@ -17064,7 +17090,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 7.9
+output = 1.5
 
 [[preset]]
 name = "Studio Legato Lead"
@@ -17085,7 +17111,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 1.3
+output = -0.6
 
 [[preset]]
 name = "Studio Neo Classical Lead"
@@ -17108,6 +17134,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
+output = -1.2
 
 [[preset]]
 name = "Studio Throaty Wah Lead"
@@ -17123,7 +17150,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 14.6
+output = 13.2
 
 [[preset]]
 name = "Studio Doubled Lead"
@@ -17141,7 +17168,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.1
+output = 1.0
 
 [[preset]]
 name = "Studio Octave Up Lead"
@@ -17158,7 +17185,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 2.1
+output = 0.9
 
 [[preset]]
 name = "Studio Dry Lead"
@@ -17194,7 +17221,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 5.9
+output = 1.2
 
 [[preset]]
 name = "Studio Soaring Lead"
@@ -17218,7 +17245,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 4.5
+output = -0.1
 
 [[preset]]
 name = "Studio Metal Rhythm"
@@ -17295,7 +17322,7 @@ bass = 0.55
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = -2.2
+output = -1.5
 
 [[preset]]
 name = "Studio Nu Metal Scoop"
@@ -17389,7 +17416,7 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 1.5
+output = -1.5
 
 [[preset]]
 name = "Studio Death Metal Rhythm"
@@ -17501,7 +17528,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 4.9
+output = -1.2
 
 [[preset]]
 name = "Studio Prog Metal Rhythm"
@@ -17574,7 +17601,7 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 4.5
+output = -1.2
 
 [[preset]]
 name = "Studio High Gain Lead"
@@ -17600,7 +17627,7 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 3.8
+output = -0.4
 
 [[preset]]
 name = "Modern Singing Lead"
@@ -17622,7 +17649,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 3.1
+output = -0.6
 
 [[preset]]
 name = "Modern Eighties Lead"
@@ -17641,7 +17668,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 3.7
+output = -0.8
 
 [[preset]]
 name = "Modern Fusion Lead"
@@ -17666,7 +17693,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.5
+output = -0.7
 
 [[preset]]
 name = "Modern Cocked Wah Lead"
@@ -17683,7 +17710,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.9
+output = 0.6
 
 [[preset]]
 name = "Modern Shred Lead"
@@ -17702,6 +17729,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.1
 
 [[preset]]
 name = "Modern Ambient Lead"
@@ -17719,7 +17747,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 5.9
+output = -0.5
 
 [[preset]]
 name = "Modern Legato Lead"
@@ -17740,7 +17768,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 1.1
+output = -0.7
 
 [[preset]]
 name = "Modern Throaty Wah Lead"
@@ -17756,7 +17784,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 3.2
+output = 1.8
 
 [[preset]]
 name = "Modern Doubled Lead"
@@ -17774,6 +17802,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -0.7
 
 [[preset]]
 name = "Modern Octave Up Lead"
@@ -17790,7 +17819,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 0.5
+output = -0.7
 
 [[preset]]
 name = "Modern Dry Lead"
@@ -17827,7 +17856,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 4.2
+output = -0.6
 
 [[preset]]
 name = "Modern Soaring Lead"
@@ -17851,7 +17880,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 3.9
+output = -0.7
 
 [[preset]]
 name = "Modern Metal Rhythm"
@@ -17926,7 +17955,7 @@ bass = 0.55
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = -0.8
+output = -0.1
 
 [[preset]]
 name = "Modern Nu Metal Scoop"
@@ -17981,7 +18010,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.55
 presence = 0.5
-output = -0.6
+output = -0.1
 
 [[preset]]
 name = "Modern Black Metal Tremolo Pick"
@@ -17998,7 +18027,6 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 3.0
 
 [[preset]]
 name = "Modern Death Metal Rhythm"
@@ -18032,7 +18060,6 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 50.0
-output = -0.6
 
 [[preset]]
 name = "Modern Sludge Rhythm"
@@ -18108,7 +18135,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 6.1
+output = 0.1
 
 [[preset]]
 name = "Modern Prog Metal Rhythm"
@@ -18164,7 +18191,6 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 5.7
 
 [[preset]]
 name = "Modern High Gain Lead"
@@ -18190,7 +18216,7 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 4.8
+output = 0.6
 
 [[preset]]
 name = "Modern Metal Singing Lead"
@@ -18212,7 +18238,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 2.9
+output = -0.8
 
 [[preset]]
 name = "Modern Metal Eighties Lead"
@@ -18231,7 +18257,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 3.6
+output = -0.9
 
 [[preset]]
 name = "Modern Metal Fusion Lead"
@@ -18256,7 +18282,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.3
+output = -0.8
 
 [[preset]]
 name = "Modern Metal Cocked Wah Lead"
@@ -18273,7 +18299,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.9
+output = 0.6
 
 [[preset]]
 name = "Modern Metal Shred Lead"
@@ -18292,6 +18318,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.2
 
 [[preset]]
 name = "Modern Metal Ambient Lead"
@@ -18309,7 +18336,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 5.7
+output = -0.7
 
 [[preset]]
 name = "Modern Metal Legato Lead"
@@ -18330,7 +18357,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 1.0
+output = -0.9
 
 [[preset]]
 name = "Modern Metal Neo Classical Lead"
@@ -18353,6 +18380,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
+output = -1.2
 
 [[preset]]
 name = "Modern Metal Throaty Wah Lead"
@@ -18368,7 +18396,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 3.0
+output = 1.6
 
 [[preset]]
 name = "Modern Metal Doubled Lead"
@@ -18386,6 +18414,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -0.9
 
 [[preset]]
 name = "Modern Metal Octave Up Lead"
@@ -18402,6 +18431,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
+output = -0.9
 
 [[preset]]
 name = "Modern Metal Dry Lead"
@@ -18438,7 +18468,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 4.0
+output = -0.7
 
 [[preset]]
 name = "Modern Metal Soaring Lead"
@@ -18462,7 +18492,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 3.8
+output = -0.8
 
 [[preset]]
 name = "Modern Metal Metal Rhythm"
@@ -18537,7 +18567,7 @@ bass = 0.55
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = -1.0
+output = -0.3
 
 [[preset]]
 name = "Modern Metal Nu Metal Scoop"
@@ -18592,7 +18622,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.55
 presence = 0.5
-output = -0.8
+output = -0.3
 
 [[preset]]
 name = "Modern Metal Tight Chug"
@@ -18631,7 +18661,7 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 2.8
+output = -0.2
 
 [[preset]]
 name = "Modern Metal Hardcore Rhythm"
@@ -18648,7 +18678,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 50.0
-output = -0.8
+output = -0.3
 
 [[preset]]
 name = "Modern Metal Sludge Rhythm"
@@ -18724,7 +18754,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 5.9
+output = -0.1
 
 [[preset]]
 name = "Modern Metal Prog Metal Rhythm"
@@ -18781,7 +18811,7 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 5.5
+output = -0.2
 
 [[preset]]
 name = "Modern Metal High Gain Lead"
@@ -18807,7 +18837,7 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 4.7
+output = 0.5
 
 [[preset]]
 name = "Saturated Singing Lead"
@@ -18828,7 +18858,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 2.5
+output = -1.2
 
 [[preset]]
 name = "Saturated Eighties Lead"
@@ -18846,7 +18876,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 3.1
+output = -1.3
 
 [[preset]]
 name = "Saturated Fusion Lead"
@@ -18870,7 +18900,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.1
+output = -1.1
 
 [[preset]]
 name = "Saturated Cocked Wah Lead"
@@ -18886,7 +18916,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.6
+output = 0.3
 
 [[preset]]
 name = "Saturated Shred Lead"
@@ -18904,6 +18934,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.7
 
 [[preset]]
 name = "Saturated Ambient Lead"
@@ -18920,7 +18951,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 5.3
+output = -1.1
 
 [[preset]]
 name = "Saturated Legato Lead"
@@ -18940,7 +18971,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 0.7
+output = -1.1
 
 [[preset]]
 name = "Saturated Neo Classical Lead"
@@ -18962,6 +18993,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
+output = -1.7
 
 [[preset]]
 name = "Saturated Throaty Wah Lead"
@@ -18976,7 +19008,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 2.9
+output = 1.5
 
 [[preset]]
 name = "Saturated Doubled Lead"
@@ -18993,6 +19025,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.3
 
 [[preset]]
 name = "Saturated Octave Up Lead"
@@ -19008,6 +19041,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
+output = -1.4
 
 [[preset]]
 name = "Saturated Dry Lead"
@@ -19042,7 +19076,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 3.6
+output = -1.2
 
 [[preset]]
 name = "Saturated Soaring Lead"
@@ -19065,7 +19099,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 3.6
+output = -1.1
 
 [[preset]]
 name = "Saturated Metal Rhythm"
@@ -19141,7 +19175,7 @@ bass = 0.55
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = -1.3
+output = -0.5
 
 [[preset]]
 name = "Saturated Nu Metal Scoop"
@@ -19235,7 +19269,7 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 2.6
+output = -0.4
 
 [[preset]]
 name = "Saturated Death Metal Rhythm"
@@ -19269,7 +19303,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 50.0
-output = -1.0
+output = -0.5
 
 [[preset]]
 name = "Saturated Sludge Rhythm"
@@ -19346,7 +19380,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 5.7
+output = -0.4
 
 [[preset]]
 name = "Saturated Prog Metal Rhythm"
@@ -19403,7 +19437,7 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 5.2
+output = -0.5
 
 [[preset]]
 name = "Saturated High Gain Lead"
@@ -19429,7 +19463,7 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 4.4
+output = 0.2
 
 [[preset]]
 name = "Tight Modern Singing Lead"
@@ -19451,7 +19485,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 4.5
+output = 0.7
 
 [[preset]]
 name = "Tight Modern Eighties Lead"
@@ -19470,7 +19504,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 5.1
+output = 0.7
 
 [[preset]]
 name = "Tight Modern Fusion Lead"
@@ -19495,7 +19529,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 2.7
+output = -0.4
 
 [[preset]]
 name = "Tight Modern Cocked Wah Lead"
@@ -19512,7 +19546,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 5.9
+output = 4.6
 
 [[preset]]
 name = "Tight Modern Shred Lead"
@@ -19531,7 +19565,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 0.5
+output = -1.0
 
 [[preset]]
 name = "Tight Modern Ambient Lead"
@@ -19549,7 +19583,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 7.4
+output = 1.0
 
 [[preset]]
 name = "Tight Modern Legato Lead"
@@ -19570,7 +19604,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = 1.3
+output = -0.5
 
 [[preset]]
 name = "Tight Modern Neo Classical Lead"
@@ -19593,6 +19627,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
+output = -0.9
 
 [[preset]]
 name = "Tight Modern Throaty Wah Lead"
@@ -19608,7 +19643,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 12.1
+output = 10.7
 
 [[preset]]
 name = "Tight Modern Doubled Lead"
@@ -19626,7 +19661,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 1.8
+output = 0.7
 
 [[preset]]
 name = "Tight Modern Octave Up Lead"
@@ -19643,7 +19678,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.9
+output = 0.6
 
 [[preset]]
 name = "Tight Modern Dry Lead"
@@ -19679,7 +19714,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 5.5
+output = 0.7
 
 [[preset]]
 name = "Tight Modern Soaring Lead"
@@ -19703,7 +19738,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 4.4
+output = -0.2
 
 [[preset]]
 name = "Tight Modern Metal Rhythm"
@@ -19779,7 +19814,7 @@ bass = 0.55
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = -1.7
+output = -1.0
 
 [[preset]]
 name = "Tight Modern Nu Metal Scoop"
@@ -19834,7 +19869,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.55
 presence = 0.5
-output = -1.5
+output = -1.0
 
 [[preset]]
 name = "Tight Modern Black Metal Tremolo Pick"
@@ -19851,7 +19886,7 @@ presence = 0.7
 reverb_pedal = 1.0
 reverb_decay = 3.0
 reverb_mix = 30.0
-output = 2.1
+output = -0.9
 
 [[preset]]
 name = "Tight Modern Death Metal Rhythm"
@@ -19885,7 +19920,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 50.0
-output = -1.5
+output = -0.9
 
 [[preset]]
 name = "Tight Modern Sludge Rhythm"
@@ -19943,7 +19978,7 @@ delay_pedal = 1.0
 delay_time = 520.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 5.3
+output = -0.7
 
 [[preset]]
 name = "Tight Modern Prog Metal Rhythm"
@@ -19999,7 +20034,7 @@ delay_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 4.0
 reverb_mix = 35.0
-output = 4.9
+output = -0.9
 
 [[preset]]
 name = "Tight Modern High Gain Lead"
@@ -20025,7 +20060,6 @@ reverb_mix = 20.0
 mic_type = 0.0
 mic_position = 1.0
 mic_distance = 4.0
-output = 4.2
 
 [[preset]]
 name = "Dark Jazz Clean Rhythm"
@@ -20059,6 +20093,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
+output = -1.9
 
 [[preset]]
 name = "Dark Jazz Warm Clean"
@@ -20098,7 +20133,7 @@ mic_distance = 10.0
 reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
-output = 14.8
+output = 13.7
 
 [[preset]]
 name = "Dark Jazz Funk Clean"
@@ -20153,7 +20188,7 @@ chorus_mix = 50.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 9.2
+output = 4.9
 
 [[preset]]
 name = "Dark Jazz Surf Spring"
@@ -20170,7 +20205,7 @@ presence = 0.6
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
-output = 8.6
+output = 3.9
 
 [[preset]]
 name = "Dark Jazz Tremolo Clean"
@@ -20185,7 +20220,7 @@ tremolo_rate = 5.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
-output = 10.3
+output = 8.4
 
 [[preset]]
 name = "Dark Jazz Country Twang"
@@ -20205,7 +20240,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 2.8
+output = 1.1
 
 [[preset]]
 name = "Dark Jazz Ambient Swell Clean"
@@ -20228,7 +20263,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
-output = 9.3
+output = 2.5
 
 [[preset]]
 name = "Dark Jazz Dotted Echo Clean"
@@ -20251,7 +20286,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 3.3
+output = -0.3
 
 [[preset]]
 name = "Dark Jazz Worship Pad Clean"
@@ -20276,7 +20311,7 @@ delay_mix = 40.0
 reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
-output = 16.4
+output = 6.8
 
 [[preset]]
 name = "Dark Jazz Indie Jangle"
@@ -20316,7 +20351,7 @@ delay_pedal = 1.0
 delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 7.8
+output = 4.6
 
 [[preset]]
 name = "Dark Jazz Neo Soul Clean"
@@ -20336,7 +20371,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 4.3
+output = 2.0
 
 [[preset]]
 name = "Dark Jazz Wide Doubled Clean"
@@ -20353,7 +20388,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 4.1
+output = 4.8
 
 [[preset]]
 name = "Dark Jazz Slapback Clean"
@@ -20371,7 +20406,7 @@ delay_pedal = 1.0
 delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
-output = 7.0
+output = 4.6
 
 [[preset]]
 name = "Dark Jazz Clean Octave Up"
@@ -20387,7 +20422,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
-output = 7.8
+output = 5.8
 
 [[preset]]
 name = "Dark Jazz Clean Arpeggio Echo"
@@ -20405,7 +20440,7 @@ chorus_pedal = 1.0
 chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
-output = 10.4
+output = 6.3
 
 [[preset]]
 name = "Dark Jazz Vibrato Clean"
@@ -20422,7 +20457,7 @@ chorus_mix = 100.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
-output = 7.1
+output = 6.3
 
 [[preset]]
 name = "Dark Jazz Lush Clean Ballad"
@@ -20445,7 +20480,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 7.2
+output = 1.4
 
 [[preset]]
 name = "Dark Jazz Glassy Clean"
@@ -20490,7 +20525,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = -10.5
+output = -11.9
 
 [[preset]]
 name = "Dark Jazz Edge Tremolo"
@@ -20505,7 +20540,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = -8.6
+output = -10.3
 
 [[preset]]
 name = "Dark Jazz Edge With Spring"
@@ -20518,7 +20553,7 @@ gain = 0.9
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = -8.7
+output = -11.7
 
 [[preset]]
 name = "Dark Jazz Edge Slapback"
@@ -20536,7 +20571,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = -10.8
+output = -13.0
 
 [[preset]]
 name = "Dark Jazz Treble Boosted Edge"
@@ -20582,7 +20617,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = -7.4
+output = -11.7
 
 [[preset]]
 name = "Dark Jazz Edge Echo Ballad"
@@ -20603,7 +20638,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = -6.5
+output = -10.7
 
 [[preset]]
 name = "Dark Jazz Rootsy Edge"
@@ -20634,7 +20669,7 @@ gain = 0.9
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = -12.4
+output = -11.8
 
 [[preset]]
 name = "Dark Jazz Crunch Rhythm"
@@ -20695,7 +20730,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 50.0
-output = -16.9
+output = -16.4
 
 [[preset]]
 name = "Dark Jazz Garage Crunch"
@@ -20730,7 +20765,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = -17.1
+output = -16.3
 
 [[preset]]
 name = "Dark Jazz Mid Boosted Crunch"
@@ -20761,7 +20796,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = -14.2
+output = -15.5
 
 [[preset]]
 name = "Dark Jazz Britpop Crunch"
@@ -20816,7 +20851,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = -11.1
+output = -15.0
 
 [[preset]]
 name = "Dark Jazz Roomy Crunch"
@@ -20849,7 +20884,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 4.7
+output = 3.2
 
 [[preset]]
 name = "Dark Jazz Germanium Fuzz"
@@ -20883,7 +20918,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 3.8
+output = 2.5
 
 [[preset]]
 name = "Dark Jazz Gated Synth Fuzz"
@@ -20995,6 +21030,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
+output = -1.8
 
 [[preset]]
 name = "Dark Jazz Shoegaze Wall"
@@ -21020,7 +21056,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
-output = 16.7
+output = 6.6
 
 [[preset]]
 name = "Dark Jazz Psychedelic Fuzz Wah"
@@ -21138,7 +21174,7 @@ delay_mix = 40.0
 reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
-output = 11.0
+output = 3.5
 
 [[preset]]
 name = "Small Studio Clean Rhythm"
@@ -21172,7 +21208,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 7.1
+output = 5.7
 
 [[preset]]
 name = "Small Studio Warm Clean"
@@ -21214,7 +21250,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
 master = 0.85
-output = 16.3
+output = 15.2
 
 [[preset]]
 name = "Small Studio Funk Clean"
@@ -21270,7 +21306,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
 master = 0.59
-output = 16.2
+output = 11.8
 
 [[preset]]
 name = "Small Studio Surf Spring"
@@ -21288,7 +21324,7 @@ reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
 master = 0.57
-output = 16.1
+output = 11.4
 
 [[preset]]
 name = "Small Studio Tremolo Clean"
@@ -21304,7 +21340,7 @@ reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
 master = 0.61
-output = 16.3
+output = 14.4
 
 [[preset]]
 name = "Small Studio Country Twang"
@@ -21324,7 +21360,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 13.4
+output = 11.7
 
 [[preset]]
 name = "Small Studio Ambient Swell Clean"
@@ -21348,7 +21384,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
 master = 0.59
-output = 16.3
+output = 9.5
 
 [[preset]]
 name = "Small Studio Dotted Echo Clean"
@@ -21371,7 +21407,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 14.0
+output = 10.4
 
 [[preset]]
 name = "Small Studio Worship Pad Clean"
@@ -21397,7 +21433,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.77
-output = 16.7
+output = 7.0
 
 [[preset]]
 name = "Small Studio Indie Jangle"
@@ -21437,7 +21473,7 @@ delay_pedal = 1.0
 delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 18.3
+output = 15.1
 
 [[preset]]
 name = "Small Studio Neo Soul Clean"
@@ -21457,7 +21493,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 14.9
+output = 12.7
 
 [[preset]]
 name = "Small Studio Wide Doubled Clean"
@@ -21474,7 +21510,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 14.6
+output = 15.3
 
 [[preset]]
 name = "Small Studio Slapback Clean"
@@ -21492,7 +21528,7 @@ delay_pedal = 1.0
 delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
-output = 17.6
+output = 15.2
 
 [[preset]]
 name = "Small Studio Clean Octave Up"
@@ -21508,7 +21544,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
-output = 18.3
+output = 16.3
 
 [[preset]]
 name = "Small Studio Clean Arpeggio Echo"
@@ -21527,7 +21563,7 @@ chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
 master = 0.62
-output = 16.0
+output = 11.9
 
 [[preset]]
 name = "Small Studio Vibrato Clean"
@@ -21544,7 +21580,7 @@ chorus_mix = 100.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
-output = 17.8
+output = 17.0
 
 [[preset]]
 name = "Small Studio Lush Clean Ballad"
@@ -21567,7 +21603,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 17.9
+output = 12.1
 
 [[preset]]
 name = "Small Studio Glassy Clean"
@@ -21612,7 +21648,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 9.1
+output = 7.7
 
 [[preset]]
 name = "Small Studio Edge Tremolo"
@@ -21627,7 +21663,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 11.3
+output = 9.6
 
 [[preset]]
 name = "Small Studio Edge With Spring"
@@ -21640,7 +21676,7 @@ gain = 0.3
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 11.0
+output = 8.0
 
 [[preset]]
 name = "Small Studio Edge Slapback"
@@ -21658,7 +21694,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 8.9
+output = 6.7
 
 [[preset]]
 name = "Small Studio Treble Boosted Edge"
@@ -21703,7 +21739,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 12.4
+output = 8.1
 
 [[preset]]
 name = "Small Studio Edge Echo Ballad"
@@ -21724,7 +21760,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 13.1
+output = 9.0
 
 [[preset]]
 name = "Small Studio Rootsy Edge"
@@ -21755,7 +21791,7 @@ gain = 0.3
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 7.3
+output = 7.9
 
 [[preset]]
 name = "Small Studio Crunch Rhythm"
@@ -21851,7 +21887,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = 1.2
+output = 1.9
 
 [[preset]]
 name = "Small Studio Mid Boosted Crunch"
@@ -21881,7 +21917,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 4.0
+output = 2.7
 
 [[preset]]
 name = "Small Studio Britpop Crunch"
@@ -21935,7 +21971,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 6.8
+output = 2.9
 
 [[preset]]
 name = "Small Studio Roomy Crunch"
@@ -21995,7 +22031,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = -1.1
+output = -0.3
 
 [[preset]]
 name = "Small Studio Stoner Rhythm"
@@ -22030,7 +22066,6 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 3.1
 
 [[preset]]
 name = "Small Studio Pub Rock Drive"
@@ -22068,7 +22103,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 5.4
+output = 4.1
 
 [[preset]]
 name = "Small Studio Drive With Slapback"
@@ -22086,7 +22121,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 1.7
+output = -0.6
 
 [[preset]]
 name = "Small Studio Fat Mid Drive"
@@ -22119,6 +22154,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
+output = -2.0
 
 [[preset]]
 name = "Small Studio Singing Lead"
@@ -22139,7 +22175,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 2.3
+output = -1.4
 
 [[preset]]
 name = "Small Studio Eighties Lead"
@@ -22157,7 +22193,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 3.0
+output = -1.5
 
 [[preset]]
 name = "Small Studio Fusion Lead"
@@ -22181,7 +22217,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 1.7
+output = -1.4
 
 [[preset]]
 name = "Small Studio Cocked Wah Lead"
@@ -22197,7 +22233,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.9
+output = 0.6
 
 [[preset]]
 name = "Small Studio Shred Lead"
@@ -22215,6 +22251,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.8
 
 [[preset]]
 name = "Small Studio Ambient Lead"
@@ -22231,7 +22268,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 5.1
+output = -1.3
 
 [[preset]]
 name = "Small Studio Legato Lead"
@@ -22251,6 +22288,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
+output = -1.5
 
 [[preset]]
 name = "Small Studio Neo Classical Lead"
@@ -22272,7 +22310,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -0.6
+output = -1.9
 
 [[preset]]
 name = "Small Studio Throaty Wah Lead"
@@ -22287,7 +22325,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 4.9
+output = 3.5
 
 [[preset]]
 name = "Small Studio Doubled Lead"
@@ -22304,6 +22342,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
+output = -1.5
 
 [[preset]]
 name = "Small Studio Octave Up Lead"
@@ -22319,6 +22358,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
+output = -1.5
 
 [[preset]]
 name = "Small Studio Dry Lead"
@@ -22353,7 +22393,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 3.5
+output = -1.3
 
 [[preset]]
 name = "Small Studio Soaring Lead"
@@ -22376,7 +22416,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 3.2
+output = -1.4
 
 [[preset]]
 name = "Small Studio Silicon Fuzz Lead"
@@ -22395,7 +22435,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 15.3
+output = 13.7
 
 [[preset]]
 name = "Small Studio Germanium Fuzz"
@@ -22429,7 +22469,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 14.2
+output = 12.9
 
 [[preset]]
 name = "Small Studio Gated Synth Fuzz"
@@ -22541,7 +22581,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 12.0
+output = 10.6
 
 [[preset]]
 name = "Small Studio Shoegaze Wall"
@@ -22568,7 +22608,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.78
-output = 16.6
+output = 6.4
 
 [[preset]]
 name = "Small Studio Psychedelic Fuzz Wah"
@@ -22689,7 +22729,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
 master = 0.63
-output = 16.5
+output = 9.0
 
 [[preset]]
 name = "Garage Combo Clean Rhythm"
@@ -22723,7 +22763,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 12.4
+output = 11.0
 
 [[preset]]
 name = "Garage Combo Warm Clean"
@@ -22765,7 +22805,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
 master = 0.57
-output = 15.9
+output = 14.8
 
 [[preset]]
 name = "Garage Combo Funk Clean"
@@ -22821,7 +22861,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
 master = 0.64
-output = 16.2
+output = 11.9
 
 [[preset]]
 name = "Garage Combo Surf Spring"
@@ -22839,7 +22879,7 @@ reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
 master = 0.6
-output = 16.2
+output = 11.5
 
 [[preset]]
 name = "Garage Combo Tremolo Clean"
@@ -22855,7 +22895,7 @@ reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
 master = 0.66
-output = 16.0
+output = 14.1
 
 [[preset]]
 name = "Garage Combo Country Twang"
@@ -22875,7 +22915,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 15.0
+output = 13.3
 
 [[preset]]
 name = "Garage Combo Ambient Swell Clean"
@@ -22899,7 +22939,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
 master = 0.63
-output = 16.3
+output = 9.5
 
 [[preset]]
 name = "Garage Combo Dotted Echo Clean"
@@ -22922,7 +22962,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 16.5
+output = 12.9
 
 [[preset]]
 name = "Garage Combo Worship Pad Clean"
@@ -22948,7 +22988,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.81
-output = 16.5
+output = 6.8
 
 [[preset]]
 name = "Garage Combo Indie Jangle"
@@ -22989,7 +23029,7 @@ delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
 master = 0.59
-output = 16.1
+output = 12.9
 
 [[preset]]
 name = "Garage Combo Neo Soul Clean"
@@ -23009,7 +23049,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 16.8
+output = 14.6
 
 [[preset]]
 name = "Garage Combo Wide Doubled Clean"
@@ -23026,7 +23066,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 16.6
+output = 17.3
 
 [[preset]]
 name = "Garage Combo Slapback Clean"
@@ -23045,7 +23085,7 @@ delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
 master = 0.58
-output = 15.9
+output = 13.5
 
 [[preset]]
 name = "Garage Combo Clean Octave Up"
@@ -23062,7 +23102,7 @@ chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
 master = 0.6
-output = 16.0
+output = 14.0
 
 [[preset]]
 name = "Garage Combo Clean Arpeggio Echo"
@@ -23081,7 +23121,7 @@ chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
 master = 0.66
-output = 16.2
+output = 12.1
 
 [[preset]]
 name = "Garage Combo Vibrato Clean"
@@ -23099,7 +23139,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
 master = 0.57
-output = 15.9
+output = 15.2
 
 [[preset]]
 name = "Garage Combo Lush Clean Ballad"
@@ -23123,7 +23163,7 @@ reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
 master = 0.6
-output = 16.1
+output = 10.3
 
 [[preset]]
 name = "Garage Combo Glassy Clean"
@@ -23168,7 +23208,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 14.4
+output = 13.0
 
 [[preset]]
 name = "Garage Combo Edge Tremolo"
@@ -23183,7 +23223,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 17.4
+output = 15.7
 
 [[preset]]
 name = "Garage Combo Edge With Spring"
@@ -23196,7 +23236,7 @@ gain = 0.75
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 17.0
+output = 14.0
 
 [[preset]]
 name = "Garage Combo Edge Slapback"
@@ -23214,7 +23254,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 14.8
+output = 12.6
 
 [[preset]]
 name = "Garage Combo Treble Boosted Edge"
@@ -23260,7 +23300,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
 master = 0.56
-output = 16.0
+output = 11.6
 
 [[preset]]
 name = "Garage Combo Edge Echo Ballad"
@@ -23281,7 +23321,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 18.2
+output = 14.1
 
 [[preset]]
 name = "Garage Combo Rootsy Edge"
@@ -23312,7 +23352,7 @@ gain = 0.75
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 13.3
+output = 13.9
 
 [[preset]]
 name = "Garage Combo Crunch Rhythm"
@@ -23408,7 +23448,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.6
 presence = 0.5
-output = 9.4
+output = 10.1
 
 [[preset]]
 name = "Garage Combo Mid Boosted Crunch"
@@ -23438,7 +23478,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 11.3
+output = 10.0
 
 [[preset]]
 name = "Garage Combo Britpop Crunch"
@@ -23492,7 +23532,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 15.0
+output = 11.1
 
 [[preset]]
 name = "Garage Combo Roomy Crunch"
@@ -23525,7 +23565,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 14.3
+output = 12.7
 
 [[preset]]
 name = "Garage Combo Germanium Fuzz"
@@ -23559,7 +23599,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 17.6
+output = 16.4
 
 [[preset]]
 name = "Garage Combo Gated Synth Fuzz"
@@ -23671,7 +23711,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 11.6
+output = 10.2
 
 [[preset]]
 name = "Garage Combo Shoegaze Wall"
@@ -23698,7 +23738,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.74
-output = 16.1
+output = 5.9
 
 [[preset]]
 name = "Garage Combo Psychedelic Fuzz Wah"
@@ -23796,7 +23836,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
 master = 0.67
-output = 16.0
+output = 8.6
 
 [[preset]]
 name = "Bright Blues Clean Rhythm"
@@ -23830,7 +23870,7 @@ compression = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.4
 reverb_mix = 15.0
-output = 3.1
+output = 1.7
 
 [[preset]]
 name = "Bright Blues Funk Clean"
@@ -23885,7 +23925,7 @@ chorus_mix = 50.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 15.8
+output = 11.5
 
 [[preset]]
 name = "Bright Blues Surf Spring"
@@ -23902,7 +23942,7 @@ presence = 0.6
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 45.0
-output = 15.0
+output = 10.3
 
 [[preset]]
 name = "Bright Blues Tremolo Clean"
@@ -23917,7 +23957,7 @@ tremolo_rate = 5.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 20.0
-output = 16.8
+output = 14.9
 
 [[preset]]
 name = "Bright Blues Country Twang"
@@ -23937,7 +23977,7 @@ delay_pedal = 1.0
 delay_time = 110.0
 delay_feedback = 10.0
 delay_mix = 20.0
-output = 9.4
+output = 7.8
 
 [[preset]]
 name = "Bright Blues Ambient Swell Clean"
@@ -23960,7 +24000,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 45.0
-output = 16.0
+output = 9.2
 
 [[preset]]
 name = "Bright Blues Dotted Echo Clean"
@@ -23983,7 +24023,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 12.0
-output = 10.2
+output = 6.6
 
 [[preset]]
 name = "Bright Blues Worship Pad Clean"
@@ -24009,7 +24049,7 @@ reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 50.0
 master = 0.67
-output = 16.4
+output = 6.7
 
 [[preset]]
 name = "Bright Blues Indie Jangle"
@@ -24049,7 +24089,7 @@ delay_pedal = 1.0
 delay_time = 250.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 14.2
+output = 11.0
 
 [[preset]]
 name = "Bright Blues Neo Soul Clean"
@@ -24069,7 +24109,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.4
 chorus_depth = 2.0
 chorus_mix = 30.0
-output = 11.0
+output = 8.8
 
 [[preset]]
 name = "Bright Blues Wide Doubled Clean"
@@ -24086,7 +24126,7 @@ presence = 0.5
 doubler = 1.0
 doubler_width = 100.0
 doubler_mix = 60.0
-output = 10.6
+output = 11.3
 
 [[preset]]
 name = "Bright Blues Slapback Clean"
@@ -24104,7 +24144,7 @@ delay_pedal = 1.0
 delay_time = 100.0
 delay_feedback = 5.0
 delay_mix = 30.0
-output = 13.5
+output = 11.1
 
 [[preset]]
 name = "Bright Blues Clean Octave Up"
@@ -24120,7 +24160,7 @@ chorus_pedal = 1.0
 chorus_rate = 0.6
 chorus_depth = 2.0
 chorus_mix = 25.0
-output = 14.3
+output = 12.3
 
 [[preset]]
 name = "Bright Blues Clean Arpeggio Echo"
@@ -24138,7 +24178,7 @@ chorus_pedal = 1.0
 chorus_rate = 1.2
 chorus_depth = 1.5
 chorus_mix = 20.0
-output = 17.0
+output = 12.9
 
 [[preset]]
 name = "Bright Blues Vibrato Clean"
@@ -24155,7 +24195,7 @@ chorus_mix = 100.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 16.0
-output = 13.7
+output = 12.9
 
 [[preset]]
 name = "Bright Blues Lush Clean Ballad"
@@ -24178,7 +24218,7 @@ chorus_mix = 30.0
 reverb_pedal = 1.0
 reverb_decay = 3.5
 reverb_mix = 35.0
-output = 13.9
+output = 8.2
 
 [[preset]]
 name = "Bright Blues Glassy Clean"
@@ -24223,7 +24263,7 @@ presence = 0.5
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 5.4
+output = 4.0
 
 [[preset]]
 name = "Bright Blues Edge Tremolo"
@@ -24238,7 +24278,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 7.5
+output = 5.8
 
 [[preset]]
 name = "Bright Blues Edge With Spring"
@@ -24251,7 +24291,7 @@ gain = 0.3
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 30.0
-output = 7.3
+output = 4.3
 
 [[preset]]
 name = "Bright Blues Edge Slapback"
@@ -24269,7 +24309,7 @@ bass = 0.45
 mid = 0.6
 treble = 0.6
 presence = 0.5
-output = 5.3
+output = 3.0
 
 [[preset]]
 name = "Bright Blues Treble Boosted Edge"
@@ -24313,7 +24353,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 8.7
+output = 4.3
 
 [[preset]]
 name = "Bright Blues Edge Echo Ballad"
@@ -24334,7 +24374,7 @@ bass = 0.55
 mid = 0.5
 treble = 0.45
 presence = 0.45
-output = 9.4
+output = 5.3
 
 [[preset]]
 name = "Bright Blues Rootsy Edge"
@@ -24365,7 +24405,7 @@ gain = 0.3
 doubler = 1.0
 doubler_width = 90.0
 doubler_mix = 55.0
-output = 3.6
+output = 4.2
 
 [[preset]]
 name = "Bright Blues Crunch Rhythm"
@@ -24497,7 +24537,7 @@ delay_pedal = 1.0
 delay_time = 130.0
 delay_feedback = 10.0
 delay_mix = 15.0
-output = 2.4
+output = 1.1
 
 [[preset]]
 name = "Bright Blues Britpop Crunch"
@@ -24554,7 +24594,7 @@ delay_pedal = 1.0
 delay_time = 330.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 5.4
+output = 1.5
 
 [[preset]]
 name = "Bright Blues Roomy Crunch"
@@ -24617,7 +24657,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = -1.7
+output = -0.9
 
 [[preset]]
 name = "Bright Blues Stoner Rhythm"
@@ -24652,7 +24692,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
-output = 2.6
+output = -0.5
 
 [[preset]]
 name = "Bright Blues Pub Rock Drive"
@@ -24690,7 +24730,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 5.2
+output = 3.9
 
 [[preset]]
 name = "Bright Blues Drive With Slapback"
@@ -24708,7 +24748,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = 0.7
+output = -1.6
 
 [[preset]]
 name = "Bright Blues Fat Mid Drive"
@@ -24741,7 +24781,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = -2.1
+output = -3.8
 
 [[preset]]
 name = "Bright Blues Singing Lead"
@@ -24762,6 +24802,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
+output = -3.3
 
 [[preset]]
 name = "Bright Blues Eighties Lead"
@@ -24779,7 +24820,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 1.1
+output = -3.3
 
 [[preset]]
 name = "Bright Blues Fusion Lead"
@@ -24803,7 +24844,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -1.0
+output = -4.1
 
 [[preset]]
 name = "Bright Blues Cocked Wah Lead"
@@ -24819,7 +24860,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 2.2
+output = 0.9
 
 [[preset]]
 name = "Bright Blues Shred Lead"
@@ -24837,7 +24878,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -3.0
+output = -4.5
 
 [[preset]]
 name = "Bright Blues Ambient Lead"
@@ -24854,7 +24895,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 3.3
+output = -3.1
 
 [[preset]]
 name = "Bright Blues Legato Lead"
@@ -24874,7 +24915,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
-output = -2.3
+output = -4.2
 
 [[preset]]
 name = "Bright Blues Neo Classical Lead"
@@ -24896,7 +24937,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -3.3
+output = -4.6
 
 [[preset]]
 name = "Bright Blues Throaty Wah Lead"
@@ -24911,7 +24952,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 8.0
+output = 6.6
 
 [[preset]]
 name = "Bright Blues Doubled Lead"
@@ -24928,7 +24969,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -2.3
+output = -3.4
 
 [[preset]]
 name = "Bright Blues Octave Up Lead"
@@ -24944,7 +24985,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = -2.2
+output = -3.4
 
 [[preset]]
 name = "Bright Blues Dry Lead"
@@ -24979,7 +25020,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 1.5
+output = -3.3
 
 [[preset]]
 name = "Bright Blues Soaring Lead"
@@ -25002,7 +25043,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 0.7
+output = -3.9
 
 [[preset]]
 name = "Bright Blues Silicon Fuzz Lead"
@@ -25021,7 +25062,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 11.4
+output = 9.9
 
 [[preset]]
 name = "Bright Blues Germanium Fuzz"
@@ -25055,7 +25096,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 10.8
+output = 9.5
 
 [[preset]]
 name = "Bright Blues Gated Synth Fuzz"
@@ -25166,7 +25207,7 @@ drive_level = 0.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 8.0
+output = 6.6
 
 [[preset]]
 name = "Bright Blues Shoegaze Wall"
@@ -25193,7 +25234,7 @@ reverb_pedal = 1.0
 reverb_decay = 5.0
 reverb_mix = 50.0
 master = 0.69
-output = 16.3
+output = 6.1
 
 [[preset]]
 name = "Bright Blues Psychedelic Fuzz Wah"
@@ -25312,7 +25353,7 @@ delay_mix = 40.0
 reverb_pedal = 1.0
 reverb_decay = 6.0
 reverb_mix = 55.0
-output = 17.7
+output = 10.2
 
 [[preset]]
 name = "Vintage Bright Hard Rock Rhythm"
@@ -25360,7 +25401,7 @@ bass = 0.5
 mid = 0.5
 treble = 0.55
 presence = 0.5
-output = -3.6
+output = -2.8
 
 [[preset]]
 name = "Vintage Bright Stoner Rhythm"
@@ -25395,6 +25436,7 @@ delay_mix = 20.0
 reverb_pedal = 1.0
 reverb_decay = 1.6
 reverb_mix = 15.0
+output = -2.7
 
 [[preset]]
 name = "Vintage Bright Pub Rock Drive"
@@ -25431,7 +25473,7 @@ reverb_mix = 14.0
 mic_type = 2.0
 mic_position = 1.0
 mic_distance = 10.0
-output = 0.7
+output = -0.6
 
 [[preset]]
 name = "Vintage Bright Drive With Slapback"
@@ -25449,7 +25491,7 @@ bass = 0.45
 mid = 0.55
 treble = 0.65
 presence = 0.5
-output = -0.6
+output = -2.8
 
 [[preset]]
 name = "Vintage Bright Fat Mid Drive"
@@ -25482,7 +25524,7 @@ delay_pedal = 1.0
 delay_time = 420.0
 delay_feedback = 25.0
 delay_mix = 20.0
-output = -1.3
+output = -3.0
 
 [[preset]]
 name = "Vintage Bright Singing Lead"
@@ -25503,7 +25545,7 @@ delay_mix = 25.0
 reverb_pedal = 1.0
 reverb_decay = 2.0
 reverb_mix = 18.0
-output = 2.0
+output = -1.7
 
 [[preset]]
 name = "Vintage Bright Eighties Lead"
@@ -25521,7 +25563,7 @@ delay_pedal = 1.0
 delay_time = 400.0
 delay_feedback = 35.0
 delay_mix = 25.0
-output = 2.5
+output = -1.9
 
 [[preset]]
 name = "Vintage Bright Fusion Lead"
@@ -25545,7 +25587,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = 1.4
+output = -1.7
 
 [[preset]]
 name = "Vintage Bright Cocked Wah Lead"
@@ -25561,7 +25603,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = 1.4
+output = 0.1
 
 [[preset]]
 name = "Vintage Bright Shred Lead"
@@ -25579,7 +25621,7 @@ delay_pedal = 1.0
 delay_time = 340.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.7
+output = -2.2
 
 [[preset]]
 name = "Vintage Bright Ambient Lead"
@@ -25596,7 +25638,7 @@ delay_mix = 35.0
 reverb_pedal = 1.0
 reverb_decay = 4.5
 reverb_mix = 40.0
-output = 4.7
+output = -1.7
 
 [[preset]]
 name = "Vintage Bright Legato Lead"
@@ -25616,6 +25658,7 @@ delay_pedal = 1.0
 delay_time = 320.0
 delay_feedback = 30.0
 delay_mix = 22.0
+output = -1.7
 
 [[preset]]
 name = "Vintage Bright Neo Classical Lead"
@@ -25637,7 +25680,7 @@ delay_feedback = 20.0
 delay_mix = 15.0
 noise_gate = 1.0
 gate_threshold = -62.0
-output = -1.0
+output = -2.3
 
 [[preset]]
 name = "Vintage Bright Throaty Wah Lead"
@@ -25652,7 +25695,7 @@ wah_pedal = 30.0
 reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
-output = 2.2
+output = 0.8
 
 [[preset]]
 name = "Vintage Bright Doubled Lead"
@@ -25669,7 +25712,7 @@ delay_pedal = 1.0
 delay_time = 380.0
 delay_feedback = 25.0
 delay_mix = 18.0
-output = -0.7
+output = -1.8
 
 [[preset]]
 name = "Vintage Bright Octave Up Lead"
@@ -25685,7 +25728,7 @@ delay_pedal = 1.0
 delay_time = 350.0
 delay_feedback = 20.0
 delay_mix = 15.0
-output = -0.6
+output = -1.9
 
 [[preset]]
 name = "Vintage Bright Dry Lead"
@@ -25720,7 +25763,7 @@ chorus_mix = 45.0
 reverb_pedal = 1.0
 reverb_decay = 2.5
 reverb_mix = 22.0
-output = 3.0
+output = -1.8
 
 [[preset]]
 name = "Vintage Bright Soaring Lead"
@@ -25743,7 +25786,7 @@ bass = 0.5
 mid = 0.55
 treble = 0.45
 presence = 0.5
-output = 2.9
+output = -1.7
 
 [[preset]]
 name = "Valve Bass Clean Direct"
@@ -25857,7 +25900,7 @@ fuzz = 65.0
 fuzz_tone = 40.0
 fuzz_level = -14.0
 mix = 75.0
-output = 18.4
+output = 11.3
 
 [[preset]]
 name = "Valve Bass Synth Octave Bass"
@@ -25876,7 +25919,7 @@ fuzz = 80.0
 fuzz_tone = 45.0
 fuzz_level = -14.0
 mix = 80.0
-output = 15.5
+output = 11.9
 
 [[preset]]
 name = "Valve Bass Dub Deep"
@@ -25914,7 +25957,7 @@ drive_level = -8.0
 noise_gate = 1.0
 gate_threshold = -55.0
 mix = 70.0
-output = 8.3
+output = 6.7
 
 [[preset]]
 name = "Valve Bass Stoner Bass Fuzz"
@@ -25935,7 +25978,7 @@ mid = 0.5
 treble = 0.35
 presence = 0.5
 mix = 85.0
-output = 10.6
+output = 9.8
 
 [[preset]]
 name = "Valve Bass Upright Style"
@@ -26040,7 +26083,7 @@ bass = 0.5
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = 16.3
+output = 13.7
 
 [[preset]]
 name = "Valve Bass Indie Overdrive"
@@ -26073,7 +26116,7 @@ drive = 55.0
 drive_tone = 40.0
 drive_level = 0.0
 mix = 80.0
-output = 8.5
+output = 7.7
 
 [[preset]]
 name = "Valve Bass Stadium Stack"
@@ -26241,7 +26284,7 @@ fuzz = 65.0
 fuzz_tone = 40.0
 fuzz_level = -14.0
 mix = 75.0
-output = 17.0
+output = 11.1
 
 [[preset]]
 name = "Big Bass Synth Octave Bass"
@@ -26260,7 +26303,7 @@ fuzz = 80.0
 fuzz_tone = 45.0
 fuzz_level = -14.0
 mix = 80.0
-output = 14.7
+output = 11.6
 
 [[preset]]
 name = "Big Bass Dub Deep"
@@ -26425,7 +26468,7 @@ bass = 0.5
 mid = 0.45
 treble = 0.6
 presence = 0.5
-output = 14.5
+output = 11.9
 
 [[preset]]
 name = "Big Bass Indie Overdrive"
@@ -26558,7 +26601,7 @@ fuzz = 65.0
 fuzz_tone = 40.0
 fuzz_level = -14.0
 mix = 75.0
-output = 19.3
+output = 11.2
 
 [[preset]]
 name = "Overdriven Bass Synth Octave Bass"
@@ -26577,7 +26620,7 @@ fuzz = 80.0
 fuzz_tone = 45.0
 fuzz_level = -14.0
 mix = 80.0
-output = 16.0
+output = 12.0
 
 [[preset]]
 name = "Overdriven Bass Metal Bass Tight"
@@ -26596,7 +26639,7 @@ drive_level = -8.0
 noise_gate = 1.0
 gate_threshold = -55.0
 mix = 70.0
-output = 16.6
+output = 9.5
 
 [[preset]]
 name = "Overdriven Bass Stoner Bass Fuzz"
@@ -26617,7 +26660,7 @@ mid = 0.5
 treble = 0.35
 presence = 0.5
 mix = 85.0
-output = 17.9
+output = 14.2
 
 [[preset]]
 name = "Overdriven Bass Mid Punch"
@@ -26649,7 +26692,7 @@ mid = 0.6
 treble = 0.5
 presence = 0.5
 mix = 85.0
-output = 15.6
+output = 13.0
 
 [[preset]]
 name = "Overdriven Bass Valve Drive Pedal"
@@ -26666,7 +26709,7 @@ drive = 55.0
 drive_tone = 40.0
 drive_level = 0.0
 mix = 80.0
-output = 15.6
+output = 11.8
 
 [[preset]]
 name = "Overdriven Bass Stadium Stack"
@@ -26716,7 +26759,7 @@ gain = 0.2
 input = -18.0
 mix = 50.0
 room_blend = 30.0
-output = 17.1
+output = 6.3
 
 [[preset]]
 name = "Lo-Fi Drum Speaker"
@@ -26735,7 +26778,7 @@ eq_800 = 3.0
 eq_3200 = -6.0
 eq_6400 = -12.0
 mix = 80.0
-output = 10.7
+output = 9.1
 
 [[preset]]
 name = "Trashy Garage Drums"
@@ -26747,7 +26790,7 @@ provenance = "code:wavelyne-authored"
 model = 21.0
 gain = 0.9
 mix = 60.0
-output = 7.2
+output = 4.5
 
 [[preset]]
 name = "Fuzzed Breakbeat"
@@ -26764,7 +26807,7 @@ fuzz = 60.0
 fuzz_tone = 55.0
 fuzz_level = -16.0
 mix = 45.0
-output = 15.9
+output = 5.2
 
 [[preset]]
 name = "Telephone Drums"
@@ -26802,7 +26845,7 @@ reverb_decay = 4.0
 reverb_mix = 50.0
 mix = 70.0
 master = 0.69
-output = 16.5
+output = 8.1
 
 [[preset]]
 name = "Industrial Drum Grind"
@@ -26817,7 +26860,7 @@ input = -24.0
 noise_gate = 1.0
 gate_threshold = -45.0
 mix = 55.0
-output = 3.8
+output = 2.8
 
 [[preset]]
 name = "Tremolo Drum Loop"
@@ -26851,7 +26894,7 @@ mic_type = 10.0
 mic_position = 0.0
 mic_distance = 100.0
 mix = 50.0
-output = 19.0
+output = 6.0
 
 [[preset]]
 name = "Octave Drum Thud"
@@ -26865,7 +26908,7 @@ gain = 0.6
 octave = 1.0
 octave_mix = 35.0
 mix = 40.0
-output = 9.2
+output = 3.4
 
 [[preset]]
 name = "Snare Crack Through A Stack"
@@ -26878,7 +26921,7 @@ model = 8.0
 gain = 0.15
 presence = 0.7
 mix = 40.0
-output = 14.0
+output = 4.3
 
 [[preset]]
 name = "Kick And Bass Warmth"
@@ -26895,7 +26938,7 @@ mid = 0.5
 treble = 0.4
 presence = 0.5
 mix = 35.0
-output = 6.6
+output = 2.6
 
 [[preset]]
 name = "Overhead Chime"
@@ -26908,7 +26951,7 @@ model = 6.0
 gain = 0.6
 treble = 0.7
 mix = 30.0
-output = 8.6
+output = 2.6
 
 [[preset]]
 name = "Small Amp Vocal Sheen"
@@ -26921,7 +26964,7 @@ model = 20.0
 gain = 0.3
 treble = 0.65
 mix = 30.0
-output = 11.3
+output = 3.0
 
 [[preset]]
 name = "Lo-Fi Octave Voice"
@@ -26975,7 +27018,7 @@ wah = 1.0
 wah_pedal = 55.0
 mix = 70.0
 master = 0.65
-output = 20.9
+output = 9.8
 
 [[preset]]
 name = "Megaphone Voice"
@@ -27056,7 +27099,7 @@ reverb_mix = 15.0
 mic_type = 15.0
 mic_position = 0.0
 mic_distance = 3.0
-output = 14.2
+output = 12.8
 
 [[preset]]
 name = "Grunge Vocal Grit"
@@ -27072,7 +27115,7 @@ voltage = 85.0
 rectifier = 1.0
 sag = 0.85
 mix = 45.0
-output = 12.1
+output = 4.4
 
 [[preset]]
 name = "Spring Vocal Dub"
@@ -27092,7 +27135,7 @@ delay_feedback = 45.0
 delay_mix = 25.0
 mix = 70.0
 master = 0.69
-output = 15.3
+output = 7.4
 
 [[preset]]
 name = "Fuzz Shout"
@@ -27109,7 +27152,7 @@ fuzz = 55.0
 fuzz_tone = 55.0
 fuzz_level = -16.0
 mix = 50.0
-output = 18.7
+output = 5.6
 
 [[preset]]
 name = "Tremolo Voice"
@@ -27124,7 +27167,7 @@ tremolo_depth = 50.0
 tremolo_rate = 6.0
 mix = 60.0
 master = 0.69
-output = 14.4
+output = 7.4
 
 [[preset]]
 name = "Rockabilly Slap Voice"
@@ -27142,7 +27185,7 @@ delay_feedback = 10.0
 delay_mix = 35.0
 mix = 55.0
 master = 0.69
-output = 15.2
+output = 6.9
 
 [[preset]]
 name = "Chime Combo Voice"
@@ -27154,7 +27197,7 @@ provenance = "code:wavelyne-authored"
 model = 6.0
 gain = 0.6
 mix = 40.0
-output = 11.7
+output = 3.7
 
 [[preset]]
 name = "Electric Piano Through A Combo"
@@ -27170,7 +27213,7 @@ tremolo_rate = 4.5
 reverb_pedal = 1.0
 reverb_decay = 1.2
 reverb_mix = 12.0
-output = 16.8
+output = 15.7
 
 [[preset]]
 name = "Rock Organ Crunch"
@@ -27214,7 +27257,7 @@ input = -18.0
 reverb_pedal = 1.0
 reverb_decay = 1.8
 reverb_mix = 18.0
-output = 17.6
+output = 15.9
 
 [[preset]]
 name = "Tremolo Keys"
@@ -27231,7 +27274,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
 master = 0.66
-output = 16.3
+output = 14.9
 
 [[preset]]
 name = "Gritty Keys Bark"
@@ -27279,7 +27322,7 @@ fuzz_tone = 50.0
 fuzz_level = -16.0
 mix = 60.0
 master = 0.69
-output = 16.9
+output = 7.6
 
 [[preset]]
 name = "Small Speaker Keys"
@@ -27318,7 +27361,7 @@ delay_time = 375.0
 delay_feedback = 40.0
 delay_mix = 22.0
 master = 0.72
-output = 16.1
+output = 10.2
 
 [[preset]]
 name = "Chorus Keys Combo"
@@ -27337,7 +27380,7 @@ reverb_pedal = 1.0
 reverb_decay = 1.5
 reverb_mix = 15.0
 master = 0.85
-output = 16.2
+output = 12.2
 
 [[preset]]
 name = "Jazz Combo Keys"
@@ -27368,7 +27411,7 @@ chorus_pedal = 1.0
 chorus_rate = 6.0
 chorus_depth = 2.0
 chorus_mix = 50.0
-output = 16.5
+output = 13.8
 
 [[preset]]
 name = "Funk Keys Auto Wah"
@@ -27397,7 +27440,7 @@ model = 3.0
 gain = 0.3
 room_blend = 25.0
 mix = 80.0
-output = 13.2
+output = 10.3
 
 [[preset]]
 name = "Parallel Amp Glue"
@@ -27410,7 +27453,7 @@ model = 5.0
 gain = 0.6
 cabinet = 9.0
 mix = 25.0
-output = 7.5
+output = 2.2
 
 [[preset]]
 name = "Cassette Combo Mix"
@@ -27464,7 +27507,7 @@ provenance = "code:wavelyne-authored"
 model = 8.0
 gain = 0.15
 mix = 30.0
-output = 11.6
+output = 3.0
 
 [[preset]]
 name = "Radio Mix"
@@ -27496,7 +27539,7 @@ model = 5.0
 gain = 0.25
 cabinet = 1.0
 mix = 60.0
-output = 14.5
+output = 6.6
 
 [[preset]]
 name = "Trashed Mix Fuzz"
@@ -27513,4 +27556,4 @@ fuzz = 55.0
 fuzz_tone = 50.0
 fuzz_level = -16.0
 mix = 35.0
-output = 12.6
+output = 3.5

@@ -419,7 +419,9 @@ fn the_renders_agree(synth: bool, lengths: &[usize]) {
     // the first half of the one ducked by the input; the drums bus and the
     // effects bus (TASK-424) — and not the input, the source, the follower,
     // the second half of the one the input ducks, or the master, which hears
-    // the trunk's tracks.
+    // the trunk's tracks. ⚠ A half, never more: the pumped track's Bus
+    // Compressor, Ducker and De-Esser all take its one key since M12, and a
+    // channel splits once, at the first (13 here was each splitting again).
     assert_eq!(
         laned.lane_count(),
         11,

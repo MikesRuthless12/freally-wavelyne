@@ -25,6 +25,8 @@ import { useTranslation } from 'react-i18next';
 import type { PanelParam } from '../../bindings/PanelParam';
 import { LOCALE_CODES } from '../../i18n/locales';
 
+import CHOICE_WIDTHS from './choiceWidths.json';
+
 /** What these helpers read of a control: its English choices and their keys, in order. */
 export type ChoiceParam = Pick<PanelParam, 'choices' | 'choiceKeys'>;
 
@@ -90,7 +92,7 @@ export type ChoiceControlKind = 'knob' | 'toggle' | 'segmented' | 'dropdown';
 const SEGMENTS = 5;
 
 /** ⚠ …and each of them this many columns at most, in every language. */
-const SHORT = 9;
+export const SHORT = 9;
 
 /**
  * ⚠ **The wide scripts: a character of these fills two columns** — Hangul, the CJK ideographs and
@@ -104,7 +106,7 @@ const WIDE =
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 /** How many columns `text` fills: a character one, a wide script's two. */
-function columns(text: string): number {
+export function columns(text: string): number {
   let width = 0;
   for (const { segment } of graphemes.segment(text)) width += WIDE.test(segment) ? 2 : 1;
   return width;
@@ -131,7 +133,13 @@ function widestTranslation(key: string): number {
   }
   const known = widest.get(key);
   if (known !== undefined) return known;
-  let width = 0;
+  // ⛔ **Every shipped language, loaded or not** (review of M12–M14's gates): since the
+  // catalogues load only when chosen (TASK-679D), the store holds English and the language in
+  // use — so Erosion Clock's Sync, *Синхронизация* in Russian, drew a segment in English and a
+  // dropdown in Russian. `choiceWidths.json` holds each choice too wide for a segment in some
+  // shipped language (`choiceWidths.test.ts` writes it from the 18 catalogues and holds it to
+  // them), so the face is the same in every language, as this rule says.
+  let width = (CHOICE_WIDTHS as Readonly<Record<string, number>>)[key] ?? 0;
   for (const code of LOCALE_CODES) {
     const text: unknown = i18next.getResource(code, 'translation', `controlChoices.${key}`);
     if (typeof text === 'string') width = Math.max(width, columns(text));

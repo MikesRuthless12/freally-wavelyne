@@ -187,10 +187,10 @@ pub mod uisfx;
 /// ⛔ The updater's policy — TASK-128, § F-32. The one outbound connection the
 /// application shell makes, and everything that decides whether it may happen.
 pub mod update;
+pub mod wavetable;
 /// ⛔⛔ An old project's lanes on a widened stock control, read across at every door a project
 /// comes in by — the owner's answer of 2026-11-14.
 pub mod widened;
-pub mod wavetable;
 pub mod window;
 
 use serde::Serialize;

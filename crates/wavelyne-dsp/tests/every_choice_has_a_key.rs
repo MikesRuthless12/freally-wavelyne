@@ -205,9 +205,11 @@ fn the_roster_carries_the_number_of_choices_the_catalogs_are_written_for() {
     // ▶ 1 898 → 1 986 with the amp suite (choices-7): every branch's choices are in.
     // ▶ 1 986 → 1 987: Wavelyne Compressor's Three-Band style (the integration's follow-ups,
     // TASK-622), translated with it.
+    // ▶ 1 987 → 2 009: the Wavetable's 22 factory tables M14 added (Bit Steps … Tine), named in
+    // all 18 catalogues (review of M12–M14's gates).
     assert_eq!(
         choices().len(),
-        1_987,
+        2_009,
         "the roster's choices changed — translate the new ones and move this number"
     );
 }

@@ -590,8 +590,10 @@ describe('Wavelyne Stutter’s lane mixers and step locks (TASK-654’s seams)',
     await settle();
     expect(screen.getByTestId('stutter-cell-0-4').getAttribute('data-locked')).toBe('true');
     expect(screen.getByTestId('stutter-cell-0-0').getAttribute('data-locked')).toBe('false');
+    // ⚠ The shipped English, the step number held left-to-right (`ltr`): the catalogue has the
+    // line now, so this is the label a screen reader says, never the key.
     expect(screen.getByTestId('stutter-cell-0-4').getAttribute('aria-label')).toBe(
-      'm13cSeams.stutter.stepLocked',
+      'Step \u20665\u2069, locked',
     );
     // The first block's start, unlocked: nothing held, no value knob.
     expect(screen.queryByTestId('stutter-lock-value')).toBeNull();

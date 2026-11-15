@@ -76,7 +76,7 @@ fn a_block_past_what_any_stock_device_reads_is_still_refused() {
     let Some(found) = project.track(track) else {
         panic!("the track is gone");
     };
-    assert!(chain::MAX_DEVICE_STATE >= 512 * 1024);
+    const { assert!(chain::MAX_DEVICE_STATE >= 512 * 1024) };
     assert!(
         chain::set_device_state(found, shaper, vec![b' '; chain::MAX_DEVICE_STATE + 1]).is_none(),
         "a block past the bound must be refused at the edge"

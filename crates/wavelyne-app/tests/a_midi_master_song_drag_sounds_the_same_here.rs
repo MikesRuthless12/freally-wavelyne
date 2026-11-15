@@ -100,7 +100,7 @@ use thiserror as _;
 use ts_rs as _;
 
 /// ⛔ **The library tag MIDI Master's plugin writes in a part carrier** —
-/// `plugin/src/reference.rs::SHARED_TAG` at `shared-v27`. ⚠ Copied, because
+/// `plugin/src/reference.rs::SHARED_TAG` at `shared-v31`. ⚠ Copied, because
 /// the plugin is not a library Wavelyne links: a move to another tag fails
 /// [`each_part_lands_on_its_exact_preset_because_the_carrier_names_this_build_s_library`]
 /// until this is read again at that tag.
@@ -111,7 +111,11 @@ use ts_rs as _;
 /// another's, and every part lands on its signature sound. The test is red on
 /// that until MIDI Master's plugin names `shared-v28`; this copies what the
 /// plugin writes, never what it should.
-const PLUGIN_SHARED_TAG: &str = "shared-v27";
+///
+/// ▶ **Read again at `shared-v31` (`2d9cb4d2`), 2026-11-15: it says
+/// `shared-v31`** — MIDI Master's `3393f885` moved it with the tag, and every
+/// shared crate here moved to `shared-v31` with it.
+const PLUGIN_SHARED_TAG: &str = "shared-v31";
 
 /// The rate a project renders at (`Project::new` opens at 48 kHz).
 const RATE: u32 = 48_000;

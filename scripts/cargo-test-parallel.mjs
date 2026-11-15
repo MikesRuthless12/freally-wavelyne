@@ -69,6 +69,7 @@ import { arch, availableParallelism, release } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, join } from 'node:path';
 
+import { clockLaunch } from './lib/clock-cores.mjs';
 import { repoPath, walk } from './lib/files.mjs';
 import {
   cacheable,
@@ -419,15 +420,20 @@ function build() {
   return executables;
 }
 
-/** Run one binary, capturing its output so concurrent lanes do not interleave. */
-function run(unit, args = []) {
+/**
+ * Run one binary, capturing its output so concurrent lanes do not interleave. ⛔ A `clock` run
+ * (the ones alone after the lanes) goes on `WAVELYNE_CLOCK_AFFINITY`'s cores when it is set
+ * (`lib/clock-cores.mjs`): a budget read on the cores its line was set on.
+ */
+function run(unit, args = [], { clock = false } = {}) {
   return new Promise((resolve) => {
     const started = Date.now();
     const executable = unit.path;
     // ⚠ **`--test-threads` is left alone.** Each binary decides for itself, and
     // the ones that matter already parallelise their own hot loops through
     // `wavelyne_dsp::testing::in_parallel`.
-    const child = spawn(executable, args, { cwd: unit.cwd, env: environment });
+    const launched = clock ? clockLaunch(executable, args) : { command: executable, args };
+    const child = spawn(launched.command, launched.args, { cwd: unit.cwd, env: environment });
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
     child.stderr.on('data', (chunk) => (output += chunk));
@@ -528,7 +534,7 @@ async function main() {
 
   // ⛔ The clock-reading binaries, one at a time, with the machine to themselves.
   for (const unit of solo) {
-    const result = await run(unit);
+    const result = await run(unit, [], { clock: true });
     results.push(result);
     const mark = result.code === 0 ? '✓' : '✗';
     process.stdout.write(
@@ -542,7 +548,7 @@ async function main() {
     const result =
       unit === undefined
         ? { executable: binary, code: 1, output: `⛔ no test binary is ${binary}\n`, ms: 0 }
-        : await run(unit, ['--ignored', '--exact', test]);
+        : await run(unit, ['--ignored', '--exact', test], { clock: true });
     if (result.code === 0 && !ranOneTest(result.output)) {
       result.code = 1;
       result.output += `\n⛔ ${test} did not run, once, and pass: renamed, or no longer ignored?\n`;

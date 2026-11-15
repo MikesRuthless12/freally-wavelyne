@@ -55,6 +55,7 @@ import {
   summaryLine,
   tableRow,
 } from './lib/ci-report.mjs';
+import { clockLaunch } from './lib/clock-cores.mjs';
 import { ROOT } from './lib/files.mjs';
 import { launch } from './lib/spawn.mjs';
 import { readVersions } from './lib/version.mjs';
@@ -373,6 +374,8 @@ const GATES = [
     ],
     slow: true,
     notInTheContainer: STUDIO_ON_WINDOWS,
+    // ⛔ A clock read: on `WAVELYNE_CLOCK_AFFINITY`'s cores when it is set (`lib/clock-cores.mjs`).
+    clock: true,
   },
   {
     id: 'bindings',
@@ -713,7 +716,11 @@ for (const gate of plan.selected) {
   const report = join(ROOT, PLAYWRIGHT_JSON);
   if (gate.playwright === true) rmSync(report, { force: true });
   const started = process.hrtime.bigint();
-  const run = launch(gate.command, gate.args, {
+  const launched =
+    gate.clock === true
+      ? clockLaunch(gate.command, gate.args)
+      : { command: gate.command, args: gate.args };
+  const run = launch(launched.command, launched.args, {
     cwd: ROOT,
     // ⚠ `gate.env` is a per-gate addition, not a replacement: `CI=true` and the
     // rest of the environment still apply. It exists for the documentation

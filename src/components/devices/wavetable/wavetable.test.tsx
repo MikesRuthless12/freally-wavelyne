@@ -1096,12 +1096,18 @@ describe('⛔ the clip’s note lengths and velocities (TASK-674)', () => {
   });
 });
 
+/**
+ * ⚠ axe over the whole face takes seconds: 5–6 s on half the CPU beside a cargo build, past
+ * vitest's 5 s default (the M12–M14 gates' run). The work is the audit's, not a hang.
+ */
+const AXE_TIMEOUT_MS = 30_000;
+
 describe.each(['dark', 'light'] as const)('⛔ axe over the face — %s theme', (theme) => {
   afterEach(() => {
     delete document.documentElement.dataset.theme;
   });
 
-  it('finds nothing in any section', async () => {
+  it('finds nothing in any section', { timeout: AXE_TIMEOUT_MS }, async () => {
     document.documentElement.dataset.theme = theme;
     patch = patchWith({
       racks: [
@@ -1143,71 +1149,75 @@ describe.each(['dark', 'light'] as const)('⛔ axe over the face — %s theme', 
     expect(found).toEqual([]);
   });
 
-  it('⛔ finds nothing in the second half’s editors (TASK-674)', async () => {
-    document.documentElement.dataset.theme = theme;
-    answering({
-      curves: LINES,
-      sample: {
-        file: 'loop.wav',
-        seconds: 2,
-        columns: 4,
-        peaks: [-0.5, 0.5, -1, 1, 0, 0, -0.25, 0.25],
-      },
-      spectrum: { source: 'table', cutoff: 1_000, octaves: 10, db: [-60, -20, -6, -20, -60] },
-    });
-    patch = patchWith({
-      matrix: [slotOf(8, at('osc1_position'), -0.5)],
-      voiceTable: [
-        { a: 0.5, b: -0.5 },
-        { a: -1, b: 1 },
-      ],
-      clips: Array.from({ length: 12 }, () => ({
-        length: 384,
-        notes: [{ start: 0, length: 72, pitch: 60, velocity: 90 }],
-      })),
-      samples: patchWith().samples.map((held) => ({ ...held, slices: 2, sliceStarts: [0, 0.5] })),
-      racks: [
-        [
-          {
-            kind: 'chorus',
-            name: 'Wavelyne Chorus',
-            known: true,
-            unit: false,
-            on: true,
-            controls: [PARAMS[at('level')] as PanelParam],
-            routes: [{ control: 0, source: 0, amount: 0.5 }],
-            bands: [],
-          },
+  it(
+    '⛔ finds nothing in the second half’s editors (TASK-674)',
+    { timeout: AXE_TIMEOUT_MS },
+    async () => {
+      document.documentElement.dataset.theme = theme;
+      answering({
+        curves: LINES,
+        sample: {
+          file: 'loop.wav',
+          seconds: 2,
+          columns: 4,
+          peaks: [-0.5, 0.5, -1, 1, 0, 0, -0.25, 0.25],
+        },
+        spectrum: { source: 'table', cutoff: 1_000, octaves: 10, db: [-60, -20, -6, -20, -60] },
+      });
+      patch = patchWith({
+        matrix: [slotOf(8, at('osc1_position'), -0.5)],
+        voiceTable: [
+          { a: 0.5, b: -0.5 },
+          { a: -1, b: 1 },
         ],
-        [],
-        [],
-      ],
-    });
-    const found: string[] = [];
-    const check = async (where: string) => {
-      found.push(
-        ...(await violations(screen.getByTestId('face-wavetable'))).map((v) => `${where}: ${v}`),
+        clips: Array.from({ length: 12 }, () => ({
+          length: 384,
+          notes: [{ start: 0, length: 72, pitch: 60, velocity: 90 }],
+        })),
+        samples: patchWith().samples.map((held) => ({ ...held, slices: 2, sliceStarts: [0, 0.5] })),
+        racks: [
+          [
+            {
+              kind: 'chorus',
+              name: 'Wavelyne Chorus',
+              known: true,
+              unit: false,
+              on: true,
+              controls: [PARAMS[at('level')] as PanelParam],
+              routes: [{ control: 0, source: 0, amount: 0.5 }],
+              bands: [],
+            },
+          ],
+          [],
+          [],
+        ],
+      });
+      const found: string[] = [];
+      const check = async (where: string) => {
+        found.push(
+          ...(await violations(screen.getByTestId('face-wavetable'))).map((v) => `${where}: ${v}`),
+        );
+      };
+      // A sample oscillator (its waveform), a spectral one (its mask), a Curve Map, the ring.
+      const view = await shown(paramsWith({ osc1_kind: 1, osc1_warp1: 12, osc2_kind: 4 }));
+      await wait(120);
+      await check('sample, curve map and ring');
+      await press(
+        within(screen.getByTestId('wt-sources-which')).getAllByRole('radio')[1] as HTMLElement,
       );
-    };
-    // A sample oscillator (its waveform), a spectral one (its mask), a Curve Map, the ring.
-    const view = await shown(paramsWith({ osc1_kind: 1, osc1_warp1: 12, osc2_kind: 4 }));
-    await wait(120);
-    await check('sample, curve map and ring');
-    await press(
-      within(screen.getByTestId('wt-sources-which')).getAllByRole('radio')[1] as HTMLElement,
-    );
-    await check('spectral mask');
-    await press(screen.getByTestId('wt-sections-motion'));
-    for (const page of ['msegs', 'trackers', 'variation']) {
-      await press(screen.getByTestId(`wt-motion-pages-${page}`));
-      await check(page);
-    }
-    await press(screen.getByTestId('wt-sections-sequence'));
-    await check('clip lengths and velocities');
-    await press(screen.getByTestId('wt-sections-effects'));
-    await press(screen.getByTestId('wt-card-master-1-routes-toggle'));
-    await check('routes');
-    view.unmount();
-    expect(found).toEqual([]);
-  });
+      await check('spectral mask');
+      await press(screen.getByTestId('wt-sections-motion'));
+      for (const page of ['msegs', 'trackers', 'variation']) {
+        await press(screen.getByTestId(`wt-motion-pages-${page}`));
+        await check(page);
+      }
+      await press(screen.getByTestId('wt-sections-sequence'));
+      await check('clip lengths and velocities');
+      await press(screen.getByTestId('wt-sections-effects'));
+      await press(screen.getByTestId('wt-card-master-1-routes-toggle'));
+      await check('routes');
+      view.unmount();
+      expect(found).toEqual([]);
+    },
+  );
 });

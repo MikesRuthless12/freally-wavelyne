@@ -40,7 +40,6 @@ const SPLICE = knob('Splice', 'splice');
 const FEEDBACK = knob('Recycle', 'feedback');
 const MIX = knob('Mix', 'mix');
 const REVERSE = knob('Reverse', 'reverse');
-const TIME = knob('Delay', 'time');
 const DENSITY = knob('Density', 'density');
 const SIZE = knob('Grain Size', 'grain_size');
 const SPRAY = knob('Pitch Spray', 'pitch_spray');

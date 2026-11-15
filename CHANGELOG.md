@@ -10,8 +10,95 @@ verified but not published.
 
 ## [Unreleased]
 
+## [0.20.0] — 2026-11-15
+
+**The studio's own effects, rebuilt to the best of their kind, and a wavetable
+synth — there are no downloads yet.** Every equaliser, compressor, limiter,
+gate, saturator, echo, reverb, modulation effect and amp in Wavelyne is rebuilt
+here, each with a face of its own and a factory library as large as the best
+of its kind. Five devices are new: Wavelyne Resonance, Wavelyne Shaper,
+Wavelyne Voice Changer, Wavelyne Echo Reverb and Wavelyne Wavetable.
+**NINETY OF THE NINETY-SIX ARE BUILT** now.
+
+### Added
+
+- **Wavelyne EQ.** Twenty-four bands of every shape, from 6 to 96 dB an octave
+  and brickwall, each on both channels, left, right, mid or side, at zero
+  latency, natural phase or linear phase. Any band can be dynamic, with its own
+  threshold, ratio, attack and release, above or below and on its own side
+  chain, or spectral, working bin by bin only on what rings inside it. Sketch a
+  curve and the bands fit it, match another sound, see resonances and the
+  collisions with other tracks, and tune every Wavelyne EQ in the project from
+  one instance list.
+- **The dynamics.** Wavelyne Compressor has thirteen styles, VCA, opto, FET
+  and tube among them, each named and voiced by us, with its transfer curve and
+  a scrolling history of level and reduction. Wavelyne Bus Compressor glues a mix. Wavelyne Limiter has eight
+  algorithms, lookahead, channel linking, true peak, dither and a multiband
+  mode. Wavelyne Multiband floats up to six bands on dynamic, linear or minimum
+  phase crossovers and compresses each up or down. Wavelyne De-Esser, Wavelyne
+  Gate, Wavelyne Smart Gate and Wavelyne Transient Shaper join them, and most
+  of the dynamics take a key from another track.
+- **Wavelyne Resonance.** Tame finds resonances against the smoothed spectrum
+  and cuts them only while they ring; Balance brings masked detail up and tames
+  what dominates.
+- **The console.** Wavelyne Channel Strip, a fast four-band EQ with console
+  drive, each strip a channel of its own so two tracks never match; Wavelyne
+  Program EQ, in the passive style, its low end boosted and cut at once; and
+  Wavelyne Utility, its width shared with Wavelyne Width.
+- **The colour.** Wavelyne Saturator saturates in up to six bands, in many
+  styles, with its own modulation. Wavelyne Drive has five drive circuits, a
+  +20 dB switch, tone and auto gain; Wavelyne Tube Saturator is a tube preamp
+  and level stage with two inputs; Wavelyne Tape has its machines, speeds,
+  formulations, bias, wow and flutter, hiss and head bump; and Wavelyne Clipper
+  has its curves and a soft clip that raises the level.
+- **The space.** Wavelyne Tape Echo has its styles and a rhythm mode of up to
+  16 taps; Wavelyne Delay has two lines with filters in the feedback,
+  modulation slots and a multi-tap mode of up to 64 taps. Wavelyne Reverb has
+  colour eras and modes, decay-rate and post EQs, ducking and freeze; Wavelyne
+  Plate its sizes and damping; and Wavelyne Room its chambers, with the speaker
+  and the microphones placed.
+- **The motion.** Wavelyne Chorus, from a bucket-brigade chorus to a micro
+  pitch-shift doubler and a dimension-style ensemble; Wavelyne Phaser, 2 to 24
+  stages in sixty-nine styles; Wavelyne Flanger, through zero and endless;
+  Wavelyne Filter, up to four filters in series or parallel in eleven styles,
+  moved by LFO, rhythm, envelope follower, ADSR, step sequencer or MIDI;
+  Wavelyne Pitch Delay, a granular pitched delay; Wavelyne Lo-Fi, tape, vinyl
+  and converter ageing; and Wavelyne Stutter, its steps painted on a grid.
+- **The amp line.** Wavelyne Guitar Amp, Wavelyne Amp Head and Wavelyne
+  Cabinet, with pedals, amps, modelled cabinets and microphones, a tuner, a gate
+  and the doubler.
+- **Wavelyne Shaper.** A stack of drawn curves (volume, pan, filter, width,
+  time, noise, crush, drive, pitch, comb and reverb), synced or triggered by what
+  it hears.
+- **Wavelyne Voice Changer.** Pitch and formant apart, a robot voice that
+  follows MIDI, a pitch held to the project's scale, drive and a low-latency
+  mode.
+- **Wavelyne Echo Reverb.** A feedback network of long lines with its own
+  modes, shimmer and freeze.
+- **Wavelyne Wavetable.** Three oscillators, a sub and noise, unison to 16,
+  mono, poly and legato. Each oscillator plays a wavetable with its warps, a
+  sample, a multisample from MIDI Master's library, grains or a spectrum. A
+  wavetable editor draws, takes a formula, or imports audio and images; two
+  filters, envelopes, LFOs, macros and a modulation matrix, an arpeggiator and a
+  clip sequencer, Wavelyne's own effects inside, microtuning, layers and MPE,
+  and a face with a 3-D view of the table.
+- **A factory library for every device**, as large as the best of its kind's,
+  each preset level-matched and heard through the job it was made for.
+- **An audio effect hears its track's notes.** Its clips, the keys you play and
+  a part routed in reach the effects that answer MIDI: Wavelyne Compressor,
+  Wavelyne Filter, Wavelyne Phaser, Wavelyne Voice Changer, and a hosted
+  plugin with a note input.
+- **The performance meter in the title bar.** The sample rate and buffer, the
+  audio thread's load, and CPU and RAM against the machine's, with the detail
+  behind its ▾: mean or peak, the last 60 seconds, every process, and the
+  heaviest tracks and devices.
+- **Every device choice in your language.** Each mode, style, sync value and
+  shape reads in all eighteen languages.
+
 ### Changed
 
+- **Wavelyne Saturator oversamples four times by default.** Eight and sixteen
+  times are still there, and a project saved before keeps eight.
 - **Every stock device is called `Wavelyne <what it is>`.** The EQ is
   `Wavelyne EQ`, the compressor `Wavelyne Compressor`, the arpeggiator
   `Wavelyne Arpeggiator`, the reverb `Wavelyne Reverb` — all seventy-seven that
@@ -46,6 +133,11 @@ verified but not published.
 
 ### Fixed
 
+- **One broken sample stays one broken sample.** A device that hands on a sample
+  that is not a number no longer silences every device after it on the strip.
+- **Nothing phones home from the window.** The engine that draws Wavelyne's
+  window no longer makes its own connections to Microsoft and to content
+  networks in the background.
 - **No control on Wavelyne Guitar Amp, Wavelyne Cabinet or Wavelyne Doubler
   sits live doing nothing.** On Crunch and High Gain with the cabinet Paired, the
   Guitar Amp plays their own fixed 4×12, so Mic Type, Mic Position, Mic Distance

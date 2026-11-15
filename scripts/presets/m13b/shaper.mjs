@@ -174,7 +174,6 @@ const DEPTH = (kind, label = 'Depth') => k(kind, 'depth', label);
 const MIX = (kind, label = 'Mix') => k(kind, 'mix', label);
 const LENGTH = knob('Duck Length', 'volume_duck_length');
 const CUTOFF = knob('Cutoff Top', 'filter_high');
-const FLOOR = knob('Cutoff Bottom', 'filter_low');
 const RESO = knob('Resonance', 'filter_resonance');
 const NOISE_LEVEL = knob('Noise Level', 'noise_trim');
 const DRIVE = knob('Drive', 'drive_gain');
@@ -2767,7 +2766,7 @@ const COLOURS = [
 ];
 
 function coloured() {
-  return CORES.flatMap((core, c) =>
+  return CORES.flatMap((core) =>
     COLOURS.filter((colour) => !(colour.kind === 'wide' && core.kind === 'width')).map((colour) => {
       const curves = { ...core.curves, ...colour.curves };
       const lead = Object.keys(core.curves)[0];

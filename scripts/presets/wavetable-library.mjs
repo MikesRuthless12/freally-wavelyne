@@ -9,7 +9,7 @@
  * three), at least as good as the library's own instrument.
  *
  * - **Sources.** Every oscillator is a factory table made in code, a sub, a noise colour made
- *   in code, or one of MIDI Master's library instruments (pinned, `shared-v28`) rendered into
+ *   in code, or one of MIDI Master's library instruments (pinned, `shared-v31`) rendered into
  *   a multisample by its id — never an outside wavetable, sample or preset.
  * - **Names are ours**, held to the clean-room list here (`check-clean-room.mjs`'s matcher)
  *   and again by `the_clean_room.rs`.
@@ -43,7 +43,7 @@ const LEVELS = join(HERE, 'wavetable', 'levels.json');
 const LEVELLING = join(HERE, 'wavetable', 'levelling.json');
 
 /** The library pin every library-sourced preset names. */
-export const LIBRARY_TAG = 'shared-v28';
+export const LIBRARY_TAG = 'shared-v31';
 /** Where an instrument's presets are measured to (`gate::INSTRUMENT_LUFS`). */
 const TARGET_LUFS = -18;
 /** Where a one-shot's sample peak is set (`gate::PERCUSSIVE_PEAK_DB`), dBFS. */

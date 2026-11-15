@@ -114,6 +114,10 @@
 //! keyed halves and the buses to the one pass.
 
 use std::collections::VecDeque;
+// ⛔ **The crate's one door to the registry** (`one_door_to_a_stock_device`): a stock device is
+// built here, and an old project's moved defaults are read here — the rack takes `moved_default`
+// from this module rather than asking the registry itself.
+pub(crate) use wavelyne_dsp::registry::{build as build_stock, moved_default};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
@@ -1142,7 +1146,12 @@ impl GraphBuilder {
         // `set_lane`: the delays that level the two (below) are on this side.
         // ⛔ **Not on a channel whose effects hear its notes**: the node that hands them over
         // and every device it hands them to render together (see `listen`).
-        if self.lane.is_some() && !self.listening {
+        // ⛔ **Once a channel, at its first keyed device** (review of M12–M14's gates): a channel
+        // has one key (`Channel::key_from`), so everything after the first keyed device already
+        // waits for it. Since M12 most of the dynamics take a key — a Bus Compressor, a Ducker
+        // and a De-Esser on one strip split it into four lanes that each waited on the one
+        // before, hand-offs and nothing beside them.
+        if self.lane.is_some() && !self.listening && self.lane == self.channel_tag {
             self.splits = self.splits.saturating_add(1);
             self.lane = Some(SPLIT_TAGS | self.splits);
         }
@@ -1316,7 +1325,7 @@ impl GraphBuilder {
             max_block,
             key,
             true,
-            || wavelyne_dsp::registry::build(type_id, sample_rate, max_block),
+            || build_stock(type_id, sample_rate, max_block),
         )
     }
 
@@ -1439,7 +1448,7 @@ impl GraphBuilder {
         // (`registry::MOVED_DEFAULTS`), so an old project still sounds as it did.
         let spec = device.spec();
         for index in params.len()..spec.params.len() {
-            if let Some(before) = wavelyne_dsp::registry::moved_default(spec, index) {
+            if let Some(before) = moved_default(spec, index) {
                 device.set_param(index, before);
             }
         }

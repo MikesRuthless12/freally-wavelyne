@@ -2,6 +2,30 @@
   "echo_reverb": {
     "params": [
       {
+        "choiceKeys": [
+          "quickCloud",
+          "risingCloud",
+          "wideCloud",
+          "slowWash",
+          "longHaze",
+          "endlessBloom",
+          "scatter",
+          "echoCluster",
+          "longRepeats",
+          "longerRepeats",
+          "unevenPattern",
+          "smallPattern",
+          "grow",
+          "growLarge",
+          "echoIntoSpace",
+          "echoIntoSpaceWide",
+          "pingPongRoom",
+          "fourfold",
+          "deepHall",
+          "grainRoom",
+          "clearSpace",
+          "cleanHall"
+        ],
         "choices": [
           "Quick Cloud",
           "Rising Cloud",
@@ -42,6 +66,7 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 50.0,
@@ -59,6 +84,7 @@
         "value": 50.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 250.0,
@@ -76,6 +102,7 @@
         "value": 250.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 40.0,
@@ -93,6 +120,7 @@
         "value": 40.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 60.0,
@@ -110,6 +138,7 @@
         "value": 60.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 70.0,
@@ -127,6 +156,16 @@
         "value": 70.0
       },
       {
+        "choiceKeys": [
+          "free",
+          "1Over16",
+          "1Over8T",
+          "1Over8",
+          "1Over4T",
+          "1Over4",
+          "1Over2",
+          "1Bar"
+        ],
         "choices": [
           "Free",
           "1/16",
@@ -153,6 +192,10 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [
+          "off",
+          "on"
+        ],
         "choices": [
           "Off",
           "On"
@@ -173,6 +216,7 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 100.0,
@@ -190,6 +234,7 @@
         "value": 100.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 20.0,
@@ -207,6 +252,7 @@
         "value": 20.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 10000.0,
@@ -224,6 +270,7 @@
         "value": 10000.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 0.0,
@@ -241,6 +288,12 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [
+          "bright",
+          "neutral",
+          "dark",
+          "darkest"
+        ],
         "choices": [
           "Bright",
           "Neutral",
@@ -263,6 +316,7 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 2,
         "default": 0.4,
@@ -280,6 +334,7 @@
         "value": 0.4
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 30.0,
@@ -297,6 +352,13 @@
         "value": 30.0
       },
       {
+        "choiceKeys": [
+          "off",
+          "oneWay",
+          "bothWays",
+          "oneWaySmooth",
+          "bothWaysSmooth"
+        ],
         "choices": [
           "Off",
           "One Way",
@@ -320,6 +382,7 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 50.0,
@@ -337,6 +400,7 @@
         "value": 50.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 12.0,
@@ -354,6 +418,10 @@
         "value": 12.0
       },
       {
+        "choiceKeys": [
+          "off",
+          "on"
+        ],
         "choices": [
           "Off",
           "On"
@@ -374,6 +442,10 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [
+          "off",
+          "on"
+        ],
         "choices": [
           "Off",
           "On"
@@ -394,6 +466,7 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 0.0,
@@ -411,6 +484,7 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 0.0,
@@ -428,6 +502,16 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [
+          "free",
+          "1Over16",
+          "1Over8T",
+          "1Over8",
+          "1Over4T",
+          "1Over4",
+          "1Over2",
+          "1Bar"
+        ],
         "choices": [
           "Free",
           "1/16",
@@ -454,6 +538,7 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 0.0,
@@ -471,6 +556,10 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [
+          "preDelay",
+          "throughSpace"
+        ],
         "choices": [
           "Pre-Delay",
           "Through Space"
@@ -491,6 +580,7 @@
         "value": 0.0
       },
       {
+        "choiceKeys": [],
         "choices": [],
         "decimals": 0,
         "default": 100.0,
@@ -508,6 +598,10 @@
         "value": 100.0
       },
       {
+        "choiceKeys": [
+          "off",
+          "on"
+        ],
         "choices": [
           "Off",
           "On"
