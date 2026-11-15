@@ -95,7 +95,7 @@ export function PluginsSection() {
             data-source={folder.source}
             data-missing={folder.missing ? 'true' : 'false'}
           >
-            <label>
+            <label className="wavelyne-field-inline">
               <input
                 type="checkbox"
                 checked={folder.enabled}

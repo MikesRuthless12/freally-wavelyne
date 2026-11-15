@@ -2913,7 +2913,7 @@ const DE_ESSER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("split_phase", "Split Phase", &["Minimum", "Linear"], 0.0),
 ];
 
-/// triode's controls, in panel order.
+/// `Wavelyne Tube Saturator`'s controls, in panel order.
 const TUBE_SATURATOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "drive",
@@ -2967,9 +2967,43 @@ const TUBE_SATURATOR_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
+    // ⛔ TASK-641, appended — the seven above never move (a project stores them by position).
+    ParamSpec::choice("stages", "Stages", &["One", "Two"], 1.0),
+    ParamSpec::new(
+        "second_stage",
+        "Second Stage",
+        Unit::Decibels,
+        -12.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("input_type", "Input Type", &["Line", "Mic"], 0.0),
+    ParamSpec::choice("circuit_noise", "Circuit Noise", &["Off", "Hiss"], 0.0),
+    ParamSpec::new(
+        "bass",
+        "Bass",
+        Unit::Decibels,
+        -10.0,
+        10.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "treble",
+        "Treble",
+        Unit::Decibels,
+        -10.0,
+        10.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
 ];
 
-/// rasp's controls, in panel order.
+/// `Wavelyne Drive`'s controls, in panel order.
 const DRIVE_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "drive",
@@ -3049,6 +3083,35 @@ const DRIVE_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         1,
     ),
+    // ⛔ TASK-641, appended — the ten above never move (a project stores them by position).
+    ParamSpec::choice(
+        "circuit",
+        "Circuit",
+        &[
+            "Transistor Pair",
+            "Valve Preamp",
+            "Console Iron",
+            "Germanium Channel",
+            "Valve Warm",
+            "Valve Edge",
+            "Fatten",
+        ],
+        0.0,
+    ),
+    ParamSpec::choice("boost", "Boost", &["Off", "On"], 0.0),
+    ParamSpec::choice("low_bump", "Low Bump", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "high_cut",
+        "High Cut",
+        Unit::Hertz,
+        1_000.0,
+        20_000.0,
+        20_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice("steep", "Steep", &["Off", "On"], 0.0),
+    ParamSpec::choice("auto_gain", "Auto Gain", &["Off", "On"], 0.0),
 ];
 
 /// fold's controls, in panel order.
@@ -11241,114 +11304,12 @@ const DUCKING_DELAY_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
-/// `Wavelyne Saturator`'s controls, in panel order.
+/// `Wavelyne Saturator`'s controls, in panel order (TASK-641).
 ///
-/// ⛔ **Four harmonics, dialled independently.** A waveshaper gives whatever mix
-/// falls out of its curve and the only control anybody has over it is "more".
-/// See `devices::character`, where the Chebyshev basis that makes this possible
-/// is explained.
-const SATURATOR_PARAMS: &[ParamSpec] = &[
-    ParamSpec::new(
-        "drive",
-        "Drive",
-        Unit::Decibels,
-        -12.0,
-        36.0,
-        6.0,
-        Taper::Linear,
-        1,
-    ),
-    ParamSpec::new(
-        "second",
-        "2nd",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        25.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "third",
-        "3rd",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        15.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "fifth",
-        "5th",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        0.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "seventh",
-        "7th",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        0.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "bias",
-        "Bias",
-        Unit::Percent,
-        -100.0,
-        100.0,
-        0.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "tone",
-        "Tone",
-        Unit::Hertz,
-        500.0,
-        12_000.0,
-        3_000.0,
-        Taper::Logarithmic,
-        0,
-    ),
-    ParamSpec::new(
-        "dynamics",
-        "Dynamics",
-        Unit::Percent,
-        0.0,
-        100.0,
-        25.0,
-        Taper::Linear,
-        0,
-    ),
-    ParamSpec::new(
-        "output",
-        "Output",
-        Unit::Decibels,
-        -24.0,
-        12.0,
-        0.0,
-        Taper::Linear,
-        1,
-    ),
-    ParamSpec::new(
-        "mix",
-        "Mix",
-        Unit::Percent,
-        0.0,
-        100.0,
-        100.0,
-        Taper::Linear,
-        0,
-    ),
-];
+/// ⛔ **The first ten are the device before it had bands**, where they always were; the
+/// globals, the six bands, the modulation sources and the fifty matrix slots are appended after
+/// them. Written once, as macros over their numbers, in `devices::character::saturator`.
+const SATURATOR_PARAMS: &[ParamSpec] = crate::devices::SATURATOR_PARAMS;
 
 /// `Wavelyne Lo-Fi`'s controls, in panel order.
 const LO_FI_PARAMS: &[ParamSpec] = &[
@@ -18734,7 +18695,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SATURATOR_PARAMS,
         face: Face::wide(Visual::TransferCurve, 4),
-        samples: &[],
+        samples: crate::devices::SATURATOR_SAMPLES,
         audition: None,
     },
     DeviceSpec {
@@ -19505,7 +19466,8 @@ pub const ROSTER_SIZE: usize = 96;
 /// TASK-645: its follower and trigger can hear a side chain. `shaper` since TASK-649: its
 /// transient detector and its followers may listen to the side chain — a curve restarted by
 /// another track's hits, never a gain computed from its level. `channel_strip` since TASK-629: its
-/// dynamics may hear a key.
+/// dynamics may hear a key. `saturator` since TASK-641: its envelopes and followers can follow
+/// the side chain.
 const KEYED: &[&str] = &[
     "eq",
     "ducker",
@@ -19521,6 +19483,7 @@ const KEYED: &[&str] = &[
     "filter",
     "shaper",
     "channel_strip",
+    "saturator",
 ];
 
 /// ⛔ **Whether the device `type_id` names has a side-chain input** — answered
@@ -19961,6 +19924,7 @@ mod buildable {
         // ▶ + Wavelyne Filter (TASK-645): its follower and trigger can hear a side chain.
         // ▶ + Wavelyne Shaper (TASK-649): its detector and followers may hear a side chain.
         // ▶ + Wavelyne Channel Strip (TASK-629): its dynamics may hear a key.
+        // ▶ + Wavelyne Saturator (TASK-641): its envelopes and followers hear the side chain.
         assert_eq!(
             keyed,
             [
@@ -19975,6 +19939,7 @@ mod buildable {
                 "de_esser",
                 "filter",
                 "smart_gate",
+                "saturator",
                 "kick_carve",
                 "resonance",
                 "shaper"

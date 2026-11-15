@@ -1,0 +1,712 @@
+# ⛔ Wavelyne Gate's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "gate"
+category = "drums"
+
+[[preset]]
+name = "Kick Only Tight"
+tags = { type = ["kick"], genre = ["rock"], character = ["tight"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -22.0
+release = 60.0
+floor = -80.0
+hold = 20.0
+sidechain_lpf = 260.0
+sidechain_slope = 1.0
+
+[[preset]]
+name = "Kick Short And Dry"
+tags = { type = ["kick"], genre = ["metal"], character = ["dry"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -20.0
+release = 25.0
+floor = -80.0
+hold = 5.0
+sidechain_lpf = 200.0
+attack = 0.05
+wet_level = 0.4
+
+[[preset]]
+name = "Kick Natural Tail"
+tags = { type = ["kick"], genre = ["pop"], character = ["natural"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -26.0
+release = 200.0
+floor = -30.0
+hold = 40.0
+sidechain_lpf = 250.0
+
+[[preset]]
+name = "Kick Bleed Lowered"
+tags = { type = ["kick"], genre = ["jazz"], character = ["open"] }
+macros = [{ label = "Floor", param = "floor" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -28.0
+release = 150.0
+floor = -15.0
+ratio_down = 2.5
+sidechain_lpf = 200.0
+
+[[preset]]
+name = "Kick Sub Trigger"
+tags = { type = ["kick"], genre = ["edm"], character = ["clean"] }
+macros = [{ label = "Key High Cut", param = "sidechain_lpf" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -24.0
+release = 90.0
+floor = -60.0
+sidechain_lpf = 200.0
+sidechain_slope = 2.0
+hold = 30.0
+
+[[preset]]
+name = "Kick Lookahead Click Kept"
+tags = { type = ["kick"], genre = ["funk"], character = ["punchy"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -24.0
+release = 70.0
+floor = -70.0
+lookahead = 4.0
+sidechain_lpf = 300.0
+
+[[preset]]
+name = "Snare Hats Kept Out"
+tags = { type = ["snare"], genre = ["rock"], character = ["focused"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Key Low Cut", param = "sidechain_hpf" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -24.0
+release = 120.0
+floor = -80.0
+sidechain_hpf = 150.0
+sidechain_lpf = 4000.0
+hold = 30.0
+wet_level = 0.6
+
+[[preset]]
+name = "Snare Ghost Notes Kept"
+tags = { type = ["snare"], genre = ["funk"], character = ["detailed"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -38.0
+release = 120.0
+floor = -40.0
+sidechain_hpf = 150.0
+hysteresis = 6.0
+
+[[preset]]
+name = "Snare Gated Burst"
+tags = { type = ["snare"], genre = ["synthwave"], character = ["gated"] }
+macros = [{ label = "Hold", param = "hold" }, { label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -26.0
+release = 15.0
+floor = -80.0
+hold = 180.0
+attack = 0.05
+
+[[preset]]
+name = "Snare Ring Cut Short"
+tags = { type = ["snare"], genre = ["pop"], character = ["dry"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -22.0
+release = 50.0
+floor = -80.0
+hold = 10.0
+sidechain_hpf = 200.0
+wet_level = 1.4
+
+[[preset]]
+name = "Snare Room Breathing"
+tags = { type = ["snare"], genre = ["indie"], character = ["roomy"] }
+macros = [{ label = "Floor", param = "floor" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -27.0
+release = 300.0
+floor = -12.0
+hold = 60.0
+sidechain_hpf = 120.0
+
+[[preset]]
+name = "Snare Bottom Wires"
+tags = { type = ["snare"], genre = ["rock"], character = ["crisp"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -34.0
+release = 80.0
+floor = -60.0
+sidechain_hpf = 1500.0
+sidechain_lpf = 8000.0
+wet_level = 4.6
+
+[[preset]]
+name = "Toms Long Ring"
+tags = { type = ["toms"], genre = ["rock"], character = ["big"] }
+macros = [{ label = "Release", param = "release" }, { label = "Hold", param = "hold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -28.0
+release = 600.0
+floor = -80.0
+hold = 120.0
+sidechain_lpf = 1000.0
+
+[[preset]]
+name = "Toms Medium Ring"
+tags = { type = ["toms"], genre = ["pop"], character = ["controlled"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -28.0
+release = 300.0
+floor = -60.0
+hold = 60.0
+sidechain_lpf = 1200.0
+
+[[preset]]
+name = "Toms Short Thud"
+tags = { type = ["toms"], genre = ["funk"], character = ["tight"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -26.0
+release = 90.0
+floor = -80.0
+hold = 20.0
+sidechain_lpf = 800.0
+
+[[preset]]
+name = "Floor Tom Rumble Held"
+tags = { type = ["toms"], genre = ["metal"], character = ["heavy"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -30.0
+release = 450.0
+floor = -70.0
+hold = 80.0
+sidechain_lpf = 300.0
+sidechain_slope = 1.0
+
+[[preset]]
+name = "Hats Only Crisp"
+tags = { type = ["hi-hat"], genre = ["pop"], character = ["crisp"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Key Low Cut", param = "sidechain_hpf" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -40.0
+release = 40.0
+floor = -70.0
+sidechain_hpf = 2000.0
+sidechain_slope = 2.0
+wet_level = 3.0
+
+[[preset]]
+name = "Hats Open Ring Kept"
+tags = { type = ["hi-hat"], genre = ["house"], character = ["open"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -42.0
+release = 300.0
+floor = -50.0
+sidechain_hpf = 1800.0
+wet_level = 0.3
+
+[[preset]]
+name = "Overheads Low Bleed Down"
+tags = { type = ["overheads"], genre = ["rock"], character = ["clean"] }
+macros = [{ label = "Floor", param = "floor" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -32.0
+release = 200.0
+floor = -18.0
+ratio_down = 2.0
+
+[[preset]]
+name = "Overheads Crash Tail Kept"
+tags = { type = ["overheads"], genre = ["cinematic"], character = ["natural"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -36.0
+release = 1200.0
+floor = -40.0
+sidechain_hpf = 2000.0
+
+[[preset]]
+name = "Room Mic Pumping Gate"
+tags = { type = ["room"], genre = ["indie"], character = ["pumping"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -24.0
+release = 180.0
+floor = -40.0
+hold = 50.0
+
+[[preset]]
+name = "Kit Hard Gate"
+tags = { type = ["drum bus"], genre = ["electro"], character = ["gated"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -30.0
+release = 40.0
+floor = -80.0
+hold = 10.0
+
+[[preset]]
+name = "Kit Smooth Clean Up"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["clean"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -34.0
+release = 160.0
+floor = -50.0
+
+[[preset]]
+name = "Kit Ghosts And Hits Only"
+tags = { type = ["drum bus"], genre = ["funk"], character = ["tight"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -31.0
+release = 60.0
+floor = -70.0
+hysteresis = 8.0
+
+[[preset]]
+name = "Kit Tails Shortened"
+tags = { type = ["drum bus"], genre = ["hip-hop"], character = ["dry"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -36.0
+release = 30.0
+floor = -30.0
+hold = 5.0
+
+[[preset]]
+name = "Kit Parallel Gate Blend"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -28.0
+release = 40.0
+floor = -80.0
+mix = 50.0
+
+[[preset]]
+name = "Vocal Between Phrases Quiet"
+tags = { type = ["vocal"], genre = ["rock"], character = ["quiet"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -28.0
+release = 250.0
+floor = -40.0
+hold = 120.0
+sidechain_hpf = 120.0
+
+[[preset]]
+name = "High Gain Guitar Noise Gate"
+tags = { type = ["electric guitar"], genre = ["metal"], character = ["tight"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -26.0
+release = 25.0
+floor = -80.0
+attack = 0.05
+hold = 5.0
+hysteresis = 10.0
+
+[[preset]]
+name = "Chug Stops Chopped"
+tags = { type = ["electric guitar"], genre = ["metal"], character = ["percussive"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -30.0
+release = 10.0
+floor = -80.0
+attack = 0.05
+hold = 0.0
+hysteresis = 12.0
+lookahead = 2.0
+
+[[preset]]
+name = "Bass DI Hiss Gate"
+tags = { type = ["bass"], genre = ["rock"], character = ["clean"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -38.0
+release = 160.0
+floor = -40.0
+sidechain_lpf = 2000.0
+
+[[preset]]
+name = "Synth Bass Notes Separated"
+tags = { type = ["synth bass"], genre = ["techno"], character = ["separated"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -32.0
+release = 35.0
+floor = -70.0
+hold = 10.0
+
+[[preset]]
+name = "Expander Gentle Two To One"
+tags = { type = ["expander"], genre = ["any"], character = ["natural"] }
+macros = [{ label = "Ratio", param = "ratio_down" }, { label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -34.0
+release = 200.0
+floor = -30.0
+ratio_down = 2.0
+
+[[preset]]
+name = "Expander Deep Clean"
+tags = { type = ["expander"], genre = ["pop"], character = ["clean"] }
+macros = [{ label = "Ratio", param = "ratio_down" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -36.0
+release = 120.0
+floor = -60.0
+ratio_down = 8.0
+
+[[preset]]
+name = "Expander Hysteresis Wide"
+tags = { type = ["expander"], genre = ["rock"], character = ["steady"] }
+macros = [{ label = "Hysteresis", param = "hysteresis" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -30.0
+release = 180.0
+floor = -36.0
+ratio_down = 4.0
+hysteresis = 18.0
+
+[[preset]]
+name = "Duck The Loud Hits"
+tags = { type = ["effect"], genre = ["ambient"], character = ["soft"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Floor", param = "floor" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 5.0
+threshold = -24.0
+release = 120.0
+floor = -8.0
+hold = 20.0
+wet_level = 8.0
+
+[[preset]]
+name = "Duck Room Under Hits"
+tags = { type = ["effect"], genre = ["indie"], character = ["breathing"] }
+macros = [{ label = "Floor", param = "floor" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 5.0
+threshold = -30.0
+release = 250.0
+floor = -6.0
+sidechain_lpf = 3000.0
+wet_level = 6.3
+
+[[preset]]
+name = "Lift The Hits"
+tags = { type = ["effect"], genre = ["edm"], character = ["punchy"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+threshold = -26.0
+release = 80.0
+floor = -6.0
+ratio_up = 2.0
+wet_level = -5.9
+
+[[preset]]
+name = "Choppy Stutter Gate"
+tags = { type = ["effect"], genre = ["electro"], character = ["choppy"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -18.0
+release = 5.0
+floor = -80.0
+attack = 0.02
+hold = 0.0
+wet_level = 1.5
+
+[[preset]]
+name = "Slow Swell In"
+tags = { type = ["effect"], genre = ["ambient"], character = ["swelling"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -34.0
+release = 400.0
+floor = -50.0
+attack = 50.0
+
+[[preset]]
+name = "Reverse Feel Gate"
+tags = { type = ["effect"], genre = ["cinematic"], character = ["odd"] }
+macros = [{ label = "Hold", param = "hold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -30.0
+release = 5.0
+floor = -80.0
+attack = 40.0
+hold = 250.0
+
+[[preset]]
+name = "Gated Room Eighties"
+tags = { type = ["effect"], genre = ["synthwave"], character = ["gated"] }
+macros = [{ label = "Hold", param = "hold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -22.0
+release = 10.0
+floor = -80.0
+hold = 300.0
+attack = 0.1
+
+[[preset]]
+name = "Mid Side Sides Gated"
+tags = { type = ["mid/side"], genre = ["rock"], character = ["focused"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -40.0
+release = 120.0
+floor = -40.0
+channel_mode = 1.0
+stereo_link = 0.0
+
+[[preset]]
+name = "Half Linked Overheads"
+tags = { type = ["stereo"], genre = ["rock"], character = ["natural"] }
+macros = [{ label = "Link", param = "stereo_link" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -30.0
+release = 220.0
+floor = -20.0
+stereo_link = 50.0
+ratio_down = 2.5
+
+[[preset]]
+name = "Oversampled Fast Gate"
+tags = { type = ["kick"], genre = ["edm"], character = ["clean"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -24.0
+release = 40.0
+floor = -80.0
+attack = 0.02
+oversampling = 2.0
+sidechain_lpf = 240.0
+
+[[preset]]
+name = "Drum Bus Ghosts Out"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["tight"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -30.0
+release = 60.0
+floor = -80.0
+hold = 10.0
+
+[[preset]]
+name = "Drum Bus Ghosts Ducked Half"
+tags = { type = ["drum bus"], genre = ["funk"], character = ["natural"] }
+macros = [{ label = "Floor", param = "floor" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -30.0
+release = 80.0
+floor = -10.0
+
+[[preset]]
+name = "Main Hits Only Hard"
+tags = { type = ["drum bus"], genre = ["industrial"], character = ["gated"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -20.0
+release = 30.0
+floor = -80.0
+
+[[preset]]
+name = "Main Hits Room Under"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["roomy"] }
+macros = [{ label = "Floor", param = "floor" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -20.0
+release = 120.0
+floor = -18.0
+
+[[preset]]
+name = "Snare Top Ring Choked"
+tags = { type = ["snare"], genre = ["metal"], character = ["dry"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -24.0
+release = 15.0
+floor = -80.0
+sidechain_hpf = 150.0
+wet_level = 0.9
+
+[[preset]]
+name = "Kick Room Ducked"
+tags = { type = ["effect"], genre = ["house"], character = ["pumping"] }
+macros = [{ label = "Floor", param = "floor" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 5.0
+threshold = -22.0
+release = 150.0
+floor = -6.0
+sidechain_lpf = 250.0
+wet_level = 5.9
+
+[[preset]]
+name = "Hats Choke Tight"
+tags = { type = ["hi-hat"], genre = ["techno"], character = ["tight"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -36.0
+release = 10.0
+floor = -80.0
+sidechain_hpf = 1500.0
+wet_level = 3.5
+
+[[preset]]
+name = "Toms Gated Thick"
+tags = { type = ["toms"], genre = ["synthwave"], character = ["thick"] }
+macros = [{ label = "Hold", param = "hold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -26.0
+release = 120.0
+floor = -30.0
+hold = 100.0
+sidechain_lpf = 800.0
+
+[[preset]]
+name = "Expander Deep Kit"
+tags = { type = ["expander"], genre = ["rock"], character = ["clean"] }
+macros = [{ label = "Ratio", param = "ratio_down" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -28.0
+release = 150.0
+floor = -60.0
+ratio_down = 6.0
+
+[[preset]]
+name = "Expander Breath Kit"
+tags = { type = ["expander"], genre = ["indie"], character = ["open"] }
+macros = [{ label = "Ratio", param = "ratio_down" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -24.0
+release = 300.0
+floor = -8.0
+ratio_down = 1.6
+
+[[preset]]
+name = "Gate Half Wet Room"
+tags = { type = ["drum bus"], genre = ["indie"], character = ["roomy"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+threshold = -34.0
+release = 50.0
+floor = -80.0
+mix = 60.0

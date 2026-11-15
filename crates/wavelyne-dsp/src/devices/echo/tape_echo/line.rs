@@ -196,7 +196,9 @@ impl Tone {
     pub(super) fn apply(&mut self, set: &ToneSet) {
         self.freq.set_shift(set.shift_hz, set.sample_rate);
         match set.pitch {
-            Some((_, true, _)) => self.shifter.reverse(set.grain),
+            // ⚠ Backwards at the pitch it came in: the one reversed read (`tune_reversed`, Echo
+            // Reverb's too) at no interval, a step of exactly 2 / grain.
+            Some((_, true, _)) => self.shifter.tune_reversed(0.0, set.grain),
             Some((cents, false, _)) => self.shifter.tune(cents, set.grain),
             None => {}
         }

@@ -1,0 +1,183 @@
+# ⛔ Wavelyne Program EQ's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "program_eq"
+category = "mix"
+
+[[preset]]
+name = "Vocal Sheen Over A Trimmed Low"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["pop"], character = ["silky"] }
+macros = [{ label = "High Boost", param = "high_boost" }, { label = "Low Cut", param = "low_cut" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_freq = 3.0
+low_cut = 4.0
+high_boost = 5.0
+boost_band = 4.0
+bandwidth = 0.5
+high_cut = 1.5
+high_cut_freq = 2.0
+dip = 2.0
+dip_freq = 1.0
+stage = 1.0
+drive = 4.0
+output = -0.7
+
+[[preset]]
+name = "Vocal Forward, Box Dipped"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["rock"], character = ["forward"] }
+macros = [{ label = "High Peak", param = "high_peak" }, { label = "Dip", param = "dip" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 85.0
+high_peak = 4.0
+high_peak_freq = 2.0
+dip = 3.5
+dip_freq = 2.0
+low_peak = 1.5
+low_peak_freq = 0.0
+stage = 7.0
+drive = 3.0
+output = 0.3
+
+[[preset]]
+name = "Kick Boost And Tuck"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["hip-hop"], character = ["deep"] }
+macros = [{ label = "Low Boost", param = "low_boost" }, { label = "Low Cut", param = "low_cut" }, { label = "High Boost", param = "high_boost" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_freq = 2.0
+low_boost = 8.0
+low_cut = 6.0
+high_boost = 4.0
+boost_band = 1.0
+bandwidth = 1.2
+dip = 4.0
+dip_freq = 1.0
+stage = 1.0
+drive = 3.0
+
+[[preset]]
+name = "Snare Crack, Ring Held Back"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["rock"], character = ["cracking"] }
+macros = [{ label = "High Peak", param = "high_peak" }, { label = "Dip", param = "dip" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 70.0
+high_pass_slope = 1.0
+high_peak = 5.0
+high_peak_freq = 3.0
+dip = 4.0
+dip_freq = 3.0
+low_peak = 3.0
+low_peak_freq = 0.0
+stage = 5.0
+drive = 5.0
+output = -1.5
+
+[[preset]]
+name = "Drum Bus Weight And Snap"
+phrase = "drums"
+tags = { type = ["drum bus"], genre = ["funk"], character = ["punchy"] }
+macros = [{ label = "Low Boost", param = "low_boost" }, { label = "High Boost", param = "high_boost" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_freq = 3.0
+low_boost = 4.0
+high_boost = 6.0
+boost_band = 2.0
+bandwidth = 0.9
+high_cut = 3.0
+high_cut_freq = 2.0
+stage = 2.0
+drive = 6.0
+boost_saturation = 1.0
+output = -1.7
+
+[[preset]]
+name = "Mix Bus Silk"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["smooth"] }
+macros = [{ label = "High Boost", param = "high_boost" }, { label = "High Cut", param = "high_cut" }, { label = "Low Boost", param = "low_boost" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_freq = 1.0
+low_boost = 2.5
+high_boost = 3.0
+boost_band = 6.0
+bandwidth = 0.4
+high_cut = 1.0
+high_cut_freq = 2.0
+stage = 1.0
+drive = 2.0
+output = -0.3
+
+[[preset]]
+name = "Mix Bus Broadcast Punch"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Low", param = "tone_low" }, { label = "High", param = "tone_high" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+tone_curve = 0.0
+tone_steps = 1.0
+tone_low = 3.0
+tone_low_freq = 60.0
+tone_mid = 2.0
+tone_mid_freq = 3.0
+tone_high = 2.5
+tone_high_freq = 10000.0
+stage = 2.0
+drive = 4.0
+output = -1.6
+
+[[preset]]
+name = "Master Air Above The Band"
+phrase = "master"
+tags = { type = ["master"], genre = ["pop"], character = ["airy"] }
+macros = [{ label = "Air", param = "air" }, { label = "Low Boost", param = "low_boost" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+air = 3.5
+air_freq = 1.0
+low_freq = 1.0
+low_boost = 2.0
+low_cut = 1.5
+stage = 3.0
+drive = 1.0
+
+[[preset]]
+name = "Master Warm Iron Tilt"
+phrase = "master"
+tags = { type = ["master"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Tilt", param = "tilt" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+tilt = -1.5
+low_freq = 2.0
+low_boost = 1.5
+low_pass = 20000.0
+low_pass_slope = 1.0
+stage = 8.0
+drive = 3.0
+output = -0.3
+
+[[preset]]
+name = "Master Gentle Smile"
+phrase = "master"
+tags = { type = ["master"], genre = ["edm"], character = ["bright"] }
+macros = [{ label = "Tilt", param = "tilt" }, { label = "Air", param = "air" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+tilt = 1.5
+tilt_mode = 1.0
+air = 1.5
+air_freq = 2.0
+stage = 6.0
+drive = 2.0
+output = -1.1

@@ -922,41 +922,6 @@ mod tests {
         assert!(edge[0] < 2.1875);
     }
 
-    /// The worst non-harmonic component of `signal` against its fundamental,
-    /// through a Blackman-Harris window.
-    fn worst_alias_db(signal: &[f64], fundamental_hz: f64) -> f64 {
-        use crate::complex::Complex;
-        let size = 32_768.min(signal.len());
-        let mut spectrum: Vec<Complex> = (0..size)
-            .map(|n| {
-                Complex::new(
-                    signal[n] * crate::fft::Window::BlackmanHarris.value(n, size),
-                    0.0,
-                )
-            })
-            .collect();
-        crate::fft::transform(&mut spectrum);
-        #[allow(clippy::cast_precision_loss)]
-        let bin_hz = GATE_RATE / size as f64;
-        let mut fundamental = 0.0_f64;
-        let mut worst = 0.0_f64;
-        for (index, value) in spectrum.iter().enumerate().take(size / 2) {
-            #[allow(clippy::cast_precision_loss)]
-            let frequency = index as f64 * bin_hz;
-            if !(100.0..=20_000.0).contains(&frequency) {
-                continue;
-            }
-            let harmonic = frequency / fundamental_hz;
-            let distance = (harmonic - harmonic.round()).abs() * fundamental_hz;
-            if (harmonic - 1.0).abs() < 0.01 {
-                fundamental = fundamental.max(value.abs());
-            } else if distance > 150.0 {
-                worst = worst.max(value.abs());
-            }
-        }
-        level::to_db(worst / fundamental.max(1e-30))
-    }
-
     #[test]
     fn the_new_curves_keep_their_aliases_under_ninety_decibels_at_the_default_oversampling() {
         // ⛔⛔ **TASK-641's Verify**: aliasing under −90 dB at the default
@@ -1000,7 +965,7 @@ mod tests {
             let mut device = clipper_with(&all);
             let input = sine(tone, 1.0, 49_152, GATE_RATE);
             let output = render(&mut device, &input, 480);
-            let worst = worst_alias_db(&output[16_384..], tone);
+            let worst = crate::testing::worst_alias_db(&output[16_384..], tone);
             assert!(worst < -90.0, "{name}: aliases at {worst:.1} dB");
         }
     }

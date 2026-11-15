@@ -952,85 +952,85 @@
       "id": "devices.eq",
       "name": "Wavelyne EQ, a core effect",
       "specs": [],
-      "tasks": ["TASK-080"]
+      "tasks": ["TASK-080", "TASK-621"]
     },
     {
       "id": "devices.channel-strip",
       "name": "Wavelyne Channel Strip, a core effect",
       "specs": [],
-      "tasks": ["TASK-080"]
+      "tasks": ["TASK-080", "TASK-629"]
     },
     {
       "id": "devices.program-eq",
       "name": "Wavelyne Program EQ, a core effect",
       "specs": [],
-      "tasks": ["TASK-080"]
+      "tasks": ["TASK-080", "TASK-628"]
     },
     {
       "id": "devices.compressor",
       "name": "Wavelyne Compressor, a core effect",
       "specs": [],
-      "tasks": ["TASK-080"]
+      "tasks": ["TASK-080", "TASK-622"]
     },
     {
       "id": "devices.bus-compressor",
       "name": "Wavelyne Bus Compressor, a core effect",
       "specs": [],
-      "tasks": ["TASK-080"]
+      "tasks": ["TASK-080", "TASK-623"]
     },
     {
       "id": "devices.multiband",
       "name": "Wavelyne Multiband, a core effect",
       "specs": [],
-      "tasks": ["TASK-080"]
+      "tasks": ["TASK-080", "TASK-625"]
     },
     {
       "id": "devices.gate",
       "name": "Wavelyne Gate, a core effect",
       "specs": [],
-      "tasks": ["TASK-080"]
+      "tasks": ["TASK-080", "TASK-627"]
     },
     {
       "id": "devices.limiter",
       "name": "Wavelyne Limiter, a core effect",
       "specs": [],
-      "tasks": ["TASK-080"]
+      "tasks": ["TASK-080", "TASK-624"]
     },
     {
       "id": "devices.clipper",
       "name": "Wavelyne Clipper, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-641"]
     },
     {
       "id": "devices.transient-shaper",
       "name": "Wavelyne Transient Shaper, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-630"]
     },
     {
       "id": "devices.de-esser",
       "name": "Wavelyne De-Esser, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-626"]
     },
     {
       "id": "devices.tube-saturator",
       "name": "Wavelyne Tube Saturator, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-641"]
     },
     {
       "id": "devices.tape",
       "name": "Wavelyne Tape, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-641"]
     },
     {
       "id": "devices.drive",
       "name": "Wavelyne Drive, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-641"]
     },
     {
       "id": "devices.wavefolder",
@@ -1042,19 +1042,19 @@
       "id": "devices.amp-head",
       "name": "Wavelyne Amp Head, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-648"]
     },
     {
       "id": "devices.cabinet",
       "name": "Wavelyne Cabinet, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-648"]
     },
     {
       "id": "devices.guitar-amp",
       "name": "Wavelyne Guitar Amp, a core effect: Freally Handscore's amp, Crunch and High Gain, on any track",
       "specs": [],
-      "tasks": ["TASK-379"]
+      "tasks": ["TASK-379", "TASK-648"]
     },
     {
       "id": "devices.granular-wash",
@@ -1084,31 +1084,31 @@
       "id": "devices.delay",
       "name": "Wavelyne Delay, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-642"]
     },
     {
       "id": "devices.tape-echo",
       "name": "Wavelyne Tape Echo, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-642"]
     },
     {
       "id": "devices.pitch-delay",
       "name": "Wavelyne Pitch Delay, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-646"]
     },
     {
       "id": "devices.reverb",
       "name": "Wavelyne Reverb, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-643"]
     },
     {
       "id": "devices.plate",
       "name": "Wavelyne Plate, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-643"]
     },
     {
       "id": "devices.spring",
@@ -1120,31 +1120,31 @@
       "id": "devices.chorus",
       "name": "Wavelyne Chorus, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-644"]
     },
     {
       "id": "devices.phaser",
       "name": "Wavelyne Phaser, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-644"]
     },
     {
       "id": "devices.flanger",
       "name": "Wavelyne Flanger, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-644"]
     },
     {
       "id": "devices.filter",
       "name": "Wavelyne Filter, a core effect",
       "specs": [],
-      "tasks": ["TASK-081"]
+      "tasks": ["TASK-081", "TASK-645"]
     },
     {
       "id": "devices.utility",
       "name": "Wavelyne Utility, a core effect",
       "specs": [],
-      "tasks": ["TASK-080"]
+      "tasks": ["TASK-080", "TASK-633"]
     },
     {
       "id": "devices.section-compressor",
@@ -1156,7 +1156,7 @@
       "id": "devices.smart-gate",
       "name": "Wavelyne Smart Gate, a signature device",
       "specs": [],
-      "tasks": ["TASK-191"]
+      "tasks": ["TASK-191", "TASK-627"]
     },
     {
       "id": "devices.midi-modulator",
@@ -1174,13 +1174,13 @@
       "id": "devices.stutter",
       "name": "Wavelyne Stutter, a signature device",
       "specs": [],
-      "tasks": ["TASK-191"]
+      "tasks": ["TASK-191", "TASK-652"]
     },
     {
       "id": "devices.lo-fi",
       "name": "Wavelyne Lo-Fi, a signature device",
       "specs": [],
-      "tasks": ["TASK-191"]
+      "tasks": ["TASK-191", "TASK-647"]
     },
     {
       "id": "devices.ducking-delay",
@@ -1210,7 +1210,7 @@
       "id": "devices.room",
       "name": "Wavelyne Room, a signature device",
       "specs": [],
-      "tasks": ["TASK-191"]
+      "tasks": ["TASK-191", "TASK-643"]
     },
     {
       "id": "devices.noise-reduction",
@@ -1222,7 +1222,7 @@
       "id": "devices.saturator",
       "name": "Wavelyne Saturator, a signature device",
       "specs": [],
-      "tasks": ["TASK-191"]
+      "tasks": ["TASK-191", "TASK-641"]
     },
     {
       "id": "devices.radio",
@@ -1966,13 +1966,13 @@
       "id": "shell.cursor",
       "name": "The fleet cursor: a ring and its dot",
       "specs": [],
-      "tasks": ["TASK-212A", "TASK-339"]
+      "tasks": ["TASK-212A", "TASK-339", "TASK-677"]
     },
     {
       "id": "shell.toggles",
       "name": "Toggles under the pointer: gray, white, green",
       "specs": [],
-      "tasks": ["TASK-212B", "TASK-340"]
+      "tasks": ["TASK-212B", "TASK-340", "TASK-678"]
     },
     {
       "id": "shell.version",
@@ -1990,7 +1990,7 @@
       "id": "perf.startup",
       "name": "Cold start under three seconds",
       "specs": [],
-      "tasks": ["TASK-145", "TASK-371"]
+      "tasks": ["TASK-145", "TASK-371", "TASK-679D"]
     },
     {
       "id": "perf.audio-thread",
@@ -3317,6 +3317,594 @@
       "name": "A note's own pressure, timbre, tuning and pan reaching a hosted plugin per note",
       "specs": [],
       "tasks": ["TASK-618"]
+    },
+    {
+      "id": "devices.eq.dynamic",
+      "name": "Wavelyne EQ's dynamic bands: each band's threshold, ratio, attack and release, above or below, on its own side-chain",
+      "specs": [],
+      "tasks": ["TASK-621"]
+    },
+    {
+      "id": "devices.eq.spectral",
+      "name": "Wavelyne EQ's spectral dynamics: a band working bin by bin on what rings inside it",
+      "specs": [],
+      "tasks": ["TASK-621"]
+    },
+    {
+      "id": "devices.eq.sketch",
+      "name": "Wavelyne EQ's sketched curve, its match, and the resonance and collision views",
+      "specs": [],
+      "tasks": ["TASK-621"]
+    },
+    {
+      "id": "devices.eq.instances",
+      "name": "Every Wavelyne EQ in the project seen and tuned from one instance list",
+      "specs": [],
+      "tasks": ["TASK-621"]
+    },
+    {
+      "id": "devices.compressor.circuits",
+      "name": "Wavelyne Compressor's styles to its reference's count, each named and voiced by us, its ranges widened with old lanes migrated",
+      "specs": [],
+      "tasks": ["TASK-622"]
+    },
+    {
+      "id": "devices.compressor.history",
+      "name": "Wavelyne Compressor's transfer curve and its level and reduction history",
+      "specs": [],
+      "tasks": ["TASK-622"]
+    },
+    {
+      "id": "devices.limiter.algorithms",
+      "name": "Wavelyne Limiter's eight algorithms, lookahead, channel linking, true peak and dither",
+      "specs": [],
+      "tasks": ["TASK-624"]
+    },
+    {
+      "id": "devices.limiter.multiband",
+      "name": "Wavelyne Limiter's multiband mode, each band limited from its own split",
+      "specs": [],
+      "tasks": ["TASK-624"]
+    },
+    {
+      "id": "devices.multiband.floating",
+      "name": "Wavelyne Multiband's floating bands (up to six) on dynamic, linear or minimum phase crossovers",
+      "specs": [],
+      "tasks": ["TASK-625"]
+    },
+    {
+      "id": "devices.multiband.updown",
+      "name": "Wavelyne Multiband's upward and downward compression in every band",
+      "specs": [],
+      "tasks": ["TASK-625"]
+    },
+    {
+      "id": "devices.resonance.tame",
+      "name": "Wavelyne Resonance, Tame: resonances found against the smoothed spectrum and cut only while they ring",
+      "specs": [],
+      "tasks": ["TASK-631"]
+    },
+    {
+      "id": "devices.resonance.balance",
+      "name": "Wavelyne Resonance, Balance: masked detail brought up and what dominates tamed",
+      "specs": [],
+      "tasks": ["TASK-632"]
+    },
+    {
+      "id": "devices.m12-presets",
+      "name": "Every M12 device's factory library to its primary reference's count, through the preset gate",
+      "specs": [],
+      "tasks": ["TASK-634"]
+    },
+    {
+      "id": "perf.m12",
+      "name": "M12's devices within their budgets at their heaviest settings (Wavelyne EQ at 24 linear-phase dynamic bands)",
+      "specs": [],
+      "tasks": ["TASK-636"]
+    },
+    {
+      "id": "devices.saturator.flagship",
+      "name": "Wavelyne Saturator: multiband saturation (up to six bands), its styles and its modulation",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.drive.flagship",
+      "name": "Wavelyne Drive: five drive circuits, the +20 dB switch, tone, steep and auto gain",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.tube-saturator.flagship",
+      "name": "Wavelyne Tube Saturator: the tube preamp and level stage with two inputs",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.tape.flagship",
+      "name": "Wavelyne Tape: machines, speeds, formulations, bias, wow and flutter, hiss, head bump and calibration",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.clipper.flagship",
+      "name": "Wavelyne Clipper: its curves and the level-raising soft-clip mode",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.tape-echo.rhythm",
+      "name": "Wavelyne Tape Echo's styles and its rhythm mode of up to 16 taps",
+      "specs": [],
+      "tasks": ["TASK-642"]
+    },
+    {
+      "id": "devices.delay.lines",
+      "name": "Wavelyne Delay's two lines, the filters in the feedback and its modulation slots",
+      "specs": [],
+      "tasks": ["TASK-642"]
+    },
+    {
+      "id": "devices.delay.taps",
+      "name": "Wavelyne Delay's multi-tap mode of up to 64 taps",
+      "specs": [],
+      "tasks": ["TASK-642"]
+    },
+    {
+      "id": "devices.reverb.eras",
+      "name": "Wavelyne Reverb's colour eras and modes, its decay-rate and post EQs, ducking and freeze",
+      "specs": [],
+      "tasks": ["TASK-643"]
+    },
+    {
+      "id": "devices.plate.sizes",
+      "name": "Wavelyne Plate's sizes and damping",
+      "specs": [],
+      "tasks": ["TASK-643"]
+    },
+    {
+      "id": "devices.room.chambers",
+      "name": "Wavelyne Room's chambers, the speaker and microphone placed",
+      "specs": [],
+      "tasks": ["TASK-643"]
+    },
+    {
+      "id": "devices.guitar-amp-suite",
+      "name": "The amp line at the amp-suite class: pedals, amps, modelled cabinets and microphones, the tuner, the gate and the doubler",
+      "specs": [],
+      "tasks": ["TASK-648"]
+    },
+    {
+      "id": "devices.shaper",
+      "name": "Wavelyne Shaper: a stack of drawn-curve shapers (volume, pan, filter, width, time, noise, crush, drive), synced or triggered",
+      "specs": [],
+      "tasks": ["TASK-649"]
+    },
+    {
+      "id": "devices.voice-changer",
+      "name": "Wavelyne Voice Changer: pitch and formant apart, robot, scale quantize, drive and a low-latency mode",
+      "specs": [],
+      "tasks": ["TASK-650"]
+    },
+    {
+      "id": "devices.echo-reverb",
+      "name": "Wavelyne Echo Reverb: a feedback network of long lines, its modes, shimmer and freeze",
+      "specs": [],
+      "tasks": ["TASK-651"]
+    },
+    {
+      "id": "devices.m13-presets",
+      "name": "Every M13 device's factory library to its primary reference's count, through the preset gate",
+      "specs": [],
+      "tasks": ["TASK-653"]
+    },
+    {
+      "id": "perf.m13",
+      "name": "M13's devices within their budgets at their heaviest settings",
+      "specs": [],
+      "tasks": ["TASK-655"]
+    },
+    {
+      "id": "devices.wavetable.voices",
+      "name": "Wavelyne Wavetable's voice engine: three oscillators, a sub and noise, unison to 16, mono, poly and legato, 32 voices",
+      "specs": [],
+      "tasks": ["TASK-661"]
+    },
+    {
+      "id": "devices.wavetable.warp",
+      "name": "Wavelyne Wavetable's wavetable mode and its warps",
+      "specs": [],
+      "tasks": ["TASK-662"]
+    },
+    {
+      "id": "devices.wavetable.editor",
+      "name": "Wavelyne Wavetable's wavetable editor: draw, a formula, audio and images imported",
+      "specs": [],
+      "tasks": ["TASK-663"]
+    },
+    {
+      "id": "devices.wavetable.sample",
+      "name": "Wavelyne Wavetable's Sample mode",
+      "specs": [],
+      "tasks": ["TASK-664"]
+    },
+    {
+      "id": "devices.wavetable.multisample",
+      "name": "Wavelyne Wavetable's Multisample mode, on MIDI Master's library",
+      "specs": [],
+      "tasks": ["TASK-664"]
+    },
+    {
+      "id": "devices.wavetable.granular",
+      "name": "Wavelyne Wavetable's Granular mode",
+      "specs": [],
+      "tasks": ["TASK-665"]
+    },
+    {
+      "id": "devices.wavetable.spectral",
+      "name": "Wavelyne Wavetable's Spectral mode and its spectral warps",
+      "specs": [],
+      "tasks": ["TASK-666"]
+    },
+    {
+      "id": "devices.wavetable.mixer",
+      "name": "Wavelyne Wavetable's mixer and routing",
+      "specs": [],
+      "tasks": ["TASK-667"]
+    },
+    {
+      "id": "devices.wavetable.filters",
+      "name": "Wavelyne Wavetable's two filters and their types",
+      "specs": [],
+      "tasks": ["TASK-668"]
+    },
+    {
+      "id": "devices.wavetable.mod",
+      "name": "Wavelyne Wavetable's modulation: envelopes, LFOs, macros and the matrix",
+      "specs": [],
+      "tasks": ["TASK-669"]
+    },
+    {
+      "id": "devices.wavetable.arp",
+      "name": "Wavelyne Wavetable's arpeggiator",
+      "specs": [],
+      "tasks": ["TASK-670"]
+    },
+    {
+      "id": "devices.wavetable.clips",
+      "name": "Wavelyne Wavetable's clip sequencer",
+      "specs": [],
+      "tasks": ["TASK-670"]
+    },
+    {
+      "id": "devices.wavetable.fx",
+      "name": "Wavelyne Wavetable's effects rack, Wavelyne's own devices inside",
+      "specs": [],
+      "tasks": ["TASK-671"]
+    },
+    {
+      "id": "devices.wavetable.tuning",
+      "name": "Wavelyne Wavetable's microtuning, layers and MPE",
+      "specs": [],
+      "tasks": ["TASK-672"]
+    },
+    {
+      "id": "devices.wavetable.presets",
+      "name": "Wavelyne Wavetable's factory library to its reference's count, every category, the macros filled",
+      "specs": [],
+      "tasks": ["TASK-673"]
+    },
+    {
+      "id": "devices.wavetable.face",
+      "name": "Wavelyne Wavetable's face and its 3-D wavetable view",
+      "specs": [],
+      "tasks": ["TASK-674"]
+    },
+    {
+      "id": "perf.wavetable",
+      "name": "Wavelyne Wavetable within its budget: eight voices of three 16-voice unison oscillators, both filters and the rack",
+      "specs": [],
+      "tasks": ["TASK-675"]
+    },
+    {
+      "id": "devices.eq.face",
+      "name": "Wavelyne EQ's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.compressor.face",
+      "name": "Wavelyne Compressor's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.bus-compressor.face",
+      "name": "Wavelyne Bus Compressor's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.limiter.face",
+      "name": "Wavelyne Limiter's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.multiband.face",
+      "name": "Wavelyne Multiband's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.de-esser.face",
+      "name": "Wavelyne De Esser's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.gate.face",
+      "name": "Wavelyne Gate's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.smart-gate.face",
+      "name": "Wavelyne Smart Gate's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.transient-shaper.face",
+      "name": "Wavelyne Transient Shaper's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.program-eq.face",
+      "name": "Wavelyne Program Eq's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.channel-strip.face",
+      "name": "Wavelyne Channel Strip's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.utility.face",
+      "name": "Wavelyne Utility's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.resonance.face",
+      "name": "Wavelyne Resonance's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.saturator.face",
+      "name": "Wavelyne Saturator's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.drive.face",
+      "name": "Wavelyne Drive's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.tube-saturator.face",
+      "name": "Wavelyne Tube Saturator's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.tape.face",
+      "name": "Wavelyne Tape's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.clipper.face",
+      "name": "Wavelyne Clipper's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.tape-echo.face",
+      "name": "Wavelyne Tape Echo's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.delay.face",
+      "name": "Wavelyne Delay's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.reverb.face",
+      "name": "Wavelyne Reverb's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.plate.face",
+      "name": "Wavelyne Plate's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.room.face",
+      "name": "Wavelyne Room's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.chorus.face",
+      "name": "Wavelyne Chorus's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.phaser.face",
+      "name": "Wavelyne Phaser's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.flanger.face",
+      "name": "Wavelyne Flanger's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.filter.face",
+      "name": "Wavelyne Filter's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.pitch-delay.face",
+      "name": "Wavelyne Pitch Delay's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.lo-fi.face",
+      "name": "Wavelyne Lo Fi's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.stutter.face",
+      "name": "Wavelyne Stutter's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.guitar-amp.face",
+      "name": "Wavelyne Guitar Amp's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.amp-head.face",
+      "name": "Wavelyne Amp Head's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.cabinet.face",
+      "name": "Wavelyne Cabinet's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.shaper.face",
+      "name": "Wavelyne Shaper's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.voice-changer.face",
+      "name": "Wavelyne Voice Changer's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.echo-reverb.face",
+      "name": "Wavelyne Echo Reverb's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "shell.no-outbound",
+      "name": "Nothing phones home: the app's own web view makes no connection outside this machine (its background networking switched off)",
+      "specs": [],
+      "tasks": ["TASK-679A"]
+    },
+    {
+      "id": "devices.doubler.voices",
+      "name": "Wavelyne Doubler's Voices mode: two or four voices, each with gain, pan, delay, detune, pitch modulation, feedback with its high-pass and an octave below; the direct sound, shelves on the voices, and meters",
+      "specs": [],
+      "tasks": ["TASK-648"]
+    },
+    {
+      "id": "shell.device-choices",
+      "name": "Every device choice (modes, styles, sync values, shapes) in the producer's language, in all 18 locales, with Arabic readouts left to right",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "project.widened-lanes",
+      "name": "An old project's automation on a control whose range was widened plays the same values after opening, from a file, a room's snapshot or an older journal",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "devices.effects-hear-notes",
+      "name": "A track's notes (clip, live keys, routed parts, after the note devices) reach the audio effects that take notes, stock and hosted",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "shell.no-overlap",
+      "name": "No text over a control or over other text, and nothing outside its panel, on every panel, face, card and Settings section, in both themes",
+      "specs": [],
+      "tasks": ["TASK-679E", "TASK-679C"]
+    },
+    {
+      "id": "shell.box-spacing",
+      "name": "Every checkbox and radio button has a space before its words (Settings: MIDI input, Export, Plugins)",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "devices.grid-named",
+      "name": "In the generic control grid every knob shows its name and its value, and each dropdown its name above it",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "devices.faces.look",
+      "name": "Every stock device's face at the approved look: the live picture, the main controls large and first, every knob named and valued, both themes",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "devices.cards.look",
+      "name": "Every rack card the face in small: the power dot, the name and the preset menu, the picture in miniature, the main knobs, one height per row",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "perf.idle",
+      "name": "Idle CPU of every Wavelyne process (app, web view, plugin sandboxes) with an empty project, stopped and hidden, within its threshold",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "perf.ram",
+      "name": "RAM of every Wavelyne process after start-up and after the demo project, within its threshold",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "perf.ram-growth",
+      "name": "RAM growth over an hour of playback and after opening and closing every face, within its threshold (no leak)",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "perf.ui-frames",
+      "name": "No UI long task over 50 ms while the transport plays the demo project; meters, faces and timeline within their draw budget",
+      "specs": [],
+      "tasks": ["TASK-679D"]
     }
   ]
 }
