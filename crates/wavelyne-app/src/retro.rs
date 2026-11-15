@@ -1995,12 +1995,20 @@ mod tests {
     /// ⛔⛔ TASK-679D: **the worker sleeps while nothing is captured** — it woke twenty times a
     /// second for the life of the application, and a hundred while a buffer was held with
     /// capture off — **and a trigger, a learned pedal, capture and a wipe wake it at once.**
+    /// ⚠ Long enough for the worker's [`GRACE_PASSES`] to run out wherever it runs: a
+    /// `PASS_MS` sleep is a whole system tick on Windows (15.6 ms) unless something in the
+    /// process asked for a finer one, so the grace takes about 95 ms there, not 50. A 100 ms
+    /// wait left one or two of its passes inside the window that counts the worker asleep.
+    fn grace_ran_out() -> Duration {
+        Duration::from_millis((u64::from(GRACE_PASSES) + 2) * PASS_MS.max(16) + 100)
+    }
+
     #[test]
     #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn the_worker_sleeps_until_something_needs_it() {
         let (controls, retro) = controls_and_retro();
         retro.start_worker();
-        std::thread::sleep(Duration::from_millis(100));
+        std::thread::sleep(grace_ran_out());
         let idle = passes_over(&retro, Duration::from_millis(400));
         assert!(idle <= 1, "{idle} passes in 400 ms with nothing held");
 
@@ -2030,7 +2038,7 @@ mod tests {
 
         // ⛔ Capture off, the minutes still held: nothing comes in, so it sleeps.
         retro.capture(false).unwrap();
-        std::thread::sleep(Duration::from_millis(100));
+        std::thread::sleep(grace_ran_out());
         let held = passes_over(&retro, Duration::from_millis(400));
         assert!(
             held <= 1,
