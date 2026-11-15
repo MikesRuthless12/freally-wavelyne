@@ -761,7 +761,7 @@ mod tests {
         }
         assert!(
             wrong.is_empty(),
-            "{} controls against {}:\n{}",
+            "{} of {}'s controls:\n{}",
             wrong.len(),
             released.tag,
             wrong.join("\n")
