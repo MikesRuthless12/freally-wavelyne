@@ -1183,3 +1183,185 @@ fn print_what_the_kept_devices_cost() {
         println!("{type_id} {settings:?}: {best:.2} µs a block");
     }
 }
+
+// ── The integration follow-ups (Phases M12–M14, 2026-11-14): each shared piece written once ─────
+//
+// ⛔ Where the builders of one phase wrote the same piece twice, ONE was kept and the other's
+// code removed. These hold it: each unification is named here, and a second copy coming back
+// fails the gate. ⚠ They read the source, because the pieces are the crate's own and not on its
+// public face; the device-level checks beside them prove the behaviour.
+
+/// A source file's code: what comes before its own test module (⚠ not a `mod tests;` line, which
+/// only names a file).
+fn code(source: &str) -> &str {
+    source
+        .split("\n#[cfg(test)]\nmod tests {")
+        .next()
+        .unwrap_or(source)
+}
+
+#[test]
+fn every_shared_piece_is_written_once() {
+    // ⛔ One planned transform: the short-time transform (and through it Wavelyne Resonance,
+    // Noise Reduction, Transient Split, the EQ's linear phase …) and the convolver read
+    // `fft::Plan`'s tables; neither works its twiddles out again every hop.
+    for (file, source) in [
+        ("stft.rs", include_str!("../src/stft.rs")),
+        ("convolve.rs", include_str!("../src/convolve.rs")),
+    ] {
+        let code = code(source);
+        assert!(
+            !code.contains("fft::transform("),
+            "{file} runs the unplanned transform"
+        );
+        assert!(code.contains("plan.forward("), "{file} lost its plan");
+    }
+
+    // ⛔ One set of mirrored gain computers (`devices::dynamics`): no device mirrors
+    // `gain_reduction_db` about a threshold itself.
+    for (file, source) in [
+        (
+            "compressor.rs",
+            include_str!("../src/devices/dynamics/compressor.rs"),
+        ),
+        ("multiband.rs", include_str!("../src/devices/multiband.rs")),
+        ("gate.rs", include_str!("../src/devices/dynamics/gate.rs")),
+        (
+            "bus_compressor.rs",
+            include_str!("../src/devices/dynamics/bus_compressor.rs"),
+        ),
+        (
+            "de_esser.rs",
+            include_str!("../src/devices/dynamics/de_esser.rs"),
+        ),
+        (
+            "limiter.rs",
+            include_str!("../src/devices/dynamics/limiter.rs"),
+        ),
+    ] {
+        let code = code(source);
+        for (at, _) in code.match_indices("gain_reduction_db(") {
+            let call: String = code[at..].chars().take(120).collect();
+            assert!(
+                !call.contains("mul_add(") && !call.contains("+ under"),
+                "{file} mirrors the gain computer itself: {call}"
+            );
+        }
+    }
+    let mirrors = code(include_str!("../src/devices/dynamics/mod.rs"));
+    for helper in [
+        "fn upward_gain_db(",
+        "fn expansion_below_db(",
+        "fn expansion_above_db(",
+    ] {
+        assert!(mirrors.contains(helper), "dynamics/mod.rs lost {helper}");
+    }
+
+    // ⛔ One crossover (`crate::crossover`): Wavelyne Limiter's and Wavelyne Transient Shaper's
+    // bands split on it, never on a tree of their own.
+    for (file, source) in [
+        (
+            "limiter.rs",
+            include_str!("../src/devices/dynamics/limiter.rs"),
+        ),
+        (
+            "transient_shaper.rs",
+            include_str!("../src/devices/dynamics/transient_shaper.rs"),
+        ),
+    ] {
+        let code = code(source);
+        assert!(
+            code.contains("crate::crossover::"),
+            "{file} splits on its own"
+        );
+        assert!(
+            !code.contains("LinkwitzRiley") && !code.contains("mod bands"),
+            "{file} has a crossover of its own again"
+        );
+    }
+
+    // ⛔ One multiband engine: Wavelyne Compressor's Three-Band style is Wavelyne Multiband's.
+    let compressor = code(include_str!("../src/devices/dynamics/compressor.rs"));
+    assert!(compressor.contains("crate::devices::multiband::"));
+    assert!(compressor.contains("self.three_band.process("));
+
+    // ⛔ One tape engine: Wavelyne Room's tape loop re-records through Wavelyne Tape's machine
+    // and wanders on its transport.
+    let room = code(include_str!("../src/devices/space/room.rs"));
+    assert!(
+        room.contains("tape_machine::"),
+        "the room's tape is its own"
+    );
+    assert!(
+        !room.contains("fn saturate(") && !room.contains("Wobble"),
+        "the room's tape loop has a saturation or a wobble of its own again"
+    );
+}
+
+#[test]
+fn the_compressors_three_band_style_is_the_multibands_engine() {
+    // ⛔ Device against device: Wavelyne Compressor at Three-Band and Wavelyne Multiband split
+    // at the style's corners (88 Hz, 2.5 kHz), each band down and up at the same ratio, knee,
+    // threshold and times, sound the same. ⚠ Not to the bit: the compressor's bands hear its
+    // side-chain, whose high-pass (at its 20 Hz floor) the multiband has none of.
+    let (threshold, ratio, knee, attack, release) = (-30.0, 3.0, 6.0, 5.0, 150.0);
+    let mut compressor = device(
+        "compressor",
+        &[
+            ("style", 10.0),
+            ("threshold", threshold),
+            ("ratio", ratio),
+            ("knee", knee),
+            ("attack", attack),
+            ("release", release),
+        ],
+    );
+    let per_band: Vec<(String, f64)> = ["band1", "band2", "band3"]
+        .iter()
+        .flat_map(|band| {
+            [
+                ("threshold", threshold),
+                ("ratio_down", ratio),
+                ("ratio_up", ratio),
+                ("knee", knee),
+                ("attack", attack),
+                ("release", release),
+            ]
+            .map(|(control, value)| (format!("{band}_{control}"), value))
+        })
+        .collect();
+    let mut settings = vec![
+        ("bands", 3.0),
+        ("crossover_1", 88.0),
+        ("crossover_2", 2_500.0),
+    ];
+    settings.extend(per_band.iter().map(|(id, value)| (id.as_str(), *value)));
+    let mut multiband = device("multiband", &settings);
+    assert_eq!(compressor.latency_samples(), multiband.latency_samples());
+    let (left, right) = music(3.0);
+    let (mut a_left, mut a_right) = (left.clone(), right.clone());
+    let (mut b_left, mut b_right) = (left.clone(), right.clone());
+    run(&mut *compressor, &mut a_left, &mut a_right);
+    run(&mut *multiband, &mut b_left, &mut b_right);
+    let from = RATE as usize;
+    let difference: Vec<f64> = a_left[from..]
+        .iter()
+        .zip(&b_left[from..])
+        .map(|(a, b)| a - b)
+        .collect();
+    let apart = amp_db(rms(&difference) / rms(&b_left[from..]));
+    let moved: Vec<f64> = b_left[from..]
+        .iter()
+        .zip(&left[from..])
+        .map(|(b, x)| b - x)
+        .collect();
+    let worked = amp_db(rms(&moved) / rms(&left[from..]));
+    assert!(
+        worked > -30.0,
+        "the bands did little ({worked:.1} dB), so agreeing proves little"
+    );
+    assert!(
+        apart < -50.0,
+        "the style and the multiband are {apart:.1} dB apart"
+    );
+}

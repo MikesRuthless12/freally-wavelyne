@@ -1396,3 +1396,77 @@ fn the_layout_reads_every_frame_into_bands_and_a_curve_between_them() {
         }
     }
 }
+
+/// ⚠ **What the heaviest settings cost**, printed (`--ignored --nocapture`): a measurement for the
+/// budget tasks (TASK-636/675), not a gate — a clock on a shared machine is not one. Each figure is
+/// the least of five passes over four seconds, per 128-frame block, beside `Wavelyne Noise
+/// Reduction` measured the same way (the machine's load moves the figures, not their ratio).
+#[test]
+#[ignore = "a measurement, read by hand"]
+#[allow(clippy::cast_precision_loss)]
+fn what_the_heaviest_settings_cost() {
+    const BLOCK: usize = 128;
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let frames = (RATE * 4.0) as usize;
+    let left = pink(frames, -18.0, 11);
+    let right = pink(frames, -18.0, 12);
+    let key = pink(frames, -20.0, 13);
+    let block_us = 1e6 * BLOCK as f64 / RATE;
+    // ⛔ The least of five passes, the device emptied between, the buffers made before the clock.
+    let time = |device: &mut dyn StockDevice, keyed: bool| -> f64 {
+        let mut lanes = vec![0.0_f64; 2 * BLOCK];
+        let mut best = f64::INFINITY;
+        for _ in 0..5 {
+            device.reset();
+            let started = std::time::Instant::now();
+            let mut at = 0;
+            while at + BLOCK <= frames {
+                lanes[..BLOCK].copy_from_slice(&left[at..at + BLOCK]);
+                lanes[BLOCK..].copy_from_slice(&right[at..at + BLOCK]);
+                let context = Context {
+                    sample_rate: RATE,
+                    rolling: true,
+                    ..Context::default()
+                };
+                let mut block = Block::split(&mut lanes, context);
+                if keyed {
+                    let side = &key[at..at + BLOCK];
+                    device.process_keyed(&mut block, [side, side]);
+                } else {
+                    device.process(&mut block);
+                }
+                at += BLOCK;
+            }
+            best = best.min(started.elapsed().as_secs_f64());
+        }
+        best * 1e6 / (frames / BLOCK) as f64
+    };
+    let mut yardstick = registry::build("noise_reduction", RATE, 512).expect("built");
+    let reduction = time(yardstick.as_mut(), false);
+    println!(
+        "yardstick, Wavelyne Noise Reduction at its defaults: {reduction:.1} µs a block ({:.1} %)",
+        100.0 * reduction / block_us
+    );
+    for (name, controls, keyed) in [
+        ("Smooth, Normal", vec![], false),
+        ("Balance, Normal", vec![("mode", 1.0)], false),
+        (
+            "Smooth, Precise + Ultra, keyed",
+            vec![("quality", 2.0), ("update_rate", 3.0)],
+            true,
+        ),
+        (
+            "Balance, Precise + Ultra, keyed",
+            vec![("mode", 1.0), ("quality", 2.0), ("update_rate", 3.0)],
+            true,
+        ),
+    ] {
+        let mut device = resonance(&controls);
+        let spent = time(&mut device, keyed);
+        println!(
+            "{name}: {spent:.1} µs a block ({:.1} % of it, {:.2}× Noise Reduction)",
+            100.0 * spent / block_us,
+            spent / reduction
+        );
+    }
+}

@@ -7,8 +7,8 @@
 //! `Config` once a block and hands the engine its block. ⛔ **`Wavelyne Compressor`'s three-band
 //! upward-and-downward style runs on this engine, never on a second one** (never two of the same):
 //! it builds [`Config::up_and_down`] from its own threshold, ratio, knee and times, holds an
-//! [`Engine`], and calls [`Engine::configure`] and [`Engine::process`] — see the report of
-//! TASK-625 for the wiring.
+//! [`Engine`], and calls [`Engine::configure`] and [`Engine::process`], its side-chain the key
+//! every band hears (`compressor::run_three_band`).
 //!
 //! ## ⛔ The three crossover phases (`crate::crossover`)
 //!
@@ -38,7 +38,9 @@ use crate::crossover::{
     ShelfCascade, Slope, Tree, MAX_BANDS, MAX_CORNERS,
 };
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
-use crate::devices::dynamics::gain_reduction_db;
+use crate::devices::dynamics::{
+    expansion_above_db, expansion_below_db, gain_reduction_db, upward_gain_db,
+};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Coefficients, OnePole, Svf};
@@ -440,10 +442,7 @@ impl Config {
     /// `threshold_db` and upward below it at `ratio`, with one `knee_db` blending the two stages
     /// (the threshold is the target level), and one attack and release. Everything else at its
     /// default; the caller moves what it has (`depth`, `input_db`, a band's `gain_db`).
-    ///
-    /// ⚠ Called by this module's tests until the coordinator wires the compressor's style to it
-    /// (TASK-622's merge); allowed unused until then rather than written twice.
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// ⛔ `Wavelyne Compressor`'s Three-Band style is this (`compressor::three_band_config`).
     pub(crate) fn up_and_down(
         threshold_db: f64,
         ratio: f64,
@@ -492,13 +491,15 @@ fn lookahead_samples(seconds: f64, sample_rate: f64) -> usize {
     samples
 }
 
-/// ⛔⛔ **The gain one band applies at this level**, in dB — every stage on the one gain computer.
+/// ⛔⛔ **The gain one band applies at this level**, in dB — every stage on the one gain computer
+/// and its one set of mirrors (`devices::dynamics`).
 ///
-/// - Compression: `gain_reduction_db` above the threshold (downward), and the same curve
-///   mirrored about the lower threshold below it (upward), floored [`UPWARD_RANGE_DB`] under it.
-/// - Expansion: below the lower threshold every dB under takes `ratio_down − 1` more away
-///   (gating at high ratios); above the threshold every dB over adds `ratio_up − 1` (transients
-///   lifted).
+/// - Compression: [`gain_reduction_db`] above the threshold (downward), and
+///   [`upward_gain_db`] about the lower threshold below it (upward), floored
+///   [`UPWARD_RANGE_DB`] under it.
+/// - Expansion: [`expansion_below_db`] under the lower threshold, every dB under taking
+///   `ratio_down − 1` more away (gating at high ratios); [`expansion_above_db`] over the
+///   threshold, every dB over adding `ratio_up − 1` (transients lifted).
 ///
 /// `down_scale` and `up_scale` scale each direction (depth, the up-and-down amounts); the sum is
 /// held within the band's range.
@@ -513,13 +514,12 @@ pub(crate) fn band_gain_db(
     let knee = band.knee_db;
     let (down, up) = if band.expand {
         let down = if band.down_on && band.ratio_down > 1.0 {
-            (band.ratio_down - 1.0)
-                * gain_reduction_db(2.0f64.mul_add(low, -level_db), low, f64::INFINITY, knee)
+            expansion_below_db(level_db, low, band.ratio_down - 1.0, knee)
         } else {
             0.0
         };
         let up = if band.up_on && band.ratio_up > 1.0 {
-            (1.0 - band.ratio_up) * gain_reduction_db(level_db, high, f64::INFINITY, knee)
+            expansion_above_db(level_db, high, band.ratio_up - 1.0, knee)
         } else {
             0.0
         };
@@ -532,8 +532,12 @@ pub(crate) fn band_gain_db(
         };
         let up = if band.up_on && band.ratio_up > 1.0 {
             // ⛔ Floored: below `low − UPWARD_RANGE_DB` the lift stops growing.
-            let level = level_db.max(low - UPWARD_RANGE_DB);
-            -gain_reduction_db(2.0f64.mul_add(low, -level), low, band.ratio_up, knee)
+            upward_gain_db(
+                level_db.max(low - UPWARD_RANGE_DB),
+                low,
+                band.ratio_up,
+                knee,
+            )
         } else {
             0.0
         };
@@ -705,7 +709,6 @@ impl Engine {
     /// ⛔ **[`Self::prepare`] without the linear phase's frames** — for a host that never asks for
     /// it (`Wavelyne Compressor`'s style): the frames are most of the engine's memory (about
     /// 3 MB at 48 kHz), and a config asking for linear phase here runs minimum phase instead.
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn prepare_without_linear_phase(&mut self, sample_rate: f64, max_block: usize) {
         self.prepare_with(sample_rate, max_block, false);
     }
