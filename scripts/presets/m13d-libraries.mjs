@@ -50,7 +50,7 @@
  * passes only because a level match left them a decibel apart is recomposed too.
  *
  * Usage: `node scripts/presets/m13d-libraries.mjs [--level=<measure.json>] [--only=delay]
- *   [--out=<folder>] [--draft] [--probe]`
+ *   [--out=<folder>] [--draft] [--probe] [--candidates]`
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -226,7 +226,12 @@ function main() {
     }),
   );
   const only = args.only ? new Set(String(args.only).split(',')) : null;
-  const libraries = LIBRARIES.filter((library) => !only || only.has(library.device));
+  if (args.candidates && !args.draft) throw new Error('--candidates is for drafts: give --draft');
+  // ⚠ `--candidates` drafts every preset composed, the cut ones too, so the cuts can be measured
+  // again from the whole (`candidates`, each table's).
+  const libraries = LIBRARIES.filter((library) => !only || only.has(library.device)).map(
+    (library) => (args.candidates ? { ...library, presets: library.candidates } : library),
+  );
   const matchers = matchersOf(JSON.parse(readFileSync(DENYLIST, 'utf8')).marks);
   // ⚠ A draft (`--draft`) may hold more or fewer than its count: the gate's measure decides which
   // of them are one preset counted twice before the library is cut to its count.
