@@ -325,7 +325,8 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // ⚠ Merged with the M12–M14 integration for the look samples (TASK-679C): the two
         // counts summed are 3 073, less 23 words both sides added with the same meaning — 3 050,
         // measured.
-        // ⚠ And with M12's Program EQ, Channel Strip and Utility merged in (+105): to be measured.
+        // ⚠ And with M12's Program EQ, Channel Strip and Utility merged in (+105, none shared): 3 155,
+        // measured.
         3_155,
         "the roster's control labels changed — translate the new ones and move this number"
     );
