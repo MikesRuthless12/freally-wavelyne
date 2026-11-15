@@ -3977,6 +3977,14 @@ async function main() {
           !DEVICES.some((spec) => spec.phase === phase && runsDevice(spec))
         )
           continue;
+        // ⚠ Asked for by name with none of its phase's devices run: nothing played to measure.
+        if (!DEVICES.some((spec) => spec.phase === phase && runsDevice(spec))) {
+          skip(
+            `@${id}: no late block on the audio thread while its devices played`,
+            `no device of ${phase.toUpperCase()} was run (--only)`,
+          );
+          continue;
+        }
         const verdict = audioThreadVerdict(audioSamples[phase]);
         check(
           `@${id}: no late block on the audio thread while ${phase === 'm14' ? 'Wavelyne Wavetable' : `${phase.toUpperCase()}’s devices`} played through their sweeps, at both ends of every control`,
