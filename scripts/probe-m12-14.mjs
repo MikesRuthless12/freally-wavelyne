@@ -1844,6 +1844,13 @@ async function sweepControls(ctx, view, todo, depth) {
       continue;
     }
     await keepPlaying(ctx);
+    // ⚠ A long sweep says where it is once a minute, so a slow one is never a silent one.
+    if (Date.now() - (ctx.saidAt ?? 0) > 60_000) {
+      ctx.saidAt = Date.now();
+      console.log(
+        `  ▶ ${ctx.type}: ${ctx.worked.size} worked, ${ctx.failed.size} wrong so far; now ${control.key} (${control.kind})`,
+      );
+    }
     const members = view.filter((each) => each.group === control.tag);
     try {
       await work(ctx, control, members, depth);
