@@ -120,6 +120,15 @@ pub const FILES: &[(&str, &str)] = &[
     ("pitch_delay", include_str!("../presets/pitch_delay.toml")),
     ("lo_fi", include_str!("../presets/lo_fi.toml")),
     ("stutter", include_str!("../presets/stutter.toml")),
+    // ⛔ Phase M13 (TASK-653): scripts/presets/m13c-libraries.mjs writes these three, the
+    // saturators TASK-641 raised. Each preset is heard through the source its job is for; the
+    // Saturator's carry their drawn LFO steps and convolution corners as device data.
+    ("saturator", include_str!("../presets/saturator.toml")),
+    ("drive", include_str!("../presets/drive.toml")),
+    (
+        "tube_saturator",
+        include_str!("../presets/tube_saturator.toml"),
+    ),
 ];
 
 /// What can be wrong with a library.
