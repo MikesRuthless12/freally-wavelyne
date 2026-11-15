@@ -1313,15 +1313,17 @@ function measureInPage({ selector }) {
     }
     return { kind: 'root' };
   };
-  // ⚠ What of a box is on screen: cut to every part around it that clips or scrolls (an
-  // ellipsis's whole line is wider than what shows; a row scrolled away shows nothing).
+  // ⚠ What of a box can ever show: cut to every part around it that clips (an ellipsis's whole
+  // line is wider than what shows). ⚠ Never by a part that scrolls: a row scrolled away still
+  // crosses what it crosses, and shows it when scrolled to (Settings ▸ Credits' last rows).
   // ⚠ A run of words is cut by its own element too (`from` the element itself); a control by those
   // around it only (its own overflow clips what is inside it, not itself).
   const shownOf = (element, box, from = element.parentElement) => {
     let shown = { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
     for (let at = from; at !== null; at = at.parentElement) {
       const style = globalThis.getComputedStyle(at);
-      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+      const cuts = (axis) => axis === 'hidden' || axis === 'clip';
+      if (cuts(style.overflowX) || cuts(style.overflowY)) {
         const clip = at.getBoundingClientRect();
         shown = {
           left: Math.max(shown.left, clip.left),
