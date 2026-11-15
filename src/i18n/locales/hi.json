@@ -8362,5 +8362,81 @@
     "voices": "वॉइस",
     "wah": "वाह",
     "threeBand": "तीन बैंड"
+  },
+  "faceParts": {
+    "bandN": "बैंड {{n}}"
+  },
+  "gateFace": {
+    "open": "खुला",
+    "closed": "बंद",
+    "detector": "डिटेक्टर लेवल",
+    "input": "इनपुट लेवल",
+    "readouts": "गेट अभी",
+    "in": "इन",
+    "out": "आउट",
+    "taking": "कटौती",
+    "keyBand": "आवाज़ के ऊपर साइडचेन फ़िल्टर का बैंड",
+    "detail": "गेट का विवरण",
+    "groups": {
+      "opening": "खुलना"
+    }
+  },
+  "multibandFace": {
+    "map": "बैंड, उनके क्रॉसओवर और हर बैंड का अभी का गेन: {{bands}}",
+    "gains": "हर बैंड का अभी का गेन",
+    "choose": "बैंड चुनें",
+    "bandDetail": "बैंड का विवरण",
+    "deviceDetail": "पूरा डिवाइस",
+    "noFloat": "Up and Down हर बैंड को बँटा रखता है; कोई फ़्लोट नहीं करता।",
+    "fixedSplit": "Up and Down 88 Hz और 2.5 kHz पर बाँटता है।",
+    "groups": {
+      "band": "बैंड आउटपुट"
+    },
+    "tabs": {
+      "detector": "डिटेक्टर"
+    },
+    "controls": {
+      "gap": "अंतराल",
+      "down": "नीचे की ओर",
+      "up": "ऊपर की ओर",
+      "state": "स्थिति",
+      "floating": "फ़्लोटिंग",
+      "q": "Q मान",
+      "detectLow": "डिटेक्ट निचली सीमा",
+      "detectHigh": "डिटेक्ट ऊपरी सीमा",
+      "midSide": "मिड/साइड"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "डी-एसर अभी",
+    "band": "बैंड लेवल",
+    "taking": "कटौती",
+    "detector": "डिटेक्शन बैंड का लेवल",
+    "anS": "सिबिलेंट",
+    "noS": "सिबिलेंट नहीं",
+    "groups": {
+      "finding": "पहचान",
+      "band": "डिटेक्शन बैंड"
+    }
+  },
+  "transientFace": {
+    "readouts": "शेपर अभी",
+    "shaping": "शेपिंग",
+    "guard": "गार्ड",
+    "peak": "पीक",
+    "pad": "पैड",
+    "onset": "ऑनसेट",
+    "over": "फ़ुल स्केल से {{amount}} ऊपर",
+    "detectorBand": "आवाज़ के ऊपर डिटेक्टर का बैंड",
+    "map": "आवाज़ के ऊपर बैंड और उनके क्रॉसओवर: {{bands}}",
+    "detail": "शेपर का विवरण",
+    "groups": {
+      "guard": "गार्ड",
+      "detector": "डिटेक्टर"
+    },
+    "tabs": {
+      "envelope": "एनवेलप",
+      "spectral": "स्पेक्ट्रल"
+    }
   }
 }

@@ -1,0 +1,195 @@
+/*
+ * ⛔ The parts a device's own face is built from — TASK-635 (`faceParts.tsx`). THE LAYOUT PASS's
+ * look (design-system/freally-wavelyne/MASTER.md, direction C): each control under its engraved
+ * name; each picture in a recessed display window; a CONTROL drawn on a picture (a threshold, a
+ * crossover) dashed in the warning ink, a READING solid in the display's own ink.
+ * ⚠ Logical properties throughout, so Arabic runs right to left — but a frequency axis runs low
+ * to high left to right in every language, as the roll's time axis does.
+ * ⛔ Lines and bars differ by shape (dashed, dotted, up, down), never by colour alone.
+ */
+
+/* ── One control under its name ─────────────────────────────────────────── */
+.wavelyne-faceparts-field,
+.wavelyne-faceparts-knob {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.wavelyne-faceparts-field[data-kind='dropdown'],
+.wavelyne-faceparts-field[data-kind='segmented'],
+.wavelyne-faceparts-field[data-kind='number'] {
+  align-items: flex-start;
+}
+
+/* ⚠ Rule 9: wrap first — a long name in German or Russian wraps under its knob, never cut. */
+.wavelyne-faceparts-name {
+  max-inline-size: 12em;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* ⚠ A figure (*−18.0 dB*, *24 dB/oct*) reads left to right inside a right-to-left page: its own
+ * direction, from its own first letter — never `dB 18.0−` in Arabic. */
+.wavelyne-faceparts-knob .wavelyne-knob-readout,
+.wavelyne-faceparts-field .wavelyne-kit-segment,
+.wavelyne-faceparts-field .wavelyne-kit-selwin-value,
+.wavelyne-faceparts-readout,
+.wavelyne-dynface .wavelyne-kit-display-value {
+  unicode-bidi: plaintext;
+}
+
+/* ── A detector's level against its threshold ───────────────────────────── */
+.wavelyne-faceparts-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: min(100%, 360px);
+}
+
+.wavelyne-faceparts-meter-window {
+  position: relative;
+  flex: 1 1 auto;
+  block-size: 14px;
+  min-inline-size: 120px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-faceparts-meter-fill {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 0;
+  background: var(--color-display-ink);
+}
+
+/* ⛔ A threshold is a CONTROL: dashed, in the warning ink; where it closes again, dotted. */
+.wavelyne-faceparts-meter-mark {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 0;
+  border-inline-start: 2px dashed var(--color-warning);
+}
+
+.wavelyne-faceparts-meter-mark[data-kind='close'] {
+  border-inline-start-style: dotted;
+}
+
+.wavelyne-faceparts-readout {
+  min-inline-size: 5.5em;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── A band-split device's bands ────────────────────────────────────────── */
+.wavelyne-faceparts-mapbox {
+  display: grid;
+  gap: 2px;
+  inline-size: min(100%, 560px);
+  margin: 0;
+}
+
+.wavelyne-faceparts-map {
+  direction: ltr;
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 140px;
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+/* ⚠ Low to high, left to right, in every language: the scale is the drawing's, not the text's. */
+.wavelyne-faceparts-map-scale {
+  position: relative;
+  direction: ltr;
+  block-size: 16px;
+  margin-inline: 6px;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-faceparts-map-scale > span {
+  position: absolute;
+  inset-block-start: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.wavelyne-faceparts-map-grid {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  opacity: 0.3;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-faceparts-map-zero {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⚠ Only a band a press chooses wears the hand (from this sheet, never inline: the fleet cursor). */
+.wavelyne-faceparts-map-band[data-pressable='true'] {
+  cursor: pointer;
+}
+
+.wavelyne-faceparts-map-area {
+  fill: var(--color-display-ink);
+  fill-opacity: 0;
+  stroke: none;
+}
+
+/* The chosen band is lit, and outlined: its shape tells it, not its tint alone. */
+.wavelyne-faceparts-map-band[data-chosen='true'] .wavelyne-faceparts-map-area {
+  fill-opacity: 0.14;
+  stroke: var(--color-display-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A band muted, passed untouched or switched off: its outline dashed, its gain faint. */
+.wavelyne-faceparts-map-band[data-state='mute'] .wavelyne-faceparts-map-area,
+.wavelyne-faceparts-map-band[data-state='bypass'] .wavelyne-faceparts-map-area,
+.wavelyne-faceparts-map-band[data-state='off'] .wavelyne-faceparts-map-area {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-faceparts-map-band[data-state='mute'] .wavelyne-faceparts-map-gain,
+.wavelyne-faceparts-map-band[data-state='bypass'] .wavelyne-faceparts-map-gain,
+.wavelyne-faceparts-map-band[data-state='off'] .wavelyne-faceparts-map-gain {
+  opacity: 0.4;
+}
+
+/* ⛔ A reading: the gain a band took this block, down from 0 dB for a cut, up for a lift. */
+.wavelyne-faceparts-map-gain {
+  fill: var(--color-display-ink);
+  stroke: none;
+}
+
+.wavelyne-faceparts-map-gain[data-way='lift'] {
+  fill: var(--color-signal);
+}
+
+/* ⛔ A crossover is a CONTROL: dashed, in the warning ink. */
+.wavelyne-faceparts-map-edge {
+  stroke: var(--color-warning);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}

@@ -8362,5 +8362,81 @@
     "voices": "Stimmen",
     "wah": "Wah",
     "threeBand": "Drei Bänder"
+  },
+  "faceParts": {
+    "bandN": "Band {{n}}"
+  },
+  "gateFace": {
+    "open": "Offen",
+    "closed": "Geschlossen",
+    "detector": "Detektorpegel",
+    "input": "Eingangspegel",
+    "readouts": "Das Gate jetzt",
+    "in": "Ein",
+    "out": "Aus",
+    "taking": "Absenkung",
+    "keyBand": "Das Band des Sidechain-Filters über dem Signal",
+    "detail": "Gate-Details",
+    "groups": {
+      "opening": "Öffnen"
+    }
+  },
+  "multibandFace": {
+    "map": "Die Bänder, ihre Trennfrequenzen und der Gain jedes Bands jetzt: {{bands}}",
+    "gains": "Gain jedes Bands jetzt",
+    "choose": "Band wählen",
+    "bandDetail": "Band-Details",
+    "deviceDetail": "Ganzes Gerät",
+    "noFloat": "Up and Down hält jedes Band getrennt; keines schwebt.",
+    "fixedSplit": "Up and Down trennt bei 88 Hz und 2,5 kHz.",
+    "groups": {
+      "band": "Bandausgang"
+    },
+    "tabs": {
+      "detector": "Detektor"
+    },
+    "controls": {
+      "gap": "Abstand",
+      "down": "Abwärts",
+      "up": "Aufwärts",
+      "state": "Zustand",
+      "floating": "Schwebend",
+      "q": "Q",
+      "detectLow": "Erkennung unten",
+      "detectHigh": "Erkennung oben",
+      "midSide": "Mitte/Seite"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "Der De-Esser jetzt",
+    "band": "Bandpegel",
+    "taking": "Absenkung",
+    "detector": "Pegel des Erkennungsbands",
+    "anS": "Zischlaut",
+    "noS": "Kein Zischlaut",
+    "groups": {
+      "finding": "Erkennung",
+      "band": "Erkennungsband"
+    }
+  },
+  "transientFace": {
+    "readouts": "Der Shaper jetzt",
+    "shaping": "Formung",
+    "guard": "Schutz",
+    "peak": "Spitze",
+    "pad": "Absenkung",
+    "onset": "Einsatz",
+    "over": "Über Vollaussteuerung um {{amount}}",
+    "detectorBand": "Das Band des Detektors über dem Signal",
+    "map": "Die Bänder und ihre Trennfrequenzen über dem Signal: {{bands}}",
+    "detail": "Shaper-Details",
+    "groups": {
+      "guard": "Schutz",
+      "detector": "Detektor"
+    },
+    "tabs": {
+      "envelope": "Hüllkurve",
+      "spectral": "Spektral"
+    }
   }
 }

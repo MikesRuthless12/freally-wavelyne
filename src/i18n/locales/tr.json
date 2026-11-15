@@ -8362,5 +8362,81 @@
     "voices": "Sesler",
     "wah": "Wah",
     "threeBand": "Üç bant"
+  },
+  "faceParts": {
+    "bandN": "Band {{n}}"
+  },
+  "gateFace": {
+    "open": "Açık",
+    "closed": "Kapalı",
+    "detector": "Algılayıcı seviyesi",
+    "input": "Giriş seviyesi",
+    "readouts": "Gate şu an",
+    "in": "Giriş",
+    "out": "Çıkış",
+    "taking": "Azaltma",
+    "keyBand": "Sidechain filtresinin bandı sesin üzerinde",
+    "detail": "Gate ayrıntıları",
+    "groups": {
+      "opening": "Açılma"
+    }
+  },
+  "multibandFace": {
+    "map": "Bantlar, geçiş frekansları ve her bandın şu anki kazancı: {{bands}}",
+    "gains": "Her bandın şu anki kazancı",
+    "choose": "Bir band seçin",
+    "bandDetail": "Band ayrıntıları",
+    "deviceDetail": "Tüm cihaz",
+    "noFloat": "Up and Down her bandı ayrık tutar; hiçbiri serbest değildir.",
+    "fixedSplit": "Up and Down 88 Hz ve 2,5 kHz'de böler.",
+    "groups": {
+      "band": "Band çıkışı"
+    },
+    "tabs": {
+      "detector": "Algılayıcı"
+    },
+    "controls": {
+      "gap": "Boşluk",
+      "down": "Aşağı",
+      "up": "Yukarı",
+      "state": "Durum",
+      "floating": "Serbest",
+      "q": "Q",
+      "detectLow": "Algılama alt",
+      "detectHigh": "Algılama üst",
+      "midSide": "Orta/Yan"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "De-esser şu an",
+    "band": "Bant seviyesi",
+    "taking": "Azaltma",
+    "detector": "Algılama bandının seviyesi",
+    "anS": "Islıklı ses",
+    "noS": "Islıklı ses yok",
+    "groups": {
+      "finding": "Algılama",
+      "band": "Algılama bandı"
+    }
+  },
+  "transientFace": {
+    "readouts": "Shaper şu an",
+    "shaping": "Biçimlendirme",
+    "guard": "Koruma",
+    "peak": "Tepe",
+    "pad": "Zayıflatma",
+    "onset": "Başlangıç",
+    "over": "Tam ölçeğin {{amount}} üzerinde",
+    "detectorBand": "Algılayıcının bandı sesin üzerinde",
+    "map": "Bantlar ve geçiş frekansları sesin üzerinde: {{bands}}",
+    "detail": "Shaper ayrıntıları",
+    "groups": {
+      "guard": "Koruma",
+      "detector": "Algılayıcı"
+    },
+    "tabs": {
+      "envelope": "Zarf",
+      "spectral": "Spektral"
+    }
   }
 }

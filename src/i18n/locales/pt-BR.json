@@ -8382,5 +8382,81 @@
     "voices": "Vozes",
     "wah": "Wah",
     "threeBand": "Três bandas"
+  },
+  "faceParts": {
+    "bandN": "Banda {{n}}"
+  },
+  "gateFace": {
+    "open": "Aberto",
+    "closed": "Fechado",
+    "detector": "Nível do detector",
+    "input": "Nível de entrada",
+    "readouts": "O gate agora",
+    "in": "Entrada",
+    "out": "Saída",
+    "taking": "Redução",
+    "keyBand": "A banda do filtro de sidechain sobre o som",
+    "detail": "Detalhes do gate",
+    "groups": {
+      "opening": "Abertura"
+    }
+  },
+  "multibandFace": {
+    "map": "As bandas, seus crossovers e o ganho de cada banda agora: {{bands}}",
+    "gains": "Ganho de cada banda agora",
+    "choose": "Escolher uma banda",
+    "bandDetail": "Detalhes da banda",
+    "deviceDetail": "Dispositivo inteiro",
+    "noFloat": "Up and Down mantém cada banda dividida; nenhuma flutua.",
+    "fixedSplit": "Up and Down divide em 88 Hz e 2,5 kHz.",
+    "groups": {
+      "band": "Saída da banda"
+    },
+    "tabs": {
+      "detector": "Detecção"
+    },
+    "controls": {
+      "gap": "Distância",
+      "down": "Para baixo",
+      "up": "Para cima",
+      "state": "Estado",
+      "floating": "Flutuante",
+      "q": "Q",
+      "detectLow": "Detecção inferior",
+      "detectHigh": "Detecção superior",
+      "midSide": "Meio/Lados"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "O de-esser agora",
+    "band": "Nível da banda",
+    "taking": "Redução",
+    "detector": "Nível da banda de detecção",
+    "anS": "Sibilante",
+    "noS": "Sem sibilância",
+    "groups": {
+      "finding": "Detecção",
+      "band": "Banda de detecção"
+    }
+  },
+  "transientFace": {
+    "readouts": "O shaper agora",
+    "shaping": "Modelagem",
+    "guard": "Proteção",
+    "peak": "Pico",
+    "pad": "Atenuação",
+    "onset": "Ataque detectado",
+    "over": "Acima da escala cheia em {{amount}}",
+    "detectorBand": "A banda do detector sobre o som",
+    "map": "As bandas e seus crossovers sobre o som: {{bands}}",
+    "detail": "Detalhes do shaper",
+    "groups": {
+      "guard": "Proteção",
+      "detector": "Detecção"
+    },
+    "tabs": {
+      "envelope": "Envoltória",
+      "spectral": "Espectral"
+    }
   }
 }

@@ -8342,5 +8342,81 @@
     "voices": "ボイス数",
     "wah": "ワウ",
     "threeBand": "3バンド"
+  },
+  "faceParts": {
+    "bandN": "バンド{{n}}"
+  },
+  "gateFace": {
+    "open": "開",
+    "closed": "閉",
+    "detector": "検出レベル",
+    "input": "入力レベル",
+    "readouts": "現在のゲート",
+    "in": "入力",
+    "out": "出力",
+    "taking": "減衰量",
+    "keyBand": "音に重ねたサイドチェインフィルターの帯域",
+    "detail": "ゲートの詳細",
+    "groups": {
+      "opening": "開閉"
+    }
+  },
+  "multibandFace": {
+    "map": "各バンド、そのクロスオーバー、各バンドの現在のゲイン: {{bands}}",
+    "gains": "各バンドの現在のゲイン",
+    "choose": "バンドを選択",
+    "bandDetail": "バンドの詳細",
+    "deviceDetail": "デバイス全体",
+    "noFloat": "Up and Down ではすべてのバンドが分割され、フローティングはありません。",
+    "fixedSplit": "Up and Down は 88 Hz と 2.5 kHz で分割します。",
+    "groups": {
+      "band": "バンド出力"
+    },
+    "tabs": {
+      "detector": "検出"
+    },
+    "controls": {
+      "gap": "ギャップ",
+      "down": "下方向",
+      "up": "上方向",
+      "state": "状態",
+      "floating": "フローティング",
+      "q": "Q値",
+      "detectLow": "検出下限",
+      "detectHigh": "検出上限",
+      "midSide": "ミッド/サイド"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "現在のディエッサー",
+    "band": "バンドレベル",
+    "taking": "減衰量",
+    "detector": "検出帯域のレベル",
+    "anS": "歯擦音",
+    "noS": "歯擦音なし",
+    "groups": {
+      "finding": "検出",
+      "band": "検出帯域"
+    }
+  },
+  "transientFace": {
+    "readouts": "現在のシェイパー",
+    "shaping": "シェイプ量",
+    "guard": "ガード",
+    "peak": "ピーク",
+    "pad": "パッド",
+    "onset": "オンセット",
+    "over": "フルスケールを {{amount}} 超過",
+    "detectorBand": "音に重ねた検出帯域",
+    "map": "音に重ねた各バンドとそのクロスオーバー: {{bands}}",
+    "detail": "シェイパーの詳細",
+    "groups": {
+      "guard": "ガード",
+      "detector": "検出"
+    },
+    "tabs": {
+      "envelope": "エンベロープ",
+      "spectral": "スペクトラル"
+    }
   }
 }

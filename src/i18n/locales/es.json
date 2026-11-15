@@ -8382,5 +8382,81 @@
     "voices": "Voces",
     "wah": "Wah",
     "threeBand": "Tres bandas"
+  },
+  "faceParts": {
+    "bandN": "Banda {{n}}"
+  },
+  "gateFace": {
+    "open": "Abierta",
+    "closed": "Cerrada",
+    "detector": "Nivel del detector",
+    "input": "Nivel de entrada",
+    "readouts": "La puerta ahora",
+    "in": "Entrada",
+    "out": "Salida",
+    "taking": "Reducción",
+    "keyBand": "La banda del filtro de sidechain sobre el sonido",
+    "detail": "Detalle de la puerta",
+    "groups": {
+      "opening": "Apertura"
+    }
+  },
+  "multibandFace": {
+    "map": "Las bandas, sus cruces y la ganancia de cada banda ahora: {{bands}}",
+    "gains": "Ganancia de cada banda ahora",
+    "choose": "Elegir una banda",
+    "bandDetail": "Detalle de la banda",
+    "deviceDetail": "Todo el dispositivo",
+    "noFloat": "Up and Down mantiene cada banda dividida; ninguna flota.",
+    "fixedSplit": "Up and Down divide en 88 Hz y 2,5 kHz.",
+    "groups": {
+      "band": "Salida de la banda"
+    },
+    "tabs": {
+      "detector": "Detección"
+    },
+    "controls": {
+      "gap": "Separación",
+      "down": "Descendente",
+      "up": "Ascendente",
+      "state": "Estado",
+      "floating": "Flotante",
+      "q": "Q",
+      "detectLow": "Detección inferior",
+      "detectHigh": "Detección superior",
+      "midSide": "Medio/Lateral"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "El de-esser ahora",
+    "band": "Nivel de banda",
+    "taking": "Reducción",
+    "detector": "Nivel de la banda de detección",
+    "anS": "Sibilante",
+    "noS": "Sin sibilancia",
+    "groups": {
+      "finding": "Detección",
+      "band": "Banda de detección"
+    }
+  },
+  "transientFace": {
+    "readouts": "El shaper ahora",
+    "shaping": "Modelado",
+    "guard": "Protección",
+    "peak": "Pico",
+    "pad": "Atenuación",
+    "onset": "Ataque detectado",
+    "over": "Por encima de escala completa en {{amount}}",
+    "detectorBand": "La banda del detector sobre el sonido",
+    "map": "Las bandas y sus cruces sobre el sonido: {{bands}}",
+    "detail": "Detalle del shaper",
+    "groups": {
+      "guard": "Protección",
+      "detector": "Detección"
+    },
+    "tabs": {
+      "envelope": "Envolvente",
+      "spectral": "Espectral"
+    }
   }
 }

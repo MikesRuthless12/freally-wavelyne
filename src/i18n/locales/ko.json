@@ -8342,5 +8342,81 @@
     "voices": "보이스 수",
     "wah": "와우",
     "threeBand": "3밴드"
+  },
+  "faceParts": {
+    "bandN": "밴드 {{n}}"
+  },
+  "gateFace": {
+    "open": "열림",
+    "closed": "닫힘",
+    "detector": "검출 레벨",
+    "input": "입력 레벨",
+    "readouts": "지금의 게이트",
+    "in": "입력",
+    "out": "출력",
+    "taking": "감쇠량",
+    "keyBand": "소리 위에 겹친 사이드체인 필터 대역",
+    "detail": "게이트 세부 설정",
+    "groups": {
+      "opening": "열림 조건"
+    }
+  },
+  "multibandFace": {
+    "map": "밴드, 크로스오버, 각 밴드의 현재 게인: {{bands}}",
+    "gains": "각 밴드의 현재 게인",
+    "choose": "밴드 선택",
+    "bandDetail": "밴드 세부 설정",
+    "deviceDetail": "장치 전체",
+    "noFloat": "Up and Down에서는 모든 밴드가 분할되며 플로팅 밴드가 없습니다.",
+    "fixedSplit": "Up and Down은 88 Hz와 2.5 kHz에서 나눕니다.",
+    "groups": {
+      "band": "밴드 출력"
+    },
+    "tabs": {
+      "detector": "검출"
+    },
+    "controls": {
+      "gap": "간격",
+      "down": "하향",
+      "up": "상향",
+      "state": "상태",
+      "floating": "플로팅",
+      "q": "Q값",
+      "detectLow": "검출 하한",
+      "detectHigh": "검출 상한",
+      "midSide": "미드/사이드"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "지금의 디에서",
+    "band": "밴드 레벨",
+    "taking": "감쇠량",
+    "detector": "검출 대역 레벨",
+    "anS": "치찰음",
+    "noS": "치찰음 없음",
+    "groups": {
+      "finding": "검출",
+      "band": "검출 대역"
+    }
+  },
+  "transientFace": {
+    "readouts": "지금의 셰이퍼",
+    "shaping": "셰이핑",
+    "guard": "가드",
+    "peak": "피크",
+    "pad": "패드",
+    "onset": "온셋",
+    "over": "풀 스케일을 {{amount}} 초과",
+    "detectorBand": "소리 위에 겹친 검출 대역",
+    "map": "소리 위에 겹친 밴드와 크로스오버: {{bands}}",
+    "detail": "셰이퍼 세부 설정",
+    "groups": {
+      "guard": "가드",
+      "detector": "검출"
+    },
+    "tabs": {
+      "envelope": "엔벨로프",
+      "spectral": "스펙트럴"
+    }
   }
 }

@@ -29,9 +29,14 @@ export interface ParamKnobProps {
    * became the mixer strip's own effects.)
    */
   readonly label?: string;
+  /**
+   * ⚠ The cap's size in pixels — a face's main control drawn larger than its detail (TASK-635).
+   * Left out, the knob's own size.
+   */
+  readonly size?: number | undefined;
 }
 
-export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
+export function ParamKnob({ param, onChange, testId, label, size }: ParamKnobProps) {
   const { t } = useTranslation();
   return (
     <Knob
@@ -76,6 +81,7 @@ export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
         fromTyped: (value) => travelFromValue(param, value),
       }}
       onChange={(travel) => onChange(valueFromTravel(param, travel))}
+      {...(size === undefined ? {} : { size })}
       testId={testId}
     />
   );

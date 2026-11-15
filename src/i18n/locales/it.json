@@ -8382,5 +8382,81 @@
     "voices": "Voci",
     "wah": "Wah",
     "threeBand": "Tre bande"
+  },
+  "faceParts": {
+    "bandN": "Banda {{n}}"
+  },
+  "gateFace": {
+    "open": "Aperto",
+    "closed": "Chiuso",
+    "detector": "Livello del rilevatore",
+    "input": "Livello in ingresso",
+    "readouts": "Il gate adesso",
+    "in": "Ingresso",
+    "out": "Uscita",
+    "taking": "Riduzione",
+    "keyBand": "La banda del filtro sidechain sul suono",
+    "detail": "Dettagli del gate",
+    "groups": {
+      "opening": "Apertura"
+    }
+  },
+  "multibandFace": {
+    "map": "Le bande, i loro crossover e il gain di ogni banda adesso: {{bands}}",
+    "gains": "Gain di ogni banda adesso",
+    "choose": "Scegli una banda",
+    "bandDetail": "Dettagli della banda",
+    "deviceDetail": "Tutto il dispositivo",
+    "noFloat": "Up and Down tiene ogni banda divisa; nessuna è flottante.",
+    "fixedSplit": "Up and Down divide a 88 Hz e 2,5 kHz.",
+    "groups": {
+      "band": "Uscita della banda"
+    },
+    "tabs": {
+      "detector": "Rilevatore"
+    },
+    "controls": {
+      "gap": "Distanza",
+      "down": "Verso il basso",
+      "up": "Verso l'alto",
+      "state": "Stato",
+      "floating": "Flottante",
+      "q": "Q",
+      "detectLow": "Rilevamento basso",
+      "detectHigh": "Rilevamento alto",
+      "midSide": "Centro/Lati"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "Il de-esser adesso",
+    "band": "Livello della banda",
+    "taking": "Riduzione",
+    "detector": "Livello della banda di rilevamento",
+    "anS": "Sibilante",
+    "noS": "Nessuna sibilante",
+    "groups": {
+      "finding": "Rilevamento",
+      "band": "Banda di rilevamento"
+    }
+  },
+  "transientFace": {
+    "readouts": "Lo shaper adesso",
+    "shaping": "Modellazione",
+    "guard": "Protezione",
+    "peak": "Picco",
+    "pad": "Attenuazione",
+    "onset": "Attacco rilevato",
+    "over": "Oltre il fondo scala di {{amount}}",
+    "detectorBand": "La banda del rilevatore sul suono",
+    "map": "Le bande e i loro crossover sul suono: {{bands}}",
+    "detail": "Dettagli dello shaper",
+    "groups": {
+      "guard": "Protezione",
+      "detector": "Rilevatore"
+    },
+    "tabs": {
+      "envelope": "Inviluppo",
+      "spectral": "Spettrale"
+    }
   }
 }

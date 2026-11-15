@@ -8342,5 +8342,81 @@
     "voices": "Suara",
     "wah": "Wah",
     "threeBand": "Tiga pita"
+  },
+  "faceParts": {
+    "bandN": "Band {{n}}"
+  },
+  "gateFace": {
+    "open": "Terbuka",
+    "closed": "Tertutup",
+    "detector": "Level detektor",
+    "input": "Level masuk",
+    "readouts": "Gate saat ini",
+    "in": "Masuk",
+    "out": "Keluar",
+    "taking": "Pengurangan",
+    "keyBand": "Pita filter sidechain di atas suara",
+    "detail": "Detail gate",
+    "groups": {
+      "opening": "Pembukaan"
+    }
+  },
+  "multibandFace": {
+    "map": "Band, crossover-nya, dan gain tiap band saat ini: {{bands}}",
+    "gains": "Gain tiap band saat ini",
+    "choose": "Pilih band",
+    "bandDetail": "Detail band",
+    "deviceDetail": "Seluruh perangkat",
+    "noFloat": "Up and Down menjaga setiap band terbagi; tidak ada yang mengambang.",
+    "fixedSplit": "Up and Down membagi di 88 Hz dan 2,5 kHz.",
+    "groups": {
+      "band": "Keluaran band"
+    },
+    "tabs": {
+      "detector": "Detektor"
+    },
+    "controls": {
+      "gap": "Jarak",
+      "down": "Turun",
+      "up": "Naik",
+      "state": "Status",
+      "floating": "Mengambang",
+      "q": "Q",
+      "detectLow": "Deteksi Bawah",
+      "detectHigh": "Deteksi Atas",
+      "midSide": "Tengah/Samping"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "De-esser saat ini",
+    "band": "Level band",
+    "taking": "Pengurangan",
+    "detector": "Level pita deteksi",
+    "anS": "Desis",
+    "noS": "Tanpa desis",
+    "groups": {
+      "finding": "Deteksi",
+      "band": "Pita deteksi"
+    }
+  },
+  "transientFace": {
+    "readouts": "Shaper saat ini",
+    "shaping": "Pembentukan",
+    "guard": "Pelindung",
+    "peak": "Puncak",
+    "pad": "Peredaman",
+    "onset": "Awal serangan",
+    "over": "Melebihi skala penuh sebesar {{amount}}",
+    "detectorBand": "Pita detektor di atas suara",
+    "map": "Band dan crossover-nya di atas suara: {{bands}}",
+    "detail": "Detail shaper",
+    "groups": {
+      "guard": "Pelindung",
+      "detector": "Detektor"
+    },
+    "tabs": {
+      "envelope": "Selubung",
+      "spectral": "Spektral"
+    }
   }
 }

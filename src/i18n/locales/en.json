@@ -8362,5 +8362,81 @@
     "voices": "Voices",
     "wah": "Wah",
     "threeBand": "Three-Band"
+  },
+  "faceParts": {
+    "bandN": "Band {{n}}"
+  },
+  "gateFace": {
+    "open": "Open",
+    "closed": "Closed",
+    "detector": "Detector level",
+    "input": "Level in",
+    "readouts": "The gate now",
+    "in": "In",
+    "out": "Out",
+    "taking": "Taking",
+    "keyBand": "The sidechain filter's band over the sound",
+    "detail": "Gate detail",
+    "groups": {
+      "opening": "Opening"
+    }
+  },
+  "multibandFace": {
+    "map": "The bands, their crossovers and each band's gain now: {{bands}}",
+    "gains": "Each band's gain now",
+    "choose": "Choose a band",
+    "bandDetail": "Band detail",
+    "deviceDetail": "Whole device",
+    "noFloat": "Up and Down keeps every band split; none floats.",
+    "fixedSplit": "Up and Down splits at 88 Hz and 2.5 kHz.",
+    "groups": {
+      "band": "Band output"
+    },
+    "tabs": {
+      "detector": "Detector"
+    },
+    "controls": {
+      "gap": "Gap",
+      "down": "Down",
+      "up": "Up",
+      "state": "State",
+      "floating": "Floating",
+      "q": "Q",
+      "detectLow": "Detect Low",
+      "detectHigh": "Detect High",
+      "midSide": "Mid/Side"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "The de-esser now",
+    "band": "Band level",
+    "taking": "Taking",
+    "detector": "Detection band level",
+    "anS": "Sibilant",
+    "noS": "Not sibilant",
+    "groups": {
+      "finding": "Finding",
+      "band": "Detection band"
+    }
+  },
+  "transientFace": {
+    "readouts": "The shaper now",
+    "shaping": "Shaping",
+    "guard": "Guard",
+    "peak": "Peak",
+    "pad": "Pad",
+    "onset": "Onset",
+    "over": "Over full scale by {{amount}}",
+    "detectorBand": "The detector's band over the sound",
+    "map": "The bands and their crossovers over the sound: {{bands}}",
+    "detail": "Shaper detail",
+    "groups": {
+      "guard": "Guard",
+      "detector": "Detector"
+    },
+    "tabs": {
+      "envelope": "Envelope",
+      "spectral": "Spectral"
+    }
   }
 }

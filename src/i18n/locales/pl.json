@@ -8402,5 +8402,81 @@
     "voices": "Głosy",
     "wah": "Wah",
     "threeBand": "Trzy pasma"
+  },
+  "faceParts": {
+    "bandN": "Pasmo {{n}}"
+  },
+  "gateFace": {
+    "open": "Otwarta",
+    "closed": "Zamknięta",
+    "detector": "Poziom detektora",
+    "input": "Poziom wejścia",
+    "readouts": "Bramka teraz",
+    "in": "Wejście",
+    "out": "Wyjście",
+    "taking": "Tłumienie",
+    "keyBand": "Pasmo filtra sidechaina na tle dźwięku",
+    "detail": "Szczegóły bramki",
+    "groups": {
+      "opening": "Otwieranie"
+    }
+  },
+  "multibandFace": {
+    "map": "Pasma, ich zwrotnice i wzmocnienie każdego pasma teraz: {{bands}}",
+    "gains": "Wzmocnienie każdego pasma teraz",
+    "choose": "Wybierz pasmo",
+    "bandDetail": "Szczegóły pasma",
+    "deviceDetail": "Całe urządzenie",
+    "noFloat": "Up and Down utrzymuje każde pasmo rozdzielone; żadne nie pływa.",
+    "fixedSplit": "Up and Down dzieli przy 88 Hz i 2,5 kHz.",
+    "groups": {
+      "band": "Wyjście pasma"
+    },
+    "tabs": {
+      "detector": "Detektor"
+    },
+    "controls": {
+      "gap": "Odstęp",
+      "down": "W dół",
+      "up": "W górę",
+      "state": "Stan",
+      "floating": "Pływanie",
+      "q": "Q",
+      "detectLow": "Dolna granica detekcji",
+      "detectHigh": "Górna granica detekcji",
+      "midSide": "Środek/Bok"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "De-esser teraz",
+    "band": "Poziom pasma",
+    "taking": "Tłumienie",
+    "detector": "Poziom pasma detekcji",
+    "anS": "Sybilant",
+    "noS": "Brak sybilantu",
+    "groups": {
+      "finding": "Wykrywanie",
+      "band": "Pasmo detekcji"
+    }
+  },
+  "transientFace": {
+    "readouts": "Shaper teraz",
+    "shaping": "Kształtowanie",
+    "guard": "Ochrona",
+    "peak": "Szczyt",
+    "pad": "Tłumienie",
+    "onset": "Początek",
+    "over": "Ponad pełną skalę o {{amount}}",
+    "detectorBand": "Pasmo detektora na tle dźwięku",
+    "map": "Pasma i ich zwrotnice na tle dźwięku: {{bands}}",
+    "detail": "Szczegóły shapera",
+    "groups": {
+      "guard": "Ochrona",
+      "detector": "Detektor"
+    },
+    "tabs": {
+      "envelope": "Obwiednia",
+      "spectral": "Widmowy"
+    }
   }
 }

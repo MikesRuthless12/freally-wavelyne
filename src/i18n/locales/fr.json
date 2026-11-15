@@ -8382,5 +8382,81 @@
     "voices": "Voix",
     "wah": "Wah",
     "threeBand": "Trois bandes"
+  },
+  "faceParts": {
+    "bandN": "Bande {{n}}"
+  },
+  "gateFace": {
+    "open": "Ouvert",
+    "closed": "Fermé",
+    "detector": "Niveau du détecteur",
+    "input": "Niveau d'entrée",
+    "readouts": "Le gate maintenant",
+    "in": "Entrée",
+    "out": "Sortie",
+    "taking": "Réduction",
+    "keyBand": "La bande du filtre de sidechain sur le son",
+    "detail": "Détails du gate",
+    "groups": {
+      "opening": "Ouverture"
+    }
+  },
+  "multibandFace": {
+    "map": "Les bandes, leurs fréquences de coupure et le gain de chaque bande maintenant : {{bands}}",
+    "gains": "Gain de chaque bande maintenant",
+    "choose": "Choisir une bande",
+    "bandDetail": "Détails de la bande",
+    "deviceDetail": "Tout l'appareil",
+    "noFloat": "Up and Down garde chaque bande séparée ; aucune ne flotte.",
+    "fixedSplit": "Up and Down sépare à 88 Hz et 2,5 kHz.",
+    "groups": {
+      "band": "Sortie de la bande"
+    },
+    "tabs": {
+      "detector": "Détecteur"
+    },
+    "controls": {
+      "gap": "Écart",
+      "down": "Descendant",
+      "up": "Ascendant",
+      "state": "État",
+      "floating": "Flottante",
+      "q": "Q",
+      "detectLow": "Détection basse",
+      "detectHigh": "Détection haute",
+      "midSide": "Milieu/Côtés"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "Le de-esser maintenant",
+    "band": "Niveau de bande",
+    "taking": "Réduction",
+    "detector": "Niveau de la bande de détection",
+    "anS": "Sifflante",
+    "noS": "Pas de sifflante",
+    "groups": {
+      "finding": "Détection",
+      "band": "Bande de détection"
+    }
+  },
+  "transientFace": {
+    "readouts": "Le shaper maintenant",
+    "shaping": "Façonnage",
+    "guard": "Protection",
+    "peak": "Crête",
+    "pad": "Atténuation",
+    "onset": "Attaque détectée",
+    "over": "Au-dessus de la pleine échelle de {{amount}}",
+    "detectorBand": "La bande du détecteur sur le son",
+    "map": "Les bandes et leurs fréquences de coupure sur le son : {{bands}}",
+    "detail": "Détails du shaper",
+    "groups": {
+      "guard": "Protection",
+      "detector": "Détecteur"
+    },
+    "tabs": {
+      "envelope": "Enveloppe",
+      "spectral": "Mode spectral"
+    }
   }
 }

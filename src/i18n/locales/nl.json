@@ -8362,5 +8362,81 @@
     "voices": "Stemmen",
     "wah": "Wah",
     "threeBand": "Drie banden"
+  },
+  "faceParts": {
+    "bandN": "Band {{n}}"
+  },
+  "gateFace": {
+    "open": "Geopend",
+    "closed": "Gesloten",
+    "detector": "Detectorniveau",
+    "input": "Ingangsniveau",
+    "readouts": "De gate nu",
+    "in": "Ingang",
+    "out": "Uitgang",
+    "taking": "Verzwakking",
+    "keyBand": "De band van het sidechainfilter over het geluid",
+    "detail": "Gatedetails",
+    "groups": {
+      "opening": "Openen"
+    }
+  },
+  "multibandFace": {
+    "map": "De banden, hun crossovers en de gain van elke band nu: {{bands}}",
+    "gains": "Gain van elke band nu",
+    "choose": "Kies een band",
+    "bandDetail": "Banddetails",
+    "deviceDetail": "Hele apparaat",
+    "noFloat": "Up and Down houdt elke band gesplitst; geen enkele zweeft.",
+    "fixedSplit": "Up and Down splitst bij 88 Hz en 2,5 kHz.",
+    "groups": {
+      "band": "Banduitgang"
+    },
+    "tabs": {
+      "detector": "Detectie"
+    },
+    "controls": {
+      "gap": "Afstand",
+      "down": "Omlaag",
+      "up": "Omhoog",
+      "state": "Toestand",
+      "floating": "Zwevend",
+      "q": "Q",
+      "detectLow": "Detectie laag",
+      "detectHigh": "Detectie hoog",
+      "midSide": "Midden/Zijkant"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "De de-esser nu",
+    "band": "Bandniveau",
+    "taking": "Verzwakking",
+    "detector": "Niveau van de detectieband",
+    "anS": "Sisklank",
+    "noS": "Geen sisklank",
+    "groups": {
+      "finding": "Detectie",
+      "band": "Detectieband"
+    }
+  },
+  "transientFace": {
+    "readouts": "De shaper nu",
+    "shaping": "Vormgeving",
+    "guard": "Beveiliging",
+    "peak": "Piek",
+    "pad": "Verzwakking",
+    "onset": "Inzet",
+    "over": "Boven volle schaal met {{amount}}",
+    "detectorBand": "De band van de detector over het geluid",
+    "map": "De banden en hun crossovers over het geluid: {{bands}}",
+    "detail": "Shaperdetails",
+    "groups": {
+      "guard": "Beveiliging",
+      "detector": "Detectie"
+    },
+    "tabs": {
+      "envelope": "Omhullende",
+      "spectral": "Spectraal"
+    }
   }
 }

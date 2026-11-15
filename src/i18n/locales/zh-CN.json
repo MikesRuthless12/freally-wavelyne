@@ -8342,5 +8342,81 @@
     "voices": "复音数",
     "wah": "哇音",
     "threeBand": "三频段"
+  },
+  "faceParts": {
+    "bandN": "频段{{n}}"
+  },
+  "gateFace": {
+    "open": "打开",
+    "closed": "关闭",
+    "detector": "检测电平",
+    "input": "输入电平",
+    "readouts": "噪声门当前状态",
+    "in": "输入",
+    "out": "输出",
+    "taking": "衰减量",
+    "keyBand": "叠加在声音上的侧链滤波频段",
+    "detail": "噪声门详情",
+    "groups": {
+      "opening": "开启"
+    }
+  },
+  "multibandFace": {
+    "map": "各频段、分频点及各频段当前增益：{{bands}}",
+    "gains": "各频段当前增益",
+    "choose": "选择频段",
+    "bandDetail": "频段详情",
+    "deviceDetail": "整个设备",
+    "noFloat": "Up and Down 模式下所有频段都是分频频段，没有浮动频段。",
+    "fixedSplit": "Up and Down 在 88 Hz 和 2.5 kHz 处分频。",
+    "groups": {
+      "band": "频段输出"
+    },
+    "tabs": {
+      "detector": "检测"
+    },
+    "controls": {
+      "gap": "间隔",
+      "down": "向下",
+      "up": "向上",
+      "state": "状态",
+      "floating": "浮动",
+      "q": "Q值",
+      "detectLow": "检测下限",
+      "detectHigh": "检测上限",
+      "midSide": "中/侧"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "齿音消除器当前状态",
+    "band": "频段电平",
+    "taking": "衰减量",
+    "detector": "检测频段电平",
+    "anS": "齿音",
+    "noS": "无齿音",
+    "groups": {
+      "finding": "检测",
+      "band": "检测频段"
+    }
+  },
+  "transientFace": {
+    "readouts": "瞬态塑形器当前状态",
+    "shaping": "塑形量",
+    "guard": "保护",
+    "peak": "峰值",
+    "pad": "衰减",
+    "onset": "起始",
+    "over": "超出满刻度 {{amount}}",
+    "detectorBand": "叠加在声音上的检测频段",
+    "map": "叠加在声音上的各频段及其分频点：{{bands}}",
+    "detail": "塑形器详情",
+    "groups": {
+      "guard": "保护",
+      "detector": "检测"
+    },
+    "tabs": {
+      "envelope": "包络",
+      "spectral": "频谱"
+    }
   }
 }

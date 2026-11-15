@@ -8342,5 +8342,81 @@
     "voices": "Số giọng",
     "wah": "Wah",
     "threeBand": "Ba dải"
+  },
+  "faceParts": {
+    "bandN": "Dải {{n}}"
+  },
+  "gateFace": {
+    "open": "Mở",
+    "closed": "Đóng",
+    "detector": "Mức bộ phát hiện",
+    "input": "Mức vào",
+    "readouts": "Gate lúc này",
+    "in": "Vào",
+    "out": "Ra",
+    "taking": "Mức giảm",
+    "keyBand": "Dải của bộ lọc sidechain trên âm thanh",
+    "detail": "Chi tiết gate",
+    "groups": {
+      "opening": "Mở cổng"
+    }
+  },
+  "multibandFace": {
+    "map": "Các dải, điểm cắt và gain của từng dải lúc này: {{bands}}",
+    "gains": "Gain của từng dải lúc này",
+    "choose": "Chọn một dải",
+    "bandDetail": "Chi tiết dải",
+    "deviceDetail": "Toàn bộ thiết bị",
+    "noFloat": "Up and Down giữ mọi dải được chia; không dải nào thả nổi.",
+    "fixedSplit": "Up and Down chia tại 88 Hz và 2,5 kHz.",
+    "groups": {
+      "band": "Đầu ra của dải"
+    },
+    "tabs": {
+      "detector": "Bộ phát hiện"
+    },
+    "controls": {
+      "gap": "Khoảng cách",
+      "down": "Hướng xuống",
+      "up": "Hướng lên",
+      "state": "Trạng thái",
+      "floating": "Thả nổi",
+      "q": "Q",
+      "detectLow": "Phát hiện thấp",
+      "detectHigh": "Phát hiện cao",
+      "midSide": "Giữa/Bên"
+    }
+  },
+  "deEsserFace": {
+    "readouts": "De-esser lúc này",
+    "band": "Mức dải",
+    "taking": "Mức giảm",
+    "detector": "Mức của dải phát hiện",
+    "anS": "Âm xì",
+    "noS": "Không có âm xì",
+    "groups": {
+      "finding": "Phát hiện",
+      "band": "Dải phát hiện"
+    }
+  },
+  "transientFace": {
+    "readouts": "Shaper lúc này",
+    "shaping": "Định hình",
+    "guard": "Bảo vệ",
+    "peak": "Đỉnh",
+    "pad": "Giảm mức",
+    "onset": "Khởi phát",
+    "over": "Vượt toàn thang {{amount}}",
+    "detectorBand": "Dải của bộ phát hiện trên âm thanh",
+    "map": "Các dải và điểm cắt của chúng trên âm thanh: {{bands}}",
+    "detail": "Chi tiết shaper",
+    "groups": {
+      "guard": "Bảo vệ",
+      "detector": "Bộ phát hiện"
+    },
+    "tabs": {
+      "envelope": "Đường bao",
+      "spectral": "Phổ"
+    }
   }
 }
