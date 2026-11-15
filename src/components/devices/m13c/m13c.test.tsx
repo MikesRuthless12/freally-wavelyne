@@ -22,6 +22,7 @@ import type * as Faces from '../../../state/faces';
 import type { LiveFace } from '../../../state/faces';
 import { useLiveFace } from '../../../state/faces';
 import { violations } from '../../../test/axe';
+import { ltr } from '../../controls/figure';
 import { OWN_CONTROLS } from '../ownControls';
 
 import fixture from './controls.fixture.json';
@@ -235,10 +236,10 @@ describe('Wavelyne Pitch Delay’s face', () => {
     expect(screen.getByTestId('pitch-delay-voices').querySelectorAll('circle')).toHaveLength(
       VOICE_RING,
     );
-    expect(screen.getByTestId('pitch-delay-delay-now').textContent).toBe('250 ms');
-    expect(screen.getByTestId('pitch-delay-pitch-now').textContent).toBe('+7 st');
-    expect(screen.getByTestId('pitch-delay-feedback-now').textContent).toBe('50 %');
-    expect(screen.getByTestId('pitch-delay-in').textContent).toBe('−6.0 dB');
+    expect(screen.getByTestId('pitch-delay-delay-now').textContent).toBe(ltr('250 ms'));
+    expect(screen.getByTestId('pitch-delay-pitch-now').textContent).toBe(ltr('+7 st'));
+    expect(screen.getByTestId('pitch-delay-feedback-now').textContent).toBe(ltr('50 %'));
+    expect(screen.getByTestId('pitch-delay-in').textContent).toBe(ltr('−6.0 dB'));
     // The engine's morph, on the pad, once the Motion section is open.
     fireEvent.click(screen.getByTestId('pitch-delay-sections-motion'));
     expect(screen.getByTestId('pitch-delay-morph-now')).toBeTruthy();
@@ -308,10 +309,10 @@ describe('Wavelyne Lo-Fi’s face', () => {
     render(<LoFiFace device="d2" params={LOFI} onParam={vi.fn()} />);
     await settle();
     expect(screen.getByTestId('lo-fi-moving-grit').textContent).toBe('+50 %');
-    expect(screen.getByRole('img', { name: /: \+50 %$/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /\+50 %/ })).toBeTruthy();
     expect(screen.getByTestId('lo-fi-moving-loss').textContent).toBe('−25 %');
     expect(screen.getByTestId('lo-fi-moving-surface').textContent).toBe('0 %');
-    expect(screen.getByTestId('lo-fi-speed').textContent).toBe('80 %');
+    expect(screen.getByTestId('lo-fi-speed').textContent).toBe(ltr('80 %'));
     expect(screen.getByTestId('lo-fi-head').textContent).toContain('−40 %');
   });
 });
@@ -377,8 +378,8 @@ describe('Wavelyne Stutter’s face', () => {
     await settle();
     expect(screen.getByTestId('stutter-cell-0-5').getAttribute('data-now')).toBe('true');
     expect(screen.getByTestId('stutter-cell-0-4').getAttribute('data-now')).toBe('false');
-    expect(screen.getByTestId('stutter-step-now').textContent).toBe('6');
-    expect(screen.getByTestId('stutter-lanes-now').textContent).toBe('2');
+    expect(screen.getByTestId('stutter-step-now').textContent).toBe(ltr(6));
+    expect(screen.getByTestId('stutter-lanes-now').textContent).toBe(ltr(2));
     unmount();
 
     readings[STUTTER.placed] = 0;

@@ -15,7 +15,7 @@ import { IconToggle } from '../../kit/IconButton';
 import { Segmented } from '../../kit/Segmented';
 import { ParamKnob } from '../ParamKnob';
 
-import { choiceOptions } from './choices';
+import { choiceOptions } from '../choices';
 import {
   DETAIL_KNOB,
   MAIN_KNOB,

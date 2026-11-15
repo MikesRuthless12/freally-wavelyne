@@ -33,6 +33,7 @@ import { IconMenu } from '../../kit/IconMenu';
 import { Display, Group, LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { whenOpenPanelFollows } from '../openPanel';
+import { ltr } from '../../controls/figure';
 
 import { Control, Controls } from './Control';
 import { useControlLabel, useFound } from './controls';
@@ -165,7 +166,7 @@ export function StutterFace({ track, device, params, onParam }: Props) {
     isPlaced && playingPattern === shown && playingStep !== null ? Math.round(playingStep) : null;
 
   const laneNames = LANE_KEYS.map((key) => laneName(t, key));
-  const patternName = (n: number) => t('m13cFaces.stutter.patternN', { n: n + 1 });
+  const patternName = (n: number) => t('m13cFaces.stutter.patternN', { n: ltr(n + 1) });
 
   /** ⛔ One of the editor's moves — one undo step, or why not, in the backend's words. */
   const edit = async (move: StutterEdit) => {
@@ -208,12 +209,12 @@ export function StutterFace({ track, device, params, onParam }: Props) {
                 readouts={[
                   {
                     label: t('m13cFaces.stutter.stepNow'),
-                    value: playingStep === null ? '—' : String(Math.round(playingStep) + 1),
+                    value: playingStep === null ? '—' : ltr(Math.round(playingStep) + 1),
                     testId: 'stutter-step-now',
                   },
                   {
                     label: t('m13cFaces.stutter.lanesNow'),
-                    value: lanesPlaying === null ? '—' : String(Math.round(lanesPlaying)),
+                    value: lanesPlaying === null ? '—' : ltr(Math.round(lanesPlaying)),
                     testId: 'stutter-lanes-now',
                   },
                 ]}

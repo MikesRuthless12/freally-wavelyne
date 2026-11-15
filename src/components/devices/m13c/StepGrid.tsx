@@ -17,6 +17,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { StutterPatternView } from '../../../bindings/StutterPatternView';
+import { ltr } from '../../controls/figure';
 import { pageIsRtl } from '../../kit/layer';
 
 /** ⛔ The nineteen lanes' keys, in the device's own numbering. */
@@ -188,7 +189,7 @@ export function StepGrid({
                     type="button"
                     className="wavelyne-m13c-cell"
                     aria-pressed={on}
-                    aria-label={t('m13cFaces.stutter.step', { step: at + 1 })}
+                    aria-label={t('m13cFaces.stutter.step', { step: ltr(at + 1) })}
                     tabIndex={r === row && at === step ? 0 : -1}
                     data-testid={`stutter-cell-${String(lane)}-${String(at)}`}
                     data-start={on && has(pattern.start[lane], at)}
@@ -245,7 +246,7 @@ export function GateSteps({
               type="button"
               className="wavelyne-m13c-cell"
               aria-pressed={on}
-              aria-label={t('m13cFaces.stutter.step', { step: bit + 1 })}
+              aria-label={t('m13cFaces.stutter.step', { step: ltr(bit + 1) })}
               data-beat={bit % 4 === 0}
               data-testid={`${testId}-${String(bit)}`}
               onClick={() => onChange(on ? mask & ~(1 << bit) : mask | (1 << bit))}

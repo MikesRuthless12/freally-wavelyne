@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { GlyphName } from '../../glyphs/geometry';
 import { Display, Group, LedWord } from '../../kit/Panel';
+import { ltr } from '../../controls/figure';
 
 import { Control, Controls } from './Control';
 import { useFound } from './controls';
@@ -160,27 +161,27 @@ export function PitchDelayFace({ device, params, onParam }: Props) {
               : [
                   {
                     label: t('m13cFaces.pitchDelay.delayNow'),
-                    value: msText(delayMs),
+                    value: ltr(msText(delayMs)),
                     testId: 'pitch-delay-delay-now',
                   },
                   {
                     label: t('m13cFaces.pitchDelay.pitchNow'),
-                    value: stText(pitchSt),
+                    value: ltr(stText(pitchSt)),
                     testId: 'pitch-delay-pitch-now',
                   },
                   {
                     label: t('m13cFaces.pitchDelay.feedbackNow'),
-                    value: percentText(feedback),
+                    value: ltr(percentText(feedback)),
                     testId: 'pitch-delay-feedback-now',
                   },
                 ]),
             ...(live.levelIn === null
               ? []
               : [
-                  { label: t('lowEnd.in'), value: peakDb(live.levelIn), testId: 'pitch-delay-in' },
+                  { label: t('lowEnd.in'), value: ltr(peakDb(live.levelIn)), testId: 'pitch-delay-in' },
                   {
                     label: t('lowEnd.out'),
-                    value: peakDb(live.levelOut),
+                    value: ltr(peakDb(live.levelOut)),
                     testId: 'pitch-delay-out',
                   },
                 ]),

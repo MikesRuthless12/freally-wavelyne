@@ -24,6 +24,7 @@ import type { PanelParam } from '../../../bindings/PanelParam';
 import type { GlyphName } from '../../glyphs/geometry';
 import { MultiDropdown } from '../../kit/Dropdown';
 import { Display, Group } from '../../kit/Panel';
+import { ltr } from '../../controls/figure';
 
 import { Control, Controls } from './Control';
 import { useControlLabel, useFound, type Found } from './controls';
@@ -252,10 +253,10 @@ export function LoFiFace({ device, params, onParam }: Props) {
               ...(live.levelIn === null
                 ? []
                 : [
-                    { label: t('lowEnd.in'), value: peakDb(live.levelIn), testId: 'lo-fi-in' },
+                    { label: t('lowEnd.in'), value: ltr(peakDb(live.levelIn)), testId: 'lo-fi-in' },
                     {
                       label: t('lowEnd.out'),
-                      value: peakDb(live.levelOut),
+                      value: ltr(peakDb(live.levelOut)),
                       testId: 'lo-fi-out',
                     },
                   ]),
@@ -264,7 +265,7 @@ export function LoFiFace({ device, params, onParam }: Props) {
                 : [
                     {
                       label: t('m13cFaces.loFi.speed'),
-                      value: percentText(platter * 100),
+                      value: ltr(percentText(platter * 100)),
                       testId: 'lo-fi-speed',
                     },
                   ]),

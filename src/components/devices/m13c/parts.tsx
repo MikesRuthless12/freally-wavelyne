@@ -7,6 +7,7 @@
 
 import type { ReactNode } from 'react';
 
+import { ltr } from '../../controls/figure';
 import { Tabs, type TabItem } from '../../kit/Tabs';
 
 /**
@@ -37,7 +38,7 @@ export function Meter({
       <span
         className="wavelyne-m13c-meter-track"
         role="img"
-        aria-label={`${label}: ${text}`}
+        aria-label={`${label}: ${ltr(text)}`}
         data-bipolar={bipolar}
       >
         <span
@@ -46,7 +47,7 @@ export function Meter({
           style={{ insetInlineStart: `${start.toFixed(2)}%`, inlineSize: `${size.toFixed(2)}%` }}
         />
       </span>
-      <span className="wavelyne-m13c-meter-text" aria-hidden="true">
+      <span className="wavelyne-m13c-meter-text wavelyne-face-figure" dir="ltr" aria-hidden="true">
         {text}
       </span>
     </span>

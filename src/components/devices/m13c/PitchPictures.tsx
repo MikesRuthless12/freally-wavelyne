@@ -11,6 +11,8 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ltr } from '../../controls/figure';
+
 import type { Found } from './controls';
 import { VOICE_RING, msText, percentText, repeatsOf, stText } from './readings';
 
@@ -46,9 +48,9 @@ export function RepeatStairs({
       preserveAspectRatio="none"
       role="img"
       aria-label={t('m13cFaces.pitchDelay.stairs', {
-        time: msText(delayMs),
-        pitch: stText(pitchSt),
-        feedback: percentText(feedback),
+        time: ltr(msText(delayMs)),
+        pitch: ltr(stText(pitchSt)),
+        feedback: ltr(percentText(feedback)),
       })}
       data-testid="pitch-delay-stairs"
     >
@@ -95,7 +97,7 @@ export function VoiceRing({ voices }: { readonly voices: number | null }) {
       className="wavelyne-m13c-ring"
       viewBox="0 0 56 56"
       role="img"
-      aria-label={t('m13cFaces.pitchDelay.voices', { voices: lit })}
+      aria-label={t('m13cFaces.pitchDelay.voices', { voices: ltr(lit) })}
       data-testid="pitch-delay-voices"
       data-lit={lit}
     >
@@ -172,8 +174,8 @@ export function MorphPad({
     move(setX + by[0], setY + by[1]);
   };
   const valueText = t('m13cFaces.pitchDelay.morphAt', {
-    x: percentText(setX),
-    y: percentText(setY),
+    x: ltr(percentText(setX)),
+    y: ltr(percentText(setY)),
   });
   return (
     <div
