@@ -14,6 +14,9 @@
  *   from its layout in `flagship/`: the head, the main controls large, the detail behind tabs.
  * - `voice_changer`, `reverb`, `plate`, `room` — TASK-654's faces (`m13b/`): the head, the main
  *   controls large, the detail behind a tab rail, an equaliser one band at a time.
+ * - `wavetable` — Wavelyne Wavetable (TASK-674): every one of its controls in its own sections
+ *   (sources, shape, motion, sequence, tuning, effects, global), one source, envelope and LFO at
+ *   a time, the macros in its dock (`wavetable/layout.ts`, held by `layout.test.ts`).
  */
 export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'grain_layers',
@@ -37,6 +40,7 @@ export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'reverb',
   'plate',
   'room',
+  'wavetable',
 ]);
 
 /**

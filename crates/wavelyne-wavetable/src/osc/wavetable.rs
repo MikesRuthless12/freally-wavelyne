@@ -299,7 +299,14 @@ impl OscKind for WavetableOsc {
                         let kind = warps[slot].warp;
                         match kind.stage() {
                             Stage::Amplitude => {
-                                y = warp::amplitude(kind, y, theta, amounts[slot], source[slot]);
+                                y = warp::amplitude_drawn(
+                                    kind,
+                                    y,
+                                    theta,
+                                    amounts[slot],
+                                    source[slot],
+                                    frame.curves[slot],
+                                );
                             }
                             Stage::Filter => {
                                 y = warp::filter(
@@ -351,6 +358,7 @@ mod tests {
     use crate::table::{build, factory, Harmonics, Normalise, Wavetable};
     use crate::testing::{amplitude_at, TestFourier};
     use crate::unison::{Layout, Settings};
+    use crate::warp::CurveTable;
     use core::f64::consts::TAU;
 
     fn sine() -> Wavetable {
@@ -370,6 +378,20 @@ mod tests {
         factor: usize,
         frames: usize,
     ) -> Vec<f64> {
+        render_with(osc, table, hz, warps, sources, [None, None], factor, frames)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn render_with(
+        osc: &mut WavetableOsc,
+        table: &Wavetable,
+        hz: f64,
+        warps: [WarpSlot; 2],
+        sources: [&[f64]; 2],
+        curves: [Option<&CurveTable>; 2],
+        factor: usize,
+        frames: usize,
+    ) -> Vec<f64> {
         let layout = Layout::default();
         let mut out = Vec::with_capacity(frames);
         let mut at = 0;
@@ -385,6 +407,7 @@ mod tests {
                 position: Ramp::hold(0.0),
                 warps,
                 sources: sliced,
+                curves,
                 unison: &layout,
                 factor,
                 table: Some(table),
@@ -433,6 +456,53 @@ mod tests {
             let want = (TAU * 440.0 * n as f64 / 48_000.0).sin();
             assert!((value - want).abs() < 1e-5, "{n}: {value} {want}");
         }
+    }
+
+    /// ⛔⛔ **A slot's drawn Curve Map is what the oscillator plays** (TASK-674): a curve drawn
+    /// as `y → −y` turns the sine over exactly, at full amount; the same slot with nothing
+    /// drawn plays the fixed S-curve, which is no sine turned over.
+    #[test]
+    fn a_drawn_curve_map_reaches_the_read() {
+        use crate::modulation::shape::{Point, Shape};
+        let table = sine();
+        let turned = CurveTable::from_shape(
+            &Shape::new(vec![Point::at(0.0, 1.0), Point::at(1.0, -1.0)]).expect("sound"),
+        )
+        .expect("drawn");
+        let slot = WarpSlot {
+            warp: Warp::CurveMap,
+            amount: Ramp::hold(1.0),
+        };
+        let warps = [slot, WarpSlot::default()];
+        let plain = render(
+            &mut fresh(),
+            &table,
+            440.0,
+            [WarpSlot::default(); 2],
+            [&[], &[]],
+            1,
+            2_400,
+        );
+        let drawn = render_with(
+            &mut fresh(),
+            &table,
+            440.0,
+            warps,
+            [&[], &[]],
+            [Some(&turned), None],
+            1,
+            2_400,
+        );
+        for (n, (a, b)) in plain.iter().zip(&drawn).enumerate() {
+            assert!((a + b).abs() < 1e-5, "{n}: {a} {b}");
+        }
+        let fixed = render(&mut fresh(), &table, 440.0, warps, [&[], &[]], 1, 2_400);
+        let far = plain
+            .iter()
+            .zip(&fixed)
+            .map(|(a, b)| (a + b).abs())
+            .fold(0.0_f64, f64::max);
+        assert!(far > 0.5, "the fixed S-curve is no sine turned over: {far}");
     }
 
     #[test]
@@ -592,6 +662,7 @@ mod tests {
                 position: Ramp::hold(0.0),
                 warps: [WarpSlot::default(); 2],
                 sources: [&[], &[]],
+                curves: [None, None],
                 unison: &layout,
                 factor: 1,
                 table: Some(&table),

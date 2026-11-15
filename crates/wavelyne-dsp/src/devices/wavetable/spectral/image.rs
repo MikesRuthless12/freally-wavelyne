@@ -56,91 +56,160 @@ impl std::fmt::Display for ImageError {
 
 impl std::error::Error for ImageError {}
 
+/// ⛔ A whole PNG, decoded: its pixels and how to read each one's brightness.
+struct Decoded {
+    /// The pixels, row after row, `line_size` bytes a row.
+    pixels: Vec<u8>,
+    /// Bytes a row.
+    line_size: usize,
+    /// Samples a pixel.
+    channels: usize,
+    /// Pixels across.
+    width: usize,
+    /// Pixels down.
+    height: usize,
+}
+
+impl Decoded {
+    /// ⛔ **A PNG decoded**, or refused: size, signature and header checked before the pixels,
+    /// the decoder under a byte limit, the file read to its end.
+    fn of(bytes: &[u8]) -> Result<Self, ImageError> {
+        if bytes.len() > MAX_FILE_BYTES {
+            return Err(ImageError::TooLarge);
+        }
+        if bytes.get(..SIGNATURE.len()) != Some(&SIGNATURE[..]) {
+            return Err(ImageError::Malformed);
+        }
+        let mut decoder = png::Decoder::new_with_limits(
+            Cursor::new(bytes),
+            png::Limits {
+                bytes: DECODE_LIMIT,
+            },
+        );
+        decoder.set_transformations(png::Transformations::normalize_to_color8());
+        let (width, height) = decoder
+            .read_header_info()
+            .map_err(|_| ImageError::Malformed)?
+            .size();
+        if width == 0 || height == 0 {
+            return Err(ImageError::Empty);
+        }
+        if width > MAX_SIDE || height > MAX_SIDE {
+            return Err(ImageError::TooLarge);
+        }
+        let mut reader = decoder.read_info().map_err(|_| ImageError::Malformed)?;
+        let size = reader
+            .output_buffer_size()
+            .filter(|size| *size <= DECODE_LIMIT)
+            .ok_or(ImageError::TooLarge)?;
+        let mut pixels = vec![0_u8; size];
+        let info = reader
+            .next_frame(&mut pixels)
+            .map_err(|_| ImageError::Malformed)?;
+        // ⚠ To its end: a file cut short after its pixels, or with a bad chunk after them, is
+        // not whole either.
+        reader.finish().map_err(|_| ImageError::Malformed)?;
+        if info.bit_depth != png::BitDepth::Eight {
+            return Err(ImageError::Malformed);
+        }
+        let channels = info.color_type.samples();
+        let (width, height) = (info.width as usize, info.height as usize);
+        if width == 0 || height == 0 || info.line_size < width * channels {
+            return Err(ImageError::Empty);
+        }
+        Ok(Self {
+            pixels,
+            line_size: info.line_size,
+            channels,
+            width,
+            height,
+        })
+    }
+
+    /// Pixel (`x`, `y` from the top)'s brightness, 0 to 1: luminance (Rec. 709), times its
+    /// alpha.
+    fn brightness(&self, x: usize, y: usize) -> f64 {
+        let at = y * self.line_size + x * self.channels;
+        let Some(pixel) = self.pixels.get(at..at + self.channels) else {
+            return 0.0;
+        };
+        let value = |index: usize| f64::from(pixel[index]) / 255.0;
+        match self.channels {
+            1 => value(0),
+            2 => value(0) * value(1),
+            3 => 0.2126 * value(0) + 0.7152 * value(1) + 0.0722 * value(2),
+            _ => (0.2126 * value(0) + 0.7152 * value(1) + 0.0722 * value(2)) * value(3),
+        }
+    }
+
+    /// The mean brightness of the cell of a `columns × rows` grid at (`column`, `row`) — rows
+    /// counted from the bottom of the picture when `from_bottom`, else from the top — 0 to 255.
+    fn cell(
+        &self,
+        column: usize,
+        columns: usize,
+        row: usize,
+        rows: usize,
+        from_bottom: bool,
+    ) -> u8 {
+        let (x0, x1) = span(column, columns, self.width);
+        let (y0, y1) = span(row, rows, self.height);
+        let mut sum = 0.0;
+        let mut count = 0.0;
+        for y in y0..y1 {
+            let y = if from_bottom { self.height - 1 - y } else { y };
+            for x in x0..x1 {
+                sum += self.brightness(x, y);
+                count += 1.0;
+            }
+        }
+        let mean = if count > 0.0 { sum / count } else { 0.0 };
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let level = (mean.clamp(0.0, 1.0) * 255.0).round() as u8;
+        level
+    }
+}
+
 /// ⛔⛔ **Read a PNG as a spectrum**, or refuse it. Off the audio thread.
 ///
 /// # Errors
 ///
 /// [`ImageError`]: too large, not a whole PNG, or no pixels.
 pub fn read_png(bytes: &[u8]) -> Result<SpectralImage, ImageError> {
-    if bytes.len() > MAX_FILE_BYTES {
-        return Err(ImageError::TooLarge);
-    }
-    if bytes.get(..SIGNATURE.len()) != Some(&SIGNATURE[..]) {
-        return Err(ImageError::Malformed);
-    }
-    let mut decoder = png::Decoder::new_with_limits(
-        Cursor::new(bytes),
-        png::Limits {
-            bytes: DECODE_LIMIT,
-        },
-    );
-    decoder.set_transformations(png::Transformations::normalize_to_color8());
-    let (width, height) = decoder
-        .read_header_info()
-        .map_err(|_| ImageError::Malformed)?
-        .size();
-    if width == 0 || height == 0 {
-        return Err(ImageError::Empty);
-    }
-    if width > MAX_SIDE || height > MAX_SIDE {
-        return Err(ImageError::TooLarge);
-    }
-    let mut reader = decoder.read_info().map_err(|_| ImageError::Malformed)?;
-    let size = reader
-        .output_buffer_size()
-        .filter(|size| *size <= DECODE_LIMIT)
-        .ok_or(ImageError::TooLarge)?;
-    let mut pixels = vec![0_u8; size];
-    let info = reader
-        .next_frame(&mut pixels)
-        .map_err(|_| ImageError::Malformed)?;
-    // ⚠ To its end: a file cut short after its pixels, or with a bad chunk after them, is not
-    // whole either.
-    reader.finish().map_err(|_| ImageError::Malformed)?;
-    if info.bit_depth != png::BitDepth::Eight {
-        return Err(ImageError::Malformed);
-    }
-    let channels = info.color_type.samples();
-    let (width, height) = (info.width as usize, info.height as usize);
-    if width == 0 || height == 0 || info.line_size < width * channels {
-        return Err(ImageError::Empty);
-    }
-    // Each pixel's brightness, 0 to 1: luminance (Rec. 709), times its alpha.
-    let brightness = |x: usize, y: usize| -> f64 {
-        let at = y * info.line_size + x * channels;
-        let Some(pixel) = pixels.get(at..at + channels) else {
-            return 0.0;
-        };
-        let value = |index: usize| f64::from(pixel[index]) / 255.0;
-        match channels {
-            1 => value(0),
-            2 => value(0) * value(1),
-            3 => 0.2126 * value(0) + 0.7152 * value(1) + 0.0722 * value(2),
-            _ => (0.2126 * value(0) + 0.7152 * value(1) + 0.0722 * value(2)) * value(3),
-        }
-    };
-    let columns = width.min(MAX_IMAGE_COLUMNS);
+    let decoded = Decoded::of(bytes)?;
+    let columns = decoded.width.min(MAX_IMAGE_COLUMNS);
     let mut data = vec![0_u8; columns * IMAGE_ROWS];
     for column in 0..columns {
-        let (x0, x1) = span(column, columns, width);
         for row in 0..IMAGE_ROWS {
             // ⚠ Row 0 is the bottom of the picture: the fundamental.
-            let (b0, b1) = span(row, IMAGE_ROWS, height);
-            let mut sum = 0.0;
-            let mut count = 0.0;
-            for y in b0..b1 {
-                for x in x0..x1 {
-                    sum += brightness(x, height - 1 - y);
-                    count += 1.0;
-                }
-            }
-            let mean = if count > 0.0 { sum / count } else { 0.0 };
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let level = (mean.clamp(0.0, 1.0) * 255.0).round() as u8;
-            data[column * IMAGE_ROWS + row] = level;
+            data[column * IMAGE_ROWS + row] = decoded.cell(column, columns, row, IMAGE_ROWS, true);
         }
     }
     SpectralImage::new(columns, data).ok_or(ImageError::Empty)
+}
+
+/// ⛔ **A PNG's brightness on a grid of at most `columns × rows`** (TASK-674: the wavetable
+/// editor's image import), row after row from the top, `0 ..= 255` — and the grid's own width and
+/// height (never wider or taller than the picture). The same checks as [`read_png`].
+///
+/// # Errors
+///
+/// [`ImageError`]: too large, not a whole PNG, or no pixels.
+pub fn luminance(
+    bytes: &[u8],
+    columns: usize,
+    rows: usize,
+) -> Result<(Vec<u8>, usize, usize), ImageError> {
+    let decoded = Decoded::of(bytes)?;
+    let width = decoded.width.min(columns.max(1));
+    let height = decoded.height.min(rows.max(1));
+    let mut grid = Vec::with_capacity(width * height);
+    for row in 0..height {
+        for column in 0..width {
+            grid.push(decoded.cell(column, width, row, height, false));
+        }
+    }
+    Ok((grid, width, height))
 }
 
 /// The pixels `[from, to)` along a side of `pixels` that cell `cell` of `cells` covers — at

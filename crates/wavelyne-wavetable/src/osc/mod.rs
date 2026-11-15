@@ -41,7 +41,7 @@ pub mod wavetable;
 
 use crate::table::Wavetable;
 use crate::unison::Layout;
-use crate::warp::Warp;
+use crate::warp::{CurveTable, Warp};
 
 /// ⛔ The five kinds. ⚠ Order is `params::osc::KINDS`'.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -161,6 +161,9 @@ pub struct OscFrame<'a> {
     /// ⛔ Each slot's source signal for this segment, one value a sample; empty for a warp
     /// that takes none.
     pub sources: [&'a [f64]; 2],
+    /// ⛔ Each slot's drawn Curve Map (TASK-674), read by a slot whose warp is Curve Map
+    /// (`warp::amplitude_drawn`); `None` plays the fixed S-curve. The patch's drawings own it.
+    pub curves: [Option<&'a CurveTable>; 2],
     /// Where the copies sit.
     pub unison: &'a Layout,
     /// 1, 2 or 4: how many times oversampled to run.

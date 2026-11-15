@@ -78,6 +78,7 @@ import { DeEsserFace } from './DeEsserFace';
 import { GateFace, SmartGateFace } from './GateFaces';
 import { MultibandFace } from './MultibandFace';
 import { TransientShaperFace } from './TransientShaperFace';
+import { WavetableFace } from './wavetable/WavetableFace';
 import { SAMPLERS } from './samplers';
 import { StripSuggestion } from './StripSuggestion';
 import { HardToggle } from '../hardware/HardButton';
@@ -631,6 +632,13 @@ function DeviceFace({
     case 'grain_layers':
       return (
         <GrainLayersFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    // ⛔ TASK-674 — Wavelyne Wavetable: every one of its controls, its tables drawn our way, its
+    // modulation dragged onto any knob, its racks as cards, its wavetable editor (the panel's grid
+    // stands aside).
+    case 'wavetable':
+      return (
+        <WavetableFace track={track} device={device} params={panel.params} onParam={onParam} />
       );
     // ⛔ TASK-461, TASK-463 — Wavelyne Siren's sounds, alarm pattern, sequence and matrix.
     case 'siren':

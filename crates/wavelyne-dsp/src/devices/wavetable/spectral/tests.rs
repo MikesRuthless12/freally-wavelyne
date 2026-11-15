@@ -96,6 +96,7 @@ fn render_cut(
                 position: Ramp::hold(play.position),
                 warps: play.warps,
                 sources,
+                curves: [None, None],
                 unison: &play.layout,
                 factor: 1,
                 table: play.table,

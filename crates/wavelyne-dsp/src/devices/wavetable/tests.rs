@@ -285,11 +285,11 @@ fn it_counts_its_voices_and_lets_every_note_up() {
     play(synth.as_mut(), &chord, 1_024);
     let mut readings = [0.0; READINGS];
     assert!(synth.readings(&mut readings));
-    assert!((readings[reading::VOICES] - 3.0).abs() < f32::EPSILON);
+    assert_eq!(reading::unpack(&readings).voices, 3);
     let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::AllOff)], 9_600);
     assert!(left[4_800..].iter().all(|x| *x == 0.0));
     synth.readings(&mut readings);
-    assert_eq!(readings[reading::VOICES], 0.0);
+    assert_eq!(reading::unpack(&readings).voices, 0);
 }
 
 /// A held tone of a few harmonics on `hz`, `seconds` long, at 48 kHz, as a sample.

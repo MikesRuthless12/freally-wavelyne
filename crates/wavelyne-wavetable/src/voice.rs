@@ -655,6 +655,28 @@ impl Voice {
         matches!(self.life, Life::Held | Life::Released)
     }
 
+    /// ⛔ **What a face shows of this voice** (TASK-674), as its last tick left it: each
+    /// oscillator's position (`None` while it is off), the four envelopes' levels and the ten
+    /// LFOs' values (`None` for what does not run — see [`crate::modulation::bank`]), each
+    /// filter's cutoff as it filtered (`None` while it is off). Reads, nothing more.
+    pub(crate) fn glance(&self, uses: &crate::modulation::matrix::Uses) -> crate::engine::Glance {
+        let (rest, lfos) = self.bank.glance(uses);
+        crate::engine::Glance {
+            voices: 0,
+            note: Some(self.note),
+            positions: std::array::from_fn(|n| {
+                self.osc[n].on.then_some(self.osc[n].position.origin)
+            }),
+            envelopes: [Some(self.envelope.level()), rest[0], rest[1], rest[2]],
+            lfos,
+            cutoffs: std::array::from_fn(|n| {
+                self.filters[n]
+                    .on
+                    .then_some(self.filters[n].settings.cutoff)
+            }),
+        }
+    }
+
     /// Per-note expression for the voice's note.
     pub(crate) fn express(
         &mut self,
@@ -1137,6 +1159,7 @@ impl Voice {
                     position: Ramp::hold(position),
                     warps: [WarpSlot::default(); 2],
                     sources: [&[], &[]],
+                    curves: [None, None],
                     unison: &layout,
                     factor: 1,
                     table: Some(table),
@@ -1224,6 +1247,12 @@ impl Voice {
                     position: tick.position,
                     warps: tick.warps,
                     sources,
+                    // ⛔ TASK-674: the slots' drawn Curve Maps, read in place — the patch's
+                    // drawings own them; nothing is made here.
+                    curves: [
+                        shared.modulation.data.warp_curves[oscillator][0].as_ref(),
+                        shared.modulation.data.warp_curves[oscillator][1].as_ref(),
+                    ],
                     unison: &tick.layout,
                     factor,
                     table: shared.tables[oscillator],

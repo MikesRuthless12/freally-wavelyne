@@ -180,6 +180,7 @@ pub mod update;
 /// ⛔⛔ An old project's lanes on a widened stock control, read across at every door a project
 /// comes in by — the owner's answer of 2026-11-14.
 pub mod widened;
+pub mod wavetable;
 pub mod window;
 
 use serde::Serialize;

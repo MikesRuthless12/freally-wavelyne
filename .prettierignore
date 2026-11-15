@@ -24,6 +24,9 @@ src/components/devices/m12faces/panels.fixture.json
 # Changer's, Reverb's, Plate's and Room's controls and readings' places) and held to the roster by
 # `the_faces_fixture_is_the_rosters`.
 src/components/devices/m13b/controls.fixture.json
+# ⛔ Written by `wavelyne-app`'s `the_faces_controls_fixture_is_the_rosters` and held by it byte for
+# byte (TASK-674): Wavelyne Wavetable's controls as the panel hands them.
+src/components/devices/wavetable/controls.fixture.json
 # ts-rs writes these from the Rust structs on every `cargo test export_bindings`.
 # Formatting them would make `check-bindings.mjs` report drift on a tree nobody
 # changed, every time — the gate would cry wolf until somebody turned it off.

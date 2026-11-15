@@ -5130,6 +5130,16 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
     let mut envelopes = Envelopes::default();
     envelopes.msegs[1] = Some(Mseg::default());
     envelopes.voice_table = vec![[0.5, -0.5], [0.25, 1.0]];
+    // ⛔ TASK-674: drawn Curve Maps on osc 1's second slot and osc 2's first — the warps are
+    // turned to Curve Map under the counter (below), osc 2 then made granular.
+    let fold = Shape::new(vec![
+        Point::at(0.0, 0.5),
+        Point::at(0.5, -1.0),
+        Point::at(1.0, 1.0),
+    ])
+    .expect("a sound curve");
+    envelopes.warp_curves[0][1] = fold.clone();
+    envelopes.warp_curves[1][0] = fold;
     let state = PatchState {
         matrix: Matrix::with_shaping(slots, shaping).expect("a sound matrix"),
         lfos,
@@ -5237,6 +5247,8 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         play(&mut synth, block, &[]);
     }
     let turns = [
+        (id("osc1_warp2"), 12.0),
+        (id("osc2_warp1"), 12.0),
         (id("osc1_table"), 7.0),
         (id("osc3_table"), 0.0),
         (id("osc2_kind"), 3.0),
