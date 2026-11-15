@@ -1176,10 +1176,10 @@ async function editorPage(win, ears) {
 
 /** ⛔ The Editor's window on `track`'s rack, once `card` is on it (probe-m11's `editorRack`). */
 async function editorRack(win, track, card, ears) {
-  if (!(await selectTrack(win, track))) {
+  if (!(await selectTrack(win, track).catch(() => false))) {
     const header = win.getByTestId(`track-header-${track}`);
     await header.scrollIntoViewIfNeeded().catch(() => {});
-    await header.click({ position: { x: 3, y: 3 } }).catch(() => {});
+    await header.click({ position: { x: 3, y: 3 }, timeout: 10_000 }).catch(() => {});
     await poll(
       () => header.getAttribute('data-selected').catch(() => null),
       (value) => value === 'true',
