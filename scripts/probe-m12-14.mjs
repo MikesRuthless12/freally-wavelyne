@@ -1323,6 +1323,9 @@ function measureInPage({ selector }) {
     for (let at = from; at !== null; at = at.parentElement) {
       const style = globalThis.getComputedStyle(at);
       const cuts = (axis) => axis === 'hidden' || axis === 'clip';
+      const scrolls = (axis) => axis === 'auto' || axis === 'scroll';
+      // ⚠ What is past a part that scrolls is cut by nothing above it: it shows when scrolled to.
+      if (scrolls(style.overflowX) || scrolls(style.overflowY)) break;
       if (cuts(style.overflowX) || cuts(style.overflowY)) {
         const clip = at.getBoundingClientRect();
         shown = {
