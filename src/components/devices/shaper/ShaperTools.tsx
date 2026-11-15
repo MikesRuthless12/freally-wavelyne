@@ -336,17 +336,22 @@ export function ShaperTools(props: Props) {
               }))}
               onChange={props.onSegment}
             />
-            <Knob
-              label={t('shaperFace.tools.tension')}
-              value={point.tension}
-              min={-1}
-              max={1}
-              defaultValue={0}
-              step={0.01}
-              format={(value) => value.toFixed(2)}
-              onChange={props.onTension}
-              testId="shaper-tension"
-            />
+            <span className="wavelyne-shaper-knob">
+              <span className="wavelyne-kit-eng wavelyne-shaper-knob-name" aria-hidden="true">
+                {t('shaperFace.tools.tension')}
+              </span>
+              <Knob
+                label={t('shaperFace.tools.tension')}
+                value={point.tension}
+                min={-1}
+                max={1}
+                defaultValue={0}
+                step={0.01}
+                format={(value) => value.toFixed(2)}
+                onChange={props.onTension}
+                testId="shaper-tension"
+              />
+            </span>
             <IconButton
               glyph="trash"
               label={t('shaperFace.tools.removePoint')}

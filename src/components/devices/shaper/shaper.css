@@ -302,6 +302,31 @@
   gap: 12px;
 }
 
+/* ⛔ Every knob named above it and its value under it, in the flow: no text over a control or
+   over other text. */
+.wavelyne-shaper-knob {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  inline-size: 96px;
+}
+
+.wavelyne-shaper-knob-name {
+  max-inline-size: 100%;
+  text-align: center;
+}
+
+/* ⚠ Long names in eighteen languages wrap rather than run into their neighbours (rule 9). */
+.wavelyne-shaper-face .wavelyne-kit-eng {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.wavelyne-shaper-controls > * {
+  max-inline-size: 100%;
+}
+
 .wavelyne-shaper-switch {
   display: inline-flex;
   flex-direction: column;

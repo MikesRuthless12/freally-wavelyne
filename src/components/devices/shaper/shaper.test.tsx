@@ -443,6 +443,28 @@ describe('the details', () => {
 });
 
 describe('the fleet’s rules', () => {
+  it('names every knob where it is seen, with its value visible, on every tab', async () => {
+    face();
+    await screen.findByTestId('shaper-stack');
+    // ⚠ A chosen point brings its Bend knob into the toolbar: it is counted too.
+    fireEvent.focus(screen.getByTestId('shaper-point-1'));
+    expect(screen.getByTestId('shaper-tension')).toBeTruthy();
+    let knobs = 0;
+    for (const tab of ['timing', 'triggers', 'bands', 'follower', 'own', 'bank', 'device']) {
+      fireEvent.click(screen.getByTestId(`shaper-tabs-${tab}`));
+      for (const knob of document.querySelectorAll('.wavelyne-knob[role="slider"]')) {
+        knobs += 1;
+        const cell = knob.closest('.wavelyne-shaper-knob');
+        const name = cell?.querySelector('.wavelyne-shaper-knob-name')?.textContent ?? '';
+        const value = cell?.querySelector('.wavelyne-knob-readout')?.textContent ?? '';
+        expect(name, knob.getAttribute('aria-label') ?? '').not.toBe('');
+        expect(name).toBe(knob.getAttribute('aria-label'));
+        expect(value, `${name}: its value`).not.toBe('');
+      }
+    }
+    expect(knobs).toBeGreaterThan(20);
+  });
+
   it('wears the kit’s toggles, whose four looks the stylesheet holds', async () => {
     face();
     const on = await screen.findByTestId('shaper-on-volume');

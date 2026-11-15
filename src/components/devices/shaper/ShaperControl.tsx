@@ -83,14 +83,21 @@ export function ShaperControl({
       />
     );
   }
+  // ⛔ Every knob named where it is seen, its value under it (the knob's own readout): the name
+  // above, in the flow, so no text ever lies over the knob or over other text.
   return (
-    <ParamKnob
-      param={param}
-      label={label}
-      onChange={(value) => {
-        onParam(index, value);
-      }}
-      testId={testId}
-    />
+    <span className="wavelyne-shaper-knob">
+      <span className="wavelyne-kit-eng wavelyne-shaper-knob-name" aria-hidden="true">
+        {label}
+      </span>
+      <ParamKnob
+        param={param}
+        label={label}
+        onChange={(value) => {
+          onParam(index, value);
+        }}
+        testId={testId}
+      />
+    </span>
   );
 }
