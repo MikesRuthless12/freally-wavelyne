@@ -237,6 +237,10 @@ function killTree(child) {
  * @param {string} [options.exe] another build to launch. ⚠ Only for proving a
  *   probe against a debug build; a verdict about the product comes from
  *   `shippedExe()`, the default.
+ * @param {() => boolean} [options.running] whether an Wavelyne already runs
+ *   on this machine; `wavelyneIsRunning` by default. ⚠ Only for the launch's
+ *   own tests, which read what a child is handed and must not depend on what
+ *   else the machine has open; every probe keeps the default.
  * @returns `{ page, child, kill }` — call `kill()` in a `finally`, always. It is
  *   also called here if attaching fails, so a launch that never answers does not
  *   leave a window behind.
@@ -249,13 +253,14 @@ export async function driveShippedApp(
     args = [],
     profile = null,
     exe = shippedExe(),
+    running = wavelyneIsRunning,
   } = {},
 ) {
   if (!existsSync(exe)) {
     throw new Error(`${exe} does not exist — run \`npm run tauri:build\` first`);
   }
   const plan = launchPlan(port, { exe, args, profile });
-  if (plan.alone && wavelyneIsRunning()) {
+  if (plan.alone && running()) {
     throw new Error(
       'an Wavelyne is already running, and a second launch would hand its argv to that one ' +
         "(single instance) — on the owner's profile. Close it first.",
