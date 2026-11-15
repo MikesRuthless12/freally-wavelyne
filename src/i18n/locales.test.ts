@@ -4502,6 +4502,7 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'transport',
     'voiceDelays',
     'wowFlutter',
+  ],
   // ⛔ TASK-654 — Wavelyne Shaper's face (`devices/shaper/`): each kind's name, each kind's lane
   // names (A, and B where it draws a second curve), the three bands and every band, the quick
   // shapes, and the nine segment shapes.
