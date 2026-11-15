@@ -140,23 +140,23 @@ pub struct FactoryChain {
     pub links: &'static [Link],
 }
 
-/// ⛔⛔ **THE DELAY AFTER THE AMP** — the Wavelyne Delay, tempo-locked to an
-/// eighth, low.
+/// ⛔⛔ **THE DELAY AFTER THE AMP** — the Wavelyne Delay, tempo-locked to a
+/// dotted eighth, low.
 ///
 /// ▶ Handscore's string (MIDI Master's Electric Guitar, Jazz) carried a delay
 /// authored *off* — a dotted eighth against an eighth, as the library writes
 /// every echo — so its rock guitars were the amp and a room. The roadmap asks
 /// for a delay after the amp as well, so this is one that stays out of the way:
-/// ⚠ the eighth (the Wavelyne Delay has no dotted division) locked to the
-/// project's tempo, so the repeats land on the grid of whatever song the chain
-/// is in; 12 % wet with a quarter fed back, a couple of repeats that thicken a
+/// ⚠ the dotted eighth the library writes (the Wavelyne Delay has had one
+/// since TASK-642 grew its Sync), locked to the project's tempo, so the repeats
+/// land on the grid of whatever song the chain is in; 12 % wet with a quarter fed back, a couple of repeats that thicken a
 /// riff rather than echo it; its top cut at 4.5 kHz so they sit behind the
 /// guitar, as an analogue echo's do, and its low cut keeping the cabinet's
 /// thump dry. A producer who wants a lead's echo turns the mix up.
 const DELAY: Link = Link {
     type_id: "delay",
     settings: &[
-        Setting::Choice("sync", "1/8"),
+        Setting::Choice("sync", "1/8D"),
         Setting::Value("feedback", 25.0),
         Setting::Value("low_cut", 150.0),
         Setting::Value("high_cut", 4_500.0),

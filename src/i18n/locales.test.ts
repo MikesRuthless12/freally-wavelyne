@@ -2240,6 +2240,18 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlChoices.crossover3': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'controlChoices.crossover4': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'controlChoices.crossover5': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlChoices.filter1Cutoff': ['de', 'id'],
+  'controlChoices.filter1Stereo': ['de', 'id'],
+  'controlChoices.filter2Cutoff': ['de', 'id'],
+  'controlChoices.filter2Stereo': ['de', 'id'],
+  'controlChoices.filter3Cutoff': ['de', 'id'],
+  'controlChoices.filter3Stereo': ['de', 'id'],
+  'controlChoices.filter4Cutoff': ['de', 'id'],
+  'controlChoices.filter4Stereo': ['de', 'id'],
+  'controlChoices.filter5Cutoff': ['de', 'id'],
+  'controlChoices.filter5Stereo': ['de', 'id'],
+  'controlChoices.filter6Cutoff': ['de', 'id'],
+  'controlChoices.filter6Stereo': ['de', 'id'],
   //
   // A note's letter name, by the locale's own convention: these languages name notes by letter
   // (German, Dutch and Polish write `H`, `Cis`, `Dis` for the rest), the others by syllable.
@@ -3216,6 +3228,13 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlChoices.line': ['de', 'id', 'vi'],
   'controlChoices.mix': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'controlChoices.unipolar': ['de', 'es', 'id', 'pt-BR'],
+  'controlChoices.cluster': ['de', 'nl'],
+  'controlChoices.diffusion': ['de', 'fr'],
+  'controlChoices.dip': ['nl'],
+  'controlChoices.fade': ['nl', 'pt-BR'],
+  'controlChoices.loFi': ['de'],
+  'controlChoices.machine': ['fr', 'nl'],
+  'controlChoices.serial': ['id'],
   // ── Wavelyne Pitch Delay, Lo-Fi and Stutter (TASK-646, 647, 652) ───────
   //
   // *Gate*, *Duck* and *Morph* are the studio's jargon these panels keep (as `gate`, `duck` and
@@ -3393,6 +3412,21 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // device class in these languages and a pedal's *Boost* is printed on it.
   'controlLabels.limiter': ['de', 'id', 'it', 'nl', 'pl', 'tr', 'vi'],
   'controlLabels.boost': ['es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  // ── Wavelyne Tape Echo and Wavelyne Delay (TASK-642) ───────────────────
+  //
+  // *Groove* is the studio's word for a rhythm's feel in these languages; German keeps *Lo-Fi*
+  // as its producers say it; and filters 3 to 6 say what filters 1 and 2 say above (`filter1Cutoff`,
+  // `filter1Stereo`): *Filter*, *Cutoff* and *Stereo* the German and Indonesian words.
+  'controlLabels.groove': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.loFi': ['de'],
+  'controlLabels.filter3Cutoff': ['de', 'id'],
+  'controlLabels.filter4Cutoff': ['de', 'id'],
+  'controlLabels.filter5Cutoff': ['de', 'id'],
+  'controlLabels.filter6Cutoff': ['de', 'id'],
+  'controlLabels.filter3Stereo': ['de', 'id'],
+  'controlLabels.filter4Stereo': ['de', 'id'],
+  'controlLabels.filter5Stereo': ['de', 'id'],
+  'controlLabels.filter6Stereo': ['de', 'id'],
 };
 
 /**

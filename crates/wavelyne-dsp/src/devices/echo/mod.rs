@@ -118,8 +118,16 @@ mod tests {
                 .iter()
                 .find(|param| param.id == "sync")
                 .expect("has a sync control");
-            assert_eq!(sync.choices, expected, "{type_id}");
+            // ⚠ `Wavelyne Tape Echo`'s list goes on past the eight (TASK-642): appended, so a
+            // project's index still means the note it meant.
+            assert_eq!(&sync.choices[..expected.len()], expected, "{type_id}");
         }
+        let spool = registry::find("tape_echo").expect("in the roster");
+        let sync = spool.params[tape_echo::SYNC].choices;
+        assert_eq!(
+            &sync[expected.len()..],
+            crate::devices::echo_kit::NOTE_EXTENSION
+        );
     }
 
     #[test]

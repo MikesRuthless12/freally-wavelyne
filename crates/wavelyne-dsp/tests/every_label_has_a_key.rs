@@ -328,7 +328,15 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Envelope 1 and 2's ADSR and 1's Hold, Mod 1 to 16, Macro 1 to 6, High Cut, Low Cut, Stages,
         // Bass, Treble and Circuit Noise were already labels). Translated in the fragment
         // `m13-saturators.json` (the 297 keys no catalogue or other fragment already has).
-        3_222,
+        // ⚠ +80 with Wavelyne Tape Echo's and Wavelyne Delay's raise (TASK-642): eighty new
+        // words (Line 2 Time, Groove, Feel, the rhythm's, the style editor's, Wobble's six,
+        // Multiplier, Adjust, Time Change, Sync and Time Offset, the filters' Gain and Q and
+        // Filter 3–6, Lo-Fi, Taps, Taper, Chop's four, Smear…) translated in the fragment
+        // `m13-echoes.json`; its other 175 are words merged before it with the same meaning
+        // (the shared modulation matrix's LFO, Envelope, Follower, MIDI, Macro and Mod labels as
+        // `m13-saturators.json` and `m14-modulation.json` spell them; Filter N Style, Slope and
+        // Stereo; Style, Channels, Echo Offset).
+        3_302,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }
