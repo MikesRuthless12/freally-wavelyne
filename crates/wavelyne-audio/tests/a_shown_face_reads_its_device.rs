@@ -556,7 +556,10 @@ fn an_instrument_shows_the_spectrum_of_what_it_plays() {
         "⛔ the instrument's face received {} of {blocks} blocks — nothing copied what it played",
         face.entries.len()
     );
-    let loudest_out = face.entries.iter().fold(0.0_f32, |peak, entry| peak.max(entry.level_out));
+    let loudest_out = face
+        .entries
+        .iter()
+        .fold(0.0_f32, |peak, entry| peak.max(entry.level_out));
     assert!(
         loudest_out > 0.01,
         "the instrument played nothing its face could see: a peak of {loudest_out}"
@@ -568,6 +571,12 @@ fn an_instrument_shows_the_spectrum_of_what_it_plays() {
         "⛔ the spectrum of what it played peaks at {loudest_band} dBFS"
     );
     // ⚠ And what went IN to an instrument is nothing: its input is silence.
-    let loudest_in = face.entries.iter().fold(0.0_f32, |peak, entry| peak.max(entry.level_in));
-    assert!(loudest_in.abs() < 1e-6, "an instrument heard {loudest_in} going in");
+    let loudest_in = face
+        .entries
+        .iter()
+        .fold(0.0_f32, |peak, entry| peak.max(entry.level_in));
+    assert!(
+        loudest_in.abs() < 1e-6,
+        "an instrument heard {loudest_in} going in"
+    );
 }

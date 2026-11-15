@@ -4092,7 +4092,11 @@ fn every_shown_instrument_face_allocates_nothing() {
             seen += 1;
         }
     }
-    assert_eq!(seen, instruments.len(), "not every instrument's face was shown");
+    assert_eq!(
+        seen,
+        instruments.len(),
+        "not every instrument's face was shown"
+    );
     bank.show(&[]);
     assert_eq!(bank.shown(), 0);
 }
