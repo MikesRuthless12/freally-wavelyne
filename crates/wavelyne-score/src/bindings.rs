@@ -239,6 +239,16 @@ fn export_bindings_score() {
         ROOTS, 131,
         "Handscore's 132, less `Edition` (no sales code came)"
     );
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/bindings/score.ts");
+    // ⛔ Where ts-rs writes every other crate's bindings: `../../../src/bindings/` from
+    // `TS_RS_EXPORT_DIR`, which `scripts/check-bindings.mjs` points at a stage of its own, so a
+    // run that fails or is killed leaves the tree's `src/bindings` as it was. Unset (a plain
+    // `cargo test`), the tree's own.
+    let path = std::env::var_os("TS_RS_EXPORT_DIR").map_or_else(
+        || std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/bindings/score.ts"),
+        |base| std::path::PathBuf::from(base).join("../../../src/bindings/score.ts"),
+    );
+    if let Some(folder) = path.parent() {
+        std::fs::create_dir_all(folder).expect("src/bindings/ is there");
+    }
     std::fs::write(&path, score_ts()).expect("src/bindings/score.ts is written");
 }

@@ -19,24 +19,43 @@
  * goes red on every work-in-progress run is a gate that gets passed with
  * `--no-verify`. It also means this works in a tarball with no git at all.
  *
- * ⚠ The regenerated files are deliberately **left in place** on failure. The
- * fix is always "commit these", so putting them there is the whole remedy.
+ * ⚠ The regenerated files are deliberately **put in place** on drift. The fix
+ * is always "commit these", so putting them there is the whole remedy.
  *
- * ⛔ **The directory is emptied before the export runs, and that is what makes
- * two of the checks below possible at all.** ts-rs only ever *writes*; it never
+ * ⛔ **The export writes into an EMPTY folder, and that is what makes two of
+ * the checks below possible at all.** ts-rs only ever *writes*; it never
  * deletes. Comparing a before-snapshot against a directory it could only have
  * added to meant `after` was a superset of `before` by construction — so the
  * "stale: nothing generates this any more" branch could never fire, and neither
  * could the empty-result guard, because the previously committed files were
  * still sitting there. Both read as protection and neither could ever run,
  * which is TRAP 13 exactly: a gate that selects nothing must never look like a
- * pass. Emptying first means `after` is precisely what the Rust produced.
+ * pass. An empty folder means `after` is precisely what the Rust produced.
  *
- * ⚠ If the export fails, the snapshot is written back before exiting. A gate
- * must not leave a developer's tree emptier than it found it.
+ * ⛔⛔ **…and that folder is a STAGE, never `src/bindings` itself** — 2026-11-15.
+ * The gate used to empty `src/bindings` and write its snapshot back if the
+ * export failed. A run KILLED mid-build (one was, that night: cargo over the
+ * whole workspace takes minutes) writes nothing back, and it left the folder
+ * empty — every type the page imports gone, until it came back from git. Now
+ * ts-rs is pointed at a fresh folder under `target/` (`TS_RS_EXPORT_DIR`), and
+ * `src/bindings` is changed only once the run has passed and the comparison is
+ * complete: a failed, empty or killed run leaves it exactly as it was, byte for
+ * byte. `check-bindings.test.mjs` holds that with a fake cargo that fails, dies,
+ * writes nothing, or finishes.
+ *
+ * ⚠ Cargo is spawned through `scripts/lib/cargo.mjs`: the wrapper `CARGO_WRAPPER`
+ * names (a shared machine's build-slot gate), or plain `cargo`.
  */
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 import { runCargo } from './lib/cargo.mjs';
@@ -52,28 +71,63 @@ const ROOT = resolve(
 
 const BINDINGS = join(ROOT, 'src', 'bindings');
 
-/** Every generated file, by name, with its contents. */
-function snapshot() {
-  if (!existsSync(BINDINGS)) return new Map();
+/**
+ * ⚠ **Every run's stage, by its process id**, under `target/`: build output, never committed,
+ * never formatted, never scanned, and on the tree's own drive.
+ */
+const STAGES = join(ROOT, 'target', 'bindings-stage');
+const STAGE = join(STAGES, String(process.pid));
+
+/**
+ * ⛔ **`TS_RS_EXPORT_DIR`, and where each `export_to` lands from it.** A crate's `export_to` is
+ * `../../../src/bindings/`, read from `crates/<name>/bindings`, and `src-tauri`'s is
+ * `../../src/bindings/`, read from `src-tauri/bindings`: one folder shallower, one `..` fewer.
+ * From one base for the whole run, the crates' bindings (and `wavelyne-score`'s `score.ts`,
+ * which climbs the same way) land in `<stage>/src/bindings`, and the app's one folder down, in
+ * `<stage>/crates/src/bindings`; they are put together before anything is compared.
+ */
+const EXPORT_BASE = join(STAGE, 'crates', 'crate', 'bindings');
+const GENERATED = join(STAGE, 'src', 'bindings');
+const GENERATED_BY_THE_APP = join(STAGE, 'crates', 'src', 'bindings');
+
+/** Every generated file in `dir`, by name, with its contents. */
+function snapshot(dir) {
+  if (!existsSync(dir)) return new Map();
   return new Map(
-    readdirSync(BINDINGS)
+    readdirSync(dir)
       .filter((name) => name.endsWith('.ts'))
       .sort((a, b) => a.localeCompare(b))
-      .map((name) => [name, readFileSync(join(BINDINGS, name), 'utf8')]),
+      .map((name) => [name, readFileSync(join(dir, name), 'utf8')]),
   );
 }
 
-const before = snapshot();
-
-/** Puts the snapshot back, for the paths that must not leave the tree emptier. */
-function restore(files) {
-  mkdirSync(BINDINGS, { recursive: true });
-  for (const [name, contents] of files) writeFileSync(join(BINDINGS, name), contents);
+/** Whether process `pid` is still running. */
+function running(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error?.code === 'EPERM';
+  }
 }
 
-// ⛔ Emptied, so `after` is what the Rust generated rather than what the Rust
-// generated *plus whatever was already there*. See the header.
-for (const name of before.keys()) rmSync(join(BINDINGS, name));
+// ⚠ A killed run cleans nothing up, so its stage is still here: swept by the next run, every
+// stage whose process is gone. Another run going on in this tree keeps its own.
+if (existsSync(STAGES)) {
+  for (const name of readdirSync(STAGES)) {
+    if (/^\d+$/.test(name) && Number(name) !== process.pid && running(Number(name))) continue;
+    rmSync(join(STAGES, name), { recursive: true, force: true });
+  }
+}
+
+const before = snapshot(BINDINGS);
+
+mkdirSync(EXPORT_BASE, { recursive: true });
+mkdirSync(GENERATED, { recursive: true });
+// ⚠ Every way out takes the stage with it (a kill excepted: the sweep above).
+process.on('exit', () => {
+  rmSync(STAGE, { recursive: true, force: true });
+});
 
 // ⚠ **`--lib --bins`, because that is where every `#[ts(export)]` is.** ts-rs
 // generates its `export_bindings_*` tests beside the type, and every exported
@@ -85,25 +139,42 @@ for (const name of before.keys()) rmSync(join(BINDINGS, name));
 // crosses the seam has no business there anyway.
 const exported = runCargo(['test', '--workspace', '--lib', '--bins', 'export_bindings'], {
   cwd: ROOT,
+  env: { ...process.env, TS_RS_EXPORT_DIR: EXPORT_BASE },
   stdio: 'inherit',
-}).status;
-if (exported !== 0) {
-  restore(before);
-  process.stderr.write('\n⛔ the ts-rs export tests failed — the bindings were not written.\n');
+});
+if (exported.status !== 0) {
+  const why = exported.error === undefined ? '' : ` (${exported.error.message})`;
+  process.stderr.write(
+    `\n⛔ the ts-rs export tests failed${why} — src/bindings was not touched.\n`,
+  );
   process.exit(1);
 }
 
-const after = snapshot();
+// The app's bindings, beside the crates'. ⚠ One name from both is two Rust types on one file (the
+// source scan below would name them): the gate stops here, the tree untouched.
+const twice = [];
+for (const name of existsSync(GENERATED_BY_THE_APP) ? readdirSync(GENERATED_BY_THE_APP) : []) {
+  if (existsSync(join(GENERATED, name))) twice.push(name);
+  else renameSync(join(GENERATED_BY_THE_APP, name), join(GENERATED, name));
+}
+if (twice.length > 0) {
+  process.stderr.write(
+    `\n⛔ written by both src-tauri and a crate: ${twice.join(', ')} — src/bindings was not touched.\n`,
+  );
+  process.exit(1);
+}
+
+const after = snapshot(GENERATED);
 
 // ⛔ An empty result is a failure, not a pass. If no type derives `TS` any more,
 // or `export_to` starts pointing somewhere else, every comparison below becomes
 // vacuous — two empty maps are equal — and the gate reports green for ever.
 if (after.size === 0) {
-  restore(before);
   process.stderr.write(
     '\n⛔ cargo test export_bindings produced no src/bindings/*.ts at all.\n' +
       '   Either nothing derives `TS` any more, or `export_to` points elsewhere.\n' +
-      '   A gate with nothing to check must never look like a pass.\n',
+      '   A gate with nothing to check must never look like a pass.\n' +
+      '   src/bindings was not touched.\n',
   );
   process.exit(1);
 }
@@ -118,8 +189,16 @@ for (const name of before.keys()) {
 }
 
 if (drift.length > 0) {
-  // ⚠ What is on disk now is exactly what the Rust generated: a stale file is
-  // already gone, and a changed or new one is already there to be committed.
+  // ⛔ **Only now, the run whole and the comparison done, is src/bindings changed** — to exactly
+  // what the Rust generated: a stale file deleted, a changed or new one written. ⚠ In place,
+  // rather than a folder renamed over it: a file that did not change is not touched (a dev
+  // server's watcher reloads only what moved), and Windows refuses to rename a folder an editor
+  // or a scanner holds open.
+  mkdirSync(BINDINGS, { recursive: true });
+  for (const name of before.keys()) if (!after.has(name)) rmSync(join(BINDINGS, name));
+  for (const [name, contents] of after) {
+    if (before.get(name) !== contents) writeFileSync(join(BINDINGS, name), contents);
+  }
   process.stderr.write(
     '\n⛔ THE BINDINGS ARE OUT OF DATE\n' +
       drift.map((line) => `  · ${line}\n`).join('') +
