@@ -188,6 +188,24 @@ describe('driveShippedApp — what the application is given', () => {
     },
     30_000,
   );
+  it('⛔ adds `browserArgs` after the debugger port, and nothing when given none (TASK-679B)', async () => {
+    const got = await launch({ browserArgs: ['--disable-renderer-backgrounding', '--x-y'] });
+    expect(got.env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS).toBe(
+      `--remote-debugging-port=${PORT} --disable-renderer-backgrounding --x-y`,
+    );
+    expect(launchPlan(PORT, { exe: 'x.exe' }, {}).env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS).toBe(
+      `--remote-debugging-port=${PORT}`,
+    );
+  }, 20_000);
+
+  it('refuses a browser argument that is not one switch', () => {
+    expect(() => launchPlan(PORT, { exe: 'x.exe', browserArgs: ['--a --b'] }, {})).toThrow(
+      /one switch/,
+    );
+    expect(() => launchPlan(PORT, { exe: 'x.exe', browserArgs: ['nope'] }, {})).toThrow(
+      /one switch/,
+    );
+  });
 });
 
 describe('driveShippedApp — an Wavelyne already open', () => {

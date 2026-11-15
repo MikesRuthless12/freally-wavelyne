@@ -38,6 +38,8 @@
     "icons:installer": "node scripts/make-installer-art.mjs",
     "probe:webview": "node scripts/probe-webview.mjs",
     "probe:consent": "node scripts/probe-consent.mjs",
+    "showcase": "node scripts/showcase.mjs",
+    "promo": "node scripts/promo.mjs",
     "check:denylist": "node scripts/check-denylist.mjs",
     "check:licences": "node scripts/check-licences.mjs",
     "check:names": "node scripts/check-product-names.mjs",
