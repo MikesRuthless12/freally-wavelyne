@@ -500,6 +500,12 @@ describe('⛔ the look’s stylesheet', () => {
   it('⛔ gives every card one height', () => {
     expect(css).toMatch(/\.wavelyne-device-card\s*\{[^}]*block-size:\s*var\(--device-card-h\)/);
   });
+
+  it('⛔ stands a card’s name and its preset’s line a step apart, in a head of one height', () => {
+    // The release window's overlap check (2026-11-15): flush, the two lines' glyphs crossed.
+    expect(css).toMatch(/\.wavelyne-device-titles\s*\{[^}]*gap:\s*var\(--space-1\)/);
+    expect(css).toMatch(/\.wavelyne-device-card-head\s*\{[^}]*min-block-size:\s*42px/);
+  });
 });
 
 /** A look card's knobs as the backend carries them (`CARD_CONTROLS`), at their defaults. */

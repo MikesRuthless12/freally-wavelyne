@@ -799,9 +799,11 @@
   content: none;
 }
 
+/* ⚠ Tall enough for the name and the preset's line under it (15.6 + 4 + 14.4 px, and the head's
+   own padding), so every card's head is one height and their pictures start on one line. */
 .wavelyne-device-card-head {
   box-sizing: border-box;
-  min-block-size: 38px;
+  min-block-size: 42px;
 }
 
 .wavelyne-device-card-head .wavelyne-device-name {
@@ -863,11 +865,14 @@
   margin-inline-start: 0;
 }
 
-/* ⛔ The card's name, and the preset it put on under it. */
+/* ⛔ The card's name, and the preset it put on under it. ⚠ A step apart: each line's glyphs reach
+   past its 1.2 line box, so two lines laid flush cross by a pixel and a half (the release
+   window's overlap check, 2026-11-15). */
 .wavelyne-device-titles {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  gap: var(--space-1);
   min-inline-size: 0;
 }
 
