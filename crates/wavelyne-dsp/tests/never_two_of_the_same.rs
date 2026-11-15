@@ -1284,6 +1284,18 @@ fn every_shared_piece_is_written_once() {
     let compressor = code(include_str!("../src/devices/dynamics/compressor.rs"));
     assert!(compressor.contains("crate::devices::multiband::"));
     assert!(compressor.contains("self.three_band.process("));
+
+    // ⛔ One tape engine: Wavelyne Room's tape loop re-records through Wavelyne Tape's machine
+    // and wanders on its transport.
+    let room = code(include_str!("../src/devices/space/room.rs"));
+    assert!(
+        room.contains("tape_machine::"),
+        "the room's tape is its own"
+    );
+    assert!(
+        !room.contains("fn saturate(") && !room.contains("Wobble"),
+        "the room's tape loop has a saturation or a wobble of its own again"
+    );
 }
 
 #[test]

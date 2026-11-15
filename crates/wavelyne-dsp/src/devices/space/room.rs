@@ -19,7 +19,8 @@ use super::chamber::{ChamberModel, CHAMBERS, MICS};
 use super::{room, FLAT_Q};
 use crate::delay::{AllPass, DelayLine};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS, READINGS};
-use crate::devices::{bound_feedback, Params, Smoothed, Wobble};
+use crate::devices::amp::tape_machine::{Machine, MachineDesign, TapeTrack, Track, Transport};
+use crate::devices::{bound_feedback, Params, Smoothed};
 use crate::fdn::{DecayBand, DecayShape, Fdn, DECAY_BANDS};
 use crate::filter::{butterworth_q, Band, Svf};
 use crate::level;
@@ -138,18 +139,27 @@ const YOUR_ROOM_REFERENCE_HZ: f64 = 1_000.0;
 /// ⛔⛔ **The tape echo before the chamber** — TASK-643.
 ///
 /// ▶ A tape's record-to-play gap as a pre-delay, and its repeats fed back
-/// through three loop filters, a drive and the transport's wobble, so a long
+/// through three loop filters, the tape and the transport's wobble, so a long
 /// feedback lengthens the room's tail without being heard as echoes.
 ///
-/// ⚠ **THE SEAM: one tape engine.** The rules have one tape path, built in
-/// `Wavelyne Tape` and shared with `Wavelyne Tape Echo` (M13's C2). Until it
-/// merges, this loop runs on what the crate already shares — the transport's
-/// [`Wobble`] and a level-compensated `tanh` — and [`TapeLoop::saturate`] and
-/// its wobble are the two calls the shared engine replaces.
+/// ⛔ **ONE TAPE ENGINE** (the integration follow-ups, 2026-11-14): every repeat
+/// is re-recorded through `Wavelyne Tape`'s machine (`devices::amp::tape_machine`,
+/// the loop `Wavelyne Tape`'s own echo runs) — its record side, the magnetised
+/// oxide and its playback head, Loop Drive the drive into it, the level given back
+/// after — and the read head wanders on the machine's own transport. Never a
+/// second tape model (`never_two_of_the_same`). ⚠ The owner's *"the new sound"*:
+/// a fed-back repeat now carries the tape's head bump, gap loss and oxide where it
+/// carried a `tanh`; with no feedback the loop sounds as it did.
 #[derive(Clone, Debug)]
 struct TapeLoop {
     /// The two sides' tape.
     lines: [DelayLine; CHANNELS],
+    /// ⛔ Each side's machine, ticked once a pass (a loop is shorter than a block).
+    tracks: [TapeTrack; CHANNELS],
+    /// The Loop Drive the machine was last solved for, in dB.
+    designed_for: Option<f64>,
+    /// …and that drive as the machine's amplitude, given back after it.
+    drive: f64,
     /// The loop's top cut: two sections per side, 24 dB/oct.
     high_cut: [[Svf; 2]; CHANNELS],
     /// The loop's bass cut, 12 dB/oct.
@@ -158,8 +168,8 @@ struct TapeLoop {
     bell: [Svf; CHANNELS],
     /// What came off the tape last, per side.
     last: [f64; CHANNELS],
-    /// The transport.
-    wobble: Wobble,
+    /// ⛔ The transport: the machine's wow and flutter.
+    transport: Transport,
     /// The amplitude movement's phase, in cycles.
     phase: f64,
 }
@@ -171,11 +181,14 @@ impl TapeLoop {
         let samples = (ECHO_LONGEST_S * 1.1 * sample_rate) as usize + 64;
         Self {
             lines: [DelayLine::new(samples), DelayLine::new(samples)],
+            tracks: core::array::from_fn(|_| TapeTrack::new(sample_rate, 1, false)),
+            designed_for: None,
+            drive: 1.0,
             high_cut: [[Svf::default(); 2]; CHANNELS],
             low_cut: [Svf::default(); CHANNELS],
             bell: [Svf::default(); CHANNELS],
             last: [0.0; CHANNELS],
-            wobble: Wobble::default(),
+            transport: Transport::default(),
             phase: 0.0,
         }
     }
@@ -195,18 +208,36 @@ impl TapeLoop {
             filter.reset();
         }
         self.last = [0.0; CHANNELS];
-        self.wobble.reset();
+        for track in &mut self.tracks {
+            track.reset();
+        }
+        self.transport.reset();
         self.phase = 0.0;
     }
 
-    /// ⛔ **The tape's drive**: level-compensated, so each pass saturates
-    /// again without the loop getting louder. ⚠ The seam — see the type.
-    fn saturate(sample: f64, drive: f64) -> f64 {
-        if drive <= 1.0 {
-            sample
-        } else {
-            (sample * drive).tanh() / drive
+    /// ⛔ **The machine solved for a Loop Drive** (in dB), once it moves: the
+    /// house machine (`Machine::default`, 15 ips, nominal bias, flat curves) hit
+    /// that hard.
+    fn design(&mut self, drive_db: f64, sample_rate: f64) {
+        if self.designed_for == Some(drive_db) {
+            return;
         }
+        self.designed_for = Some(drive_db);
+        let machine = Machine {
+            drive_db,
+            ..Machine::default()
+        };
+        let design = MachineDesign::new(&machine, Track::One, sample_rate);
+        for track in &mut self.tracks {
+            track.set_design(&design);
+        }
+        self.drive = design.drive();
+    }
+
+    /// ⛔ **One repeat re-recorded**: through `side`'s machine, the drive given
+    /// back, so each pass saturates again without the loop getting louder.
+    fn record(&mut self, side: usize, sample: f64) -> f64 {
+        self.tracks[side].tick(sample) / self.drive
     }
 }
 
@@ -223,8 +254,8 @@ struct EchoSettings {
     low_cut: bool,
     /// Whether the bell is.
     bell: bool,
-    /// The drive, as a gain.
-    drive: f64,
+    /// ⛔ The drive into the loop's machine, in dB.
+    drive_db: f64,
     /// The amplitude movement, `0 ..= 1`.
     amp_mod: f64,
     /// The pitch movement, in samples.
@@ -349,7 +380,7 @@ impl Room {
             high_cut: self.params.get(LOOP_HIGH_CUT) < 19_999.0,
             low_cut: self.params.get(LOOP_LOW_CUT) > 20.5,
             bell: self.params.get(LOOP_BELL) != 0.0,
-            drive: level::from_db(self.params.get(LOOP_DRIVE)),
+            drive_db: self.params.get(LOOP_DRIVE),
             amp_mod: self.params.get(AMP_MOD) / 100.0,
             pitch_mod: self.params.get(PITCH_MOD) / 100.0 * 0.002 * rate,
             rate: self.params.get(RATE),
@@ -663,6 +694,7 @@ impl Room {
                     .set(Band::high_pass(self.params.get(LOOP_LOW_CUT), FLAT_Q), rate);
                 tape.bell[side].set(Band::bell(3_500.0, 1.0, self.params.get(LOOP_BELL)), rate);
             }
+            tape.design(echo.drive_db, rate);
         }
         let room_eq = self.params.on(ROOM_EQ);
         if room_eq {
@@ -703,7 +735,8 @@ impl Room {
             let mut taped = [0.0_f64; CHANNELS];
             if echo_on {
                 tape.phase = (tape.phase + echo.rate / rate).fract();
-                let swing = tape.wobble.advance(1.0, 0.5, rate);
+                // ⚠ The machine's transport at its own rates: wow and half the flutter.
+                let swing = tape.transport.advance(1.0, 0.5, 1.0, 1.0, rate);
                 let amp = (echo.amp_mod * 0.5)
                     .mul_add(-(1.0 + (tape.phase * core::f64::consts::TAU).sin()), 1.0);
                 for side in 0..CHANNELS {
@@ -722,7 +755,7 @@ impl Room {
                     if echo.bell {
                         looped = tape.bell[side].process(looped);
                     }
-                    looped = TapeLoop::saturate(looped, echo.drive);
+                    looped = tape.record(side, looped);
                     // ⛔ Bounded: a loop past unity runs away at a level, never
                     // to infinity (`devices::bound_feedback`).
                     tape.lines[side]
@@ -1536,5 +1569,40 @@ mod tests {
                 param.id
             );
         }
+    }
+
+    #[test]
+    fn the_tape_loop_records_through_the_tape_machine() {
+        // ⛔ The integration follow-ups (2026-11-14; the owner: "the new
+        // sound"): every repeat of the chamber echo is re-recorded through
+        // `Wavelyne Tape`'s machine and read on its transport — the one tape
+        // engine. Pinned here: Your Room with the echo running, fed back, its
+        // loop driven, both modulations moving. (With no feedback the loop is
+        // as it was: the first pass never meets the machine.)
+        assert_unchanged(
+            "room",
+            &[
+                (ECHO, 1.0),
+                (ECHO_TIME, 60.0),
+                (ECHO_FEEDBACK, 70.0),
+                (LOOP_DRIVE, 9.0),
+                (PITCH_MOD, 40.0),
+                (AMP_MOD, 20.0),
+                (ECHO_BLEND, 60.0),
+            ],
+            (568.726_106_367_918_5, 615.080_658_058_528_9),
+            &[
+                -0.156_679_714_047_633_92,
+                -0.044_714_807_745_056_886,
+                -0.111_836_562_082_532_97,
+                -0.042_415_268_677_442_525,
+                0.032_392_577_207_780_694,
+                -0.008_884_849_653_083_636,
+                0.000_313_050_446_765_139_04,
+                -0.002_740_106_908_890_087_3,
+                -0.000_468_004_090_140_031_56,
+                0.000_213_187_485_255_532_28,
+            ],
+        );
     }
 }
