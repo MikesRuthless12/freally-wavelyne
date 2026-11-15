@@ -2092,6 +2092,16 @@ pub trait StockDevice: Send {
         false
     }
 
+    /// ⛔ **A face's per-band readings** — TASK-635: up to [`READINGS`] bands of a multiband
+    /// device, each the deepest gain its band took off in the last block, dB (0 or less;
+    /// `Wavelyne Limiter`'s multiband mode, for its face's gain-over-frequency picture). Copied
+    /// after a shown device's block beside [`Self::readings`]. ⚠ The default has none, and a
+    /// device answers `false` while its bands are off; ⛔ it writes into `out` and allocates
+    /// nothing.
+    fn band_readings(&self, _out: &mut [f32; READINGS]) -> bool {
+        false
+    }
+
     /// ⛔ **Hand this device a sample.** ⚠ **Called OFF the audio thread**, and
     /// that is not a convention — it is the contract.
     ///

@@ -83,6 +83,7 @@ export function ParamKnob({ param, onChange, testId, label, size }: ParamKnobPro
       onChange={(travel) => onChange(valueFromTravel(param, travel))}
       {...(size === undefined ? {} : { size })}
       testId={testId}
+      {...(size === undefined ? {} : { size })}
     />
   );
 }

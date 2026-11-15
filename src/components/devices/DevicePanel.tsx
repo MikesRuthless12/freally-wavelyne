@@ -36,7 +36,7 @@ import { bandsOf } from './bands';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
 import { EnvelopeEditor, type EnvelopeEditorProps } from './envelopes/EnvelopeEditor';
-import { OWN_CONTROLS } from './ownControls';
+import { OWN_CONTROLS, OWN_PICTURE } from './ownControls';
 import { ParamKnob } from './ParamKnob';
 import { SuggestionKey, type SuggestionKeyProps } from './Suggestion';
 
@@ -197,24 +197,27 @@ export function DevicePanel({
           where a device has a curve, the picture is the thing a producer looks
           at and the knobs are what they reach for afterwards. ⚠ A device with
           no curve draws nothing at all rather than an empty box — see
-          `DeviceCurve`. */}
-      <DeviceFace
-        face={panel.face}
-        name={panel.name}
-        curve={panel.curve}
-        reductionDb={panel.reductionDb}
-        correlation={panel.correlation}
-        transfer={panel.transfer}
-        bands={bandsOf(panel.params)}
-        onParam={onParam}
-        envelopes={panel.envelopes}
-        /* ⛔⛔ TASK-414: **drawn live while this panel is open** — the engine
+          `DeviceCurve`. ⛔ TASK-635: a device whose own face draws its picture
+          (`OWN_PICTURE`) is not drawn twice. */}
+      {OWN_PICTURE.has(panel.typeId) ? null : (
+        <DeviceFace
+          face={panel.face}
+          name={panel.name}
+          curve={panel.curve}
+          reductionDb={panel.reductionDb}
+          correlation={panel.correlation}
+          transfer={panel.transfer}
+          bands={bandsOf(panel.params)}
+          onParam={onParam}
+          envelopes={panel.envelopes}
+          /* ⛔⛔ TASK-414: **drawn live while this panel is open** — the engine
            copies this device's sound for as long as the face is mounted, and
            not a block longer. */
-        device={panel.id}
-        levels={panel.levels}
-        params={panel.params}
-      />
+          device={panel.id}
+          levels={panel.levels}
+          params={panel.params}
+        />
+      )}
       {/* ⛔⛔ **The envelopes to draw by hand, under their traces** — TASK-378,
           stage 2. ⚠ The face above is the runtime's run of them; this is
           where they are changed. */}

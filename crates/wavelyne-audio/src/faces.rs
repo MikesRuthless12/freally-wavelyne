@@ -43,9 +43,9 @@ use crate::rack::DeviceKey;
 
 /// ⛔ **How many faces can be drawn live at once**, across every window.
 ///
-/// ⚠ A memory decision: a slot is three signal rings of [`SIGNAL_SLOTS`] and
-/// four history rings of [`HISTORY_SLOTS`], about 224 KiB, so the bank is about
-/// 3.5 MiB, allocated once. A rack opens one panel at a time; sixteen is a panel
+/// ⚠ A memory decision: a slot is four signal rings of [`SIGNAL_SLOTS`] (the
+/// key's the fourth, TASK-635) and four history rings of [`HISTORY_SLOTS`],
+/// about 288 KiB, so the bank is about 4.5 MiB, allocated once. A rack opens one panel at a time; sixteen is a panel
 /// in every window with room to spare, and a face past them is reported as not
 /// shown (`faceview`'s `FULL`) rather than drawn from nothing.
 pub const MAX_SHOWN: usize = 16;
@@ -167,6 +167,15 @@ pub struct FaceSlot {
     /// The side of what came out. ⚠ Written before `output`, so a reader that
     /// can see a mid sample can see its side.
     side: SampleRing,
+    /// ⛔ TASK-635: **the mid of the side-chain key a keyed device heard** — only
+    /// on a keyed block, so it is read on its own count ([`Self::key_signal`]),
+    /// never aligned with the three above.
+    key: SampleRing,
+    /// Where the key began for the device it watches now.
+    key_from: AtomicU64,
+    /// ⚠ The output's count when the key was last pushed: a key that stopped
+    /// arriving is not drawn as though it still were.
+    key_at: AtomicU64,
     /// One entry a block, a ring a field. ⚠ Pushed in this order with
     /// `level_out` last, so its count is the end every other ring has reached.
     frames: SampleRing,
@@ -179,6 +188,10 @@ pub struct FaceSlot {
     /// any — the count written LAST, so a reader that sees it sees the values.
     readings: [AtomicU32; READINGS],
     readings_held: AtomicBool,
+    /// ⛔ TASK-635: the device's per-band readings (`StockDevice::band_readings`: a
+    /// multiband device's reduction band by band), `f32` bits, the flag last.
+    band_readings: [AtomicU32; READINGS],
+    band_readings_held: AtomicBool,
     /// The block's rate, `f32` bits.
     sample_rate: AtomicU32,
     /// The block's tempo, `f32` bits.
@@ -210,6 +223,9 @@ impl FaceSlot {
             input: SampleRing::new(SIGNAL_SLOTS),
             output: SampleRing::new(SIGNAL_SLOTS),
             side: SampleRing::new(SIGNAL_SLOTS),
+            key: SampleRing::new(SIGNAL_SLOTS),
+            key_from: AtomicU64::new(0),
+            key_at: AtomicU64::new(0),
             frames: SampleRing::new(HISTORY_SLOTS),
             level_in: SampleRing::new(HISTORY_SLOTS),
             reduction: SampleRing::new(HISTORY_SLOTS),
@@ -217,6 +233,8 @@ impl FaceSlot {
             correlation: AtomicU32::new(f32::NAN.to_bits()),
             readings: std::array::from_fn(|_| AtomicU32::new(0)),
             readings_held: AtomicBool::new(false),
+            band_readings: std::array::from_fn(|_| AtomicU32::new(0)),
+            band_readings_held: AtomicBool::new(false),
             sample_rate: AtomicU32::new(0),
             tempo: AtomicU32::new(0),
             meter: AtomicU32::new(0),
@@ -334,6 +352,54 @@ impl FaceSlot {
     pub fn readings(&self) -> Option<[f32; READINGS]> {
         self.readings_held.load(Ordering::Acquire).then(|| {
             std::array::from_fn(|at| f32::from_bits(self.readings[at].load(Ordering::Relaxed)))
+        })
+    }
+
+    /// ⛔ TASK-635: **the key a keyed device heard this block** — its mid into the key
+    /// ring. The audio thread, before the device's `process`: relaxed stores, nothing else.
+    /// ⚠ `key` is planar, `CHANNELS · frames`, as the rack hands it.
+    pub(crate) fn take_key(&self, key: &[f64]) {
+        let (left, right, _) = lanes_and_peak(key);
+        self.key.push_iter(mid(left, right));
+        self.key_at.store(self.output.written(), Ordering::Relaxed);
+    }
+
+    /// ⛔ TASK-635: **the newest stretch of the key** into `out`, oldest first — how many
+    /// were filled; zero for a device that heard no key in the last [`SIGNAL_SLOTS`] samples
+    /// of its output (a key that stopped is not drawn as though it still played).
+    pub fn key_signal(&self, out: &mut [f32]) -> usize {
+        let end = self.key.written();
+        let from = self.key_from.load(Ordering::Acquire);
+        let quiet_for = self
+            .output
+            .written()
+            .saturating_sub(self.key_at.load(Ordering::Relaxed));
+        #[allow(clippy::cast_possible_truncation)]
+        let held = end.saturating_sub(from).min(SIGNAL_SLOTS as u64) as usize;
+        if held == 0 || quiet_for > SIGNAL_SLOTS as u64 {
+            out.fill(0.0);
+            return 0;
+        }
+        let take = out.len().min(held);
+        let read = self.key.read_since(&mut out[..take], end - take as u64);
+        out[read.filled..].fill(0.0);
+        read.filled
+    }
+
+    /// ⛔ TASK-635: the device's per-band readings, after its block. The audio thread.
+    pub(crate) fn take_band_readings(&self, values: &[f32; READINGS]) {
+        for (slot, value) in self.band_readings.iter().zip(values) {
+            slot.store(value.to_bits(), Ordering::Relaxed);
+        }
+        self.band_readings_held.store(true, Ordering::Release);
+    }
+
+    /// The device's per-band readings from its last block, or `None` (a device with no bands,
+    /// or one whose bands are off).
+    #[must_use]
+    pub fn band_readings(&self) -> Option<[f32; READINGS]> {
+        self.band_readings_held.load(Ordering::Acquire).then(|| {
+            std::array::from_fn(|at| f32::from_bits(self.band_readings[at].load(Ordering::Relaxed)))
         })
     }
 
@@ -550,6 +616,10 @@ impl FaceBank {
                 .store(f32::NAN.to_bits(), Ordering::Relaxed);
             // ⚠ The last occupant's readings are never the new one's.
             slot.readings_held.store(false, Ordering::Relaxed);
+            slot.band_readings_held.store(false, Ordering::Relaxed);
+            // ⚠ Nor its key (TASK-635).
+            slot.key_from.store(slot.key.written(), Ordering::Relaxed);
+            slot.key_at.store(0, Ordering::Relaxed);
             // ⛔ Release: the words above are visible to whoever sees the kind.
             slot.kind.store(kind, Ordering::Release);
             changed = true;
@@ -767,6 +837,57 @@ mod tests {
         assert_eq!(face.history(read.cursor, &mut out).filled, 0);
         // ⛔ A cursor from another slot (past this one's end) is a first read.
         assert_eq!(face.history(read.cursor + 500, &mut out).filled, 1);
+    }
+
+    /// ⛔ TASK-635: **the key a keyed device heard reads back, and one that stopped does not** —
+    /// a face drawn after its key went quiet for a ring's length draws none; and a slot given to
+    /// another device keeps neither the last one's key nor its per-band readings.
+    #[test]
+    fn a_heard_key_reads_back_and_a_stopped_or_last_ones_does_not() {
+        let bank = FaceBank::new();
+        bank.show(&[device(1)]);
+        let context = Context::default();
+        let Some(face) = bank.face(device(1)) else {
+            panic!("a shown face found no slot");
+        };
+        let block = planar(&[0.5; 64], &[0.5; 64]);
+        let key = planar(&[0.25; 64], &[0.75; 64]);
+        face.take_key(&key);
+        let level = face.take_in(&block);
+        face.take_out(&block, level, None, None, &context);
+        face.take_band_readings(&[-3.0; READINGS]);
+        let mut heard = [0.0_f32; 32];
+        assert_eq!(face.key_signal(&mut heard), 32);
+        assert!(
+            heard.iter().all(|sample| (sample - 0.5).abs() < 1e-6),
+            "the key's mid"
+        );
+        assert_eq!(face.band_readings().map(|bands| bands[0]), Some(-3.0));
+        // The key stops; the output runs on past a whole ring.
+        for _ in 0..=SIGNAL_SLOTS / 64 {
+            let level = face.take_in(&block);
+            face.take_out(&block, level, None, None, &context);
+        }
+        assert_eq!(
+            face.key_signal(&mut heard),
+            0,
+            "a key that stopped is not drawn"
+        );
+        // Given to another device, the slot holds nothing of the last one's: every slot let go,
+        // then sixteen new faces, so one of them lands on it.
+        face.take_key(&key);
+        let keys: Vec<DeviceKey> = (10..10 + u8::try_from(MAX_SHOWN).unwrap_or(16))
+            .map(device)
+            .collect();
+        bank.show(&[]);
+        bank.show(&keys);
+        for key in keys {
+            let Some(next) = bank.face(key) else {
+                panic!("a face found no slot");
+            };
+            assert_eq!(next.key_signal(&mut heard), 0);
+            assert_eq!(next.band_readings(), None);
+        }
     }
 
     #[test]

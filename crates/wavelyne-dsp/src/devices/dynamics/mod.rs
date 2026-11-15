@@ -49,6 +49,8 @@ pub use compressor::face as compressor_face;
 pub(crate) use compressor::Compressor;
 pub(crate) use de_esser::DeEsser;
 pub(crate) use gate::Gate;
+/// ⛔ Where each of Wavelyne Limiter's live readings sits (TASK-635's face).
+pub use limiter::reading as limiter_reading;
 // ⛔ TASK-627: the one gate engine, which `Wavelyne Smart Gate` runs on too.
 #[cfg(test)]
 pub(crate) use gate::{expansion_db, SLOPES as GATE_SLOPE_NAMES, STYLES as GATE_STYLE_NAMES};

@@ -50,7 +50,9 @@ function param(over: Partial<PanelParam>): PanelParam {
 function panelOf(params: readonly PanelParam[]): DevicePanelView {
   return {
     id: 'device-1',
-    typeId: 'compressor',
+    // ⚠ Not one of the flagship faces' devices (`OWN_CONTROLS`): those draw their own controls,
+    // and this file is about the panel's generic grid (TASK-635).
+    typeId: 'ducker',
     name: 'Wavelyne Compressor',
     whatItIs: 'clean compressor, four modelled circuits',
     latencySamples: 0,
@@ -206,6 +208,6 @@ describe('the panel', () => {
         onParam={() => {}}
       />,
     );
-    expect(screen.getByTestId('device-panel-compressor')).toHaveAttribute('data-enabled', 'false');
+    expect(screen.getByTestId('device-panel-ducker')).toHaveAttribute('data-enabled', 'false');
   });
 });

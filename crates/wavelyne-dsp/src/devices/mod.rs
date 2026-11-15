@@ -59,6 +59,8 @@ mod echo_reverb;
 /// ⛔ The one gain computer — the strip's own compressor (TASK-423) is built on
 /// it too, so there is never a second knee.
 pub(crate) use dynamics::gain_reduction_db;
+/// ⛔ Where each of Wavelyne Limiter's live readings sits (TASK-635's face).
+pub use dynamics::limiter_reading;
 mod echo;
 /// ⛔ The echoes' kit: what `Wavelyne Tape Echo` and `Wavelyne Delay` share (TASK-642).
 mod echo_kit;

@@ -1527,3 +1527,38 @@ fn in_linear_phase_it_holds_the_ceiling_and_an_outside_key_stays_level_with_the_
         );
     }
 }
+
+/// ⛔ TASK-635: **each band's reduction reaches the face** — a loud 60 Hz tone under a quiet
+/// 8 kHz one takes its reduction in band 1 and leaves band 5 near unity; with the multiband mode
+/// off the device has no bands to report.
+#[test]
+fn the_face_reads_each_bands_reduction_and_none_while_the_bands_are_off() {
+    let frames = 24_000;
+    let low = sine(60.0, 2.0, frames, GATE_RATE);
+    let high = sine(8_000.0, 0.05, frames, GATE_RATE);
+    let input: Vec<f64> = low.iter().zip(&high).map(|(l, h)| l + h).collect();
+    let mut device = limiter(&[(MULTIBAND, 1.0), (CEILING, -1.0)]);
+    let _ = render(device.as_mut(), &input, 480);
+    let mut bands = [0.0_f32; READINGS];
+    assert!(
+        device.band_readings(&mut bands),
+        "the multiband mode reports its bands"
+    );
+    assert!(
+        bands[0] < -3.0,
+        "band 1 took {:.2} dB off a tone 6 dB over",
+        bands[0]
+    );
+    assert!(
+        bands[4] > bands[0] + 3.0,
+        "band 5 ({:.2} dB) should be spared next to band 1 ({:.2} dB)",
+        bands[4],
+        bands[0]
+    );
+    let mut wide = limiter(&[(CEILING, -1.0)]);
+    let _ = render(wide.as_mut(), &input, 480);
+    assert!(
+        !wide.band_readings(&mut bands),
+        "a wideband limiter has no bands to show"
+    );
+}

@@ -28,6 +28,9 @@
 mod face_readings;
 // ⛔⛔ The Final check window's commands — Phase M6, TASK-417–419, TASK-422.
 mod finalcheck;
+// ⛔⛔ The flagship faces' views and gestures — Wavelyne EQ, Resonance, Compressor, Bus
+// Compressor and Limiter, TASK-635.
+mod flagship;
 // ⛔⛔ Wavelyne Grain Layers — its layers' files, its budget, its embedding and presets, TASK-466.
 mod grain_layers;
 mod hosting;
@@ -14973,6 +14976,22 @@ fn main() {
             lowend_pair::sub_view,
             // ⛔ A shown device's own readings, for its face (TASK-635).
             face_readings::device_readings,
+            // ⛔ TASK-635: the flagship faces (Wavelyne EQ, Resonance, Compressor, Bus
+            // Compressor, Limiter).
+            flagship::eq_view,
+            flagship::eq_instances,
+            flagship::eq_add_band,
+            flagship::eq_sketch,
+            flagship::eq_match,
+            flagship::eq_grab,
+            flagship::eq_resonances,
+            flagship::compressor_view,
+            flagship::bus_compressor_view,
+            flagship::limiter_view,
+            flagship::resonance_view,
+            flagship::resonance_curve,
+            flagship::resonance_preview,
+            flagship::resonance_set_curve,
             // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
             storm::storm_view,
             storm::storm_set_map,

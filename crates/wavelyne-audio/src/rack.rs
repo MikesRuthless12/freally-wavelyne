@@ -498,6 +498,10 @@ impl Stock {
         };
         let face = faces.and_then(|bank| self.shown.face(bank, self.key));
         let level_in = face.map_or(0.0, |face| face.take_in(samples));
+        // ⛔ TASK-635: the key a keyed device hears, for its face's side-chain spectrum.
+        if let (Some(face), Some(key)) = (face, key) {
+            face.take_key(key);
+        }
         let mut block = Block::split(samples, context);
         match key {
             // ⚠ The key split the way `Block::split` splits the signal: the
@@ -523,6 +527,10 @@ impl Stock {
             let mut readings = [0.0f32; wavelyne_dsp::device::READINGS];
             if device.readings(&mut readings) {
                 face.take_readings(&readings);
+            }
+            // ⛔ TASK-635: and its per-band readings (Wavelyne Limiter's multiband reduction).
+            if device.band_readings(&mut readings) {
+                face.take_band_readings(&readings);
             }
         }
     }
