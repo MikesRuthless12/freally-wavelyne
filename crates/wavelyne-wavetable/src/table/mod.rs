@@ -104,7 +104,8 @@ pub fn level_for(rate: f64) -> Option<usize> {
 }
 
 /// ⛔ **The four-point, third-order Lagrange read** between `y0` and `y1` at `x` in `0 ..= 1`,
-/// with their neighbours `ym1` and `y2`.
+/// with their neighbours `ym1` and `y2` — the definition, in `f64`, that the read the voices make
+/// ([`lagrange4`], in `f32`) is held to (`the_read_is_the_lagrange_definition_in_single_precision`).
 ///
 /// ⚠ Chosen over a cubic Hermite by measurement: at eight times oversampled its images sit
 /// 15–20 dB lower for the same four reads.
@@ -117,6 +118,58 @@ pub fn lagrange(ym1: f64, y0: f64, y1: f64, y2: f64, x: f64) -> f64 {
     let c2 = 0.5 * (ym1 + y1) - y0;
     let c3 = (y2 - ym1) * SIXTH + 0.5 * (y0 - y1);
     ((c3 * x + c2) * x + c1) * x + y0
+}
+
+/// ⛔⛔ **[`lagrange`] as the voices read it: in single precision**, on the table's own `f32`
+/// samples (TASK-675).
+///
+/// ▶ **Why single precision.** The table is stored in `f32`, so its samples already carry a
+/// rounding of 2⁻²⁴ of full scale; working its four points in `f32` adds one of the same size
+/// (about −140 dBFS, under a 24-bit output's own floor), and halves the work: four copies' points
+/// fit one SSE register, where `f64` fits two. Measured, the read of TASK-675's 384 copies went
+/// from about 14 to 6 ns a copy (`osc::wavetable`'s four-copy read). The alias line (−90 dB,
+/// `a_saw_keeps_its_aliases_under_minus_ninety_db…`) is the table's lengths' and is unmoved.
+#[inline(always)]
+#[must_use]
+pub fn lagrange4(points: [f32; 4], x: f32) -> f32 {
+    const THIRD: f32 = 1.0 / 3.0;
+    const SIXTH: f32 = 1.0 / 6.0;
+    let [ym1, y0, y1, y2] = points;
+    let c1 = y1 - ym1 * THIRD - y0 * 0.5 - y2 * SIXTH;
+    let c2 = 0.5 * (ym1 + y1) - y0;
+    let c3 = (y2 - ym1) * SIXTH + 0.5 * (y0 - y1);
+    ((c3 * x + c2) * x + c1) * x + y0
+}
+
+/// `1.5 · 2⁵²`: a value under 2⁵¹ added to it is rounded to a whole number, which its bits then
+/// hold in their low end — the whole part of a read without a float-to-integer conversion (on
+/// baseline x86-64 a saturating one, a dozen instructions).
+const ROUND: f64 = 6_755_399_441_055_744.0;
+
+/// ⛔ **Where `x` (`0 ..= len`, `len` a power of two, `mask` = `len − 1`) falls**: the stored
+/// sample before it and how far past that sample it is (`0 ..= 1`).
+///
+/// ⚠ The whole part is `round(x − ½)` — `floor(x)`, except that an `x` exactly on a sample may be
+/// read as the end of the interval before it (fraction 1), the same point of the same curve. The
+/// mask keeps any index in the frame, so nothing can read past it.
+#[inline(always)]
+fn split(x: f64, mask: usize) -> (usize, f32) {
+    let x = x - 0.5;
+    let rounded = x + ROUND;
+    #[allow(clippy::cast_possible_truncation)]
+    let whole = (rounded.to_bits() as usize) & mask;
+    #[allow(clippy::cast_possible_truncation)]
+    let fraction = (x - (rounded - ROUND)) as f32 + 0.5;
+    (whole, fraction)
+}
+
+/// The four stored points from `whole` (guards included), or silence for a frame too short.
+#[inline(always)]
+fn points(frame: &[f32], whole: usize) -> [f32; 4] {
+    match frame.get(whole..whole + 4) {
+        Some(&[ym1, y0, y1, y2]) => [ym1, y0, y1, y2],
+        _ => [0.0; 4],
+    }
 }
 
 /// One mip level of every frame of a table.
@@ -257,9 +310,9 @@ impl Wavetable {
     /// value as reading both frames and crossfading, for half the arithmetic; one frame (or no
     /// mix) is read with no crossfade at all.
     ///
-    /// ⚠ **The hot path of the whole synth** — a call per unison copy per sample. A phase the
-    /// oscillators keep wrapped (`0 ..= 1`) is read with a truncation, not a `floor` (a call into
-    /// the C runtime on baseline x86-64), and no `mul_add` (the same).
+    /// ⚠ **The hot path of the whole synth** — a call per unison copy per sample (the plain path
+    /// reads four copies at once, [`read4`]). No `floor` and no `mul_add` (each a call into the C
+    /// runtime on baseline x86-64), and no float-to-integer conversion ([`split`]).
     #[inline]
     #[must_use]
     pub fn read(&self, level: usize, a: usize, b: usize, mix: f64, phase: f64) -> f64 {
@@ -282,12 +335,13 @@ impl Wavetable {
         let first = frame(a)?;
         let single = a == b || mix == 0.0 || !mix.is_finite();
         let second = if single { first } else { frame(b)? };
+        #[allow(clippy::cast_possible_truncation)]
         Some(View {
             a: first,
             b: second,
-            len: level.len,
+            mask: level.len - 1,
             scale: level.len as f64,
-            mix: if single { 0.0 } else { mix },
+            mix: if single { 0.0 } else { mix as f32 },
             single,
         })
     }
@@ -313,21 +367,20 @@ pub struct View<'a> {
     a: &'a [f32],
     /// The second.
     b: &'a [f32],
-    /// Samples per frame.
-    len: usize,
-    /// `len` as a float.
+    /// Samples per frame less one (every level's length is a power of two).
+    mask: usize,
+    /// Samples per frame, as a float.
     scale: f64,
     /// How far towards `b`.
-    mix: f64,
+    mix: f32,
     /// Whether only `a` is read.
     single: bool,
 }
 
 impl View<'_> {
-    /// ⛔⛔ **One sample at `phase` cycles** — the synth's hot path: a call per unison copy per
-    /// sample. A phase the oscillators keep wrapped (`0 ..= 1`) is read by truncation, not a
-    /// `floor` (a call into the C runtime on baseline x86-64), and with no `mul_add` (the same).
-    /// Never panics: a phase that is not a number reads 0.
+    /// ⛔⛔ **One sample at `phase` cycles** — the read every wavetable path makes, and the same
+    /// value as each lane of [`read4`] (the four-copy read the plain path makes; ⚠ a zero's sign
+    /// aside). Never panics: a phase that is not a number reads 0.
     #[inline]
     #[must_use]
     pub fn read(&self, phase: f64) -> f64 {
@@ -338,32 +391,67 @@ impl View<'_> {
         } else {
             return 0.0;
         };
-        let x = phase * self.scale;
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let whole = (x as usize).min(self.len - 1);
-        let fraction = x - whole as f64;
-        let Some(pa) = self.a.get(whole..whole + 4) else {
-            return 0.0;
-        };
-        if self.single {
-            return lagrange(
-                f64::from(pa[0]),
-                f64::from(pa[1]),
-                f64::from(pa[2]),
-                f64::from(pa[3]),
-                fraction,
-            );
-        }
-        let Some(pb) = self.b.get(whole..whole + 4) else {
-            return 0.0;
-        };
-        let mix = self.mix;
-        let point = |k: usize| {
-            let from = f64::from(pa[k]);
-            (f64::from(pb[k]) - from) * mix + from
-        };
-        lagrange(point(0), point(1), point(2), point(3), fraction)
+        f64::from(self.at(phase))
     }
+
+    /// ⛔ The read at a phase in `0 ..= 1`. ⚠ A single frame crossfaded with itself at no mix is
+    /// that frame (the sign of a zero aside), so a lane of [`read4`] may always crossfade.
+    #[inline(always)]
+    fn at(&self, phase: f64) -> f32 {
+        let (whole, fraction) = split(phase * self.scale, self.mask);
+        let first = points(self.a, whole);
+        if self.single {
+            return lagrange4(first, fraction);
+        }
+        lagrange4(crossfade(first, points(self.b, whole), self.mix), fraction)
+    }
+}
+
+impl View<'static> {
+    /// ⛔ A view of nothing: every read of it is silence (a level or frame a table does not
+    /// have, read as [`Wavetable::read`] reads it).
+    pub const SILENT: Self = Self {
+        a: &[],
+        b: &[],
+        mask: 0,
+        scale: 0.0,
+        mix: 0.0,
+        single: true,
+    };
+}
+
+/// `first` towards `second` by `mix`, point by point.
+#[inline(always)]
+fn crossfade(first: [f32; 4], second: [f32; 4], mix: f32) -> [f32; 4] {
+    [
+        (second[0] - first[0]) * mix + first[0],
+        (second[1] - first[1]) * mix + first[1],
+        (second[2] - first[2]) * mix + first[2],
+        (second[3] - first[3]) * mix + first[3],
+    ]
+}
+
+/// ⛔⛔ **Four copies read at once** (TASK-675): each lane `views[lane]` at `phases[lane]`
+/// (each in `0 ..= 1`), the same values as [`View::read`] lane by lane — four reads written
+/// side by side, so the compiler works their points and their curves in SSE registers, four
+/// lanes an instruction. ⚠ Every lane crossfades (a single frame against itself at no mix), so
+/// no lane branches.
+#[inline(always)]
+#[must_use]
+pub fn read4(views: &[View<'_>; 4], phases: &[f64; 4]) -> [f32; 4] {
+    let mut fractions = [0.0_f32; 4];
+    let mut lanes = [[0.0_f32; 4]; 4];
+    for (((view, phase), fraction), points4) in views
+        .iter()
+        .zip(phases)
+        .zip(&mut fractions)
+        .zip(&mut lanes)
+    {
+        let (whole, x) = split(phase * view.scale, view.mask);
+        *fraction = x;
+        *points4 = crossfade(points(view.a, whole), points(view.b, whole), view.mix);
+    }
+    std::array::from_fn(|lane| lagrange4(lanes[lane], fractions[lane]))
 }
 
 #[cfg(test)]
@@ -408,6 +496,120 @@ mod tests {
             let read = lagrange(cubic(-1.0), cubic(0.0), cubic(1.0), cubic(2.0), x);
             assert!((read - cubic(x)).abs() < 1e-12);
         }
+    }
+
+    /// A table of `frames` frames of seeded noise at every level, for reading.
+    fn noisy(frames: usize) -> Wavetable {
+        let mut table = Wavetable::empty(frames);
+        let mut seed = 0x2545_F491_4F6C_DD1D_u64;
+        for level in 0..LEVELS {
+            for frame in 0..frames {
+                let samples: Vec<f64> = (0..length(level))
+                    .map(|_| {
+                        seed ^= seed << 13;
+                        seed ^= seed >> 7;
+                        seed ^= seed << 17;
+                        #[allow(clippy::cast_precision_loss)]
+                        let unit = (seed >> 11) as f64 / (1_u64 << 53) as f64;
+                        2.0 * unit - 1.0
+                    })
+                    .collect();
+                table.store(level, frame, &samples);
+            }
+        }
+        table
+    }
+
+    /// ⛔ TASK-675: the read the voices make, in `f32`, is the four-point Lagrange's definition
+    /// (in `f64`, on the same stored points) to single precision — within 2⁻¹⁹ of full scale
+    /// (−114 dBFS: a handful of the stored samples' own roundings, 2⁻²⁴ each) — at every level,
+    /// between two frames and on one, across the whole cycle and on the stored samples themselves.
+    #[test]
+    fn the_read_is_the_lagrange_definition_in_single_precision() {
+        let table = noisy(3);
+        let mut worst = 0.0_f64;
+        for level in 0..LEVELS {
+            let stored = table.level(level).expect("a level");
+            let len = stored.len();
+            for (a, b, mix) in [(0, 1, 0.37), (1, 1, 0.0), (2, 1, 0.9)] {
+                let view = table.view(level, a, b, mix).expect("a view");
+                let point = |frame: usize, index: usize| {
+                    let start = frame * stored.stride;
+                    f64::from(stored.data[start + index])
+                };
+                #[allow(clippy::cast_precision_loss)]
+                for step in 0..=4 * len {
+                    // Quarter steps, so every stored sample is read exactly on it too.
+                    let x = step as f64 / 4.0;
+                    let phase = x / len as f64;
+                    if phase >= 1.0 {
+                        continue;
+                    }
+                    let whole = (x.floor() as usize).min(len - 1);
+                    let fraction = x - whole as f64;
+                    let mixed = |k: usize| {
+                        let from = point(a, whole + k);
+                        let to = if a == b || mix == 0.0 {
+                            from
+                        } else {
+                            point(b, whole + k)
+                        };
+                        (to - from) * mix + from
+                    };
+                    let want = lagrange(mixed(0), mixed(1), mixed(2), mixed(3), fraction);
+                    let read = view.read(phase);
+                    worst = worst.max((read - want).abs());
+                }
+            }
+        }
+        assert!(worst < 1.0 / f64::from(1 << 19), "{worst:e}");
+    }
+
+    /// ⛔ TASK-675: the four-copy read is the one-copy read, lane by lane — four different views
+    /// (levels, frames, mixes, one on a single frame) at many phases.
+    #[test]
+    fn four_copies_read_together_read_as_each_reads_alone() {
+        let table = noisy(4);
+        let views = [
+            table.view(0, 0, 1, 0.25).expect("a view"),
+            table.view(3, 2, 3, 0.8).expect("a view"),
+            table.view(5, 1, 1, 0.0).expect("a view"),
+            table.view(9, 3, 0, 0.5).expect("a view"),
+        ];
+        for step in 0..10_000_u32 {
+            let phases = [0.0, 0.31, 0.62, 0.93].map(|offset: f64| {
+                (offset + f64::from(step) * 0.000_173_1).fract()
+            });
+            let together = read4(&views, &phases);
+            for ((view, phase), read) in views.iter().zip(phases).zip(together) {
+                let alone = view.read(phase);
+                assert!(
+                    f64::from(read) == alone,
+                    "at {phase}: {read} against {alone}"
+                );
+            }
+        }
+    }
+
+    /// ⛔ Where a read falls: the sample before and how far past it, with no conversion — on a
+    /// sample (either side of it: the same point of the curve), between two, and at the ends.
+    #[test]
+    fn a_read_finds_the_sample_before_it_and_how_far_past() {
+        let mask = 1_023;
+        assert_eq!(split(0.0, mask), (0, 0.0));
+        assert_eq!(split(0.25, mask), (0, 0.25));
+        assert_eq!(split(5.75, mask), (5, 0.75));
+        let (whole, fraction) = split(7.0, mask);
+        assert!(
+            (whole, fraction) == (7, 0.0) || (whole, fraction) == (6, 1.0),
+            "{whole} {fraction}"
+        );
+        let (whole, fraction) = split(1_023.999, mask);
+        assert_eq!(whole, 1_023);
+        assert!((f64::from(fraction) - 0.999).abs() < 1e-6);
+        // ⚠ Anything outside the frame stays inside it: no read past its guards.
+        assert!(split(5_000.0, mask).0 <= mask);
+        assert!(split(-3.0, mask).0 <= mask);
     }
 
     #[test]

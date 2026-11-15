@@ -9,7 +9,8 @@
 
 use crate::halfband::Decimator;
 use crate::noise::Random;
-use crate::table::level_for;
+use crate::table::{level_for, read4, View};
+use crate::unison::Layout;
 use crate::warp::{self, Stage, Warp};
 use crate::{MAX_UNISON, TICK};
 
@@ -87,6 +88,100 @@ fn wrap(phase: f64) -> f64 {
     }
 }
 
+/// A phase into `0 ..= 1` before a four-copy read (which reads only there): a number outside it
+/// wrapped, anything not a number from the start.
+#[inline]
+fn inside(phase: f64) -> f64 {
+    if (0.0..1.0).contains(&phase) {
+        phase
+    } else if phase.is_finite() {
+        crate::warp::fraction(phase)
+    } else {
+        0.0
+    }
+}
+
+/// A silent copy's phase moved through the segment (above the Nyquist frequency, it reads
+/// nothing but keeps its place).
+fn advance(mut phase: f64, steps: &[f64], ratio: f64) -> f64 {
+    for step in steps {
+        phase = wrap(phase + step * ratio);
+    }
+    phase
+}
+
+/// ⛔ One copy of the plain path, read through `view_at(i)` at each sample `i` of the segment.
+fn read_one<'t>(
+    state: &mut Voice,
+    layout: &Layout,
+    copy: usize,
+    view_at: impl Fn(usize) -> View<'t>,
+    steps: &[f64],
+    left: &mut [f64],
+    right: &mut [f64],
+) {
+    let ratio = layout.ratio[copy];
+    let (gl, gr) = (layout.left[copy], layout.right[copy]);
+    let mut phase = state.phase[copy];
+    let mut y = 0.0;
+    for (i, ((step, l), r)) in steps
+        .iter()
+        .zip(left.iter_mut())
+        .zip(right.iter_mut())
+        .enumerate()
+    {
+        y = view_at(i).read(phase);
+        *l += y * gl;
+        *r += y * gr;
+        phase = wrap(phase + step * ratio);
+    }
+    state.phase[copy] = phase;
+    state.last[copy] = y;
+}
+
+/// ⛔⛔ **Four copies of the plain path read at once** ([`read4`], TASK-675), through
+/// `views_at(i)` at each sample `i`: the same values [`read_one`] makes for each, summed into
+/// each sample in the same order of copies.
+fn read_quad<'t>(
+    state: &mut Voice,
+    layout: &Layout,
+    copies: [usize; 4],
+    views_at: impl Fn(usize) -> [View<'t>; 4],
+    steps: &[f64],
+    left: &mut [f64],
+    right: &mut [f64],
+) {
+    let ratios = copies.map(|copy| layout.ratio[copy]);
+    let lefts = copies.map(|copy| layout.left[copy]);
+    let rights = copies.map(|copy| layout.right[copy]);
+    let mut phases = copies.map(|copy| inside(state.phase[copy]));
+    let mut y = [0.0_f32; 4];
+    for (i, ((step, l), r)) in steps
+        .iter()
+        .zip(left.iter_mut())
+        .zip(right.iter_mut())
+        .enumerate()
+    {
+        y = read4(&views_at(i), &phases);
+        for ((((value, gl), gr), phase), ratio) in y
+            .iter()
+            .zip(&lefts)
+            .zip(&rights)
+            .zip(&mut phases)
+            .zip(&ratios)
+        {
+            let value = f64::from(*value);
+            *l += value * gl;
+            *r += value * gr;
+            *phase = wrap(*phase + step * ratio);
+        }
+    }
+    for ((copy, phase), value) in copies.into_iter().zip(phases).zip(y) {
+        state.phase[copy] = phase;
+        state.last[copy] = f64::from(value);
+    }
+}
+
 /// The fastest the table is swept under `slot`, at either end of the TICK — never the
 /// segment's, so the level chosen is the same however the host cut the stream.
 fn slot_factor(slot: &WarpSlot, spread: f64) -> f64 {
@@ -155,47 +250,63 @@ impl OscKind for WavetableOsc {
             .max(frame.increment.at(TICK - 1).abs());
 
         if plain {
+            // ⛔ The fundamental's increments once a segment, for every copy (TASK-675): the
+            // values `Ramp::at` gives, so each copy's phase moves as it did read sample by sample.
+            let mut steps = [0.0_f64; TICK];
+            for (i, step) in steps.iter_mut().take(frames).enumerate() {
+                let increment = increments_at(i);
+                // ⚠ Never a step that is not a number: a phase it reached would stay one.
+                *step = if increment.is_finite() { increment } else { 0.0 };
+            }
+            let steps = &steps[..frames];
+            // ⚠ Every copy that reads is read four at once, the last few one by one, in the same
+            // order of copies — so every sample of `left` and `right` is summed copy by copy as it
+            // always was. A still position's views are taken once a segment; a moving one's, a
+            // sample at a time (the frames it falls between, and how far).
+            let mut lanes = [(0_usize, 0_usize); MAX_UNISON];
+            let mut count = 0;
             for copy in 0..layout.copies {
-                let ratio = layout.ratio[copy];
-                let (gl, gr) = (layout.left[copy], layout.right[copy]);
-                let shift = layout.position[copy];
-                let mut phase = state.phase[copy];
-                let level = level_for(first_rate * ratio);
-                let (a, b, mix) =
-                    table.frames_at((frame.position.at(offset) + shift).clamp(0.0, 1.0));
-                // ⚠ A still position reads one view for the whole segment.
-                let view = match level {
-                    Some(level) if !moving => table.view(level, a, b, mix),
-                    _ => None,
-                };
-                let mut y = 0.0;
-                match (level, view) {
-                    (_, Some(view)) => {
-                        for i in 0..frames {
-                            y = view.read(phase);
-                            left[i] += y * gl;
-                            right[i] += y * gr;
-                            phase = wrap(phase + increments_at(i) * ratio);
-                        }
-                    }
-                    (Some(level), None) => {
-                        for i in 0..frames {
-                            let (a, b, mix) = table
-                                .frames_at((frame.position.at(offset + i) + shift).clamp(0.0, 1.0));
-                            y = table.read(level, a, b, mix, phase);
-                            left[i] += y * gl;
-                            right[i] += y * gr;
-                            phase = wrap(phase + increments_at(i) * ratio);
-                        }
-                    }
-                    (None, None) => {
-                        for i in 0..frames {
-                            phase = wrap(phase + increments_at(i) * ratio);
-                        }
-                    }
+                if let Some(level) = level_for(first_rate * layout.ratio[copy]) {
+                    lanes[count] = (copy, level);
+                    count += 1;
+                } else {
+                    state.phase[copy] = advance(state.phase[copy], steps, layout.ratio[copy]);
+                    state.last[copy] = 0.0;
                 }
-                state.phase[copy] = phase;
-                state.last[copy] = y;
+            }
+            let start = frame.position.at(offset);
+            let view_at = |copy: usize, level: usize, i: usize| {
+                let position = if moving {
+                    frame.position.at(offset + i)
+                } else {
+                    start
+                };
+                let (a, b, mix) = table.frames_at((position + layout.position[copy]).clamp(0.0, 1.0));
+                table.view(level, a, b, mix).unwrap_or(View::SILENT)
+            };
+            let mut quads = lanes[..count].chunks_exact(4);
+            for quad in &mut quads {
+                let copies: [usize; 4] = std::array::from_fn(|lane| quad[lane].0);
+                let levels: [usize; 4] = std::array::from_fn(|lane| quad[lane].1);
+                let at = |i: usize| {
+                    let views: [View<'_>; 4] =
+                        std::array::from_fn(|lane| view_at(copies[lane], levels[lane], i));
+                    views
+                };
+                if moving {
+                    read_quad(state, layout, copies, at, steps, left, right);
+                } else {
+                    let views = at(0);
+                    read_quad(state, layout, copies, |_| views, steps, left, right);
+                }
+            }
+            for &(copy, level) in quads.remainder() {
+                if moving {
+                    read_one(state, layout, copy, |i| view_at(copy, level, i), steps, left, right);
+                } else {
+                    let view = view_at(copy, level, 0);
+                    read_one(state, layout, copy, |_| view, steps, left, right);
+                }
             }
             return;
         }
@@ -533,6 +644,69 @@ mod tests {
         );
         for (a, b) in plain.iter().zip(&warped) {
             assert!((a - b).abs() < 1e-12);
+        }
+    }
+
+    /// ⛔ TASK-675: the plain path reads its copies four at once (and the last few one by one);
+    /// the warped loop, at no amount, reads every copy alone. Sixteen copies and seven, detuned,
+    /// spread across the stereo field and a 32-frame table, its position still or moving, sound
+    /// the same either way.
+    #[test]
+    fn copies_read_four_at_once_sound_as_copies_read_one_by_one() {
+        let table = factory::make(4, &mut TestFourier).expect("a sweep");
+        let moving = Ramp {
+            origin: 0.2,
+            step: 0.003,
+        };
+        for (copies, position) in [(16, Ramp::hold(0.4)), (7, Ramp::hold(0.4)), (16, moving), (7, moving)] {
+            let layout = Layout::new(
+                &Settings {
+                    copies,
+                    detune: 0.4,
+                    blend: 0.8,
+                    width: 1.0,
+                    position_spread: 0.5,
+                    ..Settings::default()
+                },
+                &[0.0; MAX_UNISON],
+            );
+            let render = |warps: [WarpSlot; 2]| -> Vec<f64> {
+                let mut osc = fresh();
+                let mut out = Vec::new();
+                for _ in 0..100 {
+                    let (mut left, mut right) = (vec![0.0; TICK], vec![0.0; TICK]);
+                    let frame = OscFrame {
+                        rate: 48_000.0,
+                        offset: 0,
+                        increment: Ramp::hold(196.0 / 48_000.0),
+                        position,
+                        warps,
+                        sources: [&[], &[]],
+                        curves: [None, None],
+                        unison: &layout,
+                        factor: 1,
+                        table: Some(&table),
+                        controls: &[],
+                        held: true,
+                        tempo_bpm: 120.0,
+                    };
+                    osc.render(0, &frame, &mut left, &mut right);
+                    out.extend(left.iter().zip(&right).flat_map(|(l, r)| [*l, *r]));
+                }
+                out
+            };
+            let plain = render([WarpSlot::default(); 2]);
+            let one_by_one = render([
+                WarpSlot {
+                    warp: Warp::BendIn,
+                    amount: Ramp::hold(0.0),
+                },
+                WarpSlot::default(),
+            ]);
+            assert!(plain.iter().any(|x| x.abs() > 0.1), "{copies}: it sounds");
+            for (n, (a, b)) in plain.iter().zip(&one_by_one).enumerate() {
+                assert!((a - b).abs() < 1e-12, "{copies} copies, {n}: {a} {b}");
+            }
         }
     }
 
