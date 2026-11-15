@@ -18,7 +18,9 @@
 //!   (the discrete op-amp EQ): seven switched frequencies a band, ±12 dB in the hardware's
 //!   steps, proportional Q with boost and cut mirror images. *Proportional 3-Band*: five switched
 //!   frequencies a band and its fixed 50 Hz–15 kHz band-pass. *Class A*: the inductor EQ's
-//!   stepped low shelf, broad mid peak and fixed 12 kHz shelf, its stepped 18 dB/oct high-pass.
+//!   stepped low shelf, broad mid peak on six stepped centres from 360 Hz to 7.2 kHz (on either
+//!   mid row: the low mid's knob reaches the lower centres, the high mid's the upper) and fixed
+//!   12 kHz shelf, its stepped 18 dB/oct high-pass.
 //!   *Free*: every band anywhere, the outer bands a shelf, a resonant shelf or a bell with their
 //!   own Q. *Graphic*: ten octave bands with proportional width.
 //! - **The filters**: a high-pass at 6, 12, 18 or a resonant 24 dB/oct with an optional low
@@ -297,7 +299,8 @@ const THREE_BAND_HZ: [[f64; 5]; 3] = [
 const PROPORTIONAL_STEPS: [f64; 6] = [0.0, 2.0, 4.0, 6.0, 9.0, 12.0];
 /// The class-A inductor EQ's low shelf corners.
 const CLASS_A_LOW_HZ: [f64; 4] = [35.0, 60.0, 110.0, 220.0];
-/// Its mid peak's centres.
+/// Its mid peak's centres, on either mid row: the low mid's knob reaches the first three, the
+/// high mid's the last five.
 const CLASS_A_MID_HZ: [f64; 6] = [360.0, 700.0, 1_600.0, 3_200.0, 4_800.0, 7_200.0];
 /// Its fixed high shelf.
 const CLASS_A_HIGH_HZ: f64 = 12_000.0;
@@ -855,7 +858,10 @@ impl ChannelStrip {
                 out[4] = Some(Band::high_pass(50.0, FLAT_Q).coefficients(rate));
                 out[5] = Some(Band::low_pass(15_000.0, FLAT_Q).coefficients(rate));
             }
-            // Class A: the inductor EQ.
+            // Class A: the inductor EQ. ⛔ Its broad mid plays on either mid row, each knob
+            // stepped to the nearest of its six centres: the low mid's reaches 360 Hz to 1.6 kHz,
+            // the high mid's 700 Hz to 7.2 kHz. (Until 2026-11-15 it read the low mid alone, whose
+            // knob stops at 2 kHz, so 3.2, 4.8 and 7.2 kHz could not be had.)
             5 => {
                 if low != 0.0 {
                     put(
@@ -863,11 +869,13 @@ impl ChannelStrip {
                         Band::low_shelf(snap(&CLASS_A_LOW_HZ, low_hz), FLAT_Q, low),
                     );
                 }
-                if low_mid != 0.0 {
-                    put(
-                        1,
-                        Band::bell(snap(&CLASS_A_MID_HZ, self.low_mid_hz()), 0.7, low_mid),
-                    );
+                for (slot, gain, hz) in [
+                    (1, low_mid, self.low_mid_hz()),
+                    (2, high_mid, self.high_mid_hz()),
+                ] {
+                    if gain != 0.0 {
+                        put(slot, Band::bell(snap(&CLASS_A_MID_HZ, hz), 0.7, gain));
+                    }
                 }
                 if high != 0.0 {
                     put(3, Band::high_shelf(CLASS_A_HIGH_HZ, FLAT_Q, high));
@@ -2212,6 +2220,197 @@ mod tests {
             (HIGH_MID_RANGE, 1.0),
         ]);
         assert!((high.curve_db_at(6_000.0).expect("draws") - 6.0).abs() < 0.05);
+    }
+
+    /// Where a setting's drawn curve peaks, 200 Hz to 16 kHz on a 1/96-octave grid, and how high.
+    fn drawn_peak(controls: &[(usize, f64)]) -> (f64, f64) {
+        let mut device = strip(controls);
+        // ⚠ One block designs it, so every point is read from its own design, not a fresh one.
+        let quiet = [0.0; 64];
+        let _ = render_stereo(device.as_mut(), &quiet, &quiet, 64);
+        (0..=607)
+            .map(|k| {
+                let hz = 200.0 * 2f64.powf(f64::from(k) / 96.0);
+                (hz, device.curve_db_at(hz).expect("draws"))
+            })
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .expect("a grid")
+    }
+
+    /// ⛔⛔ **The class-A mid's six centres, each put on from the panel and played there.** The
+    /// presets' finding (2026-11-15): the family's mid read only the low mid's knob, which stops
+    /// at 2 kHz, so its 3.2, 4.8 and 7.2 kHz centres could not be had and six factory presets
+    /// settled for 1.6 kHz. Each of the panel's two mid rows is swept end to end, on both of its
+    /// range switches, with its gain up; every centre the drawn curve then peaks on is collected.
+    /// Each of the six must be among them, and the audio must peak there at the boost it was set.
+    ///
+    /// ⚠ **The tolerance, 1/24 octave (2.9 %).** The nearest two centres (3.2 and 4.8 kHz, 4.8 and
+    /// 7.2 kHz) are 0.585 octave apart, so a peak within 1/24 octave of one is seven times nearer
+    /// it than the point halfway to its neighbour: it cannot be the neighbour's. The played peak
+    /// is the vertex through the loudest three of seven tones a sixth of an octave apart. Its
+    /// error is about a hundredth of an octave: the correlation's leakage (about 0.01 dB at
+    /// 360 Hz) against the broad bell's fall of about 0.09 dB a sixth of an octave either side,
+    /// and the bilinear transform's lean at 7.2 kHz moves it by 0.003 octave.
+    #[test]
+    fn the_class_a_mid_reaches_each_of_its_six_centres_from_the_panel() {
+        const BOOST: f64 = 6.0;
+        let spec = registry::find("channel_strip").expect("in the roster");
+        let mut reached: Vec<(f64, Vec<(usize, f64)>)> = Vec::new();
+        for (gain, freq, range) in [
+            (LOW_MID_GAIN, LOW_MID_FREQ, LOW_MID_RANGE),
+            (HIGH_MID_GAIN, HIGH_MID_FREQ, HIGH_MID_RANGE),
+        ] {
+            let (low, high) = (spec.params[freq].min, spec.params[freq].max);
+            for switch in [0.0, 1.0] {
+                for step in 0..=48 {
+                    let hz = low * (high / low).powf(f64::from(step) / 48.0);
+                    let controls =
+                        vec![(EQ_FAMILY, 5.0), (gain, BOOST), (freq, hz), (range, switch)];
+                    let (peak_hz, peak_db) = drawn_peak(&controls);
+                    if peak_db > BOOST / 2.0 {
+                        reached.push((peak_hz, controls));
+                    }
+                }
+            }
+        }
+        let near = |a: f64, b: f64| (a / b).log2().abs() < 1.0 / 24.0;
+        let missing: Vec<f64> = CLASS_A_MID_HZ
+            .iter()
+            .copied()
+            .filter(|centre| !reached.iter().any(|(hz, _)| near(*hz, *centre)))
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "the class-A mid cannot be put on {missing:?} Hz from the panel"
+        );
+        for centre in CLASS_A_MID_HZ {
+            let (_, controls) = reached
+                .iter()
+                .find(|(hz, _)| near(*hz, centre))
+                .expect("reached");
+            let mut device = strip(controls);
+            let played: Vec<(i32, f64)> = (-3..=3)
+                .map(|k| {
+                    let hz = centre * 2f64.powf(f64::from(k) / 6.0);
+                    (k, measure_db_at(device.as_mut(), hz, GATE_RATE))
+                })
+                .collect();
+            let loudest = played
+                .iter()
+                .enumerate()
+                .max_by(|a, b| a.1 .1.total_cmp(&b.1 .1))
+                .map(|(at, _)| at)
+                .expect("seven tones");
+            assert!(
+                loudest > 0 && loudest < played.len() - 1,
+                "{centre} Hz: the audio is loudest at the edge of its tones, {played:?}"
+            );
+            let (a, b, c) = (
+                played[loudest - 1].1,
+                played[loudest].1,
+                played[loudest + 1].1,
+            );
+            let octaves = (f64::from(played[loudest].0) + 0.5 * (a - c) / (a - 2.0 * b + c)) / 6.0;
+            assert!(
+                octaves.abs() < 1.0 / 24.0,
+                "{centre} Hz: the audio peaks {octaves:+.4} octave from it"
+            );
+            let at = measure_db_at(device.as_mut(), centre, GATE_RATE);
+            assert!(
+                (at - BOOST).abs() < 0.1,
+                "{centre} Hz: it plays {at:.3} dB there, set {BOOST}"
+            );
+            let row = if controls[1].0 == LOW_MID_GAIN {
+                "low mid"
+            } else {
+                "high mid"
+            };
+            println!(
+                "{centre} Hz, on the {row} at {:.0} Hz: the audio peaks {octaves:+.4} octave from \
+                 it and plays {at:.3} dB there",
+                controls[2].1
+            );
+        }
+    }
+
+    /// ⛔⛔ **Every other family renders as it did before the class-A mid reached its upper
+    /// centres (2026-11-15)**, and the class-A family too wherever its high mid is at 0 dB, as
+    /// every setting saved before then has it. Each family renders the host signal at two
+    /// settings: every band set on its normal ranges, and every band set on its other ranges with
+    /// the split Q, the outer shapes and the console's seeded offsets. Pinned on the code before
+    /// the change, one digest a family.
+    ///
+    /// ⚠ **The digest is of each sample rounded to f32**: 24 bits, about 144 dB under the sample.
+    /// A last-bit difference between two platforms' maths libraries (Windows' and Linux's `sin`
+    /// and `powf` are not one library) cannot fail it; any change to a sound does.
+    #[test]
+    fn the_other_families_render_as_they_did_before_the_class_a_mid_moved() {
+        // ⛔ Rendered by the code before the change (453e3bcc), 2026-11-15.
+        const PINNED: [u64; 8] = [
+            0xca8e_0364_15eb_2761,
+            0x0f7d_aca0_7ff4_ea69,
+            0x5f4d_0833_a7fd_340b,
+            0x3b29_a89e_eb0c_351c,
+            0xedd8_94c8_af33_ed26,
+            0x1b7e_6445_4d90_3e5e,
+            0x791a_f8a8_011a_4fa9,
+            0x37c3_f812_7794_fcd3,
+        ];
+        let (left, right) = crate::testing::host_signal(6_000);
+        let mut digests = [0_u64; 8];
+        for (family, digest) in digests.iter_mut().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let family_value = family as f64;
+            let high_mid = if family == 5 { 0.0 } else { 3.5 };
+            *digest = 0xcbf2_9ce4_8422_2325;
+            for other_ranges in [0.0, 1.0] {
+                let controls = [
+                    (EQ_FAMILY, family_value),
+                    (HIGH_PASS, 60.0),
+                    (LOW_GAIN, 5.0),
+                    (LOW_FREQ, 120.0),
+                    (LOW_MID_GAIN, -4.0),
+                    (LOW_MID_FREQ, 500.0),
+                    (HIGH_MID_GAIN, high_mid),
+                    (HIGH_MID_FREQ, 3_000.0),
+                    (MID_Q, 1.3),
+                    (HIGH_GAIN, -2.5),
+                    (HIGH_FREQ, 9_000.0),
+                    (GRAPHIC + 2, 4.0),
+                    (GRAPHIC + 6, -3.0),
+                    (LOW_MID_RANGE, other_ranges),
+                    (HIGH_MID_RANGE, other_ranges),
+                    (SPLIT_Q, other_ranges),
+                    (HIGH_MID_Q, 2.2),
+                    (LOW_SHAPE, other_ranges),
+                    (HIGH_SHAPE, 2.0 * other_ranges),
+                    (OUTER_Q, 1.5),
+                    (CONSOLE, other_ranges),
+                    (CONSOLE_CHANNEL, 7.0),
+                ];
+                let mut device = strip(&controls);
+                let (l, r) = render_stereo(device.as_mut(), &left, &right, 480);
+                for sample in l.iter().chain(&r) {
+                    #[allow(clippy::cast_possible_truncation)]
+                    let bits = (*sample as f32).to_bits();
+                    for byte in bits.to_le_bytes() {
+                        *digest = (*digest ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
+                    }
+                }
+            }
+        }
+        let moved: Vec<String> = digests
+            .iter()
+            .zip(PINNED)
+            .enumerate()
+            .filter(|(_, (now, was))| **now != *was)
+            .map(|(family, (now, was))| format!("family {family}: {now:#018x}, was {was:#018x}"))
+            .collect();
+        assert!(
+            moved.is_empty(),
+            "a family's sound moved:\n{}",
+            moved.join("\n")
+        );
     }
 
     /// ⛔ **A section left out still sounds through the console**: with the console on and
