@@ -2563,19 +2563,31 @@ async function presetFlow(ctx, spec, { F, presetsId, face }) {
   const before = await readValues(ctx);
   let chosen = null;
   let how;
+  let after = before;
+  let refused = '';
+  // ⚠ A preset that is where the device already stands sets nothing: the next is tried, three at most.
+  const landed = () =>
+    pollFast(
+      () => readValues(ctx),
+      (now) => changedIds(before, now).length > 0,
+      4000,
+      150,
+    );
   if (pickerId !== null) {
     const element = ctx.page.getByTestId(pickerId).first();
     const tag = await element.evaluate((each) => each.tagName).catch(() => '');
-    if (tag === 'SELECT') {
-      const values = await element.evaluate((select) =>
-        [...select.options].filter((o) => !o.disabled).map((o) => o.value),
-      );
-      chosen = values.find((value) => value !== '' && value !== '0') ?? null;
-      if (chosen !== null) await element.selectOption(chosen);
-    } else {
-      const { values } = await dropdownOptions(ctx, element);
-      chosen = (values ?? []).find((value) => value !== '' && value !== '0') ?? null;
-      if (chosen !== null) await dropdownChoose(ctx, element, chosen);
+    const values =
+      tag === 'SELECT'
+        ? await element.evaluate((select) =>
+            [...select.options].filter((o) => !o.disabled).map((o) => o.value),
+          )
+        : ((await dropdownOptions(ctx, element)).values ?? []);
+    for (const value of values.filter((each) => each !== '' && each !== '0').slice(0, 3)) {
+      chosen = value;
+      if (tag === 'SELECT') await element.selectOption(value);
+      else await dropdownChoose(ctx, element, value);
+      after = await landed();
+      if (changedIds(before, after).length > 0) break;
     }
     how = `chosen on ${pickerId}`;
   } else {
@@ -2591,27 +2603,27 @@ async function presetFlow(ctx, spec, { F, presetsId, face }) {
         `its face has not landed; the generic panel draws no picker (${count} presets in its library)`,
       );
     }
-    chosen = String(Math.min(1, count - 1));
-    await invoke(ctx.win, 'factory_apply', {
-      track: ctx.track,
-      device: ctx.device,
-      index: Number(chosen),
-    });
+    for (let index = Math.min(1, count - 1); index < Math.min(count, 4); index += 1) {
+      chosen = String(index);
+      try {
+        await invoke(ctx.win, 'factory_apply', { track: ctx.track, device: ctx.device, index });
+      } catch (error) {
+        refused = message(error).slice(0, 160);
+        break;
+      }
+      after = await landed();
+      if (changedIds(before, after).length > 0) break;
+    }
     how = 'through the command behind a picker (`factory_apply`)';
   }
-  const after = await pollFast(
-    () => readValues(ctx),
-    (now) => changedIds(before, now).length > 0,
-    5000,
-    150,
-  );
   const changed = changedIds(before, after);
   const label = await undoLabel(ctx.win);
   check(
     `${F} @${presetsId}: a factory preset sets its controls (${how})`,
     chosen !== null && changed.length > 0,
-    `preset ${chosen ?? 'none'} of ${count}; ${changed.length} control(s) set; undo ${label}`,
+    `preset ${chosen ?? 'none'} of ${count}; ${changed.length} control(s) set; undo ${label}${refused ? `; refused: ${refused}` : ''}`,
   );
+  if (changed.length === 0) return;
   await pause(1100);
   await undo(ctx.win);
   const back = await pollFast(
