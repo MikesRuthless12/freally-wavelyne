@@ -1945,6 +1945,20 @@ pub trait StockDevice: Send {
     /// Read one control back. ⚠ The value the DSP is actually using — gate 8.
     fn param(&self, index: usize) -> f64;
 
+    /// ⛔ **May control `index` move on the audio thread?** — a clamp and a store, as an
+    /// effect's `set_param` is (`wavelyne-audio`'s `every_control_the_swap_may_move_allocates_nothing`
+    /// holds every one that answers yes to zero allocations).
+    ///
+    /// ⚠ **A control that answers no may allocate or free in `set_param`** — a quality switch
+    /// that builds the memory only its choice needs (TASK-679D's RAM rule: Wavelyne Limiter's
+    /// Crossover Phase builds its linear-phase bank only when Linear is chosen). The graph never
+    /// moves it on a running device: a change builds the device fresh, off the audio thread,
+    /// exactly as an instrument whose controls changed is built. The default: every control
+    /// moves live.
+    fn param_is_realtime(&self, _index: usize) -> bool {
+        true
+    }
+
     /// ⛔⛔ **Put every smoothed control where its control IS, now.**
     ///
     /// ▶ **CRD16.** `prepare` jumps a device's smoothers to the controls as

@@ -500,6 +500,87 @@ impl Svf {
     }
 }
 
+/// ⛔⛔ **[`Svf`], held for a filter that runs many sections a sample and seldom moves** —
+/// TASK-636, `crate::crossover`'s trees: at six bands and 48 dB/oct a tree is 55 sections a
+/// channel a sample, and a multiband runs up to three of them, oversampled.
+///
+/// ▶ The same state variable filter (Simper's), with its reciprocal worked out when it is pointed
+/// rather than every sample (`Svf` keeps it per sample to stay small: twelve copies an EQ) and its
+/// arithmetic written as multiplies and adds — on this target `mul_add` is a call into the C
+/// runtime, seven of them a section a sample. The same filter to rounding
+/// (`a_held_svf_is_the_svf_to_rounding`); the same coefficients to the bit.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct HeldSvf {
+    /// `1/(g·(g+k)+1)`, and it times `g` and `g²`.
+    a1: f64,
+    a2: f64,
+    a3: f64,
+    /// The damping, for the high tap.
+    k: f64,
+    /// The output mix: the input, the band-pass and the low-pass.
+    m0: f64,
+    m1: f64,
+    m2: f64,
+    /// The integrators.
+    ic1: f64,
+    ic2: f64,
+}
+
+impl HeldSvf {
+    /// Point it at `band`. ⚠ **The state is kept**, as [`Svf::set`] keeps it.
+    pub fn set(&mut self, band: Band, sample_rate: f64) {
+        self.set_coefficients(band.coefficients(sample_rate));
+    }
+
+    /// Point it at coefficients worked out elsewhere — the reciprocal taken here, as
+    /// [`Svf::process`] takes it, to the bit.
+    pub fn set_coefficients(&mut self, coefficients: Coefficients) {
+        let Coefficients { g, k, m0, m1, m2 } = coefficients;
+        self.a1 = 1.0 / g.mul_add(g + k, 1.0);
+        self.a2 = g * self.a1;
+        self.a3 = g * self.a2;
+        self.k = k;
+        self.m0 = m0;
+        self.m1 = m1;
+        self.m2 = m2;
+    }
+
+    /// Empty the integrators.
+    pub fn reset(&mut self) {
+        self.ic1 = 0.0;
+        self.ic2 = 0.0;
+    }
+
+    /// The band-pass and low-pass states for `input`, the integrators moved on.
+    #[inline]
+    fn step(&mut self, input: f64) -> (f64, f64) {
+        let v3 = input - self.ic2;
+        let v1 = self.a1 * self.ic1 + self.a2 * v3;
+        let v2 = self.a3 * v3 + (self.a2 * self.ic1 + self.ic2);
+        self.ic1 = flush_denormal(2.0 * v1 - self.ic1);
+        self.ic2 = flush_denormal(2.0 * v2 - self.ic2);
+        (v1, v2)
+    }
+
+    /// One sample through, its mode's mix.
+    #[inline]
+    pub fn process(&mut self, input: f64) -> f64 {
+        let (v1, v2) = self.step(input);
+        self.m2 * v2 + (self.m0 * input + self.m1 * v1)
+    }
+
+    /// The three taps at once — see [`Svf::process_taps`].
+    #[inline]
+    pub fn process_taps(&mut self, input: f64) -> Taps {
+        let (v1, v2) = self.step(input);
+        Taps {
+            low: v2,
+            band: v1,
+            high: (input - self.k * v1) - v2,
+        }
+    }
+}
+
 /// The three outputs a state variable filter has at once.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Taps {
@@ -1320,6 +1401,43 @@ mod tests {
         }
         let magnitude = real.hypot(imag) / energy.max(1e-30);
         20.0 * magnitude.log10()
+    }
+
+    #[test]
+    fn a_held_svf_is_the_svf_to_rounding() {
+        // ⛔ TASK-636: `HeldSvf` is `Svf` with its reciprocal held and its arithmetic plain —
+        // the same filter, every mode and tap, to a few units in the last place.
+        let mut seed = 0x2545_f491_u32;
+        let mut noise = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            f64::from(seed) / f64::from(u32::MAX) - 0.5
+        };
+        let input: Vec<f64> = (0..48_000).map(|_| noise()).collect();
+        for band in [
+            Band::low_pass(40.0, 0.54),
+            Band::high_pass(9_000.0, 1.31),
+            Band::low_pass(16_000.0, core::f64::consts::FRAC_1_SQRT_2),
+            Band::bell(1_000.0, 4.0, 9.0),
+            Band::low_shelf(120.0, 0.7, -6.0),
+        ] {
+            let mut plain = Svf::new(band, RATE);
+            let mut held = HeldSvf::default();
+            held.set(band, RATE);
+            let mut taps = Svf::new(band, RATE);
+            let mut held_taps = HeldSvf::default();
+            held_taps.set(band, RATE);
+            let mut worst = 0.0_f64;
+            for x in &input {
+                worst = worst.max((plain.process(*x) - held.process(*x)).abs());
+                let (a, b) = (taps.process_taps(*x), held_taps.process_taps(*x));
+                for (p, q) in [(a.low, b.low), (a.band, b.band), (a.high, b.high)] {
+                    worst = worst.max((p - q).abs());
+                }
+            }
+            assert!(worst < 1e-12, "{band:?}: {worst:e} apart");
+        }
     }
 
     #[test]

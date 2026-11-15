@@ -59,6 +59,23 @@ const PER_EXTRA: usize = 17;
 /// no floor is a noise amplifier: the quietest thing in the band would get the most gain.
 const UPWARD_RANGE_DB: f64 = 40.0;
 
+/// `ln(10) / 20`: a gain in decibels to the exponent of its amplitude.
+const DB_TO_LN: f64 = core::f64::consts::LN_10 / 20.0;
+
+/// ⛔ TASK-636: **a band's gain from decibels, every sample of every band** — `level::from_db`'s
+/// amplitude through `exp` rather than `powf` (the dearer call, twelve a sample at six unlinked
+/// bands, four times that at 4x): the same to a few units in the last place, exactly one at 0 dB
+/// and nothing at silence.
+fn gain_of_db(db: f64) -> f64 {
+    if db == 0.0 {
+        1.0
+    } else if db <= level::SILENCE_DB {
+        0.0
+    } else {
+        (db * DB_TO_LN).exp()
+    }
+}
+
 /// ⛔ **The smallest ratio between two corners.** Corners that would cross are clamped rather than
 /// refused: a producer dragging one past another feels it stop.
 const MIN_SPREAD: f64 = 1.05;
@@ -713,6 +730,24 @@ impl Engine {
         self.prepare_with(sample_rate, max_block, false);
     }
 
+    /// ⛔⛔ **The linear phase's frames built or let go** — TASK-679D's RAM rule: about 3 MB at
+    /// 48 kHz, held by every Wavelyne Multiband whatever its Crossover Phase. Prepared again, with
+    /// them or without, only when that changes (every buffer emptied, as a fresh one). ⚠ Allocates:
+    /// off the audio thread only — Wavelyne Multiband's `set_param` for Crossover Phase, which
+    /// `StockDevice::param_is_realtime` keeps off it.
+    pub(crate) fn provision_linear(&mut self, linear: bool) {
+        if self.max_block == 0 || self.core.linear_ready == linear {
+            return;
+        }
+        self.prepare_with(self.base_rate, self.max_block, linear);
+    }
+
+    /// Whether the linear phase's frames are built ([`Self::provision_linear`]): without them a
+    /// config asking for linear phase runs minimum phase, and its latency is minimum phase's.
+    pub(crate) const fn linear_ready(&self) -> bool {
+        self.core.linear_ready
+    }
+
     /// Both preparations.
     fn prepare_with(&mut self, sample_rate: f64, max_block: usize, linear: bool) {
         let rate = crate::devices::usable_rate(sample_rate);
@@ -1276,9 +1311,8 @@ impl Core {
             let split_now = config.phase == Phase::Minimum
                 || (config.phase == Phase::Adaptive && plan.singling);
             if split_now {
-                for channel in 0..CHANNELS {
-                    self.audio_tree[channel].split(xa[channel], &mut audio[channel]);
-                }
+                // ⛔ TASK-636: both channels' trees side by side.
+                Tree::split_pair(&mut self.audio_tree, xa, &mut audio);
             } else if linear {
                 // ⚠ Both channels ride one transform (`BandFrames`).
                 let mut out = [[0.0; MAX_BANDS]; CHANNELS];
@@ -1308,17 +1342,13 @@ impl Core {
                 if config.phase == Phase::Minimum && lookahead == 0 {
                     heard_split = audio;
                 } else {
-                    for channel in 0..CHANNELS {
-                        self.det_tree[channel].split(dx[channel], &mut heard_split[channel]);
-                    }
+                    Tree::split_pair(&mut self.det_tree, dx, &mut heard_split);
                 }
             }
             let mut keyed_split = [[0.0; MAX_BANDS]; CHANNELS];
             if plan.key_tree {
                 let source = dk.unwrap_or(dx);
-                for channel in 0..CHANNELS {
-                    self.key_tree[channel].split(source[channel], &mut keyed_split[channel]);
-                }
+                Tree::split_pair(&mut self.key_tree, source, &mut keyed_split);
             }
 
             // ── Each band's detector and gain ──
@@ -1389,7 +1419,7 @@ impl Core {
                     if gain_db.abs() > deepest.abs() {
                         deepest = gain_db;
                     }
-                    gains[slot][lane] = level::from_db(gain_db) * trims[slot];
+                    gains[slot][lane] = gain_of_db(gain_db) * trims[slot];
                     if band.lanes == Lanes::Stereo && band.link >= 1.0 {
                         gains[slot][1] = gains[slot][0];
                         break;
@@ -1754,7 +1784,13 @@ impl StockDevice for Multiband {
 
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         let config = self.config();
-        self.engine.prepare(sample_rate, max_block);
+        // ⛔ TASK-679D: the linear phase's frames only when Crossover Phase is Linear.
+        if config.phase == Phase::Linear {
+            self.engine.prepare(sample_rate, max_block);
+        } else {
+            self.engine
+                .prepare_without_linear_phase(sample_rate, max_block);
+        }
         self.engine.configure(&config);
         self.engine.settle();
     }
@@ -1767,6 +1803,19 @@ impl StockDevice for Multiband {
 
     fn set_param(&mut self, index: usize, value: f64) {
         self.params.set(index, value);
+        if index == multiband_device::PHASE {
+            // ⚠ Off the audio thread only (`param_is_realtime`): it builds or lets go frames.
+            let config = self.config();
+            self.engine.provision_linear(config.phase == Phase::Linear);
+            self.engine.configure(&config);
+            self.engine.settle();
+        }
+    }
+
+    fn param_is_realtime(&self, index: usize) -> bool {
+        // ⛔ TASK-679D: Crossover Phase builds or lets go the linear phase's frames, so the graph
+        // moves it by building the multiband fresh, off the audio thread.
+        index != multiband_device::PHASE
     }
 
     fn param(&self, index: usize) -> f64 {
@@ -1775,8 +1824,11 @@ impl StockDevice for Multiband {
 
     fn latency_samples(&self) -> u32 {
         // ⛔ What the controls ask for, from the controls — so the graph is told before a block
-        // has run. The rate is the one prepared.
-        let config = self.config();
+        // has run. The rate is the one prepared. ⚠ Linear phase only with its frames built.
+        let mut config = self.config();
+        if config.phase == Phase::Linear && !self.engine.linear_ready() {
+            config.phase = Phase::Minimum;
+        }
         u32::try_from(config.latency_at(self.engine.base_rate)).unwrap_or(u32::MAX)
     }
 
@@ -2749,5 +2801,21 @@ mod tests {
                 100.0 * spent / seconds
             );
         }
+    }
+
+    #[test]
+    fn only_crossover_phase_is_kept_off_the_audio_thread() {
+        // ⛔ TASK-679D: the one control that builds or lets go the linear phase's frames answers
+        // no to `param_is_realtime` (the graph builds the multiband fresh when it moves).
+        let device = multiband();
+        let kept: Vec<&str> = device
+            .spec()
+            .params
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| !device.param_is_realtime(*index))
+            .map(|(_, param)| param.id)
+            .collect();
+        assert_eq!(kept, ["crossover_phase"]);
     }
 }

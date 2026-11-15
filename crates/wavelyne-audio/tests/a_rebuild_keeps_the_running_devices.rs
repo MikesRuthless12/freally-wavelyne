@@ -588,3 +588,71 @@ fn a_fingerprint_tells_two_blocks_apart_and_the_empty_one_is_nothing() {
     assert_ne!(state_print(b"drawn"), state_print(b"redrawn"));
     assert_eq!(state_print(b"drawn"), state_print(b"drawn"));
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TASK-679D — a control kept off the audio thread (`StockDevice::param_is_realtime`)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Wavelyne Limiter` in its multiband mode, its split in `phase` (0 Minimum, 1 Linear).
+fn multiband_limiter(phase: f64) -> ChainSlot {
+    let Some(spec) = wavelyne_dsp::registry::find("limiter") else {
+        panic!("the limiter is not on the roster");
+    };
+    let mut params: Vec<f64> = spec.params.iter().map(|param| param.default).collect();
+    for (id, value) in [("multiband", 1.0), ("crossover_phase", phase)] {
+        let Some(index) = spec.index_of(id) else {
+            panic!("the limiter has no {id}");
+        };
+        params[index] = value;
+    }
+    StockSlot {
+        type_id: "limiter".to_owned(),
+        params,
+        state: Vec::new(),
+        samples: Vec::new(),
+        key: Some(LIMITER),
+    }
+    .into()
+}
+
+#[test]
+fn a_switch_that_builds_memory_builds_the_device_fresh_off_the_audio_thread() {
+    // ⛔⛔ TASK-679D. Wavelyne Limiter holds its linear-phase bank (about 0.75 MB) only while
+    // Crossover Phase is Linear, so building or letting it go must never happen on the audio
+    // thread: the control answers no to `param_is_realtime`, and the plan that moves it builds
+    // the limiter fresh rather than carrying it. ⚠ Red before: the limiter was carried, Linear
+    // was switched on by the swap, and the compensation caught up a plan late.
+    let mut rig = Rig::new(vec![multiband_limiter(0.0)]);
+    let _ = rig.render(&vec![0.0; 2 * FRAMES]);
+    let before = rig
+        .audio
+        .current()
+        .map_or(0, |plan| plan.total_delay_frames());
+    for (phase, frame) in [(1.0, 4_096), (0.0, 0)] {
+        let wet = rig.wet;
+        rig.strip(wet).chain = vec![multiband_limiter(phase)];
+        rig.publish();
+        let _ = rig.render(&vec![0.0; FRAMES]);
+        assert!(
+            !rig.scheduler.latency_moved(),
+            "⛔ Crossover Phase {phase}: the limiter was carried and the control moved on the \
+             audio thread"
+        );
+        let now = rig
+            .audio
+            .current()
+            .map_or(0, |plan| plan.total_delay_frames());
+        // ⚠ The plan's total is every compensation line's delay times its two channels: the
+        // frame is in it once per line, on the first plan that asks for it.
+        let added = now.checked_sub(before).unwrap_or(u64::MAX);
+        assert!(
+            if frame == 0 {
+                added == 0
+            } else {
+                added > 0 && added.is_multiple_of(2 * frame)
+            },
+            "Crossover Phase {phase}: the compensation moved by {added}, not by the fresh \
+             limiter's frame ({frame}) on each line"
+        );
+    }
+}

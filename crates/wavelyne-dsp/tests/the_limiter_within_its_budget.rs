@@ -87,6 +87,30 @@ const MULTIBAND_HEAVIEST: &[(&str, f64)] = &[
     ("noise_shaping", 3.0),
 ];
 
+/// ⛔ The multiband mode with its split in **linear phase** (the follow-ups' Crossover Phase,
+/// TASK-636): the same as [`MULTIBAND_HEAVIEST`], each frame analysed once and every band
+/// resynthesised from it.
+const MULTIBAND_LINEAR_HEAVIEST: &[(&str, f64)] = &[
+    ("multiband", 1.0),
+    ("crossover_phase", 1.0),
+    ("character", 6.0),
+    ("oversample", 5.0),
+    ("lookahead", 10.0),
+    ("gain", 12.0),
+    ("separation", 50.0),
+    ("band1_priority", 3.0),
+    ("band2_priority", -3.0),
+    ("band3_gain", 2.0),
+    ("band4_priority", 6.0),
+    ("priority_link", 1.0),
+    ("transient_link", 50.0),
+    ("release_link", 50.0),
+    ("dc_filter", 1.0),
+    ("bit_depth", 5.0),
+    ("dither", 1.0),
+    ("noise_shaping", 3.0),
+];
+
 /// Mean and slowest time per block over `BLOCKS`, each block its least over [`PASSES`] passes,
 /// each pass a fresh device warmed for 32 blocks first.
 fn timed(set: &[(&str, f64)]) -> (Duration, Duration) {
@@ -148,6 +172,10 @@ fn the_limiter_runs_within_its_budget_at_its_heaviest() {
             "Wavelyne Limiter multiband (five 32× bands, half separation, priorities, guard, dither)",
             MULTIBAND_HEAVIEST,
         ),
+        (
+            "Wavelyne Limiter multiband, linear phase (five 32× bands, a 4,096 frame, guard, dither)",
+            MULTIBAND_LINEAR_HEAVIEST,
+        ),
     ] {
         let (mean, slowest) = timed(set);
         let share = mean.as_secs_f64() / period.as_secs_f64() * 100.0;
@@ -185,4 +213,8 @@ fn the_limiter_reports_its_latency_per_mode() {
     assert_eq!(multiband, 480 + 48);
     assert_eq!(built(WIDEBAND_HEAVIEST).latency_samples(), 480 + 48);
     assert_eq!(built(MULTIBAND_HEAVIEST).latency_samples(), 480 + 48);
+    assert_eq!(
+        built(MULTIBAND_LINEAR_HEAVIEST).latency_samples(),
+        480 + 48 + 4_096
+    );
 }

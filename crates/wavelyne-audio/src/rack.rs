@@ -163,6 +163,9 @@ pub(crate) struct Carried {
     state_print: u64,
     /// Whether its controls may be moved on the audio thread.
     live_params: bool,
+    /// ⛔ TASK-679D: the controls that never move on the audio thread
+    /// ([`StockDevice::param_is_realtime`]) — see [`Stock::fixed`].
+    fixed: Arc<[usize]>,
     /// ⛔ TASK-416: whether it has a side-chain input — see [`Stock::keyed`].
     keyed: bool,
     /// ⛔ Whether it hears its track's notes — see [`Stock::noted`].
@@ -301,6 +304,9 @@ impl Carry {
                 // ⛔ An instrument's controls never move on the audio thread —
                 // see the module header. Changed, it is built fresh.
                 && (carried.live_params || same_controls(&carried.params, params))
+                // ⛔ TASK-679D: a control that builds or lets go memory (a
+                // quality switch) moved — built fresh, here, off the audio thread.
+                && same_at(&carried.params, params, &carried.fixed)
         })
     }
 }
@@ -315,14 +321,32 @@ fn same_controls(had: &[f64], want: &[f64]) -> bool {
             .all(|(had, want)| had.to_bits() == want.to_bits())
 }
 
+/// The controls at `indices`, compared bit for bit as [`same_controls`] does.
+/// ⚠ A control one list has and the other does not counts as moved: the
+/// device is built fresh, which is never wrong, only slower.
+fn same_at(had: &[f64], want: &[f64], indices: &[usize]) -> bool {
+    indices.iter().all(|&index| {
+        had.get(index).map(|value| value.to_bits()) == want.get(index).map(|value| value.to_bits())
+    })
+}
+
 /// ⛔⛔ **MOVES EVERY CONTROL THAT DIFFERS** — and answers whether one it was
 /// not `allowed` to move did.
 ///
 /// ⚠ **Allocates nothing**: it reads the spec's static defaults for an index one
 /// list has and the other does not (a project writes the controls it knows,
 /// and `Empty means the defaults`). Called on the audio thread with `allowed`
-/// set from [`Stock::live_params`], and off it with `allowed = true`.
-fn move_controls(device: &mut dyn StockDevice, had: &[f64], want: &[f64], allowed: bool) -> bool {
+/// set from [`Stock::live_params`] and `live` set, and off it with `allowed =
+/// true` and `live` clear. ⛔ TASK-679D: with `live` set, a control the device
+/// keeps off the audio thread ([`StockDevice::param_is_realtime`]) is refused
+/// too — the carry already builds such a device fresh, so this is the guard.
+fn move_controls(
+    device: &mut dyn StockDevice,
+    had: &[f64],
+    want: &[f64],
+    allowed: bool,
+    live: bool,
+) -> bool {
     let spec = device.spec();
     let mut refused = false;
     for index in 0..had.len().max(want.len()) {
@@ -332,7 +356,7 @@ fn move_controls(device: &mut dyn StockDevice, had: &[f64], want: &[f64], allowe
         if from.to_bits() == to.to_bits() {
             continue;
         }
-        if allowed {
+        if allowed && (!live || device.param_is_realtime(index)) {
             device.set_param(index, to);
         } else {
             refused = true;
@@ -355,7 +379,7 @@ fn hand_on(from: &mut Stock, stock: &mut Stock) -> bool {
             let Some(mut device) = from.device.take() else {
                 return false;
             };
-            move_controls(device.as_mut(), &from.params, &stock.params, true);
+            move_controls(device.as_mut(), &from.params, &stock.params, true, false);
             // ⛔ CRD16: a device in a plan nobody heard has never processed a
             // sample, so it starts at THIS plan's controls — exactly as one
             // built fresh does (`rack_device`). ⚠ Never on the swap: a device
@@ -423,6 +447,12 @@ struct Stock {
     source: Source,
     /// Whether its controls may be moved on the audio thread.
     live_params: bool,
+    /// ⛔ TASK-679D: **the controls that never move on the audio thread** — the
+    /// ones its device answers `false` to [`StockDevice::param_is_realtime`]
+    /// for, asked as it was built: a quality switch that builds or lets go
+    /// memory. One of them changed, the device is built fresh rather than
+    /// carried. Empty for nearly every device.
+    fixed: Arc<[usize]>,
     /// ⛔⛔ **Whether its device has a side-chain input** — TASK-416,
     /// `StockDevice::takes_key`, read from the device as it was built and
     /// carried with it, so a slot that takes over the RUNNING device (which is
@@ -478,6 +508,7 @@ impl Stock {
             max_block: 0,
             source: Source::Missing,
             live_params: false,
+            fixed: Arc::from(&[][..]),
             keyed: false,
             noted: false,
             heard: Vec::new(),
@@ -885,6 +916,9 @@ impl DeviceRack {
         glides_in: bool,
     ) -> u32 {
         let live_params = live_params(device.as_ref());
+        let fixed: Arc<[usize]> = (0..device.spec().params.len())
+            .filter(|&index| !device.param_is_realtime(index))
+            .collect();
         let keyed = device.takes_key();
         let noted = device.takes_notes();
         self.push_slot(Slot::Stock(Stock {
@@ -897,6 +931,7 @@ impl DeviceRack {
             max_block,
             source: Source::Owned,
             live_params,
+            fixed,
             keyed,
             noted,
             heard: Vec::new(),
@@ -930,6 +965,7 @@ impl DeviceRack {
             max_block: carried.max_block,
             source: Source::Wanted,
             live_params: carried.live_params,
+            fixed: Arc::clone(&carried.fixed),
             keyed: carried.keyed,
             noted: carried.noted,
             heard: Vec::new(),
@@ -1040,6 +1076,7 @@ impl DeviceRack {
                     params: Arc::from(&*stock.params),
                     state_print: stock.state_print,
                     live_params: stock.live_params,
+                    fixed: Arc::clone(&stock.fixed),
                     keyed: stock.keyed,
                     noted: stock.noted,
                     assumed: stock.assumed,
@@ -1078,7 +1115,7 @@ impl DeviceRack {
                 stock.report.rebuild.store(true, Ordering::Release);
                 continue;
             };
-            if move_controls(device.as_mut(), had, &stock.params, stock.live_params) {
+            if move_controls(device.as_mut(), had, &stock.params, stock.live_params, true) {
                 stock.report.rebuild.store(true, Ordering::Release);
             }
             stock

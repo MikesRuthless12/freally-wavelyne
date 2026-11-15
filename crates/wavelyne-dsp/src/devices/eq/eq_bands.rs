@@ -185,11 +185,15 @@ struct State {
 }
 
 impl State {
+    /// ⛔ TASK-636: **written as multiplies and adds**, as `fft::Plan`'s butterflies are: on
+    /// this target `mul_add` is a call into the C runtime, four of them a section a sample — at
+    /// 24 bands of 96 dB/oct, 192 sections a channel, that was most of the EQ's time. The same
+    /// filter, to rounding.
     #[inline]
     fn run(&mut self, s: &Section, x: f64) -> f64 {
-        let y = s.b0.mul_add(x, self.z1);
-        self.z1 = s.b1.mul_add(x, -s.a1.mul_add(y, -self.z2));
-        self.z2 = s.b2.mul_add(x, -(s.a2 * y));
+        let y = s.b0 * x + self.z1;
+        self.z1 = s.b1 * x - (s.a1 * y - self.z2);
+        self.z2 = s.b2 * x - s.a2 * y;
         // ⚠ No state goes subnormal: a filter ringing out into silence stops at zero.
         if self.z1.abs() < 1e-30 {
             self.z1 = 0.0;
@@ -209,6 +213,24 @@ fn run_lane(sections: &Sections, lane: &mut Lane, samples: &mut [f64]) {
     for (section, state) in sections.as_slice().iter().zip(lane.iter_mut()) {
         for sample in samples.iter_mut() {
             *sample = state.run(section, *sample);
+        }
+    }
+}
+
+/// ⛔ TASK-636: `sections` over both channels at once, each on its own states — the two
+/// recurrences side by side, so one waits while the other works. The same as [`run_lane`] on
+/// each, to the bit.
+fn run_pair(sections: &Sections, lanes: &mut [Lane; 2], left: &mut [f64], right: &mut [f64]) {
+    let [lane0, lane1] = lanes;
+    for ((section, first), second) in sections
+        .as_slice()
+        .iter()
+        .zip(lane0.iter_mut())
+        .zip(lane1.iter_mut())
+    {
+        for (l, r) in left.iter_mut().zip(right.iter_mut()) {
+            *l = first.run(section, *l);
+            *r = second.run(section, *r);
         }
     }
 }
@@ -695,14 +717,10 @@ fn run_chain(bands: &mut [Live], left: &mut [f64], right: &mut [f64], still: boo
         } else {
             (&live.sections, &mut live.lanes)
         };
-        let [lane0, lane1] = lanes;
         match live.set.place {
-            Place::Stereo => {
-                run_lane(sections, lane0, left);
-                run_lane(sections, lane1, right);
-            }
-            Place::Left => run_lane(sections, lane0, left),
-            Place::Right => run_lane(sections, lane1, right),
+            Place::Stereo => run_pair(sections, lanes, left, right),
+            Place::Left => run_lane(sections, &mut lanes[0], left),
+            Place::Right => run_lane(sections, &mut lanes[1], right),
             Place::Mid | Place::Side => mid_side = true,
         }
     }

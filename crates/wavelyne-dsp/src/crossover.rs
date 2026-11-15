@@ -31,7 +31,7 @@
 
 use crate::complex::Complex;
 use crate::fft;
-use crate::filter::{butterworth_q, Band, Coefficients, Svf};
+use crate::filter::{butterworth_q, Band, Coefficients, HeldSvf};
 use crate::stft;
 
 /// The most bands a split makes.
@@ -180,12 +180,13 @@ impl FirstOrder {
 /// dB/oct where four did the same, and the same bits it had).
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Crossover {
-    /// The first section, both halves': its low tap and its high tap.
-    shared: Svf,
+    /// The first section, both halves': its low tap and its high tap. ⛔ TASK-636: every section
+    /// a [`HeldSvf`] — a tree runs dozens a sample, and they move only with a corner.
+    shared: HeldSvf,
     /// The low half's other sections.
-    low: [Svf; MAX_SECTIONS - 1],
+    low: [HeldSvf; MAX_SECTIONS - 1],
     /// The high half's.
-    high: [Svf; MAX_SECTIONS - 1],
+    high: [HeldSvf; MAX_SECTIONS - 1],
     /// How many sections each half has, the shared one counted. ⚠ Zero is the first-order pair.
     sections: usize,
     /// The first-order pair's low-pass.
@@ -243,6 +244,32 @@ impl Crossover {
         (low, if self.invert { -high } else { high })
     }
 
+    /// ⛔ TASK-636: **two channels' crossovers at once** — [`Self::split`] on each, section by
+    /// section side by side, so one channel's recurrence runs while the other's waits. The same
+    /// operations on each, to the bit. ⚠ The two laid in alike (one tree per channel).
+    #[inline]
+    fn split_pair(pair: [&mut Self; 2], inputs: [f64; 2]) -> [(f64, f64); 2] {
+        let [a, b] = pair;
+        if a.sections == 0 || a.sections != b.sections {
+            return [a.split(inputs[0]), b.split(inputs[1])];
+        }
+        let (ta, tb) = (
+            a.shared.process_taps(inputs[0]),
+            b.shared.process_taps(inputs[1]),
+        );
+        let (mut low, mut high) = ([ta.low, tb.low], [ta.high, tb.high]);
+        for index in 0..a.sections - 1 {
+            low[0] = a.low[index].process(low[0]);
+            low[1] = b.low[index].process(low[1]);
+            high[0] = a.high[index].process(high[0]);
+            high[1] = b.high[index].process(high[1]);
+        }
+        [
+            (low[0], if a.invert { -high[0] } else { high[0] }),
+            (low[1], if b.invert { -high[1] } else { high[1] }),
+        ]
+    }
+
     /// ⚠ The two halves added back: the all-pass this corner turns a signal by.
     #[cfg(test)]
     pub(crate) fn all_pass(&mut self, input: f64) -> f64 {
@@ -259,8 +286,8 @@ impl Crossover {
 /// itself: nothing to do.
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct AllPass {
-    /// The second-order sections.
-    sections: [Svf; 2],
+    /// The second-order sections (held: see [`Crossover`]).
+    sections: [HeldSvf; 2],
     /// How many are in use.
     count: usize,
     /// The first-order section, for an odd order.
@@ -305,6 +332,31 @@ impl AllPass {
             section.reset();
         }
         self.first.state = 0.0;
+    }
+
+    /// ⛔ TASK-636: two channels' all-passes at once, section by section side by side — the same
+    /// as [`Self::process`] on each, to the bit.
+    #[inline]
+    fn process_pair(pair: [&mut Self; 2], inputs: [f64; 2]) -> [f64; 2] {
+        let [a, b] = pair;
+        if a.count != b.count || a.odd != b.odd {
+            return [a.process(inputs[0]), b.process(inputs[1])];
+        }
+        let mut signal = inputs;
+        if a.odd {
+            signal[0] = 2.0f64.mul_add(a.first.process(signal[0]), -signal[0]);
+            signal[1] = 2.0f64.mul_add(b.first.process(signal[1]), -signal[1]);
+        }
+        for (first, second) in a
+            .sections
+            .iter_mut()
+            .zip(b.sections.iter_mut())
+            .take(a.count)
+        {
+            signal[0] = first.process(signal[0]);
+            signal[1] = second.process(signal[1]);
+        }
+        signal
     }
 
     /// One sample through.
@@ -388,6 +440,56 @@ impl Tree {
         self.corners + 1
     }
 
+    /// ⛔⛔ TASK-636: **two channels' trees at once** — [`Self::split`] on each, every crossover
+    /// and every correction side by side, so the two channels' recurrences overlap: the same bands,
+    /// to the bit (`a_pair_of_trees_is_two_trees_to_the_bit`). ⚠ Laid in alike (as a device lays
+    /// its channels' trees); two that are not are each split alone.
+    pub(crate) fn split_pair(
+        trees: &mut [Self; 2],
+        inputs: [f64; 2],
+        out: &mut [[f64; MAX_BANDS]; 2],
+    ) {
+        let [a, b] = trees;
+        if a.corners != b.corners {
+            a.split(inputs[0], &mut out[0]);
+            b.split(inputs[1], &mut out[1]);
+            return;
+        }
+        let corners = a.corners;
+        let mut rest = inputs;
+        for (band, (first, second)) in a
+            .splits
+            .iter_mut()
+            .zip(b.splits.iter_mut())
+            .take(corners)
+            .enumerate()
+        {
+            let [(low_a, high_a), (low_b, high_b)] = Crossover::split_pair([first, second], rest);
+            out[0][band] = low_a;
+            out[1][band] = low_b;
+            rest = [high_a, high_b];
+        }
+        out[0][corners] = rest[0];
+        out[1][corners] = rest[1];
+        let [out_a, out_b] = out;
+        for (band, ((value_a, value_b), (row_a, row_b))) in out_a
+            .iter_mut()
+            .zip(out_b.iter_mut())
+            .zip(a.corrections.iter_mut().zip(b.corrections.iter_mut()))
+            .enumerate()
+            .take(corners)
+        {
+            for (first, second) in row_a
+                .iter_mut()
+                .zip(row_b.iter_mut())
+                .take(corners)
+                .skip(band + 1)
+            {
+                [*value_a, *value_b] = AllPass::process_pair([first, second], [*value_a, *value_b]);
+            }
+        }
+    }
+
     /// ⛔ **One sample into its bands**, written to `out[..self.bands()]`.
     pub(crate) fn split(&mut self, input: f64, out: &mut [f64; MAX_BANDS]) {
         let mut rest = input;
@@ -421,10 +523,13 @@ impl Tree {
 /// turns no phase.
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct ShelfCascade {
-    /// The sections, per corner.
-    sections: [[Svf; MAX_SECTIONS]; MAX_CORNERS],
+    /// The sections, per corner. ⛔ TASK-636: held ([`HeldSvf`]), as the trees' are.
+    sections: [[HeldSvf; MAX_SECTIONS]; MAX_CORNERS],
     /// Each section designed at 0 dB, so a sample only moves its gain.
     designs: [[Coefficients; MAX_SECTIONS]; MAX_CORNERS],
+    /// ⛔ TASK-636: the amplitude each corner's sections were last moved to, as bits — the same
+    /// amplitude again moves nothing (a band whose gain stands still, every corner at rest).
+    moved_to: [Option<u64>; MAX_CORNERS],
     /// Sections per corner.
     count: usize,
     /// Corners in use.
@@ -445,6 +550,7 @@ impl ShelfCascade {
         }
         self.count = count;
         self.corners = used;
+        self.moved_to = [None; MAX_CORNERS];
         for (corner, hz) in corners.iter().take(used).enumerate() {
             for (section, q) in qs.iter().take(count).enumerate() {
                 self.designs[corner][section] =
@@ -483,9 +589,15 @@ impl ShelfCascade {
                     _ => ratio.sqrt().sqrt().sqrt(),
                 }
             };
+            let bits = Some(amplitude.to_bits());
+            let moved = self.moved_to[corner] != bits;
+            self.moved_to[corner] = bits;
             for section in 0..self.count {
                 let filter = &mut self.sections[corner][section];
-                filter.set_coefficients(self.designs[corner][section].low_shelf_moved(amplitude));
+                if moved {
+                    filter
+                        .set_coefficients(self.designs[corner][section].low_shelf_moved(amplitude));
+                }
                 signal = filter.process(signal);
             }
         }
@@ -835,6 +947,47 @@ mod tests {
                         db.abs() < 0.01,
                         "{slope:?} with {used} corners summed to {db:.5} dB at {probe} Hz"
                     );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_pair_of_trees_is_two_trees_to_the_bit() {
+        // ⛔ TASK-636: `Tree::split_pair` steps two channels' trees side by side — the same
+        // bands as each split alone, to the bit, at every slope and band count.
+        let corners = [120.0, 800.0, 2_000.0, 5_000.0, 9_000.0];
+        let mut seed = 0x1234_5678_u32;
+        let mut noise = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            f64::from(seed) / f64::from(u32::MAX) - 0.5
+        };
+        for slope in [
+            Slope::Six,
+            Slope::Twelve,
+            Slope::TwentyFour,
+            Slope::ThirtySix,
+            Slope::FortyEight,
+        ] {
+            for used in 0..=MAX_CORNERS {
+                let mut alone = [Tree::default(), Tree::default()];
+                let mut paired = [Tree::default(), Tree::default()];
+                for tree in alone.iter_mut().chain(paired.iter_mut()) {
+                    tree.design(&corners[..used], slope, RATE);
+                }
+                for _ in 0..4_096 {
+                    let inputs = [noise(), noise()];
+                    let mut one = [[0.0; MAX_BANDS]; 2];
+                    for (channel, tree) in alone.iter_mut().enumerate() {
+                        tree.split(inputs[channel], &mut one[channel]);
+                    }
+                    let mut two = [[0.0; MAX_BANDS]; 2];
+                    Tree::split_pair(&mut paired, inputs, &mut two);
+                    for (a, b) in one.iter().flatten().zip(two.iter().flatten()) {
+                        assert_eq!(a.to_bits(), b.to_bits(), "{slope:?}, {used} corners");
+                    }
                 }
             }
         }
