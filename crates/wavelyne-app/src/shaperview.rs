@@ -756,6 +756,19 @@ pub fn automation(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use wavelyne_project::track::{DeviceChain, TrackKind};
+
+    /// A track holding one stock device of `type_id`.
+    fn on_a_track(type_id: &str) -> (Track, DeviceId) {
+        let mut track = Track::new(TrackKind::Audio, "Shaped");
+        let device =
+            crate::plugins::device_from(crate::plugins::stock_descriptor(type_id).expect(type_id));
+        let id = device.id;
+        track.chain = DeviceChain {
+            devices: vec![device],
+        };
+        (track, id)
+    }
 
     fn point(x: f32, y: f32) -> ShaperPoint {
         ShaperPoint {
@@ -887,5 +900,86 @@ mod tests {
         let mid = points_of(&held.curve(0, 0, 1));
         let low = points_of(&held.curve(0, 0, 0));
         assert_eq!(mid, low, "an undrawn band plays the band below's");
+    }
+
+    /// ⛔ A write lands as one edit over the block it was built on, is quiet ("moved") over any
+    /// other, and is refused in words on a device that is not a shaper.
+    #[test]
+    fn a_write_lands_only_over_the_block_it_was_built_on() {
+        let (mut track, id) = on_a_track(SHAPER);
+        let defaults = block_of(&ShaperState::default());
+        let mut drawn = defaults.clone();
+        drawn.curves[0].a[0] = Some(vec![point(0.0, 1.0), point(1.0, 0.0)]);
+        match set_block_over(&track, id, &defaults, &drawn) {
+            Ok(BlockPlan::Edit((kind, edits))) => {
+                assert_eq!(kind, OpKind::EditDeviceParam);
+                assert_eq!(edits.len(), 1, "one edit, one undo step");
+            }
+            other => panic!("expected an edit, got {other:?}"),
+        }
+        // The shaper now holds the drawn block: a write built on the defaults has moved.
+        track.chain.devices[0].state = state::encode(&state_of_block(&drawn).expect("sound"));
+        assert!(matches!(
+            set_block_over(&track, id, &defaults, &drawn),
+            Ok(BlockPlan::Moved)
+        ));
+        assert_eq!(view_of(&track.chain.devices[0]).expect("a shaper").block, drawn);
+        let (other, other_id) = on_a_track("siren");
+        assert_eq!(
+            set_block_over(&other, other_id, &defaults, &drawn).expect_err("not a shaper"),
+            NOT_A_SHAPER
+        );
+        assert!(view_of(&other.chain.devices[0]).is_none());
+    }
+
+    /// ⛔ A curve written as automation lays every point down cycle after cycle, both sides of a
+    /// jump on one tick, and keeps the lane's points outside the span it covers.
+    #[test]
+    fn a_curve_written_as_automation_repeats_its_cycle() {
+        let (track, id) = on_a_track(SHAPER);
+        let mut project = Project::new(wavelyne_project::AuthorId::nil(), "Shaped", 0);
+        let track_id = track.id;
+        project
+            .commit(wavelyne_project::ops::add_track(track), 1)
+            .expect("committed")
+            .expect("a track");
+        let hold = vec![
+            point(0.0, 0.0),
+            ShaperPoint {
+                x: 0.5,
+                y: 1.0,
+                tension: 0.0,
+                segment: ShaperSegment::Hold,
+            },
+            point(1.0, 1.0),
+        ];
+        let target = AutomationTarget::Device {
+            device: id,
+            parameter: 0,
+        };
+        let span = ShaperAutomationSpan {
+            start_beat: 0.0,
+            cycle_beats: 4.0,
+            cycles: 2,
+        };
+        let (_, edits) = automation(&project, track_id, target, &hold, span).expect("written");
+        assert_eq!(edits.len(), 1, "one lane, one undo step");
+        let ppq = u64::from(wavelyne_project::project::PPQ);
+        let points = match &edits[0].after {
+            wavelyne_project::Value::Automation(lane) => lane.points.clone(),
+            other => panic!("expected a lane, got {other:?}"),
+        };
+        for cycle in 0..2 {
+            let jump = (cycle * 4 + 2) * ppq;
+            let at: Vec<f32> = points
+                .iter()
+                .filter(|point| point.tick == jump)
+                .map(|point| point.value)
+                .collect();
+            assert_eq!(at, vec![0.0, 1.0], "cycle {cycle}: both sides of the jump");
+        }
+        assert!(points.windows(2).all(|pair| pair[0].tick <= pair[1].tick));
+        let none = ShaperAutomationSpan { cycles: 0, ..span };
+        assert!(automation(&project, track_id, target, &hold, none).is_err());
     }
 }

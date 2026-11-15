@@ -81,6 +81,11 @@
   font-weight: 600;
 }
 
+.wavelyne-shaper-pick:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .wavelyne-shaper-place {
   min-inline-size: 1.5em;
   color: var(--color-text-3);
