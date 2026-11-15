@@ -22,7 +22,7 @@
         "transparent": false,
         "center": true,
         "visible": false,
-        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,NetworkTimeServiceQuerying,AutofillServerCommunication,OptimizationHints --autoplay-policy=no-user-gesture-required --disable-background-networking --disable-component-update --disable-variations-seed-fetch --metrics-recording-only --disable-domain-reliability --no-pings --disable-sync"
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,NetworkTimeServiceQuerying,AutofillServerCommunication,OptimizationHints,msOneAuthWAM,msForceOneAuthWAM,DnsOverHttpsUpgrade --autoplay-policy=no-user-gesture-required --disable-background-networking --disable-component-update --disable-variations-seed-fetch --metrics-recording-only --disable-domain-reliability --no-pings --disable-sync"
       }
     ],
     "security": {

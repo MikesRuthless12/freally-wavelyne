@@ -49,7 +49,7 @@
 ///
 /// ⚠ One literal, so the string a probe reads off `msedgewebview2.exe`'s
 /// command line can be searched for here.
-pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,NetworkTimeServiceQuerying,AutofillServerCommunication,OptimizationHints --autoplay-policy=no-user-gesture-required --disable-background-networking --disable-component-update --disable-variations-seed-fetch --metrics-recording-only --disable-domain-reliability --no-pings --disable-sync";
+pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,NetworkTimeServiceQuerying,AutofillServerCommunication,OptimizationHints,msOneAuthWAM,msForceOneAuthWAM,DnsOverHttpsUpgrade --autoplay-policy=no-user-gesture-required --disable-background-networking --disable-component-update --disable-variations-seed-fetch --metrics-recording-only --disable-domain-reliability --no-pings --disable-sync";
 
 /// ⛔ **A web-view window, quiet.** The only `WebviewWindowBuilder` in the
 /// application: every window Wavelyne builds starts here, so none can be built
@@ -75,10 +75,21 @@ mod tests {
     const TAURI_SWITCHES: [&str; 1] = ["--autoplay-policy=no-user-gesture-required"];
 
     /// ⛔ **The features that phone home**, joined to Tauri's in the one list.
-    const QUIET_FEATURES: [&str; 3] = [
+    ///
+    /// ▶ **And the three Freally MIDI Master's app leg found still talking** (its
+    /// session, 2026-11-14 night, by disabling 32 candidates and halving): the
+    /// webview's main browser process, outside Chromium's network stack, held
+    /// HTTPS to Office's front door (`2603:1036:304::/48`) through Microsoft's
+    /// account broker: `msOneAuthWAM` enables it and `msForceOneAuthWAM` forces
+    /// it, so both must be off. And the network service upgraded name lookups to
+    /// the ISP's DNS-over-HTTPS proxy: `DnsOverHttpsUpgrade`.
+    const QUIET_FEATURES: [&str; 6] = [
         "NetworkTimeServiceQuerying",
         "AutofillServerCommunication",
         "OptimizationHints",
+        "msOneAuthWAM",
+        "msForceOneAuthWAM",
+        "DnsOverHttpsUpgrade",
     ];
 
     /// ⛔ **The switches that stop the browser's own traffic.**
