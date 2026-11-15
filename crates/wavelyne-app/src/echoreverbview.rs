@@ -267,8 +267,15 @@ mod tests {
         assert_eq!(view.mode, 0, "Quick Cloud, the default");
         assert_eq!(view.lengths.len(), 16);
         assert_eq!(view.fed.len(), 16);
-        assert!(view.fed.iter().all(Option::is_some), "Quick Cloud feeds every line");
-        assert_eq!(view.order, (0..16).collect::<Vec<u8>>(), "its lines run apart");
+        assert!(
+            view.fed.iter().all(Option::is_some),
+            "Quick Cloud feeds every line"
+        );
+        assert_eq!(
+            view.order,
+            (0..16).collect::<Vec<u8>>(),
+            "its lines run apart"
+        );
         assert!((view.lengths[0] - 1.0).abs() < 1e-6, "line 0 is the Delay");
 
         let spec = registry::find(TYPE_ID).expect("on the roster");
@@ -323,9 +330,15 @@ mod tests {
         assert!(played(&mixer, &projection).abs() < 1e-12, "not frozen");
 
         assert!(projection.held_mut().hold(device_id, freeze, 1.0));
-        assert!(!projection.held_mut().hold(device_id, freeze, 1.0), "held already");
+        assert!(
+            !projection.held_mut().hold(device_id, freeze, 1.0),
+            "held already"
+        );
         projection.apply(&project, &mut mixer);
-        assert!((played(&mixer, &projection) - 1.0).abs() < 1e-12, "held, it plays frozen");
+        assert!(
+            (played(&mixer, &projection) - 1.0).abs() < 1e-12,
+            "held, it plays frozen"
+        );
         // ⛔ Through another projection (an edit, a seam read) it stays held.
         projection.apply(&project, &mut mixer);
         assert!((played(&mixer, &projection) - 1.0).abs() < 1e-12);
@@ -339,9 +352,15 @@ mod tests {
         assert!(stored.abs() < 1e-12, "the project's Freeze is still off");
 
         assert!(projection.held_mut().let_go(device_id, freeze));
-        assert!(!projection.held_mut().let_go(device_id, freeze), "let go already");
+        assert!(
+            !projection.held_mut().let_go(device_id, freeze),
+            "let go already"
+        );
         projection.apply(&project, &mut mixer);
-        assert!(played(&mixer, &projection).abs() < 1e-12, "let go, it decays again");
+        assert!(
+            played(&mixer, &projection).abs() < 1e-12,
+            "let go, it decays again"
+        );
     }
 
     /// A hold on a short list fills the controls before it with their defaults, never zeros.
@@ -357,7 +376,10 @@ mod tests {
         };
         write(&mut stock, 18, 1.0);
         assert_eq!(stock.params.len(), 19);
-        assert!((stock.params[1] - spec.params[1].default).abs() < 1e-12, "the Mix's default");
+        assert!(
+            (stock.params[1] - spec.params[1].default).abs() < 1e-12,
+            "the Mix's default"
+        );
         assert!((stock.params[18] - 1.0).abs() < 1e-12);
     }
 

@@ -182,8 +182,18 @@ mod tests {
                 for line in 0..LINES {
                     let fed = wiring.feed[line].iter().any(|gain| gain.abs() > 0.0);
                     let heard = wiring.tap[line].iter().any(|gain| gain.abs() > 0.0);
-                    assert_eq!(drawn.fed[line].is_some(), fed, "{} line {line}", voicing.name);
-                    assert_eq!(drawn.heard[line].is_some(), heard, "{} line {line}", voicing.name);
+                    assert_eq!(
+                        drawn.fed[line].is_some(),
+                        fed,
+                        "{} line {line}",
+                        voicing.name
+                    );
+                    assert_eq!(
+                        drawn.heard[line].is_some(),
+                        heard,
+                        "{} line {line}",
+                        voicing.name
+                    );
                 }
                 assert!(
                     (0.0..=1.0).contains(&drawn.turn),
@@ -197,7 +207,11 @@ mod tests {
         assert_eq!(echo.fed[..2], [Some(0), Some(1)]);
         assert!(echo.fed[2..].iter().all(Option::is_none));
         assert!(echo.turn.abs() < 1e-12, "apart at Density 0");
-        assert_eq!(network(99, 0.4, 0.7), network(0, 0.4, 0.7), "out of range is the first");
+        assert_eq!(
+            network(99, 0.4, 0.7),
+            network(0, 0.4, 0.7),
+            "out of range is the first"
+        );
         let ring = network(place("Fourfold"), 0.0, 0.0);
         assert_eq!(&ring.order[..4], &[1, 2, 3, 0]);
         assert_eq!(network(place("Deep Hall"), 0.5, 0.5).cuts, "interleaved");
@@ -209,7 +223,11 @@ mod tests {
     #[test]
     fn the_energy_readings_say_what_each_four_lines_hold() {
         let fresh = registry::build_with("echo_reverb", &[], GATE_RATE, 512).expect("it builds");
-        assert_eq!(energies(fresh.as_ref()), [0.0; reading::GROUPS], "silence holds nothing");
+        assert_eq!(
+            energies(fresh.as_ref()),
+            [0.0; reading::GROUPS],
+            "silence holds nothing"
+        );
 
         // Every line fed and mixed: all four groups ring.
         let mut cloud = registry::build_with(
@@ -261,7 +279,10 @@ mod tests {
         let later = heard(frozen.as_mut(), 1.0);
         assert!(held > 1e-4, "{held}");
         let db = 20.0 * (later / held).log10();
-        assert!(db.abs() < 1.0, "frozen energy moved {db} dB: {held} → {later}");
+        assert!(
+            db.abs() < 1.0,
+            "frozen energy moved {db} dB: {held} → {later}"
+        );
 
         // Not frozen and fed nothing, it falls.
         let mut falling = registry::build_with(
