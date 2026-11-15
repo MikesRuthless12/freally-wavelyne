@@ -3703,7 +3703,8 @@
     "voice4ModRate": "Частота модуляции голоса 4",
     "voice4Feedback": "Обратная связь голоса 4",
     "voice4FeedbackCut": "Срез обратной связи голоса 4",
-    "voice4OctaveDown": "Октава вниз голоса 4"
+    "voice4OctaveDown": "Октава вниз голоса 4",
+    "cleanDrive": "Чистый драйв"
   },
   "controls": {
     "clearClip": "Сбросить индикатор перегрузки на: {{channel}}",

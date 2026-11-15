@@ -8,7 +8,7 @@ use wavelyne_wavetable::mixer::{Bus, EffectChain};
 use wavelyne_wavetable::state::rack::{Chain, Module, Rack, Route, SOURCE_MACRO1};
 use wavelyne_wavetable::state::PatchState;
 
-use super::units::{self, split, CONVOLVER, SHIFTER, SPLIT};
+use super::units::{self, split, CONVOLVER, FILTER, SHIFTER, SPLIT};
 use super::{Files, RackChain};
 use crate::device::{Block, Context, NoteMessage, StockDevice, Taper, TimedNote, CHANNELS};
 use crate::devices::wavetable::Wavetable;
@@ -496,6 +496,53 @@ fn the_frequency_shifter_moves_every_partial_by_hertz_and_spreads_the_sides() {
     let (left, _, _) = through(fed, &Files::default(), &tone, &tone, 480);
     assert!(magnitude_at(&left[24_000..], 1_200.0, GATE_RATE) > 0.05);
     assert!(left.iter().all(|x| x.is_finite()));
+}
+
+#[test]
+fn the_synth_filter_takes_the_voice_filters_shape_stereo_and_clean_drive() {
+    // ⛔ Every field of `FilterSettings` reaches the rack's synth filter from a control of its
+    // own, as it does in a voice — never a default the producer cannot move. On a frequency-
+    // shifting type (its shift is the cutoff less 20 Hz) each lands where it is heard: a 1 kHz
+    // tone, the cutoff at 320 Hz, a 300 Hz shift.
+    let tone = crate::testing::sine(1_000.0, 0.5, 48_000, GATE_RATE);
+    let type_of = |name: &str| {
+        wavelyne_wavetable::filter::TYPE_NAMES
+            .iter()
+            .position(|n| *n == name)
+            .expect("a type") as f64
+    };
+    let (up, both) = (type_of("Shift Up"), type_of("Shift Both"));
+    let run = |controls: &[f64]| {
+        let mut module = Module::new(FILTER);
+        module.controls = controls.to_vec();
+        let (left, right, _) = through(module, &Files::default(), &tone, &tone, 480);
+        (left[24_000..].to_vec(), right[24_000..].to_vec())
+    };
+    // Type, Cutoff, Resonance, Drive, Mix, then Shape, Stereo and Clean Drive.
+    // Shape: Shift Both's balance at +100 % is all up — 1,300 Hz at full level, 700 Hz gone.
+    let (left, _) = run(&[both, 320.0, 0.0, 0.0, 100.0, 100.0, 0.0, 0.0]);
+    assert!((magnitude_at(&left, 1_300.0, GATE_RATE) - 0.5).abs() < 0.01);
+    assert!(magnitude_at(&left, 700.0, GATE_RATE) < 0.005);
+    // Stereo: +24 semitones puts the left cutoff an octave down (160 Hz, a 140 Hz shift) and
+    // the right an octave up (640 Hz, a 620 Hz shift).
+    let (left, right) = run(&[up, 320.0, 0.0, 0.0, 100.0, 0.0, 24.0, 0.0]);
+    assert!((magnitude_at(&left, 1_140.0, GATE_RATE) - 0.5).abs() < 0.01);
+    assert!((magnitude_at(&right, 1_620.0, GATE_RATE) - 0.5).abs() < 0.01);
+    // Clean Drive: the input pushed ten times and never clipped, so a linear type at full drive
+    // is the type at none; without it the push soft-clips.
+    let (plain, _) = run(&[up, 320.0, 0.0, 0.0, 100.0]);
+    let (clean, _) = run(&[up, 320.0, 0.0, 100.0, 100.0, 0.0, 0.0, 1.0]);
+    let (clipped, _) = run(&[up, 320.0, 0.0, 100.0, 100.0, 0.0, 0.0, 0.0]);
+    let apart = |a: &[f64], b: &[f64]| {
+        a.iter()
+            .zip(b)
+            .map(|(x, y)| (x - y).abs())
+            .fold(0.0, f64::max)
+    };
+    assert!(apart(&clean, &plain) < 1e-9, "{}", apart(&clean, &plain));
+    assert!(apart(&clipped, &plain) > 0.1, "{}", apart(&clipped, &plain));
+    // ⚠ A module saved before the three controls existed sounds as one at their defaults.
+    assert_eq!(plain, run(&[up, 320.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0]).0);
 }
 
 #[test]

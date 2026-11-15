@@ -3700,7 +3700,8 @@
     "voice4ModRate": "Tốc độ điều chế giọng 4",
     "voice4Feedback": "Feedback giọng 4",
     "voice4FeedbackCut": "Cắt feedback giọng 4",
-    "voice4OctaveDown": "Hạ quãng tám giọng 4"
+    "voice4OctaveDown": "Hạ quãng tám giọng 4",
+    "cleanDrive": "Drive sạch"
   },
   "controls": {
     "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}",

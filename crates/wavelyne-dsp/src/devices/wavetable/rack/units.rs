@@ -346,10 +346,21 @@ pub mod filter {
     pub const DRIVE: usize = 3;
     /// Dry against filtered.
     pub const MIX: usize = 4;
+    /// ⛔ The type-dependent control, −100 % to +100 %, as a voice's
+    /// (`wavelyne_wavetable::filter::ShapeRole` says what it does for each type).
+    pub const SHAPE: usize = 5;
+    /// ⛔ The stereo offset, in semitones: the left cutoff half of it below, the right half
+    /// above.
+    pub const STEREO: usize = 6;
+    /// Clean drive: the input pushed, never clipped.
+    pub const CLEAN: usize = 7;
 }
 
 /// ⛔ **The synth's filter as an effect**: its type selector is the synth's own
-/// (`wavelyne_wavetable::filter::TYPE_NAMES`), so every type the filters grow arrives here.
+/// (`wavelyne_wavetable::filter::TYPE_NAMES`), so every type the filters grow arrives here, and
+/// every field of `wavelyne_wavetable::filter::FilterSettings` a voice's controls set has a
+/// control here too (Shape, Stereo and Clean Drive appended after the first five; a voice's Key
+/// Track and Morph are the voice's, not the filter's settings).
 pub const FILTER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "filter_type",
@@ -397,6 +408,27 @@ pub const FILTER_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
+    ParamSpec::new(
+        "shape",
+        "Shape",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "stereo",
+        "Stereo",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("clean", "Clean Drive", &["Off", "On"], 0.0),
 ];
 
 /// ⛔ **The rack's own units**: id, what the browser calls it, and its controls.
@@ -507,6 +539,10 @@ mod tests {
         assert_eq!(FILTER_PARAMS[filter::RESONANCE].id, "resonance");
         assert_eq!(FILTER_PARAMS[filter::DRIVE].id, "drive");
         assert_eq!(FILTER_PARAMS[filter::MIX].id, "mix");
+        assert_eq!(FILTER_PARAMS[filter::SHAPE].id, "shape");
+        assert_eq!(FILTER_PARAMS[filter::STEREO].id, "stereo");
+        assert_eq!(FILTER_PARAMS[filter::CLEAN].id, "clean");
+        assert_eq!(FILTER_PARAMS.len(), filter::CLEAN + 1);
         // ⚠ The convolver's default is a generated impulse, never an empty own slot.
         let default = CONVOLVER_PARAMS[convolver::IMPULSE].default as usize;
         assert!(default >= IMPULSE_SLOTS);

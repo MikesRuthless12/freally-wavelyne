@@ -3702,7 +3702,8 @@
     "voice4ModRate": "Velocidad de modulación de la voz 4",
     "voice4Feedback": "Feedback de la voz 4",
     "voice4FeedbackCut": "Corte del feedback de la voz 4",
-    "voice4OctaveDown": "Octava abajo de la voz 4"
+    "voice4OctaveDown": "Octava abajo de la voz 4",
+    "cleanDrive": "Drive limpio"
   },
   "controls": {
     "clearClip": "Borrar el indicador de saturación de {{channel}}",

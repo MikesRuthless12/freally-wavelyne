@@ -3702,7 +3702,8 @@
     "voice4ModRate": "Vitesse de modulation voix 4",
     "voice4Feedback": "Feedback voix 4",
     "voice4FeedbackCut": "Coupure du feedback voix 4",
-    "voice4OctaveDown": "Octave inférieure voix 4"
+    "voice4OctaveDown": "Octave inférieure voix 4",
+    "cleanDrive": "Drive propre"
   },
   "controls": {
     "clearClip": "Effacer l'indicateur d'écrêtage de {{channel}}",

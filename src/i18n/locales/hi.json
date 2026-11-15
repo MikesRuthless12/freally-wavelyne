@@ -3701,7 +3701,8 @@
     "voice4ModRate": "वॉइस 4 मॉड रेट",
     "voice4Feedback": "वॉइस 4 फ़ीडबैक",
     "voice4FeedbackCut": "वॉइस 4 फ़ीडबैक कट",
-    "voice4OctaveDown": "वॉइस 4 ऑक्टेव नीचे"
+    "voice4OctaveDown": "वॉइस 4 ऑक्टेव नीचे",
+    "cleanDrive": "क्लीन ड्राइव"
   },
   "controls": {
     "clearClip": "{{channel}} का क्लिप संकेतक साफ़ करें",
