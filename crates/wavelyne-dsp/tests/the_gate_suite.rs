@@ -995,7 +995,8 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // ▶ 92 → 93 in Phase M12: Wavelyne Resonance (TASK-631, TASK-632).
     // ▶ 93 → 94 in Phase M13: Wavelyne Voice Changer (TASK-650), a core effect.
     // ▶ 94 → 95 in Phase M13: Wavelyne Echo Reverb (TASK-651), a core effect.
-    assert_eq!(registry::ALL.len(), 95, "the roster is not ninety-five");
+    // ▶ 95 → 96 in Phase M13: Wavelyne Shaper (TASK-649), the drawn-curve shaper.
+    assert_eq!(registry::ALL.len(), 96, "the roster is not ninety-six");
     let built = built();
     assert!(
         built.len() >= 69,

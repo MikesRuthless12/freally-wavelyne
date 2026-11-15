@@ -284,7 +284,18 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // Feedback, Echo Path, Space Level and Mono Input (its Mode, Mix, Delay, Feedback, Density,
         // Sync, Width, Low Cut, High Cut, Resonance, Freeze and Pre-Delay were already labels).
         // Translated in the fragment `m13-echo-reverb.json`, merged by the coordinator.
-        2_337,
+        // ⚠ +301 with Wavelyne Shaper (TASK-649): its eleven shapers' blocks (Volume Sync, Filter
+        // Band Slope, Time Follow Release …, twenty-two each less the ten already labels — the
+        // Volume, Pan, Filter and Pitch Trigger and Depth, Noise On and Noise Mix), the kinds' own
+        // fifty-six less Filter Type and Noise Type, the device's fourteen (Master Mix, Pulse
+        // Width, the detector's seven, Curve Bank …; Output, Swing and Seed were already labels)
+        // and Curve Bank Slot. Translated in the fragment `m13-shaper.json`, merged by the
+        // coordinator.
+        // ⚠ +17 more with Wavelyne Shaper's register rows (TASK-649): Trigger Divide and Steps,
+        // the six Follow controls (Threshold, Response, Offset, Range, Rate, Hold), Volume
+        // Attack, Release and Tension, Half Time Fade, Reverb Dry, Noise Mid and High Type, Curve
+        // Bank Restart and Comb Spread (its Accent and Listen were already labels). Same fragment.
+        2_655,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

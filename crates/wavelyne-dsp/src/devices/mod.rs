@@ -84,6 +84,9 @@ mod resonant;
 pub(crate) use resonant::lists as resonant_lists;
 mod reverb;
 pub mod sampler;
+/// ⛔ `Wavelyne Shaper` — eleven drawn curves played in time (TASK-649). ⚠ Public for its curve
+/// model, state block, shapes and controls, which the face and the preset library read.
+pub mod shaper;
 /// ⛔ `Wavelyne Siren` — four sirens on a rotor, an alarm pattern and a matrix (TASK-461, TASK-463).
 /// ⚠ Public for its block and its presets, which the app and the face read.
 pub mod siren;
@@ -201,6 +204,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "resonance" => Box::new(resonance::Resonance::new(spec)),
         "voice_changer" => Box::new(voice_changer::VoiceChanger::new(spec)),
         "echo_reverb" => Box::new(echo_reverb::EchoReverb::new(spec)),
+        "shaper" => Box::new(shaper::Shaper::new(spec)),
         _ => return None,
     })
 }

@@ -15882,6 +15882,21 @@ pub const ALL: &[DeviceSpec] = &[
         samples: &[],
         audition: None,
     },
+    // ⛔⛔ **The drawn-curve shaper** — Phase M13 (TASK-649): eleven shapers in a chain, each a
+    // curve played in time (`devices::shaper`). ⚠ Its controls are its own table, in blocks a
+    // shaper each (`devices::shaper::controls`); its one slot takes the noise shaper's own file.
+    DeviceSpec {
+        type_id: "shaper",
+        name: "Wavelyne Shaper",
+        what_it_is: "volume shaper, sidechain pump and trance gate: drawn curves move volume, pan, filter, width, time (half time, stutter, reverse, tape stop), noise, crush, drive, pitch, comb and reverb in time",
+        domain: Domain::Audio,
+        category: Category::CoreEffect,
+        status: Status::Built,
+        params: crate::devices::shaper::controls::PARAMS,
+        face: Face::wide(Visual::Scope, 4),
+        samples: crate::devices::shaper::SAMPLE_SLOTS,
+        audition: None,
+    },
 ];
 
 /// The roster size § 1 of `build-stock-plugins-prompts.md` states in public.
@@ -15920,7 +15935,9 @@ pub const ALL: &[DeviceSpec] = &[
 /// ▶ +1 on 2026-11-12: Wavelyne Voice Changer, a core effect (Phase M13, TASK-650).
 ///
 /// ▶ +1 on 2026-11-12: Wavelyne Echo Reverb, a core effect (Phase M13, TASK-651).
-pub const ROSTER_SIZE: usize = 95;
+///
+/// ▶ +1 on 2026-11-12: Wavelyne Shaper, the drawn-curve shaper (Phase M13, TASK-649).
+pub const ROSTER_SIZE: usize = 96;
 
 /// ⛔⛔ **THE DEVICES WITH A SIDE-CHAIN INPUT** — TASK-416.
 ///
@@ -15936,7 +15953,9 @@ pub const ROSTER_SIZE: usize = 95;
 /// TASK-621: its dynamic and spectral bands may listen to a key. `limiter` since TASK-624: an
 /// outside key triggers it (stem mastering). `multiband` (a key per band) and `de_esser` since
 /// TASK-625 and TASK-626. `gate` and `smart_gate` since TASK-627: opened by a key. `filter` since
-/// TASK-645: its follower and trigger can hear a side chain.
+/// TASK-645: its follower and trigger can hear a side chain. `shaper` since TASK-649: its
+/// transient detector and its followers may listen to the side chain — a curve restarted by
+/// another track's hits, never a gain computed from its level.
 const KEYED: &[&str] = &[
     "eq",
     "ducker",
@@ -15950,6 +15969,7 @@ const KEYED: &[&str] = &[
     "gate",
     "smart_gate",
     "filter",
+    "shaper",
 ];
 
 /// ⛔ **Whether the device `type_id` names has a side-chain input** — answered
@@ -16388,6 +16408,7 @@ mod buildable {
         // ▶ + Wavelyne Multiband (a key per band) and Wavelyne De-Esser (TASK-625, TASK-626).
         // ▶ + Wavelyne Gate and Wavelyne Smart Gate (TASK-627): opened by a key.
         // ▶ + Wavelyne Filter (TASK-645): its follower and trigger can hear a side chain.
+        // ▶ + Wavelyne Shaper (TASK-649): its detector and followers may hear a side chain.
         assert_eq!(
             keyed,
             [
@@ -16402,7 +16423,8 @@ mod buildable {
                 "filter",
                 "smart_gate",
                 "kick_carve",
-                "resonance"
+                "resonance",
+                "shaper"
             ]
         );
         assert!(!super::takes_key("not-a-device"));
@@ -16473,7 +16495,8 @@ mod tests {
         // ▶ 32 → 33 with Wavelyne Resonance (TASK-631, TASK-632).
         // ▶ 33 → 34 with Wavelyne Voice Changer (TASK-650).
         // ▶ 34 → 35 with Wavelyne Echo Reverb (TASK-651).
-        assert_eq!(in_category(Category::CoreEffect).count(), 35);
+        // ▶ 35 → 36 with Wavelyne Shaper (TASK-649).
+        assert_eq!(in_category(Category::CoreEffect).count(), 36);
         // ▶ Device wave 2 (TASK-462): Wavelyne Dispersion Delay, a signature device.
         // ▶ The low-end pair (TASK-605–610): Wavelyne Sub and Wavelyne Width.
         assert_eq!(in_category(Category::Signature).count(), 22);
