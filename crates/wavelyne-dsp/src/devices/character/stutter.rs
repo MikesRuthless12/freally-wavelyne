@@ -552,9 +552,8 @@ const STATE_MAGIC: &[u8; 4] = b"STS1";
 /// The most locks a bank holds.
 const MAX_LOCKS: usize = 4_096;
 
-/// ⚠ The editor's moves and the blob's writer are the face's to call (TASK-654); until it is
-/// built, their tests are their callers.
-#[allow(dead_code)]
+/// ⚠ The editor's moves and the blob's writer are the face's to call (TASK-654), through
+/// [`face::edit`].
 impl StutterState {
     /// ⛔ A block on `lane` of `pattern` from `step` for `length` steps.
     pub(crate) fn paint(&mut self, pattern: usize, lane: usize, step: usize, length: usize) {
@@ -1604,6 +1603,7 @@ impl StockDevice for Stutter {
         let (pan_left, pan_right) = level::balance_gains(pan);
         let mut lanes_playing = 0_u32;
         let mut shown_step = 0_usize;
+        let mut placed = false;
 
         let mut at = 0;
         while at < frames {
@@ -1669,10 +1669,11 @@ impl StockDevice for Stutter {
             }
             if self.any_blocks {
                 let [first, second] = &mut wet;
-                let (playing, step) =
+                let (playing, step, here) =
                     self.run_lanes(&mut first[..take], &mut second[..take], context);
                 lanes_playing = lanes_playing.max(playing);
                 shown_step = step;
+                placed = here;
             } else {
                 self.clock.skip(take);
                 self.now += frames_of(take);
@@ -1719,6 +1720,8 @@ impl StockDevice for Stutter {
         self.readings[0] = reading(frames_of(shown_step));
         self.readings[1] = reading(f64::from(lanes_playing));
         self.readings[2] = reading(frames_of(self.pattern()));
+        // ⛔ TASK-654: whether the step above is a place on the clock, or a stopped pattern's.
+        self.readings[face::reading::PLACED] = if placed { 1.0 } else { 0.0 };
     }
 }
 
@@ -1730,7 +1733,8 @@ const fn frames_of(count: usize) -> f64 {
 
 impl Stutter {
     /// ⛔⛔ **THE LANES OVER ONE PIECE**, in their order, each where its own pattern row says.
-    /// Answers how many lanes played and the step it ended on.
+    /// Answers how many lanes played, the step it ended on, and whether the piece was placed on
+    /// the clock at all.
     // ⚠ `side` indexes a lane's per-side lines, bands and outputs together.
     #[allow(clippy::too_many_lines, clippy::needless_range_loop)]
     fn run_lanes(
@@ -1738,7 +1742,7 @@ impl Stutter {
         left: &mut [f64],
         right: &mut [f64],
         context: Context<'_>,
-    ) -> (u32, usize) {
+    ) -> (u32, usize, bool) {
         let take = left.len();
         let rate = self.sample_rate;
         let pattern = self.pattern();
@@ -1751,13 +1755,15 @@ impl Stutter {
             self.clock.advance(0.0);
         }
         let start_now = self.now;
+        // ⛔ TASK-654: whether this piece is placed on the clock at all — the face's playhead.
+        let placed = places.iter().take(take).any(Option::is_some);
         let mut playing = 0_u32;
         let mut last_step = 0;
         let order = self.state.order;
         let blocks = self.blocks.get(pattern).copied();
         let Some(blocks) = blocks else {
             self.now += frames_of(take);
-            return (0, 0);
+            return (0, 0, placed);
         };
         let envelope_in = left
             .iter()
@@ -2284,7 +2290,7 @@ impl Stutter {
             }
         }
         self.now += frames_of(take);
-        (playing, last_step)
+        (playing, last_step, placed)
     }
 
     /// ⛔ A hosted lane's controls, set only when they moved.
@@ -2652,6 +2658,9 @@ impl Stutter {
         }
     }
 }
+
+/// ⛔ The face's side: the bank as a grid, the editor's moves, where each reading sits (TASK-654).
+pub mod face;
 
 #[cfg(test)]
 mod tests;

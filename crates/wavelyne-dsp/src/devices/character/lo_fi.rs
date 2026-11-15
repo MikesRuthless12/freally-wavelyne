@@ -237,6 +237,29 @@ pub(super) const SEED: usize = 97;
 #[cfg(test)]
 pub(super) const COUNT: usize = SEED + 1;
 
+/// ⛔ **Where each of Wavelyne Lo-Fi's live readings sits** (`StockDevice::readings`) — what each
+/// module's own movement is doing now, the record's speed and the drift's head (TASK-654, its
+/// face). ⚠ The levels in and out are the face bank's own, every shown device's.
+pub mod face_reading {
+    /// Surface's movement now, `-1.0 ..= 1.0` scaled by its Movement (0 while it does not move).
+    pub const SURFACE: usize = 0;
+    /// Drift's.
+    pub const DRIFT: usize = 1;
+    /// Grit's.
+    pub const GRIT: usize = 2;
+    /// Crush's.
+    pub const CRUSH: usize = 3;
+    /// Ambience's.
+    pub const AMBIENCE: usize = 4;
+    /// Loss's.
+    pub const LOSS: usize = 5;
+    /// The record's speed, `0.0 ..= 1.0` (below 1 while it stops or spins down).
+    pub const PLATTER: usize = 6;
+    /// Where the drift's read head sits now, `-1.0 ..= 1.0` of its range (0 while Drift is off):
+    /// the wow and flutter as they happen.
+    pub const HEAD: usize = 7;
+}
+
 /// ⛔ How often the controls are read, in frames of the device's own clock — never at a block's
 /// edge — and the piece every module processes at once.
 const TICK: usize = 64;
@@ -363,6 +386,12 @@ impl Movement {
             to,
             travel: 0.0,
         }
+    }
+
+    /// ⛔ Where it is, without moving it on — the face's reading (TASK-654).
+    pub(crate) fn now(&self) -> f64 {
+        let eased = self.travel * self.travel * 2.0f64.mul_add(-self.travel, 3.0);
+        eased.mul_add(self.to - self.from, self.from)
     }
 
     /// One sample on at `rate_hz` new targets a second, answering where it is.
@@ -641,6 +670,8 @@ struct Modules {
     wobble: Wobble,
     /// The decorrelated right side's.
     wobble_right: Wobble,
+    /// ⛔ Where the drift's read head last sat, `-1.0 ..= 1.0` of its range — the face's reading.
+    head: f64,
     /// The shaped slow drift's phase, in cycles.
     slow_phase: f64,
     /// The groove's wear, per side.
@@ -731,6 +762,7 @@ impl Modules {
             lines: Vec::new(),
             wobble: Wobble::default(),
             wobble_right: Wobble::turned(0.37),
+            head: 0.0,
             slow_phase: 0.0,
             groove: [Svf::default(); CHANNELS],
             shapers: [Shaper::new(Curve::Tanh); CHANNELS],
@@ -940,6 +972,7 @@ impl Modules {
             self.lines[0].write(dry[0]);
             self.lines[1].write(dry[1]);
             if !on || amount <= 0.0 {
+                self.head = 0.0;
                 *l = self.lines[0].read(s.centre.max(1.0));
                 *r = self.lines[1].read(s.centre.max(1.0));
                 continue;
@@ -990,6 +1023,7 @@ impl Modules {
             }
             beats += per_sample;
             wander = wander.clamp(-1.0, 1.0);
+            self.head = wander;
             let heads = [
                 wander.mul_add(s.drift_depth, s.centre).max(1.0),
                 wander_right
@@ -2398,8 +2432,6 @@ impl StockDevice for LoFi {
             path.set_delay(latency);
         }
         let rate = self.sample_rate;
-        let mut loudest_in = 0.0_f64;
-        let mut loudest_out = 0.0_f64;
         let mut at = 0;
         while at < frames {
             if self.tick_left == 0 {
@@ -2434,7 +2466,6 @@ impl StockDevice for LoFi {
                     let gain = self.input.advance();
                     left[piece] = frame[0] * gain;
                     right[piece] = frame[1] * gain;
-                    loudest_in = loudest_in.max(left[piece].abs()).max(right[piece].abs());
                 }
             }
             let (left, right) = (&mut left[..take], &mut right[..take]);
@@ -2507,7 +2538,6 @@ impl StockDevice for LoFi {
                     self.matched = (dry_ms, wet_ms, held);
                     wet = [wet[0] * held, wet[1] * held];
                 }
-                loudest_out = loudest_out.max(wet[0].abs()).max(wet[1].abs());
                 let mix = mixes[piece];
                 // ⚠ Fully wet is the wet itself, not the wet less the dry plus the dry.
                 if mix == 1.0 {
@@ -2521,16 +2551,18 @@ impl StockDevice for LoFi {
             at += take;
             self.tick_left -= take;
         }
+        // ⛔ TASK-654: what the modules are doing now, for the face — see `face_reading`.
         let s = self.settings;
+        let moving = |module: usize| self.chain.movements[module].now() * s.movement[module];
         self.readings = [
-            reading(level::to_db(loudest_in).max(-120.0)),
-            reading(level::to_db(loudest_out).max(-120.0)),
-            reading(s.drift_depth / rate * 1_000.0),
-            reading(s.grit_drive),
-            reading(s.crush_rate / 1_000.0),
-            reading(s.decay),
+            reading(moving(0)),
+            reading(moving(1)),
+            reading(moving(2)),
+            reading(moving(3)),
+            reading(moving(4)),
+            reading(moving(5)),
             reading(self.platter),
-            reading(self.params.get(NOISE_LEVEL)),
+            reading(self.chain.head),
         ];
     }
 }
@@ -3871,12 +3903,27 @@ mod tests {
     }
 
     #[test]
-    fn its_readings_say_what_came_in_and_went_out() {
+    fn its_readings_say_what_each_module_and_the_record_are_doing_now() {
+        use super::face_reading as at;
         let mut it = concrete();
+        it.set_param(WOW, 60.0);
+        it.set_param(GRIT_MOVEMENT, 100.0);
         let _ = render(&mut it, &sine(220.0, 0.5, 4_800, GATE_RATE), 480);
         let mut out = [0.0_f32; READINGS];
         assert!(it.readings(&mut out));
-        assert!((out[0] + 6.0).abs() < 0.2, "{}", out[0]);
-        assert!((out[2] - 1.0).abs() < 1e-6, "{}", out[2]);
+        // ⛔ A module that moves reads its movement now; one that does not reads nothing.
+        assert!(out[at::GRIT] != 0.0 && out[at::GRIT].abs() <= 1.0, "{}", out[at::GRIT]);
+        assert!(out[at::CRUSH].abs() < 1e-9, "{}", out[at::CRUSH]);
+        assert!((out[at::PLATTER] - 1.0).abs() < 1e-6, "{}", out[at::PLATTER]);
+        assert!(
+            out[at::HEAD] != 0.0 && out[at::HEAD].abs() <= 1.0,
+            "{}",
+            out[at::HEAD]
+        );
+        // ⚠ Drift off, its head sits still at the centre.
+        it.set_param(DRIFT, 0.0);
+        let _ = render(&mut it, &sine(220.0, 0.5, 4_800, GATE_RATE), 480);
+        assert!(it.readings(&mut out));
+        assert!(out[at::HEAD].abs() < 1e-9, "{}", out[at::HEAD]);
     }
 }

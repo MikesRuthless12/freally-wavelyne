@@ -29,6 +29,8 @@ mod amp;
 /// ⛔ `Wavelyne Bass Unison` — a mono-safe reese (TASK-443).
 mod bass_unison;
 mod character;
+/// ⛔ Where each of `Wavelyne Lo-Fi`'s live readings sits — its face reads by these (TASK-654).
+pub use character::lo_fi_reading;
 /// ⛔ `Wavelyne Chord Trigger` — one-finger chords (TASK-448). ⚠ Public for its shapes and
 /// presets, which a face or a browser reads.
 pub mod chord_trigger;
@@ -55,6 +57,9 @@ mod echo_reverb;
 /// it too, so there is never a second knee.
 pub(crate) use dynamics::gain_reduction_db;
 mod echo;
+/// ⛔ Where each of `Wavelyne Pitch Delay`'s live readings sits — its face reads by these
+/// (TASK-654).
+pub use echo::pitch_delay_reading;
 mod eq;
 /// ⛔ `Wavelyne EQ`'s curve from stored controls (the instance list's) and its packed readings
 /// (TASK-621).
@@ -96,6 +101,8 @@ mod stereo;
 /// ⛔ `Wavelyne Storm` — rain, thunder and wind on a storm map (TASK-467–469). ⚠ Public for its
 /// map, presets and layers, which the app and the face read.
 pub mod storm;
+/// ⛔ `Wavelyne Stutter`'s face side — its bank as a grid and the editor's moves (TASK-654).
+pub use character::stutter_face;
 /// ⛔ `Wavelyne Sub` — a tracking sub, a band sub, Tone and Steady (TASK-605–607).
 mod sub;
 /// ⛔ Where each of Wavelyne Sub's live readings sits — `wavelyne_app::subview` reads by these.

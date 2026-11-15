@@ -27,6 +27,11 @@ pub(crate) use lo_fi::{CrushSettings, Crusher, TapeStop};
 pub(crate) use radio::Radio;
 pub(crate) use saturator::Saturator;
 pub(crate) use stutter::Stutter;
+/// ⛔ `Wavelyne Stutter`'s face side: its bank as a grid, the editor's moves, its readings' places
+/// (TASK-654).
+pub use stutter::face as stutter_face;
+/// ⛔ Where each of `Wavelyne Lo-Fi`'s live readings sits — its face reads by these (TASK-654).
+pub use lo_fi::face_reading as lo_fi_reading;
 
 /// The flat Q every simple filter here uses.
 const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;

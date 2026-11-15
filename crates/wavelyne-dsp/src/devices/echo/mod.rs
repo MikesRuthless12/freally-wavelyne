@@ -34,6 +34,9 @@ pub(crate) use pitch_delay::PitchDelay;
 /// Wavelyne device (a slot, a lane).
 pub(crate) use pitch_delay::{reading, BeatClock, Hosted, SpliceSettings, Splicer};
 pub(crate) use tape_echo::TapeEcho;
+/// ⛔ Where each of `Wavelyne Pitch Delay`'s live readings sits — its face reads by these
+/// (TASK-654).
+pub use pitch_delay::face_reading as pitch_delay_reading;
 
 use crate::delay::MAX_BUCKET_STAGES;
 use crate::device::Context;
