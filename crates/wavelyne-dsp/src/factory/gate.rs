@@ -7,7 +7,9 @@
 //!    instrument's chain is played its category's notes ([`phrase::notes_of`]).
 //! 2. **It sits in its loudness window**: the integrated loudness within [`WINDOW_LU`] of the dry
 //!    phrase's own — an instrument's, of [`INSTRUMENT_LUFS`] — so browsing a library is
-//!    level-matched.
+//!    level-matched. A one-shot (`category = "percussive"`) is matched by its sample peak instead
+//!    ([`PERCUSSIVE_PEAK_DB`], under a true-peak ceiling), and only once the gate has proved it
+//!    dies away with its key held ([`one_shot_fall_db`]).
 //! 3. **It is not a near-copy** of another in its library ([`alike`]): two renders whose every
 //!    third-octave band, mid and side, lies within [`BAND_DB_APART`] and whose correlations lie
 //!    within [`CORRELATION_APART`] are one preset counted twice — MIDI Master's *no two alike*.
@@ -35,14 +37,46 @@ pub const CLIP: f64 = 0.999;
 /// ⛔ **A render whose loudest sample stays under this (−60 dBFS) is silent** — a preset that
 /// makes no sound is broken, whatever else it passes (TASK-673).
 pub const SILENT_PEAK: f64 = 0.001;
-/// ⛔⛔ **Where an instrument's presets sit: −16 LUFS integrated, ± [`WINDOW_LU`]** (TASK-673).
+/// ⛔⛔ **Where an instrument's presets sit: −18 LUFS integrated, ± [`WINDOW_LU`]** (TASK-673).
 ///
 /// ▶ An instrument is played notes into silence, so there is no dry phrase to be level-matched
-/// to. A synth's factory presets sit around −16 LUFS on a phrase like this one — loud enough to
-/// audition, under a mix bus's headroom — so holding every instrument preset there keeps a
-/// library level-matched to itself, which is what the window is for: browsing from a sub to a
-/// pad to a pluck changes the sound, never the volume.
-pub const INSTRUMENT_LUFS: f64 = -16.0;
+/// to; holding every instrument preset in one window keeps a library level-matched to itself,
+/// which is what the window is for: browsing from a sub to a pad to a pluck changes the sound,
+/// never the volume.
+///
+/// ⚠ **−18, not −16** (the owner's coordinator, 2026-11-14). At −16 the plucks, stabs, acid lines,
+/// arps and short kicks and toms could reach the window only by being pushed 8–25 dB into a
+/// limiter — squashed, which commercial-grade sound never is. Their own level, with a limiter
+/// taking at most 6 dB off their loudest moment, puts them 19–21 LUFS down on this phrase, a
+/// short sound's natural place on it; −18 ± 3 holds them and still holds a pad or a lead at its
+/// usual −16 to −18, so the library stays matched to itself without squashing anything.
+pub const INSTRUMENT_LUFS: f64 = -18.0;
+/// ⛔⛔ **Where a one-shot's sample peak sits: −3 dBFS, ± [`PEAK_WINDOW_DB`]** (TASK-673).
+///
+/// ▶ A 20–150 ms hit (a rim, a clave, a shaker) measures 25 LUFS or more under a pad at the same
+/// peak on this phrase, however loud it sounds — its energy is a few milliseconds in a 400 ms
+/// block — so integrated loudness cannot match it, and lifting it into a loudness window is
+/// squashing it. One-shots are matched the way sample libraries match them, by peak: a hit at
+/// −3 dBFS sits under a mix's headroom with room left for its transient.
+pub const PERCUSSIVE_PEAK_DB: f64 = -3.0;
+/// How far a one-shot's sample peak may land from [`PERCUSSIVE_PEAK_DB`], dB either way.
+pub const PEAK_WINDOW_DB: f64 = 3.0;
+/// ⛔ **No one-shot's true peak may pass this (dBTP)**: a hit matched by its sample peak can
+/// still swing higher between samples, and a converter clips there (BS.1770's true peak, the
+/// studio's own meter).
+pub const TRUE_PEAK_CEILING_DB: f64 = -0.5;
+/// ⛔⛔ **A one-shot falls this far (dB) under its peak …**
+///
+/// ▶ The tag `percussive` is proved, never trusted, so it cannot become a way round the loudness
+/// window: a note is struck and **held**, and a one-shot has died away regardless. With the key
+/// still down a sustaining sound (a pad, an organ, a held synth) stays within a few dB of its
+/// peak; a struck hit — a kick in about 300 ms, a snare or a clap in 250, hats in 150, toms and
+/// hand drums in 400 — has fallen 40 dB, under where a mix leaves a hit's tail, within half a
+/// second. A long-ringing hit (a crash, a gong, a rainstick) does not, and is measured by its
+/// loudness like any instrument.
+pub const ONE_SHOT_FALL_DB: f64 = 40.0;
+/// … within this long after it (seconds), the key held throughout.
+pub const ONE_SHOT_WITHIN: f64 = 0.5;
 /// How far from the dry phrase's integrated loudness a preset may land, in LU either way.
 pub const WINDOW_LU: f64 = 3.0;
 /// Two renders this close in every band (dB) …
@@ -74,6 +108,24 @@ pub enum Finding {
         lufs: f64,
         /// The window.
         window: (f64, f64),
+    },
+    /// ⛔ A one-shot whose sample peak is outside its window ([`PERCUSSIVE_PEAK_DB`]).
+    PeakLevel {
+        /// Its sample peak, dBFS.
+        peak_db: f64,
+        /// The window.
+        window: (f64, f64),
+    },
+    /// ⛔ A one-shot whose true peak passes [`TRUE_PEAK_CEILING_DB`].
+    TruePeak {
+        /// Its true peak, dBTP.
+        db: f64,
+    },
+    /// ⛔ A preset tagged a one-shot that does not die away ([`ONE_SHOT_FALL_DB`] within
+    /// [`ONE_SHOT_WITHIN`], the key held).
+    NotOneShot {
+        /// How far it fell, dB.
+        fall_db: f64,
     },
     /// The same render as another preset.
     NearCopy {
@@ -290,7 +342,7 @@ pub fn window(dry: &Rendered, rate: f64) -> (f64, f64) {
 /// played into silence, with no dry level to match — [`INSTRUMENT_LUFS`] ± [`WINDOW_LU`].
 #[must_use]
 pub fn window_of(library: &Library, dry: &Rendered, rate: f64) -> (f64, f64) {
-    if library.category == super::Category::Instrument {
+    if library.category.plays_notes() {
         (INSTRUMENT_LUFS - WINDOW_LU, INSTRUMENT_LUFS + WINDOW_LU)
     } else {
         window(dry, rate)
@@ -302,6 +354,86 @@ pub fn window_of(library: &Library, dry: &Rendered, rate: f64) -> (f64, f64) {
 pub fn in_window(render: &Rendered, rate: f64, window: (f64, f64)) -> Option<Finding> {
     let lufs = lufs(render, rate);
     (!(lufs >= window.0 && lufs <= window.1)).then_some(Finding::Loudness { lufs, window })
+}
+
+/// ⛔ **Rule 2 for a one-shot** (TASK-673): its sample peak within [`PEAK_WINDOW_DB`] of
+/// [`PERCUSSIVE_PEAK_DB`], and its true peak under [`TRUE_PEAK_CEILING_DB`] — the studio's own
+/// BS.1770 meter for both.
+#[must_use]
+pub fn in_peak_window(render: &Rendered, rate: f64) -> Vec<Finding> {
+    #[allow(clippy::cast_possible_truncation)]
+    let narrow = |x: &Vec<f64>| x.iter().map(|v| *v as f32).collect::<Vec<f32>>();
+    #[allow(clippy::cast_possible_truncation)]
+    let report = loudness::measure(&narrow(&render.left), &narrow(&render.right), rate as f32);
+    let window = (
+        PERCUSSIVE_PEAK_DB - PEAK_WINDOW_DB,
+        PERCUSSIVE_PEAK_DB + PEAK_WINDOW_DB,
+    );
+    let peak_db = f64::from(report.sample_peak_db);
+    let mut findings = Vec::new();
+    if !(peak_db >= window.0 && peak_db <= window.1) {
+        findings.push(Finding::PeakLevel { peak_db, window });
+    }
+    let true_peak = f64::from(report.true_peak_db);
+    if true_peak.is_nan() || true_peak > TRUE_PEAK_CEILING_DB {
+        findings.push(Finding::TruePeak { db: true_peak });
+    }
+    findings
+}
+
+/// ⛔⛔ **How far a preset falls under its peak within [`ONE_SHOT_WITHIN`], its key held** —
+/// what proves a one-shot ([`ONE_SHOT_FALL_DB`]). Middle C struck at velocity 100 and held for a
+/// second; the level is each 10 ms stretch's power, and the fall is from the loudest stretch to
+/// the loudest of those [`ONE_SHOT_WITHIN`] or more after it. A sound still swelling past the
+/// end of the second has fallen nothing.
+///
+/// # Errors
+/// The part's [`FactoryError`] when a value or its data is refused.
+pub fn one_shot_fall_db(preset: &FactoryPreset, rate: f64) -> Result<f64, FactoryError> {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let frames = rate.round() as usize;
+    let silence = Rendered {
+        left: vec![0.0; frames],
+        right: vec![0.0; frames],
+    };
+    let held = [phrase::PhraseNote {
+        start: 0.0,
+        beats: 2.0,
+        note: 60,
+        velocity: 100.0 / 127.0,
+    }];
+    let render = render_playing(&silence, &held, preset, rate)?;
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let stretch = ((0.01 * rate).round() as usize).max(1);
+    let levels: Vec<f64> = render
+        .left
+        .chunks(stretch)
+        .zip(render.right.chunks(stretch))
+        .map(|(l, r)| {
+            let power: f64 = l.iter().zip(r).map(|(a, b)| a * a + b * b).sum();
+            10.0 * (power / (2 * l.len()) as f64).max(1e-30).log10()
+        })
+        .collect();
+    let (loudest_at, loudest) =
+        levels
+            .iter()
+            .copied()
+            .enumerate()
+            .fold((0, f64::NEG_INFINITY), |best, (at, db)| {
+                if db > best.1 {
+                    (at, db)
+                } else {
+                    best
+                }
+            });
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let later = loudest_at + (ONE_SHOT_WITHIN / 0.01).round() as usize;
+    Ok(levels
+        .get(later..)
+        .filter(|rest| !rest.is_empty())
+        .map_or(0.0, |rest| {
+            loudest - rest.iter().copied().fold(f64::NEG_INFINITY, f64::max)
+        }))
 }
 
 /// What two renders are compared by: each third-octave band's level, mid and side, and the
@@ -464,7 +596,9 @@ type Alone = (usize, Vec<Finding>, Option<Features>);
 /// ⛔ **One preset rendered and measured alone** — what can run beside the others.
 fn alone(library: &Library, dry: &Rendered, at: usize, rate: f64, window: (f64, f64)) -> Alone {
     let preset = &library.presets[at];
-    let notes = phrase::notes_of(library.category);
+    // ⚠ A preset's own category plays its library's notes (`factory::parse` holds them so).
+    let category = preset.category_in(library);
+    let notes = phrase::notes_of(category);
     let rendered = match render_playing(dry, notes, preset, rate) {
         Ok(rendered) => rendered,
         Err(error) => {
@@ -481,7 +615,17 @@ fn alone(library: &Library, dry: &Rendered, at: usize, rate: f64, window: (f64, 
     if found.contains(&Finding::NotFinite) {
         return (at, found, None);
     }
-    if let Some(finding) = in_window(&rendered, rate, window) {
+    if category == super::Category::Percussive {
+        // ⛔ Matched by its peak — once the gate has proved it a one-shot.
+        found.extend(in_peak_window(&rendered, rate));
+        match one_shot_fall_db(preset, rate) {
+            Ok(fall_db) if fall_db >= ONE_SHOT_FALL_DB => {}
+            Ok(fall_db) => found.push(Finding::NotOneShot { fall_db }),
+            Err(error) => found.push(Finding::Broken {
+                detail: error.to_string(),
+            }),
+        }
+    } else if let Some(finding) = in_window(&rendered, rate, window) {
         found.push(finding);
     }
     (at, found, Some(features(&rendered, rate)))
@@ -530,7 +674,7 @@ pub fn check(library: &Library, rate: f64) -> Vec<(String, Finding)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::factory::parse;
+    use crate::factory::{parse, Category};
 
     const RATE: f64 = 48_000.0;
 
@@ -654,6 +798,97 @@ mod tests {
                 .any(|(name, f)| name == "Plays" && *f == Finding::Silent),
             "{findings:?}"
         );
+    }
+
+    /// A wavetable library of `presets`, each `(name, extra lines, controls)`.
+    fn wavetable_library(presets: &[(&str, &str, &str)]) -> Library {
+        let mut text =
+            String::from("[library]\ndevice = \"wavetable\"\ncategory = \"instrument\"\n");
+        for (name, extra, set) in presets {
+            text.push_str(&format!(
+                "[[preset]]\nname = \"{name}\"\nprovenance = \"code:planted\"\n\
+                 tags = {{ type = [\"drums\"], genre = [\"any\"], character = [\"plain\"] }}\n\
+                 macros = [{{ label = \"Level\", param = \"level\" }}]\n{extra}\n[preset.set]\n{set}\n"
+            ));
+        }
+        parse("wavetable", &text).expect("the planted library parses")
+    }
+
+    /// ⛔⛔ TASK-673: **the tag `percussive` is proved, never trusted** — a pad tagged a one-shot
+    /// is caught; a struck hit is matched by its sample peak, not its loudness, and caught when
+    /// its peak is out of the window.
+    #[test]
+    fn a_pad_tagged_percussive_is_caught_and_a_struck_hit_is_matched_by_its_peak() {
+        let struck =
+            "env1_attack = 0.0\nenv1_decay = 60.0\nenv1_sustain = 0.0\nenv1_release = 60.0";
+        // The hit's sample peak at its default level, to set it where the window wants it.
+        let probe = wavetable_library(&[("Probe", "category = \"percussive\"", struck)]);
+        let notes = phrase::notes_of(Category::Percussive);
+        let dry = dry_phrase(&probe, RATE);
+        let render = render_playing(&dry, notes, &probe.presets[0], RATE).expect("it renders");
+        let peak = render
+            .left
+            .iter()
+            .chain(&render.right)
+            .fold(0.0_f64, |p, x| p.max(x.abs()));
+        let level = (PERCUSSIVE_PEAK_DB - 1.0 - 20.0 * peak.log10()).clamp(-48.0, 12.0);
+        let matched = format!("{struck}\nlevel = {level:.2}");
+        let quiet = format!("{struck}\nlevel = {:.2}", level - 20.0);
+        let library = wavetable_library(&[
+            (
+                "Tagged Pad",
+                "category = \"percussive\"",
+                "env1_attack = 200.0\nenv1_sustain = 100.0",
+            ),
+            ("Matched Hit", "category = \"percussive\"", &matched),
+            ("Quiet Hit", "category = \"percussive\"", &quiet),
+        ]);
+        let findings = check(&library, RATE);
+        let of = |name: &str| -> Vec<&Finding> {
+            findings
+                .iter()
+                .filter(|(n, _)| n == name)
+                .map(|(_, f)| f)
+                .collect()
+        };
+        assert!(
+            of("Tagged Pad")
+                .iter()
+                .any(|f| matches!(f, Finding::NotOneShot { .. })),
+            "a pad tagged percussive: {:?}",
+            of("Tagged Pad")
+        );
+        assert!(
+            of("Matched Hit").is_empty(),
+            "the matched hit: {:?}",
+            of("Matched Hit")
+        );
+        assert!(
+            of("Quiet Hit")
+                .iter()
+                .any(|f| matches!(f, Finding::PeakLevel { .. })),
+            "the quiet hit: {:?}",
+            of("Quiet Hit")
+        );
+        assert!(
+            !findings
+                .iter()
+                .any(|(_, f)| matches!(f, Finding::Loudness { .. })),
+            "a one-shot is not held to the loudness window: {findings:?}"
+        );
+    }
+
+    /// ⛔ A preset's own category plays notes, in a library that plays notes — or the phrase it
+    /// would be measured by is not its library's.
+    #[test]
+    fn a_preset_s_own_category_plays_its_library_s_notes() {
+        let text =
+            "[library]\ndevice = \"utility\"\ncategory = \"stereo\"\n[[preset]]\nname = \"x\"\n\
+                    category = \"percussive\"\nprovenance = \"code:planted\"\n[preset.set]\n";
+        assert!(matches!(
+            parse("t", text),
+            Err(FactoryError::Malformed { .. })
+        ));
     }
 
     #[test]

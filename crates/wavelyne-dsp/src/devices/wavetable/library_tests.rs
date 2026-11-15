@@ -394,9 +394,109 @@ fn write_the_control_map() {
     std::fs::write(path, serde_json::to_string(&out).expect("json")).expect("written");
 }
 
+/// ⛔ **The most a preset may lean on an end-of-rack limiter at its loudest note**, in dB of gain
+/// reduction. ▶ The owner's bar is commercial-grade sound (his coordinator, 2026-11-14): a
+/// limiter that only catches a sound's peaks is mastering, one pushed further is the sound
+/// squashed — so a preset reaches its loudness window by its own level, and a limiter may take
+/// at most this much off its loudest moment.
+const MOST_LIMITING_DB: f64 = 6.0;
+
+/// A preset's output level, dB.
+fn level_of(preset: &FactoryPreset) -> f64 {
+    let spec = registry::find("wavetable").expect("on the roster");
+    let at = spec.index_of("level").expect("a level");
+    preset.parts[0]
+        .values(&preset.name)
+        .ok()
+        .and_then(|values| values.into_iter().find(|(i, _)| *i == at))
+        .map_or(spec.params[at].default, |(_, value)| value)
+}
+
+/// ⛔ **How hard a preset leans on its limiter at its loudest note** — `(reduction, input)` in
+/// dB, or `None` for a preset with no limiter. The preset is played its phrase with its limiters
+/// switched off: that render's peak, under the output level, is what reaches the limiter; lifted
+/// by the limiter's own gain, whatever of it stands over the ceiling is what the limiter takes
+/// off at that moment.
+fn limiting_db(
+    preset: &FactoryPreset,
+    dry: &gate::Rendered,
+    notes: &[factory::phrase::PhraseNote],
+) -> Option<(f64, f64)> {
+    let (open, ceiling, gain) = without_limiters(preset)?;
+    let render = gate::render_playing(dry, notes, &open, RATE).ok()?;
+    let peak = render
+        .left
+        .iter()
+        .chain(&render.right)
+        .fold(0.0_f64, |p, x| p.max(x.abs()));
+    let input = 20.0 * peak.max(1e-9).log10() - level_of(preset);
+    Some(((input + gain - ceiling).max(0.0), input))
+}
+
+/// ⛔ `preset` with its limiters switched off, and the last one's ceiling and gain — or `None`
+/// for a preset with none.
+fn without_limiters(preset: &FactoryPreset) -> Option<(FactoryPreset, f64, f64)> {
+    use wavelyne_wavetable::state::PatchState;
+    let part = &preset.parts[0];
+    if part.state.is_empty() {
+        return None;
+    }
+    let mut patch = PatchState::decode(&part.state).ok()?;
+    let defaults = super::rack::units::controls_of("limiter")?;
+    let position = |id: &str| defaults.iter().position(|p| p.id == id);
+    let (ceiling_at, gain_at) = (position("ceiling")?, position("gain")?);
+    let mut limiter = None;
+    for chain in &mut patch.rack.chains {
+        for module in chain
+            .modules
+            .iter_mut()
+            .filter(|m| m.kind == "limiter" && m.on)
+        {
+            let control = |at: usize| {
+                module
+                    .controls
+                    .get(at)
+                    .copied()
+                    .unwrap_or(defaults[at].default)
+            };
+            limiter = Some((control(ceiling_at), control(gain_at)));
+            module.on = false;
+        }
+    }
+    let (ceiling, gain) = limiter?;
+    let mut open = preset.clone();
+    open.parts[0].state = patch.encode();
+    Some((open, ceiling, gain))
+}
+
+/// ⛔⛔ **No preset leans on its limiter more than [`MOST_LIMITING_DB`] at its loudest note** —
+/// the preset gate's loudness window reached by the sound's own level, never by squashing it.
+#[test]
+fn no_preset_leans_on_its_limiter_more_than_six_db() {
+    let library = library();
+    let dry = gate::dry_phrase(&library, RATE);
+    let notes = factory::phrase::notes_of(library.category);
+    let indices: Vec<usize> = (0..library.presets.len()).collect();
+    let mut over: Vec<String> = crate::testing::in_parallel(&indices, |at| {
+        let preset = &library.presets[*at];
+        let (reduction, _) = limiting_db(preset, &dry, notes)?;
+        (reduction > MOST_LIMITING_DB).then(|| format!("{}: {reduction:.1} dB", preset.name))
+    });
+    over.sort();
+    assert!(
+        over.is_empty(),
+        "{} preset(s) lean on their limiter more than {MOST_LIMITING_DB} dB at their loudest \
+         note:\n{}",
+        over.len(),
+        over.join("\n")
+    );
+}
+
 /// ⛔ **Each preset's loudness on the instrument phrase**, written for the generator to level
-/// the library by (`LEVELS_TO`): `{ name: { lufs, peak, level } }`. Run by hand after a change
-/// to the recipes; the gate then holds the result.
+/// the library by (`LEVELS_TO`): `{ name: { lufs, peak, level } }`, and for a preset with a
+/// limiter, how much it takes off (`limiting`) and the peak that reaches it (`input`), both dB;
+/// and how far each falls with its key held, limiters off (`fall`, `gate::one_shot_fall_db`).
+/// Run by hand after a change to the recipes; the gate then holds the result.
 #[test]
 #[ignore = "a generator's measurement, run by hand"]
 fn measure_the_library() {
@@ -425,19 +525,26 @@ fn measure_the_library() {
             }
             Err(_) => (f64::NAN, 0.0),
         };
-        Some((preset.name.clone(), lufs, peak, level))
+        let limiting = limiting_db(preset, &dry, notes);
+        // How far it dies away with its key held, as it would ship as a one-shot: unlimited.
+        let open = without_limiters(preset).map_or_else(|| preset.clone(), |(open, _, _)| open);
+        let fall = gate::one_shot_fall_db(&open, RATE).unwrap_or(0.0);
+        Some((preset.name.clone(), lufs, peak, level, limiting, fall))
     });
     let mut out = serde_json::Map::new();
-    for (name, lufs, peak, level) in measured {
+    for (name, lufs, peak, level, limiting, fall) in measured {
         let lufs = if lufs.is_finite() {
             Value::from(lufs)
         } else {
             Value::Null
         };
-        out.insert(
-            name,
-            serde_json::json!({ "lufs": lufs, "peak": peak, "level": level }),
-        );
+        let mut row =
+            serde_json::json!({ "lufs": lufs, "peak": peak, "level": level, "fall": fall });
+        if let Some((reduction, input)) = limiting {
+            row["limiting"] = Value::from(reduction);
+            row["input"] = Value::from(input);
+        }
+        out.insert(name, row);
     }
     let path = std::env::var("LEVELS_TO").unwrap_or_else(|_| {
         root()
