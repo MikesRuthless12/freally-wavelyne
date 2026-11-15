@@ -194,6 +194,9 @@ export function CurveEditor({
     if (handle !== null) {
       const index = Number(handle.getAttribute('data-index'));
       if (handle.getAttribute('data-handle') === 'point') pressed.current = index;
+      // ⚠ The press is held from the page (no text selected, no scroll), which also keeps the
+      // focus where it was: the handle takes it here, so the arrow keys move what was pressed.
+      (handle as HTMLElement).focus({ preventScroll: true });
       onSelect(index);
       next =
         handle.getAttribute('data-handle') === 'point'
