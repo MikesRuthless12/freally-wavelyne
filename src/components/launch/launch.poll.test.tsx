@@ -75,7 +75,7 @@ afterEach(() => {
 
 describe('⛔ the launcher, polled', () => {
   it('⛔ stopped with nothing queued, it is re-read about once a second', async () => {
-    render(<Launcher atTick={0} />);
+    render(<Launcher atTick={() => 0} />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(500);
     });
@@ -100,7 +100,7 @@ describe('⛔ the launcher, polled', () => {
         },
       ],
     });
-    render(<Launcher atTick={0} />);
+    render(<Launcher atTick={() => 0} />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(500);
     });
@@ -113,7 +113,7 @@ describe('⛔ the launcher, polled', () => {
 
   it('⛔ rolling, it is re-read fast', async () => {
     answer = view({ rolling: true });
-    render(<Launcher atTick={0} />);
+    render(<Launcher atTick={() => 0} />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(500);
     });
