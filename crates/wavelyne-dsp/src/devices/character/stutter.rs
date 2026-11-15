@@ -492,6 +492,190 @@ fn spectral_overlap(centres: &[f64], rate: f64) -> f64 {
     most
 }
 
+/// ⛔⛔ **The vowels' level before they are matched** (TASK-653's fault): their three formants,
+/// weighted 1, ½ and ⅓, summed at the level that sits a vowel on pink noise — the long-term
+/// spectrum of music — at the noise's own loudness (measured over the nine: within 0.6 LU). ▶
+/// They were summed ×3, every vowel about 12.5 LU over pink noise, up to 15 over a mix and 25
+/// over a sung line.
+const VOWEL_LEVEL: f64 = 0.71;
+/// ⛔ How long [`VowelMatch`] averages the two levels it matches, seconds: long enough that the
+/// gain barely moves with the beat (a kit's kick and snare take different shares of a vowel).
+const VOWEL_MATCH_S: f64 = 2.0;
+/// ⛔ The momentary window [`VowelMatch`] never lets a vowel past its input over, seconds —
+/// BS.1770's 400 ms.
+const VOWEL_MOMENT_S: f64 = 0.4;
+/// ⛔ How far [`VowelMatch`] moves a vowel from [`VOWEL_LEVEL`], either way, in decibels.
+const VOWEL_MATCH_DB: f64 = 24.0;
+/// How quickly [`VowelMatch`]'s gain glides to where it is going, seconds: down at once, so a
+/// hit that rings a formant is not let past its input while the gain catches up, and up slowly.
+const VOWEL_GLIDE_S: (f64, f64) = (0.005, 0.05);
+/// ⛔ The vowels' ceiling over what came in: twice (+6 dB) the input's held peak.
+const VOWEL_CEILING: f64 = 2.0;
+
+/// ⛔⛔ **A vowel held to the level of what it filters** (TASK-653's fault). ▶ Narrow formants take
+/// very different shares of different material — a kit has little where "Ah" rings, a sung line
+/// lays its harmonics right on a formant — so no one level sits a vowel at the dry's on all of
+/// them: at [`VOWEL_LEVEL`] they measured from 11 LU under a drum phrase to 12 over a sung line.
+/// ⛔ So the vowel's loudness is held to the lane's input's, both K-weighted (BS.1770's two
+/// stages, as `Svf`s): their powers averaged over [`VOWEL_MATCH_S`] — a running mean until that
+/// much has been heard, so a first block is matched from its first hits — set the gain, and over
+/// the momentary window ([`VOWEL_MOMENT_S`]) the vowel is never let past its input. The gain is
+/// kept within ±[`VOWEL_MATCH_DB`] and glided ([`VOWEL_GLIDE_S`]); silence holds it. ⛔
+/// And a ceiling for the moment the material changes faster than the average follows: the
+/// vowel's peak is never over [`VOWEL_CEILING`] times the input's held peak.
+#[derive(Clone, Copy, Debug)]
+struct VowelMatch {
+    /// The K-weighting's two stages, `[side][0 the input, 1 the vowel][stage]`.
+    weighting: [[[Svf; 2]; 2]; CHANNELS],
+    /// The input's and the vowel's K-weighted power over the momentary window.
+    moment: [f64; 2],
+    /// The input's and the vowel's K-weighted power, averaged over [`VOWEL_MATCH_S`].
+    power: [f64; 2],
+    /// Frames of signal heard, up to the average's length.
+    heard: f64,
+    /// The gain now, over [`VOWEL_LEVEL`].
+    gain: f64,
+    /// The ceiling's held input peak, and the frames left in its hold.
+    held: (f64, f64),
+    /// The ceiling's follower of the vowel's peak.
+    answered: f64,
+    /// Its rates, built for the rate: the average's length in frames, the momentary window's and
+    /// the glide's shares a frame, the most it moves (a gain), the ceiling's hold in frames, its
+    /// release and its follower's fall a frame.
+    rates: VowelRates,
+}
+
+/// [`VowelMatch`]'s rates at one sample rate.
+#[derive(Clone, Copy, Debug, Default)]
+struct VowelRates {
+    length: f64,
+    moment: f64,
+    glide: (f64, f64),
+    most: f64,
+    span: f64,
+    release: f64,
+    fall: f64,
+}
+
+impl VowelMatch {
+    /// Unmatched, its weighting not yet built for a rate.
+    fn new() -> Self {
+        Self {
+            weighting: [[[Svf::default(); 2]; 2]; CHANNELS],
+            moment: [0.0; 2],
+            power: [0.0; 2],
+            heard: 0.0,
+            gain: 1.0,
+            held: (0.0, 0.0),
+            answered: 0.0,
+            rates: VowelRates::default(),
+        }
+    }
+
+    /// ⛔ Built for `rate` — off the audio thread.
+    fn prepare(&mut self, rate: f64) {
+        // BS.1770's pre-filter (a shelf of +4 dB from 1.68 kHz) and its high-pass at 38 Hz.
+        let shelf = Band::high_shelf(1_681.97, 0.7072, 4.0);
+        let high_pass = Band::high_pass(38.135, 0.5003);
+        for signal in self.weighting.iter_mut().flatten() {
+            *signal = [Svf::new(shelf, rate), Svf::new(high_pass, rate)];
+        }
+        let span = 0.05 * rate;
+        self.rates = VowelRates {
+            length: VOWEL_MATCH_S * rate,
+            moment: 1.0 - (-1.0 / (VOWEL_MOMENT_S * rate)).exp(),
+            glide: (
+                1.0 - (-1.0 / (VOWEL_GLIDE_S.0 * rate)).exp(),
+                1.0 - (-1.0 / (VOWEL_GLIDE_S.1 * rate)).exp(),
+            ),
+            most: 10f64.powf(VOWEL_MATCH_DB / 20.0),
+            span,
+            release: 0.5f64.powf(span.recip()),
+            fall: (-span.recip()).exp(),
+        };
+        self.reset();
+    }
+
+    /// Unmatched again.
+    fn reset(&mut self) {
+        for stage in self.weighting.iter_mut().flatten().flatten() {
+            stage.reset();
+        }
+        self.moment = [0.0; 2];
+        self.power = [0.0; 2];
+        self.heard = 0.0;
+        self.gain = 1.0;
+        self.held = (0.0, 0.0);
+        self.answered = 0.0;
+    }
+
+    /// ⛔ **One frame**: the lane's `input` and its `vowel`, both sides; the vowel back, matched
+    /// and under its ceiling.
+    fn process(&mut self, input: [f64; CHANNELS], vowel: [f64; CHANNELS]) -> [f64; CHANNELS] {
+        let rates = self.rates;
+        let mut weighed = [0.0; 2];
+        for (side, filters) in self.weighting.iter_mut().enumerate() {
+            for (signal, (stages, x)) in filters
+                .iter_mut()
+                .zip([input[side], vowel[side]])
+                .enumerate()
+            {
+                let [shelf, high_pass] = stages;
+                let k = high_pass.process(shelf.process(x));
+                weighed[signal] = k.mul_add(k, weighed[signal]);
+            }
+        }
+        let share = (self.heard + 1.0).recip().max(rates.length.recip());
+        for ((moment, power), now) in self.moment.iter_mut().zip(&mut self.power).zip(weighed) {
+            *moment = flush_denormal(rates.moment.mul_add(now - *moment, *moment));
+            *power = flush_denormal(share.mul_add(now - *power, *power));
+        }
+        // ⚠ Only signal counts towards the running mean's start: −100 dB is none.
+        if weighed[0] > 1e-10 {
+            self.heard = (self.heard + 1.0).min(rates.length);
+        }
+        if self.power[0] > 1e-12 && self.power[1] > 1e-18 && self.moment[1] > 1e-18 {
+            // ⛔ The long average sets the level; the momentary one is a ceiling on it. ▶ Matched
+            // on the long average alone, a vowel that rings on some notes and not others came out
+            // up to 4 LU over a sung line: the average answers a passage late, so its loud
+            // passages began at the quiet ones' gain.
+            let target = (self.power[0] / self.power[1])
+                .min(self.moment[0] / self.moment[1])
+                .sqrt()
+                .clamp(rates.most.recip(), rates.most);
+            let glide = if target < self.gain {
+                rates.glide.0
+            } else {
+                rates.glide.1
+            };
+            self.gain = glide.mul_add(target - self.gain, self.gain);
+        }
+        let matched = [vowel[0] * self.gain, vowel[1] * self.gain];
+        // ⛔ The ceiling: the input's peak held 50 ms, then halving every 50 ms; the vowel's
+        // followed, at once up and 50 ms down.
+        let coming = input[0].abs().max(input[1].abs());
+        let (mut held, mut holding) = self.held;
+        if coming >= held {
+            held = coming;
+            holding = rates.span;
+        } else if holding > 0.0 {
+            holding -= 1.0;
+        } else {
+            held = flush_denormal(held * rates.release);
+        }
+        self.held = (held, holding);
+        let answer = matched[0].abs().max(matched[1].abs());
+        self.answered = flush_denormal(answer.max(self.answered * rates.fall));
+        let ceiling = VOWEL_CEILING * held;
+        let under = if self.answered > ceiling {
+            ceiling / self.answered
+        } else {
+            1.0
+        };
+        [matched[0] * under, matched[1] * under]
+    }
+}
+
 /// ⛔ Nine vowels' first three formants, in hertz, in `STUTTER_VOWELS` order.
 const VOWELS: [[f64; 3]; 9] = [
     [800.0, 1_150.0, 2_900.0],
@@ -1008,6 +1192,8 @@ struct Lanes {
     tone: [Svf; CHANNELS],
     /// The vowel formants, per side.
     vowels: [[Svf; 3]; CHANNELS],
+    /// ⛔ The vowels held to the level of what they filter.
+    vowel_match: VowelMatch,
     /// The tuned combs, per side.
     combs: Vec<[DampedComb; 4]>,
     /// The spectral lines' delay, per side.
@@ -1058,6 +1244,7 @@ impl Lanes {
             crusher: Crusher::default(),
             tone: [Svf::default(); CHANNELS],
             vowels: [[Svf::default(); 3]; CHANNELS],
+            vowel_match: VowelMatch::new(),
             combs: Vec::new(),
             spectral: Vec::new(),
             spectral_bands: Vec::new(),
@@ -1103,6 +1290,7 @@ impl Lanes {
         self.spectral_bands = (0..CHANNELS).map(|_| [Svf::default(); 32]).collect();
         // ⚠ The loop's gain was found at the old rate.
         self.spectral_loop = (1.0, None);
+        self.vowel_match.prepare(sample_rate);
         self.ring_follow = Follower::new(Detection::Peak, 0.005, 0.1, sample_rate);
         self.limiter = Follower::new(Detection::Peak, 0.0005, 0.08, sample_rate);
         self.hosted = HOSTED
@@ -1145,6 +1333,7 @@ impl Lanes {
                 filter.reset();
             }
         }
+        self.vowel_match.reset();
         self.events = [Event::default(); LANES];
         self.gains = [0.0; LANES];
         self.looper = Looper::default();
@@ -2126,14 +2315,18 @@ impl Stutter {
                     }
                     let mut voiced = [[0.0; TICK]; CHANNELS];
                     for piece in 0..take {
-                        for (side, input) in [left[piece], right[piece]].into_iter().enumerate() {
-                            let mut sum = 0.0;
+                        let input = [left[piece], right[piece]];
+                        let mut vowel = [0.0; CHANNELS];
+                        for (side, sum) in vowel.iter_mut().enumerate() {
                             for (rank, filter) in self.lanes.vowels[side].iter_mut().enumerate() {
                                 #[allow(clippy::cast_precision_loss)]
                                 let weight = 1.0 / (rank as f64 + 1.0);
-                                sum += filter.process(input) * weight * 3.0;
+                                *sum += filter.process(input[side]) * weight * VOWEL_LEVEL;
                             }
-                            voiced[side][piece] = sum;
+                        }
+                        let matched = self.lanes.vowel_match.process(input, vowel);
+                        for (side, sample) in matched.into_iter().enumerate() {
+                            voiced[side][piece] = sample;
                         }
                     }
                     out[0][..take].copy_from_slice(&left[..take]);

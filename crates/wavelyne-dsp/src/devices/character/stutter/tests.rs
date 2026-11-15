@@ -1181,6 +1181,76 @@ fn the_spectral_lane_at_its_defaults_sits_under_the_phrase() {
     );
 }
 
+/// Each vowel at full blend over `phrase`, its loudness against the phrase's own, LU.
+fn vowels_over((left, right): (Vec<f64>, Vec<f64>)) -> Vec<f64> {
+    let dry = lufs_of(&left, &right);
+    (0..VOWELS.len())
+        .map(|vowel| {
+            #[allow(clippy::cast_precision_loss)]
+            let mut it = with_lane(
+                lane::FILTER,
+                &[(0, 16)],
+                &[(VOWEL_BLEND, 100.0), (VOWEL, vowel as f64)],
+            );
+            let (out_l, out_r) = crate::testing::render_stereo(&mut it, &left, &right, 128);
+            lufs_of(&out_l, &out_r) - dry
+        })
+        .collect()
+}
+
+/// Each vowel's offset, for a message.
+fn named(heard: &[f64]) -> String {
+    heard
+        .iter()
+        .enumerate()
+        .map(|(vowel, lu)| format!("{vowel}: {lu:+.1}"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// ⛔⛔ **A vowel sits at the level of what it filters** (TASK-653's fault). ▶ Three band-passes
+/// that peaked at their Q, weighted ×3, put the vowels about 12.5 LU over pink noise, and from
+/// +1.7 to +11.6 LU over the drum phrase, +7.8 to +14.9 over the mix, +12.3 to +24.6 over a sung
+/// line. ⛔ Now, over the drum phrase, a mix, a sung line and the stereo phrase, the default
+/// vowel at full blend sits within 1 LU of the dry and every vowel within 2.
+#[test]
+fn a_vowel_sits_at_the_level_of_what_it_filters() {
+    use crate::factory::{phrase, Category};
+    for (name, dry) in [
+        ("drum", drum_phrase()),
+        ("mix", phrase::of(Category::Mix, GATE_RATE)),
+        ("sung", phrase::of(Category::Vocal, GATE_RATE)),
+        ("stereo", phrase::of(Category::Stereo, GATE_RATE)),
+    ] {
+        let heard = vowels_over(dry);
+        assert!(
+            heard[0].abs() <= 1.0,
+            "the default vowel over the {name} phrase: {}",
+            named(&heard)
+        );
+        assert!(
+            heard.iter().all(|lu| lu.abs() <= 2.0),
+            "every vowel over the {name} phrase: {}",
+            named(&heard)
+        );
+    }
+}
+
+/// ⛔⛔ **A tone on a vowel's own formant is never louder than it came in** (TASK-653's fault). ▶
+/// It was the worst case: "Ah"'s first formant peaked at 8, weighted ×3 — a tone on it came out
+/// 24 times (+27.6 dB) its level. ⛔ Now, from its first frame, no sample is over twice (+6 dB)
+/// the tone's peak, and once it has settled the vowel is within 1 dB of the tone.
+#[test]
+fn a_tone_on_a_vowels_own_formant_is_never_louder_than_it_came_in() {
+    let tone = sine(800.0, 0.5, 96_000, GATE_RATE);
+    let mut it = with_lane(lane::FILTER, &[(0, 16)], &[(VOWEL_BLEND, 100.0)]);
+    let out = render(&mut it, &tone, 128);
+    let loudest = out.iter().fold(0.0_f64, |most, x| most.max(x.abs()));
+    assert!(loudest <= 1.0 + 1e-9, "the tone came out at {loudest}");
+    let settled = db(rms(&out, 72_000..96_000) / rms(&tone, 72_000..96_000));
+    assert!(settled.abs() <= 1.0, "settled at {settled:+.2} dB");
+}
+
 /// Decibels of an amplitude ratio.
 fn db(ratio: f64) -> f64 {
     20.0 * ratio.abs().max(1e-12).log10()
