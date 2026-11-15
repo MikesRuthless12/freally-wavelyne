@@ -586,6 +586,22 @@ export function historyCopiesForTest(): number {
   return copies;
 }
 
+/**
+ * ⚠ For tests: what the faces' plumbing still holds — the faces shown, their cursors, their
+ * stores of blocks, the riders, the faces drawn and whether the window's keys are listened to.
+ */
+export function facesRetainedForTest(): Record<string, number> {
+  return {
+    wanted: wanted.size,
+    cursors: cursors.size,
+    kept: kept.size,
+    riders: riders.size,
+    faces: Object.keys(useFaces.getState().faces).length,
+    listening: listening ? 1 : 0,
+    looping: frame !== undefined || slow !== undefined ? 1 : 0,
+  };
+}
+
 /** ⚠ For tests: forget every face, cursor and poll. */
 export function resetFaces(): void {
   wanted.clear();
