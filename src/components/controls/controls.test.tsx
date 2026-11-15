@@ -16,14 +16,19 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 import { MAX_FADER_DB, MIN_FADER_DB } from '../../state/mixer';
 import { DEFAULTS, usePreferences } from '../../state/preferences';
+import { stripComments } from '../../styles/tokens.parse';
 import { FADER } from '../hardware/art';
 
 import { Fader } from './Fader';
+import { ltr } from './figure';
 import { Knob } from './Knob';
 import { Meter } from './Meter';
 import { NumberField } from './NumberField';
@@ -1016,5 +1021,89 @@ describe('the reflow hold', () => {
     expect(document.body.getAttribute('data-dragging')).toBe('control');
     fireEvent.pointerUp(screen.getByTestId('a'), { pointerId: 1 });
     expect(document.body.hasAttribute('data-dragging')).toBe(false);
+  });
+});
+
+/**
+ * ⛔⛔ **A FIGURE READS LEFT TO RIGHT IN EVERY LANGUAGE** — the owner's Arabic finding
+ * (2026-11-14): every knob read −18 as *"18−"*. A minus sign takes the direction of the text
+ * around it, so a right-to-left page drew it on the far side of the digits. `figure.ts` says
+ * how each readout is isolated; this holds the shared controls and their stylesheet to it.
+ */
+describe('a figure reads left to right in every language', () => {
+  it('isolates the knob’s figure, and leaves its caption the page’s way round', () => {
+    vi.useFakeTimers();
+    try {
+      const props = {
+        label: 'Gain',
+        value: -18,
+        min: -24,
+        max: 12,
+        defaultValue: 0,
+        step: 0.1,
+        format: (at: number) => `${at.toFixed(1)} dB`,
+        onChange: vi.fn(),
+        testId: 'gain',
+      } as const;
+      const { container, rerender } = render(<Knob {...props} />);
+      const readout = () => container.querySelector('.wavelyne-knob-readout');
+      expect(readout()?.textContent).toBe('-18.0 dB');
+      expect(readout()?.getAttribute('dir')).toBe('ltr');
+      rerender(<Knob {...props} caption="Gain" />);
+      expect(readout()?.textContent).toBe('Gain');
+      expect(readout()?.hasAttribute('dir')).toBe(false);
+      // ⚠ A knob over a selector reads a word too, and keeps the page's direction.
+      rerender(<Knob {...props} format={() => 'Glocke'} words />);
+      expect(readout()?.textContent).toBe('Glocke');
+      expect(readout()?.hasAttribute('dir')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('isolates the fader’s figure and every typed figure', () => {
+    const { container } = render(
+      <>
+        <Fader
+          label="Volume"
+          value={-18}
+          min={-60}
+          max={6}
+          defaultValue={0}
+          step={0.1}
+          format={(at) => `${at.toFixed(1)} dB`}
+          onChange={vi.fn()}
+          testId="fader"
+        />
+        <NumberField label="Offset" value={-18} min={-24} max={24} onChange={vi.fn()} testId="n" />
+      </>,
+    );
+    expect(container.querySelector('.wavelyne-fader-readout')?.getAttribute('dir')).toBe('ltr');
+    expect(screen.getByTestId('n').getAttribute('dir')).toBe('ltr');
+  });
+
+  it('isolates every readout’s class in the stylesheet, for a readout drawn anywhere', () => {
+    const css = stripComments(readFileSync(join(__dirname, '../../styles/controls.css'), 'utf8'));
+    const rule = /([^{}]+)\{([^}]*direction:\s*ltr;[^}]*)\}/g;
+    const isolated = new Set<string>();
+    for (const [, selectors = '', body = ''] of css.matchAll(rule)) {
+      if (!/unicode-bidi:\s*isolate/.test(body)) continue;
+      for (const selector of selectors.split(',')) isolated.add(selector.trim());
+    }
+    for (const selector of [
+      ".wavelyne-knob-readout:not([data-caption='true']):not([data-words='true'])",
+      '.wavelyne-fader-readout',
+      '.wavelyne-face-figure',
+      '.wavelyne-typed-value',
+      '.wavelyne-number',
+      '.wavelyne-kit-number',
+    ]) {
+      expect([...isolated], selector).toContain(selector);
+    }
+  });
+
+  it('wraps a figure for a translated sentence in a left-to-right isolate', () => {
+    expect(ltr('-18.0')).toBe('⁦-18.0⁩');
+    expect(ltr(440)).toBe('⁦440⁩');
   });
 });

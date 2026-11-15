@@ -79,6 +79,8 @@ export function TypedValue({
       inputMode="decimal"
       aria-label={label}
       value={text}
+      // ⛔ A typed figure reads left to right in every language (`figure.ts`).
+      dir="ltr"
       className="wavelyne-typed-value"
       onChange={(event) => {
         setText(event.target.value);

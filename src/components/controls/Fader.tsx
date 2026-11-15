@@ -115,7 +115,8 @@ export function Fader({
         <span className="wavelyne-fader-cap" aria-hidden="true" style={layer(cap)} />
       </div>
 
-      <span id={id} className="wavelyne-fader-readout" data-dragging={dragging}>
+      {/* ⛔ The figure reads left to right in every language (`figure.ts`). */}
+      <span id={id} className="wavelyne-fader-readout" dir="ltr" data-dragging={dragging}>
         {format(value)}
       </span>
 
