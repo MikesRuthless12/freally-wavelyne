@@ -68,6 +68,11 @@ describe('the command line', () => {
     expect(parseProbeArgs(['o', '--port=80']).error).toMatch(/--port/);
   });
 
+  it('leaves the display its own frame rate when asked', () => {
+    expect(parseProbeArgs(['o']).nativeFrames).toBe(false);
+    expect(parseProbeArgs(['o', '--native-frames']).nativeFrames).toBe(true);
+  });
+
   it('lists its ids with no out folder', () => {
     expect(parseProbeArgs(['--ids']).listIds).toBe(true);
   });

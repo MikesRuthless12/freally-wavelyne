@@ -28,6 +28,7 @@ export function parseProbeArgs(argv) {
   const options = { out: null, only: null, themes: [...ALL_THEMES], outbound: null, port: null };
   options.midiToEffects = false;
   options.listIds = false;
+  options.nativeFrames = false;
   for (const arg of argv) {
     const [flag, value] = arg.split(/=(.*)/s, 2);
     if (!arg.startsWith('--')) {
@@ -65,6 +66,8 @@ export function parseProbeArgs(argv) {
       options.midiToEffects = true;
     } else if (flag === '--ids' && value === undefined) {
       options.listIds = true;
+    } else if (flag === '--native-frames' && value === undefined) {
+      options.nativeFrames = true;
     } else {
       return { error: `unknown argument: ${arg}` };
     }

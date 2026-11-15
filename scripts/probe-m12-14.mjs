@@ -76,7 +76,7 @@
  * It never builds it; a missing or stale exe is said and nothing is driven.
  *
  * Usage: node scripts/probe-m12-14.mjs <out> [--only=<id,…>] [--themes=dark] [--outbound=<path>]
- *        [--midi-to-effects] [--ids] [--port=<n>]
+ *        [--midi-to-effects] [--ids] [--port=<n>] [--native-frames]
  *
  * - `--only` runs what names those coverage ids (a prefix runs everything under it: `devices.eq`);
  * - `--themes` photographs only those themes;
@@ -84,7 +84,8 @@
  *   until that merges);
  * - `--midi-to-effects` drives section 4 before `MIDI_TO_EFFECTS_MERGED` says it has merged;
  * - `--ids` prints the ids a run (with its `--only`) would drive, and drives nothing;
- * - `--port` opens the web view's debugger on another port than 9239.
+ * - `--port` opens the web view's debugger on another port than 9239;
+ * - `--native-frames` leaves each window its display's own frame rate (held to 60 otherwise).
  */
 
 import {
@@ -850,14 +851,60 @@ function traceErrors(page, name) {
   });
 }
 
+/**
+ * ⛔⛔ **ANIMATION FRAMES HELD TO SIXTY A SECOND, AS A 60 HZ DISPLAY DRAWS THEM.** Every window
+ * asks its meters (and an open face its readings) once a frame: on this machine's 240 Hz display
+ * that is some 400 requests a second a window, which the CDP driver must take in one by one, and on
+ * a loaded machine it falls behind them, a press timing out on a control that is there. Each frame
+ * a window asks for is given no sooner than 14 ms after it asked (`requestAnimationFrame` wrapped,
+ * `cancelAnimationFrame` with it), which is what a 60 Hz display gives it anyway; nothing else of
+ * the window changes. ⚠ `--native-frames` leaves the display's own rate.
+ */
+async function sixtyFrames(page) {
+  if (ARGS.nativeFrames) return;
+  await page
+    .evaluate(() => {
+      const window = globalThis;
+      if (window.__probeSixty === true) return;
+      window.__probeSixty = true;
+      const ask = window.requestAnimationFrame.bind(window);
+      const cancel = window.cancelAnimationFrame.bind(window);
+      const live = new Map();
+      let next = 1;
+      window.requestAnimationFrame = (callback) => {
+        const id = next;
+        next += 1;
+        const asked = window.performance.now();
+        const step = (now) => {
+          if (now - asked >= 14) {
+            live.delete(id);
+            callback(now);
+          } else {
+            live.set(id, ask(step));
+          }
+        };
+        live.set(id, ask(step));
+        return id;
+      };
+      window.cancelAnimationFrame = (id) => {
+        const native = live.get(id);
+        if (native !== undefined) cancel(native);
+        live.delete(id);
+      };
+    })
+    .catch(() => {});
+}
+
 /** ⛔ One set of ears over every window of a launch, now and after (probe-m11's). */
 function hearEverywhere(win, ears) {
   heardPages.add(win);
+  void sixtyFrames(win);
   const attach = (page) => {
     if (heardPages.has(page)) return;
     heardPages.add(page);
     listen(page, ears);
     traceErrors(page, null);
+    void sixtyFrames(page);
   };
   const context = win.context();
   for (const page of context.pages()) attach(page);
@@ -924,19 +971,33 @@ const BACKGROUND = new Set([
  * happened to answer while it was pressed. Answers the commands learnt.
  */
 async function learnBackground(ears, ms = 2500) {
-  const from = ears.asked.length;
+  const from = markOf(ears);
   await pause(ms);
   const learnt = [...new Set(ears.asked.slice(from))].filter((command) => !BACKGROUND.has(command));
   for (const command of learnt) BACKGROUND.add(command);
   return learnt;
 }
 
+/**
+ * ⛔ **A place in the ears' `asked`, and how many calls were answered then** — a call asked from
+ * there on is answered after it, so its answer is among the calls from that count on. ⚠ Read from
+ * there, never from the run's first call: a long run hears tens of thousands.
+ */
+const callMarks = new Map();
+function markOf(ears) {
+  const at = ears.asked.length;
+  callMarks.set(at, ears.calls.length);
+  return at;
+}
+/** The calls answered since place `from`. */
+const callsSince = (ears, from) => ears.calls.slice(callMarks.get(from) ?? 0);
+
 /** The commands asked since place `from` that are a control's own (not a read, not a poll). */
 const ownAsked = (ears, from) =>
   ears.asked.slice(from).filter((command) => !BACKGROUND.has(command));
 /** Those answered, and those refused. */
 function ownCalls(ears, from) {
-  const calls = ears.calls.filter(
+  const calls = callsSince(ears, from).filter(
     (call) => (call.askedAt ?? -1) >= from && !BACKGROUND.has(call.command),
   );
   return {
@@ -963,7 +1024,7 @@ async function settle(ears, from, { timeout = 2500, quiet = 350 } = {}) {
   const started = Date.now();
   for (;;) {
     const asked = ownAsked(ears, from).length;
-    const answered = ears.calls.filter(
+    const answered = callsSince(ears, from).filter(
       (call) => (call.askedAt ?? -1) >= from && !BACKGROUND.has(call.command),
     ).length;
     if (asked > 0 && answered >= asked) break;
@@ -1627,7 +1688,7 @@ function paramFor(ctx, testId) {
 async function readValues(ctx, from) {
   if (from !== undefined) {
     const call = newestAsked(
-      ctx.ears.calls.filter(
+      callsSince(ctx.ears, from).filter(
         (each) => each.command === 'device_set_param' && (each.askedAt ?? -1) >= from && each.ok,
       ),
       'device_set_param',
@@ -1908,7 +1969,7 @@ async function workKnob(ctx, control) {
   const nowOf = () => element.getAttribute('aria-valuenow').catch(() => null);
   const startedAt = await nowOf();
   const mark = param === null ? await editMark(ctx.win) : null;
-  let from = ctx.ears.asked.length;
+  let from = markOf(ctx.ears);
   await ctx.page.keyboard.press('End');
   await settle(ctx.ears, from);
   const top = await readValues(ctx, from);
@@ -1922,7 +1983,7 @@ async function workKnob(ctx, control) {
     answered: upOwn.answered,
     moved: atTop !== startedAt,
   });
-  from = ctx.ears.asked.length;
+  from = markOf(ctx.ears);
   await ctx.page.keyboard.press('Home');
   await settle(ctx.ears, from);
   const bottom = await readValues(ctx, from);
@@ -1974,7 +2035,7 @@ async function workSelect(ctx, control, depth) {
   const start = before;
   for (const value of walkOf(ctx, control, options)) {
     if (value === original && options.length > 1) continue;
-    const from = ctx.ears.asked.length;
+    const from = markOf(ctx.ears);
     const here = await locate(ctx, control);
     if (here === null) break;
     await here.selectOption(value, { timeout: 12_000 });
@@ -2044,7 +2105,7 @@ async function workGroup(ctx, control, members, depth) {
       bad.push(`${member.key} gone`);
       continue;
     }
-    const from = ctx.ears.asked.length;
+    const from = markOf(ctx.ears);
     await located.scrollIntoViewIfNeeded().catch(() => {});
     await located.click({ timeout: 12_000 });
     await settle(ctx.ears, from);
@@ -2164,7 +2225,7 @@ async function workDropdown(ctx, control, depth) {
     element = await locate(ctx, control);
     if (element === null) break;
     const label = await editMark(ctx.win);
-    const from = ctx.ears.asked.length;
+    const from = markOf(ctx.ears);
     if (!(await dropdownChoose(ctx, element, value))) {
       bad.push(`${value}: not offered when asked`);
       continue;
@@ -2252,7 +2313,7 @@ async function workToggle(ctx, control, depth) {
       break;
     }
     const was = await stateOf(element);
-    const from = ctx.ears.asked.length;
+    const from = markOf(ctx.ears);
     await element.scrollIntoViewIfNeeded().catch(() => {});
     await element.click({ timeout: 12_000 });
     await settle(ctx.ears, from);
@@ -2303,7 +2364,7 @@ async function workNumber(ctx, control) {
   let before = start;
   for (const key of ['ArrowUp', 'ArrowDown', 'ArrowDown']) {
     const shown = await element.inputValue().catch(() => null);
-    const from = ctx.ears.asked.length;
+    const from = markOf(ctx.ears);
     await ctx.page.keyboard.press(key);
     await settle(ctx.ears, from);
     const after = await readValues(ctx, from);
@@ -2334,7 +2395,7 @@ async function workText(ctx, control) {
   const element = await locate(ctx, control);
   if (element === null) return note(ctx, control, false, 'gone from its view');
   const text = await element.inputValue().catch(() => '');
-  const from = ctx.ears.asked.length;
+  const from = markOf(ctx.ears);
   await element.fill(text);
   await element.press('Enter').catch(() => {});
   await settle(ctx.ears, from);
@@ -2358,7 +2419,7 @@ async function workDrag(ctx, control) {
   if (rect === null) return note(ctx, control, false, 'not drawn');
   const before = await readValues(ctx);
   const label = await editMark(ctx.win);
-  const from = ctx.ears.asked.length;
+  const from = markOf(ctx.ears);
   const x = rect.x + rect.width / 2;
   const y = rect.y + rect.height / 2;
   await ctx.page.mouse.move(x, y);
@@ -2461,7 +2522,7 @@ async function workButton(ctx, control, depth) {
   const base = await keysNow(ctx);
   const choices = choicesIn(await gather(ctx));
   const expanded = await element.getAttribute('aria-expanded').catch(() => null);
-  const from = ctx.ears.asked.length;
+  const from = markOf(ctx.ears);
   await element.scrollIntoViewIfNeeded().catch(() => {});
   await element.click({ timeout: 12_000 });
   await settle(ctx.ears, from, { timeout: 8000, quiet: 500 });
@@ -3129,7 +3190,7 @@ async function eqSteps(ctx) {
     const before = await readValues(ctx);
     const label = await editMark(win);
     const rect = await surface.boundingBox();
-    const from = ears.asked.length;
+    const from = markOf(ears);
     await page.mouse.move(rect.x + rect.width * 0.15, rect.y + rect.height * 0.5);
     await page.mouse.down();
     for (let step = 1; step <= 12; step += 1) {
@@ -3166,7 +3227,7 @@ async function eqSteps(ctx) {
     const collision = await shows(page.getByTestId('eq-collision'), 'attached', 8000);
     const match = page.getByTestId('eq-match');
     const label = await editMark(win);
-    const from = ears.asked.length;
+    const from = markOf(ears);
     if (await shows(match, 'visible', 3000)) await match.click();
     await settle(ears, from, { timeout: 8000 });
     const own = ownCalls(ears, from);
@@ -3243,7 +3304,7 @@ async function performanceMeter(win, ears) {
     verdict.why,
   );
   // ── ▾ ──
-  const from = ears.asked.length;
+  const from = markOf(ears);
   await win.getByTestId('perf-open').click();
   const detail = await shows(win.getByTestId('perf-detail'), 'visible', 5000);
   await settle(ears, from);
@@ -3274,7 +3335,7 @@ async function performanceMeter(win, ears) {
     .screenshot({ path: shotPath('dark', 80, 'perf-detail'), style: NO_CURSOR })
     .catch(() => {});
   // ── Esc ──
-  const closeFrom = ears.asked.length;
+  const closeFrom = markOf(ears);
   await win
     .getByTestId('perf-detail')
     .focus()
