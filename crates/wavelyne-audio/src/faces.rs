@@ -839,6 +839,57 @@ mod tests {
         assert_eq!(face.history(read.cursor + 500, &mut out).filled, 1);
     }
 
+    /// ⛔ TASK-635: **the key a keyed device heard reads back, and one that stopped does not** —
+    /// a face drawn after its key went quiet for a ring's length draws none; and a slot given to
+    /// another device keeps neither the last one's key nor its per-band readings.
+    #[test]
+    fn a_heard_key_reads_back_and_a_stopped_or_last_ones_does_not() {
+        let bank = FaceBank::new();
+        bank.show(&[device(1)]);
+        let context = Context::default();
+        let Some(face) = bank.face(device(1)) else {
+            panic!("a shown face found no slot");
+        };
+        let block = planar(&[0.5; 64], &[0.5; 64]);
+        let key = planar(&[0.25; 64], &[0.75; 64]);
+        face.take_key(&key);
+        let level = face.take_in(&block);
+        face.take_out(&block, level, None, None, &context);
+        face.take_band_readings(&[-3.0; READINGS]);
+        let mut heard = [0.0_f32; 32];
+        assert_eq!(face.key_signal(&mut heard), 32);
+        assert!(
+            heard.iter().all(|sample| (sample - 0.5).abs() < 1e-6),
+            "the key's mid"
+        );
+        assert_eq!(face.band_readings().map(|bands| bands[0]), Some(-3.0));
+        // The key stops; the output runs on past a whole ring.
+        for _ in 0..=SIGNAL_SLOTS / 64 {
+            let level = face.take_in(&block);
+            face.take_out(&block, level, None, None, &context);
+        }
+        assert_eq!(
+            face.key_signal(&mut heard),
+            0,
+            "a key that stopped is not drawn"
+        );
+        // Given to another device, the slot holds nothing of the last one's: every slot let go,
+        // then sixteen new faces, so one of them lands on it.
+        face.take_key(&key);
+        let keys: Vec<DeviceKey> = (10..10 + u8::try_from(MAX_SHOWN).unwrap_or(16))
+            .map(device)
+            .collect();
+        bank.show(&[]);
+        bank.show(&keys);
+        for key in keys {
+            let Some(next) = bank.face(key) else {
+                panic!("a face found no slot");
+            };
+            assert_eq!(next.key_signal(&mut heard), 0);
+            assert_eq!(next.band_readings(), None);
+        }
+    }
+
     #[test]
     fn a_new_face_never_draws_the_last_ones_sound() {
         let bank = FaceBank::new();

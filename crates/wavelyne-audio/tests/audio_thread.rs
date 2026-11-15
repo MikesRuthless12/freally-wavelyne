@@ -3938,6 +3938,8 @@ fn every_shown_face_allocates_nothing() {
         .collect();
     let mut history = vec![Entry::default(); 64];
     let mut seen = 0_usize;
+    let mut keyed_seen = 0_usize;
+    let mut heard = vec![0.0_f32; 1_024];
     for shown in keys.chunks(MAX_SHOWN) {
         assert_eq!(bank.show(shown), 0, "the bank refused a face");
         let ((), counted) = armed(|| {
@@ -3960,10 +3962,25 @@ fn every_shown_face_allocates_nothing() {
                 "⛔ a shown face received {} of 16 blocks — the tap never ran for it",
                 read.filled
             );
+            // ⛔ TASK-635: a keyed device's face holds the key it heard (Wavelyne EQ's
+            // side-chain spectrum) — every track but the first is keyed.
+            let at = keys.iter().position(|held| held == key).unwrap_or(0);
+            if at >= EACH && registry::takes_key(effects[at]) {
+                assert!(
+                    face.key_signal(&mut heard) > 0,
+                    "⛔ {}'s face holds no key",
+                    effects[at]
+                );
+                keyed_seen += 1;
+            }
             seen += 1;
         }
     }
     assert_eq!(seen, effects.len(), "not every effect's face was shown");
+    assert!(
+        keyed_seen > 0,
+        "no keyed device's face was read for its key"
+    );
     // ⚠ And every face let go again: a hidden card costs a load, allocates
     // nothing, and receives nothing.
     bank.show(&[]);
