@@ -67,6 +67,31 @@ fn levels_of(dry: &gate::Rendered) -> serde_json::Value {
     serde_json::json!({ "p10": at(0.1), "p50": at(0.5), "p90": at(0.9), "max": at(1.0) })
 }
 
+/// A render's whole power over its third-octave bands, mid and side, dB.
+fn band_power_db(features: &gate::Features) -> f64 {
+    let power: f64 = features
+        .mid_db
+        .iter()
+        .chain(&features.side_db)
+        .map(|db| 10f64.powf(db / 10.0))
+        .sum();
+    10.0 * power.max(1e-30).log10()
+}
+
+/// ⚠ **Not the gate's distance: a generator's stricter look** (TASK-653, `m13d-libraries.mjs`).
+/// The gate compares bands as they stand, so two renders a decibel apart in level are a
+/// decibel apart in every band — a level match's leftover, not a second sound. This is
+/// [`gate::distance`] with `b`'s bands moved by the two renders' whole-band power difference,
+/// so a generator can see two presets that differ only by their level, and recompose one.
+fn distance_level_matched(a: &gate::Features, b: &gate::Features) -> f64 {
+    let shift = band_power_db(a) - band_power_db(b);
+    let mut moved = b.clone();
+    for db in moved.mid_db.iter_mut().chain(moved.side_db.iter_mut()) {
+        *db += shift;
+    }
+    gate::distance(a, &moved)
+}
+
 /// ⛔ **One draft library measured as the gate renders it** — every preset through its own phrase
 /// (`gate::alone`): its loudness against its target (its phrase's dry loudness, moved by a level
 /// it declares), its peak, its findings, the first before it the gate would call it a copy of
@@ -126,6 +151,18 @@ fn measure(library: &factory::Library) -> serde_json::Value {
                     });
                 (alike_with, nearest)
             });
+            // The nearest with the level taken out of every comparison (not the gate's rule).
+            let matched = alone.heard.as_ref().and_then(|mine| {
+                others()
+                    .map(|(other, theirs)| {
+                        let apart = gate::comparisons(mine, theirs)
+                            .into_iter()
+                            .map(|(x, y)| distance_level_matched(x, y))
+                            .fold(f64::INFINITY, f64::min);
+                        (library.presets[other].name.clone(), apart)
+                    })
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+            });
             serde_json::json!({
                 "name": preset.name,
                 "phrase": format!("{phrase:?}"),
@@ -139,6 +176,8 @@ fn measure(library: &factory::Library) -> serde_json::Value {
                 "apart": nearest.as_ref().map(|(_, a, ..)| a),
                 "apart_in_spectrum": nearest.as_ref().map(|(_, _, s, _)| s),
                 "apart_in_time": nearest.as_ref().map(|(.., d)| d),
+                "nearest_level_matched": matched.as_ref().map(|(n, _)| n),
+                "apart_level_matched": matched.as_ref().map(|(_, a)| a),
             })
         })
         .collect();
