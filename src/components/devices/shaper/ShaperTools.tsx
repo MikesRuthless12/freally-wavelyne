@@ -28,6 +28,7 @@ import { Segmented } from '../../kit/Segmented';
 import type { EditorMode, Span } from './CurveEditor';
 import { GRIDS, SEGMENTS } from './curveMath';
 import { ShaperIcon } from './icons';
+import { QUICK_SHAPE_IDS, type QuickShape } from './shapes';
 
 interface Props {
   readonly mode: EditorMode;
@@ -50,6 +51,8 @@ interface Props {
   readonly selection: Span | null;
   readonly onTransform: (transform: ShaperTransform) => void;
   readonly onClearSelection: () => void;
+  /** ⛔ A quick shape put on the shown curve. */
+  readonly onQuickShape: (shape: QuickShape) => void;
   readonly onCopy: () => void;
   readonly onPaste: () => void;
   readonly canPaste: boolean;
@@ -271,6 +274,22 @@ export function ShaperTools(props: Props) {
           testId="shaper-tool-randomise"
         />
         <VRule />
+        <Dropdown<QuickShape | ''>
+          label={t('shaperFace.quick.label')}
+          hideLabel
+          testId="shaper-quick"
+          value=""
+          options={[
+            { value: '', label: t('shaperFace.quick.start'), disabled: true },
+            ...QUICK_SHAPE_IDS.map((shape) => ({
+              value: shape,
+              label: t(`shaperFace.shapes.${shape}`),
+            })),
+          ]}
+          onChange={(shape) => {
+            if (shape !== '') props.onQuickShape(shape);
+          }}
+        />
         <IconButton
           glyph="copy"
           label={t('shaperFace.tools.copy')}

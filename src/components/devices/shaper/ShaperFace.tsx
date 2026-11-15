@@ -65,6 +65,7 @@ import {
   withSegment,
 } from './curveMath';
 import { ShaperIcon } from './icons';
+import { QUICK_SHAPES } from './shapes';
 import { useCurveClipboard, useShaperLive, useShaperReadings } from './live';
 import { ShaperAutomation } from './ShaperAutomation';
 import { ShaperBank } from './ShaperBank';
@@ -555,6 +556,9 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
               }}
               onClearSelection={() => {
                 setSelection(null);
+              }}
+              onQuickShape={(shape) => {
+                commit(QUICK_SHAPES[shape].map((point) => ({ ...point })));
               }}
               onCopy={() => {
                 if (points !== null) useCurveClipboard.setState({ points: points.slice() });

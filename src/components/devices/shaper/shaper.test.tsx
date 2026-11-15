@@ -312,6 +312,23 @@ describe('the curve editor', () => {
     expect(writes()[1]?.block.order, 'the change carried onto the new block').toEqual(moved.order);
   });
 
+  it('puts a quick shape on the shown curve as one undo step', async () => {
+    face();
+    await screen.findByTestId('shaper-quick');
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('shaper-quick'));
+      await Promise.resolve();
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('option', { name: /triangle/i }));
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(writes()).toHaveLength(1);
+    });
+    expect(writes()[0]?.block.curves[0]?.a[0]).toEqual([p(0, 0), p(0.5, 1), p(1, 0)]);
+  });
+
   it('copies a curve and pastes it onto another shaper', async () => {
     face();
     fireEvent.click(await screen.findByTestId('shaper-copy'));
