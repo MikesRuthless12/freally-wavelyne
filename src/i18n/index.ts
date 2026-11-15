@@ -70,9 +70,17 @@ function everyLocale(catalogs: Readonly<Record<string, unknown>>, namespace: str
  * ⚠ **Lazy since TASK-679D**: Vite resolves the glob at build time and makes
  * each file a chunk of the bundle; nothing is read from a directory at run time.
  */
-const LOADERS = byLocale(
-  import.meta.glob<{ default: Record<string, unknown> }>('./locales/*.json'),
-);
+const LOADERS: Readonly<Record<string, Loaders[string]>> = {
+  ...byLocale(
+    import.meta.glob<{ default: Record<string, unknown> }>([
+      './locales/*.json',
+      '!./locales/en.json',
+    ]),
+  ),
+  // ⚠ English is the bundle's own (above), so the glob leaves it out — a file
+  // both imported and globbed would be a chunk that is never split off.
+  [DEFAULT_LOCALE]: () => Promise.resolve({ default: english }),
+};
 everyLocale(LOADERS, 'translation');
 
 /**
@@ -89,12 +97,16 @@ everyLocale(LOADERS, 'translation');
  * string) — it is a record, not a language, and globbed in it would count as a
  * nineteenth "locale".
  */
-const SCORE_LOADERS = byLocale(
-  import.meta.glob<{ default: Record<string, unknown> }>([
-    './score/*.json',
-    '!./score/left-out.json',
-  ]),
-);
+const SCORE_LOADERS: Readonly<Record<string, Loaders[string]>> = {
+  ...byLocale(
+    import.meta.glob<{ default: Record<string, unknown> }>([
+      './score/*.json',
+      '!./score/left-out.json',
+      '!./score/en.json',
+    ]),
+  ),
+  [DEFAULT_LOCALE]: () => Promise.resolve({ default: englishScore }),
+};
 everyLocale(SCORE_LOADERS, 'score');
 
 /** ⛔ The locales each namespace can load — the score namespace's glob is checked like the first. */
