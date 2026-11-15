@@ -42,8 +42,13 @@ const frames = {
   },
 };
 
-/** Runs the frames asked for, then lets the read they started land. */
+/**
+ * ⚠ A frame is a display frame: the clock moves on 17 ms first, as a 60 Hz screen's does — the
+ * pollers read at most sixty times a second (`lib/readClock.ts`), so frames run back to back with
+ * no time passing would be one turn.
+ */
 async function frame(): Promise<void> {
+  vi.setSystemTime(Date.now() + 17);
   const due = [...asked.values()];
   asked.clear();
   for (const run of due) run(0);
@@ -61,6 +66,8 @@ function sounding(peak: number): MeterSnapshot {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  // ⚠ The pollers' clock is the fake one: frames and timers both move it.
+  vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
   answer = idleSnapshot();
   read.mockClear();
   asked.clear();

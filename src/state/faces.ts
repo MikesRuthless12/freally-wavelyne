@@ -57,6 +57,7 @@ import {
   type FacesSnapshot,
   type FaceWant,
 } from '../lib/faceBridge';
+import { readClock } from '../lib/readClock';
 import { useMeterState } from './meters';
 import { reducedMotion } from './motion';
 import { isPanelAwake, usePanels } from './panels';
@@ -152,6 +153,11 @@ interface Rider {
   moving: boolean;
 }
 const riders = new Set<Rider>();
+/**
+ * ⛔ TASK-679D: **at most sixty polls a second** whatever the display's frame rate — a 240 Hz
+ * screen asked a hundred and sixty. See `lib/readClock.ts`.
+ */
+const turns = readClock();
 
 /** ⛔ This window's watch, as the next poll sends it. */
 export function facesWanted(): FaceWant[] {
@@ -308,6 +314,8 @@ function tick(): void {
   }
   ride(Date.now());
   if (reading) return;
+  // ⛔ TASK-679D: a frame faster than sixty a second draws the last reading.
+  if (!turns.due()) return;
   if (wanted.size === 0) {
     // ⚠ Riders alone: their own readings decide whether anything moves.
     count(!quietPoll(null));
@@ -590,5 +598,6 @@ export function resetFaces(): void {
   wasAwake = true;
   inFlight = null;
   quiet = 0;
+  turns.reset();
   useFaces.setState({ faces: {}, full: false });
 }

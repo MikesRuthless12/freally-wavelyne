@@ -59,6 +59,8 @@ beforeEach(() => {
   vi.useFakeTimers({
     toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
   });
+  // ⚠ The faces' clock (`lib/readClock.ts`) is the fake one too.
+  vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
   let handle = 0;
   vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => {
     handle += 1;

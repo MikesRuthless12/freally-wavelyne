@@ -37,6 +37,7 @@ import {
   type TransportReading,
 } from '../lib/meterBridge';
 import { wakeFrameLoops } from '../lib/paintGate';
+import { readClock } from '../lib/readClock';
 import { isPanelAwake } from './panels';
 import { pushTakePeak } from './takeScope';
 
@@ -106,6 +107,11 @@ let previous: MeterSnapshot | null = null;
 let reading = false;
 /** ⛔ TASK-679D (L8): the snapshot last published, to tell news from a quiet one. */
 let published: MeterSnapshot | null = null;
+/**
+ * ⛔ TASK-679D: **at most sixty reads a second** whatever the display's frame rate — a 240 Hz
+ * screen asked two hundred a second. See `lib/readClock.ts`.
+ */
+const turns = readClock();
 
 /** A peak under this is silence to every meter in the product: −60 dBFS, the floor. */
 const SILENT_PEAK = 0.001;
@@ -202,6 +208,8 @@ function tick(): void {
   // under load. Skipping a frame is the correct answer: the accumulator means
   // the next read still reports the loudest thing that happened.
   if (reading) return;
+  // ⛔ TASK-679D: a frame faster than sixty a second draws the last snapshot.
+  if (!turns.due()) return;
   reading = true;
   void readMeters()
     .then((snapshot) => {
@@ -483,4 +491,5 @@ export function resetMetersForTest(): void {
   quiet = 0;
   previous = null;
   published = null;
+  turns.reset();
 }
