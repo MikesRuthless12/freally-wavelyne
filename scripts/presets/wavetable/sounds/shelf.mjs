@@ -25,7 +25,8 @@ const perc = (name, slug, type, genre, character, v = {}) =>
     hold: 0.5,
     oneShot: v.length ?? 600,
     r: v.tail ?? 400,
-    space: v.space ?? 10,
+    space: v.space ?? 0,
+    character: 0,
     layer: 'Basic Shapes',
     layerLevel: 0,
     layerOct: -1,
@@ -79,7 +80,7 @@ export function shelf() {
       ['tom', 'acoustic'],
       ['rock', 'cinematic'],
       ['deep', 'resonant'],
-      { length: 900 },
+      { length: 900, space: 18, extra: (p) => p.v('osc1_level', 40) },
     ),
     perc(
       'Ride Bell Wash',
@@ -258,6 +259,8 @@ export function shelf() {
     perc('Udu Bloop', 'udu', ['udu', 'hand'], ['world', 'ambient'], ['bubbling', 'deep']),
     perc('Surdo Boom', 'surdo', ['surdo'], ['samba', 'carnival'], ['booming', 'deep'], {
       length: 900,
+      space: 18,
+      extra: (p) => p.v('osc1_level', 40),
     }),
     perc('Timbale Ring', 'timbale', ['timbale'], ['salsa', 'latin'], ['ringing', 'metallic']),
     perc('Cuica Squeak', 'cuica', ['cuica'], ['samba'], ['squeaking', 'comic']),
