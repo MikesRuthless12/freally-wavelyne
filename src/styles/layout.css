@@ -751,6 +751,8 @@
  * 30 px flush cap that sinks when pressed (the kit's cap, drawn by the
  * transport's own class because Record is red). */
 .wavelyne-transport-button {
+  /* ⚠ TASK-902: the LED pip on Play and Stop is placed against its own key. */
+  position: relative;
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
@@ -817,6 +819,17 @@
     inset 0 1px 3px rgb(0 0 0 / 50%),
     0 1px 0 var(--kit-lit-edge);
   color: var(--color-primary-ink);
+}
+
+/* ⛔ TASK-902: **the LED pip on Play and Stop** — the kit's (`kit.css`), a hollow
+ * ring off and a lit green dot on, so the lit key is told by a shape as well as
+ * by its colour (the owner, 2026-11-16: *"a toggled look to them so you know
+ * what it's doing"*). ⚠ Drawn by the transport's own class, as the cap is; never
+ * on Record, whose dot is its own. */
+.wavelyne-transport-button:not([data-role='record'])[aria-pressed='true'] > .wavelyne-kit-pip {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+  box-shadow: var(--kit-led-glow);
 }
 
 /* ⛔⛔ **PATTERN / SONG** — TASK-387C, FL Studio's switch; since TASK-437I a
@@ -894,6 +907,15 @@
 .wavelyne-transport-button[data-role='record'][data-capturing='true'] .wavelyne-transport-dot {
   background: var(--color-bg);
   box-shadow: 0 0 0 2px rgb(0 0 0 / 25%);
+}
+
+/* ⛔ TASK-902: **counting in has its own look** — a thick red ring round the red
+ * dot. ▶ It was the filled key, the look of a take being written, so a count-in
+ * read as recording already under way. Idle is a thin ring, counting in a thick
+ * one, recording the filled key: three steps, told apart without a colour that
+ * is not Record's own and with nothing that moves. */
+.wavelyne-transport-button[data-role='record'][data-counting='true'] {
+  box-shadow: inset 0 0 0 3px var(--color-error);
 }
 
 /* ⛔ **The press, acknowledged.** Owner's requirement: the transport has to feel

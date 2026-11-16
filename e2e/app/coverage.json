@@ -25,6 +25,12 @@
       "tasks": ["TASK-029", "TASK-045F", "TASK-045G"]
     },
     {
+      "id": "arrange.transport-lit-keys",
+      "name": "Play, Stop and Record show what the transport is doing (TASK-902), each lit from the state the engine published and never from the press: Stop while it is stopped, Play while it rolls (playing, and through a take), Record filled while a take is written and ringed while it counts in; Play and Stop carry the kit's LED pip; both themes",
+      "specs": [],
+      "tasks": ["TASK-902"]
+    },
+    {
       "id": "arrange.playback",
       "name": "The arrangement plays its clips (the scheduler reads the project)",
       "specs": [],
