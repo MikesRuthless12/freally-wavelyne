@@ -93,11 +93,9 @@ try {
     last = shape;
     seen.push({ frames: shape.frames, pairs: low.length, ticks: shape.lengthTicks });
     if (at === SECONDS * 2) {
-      await win
-        .locator('#wavelyne-arrangement-canvas')
-        .screenshot({
-          path: join(OUT, `during${MONITOR ? '-monitor' : COUNT_IN ? '-countin' : ''}.png`),
-        });
+      await win.locator('#wavelyne-arrangement-canvas').screenshot({
+        path: join(OUT, `during${MONITOR ? '-monitor' : COUNT_IN ? '-countin' : ''}.png`),
+      });
     }
   }
   const growing = seen.every((each, at) => at === 0 || each.frames >= seen[at - 1].frames);
@@ -159,11 +157,9 @@ try {
       `  the take's levels (0–255, 128 is silence): ${[...levels].sort((a, b) => a - b).join(' ')}`,
     );
   }
-  await win
-    .locator('#wavelyne-arrangement-canvas')
-    .screenshot({
-      path: join(OUT, `after${MONITOR ? '-monitor' : COUNT_IN ? '-countin' : ''}.png`),
-    });
+  await win.locator('#wavelyne-arrangement-canvas').screenshot({
+    path: join(OUT, `after${MONITOR ? '-monitor' : COUNT_IN ? '-countin' : ''}.png`),
+  });
 } finally {
   await browser.close().catch(() => {});
   app.kill();
