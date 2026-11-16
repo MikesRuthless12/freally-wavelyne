@@ -881,7 +881,9 @@ fn render_notes(
 /// (`graph::rack_keyed`): controls, data, files, then settled. ▶ It was the
 /// controls alone — a drum machine's shaped pads and an `Wavelyne Modelled Synth`'s drawn
 /// envelopes never reached the render, nor a sampler's file.
-fn built(
+///
+/// ⚠ `pub(crate)`: an instrument's picture (`noteview`) is the same device, built the same way.
+pub(crate) fn built(
     held: Option<&wavelyne_project::track::Device>,
     type_id: &str,
     sample_rate: f64,

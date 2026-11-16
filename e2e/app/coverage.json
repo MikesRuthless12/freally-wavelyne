@@ -3925,6 +3925,12 @@
       "tasks": ["TASK-654"]
     },
     {
+      "id": "devices.cards.instrument-picture",
+      "name": "Every stock instrument's card draws the note it plays, measured from the engine: its level over time, where the key comes up, the time it covers; redrawn when a control moves; an instrument that sounds nothing says so and draws no shape",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
       "id": "devices.preset-worn",
       "name": "The factory preset a device wears is the project's own record: its name under the card's and on the face, marked edited once a control moves and unmarked when it is put back, kept by a save, taken back by undo (one step for the preset and its name)",
       "specs": [],

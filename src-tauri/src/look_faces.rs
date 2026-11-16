@@ -2,8 +2,12 @@
 //! device's own answer to one hit — Wavelyne Reverb's tail and walls, Wavelyne Delay's echoes —
 //! for its face's large display and its card's small one. ⚠ Their live readings come through the
 //! generic `device_readings`.
+//!
+//! ⛔ And an instrument's: the note it plays, as it sounds now (`wavelyne_app::noteview`) — the
+//! owner's note on the samples, *instruments need a picture too*.
 
 use wavelyne_app::lookview::{self, TimeView};
+use wavelyne_app::noteview::{self, NoteView};
 
 use crate::{parse_device, parse_track, track_in, with_session, Project};
 
@@ -25,4 +29,23 @@ pub fn time_view(
     })??;
     let (params, tempo) = held;
     Ok(params.and_then(|(type_id, values)| lookview::time_view_of(&type_id, &values, tempo)))
+}
+
+/// ⛔ **`device` on `track` drawn as an instrument**: the note it plays, measured — `None` for a
+/// device that is no stock instrument, a view with no bins for one that sounds nothing yet. The
+/// lock is held for a copy of the device and its cached files (no disk); it is built and played
+/// after the lock is given back.
+#[tauri::command(async)]
+pub fn note_view(
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+) -> Result<Option<NoteView>, String> {
+    let (track_id, device_id) = (parse_track(&track)?, parse_device(&device)?);
+    let ask = with_session(&project, |session| {
+        let project = session.project();
+        let found = track_in(project, track_id)?;
+        noteview::note_ask(project, found, device_id)
+    })??;
+    Ok(ask.map(|ask| noteview::note_view_of(&ask)))
 }

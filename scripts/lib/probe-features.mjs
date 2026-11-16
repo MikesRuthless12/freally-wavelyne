@@ -118,6 +118,14 @@ export const FEATURE_PROBES = [
     ran: null,
   },
   {
+    file: 'devices-instrument-picture.mjs',
+    ids: ['devices.cards.instrument-picture'],
+    task: 'TASK-679C',
+    what: "An instrument's card draws the note it plays from the engine, redraws on a knob, and a silent one says so",
+    runs: [['run']],
+    ran: null,
+  },
+  {
     file: 'devices-preset-worn.mjs',
     ids: ['devices.preset-worn'],
     task: 'TASK-679C',

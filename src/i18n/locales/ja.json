@@ -9834,6 +9834,10 @@
     "edited": "編集済み",
     "presetSearch": "プリセットを検索",
     "presetNoMatch": "一致するプリセットはありません",
-    "presetOther": "その他"
+    "presetOther": "その他",
+    "noteTitle": "ノート",
+    "notePicture": "音源の表示：1 つのノートのレベルの時間変化（鳴り始めからリリース後まで）",
+    "noteSilent": "まだ音がありません",
+    "release": "リリース"
   }
 }

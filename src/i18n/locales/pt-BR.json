@@ -9874,6 +9874,10 @@
     "edited": "editado",
     "presetSearch": "Buscar presets",
     "presetNoMatch": "Nenhum preset corresponde",
-    "presetOther": "Outros"
+    "presetOther": "Outros",
+    "noteTitle": "Nota",
+    "notePicture": "Imagem do instrumento: o nível de uma nota ao longo do tempo, do início até depois de soltá-la",
+    "noteSilent": "Ainda sem som",
+    "release": "Liberação"
   }
 }

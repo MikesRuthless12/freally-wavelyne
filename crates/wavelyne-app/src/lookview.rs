@@ -203,6 +203,9 @@ mod tests {
             .join("../../src/components/devices/look/look.fixture.json")
     }
 
+    /// The notes the fixture carries: its key, and the factory instrument drawn.
+    const NOTES: [(&str, &str); 2] = [("piano", "Grand Piano"), ("pad", "Warm Pad")];
+
     /// The fixture as it should be now.
     fn fixture_now() -> serde_json::Value {
         use wavelyne_dsp::devices::delay_readings as r;
@@ -219,6 +222,24 @@ mod tests {
                 }),
             );
         }
+        // ⛔ An instrument's note as its card draws it (`crate::noteview`): one struck, one
+        // that swells — the factory's own, at their defaults.
+        let mut notes = serde_json::Map::new();
+        for (key, name) in NOTES {
+            let id = wavelyne_dsp::secretarium::all()
+                .into_iter()
+                .find(|row| row.name == name)
+                .unwrap_or_else(|| panic!("no factory instrument is named {name}"))
+                .id;
+            let device = stock_device(&id).expect("on the roster");
+            let ask = crate::noteview::NoteAsk::of(&device, Vec::new()).expect("an instrument");
+            let view = crate::noteview::note_view_of(&ask);
+            notes.insert(
+                key.to_owned(),
+                serde_json::to_value(&view).expect("serialised"),
+            );
+        }
+        out.insert("note".to_owned(), serde_json::Value::Object(notes));
         out.insert(
             "delayReadings".to_owned(),
             serde_json::json!({
@@ -268,6 +289,17 @@ mod tests {
             assert!(
                 worst <= 0.5,
                 "{type_id}'s picture moved by {worst}: write the fixture again"
+            );
+        }
+        for (key, name) in NOTES {
+            let mut worst = 0.0_f64;
+            assert!(
+                close(&held["note"][key], &now["note"][key], &mut worst),
+                "{name}'s note changed shape: write the fixture again"
+            );
+            assert!(
+                worst <= 0.5,
+                "{name}'s note moved by {worst}: write the fixture again"
             );
         }
         assert_eq!(held["delayReadings"], now["delayReadings"]);

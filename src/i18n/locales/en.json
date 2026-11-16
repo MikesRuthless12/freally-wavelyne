@@ -9854,6 +9854,10 @@
     "edited": "edited",
     "presetSearch": "Search presets",
     "presetNoMatch": "No preset matches",
-    "presetOther": "Other"
+    "presetOther": "Other",
+    "noteTitle": "Note",
+    "notePicture": "Instrument picture: the level of one note over time, from its start past its release",
+    "noteSilent": "No sound yet",
+    "release": "Release"
   }
 }

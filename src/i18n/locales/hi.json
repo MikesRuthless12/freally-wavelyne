@@ -9854,6 +9854,10 @@
     "edited": "संपादित",
     "presetSearch": "प्रीसेट खोजें",
     "presetNoMatch": "कोई प्रीसेट मेल नहीं खाता",
-    "presetOther": "अन्य"
+    "presetOther": "अन्य",
+    "noteTitle": "नोट",
+    "notePicture": "वाद्य का चित्र: एक नोट का स्तर समय के साथ, शुरू होने से छोड़ने के बाद तक",
+    "noteSilent": "अभी कोई ध्वनि नहीं",
+    "release": "रिलीज़"
   }
 }

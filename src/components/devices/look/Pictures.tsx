@@ -132,7 +132,17 @@ export function BandLegend() {
 }
 
 /** The ruler under a face's plot: each tick, and the words of the ones that keep them. */
-function Ruler({ axis, x0, y, width }: { axis: TimeAxis; x0: number; y: number; width: number }) {
+export function Ruler({
+  axis,
+  x0,
+  y,
+  width,
+}: {
+  axis: TimeAxis;
+  x0: number;
+  y: number;
+  width: number;
+}) {
   const ticks = axis.ticks;
   return (
     <g data-testid="look-ruler">
@@ -156,7 +166,7 @@ function Ruler({ axis, x0, y, width }: { axis: TimeAxis; x0: number; y: number; 
 }
 
 /** The level lines across a face's plot and their figures in the gutter: 0 at the top. */
-function LevelGrid({
+export function LevelGrid({
   height,
   x0,
   width,
@@ -224,8 +234,11 @@ function Meter({ x, height, db }: { x: number; height: number; db: number | null
   );
 }
 
-/** The screen's sentence while the engine has not answered. */
-function Waiting({ size }: { size: PictureSize }) {
+/**
+ * The screen's sentence in place of a drawing: that the engine has not answered yet, or `words`
+ * (an instrument that sounds nothing says so, `NotePicture`).
+ */
+export function Waiting({ size, words }: { size: PictureSize; words?: string }) {
   const { t } = useTranslation();
   const box = BOX[size];
   return (
@@ -240,7 +253,7 @@ function Waiting({ size }: { size: PictureSize }) {
         textAnchor="middle"
         className="wavelyne-look-waiting"
       >
-        {t('look.waiting')}
+        {words ?? t('look.waiting')}
       </text>
     </svg>
   );

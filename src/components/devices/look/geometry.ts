@@ -113,14 +113,7 @@ export function earlyWindow(view: TimeView): number {
  */
 export function reverbAxis(view: TimeView, width: number, share = 0.3, gap = 44): TimeAxis {
   if (view.early.length === 0 || view.spanS <= earlyWindow(view) * 1.5) {
-    const x = (s: number) => (Math.min(Math.max(s, 0), view.spanS) / view.spanS) * width;
-    const step = niceStep(view.spanS, Math.max(2, Math.floor(width / 64)));
-    return {
-      x,
-      split: null,
-      earlyS: 0,
-      ticks: spaced(ticksOver(0, view.spanS, step, x), width, gap),
-    };
+    return linearAxis(view.spanS, width, gap);
   }
   const earlyS = earlyWindow(view);
   const split = width * share;
@@ -138,16 +131,25 @@ export function reverbAxis(view: TimeView, width: number, share = 0.3, gap = 44)
   return { x, split, earlyS, ticks: spaced([...early, ...late], width, gap) };
 }
 
-/** ⛔ **A delay's time axis**: one linear window over the span. */
-export function delayAxis(view: TimeView, width: number, gap = 44): TimeAxis {
-  const x = (s: number) => (Math.min(Math.max(s, 0), view.spanS) / view.spanS) * width;
-  const step = niceStep(view.spanS, Math.max(2, Math.floor(width / 64)));
+/**
+ * ⛔ **One linear window over `spanS` seconds** — a delay's echoes, a reverb with no walls, an
+ * instrument's note. Written once: the three were the same four lines.
+ */
+export function linearAxis(spanS: number, width: number, gap = 44): TimeAxis {
+  const span = spanS > 0 ? spanS : 1;
+  const x = (s: number) => (Math.min(Math.max(s, 0), span) / span) * width;
+  const step = niceStep(span, Math.max(2, Math.floor(width / 64)));
   return {
     x,
     split: null,
     earlyS: 0,
-    ticks: spaced(ticksOver(0, view.spanS, step, x), width, gap),
+    ticks: spaced(ticksOver(0, span, step, x), width, gap),
   };
+}
+
+/** ⛔ **A delay's time axis**: one linear window over the span. */
+export function delayAxis(view: TimeView, width: number, gap = 44): TimeAxis {
+  return linearAxis(view.spanS, width, gap);
 }
 
 /** The loudest of a set of bands, dB. */

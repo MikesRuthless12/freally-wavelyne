@@ -586,6 +586,9 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'look.sections.taps': ['es'],
   'look.sections.filters': ['nl'],
   'look.sectionsLabel': ['fr'],
+  // ⚠ German's and French's word for a note is English's; German and Dutch say Release.
+  'look.noteTitle': ['de', 'fr'],
+  'look.release': ['de', 'nl'],
   'look.clusters.stereo': ['de', 'id', 'pl', 'tr'],
   'look.clusters.balance': ['de', 'es', 'fr'],
   'look.clusters.gate': ['de', 'it', 'nl', 'pt-BR'],

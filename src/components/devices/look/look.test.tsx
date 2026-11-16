@@ -11,13 +11,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../../i18n';
 
 import type { DeviceCard } from '../../../bindings/DeviceCard';
 import type { DevicePanelView } from '../../../bindings/DevicePanelView';
+import type { NoteView } from '../../../bindings/NoteView';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { ParamChanged } from '../../../bindings/ParamChanged';
 import type { TimeView } from '../../../bindings/TimeView';
@@ -35,6 +36,7 @@ import {
   bandArea,
   binsWithin,
   delayAxis,
+  linearAxis,
   levelTop,
   reverbAxis,
   stems,
@@ -45,6 +47,7 @@ import fixture from './look.fixture.json';
 import { DELAY, LOOKS, REVERB, placedIds, sectionIds, unitIds } from './layouts';
 import { DELAY_READINGS, filterPresets, forgetLibraries, groupPresets } from './parts';
 import { forgetPresetRefusals } from './presetMark';
+import { NotePicture } from './NotePicture';
 import { LOOK_FACES } from './registry';
 import { DelayPicture, ReverbPicture } from './Pictures';
 
@@ -848,5 +851,186 @@ describe('⛔ the preset menu, on the face and on the card', () => {
     const said = screen.getByTestId(`device-preset-said-${card.id}`);
     expect(said.textContent).toContain('Tight Booth');
     expect(said).toHaveAttribute('data-edited', 'true');
+  });
+});
+
+/**
+ * A note as the engine answers it (`wavelyne_app::noteview`): struck, falling while the key is
+ * held for a second, gone half a second after — 96 bins over two seconds, dB under its loudest.
+ */
+function noteOf(over: Partial<NoteView> = {}): NoteView {
+  const bins = 96;
+  const fall = (floor: number) =>
+    Array.from({ length: bins }, (_, at) => Math.max(floor, -(at / bins) * 70));
+  return {
+    note: 60,
+    heldS: 1,
+    spanS: 2,
+    whole: fall(-96),
+    low: fall(-96).map((db) => db - 3),
+    mid: fall(-96).map((db) => db - 6),
+    high: fall(-96).map((db) => db - 18),
+    ...over,
+  };
+}
+
+/** A stock instrument's card, as the rack answers one: no look of its own. */
+function instrumentCard(over: Partial<DeviceCard> = {}): DeviceCard {
+  return {
+    ...cardFor('reverb'),
+    name: 'Grand Piano',
+    domain: 'instrument',
+    typeId: 'keys.0',
+    knobs: [],
+    ...over,
+  };
+}
+
+describe('⛔ an instrument’s card draws the note it plays', () => {
+  // ▶ The owner's note on the look's samples (2026-11-15): *an instrument card with no picture
+  // (Grand Piano) leaves its body empty — instruments need a picture too*.
+
+  it('asks the engine for its note and draws it: the shape, where the key comes up, its span', async () => {
+    answers = { note_view: noteOf(), factory_presets: [] };
+    const card = instrumentCard();
+    showCard(card);
+    await settle();
+    expect(callBackend).toHaveBeenCalledWith('note_view', { track: TRACK, device: card.id });
+    // ⚠ An instrument is no time device: it is never sent a hit.
+    expect(callBackend).not.toHaveBeenCalledWith('time_view', expect.anything());
+    const picture = screen.getByTestId(`device-picture-${card.id}`);
+    expect(picture).toHaveAttribute('data-family', 'instrument');
+    expect(picture).toHaveAttribute('data-size', 'card');
+    expect(picture.getAttribute('aria-label')).not.toBe('');
+    const whole = screen.getByTestId(`device-picture-${card.id}-whole`);
+    expect(whole.querySelectorAll('path')).toHaveLength(2);
+    for (const path of whole.querySelectorAll('path')) {
+      expect(path.getAttribute('d')).toMatch(/^M[\d.]+ [\d.]+/);
+    }
+    // ⛔ The key comes up at one second of two: the mark stands at the plot's middle.
+    const release = screen.getByTestId(`device-picture-${card.id}-release`);
+    expect(Number(release.querySelector('line')?.getAttribute('x1'))).toBeCloseTo(236 / 2, 0);
+    expect(picture.querySelector('.wavelyne-look-span-text')?.textContent).toBe('2 s');
+  });
+
+  it('⛔ draws what the ENGINE answered: another note is another shape', async () => {
+    answers = { note_view: noteOf(), factory_presets: [] };
+    const card = instrumentCard();
+    showCard(card);
+    await settle();
+    const shape = () =>
+      screen
+        .getByTestId(`device-picture-${card.id}-whole`)
+        .querySelector('.wavelyne-look-band-line')
+        ?.getAttribute('d');
+    const struck = shape();
+    cleanup();
+    // ⚠ A swell: quiet at the start, loudest at the end.
+    answers = {
+      note_view: noteOf({ whole: Array.from({ length: 96 }, (_, at) => -60 + (at / 95) * 60) }),
+      factory_presets: [],
+    };
+    showCard(card);
+    await settle();
+    expect(shape()).not.toBe(struck);
+  });
+
+  it('⛔ says “No sound yet” for an instrument that sounds nothing, and draws no shape', async () => {
+    // ⚠ A sampler holding no file: the engine answers a note with no bins.
+    answers = {
+      note_view: noteOf({ whole: [], low: [], mid: [], high: [], spanS: 0, heldS: 0 }),
+      factory_presets: [],
+    };
+    const card = instrumentCard({ name: 'Wavelyne Sampler', typeId: 'sampler' });
+    showCard(card);
+    await settle();
+    const picture = screen.getByTestId(`device-picture-${card.id}`);
+    expect(picture.textContent).toContain('No sound yet');
+    expect(picture.querySelectorAll('path')).toHaveLength(0);
+    expect(screen.queryByTestId(`device-picture-${card.id}-release`)).toBeNull();
+  });
+
+  it('draws nothing but its waiting line before the engine answers', async () => {
+    answers = { factory_presets: [] };
+    const card = instrumentCard();
+    showCard(card);
+    await settle();
+    const picture = screen.getByTestId(`device-picture-${card.id}`);
+    expect(picture.textContent).toContain('Waiting for the engine');
+    expect(picture.querySelectorAll('path')).toHaveLength(0);
+  });
+
+  it('a pluck that has died before its release shows no release', () => {
+    render(<NotePicture view={noteOf({ heldS: 1, spanS: 0.5 })} size="card" testId="note" />);
+    expect(screen.queryByTestId('note-release')).toBeNull();
+    expect(screen.getByTestId('note-whole').querySelectorAll('path')).toHaveLength(2);
+  });
+
+  it('an effect with no look of its own asks for no picture and draws none', async () => {
+    answers = { factory_presets: [] };
+    const card = instrumentCard({ name: 'Wavelyne EQ', domain: 'audio', typeId: 'eq' });
+    showCard(card);
+    await settle();
+    expect(screen.queryByTestId(`device-picture-${card.id}`)).toBeNull();
+    expect(callBackend).not.toHaveBeenCalledWith('note_view', expect.anything());
+    expect(callBackend).not.toHaveBeenCalledWith('time_view', expect.anything());
+  });
+
+  it('a hosted instrument is the vendor’s: no picture of ours is drawn over it', async () => {
+    answers = { factory_presets: [] };
+    const { typeId: _none, ...hosted } = instrumentCard({ badge: 'VST3', vendor: 'Someone' });
+    showCard(hosted);
+    await settle();
+    expect(screen.queryByTestId(`device-picture-${hosted.id}`)).toBeNull();
+    expect(callBackend).not.toHaveBeenCalledWith('note_view', expect.anything());
+  });
+
+  it('large, on a face: the three bands, the level grid, the ruler, the release named, the note played', () => {
+    render(<NotePicture view={noteOf()} size="face" testId="note" />);
+    const picture = screen.getByTestId('note');
+    expect(picture).toHaveAttribute('data-size', 'face');
+    const bands = [...picture.querySelectorAll('.wavelyne-look-band')].map((band) =>
+      band.getAttribute('data-band'),
+    );
+    expect(bands).toEqual(['low', 'mid', 'high']);
+    expect(picture.querySelector('.wavelyne-look-grid')).not.toBeNull();
+    expect(screen.getByTestId('look-ruler')).toBeInTheDocument();
+    expect(screen.getByTestId('note-release').textContent).toBe('Release');
+    // ⚠ Middle C, as the piano roll names it.
+    expect(screen.getByTestId('note-note').textContent).toBe('C4');
+  });
+
+  it('⛔ the engine’s own notes: a piano is struck and falls, a pad swells', () => {
+    // ⚠ The fixture's notes are the engine's (`wavelyne_app::lookview`'s fixture test holds
+    // them to the factory's Grand Piano and Warm Pad), so this draws what the app draws.
+    const notes = (fixture as unknown as { note: Record<'piano' | 'pad', NoteView> }).note;
+    const loudest = (view: NoteView) => view.whole.indexOf(Math.max(...view.whole));
+    const seconds = (view: NoteView, bin: number) => (bin / view.whole.length) * view.spanS;
+    expect(notes.piano.whole).toHaveLength(96);
+    expect(notes.pad.whole).toHaveLength(96);
+    expect(seconds(notes.pad, loudest(notes.pad))).toBeGreaterThan(
+      seconds(notes.piano, loudest(notes.piano)),
+    );
+    for (const [key, view] of Object.entries(notes)) {
+      const { unmount } = render(<NotePicture view={view} size="card" testId={`note-${key}`} />);
+      const drawn = screen.getByTestId(`note-${key}-whole`).querySelectorAll('path');
+      expect(drawn).toHaveLength(2);
+      // ⚠ Every figure of the path a number: a NaN from the engine never reaches the pen.
+      for (const path of drawn) expect(path.getAttribute('d')).not.toMatch(/NaN|Infinity/);
+      unmount();
+    }
+  });
+
+  it('one linear window is one window: a delay’s axis is it', () => {
+    const view = viewOf('delay');
+    const delay = delayAxis(view, 700);
+    const plain = linearAxis(view.spanS, 700);
+    expect(plain.ticks).toEqual(delay.ticks);
+    expect(plain.split).toBeNull();
+    expect(plain.x(view.spanS / 2)).toBeCloseTo(350, 6);
+    // ⚠ Clamped at both ends, and a span of nothing never divides by it.
+    expect(plain.x(-1)).toBe(0);
+    expect(plain.x(view.spanS * 2)).toBe(700);
+    expect(Number.isFinite(linearAxis(0, 700).x(0.2))).toBe(true);
   });
 });

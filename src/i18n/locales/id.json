@@ -9834,6 +9834,10 @@
     "edited": "diubah",
     "presetSearch": "Cari preset",
     "presetNoMatch": "Tidak ada preset yang cocok",
-    "presetOther": "Lainnya"
+    "presetOther": "Lainnya",
+    "noteTitle": "Not",
+    "notePicture": "Gambar instrumen: level satu not sepanjang waktu, dari awal hingga setelah dilepas",
+    "noteSilent": "Belum ada suara",
+    "release": "Lepas"
   }
 }

@@ -9834,6 +9834,10 @@
     "edited": "đã sửa",
     "presetSearch": "Tìm thiết lập sẵn",
     "presetNoMatch": "Không có thiết lập sẵn nào khớp",
-    "presetOther": "Khác"
+    "presetOther": "Khác",
+    "noteTitle": "Nốt",
+    "notePicture": "Hình của nhạc cụ: mức của một nốt theo thời gian, từ lúc bắt đầu đến sau khi nhả",
+    "noteSilent": "Chưa có âm thanh",
+    "release": "Nhả"
   }
 }

@@ -9834,6 +9834,10 @@
     "edited": "已编辑",
     "presetSearch": "搜索预设",
     "presetNoMatch": "没有匹配的预设",
-    "presetOther": "其他"
+    "presetOther": "其他",
+    "noteTitle": "音符",
+    "notePicture": "乐器图像：一个音符的电平随时间的变化，从起音到释放之后",
+    "noteSilent": "尚无声音",
+    "release": "释放"
   }
 }

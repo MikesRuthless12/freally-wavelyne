@@ -32,7 +32,7 @@ import { DELAY_READINGS, type LookFaceProps, type PictureInput, type ScreenReado
 import { DelayPicture, ReverbPicture } from './Pictures';
 import { PresetMenu } from './PresetMenu';
 import { Sections } from './Sections';
-import { useTimeView } from './useTimeView';
+import { useTimeView } from './useDeviceView';
 
 import './look.css';
 

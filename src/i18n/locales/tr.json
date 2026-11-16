@@ -9854,6 +9854,10 @@
     "edited": "düzenlendi",
     "presetSearch": "Ön ayar ara",
     "presetNoMatch": "Eşleşen ön ayar yok",
-    "presetOther": "Diğer"
+    "presetOther": "Diğer",
+    "noteTitle": "Nota",
+    "notePicture": "Enstrüman görüntüsü: tek bir notanın zaman içindeki seviyesi, başlangıcından bırakıldıktan sonrasına kadar",
+    "noteSilent": "Henüz ses yok",
+    "release": "Bırakma"
   }
 }

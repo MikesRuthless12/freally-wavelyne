@@ -9874,6 +9874,10 @@
     "edited": "modifié",
     "presetSearch": "Chercher un préréglage",
     "presetNoMatch": "Aucun préréglage ne correspond",
-    "presetOther": "Autres"
+    "presetOther": "Autres",
+    "noteTitle": "Note",
+    "notePicture": "Image de l’instrument : le niveau d’une note dans le temps, de son début jusqu’après son relâchement",
+    "noteSilent": "Pas encore de son",
+    "release": "Relâche"
   }
 }

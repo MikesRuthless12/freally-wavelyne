@@ -9834,6 +9834,10 @@
     "edited": "편집됨",
     "presetSearch": "프리셋 검색",
     "presetNoMatch": "일치하는 프리셋이 없습니다",
-    "presetOther": "기타"
+    "presetOther": "기타",
+    "noteTitle": "노트",
+    "notePicture": "악기 그림: 한 노트의 레벨이 시작부터 릴리스 이후까지 시간에 따라 변하는 모습",
+    "noteSilent": "아직 소리가 없습니다",
+    "release": "릴리스"
   }
 }

@@ -141,6 +141,10 @@ pub use picture::{
     delay_readings, time_picture, Bands, EarlyTap, Echo, Picture, COARSE_BINS, FINE_S, FLOOR_DB,
     SPLITS_HZ, STEP_S,
 };
+/// ⛔ What an instrument draws: the note it plays, as it sounds now (TASK-679C, the owner's
+/// note on the look's samples: instruments need a picture too).
+mod notepicture;
+pub use notepicture::{note_picture, NotePicture, NOTE_BINS, PLAIN_NOTE};
 // ⛔ TASK-644/645: the modulation source `Wavelyne Phaser` and `Wavelyne
 // Filter` share.
 pub(crate) mod motion;

@@ -9854,6 +9854,10 @@
     "edited": "bearbeitet",
     "presetSearch": "Presets durchsuchen",
     "presetNoMatch": "Kein Preset passt",
-    "presetOther": "Sonstige"
+    "presetOther": "Sonstige",
+    "noteTitle": "Note",
+    "notePicture": "Instrumentenbild: der Pegel einer Note über die Zeit, vom Anschlag bis nach dem Loslassen",
+    "noteSilent": "Noch kein Klang",
+    "release": "Release"
   }
 }

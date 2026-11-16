@@ -37,7 +37,7 @@ const HIT: f64 = 0.5;
 pub const STEP_S: f64 = 0.001;
 /// How many samples a step is.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-const STEP: usize = (STEP_S * RATE) as usize;
+pub(super) const STEP: usize = (STEP_S * RATE) as usize;
 /// ⛔ The fine window's length, seconds — the early field, drawn a step at a time.
 pub const FINE_S: f64 = 0.3;
 /// ⛔ How many coarse bins the whole picture is drawn in.
@@ -133,15 +133,16 @@ fn db_of(energy: f64) -> f64 {
     }
 }
 
-/// ⛔ **Three bands of one side**: a low pass, a band, a high pass — each two poles.
-struct Splitter {
+/// ⛔ **Three bands of one side**: a low pass, a band, a high pass — each two poles. ⚠ Shared
+/// with an instrument's note (`notepicture.rs`): one set of bands for every picture.
+pub(super) struct Splitter {
     low: Svf,
     mid: [Svf; 2],
     high: Svf,
 }
 
 impl Splitter {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let q = core::f64::consts::FRAC_1_SQRT_2;
         Self {
             low: Svf::new(Band::low_pass(SPLITS_HZ[0], q), RATE),
@@ -154,7 +155,7 @@ impl Splitter {
     }
 
     /// One sample's three bands.
-    fn split(&mut self, x: f64) -> [f64; 3] {
+    pub(super) fn split(&mut self, x: f64) -> [f64; 3] {
         let low = self.low.process(x);
         let above = self.mid[0].process(x);
         let mid = self.mid[1].process(above);
@@ -207,6 +208,13 @@ fn span_for(steps: &Steps, longest: f64) -> f64 {
         .unwrap_or(0);
     #[allow(clippy::cast_precision_loss)]
     let heard = (last + 1) as f64 * STEP_S * 1.1;
+    nice_span(heard, longest)
+}
+
+/// ⛔ **`heard` seconds rounded up to a figure a ruler reads**, never past `longest` — one
+/// rounding for every picture (a time device's answer here, an instrument's note in
+/// `notepicture.rs`).
+pub(super) fn nice_span(heard: f64, longest: f64) -> f64 {
     const NICE: [f64; 13] = [
         0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0,
     ];

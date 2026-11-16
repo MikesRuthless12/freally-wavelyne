@@ -45,7 +45,7 @@ import { LOOKS } from './look/layouts';
 import { MainRow } from './look/LookFace';
 import { PresetMenu } from './look/PresetMenu';
 import { useCardPresetMark, usePresetRefusal } from './look/presetMark';
-import { PICTURES } from './look/registry';
+import { cardIsPictured } from './look/registry';
 import type { Found } from './m13b/controls';
 
 /**
@@ -211,7 +211,9 @@ export function DeviceCardView({
   // ⛔ TASK-679C: the family's accent on the card's top edge; its face's layout and picture.
   const family = familyOf(typeId, card.domain);
   const look = typeId === undefined ? undefined : LOOKS[typeId];
-  const pictured = typeId !== undefined && PICTURES[typeId] !== undefined;
+  // ⛔ A look device's own picture, or an instrument's note (the owner's note on the samples:
+  // an instrument's card had nothing in its body).
+  const pictured = cardIsPictured(typeId, card.domain);
   /** The card's controls by id, at the index each addresses on the device. */
   const found = useMemo(
     () =>
@@ -468,6 +470,7 @@ export function DeviceCardView({
         {pictured && typeId !== undefined && track !== undefined && !card.missing ? (
           <CardPicture
             typeId={typeId}
+            domain={card.domain}
             track={track}
             device={card.id}
             found={found}

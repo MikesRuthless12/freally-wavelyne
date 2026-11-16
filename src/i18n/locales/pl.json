@@ -9894,6 +9894,10 @@
     "edited": "zmieniony",
     "presetSearch": "Szukaj presetów",
     "presetNoMatch": "Żaden preset nie pasuje",
-    "presetOther": "Inne"
+    "presetOther": "Inne",
+    "noteTitle": "Nuta",
+    "notePicture": "Obraz instrumentu: poziom jednej nuty w czasie, od początku do chwili po jej puszczeniu",
+    "noteSilent": "Jeszcze brak dźwięku",
+    "release": "Zwolnienie"
   }
 }

@@ -9854,6 +9854,10 @@
     "edited": "bewerkt",
     "presetSearch": "Presets zoeken",
     "presetNoMatch": "Geen preset gevonden",
-    "presetOther": "Overig"
+    "presetOther": "Overig",
+    "noteTitle": "Noot",
+    "notePicture": "Instrumentbeeld: het niveau van één noot in de tijd, van het begin tot na het loslaten",
+    "noteSilent": "Nog geen geluid",
+    "release": "Release"
   }
 }

@@ -15311,6 +15311,7 @@ fn main() {
             m13c_faces::pitch_delay_edit,
             // ⛔ TASK-679C: the look samples' pictures (Wavelyne Reverb's, Wavelyne Delay's).
             look_faces::time_view,
+            look_faces::note_view,
             // ⛔ Wavelyne Grain Layers' layers (TASK-466).
             grain_layers::grain_layers_view,
             grain_layers::grain_layers_pick,
