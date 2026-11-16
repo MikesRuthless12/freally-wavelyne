@@ -1467,6 +1467,7 @@ dependencies = [
  "wavelyne-audio",
  "wavelyne-dsp",
  "wavelyne-explorer",
+ "wavelyne-fetch",
  "wavelyne-host",
  "wavelyne-ledger",
  "wavelyne-project",
@@ -3313,6 +3314,15 @@ dependencies = [
  "serde",
  "sha2",
  "ts-rs",
+]
+
+[[package]]
+name = "wavelyne-fetch"
+version = "0.20.0"
+dependencies = [
+ "reqwest",
+ "rustls",
+ "thiserror 2.0.20",
 ]
 
 [[package]]

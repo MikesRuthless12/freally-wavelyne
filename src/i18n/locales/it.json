@@ -4575,6 +4575,44 @@
       "bass": "Basso",
       "synth": "Sintetizzatore",
       "drums": "Batteria"
+    },
+    "headphones": {
+      "title": "Correzione delle cuffie",
+      "keyLabel": "Correzione delle cuffie, attiva o disattiva",
+      "choose": "Scegli le cuffie…",
+      "changeFor": "Cuffie: {{name}}. Cambia…",
+      "badge": "Solo in ascolto",
+      "badgeHint": "Viene corretto solo ciò che senti. Esportazioni, bounce e stem restano il mix così com'è.",
+      "search": "Trova le tue cuffie",
+      "noMatch": "Nessun modello con quel nome. Un tuo file di curva si carica sempre.",
+      "use": "Usa questo modello",
+      "file": "Carica un file di curva…",
+      "busy": "Download in corso…",
+      "phase": "Fase",
+      "phaseStyle": {
+        "zero": "Latenza zero",
+        "linear": "Fase lineare"
+      },
+      "phaseHint": "La fase lineare mantiene a tempo tutte le frequenze e ritarda un poco ciò che senti.",
+      "playing": "{{name}} · {{bands}} bande",
+      "fitted": "Adattata al tuo file entro {{db}} dB",
+      "consent": "Wavelyne contiene solo i nomi delle cuffie. Per correggere le tue scarica un piccolo file di testo per il modello che scegli, dal progetto aperto AutoEq su GitHub. Non viene inviato nulla su di te, su questo computer o sul tuo progetto. Finché non lo consenti, non viene scaricato nulla.",
+      "allow": "Consenti e scarica",
+      "allowed": "Consenti il download delle curve di correzione",
+      "credit": "Curve del progetto AutoEq (licenza MIT), da misure di oratory1990.",
+      "close": "Chiudi",
+      "problem": {
+        "unreachable": "Non è stato possibile scaricare la curva. Controlla la connessione o carica un file di curva.",
+        "notListed": "Quel modello non è nell'elenco.",
+        "unreadable": "Non è stato possibile leggere quel file.",
+        "tooLarge": "Quel file è troppo grande per essere una curva.",
+        "empty": "In quel file non c'è nessuna curva.",
+        "line": "Non è stato possibile leggere la riga {{line}} di quel file.",
+        "unsupported": "La riga {{line}} è un tipo di filtro che una correzione non usa.",
+        "outOfRange": "La riga {{line}} contiene un numero che l'equalizzatore non può riprodurre.",
+        "tooManyBands": "Quella curva ha più filtri di quante bande abbia l'equalizzatore.",
+        "tooFewPoints": "Quel file ha troppo pochi punti per essere una curva."
+      }
     }
   },
   "op": {

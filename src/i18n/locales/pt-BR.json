@@ -4575,6 +4575,44 @@
       "bass": "Baixo",
       "synth": "Sintetizador",
       "drums": "Bateria"
+    },
+    "headphones": {
+      "title": "Correção de fones",
+      "keyLabel": "Correção de fones, ligar ou desligar",
+      "choose": "Escolher fones…",
+      "changeFor": "Fones: {{name}}. Trocar…",
+      "badge": "Só na escuta",
+      "badgeHint": "Só o que você ouve é corrigido. Exportações, bounces e stems são a própria mixagem.",
+      "search": "Encontre seus fones",
+      "noMatch": "Nenhum modelo com esse nome. Um arquivo de curva seu sempre pode ser carregado.",
+      "use": "Usar este modelo",
+      "file": "Carregar um arquivo de curva…",
+      "busy": "Baixando…",
+      "phase": "Fase",
+      "phaseStyle": {
+        "zero": "Latência zero",
+        "linear": "Fase linear"
+      },
+      "phaseHint": "A fase linear mantém todas as frequências no tempo e atrasa um pouco o que você ouve.",
+      "playing": "{{name}} · {{bands}} bandas",
+      "fitted": "Ajustada ao seu arquivo com margem de {{db}} dB",
+      "consent": "O Wavelyne traz apenas os nomes dos fones. Para corrigir os seus, ele baixa um pequeno arquivo de texto do modelo que você escolher, do projeto aberto AutoEq no GitHub. Nada sobre você, este computador ou seu projeto é enviado. Enquanto você não permitir, nada é baixado.",
+      "allow": "Permitir e baixar",
+      "allowed": "Permitir baixar curvas de correção",
+      "credit": "Curvas do projeto AutoEq (licença MIT), a partir de medições de oratory1990.",
+      "close": "Fechar",
+      "problem": {
+        "unreachable": "Não foi possível baixar a curva. Verifique sua conexão ou carregue um arquivo de curva.",
+        "notListed": "Esse modelo não está na lista.",
+        "unreadable": "Não foi possível ler esse arquivo.",
+        "tooLarge": "Esse arquivo é grande demais para ser uma curva.",
+        "empty": "Não há nenhuma curva nesse arquivo.",
+        "line": "Não foi possível ler a linha {{line}} desse arquivo.",
+        "unsupported": "A linha {{line}} é um tipo de filtro que uma correção não usa.",
+        "outOfRange": "A linha {{line}} tem um número que o equalizador não consegue tocar.",
+        "tooManyBands": "Essa curva tem mais filtros do que o equalizador tem bandas.",
+        "tooFewPoints": "Esse arquivo tem pontos de menos para ser uma curva."
+      }
     }
   },
   "op": {

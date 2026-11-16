@@ -59,8 +59,8 @@
   gap: 3px;
   padding: 3px 4px 3px 3px;
   background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-edge);
   border-top: 3px solid var(--color-text-3);
   border-radius: var(--radius-control);

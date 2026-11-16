@@ -201,6 +201,19 @@ const ALLOWLIST = [
       'THE AUTO-UPDATER, and the only outbound connection the application shell makes — roadmap TASK-128, build spec § F-32, owner-sanctioned. ⛔ What bounds it: ONE endpoint, HTTPS only, pinned by a test in wavelyne_app::update; the request is a GET for a static latest.json and carries nothing about the user, the machine or the project; it happens only when the producer presses Check for updates, or at launch when updateCheckAtLaunch is true in the stored document — which Rust READS rather than being told, so a tampered front end cannot open the socket; the plugin JS bridge is ungranted, so the page can reach it only through update_check and update_install; and every artifact is MiniSign-verified before it is installed. ⚠ If a SECOND endpoint, a non-HTTPS one, or a check with no user action appears, this entry is the lie and the gate is right to be re-read.',
   },
   {
+    // ⛔⛔ **THE SECOND DELIBERATE EXCEPTION TO CHARTER RULE 3 — TASK-868, by the owner's answer
+    // of 2026-11-14 (TASK-800 (j)) and of 2026-11-16 (*"Opt-in download + files"*).**
+    //
+    // ▶ Like the updater's entry above it, this one says **"Wavelyne calls it, on purpose, and
+    // here is everything that bounds it"**. It is also the door TASK-872's Downloads uses: one
+    // crate, so the whole surface is read in one sitting.
+    name: 'reqwest',
+    category: 'http-client',
+    carrier: 'wavelyne-fetch',
+    reason:
+      'A FILE THE PRODUCER ASKED FOR — roadmap TASK-868 (the correction curve of a headphone model from the open AutoEq project), owner-sanctioned. ⛔ What bounds it: the hosts are a constant in wavelyne-fetch (raw.githubusercontent.com), checked from the parsed address before a socket exists, HTTPS only, no port, name, query or fragment, and no redirect is followed; the body is capped while it arrives and the request times out; the address is never named by the page — wavelyne_app::headphones::model_url answers one only for a model on the bundled list, at one pinned commit; and nothing is fetched unless the STORED preference headphoneDownloads is literally true (wavelyne_app::headphones::may_fetch), off by default. The request is a GET for a static text file and carries nothing about the user, the machine or the project. The same reqwest the updater links (rustls, no OpenSSL): no package is added to the graph.',
+  },
+  {
     name: 'hyper',
     category: 'http-client',
     carrier: 'tauri',

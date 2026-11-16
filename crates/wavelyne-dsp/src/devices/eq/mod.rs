@@ -32,6 +32,7 @@
 //! other filter in the crate).
 
 mod channel_strip;
+mod correction;
 mod eq_bands;
 mod eq_device;
 mod eq_frames;
@@ -39,6 +40,9 @@ mod eq_layout;
 mod program_eq;
 
 pub(crate) use channel_strip::ChannelStrip;
+pub use correction::{
+    correction_controls, correction_device, CorrectionBand, CorrectionShape, CORRECTION_BANDS,
+};
 pub(crate) use eq_device::EqDevice;
 pub use eq_device::{curve_from_params, unpack_movement};
 pub(crate) use program_eq::ProgramEq;

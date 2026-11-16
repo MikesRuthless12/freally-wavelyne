@@ -599,6 +599,20 @@ export interface Preferences {
    */
   readonly updateCheckAtLaunch: boolean;
   /**
+   * ⛔⛔ **MAY A HEADPHONE'S CORRECTION CURVE BE DOWNLOADED?** — TASK-868 (the
+   * owner, 2026-11-16: *"Opt-in download + files"*). Wavelyne carries only the
+   * names of headphones; a picked model's curve is fetched once from the open
+   * AutoEq project, and only while this is on.
+   *
+   * ⚠ **Off by default**, and the one that decides is Rust: `headphones_pick`
+   * reads this key from the STORED document (`wavelyne_app::headphones::
+   * may_fetch`), never from the page, exactly as the updater reads
+   * `updateCheckAtLaunch`. The page writes it through
+   * `headphones_allow_downloads`, so the answer is on disk before the fetch
+   * that follows it asks.
+   */
+  readonly headphoneDownloads: boolean;
+  /**
    * ⛔⛔ **WHETHER THE PRODUCER HAS BEEN ASKED ABOUT THE LAUNCH CHECK.**
    *
    * ▶ Owner's decision, 2026-09-16: ask once, on first run, rather than
@@ -1116,6 +1130,8 @@ export const DEFAULTS: Preferences = {
   // ⛔ **Off.** Charter rule 3's exception is opt-in, and this is where "opt-in"
   // is actually a value rather than a sentence in a document.
   updateCheckAtLaunch: false,
+  // ⚠ **Off**: nothing is downloaded until the producer says so. See the field.
+  headphoneDownloads: false,
   // ⛔ **Not yet asked**, which is what a fresh install is. The first run puts
   // the question up; every run after that reads the answer.
   updateCheckAsked: false,
@@ -1327,6 +1343,8 @@ export function parsePreferences(raw: unknown): Preferences {
     // key** (`prefs::flag_in`), so a document the two read differently is a
     // document that cannot exist.
     updateCheckAtLaunch: source.updateCheckAtLaunch === true,
+    // ⚠ **`=== true`**: off unless the document says otherwise, word for word.
+    headphoneDownloads: source.headphoneDownloads === true,
     // ⚠ **`=== true`, the same rule as the key above.** A missing key is "not
     // asked", so a document written by an older build asks the question once --
     // which is right: that producer never was asked.

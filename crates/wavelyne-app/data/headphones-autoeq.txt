@@ -1,0 +1,527 @@
+# Headphone models with a correction curve published by the AutoEq project (MIT licence,
+# github.com/jaakkopasanen/AutoEq), made from oratory1990's over-ear measurements.
+# NAMES ONLY, one a line: nothing measured is in this file or in this repository. A model's
+# curve is fetched from that project when the producer asks for it and has allowed it
+# (TASK-868; `wavelyne_app::headphones`). Listed 2026-11-16 from results/oratory1990/over-ear.
+1MORE SonoFlow
+1MORE Triple Driver Over Ear
+Abyss AB1-266 Phi TC
+Adam SP-5
+Advanced GT-R
+Aiaiai TMA-2 HD Wireless
+AKG K240 MKII
+AKG K240 Sextett
+AKG K240 Sextett (Dekoni Choice Leather DT earpads)
+AKG K240 Studio
+AKG K250
+AKG K267
+AKG K271 MKII
+AKG K280 Parabolic
+AKG K361
+AKG K371
+AKG K371 (Brainwavz oval earpads)
+AKG K52
+AKG K553
+AKG K601
+AKG K601 (Dekoni sheepskin earpads)
+AKG K601 (K701 earpads)
+AKG K612
+AKG K701
+AKG K702
+AKG K702 (Brainwavz XL earpads)
+AKG K702 (Geekria earpads)
+AKG K702 65th Anniversary Edition
+AKG K712
+AKG K712 (Dekoni sheepskin earpads)
+AKG K72
+AKG K7XX
+AKG K812
+AKG K872
+AKG K92
+AKG N60 NC Wireless
+AKG N700NC M2
+AKG Q701
+AKG Y50BT
+Allen & Heath XD-53
+Andover Audio PM-50 (medium squared earpads)
+Andover Audio PM-50 (small rounded earpads)
+Anker Soundcore Life Q30 (ANC off)
+Anker Soundcore Life Q30 (ANC on)
+Anker Soundcore Life Q35 (ANC off)
+Anker Soundcore Life Q35 (ANC on)
+Anker Soundcore Life Q35 (wired, passive)
+Anker Soundcore Space One
+Anker Soundcore Space Q45 (ANC on)
+Anker Soundcore Space Q45 (wired, passive)
+Apple AirPods Max
+Apple AirPods Max (3rd party pleather earpads)
+Audeze CRBN
+Audeze LCD-1
+Audeze LCD-2
+Audeze LCD-2 (Fazor)
+Audeze LCD-2 (pre-2017)
+Audeze LCD-2 Classic
+Audeze LCD-2 Closed Back
+Audeze LCD-24
+Audeze LCD-3
+Audeze LCD-4
+Audeze LCD-4z
+Audeze LCD-5
+Audeze LCD-GX
+Audeze LCD-MX4
+Audeze LCD-R
+Audeze LCD-X (2021)
+Audeze LCD-X (Dekoni sheepskin Earpads)
+Audeze LCD-X (pre-2021)
+Audeze LCD-XC
+Audeze LCD-XC (pre-2021)
+Audeze MM-100
+Audeze MM-500
+Audeze Mobius (default preset)
+Audeze SINE
+Audeze SINE (Cipher cable)
+Audeze SINE (MSR-7 earpads)
+Audio Zenith PMx2 (v1)
+Audio Zenith PMx2 (v2)
+Audio-Technica ATH-A2000Z
+Audio-Technica ATH-AD500X
+Audio-Technica ATH-AD700X
+Audio-Technica ATH-ADX5000
+Audio-Technica ATH-AWKT
+Audio-Technica ATH-M20x
+Audio-Technica ATH-M40x
+Audio-Technica ATH-M50x
+Audio-Technica ATH-M50x (Dekoni sheepskin earpads)
+Audio-Technica ATH-M50x (Massdrop velours earpads)
+Audio-Technica ATH-M60x
+Audio-Technica ATH-M70x
+Audio-Technica ATH-MSR7b
+Audio-Technica ATH-R50x
+Audio-Technica ATH-R70x
+Audio-Technica ATH-R70xa
+AudioQuest NightHawk
+AudioQuest NightOwl
+AUNE AR5000
+Aurorus Borealis
+Austrian Audio Hi-X15
+Austrian Audio Hi-X55
+Austrian Audio Hi-X60
+Austrian Audio Hi-X65
+Austrian Audio The Composer (minimal setting)
+Austrian Audio The Composer (standard setting)
+Avantone Planar
+Bang & Olufsen Beoplay H9
+Bang & Olufsen Beoplay H95
+Bang & Olufsen Beoplay H9i
+Beats Pro
+Beats Solo Pro
+Beats Studio3 Wireless
+Beyerdynamic Amiron Home
+Beyerdynamic Amiron Wireless (Bluetooth)
+Beyerdynamic Amiron Wireless (wired)
+Beyerdynamic Aventho Wireless
+Beyerdynamic Custom One Pro Plus (step 3)
+Beyerdynamic DT 1770 (leatherette earpads)
+Beyerdynamic DT 1770 (velour earpads)
+Beyerdynamic DT 177X Go (leather earpads)
+Beyerdynamic DT 177X Go (velour earpads)
+Beyerdynamic DT 1990 (analytic earpads)
+Beyerdynamic DT 1990 (balanced earpads)
+Beyerdynamic DT 240
+Beyerdynamic DT 250 (250 Ohm)
+Beyerdynamic DT 250 (80 Ohm)
+Beyerdynamic DT 700 Pro X
+Beyerdynamic DT 770 (Alpha earpads)
+Beyerdynamic DT 770 M
+Beyerdynamic DT 770 Pro
+Beyerdynamic DT 770 Pro (Dekoni hybrid earpads)
+Beyerdynamic DT 770 Pro (worn earpads)
+Beyerdynamic DT 880
+Beyerdynamic DT 880 (worn earpads)
+Beyerdynamic DT 880 2003 Edition
+Beyerdynamic DT 880 Black Edition
+Beyerdynamic DT 880 Edition (600 Ohm)
+Beyerdynamic DT 900 Pro X
+Beyerdynamic DT 990 (fresh earpads)
+Beyerdynamic DT 990 (worn earpads)
+Beyerdynamic DT 990 Pro
+Beyerdynamic DT1990 (Dekoni Elite velour earpads)
+Beyerdynamic DT770 Pro X Limited Edition
+Beyerdynamic DTX 350p
+Beyerdynamic ET1000
+Beyerdynamic Lagoon
+Beyerdynamic MMX 300
+Beyerdynamic MMX 300 (Dekoni Choice leather earpads)
+Beyerdynamic MMX100
+Beyerdynamic MMX150
+Beyerdynamic T1 (2nd Gen)
+Beyerdynamic T1 (3rd Gen)
+Beyerdynamic T5 (3rd Gen)
+Beyerdynamic T70
+Beyerdynamic TYGR 300
+Bose Noise Cancelling Headphones 700
+Bose QuietComfort 25
+Bose QuietComfort 45
+Bowers & Wilkins P5
+Bowers & Wilkins Px7 S2
+Bowers & Wilkins Px7 S2e
+Bowers & Wilkins Px8
+Cleer Next
+Cooler Master MH752
+Creative Aurvana Live!
+Creative Aurvana Live! 2
+Creative Sound Blasterx H6 (analog input)
+Dali IO-4
+Dali IO-6
+Dan Clark Audio Aeon 2 Closed
+Dan Clark Audio Aeon 2 Closed (perforated earpads)
+Dan Clark Audio Aeon 2 Noire
+Dan Clark Audio Aeon 2 Open
+Dan Clark Audio Aeon Closed RT
+Dan Clark Audio Aeon Flow Closed
+Dan Clark Audio Aeon Open
+Dan Clark Audio Aeon X Closed
+Dan Clark Audio Aeon X Open
+Dan Clark Audio E3
+Dan Clark Audio Ether 2
+Dan Clark Audio Ether C
+Dan Clark Audio Ether C Flow
+Dan Clark Audio Ether C Flow 1.1
+Dan Clark Audio Ether CX
+Dan Clark Audio Ether Flow
+Dan Clark Audio Ether Flow 1.1
+Dan Clark Audio EXPANSE
+Dan Clark Audio Noire X
+Dan Clark Audio Stealth
+Denon AH-D5200
+Denon AH-D7200
+Denon AH-D9200
+Dyson Zone
+E-Mu Teak
+EarFun Wave
+Emotiva Airmotiv GR1
+ETA Mini Closed
+ETA Mini Semi-Closed
+ETA Mini Semi-Closed (with ring dampeners installed)
+Fairphone Fairbuds XL
+FiiO FT1
+FiiO FT1 Pro
+FiiO FT3 (pleather earpads)
+FiiO FT3 (suede earpads)
+FiiO FT5 (pleather earpads)
+FiiO FT5 (suede earpads)
+Final Audio D8000 Pro Edition
+Final Audio Sonorous IV (A-type earpads)
+Final Audio UX3000 (Bluetooth, ANC on)
+Focal Azurys
+Focal Bathys
+Focal Celestee
+Focal Clear
+Focal Clear Mg
+Focal Elear
+Focal Elegia
+Focal Elex
+Focal Hadenys
+Focal Radiance
+Focal Spirit Classic
+Focal Stellia
+Focal Utopia
+Focal Utopia (Dekoni fenestrated Sheepskin Earpads)
+Focal Utopia (Dekoni sheepskin Earpads)
+Focal Utopia 2022
+Focusrite HP60 (Scarlett Studio)
+Fostex T-X0
+Fostex T40RP Mk3
+Fostex TH-X00 (ebony)
+Fostex TH-X00 (mahogany)
+Fostex TH-X00 (purpleheart)
+Fostex TH500RP
+Fostex TH610 (Dekoni fenestrated Sheepskin Earpads)
+Fostex TH900mk2
+Fostex TH900mk2 (anniversary tuning)
+Fostex TH909
+Gold Planar GL2000
+Grado GW100
+Grado Hemp
+Grado SR325x
+Grado SR60e
+Grado SR60x
+HarmonicDyne G200 (velour earpads)
+HarmonicDyne Zeus
+HEDD HEDDphone
+HEDD Heddphone 2
+HIFIMAN Ananda
+HIFIMAN Ananda Nano
+HIFIMAN Ananda Stealth
+HIFIMAN Arya
+HIFIMAN Arya Organic
+HIFIMAN Arya Stealth Magnet Version
+HIFIMAN Audivina
+HIFIMAN Deva (wired)
+HIFIMAN Deva (wireless)
+HIFIMAN Deva Pro
+HIFIMAN Edition S (closed back)
+HIFIMAN Edition S (open back)
+HIFIMAN Edition X
+HIFIMAN Edition X V2
+HIFIMAN Edition XS
+HIFIMAN Edition XX
+HIFIMAN HE-R9
+HIFIMAN HE-X4
+HIFIMAN HE1000 Stealth
+HIFIMAN HE1000 V2
+HIFIMAN HE1000se
+HIFIMAN HE350
+HIFIMAN HE35X
+HIFIMAN HE400i (2016)
+HIFIMAN HE400i (2020)
+HIFIMAN HE400se
+HIFIMAN HE4XX
+HIFIMAN HE560
+HIFIMAN HE5XX
+HIFIMAN HE6
+HIFIMAN HE6se
+HIFIMAN HE6se V2
+HIFIMAN Jade II
+HIFIMAN Shangri-La
+HIFIMAN Shangri-La Jr
+HIFIMAN Sundara (Dekoni sheepskin Earpads)
+HIFIMAN Sundara (post-2020 earpads)
+HIFIMAN Sundara (pre-2020 earpads)
+HIFIMAN Sundara Closed-Back
+House of Marley Positive Vibration 2
+HyperX Cloud Alpha
+HyperX Cloud II
+Jabra Evolve 40
+JBL Duet NC (ANC Off)
+JBL Duet NC (ANC On)
+JBL T450BT
+Kennerton Magister
+Kingsound KS-H04
+KLH Ultimate One
+Koss ESP95X
+Koss KPH30i
+Koss KPH30i (Grado GS1000 earpads)
+Koss KPH40
+Koss KSC75
+Koss KSC75X (Yaxi earpads)
+Koss Porta Pro
+Koss Porta Pro (Yaxi earpads)
+Lindy HF-100
+Lioncast X55
+Logitech G433
+Logitech G930
+Mackie MC-250
+Mark Levinson No 5909
+Massdrop Panda
+Master & Dynamic MH40
+Meze 105 Aer
+Meze 109 Pro
+Meze 99 Classics
+Meze 99 Classics (Brainwavz memory foam hybrid earpads)
+Meze 99 Neo
+Meze 99 Noir
+Meze Elite (alcantara earpads)
+Meze Elite (hybrid earpads)
+Meze Empyrean (alcantara earpads)
+Meze Empyrean (leather earpads)
+Meze Empyrean 2 (Duo earpads)
+Meze Liric
+Meze Liric 2
+Microsoft Surface Headphones
+Modhouse Audio Tungsten (hybrid earpads)
+Modhouse Audio Tungsten (perforated earpads)
+Monoprice M1060
+Monoprice M1570 (leather earpads)
+Monoprice M1570 (velour earpads)
+Monoprice M1570C (leather earpads)
+Monoprice M1570C (velours earpads)
+Monoprice M650
+Monoprice Modern Retro
+Monoprice Modern Retro (Dekoni elite hybrid earpads)
+Moondrop Para
+Moondrop Venus
+NAD VISO HP50
+Nectar Hive
+Neumann NDH20
+Neumann NDH30
+OLLO S4R
+OLLO S4R 1.1
+Onkyo A800
+Oppo PM2
+Oppo PM3
+Oppo PM3 (Aliexpress earpads)
+Oppo PM3 (Aliexpress leather earpads)
+ORA GrapheneQ
+Peerless MB PMB 85 Double Action
+Philips Fidelio L2
+Philips Fidelio M1
+Philips Fidelio M2L
+Philips Fidelio NC1
+Philips Fidelio X2HR
+Philips Fidelio X3
+Philips SHP9500
+Plantronics 325T
+Ploopy Ploopy Headphones
+PSB M4U 8
+QUAD Era-1
+RAAL CA1a (open earpads)
+RAAL SR1a
+Ritmix RH-508
+Rosson Audio Design RAD-0
+RØDE NTH-100
+Sash Tres 45 (closed back, leather earpads)
+Sash Tres 45 (open back, leather earpads)
+Sash Tres 45 (perforated leather earpads)
+Sash Tres 45 (velour earpads)
+Sendy Aiva
+Sendy Peacock
+Sennheiser ACCENTUM
+Sennheiser ACCENTUM Plus
+Sennheiser GAME ONE
+Sennheiser HD 280 Pro
+Sennheiser HD 4.50 BTNC
+Sennheiser HD 450BT
+Sennheiser HD 505
+Sennheiser HD 515
+Sennheiser HD 518
+Sennheiser HD 540 reference-II
+Sennheiser HD 550
+Sennheiser HD 555
+Sennheiser HD 559
+Sennheiser HD 560S
+Sennheiser HD 569
+Sennheiser HD 580 precision
+Sennheiser HD 58X
+Sennheiser HD 58X (Brainwavz microsuede oval earpads)
+Sennheiser HD 598
+Sennheiser HD 598 CS
+Sennheiser HD 599
+Sennheiser HD 600
+Sennheiser HD 620S
+Sennheiser HD 630VB
+Sennheiser HD 650
+Sennheiser HD 660 S
+Sennheiser HD 660S (Dekoni Fenestrated Sheepskin Earpads)
+Sennheiser HD 660S2
+Sennheiser HD 6XX
+Sennheiser HD 700
+Sennheiser HD 700 (Dekoni elite velours earpads)
+Sennheiser HD 800
+Sennheiser HD 800 (SDR mod)
+Sennheiser HD 800 (SDR mod, Dekoni fenestrated sheepskin earpads)
+Sennheiser HD 800 S
+Sennheiser HD 800 S (Dekoni fenestrated sheepskin earpads)
+Sennheiser HD 800 S (ZMF sheepskin earpads)
+Sennheiser HD 820
+Sennheiser HD 8XX
+Sennheiser HD25-1 II
+Sennheiser HD25-1 II (bad seal)
+Sennheiser HD490 Pro (mixing earpads)
+Sennheiser HD490 Pro (producing earpads)
+Sennheiser HE 1 Orpheus 2
+Sennheiser HE 90 Orpheus
+Sennheiser Momentum 2.0 (wireless)
+Sennheiser Momentum 3 Wireless
+Sennheiser Momentum 4 Wireless
+Sennheiser PC 373D
+Sennheiser PC37X
+Sennheiser PC38X
+Sennheiser PC38X (velour earpads)
+Sennheiser PX 100 II
+Sennheiser PXC 550-II Wireless
+Shure AONIC 50
+Shure SRH1540
+Shure SRH1840
+Shure SRH440
+Shure SRH440A
+Shure SRH840
+Shure SRH840A
+Sivga Audio Phoenix
+Sivga Audio Robin
+Sivga Luan
+Sivga Oriole
+Skullcandy Grind Wireless
+Sony MDR-1000X
+Sony MDR-7506
+Sony MDR-CD900ST
+Sony MDR-F1
+Sony MDR-MA900
+Sony MDR-MV1
+Sony MDR-R10
+Sony MDR-Z1R
+Sony MDR-Z7
+Sony MDR-Z7M2
+Sony MDR-ZX310
+Sony PULSE 3D
+Sony Pulse Elite
+Sony WH-1000XM2
+Sony WH-1000XM3
+Sony WH-1000XM4
+Sony WH-1000XM5
+Sony WH-CH510
+Sony WH-H900N
+Status Audio BT One (wired)
+Status Audio BT One (wireless)
+Stax Lambda Nova Basic
+Stax SR Lambda Pro Classic (bad seal)
+Stax SR-007
+Stax SR-007A v2.9
+Stax SR-007A v2.9 (blu-tac mod)
+Stax SR-009
+Stax SR-009S
+Stax SR-404
+Stax SR-404 (with perfect seal)
+Stax SR-404LE
+Stax SR-404LE (with perfect seal)
+Stax SR-5 Gold
+Stax SR-L300 LTD
+Stax SR-L300 LTD (L700 earpads)
+Stax SR-L500
+Stax SR-L500 (blu-tac mod)
+Stax SR-L500 (Vesper earpads)
+Stax SR-L700
+Stax SR-L700 (blu-tac mod)
+Stax SR-Lambda Pro
+Stax SR-Lambda Pro Classic
+Stax SR-X1
+Stax SR-X9000
+SteelSeries Arctis Nova Pro Wireless (Bluetooth, ANC off)
+SteelSeries Arctis Nova Pro Wireless (Bluetooth, ANC on)
+SteelSeries Arctis Nova Pro Wireless (wired)
+Steven Slate Audio VSX (passive plugin inactive))
+Superlux HD 651
+Superlux HD 660
+Superlux HD 660 Pro 150 Ohm
+Superlux HD 662F
+Superlux HD 662F (Brainwavz round XL pleather earpads)
+Superlux HD 668B
+Superlux HD 668B (velour earpads)
+Superlux HD 681
+Superlux HD 681 (velour earpads)
+Superlux Hd 681B (Brainwavz round hybrid earpads)
+Superlux HD 681B (pleather earpads)
+Superlux HD 681B (velour earpads)
+T+A Solitaire P
+T+A Solitaire PSE
+Takstar Pro 82
+Teufel Real Z
+ThieAudio ghost
+Thinksound ov21
+Ultrasone Tribute 7
+V-MODA Crossfade LP2
+V-MODA M-200
+Valco VMK20
+Verum One
+Verum One (leather earpads)
+Verum One (ZMF Ori earpads)
+Warwick Acoustics Aperio
+Warwick Acoustics Bravura
+Warwick Acoustics Sonoma Model One
+Yamaha HPH-200
+Yamaha RH5Ma
+Yamaha YH-5000SE
+Yamaha YH-E700A (ANC on)
+ZMF Atticus
+ZMF Eikon (Protein earpads)
+ZMF Verite

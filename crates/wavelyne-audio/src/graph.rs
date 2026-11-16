@@ -1921,6 +1921,9 @@ impl GraphBuilder {
             // both sides at full — what an export plays.
             balance: None,
             balance_now: [1.0, 1.0],
+            // ⛔ TASK-868: no listening correction until the live publish attaches
+            // one, and an export never does.
+            correction: None,
             // ⚠ Stopped until the callback says otherwise, which is the safe
             // direction — see `RenderPlan::set_rolling`.
             rolling: false,
@@ -3266,6 +3269,10 @@ pub struct RenderPlan {
     /// ([`crate::schedule::Handover::take_over`]), so a rebuild mid-glide goes
     /// on from where it was rather than jumping.
     balance_now: [f32; 2],
+    /// ⛔⛔ **THE LISTENING CORRECTION** — TASK-868 (a headphone's curve on
+    /// what the producer hears), or `None`: every plan but the live stream's.
+    /// See [`Self::set_correction`].
+    correction: Option<crate::correction::Correction>,
     /// ⛔⛔ **WHETHER THE DEVICES ARE TIMED THIS BLOCK** — TASK-638, set per
     /// block by the engine from `Controls::profiling`. See [`crate::profile`].
     profiling: bool,
@@ -3410,6 +3417,25 @@ impl RenderPlan {
     /// slider is a listening aid (see [`crate::balance`]).
     pub fn set_balance(&mut self, balance: Arc<crate::balance::Balance>) {
         self.balance = Some(balance);
+    }
+
+    /// ⛔⛔ **GIVES THE PLAN THE LISTENING CORRECTION** — TASK-868. Off the audio
+    /// thread, by the live publish alone, beside the balance.
+    ///
+    /// ⚠ The correction is built by the caller, off the thread, for this plan
+    /// ([`crate::correction::Correction::build`]); at the swap it takes over the
+    /// one the plan before was playing. ⛔ **An export never calls this**, so a
+    /// bounce, a stem or a freeze is the mix and never what it was being
+    /// listened to with (see [`crate::correction`]).
+    pub fn set_correction(&mut self, correction: Option<crate::correction::Correction>) {
+        self.correction = correction;
+    }
+
+    /// Whether a listening correction is attached — for the tests that hold
+    /// *an export never has one*.
+    #[must_use]
+    pub const fn has_correction(&self) -> bool {
+        self.correction.is_some()
     }
 
     /// What is in the rack, in slot order. ⚠ For a gate, not the audio thread.
@@ -4211,6 +4237,13 @@ impl RenderPlan {
         }
         if let Some(payload) = panicked {
             std::panic::resume_unwind(payload);
+        }
+        // ⛔⛔ TASK-868: **the listening correction, last of all** — on the
+        // finished mix as it leaves for the device, after the master and every
+        // meter, so nothing that reads the mix reads the correction. ⚠ Only a
+        // plan the live publish gave one has it; allocates nothing.
+        if let Some(correction) = self.correction.as_mut() {
+            correction.process(output, output_channels, frames);
         }
         frames
     }
@@ -5466,6 +5499,11 @@ impl crate::schedule::Handover for RenderPlan {
         // ⛔ TASK-393B: the Audio ↔ MIDI glide goes on from where it stood, so a
         // rebuild in the middle of a slider drag never jumps.
         self.balance_now = old.balance_now;
+        // ⛔ TASK-868: the listening correction takes over the equaliser the
+        // plan before was playing — pointers swapped, nothing built or freed.
+        if let (Some(mine), Some(theirs)) = (self.correction.as_mut(), old.correction.as_mut()) {
+            mine.take_over(theirs);
+        }
         // ⛔⛔ **AND THE COMPENSATION LINES TAKE OVER WHAT THEY WERE HOLDING**
         // — R1 (review item 4). ▶ ST1 carried the devices and not the `Delay`
         // lines levelled against them, so every swap started the lines empty:

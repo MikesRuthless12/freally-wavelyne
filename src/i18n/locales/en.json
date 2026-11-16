@@ -4564,6 +4564,44 @@
       "bass": "Bass",
       "synth": "Synth",
       "drums": "Drums"
+    },
+    "headphones": {
+      "title": "Headphone correction",
+      "keyLabel": "Headphone correction on or off",
+      "choose": "Choose headphones…",
+      "changeFor": "Headphones: {{name}}. Change…",
+      "badge": "Monitoring only",
+      "badgeHint": "Only what you hear is corrected. Exports, bounces and stems are the mix itself.",
+      "search": "Find your headphones",
+      "noMatch": "No model by that name. A curve file of your own always loads.",
+      "use": "Use this model",
+      "file": "Load a curve file…",
+      "busy": "Downloading…",
+      "phase": "Phase",
+      "phaseStyle": {
+        "zero": "Zero latency",
+        "linear": "Linear phase"
+      },
+      "phaseHint": "Linear phase keeps every frequency in time, and makes what you hear a little later.",
+      "playing": "{{name}} · {{bands}} bands",
+      "fitted": "Fitted to your file within {{db}} dB",
+      "consent": "Wavelyne carries only the names of headphones. To correct yours it downloads one small text file for the model you pick, from the open AutoEq project on GitHub. Nothing about you, this computer or your project is sent. Until you allow it, nothing is downloaded.",
+      "allow": "Allow and download",
+      "allowed": "Allow downloading correction curves",
+      "credit": "Curves by the AutoEq project (MIT licence), from measurements by oratory1990.",
+      "close": "Close",
+      "problem": {
+        "unreachable": "The curve could not be downloaded. Check your connection, or load a curve file.",
+        "notListed": "That model is not on the list.",
+        "unreadable": "That file could not be read.",
+        "tooLarge": "That file is too large to be a curve.",
+        "empty": "Nothing in that file is a curve.",
+        "line": "Line {{line}} of that file could not be read.",
+        "unsupported": "Line {{line}} is a kind of filter a correction does not use.",
+        "outOfRange": "Line {{line}} has a number the equaliser cannot play.",
+        "tooManyBands": "That curve has more filters than the equaliser has bands.",
+        "tooFewPoints": "That file has too few points to be a curve."
+      }
     }
   },
   "op": {

@@ -17,6 +17,7 @@ members = [
   "crates/wavelyne-hostproc",
   "crates/wavelyne-explorer",
   "crates/wavelyne-link",
+  "crates/wavelyne-fetch",
   "crates/wavelyne-ledger",
   "crates/wavelyne-amp",
   "crates/wavelyne-studio",
@@ -191,6 +192,7 @@ wavelyne-dsp = { path = "crates/wavelyne-dsp" }
 wavelyne-host = { path = "crates/wavelyne-host" }
 wavelyne-explorer = { path = "crates/wavelyne-explorer" }
 wavelyne-link = { path = "crates/wavelyne-link" }
+wavelyne-fetch = { path = "crates/wavelyne-fetch" }
 wavelyne-ledger = { path = "crates/wavelyne-ledger" }
 wavelyne-score = { path = "crates/wavelyne-score" }
 wavelyne-amp = { path = "crates/wavelyne-amp" }

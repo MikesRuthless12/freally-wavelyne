@@ -9366,3 +9366,129 @@ fn no_device_holds_more_than_its_ceiling() {
         over.join(", ")
     );
 }
+
+/// ⛔⛔ **THE LISTENING CORRECTION ALLOCATES NOTHING ON THE AUDIO THREAD** — TASK-868 (a
+/// headphone's curve on what the producer hears; `wavelyne_audio::correction`).
+///
+/// The equaliser is built off the thread, one for every plan. Under the counter: blocks with
+/// the key off (the equaliser not run), the key pressed and faded in, pressed off until it
+/// rests, on again from cold (a reset, and for linear phase the wait while it is fed its
+/// latency); then a swap to a plan for the same curve (the playing equaliser taken over, two
+/// pointers) and to a plan for another (the playing one kept as the outgoing side while the two
+/// cross), and the blocks after each.
+#[test]
+fn the_listening_correction_allocates_nothing_on_the_audio_thread() {
+    use wavelyne_audio::correction::Correction;
+    use wavelyne_audio::mixer::{ChannelKind, Mixer};
+    use wavelyne_dsp::devices::{eq_correction_controls, CorrectionBand, CorrectionShape};
+    use std::sync::atomic::Ordering;
+
+    // ⚠ Made-up curves. Never a real model's numbers.
+    let curve = |gain_db: f64, linear_phase: bool| {
+        eq_correction_controls(
+            &[
+                CorrectionBand {
+                    shape: CorrectionShape::LowShelf,
+                    hz: 110.0,
+                    gain_db,
+                    q: 0.7,
+                },
+                CorrectionBand {
+                    shape: CorrectionShape::Bell,
+                    hz: 3_000.0,
+                    gain_db: -gain_db,
+                    q: 2.0,
+                },
+            ],
+            -6.0,
+            linear_phase,
+        )
+    };
+    for (what, first, second) in [
+        ("the same curve", curve(6.0, false), curve(6.0, false)),
+        ("another curve", curve(6.0, false), curve(-6.0, false)),
+        (
+            "linear phase, the same curve",
+            curve(6.0, true),
+            curve(6.0, true),
+        ),
+        (
+            "linear phase, another curve",
+            curve(6.0, true),
+            curve(-3.0, true),
+        ),
+    ] {
+        let mut mixer = Mixer::new();
+        mixer.set_sample_rate(48_000.0);
+        let vox = mixer.add(ChannelKind::Track, "Vox");
+        match mixer.get_mut(vox) {
+            Some(channel) => {
+                channel.input = Some(0);
+                channel.monitor = true;
+            }
+            None => panic!("the channel that was just added is not there"),
+        }
+        let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
+        let key = Correction::key();
+        // ⚠ Here, uncounted: this is the live publish, off the audio thread, and it builds
+        // the equaliser.
+        let publish = |controls: &[f64]| {
+            scheduler.collect();
+            let mut plan = match mixer.to_graph_carrying(128, &mut NoVoices, scheduler.carry()) {
+                Ok(plan) => plan,
+                Err(error) => panic!("the plan did not build: {error:?}"),
+            };
+            let correction =
+                Correction::build(controls, 48_000.0, 128, std::sync::Arc::clone(&key));
+            assert!(correction.is_some(), "{what}: the equaliser was not built");
+            plan.set_correction(correction);
+            scheduler.publish(Box::new(plan));
+        };
+        publish(&first);
+        assert!(audio.take_pending(), "{what}: the plan was not picked up");
+        let input = vec![0.2_f32; 128];
+        let mut output = vec![0.0_f32; 128 * 2];
+        let meters = Meters::new(4);
+        let mut blocks = |audio: &mut AudioSide<RenderPlan>, count: usize| {
+            for _ in 0..count {
+                audio.render(
+                    &input,
+                    1,
+                    &mut output,
+                    2,
+                    128,
+                    &meters,
+                    &wavelyne_audio::taps::Taps::none(),
+                );
+            }
+        };
+        let ((), counted) = armed(|| {
+            blocks(&mut audio, 4);
+            key.store(true, Ordering::Relaxed);
+            blocks(&mut audio, 80);
+            key.store(false, Ordering::Relaxed);
+            blocks(&mut audio, 40);
+            key.store(true, Ordering::Relaxed);
+            blocks(&mut audio, 80);
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {what}: the correction allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+        publish(&second);
+        let (swapped, counted) = armed(|| {
+            let swapped = audio.take_pending();
+            blocks(&mut audio, 80);
+            swapped
+        });
+        assert!(swapped, "{what}: the next plan was not picked up");
+        assert!(
+            counted.is_clean(),
+            "⛔ {what}: the swap allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+    }
+}

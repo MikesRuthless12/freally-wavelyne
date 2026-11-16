@@ -367,8 +367,8 @@
   border: 0;
   background: none;
   box-shadow: none;
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* ⚠ "The track's colour": no colour of its own, so a diagonal through the plain chassis. */

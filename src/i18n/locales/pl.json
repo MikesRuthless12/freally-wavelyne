@@ -4586,6 +4586,44 @@
       "bass": "Bas",
       "synth": "Syntezator",
       "drums": "Perkusja"
+    },
+    "headphones": {
+      "title": "Korekcja słuchawek",
+      "keyLabel": "Korekcja słuchawek, włącz lub wyłącz",
+      "choose": "Wybierz słuchawki…",
+      "changeFor": "Słuchawki: {{name}}. Zmień…",
+      "badge": "Tylko odsłuch",
+      "badgeHint": "Korygowane jest tylko to, co słyszysz. Eksporty, zgrania i stemy to sam miks.",
+      "search": "Znajdź swoje słuchawki",
+      "noMatch": "Nie ma modelu o tej nazwie. Własny plik krzywej zawsze można wczytać.",
+      "use": "Użyj tego modelu",
+      "file": "Wczytaj plik krzywej…",
+      "busy": "Pobieranie…",
+      "phase": "Faza",
+      "phaseStyle": {
+        "zero": "Bez opóźnienia",
+        "linear": "Faza liniowa"
+      },
+      "phaseHint": "Faza liniowa utrzymuje wszystkie częstotliwości w czasie i nieco opóźnia to, co słyszysz.",
+      "playing": "{{name}} · pasma: {{bands}}",
+      "fitted": "Dopasowano do twojego pliku z dokładnością {{db}} dB",
+      "consent": "Wavelyne zawiera tylko nazwy słuchawek. Aby skorygować twoje, pobiera jeden mały plik tekstowy dla wybranego modelu, z otwartego projektu AutoEq na GitHubie. Nic o tobie, tym komputerze ani twoim projekcie nie jest wysyłane. Dopóki na to nie pozwolisz, nic nie zostanie pobrane.",
+      "allow": "Pozwól i pobierz",
+      "allowed": "Pozwól pobierać krzywe korekcji",
+      "credit": "Krzywe z projektu AutoEq (licencja MIT), na podstawie pomiarów oratory1990.",
+      "close": "Zamknij",
+      "problem": {
+        "unreachable": "Nie udało się pobrać krzywej. Sprawdź połączenie albo wczytaj plik krzywej.",
+        "notListed": "Tego modelu nie ma na liście.",
+        "unreadable": "Nie udało się odczytać tego pliku.",
+        "tooLarge": "Ten plik jest za duży na krzywą.",
+        "empty": "W tym pliku nie ma żadnej krzywej.",
+        "line": "Nie udało się odczytać wiersza {{line}} tego pliku.",
+        "unsupported": "Wiersz {{line}} to rodzaj filtra, którego korekcja nie używa.",
+        "outOfRange": "Wiersz {{line}} zawiera liczbę, której korektor nie może odtworzyć.",
+        "tooManyBands": "Ta krzywa ma więcej filtrów, niż korektor ma pasm.",
+        "tooFewPoints": "Ten plik ma za mało punktów na krzywą."
+      }
     }
   },
   "op": {

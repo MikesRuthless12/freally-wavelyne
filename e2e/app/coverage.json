@@ -3073,6 +3073,12 @@
       "tasks": ["TASK-867"]
     },
     {
+      "id": "mixer.headphone-correction",
+      "name": "Headphone correction on the master (TASK-868, the owner's on master, a headphones toggle for picking the headphones you own): a Headphones key on the master strip, lit while a correction plays, with a badge that says it is on the monitoring path only; its dialog lists the models a curve is published for (names only, nothing measured is bundled), finds one by its words, and asks before the first download in words that say what is fetched and that nothing about the producer is sent; allowed, the picked model's curve is fetched once from the open AutoEq project through the one door (HTTPS, one pinned host and commit); a curve file of the producer's own (the published text, or a frequency/gain list fitted to the equaliser's bands) loads with no network; the curve is Wavelyne EQ's own bands, zero latency or linear phase; what is heard is corrected and an export, a bounce or a stem never is; a malformed file is refused with its line",
+      "specs": [],
+      "tasks": ["TASK-868"]
+    },
+    {
       "id": "mixsir.pair",
       "name": "MixSir paired (TASK-437, FR-131): Send to my phone in the Room panel renders the mix and a part per track with the producer's own plugins at 48 kHz (file N of M on the export bar), starts the wavelyne-mixsir sidecar on the LAN with a one-session token, and shows the QR (dark on white, a four-module quiet zone, both themes), the address to copy, the parts and an LED word (Rendering…, Ready on your network, Stopped); the phone's page downloads the mix and the stems as WAV and MP3 that play off the network, mixes them (gain, pan, mute, solo) and exports locally; Listen at the desk streams the mix as Ogg Opus, nothing saved; Stop, pairing again, five bad tokens and the main window closing each end it; every refusal a sentence with no path (an empty song, no network, the port taken); the page says nothing of generating (TASK-437N)",
       "specs": [],

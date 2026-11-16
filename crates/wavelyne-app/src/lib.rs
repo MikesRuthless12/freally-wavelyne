@@ -77,6 +77,9 @@ pub mod flagview;
 pub mod grain_layers;
 /// ⛔ Wavelyne Groove's library of feels and its print to a MIDI clip (TASK-447).
 pub mod groove;
+/// ⛔ Headphone correction (TASK-868): the curve that is played, read from a published text or
+/// a list of the producer's own, and whether one may be fetched. Pure: no socket, no file.
+pub mod headphones;
 /// ⛔ Freally Handscore's intake: an audio or MIDI file's melody, chords and
 /// bass, brought in as MIDI tracks — TASK-362.
 pub mod intake;

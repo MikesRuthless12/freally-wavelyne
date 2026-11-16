@@ -555,6 +555,139 @@
   border-top: 1px solid var(--chassis-edge);
 }
 
+/* ⛔⛔ TASK-868: the master's Headphones key — the key, the name of what is
+ * chosen under it (a press opens the dialog), and, while it is on, the badge
+ * that says the correction is on what is heard only. */
+.wavelyne-strip-headphones {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-strip-headphones-name {
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-strip-headphones-name:hover:not(:disabled),
+.wavelyne-strip-headphones-name:focus-visible {
+  color: var(--color-text);
+}
+
+/* ⚠ Words, never colour alone: a lit key and a sentence. */
+.wavelyne-strip-headphones-badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-primary-ink);
+  border-radius: var(--radius-control);
+  color: var(--color-primary-ink);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Its dialog: the models on one side, what is playing and the choices beside. */
+.wavelyne-headphones-dialog {
+  width: min(760px, 100%);
+  height: min(560px, 100%);
+}
+
+.wavelyne-headphones-body {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.wavelyne-headphones-pick,
+.wavelyne-headphones-side {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wavelyne-headphones-side {
+  overflow-y: auto;
+}
+
+.wavelyne-headphones-search {
+  min-height: var(--hit-target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+  color: var(--color-text);
+}
+
+.wavelyne-headphones-models {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--well-bg);
+}
+
+.wavelyne-headphones-model {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-2);
+}
+
+.wavelyne-headphones-model:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+/* ⛔ The toggles' rule: the chosen row is Freally green, pointer or not. */
+.wavelyne-headphones-model[aria-selected='true'],
+.wavelyne-headphones-model[aria-selected='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+
+.wavelyne-headphones-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wavelyne-headphones-consent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-headphones-consent p,
+.wavelyne-headphones-quiet,
+.wavelyne-headphones-problem,
+.wavelyne-headphones-playing {
+  margin: 0;
+}
+
+.wavelyne-headphones-quiet {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+.wavelyne-headphones-problem:not(:empty) {
+  color: var(--color-error);
+}
+
 /* ⛔ TASK-867: the compressor's Source picker sits as the strip's other pickers
  * do (Heat's character, the input): in the middle, as wide as its own list.
  * The block stretches what it holds, so without this it was as wide as the

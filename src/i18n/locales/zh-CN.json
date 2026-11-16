@@ -4553,6 +4553,44 @@
       "bass": "贝斯",
       "synth": "合成器",
       "drums": "鼓组"
+    },
+    "headphones": {
+      "title": "耳机校正",
+      "keyLabel": "耳机校正开关",
+      "choose": "选择耳机…",
+      "changeFor": "耳机：{{name}}。更改…",
+      "badge": "仅用于监听",
+      "badgeHint": "只校正你听到的声音。导出、并轨和分轨仍是混音本身。",
+      "search": "查找你的耳机",
+      "noMatch": "没有这个名称的型号。你自己的曲线文件随时可以载入。",
+      "use": "使用此型号",
+      "file": "载入曲线文件…",
+      "busy": "正在下载…",
+      "phase": "相位",
+      "phaseStyle": {
+        "zero": "零延迟",
+        "linear": "线性相位"
+      },
+      "phaseHint": "线性相位让所有频率在时间上保持一致，并使你听到的声音稍晚一些。",
+      "playing": "{{name}} · {{bands}} 个频段",
+      "fitted": "已按你的文件拟合，误差在 {{db}} dB 以内",
+      "consent": "Wavelyne 只带有耳机的名称。要校正你的耳机，它会从 GitHub 上开放的 AutoEq 项目下载你所选型号的一个小文本文件。不会发送任何关于你、这台电脑或你的项目的信息。在你允许之前，不会下载任何内容。",
+      "allow": "允许并下载",
+      "allowed": "允许下载校正曲线",
+      "credit": "曲线来自 AutoEq 项目（MIT 许可），基于 oratory1990 的测量。",
+      "close": "关闭",
+      "problem": {
+        "unreachable": "无法下载曲线。请检查网络连接，或载入曲线文件。",
+        "notListed": "该型号不在列表中。",
+        "unreadable": "无法读取该文件。",
+        "tooLarge": "该文件太大，不是曲线。",
+        "empty": "该文件中没有曲线。",
+        "line": "无法读取该文件的第 {{line}} 行。",
+        "unsupported": "第 {{line}} 行是校正不使用的滤波器类型。",
+        "outOfRange": "第 {{line}} 行有均衡器无法播放的数值。",
+        "tooManyBands": "该曲线的滤波器多于均衡器的频段。",
+        "tooFewPoints": "该文件的点太少，不足以成为曲线。"
+      }
     }
   },
   "op": {

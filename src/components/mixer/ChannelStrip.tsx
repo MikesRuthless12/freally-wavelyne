@@ -60,6 +60,7 @@ import { Knob } from '../controls/Knob';
 import { VuMeter } from '../controls/VuMeter';
 import { REDUCTION_REACH_DB } from '../devices/liveReadings';
 
+import { HeadphonesKey } from './HeadphonesKey';
 import { MeterBar } from './MeterBar';
 // ⛔ CRB6: the pan's typed editor reads `50` as R50 — see `pan.ts`.
 import { formatGain, formatPan, PAN_TYPED } from './pan';
@@ -274,6 +275,13 @@ export function ChannelStripView({
           )}
         </div>
       )}
+
+      {/* ⛔⛔ TASK-868: **the master's Headphones key** — the owner's *"on master
+          - headphones toggle for picking your headphones that you own"*. What
+          is HEARD is corrected for the chosen model; the mix is not, so no
+          export carries it. In both views: a correction that is on must never
+          be out of sight. */}
+      {isMaster && <HeadphonesKey />}
 
       {/* ⛔⛔ TASK-865: **the VU meter, over the strip** — a console's meter
           bridge (the owner, 2026-11-15: *"they need to look "Ultra-realistic""*).

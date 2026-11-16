@@ -111,6 +111,12 @@ pub use echo::pitch_delay_face;
 /// (TASK-654).
 pub use echo::pitch_delay_reading;
 mod eq;
+/// ⛔ A listening correction (a headphone's curve) as `Wavelyne EQ`'s own controls, and the
+/// equaliser built for one with its latency (TASK-868).
+pub use eq::{
+    correction_controls as eq_correction_controls, correction_device as eq_correction_device,
+    CorrectionBand, CorrectionShape, CORRECTION_BANDS,
+};
 /// ⛔ `Wavelyne EQ`'s curve from stored controls (the instance list's) and its packed readings
 /// (TASK-621).
 pub use eq::{curve_from_params as eq_curve, unpack_movement as eq_movement};

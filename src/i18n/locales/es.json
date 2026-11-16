@@ -4575,6 +4575,44 @@
       "bass": "Bajo",
       "synth": "Sintetizador",
       "drums": "Batería"
+    },
+    "headphones": {
+      "title": "Corrección de auriculares",
+      "keyLabel": "Corrección de auriculares, activar o desactivar",
+      "choose": "Elegir auriculares…",
+      "changeFor": "Auriculares: {{name}}. Cambiar…",
+      "badge": "Solo en la escucha",
+      "badgeHint": "Solo se corrige lo que oyes. Las exportaciones, los bounces y los stems son la mezcla tal cual.",
+      "search": "Busca tus auriculares",
+      "noMatch": "Ningún modelo con ese nombre. Siempre puedes cargar un archivo de curva propio.",
+      "use": "Usar este modelo",
+      "file": "Cargar un archivo de curva…",
+      "busy": "Descargando…",
+      "phase": "Fase",
+      "phaseStyle": {
+        "zero": "Latencia cero",
+        "linear": "Fase lineal"
+      },
+      "phaseHint": "La fase lineal mantiene todas las frecuencias a tiempo y retrasa un poco lo que oyes.",
+      "playing": "{{name}} · {{bands}} bandas",
+      "fitted": "Ajustada a tu archivo con un margen de {{db}} dB",
+      "consent": "Wavelyne solo incluye los nombres de los auriculares. Para corregir los tuyos descarga un pequeño archivo de texto del modelo que elijas, desde el proyecto abierto AutoEq en GitHub. No se envía nada sobre ti, este ordenador ni tu proyecto. Hasta que lo permitas, no se descarga nada.",
+      "allow": "Permitir y descargar",
+      "allowed": "Permitir la descarga de curvas de corrección",
+      "credit": "Curvas del proyecto AutoEq (licencia MIT), a partir de mediciones de oratory1990.",
+      "close": "Cerrar",
+      "problem": {
+        "unreachable": "No se pudo descargar la curva. Comprueba tu conexión o carga un archivo de curva.",
+        "notListed": "Ese modelo no está en la lista.",
+        "unreadable": "No se pudo leer ese archivo.",
+        "tooLarge": "Ese archivo es demasiado grande para ser una curva.",
+        "empty": "En ese archivo no hay ninguna curva.",
+        "line": "No se pudo leer la línea {{line}} de ese archivo.",
+        "unsupported": "La línea {{line}} es un tipo de filtro que una corrección no usa.",
+        "outOfRange": "La línea {{line}} tiene un número que el ecualizador no puede reproducir.",
+        "tooManyBands": "Esa curva tiene más filtros que bandas tiene el ecualizador.",
+        "tooFewPoints": "Ese archivo tiene muy pocos puntos para ser una curva."
+      }
     }
   },
   "op": {

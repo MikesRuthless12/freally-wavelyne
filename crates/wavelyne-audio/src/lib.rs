@@ -17,6 +17,7 @@ pub mod automation;
 pub mod balance;
 pub mod capture;
 pub mod click;
+pub mod correction;
 /// ⛔ Flush-to-zero on the threads that render — CRD20.
 pub mod denormal;
 pub mod device;

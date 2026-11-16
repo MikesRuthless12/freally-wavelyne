@@ -4564,6 +4564,44 @@
       "bass": "Bas",
       "synth": "Sentezleyici",
       "drums": "Davul"
+    },
+    "headphones": {
+      "title": "Kulaklık düzeltmesi",
+      "keyLabel": "Kulaklık düzeltmesini aç veya kapat",
+      "choose": "Kulaklık seç…",
+      "changeFor": "Kulaklık: {{name}}. Değiştir…",
+      "badge": "Yalnızca dinlemede",
+      "badgeHint": "Yalnızca duyduğunuz düzeltilir. Dışa aktarımlar, bounce ve stem dosyaları miksin kendisidir.",
+      "search": "Kulaklığınızı bulun",
+      "noMatch": "Bu adda bir model yok. Kendi eğri dosyanız her zaman yüklenir.",
+      "use": "Bu modeli kullan",
+      "file": "Eğri dosyası yükle…",
+      "busy": "İndiriliyor…",
+      "phase": "Faz",
+      "phaseStyle": {
+        "zero": "Sıfır gecikme",
+        "linear": "Doğrusal faz"
+      },
+      "phaseHint": "Doğrusal faz tüm frekansları zamanda aynı tutar ve duyduğunuzu biraz geciktirir.",
+      "playing": "{{name}} · {{bands}} bant",
+      "fitted": "Dosyanıza {{db}} dB içinde uyduruldu",
+      "consent": "Wavelyne yalnızca kulaklık adlarını taşır. Sizinkini düzeltmek için seçtiğiniz modelin küçük bir metin dosyasını GitHub üzerindeki açık AutoEq projesinden indirir. Sizinle, bu bilgisayarla veya projenizle ilgili hiçbir şey gönderilmez. Siz izin verene kadar hiçbir şey indirilmez.",
+      "allow": "İzin ver ve indir",
+      "allowed": "Düzeltme eğrilerinin indirilmesine izin ver",
+      "credit": "Eğriler AutoEq projesinden (MIT lisansı), oratory1990 ölçümlerinden.",
+      "close": "Kapat",
+      "problem": {
+        "unreachable": "Eğri indirilemedi. Bağlantınızı kontrol edin veya bir eğri dosyası yükleyin.",
+        "notListed": "O model listede yok.",
+        "unreadable": "O dosya okunamadı.",
+        "tooLarge": "O dosya bir eğri olmak için fazla büyük.",
+        "empty": "O dosyada eğri yok.",
+        "line": "O dosyanın {{line}}. satırı okunamadı.",
+        "unsupported": "{{line}}. satır, düzeltmenin kullanmadığı bir filtre türü.",
+        "outOfRange": "{{line}}. satırda ekolayzırın çalamayacağı bir sayı var.",
+        "tooManyBands": "O eğride ekolayzırın bantlarından daha fazla filtre var.",
+        "tooFewPoints": "O dosyada eğri için çok az nokta var."
+      }
     }
   },
   "op": {

@@ -1,0 +1,30 @@
+[package]
+name = "wavelyne-fetch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "The one door a file the producer asked for is fetched through: HTTPS, pinned hosts, opt-in."
+
+[dependencies]
+thiserror.workspace = true
+
+# ⛔⛔ **AN HTTP CLIENT, ON PURPOSE — TASK-868, AND THE DOOR TASK-872 USES TOO.**
+#
+# ⚠ `scripts/check-denylist.mjs` fails on an HTTP client under any crate it has
+# not been told about, and its allowlist names this crate as a carrier with the
+# reason written out, as it does for the updater. ⛔ The same `reqwest` the
+# updater already links (0.13, rustls, the machine's proxy), so this line adds
+# no package to the graph: the same TLS, the same roots, no OpenSSL.
+#
+#   · `rustls-no-provider` — the updater's choice; the provider is `ring`,
+#                            installed below exactly as the updater installs it.
+#   · `system-proxy`       — a producer behind a managed network's proxy.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+
+[lints]
+workspace = true

@@ -38,6 +38,9 @@ mod finalcheck;
 mod flagship;
 // ⛔⛔ Wavelyne Grain Layers — its layers' files, its budget, its embedding and presets, TASK-466.
 mod grain_layers;
+/// ⛔ Headphone correction on what is heard (TASK-868): its setting, its commands, and the
+/// correction every live plan is given.
+mod headphones;
 mod hosting;
 // ⛔⛔ The low-end pair — Wavelyne Sub and Wavelyne Width linked, their factory libraries and
 // Sub's live face, TASK-607, TASK-610–612.
@@ -490,6 +493,10 @@ struct Audio {
     /// TASK-393B. Written from the project on every reproject; read by the
     /// audio thread once a block, so a drag is heard with no rebuild.
     balance: Arc<wavelyne_audio::balance::Balance>,
+    /// ⛔⛔ **THE HEADPHONE CORRECTION, AS THE LIVE PLAN HEARS IT** — TASK-868.
+    /// The machine's setting, and what `publish_plan` builds every live plan's
+    /// correction from; an export never asks it for one.
+    headphones: Arc<headphones::Headphones>,
     /// ⛔⛔ **THE LOADED PLUGINS' AUDIO HALVES.**
     ///
     /// ▶ **Here as well as in `Plugins` because both threads build plans.** The
@@ -1397,6 +1404,10 @@ fn start_audio() -> Audio {
     // device thread's after a reopen too.
     let balance = Arc::new(wavelyne_audio::balance::Balance::new());
     let balance_for_thread = Arc::clone(&balance);
+    // ⛔ TASK-868: the headphone correction, which every live plan is given —
+    // the device thread's after a reopen too.
+    let headphones = Arc::new(headphones::Headphones::open());
+    let headphones_for_thread = Arc::clone(&headphones);
 
     let handle = std::thread::Builder::new()
         .name("wavelyne-audio-device".to_owned())
@@ -1436,6 +1447,7 @@ fn start_audio() -> Audio {
                             &capture_for_thread,
                             &pool_for_thread,
                             &balance_for_thread,
+                            &headphones_for_thread,
                             &fresh,
                             plan,
                         );
@@ -1562,6 +1574,7 @@ fn start_audio() -> Audio {
                                             &capture_for_thread,
                                             &pool_for_thread,
                                             &balance_for_thread,
+                                            &headphones_for_thread,
                                             scheduler,
                                             plan,
                                         );
@@ -1687,6 +1700,7 @@ fn start_audio() -> Audio {
         note_capture,
         render_pool,
         balance,
+        headphones,
         playback,
         listening: Arc::default(),
         last_timing,
@@ -4415,6 +4429,7 @@ fn republish(audio: &Audio) {
             &audio.note_capture,
             &audio.render_pool,
             &audio.balance,
+            &audio.headphones,
             scheduler,
             plan,
         );
@@ -4536,8 +4551,9 @@ fn republish_if_changed(audio: &Audio) {
 /// review, in code that compiled and whose whole test suite was green: nothing
 /// below the seam ever builds a plan, so nothing below the seam could see it.
 // ⚠ One argument per stream the recipe hands every plan (the balance, TASK-393B,
-// made it nine): the list IS the recipe, and a bundle of them would be a second
-// place a new stream could be left out of.
+// made it nine; the headphone correction, TASK-868, ten): the list IS the
+// recipe, and a bundle of them would be a second place a new stream could be
+// left out of.
 #[allow(clippy::too_many_arguments)]
 fn publish_plan(
     players: &Mutex<Arc<wavelyne_audio::player::PlayerBank>>,
@@ -4547,6 +4563,7 @@ fn publish_plan(
     capture: &Arc<wavelyne_audio::capture::NoteCapture>,
     pool: &Arc<wavelyne_audio::pool::RenderPool>,
     balance: &Arc<wavelyne_audio::balance::Balance>,
+    headphones: &headphones::Headphones,
     scheduler: &wavelyne_audio::schedule::Scheduler<wavelyne_audio::graph::RenderPlan>,
     mut plan: wavelyne_audio::graph::RenderPlan,
 ) {
@@ -4582,6 +4599,14 @@ fn publish_plan(
     // plan and never comes through this door, so an export plays every track
     // at its own fader (`wavelyne_audio::balance`).
     plan.set_balance(Arc::clone(balance));
+    // ⛔⛔ **AND THE HEADPHONE CORRECTION** — TASK-868. ⚠ Here, and only here, for
+    // the balance's own reason: a live plan is heard through it; a bounce, a
+    // stem or a freeze builds its own plan and never comes through this door,
+    // so what is written to disk is the mix and never what it was listened to
+    // with (`wavelyne_audio::correction`; held by
+    // `only_the_live_publish_attaches_a_correction`). The equaliser is built
+    // here, off the audio thread, for this plan; `None` while no curve is chosen.
+    plan.set_correction(headphones.for_plan(&plan));
     // ⛔⛔ **AND ITS TIMING, FOR THE PERFORMANCE METER** — TASK-638. ⚠ Here for
     // the reason the function exists: every plan the audio thread plays comes
     // through this door, so the detail always reads the plan that is playing.
@@ -15060,6 +15085,13 @@ fn main() {
             audio_reopen,
             perf::perf_reading,
             perf::perf_detail,
+            headphones::headphones_state,
+            headphones::headphones_models,
+            headphones::headphones_allow_downloads,
+            headphones::headphones_set_on,
+            headphones::headphones_set_phase,
+            headphones::headphones_pick,
+            headphones::headphones_load,
             mixer_state,
             mixer_add_track,
             mixer_remove_track,

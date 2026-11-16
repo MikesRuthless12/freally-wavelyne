@@ -304,6 +304,10 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'mixer.compSource.synth': ['vi'],
   'mixer.compSource.drums': ['de', 'nl'],
   'mixer.comp.source': ['fr'],
+  // ── Headphone correction (TASK-868) ──────────────────────────────────────
+  //
+  // *Phase* is the German and the French word for it.
+  'mixer.headphones.phase': ['de', 'fr'],
   // ── Phase M12's band and gate faces (TASK-635) ───────────────────────────
   //
   // *Band* is the word in German, Dutch, Turkish and Indonesian studios (their catalogues' own
@@ -4178,6 +4182,8 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // ⛔ TASK-867: what the strip compressor is compressing (`stripFx.ts`'s
   // `COMPRESSOR_SOURCES`).
   'mixer.compSource': ['general', 'vocal', 'guitar', 'bass', 'synth', 'drums'],
+  // ⛔ TASK-868: the headphone correction's two phases (`HeadphonesDialog.tsx`'s `PHASES`).
+  'mixer.headphones.phaseStyle': ['zero', 'linear'],
   // ⛔ The strip's knob grid (Freally Flipcopy's, owner 2026-10-06): each knob's
   // name under its cap, `ChannelStrip.tsx`'s `STRIP_FX` and its pan — and
   // Handscore's Granular since TASK-423.

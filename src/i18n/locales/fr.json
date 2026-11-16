@@ -4575,6 +4575,44 @@
       "bass": "Basse",
       "synth": "Synthé",
       "drums": "Batterie"
+    },
+    "headphones": {
+      "title": "Correction du casque",
+      "keyLabel": "Correction du casque, activer ou désactiver",
+      "choose": "Choisir un casque…",
+      "changeFor": "Casque : {{name}}. Changer…",
+      "badge": "Écoute seulement",
+      "badgeHint": "Seul ce que vous entendez est corrigé. Les exports, les bounces et les stems restent le mix lui-même.",
+      "search": "Trouvez votre casque",
+      "noMatch": "Aucun modèle de ce nom. Un fichier de courbe à vous se charge toujours.",
+      "use": "Utiliser ce modèle",
+      "file": "Charger un fichier de courbe…",
+      "busy": "Téléchargement…",
+      "phase": "Phase",
+      "phaseStyle": {
+        "zero": "Sans latence",
+        "linear": "Phase linéaire"
+      },
+      "phaseHint": "La phase linéaire garde toutes les fréquences en place dans le temps et retarde un peu ce que vous entendez.",
+      "playing": "{{name}} · {{bands}} bandes",
+      "fitted": "Ajustée à votre fichier à {{db}} dB près",
+      "consent": "Wavelyne ne contient que les noms des casques. Pour corriger le vôtre, il télécharge un petit fichier texte pour le modèle choisi, depuis le projet ouvert AutoEq sur GitHub. Rien sur vous, cet ordinateur ou votre projet n'est envoyé. Tant que vous ne l'autorisez pas, rien n'est téléchargé.",
+      "allow": "Autoriser et télécharger",
+      "allowed": "Autoriser le téléchargement des courbes de correction",
+      "credit": "Courbes du projet AutoEq (licence MIT), d'après les mesures d'oratory1990.",
+      "close": "Fermer",
+      "problem": {
+        "unreachable": "La courbe n'a pas pu être téléchargée. Vérifiez votre connexion ou chargez un fichier de courbe.",
+        "notListed": "Ce modèle n'est pas dans la liste.",
+        "unreadable": "Ce fichier n'a pas pu être lu.",
+        "tooLarge": "Ce fichier est trop volumineux pour être une courbe.",
+        "empty": "Ce fichier ne contient aucune courbe.",
+        "line": "La ligne {{line}} de ce fichier n'a pas pu être lue.",
+        "unsupported": "La ligne {{line}} est un type de filtre qu'une correction n'utilise pas.",
+        "outOfRange": "La ligne {{line}} contient un nombre que l'égaliseur ne peut pas jouer.",
+        "tooManyBands": "Cette courbe a plus de filtres que l'égaliseur n'a de bandes.",
+        "tooFewPoints": "Ce fichier a trop peu de points pour être une courbe."
+      }
     }
   },
   "op": {

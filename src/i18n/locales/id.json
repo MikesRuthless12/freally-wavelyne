@@ -4553,6 +4553,44 @@
       "bass": "Bass",
       "synth": "Synthesizer",
       "drums": "Drum"
+    },
+    "headphones": {
+      "title": "Koreksi headphone",
+      "keyLabel": "Koreksi headphone, hidup atau mati",
+      "choose": "Pilih headphone…",
+      "changeFor": "Headphone: {{name}}. Ganti…",
+      "badge": "Hanya saat mendengarkan",
+      "badgeHint": "Hanya yang Anda dengar yang dikoreksi. Ekspor, bounce, dan stem tetap mix itu sendiri.",
+      "search": "Cari headphone Anda",
+      "noMatch": "Tidak ada model dengan nama itu. File kurva milik Anda selalu bisa dimuat.",
+      "use": "Gunakan model ini",
+      "file": "Muat file kurva…",
+      "busy": "Mengunduh…",
+      "phase": "Fase",
+      "phaseStyle": {
+        "zero": "Tanpa latensi",
+        "linear": "Fase linear"
+      },
+      "phaseHint": "Fase linear menjaga semua frekuensi tetap serempak, dan membuat yang Anda dengar sedikit lebih lambat.",
+      "playing": "{{name}} · {{bands}} pita",
+      "fitted": "Dicocokkan dengan file Anda dalam {{db}} dB",
+      "consent": "Wavelyne hanya membawa nama-nama headphone. Untuk mengoreksi milik Anda, ia mengunduh satu file teks kecil untuk model yang Anda pilih, dari proyek terbuka AutoEq di GitHub. Tidak ada apa pun tentang Anda, komputer ini, atau proyek Anda yang dikirim. Sebelum Anda mengizinkannya, tidak ada yang diunduh.",
+      "allow": "Izinkan dan unduh",
+      "allowed": "Izinkan mengunduh kurva koreksi",
+      "credit": "Kurva dari proyek AutoEq (lisensi MIT), dari pengukuran oratory1990.",
+      "close": "Tutup",
+      "problem": {
+        "unreachable": "Kurva tidak dapat diunduh. Periksa koneksi Anda, atau muat file kurva.",
+        "notListed": "Model itu tidak ada dalam daftar.",
+        "unreadable": "File itu tidak dapat dibaca.",
+        "tooLarge": "File itu terlalu besar untuk sebuah kurva.",
+        "empty": "Tidak ada kurva di dalam file itu.",
+        "line": "Baris {{line}} file itu tidak dapat dibaca.",
+        "unsupported": "Baris {{line}} adalah jenis filter yang tidak dipakai koreksi.",
+        "outOfRange": "Baris {{line}} berisi angka yang tidak dapat dimainkan equalizer.",
+        "tooManyBands": "Kurva itu memiliki lebih banyak filter daripada pita equalizer.",
+        "tooFewPoints": "File itu memiliki terlalu sedikit titik untuk sebuah kurva."
+      }
     }
   },
   "op": {

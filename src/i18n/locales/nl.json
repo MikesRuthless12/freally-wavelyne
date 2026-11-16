@@ -4564,6 +4564,44 @@
       "bass": "Bas",
       "synth": "Synthesizer",
       "drums": "Drums"
+    },
+    "headphones": {
+      "title": "Hoofdtelefooncorrectie",
+      "keyLabel": "Hoofdtelefooncorrectie aan of uit",
+      "choose": "Hoofdtelefoon kiezen…",
+      "changeFor": "Hoofdtelefoon: {{name}}. Wijzigen…",
+      "badge": "Alleen bij het luisteren",
+      "badgeHint": "Alleen wat je hoort wordt gecorrigeerd. Exports, bounces en stems zijn de mix zelf.",
+      "search": "Zoek je hoofdtelefoon",
+      "noMatch": "Geen model met die naam. Een eigen curvebestand kun je altijd laden.",
+      "use": "Dit model gebruiken",
+      "file": "Curvebestand laden…",
+      "busy": "Downloaden…",
+      "phase": "Fase",
+      "phaseStyle": {
+        "zero": "Zonder latentie",
+        "linear": "Lineaire fase"
+      },
+      "phaseHint": "Lineaire fase houdt alle frequenties gelijk in de tijd, en maakt wat je hoort iets later.",
+      "playing": "{{name}} · {{bands}} banden",
+      "fitted": "Op je bestand afgestemd, binnen {{db}} dB",
+      "consent": "Wavelyne bevat alleen de namen van hoofdtelefoons. Om de jouwe te corrigeren downloadt het één klein tekstbestand voor het model dat je kiest, van het open AutoEq-project op GitHub. Er wordt niets over jou, deze computer of je project verstuurd. Zolang je het niet toestaat, wordt er niets gedownload.",
+      "allow": "Toestaan en downloaden",
+      "allowed": "Downloaden van correctiecurves toestaan",
+      "credit": "Curves van het AutoEq-project (MIT-licentie), uit metingen van oratory1990.",
+      "close": "Sluiten",
+      "problem": {
+        "unreachable": "De curve kon niet worden gedownload. Controleer je verbinding of laad een curvebestand.",
+        "notListed": "Dat model staat niet in de lijst.",
+        "unreadable": "Dat bestand kon niet worden gelezen.",
+        "tooLarge": "Dat bestand is te groot voor een curve.",
+        "empty": "In dat bestand staat geen curve.",
+        "line": "Regel {{line}} van dat bestand kon niet worden gelezen.",
+        "unsupported": "Regel {{line}} is een soort filter dat een correctie niet gebruikt.",
+        "outOfRange": "Regel {{line}} bevat een getal dat de equalizer niet kan spelen.",
+        "tooManyBands": "Die curve heeft meer filters dan de equalizer banden heeft.",
+        "tooFewPoints": "Dat bestand heeft te weinig punten voor een curve."
+      }
     }
   },
   "op": {
