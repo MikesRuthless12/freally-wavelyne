@@ -18,7 +18,6 @@
 
 mod controls;
 mod crossover;
-mod modulation;
 mod styles;
 #[cfg(test)]
 mod tests;
@@ -40,6 +39,7 @@ use crate::level;
 use crate::oversample::Oversampler;
 use crate::sample::SampleData;
 
+use crate::devices::mod_matrix::{self, Modulation, Step, LEVELS, STEPS};
 use controls::{
     band, AIR_BODY, AIR_LINK, AIR_ON, AIR_TOP, AUTO_GAIN, BANDS, BIAS, B_BALANCE, B_BASS,
     B_BLEND_X, B_BLEND_Y, B_CHARACTER, B_DRIVE, B_DRIVE_BALANCE, B_DYNAMICS, B_FEEDBACK,
@@ -51,8 +51,16 @@ use controls::{
     TONE,
 };
 use crossover::Splitter;
-use modulation::{Modulation, Step, STEPS};
 use styles::{Corner, CornerSettings, HarmonicsSettings, FACTORS, HARMONICS, STYLES, TICK};
+
+/// Where the input's level sits in what a tick heard ([`Saturator::heard`]), as the followers'
+/// and the envelopes' selectors name it: Input, Side Chain, Band 1 … Band 6.
+const HEARD_INPUT: usize = 0;
+/// The side chain's.
+const HEARD_SIDE: usize = 1;
+/// The first band's; the rest follow.
+const HEARD_BANDS: usize = 2;
+const _: () = assert!(HEARD_BANDS + MAX_BANDS == LEVELS);
 
 /// The flat Q every simple filter here uses.
 const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
@@ -421,7 +429,7 @@ fn decode_state(bytes: &[u8]) -> Option<([[Step; STEPS]; controls::LFOS], [u8; C
     if bytes.len() != STATE_LEN || &bytes[..4] != STATE_MAGIC || bytes[4] != STATE_VERSION {
         return None;
     }
-    let mut steps = modulation::default_steps();
+    let mut steps = mod_matrix::default_steps();
     let mut at = 5;
     for lane in &mut steps {
         for step in lane.iter_mut() {
@@ -504,8 +512,9 @@ pub(crate) struct Saturator {
     convolved: [[[f64; TICK]; CHANNELS]; 2],
     /// The post stage — the filter and the air — per channel.
     post: [Post; CHANNELS],
-    /// ⛔ The levels heard so far this tick: the modulation reads the last whole tick's.
-    heard: modulation::Levels,
+    /// ⛔ The levels heard so far this tick: the modulation reads the last whole tick's. In the
+    /// order its selectors name them: the input, the side chain, then each band's input.
+    heard: [f64; LEVELS],
     /// The level match (Auto Gain) — the one `level::LevelMatch`, the Drive's too.
     matched: level::LevelMatch,
     /// The limiter's gain.
@@ -531,7 +540,7 @@ impl Saturator {
             splitter: Splitter::default(),
             split: [[[0.0; TICK]; MAX_BANDS]; CHANNELS],
             lanes: Vec::new(),
-            modulation: Modulation::default(),
+            modulation: Modulation::new(controls::MATRIX_DOMAINS),
             dry: Vec::new(),
             work: [[0.0; TICK]; CHANNELS],
             dry_tick: [[0.0; TICK]; CHANNELS],
@@ -540,7 +549,7 @@ impl Saturator {
             user_file: None,
             convolved: [[[0.0; TICK]; CHANNELS]; 2],
             post: [Post::default(), Post::default()],
-            heard: modulation::Levels::default(),
+            heard: [0.0; LEVELS],
             matched: level::LevelMatch::default(),
             limit: 1.0,
             output: Smoothed::glide(1.0),
@@ -811,9 +820,9 @@ impl Saturator {
             }
         }
         // ⛔ Gathered over the whole tick, however the host cut it; read when the next one starts.
-        self.heard.input = self.heard.input.max(input_peak);
-        self.heard.side = self.heard.side.max(self.side);
-        for (heard, level) in self.heard.bands.iter_mut().zip(band_levels) {
+        self.heard[HEARD_INPUT] = self.heard[HEARD_INPUT].max(input_peak);
+        self.heard[HEARD_SIDE] = self.heard[HEARD_SIDE].max(self.side);
+        for (heard, level) in self.heard[HEARD_BANDS..].iter_mut().zip(band_levels) {
             *heard = heard.max(level);
         }
         if mid_side {
@@ -1209,7 +1218,7 @@ impl StockDevice for Saturator {
                 lane
             })
             .collect();
-        self.modulation.prepare(rate);
+        self.modulation.prepare(rate, controls::COUNT);
         self.dry = (0..CHANNELS)
             .map(|_| {
                 let mut path = DryPath::default();
@@ -1290,7 +1299,7 @@ impl StockDevice for Saturator {
         for post in &mut self.post {
             post.reset();
         }
-        self.heard = modulation::Levels::default();
+        self.heard = [0.0; LEVELS];
         self.modulation.reset();
         self.matched.reset();
         self.limit = 1.0;
@@ -1356,7 +1365,7 @@ impl Saturator {
         let mut note = 0;
         let specs = self.params.spec().params;
         self.peaks = (0.0, 0.0);
-        let modulating = Modulation::active(&self.params);
+        let modulating = Modulation::active(&self.params, &controls::MATRIX);
         let [left, right] = &mut block.lanes;
         let mut at = 0;
         while at < frames {
@@ -1381,9 +1390,14 @@ impl Saturator {
             if into == 0 {
                 self.modulation.levels = core::mem::take(&mut self.heard);
                 if modulating {
-                    self.modulation.advance(&self.params, &context, at, TICK);
                     self.modulation
-                        .apply(&self.params, specs, &mut self.effective);
+                        .advance(&self.params, &controls::MATRIX, &context, at, TICK);
+                    self.modulation.apply(
+                        &self.params,
+                        &controls::MATRIX,
+                        specs,
+                        &mut self.effective,
+                    );
                 }
             }
             let key_part = key.map(|[key_left, key_right]| {

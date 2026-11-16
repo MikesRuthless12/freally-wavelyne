@@ -2,14 +2,17 @@
 //! defaults, the bands, the loop, the post stages, the modulation, the state, the latency.
 
 use super::controls::{
-    envelope, follower, lfo, midi, slot, ENVELOPE_FIELDS, E_ATTACK, E_DECAY, E_RELEASE, E_SUSTAIN,
-    E_TRIGGER, F_ATTACK, F_RELEASE, F_SOURCE, L_RATE, L_SMOOTH, M_CONTROLLER, M_KIND, SOURCES,
-    S_AMOUNT, S_SOURCE, S_TARGET, TARGETS,
+    envelope, follower, lfo, macro_control, midi, slot, COUNT, ENVELOPE_FIELDS, LFO_BASE, MATRIX,
+    MATRIX_DOMAINS, SOURCES, TARGETS,
 };
 use super::styles::STYLE_NAMES;
 use super::*;
 use crate::device::{Context, Expression, NoteMessage, TimedNote};
 use crate::devices::character::test_util::device;
+use crate::devices::mod_matrix::{
+    E_ATTACK, E_DECAY, E_RELEASE, E_SUSTAIN, E_TRIGGER, F_ATTACK, F_RELEASE, F_SOURCE, K_VALUE,
+    L_RATE, L_SMOOTH, L_SYNC, M_CONTROLLER, M_KIND, S_AMOUNT, S_SOURCE, S_TARGET,
+};
 use crate::filter::{DcBlocker, OnePole};
 use crate::testing::{magnitude_at, measure_latency, render, render_stereo, sine, GATE_RATE};
 
@@ -254,13 +257,13 @@ fn the_index_constants_name_the_controls_the_registry_has() {
         (band(5, B_STYLE_D), "band6_style_d"),
         (band(5, B_TILT_FREQ), "band6_tilt_freq"),
         (lfo(0, L_RATE), "lfo1_rate"),
-        (lfo(3, super::controls::L_OFFSET), "lfo4_offset"),
+        (lfo(3, mod_matrix::L_OFFSET), "lfo4_offset"),
         (envelope(0, E_TRIGGER), "env1_trigger"),
-        (envelope(1, super::controls::E_RANGE), "env2_range"),
-        (follower(1, super::controls::F_GAIN), "follower2_gain"),
-        (midi(1, super::controls::M_CURVE), "midi2_curve"),
+        (envelope(1, mod_matrix::E_RANGE), "env2_range"),
+        (follower(1, mod_matrix::F_GAIN), "follower2_gain"),
+        (midi(1, mod_matrix::M_CURVE), "midi2_curve"),
         (
-            super::controls::macro_control(5, super::controls::K_POLARITY),
+            super::controls::macro_control(5, mod_matrix::K_POLARITY),
             "macro6_polarity",
         ),
         (slot(0, S_SOURCE), "mod1_source"),
@@ -1034,7 +1037,7 @@ fn one_tap(gain: f32) -> Arc<SampleData> {
 
 /// The state bytes for these convolution corners, the steps at their defaults.
 fn corners(corners: [u8; 4]) -> Vec<u8> {
-    encode_state(&modulation::default_steps(), corners)
+    encode_state(&mod_matrix::default_steps(), corners)
 }
 
 #[test]
@@ -1427,12 +1430,291 @@ fn the_tick_grid_makes_the_host_block_irrelevant() {
     }
 }
 
+// ── The shared matrix, through this device's layout ───────────────────────────────
+
+/// A Saturator's controls with `edits` made, for the matrix alone.
+fn matrix_params(edits: &[(usize, f64)]) -> Params {
+    let spec = crate::registry::find("saturator").expect("in the roster");
+    let mut params = Params::new(spec);
+    for (index, value) in edits {
+        params.set(*index, *value);
+    }
+    params
+}
+
+#[test]
+fn a_free_lfo_completes_its_cycle_at_its_rate() {
+    // ⛔ One hertz is one cycle a second: the default sine of sixteen steps is back where it
+    // started after 48 000 samples, and halfway through it is at the other side.
+    let p = matrix_params(&[(lfo(0, L_RATE), 1.0), (lfo(0, L_SMOOTH), 0.0)]);
+    let mut modulation = Modulation::new(MATRIX_DOMAINS);
+    modulation.prepare(48_000.0, COUNT);
+    let context = Context::default();
+    let mut seen = Vec::new();
+    for tick in 0..1_500 {
+        modulation.advance(&p, &MATRIX, &context, tick * TICK, TICK);
+        seen.push(modulation.values[mod_matrix::FIRST_LFO]);
+    }
+    // Just past a quarter of the way in, the sine's top step; past three quarters, its
+    // bottom one. (Inside the steps, not on their edges.)
+    assert!((seen[380] - 1.0).abs() < 0.01, "{}", seen[380]);
+    assert!((seen[1_130] + 1.0).abs() < 0.01, "{}", seen[1_130]);
+}
+
+#[test]
+fn a_synced_lfo_follows_the_transport() {
+    // ⛔ A one-bar LFO at 120 bpm is two seconds, and locked to the bar: the playhead half a
+    // bar in puts it half a cycle in, whatever ran before.
+    let p = matrix_params(&[(lfo(0, L_SYNC), 5.0), (lfo(0, L_SMOOTH), 0.0)]);
+    let mut modulation = Modulation::new(MATRIX_DOMAINS);
+    modulation.prepare(48_000.0, COUNT);
+    let context = Context {
+        rolling: true,
+        playhead_ticks: 960 * 2 + 480,
+        ..Context::default()
+    };
+    modulation.advance(&p, &MATRIX, &context, 0, TICK);
+    // Two and a half beats of four: step 10 of 16 — the sine's value there.
+    let expected = (core::f64::consts::TAU * 10.0 / 16.0).sin();
+    assert!((modulation.values[mod_matrix::FIRST_LFO] - expected).abs() < 1e-9);
+}
+
+#[test]
+fn a_random_step_is_the_seeds_and_only_the_seeds() {
+    let p = matrix_params(&[(lfo(0, L_RATE), 20.0), (lfo(0, L_SMOOTH), 0.0)]);
+    let take = |seed: u64| {
+        let mut modulation = Modulation::new(MATRIX_DOMAINS);
+        modulation.prepare(48_000.0, COUNT);
+        for step in &mut modulation.steps[0] {
+            step.random = true;
+        }
+        let context = Context {
+            seed,
+            ..Context::default()
+        };
+        (0..400)
+            .map(|tick| {
+                modulation.advance(&p, &MATRIX, &context, tick * TICK, TICK);
+                modulation.values[mod_matrix::FIRST_LFO]
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(take(7), take(7));
+    assert_ne!(take(7), take(8));
+}
+
+#[test]
+fn an_envelope_follows_its_stages_on_a_midi_note() {
+    let p = matrix_params(&[
+        (envelope(0, E_TRIGGER), 8.0),
+        (envelope(0, E_ATTACK), 10.0),
+        (envelope(0, E_DECAY), 10.0),
+        (envelope(0, E_SUSTAIN), 40.0),
+        (envelope(0, E_RELEASE), 10.0),
+    ]);
+    let mut modulation = Modulation::new(MATRIX_DOMAINS);
+    modulation.prepare(48_000.0, COUNT);
+    let context = Context::default();
+    modulation.hear(NoteMessage::on(60, 1.0));
+    let mut values = Vec::new();
+    for tick in 0..60 {
+        if tick == 40 {
+            modulation.hear(NoteMessage::off(60));
+        }
+        modulation.advance(&p, &MATRIX, &context, tick * TICK, TICK);
+        values.push(modulation.values[mod_matrix::FIRST_ENVELOPE]);
+    }
+    let peak = values.iter().fold(0.0_f64, |a, v| a.max(*v));
+    assert!((peak - 1.0).abs() < 0.05, "it peaked at {peak}");
+    assert!((values[39] - 0.4).abs() < 1e-9, "sustain {}", values[39]);
+    assert!(values[59] < 1e-9, "released to {}", values[59]);
+}
+
+#[test]
+fn a_follower_reads_its_band() {
+    let p = matrix_params(&[(follower(0, F_SOURCE), 4.0)]);
+    let mut modulation = Modulation::new(MATRIX_DOMAINS);
+    modulation.prepare(48_000.0, COUNT);
+    let context = Context::default();
+    for tick in 0..300 {
+        // Band 3: after the input and the side chain.
+        modulation.levels[HEARD_BANDS + 2] = 0.5;
+        modulation.advance(&p, &MATRIX, &context, tick * TICK, TICK);
+    }
+    // −6 dB on a 60 dB scale.
+    let expected = (60.0 + crate::level::to_db(0.5)) / 60.0;
+    assert!((modulation.values[mod_matrix::FIRST_FOLLOWER] - expected).abs() < 0.01);
+}
+
+#[test]
+fn a_slot_moves_its_target_in_travel_and_a_slot_can_move_a_slot() {
+    let spec = crate::registry::find("saturator").expect("in the roster");
+    // Macro 1 at full, routed at 50 % onto the first crossover: half its travel up.
+    let crossover = super::controls::CROSSOVER_1;
+    let target_index = super::controls::GLOBAL_TARGETS
+        .iter()
+        .position(|c| *c == crossover)
+        .expect("a target");
+    #[allow(clippy::cast_precision_loss)]
+    let mut p = matrix_params(&[
+        (macro_control(0, K_VALUE), 100.0),
+        (slot(0, S_SOURCE), 11.0),
+        (slot(0, S_TARGET), target_index as f64),
+        (slot(0, S_AMOUNT), 50.0),
+    ]);
+    let mut modulation = Modulation::new(MATRIX_DOMAINS);
+    modulation.prepare(48_000.0, COUNT);
+    let mut effective = vec![0.0; COUNT];
+    modulation.advance(&p, &MATRIX, &Context::default(), 0, TICK);
+    modulation.apply(&p, &MATRIX, spec.params, &mut effective);
+    let travel = spec.params[crossover].to_travel(spec.params[crossover].default) + 0.5;
+    assert!((effective[crossover] - spec.params[crossover].from_travel(travel)).abs() < 1e-9);
+    // Slot 2: Macro 2 at full, at −100 %, aimed at slot 1's amount — slot 1 now adds nothing.
+    let slot_one_amount = super::controls::TARGETS
+        .iter()
+        .position(|name| *name == "Mod 1 Amount")
+        .expect("a target");
+    #[allow(clippy::cast_precision_loss)]
+    for (index, value) in [
+        (macro_control(1, K_VALUE), 100.0),
+        (slot(1, S_SOURCE), 12.0),
+        (slot(1, S_TARGET), slot_one_amount as f64),
+        (slot(1, S_AMOUNT), -50.0),
+    ] {
+        p.set(index, value);
+    }
+    modulation.advance(&p, &MATRIX, &Context::default(), TICK, TICK);
+    modulation.apply(&p, &MATRIX, spec.params, &mut effective);
+    assert!((effective[crossover] - spec.params[crossover].default).abs() < 1e-6);
+}
+
+// ── The modulation, bit for bit ────────────────────────────────────────
+
+/// FNV-1a over every sample's bits: one number for a render.
+fn bits_of(signal: &[f64]) -> u64 {
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    for sample in signal {
+        for byte in sample.to_bits().to_le_bytes() {
+            hash ^= u64::from(byte);
+            hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+        }
+    }
+    hash
+}
+
+/// The next of a fixed sequence in `0.0 .. 1.0`: this test's own choices, never the engine's.
+fn next_choice(state: &mut u64) -> f64 {
+    *state = state
+        .wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1_442_695_040_888_963_407);
+    #[allow(clippy::cast_precision_loss)]
+    let unit = (*state >> 11) as f64 / (1_u64 << 53) as f64;
+    unit
+}
+
+/// ⛔ A Saturator with EVERY control of its modulation set somewhere on its travel by `seed`
+/// (four LFOs, two envelopes, two followers, two MIDI sources, six macros and all fifty slots,
+/// their sources, targets and amounts), its LFOs' steps too, over three bands to move.
+fn a_modulated_saturator(seed: u64) -> Saturator {
+    let spec = crate::registry::find("saturator").expect("in the roster");
+    let mut state = seed;
+    let mut edits = vec![
+        (BANDS, 3.0),
+        (band(1, B_STYLE), style("Amp Crunch")),
+        (band(2, B_STYLE), style("Bit Crush")),
+        (FILTER_ON, 1.0),
+    ];
+    for index in LFO_BASE..COUNT {
+        let value = spec.params[index].from_travel(next_choice(&mut state));
+        edits.push((index, value));
+    }
+    let mut device = saturator(&edits);
+    let mut steps = mod_matrix::default_steps();
+    for lane in &mut steps {
+        for step in lane.iter_mut() {
+            step.value = next_choice(&mut state).mul_add(2.0, -1.0);
+            step.random = next_choice(&mut state) < 0.25;
+        }
+    }
+    assert!(device.load_state(&encode_state(
+        &steps,
+        [NO_IMPULSE, NO_IMPULSE, NO_IMPULSE, NO_IMPULSE]
+    )));
+    device
+}
+
+/// What each render of [`the_modulation_renders_the_bits_it_always_did`] is, in order: seed 1
+/// in 480-frame blocks, seed 1 in 64-frame blocks, seed 2 … seed 4.
+///
+/// ⛔ **Recorded from `Wavelyne Saturator`'s own modulation engine, before it was ported onto
+/// the shared matrix** (`devices::mod_matrix`, *never two of the same*). They are the proof the
+/// port changed nothing: a number here changes only with a deliberate change of the sound.
+const MODULATED_BITS: [u64; 8] = [
+    0x2b4b_8b4b_4976_f23a,
+    0x1b7c_e582_9122_4a16,
+    0x5941_a13e_d112_b950,
+    0x9b94_b84b_33af_8993,
+    0xef83_66dc_2246_529f,
+    0xef83_66dc_2246_529f,
+    0xebe3_2a58_422f_fa73,
+    0xe62b_eb70_8764_1bb3,
+];
+
+#[test]
+fn the_modulation_renders_the_bits_it_always_did() {
+    let input = two_tones(9_600);
+    let notes = [
+        (1_200, NoteMessage::on(60, 0.8)),
+        (
+            2_400,
+            NoteMessage::Channel(Expression::Controller {
+                controller: 74,
+                value: 90,
+            }),
+        ),
+        (
+            3_600,
+            NoteMessage::Channel(Expression::Bend {
+                semitones: 1.0,
+                position: 0.5,
+            }),
+        ),
+        (6_000, NoteMessage::off(60)),
+        (7_200, NoteMessage::on(67, 0.4)),
+    ];
+    let mut found = Vec::new();
+    for seed in 1..=4_u64 {
+        for block in [480, 64] {
+            let mut device = a_modulated_saturator(seed);
+            let out = render_with_notes(&mut device, &input, block, &notes);
+            assert!(
+                out.iter().all(|sample| sample.is_finite()),
+                "seed {seed}, {block}-frame blocks: not a number"
+            );
+            // ⚠ A render that is silence or one value proves nothing about a modulation.
+            let moved = out
+                .windows(2)
+                .filter(|pair| pair[0].to_bits() != pair[1].to_bits())
+                .count();
+            assert!(
+                moved > out.len() / 2,
+                "seed {seed}, {block}-frame blocks: the render barely moves ({moved} steps)"
+            );
+            found.push(bits_of(&out));
+        }
+    }
+    assert_eq!(
+        found, MODULATED_BITS,
+        "⛔ the modulation renders other bits than it did: {found:#x?}"
+    );
+}
+
 // ── Its own data, the randomise, the readings ───────────────────────────────────────────────
 
 #[test]
 fn its_own_data_round_trips_and_a_bad_block_is_refused() {
-    let mut steps = modulation::default_steps();
-    steps[2][5] = modulation::Step {
+    let mut steps = mod_matrix::default_steps();
+    steps[2][5] = mod_matrix::Step {
         value: -0.25,
         random: true,
     };

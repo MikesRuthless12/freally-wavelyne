@@ -151,32 +151,17 @@ pub(crate) const fn band(band: usize, field: usize) -> usize {
     BAND_BASE + band * BAND_FIELDS + field
 }
 
+// ⛔⛔ **THE MODULATION'S OWN NUMBERS ARE THE SHARED MATRIX'S** (`devices::mod_matrix`, *never two
+// of the same*): how many sources there are, how many controls each has, the selectors' choices.
+// This device says only WHERE its block sits (the bases below) and what its targets are.
+pub(crate) use crate::devices::mod_matrix::{
+    ENVELOPES, ENVELOPE_FIELDS, FOLLOWERS, FOLLOWER_FIELDS, FOLLOWER_MODES, LFOS, LFO_CURVES,
+    LFO_FIELDS, LFO_MODES, LFO_SYNCS, MACROS, MACRO_FIELDS, MIDIS, MIDI_CURVES, MIDI_FIELDS,
+    MIDI_KINDS, OFF_ON, POLARITIES, SLOTS, SLOT_FIELDS, SOURCES,
+};
+
 // ── The LFOs ─────────────────────────────────────────────────────────────────────────────────
 
-/// How many LFOs.
-pub(crate) const LFOS: usize = 4;
-/// Free rate.
-pub(crate) const L_RATE: usize = 0;
-/// Synced length, or Free.
-pub(crate) const L_SYNC: usize = 1;
-/// How many steps play.
-pub(crate) const L_STEPS: usize = 2;
-/// How far each step glides into the next.
-pub(crate) const L_SMOOTH: usize = 3;
-/// The glide's curve.
-pub(crate) const L_CURVE: usize = 4;
-/// Where the cycle starts.
-pub(crate) const L_PHASE: usize = 5;
-/// Leaning up or down.
-pub(crate) const L_BALANCE: usize = 6;
-/// Free, retriggered by a note, or legato.
-pub(crate) const L_MODE: usize = 7;
-/// The steps snapped to semitones over two octaves.
-pub(crate) const L_SNAP: usize = 8;
-/// The rate multiplied, `0.5 ..= 2`.
-pub(crate) const L_OFFSET: usize = 9;
-/// How many controls an LFO has.
-pub(crate) const LFO_FIELDS: usize = L_OFFSET + 1;
 /// Where the first LFO's controls start.
 pub(crate) const LFO_BASE: usize = BAND_BASE + MAX_BANDS * BAND_FIELDS;
 
@@ -187,30 +172,6 @@ pub(crate) const fn lfo(lfo: usize, field: usize) -> usize {
 
 // ── The envelope generators ──────────────────────────────────────────────────────────────────
 
-/// How many envelopes.
-pub(crate) const ENVELOPES: usize = 2;
-/// Delay.
-pub(crate) const E_DELAY: usize = 0;
-/// Attack.
-pub(crate) const E_ATTACK: usize = 1;
-/// Hold.
-pub(crate) const E_HOLD: usize = 2;
-/// Decay.
-pub(crate) const E_DECAY: usize = 3;
-/// Sustain.
-pub(crate) const E_SUSTAIN: usize = 4;
-/// Release.
-pub(crate) const E_RELEASE: usize = 5;
-/// What starts it.
-pub(crate) const E_TRIGGER: usize = 6;
-/// The level that starts it.
-pub(crate) const E_THRESHOLD: usize = 7;
-/// Every segment's curve.
-pub(crate) const E_CURVE: usize = 8;
-/// How far under the threshold the level must fall before it releases.
-pub(crate) const E_RANGE: usize = 9;
-/// How many controls an envelope has.
-pub(crate) const ENVELOPE_FIELDS: usize = E_RANGE + 1;
 /// Where the first envelope's controls start.
 pub(crate) const ENVELOPE_BASE: usize = LFO_BASE + LFOS * LFO_FIELDS;
 
@@ -221,20 +182,6 @@ pub(crate) const fn envelope(envelope: usize, field: usize) -> usize {
 
 // ── The followers ────────────────────────────────────────────────────────────────────────────
 
-/// How many followers.
-pub(crate) const FOLLOWERS: usize = 2;
-/// Attack.
-pub(crate) const F_ATTACK: usize = 0;
-/// Release.
-pub(crate) const F_RELEASE: usize = 1;
-/// What it follows.
-pub(crate) const F_SOURCE: usize = 2;
-/// Level or transients.
-pub(crate) const F_MODE: usize = 3;
-/// How hard it reads.
-pub(crate) const F_GAIN: usize = 4;
-/// How many controls a follower has.
-pub(crate) const FOLLOWER_FIELDS: usize = F_GAIN + 1;
 /// Where the first follower's controls start.
 pub(crate) const FOLLOWER_BASE: usize = ENVELOPE_BASE + ENVELOPES * ENVELOPE_FIELDS;
 
@@ -245,16 +192,6 @@ pub(crate) const fn follower(follower: usize, field: usize) -> usize {
 
 // ── The MIDI sources ─────────────────────────────────────────────────────────────────────────
 
-/// How many MIDI sources.
-pub(crate) const MIDIS: usize = 2;
-/// Velocity, a wheel or a controller.
-pub(crate) const M_KIND: usize = 0;
-/// Which controller.
-pub(crate) const M_CONTROLLER: usize = 1;
-/// Its response.
-pub(crate) const M_CURVE: usize = 2;
-/// How many controls a MIDI source has.
-pub(crate) const MIDI_FIELDS: usize = M_CURVE + 1;
 /// Where the first MIDI source's controls start.
 pub(crate) const MIDI_BASE: usize = FOLLOWER_BASE + FOLLOWERS * FOLLOWER_FIELDS;
 
@@ -265,14 +202,6 @@ pub(crate) const fn midi(midi: usize, field: usize) -> usize {
 
 // ── The macros: sliders, two of them an XY pad ───────────────────────────────────────────────
 
-/// How many macros.
-pub(crate) const MACROS: usize = 6;
-/// Its value.
-pub(crate) const K_VALUE: usize = 0;
-/// Unipolar or bipolar.
-pub(crate) const K_POLARITY: usize = 1;
-/// How many controls a macro has.
-pub(crate) const MACRO_FIELDS: usize = K_POLARITY + 1;
 /// Where the first macro's controls start.
 pub(crate) const MACRO_BASE: usize = MIDI_BASE + MIDIS * MIDI_FIELDS;
 
@@ -283,16 +212,6 @@ pub(crate) const fn macro_control(index: usize, field: usize) -> usize {
 
 // ── The matrix ───────────────────────────────────────────────────────────────────────────────
 
-/// How many slots — the reference's fifty.
-pub(crate) const SLOTS: usize = 50;
-/// A slot's source.
-pub(crate) const S_SOURCE: usize = 0;
-/// Its target.
-pub(crate) const S_TARGET: usize = 1;
-/// How much, bipolar: a negative amount is the slot inverted.
-pub(crate) const S_AMOUNT: usize = 2;
-/// How many controls a slot has.
-pub(crate) const SLOT_FIELDS: usize = S_AMOUNT + 1;
 /// Where the first slot's controls start.
 pub(crate) const SLOT_BASE: usize = MACRO_BASE + MACROS * MACRO_FIELDS;
 
@@ -306,8 +225,6 @@ pub(crate) const COUNT: usize = SLOT_BASE + SLOTS * SLOT_FIELDS;
 
 // ── The choices ──────────────────────────────────────────────────────────────────────────────
 
-/// Every two-state control's. ⚠ "Off" first: `Params::on`'s rule.
-pub(crate) const OFF_ON: &[&str] = &["Off", "On"];
 /// The crossovers' slopes, in decibels an octave.
 pub(crate) const SLOPES: &[&str] = &["6 dB/oct", "12 dB/oct", "24 dB/oct", "48 dB/oct"];
 /// The crossovers' phase.
@@ -318,56 +235,6 @@ pub(crate) const OVERSAMPLING: &[&str] = &["Off", "2x", "4x", "8x", "16x"];
 pub(crate) const CHANNEL_MODES: &[&str] = &["Stereo", "Mid/Side"];
 /// Which module first.
 pub(crate) const ORDERS: &[&str] = &["Drive First", "Convolution First"];
-/// An LFO's synced lengths — or Free, which reads its Rate.
-pub(crate) const LFO_SYNCS: &[&str] = &[
-    "Free",
-    "16 bars",
-    "8 bars",
-    "4 bars",
-    "2 bars",
-    "1 bar",
-    "1/2",
-    "1/2 dotted",
-    "1/2 triplet",
-    "1/4",
-    "1/4 dotted",
-    "1/4 triplet",
-    "1/8",
-    "1/8 dotted",
-    "1/8 triplet",
-    "1/16",
-    "1/16 dotted",
-    "1/16 triplet",
-    "1/32",
-    "1/64",
-];
-/// Each synced length in beats (quarter notes), by [`LFO_SYNCS`]' index. ⚠ 0 is Free.
-pub(crate) const LFO_SYNC_BEATS: [f64; 20] = [
-    0.0,
-    64.0,
-    32.0,
-    16.0,
-    8.0,
-    4.0,
-    2.0,
-    3.0,
-    4.0 / 3.0,
-    1.0,
-    1.5,
-    2.0 / 3.0,
-    0.5,
-    0.75,
-    1.0 / 3.0,
-    0.25,
-    0.375,
-    1.0 / 6.0,
-    0.125,
-    0.0625,
-];
-/// How a step glides into the next.
-pub(crate) const LFO_CURVES: &[&str] = &["Linear", "Square", "Root", "Sine"];
-/// When an LFO starts over.
-pub(crate) const LFO_MODES: &[&str] = &["Free", "Retrigger", "Legato"];
 /// What starts an envelope.
 pub(crate) const ENVELOPE_TRIGGERS: &[&str] = &[
     "Input",
@@ -390,47 +257,6 @@ pub(crate) const FOLLOWER_SOURCES: &[&str] = &[
     "Band 4",
     "Band 5",
     "Band 6",
-];
-/// Level or transients.
-pub(crate) const FOLLOWER_MODES: &[&str] = &["Level", "Transient"];
-/// What a MIDI source reads.
-pub(crate) const MIDI_KINDS: &[&str] = &[
-    "Velocity",
-    "Pitch Bend",
-    "Mod Wheel",
-    "Pressure",
-    "Controller",
-];
-/// A MIDI source's response.
-pub(crate) const MIDI_CURVES: &[&str] = &[
-    "Linear",
-    "Exponential",
-    "Logarithmic",
-    "Square",
-    "Root",
-    "Sine",
-];
-/// A macro's range.
-pub(crate) const POLARITIES: &[&str] = &["Unipolar", "Bipolar"];
-/// ⛔ **The matrix's sources**, in `modulation::Source`'s order. ⚠ "Off" first.
-pub(crate) const SOURCES: &[&str] = &[
-    "Off",
-    "LFO 1",
-    "LFO 2",
-    "LFO 3",
-    "LFO 4",
-    "Envelope 1",
-    "Envelope 2",
-    "Follower 1",
-    "Follower 2",
-    "MIDI 1",
-    "MIDI 2",
-    "Macro 1",
-    "Macro 2",
-    "Macro 3",
-    "Macro 4",
-    "Macro 5",
-    "Macro 6",
 ];
 
 /// ⛔ **The globals a slot may move**, by control index.
@@ -588,14 +414,9 @@ const fn joined_targets() -> [&'static str; TARGET_COUNT] {
 /// ⛔ **The matrix's targets**, by name — the Target selectors' labels.
 pub(crate) const TARGETS: &[&str] = &joined_targets();
 
-/// ⛔ **What target `index` moves**: a control's index, or a slot's amount.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Target {
-    /// The control at this index.
-    Control(usize),
-    /// This slot's amount.
-    SlotAmount(usize),
-}
+/// ⛔ **What a target choice moves**: a control's index, or a slot's amount — the shared matrix's
+/// own type (`devices::mod_matrix`), never a second one.
+pub(crate) use crate::devices::mod_matrix::Target;
 
 /// The target at `index` of [`TARGETS`].
 pub(crate) const fn target(index: usize) -> Target {
@@ -614,6 +435,73 @@ pub(crate) const fn target(index: usize) -> Target {
         Target::SlotAmount(if at < SLOTS { at } else { SLOTS - 1 })
     }
 }
+
+/// Every target choice as what it moves: [`target`], laid out for the shared matrix.
+const MATRIX_TARGETS: [Target; TARGET_COUNT] = {
+    let mut out = [Target::SlotAmount(0); TARGET_COUNT];
+    let mut index = 0;
+    while index < TARGET_COUNT {
+        out[index] = target(index);
+        index += 1;
+    }
+    out
+};
+
+/// ⛔⛔ **WHERE THE SHARED MODULATION MATRIX SITS IN THIS DEVICE** (`devices::mod_matrix`, *never
+/// two of the same*): the device's own engine was the one the shared one was generalised from, and
+/// it runs the shared one now. Its block of controls starts at the first LFO and runs to the last
+/// slot, in the matrix's own order; its targets are this device's; and of an envelope's trigger
+/// choices the ninth is MIDI notes, the eight before it levels (Input, Side Chain, Band 1 … 6).
+pub(crate) const MATRIX: crate::devices::mod_matrix::Layout = crate::devices::mod_matrix::Layout {
+    base: LFO_BASE,
+    targets: &MATRIX_TARGETS,
+    midi_trigger: ENVELOPE_TRIGGERS.len() - 1,
+};
+
+/// ⛔ **Each LFO's own stream of random steps**, by name: the names the device has always drawn
+/// from, so a project's random steps are the ones it had.
+pub(crate) const MATRIX_DOMAINS: [&str; LFOS] = [
+    "saturator/lfo1",
+    "saturator/lfo2",
+    "saturator/lfo3",
+    "saturator/lfo4",
+];
+
+// ⛔ **The layout fits, or this does not compile**: every source's first and last control sits
+// where the shared matrix will read it, and the block ends where the device's controls do.
+const _: () = {
+    use crate::devices::mod_matrix as shared;
+    assert!(shared::LFOS == LFOS && shared::LFO_FIELDS == LFO_FIELDS);
+    assert!(shared::ENVELOPES == ENVELOPES && shared::ENVELOPE_FIELDS == ENVELOPE_FIELDS);
+    assert!(shared::FOLLOWERS == FOLLOWERS && shared::FOLLOWER_FIELDS == FOLLOWER_FIELDS);
+    assert!(shared::MIDIS == MIDIS && shared::MIDI_FIELDS == MIDI_FIELDS);
+    assert!(shared::MACROS == MACROS && shared::MACRO_FIELDS == MACRO_FIELDS);
+    assert!(shared::SLOTS == SLOTS && shared::SLOT_FIELDS == SLOT_FIELDS);
+    assert!(MATRIX.lfo(0, 0) == lfo(0, 0));
+    assert!(MATRIX.lfo(LFOS - 1, LFO_FIELDS - 1) == lfo(LFOS - 1, LFO_FIELDS - 1));
+    assert!(MATRIX.envelope(0, 0) == envelope(0, 0));
+    assert!(
+        MATRIX.envelope(ENVELOPES - 1, ENVELOPE_FIELDS - 1)
+            == envelope(ENVELOPES - 1, ENVELOPE_FIELDS - 1)
+    );
+    assert!(MATRIX.follower(0, 0) == follower(0, 0));
+    assert!(
+        MATRIX.follower(FOLLOWERS - 1, FOLLOWER_FIELDS - 1)
+            == follower(FOLLOWERS - 1, FOLLOWER_FIELDS - 1)
+    );
+    assert!(MATRIX.midi(0, 0) == midi(0, 0));
+    assert!(MATRIX.midi(MIDIS - 1, MIDI_FIELDS - 1) == midi(MIDIS - 1, MIDI_FIELDS - 1));
+    assert!(MATRIX.macro_control(0, 0) == macro_control(0, 0));
+    assert!(
+        MATRIX.macro_control(MACROS - 1, MACRO_FIELDS - 1)
+            == macro_control(MACROS - 1, MACRO_FIELDS - 1)
+    );
+    assert!(MATRIX.slot(0, 0) == slot(0, 0));
+    assert!(MATRIX.slot(SLOTS - 1, SLOT_FIELDS - 1) + 1 == COUNT);
+    // The trigger's levels are the eight the device hears, then MIDI.
+    assert!(MATRIX.midi_trigger == shared::LEVELS);
+    assert!(shared::LEVELS == 2 + MAX_BANDS);
+};
 
 // ── The specs ────────────────────────────────────────────────────────────────────────────────
 
