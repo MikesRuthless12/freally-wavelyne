@@ -1473,8 +1473,10 @@ fn pattern_lane(pattern: u8, lane: u8) -> Result<(usize, Lane), String> {
     Ok((index, lane))
 }
 
-/// ⛔ A patch written back as `device`'s own data — one edit of the device's grain.
-fn write(
+/// ⛔⛔ **A patch written back as `device`'s own data — one edit of the device's grain, and THE
+/// ONE DOOR a patch is written through** (`a_patch_is_written_through_one_door`): held to the
+/// synth's own cap, and read back once.
+pub(super) fn write(
     track: &wavelyne_project::track::Track,
     device: DeviceId,
     patch: &PatchState,
@@ -2271,5 +2273,179 @@ mod tests {
         assert_eq!(back, slot);
         assert_eq!(shaped, shape);
         let _ = Matrix::new(vec![back]).expect("sound");
+    }
+
+    // ── How much a patch holds (the gates of M12–M14, 2026-11-16) ───────────
+
+    /// The roster's device with the most controls a rack may host: the heaviest module there is.
+    fn heaviest_hosted() -> &'static str {
+        units::hostable_devices()
+            .max_by_key(|spec| spec.params.len())
+            .expect("a rack hosts something")
+            .type_id
+    }
+
+    /// Sixteen routes on the module at `at`, each on a control of its own.
+    fn sixteen_routes(patch: &mut PatchState, at: ModulePath) {
+        let routes = (0..MAX_ROUTES)
+            .map(|n| RouteView {
+                control: u16::try_from(n).expect("small"),
+                source: u8::try_from(n % SOURCES.len()).expect("small"),
+                amount: 0.5,
+            })
+            .collect();
+        apply(patch, &PatchEdit::ModuleRoutes { at, routes }).expect("sixteen routes");
+    }
+
+    /// ⛔⛔ **ALL THREE RACKS FULL OF THE HEAVIEST DEVICE FIT BESIDE EVERYTHING THE SYNTH DRAWS.**
+    ///
+    /// ▶ The other half of `wavelyne-wavetable`'s
+    /// `every_editor_of_its_own_at_its_fullest_fits_with_the_racks_room_left`: that one holds the
+    /// synth's own sections under `OWN_BYTES`, this one holds the racks' sixteen slots, every
+    /// one the roster's widest device with sixteen routes, inside what `OWN_BYTES` leaves. So a
+    /// patch with every editor full AND every rack slot taken is one the synth reads.
+    ///
+    /// ⚠ **Not a splitter's bands.** A splitter holds three bands of eight, and sixteen
+    /// splitters a rack: 1,200 devices in one synth is nothing a blob should promise. Past the
+    /// cap a patch says it is full (`a_patch_that_is_full_says_so_and_one_that_fits_is_written`).
+    #[test]
+    fn three_racks_of_sixteen_of_the_heaviest_device_fit_in_what_is_left() {
+        use wavelyne_dsp::devices::wavetable::engine::state::rack::RACKS;
+        use wavelyne_dsp::devices::wavetable::engine::state::OWN_BYTES;
+        let kind = heaviest_hosted();
+        let mut patch = PatchState::default();
+        for rack in 0..u8::try_from(RACKS).expect("small") {
+            for module in 0..u16::try_from(MAX_MODULES).expect("small") {
+                apply(
+                    &mut patch,
+                    &PatchEdit::AddModule {
+                        rack,
+                        kind: kind.to_owned(),
+                        band: None,
+                    },
+                )
+                .expect("a module");
+                sixteen_routes(
+                    &mut patch,
+                    ModulePath {
+                        rack,
+                        module,
+                        band: None,
+                    },
+                );
+            }
+        }
+        let racks = patch.rack.encode().len();
+        let room = MAX_BYTES.saturating_sub(OWN_BYTES);
+        assert!(
+            racks <= room,
+            "three racks of sixteen {kind} are {racks} bytes; the synth's own leaves {room}"
+        );
+        let blob = patch.encode();
+        assert_eq!(PatchState::decode(&blob).as_ref(), Ok(&patch));
+        // ⚠ And the synth itself takes it: forty-eight hosted devices built and installed.
+        let mut synth = registry::build(super::super::TYPE_ID, 48_000.0, 512).expect("the synth");
+        assert!(synth.load_state(&blob), "the synth reads the patch");
+    }
+
+    /// ⛔⛔ **A PATCH THAT IS FULL SAYS SO, AND NOTHING IS WRITTEN; ONE THAT FITS IS WRITTEN AND
+    /// READS BACK.** Splitters' bands are filled with the heaviest device until the next one
+    /// would pass the cap: that next one is refused in the synth's own words, through the door
+    /// the page uses, and a small edit to the same patch still lands.
+    #[test]
+    fn a_patch_that_is_full_says_so_and_one_that_fits_is_written() {
+        use wavelyne_project::ops;
+        use wavelyne_project::track::{Track, TrackKind};
+        use wavelyne_project::AuthorId;
+        let kind = heaviest_hosted();
+        let mut patch = PatchState::default();
+        let mut one_too_many = None;
+        'filling: for splitter in 0..u16::try_from(MAX_MODULES).expect("small") {
+            apply(
+                &mut patch,
+                &PatchEdit::AddModule {
+                    rack: 0,
+                    kind: units::SPLIT.to_owned(),
+                    band: None,
+                },
+            )
+            .expect("a splitter");
+            for band in 0..3_u8 {
+                for _ in 0..8 {
+                    let edit = PatchEdit::AddModule {
+                        rack: 0,
+                        kind: kind.to_owned(),
+                        band: Some((splitter, band)),
+                    };
+                    let mut next = patch.clone();
+                    apply(&mut next, &edit).expect("the rack's own rules allow it");
+                    if next.encode().len() > MAX_BYTES {
+                        one_too_many = Some(edit);
+                        break 'filling;
+                    }
+                    patch = next;
+                }
+            }
+        }
+        let one_too_many = one_too_many.expect("splitters' bands can hold more than a blob does");
+        let mut device = crate::plugins::stock_device(super::super::TYPE_ID).expect("the synth");
+        device.state = patch.encode();
+        let id = device.id;
+        let mut project = Project::new(AuthorId::new(), "Full", 0);
+        let mut track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        track.chain.devices.push(device);
+        project.commit(ops::add_track(track), 0).expect("a track");
+
+        let refused = gesture(&project, track_id, id, &one_too_many);
+        assert_eq!(
+            refused.err().as_deref(),
+            Some("the synth's patch data is full")
+        );
+
+        let fits = PatchEdit::ModuleOn {
+            at: ModulePath {
+                rack: 0,
+                module: 0,
+                band: None,
+            },
+            on: false,
+        };
+        let landed = gesture(&project, track_id, id, &fits).expect("it fits");
+        project.commit(landed, 1).expect("the edit lands");
+        let (_, held) = found(&project, track_id, id).expect("the synth");
+        assert!(held.state.len() <= MAX_BYTES);
+        let read = patch_of(held).expect("what was written reads back");
+        assert!(!read.rack.chains[0].modules[0].on);
+    }
+
+    /// ⛔⛔ **ONE DOOR WRITES A PATCH** (*never two of the same*).
+    ///
+    /// ▶ The table editor's save (`editor::save_gesture`) wrote the patch through the project's
+    /// door itself, held only to the project's bound for any device's data, which was eight
+    /// times the synth's own: a kept table on a patch near its cap wrote a blob the synth's
+    /// reader then refused whole, and every edit after it answered that the patch was
+    /// unreadable. `write` holds the synth's cap and reads the blob back once; nothing else in
+    /// this module may name the project's door.
+    #[test]
+    fn a_patch_is_written_through_one_door() {
+        const DOOR: &str = "set_device_state(";
+        for (file, source) in [
+            ("editor.rs", include_str!("editor.rs")),
+            ("live.rs", include_str!("live.rs")),
+            ("mod.rs", include_str!("mod.rs")),
+            ("sample.rs", include_str!("sample.rs")),
+            ("view.rs", include_str!("view.rs")),
+        ] {
+            assert!(
+                !source.contains(DOOR),
+                "{file} writes a patch itself: it goes through `patch::write`"
+            );
+        }
+        let code = include_str!("patch.rs")
+            .split("#[cfg(test)]")
+            .next()
+            .expect("the code before the tests");
+        assert_eq!(code.matches(DOOR).count(), 1, "`write` is the one door");
     }
 }

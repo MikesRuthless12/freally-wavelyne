@@ -12,7 +12,8 @@
 //! ⛔ **Untrusted**, like the whole blob: read whole or refused — a version this build does not
 //! write, a bit it does not know, a column count out of range, a byte short or a byte over. At
 //! most `2 + 3 · 64 + 1 + 64 · 128` bytes (8,387): the image is the patch's own, at a resolution
-//! a spectrum needs and no more, so it stays well inside the blob's 64 KiB with everyone else's.
+//! a spectrum needs and no more, so it stays well inside the blob with everyone else's
+//! (`crate::state::OWN_BYTES`).
 //! ⚠ The image arrives here already read and reduced (`wavelyne_dsp`'s PNG reader); the blob
 //! never holds a file.
 
@@ -185,7 +186,7 @@ mod tests {
         };
         let bytes = image.encode();
         assert_eq!(Spectral::decode(&bytes), Ok(image));
-        // ⚠ The largest it can be stays far inside the blob's 64 KiB.
+        // ⚠ The largest it can be stays far inside the blob.
         assert!(2 + 3 * MASK_POINTS + bytes.len() < crate::state::MAX_BYTES / 7);
     }
 

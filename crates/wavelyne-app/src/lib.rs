@@ -925,6 +925,10 @@ mod the_project_holds_every_stock_devices_data {
                 "Wavelyne Shaper",
                 wavelyne_dsp::devices::shaper::state::MAX_STATE_BYTES,
             ),
+            (
+                "Wavelyne Wavetable",
+                wavelyne_dsp::devices::wavetable::engine::state::MAX_BYTES,
+            ),
         ] {
             assert!(
                 bound >= limit,

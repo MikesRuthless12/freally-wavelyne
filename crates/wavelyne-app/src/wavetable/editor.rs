@@ -378,11 +378,8 @@ pub fn save_gesture(
     let (held_track, held) = found(project, track, device)?;
     let mut patch: PatchState = patch_of(held)?;
     patch.tables.recipes[at] = Some(recipe);
-    let bytes = patch.encode();
-    edits.push(
-        wavelyne_project::chain::set_device_state(held_track, device, bytes)
-            .ok_or_else(|| "the synth's patch data is full".to_owned())?,
-    );
+    // ⚠ Through the patch's one door, which holds the synth's cap and reads the blob back.
+    edits.push(super::patch::write(held_track, device, &patch)?);
     if let Some((_, more)) =
         crate::panel::set_param(held_track, device, osc::index(at, osc::TABLE), 0.0)
     {

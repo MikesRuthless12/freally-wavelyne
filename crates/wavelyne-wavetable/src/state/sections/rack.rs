@@ -17,7 +17,8 @@
 //!
 //! ⛔ **Untrusted** (a project file, a room peer): every count, length and id is bounded before
 //! it is trusted, every number must be finite, and the whole payload is consumed or refused.
-//! ⚠ A hosted device's own data is bounded by the same 64 KiB as the blob it rides in.
+//! ⚠ A hosted device's own data is bounded by [`MAX_DATA`], and by the blob it rides in
+//! (`crate::state::MAX_BYTES`).
 
 use super::SectionError;
 
