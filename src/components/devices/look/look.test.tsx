@@ -35,10 +35,15 @@ import { FAMILIES, familyOf } from './families';
 import {
   bandArea,
   binsWithin,
+  cornerY,
   delayAxis,
+  fallArea,
   linearAxis,
+  meterCells,
   levelTop,
   reverbAxis,
+  smoothThrough,
+  steadied,
   stems,
   timeText,
   RANGE_DB,
@@ -1032,5 +1037,234 @@ describe('⛔ an instrument’s card draws the note it plays', () => {
     expect(plain.x(-1)).toBe(0);
     expect(plain.x(view.spanS * 2)).toBe(700);
     expect(Number.isFinite(linearAxis(0, 700).x(0.2))).toBe(true);
+  });
+});
+
+describe('⛔ the display, made better looking, still says only what the engine measured', () => {
+  // ▶ The owner, 2026-11-16: *"i think the spectrum could look a little better though, can you
+  // enhance it at all? … like make it better looking"*. Shapes filled with light, smooth
+  // curves, a graph grid, a ladder meter — and every one of them still the engine's data.
+
+  /** The numbers of a path's commands, in order. */
+  const figures = (d: string) => (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+
+  it('⛔ a smooth curve passes through every point and never overshoots between two', () => {
+    // ⚠ A jagged series: up, down, flat, a spike. The curve may round the pen's corners; it
+    // may not draw a level no bin measured.
+    const points = [0, 30, 10, 10, 80, 20, 25, 25, 5].map((y, at) => ({ x: at * 10, y }));
+    const d = smoothThrough(points);
+    const segments = d.trim().split('C').filter(Boolean).map(figures);
+    expect(segments).toHaveLength(points.length - 1);
+    segments.forEach((segment, at) => {
+      const from = points[at] as { x: number; y: number };
+      const to = points[at + 1] as { x: number; y: number };
+      const [c1x, c1y, c2x, c2y, endX, endY] = segment as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
+      // It lands on the measured point…
+      expect(endX).toBeCloseTo(to.x, 1);
+      expect(endY).toBeCloseTo(to.y, 1);
+      // …and both handles stay between the two points it joins, so the curve does too.
+      const low = Math.min(from.y, to.y) - 0.06;
+      const high = Math.max(from.y, to.y) + 0.06;
+      for (const y of [c1y, c2y]) {
+        expect(y).toBeGreaterThanOrEqual(low);
+        expect(y).toBeLessThanOrEqual(high);
+      }
+      for (const x of [c1x, c2x]) {
+        expect(x).toBeGreaterThanOrEqual(from.x - 0.06);
+        expect(x).toBeLessThanOrEqual(to.x + 0.06);
+      }
+    });
+    // ⚠ A peak stays a peak: the spike's handles are flat at its top.
+    expect(smoothThrough([])).toBe('');
+    expect(smoothThrough([{ x: 0, y: 0 }])).toBe('');
+  });
+
+  it('⛔ a tail is steadied only after its peak, and a steady fall is drawn where it was measured', () => {
+    // A strike, then a fall that wobbles ±3 dB around −1 dB a bin.
+    const wobble = [3, -3, 2, -2, 3, -3, 1, -1, 2, -2, 3, -3];
+    const measured = [-40, -6, 0, ...wobble.map((off, at) => -(at + 1) + off)];
+    const drawn = steadied(measured, 3);
+    // ⛔ The attack and the peak exactly as measured.
+    expect(drawn.slice(0, 3)).toEqual(measured.slice(0, 3));
+    // ⛔ Steadier after: neighbouring bins differ by less than they did.
+    const rough = (values: readonly number[]) =>
+      values.slice(4).reduce((sum, db, at) => sum + Math.abs(db - (values[at + 3] ?? db)), 0);
+    expect(rough(drawn)).toBeLessThan(rough(measured) * 0.6);
+    // ⛔ Never louder than the loudest bin it averaged, never quieter than the quietest.
+    drawn.forEach((db, at) => {
+      if (at <= 2) return;
+      const near = measured.slice(Math.max(3, at - 3), at + 4);
+      expect(db).toBeLessThanOrEqual(Math.max(...near) + 1e-9);
+      expect(db).toBeGreaterThanOrEqual(Math.min(...near) - 1e-9);
+    });
+    // ⚠ A fall already steady is the same fall: nothing is invented.
+    const steady = [0, -2, -4, -6, -8, -10, -12, -14];
+    // ⛔ Exactly: a mean of energies drew this fall 1.1 dB high (the louder side outweighs the
+    // quieter); the mean is of decibels, where a tail's fall is a straight line.
+    steadied(steady, 3).forEach((db, at) => {
+      expect(db).toBeCloseTo(steady[at] as number, 9);
+    });
+    expect(steadied(steady, 0)).toBe(steady);
+  });
+
+  it('⛔ every filled shape names an ink its own plot defines, and two plots never share one', () => {
+    const view = viewOf('reverb');
+    render(
+      <>
+        <ReverbPicture
+          view={view}
+          rt60={null}
+          outPeak={null}
+          frozen={false}
+          size="face"
+          testId="a"
+        />
+        <ReverbPicture
+          view={view}
+          rt60={null}
+          outPeak={null}
+          frozen={false}
+          size="card"
+          testId="b"
+        />
+        <DelayPicture
+          view={viewOf('delay')}
+          lines={[null, null]}
+          outPeak={null}
+          frozen={false}
+          size="face"
+          testId="c"
+        />
+        <NotePicture view={noteOf()} size="card" testId="d" />
+      </>,
+    );
+    const seen = new Set<string>();
+    for (const id of ['a', 'b', 'c', 'd']) {
+      const plot = screen.getByTestId(`${id}-plot`);
+      const fills = [
+        ...plot.querySelectorAll('.wavelyne-look-band-fill, .wavelyne-look-fall-fill'),
+      ];
+      expect(fills.length).toBeGreaterThan(0);
+      for (const fill of fills) {
+        const named = /^url\(#(.+)\)$/.exec(fill.getAttribute('fill') ?? '')?.[1];
+        expect(named, `${id}: a fill with no ink`).toBeDefined();
+        // ⛔ Defined in THIS plot: a fill that named another plot's ink would vanish with it.
+        const ink = plot.querySelector(`[id="${String(named)}"]`);
+        expect(ink?.tagName.toLowerCase()).toBe('lineargradient');
+        expect(ink?.querySelectorAll('stop.wavelyne-look-fade')).toHaveLength(3);
+      }
+      const own = [...plot.querySelectorAll('linearGradient')].map((ink) => ink.id);
+      for (const ink of own) {
+        expect(seen.has(ink), `${ink} is used by two plots`).toBe(false);
+        seen.add(ink);
+      }
+    }
+  });
+
+  it('a face draws a time line up from each tick the ruler names; a card draws none', () => {
+    // ⚠ The reverb's and the note's faces. A delay's time lines are its beats, drawn already.
+    const view = viewOf('reverb');
+    render(<ReverbPicture view={view} rt60={null} outPeak={null} frozen={false} size="face" />);
+    const named = [...screen.getByTestId('look-ruler').querySelectorAll('text')].length;
+    const lines = screen.getByTestId('look-time-grid').querySelectorAll('line').length;
+    // ⚠ Every named tick but the one at the plot's own edge.
+    expect(lines).toBeGreaterThan(0);
+    expect(lines).toBeLessThanOrEqual(named);
+    expect(lines).toBeGreaterThanOrEqual(named - 1);
+    cleanup();
+    render(<ReverbPicture view={view} rt60={null} outPeak={null} frozen={false} size="card" />);
+    expect(screen.queryByTestId('look-time-grid')).toBeNull();
+    cleanup();
+    render(<NotePicture view={noteOf()} size="face" testId="note" />);
+    expect(screen.getByTestId('look-time-grid').querySelectorAll('line').length).toBeGreaterThan(0);
+  });
+
+  it('⛔ the meter is a ladder lit from the foot: silence lights none, any sound at least one', () => {
+    const { count } = meterCells(116, null);
+    expect(count).toBeGreaterThan(10);
+    expect(meterCells(116, null).lit).toBe(0);
+    expect(meterCells(116, -200).lit).toBe(0);
+    expect(meterCells(116, -59).lit).toBe(1);
+    expect(meterCells(116, -30).lit).toBe(Math.round(count / 2));
+    expect(meterCells(116, 0).lit).toBe(count);
+    expect(meterCells(116, 12).lit).toBe(count);
+    render(
+      <ReverbPicture view={viewOf('reverb')} rt60={null} outPeak={1} frozen={false} size="face" />,
+    );
+    const cells = [...screen.getByTestId('look-meter').querySelectorAll('rect')];
+    expect(cells).toHaveLength(count);
+    expect(cells.every((cell) => cell.getAttribute('data-lit') === 'true')).toBe(true);
+    // ⚠ The top two warn, and only they: drawn from the foot up, so the last two.
+    expect(cells.filter((cell) => cell.getAttribute('data-hot') === 'true')).toHaveLength(2);
+    expect(cells[count - 1]?.getAttribute('data-hot')).toBe('true');
+    expect(cells[0]?.getAttribute('data-hot')).toBe('false');
+    // …and the cells climb: each stands above the one before.
+    const ys = cells.map((cell) => Number(cell.getAttribute('y')));
+    expect(ys.every((y, at) => at === 0 || y < (ys[at - 1] as number))).toBe(true);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+  });
+
+  it('⛔ the echoes’ fall is a wedge of their own tips, and nothing for fewer than two', () => {
+    const view = viewOf('delay');
+    const drawn = stems(view, (s) => s * 100, 70);
+    for (const side of [0, 1]) {
+      const tips = drawn.filter((stem) => stem.side === side && stem.reach > 0.5);
+      const wedge = fallArea(drawn, side, 70);
+      expect(wedge.startsWith('M')).toBe(true);
+      expect(wedge.endsWith('Z')).toBe(true);
+      // ⚠ One point per echo, between the centre line at its first and at its last.
+      expect(wedge.match(/L/g)).toHaveLength(tips.length + 1);
+      const xs = figures(wedge).filter((_, at) => at % 2 === 0);
+      expect(Math.min(...xs)).toBeCloseTo(Math.min(...tips.map((tip) => tip.x)), 1);
+      expect(Math.max(...xs)).toBeCloseTo(Math.max(...tips.map((tip) => tip.x)), 1);
+    }
+    expect(fallArea(drawn.slice(0, 1), drawn[0]?.side ?? 0, 70)).toBe('');
+    expect(fallArea([], 0, 70)).toBe('');
+  });
+
+  it('a ruler never names a tick for a place it does not stand: 1.25 s is 1.25 s', () => {
+    expect(timeText(1.25)).toBe('1.25 s');
+    expect(timeText(1.75)).toBe('1.75 s');
+    expect(timeText(2.5)).toBe('2.5 s');
+    expect(timeText(12.5)).toBe('13 s');
+  });
+
+  it('a card’s corner label stands clear of where its drawing ends', () => {
+    // The drawing ends low (a pluck, a tail): the label at the top. High (a held pad): the foot.
+    expect(cornerY(50, 56)).toBe(12);
+    expect(cornerY(10, 56)).toBe(52);
+    render(
+      <NotePicture
+        view={noteOf({ whole: Array.from({ length: 96 }, () => 0) })}
+        size="card"
+        testId="held"
+      />,
+    );
+    const label = screen.getByTestId('held').querySelector('.wavelyne-look-span-text');
+    expect(Number(label?.getAttribute('y'))).toBe(52);
+  });
+
+  it('⛔ the stylesheet gives the inks their colour, the fills none of their own, and a card label its ground', () => {
+    const css = stripComments(readFileSync(join(__dirname, 'look.css'), 'utf8'));
+    const rule = (selector: string) => {
+      const at = css.indexOf(`${selector} {`);
+      expect(at, `${selector} has no rule`).toBeGreaterThanOrEqual(0);
+      return css.slice(at, css.indexOf('}', at));
+    };
+    expect(rule('.wavelyne-look-fade')).toMatch(/stop-color:\s*var\(--look-accent\)/);
+    // ⛔ A fill's colour is its gradient's: a `fill` here would paint over every ink.
+    expect(rule('.wavelyne-look-band-fill')).not.toMatch(/(^|[\s;{])fill\s*:/);
+    expect(rule('.wavelyne-look-fall-fill')).not.toMatch(/(^|[\s;{])fill\s*:/);
+    // ⚠ The glow is the dark theme's, through the token the light theme sets to nothing.
+    expect(rule('.wavelyne-look-band-line')).toMatch(/var\(--look-glow\)/);
+    expect(css).toMatch(/\.wavelyne-look-span-text \{[^}]*paint-order:\s*stroke/);
+    expect(css).toMatch(/\.wavelyne-look-screen::after \{[^}]*pointer-events:\s*none/);
   });
 });

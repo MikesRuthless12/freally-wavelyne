@@ -28,23 +28,28 @@ import type { TimeView } from '../../../bindings/TimeView';
 
 import type { Family } from './families';
 import {
-  BANDS,
-  RANGE_DB,
+  type Band,
   bandArea,
   bandLine,
+  BANDS,
   binsWithin,
   bothSides,
   delayAxis,
+  fallArea,
   fallLine,
   levelTop,
+  METER_CELL,
+  METER_GAP,
+  meterCells,
+  RANGE_DB,
   reverbAxis,
+  steadied,
   stems,
+  type TimeAxis,
   timeText,
   yOf,
-  type Band,
-  type TimeAxis,
 } from './geometry';
-import { BOX, peakDb, type PictureSize, type ScreenReadout } from './parts';
+import { BOX, peakDb, usePlotInks, type PictureSize, type ScreenReadout } from './parts';
 
 /**
  * ⛔ **The screen** — the recessed window a picture is drawn on, its title and live figures on a
@@ -111,6 +116,108 @@ export function Screen({
       )}
       {children}
     </figure>
+  );
+}
+
+/**
+ * ⛔⛔ **THE PLOT'S INKS** — the owner, 2026-11-16: *"i think the spectrum could look a little
+ * better though … like make it better looking"*. A shape was a flat cut-out of one tone. It is
+ * filled with light now: the family's accent, strong where the level is high and gone by the
+ * plot's foot, so a tail reads as glow on glass.
+ *
+ * ⚠ **By level, never by shape**: each gradient runs over the plot's own height (user space), so
+ * two bands at one level wear one tone, and a band's tone still says how loud it is. `body` the
+ * main shapes, `soft` the low band under them; `up` and `down` a delay's two halves, from the
+ * centre line outwards. ⛔ Colours are the stylesheet's (`.wavelyne-look-fade`): none is
+ * written here.
+ */
+export function PlotInks({
+  inks,
+  top,
+  foot,
+  centre,
+}: {
+  inks: string;
+  /** The level axis's top, px. */
+  top: number;
+  /** The plot's foot, px. */
+  foot: number;
+  /** A delay's centre line, px: its two halves fade from it. */
+  centre?: number;
+}) {
+  const runs: readonly { kind: string; from: number; to: number }[] = [
+    { kind: 'body', from: top, to: foot },
+    { kind: 'soft', from: top, to: foot },
+    ...(centre === undefined
+      ? []
+      : [
+          { kind: 'up', from: centre, to: top },
+          { kind: 'down', from: centre, to: foot },
+        ]),
+  ];
+  return (
+    <defs>
+      {runs.map((run) => (
+        <linearGradient
+          key={run.kind}
+          id={`${inks}-${run.kind}`}
+          gradientUnits="userSpaceOnUse"
+          x1={0}
+          y1={run.from}
+          x2={0}
+          y2={run.to}
+        >
+          <stop offset="0" className="wavelyne-look-fade" data-kind={run.kind} data-at="top" />
+          <stop offset="0.55" className="wavelyne-look-fade" data-kind={run.kind} data-at="mid" />
+          <stop offset="1" className="wavelyne-look-fade" data-kind={run.kind} data-at="foot" />
+        </linearGradient>
+      ))}
+    </defs>
+  );
+}
+
+/**
+ * ⛔ **One band, drawn**: its shape filled from the plot's inks, its top a lit line. The low band
+ * a soft fill alone, the middle filled and lined, the high a dotted line alone — told by shape,
+ * so a reader who cannot tell tints still tells the bands.
+ */
+export function BandPaths({
+  band,
+  area,
+  line,
+  inks,
+  testId,
+}: {
+  band: Band;
+  area: string;
+  line: string;
+  inks: string;
+  testId?: string;
+}) {
+  return (
+    <g className="wavelyne-look-band" data-band={band} data-testid={testId}>
+      {area !== '' && band !== 'high' && (
+        <path
+          d={area}
+          className="wavelyne-look-band-fill"
+          fill={`url(#${inks}-${band === 'low' ? 'soft' : 'body'})`}
+        />
+      )}
+      {line !== '' && band !== 'low' && <path d={line} className="wavelyne-look-band-line" />}
+    </g>
+  );
+}
+
+/** The time grid behind a face's plot: a faint line up from each tick that carries its words. */
+export function TimeGrid({ axis, x0, height }: { axis: TimeAxis; x0: number; height: number }) {
+  return (
+    <g className="wavelyne-look-grid" data-axis="time" data-testid="look-time-grid">
+      {axis.ticks
+        .filter((tick) => tick.labelled && tick.x > 0.5)
+        .map((tick) => (
+          <line key={String(tick.seconds)} x1={x0 + tick.x} y1={0} x2={x0 + tick.x} y2={height} />
+        ))}
+    </g>
   );
 }
 
@@ -214,22 +321,27 @@ export function LevelGrid({
   );
 }
 
-/** A level meter, live: `db` dBFS on 0 … −60, beside the plot. */
+/**
+ * A level meter, live: `db` dBFS on 0 … −60, beside the plot — a ladder of cells, lit from the
+ * foot, the top two the ones that warn.
+ */
 function Meter({ x, height, db }: { x: number; height: number; db: number | null }) {
-  const share = db === null || !Number.isFinite(db) ? 0 : Math.min(1, Math.max(0, (db + 60) / 60));
+  const { count, lit } = meterCells(height, db);
   return (
-    <g data-testid="look-meter">
-      <rect x={x} y={0} width={6} height={height} rx={2} className="wavelyne-look-meter-well" />
-      {share > 0 && (
+    <g data-testid="look-meter" data-lit={lit}>
+      {Array.from({ length: count }, (_, at) => (
         <rect
+          key={String(at)}
           x={x}
-          y={height * (1 - share)}
+          y={height - (at + 1) * (METER_CELL + METER_GAP) + METER_GAP}
           width={6}
-          height={height * share}
-          rx={2}
-          className="wavelyne-look-meter-fill"
+          height={METER_CELL}
+          rx={1}
+          className="wavelyne-look-meter-cell"
+          data-lit={at < lit ? 'true' : 'false'}
+          data-hot={at >= count - 2 ? 'true' : 'false'}
         />
-      )}
+      ))}
     </g>
   );
 }
@@ -271,6 +383,7 @@ function BandShapes({
   height,
   pad,
   only,
+  inks,
 }: {
   bands: Readonly<Record<Band, readonly number[]>>;
   from: number;
@@ -284,27 +397,29 @@ function BandShapes({
   pad: number;
   /** ⚠ A card draws the middle band alone. */
   only?: Band;
+  /** The plot's inks ([[PlotInks]]). */
+  inks: string;
 }) {
   return (
     <>
       {BANDS.filter((band) => only === undefined || band === only).map((band) => {
         const window = binsWithin(bands[band], from, to, start, end);
-        const area = bandArea(window.values, window.from, window.to, x, top, height, pad);
-        const line = bandLine(window.values, window.from, window.to, x, top, height, pad);
         return (
-          <g key={band} className="wavelyne-look-band" data-band={band}>
-            {area !== '' && band !== 'high' && (
-              <path d={area} className="wavelyne-look-band-fill" />
-            )}
-            {line !== '' && band !== 'low' && (
-              <path d={line} className="wavelyne-look-band-line" />
-            )}
-          </g>
+          <BandPaths
+            key={band}
+            band={band}
+            area={bandArea(window.values, window.from, window.to, x, top, height, pad)}
+            line={bandLine(window.values, window.from, window.to, x, top, height, pad)}
+            inks={inks}
+          />
         );
       })}
     </>
   );
 }
+
+/** How many bins either side a tail's bin is read with ([[steadied]]). */
+const TAIL_REACH = 3;
 
 /** ⛔⛔ **Wavelyne Reverb's picture** — its walls and its tail, and live, its RT60 and level. */
 export function ReverbPicture({
@@ -327,6 +442,7 @@ export function ReverbPicture({
   readonly testId?: string;
 }) {
   const { t } = useTranslation();
+  const inks = usePlotInks();
   const box = BOX[size];
   const plotW = box.w - box.gutter - box.meter;
   const label = t('look.reverbPicture');
@@ -350,7 +466,14 @@ export function ReverbPicture({
   const height = box.plot;
   const x = (seconds: number) => box.gutter + axis.x(seconds);
   const fine = bothSides(view.fine);
-  const coarse = bothSides(view.coarse);
+  // ⚠ The tail read through a wider window after its peak (`steadied`): the same measurement,
+  // a steadier line. The early window keeps its own bins, a millisecond each.
+  const whole = bothSides(view.coarse);
+  const coarse = {
+    low: steadied(whole.low, TAIL_REACH),
+    mid: steadied(whole.mid, TAIL_REACH),
+    high: steadied(whole.high, TAIL_REACH),
+  };
   const only = size === 'card' ? 'mid' : undefined;
   // ⛔ The plot's top band holds the zones' names, so no word stands on a mark.
   const pad = size === 'face' ? 20 : 4;
@@ -361,9 +484,11 @@ export function ReverbPicture({
       aria-hidden="true"
       data-testid={testId === undefined ? undefined : `${testId}-plot`}
     >
+      <PlotInks inks={inks} top={pad} foot={height} />
       {size === 'face' && (
         <LevelGrid height={height} x0={box.gutter} width={plotW} gutter={box.gutter} pad={pad} />
       )}
+      {size === 'face' && <TimeGrid axis={axis} x0={box.gutter} height={height} />}
       {axis.split !== null && (
         <>
           <rect
@@ -404,6 +529,7 @@ export function ReverbPicture({
             top={top}
             height={height}
             pad={pad}
+            inks={inks}
             {...(only === undefined ? {} : { only })}
           />
         )}
@@ -417,6 +543,7 @@ export function ReverbPicture({
           top={top}
           height={height}
           pad={pad}
+          inks={inks}
           {...(only === undefined ? {} : { only })}
         />
       </g>
@@ -490,6 +617,7 @@ export function DelayPicture({
   readonly testId?: string;
 }) {
   const { t } = useTranslation();
+  const inks = usePlotInks();
   const box = BOX[size];
   const plotW = box.w - box.gutter - box.meter;
   const screen = (children: ReactNode) => (
@@ -526,9 +654,24 @@ export function DelayPicture({
       aria-hidden="true"
       data-testid={testId === undefined ? undefined : `${testId}-plot`}
     >
+      <PlotInks inks={inks} top={0} foot={height} centre={half} />
       {size === 'face' && (
         <LevelGrid height={height} x0={box.gutter} width={plotW} gutter={0} halves />
       )}
+      {/* ⛔ The fall of each side's echoes as a soft wedge of light, under the stems: the
+          feedback's decay as a shape (`fallArea`: the echoes' own tips, nothing invented). */}
+      {[0, 1].map((side) => {
+        const wedge = fallArea(drawn, side, half);
+        return wedge === '' ? null : (
+          <path
+            key={`wedge-${String(side)}`}
+            d={wedge}
+            className="wavelyne-look-fall-fill"
+            fill={`url(#${inks}-${side === 0 ? 'up' : 'down'})`}
+            data-side={side}
+          />
+        );
+      })}
       {beats.map((at, index) => (
         <line
           key={String(index)}
@@ -590,6 +733,17 @@ export function DelayPicture({
                   />
                 );
               })}
+              {/* ⚠ The echo's tip, lit: where it reaches, the brightest point of the stem. */}
+              {size === 'face' && stem.reach > 2 && (
+                <rect
+                  x={stem.x - stemW / 2 - 1}
+                  y={up ? half - stem.reach - 1 : half + stem.reach - 1}
+                  width={stemW + 2}
+                  height={2}
+                  rx={1}
+                  className="wavelyne-look-echo-tip"
+                />
+              )}
             </g>
           );
         })}

@@ -47,10 +47,16 @@ export function timeText(seconds: number): string {
   if (!Number.isFinite(seconds)) return '—';
   if (seconds === 0) return '0';
   if (Math.abs(seconds) < 1) return `${String(Math.round(seconds * 1000))} ms`;
-  const fixed = Number.isInteger(seconds)
-    ? seconds.toFixed(0)
-    : seconds.toFixed(seconds < 10 ? 1 : 0);
-  return `${fixed} s`;
+  // ⚠ As many places as the figure has, to two: a ruler stepping in quarters read 1.25 s as
+  // "1.3 s" and 1.75 s as "1.8 s" — two ticks named for places they do not stand.
+  const places = Number.isInteger(seconds)
+    ? 0
+    : seconds >= 10
+      ? 0
+      : Number.isInteger(Math.round(seconds * 1000) / 100)
+        ? 1
+        : 2;
+  return `${seconds.toFixed(places)} s`;
 }
 
 /** A readout's seconds: three figures, `ms` under a second. */
@@ -183,9 +189,79 @@ export function yOf(db: number, top: number, height: number, pad = 0): number {
 }
 
 /**
- * ⛔ **One band's energy as a filled shape** — each bin at its middle, the foot of the plot
- * closing it. `from` and `to` the seconds the bins span; `x` the axis. Empty when the band never
- * rises above the plot's foot.
+ * ⛔ **A smooth curve through every point** — monotone cubic interpolation (Fritsch–Carlson),
+ * written as the Bézier segments that follow the first point. ⚠ It passes through each measured
+ * point and never rises above or falls below two neighbours between them, so the curve says
+ * nothing the engine's bins do not: the smoothing is of the pen, never of the data.
+ */
+export function smoothThrough(points: readonly Point[]): string {
+  const count = points.length;
+  if (count < 2) return '';
+  const at = (index: number): Point => points[index] ?? { x: 0, y: 0 };
+  const run: number[] = [];
+  const slope: number[] = [];
+  for (let index = 0; index < count - 1; index += 1) {
+    const dx = at(index + 1).x - at(index).x;
+    run.push(dx);
+    slope.push(dx === 0 ? 0 : (at(index + 1).y - at(index).y) / dx);
+  }
+  const rise = (index: number): number => slope[index] ?? 0;
+  // ⚠ Each point's tangent: flat where the curve turns (a peak stays a peak), else the mean.
+  const tangent: number[] = points.map((_, index) => {
+    if (index === 0) return rise(0);
+    if (index === count - 1) return rise(count - 2);
+    return rise(index - 1) * rise(index) <= 0 ? 0 : (rise(index - 1) + rise(index)) / 2;
+  });
+  // ⛔ The limiter that keeps each span monotone: no overshoot between two points.
+  for (let index = 0; index < count - 1; index += 1) {
+    const here = rise(index);
+    if (here === 0) {
+      tangent[index] = 0;
+      tangent[index + 1] = 0;
+      continue;
+    }
+    const first = (tangent[index] ?? 0) / here;
+    const second = (tangent[index + 1] ?? 0) / here;
+    const size = first * first + second * second;
+    if (size > 9) {
+      const scale = 3 / Math.sqrt(size);
+      tangent[index] = scale * first * here;
+      tangent[index + 1] = scale * second * here;
+    }
+  }
+  let out = '';
+  for (let index = 0; index < count - 1; index += 1) {
+    const from = at(index);
+    const to = at(index + 1);
+    const third = (run[index] ?? 0) / 3;
+    const c1 = { x: from.x + third, y: from.y + (tangent[index] ?? 0) * third };
+    const c2 = { x: to.x - third, y: to.y - (tangent[index + 1] ?? 0) * third };
+    out += ` C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${to.x.toFixed(1)} ${to.y.toFixed(1)}`;
+  }
+  return out;
+}
+
+/** A band's bins as points: each bin at its middle, at its level. */
+function binPoints(
+  values: readonly number[],
+  from: number,
+  to: number,
+  x: (seconds: number) => number,
+  top: number,
+  height: number,
+  pad: number,
+): Point[] {
+  const width = (to - from) / values.length;
+  return values.map((db, at) => ({
+    x: x(from + (at + 0.5) * width),
+    y: yOf(db, top, height, pad),
+  }));
+}
+
+/**
+ * ⛔ **One band's energy as a filled shape** — each bin at its middle, a smooth curve through
+ * them ([[smoothThrough]]), the foot of the plot closing it. `from` and `to` the seconds the bins
+ * span; `x` the axis. Empty when the band never rises above the plot's foot.
  */
 export function bandArea(
   values: readonly number[],
@@ -197,16 +273,12 @@ export function bandArea(
   pad = 0,
 ): string {
   if (values.length === 0 || values.every((db) => db <= top - RANGE_DB)) return '';
-  const width = (to - from) / values.length;
-  const points = values.map((db, at) => ({
-    x: x(from + (at + 0.5) * width),
-    y: yOf(db, top, height, pad),
-  }));
+  const points = binPoints(values, from, to, x, top, height, pad);
   const first = points[0];
   const last = points[points.length - 1];
   if (first === undefined || last === undefined) return '';
-  const line = points.map((point) => `L${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
-  return `M${x(from).toFixed(1)} ${height.toFixed(1)} L${x(from).toFixed(1)} ${first.y.toFixed(1)} ${line} L${x(to).toFixed(1)} ${last.y.toFixed(1)} L${x(to).toFixed(1)} ${height.toFixed(1)} Z`;
+  const foot = height.toFixed(1);
+  return `M${x(from).toFixed(1)} ${foot} L${x(from).toFixed(1)} ${first.y.toFixed(1)} L${first.x.toFixed(1)} ${first.y.toFixed(1)}${smoothThrough(points)} L${x(to).toFixed(1)} ${last.y.toFixed(1)} L${x(to).toFixed(1)} ${foot} Z`;
 }
 
 /** The same band as a line along its top, for the stroke over its fill. */
@@ -220,13 +292,46 @@ export function bandLine(
   pad = 0,
 ): string {
   if (values.length === 0 || values.every((db) => db <= top - RANGE_DB)) return '';
-  const width = (to - from) / values.length;
-  return values
-    .map((db, at) => {
-      const px = x(from + (at + 0.5) * width).toFixed(1);
-      return `${at === 0 ? 'M' : 'L'}${px} ${yOf(db, top, height, pad).toFixed(1)}`;
-    })
-    .join(' ');
+  const points = binPoints(values, from, to, x, top, height, pad);
+  const first = points[0];
+  if (first === undefined) return '';
+  return `M${first.x.toFixed(1)} ${first.y.toFixed(1)}${smoothThrough(points)}`;
+}
+
+/**
+ * ⛔ **A decay read through a wider window, after its loudest bin** — each later bin the mean
+ * of itself and `reach` bins either side, in decibels, nearer ones weighted more.
+ *
+ * ▶ A reverb's tail is noise-like: the energy in one short bin wobbles a few decibels around the
+ * decay it is falling along, and how much it wobbles is set by how short the bin is — not by
+ * anything the reverb does. Drawn bin by bin, the line shook. Read through a window `reach` bins
+ * wider it is the same measurement of the same answer, steadier.
+ *
+ * ⚠ **Only after the loudest bin**, so the attack and the peak are drawn exactly as measured:
+ * a wider window there would round the strike off and draw it lower than it is.
+ *
+ * ⛔ **In decibels, because a tail falls along a straight line in decibels.** The mean of the
+ * decibels either side of a bin IS that line at the bin, so a steady fall is drawn exactly where
+ * it was measured. A mean of ENERGIES stands above a falling line (the louder side outweighs the
+ * quieter): it drew a short tail a decibel high — caught by this function's own test.
+ */
+export function steadied(values: readonly number[], reach: number): readonly number[] {
+  if (reach <= 0 || values.length < 3) return values;
+  const peak = values.indexOf(Math.max(...values));
+  return values.map((db, at) => {
+    if (at <= peak) return db;
+    // ⚠ Never reaching back over the peak: the fall is steadied with the fall's own bins.
+    const span = Math.min(reach, at - peak - 1, values.length - 1 - at);
+    if (span <= 0) return db;
+    let sum = 0;
+    let weights = 0;
+    for (let step = -span; step <= span; step += 1) {
+      const weight = span + 1 - Math.abs(step);
+      sum += (values[at + step] ?? db) * weight;
+      weights += weight;
+    }
+    return sum / weights;
+  });
 }
 
 /** The bins of `values` (spanning `from` to `to`) that fall within `start` to `end`, and their own span. */
@@ -266,14 +371,33 @@ export function bothSides(sides: readonly BandsView[]): Readonly<Record<Band, re
  * so the feedback's decay reads as a shape. Empty with fewer than two echoes that reach anywhere.
  */
 export function fallLine(drawn: readonly Stem[], side: number, half: number): string {
-  const tips = drawn
-    .filter((stem) => stem.side === side && stem.reach > 0.5)
-    .sort((a, b) => a.x - b.x)
-    .map((stem) => ({ x: stem.x, y: side === 0 ? half - stem.reach : half + stem.reach }));
+  const tips = fallTips(drawn, side, half);
   if (tips.length < 2) return '';
   return tips
     .map((tip, at) => `${at === 0 ? 'M' : 'L'}${tip.x.toFixed(1)} ${tip.y.toFixed(1)}`)
     .join(' ');
+}
+
+/** A side's echo tips in time order: where each echo reaches. */
+function fallTips(drawn: readonly Stem[], side: number, half: number): Point[] {
+  return drawn
+    .filter((stem) => stem.side === side && stem.reach > 0.5)
+    .sort((a, b) => a.x - b.x)
+    .map((stem) => ({ x: stem.x, y: side === 0 ? half - stem.reach : half + stem.reach }));
+}
+
+/**
+ * ⛔ **The fall of a side's echoes as a shape** — the wedge between its echoes' tips and the
+ * centre line: the feedback's decay as an area, under the stems. ⚠ Only the echoes' own tips:
+ * nothing is drawn before the first echo or after the last, and nothing for fewer than two.
+ */
+export function fallArea(drawn: readonly Stem[], side: number, half: number): string {
+  const tips = fallTips(drawn, side, half);
+  const first = tips[0];
+  const last = tips[tips.length - 1];
+  if (tips.length < 2 || first === undefined || last === undefined) return '';
+  const edge = tips.map((tip) => `L${tip.x.toFixed(1)} ${tip.y.toFixed(1)}`).join(' ');
+  return `M${first.x.toFixed(1)} ${half.toFixed(1)} ${edge} L${last.x.toFixed(1)} ${half.toFixed(1)} Z`;
 }
 
 /** ⛔ **An echo's stem, in its three bands** — each band's share of its height. */
@@ -308,4 +432,25 @@ export function stems(view: TimeView, x: (seconds: number) => number, half: numb
       echo,
     };
   });
+}
+
+/** A meter cell's height and the gap above it, px. */
+export const METER_CELL = 4;
+/** See [[METER_CELL]]. */
+export const METER_GAP = 2;
+
+/** How many cells a meter `height` tall holds, and how many of them `db` lights. */
+export function meterCells(height: number, db: number | null): { count: number; lit: number } {
+  const count = Math.max(1, Math.floor((height + METER_GAP) / (METER_CELL + METER_GAP)));
+  const share = db === null || !Number.isFinite(db) ? 0 : Math.min(1, Math.max(0, (db + 60) / 60));
+  // ⚠ Any sound at all lights the first cell: a quiet tail is not shown as silence.
+  return { count, lit: share <= 0 ? 0 : Math.max(1, Math.round(share * count)) };
+}
+
+/**
+ * ⛔ **Where a card's corner label stands**: the foot, unless the drawing ends there — then the
+ * top. `endY` is where the drawing's last point is; a label over a line reads as neither.
+ */
+export function cornerY(endY: number, height: number): number {
+  return endY > height * 0.55 ? 12 : height - 4;
 }

@@ -26,9 +26,27 @@ import { useTranslation } from 'react-i18next';
 import type { NoteView } from '../../../bindings/NoteView';
 import { pitchName } from '../../../lib/notes';
 
-import { BANDS, bandArea, bandLine, linearAxis, timeText, type Band } from './geometry';
-import { BandLegend, LevelGrid, Ruler, Screen, Waiting } from './Pictures';
-import { BOX, type PictureSize } from './parts';
+import {
+  type Band,
+  bandArea,
+  bandLine,
+  BANDS,
+  cornerY,
+  linearAxis,
+  timeText,
+  yOf,
+} from './geometry';
+import {
+  BandLegend,
+  BandPaths,
+  LevelGrid,
+  PlotInks,
+  Ruler,
+  Screen,
+  TimeGrid,
+  Waiting,
+} from './Pictures';
+import { BOX, usePlotInks, type PictureSize } from './parts';
 
 /** The level a note's picture is drawn against: its own loudest bin. */
 const TOP_DB = 0;
@@ -44,6 +62,7 @@ export function NotePicture({
   readonly testId?: string;
 }) {
   const { t } = useTranslation();
+  const inks = usePlotInks();
   const box = BOX[size];
   const plotW = box.w - box.gutter - box.meter;
   const sounded = view !== null && view.whole.length > 0 && view.spanS > 0;
@@ -91,33 +110,27 @@ export function NotePicture({
       aria-hidden="true"
       data-testid={testId === undefined ? undefined : `${testId}-plot`}
     >
+      <PlotInks inks={inks} top={pad} foot={height} />
       {size === 'face' && (
         <LevelGrid height={height} x0={box.gutter} width={plotW} gutter={box.gutter} pad={pad} />
       )}
+      {size === 'face' && <TimeGrid axis={axis} x0={box.gutter} height={height} />}
       {size === 'face' ? (
         BANDS.map((band) => {
           const drawn = shape(bands[band]);
           return (
-            <g key={band} className="wavelyne-look-band" data-band={band}>
-              {drawn.area !== '' && band !== 'high' && (
-                <path d={drawn.area} className="wavelyne-look-band-fill" />
-              )}
-              {drawn.line !== '' && band !== 'low' && (
-                <path d={drawn.line} className="wavelyne-look-band-line" />
-              )}
-            </g>
+            <BandPaths key={band} band={band} area={drawn.area} line={drawn.line} inks={inks} />
           );
         })
       ) : (
         // ⚠ A card draws the note whole, as one shape: at 236 px three bands are a smudge.
-        <g
-          className="wavelyne-look-band"
-          data-band="mid"
-          data-testid={`${testId ?? 'note'}-whole`}
-        >
-          {whole.area !== '' && <path d={whole.area} className="wavelyne-look-band-fill" />}
-          {whole.line !== '' && <path d={whole.line} className="wavelyne-look-band-line" />}
-        </g>
+        <BandPaths
+          band="mid"
+          area={whole.area}
+          line={whole.line}
+          inks={inks}
+          testId={`${testId ?? 'note'}-whole`}
+        />
       )}
       {released !== null && (
         <g className="wavelyne-look-marker" data-testid={`${testId ?? 'note'}-release`}>
@@ -136,7 +149,13 @@ export function NotePicture({
       )}
       {size === 'face' && <Ruler axis={axis} x0={box.gutter} y={height} width={plotW} />}
       {size === 'card' && (
-        <text x={box.w - 4} y={height - 4} textAnchor="end" className="wavelyne-look-span-text">
+        // ⚠ Clear of the note's own line: a pad still sounding at the end ends high, a pluck low.
+        <text
+          x={box.w - 4}
+          y={cornerY(yOf(view.whole[view.whole.length - 1] ?? TOP_DB, TOP_DB, height, pad), height)}
+          textAnchor="end"
+          className="wavelyne-look-span-text"
+        >
           {timeText(view.spanS)}
         </text>
       )}

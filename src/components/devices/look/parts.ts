@@ -4,6 +4,7 @@
  * factory libraries a card's preset menu lists. ⚠ No JSX: the component files export components.
  */
 
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { FactoryEntry } from '../../../bindings/FactoryEntry';
@@ -137,4 +138,12 @@ export function groupPresets(
     else held.push(entry);
   }
   return [...groups.entries()].map(([tag, members]) => ({ tag, entries: members }));
+}
+
+/**
+ * ⛔ **A plot's own name for its inks** — two pictures on one page (a face and its card, two
+ * devices in a rack) each fill from their own gradients, never one another's.
+ */
+export function usePlotInks(): string {
+  return `look${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 }

@@ -362,6 +362,29 @@
   border-radius: 7px;
 }
 
+/* ⛔ TASK-679C, the owner (2026-11-16: *"i think the spectrum could look a little better …
+   like make it better looking"*): **the display is glass**. A sheen across its top third and a
+   shade gathering at its foot, over everything drawn — the screen reads as a lit window sunk in
+   the chassis, not a flat panel. ⚠ Paint only: it takes no pointer and no room. */
+.wavelyne-look-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-display-label) 9%, transparent) 0%,
+      transparent 30%
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-display-bg) 55%, transparent) 0%,
+      transparent 26%
+    );
+}
+
 .wavelyne-look-screen-bar {
   display: flex;
   align-items: center;
@@ -527,6 +550,12 @@
   stroke-opacity: 0.3;
 }
 
+/* The time grid: a faint line up from each tick the ruler names, so the plot reads as a graph. */
+.wavelyne-look-grid[data-axis='time'] line {
+  stroke-dasharray: none;
+  stroke-opacity: 0.1;
+}
+
 .wavelyne-look-grid-text,
 .wavelyne-look-ruler-text,
 .wavelyne-look-span-text {
@@ -534,6 +563,15 @@
   font-family: var(--font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+/* ⚠ A card's corner label wears the display's own ground as a halo: it stands over a shape's
+   fill and stays read. */
+.wavelyne-look-span-text {
+  paint-order: stroke;
+  stroke: var(--color-display-bg);
+  stroke-linejoin: round;
+  stroke-width: 3px;
 }
 
 .wavelyne-look-zone {
@@ -556,39 +594,93 @@
   text-transform: uppercase;
 }
 
-/* ⛔ The bands: the low a soft fill, the middle filled and lined, the high a dashed line. */
+/* ⛔ **The plot's inks** (`PlotInks`): the family's accent as light — strong where a level is
+   high, gone by the plot's foot. `body` the main shapes; `soft` the low band under them; `up`
+   and `down` a delay's two halves, from its centre line outwards. */
+.wavelyne-look-fade {
+  stop-color: var(--look-accent);
+}
+
+.wavelyne-look-fade[data-at='top'] {
+  stop-opacity: 0.72;
+}
+
+.wavelyne-look-fade[data-at='mid'] {
+  stop-opacity: 0.4;
+}
+
+.wavelyne-look-fade[data-at='foot'] {
+  stop-opacity: 0.1;
+}
+
+.wavelyne-look-fade[data-kind='soft'][data-at='top'] {
+  stop-opacity: 0.36;
+}
+
+.wavelyne-look-fade[data-kind='soft'][data-at='mid'] {
+  stop-opacity: 0.2;
+}
+
+.wavelyne-look-fade[data-kind='soft'][data-at='foot'] {
+  stop-opacity: 0.05;
+}
+
+.wavelyne-look-fade[data-kind='up'][data-at='top'],
+.wavelyne-look-fade[data-kind='down'][data-at='top'] {
+  stop-opacity: 0.2;
+}
+
+.wavelyne-look-fade[data-kind='up'][data-at='mid'],
+.wavelyne-look-fade[data-kind='down'][data-at='mid'] {
+  stop-opacity: 0.08;
+}
+
+.wavelyne-look-fade[data-kind='up'][data-at='foot'],
+.wavelyne-look-fade[data-kind='down'][data-at='foot'] {
+  stop-opacity: 0;
+}
+
+/* ⛔ The bands: the low a soft fill, the middle filled and lined, the high a dotted line — told
+   by shape. ⚠ A fill's colour is its gradient's (the element names it): none is set here. */
 .wavelyne-look-band-fill {
-  fill: var(--look-accent);
-  fill-opacity: 0.3;
+  stroke: none;
 }
 
-.wavelyne-look-band[data-band='low'] .wavelyne-look-band-fill {
-  fill-opacity: 0.16;
-}
-
+/* ⛔ A band's top is a lit line: a tight glow and a wide one, the dark theme's (`--look-glow` is
+   nothing in the light, where an LCD does not glow). */
 .wavelyne-look-band-line {
   fill: none;
   stroke: var(--look-accent);
+  stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 1.75;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--look-accent) var(--look-glow), transparent));
+  stroke-width: 2;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--look-accent) var(--look-glow), transparent))
+    drop-shadow(
+      0 0 7px color-mix(in srgb, var(--look-accent) calc(var(--look-glow) * 0.6), transparent)
+    );
+}
+
+.wavelyne-look-screen[data-size='card'] .wavelyne-look-band-line {
+  stroke-width: 1.5;
 }
 
 .wavelyne-look-band[data-band='high'] .wavelyne-look-band-line {
-  stroke-dasharray: 4 3;
-  stroke-width: 1.25;
+  stroke: color-mix(in srgb, var(--look-accent) 62%, var(--color-display-label));
+  stroke-dasharray: 0.5 4;
+  stroke-width: 1.75;
 }
 
 .wavelyne-look-tap {
   stroke: var(--look-accent);
-  stroke-opacity: 0.85;
-  stroke-width: 1.25;
+  stroke-opacity: 0.5;
+  stroke-width: 1;
 }
 
 .wavelyne-look-tap-head {
   fill: var(--look-accent);
   stroke: var(--look-accent);
   stroke-width: 1.25;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--look-accent) var(--look-glow), transparent));
 }
 
 /* ⚠ The right's walls hollow, the left's filled: the side told by shape, not colour. */
@@ -619,13 +711,19 @@
   stroke-opacity: 0.6;
 }
 
-.wavelyne-look-meter-well {
+/* The meter: a ladder of cells lit from the foot; its top two warn. */
+.wavelyne-look-meter-cell {
   fill: var(--color-display-label);
-  fill-opacity: 0.14;
+  fill-opacity: 0.16;
 }
 
-.wavelyne-look-meter-fill {
+.wavelyne-look-meter-cell[data-lit='true'] {
   fill: var(--color-display-ink);
+  fill-opacity: 1;
+}
+
+.wavelyne-look-meter-cell[data-lit='true'][data-hot='true'] {
+  fill: var(--color-warning);
 }
 
 .wavelyne-look-waiting {
@@ -650,7 +748,21 @@
 
 /* ⛔ An echo's three bands: its root the low, its tip the high — the filter shows as the tip. */
 .wavelyne-look-echo {
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--look-accent) var(--look-glow), transparent));
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--look-accent) var(--look-glow), transparent))
+    drop-shadow(
+      0 0 8px color-mix(in srgb, var(--look-accent) calc(var(--look-glow) * 0.5), transparent)
+    );
+}
+
+/* The echo's tip, lit: where it reaches. */
+.wavelyne-look-echo-tip {
+  fill: color-mix(in srgb, var(--look-accent) 55%, var(--color-display-label));
+}
+
+/* The fall of a side's echoes as a soft wedge of light under the stems (`fallArea`). ⚠ Its
+   colour is its gradient's. */
+.wavelyne-look-fall-fill {
+  stroke: none;
 }
 
 .wavelyne-look-echo-part {
