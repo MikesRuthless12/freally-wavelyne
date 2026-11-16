@@ -4613,6 +4613,11 @@
         "tooManyBands": "Cette courbe a plus de filtres que l'égaliseur n'a de bandes.",
         "tooFewPoints": "Ce fichier a trop peu de points pour être une courbe."
       }
+    },
+    "masterEffects": {
+      "keyLabel": "Tous les effets du master, activés ou désactivés",
+      "badge": "Effets désactivés",
+      "badgeHint": "Le master joue sans ses effets. Un export fait maintenant n'en a pas non plus."
     }
   },
   "op": {

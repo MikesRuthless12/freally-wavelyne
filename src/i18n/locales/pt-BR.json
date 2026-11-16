@@ -4613,6 +4613,11 @@
         "tooManyBands": "Essa curva tem mais filtros do que o equalizador tem bandas.",
         "tooFewPoints": "Esse arquivo tem pontos de menos para ser uma curva."
       }
+    },
+    "masterEffects": {
+      "keyLabel": "Todos os efeitos do master, ligados ou desligados",
+      "badge": "Efeitos desligados",
+      "badgeHint": "O master toca sem os efeitos. Uma exportação feita agora também fica sem eles."
     }
   },
   "op": {

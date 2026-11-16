@@ -227,9 +227,19 @@ impl Projection {
         if let Some(strip) = mixer.get_mut(master) {
             strip.gain_db = project.master_gain_db();
             strip.pan = project.master_pan();
+            // ⛔⛔ **EVERY EFFECT ON THE MASTER, HELD OFF AT ONCE** — TASK-869 (the
+            // owner: *"all effects on off for master"*). ▶ The project's one
+            // switch is READ here, beside the Granular knob and each device's own
+            // switch, and written over neither: back on, the master is exactly
+            // what it was, the device bypassed on purpose still bypassed.
+            let held = project.settings().master_effects_off;
             // ⛔ TASK-423: the master's one knob, Handscore's Granular after the
             // sum. Every other knob of its strip stays where it is: at rest.
-            strip.fx.granular = f64::from(project.master_granular());
+            strip.fx.granular = if held {
+                0.0
+            } else {
+                f64::from(project.master_granular())
+            };
             // ⛔⛔ **THE MASTER'S CHAIN, HEARD** — TASK-420. ▶ The project has
             // carried a master chain (`ProjectField::MasterChain`) since Phase 0,
             // and nothing projected it: a field no render read. *Mix it for me*
@@ -242,11 +252,20 @@ impl Projection {
             strip.chain = chain
                 .devices
                 .iter()
-                .filter(|device| device.enabled && device.domain == Domain::Audio)
+                .filter(|device| !held && device.enabled && device.domain == Domain::Audio)
                 .map(|device| chain_slot(project, device))
                 .collect();
-            strip.device_latency =
-                latency_of(chain.devices.iter().filter(|device| !is_rendered(device)));
+            // ⛔ **Held off, every device keeps its place in the delay** — the
+            // bypass rule (`chain.rs`): a switch that moved the master's latency
+            // would shift the song under the playhead each time it was pressed.
+            // ⚠ A device that is not rendered reports nothing of its own, so its
+            // latency is held here; held off, that is every device.
+            strip.device_latency = latency_of(
+                chain
+                    .devices
+                    .iter()
+                    .filter(|device| held || !is_rendered(device)),
+            );
         }
 
         // ── What a hand is holding, over the project's own (TASK-654) ──────

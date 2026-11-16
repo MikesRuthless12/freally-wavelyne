@@ -4602,6 +4602,11 @@
         "tooManyBands": "Die curve heeft meer filters dan de equalizer banden heeft.",
         "tooFewPoints": "Dat bestand heeft te weinig punten voor een curve."
       }
+    },
+    "masterEffects": {
+      "keyLabel": "Alle mastereffecten aan of uit",
+      "badge": "Effecten uit",
+      "badgeHint": "De master speelt zonder zijn effecten. Een export die je nu maakt heeft ze ook niet."
     }
   },
   "op": {

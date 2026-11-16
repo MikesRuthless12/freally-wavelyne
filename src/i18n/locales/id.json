@@ -4591,6 +4591,11 @@
         "tooManyBands": "Kurva itu memiliki lebih banyak filter daripada pita equalizer.",
         "tooFewPoints": "File itu memiliki terlalu sedikit titik untuk sebuah kurva."
       }
+    },
+    "masterEffects": {
+      "keyLabel": "Semua efek master, nyala atau mati",
+      "badge": "Efek mati",
+      "badgeHint": "Master diputar tanpa efeknya. Ekspor yang dibuat sekarang juga tanpa efek."
     }
   },
   "op": {

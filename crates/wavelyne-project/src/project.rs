@@ -549,6 +549,25 @@ pub struct ProjectSettings {
     /// view — every strip as it was drawn before there was a choice.
     #[serde(default)]
     pub mixer_view: String,
+    /// ⛔⛔ **EVERY EFFECT ON THE MASTER, HELD OFF AT ONCE** — TASK-869 (the
+    /// owner, 2026-11-14: *"all effects on off for master"*).
+    ///
+    /// ▶ While this is set the master plays without its chain and with its
+    /// Granular at rest: the mix as it reaches the master, and nothing after.
+    ///
+    /// ⛔ **It never touches a device's own switch, nor the Granular knob.** Both
+    /// are READ beside this flag where the mixer is projected
+    /// (`wavelyne_app::mixer`), so switching the effects back on returns
+    /// exactly what was on, the device the producer had bypassed on purpose
+    /// still bypassed — the rule a device group's one switch keeps
+    /// ([`crate::track::DeviceGroup::enabled`]).
+    ///
+    /// ⚠ **Named for the unusual state**, so the default is `false` and a
+    /// `.wavelyne` written before there was a key opens with every effect
+    /// playing, as it was saved. ⚠ It IS the mix: a bounce hears the master as
+    /// this leaves it, which is why the strip says so in words while it holds.
+    #[serde(default)]
+    pub master_effects_off: bool,
 }
 
 /// ⛔ **The mixer's views, as their tokens** (TASK-866): every control of every

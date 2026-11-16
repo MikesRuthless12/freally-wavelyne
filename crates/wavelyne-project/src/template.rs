@@ -154,6 +154,8 @@ impl Template {
                 seed: 0,
                 // ⚠ TASK-866: every strip whole, as the mixer has always opened.
                 mixer_view: "full".to_owned(),
+                // ⚠ TASK-869: the master's effects play.
+                master_effects_off: false,
             },
             tracks: vec![
                 plain(TrackKind::Audio, "Vocal", 0x00C8_5A5A),
@@ -532,6 +534,8 @@ mod tests {
             seed: 0xDEAD_BEEF,
             // ⚠ TASK-866: the view that is not the default, so it is carried.
             mixer_view: "simple".to_owned(),
+            // ⚠ TASK-869: held off, which is not the default, so it is carried.
+            master_effects_off: true,
         };
         template.master_chain = DeviceChain {
             devices: vec![crate::track::Device {

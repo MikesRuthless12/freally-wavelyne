@@ -4591,6 +4591,11 @@
         "tooManyBands": "该曲线的滤波器多于均衡器的频段。",
         "tooFewPoints": "该文件的点太少，不足以成为曲线。"
       }
+    },
+    "masterEffects": {
+      "keyLabel": "主输出的全部效果开或关",
+      "badge": "效果已关闭",
+      "badgeHint": "主输出不带效果播放。现在导出的文件也不带效果。"
     }
   },
   "op": {

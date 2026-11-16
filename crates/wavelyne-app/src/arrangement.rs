@@ -766,6 +766,14 @@ pub enum ArrangementEdit {
         /// The view, as its token: one of `wavelyne_project::project::MIXER_VIEWS`.
         view: String,
     },
+    /// ⛔⛔ **EVERY EFFECT ON THE MASTER, OFF OR ON AT ONCE** — TASK-869 (the
+    /// owner, 2026-11-14: *"all effects on off for master"*). The project's own
+    /// setting (`ProjectSettings::master_effects_off`): one settings write, so
+    /// one undo press, and no device's own switch is written.
+    SetMasterEffects {
+        /// Whether the master's effects play.
+        on: bool,
+    },
 }
 
 /// Where one clip lands.
@@ -1100,6 +1108,10 @@ pub fn gesture(
                 ..project.settings().clone()
             }))
         }
+        ArrangementEdit::SetMasterEffects { on } => Ok(ops::set_settings(ProjectSettings {
+            master_effects_off: !*on,
+            ..project.settings().clone()
+        })),
     }
 }
 
@@ -1708,6 +1720,72 @@ mod tests {
 
     /// ⛔ **Only a view the mixer has is kept**: a token nothing reads would be saved
     /// into the project for good, and a command can arrive from anywhere.
+    /// ⛔⛔ TASK-869: **the master's effects, off and on, is ONE setting and one
+    /// undo press** — and it writes no device's own switch and not the knob.
+    #[test]
+    fn the_masters_effects_are_held_by_one_setting_one_undo_press() {
+        let mut session = crate::session::Session::new(
+            wavelyne_project::id::AuthorId::new(),
+            &wavelyne_project::template::Template::factory(),
+            0,
+            None,
+        );
+        assert!(
+            !session.project().settings().master_effects_off,
+            "a new project plays its master's effects"
+        );
+        let before = session.project().settings().clone();
+        let chain = session.project().master_chain().clone();
+        let granular = session.project().master_granular();
+
+        let off = gesture(
+            session.project(),
+            &ArrangementEdit::SetMasterEffects { on: false },
+        )
+        .expect("the master's effects can be held off");
+        session.commit(off, 10).expect("it lands");
+        assert!(session.project().settings().master_effects_off);
+        assert_eq!(
+            ProjectSettings {
+                master_effects_off: false,
+                ..session.project().settings().clone()
+            },
+            before,
+            "⛔ holding the effects off moved another setting"
+        );
+        assert_eq!(
+            session.project().master_chain(),
+            &chain,
+            "⛔ the switch wrote the chain: a device's own switch is its own"
+        );
+        assert!(
+            (session.project().master_granular() - granular).abs() < f32::EPSILON,
+            "⛔ the switch wrote the Granular knob"
+        );
+
+        session.undo(11).expect("one undo");
+        assert_eq!(
+            session.project().settings(),
+            &before,
+            "⛔ one undo press did not bring the effects back"
+        );
+
+        // ⚠ And back on is the same door.
+        let off = gesture(
+            session.project(),
+            &ArrangementEdit::SetMasterEffects { on: false },
+        )
+        .expect("held off");
+        session.commit(off, 12).expect("it lands");
+        let on = gesture(
+            session.project(),
+            &ArrangementEdit::SetMasterEffects { on: true },
+        )
+        .expect("brought back");
+        session.commit(on, 13).expect("it lands");
+        assert_eq!(session.project().settings(), &before);
+    }
+
     #[test]
     fn a_mixer_view_the_mixer_does_not_have_is_refused() {
         let (project, _, _, _) = session();

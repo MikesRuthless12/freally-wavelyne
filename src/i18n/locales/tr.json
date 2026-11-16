@@ -4602,6 +4602,11 @@
         "tooManyBands": "O eğride ekolayzırın bantlarından daha fazla filtre var.",
         "tooFewPoints": "O dosyada eğri için çok az nokta var."
       }
+    },
+    "masterEffects": {
+      "keyLabel": "Tüm master efektleri açık veya kapalı",
+      "badge": "Efektler kapalı",
+      "badgeHint": "Master efektleri olmadan çalıyor. Şimdi yapılan bir dışa aktarımda da efekt olmaz."
     }
   },
   "op": {

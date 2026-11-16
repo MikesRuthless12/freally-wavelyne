@@ -567,3 +567,178 @@ fn a_bounce_hears_a_knob_move_between_two_beats() {
         "⛔⛔ a heat throw between two beats did not reach the export: {moved}"
     );
 }
+
+// ── TASK-869: every effect on the master, off or on at once ─────────────────────────────
+
+/// Wavelyne Utility for the master's chain, its Gain at `gain_db`.
+fn utility(gain_db: f64, enabled: bool) -> Device {
+    let mut params = wavelyne_app::panel::defaults_of("utility");
+    params[0] = gain_db;
+    Device {
+        id: wavelyne_project::id::DeviceId::new(),
+        kind: DeviceKind::Stock {
+            type_id: "utility".to_owned(),
+        },
+        domain: Domain::Audio,
+        enabled,
+        params,
+        group: None,
+        preset_name: None,
+        state: Vec::new(),
+        latency_samples: 0,
+        samples: Vec::new(),
+    }
+}
+
+/// The project's settings with the master's effects held off, or playing.
+fn master_effects(project: &Project, off: bool) -> wavelyne_project::project::ProjectSettings {
+    wavelyne_project::project::ProjectSettings {
+        master_effects_off: off,
+        ..project.settings().clone()
+    }
+}
+
+/// A song whose master has a chain (one device on, one bypassed on purpose, `late` frames
+/// late) and Granular up.
+fn a_mastered_song(late: u32) -> (Project, Device, Device) {
+    let (mut project, _) = a_song();
+    let playing = utility(-9.0, true);
+    let mut bypassed = utility(12.0, false);
+    bypassed.latency_samples = late;
+    commit(
+        &mut project,
+        ops::set_master_chain(wavelyne_project::track::DeviceChain {
+            devices: vec![playing.clone(), bypassed.clone()],
+        }),
+        20,
+    );
+    commit(&mut project, ops::set_master_granular(0.4), 21);
+    (project, playing, bypassed)
+}
+
+/// ⛔⛔ **THE ONE SWITCH IS READ, AND WRITES NOTHING OVER** — the owner's *"all
+/// effects on off for master"*. Held off, the master's strip has no chain and
+/// its Granular at rest; back on, it is exactly what it was, the device
+/// bypassed on purpose still bypassed.
+#[test]
+fn the_masters_one_switch_holds_its_chain_and_its_granular_and_writes_neither() {
+    // ⚠ A device that is late, so its place in the delay can be watched.
+    let (mut project, playing, bypassed) = a_mastered_song(96);
+    let chain_before = project.master_chain().clone();
+
+    // Playing: the one enabled device, Granular up, the bypassed device's delay held.
+    let (mixer, _) = wired(&project);
+    let Some(master) = mixer.get(mixer.master()) else {
+        panic!("no master");
+    };
+    assert_eq!(master.chain.len(), 1, "the enabled device alone plays");
+    assert!((master.fx.granular - f64::from(0.4_f32)).abs() < 1e-9);
+    assert_eq!(master.device_latency, bypassed.latency_samples);
+
+    // ⛔ Held off: nothing of the master's plays, and every device keeps its place in the delay.
+    let off = master_effects(&project, true);
+    commit(&mut project, ops::set_settings(off), 22);
+    let (mixer, projection) = wired(&project);
+    let Some(master) = mixer.get(mixer.master()) else {
+        panic!("no master");
+    };
+    assert!(
+        master.chain.is_empty(),
+        "⛔ a master device played while held off"
+    );
+    assert!(
+        master.fx.granular.abs() < f64::EPSILON,
+        "⛔ the master's Granular played while held off"
+    );
+    assert_eq!(
+        master.device_latency,
+        playing.latency_samples + bypassed.latency_samples,
+        "⛔ a held device lost its place in the delay"
+    );
+    // ⛔ Neither was written: the chain and the knob are what the producer left.
+    assert_eq!(project.master_chain(), &chain_before);
+    assert!((project.master_granular() - 0.4).abs() < f32::EPSILON);
+    // ⚠ And the page still shows the knob where it stands, to turn it meanwhile.
+    let state = projection.state(&project, &mixer, 8);
+    let shown = state
+        .strips
+        .iter()
+        .find(|strip| strip.kind == "master")
+        .and_then(|strip| strip.fx.as_ref())
+        .map(|fx| fx.granular);
+    assert_eq!(shown, Some(0.4));
+
+    // ⛔ Back on: exactly what was on, the bypassed device still bypassed.
+    let on = master_effects(&project, false);
+    commit(&mut project, ops::set_settings(on), 23);
+    let (mixer, _) = wired(&project);
+    let Some(master) = mixer.get(mixer.master()) else {
+        panic!("no master");
+    };
+    assert_eq!(master.chain.len(), 1);
+    assert!((master.fx.granular - f64::from(0.4_f32)).abs() < 1e-9);
+    assert_eq!(project.master_chain(), &chain_before);
+}
+
+/// ⛔⛔ **HELD OFF, THE MASTER IS THE MIX WITHOUT ITS EFFECTS — IN AN EXPORT TOO.**
+/// Rendered by the bounce's own path: the song with its master's effects held
+/// off is, to the bit, the song whose master has no chain and no Granular; and
+/// it is not the mastered song. Back on, it is the mastered song again.
+///
+/// ⚠ The master's devices here are not late. A bounce drops its latency from
+/// the front, so a late one lines up too; but it renders that much further, its
+/// last block is longer, and the engine closes a block that runs past the
+/// song's end with a fade. That is every late export's ending, not this
+/// switch's, and the held delay itself is the projection's test above.
+#[test]
+fn held_off_the_master_renders_as_the_mix_without_its_chain() -> Result<(), BounceError> {
+    let (mut project, _, _) = a_mastered_song(0);
+    let mastered = mix(&project, 0)?;
+
+    let off = master_effects(&project, true);
+    commit(&mut project, ops::set_settings(off), 22);
+    let held = mix(&project, 0)?;
+
+    // The same song with nothing on its master at all.
+    let (bare_project, _) = a_song();
+    let bare = mix(&bare_project, 0)?;
+
+    assert!(
+        energy(&bare) > 1e-3,
+        "the song is silent, so nothing here proves anything"
+    );
+    let moved: f64 = mastered
+        .iter()
+        .zip(&bare)
+        .map(|(a, b)| f64::from(a - b).abs())
+        .sum();
+    assert!(
+        moved > 1e-2,
+        "the master's effects change nothing, so holding them off proves nothing: {moved}"
+    );
+
+    assert_eq!(held.len(), bare.len());
+    let differing = held
+        .iter()
+        .zip(&bare)
+        .filter(|(a, b)| a.to_bits() != b.to_bits())
+        .count();
+    assert_eq!(
+        differing, 0,
+        "⛔ held off, the master is not the mix without its effects"
+    );
+
+    // ⛔ And back on, the mastered song to the bit: nothing was lost by holding.
+    let on = master_effects(&project, false);
+    commit(&mut project, ops::set_settings(on), 23);
+    let again = mix(&project, 0)?;
+    assert_eq!(again.len(), mastered.len());
+    assert!(
+        again
+            .iter()
+            .zip(&mastered)
+            .all(|(a, b)| a.to_bits() == b.to_bits()),
+        "⛔ brought back, the master is not what it was"
+    );
+    Ok(())
+}

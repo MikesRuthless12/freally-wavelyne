@@ -4591,6 +4591,11 @@
         "tooManyBands": "Đường cong đó có nhiều bộ lọc hơn số dải của bộ cân bằng.",
         "tooFewPoints": "Tệp đó có quá ít điểm để là một đường cong."
       }
+    },
+    "masterEffects": {
+      "keyLabel": "Bật hoặc tắt mọi hiệu ứng của master",
+      "badge": "Hiệu ứng tắt",
+      "badgeHint": "Master phát mà không có hiệu ứng. Bản xuất lúc này cũng không có hiệu ứng."
     }
   },
   "op": {

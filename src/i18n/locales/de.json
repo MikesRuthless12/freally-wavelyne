@@ -4602,6 +4602,11 @@
         "tooManyBands": "Diese Kurve hat mehr Filter, als der Equalizer Bänder hat.",
         "tooFewPoints": "Diese Datei hat zu wenige Punkte für eine Kurve."
       }
+    },
+    "masterEffects": {
+      "keyLabel": "Alle Master-Effekte ein oder aus",
+      "badge": "Effekte aus",
+      "badgeHint": "Der Master spielt ohne seine Effekte. Ein Export hat jetzt auch keine."
     }
   },
   "op": {

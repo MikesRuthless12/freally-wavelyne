@@ -86,6 +86,7 @@ function seed(over: Partial<ArrangementView> = {}): void {
           scale: { root: 0, kind: 'major' },
           seed: 0,
           mixerView: 'full',
+          masterEffectsOff: false,
         },
         ...over,
       }),

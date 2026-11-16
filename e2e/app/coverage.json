@@ -1825,6 +1825,12 @@
       "tasks": ["TASK-021"]
     },
     {
+      "id": "shell.modal-blur",
+      "name": "A dialog blurs the app behind it (the owner, 2026-08-29: when any modal shows over the DAW, the background parts of the DAW should be blurred and only that modal should be visible): the scrim's blur and the glass's own are in the BUILT stylesheet, where the release build's minifier had dropped them (found and fixed with TASK-868); reduced motion still turns the scrim's blur off",
+      "specs": [],
+      "tasks": ["TASK-868"]
+    },
+    {
       "id": "shell.themes",
       "name": "Light, dark and System",
       "specs": [],
@@ -3077,6 +3083,12 @@
       "name": "Headphone correction on the master (TASK-868, the owner's on master, a headphones toggle for picking the headphones you own): a Headphones key on the master strip, lit while a correction plays, with a badge that says it is on the monitoring path only; its dialog lists the models a curve is published for (names only, nothing measured is bundled), finds one by its words, and asks before the first download in words that say what is fetched and that nothing about the producer is sent; allowed, the picked model's curve is fetched once from the open AutoEq project through the one door (HTTPS, one pinned host and commit); a curve file of the producer's own (the published text, or a frequency/gain list fitted to the equaliser's bands) loads with no network; the curve is Wavelyne EQ's own bands, zero latency or linear phase; what is heard is corrected and an export, a bounce or a stem never is; a malformed file is refused with its line",
       "specs": [],
       "tasks": ["TASK-868"]
+    },
+    {
+      "id": "mixer.all-effects-toggle",
+      "name": "Every effect on the master, off or on at once (TASK-869, the owner's all effects on off for master): an FX key on the master strip, lit while the master's effects play; pressed, its whole chain and its Granular are held off at once and a badge beside the unlit key says so in words; pressed again they are back exactly as they were, a device bypassed on purpose still bypassed; no device's own switch and not the Granular knob is written; one undo press; the master's Granular knob is drawn at rest while held and still turns; Mix it for me brings the effects back on when it lands",
+      "specs": [],
+      "tasks": ["TASK-869"]
     },
     {
       "id": "mixsir.pair",

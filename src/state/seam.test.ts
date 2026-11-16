@@ -91,6 +91,7 @@ function view(name: string): ArrangementView {
       scaleLock: false,
       seed: 0,
       mixerView: 'full',
+      masterEffectsOff: false,
     },
     lengthSeconds: 20,
   });

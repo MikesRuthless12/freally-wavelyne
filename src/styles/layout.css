@@ -594,6 +594,31 @@
   text-align: center;
 }
 
+/* ⛔ TASK-869: the master's effects key, under the Headphones key. */
+.wavelyne-strip-effects {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ⚠ Words, never colour alone: held off is the mix, and an export hears it. */
+.wavelyne-strip-effects-badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-text-2);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* The master's Granular while its effects are held off: at rest, and it still turns. */
+.wavelyne-strip[data-effects='off'] .wavelyne-strip-fx {
+  opacity: 0.45;
+}
+
 /* Its dialog: the models on one side, what is playing and the choices beside. */
 .wavelyne-headphones-dialog {
   width: min(760px, 100%);

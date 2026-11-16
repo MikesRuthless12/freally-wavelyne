@@ -50,6 +50,7 @@ import {
   setPan,
   setStripFx,
 } from '../../state/mixer';
+import { useMasterEffectsOff } from '../../state/masterEffects';
 import { useMeterReduction } from '../../state/meters';
 import { useMixerView } from '../../state/mixerView';
 import { usePreferences } from '../../state/preferences';
@@ -61,6 +62,7 @@ import { VuMeter } from '../controls/VuMeter';
 import { REDUCTION_REACH_DB } from '../devices/liveReadings';
 
 import { HeadphonesKey } from './HeadphonesKey';
+import { MasterEffectsKey } from './MasterEffectsKey';
 import { MeterBar } from './MeterBar';
 // ⛔ CRB6: the pan's typed editor reads `50` as R50 — see `pan.ts`.
 import { formatGain, formatPan, PAN_TYPED } from './pan';
@@ -113,6 +115,8 @@ export function ChannelStripView({
   // not when anything else in the project does.
   const simple = useMixerView() === 'simple';
   const isMaster = strip.kind === 'master';
+  // ⛔ TASK-869: whether the project holds the master's effects off.
+  const effectsOff = useMasterEffectsOff();
   const track = strip.trackId;
   const selected = useMixer((state) => state.selected) === track && track !== null;
   const [renaming, setRenaming] = useState(false);
@@ -189,6 +193,9 @@ export function ChannelStripView({
     <section
       className="wavelyne-strip"
       data-kind={strip.kind}
+      // ⛔ TASK-869: the master while its effects are held off, so its Granular
+      // knob can be drawn at rest. The knob keeps its value and still turns.
+      data-effects={isMaster && effectsOff ? 'off' : undefined}
       // ⛔ Dimmed by the engine's answer, not by `mute`. See the module comment.
       data-audible={strip.audible}
       // ⛔ **Selected** — owner's requirement, TASK-045C. The same selection the
@@ -282,6 +289,13 @@ export function ChannelStripView({
           export carries it. In both views: a correction that is on must never
           be out of sight. */}
       {isMaster && <HeadphonesKey />}
+
+      {/* ⛔⛔ TASK-869: **the master's effects key** — the owner's *"all effects
+          on off for master"*. Lit, the master's chain and its Granular play;
+          pressed, every one is held off at once, and no device's own switch is
+          written. In both views: held off is the mix, so it is never out of
+          sight. */}
+      {isMaster && <MasterEffectsKey />}
 
       {/* ⛔⛔ TASK-865: **the VU meter, over the strip** — a console's meter
           bridge (the owner, 2026-11-15: *"they need to look "Ultra-realistic""*).

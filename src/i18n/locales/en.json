@@ -4602,6 +4602,11 @@
         "tooManyBands": "That curve has more filters than the equaliser has bands.",
         "tooFewPoints": "That file has too few points to be a curve."
       }
+    },
+    "masterEffects": {
+      "keyLabel": "All master effects on or off",
+      "badge": "Effects off",
+      "badgeHint": "The master plays without its effects. An export made now has none either."
     }
   },
   "op": {
