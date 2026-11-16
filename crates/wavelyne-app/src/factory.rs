@@ -15,7 +15,7 @@ use wavelyne_dsp::registry;
 use wavelyne_project::chain;
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::ops::Gesture;
-use wavelyne_project::track::{DeviceKind, Track};
+use wavelyne_project::track::{Device, DeviceKind, Track};
 
 use crate::plugins::device_in;
 
@@ -84,6 +84,68 @@ pub(crate) fn preset_at(library: &str, index: usize) -> Result<&'static FactoryP
         .ok_or_else(|| "there is no such preset".to_owned())
 }
 
+/// ⛔⛔ **THE FACTORY PRESET A DEVICE WEARS, AND WHETHER IT WAS MOVED SINCE** — TASK-679C (the
+/// owner's note on the look's samples, 2026-11-15: *the preset mark is not saved with the
+/// project*).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct WornPreset {
+    /// The preset's name, as its library has it.
+    pub name: String,
+    /// ⛔ Whether the device no longer reads as the preset set it: a control moved, or its data
+    /// redrawn.
+    pub edited: bool,
+}
+
+/// ⛔⛔ **What `device` wears** — the preset of its own factory library its
+/// `Device::preset_name` names, or `None` (no name, a hosted plugin, or a name its library has
+/// not: an instrument's variant, a preset of another build).
+///
+/// ▶ The mark was the window's memory: a project opened again showed no preset on any device.
+/// The NAME is the project's now ([`apply_preset`] writes it in the preset's own edit), and
+/// *edited* needs no memory at all: it is whether the device's controls, and its data where the
+/// library carries data, still equal what that preset sets — asked of the device as it stands,
+/// so an undo, a recipe or a peer's edit all answer truly.
+///
+/// ⚠ What a preset leaves alone on a device (a pair's own controls, a Lo-Fi's locked modules) is
+/// left out of the comparison the same way it is left out of the load.
+#[must_use]
+pub fn worn(device: &Device) -> Option<WornPreset> {
+    let DeviceKind::Stock { type_id } = &device.kind else {
+        return None;
+    };
+    let type_id = type_id.as_str();
+    let name = device.preset_name.as_deref()?;
+    let preset = factory::library(type_id)?
+        .presets
+        .iter()
+        .find(|preset| preset.name == name)?;
+    let spec = registry::find(type_id)?;
+    let mut values = values_for(preset, type_id).ok()?;
+    crate::pair::hold_for_preset(device, &mut values);
+    crate::m13cview::hold_locked_modules(device, &mut values);
+    let same_controls = values.iter().enumerate().all(|(at, value)| {
+        // ⚠ A short list (an older project) reads its defaults past the end.
+        let held = device
+            .params
+            .get(at)
+            .copied()
+            .unwrap_or_else(|| spec.params.get(at).map_or(*value, |param| param.default));
+        held.to_bits() == value.to_bits()
+    });
+    let same_data = !carries_data(type_id)
+        || preset
+            .parts
+            .iter()
+            .find(|part| part.type_id == type_id)
+            .map_or(device.state.is_empty(), |part| part.state == device.state);
+    Some(WornPreset {
+        name: name.to_owned(),
+        edited: !(same_controls && same_data),
+    })
+}
+
 /// ⛔ **A device's factory preset — one undo step.** ⚠ Whatever a preset must leave alone on a
 /// pair's device stays where the pair has it ([`crate::pair::hold_for_preset`]); a Sub's own
 /// crossover is the preset's, and `pair::follow` carries it to the Sub's Widths as the same
@@ -103,7 +165,10 @@ pub fn apply_preset(track: &Track, device: DeviceId, index: usize) -> Result<Ges
     crate::pair::hold_for_preset(held, &mut values);
     // ⛔ And a Lo-Fi's locked modules keep their controls: a lock is a promise about loading.
     crate::m13cview::hold_locked_modules(held, &mut values);
-    let mut gesture = chain::set_params(track, device, values)
+    // ⛔ TASK-679C: **the preset is worn by name, in the project** ([`worn`]) — its controls and
+    // its name in the one edit of its track, so one undo takes the sound and the name back
+    // together.
+    let mut gesture = chain::set_preset(track, device, values, Some(preset.name.clone()))
         .ok_or_else(|| "that device is not on this track".to_owned())?;
     // ⛔ TASK-673: a library whose presets carry device data (a synth's matrix, racks,
     // patterns) puts the preset's data on too — or clears what the last one left, so a preset
@@ -193,5 +258,93 @@ mod tests {
         assert_eq!(edits.len(), 2, "its controls and its data, one gesture");
         assert!(carries_data("wavetable"));
         assert!(!carries_data("sub"));
+    }
+
+    /// ⛔⛔ **A FACTORY PRESET IS WORN IN THE PROJECT, AND SAYS WHEN IT WAS EDITED** — TASK-679C,
+    /// the owner's note on the look's samples: the mark was the window's memory, so a project
+    /// opened again showed no preset on any device. The name is written with the preset (one
+    /// operation, one undo step), and *edited* is read from the device as it stands.
+    #[test]
+    fn a_factory_preset_is_worn_in_the_project_and_says_when_it_was_edited() {
+        use wavelyne_project::id::AuthorId;
+        use wavelyne_project::ops;
+        use wavelyne_project::Project;
+
+        let mut project = Project::new(AuthorId::nil(), "Worn", 0);
+        let track = Track::new(TrackKind::Audio, "Vocal");
+        let track_id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("valid")
+            .expect("changed");
+        let device = stock_device("reverb").expect("on the roster");
+        let id = device.id;
+        let added =
+            chain::add_device(project.track(track_id).expect("there"), device, 0).expect("added");
+        project.commit(added, 2).expect("valid").expect("changed");
+        let held = |project: &Project| -> Device {
+            project.track(track_id).expect("there").chain.devices[0].clone()
+        };
+        assert_eq!(worn(&held(&project)), None, "a new device wears nothing");
+
+        let operations = project.log().len();
+        let preset =
+            apply_preset(project.track(track_id).expect("there"), id, 3).expect("a preset");
+        project.commit(preset, 3).expect("valid").expect("changed");
+        assert_eq!(
+            project.log().len(),
+            operations + 1,
+            "one operation: one undo step"
+        );
+        let name = factory::library("reverb").expect("its library").presets[3]
+            .name
+            .clone();
+        assert_eq!(held(&project).preset_name.as_deref(), Some(name.as_str()));
+        let unchanged = WornPreset {
+            name: name.clone(),
+            edited: false,
+        };
+        assert_eq!(worn(&held(&project)), Some(unchanged.clone()));
+
+        // ⛔ A control moved: the same preset, edited. Moved back: unchanged again.
+        let mix = registry::find("reverb")
+            .expect("on the roster")
+            .index_of("mix")
+            .expect("a Mix");
+        let set = held(&project).params[mix];
+        let moved = chain::set_param(project.track(track_id).expect("there"), id, mix, set + 1.0)
+            .expect("a knob");
+        project.commit(moved, 4).expect("valid").expect("changed");
+        assert_eq!(
+            worn(&held(&project)),
+            Some(WornPreset {
+                name: name.clone(),
+                edited: true,
+            })
+        );
+        // ⛔⛔ **Saved and opened again, the project still says it** — the note itself: the file
+        // carries the name, and *edited* is read from the device the file holds.
+        let file = wavelyne_project::file::manifest::write(&project, &serde_json::Map::new());
+        let opened = wavelyne_project::file::manifest::read(&file)
+            .expect("its own file")
+            .project;
+        assert_eq!(
+            worn(&held(&opened)),
+            Some(WornPreset {
+                name: name.clone(),
+                edited: true,
+            }),
+            "a project opened again"
+        );
+        let back = chain::set_param(project.track(track_id).expect("there"), id, mix, set)
+            .expect("a knob");
+        project.commit(back, 5).expect("valid").expect("changed");
+        assert_eq!(worn(&held(&project)), Some(unchanged));
+
+        // ⚠ A name its library has not (an instrument's variant, another build's preset) is
+        // worn by nothing here; a hosted plugin wears nothing.
+        let mut stranger = held(&project);
+        stranger.preset_name = Some("No Such Preset".to_owned());
+        assert_eq!(worn(&stranger), None);
     }
 }

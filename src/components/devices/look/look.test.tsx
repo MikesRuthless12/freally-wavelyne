@@ -17,12 +17,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../../i18n';
 
 import type { DeviceCard } from '../../../bindings/DeviceCard';
+import type { DevicePanelView } from '../../../bindings/DevicePanelView';
 import type { PanelParam } from '../../../bindings/PanelParam';
+import type { ParamChanged } from '../../../bindings/ParamChanged';
 import type { TimeView } from '../../../bindings/TimeView';
 import { callBackend, callBackendResult } from '../../../lib/backend';
 import { PLUGIN_DRAG_GROUP } from '../../../lib/pointerDrag';
 import { resetFaces } from '../../../state/faces';
 import { usePanels } from '../../../state/panels';
+import { landParamChanged, resetPluginsForTest, useRack } from '../../../state/plugins';
 import { stripComments } from '../../../styles/tokens.parse';
 import { DeviceCardView } from '../DeviceCard';
 import { valueFromTravel } from '../taper';
@@ -41,7 +44,7 @@ import {
 import fixture from './look.fixture.json';
 import { DELAY, LOOKS, REVERB, placedIds, sectionIds, unitIds } from './layouts';
 import { DELAY_READINGS, filterPresets, forgetLibraries, groupPresets } from './parts';
-import { forgetPresetMarks } from './presetMark';
+import { forgetPresetRefusals } from './presetMark';
 import { LOOK_FACES } from './registry';
 import { DelayPicture, ReverbPicture } from './Pictures';
 
@@ -84,7 +87,11 @@ beforeEach(() => {
     Promise.resolve(answers[command] as never),
   );
   forgetLibraries();
-  forgetPresetMarks();
+  forgetPresetRefusals();
+  // ⚠ The preset mark is the project's record, read from the rack's store: each test starts
+  // with no rack and no open panel.
+  resetPluginsForTest();
+  useRack.setState({ panel: undefined, panelFor: undefined });
 });
 
 afterEach(() => {
@@ -96,6 +103,35 @@ async function settle() {
   await act(async () => {
     for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
   });
+}
+
+/**
+ * `device`'s open panel as the backend answers it, wearing `preset` or nothing — what a control's
+ * move, a preset put on and a project opened all carry (`DevicePanelView.preset`).
+ */
+function panelOf(device: Device, preset?: { name: string; edited: boolean }): DevicePanelView {
+  return {
+    id: DEVICE,
+    typeId: device,
+    name: device === 'reverb' ? 'Wavelyne Reverb' : 'Wavelyne Delay',
+    whatItIs: 'a look device',
+    latencySamples: 0,
+    latencyMs: 0,
+    params: controls(device),
+    face: { visual: 'none', width: 'normal', headline: 3 },
+    curve: [],
+    transfer: [],
+    reductionDb: null,
+    correlation: null,
+    movedNotes: null,
+    voiceOverflow: null,
+    ...(preset === undefined ? {} : { preset }),
+  };
+}
+
+/** What a write to `device` answers: the seam, and its panel wearing `preset`. */
+function changed(device: Device, preset?: { name: string; edited: boolean }): ParamChanged {
+  return { seam: {} as ParamChanged['seam'], panel: panelOf(device, preset) };
 }
 
 function face(device: Device, params = controls(device), onParam = vi.fn()) {
@@ -562,6 +598,27 @@ function showCard(card: DeviceCard, onParam = vi.fn(), track: string | null = TR
   return onParam;
 }
 
+/** ⛔ The card with id `id` drawn from the rack's store, as `DeviceRack` draws it. */
+function RackCard({ id }: { readonly id: string }) {
+  const card = useRack((state) => state.view.cards.find((each) => each.id === id));
+  if (card === undefined) return null;
+  return (
+    <DeviceCardView
+      card={card}
+      index={0}
+      reorder={{ group: PLUGIN_DRAG_GROUP }}
+      dragging={false}
+      onBypass={vi.fn()}
+      onRemove={vi.fn()}
+      onOpenEditor={vi.fn()}
+      onReload={vi.fn()}
+      onLocate={vi.fn()}
+      onParam={vi.fn()}
+      track={TRACK}
+    />
+  );
+}
+
 describe.each(DEVICES)('⛔ %s’s card, the face in small', (device) => {
   it('wears its family, its preset menu, its picture and its main knobs, named', async () => {
     answers = {
@@ -647,14 +704,23 @@ describe('⛔ the preset menu, on the face and on the card', () => {
     expect(filterPresets(LIBRARY, '')).toHaveLength(3);
   });
 
-  it('⛔ puts a preset on as one undo step, names it, and marks it edited once a control moves', async () => {
+  it('⛔ puts a preset on as one undo step, and says the mark the PROJECT holds for it', async () => {
+    // ▶ The owner's note on the samples (2026-11-15): *the preset mark isn't saved with the
+    // project*. The name and the edited mark were this window's memory. They are the backend's
+    // answer now: the panel a write answers with says which preset the device wears and
+    // whether it was edited since (`wavelyne_app::factory::worn`).
     answers = { factory_presets: LIBRARY };
-    vi.mocked(callBackendResult).mockResolvedValue({ value: { seam: {}, panel: null } });
+    vi.mocked(callBackendResult).mockResolvedValue({
+      value: changed('reverb', { name: 'Glass Cathedral', edited: false }),
+    });
+    useRack.setState({ panelFor: DEVICE, panel: panelOf('reverb') });
     const onParam = vi.fn();
     face('reverb', controls('reverb'), onParam);
     await settle();
     const trigger = screen.getByTestId('reverb-presets');
     expect(trigger).not.toBeDisabled();
+    // ⚠ Nothing worn yet: the trigger names no preset.
+    expect(trigger.textContent).not.toContain('Glass Cathedral');
     fireEvent.click(trigger);
     const search = screen.getByTestId('reverb-presets-search');
     // ⛔ Searchable: one word narrows the list to the presets that carry it.
@@ -672,8 +738,31 @@ describe('⛔ the preset menu, on the face and on the card', () => {
     });
     expect(screen.getByTestId('reverb-presets').textContent).toContain('Glass Cathedral');
     expect(screen.queryByTestId('reverb-presets-edited')).toBeNull();
+    // ⛔ A control moves through the one door, and the door's answer says the preset is edited.
     fireEvent.keyDown(screen.getByTestId('param-mix'), { key: 'ArrowUp' });
     expect(onParam).toHaveBeenCalled();
+    expect(screen.queryByTestId('reverb-presets-edited')).toBeNull();
+    act(() => {
+      landParamChanged(DEVICE, changed('reverb', { name: 'Glass Cathedral', edited: true }));
+    });
+    expect(screen.getByTestId('reverb-presets-edited')).toBeInTheDocument();
+    // ⛔ Put back (an undo, the knob returned): the answer says unchanged, and so does the face.
+    act(() => {
+      landParamChanged(DEVICE, changed('reverb', { name: 'Glass Cathedral', edited: false }));
+    });
+    expect(screen.queryByTestId('reverb-presets-edited')).toBeNull();
+  });
+
+  it('⛔ a project opened again still says which preset a device wears, and that it was edited', async () => {
+    // ⚠ No press at all in this window: the panel the project opens with carries the mark.
+    answers = { factory_presets: LIBRARY };
+    useRack.setState({
+      panelFor: DEVICE,
+      panel: panelOf('reverb', { name: 'Velvet Hall', edited: true }),
+    });
+    face('reverb');
+    await settle();
+    expect(screen.getByTestId('reverb-presets').textContent).toContain('Velvet Hall');
     expect(screen.getByTestId('reverb-presets-edited')).toBeInTheDocument();
   });
 
@@ -705,21 +794,59 @@ describe('⛔ the preset menu, on the face and on the card', () => {
     expect(screen.getByTestId('delay-presets')).toBeDisabled();
   });
 
-  it('⛔ the card shows the preset it put on under the name, and edited once a knob moves', async () => {
+  it('⛔ the card says the preset the project holds for it, and edited when the project says so', async () => {
     answers = { factory_presets: LIBRARY, time_view: viewOf('reverb') };
-    vi.mocked(callBackendResult).mockResolvedValue({ value: { seam: {}, panel: null } });
     const card = cardFor('reverb');
-    showCard(card);
+    // ⚠ The rack the card is drawn from, as `device_rack` answers it before and after.
+    const rackOf = (cards: DeviceCard[]) => ({
+      track: TRACK,
+      cards,
+      totalLatencySamples: 0,
+      totalLatencyMs: 0,
+      collapsed: false,
+      groups: [],
+      drops: [],
+    });
+    useRack.setState({ view: rackOf([card]) });
+    vi.mocked(callBackendResult).mockResolvedValue({
+      value: {
+        ...changed('reverb', { name: 'Velvet Hall', edited: false }),
+        panel: { ...panelOf('reverb', { name: 'Velvet Hall', edited: false }), id: card.id },
+      },
+    });
+    const { rerender } = render(<RackCard id={card.id} />);
     await settle();
+    expect(screen.queryByTestId(`device-preset-said-${card.id}`)).toBeNull();
     fireEvent.click(screen.getByTestId(`device-presets-${card.id}`));
     fireEvent.click(screen.getByTestId(`device-presets-${card.id}-option-0`));
     await settle();
+    rerender(<RackCard id={card.id} />);
     const said = screen.getByTestId(`device-preset-said-${card.id}`);
     expect(said.textContent).toBe('Velvet Hall');
-    fireEvent.keyDown(screen.getByTestId(`device-knob-${card.id}-mix`), { key: 'ArrowDown' });
+    expect(said).toHaveAttribute('data-edited', 'false');
+    // ⛔ A knob turned on the CARD (no panel open): its answer marks the card's preset edited.
+    act(() => {
+      landParamChanged(card.id, {
+        ...changed('reverb'),
+        panel: { ...panelOf('reverb', { name: 'Velvet Hall', edited: true }), id: card.id },
+      });
+    });
     expect(screen.getByTestId(`device-preset-said-${card.id}`)).toHaveAttribute(
       'data-edited',
       'true',
     );
+    expect(screen.getByTestId(`device-preset-said-${card.id}`).textContent).toContain(
+      'Velvet Hall',
+    );
+  });
+
+  it('⛔ a card read from a project opened again wears its preset, edited or not', async () => {
+    answers = { factory_presets: LIBRARY, time_view: viewOf('reverb') };
+    showCard({ ...cardFor('reverb'), presetName: 'Tight Booth', presetEdited: true });
+    await settle();
+    const card = cardFor('reverb');
+    const said = screen.getByTestId(`device-preset-said-${card.id}`);
+    expect(said.textContent).toContain('Tight Booth');
+    expect(said).toHaveAttribute('data-edited', 'true');
   });
 });

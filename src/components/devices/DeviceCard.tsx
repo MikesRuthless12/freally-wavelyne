@@ -44,7 +44,7 @@ import { familyOf } from './look/families';
 import { LOOKS } from './look/layouts';
 import { MainRow } from './look/LookFace';
 import { PresetMenu } from './look/PresetMenu';
-import { markEdited, usePresetMark, usePresetRefusal } from './look/presetMark';
+import { useCardPresetMark, usePresetRefusal } from './look/presetMark';
 import { PICTURES } from './look/registry';
 import type { Found } from './m13b/controls';
 
@@ -218,13 +218,15 @@ export function DeviceCardView({
       new Map<string, Found>(card.knobs.map(({ at, param }) => [param.id, { param, index: at }])),
     [card.knobs],
   );
-  // ⛔ A card knob's move marks the device's preset edited, as the face's do.
+  // ⚠ A card knob's move answers with whether its preset is edited now (`landParamChanged`).
   const onCardParam = (at: number, value: number) => {
-    markEdited(card.id);
     onParam(card.id, at, value);
   };
-  /** The preset this device wears (and whether it has moved since), or a refusal's sentence. */
-  const mark = usePresetMark(card.id);
+  /**
+   * The preset this device wears and whether it has moved since — the project's own record
+   * (`look/presetMark.ts`) — or a refusal's sentence.
+   */
+  const mark = useCardPresetMark(card);
   const refused = usePresetRefusal(card.id);
   const knobRevision =
     revision ?? card.knobs.map(({ param }) => `${param.id}=${String(param.value)}`).join(',');
@@ -313,8 +315,9 @@ export function DeviceCardView({
           >
             {card.name}
           </span>
-          {/* ⚠ **The preset under the name** — the one this card put on, or a refusal's
-              sentence, or the plugin's own (TASK-679C). */}
+          {/* ⚠ **The preset under the name** — the one the project says this device wears (a
+              factory preset, an instrument's variant, a plugin's own), or a refusal's sentence
+              (TASK-679C). */}
           {refused !== undefined || mark !== undefined ? (
             <span
               className="wavelyne-device-preset"
@@ -325,8 +328,6 @@ export function DeviceCardView({
               {refused ?? mark?.name}
               {refused === undefined && mark?.edited === true ? ` · ${t('look.edited')}` : ''}
             </span>
-          ) : card.presetName !== null && card.presetName !== '' ? (
-            <span className="wavelyne-device-preset">{card.presetName}</span>
           ) : null}
         </span>
         {/* ⚠ **The maker, quietly.** It is what tells two plugins both called

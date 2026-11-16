@@ -35,7 +35,7 @@ import { Chevron } from '../../kit/Dropdown';
 import { pageIsRtl, place, tipOf } from '../../kit/layer';
 
 import { filterPresets, groupPresets, libraryOf } from './parts';
-import { markPreset, markRefused, usePresetMark } from './presetMark';
+import { clearRefused, markRefused, usePresetMark } from './presetMark';
 
 export function PresetMenu({
   typeId,
@@ -137,7 +137,9 @@ export function PresetMenu({
         markRefused(device, error === undefined || error === '' ? t('look.presetRefused') : error);
         return;
       }
-      markPreset(device, entry.name);
+      // ⛔ The mark is the project's (`presetMark.ts`): the answer's panel carries it, and the
+      // rack read again carries it on the card.
+      clearRefused(device);
       landParamChanged(device, changed);
       void refreshRack(track);
     });

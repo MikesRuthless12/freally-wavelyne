@@ -6,6 +6,7 @@ import type { Face } from "./Face";
 import type { LevelPoint } from "./LevelPoint";
 import type { PanelParam } from "./PanelParam";
 import type { TransferPoint } from "./TransferPoint";
+import type { WornPreset } from "./WornPreset";
 
 /**
  * A stock device's whole panel.
@@ -113,4 +114,11 @@ envelopes?: Array<EnvelopeTrace>,
  * envelope travels in the project and the rack, never in a line, and the
  * recipe button says so rather than dropping it in silence.
  */
-recipeLeavesOut?: string, };
+recipeLeavesOut?: string, 
+/**
+ * ⛔ **The factory preset this device wears, and whether it was edited since** — TASK-679C
+ * (`crate::factory::worn`): the project's own record, so the open panel's mark is right
+ * after every move, an undo or a project opened again. Nothing for a device that wears
+ * none.
+ */
+preset?: WornPreset, };

@@ -37,6 +37,12 @@ enabled: boolean,
  */
 presetName: string | null, 
 /**
+ * ⛔ **Whether that preset was edited since it was put on** — TASK-679C: `Some(true)` for a
+ * device that wears a preset of its own factory library and no longer reads as that preset
+ * set it (`crate::factory::worn`); nothing otherwise.
+ */
+presetEdited?: boolean, 
+/**
  * Its reported delay, in frames.
  */
 latencySamples: number, 

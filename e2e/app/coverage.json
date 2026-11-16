@@ -3925,6 +3925,12 @@
       "tasks": ["TASK-654"]
     },
     {
+      "id": "devices.preset-worn",
+      "name": "The factory preset a device wears is the project's own record: its name under the card's and on the face, marked edited once a control moves and unmarked when it is put back, kept by a save, taken back by undo (one step for the preset and its name)",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
       "id": "shell.no-outbound",
       "name": "Nothing phones home: the app's own web view makes no connection outside this machine (its background networking switched off)",
       "specs": [],

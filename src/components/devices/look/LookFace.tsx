@@ -31,7 +31,6 @@ import { DELAY, REVERB, type Look } from './layouts';
 import { DELAY_READINGS, type LookFaceProps, type PictureInput, type ScreenReadout } from './parts';
 import { DelayPicture, ReverbPicture } from './Pictures';
 import { PresetMenu } from './PresetMenu';
-import { markEdited } from './presetMark';
 import { Sections } from './Sections';
 import { useTimeView } from './useTimeView';
 
@@ -183,11 +182,9 @@ export function LookFace({
 }) {
   const { t } = useTranslation();
   const found = useMemo(() => byId(params), [params]);
-  // ⛔ Every control's move goes through the one door, and marks the device's preset edited.
-  const onParam = (index: number, value: number) => {
-    markEdited(device);
-    send(index, value);
-  };
+  // ⛔ Every control's move goes through the one door; whether it left the device's preset
+  // edited is the door's answer (the project's record, `presetMark.ts`).
+  const onParam = send;
   // ⛔ Shown to the engine while mounted, so it copies the device's readings each block.
   useLiveFace(device, 0);
   const readings = useReadings(device);

@@ -554,6 +554,12 @@ pub struct DeviceCard {
     pub enabled: bool,
     /// Its preset, where it has one.
     pub preset_name: Option<String>,
+    /// ⛔ **Whether that preset was edited since it was put on** — TASK-679C: `Some(true)` for a
+    /// device that wears a preset of its own factory library and no longer reads as that preset
+    /// set it (`crate::factory::worn`); nothing otherwise.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preset_edited: Option<bool>,
     /// Its reported delay, in frames.
     pub latency_samples: u32,
     /// ⛔ The same delay in milliseconds, at the session's rate.
@@ -856,6 +862,9 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
         domain: domain_name(device.domain).to_owned(),
         enabled: device.enabled,
         preset_name: device.preset_name.clone(),
+        preset_edited: crate::factory::worn(device)
+            .filter(|worn| worn.edited)
+            .map(|_| true),
         latency_samples: device.latency_samples,
         latency_ms: milliseconds(device.latency_samples, sample_rate),
         missing,

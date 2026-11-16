@@ -549,6 +549,28 @@ export function landParamChanged(device: string, answer: ParamChanged): void {
   if (useRack.getState().panelFor === device) {
     useRack.setState({ panel: answer.panel ?? undefined });
   }
+  // ⛔ TASK-679C: **the card's preset mark kept in step** — the answer's panel says which
+  // factory preset the device wears and whether it was edited (the project's own record,
+  // `wavelyne_app::factory::worn`), and the rack is not read again for a knob. Without this a
+  // knob turned on a CARD left its preset reading as unchanged until the next rack read.
+  if (answer.panel !== null) markCard(device, answer.panel.preset);
+}
+
+/** The rack's card for `device` given the preset mark `worn` says; the same rack when it has. */
+function markCard(device: string, worn: DevicePanelView['preset']): void {
+  const { view } = useRack.getState();
+  const at = view.cards.findIndex((card) => card.id === device);
+  const card = view.cards[at];
+  if (card === undefined) return;
+  // ⚠ A device that wears no factory preset keeps the name its card has (an instrument's
+  // variant, a hosted plugin's own program): only the factory's mark is this answer's to say.
+  const name = worn?.name ?? card.presetName;
+  const edited = worn?.edited === true;
+  if (name === card.presetName && edited === (card.presetEdited === true)) return;
+  const { presetEdited: _was, ...rest } = card;
+  const cards = [...view.cards];
+  cards[at] = { ...rest, presetName: name, ...(edited ? { presetEdited: true } : {}) };
+  useRack.setState({ view: { ...view, cards } });
 }
 
 /**

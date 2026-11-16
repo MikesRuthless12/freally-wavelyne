@@ -656,6 +656,30 @@ pub fn set_params(track: &Track, id: DeviceId, values: Vec<f64>) -> Option<Gestu
     edit_device(track, id, |device| device.params = values)
 }
 
+/// ⛔ **A preset put on a device: every one of its controls at once, and the name it is worn
+/// by** ([`Device::preset_name`]) — TASK-679C. [`set_params`], with the preset's name written
+/// in the SAME edit of the track: a project opened again still says which preset each device
+/// wears, and one undo takes the sound and the name back together. ⚠ Two edits of the track
+/// could not do it: each is the whole track as it stood, and the second would undo the first.
+///
+/// ⚠ `None` as [`set_params`]: the device not in this chain, or more controls than
+/// [`MAX_DEVICE_PARAMS`].
+#[must_use]
+pub fn set_preset(
+    track: &Track,
+    id: DeviceId,
+    values: Vec<f64>,
+    name: Option<String>,
+) -> Option<Gesture> {
+    if values.len() > MAX_DEVICE_PARAMS {
+        return None;
+    }
+    edit_device(track, id, |device| {
+        device.params = values;
+        device.preset_name = name;
+    })
+}
+
 /// ⛔ **Put a whole saved chain on a track** — TASK-084A, recalling a preset.
 ///
 /// ▶ **One gesture, so one undo step.** A recall that arrived as one
@@ -775,6 +799,34 @@ mod tests {
                 .map(|(index, domain)| device(*domain, &format!("d{index}")))
                 .collect(),
         }
+    }
+
+    /// ⛔ TASK-679C: a preset's controls and the name it is worn by are ONE edit of its track,
+    /// the device's alone; a device that is not in the chain has none to make, and a list past
+    /// the bound is refused as a recipe's is.
+    #[test]
+    fn a_preset_is_its_controls_and_its_name_in_one_edit_of_its_track() {
+        let mut track = Track::new(TrackKind::Audio, "Vocal");
+        track.chain = chain_of(&[Domain::Audio, Domain::Audio]);
+        let id = track.chain.devices[1].id;
+        let (_kind, edits) = set_preset(&track, id, vec![1.0, 2.0], Some("Vocal Hall".to_owned()))
+            .expect("in the chain");
+        assert_eq!(edits.len(), 1, "one edit, so one undo step");
+        match &edits[0].after {
+            crate::op::Value::Track(after) => {
+                let worn = &after.chain.devices[1];
+                assert_eq!(worn.preset_name.as_deref(), Some("Vocal Hall"));
+                assert_eq!(worn.params, vec![1.0, 2.0]);
+                assert_eq!(
+                    after.chain.devices[0].preset_name, None,
+                    "the other device's is its own"
+                );
+                assert!(after.chain.devices[0].params.is_empty());
+            }
+            other => panic!("{other:?}"),
+        }
+        assert!(set_preset(&track, DeviceId::new(), Vec::new(), None).is_none());
+        assert!(set_preset(&track, id, vec![0.0; MAX_DEVICE_PARAMS + 1], None).is_none());
     }
 
     #[test]

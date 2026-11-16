@@ -542,6 +542,13 @@ pub struct DevicePanelView {
     #[ts(optional)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recipe_leaves_out: Option<String>,
+    /// ⛔ **The factory preset this device wears, and whether it was edited since** — TASK-679C
+    /// (`crate::factory::worn`): the project's own record, so the open panel's mark is right
+    /// after every move, an undo or a project opened again. Nothing for a device that wears
+    /// none.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preset: Option<crate::factory::WornPreset>,
 }
 
 /// The name a taper goes by across the seam.
@@ -1067,6 +1074,7 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
         moved_notes,
         voice_overflow,
         correlation,
+        preset: crate::factory::worn(device),
         envelopes: draws_envelopes.then(|| envelope_traces(&device.params, &device.state)),
         recipe_leaves_out: draws_envelopes
             .then(|| {

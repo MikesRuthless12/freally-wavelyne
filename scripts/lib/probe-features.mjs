@@ -117,6 +117,14 @@ export const FEATURE_PROBES = [
     runs: [['run']],
     ran: null,
   },
+  {
+    file: 'devices-preset-worn.mjs',
+    ids: ['devices.preset-worn'],
+    task: 'TASK-679C',
+    what: "A factory preset put on a card is the project's record: named, one operation, edited once a knob moves, both undone",
+    runs: [['run']],
+    ran: null,
+  },
 ];
 
 /** Every coverage id a feature probe names. */
