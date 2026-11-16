@@ -54,7 +54,13 @@
  * 6. **nothing phones home** (`@shell.no-outbound`): the app's own WebView2 processes watched for the
  *    whole drive (`scripts/webview-outbound.mjs`'s `watch`), no connection outside loopback;
  * 7. **the guard** over every window: no console error, no failed IPC call, no bridge refusal the
- *    probe did not ask for, no crash report; and the owner's folders untouched.
+ *    probe did not ask for, no crash report; and the owner's folders untouched;
+ * 8. **the run's own features** (the owner, 2026-11-16: every CDP check written for a feature is in
+ *    the full suite): the arrangement's draw and erase, the transport's lit keys, a take's live
+ *    waveform, the mixer's views, strip, Headphones key and effects key, and the dialogs' blur —
+ *    each a probe of its own in `scripts/probe-features/` (`scripts/lib/probe-features.mjs` lists
+ *    them), run here one after another once this probe's app has closed, each check named by its
+ *    coverage id. `node scripts/probe-features.mjs <out>` runs them alone.
  *
  * ⚠ **Not drivable here, each a `Live-To-Do.md` row or the owner's eye:** a system file dialog
  * (an audio, image or Scala file chosen: each such key is listed and never pressed); the devices
@@ -101,6 +107,7 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 import { ROOT } from './lib/files.mjs';
+import { featureIds, runFeatureProbes } from './lib/probe-features.mjs';
 import { coverageGaps, idsIn, spread, tally } from './lib/probe-layout.mjs';
 import {
   audioThreadVerdict,
@@ -795,6 +802,8 @@ const ALL_IDS = [
     'shell.no-overlap',
     'shell.box-spacing',
     'devices.grid-named',
+    // ⛔ The run's own features, each a probe of its own (`scripts/probe-features/`, section 8).
+    ...featureIds(),
   ]),
 ];
 const WANTED = ALL_IDS.filter((id) => selected(ARGS.only, [id]));
@@ -4096,6 +4105,23 @@ try {
   console.error(`\n⛔ in ${section}: ${message(error)}`);
   check('the probe ran to its end', false, message(error).split('\n')[0]);
 }
+// ── (8) The run's own features ──
+// ⛔ The owner, 2026-11-16: every CDP check written for a feature is in the full suite. Each is a
+// probe of its own in `scripts/probe-features/`, run here once this probe's app has closed: the
+// release app again, on a scratch profile of its own under `<out>/features`, one after another.
+if (selected(ARGS.only, featureIds())) {
+  section = '(8) the run’s own features';
+  const features = runFeatureProbes({
+    out: join(OUT, 'features'),
+    wanted: (ids) => selected(ARGS.only, ids),
+    say: (line) => {
+      console.log('');
+      console.log(line);
+    },
+  });
+  for (const each of features) check(each.name, each.ok, each.why);
+}
+
 const run = tally(results);
 const gaps = coverageGaps({
   named: [...results, ...skipped].flatMap((each) => idsIn(each.name)),

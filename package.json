@@ -39,6 +39,7 @@
     "probe:webview": "node scripts/probe-webview.mjs",
     "probe:consent": "node scripts/probe-consent.mjs",
     "probe:perf": "node scripts/perf-app.mjs target/perf-app --check",
+    "probe:features": "node scripts/probe-features.mjs target/probe-runs/features",
     "showcase": "node scripts/showcase.mjs",
     "promo": "node scripts/promo.mjs",
     "check:denylist": "node scripts/check-denylist.mjs",
