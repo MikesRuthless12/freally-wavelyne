@@ -15258,6 +15258,7 @@ fn main() {
             lowend_pair::sub_view,
             // ⛔ A shown device's own readings, for its face (TASK-635).
             face_readings::device_readings,
+            face_readings::device_hold,
             // ⛔ TASK-635: the flagship faces (Wavelyne EQ, Resonance, Compressor, Bus
             // Compressor, Limiter).
             flagship::eq_view,
@@ -15280,7 +15281,6 @@ fn main() {
             device_faces::motion_block_set,
             // ⛔ TASK-654: Wavelyne Echo Reverb's network, and Hold to freeze (never recorded).
             echo_reverb_face::echo_reverb_view,
-            echo_reverb_face::echo_reverb_hold,
             // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
             storm::storm_view,
             storm::storm_set_map,

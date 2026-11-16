@@ -23,10 +23,10 @@ import type { TFunction } from 'i18next';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import { useLiveFace } from '../../../state/faces';
 import { Display, LedWord, type Readout } from '../../kit/Panel';
+import { HoldSwitch } from '../HoldSwitch';
 
 import { Controls } from './Control';
-import { byId, revisionOf, valueOf, type Found } from './controls';
-import { HoldFreeze } from './HoldFreeze';
+import { byId, isOn, revisionOf, valueOf, type Found } from './controls';
 import { ImpulseMatch } from './ImpulseMatch';
 import { PLATE, REVERB, ROOM, type Layout, type SectionKey } from './layouts';
 import {
@@ -168,6 +168,7 @@ function SpaceFace({
 
 /** ⛔⛔ **Wavelyne Reverb's face.** */
 export function ReverbFace(props: SpaceFaceProps) {
+  const { t } = useTranslation();
   return (
     <SpaceFace
       {...props}
@@ -177,7 +178,24 @@ export function ReverbFace(props: SpaceFaceProps) {
       readouts={reverbReadouts}
       head={(found) => {
         const freeze = found.get('freeze');
-        return freeze === undefined ? null : <HoldFreeze freeze={freeze} onParam={props.onParam} />;
+        // ⛔ The momentary freeze (the register's): played while held, never written
+        // (`../HoldSwitch`); the latched Freeze beside it is the edit.
+        return freeze === undefined ? null : (
+          <HoldSwitch
+            track={props.track}
+            device={props.device}
+            control="freeze"
+            latched={isOn(freeze.param)}
+            words={{
+              label: t('m13bFaces.holdFreeze'),
+              hint: t('m13bFaces.holdFreezeHint'),
+              latched: t('m13bFaces.holdFreezeLatched'),
+            }}
+            glyph="pause"
+            testId="reverb-hold-freeze"
+            className="wavelyne-m13b-switch"
+          />
+        );
       }}
       extra={{ match: <ImpulseMatch track={props.track} device={props.device} /> }}
     />

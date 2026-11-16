@@ -4,7 +4,7 @@
  *
  * - **The head**: what the network IS — its mode, of twenty-two, and how it shimmers — and the
  *   performance switches: Freeze, Input Mute, Mono Input, and a hold-to-freeze that is a
- *   performance, never an edit (`HoldFreeze`: no undo step, nothing written).
+ *   performance, never an edit (`../HoldSwitch`: no undo step, nothing written).
  * - **Large**: Mix, Delay (its Sync and Dotted beside it), Feedback and Density.
  * - **Live**: the device's own readings in a display strip — the Delay and pre-delay as they
  *   play, the decay it is asked for, how far Freeze has arrived — and a picture of the network
@@ -23,10 +23,10 @@ import type { TFunction } from 'i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 import { Display, LedWord, type Readout } from '../../kit/Panel';
+import { HoldSwitch } from '../HoldSwitch';
 
 import { Controls } from './Control';
 import { byId, choiceOf, isOn, valueOf, wiringRevision } from './controls';
-import { HoldFreeze } from './HoldFreeze';
 import { DELAY_TIMING, HEAD } from './layout';
 import { NetworkPicture } from './NetworkPicture';
 import {
@@ -100,7 +100,20 @@ export function EchoReverbFace({ track, device, params, onParam }: EchoReverbFac
     <div className="wavelyne-echoreverb-face" data-testid="face-echo_reverb">
       <div className="wavelyne-echoreverb-head" data-testid="echo-reverb-head">
         <Controls ids={HEAD} found={found} onParam={onParam} />
-        <HoldFreeze track={track} device={device} latched={latched} />
+        <HoldSwitch
+          track={track}
+          device={device}
+          control="freeze"
+          latched={latched}
+          words={{
+            label: t('echoReverbFace.holdFreeze'),
+            hint: t('echoReverbFace.holdFreezeHint'),
+            latched: t('echoReverbFace.holdFreezeLatched'),
+          }}
+          glyph="pause"
+          testId="echo-reverb-hold-freeze"
+          className="wavelyne-echoreverb-switch"
+        />
       </div>
       <div className="wavelyne-echoreverb-main" data-testid="echo-reverb-main">
         <Controls ids={['mix']} found={found} onParam={onParam} main />

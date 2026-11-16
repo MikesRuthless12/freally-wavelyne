@@ -198,27 +198,53 @@ describe('⛔ every control drawn, and reached through the one door', () => {
     expect(onParam).toHaveBeenLastCalledWith(indexOf('reverb', 'mode'), 5);
   });
 
-  it('the reverb’s freeze held is frozen while held and lets go when let go; latched, it waits', () => {
+  it('⛔ the reverb’s freeze held is played, never written: the panel’s door is not used', () => {
+    // ▶ It went through `onParam`: Freeze on at the press and off at the let-go, two edits, so
+    // two undo steps for every hold, a dirty project and two messages to a room. A hold is a
+    // performance: the engine plays the tail held (`device_hold`) and nothing is written, as
+    // Wavelyne Echo Reverb's hold always did. The latched Freeze is the edit.
+    const holds = () =>
+      vi
+        .mocked(callBackend)
+        .mock.calls.filter(([command]) => command === 'device_hold')
+        .map(([, args]) => args);
+    const held = (on: boolean) => ({ track: TRACK, device: DEVICE, control: 'freeze', held: on });
     const onParam = vi.fn();
-    const freeze = indexOf('reverb', 'freeze');
     const { unmount } = face('reverb', controls('reverb'), onParam);
     const hold = screen.getByTestId('reverb-hold-freeze');
     fireEvent.pointerDown(hold, { pointerId: 1 });
-    expect(onParam).toHaveBeenLastCalledWith(freeze, 1);
+    expect(holds().at(-1)).toEqual(held(true));
+    // ⚠ Held, the cap is on: the kit's own on state, like every toggle.
+    expect(hold.getAttribute('aria-pressed')).toBe('true');
     fireEvent.pointerUp(hold, { pointerId: 1 });
-    expect(onParam).toHaveBeenLastCalledWith(freeze, 0);
+    expect(holds().at(-1)).toEqual(held(false));
+    expect(hold.getAttribute('aria-pressed')).toBe('false');
     fireEvent.keyDown(hold, { key: ' ' });
-    expect(onParam).toHaveBeenLastCalledWith(freeze, 1);
+    fireEvent.keyDown(hold, { key: ' ', repeat: true });
+    expect(holds().at(-1)).toEqual(held(true));
     fireEvent.keyUp(hold, { key: ' ' });
-    expect(onParam).toHaveBeenLastCalledWith(freeze, 0);
-    expect(onParam).toHaveBeenCalledTimes(4);
+    expect(holds().at(-1)).toEqual(held(false));
+    expect(holds()).toHaveLength(4);
+    // ⚠ And it lets go when the face goes away with the hand still down.
+    fireEvent.pointerDown(hold, { pointerId: 2 });
     unmount();
-    onParam.mockClear();
+    expect(holds().map((args) => (args as { held: boolean }).held)).toEqual([
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+    ]);
+    expect(onParam).not.toHaveBeenCalled();
+
+    vi.mocked(callBackend).mockClear();
     face('reverb', controls('reverb', { freeze: 1 }), onParam);
     const latched = screen.getByTestId('reverb-hold-freeze');
     expect(latched).toBeDisabled();
     fireEvent.pointerDown(latched, { pointerId: 1 });
     fireEvent.pointerUp(latched, { pointerId: 1 });
+    expect(holds()).toEqual([]);
     expect(onParam).not.toHaveBeenCalled();
   });
 

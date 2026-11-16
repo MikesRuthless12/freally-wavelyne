@@ -265,7 +265,7 @@ describe('⛔⛔ Hold to freeze: a performance, never an edit', () => {
   const holds = () =>
     vi
       .mocked(callBackend)
-      .mock.calls.filter(([command]) => command === 'echo_reverb_hold')
+      .mock.calls.filter(([command]) => command === 'device_hold')
       .map(([, args]) => args);
 
   it('held, the engine holds the tail; let go, it lets go — and the panel’s door is never used', () => {
@@ -273,13 +273,23 @@ describe('⛔⛔ Hold to freeze: a performance, never an edit', () => {
     face(controls(), onParam);
     const hold = screen.getByTestId('echo-reverb-hold-freeze');
     fireEvent.pointerDown(hold, { pointerId: 1 });
-    expect(holds().at(-1)).toEqual({ track: TRACK, device: DEVICE, held: true });
+    expect(holds().at(-1)).toEqual({
+      track: TRACK,
+      device: DEVICE,
+      control: 'freeze',
+      held: true,
+    });
     // ⛔ Held, the cap is on — the kit's own on state (`aria-pressed`), so it is green with the
     // pointer over it or not (TASK-678); let go, it is off again.
     expect(hold.getAttribute('aria-pressed')).toBe('true');
     fireEvent.pointerUp(hold, { pointerId: 1 });
     expect(hold.getAttribute('aria-pressed')).toBe('false');
-    expect(holds().at(-1)).toEqual({ track: TRACK, device: DEVICE, held: false });
+    expect(holds().at(-1)).toEqual({
+      track: TRACK,
+      device: DEVICE,
+      control: 'freeze',
+      held: false,
+    });
     fireEvent.keyDown(hold, { key: ' ' });
     fireEvent.keyDown(hold, { key: ' ', repeat: true });
     expect(holds().at(-1)?.held).toBe(true);

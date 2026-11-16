@@ -109,6 +109,14 @@ export const FEATURE_PROBES = [
     runs: [['run']],
     ran: null,
   },
+  {
+    file: 'devices-hold-freeze.mjs',
+    ids: ['devices.hold-freeze'],
+    task: 'TASK-654',
+    what: "Hold to freeze on both reverbs is played and never written: no undo step, the project's Freeze untouched",
+    runs: [['run']],
+    ran: null,
+  },
 ];
 
 /** Every coverage id a feature probe names. */

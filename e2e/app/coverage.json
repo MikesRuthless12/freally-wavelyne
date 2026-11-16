@@ -3919,6 +3919,12 @@
       "tasks": ["TASK-654"]
     },
     {
+      "id": "devices.hold-freeze",
+      "name": "Hold to freeze on Wavelyne Reverb and Wavelyne Echo Reverb: the tail held while the cap is, played and never written (no undo step, nothing saved, nothing sent to a room); the latched Freeze is the edit, and the hold waits under it",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
       "id": "shell.no-outbound",
       "name": "Nothing phones home: the app's own web view makes no connection outside this machine (its background networking switched off)",
       "specs": [],

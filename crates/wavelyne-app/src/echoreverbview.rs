@@ -5,10 +5,8 @@
 //!   read from the device's own table (`wavelyne_dsp::devices::echo_reverb_face::network`) —
 //!   which lines are fed and heard, how they hand their state on, how far the mix turns, each
 //!   line's length.
-//! - **A control held by a hand** ([`Held`]): Hold to freeze. ⛔ **Played, never recorded** —
-//!   no operation, so no undo step, no journal entry, no dirty project, nothing a room hears:
-//!   the engine plays the held value over the project's own for as long as the hand is on it,
-//!   and the project's own again the moment it lets go. The latched Freeze is the edit.
+//! - ⚠ **Hold to freeze is not here**: a control held by a hand is every face's
+//!   (`crate::held`), played and never recorded.
 //!
 //! ⚠ Its live readings come through the generic `device_readings`, by the places
 //! `wavelyne_dsp::devices::echo_reverb_face::reading` names — the face's fixture carries those
@@ -17,7 +15,6 @@
 use serde::Serialize;
 use ts_rs::TS;
 
-use wavelyne_audio::mixer::{ChainSlot, ChannelId, Mixer, StockSlot};
 use wavelyne_dsp::devices::echo_reverb_face::{network, Network};
 use wavelyne_dsp::registry;
 use wavelyne_project::id::DeviceId;
@@ -127,127 +124,12 @@ pub fn view_of(params: &[f64]) -> EchoReverbView {
     network(mode, warp, density).into()
 }
 
-/// ⛔ Where the device's Freeze sits in its list.
-#[must_use]
-pub fn freeze_index() -> Option<usize> {
-    registry::find(TYPE_ID).and_then(|spec| spec.index_of("freeze"))
-}
-
-/// ⛔⛔ **CONTROLS HELD BY A HAND — PLAYED, NEVER RECORDED** — TASK-654 (Wavelyne Echo Reverb's
-/// Hold to freeze; any face's momentary control can use it).
-///
-/// ▶ Every other way a control moves is an operation (`Target::DeviceParam`): an undo step, a
-/// line in the journal, a dirty project, a message to a room. A performance gesture is none of
-/// those — a producer holding the tail for a bar does not want a Freeze to undo, or to save.
-///
-/// ⛔ So a held value never reaches the project. The projection writes it over the device's own
-/// control in the engine's mixer at every [`crate::mixer::Projection::apply`] — after the
-/// project's, so an edit made while the hand is down does not let go of it — and the plan the
-/// engine plays carries it (the running device is handed the change, as a knob's is). Let go, the
-/// next projection writes the project's own value back.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Held {
-    /// Each held control: the device, the control's place, the value played.
-    values: Vec<(DeviceId, usize, f64)>,
-}
-
-impl Held {
-    /// Holds `device`'s control `index` at `value`. Answers whether anything changed.
-    pub fn hold(&mut self, device: DeviceId, index: usize, value: f64) -> bool {
-        match self
-            .values
-            .iter_mut()
-            .find(|(held, at, _)| *held == device && *at == index)
-        {
-            Some((_, _, now)) if now.to_bits() == value.to_bits() => false,
-            Some((_, _, now)) => {
-                *now = value;
-                true
-            }
-            None => {
-                self.values.push((device, index, value));
-                true
-            }
-        }
-    }
-
-    /// Lets go of `device`'s control `index`. Answers whether it was held.
-    pub fn let_go(&mut self, device: DeviceId, index: usize) -> bool {
-        let before = self.values.len();
-        self.values
-            .retain(|(held, at, _)| !(*held == device && *at == index));
-        self.values.len() != before
-    }
-
-    /// The value `device`'s control `index` is held at, if it is.
-    #[must_use]
-    pub fn value(&self, device: DeviceId, index: usize) -> Option<f64> {
-        self.values
-            .iter()
-            .find(|(held, at, _)| *held == device && *at == index)
-            .map(|(_, _, value)| *value)
-    }
-
-    /// Whether nothing is held.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.values.is_empty()
-    }
-
-    /// ⛔ **Every held value, written over its device's control in `mixer`** — every channel's
-    /// chain, note chain and instrument, the master's too. ⚠ A device held but no longer in the
-    /// mixer (removed, switched off) is passed over; its hold changes nothing.
-    pub fn over(&self, mixer: &mut Mixer) {
-        if self.values.is_empty() {
-            return;
-        }
-        let channels: Vec<ChannelId> = mixer.channels().iter().map(|each| each.id).collect();
-        for id in channels {
-            let Some(channel) = mixer.get_mut(id) else {
-                continue;
-            };
-            let slots = channel
-                .chain
-                .iter_mut()
-                .chain(channel.notes_chain.iter_mut())
-                .chain(channel.instrument.iter_mut());
-            for slot in slots {
-                let ChainSlot::Stock(stock) = slot else {
-                    continue;
-                };
-                for (device, index, value) in &self.values {
-                    if stock.key == Some(device.to_bytes()) {
-                        write(stock, *index, *value);
-                    }
-                }
-            }
-        }
-    }
-}
-
-/// `value` into `stock`'s control `index` — a short list (`Empty means the defaults`) filled with
-/// the defaults up to it first, never with zeros.
-fn write(stock: &mut StockSlot, index: usize, value: f64) {
-    if stock.params.len() <= index {
-        let spec = registry::find(&stock.type_id);
-        let from = stock.params.len();
-        stock.params.extend((from..=index).map(|at| {
-            spec.and_then(|spec| spec.params.get(at))
-                .map_or(0.0, |param| param.default)
-        }));
-    }
-    stock.params[index] = value;
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::mixer::Projection;
     use crate::plugins::stock_device;
     use wavelyne_dsp::devices::echo_reverb_face::reading;
-    use wavelyne_project::id::AuthorId;
     use wavelyne_project::track::TrackKind;
-    use wavelyne_project::Project;
 
     fn track_with(type_id: &str) -> (Track, DeviceId) {
         let mut track = Track::new(TrackKind::Audio, "Vocal");
@@ -293,94 +175,6 @@ mod tests {
         let (other, other_id) = track_with("reverb");
         assert!(echo_reverb_params(&other, other_id).is_err());
         assert!(echo_reverb_params(&track, DeviceId::new()).is_err());
-    }
-
-    /// ⛔⛔ A held control is played and never recorded: the engine's mixer carries it over the
-    /// project's own through every projection, the project never sees it, and letting go puts the
-    /// project's own back.
-    #[test]
-    fn a_held_freeze_is_played_and_never_recorded() {
-        let mut project = Project::new(AuthorId::nil(), "Held", 0);
-        let track = Track::new(TrackKind::Audio, "Vocal");
-        let track_id = track.id;
-        project
-            .commit(wavelyne_project::ops::add_track(track), 1)
-            .expect("valid")
-            .expect("changed");
-        let device = stock_device(TYPE_ID).expect("on the roster");
-        let device_id = device.id;
-        let found = project.track(track_id).expect("there");
-        let gesture = wavelyne_project::chain::add_device(found, device, 0).expect("added");
-        project.commit(gesture, 2).expect("valid").expect("changed");
-        let operations = project.log().len();
-
-        let freeze = freeze_index().expect("a Freeze");
-        let mut mixer = Mixer::new();
-        let mut projection = Projection::new();
-        let played = |mixer: &Mixer, projection: &Projection| -> f64 {
-            let channel = projection.channel_of(track_id).expect("a channel");
-            let strip = mixer.get(channel).expect("a strip");
-            let Some(ChainSlot::Stock(stock)) = strip.chain.first() else {
-                panic!("the echo reverb on the strip");
-            };
-            stock.params.get(freeze).copied().unwrap_or(0.0)
-        };
-
-        projection.apply(&project, &mut mixer);
-        assert!(played(&mixer, &projection).abs() < 1e-12, "not frozen");
-
-        assert!(projection.held_mut().hold(device_id, freeze, 1.0));
-        assert!(
-            !projection.held_mut().hold(device_id, freeze, 1.0),
-            "held already"
-        );
-        projection.apply(&project, &mut mixer);
-        assert!(
-            (played(&mixer, &projection) - 1.0).abs() < 1e-12,
-            "held, it plays frozen"
-        );
-        // ⛔ Through another projection (an edit, a seam read) it stays held.
-        projection.apply(&project, &mut mixer);
-        assert!((played(&mixer, &projection) - 1.0).abs() < 1e-12);
-        // ⛔ The project never heard of it.
-        assert_eq!(project.log().len(), operations, "no operation");
-        let stored = project.track(track_id).expect("there").chain.devices[0]
-            .params
-            .get(freeze)
-            .copied()
-            .unwrap_or(0.0);
-        assert!(stored.abs() < 1e-12, "the project's Freeze is still off");
-
-        assert!(projection.held_mut().let_go(device_id, freeze));
-        assert!(
-            !projection.held_mut().let_go(device_id, freeze),
-            "let go already"
-        );
-        projection.apply(&project, &mut mixer);
-        assert!(
-            played(&mixer, &projection).abs() < 1e-12,
-            "let go, it decays again"
-        );
-    }
-
-    /// A hold on a short list fills the controls before it with their defaults, never zeros.
-    #[test]
-    fn a_hold_on_a_short_list_fills_the_defaults() {
-        let spec = registry::find(TYPE_ID).expect("on the roster");
-        let mut stock = StockSlot {
-            type_id: TYPE_ID.to_owned(),
-            params: Vec::new(),
-            state: Vec::new(),
-            samples: Vec::new(),
-            key: None,
-        };
-        write(&mut stock, 18, 1.0);
-        assert_eq!(stock.params.len(), 19);
-        assert!(
-            (stock.params[1] - spec.params[1].default).abs() < 1e-12,
-            "the Mix's default"
-        );
-        assert!((stock.params[18] - 1.0).abs() < 1e-12);
     }
 
     /// The face's test fixture: the device's panel controls at their defaults, as the page receives

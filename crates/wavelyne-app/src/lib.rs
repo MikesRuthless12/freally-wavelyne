@@ -80,6 +80,7 @@ pub mod groove;
 /// ⛔ Headphone correction (TASK-868): the curve that is played, read from a published text or
 /// a list of the producer's own, and whether one may be fetched. Pure: no socket, no file.
 pub mod headphones;
+pub mod held;
 /// ⛔ Freally Handscore's intake: an audio or MIDI file's melody, chords and
 /// bass, brought in as MIDI tracks — TASK-362.
 pub mod intake;

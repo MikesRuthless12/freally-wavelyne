@@ -69,8 +69,8 @@ use crate::{ChannelStrip, MixerState};
 pub struct Projection {
     channels: BTreeMap<TrackId, ChannelId>,
     /// ⛔ Controls a hand is holding — played over the project's own, never recorded (TASK-654,
-    /// [`crate::echoreverbview::Held`]).
-    held: crate::echoreverbview::Held,
+    /// [`crate::held::Held`]).
+    held: crate::held::Held,
 }
 
 impl Projection {
@@ -89,7 +89,7 @@ impl Projection {
     /// ⛔ **The controls a hand is holding** (TASK-654) — written over the project's own at the
     /// end of every [`Self::apply`], so an edit made while a hand is down does not let go of
     /// them. Never in the project: no operation, no undo step.
-    pub fn held_mut(&mut self) -> &mut crate::echoreverbview::Held {
+    pub fn held_mut(&mut self) -> &mut crate::held::Held {
         &mut self.held
     }
 
