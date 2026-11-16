@@ -34,6 +34,7 @@ import { Display, Group, LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
 import { choiceControlKind, choiceOptions } from '../choices';
+import { useControlsById } from '../faceControl';
 import { ParamKnob } from '../ParamKnob';
 import { whenOpenPanelFollows } from '../openPanel';
 import { bytesText } from './bytes';
@@ -216,10 +217,7 @@ export function GrainLayersFace({ track, device, params, onParam }: Props) {
     if (asked === ticket.current && value !== undefined) setView(value);
   };
 
-  const byId = useMemo(
-    () => new Map(params.map((param, index) => [param.id, { param, index }])),
-    [params],
-  );
+  const byId = useControlsById(params);
   const value = useCallback((id: string) => byId.get(id)?.param.value ?? 0, [byId]);
   // ⛔ C6 (488.2): a layer is in the column where the device has audio for it — the bridge's
   // `sounds` (its own file's, else the preset's under it), never a named file that is gone.

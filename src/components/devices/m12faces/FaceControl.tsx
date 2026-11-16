@@ -18,12 +18,9 @@ import type { GlyphName } from '../../glyphs/geometry';
 import { Dropdown } from '../../kit/Dropdown';
 import { IconToggle } from '../../kit/IconButton';
 import { Segmented } from '../../kit/Segmented';
-import { choiceOptions } from '../choices';
+import { choiceOptions, SEGMENT_ROOM } from '../choices';
+import { isOn, kindOf } from '../faceControl';
 import { ParamKnob } from '../ParamKnob';
-
-/** ⚠ A choice of this many or fewer, each this short, is a segmented switch; more a dropdown. */
-const SEGMENTS = 5;
-const SHORT = 9;
 
 /** What a face may ask of one control. */
 export interface ControlLook {
@@ -33,11 +30,6 @@ export interface ControlLook {
   readonly glyph?: GlyphName;
   /** A dropdown even for a short list (a list whose order reads as a scale). */
   readonly dropdown?: boolean;
-}
-
-/** Whether a control is an on/off switch (its two choices start with `Off`). */
-function isSwitch(param: PanelParam): boolean {
-  return param.choices.length === 2 && param.choices[0] === 'Off';
 }
 
 /** ⛔ **One control, drawn as what it is.** */
@@ -56,8 +48,10 @@ export function FaceControl({
 }) {
   const label = useControlLabel(param);
   const { t } = useTranslation();
-  if (isSwitch(param)) {
-    const on = param.value >= 0.5;
+  // ⛔ What it is drawn as is the faces' one function, at the room these faces were built to.
+  const kind = kindOf(param, SEGMENT_ROOM.m12Flagship);
+  if (kind === 'toggle') {
+    const on = isOn(param);
     return (
       <span className="wavelyne-flag-switch" data-on={on ? 'true' : 'false'}>
         <IconToggle
@@ -74,14 +68,10 @@ export function FaceControl({
       </span>
     );
   }
-  if (param.choices.length > 0) {
+  if (kind !== 'knob') {
     const options = choiceOptions(t, param);
     const value = String(Math.round(param.value));
-    if (
-      look.dropdown !== true &&
-      param.choices.length <= SEGMENTS &&
-      options.every((option) => option.label.length <= SHORT)
-    ) {
+    if (look.dropdown !== true && kind === 'segmented') {
       return (
         <Segmented
           label={label}

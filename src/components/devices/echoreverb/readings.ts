@@ -10,10 +10,7 @@
  * `null` until the engine has measured something, and the face then draws nothing from them.
  */
 
-import { useEffect } from 'react';
-
-import { showFace } from '../../../state/faces';
-import { readingAt, useDeviceReadings } from '../faceReadings';
+import { readingAt, useShownReadings } from '../faceReadings';
 
 /** ⛔ How often a shown face reads its device's readings, in milliseconds. */
 export const READINGS_POLL_MS = 100;
@@ -47,8 +44,7 @@ export function useEchoReadings(
   device: string,
   every: number = READINGS_POLL_MS,
 ): readonly number[] | null {
-  useEffect(() => showFace(device, 0), [device]);
-  return useDeviceReadings(device, every);
+  return useShownReadings(device, every);
 }
 
 /** ⛔ The reading in `slot`, or `null` — the one copy, `../faceReadings`. */

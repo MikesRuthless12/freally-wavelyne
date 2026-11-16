@@ -234,10 +234,13 @@ describe('the fixture and the layouts', () => {
   });
 
   it('a control is drawn as what it is', () => {
-    expect(kindOf({ choices: ['Off', 'On'] })).toBe('toggle');
-    expect(kindOf({ choices: [] })).toBe('knob');
-    expect(kindOf({ choices: ['Grains', 'Splice'] })).toBe('segmented');
-    expect(kindOf({ choices: Array.from({ length: 8 }, (_, n) => String(n)) })).toBe('dropdown');
+    // ⚠ The faces' one rule (`../faceControl`), which reads a choice's key in every language:
+    // these have none, so each is measured by its English.
+    const of = (choices: string[]) => kindOf({ choices, choiceKeys: [] });
+    expect(of(['Off', 'On'])).toBe('toggle');
+    expect(of([])).toBe('knob');
+    expect(of(['Grains', 'Splice'])).toBe('segmented');
+    expect(of(Array.from({ length: 8 }, (_, n) => String(n)))).toBe('dropdown');
   });
 
   it('⛔ the repeats fall by the feedback, and stop under −60 dB', () => {

@@ -26,17 +26,14 @@ import { IconToggle } from '../kit/IconButton';
 import { NumberField } from '../kit/NumberField';
 import { Segmented } from '../kit/Segmented';
 
-import { choiceOptions } from './choices';
+import { choiceOptions, SEGMENT_ROOM } from './choices';
+import { isOn, isSwitch, kindOf } from './faceControl';
 import { dbText } from './faceReadings';
 import { SpectrumUnder } from './LiveFace';
 import { xOfHz, type Spectrum } from './liveReadings';
 import { ParamKnob } from './ParamKnob';
 
 import './faceParts.css';
-
-/** ⚠ A choice of this many or fewer, each this short, is a segmented switch; more a dropdown. */
-const SEGMENTS = 5;
-const SHORT = 10;
 
 /** A knob's cap: a face's main controls large, its detail at the knob's own size. */
 export type KnobSize = 'lg' | 'md';
@@ -86,7 +83,7 @@ export function FaceControl({
 }) {
   const { t } = useTranslation();
   const label = options.label ?? t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-  const toggle = param.choices.length === 2 && param.choices[0] === 'Off';
+  const toggle = isSwitch(param);
 
   if (toggle && options.as === undefined) {
     return (
@@ -98,7 +95,7 @@ export function FaceControl({
           glyph={options.glyph ?? 'confirm'}
           label={label}
           testId={testId}
-          on={param.value >= 1}
+          on={isOn(param)}
           onChange={(on) => onParam(index, on ? 1 : 0)}
         />
       </span>
@@ -132,11 +129,10 @@ export function FaceControl({
         : wholeSteps(param);
   if (choices !== null) {
     const value = String(Math.round(param.value));
+    // ⛔ The faces' one function, at the room these faces were built to, unless the face asked.
     const segmented =
       options.as === 'segmented' ||
-      (options.as === undefined &&
-        choices.length <= SEGMENTS &&
-        choices.every((choice) => choice.label.length <= SHORT));
+      (options.as === undefined && kindOf(param, SEGMENT_ROOM.m12Dynamics) === 'segmented');
     if (segmented) {
       return (
         <span className="wavelyne-faceparts-field" data-kind="segmented">

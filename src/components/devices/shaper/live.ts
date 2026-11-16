@@ -15,7 +15,7 @@ import { create } from 'zustand';
 
 import type { ShaperPoint } from '../../../bindings/ShaperPoint';
 import { watchAnswer } from '../../../state/faceAsk';
-import { showFace } from '../../../state/faces';
+import { readingAt, showReadings } from '../faceReadings';
 
 /** ⛔ Where each reading sits — `shaper::reading`. */
 export const READING = {
@@ -101,7 +101,7 @@ export function scopeAfter(
 export function useShaperReadings(device: string): void {
   useEffect(() => {
     // ⚠ Shown for as long as this face is — the engine copies a device's readings only then.
-    const release = showFace(device, 0);
+    const release = showReadings(device);
     const stop = watchAnswer<number[]>(
       'device_readings',
       { device },
@@ -135,11 +135,8 @@ export function useReading(device: string, at: number): number | null {
   return useShaperLive((state) => readingAt(state.byDevice[device]?.now, at));
 }
 
-/** ⛔ A reading by its place, or `null` when there is none (or it is not a number). */
-export function readingAt(values: readonly number[] | null | undefined, at: number): number | null {
-  const value = values?.[at];
-  return value === undefined || !Number.isFinite(value) ? null : value;
-}
+/** ⛔ A reading by its place, or `null`: the one copy, `../faceReadings`. */
+export { readingAt };
 
 /** ⛔ **The curve clipboard** — one curve, copied from any shaper, lane, band or slot. */
 export const useCurveClipboard = create<{ readonly points: readonly ShaperPoint[] | null }>(() => ({

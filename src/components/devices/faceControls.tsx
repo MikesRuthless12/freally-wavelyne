@@ -8,6 +8,7 @@ import { useMemo, type ReactNode } from 'react';
 
 import type { PanelParam } from '../../bindings/PanelParam';
 
+import { controlsById } from './faceControl';
 import { FaceControl, type ControlOptions } from './faceParts';
 
 /** What [[useFaceControls]] gives a face. */
@@ -24,7 +25,7 @@ export function useFaceControls(
   prefix: string,
 ): FaceControls {
   return useMemo(() => {
-    const byId = new Map(params.map((param, index) => [param.id, { param, index }]));
+    const byId = controlsById(params);
     return {
       value: (id, fallback) => byId.get(id)?.param.value ?? fallback,
       control: (id, options) => {

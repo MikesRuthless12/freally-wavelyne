@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
+import { controlsById } from '../faceControl';
 import { ShaperControl } from './ShaperControl';
 
 /** A control's name in the producer's language — its own English as the fallback. */
@@ -22,7 +23,7 @@ export function useControls(
   onParam: (index: number, value: number) => void,
 ) {
   return useMemo(() => {
-    const byId = new Map(params.map((param, index) => [param.id, { param, index }]));
+    const byId = controlsById(params);
     const value = (id: string, fallback = 0) => byId.get(id)?.param.value ?? fallback;
     const indexOf = (id: string) => byId.get(id)?.index;
     const set = (id: string, next: number) => {

@@ -9,14 +9,13 @@ import { useMemo, type ReactNode } from 'react';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { GlyphName } from '../../glyphs/geometry';
+import { SEGMENT_ROOM, type ChoiceParam } from '../choices';
+import { kindOf, useControlsById, type Found } from '../faceControl';
 
 import type { ValueOf } from './layout';
 
-/** A control with its place in the device's panel order — the index `onParam` takes. */
-export interface Found {
-  readonly param: PanelParam;
-  readonly index: number;
-}
+/** ⛔ A control with its place, and whether it is a switch: the faces' one copy. */
+export { isSwitch, type Found } from '../faceControl';
 
 /** How a face wants some of its controls drawn. */
 export interface ControlOptions {
@@ -28,24 +27,15 @@ export interface ControlOptions {
   readonly custom?: Readonly<Record<string, (found: Found) => ReactNode>>;
 }
 
-/** ⚠ A choice of this many or fewer, each this short, is a segmented switch; more is a dropdown. */
-const SEGMENTS = 5;
-const SHORT = 13;
 /** The knob's cap, px, for a face's main controls (its detail keeps the knob's own size). */
 export const MAIN_KNOB = 60;
 
-/** Whether a control is on and off: two choices, the first `Off` (as the panel's grid reads it). */
-export function isSwitch(param: PanelParam): boolean {
-  return param.choices.length === 2 && param.choices[0] === 'Off';
-}
-
-/** Whether a selector's choices fit a segmented switch. */
-export function isSegmented(param: PanelParam): boolean {
-  return (
-    param.choices.length > 1 &&
-    param.choices.length <= SEGMENTS &&
-    param.choices.every((choice) => choice.length <= SHORT)
-  );
+/**
+ * Whether a selector's choices are a segmented switch: the faces' one function, at the room
+ * these were built to.
+ */
+export function isSegmented(param: ChoiceParam): boolean {
+  return kindOf(param, SEGMENT_ROOM.m13Flagship) === 'segmented';
 }
 
 /** ⛔ A control's name in the producer's language — the one copy, `../controlLabel`. */
@@ -53,9 +43,9 @@ export { useControlLabel } from '../controlLabel';
 
 /** The controls by id, each with its index in the panel's order, and a value by id. */
 export function useControls(params: readonly PanelParam[]) {
+  const byId = useControlsById(params);
   return useMemo(() => {
-    const byId = new Map<string, Found>(params.map((param, index) => [param.id, { param, index }]));
     const value: ValueOf = (id) => byId.get(id)?.param.value ?? Number.NaN;
     return { byId, value };
-  }, [params]);
+  }, [byId]);
 }

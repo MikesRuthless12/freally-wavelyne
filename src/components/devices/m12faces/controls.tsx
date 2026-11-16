@@ -13,6 +13,8 @@ import { useMemo, type ReactNode } from 'react';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { GlyphName } from '../../glyphs/geometry';
 
+import { controlsById } from '../faceControl';
+
 import { FaceControl, type ControlLook } from './FaceControl';
 
 /** The main knobs' size, px — the controls a producer reaches for first, drawn larger. */
@@ -43,7 +45,7 @@ export function useControls(
   glyphs: Readonly<Record<string, GlyphName>> = {},
 ): Controls {
   return useMemo(() => {
-    const byId = new Map(params.map((param, index) => [param.id, { param, index }]));
+    const byId = controlsById(params);
     const draw = (id: string, look: ControlLook = {}): ReactNode => {
       const found = byId.get(id);
       if (found === undefined) return null;

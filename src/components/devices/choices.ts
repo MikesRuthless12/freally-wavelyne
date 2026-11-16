@@ -149,25 +149,91 @@ function widestTranslation(key: string): number {
 }
 
 /**
- * ⛔⛔ **What a face draws `param` as, by its choices in EVERY language** — one rule for every
- * face.
+ * ⚠ **How much room a family of faces gives a segmented switch's words, and which words it
+ * measures.** {@link SEGMENT_ROOM} holds every one there is.
+ */
+export interface SegmentRoom {
+  /** The most one choice may fill (unbounded when not given). */
+  readonly each?: number;
+  /** The most all the choices may fill between them (unbounded when not given). */
+  readonly together?: number;
+  /**
+   * Which words are measured: every shipped language's (in columns, a wide script's character
+   * two), the English alone, or the language in use (both in letters, as those faces counted).
+   */
+  readonly measured: 'everyLanguage' | 'english' | 'languageInUse';
+}
+
+/**
+ * ⛔⛔ **EVERY ROOM A FACE MEASURES A SEGMENT BY — THE ONE TABLE** (the gates of M12–M14,
+ * 2026-11-16; *never two of the same*).
+ *
+ * ▶ `rule` is THE rule: every language, nine columns a choice. The rest are the limits each
+ * family of faces was built to before it, which stood as nine copies of the same few lines with
+ * a different number in each: kept here EXACTLY as they drew, so no face changed with the fold.
+ *
+ * ⚠ **They disagree, and THE LOOK settles it** (TASK-679C). Held to `rule`, 171 of the 579
+ * choice controls on the faces with a fixture would turn from a segmented switch into a
+ * dropdown, in English too: one long word in one language is enough (*Off* is *Desactivado* in
+ * Spanish, eleven columns, so every switch with an *Off* in it). Held to their own, a face
+ * measured in English crowds in a long language, and one measured in the language in use is a
+ * different layout in each. ⛔ A new face takes `rule`; a row is never added here.
+ */
+export const SEGMENT_ROOM = {
+  /** ⛔ The rule: Grain Layers, and every face from here on. */
+  rule: { each: SHORT, measured: 'everyLanguage' },
+  /** Phase M12's flagship faces: Wavelyne EQ, the compressors, the Limiter, Resonance. */
+  m12Flagship: { each: 9, measured: 'languageInUse' },
+  /** Phase M12's dynamics faces: the gates, the De-Esser, the Transient Shaper, Multiband. */
+  m12Dynamics: { each: 10, measured: 'languageInUse' },
+  /** Phase M13's flagship faces: Chorus, Phaser, Flanger, Filter, Clipper, Tape and the rest. */
+  m13Flagship: { each: 13, measured: 'english' },
+  /** Phase M13's rooms (Voice Changer, Reverb, Plate, Room) and Wavelyne Echo Reverb. */
+  m13Rooms: { together: 36, measured: 'english' },
+  /** Phase M13's Pitch Delay, Lo-Fi and Stutter. */
+  m13Tools: { each: 12, measured: 'english' },
+  /** Wavelyne Shaper. */
+  shaper: { each: 10, measured: 'english' },
+  /** Wavelyne Wavetable. */
+  wavetable: { each: 9, measured: 'english' },
+} as const satisfies Readonly<Record<string, SegmentRoom>>;
+
+/** How much of a segment's room choice `index` of `param` fills, as `room` measures it. */
+function filled(param: ChoiceParam, index: number, room: SegmentRoom): number {
+  const english = param.choices[index] ?? '';
+  const key = param.choiceKeys[index];
+  if (room.measured === 'english') return english.length;
+  if (room.measured === 'languageInUse') {
+    if (key === undefined || key === '') return english.length;
+    return i18next.t(`controlChoices.${key}`, { defaultValue: english }).length;
+  }
+  const translated = key === undefined || key === '' ? 0 : widestTranslation(key);
+  return Math.max(columns(english), translated);
+}
+
+/**
+ * ⛔⛔ **What a face draws `param` as** — the one function every face asks, by its choices in
+ * EVERY language unless a family built before the rule names its own room ({@link SEGMENT_ROOM}).
  *
  * ▶ GrainLayersFace picked a segmented switch when its choices were few and each was short — in
  * English. The panel draws them in the producer's language (`choiceLabel`), so a list that fitted
- * in English gave Erosion Clock's `Синхронизация` the room of `Sync`. ⚠ A choice is measured by
- * its widest string in any of the 18 catalogues (and its English, for a key none has yet), never
- * the current language's: a face whose controls changed shape when the language changed would be
- * a different layout in every language, and the one nobody checked would crowd.
+ * in English gave Erosion Clock's `Синхронизация` the room of `Sync`. ⚠ The rule measures a
+ * choice by its widest string in any of the 18 catalogues (and its English, for a key none has
+ * yet), never the current language's: a face whose controls changed shape when the language
+ * changed would be a different layout in every language, and the one nobody checked would crowd.
  */
-export function choiceControlKind(param: ChoiceParam): ChoiceControlKind {
-  const { choices, choiceKeys } = param;
+export function choiceControlKind(
+  param: ChoiceParam,
+  room: SegmentRoom = SEGMENT_ROOM.rule,
+): ChoiceControlKind {
+  const { choices } = param;
   if (choices.length === 0) return 'knob';
   if (choices.length === 2 && choices[0] === 'Off') return 'toggle';
   if (choices.length > SEGMENTS) return 'dropdown';
-  const fits = choices.every((choice, index) => {
-    const key = choiceKeys[index];
-    const translated = key === undefined || key === '' ? 0 : widestTranslation(key);
-    return Math.max(columns(choice), translated) <= SHORT;
-  });
+  const each = choices.map((_, index) => filled(param, index, room));
+  const together = each.reduce((sum, width) => sum + width, 0);
+  const fits =
+    each.every((width) => width <= (room.each ?? Infinity)) &&
+    together <= (room.together ?? Infinity);
   return fits ? 'segmented' : 'dropdown';
 }

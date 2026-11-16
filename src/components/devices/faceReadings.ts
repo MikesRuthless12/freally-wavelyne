@@ -5,9 +5,10 @@
  * face writes a level. ⚠ Apart from the components, so each is tested alone.
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { useAnswer } from '../../state/faceAsk';
+import { showFace } from '../../state/faces';
 
 /** ⛔ How often a shown face reads its device's own readings, in milliseconds. */
 export const READINGS_POLL_MS = 100;
@@ -38,10 +39,38 @@ export function useDeviceReadings(
   );
 }
 
-/** One reading by its slot, or `null` for none (no readings yet, or not a number). */
-export function readingAt(readings: readonly number[] | null, slot: number): number | null {
+/**
+ * ⛔ **Holds `device` shown for its readings** until the returned function is called: the engine
+ * copies a device's own readings only while a face of it is shown (`state/faces.ts`,
+ * reference-counted with the panel's own picture). ⚠ The one place a face says so.
+ */
+export function showReadings(device: string): () => void {
+  return showFace(device, 0);
+}
+
+/**
+ * ⛔⛔ **A DEVICE'S OWN READINGS, FOR A FACE THAT DRAWS NOTHING ELSE LIVE** — {@link
+ * useDeviceReadings}, with the device held shown for as long as the face is mounted. The one
+ * copy: Phase M13's faces and Wavelyne Echo Reverb's each had this of their own.
+ */
+export function useShownReadings(
+  device: string,
+  everyMs: number = READINGS_POLL_MS,
+): readonly number[] | null {
+  useEffect(() => showReadings(device), [device]);
+  return useDeviceReadings(device, everyMs);
+}
+
+/**
+ * ⛔ One reading by its slot, or `null` for none: no readings yet, or not a number a face can
+ * draw. ⚠ The engine's `NaN` and infinities cross as nothing and arrive here as `NaN`.
+ */
+export function readingAt(
+  readings: readonly number[] | null | undefined,
+  slot: number,
+): number | null {
   const value = readings?.[slot];
-  return value === undefined || Number.isNaN(value) ? null : value;
+  return value === undefined || !Number.isFinite(value) ? null : value;
 }
 
 /** ⚠ At or under this a level is silence, drawn as `−∞`. */

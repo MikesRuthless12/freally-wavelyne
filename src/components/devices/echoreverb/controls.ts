@@ -3,53 +3,27 @@
  * THE LAYOUT PASS's rule 2 (`design-system/freally-wavelyne/MASTER.md`): on and off is an
  * **icon toggle**; one of two to five short choices worth seeing at once a **segmented
  * switch**; one of more, or of long ones, a **dropdown**; a continuous control **the fleet
- * knob** (THE NEW KNOBS). ⚠ No React, so each rule is tested alone.
+ * knob** (THE NEW KNOBS). ⚠ The rule and the controls by id are the faces' one copy
+ * (`../faceControl`), under the names this face has always read them by.
  */
 
-import type { PanelParam } from '../../../bindings/PanelParam';
+import { SEGMENT_ROOM } from '../choices';
+import { kindIn, valueOf, type Found } from '../faceControl';
 
-/** One control, and where it sits in the device's list — the index `onParam` is sent. */
-export interface Found {
-  readonly param: PanelParam;
-  readonly index: number;
-}
+export {
+  choiceOf,
+  controlsById as byId,
+  isOn,
+  valueOf,
+  type ControlKind,
+  type Found,
+} from '../faceControl';
+
+/** ⛔ What a control is drawn as: the faces' one function, at the room this face was built to. */
+export const kindOf = kindIn(SEGMENT_ROOM.m13Rooms);
 
 /** ⛔ The main controls are drawn this large (px); the rest at the knob's own size. */
 export const MAIN_KNOB = 60;
-
-/** ⚠ The most letters a segmented switch's choices may hold between them before it is a list. */
-const SEGMENTED_LETTERS = 36;
-
-/** Every control by its id. */
-export function byId(params: readonly PanelParam[]): ReadonlyMap<string, Found> {
-  return new Map(params.map((param, index) => [param.id, { param, index }]));
-}
-
-export type ControlKind = 'toggle' | 'segmented' | 'dropdown' | 'knob';
-
-/** ⛔ **What a control is drawn as** — rule 2, from what the control is. */
-export function kindOf(param: PanelParam): ControlKind {
-  const { choices } = param;
-  if (choices.length === 2 && choices[0] === 'Off') return 'toggle';
-  if (choices.length === 0) return 'knob';
-  const letters = choices.reduce((sum, choice) => sum + choice.length, 0);
-  return choices.length <= 5 && letters <= SEGMENTED_LETTERS ? 'segmented' : 'dropdown';
-}
-
-/** A control's value as its choice's index. */
-export function choiceOf(param: PanelParam): number {
-  return Math.round(param.value);
-}
-
-/** Whether an on/off control is on. */
-export function isOn(param: PanelParam | undefined): boolean {
-  return param !== undefined && param.value >= 0.5;
-}
-
-/** A control's value by its id, or `fallback` for one the device does not have. */
-export function valueOf(found: ReadonlyMap<string, Found>, id: string, fallback: number): number {
-  return found.get(id)?.param.value ?? fallback;
-}
 
 /** ⛔ The controls the network's wiring is drawn from: the mode, and how Warp and Density set it. */
 export const WIRED_BY: readonly string[] = ['mode', 'warp', 'density'];

@@ -12,13 +12,10 @@ import type { PanelParam } from '../../../bindings/PanelParam';
 import { Dropdown } from '../../kit/Dropdown';
 import { IconToggle } from '../../kit/IconButton';
 import { Segmented } from '../../kit/Segmented';
-import { choiceOptions } from '../choices';
+import { choiceOptions, SEGMENT_ROOM } from '../choices';
+import { isOn, kindOf } from '../faceControl';
 import { ParamKnob } from '../ParamKnob';
 import { ShaperIcon } from './icons';
-
-/** ⚠ A choice of this many or fewer, each this short, is a segmented switch; more is a dropdown. */
-const SEGMENTS = 5;
-const SHORT = 10;
 
 export function ShaperControl({
   param,
@@ -32,7 +29,9 @@ export function ShaperControl({
   const { t } = useTranslation();
   const label = t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
   const testId = `shaper-param-${param.id}`;
-  if (param.choices.length === 2 && param.choices[0] === 'Off') {
+  // ⛔ What it is drawn as is the faces' one function, at the room this face was built to.
+  const kind = kindOf(param, SEGMENT_ROOM.shaper);
+  if (kind === 'toggle') {
     return (
       <span className="wavelyne-kit-field wavelyne-shaper-switch">
         <span className="wavelyne-kit-eng" aria-hidden="true">
@@ -43,7 +42,7 @@ export function ShaperControl({
           size="sm"
           label={label}
           testId={testId}
-          on={param.value >= 1}
+          on={isOn(param)}
           onChange={(on) => {
             onParam(index, on ? 1 : 0);
           }}
@@ -51,14 +50,11 @@ export function ShaperControl({
       </span>
     );
   }
-  if (param.choices.length > 0) {
+  if (kind !== 'knob') {
     // ⛔ Each choice in the producer's language (`choices.ts`), its INDEX still the value.
     const options = choiceOptions(t, param);
     const value = String(Math.round(param.value));
-    if (
-      param.choices.length <= SEGMENTS &&
-      param.choices.every((choice) => choice.length <= SHORT)
-    ) {
+    if (kind === 'segmented') {
       return (
         <Segmented
           label={label}

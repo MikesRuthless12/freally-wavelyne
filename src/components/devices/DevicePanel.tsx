@@ -33,6 +33,7 @@ import { Toggle } from '../controls/Toggle';
 import { choiceOptions } from './choices';
 import { useControlLabel as useLabel } from './controlLabel';
 import { DeviceFace } from './DeviceFace';
+import { isSwitch } from './faceControl';
 import { bandsOf } from './bands';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
@@ -86,7 +87,7 @@ function Control({
   const disabled = idle !== undefined;
   // ⚠ A two-state selector is a switch and gets a switch, not a two-item list.
   // A producer flips a bypass; they do not choose from a menu of two.
-  if (param.choices.length === 2 && param.choices[0] === 'Off') {
+  if (isSwitch(param)) {
     return (
       <Toggle
         label={label}
