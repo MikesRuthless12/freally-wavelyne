@@ -372,6 +372,11 @@
    * head, its picture, its main knobs and its foot fit with room for a sidechain picker. */
   --device-card-h: 16.5rem;
 
+  /* ⛔ **A card's head**: tall enough for its name and the worn preset's line under it, so every
+   * card's picture starts on one line — and what the rack's group tick lines up with
+   * (`devicepick.test.ts`). */
+  --device-card-head: 42px;
+
   /* What a card shrinks to when it is folded — title bar only, read sideways. */
   --device-card-folded: 2.25rem;
 

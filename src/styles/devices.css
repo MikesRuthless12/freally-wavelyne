@@ -90,6 +90,11 @@
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
+  /* ⛔ TASK-679C: **how wide the rack shows** — what an open look face may take (`look.css`,
+     `100cqi`), so one face is never wider than the rack and seen a part at a time. ⚠ The list
+     is as wide as the rack whatever it holds (the rack's column stretches it), so containing its
+     inline size changes nothing of its own. */
+  container-type: inline-size;
 }
 
 /*
@@ -655,11 +660,24 @@
  * a run would fight the drop targets that live between them. */
 /* ⚠ The tick that picks a card for a group — TASK-102. It sits with the card
    rather than on it, so a rack with nothing selected shows a column of quiet
-   boxes rather than a control on every device. */
+   boxes rather than a control on every device.
+
+   ⛔ **On the line of the card's head** — TASK-679C, the owner's note on the look's samples
+   (*"the group-pick boxes float between cards"*). The rack's row stretches its items, and a
+   label that centred its box in that height hung it half-way down a card a row tall, beside
+   nothing. It is held at the row's top, in a box as tall as the head, so it reads with the
+   card's power key and name. */
 .wavelyne-device-pick {
   display: inline-flex;
+  align-self: flex-start;
   align-items: center;
+  block-size: var(--device-card-head);
   padding-inline-end: var(--space-1);
+}
+
+/* ⚠ A collapsed rack's cards are their folded height: so is the tick's box. */
+.wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-pick {
+  block-size: var(--device-card-folded);
 }
 
 .wavelyne-device-groupbar {

@@ -504,7 +504,11 @@ describe('⛔ the look’s stylesheet', () => {
   it('⛔ stands a card’s name and its preset’s line a step apart, in a head of one height', () => {
     // The release window's overlap check (2026-11-15): flush, the two lines' glyphs crossed.
     expect(css).toMatch(/\.wavelyne-device-titles\s*\{[^}]*gap:\s*var\(--space-1\)/);
-    expect(css).toMatch(/\.wavelyne-device-card-head\s*\{[^}]*min-block-size:\s*42px/);
+    // ⚠ One number for the head and for the rack's group tick beside it (`--device-card-head`,
+    // 42 px: `styles/devicepick.test.ts`).
+    expect(css).toMatch(
+      /\.wavelyne-device-card-head\s*\{[^}]*min-block-size:\s*var\(--device-card-head\)/,
+    );
   });
 });
 

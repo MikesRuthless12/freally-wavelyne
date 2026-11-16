@@ -111,28 +111,37 @@
 
 /* ── The face ───────────────────────────────────────────────────────────── */
 
+/* ⛔⛔ **As wide as the rack shows, up to its own 60 rem** — the owner's note on the samples
+   (2026-11-15: *"the face is about 1,450 px wide, so the Editor rack scrolls"*). It was a fixed
+   60 rem, and an Editor narrower than that showed one face a part at a time. The rack's list is
+   a size container (`devices.css`): `100cqi` is the width it shows, less this panel's two edges.
+   ⚠ Never under 44 rem: narrower, the picture's figures are too small to read, and the rack
+   scrolls as it did. ⚠ Outside a rack (no container) `cqi` is the window's width. */
 .wavelyne-look-face {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  inline-size: 60rem;
+  inline-size: clamp(44rem, calc(100cqi - 2px), 60rem);
   box-sizing: border-box;
   padding: var(--space-3) var(--space-4) var(--space-2);
 }
 
-/* The head: what the device is at the start, its switches at the end. */
+/* The head: what the device is at the start, its switches at the end. ⚠ In a narrower face its
+   ends wrap under one another, and each end's cells wrap, rather than push the face wider. */
 .wavelyne-look-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
 }
 
 .wavelyne-look-head-start,
 .wavelyne-look-head-end {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
   min-inline-size: 0;
 }
 
@@ -321,9 +330,10 @@
 
 .wavelyne-look-main {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-evenly;
-  gap: var(--space-4);
+  gap: var(--space-3) var(--space-4);
 }
 
 /* ── The screen ─────────────────────────────────────────────────────────── */
@@ -803,7 +813,7 @@
    own padding), so every card's head is one height and their pictures start on one line. */
 .wavelyne-device-card-head {
   box-sizing: border-box;
-  min-block-size: 42px;
+  min-block-size: var(--device-card-head);
 }
 
 .wavelyne-device-card-head .wavelyne-device-name {

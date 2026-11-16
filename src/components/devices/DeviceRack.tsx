@@ -16,7 +16,7 @@
  * the mixer's reorder at Phase 4. See `lib/pointerDrag.ts`.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DevicePanelView } from '../../bindings/DevicePanelView';
@@ -161,6 +161,24 @@ export function DeviceRack() {
   }, [track]);
 
   /**
+   * ⛔ **An opened panel is brought into view** — TASK-679C, the owner's note on the look's
+   * samples (*"the face is about 1,450 px wide, so the Editor rack scrolls"*). A panel opens
+   * beside its card, after every card before it, in a row that scrolls: opened, it was wherever
+   * the row stood, a face half off the edge. ⚠ To the nearest edge, so a panel already whole on
+   * screen does not move; once per panel opened, never as its knobs turn.
+   */
+  const list = useRef<HTMLOListElement>(null);
+  const opened = panel === undefined ? undefined : panelFor;
+  useEffect(() => {
+    if (opened === undefined) return;
+    const shown = list.current?.querySelector('.wavelyne-device');
+    // ⚠ A test's document has no layout and may have no `scrollIntoView` at all.
+    if (shown instanceof HTMLElement && typeof shown.scrollIntoView === 'function') {
+      shown.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }, [opened]);
+
+  /**
    * ⛔⛔ **WHICH CARDS ARE PICKED FOR GROUPING** — TASK-102.
    *
    * ▶ Owner, 2026-09-04: *"you need to be able to group them together."* A
@@ -290,7 +308,7 @@ export function DeviceRack() {
           dragged out of the Plugins tab can land anywhere § 2.4a allows — and
           the ones it does not allow say why, before the drop rather than after
           it (§ F-34). */}
-      <ol className="wavelyne-device-list">
+      <ol className="wavelyne-device-list" ref={list}>
         <li className="wavelyne-chain-gap-row">
           <ChainDropTarget
             index={0}
