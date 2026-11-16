@@ -200,6 +200,10 @@ const GATES = [
     args: ['scripts/cargo-fmt-check.mjs'],
   },
   { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },
+  // ⚠ `npm run lint` names its own heap (`--max-old-space-size=5120`). Node sizes its default
+  // from the memory it sees: 4 GiB on the owner's PC, about 2 GiB in ci:linux's 7 GB container,
+  // and the typed lint of the merged M12–M14 tree peaks at about 4.3 GB, so the container's
+  // ESLint died out of memory (2026-11-15) while Windows' passed.
   { id: 'lint', title: 'ESLint', command: 'npm', args: ['run', '--silent', 'lint'] },
   { id: 'format', title: 'Prettier', command: 'npm', args: ['run', '--silent', 'format:check'] },
   {

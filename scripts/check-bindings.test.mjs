@@ -53,7 +53,11 @@ crate('D.ts', 'export type D = number;\\n');
 if (mode === 'fail') process.exit(101);
 if (mode === 'killed') {
   process.kill(process.ppid, 'SIGKILL');
-  setTimeout(() => process.exit(1), 5000);
+  // ⚠ Lingers a beat so the gate cannot see cargo end before the kill lands (Windows'
+  // TerminateProcess returns before the process is gone), and only a beat: this process holds
+  // the test's pipes, which spawnSync waits on, and a 5 s linger timed the tests out on Linux
+  // (2026-11-15), where spawnSync waits for every holder of the pipes to let go.
+  setTimeout(() => process.exit(1), 1000);
 } else {
   // The whole workspace, drifted: A back as it was, B changed, C no longer made, D and the
   // app's T new.
@@ -122,54 +126,59 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-describe('check-bindings: the tree’s bindings are swapped only for a whole run', () => {
-  it('⛔ a run whose cargo fails halfway leaves src/bindings exactly as it was', () => {
-    const before = bindings();
-    const run = gate('fail');
-    expect(run.status).toBe(1);
-    expect(bindings()).toEqual(before);
-    expect(run.stderr).toMatch(/export tests failed/);
-    expect(staged()).toEqual([]);
-  });
+// ⚠ Every case spawns Node twice or more, which a loaded CI machine does slower than vitest's 5 s.
+describe(
+  'check-bindings: the tree’s bindings are swapped only for a whole run',
+  { timeout: 30_000 },
+  () => {
+    it('⛔ a run whose cargo fails halfway leaves src/bindings exactly as it was', () => {
+      const before = bindings();
+      const run = gate('fail');
+      expect(run.status).toBe(1);
+      expect(bindings()).toEqual(before);
+      expect(run.stderr).toMatch(/export tests failed/);
+      expect(staged()).toEqual([]);
+    });
 
-  it('⛔ a run killed halfway leaves src/bindings exactly as it was', () => {
-    const before = bindings();
-    const run = gate('killed');
-    expect(run.status).not.toBe(0);
-    expect(bindings()).toEqual(before);
-  });
+    it('⛔ a run killed halfway leaves src/bindings exactly as it was', () => {
+      const before = bindings();
+      const run = gate('killed');
+      expect(run.status).not.toBe(0);
+      expect(bindings()).toEqual(before);
+    });
 
-  it('a killed run’s staging is cleared by the next run', () => {
-    gate('killed');
-    gate('fail');
-    expect(staged()).toEqual([]);
-  });
+    it('a killed run’s staging is cleared by the next run', () => {
+      gate('killed');
+      gate('fail');
+      expect(staged()).toEqual([]);
+    });
 
-  it('⛔ a run that writes nothing is a failure, and leaves src/bindings as it was', () => {
-    const before = bindings();
-    const run = gate('empty');
-    expect(run.status).toBe(1);
-    expect(run.stderr).toMatch(/produced no src\/bindings/);
-    expect(bindings()).toEqual(before);
-  });
+    it('⛔ a run that writes nothing is a failure, and leaves src/bindings as it was', () => {
+      const before = bindings();
+      const run = gate('empty');
+      expect(run.status).toBe(1);
+      expect(run.stderr).toMatch(/produced no src\/bindings/);
+      expect(bindings()).toEqual(before);
+    });
 
-  it('a whole run that drifted puts exactly what the Rust wrote in place, and says so', () => {
-    const run = gate('drift');
-    expect(run.status).toBe(1);
-    expect(run.stderr).toMatch(/THE BINDINGS ARE OUT OF DATE/);
-    expect(run.stderr).toMatch(/B\.ts — changed/);
-    expect(run.stderr).toMatch(/C\.ts — stale/);
-    expect(run.stderr).toMatch(/D\.ts — new/);
-    expect(run.stderr).toMatch(/T\.ts — new/);
-    const after = bindings();
-    expect(Object.keys(after)).toEqual(['A.ts', 'B.ts', 'D.ts', 'T.ts']);
-    expect(after['A.ts']?.text).toBe(COMMITTED['A.ts']);
-    // ⚠ A binding that did not change is not even written again.
-    expect(after['A.ts']?.at).toBe(LONG_AGO.getTime());
-    expect(after['B.ts']?.text).toBe('export type B = "changed";\n');
-    expect(staged()).toEqual([]);
-  });
-});
+    it('a whole run that drifted puts exactly what the Rust wrote in place, and says so', () => {
+      const run = gate('drift');
+      expect(run.status).toBe(1);
+      expect(run.stderr).toMatch(/THE BINDINGS ARE OUT OF DATE/);
+      expect(run.stderr).toMatch(/B\.ts — changed/);
+      expect(run.stderr).toMatch(/C\.ts — stale/);
+      expect(run.stderr).toMatch(/D\.ts — new/);
+      expect(run.stderr).toMatch(/T\.ts — new/);
+      const after = bindings();
+      expect(Object.keys(after)).toEqual(['A.ts', 'B.ts', 'D.ts', 'T.ts']);
+      expect(after['A.ts']?.text).toBe(COMMITTED['A.ts']);
+      // ⚠ A binding that did not change is not even written again.
+      expect(after['A.ts']?.at).toBe(LONG_AGO.getTime());
+      expect(after['B.ts']?.text).toBe('export type B = "changed";\n');
+      expect(staged()).toEqual([]);
+    });
+  },
+);
 
 describe('cargoCommand: cargo, or the wrapper CARGO_WRAPPER names', () => {
   it('is plain cargo when none is named', () => {
