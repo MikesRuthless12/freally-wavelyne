@@ -238,6 +238,48 @@
  * is 1.8:1 in daylight. The LEDs sit in their own dark well in both themes, so
  * what each lit one has to clear is an unlit one (`tokens.contrast`, "the LED
  * meter") — and the ladder went with the bar. */
+/* ⛔⛔ THE VU METER (TASK-865): a real meter, rendered in Blender by the
+ * Freally playbook and stacked here — the face, the needle's shadow, the
+ * needle, then the mask and the glass in front (`VuMeter.tsx`). Its shape is
+ * the art's own (the component sets `aspect-ratio`); the layers are placed in
+ * shares of it, so it is the same meter at any width. ⚠ Left to right in every
+ * language, like the ladder: a needle swings clockwise as the level rises. */
+.wavelyne-vu {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  overflow: hidden;
+  direction: ltr;
+}
+
+.wavelyne-vu-layer,
+.wavelyne-vu-needle,
+.wavelyne-vu-shadow {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wavelyne-vu-layer {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* ⚠ Each strip is centred on the pivot, so it turns about its own centre. Its
+ * own layer, so a turning needle repaints nothing under it. */
+.wavelyne-vu-needle,
+.wavelyne-vu-shadow {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* The shadow the needle throws on the card: soft, and seen through. */
+.wavelyne-vu-shadow {
+  opacity: 0.4;
+}
+
 .wavelyne-meter-wrap {
   display: flex;
   flex-direction: column;

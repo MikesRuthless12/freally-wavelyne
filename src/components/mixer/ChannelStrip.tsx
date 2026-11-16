@@ -56,6 +56,7 @@ import { useArrangement, useMixer } from '../../state/seam';
 import { setArmed } from '../../state/transport';
 import { Fader } from '../controls/Fader';
 import { Knob } from '../controls/Knob';
+import { VuMeter } from '../controls/VuMeter';
 import { REDUCTION_REACH_DB } from '../devices/liveReadings';
 
 import { MeterBar } from './MeterBar';
@@ -97,6 +98,9 @@ export function ChannelStripView({
   // ⛔ Folded away unless the rack's Knobs key asked for the grid (owner,
   // 2026-10-10). See `Preferences.mixerKnobs`.
   const knobsShown = usePreferences((state) => state.mixerKnobs);
+  // ⛔ TASK-865: what the rack's Meters switch asks every strip to show.
+  const meterStyle = usePreferences((state) => state.mixerMeters);
+  const vuReferenceDb = usePreferences((state) => state.vuReferenceDb);
   const isMaster = strip.kind === 'master';
   const track = strip.trackId;
   const selected = useMixer((state) => state.selected) === track && track !== null;
@@ -258,6 +262,19 @@ export function ChannelStripView({
         </div>
       )}
 
+      {/* ⛔⛔ TASK-865: **the VU meter, over the strip** — a console's meter
+          bridge (the owner, 2026-11-15: *"they need to look "Ultra-realistic""*).
+          A real needle on the standard's ballistics, on every strip and the
+          master, while the rack's Meters switch asks for it. */}
+      {meterStyle !== 'peak' && (
+        <VuMeter
+          label={strip.name}
+          slot={strip.meter}
+          referenceDb={vuReferenceDb}
+          testId={`strip-vu-${strip.id}`}
+        />
+      )}
+
       {/* ⛔⛔ Freally Flipcopy's channel strip, in Wavelyne's mixer (owner,
           2026-10-06: *"the same led meters and thin tall fader caps with knob
           grids and s/m toggles"*): the name, the knob grid, the pan, the long
@@ -368,7 +385,10 @@ export function ChannelStripView({
           }}
           testId={`strip-fader-${strip.id}`}
         />
-        <MeterBar label={strip.name} slot={strip.meter} testId={`strip-meter-${strip.id}`} />
+        {/* ⚠ The peak ladder, unless the rack shows the VU needles alone. */}
+        {meterStyle !== 'vu' && (
+          <MeterBar label={strip.name} slot={strip.meter} testId={`strip-meter-${strip.id}`} />
+        )}
       </div>
 
       {/* ⚠ The master has no mute and no solo. Muting the master is what the

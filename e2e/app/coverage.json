@@ -3019,6 +3019,12 @@
       "tasks": ["TASK-864"]
     },
     {
+      "id": "mixer.vu-meters",
+      "name": "VU meters on the strips (TASK-865, the owner's view meters for built in, ultra-realistic): a real VU meter over every strip and the master, modelled and rendered in Blender (the housing, the lit dial card and its printed scale, the needle and its shadow, the glass), the needle on the standard's ballistics (99 % in 300 ms, a 1 to 1.5 % swing past, the same on the way down), landing on the printed mark the level means; the rack's Meters switch shows the peak ladder, the VU needle or both, remembered; 0 VU's level set in the rack (−18 dBFS by default); the reading said as a number; a meter that has arrived asks for no frames",
+      "specs": [],
+      "tasks": ["TASK-865"]
+    },
+    {
       "id": "mixsir.pair",
       "name": "MixSir paired (TASK-437, FR-131): Send to my phone in the Room panel renders the mix and a part per track with the producer's own plugins at 48 kHz (file N of M on the export bar), starts the wavelyne-mixsir sidecar on the LAN with a one-session token, and shows the QR (dark on white, a four-module quiet zone, both themes), the address to copy, the parts and an LED word (Rendering…, Ready on your network, Stopped); the phone's page downloads the mix and the stems as WAV and MP3 that play off the network, mixes them (gain, pan, mute, solo) and exports locally; Listen at the desk streams the mix as Ogg Opus, nothing saved; Stop, pairing again, five bad tokens and the main window closing each end it; every refusal a sentence with no path (an empty song, no network, the port taken); the page says nothing of generating (TASK-437N)",
       "specs": [],

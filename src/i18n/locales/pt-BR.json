@@ -4541,7 +4541,19 @@
       "tube": "Válvula",
       "soft": "Macio",
       "clip": "Clip"
-    }
+    },
+    "meters": "Medidores",
+    "metersHint": "O que o medidor de cada canal mostra: a escala de picos, um ponteiro de VU ou ambos.",
+    "meterStyle": {
+      "peak": "Pico",
+      "vu": "VU",
+      "both": "Ambos"
+    },
+    "vuReference": "0 VU em",
+    "vuReferenceHint": "O nível que 0 VU representa, em dBFS: um tom senoidal com esse pico marca 0 VU.",
+    "vuFor": "Medidor VU de {{channel}}",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "Abaixo de −20 VU"
   },
   "op": {
     "addClip": "Adicionar clipe",

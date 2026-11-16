@@ -286,6 +286,13 @@ const GATES = [
     command: 'node',
     args: ['scripts/sync-fader-art.mjs', '--check'],
   },
+  // ⛔ TASK-865: the VU meter, rendered once in the playbook's Blender scene.
+  {
+    id: 'meter-art',
+    title: "The meters are the playbook's",
+    command: 'node',
+    args: ['scripts/sync-meter-art.mjs', '--check'],
+  },
   {
     id: 'ui-kit',
     title: 'The Freally UI kit is synced, never edited',

@@ -54,6 +54,10 @@ const SCORE_NOT_A_CATALOGUE = 'left-out.json';
  * is how a locale gate stops finding anything.
  */
 const PRESERVED = new Set<string>([
+  // ⛔ TASK-865: *VU* is the meter's name in every language, and a reading is
+  // its number beside it (`{{value}} VU`): nothing in either is a word.
+  'mixer.meterStyle.vu',
+  'mixer.vuReading',
   // ⛔ Wavelyne Shaper's slot line is only its three names joined by middle dots
   // (`{{name}} · {{lane}} · {{band}}`): nothing in it is a word to translate.
   'shaperFace.slotHolds',
@@ -278,6 +282,11 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // `controlChoices`: a Dutch studio says *Tape*, and a Brazilian one *Clip*
   // (`controlChoices.tape` and `controlChoices.clip` are excused the same way).
   'mixer.character.tape': ['nl'],
+  // ── The VU meters (TASK-865) ─────────────────────────────────────────────
+  //
+  // A Dutch mixer's *meters* are *meters* (its own `mixer.knobsHint` says
+  // *faders en meters*).
+  'mixer.meters': ['nl'],
   'mixer.character.clip': ['pt-BR'],
   // ── Phase M12's band and gate faces (TASK-635) ───────────────────────────
   //
@@ -4141,6 +4150,8 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     // ⛔ TASK-864: Heat's character's lane.
     'heatCharacter',
   ],
+  // ⛔ TASK-865: what the mixer's meters are (`preferences.ts`'s `METER_STYLES`).
+  'mixer.meterStyle': ['peak', 'vu', 'both'],
   // ⛔ TASK-864: what the strip's Heat is made of (`stripFx.ts`'s `HEAT_CHARACTERS`).
   'mixer.character': ['heat', 'tape', 'tube', 'soft', 'clip'],
   // ⛔ The strip's knob grid (Freally Flipcopy's, owner 2026-10-06): each knob's

@@ -65,6 +65,7 @@ docs/
 # `check-ui-kit.mjs`, `check-cursor-kit.mjs`, `sync-ui-sfx.mjs`): never
 # reformatted here.
 public/ui/fader/
+public/ui/meters/
 public/ui/sfx/
 src/ui-kit/
 src/cursor-kit/

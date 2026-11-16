@@ -4541,7 +4541,19 @@
       "tube": "Valvola",
       "soft": "Morbido",
       "clip": "Clipping"
-    }
+    },
+    "meters": "Misuratori",
+    "metersHint": "Cosa mostra il misuratore di ogni canale: la scala dei picchi, un ago VU o entrambi.",
+    "meterStyle": {
+      "peak": "Picco",
+      "vu": "VU",
+      "both": "Entrambi"
+    },
+    "vuReference": "0 VU a",
+    "vuReferenceHint": "Il livello che 0 VU rappresenta, in dBFS: un tono sinusoidale con quel picco segna 0 VU.",
+    "vuFor": "Misuratore VU di {{channel}}",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "Sotto −20 VU"
   },
   "op": {
     "addClip": "Aggiungi clip",

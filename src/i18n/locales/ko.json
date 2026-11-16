@@ -4519,7 +4519,19 @@
       "tube": "진공관",
       "soft": "소프트",
       "clip": "클립"
-    }
+    },
+    "meters": "미터",
+    "metersHint": "각 스트립의 미터가 보여 주는 것: 피크 래더, VU 바늘, 또는 둘 다.",
+    "meterStyle": {
+      "peak": "피크",
+      "vu": "VU",
+      "both": "둘 다"
+    },
+    "vuReference": "0 VU 기준",
+    "vuReferenceHint": "0 VU가 나타내는 레벨(dBFS)입니다. 피크가 이 값인 사인파가 0 VU를 가리킵니다.",
+    "vuFor": "{{channel}} VU 미터",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "−20 VU 미만"
   },
   "op": {
     "addClip": "클립 추가",

@@ -228,7 +228,10 @@ describe('driveShippedApp — an Wavelyne already open', () => {
         stop();
       }
     },
-    30_000,
+    // ⚠ Three reads of Windows' process list and a launch. Alone it takes a few
+    // seconds; beside 580 other test files it took 32 s and 47 s (2026-11-15), so
+    // 30 s was red on time while every answer was right.
+    120_000,
   );
 });
 

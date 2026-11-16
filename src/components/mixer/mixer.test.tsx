@@ -696,6 +696,47 @@ describe("the strip's knob grid", () => {
     expect(screen.queryByTestId('strip-heatCharacter-4')).toBeNull();
   });
 
+  it('⛔ shows a VU meter and the peak ladder on every strip by default (TASK-865)', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, meter: 0, fx: FX })]);
+    // ⚠ Both: the VU meters are built in, and the ladder stays beside the fader.
+    expect(usePreferences.getState().mixerMeters).toBe('both');
+    expect(screen.getByTestId('strip-vu-4')).toHaveAttribute('role', 'meter');
+    expect(screen.getByTestId('strip-meter-4')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Both' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('⛔ the Meters switch shows the ladder alone, the needle alone, or both, and is remembered (TASK-865)', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, meter: 0, fx: FX })]);
+    fireEvent.click(screen.getByRole('radio', { name: 'Peak' }));
+    expect(usePreferences.getState().mixerMeters).toBe('peak');
+    expect(screen.queryByTestId('strip-vu-4')).toBeNull();
+    expect(screen.getByTestId('strip-meter-4')).toBeInTheDocument();
+    // ⚠ With no needle shown there is no reference level to set.
+    expect(screen.queryByTestId('mixer-vu-reference')).toBeNull();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'VU' }));
+    expect(usePreferences.getState().mixerMeters).toBe('vu');
+    expect(screen.getByTestId('strip-vu-4')).toBeInTheDocument();
+    expect(screen.queryByTestId('strip-meter-4')).toBeNull();
+    expect(screen.getByTestId('mixer-vu-reference')).toBeInTheDocument();
+  });
+
+  it('⛔ the level 0 VU stands for is set in the rack and reaches every needle (TASK-865)', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, meter: 0, fx: FX })]);
+    const field = screen.getByTestId('mixer-vu-reference');
+    expect(field).toHaveValue('-18');
+    fireEvent.change(field, { target: { value: '-14' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(usePreferences.getState().vuReferenceDb).toBe(-14);
+    // ⚠ Held to its range: a typed −40 is the range's lowest.
+    fireEvent.change(field, { target: { value: '-40' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(usePreferences.getState().vuReferenceDb).toBe(-24);
+  });
+
   it('⛔ posts a turn as a PROJECT operation, naming the track and the knob', async () => {
     render(<MixerRack />);
     seed([strip({ id: 4, fx: FX })]);

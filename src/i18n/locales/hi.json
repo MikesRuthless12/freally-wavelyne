@@ -4530,7 +4530,19 @@
       "tube": "ट्यूब",
       "soft": "मुलायम",
       "clip": "क्लिप"
-    }
+    },
+    "meters": "मीटर",
+    "metersHint": "हर स्ट्रिप का मीटर क्या दिखाता है: पीक की सीढ़ी, VU की सुई, या दोनों।",
+    "meterStyle": {
+      "peak": "पीक",
+      "vu": "VU",
+      "both": "दोनों"
+    },
+    "vuReference": "0 VU का स्तर",
+    "vuReferenceHint": "वह स्तर जिसे 0 VU दर्शाता है, dBFS में: इस पीक वाली साइन टोन 0 VU पढ़ती है।",
+    "vuFor": "{{channel}} का VU मीटर",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "−20 VU से कम"
   },
   "op": {
     "addClip": "क्लिप जोड़ना",

@@ -4530,7 +4530,19 @@
       "tube": "Lamba",
       "soft": "Yumuşak",
       "clip": "Kırpma"
-    }
+    },
+    "meters": "Göstergeler",
+    "metersHint": "Her kanal şeridinin göstergesinin gösterdiği şey: tepe merdiveni, bir VU ibresi veya ikisi.",
+    "meterStyle": {
+      "peak": "Tepe",
+      "vu": "VU",
+      "both": "İkisi"
+    },
+    "vuReference": "0 VU düzeyi",
+    "vuReferenceHint": "0 VU’nun karşılık geldiği seviye, dBFS olarak: tepesi bu olan bir sinüs tonu 0 VU gösterir.",
+    "vuFor": "{{channel}} VU göstergesi",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "−20 VU’nun altında"
   },
   "op": {
     "addClip": "Klip ekle",

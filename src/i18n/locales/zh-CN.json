@@ -4519,7 +4519,19 @@
       "tube": "电子管",
       "soft": "柔",
       "clip": "削波"
-    }
+    },
+    "meters": "电平表",
+    "metersHint": "每条通道的电平表显示什么：峰值阶梯、VU 指针，或两者。",
+    "meterStyle": {
+      "peak": "峰值",
+      "vu": "VU",
+      "both": "两者"
+    },
+    "vuReference": "0 VU 对应",
+    "vuReferenceHint": "0 VU 所代表的电平，单位 dBFS：峰值在此的正弦音读数为 0 VU。",
+    "vuFor": "{{channel}} 的 VU 表",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "低于 −20 VU"
   },
   "op": {
     "addClip": "添加片段",

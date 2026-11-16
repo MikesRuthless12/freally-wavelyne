@@ -4519,7 +4519,19 @@
       "tube": "真空管",
       "soft": "ソフト",
       "clip": "クリップ"
-    }
+    },
+    "meters": "メーター",
+    "metersHint": "各ストリップのメーターが表示するもの：ピークのラダー、VU の針、またはその両方。",
+    "meterStyle": {
+      "peak": "ピーク",
+      "vu": "VU",
+      "both": "両方"
+    },
+    "vuReference": "0 VU の基準",
+    "vuReferenceHint": "0 VU が表すレベル（dBFS）。このピークのサイン波が 0 VU を指します。",
+    "vuFor": "{{channel}} の VU メーター",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "−20 VU 未満"
   },
   "op": {
     "addClip": "クリップ追加",

@@ -4519,7 +4519,19 @@
       "tube": "Đèn điện tử",
       "soft": "Mềm",
       "clip": "Cắt đỉnh"
-    }
+    },
+    "meters": "Đồng hồ đo",
+    "metersHint": "Đồng hồ đo của mỗi kênh hiển thị gì: thang đỉnh, kim VU, hoặc cả hai.",
+    "meterStyle": {
+      "peak": "Đỉnh",
+      "vu": "VU",
+      "both": "Cả hai"
+    },
+    "vuReference": "0 VU tại",
+    "vuReferenceHint": "Mức mà 0 VU biểu thị, tính bằng dBFS: một âm sin có đỉnh tại đó sẽ chỉ 0 VU.",
+    "vuFor": "Đồng hồ VU của {{channel}}",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "Dưới −20 VU"
   },
   "op": {
     "addClip": "Thêm clip",

@@ -4541,7 +4541,19 @@
       "tube": "Lampe",
       "soft": "Mou",
       "clip": "Écrêtage"
-    }
+    },
+    "meters": "Indicateurs",
+    "metersHint": "Ce qu’affiche l’indicateur de chaque tranche : l’échelle de crête, une aiguille VU, ou les deux.",
+    "meterStyle": {
+      "peak": "Crête",
+      "vu": "VU",
+      "both": "Les deux"
+    },
+    "vuReference": "0 VU à",
+    "vuReferenceHint": "Le niveau que représente 0 VU, en dBFS : une sinusoïde dont la crête l’atteint indique 0 VU.",
+    "vuFor": "Vumètre de {{channel}}",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "Sous −20 VU"
   },
   "op": {
     "addClip": "Ajouter un clip",

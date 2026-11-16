@@ -4530,7 +4530,19 @@
       "tube": "Buis",
       "soft": "Zacht",
       "clip": "Clippen"
-    }
+    },
+    "meters": "Meters",
+    "metersHint": "Wat de meter van elke kanaalstrip toont: de piekladder, een VU-naald of beide.",
+    "meterStyle": {
+      "peak": "Piek",
+      "vu": "VU",
+      "both": "Beide"
+    },
+    "vuReference": "0 VU bij",
+    "vuReferenceHint": "Het niveau waar 0 VU voor staat, in dBFS: een sinustoon met die piek wijst 0 VU aan.",
+    "vuFor": "VU-meter van {{channel}}",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "Onder −20 VU"
   },
   "op": {
     "addClip": "Clip toevoegen",

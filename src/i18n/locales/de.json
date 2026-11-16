@@ -4530,7 +4530,19 @@
       "tube": "Röhre",
       "soft": "Weich",
       "clip": "Clippen"
-    }
+    },
+    "meters": "Anzeigen",
+    "metersHint": "Was die Anzeige jedes Kanalzugs zeigt: die Spitzenwert-Leiter, eine VU-Nadel oder beides.",
+    "meterStyle": {
+      "peak": "Spitze",
+      "vu": "VU",
+      "both": "Beide"
+    },
+    "vuReference": "0 VU bei",
+    "vuReferenceHint": "Der Pegel, für den 0 VU steht, in dBFS: Ein Sinuston mit diesem Spitzenpegel zeigt 0 VU.",
+    "vuFor": "VU-Anzeige von {{channel}}",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "Unter −20 VU"
   },
   "op": {
     "addClip": "Clip hinzufügen",

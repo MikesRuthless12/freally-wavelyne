@@ -4530,7 +4530,19 @@
       "tube": "Tube",
       "soft": "Soft",
       "clip": "Clip"
-    }
+    },
+    "meters": "Meters",
+    "metersHint": "What every strip’s meter shows: the peak ladder, a VU needle, or both.",
+    "meterStyle": {
+      "peak": "Peak",
+      "vu": "VU",
+      "both": "Both"
+    },
+    "vuReference": "0 VU at",
+    "vuReferenceHint": "The level 0 VU stands for, in dBFS: a sine tone peaking there reads 0 VU.",
+    "vuFor": "{{channel}} VU meter",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "Under −20 VU"
   },
   "op": {
     "addClip": "Add clip",

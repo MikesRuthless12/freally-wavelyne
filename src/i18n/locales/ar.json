@@ -4574,7 +4574,19 @@
       "tube": "صمام",
       "soft": "ليّن",
       "clip": "قص"
-    }
+    },
+    "meters": "المقاييس",
+    "metersHint": "ما يعرضه مقياس كل مسار: سلّم الذروة، أو إبرة VU، أو كلاهما.",
+    "meterStyle": {
+      "peak": "الذروة",
+      "vu": "VU",
+      "both": "كلاهما"
+    },
+    "vuReference": "0 VU عند",
+    "vuReferenceHint": "المستوى الذي يمثّله 0 VU بوحدة dBFS: نغمة جيبية تبلغ ذروتها عنده تُقرأ 0 VU.",
+    "vuFor": "مقياس VU لـ {{channel}}",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "أقل من −20 VU"
   },
   "op": {
     "addClip": "إضافة مقطع",

@@ -4519,7 +4519,19 @@
       "tube": "Tabung",
       "soft": "Empuk",
       "clip": "Potong"
-    }
+    },
+    "meters": "Meter",
+    "metersHint": "Yang ditampilkan meter setiap strip: tangga puncak, jarum VU, atau keduanya.",
+    "meterStyle": {
+      "peak": "Puncak",
+      "vu": "VU",
+      "both": "Keduanya"
+    },
+    "vuReference": "0 VU pada",
+    "vuReferenceHint": "Level yang diwakili 0 VU, dalam dBFS: nada sinus dengan puncak di sana terbaca 0 VU.",
+    "vuFor": "Meter VU {{channel}}",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "Di bawah −20 VU"
   },
   "op": {
     "addClip": "Tambah klip",

@@ -4552,7 +4552,19 @@
       "tube": "Lampa",
       "soft": "Miękki",
       "clip": "Obcinanie"
-    }
+    },
+    "meters": "Mierniki",
+    "metersHint": "Co pokazuje miernik każdego kanału: drabinkę szczytów, wskazówkę VU albo jedno i drugie.",
+    "meterStyle": {
+      "peak": "Szczyt",
+      "vu": "VU",
+      "both": "Oba"
+    },
+    "vuReference": "0 VU przy",
+    "vuReferenceHint": "Poziom, który oznacza 0 VU, w dBFS: ton sinusoidalny o takim szczycie wskazuje 0 VU.",
+    "vuFor": "Miernik VU ścieżki {{channel}}",
+    "vuReading": "{{value}} VU",
+    "vuUnder": "Poniżej −20 VU"
   },
   "op": {
     "addClip": "Dodaj klip",

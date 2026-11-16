@@ -29,7 +29,7 @@ import type { PointerDrag } from '../../lib/pointerDrag';
 import { enableLoudness, useLoudness } from '../../state/loudness';
 import { enableMasking, useMasking } from '../../state/masking';
 import { watchMeters } from '../../state/meters';
-import { usePreferences } from '../../state/preferences';
+import { METER_STYLES, VU_REFERENCE_DB, usePreferences } from '../../state/preferences';
 import {
   addTrack,
   dismissMixerProblem,
@@ -49,6 +49,7 @@ const KINDS = ['audio', 'midi', 'group'] as const;
 import { LoudnessPanel } from './LoudnessPanel';
 import { MaskingRadar } from './MaskingRadar';
 import { IconButton, IconToggle } from '../kit/IconButton';
+import { NumberField } from '../kit/NumberField';
 import { Group, VRule } from '../kit/Panel';
 import { Segmented } from '../kit/Segmented';
 
@@ -86,6 +87,8 @@ export function MixerRack() {
   const radarOn = useMasking((state) => state.on);
   const loudnessOn = useLoudness((state) => state.on);
   const knobsShown = usePreferences((state) => state.mixerKnobs);
+  const meterStyle = usePreferences((state) => state.mixerMeters);
+  const vuReferenceDb = usePreferences((state) => state.vuReferenceDb);
   const updatePreferences = usePreferences((state) => state.update);
 
   if (!loaded) {
@@ -261,6 +264,40 @@ export function MixerRack() {
         <VRule />
 
         <Group label={t('mixer.layout.show')}>
+          {/* ⛔⛔ **WHAT THE METERS ARE** — TASK-865 (the owner, 2026-11-14:
+              *"view meters for built in"*): the peak ladder beside each fader,
+              a VU needle over each strip, or both. One switch for every strip
+              and the master, remembered (`Preferences.mixerMeters`). */}
+          <Segmented
+            label={t('mixer.meters')}
+            value={meterStyle}
+            options={METER_STYLES.map((style) => ({
+              value: style,
+              label: t(`mixer.meterStyle.${style}`),
+            }))}
+            onChange={(next) => {
+              updatePreferences({ mixerMeters: next });
+            }}
+            hint={t('mixer.metersHint')}
+            tip={t('mixer.metersHint')}
+            testId="mixer-meters"
+          />
+          {/* ⚠ The level 0 VU stands for: only while a needle is shown. */}
+          {meterStyle !== 'peak' && (
+            <NumberField
+              label={t('mixer.vuReference')}
+              value={vuReferenceDb}
+              min={VU_REFERENCE_DB.min}
+              max={VU_REFERENCE_DB.max}
+              unit="dBFS"
+              hint={t('mixer.vuReferenceHint')}
+              width="4.5rem"
+              testId="mixer-vu-reference"
+              onCommit={(next) => {
+                updatePreferences({ vuReferenceDb: next });
+              }}
+            />
+          )}
           {/* ⛔⛔ **THE KNOB GRIDS' KEY** (owner, 2026-10-10: *"do i really need all
               these knobs here on the mixer panels … that's taking up a lot of room
               for my actual app"*). One toggle for every strip's Low, Mid, High,

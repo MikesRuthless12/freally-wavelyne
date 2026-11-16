@@ -505,6 +505,19 @@ export interface Preferences {
    */
   readonly mixerKnobs: boolean;
   /**
+   * ⛔⛔ **WHAT THE MIXER'S METERS ARE** — TASK-865 (the owner, 2026-11-14:
+   * *"view meters for built in"*; 2026-11-15: *"i want realistic vu meters …
+   * they need to look "Ultra-realistic""*): the peak ladder beside each fader,
+   * a VU needle over each strip, or both.
+   *
+   * ⚠ **Both by default**: he asked for the VU meters built in, and a meter
+   * that has to be found in a menu is not built in. The ladder stays beside
+   * it because a VU is slow by design and a peak is what a level is set with.
+   */
+  readonly mixerMeters: MeterStyle;
+  /** ⛔ The level 0 VU stands for, in dBFS — see [[VU_REFERENCE_DB]]. */
+  readonly vuReferenceDb: number;
+  /**
    * ⛔⛔ **WHETHER THE INTERFACE SOUNDS PLAY** — a dialog opening and closing,
    * a panel shown and hidden, popped out and back in.
    *
@@ -738,6 +751,20 @@ export function clampPrompterSize(raw: number): PrompterSize {
 }
 
 /** How fast the turning things turn: the family's Normal, or Quick at half the time. */
+/**
+ * ⛔ **What every strip's meter shows** (TASK-865, the owner's *"view meters for
+ * built in"*): the peak ladder, a VU needle, or both.
+ */
+export const METER_STYLES = ['peak', 'vu', 'both'] as const;
+export type MeterStyle = (typeof METER_STYLES)[number];
+
+/**
+ * ⛔ **The level 0 VU stands for, in dBFS**: a sine tone peaking there reads
+ * 0 VU. −18 is where a studio lines a digital desk up (EBU R 68); −20 is the
+ * SMPTE line-up, and a hotter reference suits louder material.
+ */
+export const VU_REFERENCE_DB = { min: -24, max: -8, rest: -18 } as const;
+
 export type MotionSpeed = 'normal' | 'quick';
 
 /** Whether to reduce motion: as the system says, or always. */
@@ -1052,6 +1079,9 @@ export const DEFAULTS: Preferences = {
   },
   // ⚠ **Folded away**: the owner asked for the room back. See the field.
   mixerKnobs: false,
+  // ⚠ **Both**: the VU meters are built in, and the peak ladder stays.
+  mixerMeters: 'both',
+  vuReferenceDb: VU_REFERENCE_DB.rest,
   // ⚠ **On**: the owner asked for the sounds, and the switch is for turning
   // them off.
   interfaceSounds: true,
@@ -1253,6 +1283,17 @@ export function parsePreferences(raw: unknown): Preferences {
     // ⚠ **`=== true`**: folded is the default, so a missing key — a document
     // from before the key existed — keeps the room the owner asked for.
     mixerKnobs: source.mixerKnobs === true,
+    // ⚠ A style this build knows, or both: a document from before the VU
+    // meters gets them, as a new one does.
+    mixerMeters: METER_STYLES.find((style) => style === source.mixerMeters) ?? 'both',
+    // ⚠ A whole number inside the range, or the line-up level.
+    vuReferenceDb:
+      typeof source.vuReferenceDb === 'number' &&
+      Number.isInteger(source.vuReferenceDb) &&
+      source.vuReferenceDb >= VU_REFERENCE_DB.min &&
+      source.vuReferenceDb <= VU_REFERENCE_DB.max
+        ? source.vuReferenceDb
+        : VU_REFERENCE_DB.rest,
     // ⚠ **`!== false`, like `keyboardOpen`**: on is the default, so a document
     // from before the switch existed leaves them on. ⛔ And it is the rule
     // `wavelyne_app::uisfx::on_in` applies to the same key, so the page and
