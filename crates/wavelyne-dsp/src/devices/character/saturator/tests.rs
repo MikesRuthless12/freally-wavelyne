@@ -1646,18 +1646,26 @@ fn a_modulated_saturator(seed: u64) -> Saturator {
 /// What each render of [`the_modulation_renders_the_bits_it_always_did`] is, in order: seed 1
 /// in 480-frame blocks, seed 1 in 64-frame blocks, seed 2 … seed 4.
 ///
-/// ⛔ **Recorded from `Wavelyne Saturator`'s own modulation engine, before it was ported onto
-/// the shared matrix** (`devices::mod_matrix`, *never two of the same*). They are the proof the
-/// port changed nothing: a number here changes only with a deliberate change of the sound.
+/// ⛔ **First recorded from `Wavelyne Saturator`'s own modulation engine, before it was ported
+/// onto the shared matrix** (`devices::mod_matrix`, *never two of the same*): that port left
+/// all eight as they were, which was its proof. A number here changes only with a deliberate
+/// change of what the device renders.
+///
+/// ▶ **Re-recorded once, on purpose, 2026-11-16** (the gates of M12–M14, row 166: the band
+/// split onto `crate::crossover::Tree`). These renders split three bands at 24 dB/oct, where
+/// the tree's splits are the old ones to the bit and its all-pass is the same function as the
+/// old split-again-and-add, rounded differently. Against the old renders, kept to compare, the
+/// eight moved by at most −234 dB of their peak (a last digit in most samples): nothing an ear
+/// or a converter resolves. They began `0x2b4b…f23a` before.
 const MODULATED_BITS: [u64; 8] = [
-    0x2b4b_8b4b_4976_f23a,
-    0x1b7c_e582_9122_4a16,
-    0x5941_a13e_d112_b950,
-    0x9b94_b84b_33af_8993,
-    0xef83_66dc_2246_529f,
-    0xef83_66dc_2246_529f,
-    0xebe3_2a58_422f_fa73,
-    0xe62b_eb70_8764_1bb3,
+    0xd763_68f4_3d39_daae,
+    0xfe34_8549_ea74_83b2,
+    0x26d2_a67c_1352_7ca3,
+    0x8a65_6a6f_3bea_da00,
+    0x9d82_5a4c_7bb8_993f,
+    0x9d82_5a4c_7bb8_993f,
+    0x6bc7_08e1_6d7e_6c26,
+    0x2319_aaf1_ef57_7b29,
 ];
 
 #[test]

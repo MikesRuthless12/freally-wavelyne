@@ -1,26 +1,23 @@
 //! ⛔⛔ **`Wavelyne Saturator`'s band split** (TASK-641): up to six bands at five movable
 //! crossovers, each at 6, 12, 24 or 48 dB an octave, in minimum or linear phase.
 //!
-//! ## Minimum phase: a Linkwitz-Riley tree, its phase made whole
+//! ## Minimum phase: the crate's one tree
 //!
-//! The bands are split off one at a time: the lowest below the first crossover, and what is left
-//! above it split again at the second, and so on. A Linkwitz-Riley pair sums to an all-pass, so
-//! a band split off early has not been through the later crossovers' turns that the bands above
-//! it have; it is passed through each of them as an all-pass (the same pair, its halves summed),
-//! and the whole sum is then one all-pass: **flat in level at every setting**
-//! (`unity_bands_sum_flat_at_every_slope`). At 6 dB an octave the pair is a one-pole low-pass
-//! and the rest, which sum to the input exactly, so nothing needs mending.
+//! [`crate::crossover::Tree`] (*never two of the same*): the bands are split off one at a time,
+//! the lowest below the first crossover and what is left above it split again at the second, and
+//! each band is put through the all-pass of every crossover it skipped, so the whole sum is one
+//! all-pass: **flat in level at every setting** (`unity_bands_sum_flat_at_every_slope`). At
+//! 6 dB an octave the pair is a first-order low-pass and the rest, which sum to the input
+//! exactly.
 //!
-//! | slope | low half | high half | their sum |
-//! |---|---|---|---|
-//! | 6 dB/oct | one pole | the input less it | the input |
-//! | 12 dB/oct | one section, Q ½ | the same high-passed, inverted | a first-order all-pass |
-//! | 24 dB/oct | two sections, Q 1/√2 | the same high-passed | a second-order all-pass |
-//! | 48 dB/oct | four sections, a fourth-order Butterworth's Qs twice | the same high-passed | a fourth-order all-pass |
-//!
-//! ⚠ The sections are a fixed array set in place, not [`crate::filter::Cascade`]: the slope is a
-//! control a producer turns while the transport rolls, and a `Cascade` of a new length is an
-//! allocation.
+//! ⚠ **Until the M12–M14 run's gates this file had a tree of its own**: the same Linkwitz-Riley
+//! pairs on the same Butterworth Qs, each all-pass made by splitting a second time and adding
+//! the halves (at 48 dB an octave, eight sections where the tree's all-pass is two), and at
+//! 6 dB a smoothing pole where the tree has a first-order low-pass on the bilinear map, so its
+//! halves did not cross at the frequency set
+//! (`at_six_db_each_half_is_three_db_down_at_its_crossover`). What is left here is what is the
+//! Saturator's own: its four slopes of the tree's five, its crossovers put in order, and the
+//! linear-phase split below.
 //!
 //! ## Linear phase: complementary masks on one transform
 //!
@@ -31,7 +28,7 @@
 //! spectrum is copied into each band's transform before that band's mask.
 
 use crate::complex::Complex;
-use crate::filter::{Band, OnePole, Shape, Svf};
+use crate::crossover::{Slope, Tree};
 use crate::stft::Stft;
 
 use super::controls::MAX_BANDS;
@@ -39,109 +36,20 @@ use super::controls::MAX_BANDS;
 /// How many crossovers.
 pub(crate) const CROSSOVERS: usize = MAX_BANDS - 1;
 
-/// The most second-order sections a half has: 48 dB/oct.
-const SECTIONS: usize = 4;
+/// ⛔ **The Saturator's four slopes**, by its selector's position (`controls::SLOPES`): the
+/// tree has a fifth, 36 dB/oct, that this device does not offer.
+const SLOPES: [Slope; 4] = [
+    Slope::Six,
+    Slope::Twelve,
+    Slope::TwentyFour,
+    Slope::FortyEight,
+];
 
-/// One crossover's two halves.
-#[derive(Clone, Copy, Debug, Default)]
-struct Split {
-    /// The low half's sections.
-    low: [Svf; SECTIONS],
-    /// The high half's.
-    high: [Svf; SECTIONS],
-    /// How many are in use; zero for the one-pole split.
-    sections: usize,
-    /// Whether the high half is inverted (an odd count of sections).
-    invert: bool,
-    /// The one-pole split's low-pass.
-    pole: OnePole,
-}
-
-impl Split {
-    /// Point it at `hz` with `slope` (0 = 6, 1 = 12, 2 = 24, 3 = 48 dB/oct). The state is kept.
-    fn design(&mut self, hz: f64, slope: usize, rate: f64) {
-        // ⛔ **Each half is a Butterworth SQUARED**, which is what makes the pair sum to an
-        // all-pass: `1/B²` and `sᴺ/B²` sum to `(1 + sᴺ)/B²`, and `|B(jω)|² = 1 + ωᴺ`. So 12 dB
-        // is a first-order Butterworth twice (one section at Q ½), 24 a second-order twice, and
-        // 48 a FOURTH-order Butterworth twice — its two pole pairs (Q 0.54 and 1.31) each
-        // doubled. ⚠ Four sections all at Q 1/√2 is a second-order Butterworth to the fourth
-        // power, and it notches 6 dB at the corner.
-        let fourth = [
-            crate::filter::butterworth_q(0, 2),
-            crate::filter::butterworth_q(1, 2),
-        ];
-        let half = core::f64::consts::FRAC_1_SQRT_2;
-        let (sections, qs) = match slope {
-            0 => (0, [0.5; SECTIONS]),
-            1 => (1, [0.5; SECTIONS]),
-            2 => (2, [half; SECTIONS]),
-            _ => (4, [fourth[0], fourth[1], fourth[0], fourth[1]]),
-        };
-        if sections != self.sections {
-            for filter in self.low.iter_mut().chain(self.high.iter_mut()) {
-                filter.reset();
-            }
-            self.pole.reset();
-        }
-        self.sections = sections;
-        self.invert = sections % 2 == 1;
-        self.pole.set_frequency(hz, rate);
-        for ((low, high), q) in self
-            .low
-            .iter_mut()
-            .zip(self.high.iter_mut())
-            .zip(qs)
-            .take(sections)
-        {
-            let band = |shape| Band {
-                shape,
-                freq_hz: hz,
-                q,
-                gain_db: 0.0,
-            };
-            low.set(band(Shape::LowPass), rate);
-            high.set(band(Shape::HighPass), rate);
-        }
-    }
-
-    /// Empty it.
-    fn reset(&mut self) {
-        for filter in self.low.iter_mut().chain(self.high.iter_mut()) {
-            filter.reset();
-        }
-        self.pole.reset();
-    }
-
-    /// One sample into `(low, high)`, which sum to an all-pass (or, at 6 dB, the input).
-    fn split(&mut self, x: f64) -> (f64, f64) {
-        if self.sections == 0 {
-            let low = self.pole.process(x);
-            return (low, x - low);
-        }
-        let mut low = x;
-        let mut high = x;
-        for index in 0..self.sections {
-            low = self.low[index].process(low);
-            high = self.high[index].process(high);
-        }
-        (low, if self.invert { -high } else { high })
-    }
-
-    /// The pair as an all-pass: the halves summed.
-    fn all_pass(&mut self, x: f64) -> f64 {
-        let (low, high) = self.split(x);
-        low + high
-    }
-}
-
-/// One channel's minimum-phase tree.
-#[derive(Clone, Copy, Debug, Default)]
-struct Tree {
-    /// The crossovers, low to high.
-    splits: [Split; CROSSOVERS],
-    /// ⛔ Each band's all-passes: band `b` passes through those of crossovers `b + 1 ..`.
-    mend: [[Split; CROSSOVERS]; MAX_BANDS],
-}
+// ⛔ The tree makes as many bands as the Saturator has, and the selector as many slopes.
+const _: () = {
+    assert!(MAX_BANDS == crate::crossover::MAX_BANDS);
+    assert!(super::controls::SLOPES.len() == SLOPES.len());
+};
 
 /// ⛔⛔ **The splitter**, both channels, both phases.
 #[derive(Clone, Debug, Default)]
@@ -191,14 +99,7 @@ impl Splitter {
     /// Empty it.
     pub(crate) fn reset(&mut self) {
         for tree in &mut self.trees {
-            for split in &mut tree.splits {
-                split.reset();
-            }
-            for band in &mut tree.mend {
-                for split in band {
-                    split.reset();
-                }
-            }
+            tree.reset();
         }
         for lane in &mut self.stfts {
             for stft in lane {
@@ -268,17 +169,11 @@ impl Splitter {
                 }
             }
         } else {
+            // ⚠ The tree's own rule: a new slope or band count starts it from silence (its
+            // sections are different filters); a crossover that only moved keeps its state.
+            let slope = SLOPES[slope.min(SLOPES.len() - 1)];
             for tree in &mut self.trees {
-                for (index, split) in tree.splits.iter_mut().enumerate().take(used) {
-                    split.design(corners[index], slope, self.rate);
-                }
-                for (band, mend) in tree.mend.iter_mut().enumerate() {
-                    for (index, split) in mend.iter_mut().enumerate().take(used) {
-                        if index > band {
-                            split.design(corners[index], slope, self.rate);
-                        }
-                    }
-                }
+                tree.design(&corners[..used], slope, self.rate);
             }
         }
         self.designed = key;
@@ -300,7 +195,6 @@ impl Splitter {
             bands[0][..n].copy_from_slice(&input[..n]);
             return;
         }
-        let used = count - 1;
         if linear {
             let Some(lane) = self.stfts.get_mut(channel) else {
                 bands[0][..n].copy_from_slice(&input[..n]);
@@ -332,24 +226,12 @@ impl Splitter {
             return;
         }
         let tree = &mut self.trees[channel.min(1)];
+        let mut split = [0.0; MAX_BANDS];
         for (index, x) in input[..n].iter().enumerate() {
-            let mut rest = *x;
-            for (band, (split, mend)) in tree
-                .splits
-                .iter_mut()
-                .zip(tree.mend.iter_mut())
-                .enumerate()
-                .take(used)
-            {
-                let (low, high) = split.split(rest);
-                let mut low = low;
-                for later in mend.iter_mut().take(used).skip(band + 1) {
-                    low = later.all_pass(low);
-                }
-                bands[band][index] = low;
-                rest = high;
+            tree.split(*x, &mut split);
+            for (band, value) in bands.iter_mut().zip(split).take(count) {
+                band[index] = value;
             }
-            bands[used][index] = rest;
         }
     }
 }
@@ -464,5 +346,41 @@ mod tests {
             "48 dB/oct fell only {:.1} dB in an octave",
             slopes[3]
         );
+    }
+
+    /// ⛔⛔ **AT 6 dB AN OCTAVE EACH HALF IS 3 dB DOWN AT ITS CROSSOVER, WHEREVER IT IS SET** (row
+    /// 166 of the M12–M14 run: the split onto the crate's one tree).
+    ///
+    /// ▶ The Saturator's own split made its 6 dB/oct pair from a smoothing pole
+    /// (`filter::OnePole`), which is mapped for time constants, not for a corner: set to 12 kHz,
+    /// the band below was 2.2 dB down at the crossover and the band above 10.8, and the band
+    /// above let through a third of the very top of the spectrum. The tree's first-order
+    /// low-pass is on the bilinear map, so the halves cross 3 dB down at the frequency the
+    /// control says. ⚠ The two still add up to the input, as they always did.
+    #[test]
+    fn at_six_db_each_half_is_three_db_down_at_its_crossover() {
+        for corner in [500.0, 2_000.0, 6_000.0, 12_000.0] {
+            let mut splitter = Splitter::default();
+            splitter.prepare(GATE_RATE);
+            splitter.design([corner, 0.0, 0.0, 0.0, 0.0], 0, 2, false);
+            let input = crate::testing::sine(corner, 0.5, 24_000, GATE_RATE);
+            let mut halves = [Vec::new(), Vec::new()];
+            let mut bands = [[0.0; super::super::styles::TICK]; MAX_BANDS];
+            for piece in input.chunks(super::super::styles::TICK) {
+                splitter.split(0, piece, &mut bands, 2, false);
+                for (half, band) in halves.iter_mut().zip(&bands) {
+                    half.extend_from_slice(&band[..piece.len()]);
+                }
+            }
+            for (half, name) in halves.iter().zip(["below", "above"]) {
+                let db = crate::level::to_db(
+                    crate::testing::magnitude_at(&half[12_000..], corner, GATE_RATE) / 0.5,
+                );
+                assert!(
+                    (db + 3.0103).abs() < 0.1,
+                    "{corner} Hz: the band {name} is {db:.2} dB at its crossover"
+                );
+            }
+        }
     }
 }
